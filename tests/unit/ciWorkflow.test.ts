@@ -38,6 +38,7 @@ describe('CI workflow', () => {
     for (const file of [
       'kanji-writing.spec.ts',
       'nonmath-review-order.spec.ts',
+      'nonmath-audit-repair.spec.ts',
       'question-speech.spec.ts',
       'sansu-g*-balance.spec.ts',
       'sansu-g*-visuals.spec.ts',
