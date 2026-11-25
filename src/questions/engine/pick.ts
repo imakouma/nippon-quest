@@ -1,3 +1,4 @@
+import kokugoAssignments from '../../../content/kokugo-skill-assignments.json';
 /**
  * 出題選択（GDD §5.4）。
  *  - 教科・学年帯・タイプ・タグでフィルタ
@@ -27,6 +28,11 @@ export function filterCandidates(bank: QuestionBank, q: QuestionQuery): Question
     list = list.filter((x) => units.has(x.unit));
   }
   if (q.type) list = list.filter((x) => x.type === q.type);
+  const assigned = q.tags?.find((tag) => tag.startsWith('assigned:'));
+  if (assigned) {
+    const assignments: Readonly<Record<string, string>> = kokugoAssignments;
+    return list.filter((question) => assignments[question.id] === assigned.slice(9));
+  }
   if (q.tags?.length) {
     const tagged = list.filter((x) => q.tags!.every((t) => x.tags?.includes(t)));
     // タグ完全一致があればそれを優先。無ければ部分一致 → それも無ければタグ無視（出題ゼロを避ける）

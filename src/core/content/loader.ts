@@ -1,3 +1,4 @@
+import kokugoSkills from '../../../content/kokugo-skills.json';
 /**
  * content/ の読み込み・検証・索引。ブラウザ（fetch）と Node（fs）の両方から使える。
  * 実ファイル一覧は content/manifest.json（`pnpm gen:manifest` が生成）に従う。
@@ -5,6 +6,7 @@
 import type { ZodTypeAny } from 'zod/v3';
 import {
   contentKinds,
+  skillSchema,
   elementSchema,
   equipKinds,
   type Area,
@@ -162,6 +164,11 @@ export async function loadContent(read: FileReader, opts: LoadOptions = {}): Pro
     loadKind<Unit>('units', manifest, read, dup),
     loadKind<ArenaRival>('rivals', manifest, read, dup),
   ]);
+
+  for (const row of kokugoSkills) {
+    const skill = parseWith<Skill>(skillSchema, row, 'kokugo-skills.json');
+    skills.set(skill.id, skill);
+  }
 
   const monstersByArea = new Map<string, Monster[]>();
   for (const m of monsters.values()) {
