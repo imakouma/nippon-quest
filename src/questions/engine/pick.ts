@@ -1,4 +1,4 @@
-import kokugoAssignments from '../../../content/kokugo-skill-assignments.json';
+import { assignedSkillForQuestion } from '../../core/progression/subjectSkillAssignments';
 /**
  * 出題選択（GDD §5.4）。
  *  - 教科・学年帯・タイプ・タグでフィルタ
@@ -30,8 +30,9 @@ export function filterCandidates(bank: QuestionBank, q: QuestionQuery): Question
   if (q.type) list = list.filter((x) => x.type === q.type);
   const assigned = q.tags?.find((tag) => tag.startsWith('assigned:'));
   if (assigned) {
-    const assignments: Readonly<Record<string, string>> = kokugoAssignments;
-    return list.filter((question) => assignments[question.id] === assigned.slice(9));
+    return list.filter(
+      (question) => assignedSkillForQuestion(question.subject, question.id) === assigned.slice(9),
+    );
   }
   if (q.tags?.length) {
     const tagged = list.filter((x) => q.tags!.every((t) => x.tags?.includes(t)));

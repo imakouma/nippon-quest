@@ -1,4 +1,4 @@
-import kokugoAssignments from '../../../content/kokugo-skill-assignments.json';
+import { assignedSkillForQuestion } from '../../core/progression/subjectSkillAssignments';
 /**
  * 問題エンジン（ask）に渡す環境を作る。バトルの「わざ」とフィールドの名所イベントで共通。
  * ゲーム本体は問題タイプを知らない（docs/01 §3.3）。ここも score しか見ない。
@@ -58,11 +58,11 @@ export function recordLearningResult(
     appVersion: '0.1.0',
   });
   appendAttemptEvent(gs.learning.attempts, event);
-  const assignments: Readonly<Record<string, string>> = kokugoAssignments;
-  const learned = assignments[question.id];
+  const learned = assignedSkillForQuestion(question.subject, question.id);
   if (learned && result.score >= 1) {
     if (!gs.player.skills.includes(learned)) gs.player.skills.push(learned);
-    const key = `kokugo-training:${learned}`;
+    const prefix = question.subject === 'sansu' ? 'math' : question.subject;
+    const key = `${prefix}-training:${learned}`;
     gs.progress.counters[key] = Math.min(8, (gs.progress.counters[key] ?? 0) + 1);
   }
   const link = questionLinksById.get(question.id);

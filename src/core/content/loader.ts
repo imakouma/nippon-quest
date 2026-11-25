@@ -1,4 +1,4 @@
-import kokugoSkills from '../../../content/kokugo-skills.json';
+import { assignedSkillIds, subjectSkillRows } from '../progression/subjectSkillAssignments';
 /**
  * content/ の読み込み・検証・索引。ブラウザ（fetch）と Node（fs）の両方から使える。
  * 実ファイル一覧は content/manifest.json（`pnpm gen:manifest` が生成）に従う。
@@ -165,9 +165,13 @@ export async function loadContent(read: FileReader, opts: LoadOptions = {}): Pro
     loadKind<ArenaRival>('rivals', manifest, read, dup),
   ]);
 
-  for (const row of kokugoSkills) {
-    const skill = parseWith<Skill>(skillSchema, row, 'kokugo-skills.json');
-    skills.set(skill.id, skill);
+  for (const [subject, rows] of subjectSkillRows) {
+    const assigned = assignedSkillIds(subject);
+    for (const row of rows) {
+      const skill = parseWith<Skill>(skillSchema, row, `${subject}-skills.json`);
+      if (assigned.has(skill.id)) skill.questionTags = [`assigned:${skill.id}`];
+      skills.set(skill.id, skill);
+    }
   }
 
   const monstersByArea = new Map<string, Monster[]>();
