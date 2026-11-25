@@ -6,7 +6,7 @@ import skills from '../../content/kokugo-skills.json';
 import { skillSchema } from '../../src/core/content/schemas';
 import { createNewGame } from '../../src/core/state/newGame';
 import { recordLearningResult } from '../../src/scenes/shared/askEnv';
-import type { QuestionBase } from '../../src/questions/contracts';
+import type { Grade, QuestionBase } from '../../src/questions/contracts';
 import { QuestionBank } from '../../src/questions/engine/bank';
 import { filterCandidates } from '../../src/questions/engine/pick';
 
@@ -48,7 +48,7 @@ describe('国語の技と問題の割当', () => {
       expect(
         filterCandidates(bank, {
           subject: 'kokugo',
-          gradeRange: skill.gradeRange as [number, number],
+          gradeRange: skill.gradeRange as [Grade, Grade],
           tags: [`assigned:${skill.id}`],
         }).length,
         skill.id,

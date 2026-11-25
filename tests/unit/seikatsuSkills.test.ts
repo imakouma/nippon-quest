@@ -25,7 +25,7 @@ describe('生活科の技データ', () => {
     expect(Object.keys(mapping).sort()).toEqual(questions.map((q) => q.id).sort());
     expect(new Set(questions.map((q) => q.type))).toEqual(new Set(['choice', 'sort-order']));
     for (const question of questions) {
-      const skill = byId.get(mapping[question.id]);
+      const skill = byId.get(mapping[question.id] ?? '');
       expect(skill, question.id).toBeDefined();
       expect(skill!.gradeRange[0]).toBeLessThanOrEqual(question.grade);
       expect(skill!.gradeRange[1]).toBeGreaterThanOrEqual(question.grade);
