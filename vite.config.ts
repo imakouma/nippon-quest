@@ -98,7 +98,10 @@ export default defineConfig({
     questionSave(),
     serveRootDirs(['content', 'assets', 'schemas', 'maps']),
   ],
-  preview: { strictPort: true },
+  preview: {
+    strictPort: true,
+    proxy: process.env.NQ_API_ORIGIN ? { '/api': { target: process.env.NQ_API_ORIGIN } } : undefined,
+  },
   resolve: { alias: { '@': resolve(root, 'src') } },
   build: {
     target: 'es2022',
@@ -141,6 +144,7 @@ export default defineConfig({
     },
   },
   server: {
+    proxy: process.env.NQ_API_ORIGIN ? { '/api': { target: process.env.NQ_API_ORIGIN } } : undefined,
     port: 5173,
     open: false,
     // 制作映像の原本と生成物はゲームのHMR対象ではない。巨大ファイルの

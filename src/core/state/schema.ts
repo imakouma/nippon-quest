@@ -158,6 +158,7 @@ export const gameStateSchema = z.object({
     movementKeys: z.enum(['both', 'arrows', 'wasd']).optional(),
     timeLimitScale: z.number().positive().default(1),
     practiceUnlimitedTime: z.boolean().optional(),
+    movementControl: z.enum(['stick', 'dpad']).optional(),
   }),
 });
 

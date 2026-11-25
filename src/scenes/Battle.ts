@@ -1,3 +1,4 @@
+import { trainedMathSkill } from '../core/progression/mathSkillLevel';
 /** ターン制バトルの Scene。計算は core、文字と操作は DOM、Scene は演出と進行を担当する。 */
 import Phaser from 'phaser';
 import { h, render } from 'preact';
@@ -276,6 +277,7 @@ export class BattleScene extends Phaser.Scene {
       settings: c.settings,
       elements: c.elements,
       skills: c.skills,
+      heroSkill: (skill) => trainedMathSkill(skill, this.gs.progress.counters),
       items: c.items,
       // モンスターは その県の特産品も落とす（合わせて settings.specialtyDropRate の確率）
       monsters: withSpecialtyDrops(c.monsters, c.areas, c.items, c.settings.specialtyDropRate),
@@ -554,9 +556,15 @@ export class BattleScene extends Phaser.Scene {
     return buildAllyViews(this.state, this.gs, this.content);
   }
 
-  /** 教科ゲージ：主人公・オトモの わざに ある 教科の ぶん */
+  /** 教科ゲージ：低学年は3教科、高学年は増えた教科も表示する。 */
   private gaugeViews(): SubjectGaugeView[] {
-    return buildGaugeViews(this.state, this.deps, this.content, this.hud.get().gauges);
+    return buildGaugeViews(
+      this.state,
+      this.deps,
+      this.content,
+      this.hud.get().gauges,
+      this.gs.learning.grade,
+    );
   }
 
   /** 演出に あわせて 教科ゲージの 1 本を 書きかえる（gain = 「+n」を 出す） */
@@ -578,6 +586,7 @@ export class BattleScene extends Phaser.Scene {
       turn: s.outcome === 'ongoing' ? s.turn : null,
       allies: this.allyViews(),
       gauges: this.gaugeViews(),
+      gaugeLayout: this.gs.learning.grade <= 2 ? 'frame' : 'bars',
       combo: { count: c, percent: Math.round((comboBonus(c, this.content.settings) - 1) * 100) },
     });
   }

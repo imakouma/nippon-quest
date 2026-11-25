@@ -5,11 +5,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-19",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_19",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_19", "reviewed:structural-v1"],
     "payload": {
       "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\nハルは、あした友[とも]だちと遊[あそ]ぶ約束[やくそく]をした。「何[なに]をして遊[あそ]ぼうかな。」と笑顔[えがお]で考[かんが]え、なかなかねむれなかった。\n\nハルの気持[きも]ちにいちばん合[あ]うものはどれ？",
       "choices": [
@@ -41,11 +37,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-19",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_19",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_19", "reviewed:structural-v1"],
     "payload": {
       "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\n「大会[たいかい]で一[いち]位[い]になったよ！」男[おとこ]の子[こ]が、笑顔[えがお]でかけてきた。息[いき]をはずませ、何度[なんど]も同[おな]じ話[はなし]をした。\n\n男[おとこ]の子[こ]の気持[きも]ちにいちばん合[あ]うものはどれ？",
       "choices": [
@@ -77,11 +69,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-19",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_19",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_19", "reviewed:structural-v1"],
     "payload": {
       "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\nミナはチョコレートを半分[はんぶん]にしてハルに渡[わた]した。ハルは「食[た]べられることより、ぼくにも分[わ]けてくれた気持[きも]ちがうれしいな。」と思[おも]った。\n\nハルがうれしかったいちばんの理由[りゆう]はどれ？",
       "choices": [

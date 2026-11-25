@@ -5,11 +5,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-4",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_4",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_4", "reviewed:structural-v1"],
     "payload": {
       "prompt": "「白い 犬が ねる。」で「白い」がくわしくしているのは？",
       "choices": [
@@ -41,11 +37,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-4",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_4",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_4", "reviewed:structural-v1"],
     "payload": {
       "prompt": "聞き手（相手）の近くのものを指すのは？",
       "choices": [
@@ -77,11 +69,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-4",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_4",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_4", "reviewed:structural-v1"],
     "payload": {
       "prompt": "「弟が 本を 読む。」の主語はどれ？",
       "choices": [
@@ -103,7 +91,9 @@
         }
       ],
       "answer": "c1",
-      "shuffle": true
+      "shuffle": true,
+      "promptImage": "questions/kokugo/visuals/g3-reading.svg",
+      "promptSpeech": "「弟が 本を 読む。」の主語はどれ？\n図の説明：弟が本を読んでいる場面。"
     },
     "explanation": "「だれが」にあたる「弟が」が主語。"
   },
@@ -113,11 +103,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-4",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_4",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_4", "reviewed:structural-v1"],
     "payload": {
       "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\nアキは、はじめて自分[じぶん]の名前[なまえ]を読[よ]み、書[か]くことができた。うれしくて、うれしくて、家[いえ]の人[ひと]に何度[なんど]も見[み]せた。\n\nアキは何[なに]がうれしかったの？",
       "choices": [
@@ -149,11 +135,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-4",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_4",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_4", "reviewed:structural-v1"],
     "payload": {
       "prompt": "話し手の近くのものを指すこそあど言葉は？",
       "choices": [
@@ -185,11 +167,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-4",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_4",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_4", "reviewed:structural-v1"],
     "payload": {
       "prompt": "前の文と後の文をつなぐ「だから・しかし」などを何という？",
       "choices": [
@@ -221,11 +199,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-4",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_4",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_4", "reviewed:structural-v1"],
     "payload": {
       "prompt": "「弟が 本を 読む。」の述語はどれ？",
       "choices": [
@@ -257,11 +231,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-4",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_4",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_4", "reviewed:structural-v1"],
     "payload": {
       "prompt": "「ゆっくり 歩く。」で「ゆっくり」がくわしくしている言葉は？",
       "choices": [
@@ -293,11 +263,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-4",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_4",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_4", "reviewed:structural-v1"],
     "payload": {
       "prompt": "「赤い花」の「赤い」は？",
       "choices": [
@@ -319,7 +285,9 @@
         }
       ],
       "answer": "c1",
-      "shuffle": true
+      "shuffle": true,
+      "promptImage": "questions/kokugo/visuals/g3-red-flower.svg",
+      "promptSpeech": "「赤い花」の「赤い」は？\n図の説明：赤い花の図。"
     },
     "explanation": "修飾語。"
   },
@@ -329,11 +297,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-4",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_4",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_4", "reviewed:structural-v1"],
     "payload": {
       "prompt": "新しい段落のはじめは、ふつうどう書く？",
       "choices": [
@@ -365,11 +329,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-4",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_4",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_4", "reviewed:structural-v1"],
     "payload": {
       "prompt": "前に出たことばのかわりに使う「それ・これ」などを何という？",
       "choices": [
@@ -401,11 +361,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-4",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_4",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_4", "reviewed:structural-v1"],
     "payload": {
       "prompt": "「青い 鳥が 鳴く。」で「青い」がくわしくしている言葉は？",
       "choices": [
@@ -437,11 +393,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-4",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_4",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_4", "reviewed:structural-v1"],
     "payload": {
       "prompt": "文章の中で、いくつかの文をまとめたまとまりを何という？",
       "choices": [
@@ -473,11 +425,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-4",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_4",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_4", "reviewed:structural-v1"],
     "payload": {
       "prompt": "場所をたずねるこそあど言葉は？",
       "choices": [
@@ -509,11 +457,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-4",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_4",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_4", "reviewed:structural-v1"],
     "payload": {
       "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\nアキは、覚[おぼ]えた文字[もじ]を忘[わす]れないよう、手[て]のひらに指[ゆび]で書[か]きながら歩[ある]いていた。「前[まえ]を見[み]てね。」と声[こえ]をかけられた。\n\nアキが前[まえ]を見[み]ていなかったのはなぜ？",
       "choices": [
@@ -545,11 +489,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-4",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_4",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_4", "reviewed:structural-v1"],
     "payload": {
       "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\nアキが歩[ある]いていると、何[なに]かにぶつかった。顔[かお]を上[あ]げると、目[め]の前[まえ]に、かたなを持[も]ったさむらいが立[た]っていた。\n\nアキがぶつかった相手[あいて]はだれ？",
       "choices": [
@@ -581,11 +521,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-4",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_4",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_4", "reviewed:structural-v1"],
     "payload": {
       "prompt": "「ゆっくり 歩く。」で「ゆっくり」がくわしくしているのは？",
       "choices": [
@@ -617,11 +553,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-4",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_4",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_4", "reviewed:structural-v1"],
     "payload": {
       "prompt": "「とても大きい」の「とても」は？",
       "choices": [
@@ -653,11 +585,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-4",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_4",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_4", "reviewed:structural-v1"],
     "payload": {
       "prompt": "「これ・それ・あれ」は？",
       "choices": [
@@ -689,11 +617,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-4",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_4",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_4", "reviewed:structural-v1"],
     "payload": {
       "prompt": "「妹が 走る。」と主語・述語の組み立てが同じ文はどれ？",
       "choices": [
@@ -715,7 +639,9 @@
         }
       ],
       "answer": "c1",
-      "shuffle": true
+      "shuffle": true,
+      "promptImage": "questions/kokugo/visuals/g3-running.svg",
+      "promptSpeech": "「妹が 走る。」と主語・述語の組み立てが同じ文はどれ？\n図の説明：妹が走っている場面。"
     },
     "explanation": "「何が どうする」の形が同じ。"
   },
@@ -725,11 +651,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-4",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_4",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_4", "reviewed:structural-v1"],
     "payload": {
       "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\nさむらいは、アキを強[つよ]く押[お]して通[とお]りすぎた。アキはよろけて、「もっとやさしくしてくれればいいのに。」と思[おも]った。\n\nアキはさむらいをどう思[おも]ったと考[かんが]えられる？",
       "choices": [

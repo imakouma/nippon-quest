@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { inspectQuestion } from '../../src/tools/questionLayoutAudit';
 
@@ -275,4 +275,208 @@ test('社会で更新した全図版の本文がスマホ縦画面で読める',
     contentType: 'application/json',
   });
   expect(issues).toEqual([]);
+});
+
+test('国語で更新した全図版の本文がスマホ縦画面で読める', async ({ page }, testInfo) => {
+  test.setTimeout(240_000);
+  const rows = ['g1-g2', 'g3-g6'].flatMap(
+    (grades) =>
+      JSON.parse(readFileSync(`scripts/data/kokugo-${grades}-visual-review.json`, 'utf8')) as {
+        id: string;
+        decision: string;
+      }[],
+  );
+  const issues: { id: string; font: number; image: number }[] = [];
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const { id } of rows.filter((row) => row.decision === 'illustrated')) {
+    await page.goto(`/playground.html?q=${id}`);
+    await expect(page.locator('.nq-q')).toBeVisible();
+    await page
+      .locator('.nq-q img')
+      .evaluateAll((images: HTMLImageElement[]) => Promise.all(images.map((image) => image.decode())));
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+    );
+    const metrics = await page.locator('.nq-q').evaluate((q) => {
+      const scale = q.getBoundingClientRect().width / (q as HTMLElement).offsetWidth;
+      return {
+        font: parseFloat(getComputedStyle(q.querySelector('.nq-q-prompt')!).fontSize) * scale,
+        image: q.querySelector('img')!.getBoundingClientRect().width,
+      };
+    });
+    if (metrics.font < 18 || metrics.image < 280) issues.push({ id, ...metrics });
+    expect(await page.locator('.pg-stage').evaluate(inspectQuestion), id).toEqual([]);
+  }
+  await testInfo.attach('japanese-mobile-readability', {
+    body: JSON.stringify(issues, null, 2),
+    contentType: 'application/json',
+  });
+  expect(issues).toEqual([]);
+});
+
+for (const [id, answer] of [
+  ['kokugo.g1.joshi.0001', 'へ'],
+  ['source.kokugo.g6.jpn-6-1.68ef1a89a601', '司会者'],
+] as const) {
+  test(`国語の図付き問題を回転後にタップして回答できる: ${id}`, async ({ page }) => {
+    await page.goto(`/playground.html?q=${id}`);
+    await expect(page.locator('.nq-q img')).toBeVisible();
+    for (const [width, height] of [
+      [390, 844],
+      [844, 390],
+      [390, 844],
+    ]) {
+      await page.setViewportSize({ width: width!, height: height! });
+      await expect.poll(() => page.locator('.pg-stage').evaluate(inspectQuestion)).toEqual([]);
+    }
+    await page.locator('.nq-choice').filter({ hasText: answer }).tap();
+    await expect(page.getByRole('region', { name: 'テスト結果' }).locator('dd').first()).toHaveText('100%');
+  });
+}
+
+test('復元した国語12問の要約をスマホで読んで正答できる', async ({ page }, testInfo) => {
+  test.setTimeout(240_000);
+  const restored = (
+    JSON.parse(readFileSync('scripts/data/kokugo-passage-review.json', 'utf8')) as {
+      id: string;
+      status: string;
+    }[]
+  ).filter((row) => row.status === 'restored');
+  const content = readdirSync('content/questions/kokugo', { recursive: true })
+    .filter((file) => String(file).endsWith('.json'))
+    .flatMap((file) => JSON.parse(readFileSync(`content/questions/kokugo/${file}`, 'utf8')));
+  expect(restored).toHaveLength(12);
+  const representative = new Set(['1bc2578e027c', '51a081fff200']);
+  const metrics = [];
+  for (const { id } of restored) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/playground.html?q=${id}`);
+    await expect(page.locator('.nq-q')).toBeVisible();
+    await expect(page.locator('.nq-q-prompt')).toContainText(/要約|ようやく/);
+    await expect(page.locator('.nq-q-prompt')).not.toContainText(/原文|本文引用/);
+    const sizes = [...representative].some((suffix) => id.endsWith(suffix))
+      ? [
+          [390, 844],
+          [320, 568],
+          [844, 390],
+          [390, 844],
+        ]
+      : [[390, 844]];
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width: width!, height: height! });
+      await expect
+        .poll(() => page.locator('.pg-stage').evaluate(inspectQuestion), { message: id })
+        .toEqual([]);
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+      );
+      const measured = await page.locator('.nq-q').evaluate((q) => {
+        const scale = q.getBoundingClientRect().width / (q as HTMLElement).offsetWidth;
+        return {
+          font: parseFloat(getComputedStyle(q.querySelector('.nq-q-prompt')!).fontSize) * scale,
+          buttons: [...q.querySelectorAll('.nq-choice')].map(
+            (button) => button.getBoundingClientRect().height,
+          ),
+        };
+      });
+      if (width === 390 && height === 844) {
+        await page
+          .locator('.pg-preview')
+          .screenshot({ path: testInfo.outputPath('current-summary-mobile.png') });
+        expect(measured.font, `${id} at ${width}x${height}`).toBeGreaterThanOrEqual(18);
+      }
+      expect(measured.buttons.length, id).toBeGreaterThan(0);
+      if (width === 390) for (const height of measured.buttons) expect(height, id).toBeGreaterThanOrEqual(40);
+      metrics.push({ id, width, height, ...measured });
+    }
+    if ([...representative].some((suffix) => id.endsWith(suffix)))
+      await page.locator('.pg-preview').screenshot({ path: testInfo.outputPath(`${id}-summary-mobile.png`) });
+    const question = content.find((question) => question.id === id);
+    const correct = question.payload.choices.find(
+      (choice: { id: string; text: string }) => choice.id === question.payload.answer,
+    ).text;
+    await page.locator('.nq-choice').filter({ hasText: correct }).tap();
+    await expect(page.getByRole('region', { name: 'テスト結果' }).locator('dd').first()).toHaveText('100%');
+  }
+  await testInfo.attach('restored-passage-mobile-metrics', {
+    body: JSON.stringify(metrics, null, 2),
+    contentType: 'application/json',
+  });
+});
+
+test('自作に置換した国語7問をスマホで読んで正答できる', async ({ page }, testInfo) => {
+  test.setTimeout(180_000);
+  const rows = (
+    JSON.parse(readFileSync('scripts/data/kokugo-passage-review.json', 'utf8')) as {
+      id: string;
+      status: string;
+    }[]
+  ).filter((row) => row.status === 'replaced-original');
+  const content = readdirSync('content/questions/kokugo/g4', { recursive: true })
+    .filter((file) => String(file).endsWith('.json'))
+    .flatMap((file) => JSON.parse(readFileSync(`content/questions/kokugo/g4/${file}`, 'utf8')));
+  expect(rows).toHaveLength(7);
+  const readings: { id: string; width: number; font: number; heights: number[] }[] = [];
+  for (const { id } of rows) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/playground.html?q=${id}`);
+    await expect(page.locator('.nq-q')).toBeVisible();
+    await expect(page.locator('.nq-q-prompt')).toContainText(/自作|じさく/);
+    const representative = /a94e12e7a508|6b30823de3da/.test(id);
+    for (const width of representative ? [390, 320, 768, 1024, 1440, 390] : [390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await expect
+        .poll(() => page.locator('.pg-stage').evaluate(inspectQuestion), { message: id })
+        .toEqual([]);
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+      );
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+        ),
+        `${id} ${width}`,
+      ).toBe(true);
+      if (width === 390) {
+        const metrics = await page.locator('.nq-q').evaluate((q) => ({
+          font:
+            (parseFloat(getComputedStyle(q.querySelector('.nq-q-prompt')!).fontSize) *
+              q.getBoundingClientRect().width) /
+            (q as HTMLElement).offsetWidth,
+          heights: [...q.querySelectorAll('.nq-choice')].map(
+            (button) => button.getBoundingClientRect().height,
+          ),
+        }));
+        await page
+          .locator('.pg-preview')
+          .screenshot({ path: testInfo.outputPath(`${id}-original-mobile.png`) });
+        readings.push({ id, width, ...metrics });
+        expect(metrics.font, id).toBeGreaterThanOrEqual(18);
+        for (const height of metrics.heights) expect(height, id).toBeGreaterThanOrEqual(40);
+      }
+    }
+    const q = content.find((q) => q.id === id);
+    const correct = q.payload.choices.find((choice: { id: string }) => choice.id === q.payload.answer)
+      .text as string;
+    const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const pattern = correct
+      .split(/([一-鿿々〆ヶ]+\[[^\]]+\])/)
+      .map((segment) => {
+        const ruby = /^([一-鿿々〆ヶ]+)\[([^\]]+)\]$/.exec(segment);
+        return ruby ? `(?:${escape(ruby[1]!)}(?:${escape(ruby[2]!)})?|${escape(ruby[2]!)})` : escape(segment);
+      })
+      .join('');
+    await page
+      .locator('.nq-choice')
+      .filter({ hasText: new RegExp(pattern) })
+      .tap();
+    await expect(page.getByRole('region', { name: 'テスト結果' }).locator('dd').first()).toHaveText('100%');
+  }
+  await testInfo.attach('original-passage-mobile-metrics', {
+    body: JSON.stringify(readings, null, 2),
+    contentType: 'application/json',
+  });
 });
