@@ -24,7 +24,7 @@ describe('むすび玉の仲間化確率', () => {
       shakes: 3,
     });
     expect(thresholds).toHaveLength(4);
-    expect(thresholds[0] ** 4).toBeCloseTo(0.5);
+    expect(thresholds[0]! ** 4).toBeCloseTo(0.5);
     expect(rollMusubiDama(0, { chance: () => true })).toEqual({ success: false, shakes: 0 });
   });
   it('HPが低いほど成功率が上がる', () => {

@@ -197,7 +197,8 @@
       5
     ],
     "unitHint": [
-      "eigo.g5.alphabet-self-introduction"
+      "eigo.g5.alphabet-self-introduction",
+      "eigo.g5.town-abilities-writing"
     ],
     "power": 110,
     "element": "kaze",
@@ -247,7 +248,7 @@
     "gauge": 1,
     "costGauge": 0,
     "effect": "damage",
-    "flavor": "毎日[まいにち]の くらしの 言葉[ことば]を ひびかせる。",
+    "flavor": "毎日[まいにち]の くらしや 買[か]いものの 言葉[ことば]を ひびかせる。",
     "attackClass": "humanities",
     "accuracy": 100
   },
