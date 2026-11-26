@@ -29,7 +29,8 @@
       "answer": "c",
       "shuffle": true,
       "promptImage": "questions/kokugo/visuals/g6-teacher-reading.svg",
-      "promptSpeech": "先生の動作を高める尊敬語を選ぼう。先生が本を見る。図の説明：先生が本を見ている場面。"
+      "promptSpeech": "せんせいのどうさをたかめるそんけいごをえらぼう。\nせんせいがほんを（みる）。",
+      "promptImageAlt": "先生[せんせい]が本[ほん]を見[み]ている場面[ばめん]。"
     },
     "explanation": "「ご覧[らん]になる」は「見[み]る」の尊敬語[そんけいご]です。「拝見[はいけん]する」は謙譲語[けんじょうご]、「見[み]ます」は丁寧語[ていねいご]です。"
   },
