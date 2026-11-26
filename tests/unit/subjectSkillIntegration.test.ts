@@ -7,6 +7,9 @@ import { assignedSkillLevel, trainedAssignedSkill } from '../../src/core/progres
 import mathAssignments from '../../content/math-skill-assignments.json';
 import englishAssignments from '../../content/eigo-skill-assignments.json';
 import lifeAssignments from '../../content/seikatsu-skill-assignments.json';
+import japaneseAssignments from '../../content/kokugo-skill-assignments.json';
+import scienceAssignments from '../../content/rika-skill-assignments.json';
+import socialAssignments from '../../content/shakai-skill-assignments.json';
 import { createNewGame } from '../../src/core/state/newGame';
 import { recordLearningResult } from '../../src/scenes/shared/askEnv';
 import { QuestionBank } from '../../src/questions/engine/bank';
@@ -17,6 +20,9 @@ const cases = [
   { subject: 'sansu', table: mathAssignments, grade: 1 },
   { subject: 'eigo', table: englishAssignments, grade: 3 },
   { subject: 'seikatsu', table: lifeAssignments, grade: 1 },
+  { subject: 'kokugo', table: japaneseAssignments, grade: 1 },
+  { subject: 'rika', table: scienceAssignments, grade: 3 },
+  { subject: 'shakai', table: socialAssignments, grade: 3 },
 ] as const;
 
 describe('subject skill question and training integration', () => {
@@ -53,7 +59,11 @@ describe('subject skill question and training integration', () => {
     '$subject limits questions to the chosen skill and learns it on a perfect answer',
     ({ subject, table, grade }) => {
       const entries = Object.entries(table);
-      const [id, skill] = entries.find(([questionId]) => questionId.includes(`.g${grade}.`))!;
+      const game = createNewGame({ name: 'ハル', grade }, 100);
+      const [id, skill] = entries.find(
+        ([questionId, assigned]) =>
+          questionId.includes(`.g${grade}.`) && !game.player.skills.includes(assigned),
+      )!;
       const other = entries.find(
         ([questionId, assigned]) => questionId.includes(`.g${grade}.`) && assigned !== skill,
       )!;
@@ -73,7 +83,6 @@ describe('subject skill question and training integration', () => {
           (q) => q.id,
         ),
       ).toEqual([id]);
-      const game = createNewGame({ name: 'ハル', grade }, 100);
       const result = { questionId: id, score: 0.5, timeMs: 100, attempts: 1 };
       recordLearningResult(game, question(id), result, 1, 2, 'battle');
       expect(game.player.skills).not.toContain(skill);

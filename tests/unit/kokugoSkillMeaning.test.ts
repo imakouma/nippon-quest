@@ -12,4 +12,5 @@ it('文法、読解、作文、語彙を内容に合う技へ割り当てる', (
   expect(table['legacy.kokugo.g3.jpn-3-5.6c0982d8db5a']).toBe('sk-kokugo-3-words');
   expect(table['legacy.kokugo.g4.jpn-4-2.05e003899b84']).toBe('sk-kokugo-4-sentence');
   expect(table['legacy.kokugo.g4.jpn-4-35.f86da340802e']).toBe('sk-kokugo-4-words');
+  expect(table['legacy.kokugo.g4.jpn-4-29.090bb8d834b4']).toBe('sk-kokugo-4-readkanji');
 });

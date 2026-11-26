@@ -567,27 +567,6 @@
     ]
   },
   {
-    "id": "sk-kokugo-4-kana",
-    "name": "4年[ねん]・かなのきらめき",
-    "subject": "kokugo",
-    "gradeRange": [
-      4,
-      4
-    ],
-    "power": 85,
-    "element": "none",
-    "mp": 0,
-    "gauge": 1,
-    "costGauge": 0,
-    "effect": "damage",
-    "flavor": "かなの 形[かたち]や 音[おと]を 見[み]わけて こうげき。",
-    "attackClass": "humanities",
-    "accuracy": 100,
-    "questionTags": [
-      "assigned:sk-kokugo-4-kana"
-    ]
-  },
-  {
     "id": "sk-kokugo-5-readkanji",
     "name": "5年[ねん]・漢字[かんじ]よみ",
     "subject": "kokugo",
