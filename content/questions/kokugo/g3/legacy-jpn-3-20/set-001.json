@@ -5,11 +5,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-20",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_20",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_20", "reviewed:structural-v1"],
     "payload": {
       "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\n運動[うんどう]に使[つか]う道具[どうぐ]には、使[つか]いやすくする工夫[くふう]があります。（　）、ラケットの持[も]つ所[ところ]には、すべりにくいテープを巻[ま]きます。\n\n具体的[ぐたいてき]な例[れい]をつなぐ言葉[ことば]を選[えら]ぼう。",
       "choices": [
@@ -41,11 +37,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-20",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_20",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_20", "reviewed:structural-v1"],
     "payload": {
       "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\n体育館[たいいくかん]に行[い]くには、東[ひがし]の道[みち]（　）西[にし]の道[みち]の、どちらかを通[とお]ります。\n\n「または」と同[おな]じ意味[いみ]の言葉[ことば]を入[い]れよう。",
       "choices": [
@@ -77,11 +69,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-20",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_20",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_20", "reviewed:structural-v1"],
     "payload": {
       "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\n体育館[たいいくかん]の修理[しゅうり]が終[お]わりました。中[なか]で運動[うんどう]できるようになり、授業[じゅぎょう]を行[おこな]うことが（　）になりました。\n\n「できる」という意味[いみ]の言葉[ことば]を入[い]れよう。",
       "choices": [
@@ -113,11 +101,8 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-20",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_20",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_20", "reviewed:structural-v1"],
+    "timeLimitSec": 120,
     "payload": {
       "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\n陸上競技[りくじょうきょうぎ]に使[つか]う義手[ぎしゅ]や義足[ぎそく]には、動[うご]きに合[あ]わせた工夫[くふう]があります。こうした義手[ぎしゅ]・義足[ぎそく]は、選手[せんしゅ]を支[ささ]えます。\n\n「こうした義手[ぎしゅ]・義足[ぎそく]」は、どのようなもの？",
       "choices": [
@@ -149,11 +134,8 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-20",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_20",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_20", "reviewed:structural-v1"],
+    "timeLimitSec": 90,
     "payload": {
       "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\n選手[せんしゅ]には、走[はし]る、とぶ、投[な]げるなどの能力[のうりょく]があります。道具[どうぐ]にも工夫[くふう]をして、その能力[のうりょく]を発揮[はっき]します。\n\n「その能力[のうりょく]」は、どのような能力[のうりょく]？",
       "choices": [

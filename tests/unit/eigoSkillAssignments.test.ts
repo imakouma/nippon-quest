@@ -13,6 +13,16 @@ function questionFiles(dir: string): string[] {
 }
 
 describe('English skill assignments', () => {
+  it('あいさつ、好み、日課、文字、依頼を学習内容に合わせて分ける', () => {
+    const table: Readonly<Record<string, string>> = assignments;
+    expect(table['eigo.g3.greetings-preferences.0001']).toBe('sk-eigo-greeting');
+    expect(table['eigo.g3.greetings-preferences.0009']).toBe('sk-eigo-likes');
+    expect(table['eigo.g4.days-time-routines.0001']).toBe('sk-eigo-clock');
+    expect(table['eigo.g4.days-time-routines.0011']).toBe('sk-eigo-routine');
+    expect(table['eigo.g5.alphabet-self-introduction.0001']).toBe('sk-eigo-alphabet-g5');
+    expect(table['eigo.g5.alphabet-self-introduction.0003']).toBe('sk-eigo-introduce');
+    expect(table['eigo.g4.directions-requests.0010']).toBe('sk-eigo-request');
+  });
   const questions = questionFiles('content/questions/eigo').flatMap(
     (path) => JSON.parse(readFileSync(path, 'utf8')) as { id: string; grade: number; unit: string }[],
   );

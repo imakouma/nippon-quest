@@ -5,10 +5,7 @@
     "subject": "kokugo",
     "grade": 4,
     "unit": "kokugo.g4.legacy-jpn-4-31",
-    "tags": [
-      "source:codex-supplemental",
-      "reviewed:source-aligned-v1"
-    ],
+    "tags": ["source:codex-supplemental", "reviewed:source-aligned-v1"],
     "payload": {
       "prompt": "「ユウタは落[お]ちていたりんごを拾[ひろ]い、持[も]ち主[ぬし]を探[さが]した。」この行動[こうどう]から分[わ]かるユウタの性格[せいかく]はどれ？",
       "choices": [
@@ -36,11 +33,8 @@
     "subject": "kokugo",
     "grade": 4,
     "unit": "kokugo.g4.legacy-jpn-4-31",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_4_31",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_4_31", "reviewed:structural-v1"],
+    "timeLimitSec": 90,
     "payload": {
       "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\nトウキビ畑[ばたけ]の奥[おく]で、がさりと音[おと]がした。ぼくは息[いき]をひそめた。だれかが近[ちか]づいてくる。足[あし]がすくみ、声[こえ]も出[で]なかった。\n\nこの場面[ばめん]の雰囲気[ふんいき]に合[あ]うものはどれ？",
       "choices": [
@@ -72,11 +66,8 @@
     "subject": "kokugo",
     "grade": 4,
     "unit": "kokugo.g4.legacy-jpn-4-31",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_4_31",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_4_31", "reviewed:structural-v1"],
+    "timeLimitSec": 90,
     "payload": {
       "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\nりんごを持[も]ち去[さ]ろうとする人[ひと]と、ばったり目[め]が合[あ]った。ぼくは、思[おも]わず後[あと]ずさりした。胸[むね]がどきどきして、言葉[ことば]が出[で]なかった。\n\n「ぼく」の様子[ようす]に合[あ]うものはどれ？",
       "choices": [

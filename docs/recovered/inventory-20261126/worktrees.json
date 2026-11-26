@@ -1,0 +1,1013 @@
+[
+  {
+    "path": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "exists": true,
+    "metadata": [
+      "HEAD aad70cc798e51684e86cb810af657439b62fe36a",
+      "branch refs/heads/codex/ui-polish-next"
+    ],
+    "changes": [
+      " D content/curriculum/eigo-g1-supplementary.json",
+      " D content/curriculum/eigo-g2-supplementary.json",
+      " M content/i18n/ja.json",
+      " M content/questions/_samples/choice.json",
+      " M content/questions/_samples/picture-word.json",
+      " D content/questions/eigo/g1/alphabet.json",
+      " D content/questions/eigo/g1/fruits.json",
+      " D content/questions/eigo/g2/alphabet-order.json",
+      " D content/questions/eigo/g2/animals.json",
+      " M content/skills.json",
+      " M content/units.json",
+      " M docs/00_GAME_DESIGN.md",
+      " M docs/README.md",
+      " M imports/academic-review-queue.json",
+      " M src/core/learning/validation.ts",
+      " M src/tools/editorSamples.ts",
+      " M src/ui/field/FieldUi.tsx",
+      " M src/ui/field/field.css",
+      " M tasks/character-turnarounds-plan.md",
+      " M tests/e2e/playground-list.spec.ts",
+      " M tests/unit/curriculumModel.test.ts",
+      " M tests/unit/g1Term3SubjectBoundaries.test.ts",
+      " M tests/unit/questions.test.ts",
+      " M tests/unit/roadmapMenu.test.ts",
+      "?? .pnpm-store/v10/projects/6927c0739ed577445a7c6474a20da11f",
+      "?? CAPABILITY_MAP-field-locomotion.md",
+      "?? SPEC-context-action-ui.md",
+      "?? SPEC-field-camera-controller.md",
+      "?? SPEC-player-locomotion-runtime.md",
+      "?? SPEC-player-motion-rendering.md",
+      "?? SPEC-terrain-contact-effects.md",
+      "?? docs/cinematics/CHARACTER_VISUAL_AUDIT_20261023.json",
+      "?? docs/cinematics/CHARACTER_VISUAL_AUDIT_20261023.md",
+      "?? docs/cinematics/CHARACTER_VISUAL_REPAIRS_20261023.json",
+      "?? docs/cinematics/CURRENT_CHARACTER_PIXEL_COMPLIANCE_20261023.md",
+      "?? docs/cinematics/MAIN_CHARACTER_PIXEL_CONCEPTS_20261023.json",
+      "?? docs/cinematics/MICHIRU_PIXEL_REVISION_20261023.json",
+      "?? docs/cinematics/STARTER_NATIVE_PIXEL_E2E_V3.md",
+      "?? docs/cinematics/akita-size-lineup-v1.png",
+      "?? docs/cinematics/aomori-size-lineup-v1.png",
+      "?? docs/cinematics/art-library-body-size-v1.png",
+      "?? docs/cinematics/art-library-body-sizes-545.png",
+      "?? docs/cinematics/art-library-body-sizes-75.png",
+      "?? docs/cinematics/art-library-current-pixels-v1.png",
+      "?? docs/cinematics/art-library-human-pixels.png",
+      "?? docs/cinematics/art-library-ibaraki-lineup-v1.png",
+      "?? docs/cinematics/art-library-main-characters-v3.png",
+      "?? docs/cinematics/art-library-michiru-pixel-v2.png",
+      "?? docs/cinematics/art-library-miyagi-lineup-v1.png",
+      "?? docs/cinematics/art-library-miyagi-lineup-v2.png",
+      "?? docs/cinematics/art-library-miyagi-scroll-v3.png",
+      "?? docs/cinematics/art-library-national-lineups-v1.png",
+      "?? docs/cinematics/art-library-native-final-v3.png",
+      "?? docs/cinematics/art-library-native-mobile-v3.png",
+      "?? docs/cinematics/art-library-native-published-mobile-v3.png",
+      "?? docs/cinematics/art-library-native-published-stage-1-v3.png",
+      "?? docs/cinematics/art-library-native-published-stage-2-v3.png",
+      "?? docs/cinematics/art-library-native-published-stage-3-v3.png",
+      "?? docs/cinematics/art-library-native-stage-1-v3.png",
+      "?? docs/cinematics/art-library-native-stage-2-v3.png",
+      "?? docs/cinematics/art-library-native-stage-3-v3.png",
+      "?? docs/cinematics/art-library-navigation-desktop.png",
+      "?? docs/cinematics/art-library-navigation-mobile.png",
+      "?? docs/cinematics/art-library-prefecture-order-v2.png",
+      "?? docs/cinematics/art-library-short-labels.png",
+      "?? docs/cinematics/art-library-starter-evolution-detail-v2.png",
+      "?? docs/cinematics/art-library-starter-evolutions-v2.png",
+      "?? docs/cinematics/art-library-starters-v1.png",
+      "?? docs/cinematics/dev-art-library-button.png",
+      "?? docs/cinematics/hokkaido-size-lineup-v1.png",
+      "?? docs/cinematics/iwate-size-lineup-v1.png",
+      "?? docs/cinematics/miyagi-size-lineup-v1.png",
+      "?? docs/cinematics/miyagi-size-lineup-v2.png",
+      "?? docs/cinematics/okinawa-size-lineup-v1.png",
+      "?? docs/cinematics/shizuoka-size-lineup-v1.png",
+      "?? docs/cinematics/starter-native-contact-v3.png",
+      "?? docs/cinematics/toyama-size-lineup-v1.png",
+      "?? docs/cinematics/visual-audit-20261023/batch-001.jpg",
+      "?? docs/cinematics/visual-audit-20261023/batch-002.jpg",
+      "?? docs/cinematics/visual-audit-20261023/batch-003.jpg",
+      "?? docs/cinematics/visual-audit-20261023/priority-examples.jpg",
+      "?? docs/intent/NIHON_QUEST_INTENT.md",
+      "?? scripts/current-character-pixels.mjs",
+      "?? scripts/data/current-character-pixels.json",
+      "?? tasks/art-library-main-characters-walkthrough.md",
+      "?? tasks/art-library-navigation-walkthrough.md",
+      "?? tasks/art-library-prefecture-order-walkthrough.md",
+      "?? tasks/character-body-size-plan.md",
+      "?? tasks/character-body-size-spec.md",
+      "?? tasks/current-character-runtime-spec.md",
+      "?? tasks/dev-art-library-link-walkthrough.md",
+      "?? tasks/future-visual-animation-upgrade-plan.md",
+      "?? tasks/nihon-quest-intent-gdd-plan.md",
+      "?? tasks/nihon-quest-intent-gdd-todo.md",
+      "?? tasks/prefecture-character-size-lineup-spec.md",
+      "?? tests/unit/fieldArtLibrary.test.ts"
+    ]
+  },
+  {
+    "path": "/private/tmp/education-2d-RPG-english-grade3-release",
+    "exists": false,
+    "metadata": [
+      "HEAD 3eede164a85880c324c7d481bb1cbd24142cdeb2",
+      "branch refs/heads/codex/english-grade3-release",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/education-2d-RPG-learning-latest",
+    "exists": false,
+    "metadata": [
+      "HEAD 0bafa28b43b5b7caec7eb29542c1e7091985f31a",
+      "branch refs/heads/codex/learning-skill-tree-latest",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/education-2d-RPG-learning-skill-tree",
+    "exists": false,
+    "metadata": [
+      "HEAD 038cdb1e15107d7aa90756e096323d7fb89539cd",
+      "branch refs/heads/codex/learning-skill-tree",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/education-2d-RPG-roadmap-game-ui",
+    "exists": false,
+    "metadata": [
+      "HEAD 3d1fdef85993b08f050fca89fde21df0e5e32607",
+      "branch refs/heads/codex/roadmap-game-ui-experiment",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/education-2d-RPG-roadmap-pan-fix",
+    "exists": false,
+    "metadata": [
+      "HEAD b49be5c19b553931494e3367561ebcc1afb8ae96",
+      "branch refs/heads/codex/roadmap-zoom-pan-fix",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nihonquest-island-progression",
+    "exists": false,
+    "metadata": [
+      "HEAD 258c7667202b4e5b1bb4eb14976cf968322acb43",
+      "branch refs/heads/codex/island-progression-worker",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nihonquest-island-progression-clean",
+    "exists": false,
+    "metadata": [
+      "HEAD 2cf07e52281a509adf6e892162db294097e27320",
+      "branch refs/heads/codex/island-progression-clean",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nihonquest-map-outline",
+    "exists": false,
+    "metadata": [
+      "HEAD 0b101227ab639e75e586b6f76902c18c744fbcac",
+      "detached",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nihonquest-quality-release-gate",
+    "exists": false,
+    "metadata": [
+      "HEAD d8d8ca35e6b978119102f658ffcc7ea9a22a84c1",
+      "branch refs/heads/codex/quality-release-gate",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nihonquest-ui-learning",
+    "exists": false,
+    "metadata": [
+      "HEAD 162c97094cf327f12fbf5840b69e4cbdd5af05a4",
+      "branch refs/heads/codex/ui-learning-backpack",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-animation-batch-04-integration",
+    "exists": false,
+    "metadata": [
+      "HEAD 42660796d482d5ad4d69bc32611c9a554ac6ff54",
+      "branch refs/heads/codex/animation-batch-04-integration",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-animation-production-20261029",
+    "exists": false,
+    "metadata": [
+      "HEAD dfebe8720add55c63757ac44cee0b2c3dc211021",
+      "branch refs/heads/codex/animation-production-20261029",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-battle-balance",
+    "exists": false,
+    "metadata": [
+      "HEAD 160c14dae356383860e5f39a52df737f2dd13897",
+      "branch refs/heads/codex/battle-balance-design",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-defeat-prologue-production",
+    "exists": false,
+    "metadata": [
+      "HEAD 6f6031fd410cc6b011da3ab1089390a57ad238c5",
+      "branch refs/heads/codex/defeat-prologue-production",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-full-integration-20261026",
+    "exists": false,
+    "metadata": [
+      "HEAD 70c8380684ee3c59b462687ae51c9d688f86dbbb",
+      "branch refs/heads/codex/full-integration-20261026",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-g1g2-mvp",
+    "exists": false,
+    "metadata": [
+      "HEAD 23a0f581d86963cdafd239017b4bd6903d3ae34a",
+      "branch refs/heads/codex/g1g2-regional-mvp",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-game-release.8CMgKz",
+    "exists": false,
+    "metadata": [
+      "HEAD e741a650ecec5b7bffa17fd9b628eaa51239d52e",
+      "branch refs/heads/codex/choice-text-production",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-integrate-open-prs-20261114",
+    "exists": true,
+    "metadata": [
+      "HEAD 5161a5431db28b81a7b92ecfbb5d7d2a1457c3f0",
+      "branch refs/heads/codex/publish-problem-review-20261116"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/private/tmp/nq-learning-g1-g6",
+    "exists": false,
+    "metadata": [
+      "HEAD 8f356f511a94a248cbe44a28d25caca01a2342b9",
+      "branch refs/heads/codex/learning-g1-g6",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-lever-release-20261126",
+    "exists": true,
+    "metadata": [
+      "HEAD 57089d0079d398136f4a92c2b5d019f1ba54463b",
+      "branch refs/heads/codex/lever-diagram-release-20261126"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/private/tmp/nq-map-detail-zoom-20261026",
+    "exists": false,
+    "metadata": [
+      "HEAD cd9d8bcba4031f81d46506a24e5b456c9d52adfc",
+      "branch refs/heads/codex/map-detail-zoom-20261026",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-map-marker-zoom-20261026",
+    "exists": false,
+    "metadata": [
+      "HEAD 0bafa28b43b5b7caec7eb29542c1e7091985f31a",
+      "branch refs/heads/codex/map-marker-zoom-sizing-20261026",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-map-player-scale-20261026",
+    "exists": false,
+    "metadata": [
+      "HEAD 0bafa28b43b5b7caec7eb29542c1e7091985f31a",
+      "branch refs/heads/codex/map-player-scale-20261026",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-merchant-trade-choice-20261125",
+    "exists": true,
+    "metadata": [
+      "HEAD 5006db4046387ff66e1f5d37c21ee41dd590c1a6",
+      "branch refs/heads/codex/merchant-trade-choice-20261125"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/private/tmp/nq-merchant-trade-production-20261125",
+    "exists": true,
+    "metadata": [
+      "HEAD f4ff8374a1cac16aa1a3dfca261e9369a2d511d8",
+      "branch refs/heads/codex/merchant-trade-production-20261125"
+    ],
+    "changes": [
+      " M assets/catalog.json"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-movement-flicker-20261124",
+    "exists": true,
+    "metadata": [
+      "HEAD 9d2f2ea270fb76614cbfed860fe5a5c3109b41a2",
+      "branch refs/heads/codex/movement-flicker-fix-20261124"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/private/tmp/nq-musubi-integration-20261015",
+    "exists": false,
+    "metadata": [
+      "HEAD abd4e9bcbbe8fb5bd2378ff421b834b090a1adcd",
+      "branch refs/heads/codex/musubi-integration-20261015",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-new-game-ui",
+    "exists": false,
+    "metadata": [
+      "HEAD 7c7dfea022d2adc75b83497d355a01d8f63f6f2c",
+      "branch refs/heads/codex/new-game-ui",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-nonmath-review-release-20261125",
+    "exists": true,
+    "metadata": [
+      "HEAD 1b9c405f4096df77efcabda637d7815cf9294d77",
+      "branch refs/heads/codex/nonmath-review-release-20261125"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/private/tmp/nq-pages-menu-test-fix-20261125",
+    "exists": true,
+    "metadata": [
+      "HEAD 7af108a9eacd5280fb33b6e75ba97021c9ac15bd",
+      "branch refs/heads/codex/pages-menu-test-fix-20261125"
+    ],
+    "changes": [
+      " M assets/catalog.json"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-pages-preview",
+    "exists": false,
+    "metadata": [
+      "HEAD 71b496fdb0536758b83e0ee4ef9a3d61895d93ee",
+      "branch refs/heads/codex/remote-aomori-bosses",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-publish-missed",
+    "exists": false,
+    "metadata": [
+      "HEAD 36eb6a3d5a822f34e3cb267b11d0f79fc7ba8f7a",
+      "branch refs/heads/codex/publish-missed-changes",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-publish-missed-v2",
+    "exists": false,
+    "metadata": [
+      "HEAD e39e0ab131ab41f787d96791c224c073f3665f31",
+      "branch refs/heads/codex/publish-missed-v2",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-qa-base-533",
+    "exists": false,
+    "metadata": [
+      "HEAD 0087921111e2eaea2f7eb7699dedcdb16f2dbc47",
+      "detached",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-question-answer-audit-20261125",
+    "exists": true,
+    "metadata": [
+      "HEAD 56cb7e22867771ba8c73827a8f630742d1ba07e6",
+      "branch refs/heads/codex/question-answer-audit-20261125"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/private/tmp/nq-question-answer-production-20261125",
+    "exists": true,
+    "metadata": [
+      "HEAD 143c382e3195c1bd93cf829df6393daaa0602966",
+      "branch refs/heads/codex/question-answer-production-20261125"
+    ],
+    "changes": [
+      " M assets/catalog.json"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-release-boss-ui",
+    "exists": false,
+    "metadata": [
+      "HEAD 27c014b3f22c2d3f98367bce9dd8fdf921d264f4",
+      "branch refs/heads/codex/release-boss-ui-20261029",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-release-boss-ui-v2",
+    "exists": false,
+    "metadata": [
+      "HEAD 149d7ab9054090735cf98f0f058b47e00885e7f4",
+      "branch refs/heads/codex/release-boss-ui-20261029-v2",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-release-roadmap-20261024",
+    "exists": false,
+    "metadata": [
+      "HEAD f156b2f83b00dadc7d5576c2487ff4d5a5d045a3",
+      "branch refs/heads/codex/release-roadmap-20261024",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-remaining-answer-release-20261125",
+    "exists": true,
+    "metadata": [
+      "HEAD 3934909322a1ac8736e93915482fda5d98364fab",
+      "branch refs/heads/codex/remaining-answer-reveal-release-20261125"
+    ],
+    "changes": [
+      " M assets/catalog.json"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-remove-roadmap-zoom-controls",
+    "exists": false,
+    "metadata": [
+      "HEAD 63f22599b722b2ef18de6a502c8880aa61d1c6bc",
+      "branch refs/heads/codex/remove-roadmap-zoom-controls",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-ringoron-animation",
+    "exists": false,
+    "metadata": [
+      "HEAD 1847824f1cc9674e1a39723acd5680470694b0e3",
+      "branch refs/heads/codex/ringoron-animation",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-roadmap-all-kokugo",
+    "exists": false,
+    "metadata": [
+      "HEAD 36c0f96f7597d8f390780926d5a4658587e55832",
+      "branch refs/heads/codex/roadmap-all-kokugo",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-roadmap-all-other",
+    "exists": false,
+    "metadata": [
+      "HEAD bcb72c400288f15b0d8c1def0202d120e6c8a99e",
+      "branch refs/heads/codex/roadmap-all-other",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-roadmap-all-sansu",
+    "exists": false,
+    "metadata": [
+      "HEAD eaf22b317f433ba99727e20b0460b407cfcf6089",
+      "branch refs/heads/codex/roadmap-all-sansu",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-roadmap-japanese",
+    "exists": false,
+    "metadata": [
+      "HEAD fb2583e1b343e2effe6ee0df615660d2dcec930b",
+      "branch refs/heads/codex/roadmap-japanese-data",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-roadmap-math",
+    "exists": false,
+    "metadata": [
+      "HEAD dcfb70c3ad91386aff2df30e4bd481da547b9671",
+      "branch refs/heads/codex/roadmap-math-data",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-roadmap-other",
+    "exists": false,
+    "metadata": [
+      "HEAD 02cb98d3fe1b5247f5c9bdebd1a2b2f12c733a8f",
+      "branch refs/heads/codex/roadmap-other-data",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-roadmap-relations-production",
+    "exists": false,
+    "metadata": [
+      "HEAD c6d9c1c9b5daf4db7256a25a4991fcbeca405926",
+      "branch refs/heads/codex/roadmap-relations-production",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-roadmap-relations-production-v2",
+    "exists": false,
+    "metadata": [
+      "HEAD 493556ce52024e40472126e1a22c286ec2562a8b",
+      "branch refs/heads/codex/roadmap-relations-production-v2",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-roadmap-subject-colors",
+    "exists": false,
+    "metadata": [
+      "HEAD e19d8d68ef87f0e39935d20379673d82ac192d58",
+      "branch refs/heads/codex/roadmap-subject-colors",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-runtime-integration-release-20261026",
+    "exists": false,
+    "metadata": [
+      "HEAD 0bafa28b43b5b7caec7eb29542c1e7091985f31a",
+      "branch refs/heads/codex/runtime-integration-20261026",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-safe-integration-20261015",
+    "exists": false,
+    "metadata": [
+      "HEAD 1bf1bd707786acc630ecbc05262de0fff0107b43",
+      "branch refs/heads/codex/safe-integration-20261015",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-settings-menu-20261125",
+    "exists": true,
+    "metadata": [
+      "HEAD 16a546265586c8d96d48adef5a00fb4f8026ce06",
+      "branch refs/heads/codex/settings-menu-20261125"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/private/tmp/nq-settings-menu-production-20261125",
+    "exists": true,
+    "metadata": [
+      "HEAD dc5796008c95f799f021f72810ff7504e99e47cd",
+      "branch refs/heads/codex/menu-grid-test-fix-20261125"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/private/tmp/nq-spec-inventory-20261126",
+    "exists": true,
+    "metadata": [
+      "HEAD 10642987dbfcdbb600f062b42da19d90e73094a0",
+      "branch refs/heads/codex/spec-inventory-20261126"
+    ],
+    "changes": [
+      "?? docs/recovered/inventory-20261126/cinematics.json",
+      "?? docs/recovered/inventory-20261126/refs.json.gz",
+      "?? docs/recovered/inventory-20261126/summary.json",
+      "?? docs/recovered/inventory-20261126/working-changes.json",
+      "?? docs/recovered/inventory-20261126/worktrees.json"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-starter-pixels-runtime",
+    "exists": false,
+    "metadata": [
+      "HEAD 2e5de1411e7f9a257abfdcf47e646ca8a26505ab",
+      "branch refs/heads/codex/starter-approved-pixels-runtime",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-subject-eigo-20261125",
+    "exists": true,
+    "metadata": [
+      "HEAD 939f0810887fe0947991e6cc1255197da9d70b3c",
+      "branch refs/heads/codex/subject-eigo-20261125"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/private/tmp/nq-subject-kokugo-20261125",
+    "exists": true,
+    "metadata": [
+      "HEAD 26197f6fd946d0bc164f7fae0c720554689d02dd",
+      "branch refs/heads/codex/subject-kokugo-20261125"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/private/tmp/nq-subject-rika-20261125",
+    "exists": true,
+    "metadata": [
+      "HEAD 26197f6fd946d0bc164f7fae0c720554689d02dd",
+      "branch refs/heads/codex/subject-rika-20261125"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/private/tmp/nq-subject-seikatsu-20261125",
+    "exists": true,
+    "metadata": [
+      "HEAD 26197f6fd946d0bc164f7fae0c720554689d02dd",
+      "branch refs/heads/codex/subject-seikatsu-20261125"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/private/tmp/nq-subject-shakai-20261125",
+    "exists": true,
+    "metadata": [
+      "HEAD 16a546265586c8d96d48adef5a00fb4f8026ce06",
+      "branch refs/heads/codex/subject-shakai-20261125"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/private/tmp/nq-three-answer-release-20261125",
+    "exists": true,
+    "metadata": [
+      "HEAD 82261daa4a6935964870ef48f587b1b2c5b00df8",
+      "branch refs/heads/codex/three-answer-reveal-release-20261125"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/private/tmp/nq-tohoku-academic",
+    "exists": false,
+    "metadata": [
+      "HEAD 2ffe0873649cc270ff935286c430d1ba3cc8f57d",
+      "branch refs/heads/codex/tohoku-academic-review",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-tohoku-academic-safe",
+    "exists": false,
+    "metadata": [
+      "HEAD 7a758f2d5cd2e6f52bb73f0b2806b3ca46186700",
+      "branch refs/heads/codex/tohoku-academic-review-safe",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-tohoku-assets",
+    "exists": false,
+    "metadata": [
+      "HEAD 634dd134e3349e0d184f9e5867af8f0172890714",
+      "branch refs/heads/codex/tohoku-assets-rights",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-tohoku-assets-verify",
+    "exists": false,
+    "metadata": [
+      "HEAD e0d4f29a8efb5f145c1d37b213fb9e910c5023da",
+      "detached",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-tohoku-content",
+    "exists": false,
+    "metadata": [
+      "HEAD 968603f5ec261dd340ba5942d91e20d73263d760",
+      "branch refs/heads/codex/tohoku-content-progression",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-tohoku-integration",
+    "exists": false,
+    "metadata": [
+      "HEAD 27d3b0e6b3587e2453d9f3204b6d73f9bcfb4883",
+      "branch refs/heads/codex/tohoku-release-integration",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-tohoku-qa",
+    "exists": false,
+    "metadata": [
+      "HEAD 51332b694a699c72dc3e1336fb5b1321ad2136f4",
+      "branch refs/heads/codex/tohoku-qa-release",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-tohoku-qa-safe",
+    "exists": false,
+    "metadata": [
+      "HEAD 70d62a8f4711b8d1ee6fbcc0610bdacbeca75edc",
+      "branch refs/heads/codex/tohoku-qa-release-safe",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-tohoku-ui",
+    "exists": false,
+    "metadata": [
+      "HEAD cb581b8438eb426537fce18438a2bbe51a3b6326",
+      "branch refs/heads/codex/tohoku-ui-performance",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-ui-art-polish",
+    "exists": false,
+    "metadata": [
+      "HEAD 76a02bcd1dffce9cec1ef6a08ae64ccf63549cd6",
+      "branch refs/heads/codex/ui-art-polish",
+      "prunable gitdir file points to non-existent location"
+    ]
+  },
+  {
+    "path": "/private/tmp/nq-victory-exp-integration-20261125",
+    "exists": true,
+    "metadata": [
+      "HEAD 5161a5431db28b81a7b92ecfbb5d7d2a1457c3f0",
+      "branch refs/heads/codex/victory-exp-integration-20261125"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/Users/imamurakouma/.codex/worktrees/0110/education-2d-RPG",
+    "exists": false,
+    "metadata": [
+      "HEAD 26197f6fd946d0bc164f7fae0c720554689d02dd",
+      "detached",
+      "locked initializing"
+    ]
+  },
+  {
+    "path": "/Users/imamurakouma/.codex/worktrees/7841/education-2d-RPG",
+    "exists": false,
+    "metadata": [
+      "HEAD 26197f6fd946d0bc164f7fae0c720554689d02dd",
+      "detached",
+      "locked initializing"
+    ]
+  },
+  {
+    "path": "/Users/imamurakouma/.codex/worktrees/87ef/education-2d-RPG",
+    "exists": false,
+    "metadata": [
+      "HEAD 26197f6fd946d0bc164f7fae0c720554689d02dd",
+      "detached",
+      "locked initializing"
+    ]
+  },
+  {
+    "path": "/Users/imamurakouma/.codex/worktrees/c9ad/education-2d-RPG",
+    "exists": false,
+    "metadata": [
+      "HEAD 26197f6fd946d0bc164f7fae0c720554689d02dd",
+      "detached",
+      "locked initializing"
+    ]
+  },
+  {
+    "path": "/Users/imamurakouma/.codex/worktrees/e3d2/education-2d-RPG",
+    "exists": false,
+    "metadata": [
+      "HEAD 26197f6fd946d0bc164f7fae0c720554689d02dd",
+      "detached",
+      "locked initializing"
+    ]
+  },
+  {
+    "path": "/Users/imamurakouma/.codex/worktrees/folder-warning-release/g1-math-ui-audit",
+    "exists": true,
+    "metadata": [
+      "HEAD 2a68f77b280846a4cdb73516f18047e7ffa62c7f",
+      "branch refs/heads/codex/barber-preview-payment"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/Users/imamurakouma/.codex/worktrees/kokugo-production-release/g1-math-ui-audit",
+    "exists": true,
+    "metadata": [
+      "HEAD 70e0451bf56084d0282391beece0700fc165f1fb",
+      "branch refs/heads/codex/barber-confirmation-production"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/Users/imamurakouma/.codex/worktrees/kokugo-upper-visuals/g1-math-ui-audit",
+    "exists": true,
+    "metadata": [
+      "HEAD 648404338230c257134cdbcece6fd31ccb7a9733",
+      "branch refs/heads/codex/kokugo-upper-visuals"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/Users/imamurakouma/.codex/worktrees/math-fruit-pictogram/g1-math-ui-audit",
+    "exists": true,
+    "metadata": [
+      "HEAD 9c795efdf81a4ae4144e2d4305e41d689902b854",
+      "branch refs/heads/codex/folder-state-static-warning"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/Users/imamurakouma/.codex/worktrees/read-aloud-main-release/nq-integrate-open-prs-20261114",
+    "exists": true,
+    "metadata": [
+      "HEAD 1733c651c7aa7c6654c7ba7df64f45dbedc8f8f0",
+      "branch refs/heads/codex/menu-grid-ci-20261125"
+    ],
+    "changes": [
+      "?? tasks/nonmath-release-followup-20261126.md"
+    ]
+  },
+  {
+    "path": "/Users/imamurakouma/.codex/worktrees/sansu-g1-learning-order/nq-integrate-open-prs-20261114",
+    "exists": true,
+    "metadata": [
+      "HEAD b5b83266cbe37fd6225bbaeab3d0c383f2963db3",
+      "branch refs/heads/codex/sansu-g1-learning-order"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/Users/imamurakouma/.codex/worktrees/sansu-g2-review/nq-integrate-open-prs-20261114",
+    "exists": true,
+    "metadata": [
+      "HEAD 4ea8dd9d2518a29e57cef1a116d745ecdbabd2c2",
+      "branch refs/heads/codex/sansu-g2-review-20261116"
+    ],
+    "changes": [
+      " M assets/catalog.json"
+    ]
+  },
+  {
+    "path": "/Users/imamurakouma/.codex/worktrees/sansu-g3-review/nq-integrate-open-prs-20261114",
+    "exists": true,
+    "metadata": [
+      "HEAD 4fbdb0475057baf70112946af1ddc97fed283d63",
+      "branch refs/heads/codex/sansu-g3-review-20261116"
+    ],
+    "changes": [
+      " M assets/catalog.json"
+    ]
+  },
+  {
+    "path": "/Users/imamurakouma/.codex/worktrees/sansu-g4-review/nq-integrate-open-prs-20261114",
+    "exists": true,
+    "metadata": [
+      "HEAD d7c8d3af09147aa7a25477c24ea4dc5845a1a302",
+      "branch refs/heads/codex/sansu-g4-review-20261116"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/Users/imamurakouma/.codex/worktrees/sansu-g5-review/nq-integrate-open-prs-20261114",
+    "exists": true,
+    "metadata": [
+      "HEAD 0cfc2dde6b855ec756189ed4b687690ee9f611af",
+      "branch refs/heads/codex/sansu-g5-review-20261116"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/Users/imamurakouma/.codex/worktrees/skill-balance/nq-integrate-open-prs-20261114",
+    "exists": true,
+    "metadata": [
+      "HEAD ab44c78e70863960b7cc6fe1c3b80ccc601a7cee",
+      "branch refs/heads/codex/skill-balance-20261125"
+    ],
+    "changes": [
+      " M content/i18n/ja.json",
+      " M content/skills.json",
+      " M src/core/battle/commandEvaluation.ts",
+      " M src/core/battle/dependencies.ts",
+      " M src/core/battle/engine.ts",
+      " M src/questions/engine/pick.ts",
+      " M src/scenes/Battle.ts",
+      " M src/scenes/overworld/heroSkillEditor.ts",
+      " M src/scenes/shared/askEnv.ts",
+      " M src/ui/field/HeroSkillEditor.tsx",
+      " M src/ui/field/bag.css",
+      " M tests/e2e/hero-skill-loadout.spec.ts",
+      "?? PLAN-math-skills.md",
+      "?? SPEC-grade1-addition-skill.md",
+      "?? content/math-skill-assignments.json",
+      "?? src/core/progression/mathSkillLevel.ts",
+      "?? tests/unit/mathSkillLevel.test.ts",
+      "?? 算数問題_技割り当て案.csv",
+      "?? 算数問題レビュー一覧.csv",
+      "?? 算数技一覧.csv"
+    ]
+  },
+  {
+    "path": "/Users/imamurakouma/.codex/worktrees/skill-battle-system/education-2d-RPG",
+    "exists": true,
+    "metadata": [
+      "HEAD 26197f6fd946d0bc164f7fae0c720554689d02dd",
+      "branch refs/heads/codex/skill-battle-system"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/Users/imamurakouma/.codex/worktrees/skill-production-release/nq-integrate-open-prs-20261114",
+    "exists": true,
+    "metadata": [
+      "HEAD 45f71bcd8c493550a4511487da06c151c1bdc4ab",
+      "branch refs/heads/codex/pages-ci-fix"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG/.worktrees/g1-math-ui-audit",
+    "exists": true,
+    "metadata": [
+      "HEAD fe21e790bf4539a96341b9800dea960bfbbe7d8e",
+      "branch refs/heads/codex/g1-math-ui-audit-current"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG/.worktrees/learning-roadmap-curriculum-v2",
+    "exists": true,
+    "metadata": [
+      "HEAD 2c8a99b2a3e9060c7e7eca759a11787c976918ff",
+      "branch refs/heads/codex/learning-roadmap-curriculum-v2"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG/.worktrees/reference-index-20261027",
+    "exists": true,
+    "metadata": [
+      "HEAD db5de586793bb407dd67eb1027118fce0cf91d0c",
+      "branch refs/heads/codex/reference-index-20261027"
+    ],
+    "changes": []
+  },
+  {
+    "path": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG/.worktrees/roadmap-usability-all-seven",
+    "exists": true,
+    "metadata": [
+      "HEAD 0bafa28b43b5b7caec7eb29542c1e7091985f31a",
+      "branch refs/heads/codex/roadmap-subject-unlocks"
+    ],
+    "changes": []
+  }
+]

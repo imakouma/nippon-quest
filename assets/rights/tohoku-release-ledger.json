@@ -7,6 +7,20 @@
   },
   "groups": [
     {
+      "id": "google-account-entry-icon",
+      "paths": ["public/google-account-square.png"],
+      "status": "hold",
+      "origin": "2026-11-25 Googleアカウント入口の画像。制作元・利用条件は未確認",
+      "author": "未確認",
+      "source": "commit 3940f8a04c88a6c09436cda89c5c503e03780d71",
+      "license": "未確認",
+      "licenseEvidence": null,
+      "modificationAllowed": null,
+      "redistributionAllowed": null,
+      "creditRequired": null,
+      "releaseAction": "制作元と利用条件を確認するまで保留"
+    },
+    {
       "id": "animation-batch-01",
       "status": "hold",
       "origin": "2026-10-27 全キャラ待機・攻撃アニメーション。ユーザー承認の元デザインを参照してAI補助制作",
@@ -482,6 +496,22 @@
       "source": "scripts/generate-shakai-visuals.ts",
       "license": "制作根拠を記録済み。公開承認は未実施。",
       "licenseEvidence": "assets/questions/shakai/PROVENANCE.md",
+      "modificationAllowed": null,
+      "redistributionAllowed": null,
+      "creditRequired": null,
+      "releaseAction": "公開前に制作者が権利と同梱配布を確認する"
+    },
+    {
+      "id": "kokugo-language-diagrams",
+      "pathPrefixes": [
+        "assets/questions/kokugo/visuals/"
+      ],
+      "status": "hold",
+      "origin": "SVGの基本図形と自作パスによる国語教材図。場面・文の関係・文章構成を図示。外部画像や生成サービスの素材は使用していない。",
+      "author": "NIHON QUEST project",
+      "source": "scripts/generate-kokugo-g1-g2-visuals.ts; scripts/generate-kokugo-g3-g6-visuals.ts",
+      "license": "制作根拠を記録済み。公開承認は未実施。",
+      "licenseEvidence": "assets/questions/kokugo/PROVENANCE.md",
       "modificationAllowed": null,
       "redistributionAllowed": null,
       "creditRequired": null,

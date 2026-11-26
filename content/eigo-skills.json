@@ -42,6 +42,27 @@
     "accuracy": 100
   },
   {
+    "id": "sk-eigo-likes",
+    "name": "すきなものをきこう",
+    "subject": "eigo",
+    "gradeRange": [
+      3,
+      3
+    ],
+    "unitHint": [
+      "eigo.g3.greetings-preferences"
+    ],
+    "power": 70,
+    "element": "kaze",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "好[す]きなものを たずねたり こたえたりする ちから。",
+    "attackClass": "humanities",
+    "accuracy": 100
+  },
+  {
     "id": "sk-abc-shout",
     "name": "うみのワード",
     "subject": "eigo",
@@ -105,6 +126,27 @@
     "accuracy": 100
   },
   {
+    "id": "sk-eigo-routine",
+    "name": "まいにちのステップ",
+    "subject": "eigo",
+    "gradeRange": [
+      4,
+      4
+    ],
+    "unitHint": [
+      "eigo.g4.days-time-routines"
+    ],
+    "power": 92,
+    "element": "kaze",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "毎日[まいにち]の 行動[こうどう]を 英語[えいご]で つたえる ちから。",
+    "attackClass": "humanities",
+    "accuracy": 100
+  },
+  {
     "id": "sk-eigo-direction",
     "name": "みちしるべ",
     "subject": "eigo",
@@ -126,6 +168,27 @@
     "accuracy": 95
   },
   {
+    "id": "sk-eigo-request",
+    "name": "おねがいのことば",
+    "subject": "eigo",
+    "gradeRange": [
+      4,
+      4
+    ],
+    "unitHint": [
+      "eigo.g4.directions-requests"
+    ],
+    "power": 120,
+    "element": "kaze",
+    "mp": 0,
+    "gauge": 2,
+    "costGauge": 50,
+    "effect": "damage",
+    "flavor": "お願[ねが]いと へんじを 英語[えいご]で つたえる ちから。",
+    "attackClass": "humanities",
+    "accuracy": 95
+  },
+  {
     "id": "sk-eigo-introduce",
     "name": "マイストーリー",
     "subject": "eigo",
@@ -143,6 +206,27 @@
     "costGauge": 0,
     "effect": "damage",
     "flavor": "名前[なまえ]や 好[す]きなことを つたえる ちから。",
+    "attackClass": "humanities",
+    "accuracy": 100
+  },
+  {
+    "id": "sk-eigo-alphabet-g5",
+    "name": "アルファベットつなぎ",
+    "subject": "eigo",
+    "gradeRange": [
+      5,
+      5
+    ],
+    "unitHint": [
+      "eigo.g5.alphabet-self-introduction"
+    ],
+    "power": 110,
+    "element": "kaze",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "大文字[おおもじ]と 小文字[こもじ]を みわける ちから。",
     "attackClass": "humanities",
     "accuracy": 100
   },
