@@ -66,10 +66,10 @@ for (const viewport of [
         () =>
           page.evaluate(() => {
             const battle = window.__nq.scene.getScene('Battle');
-            return battle.children.list.some(
-              (child) =>
-                (child as Phaser.GameObjects.Image).texture?.key === 'bt.item.musubi-dama' && child.visible,
-            );
+            return battle.children.list.some((child) => {
+              const image = child as Phaser.GameObjects.Image;
+              return image.texture?.key === 'bt.item.musubi-dama' && image.visible;
+            });
           }),
         { intervals: [50] },
       )
