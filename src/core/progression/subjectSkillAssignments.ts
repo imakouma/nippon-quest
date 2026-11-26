@@ -1,3 +1,7 @@
+import shakaiSkills from '../../../content/shakai-skills.json';
+import shakai from '../../../content/shakai-skill-assignments.json';
+import rikaSkills from '../../../content/rika-skills.json';
+import rika from '../../../content/rika-skill-assignments.json';
 import mathSkills from '../../../content/math-skills.json';
 import math from '../../../content/math-skill-assignments.json';
 import kokugoSkills from '../../../content/kokugo-skills.json';
@@ -9,6 +13,8 @@ import seikatsu from '../../../content/seikatsu-skill-assignments.json';
 import type { Subject } from '../content/schemas';
 
 const assignments: Partial<Record<Subject, Readonly<Record<string, string>>>> = {
+  shakai,
+  rika,
   sansu: math,
   kokugo,
   eigo,
@@ -24,6 +30,8 @@ export function assignedSkillIds(subject: Subject): ReadonlySet<string> {
 }
 
 export const subjectSkillRows = [
+  ['shakai', shakaiSkills],
+  ['rika', rikaSkills],
   ['sansu', mathSkills],
   ['kokugo', kokugoSkills],
   ['eigo', eigoSkills],
