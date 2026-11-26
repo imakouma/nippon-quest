@@ -153,3 +153,21 @@ it('未習得でも学習ロードマップの候補から全問題に到達で�
     );
   }
 });
+
+it('画像と内容が食い違った問題は写真に依存せずに解ける', () => {
+  const ids = ['3b67be132f8a', '4cefc3ecf7c1', 'b136e1814085', 'd6bf3053e390', 'da56ff58ce6b'];
+  for (const id of ids) {
+    const question = questionFiles('content/questions/seikatsu')
+      .flatMap(
+        (file) =>
+          JSON.parse(readFileSync(file, 'utf8')) as {
+            id: string;
+            payload: { prompt: string; promptImage?: string };
+          }[],
+      )
+      .find((item) => item.id.endsWith(id));
+    expect(question, id).toBeDefined();
+    expect(question!.payload.promptImage, id).toBeUndefined();
+    expect(question!.payload.prompt, id).not.toContain('写真');
+  }
+});
