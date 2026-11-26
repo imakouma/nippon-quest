@@ -8,7 +8,7 @@
       1
     ],
     "power": 60,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -29,7 +29,7 @@
       1
     ],
     "power": 66,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -50,7 +50,7 @@
       1
     ],
     "power": 64,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -71,7 +71,7 @@
       1
     ],
     "power": 68,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -92,7 +92,7 @@
       1
     ],
     "power": 72,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -113,7 +113,7 @@
       1
     ],
     "power": 62,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -134,7 +134,7 @@
       1
     ],
     "power": 58,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -155,7 +155,7 @@
       2
     ],
     "power": 69,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -173,7 +173,7 @@
     "subject": "kokugo",
     "gradeRange": [2, 2],
     "power": 69,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -192,7 +192,7 @@
       2
     ],
     "power": 75,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -213,7 +213,7 @@
       2
     ],
     "power": 73,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -234,7 +234,7 @@
       2
     ],
     "power": 77,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -255,7 +255,7 @@
       2
     ],
     "power": 81,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -276,7 +276,7 @@
       2
     ],
     "power": 71,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -297,7 +297,7 @@
       3
     ],
     "power": 78,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -315,7 +315,7 @@
     "subject": "kokugo",
     "gradeRange": [3, 3],
     "power": 78,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -334,7 +334,7 @@
       3
     ],
     "power": 84,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -355,7 +355,7 @@
       3
     ],
     "power": 82,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -376,7 +376,7 @@
       3
     ],
     "power": 86,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -397,7 +397,7 @@
       3
     ],
     "power": 90,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -418,7 +418,7 @@
       3
     ],
     "power": 80,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -439,7 +439,7 @@
       3
     ],
     "power": 76,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -460,7 +460,7 @@
       3
     ],
     "power": 83,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -481,7 +481,7 @@
       4
     ],
     "power": 87,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -502,7 +502,7 @@
       4
     ],
     "power": 93,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -523,7 +523,7 @@
       4
     ],
     "power": 91,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -544,7 +544,7 @@
       4
     ],
     "power": 95,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -565,7 +565,7 @@
       4
     ],
     "power": 99,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -586,7 +586,7 @@
       4
     ],
     "power": 89,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -607,7 +607,7 @@
       5
     ],
     "power": 96,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -628,7 +628,7 @@
       5
     ],
     "power": 102,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -649,7 +649,7 @@
       5
     ],
     "power": 100,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -670,7 +670,7 @@
       5
     ],
     "power": 104,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -691,7 +691,7 @@
       5
     ],
     "power": 108,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -712,7 +712,7 @@
       5
     ],
     "power": 98,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -733,7 +733,7 @@
       5
     ],
     "power": 94,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -754,7 +754,7 @@
       6
     ],
     "power": 105,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -775,7 +775,7 @@
       6
     ],
     "power": 111,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -796,7 +796,7 @@
       6
     ],
     "power": 109,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -817,7 +817,7 @@
       6
     ],
     "power": 113,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -838,7 +838,7 @@
       6
     ],
     "power": 117,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -859,7 +859,7 @@
       6
     ],
     "power": 107,
-    "element": "none",
+    "element": "hino",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
