@@ -95,7 +95,7 @@ describe('国語の問題から技への到達可能性', () => {
     const content = await loadContent(async (path) => JSON.parse(readFileSync(`content/${path}`, 'utf8')));
     const paths = files('content/questions/kokugo');
     const { bank } = await QuestionBank.load(paths, async (path) => JSON.parse(readFileSync(path, 'utf8')));
-    const burstId = content.settings.subjectGauge.uniqueSkills.kokugo;
+    const burstId = content.settings.subjectGauge.uniqueSkills.kokugo!;
     const burst = content.skills.get(burstId)!;
     expect(content.settings.subjectGauge.charge.perfect).toBeGreaterThan(0);
     expect(burst.costGauge).toBeLessThanOrEqual(content.settings.subjectGauge.max);
