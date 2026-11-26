@@ -5,11 +5,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-16",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_16",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_16", "reviewed:structural-v1"],
     "payload": {
       "prompt": "「（　）絵[え]がほめられた。」に、「だれがかいた絵[え]か」を説明[せつめい]する言葉[ことば]を入[い]れよう。",
       "choices": [
@@ -41,11 +37,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-16",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_16",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_16", "reviewed:structural-v1"],
     "payload": {
       "prompt": "「水そうの中に魚がいる。」で、「水そうの中に」という修飾語がくわしくしている言葉はどれですか。",
       "choices": [
@@ -59,7 +51,9 @@
         }
       ],
       "answer": "c1",
-      "shuffle": true
+      "shuffle": true,
+      "promptImage": "questions/kokugo/visuals/g3-fish-tank.svg",
+      "promptSpeech": "「水そうの中に魚がいる。」で、「水そうの中に」という修飾語がくわしくしている言葉はどれですか。\n図の説明：水そうの中に魚がいる場面。"
     },
     "explanation": "「水そうの中に」はどこに「いる」かを説明しているため、「いる。」が正解です。"
   },
@@ -69,11 +63,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-16",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_16",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_16", "reviewed:structural-v1"],
     "payload": {
       "prompt": "「たくさんの本がある。」で、「たくさんの」という修飾語がくわしくしている言葉はどれですか。",
       "choices": [
@@ -87,7 +77,9 @@
         }
       ],
       "answer": "c1",
-      "shuffle": true
+      "shuffle": true,
+      "promptImage": "questions/kokugo/visuals/g3-many-books.svg",
+      "promptSpeech": "「たくさんの本がある。」で、「たくさんの」という修飾語がくわしくしている言葉はどれですか。\n図の説明：本が何冊も並んでいる場面。"
     },
     "explanation": "「たくさんの」は「本」にかかるため、「本が」が正解です。"
   },
@@ -97,11 +89,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-16",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_16",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_16", "reviewed:structural-v1"],
     "payload": {
       "prompt": "「[  ]子どもが走る。」の空欄に当てはまる修飾語はどれですか。",
       "choices": [
@@ -133,11 +121,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-16",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_16",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_16", "reviewed:structural-v1"],
     "payload": {
       "prompt": "「きれいな色の糸を使ってししゅうした。」で、「きれいな色の」という修飾語がくわしくしている言葉はどれですか。",
       "choices": [
@@ -165,11 +149,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-16",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_16",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_16", "reviewed:structural-v1"],
     "payload": {
       "prompt": "「花が[  ]さいた。」の空欄に当てはまる修飾語はどれですか。",
       "choices": [
@@ -201,11 +181,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-16",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_16",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_16", "reviewed:structural-v1"],
     "payload": {
       "prompt": "「絵が[  ]ほめられた。」の空欄に当てはまる修飾語はどれですか。",
       "choices": [
@@ -237,11 +213,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-16",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_16",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_16", "reviewed:structural-v1"],
     "payload": {
       "prompt": "次の文の（ ）に入る修飾語としてもっともふさわしいものはどれですか。\n\n◆（ ）ごぼうを買った。",
       "choices": [
@@ -273,11 +245,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-16",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_16",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_16", "reviewed:structural-v1"],
     "payload": {
       "prompt": "「犬が元気に走る。」の主語と述語の正しい組み合わせはどれですか。",
       "choices": [
@@ -299,7 +267,9 @@
         }
       ],
       "answer": "c1",
-      "shuffle": true
+      "shuffle": true,
+      "promptImage": "questions/kokugo/visuals/g3-dog-running.svg",
+      "promptSpeech": "「犬が元気に走る。」の主語と述語の正しい組み合わせはどれですか。\n図の説明：犬が走っている場面。"
     },
     "explanation": "「なにが」を表す「犬が」が主語で、「どうする」を表す「走る。」が述語です。"
   },
@@ -309,11 +279,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-16",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_16",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_16", "reviewed:structural-v1"],
     "payload": {
       "prompt": "「水がしずかに流れる。」の主語と述語の正しい組み合わせはどれですか。",
       "choices": [
@@ -335,7 +301,9 @@
         }
       ],
       "answer": "c1",
-      "shuffle": true
+      "shuffle": true,
+      "promptImage": "questions/kokugo/visuals/g3-water-flow.svg",
+      "promptSpeech": "「水がしずかに流れる。」の主語と述語の正しい組み合わせはどれですか。\n図の説明：水が静かに流れている場面。"
     },
     "explanation": "「なにが」を表す「水が」が主語で、「どうする」を表す「流れる。」が述語です。"
   },
@@ -345,11 +313,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-16",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_16",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_16", "reviewed:structural-v1"],
     "payload": {
       "prompt": "「赤い大きな玉が転がった。」で、「大きな」という修飾語がくわしくしている言葉はどれですか。",
       "choices": [
@@ -363,7 +327,9 @@
         }
       ],
       "answer": "c1",
-      "shuffle": true
+      "shuffle": true,
+      "promptImage": "questions/kokugo/visuals/g3-red-ball.svg",
+      "promptSpeech": "「赤い大きな玉が転がった。」で、「大きな」という修飾語がくわしくしている言葉はどれですか。\n図の説明：赤い大きな玉が転がった場面。"
     },
     "explanation": "「大きな」は「玉」にかかるため、「玉が」が正解です。"
   },
@@ -373,11 +339,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-16",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_16",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_16", "reviewed:structural-v1"],
     "payload": {
       "prompt": "次の文の（ ）に入る修飾語としてもっともふさわしいものはどれですか。\n\n◆ねこが（ ）鳴いた。",
       "choices": [
@@ -409,11 +371,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-16",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_16",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_16", "reviewed:structural-v1"],
     "payload": {
       "prompt": "次の文の（ ）に入る修飾語としてもっともふさわしいものはどれですか。\n\n◆（ ）空を見上げた。",
       "choices": [
@@ -445,11 +403,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-16",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_16",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_16", "reviewed:structural-v1"],
     "payload": {
       "prompt": "次の文の（ ）に入る修飾語としてもっともふさわしいものはどれですか。\n\n◆兄が（ ）くれた。",
       "choices": [

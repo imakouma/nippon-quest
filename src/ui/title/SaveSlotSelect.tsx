@@ -1,7 +1,9 @@
 import { useEffect } from 'preact/hooks';
 import type { SlotId, SlotSummary } from '../../core/state/slots';
 import { useRef } from 'preact/hooks';
+import { RubyLabel } from '../RubyLabel';
 import { t } from '../i18n';
+import { displayText } from '../ruby';
 import { useModalFocus } from '../useModalFocus';
 import './title.css';
 
@@ -68,8 +70,20 @@ export function SaveSlotSelect({
             {slot.corrupted ? (
               <span>{t('saveSlots.corrupted')}</span>
             ) : slot.exists ? (
-              <span>
-                Lv{slot.level} ・ ★{slot.signs ?? 0}
+              <span class="nq-save-slot-data">
+                <bdi class="nq-save-slot-name">{slot.name}</bdi>
+                <span>Lv{slot.level}</span>
+                {slot.source === 'google' ? (
+                  <img
+                    class="nq-save-slot-google"
+                    src={`${import.meta.env.BASE_URL}google-account-square.png`}
+                    alt={displayText(t('saveSlots.google'))}
+                    width="28"
+                    height="28"
+                  />
+                ) : (
+                  <RubyLabel text={t('saveSlots.device')} />
+                )}
               </span>
             ) : (
               <span>{t('saveSlots.empty')}</span>

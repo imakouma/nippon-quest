@@ -5,10 +5,7 @@
     "subject": "kokugo",
     "grade": 4,
     "unit": "kokugo.g4.legacy-jpn-4-32",
-    "tags": [
-      "source:codex-supplemental",
-      "reviewed:source-aligned-v1"
-    ],
+    "tags": ["source:codex-supplemental", "reviewed:source-aligned-v1"],
     "payload": {
       "prompt": "「コウモリは暗[くら]い場所[ばしょ]で休[やす]み、夜[よる]になるとえさを探[さが]します。」この文[ぶん]の中心[ちゅうしん]はどれ？",
       "choices": [
@@ -36,11 +33,7 @@
     "subject": "kokugo",
     "grade": 4,
     "unit": "kokugo.g4.legacy-jpn-4-32",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_4_32",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_4_32", "reviewed:structural-v1"],
     "payload": {
       "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\n都会[とかい]では、アスファルトの地面[じめん]に熱[ねつ]がたまります。エアコンからも熱[ねつ]が出[で]ます。これらは、都会[とかい]の気温[きおん]が周[まわ]りより高[たか]くなるヒートアイランド現象[げんしょう]の原因[げんいん]の一部[いちぶ]です。\n\n本文[ほんぶん]に挙[あ]げた二[ふた]つの原因[げんいん]はどれ？",
       "choices": [
@@ -72,11 +65,7 @@
     "subject": "kokugo",
     "grade": 4,
     "unit": "kokugo.g4.legacy-jpn-4-32",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_4_32",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_4_32", "reviewed:structural-v1"],
     "payload": {
       "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\n架空[かくう]の観察記録[かんさつきろく]です。\n暖[あたた]かい夜[よる]は、街灯[がいとう]に集[あつ]まる虫[むし]が多[おお]くなった。その虫[むし]を食[た]べるアブラコウモリも、えさを多[おお]くとれた。\n\nこの記録[きろく]でのつながりをまとめたものはどれ？",
       "choices": [

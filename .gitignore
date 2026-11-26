@@ -22,3 +22,7 @@ background-evaluation.html
 .vercel
 .env*
 .nq-folder-state.json*
+
+!.env.example
+
+.vercel-runtime/

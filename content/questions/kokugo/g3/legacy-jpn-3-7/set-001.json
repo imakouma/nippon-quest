@@ -5,11 +5,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-7",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_7",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_7", "reviewed:structural-v1"],
     "payload": {
       "prompt": "次の文の（ ）にあてはまる言葉はどれですか。\n\n「ヤマネは何も食べずに半年も眠りつづけます。（　）、秋にはいっぱい食べて太ることが、生きのびるための条件です。」",
       "choices": [
@@ -41,11 +37,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-7",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_7",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_7", "reviewed:structural-v1"],
     "payload": {
       "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\n冬[ふゆ]には食[た]べ物[もの]が少[すく]なくなります。動物[どうぶつ]は、どのように冬[ふゆ]をすごすのでしょうか。\n\nこの段落[だんらく]のおもな役割[やくわり]はどれ？",
       "choices": [
@@ -77,11 +69,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-7",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_7",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_7", "reviewed:structural-v1"],
     "payload": {
       "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\nエゾシマリスは冬眠[とうみん]の途中[とちゅう]で起[お]き、たくわえたえさを食[た]べます。ヤマネは冬眠[とうみん]する間[あいだ]、食[た]べずに体[からだ]にたくわえた脂肪[しぼう]を使[つか]います。\n\n本文[ほんぶん]で比[くら]べている違[ちが]いはどれ？",
       "choices": [
@@ -113,11 +101,7 @@
     "subject": "kokugo",
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-7",
-    "tags": [
-      "source:legacy-autonomy-game",
-      "legacy-node:jpn_3_7",
-      "reviewed:structural-v1"
-    ],
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_7", "reviewed:structural-v1"],
     "payload": {
       "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\nヤマネは冬眠[とうみん]するとき、体温[たいおん]を下[さ]げます。また、心臓[しんぞう]が打[う]つ回数[かいすう]である心拍数[しんぱくすう]も少[すく]なくして、使[つか]うエネルギーを減[へ]らします。\n\n本文[ほんぶん]では、何[なに]と何[なに]を下[さ]げると説明[せつめい]している？",
       "choices": [
