@@ -104,6 +104,7 @@
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-4",
     "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_4", "reviewed:structural-v1"],
+    "timeLimitSec": 90,
     "payload": {
       "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\nアキは、はじめて自分[じぶん]の名前[なまえ]を読[よ]み、書[か]くことができた。うれしくて、うれしくて、家[いえ]の人[ひと]に何度[なんど]も見[み]せた。\n\nアキは何[なに]がうれしかったの？",
       "choices": [
@@ -458,6 +459,7 @@
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-4",
     "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_4", "reviewed:structural-v1"],
+    "timeLimitSec": 90,
     "payload": {
       "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\nアキは、覚[おぼ]えた文字[もじ]を忘[わす]れないよう、手[て]のひらに指[ゆび]で書[か]きながら歩[ある]いていた。「前[まえ]を見[み]てね。」と声[こえ]をかけられた。\n\nアキが前[まえ]を見[み]ていなかったのはなぜ？",
       "choices": [
@@ -490,6 +492,7 @@
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-4",
     "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_4", "reviewed:structural-v1"],
+    "timeLimitSec": 90,
     "payload": {
       "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\nアキが歩[ある]いていると、何[なに]かにぶつかった。顔[かお]を上[あ]げると、目[め]の前[まえ]に、かたなを持[も]ったさむらいが立[た]っていた。\n\nアキがぶつかった相手[あいて]はだれ？",
       "choices": [
@@ -652,6 +655,7 @@
     "grade": 3,
     "unit": "kokugo.g3.legacy-jpn-3-4",
     "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_3_4", "reviewed:structural-v1"],
+    "timeLimitSec": 90,
     "payload": {
       "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\nさむらいは、アキを強[つよ]く押[お]して通[とお]りすぎた。アキはよろけて、「もっとやさしくしてくれればいいのに。」と思[おも]った。\n\nアキはさむらいをどう思[おも]ったと考[かんが]えられる？",
       "choices": [

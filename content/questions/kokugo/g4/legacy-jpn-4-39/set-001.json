@@ -62,6 +62,7 @@
     "grade": 4,
     "unit": "kokugo.g4.legacy-jpn-4-39",
     "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_4_39", "reviewed:structural-v1"],
+    "timeLimitSec": 90,
     "payload": {
       "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\n牛[うし]のモモがえさを食[た]べず、ケンは心配[しんぱい]でねむれなかった。翌朝[よくあさ]、少[すこ]し食[た]べたのを見[み]て、ほっとした。元気[げんき]に歩[ある]く姿[すがた]を見[み]ると、「やったあ！」と飛[と]び上[あ]がった。\n\nケンの気持[きも]ちの変化[へんか]はどれ？",
       "choices": [

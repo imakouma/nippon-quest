@@ -168,6 +168,22 @@
     ]
   },
   {
+    "id": "sk-kokugo-2-kanji-parts",
+    "name": "2年[ねん]・漢字[かんじ]のしくみ",
+    "subject": "kokugo",
+    "gradeRange": [2, 2],
+    "power": 69,
+    "element": "none",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "漢字[かんじ]の つくりを 見[み]きわめて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 100,
+    "questionTags": ["assigned:sk-kokugo-2-kanji-parts"]
+  },
+  {
     "id": "sk-kokugo-2-writekanji",
     "name": "2年[ねん]・漢字[かんじ]かき",
     "subject": "kokugo",
@@ -292,6 +308,22 @@
     "questionTags": [
       "assigned:sk-kokugo-3-readkanji"
     ]
+  },
+  {
+    "id": "sk-kokugo-3-kanji-parts",
+    "name": "3年[ねん]・漢字[かんじ]のしくみ",
+    "subject": "kokugo",
+    "gradeRange": [3, 3],
+    "power": 78,
+    "element": "none",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "漢字[かんじ]の つくりを 見[み]きわめて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 100,
+    "questionTags": ["assigned:sk-kokugo-3-kanji-parts"]
   },
   {
     "id": "sk-kokugo-3-writekanji",

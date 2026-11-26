@@ -62,6 +62,7 @@
     "grade": 4,
     "unit": "kokugo.g4.legacy-jpn-4-40",
     "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_4_40", "reviewed:structural-v1"],
+    "timeLimitSec": 120,
     "payload": {
       "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\nシカが草[くさ]を食[た]べてふんをします。ふんを食[た]べる虫[むし]などの働[はたら]きで、ふんの養分[ようぶん]は土[つち]に戻[もど]ります。その養分[ようぶん]で草[くさ]が育[そだ]ち、シカがまた食[た]べます。\n\n本文[ほんぶん]の循環[じゅんかん]を表[あらわ]すものはどれ？",
       "choices": [
