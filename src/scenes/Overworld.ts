@@ -1,4 +1,3 @@
-import { showSettings } from './overworld/settingsMenu';
 /** フィールド・町・ダンジョン・離島をマス移動で調停する Scene。 */
 import Phaser from 'phaser';
 import { isLocalDevelopmentUrl } from '../core/localDevelopment';
@@ -24,6 +23,7 @@ import {
 } from '../core/world/terrainElevation';
 import { evolutionOf } from '../core/progression/evolution';
 import { normalizeHeroLoadout, showHeroSkillEditor } from './overworld/heroSkillEditor';
+import { showSettings } from './overworld/settingsMenu';
 import { normalizeLevelCaps } from '../core/state/levelCaps';
 import {
   activeEquipment,
@@ -88,6 +88,7 @@ import type { RegionMiniView } from '../ui/field/RegionMiniMap';
 import { AreaTitle, FieldHud, LandmarkCutin } from '../ui/field/FieldUi';
 import { BagOverlay, type BagThing } from '../ui/field/BagOverlay';
 import { bagCells } from '../ui/field/bagLayout';
+import { saveFromFieldMenu } from './overworld/manualSave';
 import { MenuOverlay, type MenuEntry, type MenuTab } from '../ui/field/MenuOverlay';
 import type { RoadmapViewModel } from '../shared/menuModel';
 import { ParentOverlay } from '../ui/field/ParentOverlay';
@@ -636,7 +637,6 @@ export class OverworldScene extends Phaser.Scene {
     this.facing = entry.facing;
     return [entry.x, entry.y];
   }
-
   private createHero(tx: number, ty: number): void {
     this.heroTex = this.heroSheet();
     const x = tx * TILE + 8;
@@ -659,7 +659,6 @@ export class OverworldScene extends Phaser.Scene {
       (x, y) => elevationAt(this.terrainElevation, x, y),
     );
   }
-
   private createMichiru(): void {
     this.michiru = createMichiruFollower(this, this.player, () => {
       void this.openMichiruGuide(this.michiruGuideKey());
@@ -900,7 +899,6 @@ export class OverworldScene extends Phaser.Scene {
       dispatch: (candidate) => this.dispatchFieldInteraction(candidate),
     });
   }
-
   private fieldInteractionCandidates(
     intent: FieldInteractionIntent,
     player: { x: number; y: number },
@@ -930,7 +928,6 @@ export class OverworldScene extends Phaser.Scene {
     this.insideTrigger = collected.insideTrigger;
     return collected.candidates;
   }
-
   private dispatchFieldInteraction(candidate: Parameters<typeof dispatchOverworldFieldInteraction>[0]): void {
     dispatchOverworldFieldInteraction(candidate, {
       menu: () => this.openMenu(),
@@ -964,7 +961,6 @@ export class OverworldScene extends Phaser.Scene {
       sign: (tile) => void this.signs.get(tile)?.(),
     });
   }
-
   private readonly activateContextAction = (): void => {
     if (this.fieldActions.activate()) this.renderHud();
   };
@@ -973,7 +969,6 @@ export class OverworldScene extends Phaser.Scene {
     if (chest.specialty) return this.gs()?.dex.motifs.includes(chest.specialty.stamp) ?? false;
     return this.gs()?.progress.chestsOpened.includes(chest.key) ?? false;
   }
-
   private syncContextAction(): void {
     if (this.fieldActions.sync()) this.renderHud();
   }
@@ -1000,7 +995,6 @@ export class OverworldScene extends Phaser.Scene {
       specialty: (object, x, y) => this.addSpecialty(object, x, y, area),
     });
   }
-
   private addTransition(obj: TiledObject, tx: number, ty: number): void {
     const target = prop(obj, 'targetMap');
     if (typeof target !== 'string') return;
@@ -1183,7 +1177,6 @@ export class OverworldScene extends Phaser.Scene {
     if (!ch || ch === '.') return null;
     return this.regionIds[ch.charCodeAt(0) - 97] ?? null;
   }
-
   private regionDef(id: string | null): Region | undefined {
     return id ? this.currentArea()?.regions.find((r) => r.id === id) : undefined;
   }
@@ -1193,7 +1186,6 @@ export class OverworldScene extends Phaser.Scene {
     const area = this.currentArea();
     return this.devAll() || (!!area && regionBossDefeated(this.gs()?.progress, area.id, g.openedBy));
   }
-
   private addRegionGate(obj: TiledObject, tx: number, ty: number): void {
     const between = String(prop(obj, 'between') ?? '').split(',') as [string, string];
     const openedBy = String(prop(obj, 'openedBy') ?? '');
@@ -1311,7 +1303,6 @@ export class OverworldScene extends Phaser.Scene {
       h(AreaTitle, { name: def.name, sub: this.currentArea()?.name ?? '', onDone: done }),
     );
   }
-
   private addMidBoss(tx: number, ty: number, area: Area | undefined): void {
     const def = area?.midBoss ? this.content()?.monsters.get(area.midBoss) : undefined;
     if (!area || !def) return;
@@ -1398,7 +1389,6 @@ export class OverworldScene extends Phaser.Scene {
     this.blocked.add(i);
     return { tile: i, def, parts: [aura, glow, halo, mark], sparks };
   }
-
   private addEvent(obj: TiledObject, tx: number, ty: number, area: Area | undefined): void {
     const ev = area?.events.find((e) => e.trigger.map === this.mapKey && e.trigger.objectName === obj.name);
     if (!area || !ev) return;
@@ -1411,7 +1401,6 @@ export class OverworldScene extends Phaser.Scene {
     this.signs.set(this.idx(tx, ty), run);
     if (this.kind() === 'field') this.stampIds.push(sign.stamp);
   }
-
   private addLandmark(obj: TiledObject, tx: number, ty: number, area: Area | undefined): void {
     const motif = area?.motifs.find((m) => m.id === prop(obj, 'motifId'));
     if (!area || !motif) return;
@@ -1998,47 +1987,58 @@ export class OverworldScene extends Phaser.Scene {
     if (!c || !area) return;
     const stock = shopStock(area, c.items);
     let showMusubiDamaInstructions = false;
-    await this.townMenu(
-      () => {
-        const gs = this.gs()!;
-        const rows = shopRows(stock, c.items, gs);
-        return {
-          title: t('field.roleShop'),
-          icon: 'role-shop',
-          gold: gs.player.gold,
-          rows,
-          empty: t('field.townLater'),
-          keys: t('field.townShopKeys'),
-        };
-      },
-      (key) => {
-        const gs = this.gs();
-        if (key.startsWith('sell:')) {
-          const itemId = key.slice('sell:'.length);
-          const item = c.items.get(itemId);
-          const next = gs && item && sellItem(gs, item);
+    while (true) {
+      const choice = await this.choose(
+        [{ speaker, text: t('field.townShopAsk') }],
+        [t('field.townShopBuyChoice'), t('field.townSell'), t('field.townShopLeave')],
+      );
+      if (choice < 0 || choice === 2) break;
+      const mode = choice === 0 ? 'buy' : 'sell';
+      await this.townMenu(
+        () => {
+          const gs = this.gs()!;
+          const rows = shopRows(stock, c.items, gs, mode);
+          return {
+            title: t(mode === 'buy' ? 'field.townShopBuyChoice' : 'field.townSell'),
+            icon: 'role-shop',
+            gold: gs.player.gold,
+            rows,
+            empty: t(mode === 'buy' ? 'field.townLater' : 'field.townNothingToSell'),
+            keys: t('field.townShopKeys'),
+          };
+        },
+        (key) => {
+          const gs = this.gs();
+          if (key.startsWith('sell:')) {
+            const itemId = key.slice('sell:'.length);
+            const item = c.items.get(itemId);
+            const next = gs && item && sellItem(gs, item);
+            if (!next) {
+              playSfx('miss');
+              return t('field.townCantSell');
+            }
+            this.setGame(next);
+            playSfx('select');
+            return t('field.townSold', { item: item.name });
+          }
+          const e = stock.find((s) => s.itemId === key);
+          const next = gs && e && buyItem(gs, e);
           if (!next) {
             playSfx('miss');
-            return t('field.townCantSell');
+            return t('field.townPoor');
           }
-          this.setGame(next);
+          const purchase = recordMusubiDamaPurchase(next, key);
+          this.setGame(purchase.state);
+          showMusubiDamaInstructions ||= purchase.showInstructions;
           playSfx('select');
-          return t('field.townSold', { item: item.name });
-        }
-        const e = stock.find((s) => s.itemId === key);
-        const next = gs && e && buyItem(gs, e);
-        if (!next) {
-          playSfx('miss');
-          return t('field.townPoor');
-        }
-        const purchase = recordMusubiDamaPurchase(next, key);
-        this.setGame(purchase.state);
-        showMusubiDamaInstructions ||= purchase.showInstructions;
-        playSfx('select');
-        return t('field.townBought', { item: c.items.get(key)?.name ?? key });
-      },
-    );
-    if (showMusubiDamaInstructions) await this.talk(musubiDamaPurchaseLines());
+          return t('field.townBought', { item: c.items.get(key)?.name ?? key });
+        },
+      );
+      if (showMusubiDamaInstructions) {
+        await this.talk(musubiDamaPurchaseLines());
+        showMusubiDamaInstructions = false;
+      }
+    }
     await this.talk([{ speaker, text: t('field.townShopBye') }]);
   }
 
@@ -2574,7 +2574,6 @@ export class OverworldScene extends Phaser.Scene {
     }
   }
 
-  /** 会話を出す。choices があれば最後の行で選ばせて、その番号を返す（選択肢なしは -1） */
   private choose(lines: DialogueLine[], choices?: string[]): Promise<number> {
     return presentDialogue(this.root('dialogue'), lines, choices, () => {
       this.inputLockUntil = this.time.now + 250;
@@ -2599,9 +2598,8 @@ export class OverworldScene extends Phaser.Scene {
         onAreaMap: () => this.openAreaMap(),
         menuLabel: t('field.menu'),
         onMenu: () => this.routeFieldInteraction('menu'),
-        onMove: (direction) => {
-          this.fieldInput.setTouchDirection(direction);
-        },
+        movementControl: this.gs()?.settings.movementControl,
+        onMove: (direction) => this.fieldInput.setTouchDirection(direction),
         action,
         dev: this.devAvailable()
           ? {
@@ -2677,6 +2675,14 @@ export class OverworldScene extends Phaser.Scene {
     this.standStill();
     if (playOpenSfx) playSfx('select');
     const root = this.root('travel');
+    const close = () => {
+      playSfx('back');
+      render(null, root);
+      this.busy = false;
+      this.inputLockUntil = this.time.now + 250;
+      this.waitRelease = true;
+      this.renderHud();
+    };
     const draw = (tab: MenuTab, focusKey?: string, message: string | null = null, initialHome = true) => {
       const view = this.menuView(tab);
       const roadmapView = this.roadmapViewModel();
@@ -2708,9 +2714,16 @@ export class OverworldScene extends Phaser.Scene {
           },
           onSave: () => {
             const game = this.gs();
-            if (game) this.setGame({ ...game, updatedAt: Date.now() });
-            playSfx('recruit');
+            return saveFromFieldMenu(
+              this.registry,
+              game && this.captureFieldState(game),
+              () => render(null, root),
+              (text, choices) => this.choose([{ text }], choices),
+              close,
+            );
           },
+          movementControl: this.gs()?.settings.movementControl,
+          onMovementControl: (mode) => bagItems.changeMovementControl(this, mode, () => draw(tab)),
           onParent: () => {
             const game = this.gs()!;
             render(
@@ -2728,14 +2741,7 @@ export class OverworldScene extends Phaser.Scene {
               root,
             );
           },
-          onClose: () => {
-            playSfx('back');
-            render(null, root);
-            this.busy = false;
-            this.inputLockUntil = this.time.now + 250;
-            this.waitRelease = true;
-            this.renderHud();
-          },
+          onClose: close,
         }),
         root,
       );
@@ -2775,9 +2781,6 @@ export class OverworldScene extends Phaser.Scene {
     );
   }
 
-  private heroStats(gs: GameState) {
-    return partyFromGameState(gs, this.content()!).hero.stats;
-  }
   /** タブの 中身 */
   private menuView(tab: MenuTab): { entries: MenuEntry[]; summary?: string; empty: string } {
     const c = this.content()!;
@@ -2786,7 +2789,7 @@ export class OverworldScene extends Phaser.Scene {
       content: c,
       game: gs,
       tab,
-      stats: this.heroStats(gs),
+      stats: bagItems.heroStats(gs, this.content()!),
       revealAll: this.devAll(),
       bank: this.registry.get('bank') as QuestionBank | undefined,
       heroArt: (look) => this.heroFrameUrl(look),
@@ -2807,7 +2810,7 @@ export class OverworldScene extends Phaser.Scene {
   private menuAct(tab: MenuTab, key: string): string | null {
     const c = this.content()!;
     const gs = this.gs()!;
-    const max = this.heroStats(gs);
+    const max = bagItems.heroStats(gs, this.content()!);
     if (tab === 'equip') {
       const slot = EQUIP_SLOTS.find((s) => `slot:${s}` === key);
       const id = slot && gs.player.equipment[slot];
@@ -2931,6 +2934,7 @@ export class OverworldScene extends Phaser.Scene {
           const put = this.equipToBag(cur, it);
           again(put.ok ? `eq:${it.kind}` : key, put.msg);
         },
+        onUse: (key: string) => bagItems.useBagItem(this, c, key, again),
         onLeader: (key: string) => {
           const cur = this.gs();
           if (!cur) return;
@@ -3057,7 +3061,7 @@ export class OverworldScene extends Phaser.Scene {
       ];
     };
     const owned = new Map(gs.party.owned.map((o) => [o.uid, o]));
-    const stored = bagItems.storedBagThings(gs, c);
+    const stored = bagItems.usableStoredBagThings(gs, c, heroC.stats);
     const inBag = [
       ...bagUids.flatMap((u) => monster(owned.get(u)!)),
       ...bagItems.equippedBagThings(gs, c),
@@ -3113,7 +3117,7 @@ export class OverworldScene extends Phaser.Scene {
 
   /** そうびを かえた GameState を セーブ。さいだい HP・MP が へったら、いまの HP・MP も あわせる */
   private commitEquip(next: GameState): void {
-    const m = this.heroStats(next);
+    const m = bagItems.heroStats(next, this.content()!);
     next.player.hp = Math.min(next.player.hp, m.hp);
     next.player.mp = Math.min(next.player.mp, m.mp);
     this.setGame(next);
@@ -3413,10 +3417,8 @@ export class OverworldScene extends Phaser.Scene {
     const xp = this.content()?.xp.hero;
     const next = this.captureFieldState(xp ? syncHeroLevel(gs, xp) : gs);
     this.registry.set('game', next);
-    // 見た目・めいさんひんの そうびが かわったら 主人公の 絵も
     this.refreshHeroLook();
   }
-
   private rememberLocation(x: number, y: number): void {
     this.game.canvas.dataset.playerTile = `${x},${y}`;
     const gs = this.gs();

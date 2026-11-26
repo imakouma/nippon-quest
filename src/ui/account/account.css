@@ -1,0 +1,166 @@
+.nq-account-backdrop {
+  position: absolute;
+  inset: 0;
+  background: #090d20d9;
+  pointer-events: auto;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+}
+.nq-account {
+  width: 850px;
+  max-height: 500px;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  box-sizing: border-box;
+  color: #fff;
+}
+.nq-account header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 2px solid #8d98b7;
+  padding-bottom: 12px;
+}
+.nq-account h2 {
+  margin: 0;
+  color: var(--nq-yellow);
+  font-size: 36px;
+}
+.nq-account h3,
+.nq-account h4,
+.nq-account p {
+  font-size: 24px;
+  line-height: 1.65;
+  margin: 12px 0;
+}
+.nq-account-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 12px 8px 0;
+}
+.nq-account button {
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 2px solid #f6e7c1;
+  background: #315c94;
+  color: #fff;
+  font: inherit;
+  font-size: 24px;
+  cursor: pointer;
+}
+.nq-account button:focus-visible {
+  outline: 3px solid var(--nq-yellow);
+  outline-offset: 3px;
+}
+.nq-account button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.nq-account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.nq-account-slot {
+  padding: 12px 16px;
+  margin: 16px 0;
+  border: 2px solid #747f9c;
+  background: #18203a;
+}
+.nq-account .nq-account-note {
+  color: #d7dbea;
+  font-size: 20px;
+}
+.nq-account-confirm {
+  border: 3px solid var(--nq-yellow);
+  padding: 12px 16px;
+  margin: 16px 0;
+}
+.nq-account h3,
+.nq-account h4 {
+  margin: 12px 0 8px;
+  font-size: 24px;
+}
+.nq-account h4 {
+  margin: 0;
+}
+.nq-account-signin {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 16px;
+  margin-top: 12px;
+  border: 2px solid #747f9c;
+  background: #18203a;
+}
+.nq-account-signin h3 {
+  margin: 0;
+  color: var(--nq-yellow);
+  font-size: 26px;
+}
+
+.nq-account .nq-account-primary {
+  min-height: 56px;
+  background: #f6e7c1;
+  border-color: #fff;
+  color: #18203a;
+  padding: 12px 28px;
+}
+.nq-account button:hover:not(:disabled) {
+  filter: brightness(1.15);
+}
+.nq-account-slot-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.nq-account-slot p {
+  margin: 4px 0;
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+.nq-account-badge {
+  display: inline-block;
+  border: 1px solid currentColor;
+  padding: 2px 8px;
+  font-size: 20px;
+  color: #b9e9ce;
+  white-space: nowrap;
+}
+.nq-account-badge-pending,
+.nq-account-badge-conflict {
+  color: #ffe39a;
+}
+.nq-account-slot-conflict {
+  border-color: #ffe39a;
+}
+.nq-account details {
+  border-top: 2px solid #747f9c;
+  margin-top: 20px;
+  padding-top: 8px;
+}
+.nq-account summary {
+  font-size: 22px;
+  cursor: pointer;
+  padding: 12px 4px;
+}
+.nq-account summary:focus-visible {
+  outline: 3px solid var(--nq-yellow);
+  outline-offset: -3px;
+}
+.nq-account-feedback {
+  border-left: 4px solid #b7d6ff;
+  padding: 8px 12px;
+  background: #18203a;
+}
+.nq-account .nq-account-feedback {
+  font-size: 22px;
+}
+.nq-account .nq-account-error {
+  border-color: #ffbca9;
+  color: #ffdbd0;
+}

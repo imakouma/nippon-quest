@@ -7,8 +7,17 @@
  */
 import Phaser from 'phaser';
 import { h, render } from 'preact';
+import { accountSession, signIn } from '../core/state/accountSession';
+import { mountAccountPanel } from './title/accountPanel';
 import { createRng } from '../core/rng';
-import { remove, SLOTS, summaries, type SlotId, type SlotSummary } from '../core/state/save';
+import {
+  initializeSaveAccount,
+  removeGuestSlot,
+  SLOTS,
+  summaries,
+  type SlotId,
+  type SlotSummary,
+} from '../core/state/save';
 import { shouldResetLocalSaves } from '../core/localDevelopment';
 import type { GameState } from '../core/state/schema';
 import { PIXEL_FONT, PIXEL_FONT_NAME } from '../ui/fonts';
@@ -46,7 +55,9 @@ export class TitleScene extends Phaser.Scene {
   private hasSave = false;
   private slots: SlotSummary[] = SLOTS.map((slot) => ({ slot, exists: false }));
   private selectedSlot: SlotId = 1;
-  private menuView: 'main' | 'slots' | 'setup' = 'main';
+  private openingGoogle = false;
+  private menuView: 'main' | 'slots' | 'setup' | 'account' = 'main';
+  private closeAccount: (() => void) | null = null;
 
   constructor() {
     super('Title');
@@ -256,8 +267,13 @@ export class TitleScene extends Phaser.Scene {
     }
     render(
       h(TitleMenu, {
-        items: [{ label: t('ui.newGame') }, { label: t('ui.continue'), disabled: !this.hasSave }],
-        hint: t('ui.titleHint'),
+        items: [
+          { label: t('ui.newGame'), disabled: !this.saveChecked || accountSession().blocked },
+          { label: t('ui.continue'), disabled: !this.hasSave || accountSession().blocked },
+        ],
+        googleLabel: t('account.google'),
+        googleDisabled: !this.saveChecked,
+        onGoogle: () => void this.openGoogle(),
         disabledNote: this.saveChecked ? null : t('ui.saveChecking'),
         credit: t('ui.credits'),
         onSelect: (index: number) => {
@@ -270,11 +286,12 @@ export class TitleScene extends Phaser.Scene {
   }
 
   private async checkSave(): Promise<void> {
+    const firstCheck = !this.saveChecked;
     try {
       const url = new URL(location.href);
       const params = url.searchParams;
       if (shouldResetLocalSaves(url, import.meta.env.DEV)) {
-        await Promise.all(SLOTS.map((slot) => remove(slot)));
+        await Promise.all(SLOTS.map((slot) => removeGuestSlot(slot)));
         params.delete('resetSaves');
         history.replaceState(
           null,
@@ -282,6 +299,7 @@ export class TitleScene extends Phaser.Scene {
           `${location.pathname}${params.size ? `?${params}` : ''}${location.hash}`,
         );
       }
+      await initializeSaveAccount();
       this.slots = await summaries();
       this.hasSave = this.slots.some((slot) => slot.exists);
     } catch (error) {
@@ -290,7 +308,11 @@ export class TitleScene extends Phaser.Scene {
     }
     this.saveChecked = true;
     // セーブ確認が遅れて完了しても、ユーザーが開いたスロット選択や設定画面を上書きしない。
-    if (this.scene.isActive() && !this.starting && this.menuView === 'main') this.mountMenu();
+    if (this.scene.isActive() && !this.starting && this.menuView === 'main') {
+      this.mountMenu();
+      if ((firstCheck && accountSession().blocked) || new URLSearchParams(location.search).has('account'))
+        this.mountAccount();
+    }
   }
 
   private continueGame(slot: SlotId): void {
@@ -336,7 +358,44 @@ export class TitleScene extends Phaser.Scene {
     );
   }
 
+  private async openGoogle(): Promise<void> {
+    if (this.openingGoogle) return;
+    const session = accountSession();
+    if (session.saves || session.blocked || !session.available || !session.providers.includes('google')) {
+      this.mountAccount();
+      return;
+    }
+
+    this.openingGoogle = true;
+    try {
+      const url = await signIn('google');
+      if (this.menuRoot && this.menuView === 'main' && !this.starting) location.assign(url);
+    } catch {
+      if (this.menuView === 'main') this.mountAccount(true);
+    } finally {
+      this.openingGoogle = false;
+    }
+  }
+
+  private mountAccount(loginFailed = false): void {
+    if (!this.menuRoot) return;
+    this.menuView = 'account';
+    this.closeAccount?.();
+    this.closeAccount = mountAccountPanel(
+      this.menuRoot,
+      () => {
+        this.closeAccount?.();
+        this.closeAccount = null;
+        this.mountMenu();
+        void this.checkSave();
+      },
+      loginFailed,
+    );
+  }
+
   private unmountMenu(): void {
+    this.closeAccount?.();
+    this.closeAccount = null;
     if (!this.menuRoot) return;
     render(null, this.menuRoot);
     this.menuRoot.remove();

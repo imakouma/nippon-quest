@@ -1,3 +1,4 @@
+import { assignedSkillLevel, trainedAssignedSkill } from '../../core/progression/assignedSkillTraining';
 import { h, render } from 'preact';
 import { HeroSkillScreen } from '../../ui/field/HeroSkillScreen';
 import type { ContentIndex } from '../../core/content/loader';
@@ -41,6 +42,14 @@ export function heroSkillEditor(
   const bursts = content.settings.subjectGauge.uniqueSkills;
   const available = availableLoadoutSkills(state.player.skills, granted, content.skills, bursts);
   return {
+    levels: Object.fromEntries(
+      available.flatMap((id) => {
+        const skill = content.skills.get(id);
+        if (!skill?.questionTags?.includes(`assigned:${id}`)) return [];
+        const prefix = skill.subject === 'sansu' ? 'math' : skill.subject;
+        return [[id, assignedSkillLevel(state.progress.counters[`${prefix}-training:${id}`] ?? 0)]];
+      }),
+    ),
     initial: resolveSkillLoadout(
       state.player.skillLoadout,
       state.player.skills,
@@ -48,7 +57,9 @@ export function heroSkillEditor(
       content.skills,
       bursts,
     ),
-    skills: available.flatMap((id) => content.skills.get(id) ?? []),
+    skills: available
+      .flatMap((id) => content.skills.get(id) ?? [])
+      .map((skill) => trainedAssignedSkill(skill, state.progress.counters)),
     onChange: (category, index, id) => {
       const current = getGame();
       if (!current) return null;

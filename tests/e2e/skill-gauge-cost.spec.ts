@@ -5,7 +5,7 @@ for (const viewport of [
   { width: 640, height: 360, cost: 100 },
   { width: 960, height: 540, cost: 50 },
 ]) {
-  test(`技一覧は必要ゲージ数・量を表示してアイコンを揃える (${viewport.width}px・${viewport.cost})`, async ({
+  test(`技一覧は必要ゲージ数・量を表示して教科アイコンを揃える (${viewport.width}px・${viewport.cost})`, async ({
     page,
   }, info) => {
     test.setTimeout(90_000);
@@ -30,6 +30,16 @@ for (const viewport of [
     await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
     await page.locator('.nq-box').click();
     await page.locator('.nq-cmd[data-cmd="skill"]').click();
+    const normal = page.locator('[data-skill="sk-tashizan-giri"]');
+    await expect(normal.locator('.nq-opt-charge')).toHaveCount(0);
+    await page.locator('.nq-skill-details-toggle').click();
+    await expect(page.locator('#nq-skill-details .nq-opt-charge')).toHaveText('10〜40チャージ');
+    await page.keyboard.press('q');
+    await expect(page.locator('.nq-opt-charge')).toHaveCount(0);
+    await expect(normal.locator('.nq-opt-side')).toHaveCount(0);
+    const normalRow = await normal.boundingBox();
+    const normalIcon = await normal.locator(':scope > .nq-picon').boundingBox();
+    await page.locator('[data-charge-toggle]').click();
     const burst = page.locator('[data-skill="sk-burst-sansu"]');
     await expect(burst.locator('.nq-opt-cost-value')).toHaveText(String(viewport.cost));
     await expect(burst.locator('.nq-opt-cost')).toHaveAttribute(
@@ -37,7 +47,6 @@ for (const viewport of [
       `ひつようゲージ ${viewport.cost}`,
     );
     await expect(burst).toHaveAttribute('aria-disabled', 'true');
-    await expect(page.locator('[data-skill="sk-tashizan-giri"] .nq-opt-charge')).toHaveText('チャージ');
     for (const value of await page.locator('.nq-opt-cost-value').allTextContents()) {
       expect(value.trim()).toMatch(/^\d+$/);
     }
@@ -46,15 +55,12 @@ for (const viewport of [
       return element.clientWidth / track.clientWidth;
     });
     expect.soft(fill).toBeCloseTo(viewport.cost / 100, 2);
-    const normal = page.locator('[data-skill="sk-tashizan-giri"]');
-    const normalRow = await normal.boundingBox();
     const burstRow = await burst.boundingBox();
-    const normalIcon = await normal.locator('.nq-opt-side > .nq-picon').boundingBox();
-    const burstIcon = await burst.locator('.nq-opt-side > .nq-picon').boundingBox();
+    const burstIcon = await burst.locator(':scope > .nq-picon').boundingBox();
     expect.soft(normalIcon!.x - normalRow!.x).toBeCloseTo(burstIcon!.x - burstRow!.x, 0);
-    const charge = await normal.locator('.nq-opt-charge').boundingBox();
     const costbar = await burst.locator('.nq-opt-costbar').boundingBox();
-    expect.soft(charge!.x - normalRow!.x).toBeCloseTo(costbar!.x - burstRow!.x, 0);
+    expect.soft(costbar!.x).toBeGreaterThanOrEqual(burstIcon!.x + burstIcon!.width);
+    expect.soft(costbar!.x + costbar!.width).toBeLessThanOrEqual(burstRow!.x + burstRow!.width);
     await page.screenshot({ path: info.outputPath('skill-gauge-cost.png') });
     expect(errors).toEqual([]);
   });

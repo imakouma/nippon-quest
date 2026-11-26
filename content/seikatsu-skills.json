@@ -17,6 +17,23 @@
     "questionTags": ["assigned:sk-seikatsu-home"]
   },
   {
+    "id": "sk-seikatsu-health",
+    "name": "げんきの じゅんび",
+    "subject": "seikatsu",
+    "gradeRange": [1, 1],
+    "unitHint": ["seikatsu.g1.home-life", "seikatsu.g1.legacy-cur-1801-02"],
+    "power": 75,
+    "element": "none",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "手洗[てあら]いや 食事[しょくじ]、じぶんの したくを ととのえる ちから。",
+    "attackClass": "balanced",
+    "accuracy": 100,
+    "questionTags": ["assigned:sk-seikatsu-health"]
+  },
+  {
     "id": "sk-happa-tobashi",
     "name": "はっぱとばし",
     "subject": "seikatsu",

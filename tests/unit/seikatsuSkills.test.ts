@@ -20,12 +20,16 @@ const byId = new Map(skills.map((skill) => [skill.id, skill]));
 const mapping: Record<string, string> = assignments;
 
 describe('生活科の技データ', () => {
+  it('身支度と家族の手伝いを別の技に分ける', () => {
+    expect(mapping['seikatsu.g1.home-life.0006']).toBe('sk-seikatsu-health');
+    expect(mapping['seikatsu.g1.home-life.0001']).toBe('sk-seikatsu-home');
+  });
   it('サンプルを除く全問題を重複なく適切な学年の技に割り当てる', () => {
     expect(new Set(questions.map((q) => q.id)).size).toBe(questions.length);
     expect(Object.keys(mapping).sort()).toEqual(questions.map((q) => q.id).sort());
     expect(new Set(questions.map((q) => q.type))).toEqual(new Set(['choice', 'sort-order']));
     for (const question of questions) {
-      const skill = byId.get(mapping[question.id]);
+      const skill = byId.get(mapping[question.id] ?? '');
       expect(skill, question.id).toBeDefined();
       expect(skill!.gradeRange[0]).toBeLessThanOrEqual(question.grade);
       expect(skill!.gradeRange[1]).toBeGreaterThanOrEqual(question.grade);
