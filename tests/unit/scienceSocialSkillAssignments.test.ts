@@ -48,3 +48,9 @@ describe.each(subjects)('$subject の技と問題', ({ subject, assignments, ski
     }
   });
 });
+
+it('戦争中と戦後の問題をそれぞれの技に分ける', () => {
+  const table: Readonly<Record<string, string>> = socialAssignments;
+  expect(table['legacy.shakai.g6.soc-6-10.8122a8c75683']).toBe('sk-shakai-g6-war');
+  expect(table['legacy.shakai.g6.soc-6-10.f869cc1a6ad1']).toBe('sk-shakai-g6-postwar');
+});

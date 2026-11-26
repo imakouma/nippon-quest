@@ -793,6 +793,30 @@
     ]
   },
   {
+    "id": "sk-shakai-g6-war",
+    "name": "せんそうとへいわ",
+    "subject": "shakai",
+    "gradeRange": [
+      6,
+      6
+    ],
+    "unitHint": [
+      "shakai.g6.legacy-soc-6-10"
+    ],
+    "power": 100,
+    "element": "none",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "戦争[せんそう]と 平和[へいわ]への あゆみを しらべる ちから。",
+    "attackClass": "humanities",
+    "accuracy": 100,
+    "questionTags": [
+      "assigned:sk-shakai-g6-war"
+    ]
+  },
+  {
     "id": "sk-shakai-g6-postwar",
     "name": "せんごのにほん",
     "subject": "shakai",

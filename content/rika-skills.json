@@ -587,7 +587,7 @@
   },
   {
     "id": "sk-rika-g5-germination",
-    "name": "たねのはつが",
+    "name": "たねとはつがとそだち",
     "subject": "rika",
     "gradeRange": [
       5,
@@ -602,7 +602,7 @@
     "gauge": 1,
     "costGauge": 0,
     "effect": "damage",
-    "flavor": "たねのはつがを しらべる ちから。",
+    "flavor": "種[たね]の 発芽[はつが]と 植物[しょくぶつ]の 成長[せいちょう]を しらべる ちから。",
     "attackClass": "science",
     "accuracy": 100,
     "questionTags": [
