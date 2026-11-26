@@ -729,7 +729,8 @@
       6
     ],
     "unitHint": [
-      "shakai.g6.legacy-soc-6-7"
+      "shakai.g6.legacy-soc-6-7",
+      "shakai.g6.legacy-soc-6-8"
     ],
     "power": 100,
     "element": "none",
