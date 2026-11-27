@@ -1,6 +1,6 @@
 # Remaining character animations checklist
 
-Specification: [`SPEC-remaining-runtime-monsters.md`](../SPEC-remaining-runtime-monsters.md)
+Specification: [`docs/specs/SPEC-remaining-runtime-monsters.md`](../docs/specs/SPEC-remaining-runtime-monsters.md)
 
 Plan: [`remaining-character-animations-plan.md`](remaining-character-animations-plan.md)
 

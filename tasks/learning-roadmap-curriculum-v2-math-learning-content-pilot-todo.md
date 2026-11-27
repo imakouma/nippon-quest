@@ -2,7 +2,7 @@
 
 ## Status
 
-Phase 1 の承認済み仕様 `SPEC-math-learning-content-pilot.md` と、Phase 2 の承認済み計画
+Phase 1 の承認済み仕様 `docs/specs/SPEC-math-learning-content-pilot.md` と、Phase 2 の承認済み計画
 `tasks/learning-roadmap-curriculum-v2-math-learning-content-pilot-plan.md` を、1セッションで完了できる実装タスクへ分割した。
 実装は未開始であり、この文書の作成時点ではコード、テスト、教材、UI、仕様、Phase 2 計画を変更しない。
 

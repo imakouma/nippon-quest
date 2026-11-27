@@ -1,6 +1,6 @@
 # Remaining character animations implementation plan
 
-Specification: [`SPEC-remaining-runtime-monsters.md`](../SPEC-remaining-runtime-monsters.md)
+Specification: [`docs/specs/SPEC-remaining-runtime-monsters.md`](../docs/specs/SPEC-remaining-runtime-monsters.md)
 
 ## Goal
 
@@ -80,7 +80,7 @@ The integration owner reruns `pnpm check:full` once after merge and then refresh
 
 ## Expected change surface
 
-- `SPEC-remaining-runtime-monsters.md`
+- `docs/specs/SPEC-remaining-runtime-monsters.md`
 - `tasks/remaining-character-animations-plan.md`
 - `tasks/remaining-character-animations-todo.md`
 - `assets/sprites/animations/batch-06/manifest.json`

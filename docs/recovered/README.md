@@ -2,6 +2,8 @@
 
 基準: `codex/publish-problem-review-20261116` の `5161a5431db28b81a7b92ecfbb5d7d2a1457c3f0`。この記録は仕様の承認や実装完了を意味しない。現行仕様は `docs/00_GAME_DESIGN.md` と `docs/01_ARCHITECTURE.md`、各機能の最新の仕様・実装・検証を照合する。
 
+現行資料の場所と次回の調査手順は [資料とデータの入口](../PROJECT_SOURCE_INDEX.md) を参照。
+
 ## 回収した資料
 
 - `20261126-primary/`: `codex/ui-polish-next` の作業場所にあった未追跡 Markdown 21件と、変更済み Markdown 3件の作業時点の全文。`docs/00_GAME_DESIGN.md` は古いベースを含むため、現行 GDD として使わない。英語の学年方針など主体性以外の変更も混在する。

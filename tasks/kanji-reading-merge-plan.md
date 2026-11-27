@@ -1,6 +1,6 @@
 # 小1漢字の読みの統合: 実装計画
 
-承認済みの `SPEC-kanji-reading-merge.md` に従い、開発用の一覧表示だけで2単元をまとめる。
+承認済みの `docs/specs/SPEC-kanji-reading-merge.md` に従い、開発用の一覧表示だけで2単元をまとめる。
 
 ## 設計
 

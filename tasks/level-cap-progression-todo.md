@@ -399,7 +399,7 @@
 
 ## Checkpoint D: Complete
 
-- [x] `SPEC-level-cap-progression.md`の成功条件をすべて満たす。
+- [x] `docs/specs/SPEC-level-cap-progression.md`の成功条件をすべて満たす。
 - [x] 専用プレビューをユーザーが確認できる状態で開く。
 - [x] ブランチ名、コミットID、変更概要、検査結果、残課題をWalkthroughへ記録する。
 

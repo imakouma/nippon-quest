@@ -19,7 +19,7 @@ Question Playground の既存問題表へ、生成済み `questionCatalog` を�
 - `pnpm test`: 189 files / 1,903 tests が成功。
 - `pnpm validate:content` と `pnpm build` が成功。
 - アプリ内ブラウザで通常幅・320px幅のセット選択、21問表示、ページ横はみ出しなし、コンソールerror/warn 0件を確認。
-- `pnpm lint` は今回未変更の `SPEC-math-learning-content-pilot.md` にある既存Prettier違反だけで停止。今回変更した全ファイルの個別Prettier検査は成功。
+- `pnpm lint` は今回未変更の `docs/specs/SPEC-math-learning-content-pilot.md` にある既存Prettier違反だけで停止。今回変更した全ファイルの個別Prettier検査は成功。
 
 ## Review
 

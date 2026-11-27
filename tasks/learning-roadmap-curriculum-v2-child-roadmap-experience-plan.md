@@ -6,7 +6,7 @@
 - Phase: 2 / Plan
 - Branch: `codex/lr-v2-ui`
 - Plan base commit: `0ac46c8be7c2d4c553096fa4741620b045fcca49`
-- Approved spec: `SPEC-child-roadmap-experience.md`
+- Approved spec: `docs/specs/SPEC-child-roadmap-experience.md`
 - Capability map: `CAPABILITY_MAP-learning-roadmap-curriculum-v2.md`
 - Task-list policy: Phase 2では本ファイルだけを作成する。既存の`tasks/plan.md`、`tasks/todo.md`、
   他モジュールのplan/todoは変更しない。Phase 3のtask listは次回の人間承認後に作成する。

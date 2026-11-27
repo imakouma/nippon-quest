@@ -1,6 +1,6 @@
 # Animation coverage checklist
 
-Specification: [`SPEC-animation-coverage.md`](../SPEC-animation-coverage.md)
+Specification: [`docs/specs/SPEC-animation-coverage.md`](../docs/specs/SPEC-animation-coverage.md)
 
 Plan: [`animation-coverage-plan.md`](animation-coverage-plan.md)
 
@@ -97,6 +97,6 @@ Plan: [`animation-coverage-plan.md`](animation-coverage-plan.md)
 
 ## Checkpoint: Module complete
 
-- [x] All `SPEC-animation-coverage.md` success criteria are met.
+- [x] All `docs/specs/SPEC-animation-coverage.md` success criteria are met.
 - [x] Coverage work is committed atomically on `codex/animation-completion`.
 - [x] The next module can consume the committed report.

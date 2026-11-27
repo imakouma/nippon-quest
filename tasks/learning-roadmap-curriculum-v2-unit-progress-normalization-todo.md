@@ -3,7 +3,7 @@
 ## Status and source of truth
 
 - Module: `unit-progress-normalization`
-- Approved spec: `SPEC-unit-progress-normalization.md`
+- Approved spec: `docs/specs/SPEC-unit-progress-normalization.md`
 - Approved plan: `tasks/learning-roadmap-curriculum-v2-unit-progress-normalization-plan.md`
 - Capability map: `CAPABILITY_MAP-learning-roadmap-curriculum-v2.md`
 - Implementation branch: `codex/lr-v2-unit-progress`
