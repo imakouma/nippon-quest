@@ -819,3 +819,38 @@ test('開発者モードのメニューに問題一覧と問題編集を表示�
   const menu = page.getByRole('dialog', { name: 'メニュー' });
   await expect(menu.getByRole('link', { name: /もんだいいちらん|もんだいへんしゅう/ })).toHaveCount(0);
 });
+
+test('開発者モードでも町の人と話し、店を利用できる', async ({ page }) => {
+  test.setTimeout(120_000);
+  await startField(page);
+  await teleport(page, [41, 87], { area: 'aomori', map: 'aomori-field', devAll: true });
+  await page.evaluate(() => {
+    const scene = window.__nq.scene.getScene('Overworld') as Phaser.Scene & {
+      map: { width: number };
+      player: Phaser.GameObjects.Sprite;
+      facing: string;
+      npcs: Map<number, unknown>;
+      routeFieldInteraction(intent: string): void;
+    };
+    const x = Math.floor(scene.player.x / 16);
+    const y = Math.floor(scene.player.y / 16) + 1;
+    const sprite = scene.add.sprite(x * 16 + 8, y * 16 + 8, scene.player.texture.key);
+    scene.npcs.set(y * scene.map.width + x, {
+      key: 'e2e-shop',
+      role: 'shop',
+      name: 'おみせ',
+      lines: [{ text: 'いらっしゃい' }],
+      sprite,
+      home: [x, y],
+      moving: false,
+      nextMoveAt: Number.POSITIVE_INFINITY,
+    });
+    scene.facing = 'down';
+    scene.routeFieldInteraction('interact');
+  });
+  await expect(page.locator('.nq-dlg')).toContainText('いらっしゃい');
+  await reachChoices(page);
+  await expect(page.getByRole('menuitem', { name: /かう/ })).toBeVisible();
+  await page.getByRole('menuitem', { name: /かう/ }).click();
+  await expect(page.getByRole('dialog', { name: 'かう' })).toBeVisible();
+});
