@@ -165,7 +165,6 @@ export async function loadContent(read: FileReader, opts: LoadOptions = {}): Pro
     loadKind<Unit>('units', manifest, read, dup),
     loadKind<ArenaRival>('rivals', manifest, read, dup),
   ]);
-
   for (const [subject, rows] of subjectSkillRows) {
     const assigned = assignedSkillIds(subject);
     for (const row of rows) {
@@ -176,6 +175,7 @@ export async function loadContent(read: FileReader, opts: LoadOptions = {}): Pro
       skills.set(skill.id, skill);
     }
   }
+
   const monstersByArea = new Map<string, Monster[]>();
   for (const m of monsters.values()) {
     const list = monstersByArea.get(m.area) ?? [];

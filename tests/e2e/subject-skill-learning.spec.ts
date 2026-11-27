@@ -83,7 +83,7 @@ for (const item of examples) {
       .locator('.nq-choice')
       .filter({ has: page.locator('.nq-choice-content').getByText(item.answer, { exact: true }) });
     await correct.click();
-    if (item.subject === 'sansu') await advanceQuestionFeedback(page);
+    await advanceQuestionFeedback(page);
     await expect.poll(() => page.evaluate(async () => (await window.__subjectSkillResult).score)).toBe(1);
     const learned = await page.evaluate(({ skill, subject }) => {
       const battle = window.__nq.scene.getScene('Battle') as SkillBattle;
@@ -106,7 +106,7 @@ for (const item of examples) {
     await page.locator(`[data-skill="${item.skill}"]`).click();
     await expect(correct).toBeVisible();
     await correct.click();
-    if (item.subject === 'sansu') await advanceQuestionFeedback(page);
+    await advanceQuestionFeedback(page);
     await expect
       .poll(
         async () =>

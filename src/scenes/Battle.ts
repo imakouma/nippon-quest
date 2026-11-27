@@ -1,5 +1,5 @@
-import { prepareNewDexCelebration } from './battle/newDexCelebration';
 import { trainedAssignedSkill } from '../core/progression/assignedSkillTraining';
+import { prepareNewDexCelebration } from './battle/newDexCelebration';
 /** ターン制バトルの Scene。計算は core、文字と操作は DOM、Scene は演出と進行を担当する。 */
 import Phaser from 'phaser';
 import { h, render } from 'preact';
