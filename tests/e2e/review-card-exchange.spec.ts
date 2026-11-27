@@ -19,7 +19,8 @@ test('街の交換係は完成カードを消費して報酬を保存する', as
     y: 0,
     seed: 0,
   }));
-  await page.evaluate(async (state) => {
+  await page.evaluate(async (serializedState) => {
+    const state = JSON.parse(serializedState);
     const open = (version?: number) =>
       new Promise<IDBDatabase>((resolve, reject) => {
         const req = indexedDB.open('nihonquest', version);
@@ -42,7 +43,7 @@ test('街の交換係は完成カードを消費して報酬を保存する', as
       tx.onerror = () => reject(tx.error);
     });
     db.close();
-  }, game);
+  }, JSON.stringify(game));
   await page.reload();
   await page.getByRole('menuitem', { name: /つづきから/ }).click();
   await page.getByRole('button', { name: /スロット 1/ }).click();
