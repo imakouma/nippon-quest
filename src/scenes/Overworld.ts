@@ -61,6 +61,8 @@ import {
   sellItem,
   villagerGift,
 } from '../core/progression/town';
+import { openReviewExchange } from './overworld/reviewExchange';
+import { GAME_PERSISTENCE_PORT_KEY, type GamePersistencePort } from '../core/state/persistence';
 import { recordMusubiDamaPurchase } from '../core/progression/musubiDamaOnboarding';
 import { markDone, applyReward, rewardAreaBoss, rewardMarkedBoss } from '../core/progression/eventReward';
 import {
@@ -1868,6 +1870,15 @@ export class OverworldScene extends Phaser.Scene {
     }
     // しごとの ある人は、あいさつの あとに しごとを してくれる
     switch (npc.role) {
+      case 'review-exchange':
+        await this.talk(lines);
+        await openReviewExchange({
+          getGame: () => this.gs()!,
+          items: this.content()!.items,
+          persistence: this.registry.get(GAME_PERSISTENCE_PORT_KEY) as GamePersistencePort | undefined,
+          townMenu: (make, act) => this.townMenu(make, act),
+        });
+        break;
       case 'shop':
         await this.talk(lines);
         await this.openShop(npc.name);

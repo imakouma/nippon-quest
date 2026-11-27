@@ -2382,7 +2382,18 @@
     "moveUp": "うえ",
     "moveDown": "した",
     "moveLeft": "ひだり",
-    "moveRight": "みぎ"
+    "moveRight": "みぎ",
+    "reviewExchangeName": "スタンプこうかんがかり",
+    "reviewExchangeHello": "ふくしゅうの カードが できたら、どうぐと こうかん できるよ！",
+    "reviewExchangeTitle": "カードを こうかん",
+    "reviewExchangeBalance": "カード {n}まい",
+    "reviewExchangeCost": "カード {n}まい",
+    "reviewExchangeAction": "こうかんする",
+    "reviewExchangeShort": "カードが あと {n}まい ひつようだよ",
+    "reviewExchangeDone": "{item}を {n}こ もらった！",
+    "reviewExchangeSaveError": "ほぞんできなかったよ。もういちど ためしてね。",
+    "reviewExchangeEmpty": "いまは こうかんできる どうぐが ないよ",
+    "reviewExchangeQuantity": "もらえる かず：{n}こ"
   },
   "ui": {
     "start": "はじめる",
