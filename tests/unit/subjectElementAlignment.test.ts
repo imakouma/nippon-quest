@@ -26,8 +26,11 @@ describe('教科と属性の対応', () => {
     expect(ICONS['subj-kokugo']).toBe(ICONS['el-hino']);
     expect(ICONS['subj-seikatsu']).toBe(ICONS['el-mori']);
     for (const name of ['el-hino', 'el-mizu', 'el-mori']) {
-      expect(ICONS[name].rows).toHaveLength(8);
-      expect(ICONS[name].rows.every((row) => row.length === 8)).toBe(true);
+      const icon = ICONS[name];
+      expect(icon, name).toBeDefined();
+      if (!icon) throw new Error(`Missing icon: ${name}`);
+      expect(icon.rows).toHaveLength(8);
+      expect(icon.rows.every((row) => row.length === 8)).toBe(true);
     }
   });
 });
