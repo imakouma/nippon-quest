@@ -324,7 +324,7 @@
   },
   {
     "id": "sk-math-2-03",
-    "name": "くりあげアッパー",
+    "name": "たしざんアッパー",
     "subject": "sansu",
     "gradeRange": [
       2,
@@ -364,7 +364,7 @@
   },
   {
     "id": "sk-math-2-05",
-    "name": "くりさげキック",
+    "name": "ひきざんキック",
     "subject": "sansu",
     "gradeRange": [
       2,
@@ -384,7 +384,7 @@
   },
   {
     "id": "sk-math-2-06",
-    "name": "はんぶんカット",
+    "name": "ぶんすうカット",
     "subject": "sansu",
     "gradeRange": [
       2,
@@ -424,7 +424,7 @@
   },
   {
     "id": "sk-math-2-08",
-    "name": "はこのたて",
+    "name": "かたちのたて",
     "subject": "sansu",
     "gradeRange": [
       2,
@@ -664,7 +664,7 @@
   },
   {
     "id": "sk-math-3-07",
-    "name": "コンパスのわ",
+    "name": "えんとさんかく",
     "subject": "sansu",
     "gradeRange": [
       3,
@@ -704,7 +704,7 @@
   },
   {
     "id": "sk-math-3-09",
-    "name": "あんざんのひらめき",
+    "name": "けいさんのひらめき",
     "subject": "sansu",
     "gradeRange": [
       3,
@@ -764,7 +764,7 @@
   },
   {
     "id": "sk-math-3-12",
-    "name": "ぼうグラフのもり",
+    "name": "ひょうとグラフ",
     "subject": "sansu",
     "gradeRange": [
       3,
@@ -924,7 +924,7 @@
   },
   {
     "id": "sk-math-4-07",
-    "name": "おれせんいなずま",
+    "name": "ひょうとグラフ",
     "subject": "sansu",
     "gradeRange": [
       4,
@@ -964,7 +964,7 @@
   },
   {
     "id": "sk-math-4-09",
-    "name": "かどのつばさ",
+    "name": "かたちとかど",
     "subject": "sansu",
     "gradeRange": [
       4,
@@ -984,7 +984,7 @@
   },
   {
     "id": "sk-math-4-10",
-    "name": "かっこのかまえ",
+    "name": "けいさんのきまり",
     "subject": "sansu",
     "gradeRange": [
       4,
@@ -1044,7 +1044,7 @@
   },
   {
     "id": "sk-math-5-02",
-    "name": "やくすうのくさり",
+    "name": "やくすうとばいすう",
     "subject": "sansu",
     "gradeRange": [
       5,
@@ -1064,7 +1064,7 @@
   },
   {
     "id": "sk-math-5-03",
-    "name": "えんしゅうリング",
+    "name": "えんとせいたかくけい",
     "subject": "sansu",
     "gradeRange": [
       5,
@@ -1084,7 +1084,7 @@
   },
   {
     "id": "sk-math-5-04",
-    "name": "つうぶんがっしょう",
+    "name": "ぶんすうのしくみ",
     "subject": "sansu",
     "gradeRange": [
       5,
@@ -1124,7 +1124,7 @@
   },
   {
     "id": "sk-math-5-06",
-    "name": "ぴたりがさね",
+    "name": "ごうどうとかく",
     "subject": "sansu",
     "gradeRange": [
       5,
@@ -1204,7 +1204,7 @@
   },
   {
     "id": "sk-math-5-10",
-    "name": "ならしのいずみ",
+    "name": "へいきんとたんいりょう",
     "subject": "sansu",
     "gradeRange": [
       5,
@@ -1244,7 +1244,7 @@
   },
   {
     "id": "sk-math-5-12",
-    "name": "ひれいのつる",
+    "name": "かずのかわりかた",
     "subject": "sansu",
     "gradeRange": [
       5,
@@ -1344,7 +1344,7 @@
   },
   {
     "id": "sk-math-6-04",
-    "name": "ぎゃくすうがえし",
+    "name": "わりざんとぎゃくすう",
     "subject": "sansu",
     "gradeRange": [
       6,
@@ -1364,7 +1364,7 @@
   },
   {
     "id": "sk-math-6-05",
-    "name": "くみあわせのはな",
+    "name": "ならべかたとくみあわせ",
     "subject": "sansu",
     "gradeRange": [
       6,
@@ -1384,7 +1384,7 @@
   },
   {
     "id": "sk-math-6-06",
-    "name": "かがみのたて",
+    "name": "たいしょうのたて",
     "subject": "sansu",
     "gradeRange": [
       6,
@@ -1404,7 +1404,7 @@
   },
   {
     "id": "sk-math-6-07",
-    "name": "しゅくずのまほう",
+    "name": "かくだいとしゅくず",
     "subject": "sansu",
     "gradeRange": [
       6,
@@ -1464,7 +1464,7 @@
   },
   {
     "id": "sk-math-6-10",
-    "name": "はんぴれいのなみ",
+    "name": "ひれいとはんぴれい",
     "subject": "sansu",
     "gradeRange": [
       6,
@@ -1481,5 +1481,173 @@
     "questionTags": [
       "assigned:sk-math-6-10"
     ]
+  },
+  {
+    "id": "sk-math-3-large-numbers",
+    "name": "おおきなかず",
+    "subject": "sansu",
+    "gradeRange": [
+      3,
+      3
+    ],
+    "power": 105,
+    "element": "mizu",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "accuracy": 100,
+    "attackClass": "science",
+    "questionTags": [
+      "assigned:sk-math-3-large-numbers"
+    ],
+    "flavor": "大[おお]きな数[かず]の しくみや 位[くらい]を たしかめる。"
+  },
+  {
+    "id": "sk-math-3-length",
+    "name": "ながさのものさし",
+    "subject": "sansu",
+    "gradeRange": [
+      3,
+      3
+    ],
+    "power": 105,
+    "element": "mizu",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "accuracy": 100,
+    "attackClass": "science",
+    "questionTags": [
+      "assigned:sk-math-3-length"
+    ],
+    "flavor": "長[なが]さや 道[みち]のりを はかる。"
+  },
+  {
+    "id": "sk-math-4-multiply",
+    "name": "かけざんハンマー",
+    "subject": "sansu",
+    "gradeRange": [
+      4,
+      4
+    ],
+    "power": 155,
+    "element": "mizu",
+    "mp": 0,
+    "gauge": 2,
+    "costGauge": 50,
+    "effect": "damage",
+    "accuracy": 100,
+    "attackClass": "science",
+    "questionTags": [
+      "assigned:sk-math-4-multiply"
+    ],
+    "flavor": "大[おお]きな数[かず]の かけ算[ざん]で こうげき。"
+  },
+  {
+    "id": "sk-math-4-ratio",
+    "name": "ばいのものさし",
+    "subject": "sansu",
+    "gradeRange": [
+      4,
+      4
+    ],
+    "power": 155,
+    "element": "mizu",
+    "mp": 0,
+    "gauge": 2,
+    "costGauge": 50,
+    "effect": "damage",
+    "accuracy": 100,
+    "attackClass": "science",
+    "questionTags": [
+      "assigned:sk-math-4-ratio"
+    ],
+    "flavor": "くらべる大[おお]きさと もとにする大[おお]きさを くらべる。"
+  },
+  {
+    "id": "sk-math-4-abacus",
+    "name": "そろばんはじき",
+    "subject": "sansu",
+    "gradeRange": [
+      4,
+      4
+    ],
+    "power": 155,
+    "element": "mizu",
+    "mp": 0,
+    "gauge": 2,
+    "costGauge": 50,
+    "effect": "damage",
+    "accuracy": 100,
+    "attackClass": "science",
+    "questionTags": [
+      "assigned:sk-math-4-abacus"
+    ],
+    "flavor": "そろばんの玉[たま]を使[つか]って 数[かず]を読[よ]み、計算[けいさん]する。"
+  },
+  {
+    "id": "sk-math-4-position",
+    "name": "いちのしるし",
+    "subject": "sansu",
+    "gradeRange": [
+      4,
+      4
+    ],
+    "power": 155,
+    "element": "mizu",
+    "mp": 0,
+    "gauge": 2,
+    "costGauge": 50,
+    "effect": "damage",
+    "accuracy": 100,
+    "attackClass": "science",
+    "questionTags": [
+      "assigned:sk-math-4-position"
+    ],
+    "flavor": "基準[きじゅん]からの 位置[いち]を表[あらわ]す。"
+  },
+  {
+    "id": "sk-math-6-area",
+    "name": "ずけいのめんせき",
+    "subject": "sansu",
+    "gradeRange": [
+      6,
+      6
+    ],
+    "power": 175,
+    "element": "mizu",
+    "mp": 0,
+    "gauge": 2,
+    "costGauge": 50,
+    "effect": "damage",
+    "accuracy": 100,
+    "attackClass": "science",
+    "questionTags": [
+      "assigned:sk-math-6-area"
+    ],
+    "flavor": "円[えん]などの 図形[ずけい]の 面積[めんせき]を 求[もと]める。"
+  },
+  {
+    "id": "sk-math-6-fraction-time",
+    "name": "ぶんすうとじかん",
+    "subject": "sansu",
+    "gradeRange": [
+      6,
+      6
+    ],
+    "power": 175,
+    "element": "mizu",
+    "mp": 0,
+    "gauge": 2,
+    "costGauge": 50,
+    "effect": "damage",
+    "accuracy": 100,
+    "attackClass": "science",
+    "questionTags": [
+      "assigned:sk-math-6-fraction-time"
+    ],
+    "flavor": "時間[じかん]の 単位[たんい]を 分数[ぶんすう]で 表[あらわ]す。"
   }
 ]

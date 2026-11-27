@@ -78,11 +78,12 @@ export function fetchReader(base: string): FileReader {
 /** Browser reader optimized for game boot: one generated response instead of ~1,000 JSON requests. */
 export function bundledFetchReader(base: string, bundleName = 'content-bundle.json'): FileReader {
   const fallback = fetchReader(base);
-  let bundlePromise: Promise<Record<string, unknown> | null> | undefined;
+  const bundlePromise: Promise<Record<string, unknown> | null> = fetch(`${base}/${bundleName}`, {
+    cache: 'no-cache',
+  })
+    .then(async (res) => (res.ok ? ((await res.json()) as Record<string, unknown>) : null))
+    .catch(() => null);
   return async (rel) => {
-    bundlePromise ??= fetch(`${base}/${bundleName}`, { cache: 'no-cache' })
-      .then(async (res) => (res.ok ? ((await res.json()) as Record<string, unknown>) : null))
-      .catch(() => null);
     const bundle = await bundlePromise;
     if (!bundle) return fallback(rel);
     if (!Object.prototype.hasOwnProperty.call(bundle, rel)) return fallback(rel);
@@ -164,11 +165,12 @@ export async function loadContent(read: FileReader, opts: LoadOptions = {}): Pro
     loadKind<Unit>('units', manifest, read, dup),
     loadKind<ArenaRival>('rivals', manifest, read, dup),
   ]);
-
   for (const [subject, rows] of subjectSkillRows) {
     const assigned = assignedSkillIds(subject);
     for (const row of rows) {
       const skill = parseWith<Skill>(skillSchema, row, `${subject}-skills.json`);
+      if (!assigned.has(skill.id) && skills.has(skill.id)) continue;
+      skill.element = skills.get(skill.id)?.element ?? skill.element;
       if (assigned.has(skill.id)) skill.questionTags = [`assigned:${skill.id}`];
       skills.set(skill.id, skill);
     }

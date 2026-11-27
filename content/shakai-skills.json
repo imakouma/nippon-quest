@@ -145,7 +145,7 @@
   },
   {
     "id": "sk-shakai-g4-region",
-    "name": "けんのとくちょう",
+    "name": "けんとちず",
     "subject": "shakai",
     "gradeRange": [
       4,
@@ -161,7 +161,7 @@
     "gauge": 1,
     "costGauge": 0,
     "effect": "damage",
-    "flavor": "けんのとくちょうを しらべる ちから。",
+    "flavor": "都道府県[とどうふけん]の ようすや 地図[ちず]の 見[み]かたを しらべる ちから。",
     "attackClass": "humanities",
     "accuracy": 100,
     "questionTags": [
@@ -218,7 +218,7 @@
   },
   {
     "id": "sk-shakai-g4-disaster",
-    "name": "さいがいへのそなえ",
+    "name": "さいがいとそなえ",
     "subject": "shakai",
     "gradeRange": [
       4,
@@ -233,7 +233,7 @@
     "gauge": 1,
     "costGauge": 0,
     "effect": "damage",
-    "flavor": "さいがいへのそなえを しらべる ちから。",
+    "flavor": "災害[さいがい]の ようすと そなえを しらべる ちから。",
     "attackClass": "humanities",
     "accuracy": 100,
     "questionTags": [
@@ -434,7 +434,7 @@
   },
   {
     "id": "sk-shakai-g5-region",
-    "name": "きこうとくらし",
+    "name": "ちいきのくらし",
     "subject": "shakai",
     "gradeRange": [
       5,
@@ -449,7 +449,7 @@
     "gauge": 1,
     "costGauge": 0,
     "effect": "damage",
-    "flavor": "きこうとくらしを しらべる ちから。",
+    "flavor": "地域[ちいき]の 自然[しぜん]や 人々[ひとびと]の くらし、文化[ぶんか]を しらべる ちから。",
     "attackClass": "humanities",
     "accuracy": 100,
     "questionTags": [
@@ -489,6 +489,7 @@
       5
     ],
     "unitHint": [
+      "shakai.g5.legacy-soc-5-4",
       "shakai.g5.legacy-soc-5-5"
     ],
     "power": 90,
@@ -650,7 +651,7 @@
   },
   {
     "id": "sk-shakai-g6-nara-heian",
-    "name": "ならとへいあん",
+    "name": "あすかからへいあん",
     "subject": "shakai",
     "gradeRange": [
       6,
@@ -665,7 +666,7 @@
     "gauge": 1,
     "costGauge": 0,
     "effect": "damage",
-    "flavor": "ならとへいあんを しらべる ちから。",
+    "flavor": "あすかからへいあんを しらべる ちから。",
     "attackClass": "humanities",
     "accuracy": 100,
     "questionTags": [
@@ -674,7 +675,7 @@
   },
   {
     "id": "sk-shakai-g6-kamakura",
-    "name": "かまくらのぶし",
+    "name": "かまくらのじだい",
     "subject": "shakai",
     "gradeRange": [
       6,
@@ -689,7 +690,7 @@
     "gauge": 1,
     "costGauge": 0,
     "effect": "damage",
-    "flavor": "かまくらのぶしを しらべる ちから。",
+    "flavor": "かまくらのじだいを しらべる ちから。",
     "attackClass": "humanities",
     "accuracy": 100,
     "questionTags": [
@@ -722,15 +723,14 @@
   },
   {
     "id": "sk-shakai-g6-edo",
-    "name": "えどのくらし",
+    "name": "えどのじだい",
     "subject": "shakai",
     "gradeRange": [
       6,
       6
     ],
     "unitHint": [
-      "shakai.g6.legacy-soc-6-7",
-      "shakai.g6.legacy-soc-6-8"
+      "shakai.g6.legacy-soc-6-7"
     ],
     "power": 100,
     "element": "none",
@@ -738,7 +738,7 @@
     "gauge": 1,
     "costGauge": 0,
     "effect": "damage",
-    "flavor": "えどのくらしを しらべる ちから。",
+    "flavor": "えどのじだいを しらべる ちから。",
     "attackClass": "humanities",
     "accuracy": 100,
     "questionTags": [
@@ -747,7 +747,7 @@
   },
   {
     "id": "sk-shakai-g6-meiji",
-    "name": "めいじのくにづくり",
+    "name": "えどのおわりとめいじ",
     "subject": "shakai",
     "gradeRange": [
       6,
@@ -762,7 +762,7 @@
     "gauge": 1,
     "costGauge": 0,
     "effect": "damage",
-    "flavor": "めいじのくにづくりを しらべる ちから。",
+    "flavor": "えどのおわりとめいじを しらべる ちから。",
     "attackClass": "humanities",
     "accuracy": 100,
     "questionTags": [
@@ -819,7 +819,7 @@
   },
   {
     "id": "sk-shakai-g6-postwar",
-    "name": "せんごのにほん",
+    "name": "せんそうとそのご",
     "subject": "shakai",
     "gradeRange": [
       6,
@@ -834,7 +834,7 @@
     "gauge": 1,
     "costGauge": 0,
     "effect": "damage",
-    "flavor": "せんごのにほんを しらべる ちから。",
+    "flavor": "戦争[せんそう]と その後[ご]の 日本[にほん]の あゆみを しらべる ちから。",
     "attackClass": "humanities",
     "accuracy": 100,
     "questionTags": [
@@ -863,6 +863,30 @@
     "accuracy": 100,
     "questionTags": [
       "assigned:sk-shakai-g6-world"
+    ]
+  },
+  {
+    "id": "sk-shakai-g5-transport",
+    "name": "こうつうとゆそう",
+    "subject": "shakai",
+    "gradeRange": [
+      5,
+      5
+    ],
+    "unitHint": [
+      "shakai.g5.legacy-soc-5-6"
+    ],
+    "power": 90,
+    "element": "none",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "人[ひと]や 物[もの]を 運[はこ]ぶ 交通[こうつう]の とくちょうを しらべる ちから。",
+    "attackClass": "humanities",
+    "accuracy": 100,
+    "questionTags": [
+      "assigned:sk-shakai-g5-transport"
     ]
   }
 ]

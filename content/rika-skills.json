@@ -366,7 +366,7 @@
   },
   {
     "id": "sk-rika-g4-stars",
-    "name": "ほしのうごき",
+    "name": "ほしのかんさつ",
     "subject": "rika",
     "gradeRange": [
       4,
@@ -383,7 +383,7 @@
     "gauge": 1,
     "costGauge": 0,
     "effect": "damage",
-    "flavor": "ほしのうごきを しらべる ちから。",
+    "flavor": "星[ほし]や 星座[せいざ]の ようすを しらべる ちから。",
     "attackClass": "science",
     "accuracy": 100,
     "questionTags": [
@@ -392,7 +392,7 @@
   },
   {
     "id": "sk-rika-g4-rainwater",
-    "name": "あまみず",
+    "name": "あまみずとじめん",
     "subject": "rika",
     "gradeRange": [
       4,
@@ -407,7 +407,7 @@
     "gauge": 1,
     "costGauge": 0,
     "effect": "damage",
-    "flavor": "あまみずを しらべる ちから。",
+    "flavor": "あまみずとじめんを しらべる ちから。",
     "attackClass": "science",
     "accuracy": 100,
     "questionTags": [
@@ -440,7 +440,7 @@
   },
   {
     "id": "sk-rika-g4-moon",
-    "name": "つきのうごき",
+    "name": "つきのかんさつ",
     "subject": "rika",
     "gradeRange": [
       4,
@@ -455,7 +455,7 @@
     "gauge": 1,
     "costGauge": 0,
     "effect": "damage",
-    "flavor": "つきのうごきを しらべる ちから。",
+    "flavor": "つきのかんさつを しらべる ちから。",
     "attackClass": "science",
     "accuracy": 100,
     "questionTags": [
@@ -563,7 +563,7 @@
   },
   {
     "id": "sk-rika-g5-weather",
-    "name": "くもとてんき",
+    "name": "てんきのかんさつ",
     "subject": "rika",
     "gradeRange": [
       5,
@@ -578,7 +578,7 @@
     "gauge": 1,
     "costGauge": 0,
     "effect": "damage",
-    "flavor": "くもとてんきを しらべる ちから。",
+    "flavor": "てんきのかんさつを しらべる ちから。",
     "attackClass": "science",
     "accuracy": 100,
     "questionTags": [
@@ -659,7 +659,7 @@
   },
   {
     "id": "sk-rika-g5-typhoon",
-    "name": "たいふうのそなえ",
+    "name": "たいふうとぼうさい",
     "subject": "rika",
     "gradeRange": [
       5,
@@ -674,7 +674,7 @@
     "gauge": 1,
     "costGauge": 0,
     "effect": "damage",
-    "flavor": "たいふうのそなえを しらべる ちから。",
+    "flavor": "たいふうの ようすと そなえを しらべる ちから。",
     "attackClass": "science",
     "accuracy": 100,
     "questionTags": [
@@ -755,7 +755,7 @@
   },
   {
     "id": "sk-rika-g5-electromagnet",
-    "name": "でんじしゃく",
+    "name": "でんりゅうとでんじしゃく",
     "subject": "rika",
     "gradeRange": [
       5,
@@ -770,7 +770,7 @@
     "gauge": 1,
     "costGauge": 0,
     "effect": "damage",
-    "flavor": "でんじしゃくを しらべる ちから。",
+    "flavor": "電流[でんりゅう]の はかり方[かた]や 電磁石[でんじしゃく]を しらべる ちから。",
     "attackClass": "science",
     "accuracy": 100,
     "questionTags": [
@@ -875,7 +875,7 @@
   },
   {
     "id": "sk-rika-g6-plants",
-    "name": "しょくぶつのようぶん",
+    "name": "しょくぶつのはたらき",
     "subject": "rika",
     "gradeRange": [
       6,
@@ -890,7 +890,7 @@
     "gauge": 1,
     "costGauge": 0,
     "effect": "damage",
-    "flavor": "しょくぶつのようぶんを しらべる ちから。",
+    "flavor": "植物[しょくぶつ]の 水[みず]や 養分[ようぶん]、呼吸[こきゅう]を しらべる ちから。",
     "attackClass": "science",
     "accuracy": 100,
     "questionTags": [
@@ -899,7 +899,7 @@
   },
   {
     "id": "sk-rika-g6-ecosystem",
-    "name": "いのちのつながり",
+    "name": "いきものとかんきょう",
     "subject": "rika",
     "gradeRange": [
       6,
@@ -914,7 +914,7 @@
     "gauge": 1,
     "costGauge": 0,
     "effect": "damage",
-    "flavor": "いのちのつながりを しらべる ちから。",
+    "flavor": "生[い]きものと 水[みず]や 空気[くうき]、環境[かんきょう]の つながりを しらべる ちから。",
     "attackClass": "science",
     "accuracy": 100,
     "questionTags": [
@@ -923,7 +923,7 @@
   },
   {
     "id": "sk-rika-g6-moon",
-    "name": "つきのかたち",
+    "name": "つきのようす",
     "subject": "rika",
     "gradeRange": [
       6,
@@ -938,7 +938,7 @@
     "gauge": 1,
     "costGauge": 0,
     "effect": "damage",
-    "flavor": "つきのかたちを しらべる ちから。",
+    "flavor": "月[つき]の 形[かたち]や 動[うご]き、表面[ひょうめん]を しらべる ちから。",
     "attackClass": "science",
     "accuracy": 100,
     "questionTags": [
@@ -1039,6 +1039,153 @@
     "accuracy": 100,
     "questionTags": [
       "assigned:sk-rika-g6-electricity"
+    ]
+  },
+  {
+    "id": "sk-rika-g5-microscope",
+    "name": "けんびきょうのめ",
+    "subject": "rika",
+    "gradeRange": [
+      5,
+      5
+    ],
+    "unitHint": [
+      "rika.g5.legacy-sci-5-3",
+      "rika.g5.legacy-sci-5-4"
+    ],
+    "power": 90,
+    "element": "none",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "けんびきょうの つかい方[かた]を しらべる ちから。",
+    "attackClass": "science",
+    "accuracy": 100,
+    "questionTags": [
+      "assigned:sk-rika-g5-microscope"
+    ]
+  },
+  {
+    "id": "sk-rika-g6-microscope",
+    "name": "けんびきょうのめ",
+    "subject": "rika",
+    "gradeRange": [
+      6,
+      6
+    ],
+    "unitHint": [
+      "rika.g6.legacy-sci-6-5"
+    ],
+    "power": 100,
+    "element": "none",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "けんびきょうの つかい方[かた]を しらべる ちから。",
+    "attackClass": "science",
+    "accuracy": 100,
+    "questionTags": [
+      "assigned:sk-rika-g6-microscope"
+    ]
+  },
+  {
+    "id": "sk-rika-g5-measuring",
+    "name": "じっけんのけいりょう",
+    "subject": "rika",
+    "gradeRange": [
+      5,
+      5
+    ],
+    "unitHint": [
+      "rika.g5.legacy-sci-5-8"
+    ],
+    "power": 90,
+    "element": "none",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "てんびんや メスシリンダーの つかい方[かた]を しらべる ちから。",
+    "attackClass": "science",
+    "accuracy": 100,
+    "questionTags": [
+      "assigned:sk-rika-g5-measuring"
+    ]
+  },
+  {
+    "id": "sk-rika-g6-gas-starch-tests",
+    "name": "じっけんのどうぐとやくひん",
+    "subject": "rika",
+    "gradeRange": [
+      6,
+      6
+    ],
+    "unitHint": [
+      "rika.g6.legacy-sci-6-1",
+      "rika.g6.legacy-sci-6-2",
+      "rika.g6.legacy-sci-6-9"
+    ],
+    "power": 100,
+    "element": "none",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "実験[じっけん]の 道具[どうぐ]や 薬品[やくひん]の つかい方[かた]を しらべる ちから。",
+    "attackClass": "science",
+    "accuracy": 100,
+    "questionTags": [
+      "assigned:sk-rika-g6-gas-starch-tests"
+    ]
+  },
+  {
+    "id": "sk-rika-g4-water-temperature",
+    "name": "みずとおんど",
+    "subject": "rika",
+    "gradeRange": [
+      4,
+      4
+    ],
+    "unitHint": [
+      "rika.g4.mizu-no-sugata"
+    ],
+    "power": 80,
+    "element": "mizu",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "水[みず]を あたためた ときの 温度[おんど]を しらべる ちから。",
+    "attackClass": "science",
+    "accuracy": 100,
+    "questionTags": [
+      "assigned:sk-rika-g4-water-temperature"
+    ]
+  },
+  {
+    "id": "sk-rika-g5-starch-test",
+    "name": "でんぷんをしらべる",
+    "subject": "rika",
+    "gradeRange": [
+      5,
+      5
+    ],
+    "unitHint": [
+      "rika.g5.legacy-sci-5-2"
+    ],
+    "power": 90,
+    "element": "none",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "ヨウ素液[ようそえき]で でんぷんを しらべる ちから。",
+    "attackClass": "science",
+    "accuracy": 100,
+    "questionTags": [
+      "assigned:sk-rika-g5-starch-test"
     ]
   }
 ]

@@ -24,6 +24,12 @@ it('文法、読解、作文、語彙を内容に合う技へ割り当てる', (
   expect(table['legacy.kokugo.g4.jpn-4-31.e392172ca672']).toBe('sk-kokugo-4-reading');
   expect(table['legacy.kokugo.g4.jpn-4-40.8a4784d5eb93']).toBe('sk-kokugo-4-reading');
   expect(table['legacy.kokugo.g4.jpn-4-35.f86da340802e']).toBe('sk-kokugo-4-words');
+  expect(table['legacy.kokugo.g4.jpn-4-32.6b30823de3da']).toBe('sk-kokugo-4-reading');
+  expect(table['legacy.kokugo.g3.jpn-3-7.530cc8361ed8']).toBe('sk-kokugo-3-reading');
+  expect(table['legacy.kokugo.g3.jpn-3-7.98feb53edf80']).toBe('sk-kokugo-3-reading');
+  expect(table['legacy.kokugo.g4.jpn-4-40.8a4784d5eb93']).toBe('sk-kokugo-4-reading');
+  expect(table['legacy.kokugo.g3.jpn-3-4.6c6faa38d290']).toBe('sk-kokugo-3-reading');
+  expect(table['legacy.kokugo.g3.jpn-3-20.4088987de6cc']).toBe('sk-kokugo-3-words');
   expect(table['legacy.kokugo.g4.jpn-4-29.090bb8d834b4']).toBe('sk-kokugo-4-readkanji');
   expect(table['source.kokugo.g5.jpn-5-3.b8fc84548a85']).toBe('sk-kokugo-5-express');
   expect(table['legacy.kokugo.g6.jpn-6-4.55954b3412ec']).toBe('sk-kokugo-6-express');
