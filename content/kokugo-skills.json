@@ -171,7 +171,10 @@
     "id": "sk-kokugo-2-kanji-parts",
     "name": "2年[ねん]・漢字[かんじ]のしくみ",
     "subject": "kokugo",
-    "gradeRange": [2, 2],
+    "gradeRange": [
+      2,
+      2
+    ],
     "power": 69,
     "element": "hino",
     "mp": 0,
@@ -181,7 +184,9 @@
     "flavor": "漢字[かんじ]の つくりを 見[み]きわめて こうげき。",
     "attackClass": "humanities",
     "accuracy": 100,
-    "questionTags": ["assigned:sk-kokugo-2-kanji-parts"]
+    "questionTags": [
+      "assigned:sk-kokugo-2-kanji-parts"
+    ]
   },
   {
     "id": "sk-kokugo-2-writekanji",
@@ -313,7 +318,10 @@
     "id": "sk-kokugo-3-kanji-parts",
     "name": "3年[ねん]・漢字[かんじ]のしくみ",
     "subject": "kokugo",
-    "gradeRange": [3, 3],
+    "gradeRange": [
+      3,
+      3
+    ],
     "power": 78,
     "element": "hino",
     "mp": 0,
@@ -323,7 +331,9 @@
     "flavor": "漢字[かんじ]の つくりを 見[み]きわめて こうげき。",
     "attackClass": "humanities",
     "accuracy": 100,
-    "questionTags": ["assigned:sk-kokugo-3-kanji-parts"]
+    "questionTags": [
+      "assigned:sk-kokugo-3-kanji-parts"
+    ]
   },
   {
     "id": "sk-kokugo-3-writekanji",
@@ -869,6 +879,27 @@
     "accuracy": 96,
     "questionTags": [
       "assigned:sk-kokugo-6-express"
+    ]
+  },
+  {
+    "id": "sk-kokugo-4-kana",
+    "name": "4年[ねん]・都道府県[とどうふけん]",
+    "subject": "kokugo",
+    "gradeRange": [
+      4,
+      4
+    ],
+    "power": 85,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "日本[にほん]の 都道府県[とどうふけん]の 数[かず]を たしかめる。",
+    "attackClass": "humanities",
+    "accuracy": 100,
+    "questionTags": [
+      "assigned:sk-kokugo-4-kana"
     ]
   }
 ]

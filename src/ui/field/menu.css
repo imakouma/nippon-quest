@@ -105,8 +105,6 @@
   background: linear-gradient(135deg, #1e2c4a, #10172d);
   box-shadow: 0 6px 0 #070a13;
 }
-.nq-menu-card:hover,
-.nq-menu-card:focus-visible,
 .nq-menu-card.nq-focus {
   color: var(--nq-yellow);
   outline: 4px solid var(--nq-yellow);
@@ -1350,6 +1348,27 @@
   margin: 0;
   object-fit: contain;
 }
+.nq-menu-body .nq-dex-numbered {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.nq-menu-body .nq-dex-numbered > li {
+  contain-intrinsic-size: auto 84px;
+}
+.nq-menu-body .nq-dex-numbered .nq-opt {
+  height: 84px;
+  padding: 4px 2px;
+  grid-template-rows: 48px 18px;
+  gap: 2px;
+}
+.nq-menu-body .nq-dex-numbered .nq-menu-icon {
+  width: 48px;
+  height: 48px;
+}
+.nq-menu-body .nq-dex-numbered .nq-amap-cur {
+  top: 1px;
+  left: 2px;
+  font-size: 12px;
+}
 .nq-dex-bag-size {
   display: inline-flex;
   align-items: center;
@@ -1423,6 +1442,12 @@
   line-height: 20px;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+.nq-menu-body .nq-dex-numbered .nq-opt-name {
+  display: block;
+  font-size: 14px;
+  line-height: 18px;
+  white-space: nowrap;
 }
 .nq-menu-body .nq-dex-grid .nq-town-right {
   font-size: 14px;

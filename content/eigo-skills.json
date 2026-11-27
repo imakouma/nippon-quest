@@ -37,7 +37,7 @@
     "gauge": 1,
     "costGauge": 0,
     "effect": "damage",
-    "flavor": "あいさつを のせた 風[かぜ]を とばす。",
+    "flavor": "あいさつや 好[す]きなものを つたえる 風[かぜ]。",
     "attackClass": "humanities",
     "accuracy": 100
   },
@@ -79,7 +79,7 @@
     "gauge": 1,
     "costGauge": 0,
     "effect": "damage",
-    "flavor": "海[うみ]の いきものの 名前[なまえ]で 波[なみ]を おこす。",
+    "flavor": "海[うみ]に まつわる 言葉[ことば]で 波[なみ]を おこす。",
     "attackClass": "humanities",
     "accuracy": 100
   },
@@ -121,7 +121,7 @@
     "gauge": 1,
     "costGauge": 0,
     "effect": "damage",
-    "flavor": "曜日[ようび]と 時刻[じこく]に あわせて こうげき。",
+    "flavor": "曜日[ようび]や 時刻[じこく]、毎日[まいにち]の くらしを つたえる。",
     "attackClass": "humanities",
     "accuracy": 100
   },
@@ -248,7 +248,7 @@
     "gauge": 1,
     "costGauge": 0,
     "effect": "damage",
-    "flavor": "毎日[まいにち]の くらしや 買[か]いものの 言葉[ことば]を ひびかせる。",
+    "flavor": "毎日[まいにち]の くらしや 買[か]い物[もの]の 言葉[ことば]を ひびかせる。",
     "attackClass": "humanities",
     "accuracy": 100
   },
