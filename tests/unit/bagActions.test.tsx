@@ -76,7 +76,9 @@ const filter = (key: string) =>
       .click(),
   );
 const arrow = (key: string) =>
-  act(() => window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })));
+  act(() => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+  });
 it('分類で隠れたものを選ばず、選択中のものが隠れたら主人公に戻る', () => {
   setup();
   click('[data-bag-key="weapon"]');
