@@ -2,7 +2,7 @@
 
 ## Status
 
-承認済み仕様 `tasks/battle-ai-ruleset-spec.md` に基づき実装する。タスクは `tasks/battle-ai-ruleset-todo.md` で追跡し、既存の `tasks/plan.md` と `tasks/todo.md` は変更しない。
+承認済み仕様 `docs/specs/battle-ai-ruleset-spec.md` に基づき実装する。タスクは `tasks/battle-ai-ruleset-todo.md` で追跡し、既存の `tasks/plan.md` と `tasks/todo.md` は変更しない。
 
 ## Overview
 

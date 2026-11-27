@@ -2,7 +2,7 @@
 
 > **再監査中:** 以前の全完了チェックには、存在しない専用テスト、Lv5固定の暫定監査、未完了の実画面確認が含まれていた。完了判定は `tasks/academic-battle-remediation.md` に移し、同リストが全て通るまで本ファイルを最終完了の証拠として扱わない。
 
-Source: `SPEC-academic-battle-stats.md`
+Source: `docs/specs/SPEC-academic-battle-stats.md`
 Plan: `tasks/academic-battle-stats-plan.md`
 
 ## Phase 1: Baseline and contracts
@@ -289,7 +289,7 @@ Plan: `tasks/academic-battle-stats-plan.md`
 
 **Dependencies:** Task 15
 
-**Files likely touched:** `docs/00_GAME_DESIGN.md`, `docs/01_ARCHITECTURE.md`, `docs/04_CONTENT_TEMPLATES.md`, `SPEC-academic-battle-stats.md`
+**Files likely touched:** `docs/00_GAME_DESIGN.md`, `docs/01_ARCHITECTURE.md`, `docs/04_CONTENT_TEMPLATES.md`, `docs/specs/SPEC-academic-battle-stats.md`
 
 **Estimated scope:** Medium
 

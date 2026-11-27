@@ -7,7 +7,7 @@ same frame-driven presentation through attacks, damage, knockout, and victory. P
 and equipment combination. Companion art continues to reuse the completed monster animation sheets,
 while the existing recruitment, formation, status, and swap UI is protected by regression tests.
 
-The approved source of truth is `SPEC-battle-party-presentation.md`.
+The approved source of truth is `docs/specs/SPEC-battle-party-presentation.md`.
 
 ## Architecture Decisions
 
@@ -66,7 +66,7 @@ Customizable hero pixel frames (`characters.ts`)
 
 ### Checkpoint: Complete
 
-- [x] All acceptance criteria in `SPEC-battle-party-presentation.md` are met.
+- [x] All acceptance criteria in `docs/specs/SPEC-battle-party-presentation.md` are met.
 - [x] Recruitment, bag/formation, companion battle status, animation, and swap UI still work.
 - [x] `pnpm lint`, `pnpm check:architecture`, `pnpm test`, `pnpm validate:content`, and `pnpm build` pass.
 - [x] The latest preview is opened at the reproducible battle verification route.

@@ -30,6 +30,7 @@
 | `schemas/`               | エディタ補完用 JSON Schema            | `pnpm gen:schemas` の生成物。直接編集しない                        |
 | `scripts/`               | 生成、検証、監査、移行ツール          | 地理などの生成元データは `scripts/data/`                           |
 | `imports/`               | 旧データの移行記録・レビュー          | ランタイムから参照しない                                           |
+| `docs/specs/`            | 機能別仕様の置き場                    | 実装計画・TODO・検証記録は `tasks/`                                |
 | `raw/`                   | 未加工素材の一時置き場                | Git 管理対象外（`.gitkeep` を除く）                                |
 | `dist/`, `test-results/` | ビルド・テスト生成物                  | 直接編集・レビュー対象にしない                                     |
 

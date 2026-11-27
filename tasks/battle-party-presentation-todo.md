@@ -1,6 +1,6 @@
 # Battle Party Presentation Tasks
 
-Source spec: `SPEC-battle-party-presentation.md`
+Source spec: `docs/specs/SPEC-battle-party-presentation.md`
 
 ## Task 1: Protagonist pixel-animation regression contract
 

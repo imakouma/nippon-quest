@@ -57,7 +57,7 @@
 ## Checkpoint: Migration foundation
 
 - [x] Task 1・2のfocused testsが通る。
-- [ ] `pnpm check:fast` が通る（既存の `SPEC-math-learning-content-pilot.md` のPrettier違反だけで停止）。
+- [ ] `pnpm check:fast` が通る（既存の `docs/specs/SPEC-math-learning-content-pilot.md` のPrettier違反だけで停止）。
 - [x] 基盤ロジックをatomic commitにする。
 
 ## Task 3: manifest階層カタログ
@@ -139,7 +139,7 @@
 
 **Verification:**
 
-- [ ] `pnpm lint`（ESLintと変更ファイルのPrettierは成功。既存の `SPEC-math-learning-content-pilot.md` だけ失敗）
+- [ ] `pnpm lint`（ESLintと変更ファイルのPrettierは成功。既存の `docs/specs/SPEC-math-learning-content-pilot.md` だけ失敗）
 - [x] `pnpm check:architecture`
 - [x] `pnpm test`
 - [x] `pnpm validate:content`

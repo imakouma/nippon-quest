@@ -42,7 +42,7 @@
 
 **Verification:**
 
-- [ ] `pnpm lint`（今回未変更の `SPEC-math-learning-content-pilot.md` の既存Prettier違反のみ）
+- [ ] `pnpm lint`（今回未変更の `docs/specs/SPEC-math-learning-content-pilot.md` の既存Prettier違反のみ）
 - [x] `pnpm check:architecture`
 - [x] `pnpm test`
 - [x] `pnpm validate:content`

@@ -395,7 +395,7 @@ return selectDiverseUnits([...fresh, ...reusable], limit);
 Phase 1 specification verification:
 
 ```bash
-pnpm exec prettier --check SPEC-learning-recommendation-policy.md
+pnpm exec prettier --check docs/specs/SPEC-learning-recommendation-policy.md
 git diff --check
 ```
 

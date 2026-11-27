@@ -79,7 +79,7 @@
 
 **Verify:** 文書検索で現行仕様と矛盾する `editor.html` 記述が残らない。
 
-**Files:** `docs/01_ARCHITECTURE.md`, `tasks/playground-ai-first-ui-spec.md`, `tasks/playground-ai-first-ui-walkthrough.md`, preview image
+**Files:** `docs/01_ARCHITECTURE.md`, `docs/specs/playground-ai-first-ui-spec.md`, `tasks/playground-ai-first-ui-walkthrough.md`, preview image
 
 ## Task 8: 完了ゲート
 

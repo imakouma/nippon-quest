@@ -1,6 +1,6 @@
 # Runtime monsters implementation plan
 
-Specification: [`SPEC-runtime-monsters.md`](../SPEC-runtime-monsters.md)
+Specification: [`docs/specs/SPEC-runtime-monsters.md`](../docs/specs/SPEC-runtime-monsters.md)
 
 ## Goal
 
@@ -80,7 +80,7 @@ The repository-wide `pnpm check:full` runs once on the integrated branch, not co
 
 ## Expected files
 
-- `SPEC-runtime-monsters.md`
+- `docs/specs/SPEC-runtime-monsters.md`
 - `tasks/runtime-monsters-plan.md`
 - `tasks/runtime-monsters-todo.md`
 - `scripts/animation-production/` focused production/audit modules
