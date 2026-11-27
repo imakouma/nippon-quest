@@ -2177,6 +2177,8 @@
       "mastery": "単元[たんげん]を マスター！",
       "correction": "まちがいを 3もん なおした！"
     },
+    "roadmapLearnedSkill": "「{name}」を おぼえた！",
+    "roadmapSkillGrew": "「{name}」が Lv{level}に あがった！",
     "learningRewardGained": "まなびの かけら +{n}",
     "trialCoreReward": "しれんの 核[かく]を {n}こ てにいれた！",
     "levelCapFail": {
