@@ -7,6 +7,22 @@
   },
   "groups": [
     {
+      "id": "ocean-wave-tile",
+      "paths": ["assets/tilesets/ocean-wave.png"],
+      "status": "approved",
+      "origin": "Animated Ocean Water Tileを縮小・色調整",
+      "author": "POKOMOKO (Jason Wild)",
+      "source": "https://opengameart.org/content/animated-ocean-water-tile",
+      "license": "CC0 1.0",
+      "licenseEvidence": "assets/tilesets/PROVENANCE.md",
+      "modificationAllowed": true,
+      "redistributionAllowed": true,
+      "creditRequired": false,
+      "sha256": {
+        "assets/tilesets/ocean-wave.png": "affddb6350b925646d0d78bf2fe16aa5105225db82c6dc0b9dcc1d1c20016915"
+      }
+    },
+    {
       "id": "google-account-entry-icon",
       "paths": ["public/google-account-square.png"],
       "status": "hold",
