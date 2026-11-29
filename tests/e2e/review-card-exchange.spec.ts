@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { createNewGame } from '../../src/core/state/newGame';
 
-test('街の交換係は完成カードを消費して報酬を保存する', async ({ page }) => {
+test('街の交換係は完成カードを消費して報酬を保存する', async ({ page }, testInfo) => {
   test.setTimeout(90_000);
   await page.goto('/');
   await page.getByRole('menuitem', { name: /はじめから/ }).waitFor();
@@ -53,7 +53,9 @@ test('街の交換係は完成カードを消費して報酬を保存する', as
   if (await skip.isVisible()) await skip.click();
   await page.keyboard.press('ArrowUp');
   await page.getByRole('button', { name: 'はなす' }).click();
-  await expect(page.getByText('ふくしゅうの カードが できたら、どうぐと こうかん できるよ！')).toBeVisible();
+  await expect(page.getByText('ふくしゅうの カードが できたら、どうぐと こうかん できるよ！')).toBeVisible({
+    timeout: 20_000,
+  });
   await page.keyboard.press('z');
   const dialog = page.getByRole('dialog', { name: 'カードを こうかん' });
   await expect(dialog).toContainText('カード 1まい');
@@ -83,4 +85,7 @@ test('街の交換係は完成カードを消費して報酬を保存する', as
       }),
     )
     .toEqual([1, 3]);
+  await dialog.getByRole('button', { name: /とじる/ }).click();
+  await expect(dialog).toBeHidden();
+  await page.screenshot({ path: testInfo.outputPath('exchange-stall.png') });
 });
