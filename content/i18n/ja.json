@@ -2199,6 +2199,10 @@
       "mastery": "単元[たんげん]を マスター！",
       "correction": "まちがいを 3もん なおした！"
     },
+    "mathRoadmapGrows": "ここで 育[そだ]つ問題[もんだい]　{n}問[もん]",
+    "mathRoadmapKnown": "おぼえた　Lv{n}",
+    "mathRoadmapNeeds": "おぼえるための単元[たんげん]",
+    "mathRoadmapLeft": "あと{n}問[もん]",
     "roadmapLearnedSkill": "「{name}」を おぼえた！",
     "roadmapSkillGrew": "「{name}」が Lv{level}に あがった！",
     "learningRewardGained": "まなびの かけら +{n}",

@@ -25,16 +25,7 @@ async function start() {
   const targets = ['sansu.g1.tashizan.0001', 'sansu.g1.hikizan.0001'];
   const training = 'math-training:sk-tashizan-giri';
   const markPerfect = (q: (typeof math)[number]) =>
-    recordLearningResult(
-      game,
-      q,
-      { questionId: q.id, score: 1, timeMs: 1, attempts: 1 },
-      0,
-      1,
-      'review',
-      undefined,
-      bank,
-    );
+    recordLearningResult(game, q, { questionId: q.id, score: 1, timeMs: 1, attempts: 1 }, 0, 1, 'review');
   math.filter((q) => canonicalUnitId(q.unit) === 'sansu.g1.legacy-math-1-1').forEach(markPerfect);
   markPerfect(
     math.find((q) => q.id !== targets[0] && assignedSkillForQuestion('sansu', q.id) === 'sk-tashizan-giri')!,

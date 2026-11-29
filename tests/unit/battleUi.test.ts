@@ -527,7 +527,7 @@ describe('主人公の技編成', () => {
     const c = await content();
     const gs = newGame();
     const hero = partyFromGameState(gs, c).hero;
-    expect(gs.player.skills).toHaveLength(5);
+    expect(gs.player.skills).toHaveLength(8);
     expect(hero.skills).toEqual([...gs.player.skills.slice(0, 4), 'sk-burst-kokugo', 'sk-burst-sansu']);
     expect(hero.skillLoadoutActive).toBe(true);
   });

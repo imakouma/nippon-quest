@@ -1,8 +1,8 @@
 import {
-  isAdditionRoadmapSkill,
-  recordAdditionPerfect,
-  type AdditionSkillChange,
-} from '../../core/progression/additionRoadmap';
+  isMathRoadmapSkill,
+  recordMathPerfect,
+  type MathSkillChange,
+} from '../../core/progression/mathRoadmap';
 import { assignedSkillForQuestion } from '../../core/progression/subjectSkillAssignments';
 /**
  * 問題エンジン（ask）に渡す環境を作る。バトルの「わざ」とフィールドの名所イベントで共通。
@@ -52,8 +52,7 @@ export function recordLearningResult(
   answeredAt: number,
   reason: AttemptEvent['reason'] = 'unknown',
   wisdom?: Settings['learningWisdom'],
-  bank?: QuestionBank,
-  changes?: AdditionSkillChange[],
+  changes?: MathSkillChange[],
 ): AttemptEvent {
   const event = createAttemptEvent({
     questionId: question.id,
@@ -67,11 +66,11 @@ export function recordLearningResult(
   appendAttemptEvent(gs.learning.attempts, event);
   if (result.score < 1) (gs.learning.mistakeDates ??= {})[question.id] = answeredAt;
   const learned = assignedSkillForQuestion(question.subject, question.id);
-  if (question.subject === 'sansu' && question.grade === 1 && result.score === 1 && bank) {
-    const updated = recordAdditionPerfect(gs, question, bank.subject('sansu'));
+  if (question.subject === 'sansu' && result.score === 1) {
+    const updated = recordMathPerfect(gs, question.id);
     changes?.push(...updated);
   }
-  if (learned && !isAdditionRoadmapSkill(learned) && result.score >= 1) {
+  if (learned && !isMathRoadmapSkill(learned) && result.score >= 1) {
     if (!gs.player.skills.includes(learned)) gs.player.skills.push(learned);
     const prefix = question.subject === 'sansu' ? 'math' : question.subject;
     const key = `${prefix}-training:${learned}`;
@@ -134,7 +133,7 @@ export function buildAskEnv(o: AskEnvOptions): AskEnv {
       ) {
         game.learning.mistakes.push(question.id);
       }
-      const changes: AdditionSkillChange[] = [];
+      const changes: MathSkillChange[] = [];
       recordLearningResult(
         game,
         question,
@@ -143,7 +142,6 @@ export function buildAskEnv(o: AskEnvOptions): AskEnv {
         answeredAt,
         o.reason,
         st.learningWisdom,
-        o.bank,
         changes,
       );
       const rewarded = applyLearningRewards(game, {

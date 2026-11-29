@@ -116,7 +116,7 @@ for (const item of examples) {
           }, item),
         { timeout: 20_000 },
       )
-      .toBe(2);
+      .toBe(item.subject === 'sansu' ? 1 : 2);
     await expect
       .poll(
         () =>

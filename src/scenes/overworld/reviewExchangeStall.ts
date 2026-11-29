@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import { NQ } from '../../rendering/palette';
 import { addImage } from '../../rendering/sheet';
 import { t } from '../../ui/i18n';
+import { PIXEL_FONT } from '../../ui/fonts';
 
 /** 町の交換係を、通路の手前から分かる小さな売り場にする。 */
 export function addReviewExchangeStall(scene: Phaser.Scene, tileX: number, tileY: number): void {
@@ -41,8 +42,8 @@ export function addReviewExchangeStall(scene: Phaser.Scene, tileX: number, tileY
   counter.fillStyle(0xffd23f).fillRect(x - 22, y + 5, 44, 2);
   scene.add
     .text(x, y - 36, t('field.reviewExchangeSign'), {
-      fontFamily: 'PixelMplus, monospace',
-      fontSize: '8px',
+      fontFamily: PIXEL_FONT,
+      fontSize: '12px',
       color: '#ffffff',
       backgroundColor: '#1a1428',
       padding: { x: 3, y: 1 },
