@@ -28,6 +28,7 @@ export interface FieldHudProps {
   touchLayout?: GameState['settings']['touchLayout'];
   /** Scene が一度だけ解決した、キーボード操作と共通のアクション。 */
   action?: ContextActionView | null;
+  guidance?: { direction: 'up' | 'down' | 'left' | 'right' | 'map'; label: string } | null;
   /** 開発者モード（ぜんぶの 場所へ ワープ）。ローカル開発環境だけボタンを出す */
   dev?: { label: string; on: boolean; onToggle: () => void };
 }
@@ -43,6 +44,7 @@ export function FieldHud({
   movementControl = 'stick',
   touchLayout,
   action = null,
+  guidance = null,
   dev,
 }: FieldHudProps) {
   return (
@@ -83,6 +85,25 @@ export function FieldHud({
         </button>
         {/* にほんちずは 左上の地図（ひらいた地図の「にほんちず」ボタン）から */}
       </div>
+      {guidance && (
+        <div
+          class={`nq-quest-direction nq-quest-direction-${guidance.direction}`}
+          role="status"
+          aria-label={displayText(`${guidance.label} ${t(`field.questDirection.${guidance.direction}`)}`)}
+        >
+          <span
+            class="nq-quest-face"
+            aria-hidden="true"
+            style={{
+              backgroundImage: `url(${import.meta.env.BASE_URL}assets/sprites/animations/batch-01/michiru-v1.png)`,
+            }}
+          />
+          <span class="nq-quest-arrow" aria-hidden="true">
+            {({ up: '▲', down: '▼', left: '◀', right: '▶', map: '▲' } as const)[guidance.direction]}
+          </span>
+          <RubyLabel text={guidance.label} />
+        </div>
+      )}
       <ContextActionButton action={action} />
     </div>
   );
