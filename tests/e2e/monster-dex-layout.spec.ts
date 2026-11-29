@@ -41,6 +41,8 @@ for (const tab of ['マナビモノ', 'とくさん']) {
     const headingBox = await detail.locator('.nq-party-head').boundingBox();
     const linesBox = await detail.locator('.nq-town-lines').boundingBox();
     expect(linesBox!.y).toBeGreaterThanOrEqual(headingBox!.y + headingBox!.height - 1);
+    const memoBox = await detail.locator('.nq-party-blurb').boundingBox();
+    expect(memoBox!.y + memoBox!.height).toBeLessThanOrEqual(panelBox!.y + panelBox!.height);
     await page.screenshot({ path: info.outputPath(`dex-${tab}-record.png`) });
     await owned.click();
     await expect(detail).toHaveCount(0);
