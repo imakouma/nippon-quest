@@ -12,6 +12,7 @@
 | 新しい青森序盤・御三家・リク | [序盤計画書](../tasks/opening-companion-encounters-plan.md) | [紙芝居](https://nihon-quest-story-guide.imamurakouma623.chatgpt.site/#opening-latest)・[公開版40の本文・台詞・場所の控え](story/PAPER_THEATER_V40.json) |
 | 動画・設定画・画像生成の記録 | [映像マスター](cinematics/VIDEO_MASTER_34.md)・[V00の画像参照](cinematics/V00_REFERENCE_PACK.md) | [旧原本台帳](../imports/cinematic-assets-manifest.json)と下記の制作原本 |
 | 教材・ゲームデータ | [コンテンツ規格](04_CONTENT_TEMPLATES.md)・[学習エンジン](10_LEARNING_ENGINE.md) | [問題](../content/questions/)・[県データ](../content/prefectures/)・[モンスター](../content/monsters/)・[教育理念](intent/NIHON_QUEST_INTENT.md) |
+| たしざんぎりの成長・習得体験 | [体験入口](../addition-trial.html) | [習得条件](../src/core/progression/additionRoadmap.ts)・[本編の検証](../tests/unit/additionRoadmap.test.ts) |
 | 旧ブランチ・未統合資料 | [回収資料の入口](recovered/README.md)・[前回の全体目録](recovered/inventory-20261126/README.md) | 下記の確認結果 |
 
 ## 機能別の調べ方
