@@ -162,8 +162,11 @@ test('各教科の習得済み技を編成画面で選んで保存できる', as
   const slots = editor.getByRole('group', { name: /ふつうの わざ/ }).getByRole('button');
   for (const [index, item] of examples.entries()) {
     await slots.nth(3).click();
-    await editor.getByRole('button', { name: new RegExp(names[index]!) }).click();
-    await editor.getByRole('button', { name: 'この わざを つける' }).click();
+    await editor
+      .locator('.nq-hero-skill-list')
+      .getByRole('button', { name: new RegExp(names[index]!) })
+      .click();
+    await editor.getByRole('button', { name: /この.*(?:枠|わく).*セット/ }).click();
     await expect
       .poll(() =>
         page.evaluate((id) => {

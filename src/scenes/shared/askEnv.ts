@@ -1,3 +1,8 @@
+import {
+  isAdditionRoadmapSkill,
+  recordAdditionPerfect,
+  type AdditionSkillChange,
+} from '../../core/progression/additionRoadmap';
 import { assignedSkillForQuestion } from '../../core/progression/subjectSkillAssignments';
 /**
  * 問題エンジン（ask）に渡す環境を作る。バトルの「わざ」とフィールドの名所イベントで共通。
@@ -47,6 +52,8 @@ export function recordLearningResult(
   answeredAt: number,
   reason: AttemptEvent['reason'] = 'unknown',
   wisdom?: Settings['learningWisdom'],
+  bank?: QuestionBank,
+  changes?: AdditionSkillChange[],
 ): AttemptEvent {
   const event = createAttemptEvent({
     questionId: question.id,
@@ -58,8 +65,13 @@ export function recordLearningResult(
     appVersion: '0.1.0',
   });
   appendAttemptEvent(gs.learning.attempts, event);
+  if (result.score < 1) (gs.learning.mistakeDates ??= {})[question.id] = answeredAt;
   const learned = assignedSkillForQuestion(question.subject, question.id);
-  if (learned && result.score >= 1) {
+  if (question.subject === 'sansu' && question.grade === 1 && result.score === 1 && bank) {
+    const updated = recordAdditionPerfect(gs, question, bank.subject('sansu'));
+    changes?.push(...updated);
+  }
+  if (learned && !isAdditionRoadmapSkill(learned) && result.score >= 1) {
     if (!gs.player.skills.includes(learned)) gs.player.skills.push(learned);
     const prefix = question.subject === 'sansu' ? 'math' : question.subject;
     const key = `${prefix}-training:${learned}`;
@@ -122,7 +134,18 @@ export function buildAskEnv(o: AskEnvOptions): AskEnv {
       ) {
         game.learning.mistakes.push(question.id);
       }
-      recordLearningResult(game, question, result, presentedAt, answeredAt, o.reason, st.learningWisdom);
+      const changes: AdditionSkillChange[] = [];
+      recordLearningResult(
+        game,
+        question,
+        result,
+        presentedAt,
+        answeredAt,
+        o.reason,
+        st.learningWisdom,
+        o.bank,
+        changes,
+      );
       const rewarded = applyLearningRewards(game, {
         questionId: question.id,
         unit: question.unit,
@@ -136,10 +159,21 @@ export function buildAskEnv(o: AskEnvOptions): AskEnv {
         game.learning.correctedRewardQuestionIds = rewarded.state.learning.correctedRewardQuestionIds;
       }
       window.dispatchEvent(new CustomEvent('nq:learning-changed', { detail: game }));
-      if (rewarded.earned > 0) {
+      if (rewarded.earned > 0 || changes.length) {
         window.dispatchEvent(
           new CustomEvent('nq:learning-reward', {
-            detail: { earned: rewarded.earned, reasons: rewarded.reasons },
+            detail: {
+              earned: rewarded.earned,
+              reasons: rewarded.reasons,
+              ...(changes.length
+                ? {
+                    skills: changes.map((change) => ({
+                      ...change,
+                      name: o.content.skills.get(change.id)!.name,
+                    })),
+                  }
+                : {}),
+            },
           }),
         );
       }
