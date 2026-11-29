@@ -142,8 +142,13 @@ describe('subject skill question and training integration', () => {
       expect(game.player.skills).not.toContain(skill);
       for (let i = 0; i < 9; i++)
         recordLearningResult(game, question(id), { ...result, score: 1 }, 1, 2, 'battle');
+      if (subject === 'sansu') {
+        expect(game.player.skills).not.toContain(skill);
+        expect(game.progress.counters['math-training:' + skill]).toBe(1);
+        return;
+      }
       expect(game.player.skills.filter((value) => value === skill)).toHaveLength(1);
-      const prefix = subject === 'sansu' ? 'math' : subject;
+      const prefix = subject;
       expect(game.progress.counters[`${prefix}-training:${skill}`]).toBe(8);
       expect(assignedSkillLevel(game.progress.counters[`${prefix}-training:${skill}`]!)).toBe(4);
     },

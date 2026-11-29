@@ -9,6 +9,13 @@ export type RoadmapPendingReason = 'due-review' | 'weak-prerequisite' | 'unseen-
 export type RoadmapCompletedReason = 'review' | 'diagnosis';
 
 export interface RoadmapNode {
+  mathSkills?: {
+    name: string;
+    grows: number;
+    level: number;
+    learned: boolean;
+    needs: { name: string; left: number }[];
+  }[];
   id: string;
   name: string;
   subject: string;
