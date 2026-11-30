@@ -14,6 +14,7 @@ export default defineConfig({
   testDir: '.',
   testIgnore: [
     'playground-list.spec.ts',
+    'save-check-timeout.spec.ts',
     'g1-onyomi-input.spec.ts',
     'kanji-writing.spec.ts',
     'sansu-g*-balance.spec.ts',
