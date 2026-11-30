@@ -71,25 +71,24 @@ const BITS: Record<Element, FxKind> = {
 type Burst = (x: number, y: number, tint: number, texture: string, count: number, gravityY?: number) => void;
 
 export class Motions {
+  private musubiTexture = 'bt.item.musubi-dama';
+
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly burst: Burst,
   ) {}
 
   /** むすび玉を主人公から相手へ山なりに投げる。 */
-  async throwMusubiDama(from: Pt, to: Pt): Promise<void> {
-    const key = 'bt.item.musubi-dama';
-    addImage(
-      this.scene.textures,
-      key,
-      toCanvas(itemIconGrid({ id: 'common-musubi-dama', kind: 'consumable' })),
-    );
+  async throwMusubiDama(from: Pt, to: Pt, itemId = 'common-musubi-dama'): Promise<void> {
+    const key = itemId === 'common-musubi-dama' ? 'bt.item.musubi-dama' : `bt.item.${itemId}`;
+    this.musubiTexture = key;
+    addImage(this.scene.textures, key, toCanvas(itemIconGrid({ id: itemId, kind: 'consumable' })));
     await this.flyTex(key, from, to, 650, 60 * S, 0, S);
     this.burst(to.x, to.y, 0xffd66c, 'bt.fx.star', 12, -80);
   }
 
   resolveMusubiDama(at: Pt, success: boolean, shakes: number, onWobble: () => void): Promise<void> {
-    return playMusubiResult(this.scene, at, success, shakes, this.burst, onWobble);
+    return playMusubiResult(this.scene, at, success, shakes, this.burst, onWobble, this.musubiTexture);
   }
   // ───────────────────────── 必殺技 ─────────────────────────
 

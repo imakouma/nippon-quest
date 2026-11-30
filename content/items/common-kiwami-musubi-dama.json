@@ -1,0 +1,10 @@
+{
+  "$schema": "../../schemas/items.schema.json",
+  "id": "common-kiwami-musubi-dama",
+  "name": "きわみむすび玉[だま]",
+  "kind": "consumable",
+  "use": { "recruit": true },
+  "price": 200,
+  "iconKey": "item.common-kiwami-musubi-dama",
+  "blurb": "ふつうの むすび玉[だま]より 2倍[ばい]、仲間[なかま]に なりやすい。"
+}

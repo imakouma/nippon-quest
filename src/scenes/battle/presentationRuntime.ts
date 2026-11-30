@@ -1,3 +1,4 @@
+import { isMusubiDama } from '../../shared/musubiDama';
 import type { BattleEvent } from '../../core/battle/types';
 import { displayText } from '../../ui/ruby';
 import { LOG_BASE_MS, LOG_CHAR_MS, LOG_MAX_MS } from './layout';
@@ -106,11 +107,7 @@ export function compileBattlePresentation(
     const talk = sequence(textCommands(event, events[index - 1], ctx));
     if (!talk) return animation;
     const previous = events[index - 1];
-    if (
-      event.t === 'recruitAttempt' &&
-      previous?.t === 'itemUsed' &&
-      previous.itemId === 'common-musubi-dama'
-    )
+    if (event.t === 'recruitAttempt' && previous?.t === 'itemUsed' && isMusubiDama(previous.itemId))
       return { kind: 'sequence', commands: [animation, talk] };
     return TALK_FIRST.has(event.t)
       ? { kind: 'parallel', commands: [talk, animation] }

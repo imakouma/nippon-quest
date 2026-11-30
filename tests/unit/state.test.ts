@@ -59,11 +59,14 @@ describe('GameState', () => {
     expect(state.inventory['common-renshu-no-bou']).toBe(1);
     expect(state.player.levelCap).toBe(10);
     expect(state.player.skills).toEqual([
-      'sk-tashizan-giri',
+      'sk-kazoe-giri',
       'sk-hono-no-mai',
       'sk-kanji-giri',
       'sk-bun-no-tsubasa',
       'sk-kotoba-asobi',
+      'sk-math-1-05',
+      'sk-math-1-06',
+      'sk-math-1-09',
     ]);
     expect(state.learning.masteredRewardUnits).toEqual([]);
     expect(state.learning.correctedRewardQuestionIds).toEqual([]);
@@ -118,9 +121,13 @@ describe('GameState', () => {
     expect(migrated.player.skills).toEqual([
       'sk-tashizan-giri',
       'sk-hono-no-mai',
+      'sk-kazoe-giri',
       'sk-kanji-giri',
       'sk-bun-no-tsubasa',
       'sk-kotoba-asobi',
+      'sk-math-1-05',
+      'sk-math-1-06',
+      'sk-math-1-09',
     ]);
     expect(migrate(migrated).state.player.skills).toEqual(migrated.player.skills);
   });

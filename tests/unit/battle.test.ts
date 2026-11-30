@@ -855,6 +855,40 @@ describe('仲間化（GDD §4.6）', () => {
     expect(result.events.some((event) => event.t === 'recruitAttempt')).toBe(true);
   });
 
+  it('きずなむすび玉は通常より成功率が高く、1個だけ消費する', async () => {
+    const { state } = await setup({ seed: 'kizuna-musubi-dama' });
+    state.ally.items['common-musubi-dama'] = 1;
+    state.ally.items['common-kizuna-musubi-dama'] = 1;
+    state.enemy.hp = state.enemy.stats.hp;
+    const normal = act(
+      state,
+      { kind: 'item', itemId: 'common-musubi-dama', result: R(1), timeLimitScale: 1 },
+      D,
+    );
+    const strong = act(
+      state,
+      { kind: 'item', itemId: 'common-kizuna-musubi-dama', result: R(1), timeLimitScale: 1 },
+      D,
+    );
+    const a = normal.events.find((event) => event.t === 'recruitAttempt');
+    const b = strong.events.find((event) => event.t === 'recruitAttempt');
+    expect(a?.t === 'recruitAttempt' && b?.t === 'recruitAttempt' && b.chance).toBeCloseTo(
+      (a && a.t === 'recruitAttempt' ? a.chance : 0) * 1.5,
+    );
+    expect(strong.state.ally.items['common-kizuna-musubi-dama']).toBe(0);
+    expect(strong.state.ally.items['common-musubi-dama']).toBe(1);
+  });
+
+  it('きずなむすび玉はボスには使えず消費しない', async () => {
+    const { state } = await setup({ seed: 'kizuna-boss' });
+    state.ally.items['common-kizuna-musubi-dama'] = 1;
+    state.isBossBattle = true;
+    state.ruleset = resolveBattleRuleset({ isBossBattle: true });
+    const result = act(state, { kind: 'item', itemId: 'common-kizuna-musubi-dama', result: R(1) }, D);
+    expect(result.state.ally.items['common-kizuna-musubi-dama']).toBe(1);
+    expect(result.evaluation).toMatchObject({ allowed: false, reason: 'boss-recruit-blocked' });
+  });
+
   it('むすび玉はボスや未解答では消費しない', async () => {
     const { state } = await setup({ seed: 'musubi-dama-unavailable' });
     state.ally.items['common-musubi-dama'] = 1;

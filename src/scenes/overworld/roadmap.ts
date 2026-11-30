@@ -1,3 +1,5 @@
+import { mathRoadmapProgress } from '../../core/progression/mathRoadmap';
+import { assignedSkillLevel } from '../../core/progression/assignedSkillTraining';
 import type { Unit } from '../../core/content/schemas';
 import type { ContentIndex } from '../../core/content/loader';
 import {
@@ -80,7 +82,7 @@ export function buildRuntimeRoadmapViewModel(input: {
   if (!input.questionBank) {
     return { nodes: buildGameRoadmapNodes(base), todayPlan: { items: [], allComplete: false } };
   }
-  return buildGameRoadmapViewModel({
+  const model = buildGameRoadmapViewModel({
     ...base,
     now: input.now,
     learningPlan: {
@@ -90,6 +92,21 @@ export function buildRuntimeRoadmapViewModel(input: {
       includeLower: input.game.learning.includeLower,
     },
   });
+  const skills = mathRoadmapProgress(input.game);
+  for (const node of model.nodes) {
+    if (node.subject !== 'sansu') continue;
+    const unit = canonicalUnitId(node.id);
+    node.mathSkills = skills
+      .filter((s) => s.growth.has(unit) || s.needs.some((n) => n.unit === unit))
+      .map((s) => ({
+        name: s.name,
+        grows: s.growth.get(unit) ?? 0,
+        level: assignedSkillLevel(s.correct),
+        learned: s.learned,
+        needs: s.needs.map((n) => ({ name: input.content.units.get(n.unit)!.name, left: n.left })),
+      }));
+  }
+  return model;
 }
 
 /** 正規カリキュラム、今日プラン、ロードマップを一つの表示契約へまとめる。 */

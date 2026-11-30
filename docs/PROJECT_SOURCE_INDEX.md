@@ -12,7 +12,7 @@
 | 新しい青森序盤・御三家・リク | [序盤計画書](../tasks/opening-companion-encounters-plan.md) | [紙芝居](https://nihon-quest-story-guide.imamurakouma623.chatgpt.site/#opening-latest)・[公開版57の本文・台詞・場所の控え](story/PAPER_THEATER_V57.json) |
 | 動画・設定画・画像生成の記録 | [映像マスター](cinematics/VIDEO_MASTER_34.md)・[V00の画像参照](cinematics/V00_REFERENCE_PACK.md) | [旧原本台帳](../imports/cinematic-assets-manifest.json)と下記の制作原本 |
 | 教材・ゲームデータ | [コンテンツ規格](04_CONTENT_TEMPLATES.md)・[学習エンジン](10_LEARNING_ENGINE.md) | [問題](../content/questions/)・[県データ](../content/prefectures/)・[モンスター](../content/monsters/)・[教育理念](intent/NIHON_QUEST_INTENT.md) |
-| たしざんぎりの成長・習得体験 | [体験入口](../addition-trial.html) | [習得条件](../src/core/progression/additionRoadmap.ts)・[本編の検証](../tests/unit/additionRoadmap.test.ts) |
+| 算数78技の習得・成長とロードマップ | [体験入口](../addition-trial.html) | [習得条件](../content/math-skill-prerequisites.json)・[全学年の検証](../tests/unit/mathRoadmap.test.ts) |
 | 旧ブランチ・未統合資料 | [回収資料の入口](recovered/README.md)・[前回の全体目録](recovered/inventory-20261126/README.md) | 下記の確認結果 |
 
 ## 機能別の調べ方
@@ -22,9 +22,10 @@
 | 問題・問題レビュー | [教材の書き方](04_CONTENT_TEMPLATES.md)・[統合レビュー仕様](specs/question-workspace-unification-spec.md)・[国語のレビュー手順](KOKUGO_REVIEW_WORKFLOW.md) | [問題JSON](../content/questions/)・[契約](../src/questions/contracts.ts)・[表示](../src/questions/renderers/)・[レビュー画面](../src/tools/playground.tsx)・[保存](../src/tools/questionSave.ts) | 統合プレビューの /playground.html にある「問題レビュー」。pnpm validate:content。battle-question-audit.html は本番問題枠の監査 |
 | カリキュラム・学習記録・ロードマップ | [学習設計](10_LEARNING_ENGINE.md)・[カリキュラム契約](specs/SPEC-curriculum-model.md)・[ロードマップ表示モデル](specs/SPEC-roadmap-view-model.md) | [カリキュラムJSON](../content/curriculum/)・[学習ロジック](../src/core/learning/)・[ロードマップ表示](../src/scenes/overworld/roadmap.ts) | pnpm validate:curriculum-graph、pnpm audit:roadmap-graph --strict |
 | 戦闘・技・相性 | [ゲーム設計](00_GAME_DESIGN.md)・[能力値仕様](specs/SPEC-academic-battle-stats.md)・[戦闘演出仕様](specs/battle-presentation-runtime-spec.md) | [技データ](../content/skills.json)・[相性](../content/balance/elements.json)・[戦闘計算](../src/core/battle/)・[画面と演出](../src/scenes/battle/) | pnpm audit:battle-balance、pnpm test:e2e:battle。教科別の技・対応表は content/ の *-skills.json と *-skill-assignments.json |
-| 地図・町・進行 | [東北の素材・名所](05_TOHOKU_SEED.md)・[現行設計](00_GAME_DESIGN.md) | [Tiledマップ](../maps/)・[地理生成元](../scripts/data/geo.ts)・[全国の構造](../content/world/japan.json)・[県の定義](../content/prefectures/)・[移動と解放](../src/core/progression/) | pnpm audit:worldmap、pnpm test:e2e:progression。public/worldmap.json は生成地図 |
+| 地図・町・進行 | [東北の素材・名所](05_TOHOKU_SEED.md)・[現行設計](00_GAME_DESIGN.md)・[目的の方向表示](specs/quest-direction-guidance.md) | [Tiledマップ](../maps/)・[地理生成元](../scripts/data/geo.ts)・[全国の構造](../content/world/japan.json)・[県の定義](../content/prefectures/)・[移動と解放](../src/core/progression/) | pnpm audit:worldmap、pnpm test:e2e:progression。public/worldmap.json は生成地図 |
 | アート・アニメーション・音 | [アート規格](06_ART_BIBLE.md)・[アニメ仕様](specs/SPEC-animation-coverage.md)・[戦闘BGM計画](../tasks/battle-bgm-plan.md) | [配信スプライト](../assets/sprites/)・[音](../assets/audio/)・[描画実装](../src/rendering/)・[映像マスター](cinematics/VIDEO_MASTER_34.md) | pnpm audit:assets、pnpm check:animation-production。Git管理外の制作原本とサイト側の画像は下記参照 |
 | セーブ・アカウント | [保存の設計](00_GAME_DESIGN.md)・[クラウド保存仕様](specs/SPEC-account-cloud-save.md)・[運用と実ログイン検証](ACCOUNT_SETUP.md) | [端末保存](../src/core/state/save.ts)・[アカウント同期](../src/core/state/accountSaves.ts)・[API](../server/account-api.ts)・[DB保存](../server/save-repository.ts) | [E2E](../tests/e2e/account-cloud-save.spec.ts)。テスト結果と実環境の設定・疎通は別に確認する |
+| スマホ画面の検証 | [スマホ相当の画面検証](MOBILE_TESTING.md) | [端末設定](../tests/e2e/playwright.mobile.config.ts)・[ゲーム本体](../tests/e2e/game-mobile.spec.ts)・[教材](../tests/e2e/question-mobile.spec.ts) | pnpm test:e2e:mobile。ブラウザ再現と実機確認を区別する |
 | 開発プレビュー・統合検査 | [リポジトリ運用](../AGENTS.md)・[統合プレビュー](../tasks/integrated-preview-walkthrough.md)・[性能予算](DEVELOPMENT_PERFORMANCE.md) | [正規起動](../scripts/start-integrated-preview.ts)・[配信元確認](../scripts/integrated-preview.ts)・[コマンド定義](../package.json) | 正規は pnpm nrd、4174の /__integrated-preview で root/head を確認。pnpm check:full は統合後に実行 |
 
 ### 混同しやすい保存先

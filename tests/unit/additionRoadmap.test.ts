@@ -14,16 +14,7 @@ it('distinct perfect answers in the playable bank train addition and unlock its 
   const math = bank.subject('sansu');
   let game = createNewGame({ name: 'ハル', grade: 1 }, 100);
   const answer = (q: QuestionBase, score = 1) =>
-    recordLearningResult(
-      game,
-      q,
-      { questionId: q.id, score, timeMs: 100, attempts: 1 },
-      1,
-      2,
-      'battle',
-      undefined,
-      bank,
-    );
+    recordLearningResult(game, q, { questionId: q.id, score, timeMs: 100, attempts: 1 }, 1, 2, 'battle');
   const unit = (suffix: string) => math.filter((q) => canonicalUnitId(q.unit) === 'sansu.g1.' + suffix);
   const starter = unit('legacy-math-1-1');
   expect(starter.length).toBeGreaterThan(1);

@@ -1865,3 +1865,10 @@
 .nq-menu-drawer .nq-menu-card-party .nq-menu-card-label > span {
   display: inline;
 }
+
+.nq-roadmap-skill {
+  display: grid;
+  gap: 3px;
+  padding: 6px 0;
+  border-bottom: 1px solid #697999;
+}

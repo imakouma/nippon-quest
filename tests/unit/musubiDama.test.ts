@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { canUseMusubiDama, musubiDamaChance, rollMusubiDama } from '../../src/core/battle/musubiDama';
+import {
+  canUseMusubiDama,
+  musubiDamaChance,
+  rollMusubiDama,
+  musubiDamaMultiplier,
+} from '../../src/core/battle/musubiDama';
 
 const attempt = {
   baseRate: 0.2,
@@ -59,8 +64,8 @@ describe('むすび玉の仲間化確率', () => {
     );
   });
 
-  it('成功率は100%を超えない', () => {
-    expect(musubiDamaChance({ ...attempt, baseRate: 1, hpRatio: 0, timeMs: 0 })).toBe(1);
+  it('成功率は90%を超えない', () => {
+    expect(musubiDamaChance({ ...attempt, baseRate: 1, hpRatio: 0, timeMs: 0 })).toBe(0.9);
   });
 
   it('ボス・加入率0・倒れた敵には使えない', () => {
@@ -68,4 +73,15 @@ describe('むすび玉の仲間化確率', () => {
     expect(canUseMusubiDama({ isBoss: false, hp: 1, recruitRate: 0 })).toBe(false);
     expect(canUseMusubiDama({ isBoss: false, hp: 0, recruitRate: 0.2 })).toBe(false);
   });
+});
+
+it('きずなむすび玉は通常の1.5倍で、誤答・上限を守る', () => {
+  expect(musubiDamaMultiplier('common-musubi-dama')).toBe(1);
+  expect(musubiDamaMultiplier('common-kizuna-musubi-dama')).toBe(1.5);
+  expect(musubiDamaMultiplier('common-kiwami-musubi-dama')).toBe(2);
+  expect(musubiDamaChance({ ...attempt, multiplier: 1.5 })).toBeCloseTo(musubiDamaChance(attempt) * 1.5);
+  expect(musubiDamaChance({ ...attempt, multiplier: 1.5, score: 0 })).toBe(0);
+  expect(musubiDamaChance({ ...attempt, multiplier: 1.5, baseRate: 1, hpRatio: 0 })).toBe(0.9);
+  expect(musubiDamaChance({ ...attempt, multiplier: 2 })).toBeCloseTo(musubiDamaChance(attempt) * 2);
+  expect(musubiDamaChance({ ...attempt, multiplier: 2, baseRate: 1, hpRatio: 0 })).toBe(0.9);
 });
