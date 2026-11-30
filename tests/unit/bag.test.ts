@@ -28,6 +28,8 @@ import { LEARNING_FRAGMENT_ID } from '../../src/core/progression/learningRewards
 import { TRIAL_CORE_ID } from '../../src/core/progression/eventReward';
 import { setDictionary, type I18nDict } from '../../src/ui/i18n';
 import { content } from './helpers';
+import { adjacencyBonusText } from '../../src/scenes/overworld/menuEntries';
+import { stripRuby } from '../../src/ui/ruby';
 
 let c: ContentIndex;
 beforeAll(async () => {
@@ -305,6 +307,22 @@ describe('装備・隣接効果・描画セル', () => {
     const bonus = adjacencyBonus(s, bagContext(s, c), s.player.baseStats);
     expect(bonus.labels).toHaveLength(1);
     expect(Object.values(bonus.stats).some((v) => (v ?? 0) > 0)).toBe(true);
+    expect(stripRuby(adjacencyBonusText(bonus.labels[0]!))).toContain('理系こうげき');
+    expect(stripRuby(adjacencyBonusText(bonus.labels[0]!))).not.toContain('SCIENCEATK');
+  });
+
+  it('隣接支援の各能力名をゲーム内の日本語で表示する', () => {
+    for (const [stat, label] of [
+      ['hp', 'HP'],
+      ['scienceAtk', '理系こうげき'],
+      ['humanitiesAtk', '文系攻撃'],
+      ['scienceDef', '理系ぼうぎょ'],
+      ['humanitiesDef', '文系ぼうぎょ'],
+      ['spd', 'すばやさ'],
+      ['wis', 'かしこさ'],
+    ]) {
+      expect(stripRuby(adjacencyBonusText({ name: 'なかま', stat }))).toBe(`なかま → ${label} +5%`);
+    }
   });
 
   it('複数マスの仲間は、占有セルのどれかが主人公に隣接すれば支援する', () => {

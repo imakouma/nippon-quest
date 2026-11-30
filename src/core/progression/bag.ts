@@ -349,13 +349,13 @@ export function stowNewMonster(
 
 export interface AdjacencyBonus {
   stats: Partial<Stats>;
-  labels: string[];
+  labels: { name: string; stat: keyof Stats }[];
 }
 /** 主人公に上下左右で隣接した仲間が、属性ごとに5%の支援効果を与える。 */
 export function adjacencyBonus(gs: GameState, ctx: BagContext, base: Stats): AdjacencyBonus {
   const hero = gs.party.bagPlacements.hero ?? { x: 1, y: 1 };
   const stats: Partial<Stats> = {};
-  const labels: string[] = [];
+  const labels: AdjacencyBonus['labels'] = [];
   const map: Record<string, keyof Stats> = {
     hino: 'scienceAtk',
     mizu: 'scienceDef',
@@ -378,7 +378,7 @@ export function adjacencyBonus(gs: GameState, ctx: BagContext, base: Stats): Adj
     if (!adjacent) continue;
     const stat = map[def.element]!;
     stats[stat] = (stats[stat] ?? 0) + Math.max(1, Math.round(base[stat] * 0.05));
-    labels.push(`${def.name} → ${stat.toUpperCase()} +5%`);
+    labels.push({ name: def.name, stat });
   }
   return { stats, labels };
 }

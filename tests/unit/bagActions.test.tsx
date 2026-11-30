@@ -28,7 +28,7 @@ const thing = (key: string, kind: BagThing['kind'], inBag = false): BagThing => 
   art: null,
   cost: 1,
 });
-function setup() {
+function setup(message: string | null = null) {
   const onToggle = vi.fn(),
     onMove = vi.fn();
   act(() =>
@@ -53,7 +53,7 @@ function setup() {
         capacity={4}
         over={false}
         nextLevel={null}
-        message={null}
+        message={message}
         onToggle={onToggle}
         onMove={onMove}
         onUse={vi.fn()}
@@ -68,6 +68,16 @@ function setup() {
   );
   return { onToggle, onMove };
 }
+it('別のアイテムを選ぶと前の操作メッセージが消え、新しい操作結果は表示される', () => {
+  setup('前の操作結果');
+  expect(root.querySelector('[role="status"]')?.textContent).toContain('前の操作結果');
+  click('[data-bag-key="weapon"]');
+  expect(root.querySelector('[role="status"]')).toBeNull();
+  click('[data-bag-key="apple"]');
+  expect(root.querySelector('[role="status"]')).toBeNull();
+  setup('新しい操作結果');
+  expect(root.querySelector('[role="status"]')?.textContent).toContain('新しい操作結果');
+});
 const click = (selector: string) => act(() => root.querySelector<HTMLButtonElement>(selector)!.click());
 const filter = (key: string) =>
   act(() =>

@@ -46,6 +46,13 @@ const STAT_LABELS: Readonly<Record<string, string>> = {
   wis: 'field.statWis',
 };
 
+export function adjacencyBonusText(bonus: { name: string; stat: string }): string {
+  return t('field.bagAdjacencyBonus', {
+    name: bonus.name,
+    stat: t(STAT_LABELS[bonus.stat] ?? bonus.stat),
+  });
+}
+
 export function itemStatRows(item: Item): { label: string; value: string }[] {
   return Object.entries(item.stats ?? {})
     .filter((entry): entry is [string, number] => typeof entry[1] === 'number' && Number.isFinite(entry[1]))

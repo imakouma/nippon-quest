@@ -2152,6 +2152,7 @@
     "bagNextMax": "ストーリーで バッグが ひろがる",
     "bagCost": "{n}マス つかう",
     "bagOwnedTitle": "しょうごう：{title}",
+    "bagAdjacencyBonus": "{name} → {stat} +5%",
     "bagCapacity": "バッグ {used}/{capacity}マス",
     "bagLayoutInvalid": "かさなりか はみだしが あるよ。なかまを うごかすか、ひかえに もどしてね。",
     "bagEmptyCell": "あいている マス",
