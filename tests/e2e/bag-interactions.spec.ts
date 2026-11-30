@@ -229,6 +229,17 @@ test('どうぐが増えても詳細と操作を保ち、クリック追加・�
   await openBag();
   const bag = page.getByRole('dialog', { name: /もちもの・へんせい/ });
   const apple = bag.locator('[data-bag-key="item:aomori-ringo"]');
+  const tiles = bag.locator('.nq-bag-reserve-tile');
+  expect(await tiles.count()).toBeGreaterThanOrEqual(5);
+  await tiles.nth(0).click();
+  await expect(tiles.nth(0)).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(tiles.nth(4)).toHaveAttribute('aria-pressed', 'true');
+  await expect(tiles.nth(4)).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(tiles.nth(0)).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('ArrowRight');
+  await expect(tiles.nth(1)).toHaveAttribute('aria-pressed', 'true');
   await expect(apple).toHaveAccessibleName('りんご');
   await expect(bag.locator('.nq-bag-reserve-name')).toHaveCount(0);
   await bag.locator('[data-bag-key="item:learning-fragment"]').click();

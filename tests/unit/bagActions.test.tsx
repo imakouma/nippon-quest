@@ -28,7 +28,7 @@ const thing = (key: string, kind: BagThing['kind'], inBag = false): BagThing => 
   art: null,
   cost: 1,
 });
-function setup(message: string | null = null) {
+function setup(message: string | null = null, extra: BagThing[] = []) {
   const onToggle = vi.fn(),
     onMove = vi.fn();
   act(() =>
@@ -41,6 +41,7 @@ function setup(message: string | null = null) {
           thing('weapon', 'equip'),
           { ...thing('apple', 'item'), action: 'pack' },
           thing('material', 'item'),
+          ...extra,
         ]}
         cells={[
           { kind: 'empty', x: 0, y: 0 },
@@ -100,10 +101,50 @@ it('分類で隠れたものを選ばず、選択中のものが隠れたら主�
   filter('tool');
   expect(root.querySelector('.nq-party-info')?.textContent).toContain('apple');
   arrow('ArrowDown');
-  expect(root.querySelector('.nq-party-info')?.textContent).toContain('hero');
+  expect(root.querySelector('.nq-party-info')?.textContent).toContain('apple');
   filter('equip');
   arrow('ArrowUp');
   expect(root.querySelector('.nq-party-info')?.textContent).toContain('weapon');
+});
+it('４列の一覧を上下左右に移動し、端や欠けたマスでは移動しない', () => {
+  setup(
+    null,
+    ['five', 'six', 'seven'].map((key) => thing(key, 'equip')),
+  );
+  click('[data-bag-key="mon:one"]');
+  arrow('ArrowDown');
+  expect(root.querySelector('.nq-party-info')?.textContent).toContain('five');
+  arrow('ArrowRight');
+  expect(root.querySelector('.nq-party-info')?.textContent).toContain('six');
+  arrow('ArrowUp');
+  expect(root.querySelector('.nq-party-info')?.textContent).toContain('weapon');
+  click('[data-bag-key="material"]');
+  arrow('ArrowDown');
+  expect(root.querySelector('.nq-party-info')?.textContent).toContain('material');
+  arrow('ArrowRight');
+  expect(root.querySelector('.nq-party-info')?.textContent).toContain('material');
+  click('[data-bag-key="weapon"]');
+  arrow('ArrowUp');
+  expect(root.querySelector('.nq-party-info')?.textContent).toContain('packed');
+  arrow('ArrowDown');
+  expect(root.querySelector('.nq-party-info')?.textContent).toContain('mon:one');
+});
+it('分類後の表示順とフォーカス位置を使い、隠れたアイテムへ移動しない', () => {
+  setup(
+    null,
+    ['five', 'six', 'seven', 'eight'].map((key) => thing(key, 'equip')),
+  );
+  filter('equip');
+  click('[data-bag-key="weapon"]');
+  arrow('ArrowDown');
+  expect(root.querySelector('.nq-party-info')?.textContent).toContain('eight');
+  const five = root.querySelector<HTMLButtonElement>('[data-bag-key="five"]')!;
+  act(() => five.focus());
+  act(() => five.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })));
+  expect(root.querySelector('.nq-party-info')?.textContent).toContain('six');
+  act(() => five.focus());
+  act(() => five.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })));
+  expect(document.activeElement?.getAttribute('data-bag-key')).toBe('six');
 });
 it('主人公の詳細に技一覧や星を表示しない', () => {
   setup();
