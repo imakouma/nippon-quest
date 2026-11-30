@@ -44,38 +44,6 @@
 .nq-menu-footer .nq-parent-open {
   margin-left: auto;
 }
-.nq-menu-footer:has(.nq-menu-dev-tools) {
-  flex-wrap: wrap;
-  flex-shrink: 0;
-  gap: 6px 12px;
-}
-.nq-menu-dev-tools {
-  order: 1;
-  flex: 1 0 100%;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: center;
-  gap: 6px;
-  color: var(--nq-yellow);
-  font-size: 12px;
-}
-.nq-menu-dev-tools > :first-child {
-  grid-column: 1 / -1;
-}
-.nq-menu-dev-tools .nq-opt {
-  justify-content: center;
-  white-space: nowrap;
-  min-height: 44px;
-  padding: 4px 8px;
-  color: #fff;
-  font-size: 16px;
-  text-decoration: none;
-}
-.nq-menu-dev-tools .nq-opt:focus-visible {
-  color: var(--nq-yellow);
-  outline: 3px solid var(--nq-yellow);
-  outline-offset: 2px;
-}
 .nq-menu-save,
 .nq-menu-footer .nq-parent-open {
   display: inline-flex;
