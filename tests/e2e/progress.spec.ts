@@ -1,13 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 import { completeNewGameSetup } from './newGame';
 
-async function expectEightStatsFit(page: Page) {
+async function expectHeroStatsFit(page: Page) {
   const info = page.locator('.nq-party-info');
-  const stats = info.locator('.nq-party-stats > span');
-  await expect(stats).toHaveCount(8);
+  const stats = info.locator('.nq-bag-hero-stat');
+  await expect(stats).toHaveCount(6);
+  await expect(info.getByRole('progressbar', { name: 'HP' })).toBeVisible();
   for (const label of [
-    /HP/,
-    /MP/,
     /理系.*こうげき/,
     /文系攻撃/,
     /理系.*ぼうぎょ/,
@@ -16,11 +15,11 @@ async function expectEightStatsFit(page: Page) {
     /かしこさ/,
   ])
     await expect(info).toContainText(label);
-  await expect(stats.locator('small').filter({ hasText: '文系攻撃' })).toHaveText('文系攻撃');
-  await expect(info.locator('.nq-party-stats')).not.toContainText(/[[\]]/);
+  await expect(stats.filter({ hasText: '文系攻撃' })).toHaveCount(1);
+  await expect(info.locator('.nq-bag-hero-stat-grid')).not.toContainText(/[[\]]/);
   const [infoBox, statsBox] = await Promise.all([
     info.boundingBox(),
-    info.locator('.nq-party-stats').boundingBox(),
+    info.locator('.nq-bag-hero-stat-grid').boundingBox(),
   ]);
   expect(infoBox).not.toBeNull();
   expect(statsBox).not.toBeNull();
@@ -246,21 +245,24 @@ test('新規ゲームから2Dロードマップを開き、セーブ後に同じ
   await expect(page.getByRole('button', { name: 'マナビモノ' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'とくさん' })).toBeVisible();
   const dexRegions = page.getByLabel(/^(?:地方|ちほう)ごとの ずかん$/);
-  await expect(dexRegions.getByRole('button')).toHaveCount(8);
+  await expect(dexRegions.getByRole('option')).toHaveCount(9);
   const regionBox = await dexRegions.boundingBox();
   expect(regionBox).not.toBeNull();
-  expect(regionBox!.height).toBeLessThanOrEqual(36);
+  expect(regionBox!.height).toBeCloseTo(
+    (await page.getByRole('button', { name: 'マナビモノ' }).boundingBox())!.height,
+    0,
+  );
   await expect(page.locator('.nq-dex-grid')).toBeVisible();
   const dexCard = page.locator('.nq-dex-grid .nq-opt').first();
   const dexCardBox = await dexCard.boundingBox();
-  const dexArtBox = await dexCard.locator('.nq-menu-icon').boundingBox();
   expect(dexCardBox).not.toBeNull();
-  expect(dexArtBox).not.toBeNull();
-  expect(dexCardBox!.width).toBeGreaterThanOrEqual(40);
-  expect(dexCardBox!.width).toBeLessThan(60);
-  expect(dexArtBox!.height).toBeGreaterThanOrEqual(32);
-  await dexRegions.getByRole('button', { name: /東北/ }).click();
-  await expect(dexRegions.getByRole('button', { name: /東北/ })).toHaveAttribute('aria-pressed', 'true');
+  expect(dexCardBox!.width).toBeGreaterThanOrEqual(80);
+  await expect(dexCard.locator('.nq-dex-card-number')).toHaveText(/^No\.\d{3}$/);
+  await expect(page.locator('.nq-dex-info')).toHaveCount(0);
+  await dexRegions.selectOption('');
+  await expect(page.locator('.nq-dex-card-number').nth(9)).toHaveText('No.010');
+  await dexRegions.selectOption('tohoku');
+  await expect(dexRegions).toHaveValue('tohoku');
   await page.getByRole('button', { name: 'とくさん' }).click();
   await expect(page.getByRole('button', { name: /もどる/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /とじる/ })).toHaveCount(0);
@@ -275,9 +277,9 @@ test('新規ゲームから2Dロードマップを開き、セーブ後に同じ
   await expect(page.locator('.nq-party-info')).toBeVisible();
   await heroCell.click();
   await expect(page.locator('.nq-party-info')).toBeVisible();
-  await expectEightStatsFit(page);
+  await expectHeroStatsFit(page);
   await page.setViewportSize({ width: 960, height: 540 });
-  await expectEightStatsFit(page);
+  await expectHeroStatsFit(page);
   await page.screenshot({ path: testInfo.outputPath('bag-stat-labels.png') });
   await page.setViewportSize({ width: 640, height: 540 });
   await heroCell.click();

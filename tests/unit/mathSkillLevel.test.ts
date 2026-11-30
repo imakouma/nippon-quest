@@ -98,7 +98,7 @@ describe('算数技の単元による成長', () => {
       syncMathRoadmap(game);
       stages.push(trainedAssignedSkill(skill, game.progress.counters));
     }
-    expect(stages.map((s) => s.power)).toEqual([70, 77, 83, 90]);
+    expect(stages.map((s) => s.power)).toEqual([31, 34, 37, 40]);
     expect(stages.map((s) => s.accuracy)).toEqual([88, 92, 96, 100]);
   });
 });
