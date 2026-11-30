@@ -472,23 +472,29 @@ export function RoadmapGraph({
               </span>
             </span>
             {selectedNode.mathSkills?.map((skill) => (
-              <span key={skill.name} class="nq-roadmap-skill">
+              <span key={skill.id} class="nq-roadmap-skill">
                 <strong>
                   <RubyLabel text={skill.name} />
                 </strong>
-                {skill.grows > 0 && <RubyLabel text={t('field.mathRoadmapGrows', { n: skill.grows })} />}
-                {skill.learned ? (
-                  <RubyLabel text={t('field.mathRoadmapKnown', { n: skill.level })} />
-                ) : (
+                {skill.learned && <RubyLabel text={t('field.mathRoadmapKnown', { n: skill.level })} />}
+                {skill.growthLevel && (
+                  <RubyLabel text={t('field.mathRoadmapGrows', { n: skill.growthLevel })} />
+                )}
+                {skill.needs.length > 0 && (
                   <>
-                    <RubyLabel text={t('field.mathRoadmapNeeds')} />
+                    <RubyLabel
+                      text={
+                        skill.learned
+                          ? t('field.mathRoadmapNext', { n: skill.nextLevel! })
+                          : t('field.mathRoadmapNeeds')
+                      }
+                    />
                     {skill.needs.map((n) => (
                       <RubyLabel
-                        key={n.name}
+                        key={n.unit}
                         text={
-                          (n.left ? '○ ' : '✓ ') +
-                          n.name +
-                          (n.left ? '　' + t('field.mathRoadmapLeft', { n: n.left }) : '')
+                          `${n.left ? '○' : '✓'} ${n.name} ` +
+                          t('field.mathRoadmapProgress', { done: n.total - n.left, total: n.total })
                         }
                       />
                     ))}

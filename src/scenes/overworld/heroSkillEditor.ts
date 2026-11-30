@@ -1,4 +1,4 @@
-import { assignedSkillLevel, trainedAssignedSkill } from '../../core/progression/assignedSkillTraining';
+import { assignedTrainingLevel, trainedAssignedSkill } from '../../core/progression/assignedSkillTraining';
 import { h, render } from 'preact';
 import { HeroSkillScreen } from '../../ui/field/HeroSkillScreen';
 import type { ContentIndex } from '../../core/content/loader';
@@ -46,8 +46,7 @@ export function heroSkillEditor(
       available.flatMap((id) => {
         const skill = content.skills.get(id);
         if (!skill?.questionTags?.includes(`assigned:${id}`)) return [];
-        const prefix = skill.subject === 'sansu' ? 'math' : skill.subject;
-        return [[id, assignedSkillLevel(state.progress.counters[`${prefix}-training:${id}`] ?? 0)]];
+        return [[id, assignedTrainingLevel(skill, state.progress.counters)]];
       }),
     ),
     initial: resolveSkillLoadout(

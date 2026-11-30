@@ -1,15 +1,26 @@
-import { expect, it } from 'vitest';
-import { content, read } from './helpers';
+// @vitest-environment jsdom
+import { expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { loadContent, type FileReader } from '../../src/core/content/loader';
 import { createNewGame } from '../../src/core/state/newGame';
 import { canonicalUnitId } from '../../src/core/learning/unitAliases';
-import { recordLearningResult } from '../../src/scenes/shared/askEnv';
-import { QuestionBank } from '../../src/questions/engine/bank';
+import { buildAskEnv, recordLearningResult } from '../../src/scenes/shared/askEnv';
+import { MasteryStore, QuestionBank } from '../../src/questions/engine';
+import { syncMathRoadmap } from '../../src/core/progression/mathRoadmap';
+import { migrate } from '../../src/core/state/migrations';
+import { setDictionary } from '../../src/ui/i18n';
+import { showLearningRewardNotice, type LearningRewardNotice } from '../../src/ui/learningRewardNotice';
+import questionUnits from '../../content/math-roadmap-questions.json';
+import ja from '../../content/i18n/ja.json';
 import { assignedSkillForQuestion } from '../../src/core/progression/subjectSkillAssignments';
 import { heroSkillEditor } from '../../src/scenes/overworld/heroSkillEditor';
 import type { QuestionBase } from '../../src/questions/contracts';
 
-it('distinct perfect answers in the playable bank train addition and unlock its successor', async () => {
-  const c = await content();
+const read: FileReader = async (path) => JSON.parse(readFileSync('content/' + path, 'utf8'));
+const playable = loadContent(read);
+
+it('requires a perfect answer to every problem in each designated unit to grow addition and unlock its successor', async () => {
+  const c = await playable;
   const { bank } = await QuestionBank.load(c.questionFilesByGrade!['1']!, read);
   const math = bank.subject('sansu');
   let game = createNewGame({ name: 'ハル', grade: 1 }, 100);
@@ -28,7 +39,7 @@ it('distinct perfect answers in the playable bank train addition and unlock its 
   );
   answer(addition[0]!);
   answer(addition[0]!);
-  expect(game.progress.counters['math-training:sk-tashizan-giri']).toBe(1);
+  expect(game.progress.counters['addition-perfect:' + addition[0]!.id]).toBe(1);
   answer(addition[1]!);
   const editor = () =>
     heroSkillEditor(
@@ -39,6 +50,13 @@ it('distinct perfect answers in the playable bank train addition and unlock its 
         game = next;
       },
     );
+  expect(editor().levels?.['sk-tashizan-giri']).toBe(1);
+  const remaining = unit('tashizan').filter((q) => q.id !== addition[0]!.id && q.id !== addition[1]!.id);
+  remaining.slice(0, -1).forEach((q) => answer(q));
+  const finalAddition = remaining.at(-1)!;
+  answer(finalAddition, 0.5);
+  expect(editor().levels?.['sk-tashizan-giri']).toBe(1);
+  answer(finalAddition);
   expect(editor().levels?.['sk-tashizan-giri']).toBe(2);
   const required = ['tashizan', 'hikizan', 'kuriagari-kurisagari'].flatMap(unit);
   required.slice(0, -1).forEach((q) => answer(q));
@@ -46,3 +64,59 @@ it('distinct perfect answers in the playable bank train addition and unlock its 
   answer(required.at(-1)!);
   expect(editor().onChange('charge', 0, 'sk-math-1-08')?.charge[0]).toBe('sk-math-1-08');
 });
+
+it.each(['battle', 'review'] as const)(
+  '最後の満点で習得・昇級を通知し、%sの終了前に保存できる',
+  async (reason) => {
+    const c = await playable;
+    const { bank } = await QuestionBank.load(c.questionFilesByGrade!['1']!, read);
+    const game = createNewGame({ name: 'ハル', grade: 1 }, 100);
+    const finalUnit = 'sansu.g1.kuriagari-kurisagari';
+    const last = questionUnits[finalUnit].at(-1)!;
+    for (const unit of [
+      'sansu.g1.legacy-math-1-1',
+      'sansu.g1.tashizan',
+      'sansu.g1.hikizan',
+      'sansu.g1.kazu-20',
+      finalUnit,
+    ] as const) {
+      for (const q of questionUnits[unit])
+        if (q !== last) game.progress.counters['addition-perfect:' + q] = 1;
+    }
+    syncMathRoadmap(game);
+    const question = bank.subject('sansu').find((q) => q.id === last)!;
+    const env = buildAskEnv({
+      host: document.createElement('div'),
+      gs: game,
+      getGame: () => game,
+      content: c,
+      bank,
+      mastery: new MasteryStore(game.learning.mastery),
+      rng: { next: () => 0 },
+      speak: () => {},
+      reason,
+    });
+    const answer = () =>
+      env.onResult!(question, { questionId: last, score: 1, timeMs: 200, attempts: 1 }, Date.now() - 200);
+    const events = vi.spyOn(window, 'dispatchEvent');
+    try {
+      answer();
+      const sent = events.mock.calls.map(([e]) => e as CustomEvent);
+      const saved = migrate(sent.find((e) => e.type === 'nq:learning-changed')!.detail).state;
+      expect(saved.player.skills).toContain('sk-math-1-08');
+      expect(saved.progress.counters['math-level:sk-tashizan-giri']).toBe(4);
+      const reward = sent.find((e) => e.type === 'nq:learning-reward')!.detail as LearningRewardNotice;
+      const layer = document.createElement('div');
+      setDictionary(ja);
+      showLearningRewardNotice(layer, reward);
+      const text = layer.querySelector('[role=status]')!.textContent;
+      expect(text).toContain('「たしざんぎり」が Lv4に あがった！');
+      expect(text).toContain('「プラスマイナスダンス」を おぼえた！');
+      events.mockClear();
+      answer();
+      expect(events.mock.calls.some(([e]) => e.type === 'nq:learning-reward')).toBe(false);
+    } finally {
+      events.mockRestore();
+    }
+  },
+);

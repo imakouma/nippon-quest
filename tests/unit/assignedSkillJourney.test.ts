@@ -1,3 +1,4 @@
+import levelUnits from '../../content/math-skill-level-units.json';
 import requirements from '../../content/math-skill-prerequisites.json';
 import questionUnits from '../../content/math-roadmap-questions.json';
 import { describe, expect, it } from 'vitest';
@@ -8,6 +9,7 @@ import { createNewGame } from '../../src/core/state/newGame';
 import { recordLearningResult } from '../../src/scenes/shared/askEnv';
 import { heroSkillEditor } from '../../src/scenes/overworld/heroSkillEditor';
 import { assignedSkillForQuestion } from '../../src/core/progression/subjectSkillAssignments';
+import { syncMathRoadmap } from '../../src/core/progression/mathRoadmap';
 import { trainedAssignedSkill } from '../../src/core/progression/assignedSkillTraining';
 import { makeHero, makeMonster, makeParty } from '../../src/core/battle/factory';
 import { act, battleSkills, createBattle } from '../../src/core/battle/engine';
@@ -68,6 +70,14 @@ describe.each([
         : question;
     recordLearningResult(game, second, { ...result, questionId: second.id }, 2, 3, 'battle');
     expect(game.player.skills).toContain(skillId);
+    if (subject === 'sansu') {
+      const [firstStage] = levelUnits[skillId as keyof typeof levelUnits];
+      for (const unit of firstStage!) {
+        for (const id of questionUnits[unit as keyof typeof questionUnits])
+          game.progress.counters['addition-perfect:' + id] = 1;
+      }
+      syncMathRoadmap(game);
+    }
     const editor = heroSkillEditor(
       game,
       c,

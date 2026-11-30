@@ -11,10 +11,12 @@ export type RoadmapCompletedReason = 'review' | 'diagnosis';
 export interface RoadmapNode {
   mathSkills?: {
     name: string;
-    grows: number;
+    id: string;
+    growthLevel?: number;
+    nextLevel: number | null;
     level: number;
     learned: boolean;
-    needs: { name: string; left: number }[];
+    needs: { unit: string; name: string; left: number; total: number }[];
   }[];
   id: string;
   name: string;

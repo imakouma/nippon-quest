@@ -1,3 +1,4 @@
+import mathPrerequisites from '../../../content/math-skill-prerequisites.json';
 import type { Skill } from '../content/schemas';
 
 export function assignedSkillLevel(correct: number): number {
@@ -7,10 +8,25 @@ export function assignedSkillLevel(correct: number): number {
   return 1;
 }
 
+export const isMathRoadmapSkill = (id: string) => Object.hasOwn(mathPrerequisites, id);
+
+export function savedMathSkillLevel(id: string, counters: Readonly<Record<string, number>>): number {
+  return Math.max(1, Math.min(4, counters['math-level:' + id] ?? 1));
+}
+
+export function assignedTrainingLevel(
+  skill: Pick<Skill, 'id' | 'subject'>,
+  counters: Readonly<Record<string, number>>,
+): number {
+  if (skill.subject === 'sansu' && isMathRoadmapSkill(skill.id))
+    return savedMathSkillLevel(skill.id, counters);
+  const key = `${skill.subject === 'sansu' ? 'math' : skill.subject}-training:${skill.id}`;
+  return assignedSkillLevel(counters[key] ?? 0);
+}
+
 export function trainedAssignedSkill(skill: Skill, counters: Readonly<Record<string, number>>): Skill {
   if (!skill.questionTags?.includes(`assigned:${skill.id}`)) return skill;
-  const key = `${skill.subject === 'sansu' ? 'math' : skill.subject}-training:${skill.id}`;
-  const level = assignedSkillLevel(counters[key] ?? 0);
+  const level = assignedTrainingLevel(skill, counters);
   return {
     ...skill,
     power: Math.round((skill.power * (28 + level * 3)) / 40),

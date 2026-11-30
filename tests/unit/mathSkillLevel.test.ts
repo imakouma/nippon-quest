@@ -1,15 +1,103 @@
 import { describe, expect, it } from 'vitest';
 import definitions from '../../content/skills.json';
+import levelUnits from '../../content/math-skill-level-units.json';
+import unlockUnits from '../../content/math-skill-prerequisites.json';
+import questionUnits from '../../content/math-roadmap-questions.json';
 import { skillSchema } from '../../src/core/content/schemas';
-import { mathSkillLevel, trainedMathSkill } from '../../src/core/progression/mathSkillLevel';
+import { trainedAssignedSkill } from '../../src/core/progression/assignedSkillTraining';
+import {
+  mathRoadmapProgress,
+  recordMathPerfect,
+  syncMathRoadmap,
+} from '../../src/core/progression/mathRoadmap';
+import { migrate } from '../../src/core/state/migrations';
+import { createNewGame } from '../../src/core/state/newGame';
 
-describe('算数技の成長', () => {
-  it('満点2・4・8回で昇級し、たしざんぎりの威力と命中率が上がる', () => {
-    const skill = skillSchema.parse(definitions.find((entry) => entry.id === 'sk-tashizan-giri'));
-    expect([0, 1, 2, 3, 4, 7, 8, 9].map(mathSkillLevel)).toEqual([1, 1, 2, 2, 3, 3, 4, 4]);
-    const stages = [0, 2, 4, 8].map((correct) =>
-      trainedMathSkill(skill, { ['math-training:' + skill.id]: correct }),
+const addition = 'sk-tashizan-giri';
+const questions: Record<string, string[]> = questionUnits;
+const fresh = () => createNewGame({ name: 'ハル', grade: 1 }, 100);
+function mark(game: ReturnType<typeof fresh>, ids: string[]) {
+  for (const q of ids) game.progress.counters['addition-perfect:' + q] = 1;
+}
+const row = (game: ReturnType<typeof fresh>, id: string) =>
+  mathRoadmapProgress(game).find((s) => s.id === id)!;
+
+describe('算数技の単元による成長', () => {
+  it('全78技の各段階で、必要単元の最後の1問が満点になるまで昇級しない', () => {
+    expect(Object.keys(levelUnits).sort()).toEqual(Object.keys(unlockUnits).sort());
+    for (const [id, stages] of Object.entries(levelUnits)) {
+      expect(stages, id).toHaveLength(3);
+      const game = fresh();
+      mark(
+        game,
+        unlockUnits[id as keyof typeof unlockUnits].flatMap((u) => questions[u]!),
+      );
+      syncMathRoadmap(game);
+      for (const [index, units] of stages.entries()) {
+        expect(units.length, id).toBeGreaterThan(0);
+        const ids = units.flatMap((unit) => questions[unit]!);
+        const last = ids.pop()!;
+        mark(game, ids);
+        const before = row(game, id);
+        expect(before.level, id).toBe(index + 1);
+        expect(
+          before.levelNeeds.reduce((sum, n) => sum + n.left, 0),
+          id,
+        ).toBe(1);
+        expect(recordMathPerfect(game, last)).toContainEqual({ id, level: index + 2, learned: false });
+        expect(recordMathPerfect(game, last)).toEqual([]);
+      }
+    }
+  });
+  it('後の段階を先に終えても、前の段階が残る間は次のレベルに進まない', () => {
+    const game = fresh();
+    mark(
+      game,
+      unlockUnits[addition].flatMap((u) => questions[u]!),
     );
+    const [first, second] = levelUnits[addition];
+    mark(
+      game,
+      second!.flatMap((unit) => questions[unit]!),
+    );
+    syncMathRoadmap(game);
+    expect(row(game, addition).level).toBe(1);
+    mark(
+      game,
+      first!.flatMap((unit) => questions[unit]!),
+    );
+    expect(syncMathRoadmap(game)).toContainEqual({ id: addition, level: 3, learned: false });
+  });
+  it('旧セーブの習得済みレベルは引き継ぎ、新しい段階には単元の満点を求める', () => {
+    const old = fresh();
+    delete old.progress.counters['math-unit-levels'];
+    old.player.skills.push(addition);
+    old.progress.counters['math-training:' + addition] = 4;
+    old.progress.counters['math-training:sk-math-1-08'] = 8;
+    const game = migrate(old).state;
+    expect(row(game, addition).level).toBe(3);
+    expect(row(game, 'sk-math-1-08').level).toBe(1);
+    expect(row(game, addition).levelNeeds.filter((n) => n.left > 0)).toHaveLength(3);
+    game.progress.counters['math-training:' + addition] = 8;
+    expect(row(migrate(game).state, addition).level).toBe(3);
+  });
+  it('戦闘の威力と命中率は単元によるレベルを使う', () => {
+    const game = fresh();
+    const skill = skillSchema.parse(definitions.find((v) => v.id === addition));
+    mark(
+      game,
+      unlockUnits[addition].flatMap((u) => questions[u]!),
+    );
+    syncMathRoadmap(game);
+    const stages = [trainedAssignedSkill(skill, game.progress.counters)];
+    for (const units of levelUnits[addition]) {
+      mark(
+        game,
+        units.flatMap((u) => questions[u]!),
+      );
+      syncMathRoadmap(game);
+      stages.push(trainedAssignedSkill(skill, game.progress.counters));
+    }
     expect(stages.map((s) => s.power)).toEqual([70, 77, 83, 90]);
     expect(stages.map((s) => s.accuracy)).toEqual([88, 92, 96, 100]);
   });

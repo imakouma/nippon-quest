@@ -69,7 +69,7 @@ export function createNewGame(o: NewGameOptions, now = Date.now(), heroInitialLe
       unlockedMonsters: [],
       titles: [],
       missions: {},
-      counters: { 'story.prologue': 0 },
+      counters: { 'story.prologue': 0, 'math-unit-levels': 1 },
       fieldSnapshot: { facing: 'down', objects: {} },
     },
     dex: { monsters: [], items: [], motifs: [] },

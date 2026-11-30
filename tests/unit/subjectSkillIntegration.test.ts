@@ -104,8 +104,9 @@ describe('subject skill question and training integration', () => {
       const skill = content.skills.get(id)!;
       expect(skill.subject).toBe(subject);
       expect(skill.questionTags).toContain(`assigned:${id}`);
-      const prefix = subject === 'sansu' ? 'math' : subject;
-      expect(trainedAssignedSkill(skill, { [`${prefix}-training:${id}`]: 8 }).power).toBe(skill.power);
+      const maxTraining =
+        subject === 'sansu' ? { ['math-level:' + id]: 4 } : { [subject + '-training:' + id]: 8 };
+      expect(trainedAssignedSkill(skill, maxTraining).power).toBe(skill.power);
       expect(trainedAssignedSkill(skill, {}).power).toBeLessThan(skill.power);
     }
   });
@@ -144,7 +145,8 @@ describe('subject skill question and training integration', () => {
         recordLearningResult(game, question(id), { ...result, score: 1 }, 1, 2, 'battle');
       if (subject === 'sansu') {
         expect(game.player.skills).not.toContain(skill);
-        expect(game.progress.counters['math-training:' + skill]).toBe(1);
+        expect(game.progress.counters['addition-perfect:' + id]).toBe(1);
+        expect(game.progress.counters['math-level:' + skill]).toBeUndefined();
         return;
       }
       expect(game.player.skills.filter((value) => value === skill)).toHaveLength(1);
