@@ -452,6 +452,16 @@
       "right": "右[みぎ]",
       "map": "左上[ひだりうえ]の 地図[ちず]"
     },
+    "journalTitle": "ぼうけんの てちょう",
+    "journalPlacesTab": "ばしょ",
+    "journalGoalsTab": "てちょう",
+    "journalSections": "ちずの きりかえ",
+    "journalMain": "ぼうけんの もくひょう",
+    "journalReport": "町[まち]で ほうこくしよう",
+    "journalEmpty": "いまの 土地[とち]で みられる もくひょうは ないよ。",
+    "journalPick": "もくひょうを えらぶと ちずに しるしを つけるよ。",
+    "journalMarked": "ちずに ★を つけたよ。",
+    "journalNoLocation": "ばしょが きまっていない もくひょうだよ。",
     "michiruGuide": {
       "wake": {
         "label": "わたしの 話[はなし]を きいて",

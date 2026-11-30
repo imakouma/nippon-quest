@@ -18,6 +18,8 @@ import { playSfx } from '../sfx';
 import { useModalFocus } from '../useModalFocus';
 import { areaMapTerrainColor, terrainDetailScale } from './areaMapTerrain';
 import type { RegionMiniView } from './RegionMiniMap';
+import type { AdventureGoal } from '../../shared/adventureJournal';
+import { AdventureJournal } from './AdventureJournal';
 import { drawRegionContext } from './regionContext';
 import './field.css';
 
@@ -177,6 +179,9 @@ export interface AreaMapOverlayProps {
   /** フィールド本編と同じ主人公の正面絵（24×32）。拡大しても汎用アイコンに見えないようにする。 */
   heroArt: string;
   places: PlaceOption[];
+  goals?: AdventureGoal[];
+  selectedGoalId?: string | null;
+  onSelectGoal?: (id: string) => void;
   onGo: (id: string) => void;
   /** にほんちず（ほかの県へ）を ひらく。左上の地図から えらべるように */
   worldLabel: string;
@@ -190,6 +195,9 @@ export function AreaMapOverlay({
   title,
   heroArt,
   places,
+  goals = [],
+  selectedGoalId = null,
+  onSelectGoal,
   onGo,
   worldLabel,
   onWorldMap,
@@ -199,6 +207,9 @@ export function AreaMapOverlay({
   const mapWidth = map.width * cell;
   const mapHeight = map.height * cell;
   const [sel, setSel] = useState(0);
+  const [mode, setMode] = useState<'places' | 'goals'>(selectedGoalId ? 'goals' : 'places');
+  const [goalId, setGoalId] = useState<string | null>(selectedGoalId);
+  const goal = goals.find((entry) => entry.id === goalId);
   const [zoom, setZoom] = useState(1);
   const detailScale = terrainDetailScale(zoom);
   const ref = useTerrain(map, detailScale);
@@ -287,8 +298,8 @@ export function AreaMapOverlay({
     onGo(place.id);
   };
 
-  const live = useRef({ pick, go, onClose, sel, n: places.length });
-  live.current = { pick, go, onClose, sel, n: places.length };
+  const live = useRef({ pick, go, onClose, sel, n: places.length, mode });
+  live.current = { pick, go, onClose, sel, n: places.length, mode };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const inControl =
@@ -296,6 +307,15 @@ export function AreaMapOverlay({
         e.target.closest('button, input, select, textarea, [contenteditable="true"]');
       if (inControl && (e.key === 'Enter' || e.key === ' ')) return;
       const L = live.current;
+      if (
+        L.mode === 'goals' &&
+        e.key !== 'Escape' &&
+        e.key !== 'x' &&
+        e.key !== 'X' &&
+        e.key !== 'm' &&
+        e.key !== 'M'
+      )
+        return;
       switch (e.key) {
         case 'ArrowUp':
           if (L.n) L.pick((L.sel - 1 + L.n) % L.n);
@@ -327,6 +347,7 @@ export function AreaMapOverlay({
 
   /** 地図をタップ：いちばん近い場所（2 マス以内）をえらぶ。#ui-layer は拡大縮小されているので見た目の大きさで割りもどす */
   const onMapClick = (e: MouseEvent) => {
+    if (mode === 'goals') return;
     if (drag.current.moved) {
       drag.current.moved = false;
       return;
@@ -509,7 +530,19 @@ export function AreaMapOverlay({
                   <MarkIcon kind={m.kind} open={m.open} />
                 </span>
               ))}
-              {place?.at && <span class="nq-amap-sel" style={cellCenter(place.at[0], place.at[1], cell)} />}
+              {mode === 'places' && place?.at && (
+                <span class="nq-amap-sel" style={cellCenter(place.at[0], place.at[1], cell)} />
+              )}
+              {mode === 'goals' && goal?.at && (
+                <span
+                  class="nq-amap-goal"
+                  role="img"
+                  aria-label={displayText(goal.title)}
+                  style={cellCenter(goal.at[0], goal.at[1], cell)}
+                >
+                  ★
+                </span>
+              )}
               {map.hero && (
                 <span class="nq-wmap-pin nq-wmap-hero" style={cellCenter(map.hero[0], map.hero[1], cell)}>
                   <img class="nq-wmap-hero-art" src={heroArt} alt="" aria-hidden="true" />
@@ -524,14 +557,42 @@ export function AreaMapOverlay({
           <div class="nq-wmap-head">
             <span class="nq-wmap-title">
               <PixelIcon name="warp" scale={3} />
-              {t('field.places')}
+              {mode === 'places' ? t('field.places') : t('field.journalTitle')}
             </span>
             <button type="button" class="nq-back" onClick={onClose}>
               × {t('ui.close')}
             </button>
           </div>
+          <div class="nq-amap-tabs" role="group" aria-label={t('field.journalSections')}>
+            <button
+              type="button"
+              class="nq-opt"
+              aria-pressed={mode === 'places'}
+              onClick={() => setMode('places')}
+            >
+              {t('field.journalPlacesTab')}
+            </button>
+            <button
+              type="button"
+              class="nq-opt"
+              aria-pressed={mode === 'goals'}
+              onClick={() => setMode('goals')}
+            >
+              {t('field.journalGoalsTab')}
+            </button>
+          </div>
           <div class="nq-wmap-info">
-            {places.length ? (
+            {mode === 'goals' ? (
+              <AdventureJournal
+                goals={goals}
+                selected={goalId}
+                onSelect={(id) => {
+                  setGoalId(id);
+                  onSelectGoal?.(id);
+                  playSfx('select');
+                }}
+              />
+            ) : places.length ? (
               <ul class="nq-amap-list">
                 {places.map((p, k) => (
                   <li key={p.id}>
@@ -559,7 +620,13 @@ export function AreaMapOverlay({
             )}
           </div>
           <div class="nq-wmap-foot">
-            {place ? (
+            {mode === 'goals' ? (
+              <span class="nq-wmap-next" role="status">
+                {goal
+                  ? t(goal.at ? 'field.journalMarked' : 'field.journalNoLocation')
+                  : t('field.journalPick')}
+              </span>
+            ) : place ? (
               <button type="button" class="nq-opt nq-wmap-go" onClick={go}>
                 <PixelIcon name="warp" scale={3} />
                 <RubyLabel text={t('field.placeGo')} />
@@ -570,7 +637,7 @@ export function AreaMapOverlay({
                 <RubyLabel text={t('field.placeGoUnavailable')} />
               </span>
             )}
-            <span class="nq-wmap-keys">{t('field.areaMapKeys')}</span>
+            {mode === 'places' && <span class="nq-wmap-keys">{t('field.areaMapKeys')}</span>}
           </div>
         </div>
       </div>

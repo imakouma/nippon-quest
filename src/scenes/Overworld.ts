@@ -201,6 +201,7 @@ import {
 import { presentDialogue } from './overworld/dialogueFlow';
 import { currentMichiruGuideKey, type MichiruGuideKey } from './overworld/michiruGuide';
 import { resolveQuestGuidance } from './overworld/questGuidance';
+import { journalMapProps } from './overworld/adventureJournal';
 import { createMichiruFollower, positionMichiruFollower } from './overworld/michiruFollower';
 import { fieldPlaceName } from './overworld/placeName';
 import { haruDialogue } from './overworld/haruDialogue';
@@ -3213,6 +3214,7 @@ export class OverworldScene extends Phaser.Scene {
         title: t('field.areaMap', { name: this.baseMap.name }),
         heroArt: this.heroFrameUrl(),
         places,
+        ...journalMapProps(map, this.currentArea(), this.gs(), this.content(), this.registry),
         onGo: (id: string) => {
           const p = places.find((q) => q.id === id);
           if (!p) return;

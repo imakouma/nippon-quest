@@ -351,6 +351,43 @@
   pointer-events: none;
   animation: nq-wmap-blink 1s linear infinite;
 }
+.nq-amap-goal {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, -50%) scale(var(--nq-amap-marker-scale, 1));
+  color: #ffd955;
+  font-size: 32px;
+  line-height: 1;
+  text-shadow:
+    -2px -2px #47324a,
+    2px -2px #47324a,
+    -2px 2px #47324a,
+    2px 2px #47324a;
+  pointer-events: none;
+}
+.nq-amap-tabs {
+  display: flex;
+  gap: 4px;
+}
+.nq-amap-tabs .nq-opt {
+  flex: 1;
+  justify-content: center;
+  font-size: 16px;
+}
+.nq-amap-tabs [aria-pressed='true'] {
+  border-color: var(--nq-yellow);
+  color: var(--nq-yellow);
+}
+.nq-journal-goal {
+  align-items: flex-start;
+  gap: 8px;
+  text-align: left;
+}
+.nq-journal-goal small {
+  display: block;
+  font-size: 14px;
+  opacity: 0.8;
+}
 .nq-amap-list {
   display: flex;
   flex-direction: column;
