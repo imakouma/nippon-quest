@@ -47,11 +47,20 @@ import {
 const S = 4;
 const LOGO_SCALE = 8;
 const LOGO_Y = 124;
+/** セーブ確認の上限時間。保存先が応答しない場合でもタイトルを操作できる状態へ戻すため */
+const SAVE_CHECK_TIMEOUT_MS = 15_000;
+
+/** Promise が時間内に終わったかを返す（応答のない処理を待ち続けないため） */
+function settlesWithin(promise: Promise<SlotSummary[] | null>, ms: number): Promise<SlotSummary[] | null> {
+  return Promise.race([promise, new Promise<null>((resolve) => setTimeout(() => resolve(null), ms))]);
+}
 
 export class TitleScene extends Phaser.Scene {
   private menuRoot: HTMLDivElement | null = null;
   private starting = false;
   private saveChecked = false;
+  private saveCheckFailed = false;
+  private saveCheckSequence = 0;
   private hasSave = false;
   private slots: SlotSummary[] = SLOTS.map((slot) => ({ slot, exists: false }));
   private selectedSlot: SlotId = 1;
@@ -269,12 +278,17 @@ export class TitleScene extends Phaser.Scene {
       h(TitleMenu, {
         items: [
           { label: t('ui.newGame'), disabled: !this.saveChecked || accountSession().blocked },
-          { label: t('ui.continue'), disabled: !this.hasSave || accountSession().blocked },
+          {
+            label: t('ui.continue'),
+            disabled: !this.saveChecked || !this.hasSave || accountSession().blocked,
+          },
         ],
         googleLabel: t('account.google'),
         googleDisabled: !this.saveChecked,
         onGoogle: () => void this.openGoogle(),
-        disabledNote: this.saveChecked ? null : t('ui.saveChecking'),
+        disabledNote: this.saveChecked
+          ? null
+          : t(this.saveCheckFailed ? 'ui.saveCheckFailed' : 'ui.saveChecking'),
         credit: t('ui.credits'),
         onSelect: (index: number) => {
           if (index === 0) this.mountSlotPicker('new');
@@ -287,6 +301,38 @@ export class TitleScene extends Phaser.Scene {
 
   private async checkSave(): Promise<void> {
     const firstCheck = !this.saveChecked;
+    const sequence = ++this.saveCheckSequence;
+    this.saveChecked = false;
+    this.saveCheckFailed = false;
+    if (this.scene.isActive() && this.menuView === 'main') this.mountMenu();
+    const loading = this.loadSaveState();
+    const finished = await settlesWithin(loading, SAVE_CHECK_TIMEOUT_MS);
+    if (sequence !== this.saveCheckSequence) return;
+    this.saveChecked = finished !== null;
+    this.saveCheckFailed = finished === null;
+    if (finished) {
+      this.slots = finished;
+      this.hasSave = finished.some((slot) => slot.exists);
+    }
+    if (!finished) console.error('[title] セーブデータを確認できませんでした');
+    if (this.scene.isActive() && !this.starting && this.menuView === 'main') {
+      this.mountMenu();
+      if ((firstCheck && accountSession().blocked) || new URLSearchParams(location.search).has('account'))
+        this.mountAccount();
+    }
+    if (!finished) {
+      void loading.then((slots) => {
+        if (!slots || sequence !== this.saveCheckSequence) return;
+        this.slots = slots;
+        this.hasSave = slots.some((slot) => slot.exists);
+        this.saveChecked = true;
+        this.saveCheckFailed = false;
+        if (this.scene.isActive() && !this.starting && this.menuView === 'main') this.mountMenu();
+      });
+    }
+  }
+
+  private async loadSaveState(): Promise<SlotSummary[] | null> {
     try {
       const url = new URL(location.href);
       const params = url.searchParams;
@@ -300,18 +346,10 @@ export class TitleScene extends Phaser.Scene {
         );
       }
       await initializeSaveAccount();
-      this.slots = await summaries();
-      this.hasSave = this.slots.some((slot) => slot.exists);
+      return await summaries();
     } catch (error) {
       console.error('[title] セーブデータを確認できません', error);
-      this.hasSave = false;
-    }
-    this.saveChecked = true;
-    // セーブ確認が遅れて完了しても、ユーザーが開いたスロット選択や設定画面を上書きしない。
-    if (this.scene.isActive() && !this.starting && this.menuView === 'main') {
-      this.mountMenu();
-      if ((firstCheck && accountSession().blocked) || new URLSearchParams(location.search).has('account'))
-        this.mountAccount();
+      return null;
     }
   }
 
@@ -319,13 +357,18 @@ export class TitleScene extends Phaser.Scene {
     // UI 側の disabled だけに任せず、セーブのないスロットからは続行しない。
     // 非同期のセーブ確認中や、古い UI イベントが残った場合にも新規ゲーム扱いで
     // 読み込み処理へ進ませないための最後のガード。
-    if (this.starting || !this.slots.some((summary) => summary.slot === slot && summary.exists)) return;
+    if (
+      !this.saveChecked ||
+      this.starting ||
+      !this.slots.some((summary) => summary.slot === slot && summary.exists)
+    )
+      return;
     this.starting = true;
     this.game.events.emit('title:continue', slot);
   }
 
   private mountSlotPicker(mode: 'new' | 'continue'): void {
-    if (!this.menuRoot) return;
+    if (!this.menuRoot || !this.saveChecked) return;
     if (mode === 'continue' && !this.hasSave) {
       this.mountMenu();
       return;
