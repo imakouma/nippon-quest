@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { existingAssetUrl } from '../../rendering/assetCatalog';
 import { monsterAnimationSpec } from '../../rendering/monsterAnimation';
 import type { MenuEntry } from '../../shared/menuModel';
@@ -86,6 +86,27 @@ export function DexTravelRecord({
   onClose: () => void;
   onSelect: (index: number) => void;
 }) {
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const body = bodyRef.current;
+    const memo = body?.querySelector<HTMLElement>('.nq-dex-travel-memo p');
+    if (!body || !memo) return;
+    const fit = () => {
+      memo.style.fontSize = '';
+      const available = body.getBoundingClientRect().bottom - memo.getBoundingClientRect().top;
+      const height = memo.getBoundingClientRect().height;
+      if (height <= available) return;
+      const startingSize = Number.parseFloat(getComputedStyle(memo).fontSize);
+      for (let size = startingSize - 1; size >= 8; size -= 1) {
+        memo.style.fontSize = `${size}px`;
+        if (memo.getBoundingClientRect().height <= available) break;
+      }
+    };
+    fit();
+    const resize = new ResizeObserver(fit);
+    resize.observe(body);
+    return () => resize.disconnect();
+  }, [entry]);
   const record = entry.monsterRecord!;
   const unknown = '？';
   const family = record.family
@@ -99,7 +120,7 @@ export function DexTravelRecord({
           × {t('ui.close')}
         </button>
       </div>
-      <div class="nq-dex-travel-body">
+      <div class="nq-dex-travel-body" ref={bodyRef}>
         <div class="nq-dex-travel-portrait">
           <DexPortrait key={entry.key} entry={entry} pic={pic} />
           {family.length > 1 && (

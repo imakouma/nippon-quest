@@ -2101,3 +2101,8 @@
 .nq-dex-travel-facts dd {
   white-space: nowrap;
 }
+
+#ui-layer .nq-dex-travel-record ruby rt {
+  font-size: 0.58em;
+  line-height: 1;
+}
