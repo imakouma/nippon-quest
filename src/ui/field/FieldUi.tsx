@@ -28,7 +28,11 @@ export interface FieldHudProps {
   touchLayout?: GameState['settings']['touchLayout'];
   /** Scene が一度だけ解決した、キーボード操作と共通のアクション。 */
   action?: ContextActionView | null;
-  guidance?: { direction: 'up' | 'down' | 'left' | 'right' | 'map'; label: string } | null;
+  guidance?: {
+    direction: 'up' | 'upRight' | 'right' | 'downRight' | 'down' | 'downLeft' | 'left' | 'upLeft' | 'map';
+    label: string;
+    marker?: { x: number; y: number; angle: number };
+  } | null;
   /** 開発者モード（ぜんぶの 場所へ ワープ）。ローカル開発環境だけボタンを出す */
   dev?: { label: string; on: boolean; onToggle: () => void };
 }
@@ -99,7 +103,19 @@ export function FieldHud({
         {/* にほんちずは 左上の地図（ひらいた地図の「にほんちず」ボタン）から */}
       </div>
       {guidance && (
-        <div class={`nq-quest-direction nq-quest-direction-${guidance.direction}`} aria-hidden="true">
+        <div
+          class={`nq-quest-direction nq-quest-direction-${guidance.direction}`}
+          aria-hidden="true"
+          style={
+            guidance.marker
+              ? {
+                  left: `${guidance.marker.x}px`,
+                  top: `${guidance.marker.y}px`,
+                  transform: 'translate(-50%, -50%)',
+                }
+              : undefined
+          }
+        >
           <span
             class="nq-quest-face"
             aria-hidden="true"
@@ -107,8 +123,12 @@ export function FieldHud({
               backgroundImage: `url(${import.meta.env.BASE_URL}assets/sprites/animations/batch-01/michiru-v1.png)`,
             }}
           />
-          <span class="nq-quest-arrow" aria-hidden="true">
-            {({ up: '▲', down: '▼', left: '◀', right: '▶', map: '◀' } as const)[guidance.direction]}
+          <span
+            class="nq-quest-arrow"
+            aria-hidden="true"
+            style={guidance.marker ? { transform: `rotate(${guidance.marker.angle}deg)` } : undefined}
+          >
+            {guidance.direction === 'map' ? '◀' : '▲'}
           </span>
         </div>
       )}
