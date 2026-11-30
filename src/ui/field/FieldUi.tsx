@@ -75,7 +75,16 @@ export function FieldHud({
               role="status"
               aria-label={displayText(`${guidance.label} ${t(`field.questDirection.${guidance.direction}`)}`)}
             >
-              <RubyLabel text={guidance.label} />
+              <span
+                class="nq-objective-face"
+                aria-hidden="true"
+                style={{
+                  backgroundImage: `url(${import.meta.env.BASE_URL}assets/sprites/animations/batch-01/michiru-v1.png)`,
+                }}
+              />
+              <span class="nq-objective-text">
+                <RubyLabel text={guidance.label} />
+              </span>
             </div>
           )}
         </div>

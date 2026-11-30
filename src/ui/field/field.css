@@ -196,14 +196,33 @@
   flex: none;
 }
 .nq-quest-objective {
-  margin-top: 10px;
-  padding: 6px 8px;
-  border: 2px solid #f9e4a4;
-  background: #213451ed;
-  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: max(100%, 240px);
+  max-width: calc(100vw - 32px);
+  margin-top: 8px;
+  padding: 4px 9px 4px 4px;
+  border: 2px solid #936738;
+  border-radius: 16px 8px 8px 16px;
+  background: #fff3d2;
+  box-shadow: 0 2px 0 #4e3652;
+  color: #3f3042;
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.5;
   overflow-wrap: anywhere;
+}
+.nq-objective-face {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 2px solid #d8ab54;
+  border-radius: 50%;
+  background: #fff9e7 0 0 / 120px 60px no-repeat;
+  image-rendering: pixelated;
+}
+.nq-objective-text {
+  min-width: 0;
 }
 /* 地方の地図全体。主人公が まん中に来るように left / top でずらす */
 .nq-mini-map {
