@@ -31,8 +31,14 @@ export function guidanceMarker(
   const dx = to[0] - from[0];
   const dy = to[1] - from[1];
   if (!dx && !dy) return null;
-  const distance = Math.min(dx ? 235 / Math.abs(dx) : Infinity, dy ? 150 / Math.abs(dy) : Infinity);
-  return { x: 480 + dx * distance, y: 270 + dy * distance, angle: (Math.atan2(dx, -dy) * 180) / Math.PI };
+  const distance = Math.min(dx ? 440 / Math.abs(dx) : Infinity, dy ? 235 / Math.abs(dy) : Infinity);
+  let x = 480 + dx * distance;
+  let y = 270 + dy * distance;
+  // 上端の地図とメニューに重なる場合は、端に沿ってよける。矢印の角度は変えない。
+  if (y <= 35.001) x = Math.max(225, Math.min(545, x));
+  else if (x <= 40.001 && y < 240) y = 240;
+  else if (x >= 919.999 && y < 95) y = 95;
+  return { x, y, angle: (Math.atan2(dx, -dy) * 180) / Math.PI };
 }
 
 /** 開いている地域間の関所をたどり、未完了の地域へ向かう最初の関所を返す。 */
