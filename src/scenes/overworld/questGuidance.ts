@@ -6,7 +6,7 @@ import { t } from '../../ui/i18n';
 import type { MapKind } from './geography';
 import type { InterPrefectureLink } from './interPrefectureLink';
 import { guidanceNextLink } from './michiruGuide';
-import { directionToTile, nextRegionGate, type QuestDirection } from './questDirection';
+import { directionToTile, guidanceMarker, nextRegionGate, type QuestDirection } from './questDirection';
 
 interface GuidanceInput {
   game: GameState | undefined;
@@ -27,9 +27,11 @@ interface GuidanceInput {
 }
 
 /** 実在する入口と進行状態だけを使い、HUD向けの目的と方向を選ぶ。 */
-export function resolveQuestGuidance(
-  input: GuidanceInput,
-): { direction: QuestDirection | 'map'; label: string } | null {
+export function resolveQuestGuidance(input: GuidanceInput): {
+  direction: QuestDirection | 'map';
+  label: string;
+  marker?: { x: number; y: number; angle: number };
+} | null {
   const { game, content, area, kind } = input;
   if (!game || !content || !area || !input.active || !(game.progress.counters['story.prologue'] ?? 0))
     return null;
@@ -81,6 +83,8 @@ export function resolveQuestGuidance(
     label = t('field.questDirection.outside');
   }
   if (tile === undefined) return null;
-  const direction = directionToTile(input.player, [tile % input.width, Math.floor(tile / input.width)]);
-  return direction ? { direction, label } : null;
+  const target: [number, number] = [tile % input.width, Math.floor(tile / input.width)];
+  const direction = directionToTile(input.player, target);
+  const marker = guidanceMarker(input.player, target);
+  return direction && marker ? { direction, label, marker } : null;
 }

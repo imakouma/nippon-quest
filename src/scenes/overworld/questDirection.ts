@@ -1,6 +1,7 @@
-export type QuestDirection = 'up' | 'down' | 'left' | 'right';
+export type QuestDirection =
+  'up' | 'upRight' | 'right' | 'downRight' | 'down' | 'downLeft' | 'left' | 'upLeft';
 
-/** 画面の縁に出す目印の方向。到着したマスには矢印を出さない。 */
+/** 目的地の角度を８方向の読み上げに変える。 */
 export function directionToTile(
   from: readonly [number, number],
   to: readonly [number, number],
@@ -8,7 +9,30 @@ export function directionToTile(
   const dx = to[0] - from[0];
   const dy = to[1] - from[1];
   if (!dx && !dy) return null;
-  return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+  const directions: QuestDirection[] = [
+    'up',
+    'upRight',
+    'right',
+    'downRight',
+    'down',
+    'downLeft',
+    'left',
+    'upLeft',
+  ];
+  const angle = Math.atan2(dx, -dy);
+  return directions[(Math.round(angle / (Math.PI / 4)) + 8) % 8]!;
+}
+
+/** 960×540の表示領域内で、目的地に向かう線と内側の縁の交点。 */
+export function guidanceMarker(
+  from: readonly [number, number],
+  to: readonly [number, number],
+): { x: number; y: number; angle: number } | null {
+  const dx = to[0] - from[0];
+  const dy = to[1] - from[1];
+  if (!dx && !dy) return null;
+  const distance = Math.min(dx ? 235 / Math.abs(dx) : Infinity, dy ? 150 / Math.abs(dy) : Infinity);
+  return { x: 480 + dx * distance, y: 270 + dy * distance, angle: (Math.atan2(dx, -dy) * 180) / Math.PI };
 }
 
 /** 開いている地域間の関所をたどり、未完了の地域へ向かう最初の関所を返す。 */
