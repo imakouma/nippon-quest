@@ -242,7 +242,7 @@ test('新規ゲームから2Dロードマップを開き、セーブ後に同じ
   await expect(page.getByRole('button', { name: 'マナビモノ' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'とくさん' })).toBeVisible();
   const dexRegions = page.getByLabel(/^(?:地方|ちほう)ごとの ずかん$/);
-  await expect(dexRegions.getByRole('option')).toHaveCount(8);
+  await expect(dexRegions.getByRole('option')).toHaveCount(9);
   const regionBox = await dexRegions.boundingBox();
   expect(regionBox).not.toBeNull();
   expect(regionBox!.height).toBeCloseTo(
@@ -256,6 +256,8 @@ test('新規ゲームから2Dロードマップを開き、セーブ後に同じ
   expect(dexCardBox!.width).toBeGreaterThanOrEqual(80);
   await expect(dexCard.locator('.nq-dex-card-number')).toHaveText(/^No\.\d{3}$/);
   await expect(page.locator('.nq-dex-info')).toHaveCount(0);
+  await dexRegions.selectOption('');
+  await expect(page.locator('.nq-dex-card-number').nth(9)).toHaveText('No.010');
   await dexRegions.selectOption('tohoku');
   await expect(dexRegions).toHaveValue('tohoku');
   await page.getByRole('button', { name: 'とくさん' }).click();

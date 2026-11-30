@@ -48,5 +48,17 @@ test('スマホのフィールドでメニューをタップして開ける', as
   await expect(menu).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('field-landscape.png') });
   await menu.tap();
-  await expect(page.getByRole('dialog', { name: 'メニュー' })).toBeVisible();
+  const dialog = page.getByRole('dialog', { name: 'メニュー' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'ずかん', exact: true }).tap();
+  const regions = dialog.getByRole('combobox', { name: /ずかん/ });
+  const category = dialog.getByRole('button', { name: 'マナビモノ' });
+  const [regionBox, categoryBox] = await Promise.all([regions.boundingBox(), category.boundingBox()]);
+  expect(regionBox!.x).toBeGreaterThan(categoryBox!.x);
+  expect(regionBox!.y).toBeCloseTo(categoryBox!.y, 0);
+  expect(regionBox!.height).toBeCloseTo(categoryBox!.height, 0);
+  await regions.tap();
+  await regions.selectOption('');
+  await expect(dialog.locator('.nq-dex-card-number').nth(9)).toHaveText('No.010');
+  await page.screenshot({ path: testInfo.outputPath('dex-all-regions-landscape.png') });
 });
