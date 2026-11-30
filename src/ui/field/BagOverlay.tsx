@@ -44,12 +44,14 @@ export function BagOverlay({
     );
   const [sel, setSel] = useState(() => indexOf(focusKey));
   const [notice, setNotice] = useState<string | null>(null);
+  const [showMessage, setShowMessage] = useState(true);
   const [filter, setFilter] = useState('all');
   const [dragKey, setDragKey] = useState<string | null>(null);
   const category = (x: BagThing) => (x.kind === 'item' ? (x.action === 'pack' ? 'tool' : 'storage') : x.kind);
   const shown = outside.filter((x) => filter === 'all' || category(x) === filter);
   const sig = order.map((x) => x.key).join(',');
   useEffect(() => setSel(indexOf(focusKey)), [focusKey, sig]);
+  useEffect(() => setShowMessage(true), [message, focusKey, sig]);
   const m = order[Math.min(sel, order.length - 1)]!;
   useEffect(() => {
     if (outside.some((x) => x.key === m.key) && !shown.some((x) => x.key === m.key)) setSel(0);
@@ -70,26 +72,35 @@ export function BagOverlay({
     playSfx('move');
     setSel(k);
     setNotice(null);
+    setShowMessage(false);
     const el = boxRef.current?.querySelector(`[data-bag-key="${CSS.escape(order[k]!.key)}"]`);
     el?.scrollIntoView({ block: 'nearest' });
   };
   const activateKey = (key: string) => {
     pick(indexOf(key));
   };
-  const toggle = () => {
-    if (m.kind === 'hero' || m.blockedReason || (m.kind === 'item' && m.action !== 'pack')) {
+  const toggle = (key?: string) => {
+    const target = key === undefined ? m : byKey.get(key);
+    if (
+      !target ||
+      target.kind === 'hero' ||
+      target.blockedReason ||
+      (target.kind === 'item' && target.action !== 'pack')
+    ) {
       playSfx('miss');
       return;
     }
     setNotice(null);
+    setShowMessage(true);
     playSfx('select');
-    onToggle(m.key);
+    onToggle(target.key);
   };
   const leader = () => {
     if (m.kind !== 'monster' || !m.inBag || m.leader) {
       playSfx('miss');
       return;
     }
+    setShowMessage(true);
     playSfx('select');
     onLeader(m.key);
   };
@@ -98,6 +109,7 @@ export function BagOverlay({
       playSfx('miss');
       return;
     }
+    setShowMessage(true);
     onEvolve(m.key);
   };
 
@@ -108,16 +120,19 @@ export function BagOverlay({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const isConfirm = e.key === 'Enter' || e.key === ' ';
-      const selectedItem = e.target instanceof HTMLElement && e.target.closest<HTMLElement>('[data-bag-key]');
+      const isZ = e.key === 'z' || e.key === 'Z';
+      const selectedItem =
+        e.target instanceof HTMLElement ? e.target.closest<HTMLElement>('[data-bag-key]') : null;
       if (isConfirm && selectedItem) {
         e.preventDefault();
         selectedItem.click();
         return;
       }
       if (
-        isConfirm &&
+        (isConfirm || isZ) &&
         e.target instanceof HTMLElement &&
-        e.target.closest('button, input, select, textarea, [contenteditable="true"]')
+        e.target.closest('button, input, select, textarea, [contenteditable="true"]') &&
+        !(isZ && selectedItem)
       )
         return;
       const L = live.current;
@@ -140,7 +155,7 @@ export function BagOverlay({
         case ' ':
         case 'z':
         case 'Z':
-          L.toggle();
+          L.toggle(selectedItem?.dataset.bagKey);
           break;
         case 'Escape':
         case 'x':
@@ -186,6 +201,7 @@ export function BagOverlay({
   const returnItem = () => {
     if (!canReturnItem || !dragKey) return;
     setNotice(null);
+    setShowMessage(true);
     onToggle(dragKey);
     setDragKey(null);
   };
@@ -200,6 +216,7 @@ export function BagOverlay({
       return;
     }
     setNotice(null);
+    setShowMessage(true);
     onToggle(thing.key);
   };
   const place = (thing: BagThing, x: number, y: number) => {
@@ -215,6 +232,7 @@ export function BagOverlay({
       return;
     }
     setNotice(null);
+    setShowMessage(true);
     if (thing.inBag) onMove(thing.key, x, y);
     else onToggle(thing.key, { x, y });
   };
@@ -361,14 +379,23 @@ export function BagOverlay({
           </section>
           <BagDetails
             m={m}
-            message={notice ?? message}
+            message={notice ?? (showMessage ? message : null)}
             flashKey={flashKey}
-            toggle={toggle}
+            toggle={() => toggle()}
             leader={leader}
             evolve={evolve}
-            onGrow={onGrow}
-            onUse={onUse}
-            onRosterRemove={onRosterRemove}
+            onGrow={(key) => {
+              setShowMessage(true);
+              onGrow(key);
+            }}
+            onUse={(key) => {
+              setShowMessage(true);
+              onUse(key);
+            }}
+            onRosterRemove={(key) => {
+              setShowMessage(true);
+              onRosterRemove(key);
+            }}
           />
         </div>
       </div>

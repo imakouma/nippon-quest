@@ -131,6 +131,11 @@ test('A案の詳細を保ち、装備をクリックとドラッグで追加・�
   const weapon = bag.locator('.nq-bag-grid [data-bag-key="eq:weapon"]');
   await expect(weapon).toBeVisible();
   await expect(bag.locator('.nq-party-info')).toContainText('れんしゅうの ぼう');
+  await expect(bag.getByRole('status')).toBeVisible();
+  await bag.locator('.nq-bag-grid [data-bag-key="hero"]').click();
+  await expect(bag.getByRole('status')).toHaveCount(0);
+  await weapon.click();
+  await expect(bag.getByRole('status')).toHaveCount(0);
   await bag.locator('.nq-bag-toggle').click();
   await expect(storedWeapon).toBeVisible();
   await storedWeapon.dragTo(bag.locator('.nq-bag-empty[data-cell-x="0"][data-cell-y="2"]'));
@@ -226,6 +231,12 @@ test('どうぐが増えても詳細と操作を保ち、クリック追加・�
   const apple = bag.locator('[data-bag-key="item:aomori-ringo"]');
   await expect(apple).toHaveAccessibleName('りんご');
   await expect(bag.locator('.nq-bag-reserve-name')).toHaveCount(0);
+  await bag.locator('[data-bag-key="item:learning-fragment"]').click();
+  await apple.focus();
+  await page.keyboard.press('z');
+  await expect(bag.locator('.nq-bag-packed [data-bag-key="item:aomori-ringo"]')).toBeVisible();
+  await bag.locator('.nq-bag-toggle').click();
+  await expect(bag.locator('.nq-bag-packed [data-bag-key="item:aomori-ringo"]')).toHaveCount(0);
   await apple.click();
   await apple.click();
   await expect(bag.locator('.nq-bag-effects')).toContainText('HP');
@@ -286,6 +297,13 @@ test('どうぐが増えても詳細と操作を保ち、クリック追加・�
   await bag.locator('[data-cell-x="2"][data-cell-y="2"]').click();
   await expect(bag.locator('.nq-bag-grid [data-bag-key="mon:bag-test"]')).toHaveCSS('grid-column-start', '3');
   await expect(bag.locator('.nq-bag-grid [data-bag-key="mon:bag-test"]')).toHaveCSS('grid-row-start', '3');
+  await bag.locator('.nq-bag-grid [data-bag-key="mon:bag-test"]').click();
+  await bag.locator('.nq-bag-empty[data-cell-x="2"][data-cell-y="1"]').click();
+  await bag.locator('.nq-bag-grid [data-bag-key="hero"]').click();
+  await expect(bag.locator('.nq-bag-facts')).toContainText(/理系|りけい/);
+  await expect(bag.locator('.nq-bag-facts')).not.toContainText('SCIENCEATK');
+  await bag.locator('.nq-bag-grid [data-bag-key="mon:bag-test"]').click();
+  await bag.locator('.nq-bag-empty[data-cell-x="2"][data-cell-y="2"]').click();
   await bag.getByRole('button', { name: /とじる/ }).click();
   await page.getByRole('button', { name: /セーブ/ }).click();
   await page.reload();

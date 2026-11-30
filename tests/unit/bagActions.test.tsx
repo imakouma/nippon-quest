@@ -28,7 +28,7 @@ const thing = (key: string, kind: BagThing['kind'], inBag = false): BagThing => 
   art: null,
   cost: 1,
 });
-function setup() {
+function setup(message: string | null = null) {
   const onToggle = vi.fn(),
     onMove = vi.fn();
   act(() =>
@@ -53,7 +53,7 @@ function setup() {
         capacity={4}
         over={false}
         nextLevel={null}
-        message={null}
+        message={message}
         onToggle={onToggle}
         onMove={onMove}
         onUse={vi.fn()}
@@ -68,6 +68,16 @@ function setup() {
   );
   return { onToggle, onMove };
 }
+it('別のアイテムを選ぶと前の操作メッセージが消え、新しい操作結果は表示される', () => {
+  setup('前の操作結果');
+  expect(root.querySelector('[role="status"]')?.textContent).toContain('前の操作結果');
+  click('[data-bag-key="weapon"]');
+  expect(root.querySelector('[role="status"]')).toBeNull();
+  click('[data-bag-key="apple"]');
+  expect(root.querySelector('[role="status"]')).toBeNull();
+  setup('新しい操作結果');
+  expect(root.querySelector('[role="status"]')?.textContent).toContain('新しい操作結果');
+});
 const click = (selector: string) => act(() => root.querySelector<HTMLButtonElement>(selector)!.click());
 const filter = (key: string) =>
   act(() =>
@@ -99,6 +109,31 @@ it('主人公の詳細に技一覧や星を表示しない', () => {
   setup();
   expect(root.querySelector('.nq-party-info')?.textContent).not.toContain('hero skill');
   expect(root.querySelector('.nq-party-skills')).toBeNull();
+});
+it('Zキーはフォーカス中のアイテムを操作し、別のアイテムを操作しない', () => {
+  const { onToggle } = setup();
+  click('[data-bag-key="weapon"]');
+  const apple = root.querySelector<HTMLButtonElement>('[data-bag-key="apple"]')!;
+  act(() => apple.focus());
+  act(() => apple.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', bubbles: true })));
+  expect(onToggle).toHaveBeenCalledWith('apple');
+  expect(onToggle).not.toHaveBeenCalledWith('weapon');
+});
+it('アイテム以外のボタンにフォーカスしたZキーで、選択中のアイテムを操作しない', () => {
+  const { onToggle } = setup();
+  click('[data-bag-key="weapon"]');
+  const filterButton = root.querySelector<HTMLButtonElement>('.nq-bag-filters button')!;
+  act(() => filterButton.focus());
+  act(() => filterButton.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', bubbles: true })));
+  expect(onToggle).not.toHaveBeenCalled();
+});
+it('フォーカス中の使用できないアイテムをZキーで操作しない', () => {
+  const { onToggle } = setup();
+  click('[data-bag-key="weapon"]');
+  const material = root.querySelector<HTMLButtonElement>('[data-bag-key="material"]')!;
+  act(() => material.focus());
+  act(() => material.dispatchEvent(new KeyboardEvent('keydown', { key: 'Z', bubbles: true })));
+  expect(onToggle).not.toHaveBeenCalled();
 });
 it('選び直しても詳細が残り、入れるボタンから道具を追加できる', () => {
   const { onToggle } = setup();
