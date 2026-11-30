@@ -471,6 +471,31 @@ export function RoadmapGraph({
                 <span class="nq-roadmap-selection-meter-fill" style={{ width: `${selectedMastery}%` }} />
               </span>
             </span>
+            {selectedNode.mathSkills?.map((skill) => (
+              <span key={skill.name} class="nq-roadmap-skill">
+                <strong>
+                  <RubyLabel text={skill.name} />
+                </strong>
+                {skill.grows > 0 && <RubyLabel text={t('field.mathRoadmapGrows', { n: skill.grows })} />}
+                {skill.learned ? (
+                  <RubyLabel text={t('field.mathRoadmapKnown', { n: skill.level })} />
+                ) : (
+                  <>
+                    <RubyLabel text={t('field.mathRoadmapNeeds')} />
+                    {skill.needs.map((n) => (
+                      <RubyLabel
+                        key={n.name}
+                        text={
+                          (n.left ? '○ ' : '✓ ') +
+                          n.name +
+                          (n.left ? '　' + t('field.mathRoadmapLeft', { n: n.left }) : '')
+                        }
+                      />
+                    ))}
+                  </>
+                )}
+              </span>
+            ))}
             {selectedPrerequisites.length > 0 && (
               <span class="nq-roadmap-prerequisites">
                 <RubyLabel

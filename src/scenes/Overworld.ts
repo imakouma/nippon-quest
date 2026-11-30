@@ -61,6 +61,9 @@ import {
   sellItem,
   villagerGift,
 } from '../core/progression/town';
+import { openReviewExchange } from './overworld/reviewExchange';
+import { addReviewExchangeStall } from './overworld/reviewExchangeStall';
+import { GAME_PERSISTENCE_PORT_KEY, type GamePersistencePort } from '../core/state/persistence';
 import { recordMusubiDamaPurchase } from '../core/progression/musubiDamaOnboarding';
 import { markDone, applyReward, rewardAreaBoss, rewardMarkedBoss } from '../core/progression/eventReward';
 import {
@@ -197,6 +200,7 @@ import {
 } from './overworld/chapterMilestones';
 import { presentDialogue } from './overworld/dialogueFlow';
 import { currentMichiruGuideKey, type MichiruGuideKey } from './overworld/michiruGuide';
+import { resolveQuestGuidance } from './overworld/questGuidance';
 import { createMichiruFollower, positionMichiruFollower } from './overworld/michiruFollower';
 import { fieldPlaceName } from './overworld/placeName';
 import { haruDialogue } from './overworld/haruDialogue';
@@ -875,12 +879,7 @@ export class OverworldScene extends Phaser.Scene {
         frame,
         lastHandledFrame: this.lastInteractionFrame,
       },
-      candidates:
-        this.devAll() && intent === 'interact'
-          ? candidates.filter(
-              (candidate) => candidate.kind === 'npc' && this.npcs.get(Number(candidate.id))?.ferry,
-            )
-          : candidates,
+      candidates,
     });
     if (decision.kind === 'none') return;
     this.lastInteractionFrame = frame;
@@ -1075,6 +1074,7 @@ export class OverworldScene extends Phaser.Scene {
     const model = npcModel({ area, objectName: obj.name, objectRole: prop(obj, 'role'), text: t });
     const i = this.idx(tx, ty);
     this.blocked.add(i);
+    if (model.role === 'review-exchange') addReviewExchangeStall(this, tx, ty);
     const npc = createPhaserNpc(this, {
       key: obj.name,
       tile: [tx, ty],
@@ -1739,6 +1739,7 @@ export class OverworldScene extends Phaser.Scene {
     this.setGame(rewardAreaBoss(gs, area.id).state);
     this.areaBoss = null;
     this.dismissBoss(ab);
+    this.renderHud();
     await this.wait(650);
     playSfx('victory');
     const epilogue = tOpt(`field.areaBossAfter.${area.id}`);
@@ -1873,6 +1874,15 @@ export class OverworldScene extends Phaser.Scene {
     }
     // しごとの ある人は、あいさつの あとに しごとを してくれる
     switch (npc.role) {
+      case 'review-exchange':
+        await this.talk(lines);
+        await openReviewExchange({
+          getGame: () => this.gs()!,
+          items: this.content()!.items,
+          persistence: this.registry.get(GAME_PERSISTENCE_PORT_KEY) as GamePersistencePort | undefined,
+          townMenu: (make, act) => this.townMenu(make, act),
+        });
+        break;
       case 'shop':
         await this.talk(lines);
         await this.openShop(npc.name);
@@ -2541,6 +2551,7 @@ export class OverworldScene extends Phaser.Scene {
       });
     } finally {
       this.busy = false;
+      this.renderHud();
     }
   }
 
@@ -2572,6 +2583,23 @@ export class OverworldScene extends Phaser.Scene {
         touchLayout: this.gs()?.settings.touchLayout,
         onMove: (direction) => this.fieldInput.setTouchDirection(direction),
         action,
+        guidance: resolveQuestGuidance({
+          game: this.gs(),
+          content: this.content(),
+          area: this.currentArea(),
+          active: this.player?.active,
+          kind: this.kind(),
+          region: this.currentRegion,
+          bosses: this.regionBosses,
+          gates: this.regionGates,
+          blocked: this.blocked,
+          transitions: this.transitions,
+          locked: (tile) => this.isLocked(tile),
+          areaBoss: this.areaBoss,
+          links: this.interPrefecture.entries(),
+          player: this.player?.active ? this.playerTile() : [0, 0],
+          width: this.map.width,
+        }),
         dev: this.devAvailable()
           ? {
               label: t(this.devAll() ? 'field.devOn' : 'field.devLabel'),
@@ -3302,6 +3330,7 @@ export class OverworldScene extends Phaser.Scene {
     this.busy = true;
     this.setGame(reward.state);
     this.interPrefecture.sync();
+    this.renderHud();
     await this.wait(650);
     playSfx('victory');
     const island = content.world.islands.find((candidate) => candidate.id === islandId);
@@ -3379,6 +3408,7 @@ export class OverworldScene extends Phaser.Scene {
   gs(): GameState | undefined {
     return this.registry.get('game') as GameState | undefined;
   }
+
   setGame(gs: GameState): void {
     gs = normalizeHeroLoadout(gs, this.content());
     const xp = this.content()?.xp.hero;

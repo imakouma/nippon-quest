@@ -1,3 +1,4 @@
+import { initialMathSkills } from '../progression/mathRoadmap';
 import type { Grade } from '../content/schemas';
 import { freshSeed } from '../rng';
 import { SCHEMA_VERSION, type GameState } from './schema';
@@ -39,7 +40,7 @@ export function createNewGame(o: NewGameOptions, now = Date.now(), heroInitialLe
       gold: 100,
       baseStats: { ...STARTER_HERO_STATS },
       bonusWis: 0,
-      skills: [...STARTER_SKILL_IDS],
+      skills: [...new Set([...STARTER_SKILL_IDS, ...initialMathSkills])],
       skillLoadout: null,
       equipment: {},
       hp: STARTER_HERO_STATS.hp,

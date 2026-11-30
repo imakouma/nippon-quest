@@ -2,7 +2,7 @@
 
 ## Overview
 
-承認済みの `tasks/pair-match-renderer-spec.md` に従い、参照 commit `d40be101` の pair-match を現行 renderer 契約へ最小移植する。`contracts.ts` と既存 schema は変更せず、renderer、登録、表示、サンプル、生成 schema、回帰テストだけを追加する。
+承認済みの `docs/specs/pair-match-renderer-spec.md` に従い、参照 commit `d40be101` の pair-match を現行 renderer 契約へ最小移植する。`contracts.ts` と既存 schema は変更せず、renderer、登録、表示、サンプル、生成 schema、回帰テストだけを追加する。
 
 ## Dependency Graph
 

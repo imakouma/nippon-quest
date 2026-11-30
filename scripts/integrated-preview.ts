@@ -21,17 +21,39 @@ export function assertIntegrationRoot(root: string) {
     throw new Error('4174 は統合版専用です。pnpm nrd を使うか、作業版は4175以降で起動してください。');
 }
 
+/** Git の ref ファイルを読み、各リクエストで外部プロセスを起動せず更新を検出する。 */
+export function integrationHeadReader(root: string): () => string {
+  const headPath = resolve(root, git(root, 'rev-parse', '--git-path', 'HEAD'));
+  const ref = `refs/heads/${integrationBranch}`;
+  const refPath = resolve(root, git(root, 'rev-parse', '--git-path', ref));
+  const packedPath = resolve(root, git(root, 'rev-parse', '--git-path', 'packed-refs'));
+  return () => {
+    if (readFileSync(headPath, 'utf8').trim() !== `ref: ${ref}`)
+      throw new Error('統合ブランチの checkout が変更されました。');
+    let head: string;
+    try {
+      head = readFileSync(refPath, 'utf8').trim();
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+      const lines = readFileSync(packedPath, 'utf8').split('\n');
+      head = lines.find((line) => line.endsWith(` ${ref}`))?.split(' ')[0] ?? '';
+    }
+    if (!/^[0-9a-f]{40,64}$/i.test(head)) throw new Error('統合ブランチの HEAD を取得できません。');
+    return head;
+  };
+}
+
 export function integratedPreview(): Plugin {
   let root: string;
   let stamp: string;
   let index: string;
-  let building: Promise<void> | undefined;
+  let building: Promise<string> | undefined;
+  let currentHead: () => string;
 
   async function ensureCurrent() {
     if (building) return building;
     building = (async () => {
-      assertIntegrationRoot(root);
-      const head = git(root, 'rev-parse', 'HEAD');
+      const head = currentHead();
       let saved: { head?: string; root?: string; modified?: number } = {};
       try {
         saved = JSON.parse(readFileSync(stamp, 'utf8'));
@@ -40,7 +62,7 @@ export function integratedPreview(): Plugin {
           saved.root === realpathSync(root) &&
           saved.modified === statSync(index).mtimeMs
         )
-          return;
+          return head;
       } catch {
         /* Missing build files or an invalid stamp require a fresh build. */
       }
@@ -58,15 +80,16 @@ export function integratedPreview(): Plugin {
           code === 0 ? accept() : reject(new Error('統合版のビルドが失敗しました。')),
         );
       });
-      if (git(root, 'rev-parse', 'HEAD') !== head)
+      if (currentHead() !== head)
         throw new Error('ビルド中に統合コミットが更新されました。再読み込みしてください。');
       writeFileSync(
         stamp,
         JSON.stringify({ head, root: realpathSync(root), modified: statSync(index).mtimeMs }),
       );
+      return head;
     })();
     try {
-      await building;
+      return await building;
     } finally {
       building = undefined;
     }
@@ -86,15 +109,16 @@ export function integratedPreview(): Plugin {
     configurePreviewServer(server) {
       if (server.config.preview.port !== 4174) return;
       assertIntegrationRoot(root);
+      currentHead = integrationHeadReader(root);
       // Bind the port before building so concurrent launchers reuse this server.
       server.middlewares.use((req, res, next) => {
         void ensureCurrent()
-          .then(() => {
+          .then((head) => {
             res.setHeader('Cache-Control', 'no-store');
-            res.setHeader('X-NQ-Commit', git(root, 'rev-parse', 'HEAD'));
+            res.setHeader('X-NQ-Commit', head);
             if (req.url === '/__integrated-preview') {
               res.setHeader('Content-Type', 'application/json');
-              res.end(JSON.stringify({ root: realpathSync(root), head: git(root, 'rev-parse', 'HEAD') }));
+              res.end(JSON.stringify({ root: realpathSync(root), head }));
             } else next();
           })
           .catch((error: Error) => {

@@ -1,3 +1,4 @@
+import { syncMathRoadmap } from '../progression/mathRoadmap';
 /**
  * セーブデータのマイグレーション。
  * 仕様変更でスキーマを変えるときは、必ずここに v(n) → v(n+1) を足す。子どものセーブを壊さない。
@@ -258,6 +259,7 @@ export function migrate(raw: unknown): MigrateResult {
     throw new Error(
       `セーブデータが壊れています: ${parsed.error.issues.map((i) => i.path.join('.')).join(', ')}`,
     );
+  syncMathRoadmap(parsed.data);
   return {
     state: ensureRoadmapMasterySnapshot(parsed.data),
     migratedFrom: from === SCHEMA_VERSION ? null : from,

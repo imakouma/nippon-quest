@@ -1,6 +1,6 @@
 # Runtime monsters checklist
 
-Specification: [`SPEC-runtime-monsters.md`](../SPEC-runtime-monsters.md)
+Specification: [`docs/specs/SPEC-runtime-monsters.md`](../docs/specs/SPEC-runtime-monsters.md)
 
 Plan: [`runtime-monsters-plan.md`](runtime-monsters-plan.md)
 

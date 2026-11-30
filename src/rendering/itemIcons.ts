@@ -813,6 +813,12 @@ const T = {
     ] as const)
       dot(g, x, y, NQ.cloud);
   },
+  musubiBall: (g, p) => {
+    oval(g, 8, 8, 5.5, 5.5, p.a, p.b);
+    box(g, 3, 7, 12, 8, p.b);
+    box(g, 7, 6, 9, 9, p.c);
+    dot(g, 6, 4, NQ.white);
+  },
   pearl: (g, p) => {
     oval(g, 8, 11.5, 6, 3, p.a, sh(p.a), (_x, y) => y >= 10);
     oval(g, 8, 8, 3.2, 3.2, NQ.white, NQ.cloud);
@@ -1000,6 +1006,8 @@ const LACQUER: Readonly<Record<string, Pal>> = {
 
 /** id（県の名前を のぞいた部分）→ かたち と 色。上から順に くらべる */
 const RULES: readonly [RegExp, ItemShape, Pal | ((id: string) => Pal)][] = [
+  [/^kizuna-musubi-dama$/, 'musubiBall', pal(NQ.gold, NQ.brown, NQ.white)],
+  [/^kiwami-musubi-dama$/, 'musubiBall', pal(NQ.azure, NQ.ink, NQ.gold)],
   // しんかの どうぐ（ほかの きまりに たまたま当たらないよう いちばん先に：比内地鶏の「hina」・なりごまの しる「ushi」など）
   [/hinaijidori|dashi$/, 'soupBowl', pal(NQ.cream, NQ.brick, NQ.amber)],
   [/narigoma|shirushi/, 'koma', pal(NQ.sand)],

@@ -826,3 +826,55 @@ test('開発者モードのメニューから問題一覧と問題編集を開�
     '/playground.html',
   );
 });
+
+test('開発者モードでも町の人と話し、店を利用できる', async ({ page }) => {
+  test.setTimeout(120_000);
+  await startField(page);
+  await teleport(page, [41, 87], { area: 'aomori', map: 'aomori-field', devAll: true });
+  await page.evaluate(() => {
+    const game = window.__nq.registry.get('game');
+    window.__nq.registry.set('game', { ...game, player: { ...game.player, gold: 10000 } });
+    const scene = window.__nq.scene.getScene('Overworld') as Phaser.Scene & {
+      map: { width: number };
+      player: Phaser.GameObjects.Sprite;
+      facing: string;
+      npcs: Map<number, unknown>;
+      routeFieldInteraction(intent: string): void;
+    };
+    const x = Math.floor(scene.player.x / 16);
+    const y = Math.floor(scene.player.y / 16) + 1;
+    const sprite = scene.add.sprite(x * 16 + 8, y * 16 + 8, scene.player.texture.key);
+    scene.npcs.set(y * scene.map.width + x, {
+      key: 'e2e-shop',
+      role: 'shop',
+      name: 'おみせ',
+      lines: [{ text: 'いらっしゃい' }],
+      sprite,
+      home: [x, y],
+      moving: false,
+      nextMoveAt: Number.POSITIVE_INFINITY,
+    });
+    scene.facing = 'down';
+    scene.routeFieldInteraction('interact');
+  });
+  await expect(page.locator('.nq-dlg')).toContainText('いらっしゃい');
+  await reachChoices(page);
+  await expect(page.getByRole('menuitem', { name: /かう/ })).toBeVisible();
+  await page.getByRole('menuitem', { name: /かう/ }).click();
+  const shop = page.getByRole('dialog', { name: 'かう' });
+  await expect(shop).toBeVisible();
+  const before = await page.evaluate(() => {
+    const game = window.__nq.registry.get('game');
+    return { gold: game.player.gold as number, inventory: game.inventory as Record<string, number> };
+  });
+  await shop.locator('.nq-wmap-go').click();
+  await expect(shop.locator('.nq-party-msg')).toContainText('かった');
+  const after = await page.evaluate(() => {
+    const game = window.__nq.registry.get('game');
+    return { gold: game.player.gold as number, inventory: game.inventory as Record<string, number> };
+  });
+  expect(after.gold).toBeLessThan(before.gold);
+  expect(
+    Object.entries(after.inventory).some(([id, count]) => count === (before.inventory[id] ?? 0) + 1),
+  ).toBe(true);
+});

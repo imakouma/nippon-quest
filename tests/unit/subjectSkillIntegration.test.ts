@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { battleQuestionQuery } from '../../src/scenes/battle/questionQuery';
+import { questionQueryForSkill } from '../../src/scenes/battle/questionQueries';
 import { loadContent } from '../../src/core/content/loader';
 import { assignedSkillLevel, trainedAssignedSkill } from '../../src/core/progression/assignedSkillTraining';
 import mathAssignments from '../../content/math-skill-assignments.json';
@@ -26,6 +27,37 @@ const cases = [
 ] as const;
 
 describe('subject skill question and training integration', () => {
+  it.each(cases)('$subject の各問題が実戦の技クエリに含まれる', async ({ subject, table }) => {
+    const content = await loadContent(async (path) => JSON.parse(readFileSync(`content/${path}`, 'utf8')));
+    const files = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+        const path = join(dir, entry.name);
+        return entry.isDirectory() ? files(path) : path.endsWith('.json') ? [path] : [];
+      });
+    const { bank } = await QuestionBank.load(files(`content/questions/${subject}`), async (path) =>
+      JSON.parse(readFileSync(path, 'utf8')),
+    );
+    const candidates = new Map<string, Set<string>>();
+    for (const [questionId, skillId] of Object.entries(table)) {
+      const question = bank.get(questionId);
+      expect(question, questionId).toBeDefined();
+      if (!question) continue;
+      const cacheKey = `${skillId}:${question.grade}`;
+      if (!candidates.has(cacheKey)) {
+        const skill = content.skills.get(skillId);
+        expect(skill, skillId).toBeDefined();
+        if (!skill) continue;
+        const query = questionQueryForSkill({
+          skill,
+          grade: question.grade,
+          uniqueSkillIds: Object.values(content.settings.subjectGauge.uniqueSkills),
+          hasCandidate: (query) => filterCandidates(bank, query).length > 0,
+        });
+        candidates.set(cacheKey, new Set(filterCandidates(bank, query).map((item) => item.id)));
+      }
+      expect(candidates.get(cacheKey)?.has(questionId), questionId).toBe(true);
+    }
+  });
   it.each(cases)('$subject の各技から実際の問題を出題できる', async ({ subject, table }) => {
     const content = await loadContent(async (path) => JSON.parse(readFileSync(`content/${path}`, 'utf8')));
     const files = (dir: string): string[] =>
@@ -110,8 +142,13 @@ describe('subject skill question and training integration', () => {
       expect(game.player.skills).not.toContain(skill);
       for (let i = 0; i < 9; i++)
         recordLearningResult(game, question(id), { ...result, score: 1 }, 1, 2, 'battle');
+      if (subject === 'sansu') {
+        expect(game.player.skills).not.toContain(skill);
+        expect(game.progress.counters['math-training:' + skill]).toBe(1);
+        return;
+      }
       expect(game.player.skills.filter((value) => value === skill)).toHaveLength(1);
-      const prefix = subject === 'sansu' ? 'math' : subject;
+      const prefix = subject;
       expect(game.progress.counters[`${prefix}-training:${skill}`]).toBe(8);
       expect(assignedSkillLevel(game.progress.counters[`${prefix}-training:${skill}`]!)).toBe(4);
     },

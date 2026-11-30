@@ -259,6 +259,16 @@ export const NPC_LOOKS: Readonly<Record<string, Look>> = {
     pants: NQ.ink,
     shoes: NQ.ink,
   },
+  'review-exchange': {
+    hair: NQ.hairBrown,
+    skin: NQ.skinLight,
+    cap: NQ.azure,
+    top: NQ.azure,
+    scarf: NQ.gold,
+    pack: null,
+    pants: NQ.denim,
+    shoes: NQ.bark,
+  },
   shop: {
     hair: NQ.hairBlack,
     skin: NQ.skinLight,

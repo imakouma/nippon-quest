@@ -166,7 +166,7 @@
 }
 .nq-menu-card-party .nq-menu-card-label {
   font-size: 20px;
-  line-height: 20px;
+  line-height: 24px;
   white-space: nowrap;
 }
 .nq-menu-card-party .nq-menu-card-label > span {
@@ -2118,4 +2118,11 @@
 #ui-layer .nq-dex-travel-record ruby rt {
   font-size: 0.58em;
   line-height: 1;
+}
+
+.nq-roadmap-skill {
+  display: grid;
+  gap: 3px;
+  padding: 6px 0;
+  border-bottom: 1px solid #697999;
 }

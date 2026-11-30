@@ -62,7 +62,7 @@ Passed:
 
 Repository-wide pre-existing failures outside this change:
 
-- `pnpm lint`: ESLint passes; Prettier reports only `SPEC-math-learning-content-pilot.md`. That file is unchanged from base commit `53429c9fa7e812c2e0a878c6383490e49cf9e336`.
+- `pnpm lint`: ESLint passes; Prettier reports only `docs/specs/SPEC-math-learning-content-pilot.md`. That file is unchanged from base commit `53429c9fa7e812c2e0a878c6383490e49cf9e336`.
 - `pnpm test`: 1,881/1,882 tests pass. `tohokuAcademicAudit.test.ts` reports stale ledger hashes for `questions/sansu/g1/ringo-number-build.json` and `questions/sansu/g1/tashizan.json`. Both question files and `docs/release/tohoku-academic-ledger.md` are unchanged from the base commit.
 
 ## Review result

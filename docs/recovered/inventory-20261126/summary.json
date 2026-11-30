@@ -1,0 +1,11 @@
+{
+  "base": "5161a5431db28b81a7b92ecfbb5d7d2a1457c3f0",
+  "generated_at": "2026-11-26T01:34:22.916360+09:00",
+  "ref_count": 463,
+  "distinct_heads": 352,
+  "ancestor_heads": 175,
+  "diverged_or_ahead_heads": 177,
+  "worktrees_registered": 97,
+  "worktrees_existing": 38,
+  "worktrees_missing": 59
+}

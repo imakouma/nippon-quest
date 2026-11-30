@@ -38,6 +38,7 @@ export interface TownOverlayProps {
   /** タイトルの アイコン（PixelIcon の名前：role-shop など） */
   icon: string;
   gold: number;
+  balanceLabel?: string;
   rows: TownRow[];
   /** リストが空のときの ひとこと */
   empty: string;
@@ -52,6 +53,7 @@ export function TownOverlay({
   title,
   icon,
   gold,
+  balanceLabel,
   rows,
   empty,
   message,
@@ -152,7 +154,7 @@ export function TownOverlay({
               <PixelIcon name={icon} scale={3} />
               <RubyLabel text={title} />
             </span>
-            <span class="nq-town-gold">{t('field.townGold', { n: gold })}</span>
+            <span class="nq-town-gold">{balanceLabel ?? t('field.townGold', { n: gold })}</span>
             <button type="button" class="nq-back" onClick={onClose}>
               × {t('ui.close')}
             </button>
@@ -228,7 +230,7 @@ export function TownOverlay({
               <PixelIcon name={icon} scale={3} />
               <RubyLabel text={title} />
             </span>
-            <span class="nq-town-gold">{t('field.townGold', { n: gold })}</span>
+            <span class="nq-town-gold">{balanceLabel ?? t('field.townGold', { n: gold })}</span>
           </div>
           {rows.length ? (
             <ul class="nq-party-list nq-town-list">

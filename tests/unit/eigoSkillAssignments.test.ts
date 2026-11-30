@@ -29,7 +29,20 @@ describe('English skill assignments', () => {
   const byId = new Map(skills.map((skill) => [skill.id, skill]));
   const mapping: Record<string, string> = assignments;
 
+  it('サンプル以外の英語問題はすべて対象に含まれる', () => {
+    const all = questionFiles('content/questions').flatMap((path) =>
+      (JSON.parse(readFileSync(path, 'utf8')) as { id: string; subject: string }[])
+        .filter((question) => question.subject === 'eigo')
+        .map((question) => ({ path, id: question.id })),
+    );
+    const real = all.filter(({ path }) => !path.includes('/_samples/'));
+    expect(real.map(({ id }) => id).sort()).toEqual(Object.keys(mapping).sort());
+  });
+
   it('assigns every real question exactly once to a skill for its grade and unit', () => {
+    const raw = readFileSync('content/eigo-skill-assignments.json', 'utf8');
+    const keys = [...raw.matchAll(/^\s*"([^"]+)"\s*:/gm)].map((match) => match[1]);
+    expect(new Set(keys).size).toBe(keys.length);
     expect(new Set(questions.map((question) => question.id)).size).toBe(questions.length);
     expect(Object.keys(mapping).sort()).toEqual(questions.map((question) => question.id).sort());
     for (const question of questions) {
@@ -64,4 +77,12 @@ describe('English skill assignments', () => {
       );
     }
   });
+});
+
+it('好みを伝える問題は自己紹介の技に含む', () => {
+  const table: Readonly<Record<string, string>> = assignments;
+  expect(table['eigo.g5.town-abilities-writing.0007']).toBe('sk-eigo-introduce');
+  expect(skills.find((skill) => skill.id === 'sk-eigo-introduce')?.unitHint).toContain(
+    'eigo.g5.town-abilities-writing',
+  );
 });
