@@ -76,14 +76,20 @@ export function BagOverlay({
   const activateKey = (key: string) => {
     pick(indexOf(key));
   };
-  const toggle = () => {
-    if (m.kind === 'hero' || m.blockedReason || (m.kind === 'item' && m.action !== 'pack')) {
+  const toggle = (key?: string) => {
+    const target = key === undefined ? m : byKey.get(key);
+    if (
+      !target ||
+      target.kind === 'hero' ||
+      target.blockedReason ||
+      (target.kind === 'item' && target.action !== 'pack')
+    ) {
       playSfx('miss');
       return;
     }
     setNotice(null);
     playSfx('select');
-    onToggle(m.key);
+    onToggle(target.key);
   };
   const leader = () => {
     if (m.kind !== 'monster' || !m.inBag || m.leader) {
@@ -108,16 +114,19 @@ export function BagOverlay({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const isConfirm = e.key === 'Enter' || e.key === ' ';
-      const selectedItem = e.target instanceof HTMLElement && e.target.closest<HTMLElement>('[data-bag-key]');
+      const isZ = e.key === 'z' || e.key === 'Z';
+      const selectedItem =
+        e.target instanceof HTMLElement ? e.target.closest<HTMLElement>('[data-bag-key]') : null;
       if (isConfirm && selectedItem) {
         e.preventDefault();
         selectedItem.click();
         return;
       }
       if (
-        isConfirm &&
+        (isConfirm || isZ) &&
         e.target instanceof HTMLElement &&
-        e.target.closest('button, input, select, textarea, [contenteditable="true"]')
+        e.target.closest('button, input, select, textarea, [contenteditable="true"]') &&
+        !(isZ && selectedItem)
       )
         return;
       const L = live.current;
@@ -140,7 +149,7 @@ export function BagOverlay({
         case ' ':
         case 'z':
         case 'Z':
-          L.toggle();
+          L.toggle(selectedItem?.dataset.bagKey);
           break;
         case 'Escape':
         case 'x':
@@ -363,7 +372,7 @@ export function BagOverlay({
             m={m}
             message={notice ?? message}
             flashKey={flashKey}
-            toggle={toggle}
+            toggle={() => toggle()}
             leader={leader}
             evolve={evolve}
             onGrow={onGrow}

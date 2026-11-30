@@ -226,6 +226,12 @@ test('どうぐが増えても詳細と操作を保ち、クリック追加・�
   const apple = bag.locator('[data-bag-key="item:aomori-ringo"]');
   await expect(apple).toHaveAccessibleName('りんご');
   await expect(bag.locator('.nq-bag-reserve-name')).toHaveCount(0);
+  await bag.locator('[data-bag-key="item:learning-fragment"]').click();
+  await apple.focus();
+  await page.keyboard.press('z');
+  await expect(bag.locator('.nq-bag-packed [data-bag-key="item:aomori-ringo"]')).toBeVisible();
+  await bag.locator('.nq-bag-toggle').click();
+  await expect(bag.locator('.nq-bag-packed [data-bag-key="item:aomori-ringo"]')).toHaveCount(0);
   await apple.click();
   await apple.click();
   await expect(bag.locator('.nq-bag-effects')).toContainText('HP');
