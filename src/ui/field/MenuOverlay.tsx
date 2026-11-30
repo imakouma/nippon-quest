@@ -106,7 +106,8 @@ export function MenuOverlay({
         ).entries(),
       ]
     : [];
-  const activeGroup = groups.some(([id]) => id === dexGroup) ? dexGroup : (groups[0]?.[0] ?? null);
+  const activeGroup =
+    dexGroup === '' || groups.some(([id]) => id === dexGroup) ? dexGroup : (groups[0]?.[0] ?? null);
   const visibleEntries = activeGroup ? entries.filter((entry) => entry.group === activeGroup) : entries;
   const visibleIndexes = visibleEntries.map((entry) => entries.indexOf(entry));
   const visibleSel = Math.max(0, visibleIndexes.indexOf(sel));
@@ -211,7 +212,7 @@ export function MenuOverlay({
     setHome(true);
   };
   const selectDexGroup = (group: string) => {
-    const index = entries.findIndex((entry) => entry.group === group);
+    const index = group ? entries.findIndex((entry) => entry.group === group) : 0;
     if (index < 0) return;
     playSfx('move');
     setDexEntry(null);
@@ -495,6 +496,7 @@ export function MenuOverlay({
                     value={activeGroup ?? ''}
                     onChange={(event) => selectDexGroup(event.currentTarget.value)}
                   >
+                    <option value="">{displayText(t('field.dexAllRegions'))}</option>
                     {groups.map(([id, label]) => (
                       <option key={id} value={id}>
                         {displayText(label)}
@@ -547,7 +549,7 @@ export function MenuOverlay({
                         onSelect={(index) => {
                           const form = entries[index];
                           if (!form || form.key === dexEntry) return;
-                          setDexGroup(form.group ?? null);
+                          if (activeGroup !== '') setDexGroup(form.group ?? null);
                           activateDex(index);
                         }}
                       />
