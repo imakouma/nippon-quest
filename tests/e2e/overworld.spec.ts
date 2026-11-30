@@ -807,7 +807,7 @@ test('scripted battle→warp は encounter lifecycle と transition pipeline を
   ).toBe(1);
 });
 
-test('開発者モードのメニューから問題一覧と問題編集を開ける', async ({ page }) => {
+test('開発者モードのメニューに問題一覧と問題編集を表示しない', async ({ page }) => {
   test.skip(process.env.E2E_PRODUCTION_BUILD === '1', '開発者専用画面は本番ビルドに含まれない');
   test.setTimeout(90_000);
   await startField(page);
@@ -817,14 +817,7 @@ test('開発者モードのメニューから問題一覧と問題編集を開�
   await page.getByRole('button', { name: 'メニュー', exact: true }).click();
 
   const menu = page.getByRole('dialog', { name: 'メニュー' });
-  await expect(menu.getByRole('link', { name: 'もんだいいちらん' })).toHaveAttribute(
-    'href',
-    '/playground.html',
-  );
-  await expect(menu.getByRole('link', { name: 'もんだいへんしゅう' })).toHaveAttribute(
-    'href',
-    '/playground.html',
-  );
+  await expect(menu.getByRole('link', { name: /もんだいいちらん|もんだいへんしゅう/ })).toHaveCount(0);
 });
 
 test('開発者モードでも町の人と話し、店を利用できる', async ({ page }) => {
