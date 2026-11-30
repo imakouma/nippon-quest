@@ -76,6 +76,12 @@ export interface MenuEntry {
   known: boolean;
   right?: string;
   detailIndex?: string;
+  monsterRecord?: {
+    element: string;
+    facts: { label: string; value: string }[];
+    family: string[];
+    referenceSheet?: string;
+  };
   tag?: string;
   sub?: string;
   lines: string[];

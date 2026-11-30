@@ -11,6 +11,7 @@ import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
 import { playSfx } from '../sfx';
 import { useModalFocus } from '../useModalFocus';
+import { DexTravelRecord } from './DexTravelRecord';
 import { MenuCategoryIcon } from './MenuCategoryIcon';
 import { MenuListRow, type MenuPick } from './MenuListRow';
 import { RoadmapView } from './RoadmapView';
@@ -529,41 +530,55 @@ export function MenuOverlay({
               {(!isDex || e) && (
                 <div class="nq-wmap-right">
                   {message && <RubyLabel text={message} class="nq-party-msg" as="p" />}
-                  {e && (
-                    <div
-                      class={`nq-wmap-info nq-party-info ${isDex ? 'nq-dex-info' : ''} ${isMistakes ? 'nq-mistake-info' : ''}`}
-                    >
-                      {isDex && (
-                        <div class="nq-dex-record-head">
-                          <RubyLabel text={e.right ?? ''} />
-                          <button type="button" class="nq-back" onClick={closeDex}>
-                            × {t('ui.close')}
-                          </button>
-                        </div>
-                      )}
-                      <div class="nq-party-head">
-                        <div class={`nq-party-art ${e.known ? '' : 'nq-menu-unknown-art'}`}>
-                          {pic ? <img src={pic} alt="" /> : <PixelIcon name="star-off" scale={6} />}
-                        </div>
-                        <div class="nq-party-who">
-                          <div class="nq-dex-name-row">
-                            <RubyLabel text={e.name} class="nq-party-name" />
-                            {e.bagSize && <BagFootprint size={e.bagSize} />}
+                  {e &&
+                    (e.monsterRecord ? (
+                      <DexTravelRecord
+                        entry={e}
+                        entries={entries}
+                        pic={pic}
+                        onClose={closeDex}
+                        onSelect={(index) => {
+                          const form = entries[index];
+                          if (!form || form.key === dexEntry) return;
+                          setDexGroup(form.group ?? null);
+                          activateDex(index);
+                        }}
+                      />
+                    ) : (
+                      <div
+                        class={`nq-wmap-info nq-party-info ${isDex ? 'nq-dex-info' : ''} ${isMistakes ? 'nq-mistake-info' : ''}`}
+                      >
+                        {isDex && (
+                          <div class="nq-dex-record-head">
+                            <RubyLabel text={e.right ?? ''} />
+                            <button type="button" class="nq-back" onClick={closeDex}>
+                              × {t('ui.close')}
+                            </button>
                           </div>
-                          {e.detailIndex && <span class="nq-menu-detail-count">{e.detailIndex}</span>}
-                          {e.sub && <RubyLabel text={e.sub} class="nq-party-sub" />}
+                        )}
+                        <div class="nq-party-head">
+                          <div class={`nq-party-art ${e.known ? '' : 'nq-menu-unknown-art'}`}>
+                            {pic ? <img src={pic} alt="" /> : <PixelIcon name="star-off" scale={6} />}
+                          </div>
+                          <div class="nq-party-who">
+                            <div class="nq-dex-name-row">
+                              <RubyLabel text={e.name} class="nq-party-name" />
+                              {e.bagSize && <BagFootprint size={e.bagSize} />}
+                            </div>
+                            {e.detailIndex && <span class="nq-menu-detail-count">{e.detailIndex}</span>}
+                            {e.sub && <RubyLabel text={e.sub} class="nq-party-sub" />}
+                          </div>
                         </div>
+                        <ul class="nq-town-lines">
+                          {e.lines.map((l, i) => (
+                            <li key={i}>
+                              <RubyLabel text={l} />
+                            </li>
+                          ))}
+                        </ul>
+                        {e.blurb && <RubyLabel text={e.blurb} class="nq-party-blurb" as="p" />}
                       </div>
-                      <ul class="nq-town-lines">
-                        {e.lines.map((l, i) => (
-                          <li key={i}>
-                            <RubyLabel text={l} />
-                          </li>
-                        ))}
-                      </ul>
-                      {e.blurb && <RubyLabel text={e.blurb} class="nq-party-blurb" as="p" />}
-                    </div>
-                  )}
+                    ))}
                   {e?.action && (
                     <div class="nq-wmap-foot nq-party-foot">
                       <button

@@ -116,11 +116,22 @@ describe('フィールドメニューの表示モデル', () => {
     );
     expect(view.entries.find((entry) => entry.key === 'iwate-kagurabi')).toMatchObject({ group: 'tohoku' });
     const known = view.entries.find((entry) => entry.key === 'iwate-kagurabi')!;
-    expect(known.lines.join(' ')).toContain(
-      `はじめの 上限[じょうげん] Lv${c.monsters.get('iwate-kagurabi')!.initialLevelCap}`,
-    );
-    expect(known.lines.join(' ')).toContain('さいごの 上限[じょうげん] Lv100');
-    expect(view.entries.find((entry) => !entry.known)?.lines.join(' ')).not.toContain('上限');
+    expect(known.monsterRecord?.facts.map(({ value }) => value)).toEqual([
+      c.areas.get('iwate')!.name,
+      '48 cm',
+      '9.5 kg',
+      `Lv${c.monsters.get('iwate-kagurabi')!.initialLevelCap}`,
+      'Lv100',
+    ]);
+    expect(known.monsterRecord?.family).toEqual([
+      'iwate-kagurabi',
+      'iwate-kagurabi-stage-2',
+      'iwate-kagurabi-stage-3',
+    ]);
+    const stage2 = view.entries.find((entry) => entry.key === 'iwate-kagurabi-stage-2')!;
+    expect(stage2.known).toBe(false);
+    expect(Number(stage2.right?.slice(3))).toBe(Number(known.right?.slice(3)) + 1);
+    expect(stage2.monsterRecord?.facts.every(({ value }) => value === '？')).toBe(true);
   });
 
   it('図鑑にバッグ内で使うマスの形を渡す', async () => {
