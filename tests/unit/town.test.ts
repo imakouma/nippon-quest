@@ -57,7 +57,14 @@ describe('おみせ・やどや・かじや', () => {
     expect(shopStock(c.areas.get('aomori')!, c.items).map((s) => s.itemId)).toContain('aomori-ringo');
     const akita = shopStock(c.areas.get('akita')!, c.items);
     expect(akita.length).toBeGreaterThan(0);
-    expect(akita.every((s) => s.itemId.startsWith('akita-') || s.itemId === 'common-musubi-dama')).toBe(true);
+    expect(
+      akita.every(
+        (s) =>
+          s.itemId.startsWith('akita-') ||
+          s.itemId === 'common-musubi-dama' ||
+          s.itemId === 'common-kizuna-musubi-dama',
+      ),
+    ).toBe(true);
     expect(akita.every((s) => s.price > 0)).toBe(true);
   });
 
@@ -68,6 +75,16 @@ describe('おみせ・やどや・かじや', () => {
     for (const area of c.areas.values()) {
       const entries = shopStock(area, c.items).filter((entry) => entry.itemId === 'common-musubi-dama');
       expect(entries, area.id).toEqual([{ itemId: 'common-musubi-dama', price: 30 }]);
+    }
+  });
+
+  it('きずなむすび玉は全ての町で100Gで買える', () => {
+    const item = c.items.get('common-kizuna-musubi-dama');
+    expect(item).toMatchObject({ kind: 'consumable', price: 100, use: { recruit: true } });
+    for (const area of c.areas.values()) {
+      expect(shopStock(area, c.items).filter((entry) => entry.itemId === item!.id)).toEqual([
+        { itemId: item!.id, price: 100 },
+      ]);
     }
   });
 

@@ -1,3 +1,4 @@
+import { KIZUNA_MUSUBI_DAMA_ID } from '../../shared/musubiDama';
 /**
  * 町の人の しごと（GDD §6）。純粋関数のみ。文言は持たない（画面側が ja.json の field.town* で文にする）。
  *  - おみせ：どうぐを かう（content の shop。無い県は その県の特産品）
@@ -56,9 +57,9 @@ export function shopStock(area: Area, items: ReadonlyMap<string, Item>): ShopEnt
           return [{ itemId: item.id, price: item.price }];
         })
         .slice(0, SHOP_MAX);
-  const musubiDama = items.get(MUSUBI_DAMA_ITEM_ID);
-  if (musubiDama?.price && !out.some((entry) => entry.itemId === musubiDama.id)) {
-    out.push({ itemId: musubiDama.id, price: musubiDama.price });
+  for (const id of [MUSUBI_DAMA_ITEM_ID, KIZUNA_MUSUBI_DAMA_ID]) {
+    const item = items.get(id);
+    if (item?.price && !out.some((entry) => entry.itemId === id)) out.push({ itemId: id, price: item.price });
   }
   return out;
 }
