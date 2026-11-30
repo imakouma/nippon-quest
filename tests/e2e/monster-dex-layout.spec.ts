@@ -41,7 +41,8 @@ for (const tab of ['マナビモノ', 'とくさん']) {
     expect(panelBox!.x).toBeGreaterThanOrEqual(gridBox!.x + gridBox!.width);
     const memo = detail.locator(monster ? '.nq-dex-travel-memo' : '.nq-party-blurb');
     if (monster) {
-      await expect(detail.locator('canvas')).toBeVisible();
+      await expect(detail.locator('.nq-dex-travel-art img')).toHaveCount(0);
+      await expect(detail.locator('.nq-dex-travel-art canvas')).toBeVisible();
       const forms = detail.locator('.nq-dex-travel-family button');
       await expect(forms).toHaveCount(3);
       const knownNumber = Number(

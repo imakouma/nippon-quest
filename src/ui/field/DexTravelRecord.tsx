@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { existingAssetUrl } from '../../rendering/assetCatalog';
 import { monsterAnimationSpec } from '../../rendering/monsterAnimation';
 import type { MenuEntry } from '../../shared/menuModel';
@@ -17,20 +17,27 @@ function ReferencePortrait({ src }: { src: string }) {
 
 function DexPortrait({ entry, pic }: { entry: MenuEntry; pic?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const [animationFailed, setAnimationFailed] = useState(false);
   const spec = entry.known ? monsterAnimationSpec(entry.key) : undefined;
   const url = spec && existingAssetUrl(spec.path);
   useEffect(() => {
     if (!spec || !url || !canvas.current) return;
     const element = canvas.current;
     const context = element.getContext('2d');
-    if (!context) return;
+    if (!context) {
+      setAnimationFailed(true);
+      return;
+    }
     const image = new Image();
     let timer: number | undefined;
-    element.style.visibility = 'hidden';
+    image.onerror = () => setAnimationFailed(true);
     image.onload = () => {
       let index = 0;
       const columns = Math.floor(image.naturalWidth / spec.frameWidth);
-      if (!columns || !spec.idle.length) return;
+      if (!columns || !spec.idle.length) {
+        setAnimationFailed(true);
+        return;
+      }
       const draw = () => {
         const frame = spec.idle[index]!;
         context.clearRect(0, 0, spec.frameWidth, spec.frameHeight);
@@ -48,26 +55,25 @@ function DexPortrait({ entry, pic }: { entry: MenuEntry; pic?: string }) {
         index = (index + 1) % spec.idle.length;
       };
       draw();
-      element.style.visibility = 'visible';
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
         timer = window.setInterval(draw, 200);
     };
     image.src = url;
     return () => {
       image.onload = null;
+      image.onerror = null;
       window.clearInterval(timer);
     };
   }, [spec, url]);
 
   return (
     <div class={`nq-dex-travel-art ${entry.known ? '' : 'nq-menu-unknown-art'}`}>
-      {entry.monsterRecord?.referenceSheet ? (
+      {spec && url && !animationFailed ? (
+        <canvas width={spec.frameWidth} height={spec.frameHeight} ref={canvas} aria-hidden="true" />
+      ) : entry.monsterRecord?.referenceSheet ? (
         <ReferencePortrait src={entry.monsterRecord.referenceSheet} />
       ) : (
         pic && <img src={pic} alt="" />
-      )}
-      {spec && url && (
-        <canvas width={spec.frameWidth} height={spec.frameHeight} ref={canvas} aria-hidden="true" />
       )}
     </div>
   );
