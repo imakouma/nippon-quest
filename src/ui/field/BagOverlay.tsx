@@ -13,6 +13,8 @@ import { Pic } from './BagVisuals';
 import './field.css';
 import './bag.css';
 
+const RESERVE_COLUMNS = 4;
+
 export type { BagThing, BagOverlayProps } from './bagTypes';
 export function BagOverlay({
   hero,
@@ -68,7 +70,11 @@ export function BagOverlay({
   }, [m.key]);
 
   const pick = (k: number) => {
-    if (k === sel || !order[k]) return;
+    if (!order[k]) return;
+    if (k === sel) {
+      boxRef.current?.querySelector<HTMLElement>(`[data-bag-key="${CSS.escape(order[k]!.key)}"]`)?.focus();
+      return;
+    }
     playSfx('move');
     setSel(k);
     setNotice(null);
@@ -115,8 +121,10 @@ export function BagOverlay({
 
   const visibleKeys = new Set([hero, ...inBag, ...shown].map((x) => x.key));
   const visibleIndexes = order.flatMap((x, i) => (visibleKeys.has(x.key) ? [i] : []));
-  const live = useRef({ pick, toggle, onClose, sel, visibleIndexes });
-  live.current = { pick, toggle, onClose, sel, visibleIndexes };
+  const reserveIndexes = shown.map((x) => indexOf(x.key));
+  const orderKeys = order.map((x) => x.key);
+  const live = useRef({ pick, toggle, onClose, sel, visibleIndexes, reserveIndexes, orderKeys });
+  live.current = { pick, toggle, onClose, sel, visibleIndexes, reserveIndexes, orderKeys };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const isConfirm = e.key === 'Enter' || e.key === ' ';
@@ -136,6 +144,31 @@ export function BagOverlay({
       )
         return;
       const L = live.current;
+      const focusedKey = selectedItem?.dataset.bagKey;
+      const focusedIndex = focusedKey ? L.orderKeys.indexOf(focusedKey) : L.sel;
+      const reserveIndex = L.reserveIndexes.indexOf(focusedIndex);
+      if (reserveIndex >= 0 && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        const column = reserveIndex % RESERVE_COLUMNS;
+        const next =
+          e.key === 'ArrowUp'
+            ? reserveIndex - RESERVE_COLUMNS
+            : e.key === 'ArrowDown'
+              ? reserveIndex + RESERVE_COLUMNS
+              : e.key === 'ArrowLeft'
+                ? column === 0
+                  ? -1
+                  : reserveIndex - 1
+                : column === RESERVE_COLUMNS - 1
+                  ? -1
+                  : reserveIndex + 1;
+        if (next >= 0 && next < L.reserveIndexes.length) L.pick(L.reserveIndexes[next]!);
+        else if (e.key === 'ArrowUp' && reserveIndex < RESERVE_COLUMNS) {
+          const beforeReserve = L.visibleIndexes.indexOf(L.reserveIndexes[0]!) - 1;
+          if (beforeReserve >= 0) L.pick(L.visibleIndexes[beforeReserve]!);
+        }
+        e.preventDefault();
+        return;
+      }
       switch (e.key) {
         case 'ArrowUp':
         case 'ArrowLeft':
