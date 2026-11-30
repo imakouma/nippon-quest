@@ -30,6 +30,7 @@ export default defineConfig({
     'question-viewport.spec.ts',
     'question-speech.spec.ts',
     'question-mobile.spec.ts',
+    'game-mobile.spec.ts',
     'battle-question-audit.spec.ts',
   ],
   timeout: 30_000,

@@ -4,7 +4,7 @@ import base from '../../playwright.config';
 export default defineConfig({
   ...base,
   testDir: '.',
-  testMatch: 'question-mobile.spec.ts',
+  testMatch: ['question-mobile.spec.ts', 'game-mobile.spec.ts'],
   testIgnore: [],
   use: { ...base.use, launchOptions: {} },
   projects: [
