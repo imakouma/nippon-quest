@@ -2,6 +2,7 @@ import evolutionReferences from '../../../assets/sprites/animations/batch-01/evo
 import type { ContentIndex } from '../../core/content/loader';
 import type { Area, Item, Monster, Motif } from '../../core/content/schemas';
 import type { GameState } from '../../core/state/schema';
+import { STORY_COMPANION_IDS } from '../../core/progression/storyCompanion';
 import { specialtyKnown } from '../../core/progression/specialty';
 import { GEOGRAPHIC_AREA_ORDER } from './geography';
 
@@ -69,6 +70,11 @@ export function monsterCatalog(
       monster = monster.evolution ? content.monsters.get(monster.evolution.to) : undefined;
     }
   };
+  // 御三家は火・水・木の順に、進化形も含めて図鑑の先頭に並べる。
+  for (const id of STORY_COMPANION_IDS) {
+    const starter = content.monsters.get(id);
+    if (starter) appendFamily(starter);
+  }
   for (const monster of monsters) {
     if (!evolutionTargets.has(monster.id)) appendFamily(monster);
   }
