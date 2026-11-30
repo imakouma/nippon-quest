@@ -1,8 +1,8 @@
 {
   "source": {
     "project_id": "appgprj_6b07dfabbc3881919dae0ed6ea538619",
-    "site_version": 58,
-    "commit": "31feca4e074db13af2d3bf2d51e8fe48f4ca6d6f",
+    "site_version": 59,
+    "commit": "27cec395f06723abd83ca9b3f5731aa013962690",
     "path": "paper-theater.py",
     "url": "https://nihon-quest-story-guide.imamurakouma623.chatgpt.site/#opening-latest"
   },
@@ -1326,7 +1326,7 @@
       },
       "image": {
         "path": "paper-theater/scene-39.webp",
-        "sha256": "24d85c1a7919563663f8de384940274b31557f86c84548cabdf8423d4f3a59e4"
+        "sha256": "8b070e06ea705413245bafbb58a772bb73f24d9f88b3ca41b30f201840390784"
       }
     },
     {
@@ -1355,7 +1355,7 @@
       },
       "image": {
         "path": "paper-theater/scene-40.webp",
-        "sha256": "82fd298ddd7f03849ac8ad4e5bb4bc1f950a9ca81bad96fbc8ef2a001e48d023"
+        "sha256": "0709724fc9f8439fd89342324d213b3bc94b0666811ee5a4f623e0f94452fe68"
       }
     },
     {
@@ -1384,7 +1384,7 @@
       },
       "image": {
         "path": "paper-theater/scene-41.webp",
-        "sha256": "07a64d27c19ddf699daed57d48f0d618588d22a461c83956c5a7cfdf8fa894f3"
+        "sha256": "0546c2544e683c50b54fceb5ad8958c2d60bdd0641041fc9433d8814dc9bafb0"
       }
     },
     {
@@ -1413,7 +1413,7 @@
       },
       "image": {
         "path": "paper-theater/scene-42.webp",
-        "sha256": "2a1bfca8407fda0e65bcaf401b6a375ad0a8acebdb1c47f458bbc315b0e84cc8"
+        "sha256": "d786048d1247047c226d5d17c5060aa56c360838448b03a7495ee8be2adf7ac4"
       }
     },
     {
@@ -1442,7 +1442,7 @@
       },
       "image": {
         "path": "paper-theater/scene-43.webp",
-        "sha256": "aa5c5244f36272b0ec3649224c47363fcf4dfb492ffc8e1fa316ff833a79af83"
+        "sha256": "fa40d028a8402dcb2a9ec3f6d03f3ceae6c15b98ec4ca885b3806b974d9646bd"
       }
     },
     {
@@ -1475,7 +1475,7 @@
       },
       "image": {
         "path": "paper-theater/scene-44.webp",
-        "sha256": "28af7885af0efb2e5699005690b1a8a934705bff3293ee4b2d504cf56f9c5399"
+        "sha256": "70c914b32998055479bf2fcc9935daeebd3b1b384610abd99a99e8629668f926"
       }
     },
     {
@@ -1508,7 +1508,7 @@
       },
       "image": {
         "path": "paper-theater/scene-45.webp",
-        "sha256": "cea749ba675ba970e95f3d2695eb3b7b596f7fa6bf14b4b5fd4ef591b3d88e89"
+        "sha256": "e28011f28b9ed760b162e31e19a6eba48f6ae0203a97e546aecfa8f8f3550e8d"
       }
     },
     {
@@ -1541,7 +1541,7 @@
       },
       "image": {
         "path": "paper-theater/scene-46.webp",
-        "sha256": "0899a1a1af911262d3c109650bb1336c5bbab38d7e3df41ff36c64d991b4b757"
+        "sha256": "b4b5d8fcd115eabc34302278b1f72f5e57f9f5d5a7d0f1d554727038a6397192"
       }
     },
     {
@@ -1570,7 +1570,7 @@
       },
       "image": {
         "path": "paper-theater/scene-47.webp",
-        "sha256": "ff2818f16bfe2c474ea9b33d2aeba3c038f24a0dba4864457ee3502804e789ae"
+        "sha256": "b5053d4ce55b7ed36d3567ac6ca4dffb044c142766b113dc7365ce5012867b09"
       }
     },
     {
@@ -1599,7 +1599,7 @@
       },
       "image": {
         "path": "paper-theater/scene-48.webp",
-        "sha256": "ea92a83612386dfd396ff0c5c7217789ccf2591e20c03a6834b2475189754bb1"
+        "sha256": "871e73e3e6e95eeb72ed5a6973223c03b75538c9a5e32dd8ae6fae6ea47685e8"
       }
     },
     {
@@ -1628,7 +1628,7 @@
       },
       "image": {
         "path": "paper-theater/scene-49.webp",
-        "sha256": "b166f193480cf74de441952c3b922b39aeb111f963b2b29b967b4759215ff42c"
+        "sha256": "f364b57da1f72d2f83b6dc07809924a4195ffd58f103b9760ca4cf602fe1b209"
       }
     },
     {
@@ -1657,7 +1657,7 @@
       },
       "image": {
         "path": "paper-theater/scene-50.webp",
-        "sha256": "13fe97e6cb20d92116e335e0af75a586bd5a31f3caa9a74f48a4a5baf8953d93"
+        "sha256": "c351dbe7d642da2d4cedaa6844b94f414f3a3ce08808a9ba2da97db9b31b166c"
       }
     },
     {
@@ -1686,7 +1686,7 @@
       },
       "image": {
         "path": "paper-theater/scene-51.webp",
-        "sha256": "4d2c2c12e6e67bc56c88e3957e2355764e744bbc736b64caa94ac7c717ef0b56"
+        "sha256": "24ad299d7b2559afa8938667d41d007f87fc77960250c185073ece28da2a2a08"
       }
     },
     {
@@ -1715,7 +1715,7 @@
       },
       "image": {
         "path": "paper-theater/scene-52.webp",
-        "sha256": "3123fcc3e2f7c67d68635b48d38374f96a0685dedd10361d83ef3c6f92e1fabc"
+        "sha256": "4f768441131fb05210bd4813c3f8c0b5cc3e59b3dec79b86001e5f01d6aba018"
       }
     },
     {
@@ -1744,7 +1744,7 @@
       },
       "image": {
         "path": "paper-theater/scene-53.webp",
-        "sha256": "ad7caaf25dfc45bc461350c8a45e03cf2d5632bb5faf1ca9396db68de119bf91"
+        "sha256": "2845cf17e76c8a212d67deacab521212a545f06945bf6e99d0c2afcdb58b2709"
       }
     },
     {
@@ -1777,7 +1777,7 @@
       },
       "image": {
         "path": "paper-theater/scene-54.webp",
-        "sha256": "482c7510c2c74b7fc215e42e7349bccf168e6567145ce462a73522e4af13800d"
+        "sha256": "a19d954cedd822c4e9c3c6178564656d5e372c584d2c522bd42879c9be78a2a3"
       }
     },
     {
@@ -1806,7 +1806,7 @@
       },
       "image": {
         "path": "paper-theater/scene-55.webp",
-        "sha256": "1c7db47c4283ce3d265299370e509c52cbe124678227b8f7f7a86c69504deca7"
+        "sha256": "6c19c11dcfdca8b1a6530dd321cb7b9bd99141ca7222d9554a9d2aa82c53bfae"
       }
     },
     {
@@ -1835,7 +1835,7 @@
       },
       "image": {
         "path": "paper-theater/scene-56.webp",
-        "sha256": "2006c685fb402ea74f40baa02e5f7a34616d1d008c51c25f48d8155e46636d4d"
+        "sha256": "ac2dab89d4830da15f9762bc5121ce46c3e556e61b58699dc578619a50c10462"
       }
     },
     {
@@ -1864,7 +1864,7 @@
       },
       "image": {
         "path": "paper-theater/scene-57.webp",
-        "sha256": "9d72a605d1bcb52bedb45d34b1cfca11a26ad1d65b5cb0736404380b5814ee20"
+        "sha256": "8a9a645a2ac8512bfc66906640f7d8b6acc93d34e1b259ef9929c87c1653db14"
       }
     },
     {
@@ -1893,7 +1893,7 @@
       },
       "image": {
         "path": "paper-theater/scene-58.webp",
-        "sha256": "e9b6d1e4647e56a3d5179e30ff2701625705cb31c631767e0e3144ac9a7140af"
+        "sha256": "1e64fbe60a513959fe445e8741925195833353be221fb9ecc4484deecb44fa53"
       }
     },
     {
@@ -1922,7 +1922,7 @@
       },
       "image": {
         "path": "paper-theater/scene-59.webp",
-        "sha256": "51766384772756decb3836bd76d07e9e5810ccaa69d796e4e9161c3800b40b16"
+        "sha256": "d9e9bc18b24417a08d7d1d7efdf39e59a490ca1bb498384e5d7f0aad3034d47a"
       }
     },
     {
@@ -1951,7 +1951,7 @@
       },
       "image": {
         "path": "paper-theater/scene-60.webp",
-        "sha256": "1a4fac01245289d0bb60dd92f7c00abad362d4ec6cdf71b9a12995700a8781a8"
+        "sha256": "b75a99e1e1f7850c3c736983fd4d451ba95c0b5a9332c486d30859ec5e4d29e3"
       }
     },
     {
@@ -1980,7 +1980,7 @@
       },
       "image": {
         "path": "paper-theater/scene-61.webp",
-        "sha256": "77eeb61b86bc4d2c436bf3b1c54586cb90854de65baaddd07b8de0c8f2b71932"
+        "sha256": "b8421c13070bf728468f29ae90a6aef3124ee6b2e99cfe5b9d785fdf498f65be"
       }
     }
   ]
