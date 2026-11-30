@@ -10,12 +10,38 @@ describe('目的地への方角', () => {
     expect(directionToTile([5, 5], [5, 1])).toBe('up');
     expect(directionToTile([5, 5], [5, 5])).toBeNull();
   });
+  it('上下左右と斜めの目印を画面の縁に置く', () => {
+    for (const target of [
+      [0, -1],
+      [1, -1],
+      [1, 0],
+      [1, 1],
+      [0, 1],
+      [-1, 1],
+      [-1, 0],
+      [-1, -1],
+    ] as const) {
+      const marker = guidanceMarker([0, 0], target)!;
+      expect(marker.x >= 35 && marker.x <= 925 && marker.y >= 25 && marker.y <= 515).toBe(true);
+      expect(Math.abs(marker.x - 480) >= 438 || Math.abs(marker.y - 270) >= 233).toBe(true);
+    }
+  });
+  it('上の縁では地図とメニューに重ならない', () => {
+    const left = guidanceMarker([0, 0], [-5, -10])!;
+    const right = guidanceMarker([0, 0], [5, -10])!;
+    expect(left.y).toBe(35);
+    expect(left.x).toBeGreaterThanOrEqual(225);
+    expect(right.y).toBe(35);
+    expect(right.x).toBeLessThanOrEqual(545);
+    expect(right.angle).toBeCloseTo(26.565, 2);
+  });
   it('同じ方向でも角度に応じて画面上の位置と矢印を変える', () => {
     const shallow = guidanceMarker([0, 0], [8, -2])!;
     const steep = guidanceMarker([0, 0], [8, -6])!;
     const diagonal = guidanceMarker([0, 0], [4, -4])!;
     expect(diagonal.angle).toBe(45);
-    expect(diagonal.x - 480).toBe(270 - diagonal.y);
+    expect(diagonal.y).toBe(35);
+    expect(diagonal.x).toBeLessThanOrEqual(545);
     expect(shallow.angle).not.toBe(steep.angle);
     expect([shallow.x, shallow.y]).not.toEqual([steep.x, steep.y]);
     expect(guidanceMarker([1, 1], [1, 1])).toBeNull();
