@@ -420,6 +420,24 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
+.nqn-home-screen > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.nqn-home-screen > header button {
+  font-size: 18px;
+  white-space: nowrap;
+}
+.nqn-home-screen > footer {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: stretch;
+}
+.nqn-home-screen > footer button:first-child {
+  margin-right: 0;
+}
 .nqn-hero section > button:not(:disabled),
 .nqn-see-card {
   color: #251d16;

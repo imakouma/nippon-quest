@@ -48,7 +48,7 @@ test('まちがいノートで解き直して手押しの記録を見返せる',
   };
   await continueGame();
   await openNotebook(page);
-  await page.locator('.nqn footer button').nth(1).click();
+  await page.getByRole('button', { name: /きょうかを.*えらぶ/ }).click();
   await page.locator('.nqn-subjects button').first().click();
   await expect(page.locator('.nqn-journal')).toBeVisible();
   await page.locator('.nqn-questions button').first().click();
@@ -83,7 +83,7 @@ test('まちがいノートで解き直して手押しの記録を見返せる',
     .toBe(1);
   await continueGame();
   await openNotebook(page);
-  await page.locator('.nqn footer button').last().click();
+  await page.getByRole('button', { name: /スタンプカードを.*る/ }).click();
   await expect(page.locator('.nqn-slots .nqn-ink')).toHaveCount(1);
   await page.screenshot({ path: testInfo.outputPath('review-stamp.png') });
 });

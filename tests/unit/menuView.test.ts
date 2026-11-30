@@ -128,6 +128,17 @@ describe('フィールドメニューの表示モデル', () => {
       'iwate-kagurabi-stage-2',
       'iwate-kagurabi-stage-3',
     ]);
+    expect(view.entries.slice(0, 9).map(({ key, right }) => [key, right])).toEqual([
+      ['iwate-kagurabi', 'No.001'],
+      ['iwate-kagurabi-stage-2', 'No.002'],
+      ['iwate-kagurabi-stage-3', 'No.003'],
+      ['iwate-izumiko', 'No.004'],
+      ['iwate-izumiko-stage-2', 'No.005'],
+      ['iwate-izumiko-stage-3', 'No.006'],
+      ['iwate-kodamaru', 'No.007'],
+      ['iwate-kodamaru-stage-2', 'No.008'],
+      ['iwate-kodamaru-stage-3', 'No.009'],
+    ]);
     const stage2 = view.entries.find((entry) => entry.key === 'iwate-kagurabi-stage-2')!;
     expect(stage2.known).toBe(false);
     expect(Number(stage2.right?.slice(3))).toBe(Number(known.right?.slice(3)) + 1);
