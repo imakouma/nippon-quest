@@ -1,8 +1,8 @@
 {
   "source": {
     "project_id": "appgprj_6b07dfabbc3881919dae0ed6ea538619",
-    "site_version": 62,
-    "commit": "b3efe92a145e621b321d3366273c082bdb09161e",
+    "site_version": 63,
+    "commit": "568fabb12e7fb4fa9f3009140ee2e59b278191b1",
     "path": "paper-theater.py",
     "url": "https://nihon-quest-story-guide.imamurakouma623.chatgpt.site/#opening-latest"
   },
@@ -2374,6 +2374,126 @@
       "image": {
         "path": "paper-theater/scene-74.webp",
         "sha256": "0f7b6f8f6ef627125380235c6ac3e3d5432a39aa03b2270c622ccaaaeefca0ae"
+      }
+    },
+    {
+      "scene_id": 75,
+      "title": "大間の港で、海の目印を聞く",
+      "summary": "大間の港へ着く。漁師に、一本釣り、大間崎の灯台、海峡の潮を見られる三つの場所を教わる。",
+      "story": [
+        "案内図を手に、三か所を好きな順で回る。港で話す前でも現地で始められる。"
+      ],
+      "dialogue": [
+        {
+          "speaker": "漁師",
+          "line": "よく 来たね。糸を 見るか、灯台を 見るか、それとも 潮を 見に 行くかい？"
+        }
+      ],
+      "location": {
+        "name": "大間・漁港",
+        "status": "配置案",
+        "description": "津軽海峡に面した大間の景観が題材。展示や会話の場所は創作。",
+        "map_region": "oma"
+      },
+      "image": {
+        "path": "paper-theater/scene-75.webp",
+        "sha256": "9f232cfa498ae73cf4611314452a3c9fadf8bcd7a18d696775f707bd6c478616"
+      }
+    },
+    {
+      "scene_id": 76,
+      "title": "一本の糸と、一匹のマグロ",
+      "summary": "港の模型で、糸と魚をつなぐ。忘れられた一本釣りの絵札を、相棒と戻す。",
+      "story": [
+        "係はマグロの絵を覚えているが、一本釣りの説明を忘れた。相棒が一本の糸に目を向け、子どもは模型の一匹の魚につなぐ。網でとる絵と見比べ、違いを札に描く。"
+      ],
+      "dialogue": [
+        {
+          "speaker": "漁師",
+          "line": "そうだ。この 糸で、一匹ずつ つるんだった。"
+        }
+      ],
+      "location": {
+        "name": "大間・港の一本釣り展示",
+        "status": "配置案",
+        "description": "津軽海峡に面した大間の景観が題材。展示や会話の場所は創作。",
+        "map_region": "oma"
+      },
+      "image": {
+        "path": "paper-theater/scene-76.webp",
+        "sha256": "6c2da58d1e7d73d7ef0815efafbd50a0cb9d5ac43aec12582d2229bfb29c3c3c"
+      }
+    },
+    {
+      "scene_id": 77,
+      "title": "白黒の灯台を、海の地図へ",
+      "summary": "大間崎から相棒と沖を見る。弁天島の白黒の灯台を見つけ、地図に目印を戻す。",
+      "story": [
+        "案内係は島があることを覚えているが、どの目印を案内図に置くか忘れた。陸の見晴らしから、白黒の灯台を同じ模様の札と合わせる。"
+      ],
+      "dialogue": [
+        {
+          "speaker": "案内係",
+          "line": "海の むこうに、白と 黒が 見えた！ あれが 大間埼灯台だ。"
+        }
+      ],
+      "location": {
+        "name": "大間崎・弁天島を望む場所",
+        "status": "配置案",
+        "description": "津軽海峡に面した大間の景観が題材。展示や会話の場所は創作。",
+        "map_region": "oma"
+      },
+      "image": {
+        "path": "paper-theater/scene-77.webp",
+        "sha256": "0bfb112ea515063dd575b67c6dddcbf5e0e01a8986ad8ce4391f150ef4b3b123"
+      }
+    },
+    {
+      "scene_id": 78,
+      "title": "波といっしょに、潮の向きを見る",
+      "summary": "相棒が沖の白い泡を目で追う。流れの向きを矢印で示し、海峡の観察札を直す。",
+      "story": [
+        "係は波の音は覚えているが、水の流れをどう見分けたか忘れた。子どもは柵の内側から同じ泡の移動を見て、今日の向きの矢印を選ぶ。潮の向きは時間で変わることも話す。"
+      ],
+      "dialogue": [
+        {
+          "speaker": "観察係",
+          "line": "泡を 目で 追うと、どっちへ 流れているか 見えるね。"
+        }
+      ],
+      "location": {
+        "name": "大間崎・潮の観察場所",
+        "status": "配置案",
+        "description": "津軽海峡に面した大間の景観が題材。展示や会話の場所は創作。",
+        "map_region": "oma"
+      },
+      "image": {
+        "path": "paper-theater/scene-78.webp",
+        "sha256": "40bb99d874be9a7ec949da6506113fc42274613bcd4ba535b59b23d9ff82819b"
+      }
+    },
+    {
+      "scene_id": 79,
+      "title": "波間から、クロマグロードが現れる",
+      "summary": "三つを終えて港へ帰ると、沖から青いぬしが姿を見せる。",
+      "story": [
+        "漁師に話しかけると港の岸へ案内される。どの遊びが最後でも同じ場面に合流する。早く来た場合は漁師が残った行き先を教える。ここではぬしが名乗るところまで。"
+      ],
+      "dialogue": [
+        {
+          "speaker": "クロマグロード",
+          "line": "大間の 海を よく 見て きたな。おれは ここの ぬし、クロマグロードだ！"
+        }
+      ],
+      "location": {
+        "name": "大間・港の岸",
+        "status": "配置案",
+        "description": "津軽海峡に面した大間の景観が題材。展示や会話の場所は創作。",
+        "map_region": "oma"
+      },
+      "image": {
+        "path": "paper-theater/scene-79.webp",
+        "sha256": "702cb6938314ee66b50cf1a7b8b2f1cfe37762e3fd5e00f79bd45af235ca2aed"
       }
     }
   ]
