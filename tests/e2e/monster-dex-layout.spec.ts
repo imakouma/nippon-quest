@@ -22,7 +22,7 @@ for (const tab of ['マナビモノ', 'とくさん']) {
     await page.getByRole('button', { name: 'ずかん', exact: true }).click();
     await page.getByRole('button', { name: tab, exact: true }).click();
     const regions = page.getByLabel(/^(?:地方|ちほう)ごとの ずかん$/);
-    await regions.getByRole('button', { name: /東北/ }).click();
+    await regions.selectOption('tohoku');
     const grid = page.locator('.nq-dex-numbered');
     const cards = grid.locator('[data-menu-entry]');
     const owned = grid.getByRole('button', { name: tab === 'マナビモノ' ? /なかま/ : /りんご/ });
@@ -41,7 +41,8 @@ for (const tab of ['マナビモノ', 'とくさん']) {
     expect(panelBox!.x).toBeGreaterThanOrEqual(gridBox!.x + gridBox!.width);
     const memo = detail.locator(monster ? '.nq-dex-travel-memo' : '.nq-party-blurb');
     if (monster) {
-      await expect(detail.locator('canvas')).toBeVisible();
+      await expect(detail.locator('.nq-dex-travel-art img')).toHaveCount(0);
+      await expect(detail.locator('.nq-dex-travel-art canvas')).toBeVisible();
       const forms = detail.locator('.nq-dex-travel-family button');
       await expect(forms).toHaveCount(3);
       const knownNumber = Number(
@@ -89,8 +90,8 @@ for (const tab of ['マナビモノ', 'とくさん']) {
       expect(await number.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
       await page.screenshot({ path: info.outputPath(`dex-${tab}-${width}.png`) });
     }
-    await regions.getByRole('button', { name: /北海道/ }).click();
-    await regions.getByRole('button', { name: /東北/ }).click();
+    await regions.selectOption('hokkaido');
+    await regions.selectOption('tohoku');
     await expect(owned.locator('.nq-dex-card-number')).toHaveText(ownedNumber!);
     const numbers = await cards.locator('.nq-dex-card-number').allTextContents();
     expect(new Set(numbers).size).toBe(numbers.length);
