@@ -86,6 +86,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
+      - name: Verify save-check failure and recovery
+        if: matrix.shard == 1
+        env:
+          E2E_USE_DEV_SERVER: '1'
+        run: pnpm exec playwright test tests/e2e/save-check-timeout.spec.ts
       - name: Verify development tools in Chromium
         if: matrix.shard == 1
         run: >-
