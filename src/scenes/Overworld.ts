@@ -200,6 +200,7 @@ import {
 } from './overworld/chapterMilestones';
 import { presentDialogue } from './overworld/dialogueFlow';
 import { currentMichiruGuideKey, type MichiruGuideKey } from './overworld/michiruGuide';
+import { resolveQuestGuidance } from './overworld/questGuidance';
 import { createMichiruFollower, positionMichiruFollower } from './overworld/michiruFollower';
 import { fieldPlaceName } from './overworld/placeName';
 import { haruDialogue } from './overworld/haruDialogue';
@@ -1738,6 +1739,7 @@ export class OverworldScene extends Phaser.Scene {
     this.setGame(rewardAreaBoss(gs, area.id).state);
     this.areaBoss = null;
     this.dismissBoss(ab);
+    this.renderHud();
     await this.wait(650);
     playSfx('victory');
     const epilogue = tOpt(`field.areaBossAfter.${area.id}`);
@@ -2549,6 +2551,7 @@ export class OverworldScene extends Phaser.Scene {
       });
     } finally {
       this.busy = false;
+      this.renderHud();
     }
   }
 
@@ -2580,6 +2583,23 @@ export class OverworldScene extends Phaser.Scene {
         touchLayout: this.gs()?.settings.touchLayout,
         onMove: (direction) => this.fieldInput.setTouchDirection(direction),
         action,
+        guidance: resolveQuestGuidance({
+          game: this.gs(),
+          content: this.content(),
+          area: this.currentArea(),
+          active: this.player?.active,
+          kind: this.kind(),
+          region: this.currentRegion,
+          bosses: this.regionBosses,
+          gates: this.regionGates,
+          blocked: this.blocked,
+          transitions: this.transitions,
+          locked: (tile) => this.isLocked(tile),
+          areaBoss: this.areaBoss,
+          links: this.interPrefecture.entries(),
+          player: this.player?.active ? this.playerTile() : [0, 0],
+          width: this.map.width,
+        }),
         dev: this.devAvailable()
           ? {
               label: t(this.devAll() ? 'field.devOn' : 'field.devLabel'),
@@ -3304,6 +3324,7 @@ export class OverworldScene extends Phaser.Scene {
     this.busy = true;
     this.setGame(reward.state);
     this.interPrefecture.sync();
+    this.renderHud();
     await this.wait(650);
     playSfx('victory');
     const island = content.world.islands.find((candidate) => candidate.id === islandId);

@@ -161,21 +161,27 @@ export function currentMichiruGuideKeyFromLinks(
   ],
 ): MichiruGuideKey {
   const [game, kind, areaId, world, links] = context;
-  let nextLink: InterPrefectureLink | null = null;
-  if (game && areaId && world) {
-    const targetArea = guidanceTargetArea(game, areaId, world);
-    const nextArea = targetArea ? firstGuidanceStep(game, areaId, targetArea, world) : null;
-    if (nextArea)
-      for (const link of links) {
-        if (
-          link.currentArea === areaId &&
-          link.targetArea === nextArea &&
-          interPrefectureAccess(world, link, game.progress, false).open
-        ) {
-          nextLink = link;
-          break;
-        }
-      }
-  }
+  const nextLink = game && areaId && world ? guidanceNextLink(game, areaId, world, links) : null;
   return currentMichiruGuideKey([game, kind, areaId, world, nextLink]);
+}
+
+/** 進行先へ向かう、実際に通れる最初の県境。 */
+export function guidanceNextLink(
+  game: GameState,
+  areaId: string,
+  world: World,
+  links: Iterable<InterPrefectureLink>,
+): InterPrefectureLink | null {
+  const targetArea = guidanceTargetArea(game, areaId, world);
+  const nextArea = targetArea ? firstGuidanceStep(game, areaId, targetArea, world) : null;
+  if (!nextArea) return null;
+  for (const link of links) {
+    if (
+      link.currentArea === areaId &&
+      link.targetArea === nextArea &&
+      interPrefectureAccess(world, link, game.progress, false).open
+    )
+      return link;
+  }
+  return null;
 }
