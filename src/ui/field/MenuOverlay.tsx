@@ -124,7 +124,7 @@ export function MenuOverlay({
 
   // 一覧を矢印で動かした時も、見た目の選択と実際のフォーカスを一致させる。
   useEffect(() => {
-    if (home || tab === 'roadmap') return;
+    if (home || tab === 'roadmap' || document.activeElement?.matches('.nq-dex-region-select')) return;
     dialogRef.current
       ?.querySelector<HTMLButtonElement>('[data-menu-entry].nq-focus')
       ?.focus({ preventScroll: true });
@@ -254,6 +254,7 @@ export function MenuOverlay({
   };
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
+      if (ev.target instanceof HTMLSelectElement && ev.target.matches('.nq-dex-region-select')) return;
       if (
         (ev.key === 'Enter' || ev.key === ' ') &&
         ev.target instanceof HTMLElement &&
@@ -372,7 +373,12 @@ export function MenuOverlay({
         tabindex={-1}
         onClick={(ev) => {
           ev.stopPropagation();
-          if (isDex && dexEntry && ev.target instanceof Element && !ev.target.closest('button, .nq-dex-info'))
+          if (
+            isDex &&
+            dexEntry &&
+            ev.target instanceof Element &&
+            !ev.target.closest('button, select, .nq-dex-info')
+          )
             closeDex();
         }}
       >
@@ -462,39 +468,40 @@ export function MenuOverlay({
           />
         ) : (
           <>
-            {(tab === 'monsters' || tab === 'specialties') && (
-              <div class="nq-menu-subtabs" role="group" aria-label={t('field.dexGroup')}>
-                <button
-                  type="button"
-                  class={`nq-opt ${tab === 'monsters' ? 'nq-focus' : ''}`}
-                  aria-pressed={tab === 'monsters'}
-                  onClick={() => onTab('monsters')}
-                >
-                  {t('field.tabMonsters')}
-                </button>
-                <button
-                  type="button"
-                  class={`nq-opt ${tab === 'specialties' ? 'nq-focus' : ''}`}
-                  aria-pressed={tab === 'specialties'}
-                  onClick={() => onTab('specialties')}
-                >
-                  {t('field.tabSpecialties')}
-                </button>
-              </div>
-            )}
-            {isDex && groups.length > 0 && (
-              <div class="nq-dex-regions" role="group" aria-label={displayText(t('field.dexRegions'))}>
-                {groups.map(([id, label]) => (
+            {isDex && (
+              <div class="nq-dex-toolbar">
+                <div class="nq-menu-subtabs" role="group" aria-label={t('field.dexGroup')}>
                   <button
-                    key={id}
                     type="button"
-                    class={`nq-opt ${id === activeGroup ? 'nq-focus' : ''}`}
-                    aria-pressed={id === activeGroup}
-                    onClick={() => selectDexGroup(id)}
+                    class={`nq-opt ${tab === 'monsters' ? 'nq-focus' : ''}`}
+                    aria-pressed={tab === 'monsters'}
+                    onClick={() => onTab('monsters')}
                   >
-                    <RubyLabel text={label} />
+                    {t('field.tabMonsters')}
                   </button>
-                ))}
+                  <button
+                    type="button"
+                    class={`nq-opt ${tab === 'specialties' ? 'nq-focus' : ''}`}
+                    aria-pressed={tab === 'specialties'}
+                    onClick={() => onTab('specialties')}
+                  >
+                    {t('field.tabSpecialties')}
+                  </button>
+                </div>
+                {groups.length > 0 && (
+                  <select
+                    class="nq-dex-region-select"
+                    aria-label={displayText(t('field.dexRegions'))}
+                    value={activeGroup ?? ''}
+                    onChange={(event) => selectDexGroup(event.currentTarget.value)}
+                  >
+                    {groups.map(([id, label]) => (
+                      <option key={id} value={id}>
+                        {displayText(label)}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
             )}
             <div class={`nq-menu-body ${isDex ? 'nq-dex-body' : isMistakes ? 'nq-mistake-menu' : ''}`}>
