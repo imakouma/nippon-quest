@@ -9,8 +9,9 @@ export async function playMusubiResult(
   shakes: number,
   burst: (x: number, y: number, tint: number, texture: string, count: number, gravityY?: number) => void,
   onWobble: () => void,
+  texture = 'bt.item.musubi-dama',
 ): Promise<void> {
-  const ball = scene.add.image(at.x, at.y, 'bt.item.musubi-dama').setScale(S).setDepth(25);
+  const ball = scene.add.image(at.x, at.y, texture).setScale(S).setDepth(25);
   const tween = (config: Phaser.Types.Tweens.TweenBuilderConfig) =>
     new Promise<void>((resolve) => scene.tweens.add({ ...config, onComplete: () => resolve() }));
   try {

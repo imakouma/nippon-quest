@@ -1,3 +1,4 @@
+import { isMusubiDama } from '../../shared/musubiDama';
 import type Phaser from 'phaser';
 import type { Element, Monster, Skill } from '../../core/content/schemas';
 import type { BattleEvent, BattleState } from '../../core/battle/types';
@@ -250,9 +251,13 @@ export class BattleEventAnimator {
         return;
       case 'itemUsed':
         p.audio.play('select');
-        if (event.itemId === 'common-musubi-dama' && event.side === 'enemy') {
+        if (isMusubiDama(event.itemId) && event.side === 'enemy') {
           this.musubiPending = true;
-          await fx.throwMusubiDama(p.sprites.anchor(state.ally.hero.id), p.sprites.anchor(state.enemy.id));
+          await fx.throwMusubiDama(
+            p.sprites.anchor(state.ally.hero.id),
+            p.sprites.anchor(state.enemy.id),
+            event.itemId,
+          );
         }
         return;
       case 'recruitGift':
