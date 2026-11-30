@@ -66,7 +66,20 @@ export function FieldHud({
       ) : (
         <VirtualStick label={t('field.moveStick')} onDirection={onMove} />
       )}
-      {map && <RegionMiniMap region={map} label={mapLabel} displayLabel={mapName} onOpen={onAreaMap} />}
+      {map && (
+        <div class="nq-fhud-map">
+          <RegionMiniMap region={map} label={mapLabel} displayLabel={mapName} onOpen={onAreaMap} />
+          {guidance && (
+            <div
+              class="nq-quest-objective"
+              role="status"
+              aria-label={displayText(`${guidance.label} ${t(`field.questDirection.${guidance.direction}`)}`)}
+            >
+              <RubyLabel text={guidance.label} />
+            </div>
+          )}
+        </div>
+      )}
       <div class="nq-fhud-right">
         {dev && (
           <button
@@ -86,11 +99,7 @@ export function FieldHud({
         {/* にほんちずは 左上の地図（ひらいた地図の「にほんちず」ボタン）から */}
       </div>
       {guidance && (
-        <div
-          class={`nq-quest-direction nq-quest-direction-${guidance.direction}`}
-          role="status"
-          aria-label={displayText(`${guidance.label} ${t(`field.questDirection.${guidance.direction}`)}`)}
-        >
+        <div class={`nq-quest-direction nq-quest-direction-${guidance.direction}`} aria-hidden="true">
           <span
             class="nq-quest-face"
             aria-hidden="true"
@@ -99,9 +108,8 @@ export function FieldHud({
             }}
           />
           <span class="nq-quest-arrow" aria-hidden="true">
-            {({ up: '▲', down: '▼', left: '◀', right: '▶', map: '▲' } as const)[guidance.direction]}
+            {({ up: '▲', down: '▼', left: '◀', right: '▶', map: '◀' } as const)[guidance.direction]}
           </span>
-          <RubyLabel text={guidance.label} />
         </div>
       )}
       <ContextActionButton action={action} />

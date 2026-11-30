@@ -121,7 +121,7 @@ test('タップだけで東北地方ボスを倒し、再読込後もバッグ�
   await expect(page.getByRole('button', { name: /の ちずを ひらく$/, exact: true })).toBeVisible({
     timeout: 30_000,
   });
-  await expect(page.locator('.nq-quest-direction-map')).toContainText('にほんちず');
+  await expect(page.locator('.nq-quest-objective')).toContainText('にほんちず');
   await page.getByRole('button', { name: /の ちずを ひらく$/, exact: true }).click();
   await page.getByRole('button', { name: 'にほんちず' }).click();
   await page.getByRole('button', { name: /この ちほうを くわしく みる/ }).click();
@@ -172,7 +172,7 @@ test('タップだけで東北地方ボスを倒し、再読込後もバッグ�
   await page.locator('.nq-dlg').click({ position: { x: 420, y: 410 } });
   await expect(page.locator('.nq-dlg')).toContainText('なぜ おまえが');
   await clickThroughDialogue(page);
-  await expect(page.locator('.nq-quest-direction')).toContainText('つぎの');
+  await expect(page.locator('.nq-quest-objective')).toContainText('つぎの');
   await page.getByRole('button', { name: 'メニュー' }).click();
   await page
     .getByLabel('メニュー')
