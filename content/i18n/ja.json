@@ -1,13 +1,13 @@
 {
   "additionTrial": {
-    "intro": "たしざんぎり Lv.1\n「10までのかず」で おぼえたよ。「たしざん」を クリアして Lv.2に しよう。\nこの体験は冒険のセーブに入りません。",
-    "answer": "問題をとく",
-    "retry": "もういちど、満点にちょうせんしよう。",
+    "intro": "たしざんぎり Lv.1\n「10までのかず」で おぼえたよ。「たしざん」を クリアして Lv.2に しよう。\nこのたいけんは ぼうけんのセーブに はいりません。",
+    "answer": "もんだいを とく",
+    "retry": "もういちど、まんてんに ちょうせんしよう。",
     "grew": "「たしざん」クリア！ たしざんぎりが Lv.2に あがった！\nつぎは「20までの かず」と「ひきざん」をクリアしたところから。「10のまとまりを つかう たしざん・ひきざん」に ちょうせんしよう。",
-    "last": "さいごの1問へ",
+    "last": "さいごの1もんへ",
     "unlocked": "たしざんぎりが Lv.4に あがった！\n「たしざん」「ひきざん」「10のまとまりを つかう たしざん・ひきざん」を クリアして、プラスマイナスダンスを おぼえた！",
     "restart": "もういちど",
-    "error": "読みこめませんでした。ページを開きなおしてください。"
+    "error": "よみこめませんでした。ページを ひらきなおしてください。"
   },
   "title": "ニホンクエスト",
   "cmd": {
@@ -2221,11 +2221,12 @@
       "mastery": "単元[たんげん]を マスター！",
       "correction": "まちがいを 3もん なおした！"
     },
-    "mathRoadmapGrows": "この単元[たんげん]は Lv.{n}に あがるための 条件[じょうけん]だよ",
-    "mathRoadmapKnown": "おぼえた　Lv{n}",
-    "mathRoadmapNeeds": "おぼえるための単元[たんげん]",
-    "mathRoadmapNext": "Lv.{n}に なるための単元[たんげん]",
-    "mathRoadmapProgress": "{done} / {total}問[もん]",
+    "roadmapAtlas": "技[わざ]の全体図[ぜんたいず]",
+    "unitSkillGrows": "この単元[たんげん]は Lv.{n}に あがるための 条件[じょうけん]だよ",
+    "unitSkillKnown": "おぼえた　Lv{n}",
+    "unitSkillNeeds": "おぼえるための単元[たんげん]",
+    "unitSkillNext": "Lv.{n}に なるための単元[たんげん]",
+    "unitSkillProgress": "{done} / {total}問[もん]",
     "roadmapLearnedSkill": "「{name}」を おぼえた！",
     "roadmapSkillGrew": "「{name}」が Lv{level}に あがった！",
     "learningRewardGained": "まなびの かけら +{n}",

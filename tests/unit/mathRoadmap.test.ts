@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import questionUnits from '../../content/math-roadmap-questions.json';
 import requirements from '../../content/math-skill-prerequisites.json';
+import otherQuestions from '../../content/subject-roadmap-questions.json';
 import { createNewGame } from '../../src/core/state/newGame';
 import { recordMathPerfect, mathRoadmapProgress } from '../../src/core/progression/mathRoadmap';
 import { content, read } from './helpers';
@@ -10,8 +11,8 @@ it('matches the playable bank across all six grades', async () => {
   const c = await content();
   const { bank } = await QuestionBank.load([...new Set(Object.values(c.questionFilesByGrade!).flat())], read);
   const units: Record<string, string[]> = {};
-  for (const q of bank.subject('sansu')) (units[canonicalUnitId(q.unit)] ??= []).push(q.id);
-  expect(units).toEqual(questionUnits);
+  for (const q of bank.all()) (units[canonicalUnitId(q.unit)] ??= []).push(q.id);
+  expect(units).toEqual({ ...questionUnits, ...otherQuestions });
 });
 
 it('unlocks each move exactly at its last required perfect answer', () => {

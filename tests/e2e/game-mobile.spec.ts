@@ -1,5 +1,46 @@
 import { expect, test } from '@playwright/test';
-import { completeNewGameSetup } from './newGame';
+import { completeNewGameSetup, seedFirstSaveSlot } from './newGame';
+import { createNewGame } from '../../src/core/state/newGame';
+import questions from '../../content/subject-roadmap-questions.json' with { type: 'json' };
+
+test('横画面の国語の技マップが自分の進捗を表示し、必要な単元に戻れる', async ({ page }, info) => {
+  test.setTimeout(150_000);
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.height, height: size.width });
+  await page.goto('/');
+  await page.getByRole('menuitem', { name: /はじめから/ }).waitFor();
+  const unit = 'kokugo.g1.hiragana';
+  const ids = questions[unit];
+  const state = createNewGame({ name: 'ハル', grade: 1 });
+  state.progress.counters['story.prologue'] = 1;
+  const prerequisite = 'kokugo.g1.kotoba-asobi';
+  for (const id of questions[prerequisite]) state.progress.counters['kokugo-perfect:' + id] = 1;
+  state.learning.mastery[prerequisite] = {
+    value: 1,
+    n: questions[prerequisite].length,
+    lastAt: state.updatedAt,
+  };
+  state.progress.counters['kokugo-perfect:' + ids[0]!] = 1;
+  await seedFirstSaveSlot(page, state);
+  await page.getByRole('menuitem', { name: /つづきから/ }).tap();
+  await page.getByRole('button', { name: /スロット 1/ }).tap();
+  await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
+  await page
+    .locator('.nq-menu-home')
+    .getByRole('button', { name: /がくしゅう/ })
+    .tap();
+  await page.locator('.nq-roadmap-subject[data-subject="kokugo"]').tap();
+  await page.locator('.nq-roadmap-atlas-open').tap();
+  const atlas = page.frameLocator('.nq-roadmap-atlas');
+  await atlas.locator('#units').tap();
+  const hiragana = atlas.locator(`.ua-unit[data-unit="${unit}"]`);
+  await expect(hiragana).toContainText(`1 / ${ids.length}`);
+  await hiragana.tap();
+  await expect(atlas.getByRole('button', { name: /満点にした例/ })).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath('kokugo-roadmap-landscape.png') });
+  await atlas.getByRole('button', { name: 'この単元へ' }).tap();
+  await expect(page.locator('.nq-roadmap-selection-name')).toContainText('ひらがな');
+});
 
 test('スマホのタイトルでセーブ枠をタップして戻れる', async ({ page }, testInfo) => {
   test.setTimeout(90_000);

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { battleQuestionQuery } from '../../src/scenes/battle/questionQuery';
 import { questionQueryForSkill } from '../../src/scenes/battle/questionQueries';
 import { loadContent } from '../../src/core/content/loader';
-import { assignedSkillLevel, trainedAssignedSkill } from '../../src/core/progression/assignedSkillTraining';
+import { trainedAssignedSkill } from '../../src/core/progression/assignedSkillTraining';
 import mathAssignments from '../../content/math-skill-assignments.json';
 import englishAssignments from '../../content/eigo-skill-assignments.json';
 import lifeAssignments from '../../content/seikatsu-skill-assignments.json';
@@ -104,14 +104,13 @@ describe('subject skill question and training integration', () => {
       const skill = content.skills.get(id)!;
       expect(skill.subject).toBe(subject);
       expect(skill.questionTags).toContain(`assigned:${id}`);
-      const maxTraining =
-        subject === 'sansu' ? { ['math-level:' + id]: 4 } : { [subject + '-training:' + id]: 8 };
+      const maxTraining = { [(subject === 'sansu' ? 'math' : subject) + '-level:' + id]: 4 };
       expect(trainedAssignedSkill(skill, maxTraining).power).toBe(skill.power);
       expect(trainedAssignedSkill(skill, {}).power).toBeLessThan(skill.power);
     }
   });
   it.each(cases)(
-    '$subject limits questions to the chosen skill and learns it on a perfect answer',
+    '$subject limits questions to the chosen skill and counts repeated perfect answers only once',
     ({ subject, table, grade }) => {
       const entries = Object.entries(table);
       const game = createNewGame({ name: 'ハル', grade }, 100);
@@ -143,16 +142,11 @@ describe('subject skill question and training integration', () => {
       expect(game.player.skills).not.toContain(skill);
       for (let i = 0; i < 9; i++)
         recordLearningResult(game, question(id), { ...result, score: 1 }, 1, 2, 'battle');
-      if (subject === 'sansu') {
-        expect(game.player.skills).not.toContain(skill);
-        expect(game.progress.counters['addition-perfect:' + id]).toBe(1);
-        expect(game.progress.counters['math-level:' + skill]).toBeUndefined();
-        return;
-      }
-      expect(game.player.skills.filter((value) => value === skill)).toHaveLength(1);
-      const prefix = subject;
-      expect(game.progress.counters[`${prefix}-training:${skill}`]).toBe(8);
-      expect(assignedSkillLevel(game.progress.counters[`${prefix}-training:${skill}`]!)).toBe(4);
+      expect(game.player.skills).not.toContain(skill);
+      expect(game.progress.counters[(subject === 'sansu' ? 'addition' : subject) + '-perfect:' + id]).toBe(1);
+      expect(
+        game.progress.counters[(subject === 'sansu' ? 'math' : subject) + '-level:' + skill],
+      ).toBeUndefined();
     },
   );
 });

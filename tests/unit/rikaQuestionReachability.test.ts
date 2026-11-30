@@ -1,3 +1,4 @@
+import { completeSkillGates } from './skillUnitFixtures';
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -56,7 +57,7 @@ describe('理科の全問題の出題経路', () => {
     }
   });
 
-  it('各割当技を満点で習得し通常枠に編成できる', async () => {
+  it('各割当技は必要単元を満点でクリアすると通常枠に編成できる', async () => {
     const paths = files('content/questions/rika');
     const { bank } = await QuestionBank.load(paths, async (path) => JSON.parse(readFileSync(path, 'utf8')));
     const byId = new Map(skills.map((row) => [row.id, skillSchema.parse(row)]));
@@ -65,6 +66,7 @@ describe('理科の全問題の出題経路', () => {
       const question = bank.all().find((q) => mapping[q.id] === skill.id)!;
       expect(question, skill.id).toBeDefined();
       const game = createNewGame({ name: 'ハル', grade: question.grade }, 100);
+      completeSkillGates(game, 'rika', skill.id);
       recordLearningResult(
         game,
         question,

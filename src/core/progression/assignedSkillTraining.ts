@@ -1,4 +1,5 @@
-import mathPrerequisites from '../../../content/math-skill-prerequisites.json';
+import { isRoadmapSkill, progressionPrefix } from './roadmapSkillUnlocks';
+export { isMathRoadmapSkill, progressionPrefix } from './roadmapSkillUnlocks';
 import type { Grade, Skill, Subject } from '../content/schemas';
 
 export function assignedSkillLevel(correct: number): number {
@@ -8,18 +9,19 @@ export function assignedSkillLevel(correct: number): number {
   return 1;
 }
 
-export const isMathRoadmapSkill = (id: string) => Object.hasOwn(mathPrerequisites, id);
-
-export function savedMathSkillLevel(id: string, counters: Readonly<Record<string, number>>): number {
-  return Math.max(1, Math.min(4, counters['math-level:' + id] ?? 1));
+export function savedUnitSkillLevel(
+  subject: Subject,
+  id: string,
+  counters: Readonly<Record<string, number>>,
+): number {
+  return Math.max(1, Math.min(4, counters[progressionPrefix(subject) + '-level:' + id] ?? 1));
 }
 
 export function assignedTrainingLevel(
   skill: Pick<Skill, 'id' | 'subject'>,
   counters: Readonly<Record<string, number>>,
 ): number {
-  if (skill.subject === 'sansu' && isMathRoadmapSkill(skill.id))
-    return savedMathSkillLevel(skill.id, counters);
+  if (isRoadmapSkill(skill.id)) return savedUnitSkillLevel(skill.subject, skill.id, counters);
   const key = `${skill.subject === 'sansu' ? 'math' : skill.subject}-training:${skill.id}`;
   return assignedSkillLevel(counters[key] ?? 0);
 }

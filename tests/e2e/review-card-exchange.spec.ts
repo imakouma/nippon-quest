@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { seedFirstSaveSlot } from './newGame';
 import { createNewGame } from '../../src/core/state/newGame';
 
 test('街の交換係は完成カードを消費して報酬を保存する', async ({ page }, testInfo) => {
@@ -19,32 +20,7 @@ test('街の交換係は完成カードを消費して報酬を保存する', as
     y: 0,
     seed: 0,
   }));
-  await page.evaluate(async (serializedState) => {
-    const state = JSON.parse(serializedState);
-    const open = (version?: number) =>
-      new Promise<IDBDatabase>((resolve, reject) => {
-        const req = indexedDB.open('nihonquest', version);
-        req.onupgradeneeded = () => {
-          if (!req.result.objectStoreNames.contains('saves')) req.result.createObjectStore('saves');
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    let db = await open();
-    if (!db.objectStoreNames.contains('saves')) {
-      const version = db.version + 1;
-      db.close();
-      db = await open(version);
-    }
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction('saves', 'readwrite');
-      tx.objectStore('saves').put(state, 'save:1');
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-    db.close();
-  }, JSON.stringify(game));
-  await page.reload();
+  await seedFirstSaveSlot(page, game);
   await page.getByRole('menuitem', { name: /つづきから/ }).click();
   await page.getByRole('button', { name: /スロット 1/ }).click();
   const canvas = page.locator('#game-root canvas');

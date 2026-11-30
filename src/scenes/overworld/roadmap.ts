@@ -1,4 +1,4 @@
-import { mathRoadmapProgress } from '../../core/progression/mathRoadmap';
+import { subjectRoadmapProgress, unitProgress } from '../../core/progression/subjectRoadmap';
 import type { Unit } from '../../core/content/schemas';
 import type { ContentIndex } from '../../core/content/loader';
 import {
@@ -10,7 +10,11 @@ import {
   type ConceptStateData,
   type CurriculumGraph,
 } from '../../core/learning';
-import { availableRoadmapSubjects, isCompletedRoadmapProgress } from '../../core/learning/subjectUnlocks';
+import {
+  availableRoadmapSubjects,
+  isCompletedRoadmapProgress,
+  ROADMAP_SUBJECT_ORDER,
+} from '../../core/learning/subjectUnlocks';
 import { canonicalUnitId, LEGACY_UNIT_ALIASES } from '../../core/learning/unitAliases';
 import { roadmapGrandfatheredUnitIds } from '../../core/state/roadmapSnapshot';
 import type { GameState } from '../../core/state/schema';
@@ -18,7 +22,12 @@ import type { Grade } from '../../questions/contracts';
 import type { QuestionBank } from '../../questions/engine';
 import type { MasteryData } from '../../questions/engine/mastery';
 import type { LearningPlanInput } from '../../core/learning/learningPlan';
-import type { RoadmapNode, RoadmapTodayItem, RoadmapViewModel } from '../../shared/menuModel';
+import type {
+  RoadmapAtlasProgress,
+  RoadmapNode,
+  RoadmapTodayItem,
+  RoadmapViewModel,
+} from '../../shared/menuModel';
 import { layoutRoadmapNodes } from './roadmapLayout';
 
 export { LEGACY_QUESTION_UNIT_ALIASES, LEGACY_UNIT_ALIASES } from '../../core/learning/unitAliases';
@@ -90,30 +99,41 @@ export function buildRuntimeRoadmapViewModel(input: {
         },
       })
     : { nodes: buildGameRoadmapNodes(base), todayPlan: { items: [], allComplete: false } };
-  const skills = mathRoadmapProgress(input.game);
-  for (const node of model.nodes) {
-    if (node.subject !== 'sansu') continue;
-    const unit = canonicalUnitId(node.id);
-    node.mathSkills = skills.flatMap((skill) => {
-      const growthLevel = skill.levelStages.find((stage) => stage.needs.some((n) => n.unit === unit))?.level;
-      if (!growthLevel && !skill.needs.some((n) => n.unit === unit)) return [];
-      return [
-        {
+  const atlas: RoadmapAtlasProgress = { solved: {}, owned: {} };
+  const nodesByUnit = new Map(model.nodes.map((node) => [canonicalUnitId(node.id), node]));
+  for (const subject of ROADMAP_SUBJECT_ORDER) {
+    const units = unitProgress(input.game, subject);
+    for (const { unit, total, left } of units.values()) {
+      const node = nodesByUnit.get(unit);
+      if (node) node.atlasUnit = unit;
+      if (total > left) atlas.solved[unit] = total - left;
+    }
+    for (const skill of subjectRoadmapProgress(input.game, subject, units)) {
+      if (skill.learned) atlas.owned[skill.id] = skill.level;
+      const levels = new Map<string, number | undefined>(skill.needs.map((n) => [n.unit, undefined]));
+      for (const stage of skill.levelStages) {
+        for (const { unit } of stage.needs) levels.set(unit, stage.level);
+      }
+      const needs = (skill.learned ? skill.levelNeeds : skill.needs).map((n) => ({
+        ...n,
+        name: input.content.units.get(n.unit)!.name,
+      }));
+      for (const [unit, growthLevel] of levels) {
+        const node = nodesByUnit.get(unit);
+        if (!node) continue;
+        (node.unitSkills ??= []).push({
           id: skill.id,
           name: skill.name,
           growthLevel,
           level: skill.level,
           nextLevel: skill.nextLevel,
           learned: skill.learned,
-          needs: (skill.learned ? skill.levelNeeds : skill.needs).map((n) => ({
-            ...n,
-            name: input.content.units.get(n.unit)!.name,
-          })),
-        },
-      ];
-    });
+          needs,
+        });
+      }
+    }
   }
-  return model;
+  return { ...model, atlas };
 }
 
 /** 正規カリキュラム、今日プラン、ロードマップを一つの表示契約へまとめる。 */

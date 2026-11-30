@@ -9,7 +9,8 @@ export type RoadmapPendingReason = 'due-review' | 'weak-prerequisite' | 'unseen-
 export type RoadmapCompletedReason = 'review' | 'diagnosis';
 
 export interface RoadmapNode {
-  mathSkills?: {
+  atlasUnit?: string;
+  unitSkills?: {
     name: string;
     id: string;
     growthLevel?: number;
@@ -67,7 +68,13 @@ export interface RoadmapTodayPlanView {
   allComplete: boolean;
 }
 
+export interface RoadmapAtlasProgress {
+  solved: Record<string, number>;
+  owned: Record<string, number>;
+}
+
 export interface RoadmapViewModel {
+  atlas?: RoadmapAtlasProgress;
   nodes: RoadmapNode[];
   todayPlan: RoadmapTodayPlanView;
 }

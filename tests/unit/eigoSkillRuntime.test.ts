@@ -1,8 +1,12 @@
+import { completeSkillGates } from './skillUnitFixtures';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import assignments from '../../content/eigo-skill-assignments.json';
 import { loadContent } from '../../src/core/content/loader';
-import { assignedSkillLevel, trainedAssignedSkill } from '../../src/core/progression/assignedSkillTraining';
+import {
+  assignedTrainingLevel,
+  trainedAssignedSkill,
+} from '../../src/core/progression/assignedSkillTraining';
 import { availableLoadoutSkills, setLoadoutSkill } from '../../src/core/progression/heroSkillLoadout';
 import { createNewGame } from '../../src/core/state/newGame';
 import { QuestionBank } from '../../src/questions/engine/bank';
@@ -23,6 +27,7 @@ describe('英語の技から実問題への経路', () => {
     expect(report.quarantined).toBe(0);
     expect(bank.size).toBe(Object.keys(table).length);
     const content = await loadContent(read);
+    const tested = new Set<string>();
     for (const [questionId, skillId] of Object.entries(table)) {
       const question = bank.get(questionId);
       expect(question, questionId).toBeDefined();
@@ -33,9 +38,10 @@ describe('英語の技から実問題への経路', () => {
         filterCandidates(bank, query).map((candidate) => candidate.id),
         questionId,
       ).toContain(questionId);
+      if (tested.has(skillId)) continue;
+      tested.add(skillId);
       const game = createNewGame({ name: 'ハル', grade: question!.grade }, 100);
-      const result = { questionId, score: 1, timeMs: 100, attempts: 1 };
-      recordLearningResult(game, question!, result, 1, 2, 'battle');
+      completeSkillGates(game, 'eigo', skillId);
       expect(game.player.skills, questionId).toContain(skillId);
       const available = availableLoadoutSkills(game.player.skills, [], content.skills, {});
       const category = skill!.costGauge === 0 ? 'normal' : 'charge';
@@ -46,7 +52,7 @@ describe('英語の技から実問題への経路', () => {
     }
   });
 
-  it('満点のみで習得し、英語の保存カウンターに応じて成長する', async () => {
+  it('同じ満点は一度だけ数え、指定単元のクリアで成長する', async () => {
     const content = await loadContent(read);
     const questionId = 'eigo.g3.greetings-preferences.0001';
     const question = (await read('questions/eigo/g3/greetings-preferences/set-001.json'))[0];
@@ -55,12 +61,10 @@ describe('英語の技から実問題への経路', () => {
     const game = createNewGame({ name: 'ハル', grade: 3 }, 100);
     const result = { questionId, score: 0.5, timeMs: 100, attempts: 1 };
     recordLearningResult(game, question, result, 1, 2, 'battle');
-    expect(game.player.skills).not.toContain(skillId);
-    for (let count = 1; count <= 8; count++) {
+    for (let count = 1; count <= 8; count++)
       recordLearningResult(game, question, { ...result, score: 1 }, 1, 2, 'battle');
-      expect(game.progress.counters[`eigo-training:${skillId}`]).toBe(count);
-      expect(assignedSkillLevel(count)).toBe(count < 2 ? 1 : count < 4 ? 2 : count < 8 ? 3 : 4);
-    }
+    expect(assignedTrainingLevel(skill, game.progress.counters)).toBe(1);
+    completeSkillGates(game, 'eigo', skillId, 4);
     expect(trainedAssignedSkill(skill, game.progress.counters).power).toBe(skill.power);
     expect(game.player.skills.filter((id) => id === skillId)).toHaveLength(1);
   });

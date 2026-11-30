@@ -1,11 +1,12 @@
 import { useState } from 'preact/hooks';
 import { availableRoadmapSubjects, ROADMAP_SUBJECT_ORDER } from '../../core/learning/subjectUnlocks';
-import type { RoadmapNode } from '../../shared/menuModel';
+import type { RoadmapAtlasProgress, RoadmapNode } from '../../shared/menuModel';
 import { t, tOpt } from '../i18n';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
 import { playSfx } from '../sfx';
 import { RoadmapGraph } from './RoadmapGraph';
+import { RoadmapAtlas } from './RoadmapAtlas';
 
 type RoadmapTerm = 'all' | 1 | 2 | 3;
 type RoadmapGrade = 'all' | 1 | 2 | 3 | 4 | 5 | 6;
@@ -36,16 +37,20 @@ function currentLearningGrade(nodes: RoadmapNode[]): number {
 export function RoadmapView({
   nodes,
   onSelect,
+  atlas,
   developerMode = false,
   initialUnitId,
 }: {
   nodes: RoadmapNode[];
+  atlas?: RoadmapAtlasProgress;
   onSelect: (unitId: string) => void;
   developerMode?: boolean;
   initialUnitId?: string;
 }) {
   const initialUnit = initialUnitId ? nodes.find((node) => node.id === initialUnitId) : undefined;
   const [subject, setSubject] = useState(initialUnit?.subject ?? 'all');
+  const [atlasSubject, setAtlasSubject] = useState<string | null>(null);
+  const [focusedUnit, setFocusedUnit] = useState(initialUnitId);
   const [grade, setGrade] = useState<RoadmapGrade>('all');
   const [term, setTerm] = useState<RoadmapTerm>('all');
   const [showTermNote, setShowTermNote] = useState(false);
@@ -95,6 +100,24 @@ export function RoadmapView({
   const recommendationSubject = recommendation
     ? (subjects.find(([key]) => key === recommendation.subject)?.[1] ?? recommendation.subjectLabel)
     : undefined;
+
+  if (atlas && atlasSubject) {
+    return (
+      <RoadmapAtlas
+        subject={atlasSubject}
+        availableNodes={availableNodes}
+        progress={atlas}
+        onClose={() => setAtlasSubject(null)}
+        onUnit={(node) => {
+          setGrade('all');
+          setTerm('all');
+          setSubject(node.subject);
+          setFocusedUnit(node.id);
+          setAtlasSubject(null);
+        }}
+      />
+    );
+  }
 
   return (
     <section
@@ -221,6 +244,22 @@ export function RoadmapView({
               </button>
             );
           })}
+          {atlas && (
+            <button
+              type="button"
+              class="nq-opt nq-roadmap-atlas-open"
+              onClick={() => {
+                playSfx('select');
+                setAtlasSubject(
+                  activeSubject === 'all'
+                    ? (recommendation?.subject ?? subjects[0]?.[0] ?? null)
+                    : activeSubject,
+                );
+              }}
+            >
+              <RubyLabel text={t('field.roadmapAtlas')} />
+            </button>
+          )}
           <span class="nq-roadmap-score" role="status" aria-live="polite">
             <RubyLabel text={t('field.roadmapProgress', { done: completed, total: progressNodes.length })} />
           </span>
@@ -296,7 +335,7 @@ export function RoadmapView({
           })}
         </div>
       ) : (
-        <RoadmapGraph nodes={graphNodes} onSelect={onSelect} initialSelectedId={initialUnitId} />
+        <RoadmapGraph nodes={graphNodes} onSelect={onSelect} initialSelectedId={focusedUnit} />
       )}
     </section>
   );
