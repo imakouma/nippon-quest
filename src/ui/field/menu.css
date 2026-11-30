@@ -77,16 +77,29 @@
   min-height: 48px;
   padding: 4px 16px;
 }
-.nq-dex-regions {
+.nq-dex-toolbar {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 8px;
 }
-.nq-dex-regions .nq-opt {
-  min-height: 32px;
-  padding: 2px 8px;
-  font-size: 12px;
-  white-space: nowrap;
+.nq-dex-region-select {
+  margin-inline-start: auto;
+  min-width: 0;
+  max-width: 45%;
+  width: 220px;
+  padding: 4px 10px;
+  border: 2px solid #687a91;
+  background: #1c283c;
+  color: #fff;
+  color-scheme: dark;
+  font: inherit;
+  font-size: 18px;
+  cursor: pointer;
+}
+.nq-dex-region-select:focus-visible {
+  outline: 2px solid var(--nq-yellow);
+  outline-offset: 2px;
 }
 .nq-menu-card {
   position: relative;
