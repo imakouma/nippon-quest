@@ -1,15 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { directionToTile } from '../../src/scenes/overworld/questDirection';
+import { directionToTile, guidanceMarker } from '../../src/scenes/overworld/questDirection';
 
-describe('directionToTile', () => {
-  it('points to the dominant screen direction', () => {
-    expect(directionToTile([5, 5], [9, 6])).toBe('right');
-    expect(directionToTile([5, 5], [4, 1])).toBe('up');
-    expect(directionToTile([5, 5], [2, 5])).toBe('left');
-    expect(directionToTile([5, 5], [5, 8])).toBe('down');
-  });
-  it('does not point anywhere when already at the target', () => {
+describe('目的地への方角', () => {
+  it('斜めを含む８方向を読み上げる', () => {
+    expect(directionToTile([5, 5], [9, 1])).toBe('upRight');
+    expect(directionToTile([5, 5], [1, 1])).toBe('upLeft');
+    expect(directionToTile([5, 5], [9, 9])).toBe('downRight');
+    expect(directionToTile([5, 5], [1, 9])).toBe('downLeft');
+    expect(directionToTile([5, 5], [5, 1])).toBe('up');
     expect(directionToTile([5, 5], [5, 5])).toBeNull();
+  });
+  it('同じ方向でも角度に応じて画面上の位置と矢印を変える', () => {
+    const shallow = guidanceMarker([0, 0], [8, -2])!;
+    const steep = guidanceMarker([0, 0], [8, -6])!;
+    const diagonal = guidanceMarker([0, 0], [4, -4])!;
+    expect(diagonal.angle).toBe(45);
+    expect(diagonal.x - 480).toBe(270 - diagonal.y);
+    expect(shallow.angle).not.toBe(steep.angle);
+    expect([shallow.x, shallow.y]).not.toEqual([steep.x, steep.y]);
+    expect(guidanceMarker([1, 1], [1, 1])).toBeNull();
   });
 });
 

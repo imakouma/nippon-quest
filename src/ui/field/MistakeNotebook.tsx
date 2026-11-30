@@ -205,7 +205,7 @@ export function MistakeNotebook(p: Props) {
     <div class="nq-wmap" onClick={p.onClose}>
       <div
         ref={dialog}
-        class={`nq-win nq-wmap-box nq-menu-box nqn ${element ?? 'mori'}${screen === 'subjects' ? ' nqn-door-screen' : ''}`}
+        class={`nq-win nq-wmap-box nq-menu-box nqn ${element ?? 'mori'}${screen === 'subjects' ? ' nqn-door-screen' : screen === 'home' ? ' nqn-home-screen' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={t('field.tabMistakes')}
@@ -228,6 +228,11 @@ export function MistakeNotebook(p: Props) {
                   : t('field.tabMistakes')
             }
           />
+          {screen === 'home' && (
+            <button type="button" onClick={back}>
+              <RubyLabel text={label('back')} />
+            </button>
+          )}
         </header>
         <main>
           {screen === 'home' && (
@@ -520,9 +525,11 @@ export function MistakeNotebook(p: Props) {
           )}
         </main>
         <footer>
-          <button onClick={back}>
-            <RubyLabel text={label(screen === 'subjects' ? 'backCompanion' : 'back')} />
-          </button>
+          {screen !== 'home' && (
+            <button type="button" onClick={back}>
+              <RubyLabel text={label(screen === 'subjects' ? 'backCompanion' : 'back')} />
+            </button>
+          )}
           {screen === 'home' && (
             <button onClick={() => setScreen('subjects')}>
               <RubyLabel text={label('chooseSubject')} />

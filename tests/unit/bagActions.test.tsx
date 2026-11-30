@@ -28,19 +28,20 @@ const thing = (key: string, kind: BagThing['kind'], inBag = false): BagThing => 
   art: null,
   cost: 1,
 });
-function setup() {
+function setup(message: string | null = null, extra: BagThing[] = []) {
   const onToggle = vi.fn(),
     onMove = vi.fn();
   act(() =>
     render(
       <BagOverlay
-        hero={thing('hero', 'hero', true)}
+        hero={{ ...thing('hero', 'hero', true), skills: [{ name: 'hero skill', gauge: 1, scan: false }] }}
         inBag={[{ ...thing('packed', 'item', true), action: 'pack' }]}
         outside={[
           thing('mon:one', 'monster'),
           thing('weapon', 'equip'),
           { ...thing('apple', 'item'), action: 'pack' },
           thing('material', 'item'),
+          ...extra,
         ]}
         cells={[
           { kind: 'empty', x: 0, y: 0 },
@@ -53,7 +54,7 @@ function setup() {
         capacity={4}
         over={false}
         nextLevel={null}
-        message={null}
+        message={message}
         onToggle={onToggle}
         onMove={onMove}
         onUse={vi.fn()}
@@ -68,6 +69,16 @@ function setup() {
   );
   return { onToggle, onMove };
 }
+it('別のアイテムを選ぶと前の操作メッセージが消え、新しい操作結果は表示される', () => {
+  setup('前の操作結果');
+  expect(root.querySelector('[role="status"]')?.textContent).toContain('前の操作結果');
+  click('[data-bag-key="weapon"]');
+  expect(root.querySelector('[role="status"]')).toBeNull();
+  click('[data-bag-key="apple"]');
+  expect(root.querySelector('[role="status"]')).toBeNull();
+  setup('新しい操作結果');
+  expect(root.querySelector('[role="status"]')?.textContent).toContain('新しい操作結果');
+});
 const click = (selector: string) => act(() => root.querySelector<HTMLButtonElement>(selector)!.click());
 const filter = (key: string) =>
   act(() =>
@@ -92,10 +103,80 @@ it('分類で隠れたものを選ばず、選択中のものが隠れたら主�
   filter('tool');
   expect(root.querySelector('.nq-party-info')?.textContent).toContain('apple');
   arrow('ArrowDown');
-  expect(root.querySelector('.nq-party-info')?.textContent).toContain('hero');
+  expect(root.querySelector('.nq-party-info')?.textContent).toContain('apple');
   filter('equip');
   arrow('ArrowUp');
   expect(root.querySelector('.nq-party-info')?.textContent).toContain('weapon');
+});
+it('４列の一覧を上下左右に移動し、端や欠けたマスでは移動しない', () => {
+  setup(
+    null,
+    ['five', 'six', 'seven'].map((key) => thing(key, 'equip')),
+  );
+  click('[data-bag-key="mon:one"]');
+  arrow('ArrowDown');
+  expect(root.querySelector('.nq-party-info')?.textContent).toContain('five');
+  arrow('ArrowRight');
+  expect(root.querySelector('.nq-party-info')?.textContent).toContain('six');
+  arrow('ArrowUp');
+  expect(root.querySelector('.nq-party-info')?.textContent).toContain('weapon');
+  click('[data-bag-key="material"]');
+  arrow('ArrowDown');
+  expect(root.querySelector('.nq-party-info')?.textContent).toContain('material');
+  arrow('ArrowRight');
+  expect(root.querySelector('.nq-party-info')?.textContent).toContain('material');
+  click('[data-bag-key="weapon"]');
+  arrow('ArrowUp');
+  expect(root.querySelector('.nq-party-info')?.textContent).toContain('packed');
+  arrow('ArrowDown');
+  expect(root.querySelector('.nq-party-info')?.textContent).toContain('mon:one');
+});
+it('分類後の表示順とフォーカス位置を使い、隠れたアイテムへ移動しない', () => {
+  setup(
+    null,
+    ['five', 'six', 'seven', 'eight'].map((key) => thing(key, 'equip')),
+  );
+  filter('equip');
+  click('[data-bag-key="weapon"]');
+  arrow('ArrowDown');
+  expect(root.querySelector('.nq-party-info')?.textContent).toContain('eight');
+  const five = root.querySelector<HTMLButtonElement>('[data-bag-key="five"]')!;
+  act(() => five.focus());
+  act(() => five.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })));
+  expect(root.querySelector('.nq-party-info')?.textContent).toContain('six');
+  act(() => five.focus());
+  act(() => five.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })));
+  expect(document.activeElement?.getAttribute('data-bag-key')).toBe('six');
+});
+it('主人公の詳細に技一覧や星を表示しない', () => {
+  setup();
+  expect(root.querySelector('.nq-party-info')?.textContent).not.toContain('hero skill');
+  expect(root.querySelector('.nq-party-skills')).toBeNull();
+});
+it('Zキーはフォーカス中のアイテムを操作し、別のアイテムを操作しない', () => {
+  const { onToggle } = setup();
+  click('[data-bag-key="weapon"]');
+  const apple = root.querySelector<HTMLButtonElement>('[data-bag-key="apple"]')!;
+  act(() => apple.focus());
+  act(() => apple.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', bubbles: true })));
+  expect(onToggle).toHaveBeenCalledWith('apple');
+  expect(onToggle).not.toHaveBeenCalledWith('weapon');
+});
+it('アイテム以外のボタンにフォーカスしたZキーで、選択中のアイテムを操作しない', () => {
+  const { onToggle } = setup();
+  click('[data-bag-key="weapon"]');
+  const filterButton = root.querySelector<HTMLButtonElement>('.nq-bag-filters button')!;
+  act(() => filterButton.focus());
+  act(() => filterButton.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', bubbles: true })));
+  expect(onToggle).not.toHaveBeenCalled();
+});
+it('フォーカス中の使用できないアイテムをZキーで操作しない', () => {
+  const { onToggle } = setup();
+  click('[data-bag-key="weapon"]');
+  const material = root.querySelector<HTMLButtonElement>('[data-bag-key="material"]')!;
+  act(() => material.focus());
+  act(() => material.dispatchEvent(new KeyboardEvent('keydown', { key: 'Z', bubbles: true })));
+  expect(onToggle).not.toHaveBeenCalled();
 });
 it('選び直しても詳細が残り、入れるボタンから道具を追加できる', () => {
   const { onToggle } = setup();

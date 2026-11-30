@@ -11,7 +11,7 @@
 
 .nq-hero-skill-editor {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr) minmax(0, 1.5fr);
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1.57fr) minmax(0, 1.4fr);
   flex: 1;
   min-height: 0;
   gap: 12px;
@@ -221,6 +221,12 @@
 #ui-layer .nq-hero-skill-actions button {
   font-size: 15px;
   line-height: 1.1;
+}
+
+.nq-hero-skill-actions button + button {
+  flex: 0 0 auto;
+  width: auto;
+  white-space: nowrap;
 }
 
 .nq-hero-skill-actions button:disabled {

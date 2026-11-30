@@ -136,7 +136,7 @@ import {
 } from './overworld/mapModels';
 import { buildRuntimeRoadmapViewModel } from './overworld/roadmap';
 import { runRoadmapPractice } from './overworld/roadmapPractice';
-import { buildMenuView, menuTabs, motifKindLabelKey } from './overworld/menuEntries';
+import { adjacencyBonusText, buildMenuView, menuTabs, motifKindLabelKey } from './overworld/menuEntries';
 import { missionRows, shopRows, smithRows } from './overworld/townMenuViews';
 import { presentTownMenu, type TownMenuAction, type TownMenuViewFactory } from './overworld/townMenuFlow';
 import { openBarberFlow } from './overworld/barberFlow';
@@ -2985,7 +2985,7 @@ export class OverworldScene extends Phaser.Scene {
     const heroC = partyFromGameState(gs, c).hero;
     const heroGrowth = bagItems.heroLevelCapBagThing(gs, level, c, [
       ...gs.progress.titles.map((title) => t('field.bagOwnedTitle', { title })),
-      ...adjacencyBonus(gs, ctx, gs.player.baseStats).labels,
+      ...adjacencyBonus(gs, ctx, gs.player.baseStats).labels.map(adjacencyBonusText),
     ]);
     const hero: BagThing = {
       key: 'hero',
@@ -3001,6 +3001,12 @@ export class OverworldScene extends Phaser.Scene {
       level,
       ...heroGrowth,
       stats: heroC.stats,
+      hp: gs.player.hp,
+      experience: {
+        current: Math.max(0, gs.player.xp - (c.xp.hero[level - 1] ?? 0)),
+        total: Math.max(0, (c.xp.hero[level] ?? c.xp.hero[level - 1] ?? 0) - (c.xp.hero[level - 1] ?? 0)),
+        capped: level >= gs.player.levelCap,
+      },
       skills: skills(heroC.skills),
     };
     const bagUids = bagMonsterUids(gs);

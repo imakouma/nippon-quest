@@ -1564,28 +1564,9 @@
   image-rendering: pixelated;
 }
 .nq-quest-arrow {
+  display: inline-block;
   color: #ffe074;
   font-size: 18px;
-}
-.nq-quest-direction-up {
-  top: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-}
-.nq-quest-direction-down {
-  bottom: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-}
-.nq-quest-direction-left {
-  left: 16px;
-  top: 50%;
-  transform: translateY(-50%);
-}
-.nq-quest-direction-right {
-  right: 16px;
-  top: 50%;
-  transform: translateY(-50%);
 }
 .nq-quest-direction-map {
   left: 196px;
