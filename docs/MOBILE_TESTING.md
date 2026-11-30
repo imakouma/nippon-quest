@@ -17,7 +17,7 @@ pnpm test:e2e:mobile
 pnpm exec playwright test --config tests/e2e/playwright.mobile.config.ts game-mobile.spec.ts
 ```
 
-`E2E_USE_DEV_SERVER=1` を指定すると開発サーバーで確認できる。公開版に近い確認には省略し、設定が起動するビルド済みプレビューを使う。ポートが使用中なら `E2E_PORT=4175` 以降の空き番号を指定する。正規の 4174 は使わない。
+`E2E_USE_DEV_SERVER=1` を指定すると開発サーバーで確認できる。新しい checkout では先に `pnpm gen:manifest` を実行する。公開版に近い確認には省略し、設定が起動するビルド済みプレビューを使う。ポートが使用中なら `E2E_PORT=4175` 以降の空き番号を指定する。正規の 4174 は使わない。
 
 ## 変更ごとの追加検証
 
