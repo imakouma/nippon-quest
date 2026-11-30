@@ -144,6 +144,37 @@ describe('地図表示モデル', () => {
     expect(view?.hero).toEqual([0.875, 0.75]);
   });
 
+  it('移動中は地形の表示結果を再利用し、開放状態が変われば更新する', async () => {
+    const c = await content();
+    const area = c.areas.get('aomori')!;
+    const data = JSON.parse(
+      readFileSync(new URL('../../public/worldmap.json', import.meta.url), 'utf8'),
+    ) as WorldMapData;
+    const base = {
+      key: 'aomori-field',
+      width: 2,
+      height: 1,
+      tiles: [1, 1],
+      land: [0, 0, 1, 0] as [number, number, number, number],
+      regions: { ids: area.regions.map((region) => region.id), rows: ['ab'] },
+    };
+    const input = {
+      data,
+      areaId: 'aomori',
+      visited: new Set(['aomori']),
+      base,
+      area,
+      game: game(),
+      heroOnBase: [0, 0] as [number, number],
+    };
+    const first = regionMiniMapView(input)!;
+    const moved = regionMiniMapView({ ...input, heroOnBase: [1, 0] })!;
+    expect(moved.detail?.tiles).toBe(first.detail?.tiles);
+    expect(moved.hero).not.toEqual(first.hero);
+    const revealed = regionMiniMapView({ ...input, revealAll: true })!;
+    expect(revealed.detail?.tiles).not.toBe(first.detail?.tiles);
+  });
+
   it('全国地図に島の進行と県のロック状態を出す', async () => {
     const c = await content();
     const data = JSON.parse(

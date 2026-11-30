@@ -101,6 +101,11 @@ export function mapBaseFromTiled<T extends MapObject>(
   };
 }
 
+const visibleRegionCache = new WeakMap<
+  MapBaseDetail,
+  { tiles: readonly number[]; signature: string; hidden: (x: number, y: number) => boolean }
+>();
+
 function visibleRegionTiles(
   base: MapBaseDetail,
   area: Area | undefined,
@@ -114,6 +119,9 @@ function visibleRegionTiles(
     for (const gate of area.regionGates)
       if (regionBossDefeated(game?.progress, area.id, gate.openedBy))
         gate.between.forEach((id) => open.add(id));
+  const signature = [...open].sort().join(',');
+  const cached = visibleRegionCache.get(base);
+  if (cached?.signature === signature) return cached;
   const idAt = (x: number, y: number) => {
     const cell = grid.rows[y]?.[x];
     return cell && cell !== '.' ? (grid.ids[cell.charCodeAt(0) - 97] ?? null) : null;
@@ -127,13 +135,15 @@ function visibleRegionTiles(
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (idAt(x + dx, y + dy)) return true;
     return false;
   };
-  return {
+  const result = {
     tiles: base.tiles.map((tile, index) =>
       regionMapTile(tile, hidden(index % base.width, Math.floor(index / base.width))),
     ),
-    signature: [...open].sort().join(','),
+    signature,
     hidden,
   };
+  visibleRegionCache.set(base, result);
+  return result;
 }
 
 /** ワープ先。画面に表示する値と、Scene が移動に使う値をまとめる。 */
