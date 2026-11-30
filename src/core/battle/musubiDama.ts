@@ -1,4 +1,4 @@
-import { KIZUNA_MUSUBI_DAMA_ID } from '../../shared/musubiDama';
+import { KIZUNA_MUSUBI_DAMA_ID, KIWAMI_MUSUBI_DAMA_ID } from '../../shared/musubiDama';
 const SPEED_BONUS_MAX = 0.4;
 const SPEED_BONUS_WINDOW_MS = 15_000;
 
@@ -32,7 +32,7 @@ export function canUseMusubiDama(input: { isBoss: boolean; hp: number; recruitRa
 }
 
 export function musubiDamaMultiplier(itemId: string): number {
-  return itemId === KIZUNA_MUSUBI_DAMA_ID ? 1.5 : 1;
+  return itemId === KIWAMI_MUSUBI_DAMA_ID ? 2 : itemId === KIZUNA_MUSUBI_DAMA_ID ? 1.5 : 1;
 }
 
 /** 弱らせ方・正解度・速さのすべてが報われる、むすび玉専用の成功率。 */
@@ -43,7 +43,10 @@ export function musubiDamaChance(input: MusubiDamaAttempt): number {
   const timeScale = Number.isFinite(input.timeLimitScale) ? Math.max(0.1, input.timeLimitScale) : 1;
   const elapsed = Math.max(0, Number.isFinite(input.timeMs) ? input.timeMs : SPEED_BONUS_WINDOW_MS);
   const speedRatio = 1 - Math.min(1, elapsed / (SPEED_BONUS_WINDOW_MS * timeScale));
-  return clamp01(hpChance * score * (1 + SPEED_BONUS_MAX * speedRatio) * (input.multiplier ?? 1));
+  return Math.min(
+    0.9,
+    clamp01(hpChance * score * (1 + SPEED_BONUS_MAX * speedRatio) * (input.multiplier ?? 1)),
+  );
 }
 import type { Item, Monster } from '../content/schemas';
 import type { Rng } from '../rng';

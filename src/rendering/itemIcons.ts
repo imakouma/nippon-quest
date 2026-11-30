@@ -1007,6 +1007,7 @@ const LACQUER: Readonly<Record<string, Pal>> = {
 /** id（県の名前を のぞいた部分）→ かたち と 色。上から順に くらべる */
 const RULES: readonly [RegExp, ItemShape, Pal | ((id: string) => Pal)][] = [
   [/^kizuna-musubi-dama$/, 'musubiBall', pal(NQ.gold, NQ.brown, NQ.white)],
+  [/^kiwami-musubi-dama$/, 'musubiBall', pal(NQ.azure, NQ.ink, NQ.gold)],
   // しんかの どうぐ（ほかの きまりに たまたま当たらないよう いちばん先に：比内地鶏の「hina」・なりごまの しる「ushi」など）
   [/hinaijidori|dashi$/, 'soupBowl', pal(NQ.cream, NQ.brick, NQ.amber)],
   [/narigoma|shirushi/, 'koma', pal(NQ.sand)],
