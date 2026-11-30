@@ -1,6 +1,8 @@
+import evolutionReferences from '../../../assets/sprites/animations/batch-01/evolution-references.json';
 import type { ContentIndex } from '../../core/content/loader';
 import type { Area, Item, Monster, Motif } from '../../core/content/schemas';
 import type { GameState } from '../../core/state/schema';
+import { STORY_COMPANION_IDS } from '../../core/progression/storyCompanion';
 import { specialtyKnown } from '../../core/progression/specialty';
 import { GEOGRAPHIC_AREA_ORDER } from './geography';
 
@@ -39,16 +41,52 @@ export function specialtyCatalog(
 }
 
 /** 発見状況を含むモンスター図鑑の表示元データ。 */
+export const plannedEvolutionForms = new Map<string, { id: string; path: string }[]>();
+for (const { id, path } of evolutionReferences) {
+  const starter = id.replace(/-stage-[23]$/, '');
+  const forms = plannedEvolutionForms.get(starter) ?? [];
+  forms.push({ id, path });
+  plannedEvolutionForms.set(starter, forms);
+}
+
 export function monsterCatalog(
   content: ContentIndex,
   game: GameState,
   revealAll: boolean,
-): Array<{ m: Monster; known: boolean }> {
+): Array<{ m: Monster; known: boolean; referencePath?: string }> {
   const order = geographicAreaOrder(content);
   const areaRanks = new Map(order.map((areaId, index) => [areaId, index]));
   const rank = (monster: Monster) => areaRanks.get(monster.area) ?? order.length;
   const seen = new Set([...game.dex.monsters, ...game.party.owned.map((owned) => owned.monsterId)]);
-  return [...content.monsters.values()]
-    .sort((a, b) => rank(a) - rank(b) || Number(a.isBoss) - Number(b.isBoss))
-    .map((monster) => ({ m: monster, known: revealAll || seen.has(monster.id) }));
+  const monsters = [...content.monsters.values()].sort(
+    (a, b) => rank(a) - rank(b) || Number(a.isBoss) - Number(b.isBoss),
+  );
+  const evolutionTargets = new Set(monsters.flatMap((monster) => monster.evolution?.to ?? []));
+  const ordered = new Map<string, Monster>();
+  const appendFamily = (start: Monster) => {
+    let monster: Monster | undefined = start;
+    while (monster && !ordered.has(monster.id)) {
+      ordered.set(monster.id, monster);
+      monster = monster.evolution ? content.monsters.get(monster.evolution.to) : undefined;
+    }
+  };
+  // 御三家は火・水・木の順に、進化形も含めて図鑑の先頭に並べる。
+  for (const id of STORY_COMPANION_IDS) {
+    const starter = content.monsters.get(id);
+    if (starter) appendFamily(starter);
+  }
+  for (const monster of monsters) {
+    if (!evolutionTargets.has(monster.id)) appendFamily(monster);
+  }
+  for (const monster of monsters) appendFamily(monster);
+  return [...ordered.values()].flatMap((monster) => [
+    { m: monster, known: revealAll || seen.has(monster.id) },
+    ...(plannedEvolutionForms.get(monster.id) ?? [])
+      .filter(({ id }) => !content.monsters.has(id))
+      .map(({ id, path }) => ({
+        m: { ...monster, id },
+        known: false,
+        referencePath: path,
+      })),
+  ]);
 }
