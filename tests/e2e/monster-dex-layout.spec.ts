@@ -34,14 +34,32 @@ for (const tab of ['マナビモノ', 'とくさん']) {
     const detail = page.locator('.nq-dex-info');
     await expect(detail).toHaveCount(0);
     await owned.click();
-    await expect(detail.locator('.nq-party-name')).not.toHaveText('？？？');
+    const monster = tab === 'マナビモノ';
+    await expect(detail.locator(monster ? '.nq-dex-travel-name' : '.nq-party-name')).not.toHaveText('？？？');
     const panelBox = await detail.boundingBox();
     const gridBox = await grid.boundingBox();
     expect(panelBox!.x).toBeGreaterThanOrEqual(gridBox!.x + gridBox!.width);
-    const headingBox = await detail.locator('.nq-party-head').boundingBox();
-    const linesBox = await detail.locator('.nq-town-lines').boundingBox();
-    expect(linesBox!.y).toBeGreaterThanOrEqual(headingBox!.y + headingBox!.height - 1);
-    const memoBox = await detail.locator('.nq-party-blurb').boundingBox();
+    const memo = detail.locator(monster ? '.nq-dex-travel-memo' : '.nq-party-blurb');
+    if (monster) {
+      await expect(detail.locator('canvas')).toBeVisible();
+      const forms = detail.locator('.nq-dex-travel-family button');
+      await expect(forms).toHaveCount(3);
+      const knownNumber = Number(
+        (await detail.locator('.nq-dex-record-head span').first().textContent())?.slice(3),
+      );
+      await forms.nth(1).click();
+      await expect(detail.locator('.nq-dex-record-head')).toContainText(
+        `No.${String(knownNumber + 1).padStart(3, '0')}`,
+      );
+      await expect(detail.locator('.nq-dex-travel-art')).toHaveClass(/nq-menu-unknown-art/);
+      await expect(memo.locator('p')).toHaveText('？');
+      await forms.first().click();
+    } else {
+      const headingBox = await detail.locator('.nq-party-head').boundingBox();
+      const linesBox = await detail.locator('.nq-town-lines').boundingBox();
+      expect(linesBox!.y).toBeGreaterThanOrEqual(headingBox!.y + headingBox!.height - 1);
+    }
+    const memoBox = await memo.boundingBox();
     expect(memoBox!.y + memoBox!.height).toBeLessThanOrEqual(panelBox!.y + panelBox!.height);
     await page.screenshot({ path: info.outputPath(`dex-${tab}-record.png`) });
     await owned.click();

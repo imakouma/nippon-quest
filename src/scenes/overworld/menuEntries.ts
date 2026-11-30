@@ -1,3 +1,5 @@
+import weights from '../../../content/character-weights.json';
+import { resolveCharacterBodySize } from '../../core/content/characterBodySizes';
 import type { ContentIndex } from '../../core/content/loader';
 import type { Item, Monster, Motif } from '../../core/content/schemas';
 import { canUse, EQUIP_SLOTS, equipSetProgress, isEquip } from '../../core/progression/inventory';
@@ -7,8 +9,9 @@ import type { GameState } from '../../core/state/schema';
 import type { QuestionBank } from '../../questions/engine';
 import type { MenuEntry, MenuHomeKey, MenuTab } from '../../shared/menuModel';
 import { t } from '../../ui/i18n';
+import { existingAssetUrl } from '../../rendering/assetCatalog';
 import { itemIconUrl } from '../../rendering/itemIcons';
-import { monsterCatalog, specialtyCatalog } from './catalogs';
+import { monsterCatalog, plannedEvolutionForms, specialtyCatalog } from './catalogs';
 import { dexRegionOf } from './geography';
 
 type HeroStats = {
@@ -279,31 +282,57 @@ export function buildMenuView(input: MenuViewInput): MenuView {
   if (tab === 'monsters') {
     const owned = new Set(game.party.owned.map((entry) => entry.monsterId));
     const monsters = monsterCatalog(content, game, input.revealAll);
-    const entries = monsters.map(({ m, known }, index): MenuEntry => {
-      const area = t('field.dexArea', { area: areaName(m.area) });
+    const parents = new Map(
+      monsters.flatMap(({ m }) => (m.evolution ? [[m.evolution.to, m.id] as const] : [])),
+    );
+    const families = new Map<string, string[]>();
+    for (const { m, referencePath } of monsters) {
+      if (referencePath || families.has(m.id) || parents.has(m.id)) continue;
+      const family = [m.id];
+      let next = m.evolution?.to;
+      while (next && content.monsters.has(next) && !family.includes(next)) {
+        family.push(next);
+        next = content.monsters.get(next)?.evolution?.to;
+      }
+      for (const form of plannedEvolutionForms.get(m.id) ?? []) {
+        if (!content.monsters.has(form.id)) family.push(form.id);
+      }
+      for (const id of family) families.set(id, family);
+    }
+    const entries = monsters.map(({ m, known, referencePath }, index): MenuEntry => {
       const region = dexRegionOf(m.area);
+      const height = resolveCharacterBodySize(m.id)?.heightCm;
+      const weight = (weights as Readonly<Record<string, number>>)[m.id];
+      const facts = [
+        { label: t('field.dexAreaLabel'), value: areaName(m.area) },
+        {
+          label: t('field.dexHeightLabel'),
+          value: height ? t('field.dexHeightValue', { n: height }) : unknown,
+        },
+        {
+          label: t('field.dexWeightLabel'),
+          value: weight ? t('field.dexWeightValue', { n: weight }) : unknown,
+        },
+        { label: t('field.dexInitialCapLabel'), value: `Lv${m.initialLevelCap}` },
+        { label: t('field.dexMaximumCapLabel'), value: `Lv${content.settings.levelCaps.monsterMaximum}` },
+      ];
       return {
         key: m.id,
         name: known ? m.name : unknown,
         group: region.id,
         groupLabel: t(region.nameKey),
-        getIcon: () => input.monsterArt(m),
+        getIcon: referencePath ? undefined : () => input.monsterArt(m),
         bagSize: monsterSize(m.id, content.monsters),
         known,
         right: t('field.dexNo', { n: String(index + 1).padStart(3, '0') }),
-        detailIndex: `${index + 1}/${monsters.length}`,
         tag: owned.has(m.id) ? t('field.dexOwned') : undefined,
-        sub: known ? t(`elements.${m.element}`) : undefined,
-        lines: known
-          ? [
-              area,
-              m.weakness
-                ? t('field.dexWeak', { el: t(`elements.${m.weakness}`) })
-                : t('battle.weaknessUnknown'),
-              t('field.dexInitialLevelCap', { n: m.initialLevelCap }),
-              t('field.dexMaximumLevelCap', { n: content.settings.levelCaps.monsterMaximum }),
-            ]
-          : [area, t('field.dexNotSeen')],
+        monsterRecord: {
+          element: m.element,
+          facts: known ? facts : facts.map(({ label }) => ({ label, value: '？' })),
+          family: families.get(m.id) ?? [],
+          referenceSheet: referencePath && existingAssetUrl(referencePath),
+        },
+        lines: [],
         blurb: known ? m.dexBlurb : undefined,
         action: null,
       };
