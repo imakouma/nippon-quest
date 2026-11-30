@@ -470,9 +470,13 @@
     "journalSections": "ちずの きりかえ",
     "journalMain": "ぼうけんの もくひょう",
     "journalReport": "町[まち]で ほうこくしよう",
+    "journalTrack": "この もくひょうを おう",
+    "journalTracking": "えらびちゅう",
+    "journalActive": "いまの もくひょう",
+    "journalCompleted": "たっせいずみ",
     "journalEmpty": "いまの 土地[とち]で みられる もくひょうは ないよ。",
     "journalPick": "もくひょうを えらぶと ちずに しるしを つけるよ。",
-    "journalMarked": "ちずに ★を つけたよ。",
+    "journalMarked": "ちずに ばしょを しめしているよ。",
     "journalNoLocation": "ばしょが きまっていない もくひょうだよ。",
     "michiruGuide": {
       "wake": {

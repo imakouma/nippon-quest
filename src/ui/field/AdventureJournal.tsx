@@ -1,6 +1,7 @@
 import type { AdventureGoal } from '../../shared/adventureJournal';
 import { t } from '../i18n';
 import { RubyLabel } from '../RubyLabel';
+import { JournalIcon } from './JournalIcon';
 
 export function AdventureJournal({
   goals,
@@ -14,7 +15,7 @@ export function AdventureJournal({
   if (!goals.length)
     return (
       <div class="nq-amap-empty" role="status">
-        {t('field.journalEmpty')}
+        <RubyLabel text={t('field.journalEmpty')} />
       </div>
     );
   return (
@@ -27,7 +28,9 @@ export function AdventureJournal({
             aria-pressed={entry.id === selected}
             onClick={() => onSelect(entry.id)}
           >
-            <span aria-hidden="true">★</span>
+            <span class={`nq-journal-icon nq-journal-icon-${entry.kind}`} aria-hidden="true">
+              <JournalIcon kind={entry.kind} />
+            </span>
             <span>
               <RubyLabel text={entry.title} />
               <small>

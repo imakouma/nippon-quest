@@ -6,7 +6,7 @@ import type { AreaMapView } from '../../src/ui/field/AreaMap';
 import { content } from './helpers';
 
 describe('ぼうけんの てちょう', () => {
-  it('見えている目的だけに地図上の位置を付け、完了した依頼は除く', async () => {
+  it('見えている目的の位置と、報告後の依頼の完了状態を記録する', async () => {
     const c = await content();
     const area = c.areas.get('aomori')!;
     const base = createNewGame({ name: 'ハル', grade: 1 });
@@ -27,7 +27,7 @@ describe('ぼうけんの てちょう', () => {
     const build = (game: typeof base) =>
       adventureGoals({ map, area, game, monsters: c.monsters, items: c.items, text: (key) => key });
     expect(build(accepted).map((goal) => [goal.id, goal.at])).toEqual([
-      ['region-boss', [2, 3]],
+      ['region-boss:2:3', [2, 3]],
       ['area-dungeon', [4, 5]],
       [area.missions[0]!.id, null],
     ]);
@@ -35,7 +35,10 @@ describe('ぼうけんの てちょう', () => {
     expect(build(accepted).at(-1)?.at).toEqual([6, 7]);
     accepted.progress.missions[area.missions[0]!.id]!.status = 'done';
     accepted.progress.areaSigns.push('aomori');
-    expect(build(accepted).map((goal) => goal.id)).toEqual(['region-boss']);
+    expect(build(accepted).map((goal) => [goal.id, goal.completed])).toEqual([
+      ['region-boss:2:3', false],
+      [area.missions[0]!.id, true],
+    ]);
   });
 
   it('手帳を開き直したとき選択を復元し、存在しない目的は解除する', async () => {
@@ -54,8 +57,8 @@ describe('ぼうけんの てちょう', () => {
     const data = new Map<string, unknown>();
     const props = () => journalMapProps(map, area, game, c, data);
     expect(props().selectedGoalId).toBeNull();
-    props().onSelectGoal('region-boss');
-    expect(props().selectedGoalId).toBe('region-boss');
+    props().onSelectGoal('region-boss:2:3');
+    expect(props().selectedGoalId).toBe('region-boss:2:3');
     map.marks = [];
     expect(props().selectedGoalId).toBeNull();
   });

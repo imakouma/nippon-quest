@@ -17,10 +17,11 @@ export function adventureGoals(input: {
 }): AdventureGoal[] {
   const { map, area, game, text } = input;
   const goals: AdventureGoal[] = [];
-  const boss = map.marks.find((mark) => mark.kind === 'boss');
-  if (boss)
+  for (const boss of map.marks.filter((mark) => mark.kind === 'boss'))
     goals.push({
-      id: 'region-boss',
+      id: `region-boss:${boss.x}:${boss.y}`,
+      kind: 'boss',
+      completed: false,
       title: text('field.questDirection.regionBoss'),
       detail: text('field.journalMain'),
       at: [boss.x, boss.y],
@@ -29,6 +30,8 @@ export function adventureGoals(input: {
   if (dungeon && !game.progress.areaSigns.includes(area.id))
     goals.push({
       id: 'area-dungeon',
+      kind: 'dungeon',
+      completed: false,
       title: text('field.questDirection.dungeon'),
       detail: text('field.journalMain'),
       at: [dungeon.x, dungeon.y],
@@ -40,10 +43,16 @@ export function adventureGoals(input: {
   });
   for (const mission of missions) {
     const status = missionStatus(game, mission);
-    if (status !== 'accepted' && status !== 'ready') continue;
+    if (status !== 'accepted' && status !== 'ready' && status !== 'done') continue;
     const progress = missionProgress(game, mission);
     goals.push({
       id: mission.id,
+      kind: mission.condition.startsWith('collect:')
+        ? 'collect'
+        : mission.condition.startsWith('defeat:')
+          ? 'defeat'
+          : 'other',
+      completed: status === 'done',
       title: mission.title,
       detail:
         status === 'ready'
@@ -70,7 +79,9 @@ export function journalMapProps(
   return {
     goals,
     selectedGoalId:
-      selected && selected.areaId === area?.id && goals.some((goal) => goal.id === selected.id)
+      selected &&
+      selected.areaId === area?.id &&
+      goals.some((goal) => goal.id === selected.id && !goal.completed)
         ? selected.id
         : null,
     onSelectGoal: (id: string) => {
