@@ -18,8 +18,7 @@ test('旅立ち前に見た目を選び、物語の中で名前を決められ�
   for (const labels of [
     ['かみがた 2', 'かみ 2'],
     ['めの かたち 2', 'めの いろ 2'],
-    ['かおの かたち 2'],
-    ['はだ 2'],
+    ['かおの かたち 2', 'はだ 2'],
     ['ふく 2'],
   ]) {
     for (const label of labels) {
@@ -29,7 +28,6 @@ test('旅立ち前に見た目を選び、物語の中で名前を決められ�
     }
     if (await next.isEnabled()) await next.click();
   }
-  await back.click();
   await back.click();
   await expect(setup.getByRole('button', { name: 'かおの かたち 2', exact: true })).toHaveAttribute(
     'aria-pressed',
