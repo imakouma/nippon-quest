@@ -139,7 +139,7 @@ export function BagDetails({
             <section class="nq-bag-hero-stats" aria-label={displayText(t('field.bagHeroStats'))}>
               <RubyLabel text={t('field.bagHeroStats')} class="nq-bag-hero-heading" as="p" />
               <div class="nq-bag-hero-stat-grid">
-                {STATS.slice(2).map(([key, label], i) => (
+                {STATS.slice(1).map(([key, label], i) => (
                   <div class={`nq-bag-hero-stat ${i < 2 ? 'attack' : i < 4 ? 'defense' : 'other'}`} key={key}>
                     <span>{stripRuby(t(label))}</span>
                     <strong>{Math.round(m.stats![key])}</strong>
