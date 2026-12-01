@@ -110,6 +110,7 @@ test('技のバトル効果を習得前とレベルアップ後で見分け、�
     await expect(icon).toBeVisible();
     await expect.poll(() => icon.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
     await expect(ability).not.toContainText(/ぞくせい|よくきく|2\s*倍|×\s*2/);
+    await expect(panel).not.toContainText('ゲージをためる', { useInnerText: true });
     await expect(values.locator('dt')).toHaveText(['いりょく', 'めいちゅう', resourceLabel]);
     const row = (await values.boundingBox())!;
     const image = (await icon.boundingBox())!;
@@ -133,7 +134,6 @@ test('技のバトル効果を習得前とレベルアップ後で見分け、�
     }
   }
   await expectStatsRow('MP');
-  await expect(ability.locator('.ability-gauge')).toHaveText('算数のゲージをためる');
   const fitsPanel = () =>
     ability.evaluate((box) => {
       const aside = box.closest('aside')!;
@@ -169,7 +169,6 @@ test('技のバトル効果を習得前とレベルアップ後で見分け、�
   await expect(ability.locator('.ability-kind')).toHaveText('チャージ技');
   await expect(stats).toHaveText(['27', '88%', '50']);
   await expectStatsRow('消費ゲージ');
-  await expect(ability.locator('.ability-gauge')).toHaveCount(0);
   expect(await fitsPanel()).toBe(true);
   await page.screenshot({ path: info.outputPath('unlearned-skill-effect.png') });
   await panel.locator('.requirement-left').first().tap();
