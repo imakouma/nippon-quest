@@ -1,0 +1,35 @@
+import type Phaser from 'phaser';
+import { HERO_DETAIL } from '../../rendering/heroHighDetail';
+import { HERO_FEET_ORIGIN_Y, walkFrame, type Dir } from '../../rendering/characters';
+import { PlayerLocomotionController } from './playerLocomotionController';
+
+/** フィールドの主人公と移動表示を作る。 */
+export function createHeroActor(
+  scene: Phaser.Scene,
+  tile: [number, number],
+  texture: string,
+  facing: Dir,
+  elevation: (x: number, y: number) => number,
+) {
+  const x = tile[0] * 16 + 8;
+  const y = tile[1] * 16 + 8;
+  const shadow = scene.add
+    .image(x, y + 6, 'fld.shadow')
+    .setAlpha(0.3)
+    .setDepth(1);
+  const player = scene.add
+    .sprite(x, y, texture, walkFrame(facing, 1))
+    .setOrigin(0.5, HERO_FEET_ORIGIN_Y)
+    .setScale(1 / HERO_DETAIL);
+  player.setDepth(y);
+  const locomotion = new PlayerLocomotionController(
+    player,
+    shadow,
+    16,
+    facing,
+    { x: tile[0], y: tile[1] },
+    texture,
+    elevation,
+  );
+  return { player, shadow, locomotion };
+}
