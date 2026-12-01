@@ -142,10 +142,14 @@ it('分類後の表示順とフォーカス位置を使い、隠れたアイテ�
   expect(root.querySelector('.nq-party-info')?.textContent).toContain('eight');
   const five = root.querySelector<HTMLButtonElement>('[data-bag-key="five"]')!;
   act(() => five.focus());
-  act(() => five.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })));
+  act(() => {
+    five.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+  });
   expect(root.querySelector('.nq-party-info')?.textContent).toContain('six');
   act(() => five.focus());
-  act(() => five.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })));
+  act(() => {
+    five.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+  });
   expect(document.activeElement?.getAttribute('data-bag-key')).toBe('six');
 });
 it('主人公の詳細に技一覧や星を表示しない', () => {
@@ -158,7 +162,9 @@ it('Zキーはフォーカス中のアイテムを操作し、別のアイテム
   click('[data-bag-key="weapon"]');
   const apple = root.querySelector<HTMLButtonElement>('[data-bag-key="apple"]')!;
   act(() => apple.focus());
-  act(() => apple.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', bubbles: true })));
+  act(() => {
+    apple.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', bubbles: true }));
+  });
   expect(onToggle).toHaveBeenCalledWith('apple');
   expect(onToggle).not.toHaveBeenCalledWith('weapon');
 });
@@ -167,7 +173,9 @@ it('アイテム以外のボタンにフォーカスしたZキーで、選択中
   click('[data-bag-key="weapon"]');
   const filterButton = root.querySelector<HTMLButtonElement>('.nq-bag-filters button')!;
   act(() => filterButton.focus());
-  act(() => filterButton.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', bubbles: true })));
+  act(() => {
+    filterButton.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', bubbles: true }));
+  });
   expect(onToggle).not.toHaveBeenCalled();
 });
 it('フォーカス中の使用できないアイテムをZキーで操作しない', () => {
@@ -175,7 +183,9 @@ it('フォーカス中の使用できないアイテムをZキーで操作しな
   click('[data-bag-key="weapon"]');
   const material = root.querySelector<HTMLButtonElement>('[data-bag-key="material"]')!;
   act(() => material.focus());
-  act(() => material.dispatchEvent(new KeyboardEvent('keydown', { key: 'Z', bubbles: true })));
+  act(() => {
+    material.dispatchEvent(new KeyboardEvent('keydown', { key: 'Z', bubbles: true }));
+  });
   expect(onToggle).not.toHaveBeenCalled();
 });
 it('選び直しても詳細が残り、入れるボタンから道具を追加できる', () => {

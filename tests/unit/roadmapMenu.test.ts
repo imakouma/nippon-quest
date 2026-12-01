@@ -236,7 +236,6 @@ async function showRoadmap(
   developerMode = false,
   options: {
     container?: HTMLElement;
-    developerTools?: { questionsHref: string; editorHref: string };
     focusKey?: string;
     roadmapView?: RoadmapViewModel;
     stayHome?: boolean;
@@ -253,7 +252,6 @@ async function showRoadmap(
         roadmap: nodes,
         roadmapView: options.roadmapView,
         developerMode,
-        developerTools: options.developerTools,
         empty: '',
         message: null,
         focusKey: options.focusKey,
@@ -330,21 +328,12 @@ describe('きょうの3つ', () => {
 });
 
 describe('開発者ツール', () => {
-  it('開発者ツールを渡したメニューだけに問題一覧と問題編集を表示する', async () => {
-    const regular = await showRoadmap(vi.fn());
+  it('通常モードと開発者モードのどちらにも問題編集リンクを表示しない', async () => {
+    const regular = await showRoadmap(vi.fn(), true, false, { stayHome: true });
+    const developer = await showRoadmap(vi.fn(), true, true, { stayHome: true });
     expect(regular.querySelector('.nq-menu-dev-tools')).toBeNull();
-
-    const developer = await showRoadmap(vi.fn(), true, true, {
-      developerTools: {
-        questionsHref: '/playground.html',
-        editorHref: '/playground.html',
-      },
-      stayHome: true,
-    });
-    const links = [...developer.querySelectorAll<HTMLAnchorElement>('.nq-menu-dev-tools a')];
-
-    expect(links.map((link) => link.getAttribute('aria-label'))).toEqual(['問題一覧', '問題編集']);
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/playground.html', '/playground.html']);
+    expect(developer.querySelector('.nq-menu-dev-tools')).toBeNull();
+    expect(developer.querySelector('a[href="/playground.html"]')).toBeNull();
   });
 });
 

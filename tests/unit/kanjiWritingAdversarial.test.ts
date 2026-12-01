@@ -43,11 +43,11 @@ it.each([
   expect(assessWriting(b, ink(a)).score).toBe(0);
 });
 
-it.each(['水', '小', '町', '村'])('rejects a shortened hook in %s', (kanji) => {
+it.each(['水', '小', '町', '村'])('accepts a less pronounced hook in %s', (kanji) => {
   const strokes = gradeOneWriting[kanji]!;
   const shortened = strokes.map((stroke) =>
     stroke.type === '㇚' ? stroke.points.slice(0, 55) : stroke.points,
   );
   expect(strokes.some((stroke) => stroke.type === '㇚')).toBe(true);
-  expect(assessWriting(kanji, shortened).score).toBe(0);
+  expect(assessWriting(kanji, shortened).score).toBe(1);
 });

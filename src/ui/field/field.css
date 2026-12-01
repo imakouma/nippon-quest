@@ -196,14 +196,33 @@
   flex: none;
 }
 .nq-quest-objective {
-  margin-top: 10px;
-  padding: 6px 8px;
-  border: 2px solid #f9e4a4;
-  background: #213451ed;
-  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: max(100%, 240px);
+  max-width: calc(100vw - 32px);
+  margin-top: 8px;
+  padding: 4px 9px 4px 4px;
+  border: 2px solid #936738;
+  border-radius: 16px 8px 8px 16px;
+  background: #fff3d2;
+  box-shadow: 0 2px 0 #4e3652;
+  color: #3f3042;
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.5;
   overflow-wrap: anywhere;
+}
+.nq-objective-face {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 2px solid #d8ab54;
+  border-radius: 50%;
+  background: #fff9e7 0 0 / 120px 60px no-repeat;
+  image-rendering: pixelated;
+}
+.nq-objective-text {
+  min-width: 0;
 }
 /* 地方の地図全体。主人公が まん中に来るように left / top でずらす */
 .nq-mini-map {
@@ -331,6 +350,43 @@
   border: 4px solid var(--nq-yellow);
   pointer-events: none;
   animation: nq-wmap-blink 1s linear infinite;
+}
+.nq-amap-goal {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, -50%) scale(var(--nq-amap-marker-scale, 1));
+  color: #ffd955;
+  font-size: 32px;
+  line-height: 1;
+  text-shadow:
+    -2px -2px #47324a,
+    2px -2px #47324a,
+    -2px 2px #47324a,
+    2px 2px #47324a;
+  pointer-events: none;
+}
+.nq-amap-tabs {
+  display: flex;
+  gap: 4px;
+}
+.nq-amap-tabs .nq-opt {
+  flex: 1;
+  justify-content: center;
+  font-size: 16px;
+}
+.nq-amap-tabs [aria-pressed='true'] {
+  border-color: var(--nq-yellow);
+  color: var(--nq-yellow);
+}
+.nq-journal-goal {
+  align-items: flex-start;
+  gap: 8px;
+  text-align: left;
+}
+.nq-journal-goal small {
+  display: block;
+  font-size: 14px;
+  opacity: 0.8;
 }
 .nq-amap-list {
   display: flex;
@@ -1515,4 +1571,185 @@
 .nq-quest-direction-map {
   left: 196px;
   top: 4px;
+}
+
+/* 手帳は地図を右、目標を左に置き、紙面の境界を目標ごとに明確にする。 */
+.nq-journal-layout {
+  position: relative;
+  flex-direction: row-reverse;
+  gap: 14px;
+  background: repeating-linear-gradient(90deg, #8c5d3c 0 7px, #956544 7px 9px);
+  border: 6px solid #60402d;
+  box-shadow: inset 0 0 0 3px #d8af73;
+}
+.nq-journal-layout .nq-wmap-left {
+  width: 408px;
+}
+.nq-journal-layout .nq-wmap-region {
+  height: 32px;
+}
+.nq-journal-layout .nq-wmap-rname {
+  color: #fff1ce;
+  font-size: 18px;
+}
+.nq-journal-layout .nq-wmap-view {
+  width: 408px;
+  height: 344px;
+  border: 7px solid #f7dfaa;
+  outline: 2px dashed #af8051;
+  outline-offset: -5px;
+}
+.nq-journal-layout .nq-wmap-right {
+  min-width: 0;
+}
+.nq-journal-layout .nq-wmap-title {
+  color: #fff1ce;
+  font-size: 20px;
+}
+.nq-journal-layout .nq-amap-tabs .nq-opt {
+  font-size: 15px;
+  min-height: 32px;
+}
+.nq-journal-layout .nq-wmap-info {
+  position: relative;
+  padding: 8px 8px 8px 28px;
+  border: 4px solid #d0a36b;
+  background: repeating-linear-gradient(to bottom, #fff1cf 0 28px, #dfc89d 29px 30px);
+  color: #342d2b;
+}
+.nq-journal-layout .nq-wmap-info::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  bottom: 8px;
+  left: 4px;
+  width: 18px;
+  pointer-events: none;
+  background: radial-gradient(circle at 8px 8px, #9a6e43 0 7px, transparent 7.5px) 0 0 / 18px 60px repeat-y;
+}
+.nq-journal-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.nq-journal-filter select {
+  font: inherit;
+  color: #4e3424;
+  background: #fff3d8;
+  border: 1px solid #a97d4e;
+  padding: 3px;
+}
+.nq-journal-layout .nq-amap-list {
+  gap: 5px;
+}
+.nq-journal-layout .nq-journal-goal {
+  min-height: 52px;
+  color: #342d2b;
+  background: #fff3d8;
+  border: 1px solid #dcc398;
+  box-shadow: 0 2px #d0ac79;
+  font-size: 15px;
+}
+.nq-journal-layout .nq-journal-goal.nq-focus {
+  color: #342d2b;
+  background: #fbe1a7;
+  border-left: 5px solid #bf6c37;
+}
+.nq-journal-layout .nq-journal-goal small {
+  color: #6e5b49;
+  font-size: 12px;
+}
+.nq-journal-icon {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: #f8e5bc;
+  border: 1px solid #d3ab78;
+  color: #75452c;
+  font-size: 20px;
+}
+.nq-journal-map-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #bc4c36;
+  border: 1px solid white;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(var(--nq-amap-marker-scale, 1));
+  pointer-events: none;
+  z-index: 5;
+}
+.nq-journal-map-dot.is-selected {
+  width: 13px;
+  height: 13px;
+  background: #ffdc70;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #59402e;
+}
+.nq-journal-layout .nq-wmap-foot {
+  position: absolute;
+  left: calc(100% - 426px);
+  bottom: 12px;
+  width: 402px;
+  height: 100px;
+}
+.nq-journal-detail {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  padding: 6px 10px;
+  color: #342d2b;
+  background: repeating-linear-gradient(to bottom, #fff1cf 0 26px, #ddc59d 27px 28px);
+  border: 4px solid #d0a36b;
+  font-size: 14px;
+}
+.nq-journal-detail strong {
+  display: block;
+  font-size: 17px;
+}
+.nq-journal-detail p {
+  margin: 5px 0;
+}
+
+.nq-journal-layout .nq-amap-empty {
+  color: #574732;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.nq-journal-region-label {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  color: #253b29;
+  font-size: 10px;
+  font-weight: bold;
+  white-space: nowrap;
+  text-shadow:
+    1px 0 #edf5d4,
+    -1px 0 #edf5d4,
+    0 1px #edf5d4,
+    0 -1px #edf5d4;
+  pointer-events: none;
+}
+.nq-journal-region-label rt {
+  font-size: 5px;
+}
+
+.nq-journal-track {
+  float: right;
+  border: 2px solid #713e29;
+  padding: 4px 8px;
+  color: #fff8e8;
+  background: #9a5034;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.nq-journal-layout .nq-amap-pan-hint {
+  display: none;
 }
