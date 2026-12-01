@@ -713,7 +713,7 @@ export class OverworldScene extends Phaser.Scene {
     if (this.michiru?.active) {
       if (this.michiruGuide.viewChanged(this.cameras.main.worldView)) this.renderHud();
       if (!this.michiruGuide.update(this.michiru, this.playerTile(), delta, time))
-        positionMichiruFollower(this.michiru, this.player, this.facing, time);
+        positionMichiruFollower(this.michiru, this.player, this.facing, time, delta);
     }
     if (advancedMovement) return;
 
