@@ -6,6 +6,41 @@ import type { AdventureGoal } from '../../shared/adventureJournal';
 import type { ContentIndex } from '../../core/content/loader';
 import { t } from '../../ui/i18n';
 
+export function guidanceGoalId(
+  goals: AdventureGoal[],
+  selected: string | null,
+  label: string | undefined,
+  region: string | null,
+) {
+  return (
+    selected ??
+    goals.find((goal) => goal.title === label)?.id ??
+    (label === t('field.questDirection.regionBoss')
+      ? goals.find((goal) => goal.regionId === region)?.id
+      : undefined)
+  );
+}
+
+export function journalOpenProps(
+  journal: ReturnType<typeof journalMapProps>,
+  openJournal: boolean,
+  label: string | undefined,
+  region: string | null,
+  refreshHud: () => void,
+) {
+  return {
+    ...journal,
+    initialMode: openJournal ? ('goals' as const) : undefined,
+    initialGoalId: openJournal
+      ? guidanceGoalId(journal.goals, journal.selectedGoalId, label, region)
+      : undefined,
+    onSelectGoal: (id: string) => {
+      journal.onSelectGoal(id);
+      refreshHud();
+    },
+  };
+}
+
 /** The map only receives locations already known and visible in its own model. */
 export function adventureGoals(input: {
   map: AreaMapView;
