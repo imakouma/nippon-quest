@@ -563,3 +563,36 @@ test('新規青森の紙芝居をタップで送り、リンゴロン戦で技�
   await expect(page.locator('[data-skill]:not(.nq-opt-off)').first()).toBeVisible();
   await page.screenshot({ path: info.outputPath('aomori-first-battle-landscape.png') });
 });
+
+test('初戦後にカナエの声を追うと、カグラビがねぶたのぬし戦に参加する', async ({ page }, info) => {
+  test.setTimeout(150_000);
+  const screen = page.viewportSize()!;
+  await page.setViewportSize({ width: screen.height, height: screen.width });
+  await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
+    times: 1,
+  });
+  await page.goto('/');
+  const state = createNewGame({ name: 'ハル', grade: 1 });
+  state.progress.counters['story.prologue'] = 1;
+  state.progress.counters['story.hero-identity'] = 1;
+  state.progress.counters['story.aomori.first-wild'] = 2;
+  state.progress.position = { x: 71 * 16, y: 58 * 16 };
+  await seedFirstSaveSlot(page, state);
+  await page.getByRole('menuitem', { name: /つづきから/ }).tap();
+  await page.getByRole('button', { name: /スロット 1/ }).tap();
+  const canvas = page.locator('canvas[data-player-tile]');
+  await expect(canvas).toHaveAttribute('data-player-tile', '71,58');
+  await expect(canvas).toHaveAttribute('data-input-ready', 'true');
+  await expect(page.getByRole('button', { name: /こえの ほうへ いこう/ })).toBeVisible();
+  const dialogue = page.getByRole('dialog', { name: 'かいわ' });
+  await page.keyboard.down('ArrowUp');
+  await expect(dialogue).toBeVisible();
+  await page.keyboard.up('ArrowUp');
+  const yes = page.getByRole('menuitem', { name: 'はい' });
+  for (let step = 0; step < 5 && !(await yes.isVisible()); step += 1) await dialogue.tap();
+  await expect(yes).toBeVisible();
+  await yes.tap();
+  await expect(page.locator('.nq-box-text')).toContainText('ネブタムシャ', { timeout: 20_000 });
+  await expect(page.locator('.nq-battle').getByText('カグラビ', { exact: true }).first()).toBeVisible();
+  await page.screenshot({ path: info.outputPath('kagurabi-rescue-landscape.png') });
+});
