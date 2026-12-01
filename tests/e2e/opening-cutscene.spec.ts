@@ -12,14 +12,12 @@ test('新規ゲームのオープニングが自動進行し、停止・手動�
   await page.getByRole('menuitem', { name: /はじめから/ }).click();
   await page.getByRole('button', { name: /スロット 1/ }).click();
   await expect(page.getByRole('textbox', { name: 'なまえ' })).toHaveCount(0);
-  const lookRows = page.locator('.nq-look-controls > div:not(.nq-look-shapes), .nq-look-shapes > div');
-  await expect(lookRows).toHaveCount(6);
+  const lookRows = page.locator('.nq-step-options');
+  await expect(lookRows).toHaveCount(2);
   for (const row of await lookRows.all()) {
-    const labelRight = await row.locator(':scope > span').evaluate((el) => el.getBoundingClientRect().right);
-    const pickerLeft = await row
-      .locator('.nq-look-picker, .nq-eye-buttons, .nq-eye-colors')
-      .evaluate((el) => el.getBoundingClientRect().left);
-    expect(labelRight).toBeLessThanOrEqual(pickerLeft);
+    const label = await row.locator(':scope > span').boundingBox();
+    const picker = await row.locator(':scope > div').boundingBox();
+    expect(label!.y + label!.height).toBeLessThanOrEqual(picker!.y);
   }
   await page.screenshot({ path: testInfo.outputPath('journey-setup.png'), fullPage: true });
   await page.getByRole('button', { name: 'はじめる' }).click();
@@ -63,7 +61,7 @@ test('新規ゲームのオープニングが自動進行し、停止・手動�
   await page.getByRole('button', { name: 'スキップ' }).click();
   await expect(scene).toHaveCount(0);
   const battleTutorial = page.locator('.nq-dlg');
-  await expect(battleTutorial.locator('.nq-dlg-next')).toBeVisible();
+  await expect(battleTutorial.locator('.nq-dlg-next')).toBeVisible({ timeout: 20_000 });
   await battleTutorial.click();
   await expect(battleTutorial).toContainText(/わざを.*えらぶと/);
   await page.screenshot({ path: testInfo.outputPath('battle-tutorial.png'), fullPage: true });

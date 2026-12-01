@@ -20,6 +20,7 @@ export interface NewGameOptions {
     hairStyle?: number;
     eyes?: number;
     eyeColor?: number;
+    faceShape?: number;
   };
   grade: Grade;
 }

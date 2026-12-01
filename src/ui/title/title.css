@@ -239,21 +239,8 @@
   background: linear-gradient(135deg, #18203a 0 50%, #202b4a 50% 100%);
   box-shadow: inset 0 0 0 3px #0b0d16;
 }
-.nq-new-game-look h3 {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.nq-new-game-look h3::before {
-  content: '';
-  flex: 0 0 12px;
-  width: 12px;
-  height: 12px;
-  background: var(--nq-yellow);
-}
 .nq-look-preview {
-  min-height: 154px;
+  min-height: 270px;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -264,110 +251,56 @@
     #10172a;
 }
 .nq-avatar-preview {
-  width: 144px;
-  height: 192px;
+  width: 216px;
+  height: 288px;
   image-rendering: pixelated;
-  image-rendering: crisp-edges;
 }
 .nq-look-controls {
   display: grid;
-  gap: 4px;
-  align-self: stretch;
-  align-content: center;
-}
-.nq-look-controls > div {
-  display: grid;
-  grid-template-columns: 72px minmax(220px, 1fr);
-  align-items: center;
-  gap: 10px;
+  gap: 12px;
+  min-width: 0;
   color: var(--nq-cream);
 }
-.nq-look-controls > .nq-look-shapes {
+.nq-step-options {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-.nq-look-shapes > div {
-  display: grid;
-  grid-template-columns: 80px minmax(0, 1fr);
-  align-items: center;
   gap: 4px;
 }
-.nq-look-shapes > div > span {
-  font-size: 20px;
-  white-space: nowrap;
-}
-.nq-look-shapes .nq-look-picker {
-  grid-template-columns: 44px 1fr 44px;
-  gap: 3px;
-}
-.nq-look-shapes .nq-look-arrow {
-  min-width: 44px;
-}
-.nq-look-picker {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
-  align-items: center;
-  gap: 8px;
-}
-.nq-look-arrow {
-  position: relative;
-  min-width: 44px;
-  min-height: 44px !important;
-  padding: 0;
-  border-color: #f6e7c1 !important;
-  background: #314469 !important;
-}
-.nq-look-arrow::before {
-  content: '';
-  position: absolute;
-  top: 9px;
-  width: 0;
-  height: 0;
-  border-top: 8px solid transparent;
-  border-bottom: 8px solid transparent;
-}
-.nq-look-arrow-prev::before {
-  left: 12px;
-  border-right: 12px solid #fff;
-}
-.nq-look-arrow-next::before {
-  right: 12px;
-  border-left: 12px solid #fff;
-}
-.nq-look-arrow:hover,
-.nq-look-arrow:focus-visible {
-  background: #4d8fdd !important;
-  outline: 3px solid var(--nq-yellow);
-  outline-offset: 2px;
-}
-.nq-look-options {
+.nq-step-colors,
+.nq-step-shapes,
+.nq-step-navigation {
   display: flex;
-  justify-content: flex-start;
-  flex-wrap: nowrap;
-  gap: 6px;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: thin;
+  flex-wrap: wrap;
+  gap: 4px;
 }
-.nq-look-choice,
-.nq-look-shape {
-  min-width: 44px !important;
-  min-height: 44px !important;
-  padding: 0 !important;
-  border: 3px solid #0b0d16;
+.nq-step-options button {
+  width: 44px;
+  min-height: 44px;
+  padding: 2px;
 }
-.nq-look-shape {
-  background: #314469 !important;
+.nq-step-shapes button {
+  width: 82px;
+  background: #314469;
+}
+.nq-shape-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.nq-step-options button[aria-pressed='true'] {
+  border-color: var(--nq-yellow);
+  box-shadow: inset 0 0 0 2px #111525;
+}
+.nq-step-navigation {
+  justify-content: space-between;
+}
+.nq-step-navigation button {
+  min-width: 124px;
+  background: #314469;
   color: #fff;
 }
-.nq-look-choice-active {
-  position: relative;
-  box-shadow:
-    0 0 0 3px #f6e7c1,
-    inset 0 0 0 3px #111525;
-  outline: 4px solid var(--nq-yellow);
-  outline-offset: 1px;
+.nq-step-navigation button:disabled {
+  opacity: 0.5;
 }
 .nq-new-game-actions {
   grid-column: 1 / -1;
@@ -425,37 +358,4 @@
 .nq-title-google:disabled {
   opacity: 0.5;
   cursor: default;
-}
-
-.nq-eye-buttons,
-.nq-eye-colors {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 4px;
-}
-.nq-eye-buttons button,
-.nq-eye-colors button {
-  min-height: 44px;
-  min-width: 0;
-  padding: 2px;
-}
-.nq-eye-buttons button {
-  background: #314469;
-}
-.nq-eye-buttons button[aria-pressed='true'],
-.nq-eye-colors button[aria-pressed='true'] {
-  border-color: var(--nq-yellow);
-  box-shadow: inset 0 0 0 2px #111525;
-}
-.nq-eye-preview {
-  display: block;
-  width: 100%;
-  height: auto;
-  image-rendering: pixelated;
-}
-.nq-look-shapes > .nq-eye-shapes > span,
-.nq-look-controls > .nq-eye-color-row > span {
-  font-size: 15px;
-  white-space: nowrap;
 }
