@@ -7,8 +7,11 @@ test('横画面の国語の技マップが自分の進捗を表示し、必要�
   test.setTimeout(150_000);
   const size = page.viewportSize()!;
   await page.setViewportSize({ width: size.height, height: size.width });
+  // Prepare the slot on the game's origin before the first boot. The helper reloads into the real title.
+  await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
+    times: 1,
+  });
   await page.goto('/');
-  await page.getByRole('menuitem', { name: /はじめから/ }).waitFor();
   const unit = 'kokugo.g1.hiragana';
   const ids = questions[unit];
   const state = createNewGame({ name: 'ハル', grade: 1 });

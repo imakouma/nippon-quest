@@ -25,6 +25,21 @@ test('手帳の目標と達成済みをスマホ横画面で切り替えられ�
   expect(miniMapBox).not.toBeNull();
   expect(Math.abs(objectiveBox!.width - miniMapBox!.width)).toBeLessThan(1);
   await expect(page.locator('.nq-objective-text')).toHaveCSS('font-size', '15px');
+  await expect(page.locator('.nq-objective-text')).toHaveCSS('word-break', 'keep-all');
+  const wordLines = await page.locator('.nq-objective-text').evaluate((element) => {
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    let node: Node | null;
+    while ((node = walker.nextNode())) {
+      const start = node.textContent?.indexOf('ぬしへ') ?? -1;
+      if (start < 0) continue;
+      const range = document.createRange();
+      range.setStart(node, start);
+      range.setEnd(node, start + 'ぬしへ'.length);
+      return range.getClientRects().length;
+    }
+    return 0;
+  });
+  expect(wordLines).toBe(1);
   await page.getByRole('button', { name: /てちょうを ひらく/ }).tap();
   const dialog = page.getByRole('dialog', { name: '青森県の ちず' });
   const goalMap = await dialog.locator('.nq-amap-view').boundingBox();
