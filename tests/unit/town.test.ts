@@ -145,7 +145,10 @@ describe('おみせ・やどや・かじや', () => {
   it('やどやは HP ぜんかい＋もどり先。おかねが無くても とまれる', () => {
     gs = fresh();
     const hurt = { ...gs, player: { ...gs.player, hp: 3, mp: 0, gold: 0 } };
+    hurt.player.skillMp = { 'sk-kazoe-giri': 0 };
     const r = innRest(hurt, { hp: 40, mp: 10 }, { map: 'aomori-town', x: 10, y: 20 });
+    expect(r.state.player.skillMp).toEqual({});
+    expect(hurt.player.skillMp).toEqual({ 'sk-kazoe-giri': 0 });
     expect(r.paid).toBe(0);
     expect(r.state.player.hp).toBe(40);
     expect(r.state.progress.lastInn).toEqual({ map: 'aomori-town', x: 10, y: 20 });

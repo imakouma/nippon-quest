@@ -66,6 +66,7 @@ export function partyFromGameState(
   // 戦闘は今の HP/MP から始まる（前の戦闘のダメージを持ち越す）。0 で始まらないよう最低 1
   hero.hp = Math.max(1, Math.min(hero.stats.hp, p.hp));
   hero.mp = Math.max(0, Math.min(hero.stats.mp, p.mp));
+  hero.skillMp = { ...p.skillMp };
 
   // バッグで主人公に隣接した仲間の属性支援。戦闘方式そのものは従来のターン制を保つ。
   const adjacent = adjacencyBonus(gs, bagContext(gs, c), hero.stats);
@@ -79,6 +80,7 @@ export function partyFromGameState(
   const monsters = owned.map((o) => {
     const m = makeMonster(c.monsters.get(o.monsterId)!, o.level, o.uid);
     if (o.nickname) m.name = o.nickname;
+    m.skillMp = { ...o.skillMp };
     return m;
   });
   // content に 無い どうぐ（なくした やくそう など、前の セーブに のこっている もの）は もちこまない

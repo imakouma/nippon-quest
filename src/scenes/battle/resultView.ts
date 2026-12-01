@@ -23,6 +23,10 @@ export function battleSummary(
     enemyLevel: state.enemy.level,
     heroHp: state.ally.hero.hp,
     heroMp: state.ally.hero.mp,
+    heroSkillMp: { ...state.ally.hero.skillMp },
+    monsterSkillMp: Object.fromEntries(
+      state.ally.monsters.map((monster) => [monster.id, { ...monster.skillMp }]),
+    ),
     heroMaxHp: state.ally.hero.stats.hp,
     heroMaxMp: state.ally.hero.stats.mp,
     xp: victory?.xp ?? 0,

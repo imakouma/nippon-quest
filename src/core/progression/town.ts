@@ -112,6 +112,8 @@ export function innRest(
   gs.player.gold -= paid;
   gs.player.hp = max.hp;
   gs.player.mp = max.mp;
+  gs.player.skillMp = {};
+  for (const monster of gs.party.owned) monster.skillMp = {};
   gs.progress.lastInn = inn;
   releaseDeveloperTravelQuarantine(gs.progress.counters, inn.map);
   gs.updatedAt = now;

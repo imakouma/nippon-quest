@@ -1,9 +1,11 @@
 import type { ContentIndex } from '../../core/content/loader';
 import type { GameState } from '../../core/state/schema';
 import type { ActionResult } from '../../core/battle/types';
+import type { QuestionRule } from '../../core/battle/ruleset';
 import type { QuestionQuery } from '../../questions/contracts';
 import { ask, NoQuestionError, type MasteryStore, type QuestionBank } from '../../questions/engine';
 import { buildAskEnv } from '../shared/askEnv';
+import { battleQuestionStatus } from './questionQueries';
 
 /** バトル中に問題を表示するための Scene/UI 接続口。 */
 export interface BattleQuestionPort {
@@ -20,10 +22,10 @@ export interface BattleQuestionPort {
 /** DOM 問題の生成・中断・採点結果の変換を一箇所に閉じる。 */
 export async function runBattleQuestion(input: {
   query: QuestionQuery;
+  questionRule: QuestionRule;
   title: string;
   subject: string;
   hint: string;
-  game: GameState;
   content: ContentIndex;
   bank: QuestionBank;
   mastery: MasteryStore;
@@ -32,13 +34,14 @@ export async function runBattleQuestion(input: {
   port: BattleQuestionPort;
   getGame: () => GameState;
 }): Promise<ActionResult> {
+  const game = input.getGame();
   const host = document.createElement('div');
   host.className = 'nq-bq-slot';
   const abort = new AbortController();
   input.port.show({ host, skillName: input.title, subject: input.subject, hint: input.hint, abort });
   const env = buildAskEnv({
     host,
-    gs: input.game,
+    gs: game,
     content: input.content,
     bank: input.bank,
     mastery: input.mastery,
@@ -48,6 +51,8 @@ export async function runBattleQuestion(input: {
     getGame: input.getGame,
   });
   try {
+    if (input.questionRule.mode === 'skill-driven')
+      env.battleQuestionStatus = battleQuestionStatus(game, input.query.subject);
     const result = await ask(env, input.query, abort.signal);
     return { score: result.score, timeMs: result.timeMs, attempts: 1 };
   } catch (error) {

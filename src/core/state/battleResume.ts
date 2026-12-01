@@ -39,6 +39,7 @@ const combatantSchema = z.object({
   stats: statsSchema,
   hp: safeNonnegativeIntegerSchema,
   mp: safeNonnegativeIntegerSchema,
+  skillMp: z.record(z.string(), safeNonnegativeIntegerSchema).optional(),
   skills: z.array(z.string().min(1)),
   skillLoadoutActive: z.boolean().optional(),
   buffs: z.object({ def: buffSchema.optional(), atk: buffSchema.optional() }),
