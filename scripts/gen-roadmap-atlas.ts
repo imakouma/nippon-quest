@@ -13,11 +13,8 @@ import type { Skill } from '../src/core/content/schemas';
 import { canonicalUnitId } from '../src/core/learning/unitAliases';
 import { progressionPrefix, trainedAssignedSkill } from '../src/core/progression/assignedSkillTraining';
 import { retiredMathSkillIds } from '../src/core/progression/mathSkillAliases';
-import {
-  assignedSkillForQuestion,
-  assignedSkillIds,
-  subjectSkillRows,
-} from '../src/core/progression/subjectSkillAssignments';
+import { assignedSkillForQuestion, assignedSkillIds } from '../src/core/progression/subjectSkillAssignments';
+import { subjectSkillRows } from '../src/core/progression/subjectSkillRows';
 import { createServer } from 'vite';
 import type * as Roadmap from '../src/scenes/overworld/roadmap';
 import { format } from '../src/ui/i18n';

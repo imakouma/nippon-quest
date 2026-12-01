@@ -1,4 +1,4 @@
-import { assignedSkillIds, subjectSkillRows } from '../progression/subjectSkillAssignments';
+import { subjectSkillRows } from '../progression/subjectSkillRows';
 /**
  * content/ の読み込み・検証・索引。ブラウザ（fetch）と Node（fs）の両方から使える。
  * 実ファイル一覧は content/manifest.json（`pnpm gen:manifest` が生成）に従う。
@@ -149,11 +149,12 @@ export async function loadContent(read: FileReader, opts: LoadOptions = {}): Pro
       throw new ContentError(file, `id "${id}" が重複しています`);
     });
 
-  const [world, xp, elements, settings] = await Promise.all([
+  const [world, xp, elements, settings, { assignedSkillIds }] = await Promise.all([
     loadSingle<World>('world', manifest, read),
     loadSingle<XpTable>('xp', manifest, read),
     loadSingle<ElementTable>('elements', manifest, read),
     loadSingle<Settings>('settings', manifest, read),
+    import('../progression/subjectSkillAssignments'),
   ]);
   const [areas, monsters, items, skills, recipes, sets, units, rivals] = await Promise.all([
     loadKind<Area>('prefectures', manifest, read, dup),

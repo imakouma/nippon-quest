@@ -20,7 +20,8 @@ import { kanjiGradeTable, setKanjiLevel, stripRuby, type KanjiGradeTable } from 
 import { RubyLabel } from '../ui/RubyLabel';
 import { EditorQuestionForm } from './editorQuestionForm';
 import { QuestionList, questionLabel, type QuestionEntry } from './QuestionList';
-import { assignedSkillForQuestion, subjectSkillRows } from '../core/progression/subjectSkillAssignments';
+import { assignedSkillForQuestion } from '../core/progression/subjectSkillAssignments';
+import { subjectSkillRows } from '../core/progression/subjectSkillRows';
 import '../questions/renderers/shared/questions.css';
 import './playground.css';
 
