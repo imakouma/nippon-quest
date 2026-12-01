@@ -47,6 +47,8 @@ export interface AreaMapOverlayProps {
   places: PlaceOption[];
   goals?: AdventureGoal[];
   selectedGoalId?: string | null;
+  initialGoalId?: string | null;
+  initialMode?: 'places' | 'goals';
   onSelectGoal?: (id: string) => void;
   onGo: (id: string) => void;
   /** にほんちず（ほかの県へ）を ひらく。左上の地図から えらべるように */
@@ -63,6 +65,8 @@ export function AreaMapOverlay({
   places,
   goals = [],
   selectedGoalId = null,
+  initialGoalId = null,
+  initialMode,
   onSelectGoal,
   onGo,
   worldLabel,
@@ -73,8 +77,8 @@ export function AreaMapOverlay({
   const mapWidth = map.width * cell;
   const mapHeight = map.height * cell;
   const [sel, setSel] = useState(0);
-  const [mode, setMode] = useState<'places' | 'goals'>(selectedGoalId ? 'goals' : 'places');
-  const [goalId, setGoalId] = useState<string | null>(selectedGoalId);
+  const [mode, setMode] = useState<'places' | 'goals'>(initialMode ?? (selectedGoalId ? 'goals' : 'places'));
+  const [goalId, setGoalId] = useState<string | null>(initialGoalId ?? selectedGoalId);
   const [showCompleted, setShowCompleted] = useState(false);
   const [trackedId, setTrackedId] = useState<string | null>(selectedGoalId);
   const visibleGoals = goals.filter((entry) => entry.completed === showCompleted);

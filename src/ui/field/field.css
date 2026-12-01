@@ -211,6 +211,10 @@
   font-size: 12px;
   line-height: 1.5;
   overflow-wrap: anywhere;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
 }
 .nq-objective-face {
   flex: none;

@@ -20,6 +20,7 @@ export interface FieldHudProps {
   mapName: string;
   mapLabel: string;
   onAreaMap: () => void;
+  onJournal: (label: string) => void;
   /** メニュー（ずかん・どうぐ・そうび）を ひらく */
   menuLabel: string;
   onMenu: () => void;
@@ -43,6 +44,7 @@ export function FieldHud({
   mapName,
   mapLabel,
   onAreaMap,
+  onJournal,
   menuLabel,
   onMenu,
   onMove,
@@ -75,12 +77,11 @@ export function FieldHud({
         <div class="nq-fhud-map">
           <RegionMiniMap region={map} label={mapLabel} displayLabel={mapName} onOpen={onAreaMap} />
           {guidance && (
-            <div
+            <button
+              type="button"
               class="nq-quest-objective"
-              role="status"
-              aria-label={displayText(
-                `${guidance.label}${guidance.direction === 'none' ? '' : ` ${t(`field.questDirection.${guidance.direction}`)}`}`,
-              )}
+              onClick={() => onJournal(guidance.label)}
+              aria-label={displayText(t('field.journalOpenGoal', { goal: guidance.label }))}
             >
               <span
                 class="nq-objective-face"
@@ -92,7 +93,7 @@ export function FieldHud({
               <span class="nq-objective-text">
                 <RubyLabel text={guidance.label} />
               </span>
-            </div>
+            </button>
           )}
         </div>
       )}

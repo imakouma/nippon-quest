@@ -201,7 +201,7 @@ import {
 import { presentDialogue } from './overworld/dialogueFlow';
 import { currentMichiruGuideKey, type MichiruGuideKey } from './overworld/michiruGuide';
 import { resolveQuestGuidance } from './overworld/questGuidance';
-import { journalMapProps } from './overworld/adventureJournal';
+import { journalMapProps, journalOpenProps } from './overworld/adventureJournal';
 import { createMichiruFollower, positionMichiruFollower } from './overworld/michiruFollower';
 import { fieldPlaceName } from './overworld/placeName';
 import { haruDialogue } from './overworld/haruDialogue';
@@ -2578,6 +2578,7 @@ export class OverworldScene extends Phaser.Scene {
         mapName,
         mapLabel: t('field.areaMapOpenFor', { area: mapName }),
         onAreaMap: () => this.openAreaMap(),
+        onJournal: (label: string) => this.openAreaMap(true, label),
         menuLabel: t('field.menu'),
         onMenu: () => this.routeFieldInteraction('menu'),
         movementControl: this.gs()?.settings.movementControl,
@@ -3195,7 +3196,7 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   /** ひらいた地図：県の全体を見て、いったことの ある ばしょ へワープする */
-  private openAreaMap(): void {
+  private openAreaMap(openJournal = false, guidanceLabel?: string): void {
     if (this.busy || this.inBattle || this.moving) return;
     const map = this.areaMapView();
     if (!map || !this.baseMap) return;
@@ -3217,11 +3218,7 @@ export class OverworldScene extends Phaser.Scene {
         title: t('field.areaMap', { name: this.baseMap.name }),
         heroArt: this.heroFrameUrl(),
         places,
-        ...journal,
-        onSelectGoal: (id: string) => {
-          journal.onSelectGoal(id);
-          this.renderHud();
-        },
+        ...journalOpenProps(journal, openJournal, guidanceLabel, this.currentRegion, () => this.renderHud()),
         onGo: (id: string) => {
           const p = places.find((q) => q.id === id);
           if (!p) return;

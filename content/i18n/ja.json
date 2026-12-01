@@ -486,6 +486,7 @@
     "journalMain": "ぼうけんの もくひょう",
     "journalReport": "町[まち]で ほうこくしよう",
     "journalTrack": "この もくひょうを おう",
+    "journalOpenGoal": "{goal} の てちょうを ひらく",
     "journalTracking": "えらびちゅう",
     "journalActive": "いまの もくひょう",
     "journalCompleted": "たっせいずみ",
