@@ -18,7 +18,7 @@ test('スマホのタイトルでセーブ枠をタップして戻れる', async
   await page.screenshot({ path: testInfo.outputPath('title-landscape.png') });
   await slots.getByRole('button', { name: /スロット 1/ }).tap();
   const setup = page.getByRole('dialog', { name: 'たびの じゅんび' });
-  await expect(setup.getByRole('combobox')).toHaveCount(0);
+  await expect(setup.getByRole('combobox', { name: /がくねん/ })).toBeVisible();
   const avatar = setup.getByRole('img', { name: 'しゅじんこうの みため' });
   await expect(avatar).toHaveCSS('height', '192px');
   for (const label of ['かみ 2', 'かみがた 2', 'め 2']) {
