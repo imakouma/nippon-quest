@@ -1,3 +1,4 @@
+import { prepareOpeningEncounter } from './battle/aomoriOpeningEncounter';
 import { HERO_DETAIL, HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet } from '../rendering/heroHighDetail';
 import { prepareNewDexCelebration } from './battle/newDexCelebration';
 import { subjectBurstForGrade, trainedAssignedSkill } from '../core/progression/assignedSkillTraining';
@@ -10,7 +11,7 @@ import { comboBonus } from '../core/battle/damage';
 import { act, battleSkills, createBattle, isHeroReady, type BattleDeps } from '../core/battle/engine';
 import type { BattleCommandEvaluationContext } from '../core/battle/commandEvaluation';
 import { shouldPersistBattleResult } from '../core/battle/ruleset';
-import { makeEncounterEnemy, partyFromGameState, resolveBattleParty } from '../core/battle/setup';
+import { partyFromGameState, resolveBattleParty } from '../core/battle/setup';
 import type { ActionResult, BattleEvent, BattleState, Command } from '../core/battle/types';
 import { applyBattleResult } from '../core/progression/battleResult';
 import { evolutionStage } from '../core/progression/bag';
@@ -310,17 +311,11 @@ export class BattleScene extends Phaser.Scene {
         saved: () => partyFromGameState(this.gs, c),
         provided: this.opts.party,
       });
+      const enemy = prepareOpeningEncounter(this.opts, this.gs, c, ally, def, ruleset.id);
       this.state = createBattle(
         {
           ally,
-          enemy: makeEncounterEnemy(
-            def,
-            this.opts.level,
-            this.gs.learning.grade,
-            c.settings.heroGrowth,
-            ruleset.id,
-            (ally.monsters[ally.activeMonsterIndex]?.hp ?? 0) > 0,
-          ),
+          enemy,
           seed: freshSeed(),
           isBossBattle: isBoss,
           ruleset,

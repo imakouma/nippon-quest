@@ -1,3 +1,4 @@
+import { aomoriKagurabiPhase } from '../../core/progression/aomoriKagurabi';
 import type { ContentIndex } from '../../core/content/loader';
 import type { Area } from '../../core/content/schemas';
 import { canChallengeIslandBoss } from '../../core/progression/island';
@@ -45,7 +46,10 @@ export function resolveQuestGuidance(input: GuidanceInput): {
     const boss = [...input.bosses.values()].find((candidate) => candidate.regionId === input.region);
     if (boss) {
       tile = boss.boss.tile;
-      label = t('field.questDirection.regionBoss');
+      label =
+        area.id === 'aomori' && boss.regionId === 'nebuta' && aomoriKagurabiPhase(game) === 'rescue'
+          ? t('field.aomoriOpening.rescueGoal')
+          : t('field.questDirection.regionBoss');
     } else if (input.bosses.size > 0 && input.region) {
       tile =
         nextRegionGate(
