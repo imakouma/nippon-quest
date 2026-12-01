@@ -2298,7 +2298,7 @@
     "levelCapRaised": "{item}を つくって {name}に つかった！\n{name}の じょうげんが {oldCap} → {newCap}に ひろがった！",
     "levelCapRaisedWithLevel": "{item}を つくって {name}に つかった！\n{name}の じょうげんが {oldCap} → {newCap}に ひろがり、Lv{oldLevel} → Lv{newLevel}に なった！",
     "learningRewardReason": {
-      "mastery": "単元[たんげん]を マスター！",
+      "mastery": "ときかたが 身[み]についてきた！",
       "correction": "まちがいを 3もん なおした！"
     },
     "roadmapAtlas": "技[わざ]の全体図[ぜんたいず]",
