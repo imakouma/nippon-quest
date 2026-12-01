@@ -20,6 +20,7 @@ export interface AreaMark {
   x: number;
   y: number;
   kind: AreaMarkKind;
+  regionId?: string;
   /** 県境・交通入口だけが持つ、現在の通行可否。 */
   open?: boolean;
   /** 県境・交通入口の行先（RubyText）。 */

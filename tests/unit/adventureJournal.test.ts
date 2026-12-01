@@ -52,13 +52,18 @@ describe('ぼうけんの てちょう', () => {
       tiles: [],
       hero: null,
       region: null,
-      marks: [{ x: 2, y: 3, kind: 'boss' }],
+      marks: [{ x: 2, y: 3, kind: 'boss', regionId: 'nebuta' }],
     };
     const data = new Map<string, unknown>();
     const props = () => journalMapProps(map, area, game, c, data);
     expect(props().selectedGoalId).toBeNull();
     props().onSelectGoal('region-boss:2:3');
     expect(props().selectedGoalId).toBe('region-boss:2:3');
+    expect(data.get('adventureGoal')).toEqual({
+      areaId: 'aomori',
+      id: 'region-boss:2:3',
+      regionId: 'nebuta',
+    });
     map.marks = [];
     expect(props().selectedGoalId).toBeNull();
   });

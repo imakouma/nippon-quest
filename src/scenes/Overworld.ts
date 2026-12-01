@@ -2597,9 +2597,12 @@ export class OverworldScene extends Phaser.Scene {
           transitions: this.transitions,
           locked: (tile) => this.isLocked(tile),
           areaBoss: this.areaBoss,
+          midBoss: this.midBoss,
           links: this.interPrefecture.entries(),
           player: this.player?.active ? this.playerTile() : [0, 0],
           width: this.map.width,
+          tracked: this.registry.get('adventureGoal') as
+            { areaId: string; id: string; regionId?: string } | undefined,
         }),
         dev: this.devAvailable()
           ? {
@@ -2768,6 +2771,7 @@ export class OverworldScene extends Phaser.Scene {
     }
     const normalized = normalizeLevelCaps(next, content.monsters, content.settings.levelCaps.heroInitial);
     const resume = prepareResumeGame(normalized, content.areas, ENCLAVES);
+    this.registry.remove('adventureGoal');
     this.registry.set('game', resume.game);
     this.switchMap(
       { targetMap: resume.mapKey, ...(resume.usedFallback ? { spawnName: 'spawn' } : {}), reason: 'script' },
@@ -3196,6 +3200,7 @@ export class OverworldScene extends Phaser.Scene {
     const map = this.areaMapView();
     if (!map || !this.baseMap) return;
     const places = this.places();
+    const journal = journalMapProps(map, this.currentArea(), this.gs(), this.content(), this.registry);
     this.busy = true;
     this.standStill();
     playSfx('select');
@@ -3212,7 +3217,11 @@ export class OverworldScene extends Phaser.Scene {
         title: t('field.areaMap', { name: this.baseMap.name }),
         heroArt: this.heroFrameUrl(),
         places,
-        ...journalMapProps(map, this.currentArea(), this.gs(), this.content(), this.registry),
+        ...journal,
+        onSelectGoal: (id: string) => {
+          journal.onSelectGoal(id);
+          this.renderHud();
+        },
         onGo: (id: string) => {
           const p = places.find((q) => q.id === id);
           if (!p) return;

@@ -11,6 +11,14 @@ test('手帳の目標と達成済みをスマホ横画面で切り替えられ�
   await start.tap();
   await page.locator('.nq-save-slots > div > button').first().tap();
   await completeNewGameSetup(page);
+  await page.evaluate(() => {
+    const scene = window.__nq.scene.getScene('Overworld') as unknown as {
+      registry: {
+        get(key: string): { progress: { missions: Record<string, { status: string; progress: number }> } };
+      };
+    };
+    scene.registry.get('game').progress.missions['aomori-ms-01'] = { status: 'accepted', progress: 0 };
+  });
   await page.getByRole('button', { name: '青森県の ちずを ひらく' }).tap();
   const dialog = page.getByRole('dialog', { name: '青森県の ちず' });
   await dialog.getByRole('button', { name: 'てちょう', exact: true }).tap();
@@ -34,4 +42,10 @@ test('手帳の目標と達成済みをスマホ横画面で切り替えられ�
   await page.touchscreen.tap(dotBox!.x + dotBox!.width / 2, dotBox!.y + dotBox!.height / 2);
   await expect(goal).toHaveAttribute('aria-pressed', 'true');
   await page.screenshot({ path: testInfo.outputPath('journal-landscape.png') });
+  const mission = dialog.locator('.nq-journal-goal').filter({ hasText: 'リンゴロン' });
+  await mission.tap();
+  await track.tap();
+  await dialog.getByRole('button', { name: /とじる/ }).tap();
+  await expect(page.locator('.nq-quest-objective')).toContainText('リンゴロン');
+  await expect(page.locator('.nq-quest-direction')).toHaveCount(0);
 });

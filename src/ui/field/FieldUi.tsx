@@ -29,7 +29,8 @@ export interface FieldHudProps {
   /** Scene が一度だけ解決した、キーボード操作と共通のアクション。 */
   action?: ContextActionView | null;
   guidance?: {
-    direction: 'up' | 'upRight' | 'right' | 'downRight' | 'down' | 'downLeft' | 'left' | 'upLeft' | 'map';
+    direction:
+      'up' | 'upRight' | 'right' | 'downRight' | 'down' | 'downLeft' | 'left' | 'upLeft' | 'map' | 'none';
     label: string;
     marker?: { x: number; y: number; angle: number };
   } | null;
@@ -77,7 +78,9 @@ export function FieldHud({
             <div
               class="nq-quest-objective"
               role="status"
-              aria-label={displayText(`${guidance.label} ${t(`field.questDirection.${guidance.direction}`)}`)}
+              aria-label={displayText(
+                `${guidance.label}${guidance.direction === 'none' ? '' : ` ${t(`field.questDirection.${guidance.direction}`)}`}`,
+              )}
             >
               <span
                 class="nq-objective-face"
@@ -111,7 +114,7 @@ export function FieldHud({
         </button>
         {/* にほんちずは 左上の地図（ひらいた地図の「にほんちず」ボタン）から */}
       </div>
-      {guidance && (
+      {guidance && guidance.direction !== 'none' && (
         <div
           class={`nq-quest-direction nq-quest-direction-${guidance.direction}`}
           aria-hidden="true"

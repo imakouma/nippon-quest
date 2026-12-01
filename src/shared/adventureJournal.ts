@@ -5,4 +5,5 @@ export interface AdventureGoal {
   at: [number, number] | null;
   kind: 'boss' | 'dungeon' | 'collect' | 'defeat' | 'other';
   completed: boolean;
+  regionId?: string;
 }

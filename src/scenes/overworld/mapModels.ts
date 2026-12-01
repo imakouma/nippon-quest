@@ -230,7 +230,7 @@ export function areaMapView(input: {
     } else if (object.type === 'regionBoss' && area) {
       const regionId = String(objectProp(object, 'region') ?? '');
       if (regionId && !regionBossDefeated(game?.progress, area.id, regionId))
-        marks.push({ x, y, kind: 'boss' });
+        marks.push({ x, y, kind: 'boss', regionId });
     } else if (object.type === 'midboss' && area?.midBoss) {
       const beaten = game?.progress.eventsDone.includes(midBossFlag(area.id)) ?? false;
       if (!beaten) marks.push({ x, y, kind: 'boss' });

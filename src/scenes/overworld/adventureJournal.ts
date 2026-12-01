@@ -22,6 +22,7 @@ export function adventureGoals(input: {
       id: `region-boss:${boss.x}:${boss.y}`,
       kind: 'boss',
       completed: false,
+      regionId: boss.regionId,
       title: text('field.questDirection.regionBoss'),
       detail: text('field.journalMain'),
       at: [boss.x, boss.y],
@@ -85,7 +86,11 @@ export function journalMapProps(
         ? selected.id
         : null,
     onSelectGoal: (id: string) => {
-      registry.set('adventureGoal', { areaId: area?.id, id });
+      registry.set('adventureGoal', {
+        areaId: area?.id,
+        id,
+        regionId: goals.find((goal) => goal.id === id)?.regionId,
+      });
     },
   };
 }
