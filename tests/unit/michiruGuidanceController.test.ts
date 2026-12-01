@@ -1,6 +1,27 @@
 import { expect, it } from 'vitest';
 import type Phaser from 'phaser';
-import { MichiruGuidanceController } from '../../src/scenes/overworld/michiruGuidanceController';
+import {
+  MichiruGuidanceController,
+  targetInView,
+} from '../../src/scenes/overworld/michiruGuidanceController';
+
+it('目的地がカメラ内にあるときだけミチルの移動対象にする', () => {
+  const view = { contains: (x: number, y: number) => x >= 0 && x < 160 && y >= 0 && y < 96 };
+  expect(targetInView([9, 5], view, () => 0)).toBe(true);
+  expect(targetInView([10, 5], view, () => 0)).toBe(false);
+  expect(targetInView([9, 6], view, () => 0)).toBe(false);
+  expect(targetInView(undefined, view, () => 0)).toBe(false);
+  const controller = new MichiruGuidanceController(
+    20,
+    20,
+    () => true,
+    () => 0,
+  );
+  expect(controller.setViewTarget([10, 5], [0, 0], view)).toBe(false);
+  expect(controller.viewChanged({ contains: () => true })).toBe(true);
+  expect(controller.setViewTarget([10, 5], [0, 0], { contains: () => true })).toBe(true);
+  expect(controller.viewChanged(view)).toBe(true);
+});
 
 it('目的地の隣へ進んで止まり、目的が消えれば追従に戻る', () => {
   const sprite = {

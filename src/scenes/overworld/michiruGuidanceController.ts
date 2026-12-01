@@ -2,12 +2,24 @@ import type Phaser from 'phaser';
 import { FIELD_ELEVATION_DATA_KEY, projectedWorldY } from '../../core/world/terrainElevation';
 import { findMichiruRoute } from './michiruRoute';
 
+export function targetInView(
+  target: [number, number] | undefined,
+  view: { contains(x: number, y: number): boolean },
+  elevationAt: (x: number, y: number) => number,
+): boolean {
+  return (
+    !!target && view.contains(target[0] * 16 + 8, projectedWorldY(target[1] * 16 + 8, elevationAt(...target)))
+  );
+}
+
 /** ミチルを通れる道に沿って先行させ、目的地の隣で待たせる。 */
 export class MichiruGuidanceController {
   private goal: string | null = null;
   private route: Array<[number, number]> | null = null;
   private tile: [number, number] | null = null;
   private returning = false;
+  private viewedTarget: [number, number] | undefined;
+  private targetVisible = false;
 
   constructor(
     private readonly width: number,
@@ -15,6 +27,21 @@ export class MichiruGuidanceController {
     private readonly canMove: (x: number, y: number, fromX: number, fromY: number) => boolean,
     private readonly elevationAt: (x: number, y: number) => number,
   ) {}
+
+  setViewTarget(
+    target: [number, number] | undefined,
+    playerTile: [number, number],
+    view: { contains(x: number, y: number): boolean },
+  ): boolean {
+    this.viewedTarget = target;
+    this.targetVisible = targetInView(target, view, this.elevationAt);
+    this.setTarget(this.targetVisible ? (target ?? null) : null, playerTile);
+    return this.targetVisible;
+  }
+
+  viewChanged(view: { contains(x: number, y: number): boolean }): boolean {
+    return targetInView(this.viewedTarget, view, this.elevationAt) !== this.targetVisible;
+  }
 
   setTarget(target: [number, number] | null, playerTile: [number, number]): void {
     const key = target ? `${target[0]},${target[1]}` : null;

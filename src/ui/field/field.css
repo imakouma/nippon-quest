@@ -205,6 +205,25 @@
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
+.nq-quest-direction {
+  position: fixed;
+  z-index: 11;
+  transform: translate(-50%, -50%);
+  color: #ffe074;
+  font-size: 24px;
+  line-height: 1;
+  text-shadow:
+    1px 1px 2px #213451,
+    -1px -1px 2px #213451;
+  pointer-events: none;
+}
+.nq-quest-direction span {
+  display: block;
+}
+.nq-quest-direction-map {
+  left: 196px;
+  top: 20px;
+}
 /* 地方の地図全体。主人公が まん中に来るように left / top でずらす */
 .nq-mini-map {
   position: absolute;

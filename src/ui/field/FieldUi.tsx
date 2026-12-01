@@ -34,6 +34,7 @@ export interface FieldHudProps {
     label: string;
     marker?: { x: number; y: number; angle: number };
   } | null;
+  showDirection?: boolean;
   /** 開発者モード（ぜんぶの 場所へ ワープ）。ローカル開発環境だけボタンを出す */
   dev?: { label: string; on: boolean; onToggle: () => void };
 }
@@ -50,6 +51,7 @@ export function FieldHud({
   touchLayout,
   action = null,
   guidance = null,
+  showDirection = false,
   dev,
 }: FieldHudProps) {
   return (
@@ -103,6 +105,19 @@ export function FieldHud({
         </button>
         {/* にほんちずは 左上の地図（ひらいた地図の「にほんちず」ボタン）から */}
       </div>
+      {guidance && showDirection && guidance.direction !== 'none' && (
+        <div
+          class={`nq-quest-direction nq-quest-direction-${guidance.direction}`}
+          aria-hidden="true"
+          style={
+            guidance.marker ? { left: `${guidance.marker.x}px`, top: `${guidance.marker.y}px` } : undefined
+          }
+        >
+          <span style={guidance.marker ? { transform: `rotate(${guidance.marker.angle}deg)` } : undefined}>
+            {guidance.direction === 'map' ? '◀' : '▲'}
+          </span>
+        </div>
+      )}
       <ContextActionButton action={action} />
     </div>
   );
