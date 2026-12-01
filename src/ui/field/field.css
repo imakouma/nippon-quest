@@ -208,17 +208,34 @@
 .nq-quest-direction {
   position: fixed;
   z-index: 11;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 5px 3px 3px;
+  border: 3px solid #f9e4a4;
+  border-radius: 24px;
+  background: #213451e8;
   transform: translate(-50%, -50%);
-  color: #ffe074;
-  font-size: 24px;
-  line-height: 1;
-  text-shadow:
-    1px 1px 2px #213451,
-    -1px -1px 2px #213451;
   pointer-events: none;
 }
-.nq-quest-direction span {
+.nq-quest-face {
   display: block;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff0c6 0 0 / 144px 72px no-repeat;
+  image-rendering: pixelated;
+}
+.nq-quest-arrow {
+  flex: none;
+  width: 22px;
+  height: 32px;
+  overflow: visible;
+  fill: #ffe074;
+  stroke: #70501f;
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
 }
 .nq-quest-direction-map {
   left: 196px;
