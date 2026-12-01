@@ -60,7 +60,7 @@ test('横向きタッチ画面でもみため・開始ボタンへ到達でき�
   await page.goto('/');
   await page.getByRole('menuitem', { name: /はじめから/ }).click();
   await page.getByRole('button', { name: /スロット 1/ }).click();
-  await expect(page.getByLabel('がくねん')).toHaveCount(0);
+  await expect(page.getByLabel('がくねん')).toBeVisible();
   await expect(page.getByRole('img', { name: 'しゅじんこうの みため' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'はじめる' })).toBeVisible();
   await page.screenshot({ path: 'test-results/mvp-mobile-setup.png', fullPage: true });
