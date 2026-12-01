@@ -23,7 +23,12 @@ export function adventureGoals(input: {
       kind: 'boss',
       completed: false,
       regionId: boss.regionId,
-      title: text('field.questDirection.regionBoss'),
+      title:
+        boss.regionId && area.regions.find((region) => region.id === boss.regionId)
+          ? text('field.journalRegionBoss', {
+              region: area.regions.find((region) => region.id === boss.regionId)!.name.replace(/エリア$/, ''),
+            })
+          : text('field.questDirection.regionBoss'),
       detail: text('field.journalMain'),
       at: [boss.x, boss.y],
     });

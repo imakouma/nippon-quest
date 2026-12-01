@@ -493,6 +493,21 @@
     "journalPick": "もくひょうを えらぶと ちずに しるしを つけるよ。",
     "journalMarked": "ちずに ばしょを しめしているよ。",
     "journalNoLocation": "ばしょが きまっていない もくひょうだよ。",
+    "journalRegionBoss": "{region}の ぬしを さがそう",
+    "journalRegionShort": {
+      "aomori": {
+        "nebuta": "ねぶた",
+        "sannai": "三内丸山[さんないまるやま]",
+        "tsugaru": "津軽海峡[つがるかいきょう]",
+        "hirosaki": "弘前城[ひろさきじょう]",
+        "shirakami": "白神山地[しらかみさんち]",
+        "towada": "十和田湖[とわだこ]",
+        "oirase": "奥入瀬[おいらせ]",
+        "hachinohe": "八戸[はちのへ]",
+        "osorezan": "恐山[おそれざん]",
+        "oma": "大間[おおま]"
+      }
+    },
     "michiruGuide": {
       "wake": {
         "label": "わたしの 話[はなし]を きいて",

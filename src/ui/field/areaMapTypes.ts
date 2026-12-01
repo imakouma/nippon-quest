@@ -39,7 +39,7 @@ export interface AreaMapView {
   hero: [number, number] | null;
   /** 周辺県を暗いシルエットで描き、現在県の位置関係を示す地方地図。 */
   region: RegionMiniView | null;
-  journalRegions?: { rows: readonly string[]; names: readonly string[] } | null;
+  journalRegions?: { rows: readonly string[]; names: readonly string[]; ids: readonly string[] } | null;
 }
 
 export interface PlaceOption {

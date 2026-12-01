@@ -55,6 +55,15 @@ describe('ぼうけんの てちょう', () => {
       marks: [{ x: 2, y: 3, kind: 'boss', regionId: 'nebuta' }],
     };
     const data = new Map<string, unknown>();
+    const namedGoal = adventureGoals({
+      map,
+      area,
+      game,
+      monsters: c.monsters,
+      items: c.items,
+      text: (key, vars) => (key === 'field.journalRegionBoss' ? String(vars?.region) : key),
+    })[0];
+    expect(namedGoal?.title).toContain('ねぶた');
     const props = () => journalMapProps(map, area, game, c, data);
     expect(props().selectedGoalId).toBeNull();
     props().onSelectGoal('region-boss:2:3');
