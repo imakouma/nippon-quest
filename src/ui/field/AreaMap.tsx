@@ -408,7 +408,7 @@ export function AreaMapOverlay({
       onClick={onClose}
     >
       <div
-        class={`nq-win nq-wmap-box ${mode === 'goals' ? 'nq-journal-layout' : ''}`}
+        class={`nq-win nq-wmap-box nq-area-layout ${mode === 'goals' ? 'nq-journal-layout' : ''}`}
         onClick={(e) => e.stopPropagation()}
       >
         <div class="nq-wmap-left">

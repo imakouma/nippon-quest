@@ -1577,7 +1577,19 @@
   top: 4px;
 }
 
-/* 手帳は地図を右、目標を左に置き、紙面の境界を目標ごとに明確にする。 */
+/* 県の地図は、場所と手帳のどちらでも同じ位置に置く。 */
+.nq-area-layout {
+  flex-direction: row-reverse;
+  gap: 14px;
+}
+.nq-area-layout .nq-wmap-region {
+  height: 32px;
+}
+.nq-area-layout .nq-wmap-view {
+  height: 344px;
+}
+
+/* 手帳は紙面の境界を目標ごとに明確にする。 */
 .nq-journal-layout {
   position: relative;
   flex-direction: row-reverse;
