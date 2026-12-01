@@ -420,7 +420,7 @@ describe('英語の問題（content/questions/eigo）', () => {
     const qs = await load();
     const count = (unit: string) => qs.filter((q) => q.unit === unit).length;
     expect(qs.every((q) => q.grade >= 3)).toBe(true);
-    expect(count('eigo.g3.alphabet-small')).toBe(26);
+    expect(count('eigo.g3.alphabet-small')).toBe(30);
   });
   it('picture-word の正解は 絵と同じ単語で、カードは 英語だけ（日本語訳を書かない）', async () => {
     const pw = (await load()).filter((q) => q.type === 'picture-word');

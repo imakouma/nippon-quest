@@ -271,6 +271,32 @@ describe('question renderer cancellation', () => {
     expect(container.contains(nextQuestion)).toBe(true);
   });
 
+  it('sort-order は回答後の再描画を経ても採点結果を返す', async () => {
+    vi.useFakeTimers();
+    const container = document.createElement('div');
+    document.body.append(container);
+    const controller = new AbortController();
+    const payload = {
+      prompt: 'ならべよう',
+      cards: [
+        { id: 'b', text: 'B' },
+        { id: 'a', text: 'A' },
+      ],
+      answer: ['a', 'b'],
+    };
+    let result!: ReturnType<QuestionRenderer['mount']>;
+    act(() => {
+      result = sortOrderRenderer.mount(context('sort-order', payload, container, controller.signal));
+    });
+    act(() => container.querySelectorAll<HTMLButtonElement>('.nq-sort-card button')[1]!.click());
+    act(() => container.querySelector<HTMLButtonElement>('.nq-sort-submit')!.click());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1_000);
+    });
+    expect(container.querySelector('.nq-sort-submit')).toBeNull();
+    await expect(result).resolves.toMatchObject({ score: 1, timedOut: false, detail: { order: ['a', 'b'] } });
+  });
+
   it('experiment は結果演出中でも中断を即時完了する', async () => {
     vi.useFakeTimers();
     const container = document.createElement('div');
