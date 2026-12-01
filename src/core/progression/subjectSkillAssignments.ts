@@ -5,6 +5,7 @@ import kokugo from '../../../content/kokugo-skill-assignments.json';
 import eigo from '../../../content/eigo-skill-assignments.json';
 import seikatsu from '../../../content/seikatsu-skill-assignments.json';
 import type { Subject } from '../content/schemas';
+export { subjectSkillRows } from './subjectSkillRows';
 
 const assignments: Partial<Record<Subject, Readonly<Record<string, string>>>> = {
   shakai,

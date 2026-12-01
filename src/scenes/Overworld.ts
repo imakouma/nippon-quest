@@ -708,6 +708,7 @@ export class OverworldScene extends Phaser.Scene {
     if (advancedMovement) this.applyLocomotion(this.playerLocomotion.advance(delta));
     this.playerLocomotion.present();
     if (this.michiru?.active) {
+      if (this.michiruGuide.viewChanged(this.cameras.main.worldView)) this.renderHud();
       if (!this.michiruGuide.update(this.michiru, this.playerTile(), delta, time))
         positionMichiruFollower(this.michiru, this.player, this.facing, time);
     }
@@ -2569,7 +2570,9 @@ export class OverworldScene extends Phaser.Scene {
       tracked: this.registry.get('adventureGoal') as
         { areaId: string; id: string; regionId?: string } | undefined,
     });
-    this.michiruGuide?.setTarget(guidance?.target ?? null, this.playerTile());
+    const target = guidance?.target;
+    const targetVisible =
+      this.michiruGuide?.setViewTarget(target, this.playerTile(), this.cameras.main.worldView) ?? false;
     render(
       h(FieldHud, {
         map: this.regionMiniView(),
@@ -2584,6 +2587,7 @@ export class OverworldScene extends Phaser.Scene {
         onMove: (direction) => this.fieldInput.setTouchDirection(direction),
         action,
         guidance,
+        showDirection: guidance?.direction === 'map' || (!!target && !targetVisible),
         dev: this.devAvailable()
           ? {
               label: t(this.devAll() ? 'field.devOn' : 'field.devLabel'),

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-test('地方ボス後、ミチルは入口まで先行し待機する', async ({ page }) => {
+test('画面外の目的地には矢印を出し、画面内ではミチルが近くで待つ', async ({ page }) => {
   test.setTimeout(90_000);
   const fixture = JSON.parse(
     readFileSync(fileURLToPath(new URL('../fixtures/michiru-tohoku-cleared.json', import.meta.url)), 'utf8'),
@@ -27,6 +27,31 @@ test('地方ボス後、ミチルは入口まで先行し待機する', async ({
   await page.getByRole('menuitem', { name: 'つづきから' }).click();
   await page.getByRole('button', { name: /スロット 1.*テスト/ }).click();
   await expect(page.locator('.nq-quest-objective')).toContainText('つぎの', { timeout: 30_000 });
+  await page.evaluate(async () => {
+    const scene = window.__nq.scene.getScene('Overworld') as unknown as {
+      fieldCamera: { focusAt(point: { x: number; y: number }, duration: number): Promise<void> };
+    };
+    await scene.fieldCamera.focusAt({ x: 200, y: 200 }, 0);
+  });
+  await expect(page.locator('.nq-quest-direction')).toBeVisible();
+  const before = await page.evaluate(() => {
+    const scene = window.__nq.scene.getScene('Overworld') as unknown as {
+      michiruGuide: { goal: string | null };
+    };
+    return scene.michiruGuide.goal;
+  });
+  expect(before).toBeNull();
+  await page.evaluate(async () => {
+    const scene = window.__nq.scene.getScene('Overworld') as unknown as {
+      fieldCamera: { focusAt(point: { x: number; y: number }, duration: number): Promise<void> };
+    };
+    await scene.fieldCamera.focusAt({ x: 55 * 16 + 8, y: 66 * 16 + 8 }, 0);
+  });
+  await page.waitForTimeout(100);
+  await page.evaluate(() => {
+    const scene = window.__nq.scene.getScene('Overworld') as unknown as { renderHud(): void };
+    scene.renderHud();
+  });
   await expect(page.locator('.nq-quest-direction')).toHaveCount(0);
   await expect
     .poll(
