@@ -1,4 +1,4 @@
-import { prepareOpeningEncounter } from './battle/aomoriOpeningEncounter';
+import { preloadOpeningGuest, prepareOpeningEncounter } from './battle/aomoriOpeningEncounter';
 import { HERO_DETAIL, HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet } from '../rendering/heroHighDetail';
 import { prepareNewDexCelebration } from './battle/newDexCelebration';
 import { subjectBurstForGrade, trainedAssignedSkill } from '../core/progression/assignedSkillTraining';
@@ -236,6 +236,7 @@ export class BattleScene extends Phaser.Scene {
 
   preload(): void {
     preloadMonsterImages(this, this.opts.enemyId);
+    preloadOpeningGuest(this, this.opts);
   }
 
   create(): void {

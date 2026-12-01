@@ -1,3 +1,5 @@
+import type Phaser from 'phaser';
+import { preloadMonsterVisual } from './preloadMonsterImages';
 import { makeMonster } from '../../core/battle/factory';
 import type { BattleRulesetId } from '../../core/battle/ruleset';
 import { makeEncounterEnemy } from '../../core/battle/setup';
@@ -17,13 +19,7 @@ export function prepareOpeningEncounter(
   def: Monster,
   ruleset: BattleRulesetId,
 ) {
-  const kagurabi =
-    launch.encounterSource?.type === 'region-boss' &&
-    launch.encounterSource.regionId === 'nebuta' &&
-    launch.enemyId === 'aomori-nebuta-musha' &&
-    aomoriKagurabiPhase(game) === 'rescue'
-      ? content.monsters.get(KAGURABI_ID)
-      : undefined;
+  const kagurabi = isKagurabiRescue(launch, game) ? content.monsters.get(KAGURABI_ID) : undefined;
   if (kagurabi) {
     ally.activeMonsterIndex = 0;
     ally.monsters.unshift(makeMonster(kagurabi, launch.level, 'aomori-guest-kagurabi'));
@@ -38,4 +34,24 @@ export function prepareOpeningEncounter(
   );
   if (kagurabi) enemy.skills = enemy.skills.filter((id) => id === 'sk-hono-no-mai');
   return enemy;
+}
+
+function isKagurabiRescue(launch: BattleLaunchData, game: GameState): boolean {
+  return (
+    launch.encounterSource?.type === 'region-boss' &&
+    launch.encounterSource.regionId === 'nebuta' &&
+    launch.enemyId === 'aomori-nebuta-musha' &&
+    aomoriKagurabiPhase(game) === 'rescue'
+  );
+}
+
+export function preloadOpeningGuest(scene: Phaser.Scene, launch: BattleLaunchData): void {
+  const game = scene.registry.get('game') as GameState | undefined;
+  if (
+    game &&
+    isKagurabiRescue(launch, game) &&
+    !game.party.owned.some(({ monsterId }) => monsterId === KAGURABI_ID)
+  ) {
+    preloadMonsterVisual(scene, scene.registry.get('content') as ContentIndex | undefined, KAGURABI_ID);
+  }
 }
