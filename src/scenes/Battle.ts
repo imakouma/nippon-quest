@@ -1033,14 +1033,13 @@ export class BattleScene extends Phaser.Scene {
     hint: string,
   ): Promise<ActionResult> {
     this.phase = 'question';
-    this.syncGame();
     try {
       return await runBattleQuestion({
         query,
+        questionRule: this.state.ruleset.questions,
         title,
         subject,
         hint,
-        game: this.gs,
         content: this.content,
         bank: this.bank,
         mastery: this.mastery,

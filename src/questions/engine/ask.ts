@@ -13,7 +13,7 @@ import type {
 import { requireRenderer } from '../renderers/registry';
 import type { QuestionBank } from './bank';
 import type { MasteryStore } from './mastery';
-import { pickQuestion, type PickRng } from './pick';
+import { pickQuestion, type BattleQuestionStatus, type PickRng } from './pick';
 import { questionTimeLimitMs } from './timeLimit';
 
 export interface AskEnv {
@@ -30,6 +30,8 @@ export interface AskEnv {
   unlimitedTime?: boolean;
   recentWindow: number;
   weakUnitRatio: number;
+  /** 通常バトルの問題優先順位に使う各問の到達状況。 */
+  battleQuestionStatus?: (questionId: string) => BattleQuestionStatus;
   /** 直近出題 id（GameState に保存） */
   recent: string[];
   /** まちがいノート（score < 1 の問題 id） */
@@ -51,15 +53,11 @@ export class NoQuestionError extends Error {
 }
 
 export async function ask(env: AskEnv, query: QuestionQuery, signal?: AbortSignal): Promise<AskResult> {
-  const q = pickQuestion(
-    env.bank,
-    { ...query, excludeIds: [...(query.excludeIds ?? []), ...env.recent] },
-    env.mastery,
-    env.rng,
-    {
-      weakUnitRatio: env.weakUnitRatio,
-    },
-  );
+  const q = pickQuestion(env.bank, query, env.mastery, env.rng, {
+    weakUnitRatio: env.weakUnitRatio,
+    battleQuestionStatus: env.battleQuestionStatus,
+    recentIds: env.recent,
+  });
   if (!q) throw new NoQuestionError(query);
 
   return runQuestion(env, q, signal);
