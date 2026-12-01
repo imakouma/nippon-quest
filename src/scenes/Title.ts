@@ -1,3 +1,4 @@
+import { HERO_DETAIL, HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet } from '../rendering/heroHighDetail';
 /**
  * タイトル画面（RPG のタイトルらしく）。
  *  - 背景：夜明けの海に、地方ごとに分かれた島々と富士山。手前のがけで主人公（うしろ姿）が海を見ている
@@ -28,7 +29,7 @@ import { TitleMenu } from '../ui/title/TitleMenu';
 import { NewGameSetup } from '../ui/title/NewGameSetup';
 import { SaveSlotSelect } from '../ui/title/SaveSlotSelect';
 import type { NewGameOptions } from '../core/state/newGame';
-import { HERO_H, HERO_W, heroKey, heroLook, walkFrame, walkSheet } from '../rendering/characters';
+import { heroKey, heroLook, walkFrame } from '../rendering/characters';
 import { NQ } from '../rendering/palette';
 import { addImage, addSheet } from '../rendering/sheet';
 import {
@@ -171,12 +172,12 @@ export class TitleScene extends Phaser.Scene {
     const ap = player?.appearance ?? { hair: 0, skin: 0, cloth: 0 };
     const eq = player?.equipment ?? {};
     const key = heroKey(ap, eq);
-    addSheet(this.textures, key, walkSheet(heroLook(ap, eq), true), HERO_W, HERO_H);
+    addSheet(this.textures, key, heroDetailSheet(heroLook(ap, eq)), HERO_DETAIL_W, HERO_DETAIL_H);
     const y = CLIFF_TOP * S + S;
     const hero = this.add
       .image(HERO_SPOT * S, y, key, walkFrame('up', 1))
       .setOrigin(0.5, 1)
-      .setScale(S)
+      .setScale(S / HERO_DETAIL)
       .setDepth(5);
     this.tweens.add({
       targets: hero,

@@ -1,3 +1,4 @@
+import { MICHIRU_FRAME_SIZE, michiruDetailSheet } from '../michiruDetail';
 /**
  * フィールドの仮素材（タイル・看板・宝箱・入口・ワープホール・中ボスのオーラ など）。NQ-48 の色だけで描く。
  * 本番の PNG を同じキーで先に読み込んでおけば、そちらが優先される（addImage / addSheet は既存キーを上書きしない）。
@@ -1020,28 +1021,65 @@ function glowCanvas(): HTMLCanvasElement {
 const SPARK = ['.W.', 'WLW', '.W.'];
 
 /** 主人公のそばを飛ぶ妖精ミチル（16×16）。枠を持たず、フィールド上の同行者として描く。 */
-const MICHIRU = [
-  '......Y.........',
-  '.....YYY........',
-  '..C..VVV..C.....',
-  '.CCC.VVV.CCC....',
-  '..CCVVVVVCC.....',
-  '...VSSSSSV......',
-  '...VSNSNSV......',
-  '..CVSSSSSVC.....',
-  '.CCC.VVV.CCC....',
-  '..C..VVV..C.....',
-  '.....VVV........',
-  '....V.V.V.......',
-  '...V...V.V......',
-  '................',
-  '................',
-  '................',
+const MICHIRU_BODY = [
+  '......H.........',
+  '.....HHH........',
+  '...HHHHHHHH.....',
+  '...HHHHHHHHH....',
+  '...HHSHHSHH.....',
+  '...HISSSSIH.....',
+  '....SSSSSS......',
+  '....RRGRRR......',
+  '...VRRRRRRV.....',
+  '...SVRRRVS......',
+  '....VVRVV.......',
+  '.....S.S........',
+  '.....V.V........',
 ];
+
+export function michiruFrames(): Grid[] {
+  return Array.from({ length: 12 }, (_, index) => {
+    const direction = Math.floor(index / 3);
+    const wingY = [5, 4, 6][index % 3]!;
+    const g = makeGrid(16, 16);
+    paint(
+      g,
+      ['WW..........WW', 'WWW........WWW', '.WW........WW.', 'CWW........WWC', 'CC..........CC'],
+      {
+        W: NQ.sky,
+        C: NQ.lavender,
+      },
+      1,
+      wingY,
+    );
+    const body = MICHIRU_BODY.map((row, y) => {
+      if (direction === 3) return y < 7 ? row.replace(/[SI]/g, 'H') : row.replace('G', 'R');
+      if (direction !== 0) {
+        if (y === 4) return '...SHHHHHHH.....';
+        if (y === 5) return '..SISSHHHH......';
+        if (y === 6) return '...SSSHHH.......';
+      }
+      return row;
+    });
+    paint(g, body, { H: NQ.indigo, I: NQ.ink, S: NQ.skinLight, R: NQ.paper, G: NQ.gold, V: NQ.violet }, 0, 1);
+    outline(g, NQ.ink);
+    if (direction === 2) for (const row of g) row.reverse();
+    return g;
+  });
+}
 
 /** UI のイベントシーンでもフィールドと同じミチルを使う。 */
 export function michiruCanvas(): HTMLCanvasElement {
-  return gridCanvas(MICHIRU, { Y: NQ.gold, C: NQ.sky, V: NQ.violet, S: NQ.skinLight, N: NQ.night });
+  const canvas = document.createElement('canvas');
+  canvas.width = MICHIRU_FRAME_SIZE;
+  canvas.height = MICHIRU_FRAME_SIZE;
+  const size = MICHIRU_FRAME_SIZE;
+  canvas.getContext('2d')!.drawImage(michiruFlightSheet(), 0, 0, size, size, 0, 0, size, size);
+  return canvas;
+}
+
+function michiruFlightSheet(): HTMLCanvasElement {
+  return michiruDetailSheet(() => sheetCanvas(michiruFrames(), 3));
 }
 
 /** フィールドで使うテクスチャをまとめて用意する（何度呼んでもよい） */
@@ -1065,7 +1103,7 @@ export function buildFieldTextures(scene: Phaser.Scene): void {
   addImage(tx, 'fld.boss.glow', glowCanvas());
   addImage(tx, 'fld.boss.spark', gridCanvas(SPARK, { W: NQ.white, L: NQ.lavender }));
   addImage(tx, 'fld.alert', gridCanvas(ALERT, { W: NQ.white, R: NQ.red }));
-  addImage(tx, 'fld.michiru', michiruCanvas());
+  addSheet(tx, 'fld.michiru', michiruFlightSheet(), MICHIRU_FRAME_SIZE, MICHIRU_FRAME_SIZE);
   addImage(tx, 'fld.boss.q', gridCanvas(BOSS_Q, { V: NQ.violet, W: NQ.white }));
   addImage(tx, 'fld.shadow', gridCanvas(SHADOW, {}));
   addImage(tx, 'fld.plate', gridCanvas(PLATE, { B: NQ.sand }));
