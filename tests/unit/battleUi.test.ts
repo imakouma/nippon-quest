@@ -526,8 +526,10 @@ describe('主人公の技編成', () => {
   it('初期習得技を失わず4つとバースト2つだけを戦闘に持ち込む', async () => {
     const c = await content();
     const gs = newGame();
+    const learned = [...gs.player.skills];
     const hero = partyFromGameState(gs, c).hero;
-    expect(gs.player.skills).toHaveLength(5);
+    expect(gs.player.skills).toEqual(learned);
+    expect(learned).toHaveLength(17);
     expect(hero.skills).toEqual([...gs.player.skills.slice(0, 4), 'sk-burst-kokugo', 'sk-burst-sansu']);
     expect(hero.skillLoadoutActive).toBe(true);
   });
