@@ -104,6 +104,56 @@ test('技のバトル効果を習得前とレベルアップ後で見分け、�
   await expect(page.locator('.ua-needed.ua-selected')).toBeVisible();
 });
 
+test('プラスマイナスダンスの習得済み3レベルは、Lv.4の試し見中も緑に残る', async ({ page }) => {
+  const screen = page.viewportSize()!;
+  await page.setViewportSize({ width: screen.height, height: screen.width });
+  await page.goto('/learning-atlas/math-atlas.html?history=sk-math-1-08');
+  const panel = page.locator('aside');
+  const heading = panel.getByRole('heading', { level: 2 });
+  const levels = panel.locator('.level-choices');
+
+  await expect(heading).toHaveAccessibleName('プラスマイナスダンス Lv.2');
+  await levels.getByRole('button', { name: 'Lv.3', exact: true }).tap();
+  await panel.locator('.growth-unit[data-unit="sansu.g1.kuriagari-kurisagari"]').tap();
+  await expect(panel.getByRole('button', { name: '詳細を閉じる' })).toBeVisible();
+  await panel.getByRole('button', { name: '最後の1問を満点にした例' }).tap();
+  await page.locator('#skills').tap();
+  const dance = page.locator('[data-skill-id="sk-math-1-08"]');
+  await dance.tap();
+  await expect(heading).toHaveAccessibleName('プラスマイナスダンス Lv.3');
+  await expect(panel.getByRole('button', { name: '詳細を閉じる' })).toHaveCount(0);
+
+  const learned = levels.locator('button[data-learned="true"]');
+  const pressed = levels.getByRole('button', { pressed: true });
+  async function expectLearnedLevels() {
+    await expect(learned).toHaveText(['Lv.1', 'Lv.2', 'Lv.3']);
+    for (const button of await learned.all()) {
+      const [red, green, blue] = await button.evaluate((node) =>
+        getComputedStyle(node).backgroundColor.match(/\d+/g)!.map(Number),
+      );
+      expect(green).toBeGreaterThan(Math.max(red!, blue!));
+    }
+  }
+  await expect(pressed).toHaveText('Lv.3');
+  await expectLearnedLevels();
+  const current = levels.getByRole('button', { name: 'Lv.3', exact: true });
+  const future = levels.getByRole('button', { name: 'Lv.4', exact: true });
+  const futureFill = await future.evaluate((node) => getComputedStyle(node).backgroundColor);
+  await expect(current).not.toHaveCSS('box-shadow', 'none');
+  await expect(future).toHaveCSS('box-shadow', 'none');
+  await expect(current).not.toHaveCSS('background-color', futureFill);
+  await future.tap();
+  await expect(pressed).toHaveText('Lv.4');
+  await expect(future).toHaveCSS('background-color', futureFill);
+  await expect(future).not.toHaveCSS('box-shadow', 'none');
+  await expect(current).toHaveCSS('box-shadow', 'none');
+  await expectLearnedLevels();
+  await expect(heading).toHaveAccessibleName('プラスマイナスダンス Lv.3');
+
+  await dance.tap();
+  await expect(panel).toBeHidden();
+});
+
 test('かけざんハンマーの全レベルを試し見し、筆算クリアで同じ技が育つ', async ({ page }, info) => {
   test.setTimeout(90_000);
   const screen = page.viewportSize()!;
@@ -114,7 +164,6 @@ test('かけざんハンマーの全レベルを試し見し、筆算クリア�
   const ability = panel.locator('.skill-ability');
   const heading = panel.getByRole('heading', { level: 2 });
   const hammer = page.locator('.sa-skill').filter({ hasText: 'かけざんハンマー' });
-  const close = panel.getByRole('button', { name: '詳細を閉じる' });
 
   async function expectStats(level: number, power: number, accuracy: number) {
     await expect(levels.getByRole('button', { name: 'Lv.' + level, exact: true })).toHaveAttribute(
@@ -175,7 +224,8 @@ test('かけざんハンマーの全レベルを試し見し、筆算クリア�
   expect(clippedLabels).toEqual([]);
   await expect(hammer).toHaveAttribute('data-owned', 'false');
   await page.screenshot({ path: info.outputPath('hammer-preview-lv6-landscape.png') });
-  await close.tap();
+  await hammer.tap();
+  await expect(panel).toBeHidden();
   await hammer.tap();
   await expectStats(1, 120, 88);
 
@@ -197,7 +247,8 @@ test('かけざんハンマーの全レベルを試し見し、筆算クリア�
   await expect(heading).toHaveAccessibleName('かけざんハンマー Lv.2');
   await page.screenshot({ path: info.outputPath('hammer-learned-lv2-landscape.png') });
 
-  await close.tap();
+  await hammer.tap();
+  await expect(panel).toBeHidden();
   await page.getByRole('combobox', { name: '技の学年' }).selectOption('1');
   await page.locator('[data-skill-id="sk-tashizan-giri"]').tap();
   await expect(panel.locator('.level-box')).toHaveText('最高レベル');
@@ -222,7 +273,6 @@ test('統合した算数技を旧リンクと両学年から選び、単元と�
   const panel = page.locator('aside');
   const grades = page.getByRole('combobox', { name: '技の学年' });
   const stages = panel.locator('.level-choices');
-  const close = panel.getByRole('button', { name: '詳細を閉じる' });
 
   for (const [name, retired, current, lower, upper, unit] of [
     ['ぶんすうカット', 'sk-math-3-08', 'sk-math-2-06', '2', '3', '分数'],
@@ -236,9 +286,10 @@ test('統合した算数技を旧リンクと両学年から選び、単元と�
       'aria-pressed',
       'true',
     );
-    await close.tap();
-    await page.getByRole('button', { name: '全体', exact: true }).tap();
     const card = page.locator('.sa-skill').filter({ hasText: name });
+    await card.tap();
+    await expect(panel).toBeHidden();
+    await page.getByRole('button', { name: '全体', exact: true }).tap();
     await expect(card).toHaveCount(1);
     await expect(card).toHaveAttribute('data-skill-id', current);
     for (const grade of [lower, upper]) {

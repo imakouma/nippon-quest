@@ -163,9 +163,6 @@
     .skill-heading h2 {
       color: #293e33;
     }
-    .skill-heading .close {
-      flex-shrink: 0;
-    }
     aside h2 {
       font-size: clamp(17px, 2.2cqw, 26px);
       line-height: 1.25;
@@ -391,9 +388,15 @@
       color: #405743;
       font: 700 13px system-ui;
     }
-    .level-choices button[aria-pressed='true'] {
+    .level-choices button[data-learned='true'] {
       background: #315a44;
       color: white;
+    }
+    .level-choices button[aria-pressed='true'] {
+      border-color: #9b6c21;
+      box-shadow:
+        0 0 0 1.5px #cc9638,
+        0 0 5px 1px #eac67899;
     }
     @container (max-width: 720px) {
       #workspace:has(.skill-heading) .sa-bar {
@@ -672,19 +675,20 @@
       panel.hidden = false;
       panel.replaceChildren();
       const heading = element('div', '', skillLevel === undefined ? '' : 'skill-heading');
-      const row = element('div', '', 'top');
-      const close = button('×', 'close', closePanel);
       panel.scrollTop = 0;
-      close.setAttribute('aria-label', '詳細を閉じる');
-      heading.append(row);
       if (skillLevel > 0) {
         const learnedTitle = window.atlasAbilityLabels.learnedTitle
           .replace('{name}', title)
           .replace('{level}', skillLevel);
-        row.append(element('h2', learnedTitle), close);
+        heading.append(element('h2', learnedTitle));
       } else {
-        row.append(label, close);
-        heading.append(element('h2', title));
+        const row = element('div', label, 'top');
+        if (skillLevel === undefined) {
+          const close = button('×', 'close', closePanel);
+          close.setAttribute('aria-label', '詳細を閉じる');
+          row.append(close);
+        }
+        heading.append(row, element('h2', title));
       }
       panel.append(heading);
     }
@@ -820,6 +824,8 @@
       for (let level = 1; level <= skill.battle.power.length; level++) {
         const choice = button('Lv.' + level, '', () => show(level));
         choice.value = level;
+        choice.dataset.learned = String(level <= progress.level);
+        if (level === progress.level) choice.setAttribute('aria-current', 'step');
         group.append(choice);
       }
       if (progress.level) levelPanel(skill, progress);
