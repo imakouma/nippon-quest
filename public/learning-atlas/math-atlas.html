@@ -194,6 +194,18 @@
       background: #fff2cb;
       border-color: #dac089;
     }
+    .shared-units summary {
+      cursor: pointer;
+      padding-block: 8px;
+      font-size: clamp(13px, 1.5cqw, 17px);
+      color: #355643;
+    }
+    .shared-units small {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+      color: #4b6154;
+    }
     aside .try {
       background: #375f49;
       border: 0;
@@ -514,8 +526,8 @@
       <h2 id="trial-title"></h2>
     </header>
   </dialog>
-  <script src="atlas-subject-data.js?v=skill-element"></script>
-  <script src="skill-atlas.js?v=skill-level-preview"></script>
+  <script src="atlas-subject-data.js?v=unit-skill-links"></script>
+  <script src="skill-atlas.js?v=unit-skill-links"></script>
   <script src="unit-atlas.js?v=subjects"></script>
   <script>
     const subjects = window.atlasSubjects,
@@ -716,6 +728,12 @@
       }
       panel.append(heading);
     }
+    function skillsForUnit(id) {
+      return {
+        grows: D.skills.filter((s) => stages(s).some((group) => group.includes(id))),
+        rewards: D.skills.filter((s) => s.requires.includes(id)),
+      };
+    }
     function selectUnit(id) {
       if (unit === id) {
         closePanel();
@@ -766,7 +784,7 @@
             );
         }
       }
-      const grows = D.skills.filter((s) => stages(s).some((group) => group.includes(id)));
+      const { grows, rewards } = skillsForUnit(id);
       if (grows.length) {
         panel.append(element('h3', 'この単元で育つ技'));
         for (const skill of grows) {
@@ -787,7 +805,6 @@
           panel.append(item);
         }
       }
-      const rewards = D.skills.filter((s) => s.requires.includes(id));
       if (rewards.length) {
         panel.append(element('h3', 'この単元が必要な技'));
         for (const s of rewards) panel.append(button(s.name, 'item reward', () => openSkillLevel(s, 1)));
@@ -799,14 +816,34 @@
       change('skills', !keepSkillMap);
       pickSkill(skill, level);
     }
+    function openAtlasUnit(id, targetSkill = null) {
+      goal = targetSkill;
+      change('units');
+      selectUnit(id);
+    }
+    function appendSharedUnits(skill) {
+      const labels = window.atlasAbilityLabels;
+      const details = element('details', '', 'shared-units');
+      details.append(element('summary', labels.sharedUnits));
+      for (const id of new Set([...skill.requires, ...stages(skill).flat()])) {
+        const { grows, rewards } = skillsForUnit(id);
+        const row = button(D.units[id].name, 'item', () => openAtlasUnit(id));
+        for (const [label, skills] of [
+          [labels.sharedGrowth, grows],
+          [labels.sharedUnlock, rewards],
+        ]) {
+          const others = skills.filter((s) => s !== skill);
+          if (others.length)
+            row.append(element('small', label + '　' + others.map((s) => s.name).join('・')));
+        }
+        if (row.childElementCount) details.append(row);
+      }
+      if (details.childElementCount > 1) panel.append(details);
+    }
     function unitProgressRow(id, targetSkill = null) {
       const data = D.units[id],
         done = solved(id);
-      const row = button(data.name, 'item growth-unit', () => {
-        goal = targetSkill;
-        change('units');
-        selectUnit(id);
-      });
+      const row = button(data.name, 'item growth-unit', () => openAtlasUnit(id, targetSkill));
       if (targetSkill) {
         row.classList.add(complete(id) ? 'requirement-met' : 'requirement-left');
       }
@@ -868,6 +905,7 @@
       const progress = training(skill);
       panelTitle('これからおぼえる技', skill.name, progress.level);
       levelDetails(skill, progress, initialLevel);
+      appendSharedUnits(skill);
       if (skill.id === 'sk-math-3-04') {
         const launch = button(window.atlasAbilityLabels.trySoroban, 'try', () => {
           history.pushState({ sorobanTrial: true }, '');
