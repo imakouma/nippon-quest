@@ -631,7 +631,7 @@ test('初戦後にカナエの声を追うと、カグラビがねぶたのぬ�
   const canvas = page.locator('canvas[data-player-tile]');
   await expect(canvas).toHaveAttribute('data-player-tile', '71,58');
   await expect(canvas).toHaveAttribute('data-input-ready', 'true');
-  await expect(page.getByRole('button', { name: /こえの ほうへ いこう/ })).toBeVisible();
+  await expect(page.getByText('こえの ほうへ いこう', { exact: true })).toBeVisible();
   const dialogue = page.getByRole('dialog', { name: 'かいわ' });
   await page.keyboard.down('ArrowUp');
   await expect(dialogue).toBeVisible();
