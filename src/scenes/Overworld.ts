@@ -1,4 +1,3 @@
-import { HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet } from '../rendering/heroHighDetail';
 /** フィールド・町・ダンジョン・離島をマス移動で調停する Scene。 */
 import Phaser from 'phaser';
 import { isLocalDevelopmentUrl } from '../core/localDevelopment';
@@ -103,6 +102,7 @@ import { createSpeaker } from '../ui/overlay';
 import { stripRuby } from '../ui/ruby';
 import { playSfx } from '../ui/sfx';
 import { heroKey, heroLook, walkFrame, type Dir } from '../rendering/characters';
+import { HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet } from '../rendering/heroHighDetail';
 import { itemIconUrl } from '../rendering/itemIcons';
 import { giveMeisan, meisanEarned } from '../core/progression/meisan';
 import { motifArtUrl } from '../rendering/motifArt';
@@ -2468,7 +2468,6 @@ export class OverworldScene extends Phaser.Scene {
     cam.fadeIn(300, 0, 0, 0);
     this.renderHud();
   }
-  // ───────────────────────── 画面（DOM） ─────────────────────────
 
   root(name: RootName): HTMLDivElement {
     let el = this.roots.get(name);
