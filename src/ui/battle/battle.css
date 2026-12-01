@@ -526,7 +526,6 @@
 }
 .nq-menu-skill .nq-menu-grid {
   width: auto;
-  grid-template-columns: 1fr;
   grid-auto-rows: 40px;
   align-content: start;
 }
