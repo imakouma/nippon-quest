@@ -313,23 +313,18 @@
       background: #f4d69a;
       color: #5c3a0c;
     }
-    .ability-elements,
-    .ability-elements span {
-      display: flex;
-      flex-wrap: wrap;
+    .ability-values {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
       align-items: center;
+      gap: 8px;
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px solid #dfcba5;
     }
-    .ability-elements {
-      margin: 5px 0;
-      gap: 3px 10px;
-      font-size: 12px;
-    }
-    .ability-elements span {
-      gap: 3px;
-    }
-    .ability-elements img {
-      width: 16px;
-      height: 16px;
+    .ability-values img {
+      width: 24px;
+      height: 24px;
       image-rendering: pixelated;
     }
     .ability-gauge {
@@ -348,8 +343,6 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       margin: 0;
-      padding-top: 5px;
-      border-top: 1px solid #dfcba5;
       font-size: 12px;
     }
     .ability-stats dd {
@@ -521,7 +514,7 @@
       <h2 id="trial-title"></h2>
     </header>
   </dialog>
-  <script src="atlas-subject-data.js?v=battle-elements"></script>
+  <script src="atlas-subject-data.js?v=skill-element"></script>
   <script src="skill-atlas.js?v=skill-level-preview"></script>
   <script src="unit-atlas.js?v=subjects"></script>
   <script>
@@ -634,7 +627,6 @@
       const mark = document.createElement('img');
       mark.src = icon;
       mark.alt = name;
-      mark.title = name;
       return mark;
     }
     function abilityPanel(skill, level) {
@@ -648,18 +640,7 @@
       const kind = element('span', costGauge > 0 ? labels.chargeSkill : labels.normalSkill, 'ability-kind');
       kind.dataset.charge = String(costGauge > 0);
       header.append(heading, kind);
-      const elements = element('div', '', 'ability-elements');
-      const attributeLabel = element('span', labels.element);
-      attributeLabel.append(elementMark(attribute));
-      elements.append(attributeLabel);
-      const { advantages } = window.atlasElements[attribute];
-      if (advantages.length) {
-        const strongAgainst = element('span', labels.strongAgainst);
-        for (const { target, multiplier } of advantages) {
-          strongAgainst.append(elementMark(target), '×' + multiplier);
-        }
-        elements.append(strongAgainst);
-      }
+      const values = element('div', '', 'ability-values');
       const stats = element('dl', '', 'ability-stats');
       for (const [label, value] of [
         [labels.power, power[level - 1]],
@@ -669,10 +650,11 @@
         stat.append(element('dt', label), element('dd', value));
         stats.append(stat);
       }
+      values.append(elementMark(attribute), stats);
       const gauge = (costGauge ? labels.spend : labels.charge)
         .replace('{subject}', D.label)
         .replace('{n}', costGauge);
-      box.append(header, elements, stats, element('small', gauge, 'ability-gauge'));
+      box.append(header, values, element('small', gauge, 'ability-gauge'));
       if (extraEffect) box.append(element('p', extraEffect, 'ability-effect'));
       return box;
     }

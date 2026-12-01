@@ -62,12 +62,24 @@ test('技のバトル効果を習得前とレベルアップ後で見分け、�
   await expect(ability.locator('.ability-kind')).toHaveText('いつものわざ');
   const stats = ability.locator('.ability-stats dd');
   await expect(stats).toHaveText(['31', '88%']);
-  for (const element of ['ミズ', 'ヒノ']) {
-    const icon = ability.getByRole('img', { name: element, exact: true });
+  async function expectWaterIconLeftOfStats() {
+    const values = ability.locator('.ability-values');
+    const icon = values.getByRole('img', { name: 'ミズ', exact: true });
+    await expect(ability.locator('img')).toHaveCount(1);
     await expect(icon).toBeVisible();
     await expect.poll(() => icon.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    await expect(ability).not.toContainText(/ぞくせい|よくきく|2\s*倍|×\s*2/);
+    const image = (await icon.boundingBox())!;
+    const fields = values.locator('.ability-stats > div');
+    await expect(fields).toHaveCount(2);
+    for (const field of await fields.all()) {
+      const stat = (await field.boundingBox())!;
+      expect(image.x + image.width).toBeLessThanOrEqual(stat.x + 1);
+      expect(image.y).toBeLessThan(stat.y + stat.height);
+      expect(image.y + image.height).toBeGreaterThan(stat.y);
+    }
   }
-  await expect(ability).toContainText(/2\s*倍|×\s*2/);
+  await expectWaterIconLeftOfStats();
   await expect(ability.locator('.ability-gauge')).toHaveText('算数のゲージをためる');
   const fitsPanel = () =>
     ability.evaluate((box) => {
@@ -103,6 +115,7 @@ test('技のバトル効果を習得前とレベルアップ後で見分け、�
   await expect(ability).not.toContainText(/おぼえたとき|Lv\.1\s*のとき/);
   await expect(ability.locator('.ability-kind')).toHaveText('チャージ技');
   await expect(stats).toHaveText(['27', '88%']);
+  await expectWaterIconLeftOfStats();
   await expect(ability.locator('.ability-gauge')).toHaveText('算数のゲージを50つかう');
   expect(await fitsPanel()).toBe(true);
   await page.screenshot({ path: info.outputPath('unlearned-skill-effect.png') });

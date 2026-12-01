@@ -7,7 +7,6 @@ import subjectQuestions from '../content/subject-roadmap-questions.json';
 import mathUnlocks from '../content/math-skill-prerequisites.json';
 import mathLevels from '../content/math-skill-level-units.json';
 import otherRules from '../content/subject-skill-unit-rules.json';
-import { elementMultiplier } from '../src/core/battle/damage';
 import { loadContent } from '../src/core/content/loader';
 import type { Skill } from '../src/core/content/schemas';
 import { canonicalUnitId } from '../src/core/learning/unitAliases';
@@ -151,16 +150,11 @@ const elementDetails = Object.fromEntries(
       ),
     );
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ICON_SIZE} ${ICON_SIZE}" shape-rendering="crispEdges">${pixels.join('')}</svg>`;
-    const advantages = content.elements.elements.flatMap((target) => {
-      const multiplier = elementMultiplier(id, target, content.elements);
-      return multiplier > 1 ? [{ target, multiplier }] : [];
-    });
     return [
       id,
       {
         name: ja.elements[id],
         icon: 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64'),
-        advantages,
       },
     ];
   }),

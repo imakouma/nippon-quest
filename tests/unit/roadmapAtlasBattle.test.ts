@@ -3,7 +3,6 @@ import { runInNewContext } from 'node:vm';
 import { expect, test } from 'vitest';
 import ja from '../../content/i18n/ja.json';
 import { reachableSkillStages } from '../../scripts/roadmap-atlas-levels';
-import { elementMultiplier } from '../../src/core/battle/damage';
 import {
   progressionPrefix,
   subjectBurstForGrade,
@@ -33,10 +32,7 @@ const {
 }) as {
   atlasSubjects: Record<string, { skills: AtlasMove[] }>;
   atlasAbilityLabels: Record<string, string>;
-  atlasElements: Record<
-    string,
-    { name: string; icon: string; advantages: { target: string; multiplier: number }[] }
-  >;
+  atlasElements: Record<string, { name: string; icon: string }>;
 };
 
 test('本編と確認用マップで戦闘能力の表示名が一致する', () => {
@@ -99,18 +95,12 @@ test('ロードマップの全技は戦闘と同じ消費・レベル別の威�
   }
 });
 
-test('各属性のマークと強い相手は本編の属性表に対応する', async () => {
+test('各属性のマークは本編の属性に対応する', async () => {
   const game = await content();
   for (const id of game.elements.elements) {
     const entry = atlasElements[id]!;
     expect(entry.name).toBe(ja.elements[id]);
     expect(entry.icon).toMatch(/^data:image\//);
-    expect(entry.advantages).toEqual(
-      game.elements.elements.flatMap((target) => {
-        const multiplier = elementMultiplier(id, target, game.elements);
-        return multiplier > 1 ? [{ target, multiplier }] : [];
-      }),
-    );
   }
 });
 
