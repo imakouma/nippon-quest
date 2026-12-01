@@ -194,6 +194,18 @@
       background: #fff2cb;
       border-color: #dac089;
     }
+    .shared-units summary {
+      cursor: pointer;
+      padding-block: 8px;
+      font-size: clamp(13px, 1.5cqw, 17px);
+      color: #355643;
+    }
+    .shared-units small {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+      color: #4b6154;
+    }
     aside .try {
       background: #375f49;
       border: 0;
@@ -291,7 +303,7 @@
     }
     .ability-heading {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       flex-wrap: wrap;
       justify-content: space-between;
       gap: 2px 8px;
@@ -301,7 +313,32 @@
       font-size: 12px;
       color: #72521b;
     }
-    .ability-heading small,
+    .ability-kind {
+      border-radius: 4px;
+      padding: 1px 5px;
+      background: #e5e7d8;
+      color: #3a503e;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .ability-kind[data-charge='true'] {
+      background: #f4d69a;
+      color: #5c3a0c;
+    }
+    .ability-values {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px solid #dfcba5;
+    }
+    .ability-values img {
+      width: 24px;
+      height: 24px;
+      image-rendering: pixelated;
+    }
     .ability-gauge {
       font-size: 12px;
       color: #615741;
@@ -318,8 +355,6 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       margin: 0;
-      padding-top: 5px;
-      border-top: 1px solid #dfcba5;
       font-size: 12px;
     }
     .ability-stats dd {
@@ -491,8 +526,8 @@
       <h2 id="trial-title"></h2>
     </header>
   </dialog>
-  <script src="atlas-subject-data.js?v=skill-level-heading"></script>
-  <script src="skill-atlas.js?v=skill-level-preview"></script>
+  <script src="atlas-subject-data.js?v=unit-skill-links"></script>
+  <script src="skill-atlas.js?v=unit-skill-links"></script>
   <script src="unit-atlas.js?v=subjects"></script>
   <script>
     const subjects = window.atlasSubjects,
@@ -599,21 +634,25 @@
       render();
       if (linked && page === 'skills') pickSkill(linked, historyKey ? 2 : null);
     }
-    function abilityPanel(skill, level, currentLevel) {
-      const { effect, power, accuracy, costGauge } = skill.battle;
+    function elementMark(id) {
+      const { icon, name } = window.atlasElements[id];
+      const mark = document.createElement('img');
+      mark.src = icon;
+      mark.alt = name;
+      return mark;
+    }
+    function abilityPanel(skill, level) {
+      const { element: attribute, extraEffect, power, accuracy, costGauge } = skill.battle;
       const labels = window.atlasAbilityLabels;
       const box = element('section', '', 'skill-ability');
       const header = element('div', '', 'ability-heading');
       const heading = element('h3', labels.heading);
       heading.id = 'ability-heading';
       box.setAttribute('aria-labelledby', heading.id);
-      header.append(
-        heading,
-        element(
-          'small',
-          (level === 1 && !currentLevel ? labels.onLearn : labels.preview).replace('{level}', level),
-        ),
-      );
+      const kind = element('span', costGauge > 0 ? labels.chargeSkill : labels.normalSkill, 'ability-kind');
+      kind.dataset.charge = String(costGauge > 0);
+      header.append(heading, kind);
+      const values = element('div', '', 'ability-values');
       const stats = element('dl', '', 'ability-stats');
       for (const [label, value] of [
         [labels.power, power[level - 1]],
@@ -623,15 +662,12 @@
         stat.append(element('dt', label), element('dd', value));
         stats.append(stat);
       }
+      values.append(elementMark(attribute), stats);
       const gauge = (costGauge ? labels.spend : labels.charge)
         .replace('{subject}', D.label)
         .replace('{n}', costGauge);
-      box.append(
-        header,
-        element('p', effect, 'ability-effect'),
-        stats,
-        element('small', gauge, 'ability-gauge'),
-      );
+      box.append(header, values, element('small', gauge, 'ability-gauge'));
+      if (extraEffect) box.append(element('p', extraEffect, 'ability-effect'));
       return box;
     }
     function levelPanel(skill, progress) {
@@ -692,6 +728,12 @@
       }
       panel.append(heading);
     }
+    function skillsForUnit(id) {
+      return {
+        grows: D.skills.filter((s) => stages(s).some((group) => group.includes(id))),
+        rewards: D.skills.filter((s) => s.requires.includes(id)),
+      };
+    }
     function selectUnit(id) {
       if (unit === id) {
         closePanel();
@@ -742,7 +784,7 @@
             );
         }
       }
-      const grows = D.skills.filter((s) => stages(s).some((group) => group.includes(id)));
+      const { grows, rewards } = skillsForUnit(id);
       if (grows.length) {
         panel.append(element('h3', 'この単元で育つ技'));
         for (const skill of grows) {
@@ -763,7 +805,6 @@
           panel.append(item);
         }
       }
-      const rewards = D.skills.filter((s) => s.requires.includes(id));
       if (rewards.length) {
         panel.append(element('h3', 'この単元が必要な技'));
         for (const s of rewards) panel.append(button(s.name, 'item reward', () => openSkillLevel(s, 1)));
@@ -775,14 +816,34 @@
       change('skills', !keepSkillMap);
       pickSkill(skill, level);
     }
+    function openAtlasUnit(id, targetSkill = null) {
+      goal = targetSkill;
+      change('units');
+      selectUnit(id);
+    }
+    function appendSharedUnits(skill) {
+      const labels = window.atlasAbilityLabels;
+      const details = element('details', '', 'shared-units');
+      details.append(element('summary', labels.sharedUnits));
+      for (const id of new Set([...skill.requires, ...stages(skill).flat()])) {
+        const { grows, rewards } = skillsForUnit(id);
+        const row = button(D.units[id].name, 'item', () => openAtlasUnit(id));
+        for (const [label, skills] of [
+          [labels.sharedGrowth, grows],
+          [labels.sharedUnlock, rewards],
+        ]) {
+          const others = skills.filter((s) => s !== skill);
+          if (others.length)
+            row.append(element('small', label + '　' + others.map((s) => s.name).join('・')));
+        }
+        if (row.childElementCount) details.append(row);
+      }
+      if (details.childElementCount > 1) panel.append(details);
+    }
     function unitProgressRow(id, targetSkill = null) {
       const data = D.units[id],
         done = solved(id);
-      const row = button(data.name, 'item growth-unit', () => {
-        goal = targetSkill;
-        change('units');
-        selectUnit(id);
-      });
+      const row = button(data.name, 'item growth-unit', () => openAtlasUnit(id, targetSkill));
       if (targetSkill) {
         row.classList.add(complete(id) ? 'requirement-met' : 'requirement-left');
       }
@@ -803,7 +864,7 @@
       function show(level) {
         for (const choice of group.children)
           choice.setAttribute('aria-pressed', String(Number(choice.value) === level));
-        ability.replaceChildren(abilityPanel(skill, level, progress.level));
+        ability.replaceChildren(abilityPanel(skill, level));
         detail.replaceChildren();
         let ids;
         if (level === 1) {
@@ -844,6 +905,7 @@
       const progress = training(skill);
       panelTitle('これからおぼえる技', skill.name, progress.level);
       levelDetails(skill, progress, initialLevel);
+      appendSharedUnits(skill);
       if (skill.id === 'sk-math-3-04') {
         const launch = button(window.atlasAbilityLabels.trySoroban, 'try', () => {
           history.pushState({ sorobanTrial: true }, '');
@@ -972,15 +1034,17 @@
         back.hidden = false;
         back.onclick = exitAtlas;
         const requestState = () => window.parent.postMessage({ type: 'nq-atlas-ready' }, location.origin);
-        // The iframe and game can finish initializing in either order.
         const retry = window.setInterval(requestState, 500);
         window.addEventListener('pagehide', () => window.clearInterval(retry), { once: true });
+        let initialized = false;
         window.addEventListener('message', (event) => {
           if (event.origin !== location.origin || event.source !== window.parent) return;
           const data = event.data;
           if (data?.type !== 'nq-atlas-state' || !Array.isArray(data.subjects)) return;
           const permitted = [...new Set(data.subjects.filter((id) => Object.hasOwn(subjects, id)))];
           if (!permitted.length) return;
+          if (initialized) return;
+          initialized = true;
           window.clearInterval(retry);
           gameScores = new Map(
             Object.entries(data.solved || {}).filter(([, n]) => Number.isFinite(n) && n >= 0),
@@ -991,7 +1055,13 @@
           fillSubjects(permitted);
           selector.disabled = permitted.length === 1;
           document.querySelectorAll('nav button').forEach((b) => (b.disabled = false));
-          openSubject(permitted.includes(data.subject) ? data.subject : permitted[0]);
+          const subject = permitted.includes(data.subject) ? data.subject : permitted[0];
+          const focusedUnit = data.focusedUnit;
+          const restoreUnit =
+            focusedUnit && revealable.has(focusedUnit) && subjects[subject].units[focusedUnit];
+          if (restoreUnit) page = 'units';
+          openSubject(subject);
+          if (restoreUnit) selectUnit(focusedUnit);
         });
         requestState();
       }

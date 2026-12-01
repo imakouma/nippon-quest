@@ -1,7 +1,7 @@
 [
   {
     "id": "sk-seikatsu-home",
-    "name": "おうちの てだすけ",
+    "name": "おてつだいラッシュ",
     "subject": "seikatsu",
     "gradeRange": [1, 1],
     "unitHint": ["seikatsu.g1.home-life", "seikatsu.g1.legacy-cur-1801-02"],
@@ -18,7 +18,7 @@
   },
   {
     "id": "sk-seikatsu-health",
-    "name": "げんきの じゅんび",
+    "name": "げんきステップ",
     "subject": "seikatsu",
     "gradeRange": [1, 1],
     "unitHint": ["seikatsu.g1.home-life", "seikatsu.g1.kisetsu", "seikatsu.g1.legacy-cur-1801-02"],
@@ -52,7 +52,7 @@
   },
   {
     "id": "sk-seikatsu-school",
-    "name": "がっこうたんけん",
+    "name": "がっこうダッシュ",
     "subject": "seikatsu",
     "gradeRange": [1, 1],
     "unitHint": ["seikatsu.g1.legacy-cur-1801-01"],
@@ -69,7 +69,7 @@
   },
   {
     "id": "sk-seikatsu-care",
-    "name": "いきもの みまもり",
+    "name": "いきものセンサー",
     "subject": "seikatsu",
     "gradeRange": [1, 1],
     "unitHint": ["seikatsu.g1.legacy-cur-1801-03", "seikatsu.g1.living-things"],
@@ -120,7 +120,7 @@
   },
   {
     "id": "sk-seikatsu-town",
-    "name": "まちたんけん",
+    "name": "まちめぐりジャンプ",
     "subject": "seikatsu",
     "gradeRange": [2, 2],
     "unitHint": ["seikatsu.g2.legacy-cur-1802-01", "seikatsu.g2.spring"],
@@ -154,7 +154,7 @@
   },
   {
     "id": "sk-seikatsu-grow",
-    "name": "そだちの きろく",
+    "name": "せいちょうアルバム",
     "subject": "seikatsu",
     "gradeRange": [2, 2],
     "unitHint": ["seikatsu.g2.legacy-cur-1802-03"],
@@ -171,7 +171,7 @@
   },
   {
     "id": "sk-seikatsu-message",
-    "name": "つながる てがみ",
+    "name": "てがみウィング",
     "subject": "seikatsu",
     "gradeRange": [2, 2],
     "unitHint": ["seikatsu.g2.legacy-cur-1802-04"],
@@ -229,7 +229,7 @@
   },
   {
     "id": "sk-seikatsu-vegetable",
-    "name": "やさいの めぶき",
+    "name": "やさいのめぶき",
     "subject": "seikatsu",
     "gradeRange": [2, 2],
     "unitHint": ["seikatsu.g2.vegetables"],

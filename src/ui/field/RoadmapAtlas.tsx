@@ -1,31 +1,44 @@
 import { useLayoutEffect, useRef } from 'preact/hooks';
+import { availableRoadmapSubjects, ROADMAP_SUBJECT_ORDER } from '../../core/learning/subjectUnlocks';
 import type { RoadmapAtlasProgress, RoadmapNode } from '../../shared/menuModel';
 import { displayText } from '../ruby';
 import { t } from '../i18n';
 
 interface Props {
   progress: RoadmapAtlasProgress;
-  subject: string;
-  availableNodes: RoadmapNode[];
+  nodes: RoadmapNode[];
+  developerMode?: boolean;
+  focusKey?: string;
   onClose: () => void;
   onUnit: (node: RoadmapNode) => void;
 }
 
-export function RoadmapAtlas({ progress, subject, availableNodes, onClose, onUnit }: Props) {
+export function RoadmapAtlas({ progress, nodes, developerMode, focusKey, onClose, onUnit }: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const subjects = [...new Set(availableNodes.map((n) => n.subject))];
-  const revealed = availableNodes.filter((n) => n.atlasUnit && n.visibility === 'revealed');
+  const allowed = availableRoadmapSubjects(nodes, developerMode ?? false);
+  const availableNodes = nodes.filter((node) => node.atlasUnit && allowed.has(node.subject));
+  const subjects = ROADMAP_SUBJECT_ORDER.filter((subject) =>
+    availableNodes.some((node) => node.subject === subject),
+  );
+  const practiceable = availableNodes.filter(
+    (node) => node.visibility === 'revealed' && node.state !== 'locked',
+  );
+  const focusedUnit = practiceable.find((node) => node.id === focusKey);
+  const subject =
+    focusedUnit?.subject ??
+    subjects.find((key) => practiceable.some((node) => node.subject === key && node.state === 'current')) ??
+    subjects[0] ??
+    'sansu';
   const sendProgress = () =>
     frame.current?.contentWindow?.postMessage(
       {
         type: 'nq-atlas-state',
         subject,
         subjects,
+        focusedUnit: focusedUnit?.atlasUnit,
         ...progress,
-        unitStates: Object.fromEntries(
-          availableNodes.filter((n) => n.atlasUnit).map((n) => [n.atlasUnit, n.state]),
-        ),
-        revealable: revealed.map((n) => n.atlasUnit),
+        unitStates: Object.fromEntries(availableNodes.map((node) => [node.atlasUnit, node.state])),
+        revealable: practiceable.map((n) => n.atlasUnit),
       },
       location.origin,
     );
@@ -40,7 +53,7 @@ export function RoadmapAtlas({ progress, subject, availableNodes, onClose, onUni
           onClose();
           break;
         case 'nq-atlas-unit': {
-          const node = revealed.find((n) => n.atlasUnit === event.data.unit);
+          const node = practiceable.find((n) => n.atlasUnit === event.data.unit);
           if (node) onUnit(node);
           break;
         }
@@ -48,12 +61,12 @@ export function RoadmapAtlas({ progress, subject, availableNodes, onClose, onUni
     };
     window.addEventListener('message', receive);
     return () => window.removeEventListener('message', receive);
-  }, [subject, progress, availableNodes, onClose, onUnit]);
+  });
   return (
     <iframe
       ref={frame}
       class="nq-roadmap-atlas"
-      title={displayText(t('field.roadmapAtlas'))}
+      title={displayText(t('field.roadmapAria'))}
       src={
         import.meta.env.BASE_URL +
         'learning-atlas/math-atlas.html?game=1&subject=' +

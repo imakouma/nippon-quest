@@ -46,11 +46,11 @@ test('5番目の技メニューで編成し、再読み込み後も保持する'
   await slots.nth(3).click();
   await editor
     .locator('.nq-hero-skill-list')
-    .getByRole('button', { name: /げんきの じゅんび/ })
+    .getByRole('button', { name: /げんきステップ/ })
     .click();
-  await expect(editor.locator('aside')).toContainText('げんきの じゅんび');
+  await expect(editor.locator('aside')).toContainText('げんきステップ');
   await editor.getByRole('button', { name: /この.*(?:枠|わく).*セット/ }).click();
-  await expect(slots.nth(3)).toContainText('げんきの じゅんび');
+  await expect(slots.nth(3)).toContainText('げんきステップ');
   await page.screenshot({ path: testInfo.outputPath('hero-skill-loadout.png') });
   await dialog.getByRole('button', { name: /もどる/ }).click();
   await page
@@ -63,7 +63,7 @@ test('5番目の技メニューで編成し、再読み込み後も保持する'
       .getByRole('group', { name: /ふつうの わざ/ })
       .getByRole('button')
       .nth(3),
-  ).toContainText('げんきの じゅんび');
+  ).toContainText('げんきステップ');
   await page.reload();
   await page.getByRole('menuitem', { name: /つづきから/ }).click();
   await page.getByRole('button', { name: /スロット 1/ }).click();
@@ -78,5 +78,5 @@ test('5番目の技メニューで編成し、再読み込み後も保持する'
       .getByRole('group', { name: /ふつうの わざ/ })
       .getByRole('button')
       .nth(3),
-  ).toContainText('げんきの じゅんび');
+  ).toContainText('げんきステップ');
 });
