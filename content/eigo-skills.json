@@ -43,7 +43,7 @@
   },
   {
     "id": "sk-eigo-likes",
-    "name": "すきなものをきこう",
+    "name": "ライクコール",
     "subject": "eigo",
     "gradeRange": [
       3,
@@ -64,7 +64,7 @@
   },
   {
     "id": "sk-abc-shout",
-    "name": "うみのワード",
+    "name": "オーシャンワード",
     "subject": "eigo",
     "gradeRange": [
       3,
@@ -127,7 +127,7 @@
   },
   {
     "id": "sk-eigo-routine",
-    "name": "まいにちのステップ",
+    "name": "モーニングステップ",
     "subject": "eigo",
     "gradeRange": [
       4,
@@ -148,7 +148,7 @@
   },
   {
     "id": "sk-eigo-direction",
-    "name": "みちしるべ",
+    "name": "ターンナビ",
     "subject": "eigo",
     "gradeRange": [
       4,
@@ -169,7 +169,7 @@
   },
   {
     "id": "sk-eigo-request",
-    "name": "おねがいのことば",
+    "name": "プリーズコール",
     "subject": "eigo",
     "gradeRange": [
       4,
@@ -212,7 +212,7 @@
   },
   {
     "id": "sk-eigo-alphabet-g5",
-    "name": "アルファベットつなぎ",
+    "name": "ABCチェイン",
     "subject": "eigo",
     "gradeRange": [
       5,
