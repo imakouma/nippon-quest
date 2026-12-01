@@ -281,7 +281,7 @@ interface MidBoss {
   def: Monster;
   parts: Phaser.GameObjects.GameObject[];
   /** オーラの光のつぶを出しつづけるタイマー */
-  sparks: Phaser.Time.TimerEvent;
+  sparks?: Phaser.Time.TimerEvent;
 }
 
 /** 名所エリアの 関所（エリアの さかいの 門。openedBy の エリアの ぬしを たおすと ひらく） */
@@ -1659,7 +1659,7 @@ export class OverworldScene extends Phaser.Scene {
   /** 倒したボスの表示を 消して、そのマスを 通れるように する */
   private dismissBoss(b: MidBoss): void {
     this.blocked.delete(b.tile);
-    b.sparks.remove();
+    b.sparks?.remove();
     for (const part of b.parts)
       this.tweens.add({
         targets: part,
