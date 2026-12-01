@@ -11,6 +11,7 @@ import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
 import { playSfx } from '../sfx';
 import { useModalFocus } from '../useModalFocus';
+import { DexRegionPicker } from './DexRegionPicker';
 import { DexTravelRecord } from './DexTravelRecord';
 import { MenuCategoryIcon } from './MenuCategoryIcon';
 import { MenuListRow, type MenuPick } from './MenuListRow';
@@ -82,7 +83,7 @@ export function MenuOverlay({
   const [atlasSubject, setAtlasSubject] = useState<string | null>(null);
   const [dexEntry, setDexEntry] = useState<string | null>(null);
   const dexScroll = useRef(0);
-  const [dexGroup, setDexGroup] = useState<string | null>(null);
+  const [dexGroup, setDexGroup] = useState('');
   const [homeSel, setHomeSel] = useState(() =>
     Math.max(
       0,
@@ -107,8 +108,7 @@ export function MenuOverlay({
         ).entries(),
       ]
     : [];
-  const activeGroup =
-    dexGroup === '' || groups.some(([id]) => id === dexGroup) ? dexGroup : (groups[0]?.[0] ?? null);
+  const activeGroup = groups.some(([id]) => id === dexGroup) ? dexGroup : '';
   const visibleEntries = activeGroup ? entries.filter((entry) => entry.group === activeGroup) : entries;
   const visibleIndexes = visibleEntries.map((entry) => entries.indexOf(entry));
   const visibleSel = Math.max(0, visibleIndexes.indexOf(sel));
@@ -126,7 +126,7 @@ export function MenuOverlay({
 
   // 一覧を矢印で動かした時も、見た目の選択と実際のフォーカスを一致させる。
   useEffect(() => {
-    if (home || tab === 'roadmap' || document.activeElement?.matches('.nq-dex-region-select')) return;
+    if (home || tab === 'roadmap' || document.activeElement?.closest('.nq-dex-region')) return;
     dialogRef.current
       ?.querySelector<HTMLButtonElement>('[data-menu-entry].nq-focus')
       ?.focus({ preventScroll: true });
@@ -257,7 +257,7 @@ export function MenuOverlay({
   };
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
-      if (ev.target instanceof HTMLSelectElement && ev.target.matches('.nq-dex-region-select')) return;
+      if (ev.target instanceof Element && ev.target.closest('.nq-dex-region') && ev.key !== 'Escape') return;
       if (
         (ev.key === 'Enter' || ev.key === ' ') &&
         ev.target instanceof HTMLElement &&
@@ -381,7 +381,7 @@ export function MenuOverlay({
             isDex &&
             dexEntry &&
             ev.target instanceof Element &&
-            !ev.target.closest('button, select, .nq-dex-info')
+            !ev.target.closest('button, .nq-dex-region, .nq-dex-info')
           )
             closeDex();
         }}
@@ -496,19 +496,7 @@ export function MenuOverlay({
                   </button>
                 </div>
                 {groups.length > 0 && (
-                  <select
-                    class="nq-dex-region-select"
-                    aria-label={displayText(t('field.dexRegions'))}
-                    value={activeGroup ?? ''}
-                    onChange={(event) => selectDexGroup(event.currentTarget.value)}
-                  >
-                    <option value="">{displayText(t('field.dexAllRegions'))}</option>
-                    {groups.map(([id, label]) => (
-                      <option key={id} value={id}>
-                        {displayText(label)}
-                      </option>
-                    ))}
-                  </select>
+                  <DexRegionPicker groups={groups} value={activeGroup} onSelect={selectDexGroup} />
                 )}
               </div>
             )}
@@ -555,7 +543,7 @@ export function MenuOverlay({
                         onSelect={(index) => {
                           const form = entries[index];
                           if (!form || form.key === dexEntry) return;
-                          if (activeGroup !== '') setDexGroup(form.group ?? null);
+                          if (activeGroup !== '') setDexGroup(form.group ?? '');
                           activateDex(index);
                         }}
                       />

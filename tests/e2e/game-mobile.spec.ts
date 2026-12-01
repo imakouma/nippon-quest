@@ -23,6 +23,36 @@ async function openKokugoAtlas(page: Page, state: ReturnType<typeof createNewGam
   return atlas;
 }
 
+test('復習で誤答したあとにノートへ戻り、同じ問題を解き直せる', async ({ page }, info) => {
+  test.setTimeout(90_000);
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.height, height: size.width });
+  const state = createNewGame({ name: 'ハル', grade: 1 });
+  state.progress.counters['story.prologue'] = 1;
+  state.learning.mistakes.push('sansu.g1.tokei.0002');
+  await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
+    times: 1,
+  });
+  await page.goto('/');
+  await seedFirstSaveSlot(page, state);
+  await page.getByRole('menuitem', { name: /つづきから/ }).tap();
+  await page.getByRole('button', { name: /スロット 1/ }).tap();
+  await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
+  await page.locator('.nq-menu-card-mistakes').tap();
+  const start = page.getByRole('button', { name: /やってみる/ });
+  await start.tap();
+  await page
+    .locator('.nq-choice')
+    .filter({ hasText: /^.*6じ 30ぷん$/ })
+    .tap();
+  await page.locator('.nq-review-next').tap();
+  await expect(page.getByText('ときなおす ▶')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('notebook-wrong-answer.png') });
+  await page.getByRole('button', { name: /もどる/ }).tap({ timeout: 4_000 });
+  await start.tap();
+  await expect(page.locator('#nq-question-prompt')).toContainText('とけいを みよう');
+});
+
 test('横画面の国語の技マップが自分の進捗を表示し、必要な単元に戻れる', async ({ page }, info) => {
   test.setTimeout(150_000);
   const size = page.viewportSize()!;
@@ -572,16 +602,37 @@ test('スマホのフィールドでメニューをタップして開ける', as
   const dialog = page.getByRole('dialog', { name: 'メニュー' });
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: 'ずかん', exact: true }).tap();
-  const regions = dialog.getByRole('combobox', { name: /ずかん/ });
+  const regions = dialog.locator('.nq-dex-region summary');
+  const options = dialog.locator('.nq-dex-region-options');
+  const allRegions = /全地方|ぜんちほう/;
+  const tohoku = /東北|とうほく/;
   const category = dialog.getByRole('button', { name: 'マナビモノ' });
+  const cards = dialog.locator('.nq-dex-card-number');
+  await expect(regions).toHaveText(allRegions);
+  await expect(cards.nth(9)).toHaveText('No.010');
+  const allCount = await cards.count();
   const [regionBox, categoryBox] = await Promise.all([regions.boundingBox(), category.boundingBox()]);
   expect(regionBox!.x).toBeGreaterThan(categoryBox!.x);
   expect(regionBox!.y).toBeCloseTo(categoryBox!.y, 0);
   expect(regionBox!.height).toBeCloseTo(categoryBox!.height, 0);
   await regions.tap();
-  await regions.selectOption('');
-  await expect(dialog.locator('.nq-dex-card-number').nth(9)).toHaveText('No.010');
-  await page.screenshot({ path: testInfo.outputPath('dex-all-regions-landscape.png') });
+  await expect(options).toBeVisible();
+  const optionsBox = (await options.boundingBox())!;
+  expect(optionsBox.y).toBeCloseTo(regionBox!.y + regionBox!.height, 0);
+  expect(optionsBox.x).toBeCloseTo(regionBox!.x, 0);
+  expect(optionsBox.width).toBeCloseTo(regionBox!.width, 0);
+  await page.screenshot({ path: testInfo.outputPath('dex-region-dropdown-landscape.png') });
+  await options.getByRole('button', { name: tohoku }).tap();
+  await expect(options).toBeHidden();
+  await expect(regions).toHaveText(tohoku);
+  expect(await cards.count()).toBeLessThan(allCount);
+  await regions.press('Enter');
+  await expect(options).toBeVisible();
+  await regions.press('Escape');
+  await expect(options).toBeHidden();
+  await regions.tap();
+  await options.getByRole('button', { name: allRegions }).tap();
+  await expect(cards).toHaveCount(allCount);
 });
 
 test('新規青森の紙芝居をタップで送り、リンゴロン戦で技を選べる', async ({ page }, info) => {

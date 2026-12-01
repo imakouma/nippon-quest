@@ -64,23 +64,67 @@
   align-items: stretch;
   gap: 8px;
 }
-.nq-dex-region-select {
+.nq-dex-region {
+  position: relative;
+  z-index: 2;
   margin-inline-start: auto;
-  min-width: 0;
-  max-width: 45%;
   width: 220px;
-  padding: 4px 10px;
+  max-width: 45%;
+  min-width: 0;
+  color: #fff;
+  font-size: 18px;
+}
+.nq-dex-region summary,
+.nq-dex-region-options {
   border: 2px solid #687a91;
   background: #1c283c;
-  color: #fff;
-  color-scheme: dark;
+}
+.nq-dex-region summary {
+  display: flex;
+  box-sizing: border-box;
+  height: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 10px;
+  cursor: pointer;
+  list-style: none;
+}
+.nq-dex-region summary::-webkit-details-marker {
+  display: none;
+}
+.nq-dex-region summary::after {
+  content: '';
+  border: 5px solid transparent;
+  border-top-color: currentColor;
+  transform: translateY(3px);
+}
+.nq-dex-region-options {
+  position: absolute;
+  inset: 100% 0 auto;
+  max-height: 320px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.nq-dex-region-options button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 10px;
+  border: 0;
+  background: transparent;
+  color: inherit;
   font: inherit;
-  font-size: 18px;
+  text-align: start;
   cursor: pointer;
 }
-.nq-dex-region-select:focus-visible {
+.nq-dex-region-options button[aria-pressed='true'] {
+  background: #354965;
+  color: var(--nq-yellow);
+}
+.nq-dex-region :is(summary, button):focus-visible {
   outline: 2px solid var(--nq-yellow);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 .nq-menu-card {
   position: relative;

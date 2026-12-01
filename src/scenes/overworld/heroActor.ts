@@ -21,7 +21,7 @@ export function createHeroActor(
   const player = scene.add
     .sprite(x, y, texture, walkFrame(facing, 1))
     .setOrigin(0.5, HERO_FEET_ORIGIN_Y)
-    .setScale(1 / HERO_DETAIL);
+    .setScale(1.125 / HERO_DETAIL);
   player.setData(PLAYER_BILLBOARD_DATA_KEY, true);
   player.setDepth(y);
   const locomotion = new PlayerLocomotionController(

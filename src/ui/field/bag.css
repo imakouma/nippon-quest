@@ -187,9 +187,9 @@
 }
 .nq-bag-hero img {
   width: auto;
-  height: 48px;
+  height: 54px;
   max-width: 90%;
-  max-height: 90%;
+  max-height: 94%;
 }
 .nq-bag-empty {
   border-color: #80654c;
@@ -330,11 +330,6 @@
 }
 .nq-bag-details:has(.nq-bag-hero-bars) .nq-party-info {
   gap: 4px;
-}
-.nq-bag-details .nq-party-head:has(.nq-bag-hero-bars) .nq-party-art,
-.nq-bag-details .nq-party-head:has(.nq-bag-hero-bars) .nq-party-art img {
-  width: 40px;
-  height: 40px;
 }
 .nq-bag-details .nq-party-head:has(.nq-bag-hero-bars) .nq-party-who {
   flex: 0 1 72px;
