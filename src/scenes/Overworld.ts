@@ -848,12 +848,7 @@ export class OverworldScene extends Phaser.Scene {
         frame,
         lastHandledFrame: this.lastInteractionFrame,
       },
-      candidates:
-        this.devAll() && intent === 'interact'
-          ? candidates.filter(
-              (candidate) => candidate.kind === 'npc' && this.npcs.get(Number(candidate.id))?.ferry,
-            )
-          : candidates,
+      candidates,
     });
     if (decision.kind === 'none') return;
     this.lastInteractionFrame = frame;
