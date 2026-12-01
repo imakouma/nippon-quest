@@ -1,0 +1,69 @@
+import { expect, it } from 'vitest';
+import type Phaser from 'phaser';
+import { MichiruGuidanceController } from '../../src/scenes/overworld/michiruGuidanceController';
+
+it('目的地の隣へ進んで止まり、目的が消えれば追従に戻る', () => {
+  const sprite = {
+    x: 8,
+    y: -6,
+    setPosition(x: number, y: number) {
+      this.x = x;
+      this.y = y;
+      return this;
+    },
+    setData() {
+      return this;
+    },
+    setDepth() {
+      return this;
+    },
+  };
+  const controller = new MichiruGuidanceController(
+    8,
+    8,
+    () => true,
+    () => 0,
+  );
+  controller.setTarget([3, 0], [0, 0]);
+  for (let i = 0; i < 10; i++)
+    controller.update(sprite as unknown as Phaser.GameObjects.Sprite, [0, 0], 100, 0);
+  expect(sprite.x).toBe(40);
+  expect(sprite.y).toBe(-6);
+  expect(controller.update(sprite as unknown as Phaser.GameObjects.Sprite, [0, 0], 100, 0)).toBe(true);
+  controller.setTarget(null, [0, 0]);
+  expect(controller.update(sprite as unknown as Phaser.GameObjects.Sprite, [0, 0], 100, 0)).toBe(true);
+  for (let i = 0; i < 10; i++)
+    controller.update(sprite as unknown as Phaser.GameObjects.Sprite, [0, 0], 100, 0);
+  expect(controller.update(sprite as unknown as Phaser.GameObjects.Sprite, [0, 0], 100, 0)).toBe(false);
+});
+
+it('移動途中で目的を変えたら、最後のマスに戻ってから新しい道を進む', () => {
+  const sprite = {
+    x: 8,
+    y: -6,
+    setPosition(x: number, y: number) {
+      this.x = x;
+      this.y = y;
+      return this;
+    },
+    setData() {
+      return this;
+    },
+    setDepth() {
+      return this;
+    },
+  };
+  const controller = new MichiruGuidanceController(
+    8,
+    8,
+    () => true,
+    () => 0,
+  );
+  controller.setTarget([4, 0], [0, 0]);
+  controller.update(sprite as unknown as Phaser.GameObjects.Sprite, [0, 0], 50, 0);
+  expect(sprite.x).toBeGreaterThan(8);
+  controller.setTarget([0, 4], [0, 0]);
+  controller.update(sprite as unknown as Phaser.GameObjects.Sprite, [0, 0], 50, 0);
+  expect(sprite.x).toBe(8);
+  expect(sprite.y).toBe(-6);
+});
