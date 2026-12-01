@@ -1,0 +1,138 @@
+[
+  {
+    "id": "eigo.g4.actions.0016",
+    "type": "choice",
+    "subject": "eigo",
+    "grade": 4,
+    "unit": "eigo.g4.actions",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "音[おと]を きこう。ゲームで 先生[せんせい]の ことばを きこう。どう うごく？",
+      "promptSpeech": "Clap your hands.",
+      "choices": [
+        {
+          "id": "1",
+          "text": "手[て]をたたく"
+        },
+        {
+          "id": "2",
+          "text": "たちあがる"
+        },
+        {
+          "id": "3",
+          "text": "手[て]をあげる"
+        }
+      ],
+      "answer": "1",
+      "shuffle": true
+    },
+    "explanation": "「Clap your hands.」と いっていたね。こたえは「手[て]をたたく」。"
+  },
+  {
+    "id": "eigo.g4.actions.0017",
+    "type": "choice",
+    "subject": "eigo",
+    "grade": 4,
+    "unit": "eigo.g4.actions",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "音[おと]を きこう。友[とも]だちが いっしょに しようと さそっているよ。なにを する？",
+      "promptSpeech": "Let's jump.",
+      "choices": [
+        {
+          "id": "1",
+          "text": "ジャンプする"
+        },
+        {
+          "id": "2",
+          "text": "あるく"
+        },
+        {
+          "id": "3",
+          "text": "すわる"
+        }
+      ],
+      "answer": "1",
+      "shuffle": true
+    },
+    "explanation": "「Let's jump.」と いっていたね。こたえは「ジャンプする」。"
+  },
+  {
+    "id": "eigo.g4.actions.0018",
+    "type": "pair-match",
+    "subject": "eigo",
+    "grade": 4,
+    "unit": "eigo.g4.actions",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "えいごと いみを あわせよう。",
+      "pairs": [
+        {
+          "a": {
+            "text": "clap"
+          },
+          "b": {
+            "text": "手[て]をたたく"
+          }
+        },
+        {
+          "a": {
+            "text": "whistle"
+          },
+          "b": {
+            "text": "口[くち]ぶえをふく"
+          }
+        },
+        {
+          "a": {
+            "text": "kick"
+          },
+          "b": {
+            "text": "ける"
+          }
+        }
+      ],
+      "faceDown": false
+    },
+    "explanation": "clap と 手[て]をたたく、whistle と 口[くち]ぶえをふく、kick と ける がペアだよ。"
+  },
+  {
+    "id": "eigo.g4.actions.0019",
+    "type": "pair-match",
+    "subject": "eigo",
+    "grade": 4,
+    "unit": "eigo.g4.actions",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "えいごと いみを あわせよう。",
+      "pairs": [
+        {
+          "a": {
+            "text": "stand"
+          },
+          "b": {
+            "text": "たつ"
+          }
+        },
+        {
+          "a": {
+            "text": "sit"
+          },
+          "b": {
+            "text": "すわる"
+          }
+        },
+        {
+          "a": {
+            "text": "walk"
+          },
+          "b": {
+            "text": "あるく"
+          }
+        }
+      ],
+      "faceDown": false
+    },
+    "explanation": "stand と たつ、sit と すわる、walk と あるく がペアだよ。"
+  }
+]

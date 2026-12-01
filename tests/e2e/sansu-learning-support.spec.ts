@@ -20,8 +20,11 @@ test('保護者設定で練習を時間制限なしにしてロードマップ�
   await page.screenshot({ path: 'test-results/sansu-untimed-setting.png' });
   await page.keyboard.press('Escape');
   await menu.getByRole('button', { name: 'がくしゅう', exact: true }).click();
-  await page.getByRole('button', { name: /^さんすう・いまは/ }).click();
-  await page.locator('.nq-roadmap-practice').click();
+  const atlas = page.frameLocator('.nq-roadmap-atlas');
+  await atlas.getByRole('combobox', { name: '教科' }).selectOption('sansu');
+  await atlas.getByRole('button', { name: '単元の全体図' }).click();
+  await atlas.locator('[data-unit="sansu.g1.legacy-math-1-1"]').click();
+  await atlas.getByRole('button', { name: 'この単元へ' }).click();
   await expect(page.locator('.nq-bq-slot .nq-q')).toBeVisible();
   await expect(page.locator('.nq-bq-slot .nq-timer')).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -40,4 +43,6 @@ test('保護者設定で練習を時間制限なしにしてロードマップ�
   }
   await advanceQuestionFeedback(page);
   await expect(frame).toHaveCount(0);
+  await expect(atlas.getByRole('combobox', { name: '教科' })).toHaveValue('sansu');
+  await expect(atlas.getByRole('button', { name: 'この単元へ' })).toBeVisible();
 });

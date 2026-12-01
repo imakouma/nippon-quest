@@ -1,0 +1,108 @@
+[
+  {
+    "id": "eigo.g6.school-life-past.0011",
+    "type": "sort-order",
+    "subject": "eigo",
+    "grade": 6,
+    "unit": "eigo.g6.school-life-past",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "きのう サッカーを した と 友[とも]だちに つたえよう。 カードを ならべよう。",
+      "direction": "horizontal",
+      "cards": [
+        {
+          "id": "4",
+          "text": "yesterday."
+        },
+        {
+          "id": "3",
+          "text": "soccer"
+        },
+        {
+          "id": "2",
+          "text": "played"
+        },
+        {
+          "id": "1",
+          "text": "We"
+        }
+      ],
+      "answer": ["1", "2", "3", "4"]
+    },
+    "explanation": "こたえは「We played soccer yesterday.」。"
+  },
+  {
+    "id": "eigo.g6.school-life-past.0012",
+    "type": "sort-order",
+    "subject": "eigo",
+    "grade": 6,
+    "unit": "eigo.g6.school-life-past",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "ポスターを 作[つく]った と、学校[がっこう]の 思[おも]い出[で]を つたえよう。 カードを ならべよう。",
+      "direction": "horizontal",
+      "cards": [
+        {
+          "id": "4",
+          "text": "poster."
+        },
+        {
+          "id": "3",
+          "text": "a"
+        },
+        {
+          "id": "2",
+          "text": "made"
+        },
+        {
+          "id": "1",
+          "text": "I"
+        }
+      ],
+      "answer": ["1", "2", "3", "4"]
+    },
+    "explanation": "こたえは「I made a poster.」。"
+  },
+  {
+    "id": "eigo.g6.school-life-past.0013",
+    "type": "choice",
+    "subject": "eigo",
+    "grade": 6,
+    "unit": "eigo.g6.school-life-past",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "学校[がっこう]の 思[おも]い出[で]メモを 読[よ]もう。「We made posters in the morning. We played soccer in the afternoon.」午前[ごぜん]に したことは？",
+      "choices": [
+        {
+          "id": "1",
+          "text": "ポスターを 作[つく]った"
+        },
+        {
+          "id": "2",
+          "text": "サッカーを した"
+        },
+        {
+          "id": "3",
+          "text": "体育館[たいいくかん]に 行[い]った"
+        }
+      ],
+      "answer": "1",
+      "shuffle": true
+    },
+    "explanation": "in the morning は「午前[ごぜん]に」。午前[ごぜん]に ポスターを 作[つく]ったね。"
+  },
+  {
+    "id": "eigo.g6.school-life-past.0014",
+    "type": "text-input",
+    "subject": "eigo",
+    "grade": 6,
+    "unit": "eigo.g6.school-life-past",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "学校[がっこう]の 思[おも]い出[で]カードを 作[つく]ろう。お手本[てほん]「I went to the gym yesterday.」を 見[み]て、□に 入[い]る ことばを うつそう。",
+      "answers": ["went"],
+      "template": "I {{INPUT}} to the gym yesterday."
+    },
+    "explanation": "こたえは「I went to the gym yesterday.」。"
+  }
+]

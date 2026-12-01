@@ -1,0 +1,138 @@
+[
+  {
+    "id": "eigo.g3.sea.0010",
+    "type": "choice",
+    "subject": "eigo",
+    "grade": 3,
+    "unit": "eigo.g3.sea",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "音[おと]を きこう。水[すい]ぞくかんで、友[とも]だちが 見[み]つけたのは？",
+      "promptSpeech": "Look! A crab!",
+      "choices": [
+        {
+          "id": "1",
+          "text": "カニ"
+        },
+        {
+          "id": "2",
+          "text": "イルカ"
+        },
+        {
+          "id": "3",
+          "text": "サメ"
+        }
+      ],
+      "answer": "1",
+      "shuffle": true
+    },
+    "explanation": "「Look! A crab!」と いっていたね。こたえは「カニ」。"
+  },
+  {
+    "id": "eigo.g3.sea.0011",
+    "type": "choice",
+    "subject": "eigo",
+    "grade": 3,
+    "unit": "eigo.g3.sea",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "音[おと]を きこう。水[すい]ぞくかんで、こんどは なにを 見[み]つけた？",
+      "promptSpeech": "Look! A dolphin!",
+      "choices": [
+        {
+          "id": "1",
+          "text": "イルカ"
+        },
+        {
+          "id": "2",
+          "text": "クジラ"
+        },
+        {
+          "id": "3",
+          "text": "タコ"
+        }
+      ],
+      "answer": "1",
+      "shuffle": true
+    },
+    "explanation": "「Look! A dolphin!」と いっていたね。こたえは「イルカ」。"
+  },
+  {
+    "id": "eigo.g3.sea.0012",
+    "type": "pair-match",
+    "subject": "eigo",
+    "grade": 3,
+    "unit": "eigo.g3.sea",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "えいごと いみを あわせよう。",
+      "pairs": [
+        {
+          "a": {
+            "text": "crab"
+          },
+          "b": {
+            "text": "カニ"
+          }
+        },
+        {
+          "a": {
+            "text": "shark"
+          },
+          "b": {
+            "text": "サメ"
+          }
+        },
+        {
+          "a": {
+            "text": "whale"
+          },
+          "b": {
+            "text": "クジラ"
+          }
+        }
+      ],
+      "faceDown": false
+    },
+    "explanation": "crab と カニ、shark と サメ、whale と クジラ がペアだよ。"
+  },
+  {
+    "id": "eigo.g3.sea.0013",
+    "type": "pair-match",
+    "subject": "eigo",
+    "grade": 3,
+    "unit": "eigo.g3.sea",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "えいごと いみを あわせよう。",
+      "pairs": [
+        {
+          "a": {
+            "text": "octopus"
+          },
+          "b": {
+            "text": "タコ"
+          }
+        },
+        {
+          "a": {
+            "text": "squid"
+          },
+          "b": {
+            "text": "イカ"
+          }
+        },
+        {
+          "a": {
+            "text": "dolphin"
+          },
+          "b": {
+            "text": "イルカ"
+          }
+        }
+      ],
+      "faceDown": false
+    },
+    "explanation": "octopus と タコ、squid と イカ、dolphin と イルカ がペアだよ。"
+  }
+]

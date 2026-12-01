@@ -1,0 +1,108 @@
+[
+  {
+    "id": "eigo.g6.culture-travel-reading.0011",
+    "type": "sort-order",
+    "subject": "eigo",
+    "grade": 6,
+    "unit": "eigo.g6.culture-travel-reading",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "ケニアへ 行[い]ってみたい と 友[とも]だちに つたえよう。 カードを ならべよう。",
+      "direction": "horizontal",
+      "cards": [
+        {
+          "id": "4",
+          "text": "Kenya."
+        },
+        {
+          "id": "3",
+          "text": "visit"
+        },
+        {
+          "id": "2",
+          "text": "want to"
+        },
+        {
+          "id": "1",
+          "text": "I"
+        }
+      ],
+      "answer": ["1", "2", "3", "4"]
+    },
+    "explanation": "こたえは「I want to visit Kenya.」。"
+  },
+  {
+    "id": "eigo.g6.culture-travel-reading.0012",
+    "type": "sort-order",
+    "subject": "eigo",
+    "grade": 6,
+    "unit": "eigo.g6.culture-travel-reading",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "旅先[たびさき]で パレードを 見[み]た と つたえよう。 カードを ならべよう。",
+      "direction": "horizontal",
+      "cards": [
+        {
+          "id": "4",
+          "text": "there."
+        },
+        {
+          "id": "3",
+          "text": "a parade"
+        },
+        {
+          "id": "2",
+          "text": "saw"
+        },
+        {
+          "id": "1",
+          "text": "We"
+        }
+      ],
+      "answer": ["1", "2", "3", "4"]
+    },
+    "explanation": "こたえは「We saw a parade there.」。"
+  },
+  {
+    "id": "eigo.g6.culture-travel-reading.0013",
+    "type": "choice",
+    "subject": "eigo",
+    "grade": 6,
+    "unit": "eigo.g6.culture-travel-reading",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "旅先[たびさき]からの メモを 読[よ]もう。「Yesterday, we went to a museum. Today, we want to see a parade.」きょう 見[み]たいものは？",
+      "choices": [
+        {
+          "id": "1",
+          "text": "パレードを 見[み]る"
+        },
+        {
+          "id": "2",
+          "text": "博物館[はくぶつかん]に 行[い]く"
+        },
+        {
+          "id": "3",
+          "text": "きっぷを 買[か]う"
+        }
+      ],
+      "answer": "1",
+      "shuffle": true
+    },
+    "explanation": "Today は「きょう」。きのうは 博物館[はくぶつかん]へ 行[い]き、きょうは パレードを 見[み]たい と かいてあるよ。"
+  },
+  {
+    "id": "eigo.g6.culture-travel-reading.0014",
+    "type": "text-input",
+    "subject": "eigo",
+    "grade": 6,
+    "unit": "eigo.g6.culture-travel-reading",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "旅先[たびさき]からの 絵[え]はがきを 作[つく]ろう。お手本[てほん]「This postcard is from Kenya.」を 見[み]て、□に 入[い]る ことばを うつそう。",
+      "answers": ["from"],
+      "template": "This postcard is {{INPUT}} Kenya."
+    },
+    "explanation": "こたえは「This postcard is from Kenya.」。"
+  }
+]
