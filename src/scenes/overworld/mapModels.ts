@@ -227,6 +227,10 @@ export function areaMapView(input: {
       const kind = target.endsWith('-town') ? 'town' : target.endsWith('-dungeon') ? 'dungeon' : 'ship';
       marks.push({ x, y, kind });
       if (!onBase && target === currentMapKey) hero = [x, y];
+    } else if (object.type === 'regionBoss' && area) {
+      const regionId = String(objectProp(object, 'region') ?? '');
+      if (regionId && !regionBossDefeated(game?.progress, area.id, regionId))
+        marks.push({ x, y, kind: 'boss', regionId });
     } else if (object.type === 'midboss' && area?.midBoss) {
       const beaten = game?.progress.eventsDone.includes(midBossFlag(area.id)) ?? false;
       if (!beaten) marks.push({ x, y, kind: 'boss' });
@@ -259,6 +263,13 @@ export function areaMapView(input: {
     marks,
     hero,
     region,
+    journalRegions:
+      base.regions && area
+        ? {
+            rows: base.regions.rows,
+            names: base.regions.ids.map((id) => area.regions.find((entry) => entry.id === id)?.name ?? ''),
+          }
+        : null,
   };
 }
 
