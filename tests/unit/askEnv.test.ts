@@ -6,7 +6,7 @@ import { exportGameJson, MAX_GAME_IMPORT_CHARS } from '../../src/core/state/seri
 import { buildAskEnv, recordLearningResult, type AskEnvOptions } from '../../src/scenes/shared/askEnv';
 import type { QuestionBase, QuestionResult } from '../../src/questions/contracts';
 import type { ContentIndex } from '../../src/core/content/loader';
-import { MasteryStore, type QuestionBank } from '../../src/questions/engine';
+import { MasteryStore, QuestionBank } from '../../src/questions/engine';
 import { LEARNING_FRAGMENT_ID } from '../../src/core/progression/learningRewards';
 
 describe('問題結果の学習状態への記録', () => {
@@ -24,7 +24,7 @@ describe('問題結果の学習状態への記録', () => {
             adaptiveWeakUnitRatio: 0.5,
           },
         } as unknown as ContentIndex,
-        bank: {} as QuestionBank,
+        bank: new QuestionBank(),
         mastery: new MasteryStore(game.learning.mastery),
         rng: { next: () => 0 },
         speak: () => {},
@@ -41,7 +41,7 @@ describe('問題結果の学習状態への記録', () => {
       content: {
         settings: { timeLimitSecByGrade: { '1': 20 }, recentQuestionWindow: 10, adaptiveWeakUnitRatio: 0.5 },
       } as unknown as ContentIndex,
-      bank: {} as QuestionBank,
+      bank: new QuestionBank(),
       mastery: new MasteryStore(game.learning.mastery),
       rng: { next: () => 0 },
       speak: () => {},
@@ -165,7 +165,7 @@ describe('問題結果の学習状態への記録', () => {
           adaptiveWeakUnitRatio: 0.5,
         },
       } as unknown as ContentIndex,
-      bank: {} as QuestionBank,
+      bank: new QuestionBank(),
       mastery,
       rng: { next: () => 0 },
       speak: () => {},
@@ -211,7 +211,7 @@ describe('問題結果の学習状態への記録', () => {
           adaptiveWeakUnitRatio: 0.5,
         },
       } as unknown as ContentIndex,
-      bank: {} as QuestionBank,
+      bank: new QuestionBank(),
       mastery,
       rng: { next: () => 0 },
       speak: () => {},

@@ -62,6 +62,9 @@ import {
   sellItem,
   villagerGift,
 } from '../core/progression/town';
+import { openReviewExchange } from './overworld/reviewExchange';
+import { addReviewExchangeStall } from './overworld/reviewExchangeStall';
+import { GAME_PERSISTENCE_PORT_KEY, type GamePersistencePort } from '../core/state/persistence';
 import { recordMusubiDamaPurchase } from '../core/progression/musubiDamaOnboarding';
 import { markDone, applyReward, rewardAreaBoss, rewardMarkedBoss } from '../core/progression/eventReward';
 import {
@@ -135,7 +138,6 @@ import { areaIdFromMapKey, mapKind, type MapKind } from './overworld/geography';
 import { isTransitionLocked, syncTransitionLocks, transitionLock } from './overworld/transitionLock';
 import { mapMusicTrack } from './overworld/music';
 import { attachFieldSounds, playFieldFootstep, playEntranceSound } from './overworld/sounds';
-import { resolveEncounterStep } from './overworld/encounterLifecycle';
 import { attachSceneMusic } from './shared/music';
 import { buildReviewQueue } from './overworld/reviewQueue';
 import { openMistakeNotebook, runInnReview } from './overworld/openMistakeNotebook';
@@ -172,6 +174,7 @@ import { mapTransitionRequestFromSceneData, resolveOverworldMapEntry } from './o
 import {
   applyEncounterResultPolicy,
   createEncounterLifecycle,
+  resolveEncounterStep,
   type EncounterContext,
   type EncounterLifecycle,
   type EncounterSource,
@@ -192,6 +195,7 @@ import {
 import { presentDialogue } from './overworld/dialogueFlow';
 import { currentMichiruGuideKey, type MichiruGuideKey } from './overworld/michiruGuide';
 import { resolveQuestGuidance } from './overworld/questGuidance';
+import { journalMapProps, journalOpenProps } from './overworld/adventureJournal';
 import { createMichiruFollower, positionMichiruFollower } from './overworld/michiruFollower';
 import { MichiruGuidanceController } from './overworld/michiruGuidanceController';
 import { fieldPlaceName } from './overworld/placeName';
@@ -650,7 +654,9 @@ export class OverworldScene extends Phaser.Scene {
       (x, y) => elevationAt(this.terrainElevation, x, y),
     );
     this.michiru = createMichiruFollower(this, this.player, () => {
-      void this.openMichiruGuide(this.michiruGuideKey());
+      void this.openMichiruGuide(
+        currentMichiruGuideKey([this.gs(), this.kind(), this.currentArea()?.id, this.content()?.world]),
+      );
     });
   }
 
@@ -1047,6 +1053,7 @@ export class OverworldScene extends Phaser.Scene {
     const model = npcModel({ area, objectName: obj.name, objectRole: prop(obj, 'role'), text: t });
     const i = this.idx(tx, ty);
     this.blocked.add(i);
+    if (model.role === 'review-exchange') addReviewExchangeStall(this, tx, ty);
     const npc = createPhaserNpc(this, {
       key: obj.name,
       tile: [tx, ty],
@@ -1846,6 +1853,15 @@ export class OverworldScene extends Phaser.Scene {
     }
     // しごとの ある人は、あいさつの あとに しごとを してくれる
     switch (npc.role) {
+      case 'review-exchange':
+        await this.talk(lines);
+        await openReviewExchange({
+          getGame: () => this.gs()!,
+          items: this.content()!.items,
+          persistence: this.registry.get(GAME_PERSISTENCE_PORT_KEY) as GamePersistencePort | undefined,
+          townMenu: (make, act) => this.townMenu(make, act),
+        });
+        break;
       case 'shop':
         await this.talk(lines);
         await this.openShop(npc.name);
@@ -2547,9 +2563,12 @@ export class OverworldScene extends Phaser.Scene {
       transitions: this.transitions,
       locked: (tile) => this.isLocked(tile),
       areaBoss: this.areaBoss,
+      midBoss: this.midBoss,
       links: this.interPrefecture.entries(),
       player: this.player?.active ? this.playerTile() : [0, 0],
       width: this.map.width,
+      tracked: this.registry.get('adventureGoal') as
+        { areaId: string; id: string; regionId?: string } | undefined,
     });
     const target = guidance?.target;
     const targetVisible =
@@ -2560,6 +2579,7 @@ export class OverworldScene extends Phaser.Scene {
         mapName,
         mapLabel: t('field.areaMapOpenFor', { area: mapName }),
         onAreaMap: () => this.openAreaMap(),
+        onJournal: (label: string) => this.openAreaMap(true, label),
         menuLabel: t('field.menu'),
         onMenu: () => this.routeFieldInteraction('menu'),
         movementControl: this.gs()?.settings.movementControl,
@@ -2601,10 +2621,6 @@ export class OverworldScene extends Phaser.Scene {
           elevationAt(this.terrainElevation, toX, toY),
         ),
     });
-  }
-
-  private michiruGuideKey(): MichiruGuideKey {
-    return currentMichiruGuideKey([this.gs(), this.kind(), this.currentArea()?.id, this.content()?.world]);
   }
 
   private async openMichiruGuide(key: MichiruGuideKey): Promise<void> {
@@ -2758,6 +2774,7 @@ export class OverworldScene extends Phaser.Scene {
     }
     const normalized = normalizeLevelCaps(next, content.monsters, content.settings.levelCaps.heroInitial);
     const resume = prepareResumeGame(normalized, content.areas, ENCLAVES);
+    this.registry.remove('adventureGoal');
     this.registry.set('game', resume.game);
     this.switchMap(
       { targetMap: resume.mapKey, ...(resume.usedFallback ? { spawnName: 'spawn' } : {}), reason: 'script' },
@@ -3181,11 +3198,12 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   /** ひらいた地図：県の全体を見て、いったことの ある ばしょ へワープする */
-  private openAreaMap(): void {
+  private openAreaMap(openJournal = false, guidanceLabel?: string): void {
     if (this.busy || this.inBattle || this.moving) return;
     const map = this.areaMapView();
     if (!map || !this.baseMap) return;
     const places = this.places();
+    const journal = journalMapProps(map, this.currentArea(), this.gs(), this.content(), this.registry);
     this.busy = true;
     this.standStill();
     playSfx('select');
@@ -3202,6 +3220,7 @@ export class OverworldScene extends Phaser.Scene {
         title: t('field.areaMap', { name: this.baseMap.name }),
         heroArt: this.heroFrameUrl(),
         places,
+        ...journalOpenProps(journal, openJournal, guidanceLabel, this.currentRegion, () => this.renderHud()),
         onGo: (id: string) => {
           const p = places.find((q) => q.id === id);
           if (!p) return;
@@ -3391,6 +3410,7 @@ export class OverworldScene extends Phaser.Scene {
   gs(): GameState | undefined {
     return this.registry.get('game') as GameState | undefined;
   }
+
   setGame(gs: GameState): void {
     gs = normalizeHeroLoadout(gs, this.content());
     const xp = this.content()?.xp.hero;

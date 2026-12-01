@@ -2,7 +2,7 @@
 
 ## Status
 
-Draft for human approval. Source specification: `SPEC-academic-battle-stats.md`.
+Draft for human approval. Source specification: `docs/specs/SPEC-academic-battle-stats.md`.
 
 Task tracking: `tasks/academic-battle-stats-todo.md`。既存の `tasks/plan.md` と `tasks/todo.md` は別作業のため変更しない。
 

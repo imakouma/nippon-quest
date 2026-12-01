@@ -3,7 +3,7 @@
 ## Status and sources of truth
 
 - Capability module: `roadmap-relation-projection`
-- Approved specification: `SPEC-roadmap-relation-projection.md`
+- Approved specification: `docs/specs/SPEC-roadmap-relation-projection.md`
 - Capability map: `CAPABILITY_MAP-learning-roadmap-curriculum-v2.md`
 - Baseline: `8dfff95c3e0bb65502648bcec38c0c3862552da1`
 - Upstream dependency: `unit-progress-normalization`

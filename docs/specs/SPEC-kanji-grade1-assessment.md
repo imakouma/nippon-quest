@@ -4,7 +4,7 @@ Status: approved direction (2026-11-15 user: 既存ライブラリで小学1年�
 
 ## Objective / current behavior
 
-既存 `tasks/kanji-trace-integration-spec.md` の面積一致による採点を、1年生配当80字について筆跡認識と筆順・画数・方向の評価へ置き換える。既存は24pxの太線で、順序や逆方向も同点になる。
+既存 `docs/specs/kanji-trace-integration-spec.md` の面積一致による採点を、1年生配当80字について筆跡認識と筆順・画数・方向の評価へ置き換える。既存は24pxの太線で、順序や逆方向も同点になる。
 
 ## New behavior / success criteria
 

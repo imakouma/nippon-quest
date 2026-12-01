@@ -277,7 +277,7 @@ export function buildRoadmapViewModel(input: RoadmapViewModelInput): RoadmapView
 Phase 1 specification commit:
 
 ```bash
-pnpm exec prettier --check SPEC-roadmap-view-model.md
+pnpm exec prettier --check docs/specs/SPEC-roadmap-view-model.md
 git diff --check
 ```
 

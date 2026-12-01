@@ -1,3 +1,4 @@
+import { KIZUNA_MUSUBI_DAMA_ID, KIWAMI_MUSUBI_DAMA_ID } from '../../shared/musubiDama';
 const SPEED_BONUS_MAX = 0.4;
 const SPEED_BONUS_WINDOW_MS = 15_000;
 
@@ -7,6 +8,7 @@ export interface MusubiDamaAttempt {
   score: number;
   timeMs: number;
   timeLimitScale: number;
+  multiplier?: number;
 }
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0));
@@ -29,6 +31,10 @@ export function canUseMusubiDama(input: { isBoss: boolean; hp: number; recruitRa
   return !input.isBoss && input.hp > 0 && input.recruitRate > 0;
 }
 
+export function musubiDamaMultiplier(itemId: string): number {
+  return itemId === KIWAMI_MUSUBI_DAMA_ID ? 2 : itemId === KIZUNA_MUSUBI_DAMA_ID ? 1.5 : 1;
+}
+
 /** 弱らせ方・正解度・速さのすべてが報われる、むすび玉専用の成功率。 */
 export function musubiDamaChance(input: MusubiDamaAttempt): number {
   const score = clamp01(input.score);
@@ -37,7 +43,10 @@ export function musubiDamaChance(input: MusubiDamaAttempt): number {
   const timeScale = Number.isFinite(input.timeLimitScale) ? Math.max(0.1, input.timeLimitScale) : 1;
   const elapsed = Math.max(0, Number.isFinite(input.timeMs) ? input.timeMs : SPEED_BONUS_WINDOW_MS);
   const speedRatio = 1 - Math.min(1, elapsed / (SPEED_BONUS_WINDOW_MS * timeScale));
-  return clamp01(hpChance * score * (1 + SPEED_BONUS_MAX * speedRatio));
+  return Math.min(
+    0.9,
+    clamp01(hpChance * score * (1 + SPEED_BONUS_MAX * speedRatio) * (input.multiplier ?? 1)),
+  );
 }
 import type { Item, Monster } from '../content/schemas';
 import type { Rng } from '../rng';
@@ -73,6 +82,7 @@ export function useMusubiDama(
     score: command.result.score,
     timeMs: command.result.timeMs,
     timeLimitScale: command.timeLimitScale ?? 1,
+    multiplier: musubiDamaMultiplier(item.id),
   });
   const { success, shakes } = rollMusubiDama(chance, rng);
   events.push({ t: 'recruitAttempt', ...action, targetId: state.enemy.id, success, chance, shakes });

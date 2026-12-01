@@ -1,6 +1,6 @@
 # Google アカウント保存の実装計画
 
-仕様: `spec/SPEC-account-cloud-save.md`。2026-11-24 に実装承認済み。
+仕様: `docs/specs/SPEC-account-cloud-save.md`。2026-11-24 に実装承認済み。
 既存の `tasks/plan.md` / `tasks/todo.md` は別作業のため保持する。
 
 - [x] 認証設定とプロバイダー検証: Better Auth 1.7.27、pg 8.23.1 を追加。手製の OAuth を避けるため。プロフィールを保存しない動作、state/PKCE、session を検査する。

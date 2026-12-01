@@ -77,6 +77,15 @@ describe('battle presentation command compiler', () => {
     expect(result).toMatchObject({ kind: 'sequence', commands: [{ kind: 'visual' }, { kind: 'sequence' }] });
   });
 
+  it('きずなむすび玉も演出のあとに成否を表示する', () => {
+    const events: BattleEvent[] = [
+      { t: 'itemUsed', ...ACTION, itemId: 'common-kizuna-musubi-dama', targetId: 'enemy', side: 'enemy' },
+      { t: 'recruitAttempt', ...ACTION, targetId: 'enemy', success: false, chance: 0.5 },
+    ];
+    const [, result] = compileBattlePresentation(events, ctx);
+    expect(result).toMatchObject({ kind: 'sequence', commands: [{ kind: 'visual' }, { kind: 'sequence' }] });
+  });
+
   it('keeps event boundaries ordered while allowing only declared within-event parallelism', () => {
     const action = attack();
     const commands = compileBattlePresentation([action, turn(2)], ctx);

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import skills from '../../content/skills.json';
+import mathSkills from '../../content/math-skills.json';
+import kokugoSkills from '../../content/kokugo-skills.json';
+import seikatsuSkills from '../../content/seikatsu-skills.json';
 import { content } from './helpers';
 import elements from '../../content/balance/elements.json';
 import { ICONS } from '../../src/rendering/icons';
@@ -7,11 +10,11 @@ import { ICONS } from '../../src/rendering/icons';
 describe('教科と属性の対応', () => {
   it('３教科の技は算数＝水、国語＝火、生活科＝木', () => {
     const expected: Record<string, string> = { sansu: 'mizu', kokugo: 'hino', seikatsu: 'mori' };
-    for (const skill of skills) {
+    for (const skill of [...skills, ...mathSkills, ...kokugoSkills, ...seikatsuSkills]) {
       if (expected[skill.subject]) expect(skill.element, skill.id).toBe(expected[skill.subject]);
     }
   });
-  it('問題に割り当てた技も、実際に使う教科の属性を保つ', async () => {
+  it('問題に割り当てた技も実際に使う教科の属性を保つ', async () => {
     const c = await content();
     const expected: Record<string, string> = { sansu: 'mizu', kokugo: 'hino', seikatsu: 'mori' };
     for (const skill of c.skills.values()) {
@@ -31,8 +34,11 @@ describe('教科と属性の対応', () => {
     expect(ICONS['subj-kokugo']).toBe(ICONS['el-hino']);
     expect(ICONS['subj-seikatsu']).toBe(ICONS['el-mori']);
     for (const name of ['el-hino', 'el-mizu', 'el-mori']) {
-      expect(ICONS[name].rows).toHaveLength(8);
-      expect(ICONS[name].rows.every((row) => row.length === 8)).toBe(true);
+      const icon = ICONS[name];
+      expect(icon, name).toBeDefined();
+      if (!icon) throw new Error(`Missing icon: ${name}`);
+      expect(icon.rows).toHaveLength(8);
+      expect(icon.rows.every((row) => row.length === 8)).toBe(true);
     }
   });
 });

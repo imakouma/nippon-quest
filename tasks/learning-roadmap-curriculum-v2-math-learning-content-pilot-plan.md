@@ -2,7 +2,7 @@
 
 ## Status
 
-Phase 2 plan for human approval. The specification in `SPEC-math-learning-content-pilot.md` is approved. No Phase 3 implementation task has started.
+Phase 2 plan for human approval. The specification in `docs/specs/SPEC-math-learning-content-pilot.md` is approved. No Phase 3 implementation task has started.
 
 This file is the task-list target for this module. The unrelated, incomplete `tasks/plan.md` and `tasks/todo.md` remain untouched, and no separate Phase 3 todo file will be created.
 
@@ -20,7 +20,7 @@ Implement the approved小学1年算数pilot as a content-only change:
 ### Approved sources
 
 - `CAPABILITY_MAP-learning-roadmap-curriculum-v2.md`
-- `SPEC-math-learning-content-pilot.md`
+- `docs/specs/SPEC-math-learning-content-pilot.md`
 - `.agent/rules/nihonquest.md`
 - `docs/00_GAME_DESIGN.md` §5, §6.3, §8
 - `docs/01_ARCHITECTURE.md` §3, §5

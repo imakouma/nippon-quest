@@ -829,6 +829,8 @@ test('開発者モードでも町の人と話し、店を利用できる', async
   await startField(page);
   await teleport(page, [41, 87], { area: 'aomori', map: 'aomori-field', devAll: true });
   await page.evaluate(() => {
+    const game = window.__nq.registry.get('game');
+    window.__nq.registry.set('game', { ...game, player: { ...game.player, gold: 10000 } });
     const scene = window.__nq.scene.getScene('Overworld') as Phaser.Scene & {
       map: { width: number };
       player: Phaser.GameObjects.Sprite;
@@ -856,5 +858,20 @@ test('開発者モードでも町の人と話し、店を利用できる', async
   await reachChoices(page);
   await expect(page.getByRole('menuitem', { name: /かう/ })).toBeVisible();
   await page.getByRole('menuitem', { name: /かう/ }).click();
-  await expect(page.getByRole('dialog', { name: 'かう' })).toBeVisible();
+  const shop = page.getByRole('dialog', { name: 'かう' });
+  await expect(shop).toBeVisible();
+  const before = await page.evaluate(() => {
+    const game = window.__nq.registry.get('game');
+    return { gold: game.player.gold as number, inventory: game.inventory as Record<string, number> };
+  });
+  await shop.locator('.nq-wmap-go').click();
+  await expect(shop.locator('.nq-party-msg')).toContainText('かった');
+  const after = await page.evaluate(() => {
+    const game = window.__nq.registry.get('game');
+    return { gold: game.player.gold as number, inventory: game.inventory as Record<string, number> };
+  });
+  expect(after.gold).toBeLessThan(before.gold);
+  expect(
+    Object.entries(after.inventory).some(([id, count]) => count === (before.inventory[id] ?? 0) + 1),
+  ).toBe(true);
 });
