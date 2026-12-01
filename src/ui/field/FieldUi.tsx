@@ -28,6 +28,11 @@ export interface FieldHudProps {
   touchLayout?: GameState['settings']['touchLayout'];
   /** Scene が一度だけ解決した、キーボード操作と共通のアクション。 */
   action?: ContextActionView | null;
+  guidance?: {
+    direction: 'up' | 'upRight' | 'right' | 'downRight' | 'down' | 'downLeft' | 'left' | 'upLeft' | 'map';
+    label: string;
+    marker?: { x: number; y: number; angle: number };
+  } | null;
   /** 開発者モード（ぜんぶの 場所へ ワープ）。ローカル開発環境だけボタンを出す */
   dev?: { label: string; on: boolean; onToggle: () => void };
 }
@@ -43,6 +48,7 @@ export function FieldHud({
   movementControl = 'stick',
   touchLayout,
   action = null,
+  guidance = null,
   dev,
 }: FieldHudProps) {
   return (
@@ -64,7 +70,20 @@ export function FieldHud({
       ) : (
         <VirtualStick label={t('field.moveStick')} onDirection={onMove} />
       )}
-      {map && <RegionMiniMap region={map} label={mapLabel} displayLabel={mapName} onOpen={onAreaMap} />}
+      {map && (
+        <div class="nq-fhud-map">
+          <RegionMiniMap region={map} label={mapLabel} displayLabel={mapName} onOpen={onAreaMap} />
+          {guidance && (
+            <div
+              class="nq-quest-objective"
+              role="status"
+              aria-label={displayText(`${guidance.label} ${t(`field.questDirection.${guidance.direction}`)}`)}
+            >
+              <RubyLabel text={guidance.label} />
+            </div>
+          )}
+        </div>
+      )}
       <div class="nq-fhud-right">
         {dev && (
           <button
@@ -83,6 +102,36 @@ export function FieldHud({
         </button>
         {/* にほんちずは 左上の地図（ひらいた地図の「にほんちず」ボタン）から */}
       </div>
+      {guidance && (
+        <div
+          class={`nq-quest-direction nq-quest-direction-${guidance.direction}`}
+          aria-hidden="true"
+          style={
+            guidance.marker
+              ? {
+                  left: `${guidance.marker.x}px`,
+                  top: `${guidance.marker.y}px`,
+                  transform: 'translate(-50%, -50%)',
+                }
+              : undefined
+          }
+        >
+          <span
+            class="nq-quest-face"
+            aria-hidden="true"
+            style={{
+              backgroundImage: `url(${import.meta.env.BASE_URL}assets/sprites/animations/batch-01/michiru-v1.png)`,
+            }}
+          />
+          <span
+            class="nq-quest-arrow"
+            aria-hidden="true"
+            style={guidance.marker ? { transform: `rotate(${guidance.marker.angle}deg)` } : undefined}
+          >
+            {guidance.direction === 'map' ? '◀' : '▲'}
+          </span>
+        </div>
+      )}
       <ContextActionButton action={action} />
     </div>
   );

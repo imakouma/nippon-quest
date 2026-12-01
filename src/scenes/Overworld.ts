@@ -1,3 +1,4 @@
+import { HERO_DETAIL, HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet } from '../rendering/heroHighDetail';
 /** フィールド・町・ダンジョン・離島をマス移動で調停する Scene。 */
 import Phaser from 'phaser';
 import { isLocalDevelopmentUrl } from '../core/localDevelopment';
@@ -98,16 +99,7 @@ import { t, tOpt } from '../ui/i18n';
 import { createSpeaker } from '../ui/overlay';
 import { stripRuby } from '../ui/ruby';
 import { playSfx } from '../ui/sfx';
-import {
-  HERO_FEET_ORIGIN_Y,
-  HERO_H,
-  HERO_W,
-  heroKey,
-  heroLook,
-  walkFrame,
-  walkSheet,
-  type Dir,
-} from '../rendering/characters';
+import { HERO_FEET_ORIGIN_Y, heroKey, heroLook, walkFrame, type Dir } from '../rendering/characters';
 import { itemIconUrl } from '../rendering/itemIcons';
 import { giveMeisan, meisanEarned } from '../core/progression/meisan';
 import { motifArtUrl } from '../rendering/motifArt';
@@ -197,6 +189,7 @@ import {
 } from './overworld/chapterMilestones';
 import { presentDialogue } from './overworld/dialogueFlow';
 import { currentMichiruGuideKey, type MichiruGuideKey } from './overworld/michiruGuide';
+import { resolveQuestGuidance } from './overworld/questGuidance';
 import { createMichiruFollower, positionMichiruFollower } from './overworld/michiruFollower';
 import { fieldPlaceName } from './overworld/placeName';
 import { haruDialogue } from './overworld/haruDialogue';
@@ -644,7 +637,8 @@ export class OverworldScene extends Phaser.Scene {
       .setDepth(1);
     this.player = this.add
       .sprite(x, y, this.heroTex, walkFrame(this.facing, 1))
-      .setOrigin(0.5, HERO_FEET_ORIGIN_Y);
+      .setOrigin(0.5, HERO_FEET_ORIGIN_Y)
+      .setScale(1 / HERO_DETAIL);
     this.player.setDepth(y);
     this.playerLocomotion = new PlayerLocomotionController(
       this.player,
@@ -671,7 +665,7 @@ export class OverworldScene extends Phaser.Scene {
     const look = ap ?? gs?.player.appearance ?? { hair: 0, skin: 0, cloth: 0 };
     const eq = gs ? activeEquipment(gs) : {};
     const key = heroKey(look, eq);
-    addSheet(this.textures, key, walkSheet(heroLook(look, eq), true), HERO_W, HERO_H);
+    addSheet(this.textures, key, heroDetailSheet(heroLook(look, eq)), HERO_DETAIL_W, HERO_DETAIL_H);
     return key;
   }
 
@@ -1739,6 +1733,7 @@ export class OverworldScene extends Phaser.Scene {
     this.setGame(rewardAreaBoss(gs, area.id).state);
     this.areaBoss = null;
     this.dismissBoss(ab);
+    this.renderHud();
     await this.wait(650);
     playSfx('victory');
     const epilogue = tOpt(`field.areaBossAfter.${area.id}`);
@@ -2541,6 +2536,7 @@ export class OverworldScene extends Phaser.Scene {
       });
     } finally {
       this.busy = false;
+      this.renderHud();
     }
   }
 
@@ -2572,6 +2568,23 @@ export class OverworldScene extends Phaser.Scene {
         touchLayout: this.gs()?.settings.touchLayout,
         onMove: (direction) => this.fieldInput.setTouchDirection(direction),
         action,
+        guidance: resolveQuestGuidance({
+          game: this.gs(),
+          content: this.content(),
+          area: this.currentArea(),
+          active: this.player?.active,
+          kind: this.kind(),
+          region: this.currentRegion,
+          bosses: this.regionBosses,
+          gates: this.regionGates,
+          blocked: this.blocked,
+          transitions: this.transitions,
+          locked: (tile) => this.isLocked(tile),
+          areaBoss: this.areaBoss,
+          links: this.interPrefecture.entries(),
+          player: this.player?.active ? this.playerTile() : [0, 0],
+          width: this.map.width,
+        }),
         dev: this.devAvailable()
           ? {
               label: t(this.devAll() ? 'field.devOn' : 'field.devLabel'),
@@ -3294,6 +3307,7 @@ export class OverworldScene extends Phaser.Scene {
     this.busy = true;
     this.setGame(reward.state);
     this.interPrefecture.sync();
+    this.renderHud();
     await this.wait(650);
     playSfx('victory');
     const island = content.world.islands.find((candidate) => candidate.id === islandId);

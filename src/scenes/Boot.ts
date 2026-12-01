@@ -1,3 +1,5 @@
+import { loadMichiruDetail } from '../rendering/michiruDetail';
+import { loadHeroDetail } from '../rendering/heroHighDetail';
 import Phaser from 'phaser';
 import { fetchReader } from '../core/content/loader';
 import { PIXEL_FONT_NAME } from '../ui/fonts';
@@ -60,7 +62,7 @@ export class BootScene extends Phaser.Scene {
         new Set((proper as { names: string[] }).names),
       );
       this.game.events.emit('boot:stage', 'もうすぐ はじまるよ…');
-      await waitForFont();
+      await Promise.all([waitForFont(), loadHeroDetail(base), loadMichiruDetail(base)]);
       this.game.events.emit('boot:progress', 1);
       this.game.events.emit('boot:done');
       this.scene.start('Title');

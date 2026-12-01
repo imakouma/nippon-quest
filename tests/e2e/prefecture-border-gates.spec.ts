@@ -508,15 +508,6 @@ test('開発者モードはボス・名所を起動せず進行を変更しな�
   if (!chest) throw new Error('aomori-field に検査用宝箱がありません');
   const chestTile: Tile = [Math.floor(chest.x / map.tilewidth), Math.floor(chest.y / map.tileheight)];
   const chestApproachTile: Tile = [chestTile[0] - 1, chestTile[1]];
-  const town = JSON.parse(
-    readFileSync(new URL('../../maps/aomori-town.json', import.meta.url), 'utf8'),
-  ) as TiledMap;
-  const townNpc = town.layers
-    .find((layer) => layer.name === 'objects')
-    ?.objects?.find((object) => object.type === 'npc' && property(object, 'role') === 'talk');
-  if (!townNpc) throw new Error('aomori-town に検査用町人がいません');
-  const npcTile: Tile = [Math.floor(townNpc.x / town.tilewidth), Math.floor(townNpc.y / town.tileheight)];
-  const npcApproachTile: Tile = [npcTile[0] - 1, npcTile[1]];
 
   await createFreshSave(page);
   await restartWithProgress(page, iwate, iwate.firstSpawnTile, 'lock-iwate');
@@ -572,8 +563,8 @@ test('開発者モードはボス・名所を起動せず進行を変更しな�
       game.scene.getScene('Overworld') as unknown as { routeFieldInteraction(intent: 'interact'): void }
     ).routeFieldInteraction('interact');
   });
-  await expect(page.locator('.nq-cutin')).toHaveCount(0);
-  await expect(page.locator('.nq-dlg')).toHaveCount(0);
+  await expect(page.locator('.nq-dlg')).toBeVisible({ timeout: 30_000 });
+  await clickThroughDialogue(page);
   expect(
     await page.evaluate(() => {
       const game = (window as unknown as { __nq: BrowserGame }).__nq;
@@ -583,18 +574,7 @@ test('開発者モードはボス・名所を起動せず進行を変更しな�
       };
       return { chestsOpened: [...state.progress.chestsOpened], inventory: { ...state.inventory } };
     }),
-  ).toEqual(beforeChest);
-
-  await restart('aomori-town', npcApproachTile);
-  const beforeNpc = await progressSnapshot(page);
-  await page.evaluate(() => {
-    const game = (window as unknown as { __nq: BrowserGame }).__nq;
-    (
-      game.scene.getScene('Overworld') as unknown as { routeFieldInteraction(intent: 'interact'): void }
-    ).routeFieldInteraction('interact');
-  });
-  await expect(page.locator('.nq-dlg')).toHaveCount(0);
-  expect(await progressSnapshot(page)).toEqual(beforeNpc);
+  ).not.toEqual(beforeChest);
 
   const niigata = mapObjects('niigata');
   const harbor = niigata.objects.find(

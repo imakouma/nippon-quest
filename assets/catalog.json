@@ -1,7 +1,7 @@
 {
   "source": "assets/",
-  "fileCount": 3120,
-  "totalBytes": 213590004,
+  "fileCount": 3129,
+  "totalBytes": 214211102,
   "categories": {
     "audio": { "fileCount": 25, "extensions": ["json", "md", "mp3"], "subdirectories": ["bgm", "se"] },
     "palette": { "fileCount": 2, "extensions": ["gpl", "hex"], "subdirectories": [] },
@@ -12,9 +12,9 @@
     },
     "rights": { "fileCount": 1, "extensions": ["json"], "subdirectories": [] },
     "sprites": {
-      "fileCount": 562,
+      "fileCount": 571,
       "extensions": ["json", "png"],
-      "subdirectories": ["animations", "monsters"]
+      "subdirectories": ["animations", "characters", "monsters"]
     },
     "tilesets": { "fileCount": 2, "extensions": ["md", "png"], "subdirectories": [] }
   },
@@ -3134,6 +3134,15 @@
     "sprites/animations/batch-06/yamaguchi-noborigaman-v1.png",
     "sprites/animations/batch-06/yamanashi-budoon-v1.png",
     "sprites/animations/batch-06/yamanashi-momorin-v1.png",
+    "sprites/characters/michiru-flight-hd.png",
+    "sprites/characters/protagonist-battle-style-0.png",
+    "sprites/characters/protagonist-battle-style-1.png",
+    "sprites/characters/protagonist-battle-style-2.png",
+    "sprites/characters/protagonist-battle-style-3.png",
+    "sprites/characters/protagonist-walk-hd.png",
+    "sprites/characters/protagonist-walk-style-1.png",
+    "sprites/characters/protagonist-walk-style-2.png",
+    "sprites/characters/protagonist-walk-style-3.png",
     "sprites/monsters/iwate-izumiko.png",
     "sprites/monsters/iwate-kagurabi.png",
     "sprites/monsters/iwate-kodamaru.png",

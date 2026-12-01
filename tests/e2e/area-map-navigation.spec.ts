@@ -14,7 +14,7 @@ test('歩行中も県名付きミニマップが残り、県マップを拡大�
   await expect(page.getByRole('button', { name: 'メニュー' })).toHaveAttribute('aria-keyshortcuts', 'I');
   await expect(miniMap.locator('.nq-mini-open')).toHaveText('青森県');
   await expect(miniMap).toHaveCSS('width', '168px');
-  await expect(miniMap).toHaveCSS('height', '168px');
+  await expect(miniMap).toHaveCSS('height', '140px');
   await expect(page.locator('.nq-fhud-loc')).toHaveCount(0);
   await expect(page.locator('.nq-fhud-row')).toHaveCount(0);
   await expect(page.locator('.nq-fhud-stamp')).toHaveCount(0);
@@ -82,7 +82,7 @@ test('歩行中も県名付きミニマップが残り、県マップを拡大�
         height: (image as HTMLImageElement).naturalHeight,
       })),
     )
-    .toEqual({ width: 24, height: 32 });
+    .toEqual({ width: 96, height: 128 });
   const heroOverviewBox = await heroMarker.boundingBox();
   expect(heroOverviewBox).not.toBeNull();
   const markerOverviewBoxes = await mapMarkers.evaluateAll((markers) =>

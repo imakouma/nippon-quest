@@ -7,6 +7,29 @@
   },
   "groups": [
     {
+      "id": "high-detail-protagonist-michiru",
+      "paths": [
+        "assets/sprites/characters/protagonist-battle-style-0.png",
+        "assets/sprites/characters/protagonist-battle-style-1.png",
+        "assets/sprites/characters/protagonist-battle-style-2.png",
+        "assets/sprites/characters/protagonist-battle-style-3.png",
+        "assets/sprites/characters/protagonist-walk-hd.png",
+        "assets/sprites/characters/protagonist-walk-style-1.png",
+        "assets/sprites/characters/protagonist-walk-style-2.png",
+        "assets/sprites/characters/protagonist-walk-style-3.png",
+        "assets/sprites/characters/michiru-flight-hd.png"
+      ],
+      "status": "approved",
+      "origin": "NIHON QUEST の主人公とミチルのデザインを参照した OpenAI 画像生成。ゲーム用にコマ配置と透過を調整。",
+      "author": "NIHON QUEST project（AI-assisted generation）",
+      "source": "docs/release/character-sprite-provenance.md",
+      "license": "プロジェクト所有者が NIHON QUEST 本番での配布を承認",
+      "licenseEvidence": "docs/release/character-sprite-provenance.md",
+      "modificationAllowed": null,
+      "redistributionAllowed": true,
+      "creditRequired": null
+    },
+    {
       "id": "ocean-wave-tile",
       "paths": ["assets/tilesets/ocean-wave.png"],
       "status": "approved",
