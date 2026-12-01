@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { QuestionBank } from '../../src/questions/engine/bank';
 import { MasteryStore } from '../../src/questions/engine/mastery';
-import { filterCandidates, pickQuestion } from '../../src/questions/engine/pick';
+import { filterCandidates, pickQuestion, type BattleQuestionStatus } from '../../src/questions/engine/pick';
 import { allRenderers, getRenderer, requireRenderer } from '../../src/questions/renderers/registry';
 import { scoreBand } from '../../src/questions/contracts';
 import { createRng } from '../../src/core/rng';
@@ -270,6 +270,59 @@ describe('pick（出題選択・GDD §5.4）', () => {
     const a = pickQuestion(bankOf(items), baseQuery, new MasteryStore(), createRng('same'));
     const b = pickQuestion(bankOf(items), baseQuery, new MasteryStore(), createRng('same'));
     expect(a?.id).toBe(b?.id);
+  });
+
+  it('通常戦闘では出題履歴の段階を先に選び、その段階内で直近の問題を避ける', () => {
+    const bank = bankOf([q('perfect'), q('partial'), q('fresh')]);
+    const status = new Map<string, BattleQuestionStatus>([
+      ['perfect', 'perfect'],
+      ['partial', 'imperfect'],
+    ]);
+    const pick = (recentIds: string[]) =>
+      pickQuestion(
+        bank,
+        baseQuery,
+        new MasteryStore(),
+        { next: () => 0 },
+        {
+          recentIds,
+          battleQuestionStatus: (id) => status.get(id) ?? 'unanswered',
+        },
+      )?.id;
+
+    expect(pick(['fresh'])).toBe('fresh');
+    status.set('fresh', 'imperfect');
+    expect(pick(['partial'])).toBe('fresh');
+    expect(pick(['partial', 'fresh'])).toBe('partial');
+    status.set('fresh', 'perfect');
+    expect(pick(['partial'])).toBe('partial');
+    status.set('partial', 'perfect');
+    expect(pick(['perfect', 'partial'])).toBe('fresh');
+    expect(pick(['perfect', 'partial', 'fresh'])).toBe('perfect');
+    expect(pick(['perfect', 'partial', 'fresh', 'perfect'])).toBe('partial');
+  });
+
+  it('技・学年・形式・指定除外で絞った候補の外から未回答問題を持ち込まない', () => {
+    const playable = 'sansu.g1.tashizan.0001';
+    const bank = bankOf([
+      q('sansu.g1.hikizan.0001'),
+      q('sansu.g1.tashizan.0002', { grade: 2 }),
+      q('sansu.g1.tashizan.0003', { type: 'text-input' }),
+      q('sansu.g1.tashizan.0004'),
+      q(playable),
+    ]);
+    const query: QuestionQuery = {
+      subject: 'sansu',
+      gradeRange: [1, 1],
+      type: 'choice',
+      tags: ['assigned:sk-tashizan-giri'],
+      excludeIds: ['sansu.g1.tashizan.0004'],
+    };
+    expect(
+      pickQuestion(bank, query, new MasteryStore(), rng(), {
+        battleQuestionStatus: (id) => (id === playable ? 'perfect' : 'unanswered'),
+      })?.id,
+    ).toBe(playable);
   });
 
   it('弱い単元がだいたい 7割で選ばれる', () => {
