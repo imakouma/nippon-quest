@@ -863,6 +863,21 @@ async function restartFieldAt(page: Page, tile: Tile): Promise<void> {
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 }
 
+test('地域ボスは対戦相手の姿でフィールドに立つ', async ({ page }, testInfo) => {
+  test.setTimeout(180_000);
+  const layout = resolveLayout();
+  await createFreshSave(page);
+  await seedNagasakiSave(page, layout.bossApproach.tile);
+  await continueFromSlot(page, layout.bossApproach.tile);
+
+  await expect(page.locator('.nq-atitle')).toBeHidden();
+  expect((await fieldSnapshot(page, layout.gate.openedBy)).bossUsesEnemyTexture).toBe(true);
+  await testInfo.attach('地域ボスのフィールド表示', {
+    body: await page.screenshot(),
+    contentType: 'image/png',
+  });
+});
+
 test('地域ボス撃破を保存し、開いた関所から次地域の出現表へ進める', async ({ page }) => {
   test.setTimeout(300_000);
   const layout = resolveLayout();
@@ -876,10 +891,6 @@ test('地域ボス撃破を保存し、開いた関所から次地域の出現�
   const before = await fieldSnapshot(page, layout.gate.openedBy);
   expect(before.currentRegion).toBe(layout.startRegion);
   expect(before.bossRegions).toContain(layout.startRegion);
-  expect(before.bossUsesEnemyTexture).toBe(true);
-  await test
-    .info()
-    .attach('地域ボスのフィールド表示', { body: await page.screenshot(), contentType: 'image/png' });
   expect(before.gateOpen).toBe(false);
   expect(before.gateTexture).toBe('fld.gate.closed');
 
