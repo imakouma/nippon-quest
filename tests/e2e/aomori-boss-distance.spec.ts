@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { AOMORI_FIRST_WILD_COUNTER } from '../../src/core/progression/battleTutorial';
 import { completeNewGameSetup } from './newGame';
 
 async function pulseDirection(page: Page, key: 'ArrowRight' | 'ArrowUp'): Promise<void> {
@@ -57,7 +58,7 @@ async function walk(
 }
 
 async function markIntroductionDone(page: Page): Promise<void> {
-  await page.evaluate(async () => {
+  await page.evaluate(async (firstWildCounter) => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open('nihonquest');
       request.onerror = () => reject(request.error);
@@ -73,6 +74,9 @@ async function markIntroductionDone(page: Page): Promise<void> {
         state.player.name = 'ハル';
         state.progress.counters['story.prologue'] = 1;
         state.progress.counters['story.hero-identity'] = 1;
+        delete state.progress.counters[firstWildCounter];
+        state.progress.counters['story.town.aomori'] = 1;
+        state.progress.counters['story.musubi-dama.complete'] = 1;
         delete state.progress.counters['tutorial.battle-basics.pending'];
         if (!state.progress.eventsDone.includes('tutorial.battle-basics'))
           state.progress.eventsDone.push('tutorial.battle-basics');
@@ -83,7 +87,7 @@ async function markIntroductionDone(page: Page): Promise<void> {
       transaction.onerror = () => reject(transaction.error);
     });
     database.close();
-  });
+  }, AOMORI_FIRST_WILD_COUNTER);
 }
 
 test('青森の最初のぬしは開始地点から離れた奥地にいて、ボス影で待ち構える', async ({ page }) => {
