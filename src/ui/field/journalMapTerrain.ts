@@ -137,3 +137,37 @@ export function journalRegionLabels(map: AreaMapView) {
     }) ?? []
   );
 }
+
+/** Keep labels near their regions while avoiding overlaps, including ruby readings. */
+export function placeJournalLabels(
+  labels: Array<{ x: number; y: number; width: number; height: number }>,
+  width: number,
+  height: number,
+) {
+  const placed: Array<{ x: number; y: number; width: number; height: number }> = [];
+  return labels.map((label) => {
+    const clamp = (value: number, size: number, limit: number) =>
+      Math.max(size / 2, Math.min(limit - size / 2, value));
+    const origin = { x: clamp(label.x, label.width, width), y: clamp(label.y, label.height, height) };
+    const fits = (x: number, y: number) =>
+      placed.every(
+        (other) =>
+          Math.abs(x - other.x) >= (label.width + other.width) / 2 + 2 ||
+          Math.abs(y - other.y) >= (label.height + other.height) / 2 + 2,
+      );
+    let best = origin;
+    if (!fits(best.x, best.y)) {
+      let distance = Infinity;
+      for (let y = label.height / 2; y <= height - label.height / 2; y += 4)
+        for (let x = label.width / 2; x <= width - label.width / 2; x += 4) {
+          const d = (x - origin.x) ** 2 + (y - origin.y) ** 2;
+          if (d < distance && fits(x, y)) {
+            best = { x, y };
+            distance = d;
+          }
+        }
+    }
+    placed.push({ ...label, ...best });
+    return best;
+  });
+}
