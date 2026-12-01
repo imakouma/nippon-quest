@@ -1,3 +1,4 @@
+import { preloadMonsterVisual } from './battle/preloadMonsterImages';
 import { createBossMarker } from './overworld/bossMarker';
 import { aomoriKagurabiPhase, KAGURABI_ID, setAomoriKagurabiPhase } from '../core/progression/aomoriKagurabi';
 /** フィールド・町・ダンジョン・離島をマス移動で調停する Scene。 */
@@ -446,6 +447,9 @@ export class OverworldScene extends Phaser.Scene {
 
   preload(): void {
     buildFieldTextures(this);
+    const game = this.gs();
+    if (this.areaId() === 'aomori' && game && aomoriKagurabiPhase(game) === 'following')
+      preloadMonsterVisual(this, this.content(), KAGURABI_ID);
     const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     this.load.tilemapTiledJSON(this.mapKey, `${base}/maps/${this.mapKey}.json`);
     // 町・ダンジョンの中でも、左上の地図には その県のフィールドを出す

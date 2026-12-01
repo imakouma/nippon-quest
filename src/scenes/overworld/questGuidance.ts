@@ -139,7 +139,10 @@ export function resolveQuestGuidance(input: GuidanceInput): {
           [...input.bosses.values()].map((candidate) => candidate.regionId),
           [...input.gates.values()].map((gate) => ({ ...gate, open: !input.blocked.has(gate.tile) })),
         ) ?? undefined;
-      label = t('field.questDirection.regionBoss');
+      label =
+        area.id === 'aomori' && input.region === 'nebuta' && aomoriKagurabiPhase(game) === 'following'
+          ? t('field.aomoriOpening.followGoal')
+          : t('field.questDirection.regionBoss');
     } else if (input.bosses.size === 0) {
       tile = [...input.transitions].find(
         ([index, transition]) => transition.map === area.mapKeys?.dungeon && !input.locked(index),
