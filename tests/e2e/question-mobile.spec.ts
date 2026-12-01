@@ -488,3 +488,17 @@ test('置換した国語7問の練習文をスマホで読んで正答できる'
     contentType: 'application/json',
   });
 });
+
+test('漢字の画数に応じた制限時間を表示し、スマホで書いて消せる', async ({ page }, testInfo) => {
+  await page.goto('/playground.html?q=kokugo.g1.kanji-writing.0006');
+  const canvas = page.locator('.nq-kt-canvas');
+  await expect(canvas).toBeVisible();
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '26');
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(canvas).toBeVisible();
+  await canvas.tap();
+  await expect(page.getByRole('button', { name: 'けす', exact: true })).toBeEnabled();
+  await page.locator('.pg-preview').screenshot({ path: testInfo.outputPath('kanji-timer.png') });
+  await page.getByRole('button', { name: 'けす', exact: true }).tap();
+  await expect(page.getByRole('button', { name: 'けす', exact: true })).toBeDisabled();
+});

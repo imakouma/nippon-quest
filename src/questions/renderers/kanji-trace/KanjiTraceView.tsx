@@ -71,6 +71,9 @@ export function KanjiTraceView({ payload, ctx, order, onDone, writing }: Props) 
   });
 
   const reading = payload.mode === 'reading';
+  const strokes = writing?.[payload.kanji]?.length ?? payload.strokeCount ?? 0;
+  const timeLimitMs =
+    reading || ctx.timeLimitMs === 0 ? ctx.timeLimitMs : Math.max(ctx.timeLimitMs, (8 + strokes * 2) * 1000);
   const feedback: FeedbackKind = result?.timedOut
     ? 'timeout'
     : (result?.score ?? 0) >= 1
@@ -82,7 +85,7 @@ export function KanjiTraceView({ payload, ctx, order, onDone, writing }: Props) 
   return (
     <div class={`nq-q nq-q-kanji-trace nq-kt-${payload.mode}`}>
       <TimerBar
-        ms={ctx.timeLimitMs}
+        ms={timeLimitMs}
         running={!result}
         onTimeout={() => complete({ score: 0, attempts: writingAttempts.current, chosen: null }, true)}
       />
