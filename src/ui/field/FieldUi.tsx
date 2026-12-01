@@ -102,36 +102,6 @@ export function FieldHud({
         </button>
         {/* にほんちずは 左上の地図（ひらいた地図の「にほんちず」ボタン）から */}
       </div>
-      {guidance && (
-        <div
-          class={`nq-quest-direction nq-quest-direction-${guidance.direction}`}
-          aria-hidden="true"
-          style={
-            guidance.marker
-              ? {
-                  left: `${guidance.marker.x}px`,
-                  top: `${guidance.marker.y}px`,
-                  transform: 'translate(-50%, -50%)',
-                }
-              : undefined
-          }
-        >
-          <span
-            class="nq-quest-face"
-            aria-hidden="true"
-            style={{
-              backgroundImage: `url(${import.meta.env.BASE_URL}assets/sprites/animations/batch-01/michiru-v1.png)`,
-            }}
-          />
-          <span
-            class="nq-quest-arrow"
-            aria-hidden="true"
-            style={guidance.marker ? { transform: `rotate(${guidance.marker.angle}deg)` } : undefined}
-          >
-            {guidance.direction === 'map' ? '◀' : '▲'}
-          </span>
-        </div>
-      )}
       <ContextActionButton action={action} />
     </div>
   );

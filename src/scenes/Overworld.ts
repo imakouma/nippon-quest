@@ -147,7 +147,8 @@ import { applyChestReward, chestModel, specialtyChestModel } from './overworld/c
 import { itemKindPresentation, specialtyRewardLines } from './overworld/treasurePresentation';
 import { movementDecision } from './overworld/movementDecision';
 import { locomotionCommandFromDecision } from './overworld/playerLocomotionAdapter';
-import { PlayerLocomotionController } from './overworld/playerLocomotionController';
+import type { PlayerLocomotionController } from './overworld/playerLocomotionController';
+import { createHeroActor } from './overworld/heroActor';
 import { FieldInputController } from './overworld/fieldInput';
 import { attachFieldCamera, type FieldCameraController } from './overworld/fieldCameraController';
 import { FieldContextActions } from './overworld/fieldContextActions';
@@ -191,6 +192,7 @@ import { presentDialogue } from './overworld/dialogueFlow';
 import { currentMichiruGuideKey, type MichiruGuideKey } from './overworld/michiruGuide';
 import { resolveQuestGuidance } from './overworld/questGuidance';
 import { createMichiruFollower, positionMichiruFollower } from './overworld/michiruFollower';
+import { MichiruGuidanceController } from './overworld/michiruGuidanceController';
 import { fieldPlaceName } from './overworld/placeName';
 import { haruDialogue } from './overworld/haruDialogue';
 import { advanceWanderingNpcs, type WanderingNpc as Npc } from './overworld/npcWander';
@@ -310,6 +312,7 @@ export class OverworldScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Sprite;
   private shadow!: Phaser.GameObjects.Image;
   private michiru!: Phaser.GameObjects.Sprite;
+  private michiruGuide!: MichiruGuidanceController;
   private contactEffects!: PlayerContactEffects;
   private fieldCamera!: FieldCameraController;
   private heroTex = '';
@@ -629,28 +632,20 @@ export class OverworldScene extends Phaser.Scene {
   }
   private createHero(tx: number, ty: number): void {
     this.heroTex = this.heroSheet();
-    const x = tx * TILE + 8;
-    const y = ty * TILE + 8;
-    this.shadow = this.add
-      .image(x, y + 6, 'fld.shadow')
-      .setAlpha(0.3)
-      .setDepth(1);
-    this.player = this.add
-      .sprite(x, y, this.heroTex, walkFrame(this.facing, 1))
-      .setOrigin(0.5, HERO_FEET_ORIGIN_Y)
-      .setScale(1 / HERO_DETAIL);
-    this.player.setDepth(y);
-    this.playerLocomotion = new PlayerLocomotionController(
-      this.player,
-      this.shadow,
-      TILE,
-      this.facing,
-      { x: tx, y: ty },
-      this.heroTex,
-      (x, y) => elevationAt(this.terrainElevation, x, y),
+    const actor = createHeroActor(this, [tx, ty], this.heroTex, this.facing, (x, y) =>
+      elevationAt(this.terrainElevation, x, y),
     );
+    this.player = actor.player;
+    this.shadow = actor.shadow;
+    this.playerLocomotion = actor.locomotion;
   }
   private createMichiru(): void {
+    this.michiruGuide = new MichiruGuidanceController(
+      this.map.width,
+      this.map.height,
+      (x, y, fromX, fromY) => this.movementDecisionAt([fromX, fromY], [x - fromX, y - fromY]).kind === 'move',
+      (x, y) => elevationAt(this.terrainElevation, x, y),
+    );
     this.michiru = createMichiruFollower(this, this.player, () => {
       void this.openMichiruGuide(this.michiruGuideKey());
     });
@@ -706,7 +701,10 @@ export class OverworldScene extends Phaser.Scene {
     const advancedMovement = this.moving;
     if (advancedMovement) this.applyLocomotion(this.playerLocomotion.advance(delta));
     this.playerLocomotion.present();
-    if (this.michiru?.active) positionMichiruFollower(this.michiru, this.player, this.facing, time);
+    if (this.michiru?.active) {
+      if (!this.michiruGuide.update(this.michiru, this.playerTile(), delta, time))
+        positionMichiruFollower(this.michiru, this.player, this.facing, time);
+    }
     if (advancedMovement) return;
 
     this.updateWanderingNpcs(time);
@@ -722,26 +720,7 @@ export class OverworldScene extends Phaser.Scene {
       this.standStill();
       return;
     }
-    const decision = movementDecision({
-      from: this.playerTile(),
-      delta: DELTA[dir],
-      inside: (x, y) => this.inside(x, y),
-      indexOf: (x, y) => this.idx(x, y),
-      midBossTile: this.midBoss?.tile ?? null,
-      regionBossAt: (index) => this.regionBosses.get(index),
-      gateAt: (index) => this.regionGates.get(index),
-      gateOpen: (gate) => this.gateOpen(gate),
-      interPrefectureAt: (index) => this.interPrefecture.at(index),
-      interPrefectureOpen: (link) => this.interPrefecture.isOpen(link),
-      areaBossTile: this.areaBoss?.tile ?? null,
-      lastBossTile: this.lastBoss?.tile ?? null,
-      blocked: (x, y) => this.isBlocked(x, y),
-      canTraverse: (fromX, fromY, toX, toY) =>
-        canTraverseElevation(
-          elevationAt(this.terrainElevation, fromX, fromY),
-          elevationAt(this.terrainElevation, toX, toY),
-        ),
-    });
+    const decision = this.movementDecisionAt(this.playerTile(), DELTA[dir]);
     this.game.canvas.dataset.lastMovement = decision.kind;
     const command = locomotionCommandFromDecision(dir, this.playerTile(), decision);
     if (command) {
@@ -2556,6 +2535,25 @@ export class OverworldScene extends Phaser.Scene {
     }
     const mapName = this.currentArea()?.name ?? this.placeName().title;
     const action = this.player?.active ? this.fieldActions.view(t, this.activateContextAction) : null;
+    const guidance = resolveQuestGuidance({
+      game: this.gs(),
+      content: this.content(),
+      area: this.currentArea(),
+      active: this.player?.active,
+      kind: this.kind(),
+      region: this.currentRegion,
+      bosses: this.regionBosses,
+      gates: this.regionGates,
+      blocked: this.blocked,
+      transitions: this.transitions,
+      locked: (tile) => this.isLocked(tile),
+      areaBoss: this.areaBoss,
+      midBoss: this.midBoss,
+      links: this.interPrefecture.entries(),
+      player: this.player?.active ? this.playerTile() : [0, 0],
+      width: this.map.width,
+    });
+    this.michiruGuide?.setTarget(guidance?.target ?? null, this.playerTile());
     render(
       h(FieldHud, {
         map: this.regionMiniView(),
@@ -2568,23 +2566,7 @@ export class OverworldScene extends Phaser.Scene {
         touchLayout: this.gs()?.settings.touchLayout,
         onMove: (direction) => this.fieldInput.setTouchDirection(direction),
         action,
-        guidance: resolveQuestGuidance({
-          game: this.gs(),
-          content: this.content(),
-          area: this.currentArea(),
-          active: this.player?.active,
-          kind: this.kind(),
-          region: this.currentRegion,
-          bosses: this.regionBosses,
-          gates: this.regionGates,
-          blocked: this.blocked,
-          transitions: this.transitions,
-          locked: (tile) => this.isLocked(tile),
-          areaBoss: this.areaBoss,
-          links: this.interPrefecture.entries(),
-          player: this.player?.active ? this.playerTile() : [0, 0],
-          width: this.map.width,
-        }),
+        guidance,
         dev: this.devAvailable()
           ? {
               label: t(this.devAll() ? 'field.devOn' : 'field.devLabel'),
@@ -2595,6 +2577,29 @@ export class OverworldScene extends Phaser.Scene {
       }),
       root,
     );
+  }
+
+  private movementDecisionAt(from: [number, number], delta: [number, number]) {
+    return movementDecision({
+      from,
+      delta,
+      inside: (x, y) => this.inside(x, y),
+      indexOf: (x, y) => this.idx(x, y),
+      midBossTile: this.midBoss?.tile ?? null,
+      regionBossAt: (index) => this.regionBosses.get(index),
+      gateAt: (index) => this.regionGates.get(index),
+      gateOpen: (gate) => this.gateOpen(gate),
+      interPrefectureAt: (index) => this.interPrefecture.at(index),
+      interPrefectureOpen: (link) => this.interPrefecture.isOpen(link),
+      areaBossTile: this.areaBoss?.tile ?? null,
+      lastBossTile: this.lastBoss?.tile ?? null,
+      blocked: (x, y) => this.isBlocked(x, y),
+      canTraverse: (fromX, fromY, toX, toY) =>
+        canTraverseElevation(
+          elevationAt(this.terrainElevation, fromX, fromY),
+          elevationAt(this.terrainElevation, toX, toY),
+        ),
+    });
   }
 
   private michiruGuideKey(): MichiruGuideKey {
