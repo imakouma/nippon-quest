@@ -98,8 +98,10 @@ for (const viewport of [
       battle.state.enemy.hp = 1;
       battle.askSkill = async () => ({ score: 0.6, timeMs: 1000, attempts: 1 });
       const skill = battle.content.skills.get(battle.state.ally.hero.skills[0]!)!;
-      // This test measures KO rendering; the roadmap level must make the hit deterministic.
+      // This test measures KO rendering; max both roadmap and legacy training for a guaranteed hit.
+      skill.accuracy = 100;
       battle.gs.progress.counters[`math-level:${skill.id}`] = 4;
+      battle.gs.progress.counters[`math-training:${skill.id}`] = 8;
       if (battle.deps.heroSkill(skill).accuracy !== 100) throw new Error('KO test attack must always hit');
       window.__koRun = battle
         .runIntent({ kind: 'skill', entry: { actorId: battle.state.ally.hero.id, skill } })

@@ -389,3 +389,57 @@ describe('HUD と engine の評価共有', () => {
     });
   });
 });
+
+it('技のMPを使用者ごとに1ずつ消費し、0なら行動せず拒否する', async () => {
+  const state = await setup();
+  state.enemy.hp = 99999;
+  state.enemy.stats.hp = 99999;
+  state.ally.hero.skillMp = { 'sk-tashizan-giri': 1 };
+  const command = {
+    kind: 'skill',
+    skillId: 'sk-tashizan-giri',
+    result: { score: 1, timeMs: 1, attempts: 1 },
+  } as const;
+  const first = act(state, command, D, context());
+  expect(first.state.ally.hero.skillMp?.['sk-tashizan-giri']).toBe(0);
+  expect(state.ally.hero.skillMp?.['sk-tashizan-giri']).toBe(1);
+  const second = act(first.state, command, D, context());
+  expect(second.evaluation.reason).toBe('insufficient-skill-mp');
+  expect(second.state.turn).toBe(first.state.turn);
+});
+
+it('全ての技のMPがなくても基本攻撃で戦闘を続けられる', async () => {
+  const state = await setup(false);
+  state.ally.hero.skills = ['sk-tashizan-giri'];
+  state.ally.hero.skillLoadoutActive = true;
+  state.ally.hero.skillMp = { 'sk-tashizan-giri': 0 };
+  const options = buildCommandOptions({ state, deps: D, context: context() });
+  expect(options[0]).toMatchObject({ kind: 'attack', disabled: false });
+});
+
+it('オトモの自動行動が先に最後のMPを使った場合、選んだ技を二重発動しない', async () => {
+  const state = await setup();
+  const monster = state.ally.monsters[0]!;
+  monster.skills = ['sk-tashizan-giri'];
+  monster.skillMp = { 'sk-tashizan-giri': 1 };
+  monster.stats.spd = 999;
+  state.ally.hero.stats.spd = 1;
+  state.enemy.stats.spd = 0;
+  state.enemy.hp = 99999;
+  state.enemy.stats.hp = 99999;
+  const result = act(
+    state,
+    {
+      kind: 'skill',
+      skillId: 'sk-tashizan-giri',
+      actorId: monster.id,
+      result: { score: 1, timeMs: 1, attempts: 1 },
+    },
+    D,
+    context(),
+  );
+  expect(result.state.ally.monsters[0]!.skillMp?.['sk-tashizan-giri']).toBe(0);
+  expect(
+    result.events.filter((event) => event.t === 'act' && event.skillId === 'sk-tashizan-giri'),
+  ).toHaveLength(1);
+});

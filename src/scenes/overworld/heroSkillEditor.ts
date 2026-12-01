@@ -1,3 +1,4 @@
+import { remainingSkillMp, skillMpLimit } from '../../core/battle/skillMp';
 import {
   assignedTrainingLevel,
   subjectBurstForGrade,
@@ -46,6 +47,12 @@ export function heroSkillEditor(
   const bursts = content.settings.subjectGauge.uniqueSkills;
   const available = availableLoadoutSkills(state.player.skills, granted, content.skills, bursts);
   return {
+    skillMp: Object.fromEntries(
+      available.map((id) => [
+        id,
+        { current: remainingSkillMp(state.player.skillMp, id), max: skillMpLimit(id) },
+      ]),
+    ),
     levels: Object.fromEntries(
       available.flatMap((id) => {
         const skill = content.skills.get(id);
