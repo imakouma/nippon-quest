@@ -409,7 +409,25 @@ test('スマホのタイトルでセーブ枠をタップして戻れる', async
   await expect(slots).toBeVisible();
   await expect(slots.locator('button')).toHaveCount(4);
   await page.screenshot({ path: testInfo.outputPath('title-landscape.png') });
-  await slots.getByRole('button', { name: 'もどる' }).tap();
+  await slots.getByRole('button', { name: /スロット 1/ }).tap();
+  const setup = page.getByRole('dialog', { name: 'たびの じゅんび' });
+  await expect(setup.getByRole('combobox')).toHaveCount(0);
+  const avatar = setup.getByRole('img', { name: 'しゅじんこうの みため' });
+  await expect(avatar).toHaveCSS('height', '192px');
+  for (const label of ['かみ 2', 'かみがた 2', 'め 2']) {
+    const option = setup.getByRole('button', { name: label, exact: true });
+    await option.tap();
+    await expect(option).toHaveAttribute('aria-pressed', 'true');
+  }
+  const colors = setup.locator('.nq-eye-colors button');
+  await expect(colors).toHaveCount(8);
+  await colors.last().tap();
+  await expect(colors.last()).toHaveAttribute('aria-pressed', 'true');
+  const fits = await setup.evaluate((element) => element.scrollHeight <= element.clientHeight + 1);
+  expect(fits).toBe(true);
+  await expect(setup.getByRole('button', { name: 'はじめる' })).toBeInViewport();
+  await page.screenshot({ path: testInfo.outputPath('appearance-landscape.png') });
+  await setup.getByRole('button', { name: 'もどる' }).tap();
   await expect(start).toBeVisible();
 });
 
@@ -463,7 +481,6 @@ test('新規青森の紙芝居をタップで送り、リンゴロン戦で技�
   await page.goto('/');
   await page.getByRole('menuitem', { name: /はじめから/ }).tap();
   await page.getByRole('button', { name: /スロット 1/ }).tap();
-  await page.getByRole('combobox', { name: /がくねん/ }).selectOption('1');
 
   const start = page.getByRole('button', { name: 'はじめる' });
   await start.tap();
