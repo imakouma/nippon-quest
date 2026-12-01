@@ -90,7 +90,17 @@ interface BrowserField {
   currentRegion: string | null;
   lockedGates: Map<number, string>;
   regionGates: Map<number, BrowserGate>;
-  regionBosses: Map<number, { regionId: string }>;
+  regionBosses: Map<
+    number,
+    {
+      regionId: string;
+      boss: {
+        def: { id: string; spriteKey: string };
+        sparks?: unknown;
+        parts: { texture: { key: string } }[];
+      };
+    }
+  >;
   transitionIcons: Map<number, { isTinted: boolean }>;
   encounterPolicyState: {
     traversedSteps: number;
@@ -714,6 +724,7 @@ async function fieldSnapshot(
   openedBy: string,
 ): Promise<{
   bossRegions: string[];
+  bossShowsOnlyEnemy: boolean;
   currentRegion: string | null;
   gateOpen: boolean;
   gateTexture: string;
@@ -723,7 +734,15 @@ async function fieldSnapshot(
     const field = game.scene.getScene('Overworld') as BrowserField;
     const gate = [...field.regionGates.values()].find((candidate) => candidate.openedBy === regionId);
     if (!gate) throw new Error(`${regionId} の関所がランタイムにありません`);
+    const boss = [...field.regionBosses.values()].find((candidate) => candidate.regionId === regionId)?.boss;
     return {
+      bossShowsOnlyEnemy:
+        boss?.parts.length === 1 &&
+        !boss.sparks &&
+        boss.parts.some(
+          ({ texture }) =>
+            texture.key === boss.def.spriteKey || texture.key.startsWith(`mon.animation.${boss.def.id}.`),
+        ),
       bossRegions: [...field.regionBosses.values()].map((boss) => boss.regionId),
       currentRegion: field.currentRegion,
       gateOpen: field.gateOpen(gate),
@@ -846,6 +865,30 @@ async function restartFieldAt(page: Page, tile: Tile): Promise<void> {
   });
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 }
+
+test('地域ボスは対戦相手の姿でフィールドに立つ', async ({ page, hasTouch }, testInfo) => {
+  test.setTimeout(180_000);
+  const layout = resolveLayout();
+  await createFreshSave(page);
+  await seedNagasakiSave(page, layout.bossApproach.tile);
+  await continueFromSlot(page, layout.bossApproach.tile);
+
+  await expect(page.locator('.nq-atitle')).toBeHidden();
+  expect((await fieldSnapshot(page, layout.gate.openedBy)).bossShowsOnlyEnemy).toBe(true);
+  await testInfo.attach('地域ボスのフィールド表示', {
+    body: await page.screenshot(),
+    contentType: 'image/png',
+  });
+
+  if (hasTouch) {
+    await walkOne(page, layout.bossApproach.key, 'regionBoss');
+    const no = page.getByRole('menuitem', { name: 'いいえ' });
+    for (let step = 0; step < 8 && !(await no.isVisible()); step += 1) await page.locator('.nq-dlg').tap();
+    await expect(no).toBeVisible();
+    await no.tap();
+    await expect(no).toBeHidden();
+  }
+});
 
 test('地域ボス撃破を保存し、開いた関所から次地域の出現表へ進める', async ({ page }) => {
   test.setTimeout(300_000);
