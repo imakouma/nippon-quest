@@ -19,7 +19,7 @@ test('小1で東北の冒険を青森から開始できる', async ({ page }) =>
 
   await expect(page.getByRole('textbox', { name: 'なまえ' })).toHaveCount(0);
   await expect(page.getByText('いっしょに たびする なかま')).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: /1 \/ 5.*かみ/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /1 \/ 4.*かみ/ })).toBeVisible();
   await page.screenshot({ path: 'test-results/mvp-region-setup.png' });
   await page.getByRole('button', { name: 'はじめる' }).click();
   await page

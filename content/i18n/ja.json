@@ -2544,6 +2544,7 @@
     "hairStyle": "かみがた",
     "eyes": "め",
     "eyeShape": "めの かたち",
+    "face": "かお",
     "faceShape": "かおの かたち",
     "step": "{current} / {total}　{label}",
     "stepBack": "まえへ",

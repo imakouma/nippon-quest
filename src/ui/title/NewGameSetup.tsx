@@ -34,8 +34,7 @@ const SHAPES = {
 const STEPS = [
   { label: 'hair', parts: ['hairStyle', 'hair'] },
   { label: 'eyes', parts: ['eyes', 'eyeColor'] },
-  { label: 'faceShape', parts: ['faceShape'] },
-  { label: 'skin', parts: ['skin'] },
+  { label: 'face', parts: ['faceShape', 'skin'] },
   { label: 'cloth', parts: ['cloth'] },
 ] as const;
 
