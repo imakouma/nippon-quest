@@ -201,7 +201,7 @@ import {
 import { presentDialogue } from './overworld/dialogueFlow';
 import { currentMichiruGuideKey, type MichiruGuideKey } from './overworld/michiruGuide';
 import { resolveQuestGuidance } from './overworld/questGuidance';
-import { guidanceGoalId, journalMapProps } from './overworld/adventureJournal';
+import { journalMapProps, journalOpenProps } from './overworld/adventureJournal';
 import { createMichiruFollower, positionMichiruFollower } from './overworld/michiruFollower';
 import { fieldPlaceName } from './overworld/placeName';
 import { haruDialogue } from './overworld/haruDialogue';
@@ -2616,9 +2616,11 @@ export class OverworldScene extends Phaser.Scene {
       root,
     );
   }
+
   private michiruGuideKey(): MichiruGuideKey {
     return currentMichiruGuideKey([this.gs(), this.kind(), this.currentArea()?.id, this.content()?.world]);
   }
+
   private async openMichiruGuide(key: MichiruGuideKey): Promise<void> {
     if (this.busy || this.inBattle || this.moving) return;
     this.busy = true;
@@ -3216,15 +3218,7 @@ export class OverworldScene extends Phaser.Scene {
         title: t('field.areaMap', { name: this.baseMap.name }),
         heroArt: this.heroFrameUrl(),
         places,
-        ...journal,
-        initialMode: openJournal ? 'goals' : undefined,
-        initialGoalId: openJournal
-          ? guidanceGoalId(journal.goals, journal.selectedGoalId, guidanceLabel, this.currentRegion)
-          : undefined,
-        onSelectGoal: (id: string) => {
-          journal.onSelectGoal(id);
-          this.renderHud();
-        },
+        ...journalOpenProps(journal, openJournal, guidanceLabel, this.currentRegion, () => this.renderHud()),
         onGo: (id: string) => {
           const p = places.find((q) => q.id === id);
           if (!p) return;
@@ -3248,6 +3242,7 @@ export class OverworldScene extends Phaser.Scene {
       root,
     );
   }
+
   /** いまいる場所の名前（RubyText）と種類。HUD の窓と、移動したときの場所の名前で使う */
   private placeName(): { title: string; sub: string } {
     return fieldPlaceName(
@@ -3257,6 +3252,7 @@ export class OverworldScene extends Phaser.Scene {
       this.kind() === 'field' ? this.regionDef(this.currentRegion)?.name : undefined,
     );
   }
+
   /** 別マップへ移動したときだけ、画面中央に場所の名前を出す。 */
   private showPlaceTitle(): void {
     if (this.registry.get('lastPlaceTitle') === this.mapKey) return;
@@ -3264,6 +3260,7 @@ export class OverworldScene extends Phaser.Scene {
     const { title, sub } = this.placeName();
     void this.show('title', (done) => h(AreaTitle, { name: title, sub, onDone: done }));
   }
+
   /** にほんちず：地方ごとの地図で、県の進みぐあい（名所・中ボス）を見て、行ったことのある県のフィールドへ行ける */
   private openWorldMap(): void {
     if (this.busy || this.inBattle) return;
