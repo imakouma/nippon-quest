@@ -75,6 +75,8 @@ async function markIntroductionDone(page: Page): Promise<void> {
         state.progress.counters['story.prologue'] = 1;
         state.progress.counters['story.hero-identity'] = 1;
         state.progress.counters[firstWildCounter] = 2;
+        state.progress.counters['story.town.aomori'] = 1;
+        state.progress.counters['story.musubi-dama.complete'] = 1;
         delete state.progress.counters['tutorial.battle-basics.pending'];
         if (!state.progress.eventsDone.includes('tutorial.battle-basics'))
           state.progress.eventsDone.push('tutorial.battle-basics');
