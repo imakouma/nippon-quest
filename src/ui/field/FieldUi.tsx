@@ -29,7 +29,8 @@ export interface FieldHudProps {
   /** Scene が一度だけ解決した、キーボード操作と共通のアクション。 */
   action?: ContextActionView | null;
   guidance?: {
-    direction: 'up' | 'upRight' | 'right' | 'downRight' | 'down' | 'downLeft' | 'left' | 'upLeft' | 'map';
+    direction:
+      'up' | 'upRight' | 'right' | 'downRight' | 'down' | 'downLeft' | 'left' | 'upLeft' | 'map' | 'none';
     label: string;
     marker?: { x: number; y: number; angle: number };
   } | null;

@@ -2543,7 +2543,6 @@ export class OverworldScene extends Phaser.Scene {
       transitions: this.transitions,
       locked: (tile) => this.isLocked(tile),
       areaBoss: this.areaBoss,
-      midBoss: this.midBoss,
       links: this.interPrefecture.entries(),
       player: this.player?.active ? this.playerTile() : [0, 0],
       width: this.map.width,
