@@ -2383,16 +2383,13 @@ export class OverworldScene extends Phaser.Scene {
 
   /** 歩数エンカウント。フィールドでは現在の地面に対応する出現表を使う。 */
   private checkRandomEncounter(suppressed = false): void {
-    // 開発者モード中は移動確認だけに限定し、ランダム戦闘を起こさない。
     if (this.devAll()) return;
     const area = this.currentArea();
     const gs = this.gs();
     if (!area || !gs) return;
     const firstWild = aomoriFirstWild(this.mapKey, gs);
-    if (firstWild) {
-      if (!suppressed) this.startBattle(firstWild, { type: 'aomori-first-wild' });
-      return;
-    }
+    if (firstWild && !suppressed) this.startBattle(firstWild, { type: 'aomori-first-wild' });
+    if (firstWild) return;
     const [x, y] = this.playerTile();
     const backgroundTile = this.map.getTileAt(x, y, true, 'background')?.index;
     const ground = zoneForMap(this.mapKey) === 'field' ? this.groundHere() : null;
