@@ -32,6 +32,9 @@ it('目的地の隣へ進んで止まり、目的が消えれば追従に戻る'
       this.y = y;
       return this;
     },
+    setFrame() {
+      return this;
+    },
     setData() {
       return this;
     },
@@ -67,6 +70,9 @@ it('移動途中で目的を変えたら、最後のマスに戻ってから新�
       this.y = y;
       return this;
     },
+    setFrame() {
+      return this;
+    },
     setData() {
       return this;
     },
@@ -87,4 +93,39 @@ it('移動途中で目的を変えたら、最後のマスに戻ってから新�
   controller.update(sprite as unknown as Phaser.GameObjects.Sprite, [0, 0], 50, 0);
   expect(sprite.x).toBe(8);
   expect(sprite.y).toBe(-6);
+});
+
+it('目的地で待つ間、主人公の位置に向き直る', () => {
+  let frame = -1;
+  const sprite = {
+    x: 8,
+    y: -6,
+    setPosition(x: number, y: number) {
+      this.x = x;
+      this.y = y;
+      return this;
+    },
+    setFrame(value: number) {
+      frame = value;
+      return this;
+    },
+    setData() {
+      return this;
+    },
+    setDepth() {
+      return this;
+    },
+  };
+  const guide = new MichiruGuidanceController(
+    8,
+    8,
+    () => true,
+    () => 0,
+  );
+  guide.setTarget([3, 0], [0, 0]);
+  for (let i = 0; i < 10; i++) guide.update(sprite as unknown as Phaser.GameObjects.Sprite, [0, 0], 100, 0);
+  guide.update(sprite as unknown as Phaser.GameObjects.Sprite, [0, 0], 16, 0);
+  expect(frame).toBe(3);
+  guide.update(sprite as unknown as Phaser.GameObjects.Sprite, [2, 3], 16, 0);
+  expect(frame).toBe(0);
 });
