@@ -1,8 +1,8 @@
 {
   "source": {
     "project_id": "appgprj_6b07dfabbc3881919dae0ed6ea538619",
-    "site_version": 72,
-    "commit": "f4eb5c5e030d9b3515935e22aaee0c14f88b9773",
+    "site_version": 73,
+    "commit": "172b446ac91aea747a7692b9aa05be581c71b80c",
     "path": "paper-theater.py",
     "url": "https://nihon-quest-story-guide.imamurakouma623.chatgpt.site/#opening-latest"
   },
@@ -435,7 +435,7 @@
       },
       "image": {
         "path": "paper-theater/scene-23.webp",
-        "sha256": "35ab9e05e76ea25f5838eb18e16124fdda8aed370bacd51bf51a601dbef82c1e"
+        "sha256": "9b0d584fca5c16ba9a98eb9ea3035166d4c980575aa30fbb91908b795646b8d1"
       }
     },
     {
@@ -476,7 +476,7 @@
       },
       "image": {
         "path": "paper-theater/scene-05.webp",
-        "sha256": "14fe3d858effe6a40a4d7d7efc997918a2f37c74172881152fe241ba416403ff"
+        "sha256": "32e2f40d53e717a8bdd58a30067efc67eefc9f9621e9e4d287ed52346f4242ef"
       }
     },
     {
@@ -519,7 +519,7 @@
       },
       "image": {
         "path": "paper-theater/scene-06.webp",
-        "sha256": "4075cf6b4d6e533e3727b22f1c4fd93320ebd3e73fe2388fdf95aab3cc4c6837"
+        "sha256": "1e964980fa77c841f5b2d2511944f227b5893e4c5091ba13494e8ca76b459010"
       }
     },
     {
@@ -556,7 +556,7 @@
       },
       "image": {
         "path": "paper-theater/scene-24.webp",
-        "sha256": "b1707c571b8ddfc698da740e33826f21fd25e4b14b83ba7894e712d36996a004"
+        "sha256": "4cce5a96012efa8dff4fd9adfa356f1af977e6d786b121fe74cc98b75a079117"
       }
     },
     {
@@ -657,7 +657,7 @@
       },
       "image": {
         "path": "paper-theater/scene-08.webp",
-        "sha256": "d5878060e17a9e8e75be11291f25bf75b4d11e274162813ae4a8ab4049bd0f09"
+        "sha256": "12a77b7dfaf11a0b7c3cae48252be2e6555ea42747c3baf9b7819e185be6e94d"
       }
     },
     {
@@ -699,7 +699,7 @@
       },
       "image": {
         "path": "paper-theater/scene-26.webp",
-        "sha256": "df952401f71faa1f5df9ebe6973e547b8899138d94fdfd467bc3c4ece3b8d059"
+        "sha256": "3ac916d80e3a6d508eb761872abb746cab2d8eba19a0fd05e18e0fd0cbc6608f"
       }
     },
     {
