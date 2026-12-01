@@ -1,3 +1,9 @@
+import {
+  initialRoadmapSkills,
+  isRoadmapSkill,
+  roadmapSubjects,
+  progressionPrefix,
+} from '../progression/roadmapSkillUnlocks';
 import type { Grade } from '../content/schemas';
 import { freshSeed } from '../rng';
 import { SCHEMA_VERSION, type GameState } from './schema';
@@ -47,7 +53,12 @@ export function createNewGame(o: NewGameOptions, now = Date.now(), heroInitialLe
       gold: 100,
       baseStats: { ...STARTER_HERO_STATS },
       bonusWis: 0,
-      skills: [...STARTER_SKILL_IDS],
+      skills: [
+        ...new Set([
+          ...STARTER_SKILL_IDS.filter((id) => !isRoadmapSkill(id) || initialRoadmapSkills.includes(id)),
+          ...initialRoadmapSkills,
+        ]),
+      ],
       skillLoadout: null,
       equipment: {},
       hp: STARTER_HERO_STATS.hp,
@@ -81,6 +92,7 @@ export function createNewGame(o: NewGameOptions, now = Date.now(), heroInitialLe
       counters: {
         'story.prologue': 0,
         ...(o.name === UNNAMED_HERO ? { [AOMORI_FIRST_WILD_COUNTER]: 1 } : {}),
+        ...Object.fromEntries(roadmapSubjects.map((s) => [progressionPrefix(s) + '-unit-levels', 1])),
       },
       fieldSnapshot: { facing: 'down', objects: {} },
     },

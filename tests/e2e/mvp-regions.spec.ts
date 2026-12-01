@@ -50,7 +50,8 @@ test('小1で東北の冒険を青森から開始できる', async ({ page }) =>
     currentMap: 'aomori-field',
   });
   expect(saved.learning.grade).toBe(1);
-  expect(saved.player.skills).toContain('sk-tashizan-giri');
+  expect(saved.player.skills).toContain('sk-kazoe-giri');
+  expect(saved.player.skills).not.toContain('sk-tashizan-giri');
   expect(saved.party.owned).toEqual([]);
   expect(errors).toEqual([]);
 });

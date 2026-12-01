@@ -4,6 +4,7 @@ import {
   buildTerrainGeometry,
   fieldPointForBillboard,
   shouldRenderTerrainProp,
+  treeOverlapsPlayer,
 } from '../../src/rendering/overworld/terrainMeshGeometry';
 
 const elevation = (width: number, height: number, tiles: number[]): TerrainElevation => ({
@@ -17,6 +18,13 @@ describe('terrain mesh geometry', () => {
     expect(shouldRenderTerrainProp(1, 0, false)).toBe(false);
     expect(shouldRenderTerrainProp(1, 0, true)).toBe(true);
     expect(shouldRenderTerrainProp(2, 0, false)).toBe(true);
+  });
+
+  it('主人公と重なる果樹だけを隠し、離れると再表示する', () => {
+    const tree = { x: 40, z: 64, height: 0 };
+    expect(treeOverlapsPlayer(tree, { x: 40, z: 56, height: 0 }, 16)).toBe(true);
+    expect(treeOverlapsPlayer(tree, { x: 80, z: 56, height: 0 }, 16)).toBe(false);
+    expect(treeOverlapsPlayer(tree, { x: 40, z: 88, height: 0 }, 16)).toBe(false);
   });
 
   it('recovers a raised billboard ground point without changing its stored 2D anchor', () => {

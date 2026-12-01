@@ -1,3 +1,4 @@
+import { initialRoadmapSkills } from '../../src/core/progression/subjectRoadmap';
 import { describe, expect, it } from 'vitest';
 import { createNewGame } from '../../src/core/state/newGame';
 import { migrate } from '../../src/core/state/migrations';
@@ -59,12 +60,10 @@ describe('GameState', () => {
     expect(state.inventory['common-renshu-no-bou']).toBe(1);
     expect(state.player.levelCap).toBe(10);
     expect(state.player.skills).toEqual([
-      'sk-tashizan-giri',
-      'sk-hono-no-mai',
-      'sk-kanji-giri',
-      'sk-bun-no-tsubasa',
-      'sk-kotoba-asobi',
+      ...new Set(['sk-kazoe-giri', 'sk-hono-no-mai', 'sk-kotoba-asobi', ...initialRoadmapSkills]),
     ]);
+    expect(state.player.skills).not.toContain('sk-kanji-giri');
+    expect(state.player.skills).not.toContain('sk-bun-no-tsubasa');
     expect(state.learning.masteredRewardUnits).toEqual([]);
     expect(state.learning.correctedRewardQuestionIds).toEqual([]);
     expect(state.progress.counters[ROADMAP_MASTERY_SNAPSHOT_COUNTER]).toBe(1);
@@ -115,13 +114,17 @@ describe('GameState', () => {
 
     const migrated = migrate(legacy).state;
 
-    expect(migrated.player.skills).toEqual([
-      'sk-tashizan-giri',
-      'sk-hono-no-mai',
-      'sk-kanji-giri',
-      'sk-bun-no-tsubasa',
-      'sk-kotoba-asobi',
-    ]);
+    expect(new Set(migrated.player.skills)).toEqual(
+      new Set([
+        'sk-tashizan-giri',
+        'sk-hono-no-mai',
+        'sk-kazoe-giri',
+        'sk-kanji-giri',
+        'sk-bun-no-tsubasa',
+        'sk-kotoba-asobi',
+        ...initialRoadmapSkills,
+      ]),
+    );
     expect(migrate(migrated).state.player.skills).toEqual(migrated.player.skills);
   });
   it.each(Array.from({ length: 14 }, (_, version) => version))(

@@ -54,3 +54,33 @@ export async function completeNewGameSetup(
     }, AOMORI_FIRST_WILD_COUNTER);
   }
 }
+
+/** Load a prepared slot through the game's normal Continue menu in an isolated browser. */
+export async function seedFirstSaveSlot(page: Page, game: GameState): Promise<void> {
+  await page.evaluate(async (serializedState) => {
+    const state = JSON.parse(serializedState);
+    const open = (version?: number) =>
+      new Promise<IDBDatabase>((resolve, reject) => {
+        const req = indexedDB.open('nihonquest', version);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains('saves')) req.result.createObjectStore('saves');
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    let db = await open();
+    if (!db.objectStoreNames.contains('saves')) {
+      const version = db.version + 1;
+      db.close();
+      db = await open(version);
+    }
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction('saves', 'readwrite');
+      tx.objectStore('saves').put(state, 'save:1');
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  }, JSON.stringify(game));
+  await page.reload();
+}
