@@ -1,6 +1,6 @@
 # Battle AI Ruleset — Task List
 
-Source: `tasks/battle-ai-ruleset-spec.md`
+Source: `docs/specs/battle-ai-ruleset-spec.md`
 
 Plan: `tasks/battle-ai-ruleset-plan.md`
 

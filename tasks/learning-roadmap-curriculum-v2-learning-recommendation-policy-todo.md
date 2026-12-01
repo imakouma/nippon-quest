@@ -4,7 +4,7 @@
 
 - Module: `learning-recommendation-policy`
 - Phase: 3 — implementation task breakdown only
-- Approved spec: `SPEC-learning-recommendation-policy.md`
+- Approved spec: `docs/specs/SPEC-learning-recommendation-policy.md`
 - Approved plan: `tasks/learning-roadmap-curriculum-v2-learning-recommendation-policy-plan.md`
 - Implementation tasks: 10
 - Checkpoints: 5

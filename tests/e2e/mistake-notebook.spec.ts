@@ -16,7 +16,8 @@ test('まちがいノートで解き直して手押しの記録を見返せる',
   const game = createNewGame({ name: 'ハル', grade: 1 });
   game.progress.counters['story.prologue'] = 1;
   game.learning.mistakes = [questionId];
-  await page.evaluate(async (state) => {
+  await page.evaluate(async (serializedState) => {
+    const state = JSON.parse(serializedState);
     const open = (version?: number) =>
       new Promise<IDBDatabase>((resolve, reject) => {
         const request = indexedDB.open('nihonquest', version);
@@ -39,7 +40,7 @@ test('まちがいノートで解き直して手押しの記録を見返せる',
       transaction.onerror = () => reject(transaction.error);
     });
     db.close();
-  }, game);
+  }, JSON.stringify(game));
   const continueGame = async () => {
     await page.reload();
     await page.getByRole('menuitem', { name: /つづきから/ }).click();

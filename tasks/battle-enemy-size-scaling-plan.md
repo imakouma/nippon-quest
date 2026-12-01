@@ -1,6 +1,6 @@
 # Battle enemy size scaling implementation plan
 
-Approved specification: [`SPEC-battle-enemy-size-scaling.md`](../SPEC-battle-enemy-size-scaling.md)
+Approved specification: [`docs/specs/SPEC-battle-enemy-size-scaling.md`](../docs/specs/SPEC-battle-enemy-size-scaling.md)
 
 ## Goal
 

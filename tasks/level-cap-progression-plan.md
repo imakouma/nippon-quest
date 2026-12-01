@@ -3,7 +3,7 @@
 ## Status
 
 - 状態: 実装中（2026-10-21承認）
-- 承認済み仕様: `SPEC-level-cap-progression.md`
+- 承認済み仕様: `docs/specs/SPEC-level-cap-progression.md`
 - 作業ブランチ: `codex/level-cap-progression`
 - 基点コミット: `d3570f30e67fdbfc910679f9c9786b731f31d9ef`
 - タスク一覧: `tasks/level-cap-progression-todo.md`

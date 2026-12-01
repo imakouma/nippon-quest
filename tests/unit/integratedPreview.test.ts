@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from 'vitest';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -54,4 +54,89 @@ it('keeps automated browser servers separate from the canonical preview', async 
       'sansu-g1-domains.spec.ts',
     ]),
   );
+});
+
+it('reads the latest integration commit without invoking git for each request', async () => {
+  const { integrationHeadReader } = await import('../../scripts/integrated-preview');
+  const base = mkdtempSync(join(tmpdir(), 'nq-preview-head-'));
+  folders.push(base);
+  execFileSync('git', ['init', '-b', integrationBranch, base]);
+  const git = (...args: string[]) => execFileSync('git', args, { cwd: base, encoding: 'utf8' }).trim();
+  const commit = () =>
+    git(
+      '-c',
+      'user.name=Test',
+      '-c',
+      'user.email=test@example.invalid',
+      'commit',
+      '--allow-empty',
+      '-m',
+      'test',
+    );
+  commit();
+  const currentHead = integrationHeadReader(base);
+  expect(currentHead()).toBe(git('rev-parse', 'HEAD'));
+  commit();
+  expect(currentHead()).toBe(git('rev-parse', 'HEAD'));
+  git('pack-refs', '--all', '--prune');
+  expect(currentHead()).toBe(git('rev-parse', 'HEAD'));
+  git('switch', '--detach');
+  expect(() => currentHead()).toThrow();
+});
+
+it('serves the verified commit and refuses requests after switching away from the integration branch', async () => {
+  const { integratedPreview } = await import('../../scripts/integrated-preview');
+  const root = mkdtempSync(join(tmpdir(), 'nq-preview-middleware-'));
+  folders.push(root);
+  execFileSync('git', ['init', '-b', integrationBranch, root]);
+  const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+  git(
+    '-c',
+    'user.name=Test',
+    '-c',
+    'user.email=test@example.invalid',
+    'commit',
+    '--allow-empty',
+    '-m',
+    'initial',
+  );
+  const head = git('rev-parse', 'HEAD');
+  const dist = join(root, 'dist');
+  mkdirSync(dist);
+  const index = join(dist, 'index.html');
+  writeFileSync(index, 'test');
+  writeFileSync(
+    join(dist, '.integrated-preview.json'),
+    JSON.stringify({ root: realpathSync(root), head, modified: statSync(index).mtimeMs }),
+  );
+  const plugin = integratedPreview();
+  (plugin.configResolved as (config: unknown) => void)({ root, build: { outDir: 'dist' } });
+  let handler!: (req: { url: string }, res: unknown, next: () => void) => void;
+  (plugin.configurePreviewServer as (server: unknown) => void)({
+    config: { preview: { port: 4174 } },
+    middlewares: {
+      use: (fn: typeof handler) => {
+        handler = fn;
+      },
+    },
+  });
+  const request = () =>
+    new Promise<{ status: number; headers: Record<string, string>; body: string }>((resolve) => {
+      const headers: Record<string, string> = {};
+      const response = {
+        statusCode: 200,
+        setHeader: (name: string, value: string) => {
+          if (value === undefined) throw new TypeError('undefined header');
+          headers[name] = value;
+        },
+        end: (body: string) => resolve({ status: response.statusCode, headers, body }),
+      };
+      handler({ url: '/__integrated-preview' }, response, () => response.end('next'));
+    });
+  const first = await request();
+  expect(first.status).toBe(200);
+  expect(first.headers['X-NQ-Commit']).toBe(head);
+  expect(JSON.parse(first.body)).toEqual({ root: realpathSync(root), head });
+  git('switch', '--detach');
+  expect((await request()).status).toBe(503);
 });

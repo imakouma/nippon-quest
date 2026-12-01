@@ -1,7 +1,9 @@
 import { aomoriKagurabiPhase } from '../../core/progression/aomoriKagurabi';
 import type { ContentIndex } from '../../core/content/loader';
 import type { Area } from '../../core/content/schemas';
+import { midBossFlag, regionBossDefeated } from '../../core/progression/route';
 import { canChallengeIslandBoss } from '../../core/progression/island';
+import { missionStatus, missionsFor } from '../../core/progression/town';
 import type { GameState } from '../../core/state/schema';
 import { t } from '../../ui/i18n';
 import type { MapKind } from './geography';
@@ -22,9 +24,11 @@ interface GuidanceInput {
   transitions: ReadonlyMap<number, { map: string }>;
   locked(tile: number): boolean;
   areaBoss: { tile: number } | null;
+  midBoss?: { tile: number } | null;
   links: Iterable<[number, InterPrefectureLink]>;
   player: [number, number];
   width: number;
+  tracked?: { areaId: string; id: string; regionId?: string } | null;
 }
 
 /** 実在する入口と進行状態だけを使い、HUD向けの目的と方向を選ぶ。 */
@@ -37,6 +41,84 @@ export function resolveQuestGuidance(input: GuidanceInput): {
   const { game, content, area, kind } = input;
   if (!game || !content || !area || !input.active || !(game.progress.counters['story.prologue'] ?? 0))
     return null;
+  const tracked = input.tracked?.areaId === area.id ? input.tracked : null;
+  if (tracked) {
+    let target: number | undefined;
+    let label = '';
+    let valid = false;
+    let needsField = false;
+    const boss = /^region-boss:(\d+):(\d+)$/.exec(tracked.id);
+    if (boss) {
+      const x = Number(boss[1]),
+        y = Number(boss[2]);
+      const wanted = y * input.width + x;
+      const found = [...input.bosses.values()].find((candidate) => candidate.boss.tile === wanted);
+      const midBoss = input.midBoss?.tile === wanted;
+      const defeated = tracked.regionId
+        ? regionBossDefeated(game.progress, area.id, tracked.regionId)
+        : game.progress.eventsDone.includes(midBossFlag(area.id));
+      valid = !defeated && (input.kind !== 'field' || Boolean(found) || midBoss);
+      needsField = true;
+      const regionName = area.regions
+        .find((entry) => entry.id === tracked.regionId)
+        ?.name.replace(/エリア$/, '');
+      label = regionName
+        ? t('field.journalRegionBoss', { region: regionName })
+        : t('field.questDirection.regionBoss');
+      if (input.kind === 'field' && found) {
+        target =
+          found.regionId === input.region
+            ? wanted
+            : input.region
+              ? (nextRegionGate(
+                  input.region,
+                  [found.regionId],
+                  [...input.gates.values()].map((gate) => ({ ...gate, open: !input.blocked.has(gate.tile) })),
+                ) ?? undefined)
+              : undefined;
+      } else if (input.kind === 'field' && midBoss && input.bosses.size === 0) {
+        target = wanted;
+      }
+    } else if (tracked.id === 'area-dungeon' && !game.progress.areaSigns.includes(area.id)) {
+      valid = true;
+      needsField = input.kind !== 'dungeon';
+      label = t('field.questDirection.dungeon');
+      if (input.kind === 'field')
+        target = [...input.transitions].find(
+          ([index, transition]) => transition.map === area.mapKeys?.dungeon && !input.locked(index),
+        )?.[0];
+      else if (input.kind === 'dungeon') target = input.areaBoss?.tile;
+    } else {
+      const mission = missionsFor(area, content.monsters, content.items, {
+        defeat: (name, n) => t('field.missionDefeat', { name, n }),
+        collect: (item, n) => t('field.missionCollect', { item, n }),
+      }).find((entry) => entry.id === tracked.id);
+      if (mission) {
+        const status = missionStatus(game, mission);
+        valid = status === 'accepted' || status === 'ready';
+        label = status === 'ready' ? t('field.journalReport') : mission.title;
+        needsField = status === 'ready' && input.kind !== 'town';
+        if (status === 'ready' && input.kind === 'field')
+          target = [...input.transitions].find(
+            ([index, transition]) => transition.map === area.mapKeys?.town && !input.locked(index),
+          )?.[0];
+      }
+    }
+    if (valid) {
+      if (target === undefined && input.kind !== 'field' && needsField) {
+        target = [...input.transitions].find(
+          ([index, transition]) => transition.map === area.mapKeys?.field && !input.locked(index),
+        )?.[0];
+      }
+      if (target !== undefined) {
+        const at: [number, number] = [target % input.width, Math.floor(target / input.width)];
+        const direction = directionToTile(input.player, at);
+        const marker = guidanceMarker(input.player, at);
+        if (direction && marker) return { direction, label, marker, target: at };
+      }
+      return { direction: 'none', label };
+    }
+  }
   if (content.world.islands.some((island) => canChallengeIslandBoss(content.world, island.id, game.progress)))
     return { direction: 'map', label: t('field.questDirection.islandBoss') };
 

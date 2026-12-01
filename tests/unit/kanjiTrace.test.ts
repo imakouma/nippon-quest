@@ -175,9 +175,13 @@ describe('kanji-trace renderer', () => {
   it('画数が多い書き取りは表示と時間切れを延長し、読み問題と無制限は変更しない', async () => {
     const trace = mount({ kanji: '見', reading: 'みる' }, undefined, 20_000);
     expect(trace.container.querySelector('[role=progressbar]')?.getAttribute('aria-valuemax')).toBe('22');
-    act(() => vi.advanceTimersByTime(20_500));
+    act(() => {
+      vi.advanceTimersByTime(20_500);
+    });
     expect(trace.container.querySelector('canvas')).not.toBeNull();
-    act(() => vi.advanceTimersByTime(2_500));
+    act(() => {
+      vi.advanceTimersByTime(2_500);
+    });
     expect((await trace.result).timedOut).toBe(true);
     const reading = mount(
       { mode: 'reading', kanji: '見', reading: 'みる', choices: ['みる', 'きく'], answer: 'みる' },

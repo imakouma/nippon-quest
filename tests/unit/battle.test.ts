@@ -297,7 +297,7 @@ describe('ダメージ計算（BaseDamage × ScoreMultiplier × ComboBonus × El
     expect(f.amount).toBeGreaterThan(n.amount);
   });
 
-  it('じゃくてんは判明後だけ効く', async () => {
+  it('旧セーブの弱点発見状態はダメージを増やさない', async () => {
     const { state } = await setup();
     const run = (defender: Combatant) =>
       computeDamage({
@@ -314,8 +314,8 @@ describe('ダメージ計算（BaseDamage × ScoreMultiplier × ComboBonus × El
     const before = run(state.enemy);
     const after = run({ ...state.enemy, weaknessRevealed: true });
     expect(before.weaknessHit).toBe(false);
-    expect(after.weaknessHit).toBe(true);
-    expect(after.amount).toBeGreaterThan(before.amount);
+    expect(after.weaknessHit).toBe(false);
+    expect(after.amount).toBe(before.amount);
   });
 });
 
@@ -714,14 +714,11 @@ describe('必殺技の 効果', () => {
     expect(after.events.some((x) => x.t === 'act' && x.side === 'enemy')).toBe(true);
   });
 
-  it('しらべる（理科）でじゃくてんが判明する / まちがえると わからない', async () => {
+  it('旧しらべるの ID は使える理科の攻撃技として引き継ぐ', async () => {
     const { state } = await setup();
-    const ok = act(tough(state), { kind: 'skill', skillId: 'sk-shiraberu', result: R(1) }, D);
-    expect(ok.events.some((e) => e.t === 'weaknessRevealed')).toBe(true);
-    expect(ok.state.enemy.weaknessRevealed).toBe(true);
-    const ng = act(tough(state), { kind: 'skill', skillId: 'sk-shiraberu', result: R(0) }, D);
-    expect(ng.events.some((e) => e.t === 'scanFailed')).toBe(true);
-    expect(ng.state.enemy.weaknessRevealed).toBe(false);
+    const result = act(tough(state), { kind: 'skill', skillId: 'sk-shiraberu', result: R(1) }, D);
+    expect(result.events.some((e) => e.t === 'damage' && e.side === 'enemy')).toBe(true);
+    expect(result.events.some((e) => e.t === 'weaknessRevealed')).toBe(false);
   });
 });
 
@@ -871,6 +868,40 @@ describe('仲間化（GDD §4.6）', () => {
 
     expect(result.state.ally.items['common-musubi-dama']).toBe(1);
     expect(result.events.some((event) => event.t === 'recruitAttempt')).toBe(true);
+  });
+
+  it('きずなむすび玉は通常より成功率が高く、1個だけ消費する', async () => {
+    const { state } = await setup({ seed: 'kizuna-musubi-dama' });
+    state.ally.items['common-musubi-dama'] = 1;
+    state.ally.items['common-kizuna-musubi-dama'] = 1;
+    state.enemy.hp = state.enemy.stats.hp;
+    const normal = act(
+      state,
+      { kind: 'item', itemId: 'common-musubi-dama', result: R(1), timeLimitScale: 1 },
+      D,
+    );
+    const strong = act(
+      state,
+      { kind: 'item', itemId: 'common-kizuna-musubi-dama', result: R(1), timeLimitScale: 1 },
+      D,
+    );
+    const a = normal.events.find((event) => event.t === 'recruitAttempt');
+    const b = strong.events.find((event) => event.t === 'recruitAttempt');
+    expect(a?.t === 'recruitAttempt' && b?.t === 'recruitAttempt' && b.chance).toBeCloseTo(
+      (a && a.t === 'recruitAttempt' ? a.chance : 0) * 1.5,
+    );
+    expect(strong.state.ally.items['common-kizuna-musubi-dama']).toBe(0);
+    expect(strong.state.ally.items['common-musubi-dama']).toBe(1);
+  });
+
+  it('きずなむすび玉はボスには使えず消費しない', async () => {
+    const { state } = await setup({ seed: 'kizuna-boss' });
+    state.ally.items['common-kizuna-musubi-dama'] = 1;
+    state.isBossBattle = true;
+    state.ruleset = resolveBattleRuleset({ isBossBattle: true });
+    const result = act(state, { kind: 'item', itemId: 'common-kizuna-musubi-dama', result: R(1) }, D);
+    expect(result.state.ally.items['common-kizuna-musubi-dama']).toBe(1);
+    expect(result.evaluation).toMatchObject({ allowed: false, reason: 'boss-recruit-blocked' });
   });
 
   it('むすび玉はボスや未解答では消費しない', async () => {

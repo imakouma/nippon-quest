@@ -10,6 +10,7 @@ import {
   discardBattleResume,
 } from '../../src/core/state/battleResume';
 import { createNewGame } from '../../src/core/state/newGame';
+import { migrate } from '../../src/core/state/migrations';
 import { gameStateSchema } from '../../src/core/state/schema';
 import { content } from './helpers';
 
@@ -40,6 +41,121 @@ async function battleFixture() {
 }
 
 describe('battle resume snapshot', () => {
+  it('旧かけざんハンマーを選んだ直後の戦闘を、統合した技で再開する', async () => {
+    const { game, battle, questionRngState } = await battleFixture();
+    const oldId = 'sk-math-4-multiply',
+      id = 'sk-math-3-03';
+    battle.ally.hero.skills = [oldId, id];
+    const { snapshot } = beginBattleResume(game, {
+      launch: {
+        enemyId: 'aomori-nebutan',
+        level: 2,
+        zone: 'field',
+        encounterId: 'old-battle',
+        encounterSource: { type: 'random' },
+      },
+      battleState: battle,
+      questionSeed: 'question-seed',
+      questionRngState,
+      perfectBySubject: {},
+    });
+    snapshot.phase = {
+      kind: 'resolved-command',
+      command: { kind: 'skill', skillId: oldId, result: { score: 1, timeMs: 300, attempts: 1 } },
+    };
+    game.schemaVersion = 16;
+    game.battle.active = snapshot;
+    const active = migrate(game).state.battle.active!;
+    expect(active.battleState.ally.hero.skills).toEqual([id]);
+    expect(active.phase).toMatchObject({ kind: 'resolved-command', command: { skillId: id } });
+  });
+  it('統合した学習技を戦闘・同行者・チュートリアルの出題タグで引き継ぐ', async () => {
+    const { game, battle, questionRngState } = await battleFixture();
+    battle.ally.hero.skills = ['sk-math-3-08', 'sk-math-2-06'];
+    battle.ally.monsters = [{ ...battle.enemy, id: 'companion', skills: ['sk-math-4-07'] }];
+    battle.companion = { id: 'companion', name: '友', activeSkill: 'sk-math-4-07', passiveSkill: null };
+    battle.enemy.skills = ['sk-math-4-abacus'];
+    const old = beginBattleResume(game, {
+      launch: {
+        kind: 'tutorial',
+        enemyId: 'aomori-nebutan',
+        level: 2,
+        zone: 'field',
+        encounterId: 'math',
+        encounterSource: { type: 'script' },
+        party: battle.ally,
+        scriptedQuestions: [
+          {
+            subject: 'sansu',
+            gradeRange: [3, 4],
+            tags: ['exercise', 'assigned:sk-math-3-08', 'assigned:sk-math-2-06'],
+          },
+        ],
+      },
+      battleState: battle,
+      questionSeed: 'test',
+      questionRngState,
+      perfectBySubject: {},
+    }).state;
+    old.schemaVersion = 17;
+    old.battle.active!.phase = {
+      kind: 'resolved-command',
+      command: { kind: 'skill', skillId: 'sk-math-3-08', result: { score: 1, timeMs: 300, attempts: 1 } },
+    };
+    const active = migrate(old).state.battle.active!;
+    expect(active).toMatchObject({
+      battleState: {
+        ally: { hero: { skills: ['sk-math-2-06'] }, monsters: [{ skills: ['sk-math-3-12'] }] },
+        companion: { activeSkill: 'sk-math-3-12' },
+        enemy: { skills: ['sk-math-3-04'] },
+      },
+      launch: {
+        party: { hero: { skills: ['sk-math-2-06'] } },
+        scriptedQuestions: [{ tags: ['exercise', 'assigned:sk-math-2-06'] }],
+      },
+      phase: { kind: 'resolved-command', command: { skillId: 'sk-math-2-06' } },
+    });
+  });
+
+  it.each([
+    { gauge: 49, charge: ['sk-kuku-rush'], phase: 'awaiting-command', equipped: true },
+    { gauge: 50, charge: ['sk-kuku-rush'], phase: 'resolved-command', equipped: true },
+    { gauge: 50, charge: ['sk-kuku-rush', 'sk-burst-sansu'], phase: 'awaiting-command', equipped: false },
+  ])(
+    '通常技だったそろばんの中断戦闘でゲージ・空き枠を確認する $gauge / $charge',
+    async ({ gauge, charge, phase, equipped }) => {
+      const { game, battle, questionRngState } = await battleFixture();
+      const id = 'sk-math-3-04';
+      game.player.skills.push(id, ...charge);
+      game.player.skillLoadout = { normal: [id], charge };
+      battle.ally.hero.skills = [id, ...charge];
+      battle.player.subjectGauges.sansu = gauge;
+      const old = beginBattleResume(game, {
+        launch: {
+          enemyId: 'aomori-nebutan',
+          level: 2,
+          zone: 'field',
+          encounterId: 'abacus',
+          encounterSource: { type: 'random' },
+        },
+        battleState: battle,
+        questionSeed: 'test',
+        questionRngState,
+        perfectBySubject: { sansu: 1 },
+      }).state;
+      old.schemaVersion = 17;
+      old.battle.active!.phase = {
+        kind: 'resolved-command',
+        command: { kind: 'skill', skillId: id, result: { score: 1, timeMs: 300, attempts: 1 } },
+      };
+      const active = migrate(old).state.battle.active!;
+      expect(active.phase.kind).toBe(phase);
+      expect(active.battleState.ally.hero.skills.includes(id)).toBe(equipped);
+      expect(active.battleState.player.subjectGauges.sansu).toBe(gauge);
+      expect(active.battleState.turn).toBe(battle.turn);
+      expect(active.perfectBySubject.sansu).toBe(1);
+    },
+  );
   it('永続sequenceを割り当て、表示履歴を除いたcommand境界を保存する', async () => {
     const { game, battle, questionRngState } = await battleFixture();
 
