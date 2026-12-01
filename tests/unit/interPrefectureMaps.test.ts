@@ -72,6 +72,17 @@ const allLinks = [
 ];
 
 describe('全国の県境門と実在交通の生成物', () => {
+  it('新青森駅は道の北側にあり、元の道路と駅前を通れる', () => {
+    const map = maps.get('aomori-field')!;
+    const entry = objects(map).find((object) => object.name === 'interpref_aomori-hokkaido-seikan')!;
+    const spawn = objects(map).find((object) => object.name === 'from_aomori-hokkaido-seikan')!;
+    expect([entry.x / 16, entry.y / 16]).toEqual([56, 65]);
+    expect([spawn.x / 16, spawn.y / 16]).toEqual([56, 66]);
+    expect(layer(map, 'collision')[66 * map.width + 55]).toBe(0);
+    expect(layer(map, 'background')[66 * map.width + 55]).toBe(163);
+    expect(layer(map, 'background')[tile(map, entry)]).toBe(163);
+  });
+
   it('95リンクの両端に190個の入口と到着spawnがある', () => {
     const allObjects = [...maps.values()].flatMap(objects);
     expect(allLinks).toHaveLength(95);

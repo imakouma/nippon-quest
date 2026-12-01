@@ -43,6 +43,12 @@ describe('県境・実在交通のフィールド入口', () => {
     expect(interPrefectureIconKey(link, false)).toBe(`fld.interpref.${kind}.closed`);
   });
 
+  it('新青森駅だけは駅舎を使い、開閉状態も反映する', () => {
+    const station = { infrastructure: 'tunnel', travelMode: 'rail', placeId: 'shin-aomori-station' } as const;
+    expect(interPrefectureIconKey(station, true)).toBe('fld.station.shin-aomori.open');
+    expect(interPrefectureIconKey(station, false)).toBe('fld.station.shin-aomori.closed');
+  });
+
   it('5種類×開閉の10キーは重複せず、すべて1マスの16pxで描く', () => {
     const links = [
       { infrastructure: 'landBorder', travelMode: 'walk' },
@@ -100,6 +106,9 @@ describe('県境・実在交通のフィールド入口', () => {
     expect([town!.width, town!.height]).toEqual([32, 32]);
     expect(town!.colors.every((color) => NQ48.includes(color))).toBe(true);
     expect(new Set(town!.colors).size).toBeLessThanOrEqual(15);
+
+    expect(registered.get('fld.station.shin-aomori.open')).toMatchObject({ width: 64, height: 32 });
+    expect(registered.get('fld.station.shin-aomori.closed')).toMatchObject({ width: 64, height: 32 });
 
     const entries = [...registered].filter(([key]) => key.startsWith('fld.interpref.'));
     expect(entries).toHaveLength(10);
