@@ -267,6 +267,7 @@ export function areaMapView(input: {
       base.regions && area
         ? {
             rows: base.regions.rows,
+            ids: base.regions.ids,
             names: base.regions.ids.map((id) => area.regions.find((entry) => entry.id === id)?.name ?? ''),
           }
         : null,
