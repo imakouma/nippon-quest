@@ -19,6 +19,12 @@ test('手帳の目標と達成済みをスマホ横画面で切り替えられ�
     };
     scene.registry.get('game').progress.missions['aomori-ms-01'] = { status: 'accepted', progress: 0 };
   });
+  const objectiveBox = await page.locator('.nq-quest-objective').boundingBox();
+  const miniMapBox = await page.locator('.nq-mini').boundingBox();
+  expect(objectiveBox).not.toBeNull();
+  expect(miniMapBox).not.toBeNull();
+  expect(Math.abs(objectiveBox!.width - miniMapBox!.width)).toBeLessThan(1);
+  await expect(page.locator('.nq-objective-text')).toHaveCSS('font-size', '15px');
   await page.getByRole('button', { name: /てちょうを ひらく/ }).tap();
   const dialog = page.getByRole('dialog', { name: '青森県の ちず' });
   const goalMap = await dialog.locator('.nq-amap-view').boundingBox();

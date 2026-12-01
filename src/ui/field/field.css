@@ -199,7 +199,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  width: max(100%, 240px);
+  width: 100%;
   max-width: calc(100vw - 32px);
   margin-top: 8px;
   padding: 4px 9px 4px 4px;
@@ -208,7 +208,7 @@
   background: #fff3d2;
   box-shadow: 0 2px 0 #4e3652;
   color: #3f3042;
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.5;
   overflow-wrap: anywhere;
   font-family: inherit;
@@ -227,6 +227,8 @@
 }
 .nq-objective-text {
   min-width: 0;
+  font-size: 15px;
+  line-height: 1.35;
 }
 /* 地方の地図全体。主人公が まん中に来るように left / top でずらす */
 .nq-mini-map {
