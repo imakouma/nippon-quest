@@ -2,7 +2,7 @@
 
 ## Status
 
-Phase 2 plan for human approval. `SPEC-curriculum-concept-connectivity.md` is approved. Implementation has not started.
+Phase 2 plan for human approval. `docs/specs/SPEC-curriculum-concept-connectivity.md` is approved. Implementation has not started.
 
 The repository contains unrelated active plans, so this module uses the dedicated task list `tasks/curriculum-concept-connectivity-todo.md` and leaves `tasks/plan.md` / `tasks/todo.md` untouched.
 
@@ -12,12 +12,12 @@ Connect the current 30 isolated curriculum Concepts with at least 30 evidence-ba
 
 ## Planning Inputs
 
-- `SPEC-curriculum-concept-connectivity.md`
+- `docs/specs/SPEC-curriculum-concept-connectivity.md`
 - `.agent/rules/nihonquest.md`
 - `docs/00_GAME_DESIGN.md`
 - `docs/01_ARCHITECTURE.md`
-- `SPEC-learning-skill-tree.md`
-- `SPEC-roadmap-relation-projection.md`
+- `docs/specs/SPEC-learning-skill-tree.md`
+- `docs/specs/SPEC-roadmap-relation-projection.md`
 - Existing source records embedded in the 11 target curriculum fragments
 
 ## Current Baseline

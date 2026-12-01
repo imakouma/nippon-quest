@@ -2,7 +2,7 @@
 
 ## Overview
 
-Implement the `animation-coverage` module from `SPEC-animation-coverage.md`. The result is a portable, machine-readable report covering all 111 assigned IDs plus a local audit that proves the 89 pending runtime monsters still have the adopted pixel and turnaround originals needed for production.
+Implement the `animation-coverage` module from `docs/specs/SPEC-animation-coverage.md`. The result is a portable, machine-readable report covering all 111 assigned IDs plus a local audit that proves the 89 pending runtime monsters still have the adopted pixel and turnaround originals needed for production.
 
 This task uses dedicated plan files because `tasks/plan.md` and `tasks/todo.md` contain unrelated unfinished work and must not be overwritten.
 

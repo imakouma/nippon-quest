@@ -34,7 +34,7 @@
 - 実ブラウザ: `sansu.g1.kazu-100.ringo-numberline-0001` をID直リンクで開き、`questions/sansu/g1/kazu-100/set-001.json` から表示されることを確認。
 - ミューテーション確認: `_samples` 除外条件を意図的に反転するとカタログテストが失敗し、復元後に成功した。
 - `pnpm lint:eslint` と変更ファイルのPrettier検査: 成功。
-- `pnpm lint`: 作業外の既存 `SPEC-math-learning-content-pilot.md` のPrettier違反だけで失敗。今回の差分は変更していない。
+- `pnpm lint`: 作業外の既存 `docs/specs/SPEC-math-learning-content-pilot.md` のPrettier違反だけで失敗。今回の差分は変更していない。
 
 ## 5軸レビュー
 

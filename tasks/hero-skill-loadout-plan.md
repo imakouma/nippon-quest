@@ -1,6 +1,6 @@
 # 主人公の技編成 実装計画
 
-基点: `codex/skill-battle-system` の 083c732de6e04657c198479dd06777c4430c2912。仕様: `SPEC-hero-skill-loadout.md`。
+基点: `codex/skill-battle-system` の 083c732de6e04657c198479dd06777c4430c2912。仕様: `docs/specs/SPEC-hero-skill-loadout.md`。
 
 ## 保存形式を変更する理由と影響
 

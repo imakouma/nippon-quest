@@ -77,4 +77,4 @@ Stable Audio 3 Small Music を Apple Silicon 上でローカル実行して完�
 
 ## Open Questions
 
-- なし。ユーザー承認済みの前提は `SPEC-battle-bgm.md` に記録する。
+- なし。ユーザー承認済みの前提は `docs/specs/SPEC-battle-bgm.md` に記録する。

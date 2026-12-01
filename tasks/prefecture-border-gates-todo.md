@@ -1,6 +1,6 @@
 # 全国の県境ゲートと実在交通網
 
-計画の正は `tasks/prefecture-border-gates-spec.md`。既存の `tasks/plan.md` と
+計画の正は `docs/specs/prefecture-border-gates-spec.md`。既存の `tasks/plan.md` と
 `tasks/todo.md` は別作業の未完了項目を含むため、上書きしない。
 
 ## Task 1: 承認済み仕様を正規ドキュメントへ反映
@@ -13,7 +13,7 @@
 
 **Verification:**
 
-- [x] `pnpm exec prettier --check tasks/prefecture-border-gates-spec.md tasks/prefecture-border-gates-todo.md docs/00_GAME_DESIGN.md`
+- [x] `pnpm exec prettier --check docs/specs/prefecture-border-gates-spec.md tasks/prefecture-border-gates-todo.md docs/00_GAME_DESIGN.md`
 - [x] `git diff --check`
 
 **Dependencies:** None

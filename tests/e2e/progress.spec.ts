@@ -105,6 +105,9 @@ test('新規ゲームから2Dロードマップを開き、セーブ後に同じ
   const currentUnit = page.locator('.nq-roadmap-current');
   await expect(selection).not.toContainText('いまの もくひょう');
   await expect(selection).toContainText('10までのかず');
+  await expect(selection.locator('.nq-roadmap-skill').filter({ hasText: 'たしざんぎり' })).toContainText(
+    /0 \/ 19/,
+  );
   await expect(currentUnit).not.toHaveAttribute('aria-pressed', /.+/);
   await expect(currentUnit).toHaveAttribute('aria-label', /えらんでいる/);
   await expect(page.locator('.nq-roadmap-gesture-hint')).toContainText('ドラッグ');

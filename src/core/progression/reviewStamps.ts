@@ -50,3 +50,23 @@ export function pressReviewStamp(game: GameState, stamp: ReviewStamp): GameState
       : {}),
   };
 }
+
+/** 完成カードと報酬を一緒に更新し、残高不足や所持数の上限では何も変更しない。 */
+export function exchangeReviewCard(
+  game: GameState,
+  reward: (typeof reviewCardExchangeRewards)[number],
+  now = Date.now(),
+): GameState | null {
+  const total = (game.inventory[reward.itemId] ?? 0) + reward.quantity;
+  if (availableReviewCards(game.learning) < reward.cards || !Number.isSafeInteger(total)) return null;
+  return {
+    ...game,
+    updatedAt: now,
+    learning: {
+      ...game.learning,
+      redeemedReviewCards: (game.learning.redeemedReviewCards ?? 0) + reward.cards,
+    },
+    inventory: { ...game.inventory, [reward.itemId]: total },
+    dex: { ...game.dex, items: [...new Set([...game.dex.items, reward.itemId])] },
+  };
+}

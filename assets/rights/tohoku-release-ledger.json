@@ -30,8 +30,33 @@
       "creditRequired": null
     },
     {
+      "id": "aomori-opening-storybook",
+      "paths": [
+        "public/story/aomori/town.webp",
+        "public/story/aomori/orchard.webp",
+        "public/story/aomori/harbor.webp"
+      ],
+      "status": "hold",
+      "origin": "NIHON QUESTの紙芝居・青森1〜3ページで使用したImageGen制作の絵をゲーム内の導入で再使用",
+      "author": "NIHON QUEST project（AI-assisted generation）",
+      "source": "https://nihon-quest-story-guide.imamurakouma623.chatgpt.site/#opening-latest",
+      "license": "一般配布前の利用条件と参照素材の確認は未完了",
+      "licenseEvidence": "docs/story/PAPER_THEATER_V76.json",
+      "modificationAllowed": null,
+      "redistributionAllowed": null,
+      "creditRequired": null,
+      "releaseAction": "ローカル統合プレビュー用。一般配布前に生成サービスと参照素材の権利を確認する",
+      "sha256": {
+        "public/story/aomori/town.webp": "726eb64dda3cc5196f0f7feb4f50f36ff2636100e5e0e65f0acaf0b0028f8768",
+        "public/story/aomori/orchard.webp": "709c1ab2ecada02b67c70c5a39fc8f0a28148d90a824cb75cbb57dd50297bf48",
+        "public/story/aomori/harbor.webp": "76cd6418773f63109c7bc66574b753cec5a2dbe9e2e7b56b1721cc295ef30c21"
+      }
+    },
+    {
       "id": "ocean-wave-tile",
-      "paths": ["assets/tilesets/ocean-wave.png"],
+      "paths": [
+        "assets/tilesets/ocean-wave.png"
+      ],
       "status": "approved",
       "origin": "Animated Ocean Water Tileを縮小・色調整",
       "author": "POKOMOKO (Jason Wild)",
@@ -47,7 +72,9 @@
     },
     {
       "id": "google-account-entry-icon",
-      "paths": ["public/google-account-square.png"],
+      "paths": [
+        "public/google-account-square.png"
+      ],
       "status": "hold",
       "origin": "2026-11-25 Googleアカウント入口の画像。制作元・利用条件は未確認",
       "author": "未確認",
@@ -430,7 +457,11 @@
     },
     {
       "id": "sansu-g2-pictograms",
-      "pathPrefixes": ["assets/questions/sansu/g2/visuals/", "assets/questions/sansu/g2/curriculum/", "assets/questions/sansu/g2/balance/"],
+      "pathPrefixes": [
+        "assets/questions/sansu/g2/visuals/",
+        "assets/questions/sansu/g2/curriculum/",
+        "assets/questions/sansu/g2/balance/"
+      ],
       "status": "hold",
       "origin": "既存の自作ドット絵・小1の人物とあめを再利用し、SVGの基本図形で制作した小2教材図版。外部画像・生成サービスは不使用。",
       "author": "NIHON QUEST project",
@@ -444,7 +475,12 @@
     },
     {
       "id": "sansu-g3-pictograms",
-      "pathPrefixes": ["assets/questions/sansu/g3/visuals/", "assets/questions/sansu/g3/curriculum/", "assets/questions/sansu/g3/reaudit/", "assets/questions/sansu/g3/balance/"],
+      "pathPrefixes": [
+        "assets/questions/sansu/g3/visuals/",
+        "assets/questions/sansu/g3/curriculum/",
+        "assets/questions/sansu/g3/reaudit/",
+        "assets/questions/sansu/g3/balance/"
+      ],
       "status": "hold",
       "origin": "既存の自作ドット絵・小1の人物と具体物を再利用し、SVGの基本図形で制作した小3教材図版。外部画像・生成サービスは不使用。",
       "author": "NIHON QUEST project",

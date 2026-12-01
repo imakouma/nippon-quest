@@ -1,3 +1,4 @@
+import { completeSkillGates } from './skillUnitFixtures';
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -61,8 +62,9 @@ describe('社会3年の技', () => {
       2,
       'battle',
     );
+    expect(game.progress.counters['shakai-perfect:' + question.id]).toBe(1);
+    completeSkillGates(game, 'shakai', 'sk-shakai-g3-map');
     expect(game.player.skills).toContain('sk-shakai-g3-map');
-    expect(game.progress.counters['shakai-training:sk-shakai-g3-map']).toBe(1);
   });
 });
 

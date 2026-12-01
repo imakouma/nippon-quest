@@ -5,7 +5,7 @@
 - Task decomposition only; implementation has not started.
 - This checklist is dedicated to Agent 4's owned adaptive-roadmap-practice slice.
 - Do not edit `tasks/plan.md` or `tasks/todo.md` while executing this checklist.
-- Approved specification: `SPEC-adaptive-roadmap-practice.md`.
+- Approved specification: `docs/specs/SPEC-adaptive-roadmap-practice.md`.
 - Approved implementation plan: `tasks/learning-roadmap-curriculum-v2-adaptive-roadmap-practice-plan.md`.
 
 ## Wave start conditions

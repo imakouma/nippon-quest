@@ -35,9 +35,14 @@ export interface EventQuestionPortOptions {
   noQuestion(): Promise<void>;
 }
 
+class EventQuestionUnavailable extends Error {}
+
 export async function askEventQuestion(options: EventQuestionPortOptions): Promise<number> {
   const { bank, content, game } = options;
-  if (!bank || !content || !game) return 0;
+  if (!bank || !content || !game) {
+    await options.noQuestion();
+    throw new EventQuestionUnavailable();
+  }
   const host = document.createElement('div');
   host.className = 'nq-bq-slot';
   render(
@@ -79,7 +84,7 @@ export async function askEventQuestion(options: EventQuestionPortOptions): Promi
   }
   if (score !== null) return score;
   await options.noQuestion();
-  return 0;
+  throw new EventQuestionUnavailable();
 }
 
 export interface EventRuntimePortOptions {
@@ -198,11 +203,16 @@ export async function runAreaEventFlow(options: AreaEventFlowOptions): Promise<v
       'steps' in options.event
         ? options.event.steps
         : legacyAreaEventCommands(options.event, options.legacyPrompt);
-    await executeEventCommands(
-      stampLine.length ? [{ type: 'dialogue', lines: stampLine }, ...commands] : commands,
-      createEventRuntimePorts({ ...options, flow, transitions: options.transitions(flow) }),
-      { signal: flow.signal, flags: new Set(game.progress.eventsDone) },
-    );
+    try {
+      await executeEventCommands(
+        stampLine.length ? [{ type: 'dialogue', lines: stampLine }, ...commands] : commands,
+        createEventRuntimePorts({ ...options, flow, transitions: options.transitions(flow) }),
+        { signal: flow.signal, flags: new Set(game.progress.eventsDone) },
+      );
+    } catch (error) {
+      if (!(error instanceof EventQuestionUnavailable)) throw error;
+      return;
+    }
     flow.throwIfCancelled();
     await options.checkSpecialty();
   });

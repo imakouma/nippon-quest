@@ -2,7 +2,7 @@
 
 ## Overview
 
-承認済み `tasks/battle-action-causality-spec.md` に従い、戦闘の成立行動ごとに決定論的な
+承認済み `docs/specs/battle-action-causality-spec.md` に従い、戦闘の成立行動ごとに決定論的な
 `BattleActionId` を割り当て、派生 `BattleEvent` を同じ ID で束ねる。core の型と生成経路を先に
 固定し、その後 presentation / animator の `next` event 推測を明示的 target へ置換する。
 

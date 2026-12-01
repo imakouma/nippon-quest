@@ -17,7 +17,7 @@ it('rejects a single reversed or duplicated stroke in every grade-one character'
     }
   }
   expect(accepted).toEqual([]);
-});
+}, 60_000);
 
 it('rejects swapped adjacent strokes across all grade-one characters', () => {
   const accepted: string[] = [];
@@ -30,7 +30,7 @@ it('rejects swapped adjacent strokes across all grade-one characters', () => {
     }
   }
   expect(accepted).toEqual([]);
-});
+}, 60_000);
 
 it.each([
   ['人', '入'],

@@ -3,6 +3,26 @@ import type { StoryCompanionId } from '../../core/progression/storyCompanion';
 import type { DialogueLine } from '../../ui/dialogue';
 import { t } from '../../ui/i18n';
 
+/** 紙芝居の三場面を、目覚めより前の出来事として並べる。 */
+export function knowledgeLossPrelude() {
+  const scenes = [
+    ['town', 'shopkeeper', 'morning'],
+    ['town', 'child', 'sign'],
+    ['town', 'shopkeeper', 'count'],
+    ['town', 'artisan', 'tools'],
+    ['town', 'traveler', 'road'],
+    ['orchard', 'child', 'greeting'],
+    ['orchard', null, 'ringoron'],
+    ['harbor', null, 'barrier'],
+    ['harbor', null, 'notebook'],
+  ] as const;
+  return scenes.map(([scene, speaker, line]) => ({
+    image: `${import.meta.env.BASE_URL}story/aomori/${scene}.webp`,
+    ...(speaker ? { speaker: t(`field.aomoriOpening.${speaker}`) } : { speaker: undefined }),
+    text: t(`field.aomoriOpening.${line}`),
+  }));
+}
+
 /** 名前を聞く前に、主人公が目覚めてミチルと出会う導入。 */
 export function prologuePreludeLines(): DialogueLine[] {
   return [
@@ -17,10 +37,6 @@ export function prologueLines(game: GameState): DialogueLine[] {
   return [
     { speaker: game.player.name, text: t('field.prologueLost') },
     { speaker: t('field.prologueFairy'), text: t('field.prologueKnowledge') },
-    { speaker: t('field.prologueFairy'), text: t('field.prologueWasuremono') },
-    { speaker: t('field.prologueFairy'), text: t('field.prologueQuest') },
-    { speaker: game.player.name, text: t('field.prologueResolve') },
-    { text: t('field.prologueStart') },
   ];
 }
 

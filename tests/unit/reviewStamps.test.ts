@@ -3,6 +3,8 @@ import { createNewGame } from '../../src/core/state/newGame';
 import { gameStateSchema } from '../../src/core/state/schema';
 import {
   availableReviewCards,
+  exchangeReviewCard,
+  reviewCardExchangeRewards,
   pressReviewStamp,
   reviewStampRewards,
 } from '../../src/core/progression/reviewStamps';
@@ -25,5 +27,42 @@ describe('review stamps', () => {
     for (const reward of reviewStampRewards) expect(saved.inventory[reward.itemId]).toBe(1);
     saved.learning.redeemedReviewCards = 1;
     expect(availableReviewCards(saved.learning)).toBe(0);
+  });
+});
+
+describe('review card exchange', () => {
+  it('consumes cards and grants a reward exactly once per successful exchange', () => {
+    const game = createNewGame({ name: 'test', grade: 3 }, 100);
+    game.learning.reviewStamps = Array.from({ length: 12 }, (_, i) => ({
+      questionId: `q-${i}`,
+      at: 100,
+      x: 0,
+      y: 0,
+      seed: 0,
+    }));
+    const reward = reviewCardExchangeRewards[0];
+    const next = exchangeReviewCard(game, reward, 200)!;
+    expect(availableReviewCards(next.learning)).toBe(0);
+    expect(next.inventory[reward.itemId]).toBe((game.inventory[reward.itemId] ?? 0) + reward.quantity);
+    expect(next.dex.items).toContain(reward.itemId);
+    expect(exchangeReviewCard(next, reward, 201)).toBeNull();
+    const saved = gameStateSchema.parse(JSON.parse(JSON.stringify(next)));
+    expect(exchangeReviewCard(saved, reward, 202)).toBeNull();
+  });
+
+  it('rejects insufficient cards and inventory overflow without changing state', () => {
+    const game = createNewGame({ name: 'test', grade: 3 }, 100);
+    const reward = reviewCardExchangeRewards[0];
+    expect(exchangeReviewCard(game, reward)).toBeNull();
+    game.learning.reviewStamps = Array.from({ length: 12 }, (_, i) => ({
+      questionId: `q-${i}`,
+      at: 100,
+      x: 0,
+      y: 0,
+      seed: 0,
+    }));
+    game.inventory[reward.itemId] = Number.MAX_SAFE_INTEGER;
+    expect(exchangeReviewCard(game, reward)).toBeNull();
+    expect(game.learning.redeemedReviewCards).toBeUndefined();
   });
 });

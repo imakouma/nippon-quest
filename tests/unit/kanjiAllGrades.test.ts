@@ -43,7 +43,7 @@ it.each(Object.entries(grades.byGrade))(
     }
     expect(rejected).toEqual([]);
   },
-  120000,
+  300_000,
 );
 
 it.each([

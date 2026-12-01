@@ -2,7 +2,7 @@
 
 ## Authority and fixed scope
 
-- Approved specification: `SPEC-roadmap-relation-projection.md`
+- Approved specification: `docs/specs/SPEC-roadmap-relation-projection.md`
 - Approved plan: `tasks/learning-roadmap-curriculum-v2-roadmap-relation-projection-plan.md`
 - Capability module: `roadmap-relation-projection`
 - Upstream dependency: `unit-progress-normalization`

@@ -3,7 +3,7 @@
 ## Status
 
 - Module: `unit-progress-normalization`
-- Approved spec: `SPEC-unit-progress-normalization.md`
+- Approved spec: `docs/specs/SPEC-unit-progress-normalization.md`
 - Capability map: `CAPABILITY_MAP-learning-roadmap-curriculum-v2.md`
 - Baseline: `8dfff95c3e0bb65502648bcec38c0c3862552da1`
 - Working branch: `codex/lr-v2-unit-progress`
