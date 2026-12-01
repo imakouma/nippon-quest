@@ -728,10 +728,10 @@ export class BattleScene extends Phaser.Scene {
     const name = this.state.enemy.name;
     await this.say(t(this.state.isBossBattle ? 'battle.appearBoss' : 'battle.appear', { name }), 'wait');
   }
-
   /** 演出を じゅんばんに 再生する */
   private async enqueue(events: BattleEvent[]): Promise<void> {
     await this.presentation.enqueue(normalizeEvents(events), this.narrateCtx());
+    this.game.events.emit('battle:presented', events);
   }
 
   private afterPlay(): void {

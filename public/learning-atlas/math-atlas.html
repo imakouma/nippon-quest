@@ -150,6 +150,22 @@
       color: #70634d;
       font-size: 12px;
     }
+    .skill-heading {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #fffcf3;
+    }
+    aside:has(.skill-heading) {
+      scroll-padding-block-start: 5rem;
+    }
+    .skill-current-level {
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: #e5efdc;
+      color: #30563a;
+      font-weight: 750;
+    }
     aside h2 {
       font-size: clamp(17px, 2.2cqw, 26px);
       line-height: 1.25;
@@ -536,12 +552,7 @@
         heading,
         element(
           'small',
-          (level === currentLevel
-            ? labels.current
-            : level === 1 && !currentLevel
-              ? labels.onLearn
-              : labels.preview
-          ).replace('{level}', level),
+          (level === 1 && !currentLevel ? labels.onLearn : labels.preview).replace('{level}', level),
         ),
       );
       const stats = element('dl', '', 'ability-stats');
@@ -600,15 +611,21 @@
       el.onclick = action;
       return el;
     }
-    function panelTitle(label, title) {
+    function panelTitle(label, title, skillLevel) {
       panel.hidden = false;
       panel.replaceChildren();
-      const row = element('div', label, 'top');
+      const heading = element('div', '', skillLevel === undefined ? '' : 'skill-heading');
+      const row = element('div', '', 'top');
+      if (skillLevel > 0) {
+        const level = window.atlasAbilityLabels.current.replace('{level}', skillLevel);
+        row.append(element('span', level, 'skill-current-level'));
+      } else row.append(label);
       const close = button('×', 'close', closePanel);
       panel.scrollTop = 0;
       close.setAttribute('aria-label', '詳細を閉じる');
       row.append(close);
-      panel.append(row, element('h2', title));
+      heading.append(row, element('h2', title));
+      panel.append(heading);
     }
     function selectUnit(id) {
       if (unit === id) {
@@ -757,9 +774,8 @@
       }
       unit = null;
       selectedSkill = skill;
-      const learned = owns(skill);
       const progress = training(skill);
-      panelTitle(learned ? 'おぼえた技' : 'これからおぼえる技', skill.name);
+      panelTitle('これからおぼえる技', skill.name, progress.level);
       levelDetails(skill, progress, initialLevel);
     }
     function change(next, force = false) {

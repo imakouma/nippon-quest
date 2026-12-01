@@ -52,8 +52,9 @@ test('技のバトル効果を習得前とレベルアップ後で見分け、�
   await page.goto('/learning-atlas/math-atlas.html?skill=sk-tashizan-giri');
   const panel = page.locator('aside');
   const ability = panel.locator('.skill-ability');
+  const currentLevel = panel.locator('.skill-heading .skill-current-level');
   await expect(panel.getByRole('heading', { name: 'たしざんぎり' })).toBeVisible();
-  await expect(ability).toContainText(/いまの\s*Lv\.1/);
+  await expect(currentLevel).toHaveText('いまの Lv.1');
   await expect(ability).toContainText(/いりょく\s*31/);
   await expect(ability).toContainText(/めいちゅう\s*88%/);
   await expect(ability.locator('.ability-effect')).toContainText(/ミズ.*ヒノ.*2倍/);
@@ -74,11 +75,13 @@ test('技のバトル効果を習得前とレベルアップ後で見分け、�
   await panel.getByRole('button', { name: 'Lv.1', exact: true }).tap();
   await expect(panel.locator('.stage-detail')).toContainText('10までのかず');
   await panel.getByRole('button', { name: 'Lv.2', exact: true }).tap();
+  await expect(ability.locator('.ability-heading small')).toHaveText('Lv.2 のとき');
+  await expect(currentLevel).toHaveText('いまの Lv.1');
   await panel.locator('.growth-unit[data-unit="sansu.g1.tashizan"]').tap();
   await panel.getByRole('button', { name: '最後の1問を満点にした例' }).tap();
   await page.locator('#skills').tap();
   await page.locator('[data-skill-id="sk-tashizan-giri"]').tap();
-  await expect(ability).toContainText(/いまの\s*Lv\.2/);
+  await expect(currentLevel).toHaveText('いまの Lv.2');
   await expect(ability).toContainText(/いりょく\s*34/);
   await expect(ability).toContainText(/めいちゅう\s*92%/);
   await page.screenshot({ path: info.outputPath('learned-skill-effect.png') });
@@ -87,6 +90,7 @@ test('技のバトル効果を習得前とレベルアップ後で見分け、�
   await page.getByRole('combobox', { name: '技の学年' }).selectOption('1');
   await page.locator('[data-skill-id="sk-math-1-08"]').tap();
   await expect(panel.getByRole('heading', { name: 'プラスマイナスダンス' })).toBeVisible();
+  await expect(currentLevel).toHaveCount(0);
   await expect(ability).toContainText(/おぼえたとき\s*Lv\.1/);
   await expect(ability).toContainText(/いりょく\s*27/);
   await expect(ability).toContainText(/めいちゅう\s*88%/);
@@ -106,6 +110,7 @@ test('かけざんハンマーの全レベルを試し見し、筆算クリア�
   const panel = page.locator('aside');
   const levels = panel.locator('.level-choices');
   const ability = panel.locator('.skill-ability');
+  const currentLevel = panel.locator('.skill-heading .skill-current-level');
   const hammer = page.locator('.sa-skill').filter({ hasText: 'かけざんハンマー' });
   const close = panel.getByRole('button', { name: '詳細を閉じる' });
 
@@ -145,6 +150,7 @@ test('かけざんハンマーの全レベルを試し見し、筆算クリア�
     await expect(panel.locator('.growth-unit')).toHaveCount(1);
     await expect(panel.locator('.growth-unit')).toContainText(unit);
   }
+  await expect(currentLevel).toHaveCount(0);
   const clippedLabels = await levels.getByRole('button').evaluateAll((buttons) =>
     buttons
       .filter((button) => {
@@ -186,8 +192,25 @@ test('かけざんハンマーの全レベルを試し見し、筆算クリア�
   await hammer.tap();
   await expect(hammer).toHaveAttribute('data-level', '2');
   await expectStats(2, 140, 92);
-  await expect(ability).toContainText(/いまの\s*Lv\.2/);
+  await expect(currentLevel).toHaveText('いまの Lv.2');
   await page.screenshot({ path: info.outputPath('hammer-learned-lv2-landscape.png') });
+
+  await close.tap();
+  await page.getByRole('combobox', { name: '技の学年' }).selectOption('1');
+  await page.locator('[data-skill-id="sk-tashizan-giri"]').tap();
+  await expect(panel.locator('.level-box')).toContainText('最高レベル');
+  await levels.getByRole('button', { name: 'Lv.1', exact: true }).tap();
+  await expect(ability.locator('.ability-heading small')).toHaveText('Lv.1 のとき');
+  await expect(currentLevel).toHaveText('いまの Lv.4');
+  await panel.locator('.growth-unit').last().scrollIntoViewIfNeeded();
+  expect(
+    await currentLevel.evaluate((badge) => {
+      const aside = badge.closest('aside')!;
+      const rect = badge.getBoundingClientRect();
+      const bounds = aside.getBoundingClientRect();
+      return aside.scrollTop > 0 && rect.top >= bounds.top && rect.bottom <= bounds.bottom;
+    }),
+  ).toBe(true);
 });
 
 test('統合した算数技を旧リンクと両学年から選び、単元と該当レベルを往復できる', async ({ page }, info) => {
