@@ -1,5 +1,3 @@
-import requirements from '../../content/math-skill-prerequisites.json';
-import questionUnits from '../../content/math-roadmap-questions.json';
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -8,6 +6,7 @@ import { createNewGame } from '../../src/core/state/newGame';
 import { recordLearningResult } from '../../src/scenes/shared/askEnv';
 import { heroSkillEditor } from '../../src/scenes/overworld/heroSkillEditor';
 import { assignedSkillForQuestion } from '../../src/core/progression/subjectSkillAssignments';
+import { completeSkillGates } from './skillUnitFixtures';
 import { trainedAssignedSkill } from '../../src/core/progression/assignedSkillTraining';
 import { makeHero, makeMonster, makeParty } from '../../src/core/battle/factory';
 import { act, battleSkills, createBattle } from '../../src/core/battle/engine';
@@ -31,7 +30,7 @@ describe.each([
   { subject: 'eigo', grade: 3, skillId: undefined },
   { subject: 'seikatsu', grade: 1, skillId: undefined },
   { subject: 'sansu', grade: 3, skillId: 'sk-math-3-large-numbers' },
-  { subject: 'sansu', grade: 4, skillId: 'sk-math-4-multiply' },
+  { subject: 'sansu', grade: 4, skillId: 'sk-math-3-03' },
   { subject: 'sansu', grade: 6, skillId: 'sk-math-6-area' },
   { subject: 'rika', grade: 5, skillId: 'sk-rika-g5-measuring' },
   { subject: 'shakai', grade: 5, skillId: 'sk-shakai-g5-transport' },
@@ -55,19 +54,10 @@ describe.each([
     expect(question).toBeDefined();
     const skillId = assignedSkillForQuestion(subject, question.id)!;
     const result = { questionId: question.id, score: 1, timeMs: 100, attempts: 1 };
-    if (subject === 'sansu') {
-      for (const unit of requirements[skillId as keyof typeof requirements]) {
-        for (const id of questionUnits[unit as keyof typeof questionUnits])
-          game.progress.counters['addition-perfect:' + id] = 1;
-      }
-    }
+    completeSkillGates(game, subject, skillId);
     recordLearningResult(game, question, result, 1, 2, 'battle');
-    const second =
-      subject === 'sansu'
-        ? questions.find((q) => q.id !== question.id && assignedSkillForQuestion(subject, q.id) === skillId)!
-        : question;
-    recordLearningResult(game, second, { ...result, questionId: second.id }, 2, 3, 'battle');
     expect(game.player.skills).toContain(skillId);
+    completeSkillGates(game, subject, skillId, 2);
     const editor = heroSkillEditor(
       game,
       c,

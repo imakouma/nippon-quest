@@ -1,9 +1,4 @@
-import {
-  isMathRoadmapSkill,
-  recordMathPerfect,
-  type MathSkillChange,
-} from '../../core/progression/mathRoadmap';
-import { assignedSkillForQuestion } from '../../core/progression/subjectSkillAssignments';
+import { recordSubjectPerfect, type SkillChange } from '../../core/progression/subjectRoadmap';
 /**
  * 問題エンジン（ask）に渡す環境を作る。バトルの「わざ」とフィールドの名所イベントで共通。
  * ゲーム本体は問題タイプを知らない（docs/01 §3.3）。ここも score しか見ない。
@@ -52,7 +47,7 @@ export function recordLearningResult(
   answeredAt: number,
   reason: AttemptEvent['reason'] = 'unknown',
   wisdom?: Settings['learningWisdom'],
-  changes?: MathSkillChange[],
+  changes?: SkillChange[],
 ): AttemptEvent {
   const event = createAttemptEvent({
     questionId: question.id,
@@ -65,16 +60,9 @@ export function recordLearningResult(
   });
   appendAttemptEvent(gs.learning.attempts, event);
   if (result.score < 1) (gs.learning.mistakeDates ??= {})[question.id] = answeredAt;
-  const learned = assignedSkillForQuestion(question.subject, question.id);
-  if (question.subject === 'sansu' && result.score === 1) {
-    const updated = recordMathPerfect(gs, question.id);
+  if (result.score === 1) {
+    const updated = recordSubjectPerfect(gs, question.subject, question.id);
     changes?.push(...updated);
-  }
-  if (learned && !isMathRoadmapSkill(learned) && result.score >= 1) {
-    if (!gs.player.skills.includes(learned)) gs.player.skills.push(learned);
-    const prefix = question.subject === 'sansu' ? 'math' : question.subject;
-    const key = `${prefix}-training:${learned}`;
-    gs.progress.counters[key] = Math.min(8, (gs.progress.counters[key] ?? 0) + 1);
   }
   const link = questionLinksById.get(question.id);
   if (link) gs.learning.conceptStates = applyAttemptToConcepts(gs.learning.conceptStates, event, link);
@@ -133,7 +121,7 @@ export function buildAskEnv(o: AskEnvOptions): AskEnv {
       ) {
         game.learning.mistakes.push(question.id);
       }
-      const changes: MathSkillChange[] = [];
+      const changes: SkillChange[] = [];
       recordLearningResult(
         game,
         question,

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>そろばんはじき体験｜ニホンクエスト</title>
+    <link rel="stylesheet" href="/src/ui/app.css" />
+    <link rel="stylesheet" href="/src/tools/sorobanTrial.css" />
+  </head>
+  <body>
+    <main id="lesson">
+      <header>
+        <h1>そろばんはじき体験</h1>
+        <button id="next" type="button" disabled>よみこみ中</button>
+      </header>
+      <section id="lesson-panel">
+        <div id="host"></div>
+        <p id="message" role="status"></p>
+      </section>
+    </main>
+    <div id="app" hidden>
+      <header id="battle-guide">
+        <p id="gauge-message" role="status"></p>
+        <button id="restart" type="button">もういちど</button>
+      </header>
+      <div id="game-root"></div>
+      <div id="ui-layer" aria-live="polite"></div>
+    </div>
+    <script type="module" src="/src/tools/sorobanTrial.ts"></script>
+  </body>
+</html>

@@ -1,13 +1,32 @@
 {
+  "roadmapAbility": {
+    "heading": "バトルでの効果[こうか]",
+    "onLearn": "おぼえたとき Lv.{level}",
+    "current": "いまの Lv.{level}",
+    "preview": "Lv.{level} のとき",
+    "levelChoices": "レベルごとの威力[いりょく]と条件[じょうけん]",
+    "power": "いりょく",
+    "accuracy": "めいちゅう",
+    "charge": "{subject}のゲージをためる",
+    "spend": "{subject}のゲージを{n}つかう"
+  },
+  "sorobanTrial": {
+    "intro": "そろばんはじき Lv.{level}　「そろばん」{done} / {total}問\nさいごの1もんで まんてんを とって、わざを そだてよう。\nこのたいけんは ぼうけんのセーブに はいりません。",
+    "grew": "「そろばん」クリア！　そろばんはじき Lv.{before} → Lv.{level}\nいりょく {power}　めいちゅう {accuracy}%\nつぎはバトル！ 算数のゲージを{cost}ためたところから、わざをつかってみよう。",
+    "fight": "バトルでつかう",
+    "ready": "スタートは算数ゲージ {n}。「チャージ技」で そろばんはじきを えらぼう。",
+    "spent": "そろばんはじき 発動！ {before} → {paid}（{cost}消費）　こたえで +{gain} → ゲージ {balance}",
+    "ended": "バトルがおわったよ。「もういちど」で またためせるよ。"
+  },
   "additionTrial": {
-    "intro": "たしざんぎり Lv1　★ あと1もんで Lv2\n「10までのかず」はクリアずみ。たしざんのもんだいでまんてんをとろう。\nこのたいけんはぼうけんのセーブにはいりません。",
-    "answer": "もんだいをとく",
-    "retry": "もういちど、まんてんにちょうせんしよう。",
-    "grew": "たしざんぎりが Lv2に あがった！\nつぎは「たしざん」と「10のまとまりを つかう たしざん・ひきざん」をクリアしたところから。\n「ひきざん」のさいごの1もんをとこう。",
+    "intro": "たしざんぎり Lv.1\n「10までのかず」で おぼえたよ。「たしざん」を クリアして Lv.2に しよう。\nこのたいけんは ぼうけんのセーブに はいりません。",
+    "answer": "もんだいを とく",
+    "retry": "もういちど、まんてんに ちょうせんしよう。",
+    "grew": "「たしざん」クリア！ たしざんぎりが Lv.2に あがった！ プラスマイナスダンスを おぼえた！\nつぎは「ひきざん」と「20までの かず」をクリアしたところから。「10のまとまりを つかう たしざん・ひきざん」に ちょうせんしよう。",
     "last": "さいごの1もんへ",
-    "unlocked": "プラスマイナスダンスを おぼえた！\n3つのたんげんで、すべてのもんだいにまんてんをとったよ。",
+    "finished": "たしざんぎりが Lv.4に あがった！\nプラスマイナスダンスも Lv.{level}に あがった！",
     "restart": "もういちど",
-    "error": "よみこめませんでした。ページをひらきなおしてください。"
+    "error": "よみこめませんでした。ページを ひらきなおしてください。"
   },
   "title": "ニホンクエスト",
   "cmd": {
@@ -372,6 +391,10 @@
     "savedXp": "たまった けいけんち {n}",
     "levelCapReached": "レベルの じょうげん",
     "skillAccuracy": "めいちゅう {n}%",
+    "roadmapAttack": "{element}で こうげき。",
+    "roadmapAttackAdvantage": "{element}の あいてには ダメージが{n}倍[ばい]。",
+    "roadmapAttackSelfEffect": "わざが あたって あいてが たえたら、{chance}%で じぶんの{stat}が{turns}ターン {n}倍[ばい]。",
+    "roadmapAttackTargetEffect": "わざが あたって あいてが たえたら、{chance}%で あいての{stat}が{turns}ターン {n}倍[ばい]。",
     "effectSelfAtkUp": "{n}%で じぶんの こうげきアップ（{turns}ターン）",
     "effectSelfAtkDown": "{n}%で じぶんの こうげきダウン（{turns}ターン）",
     "effectSelfDefUp": "{n}%で じぶんの ぼうぎょアップ（{turns}ターン）",
@@ -2251,10 +2274,12 @@
       "mastery": "単元[たんげん]を マスター！",
       "correction": "まちがいを 3もん なおした！"
     },
-    "mathRoadmapGrows": "ここで 育[そだ]つ問題[もんだい]　{n}問[もん]",
-    "mathRoadmapKnown": "おぼえた　Lv{n}",
-    "mathRoadmapNeeds": "おぼえるための単元[たんげん]",
-    "mathRoadmapLeft": "あと{n}問[もん]",
+    "roadmapAtlas": "技[わざ]の全体図[ぜんたいず]",
+    "unitSkillGrows": "この単元[たんげん]は Lv.{n}に あがるための 条件[じょうけん]だよ",
+    "unitSkillKnown": "おぼえた　Lv{n}",
+    "unitSkillNeeds": "おぼえるための単元[たんげん]",
+    "unitSkillNext": "Lv.{n}に なるための単元[たんげん]",
+    "unitSkillProgress": "{done} / {total}問[もん]",
     "roadmapLearnedSkill": "「{name}」を おぼえた！",
     "roadmapSkillGrew": "「{name}」が Lv{level}に あがった！",
     "learningRewardGained": "まなびの かけら +{n}",

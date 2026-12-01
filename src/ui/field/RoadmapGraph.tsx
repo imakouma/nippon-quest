@@ -138,10 +138,6 @@ export function RoadmapGraph({
     });
   };
 
-  const centerOnFocus = (nextZoom: number) => {
-    if (focusNode) centerOnNode(focusNode, nextZoom);
-  };
-
   const ensureNodeVisible = (node: RoadmapNode, nextZoom: number) => {
     const viewport = viewportRef.current;
     if (!viewport?.clientWidth || !viewport.clientHeight) return;
@@ -172,8 +168,9 @@ export function RoadmapGraph({
   };
 
   useEffect(() => {
-    centerOnFocus(1);
-  }, [focusNode?.id, offsetX, offsetY, width, height]);
+    const target = initialSelectedNode ?? focusNode;
+    if (target) centerOnNode(target, 1);
+  }, [initialSelectedNode?.id, focusNode?.id, offsetX, offsetY, width, height]);
 
   useEffect(() => {
     if (selectedNode) ensureNodeVisible(selectedNode, view.current.zoom);
@@ -471,24 +468,30 @@ export function RoadmapGraph({
                 <span class="nq-roadmap-selection-meter-fill" style={{ width: `${selectedMastery}%` }} />
               </span>
             </span>
-            {selectedNode.mathSkills?.map((skill) => (
-              <span key={skill.name} class="nq-roadmap-skill">
+            {selectedNode.unitSkills?.map((skill) => (
+              <span key={skill.id} class="nq-roadmap-skill">
                 <strong>
                   <RubyLabel text={skill.name} />
                 </strong>
-                {skill.grows > 0 && <RubyLabel text={t('field.mathRoadmapGrows', { n: skill.grows })} />}
-                {skill.learned ? (
-                  <RubyLabel text={t('field.mathRoadmapKnown', { n: skill.level })} />
-                ) : (
+                {skill.learned && <RubyLabel text={t('field.unitSkillKnown', { n: skill.level })} />}
+                {skill.growthLevel && (
+                  <RubyLabel text={t('field.unitSkillGrows', { n: skill.growthLevel })} />
+                )}
+                {skill.needs.length > 0 && (
                   <>
-                    <RubyLabel text={t('field.mathRoadmapNeeds')} />
+                    <RubyLabel
+                      text={
+                        skill.learned
+                          ? t('field.unitSkillNext', { n: skill.nextLevel! })
+                          : t('field.unitSkillNeeds')
+                      }
+                    />
                     {skill.needs.map((n) => (
                       <RubyLabel
-                        key={n.name}
+                        key={n.unit}
                         text={
-                          (n.left ? '○ ' : '✓ ') +
-                          n.name +
-                          (n.left ? '　' + t('field.mathRoadmapLeft', { n: n.left }) : '')
+                          `${n.left ? '○' : '✓'} ${n.name} ` +
+                          t('field.unitSkillProgress', { done: n.total - n.left, total: n.total })
                         }
                       />
                     ))}

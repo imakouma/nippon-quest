@@ -1,4 +1,9 @@
-import { initialMathSkills } from '../progression/mathRoadmap';
+import {
+  initialRoadmapSkills,
+  isRoadmapSkill,
+  roadmapSubjects,
+  progressionPrefix,
+} from '../progression/roadmapSkillUnlocks';
 import type { Grade } from '../content/schemas';
 import { freshSeed } from '../rng';
 import { SCHEMA_VERSION, type GameState } from './schema';
@@ -40,7 +45,12 @@ export function createNewGame(o: NewGameOptions, now = Date.now(), heroInitialLe
       gold: 100,
       baseStats: { ...STARTER_HERO_STATS },
       bonusWis: 0,
-      skills: [...new Set([...STARTER_SKILL_IDS, ...initialMathSkills])],
+      skills: [
+        ...new Set([
+          ...STARTER_SKILL_IDS.filter((id) => !isRoadmapSkill(id) || initialRoadmapSkills.includes(id)),
+          ...initialRoadmapSkills,
+        ]),
+      ],
       skillLoadout: null,
       equipment: {},
       hp: STARTER_HERO_STATS.hp,
@@ -71,7 +81,10 @@ export function createNewGame(o: NewGameOptions, now = Date.now(), heroInitialLe
       unlockedMonsters: [],
       titles: [],
       missions: {},
-      counters: { 'story.prologue': 0 },
+      counters: {
+        'story.prologue': 0,
+        ...Object.fromEntries(roadmapSubjects.map((s) => [progressionPrefix(s) + '-unit-levels', 1])),
+      },
       fieldSnapshot: { facing: 'down', objects: {} },
     },
     dex: { monsters: [], items: [], motifs: [] },

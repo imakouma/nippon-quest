@@ -1,3 +1,4 @@
+import { completeSkillGates } from './skillUnitFixtures';
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -54,6 +55,7 @@ describe('国語の問題から技への到達可能性', () => {
       const key = `${id}:${question.grade}`;
       if (!candidates.has(key)) {
         const game = createNewGame({ name: 'ハル', grade: question.grade }, 100);
+        completeSkillGates(game, 'kokugo', id);
         recordLearningResult(
           game,
           question,
