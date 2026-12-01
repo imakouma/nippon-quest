@@ -107,8 +107,8 @@ describe('県境・実在交通のフィールド入口', () => {
     expect(town!.colors.every((color) => NQ48.includes(color))).toBe(true);
     expect(new Set(town!.colors).size).toBeLessThanOrEqual(15);
 
-    expect(registered.get('fld.station.shin-aomori.open')).toMatchObject({ width: 48, height: 24 });
-    expect(registered.get('fld.station.shin-aomori.closed')).toMatchObject({ width: 48, height: 24 });
+    expect(registered.get('fld.station.shin-aomori.open')).toMatchObject({ width: 64, height: 32 });
+    expect(registered.get('fld.station.shin-aomori.closed')).toMatchObject({ width: 64, height: 32 });
 
     const entries = [...registered].filter(([key]) => key.startsWith('fld.interpref.'));
     expect(entries).toHaveLength(10);
