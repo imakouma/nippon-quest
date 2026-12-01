@@ -82,7 +82,7 @@ test('歩行中も県名付きミニマップが残り、県マップを拡大�
         height: (image as HTMLImageElement).naturalHeight,
       })),
     )
-    .toEqual({ width: 24, height: 32 });
+    .toEqual({ width: 96, height: 128 });
   const heroOverviewBox = await heroMarker.boundingBox();
   expect(heroOverviewBox).not.toBeNull();
   const markerOverviewBoxes = await mapMarkers.evaluateAll((markers) =>
