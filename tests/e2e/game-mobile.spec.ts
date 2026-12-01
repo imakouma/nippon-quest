@@ -1,17 +1,31 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { completeNewGameSetup, seedFirstSaveSlot } from './newGame';
 import { createNewGame } from '../../src/core/state/newGame';
 import questions from '../../content/subject-roadmap-questions.json' with { type: 'json' };
 
-test('横画面の国語の技マップが自分の進捗を表示し、必要な単元に戻れる', async ({ page }, info) => {
-  test.setTimeout(150_000);
-  const size = page.viewportSize()!;
-  await page.setViewportSize({ width: size.height, height: size.width });
+async function openKokugoAtlas(page: Page, state: ReturnType<typeof createNewGame>) {
   // Prepare the slot on the game's origin before the first boot. The helper reloads into the real title.
   await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
     times: 1,
   });
   await page.goto('/');
+  await seedFirstSaveSlot(page, state);
+  await page.getByRole('menuitem', { name: /つづきから/ }).tap();
+  await page.getByRole('button', { name: /スロット 1/ }).tap();
+  await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
+  await page
+    .locator('.nq-menu-home')
+    .getByRole('button', { name: /がくしゅう/ })
+    .tap();
+  await page.locator('.nq-roadmap-subject[data-subject="kokugo"]').tap();
+  await page.locator('.nq-roadmap-atlas-open').tap();
+  return page.frameLocator('.nq-roadmap-atlas');
+}
+
+test('横画面の国語の技マップが自分の進捗を表示し、必要な単元に戻れる', async ({ page }, info) => {
+  test.setTimeout(150_000);
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.height, height: size.width });
   const unit = 'kokugo.g1.hiragana';
   const ids = questions[unit];
   const state = createNewGame({ name: 'ハル', grade: 1 });
@@ -24,17 +38,7 @@ test('横画面の国語の技マップが自分の進捗を表示し、必要�
     lastAt: state.updatedAt,
   };
   state.progress.counters['kokugo-perfect:' + ids[0]!] = 1;
-  await seedFirstSaveSlot(page, state);
-  await page.getByRole('menuitem', { name: /つづきから/ }).tap();
-  await page.getByRole('button', { name: /スロット 1/ }).tap();
-  await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
-  await page
-    .locator('.nq-menu-home')
-    .getByRole('button', { name: /がくしゅう/ })
-    .tap();
-  await page.locator('.nq-roadmap-subject[data-subject="kokugo"]').tap();
-  await page.locator('.nq-roadmap-atlas-open').tap();
-  const atlas = page.frameLocator('.nq-roadmap-atlas');
+  const atlas = await openKokugoAtlas(page, state);
   await atlas.locator('.sa-focus').tap();
   await expect(atlas.locator('aside .skill-ability')).toContainText('バトルでの効果');
   await page.screenshot({ path: info.outputPath('kokugo-skill-effect-landscape.png') });
@@ -48,6 +52,41 @@ test('横画面の国語の技マップが自分の進捗を表示し、必要�
   await expect(page.locator('.nq-roadmap-selection-name')).toContainText('ひらがな');
 });
 
+test('国語の技の成長ゲージは次のレベルに必要な2単元のうちクリアした1単元を表示する', async ({ page }) => {
+  test.setTimeout(150_000);
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.height, height: size.width });
+  const state = createNewGame({ name: 'ハル', grade: 3 });
+  state.progress.counters['story.prologue'] = 1;
+  const skillId = 'sk-kokugo-3-reading';
+  state.player.skills.push(skillId);
+  // 習得条件とLv.3まで、およびLv.4の「物語③」を満点にする。「説明文②」は最後の1問を残す。
+  for (const unit of [
+    'kokugo.g2.reading-sequence',
+    'kokugo.g2.legacy-jpn-2-3',
+    'kokugo.g3.legacy-jpn-3-7',
+    'kokugo.g3.legacy-jpn-3-10',
+    'kokugo.g3.legacy-jpn-3-19',
+  ] as const) {
+    for (const id of questions[unit]) state.progress.counters['kokugo-perfect:' + id] = 1;
+  }
+  for (const id of questions['kokugo.g3.legacy-jpn-3-20'].slice(0, -1))
+    state.progress.counters['kokugo-perfect:' + id] = 1;
+  const atlas = await openKokugoAtlas(page, state);
+  await atlas.getByRole('combobox', { name: '技の学年' }).selectOption('3');
+  await atlas.locator('[data-skill-id="' + skillId + '"]').tap();
+  const panel = atlas.locator('aside');
+  await expect(panel.getByRole('heading', { level: 2, name: '3年・読みときの矢 Lv.3' })).toBeVisible();
+  const growth = panel.locator('.level-box');
+  await expect(growth.getByText('Lv.4まで', { exact: true })).toBeVisible();
+  const meter = growth.locator('.level-meter');
+  await expect(meter.getByText('1 / 2 単元', { exact: true })).toBeVisible();
+  const bar = meter.getByRole('progressbar', { name: '3年・読みときの矢 Lv.4まで', exact: true });
+  await expect(bar).toHaveAttribute('aria-valuetext', '1 / 2 単元');
+  await expect(bar).toHaveJSProperty('value', 1);
+  await expect(bar).toHaveJSProperty('max', 2);
+});
+
 test('技のバトル効果を習得前とレベルアップ後で見分け、必要な単元に移れる', async ({ page }, info) => {
   test.setTimeout(120_000);
   const screen = page.viewportSize()!;
@@ -57,7 +96,9 @@ test('技のバトル効果を習得前とレベルアップ後で見分け、�
   const ability = panel.locator('.skill-ability');
   const heading = panel.getByRole('heading', { level: 2 });
   await expect(heading).toHaveAccessibleName('たしざんぎり Lv.1');
-  await expect(panel.locator('.level-box')).toHaveText('Lv.2まであと1単元');
+  const growth = panel.locator('.level-box');
+  await expect(growth.getByText('Lv.2まで', { exact: true })).toBeVisible();
+  await expect(growth.locator('.level-meter').getByText('0 / 1 単元', { exact: true })).toBeVisible();
   await expect(ability.getByRole('heading', { name: 'バトルでの効果', exact: true })).toBeVisible();
   await expect(ability.locator('.ability-kind')).toHaveText('いつものわざ');
   const stats = ability.locator('.ability-stats dd');
@@ -316,6 +357,7 @@ test('かけざんハンマーの全レベルを試し見し、筆算クリア�
   await page.getByRole('combobox', { name: '技の学年' }).selectOption('1');
   await page.locator('[data-skill-id="sk-tashizan-giri"]').tap();
   await expect(panel.locator('.level-box')).toHaveText('最高レベル');
+  await expect(panel.locator('.level-box').getByRole('progressbar')).toHaveCount(0);
   await levels.getByRole('button', { name: 'Lv.1', exact: true }).tap();
   await expectStats(1, 31, 88);
   await expect(ability).not.toContainText(/Lv\.1\s*のとき/);

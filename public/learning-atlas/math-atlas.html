@@ -370,7 +370,9 @@
     }
     .level-box {
       display: grid;
-      gap: 4px;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
       margin: 6px 0 8px;
       padding: 8px 10px;
       background: #eaf2db;
@@ -384,29 +386,43 @@
       font-size: 12px;
     }
     .level-box b {
-      font-size: 16px;
+      font-size: clamp(14px, 1.6cqw, 16px);
+      white-space: nowrap;
     }
     .growth-unit .level-route {
       font-size: 12px;
       color: #475d2e;
     }
-    .level-box progress {
+    .level-meter {
+      display: grid;
+      place-items: center;
+      color: #223f2c;
+      font:
+        750 13px/1.15 system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .level-meter > * {
+      grid-area: 1 / 1;
+    }
+    .level-meter progress {
       appearance: none;
       width: 100%;
-      height: 7px;
-      border: 0;
-      border-radius: 10px;
+      height: 22px;
+      border: 1px solid #96a98b;
+      border-radius: 6px;
       overflow: hidden;
-      background: #cbd9be;
+      background: #e1e9d8;
     }
-    .level-box progress::-webkit-progress-bar {
-      background: #cbd9be;
+    .level-meter progress::-webkit-progress-bar {
+      background: #e1e9d8;
     }
-    .level-box progress::-webkit-progress-value {
-      background: #5b8241;
+    .level-meter progress::-webkit-progress-value {
+      background: #9bc878;
     }
-    .level-box progress::-moz-progress-bar {
-      background: #5b8241;
+    .level-meter progress::-moz-progress-bar {
+      background: #9bc878;
     }
     .level-choices {
       display: grid;
@@ -446,7 +462,7 @@
         padding-block: 4px;
       }
       .level-box {
-        gap: 2px;
+        gap: 6px;
         margin: 3px 0 4px;
         padding: 4px 8px;
       }
@@ -526,7 +542,7 @@
       <h2 id="trial-title"></h2>
     </header>
   </dialog>
-  <script src="atlas-subject-data.js?v=unit-skill-links"></script>
+  <script src="atlas-subject-data.js?v=unit-level-meter"></script>
   <script src="skill-atlas.js?v=unit-skill-links"></script>
   <script src="unit-atlas.js?v=subjects"></script>
   <script>
@@ -674,15 +690,20 @@
       const box = element('div', '', 'level-box');
       const labels = window.atlasAbilityLabels;
       if (progress.nextLevel) {
-        const remaining = labels.untilNextLevel
-          .replace('{level}', progress.nextLevel)
-          .replace('{count}', progress.remaining);
-        box.append(element('b', remaining));
+        const target = labels.untilNextLevel.replace('{level}', progress.nextLevel);
+        const total = progress.required.length;
+        const done = total - progress.remaining;
+        const count = labels.unitProgress.replace('{done}', done).replace('{total}', total);
+        const track = element('span', '', 'level-meter');
         const meter = document.createElement('progress');
-        meter.max = progress.required.length;
-        meter.value = meter.max - progress.remaining;
-        meter.setAttribute('aria-label', skill.name + 'のレベルアップに必要な単元');
-        box.append(meter);
+        meter.max = total;
+        meter.value = done;
+        meter.setAttribute('aria-label', skill.name + ' ' + target);
+        meter.setAttribute('aria-valuetext', count);
+        const caption = element('span', count);
+        caption.setAttribute('aria-hidden', 'true');
+        track.append(meter, caption);
+        box.append(element('b', target), track);
       } else box.append(element('b', labels.maxLevel));
       panel.append(box);
     }
