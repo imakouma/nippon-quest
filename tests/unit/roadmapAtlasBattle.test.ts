@@ -50,14 +50,15 @@ test('3・4年のかけざんハンマーは一度だけ習得し、小数のか
     id: canonical,
     grade: 3,
     gradeEnd: 4,
-    requires: ['sansu.g3.legacy-math-3-1', 'sansu.g3.legacy-math-3-11'],
+    requires: ['sansu.g3.legacy-math-3-1'],
     levels: [
+      ['sansu.g3.legacy-math-3-11'],
       ['sansu.g3.legacy-math-3-17'],
       ['sansu.g4.legacy-math-4-8'],
       ['sansu.g4.legacy-math-4-12'],
       ['sansu.g5.legacy-math-5-4'],
     ],
-    battle: { power: [120, 140, 160, 180, 200], accuracy: [88, 92, 96, 100, 100] },
+    battle: { power: [120, 140, 160, 180, 200, 220], accuracy: [88, 92, 96, 100, 100, 100] },
   });
 });
 

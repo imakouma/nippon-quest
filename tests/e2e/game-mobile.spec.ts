@@ -130,11 +130,14 @@ test('かけざんハンマーの全レベルを試し見し、筆算クリア�
   await expect(panel.getByRole('heading', { name: 'かけざんハンマー', exact: true })).toBeVisible();
   await expect(panel.locator('.top')).toContainText('これからおぼえる技');
   await expectStats(1, 120, 88);
+  await expect(panel.locator('.growth-unit')).toHaveCount(1);
+  await expect(panel.locator('.growth-unit')).toContainText('かけ算のおさらい');
   for (const [level, power, accuracy, unit] of [
-    [2, 140, 92, '×２けたの筆算'],
-    [3, 160, 96, '計算のきまり'],
-    [4, 180, 100, '小数×整数'],
-    [5, 200, 100, '小数×小数'],
+    [2, 140, 92, 'かけ算の筆算（×１けた）'],
+    [3, 160, 96, '×２けたの筆算'],
+    [4, 180, 100, '計算のきまり'],
+    [5, 200, 100, '小数×整数'],
+    [6, 220, 100, '小数×小数'],
   ] as const) {
     await levels.getByRole('button', { name: 'Lv.' + level, exact: true }).tap();
     await expectStats(level, power, accuracy);
@@ -163,7 +166,7 @@ test('かけざんハンマーの全レベルを試し見し、筆算クリア�
   );
   expect(clippedLabels).toEqual([]);
   await expect(hammer).toHaveAttribute('data-owned', 'false');
-  await page.screenshot({ path: info.outputPath('hammer-preview-lv5-landscape.png') });
+  await page.screenshot({ path: info.outputPath('hammer-preview-lv6-landscape.png') });
   await close.tap();
   await hammer.tap();
   await expectStats(1, 120, 88);
@@ -174,7 +177,7 @@ test('かけざんハンマーの全レベルを試し見し、筆算クリア�
   await levels.getByRole('button', { name: 'Lv.2', exact: true }).tap();
   await expectStats(2, 140, 92);
   await expect(hammer).toHaveAttribute('data-level', '1');
-  await panel.getByRole('button', { name: /×２けたの筆算/ }).tap();
+  await panel.getByRole('button', { name: /かけ算の筆算（×１けた）/ }).tap();
   await panel.getByRole('button', { name: '最後の1問を満点にした例' }).tap();
   await expect(panel.locator('.reward').filter({ hasText: 'かけざんハンマー' })).toHaveText([
     'かけざんハンマーが Lv.2 にアップ！',
