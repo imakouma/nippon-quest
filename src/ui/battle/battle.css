@@ -1391,6 +1391,11 @@
 .nq-menu-skill-normal {
   width: 400px;
 }
+.nq-menu-skill [data-skill] .nq-opt-mp {
+  flex: none;
+  font-size: 12px;
+  white-space: nowrap;
+}
 .nq-menu-skill [data-skill] .nq-opt-side {
   font-size: 12px;
 }

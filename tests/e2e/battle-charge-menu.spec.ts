@@ -70,7 +70,7 @@ for (const width of [960, 640]) {
     await expect(page.locator('[data-skill] .nq-picon')).toHaveCount(4);
     await expect(page.locator('.nq-menu-skill')).toHaveCSS('transform', 'none');
     const normalMenu = await page.locator('.nq-menu-skill').boundingBox();
-    expect(normalMenu!.width).toBeCloseTo((272 * width) / 960, 0);
+    expect(normalMenu!.width).toBeCloseTo((400 * width) / 960, 0);
     await expect(page.locator('[data-skill] .nq-opt-charge')).toHaveCount(0);
     await expect(page.locator('#nq-skill-details')).toHaveCount(0);
     await page.screenshot({ path: info.outputPath('normal-skills.png') });
