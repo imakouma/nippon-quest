@@ -32,6 +32,7 @@ export interface Combatant {
   stats: Stats; // 装備込みの実効値
   hp: number;
   mp: number;
+  skillMp?: Record<string, number>;
   skills: string[];
   skillLoadoutActive?: boolean;
   buffs: { def?: Buff; atk?: Buff };

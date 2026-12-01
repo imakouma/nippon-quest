@@ -11,6 +11,7 @@ export interface HeroSkillEditorProps {
   initial: HeroSkillLoadout;
   skills: Skill[];
   levels?: Record<string, number>;
+  skillMp?: Record<string, { current: number; max: number }>;
   onChange: (category: keyof HeroSkillLoadout, index: number, id: string | null) => HeroSkillLoadout | null;
 }
 
@@ -27,7 +28,7 @@ const orderBy: Record<SortMode, (a: Skill, b: Skill) => number> = {
   special: () => 0,
 };
 
-export function HeroSkillEditor({ initial, skills, levels, onChange }: HeroSkillEditorProps) {
+export function HeroSkillEditor({ initial, skills, levels, skillMp, onChange }: HeroSkillEditorProps) {
   const [loadout, setLoadout] = useState(initial);
   const [slot, setSlot] = useState<{ category: keyof HeroSkillLoadout; index: number }>({
     category: 'normal',
@@ -205,7 +206,9 @@ export function HeroSkillEditor({ initial, skills, levels, onChange }: HeroSkill
               </div>
               <div>
                 <dt>MP</dt>
-                <dd>{preview.mp}</dd>
+                <dd>
+                  {skillMp?.[preview.id]?.current ?? 0}/{skillMp?.[preview.id]?.max ?? 0}
+                </dd>
               </div>
               <div>
                 <dt>{t('field.skillGaugeLabel')}</dt>

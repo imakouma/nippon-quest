@@ -1,3 +1,4 @@
+import { remainingSkillMp, skillMpLimit } from '../../core/battle/skillMp';
 import { battleSkills, frontAlly, makeCompanion, SUBJECTS, type BattleDeps } from '../../core/battle/engine';
 import {
   evaluateBattleCommand,
@@ -187,6 +188,10 @@ export function buildSkillOptions(input: {
       deps,
       selectionContext(input.context),
     );
+    const actor =
+      actorId === state.ally.hero.id
+        ? state.ally.hero
+        : state.ally.monsters.find((monster) => monster.id === actorId);
     const passive = state.companion?.passiveSkill;
     const boost = passive?.subject === skill.subject ? passive.mult : 1;
     const gains = Object.values(deps.settings.subjectGauge.charge).map((amount) =>
@@ -203,6 +208,8 @@ export function buildSkillOptions(input: {
       element: skill.element,
       stars: skill.gauge,
       cost: skill.costGauge,
+      mp: remainingSkillMp(actor?.skillMp, skill.id),
+      maxMp: skillMpLimit(skill.id),
       have: state.player.subjectGauges[skill.subject],
       chargeGain: [Math.min(...gains), Math.max(...gains)],
       effect: skill.effect,
@@ -256,10 +263,19 @@ export function buildCommandOptions(input: {
   const itemAllowed = items.some((evaluation) => evaluation.allowed);
   const swapAllowed = swaps.some((evaluation) => evaluation.allowed);
   const special = skills.some(({ entry, evaluation }) => entry.skill.costGauge > 0 && evaluation.allowed);
+  const exhausted =
+    skills.length > 0 &&
+    skills.every(({ entry }) => {
+      const actor =
+        entry.actorId === state.ally.hero.id
+          ? state.ally.hero
+          : state.ally.monsters.find((monster) => monster.id === entry.actorId);
+      return remainingSkillMp(actor?.skillMp, entry.skill.id) === 0;
+    });
   const list: CommandOption[] = [
     {
-      kind: 'skill',
-      disabled: !skillAllowed,
+      kind: exhausted ? 'attack' : 'skill',
+      disabled: exhausted ? false : !skillAllowed,
       glow: special,
       ...(!skillAllowed && skills[0]?.evaluation.reason ? { blockReason: skills[0].evaluation.reason } : {}),
     },

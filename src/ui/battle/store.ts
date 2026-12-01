@@ -84,6 +84,8 @@ export interface SkillOption {
   stars: number;
   /** 使う 教科ゲージ（0 は 基本わざ＝こたえると たまる） */
   cost: number;
+  mp?: number;
+  maxMp?: number;
   /** いまの その教科の ゲージ */
   have: number;
   /** 回答評価による獲得量の範囲。オトモ補正込み、ゲージ上限適用前。 */

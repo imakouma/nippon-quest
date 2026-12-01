@@ -1389,10 +1389,18 @@
   right: auto;
 }
 .nq-menu-skill-normal {
-  width: 304px;
+  width: 400px;
+}
+.nq-menu-skill [data-skill] .nq-opt-mp {
+  flex: none;
+  font-size: 12px;
+  white-space: nowrap;
 }
 .nq-menu-skill [data-skill] .nq-opt-side {
   font-size: 12px;
+}
+.nq-menu-skill .nq-menu-foot-row {
+  gap: 4px;
 }
 .nq-menu-skill .nq-menu-layout {
   grid-template-columns: minmax(0, 1fr);
@@ -1426,8 +1434,9 @@
   position: absolute;
   left: calc(100% + 16px);
   bottom: 108px;
-  width: 252px;
+  width: 288px;
   height: 208px;
+  gap: 4px;
   border: 4px solid var(--nq-white);
   background: var(--nq-panel);
   box-shadow: 0 0 0 4px #000;
