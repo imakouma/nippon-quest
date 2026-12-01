@@ -229,6 +229,7 @@
   min-width: 0;
   font-size: 15px;
   line-height: 1.35;
+  word-break: keep-all;
 }
 /* 地方の地図全体。主人公が まん中に来るように left / top でずらす */
 .nq-mini-map {
