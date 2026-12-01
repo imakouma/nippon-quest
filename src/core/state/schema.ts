@@ -84,6 +84,7 @@ export const gameStateSchema = z.object({
       hairStyle: z.number().int().min(0).max(3).default(0),
       eyes: z.number().int().min(0).max(2).default(0),
       eyeColor: z.number().int().min(0).max(7).optional(),
+      faceShape: z.number().int().min(0).max(2).optional(),
     }),
     level: safePositiveIntegerSchema,
     levelCap: safePositiveIntegerSchema,
