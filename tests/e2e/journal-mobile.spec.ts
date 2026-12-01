@@ -21,6 +21,17 @@ test('手帳の目標と達成済みをスマホ横画面で切り替えられ�
   });
   await page.getByRole('button', { name: /てちょうを ひらく/ }).tap();
   const dialog = page.getByRole('dialog', { name: '青森県の ちず' });
+  const goalMap = await dialog.locator('.nq-amap-view').boundingBox();
+  await dialog.getByRole('button', { name: 'ばしょ', exact: true }).tap();
+  const placeMap = await dialog.locator('.nq-amap-view').boundingBox();
+  const placeList = await dialog.locator('.nq-wmap-right').boundingBox();
+  expect(goalMap).not.toBeNull();
+  expect(placeMap).not.toBeNull();
+  expect(placeList).not.toBeNull();
+  expect(placeMap!.x).toBeGreaterThan(placeList!.x);
+  expect(Math.abs(goalMap!.x - placeMap!.x)).toBeLessThan(10);
+  expect(Math.abs(goalMap!.y - placeMap!.y)).toBeLessThan(10);
+  await dialog.getByRole('button', { name: 'てちょう', exact: true }).tap();
   await expect(dialog.getByRole('button', { name: 'てちょう', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
