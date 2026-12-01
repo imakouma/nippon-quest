@@ -67,6 +67,7 @@ test('新規ゲームから学習ロードマップを直接開き、セーブ�
   await page.getByRole('button', { name: 'メニュー', exact: true }).click();
   await page.screenshot({ path: testInfo.outputPath('menu-home.png') });
   await menuHome.getByRole('button', { name: /がくしゅう/ }).click();
+  await page.locator('.nq-learning-book-sansu').click();
   const atlas = page.frameLocator('.nq-roadmap-atlas');
   await expect(atlas.getByRole('heading', { name: '学習ロードマップ' })).toBeVisible();
   const subject = atlas.getByRole('combobox', { name: '教科' });
@@ -80,6 +81,8 @@ test('新規ゲームから学習ロードマップを直接開き、セーブ�
   await expect(subject).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('learning-roadmap-normal-mode.png') });
   await atlas.getByRole('button', { name: 'もどる', exact: true }).click();
+  await expect(page.locator('.nq-learning-entry')).toBeVisible();
+  await page.getByRole('button', { name: /もどる/ }).click();
   await expect(menuHome).toBeVisible();
   await menuHome.getByRole('button', { name: /ずかん/ }).click();
   await expect(page.getByRole('button', { name: 'マナビモノ' })).toBeVisible();

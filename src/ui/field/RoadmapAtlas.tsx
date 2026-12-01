@@ -9,11 +9,20 @@ interface Props {
   nodes: RoadmapNode[];
   developerMode?: boolean;
   focusKey?: string;
+  selectedSubject?: string;
   onClose: () => void;
   onUnit: (node: RoadmapNode) => void;
 }
 
-export function RoadmapAtlas({ progress, nodes, developerMode, focusKey, onClose, onUnit }: Props) {
+export function RoadmapAtlas({
+  progress,
+  nodes,
+  developerMode,
+  focusKey,
+  selectedSubject,
+  onClose,
+  onUnit,
+}: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
   const allowed = availableRoadmapSubjects(nodes, developerMode ?? false);
   const availableNodes = nodes.filter((node) => node.atlasUnit && allowed.has(node.subject));
@@ -26,6 +35,7 @@ export function RoadmapAtlas({ progress, nodes, developerMode, focusKey, onClose
   const focusedUnit = practiceable.find((node) => node.id === focusKey);
   const subject =
     focusedUnit?.subject ??
+    (selectedSubject && subjects.some((key) => key === selectedSubject) ? selectedSubject : undefined) ??
     subjects.find((key) => practiceable.some((node) => node.subject === key && node.state === 'current')) ??
     subjects[0] ??
     'sansu';

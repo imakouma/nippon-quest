@@ -1,0 +1,76 @@
+// @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import { render } from 'preact';
+import { act } from 'preact/test-utils';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import type { RoadmapNode } from '../../src/shared/menuModel';
+import { RoadmapEntry } from '../../src/ui/field/RoadmapEntry';
+import { setDictionary, type I18nDict } from '../../src/ui/i18n';
+
+vi.mock('../../src/ui/PixelIcon', () => ({ PixelIcon: () => null }));
+beforeAll(() => setDictionary(JSON.parse(readFileSync('content/i18n/ja.json', 'utf8')) as I18nDict));
+afterEach(() => {
+  render(null, document.body);
+  document.body.replaceChildren();
+});
+
+function node(id: string, subject: string, lastStudiedAt?: number): RoadmapNode {
+  return {
+    id,
+    name: id,
+    subject,
+    subjectLabel: subject,
+    grade: 1,
+    mastery: 0,
+    attempts: 1,
+    retention: 0,
+    prerequisiteIds: [],
+    x: 0,
+    y: 0,
+    visibility: 'revealed',
+    state: 'open',
+    lastStudiedAt,
+  };
+}
+
+describe('学習メニュー入口', () => {
+  it('未解放の教科を選べず、最後に学んだ単元の続きを開く', () => {
+    const onOpen = vi.fn();
+    const onContinue = vi.fn();
+    act(() =>
+      render(
+        <RoadmapEntry
+          nodes={[
+            node('old', 'kokugo', 10),
+            node('recent', 'sansu', 20),
+            node('locked', 'rika', 30),
+            { ...node('unavailable', 'sansu', 40), state: 'locked' },
+          ]}
+          available={new Set(['kokugo', 'sansu'])}
+          onOpen={onOpen}
+          onContinue={onContinue}
+        />,
+        document.body,
+      ),
+    );
+    expect(document.querySelector<HTMLButtonElement>('.nq-learning-book-rika')?.disabled).toBe(true);
+    act(() => document.querySelector<HTMLButtonElement>('.nq-learning-continue')!.click());
+    expect(onContinue).toHaveBeenCalledWith('recent');
+    act(() => document.querySelector<HTMLButtonElement>('.nq-learning-book-kokugo')!.click());
+    expect(onOpen).toHaveBeenCalledWith('kokugo');
+  });
+  it('学習履歴がなければ「前回のつづき」を表示しない', () => {
+    act(() =>
+      render(
+        <RoadmapEntry
+          nodes={[node('first', 'sansu')]}
+          available={new Set(['sansu'])}
+          onOpen={() => {}}
+          onContinue={() => {}}
+        />,
+        document.body,
+      ),
+    );
+    expect(document.querySelector('.nq-learning-continue')).toBeNull();
+  });
+});
