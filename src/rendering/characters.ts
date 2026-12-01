@@ -124,6 +124,67 @@ const SIDE_TOP = [
 const NOCAP_FRONT = ['....HHHHHH....', '..HHHHHHHHHH..', '.HHHHHHHHHHHH.', '.HHHHHHHHHHHH.'] as const;
 const NOCAP_SIDE = ['.....HHHHHH...', '...HHHHHHHHHH.', '..HHHHHHHHHHH.', '..HHHHHHHHHHH.'] as const;
 
+// The travel outfit uses the existing skin, hair, cloth and equipment channels.
+const HERO_FRONT = [
+  '.......hh.....',
+  '......hHH.....',
+  '...HHHHHHHH...',
+  '..HHHHHHHHHH..',
+  '.HHHHHHHhHHHH.',
+  '.HSSSHHSSSSH..',
+  '.HSeSSHSSeSH..',
+  '..SeSSSSSeS...',
+  '..SSSSSSSSS...',
+  '...SSSSSSS....',
+  '...RRRRRRR....',
+  '..TTRRGRRTTT..',
+  '.TTTTYRTTTTTT.',
+  '.tTTTYRTTYTTt.',
+  '.SS.TRYRYY.SS.',
+  '....TRRYYY....',
+  '...BBBBBBBB...',
+] as const;
+
+const HERO_BACK = [
+  '.......hh.....',
+  '......hHH.....',
+  '...HHHHHHHH...',
+  '..HHHHHHHHHH..',
+  '.HHHHHHHHHHHH.',
+  '.HHHHHHHHHHHH.',
+  '.HHHHHHHHHHHH.',
+  '..HHHHHHHHHH..',
+  '..hHHHHHHHHh..',
+  '...hhhhhhhh...',
+  '...RRRRRRRR...',
+  '..TTTTTTYTTT..',
+  '.TTTTTTYTTTTT.',
+  '.tTTTTYTTTTTt.',
+  '.SS.YYTTTT.SS.',
+  '....YYTTTT....',
+  '...BBBBBBBB...',
+] as const;
+
+const HERO_SIDE = [
+  '.......hh.....',
+  '......hHH.....',
+  '....HHHHHHH...',
+  '..HHHHHHHHHH..',
+  '..HHHHHHHHHHH.',
+  '..SSHHHHHHHHH.',
+  '.SeSSHHHHHHH..',
+  '.SeSSSHHHHHH..',
+  '..SSSSSHHHH...',
+  '...SSSSShh....',
+  '...RRRRRRR....',
+  '...GRTTTYTT...',
+  '....TTTYYTTT..',
+  '....TTSSYYYY..',
+  '.....TSSYYY...',
+  '.....RRTTT....',
+  '.....BBBBBB...',
+] as const;
+
 const FRONT_LEGS = {
   stepA: ['...BBB..BBB...', '....SS..SS....', '....SS..KKK...', '...KKK..KKK...', '...KKK........'],
   idle: ['...BBB..BBB...', '....SS..SS....', '....SS..SS....', '...KKK..KKK...', '...KKK..KKK...'],
@@ -237,10 +298,10 @@ export function heroLook(a: HeroAppearance, equipment: HeroEquipment = {}): Look
     hair: HERO_HAIR[a.hair] ?? NQ.hairBrown,
     skin: HERO_SKIN[a.skin] ?? NQ.skinLight,
     cap: costumes.some((c) => c.slot === 'head') || (a.hairStyle ?? 0) > 0 ? null : cloth,
-    top: NQ.paper,
-    scarf: cloth,
-    pack: NQ.orange,
-    pants: NQ.denim,
+    top: cloth,
+    scarf: NQ.paper,
+    pack: NQ.bark,
+    pants: NQ.sand,
     shoes: NQ.bark,
     hairStyle: a.hairStyle ?? 0,
     eyes: a.eyes ?? 0,
@@ -372,6 +433,7 @@ function colorsOf(l: Look): Record<string, string> {
     y: l.pack ? shadeOf(l.pack) : topShade,
     B: l.pants,
     K: l.shoes,
+    G: NQ.gold,
     ...Object.assign({}, ...(l.costumes ?? []).map((c) => c.colors ?? {})),
   };
 }
@@ -444,11 +506,31 @@ function frame(top: Rows, legs: Rows, l: Look, colors: Record<string, string>, o
 
 const VIEW: Record<Dir, CostumeView> = { down: 'front', up: 'back', left: 'side', right: 'side' };
 
-function tops(l: Look): Record<Dir, string[]> {
+function tops(l: Look, hero = false): Record<Dir, string[]> {
   const style = l.hairStyle ?? 0;
   const eyes = l.eyes ?? 0;
   const customize = (rows: string[], side: boolean) => {
     const out = [...rows];
+    if (hero) {
+      if (style === 1) {
+        out[0] = '..............';
+        out[1] = '....HHHHHH....';
+      } else if (style === 2) {
+        out[0] = '...H.HHH.H....';
+        out[1] = '..HHHHHHHHH...';
+      } else if (style === 3) {
+        out[0] = '..............';
+        out[1] = '....HHHHHH....';
+        out[8] = out[8]!.replace(
+          /^(\.+)(.+?)(\.+)$/,
+          (_, left: string, body: string, right: string) => left.slice(1) + 'H' + body + 'H' + right.slice(1),
+        );
+      }
+      for (const row of [5, 6, 7]) {
+        if ((eyes === 1 && row === 7) || (eyes === 2 && row === 6)) out[row] = out[row]!.replaceAll('e', 'S');
+      }
+      return out;
+    }
     if (style === 1) out[3] = side ? '..HHHHHHHHHHHH.' : '.HHHHHHHHHHHH.';
     if (style === 2) {
       out[0] = side ? '....H.HHH.HH...' : '...H.HHHH.H...';
@@ -468,12 +550,12 @@ function tops(l: Look): Record<Dir, string[]> {
     }
     return out;
   };
-  const side = customize(capped(SIDE_TOP, l, true), true);
+  const side = customize(hero ? [...HERO_SIDE] : capped(SIDE_TOP, l, true), true);
   return {
-    down: customize(capped(FRONT_TOP, l, false), false),
+    down: customize(hero ? [...HERO_FRONT] : capped(FRONT_TOP, l, false), false),
     left: side,
     right: side,
-    up: customize(capped(BACK_TOP, l, false), false),
+    up: customize(hero ? [...HERO_BACK] : capped(BACK_TOP, l, false), false),
   };
 }
 
@@ -490,7 +572,7 @@ export function walkSheet(l: Look, hero = false): HTMLCanvasElement {
 /** 歩行シートの コマ（テスト用に マス目のまま） */
 export function walkFrames(l: Look, hero = false): Grid[] {
   const colors = colorsOf(l);
-  const t = tops(l);
+  const t = tops(l, hero);
   const size = hero ? HERO_FRAME : NPC_FRAME;
   return DIRS.flatMap((d) =>
     legs(d).map((lg, walkColumn) => {
@@ -515,7 +597,7 @@ export function battleSheet(l: Look): HTMLCanvasElement {
 /** バトルシートの コマ（テスト用に マス目のまま） */
 export function battleFrames(l: Look): Grid[] {
   const colors = colorsOf(l);
-  const side = tops(l).left;
+  const { left: side, down: front } = tops(l, true);
   const replace = (rows: string[], at: number, part: Rows) => [
     ...rows.slice(0, at),
     ...part,
@@ -530,7 +612,7 @@ export function battleFrames(l: Look): Grid[] {
     f(side, SIDE_LEGS.stepB, 'side', 'stepB', 2),
     f(replace(side, 10, POSE_ATTACK_ARMS), SIDE_LEGS.stepA, 'side', 'attack'),
     f(replace(side, 5, POSE_HURT_FACE), SIDE_LEGS.idle, 'side', 'hurt'),
-    f(capped(POSE_VICTORY, l, false), FRONT_LEGS.idle, 'front', 'victory'),
+    f(replace(front, 9, POSE_VICTORY.slice(9, 11)), FRONT_LEGS.idle, 'front', 'victory'),
   ];
   return frames;
 }

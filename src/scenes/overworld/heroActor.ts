@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { HERO_DETAIL } from '../../rendering/heroHighDetail';
 import { HERO_FEET_ORIGIN_Y, walkFrame, type Dir } from '../../rendering/characters';
 import { PlayerLocomotionController } from './playerLocomotionController';
 
@@ -16,7 +17,10 @@ export function createHeroActor(
     .image(x, y + 6, 'fld.shadow')
     .setAlpha(0.3)
     .setDepth(1);
-  const player = scene.add.sprite(x, y, texture, walkFrame(facing, 1)).setOrigin(0.5, HERO_FEET_ORIGIN_Y);
+  const player = scene.add
+    .sprite(x, y, texture, walkFrame(facing, 1))
+    .setOrigin(0.5, HERO_FEET_ORIGIN_Y)
+    .setScale(1 / HERO_DETAIL);
   player.setDepth(y);
   const locomotion = new PlayerLocomotionController(
     player,
