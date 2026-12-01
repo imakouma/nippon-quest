@@ -35,7 +35,6 @@ test('ゲームコンテンツの読込に失敗しても、開始操作から�
   await expect(page.getByRole('menuitem', { name: /はじめから/ })).toBeVisible({ timeout: 20_000 });
   await page.getByRole('menuitem', { name: /はじめから/ }).click();
   await page.getByRole('button', { name: /スロット 1/ }).click();
-  await page.getByRole('combobox', { name: /がくねん/ }).selectOption('1');
   await page.getByRole('button', { name: 'はじめる' }).click();
   expect(pageErrors).toEqual([]);
   const retry = page.getByRole('button', { name: 'もういちど' });

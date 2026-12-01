@@ -216,9 +216,7 @@
 .nq-new-game h3 {
   font-size: 20px;
 }
-.nq-new-game button,
-.nq-new-game input,
-.nq-new-game select {
+.nq-new-game button {
   min-height: 48px;
   border: 3px solid #f6e7c1;
   border-radius: 0;
@@ -228,22 +226,6 @@
 .nq-new-game button {
   background: #f4a53a;
   cursor: pointer;
-}
-.nq-new-game-top {
-  display: grid;
-  gap: 8px;
-}
-.nq-new-game-top label {
-  display: grid;
-  grid-template-columns: 120px 1fr;
-  align-items: center;
-}
-.nq-new-game-top input,
-.nq-new-game-top select {
-  width: 100%;
-  padding: 4px 8px;
-  background: #fff;
-  color: #1a1428;
 }
 .nq-new-game-look {
   grid-column: 1 / -1;
@@ -282,8 +264,8 @@
     #10172a;
 }
 .nq-avatar-preview {
-  width: 96px;
-  height: 128px;
+  width: 144px;
+  height: 192px;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
@@ -443,4 +425,37 @@
 .nq-title-google:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+.nq-eye-buttons,
+.nq-eye-colors {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.nq-eye-buttons button,
+.nq-eye-colors button {
+  min-height: 44px;
+  min-width: 0;
+  padding: 2px;
+}
+.nq-eye-buttons button {
+  background: #314469;
+}
+.nq-eye-buttons button[aria-pressed='true'],
+.nq-eye-colors button[aria-pressed='true'] {
+  border-color: var(--nq-yellow);
+  box-shadow: inset 0 0 0 2px #111525;
+}
+.nq-eye-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.nq-look-shapes > .nq-eye-shapes > span,
+.nq-look-controls > .nq-eye-color-row > span {
+  font-size: 15px;
+  white-space: nowrap;
 }

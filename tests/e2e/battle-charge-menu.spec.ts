@@ -81,9 +81,23 @@ for (const width of [960, 640]) {
     const chargeDuringDetails = await toggle.boundingBox();
     expect(detail!.y + detail!.height).toBeLessThan(chargeDuringDetails!.y);
     await expect(page.locator('.nq-skill-details-toggle')).toHaveAttribute('aria-expanded', 'true');
-    expect(await page.locator('#nq-skill-details').evaluate((el) => el.scrollHeight <= el.clientHeight)).toBe(
-      true,
-    );
+    const detailPanel = page.locator('#nq-skill-details');
+    await expect(detailPanel).toHaveCSS('overflow-y', 'auto');
+    const overflow = await detailPanel.evaluate((el) => ({
+      horizontal: el.scrollWidth - el.clientWidth,
+      vertical: el.scrollHeight - el.clientHeight,
+    }));
+    expect(overflow.horizontal).toBeLessThanOrEqual(1);
+    if (overflow.vertical > 0) {
+      await detailPanel.press('End');
+      await expect.poll(() => detailPanel.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+      await expect
+        .poll(() => detailPanel.evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop))
+        .toBeLessThanOrEqual(1);
+      await detailPanel.press('Home');
+      await expect.poll(() => detailPanel.evaluate((el) => el.scrollTop)).toBe(0);
+      await page.locator('[data-skill]').first().focus();
+    }
     await page.keyboard.press('ArrowDown');
     await expect(page.locator('[data-skill]').nth(1)).toBeFocused();
     await page.screenshot({ path: info.outputPath('skill-details.png') });
@@ -149,7 +163,7 @@ for (const width of [960, 640]) {
     await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
     await page.locator('.nq-box').click();
     const toggle = page.locator('[data-charge-toggle]');
-    await expect(page.locator('[data-charge-bar]')).toHaveCount(5);
+    await expect(page.locator('[data-charge-bar]')).toHaveCount(6);
     await expect(page.locator('[data-charge-subject]')).toHaveCount(0);
     await page.evaluate(() => {
       const battle = window.__nq.scene.getScene('Battle') as ChargeBattle;
@@ -158,6 +172,7 @@ for (const width of [960, 640]) {
         sansu: 50,
         rika: 25,
         shakai: 75,
+        seikatsu: 60,
         eigo: 0,
       });
       battle.syncViews();
@@ -167,6 +182,7 @@ for (const width of [960, 640]) {
       ['sansu', 0.5],
       ['rika', 0.25],
       ['shakai', 0.75],
+      ['seikatsu', 0.6],
       ['eigo', 0],
     ] as const) {
       const track = page.locator(`[data-charge-bar="${subject}"]`);
@@ -180,7 +196,7 @@ for (const width of [960, 640]) {
     await page.screenshot({ path: info.outputPath('vertical-charge-bars.png') });
     await toggle.click();
     await expect(page.locator('[data-skill]')).toHaveCount(2);
-    await expect(page.locator('[data-charge-bar]')).toHaveCount(5);
+    await expect(page.locator('[data-charge-bar]')).toHaveCount(6);
     await page.locator('[data-skill="sk-burst-kokugo"]').press('Enter');
     await expect(page.locator('.nq-menu-skill')).toHaveCount(0);
   });
