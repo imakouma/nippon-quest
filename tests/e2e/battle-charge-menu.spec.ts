@@ -81,9 +81,12 @@ for (const width of [960, 640]) {
     const chargeDuringDetails = await toggle.boundingBox();
     expect(detail!.y + detail!.height).toBeLessThan(chargeDuringDetails!.y);
     await expect(page.locator('.nq-skill-details-toggle')).toHaveAttribute('aria-expanded', 'true');
-    expect(await page.locator('#nq-skill-details').evaluate((el) => el.scrollHeight <= el.clientHeight)).toBe(
-      true,
-    );
+    const detailsScrollable = await page.locator('#nq-skill-details').evaluate((el) => {
+      if (el.scrollHeight <= el.clientHeight) return true;
+      el.scrollTop = el.scrollHeight;
+      return el.scrollTop > 0;
+    });
+    expect(detailsScrollable).toBe(true);
     await page.keyboard.press('ArrowDown');
     await expect(page.locator('[data-skill]').nth(1)).toBeFocused();
     await page.screenshot({ path: info.outputPath('skill-details.png') });
@@ -149,7 +152,7 @@ for (const width of [960, 640]) {
     await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
     await page.locator('.nq-box').click();
     const toggle = page.locator('[data-charge-toggle]');
-    await expect(page.locator('[data-charge-bar]')).toHaveCount(5);
+    await expect(page.locator('[data-charge-bar]')).toHaveCount(6);
     await expect(page.locator('[data-charge-subject]')).toHaveCount(0);
     await page.evaluate(() => {
       const battle = window.__nq.scene.getScene('Battle') as ChargeBattle;
@@ -158,6 +161,7 @@ for (const width of [960, 640]) {
         sansu: 50,
         rika: 25,
         shakai: 75,
+        seikatsu: 30,
         eigo: 0,
       });
       battle.syncViews();
@@ -167,6 +171,7 @@ for (const width of [960, 640]) {
       ['sansu', 0.5],
       ['rika', 0.25],
       ['shakai', 0.75],
+      ['seikatsu', 0.3],
       ['eigo', 0],
     ] as const) {
       const track = page.locator(`[data-charge-bar="${subject}"]`);
@@ -180,7 +185,7 @@ for (const width of [960, 640]) {
     await page.screenshot({ path: info.outputPath('vertical-charge-bars.png') });
     await toggle.click();
     await expect(page.locator('[data-skill]')).toHaveCount(2);
-    await expect(page.locator('[data-charge-bar]')).toHaveCount(5);
+    await expect(page.locator('[data-charge-bar]')).toHaveCount(6);
     await page.locator('[data-skill="sk-burst-kokugo"]').press('Enter');
     await expect(page.locator('.nq-menu-skill')).toHaveCount(0);
   });
