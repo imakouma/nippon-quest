@@ -7,15 +7,14 @@
     <link rel="stylesheet" href="/src/ui/app.css" />
     <link rel="stylesheet" href="/src/tools/sorobanTrial.css" />
   </head>
-  <body>
+  <body hidden>
     <main id="lesson">
-      <header>
-        <h1>そろばんはじき体験</h1>
-        <button id="next" type="button" disabled>よみこみ中</button>
-      </header>
       <section id="lesson-panel">
         <div id="host"></div>
-        <p id="message" role="status"></p>
+        <div id="lesson-actions">
+          <p id="message" role="status"></p>
+          <button id="next" type="button" disabled>よみこみ中</button>
+        </div>
       </section>
     </main>
     <div id="app" hidden>
@@ -26,6 +25,13 @@
       <div id="game-root"></div>
       <div id="ui-layer" aria-live="polite"></div>
     </div>
-    <script type="module" src="/src/tools/sorobanTrial.ts"></script>
+    <script type="module">
+      if (window.parent !== window && new URLSearchParams(location.search).get('play') === '1') {
+        document.body.hidden = false;
+        import('/src/tools/sorobanTrial.ts');
+      } else {
+        location.replace('./learning-atlas/math-atlas.html?subject=sansu&map=skills&skill=sk-math-3-04');
+      }
+    </script>
   </body>
 </html>

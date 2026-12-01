@@ -206,6 +206,44 @@
       font-size: clamp(12px, 1.5cqw, 18px);
       margin-top: 1cqw;
     }
+    #trial {
+      padding: 0;
+      border: 0;
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      background: #eaf0e3;
+      color: #293e33;
+    }
+    #trial[open] {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+    #trial > header {
+      height: auto;
+      min-height: 44px;
+      padding: 2px max(8px, env(safe-area-inset-right)) 2px max(8px, env(safe-area-inset-left));
+      justify-content: space-between;
+      background: #fcf8ec;
+    }
+    #trial h2 {
+      font-size: clamp(14px, 2.6vw, 20px);
+    }
+    #trial-back {
+      min-height: 40px;
+      padding: 0 10px;
+      border: 1px solid #acaa8b;
+      border-radius: 7px;
+      color: #354e3b;
+      background: #fbf8eb;
+    }
+    #trial iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
     #announcement {
       position: absolute;
       width: 1px;
@@ -432,6 +470,12 @@
     </div>
     <div id="announcement" role="status"></div>
   </main>
+  <dialog id="trial" aria-labelledby="trial-title">
+    <header>
+      <button id="trial-back" type="button" autofocus><span aria-hidden="true">‹ </span><span></span></button>
+      <h2 id="trial-title"></h2>
+    </header>
+  </dialog>
   <script src="atlas-subject-data.js?v=math-skill-aliases"></script>
   <script src="skill-atlas.js?v=skill-level-preview"></script>
   <script src="unit-atlas.js?v=subjects"></script>
@@ -777,7 +821,60 @@
       const progress = training(skill);
       panelTitle('これからおぼえる技', skill.name, progress.level);
       levelDetails(skill, progress, initialLevel);
+      if (skill.id === 'sk-math-3-04') {
+        const launch = button(window.atlasAbilityLabels.trySoroban, 'try', () => {
+          history.pushState({ sorobanTrial: true }, '');
+          openTrial(launch);
+        });
+        launch.setAttribute('aria-haspopup', 'dialog');
+        panel.querySelector('.skill-ability').parentElement.after(launch);
+      }
     }
+    const trial = document.querySelector('#trial'),
+      trialBack = document.querySelector('#trial-back');
+    trialBack.lastElementChild.textContent = window.atlasAbilityLabels.backToRoadmap;
+    document.querySelector('#trial-title').textContent = window.atlasAbilityLabels.sorobanTrialTitle;
+    let trialTrigger;
+    // A reload starts on the map, even if the previous document was showing the trial.
+    if (history.state?.sorobanTrial) history.replaceState(null, '');
+    function openTrial(trigger) {
+      if (trial.open) return;
+      trialTrigger = trigger;
+      const frame = document.createElement('iframe');
+      frame.title = window.atlasAbilityLabels.sorobanTrialTitle;
+      frame.src = '../soroban-trial.html?play=1';
+      trial.append(frame);
+      trial.showModal();
+    }
+    function leaveTrial() {
+      if (!trial.open) return;
+      closeTrial();
+      history.back();
+    }
+    function closeTrial() {
+      trial.close();
+      trial.querySelector('iframe').remove();
+      trialTrigger?.focus({ preventScroll: true });
+    }
+    trialBack.onclick = leaveTrial;
+    trial.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      leaveTrial();
+    });
+    window.addEventListener('message', (event) => {
+      if (
+        event.origin === location.origin &&
+        event.source === trial.querySelector('iframe')?.contentWindow &&
+        event.data?.type === 'nq-soroban-close'
+      )
+        leaveTrial();
+    });
+    window.addEventListener('popstate', () => {
+      if (history.state?.sorobanTrial) {
+        if (trialTrigger?.isConnected) openTrial(trialTrigger);
+        else history.replaceState(null, '');
+      } else if (trial.open) closeTrial();
+    });
     function change(next, force = false) {
       if (page === next && !force) return;
       if (page === 'skills' && !force) savedSkillMap = atlas;
@@ -819,7 +916,7 @@
       if (embedded) window.parent.postMessage({ type: 'nq-atlas-close' }, location.origin);
     }
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !trial.open) {
         if (!panel.hidden) closePanel();
         else exitAtlas();
       }

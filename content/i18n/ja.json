@@ -1,5 +1,8 @@
 {
   "roadmapAbility": {
+    "trySoroban": "そろばんはじきをためす",
+    "sorobanTrialTitle": "そろばんはじき体験[たいけん]",
+    "backToRoadmap": "ロードマップにもどる",
     "heading": "バトルでの効果[こうか]",
     "onLearn": "おぼえたとき Lv.{level}",
     "current": "いまの Lv.{level}",

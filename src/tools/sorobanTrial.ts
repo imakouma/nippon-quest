@@ -21,6 +21,9 @@ const lesson = document.querySelector<HTMLElement>('#lesson')!;
 const arena = document.querySelector<HTMLElement>('#app')!;
 const guide = document.querySelector<HTMLElement>('#gauge-message')!;
 setDictionary(dictionary);
+window.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') window.parent.postMessage({ type: 'nq-soroban-close' }, location.origin);
+});
 document.querySelector<HTMLButtonElement>('#restart')!.onclick = () => location.reload();
 
 function trialText(key: string, vars?: I18nVars) {

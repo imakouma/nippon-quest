@@ -13,21 +13,15 @@ body {
   height: 100dvh;
   padding: 6px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 5px;
+  grid-template-rows: minmax(0, 1fr);
   color: #213d32;
   background: #eaf0e3;
 }
-#lesson header,
 #battle-guide {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-}
-#lesson h1 {
-  font-size: clamp(18px, 3vw, 25px);
-  margin: 0;
 }
 #next,
 #restart {
@@ -48,7 +42,7 @@ body {
   overflow: hidden;
 }
 #host,
-#message {
+#lesson-actions {
   grid-area: 1 / 1;
 }
 #host,
@@ -57,9 +51,18 @@ body {
   min-height: 0;
   position: relative;
 }
-#message {
+#lesson-actions {
+  position: relative;
   place-self: center;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
   padding: 12px;
+}
+#lesson-actions:has(#message[hidden]) {
+  display: none;
+}
+#message {
   margin: 0;
   text-align: center;
   white-space: pre-line;
