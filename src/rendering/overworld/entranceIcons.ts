@@ -16,16 +16,20 @@ export const INTER_PREFECTURE_ICON_SIZE = 16;
 export interface InterPrefectureIconSource {
   infrastructure: 'landBorder' | 'bridge' | 'tunnel' | 'seaRoute';
   travelMode: 'walk' | 'bicycle' | 'roadVehicle' | 'rail' | 'ferry';
+  placeId?: string;
 }
 
 export type InterPrefectureIconKind = 'gate' | 'bridge' | 'tunnel' | 'rail' | 'ferry';
-export type InterPrefectureIconTextureKey = `fld.interpref.${InterPrefectureIconKind}.${'open' | 'closed'}`;
+export type InterPrefectureIconTextureKey =
+  | `fld.interpref.${InterPrefectureIconKind}.${'open' | 'closed'}`
+  | `fld.station.shin-aomori.${'open' | 'closed'}`;
 
 /** 県間リンクを、フィールドで見分ける入口テクスチャへ決定論的に対応させる。 */
 export function interPrefectureIconKey(
   link: InterPrefectureIconSource,
   open: boolean,
 ): InterPrefectureIconTextureKey {
+  if (link.placeId === 'shin-aomori-station') return `fld.station.shin-aomori.${open ? 'open' : 'closed'}`;
   const kind: InterPrefectureIconKind =
     link.travelMode === 'rail'
       ? 'rail'
@@ -252,6 +256,37 @@ const INTER_PREFECTURE_ICONS = Object.fromEntries(
   ),
 ) as Record<InterPrefectureIconTextureKey, (r: Rect) => void>;
 
+/** 低い駅舎とガラスの入口、新幹線を組み合わせた新青森駅。 */
+function drawShinAomoriStation(r: Rect, open: boolean): void {
+  r(1, 20, 46, 3, NQ.night);
+  r(3, 6, 42, 15, NQ.silver);
+  r(5, 4, 38, 3, NQ.night);
+  r(7, 3, 34, 2, NQ.gray);
+  r(4, 7, 40, 2, NQ.cloud);
+  r(5, 9, 38, 10, NQ.paper);
+  r(7, 10, 9, 7, NQ.navy);
+  r(8, 11, 7, 5, NQ.sky);
+  r(32, 10, 9, 7, NQ.navy);
+  r(33, 11, 7, 5, NQ.sky);
+  r(19, 9, 10, 11, NQ.night);
+  r(20, 10, 4, 9, NQ.azure);
+  r(25, 10, 3, 9, NQ.sky);
+  r(4, 19, 40, 2, NQ.gray);
+  r(12, 1, 24, 2, NQ.cream);
+  r(15, 1, 18, 1, open ? NQ.green : NQ.red);
+  // 駅舎の右上に細長い新幹線と線路を配置する。
+  r(24, 5, 19, 1, NQ.night);
+  r(25, 3, 15, 3, NQ.cloud);
+  r(40, 4, 3, 2, NQ.cloud);
+  r(28, 4, 10, 1, NQ.sky);
+  r(25, 6, 18, 1, NQ.green);
+  if (!open) {
+    r(19, 16, 10, 2, NQ.red);
+    r(21, 16, 2, 2, NQ.cream);
+    r(26, 16, 2, 2, NQ.cream);
+  }
+}
+
 /** 港（ハーバー）の 絵：さんばし（よこ・たて）と 船。[はば, 高さ, 描きかた] */
 const HARBOR: Record<string, [number, number, (r: Rect) => void]> = {
   'fld.pier.h': [
@@ -307,6 +342,8 @@ const HARBOR: Record<string, [number, number, (r: Rect) => void]> = {
 /** 入口の しるしの テクスチャを 作る（何度 呼んでもよい） */
 export function buildEntranceIcons(scene: Phaser.Scene): void {
   const all: [string, number, number, (r: Rect) => void][] = [
+    ['fld.station.shin-aomori.open', 48, 24, (r) => drawShinAomoriStation(r, true)],
+    ['fld.station.shin-aomori.closed', 48, 24, (r) => drawShinAomoriStation(r, false)],
     ...Object.entries(ICONS).map(([k, d]) => [k, 16, 16, d] as [string, number, number, (r: Rect) => void]),
     ...Object.entries(LARGE_ENTRANCES).map(
       ([k, [w, h, d]]) => [k, w, h, d] as [string, number, number, (r: Rect) => void],
