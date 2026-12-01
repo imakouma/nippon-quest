@@ -17,9 +17,9 @@ async function openKokugoAtlas(page: Page, state: ReturnType<typeof createNewGam
     .locator('.nq-menu-home')
     .getByRole('button', { name: /がくしゅう/ })
     .tap();
-  await page.locator('.nq-roadmap-subject[data-subject="kokugo"]').tap();
-  await page.locator('.nq-roadmap-atlas-open').tap();
-  return page.frameLocator('.nq-roadmap-atlas');
+  const atlas = page.frameLocator('.nq-roadmap-atlas');
+  await atlas.getByRole('combobox', { name: '教科' }).selectOption('kokugo');
+  return atlas;
 }
 
 test('横画面の国語の技マップが自分の進捗を表示し、必要な単元に戻れる', async ({ page }, info) => {
@@ -76,12 +76,12 @@ test('国語の技の成長ゲージは次のレベルに必要な2単元のう�
   await atlas.getByRole('combobox', { name: '技の学年' }).selectOption('3');
   await atlas.locator('[data-skill-id="' + skillId + '"]').tap();
   const panel = atlas.locator('aside');
-  await expect(panel.getByRole('heading', { level: 2, name: '3年・読みときの矢 Lv.3' })).toBeVisible();
+  await expect(panel.getByRole('heading', { level: 2, name: 'だんらくのや Lv.3' })).toBeVisible();
   const growth = panel.locator('.level-box');
   await expect(growth.getByText('Lv.4まで', { exact: true })).toBeVisible();
   const meter = growth.locator('.level-meter');
   await expect(meter.getByText('1 / 2 単元', { exact: true })).toBeVisible();
-  const bar = meter.getByRole('progressbar', { name: '3年・読みときの矢 Lv.4まで', exact: true });
+  const bar = meter.getByRole('progressbar', { name: 'だんらくのや Lv.4まで', exact: true });
   await expect(bar).toHaveAttribute('aria-valuetext', '1 / 2 単元');
   await expect(bar).toHaveJSProperty('value', 1);
   await expect(bar).toHaveJSProperty('max', 2);
