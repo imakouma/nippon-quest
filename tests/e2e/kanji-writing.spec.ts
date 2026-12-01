@@ -19,6 +19,23 @@ async function draw(page: Page, strokes: { x: number; y: number }[][]) {
   await page.getByRole('button', { name: 'できた！', exact: true }).click();
 }
 
+test('入力が中断されても書きかけの線を残す', async ({ page }) => {
+  await page.goto('/playground.html?q=kokugo.g1.kanji-writing.0001');
+  const canvas = page.locator('.nq-kt-canvas');
+  const box = (await canvas.boundingBox())!;
+  const pixels = () => canvas.evaluate((element: HTMLCanvasElement) => element.toDataURL());
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.3);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.3);
+  const before = await pixels();
+  await canvas.evaluate((element) =>
+    element.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 1 })),
+  );
+  expect(await pixels()).toEqual(before);
+  await expect(page.getByRole('button', { name: 'けす', exact: true })).toBeEnabled();
+  await page.mouse.up();
+});
+
 test('一年生の音: 筆順違いを伝え、消して正しく書くと100%', async ({ page }) => {
   await page.goto('/playground.html?q=kokugo.g1.kanji-writing.0006');
   await expect(page.getByRole('heading', { name: '問題レビュー', exact: true })).toBeVisible();
