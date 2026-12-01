@@ -325,6 +325,7 @@
     }
     .level-choices {
       display: flex;
+      margin: 4px 0 6px;
       gap: 3px;
     }
     .level-choices button {
@@ -401,8 +402,8 @@
     </div>
     <div id="announcement" role="status"></div>
   </main>
-  <script src="atlas-subject-data.js?v=battle-abilities"></script>
-  <script src="skill-atlas.js?v=subjects"></script>
+  <script src="atlas-subject-data.js?v=skill-level-preview"></script>
+  <script src="skill-atlas.js?v=skill-level-preview"></script>
   <script src="unit-atlas.js?v=subjects"></script>
   <script>
     const subjects = window.atlasSubjects,
@@ -494,7 +495,9 @@
       selector.value = D.subject;
       const historyKey = initial && parameters.get('history'),
         key = !gameMode && initial && (historyKey || parameters.get('skill'));
-      const linked = key && (D.skills.find((s) => s.id === key) || D.skills.find((s) => s.name === key));
+      const skillKey = key === 'sk-math-4-multiply' ? 'sk-math-3-03' : key;
+      const linked =
+        skillKey && (D.skills.find((s) => s.id === skillKey) || D.skills.find((s) => s.name === skillKey));
       const target =
         D.subject === 'sansu'
           ? D.skills.find((s) => s.id === 'sk-math-1-08')
@@ -516,7 +519,7 @@
       render();
       if (linked && page === 'skills') pickSkill(linked, historyKey ? 2 : null);
     }
-    function abilityPanel(skill, level, learned) {
+    function abilityPanel(skill, level, currentLevel) {
       const { effect, power, accuracy, costGauge } = skill.battle;
       const labels = window.atlasAbilityLabels;
       const box = element('section', '', 'skill-ability');
@@ -526,7 +529,15 @@
       box.setAttribute('aria-labelledby', heading.id);
       header.append(
         heading,
-        element('small', (learned ? labels.current : labels.onLearn).replace('{level}', level)),
+        element(
+          'small',
+          (level === currentLevel
+            ? labels.current
+            : level === 1 && !currentLevel
+              ? labels.onLearn
+              : labels.preview
+          ).replace('{level}', level),
+        ),
       );
       const stats = element('dl', '', 'ability-stats');
       for (const [label, value] of [
@@ -546,7 +557,7 @@
         stats,
         element('small', gauge, 'ability-gauge'),
       );
-      panel.append(box);
+      return box;
     }
     function levelPanel(skill, progress) {
       const box = element('div', '', 'level-box');
@@ -695,39 +706,43 @@
       );
       return row;
     }
-    function levelConditions(skill, progress, initial) {
+    function levelDetails(skill, progress, initial) {
       const group = element('div', '', 'level-choices'),
+        ability = element('div', ''),
         detail = element('div', '', 'stage-detail');
       group.setAttribute('role', 'group');
-      group.setAttribute('aria-label', 'レベルごとの条件');
-      const lastLevel = progress.nextLevel || progress.level;
+      group.setAttribute('aria-label', window.atlasAbilityLabels.levelChoices);
+      ability.setAttribute('aria-live', 'polite');
       function show(level) {
         for (const choice of group.children)
           choice.setAttribute('aria-pressed', String(Number(choice.value) === level));
+        ability.replaceChildren(abilityPanel(skill, level, progress.level));
         detail.replaceChildren();
+        let ids;
         if (level === 1) {
-          detail.append(element('h3', 'Lv.1　技をおぼえる条件'));
-          if (!skill.requires.length) detail.append(element('p', 'はじめから使える技'));
-          else for (const id of skill.requires) detail.append(unitProgressRow(id, skill));
-          return;
+          detail.append(element('h3', progress.level ? 'Lv.1　技をおぼえる条件' : 'この技をおぼえるには'));
+          ids = skill.requires;
+        } else {
+          detail.append(element('h3', 'Lv.' + level + ' に必要な単元'));
+          ids = level === progress.nextLevel ? progress.required : stages(skill)[level - 2];
         }
-        const ids = level === progress.nextLevel ? progress.required : stages(skill)[level - 2];
-        detail.append(element('h3', 'Lv.' + level + ' に必要な単元'));
         if (!ids.length) {
-          detail.append(element('p', '前のレベルで達成'));
+          detail.append(element('p', level === 1 ? 'はじめから使える技' : '前のレベルで達成'));
           return;
         }
-        const stageGoal = { name: skill.name, level, requires: ids };
+        const stageGoal = level === 1 ? skill : { name: skill.name, level, requires: ids };
         for (const id of [...ids].sort((a, b) => Number(complete(a)) - Number(complete(b))))
           detail.append(unitProgressRow(id, stageGoal));
       }
-      for (let level = 1; level <= lastLevel; level++) {
+      for (let level = 1; level <= skill.battle.power.length; level++) {
         const choice = button('Lv.' + level, '', () => show(level));
         choice.value = level;
         group.append(choice);
       }
-      panel.append(element('h3', 'レベルごとの条件'), group, detail);
-      show(initial && initial <= lastLevel ? initial : lastLevel);
+      panel.append(group, ability);
+      if (progress.level) levelPanel(skill, progress);
+      panel.append(detail);
+      show(initial || progress.level || 1);
     }
     function pickSkill(skill, initialLevel = null) {
       lastSkillObject = skill;
@@ -740,15 +755,7 @@
       const learned = owns(skill);
       const progress = training(skill);
       panelTitle(learned ? 'おぼえた技' : 'これからおぼえる技', skill.name);
-      abilityPanel(skill, learned ? progress.level : 1, learned);
-      if (learned) {
-        levelPanel(skill, progress);
-        levelConditions(skill, progress, initialLevel);
-      } else {
-        panel.append(element('h3', 'この技をおぼえるには'));
-        for (const id of [...skill.requires].sort((a, b) => Number(complete(a)) - Number(complete(b))))
-          panel.append(unitProgressRow(id, skill));
-      }
+      levelDetails(skill, progress, initialLevel);
     }
     function change(next, force = false) {
       if (page === next && !force) return;

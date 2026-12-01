@@ -663,7 +663,9 @@
             fit: camera.z <= camera.min + 0.00001,
           }
         : null;
-      const subset = grade ? list.filter((n) => n.grade === grade) : list;
+      const subset = grade
+        ? list.filter((n) => n.grade <= grade && grade <= (n.skill.gradeEnd ?? n.grade))
+        : list;
       summary.textContent =
         'おぼえた技　' + subset.filter((item) => item.owned).length + ' / ' + subset.length;
       const width = view.clientWidth,
@@ -737,7 +739,8 @@
         title.textContent = it.skill.name;
         sub.textContent = it.owned
           ? 'おぼえた技'
-          : it.skill.requires.filter((u) => solved(u) >= D.units[u].count).length +
+          : 'Lv.1　' +
+            it.skill.requires.filter((u) => solved(u) >= D.units[u].count).length +
             ' / ' +
             it.skill.requires.length +
             ' 単元';

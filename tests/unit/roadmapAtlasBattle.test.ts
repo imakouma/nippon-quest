@@ -13,6 +13,11 @@ import { content } from './helpers';
 
 interface AtlasMove {
   id: string;
+  name: string;
+  grade: number;
+  gradeEnd?: number;
+  requires: string[];
+  levels: string[][];
   battle: { effect: string; power: number[]; accuracy: number[]; costGauge: number };
 }
 const bundle = readFileSync('public/learning-atlas/atlas-subject-data.js', 'utf8');
@@ -24,6 +29,27 @@ test('本編と確認用マップで戦闘能力の表示名が一致する', ()
   for (const [key, template] of Object.entries(ja.roadmapAbility)) {
     expect(atlasAbilityLabels[key]).toBe(stripRuby(template));
   }
+});
+
+test('3・4年のかけざんハンマーは一度だけ習得し、小数のかけ算まで同じ技を育てる', async () => {
+  const canonical = 'sk-math-3-03';
+  const game = await content();
+  expect(game.skills.has('sk-math-4-multiply')).toBe(false);
+  expect(game.skills.get(canonical)?.gradeRange).toEqual([3, 4]);
+  const hammers = atlas.sansu!.skills.filter((s) => s.name === 'かけざんハンマー');
+  expect(hammers).toHaveLength(1);
+  expect(hammers[0]).toMatchObject({
+    id: canonical,
+    grade: 3,
+    gradeEnd: 4,
+    requires: ['sansu.g3.legacy-math-3-1', 'sansu.g3.legacy-math-3-11'],
+    levels: [
+      ['sansu.g3.legacy-math-3-17'],
+      ['sansu.g4.legacy-math-4-8'],
+      ['sansu.g4.legacy-math-4-12', 'sansu.g5.legacy-math-5-4'],
+    ],
+    battle: { power: [120, 140, 160, 180] },
+  });
 });
 
 test('ロードマップの全技は戦闘と同じ消費・レベル別の威力・命中を表示する', async () => {

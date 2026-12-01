@@ -98,6 +98,76 @@ test('技のバトル効果を習得前とレベルアップ後で見分け、�
   await expect(page.locator('.ua-needed.ua-selected')).toBeVisible();
 });
 
+test('かけざんハンマーの全レベルを試し見し、筆算クリアで同じ技が育つ', async ({ page }, info) => {
+  test.setTimeout(90_000);
+  const screen = page.viewportSize()!;
+  await page.setViewportSize({ width: screen.height, height: screen.width });
+  const atlasPath = '/learning-atlas/math-atlas.html';
+  const panel = page.locator('aside');
+  const levels = panel.locator('.level-choices');
+  const ability = panel.locator('.skill-ability');
+  const hammer = page.locator('.sa-skill').filter({ hasText: 'かけざんハンマー' });
+  const close = panel.getByRole('button', { name: '詳細を閉じる' });
+
+  async function expectStats(level: number, power: number, accuracy: number) {
+    await expect(levels.getByRole('button', { name: 'Lv.' + level, exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(ability.locator('.ability-stats dd')).toHaveText([String(power), accuracy + '%']);
+  }
+
+  await page.goto(atlasPath);
+  await page.getByRole('button', { name: '全体', exact: true }).tap();
+  await expect(hammer).toHaveCount(1);
+  await expect(hammer).toHaveAttribute('data-skill-id', 'sk-math-3-03');
+  await expect(page.locator('[data-skill-id="sk-math-4-multiply"]')).toHaveCount(0);
+  await page.getByRole('combobox', { name: '技の学年' }).selectOption('3');
+  await expect(hammer).toHaveCount(1);
+  await page.getByRole('combobox', { name: '技の学年' }).selectOption('4');
+  await expect(hammer).toHaveAttribute('data-skill-id', 'sk-math-3-03');
+  await hammer.tap();
+  await expect(panel.getByRole('heading', { name: 'かけざんハンマー', exact: true })).toBeVisible();
+  await expect(panel.locator('.top')).toContainText('これからおぼえる技');
+  await expectStats(1, 120, 88);
+  for (const [level, power, accuracy] of [
+    [2, 140, 92],
+    [3, 160, 96],
+    [4, 180, 100],
+  ]) {
+    await levels.getByRole('button', { name: 'Lv.' + level, exact: true }).tap();
+    await expectStats(level, power, accuracy);
+    await expect(panel.locator('.stage-detail h3')).toContainText('Lv.' + level);
+    if (level === 3) await expect(panel.locator('.growth-unit')).toContainText(['計算のきまり']);
+  }
+  await expect(panel.locator('.growth-unit')).toHaveCount(2);
+  await expect(panel.getByRole('button', { name: /小数×整数/ })).toBeVisible();
+  await expect(panel.getByRole('button', { name: /小数×小数/ })).toBeVisible();
+  await expect(hammer).toHaveAttribute('data-owned', 'false');
+  await page.screenshot({ path: info.outputPath('hammer-preview-lv4-landscape.png') });
+  await close.tap();
+  await hammer.tap();
+  await expectStats(1, 120, 88);
+
+  await page.goto(atlasPath + '?skill=sk-math-3-03');
+  await expect(hammer).toHaveAttribute('data-level', '1');
+  await expectStats(1, 120, 88);
+  await levels.getByRole('button', { name: 'Lv.2', exact: true }).tap();
+  await expectStats(2, 140, 92);
+  await expect(hammer).toHaveAttribute('data-level', '1');
+  await panel.getByRole('button', { name: /×２けたの筆算/ }).tap();
+  await panel.getByRole('button', { name: '最後の1問を満点にした例' }).tap();
+  await expect(panel.locator('.reward').filter({ hasText: 'かけざんハンマー' })).toHaveText([
+    'かけざんハンマーが Lv.2 にアップ！',
+  ]);
+  await page.locator('#skills').tap();
+  await hammer.tap();
+  await expect(hammer).toHaveAttribute('data-level', '2');
+  await expectStats(2, 140, 92);
+  await expect(ability).toContainText(/いまの\s*Lv\.2/);
+  await page.screenshot({ path: info.outputPath('hammer-learned-lv2-landscape.png') });
+});
+
 test('スマホのタイトルでセーブ枠をタップして戻れる', async ({ page }, testInfo) => {
   test.setTimeout(90_000);
   await page.goto('/');

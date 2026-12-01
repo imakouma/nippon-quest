@@ -135,6 +135,7 @@ const atlas = Object.fromEntries(
           id: s.id,
           name: stripRuby(s.name),
           grade: s.gradeRange[0],
+          ...(s.gradeRange[1]! > s.gradeRange[0]! && { gradeEnd: s.gradeRange[1] }),
           requires: rule.unlock,
           levels: rule.levels,
           battle: battleProfile(content.skills.get(s.id)!),

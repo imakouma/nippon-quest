@@ -3,6 +3,8 @@
     "heading": "バトルでの効果[こうか]",
     "onLearn": "おぼえたとき Lv.{level}",
     "current": "いまの Lv.{level}",
+    "preview": "Lv.{level} のとき",
+    "levelChoices": "レベルごとの威力[いりょく]と条件[じょうけん]",
     "power": "いりょく",
     "accuracy": "めいちゅう",
     "charge": "{subject}のゲージをためる",

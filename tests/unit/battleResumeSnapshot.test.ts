@@ -10,6 +10,7 @@ import {
   discardBattleResume,
 } from '../../src/core/state/battleResume';
 import { createNewGame } from '../../src/core/state/newGame';
+import { migrate } from '../../src/core/state/migrations';
 import { gameStateSchema } from '../../src/core/state/schema';
 import { content } from './helpers';
 
@@ -40,6 +41,34 @@ async function battleFixture() {
 }
 
 describe('battle resume snapshot', () => {
+  it('旧かけざんハンマーを選んだ直後の戦闘を、統合した技で再開する', async () => {
+    const { game, battle, questionRngState } = await battleFixture();
+    const oldId = 'sk-math-4-multiply',
+      id = 'sk-math-3-03';
+    battle.ally.hero.skills = [oldId, id];
+    const { snapshot } = beginBattleResume(game, {
+      launch: {
+        enemyId: 'aomori-nebutan',
+        level: 2,
+        zone: 'field',
+        encounterId: 'old-battle',
+        encounterSource: { type: 'random' },
+      },
+      battleState: battle,
+      questionSeed: 'question-seed',
+      questionRngState,
+      perfectBySubject: {},
+    });
+    snapshot.phase = {
+      kind: 'resolved-command',
+      command: { kind: 'skill', skillId: oldId, result: { score: 1, timeMs: 300, attempts: 1 } },
+    };
+    game.schemaVersion = 16;
+    game.battle.active = snapshot;
+    const active = migrate(game).state.battle.active!;
+    expect(active.battleState.ally.hero.skills).toEqual([id]);
+    expect(active.phase).toMatchObject({ kind: 'resolved-command', command: { skillId: id } });
+  });
   it('永続sequenceを割り当て、表示履歴を除いたcommand境界を保存する', async () => {
     const { game, battle, questionRngState } = await battleFixture();
 

@@ -975,8 +975,8 @@
     "id": "sk-math-3-03",
     "name": "かけざんハンマー",
     "subject": "sansu",
-    "gradeRange": [3, 3],
-    "power": 155,
+    "gradeRange": [3, 4],
+    "power": 180,
     "element": "mizu",
     "mp": 0,
     "gauge": 2,
@@ -984,7 +984,8 @@
     "effect": "damage",
     "accuracy": 100,
     "attackClass": "science",
-    "questionTags": ["assigned:sk-math-3-03"]
+    "questionTags": ["assigned:sk-math-3-03"],
+    "flavor": "大[おお]きな数[かず]の かけ算[ざん]で こうげき。"
   },
   {
     "id": "sk-math-3-04",

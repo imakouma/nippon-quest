@@ -30,7 +30,7 @@ describe.each([
   { subject: 'eigo', grade: 3, skillId: undefined },
   { subject: 'seikatsu', grade: 1, skillId: undefined },
   { subject: 'sansu', grade: 3, skillId: 'sk-math-3-large-numbers' },
-  { subject: 'sansu', grade: 4, skillId: 'sk-math-4-multiply' },
+  { subject: 'sansu', grade: 4, skillId: 'sk-math-3-03' },
   { subject: 'sansu', grade: 6, skillId: 'sk-math-6-area' },
   { subject: 'rika', grade: 5, skillId: 'sk-rika-g5-measuring' },
   { subject: 'shakai', grade: 5, skillId: 'sk-shakai-g5-transport' },
