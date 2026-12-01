@@ -571,6 +571,8 @@ test('開発者モードはボス・名所を起動せず進行を変更しな�
     )
     .toBe(true);
   await page.getByRole('button', { name: 'あける', exact: true }).click();
+  await expect(page.locator('.nq-cutin')).toBeVisible({ timeout: 30_000 });
+  await page.locator('.nq-cutin').click();
   await expect(page.locator('.nq-dlg')).toBeVisible({ timeout: 30_000 });
   await clickThroughDialogue(page);
   expect(
