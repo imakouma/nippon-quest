@@ -23,6 +23,36 @@ async function openKokugoAtlas(page: Page, state: ReturnType<typeof createNewGam
   return atlas;
 }
 
+test('復習で誤答したあとにノートへ戻り、同じ問題を解き直せる', async ({ page }, info) => {
+  test.setTimeout(90_000);
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.height, height: size.width });
+  const state = createNewGame({ name: 'ハル', grade: 1 });
+  state.progress.counters['story.prologue'] = 1;
+  state.learning.mistakes.push('sansu.g1.tokei.0002');
+  await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
+    times: 1,
+  });
+  await page.goto('/');
+  await seedFirstSaveSlot(page, state);
+  await page.getByRole('menuitem', { name: /つづきから/ }).tap();
+  await page.getByRole('button', { name: /スロット 1/ }).tap();
+  await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
+  await page.locator('.nq-menu-card-mistakes').tap();
+  const start = page.getByRole('button', { name: /やってみる/ });
+  await start.tap();
+  await page
+    .locator('.nq-choice')
+    .filter({ hasText: /^.*6じ 30ぷん$/ })
+    .tap();
+  await page.locator('.nq-review-next').tap();
+  await expect(page.getByText('ときなおす ▶')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('notebook-wrong-answer.png') });
+  await page.getByRole('button', { name: /もどる/ }).tap({ timeout: 4_000 });
+  await start.tap();
+  await expect(page.locator('#nq-question-prompt')).toContainText('とけいを みよう');
+});
+
 test('横画面の国語の技マップが自分の進捗を表示し、必要な単元に戻れる', async ({ page }, info) => {
   test.setTimeout(150_000);
   const size = page.viewportSize()!;

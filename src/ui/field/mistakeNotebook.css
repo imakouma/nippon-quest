@@ -365,13 +365,11 @@
   overflow: auto;
 }
 .nqn-question-actions {
-  position: absolute;
-  bottom: 12px;
-  right: 12px;
   display: flex;
   align-items: center;
   gap: 8px;
-  z-index: 2;
+  margin-left: auto;
+  font-size: 16px;
 }
 @media (prefers-reduced-motion: reduce) {
   .nqn-companion,
