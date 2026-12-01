@@ -199,6 +199,7 @@
   color: #fff;
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-template-rows: max-content minmax(0, 1fr) max-content;
   gap: 4px 24px;
   overflow: auto;
 }
@@ -251,8 +252,8 @@
     #10172a;
 }
 .nq-avatar-preview {
-  width: 216px;
-  height: 288px;
+  width: min(100%, 276.48px);
+  height: auto;
   image-rendering: pixelated;
 }
 .nq-look-controls {
@@ -260,6 +261,11 @@
   gap: 12px;
   min-width: 0;
   color: var(--nq-cream);
+}
+.nq-new-game-look > .nq-look-controls {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
 }
 .nq-step-options {
   display: grid;
@@ -292,6 +298,7 @@
   box-shadow: inset 0 0 0 2px #111525;
 }
 .nq-step-navigation {
+  margin-top: auto;
   justify-content: space-between;
 }
 .nq-step-navigation button {
