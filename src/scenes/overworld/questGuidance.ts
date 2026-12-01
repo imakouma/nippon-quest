@@ -28,7 +28,7 @@ interface GuidanceInput {
 
 /** 実在する入口と進行状態だけを使い、HUD向けの目的と方向を選ぶ。 */
 export function resolveQuestGuidance(input: GuidanceInput): {
-  direction: QuestDirection | 'map';
+  direction: QuestDirection | 'map' | 'none';
   label: string;
   marker?: { x: number; y: number; angle: number };
   target?: [number, number];
