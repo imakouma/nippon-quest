@@ -174,6 +174,7 @@ const encounterSourceSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('island-boss'), islandId: z.string().min(1) }),
   z.object({ type: z.literal('arena'), opponentId: z.string().min(1) }),
   z.object({ type: z.literal('script') }),
+  z.object({ type: z.literal('aomori-first-wild') }),
 ]);
 
 const groundSchema = z.enum(['grass', 'forest', 'mountain', 'beach', 'shore', 'farm']);
@@ -290,7 +291,8 @@ export type PersistedEncounterSource =
   | { type: 'region-boss'; regionId: string }
   | { type: 'island-boss'; islandId: string }
   | { type: 'arena'; opponentId: string }
-  | { type: 'script' };
+  | { type: 'script' }
+  | { type: 'aomori-first-wild' };
 
 interface PersistedBattleLaunchBase {
   enemyId: string;

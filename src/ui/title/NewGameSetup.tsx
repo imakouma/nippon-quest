@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import type { Grade } from '../../questions/contracts';
 import type { NewGameOptions } from '../../core/state/newGame';
 import { UNNAMED_HERO } from '../../core/state/newGame';
 import {
@@ -76,6 +77,7 @@ export function NewGameSetup({
   onCancel: () => void;
   onStart: (options: NewGameOptions) => void;
 }) {
+  const [grade, setGrade] = useState<Grade>(1);
   const [appearance, setAppearance] = useState<Appearance>({
     hair: 0,
     skin: 0,
@@ -85,7 +87,7 @@ export function NewGameSetup({
     eyeColor: 0,
   });
   const dialogRef = useRef<HTMLFormElement>(null);
-  useModalFocus(dialogRef);
+  useModalFocus(dialogRef, 'select');
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -109,7 +111,7 @@ export function NewGameSetup({
 
   const submit = (event: Event) => {
     event.preventDefault();
-    onStart({ name: UNNAMED_HERO, grade: 1, appearance });
+    onStart({ name: UNNAMED_HERO, grade, appearance });
   };
 
   return (
@@ -122,6 +124,23 @@ export function NewGameSetup({
       onSubmit={submit}
     >
       <h2 id="nq-new-game-title">{t('newGame.title')}</h2>
+      <div class="nq-new-game-top">
+        <label>
+          <span>{t('newGame.grade')}</span>
+          <select
+            aria-label={t('newGame.grade')}
+            value={grade}
+            onChange={(event) => setGrade(Number((event.target as HTMLSelectElement).value) as Grade)}
+          >
+            {[1, 2, 3, 4, 5, 6].map((value) => (
+              <option key={value} value={value}>
+                {t('newGame.gradeValue', { n: value })}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
       <section class="nq-new-game-look">
         <h3>{t('newGame.look')}</h3>
         <div class="nq-look-preview">

@@ -1,4 +1,4 @@
-import { HERO_DETAIL, HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet } from '../rendering/heroHighDetail';
+import { HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet } from '../rendering/heroHighDetail';
 /** フィールド・町・ダンジョン・離島をマス移動で調停する Scene。 */
 import Phaser from 'phaser';
 import { isLocalDevelopmentUrl } from '../core/localDevelopment';
@@ -99,7 +99,7 @@ import { t, tOpt } from '../ui/i18n';
 import { createSpeaker } from '../ui/overlay';
 import { stripRuby } from '../ui/ruby';
 import { playSfx } from '../ui/sfx';
-import { HERO_FEET_ORIGIN_Y, heroKey, heroLook, walkFrame, type Dir } from '../rendering/characters';
+import { heroKey, heroLook, walkFrame, type Dir } from '../rendering/characters';
 import { itemIconUrl } from '../rendering/itemIcons';
 import { giveMeisan, meisanEarned } from '../core/progression/meisan';
 import { motifArtUrl } from '../rendering/motifArt';
@@ -147,7 +147,8 @@ import { applyChestReward, chestModel, specialtyChestModel } from './overworld/c
 import { itemKindPresentation, specialtyRewardLines } from './overworld/treasurePresentation';
 import { movementDecision } from './overworld/movementDecision';
 import { locomotionCommandFromDecision } from './overworld/playerLocomotionAdapter';
-import { PlayerLocomotionController } from './overworld/playerLocomotionController';
+import type { PlayerLocomotionController } from './overworld/playerLocomotionController';
+import { createHeroActor } from './overworld/heroActor';
 import { FieldInputController } from './overworld/fieldInput';
 import { attachFieldCamera, type FieldCameraController } from './overworld/fieldCameraController';
 import { FieldContextActions } from './overworld/fieldContextActions';
@@ -176,6 +177,7 @@ import {
   type EncounterSource,
 } from './overworld/encounterLifecycle';
 import { createEncounterResultHandlers } from './overworld/encounterResultHandlers';
+import { aomoriFirstWild, finishAomoriFirstWild } from './overworld/aomoriOpeningBattle';
 import { runCompanionRite, runOpeningSequence } from './overworld/storyFlow';
 import { musubiDamaPurchaseLines } from './overworld/storyScenes';
 import { hasStoryCompanion, storyCompanionId } from '../core/progression/storyCompanion';
@@ -191,6 +193,7 @@ import { presentDialogue } from './overworld/dialogueFlow';
 import { currentMichiruGuideKey, type MichiruGuideKey } from './overworld/michiruGuide';
 import { resolveQuestGuidance } from './overworld/questGuidance';
 import { createMichiruFollower, positionMichiruFollower } from './overworld/michiruFollower';
+import { MichiruGuidanceController } from './overworld/michiruGuidanceController';
 import { fieldPlaceName } from './overworld/placeName';
 import { haruDialogue } from './overworld/haruDialogue';
 import { advanceWanderingNpcs, type WanderingNpc as Npc } from './overworld/npcWander';
@@ -310,6 +313,7 @@ export class OverworldScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Sprite;
   private shadow!: Phaser.GameObjects.Image;
   private michiru!: Phaser.GameObjects.Sprite;
+  private michiruGuide!: MichiruGuidanceController;
   private contactEffects!: PlayerContactEffects;
   private fieldCamera!: FieldCameraController;
   private heroTex = '';
@@ -457,8 +461,10 @@ export class OverworldScene extends Phaser.Scene {
       prepareField: (context) => this.prepareEncounter(context),
       launchBattle: (context) => this.launchEncounter(context),
       restoreField: () => this.restoreEncounter(),
-      applyResult: (context, _result, policy, flow) =>
-        applyEncounterResultPolicy(context, policy, this.encounterResults, flow),
+      applyResult: (context, result, policy, flow) =>
+        context.source.type === 'aomori-first-wild'
+          ? finishAomoriFirstWild(result.outcome, this)
+          : applyEncounterResultPolicy(context, policy, this.encounterResults, flow),
     });
     const persistedEncounters = createPersistedEncounterRuntime(this.encounters, this.registry);
     for (const r of ['hud', 'title', 'fx', 'dialogue', 'travel'] as const) this.root(r);
@@ -629,28 +635,20 @@ export class OverworldScene extends Phaser.Scene {
   }
   private createHero(tx: number, ty: number): void {
     this.heroTex = this.heroSheet();
-    const x = tx * TILE + 8;
-    const y = ty * TILE + 8;
-    this.shadow = this.add
-      .image(x, y + 6, 'fld.shadow')
-      .setAlpha(0.3)
-      .setDepth(1);
-    this.player = this.add
-      .sprite(x, y, this.heroTex, walkFrame(this.facing, 1))
-      .setOrigin(0.5, HERO_FEET_ORIGIN_Y)
-      .setScale(1 / HERO_DETAIL);
-    this.player.setDepth(y);
-    this.playerLocomotion = new PlayerLocomotionController(
-      this.player,
-      this.shadow,
-      TILE,
-      this.facing,
-      { x: tx, y: ty },
-      this.heroTex,
-      (x, y) => elevationAt(this.terrainElevation, x, y),
+    const actor = createHeroActor(this, [tx, ty], this.heroTex, this.facing, (x, y) =>
+      elevationAt(this.terrainElevation, x, y),
     );
+    this.player = actor.player;
+    this.shadow = actor.shadow;
+    this.playerLocomotion = actor.locomotion;
   }
   private createMichiru(): void {
+    this.michiruGuide = new MichiruGuidanceController(
+      this.map.width,
+      this.map.height,
+      (x, y, fromX, fromY) => this.movementDecisionAt([fromX, fromY], [x - fromX, y - fromY]).kind === 'move',
+      (x, y) => elevationAt(this.terrainElevation, x, y),
+    );
     this.michiru = createMichiruFollower(this, this.player, () => {
       void this.openMichiruGuide(this.michiruGuideKey());
     });
@@ -706,7 +704,11 @@ export class OverworldScene extends Phaser.Scene {
     const advancedMovement = this.moving;
     if (advancedMovement) this.applyLocomotion(this.playerLocomotion.advance(delta));
     this.playerLocomotion.present();
-    if (this.michiru?.active) positionMichiruFollower(this.michiru, this.player, this.facing, time);
+    if (this.michiru?.active) {
+      if (this.michiruGuide.viewChanged(this.cameras.main.worldView)) this.renderHud();
+      if (!this.michiruGuide.update(this.michiru, this.playerTile(), delta, time))
+        positionMichiruFollower(this.michiru, this.player, this.facing, time);
+    }
     if (advancedMovement) return;
 
     this.updateWanderingNpcs(time);
@@ -722,26 +724,7 @@ export class OverworldScene extends Phaser.Scene {
       this.standStill();
       return;
     }
-    const decision = movementDecision({
-      from: this.playerTile(),
-      delta: DELTA[dir],
-      inside: (x, y) => this.inside(x, y),
-      indexOf: (x, y) => this.idx(x, y),
-      midBossTile: this.midBoss?.tile ?? null,
-      regionBossAt: (index) => this.regionBosses.get(index),
-      gateAt: (index) => this.regionGates.get(index),
-      gateOpen: (gate) => this.gateOpen(gate),
-      interPrefectureAt: (index) => this.interPrefecture.at(index),
-      interPrefectureOpen: (link) => this.interPrefecture.isOpen(link),
-      areaBossTile: this.areaBoss?.tile ?? null,
-      lastBossTile: this.lastBoss?.tile ?? null,
-      blocked: (x, y) => this.isBlocked(x, y),
-      canTraverse: (fromX, fromY, toX, toY) =>
-        canTraverseElevation(
-          elevationAt(this.terrainElevation, fromX, fromY),
-          elevationAt(this.terrainElevation, toX, toY),
-        ),
-    });
+    const decision = this.movementDecisionAt(this.playerTile(), DELTA[dir]);
     this.game.canvas.dataset.lastMovement = decision.kind;
     const command = locomotionCommandFromDecision(dir, this.playerTile(), decision);
     if (command) {
@@ -869,12 +852,7 @@ export class OverworldScene extends Phaser.Scene {
         frame,
         lastHandledFrame: this.lastInteractionFrame,
       },
-      candidates:
-        this.devAll() && intent === 'interact'
-          ? candidates.filter(
-              (candidate) => candidate.kind === 'npc' && this.npcs.get(Number(candidate.id))?.ferry,
-            )
-          : candidates,
+      candidates,
     });
     if (decision.kind === 'none') return;
     this.lastInteractionFrame = frame;
@@ -2390,15 +2368,15 @@ export class OverworldScene extends Phaser.Scene {
     });
   }
 
-  // ───────────────────────── バトル ─────────────────────────
-
   /** 歩数エンカウント。フィールドでは現在の地面に対応する出現表を使う。 */
   private checkRandomEncounter(suppressed = false): void {
-    // 開発者モード中は移動確認だけに限定し、ランダム戦闘を起こさない。
     if (this.devAll()) return;
     const area = this.currentArea();
     const gs = this.gs();
     if (!area || !gs) return;
+    const firstWild = aomoriFirstWild(this.mapKey, gs);
+    if (firstWild && !suppressed) this.startBattle(firstWild, { type: 'aomori-first-wild' });
+    if (firstWild) return;
     const [x, y] = this.playerTile();
     const backgroundTile = this.map.getTileAt(x, y, true, 'background')?.index;
     const ground = zoneForMap(this.mapKey) === 'field' ? this.groundHere() : null;
@@ -2556,6 +2534,26 @@ export class OverworldScene extends Phaser.Scene {
     }
     const mapName = this.currentArea()?.name ?? this.placeName().title;
     const action = this.player?.active ? this.fieldActions.view(t, this.activateContextAction) : null;
+    const guidance = resolveQuestGuidance({
+      game: this.gs(),
+      content: this.content(),
+      area: this.currentArea(),
+      active: this.player?.active,
+      kind: this.kind(),
+      region: this.currentRegion,
+      bosses: this.regionBosses,
+      gates: this.regionGates,
+      blocked: this.blocked,
+      transitions: this.transitions,
+      locked: (tile) => this.isLocked(tile),
+      areaBoss: this.areaBoss,
+      links: this.interPrefecture.entries(),
+      player: this.player?.active ? this.playerTile() : [0, 0],
+      width: this.map.width,
+    });
+    const target = guidance?.target;
+    const targetVisible =
+      this.michiruGuide?.setViewTarget(target, this.playerTile(), this.cameras.main.worldView) ?? false;
     render(
       h(FieldHud, {
         map: this.regionMiniView(),
@@ -2568,23 +2566,8 @@ export class OverworldScene extends Phaser.Scene {
         touchLayout: this.gs()?.settings.touchLayout,
         onMove: (direction) => this.fieldInput.setTouchDirection(direction),
         action,
-        guidance: resolveQuestGuidance({
-          game: this.gs(),
-          content: this.content(),
-          area: this.currentArea(),
-          active: this.player?.active,
-          kind: this.kind(),
-          region: this.currentRegion,
-          bosses: this.regionBosses,
-          gates: this.regionGates,
-          blocked: this.blocked,
-          transitions: this.transitions,
-          locked: (tile) => this.isLocked(tile),
-          areaBoss: this.areaBoss,
-          links: this.interPrefecture.entries(),
-          player: this.player?.active ? this.playerTile() : [0, 0],
-          width: this.map.width,
-        }),
+        guidance,
+        showDirection: guidance?.direction === 'map' || (!!target && !targetVisible),
         dev: this.devAvailable()
           ? {
               label: t(this.devAll() ? 'field.devOn' : 'field.devLabel'),
@@ -2595,6 +2578,29 @@ export class OverworldScene extends Phaser.Scene {
       }),
       root,
     );
+  }
+
+  private movementDecisionAt(from: [number, number], delta: [number, number]) {
+    return movementDecision({
+      from,
+      delta,
+      inside: (x, y) => this.inside(x, y),
+      indexOf: (x, y) => this.idx(x, y),
+      midBossTile: this.midBoss?.tile ?? null,
+      regionBossAt: (index) => this.regionBosses.get(index),
+      gateAt: (index) => this.regionGates.get(index),
+      gateOpen: (gate) => this.gateOpen(gate),
+      interPrefectureAt: (index) => this.interPrefecture.at(index),
+      interPrefectureOpen: (link) => this.interPrefecture.isOpen(link),
+      areaBossTile: this.areaBoss?.tile ?? null,
+      lastBossTile: this.lastBoss?.tile ?? null,
+      blocked: (x, y) => this.isBlocked(x, y),
+      canTraverse: (fromX, fromY, toX, toY) =>
+        canTraverseElevation(
+          elevationAt(this.terrainElevation, fromX, fromY),
+          elevationAt(this.terrainElevation, toX, toY),
+        ),
+    });
   }
 
   private michiruGuideKey(): MichiruGuideKey {

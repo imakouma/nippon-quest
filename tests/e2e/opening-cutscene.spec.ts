@@ -5,6 +5,7 @@ test('新規ゲームのオープニングが自動進行し、停止・手動�
 }, testInfo) => {
   test.setTimeout(120_000);
   const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
 
   await page.goto('/');
@@ -22,24 +23,10 @@ test('新規ゲームのオープニングが自動進行し、停止・手動�
   }
   await page.screenshot({ path: testInfo.outputPath('journey-setup.png'), fullPage: true });
   await page.getByRole('button', { name: 'はじめる' }).click();
-  await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible({ timeout: 30_000 });
-  await page.keyboard.down('ArrowRight');
-  await page.waitForTimeout(1_000);
-  await page.keyboard.up('ArrowRight');
   const scene = page.getByRole('dialog', { name: 'ものがたりの シーン' });
   await expect(scene).toBeVisible({ timeout: 30_000 });
-  await expect(scene).toContainText(/かぜ|風/);
-  await scene.getByRole('button', { name: 'スキップ' }).click();
-  const namePrompt = page.getByRole('dialog', { name: /ものがたり.*(?:名前|なまえ)/ });
-  await namePrompt.getByRole('textbox', { name: 'なまえ' }).fill('ハル');
-  await namePrompt.getByRole('button', { name: 'これで けってい' }).click();
-
-  await expect(scene).toBeVisible();
-  await expect(scene).toHaveAttribute('data-cutscene-kind', 'opening');
-  await expect(scene.locator('.nq-cutscene-hero-sprite')).toBeVisible();
-  await expect(scene.locator('.nq-cutscene-fairy img')).toHaveAttribute('src', /^data:image\/png/);
-  await expect(scene.locator('.nq-cutscene-character-label')).toHaveCount(0);
-
+  await expect(scene.locator('img.nq-cutscene-illustration')).toBeVisible();
+  await expect(scene).toContainText(/おはよう|読めない|読よめない/);
   const firstIndex = Number(await scene.getAttribute('data-scene-index'));
   await expect
     .poll(async () => Number(await scene.getAttribute('data-scene-index')), { timeout: 20_000 })
@@ -62,12 +49,23 @@ test('新規ゲームのオープニングが自動進行し、停止・手動�
   await page.screenshot({ path: testInfo.outputPath('opening-narrow.png'), fullPage: true });
   await page.setViewportSize({ width: 960, height: 540 });
 
+  await scene.getByRole('button', { name: 'スキップ' }).click();
+  const namePrompt = page.getByRole('dialog', { name: /ものがたり.*(?:名前|なまえ)/ });
+  await namePrompt.getByRole('textbox', { name: 'なまえ' }).fill('ハル');
+  await namePrompt.getByRole('button', { name: 'これで けってい' }).click();
+
+  await expect(scene).toBeVisible();
+  await expect(scene).toHaveAttribute('data-cutscene-kind', 'opening');
+  await expect(scene.locator('.nq-cutscene-hero-sprite')).toBeVisible();
+  await expect(scene.locator('.nq-cutscene-fairy img')).toHaveAttribute('src', /^data:image\/png/);
+  await expect(scene.locator('.nq-cutscene-character-label')).toHaveCount(0);
+
   await page.getByRole('button', { name: 'スキップ' }).click();
   await expect(scene).toHaveCount(0);
   const battleTutorial = page.locator('.nq-dlg');
-  await expect(battleTutorial).toBeVisible();
+  await expect(battleTutorial.locator('.nq-dlg-next')).toBeVisible();
   await battleTutorial.click();
-  await expect(battleTutorial).toContainText('てきに ちかづくと、バトルが はじまるよ');
+  await expect(battleTutorial).toContainText(/わざを.*えらぶと/);
   await page.screenshot({ path: testInfo.outputPath('battle-tutorial.png'), fullPage: true });
   for (let step = 0; step < 12 && (await battleTutorial.isVisible()); step += 1) {
     await battleTutorial.click();
@@ -101,5 +99,19 @@ test('新規ゲームのオープニングが自動進行し、停止・手動�
   await page.getByRole('button', { name: /スロット 1.*Lv/ }).click();
   await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible({ timeout: 30_000 });
   await expect(battleTutorial).toHaveCount(0);
+  await expect(page.locator('#game-root canvas')).toHaveAttribute('data-input-ready', 'true');
+  await page.keyboard.down('ArrowRight');
+  await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 20_000 });
+  await page.keyboard.up('ArrowRight');
+  await expect(page.locator('.nq-box-text')).toContainText('リンゴロン');
+  await page.locator('.nq-box').click();
+  await expect(page.locator('.nq-cmd[data-cmd="skill"]')).toBeVisible();
+  await expect(page.locator('.nq-cmd[data-cmd="swap"]')).toBeDisabled();
+  await expect(page.locator('.nq-cmd[data-cmd="recruit"]')).toHaveCount(0);
+  await expect(page.locator('.nq-cmd[data-cmd="flee"]')).toBeDisabled();
+  await page.screenshot({ path: testInfo.outputPath('aomori-first-battle.png'), fullPage: true });
+  await page.locator('.nq-cmd[data-cmd="skill"]').click();
+  await page.locator('[data-skill]:not(.nq-opt-off)').first().click();
+  await expect(page.locator('.nq-bq')).toBeVisible({ timeout: 20_000 });
   expect(errors.filter((error) => !error.includes('favicon'))).toEqual([]);
 });

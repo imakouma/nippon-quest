@@ -147,7 +147,7 @@ describe('kanji-trace renderer', () => {
     document.body.replaceChildren();
   });
 
-  function mount(payload: unknown, signal?: AbortSignal) {
+  function mount(payload: unknown, signal?: AbortSignal, timeLimitMs = 60_000) {
     const container = document.createElement('div');
     document.body.append(container);
     let result!: Promise<QuestionResult>;
@@ -165,12 +165,33 @@ describe('kanji-trace renderer', () => {
         grade: 1,
         assets: { image: (path) => path, audio: (path) => path },
         speak: () => undefined,
-        timeLimitMs: 60_000,
+        timeLimitMs,
         signal,
       });
     });
     return { container, result };
   }
+
+  it('画数が多い書き取りは表示と時間切れを延長し、読み問題と無制限は変更しない', async () => {
+    const trace = mount({ kanji: '見', reading: 'みる' }, undefined, 20_000);
+    expect(trace.container.querySelector('[role=progressbar]')?.getAttribute('aria-valuemax')).toBe('22');
+    act(() => vi.advanceTimersByTime(20_500));
+    expect(trace.container.querySelector('canvas')).not.toBeNull();
+    act(() => vi.advanceTimersByTime(2_500));
+    expect((await trace.result).timedOut).toBe(true);
+    const reading = mount(
+      { mode: 'reading', kanji: '見', reading: 'みる', choices: ['みる', 'きく'], answer: 'みる' },
+      undefined,
+      20_000,
+    );
+    expect(reading.container.querySelector('[role=progressbar]')?.getAttribute('aria-valuemax')).toBe('20');
+    const many = mount({ kanji: '音', reading: 'おと' }, undefined, 20_000);
+    expect(many.container.querySelector('[role=progressbar]')?.getAttribute('aria-valuemax')).toBe('26');
+    const longer = mount({ kanji: '音', reading: 'おと' }, undefined, 60_000);
+    expect(longer.container.querySelector('[role=progressbar]')?.getAttribute('aria-valuemax')).toBe('60');
+    const unlimited = mount({ kanji: '見', reading: 'みる' }, undefined, 0);
+    expect(unlimited.container.querySelector('[role=progressbar]')).toBeNull();
+  });
 
   it('supports touch pointer drawing, clear, submission, and RubyText hints', async () => {
     const { container, result } = mount({

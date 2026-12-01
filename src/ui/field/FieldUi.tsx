@@ -29,10 +29,12 @@ export interface FieldHudProps {
   /** Scene が一度だけ解決した、キーボード操作と共通のアクション。 */
   action?: ContextActionView | null;
   guidance?: {
-    direction: 'up' | 'upRight' | 'right' | 'downRight' | 'down' | 'downLeft' | 'left' | 'upLeft' | 'map';
+    direction:
+      'up' | 'upRight' | 'right' | 'downRight' | 'down' | 'downLeft' | 'left' | 'upLeft' | 'map' | 'none';
     label: string;
     marker?: { x: number; y: number; angle: number };
   } | null;
+  showDirection?: boolean;
   /** 開発者モード（ぜんぶの 場所へ ワープ）。ローカル開発環境だけボタンを出す */
   dev?: { label: string; on: boolean; onToggle: () => void };
 }
@@ -49,6 +51,7 @@ export function FieldHud({
   touchLayout,
   action = null,
   guidance = null,
+  showDirection = false,
   dev,
 }: FieldHudProps) {
   return (
@@ -102,34 +105,27 @@ export function FieldHud({
         </button>
         {/* にほんちずは 左上の地図（ひらいた地図の「にほんちず」ボタン）から */}
       </div>
-      {guidance && (
+      {guidance && showDirection && guidance.direction !== 'none' && (
         <div
           class={`nq-quest-direction nq-quest-direction-${guidance.direction}`}
           aria-hidden="true"
           style={
-            guidance.marker
-              ? {
-                  left: `${guidance.marker.x}px`,
-                  top: `${guidance.marker.y}px`,
-                  transform: 'translate(-50%, -50%)',
-                }
-              : undefined
+            guidance.marker ? { left: `${guidance.marker.x}px`, top: `${guidance.marker.y}px` } : undefined
           }
         >
           <span
             class="nq-quest-face"
-            aria-hidden="true"
             style={{
               backgroundImage: `url(${import.meta.env.BASE_URL}assets/sprites/animations/batch-01/michiru-v1.png)`,
             }}
           />
-          <span
+          <svg
             class="nq-quest-arrow"
-            aria-hidden="true"
-            style={guidance.marker ? { transform: `rotate(${guidance.marker.angle}deg)` } : undefined}
+            viewBox="0 0 24 36"
+            style={{ transform: `rotate(${guidance.marker?.angle ?? -90}deg)` }}
           >
-            {guidance.direction === 'map' ? '◀' : '▲'}
-          </span>
+            <path d="M12 2 22 14H16V34H8V14H2Z" />
+          </svg>
         </div>
       )}
       <ContextActionButton action={action} />
