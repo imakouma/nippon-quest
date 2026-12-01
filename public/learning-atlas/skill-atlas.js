@@ -19,10 +19,15 @@
 .sa-skill b,.sa-skill small{display:block}.sa-skill small{font-size:10px;line-height:1.25;font-weight:600;color:#56665b;margin-top:2px}
 .sa-skill[data-owned=true]{padding-block:2px}
 .sa-skill[data-owned=true] small{color:#e0f0df;font-size:12px;line-height:15px;font-weight:750;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.sa-skill[data-charge=true]{border-inline-start:4px solid #7855a4}
+.sa-skill[data-charge=true][data-owned=true]{border-inline-start-color:#c7a8f4}
+.sa-skill[data-charge=true] small{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.sa-charge-label{display:inline-block;flex:none;padding:0 4px;border-radius:4px;background:#e8d9fa;color:#43246c;font-size:10px;line-height:14px;font-weight:800;white-space:nowrap}
 .sa-level-soon{background:#ffe7a3;color:#513805;padding:0 5px;border-radius:4px;font-size:11px;font-weight:800}
 .sa-label::before{content:"";display:inline-block;width:.85em;height:.85em;margin-right:.45em;border-radius:3px;background:#235a49;vertical-align:-.05em}
 .sa-grade{position:absolute;font-weight:900;color:#526957;font-size:12px;border-radius:10px;background:#eef1dd;padding:2px 8px}
 .sa-key{margin:0;padding:3px 10px;background:#f7f6e9;font:600 11px/1.2 system-ui,sans-serif;color:#5d685b;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}.sa-key span{display:inline-flex;align-items:center;gap:4px}.sa-key span::before{content:"";width:17px;border-top:2px solid #71917f}.sa-key .sa-question-key::before{border-top-style:dashed}
+.sa-key .sa-charge-label::before{content:none}
 .sa button:focus-visible{outline:3px solid #b77a29;outline-offset:2px}
 `;
   document.head.append(css);
@@ -543,6 +548,9 @@
       questionKey.textContent = labels.linkQuestion;
       key.append(questionKey);
     }
+    const chargeKey = el('span', 'sa-charge-label');
+    chargeKey.textContent = labels.chargeSkill;
+    key.append(chargeKey);
     const solved = options.solved || (() => 0);
     const have = options.owns || ((s) => s.requires.every((u) => solved(u) >= D.units[u].count));
     const list = D.skills.map((skill, i) => ({
@@ -564,8 +572,7 @@
     }
     const graph = layoutSkills(list);
     let focus = list.find((s) => s.skill === options.lastSkillObject) || list[0];
-    let mode = 'near',
-      grade = 0,
+    let grade = 0,
       snapshot = '',
       camera = null;
     function point(x, y) {
@@ -666,25 +673,15 @@
       true,
     );
     const summary = el('span', 'sa-label'),
-      near = el('button', ''),
       all = el('button', ''),
       select = el('select', '');
-    near.textContent = 'このあたり';
     all.textContent = '全体';
     select.setAttribute('aria-label', '技の学年');
     select.add(new Option('全学年', '0'));
     for (const g of [...new Set(list.map((it) => it.grade))].sort((a, b) => a - b))
       select.add(new Option(g + '年', g));
-    bar.append(summary, near, all, select);
-    near.onclick = () => {
-      mode = 'near';
-      grade = 0;
-      select.value = '0';
-      camera = null;
-      draw();
-    };
+    bar.append(summary, all, select);
     all.onclick = () => {
-      mode = 'all';
       grade = 0;
       select.value = '0';
       camera = null;
@@ -692,14 +689,11 @@
     };
     select.onchange = () => {
       grade = Number(select.value);
-      mode = 'all';
       camera = null;
       draw();
     };
     function draw() {
       if (!view.clientWidth || !view.clientHeight) return;
-      near.setAttribute('aria-pressed', mode === 'near');
-      all.setAttribute('aria-pressed', mode === 'all');
       const previous = camera
         ? {
             center: point(view.clientWidth / 2, view.clientHeight / 2),
@@ -772,11 +766,15 @@
       markFocusLinks();
       pos.forEach(({ x, y }, it) => {
         const a = el('button', 'sa-skill' + (it === focus ? ' sa-focus' : ''));
+        const charge = it.skill.battle.costGauge > 0;
+        const kind = charge ? labels.chargeSkill : labels.normalSkill;
+        a.dataset.charge = String(charge);
         a.dataset.owned = String(it.owned);
         a.dataset.skillId = it.skill.id;
         a.dataset.x = graph.pos.get(it).x;
         a.dataset.y = graph.pos.get(it).y;
-        a.title = it.grade + '年　' + it.skill.name;
+        a.title = it.grade + '年　' + it.skill.name + '　' + kind;
+        a.setAttribute('aria-description', kind);
         a.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px';
         a.innerHTML = glyph(it.owned);
         const wrap = el('span', ''),
@@ -805,6 +803,12 @@
             );
           }
         }
+        if (charge) {
+          const badge = el('span', 'sa-charge-label');
+          badge.textContent = labels.chargeSkill;
+          badge.setAttribute('aria-hidden', 'true');
+          sub.prepend(badge);
+        }
         wrap.append(title, sub);
         a.append(wrap);
         a.onclick = () => {
@@ -824,41 +828,9 @@
       view.replaceChildren(stage);
       const min = Math.min(1, width / areaW, height / areaH);
       camera = { area, stage, min, w: areaW, h: areaH, z: 1, ox: 0, oy: 0 };
-      const nearby = [focus, ...focus.parents];
-      if (!focus.parents.length) nearby.push(...focus.children);
-      const cluster = nearby.filter((it) => pos.has(it)).map((it) => pos.get(it));
-      const mid = cluster.length
-        ? {
-            x: (Math.min(...cluster.map((p) => p.x)) + Math.max(...cluster.map((p) => p.x)) + w) / 2,
-            y: (Math.min(...cluster.map((p) => p.y)) + Math.max(...cluster.map((p) => p.y)) + h) / 2,
-          }
-        : { x: areaW / 2, y: areaH / 2 };
-      const neighborhoodScale = cluster.length
-        ? Math.min(
-            1,
-            width / (Math.max(...cluster.map((p) => p.x)) - Math.min(...cluster.map((p) => p.x)) + w + 14),
-            height / (Math.max(...cluster.map((p) => p.y)) - Math.min(...cluster.map((p) => p.y)) + h + 14),
-          )
-        : 1;
-      const startScale = previous
-        ? previous.fit
-          ? min
-          : previous.z
-        : mode === 'all'
-          ? min
-          : Math.max(0.82, neighborhoodScale);
-      const initial = mode === 'near' ? mid : { x: areaW / 2, y: areaH / 2 };
-      if (mode === 'near' && !previous && pos.has(focus)) {
-        // A wide branch may not fit at a readable scale. Keep the selected card fully in view.
-        const selected = pos.get(focus);
-        const marginX = Math.max(0, (width / startScale - w) / 2 - 6);
-        const marginY = Math.max(0, (height / startScale - h) / 2 - 6);
-        const x = selected.x + w / 2;
-        const y = selected.y + h / 2;
-        initial.x = Math.max(x - marginX, Math.min(x + marginX, initial.x));
-        initial.y = Math.max(y - marginY, Math.min(y + marginY, initial.y));
-      }
-      scale(startScale, width / 2, height / 2, previous?.center || initial);
+      const startScale = previous && !previous.fit ? previous.z : min;
+      const center = previous?.center ?? { x: areaW / 2, y: areaH / 2 };
+      scale(startScale, width / 2, height / 2, center);
     }
     const observer = new ResizeObserver(() => {
       if (!root.isConnected) return;
