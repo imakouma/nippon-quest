@@ -557,12 +557,7 @@ test('開発者モードはボス・名所を起動せず進行を変更しな�
     };
     return { chestsOpened: [...state.progress.chestsOpened], inventory: { ...state.inventory } };
   });
-  await page.evaluate(() => {
-    const game = (window as unknown as { __nq: BrowserGame }).__nq;
-    (
-      game.scene.getScene('Overworld') as unknown as { routeFieldInteraction(intent: 'interact'): void }
-    ).routeFieldInteraction('interact');
-  });
+  await page.getByRole('button', { name: 'あける', exact: true }).click();
   await expect(page.locator('.nq-dlg')).toBeVisible({ timeout: 30_000 });
   await clickThroughDialogue(page);
   expect(
