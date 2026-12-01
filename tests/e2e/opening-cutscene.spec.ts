@@ -19,7 +19,6 @@ test('新規ゲームのオープニングが自動進行し、停止・手動�
     expect(labelRight).toBeLessThanOrEqual(pickerLeft);
   }
   await page.screenshot({ path: testInfo.outputPath('journey-setup.png'), fullPage: true });
-  await page.getByRole('combobox', { name: /がくねん/ }).selectOption('1');
   await page.getByRole('button', { name: 'はじめる' }).click();
   await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible({ timeout: 30_000 });
   await page.keyboard.down('ArrowRight');

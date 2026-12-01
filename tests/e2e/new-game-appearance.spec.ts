@@ -9,7 +9,7 @@ test('旅立ち前に見た目を選び、物語の中で名前を決められ�
   const avatar = setup.getByRole('img', { name: 'しゅじんこうの みため' });
   await expect(avatar).toBeVisible();
   const start = setup.getByRole('button', { name: 'はじめる' });
-  await expect(setup.getByRole('combobox', { name: /がくねん/ })).toHaveValue('1');
+  await expect(setup.getByRole('combobox', { name: /がくねん/ })).toHaveCount(0);
   await expect(start).toBeEnabled();
   await expect(setup.getByText('えらんでね')).toHaveCount(0);
   for (const label of ['かみ 2', 'はだ 2', 'ふく 2', 'かみがた 2', 'め 2']) {

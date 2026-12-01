@@ -20,7 +20,6 @@ test('旅の準備は見た目が重ならず、名前は物語の中で決め�
   }
   await page.screenshot({ path: testInfo.outputPath('journey-setup.png') });
 
-  await page.getByRole('combobox', { name: /がくねん/ }).selectOption('1');
   await page.getByRole('button', { name: 'はじめる' }).click();
   const prelude = page.getByRole('dialog', { name: 'ものがたりの シーン' });
   await expect(prelude).toBeVisible({ timeout: 30_000 });
