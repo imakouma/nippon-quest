@@ -346,3 +346,25 @@ describe('battle resume snapshot', () => {
     });
   });
 });
+
+it('技ごとのMPは中断戦闘と通常セーブで失われない', async () => {
+  const { game, battle, questionRngState } = await battleFixture();
+  game.player.skillMp = { 'sk-kazoe-giri': 3 };
+  battle.ally.hero.skillMp = { 'sk-kazoe-giri': 2 };
+  const { state } = beginBattleResume(game, {
+    launch: {
+      enemyId: 'aomori-nebutan',
+      level: 2,
+      zone: 'field',
+      encounterId: 'skill-mp',
+      encounterSource: { type: 'random' },
+    },
+    battleState: battle,
+    questionSeed: 'question-seed',
+    questionRngState,
+    perfectBySubject: {},
+  });
+  const restored = gameStateSchema.parse(JSON.parse(JSON.stringify(state)));
+  expect(restored.player.skillMp).toEqual({ 'sk-kazoe-giri': 3 });
+  expect(restored.battle.active?.battleState.ally.hero.skillMp).toEqual({ 'sk-kazoe-giri': 2 });
+});

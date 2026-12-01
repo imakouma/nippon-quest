@@ -534,3 +534,20 @@ describe('主人公の技編成', () => {
     expect(hero.skillLoadoutActive).toBe(true);
   });
 });
+
+it('戦闘後は主人公と仲間の技MPを個別に持ち越し、敗北時は回復する', () => {
+  const game = newGame();
+  const uid = game.party.owned[0]!.uid;
+  const result = summary({
+    heroSkillMp: { 'sk-kazoe-giri': 2 },
+    monsterSkillMp: { [uid]: { 'sk-hinoko': 1 } },
+  });
+  const saved = applyBattleResult(game, result, { defeatGoldLossRate: 0.1 }).state;
+  expect(saved.player.skillMp).toEqual({ 'sk-kazoe-giri': 2 });
+  expect(saved.party.owned[0]!.skillMp).toEqual({ 'sk-hinoko': 1 });
+  const restored = applyBattleResult(saved, summary({ outcome: 'defeat' }), {
+    defeatGoldLossRate: 0.1,
+  }).state;
+  expect(restored.player.skillMp).toEqual({});
+  expect(restored.party.owned[0]!.skillMp).toEqual({});
+});

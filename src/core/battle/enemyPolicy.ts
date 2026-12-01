@@ -1,3 +1,4 @@
+import { remainingSkillMp } from './skillMp';
 import type { Skill } from '../content/schemas';
 import type { Rng } from '../rng';
 
@@ -17,6 +18,7 @@ export interface EnemyDecisionContext {
   hp: number;
   maxHp: number;
   mp: number;
+  skillMp?: Readonly<Record<string, number>>;
   skills: readonly Pick<Skill, 'id' | 'effect' | 'mp'>[];
 }
 
@@ -40,7 +42,7 @@ export function selectEnemyIntent(
 ): EnemyIntent {
   // 標準戦術のリプレイ互換のため、低HP回復を選ぶ場合も先に1回消費する。
   const roll = rng.next();
-  const usable = context.skills.filter((skill) => context.mp >= skill.mp);
+  const usable = context.skills.filter((skill) => remainingSkillMp(context.skillMp, skill.id) > 0);
   const heal = usable.find((skill) => skill.effect === 'heal');
   const hpRatio = context.hp / Math.max(1, context.maxHp);
   if (policy.lowHp.action === 'prefer-heal' && hpRatio <= policy.lowHp.threshold && heal) {

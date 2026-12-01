@@ -1,3 +1,4 @@
+import { consumeSkillMp, remainingSkillMp } from './skillMp';
 import { aimedBossAttack } from './bossTargeting';
 import type { Element, Skill, Subject } from '../content/schemas';
 import type { Rng } from '../rng';
@@ -233,13 +234,13 @@ export function resolveEnemyTurn(
   const intent = aimed
     ? { kind: 'attack' as const }
     : selectEnemyIntent(
-        { hp: enemy.hp, maxHp: enemy.stats.hp, mp: enemy.mp, skills },
+        { hp: enemy.hp, maxHp: enemy.stats.hp, mp: enemy.mp, skillMp: enemy.skillMp, skills },
         state.ruleset.enemyTactics,
         rng,
       );
   if (intent.kind === 'heal') {
     const healSkill = def.skills.get(intent.skillId)!;
-    enemy.mp -= healSkill.mp;
+    consumeSkillMp((enemy.skillMp ??= {}), healSkill.id);
     const before = enemy.hp;
     events.push({
       t: 'act',
@@ -262,7 +263,7 @@ export function resolveEnemyTurn(
 
   if (intent.kind === 'skill') {
     const skill = def.skills.get(intent.skillId)!;
-    enemy.mp -= skill.mp;
+    consumeSkillMp((enemy.skillMp ??= {}), skill.id);
     events.push({
       t: 'act',
       ...action,
@@ -331,7 +332,20 @@ export function resolveCompanionAction(
   const companion = state.companion;
   const monster = companion && state.ally.monsters.find((candidate) => candidate.id === companion.id);
   if (!companion || !monster || monster.hp <= 0) return;
-  const skill = (companion.activeSkill && def.skills.get(companion.activeSkill)) || null;
+  const skill = monster.skills
+    .map((id) => def.skills.get(id))
+    .filter(
+      (candidate): candidate is Skill =>
+        !!candidate &&
+        candidate.effect === 'damage' &&
+        candidate.costGauge === 0 &&
+        remainingSkillMp(monster.skillMp, candidate.id) > 0,
+    )
+    .reduce<Skill | null>(
+      (best, candidate) => (!best || candidate.power > best.power ? candidate : best),
+      null,
+    );
+  if (skill) consumeSkillMp((monster.skillMp ??= {}), skill.id);
   events.push({
     t: 'act',
     ...action,

@@ -1,3 +1,4 @@
+import { hasSpentSkillMp, remainingSkillMp } from './skillMp';
 import { aimedBossAttack } from './bossTargeting';
 import type { Item, Monster, Settings, Skill, Subject } from '../content/schemas';
 import { canUseMusubiDama } from './musubiDama';
@@ -34,6 +35,7 @@ export type BattleCommandBlockReason =
   | 'skill-unavailable'
   | 'question-unavailable'
   | 'insufficient-gauge'
+  | 'insufficient-skill-mp'
   | 'unknown-item'
   | 'item-not-owned'
   | 'item-unusable'
@@ -121,6 +123,13 @@ export function weakestAlly(state: BattleState): BattleCommandTarget {
 
 function battleItemTarget(state: BattleState, item: Item): BattleCommandTarget {
   const hero = state.ally.hero;
+  if (item.use?.mp && !item.use.heal) {
+    if (hasSpentSkillMp(hero.skillMp) || hero.mp < hero.stats.mp)
+      return { side: 'ally', combatantId: hero.id };
+    const front = frontAlly(state);
+    if (front !== hero && (hasSpentSkillMp(front.skillMp) || front.mp < front.stats.mp))
+      return { side: 'ally', combatantId: front.id, monsterIndex: state.ally.activeMonsterIndex };
+  }
   if (item.use?.heal && hero.hp < hero.stats.hp && aimedBossAttack(state)) {
     return { side: 'ally', combatantId: hero.id };
   }
@@ -131,7 +140,10 @@ export function canUseBattleItem(state: BattleState, item: Item): boolean {
   if (item.kind !== 'consumable' || !item.use) return false;
   if (item.use.recruit) return true;
   const target = combatantForTarget(state, battleItemTarget(state, item));
-  return (!!item.use.heal && target.hp < target.stats.hp) || (!!item.use.mp && target.mp < target.stats.mp);
+  return (
+    (!!item.use.heal && target.hp < target.stats.hp) ||
+    (!!item.use.mp && (target.mp < target.stats.mp || hasSpentSkillMp(target.skillMp)))
+  );
 }
 
 export function battleSkills(
@@ -252,6 +264,7 @@ export function evaluateBattleCommand(
       if (context.questionSkillKeys && !context.questionSkillKeys.has(`${actorId}:${ref.skillId}`)) {
         return denied('question-unavailable');
       }
+      if (remainingSkillMp(actor.skillMp, skill.id) === 0) return denied('insufficient-skill-mp');
       if (!canAfford(state, skill)) return denied('insufficient-gauge');
       return allowed(
         actorId,

@@ -1,3 +1,4 @@
+import { consumeSkillMp, restoreSkillMp } from './skillMp';
 import { aimedBossAttack } from './bossTargeting';
 /**
  * バトルエンジン本体（ターン制。GDD §4）。純粋関数だけ。Phaser も DOM も知らない。
@@ -183,6 +184,7 @@ function useSkill(
   const base = def.skills.get(command.skillId)!;
   const sk = actorId === s.ally.hero.id ? (def.heroSkill?.(base) ?? base) : base;
   const actor = actorId === s.ally.hero.id ? s.ally.hero : s.ally.monsters.find((m) => m.id === actorId)!;
+  if (!consumeSkillMp((actor.skillMp ??= {}), sk.id)) return;
   const p = s.player;
   const st = def.settings;
 
@@ -336,7 +338,10 @@ function heroCommand(
         target.hp = Math.min(target.stats.hp, target.hp + it.use.heal);
         ev.push({ t: 'heal', ...action, side: 'ally', targetId: target.id, amount: target.hp - before });
       }
-      if (it.use?.mp) target.mp = Math.min(target.stats.mp, target.mp + it.use.mp);
+      if (it.use?.mp) {
+        target.mp = Math.min(target.stats.mp, target.mp + it.use.mp);
+        restoreSkillMp(target.skillMp, it.use.mp);
+      }
       return;
     }
     case 'swap': {
