@@ -481,7 +481,6 @@ test('新規青森の紙芝居をタップで送り、リンゴロン戦で技�
   await page.goto('/');
   await page.getByRole('menuitem', { name: /はじめから/ }).tap();
   await page.getByRole('button', { name: /スロット 1/ }).tap();
-  await page.getByRole('combobox', { name: /がくねん/ }).selectOption('1');
 
   const start = page.getByRole('button', { name: 'はじめる' });
   await start.tap();
