@@ -98,7 +98,7 @@ for (const viewport of [
       battle.askSkill = async () => ({ score: 0.6, timeMs: 1000, attempts: 1 });
       const skill = battle.content.skills.get(battle.state.ally.hero.skills[0]!)!;
       // This test measures KO rendering; max training keeps the attack guaranteed to hit.
-      battle.gs.progress.counters[`math-training:${skill.id}`] = 8;
+      battle.gs.progress.counters[`math-level:${skill.id}`] = 4;
       window.__koRun = battle
         .runIntent({ kind: 'skill', entry: { actorId: battle.state.ally.hero.id, skill } })
         .then(() => ({

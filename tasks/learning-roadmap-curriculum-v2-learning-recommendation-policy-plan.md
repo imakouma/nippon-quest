@@ -4,7 +4,7 @@
 
 - Capability module: `learning-recommendation-policy`
 - Phase: 2 — implementation planning only
-- Approved specification: `SPEC-learning-recommendation-policy.md`
+- Approved specification: `docs/specs/SPEC-learning-recommendation-policy.md`
 - Capability map: `CAPABILITY_MAP-learning-roadmap-curriculum-v2.md`
 - Baseline branch: `codex/lr-v2-recommendation-policy`
 - Required upstream module: `unit-progress-normalization`

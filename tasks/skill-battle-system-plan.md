@@ -1,6 +1,6 @@
 # 技の命中率・追加効果 実装計画
 
-基点: 統合ブランチ `codex/publish-problem-review-20261116` の 6b47e4a4535028e997016e59f6a98195b0925da7。仕様: `SPEC-skill-accuracy-effects.md`。
+基点: 統合ブランチ `codex/publish-problem-review-20261116` の 6b47e4a4535028e997016e59f6a98195b0925da7。仕様: `docs/specs/SPEC-skill-accuracy-effects.md`。
 
 ## 変更理由と影響
 

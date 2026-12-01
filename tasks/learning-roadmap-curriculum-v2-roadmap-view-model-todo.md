@@ -3,7 +3,7 @@
 ## Status
 
 - Capability module: `roadmap-view-model`
-- Approved specification: `SPEC-roadmap-view-model.md`
+- Approved specification: `docs/specs/SPEC-roadmap-view-model.md`
 - Approved implementation plan: `tasks/learning-roadmap-curriculum-v2-roadmap-view-model-plan.md`
 - Task-list phase: 3 — implementation task decomposition only
 - Implementation status: not started
@@ -15,7 +15,7 @@
 
 Task 1 は、次のすべてを満たすまで開始しない。
 
-- [ ] 人間承認済みの `SPEC-roadmap-view-model.md` と専用planが、実装開始時の基点に存在する。
+- [ ] 人間承認済みの `docs/specs/SPEC-roadmap-view-model.md` と専用planが、実装開始時の基点に存在する。
 - [ ] 統合担当が Wave 1 `unit-progress-normalization` の実装コミットを統合し、`canonicalUnitId` と `aggregateUnitMastery` の公開契約および専用focused testsがGREENである。
 - [ ] 統合担当が Wave 2 `learning-recommendation-policy` の実装コミットを統合し、`LearningRecommendationReason`、`CompletedLearningPlanReason`、`LearningPlanItem` と今日プラン生成の専用focused testsがGREENである。
 - [ ] 統合担当が Wave 2 `roadmap-relation-projection` の実装コミットを統合し、`RoadmapRelationProjection`、`projectRoadmapRelations` と専用focused testsがGREENである。

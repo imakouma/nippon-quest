@@ -5,7 +5,7 @@
 - Module: `child-roadmap-experience`
 - Phase: 3 / Task breakdown
 - Task-list base commit: `1e0065daba4a62682916db68435365f404ec23ef`
-- Approved specification: `SPEC-child-roadmap-experience.md`
+- Approved specification: `docs/specs/SPEC-child-roadmap-experience.md`
 - Approved plan: `tasks/learning-roadmap-curriculum-v2-child-roadmap-experience-plan.md`
 - Execution order: Task 1 through Task 7 is sequential. Do not parallelize tasks that edit the same UI/test files.
 - Task size: each task is one focused session and touches no more than five files.

@@ -170,7 +170,7 @@ const rewarded = state.learning.masteredRewardUnits.some(
 
 ### Commands
 
-- Phase 1 document check: `pnpm exec prettier --check SPEC-unit-progress-normalization.md`
+- Phase 1 document check: `pnpm exec prettier --check docs/specs/SPEC-unit-progress-normalization.md`
 - Phase 1 whitespace check: `git diff --check`
 - RED/GREEN focused tests: `pnpm vitest run tests/unit/unitProgress.test.ts tests/unit/learningRewards.test.ts`
 - Related verification: `pnpm test:related src/core/learning/unitAliases.ts src/core/learning/unitProgress.ts src/core/learning/learningRewards.ts tests/unit/unitProgress.test.ts tests/unit/learningRewards.test.ts`

@@ -3,7 +3,7 @@
 ## Status
 
 - Capability module: `roadmap-view-model`
-- Approved specification: `SPEC-roadmap-view-model.md`
+- Approved specification: `docs/specs/SPEC-roadmap-view-model.md`
 - Capability map: `CAPABILITY_MAP-learning-roadmap-curriculum-v2.md`
 - Planning base: `codex/lr-v2-view-model` at `279c706ff2f425f7cef431c4858b7337d5a87206`
 - Phase: 2 — technical implementation plan only

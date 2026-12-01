@@ -121,9 +121,7 @@ export function computeDamage(input: DamageInput): DamageOutput {
   const elementMult = elementMultiplier(element, defender.element, elements);
   const sameElementMult =
     input.allyMonster && skill && element !== 'none' && element === attacker.element ? 1.5 : 1;
-  const weaknessHit =
-    defender.weaknessRevealed && defender.weakness !== undefined && defender.weakness === element;
-  const weakMult = weaknessHit ? settings.weaknessMultiplier : 1;
+  const weaknessHit = false;
   const setBoost = attacker.elementBoost?.[element] ?? 1;
   const resistance = defender.elementResists?.includes(element) ? settings.equipmentElementResistance : 1;
 
@@ -139,7 +137,6 @@ export function computeDamage(input: DamageInput): DamageOutput {
         comboMult *
         elementMult *
         sameElementMult *
-        weakMult *
         setBoost *
         resistance *
         critMult *

@@ -1,6 +1,6 @@
 # 問題フォルダ整理・復元: 実装計画
 
-承認済みの `SPEC-folder-organization.md` と `SPEC-folder-recovery.md` を対象とする。問題ファイルは移動・削除せず、開発画面のフォルダ構成だけを保存する。フォルダ削除は復元が動く状態になるまで公開しない。
+承認済みの `docs/specs/SPEC-folder-organization.md` と `docs/specs/SPEC-folder-recovery.md` を対象とする。問題ファイルは移動・削除せず、開発画面のフォルダ構成だけを保存する。フォルダ削除は復元が動く状態になるまで公開しない。
 
 ## 設計と順序
 

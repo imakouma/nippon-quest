@@ -1,7 +1,7 @@
 # 小学1年生の漢字筆記判定
 
 基点: 4129ff35 / branch: codex/kanji-grade1-assessment
-仕様: SPEC-kanji-grade1-assessment.md
+仕様: docs/specs/SPEC-kanji-grade1-assessment.md
 
 - [x] kanji-recognizerの実装・ライセンスを確認し、80字のKanjiVGデータを固定版から取得。依存追加は既存の認識アルゴリズムを利用するため。svg-path-propertiesは生成時だけSVGを座標へ変換するためのdevDependency。
 - [x] 採点の回帰テストを先に作成し、文字識別、画数、筆順、方向、終端の評価を実装。

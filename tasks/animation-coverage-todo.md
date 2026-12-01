@@ -1,6 +1,6 @@
 # Animation coverage checklist
 
-Specification: [`SPEC-animation-coverage.md`](../SPEC-animation-coverage.md)
+Specification: [`docs/specs/SPEC-animation-coverage.md`](../docs/specs/SPEC-animation-coverage.md)
 
 Plan: [`animation-coverage-plan.md`](animation-coverage-plan.md)
 
@@ -58,7 +58,7 @@ Plan: [`animation-coverage-plan.md`](animation-coverage-plan.md)
 
 **Verification:**
 
-- [x] Run `pnpm check:animation-sources -- --source-root /Users/imamurakouma/Documents/ChatGPT/education-2d-RPG`.
+- [x] Run `pnpm check:animation-sources -- --source-root <作業ディレクトリ>`.
 - [x] Run `pnpm check:fast`.
 
 **Dependencies:** Task 2
@@ -97,6 +97,6 @@ Plan: [`animation-coverage-plan.md`](animation-coverage-plan.md)
 
 ## Checkpoint: Module complete
 
-- [x] All `SPEC-animation-coverage.md` success criteria are met.
+- [x] All `docs/specs/SPEC-animation-coverage.md` success criteria are met.
 - [x] Coverage work is committed atomically on `codex/animation-completion`.
 - [x] The next module can consume the committed report.

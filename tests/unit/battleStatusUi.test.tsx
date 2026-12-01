@@ -10,6 +10,7 @@ vi.mock('../../src/ui/PixelIcon', () => ({ PixelIcon: () => null }));
 
 beforeEach(() => {
   setDictionary({
+    elements: { mizu: 'ミズ', hino: 'ヒノ' },
     battle: {
       boss: '強[つよ]い ワスレモノ',
       hp: 'HP',
@@ -45,6 +46,11 @@ describe('EnemyWindow', () => {
 
     expect(normalHost.textContent).toContain('ワスレモノ');
     expect(normalHost.textContent).toContain('Lv 5');
+    expect(normalHost.querySelector('[role=img]')?.getAttribute('aria-label')).toBe('ミズ');
+    expect(normalHost.textContent).not.toContain('ミズ');
+    render(h(EnemyWindow, { e: { ...enemy(false), element: 'hino' } }), normalHost);
+    expect(normalHost.querySelector('[role=img]')?.getAttribute('aria-label')).toBe('ヒノ');
+    render(h(EnemyWindow, { e: enemy(false) }), normalHost);
     expect(normalHost.textContent).toContain('155/155');
     expect(bossHost.innerHTML).toBe(normalHost.innerHTML);
   });

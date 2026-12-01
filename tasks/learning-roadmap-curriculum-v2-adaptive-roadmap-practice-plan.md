@@ -2,7 +2,7 @@
 
 ## Status
 
-Phase 2 technical plan for the approved `SPEC-adaptive-roadmap-practice.md`.
+Phase 2 technical plan for the approved `docs/specs/SPEC-adaptive-roadmap-practice.md`.
 
 この文書は将来のPhase 3実装を順序付ける。今回はplanだけを作成し、ソース、テスト、教材JSON、UI、
 `tasks/plan.md`、`tasks/todo.md`、別のtodoファイルは変更しない。Phase 3は人間承認後に開始する。
@@ -19,7 +19,7 @@ GameState v13、既存報酬条件、バトルの7割弱点／3割復習、地�
 
 ## Planning evidence
 
-- 承認済み仕様: `SPEC-adaptive-roadmap-practice.md`
+- 承認済み仕様: `docs/specs/SPEC-adaptive-roadmap-practice.md`
 - 能力境界: `CAPABILITY_MAP-learning-roadmap-curriculum-v2.md`
 - 現行実装: `roadmapPractice.ts` は `pickRoadmapQuestionId` で `hostScene.rng.next()` を使い、
   `QuestionFrame.title` へ選択Unit名を渡し、AttemptEvent reasonを常に `review` にしている。

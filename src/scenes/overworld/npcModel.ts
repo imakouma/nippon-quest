@@ -11,6 +11,7 @@ const roleNameKeys: Record<string, string> = {
   arena: 'field.roleArena',
   ferry: 'field.roleFerry',
   barber: 'field.roleBarber',
+  'review-exchange': 'field.reviewExchangeName',
 };
 
 const jobNameKeys: Record<Motif['kind'], string> = {
@@ -53,9 +54,12 @@ export function npcModel(input: {
     (role === 'talk' ? undefined : townNpcs.find((npc) => npc.role === role));
   const resolvedRole = info?.role ?? role;
   const motif = villagerMotif(area, objectName);
-  const fallbackLines = motif
-    ? [{ text: text('field.villagerTip', { name: motif.name }) }, { text: motif.blurb }]
-    : [{ text: text('field.villagerHello', { town: area?.town?.name ?? area?.name ?? '' }) }];
+  const fallbackLines =
+    role === 'review-exchange'
+      ? [{ text: text('field.reviewExchangeHello') }]
+      : motif
+        ? [{ text: text('field.villagerTip', { name: motif.name }) }, { text: motif.blurb }]
+        : [{ text: text('field.villagerHello', { town: area?.town?.name ?? area?.name ?? '' }) }];
   return {
     role: resolvedRole,
     name:

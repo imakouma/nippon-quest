@@ -216,7 +216,7 @@ function useSkill(
     side: 'ally',
     actorId: actor.id,
     targetIds: targets.map((target) => target.id),
-    command: sk.effect === 'scan' ? 'scan' : 'skill',
+    command: 'skill',
     skillId: sk.id,
   });
   if (sk.effect !== 'damage' && !skillHits(sk.accuracy ?? 100, rng)) {
@@ -268,13 +268,6 @@ function useSkill(
       });
       break;
     }
-    case 'scan':
-      // 理科の「しらべる」＝じゃくてん判明（GDD §4.4）
-      if (score >= 0.5 && s.enemy.weakness) {
-        s.enemy.weaknessRevealed = true;
-        ev.push({ t: 'weaknessRevealed', ...action, targetId: s.enemy.id, element: s.enemy.weakness });
-      } else ev.push({ t: 'scanFailed', ...action, targetId: s.enemy.id });
-      break;
     case 'status': {
       // あいての うごきを とめる（できばえが よいほど 長く 休む）
       const turns = Math.max(1, Math.round(st.turns.statusTurns * mult));

@@ -33,3 +33,97 @@ describe('quest guidance', () => {
     expect(result).toEqual({ direction: 'map', label: 'おしろ' });
   });
 });
+
+it('えらんだ ぬしの位置へ案内し、場所のない依頼は方向を出さない', async () => {
+  const c = await content();
+  const area = c.areas.get('aomori')!;
+  const game = createNewGame({ name: 'ハル', grade: 1 }, 1);
+  game.progress.counters['story.prologue'] = 1;
+  const input = {
+    game,
+    content: c,
+    area,
+    active: true,
+    kind: 'field' as const,
+    region: 'nebuta',
+    bosses: new Map([[23, { regionId: 'nebuta', boss: { tile: 23 } }]]),
+    gates: new Map(),
+    blocked: new Set<number>(),
+    transitions: new Map(),
+    locked: () => false,
+    areaBoss: null,
+    links: [],
+    player: [1, 2] as [number, number],
+    width: 10,
+  };
+  setDictionary({ field: { questDirection: { regionBoss: 'ぬしへ' } } });
+  expect(
+    resolveQuestGuidance({ ...input, tracked: { areaId: area.id, id: 'region-boss:3:2' } }),
+  ).toMatchObject({ direction: 'right', label: 'ぬしへ' });
+  const multipleBosses = new Map([
+    [23, { regionId: 'nebuta', boss: { tile: 23 } }],
+    [20, { regionId: 'nebuta', boss: { tile: 20 } }],
+  ]);
+  expect(
+    resolveQuestGuidance({
+      ...input,
+      bosses: multipleBosses,
+      tracked: { areaId: area.id, id: 'region-boss:0:2' },
+    }),
+  ).toMatchObject({ direction: 'left', label: 'ぬしへ' });
+  expect(
+    resolveQuestGuidance({
+      ...input,
+      bosses: multipleBosses,
+      tracked: { areaId: 'iwate', id: 'region-boss:0:2' },
+    }),
+  ).toMatchObject({ direction: 'right', label: 'ぬしへ' });
+  const distantBosses = new Map([[55, { regionId: 'sannai', boss: { tile: 55 } }]]);
+  const gates = new Map([[22, { tile: 22, between: ['nebuta', 'sannai'] as [string, string] }]]);
+  expect(
+    resolveQuestGuidance({
+      ...input,
+      bosses: distantBosses,
+      gates,
+      tracked: { areaId: area.id, id: 'region-boss:5:5' },
+    }),
+  ).toMatchObject({ direction: 'right', label: 'ぬしへ' });
+  expect(
+    resolveQuestGuidance({
+      ...input,
+      bosses: distantBosses,
+      gates,
+      blocked: new Set([22]),
+      tracked: { areaId: area.id, id: 'region-boss:5:5' },
+    }),
+  ).toMatchObject({ direction: 'none', label: 'ぬしへ' });
+  game.progress.eventsDone.push(`regionboss.${area.id}.nebuta`);
+  const defeated = resolveQuestGuidance({
+    ...input,
+    kind: 'town',
+    tracked: { areaId: area.id, id: 'region-boss:3:2', regionId: 'nebuta' },
+  });
+  expect(defeated?.label).not.toBe('ぬしへ');
+  game.progress.eventsDone.pop();
+  game.progress.missions[area.missions[0]!.id] = { status: 'accepted', progress: 0 };
+  expect(
+    resolveQuestGuidance({ ...input, tracked: { areaId: area.id, id: area.missions[0]!.id } }),
+  ).toMatchObject({ direction: 'none', label: area.missions[0]!.title });
+  game.progress.counters['defeat:aomori-ringoron'] = 3;
+  setDictionary({ field: { journalReport: '町でほうこく', questDirection: { regionBoss: 'ぬしへ' } } });
+  const tracked = { areaId: area.id, id: area.missions[0]!.id };
+  const transitions = new Map([[31, { map: area.mapKeys!.town }]]);
+  expect(resolveQuestGuidance({ ...input, tracked, transitions })).toMatchObject({
+    direction: 'down',
+    label: '町でほうこく',
+  });
+  expect(resolveQuestGuidance({ ...input, tracked, transitions, kind: 'town' })).toMatchObject({
+    direction: 'none',
+    label: '町でほうこく',
+  });
+  game.progress.missions[area.missions[0]!.id]!.status = 'done';
+  expect(resolveQuestGuidance({ ...input, tracked, transitions })).toMatchObject({
+    direction: 'right',
+    label: 'ぬしへ',
+  });
+});

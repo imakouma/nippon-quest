@@ -355,6 +355,7 @@ game.events.on('title:start', async (options?: NewGameOptions, slot: SlotId = 1)
       activeSlot = slot;
       const next = createNewGame(selectedOptions, Date.now(), content.settings.levelCaps.heroInitial);
       setSfxVolume(next.settings.seVolume);
+      game.registry.remove('adventureGoal');
       game.registry.set('game', next);
       try {
         // 新規開始直後にブラウザを再読み込みしても「つづきから」を失わないよう、
@@ -397,6 +398,7 @@ game.events.on('title:continue', async (slot: SlotId = 1) => {
       const saved = resume.game;
       activeSlot = slot;
       setSfxVolume(saved.settings.seVolume);
+      game.registry.remove('adventureGoal');
       game.registry.set('game', saved);
       void autosave
         .request(activeSlot, saved)

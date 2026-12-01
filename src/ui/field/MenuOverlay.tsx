@@ -441,6 +441,7 @@ export function MenuOverlay({
         ) : tab === 'roadmap' ? (
           <RoadmapView
             nodes={roadmapView?.nodes ?? roadmap}
+            atlas={roadmapView?.atlas}
             onSelect={onRoadmapSelect}
             developerMode={developerMode}
             initialUnitId={focusKey}

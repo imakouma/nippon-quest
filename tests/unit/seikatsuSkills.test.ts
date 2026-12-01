@@ -1,3 +1,4 @@
+import { completeSkillGates } from './skillUnitFixtures';
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -91,7 +92,7 @@ it('各割当技を満点で習得し、育成と編成に使える', async () =
   const { loadContent } = await import('../../src/core/content/loader');
   const { createNewGame } = await import('../../src/core/state/newGame');
   const { recordLearningResult } = await import('../../src/scenes/shared/askEnv');
-  const { assignedSkillLevel } = await import('../../src/core/progression/assignedSkillTraining');
+  const { assignedTrainingLevel } = await import('../../src/core/progression/assignedSkillTraining');
   const { availableLoadoutSkills, setLoadoutSkill } =
     await import('../../src/core/progression/heroSkillLoadout');
   const { bank } = await QuestionBank.load(questionFiles('content/questions/seikatsu'), async (file) =>
@@ -102,15 +103,17 @@ it('各割当技を満点で習得し、育成と編成に使える', async () =
     const question = bank.all().find((q) => mapping[q.id] === id)!;
     const skill = content.skills.get(id)!;
     const game = createNewGame({ name: 'ハル', grade: question.grade }, 100);
-    const result = { questionId: question.id, score: 0.5, timeMs: 100, attempts: 1 };
-    recordLearningResult(game, question, result, 1, 2, 'battle');
-    expect(game.player.skills).not.toContain(id);
-    for (let count = 1; count <= 8; count++) {
-      recordLearningResult(game, question, { ...result, score: 1 }, 1, 2, 'battle');
-      expect(assignedSkillLevel(game.progress.counters[`seikatsu-training:${id}`] ?? 0)).toBe(
-        count >= 8 ? 4 : count >= 4 ? 3 : count >= 2 ? 2 : 1,
-      );
-    }
+    recordLearningResult(
+      game,
+      question,
+      { questionId: question.id, score: 0.5, timeMs: 100, attempts: 1 },
+      1,
+      2,
+      'battle',
+    );
+    expect(assignedTrainingLevel(skill, game.progress.counters)).toBe(1);
+    completeSkillGates(game, 'seikatsu', id, 4);
+    expect(assignedTrainingLevel(skill, game.progress.counters)).toBe(4);
     expect(game.player.skills.filter((value) => value === id)).toHaveLength(1);
     const available = availableLoadoutSkills(
       game.player.skills,

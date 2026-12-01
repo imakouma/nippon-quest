@@ -2,7 +2,7 @@
 
 ## Overview
 
-承認済み `SPEC-question-content-layout.md` に従い、本番4,829問を教科・学年・単元・30問以下のセットへ安全に移す。移行ロジックは先に純粋関数とテストで固定し、書き込み前の完全性検査、実データ移行、manifest階層カタログ、既存監査の追従を順に実装する。
+承認済み `docs/specs/SPEC-question-content-layout.md` に従い、本番4,829問を教科・学年・単元・30問以下のセットへ安全に移す。移行ロジックは先に純粋関数とテストで固定し、書き込み前の完全性検査、実データ移行、manifest階層カタログ、既存監査の追従を順に実装する。
 
 タスクは `tasks/question-content-layout-todo.md` で追跡する。既存の `tasks/plan.md` / `tasks/todo.md` は別作業が進行中のため変更しない。
 
