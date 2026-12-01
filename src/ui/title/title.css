@@ -252,8 +252,8 @@
     #10172a;
 }
 .nq-avatar-preview {
-  width: 216px;
-  height: 288px;
+  width: min(100%, 276.48px);
+  height: auto;
   image-rendering: pixelated;
 }
 .nq-look-controls {

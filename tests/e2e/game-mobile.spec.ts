@@ -485,7 +485,19 @@ test('スマホのタイトルでセーブ枠をタップして戻れる', async
   const setup = page.getByRole('dialog', { name: 'たびの じゅんび' });
   await expect(setup.getByRole('combobox')).toHaveCount(0);
   const avatar = setup.getByRole('img', { name: 'しゅじんこうの みため' });
-  await expect(avatar).toHaveCSS('height', '288px');
+  await expect(avatar).toHaveAttribute('height', '100');
+  await expect
+    .poll(() =>
+      avatar.evaluate((canvas: HTMLCanvasElement) => {
+        const { width, height } = canvas;
+        const data = canvas.getContext('2d')!.getImageData(0, 0, width, height).data;
+        const rows = Array.from({ length: height }, (_, y) =>
+          data.subarray(y * width * 4, (y + 1) * width * 4).some((alpha, i) => i % 4 === 3 && alpha >= 128),
+        );
+        return rows.indexOf(true) > 0 && rows.indexOf(true) <= 12 && rows.lastIndexOf(true) >= height - 10;
+      }),
+    )
+    .toBe(true);
   for (const label of ['かみ 2', 'かみがた 2']) {
     const option = setup.getByRole('button', { name: label, exact: true });
     await option.tap();
