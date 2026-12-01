@@ -1,4 +1,9 @@
-import { aomoriKodamaruPhase } from '../../core/progression/aomoriKodamaru';
+import {
+  aomoriIzumikoPhase,
+  aomoriKodamaruPhase,
+  aomoriPlazaPending,
+} from '../../core/progression/aomoriKodamaru';
+import { AOMORI_FINAL_BATTLE, AOMORI_FESTIVAL_BATTLE, aomoriStoryActive } from './aomoriChapter';
 import { aomoriKagurabiPhase } from '../../core/progression/aomoriKagurabi';
 import type { ContentIndex } from '../../core/content/loader';
 import type { Area } from '../../core/content/schemas';
@@ -42,6 +47,33 @@ export function resolveQuestGuidance(input: GuidanceInput): {
   const { game, content, area, kind } = input;
   if (!game || !content || !area || !input.active || !(game.progress.counters['story.prologue'] ?? 0))
     return null;
+  if (area.id === 'aomori' && aomoriStoryActive(game) && !game.progress.areaSigns.includes('aomori')) {
+    const flags = game.progress.eventsDone;
+    const revisitTown =
+      flags.includes(AOMORI_FINAL_BATTLE) ||
+      (regionBossDefeated(game.progress, 'aomori', 'oma') && !flags.includes(AOMORI_FESTIVAL_BATTLE));
+    if (revisitTown && kind === 'town') return { direction: 'none', label: 'ねぶた広場の 看板を しらべる' };
+    if (revisitTown && kind === 'dungeon')
+      return { direction: 'none', label: '青森の 町の ねぶた広場に もどる' };
+    if (kind === 'field') {
+      const tile = revisitTown
+        ? [...input.transitions].find(([, entry]) => entry.map === 'aomori-town')?.[0]
+        : aomoriPlazaPending(game)
+          ? [...input.gates.values()].find(
+              (gate) => gate.between.includes('hirosaki') && gate.between.includes('sannai'),
+            )?.tile
+          : undefined;
+      if (tile !== undefined) {
+        const target: [number, number] = [tile % input.width, Math.floor(tile / input.width)];
+        const label = revisitTown
+          ? '青森の 町の ねぶた広場に もどる'
+          : '弘前の 関所の 手前で カナエたちに 会う';
+        const direction = directionToTile(input.player, target);
+        const marker = guidanceMarker(input.player, target);
+        return direction && marker ? { direction, label, marker, target } : { direction: 'none', label };
+      }
+    }
+  }
   const tracked = input.tracked?.areaId === area.id ? input.tracked : null;
   if (tracked) {
     let target: number | undefined;
@@ -134,7 +166,9 @@ export function resolveQuestGuidance(input: GuidanceInput): {
           ? t('field.aomoriOpening.rescueGoal')
           : area.id === 'aomori' && boss.regionId === 'sannai' && aomoriKodamaruPhase(game) === 'rescue'
             ? t('field.aomoriOpening.sannaiGoal')
-            : t('field.questDirection.regionBoss');
+            : area.id === 'aomori' && aomoriIzumikoPhase(game) === 'rescue'
+              ? '津軽の 渡し場で イズミコを さがす'
+              : t('field.questDirection.regionBoss');
     } else if (input.bosses.size > 0 && input.region) {
       tile =
         nextRegionGate(

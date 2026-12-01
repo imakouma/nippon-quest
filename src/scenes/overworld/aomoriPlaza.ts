@@ -59,6 +59,12 @@ export async function finishAomoriRival(field: PlazaField, won: boolean): Promis
   const game = field.gs();
   if (!game || !aomoriPlazaPending(game)) return;
   const firstLoss = !game.progress.counters['story.aomori.riku'];
+  const recommendation =
+    aomoriRival(game) === 'iwate-kagurabi'
+      ? '水の 算数'
+      : aomoriRival(game) === 'iwate-kodamaru'
+        ? '火の 国語'
+        : '木の 生活科';
   field.setGame(won ? setAomoriRikuResult(game, true) : prepareAomoriRikuRetry(game));
   field.refresh();
   await field.talk(

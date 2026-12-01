@@ -3,6 +3,7 @@ import { rewardAreaBoss, markDone } from '../../core/progression/eventReward';
 import { areaBossFlag, regionBossDefeated } from '../../core/progression/route';
 import { aomoriPlazaPending } from '../../core/progression/aomoriKodamaru';
 import type { GameState } from '../../core/state/schema';
+import type { BattleSceneData } from '../battle/contracts';
 import type { DialogueLine } from '../../ui/dialogue';
 
 type Beat = { id: number; place: string; summary: string; dialogue: DialogueLine[] };
@@ -177,6 +178,6 @@ export async function visitAomoriStoryPlace(
   await runActivity(field, activity);
 }
 
-export function aomoriFestivalBattle(level: number): import('../battle/contracts').BattleSceneData {
+export function aomoriFestivalBattle(level: number): BattleSceneData {
   return { enemyId: 'aomori-midboss-nebuta-taisho', level, zone: 'field', isBoss: true };
 }
