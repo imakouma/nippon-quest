@@ -57,7 +57,12 @@ export function resolveQuestGuidance(input: GuidanceInput): {
         : game.progress.eventsDone.includes(midBossFlag(area.id));
       valid = !defeated && (input.kind !== 'field' || Boolean(found) || midBoss);
       needsField = true;
-      label = t('field.questDirection.regionBoss');
+      const regionName = area.regions
+        .find((entry) => entry.id === tracked.regionId)
+        ?.name.replace(/エリア$/, '');
+      label = regionName
+        ? t('field.journalRegionBoss', { region: regionName })
+        : t('field.questDirection.regionBoss');
       if (input.kind === 'field' && found) {
         target =
           found.regionId === input.region

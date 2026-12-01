@@ -3,6 +3,7 @@ import { NQ } from '../../rendering/palette';
 import { overworldTilesetCanvas } from '../../rendering/overworld/fieldArt';
 import { LOCKED_REGION_TILE } from '../../shared/regionVisibility';
 import { areaMapTerrainColor } from './areaMapTerrain';
+import { tOpt } from '../i18n';
 import type { AreaMapView } from './areaMapTypes';
 
 function drawTerrain(
@@ -125,7 +126,10 @@ export function journalRegionLabels(map: AreaMapView) {
       if (!points.length) return [];
       return [
         {
-          name,
+          name:
+            tOpt(
+              `field.journalRegionShort.${map.key.split('-field')[0]}.${map.journalRegions?.ids[index]}`,
+            ) ?? name.replace(/エリア$/, ''),
           x: points.reduce((sum, point) => sum + point[0], 0) / points.length,
           y: points.reduce((sum, point) => sum + point[1], 0) / points.length,
         },
