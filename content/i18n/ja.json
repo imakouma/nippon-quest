@@ -424,7 +424,7 @@
   "field": {
     "notebook": {
       "companionEmpty": "いまは まちがいが ないよ。",
-      "doorTitle": "◀　まちがいノート",
+      "doorTitle": "まちがいノート",
       "backCompanion": "◀ 相棒[あいぼう]の 画面[がめん]にもどる",
       "doorCard": "★ スタンプカード ▶",
       "date": "{month}月[がつ]{day}日[にち]",
