@@ -1,7 +1,7 @@
 [
   {
     "id": "sk-kokugo-1-readkanji",
-    "name": "1年[ねん]・漢字[かんじ]よみ",
+    "name": "かんじよみぎり",
     "subject": "kokugo",
     "gradeRange": [
       1,
@@ -22,7 +22,7 @@
   },
   {
     "id": "sk-kanji-giri",
-    "name": "1年[ねん]・漢字[かんじ]かき",
+    "name": "かんじのふで",
     "subject": "kokugo",
     "gradeRange": [
       1,
@@ -43,7 +43,7 @@
   },
   {
     "id": "sk-kokugo-1-words",
-    "name": "1年[ねん]・ことばのひかり",
+    "name": "ことばのひばな",
     "subject": "kokugo",
     "gradeRange": [
       1,
@@ -64,7 +64,7 @@
   },
   {
     "id": "sk-bun-no-tsubasa",
-    "name": "1年[ねん]・文[ぶん]のつばさ",
+    "name": "ぶんのつばさ",
     "subject": "kokugo",
     "gradeRange": [
       1,
@@ -85,7 +85,7 @@
   },
   {
     "id": "sk-kokugo-1-reading",
-    "name": "1年[ねん]・読[よ]みときの矢[や]",
+    "name": "よみときのや",
     "subject": "kokugo",
     "gradeRange": [
       1,
@@ -106,7 +106,7 @@
   },
   {
     "id": "sk-kokugo-1-express",
-    "name": "1年[ねん]・伝[つた]える声[こえ]",
+    "name": "こえのひびき",
     "subject": "kokugo",
     "gradeRange": [
       1,
@@ -127,7 +127,7 @@
   },
   {
     "id": "sk-kokugo-1-kana",
-    "name": "1年[ねん]・かなのきらめき",
+    "name": "かなのきらめき",
     "subject": "kokugo",
     "gradeRange": [
       1,
@@ -148,7 +148,7 @@
   },
   {
     "id": "sk-kokugo-2-readkanji",
-    "name": "2年[ねん]・漢字[かんじ]よみ",
+    "name": "よみわけフラッシュ",
     "subject": "kokugo",
     "gradeRange": [
       2,
@@ -169,7 +169,7 @@
   },
   {
     "id": "sk-kokugo-2-kanji-parts",
-    "name": "2年[ねん]・漢字[かんじ]のしくみ",
+    "name": "かんじパズル",
     "subject": "kokugo",
     "gradeRange": [
       2,
@@ -190,7 +190,7 @@
   },
   {
     "id": "sk-kokugo-2-writekanji",
-    "name": "2年[ねん]・漢字[かんじ]かき",
+    "name": "ひっかくスタンプ",
     "subject": "kokugo",
     "gradeRange": [
       2,
@@ -211,7 +211,7 @@
   },
   {
     "id": "sk-kokugo-2-words",
-    "name": "2年[ねん]・ことばのひかり",
+    "name": "にたことばスパーク",
     "subject": "kokugo",
     "gradeRange": [
       2,
@@ -232,7 +232,7 @@
   },
   {
     "id": "sk-kokugo-2-sentence",
-    "name": "2年[ねん]・文[ぶん]のつばさ",
+    "name": "つなぎことばのわ",
     "subject": "kokugo",
     "gradeRange": [
       2,
@@ -253,7 +253,7 @@
   },
   {
     "id": "sk-kokugo-2-reading",
-    "name": "2年[ねん]・読[よ]みときの矢[や]",
+    "name": "ものがたりアロー",
     "subject": "kokugo",
     "gradeRange": [
       2,
@@ -274,7 +274,7 @@
   },
   {
     "id": "sk-kokugo-2-express",
-    "name": "2年[ねん]・伝[つた]える声[こえ]",
+    "name": "はなしあいビート",
     "subject": "kokugo",
     "gradeRange": [
       2,
@@ -295,7 +295,7 @@
   },
   {
     "id": "sk-kokugo-3-readkanji",
-    "name": "3年[ねん]・漢字[かんじ]よみ",
+    "name": "おんくんスラッシュ",
     "subject": "kokugo",
     "gradeRange": [
       3,
@@ -316,7 +316,7 @@
   },
   {
     "id": "sk-kokugo-3-kanji-parts",
-    "name": "3年[ねん]・漢字[かんじ]のしくみ",
+    "name": "ぶしゅあわせ",
     "subject": "kokugo",
     "gradeRange": [
       3,
@@ -337,7 +337,7 @@
   },
   {
     "id": "sk-kokugo-3-writekanji",
-    "name": "3年[ねん]・漢字[かんじ]かき",
+    "name": "かんじのれんだ",
     "subject": "kokugo",
     "gradeRange": [
       3,
@@ -358,7 +358,7 @@
   },
   {
     "id": "sk-kokugo-3-words",
-    "name": "3年[ねん]・ことばのひかり",
+    "name": "ことばのわけぎり",
     "subject": "kokugo",
     "gradeRange": [
       3,
@@ -379,7 +379,7 @@
   },
   {
     "id": "sk-kokugo-3-sentence",
-    "name": "3年[ねん]・文[ぶん]のつばさ",
+    "name": "ぶんのくみたて",
     "subject": "kokugo",
     "gradeRange": [
       3,
@@ -400,7 +400,7 @@
   },
   {
     "id": "sk-kokugo-3-reading",
-    "name": "3年[ねん]・読[よ]みときの矢[や]",
+    "name": "だんらくのや",
     "subject": "kokugo",
     "gradeRange": [
       3,
@@ -421,7 +421,7 @@
   },
   {
     "id": "sk-kokugo-3-express",
-    "name": "3年[ねん]・伝[つた]える声[こえ]",
+    "name": "つたえるラッパ",
     "subject": "kokugo",
     "gradeRange": [
       3,
@@ -442,7 +442,7 @@
   },
   {
     "id": "sk-kokugo-3-kana",
-    "name": "3年[ねん]・かなのきらめき",
+    "name": "かなあわせ",
     "subject": "kokugo",
     "gradeRange": [
       3,
@@ -463,7 +463,7 @@
   },
   {
     "id": "sk-kokugo-3-roman",
-    "name": "3年[ねん]・ローマ字[じ]の風[かぜ]",
+    "name": "ローマじウィンド",
     "subject": "kokugo",
     "gradeRange": [
       3,
@@ -484,7 +484,7 @@
   },
   {
     "id": "sk-kokugo-4-readkanji",
-    "name": "4年[ねん]・漢字[かんじ]よみ",
+    "name": "よみかえのかがみ",
     "subject": "kokugo",
     "gradeRange": [
       4,
@@ -505,7 +505,7 @@
   },
   {
     "id": "sk-kokugo-4-writekanji",
-    "name": "4年[ねん]・漢字[かんじ]かき",
+    "name": "ふでのひとふり",
     "subject": "kokugo",
     "gradeRange": [
       4,
@@ -526,7 +526,7 @@
   },
   {
     "id": "sk-kokugo-4-words",
-    "name": "4年[ねん]・ことばのひかり",
+    "name": "じゅくごスパーク",
     "subject": "kokugo",
     "gradeRange": [
       4,
@@ -547,7 +547,7 @@
   },
   {
     "id": "sk-kokugo-4-sentence",
-    "name": "4年[ねん]・文[ぶん]のつばさ",
+    "name": "ぶんのかけはし",
     "subject": "kokugo",
     "gradeRange": [
       4,
@@ -568,7 +568,7 @@
   },
   {
     "id": "sk-kokugo-4-reading",
-    "name": "4年[ねん]・読[よ]みときの矢[や]",
+    "name": "ようてんスナイプ",
     "subject": "kokugo",
     "gradeRange": [
       4,
@@ -589,7 +589,7 @@
   },
   {
     "id": "sk-kokugo-4-express",
-    "name": "4年[ねん]・伝[つた]える声[こえ]",
+    "name": "せつめいラッシュ",
     "subject": "kokugo",
     "gradeRange": [
       4,
@@ -610,7 +610,7 @@
   },
   {
     "id": "sk-kokugo-5-readkanji",
-    "name": "5年[ねん]・漢字[かんじ]よみ",
+    "name": "かんじのひらめき",
     "subject": "kokugo",
     "gradeRange": [
       5,
@@ -631,7 +631,7 @@
   },
   {
     "id": "sk-kokugo-5-writekanji",
-    "name": "5年[ねん]・漢字[かんじ]かき",
+    "name": "ふでのれんげき",
     "subject": "kokugo",
     "gradeRange": [
       5,
@@ -652,7 +652,7 @@
   },
   {
     "id": "sk-kokugo-5-words",
-    "name": "5年[ねん]・ことばのひかり",
+    "name": "ことばのたとえ",
     "subject": "kokugo",
     "gradeRange": [
       5,
@@ -673,7 +673,7 @@
   },
   {
     "id": "sk-kokugo-5-sentence",
-    "name": "5年[ねん]・文[ぶん]のつばさ",
+    "name": "ぶんのれんけい",
     "subject": "kokugo",
     "gradeRange": [
       5,
@@ -694,7 +694,7 @@
   },
   {
     "id": "sk-kokugo-5-reading",
-    "name": "5年[ねん]・読[よ]みときの矢[や]",
+    "name": "こんきょのや",
     "subject": "kokugo",
     "gradeRange": [
       5,
@@ -715,7 +715,7 @@
   },
   {
     "id": "sk-kokugo-5-express",
-    "name": "5年[ねん]・伝[つた]える声[こえ]",
+    "name": "はっぴょうビート",
     "subject": "kokugo",
     "gradeRange": [
       5,
@@ -736,7 +736,7 @@
   },
   {
     "id": "sk-kokugo-5-kana",
-    "name": "5年[ねん]・かなのきらめき",
+    "name": "かなのつづりぎり",
     "subject": "kokugo",
     "gradeRange": [
       5,
@@ -757,7 +757,7 @@
   },
   {
     "id": "sk-kokugo-6-readkanji",
-    "name": "6年[ねん]・漢字[かんじ]よみ",
+    "name": "かんじのよみとき",
     "subject": "kokugo",
     "gradeRange": [
       6,
@@ -778,7 +778,7 @@
   },
   {
     "id": "sk-kokugo-6-writekanji",
-    "name": "6年[ねん]・漢字[かんじ]かき",
+    "name": "かんじふであらし",
     "subject": "kokugo",
     "gradeRange": [
       6,
@@ -799,7 +799,7 @@
   },
   {
     "id": "sk-kokugo-6-words",
-    "name": "6年[ねん]・ことばのひかり",
+    "name": "ことばのなみ",
     "subject": "kokugo",
     "gradeRange": [
       6,
@@ -820,7 +820,7 @@
   },
   {
     "id": "sk-kokugo-6-sentence",
-    "name": "6年[ねん]・文[ぶん]のつばさ",
+    "name": "ぶんのらせん",
     "subject": "kokugo",
     "gradeRange": [
       6,
@@ -841,7 +841,7 @@
   },
   {
     "id": "sk-kokugo-6-reading",
-    "name": "6年[ねん]・読[よ]みときの矢[や]",
+    "name": "しゅちょうピアス",
     "subject": "kokugo",
     "gradeRange": [
       6,
@@ -862,7 +862,7 @@
   },
   {
     "id": "sk-kokugo-6-express",
-    "name": "6年[ねん]・伝[つた]える声[こえ]",
+    "name": "そうだんハーモニー",
     "subject": "kokugo",
     "gradeRange": [
       6,
@@ -883,7 +883,7 @@
   },
   {
     "id": "sk-kokugo-4-kana",
-    "name": "4年[ねん]・都道府県[とどうふけん]",
+    "name": "けんめいスタンプ",
     "subject": "kokugo",
     "gradeRange": [
       4,
