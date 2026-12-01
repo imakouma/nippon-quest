@@ -1,3 +1,4 @@
+import { t } from '../../ui/i18n';
 import script from '../../../content/story/aomori-field-story.json';
 import { rewardAreaBoss, markDone } from '../../core/progression/eventReward';
 import { areaBossFlag, regionBossDefeated } from '../../core/progression/route';
@@ -49,7 +50,7 @@ export async function aomoriChapterBefore(field: AomoriStoryField, id: string): 
   if (!chapter || !aomoriStoryActive(game)) return true;
   if (id === 'final' && chapter.activities.some((activity) => !done(game, activity.id))) {
     await field.talk([
-      { speaker: 'カナエ', text: '青森の 町の ねぶた広場へ もどろう。そこで 合図を 三つ、練習して こよう。' },
+      { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.practiceInTown') },
     ]);
     return false;
   }
@@ -60,8 +61,8 @@ export async function aomoriChapterBefore(field: AomoriStoryField, id: string): 
     const pending = chapter.activities.filter((activity) => !done(state, activity.id));
     if (!pending.length) break;
     const choice = await field.choose(
-      [{ text: '相棒と どこを 見に行く？' }],
-      [...pending.map(({ place }) => place), 'いまは もどる'],
+      [{ text: t('field.aomoriRoute.choosePlace') }],
+      [...pending.map(({ place }) => place), t('field.aomoriRoute.returnNow')],
     );
     const next = pending[choice];
     if (!next) return false;
@@ -70,13 +71,18 @@ export async function aomoriChapterBefore(field: AomoriStoryField, id: string): 
   if (id === 'final') {
     return (
       (await field.choose(
-        [{ speaker: 'ツガルのぬし', text: '海峡の 岸へ、どう 合図を 返すか。相棒と 見せてくれるか？' }],
-        ['相棒と 挑む', 'あとで 来る'],
+        [{ speaker: t('field.aomoriRoute.tsugaruBoss'), text: t('field.aomoriRoute.shoreChallenge') }],
+        [t('field.aomoriRoute.challenge'), t('field.aomoriRoute.retryLater')],
       )) === 0
     );
   }
 
-  return (await field.choose(beats(chapter.before), ['相棒と 挑む', 'あとで 来る'])) === 0;
+  return (
+    (await field.choose(beats(chapter.before), [
+      t('field.aomoriRoute.challenge'),
+      t('field.aomoriRoute.retryLater'),
+    ])) === 0
+  );
 }
 
 export function aomoriChapterAfter(game: GameState, id: string): DialogueLine[] | undefined {
@@ -96,11 +102,13 @@ async function runActivity(field: AomoriStoryField, next: Activity): Promise<voi
   const answerFirst = next.id % 2 === 0;
   const picked = await field.choose(
     [{ speaker: next.place, text: next.prompt }],
-    answerFirst ? [next.answer, next.other, 'あとで 考える'] : [next.other, next.answer, 'あとで 考える'],
+    answerFirst
+      ? [next.answer, next.other, t('field.aomoriRoute.thinkLater')]
+      : [next.other, next.answer, t('field.aomoriRoute.thinkLater')],
   );
   if (picked < 0 || picked > 1) return;
   if (picked !== (answerFirst ? 0 : 1)) {
-    await field.talk([{ text: '相棒が 目印の そばに もどった。いっしょに もう一度 見てみよう。' }]);
+    await field.talk([{ text: t('field.aomoriRoute.activityHint') }]);
     return;
   }
   await field.talk(reading);
@@ -114,15 +122,15 @@ export function aomoriFestivalResult(field: AomoriStoryField, outcome: string): 
   if (outcome === 'victory') {
     record(field, 87);
     return field.talk([
-      { speaker: 'ネブタイショウ', text: '一拍 たたいたら、返事を 待つ。それから 山車を 動かすんだった！' },
+      { speaker: t('field.aomoriRoute.nebutaTaisho'), text: t('field.aomoriRoute.festivalVictory') },
       {
-        speaker: 'カナエ',
-        text: 'まつりの 準備は 町の 人に まかせよう。つぎは ツガルのぬしに、海の 合図を 見せに 行こう。',
+        speaker: t('field.aomoriRoute.kanae'),
+        text: t('field.aomoriRoute.sendToTsugaruBoss'),
       },
     ]);
   }
   return field.talk([
-    { speaker: 'ネブタイショウ', text: '灯りは このまま。休んだら、もう一度 息を 合わせような。' },
+    { speaker: t('field.aomoriRoute.nebutaTaisho'), text: t('field.aomoriRoute.festivalRetry') },
   ]);
 }
 
@@ -160,18 +168,18 @@ export async function visitAomoriStoryPlace(
   if (region === 'final' && activity.id === 87) {
     if (![85, 86].every((id) => done(game, id))) {
       await field.talk([
-        { speaker: 'ネブタイショウ', text: '作業小屋で 札を 並べて、通りの 角から 返事を しておくれ。' },
+        { speaker: t('field.aomoriRoute.nebutaTaisho'), text: t('field.aomoriRoute.festivalPrereqs') },
       ]);
       return;
     }
     const practice = await field.choose(
-      [{ speaker: 'ネブタイショウ', text: 'トン。今の 一拍、どう 返す？' }],
-      ['一拍 返す', 'ずっと たたきつづける', 'あとで 来る'],
+      [{ speaker: t('field.aomoriRoute.nebutaTaisho'), text: t('field.aomoriRoute.drumPractice') }],
+      [t('field.aomoriRoute.drumOnce'), t('field.aomoriRoute.drumRepeat'), t('field.aomoriRoute.retryLater')],
     );
     if (practice !== 0) return;
     const challenge = await field.choose(
-      [{ speaker: 'ネブタイショウ', text: 'いい 返事だ。相棒と 息を 合わせる ところも、見せて くれるか？' }],
-      ['相棒と 挑む', 'あとで 来る'],
+      [{ speaker: t('field.aomoriRoute.nebutaTaisho'), text: t('field.aomoriRoute.festivalChallenge') }],
+      [t('field.aomoriRoute.challenge'), t('field.aomoriRoute.retryLater')],
     );
     return challenge === 0 ? 'festival' : undefined;
   }

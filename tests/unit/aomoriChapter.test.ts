@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import script from '../../content/story/aomori-field-story.json';
-import paper from '../../docs/story/PAPER_THEATER_V76.json';
+import paper from '../../docs/story/PAPER_THEATER_V77.json';
 import fieldMap from '../../maps/aomori-field.json';
 import townMap from '../../maps/aomori-town.json';
 import { createNewGame } from '../../src/core/state/newGame';

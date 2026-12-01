@@ -22,7 +22,9 @@ export function StoryNamePrompt({
       class="nq-story-name"
       role="dialog"
       aria-modal="true"
-      aria-label={companion ? '仲間の 名前' : displayText(t('field.prologueNameTitle'))}
+      aria-label={
+        companion ? t('field.aomoriRoute.nicknameTitle') : displayText(t('field.prologueNameTitle'))
+      }
       tabIndex={-1}
     >
       <form
@@ -32,9 +34,16 @@ export function StoryNamePrompt({
           if (clean) onDecide(clean);
         }}
       >
-        <RubyLabel text={companion ? 'カナエ' : t('field.prologueFairy')} class="nq-story-name-speaker" />
         <RubyLabel
-          text={companion ? `${companion}に 名前を つける？` : t('field.prologueAskName')}
+          text={companion ? t('field.aomoriRoute.kanae') : t('field.prologueFairy')}
+          class="nq-story-name-speaker"
+        />
+        <RubyLabel
+          text={
+            companion
+              ? t('field.aomoriRoute.nicknamePrompt', { name: companion })
+              : t('field.prologueAskName')
+          }
           class="nq-story-name-question"
           as="p"
         />
@@ -60,7 +69,7 @@ export function StoryNamePrompt({
         </button>
         {companion && (
           <button type="button" onClick={() => onDecide('')}>
-            このまま すすむ
+            {t('field.aomoriRoute.skipNickname')}
           </button>
         )}
       </form>

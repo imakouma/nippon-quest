@@ -1661,7 +1661,7 @@ export class OverworldScene extends Phaser.Scene {
     if (closing) {
       await this.talk([
         ...aomoriFinalBattleLines(),
-        { speaker: 'カナエ', text: '青森の 町へ もどろう。ねぶた広場で、みんなが 待ってるよ。' },
+        { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.bossReturn') },
       ]);
       return;
     }
@@ -1702,7 +1702,10 @@ export class OverworldScene extends Phaser.Scene {
       talk: this.talk.bind(this),
       chooseCompanion: () => this.chooseStoryCompanion(true),
       nickname: (_uid: string, id: string) =>
-        aomoriNickname(this.root('travel'), this.content()?.monsters.get(id)?.name ?? '新しい 仲間'),
+        aomoriNickname(
+          this.root('travel'),
+          this.content()?.monsters.get(id)?.name ?? t('field.aomoriRoute.newAlly'),
+        ),
       startRival: (data: BattleSceneData) => this.startBattle(data, { type: 'aomori-rival' }),
       refresh: () => {
         for (const gate of this.regionGates.values()) this.syncGate(gate);

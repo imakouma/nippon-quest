@@ -1,3 +1,4 @@
+import { t } from '../../ui/i18n';
 import type Phaser from 'phaser';
 import type { ContentIndex } from '../../core/content/loader';
 import { preloadMonsterVisual } from '../battle/preloadMonsterImages';
@@ -45,13 +46,13 @@ export function aomoriFollowerId(game: GameState, map: string, region: string | 
   return undefined;
 }
 
-export const izumikoApproach = [
-  { speaker: 'カナエ', text: 'イズミコが 石の 上で 待ってる。手前の 足場まで 行ってみよう。' },
-  { speaker: 'カナエ', text: '渡し場を ふさいでいる ワスレモノだ。コダマル、力を 貸して！' },
+export const izumikoApproach = () => [
+  { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.izumikoStones') },
+  { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.izumikoAskHelp') },
 ];
-export const izumikoAfter = [
-  { speaker: 'カナエ', text: '思い出した！ 流れが ゆるい ところから、ぬれていない 石を 一つずつ。' },
-  { text: '岸に つくと、イズミコが そっと 水を はねさせた。小さく 笑って、こちらに ついてきた。' },
+export const izumikoAfter = () => [
+  { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.izumikoCrossing') },
+  { text: t('field.aomoriRoute.izumikoFollows') },
 ];
 
 export function aomoriTemporaryDeparture(game: GameState, map: string, region: string) {

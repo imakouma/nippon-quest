@@ -35,7 +35,7 @@ export async function prepareRegionStoryBattle(
         : rescue?.id === 'sannai'
           ? kodamaruRescueLines()
           : rescue?.id === 'tsugaru'
-            ? izumikoApproach
+            ? izumikoApproach()
             : [
                 {
                   speaker: t('field.regionBossName', { region: rb.region.name }),
@@ -81,7 +81,7 @@ export function settleRegionStoryBattle(
     ...(rescue === 'nebuta'
       ? kagurabiVictoryLines()
       : rescue === 'tsugaru'
-        ? izumikoAfter
+        ? izumikoAfter()
         : rescue === 'sannai'
           ? []
           : ((area === 'aomori' ? aomoriChapterAfter(game, rb.regionId) : undefined) ??

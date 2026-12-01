@@ -52,9 +52,10 @@ export function resolveQuestGuidance(input: GuidanceInput): {
     const revisitTown =
       flags.includes(AOMORI_FINAL_BATTLE) ||
       (regionBossDefeated(game.progress, 'aomori', 'oma') && !flags.includes(AOMORI_FESTIVAL_BATTLE));
-    if (revisitTown && kind === 'town') return { direction: 'none', label: 'ねぶた広場の 看板を しらべる' };
+    if (revisitTown && kind === 'town')
+      return { direction: 'none', label: t('field.aomoriRoute.guideSquare') };
     if (revisitTown && kind === 'dungeon')
-      return { direction: 'none', label: '青森の 町の ねぶた広場に もどる' };
+      return { direction: 'none', label: t('field.aomoriRoute.guideReturn') };
     if (kind === 'field') {
       const tile = revisitTown
         ? [...input.transitions].find(([, entry]) => entry.map === 'aomori-town')?.[0]
@@ -65,9 +66,7 @@ export function resolveQuestGuidance(input: GuidanceInput): {
           : undefined;
       if (tile !== undefined) {
         const target: [number, number] = [tile % input.width, Math.floor(tile / input.width)];
-        const label = revisitTown
-          ? '青森の 町の ねぶた広場に もどる'
-          : '弘前の 関所の 手前で カナエたちに 会う';
+        const label = revisitTown ? t('field.aomoriRoute.guideReturn') : t('field.aomoriRoute.guidePlaza');
         const direction = directionToTile(input.player, target);
         const marker = guidanceMarker(input.player, target);
         return direction && marker ? { direction, label, marker, target } : { direction: 'none', label };
@@ -167,7 +166,7 @@ export function resolveQuestGuidance(input: GuidanceInput): {
           : area.id === 'aomori' && boss.regionId === 'sannai' && aomoriKodamaruPhase(game) === 'rescue'
             ? t('field.aomoriOpening.sannaiGoal')
             : area.id === 'aomori' && aomoriIzumikoPhase(game) === 'rescue'
-              ? '津軽の 渡し場で イズミコを さがす'
+              ? t('field.aomoriRoute.guideIzumiko')
               : t('field.questDirection.regionBoss');
     } else if (input.bosses.size > 0 && input.region) {
       tile =
