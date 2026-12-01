@@ -35,6 +35,7 @@ export function resolveQuestGuidance(input: GuidanceInput): {
   direction: QuestDirection | 'map' | 'none';
   label: string;
   marker?: { x: number; y: number; angle: number };
+  target?: [number, number];
 } | null {
   const { game, content, area, kind } = input;
   if (!game || !content || !area || !input.active || !(game.progress.counters['story.prologue'] ?? 0))
@@ -112,7 +113,7 @@ export function resolveQuestGuidance(input: GuidanceInput): {
         const at: [number, number] = [target % input.width, Math.floor(target / input.width)];
         const direction = directionToTile(input.player, at);
         const marker = guidanceMarker(input.player, at);
-        if (direction && marker) return { direction, label, marker };
+        if (direction && marker) return { direction, label, marker, target: at };
       }
       return { direction: 'none', label };
     }
@@ -168,5 +169,5 @@ export function resolveQuestGuidance(input: GuidanceInput): {
   const target: [number, number] = [tile % input.width, Math.floor(tile / input.width)];
   const direction = directionToTile(input.player, target);
   const marker = guidanceMarker(input.player, target);
-  return direction && marker ? { direction, label, marker } : null;
+  return direction && marker ? { direction, label, marker, target } : { direction: 'none', label, target };
 }

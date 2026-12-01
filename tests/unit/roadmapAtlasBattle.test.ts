@@ -8,7 +8,8 @@ import {
   subjectBurstForGrade,
   trainedAssignedSkill,
 } from '../../src/core/progression/assignedSkillTraining';
-import { assignedSkillIds, subjectSkillRows } from '../../src/core/progression/subjectSkillAssignments';
+import { assignedSkillIds } from '../../src/core/progression/subjectSkillAssignments';
+import { subjectSkillRows } from '../../src/core/progression/subjectSkillRows';
 import { stripRuby } from '../../src/ui/ruby';
 import { content } from './helpers';
 

@@ -3,7 +3,7 @@ import mathUnlock from '../../../content/math-skill-prerequisites.json';
 import mathQuestions from '../../../content/math-roadmap-questions.json';
 import otherQuestions from '../../../content/subject-roadmap-questions.json';
 import otherRules from '../../../content/subject-skill-unit-rules.json';
-import { subjectSkillRows } from './subjectSkillAssignments';
+import { subjectSkillRows } from './subjectSkillRows';
 import type { Subject } from '../content/schemas';
 import type { GameState } from '../state/schema';
 import { assignedSkillLevel, progressionPrefix, savedUnitSkillLevel } from './assignedSkillTraining';

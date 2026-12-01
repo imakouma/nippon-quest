@@ -8,7 +8,8 @@ import { createNewGame } from '../core/state/newGame';
 import { createRng } from '../core/rng';
 import { askById, MasteryStore, QuestionBank } from '../questions/engine';
 import { buildAskEnv, recordLearningResult } from '../scenes/shared/askEnv';
-import { setDictionary, t } from '../ui/i18n';
+import { setDictionary, t, type I18nVars } from '../ui/i18n';
+import { displayText } from '../ui/ruby';
 import { createSpeaker } from '../ui/overlay';
 
 const skillId = 'sk-math-3-04';
@@ -22,14 +23,18 @@ const guide = document.querySelector<HTMLElement>('#gauge-message')!;
 setDictionary(dictionary);
 document.querySelector<HTMLButtonElement>('#restart')!.onclick = () => location.reload();
 
+function trialText(key: string, vars?: I18nVars) {
+  return displayText(t(key, vars));
+}
+
 function failed(error: unknown) {
   console.error('[soroban-trial]', error);
   arena.hidden = true;
   lesson.hidden = false;
   message.hidden = false;
-  message.textContent = t('additionTrial.error');
+  message.textContent = trialText('additionTrial.error');
   next.disabled = false;
-  next.textContent = t('additionTrial.restart');
+  next.textContent = trialText('additionTrial.restart');
   next.onclick = () => location.reload();
 }
 
@@ -70,12 +75,12 @@ async function start() {
     practice: true,
     reason: 'review',
   });
-  message.textContent = t('sorobanTrial.intro', {
+  message.textContent = trialText('sorobanTrial.intro', {
     level: before,
     done: mathQuestions[unit].length - 1,
     total: mathQuestions[unit].length,
   });
-  next.textContent = t('additionTrial.last');
+  next.textContent = trialText('additionTrial.last');
   next.disabled = false;
   next.onclick = async () => {
     next.disabled = true;
@@ -84,19 +89,19 @@ async function start() {
       const result = await askById(env, finalQuestion);
       message.hidden = false;
       if (result.score < 1) {
-        message.textContent = t('additionTrial.retry');
+        message.textContent = trialText('additionTrial.retry');
       } else {
         const level = assignedTrainingLevel(skill, state.progress.counters);
         const stats = trainedAssignedSkill(skill, state.progress.counters);
         if (level !== before + 1) throw new Error('The final question did not raise the skill level');
-        message.textContent = t('sorobanTrial.grew', {
+        message.textContent = trialText('sorobanTrial.grew', {
           before,
           level,
           power: stats.power,
           accuracy: stats.accuracy ?? 100,
           cost: skill.costGauge,
         });
-        next.textContent = t('sorobanTrial.fight');
+        next.textContent = trialText('sorobanTrial.fight');
         next.onclick = async () => {
           next.disabled = true;
           try {
@@ -106,7 +111,7 @@ async function start() {
               fetchReader(base),
             );
             bank.add(g3!.bank.get(battleQuestion)!);
-            guide.textContent = t('sorobanTrial.ready', { n: skill.costGauge });
+            guide.textContent = trialText('sorobanTrial.ready', { n: skill.costGauge });
             lesson.hidden = true;
             arena.hidden = false;
             await startSorobanBattle(
@@ -115,10 +120,10 @@ async function start() {
               skill,
               bank,
               (before, cost, paid, gain, balance) => {
-                guide.textContent = t('sorobanTrial.spent', { before, cost, paid, gain, balance });
+                guide.textContent = trialText('sorobanTrial.spent', { before, cost, paid, gain, balance });
               },
               () => {
-                guide.textContent = t('sorobanTrial.ended');
+                guide.textContent = trialText('sorobanTrial.ended');
               },
             );
           } catch (error) {

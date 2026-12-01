@@ -115,7 +115,7 @@ function setup(kanji = '一') {
     }
     submit();
   };
-  return { root, clear, onSubmit, send, write };
+  return { root, clear, onSubmit, send, submit, write };
 }
 
 describe('synthetic pen input (not physical device calibration)', () => {
@@ -138,14 +138,21 @@ describe('synthetic pen input (not physical device calibration)', () => {
     expect(onSubmit).toHaveBeenCalledWith(1, 1);
   });
   it.each(['pointercancel', 'lostpointercapture'])(
-    'recovers after %s without keeping the unfinished stroke',
+    'keeps the stroke interrupted by %s and accepts the next stroke',
     (type) => {
-      const { send, clear, write, onSubmit } = setup();
-      send('pointerdown', { x: 0.2, y: 0.3 });
-      send('pointermove', { x: 0.3, y: 0.4 });
-      send(type, { x: 0.3, y: 0.4 });
-      expect(clear.disabled).toBe(true);
-      write(0.3);
+      const { send, clear, submit, onSubmit } = setup('二');
+      const [first, second] = gradeOneWriting['二']!;
+      const interrupted = first!.points.slice(0, -1);
+      send('pointerdown', interrupted[0]!);
+      for (const point of interrupted.slice(1)) send('pointermove', point);
+      send(type, interrupted.at(-1)!);
+      expect(clear.disabled).toBe(false);
+
+      const nextPen = { pointerId: 8 };
+      send('pointerdown', second!.points[0]!, nextPen);
+      for (const point of second!.points.slice(1)) send('pointermove', point, nextPen);
+      send('pointerup', second!.points.at(-1)!, nextPen);
+      submit();
       expect(onSubmit).toHaveBeenCalledWith(1, 1);
     },
   );
