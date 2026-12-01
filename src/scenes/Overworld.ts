@@ -7,6 +7,7 @@ import {
   aomoriFinalBattleLines,
   visitAomoriStoryPlace,
   aomoriFestivalBattle,
+  presentAomoriFestivalNight,
 } from './overworld/aomoriChapter';
 import { aomoriPlaza, applyAomoriEncounter, aomoriNickname } from './overworld/aomoriPlaza';
 import {
@@ -1697,6 +1698,7 @@ export class OverworldScene extends Phaser.Scene {
   private plazaField() {
     return {
       gs: this.gs.bind(this),
+      night: (lines: DialogueLine[]) => presentAomoriFestivalNight(this, () => this.talk(lines)),
       setGame: this.setGame.bind(this),
       choose: this.choose.bind(this),
       talk: this.talk.bind(this),
