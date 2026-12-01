@@ -85,7 +85,7 @@ test('新規ゲーム設定は大きな選択肢と読み上げ可能な選択�
   const setup = page.getByRole('dialog', { name: /たびの じゅんび/ });
   await expect(setup).toBeVisible();
   await expect(setup).toHaveAttribute('aria-modal', 'true');
-  const firstControl = setup.getByRole('button', { name: /かみを ひとつ もどす/ });
+  const firstControl = setup.getByRole('button', { name: 'かみがた 1', exact: true });
   await expect(firstControl).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(setup.getByRole('button', { name: 'はじめる' })).toBeFocused();
@@ -95,10 +95,10 @@ test('新規ゲーム設定は大きな選択肢と読み上げ可能な選択�
 
   const colorChoice = setup.getByRole('button', { name: /^かみ 1$/ });
   const shapeChoice = setup.getByRole('button', { name: /かみがた 1/ });
-  const previous = setup.getByRole('button', { name: /かみを ひとつ もどす/ });
+  const next = setup.getByRole('button', { name: 'つぎへ' });
   await expect(colorChoice).toHaveAttribute('aria-pressed', 'true');
   await expect(shapeChoice).toHaveAttribute('aria-pressed', 'true');
-  for (const control of [colorChoice, shapeChoice, previous]) {
+  for (const control of [colorChoice, shapeChoice, next]) {
     const box = await control.boundingBox();
     expect(box).not.toBeNull();
     expect(box!.width).toBeGreaterThanOrEqual(44);
@@ -112,7 +112,7 @@ test('新規ゲーム設定は大きな選択肢と読み上げ可能な選択�
   expect(actionsBox).not.toBeNull();
   expect(controlsBox!.y + controlsBox!.height).toBeLessThanOrEqual(lookBox!.y + lookBox!.height);
   expect(lookBox!.y + lookBox!.height).toBeLessThanOrEqual(actionsBox!.y);
-  const hairStyleLabel = setup.locator('.nq-look-shapes > div').first().locator(':scope > span');
+  const hairStyleLabel = setup.locator('.nq-step-options').first().locator(':scope > span');
   const hairStyleLabelBox = await hairStyleLabel.boundingBox();
   expect(hairStyleLabelBox).not.toBeNull();
   expect(hairStyleLabelBox!.height).toBeLessThanOrEqual(36);

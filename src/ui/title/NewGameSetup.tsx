@@ -13,6 +13,7 @@ import {
 import {
   HERO_DETAIL_H,
   HERO_DETAIL_W,
+  HERO_FACE_SHAPES,
   HERO_IRIS_COLORS,
   heroDetailSheet,
 } from '../../rendering/heroHighDetail';
@@ -22,14 +23,24 @@ import './title.css';
 
 type Appearance = NonNullable<NewGameOptions['appearance']>;
 type LookPart = keyof Appearance;
+type ShapePart = 'hairStyle' | 'eyes' | 'faceShape';
 
-const LOOK_COLORS = { hair: HERO_HAIR, skin: HERO_SKIN, cloth: HERO_CLOTH } as const;
-const COLOR_PARTS = ['hair', 'skin', 'cloth'] as const;
-const SHAPE_PARTS = [{ part: 'hairStyle', count: HERO_HAIR_STYLES }] as const;
+const PALETTES = { hair: HERO_HAIR, skin: HERO_SKIN, cloth: HERO_CLOTH, eyeColor: HERO_IRIS_COLORS };
+const SHAPES = {
+  hairStyle: { count: HERO_HAIR_STYLES, crop: [16, 36, 64, 43] },
+  eyes: { count: HERO_EYE_STYLES, crop: [32, 65, 34, 17] },
+  faceShape: { count: HERO_FACE_SHAPES, crop: [23, 55, 52, 34] },
+} as const;
+const STEPS = [
+  { label: 'hair', parts: ['hairStyle', 'hair'] },
+  { label: 'eyes', parts: ['eyes', 'eyeColor'] },
+  { label: 'faceShape', parts: ['faceShape'] },
+  { label: 'skin', parts: ['skin'] },
+  { label: 'cloth', parts: ['cloth'] },
+] as const;
 
-function AvatarPreview({ appearance, eyeShape }: { appearance: Appearance; eyeShape?: number }) {
-  const [x, y, width, height] =
-    eyeShape === undefined ? [0, 0, HERO_DETAIL_W, HERO_DETAIL_H] : [32, 65, 34, 17];
+function AvatarPreview({ appearance, part }: { appearance: Appearance; part?: ShapePart }) {
+  const [x, y, width, height] = part ? SHAPES[part].crop : [0, 0, HERO_DETAIL_W, HERO_DETAIL_H];
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -37,9 +48,7 @@ function AvatarPreview({ appearance, eyeShape }: { appearance: Appearance; eyeSh
     if (!canvas) return;
     const context = canvas.getContext('2d');
     if (!context) return;
-    const sheet = heroDetailSheet(
-      heroLook(eyeShape === undefined ? appearance : { ...appearance, eyes: eyeShape }),
-    );
+    const sheet = heroDetailSheet(heroLook(appearance));
     const frame = walkFrame('down', 1);
     context.clearRect(0, 0, width, height);
     context.imageSmoothingEnabled = false;
@@ -54,15 +63,15 @@ function AvatarPreview({ appearance, eyeShape }: { appearance: Appearance; eyeSh
       width,
       height,
     );
-  }, [appearance, eyeShape, x, y, width, height]);
+  }, [appearance, x, y, width, height]);
 
   return (
     <canvas
       ref={canvasRef}
-      class={eyeShape === undefined ? 'nq-avatar-preview' : 'nq-eye-preview'}
+      class={part ? 'nq-shape-preview' : 'nq-avatar-preview'}
       width={width}
       height={height}
-      aria-hidden={eyeShape !== undefined || undefined}
+      aria-hidden={Boolean(part) || undefined}
       role="img"
       aria-label={t('newGame.lookPreview')}
     />
@@ -83,7 +92,14 @@ export function NewGameSetup({
     hairStyle: 0,
     eyes: 0,
     eyeColor: 0,
+    faceShape: 0,
   });
+  const [step, setStep] = useState(0);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const move = (offset: number) => {
+    setStep(step + offset);
+    requestAnimationFrame(() => headingRef.current?.focus());
+  };
   const dialogRef = useRef<HTMLFormElement>(null);
   useModalFocus(dialogRef);
 
@@ -97,13 +113,6 @@ export function NewGameSetup({
     return () => window.removeEventListener('keydown', onKey);
   }, [onCancel]);
 
-  const optionCount = (part: (typeof COLOR_PARTS)[number] | 'hairStyle') =>
-    part === 'hairStyle' ? HERO_HAIR_STYLES : LOOK_COLORS[part].length;
-  const cycle = (part: Parameters<typeof optionCount>[0], direction: number) =>
-    setAppearance((current) => ({
-      ...current,
-      [part]: ((current[part] ?? 0) + direction + optionCount(part)) % optionCount(part),
-    }));
   const choose = (part: LookPart, value: number) =>
     setAppearance((current) => ({ ...current, [part]: value }));
 
@@ -123,115 +132,49 @@ export function NewGameSetup({
     >
       <h2 id="nq-new-game-title">{t('newGame.title')}</h2>
       <section class="nq-new-game-look">
-        <h3>{t('newGame.look')}</h3>
         <div class="nq-look-preview">
           <AvatarPreview appearance={appearance} />
         </div>
         <div class="nq-look-controls">
-          {COLOR_PARTS.map((part) => (
-            <div key={part}>
-              <span>{t(`newGame.${part}`)}</span>
-              <div class="nq-look-picker">
-                <button
-                  type="button"
-                  class="nq-look-arrow nq-look-arrow-prev"
-                  aria-label={t('newGame.previous', { part: t(`newGame.${part}`) })}
-                  onClick={() => cycle(part, -1)}
-                />
-                <span class="nq-look-options">
-                  {LOOK_COLORS[part].map((color, value) => (
+          <h3 ref={headingRef} tabIndex={-1}>
+            {t('newGame.step', {
+              current: step + 1,
+              total: STEPS.length,
+              label: t(`newGame.${STEPS[step]!.label}`),
+            })}
+          </h3>
+          {STEPS[step]!.parts.map((part) => {
+            const label = t(`newGame.${part === 'eyes' ? 'eyeShape' : part}`);
+            const colors = part in PALETTES ? PALETTES[part as keyof typeof PALETTES] : undefined;
+            const shape = colors ? undefined : (part as ShapePart);
+            return (
+              <div class="nq-step-options" key={part}>
+                <span>{label}</span>
+                <div class={shape ? 'nq-step-shapes' : 'nq-step-colors'}>
+                  {Array.from({ length: colors?.length ?? SHAPES[shape!].count }, (_, value) => (
                     <button
                       type="button"
                       key={value}
-                      class={
-                        appearance[part] === value ? 'nq-look-choice nq-look-choice-active' : 'nq-look-choice'
-                      }
-                      style={{ backgroundColor: color }}
-                      aria-label={t('newGame.option', { part: t(`newGame.${part}`), n: value + 1 })}
-                      aria-pressed={appearance[part] === value}
+                      style={colors ? { backgroundColor: colors[value] } : undefined}
+                      aria-label={t('newGame.option', { part: label, n: value + 1 })}
+                      aria-pressed={(appearance[part] ?? 0) === value}
                       onClick={() => choose(part, value)}
-                    />
+                    >
+                      {shape && <AvatarPreview appearance={{ ...appearance, [part]: value }} part={shape} />}
+                    </button>
                   ))}
-                </span>
-                <button
-                  type="button"
-                  class="nq-look-arrow nq-look-arrow-next"
-                  aria-label={t('newGame.next', { part: t(`newGame.${part}`) })}
-                  onClick={() => cycle(part, 1)}
-                />
-              </div>
-            </div>
-          ))}
-          <div class="nq-look-shapes">
-            {SHAPE_PARTS.map(({ part, count }) => (
-              <div key={part}>
-                <span>{t(`newGame.${part}`)}</span>
-                <div class="nq-look-picker">
-                  <button
-                    type="button"
-                    class="nq-look-arrow nq-look-arrow-prev"
-                    aria-label={t('newGame.previous', { part: t(`newGame.${part}`) })}
-                    onClick={() => cycle(part, -1)}
-                  />
-                  <span class="nq-look-options">
-                    {Array.from({ length: count }, (_, value) => (
-                      <button
-                        type="button"
-                        key={value}
-                        class={
-                          (appearance[part] ?? 0) === value
-                            ? 'nq-look-shape nq-look-choice-active'
-                            : 'nq-look-shape'
-                        }
-                        aria-label={t('newGame.option', { part: t(`newGame.${part}`), n: value + 1 })}
-                        aria-pressed={(appearance[part] ?? 0) === value}
-                        onClick={() => choose(part, value)}
-                      >
-                        {value + 1}
-                      </button>
-                    ))}
-                  </span>
-                  <button
-                    type="button"
-                    class="nq-look-arrow nq-look-arrow-next"
-                    aria-label={t('newGame.next', { part: t(`newGame.${part}`) })}
-                    onClick={() => cycle(part, 1)}
-                  />
                 </div>
               </div>
-            ))}
-            <div class="nq-eye-shapes">
-              <span>{t('newGame.eyeShape')}</span>
-              <div class="nq-eye-buttons">
-                {Array.from({ length: HERO_EYE_STYLES }, (_, value) => (
-                  <button
-                    type="button"
-                    key={value}
-                    aria-label={t('newGame.option', { part: t('newGame.eyes'), n: value + 1 })}
-                    aria-pressed={appearance.eyes === value}
-                    onClick={() => choose('eyes', value)}
-                  >
-                    <AvatarPreview appearance={appearance} eyeShape={value} />
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-          <div class="nq-eye-color-row">
-            <span>{t('newGame.eyeColor')}</span>
-            <div class="nq-eye-colors">
-              {HERO_IRIS_COLORS.map((color, value) => (
-                <button
-                  type="button"
-                  key={color}
-                  style={{ backgroundColor: color }}
-                  aria-label={t('newGame.option', { part: t('newGame.eyeColor'), n: value + 1 })}
-                  aria-pressed={appearance.eyeColor === value}
-                  onClick={() => choose('eyeColor', value)}
-                />
-              ))}
-            </div>
-          </div>
+            );
+          })}
+          <nav class="nq-step-navigation" aria-label={t('newGame.look')}>
+            <button type="button" disabled={step === 0} onClick={() => move(-1)}>
+              {t('newGame.stepBack')}
+            </button>
+            <button type="button" disabled={step === STEPS.length - 1} onClick={() => move(1)}>
+              {t('newGame.stepNext')}
+            </button>
+          </nav>
         </div>
       </section>
 

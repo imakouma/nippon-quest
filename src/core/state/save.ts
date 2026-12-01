@@ -42,7 +42,8 @@ function isNewGameOptions(value: unknown): value is NewGameOptions {
     isBoundedInteger(value.appearance.cloth, 9) &&
     (value.appearance.hairStyle === undefined || isBoundedInteger(value.appearance.hairStyle, 3)) &&
     (value.appearance.eyes === undefined || isBoundedInteger(value.appearance.eyes, 2)) &&
-    (value.appearance.eyeColor === undefined || isBoundedInteger(value.appearance.eyeColor, 7))
+    (value.appearance.eyeColor === undefined || isBoundedInteger(value.appearance.eyeColor, 7)) &&
+    (value.appearance.faceShape === undefined || isBoundedInteger(value.appearance.faceShape, 2))
   );
 }
 
