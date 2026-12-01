@@ -34,6 +34,8 @@ test('画面外の目的地には矢印を出し、画面内ではミチルが�
     await scene.fieldCamera.focusAt({ x: 200, y: 200 }, 0);
   });
   await expect(page.locator('.nq-quest-direction')).toBeVisible();
+  await expect(page.locator('.nq-quest-face')).toBeVisible();
+  await expect(page.locator('.nq-quest-arrow path')).toBeAttached();
   const before = await page.evaluate(() => {
     const scene = window.__nq.scene.getScene('Overworld') as unknown as {
       michiruGuide: { goal: string | null };
