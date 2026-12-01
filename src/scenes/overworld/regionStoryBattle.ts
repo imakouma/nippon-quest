@@ -1,0 +1,100 @@
+import { completeAomoriIzumiko, setAomoriKodamaruPhase } from '../../core/progression/aomoriKodamaru';
+import { setAomoriKagurabiPhase } from '../../core/progression/aomoriKagurabi';
+import { rewardMarkedBoss } from '../../core/progression/eventReward';
+import { regionBossFlag } from '../../core/progression/route';
+import type { GameState } from '../../core/state/schema';
+import type { DialogueLine } from '../../ui/dialogue';
+import { t } from '../../ui/i18n';
+import type { BattleSceneData } from '../battle/contracts';
+import { aomoriChapterAfter, aomoriChapterBefore, type AomoriStoryField } from './aomoriChapter';
+import {
+  completeKodamaruStory,
+  kagurabiRescueLines,
+  kagurabiVictoryLines,
+  kodamaruRescueLines,
+} from './aomoriOpeningBattle';
+import { aomoriRescueAt, izumikoAfter, izumikoApproach } from './aomoriRescueRoute';
+import { regionBossStoryLines } from './chapterMilestones';
+import type { RegionBoss } from './sceneTypes';
+
+export async function prepareRegionStoryBattle(
+  field: AomoriStoryField,
+  area: string,
+  rb: RegionBoss,
+  heroLevel: number,
+): Promise<BattleSceneData | undefined> {
+  const game = field.gs();
+  const rescue = aomoriRescueAt(game, area, rb.regionId);
+  const chapter = !rescue && area === 'aomori' && game && aomoriChapterAfter(game, rb.regionId);
+  if (chapter) {
+    if (!(await aomoriChapterBefore(field, rb.regionId))) return;
+  } else {
+    const lines =
+      rescue?.id === 'nebuta'
+        ? kagurabiRescueLines()
+        : rescue?.id === 'sannai'
+          ? kodamaruRescueLines()
+          : rescue?.id === 'tsugaru'
+            ? izumikoApproach
+            : [
+                {
+                  speaker: t('field.regionBossName', { region: rb.region.name }),
+                  text: rb.region.boss?.line ?? t('field.bossBlock'),
+                },
+                { text: t('field.bossAsk') },
+              ];
+    if ((await field.choose(lines, [t('ui.yes'), t('ui.no')])) !== 0) {
+      await field.talk([{ text: t('field.bossLater') }]);
+      return;
+    }
+  }
+  return {
+    enemyId: rescue?.enemy ?? rb.boss.def.id,
+    level: rescue?.level ?? Math.max(rb.region.boss?.level ?? 1, heroLevel),
+    zone: 'field',
+    isBoss: true,
+  };
+}
+
+export function settleRegionStoryBattle(
+  game: GameState,
+  area: string,
+  rb: RegionBoss,
+): {
+  state: GameState;
+  rescue: 'nebuta' | 'sannai' | 'tsugaru' | undefined;
+  lines: DialogueLine[];
+} {
+  const rescue = aomoriRescueAt(game, area, rb.regionId)?.id;
+  const reward = rewardMarkedBoss(game, regionBossFlag(area, rb.regionId), 1).state;
+  const state =
+    rescue === 'tsugaru'
+      ? completeAomoriIzumiko(reward)
+      : rescue === 'sannai'
+        ? setAomoriKodamaruPhase(reward, 'following')
+        : rescue === 'nebuta'
+          ? setAomoriKagurabiPhase(reward, 'following')
+          : reward;
+  const lines = [
+    { text: t('field.regionBossDown', { region: rb.region.name }) },
+    { text: t('field.trialCoreReward', { n: 1 }) },
+    ...(rescue === 'nebuta'
+      ? kagurabiVictoryLines()
+      : rescue === 'tsugaru'
+        ? izumikoAfter
+        : rescue === 'sannai'
+          ? []
+          : ((area === 'aomori' ? aomoriChapterAfter(game, rb.regionId) : undefined) ??
+            regionBossStoryLines(area, rb.regionId, rb.boss.def.name))),
+  ];
+  return { state, rescue, lines };
+}
+
+export async function finishRegionStoryBattle(
+  field: AomoriStoryField,
+  rescue: ReturnType<typeof settleRegionStoryBattle>['rescue'],
+  lines: DialogueLine[],
+): Promise<void> {
+  if (rescue === 'sannai') await completeKodamaruStory(field);
+  await field.talk(lines);
+}

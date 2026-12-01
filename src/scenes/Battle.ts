@@ -324,6 +324,7 @@ export class BattleScene extends Phaser.Scene {
         this.deps,
       );
       if (this.opts.forceRecruitOffer) this.state.enemy.hp = 1;
+      opening.applyAomoriBattleTutorial(this.opts, this.gs, c, this.state);
     }
     this.cameras.main.setBackgroundColor('#000000');
     this.fx = new Motions(this, (x, y, tint, texture, count, gravityY) =>
@@ -729,6 +730,7 @@ export class BattleScene extends Phaser.Scene {
   /** 演出を じゅんばんに 再生する */
   private async enqueue(events: BattleEvent[]): Promise<void> {
     await this.presentation.enqueue(normalizeEvents(events), this.narrateCtx());
+    await opening.explainRival(this, this.opts, this.gs, events, this.say.bind(this));
     this.game.events.emit('battle:presented', events);
   }
 

@@ -328,10 +328,10 @@ export function resolveCompanionAction(
   rng: Rng,
   events: BattleEvent[],
   action: BattleActionRef,
+  companionId = state.companion?.id,
 ): void {
-  const companion = state.companion;
-  const monster = companion && state.ally.monsters.find((candidate) => candidate.id === companion.id);
-  if (!companion || !monster || monster.hp <= 0) return;
+  const monster = state.ally.monsters.find((candidate) => candidate.id === companionId);
+  if (!monster || monster.hp <= 0) return;
   const skill = monster.skills
     .map((id) => def.skills.get(id))
     .filter(

@@ -458,6 +458,16 @@ export function act(
     else if (actor === 'companion') resolveCompanionAction(s, def, rng, ev, action);
     else resolveEnemyTurn(s, def, rng, ev, action);
     finishAction(s, def, rng, ev, action);
+    if (
+      actor === 'hero' &&
+      s.outcome === 'ongoing' &&
+      s.scriptedSupportId &&
+      s.companion?.id !== s.scriptedSupportId
+    ) {
+      const supportAction = { actionId: battleActionId(s.turn, actionOrdinal++) };
+      resolveCompanionAction(s, def, rng, ev, supportAction, s.scriptedSupportId);
+      finishAction(s, def, rng, ev, supportAction);
+    }
   }
   if (s.outcome === 'ongoing') {
     for (const c of [s.ally.hero, ...s.ally.monsters, s.enemy]) decayBuffs(c);

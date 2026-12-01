@@ -41,6 +41,8 @@ export function encounterResultPolicy(
   switch (source.type) {
     case 'arena':
       return { type: 'complete-arena', won: result.outcome === 'victory' };
+    case 'aomori-festival':
+    case 'aomori-rival':
     case 'aomori-first-wild':
     case 'script':
       return { type: 'continue' };
@@ -81,6 +83,8 @@ export async function applyEncounterResultPolicy(
       return handlers.completeIslandBoss(context.source.islandId);
     case 'random':
     case 'arena':
+    case 'aomori-festival':
+    case 'aomori-rival':
     case 'aomori-first-wild':
     case 'script':
       return;

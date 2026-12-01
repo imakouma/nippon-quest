@@ -32,6 +32,12 @@ export function isTransitionLocked(
   if (!reason || !area) return false;
   if (reason === 'areaSign') return !progress?.eventsDone.includes(areaBossFlag(area.id));
   if (reason !== 'regionBosses' || revealAll) return false;
+  if (
+    area.id === 'aomori' &&
+    progress?.counters['story.aomori.izumiko'] === 1 &&
+    !progress.eventsDone.includes('story.aomori.87')
+  )
+    return true;
   const required = area.regions.filter((region) => region.boss).map((region) => region.id);
   return !allRegionBossesDefeated(progress, area.id, required);
 }

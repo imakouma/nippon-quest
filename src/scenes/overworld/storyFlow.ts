@@ -383,7 +383,7 @@ export async function runArrivalStory(options: ArrivalStoryOptions): Promise<boo
   return true;
 }
 
-interface CompanionRiteOptions {
+export interface CompanionRiteOptions {
   game: GameState;
   content: ContentIndex;
   root: HTMLElement;
@@ -391,13 +391,14 @@ interface CompanionRiteOptions {
   save(state: GameState): void;
   getGame: () => GameState;
   afterOverlay(): void;
+  aomoriPlaza?: boolean;
 }
 
 /** むすびの社で、説明から「むすび玉」による相棒加入までを進める。 */
 export async function runCompanionRite(options: CompanionRiteOptions): Promise<void> {
   const { game, content, root, talk, save, afterOverlay } = options;
   if (hasStoryCompanion(game)) return;
-  await talk(companionChoiceLines());
+  if (!options.aomoriPlaza) await talk(companionChoiceLines());
   const choices = STORY_COMPANION_IDS.flatMap((id) => {
     const monster = content.monsters.get(id);
     return monster
@@ -421,7 +422,8 @@ export async function runCompanionRite(options: CompanionRiteOptions): Promise<v
     render(h(StoryCompanionChoice, { options: choices, onChoose: done, onCancel: () => done(null) }), root);
   });
   if (!monsterId) {
-    await talk([{ speaker: t('field.musubiKeeper'), text: t('field.musubiLater') }]);
+    if (!options.aomoriPlaza)
+      await talk([{ speaker: t('field.musubiKeeper'), text: t('field.musubiLater') }]);
     return;
   }
   save(
@@ -434,5 +436,9 @@ export async function runCompanionRite(options: CompanionRiteOptions): Promise<v
   );
   const name = content.monsters.get(monsterId)?.name ?? monsterId;
   playSfx('recruit');
-  await talk(companionJoinedLines(monsterId, name));
+  await talk(
+    options.aomoriPlaza
+      ? [{ text: `${name}が はじめての 相棒に なった！` }]
+      : companionJoinedLines(monsterId, name),
+  );
 }

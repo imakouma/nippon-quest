@@ -636,3 +636,33 @@ test('三内丸山の救援戦でコダマルが必ず助け、カグラビが�
   await page.locator('.nq-box').tap();
   await expect(page.getByRole('meter', { name: 'カグラビ HP' })).toBeVisible();
 });
+
+test('青森のねぶた広場で最後の祭りを見届ける', async ({ page }, info) => {
+  test.setTimeout(150_000);
+  const screen = page.viewportSize()!;
+  await page.setViewportSize({ width: screen.height, height: screen.width });
+  await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
+    times: 1,
+  });
+  await page.goto('/');
+  const state = createNewGame({ name: 'ハル', grade: 1 });
+  state.progress.counters['story.prologue'] = 1;
+  state.progress.counters['story.hero-identity'] = 1;
+  state.progress.counters['story.aomori.first-wild'] = 2;
+  state.progress.counters['story.aomori.izumiko'] = 1;
+  state.progress.counters['story.aomori.riku'] = 2;
+  state.progress.eventsDone.push('regionboss.aomori.oma', 'story.aomori.final-battle');
+  state.progress.currentMap = 'aomori-town';
+  state.progress.position = { x: 25 * 16, y: 32 * 16 };
+  await seedFirstSaveSlot(page, state);
+  await page.getByRole('menuitem', { name: /つづきから/ }).tap();
+  await page.getByRole('button', { name: /スロット 1/ }).tap();
+  const canvas = page.locator('canvas[data-player-tile]');
+  await expect(canvas).toHaveAttribute('data-input-ready', 'true', { timeout: 35_000 });
+  await page.locator('.nq-context-action').tap({ timeout: 15_000 });
+  const dialogue = page.getByRole('dialog', { name: 'かいわ' });
+  await expect(dialogue).toContainText(/ねぶた/);
+  await page.screenshot({ path: info.outputPath('aomori-nebuta-ending-landscape.png') });
+  for (let step = 0; step < 12 && (await dialogue.isVisible()); step++) await dialogue.tap();
+  await expect(dialogue).toBeHidden();
+});
