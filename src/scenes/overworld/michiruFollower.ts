@@ -1,5 +1,5 @@
 import { MICHIRU_SCALE } from '../../rendering/michiruDetail';
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 import { FIELD_ELEVATION_DATA_KEY } from '../../core/world/terrainElevation';
 import { walkFrame, type Dir } from '../../rendering/characters';
 
@@ -29,14 +29,16 @@ export function positionMichiruFollower(
   player: Phaser.GameObjects.Sprite,
   facing: Dir,
   time: number,
+  delta: number,
 ): void {
   const side = facing === 'left' ? 12 : -12;
   const targetX = player.x + side;
   const targetY = player.y - 14 + Math.sin(time / 180) * 2;
-  michiru.setPosition(
-    Phaser.Math.Linear(michiru.x, targetX, 0.2),
-    Phaser.Math.Linear(michiru.y, targetY, 0.2),
-  );
+  const dx = targetX - michiru.x;
+  const dy = targetY - michiru.y;
+  const distance = Math.hypot(dx, dy);
+  const amount = distance ? Math.min(1 - Math.exp(-delta / 100), (delta * 0.13) / distance) : 1;
+  michiru.setPosition(michiru.x + dx * amount, michiru.y + dy * amount);
   michiru.setData(FIELD_ELEVATION_DATA_KEY, player.getData(FIELD_ELEVATION_DATA_KEY));
   const wingFrame = Math.floor(time / 100) % 4;
   michiru.setFrame(walkFrame(facing, wingFrame === 3 ? 1 : (wingFrame as 0 | 1 | 2)));
