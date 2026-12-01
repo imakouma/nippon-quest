@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { completeNewGameSetup } from './newGame';
 
+test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
 test('手帳の目標と達成済みをスマホ横画面で切り替えられる', async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   const size = page.viewportSize()!;
