@@ -21,8 +21,10 @@ for (const tab of ['マナビモノ', 'とくさん']) {
     await page.getByRole('button', { name: 'メニュー', exact: true }).click();
     await page.getByRole('button', { name: 'ずかん', exact: true }).click();
     await page.getByRole('button', { name: tab, exact: true }).click();
-    const regions = page.getByLabel(/^(?:地方|ちほう)ごとの ずかん$/);
-    await regions.selectOption('tohoku');
+    const regions = page.locator('.nq-dex-region summary');
+    const regionOptions = page.locator('.nq-dex-region-options');
+    await regions.click();
+    await regionOptions.getByRole('button', { name: /東北|とうほく/ }).click();
     const grid = page.locator('.nq-dex-numbered');
     const cards = grid.locator('[data-menu-entry]');
     const owned = grid.getByRole('button', { name: tab === 'マナビモノ' ? /なかま/ : /りんご/ });
@@ -90,8 +92,10 @@ for (const tab of ['マナビモノ', 'とくさん']) {
       expect(await number.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
       await page.screenshot({ path: info.outputPath(`dex-${tab}-${width}.png`) });
     }
-    await regions.selectOption('hokkaido');
-    await regions.selectOption('tohoku');
+    await regions.click();
+    await regionOptions.getByRole('button', { name: /北海道|ほっかいどう/ }).click();
+    await regions.click();
+    await regionOptions.getByRole('button', { name: /東北|とうほく/ }).click();
     await expect(owned.locator('.nq-dex-card-number')).toHaveText(ownedNumber!);
     const numbers = await cards.locator('.nq-dex-card-number').allTextContents();
     expect(new Set(numbers).size).toBe(numbers.length);

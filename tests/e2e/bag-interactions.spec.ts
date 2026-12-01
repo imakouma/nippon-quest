@@ -353,8 +353,12 @@ test.describe('レベル上限のタッチ操作', () => {
 
     await bag.getByRole('button', { name: /とじる/ }).click();
     await menu.getByRole('button', { name: /ずかん/ }).click();
-    const regions = menu.getByRole('combobox', { name: /^(?:地方|ちほう)ごとの ずかん$/ });
-    await regions.selectOption('tohoku');
+    const regions = menu.locator('.nq-dex-region summary');
+    await regions.click();
+    await menu
+      .locator('.nq-dex-region-options')
+      .getByRole('button', { name: /東北|とうほく/ })
+      .click();
     await menu.getByRole('button', { name: /カグラビ/ }).click();
     const detail = menu.locator('.nq-dex-info');
     const facts = detail.locator('.nq-dex-travel-facts dd');
