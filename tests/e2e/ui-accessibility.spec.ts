@@ -179,7 +179,7 @@ test('メニューと保護者画面はモーダルとしてフォーカスを�
   await expect(menu.getByRole('group', { name: 'メニュー' })).toBeVisible();
   await expect(menu.getByRole('button', { name: 'がくしゅう' })).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(menu.getByRole('group', { name: /ひょうじする (?:教科|きょうか)/ })).toBeVisible();
+  await expect(menu.locator('iframe.nq-roadmap-atlas')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(menu.getByRole('button', { name: 'がくしゅう' })).toBeFocused();
   await page.keyboard.press('ArrowRight');
