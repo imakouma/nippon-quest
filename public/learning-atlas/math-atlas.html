@@ -352,8 +352,9 @@
     }
     .ability-stats {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(3, max-content);
+      justify-content: space-between;
+      column-gap: 3px;
       margin: 0;
       font-size: 12px;
     }
@@ -449,6 +450,21 @@
         0 0 0 1.5px #cc9638,
         0 0 5px 1px #eac67899;
     }
+    @container (max-width: 850px) {
+      aside:has(.skill-ability) {
+        width: clamp(234px, 31cqw, 350px);
+      }
+      .skill-ability {
+        padding-inline: 5px;
+      }
+      .ability-values {
+        gap: 4px;
+      }
+      .ability-values img {
+        width: 18px;
+        height: 18px;
+      }
+    }
     @container (max-width: 720px) {
       #workspace:has(.skill-heading) .sa-bar {
         gap: 4px;
@@ -542,7 +558,7 @@
       <h2 id="trial-title"></h2>
     </header>
   </dialog>
-  <script src="atlas-subject-data.js?v=unit-level-meter"></script>
+  <script src="atlas-subject-data.js?v=skill-resource-cost"></script>
   <script src="skill-atlas.js?v=unit-skill-links"></script>
   <script src="unit-atlas.js?v=subjects"></script>
   <script>
@@ -659,30 +675,32 @@
     }
     function abilityPanel(skill, level) {
       const { element: attribute, extraEffect, power, accuracy, costGauge } = skill.battle;
+      const charged = costGauge > 0;
       const labels = window.atlasAbilityLabels;
       const box = element('section', '', 'skill-ability');
       const header = element('div', '', 'ability-heading');
       const heading = element('h3', labels.heading);
       heading.id = 'ability-heading';
       box.setAttribute('aria-labelledby', heading.id);
-      const kind = element('span', costGauge > 0 ? labels.chargeSkill : labels.normalSkill, 'ability-kind');
-      kind.dataset.charge = String(costGauge > 0);
+      const kind = element('span', charged ? labels.chargeSkill : labels.normalSkill, 'ability-kind');
+      kind.dataset.charge = String(charged);
       header.append(heading, kind);
       const values = element('div', '', 'ability-values');
       const stats = element('dl', '', 'ability-stats');
       for (const [label, value] of [
         [labels.power, power[level - 1]],
         [labels.accuracy, accuracy[level - 1] + '%'],
+        // Hero attacks spend only a subject gauge. A skill's MP stat is for enemy actions.
+        [charged ? labels.gaugeCost : labels.mpCost, charged ? costGauge : 0],
       ]) {
         const stat = element('div', '');
         stat.append(element('dt', label), element('dd', value));
         stats.append(stat);
       }
       values.append(elementMark(attribute), stats);
-      const gauge = (costGauge ? labels.spend : labels.charge)
-        .replace('{subject}', D.label)
-        .replace('{n}', costGauge);
-      box.append(header, values, element('small', gauge, 'ability-gauge'));
+      box.append(header, values);
+      if (!charged)
+        box.append(element('small', labels.charge.replace('{subject}', D.label), 'ability-gauge'));
       if (extraEffect) box.append(element('p', extraEffect, 'ability-effect'));
       return box;
     }

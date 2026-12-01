@@ -3,6 +3,10 @@ import { runInNewContext } from 'node:vm';
 import { expect, test } from 'vitest';
 import ja from '../../content/i18n/ja.json';
 import { reachableSkillStages } from '../../scripts/roadmap-atlas-levels';
+import { evaluateBattleCommand } from '../../src/core/battle/commandEvaluation';
+import { createBattle } from '../../src/core/battle/engine';
+import { makeMonster } from '../../src/core/battle/factory';
+import { partyFromGameState } from '../../src/core/battle/setup';
 import {
   progressionPrefix,
   subjectBurstForGrade,
@@ -10,6 +14,7 @@ import {
 } from '../../src/core/progression/assignedSkillTraining';
 import { assignedSkillIds } from '../../src/core/progression/subjectSkillAssignments';
 import { subjectSkillRows } from '../../src/core/progression/subjectSkillRows';
+import { createNewGame } from '../../src/core/state/newGame';
 import { stripRuby } from '../../src/ui/ruby';
 import { content } from './helpers';
 
@@ -88,9 +93,39 @@ test('ロードマップの全技は戦闘と同じ消費・レベル別の威�
           game.settings.subjectGauge.uniqueSkills,
         ),
       );
+      expect(profiles.every((profile) => profile.costGauge === battle.costGauge)).toBe(true);
       expect(battle.power).toEqual(profiles.map((p) => p.power));
       expect(battle.accuracy).toEqual(profiles.map((p) => p.accuracy ?? 100));
       expect(battle.power.at(-1)).toBe(skill.power);
+    }
+  }
+});
+
+test('MPが0でも、ロードマップの表示額だけ教科ゲージがあれば主人公の技が使える', async () => {
+  const game = await content();
+  const save = createNewGame({ name: 'ハル', grade: 3 });
+  save.player.mp = 0;
+  const state = createBattle(
+    {
+      ally: partyFromGameState(save, game),
+      enemy: makeMonster(game.monsters.get('aomori-ringoron')!, 1),
+      seed: 'roadmap-cost',
+    },
+    game,
+  );
+  for (const [subject] of subjectSkillRows) {
+    for (const { id, battle } of atlas[subject]!.skills) {
+      state.ally.hero.skills = [id];
+      const ref = { kind: 'skill', skillId: id } as const;
+      if (battle.costGauge > 0) {
+        state.player.subjectGauges[subject] = battle.costGauge - 1;
+        expect(evaluateBattleCommand(state, ref, game).reason, id).toBe('insufficient-gauge');
+      }
+      state.player.subjectGauges[subject] = battle.costGauge;
+      expect(evaluateBattleCommand(state, ref, game), id).toMatchObject({
+        allowed: true,
+        costs: battle.costGauge ? [{ kind: 'gauge', subject, amount: battle.costGauge }] : [],
+      });
     }
   }
 });

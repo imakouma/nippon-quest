@@ -17,8 +17,9 @@
     "levelChoices": "レベルごとの威力[いりょく]と条件[じょうけん]",
     "power": "いりょく",
     "accuracy": "めいちゅう",
-    "charge": "{subject}のゲージをためる",
-    "spend": "{subject}のゲージを{n}つかう"
+    "mpCost": "消費[しょうひ]MP",
+    "gaugeCost": "消費[しょうひ]ゲージ",
+    "charge": "{subject}のゲージをためる"
   },
   "sorobanTrial": {
     "intro": "そろばんはじき Lv.{level}　「そろばん」{done} / {total}問[もん]\nさいごの1もんで まんてんを とって、わざを そだてよう。\nこのたいけんは ぼうけんのセーブに はいりません。",
