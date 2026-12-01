@@ -1,0 +1,138 @@
+[
+  {
+    "id": "eigo.g3.greetings-preferences.0016",
+    "type": "choice",
+    "subject": "eigo",
+    "grade": 3,
+    "unit": "eigo.g3.greetings-preferences",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "音[おと]を きこう。朝[あさ]、友[とも]だちに なんと あいさつ したかな？",
+      "promptSpeech": "Good morning.",
+      "choices": [
+        {
+          "id": "1",
+          "text": "おはよう。"
+        },
+        {
+          "id": "2",
+          "text": "こんばんは。"
+        },
+        {
+          "id": "3",
+          "text": "おやすみ。"
+        }
+      ],
+      "answer": "1",
+      "shuffle": true
+    },
+    "explanation": "「Good morning.」と いっていたね。こたえは「おはよう。」。"
+  },
+  {
+    "id": "eigo.g3.greetings-preferences.0017",
+    "type": "choice",
+    "subject": "eigo",
+    "grade": 3,
+    "unit": "eigo.g3.greetings-preferences",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "音[おと]を きこう。友[とも]だちが すきな くだものは どれ？",
+      "promptSpeech": "I like pears.",
+      "choices": [
+        {
+          "id": "1",
+          "text": "なし"
+        },
+        {
+          "id": "2",
+          "text": "もも"
+        },
+        {
+          "id": "3",
+          "text": "ぶどう"
+        }
+      ],
+      "answer": "1",
+      "shuffle": true
+    },
+    "explanation": "「I like pears.」と いっていたね。こたえは「なし」。"
+  },
+  {
+    "id": "eigo.g3.greetings-preferences.0018",
+    "type": "pair-match",
+    "subject": "eigo",
+    "grade": 3,
+    "unit": "eigo.g3.greetings-preferences",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "えいごと いみを あわせよう。",
+      "pairs": [
+        {
+          "a": {
+            "text": "Good morning."
+          },
+          "b": {
+            "text": "おはよう。"
+          }
+        },
+        {
+          "a": {
+            "text": "Good evening."
+          },
+          "b": {
+            "text": "こんばんは。"
+          }
+        },
+        {
+          "a": {
+            "text": "Good night."
+          },
+          "b": {
+            "text": "おやすみ。"
+          }
+        }
+      ],
+      "faceDown": false
+    },
+    "explanation": "Good morning. と おはよう。、Good evening. と こんばんは。、Good night. と おやすみ。 がペアだよ。"
+  },
+  {
+    "id": "eigo.g3.greetings-preferences.0019",
+    "type": "pair-match",
+    "subject": "eigo",
+    "grade": 3,
+    "unit": "eigo.g3.greetings-preferences",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "えいごと いみを あわせよう。",
+      "pairs": [
+        {
+          "a": {
+            "text": "pears"
+          },
+          "b": {
+            "text": "なし"
+          }
+        },
+        {
+          "a": {
+            "text": "peaches"
+          },
+          "b": {
+            "text": "もも"
+          }
+        },
+        {
+          "a": {
+            "text": "grapes"
+          },
+          "b": {
+            "text": "ぶどう"
+          }
+        }
+      ],
+      "faceDown": false
+    },
+    "explanation": "pears と なし、peaches と もも、grapes と ぶどう がペアだよ。"
+  }
+]
