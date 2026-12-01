@@ -1,4 +1,3 @@
-import { preloadOpeningGuest, prepareOpeningEncounter } from './battle/aomoriOpeningEncounter';
 import { HERO_DETAIL, HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet } from '../rendering/heroHighDetail';
 import { prepareNewDexCelebration } from './battle/newDexCelebration';
 import { subjectBurstForGrade, trainedAssignedSkill } from '../core/progression/assignedSkillTraining';
@@ -87,6 +86,7 @@ import { resolveCharacterBodySize } from '../core/content/characterBodySizes';
 import { monsterMenuArtUrl } from '../rendering/menuArt';
 import { monsterBodyImageScale, monsterBodyOrigin, monsterImageScale } from '../rendering/monsterImageScale';
 import { preloadMonsterImages } from './battle/preloadMonsterImages';
+import * as opening from './battle/aomoriOpeningEncounter';
 import {
   createMonsterSprite,
   playMonsterAttack,
@@ -236,7 +236,7 @@ export class BattleScene extends Phaser.Scene {
 
   preload(): void {
     preloadMonsterImages(this, this.opts.enemyId);
-    preloadOpeningGuest(this, this.opts);
+    opening.preloadOpeningGuest(this, this.opts);
   }
 
   create(): void {
@@ -312,7 +312,7 @@ export class BattleScene extends Phaser.Scene {
         saved: () => partyFromGameState(this.gs, c),
         provided: this.opts.party,
       });
-      const enemy = prepareOpeningEncounter(this.opts, this.gs, c, ally, def, ruleset.id);
+      const enemy = opening.prepareOpeningEncounter(this.opts, this.gs, c, ally, def, ruleset.id);
       this.state = createBattle(
         {
           ally,
@@ -680,6 +680,8 @@ export class BattleScene extends Phaser.Scene {
 
   private async run(): Promise<void> {
     await this.intro();
+    if (this.state.turn === 1)
+      await opening.guard(this, this.opts, this.gs, this.layout.partner, this.say.bind(this));
     this.hud.set({ intro: false });
     const resumePhase = this.resumeSnapshot?.phase;
     if (resumePhase?.kind === 'awaiting-result') this.victory = resumePhase.victory ?? null;

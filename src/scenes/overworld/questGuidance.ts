@@ -1,3 +1,4 @@
+import { aomoriKodamaruPhase } from '../../core/progression/aomoriKodamaru';
 import { aomoriKagurabiPhase } from '../../core/progression/aomoriKagurabi';
 import type { ContentIndex } from '../../core/content/loader';
 import type { Area } from '../../core/content/schemas';
@@ -131,7 +132,9 @@ export function resolveQuestGuidance(input: GuidanceInput): {
       label =
         area.id === 'aomori' && boss.regionId === 'nebuta' && aomoriKagurabiPhase(game) === 'rescue'
           ? t('field.aomoriOpening.rescueGoal')
-          : t('field.questDirection.regionBoss');
+          : area.id === 'aomori' && boss.regionId === 'sannai' && aomoriKodamaruPhase(game) === 'rescue'
+            ? t('field.aomoriOpening.sannaiGoal')
+            : t('field.questDirection.regionBoss');
     } else if (input.bosses.size > 0 && input.region) {
       tile =
         nextRegionGate(
@@ -142,7 +145,9 @@ export function resolveQuestGuidance(input: GuidanceInput): {
       label =
         area.id === 'aomori' && input.region === 'nebuta' && aomoriKagurabiPhase(game) === 'following'
           ? t('field.aomoriOpening.followGoal')
-          : t('field.questDirection.regionBoss');
+          : area.id === 'aomori' && input.region === 'sannai' && aomoriKodamaruPhase(game) === 'following'
+            ? t('field.aomoriOpening.sannaiFollowGoal')
+            : t('field.questDirection.regionBoss');
     } else if (input.bosses.size === 0) {
       tile = [...input.transitions].find(
         ([index, transition]) => transition.map === area.mapKeys?.dungeon && !input.locked(index),
