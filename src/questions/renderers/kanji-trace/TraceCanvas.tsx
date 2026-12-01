@@ -160,9 +160,6 @@ export function TraceCanvas({
   const cancelStroke = (event: PointerEvent) => {
     if (pointer.current !== event.pointerId) return;
     pointer.current = null;
-    strokes.current.pop();
-    setHasInk(strokes.current.length > 0);
-    paint();
   };
 
   return (

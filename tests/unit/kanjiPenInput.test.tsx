@@ -138,12 +138,14 @@ describe('synthetic pen input (not physical device calibration)', () => {
     expect(onSubmit).toHaveBeenCalledWith(1, 1);
   });
   it.each(['pointercancel', 'lostpointercapture'])(
-    'recovers after %s without keeping the unfinished stroke',
+    'keeps the unfinished stroke after %s and allows clearing and rewriting',
     (type) => {
       const { send, clear, write, onSubmit } = setup();
       send('pointerdown', { x: 0.2, y: 0.3 });
       send('pointermove', { x: 0.3, y: 0.4 });
       send(type, { x: 0.3, y: 0.4 });
+      expect(clear.disabled).toBe(false);
+      act(() => clear.click());
       expect(clear.disabled).toBe(true);
       write(0.3);
       expect(onSubmit).toHaveBeenCalledWith(1, 1);
