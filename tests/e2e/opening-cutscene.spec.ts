@@ -12,10 +12,10 @@ test('新規ゲームのオープニングが自動進行し、停止・手動�
   await page.getByRole('button', { name: /スロット 1/ }).click();
   await expect(page.getByRole('textbox', { name: 'なまえ' })).toHaveCount(0);
   const lookRows = page.locator('.nq-look-controls > div:not(.nq-look-shapes), .nq-look-shapes > div');
-  await expect(lookRows).toHaveCount(5);
+  await expect(lookRows).toHaveCount(6);
   for (const row of await lookRows.all()) {
     const labelRight = await row.locator(':scope > span').evaluate((el) => el.getBoundingClientRect().right);
-    const pickerLeft = await row.locator('.nq-look-picker').evaluate((el) => el.getBoundingClientRect().left);
+    const pickerLeft = await row.locator('.nq-look-picker, .nq-eye-buttons, .nq-eye-colors').evaluate((el) => el.getBoundingClientRect().left);
     expect(labelRight).toBeLessThanOrEqual(pickerLeft);
   }
   await page.screenshot({ path: testInfo.outputPath('journey-setup.png'), fullPage: true });
