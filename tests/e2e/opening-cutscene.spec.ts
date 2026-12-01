@@ -62,7 +62,7 @@ test('新規ゲームのオープニングが自動進行し、停止・手動�
   await page.getByRole('button', { name: 'スキップ' }).click();
   await expect(scene).toHaveCount(0);
   const battleTutorial = page.locator('.nq-dlg');
-  await expect(battleTutorial).toBeVisible();
+  await expect(battleTutorial.locator('.nq-dlg-next')).toBeVisible();
   await battleTutorial.click();
   await expect(battleTutorial).toContainText(/わざを.*えらぶと/);
   await page.screenshot({ path: testInfo.outputPath('battle-tutorial.png'), fullPage: true });
@@ -105,8 +105,12 @@ test('新規ゲームのオープニングが自動進行し、停止・手動�
   await expect(page.locator('.nq-box-text')).toContainText('リンゴロン');
   await page.locator('.nq-box').click();
   await expect(page.locator('.nq-cmd[data-cmd="skill"]')).toBeVisible();
+  await expect(page.locator('.nq-cmd[data-cmd="swap"]')).toBeDisabled();
   await expect(page.locator('.nq-cmd[data-cmd="recruit"]')).toHaveCount(0);
   await expect(page.locator('.nq-cmd[data-cmd="flee"]')).toBeDisabled();
   await page.screenshot({ path: testInfo.outputPath('aomori-first-battle.png'), fullPage: true });
+  await page.locator('.nq-cmd[data-cmd="skill"]').click();
+  await page.locator('[data-skill]:not(.nq-opt-off)').first().click();
+  await expect(page.locator('.nq-bq')).toBeVisible({ timeout: 20_000 });
   expect(errors.filter((error) => !error.includes('favicon'))).toEqual([]);
 });
