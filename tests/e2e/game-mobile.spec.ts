@@ -788,3 +788,41 @@ test('初戦後にカナエの声を追うと、カグラビがねぶたのぬ�
   await expect(page.getByRole('meter', { name: 'カグラビ HP' })).toBeVisible();
   await page.screenshot({ path: info.outputPath('kagurabi-rescue-landscape.png') });
 });
+
+test('三内丸山の救援戦でコダマルが必ず助け、カグラビが戦場に戻る', async ({ page }, info) => {
+  test.setTimeout(150_000);
+  const screen = page.viewportSize()!;
+  await page.setViewportSize({ width: screen.height, height: screen.width });
+  await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
+    times: 1,
+  });
+  await page.goto('/');
+  const state = createNewGame({ name: 'ハル', grade: 1 });
+  state.progress.counters['story.prologue'] = 1;
+  state.progress.counters['story.hero-identity'] = 1;
+  state.progress.counters['story.aomori.first-wild'] = 2;
+  state.progress.counters['story.aomori.kagurabi'] = 2;
+  state.progress.eventsDone.push('regionboss.aomori.nebuta');
+  state.progress.position = { x: 46 * 16, y: 69 * 16 };
+  await seedFirstSaveSlot(page, state);
+  await page.getByRole('menuitem', { name: /つづきから/ }).tap();
+  await page.getByRole('button', { name: /スロット 1/ }).tap();
+  const canvas = page.locator('canvas[data-player-tile]');
+  await expect(canvas).toHaveAttribute('data-input-ready', 'true', { timeout: 35_000 });
+  const dialogue = page.getByRole('dialog', { name: 'かいわ' });
+  await page.keyboard.down('ArrowUp');
+  await expect(dialogue).toBeVisible();
+  await page.keyboard.up('ArrowUp');
+  const yes = page.getByRole('menuitem', { name: 'はい' });
+  for (let step = 0; step < 8 && !(await yes.isVisible()); step += 1) await dialogue.tap();
+  await yes.tap();
+  const next = page.locator('.nq-box-next');
+  await expect(next).toBeVisible({ timeout: 25_000 });
+  await expect(page.locator('.nq-box-text')).toContainText('リンゴロン');
+  await page.locator('.nq-box').tap();
+  await expect(page.locator('.nq-box-text')).toContainText('コダマル');
+  await expect(next).toBeVisible();
+  await page.screenshot({ path: info.outputPath('sannai-kodamaru-guard-landscape.png') });
+  await page.locator('.nq-box').tap();
+  await expect(page.getByRole('meter', { name: 'カグラビ HP' })).toBeVisible();
+});
