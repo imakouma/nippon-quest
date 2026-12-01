@@ -8,6 +8,7 @@ import type { Grade } from '../content/schemas';
 import { freshSeed } from '../rng';
 import { SCHEMA_VERSION, type GameState } from './schema';
 import { STARTER_EQUIPMENT_ID, STARTER_SKILL_IDS } from './starter';
+import { AOMORI_FIRST_WILD_COUNTER } from '../progression/battleTutorial';
 import { ensureRoadmapMasterySnapshot } from './roadmapSnapshot';
 
 export interface NewGameOptions {
@@ -83,6 +84,7 @@ export function createNewGame(o: NewGameOptions, now = Date.now(), heroInitialLe
       missions: {},
       counters: {
         'story.prologue': 0,
+        ...(o.name === UNNAMED_HERO ? { [AOMORI_FIRST_WILD_COUNTER]: 1 } : {}),
         ...Object.fromEntries(roadmapSubjects.map((s) => [progressionPrefix(s) + '-unit-levels', 1])),
       },
       fieldSnapshot: { facing: 'down', objects: {} },

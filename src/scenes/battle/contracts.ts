@@ -15,7 +15,8 @@ export type EncounterSource =
   | { type: 'region-boss'; regionId: string }
   | { type: 'island-boss'; islandId: string }
   | { type: 'arena'; opponentId: string }
-  | { type: 'script' };
+  | { type: 'script' }
+  | { type: 'aomori-first-wild' };
 
 interface BattleSceneBase {
   enemyId: string;

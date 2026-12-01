@@ -339,3 +339,39 @@ test('スマホのフィールドでメニューをタップして開ける', as
   await expect(dialog.locator('.nq-dex-card-number').nth(9)).toHaveText('No.010');
   await page.screenshot({ path: testInfo.outputPath('dex-all-regions-landscape.png') });
 });
+
+test('新規青森の紙芝居をタップで送り、リンゴロン戦で技を選べる', async ({ page }, info) => {
+  test.setTimeout(120_000);
+  const screen = page.viewportSize()!;
+  await page.setViewportSize({ width: screen.height, height: screen.width });
+  await page.goto('/');
+  await page.getByRole('menuitem', { name: /はじめから/ }).tap();
+  await page.getByRole('button', { name: /スロット 1/ }).tap();
+  await page.getByRole('combobox', { name: /がくねん/ }).selectOption('1');
+
+  const start = page.getByRole('button', { name: 'はじめる' });
+  await start.tap();
+  const opening = page.getByRole('dialog', { name: 'ものがたりの シーン' });
+  const art = opening.locator('.nq-cutscene-illustration');
+  await expect(art).toBeVisible({ timeout: 30_000 });
+  await expect.poll(() => art.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await opening.getByRole('button', { name: 'オート ON' }).tap();
+  await opening.getByRole('button', { name: 'つぎの せりふへ' }).tap();
+  await page.screenshot({ path: info.outputPath('aomori-opening-landscape.png') });
+  await opening.getByRole('button', { name: 'スキップ' }).tap();
+  await page.getByRole('textbox', { name: 'なまえ' }).fill('ハル');
+  await page.getByRole('button', { name: 'これで けってい' }).tap();
+  await opening.getByRole('button', { name: 'スキップ' }).tap();
+  const guidance = page.getByRole('dialog', { name: 'かいわ' });
+  await expect(guidance).toBeVisible();
+  for (let step = 0; step < 8 && (await guidance.isVisible()); step += 1) await guidance.tap();
+  await expect(page.locator('#game-root canvas')).toHaveAttribute('data-input-ready', 'true');
+  await page.keyboard.down('ArrowRight');
+  await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 20_000 });
+  await page.keyboard.up('ArrowRight');
+  await expect(page.locator('.nq-box-text')).toContainText('リンゴロン');
+  await page.locator('.nq-box').tap();
+  await page.locator('.nq-cmd[data-cmd="skill"]').tap();
+  await expect(page.locator('[data-skill]:not(.nq-opt-off)').first()).toBeVisible();
+  await page.screenshot({ path: info.outputPath('aomori-first-battle-landscape.png') });
+});
