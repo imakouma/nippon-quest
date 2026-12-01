@@ -1,4 +1,4 @@
-import { migrateMultiplicationHammer } from './migrateMultiplicationHammer';
+import { migrateMathSkillStages } from './migrateMathSkillStages';
 import { roadmapSubjects, syncSubjectRoadmap } from '../progression/subjectRoadmap';
 /**
  * セーブデータのマイグレーション。
@@ -238,6 +238,7 @@ const migrations: Record<number, Migration> = {
     };
   },
   16: (s) => ({ ...s, schemaVersion: 17 }),
+  17: (s) => ({ ...s, schemaVersion: 18 }),
 };
 
 export interface MigrateResult {
@@ -261,7 +262,7 @@ export function migrate(raw: unknown): MigrateResult {
     throw new Error(
       `セーブデータが壊れています: ${parsed.error.issues.map((i) => i.path.join('.')).join(', ')}`,
     );
-  if (from < 17) migrateMultiplicationHammer(parsed.data);
+  if (from < 18) migrateMathSkillStages(parsed.data);
   for (const subject of roadmapSubjects) syncSubjectRoadmap(parsed.data, subject);
   return {
     state: ensureRoadmapMasterySnapshot(parsed.data),

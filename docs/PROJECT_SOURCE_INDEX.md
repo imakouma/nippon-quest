@@ -12,7 +12,7 @@
 | 新しい青森序盤・御三家・リク | [序盤計画書](../tasks/opening-companion-encounters-plan.md) | [紙芝居](https://nihon-quest-story-guide.imamurakouma623.chatgpt.site/#opening-latest)・[公開版40の本文・台詞・場所の控え](story/PAPER_THEATER_V40.json) |
 | 動画・設定画・画像生成の記録 | [映像マスター](cinematics/VIDEO_MASTER_34.md)・[V00の画像参照](cinematics/V00_REFERENCE_PACK.md) | [旧原本台帳](../imports/cinematic-assets-manifest.json)と下記の制作原本 |
 | 教材・ゲームデータ | [コンテンツ規格](04_CONTENT_TEMPLATES.md)・[学習エンジン](10_LEARNING_ENGINE.md) | [問題](../content/questions/)・[県データ](../content/prefectures/)・[モンスター](../content/monsters/)・[教育理念](intent/NIHON_QUEST_INTENT.md) |
-| 6教科236技の習得・成長とロードマップ | ゲーム内「がくしゅう」→「技の全体図」・[全教科の確認用マップ](../public/learning-atlas/math-atlas.html)・[たしざんぎり体験](../addition-trial.html) | [国・理・社・生・英の条件](../content/subject-skill-unit-rules.json)・[算数の習得](../content/math-skill-prerequisites.json)・[算数の成長](../content/math-skill-level-units.json)・[全教科の問題照合](../tests/unit/mathRoadmap.test.ts)・[成長の検証](../tests/unit/subjectRoadmap.test.ts)。教材変更時は `pnpm gen:manifest`、`pnpm gen:roadmap` で両方の地図を再生成する。 |
+| 6教科233技の習得・成長とロードマップ | ゲーム内「がくしゅう」→「技の全体図」・[全教科の確認用マップ](../public/learning-atlas/math-atlas.html)・[たしざんぎり体験](../addition-trial.html) | [国・理・社・生・英の条件](../content/subject-skill-unit-rules.json)・[算数の習得](../content/math-skill-prerequisites.json)・[算数の成長](../content/math-skill-level-units.json)・[全教科の問題照合](../tests/unit/mathRoadmap.test.ts)・[成長の検証](../tests/unit/subjectRoadmap.test.ts)。教材変更時は `pnpm gen:manifest`、`pnpm gen:roadmap` で両方の地図を再生成する。 |
 | 旧ブランチ・未統合資料 | [回収資料の入口](recovered/README.md)・[前回の全体目録](recovered/inventory-20261126/README.md) | 下記の確認結果 |
 
 ## 機能別の調べ方

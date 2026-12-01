@@ -15,6 +15,7 @@ export function unitTraining(
   units: ReadonlyMap<string, UnitRequirement>,
   eligible: boolean,
   savedLevel: number,
+  requirements: 'cumulative' | 'next-stage' = 'cumulative',
 ) {
   const levelStages: { level: number; needs: UnitRequirement[] }[] = [];
   const cumulative = new Set<string>();
@@ -29,7 +30,7 @@ export function unitTraining(
     levelStages.push({ level: stage, needs });
     ids.forEach((unit) => cumulative.add(unit));
     if (stage <= level || nextLevel !== null) continue;
-    const required = [...cumulative].map((unit) => units.get(unit)!);
+    const required = requirements === 'next-stage' ? needs : [...cumulative].map((unit) => units.get(unit)!);
     if (eligible && required.every((n) => n.total > 0 && n.left === 0)) level = stage;
     else {
       nextLevel = stage;

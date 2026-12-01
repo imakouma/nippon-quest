@@ -17,6 +17,13 @@ const levelCaps = new Map([
   ...Object.entries(subjectRules).map(([id, rule]) => [id, unitSkillLevelCap(rule.levels)] as const),
 ]);
 
+// These lines each combine two former skills. Preserve the lower skill's entry power.
+const mergedStartingPower = new Map<string, number>([
+  ['sk-math-2-06', 78],
+  ['sk-math-3-04', 97],
+  ['sk-math-3-12', 78],
+]);
+
 export function savedUnitSkillLevel(
   subject: Subject,
   id: string,
@@ -45,10 +52,18 @@ export function trainedAssignedSkill(skill: Skill, counters: Readonly<Record<str
   const isHammer = skill.id === MULTIPLICATION_HAMMER_ID;
   const highest = levelCaps.get(skill.id) ?? 4; // Non-roadmap training still uses the four legacy tiers.
   const progress = highest === 1 ? 1 : (level - 1) / (highest - 1);
-  const accuracyPenalty = isHammer ? Math.max(0, 12 - 4 * (level - 1)) : Math.round(12 * (1 - progress));
+  const startingPower = mergedStartingPower.get(skill.id);
+  const accuracyPenalty =
+    isHammer || startingPower !== undefined
+      ? Math.max(0, 12 - 4 * (level - 1))
+      : Math.round(12 * (1 - progress));
+  let power = Math.round((skill.power * (31 + 9 * progress)) / 40);
+  if (isHammer) power = 120 + 20 * (level - 1);
+  else if (startingPower !== undefined)
+    power = Math.round(startingPower + (skill.power - startingPower) * progress);
   return {
     ...skill,
-    power: isHammer ? 120 + 20 * (level - 1) : Math.round((skill.power * (31 + 9 * progress)) / 40),
+    power,
     accuracy: Math.max(0, Math.min(100, (skill.accuracy ?? 100) - accuracyPenalty)),
   };
 }

@@ -12,6 +12,7 @@ import { loadContent } from '../src/core/content/loader';
 import type { Skill } from '../src/core/content/schemas';
 import { canonicalUnitId } from '../src/core/learning/unitAliases';
 import { progressionPrefix, trainedAssignedSkill } from '../src/core/progression/assignedSkillTraining';
+import { retiredMathSkillIds } from '../src/core/progression/mathSkillAliases';
 import {
   assignedSkillForQuestion,
   assignedSkillIds,
@@ -152,5 +153,7 @@ writeFileSync(
     JSON.stringify(atlas) +
     ';\nwindow.atlasAbilityLabels=' +
     JSON.stringify(abilityLabels) +
+    ';\nwindow.atlasSkillAliases=' +
+    JSON.stringify(retiredMathSkillIds) +
     ';\n',
 );

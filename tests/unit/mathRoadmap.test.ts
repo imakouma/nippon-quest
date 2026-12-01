@@ -16,7 +16,7 @@ it('matches the playable bank across all six grades', async () => {
 });
 
 it('unlocks each move exactly at its last required perfect answer', () => {
-  expect(Object.keys(requirements)).toHaveLength(77);
+  expect(Object.keys(requirements)).toHaveLength(74);
   for (const [id, required] of Object.entries(requirements)) {
     const game = createNewGame({ name: 'ハル', grade: 1 });
     if (!required.length) {

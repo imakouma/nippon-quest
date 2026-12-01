@@ -23,7 +23,7 @@ const row = (game: ReturnType<typeof fresh>, id: string) =>
   mathRoadmapProgress(game).find((s) => s.id === id)!;
 
 describe('算数技の単元による成長', () => {
-  it('全77技の各段階で、必要単元の最後の1問が満点になるまで昇級しない', () => {
+  it('算数の全技の各段階で、必要単元の最後の1問が満点になるまで昇級しない', () => {
     expect(Object.keys(levelUnits).sort()).toEqual(Object.keys(unlockUnits).sort());
     for (const [id, stages] of Object.entries(levelUnits)) {
       const game = fresh();
@@ -79,7 +79,7 @@ describe('算数技の単元による成長', () => {
     const game = migrate(old).state;
     expect(row(game, addition).level).toBe(3);
     expect(row(game, 'sk-math-1-08').level).toBe(1);
-    expect(row(game, addition).levelNeeds.filter((n) => n.left > 0)).toHaveLength(3);
+    expect(row(game, addition).levelNeeds.map((n) => n.unit)).toEqual(levelUnits[addition][2]);
     game.progress.counters['math-training:' + addition] = 8;
     expect(row(migrate(game).state, addition).level).toBe(3);
   });

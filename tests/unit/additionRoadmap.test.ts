@@ -56,13 +56,15 @@ it('requires a perfect answer to every problem in each designated unit to grow a
   const finalAddition = remaining.at(-1)!;
   answer(finalAddition, 0.5);
   expect(editor().levels?.['sk-tashizan-giri']).toBe(1);
+  expect(game.player.skills).not.toContain('sk-math-1-08');
   answer(finalAddition);
   expect(editor().levels?.['sk-tashizan-giri']).toBe(2);
-  const required = ['tashizan', 'hikizan', 'kuriagari-kurisagari'].flatMap(unit);
-  required.slice(0, -1).forEach((q) => answer(q));
-  expect(game.player.skills).not.toContain('sk-math-1-08');
-  answer(required.at(-1)!);
   expect(editor().onChange('charge', 0, 'sk-math-1-08')?.charge[0]).toBe('sk-math-1-08');
+  const subtraction = unit('hikizan');
+  subtraction.slice(0, -1).forEach((q) => answer(q));
+  expect(editor().levels?.['sk-math-1-08']).toBe(1);
+  answer(subtraction.at(-1)!);
+  expect(editor().levels?.['sk-math-1-08']).toBe(2);
 });
 
 it.each(['battle', 'review'] as const)(
@@ -111,7 +113,7 @@ it.each(['battle', 'review'] as const)(
       showLearningRewardNotice(layer, reward);
       const text = layer.querySelector('[role=status]')!.textContent;
       expect(text).toContain('「たしざんぎり」が Lv4に あがった！');
-      expect(text).toContain('「プラスマイナスダンス」を おぼえた！');
+      expect(text).toContain('「プラスマイナスダンス」が Lv3に あがった！');
       events.mockClear();
       answer();
       expect(events.mock.calls.some(([e]) => e.type === 'nq:learning-reward')).toBe(false);

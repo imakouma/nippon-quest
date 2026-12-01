@@ -22,6 +22,7 @@ async function start() {
   game.settings.practiceUnlimitedTime = true;
   const targets = ['sansu.g1.tashizan.0001', 'sansu.g1.kuriagari-kurisagari.0001'];
   const skill = content.skills.get('sk-tashizan-giri')!;
+  const dance = content.skills.get('sk-math-1-08')!;
   const math = new Map(bank.subject('sansu').map((q) => [q.id, q]));
   function prepareUnit(unit: keyof typeof unitQuestions, except?: string) {
     for (const id of unitQuestions[unit]) {
@@ -73,16 +74,22 @@ async function start() {
         message.textContent = t('additionTrial.retry');
         return;
       }
-      if (stage === 0 && assignedTrainingLevel(skill, game.progress.counters) === 2) {
+      if (
+        stage === 0 &&
+        assignedTrainingLevel(skill, game.progress.counters) === 2 &&
+        game.player.skills.includes(dance.id)
+      ) {
         message.textContent = t('additionTrial.grew');
         button.textContent = t('additionTrial.last');
         stage++;
       } else if (
         stage === 1 &&
         assignedTrainingLevel(skill, game.progress.counters) === 4 &&
-        game.player.skills.includes('sk-math-1-08')
+        game.player.skills.includes(dance.id)
       ) {
-        message.textContent = t('additionTrial.unlocked');
+        message.textContent = t('additionTrial.finished', {
+          level: assignedTrainingLevel(dance, game.progress.counters),
+        });
         button.textContent = t('additionTrial.restart');
         stage++;
       } else throw Error('progress');

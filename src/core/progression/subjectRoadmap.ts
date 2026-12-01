@@ -76,6 +76,7 @@ export function subjectRoadmapProgress(
         progress,
         eligible,
         savedUnitSkillLevel(subject, id, game.progress.counters),
+        subject === 'sansu' ? 'next-stage' : 'cumulative',
       ),
     };
   });

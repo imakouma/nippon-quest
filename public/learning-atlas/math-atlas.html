@@ -342,6 +342,20 @@
       background: #315a44;
       color: white;
     }
+    @container (max-width: 720px) {
+      aside:has(.skill-ability) {
+        padding-block: 4px;
+      }
+      .skill-ability {
+        padding-block: 5px;
+      }
+      aside .ability-effect {
+        margin-block: 3px;
+      }
+      .ability-heading {
+        row-gap: 0;
+      }
+    }
     .stage-detail p {
       font-size: clamp(12px, 1.4cqw, 16px);
     }
@@ -402,7 +416,7 @@
     </div>
     <div id="announcement" role="status"></div>
   </main>
-  <script src="atlas-subject-data.js?v=unit-based-levels"></script>
+  <script src="atlas-subject-data.js?v=math-skill-aliases"></script>
   <script src="skill-atlas.js?v=skill-level-preview"></script>
   <script src="unit-atlas.js?v=subjects"></script>
   <script>
@@ -445,27 +459,18 @@
         };
       let level = gameMode ? Math.min(list.length + 1, Math.max(1, Number(gameLevels[skill.id]) || 1)) : 1;
       for (let i = level - 1; i < list.length; i++) {
-        if (
-          !list
-            .slice(0, i + 1)
-            .flat()
-            .every(complete)
-        )
-          break;
+        const required = D.subject === 'sansu' ? list[i] : list.slice(0, i + 1).flat();
+        if (!required.every(complete)) break;
         level = i + 2;
       }
-      const required =
-        level <= list.length
-          ? [
-              ...new Set([
-                ...list
-                  .slice(0, level - 1)
-                  .flat()
-                  .filter((id) => !complete(id)),
-                ...list[level - 1],
-              ]),
-            ]
-          : [];
+      let required = list[level - 1] || [];
+      if (D.subject !== 'sansu' && level <= list.length) {
+        const earlier = list
+          .slice(0, level - 1)
+          .flat()
+          .filter((id) => !complete(id));
+        required = [...new Set([...earlier, ...required])];
+      }
       return {
         level,
         nextLevel: level <= list.length ? level + 1 : null,
@@ -495,7 +500,7 @@
       selector.value = D.subject;
       const historyKey = initial && parameters.get('history'),
         key = !gameMode && initial && (historyKey || parameters.get('skill'));
-      const skillKey = key === 'sk-math-4-multiply' ? 'sk-math-3-03' : key;
+      const skillKey = window.atlasSkillAliases?.[key] || key;
       const linked =
         skillKey && (D.skills.find((s) => s.id === skillKey) || D.skills.find((s) => s.name === skillKey));
       const target =
@@ -661,7 +666,7 @@
         for (const skill of grows) {
           const level = stages(skill).findIndex((group) => group.includes(id)) + 2,
             info = training(skill);
-          const item = element('p', skill.name, 'item');
+          const item = button(skill.name, 'item', () => openSkillLevel(skill, level));
           item.append(
             element(
               'small',
@@ -679,14 +684,14 @@
       const rewards = D.skills.filter((s) => s.requires.includes(id));
       if (rewards.length) {
         panel.append(element('h3', 'この単元が必要な技'));
-        for (const s of rewards)
-          panel.append(
-            button(s.name, 'item reward', () => {
-              lastSkillObject = s;
-              change('skills', true);
-            }),
-          );
+        for (const s of rewards) panel.append(button(s.name, 'item reward', () => openSkillLevel(s, 1)));
       }
+    }
+    function openSkillLevel(skill, level) {
+      const keepSkillMap = savedSkillMap && lastSkillObject === skill;
+      lastSkillObject = skill;
+      change('skills', !keepSkillMap);
+      pickSkill(skill, level);
     }
     function unitProgressRow(id, targetSkill = null) {
       const data = D.units[id],
