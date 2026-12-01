@@ -11,13 +11,13 @@
     "sharedGrowth": "育[そだ]つ技[わざ]",
     "sharedUnlock": "この単元[たんげん]が必要[ひつよう]な技[わざ]",
     "learnedTitle": "{name} Lv.{level}",
-    "untilNextLevel": "Lv.{level}まであと{count}単元[たんげん]",
+    "untilNextLevel": "Lv.{level}まで",
+    "unitProgress": "{done} / {total} 単元[たんげん]",
     "maxLevel": "最高[さいこう]レベル",
     "levelChoices": "レベルごとの威力[いりょく]と条件[じょうけん]",
     "power": "いりょく",
     "accuracy": "めいちゅう",
-    "charge": "{subject}のゲージをためる",
-    "spend": "{subject}のゲージを{n}つかう"
+    "gaugeCost": "消費[しょうひ]ゲージ"
   },
   "sorobanTrial": {
     "intro": "そろばんはじき Lv.{level}　「そろばん」{done} / {total}問[もん]\nさいごの1もんで まんてんを とって、わざを そだてよう。\nこのたいけんは ぼうけんのセーブに はいりません。",
@@ -291,6 +291,7 @@
     "recruitQuestionHint": "こたえると なかまに なりやすい！",
     "musubiQuestionHint": "はやく ただしく こたえて、心[こころ]を むすぼう！",
     "musubiUnavailable": "この あいてには つかえない",
+    "skillMp": "MP {n}/{max}",
     "gaugeShort": "{subject}ゲージが たりない！ あと {n} ためよう",
     "gauge": "ゲージ",
     "itemUsed": "{name}は {item}を つかった！",
@@ -2456,7 +2457,7 @@
     "equipLocked": "そうびを あつかうには、まず 東北[とうほく]の 知識[ちしき]を むすび なおす 必要[ひつよう]が あるよ。いまは マナビモノと 力[ちから]を あわせて すすもう！",
     "equipSlot": "{slot}の そうび",
     "equipEmptyHint": "どうぐの タブか バッグで『バッグに いれる』と そうびできるよ",
-    "equipStats": "HP {hp}/{max}　MP {mp}/{maxMp}　理攻[りこう] {scienceAtk}　文攻[ぶんこう] {humanitiesAtk}　理防[りぼう] {scienceDef}　文防[ぶんぼう] {humanitiesDef}　速[そく] {spd}　賢[けん] {wis}",
+    "equipStats": "HP {hp}/{max}　理攻[りこう] {scienceAtk}　文攻[ぶんこう] {humanitiesAtk}　理防[りぼう] {scienceDef}　文防[ぶんぼう] {humanitiesDef}　速[そく] {spd}　賢[けん] {wis}",
     "equipSet": "セット：{name}",
     "equipSetProgress": "{name}　{have}/{total}",
     "equipSetDone": "{name}が そろった！",

@@ -8,7 +8,6 @@ export async function completeNewGameSetup(
   name = 'ハル',
   { playFirstWild = false } = {},
 ): Promise<void> {
-  await page.getByRole('combobox', { name: /がくねん/ }).selectOption('1');
   await page.getByRole('button', { name: 'はじめる' }).click();
   const opening = page.getByRole('dialog', { name: 'ものがたりの シーン' });
   const retry = page.getByRole('button', { name: 'もういちど' });

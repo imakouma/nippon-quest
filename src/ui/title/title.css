@@ -216,8 +216,7 @@
 .nq-new-game h3 {
   font-size: 20px;
 }
-.nq-new-game button,
-.nq-new-game select {
+.nq-new-game button {
   min-height: 48px;
   border: 3px solid #f6e7c1;
   border-radius: 0;
@@ -227,22 +226,6 @@
 .nq-new-game button {
   background: #f4a53a;
   cursor: pointer;
-}
-.nq-new-game-top {
-  display: grid;
-  gap: 8px;
-}
-.nq-new-game-top label {
-  display: grid;
-  grid-template-columns: 120px 1fr;
-  align-items: center;
-}
-.nq-new-game-top input,
-.nq-new-game-top select {
-  width: 100%;
-  padding: 4px 8px;
-  background: #fff;
-  color: #1a1428;
 }
 .nq-new-game-look {
   grid-column: 1 / -1;

@@ -1,17 +1,31 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { completeNewGameSetup, seedFirstSaveSlot } from './newGame';
 import { createNewGame } from '../../src/core/state/newGame';
 import questions from '../../content/subject-roadmap-questions.json' with { type: 'json' };
 
-test('横画面の国語の技マップが自分の進捗を表示し、必要な単元に戻れる', async ({ page }, info) => {
-  test.setTimeout(150_000);
-  const size = page.viewportSize()!;
-  await page.setViewportSize({ width: size.height, height: size.width });
+async function openKokugoAtlas(page: Page, state: ReturnType<typeof createNewGame>) {
   // Prepare the slot on the game's origin before the first boot. The helper reloads into the real title.
   await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
     times: 1,
   });
   await page.goto('/');
+  await seedFirstSaveSlot(page, state);
+  await page.getByRole('menuitem', { name: /つづきから/ }).tap();
+  await page.getByRole('button', { name: /スロット 1/ }).tap();
+  await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
+  await page
+    .locator('.nq-menu-home')
+    .getByRole('button', { name: /がくしゅう/ })
+    .tap();
+  const atlas = page.frameLocator('.nq-roadmap-atlas');
+  await atlas.getByRole('combobox', { name: '教科' }).selectOption('kokugo');
+  return atlas;
+}
+
+test('横画面の国語の技マップが自分の進捗を表示し、必要な単元に戻れる', async ({ page }, info) => {
+  test.setTimeout(150_000);
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.height, height: size.width });
   const unit = 'kokugo.g1.hiragana';
   const ids = questions[unit];
   const state = createNewGame({ name: 'ハル', grade: 1 });
@@ -24,16 +38,7 @@ test('横画面の国語の技マップが自分の進捗を表示し、必要�
     lastAt: state.updatedAt,
   };
   state.progress.counters['kokugo-perfect:' + ids[0]!] = 1;
-  await seedFirstSaveSlot(page, state);
-  await page.getByRole('menuitem', { name: /つづきから/ }).tap();
-  await page.getByRole('button', { name: /スロット 1/ }).tap();
-  await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
-  await page
-    .locator('.nq-menu-home')
-    .getByRole('button', { name: /がくしゅう/ })
-    .tap();
-  const atlas = page.frameLocator('.nq-roadmap-atlas');
-  await atlas.getByRole('combobox', { name: '教科' }).selectOption('kokugo');
+  const atlas = await openKokugoAtlas(page, state);
   await atlas.locator('.sa-focus').tap();
   await expect(atlas.locator('aside .skill-ability')).toContainText('バトルでの効果');
   await page.screenshot({ path: info.outputPath('kokugo-skill-effect-landscape.png') });
@@ -47,6 +52,41 @@ test('横画面の国語の技マップが自分の進捗を表示し、必要�
   await expect(page.locator('.nq-bq-slot .nq-q')).toBeVisible();
 });
 
+test('国語の技の成長ゲージは次のレベルに必要な2単元のうちクリアした1単元を表示する', async ({ page }) => {
+  test.setTimeout(150_000);
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.height, height: size.width });
+  const state = createNewGame({ name: 'ハル', grade: 3 });
+  state.progress.counters['story.prologue'] = 1;
+  const skillId = 'sk-kokugo-3-reading';
+  state.player.skills.push(skillId);
+  // 習得条件とLv.3まで、およびLv.4の「物語③」を満点にする。「説明文②」は最後の1問を残す。
+  for (const unit of [
+    'kokugo.g2.reading-sequence',
+    'kokugo.g2.legacy-jpn-2-3',
+    'kokugo.g3.legacy-jpn-3-7',
+    'kokugo.g3.legacy-jpn-3-10',
+    'kokugo.g3.legacy-jpn-3-19',
+  ] as const) {
+    for (const id of questions[unit]) state.progress.counters['kokugo-perfect:' + id] = 1;
+  }
+  for (const id of questions['kokugo.g3.legacy-jpn-3-20'].slice(0, -1))
+    state.progress.counters['kokugo-perfect:' + id] = 1;
+  const atlas = await openKokugoAtlas(page, state);
+  await atlas.getByRole('combobox', { name: '技の学年' }).selectOption('3');
+  await atlas.locator('[data-skill-id="' + skillId + '"]').tap();
+  const panel = atlas.locator('aside');
+  await expect(panel.getByRole('heading', { level: 2, name: 'だんらくのや Lv.3' })).toBeVisible();
+  const growth = panel.locator('.level-box');
+  await expect(growth.getByText('Lv.4まで', { exact: true })).toBeVisible();
+  const meter = growth.locator('.level-meter');
+  await expect(meter.getByText('1 / 2 単元', { exact: true })).toBeVisible();
+  const bar = meter.getByRole('progressbar', { name: 'だんらくのや Lv.4まで', exact: true });
+  await expect(bar).toHaveAttribute('aria-valuetext', '1 / 2 単元');
+  await expect(bar).toHaveJSProperty('value', 1);
+  await expect(bar).toHaveJSProperty('max', 2);
+});
+
 test('技のバトル効果を習得前とレベルアップ後で見分け、必要な単元に移れる', async ({ page }, info) => {
   test.setTimeout(120_000);
   const screen = page.viewportSize()!;
@@ -56,30 +96,44 @@ test('技のバトル効果を習得前とレベルアップ後で見分け、�
   const ability = panel.locator('.skill-ability');
   const heading = panel.getByRole('heading', { level: 2 });
   await expect(heading).toHaveAccessibleName('たしざんぎり Lv.1');
-  await expect(panel.locator('.level-box')).toHaveText('Lv.2まであと1単元');
+  const growth = panel.locator('.level-box');
+  await expect(growth.getByText('Lv.2まで', { exact: true })).toBeVisible();
+  await expect(growth.locator('.level-meter').getByText('0 / 1 単元', { exact: true })).toBeVisible();
   await expect(ability.getByRole('heading', { name: 'バトルでの効果', exact: true })).toBeVisible();
   await expect(ability.locator('.ability-kind')).toHaveText('いつものわざ');
   const stats = ability.locator('.ability-stats dd');
-  await expect(stats).toHaveText(['31', '88%']);
-  async function expectWaterIconLeftOfStats() {
+  await expect(stats).toHaveText(['31', '88%', '18']);
+  async function expectStatsRow(resourceLabel: string) {
     const values = ability.locator('.ability-values');
     const icon = values.getByRole('img', { name: 'ミズ', exact: true });
     await expect(ability.locator('img')).toHaveCount(1);
     await expect(icon).toBeVisible();
     await expect.poll(() => icon.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
     await expect(ability).not.toContainText(/ぞくせい|よくきく|2\s*倍|×\s*2/);
+    await expect(panel).not.toContainText('ゲージをためる', { useInnerText: true });
+    await expect(values.locator('dt')).toHaveText(['いりょく', 'めいちゅう', resourceLabel]);
+    const row = (await values.boundingBox())!;
     const image = (await icon.boundingBox())!;
-    const fields = values.locator('.ability-stats > div');
-    await expect(fields).toHaveCount(2);
-    for (const field of await fields.all()) {
-      const stat = (await field.boundingBox())!;
-      expect(image.x + image.width).toBeLessThanOrEqual(stat.x + 1);
-      expect(image.y).toBeLessThan(stat.y + stat.height);
-      expect(image.y + image.height).toBeGreaterThan(stat.y);
+    let rightEdge = image.x + image.width;
+    for (const field of await values.locator('.ability-stats > div').all()) {
+      const bounds = (await field.boundingBox())!;
+      expect(bounds.x).toBeGreaterThanOrEqual(rightEdge - 1);
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(row.x + row.width + 1);
+      expect(image.y).toBeLessThan(bounds.y + bounds.height);
+      expect(image.y + image.height).toBeGreaterThan(bounds.y);
+      rightEdge = bounds.x + bounds.width;
+      const label = await field.locator('dt').evaluate((dt) => {
+        const range = document.createRange();
+        range.selectNodeContents(dt);
+        const rects = [...range.getClientRects()];
+        const sameLine = Math.max(...rects.map((r) => r.top)) < Math.min(...rects.map((r) => r.bottom));
+        return { sameLine, width: range.getBoundingClientRect().width };
+      });
+      expect(label.sameLine).toBe(true);
+      expect(label.width).toBeLessThanOrEqual(bounds.width + 1);
     }
   }
-  await expectWaterIconLeftOfStats();
-  await expect(ability.locator('.ability-gauge')).toHaveText('算数のゲージをためる');
+  await expectStatsRow('MP');
   const fitsPanel = () =>
     ability.evaluate((box) => {
       const aside = box.closest('aside')!;
@@ -96,7 +150,7 @@ test('技のバトル効果を習得前とレベルアップ後で見分け、�
   await panel.getByRole('button', { name: 'Lv.1', exact: true }).tap();
   await expect(panel.locator('.stage-detail')).toContainText('10までのかず');
   await panel.getByRole('button', { name: 'Lv.2', exact: true }).tap();
-  await expect(stats).toHaveText(['34', '92%']);
+  await expect(stats).toHaveText(['34', '92%', '18']);
   await expect(ability).not.toContainText(/Lv\.2\s*のとき/);
   await expect(heading).toHaveAccessibleName('たしざんぎり Lv.1');
   await panel.locator('.growth-unit[data-unit="sansu.g1.tashizan"]').tap();
@@ -104,18 +158,25 @@ test('技のバトル効果を習得前とレベルアップ後で見分け、�
   await page.locator('#skills').tap();
   await page.locator('[data-skill-id="sk-tashizan-giri"]').tap();
   await expect(heading).toHaveAccessibleName('たしざんぎり Lv.2');
-  await expect(stats).toHaveText(['34', '92%']);
+  await expect(stats).toHaveText(['34', '92%', '18']);
   await page.screenshot({ path: info.outputPath('learned-skill-effect.png') });
 
   await page.goto('/learning-atlas/math-atlas.html');
   await page.getByRole('combobox', { name: '技の学年' }).selectOption('1');
-  await page.locator('[data-skill-id="sk-math-1-08"]').tap();
+  const normalCard = page.locator('[data-skill-id="sk-tashizan-giri"]');
+  const chargeCard = page.locator('[data-skill-id="sk-math-1-08"]');
+  await expect(normalCard).toHaveAttribute('aria-description', 'いつものわざ');
+  await expect(normalCard.locator('.sa-charge-label')).toHaveCount(0);
+  await expect(chargeCard).toHaveAttribute('data-owned', 'false');
+  await expect(chargeCard.locator('.sa-charge-label')).toHaveText('チャージ技');
+  await expect(page.locator('.sa-key .sa-charge-label')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('roadmap-charge-card.png') });
+  await chargeCard.tap();
   await expect(heading).toHaveAccessibleName('プラスマイナスダンス');
   await expect(ability).not.toContainText(/おぼえたとき|Lv\.1\s*のとき/);
   await expect(ability.locator('.ability-kind')).toHaveText('チャージ技');
-  await expect(stats).toHaveText(['27', '88%']);
-  await expectWaterIconLeftOfStats();
-  await expect(ability.locator('.ability-gauge')).toHaveText('算数のゲージを50つかう');
+  await expect(stats).toHaveText(['27', '88%', '50']);
+  await expectStatsRow('消費ゲージ');
   expect(await fitsPanel()).toBe(true);
   await page.screenshot({ path: info.outputPath('unlearned-skill-effect.png') });
   await panel.locator('.requirement-left').first().tap();
@@ -138,6 +199,8 @@ test('プラスマイナスダンスの習得済み3レベルは、Lv.4の試し
   await panel.getByRole('button', { name: '最後の1問を満点にした例' }).tap();
   await page.locator('#skills').tap();
   const dance = page.locator('[data-skill-id="sk-math-1-08"]');
+  await expect(dance).toHaveAttribute('data-owned', 'true');
+  await expect(dance.locator('.sa-charge-label')).toHaveText('チャージ技');
   await dance.tap();
   await expect(heading).toHaveAccessibleName('プラスマイナスダンス Lv.3');
   await expect(panel.getByRole('button', { name: '詳細を閉じる' })).toHaveCount(0);
@@ -190,7 +253,6 @@ test('かけ算の成長と習得を同じ単元でたどれる', async ({ page 
   await expect.poll(parents).toEqual(parentIds.sort());
   await page.getByRole('button', { name: '全体', exact: true }).tap();
   await expect.poll(parents).toEqual(parentIds);
-  await page.getByRole('button', { name: 'このあたり', exact: true }).tap();
   await expect(hammer).toBeInViewport();
   await page.screenshot({ path: info.outputPath('hammer-shared-unit-links.png') });
   const shared = panel.locator('.shared-units');
@@ -206,14 +268,14 @@ test('かけ算の成長と習得を同じ単元でたどれる', async ({ page 
   await expect(panel.locator('.level-choices button[aria-pressed="true"]')).toHaveText('Lv.3');
 });
 
-test('横に広い分岐でも「このあたり」に選んだ技が収まる', async ({ page }) => {
+test('横に広い分岐でも最初から全体と選んだ技が収まる', async ({ page }) => {
   const screen = page.viewportSize()!;
   await page.setViewportSize({ width: screen.height, height: screen.width });
   await page.goto('/learning-atlas/math-atlas.html?subject=shakai&map=skills&skill=sk-shakai-g3-map');
   const focus = page.locator('.sa-focus[data-skill-id="sk-shakai-g3-map"]');
+  await expect(page.getByRole('button', { name: 'このあたり', exact: true })).toHaveCount(0);
   await expect(focus).toBeInViewport({ ratio: 0.99 });
   await page.getByRole('button', { name: '全体', exact: true }).tap();
-  await page.getByRole('button', { name: 'このあたり', exact: true }).tap();
   await expect(focus).toBeInViewport({ ratio: 0.99 });
 });
 
@@ -228,12 +290,16 @@ test('かけざんハンマーの全レベルを試し見し、筆算クリア�
   const heading = panel.getByRole('heading', { level: 2 });
   const hammer = page.locator('.sa-skill').filter({ hasText: 'かけざんハンマー' });
 
-  async function expectStats(level: number, power: number, accuracy: number) {
+  async function expectStats(level: number, power: number, accuracy: number, resourceValue: number) {
     await expect(levels.getByRole('button', { name: 'Lv.' + level, exact: true })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
-    await expect(ability.locator('.ability-stats dd')).toHaveText([String(power), accuracy + '%']);
+    await expect(ability.locator('.ability-stats dd')).toHaveText([
+      String(power),
+      accuracy + '%',
+      String(resourceValue),
+    ]);
   }
 
   await page.goto(atlasPath);
@@ -248,7 +314,7 @@ test('かけざんハンマーの全レベルを試し見し、筆算クリア�
   await hammer.tap();
   await expect(heading).toHaveAccessibleName('かけざんハンマー');
   await expect(panel.locator('.top')).toContainText('これからおぼえる技');
-  await expectStats(1, 120, 88);
+  await expectStats(1, 120, 88, 50);
   await expect(panel.locator('.growth-unit')).toHaveCount(1);
   await expect(panel.locator('.growth-unit')).toContainText('かけ算のおさらい');
   for (const [level, power, accuracy, unit] of [
@@ -259,7 +325,7 @@ test('かけざんハンマーの全レベルを試し見し、筆算クリア�
     [6, 220, 100, '小数×小数'],
   ] as const) {
     await levels.getByRole('button', { name: 'Lv.' + level, exact: true }).tap();
-    await expectStats(level, power, accuracy);
+    await expectStats(level, power, accuracy, 50);
     await expect(panel.locator('.stage-detail h3')).toContainText('Lv.' + level);
     await expect(panel.locator('.growth-unit')).toHaveCount(1);
     await expect(panel.locator('.growth-unit')).toContainText(unit);
@@ -290,13 +356,13 @@ test('かけざんハンマーの全レベルを試し見し、筆算クリア�
   await hammer.tap();
   await expect(panel).toBeHidden();
   await hammer.tap();
-  await expectStats(1, 120, 88);
+  await expectStats(1, 120, 88, 50);
 
   await page.goto(atlasPath + '?skill=sk-math-3-03');
   await expect(hammer).toHaveAttribute('data-level', '1');
-  await expectStats(1, 120, 88);
+  await expectStats(1, 120, 88, 50);
   await levels.getByRole('button', { name: 'Lv.2', exact: true }).tap();
-  await expectStats(2, 140, 92);
+  await expectStats(2, 140, 92, 50);
   await expect(hammer).toHaveAttribute('data-level', '1');
   await panel.getByRole('button', { name: /かけ算の筆算（×１けた）/ }).tap();
   await panel.getByRole('button', { name: '最後の1問を満点にした例' }).tap();
@@ -306,7 +372,7 @@ test('かけざんハンマーの全レベルを試し見し、筆算クリア�
   await page.locator('#skills').tap();
   await hammer.tap();
   await expect(hammer).toHaveAttribute('data-level', '2');
-  await expectStats(2, 140, 92);
+  await expectStats(2, 140, 92, 50);
   await expect(heading).toHaveAccessibleName('かけざんハンマー Lv.2');
   await page.screenshot({ path: info.outputPath('hammer-learned-lv2-landscape.png') });
 
@@ -315,8 +381,9 @@ test('かけざんハンマーの全レベルを試し見し、筆算クリア�
   await page.getByRole('combobox', { name: '技の学年' }).selectOption('1');
   await page.locator('[data-skill-id="sk-tashizan-giri"]').tap();
   await expect(panel.locator('.level-box')).toHaveText('最高レベル');
+  await expect(panel.locator('.level-box').getByRole('progressbar')).toHaveCount(0);
   await levels.getByRole('button', { name: 'Lv.1', exact: true }).tap();
-  await expectStats(1, 31, 88);
+  await expectStats(1, 31, 88, 18);
   await expect(ability).not.toContainText(/Lv\.1\s*のとき/);
   await expect(heading).toHaveAccessibleName('たしざんぎり Lv.4');
   // Scroll even when the last growth unit already fits above the fold.
@@ -387,9 +454,14 @@ test('統合した算数技を旧リンクと両学年から選び、単元と�
       'true',
     );
     await expect(card).toHaveAttribute('data-level', '2');
+    const resource = panel.locator('.ability-stats > div').last();
     if (name === 'そろばんはじき') {
-      await expect(panel.locator('.ability-gauge')).toHaveText('算数のゲージを50つかう');
+      await expect(resource.locator('dt')).toHaveText('消費ゲージ');
+      await expect(resource.locator('dd')).toHaveText('50');
       await page.screenshot({ path: info.outputPath('abacus-growth-level-landscape.png') });
+    } else {
+      await expect(resource.locator('dt')).toHaveText('MP');
+      await expect(resource.locator('dd')).toHaveText('12');
     }
   }
 });
@@ -411,7 +483,7 @@ test('スマホのタイトルでセーブ枠をタップして戻れる', async
   await page.screenshot({ path: testInfo.outputPath('title-landscape.png') });
   await slots.getByRole('button', { name: /スロット 1/ }).tap();
   const setup = page.getByRole('dialog', { name: 'たびの じゅんび' });
-  await expect(setup.getByRole('combobox', { name: /がくねん/ })).toBeVisible();
+  await expect(setup.getByRole('combobox')).toHaveCount(0);
   const avatar = setup.getByRole('img', { name: 'しゅじんこうの みため' });
   await expect(avatar).toHaveCSS('height', '192px');
   for (const label of ['かみ 2', 'かみがた 2', 'め 2']) {
@@ -507,4 +579,24 @@ test('新規青森の紙芝居をタップで送り、リンゴロン戦で技�
   await page.locator('.nq-cmd[data-cmd="skill"]').tap();
   await expect(page.locator('[data-skill]:not(.nq-opt-off)').first()).toBeVisible();
   await page.screenshot({ path: info.outputPath('aomori-first-battle-landscape.png') });
+});
+
+test('横画面の戦闘で技ごとのMPを表示しタップできる', async ({ page }, info) => {
+  test.setTimeout(120_000);
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.height, height: size.width });
+  await page.goto('/?debug=battle&resetSaves=1');
+  await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
+  await page.locator('.nq-box').tap();
+  await page.locator('.nq-cmd[data-cmd="skill"]').tap();
+  const skill = page.locator('[data-skill]:not(.nq-opt-off)').first();
+  await expect(skill.locator('.nq-opt-mp')).toHaveText(/MP \d+\/\d+/);
+  // Wait for the menu's pop-in transform before comparing separate bounding boxes.
+  await expect(page.locator('.nq-menu-skill')).toHaveCSS('transform', 'none');
+  const row = (await skill.boundingBox())!;
+  const mp = (await skill.locator('.nq-opt-mp').boundingBox())!;
+  expect(mp.x + mp.width).toBeLessThanOrEqual(row.x + row.width + 1);
+  await page.screenshot({ path: info.outputPath('skill-mp-landscape.png') });
+  await skill.tap();
+  await expect(page.locator('.nq-bq')).toBeVisible();
 });

@@ -2,7 +2,7 @@ import { assignedSkillForQuestion } from '../../core/progression/subjectSkillAss
 /**
  * 出題選択（GDD §5.4）。
  *  - 教科・学年帯・タイプ・タグでフィルタ
- *  - 直近 N 問（excludeIds）を除外
+ *  - 通常バトルでは未回答 → 未満点 → 満点済みの順で選び、同じ群で直近出題を避ける
  *  - 弱い単元 : 復習 = adaptiveWeakUnitRatio : 残り
  *  - 乱数はシード付き（対戦の決定論性のため）
  */
@@ -14,7 +14,11 @@ export interface PickRng {
   next(): number; // [0,1)
 }
 
+export type BattleQuestionStatus = 'unanswered' | 'imperfect' | 'perfect';
+
 export interface PickOptions {
+  battleQuestionStatus?: (questionId: string) => BattleQuestionStatus;
+  recentIds?: readonly string[];
   weakUnitRatio?: number; // 既定 0.7
   masteryThreshold?: number; // 既定 0.7
 }
@@ -46,6 +50,29 @@ export function filterCandidates(bank: QuestionBank, q: QuestionQuery): Question
   return list;
 }
 
+function battleQuestionPool(
+  candidates: QuestionBase[],
+  statusOf: (questionId: string) => BattleQuestionStatus,
+  recentIds: readonly string[],
+): QuestionBase[] {
+  const groups: Record<BattleQuestionStatus, QuestionBase[]> = { unanswered: [], imperfect: [], perfect: [] };
+  for (const question of candidates) groups[statusOf(question.id)].push(question);
+
+  const group = groups.unanswered.length
+    ? groups.unanswered
+    : groups.imperfect.length
+      ? groups.imperfect
+      : groups.perfect;
+  const lastSeen = new Map(recentIds.map((id, index) => [id, index]));
+  const fresh = group.filter((question) => !lastSeen.has(question.id));
+  if (fresh.length) return fresh;
+
+  const oldest = group.reduce((first, next) =>
+    lastSeen.get(next.id)! < lastSeen.get(first.id)! ? next : first,
+  );
+  return [oldest];
+}
+
 export function pickQuestion(
   bank: QuestionBank,
   q: QuestionQuery,
@@ -55,12 +82,19 @@ export function pickQuestion(
 ): QuestionBase | null {
   const ratio = opts.weakUnitRatio ?? 0.7;
   const threshold = opts.masteryThreshold ?? 0.7;
-  let candidates = filterCandidates(bank, q);
+  const recentIds = opts.recentIds ?? [];
+  const query =
+    !opts.battleQuestionStatus && recentIds.length
+      ? { ...q, excludeIds: [...(q.excludeIds ?? []), ...recentIds] }
+      : q;
+  let candidates = filterCandidates(bank, query);
   if (candidates.length === 0) {
     // 除外を外して再挑戦（問題数が少ない単元で詰まらないように）
     candidates = filterCandidates(bank, { ...q, excludeIds: [] });
     if (candidates.length === 0) return null;
   }
+  if (opts.battleQuestionStatus)
+    candidates = battleQuestionPool(candidates, opts.battleQuestionStatus, recentIds);
   const units = [...new Set(candidates.map((c) => c.unit))];
   const preferred = new Set(q.preferUnits ?? mastery.weakUnits(units, threshold));
   const weak = candidates.filter((c) => preferred.has(c.unit));

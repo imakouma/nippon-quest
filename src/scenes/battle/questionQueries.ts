@@ -1,6 +1,23 @@
 import type { Skill } from '../../core/content/schemas';
 import type { QuestionRule } from '../../core/battle/ruleset';
+import type { GameState } from '../../core/state/schema';
+import { perfectQuestionIds } from '../../core/progression/subjectRoadmap';
 import type { Grade, QuestionQuery, Subject } from '../../questions/contracts';
+import type { BattleQuestionStatus } from '../../questions/engine/pick';
+
+export function battleQuestionStatus(
+  game: GameState,
+  subject: Subject,
+): (id: string) => BattleQuestionStatus {
+  const perfect = perfectQuestionIds(game, subject);
+  const { attempts, mistakes, mistakeDates, recent } = game.learning;
+  const answered = new Set([...mistakes, ...Object.keys(mistakeDates ?? {}), ...recent]);
+  for (const attempt of attempts) answered.add(attempt.questionId);
+  return (id) => {
+    if (perfect.has(id)) return 'perfect';
+    return answered.has(id) ? 'imperfect' : 'unanswered';
+  };
+}
 
 /** ruleset に従い、従来の skill query または明示された scripted query を選ぶ。 */
 export function selectBattleQuestionQuery(

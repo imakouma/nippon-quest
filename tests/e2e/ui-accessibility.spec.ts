@@ -85,7 +85,7 @@ test('新規ゲーム設定は大きな選択肢と読み上げ可能な選択�
   const setup = page.getByRole('dialog', { name: /たびの じゅんび/ });
   await expect(setup).toBeVisible();
   await expect(setup).toHaveAttribute('aria-modal', 'true');
-  const firstControl = setup.getByRole('combobox', { name: /がくねん/ });
+  const firstControl = setup.getByRole('button', { name: /かみを ひとつ もどす/ });
   await expect(firstControl).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(setup.getByRole('button', { name: 'はじめる' })).toBeFocused();
