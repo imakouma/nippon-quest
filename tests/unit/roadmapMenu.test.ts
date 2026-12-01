@@ -327,6 +327,16 @@ describe('きょうの3つ', () => {
   });
 });
 
+describe('開発者ツール', () => {
+  it('通常モードと開発者モードのどちらにも問題編集リンクを表示しない', async () => {
+    const regular = await showRoadmap(vi.fn(), true, false, { stayHome: true });
+    const developer = await showRoadmap(vi.fn(), true, true, { stayHome: true });
+    expect(regular.querySelector('.nq-menu-dev-tools')).toBeNull();
+    expect(developer.querySelector('.nq-menu-dev-tools')).toBeNull();
+    expect(developer.querySelector('a[href="/playground.html"]')).toBeNull();
+  });
+});
+
 describe('学習ロードマップの単元選択', () => {
   it('通常モードでは解放済み教科だけを全文表示し、現在学んでいる学年も伝える', async () => {
     const container = await showRoadmap(vi.fn());

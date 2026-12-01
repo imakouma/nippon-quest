@@ -24,7 +24,7 @@ test('旅の準備は見た目が重ならず、名前は物語の中で決め�
   await page.getByRole('button', { name: 'はじめる' }).click();
   const prelude = page.getByRole('dialog', { name: 'ものがたりの シーン' });
   await expect(prelude).toBeVisible({ timeout: 30_000 });
-  await expect(prelude).toContainText(/かぜ|風/);
+  await expect(prelude).toContainText('よめない', { timeout: 15_000 });
   await prelude.getByRole('button', { name: 'スキップ' }).click();
   const namePrompt = page.getByRole('dialog', { name: /ものがたり.*(?:名前|なまえ)/ });
   await expect(namePrompt).toHaveAttribute('aria-modal', 'true');

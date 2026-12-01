@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>
+    学習ロードマップ｜技と単元の全体図
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      background: #eeeae0;
+      color: #293e33;
+      font:
+        600 15px/1.4 system-ui,
+        sans-serif;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+    button:focus-visible {
+      outline: 3px solid #27637d;
+      outline-offset: 2px;
+    }
+    main {
+      width: min(98vw, 174dvh, 1160px);
+      aspect-ratio: 16 / 9;
+      display: flex;
+      flex-direction: column;
+      container-type: inline-size;
+      background: #fcf8ec;
+      border: clamp(3px, 0.5vw, 7px) solid #74573f;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 0 #67503920;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    header {
+      flex: none;
+      min-height: 46px;
+      height: 6.3cqw;
+      padding: 0 1.5cqw;
+      display: flex;
+      align-items: center;
+      gap: 1cqw;
+      border-bottom: 1px solid #c8b99c;
+    }
+    h1 {
+      font-size: clamp(14px, 2.1cqw, 24px);
+      letter-spacing: 0.03em;
+    }
+    .mat {
+      font-size: clamp(11px, 1.35cqw, 16px);
+      color: #75654b;
+    }
+    nav {
+      margin-left: auto;
+      display: flex;
+      gap: 2px;
+      border: 1px solid #bcaf90;
+      padding: 2px;
+      border-radius: 8px;
+      background: #eee8d8;
+    }
+    nav button {
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      font-size: clamp(13px, 1.65cqw, 20px);
+      padding: 0.6cqw 1.6cqw;
+      min-height: 33px;
+      display: flex;
+      gap: 0.6cqw;
+      align-items: center;
+    }
+    nav button[aria-pressed='true'] {
+      background: #365746;
+      color: white;
+    }
+    nav svg {
+      width: 1.1em;
+      height: 1.1em;
+    }
+    #workspace {
+      position: relative;
+      min-height: 0;
+      flex: 1;
+      display: flex;
+    }
+    .map-slot {
+      min-width: 0;
+      min-height: 0;
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+    .map-slot:focus {
+      outline: 0;
+    }
+    #goalbar {
+      background: #fff2cb;
+      border-bottom: 1px solid #d3ae69;
+      display: flex;
+      align-items: center;
+      gap: 1cqw;
+      padding: 0.45cqw 1.6cqw;
+      font-size: clamp(12px, 1.55cqw, 18px);
+      flex: none;
+    }
+    #goalbar[hidden],
+    aside[hidden] {
+      display: none;
+    }
+    #goalbar strong {
+      color: #62400e;
+    }
+    #goalbar button,
+    .close {
+      margin-left: auto;
+      border: 0;
+      background: transparent;
+      font-size: 20px;
+      min-width: 36px;
+      min-height: 32px;
+    }
+    #goalbar .status {
+      font-size: 0.94em;
+      color: #775621;
+    }
+    aside {
+      width: clamp(190px, 31cqw, 350px);
+      background: #fffcf3;
+      border-left: 2px solid #c8b99c;
+      padding: 1.4cqw;
+      overflow: auto;
+    }
+    aside .top {
+      display: flex;
+      align-items: center;
+      color: #70634d;
+      font-size: 12px;
+    }
+    .skill-heading {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #fffcf3;
+    }
+    aside:has(.skill-heading) {
+      width: clamp(216px, 31cqw, 350px);
+      scroll-padding-block-start: 5rem;
+    }
+    .skill-heading h2 {
+      color: #293e33;
+    }
+    aside h2 {
+      font-size: clamp(17px, 2.2cqw, 26px);
+      line-height: 1.25;
+    }
+    aside h3 {
+      font-size: clamp(12px, 1.48cqw, 18px);
+      color: #66563d;
+      margin: 1.3cqw 0 0.4cqw;
+    }
+    aside p,
+    aside .item {
+      font-size: clamp(12px, 1.45cqw, 17px);
+    }
+    aside .item {
+      display: block;
+      background: #f2f3e7;
+      border: 1px solid #c5cbb6;
+      border-radius: 6px;
+      padding: 0.55cqw 0.75cqw;
+      margin: 0.35cqw 0;
+      text-align: left;
+      width: 100%;
+    }
+    aside .stat {
+      margin: 0.7cqw 0;
+      color: #55724b;
+    }
+    aside .reward {
+      background: #fff2cb;
+      border-color: #dac089;
+    }
+    .shared-units summary {
+      cursor: pointer;
+      padding-block: 8px;
+      font-size: clamp(13px, 1.5cqw, 17px);
+      color: #355643;
+    }
+    .shared-units small {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+      color: #4b6154;
+    }
+    aside .try {
+      background: #375f49;
+      border: 0;
+      border-radius: 6px;
+      padding: 0.85cqw;
+      color: white;
+      font-size: clamp(12px, 1.5cqw, 18px);
+      margin-top: 1cqw;
+    }
+    #trial {
+      padding: 0;
+      border: 0;
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      background: #eaf0e3;
+      color: #293e33;
+    }
+    #trial[open] {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+    #trial > header {
+      height: auto;
+      min-height: 44px;
+      padding: 2px max(8px, env(safe-area-inset-right)) 2px max(8px, env(safe-area-inset-left));
+      justify-content: space-between;
+      background: #fcf8ec;
+    }
+    #trial h2 {
+      font-size: clamp(14px, 2.6vw, 20px);
+    }
+    #trial-back {
+      min-height: 40px;
+      padding: 0 10px;
+      border: 1px solid #acaa8b;
+      border-radius: 7px;
+      color: #354e3b;
+      background: #fbf8eb;
+    }
+    #trial iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    #announcement {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .growth-unit,
+    .ua-unit {
+      --unit-gauge: linear-gradient(90deg, #cee3b2 var(--fill), #f9f9ec var(--fill));
+    }
+    aside .growth-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 5px;
+      min-height: 48px;
+      border: 1.5px solid #869c8c;
+      border-radius: 9px;
+      background: var(--unit-gauge);
+      padding: 6px 9px;
+      color: #2e483b;
+      font-weight: 750;
+      line-height: 1.2;
+      box-shadow: 0 2px 0 #556b5630;
+    }
+    .growth-unit small {
+      font-size: 12px;
+      line-height: 1.1;
+      color: #496653;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    aside .requirement-left {
+      border: 2px solid #b18132;
+    }
+    aside .requirement-met {
+      border-color: #649376;
+    }
+    .skill-ability {
+      margin: 0 0 10px;
+      padding: 9px 10px;
+      background: #fbefd8;
+      border: 1px solid #dfcba5;
+      border-radius: 8px;
+      color: #433922;
+    }
+    .ability-heading {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 2px 8px;
+    }
+    .ability-heading h3 {
+      margin: 0;
+      font-size: 12px;
+      color: #72521b;
+    }
+    .ability-kind {
+      border-radius: 4px;
+      padding: 1px 5px;
+      background: #e5e7d8;
+      color: #3a503e;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .ability-kind[data-charge='true'] {
+      background: #f4d69a;
+      color: #5c3a0c;
+    }
+    .ability-values {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px solid #dfcba5;
+    }
+    .ability-values img {
+      width: 24px;
+      height: 24px;
+      image-rendering: pixelated;
+    }
+    .ability-gauge {
+      font-size: 12px;
+      color: #615741;
+    }
+    aside .ability-effect {
+      margin: 5px 0 7px;
+      font-weight: 700;
+      font-size: clamp(14px, 1.65cqw, 19px);
+      line-height: 1.4;
+      text-wrap: pretty;
+    }
+    .ability-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0;
+      font-size: 12px;
+    }
+    .ability-stats dd {
+      margin: 0;
+      color: #42351d;
+      font-size: 15px;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+    }
+    .ability-gauge {
+      display: block;
+      margin-top: 3px;
+    }
+    .level-box {
+      display: grid;
+      gap: 4px;
+      margin: 6px 0 8px;
+      padding: 8px 10px;
+      background: #eaf2db;
+      border-left: 4px solid #668544;
+      border-radius: 5px;
+      color: #2b503c;
+    }
+    .unit-level {
+      display: block;
+      color: #49612e;
+      font-size: 12px;
+    }
+    .level-box b {
+      font-size: 16px;
+    }
+    .growth-unit .level-route {
+      font-size: 12px;
+      color: #475d2e;
+    }
+    .level-box progress {
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #cbd9be;
+    }
+    .level-box progress::-webkit-progress-bar {
+      background: #cbd9be;
+    }
+    .level-box progress::-webkit-progress-value {
+      background: #5b8241;
+    }
+    .level-box progress::-moz-progress-bar {
+      background: #5b8241;
+    }
+    .level-choices {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(42px, 1fr));
+      margin: 4px 0 6px;
+      gap: 3px;
+    }
+    .level-choices button {
+      min-width: 0;
+      min-height: 32px;
+      border: 1px solid #aab99f;
+      background: #f7f8ec;
+      border-radius: 5px;
+      color: #405743;
+      font: 700 13px system-ui;
+    }
+    .level-choices button[data-learned='true'] {
+      background: #315a44;
+      color: white;
+    }
+    .level-choices button[aria-pressed='true'] {
+      border-color: #9b6c21;
+      box-shadow:
+        0 0 0 1.5px #cc9638,
+        0 0 5px 1px #eac67899;
+    }
+    @container (max-width: 720px) {
+      #workspace:has(.skill-heading) .sa-bar {
+        gap: 4px;
+        padding-inline: 6px;
+      }
+      #workspace:has(.skill-heading) .sa-bar button {
+        padding-inline: 7px;
+        white-space: nowrap;
+      }
+      aside:has(.skill-ability) {
+        padding-block: 4px;
+      }
+      .level-box {
+        gap: 2px;
+        margin: 3px 0 4px;
+        padding: 4px 8px;
+      }
+      .skill-ability {
+        padding-block: 5px;
+      }
+      aside .ability-effect {
+        margin-block: 3px;
+      }
+      .ability-heading {
+        row-gap: 0;
+      }
+    }
+    .stage-detail p {
+      font-size: clamp(12px, 1.4cqw, 16px);
+    }
+    #subject,
+    #back {
+      font: 700 clamp(13px, 1.65cqw, 18px) system-ui;
+      color: #354e3b;
+      background: #fbf8eb;
+      border: 1px solid #acaa8b;
+      border-radius: 7px;
+      min-height: 33px;
+      padding: 0 0.6em;
+    }
+    #back[hidden] {
+      display: none;
+    }
+    html.game-atlas body {
+      min-height: 0;
+      height: 100dvh;
+      background: #fcf8ec;
+    }
+    .game-atlas main {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+  </style>
+  <main aria-label="学習ロードマップ">
+    <header>
+      <button id="back" hidden>もどる</button>
+      <h1>学習ロードマップ</h1>
+      <select id="subject" aria-label="教科"></select>
+      <nav aria-label="全体図の切り替え">
+        <button id="skills">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m5 19 3-3m-3-3 6 6m-3-6 11-10 1 5-10 8" /></svg
+          >技の全体図</button
+        ><button id="units">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 15V9M4 9V6m16 3V6M4 9h16" />
+            <rect x="1" y="2" width="6" height="4" rx="1" />
+            <rect x="17" y="2" width="6" height="4" rx="1" />
+            <rect x="8" y="15" width="8" height="5" rx="1" /></svg
+          >単元の全体図
+        </button>
+      </nav>
+    </header>
+    <div id="goalbar" hidden>
+      <strong id="goalname"></strong><span class="status"></span
+      ><button aria-label="技の目印を消す" id="clear">×</button>
+    </div>
+    <div id="workspace">
+      <div class="map-slot" tabindex="-1"></div>
+      <aside hidden aria-label="くわしく見る"></aside>
+    </div>
+    <div id="announcement" role="status"></div>
+  </main>
+  <dialog id="trial" aria-labelledby="trial-title">
+    <header>
+      <button id="trial-back" type="button" autofocus><span aria-hidden="true">‹ </span><span></span></button>
+      <h2 id="trial-title"></h2>
+    </header>
+  </dialog>
+  <script src="atlas-subject-data.js?v=unit-skill-links"></script>
+  <script src="skill-atlas.js?v=unit-skill-links"></script>
+  <script src="unit-atlas.js?v=subjects"></script>
+  <script>
+    const subjects = window.atlasSubjects,
+      slot = document.querySelector('.map-slot'),
+      panel = document.querySelector('aside'),
+      bar = document.querySelector('#goalbar'),
+      selector = document.querySelector('#subject');
+    const parameters = new URLSearchParams(location.search),
+      gameMode = parameters.get('game') === '1',
+      embedded = gameMode && window.parent !== window;
+    let D,
+      scores,
+      page = parameters.get('map') === 'units' ? 'units' : 'skills',
+      goal = null,
+      unit = null,
+      selectedSkill = null,
+      lastSkillObject = null,
+      atlas = null,
+      savedSkillMap = null;
+    const savedProgress = new Map();
+    let gameLevels = {},
+      gameScores = new Map(),
+      schoolStates = {},
+      revealable = new Set();
+    const solved = (id) => scores.get(id) || 0;
+    const complete = (id) => D.units[id].count > 0 && solved(id) >= D.units[id].count;
+    const schoolCleared = (id) =>
+      gameMode ? schoolStates[id] === 'cleared' || schoolStates[id] === 'review' : complete(id);
+    const owns = (skill) => (gameMode ? Object.hasOwn(gameLevels, skill.id) : skill.requires.every(complete));
+    const stages = (skill) => skill.levels;
+    function training(skill) {
+      const list = stages(skill);
+      if (!owns(skill))
+        return {
+          level: 0,
+          nextLevel: 1,
+          required: skill.requires,
+          remaining: skill.requires.filter((id) => !complete(id)).length,
+        };
+      let level = gameMode ? Math.min(list.length + 1, Math.max(1, Number(gameLevels[skill.id]) || 1)) : 1;
+      for (let i = level - 1; i < list.length; i++) {
+        const required = D.subject === 'sansu' ? list[i] : list.slice(0, i + 1).flat();
+        if (!required.every(complete)) break;
+        level = i + 2;
+      }
+      let required = list[level - 1] || [];
+      if (D.subject !== 'sansu' && level <= list.length) {
+        const earlier = list
+          .slice(0, level - 1)
+          .flat()
+          .filter((id) => !complete(id));
+        required = [...new Set([...earlier, ...required])];
+      }
+      return {
+        level,
+        nextLevel: level <= list.length ? level + 1 : null,
+        required,
+        remaining: required.filter((id) => !complete(id)).length,
+      };
+    }
+    function clearWithParents(id) {
+      if (complete(id)) return;
+      D.units[id].before.forEach(clearWithParents);
+      scores.set(id, D.units[id].count);
+    }
+    function isEarlierUnit(before, id) {
+      return D.units[id].before.some((parent) => parent === before || isEarlierUnit(before, parent));
+    }
+    function seedStage(done, almost) {
+      done.forEach(clearWithParents);
+      const remaining = almost.filter((id) => !complete(id));
+      const leaf = remaining.find((id) => !remaining.some((other) => isEarlierUnit(id, other)));
+      if (!leaf) return;
+      remaining.filter((id) => id !== leaf).forEach(clearWithParents);
+      D.units[leaf].before.forEach(clearWithParents);
+      scores.set(leaf, D.units[leaf].count - 1);
+    }
+    function openSubject(subject, initial = false) {
+      D = subjects[subject] || subjects.sansu;
+      selector.value = D.subject;
+      const historyKey = initial && parameters.get('history'),
+        key = !gameMode && initial && (historyKey || parameters.get('skill'));
+      const skillKey = window.atlasSkillAliases?.[key] || key;
+      const linked =
+        skillKey && (D.skills.find((s) => s.id === skillKey) || D.skills.find((s) => s.name === skillKey));
+      const target =
+        D.subject === 'sansu'
+          ? D.skills.find((s) => s.id === 'sk-math-1-08')
+          : D.skills.find((s) => s.requires.length > 1) ||
+            D.skills.find((s) => s.requires.length) ||
+            D.skills[0];
+      savedSkillMap = null;
+      goal = null;
+      lastSkillObject = linked || target;
+      scores = gameMode ? gameScores : savedProgress.get(D.subject) || new Map();
+      if (!gameMode && !savedProgress.has(D.subject)) {
+        if (linked) {
+          const done = historyKey ? [...linked.requires, ...linked.levels[0]] : linked.requires;
+          done.forEach(clearWithParents);
+          seedStage([], training(linked).required);
+        } else seedStage([], target.requires);
+        savedProgress.set(D.subject, scores);
+      }
+      render();
+      if (linked && page === 'skills') pickSkill(linked, historyKey ? 2 : null);
+    }
+    function elementMark(id) {
+      const { icon, name } = window.atlasElements[id];
+      const mark = document.createElement('img');
+      mark.src = icon;
+      mark.alt = name;
+      return mark;
+    }
+    function abilityPanel(skill, level) {
+      const { element: attribute, extraEffect, power, accuracy, costGauge } = skill.battle;
+      const labels = window.atlasAbilityLabels;
+      const box = element('section', '', 'skill-ability');
+      const header = element('div', '', 'ability-heading');
+      const heading = element('h3', labels.heading);
+      heading.id = 'ability-heading';
+      box.setAttribute('aria-labelledby', heading.id);
+      const kind = element('span', costGauge > 0 ? labels.chargeSkill : labels.normalSkill, 'ability-kind');
+      kind.dataset.charge = String(costGauge > 0);
+      header.append(heading, kind);
+      const values = element('div', '', 'ability-values');
+      const stats = element('dl', '', 'ability-stats');
+      for (const [label, value] of [
+        [labels.power, power[level - 1]],
+        [labels.accuracy, accuracy[level - 1] + '%'],
+      ]) {
+        const stat = element('div', '');
+        stat.append(element('dt', label), element('dd', value));
+        stats.append(stat);
+      }
+      values.append(elementMark(attribute), stats);
+      const gauge = (costGauge ? labels.spend : labels.charge)
+        .replace('{subject}', D.label)
+        .replace('{n}', costGauge);
+      box.append(header, values, element('small', gauge, 'ability-gauge'));
+      if (extraEffect) box.append(element('p', extraEffect, 'ability-effect'));
+      return box;
+    }
+    function levelPanel(skill, progress) {
+      const box = element('div', '', 'level-box');
+      const labels = window.atlasAbilityLabels;
+      if (progress.nextLevel) {
+        const remaining = labels.untilNextLevel
+          .replace('{level}', progress.nextLevel)
+          .replace('{count}', progress.remaining);
+        box.append(element('b', remaining));
+        const meter = document.createElement('progress');
+        meter.max = progress.required.length;
+        meter.value = meter.max - progress.remaining;
+        meter.setAttribute('aria-label', skill.name + 'のレベルアップに必要な単元');
+        box.append(meter);
+      } else box.append(element('b', labels.maxLevel));
+      panel.append(box);
+    }
+    function note(text) {
+      document.querySelector('#announcement').textContent = text;
+    }
+    function closePanel() {
+      atlas?.clearFocus?.();
+      unit = null;
+      selectedSkill = null;
+      panel.hidden = true;
+      panel.replaceChildren();
+    }
+    function element(tag, text, className) {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      if (className) el.className = className;
+      return el;
+    }
+    function button(text, cls, action) {
+      const el = element('button', text, cls);
+      el.onclick = action;
+      return el;
+    }
+    function panelTitle(label, title, skillLevel) {
+      panel.hidden = false;
+      panel.replaceChildren();
+      const heading = element('div', '', skillLevel === undefined ? '' : 'skill-heading');
+      panel.scrollTop = 0;
+      if (skillLevel > 0) {
+        const learnedTitle = window.atlasAbilityLabels.learnedTitle
+          .replace('{name}', title)
+          .replace('{level}', skillLevel);
+        heading.append(element('h2', learnedTitle));
+      } else {
+        const row = element('div', label, 'top');
+        if (skillLevel === undefined) {
+          const close = button('×', 'close', closePanel);
+          close.setAttribute('aria-label', '詳細を閉じる');
+          row.append(close);
+        }
+        heading.append(row, element('h2', title));
+      }
+      panel.append(heading);
+    }
+    function skillsForUnit(id) {
+      return {
+        grows: D.skills.filter((s) => stages(s).some((group) => group.includes(id))),
+        rewards: D.skills.filter((s) => s.requires.includes(id)),
+      };
+    }
+    function selectUnit(id) {
+      if (unit === id) {
+        closePanel();
+        return;
+      }
+      unit = id;
+      selectedSkill = null;
+      const u = D.units[id];
+      requestAnimationFrame(() => {
+        if (page === 'units' && unit === id) atlas.focusUnit(id);
+      });
+      panelTitle(D.label + '　' + u.grade + '年', u.name);
+      panel.append(element('p', solved(id) + ' / ' + u.count + '問', 'stat'));
+      if (embedded && revealable.has(id))
+        panel.append(
+          button('この単元へ', 'try', () =>
+            window.parent.postMessage({ type: 'nq-atlas-unit', unit: id }, location.origin),
+          ),
+        );
+      if (!gameMode && solved(id) === u.count - 1 && u.before.every(complete))
+        panel.append(
+          button('最後の1問を満点にした例', 'try', () => {
+            const prior = D.skills.map((s) => training(s).level);
+            scores.set(id, u.count);
+            savedSkillMap = null;
+            render();
+            selectUnit(id);
+            const changes = [];
+            D.skills.forEach((s, i) => {
+              const now = training(s).level;
+              if (now <= prior[i]) return;
+              changes.push(
+                prior[i] === 0 ? s.name + 'をおぼえた！' : s.name + 'が Lv.' + now + ' にアップ！',
+              );
+            });
+            const summary = document.createDocumentFragment();
+            for (const text of changes) summary.append(element('p', text, 'item reward'));
+            panel.querySelector('.stat').after(summary);
+            note(changes.join('　') || u.name + 'をクリア！');
+          }),
+        );
+      if (u.before.length) {
+        panel.append(element('h3', '先にクリアする単元'));
+        for (const k of u.before) {
+          if (D.units[k])
+            panel.append(
+              button((schoolCleared(k) ? '✓　' : '') + D.units[k].name, 'item', () => selectUnit(k)),
+            );
+        }
+      }
+      const { grows, rewards } = skillsForUnit(id);
+      if (grows.length) {
+        panel.append(element('h3', 'この単元で育つ技'));
+        for (const skill of grows) {
+          const level = stages(skill).findIndex((group) => group.includes(id)) + 2,
+            info = training(skill);
+          const item = button(skill.name, 'item', () => openSkillLevel(skill, level));
+          item.append(
+            element(
+              'small',
+              info.level >= level
+                ? 'Lv.' + level + ' 達成'
+                : info.nextLevel === level && info.remaining === 1 && !complete(id)
+                  ? 'クリアで Lv.' + level + ' へ'
+                  : 'Lv.' + level + ' の条件',
+              'unit-level',
+            ),
+          );
+          panel.append(item);
+        }
+      }
+      if (rewards.length) {
+        panel.append(element('h3', 'この単元が必要な技'));
+        for (const s of rewards) panel.append(button(s.name, 'item reward', () => openSkillLevel(s, 1)));
+      }
+    }
+    function openSkillLevel(skill, level) {
+      const keepSkillMap = savedSkillMap && lastSkillObject === skill;
+      lastSkillObject = skill;
+      change('skills', !keepSkillMap);
+      pickSkill(skill, level);
+    }
+    function openAtlasUnit(id, targetSkill = null) {
+      goal = targetSkill;
+      change('units');
+      selectUnit(id);
+    }
+    function appendSharedUnits(skill) {
+      const labels = window.atlasAbilityLabels;
+      const details = element('details', '', 'shared-units');
+      details.append(element('summary', labels.sharedUnits));
+      for (const id of new Set([...skill.requires, ...stages(skill).flat()])) {
+        const { grows, rewards } = skillsForUnit(id);
+        const row = button(D.units[id].name, 'item', () => openAtlasUnit(id));
+        for (const [label, skills] of [
+          [labels.sharedGrowth, grows],
+          [labels.sharedUnlock, rewards],
+        ]) {
+          const others = skills.filter((s) => s !== skill);
+          if (others.length)
+            row.append(element('small', label + '　' + others.map((s) => s.name).join('・')));
+        }
+        if (row.childElementCount) details.append(row);
+      }
+      if (details.childElementCount > 1) panel.append(details);
+    }
+    function unitProgressRow(id, targetSkill = null) {
+      const data = D.units[id],
+        done = solved(id);
+      const row = button(data.name, 'item growth-unit', () => openAtlasUnit(id, targetSkill));
+      if (targetSkill) {
+        row.classList.add(complete(id) ? 'requirement-met' : 'requirement-left');
+      }
+      row.dataset.unit = id;
+      row.style.setProperty('--fill', (100 * done) / data.count + '%');
+      row.append(
+        element('small', (targetSkill && complete(id) ? '✓　' : '') + done + ' / ' + data.count + '問'),
+      );
+      return row;
+    }
+    function levelDetails(skill, progress, initial) {
+      const group = element('div', '', 'level-choices'),
+        ability = element('div', ''),
+        detail = element('div', '', 'stage-detail');
+      group.setAttribute('role', 'group');
+      group.setAttribute('aria-label', window.atlasAbilityLabels.levelChoices);
+      ability.setAttribute('aria-live', 'polite');
+      function show(level) {
+        for (const choice of group.children)
+          choice.setAttribute('aria-pressed', String(Number(choice.value) === level));
+        ability.replaceChildren(abilityPanel(skill, level));
+        detail.replaceChildren();
+        let ids;
+        if (level === 1) {
+          detail.append(element('h3', progress.level ? 'Lv.1　技をおぼえる条件' : 'この技をおぼえるには'));
+          ids = skill.requires;
+        } else {
+          detail.append(element('h3', 'Lv.' + level + ' に必要な単元'));
+          ids = level === progress.nextLevel ? progress.required : stages(skill)[level - 2];
+        }
+        if (!ids.length) {
+          detail.append(element('p', level === 1 ? 'はじめから使える技' : '前のレベルで達成'));
+          return;
+        }
+        const stageGoal = level === 1 ? skill : { name: skill.name, level, requires: ids };
+        for (const id of [...ids].sort((a, b) => Number(complete(a)) - Number(complete(b))))
+          detail.append(unitProgressRow(id, stageGoal));
+      }
+      for (let level = 1; level <= skill.battle.power.length; level++) {
+        const choice = button('Lv.' + level, '', () => show(level));
+        choice.value = level;
+        choice.dataset.learned = String(level <= progress.level);
+        if (level === progress.level) choice.setAttribute('aria-current', 'step');
+        group.append(choice);
+      }
+      if (progress.level) levelPanel(skill, progress);
+      panel.append(group, ability);
+      panel.append(detail);
+      show(initial || progress.level || 1);
+    }
+    function pickSkill(skill, initialLevel = null) {
+      lastSkillObject = skill;
+      if (selectedSkill === skill) {
+        closePanel();
+        return;
+      }
+      unit = null;
+      selectedSkill = skill;
+      const progress = training(skill);
+      panelTitle('これからおぼえる技', skill.name, progress.level);
+      levelDetails(skill, progress, initialLevel);
+      appendSharedUnits(skill);
+      if (skill.id === 'sk-math-3-04') {
+        const launch = button(window.atlasAbilityLabels.trySoroban, 'try', () => {
+          history.pushState({ sorobanTrial: true }, '');
+          openTrial(launch);
+        });
+        launch.setAttribute('aria-haspopup', 'dialog');
+        panel.querySelector('.skill-ability').parentElement.after(launch);
+      }
+    }
+    const trial = document.querySelector('#trial'),
+      trialBack = document.querySelector('#trial-back');
+    trialBack.lastElementChild.textContent = window.atlasAbilityLabels.backToRoadmap;
+    document.querySelector('#trial-title').textContent = window.atlasAbilityLabels.sorobanTrialTitle;
+    let trialTrigger;
+    // A reload starts on the map, even if the previous document was showing the trial.
+    if (history.state?.sorobanTrial) history.replaceState(null, '');
+    function openTrial(trigger) {
+      if (trial.open) return;
+      trialTrigger = trigger;
+      const frame = document.createElement('iframe');
+      frame.title = window.atlasAbilityLabels.sorobanTrialTitle;
+      frame.src = '../soroban-trial.html?play=1';
+      trial.append(frame);
+      trial.showModal();
+    }
+    function leaveTrial() {
+      if (!trial.open) return;
+      closeTrial();
+      history.back();
+    }
+    function closeTrial() {
+      trial.close();
+      trial.querySelector('iframe').remove();
+      trialTrigger?.focus({ preventScroll: true });
+    }
+    trialBack.onclick = leaveTrial;
+    trial.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      leaveTrial();
+    });
+    window.addEventListener('message', (event) => {
+      if (
+        event.origin === location.origin &&
+        event.source === trial.querySelector('iframe')?.contentWindow &&
+        event.data?.type === 'nq-soroban-close'
+      )
+        leaveTrial();
+    });
+    window.addEventListener('popstate', () => {
+      if (history.state?.sorobanTrial) {
+        if (trialTrigger?.isConnected) openTrial(trialTrigger);
+        else history.replaceState(null, '');
+      } else if (trial.open) closeTrial();
+    });
+    function change(next, force = false) {
+      if (page === next && !force) return;
+      if (page === 'skills' && !force) savedSkillMap = atlas;
+      page = next;
+      if (next === 'skills') {
+        goal = null;
+        if (force) savedSkillMap = null;
+      }
+      render();
+    }
+    function render() {
+      closePanel();
+      for (const key of ['skills', 'units'])
+        document.getElementById(key).setAttribute('aria-pressed', String(page === key));
+      bar.hidden = !(page === 'units' && goal);
+      if (!bar.hidden) {
+        const rest = goal.requires.filter((k) => !complete(k));
+        document.querySelector('#goalname').textContent =
+          '✧　' + goal.name + (goal.level ? '　Lv.' + goal.level : '');
+        bar.querySelector('.status').textContent = rest.length
+          ? 'あと ' + rest.length + ' 単元'
+          : goal.level
+            ? 'レベルの条件をクリア！'
+            : 'おぼえた！';
+      }
+      atlas =
+        page === 'skills'
+          ? savedSkillMap || skillAtlas(D, pickSkill, { solved, owns, training, lastSkillObject })
+          : unitAtlas(D, goal ? goal.requires : [], solved, selectUnit, gameMode ? schoolStates : undefined);
+      slot.replaceChildren(atlas);
+    }
+    document.querySelector('#skills').onclick = () => change('skills');
+    document.querySelector('#units').onclick = () => change('units');
+    document.querySelector('#clear').onclick = () => {
+      goal = null;
+      render();
+    };
+    function exitAtlas() {
+      if (embedded) window.parent.postMessage({ type: 'nq-atlas-close' }, location.origin);
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !trial.open) {
+        if (!panel.hidden) closePanel();
+        else exitAtlas();
+      }
+    });
+    function fillSubjects(ids) {
+      selector.replaceChildren();
+      for (const id of ['sansu', 'kokugo', 'rika', 'shakai', 'seikatsu', 'eigo'].filter((key) =>
+        ids.includes(key),
+      ))
+        selector.add(new Option(subjects[id].label, id));
+    }
+    selector.onchange = () => {
+      if (!gameMode) {
+        const url = new URL(location.href);
+        url.searchParams.set('subject', selector.value);
+        url.searchParams.delete('skill');
+        url.searchParams.delete('history');
+        url.searchParams.set('map', page);
+        history.replaceState(null, '', url);
+      }
+      openSubject(selector.value);
+    };
+    if (gameMode) {
+      document.documentElement.classList.add('game-atlas');
+      selector.disabled = true;
+      document.querySelectorAll('nav button').forEach((b) => (b.disabled = true));
+      slot.textContent = embedded ? 'よみこみ中…' : '冒険のメニューから開いてね。';
+      if (embedded) {
+        const back = document.querySelector('#back');
+        back.hidden = false;
+        back.onclick = exitAtlas;
+        const requestState = () => window.parent.postMessage({ type: 'nq-atlas-ready' }, location.origin);
+        const retry = window.setInterval(requestState, 500);
+        window.addEventListener('pagehide', () => window.clearInterval(retry), { once: true });
+        let initialized = false;
+        window.addEventListener('message', (event) => {
+          if (event.origin !== location.origin || event.source !== window.parent) return;
+          const data = event.data;
+          if (data?.type !== 'nq-atlas-state' || !Array.isArray(data.subjects)) return;
+          const permitted = [...new Set(data.subjects.filter((id) => Object.hasOwn(subjects, id)))];
+          if (!permitted.length) return;
+          if (initialized) return;
+          initialized = true;
+          window.clearInterval(retry);
+          gameScores = new Map(
+            Object.entries(data.solved || {}).filter(([, n]) => Number.isFinite(n) && n >= 0),
+          );
+          gameLevels = data.owned || {};
+          schoolStates = data.unitStates || {};
+          revealable = new Set(data.revealable || []);
+          fillSubjects(permitted);
+          selector.disabled = permitted.length === 1;
+          document.querySelectorAll('nav button').forEach((b) => (b.disabled = false));
+          const subject = permitted.includes(data.subject) ? data.subject : permitted[0];
+          const focusedUnit = data.focusedUnit;
+          const restoreUnit =
+            focusedUnit && revealable.has(focusedUnit) && subjects[subject].units[focusedUnit];
+          if (restoreUnit) page = 'units';
+          openSubject(subject);
+          if (restoreUnit) selectUnit(focusedUnit);
+        });
+        requestState();
+      }
+    } else {
+      fillSubjects(Object.keys(subjects));
+      openSubject(parameters.get('subject') || 'sansu', true);
+    }
+  </script>
+</html>

@@ -46,6 +46,7 @@ export function RoadmapView({
 }) {
   const initialUnit = initialUnitId ? nodes.find((node) => node.id === initialUnitId) : undefined;
   const [subject, setSubject] = useState(initialUnit?.subject ?? 'all');
+  const [focusedUnit] = useState(initialUnitId);
   const [grade, setGrade] = useState<RoadmapGrade>('all');
   const [term, setTerm] = useState<RoadmapTerm>('all');
   const [showTermNote, setShowTermNote] = useState(false);
@@ -296,7 +297,7 @@ export function RoadmapView({
           })}
         </div>
       ) : (
-        <RoadmapGraph nodes={graphNodes} onSelect={onSelect} initialSelectedId={initialUnitId} />
+        <RoadmapGraph nodes={graphNodes} onSelect={onSelect} initialSelectedId={focusedUnit} />
       )}
     </section>
   );

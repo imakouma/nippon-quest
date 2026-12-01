@@ -1,4 +1,42 @@
 {
+  "roadmapAbility": {
+    "trySoroban": "そろばんはじきをためす",
+    "sorobanTrialTitle": "そろばんはじき体験[たいけん]",
+    "backToRoadmap": "ロードマップにもどる",
+    "heading": "バトルでの効果[こうか]",
+    "linkUnit": "上[うえ]の技[わざ]に必要[ひつよう]な単元[たんげん]",
+    "linkGrowth": "下[した]の技[わざ]も育[そだ]つ",
+    "linkQuestion": "下[した]の技[わざ]の問題[もんだい]がある",
+    "sharedUnits": "ほかの技[わざ]とつながる単元[たんげん]",
+    "sharedGrowth": "育[そだ]つ技[わざ]",
+    "sharedUnlock": "この単元[たんげん]が必要[ひつよう]な技[わざ]",
+    "learnedTitle": "{name} Lv.{level}",
+    "untilNextLevel": "Lv.{level}まであと{count}単元[たんげん]",
+    "maxLevel": "最高[さいこう]レベル",
+    "levelChoices": "レベルごとの威力[いりょく]と条件[じょうけん]",
+    "power": "いりょく",
+    "accuracy": "めいちゅう",
+    "charge": "{subject}のゲージをためる",
+    "spend": "{subject}のゲージを{n}つかう"
+  },
+  "sorobanTrial": {
+    "intro": "そろばんはじき Lv.{level}　「そろばん」{done} / {total}問[もん]\nさいごの1もんで まんてんを とって、わざを そだてよう。\nこのたいけんは ぼうけんのセーブに はいりません。",
+    "grew": "「そろばん」クリア！　そろばんはじき Lv.{before} → Lv.{level}\nいりょく {power}　めいちゅう {accuracy}%\nつぎはバトル！ 算数[さんすう]のゲージを{cost}ためたところから、わざをつかってみよう。",
+    "fight": "バトルでつかう",
+    "ready": "スタートは算数[さんすう]ゲージ {n}。「チャージ技[わざ]」で そろばんはじきを えらぼう。",
+    "spent": "そろばんはじき 発動[はつどう]！ {before} → {paid}（{cost}消費[しょうひ]）　こたえで +{gain} → ゲージ {balance}",
+    "ended": "バトルがおわったよ。「もういちど」で またためせるよ。"
+  },
+  "additionTrial": {
+    "intro": "たしざんぎり Lv.1\n「10までのかず」で おぼえたよ。「たしざん」を クリアして Lv.2に しよう。\nこのたいけんは ぼうけんのセーブに はいりません。",
+    "answer": "もんだいを とく",
+    "retry": "もういちど、まんてんに ちょうせんしよう。",
+    "grew": "「たしざん」クリア！ たしざんぎりが Lv.2に あがった！ プラスマイナスダンスを おぼえた！\nつぎは「ひきざん」と「20までの かず」をクリアしたところから。「10のまとまりを つかう たしざん・ひきざん」に ちょうせんしよう。",
+    "last": "さいごの1もんへ",
+    "finished": "たしざんぎりが Lv.4に あがった！\nプラスマイナスダンスも Lv.{level}に あがった！",
+    "restart": "もういちど",
+    "error": "よみこめませんでした。ページを ひらきなおしてください。"
+  },
   "title": "ニホンクエスト",
   "cmd": {
     "attack": "たたかう",
@@ -365,6 +403,8 @@
     "stripKo": "浄化[じょうか]した！",
     "rewardBonus": "{n}れんぞく ボーナス ×{m}",
     "skillAccuracy": "めいちゅう {n}",
+    "roadmapAttackSelfEffect": "わざが あたって あいてが たえたら、{chance}%で じぶんの{stat}が{turns}ターン {n}倍[ばい]。",
+    "roadmapAttackTargetEffect": "わざが あたって あいてが たえたら、{chance}%で あいての{stat}が{turns}ターン {n}倍[ばい]。",
     "effectSelfAtkUp": "{n}%で じぶんの こうげきアップ（{turns}ターン）",
     "effectSelfAtkDown": "{n}%で じぶんの こうげきダウン（{turns}ターン）",
     "effectSelfDefUp": "{n}%で じぶんの ぼうぎょアップ（{turns}ターン）",
@@ -374,7 +414,11 @@
     "effectTargetDefUp": "{n}%で あいての ぼうぎょアップ（{turns}ターン）",
     "effectTargetDefDown": "{n}%で あいての ぼうぎょダウン（{turns}ターン）",
     "skillBy": "{name}の 必殺技[ひっさつわざ]",
-    "skillGone": "その 必殺技[ひっさつわざ]は いまは つかえない…"
+    "skillGone": "その 必殺技[ひっさつわざ]は いまは つかえない…",
+    "roadmapAttack": "{element}で こうげき。",
+    "roadmapAttackAdvantage": "{element}の あいてには ダメージが{n}倍[ばい]。",
+    "roadmapAttackSelfEffect": "わざが あたって あいてが たえたら、{chance}%で じぶんの{stat}が{turns}ターン {n}倍[ばい]。",
+    "roadmapAttackTargetEffect": "わざが あたって あいてが たえたら、{chance}%で あいての{stat}が{turns}ターン {n}倍[ばい]。"
   },
   "field": {
     "notebook": {
@@ -2438,7 +2482,15 @@
     "motifNature": "しぜん",
     "motifFestival": "まつり",
     "motifHistory": "れきし",
-    "system": "システム"
+    "system": "システム",
+    "roadmapAtlas": "技[わざ]の全体図[ぜんたいず]",
+    "roadmapLearnedSkill": "「{name}」を おぼえた！",
+    "roadmapSkillGrew": "「{name}」が Lv{level}に あがった！",
+    "unitSkillGrows": "この単元[たんげん]は Lv.{n}に あがるための 条件[じょうけん]だよ",
+    "unitSkillKnown": "おぼえた　Lv{n}",
+    "unitSkillNeeds": "おぼえるための単元[たんげん]",
+    "unitSkillNext": "Lv.{n}に なるための単元[たんげん]",
+    "unitSkillProgress": "{done} / {total}問[もん]"
   },
   "ui": {
     "start": "はじめる",

@@ -15,6 +15,7 @@ import { DexTravelRecord } from './DexTravelRecord';
 import { MenuCategoryIcon } from './MenuCategoryIcon';
 import { MenuListRow, type MenuPick } from './MenuListRow';
 import { RoadmapView } from './RoadmapView';
+import { RoadmapAtlas } from './RoadmapAtlas';
 import './field.css';
 import './menu.css';
 
@@ -357,6 +358,7 @@ export function MenuOverlay({
   }, []);
 
   const pic = e?.art ?? e?.icon ?? e?.getIcon?.();
+  const atlasProgress = tab === 'roadmap' ? roadmapView?.atlas : undefined;
   return (
     <div
       class={home ? 'nq-wmap nq-menu-drawer-layer' : 'nq-wmap'}
@@ -380,27 +382,29 @@ export function MenuOverlay({
             closeDex();
         }}
       >
-        <div class="nq-menu-head">
-          <span class="nq-menu-title">
-            <PixelIcon name="cmd-item" scale={2} />
-            {t('field.menu')}
-          </span>
-          {!home && (
-            <span class="nq-menu-section-title">
-              <PixelIcon name={tabs[tabIdx]?.icon ?? 'star'} scale={1} />
-              <RubyLabel text={tabs[tabIdx]?.label ?? ''} />
+        {(home || !atlasProgress) && (
+          <div class="nq-menu-head">
+            <span class="nq-menu-title">
+              <PixelIcon name="cmd-item" scale={2} />
+              {t('field.menu')}
             </span>
-          )}
-          {home ? (
-            <button type="button" class="nq-back nq-menu-close" onClick={onClose}>
-              × {t('ui.close')}
-            </button>
-          ) : (
-            <button type="button" class="nq-back nq-menu-back" onClick={backToHome}>
-              ← {t('ui.back')}
-            </button>
-          )}
-        </div>
+            {!home && (
+              <span class="nq-menu-section-title">
+                <PixelIcon name={tabs[tabIdx]?.icon ?? 'star'} scale={1} />
+                <RubyLabel text={tabs[tabIdx]?.label ?? ''} />
+              </span>
+            )}
+            {home ? (
+              <button type="button" class="nq-back nq-menu-close" onClick={onClose}>
+                × {t('ui.close')}
+              </button>
+            ) : (
+              <button type="button" class="nq-back nq-menu-back" onClick={backToHome}>
+                ← {t('ui.back')}
+              </button>
+            )}
+          </div>
+        )}
         {home ? (
           <>
             <div class="nq-menu-home" role="group" aria-label={t('field.menu')}>
@@ -438,6 +442,15 @@ export function MenuOverlay({
               </button>
             </div>
           </>
+        ) : atlasProgress ? (
+          <RoadmapAtlas
+            nodes={roadmapView?.nodes ?? roadmap}
+            progress={atlasProgress}
+            developerMode={developerMode}
+            focusKey={focusKey}
+            onClose={backToHome}
+            onUnit={(node) => onRoadmapSelect(node.id)}
+          />
         ) : tab === 'roadmap' ? (
           <RoadmapView
             nodes={roadmapView?.nodes ?? roadmap}

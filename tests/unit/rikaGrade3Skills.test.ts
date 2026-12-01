@@ -1,3 +1,4 @@
+import { completeSkillGates } from './skillUnitFixtures';
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -53,8 +54,9 @@ describe('理科3年の技', () => {
     const game = createNewGame({ name: 'ハル', grade: 3 }, 100);
     const result = { questionId: question.id, score: 1, timeMs: 100, attempts: 1 };
     recordLearningResult(game, question, result, 1, 2, 'battle');
+    expect(game.progress.counters['rika-perfect:' + question.id]).toBe(1);
+    completeSkillGates(game, 'rika', 'sk-rika-g3-sound');
     expect(game.player.skills).toContain('sk-rika-g3-sound');
-    expect(game.progress.counters['rika-training:sk-rika-g3-sound']).toBe(1);
   });
 });
 

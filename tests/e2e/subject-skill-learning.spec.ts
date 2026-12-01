@@ -1,3 +1,8 @@
+import mathQuestions from '../../content/math-roadmap-questions.json' with { type: 'json' };
+import subjectQuestions from '../../content/subject-roadmap-questions.json' with { type: 'json' };
+import mathLevels from '../../content/math-skill-level-units.json' with { type: 'json' };
+import mathUnlock from '../../content/math-skill-prerequisites.json' with { type: 'json' };
+import subjectRules from '../../content/subject-skill-unit-rules.json' with { type: 'json' };
 import { expect, test } from '@playwright/test';
 import { advanceQuestionFeedback } from './helpers/questionReview';
 import { completeNewGameSetup } from './newGame';
@@ -25,12 +30,22 @@ declare global {
 }
 
 const examples = [
-  { subject: 'sansu', grade: 1, question: 'sansu.g1.tokei.0001', skill: 'sk-math-1-09', answer: '7じ' },
+  {
+    subject: 'sansu',
+    grade: 1,
+    question: 'sansu.g1.tokei.0001',
+    skill: 'sk-math-1-09',
+    unlocks: 'sk-math-2-09',
+    expectedLevel: 2,
+    answer: '7じ',
+  },
   {
     subject: 'kokugo',
     grade: 1,
     question: 'kokugo.g1.katakana.0001',
     skill: 'sk-kokugo-1-kana',
+    unlocks: 'sk-kokugo-3-roman',
+    expectedLevel: 3,
     answer: 'バス',
   },
   {
@@ -38,6 +53,8 @@ const examples = [
     grade: 3,
     question: 'eigo.g3.greetings-preferences.0001',
     skill: 'sk-eigo-greeting',
+    unlocks: 'sk-eigo-clock',
+    expectedLevel: 2,
     answer: 'Good morning.',
   },
   {
@@ -45,6 +62,8 @@ const examples = [
     grade: 1,
     question: 'seikatsu.g1.next-grade.0002',
     skill: 'sk-seikatsu-growth',
+    unlocks: 'sk-seikatsu-future',
+    expectedLevel: 2,
     answer: 'れんしゅうして、できることが ふえた',
   },
   {
@@ -52,6 +71,8 @@ const examples = [
     grade: 3,
     question: 'legacy.rika.g3.cur-1503-10.e58ebf4e9b98',
     skill: 'sk-rika-g3-weight',
+    unlocks: 'sk-rika-g4-air-water',
+    expectedLevel: 2,
     answer: 'グラム',
   },
   {
@@ -59,26 +80,53 @@ const examples = [
     grade: 3,
     question: 'legacy.shakai.g3.cur-1403-04.6c7309d0aa1f',
     skill: 'sk-shakai-g3-change',
+    unlocks: 'sk-shakai-g4-heritage',
+    expectedLevel: 2,
     answer: 'そろばん',
   },
 ] as const;
 
+const units: Record<string, string[]> = { ...mathQuestions, ...subjectQuestions };
+const rules: Record<string, { unlock: string[]; levels: string[][] }> = { ...subjectRules };
+for (const [id, levels] of Object.entries(mathLevels)) {
+  rules[id] = { unlock: mathUnlock[id as keyof typeof mathUnlock], levels };
+}
+
 for (const item of examples) {
-  test(`${item.subject}: 問題の正解で技を習得し戦闘で選べる`, async ({ page }) => {
+  test(`${item.subject}: 単元最後の満点で技が育ち、新しい技を習得する`, async ({ page }) => {
     test.setTimeout(120_000);
     await page.goto(`/?debug=battle&grade=${item.grade}&resetSaves=1`);
     await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
     await page.locator('.nq-box').click();
-    await page.evaluate(({ question, skill }) => {
-      const battle = window.__nq.scene.getScene('Battle') as SkillBattle;
-      const entry = battle.bank.get(question);
-      const learned = battle.content.skills.get(skill);
-      if (!entry || !learned) throw new Error(`fixture missing: ${question} / ${skill}`);
-      const subject = battle.bank.subject.bind(battle.bank);
-      battle.bank.subject = (name) => (name === entry.subject ? [entry] : subject(name));
-      battle.gs.player.skills = battle.gs.player.skills.filter((id) => id !== skill);
-      window.__subjectSkillResult = battle.askSkill(learned);
-    }, item);
+    const current = rules[item.skill]!;
+    const unlock = rules[item.unlocks]!.unlock;
+    const stageUnits = current.levels.slice(0, item.expectedLevel - 1).flat();
+    const required = new Set([...current.unlock, ...stageUnits, ...unlock]);
+    const perfect = [...required].flatMap((unit) => units[unit]!).filter((id) => id !== item.question);
+    expect(stageUnits.some((unit) => units[unit]!.includes(item.question))).toBe(true);
+    expect(unlock.some((unit) => units[unit]!.includes(item.question))).toBe(true);
+    await page.evaluate(
+      ({ question, skill, unlocks, expectedLevel, perfect }) => {
+        const battle = window.__nq.scene.getScene('Battle') as SkillBattle;
+        const entry = battle.bank.get(question);
+        const learned = battle.content.skills.get(skill);
+        if (!entry || !learned) throw new Error(`fixture missing: ${question} / ${skill}`);
+        const subject = battle.bank.subject.bind(battle.bank);
+        battle.bank.subject = (name) => (name === entry.subject ? [entry] : subject(name));
+        const counters = battle.gs.progress.counters;
+        const prefix = entry.subject === 'sansu' ? 'addition-perfect:' : entry.subject + '-perfect:';
+        perfect.forEach((id) => {
+          counters[prefix + id] = 1;
+        });
+        const levelPrefix = entry.subject === 'sansu' ? 'math' : entry.subject;
+        counters[levelPrefix + '-level:' + skill] = expectedLevel - 1;
+        battle.gs.player.skills = [
+          ...new Set([...battle.gs.player.skills.filter((id) => id !== unlocks), skill]),
+        ];
+        window.__subjectSkillResult = battle.askSkill(learned);
+      },
+      { ...item, perfect },
+    );
     const correct = page
       .locator('.nq-choice')
       .filter({ has: page.locator('.nq-choice-content').getByText(item.answer, { exact: true }) });
@@ -90,11 +138,11 @@ for (const item of examples) {
       const prefix = subject === 'sansu' ? 'math' : subject;
       return {
         skills: battle.gs.player.skills,
-        count: battle.gs.progress.counters[`${prefix}-training:${skill}`],
+        level: battle.gs.progress.counters[`${prefix}-level:${skill}`],
       };
     }, item);
-    expect(learned.skills).toContain(item.skill);
-    expect(learned.count).toBe(1);
+    expect(learned.skills).toContain(item.unlocks);
+    expect(learned.level).toBe(item.expectedLevel);
     await page.evaluate(({ skill }) => {
       const battle = window.__nq.scene.getScene('Battle') as SkillBattle;
       battle.state.ally.hero.skills = [skill];
@@ -109,16 +157,6 @@ for (const item of examples) {
     await advanceQuestionFeedback(page);
     await expect
       .poll(
-        async () =>
-          page.evaluate(({ skill, subject }) => {
-            const battle = window.__nq.scene.getScene('Battle') as SkillBattle;
-            return battle.gs.progress.counters[`${subject === 'sansu' ? 'math' : subject}-training:${skill}`];
-          }, item),
-        { timeout: 20_000 },
-      )
-      .toBe(2);
-    await expect
-      .poll(
         () =>
           page.evaluate(() => {
             const battle = window.__nq.scene.getScene('Battle') as SkillBattle;
@@ -127,6 +165,14 @@ for (const item of examples) {
         { timeout: 30_000 },
       )
       .toBe(true);
+    const repeated = await page.evaluate(({ skill, subject, unlocks }) => {
+      const game = (window.__nq.scene.getScene('Battle') as SkillBattle).gs;
+      return {
+        level: game.progress.counters[(subject === 'sansu' ? 'math' : subject) + '-level:' + skill],
+        copies: game.player.skills.filter((id) => id === unlocks).length,
+      };
+    }, item);
+    expect(repeated).toEqual({ level: item.expectedLevel, copies: 1 });
   });
 }
 
@@ -141,8 +187,8 @@ test('各教科の習得済み技を編成画面で選んで保存できる', as
     'かなのきらめき',
     'ハローウィンド',
     'せいちょうの ひかり',
-    'おもさくらべ',
-    'くらしのあゆみ',
+    'おもりドン',
+    'くらしのタイムジャンプ',
   ];
   await page.evaluate(
     (ids) => {

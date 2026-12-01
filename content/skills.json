@@ -80,7 +80,7 @@
   },
   {
     "id": "sk-abc-shout",
-    "name": "ABCシャウト",
+    "name": "オーシャンワード",
     "subject": "eigo",
     "gradeRange": [3, 3],
     "unitHint": ["eigo.g3.alphabet-small", "eigo.g3.sea"],
@@ -190,7 +190,7 @@
   },
   {
     "id": "sk-kanji-giri",
-    "name": "かんじぎり",
+    "name": "かんじのふで",
     "subject": "kokugo",
     "gradeRange": [1, 1],
     "unitHint": ["kokugo.g1.kanji"],
@@ -823,10 +823,10 @@
   },
   {
     "id": "sk-math-2-06",
-    "name": "はんぶんカット",
+    "name": "ぶんすうカット",
     "subject": "sansu",
-    "gradeRange": [2, 2],
-    "power": 100,
+    "gradeRange": [2, 3],
+    "power": 150,
     "element": "mizu",
     "mp": 0,
     "gauge": 1,
@@ -975,8 +975,8 @@
     "id": "sk-math-3-03",
     "name": "かけざんハンマー",
     "subject": "sansu",
-    "gradeRange": [3, 3],
-    "power": 155,
+    "gradeRange": [3, 4],
+    "power": 220,
     "element": "mizu",
     "mp": 0,
     "gauge": 2,
@@ -984,22 +984,24 @@
     "effect": "damage",
     "accuracy": 100,
     "attackClass": "science",
-    "questionTags": ["assigned:sk-math-3-03"]
+    "questionTags": ["assigned:sk-math-3-03"],
+    "flavor": "大[おお]きな数[かず]の かけ算[ざん]で こうげき。"
   },
   {
     "id": "sk-math-3-04",
     "name": "そろばんはじき",
     "subject": "sansu",
-    "gradeRange": [3, 3],
-    "power": 125,
+    "gradeRange": [3, 4],
+    "power": 215,
     "element": "mizu",
     "mp": 0,
-    "gauge": 1,
-    "costGauge": 0,
+    "gauge": 2,
+    "costGauge": 50,
     "effect": "damage",
     "accuracy": 100,
     "attackClass": "science",
-    "questionTags": ["assigned:sk-math-3-04"]
+    "questionTags": ["assigned:sk-math-3-04"],
+    "flavor": "そろばんの玉[たま]を使[つか]って 数[かず]を読[よ]み、計算[けいさん]する。"
   },
   {
     "id": "sk-math-3-05",
@@ -1045,21 +1047,6 @@
     "accuracy": 100,
     "attackClass": "science",
     "questionTags": ["assigned:sk-math-3-07"]
-  },
-  {
-    "id": "sk-math-3-08",
-    "name": "ぶんすうカット",
-    "subject": "sansu",
-    "gradeRange": [3, 3],
-    "power": 150,
-    "element": "mizu",
-    "mp": 0,
-    "gauge": 1,
-    "costGauge": 0,
-    "effect": "damage",
-    "accuracy": 100,
-    "attackClass": "science",
-    "questionTags": ["assigned:sk-math-3-08"]
   },
   {
     "id": "sk-math-3-09",
@@ -1108,10 +1095,10 @@
   },
   {
     "id": "sk-math-3-12",
-    "name": "ぼうグラフのもり",
+    "name": "ひょうとグラフ",
     "subject": "sansu",
-    "gradeRange": [3, 3],
-    "power": 100,
+    "gradeRange": [3, 4],
+    "power": 150,
     "element": "mizu",
     "mp": 0,
     "gauge": 1,
@@ -1225,21 +1212,6 @@
     "accuracy": 100,
     "attackClass": "science",
     "questionTags": ["assigned:sk-math-4-06"]
-  },
-  {
-    "id": "sk-math-4-07",
-    "name": "おれせんいなずま",
-    "subject": "sansu",
-    "gradeRange": [4, 4],
-    "power": 150,
-    "element": "mizu",
-    "mp": 0,
-    "gauge": 1,
-    "costGauge": 0,
-    "effect": "damage",
-    "accuracy": 100,
-    "attackClass": "science",
-    "questionTags": ["assigned:sk-math-4-07"]
   },
   {
     "id": "sk-math-4-08",

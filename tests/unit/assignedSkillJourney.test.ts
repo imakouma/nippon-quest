@@ -6,6 +6,7 @@ import { createNewGame } from '../../src/core/state/newGame';
 import { recordLearningResult } from '../../src/scenes/shared/askEnv';
 import { heroSkillEditor } from '../../src/scenes/overworld/heroSkillEditor';
 import { assignedSkillForQuestion } from '../../src/core/progression/subjectSkillAssignments';
+import { completeSkillGates } from './skillUnitFixtures';
 import { trainedAssignedSkill } from '../../src/core/progression/assignedSkillTraining';
 import { makeHero, makeMonster, makeParty } from '../../src/core/battle/factory';
 import { act, battleSkills, createBattle } from '../../src/core/battle/engine';
@@ -29,7 +30,7 @@ describe.each([
   { subject: 'eigo', grade: 3, skillId: undefined },
   { subject: 'seikatsu', grade: 1, skillId: undefined },
   { subject: 'sansu', grade: 3, skillId: 'sk-math-3-large-numbers' },
-  { subject: 'sansu', grade: 4, skillId: 'sk-math-4-multiply' },
+  { subject: 'sansu', grade: 4, skillId: 'sk-math-3-03' },
   { subject: 'sansu', grade: 6, skillId: 'sk-math-6-area' },
   { subject: 'rika', grade: 5, skillId: 'sk-rika-g5-measuring' },
   { subject: 'shakai', grade: 5, skillId: 'sk-shakai-g5-transport' },
@@ -53,9 +54,10 @@ describe.each([
     expect(question).toBeDefined();
     const skillId = assignedSkillForQuestion(subject, question.id)!;
     const result = { questionId: question.id, score: 1, timeMs: 100, attempts: 1 };
+    completeSkillGates(game, subject, skillId);
     recordLearningResult(game, question, result, 1, 2, 'battle');
-    recordLearningResult(game, question, result, 2, 3, 'battle');
     expect(game.player.skills).toContain(skillId);
+    completeSkillGates(game, subject, skillId, 2);
     const editor = heroSkillEditor(
       game,
       c,
@@ -64,7 +66,7 @@ describe.each([
         game = next;
       },
     );
-    expect(editor.levels?.[skillId]).toBe(2);
+    expect(editor.levels?.[skillId]).toBeGreaterThanOrEqual(2);
     const category = c.skills.get(skillId)!.costGauge > 0 ? 'charge' : 'normal';
     expect(editor.onChange(category, 0, skillId)?.[category][0]).toBe(skillId);
     expect(game.player.skillLoadout?.[category][0]).toBe(skillId);

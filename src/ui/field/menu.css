@@ -2100,3 +2100,19 @@
   font-size: 0.58em;
   line-height: 1;
 }
+
+.nq-roadmap-skill {
+  display: grid;
+  gap: 3px;
+  padding: 6px 0;
+  border-bottom: 1px solid #697999;
+}
+
+.nq-roadmap-atlas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  flex: 1;
+  border: 0;
+}

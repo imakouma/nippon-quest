@@ -54,6 +54,7 @@
     "gen:kanji-questions": "tsx scripts/generate-kanji-questions.ts",
     "gen:monster-level-caps": "tsx scripts/set-monster-level-caps.ts",
     "gen:xp": "tsx scripts/gen-xp-table.ts",
+    "gen:roadmap": "tsx scripts/gen-roadmap-questions.ts && tsx scripts/gen-roadmap-atlas.ts",
     "gen:manifest": "tsx scripts/gen-manifest.ts && tsx scripts/gen-asset-catalog.ts",
     "gen:animation-coverage": "tsx scripts/build-animation-coverage.ts",
     "gen:animation-contact-sheet": "tsx scripts/animation-production/contact-sheet.ts",
