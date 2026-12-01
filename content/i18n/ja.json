@@ -1,4 +1,13 @@
 {
+  "roadmapAbility": {
+    "heading": "バトルでの効果[こうか]",
+    "onLearn": "おぼえたとき Lv.{level}",
+    "current": "いまの Lv.{level}",
+    "power": "いりょく",
+    "accuracy": "めいちゅう",
+    "charge": "{subject}のゲージをためる",
+    "spend": "{subject}のゲージを{n}つかう"
+  },
   "additionTrial": {
     "intro": "たしざんぎり Lv.1\n「10までのかず」で おぼえたよ。「たしざん」を クリアして Lv.2に しよう。\nこのたいけんは ぼうけんのセーブに はいりません。",
     "answer": "もんだいを とく",
@@ -372,6 +381,10 @@
     "savedXp": "たまった けいけんち {n}",
     "levelCapReached": "レベルの じょうげん",
     "skillAccuracy": "めいちゅう {n}%",
+    "roadmapAttack": "{element}で こうげき。",
+    "roadmapAttackAdvantage": "{element}の あいてには ダメージが{n}倍[ばい]。",
+    "roadmapAttackSelfEffect": "わざが あたって あいてが たえたら、{chance}%で じぶんの{stat}が{turns}ターン {n}倍[ばい]。",
+    "roadmapAttackTargetEffect": "わざが あたって あいてが たえたら、{chance}%で あいての{stat}が{turns}ターン {n}倍[ばい]。",
     "effectSelfAtkUp": "{n}%で じぶんの こうげきアップ（{turns}ターン）",
     "effectSelfAtkDown": "{n}%で じぶんの こうげきダウン（{turns}ターン）",
     "effectSelfDefUp": "{n}%で じぶんの ぼうぎょアップ（{turns}ターン）",

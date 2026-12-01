@@ -1,13 +1,17 @@
 /** Keep the landscape skill/unit trees in sync with the game's curriculum and reward rules. */
 import { writeFileSync } from 'node:fs';
-import unitDefinitions from '../content/units.json';
+import { readFile } from 'node:fs/promises';
+import ja from '../content/i18n/ja.json';
 import mathQuestions from '../content/math-roadmap-questions.json';
 import subjectQuestions from '../content/subject-roadmap-questions.json';
 import mathUnlocks from '../content/math-skill-prerequisites.json';
 import mathLevels from '../content/math-skill-level-units.json';
 import otherRules from '../content/subject-skill-unit-rules.json';
-import { unitSchema } from '../src/core/content/schemas';
+import { elementMultiplier } from '../src/core/battle/damage';
+import { loadContent } from '../src/core/content/loader';
+import type { Skill } from '../src/core/content/schemas';
 import { canonicalUnitId } from '../src/core/learning/unitAliases';
+import { progressionPrefix, trainedAssignedSkill } from '../src/core/progression/assignedSkillTraining';
 import {
   assignedSkillForQuestion,
   assignedSkillIds,
@@ -15,7 +19,46 @@ import {
 } from '../src/core/progression/subjectSkillAssignments';
 import { createServer } from 'vite';
 import type * as Roadmap from '../src/scenes/overworld/roadmap';
+import { format } from '../src/ui/i18n';
 import { stripRuby } from '../src/ui/ruby';
+
+const content = await loadContent(async (path) =>
+  JSON.parse(await readFile(new URL('../content/' + path, import.meta.url), 'utf8')),
+);
+
+function battleProfile(skill: Skill) {
+  if (skill.effect !== 'damage' || content.settings.subjectGauge.uniqueSkills[skill.subject] === skill.id) {
+    throw new Error('Roadmap battle profile requires a regular attack skill: ' + skill.id);
+  }
+  const text = [format(ja.battle.roadmapAttack, { element: ja.elements[skill.element] })];
+  for (const target of content.elements.elements) {
+    const n = elementMultiplier(skill.element, target, content.elements);
+    if (n > 1) text.push(format(ja.battle.roadmapAttackAdvantage, { element: ja.elements[target], n }));
+  }
+  const extra = skill.additionalEffect;
+  if (extra) {
+    text.push(
+      format(
+        extra.target === 'self' ? ja.battle.roadmapAttackSelfEffect : ja.battle.roadmapAttackTargetEffect,
+        {
+          stat: extra.stat === 'atk' ? ja.field.statAtk : ja.field.statDef,
+          turns: extra.turns,
+          chance: extra.chance,
+          n: extra.multiplier,
+        },
+      ),
+    );
+  }
+  const profiles = [1, 2, 3, 4].map((level) =>
+    trainedAssignedSkill(skill, { [progressionPrefix(skill.subject) + '-level:' + skill.id]: level }),
+  );
+  return {
+    effect: stripRuby(text.join(' ')),
+    costGauge: skill.costGauge,
+    power: profiles.map((p) => p.power),
+    accuracy: profiles.map((p) => p.accuracy ?? 100),
+  };
+}
 
 const labels = {
   sansu: '算数',
@@ -40,7 +83,7 @@ const { buildGameRoadmapNodes } = (await vite
   .ssrLoadModule('/src/scenes/overworld/roadmap.ts')
   .finally(() => vite.close())) as typeof Roadmap;
 const nodes = buildGameRoadmapNodes({
-  units: unitSchema.array().parse(unitDefinitions),
+  units: content.units.values(),
   mastery: {},
   playerGrade: 6,
   challengeHigher: true,
@@ -94,13 +137,21 @@ const atlas = Object.fromEntries(
           grade: s.gradeRange[0],
           requires: rule.unlock,
           levels: rule.levels,
+          battle: battleProfile(content.skills.get(s.id)!),
         };
       });
     if (tracked.size !== skills.length) throw new Error('Skill missing from ' + subject);
     return [subject, { subject, label: labels[subject], units, weights, skills, ids }];
   }),
 );
+const abilityLabels = Object.fromEntries(
+  Object.entries(ja.roadmapAbility).map(([key, value]) => [key, stripRuby(value)]),
+);
 writeFileSync(
   new URL('../public/learning-atlas/atlas-subject-data.js', import.meta.url),
-  'window.atlasSubjects=' + JSON.stringify(atlas) + ';\n',
+  'window.atlasSubjects=' +
+    JSON.stringify(atlas) +
+    ';\nwindow.atlasAbilityLabels=' +
+    JSON.stringify(abilityLabels) +
+    ';\n',
 );

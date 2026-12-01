@@ -32,6 +32,9 @@ test('横画面の国語の技マップが自分の進捗を表示し、必要�
   await page.locator('.nq-roadmap-subject[data-subject="kokugo"]').tap();
   await page.locator('.nq-roadmap-atlas-open').tap();
   const atlas = page.frameLocator('.nq-roadmap-atlas');
+  await atlas.locator('.sa-focus').tap();
+  await expect(atlas.locator('aside .skill-ability')).toContainText('バトルでの効果');
+  await page.screenshot({ path: info.outputPath('kokugo-skill-effect-landscape.png') });
   await atlas.locator('#units').tap();
   const hiragana = atlas.locator(`.ua-unit[data-unit="${unit}"]`);
   await expect(hiragana).toContainText(`1 / ${ids.length}`);
@@ -40,6 +43,59 @@ test('横画面の国語の技マップが自分の進捗を表示し、必要�
   await page.screenshot({ path: info.outputPath('kokugo-roadmap-landscape.png') });
   await atlas.getByRole('button', { name: 'この単元へ' }).tap();
   await expect(page.locator('.nq-roadmap-selection-name')).toContainText('ひらがな');
+});
+
+test('技のバトル効果を習得前とレベルアップ後で見分け、必要な単元に移れる', async ({ page }, info) => {
+  test.setTimeout(120_000);
+  const screen = page.viewportSize()!;
+  await page.setViewportSize({ width: screen.height, height: screen.width });
+  await page.goto('/learning-atlas/math-atlas.html?skill=sk-tashizan-giri');
+  const panel = page.locator('aside');
+  const ability = panel.locator('.skill-ability');
+  await expect(panel.getByRole('heading', { name: 'たしざんぎり' })).toBeVisible();
+  await expect(ability).toContainText(/いまの\s*Lv\.1/);
+  await expect(ability).toContainText(/いりょく\s*31/);
+  await expect(ability).toContainText(/めいちゅう\s*88%/);
+  await expect(ability.locator('.ability-effect')).toContainText(/ミズ.*ヒノ.*2倍/);
+  await expect(ability).toContainText('算数のゲージをためる');
+  const fitsPanel = () =>
+    ability.evaluate((box) => {
+      const aside = box.closest('aside')!;
+      const limit = aside.getBoundingClientRect();
+      const content = box.getBoundingClientRect();
+      return (
+        content.top >= limit.top - 1 &&
+        content.bottom <= limit.bottom + 1 &&
+        aside.scrollWidth <= aside.clientWidth + 1
+      );
+    });
+  expect(await fitsPanel()).toBe(true);
+
+  await panel.getByRole('button', { name: 'Lv.1', exact: true }).tap();
+  await expect(panel.locator('.stage-detail')).toContainText('10までのかず');
+  await panel.getByRole('button', { name: 'Lv.2', exact: true }).tap();
+  await panel.locator('.growth-unit[data-unit="sansu.g1.tashizan"]').tap();
+  await panel.getByRole('button', { name: '最後の1問を満点にした例' }).tap();
+  await page.locator('#skills').tap();
+  await page.locator('[data-skill-id="sk-tashizan-giri"]').tap();
+  await expect(ability).toContainText(/いまの\s*Lv\.2/);
+  await expect(ability).toContainText(/いりょく\s*34/);
+  await expect(ability).toContainText(/めいちゅう\s*92%/);
+  await page.screenshot({ path: info.outputPath('learned-skill-effect.png') });
+
+  await panel.getByRole('button', { name: '詳細を閉じる' }).tap();
+  await page.getByRole('combobox', { name: '技の学年' }).selectOption('1');
+  await page.locator('[data-skill-id="sk-math-1-08"]').tap();
+  await expect(panel.getByRole('heading', { name: 'プラスマイナスダンス' })).toBeVisible();
+  await expect(ability).toContainText(/おぼえたとき\s*Lv\.1/);
+  await expect(ability).toContainText(/いりょく\s*27/);
+  await expect(ability).toContainText(/めいちゅう\s*88%/);
+  await expect(ability).toContainText('算数のゲージを50つかう');
+  expect(await fitsPanel()).toBe(true);
+  await page.screenshot({ path: info.outputPath('unlearned-skill-effect.png') });
+  await panel.locator('.requirement-left').first().tap();
+  await expect(page.locator('#units')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.ua-needed.ua-selected')).toBeVisible();
 });
 
 test('スマホのタイトルでセーブ枠をタップして戻れる', async ({ page }, testInfo) => {
