@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import { FIELD_ELEVATION_DATA_KEY, projectedWorldY } from '../../core/world/terrainElevation';
 import { findMichiruRoute } from './michiruRoute';
+import { walkFrame, type Dir } from '../../rendering/characters';
 
 export function targetInView(
   target: [number, number] | undefined,
@@ -75,6 +76,11 @@ export class MichiruGuidanceController {
         this.returning = false;
         return false;
       }
+      const dx = playerTile[0] - this.tile![0];
+      const dy = playerTile[1] - this.tile![1];
+      const facing: Dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down';
+      const wing = Math.floor(time / 100) % 4;
+      sprite.setFrame(walkFrame(facing, wing === 3 ? 1 : (wing as 0 | 1 | 2)));
       return true;
     }
     const elevation = this.elevationAt(...next);
@@ -82,7 +88,12 @@ export class MichiruGuidanceController {
     const y = projectedWorldY(next[1] * 16 + 8, elevation) - 14 + Math.sin(time / 180) * 2;
     const distance = Math.hypot(sprite.x - x, sprite.y - y);
     const amount = distance ? Math.min(1, (delta * 0.13) / distance) : 1;
-    sprite.setPosition(sprite.x + (x - sprite.x) * amount, sprite.y + (y - sprite.y) * amount);
+    const dx = x - sprite.x;
+    const dy = y - sprite.y;
+    sprite.setPosition(sprite.x + dx * amount, sprite.y + dy * amount);
+    const facing: Dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down';
+    const wing = Math.floor(time / 100) % 4;
+    sprite.setFrame(walkFrame(facing, wing === 3 ? 1 : (wing as 0 | 1 | 2)));
     sprite.setData(FIELD_ELEVATION_DATA_KEY, elevation);
     sprite.setDepth(y + 15);
     if (amount >= 1) {
