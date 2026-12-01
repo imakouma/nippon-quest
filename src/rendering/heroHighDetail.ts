@@ -114,6 +114,34 @@ function paintFrontIrises(
   }
 }
 
+export const HERO_FACE_SHAPES = 3;
+
+function shapeFrontJaw(data: ImageData, original: Uint8ClampedArray, shape: number): void {
+  const { data: pixels, width } = data;
+  for (let y = 79; y <= 84; y++) {
+    const row = y * width * 4;
+    const isSkin = (x: number) => {
+      const [r, g, b, a] = original.subarray(row + x * 4, row + x * 4 + 4);
+      return a! >= 128 && r! >= 140 && r! > g! + 15 && g! > b! + 17;
+    };
+    let left = 32;
+    let right = 64;
+    while (left <= right && !isSkin(left)) left++;
+    while (right >= left && !isSkin(right)) right--;
+    if (right - left < 6) continue;
+    const copy = pixels.slice(row, row + width * 4);
+    const shift = shape === 1 ? 2 : -2;
+    pixels.set(copy.subarray((left - 1) * 4, (left + 3) * 4), row + (left - 1 - shift) * 4);
+    pixels.set(copy.subarray((right - 2) * 4, (right + 2) * 4), row + (right - 2 + shift) * 4);
+    if (shift < 0) {
+      for (const x of [left - 1, left, right, right + 1]) {
+        const neighbor = x <= left ? left - 2 : right + 2;
+        pixels.set(copy.subarray(neighbor * 4, neighbor * 4 + 4), row + x * 4);
+      }
+    }
+  }
+}
+
 function tint(data: ImageData, look: Look): void {
   const targets = [look.hair, look.skin, look.top].map((hex) =>
     [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16)),
@@ -203,9 +231,13 @@ export function heroDetailSheet(look: Look, battle = false): HTMLCanvasElement {
         );
       }
       const pixels = frameCtx.getImageData(0, 0, HERO_DETAIL_W, HERO_DETAIL_H);
-      const original = !battle && i < 3 && (look.eyes || look.eyeColor) ? pixels.data.slice() : undefined;
+      const original =
+        !battle && i < 3 && (look.eyes || look.eyeColor || look.faceShape) ? pixels.data.slice() : undefined;
       tint(pixels, look);
-      if (original) paintFrontIrises(pixels, original, look, styleSource ? styleIndex + 1 : 0, i);
+      if (original) {
+        paintFrontIrises(pixels, original, look, styleSource ? styleIndex + 1 : 0, i);
+        if (look.faceShape) shapeFrontJaw(pixels, original, look.faceShape);
+      }
       frameCtx.putImageData(pixels, 0, 0);
     }
     const appearanceGrid = sources ? ((i < 3 ? frontFrames?.[i] : undefined) ?? unequipped[i]!) : grid;

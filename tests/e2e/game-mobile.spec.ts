@@ -422,16 +422,27 @@ test('スマホのタイトルでセーブ枠をタップして戻れる', async
   const setup = page.getByRole('dialog', { name: 'たびの じゅんび' });
   await expect(setup.getByRole('combobox')).toHaveCount(0);
   const avatar = setup.getByRole('img', { name: 'しゅじんこうの みため' });
-  await expect(avatar).toHaveCSS('height', '192px');
-  for (const label of ['かみ 2', 'かみがた 2', 'め 2']) {
+  await expect(avatar).toHaveCSS('height', '288px');
+  for (const label of ['かみ 2', 'かみがた 2']) {
     const option = setup.getByRole('button', { name: label, exact: true });
     await option.tap();
     await expect(option).toHaveAttribute('aria-pressed', 'true');
   }
-  const colors = setup.locator('.nq-eye-colors button');
+  const next = setup.getByRole('button', { name: 'つぎへ' });
+  await next.tap();
+  await setup.getByRole('button', { name: 'めの かたち 2', exact: true }).tap();
+  const colors = setup.locator('.nq-step-colors button');
   await expect(colors).toHaveCount(8);
   await colors.last().tap();
   await expect(colors.last()).toHaveAttribute('aria-pressed', 'true');
+  await next.tap();
+  const faces = setup.locator('.nq-step-shapes button');
+  await expect(faces).toHaveCount(3);
+  const before = await avatar.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  await faces.nth(1).tap();
+  await expect
+    .poll(() => avatar.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL()))
+    .not.toBe(before);
   const fits = await setup.evaluate((element) => element.scrollHeight <= element.clientHeight + 1);
   expect(fits).toBe(true);
   await expect(setup.getByRole('button', { name: 'はじめる' })).toBeInViewport();
