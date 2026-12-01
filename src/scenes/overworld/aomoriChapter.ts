@@ -1,3 +1,4 @@
+import type Phaser from 'phaser';
 import { t } from '../../ui/i18n';
 import script from '../../../content/story/aomori-field-story.json';
 import { rewardAreaBoss, markDone } from '../../core/progression/eventReward';
@@ -21,6 +22,7 @@ export interface AomoriStoryField {
   setGame(game: GameState): void;
   talk(lines: DialogueLine[]): Promise<void>;
   choose(lines: DialogueLine[], choices: string[]): Promise<number>;
+  night?(lines: DialogueLine[]): Promise<void>;
 }
 
 export function aomoriStoryActive(game: GameState | undefined): game is GameState {
@@ -155,7 +157,9 @@ export async function visitAomoriStoryPlace(
         game.progress.areaSigns.includes('aomori')
       )
         return;
-      await field.talk(beats(chapter.after));
+      const [festival, morning] = chapter.after;
+      if (festival) await (field.night ?? field.talk)(beats([festival]));
+      if (morning) await field.talk(beats([morning]));
       const current = field.gs();
       if (current) field.setGame(rewardAreaBoss(current, 'aomori').state);
       return;
@@ -188,4 +192,20 @@ export async function visitAomoriStoryPlace(
 
 export function aomoriFestivalBattle(level: number): BattleSceneData {
   return { enemyId: 'aomori-midboss-nebuta-taisho', level, zone: 'field', isBoss: true };
+}
+
+/** The festival is at night. Tint the map during those lines and return to daylight for the farewell. */
+export async function presentAomoriFestivalNight(
+  scene: Phaser.Scene,
+  show: () => Promise<void>,
+): Promise<void> {
+  const view = scene.cameras.main.worldView;
+  const darkness = scene.add
+    .rectangle(view.centerX, view.centerY, view.width + 32, view.height + 32, 0x151c54, 0.62)
+    .setDepth(Number.MAX_SAFE_INTEGER);
+  try {
+    await show();
+  } finally {
+    darkness.destroy();
+  }
 }
