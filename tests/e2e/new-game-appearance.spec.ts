@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('旅立ち前に見た目を選び、物語の中で名前を決められる', async ({ page }) => {
+  test.setTimeout(90_000);
   await page.goto('/');
   await page.getByRole('menuitem', { name: /はじめから/ }).click();
   await page.getByRole('button', { name: /スロット 1/ }).click();

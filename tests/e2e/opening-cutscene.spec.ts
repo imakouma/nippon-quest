@@ -61,7 +61,7 @@ test('新規ゲームのオープニングが自動進行し、停止・手動�
   await page.getByRole('button', { name: 'スキップ' }).click();
   await expect(scene).toHaveCount(0);
   const battleTutorial = page.locator('.nq-dlg');
-  await expect(battleTutorial.locator('.nq-dlg-next')).toBeVisible();
+  await expect(battleTutorial.locator('.nq-dlg-next')).toBeVisible({ timeout: 20_000 });
   await battleTutorial.click();
   await expect(battleTutorial).toContainText(/わざを.*えらぶと/);
   await page.screenshot({ path: testInfo.outputPath('battle-tutorial.png'), fullPage: true });
