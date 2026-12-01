@@ -229,9 +229,12 @@ test('長い技名でも技一覧の右枠がスクロール領域に収まる',
   const grid = page.locator('#nq-battle-skills');
   await expect(grid).toBeVisible();
   // 長い技名が同じ列の全ボタンを押し広げる回帰を検証する。
-  await grid.locator('.nq-opt-name').last().evaluate((name) => {
-    name.textContent = 'おうちの てだすけ みんなで おてつだい';
-  });
+  await grid
+    .locator('.nq-opt-name')
+    .last()
+    .evaluate((name) => {
+      name.textContent = 'おうちの てだすけ みんなで おてつだい';
+    });
   const bounds = await grid.evaluate((list) => ({
     overflow: list.scrollWidth - list.clientWidth,
     clipped: Array.from(list.querySelectorAll('[data-skill]')).some(
