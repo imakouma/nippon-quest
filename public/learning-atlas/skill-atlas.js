@@ -1,4 +1,4 @@
-/* Each link goes from a skill trained by a question to a skill whose gate includes that question's unit. */
+/* Skill links share a unit with the upper skill's learning conditions. */
 (() => {
   const css = document.createElement('style');
   css.textContent = `
@@ -22,7 +22,7 @@
 .sa-level-soon{background:#ffe7a3;color:#513805;padding:0 5px;border-radius:4px;font-size:11px;font-weight:800}
 .sa-label::before{content:"";display:inline-block;width:.85em;height:.85em;margin-right:.45em;border-radius:3px;background:#235a49;vertical-align:-.05em}
 .sa-grade{position:absolute;font-weight:900;color:#526957;font-size:12px;border-radius:10px;background:#eef1dd;padding:2px 8px}
-.sa-key{margin:0;padding:3px 10px;background:#f7f6e9;font:600 11px/1.2 system-ui,sans-serif;color:#5d685b;display:flex;align-items:center;gap:5px}.sa-line{width:17px;border-top:2px solid #71917f;display:inline-block}
+.sa-key{margin:0;padding:3px 10px;background:#f7f6e9;font:600 11px/1.2 system-ui,sans-serif;color:#5d685b;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}.sa-key span{display:inline-flex;align-items:center;gap:4px}.sa-key span::before{content:"";width:17px;border-top:2px solid #71917f}.sa-key .sa-question-key::before{border-top-style:dashed}
 .sa button:focus-visible{outline:3px solid #b77a29;outline-offset:2px}
 `;
   document.head.append(css);
@@ -384,7 +384,13 @@
       for (const lo of up.parents) {
         const first = boxes.get(up),
           last = boxes.get(lo),
-          edge = { up, lo, points: [], segments: [] };
+          edge = {
+            up,
+            lo,
+            kind: up.questionParents.has(lo) ? 'question' : 'growth',
+            points: [],
+            segments: [],
+          };
         let prev = first;
         for (let r = first.r + 1; r <= last.r; r++) {
           const next = r === last.r ? last : slot(r),
@@ -409,14 +415,66 @@
       }
       for (const s of row) s.x -= (x - 16) / 2;
     }
+    const gaps = layers.map(() => []);
+    for (const segment of segments) gaps[segment.a.r].push(segment);
+    const maxLayerWidth = Math.max(...layers.map((row) => row.reduce((sum, slot) => sum + slot.w + 16, 0)));
+    // Each virtual inversion outweighs the total possible span of every segment.
+    const crossingCost = 1 + segments.length * maxLayerWidth;
+    function gapScore(gap = []) {
+      let score = 0;
+      for (let i = 0; i < gap.length; i++) {
+        const left = gap[i];
+        score += Math.abs(left.a.x - left.b.x);
+        for (let j = i + 1; j < gap.length; j++) {
+          const right = gap[j];
+          if ((left.a.x - right.a.x) * (left.b.x - right.b.x) < 0) score += crossingCost;
+        }
+      }
+      return score;
+    }
+    function totalScore() {
+      return gaps.reduce((score, gap) => score + gapScore(gap), 0);
+    }
     layers.forEach(pack);
+    let bestScore = totalScore();
+    let bestOrder = layers.map((row) => row.slice());
     for (let pass = 0; pass < 8; pass++) {
       const down = pass % 2 === 0;
       for (const row of down ? layers : layers.slice().reverse()) {
         row.sort((a, b) => center(a, down) - center(b, down));
         pack(row);
       }
+      const score = totalScore();
+      if (score < bestScore) {
+        bestScore = score;
+        bestOrder = layers.map((row) => row.slice());
+      }
     }
+    layers.splice(0, layers.length, ...bestOrder);
+    layers.forEach(pack);
+    function swapNeighbors(row, i) {
+      [row[i - 1], row[i]] = [row[i], row[i - 1]];
+      pack(row);
+    }
+    // A swap affects only the two neighboring gaps. Keep strict improvements.
+    let improved;
+    do {
+      improved = false;
+      for (let r = 0; r < layers.length; r++) {
+        const row = layers[r];
+        let score = gapScore(gaps[r - 1]) + gapScore(gaps[r]);
+        for (let i = 1; i < row.length; i++) {
+          swapNeighbors(row, i);
+          const candidateScore = gapScore(gaps[r - 1]) + gapScore(gaps[r]);
+          if (candidateScore < score) {
+            improved = true;
+            score = candidateScore;
+          } else {
+            swapNeighbors(row, i);
+          }
+        }
+      }
+    } while (improved);
     // Position ports by horizontal neighbor order, independently on each card side.
     for (const row of layers)
       for (const s of row) {
@@ -475,8 +533,16 @@
       view = el('div', 'sa-scroll'),
       key = el('div', 'sa-key');
     root.append(bar, view, key);
-    key.innerHTML =
-      '<span class="sa-line"></span>線は、下の技にちなんだ問題が出る単元と、上の技をおぼえる条件のつながり';
+    const labels = window.atlasAbilityLabels;
+    key.textContent = labels.linkUnit;
+    const growthKey = el('span', 'sa-growth-key');
+    growthKey.textContent = labels.linkGrowth;
+    key.append(growthKey);
+    if (D.links.some((link) => link.kind === 'question')) {
+      const questionKey = el('span', 'sa-question-key');
+      questionKey.textContent = labels.linkQuestion;
+      key.append(questionKey);
+    }
     const solved = options.solved || (() => 0);
     const have = options.owns || ((s) => s.requires.every((u) => solved(u) >= D.units[u].count));
     const list = D.skills.map((skill, i) => ({
@@ -485,39 +551,17 @@
       grade: skill.grade,
       parents: [],
       children: [],
+      questionParents: new Set(),
       owned: have(skill),
     }));
-    const trace = (u, set) => {
-      if (set.has(u) || !D.units[u]) return;
-      set.add(u);
-      D.units[u].before.forEach((p) => trace(p, set));
-    };
-    list.forEach((item) => {
-      item.gates = new Set();
-      item.skill.requires.forEach((u) => trace(u, item.gates));
-    });
-    list.forEach((upper) => {
-      const points = new Map();
-      upper.skill.requires.forEach((u) => {
-        const weights = D.weights[u] || {};
-        const hits = list
-          .filter(
-            (lower) =>
-              lower !== upper &&
-              weights[lower.skill.id] > 0 &&
-              lower.gates.size < upper.gates.size &&
-              [...lower.gates].every((g) => upper.gates.has(g)),
-          )
-          .map((lower) => ({ lower, n: weights[lower.skill.id] }))
-          .sort((a, b) => b.n - a.n);
-        if (hits.length) {
-          const { lower, n } = hits[0];
-          points.set(lower, (points.get(lower) || 0) + n);
-        }
-      });
-      upper.parents = [...points].sort((a, b) => b[1] - a[1]).map(([p]) => p);
-      upper.parents.forEach((p) => p.children.push(upper));
-    });
+    const byId = new Map(list.map((item) => [item.skill.id, item]));
+    for (const { from, to, kind } of D.links) {
+      const lower = byId.get(from),
+        upper = byId.get(to);
+      upper.parents.push(lower);
+      lower.children.push(upper);
+      if (kind === 'question') upper.questionParents.add(lower);
+    }
     const graph = layoutSkills(list);
     let focus = list.find((s) => s.skill === options.lastSkillObject) || list[0];
     let mode = 'near',
@@ -698,7 +742,7 @@
       area.style.height = areaH + 'px';
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       area.append(svg);
-      const strokes = edges.map(({ up, lo, points }) => {
+      const strokes = edges.map(({ up, lo, kind, points }) => {
         const d = points.map(([x, y], i) => (i ? 'L' : 'M') + (x - originX) + ' ' + (y - originY)).join(' ');
         const path = document.createElementNS(svg.namespaceURI, 'path');
         path.setAttribute('d', d);
@@ -708,6 +752,8 @@
         line.setAttribute('data-from', lo.skill.id);
         line.setAttribute('data-to', up.skill.id);
         line.setAttribute('data-route', JSON.stringify(points));
+        line.setAttribute('data-kind', kind);
+        if (kind === 'question') line.setAttribute('stroke-dasharray', '7 5');
         return { up, lo, halo: path, line };
       });
       function markFocusLinks() {
@@ -802,6 +848,16 @@
           ? min
           : Math.max(0.82, neighborhoodScale);
       const initial = mode === 'near' ? mid : { x: areaW / 2, y: areaH / 2 };
+      if (mode === 'near' && !previous && pos.has(focus)) {
+        // A wide branch may not fit at a readable scale. Keep the selected card fully in view.
+        const selected = pos.get(focus);
+        const marginX = Math.max(0, (width / startScale - w) / 2 - 6);
+        const marginY = Math.max(0, (height / startScale - h) / 2 - 6);
+        const x = selected.x + w / 2;
+        const y = selected.y + h / 2;
+        initial.x = Math.max(x - marginX, Math.min(x + marginX, initial.x));
+        initial.y = Math.max(y - marginY, Math.min(y + marginY, initial.y));
+      }
       scale(startScale, width / 2, height / 2, previous?.center || initial);
     }
     const observer = new ResizeObserver(() => {

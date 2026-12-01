@@ -49,7 +49,7 @@
   },
   {
     "id": "sk-shakai-g3-town",
-    "name": "まちのたんけん",
+    "name": "まちなみダッシュ",
     "subject": "shakai",
     "gradeRange": [
       3,
@@ -73,7 +73,7 @@
   },
   {
     "id": "sk-shakai-g3-work",
-    "name": "しごとのつながり",
+    "name": "しごとリレー",
     "subject": "shakai",
     "gradeRange": [
       3,
@@ -128,7 +128,7 @@
   },
   {
     "id": "sk-shakai-g3-change",
-    "name": "くらしのあゆみ",
+    "name": "くらしのタイムジャンプ",
     "subject": "shakai",
     "gradeRange": [
       3,
@@ -152,7 +152,7 @@
   },
   {
     "id": "sk-shakai-g4-region",
-    "name": "けんとちず",
+    "name": "けんさがしレーダー",
     "subject": "shakai",
     "gradeRange": [
       4,
@@ -177,7 +177,7 @@
   },
   {
     "id": "sk-shakai-g4-utilities",
-    "name": "みずとでんき",
+    "name": "みずでんきリレー",
     "subject": "shakai",
     "gradeRange": [
       4,
@@ -201,7 +201,7 @@
   },
   {
     "id": "sk-shakai-g4-waste",
-    "name": "ごみとリサイクル",
+    "name": "リサイクルスピン",
     "subject": "shakai",
     "gradeRange": [
       4,
@@ -225,7 +225,7 @@
   },
   {
     "id": "sk-shakai-g4-disaster",
-    "name": "さいがいとそなえ",
+    "name": "そなえシグナル",
     "subject": "shakai",
     "gradeRange": [
       4,
@@ -249,7 +249,7 @@
   },
   {
     "id": "sk-shakai-g4-heritage",
-    "name": "つたわるぶんか",
+    "name": "ぶんかのバトン",
     "subject": "shakai",
     "gradeRange": [
       4,
@@ -273,7 +273,7 @@
   },
   {
     "id": "sk-shakai-g4-waterworks",
-    "name": "まちをひらく",
+    "name": "すいろひらき",
     "subject": "shakai",
     "gradeRange": [
       4,
@@ -297,7 +297,7 @@
   },
   {
     "id": "sk-shakai-g4-nature",
-    "name": "しぜんをまもる",
+    "name": "しぜんガード",
     "subject": "shakai",
     "gradeRange": [
       4,
@@ -321,7 +321,7 @@
   },
   {
     "id": "sk-shakai-g4-international",
-    "name": "せかいとのつながり",
+    "name": "せかいのかけはし",
     "subject": "shakai",
     "gradeRange": [
       4,
@@ -345,7 +345,7 @@
   },
   {
     "id": "sk-shakai-g4-industry",
-    "name": "ちいきのさんぎょう",
+    "name": "とくさんブレード",
     "subject": "shakai",
     "gradeRange": [
       4,
@@ -369,7 +369,7 @@
   },
   {
     "id": "sk-shakai-g4-community",
-    "name": "まちづくり",
+    "name": "まちづくりハンマー",
     "subject": "shakai",
     "gradeRange": [
       4,
@@ -393,7 +393,7 @@
   },
   {
     "id": "sk-shakai-g5-world",
-    "name": "にほんとせかい",
+    "name": "せかいちずジャンプ",
     "subject": "shakai",
     "gradeRange": [
       5,
@@ -417,7 +417,7 @@
   },
   {
     "id": "sk-shakai-g5-land",
-    "name": "にほんのこくど",
+    "name": "にほんれっとうスキャン",
     "subject": "shakai",
     "gradeRange": [
       5,
@@ -441,7 +441,7 @@
   },
   {
     "id": "sk-shakai-g5-region",
-    "name": "ちいきのくらし",
+    "name": "くらしのくふうワープ",
     "subject": "shakai",
     "gradeRange": [
       5,
@@ -465,7 +465,7 @@
   },
   {
     "id": "sk-shakai-g5-agriculture",
-    "name": "のうぎょうのくふう",
+    "name": "たんぼウェーブ",
     "subject": "shakai",
     "gradeRange": [
       5,
@@ -489,7 +489,7 @@
   },
   {
     "id": "sk-shakai-g5-food",
-    "name": "しょくりょうとさんぎょう",
+    "name": "しょくりょうリレー",
     "subject": "shakai",
     "gradeRange": [
       5,
@@ -514,7 +514,7 @@
   },
   {
     "id": "sk-shakai-g5-industry",
-    "name": "こうぎょうとぼうえき",
+    "name": "ぼうえきシップ",
     "subject": "shakai",
     "gradeRange": [
       5,
@@ -538,7 +538,7 @@
   },
   {
     "id": "sk-shakai-g5-information",
-    "name": "じょうほうしゃかい",
+    "name": "じょうほうアンテナ",
     "subject": "shakai",
     "gradeRange": [
       5,
@@ -562,7 +562,7 @@
   },
   {
     "id": "sk-shakai-g5-environment",
-    "name": "しぜんとかんきょう",
+    "name": "しぜんリカバー",
     "subject": "shakai",
     "gradeRange": [
       5,
@@ -586,7 +586,7 @@
   },
   {
     "id": "sk-shakai-g6-constitution",
-    "name": "けんぽうとくらし",
+    "name": "けんぽうのたて",
     "subject": "shakai",
     "gradeRange": [
       6,
@@ -610,7 +610,7 @@
   },
   {
     "id": "sk-shakai-g6-government",
-    "name": "せいじのしくみ",
+    "name": "ぎかいコール",
     "subject": "shakai",
     "gradeRange": [
       6,
@@ -634,7 +634,7 @@
   },
   {
     "id": "sk-shakai-g6-ancient",
-    "name": "こだいのくに",
+    "name": "こだいのつちけむり",
     "subject": "shakai",
     "gradeRange": [
       6,
@@ -658,7 +658,7 @@
   },
   {
     "id": "sk-shakai-g6-nara-heian",
-    "name": "あすかからへいあん",
+    "name": "みやこのまい",
     "subject": "shakai",
     "gradeRange": [
       6,
@@ -682,7 +682,7 @@
   },
   {
     "id": "sk-shakai-g6-kamakura",
-    "name": "かまくらのじだい",
+    "name": "かまくらのや",
     "subject": "shakai",
     "gradeRange": [
       6,
@@ -706,7 +706,7 @@
   },
   {
     "id": "sk-shakai-g6-sengoku",
-    "name": "せんごくのせかい",
+    "name": "せんごくのはた",
     "subject": "shakai",
     "gradeRange": [
       6,
@@ -730,7 +730,7 @@
   },
   {
     "id": "sk-shakai-g6-edo",
-    "name": "えどのじだい",
+    "name": "えどのかいどう",
     "subject": "shakai",
     "gradeRange": [
       6,
@@ -754,7 +754,7 @@
   },
   {
     "id": "sk-shakai-g6-meiji",
-    "name": "えどのおわりとめいじ",
+    "name": "めいじのあけぼの",
     "subject": "shakai",
     "gradeRange": [
       6,
@@ -778,7 +778,7 @@
   },
   {
     "id": "sk-shakai-g6-modern",
-    "name": "きんだいのあゆみ",
+    "name": "きんだいスチーム",
     "subject": "shakai",
     "gradeRange": [
       6,
@@ -802,7 +802,7 @@
   },
   {
     "id": "sk-shakai-g6-war",
-    "name": "せんそうとへいわ",
+    "name": "へいわのともしび",
     "subject": "shakai",
     "gradeRange": [
       6,
@@ -826,7 +826,7 @@
   },
   {
     "id": "sk-shakai-g6-postwar",
-    "name": "せんそうとそのご",
+    "name": "ふっこうのバトン",
     "subject": "shakai",
     "gradeRange": [
       6,
@@ -850,7 +850,7 @@
   },
   {
     "id": "sk-shakai-g6-world",
-    "name": "せかいとわたしたち",
+    "name": "せかいのわ",
     "subject": "shakai",
     "gradeRange": [
       6,
@@ -874,7 +874,7 @@
   },
   {
     "id": "sk-shakai-g5-transport",
-    "name": "こうつうとゆそう",
+    "name": "のりものリレー",
     "subject": "shakai",
     "gradeRange": [
       5,

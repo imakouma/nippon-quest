@@ -2116,15 +2116,3 @@
   flex: 1;
   border: 0;
 }
-.nq-roadmap-atlas-open {
-  min-height: 44px;
-  flex: none;
-  margin-left: auto;
-  padding: 3px 8px;
-}
-.nq-roadmap-subjects:has(.nq-roadmap-atlas-open) {
-  overflow-x: auto;
-}
-.nq-roadmap-atlas-open + .nq-roadmap-score {
-  margin-left: 0;
-}
