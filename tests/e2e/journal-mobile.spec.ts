@@ -19,9 +19,12 @@ test('手帳の目標と達成済みをスマホ横画面で切り替えられ�
     };
     scene.registry.get('game').progress.missions['aomori-ms-01'] = { status: 'accepted', progress: 0 };
   });
-  await page.getByRole('button', { name: '青森県の ちずを ひらく' }).tap();
+  await page.getByRole('button', { name: /てちょうを ひらく/ }).tap();
   const dialog = page.getByRole('dialog', { name: '青森県の ちず' });
-  await dialog.getByRole('button', { name: 'てちょう', exact: true }).tap();
+  await expect(dialog.getByRole('button', { name: 'てちょう', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   const goal = dialog.locator('.nq-journal-goal').first();
   await expect(goal).toBeVisible();
   await goal.tap();
@@ -48,4 +51,10 @@ test('手帳の目標と達成済みをスマホ横画面で切り替えられ�
   await dialog.getByRole('button', { name: /とじる/ }).tap();
   await expect(page.locator('.nq-quest-objective')).toContainText('リンゴロン');
   await expect(page.locator('.nq-quest-direction')).toHaveCount(0);
+  await page.locator('.nq-quest-objective').tap();
+  await expect(dialog.locator('.nq-journal-goal').filter({ hasText: 'リンゴロン' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(dialog.locator('.nq-journal-track')).toHaveAttribute('aria-pressed', 'true');
 });
