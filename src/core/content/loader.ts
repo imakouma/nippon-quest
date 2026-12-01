@@ -1,4 +1,3 @@
-import { assignedSkillIds, subjectSkillRows } from '../progression/subjectSkillAssignments';
 /**
  * content/ の読み込み・検証・索引。ブラウザ（fetch）と Node（fs）の両方から使える。
  * 実ファイル一覧は content/manifest.json（`pnpm gen:manifest` が生成）に従う。
@@ -149,11 +148,12 @@ export async function loadContent(read: FileReader, opts: LoadOptions = {}): Pro
       throw new ContentError(file, `id "${id}" が重複しています`);
     });
 
-  const [world, xp, elements, settings] = await Promise.all([
+  const [world, xp, elements, settings, { assignedSkillIds, subjectSkillRows }] = await Promise.all([
     loadSingle<World>('world', manifest, read),
     loadSingle<XpTable>('xp', manifest, read),
     loadSingle<ElementTable>('elements', manifest, read),
     loadSingle<Settings>('settings', manifest, read),
+    import('../progression/subjectSkillAssignments'),
   ]);
   const [areas, monsters, items, skills, recipes, sets, units, rivals] = await Promise.all([
     loadKind<Area>('prefectures', manifest, read, dup),
@@ -165,7 +165,6 @@ export async function loadContent(read: FileReader, opts: LoadOptions = {}): Pro
     loadKind<Unit>('units', manifest, read, dup),
     loadKind<ArenaRival>('rivals', manifest, read, dup),
   ]);
-
   for (const [subject, rows] of subjectSkillRows) {
     const assigned = assignedSkillIds(subject);
     for (const row of rows) {
@@ -176,6 +175,7 @@ export async function loadContent(read: FileReader, opts: LoadOptions = {}): Pro
       skills.set(skill.id, skill);
     }
   }
+
   const monstersByArea = new Map<string, Monster[]>();
   for (const m of monsters.values()) {
     const list = monstersByArea.get(m.area) ?? [];

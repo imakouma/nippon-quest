@@ -1,0 +1,216 @@
+{
+  "sk-kazoe-giri": [],
+  "sk-tashizan-giri": [
+    "sansu.g1.legacy-math-1-1"
+  ],
+  "sk-kuku-rush": [
+    "sansu.g2.kuku"
+  ],
+  "sk-math-1-01": [
+    "sansu.g1.kazu-20"
+  ],
+  "sk-math-1-02": [
+    "sansu.g1.kazu-20"
+  ],
+  "sk-math-1-03": [
+    "sansu.g1.data"
+  ],
+  "sk-math-1-05": [],
+  "sk-math-1-06": [],
+  "sk-math-1-08": [
+    "sansu.g1.tashizan"
+  ],
+  "sk-math-1-09": [],
+  "sk-math-1-10": [
+    "sansu.g1.hikizan"
+  ],
+  "sk-math-2-01": [
+    "sansu.g2.kuku"
+  ],
+  "sk-math-2-03": [
+    "sansu.g1.kuriagari-kurisagari"
+  ],
+  "sk-math-2-04": [
+    "sansu.g2.legacy-math-2-9"
+  ],
+  "sk-math-2-05": [
+    "sansu.g1.kuriagari-kurisagari"
+  ],
+  "sk-math-2-06": [
+    "sansu.g1.katachi"
+  ],
+  "sk-math-2-07": [
+    "sansu.g1.kazu-100"
+  ],
+  "sk-math-2-08": [
+    "sansu.g1.katachi"
+  ],
+  "sk-math-2-09": [
+    "sansu.g1.tokei"
+  ],
+  "sk-math-2-10": [
+    "sansu.g1.kurabekata"
+  ],
+  "sk-math-2-11": [
+    "sansu.g1.data"
+  ],
+  "sk-math-2-12": [
+    "sansu.g1.tashizan"
+  ],
+  "sk-math-2-13": [
+    "sansu.g1.kurabekata"
+  ],
+  "sk-math-3-01": [
+    "sansu.g2.legacy-math-2-11"
+  ],
+  "sk-math-3-02": [
+    "sansu.g2.kuku"
+  ],
+  "sk-math-3-03": [
+    "sansu.g3.legacy-math-3-1"
+  ],
+  "sk-math-3-04": [
+    "sansu.g2.numbers-to-1000"
+  ],
+  "sk-math-3-05": [
+    "sansu.g2.column-add-subtract"
+  ],
+  "sk-math-3-06": [
+    "sansu.g2.kuku"
+  ],
+  "sk-math-3-07": [
+    "sansu.g2.legacy-math-2-12"
+  ],
+  "sk-math-3-09": [
+    "sansu.g2.column-add-subtract"
+  ],
+  "sk-math-3-10": [
+    "sansu.g2.legacy-math-2-17"
+  ],
+  "sk-math-3-11": [
+    "sansu.g2.jikan"
+  ],
+  "sk-math-3-12": [
+    "sansu.g2.tables-graphs"
+  ],
+  "sk-math-3-13": [
+    "sansu.g2.nagasa"
+  ],
+  "sk-math-4-01": [
+    "sansu.g3.legacy-math-3-6"
+  ],
+  "sk-math-4-02": [
+    "sansu.g3.legacy-math-3-2"
+  ],
+  "sk-math-4-03": [
+    "sansu.g3.legacy-math-3-14"
+  ],
+  "sk-math-4-04": [
+    "sansu.g3.legacy-math-3-18"
+  ],
+  "sk-math-4-05": [
+    "sansu.g2.legacy-math-2-16"
+  ],
+  "sk-math-4-06": [
+    "sansu.g4.legacy-math-4-6"
+  ],
+  "sk-math-4-08": [
+    "sansu.g2.legacy-math-2-18"
+  ],
+  "sk-math-4-09": [
+    "sansu.g3.legacy-math-3-16"
+  ],
+  "sk-math-4-10": [
+    "sansu.g2.legacy-math-2-11"
+  ],
+  "sk-math-4-11": [
+    "sansu.g2.legacy-math-2-12"
+  ],
+  "sk-math-5-01": [
+    "sansu.g4.legacy-math-4-11"
+  ],
+  "sk-math-5-02": [
+    "sansu.g3.legacy-math-3-3"
+  ],
+  "sk-math-5-03": [
+    "sansu.g3.legacy-math-3-12"
+  ],
+  "sk-math-5-04": [
+    "sansu.g3.legacy-math-3-14"
+  ],
+  "sk-math-5-05": [
+    "sansu.g4.legacy-math-4-9"
+  ],
+  "sk-math-5-06": [
+    "sansu.g4.legacy-math-4-4"
+  ],
+  "sk-math-5-07": [
+    "sansu.g4.legacy-math-4-5"
+  ],
+  "sk-math-5-08": [
+    "sansu.g4.legacy-math-4-6"
+  ],
+  "sk-math-5-09": [
+    "sansu.g4.legacy-math-4-6"
+  ],
+  "sk-math-5-10": [
+    "sansu.g4.legacy-math-4-3"
+  ],
+  "sk-math-5-11": [
+    "sansu.g4.legacy-math-4-6"
+  ],
+  "sk-math-5-12": [
+    "sansu.g4.legacy-math-4-15"
+  ],
+  "sk-math-5-13": [
+    "sansu.g3.legacy-math-3-5"
+  ],
+  "sk-math-6-01": [
+    "sansu.g3.legacy-math-3-7"
+  ],
+  "sk-math-6-02": [
+    "sansu.g5.legacy-math-5-2"
+  ],
+  "sk-math-6-03": [
+    "sansu.g5.legacy-math-5-8"
+  ],
+  "sk-math-6-04": [
+    "sansu.g6.legacy-math-6-3"
+  ],
+  "sk-math-6-05": [
+    "sansu.g2.tables-graphs"
+  ],
+  "sk-math-6-06": [
+    "sansu.g5.legacy-math-5-6"
+  ],
+  "sk-math-6-07": [
+    "sansu.g5.legacy-math-5-6"
+  ],
+  "sk-math-6-08": [
+    "sansu.g3.legacy-math-3-18"
+  ],
+  "sk-math-6-09": [
+    "sansu.g5.legacy-math-5-13"
+  ],
+  "sk-math-6-10": [
+    "sansu.g5.legacy-math-5-3"
+  ],
+  "sk-math-3-large-numbers": [
+    "sansu.g2.legacy-math-2-16"
+  ],
+  "sk-math-3-length": [
+    "sansu.g2.legacy-math-2-15"
+  ],
+  "sk-math-4-ratio": [
+    "sansu.g3.legacy-math-3-2"
+  ],
+  "sk-math-4-position": [
+    "sansu.g2.nagasa"
+  ],
+  "sk-math-6-area": [
+    "sansu.g5.legacy-math-5-10"
+  ],
+  "sk-math-6-fraction-time": [
+    "sansu.g2.jikan"
+  ]
+}

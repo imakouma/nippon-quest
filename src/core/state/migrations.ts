@@ -1,3 +1,5 @@
+import { migrateMathSkillStages } from './migrateMathSkillStages';
+import { roadmapSubjects, syncSubjectRoadmap } from '../progression/subjectRoadmap';
 /**
  * セーブデータのマイグレーション。
  * 仕様変更でスキーマを変えるときは、必ずここに v(n) → v(n+1) を足す。子どものセーブを壊さない。
@@ -235,6 +237,8 @@ const migrations: Record<number, Migration> = {
       battle: { ...battle, active },
     };
   },
+  16: (s) => ({ ...s, schemaVersion: 17 }),
+  17: (s) => ({ ...s, schemaVersion: 18 }),
 };
 
 export interface MigrateResult {
@@ -258,6 +262,8 @@ export function migrate(raw: unknown): MigrateResult {
     throw new Error(
       `セーブデータが壊れています: ${parsed.error.issues.map((i) => i.path.join('.')).join(', ')}`,
     );
+  if (from < 18) migrateMathSkillStages(parsed.data);
+  for (const subject of roadmapSubjects) syncSubjectRoadmap(parsed.data, subject);
   return {
     state: ensureRoadmapMasterySnapshot(parsed.data),
     migratedFrom: from === SCHEMA_VERSION ? null : from,

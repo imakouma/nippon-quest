@@ -133,6 +133,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(root, 'index.html'),
+        additionTrial: resolve(root, 'addition-trial.html'),
+        sorobanTrial: resolve(root, 'soroban-trial.html'),
         battleQuestionAudit: resolve(root, 'battle-question-audit.html'),
         contextActionAudit: resolve(root, 'context-action-audit.html'),
         ...(includeDeveloperTools

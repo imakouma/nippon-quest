@@ -51,7 +51,8 @@ test('小2を選び、東北の冒険を青森から開始できる', async ({ p
     currentMap: 'aomori-field',
   });
   expect(saved.learning.grade).toBe(2);
-  expect(saved.player.skills).toContain('sk-tashizan-giri');
+  expect(saved.player.skills).toContain('sk-kazoe-giri');
+  expect(saved.player.skills).not.toContain('sk-tashizan-giri');
   expect(saved.party.owned).toEqual([]);
   expect(errors).toEqual([]);
 });
