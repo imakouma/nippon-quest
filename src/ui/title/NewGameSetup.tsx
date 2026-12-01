@@ -34,13 +34,17 @@ const SHAPES = {
 const STEPS = [
   { label: 'hair', parts: ['hairStyle', 'hair'] },
   { label: 'eyes', parts: ['eyes', 'eyeColor'] },
-  { label: 'faceShape', parts: ['faceShape'] },
-  { label: 'skin', parts: ['skin'] },
+  { label: 'face', parts: ['faceShape', 'skin'] },
   { label: 'cloth', parts: ['cloth'] },
 ] as const;
 
+// The walking sheet reserves headroom above the sprite that the setup portrait can omit.
+const PORTRAIT_TOP = 28;
+
 function AvatarPreview({ appearance, part }: { appearance: Appearance; part?: ShapePart }) {
-  const [x, y, width, height] = part ? SHAPES[part].crop : [0, 0, HERO_DETAIL_W, HERO_DETAIL_H];
+  const [x, y, width, height] = part
+    ? SHAPES[part].crop
+    : [0, PORTRAIT_TOP, HERO_DETAIL_W, HERO_DETAIL_H - PORTRAIT_TOP];
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {

@@ -486,20 +486,44 @@ test('スマホのタイトルでセーブ枠をタップして戻れる', async
   const setup = page.getByRole('dialog', { name: 'たびの じゅんび' });
   await expect(setup.getByRole('combobox')).toHaveCount(0);
   const avatar = setup.getByRole('img', { name: 'しゅじんこうの みため' });
-  await expect(avatar).toHaveCSS('height', '288px');
+  await expect(avatar).toHaveAttribute('height', '100');
+  await expect
+    .poll(() =>
+      avatar.evaluate((canvas: HTMLCanvasElement) => {
+        const { width, height } = canvas;
+        const data = canvas.getContext('2d')!.getImageData(0, 0, width, height).data;
+        const rows = Array.from({ length: height }, (_, y) =>
+          data.subarray(y * width * 4, (y + 1) * width * 4).some((alpha, i) => i % 4 === 3 && alpha >= 128),
+        );
+        return rows.indexOf(true) > 0 && rows.indexOf(true) <= 12 && rows.lastIndexOf(true) >= height - 10;
+      }),
+    )
+    .toBe(true);
   for (const label of ['かみ 2', 'かみがた 2']) {
     const option = setup.getByRole('button', { name: label, exact: true });
     await option.tap();
     await expect(option).toHaveAttribute('aria-pressed', 'true');
   }
   const next = setup.getByRole('button', { name: 'つぎへ' });
+  const back = setup.getByRole('button', { name: 'まえへ' });
+  const navigationPosition = async () =>
+    (await Promise.all([back.boundingBox(), next.boundingBox()])).map((box) => ({
+      x: Math.round(box!.x * 100) / 100,
+      y: Math.round(box!.y * 100) / 100,
+    }));
+  const initialPosition = await navigationPosition();
   await next.tap();
+  expect(await navigationPosition()).toEqual(initialPosition);
   await setup.getByRole('button', { name: 'めの かたち 2', exact: true }).tap();
   const colors = setup.locator('.nq-step-colors button');
   await expect(colors).toHaveCount(8);
   await colors.last().tap();
   await expect(colors.last()).toHaveAttribute('aria-pressed', 'true');
   await next.tap();
+  expect(await navigationPosition()).toEqual(initialPosition);
+  const skin = setup.getByRole('button', { name: 'はだ 2', exact: true });
+  await skin.tap();
+  await expect(skin).toHaveAttribute('aria-pressed', 'true');
   const faces = setup.locator('.nq-step-shapes button');
   await expect(faces).toHaveCount(3);
   const before = await avatar.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
@@ -511,6 +535,8 @@ test('スマホのタイトルでセーブ枠をタップして戻れる', async
   expect(fits).toBe(true);
   await expect(setup.getByRole('button', { name: 'はじめる' })).toBeInViewport();
   await page.screenshot({ path: testInfo.outputPath('appearance-landscape.png') });
+  await next.tap();
+  expect(await navigationPosition()).toEqual(initialPosition);
   await setup.getByRole('button', { name: 'もどる' }).tap();
   await expect(start).toBeVisible();
 });
