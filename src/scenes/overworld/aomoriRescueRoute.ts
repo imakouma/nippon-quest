@@ -1,3 +1,6 @@
+import type Phaser from 'phaser';
+import type { ContentIndex } from '../../core/content/loader';
+import { preloadMonsterVisual } from '../battle/preloadMonsterImages';
 import { storyCompanionId } from '../../core/progression/storyCompanion';
 import { aomoriKagurabiPhase, setAomoriKagurabiPhase } from '../../core/progression/aomoriKagurabi';
 import {
@@ -59,4 +62,14 @@ export function aomoriTemporaryDeparture(game: GameState, map: string, region: s
   if (region === 'tsugaru' && aomoriKodamaruPhase(game) === 'following') {
     return { game: setAomoriKodamaruPhase(game, 'departed'), key: 'field.aomoriOpening.kodamaruParts' };
   }
+}
+
+export function preloadAomoriRescueVisuals(
+  scene: Phaser.Scene,
+  content: ContentIndex | undefined,
+  map: string,
+): void {
+  if (!map.startsWith('aomori-')) return;
+  for (const id of [KAGURABI_ID, KODAMARU_ID, IZUMIKO_ID, SANNAI_RESCUE_ENEMY, TSUGARU_RESCUE_ENEMY])
+    preloadMonsterVisual(scene, content, id);
 }

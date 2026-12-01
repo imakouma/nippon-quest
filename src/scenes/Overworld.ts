@@ -9,7 +9,12 @@ import {
   aomoriFestivalBattle,
 } from './overworld/aomoriChapter';
 import { aomoriPlaza, applyAomoriEncounter, aomoriNickname } from './overworld/aomoriPlaza';
-import { aomoriFollowerId, aomoriTemporaryDeparture } from './overworld/aomoriRescueRoute';
+import {
+  aomoriFollowerId,
+  aomoriTemporaryDeparture,
+  aomoriRescueAt,
+  preloadAomoriRescueVisuals,
+} from './overworld/aomoriRescueRoute';
 import {
   prepareRegionStoryBattle,
   settleRegionStoryBattle,
@@ -34,7 +39,6 @@ import type {
   RegionBoss,
   Sign,
 } from './overworld/sceneTypes';
-import { preloadMonsterVisual } from './battle/preloadMonsterImages';
 import { createBossMarker, preloadRegionBossVisuals } from './overworld/bossMarker';
 import { aomoriKagurabiPhase } from '../core/progression/aomoriKagurabi';
 /** フィールド・町・ダンジョン・離島をマス移動で調停する Scene。 */
@@ -393,13 +397,7 @@ export class OverworldScene extends Phaser.Scene {
   preload(): void {
     buildFieldTextures(this);
     const game = this.gs();
-    if (game) {
-      const region =
-        aomoriFollowerId(game, this.mapKey, 'tsugaru') ??
-        aomoriFollowerId(game, this.mapKey, 'sannai') ??
-        aomoriFollowerId(game, this.mapKey, 'nebuta');
-      if (region) preloadMonsterVisual(this, this.content(), region);
-    }
+    preloadAomoriRescueVisuals(this, this.content(), this.mapKey);
     if (this.kind() === 'field') preloadRegionBossVisuals(this, this.content(), this.areaId(), game);
     const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     this.load.tilemapTiledJSON(this.mapKey, `${base}/maps/${this.mapKey}.json`);
@@ -1188,7 +1186,8 @@ export class OverworldScene extends Phaser.Scene {
   private addRegionBoss(obj: TiledObject, tx: number, ty: number, area: Area | undefined): void {
     const regionId = String(prop(obj, 'region') ?? '');
     const region = area?.regions.find((r) => r.id === regionId);
-    const def = region?.boss && this.content()?.monsters.get(region.boss.monsterId);
+    const rescue = area && aomoriRescueAt(this.gs(), area.id, regionId);
+    const def = region?.boss && this.content()?.monsters.get(rescue?.enemy ?? region.boss.monsterId);
     if (!area || !region || !def || this.devAll()) return;
     if (regionBossDefeated(this.gs()?.progress, area.id, regionId)) return;
     const boss = this.bossMarker(tx, ty, def, true);
@@ -1688,7 +1687,6 @@ export class OverworldScene extends Phaser.Scene {
     if (game && content) {
       await runCompanionRite({
         aomoriPlaza,
-        applyAomoriEncounter,
         game,
         content,
         root: this.root('travel'),
