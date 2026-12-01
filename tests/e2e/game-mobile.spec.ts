@@ -174,6 +174,50 @@ test('プラスマイナスダンスの習得済み3レベルは、Lv.4の試し
   await expect(panel).toBeHidden();
 });
 
+test('かけ算の成長と習得を同じ単元でたどれる', async ({ page }, info) => {
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.height, height: size.width });
+  await page.goto('/learning-atlas/math-atlas.html?skill=sk-math-3-03');
+  const panel = page.locator('aside');
+  const hammer = page.getByRole('button', { name: /かけざんハンマー.*レベル/ });
+  const parentIds = await Promise.all(
+    ['くくラッシュ', 'だんのうねり'].map((name) =>
+      page.locator('.sa-skill').filter({ hasText: name }).getAttribute('data-skill-id'),
+    ),
+  );
+  const incoming = page.locator('path[data-to="sk-math-3-03"][data-kind="growth"]');
+  const parents = () =>
+    incoming.evaluateAll((paths) => paths.map((path) => path.getAttribute('data-from')).sort());
+  await expect.poll(parents).toEqual(parentIds.sort());
+  await page.getByRole('button', { name: '全体', exact: true }).tap();
+  await expect.poll(parents).toEqual(parentIds);
+  await page.getByRole('button', { name: 'このあたり', exact: true }).tap();
+  await expect(hammer).toBeInViewport();
+  await page.screenshot({ path: info.outputPath('hammer-shared-unit-links.png') });
+  const shared = panel.locator('.shared-units');
+  await shared.locator('summary').tap();
+  const review = shared.getByRole('button', { name: /かけ算のおさらい/ });
+  await expect(review).toContainText('くくラッシュ');
+  await expect(review).toContainText('だんのうねり');
+  await review.tap();
+  await expect(page.locator('#units')).toHaveAttribute('aria-pressed', 'true');
+  await expect(panel.getByRole('heading', { level: 2 })).toHaveText('かけ算のおさらい');
+  await expect(panel.getByRole('button', { name: 'かけざんハンマー', exact: true })).toBeVisible();
+  await panel.getByRole('button', { name: /くくラッシュ.*Lv\.3/ }).tap();
+  await expect(panel.locator('.level-choices button[aria-pressed="true"]')).toHaveText('Lv.3');
+});
+
+test('横に広い分岐でも「このあたり」に選んだ技が収まる', async ({ page }) => {
+  const screen = page.viewportSize()!;
+  await page.setViewportSize({ width: screen.height, height: screen.width });
+  await page.goto('/learning-atlas/math-atlas.html?subject=shakai&map=skills&skill=sk-shakai-g3-map');
+  const focus = page.locator('.sa-focus[data-skill-id="sk-shakai-g3-map"]');
+  await expect(focus).toBeInViewport({ ratio: 0.99 });
+  await page.getByRole('button', { name: '全体', exact: true }).tap();
+  await page.getByRole('button', { name: 'このあたり', exact: true }).tap();
+  await expect(focus).toBeInViewport({ ratio: 0.99 });
+});
+
 test('かけざんハンマーの全レベルを試し見し、筆算クリアで同じ技が育つ', async ({ page }, info) => {
   test.setTimeout(90_000);
   const screen = page.viewportSize()!;
@@ -276,7 +320,9 @@ test('かけざんハンマーの全レベルを試し見し、筆算クリア�
   await expectStats(1, 31, 88);
   await expect(ability).not.toContainText(/Lv\.1\s*のとき/);
   await expect(heading).toHaveAccessibleName('たしざんぎり Lv.4');
-  await panel.locator('.growth-unit').last().scrollIntoViewIfNeeded();
+  // Scroll even when the last growth unit already fits above the fold.
+  await panel.locator('.shared-units summary').tap();
+  await panel.locator('.shared-units .item').last().scrollIntoViewIfNeeded();
   expect(
     await heading.evaluate((title) => {
       const aside = title.closest('aside')!;

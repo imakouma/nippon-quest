@@ -20,6 +20,7 @@ import { createServer } from 'vite';
 import type * as Roadmap from '../src/scenes/overworld/roadmap';
 import { format } from '../src/ui/i18n';
 import { stripRuby } from '../src/ui/ruby';
+import { buildAtlasLinks } from './roadmap-atlas-links';
 import { reachableSkillStages } from './roadmap-atlas-levels';
 
 const content = await loadContent(async (path) =>
@@ -135,7 +136,8 @@ const atlas = Object.fromEntries(
         };
       });
     if (tracked.size !== skills.length) throw new Error('Skill missing from ' + subject);
-    return [subject, { subject, label: labels[subject], units, weights, skills, ids }];
+    const links = buildAtlasLinks(skills, units, weights);
+    return [subject, { subject, label: labels[subject], units, skills, links, ids }];
   }),
 );
 // The standalone map uses the same 8×8 pixel art as the battle HUD.
