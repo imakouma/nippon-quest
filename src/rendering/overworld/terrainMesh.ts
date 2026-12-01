@@ -20,6 +20,8 @@ import { createField3dCamera, projectField3dPoint, type Field3dPoint } from './f
 import {
   buildTerrainGeometry,
   fieldPointForBillboard,
+  PLAYER_BILLBOARD_DATA_KEY,
+  treeOverlapsPlayer,
   shouldRenderTerrainProp,
   type TerrainBounds,
 } from './terrainMeshGeometry';
@@ -223,6 +225,7 @@ export function addTerrainMesh(
   let topPoints: Field3dPoint[] = [];
   let facePoints: Field3dPoint[] = [];
   let props: Array<{ image: Phaser.GameObjects.Image; point: Field3dPoint }> = [];
+  let playerSprite: Phaser.GameObjects.Sprite | undefined;
   let projectedBillboards: Array<{
     object: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
     x: number;
@@ -321,7 +324,23 @@ export function addTerrainMesh(
       ).preUpdate(scene.time.now, scene.game.loop.delta);
     }
     projectionSize = `${width}:${height}`;
+    if (!playerSprite?.active)
+      playerSprite = scene.children.list.find(
+        (child): child is Phaser.GameObjects.Sprite =>
+          child instanceof Phaser.GameObjects.Sprite && child.getData(PLAYER_BILLBOARD_DATA_KEY) === true,
+      );
+    const playerElevation = playerSprite?.getData(FIELD_ELEVATION_DATA_KEY);
+    const playerPoint = playerSprite
+      ? fieldPointForBillboard(
+          elevation,
+          tileSize,
+          playerSprite.x,
+          playerSprite.y,
+          typeof playerElevation === 'number' ? playerElevation : undefined,
+        )
+      : null;
     for (const prop of props) {
+      prop.image.setAlpha(playerPoint && treeOverlapsPlayer(prop.point, playerPoint, tileSize) ? 0 : 1);
       const projected = projectField3dPoint(prop.point, fieldCamera);
       prop.image
         .setPosition(centerX + projected.x, centerZ + projected.y)
