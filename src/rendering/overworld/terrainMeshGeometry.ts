@@ -27,6 +27,15 @@ export interface TerrainGeometry {
 export const shouldRenderTerrainProp = (x: number, y: number, blocked: boolean): boolean =>
   blocked || (x + y) % 2 === 0;
 
+export const PLAYER_BILLBOARD_DATA_KEY = 'nq.playerBillboard';
+
+/** A passable tree should not cover the player's head when they walk through it. */
+export function treeOverlapsPlayer(tree: Field3dPoint, player: Field3dPoint, tileSize: number): boolean {
+  return (
+    Math.abs(tree.x - player.x) < tileSize * 0.75 && Math.abs(tree.z - tileSize / 2 - player.z) < tileSize
+  );
+}
+
 /** Recovers the ground point from the elevation-offset 2D anchor used by existing field sprites. */
 export function fieldPointForBillboard(
   elevation: TerrainElevation,
