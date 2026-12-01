@@ -177,6 +177,7 @@ import {
   type EncounterSource,
 } from './overworld/encounterLifecycle';
 import { createEncounterResultHandlers } from './overworld/encounterResultHandlers';
+import { aomoriFirstWild, finishAomoriFirstWild } from './overworld/aomoriOpeningBattle';
 import { runCompanionRite, runOpeningSequence } from './overworld/storyFlow';
 import { musubiDamaPurchaseLines } from './overworld/storyScenes';
 import { hasStoryCompanion, storyCompanionId } from '../core/progression/storyCompanion';
@@ -460,8 +461,10 @@ export class OverworldScene extends Phaser.Scene {
       prepareField: (context) => this.prepareEncounter(context),
       launchBattle: (context) => this.launchEncounter(context),
       restoreField: () => this.restoreEncounter(),
-      applyResult: (context, _result, policy, flow) =>
-        applyEncounterResultPolicy(context, policy, this.encounterResults, flow),
+      applyResult: (context, result, policy, flow) =>
+        context.source.type === 'aomori-first-wild'
+          ? finishAomoriFirstWild(result.outcome, this)
+          : applyEncounterResultPolicy(context, policy, this.encounterResults, flow),
     });
     const persistedEncounters = createPersistedEncounterRuntime(this.encounters, this.registry);
     for (const r of ['hud', 'title', 'fx', 'dialogue', 'travel'] as const) this.root(r);
@@ -2365,15 +2368,15 @@ export class OverworldScene extends Phaser.Scene {
     });
   }
 
-  // ───────────────────────── バトル ─────────────────────────
-
   /** 歩数エンカウント。フィールドでは現在の地面に対応する出現表を使う。 */
   private checkRandomEncounter(suppressed = false): void {
-    // 開発者モード中は移動確認だけに限定し、ランダム戦闘を起こさない。
     if (this.devAll()) return;
     const area = this.currentArea();
     const gs = this.gs();
     if (!area || !gs) return;
+    const firstWild = aomoriFirstWild(this.mapKey, gs);
+    if (firstWild && !suppressed) this.startBattle(firstWild, { type: 'aomori-first-wild' });
+    if (firstWild) return;
     const [x, y] = this.playerTile();
     const backgroundTile = this.map.getTileAt(x, y, true, 'background')?.index;
     const ground = zoneForMap(this.mapKey) === 'field' ? this.groundHere() : null;

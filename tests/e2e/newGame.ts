@@ -1,7 +1,13 @@
 import { expect, type Page } from '@playwright/test';
+import { AOMORI_FIRST_WILD_COUNTER } from '../../src/core/progression/battleTutorial';
+import type { GameState } from '../../src/core/state/schema';
 
 /** 必須になった新規ゲーム設定を、E2Eで同じ手順にそろえる。 */
-export async function completeNewGameSetup(page: Page, name = 'ハル'): Promise<void> {
+export async function completeNewGameSetup(
+  page: Page,
+  name = 'ハル',
+  { playFirstWild = false } = {},
+): Promise<void> {
   await page.getByRole('combobox', { name: /がくねん/ }).selectOption('1');
   await page.getByRole('button', { name: 'はじめる' }).click();
   const opening = page.getByRole('dialog', { name: 'ものがたりの シーン' });
@@ -36,4 +42,16 @@ export async function completeNewGameSetup(page: Page, name = 'ハル'): Promise
   await expect(page.locator('#game-root canvas')).toHaveAttribute('data-input-ready', 'true', {
     timeout: 10_000,
   });
+  // Unrelated field scenarios start after the fixed encounter. The opening tests play it through.
+  if (!playFirstWild) {
+    await page.evaluate((counter) => {
+      const game = (window as unknown as { __nq?: Phaser.Game }).__nq;
+      const state = game?.registry.get('game') as GameState | undefined;
+      if (!state) return;
+      game?.registry.set('game', {
+        ...state,
+        progress: { ...state.progress, counters: { ...state.progress.counters, [counter]: 2 } },
+      });
+    }, AOMORI_FIRST_WILD_COUNTER);
+  }
 }
