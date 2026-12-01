@@ -1,0 +1,119 @@
+[
+  {
+    "id": "eigo.g5.alphabet-self-introduction.0011",
+    "type": "sort-order",
+    "subject": "eigo",
+    "grade": 5,
+    "unit": "eigo.g5.alphabet-self-introduction",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "名[な]まえの カードに つかう 大[おお]もじを、アルファベットの じゅんに ならべよう。",
+      "direction": "horizontal",
+      "cards": [
+        {
+          "id": "4",
+          "text": "G"
+        },
+        {
+          "id": "3",
+          "text": "F"
+        },
+        {
+          "id": "2",
+          "text": "E"
+        },
+        {
+          "id": "1",
+          "text": "D"
+        }
+      ],
+      "answer": ["1", "2", "3", "4"]
+    },
+    "explanation": "こたえは「D E F G」。"
+  },
+  {
+    "id": "eigo.g5.alphabet-self-introduction.0012",
+    "type": "sort-order",
+    "subject": "eigo",
+    "grade": 5,
+    "unit": "eigo.g5.alphabet-self-introduction",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "友[とも]だちに 名[な]まえを つたえる 一文[いちぶん]を 作[つく]ろう。 カードを ならべよう。",
+      "direction": "horizontal",
+      "cards": [
+        {
+          "id": "4",
+          "text": "Mei."
+        },
+        {
+          "id": "3",
+          "text": "is"
+        },
+        {
+          "id": "2",
+          "text": "name"
+        },
+        {
+          "id": "1",
+          "text": "My"
+        }
+      ],
+      "answer": ["1", "2", "3", "4"]
+    },
+    "explanation": "こたえは「My name is Mei.」。"
+  },
+  {
+    "id": "eigo.g5.alphabet-self-introduction.0013",
+    "type": "pair-match",
+    "subject": "eigo",
+    "grade": 5,
+    "unit": "eigo.g5.alphabet-self-introduction",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "大[おお]もじと 小[こ]もじを あわせよう。",
+      "pairs": [
+        {
+          "a": {
+            "text": "F"
+          },
+          "b": {
+            "text": "f"
+          }
+        },
+        {
+          "a": {
+            "text": "L"
+          },
+          "b": {
+            "text": "l"
+          }
+        },
+        {
+          "a": {
+            "text": "R"
+          },
+          "b": {
+            "text": "r"
+          }
+        }
+      ],
+      "faceDown": false
+    },
+    "explanation": "F と f、L と l、R と r がペアだよ。"
+  },
+  {
+    "id": "eigo.g5.alphabet-self-introduction.0014",
+    "type": "text-input",
+    "subject": "eigo",
+    "grade": 5,
+    "unit": "eigo.g5.alphabet-self-introduction",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "名[な]まえカードを 作[つく]ろう。お手本[てほん]「My first name is Mei.」を 見[み]て、□に 入[い]る ことばを うつそう。",
+      "answers": ["first"],
+      "template": "My {{INPUT}} name is Mei."
+    },
+    "explanation": "こたえは「My first name is Mei.」。"
+  }
+]

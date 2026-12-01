@@ -1,0 +1,119 @@
+[
+  {
+    "id": "eigo.g6.dreams-global-writing.0011",
+    "type": "sort-order",
+    "subject": "eigo",
+    "grade": 6,
+    "unit": "eigo.g6.dreams-global-writing",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "動物[どうぶつ]のお医者[いしゃ]さんに なりたい と 友[とも]だちに つたえよう。 カードを ならべよう。",
+      "direction": "horizontal",
+      "cards": [
+        {
+          "id": "4",
+          "text": "a vet."
+        },
+        {
+          "id": "3",
+          "text": "be"
+        },
+        {
+          "id": "2",
+          "text": "want to"
+        },
+        {
+          "id": "1",
+          "text": "I"
+        }
+      ],
+      "answer": ["1", "2", "3", "4"]
+    },
+    "explanation": "こたえは「I want to be a vet.」。"
+  },
+  {
+    "id": "eigo.g6.dreams-global-writing.0012",
+    "type": "sort-order",
+    "subject": "eigo",
+    "grade": 6,
+    "unit": "eigo.g6.dreams-global-writing",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "動物[どうぶつ]を 助[たす]けたい と つたえよう。 カードを ならべよう。",
+      "direction": "horizontal",
+      "cards": [
+        {
+          "id": "4",
+          "text": "animals."
+        },
+        {
+          "id": "3",
+          "text": "help"
+        },
+        {
+          "id": "2",
+          "text": "want to"
+        },
+        {
+          "id": "1",
+          "text": "I"
+        }
+      ],
+      "answer": ["1", "2", "3", "4"]
+    },
+    "explanation": "こたえは「I want to help animals.」。"
+  },
+  {
+    "id": "eigo.g6.dreams-global-writing.0013",
+    "type": "pair-match",
+    "subject": "eigo",
+    "grade": 6,
+    "unit": "eigo.g6.dreams-global-writing",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "えいごと いみを あわせよう。",
+      "pairs": [
+        {
+          "a": {
+            "text": "vet"
+          },
+          "b": {
+            "text": "動物[どうぶつ]のお医者[いしゃ]さん"
+          }
+        },
+        {
+          "a": {
+            "text": "chef"
+          },
+          "b": {
+            "text": "料理人[りょうりにん]"
+          }
+        },
+        {
+          "a": {
+            "text": "pilot"
+          },
+          "b": {
+            "text": "パイロット"
+          }
+        }
+      ],
+      "faceDown": false
+    },
+    "explanation": "vet と 動物[どうぶつ]のお医者[いしゃ]さん、chef と 料理人[りょうりにん]、pilot と パイロット がペアだよ。"
+  },
+  {
+    "id": "eigo.g6.dreams-global-writing.0014",
+    "type": "text-input",
+    "subject": "eigo",
+    "grade": 6,
+    "unit": "eigo.g6.dreams-global-writing",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "将来[しょうらい]の 夢[ゆめ]カードを 作[つく]ろう。お手本[てほん]「I want to be a chef.」を 見[み]て、□に 入[い]る ことばを うつそう。",
+      "answers": ["be"],
+      "template": "I want to {{INPUT}} a chef."
+    },
+    "explanation": "こたえは「I want to be a chef.」。"
+  }
+]
