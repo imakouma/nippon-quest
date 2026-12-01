@@ -397,7 +397,7 @@
     "skillMiss": "わざが はずれた！",
     "atkUp": "{name}の こうげきが あがった！",
     "atkDown": "{name}の こうげきが さがった！",
-    "skillAccuracy": "めいちゅう {n}%",
+    "skillAccuracy": "めいちゅう {n}",
     "roadmapAttackSelfEffect": "わざが あたって あいてが たえたら、{chance}%で じぶんの{stat}が{turns}ターン {n}倍[ばい]。",
     "roadmapAttackTargetEffect": "わざが あたって あいてが たえたら、{chance}%で あいての{stat}が{turns}ターン {n}倍[ばい]。",
     "effectSelfAtkUp": "{n}%で じぶんの こうげきアップ（{turns}ターン）",

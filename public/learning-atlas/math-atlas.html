@@ -1034,15 +1034,17 @@
         back.hidden = false;
         back.onclick = exitAtlas;
         const requestState = () => window.parent.postMessage({ type: 'nq-atlas-ready' }, location.origin);
-        // The iframe and game can finish initializing in either order.
         const retry = window.setInterval(requestState, 500);
         window.addEventListener('pagehide', () => window.clearInterval(retry), { once: true });
+        let initialized = false;
         window.addEventListener('message', (event) => {
           if (event.origin !== location.origin || event.source !== window.parent) return;
           const data = event.data;
           if (data?.type !== 'nq-atlas-state' || !Array.isArray(data.subjects)) return;
           const permitted = [...new Set(data.subjects.filter((id) => Object.hasOwn(subjects, id)))];
           if (!permitted.length) return;
+          if (initialized) return;
+          initialized = true;
           window.clearInterval(retry);
           gameScores = new Map(
             Object.entries(data.solved || {}).filter(([, n]) => Number.isFinite(n) && n >= 0),
@@ -1053,7 +1055,13 @@
           fillSubjects(permitted);
           selector.disabled = permitted.length === 1;
           document.querySelectorAll('nav button').forEach((b) => (b.disabled = false));
-          openSubject(permitted.includes(data.subject) ? data.subject : permitted[0]);
+          const subject = permitted.includes(data.subject) ? data.subject : permitted[0];
+          const focusedUnit = data.focusedUnit;
+          const restoreUnit =
+            focusedUnit && revealable.has(focusedUnit) && subjects[subject].units[focusedUnit];
+          if (restoreUnit) page = 'units';
+          openSubject(subject);
+          if (restoreUnit) selectUnit(focusedUnit);
         });
         requestState();
       }

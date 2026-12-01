@@ -27,7 +27,9 @@ async function expectHeroStatsFit(page: Page) {
   expect(statsBox!.x + statsBox!.width).toBeLessThanOrEqual(infoBox!.x + infoBox!.width + 1);
 }
 
-test('新規ゲームから2Dロードマップを開き、セーブ後に同じスロットを続行できる', async ({ page }, testInfo) => {
+test('新規ゲームから学習ロードマップを直接開き、セーブ後に同じスロットを続行できる', async ({
+  page,
+}, testInfo) => {
   test.setTimeout(420_000);
   await page.goto('/?preview=roadmap-tree&resetSaves=1');
   await page.getByRole('menuitem', { name: /はじめから/ }).click();
@@ -65,181 +67,19 @@ test('新規ゲームから2Dロードマップを開き、セーブ後に同じ
   await page.getByRole('button', { name: 'メニュー', exact: true }).click();
   await page.screenshot({ path: testInfo.outputPath('menu-home.png') });
   await menuHome.getByRole('button', { name: /がくしゅう/ }).click();
-  const roadmap = page.getByRole('region', { name: 'がくしゅうロードマップ' });
-  await expect(roadmap).toBeVisible();
-  const allSubjects = page.getByRole('button', { name: 'ぜんきょうか' });
-  const allSubjectsOverview = page.locator('.nq-roadmap-overview');
-  await expect(allSubjects).toHaveAttribute('aria-pressed', 'true');
-  await expect(allSubjectsOverview).toBeVisible();
-  await expect(page.locator('.nq-roadmap-toolbar')).toBeVisible();
-  await expect(page.locator('.nq-roadmap-period-range')).toHaveCount(0);
-  await expect(page.locator('.nq-roadmap-filter-row')).toHaveCount(0);
-  await expect(page.locator('.nq-roadmap-grade-row')).toHaveCount(0);
-  await expect(page.locator('.nq-roadmap-term-row')).toHaveCount(0);
-  const [toolbarBox, subjectTabsBox] = await Promise.all([
-    page.locator('.nq-roadmap-toolbar').boundingBox(),
-    page.locator('.nq-roadmap-subjects').boundingBox(),
-  ]);
-  expect(toolbarBox).not.toBeNull();
-  expect(subjectTabsBox).not.toBeNull();
-  expect(
-    toolbarBox!.y + toolbarBox!.height - (subjectTabsBox!.y + subjectTabsBox!.height),
-  ).toBeLessThanOrEqual(8);
-  await expect(page.locator('.nq-roadmap-subject-name')).toContainText([
-    'ぜんきょうか',
-    'こくご',
-    'さんすう',
-    'せいかつか',
-  ]);
-  for (const label of ['りか', 'しゃかい', 'えいご']) {
-    await expect(page.getByRole('button', { name: new RegExp(`^${label} `) })).toHaveCount(0);
-  }
-  await page.screenshot({ path: testInfo.outputPath('learning-roadmap-normal-mode.png') });
-  const recommendation = page.locator('.nq-roadmap-recommendation');
-  await expect(recommendation).toContainText('つぎの おすすめ');
-  await expect(allSubjectsOverview).toContainText('つぎ：');
-  await page.screenshot({ path: testInfo.outputPath('learning-roadmap-overview.png') });
-  await page.getByRole('button', { name: /^さんすう・いまは/ }).click();
-  await expect(roadmap).toContainText('10までのかず');
-  const selection = page.locator('.nq-roadmap-selection');
-  const currentUnit = page.locator('.nq-roadmap-current');
-  await expect(selection).not.toContainText('いまの もくひょう');
-  await expect(selection).toContainText('10までのかず');
-  await expect(selection.locator('.nq-roadmap-skill').filter({ hasText: 'たしざんぎり' })).toContainText(
-    /0 \/ 19/,
-  );
-  await expect(currentUnit).not.toHaveAttribute('aria-pressed', /.+/);
-  await expect(currentUnit).toHaveAttribute('aria-label', /えらんでいる/);
-  await expect(page.locator('.nq-roadmap-gesture-hint')).toContainText('ドラッグ');
-  const practice = page.locator('.nq-roadmap-practice');
-  await expect(practice).toBeVisible();
-  const [currentSelectionBox, practiceBox, currentShellBox] = await Promise.all([
-    selection.boundingBox(),
-    practice.boundingBox(),
-    page.locator('.nq-roadmap-map-shell').boundingBox(),
-  ]);
-  expect(currentSelectionBox).not.toBeNull();
-  expect(practiceBox).not.toBeNull();
-  expect(currentShellBox).not.toBeNull();
-  expect(practiceBox!.x).toBeGreaterThanOrEqual(currentSelectionBox!.x);
-  expect(practiceBox!.x + practiceBox!.width).toBeLessThanOrEqual(
-    currentSelectionBox!.x + currentSelectionBox!.width,
-  );
-  expect(currentSelectionBox!.width / currentShellBox!.width).toBeGreaterThan(0.26);
-  expect(currentSelectionBox!.width / currentShellBox!.width).toBeLessThan(0.31);
-  await expect(page.getByRole('button', { name: /20までの かず/ })).toHaveCount(0);
-  const frontier = page.getByRole('button', { name: /ひらく じょうけん 0\/1/ }).first();
-  await expect(frontier).toBeEnabled();
-  await expect(frontier).toHaveAttribute('aria-label', /0\/1/);
-  await frontier.focus();
-  await page.keyboard.press('Enter');
-  await expect(frontier).not.toHaveAttribute('aria-pressed', /.+/);
-  await expect(frontier).toHaveAttribute('aria-label', /えらんでいる/);
-  await expect(selection.locator('.nq-roadmap-prerequisites')).toContainText('0/1');
-  await expect(selection.locator('.nq-roadmap-prerequisites')).toContainText('まだ');
-  await expect(selection.locator('.nq-roadmap-selection-name')).toContainText('まだ');
-  await expect(selection.locator('.nq-roadmap-prerequisite')).toHaveRole('button');
-  await expect(page.locator('.nq-roadmap-practice')).toHaveCount(0);
-  const [lockedMapBox, lockedNodeBox, lockedSelectionBox] = await Promise.all([
-    page.locator('.nq-roadmap-map').boundingBox(),
-    frontier.boundingBox(),
-    selection.boundingBox(),
-  ]);
-  expect(lockedMapBox).not.toBeNull();
-  expect(lockedNodeBox).not.toBeNull();
-  expect(lockedSelectionBox).not.toBeNull();
-  const lockedShellBox = await page.locator('.nq-roadmap-map-shell').boundingBox();
-  expect(lockedShellBox).not.toBeNull();
-  expect(lockedSelectionBox!.x + lockedSelectionBox!.width).toBeLessThanOrEqual(lockedMapBox!.x);
-  expect(Math.abs(lockedSelectionBox!.height - lockedMapBox!.height)).toBeLessThan(2);
-  expect(lockedSelectionBox!.width / lockedShellBox!.width).toBeGreaterThan(0.26);
-  expect(lockedSelectionBox!.width / lockedShellBox!.width).toBeLessThan(0.31);
-  expect(lockedNodeBox!.x).toBeGreaterThanOrEqual(lockedMapBox!.x);
-  expect(lockedNodeBox!.x + lockedNodeBox!.width).toBeLessThanOrEqual(lockedMapBox!.x + lockedMapBox!.width);
-  expect(lockedNodeBox!.y).toBeGreaterThanOrEqual(lockedMapBox!.y);
-  expect(lockedNodeBox!.y + lockedNodeBox!.height).toBeLessThanOrEqual(
-    lockedMapBox!.y + lockedMapBox!.height,
-  );
-  await page.screenshot({ path: testInfo.outputPath('learning-roadmap-locked-condition.png') });
-  await currentUnit.click();
-  await expect(page.locator('.nq-roadmap-practice')).toBeVisible();
-  const map = page.locator('.nq-roadmap-map');
-  const mapShell = page.locator('.nq-roadmap-map-shell');
-  const canvas = page.locator('.nq-roadmap-canvas');
-  await expect(page.locator('.nq-roadmap-map-tools')).toHaveCount(0);
-  await expect(page.locator('.nq-roadmap-zoom-out')).toHaveCount(0);
-  await expect(page.locator('.nq-roadmap-zoom-value')).toHaveCount(0);
-  await expect(page.locator('.nq-roadmap-zoom-in')).toHaveCount(0);
-  await expect(page.locator('.nq-roadmap-reset')).toHaveCount(0);
-  await map.dispatchEvent('wheel', { ctrlKey: true, deltaY: 500, clientX: 240, clientY: 200 });
-  await expect(page.locator('.nq-roadmap-gesture-hint')).toHaveCount(0);
-  await expect(canvas).toHaveAttribute('style', /scale\(0\.2\)/);
-  await expect(mapShell).toHaveAttribute('data-zoom-detail', 'overview');
-  await expect(currentUnit.locator('.nq-roadmap-node-name')).toBeHidden();
-  await page.screenshot({ path: testInfo.outputPath('learning-roadmap-20-percent.png') });
-  await map.dispatchEvent('wheel', { ctrlKey: true, deltaY: -160, clientX: 240, clientY: 200 });
-  await expect(canvas).toHaveAttribute('style', /scale\(1\)/);
-  await expect(mapShell).toHaveAttribute('data-zoom-detail', 'detail');
-  await frontier.dispatchEvent('click');
-  await currentUnit.dispatchEvent('click');
-  const [mapBox, currentNodeBox, selectionBox] = await Promise.all([
-    map.boundingBox(),
-    currentUnit.boundingBox(),
-    selection.boundingBox(),
-  ]);
-  expect(mapBox).not.toBeNull();
-  expect(currentNodeBox).not.toBeNull();
-  expect(selectionBox).not.toBeNull();
-  expect(
-    Math.abs(currentNodeBox!.x + currentNodeBox!.width / 2 - (mapBox!.x + mapBox!.width / 2)) +
-      Math.abs(currentNodeBox!.y + currentNodeBox!.height / 2 - (mapBox!.y + mapBox!.height / 2)),
-  ).toBeGreaterThan(8);
-
-  await map.click({ position: { x: 12, y: 12 } });
-  await expect(selection).toHaveCount(0);
-  const [expandedMapBox, expandedShellBox] = await Promise.all([map.boundingBox(), mapShell.boundingBox()]);
-  expect(expandedMapBox).not.toBeNull();
-  expect(expandedShellBox).not.toBeNull();
-  expect(Math.abs(expandedMapBox!.width - expandedShellBox!.width)).toBeLessThan(2);
-  await currentUnit.click();
-  await expect(selection).toBeVisible();
-
-  const beforeWheel = await canvas.getAttribute('style');
-  await map.dispatchEvent('wheel', { deltaX: 32, deltaY: 48 });
-  await expect.poll(() => canvas.getAttribute('style')).not.toBe(beforeWheel);
-  await map.dispatchEvent('wheel', { ctrlKey: true, deltaY: -20, clientX: 240, clientY: 200 });
-  await expect(canvas).toHaveAttribute('style', /scale\(1\.1\)/);
-
-  await map.dispatchEvent('pointerdown', {
-    pointerId: 1,
-    pointerType: 'touch',
-    button: 0,
-    clientX: 180,
-    clientY: 200,
-  });
-  await map.dispatchEvent('pointerdown', {
-    pointerId: 2,
-    pointerType: 'touch',
-    button: 0,
-    clientX: 280,
-    clientY: 200,
-  });
-  await map.dispatchEvent('pointermove', {
-    pointerId: 2,
-    pointerType: 'touch',
-    clientX: 320,
-    clientY: 200,
-  });
-  await expect(canvas).toHaveAttribute('style', /scale\(1\.5/);
-  await map.dispatchEvent('pointerup', { pointerId: 2, pointerType: 'touch' });
-  await map.dispatchEvent('pointerup', { pointerId: 1, pointerType: 'touch' });
-  await page.screenshot({ path: testInfo.outputPath('learning-roadmap-gestures.png') });
-  await allSubjects.click();
-  await expect(allSubjectsOverview).toBeVisible();
+  const atlas = page.frameLocator('.nq-roadmap-atlas');
+  await expect(atlas.getByRole('heading', { name: '学習ロードマップ' })).toBeVisible();
+  const subject = atlas.getByRole('combobox', { name: '教科' });
+  await expect(subject.getByRole('option')).toHaveText(['算数', '国語', '生活']);
+  await expect(atlas.locator('.sa-focus')).toBeVisible();
+  await subject.selectOption('sansu');
+  await atlas.getByRole('button', { name: '単元の全体図' }).click();
+  await atlas.locator('[data-unit="sansu.g1.legacy-math-1-1"]').click();
+  await expect(atlas.getByRole('button', { name: 'この単元へ' })).toBeVisible();
   await page.setViewportSize({ width: 640, height: 540 });
-  await expect(allSubjects).toBeVisible();
-  await expect(allSubjectsOverview).toBeVisible();
-  await page.getByRole('button', { name: /もどる/ }).click();
+  await expect(subject).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('learning-roadmap-normal-mode.png') });
+  await atlas.getByRole('button', { name: 'もどる', exact: true }).click();
   await expect(menuHome).toBeVisible();
   await menuHome.getByRole('button', { name: /ずかん/ }).click();
   await expect(page.getByRole('button', { name: 'マナビモノ' })).toBeVisible();
@@ -316,16 +156,9 @@ test('新規ゲームから2Dロードマップを開き、セーブ後に同じ
     await expect(menuHome).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout: 15_000, intervals: [500, 1_000] });
   await menuHome.getByRole('button', { name: /がくしゅう/ }).click();
-  await expect(roadmap).toBeVisible();
-  await expect(page.locator('.nq-roadmap-grade-row')).toBeVisible();
-  await expect(page.locator('.nq-roadmap-term-row')).toBeVisible();
-  await expect(page.locator('.nq-roadmap-grade')).toHaveCount(7);
-  await expect(page.locator('.nq-roadmap-term')).toHaveCount(4);
-  for (const label of ['こくご', 'さんすう', 'りか', 'しゃかい', 'せいかつ', 'えいご']) {
-    await expect(page.getByRole('button', { name: new RegExp(`^${label} `) })).toBeVisible();
-  }
+  await expect(subject.getByRole('option')).toHaveText(['算数', '国語', '理科', '社会', '生活', '英語']);
   await page.screenshot({ path: testInfo.outputPath('learning-roadmap-developer-mode.png') });
-  await page.locator('.nq-menu-back').click();
+  await atlas.getByRole('button', { name: 'もどる', exact: true }).click();
   await expect(menuHome).toBeVisible();
   await page.locator('.nq-menu-close').click();
 

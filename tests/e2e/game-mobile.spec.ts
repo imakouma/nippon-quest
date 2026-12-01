@@ -32,9 +32,8 @@ test('横画面の国語の技マップが自分の進捗を表示し、必要�
     .locator('.nq-menu-home')
     .getByRole('button', { name: /がくしゅう/ })
     .tap();
-  await page.locator('.nq-roadmap-subject[data-subject="kokugo"]').tap();
-  await page.locator('.nq-roadmap-atlas-open').tap();
   const atlas = page.frameLocator('.nq-roadmap-atlas');
+  await atlas.getByRole('combobox', { name: '教科' }).selectOption('kokugo');
   await atlas.locator('.sa-focus').tap();
   await expect(atlas.locator('aside .skill-ability')).toContainText('バトルでの効果');
   await page.screenshot({ path: info.outputPath('kokugo-skill-effect-landscape.png') });
@@ -45,7 +44,7 @@ test('横画面の国語の技マップが自分の進捗を表示し、必要�
   await expect(atlas.getByRole('button', { name: /満点にした例/ })).toHaveCount(0);
   await page.screenshot({ path: info.outputPath('kokugo-roadmap-landscape.png') });
   await atlas.getByRole('button', { name: 'この単元へ' }).tap();
-  await expect(page.locator('.nq-roadmap-selection-name')).toContainText('ひらがな');
+  await expect(page.locator('.nq-bq-slot .nq-q')).toBeVisible();
 });
 
 test('技のバトル効果を習得前とレベルアップ後で見分け、必要な単元に移れる', async ({ page }, info) => {
