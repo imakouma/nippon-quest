@@ -572,8 +572,7 @@
     }
     const graph = layoutSkills(list);
     let focus = list.find((s) => s.skill === options.lastSkillObject) || list[0];
-    let mode = 'near',
-      grade = 0,
+    let grade = 0,
       snapshot = '',
       camera = null;
     function point(x, y) {
@@ -674,25 +673,15 @@
       true,
     );
     const summary = el('span', 'sa-label'),
-      near = el('button', ''),
       all = el('button', ''),
       select = el('select', '');
-    near.textContent = 'このあたり';
     all.textContent = '全体';
     select.setAttribute('aria-label', '技の学年');
     select.add(new Option('全学年', '0'));
     for (const g of [...new Set(list.map((it) => it.grade))].sort((a, b) => a - b))
       select.add(new Option(g + '年', g));
-    bar.append(summary, near, all, select);
-    near.onclick = () => {
-      mode = 'near';
-      grade = 0;
-      select.value = '0';
-      camera = null;
-      draw();
-    };
+    bar.append(summary, all, select);
     all.onclick = () => {
-      mode = 'all';
       grade = 0;
       select.value = '0';
       camera = null;
@@ -700,14 +689,11 @@
     };
     select.onchange = () => {
       grade = Number(select.value);
-      mode = 'all';
       camera = null;
       draw();
     };
     function draw() {
       if (!view.clientWidth || !view.clientHeight) return;
-      near.setAttribute('aria-pressed', mode === 'near');
-      all.setAttribute('aria-pressed', mode === 'all');
       const previous = camera
         ? {
             center: point(view.clientWidth / 2, view.clientHeight / 2),
@@ -842,41 +828,9 @@
       view.replaceChildren(stage);
       const min = Math.min(1, width / areaW, height / areaH);
       camera = { area, stage, min, w: areaW, h: areaH, z: 1, ox: 0, oy: 0 };
-      const nearby = [focus, ...focus.parents];
-      if (!focus.parents.length) nearby.push(...focus.children);
-      const cluster = nearby.filter((it) => pos.has(it)).map((it) => pos.get(it));
-      const mid = cluster.length
-        ? {
-            x: (Math.min(...cluster.map((p) => p.x)) + Math.max(...cluster.map((p) => p.x)) + w) / 2,
-            y: (Math.min(...cluster.map((p) => p.y)) + Math.max(...cluster.map((p) => p.y)) + h) / 2,
-          }
-        : { x: areaW / 2, y: areaH / 2 };
-      const neighborhoodScale = cluster.length
-        ? Math.min(
-            1,
-            width / (Math.max(...cluster.map((p) => p.x)) - Math.min(...cluster.map((p) => p.x)) + w + 14),
-            height / (Math.max(...cluster.map((p) => p.y)) - Math.min(...cluster.map((p) => p.y)) + h + 14),
-          )
-        : 1;
-      const startScale = previous
-        ? previous.fit
-          ? min
-          : previous.z
-        : mode === 'all'
-          ? min
-          : Math.max(0.82, neighborhoodScale);
-      const initial = mode === 'near' ? mid : { x: areaW / 2, y: areaH / 2 };
-      if (mode === 'near' && !previous && pos.has(focus)) {
-        // A wide branch may not fit at a readable scale. Keep the selected card fully in view.
-        const selected = pos.get(focus);
-        const marginX = Math.max(0, (width / startScale - w) / 2 - 6);
-        const marginY = Math.max(0, (height / startScale - h) / 2 - 6);
-        const x = selected.x + w / 2;
-        const y = selected.y + h / 2;
-        initial.x = Math.max(x - marginX, Math.min(x + marginX, initial.x));
-        initial.y = Math.max(y - marginY, Math.min(y + marginY, initial.y));
-      }
-      scale(startScale, width / 2, height / 2, previous?.center || initial);
+      const startScale = previous && !previous.fit ? previous.z : min;
+      const center = previous?.center ?? { x: areaW / 2, y: areaH / 2 };
+      scale(startScale, width / 2, height / 2, center);
     }
     const observer = new ResizeObserver(() => {
       if (!root.isConnected) return;

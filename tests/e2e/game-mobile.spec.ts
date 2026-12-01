@@ -253,7 +253,6 @@ test('かけ算の成長と習得を同じ単元でたどれる', async ({ page 
   await expect.poll(parents).toEqual(parentIds.sort());
   await page.getByRole('button', { name: '全体', exact: true }).tap();
   await expect.poll(parents).toEqual(parentIds);
-  await page.getByRole('button', { name: 'このあたり', exact: true }).tap();
   await expect(hammer).toBeInViewport();
   await page.screenshot({ path: info.outputPath('hammer-shared-unit-links.png') });
   const shared = panel.locator('.shared-units');
@@ -269,14 +268,14 @@ test('かけ算の成長と習得を同じ単元でたどれる', async ({ page 
   await expect(panel.locator('.level-choices button[aria-pressed="true"]')).toHaveText('Lv.3');
 });
 
-test('横に広い分岐でも「このあたり」に選んだ技が収まる', async ({ page }) => {
+test('横に広い分岐でも最初から全体と選んだ技が収まる', async ({ page }) => {
   const screen = page.viewportSize()!;
   await page.setViewportSize({ width: screen.height, height: screen.width });
   await page.goto('/learning-atlas/math-atlas.html?subject=shakai&map=skills&skill=sk-shakai-g3-map');
   const focus = page.locator('.sa-focus[data-skill-id="sk-shakai-g3-map"]');
+  await expect(page.getByRole('button', { name: 'このあたり', exact: true })).toHaveCount(0);
   await expect(focus).toBeInViewport({ ratio: 0.99 });
   await page.getByRole('button', { name: '全体', exact: true }).tap();
-  await page.getByRole('button', { name: 'このあたり', exact: true }).tap();
   await expect(focus).toBeInViewport({ ratio: 0.99 });
 });
 
