@@ -367,7 +367,7 @@ test('バトル：必殺技を えらぶと 問題が出て、答えると採点
   });
   await start(page, 1);
   await page.locator('.nq-cmd[data-cmd="skill"]').click();
-  await page.locator('[data-skill]:not(.nq-opt-off)').first().click();
+  await page.locator('[data-skill="sk-kazoe-giri"]').click();
   const question = page.locator('.nq-bq');
   await expect(question).toBeVisible({ timeout: 20_000 });
   await expect(question).toHaveAttribute('aria-modal', 'true');

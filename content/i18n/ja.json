@@ -2542,6 +2542,8 @@
     "cloth": "ふく",
     "hairStyle": "かみがた",
     "eyes": "め",
+    "eyeShape": "めの かたち",
+    "eyeColor": "めの いろ",
     "option": "{part} {n}",
     "previous": "{part}を ひとつ もどす",
     "next": "{part}を ひとつ すすめる"

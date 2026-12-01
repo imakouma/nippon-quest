@@ -85,12 +85,12 @@ test('新規ゲーム設定は大きな選択肢と読み上げ可能な選択�
   const setup = page.getByRole('dialog', { name: /たびの じゅんび/ });
   await expect(setup).toBeVisible();
   await expect(setup).toHaveAttribute('aria-modal', 'true');
-  const grade = setup.getByRole('combobox', { name: /がくねん/ });
-  await expect(grade).toBeFocused();
+  const firstControl = setup.getByRole('button', { name: /かみを ひとつ もどす/ });
+  await expect(firstControl).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(setup.getByRole('button', { name: 'はじめる' })).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(grade).toBeFocused();
+  await expect(firstControl).toBeFocused();
   await expect(setup.getByRole('img', { name: /しゅじんこうの みため/ })).toBeVisible();
 
   const colorChoice = setup.getByRole('button', { name: /^かみ 1$/ });
@@ -124,7 +124,6 @@ test('物語画面は読みやすい操作部と現在位置を持つ', async ({
   await page.goto('/?resetSaves=1');
   await page.getByRole('menuitem', { name: /はじめから/ }).click();
   await page.getByRole('button', { name: /スロット 1/ }).click();
-  await page.getByRole('combobox', { name: /がくねん/ }).selectOption('1');
   await page.getByRole('button', { name: 'はじめる' }).click();
 
   const story = page.getByRole('dialog', { name: 'ものがたりの シーン' });
@@ -179,8 +178,9 @@ test('メニューと保護者画面はモーダルとしてフォーカスを�
   await expect(menu.getByRole('group', { name: 'メニュー' })).toBeVisible();
   await expect(menu.getByRole('button', { name: 'がくしゅう' })).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(menu.locator('iframe.nq-roadmap-atlas')).toBeVisible();
-  await page.keyboard.press('Escape');
+  const atlas = menu.frameLocator('.nq-roadmap-atlas');
+  await expect(atlas.getByRole('heading', { name: '学習ロードマップ' })).toBeVisible();
+  await atlas.getByRole('button', { name: 'もどる', exact: true }).press('Enter');
   await expect(menu.getByRole('button', { name: 'がくしゅう' })).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');

@@ -43,6 +43,77 @@ export async function loadHeroDetail(base: string): Promise<void> {
   }
 }
 
+export const HERO_IRIS_COLORS = [
+  '#694439',
+  '#3599dc',
+  '#58ae69',
+  '#ad792f',
+  '#aa77d8',
+  '#537785',
+  '#42b9ad',
+  '#bd5966',
+] as const;
+
+// Bounds of the two iris interiors in each front-facing source cel, before its 30px inset.
+// Each entry is [left x, right x, top y, bottom y], with three-pixel-wide interiors.
+const FRONT_IRISES = [
+  [
+    [41, 53, 40, 45],
+    [41, 53, 40, 45],
+    [41, 54, 41, 44],
+  ],
+  [
+    [44, 56, 42, 45],
+    [44, 56, 43, 46],
+    [43, 56, 41, 44],
+  ],
+  [
+    [44, 56, 40, 43],
+    [44, 56, 40, 43],
+    [44, 56, 38, 42],
+  ],
+  [
+    [42, 54, 44, 48],
+    [42, 54, 42, 46],
+    [43, 54, 44, 48],
+  ],
+] as const;
+
+function paintFrontIrises(
+  data: ImageData,
+  original: Uint8ClampedArray,
+  look: Look,
+  style: number,
+  frame: number,
+): void {
+  const shape = look.eyes ?? 0;
+  const color = HERO_IRIS_COLORS[look.eyeColor ?? 0] ?? HERO_IRIS_COLORS[0];
+  if (!shape && !look.eyeColor) return;
+  const [left, right, top, bottom] = FRONT_IRISES[style]![frame]!;
+  const rgb = [1, 3, 5].map((offset) => Number.parseInt(color.slice(offset, offset + 2), 16));
+  const { data: pixels, width } = data;
+  const skin = [1, 3, 5].map((offset) => Number.parseInt(look.skin.slice(offset, offset + 2), 16));
+  for (const start of [left, right]) {
+    const iris: { y: number; offset: number; light: number }[] = [];
+    for (let y = top; y <= bottom; y++) {
+      for (let x = start; x < start + 3; x++) {
+        const offset = ((y + 30) * width + x) * 4;
+        const [r, g, b, alpha] = original.subarray(offset, offset + 4);
+        if (alpha! < 128 || r! < 24 || r! > 125 || r! < g! + 6 || r! < b! || b! > g! + 9) continue;
+        iris.push({ y, offset, light: Math.min(1, (r! + g!) / 145) });
+      }
+    }
+    const edge = shape === 1 ? iris.at(-1)?.y : shape === 2 ? iris[0]?.y : undefined;
+    for (const { y, offset, light } of iris) {
+      if (y === edge) {
+        pixels.set(skin, offset);
+      } else if (look.eyeColor) {
+        for (let channel = 0; channel < 3; channel++) pixels[offset + channel] = rgb[channel]! * light;
+      }
+    }
+  }
+}
+
 function tint(data: ImageData, look: Look): void {
   const targets = [look.hair, look.skin, look.top].map((hex) =>
     [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16)),
@@ -91,6 +162,8 @@ export function heroDetailSheet(look: Look, battle = false): HTMLCanvasElement {
   const getFrames = (appearance: Look) => (battle ? battleFrames(appearance) : walkFrames(appearance, true));
   const selected = getFrames(look);
   const unequipped = look.costumes?.length ? getFrames({ ...look, costumes: [] }) : selected;
+  const frontFrames =
+    !battle && sources && look.eyes ? getFrames({ ...look, costumes: [], eyes: 0 }) : undefined;
   const styleIndex = (look.hairStyle ?? 0) - 1;
   const styleSource = walkStyles[styleIndex];
   const battleSource = battle ? (styleIndex < 0 ? defaultBattleStyle : battleStyles[styleIndex]) : undefined;
@@ -130,10 +203,12 @@ export function heroDetailSheet(look: Look, battle = false): HTMLCanvasElement {
         );
       }
       const pixels = frameCtx.getImageData(0, 0, HERO_DETAIL_W, HERO_DETAIL_H);
+      const original = !battle && i < 3 && (look.eyes || look.eyeColor) ? pixels.data.slice() : undefined;
       tint(pixels, look);
+      if (original) paintFrontIrises(pixels, original, look, styleSource ? styleIndex + 1 : 0, i);
       frameCtx.putImageData(pixels, 0, 0);
     }
-    const appearanceGrid = sources ? unequipped[i]! : grid;
+    const appearanceGrid = sources ? ((i < 3 ? frontFrames?.[i] : undefined) ?? unequipped[i]!) : grid;
     appearanceGrid.forEach((row, y) =>
       row.forEach((color, x) => {
         if (sources && color === (battle && i >= 3 && !battleSource ? regularBase : base)[i]![y]![x]) return;
@@ -145,7 +220,7 @@ export function heroDetailSheet(look: Look, battle = false): HTMLCanvasElement {
         }
       }),
     );
-    if (sources && grid !== appearanceGrid) paintCostumeDetail(frameCtx, grid, appearanceGrid, HERO_DETAIL);
+    if (sources && look.costumes?.length) paintCostumeDetail(frameCtx, grid, appearanceGrid, HERO_DETAIL);
     ctx.drawImage(frameCanvas, (i % cols) * HERO_DETAIL_W, Math.floor(i / cols) * HERO_DETAIL_H);
   });
   return canvas;
