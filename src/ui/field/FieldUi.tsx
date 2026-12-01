@@ -125,9 +125,19 @@ export function FieldHud({
             guidance.marker ? { left: `${guidance.marker.x}px`, top: `${guidance.marker.y}px` } : undefined
           }
         >
-          <span style={guidance.marker ? { transform: `rotate(${guidance.marker.angle}deg)` } : undefined}>
-            {guidance.direction === 'map' ? '◀' : '▲'}
-          </span>
+          <span
+            class="nq-quest-face"
+            style={{
+              backgroundImage: `url(${import.meta.env.BASE_URL}assets/sprites/animations/batch-01/michiru-v1.png)`,
+            }}
+          />
+          <svg
+            class="nq-quest-arrow"
+            viewBox="0 0 24 36"
+            style={{ transform: `rotate(${guidance.marker?.angle ?? -90}deg)` }}
+          >
+            <path d="M12 2 22 14H16V34H8V14H2Z" />
+          </svg>
         </div>
       )}
       <ContextActionButton action={action} />
