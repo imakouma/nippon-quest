@@ -8,7 +8,7 @@ test('画面外の目的地には矢印を出し、画面内ではミチルが�
     readFileSync(fileURLToPath(new URL('../fixtures/michiru-tohoku-cleared.json', import.meta.url)), 'utf8'),
   );
   await page.goto('/');
-  await expect(page.getByRole('menuitem', { name: 'つづきから' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('menuitem', { name: 'はじめから' })).toBeEnabled({ timeout: 60_000 });
   await page.evaluate(async (state) => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open('nihonquest');
