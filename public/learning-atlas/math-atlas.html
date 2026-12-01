@@ -339,10 +339,6 @@
       height: 24px;
       image-rendering: pixelated;
     }
-    .ability-gauge {
-      font-size: 12px;
-      color: #615741;
-    }
     aside .ability-effect {
       margin: 5px 0 7px;
       font-weight: 700;
@@ -352,8 +348,9 @@
     }
     .ability-stats {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(3, max-content);
+      justify-content: space-between;
+      column-gap: 3px;
       margin: 0;
       font-size: 12px;
     }
@@ -364,13 +361,11 @@
       font-weight: 750;
       font-variant-numeric: tabular-nums;
     }
-    .ability-gauge {
-      display: block;
-      margin-top: 3px;
-    }
     .level-box {
       display: grid;
-      gap: 4px;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
       margin: 6px 0 8px;
       padding: 8px 10px;
       background: #eaf2db;
@@ -384,29 +379,43 @@
       font-size: 12px;
     }
     .level-box b {
-      font-size: 16px;
+      font-size: clamp(14px, 1.6cqw, 16px);
+      white-space: nowrap;
     }
     .growth-unit .level-route {
       font-size: 12px;
       color: #475d2e;
     }
-    .level-box progress {
+    .level-meter {
+      display: grid;
+      place-items: center;
+      color: #223f2c;
+      font:
+        750 13px/1.15 system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .level-meter > * {
+      grid-area: 1 / 1;
+    }
+    .level-meter progress {
       appearance: none;
       width: 100%;
-      height: 7px;
-      border: 0;
-      border-radius: 10px;
+      height: 22px;
+      border: 1px solid #96a98b;
+      border-radius: 6px;
       overflow: hidden;
-      background: #cbd9be;
+      background: #e1e9d8;
     }
-    .level-box progress::-webkit-progress-bar {
-      background: #cbd9be;
+    .level-meter progress::-webkit-progress-bar {
+      background: #e1e9d8;
     }
-    .level-box progress::-webkit-progress-value {
-      background: #5b8241;
+    .level-meter progress::-webkit-progress-value {
+      background: #9bc878;
     }
-    .level-box progress::-moz-progress-bar {
-      background: #5b8241;
+    .level-meter progress::-moz-progress-bar {
+      background: #9bc878;
     }
     .level-choices {
       display: grid;
@@ -433,6 +442,21 @@
         0 0 0 1.5px #cc9638,
         0 0 5px 1px #eac67899;
     }
+    @container (max-width: 850px) {
+      aside:has(.skill-ability) {
+        width: clamp(234px, 31cqw, 350px);
+      }
+      .skill-ability {
+        padding-inline: 5px;
+      }
+      .ability-values {
+        gap: 4px;
+      }
+      .ability-values img {
+        width: 18px;
+        height: 18px;
+      }
+    }
     @container (max-width: 720px) {
       #workspace:has(.skill-heading) .sa-bar {
         gap: 4px;
@@ -446,7 +470,7 @@
         padding-block: 4px;
       }
       .level-box {
-        gap: 2px;
+        gap: 6px;
         margin: 3px 0 4px;
         padding: 4px 8px;
       }
@@ -526,7 +550,7 @@
       <h2 id="trial-title"></h2>
     </header>
   </dialog>
-  <script src="atlas-subject-data.js?v=unit-skill-links"></script>
+  <script src="atlas-subject-data.js?v=skill-mp-limit"></script>
   <script src="skill-atlas.js?v=unit-skill-links"></script>
   <script src="unit-atlas.js?v=subjects"></script>
   <script>
@@ -642,31 +666,30 @@
       return mark;
     }
     function abilityPanel(skill, level) {
-      const { element: attribute, extraEffect, power, accuracy, costGauge } = skill.battle;
+      const { element: attribute, extraEffect, power, accuracy, costGauge, maxMp } = skill.battle;
+      const charged = costGauge > 0;
       const labels = window.atlasAbilityLabels;
       const box = element('section', '', 'skill-ability');
       const header = element('div', '', 'ability-heading');
       const heading = element('h3', labels.heading);
       heading.id = 'ability-heading';
       box.setAttribute('aria-labelledby', heading.id);
-      const kind = element('span', costGauge > 0 ? labels.chargeSkill : labels.normalSkill, 'ability-kind');
-      kind.dataset.charge = String(costGauge > 0);
+      const kind = element('span', charged ? labels.chargeSkill : labels.normalSkill, 'ability-kind');
+      kind.dataset.charge = String(charged);
       header.append(heading, kind);
       const values = element('div', '', 'ability-values');
       const stats = element('dl', '', 'ability-stats');
       for (const [label, value] of [
         [labels.power, power[level - 1]],
         [labels.accuracy, accuracy[level - 1] + '%'],
+        [charged ? labels.gaugeCost : labels.mp, charged ? costGauge : maxMp],
       ]) {
         const stat = element('div', '');
         stat.append(element('dt', label), element('dd', value));
         stats.append(stat);
       }
       values.append(elementMark(attribute), stats);
-      const gauge = (costGauge ? labels.spend : labels.charge)
-        .replace('{subject}', D.label)
-        .replace('{n}', costGauge);
-      box.append(header, values, element('small', gauge, 'ability-gauge'));
+      box.append(header, values);
       if (extraEffect) box.append(element('p', extraEffect, 'ability-effect'));
       return box;
     }
@@ -674,15 +697,20 @@
       const box = element('div', '', 'level-box');
       const labels = window.atlasAbilityLabels;
       if (progress.nextLevel) {
-        const remaining = labels.untilNextLevel
-          .replace('{level}', progress.nextLevel)
-          .replace('{count}', progress.remaining);
-        box.append(element('b', remaining));
+        const target = labels.untilNextLevel.replace('{level}', progress.nextLevel);
+        const total = progress.required.length;
+        const done = total - progress.remaining;
+        const count = labels.unitProgress.replace('{done}', done).replace('{total}', total);
+        const track = element('span', '', 'level-meter');
         const meter = document.createElement('progress');
-        meter.max = progress.required.length;
-        meter.value = meter.max - progress.remaining;
-        meter.setAttribute('aria-label', skill.name + 'のレベルアップに必要な単元');
-        box.append(meter);
+        meter.max = total;
+        meter.value = done;
+        meter.setAttribute('aria-label', skill.name + ' ' + target);
+        meter.setAttribute('aria-valuetext', count);
+        const caption = element('span', count);
+        caption.setAttribute('aria-hidden', 'true');
+        track.append(meter, caption);
+        box.append(element('b', target), track);
       } else box.append(element('b', labels.maxLevel));
       panel.append(box);
     }

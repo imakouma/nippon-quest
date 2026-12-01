@@ -36,15 +36,18 @@ const byQuestion = new Map<string, string>();
 for (const [unit, ids] of Object.entries(units)) for (const id of ids) byQuestion.set(id, unit);
 const perfectPrefix = (subject: Subject) =>
   subject === 'sansu' ? 'addition-perfect:' : subject + '-perfect:';
-export function unitProgress(game: GameState, subject: Subject): Map<string, UnitRequirement> {
+export function perfectQuestionIds(game: GameState, subject: Subject): Set<string> {
   const perfect = new Set<string>();
   const prefix = perfectPrefix(subject);
   for (const [key, value] of Object.entries(game.progress.counters))
     if (value && key.startsWith(prefix)) perfect.add(key.slice(prefix.length));
   for (const a of game.learning.attempts)
     if (a.score === 1 && byQuestion.get(a.questionId)?.startsWith(subject + '.')) perfect.add(a.questionId);
+  return perfect;
+}
+export function unitProgress(game: GameState, subject: Subject): Map<string, UnitRequirement> {
   const solved = new Map<string, number>();
-  for (const q of perfect) {
+  for (const q of perfectQuestionIds(game, subject)) {
     const unit = byQuestion.get(q);
     if (unit) solved.set(unit, (solved.get(unit) ?? 0) + 1);
   }

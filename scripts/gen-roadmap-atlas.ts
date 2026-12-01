@@ -7,6 +7,7 @@ import subjectQuestions from '../content/subject-roadmap-questions.json';
 import mathUnlocks from '../content/math-skill-prerequisites.json';
 import mathLevels from '../content/math-skill-level-units.json';
 import otherRules from '../content/subject-skill-unit-rules.json';
+import moveMpLimits from '../content/skill-mp-limits.json';
 import { loadContent } from '../src/core/content/loader';
 import type { Skill } from '../src/core/content/schemas';
 import { canonicalUnitId } from '../src/core/learning/unitAliases';
@@ -26,6 +27,7 @@ import { reachableSkillStages } from './roadmap-atlas-levels';
 const content = await loadContent(async (path) =>
   JSON.parse(await readFile(new URL('../content/' + path, import.meta.url), 'utf8')),
 );
+const mpLimits: Readonly<Record<string, number>> = moveMpLimits;
 
 function battleProfile(skill: Skill, maxLevel: number) {
   if (skill.effect !== 'damage' || content.settings.subjectGauge.uniqueSkills[skill.subject] === skill.id) {
@@ -48,10 +50,13 @@ function battleProfile(skill: Skill, maxLevel: number) {
   const profiles = Array.from({ length: maxLevel }, (_, index) =>
     trainedAssignedSkill(skill, { [progressionPrefix(skill.subject) + '-level:' + skill.id]: index + 1 }),
   );
+  const maxMp = mpLimits[skill.id];
+  if (maxMp === undefined) throw new Error('Missing skill MP limit for ' + skill.id);
   return {
     element: skill.element,
     extraEffect,
     costGauge: skill.costGauge,
+    maxMp,
     power: profiles.map((p) => p.power),
     accuracy: profiles.map((p) => p.accuracy ?? 100),
   };
@@ -166,6 +171,7 @@ const abilityLabels = Object.fromEntries(
     ...ja.roadmapAbility,
     normalSkill: ja.battle.normalSkills,
     chargeSkill: ja.battle.chargeSkills,
+    mp: ja.field.statMp,
   }).map(([key, value]) => [key, stripRuby(value)]),
 );
 writeFileSync(

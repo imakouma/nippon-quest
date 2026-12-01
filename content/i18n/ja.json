@@ -11,13 +11,13 @@
     "sharedGrowth": "育[そだ]つ技[わざ]",
     "sharedUnlock": "この単元[たんげん]が必要[ひつよう]な技[わざ]",
     "learnedTitle": "{name} Lv.{level}",
-    "untilNextLevel": "Lv.{level}まであと{count}単元[たんげん]",
+    "untilNextLevel": "Lv.{level}まで",
+    "unitProgress": "{done} / {total} 単元[たんげん]",
     "maxLevel": "最高[さいこう]レベル",
     "levelChoices": "レベルごとの威力[いりょく]と条件[じょうけん]",
     "power": "いりょく",
     "accuracy": "めいちゅう",
-    "charge": "{subject}のゲージをためる",
-    "spend": "{subject}のゲージを{n}つかう"
+    "gaugeCost": "消費[しょうひ]ゲージ"
   },
   "sorobanTrial": {
     "intro": "そろばんはじき Lv.{level}　「そろばん」{done} / {total}問[もん]\nさいごの1もんで まんてんを とって、わざを そだてよう。\nこのたいけんは ぼうけんのセーブに はいりません。",
