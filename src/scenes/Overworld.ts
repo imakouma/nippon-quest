@@ -1,6 +1,6 @@
 import { preloadMonsterVisual } from './battle/preloadMonsterImages';
 import { HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet } from '../rendering/heroHighDetail';
-import { createBossMarker } from './overworld/bossMarker';
+import { createBossMarker, preloadRegionBossVisuals } from './overworld/bossMarker';
 import { aomoriKagurabiPhase, KAGURABI_ID, setAomoriKagurabiPhase } from '../core/progression/aomoriKagurabi';
 /** フィールド・町・ダンジョン・離島をマス移動で調停する Scene。 */
 import Phaser from 'phaser';
@@ -281,7 +281,7 @@ interface MidBoss {
   def: Monster;
   parts: Phaser.GameObjects.GameObject[];
   /** オーラの光のつぶを出しつづけるタイマー */
-  sparks: Phaser.Time.TimerEvent;
+  sparks?: Phaser.Time.TimerEvent;
 }
 
 /** 名所エリアの 関所（エリアの さかいの 門。openedBy の エリアの ぬしを たおすと ひらく） */
@@ -450,6 +450,7 @@ export class OverworldScene extends Phaser.Scene {
     const game = this.gs();
     if (this.areaId() === 'aomori' && game && aomoriKagurabiPhase(game) === 'following')
       preloadMonsterVisual(this, this.content(), KAGURABI_ID);
+    if (this.kind() === 'field') preloadRegionBossVisuals(this, this.content(), this.areaId(), game);
     const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     this.load.tilemapTiledJSON(this.mapKey, `${base}/maps/${this.mapKey}.json`);
     // 町・ダンジョンの中でも、左上の地図には その県のフィールドを出す
@@ -1225,14 +1226,14 @@ export class OverworldScene extends Phaser.Scene {
     this.busy = false;
   }
 
-  /** エリアの ぬし：名所の そばに「？」マーク（たおしたら 出ない） */
+  /** エリアの ぬし：名所の そばに ぬしが立つ（たおしたら 出ない） */
   private addRegionBoss(obj: TiledObject, tx: number, ty: number, area: Area | undefined): void {
     const regionId = String(prop(obj, 'region') ?? '');
     const region = area?.regions.find((r) => r.id === regionId);
     const def = region?.boss && this.content()?.monsters.get(region.boss.monsterId);
     if (!area || !region || !def || this.devAll()) return;
     if (regionBossDefeated(this.gs()?.progress, area.id, regionId)) return;
-    const boss = this.bossMarker(tx, ty, def);
+    const boss = this.bossMarker(tx, ty, def, true);
     this.regionBosses.set(boss.tile, { regionId, region, boss });
   }
 
@@ -1350,10 +1351,11 @@ export class OverworldScene extends Phaser.Scene {
     this.areaBoss = this.bossMarker(tx, ty, def);
   }
 
-  private bossMarker(tx: number, ty: number, def: Monster): MidBoss {
+  private bossMarker(tx: number, ty: number, def: Monster, showMonster = false): MidBoss {
     const tile = this.idx(tx, ty);
     this.blocked.add(tile);
-    return { tile, def, ...createBossMarker(this, tx * TILE + 8, ty * TILE + 8, this.rng) };
+    const monster = showMonster ? def : undefined;
+    return { tile, def, ...createBossMarker(this, tx * TILE + 8, ty * TILE + 8, this.rng, monster) };
   }
   private addEvent(obj: TiledObject, tx: number, ty: number, area: Area | undefined): void {
     const ev = area?.events.find((e) => e.trigger.map === this.mapKey && e.trigger.objectName === obj.name);
@@ -1656,10 +1658,10 @@ export class OverworldScene extends Phaser.Scene {
     return choice === 0;
   }
 
-  /** 倒したボスの「？」マークを 消して、そのマスを 通れるように する */
+  /** 倒したボスの表示を 消して、そのマスを 通れるように する */
   private dismissBoss(b: MidBoss): void {
     this.blocked.delete(b.tile);
-    b.sparks.remove();
+    b.sparks?.remove();
     for (const part of b.parts)
       this.tweens.add({
         targets: part,
