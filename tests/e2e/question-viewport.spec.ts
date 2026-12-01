@@ -211,7 +211,7 @@ test('ゲームは問題中も横画面を案内し、横に戻すと解答で�
   await expect(page.locator('.nq-box-next')).toBeVisible();
   await page.locator('.nq-box').click();
   await page.locator('.nq-cmd[data-cmd="skill"]').click();
-  await page.locator('[data-skill="sk-tashizan-giri"]').click();
+  await page.locator('[data-skill]:not(.nq-opt-off)').first().click();
   const frame = page.locator('.nq-bq');
   await expect(frame.locator('.nq-q')).toBeVisible();
   for (const size of [
