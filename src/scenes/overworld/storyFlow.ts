@@ -10,6 +10,7 @@ import type { GameState } from '../../core/state/schema';
 import {
   BATTLE_TUTORIAL_EVENT,
   completeBattleTutorial,
+  isAomoriFirstWildPending,
   queueBattleTutorial,
   shouldShowBattleTutorial,
 } from '../../core/progression/battleTutorial';
@@ -130,7 +131,14 @@ interface PendingBattleTutorialOptions {
 /** 予約済みの説明を最後まで見せてから、同じセーブでの完了を記録する。 */
 export async function runPendingBattleTutorial(options: PendingBattleTutorialOptions): Promise<boolean> {
   if (!shouldShowBattleTutorial(options.mapKey, options.game)) return false;
-  await options.talk(battleTutorialLines());
+  await options.talk(
+    isAomoriFirstWildPending(options.game)
+      ? [
+          { speaker: t('field.prologueFairy'), text: t('field.aomoriOpening.grass') },
+          { speaker: t('field.prologueFairy'), text: t('field.aomoriOpening.skill') },
+        ]
+      : battleTutorialLines(),
+  );
   options.save(completeBattleTutorial(options.getGame()));
   return true;
 }
@@ -151,7 +159,7 @@ export async function runOpeningSequence(options: OpeningSequenceOptions): Promi
   if (named !== options.game) options.setGame(named);
   const story = mapArrivalStory(options.mapKey, named);
   if (story) {
-    options.setGame(queueOpeningBattleTutorial(story));
+    if (story.presentation !== 'opening') options.setGame(story.state);
     await presentCutscene({
       root: options.root,
       lines: story.lines,
@@ -160,6 +168,21 @@ export async function runOpeningSequence(options: OpeningSequenceOptions): Promi
       fairyName: t('field.prologueFairy'),
       afterClose: options.afterCutscene,
     });
+    if (story.presentation === 'opening') {
+      const latest = options.getGame();
+      options.setGame(
+        queueOpeningBattleTutorial({
+          ...story,
+          state: {
+            ...latest,
+            progress: {
+              ...latest.progress,
+              counters: { ...latest.progress.counters, [PROLOGUE_COUNTER]: 1 },
+            },
+          },
+        }),
+      );
+    }
   }
   await runPendingBattleTutorial({
     mapKey: options.mapKey,
