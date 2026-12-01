@@ -123,7 +123,7 @@ test('タップだけで東北地方ボスを倒し、再読込後もバッグ�
   });
   await expect(page.locator('.nq-quest-objective')).toContainText('にほんちず');
   await page.getByRole('button', { name: /の ちずを ひらく$/, exact: true }).click();
-  await page.getByRole('button', { name: 'にほんちず' }).click();
+  await page.getByRole('button', { name: 'にほんちず', exact: true }).click();
   await page.getByRole('button', { name: /この ちほうを くわしく みる/ }).click();
 
   await expect(page.locator('.nq-wmap-island-boss')).toContainText('おしろ');
@@ -193,7 +193,7 @@ test('タップだけで東北地方ボスを倒し、再読込後もバッグ�
     timeout: 30_000,
   });
   await page.getByRole('button', { name: /の ちずを ひらく$/, exact: true }).click();
-  await page.getByRole('button', { name: 'にほんちず' }).click();
+  await page.getByRole('button', { name: 'にほんちず', exact: true }).click();
   await page.getByRole('button', { name: /この ちほうを くわしく みる/ }).click();
   await expect(page.getByRole('button', { name: /(?:浄化|じょうか).*ずみ/ })).toBeDisabled();
   await page.locator('.nq-wmap-arrow').filter({ hasText: '▶' }).click();
