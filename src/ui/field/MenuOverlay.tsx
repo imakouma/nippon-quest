@@ -16,6 +16,8 @@ import { MenuCategoryIcon } from './MenuCategoryIcon';
 import { MenuListRow, type MenuPick } from './MenuListRow';
 import { RoadmapView } from './RoadmapView';
 import { RoadmapAtlas } from './RoadmapAtlas';
+import { RoadmapEntry } from './RoadmapEntry';
+import { availableRoadmapSubjects } from '../../core/learning/subjectUnlocks';
 import './field.css';
 import './menu.css';
 
@@ -77,6 +79,7 @@ export function MenuOverlay({
     );
   const [sel, setSel] = useState(find);
   const [home, setHome] = useState(initialHome);
+  const [atlasSubject, setAtlasSubject] = useState<string | null>(null);
   const [dexEntry, setDexEntry] = useState<string | null>(null);
   const dexScroll = useRef(0);
   const [dexGroup, setDexGroup] = useState<string | null>(null);
@@ -202,6 +205,7 @@ export function MenuOverlay({
       return;
     }
     setHome(false);
+    if (next.key === 'roadmap') setAtlasSubject(null);
     if (next.key !== tab) onTab(next.key);
   };
   const backToHome = () => {
@@ -382,7 +386,7 @@ export function MenuOverlay({
             closeDex();
         }}
       >
-        {(home || !atlasProgress) && (
+        {(home || !atlasProgress || (!atlasSubject && !focusKey && !developerMode)) && (
           <div class="nq-menu-head">
             <span class="nq-menu-title">
               <PixelIcon name="cmd-item" scale={2} />
@@ -442,13 +446,24 @@ export function MenuOverlay({
               </button>
             </div>
           </>
+        ) : atlasProgress && !atlasSubject && !focusKey && !developerMode ? (
+          <RoadmapEntry
+            nodes={roadmapView?.nodes ?? roadmap}
+            available={availableRoadmapSubjects(roadmapView?.nodes ?? roadmap, developerMode)}
+            onOpen={setAtlasSubject}
+            onContinue={onRoadmapSelect}
+          />
         ) : atlasProgress ? (
           <RoadmapAtlas
             nodes={roadmapView?.nodes ?? roadmap}
             progress={atlasProgress}
             developerMode={developerMode}
             focusKey={focusKey}
-            onClose={backToHome}
+            selectedSubject={atlasSubject ?? undefined}
+            onClose={() => {
+              setAtlasSubject(null);
+              if (focusKey || developerMode) backToHome();
+            }}
             onUnit={(node) => onRoadmapSelect(node.id)}
           />
         ) : tab === 'roadmap' ? (

@@ -332,6 +332,7 @@ export function buildRoadmapNodes(input: RoadmapInput): RoadmapNode[] {
       recommendedTerms: currentUnit?.placement?.terms ?? unit.placement?.terms,
       courseKind: currentUnit?.courseKind ?? unit.courseKind,
       mastery,
+      ...(record?.lastAt ? { lastStudiedAt: record.lastAt } : {}),
       attempts,
       retention,
       prerequisiteIds: prerequisites,

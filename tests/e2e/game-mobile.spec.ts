@@ -17,6 +17,7 @@ async function openKokugoAtlas(page: Page, state: ReturnType<typeof createNewGam
     .locator('.nq-menu-home')
     .getByRole('button', { name: /がくしゅう/ })
     .tap();
+  await page.locator('.nq-learning-book-kokugo').tap();
   const atlas = page.frameLocator('.nq-roadmap-atlas');
   await atlas.getByRole('combobox', { name: '教科' }).selectOption('kokugo');
   return atlas;

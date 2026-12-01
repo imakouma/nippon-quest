@@ -20,6 +20,7 @@ test('保護者設定で練習を時間制限なしにしてロードマップ�
   await page.screenshot({ path: 'test-results/sansu-untimed-setting.png' });
   await page.keyboard.press('Escape');
   await menu.getByRole('button', { name: 'がくしゅう', exact: true }).click();
+  await page.locator('.nq-learning-book-sansu').click();
   const atlas = page.frameLocator('.nq-roadmap-atlas');
   await atlas.getByRole('combobox', { name: '教科' }).selectOption('sansu');
   await atlas.getByRole('button', { name: '単元の全体図' }).click();
