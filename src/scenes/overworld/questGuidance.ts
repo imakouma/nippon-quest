@@ -1,3 +1,4 @@
+import { aomoriKagurabiPhase } from '../../core/progression/aomoriKagurabi';
 import type { ContentIndex } from '../../core/content/loader';
 import type { Area } from '../../core/content/schemas';
 import { midBossFlag, regionBossDefeated } from '../../core/progression/route';
@@ -127,7 +128,10 @@ export function resolveQuestGuidance(input: GuidanceInput): {
     const boss = [...input.bosses.values()].find((candidate) => candidate.regionId === input.region);
     if (boss) {
       tile = boss.boss.tile;
-      label = t('field.questDirection.regionBoss');
+      label =
+        area.id === 'aomori' && boss.regionId === 'nebuta' && aomoriKagurabiPhase(game) === 'rescue'
+          ? t('field.aomoriOpening.rescueGoal')
+          : t('field.questDirection.regionBoss');
     } else if (input.bosses.size > 0 && input.region) {
       tile =
         nextRegionGate(
@@ -135,7 +139,10 @@ export function resolveQuestGuidance(input: GuidanceInput): {
           [...input.bosses.values()].map((candidate) => candidate.regionId),
           [...input.gates.values()].map((gate) => ({ ...gate, open: !input.blocked.has(gate.tile) })),
         ) ?? undefined;
-      label = t('field.questDirection.regionBoss');
+      label =
+        area.id === 'aomori' && input.region === 'nebuta' && aomoriKagurabiPhase(game) === 'following'
+          ? t('field.aomoriOpening.followGoal')
+          : t('field.questDirection.regionBoss');
     } else if (input.bosses.size === 0) {
       tile = [...input.transitions].find(
         ([index, transition]) => transition.map === area.mapKeys?.dungeon && !input.locked(index),
