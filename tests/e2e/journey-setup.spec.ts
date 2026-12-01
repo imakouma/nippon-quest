@@ -15,7 +15,9 @@ test('旅の準備は見た目が重ならず、名前は物語の中で決め�
     .locator('.nq-look-controls > div:not(.nq-look-shapes), .nq-look-shapes > div')
     .all()) {
     const labelRight = await row.locator(':scope > span').evaluate((el) => el.getBoundingClientRect().right);
-    const pickerLeft = await row.locator('.nq-look-picker, .nq-eye-buttons, .nq-eye-colors').evaluate((el) => el.getBoundingClientRect().left);
+    const pickerLeft = await row
+      .locator('.nq-look-picker, .nq-eye-buttons, .nq-eye-colors')
+      .evaluate((el) => el.getBoundingClientRect().left);
     expect(labelRight).toBeLessThanOrEqual(pickerLeft);
   }
   await page.screenshot({ path: testInfo.outputPath('journey-setup.png') });
