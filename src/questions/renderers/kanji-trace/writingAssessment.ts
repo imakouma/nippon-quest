@@ -76,16 +76,6 @@ export function assessWriting(
       shapeWeight: 0.5,
     });
     if (match > 0.055 || ratio < 0.65 || ratio > 1.4) return fail('shape', index + 1, recognized);
-    const end = drawn.at(-1)!;
-    const expectedEnd = expected.at(-1)!;
-    const tail = { x: end.x - drawn[54]!.x, y: end.y - drawn[54]!.y };
-    const referenceTail = { x: expectedEnd.x - expected[54]!.x, y: expectedEnd.y - expected[54]!.y };
-    const cosine =
-      (tail.x * referenceTail.x + tail.y * referenceTail.y) /
-      (Math.hypot(tail.x, tail.y) * Math.hypot(referenceTail.x, referenceTail.y));
-    // shortcut: end trajectory checks hooks/sweeps, not pen pressure or calligraphic quality.
-    if (distance(end, expectedEnd) > 0.055 || !Number.isFinite(cosine) || cosine < 0.35)
-      return fail('ending', index + 1, recognized);
   }
   if (recognized !== kanji) return fail('shape', null, recognized);
   return { score: 1, recognized, issue: null, stroke: null };
