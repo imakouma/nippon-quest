@@ -157,14 +157,14 @@
       background: #fffcf3;
     }
     aside:has(.skill-heading) {
+      width: clamp(216px, 31cqw, 350px);
       scroll-padding-block-start: 5rem;
     }
-    .skill-current-level {
-      padding: 2px 7px;
-      border-radius: 5px;
-      background: #e5efdc;
-      color: #30563a;
-      font-weight: 750;
+    .skill-heading h2 {
+      color: #293e33;
+    }
+    .skill-heading .close {
+      flex-shrink: 0;
     }
     aside h2 {
       font-size: clamp(17px, 2.2cqw, 26px);
@@ -354,7 +354,6 @@
     .level-box b {
       font-size: 16px;
     }
-    .level-box small,
     .growth-unit .level-route {
       font-size: 12px;
       color: #475d2e;
@@ -397,8 +396,21 @@
       color: white;
     }
     @container (max-width: 720px) {
+      #workspace:has(.skill-heading) .sa-bar {
+        gap: 4px;
+        padding-inline: 6px;
+      }
+      #workspace:has(.skill-heading) .sa-bar button {
+        padding-inline: 7px;
+        white-space: nowrap;
+      }
       aside:has(.skill-ability) {
         padding-block: 4px;
+      }
+      .level-box {
+        gap: 2px;
+        margin: 3px 0 4px;
+        padding: 4px 8px;
       }
       .skill-ability {
         padding-block: 5px;
@@ -476,7 +488,7 @@
       <h2 id="trial-title"></h2>
     </header>
   </dialog>
-  <script src="atlas-subject-data.js?v=math-skill-aliases"></script>
+  <script src="atlas-subject-data.js?v=skill-level-heading"></script>
   <script src="skill-atlas.js?v=skill-level-preview"></script>
   <script src="unit-atlas.js?v=subjects"></script>
   <script>
@@ -621,17 +633,18 @@
     }
     function levelPanel(skill, progress) {
       const box = element('div', '', 'level-box');
-      box.append(
-        element('b', 'Lv.' + progress.level + (progress.nextLevel ? ' → Lv.' + progress.nextLevel : '')),
-      );
+      const labels = window.atlasAbilityLabels;
       if (progress.nextLevel) {
-        box.append(element('small', 'あと ' + progress.remaining + ' 単元'));
+        const remaining = labels.untilNextLevel
+          .replace('{level}', progress.nextLevel)
+          .replace('{count}', progress.remaining);
+        box.append(element('b', remaining));
         const meter = document.createElement('progress');
         meter.max = progress.required.length;
         meter.value = meter.max - progress.remaining;
         meter.setAttribute('aria-label', skill.name + 'のレベルアップに必要な単元');
         box.append(meter);
-      } else box.append(element('small', '最高レベル'));
+      } else box.append(element('b', labels.maxLevel));
       panel.append(box);
     }
     function note(text) {
@@ -660,15 +673,19 @@
       panel.replaceChildren();
       const heading = element('div', '', skillLevel === undefined ? '' : 'skill-heading');
       const row = element('div', '', 'top');
-      if (skillLevel > 0) {
-        const level = window.atlasAbilityLabels.current.replace('{level}', skillLevel);
-        row.append(element('span', level, 'skill-current-level'));
-      } else row.append(label);
       const close = button('×', 'close', closePanel);
       panel.scrollTop = 0;
       close.setAttribute('aria-label', '詳細を閉じる');
-      row.append(close);
-      heading.append(row, element('h2', title));
+      heading.append(row);
+      if (skillLevel > 0) {
+        const learnedTitle = window.atlasAbilityLabels.learnedTitle
+          .replace('{name}', title)
+          .replace('{level}', skillLevel);
+        row.append(element('h2', learnedTitle), close);
+      } else {
+        row.append(label, close);
+        heading.append(element('h2', title));
+      }
       panel.append(heading);
     }
     function selectUnit(id) {
@@ -805,8 +822,8 @@
         choice.value = level;
         group.append(choice);
       }
-      panel.append(group, ability);
       if (progress.level) levelPanel(skill, progress);
+      panel.append(group, ability);
       panel.append(detail);
       show(initial || progress.level || 1);
     }

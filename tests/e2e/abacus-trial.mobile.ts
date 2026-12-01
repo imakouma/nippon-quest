@@ -56,8 +56,7 @@ test('そろばんの最後の1問でLv.2に育て、横画面の本編戦闘で
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/soroban-trial.html');
   const panel = page.locator('aside');
-  const name = panel.getByRole('heading', { name: 'そろばんはじき', exact: true });
-  const current = panel.locator('.skill-heading .skill-current-level');
+  const heading = panel.getByRole('heading', { level: 2, name: 'そろばんはじき Lv.1', exact: true });
   const preview = panel.getByRole('button', { name: 'Lv.2', exact: true });
   const openTrial = page.getByRole('button', { name: 'そろばんはじきをためす', exact: true });
   const dialog = page.getByRole('dialog');
@@ -67,8 +66,10 @@ test('そろばんの最後の1問でLv.2に育て、横画面の本編戦闘で
   const lastQuestion = trial.getByRole('button', { name: /さいごの1もんへ/ });
 
   await expect(dialog).toHaveCount(0);
-  await expect(name).toBeVisible();
-  await expect(current).toHaveText('いまの Lv.1');
+  await expect(heading).toBeVisible();
+  const growth = panel.locator('.level-box');
+  await expect(growth).toHaveText('Lv.2まであと1単元');
+  await expect(growth).toBeInViewport({ ratio: 1 });
   await preview.tap();
   await expect(preview).toHaveAttribute('aria-pressed', 'true');
   await openTrial.tap();
@@ -78,9 +79,8 @@ test('そろばんの最後の1問でLv.2に育て、横画面の本編戦闘で
 
   await back.tap();
   await expect(dialog).toBeHidden();
-  await expect(name).toBeVisible();
+  await expect(heading).toBeVisible();
   await expect(preview).toHaveAttribute('aria-pressed', 'true');
-  await expect(current).toHaveText('いまの Lv.1');
   await openTrial.tap();
   await expect(lesson).toContainText(/そろばんはじき Lv\.1.*8\s*\/\s*9問/, { timeout: 45_000 });
   await lastQuestion.tap();
@@ -123,9 +123,8 @@ test('そろばんの最後の1問でLv.2に育て、横画面の本編戦闘で
   await expect(abacus).toHaveAttribute('aria-disabled', 'true');
   await back.tap();
   await expect(dialog).toBeHidden();
-  await expect(name).toBeVisible();
+  await expect(heading).toBeVisible();
   await expect(preview).toHaveAttribute('aria-pressed', 'true');
-  await expect(current).toHaveText('いまの Lv.1');
   await expect(openTrial).toBeEnabled();
   expect(errors).toEqual([]);
 });
