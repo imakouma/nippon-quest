@@ -64,7 +64,7 @@ describe('enemy tactics policy', () => {
 
   it('回復技や攻撃技が使用不能なら現行どおり通常攻撃へフォールバックする', () => {
     const calls: string[] = [];
-    const input = context({ hp: 20, mp: 0 });
+    const input = context({ hp: 20, mp: 0, skillMp: { damage: 0, heal: 0 } });
 
     expect(selectEnemyIntent(input, STANDARD_ENEMY_TACTICS, fakeRng(0.1, calls))).toEqual({
       kind: 'attack',

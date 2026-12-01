@@ -51,6 +51,7 @@ export const ownedMonsterSchema = z.object({
   uid: z.string(),
   monsterId: idSchema,
   nickname: z.string().max(8).optional(),
+  skillMp: z.record(z.string(), safeNonnegativeIntegerSchema).optional(),
   level: safePositiveIntegerSchema,
   levelCap: safePositiveIntegerSchema,
   xp: safeNonnegativeIntegerSchema,
@@ -90,6 +91,7 @@ export const gameStateSchema = z.object({
     baseStats: statsSchema,
     bonusWis: z.number().nonnegative().default(0),
     skills: z.array(idSchema),
+    skillMp: z.record(z.string(), safeNonnegativeIntegerSchema).optional(),
     skillLoadout: z
       .object({ normal: z.array(idSchema).max(4), charge: z.array(idSchema).max(2) })
       .nullable()

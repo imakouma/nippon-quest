@@ -425,3 +425,21 @@ test('新規青森の紙芝居をタップで送り、リンゴロン戦で技�
   await expect(page.locator('[data-skill]:not(.nq-opt-off)').first()).toBeVisible();
   await page.screenshot({ path: info.outputPath('aomori-first-battle-landscape.png') });
 });
+
+test('横画面の戦闘で技ごとのMPを表示しタップできる', async ({ page }, info) => {
+  test.setTimeout(120_000);
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.height, height: size.width });
+  await page.goto('/?debug=battle&resetSaves=1');
+  await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
+  await page.locator('.nq-box').tap();
+  await page.locator('.nq-cmd[data-cmd="skill"]').tap();
+  const skill = page.locator('[data-skill]:not(.nq-opt-off)').first();
+  await expect(skill.locator('.nq-opt-mp')).toHaveText(/MP \d+\/\d+/);
+  const row = (await skill.boundingBox())!;
+  const mp = (await skill.locator('.nq-opt-mp').boundingBox())!;
+  expect(mp.x + mp.width).toBeLessThanOrEqual(row.x + row.width + 1);
+  await page.screenshot({ path: info.outputPath('skill-mp-landscape.png') });
+  await skill.tap();
+  await expect(page.locator('.nq-bq')).toBeVisible();
+});
