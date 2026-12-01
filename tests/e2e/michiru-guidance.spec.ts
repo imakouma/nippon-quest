@@ -10,11 +10,21 @@ test('地方ボス後、ミチルは入口まで先行し待機する', async ({
   await page.goto('/');
   await expect(page.getByRole('menuitem', { name: 'つづきから' })).toBeVisible({ timeout: 30_000 });
   await page.evaluate(async (state) => {
-    const db = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open('nihonquest');
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
+    const open = (version?: number) =>
+      new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('nihonquest', version);
+        request.onupgradeneeded = () => {
+          if (!request.result.objectStoreNames.contains('saves')) request.result.createObjectStore('saves');
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    let db = await open();
+    if (!db.objectStoreNames.contains('saves')) {
+      const version = db.version + 1;
+      db.close();
+      db = await open(version);
+    }
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction('saves', 'readwrite');
       tx.objectStore('saves').put(state, 'save:1');
