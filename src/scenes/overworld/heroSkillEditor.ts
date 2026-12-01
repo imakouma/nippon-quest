@@ -1,5 +1,5 @@
 import {
-  assignedSkillLevel,
+  assignedTrainingLevel,
   subjectBurstForGrade,
   trainedAssignedSkill,
 } from '../../core/progression/assignedSkillTraining';
@@ -50,8 +50,7 @@ export function heroSkillEditor(
       available.flatMap((id) => {
         const skill = content.skills.get(id);
         if (!skill?.questionTags?.includes(`assigned:${id}`)) return [];
-        const prefix = skill.subject === 'sansu' ? 'math' : skill.subject;
-        return [[id, assignedSkillLevel(state.progress.counters[`${prefix}-training:${id}`] ?? 0)]];
+        return [[id, assignedTrainingLevel(skill, state.progress.counters)]];
       }),
     ),
     initial: resolveSkillLoadout(

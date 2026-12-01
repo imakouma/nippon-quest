@@ -1,3 +1,4 @@
+import { completeSkillGates } from './skillUnitFixtures';
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -75,7 +76,7 @@ describe('国語の技と問題の割当', () => {
       true,
     );
   });
-  it('満点のみで習得し、回数を保存して上限8回にする', () => {
+  it('同じ満点を繰り返しても習得せず、必要単元がすべて満点で習得する', () => {
     const game = createNewGame({ name: 'ハル', grade: 1 }, 100);
     const id = 'kokugo.g1.dokkai.0001';
     const question: QuestionBase = {
@@ -91,7 +92,8 @@ describe('国語の技と問題の割当', () => {
     recordLearningResult(game, question, result, 1, 2, 'battle');
     expect(game.player.skills).not.toContain(skill);
     for (let i = 0; i < 9; i++) recordLearningResult(game, question, { ...result, score: 1 }, 1, 2, 'battle');
+    expect(game.player.skills).not.toContain(skill);
+    completeSkillGates(game, 'kokugo', skill);
     expect(game.player.skills.filter((id) => id === skill)).toHaveLength(1);
-    expect(game.progress.counters[`kokugo-training:${skill}`]).toBe(8);
   });
 });
