@@ -386,7 +386,7 @@ export function MenuOverlay({
             closeDex();
         }}
       >
-        {(home || !atlasProgress) && (
+        {(home || !atlasProgress || (!atlasSubject && !focusKey && !developerMode)) && (
           <div class="nq-menu-head">
             <span class="nq-menu-title">
               <PixelIcon name="cmd-item" scale={2} />
