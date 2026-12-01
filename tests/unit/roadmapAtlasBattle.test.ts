@@ -3,6 +3,7 @@ import { runInNewContext } from 'node:vm';
 import { expect, test } from 'vitest';
 import ja from '../../content/i18n/ja.json';
 import { reachableSkillStages } from '../../scripts/roadmap-atlas-levels';
+import { elementMultiplier } from '../../src/core/battle/damage';
 import {
   progressionPrefix,
   subjectBurstForGrade,
@@ -20,12 +21,23 @@ interface AtlasMove {
   gradeEnd?: number;
   requires: string[];
   levels: string[][];
-  battle: { effect: string; power: number[]; accuracy: number[]; costGauge: number };
+  battle: { element: string; extraEffect?: string; power: number[]; accuracy: number[]; costGauge: number };
 }
 const bundle = readFileSync('public/learning-atlas/atlas-subject-data.js', 'utf8');
-const { atlasSubjects: atlas, atlasAbilityLabels } = runInNewContext(bundle + '\nwindow', {
+const {
+  atlasSubjects: atlas,
+  atlasAbilityLabels,
+  atlasElements,
+} = runInNewContext(bundle + '\nwindow', {
   window: {},
-}) as { atlasSubjects: Record<string, { skills: AtlasMove[] }>; atlasAbilityLabels: Record<string, string> };
+}) as {
+  atlasSubjects: Record<string, { skills: AtlasMove[] }>;
+  atlasAbilityLabels: Record<string, string>;
+  atlasElements: Record<
+    string,
+    { name: string; icon: string; advantages: { target: string; multiplier: number }[] }
+  >;
+};
 
 test('本編と確認用マップで戦闘能力の表示名が一致する', () => {
   for (const [key, template] of Object.entries(ja.roadmapAbility)) {
@@ -72,6 +84,7 @@ test('ロードマップの全技は戦闘と同じ消費・レベル別の威�
       const skill = game.skills.get(id)!;
       expect(battle, id).toBeDefined();
       expect(battle.costGauge).toBe(skill.costGauge);
+      expect(battle.element).toBe(skill.element);
       const profiles = Array.from({ length: 1 + levels.length }, (_, index) =>
         subjectBurstForGrade(
           trainedAssignedSkill(skill, { [progressionPrefix(subject) + '-level:' + id]: index + 1 }),
@@ -86,10 +99,25 @@ test('ロードマップの全技は戦闘と同じ消費・レベル別の威�
   }
 });
 
-test('相性と追加効果は命中後に起きる実際の効果を伝える', () => {
+test('各属性のマークと強い相手は本編の属性表に対応する', async () => {
+  const game = await content();
+  for (const id of game.elements.elements) {
+    const entry = atlasElements[id]!;
+    expect(entry.name).toBe(ja.elements[id]);
+    expect(entry.icon).toMatch(/^data:image\//);
+    expect(entry.advantages).toEqual(
+      game.elements.elements.flatMap((target) => {
+        const multiplier = elementMultiplier(id, target, game.elements);
+        return multiplier > 1 ? [{ target, multiplier }] : [];
+      }),
+    );
+  }
+});
+
+test('追加効果を持つ攻撃技だけに効果の説明を表示する', () => {
   const effectOf = (subject: string, id: string) =>
-    atlas[subject]!.skills.find((s) => s.id === id)!.battle.effect;
-  expect(effectOf('sansu', 'sk-tashizan-giri')).toMatch(/ミズ.*ヒノ.*2倍/);
+    atlas[subject]!.skills.find((s) => s.id === id)!.battle.extraEffect;
+  expect(effectOf('sansu', 'sk-tashizan-giri')).toBeUndefined();
   expect(effectOf('seikatsu', 'sk-happa-arashi')).toMatch(/30%.*こうげき.*3ターン.*1.2倍/);
   expect(effectOf('rika', 'sk-rika-g5-typhoon')).toMatch(/30%.*ぼうぎょ.*3ターン.*1.2倍/);
 });
