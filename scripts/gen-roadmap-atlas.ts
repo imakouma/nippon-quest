@@ -7,7 +7,6 @@ import subjectQuestions from '../content/subject-roadmap-questions.json';
 import mathUnlocks from '../content/math-skill-prerequisites.json';
 import mathLevels from '../content/math-skill-level-units.json';
 import otherRules from '../content/subject-skill-unit-rules.json';
-import { elementMultiplier } from '../src/core/battle/damage';
 import { loadContent } from '../src/core/content/loader';
 import type { Skill } from '../src/core/content/schemas';
 import { canonicalUnitId } from '../src/core/learning/unitAliases';
@@ -15,6 +14,8 @@ import { progressionPrefix, trainedAssignedSkill } from '../src/core/progression
 import { retiredMathSkillIds } from '../src/core/progression/mathSkillAliases';
 import { assignedSkillForQuestion, assignedSkillIds } from '../src/core/progression/subjectSkillAssignments';
 import { subjectSkillRows } from '../src/core/progression/subjectSkillRows';
+import { ICONS, ICON_SIZE } from '../src/rendering/icons';
+import { NQ } from '../src/rendering/palette';
 import { createServer } from 'vite';
 import type * as Roadmap from '../src/scenes/overworld/roadmap';
 import { format } from '../src/ui/i18n';
@@ -29,30 +30,26 @@ function battleProfile(skill: Skill, maxLevel: number) {
   if (skill.effect !== 'damage' || content.settings.subjectGauge.uniqueSkills[skill.subject] === skill.id) {
     throw new Error('Roadmap battle profile requires a regular attack skill: ' + skill.id);
   }
-  const text = [format(ja.battle.roadmapAttack, { element: ja.elements[skill.element] })];
-  for (const target of content.elements.elements) {
-    const n = elementMultiplier(skill.element, target, content.elements);
-    if (n > 1) text.push(format(ja.battle.roadmapAttackAdvantage, { element: ja.elements[target], n }));
-  }
   const extra = skill.additionalEffect;
-  if (extra) {
-    text.push(
-      format(
-        extra.target === 'self' ? ja.battle.roadmapAttackSelfEffect : ja.battle.roadmapAttackTargetEffect,
-        {
-          stat: extra.stat === 'atk' ? ja.field.statAtk : ja.field.statDef,
-          turns: extra.turns,
-          chance: extra.chance,
-          n: extra.multiplier,
-        },
-      ),
-    );
-  }
+  const extraEffect = extra
+    ? stripRuby(
+        format(
+          extra.target === 'self' ? ja.battle.roadmapAttackSelfEffect : ja.battle.roadmapAttackTargetEffect,
+          {
+            stat: extra.stat === 'atk' ? ja.field.statAtk : ja.field.statDef,
+            turns: extra.turns,
+            chance: extra.chance,
+            n: extra.multiplier,
+          },
+        ),
+      )
+    : undefined;
   const profiles = Array.from({ length: maxLevel }, (_, index) =>
     trainedAssignedSkill(skill, { [progressionPrefix(skill.subject) + '-level:' + skill.id]: index + 1 }),
   );
   return {
-    effect: stripRuby(text.join(' ')),
+    element: skill.element,
+    extraEffect,
     costGauge: skill.costGauge,
     power: profiles.map((p) => p.power),
     accuracy: profiles.map((p) => p.accuracy ?? 100),
@@ -141,8 +138,33 @@ const atlas = Object.fromEntries(
     return [subject, { subject, label: labels[subject], units, weights, skills, ids }];
   }),
 );
+// The standalone map uses the same 8×8 pixel art as the battle HUD.
+const elementDetails = Object.fromEntries(
+  content.elements.elements.map((id) => {
+    const icon = ICONS['el-' + id];
+    if (!icon) throw new Error('Missing battle element icon: ' + id);
+    const colors: Record<string, string> = { o: NQ.ink, ...icon.colors };
+    const pixels = icon.rows.flatMap((row, y) =>
+      [...row].map((pixel, x) =>
+        pixel === '.' ? '' : `<path fill="${colors[pixel]}" d="M${x} ${y}h1v1h-1z"/>`,
+      ),
+    );
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ICON_SIZE} ${ICON_SIZE}" shape-rendering="crispEdges">${pixels.join('')}</svg>`;
+    return [
+      id,
+      {
+        name: ja.elements[id],
+        icon: 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64'),
+      },
+    ];
+  }),
+);
 const abilityLabels = Object.fromEntries(
-  Object.entries(ja.roadmapAbility).map(([key, value]) => [key, stripRuby(value)]),
+  Object.entries({
+    ...ja.roadmapAbility,
+    normalSkill: ja.battle.normalSkills,
+    chargeSkill: ja.battle.chargeSkills,
+  }).map(([key, value]) => [key, stripRuby(value)]),
 );
 writeFileSync(
   new URL('../public/learning-atlas/atlas-subject-data.js', import.meta.url),
@@ -150,6 +172,8 @@ writeFileSync(
     JSON.stringify(atlas) +
     ';\nwindow.atlasAbilityLabels=' +
     JSON.stringify(abilityLabels) +
+    ';\nwindow.atlasElements=' +
+    JSON.stringify(elementDetails) +
     ';\nwindow.atlasSkillAliases=' +
     JSON.stringify(retiredMathSkillIds) +
     ';\n',

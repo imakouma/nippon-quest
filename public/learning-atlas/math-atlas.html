@@ -291,7 +291,7 @@
     }
     .ability-heading {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       flex-wrap: wrap;
       justify-content: space-between;
       gap: 2px 8px;
@@ -301,7 +301,32 @@
       font-size: 12px;
       color: #72521b;
     }
-    .ability-heading small,
+    .ability-kind {
+      border-radius: 4px;
+      padding: 1px 5px;
+      background: #e5e7d8;
+      color: #3a503e;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .ability-kind[data-charge='true'] {
+      background: #f4d69a;
+      color: #5c3a0c;
+    }
+    .ability-values {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px solid #dfcba5;
+    }
+    .ability-values img {
+      width: 24px;
+      height: 24px;
+      image-rendering: pixelated;
+    }
     .ability-gauge {
       font-size: 12px;
       color: #615741;
@@ -318,8 +343,6 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       margin: 0;
-      padding-top: 5px;
-      border-top: 1px solid #dfcba5;
       font-size: 12px;
     }
     .ability-stats dd {
@@ -491,7 +514,7 @@
       <h2 id="trial-title"></h2>
     </header>
   </dialog>
-  <script src="atlas-subject-data.js?v=skill-level-heading"></script>
+  <script src="atlas-subject-data.js?v=skill-element"></script>
   <script src="skill-atlas.js?v=skill-level-preview"></script>
   <script src="unit-atlas.js?v=subjects"></script>
   <script>
@@ -599,21 +622,25 @@
       render();
       if (linked && page === 'skills') pickSkill(linked, historyKey ? 2 : null);
     }
-    function abilityPanel(skill, level, currentLevel) {
-      const { effect, power, accuracy, costGauge } = skill.battle;
+    function elementMark(id) {
+      const { icon, name } = window.atlasElements[id];
+      const mark = document.createElement('img');
+      mark.src = icon;
+      mark.alt = name;
+      return mark;
+    }
+    function abilityPanel(skill, level) {
+      const { element: attribute, extraEffect, power, accuracy, costGauge } = skill.battle;
       const labels = window.atlasAbilityLabels;
       const box = element('section', '', 'skill-ability');
       const header = element('div', '', 'ability-heading');
       const heading = element('h3', labels.heading);
       heading.id = 'ability-heading';
       box.setAttribute('aria-labelledby', heading.id);
-      header.append(
-        heading,
-        element(
-          'small',
-          (level === 1 && !currentLevel ? labels.onLearn : labels.preview).replace('{level}', level),
-        ),
-      );
+      const kind = element('span', costGauge > 0 ? labels.chargeSkill : labels.normalSkill, 'ability-kind');
+      kind.dataset.charge = String(costGauge > 0);
+      header.append(heading, kind);
+      const values = element('div', '', 'ability-values');
       const stats = element('dl', '', 'ability-stats');
       for (const [label, value] of [
         [labels.power, power[level - 1]],
@@ -623,15 +650,12 @@
         stat.append(element('dt', label), element('dd', value));
         stats.append(stat);
       }
+      values.append(elementMark(attribute), stats);
       const gauge = (costGauge ? labels.spend : labels.charge)
         .replace('{subject}', D.label)
         .replace('{n}', costGauge);
-      box.append(
-        header,
-        element('p', effect, 'ability-effect'),
-        stats,
-        element('small', gauge, 'ability-gauge'),
-      );
+      box.append(header, values, element('small', gauge, 'ability-gauge'));
+      if (extraEffect) box.append(element('p', extraEffect, 'ability-effect'));
       return box;
     }
     function levelPanel(skill, progress) {
@@ -803,7 +827,7 @@
       function show(level) {
         for (const choice of group.children)
           choice.setAttribute('aria-pressed', String(Number(choice.value) === level));
-        ability.replaceChildren(abilityPanel(skill, level, progress.level));
+        ability.replaceChildren(abilityPanel(skill, level));
         detail.replaceChildren();
         let ids;
         if (level === 1) {
