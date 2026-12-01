@@ -258,32 +258,42 @@ const INTER_PREFECTURE_ICONS = Object.fromEntries(
 
 /** 低い駅舎とガラスの入口、新幹線を組み合わせた新青森駅。 */
 function drawShinAomoriStation(r: Rect, open: boolean): void {
-  r(1, 20, 46, 3, NQ.night);
-  r(3, 6, 42, 15, NQ.silver);
-  r(5, 4, 38, 3, NQ.night);
-  r(7, 3, 34, 2, NQ.gray);
-  r(4, 7, 40, 2, NQ.cloud);
-  r(5, 9, 38, 10, NQ.paper);
-  r(7, 10, 9, 7, NQ.navy);
-  r(8, 11, 7, 5, NQ.sky);
-  r(32, 10, 9, 7, NQ.navy);
-  r(33, 11, 7, 5, NQ.sky);
-  r(19, 9, 10, 11, NQ.night);
-  r(20, 10, 4, 9, NQ.azure);
-  r(25, 10, 3, 9, NQ.sky);
-  r(4, 19, 40, 2, NQ.gray);
-  r(12, 1, 24, 2, NQ.cream);
-  r(15, 1, 18, 1, open ? NQ.green : NQ.red);
-  // 駅舎の右上に細長い新幹線と線路を配置する。
-  r(24, 5, 19, 1, NQ.night);
-  r(25, 3, 15, 3, NQ.cloud);
-  r(40, 4, 3, 2, NQ.cloud);
-  r(28, 4, 10, 1, NQ.sky);
-  r(25, 6, 18, 1, NQ.green);
+  // 白い駅舎、青いガラス張りのロビーと入口。
+  r(1, 29, 62, 3, NQ.night);
+  r(3, 11, 58, 18, NQ.silver);
+  r(5, 10, 54, 2, NQ.night);
+  r(5, 12, 54, 2, NQ.cloud);
+  r(6, 14, 52, 14, NQ.paper);
+  r(7, 14, 50, 1, NQ.beige);
+  r(8, 16, 14, 9, NQ.navy);
+  r(10, 17, 10, 6, NQ.sky);
+  r(42, 16, 14, 9, NQ.navy);
+  r(44, 17, 10, 6, NQ.sky);
+  r(25, 14, 14, 15, NQ.night);
+  r(27, 16, 5, 11, NQ.azure);
+  r(33, 16, 4, 11, NQ.sky);
+  r(7, 27, 50, 2, NQ.gray);
+  r(21, 11, 22, 3, NQ.cream);
+  for (let x = 24; x < 41; x += 4) r(x, 12, 2, 1, NQ.navy);
+  // ガラス屋根の上を通る、長い車体と先頭の流線形。
+  r(5, 8, 54, 2, NQ.night);
+  r(8, 7, 48, 2, NQ.gray);
+  r(11, 3, 35, 4, NQ.cloud);
+  r(14, 1, 28, 2, NQ.white);
+  r(46, 4, 6, 3, NQ.cloud);
+  r(52, 5, 5, 2, NQ.cloud);
+  r(16, 3, 3, 2, NQ.navy);
+  r(21, 3, 3, 2, NQ.navy);
+  r(26, 3, 3, 2, NQ.navy);
+  r(31, 3, 3, 2, NQ.navy);
+  r(36, 3, 3, 2, NQ.navy);
+  r(41, 3, 4, 2, NQ.navy);
+  r(11, 6, 41, 1, NQ.green);
+  r(52, 6, 5, 1, NQ.lime);
   if (!open) {
-    r(19, 16, 10, 2, NQ.red);
-    r(21, 16, 2, 2, NQ.cream);
-    r(26, 16, 2, 2, NQ.cream);
+    r(25, 23, 14, 2, NQ.red);
+    r(27, 23, 3, 2, NQ.cream);
+    r(34, 23, 3, 2, NQ.cream);
   }
 }
 
@@ -342,8 +352,8 @@ const HARBOR: Record<string, [number, number, (r: Rect) => void]> = {
 /** 入口の しるしの テクスチャを 作る（何度 呼んでもよい） */
 export function buildEntranceIcons(scene: Phaser.Scene): void {
   const all: [string, number, number, (r: Rect) => void][] = [
-    ['fld.station.shin-aomori.open', 48, 24, (r) => drawShinAomoriStation(r, true)],
-    ['fld.station.shin-aomori.closed', 48, 24, (r) => drawShinAomoriStation(r, false)],
+    ['fld.station.shin-aomori.open', 64, 32, (r) => drawShinAomoriStation(r, true)],
+    ['fld.station.shin-aomori.closed', 64, 32, (r) => drawShinAomoriStation(r, false)],
     ...Object.entries(ICONS).map(([k, d]) => [k, 16, 16, d] as [string, number, number, (r: Rect) => void]),
     ...Object.entries(LARGE_ENTRANCES).map(
       ([k, [w, h, d]]) => [k, w, h, d] as [string, number, number, (r: Rect) => void],

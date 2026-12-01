@@ -31,7 +31,10 @@ export function registerInterPrefectureMarker(input: {
     )
     .setDepth(y * input.tileSize + 4);
   if (link.placeId === 'shin-aomori-station') {
-    icon.setOrigin(0.5, 1).setPosition(x * input.tileSize + input.tileSize / 2, (y + 1) * input.tileSize);
+    icon
+      .setOrigin(0.5, 1)
+      .setScale(0.75)
+      .setPosition(x * input.tileSize + input.tileSize / 2, (y + 1) * input.tileSize);
   }
   input.icons.set(index, icon);
 }
