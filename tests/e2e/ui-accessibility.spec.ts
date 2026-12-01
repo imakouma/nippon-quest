@@ -196,7 +196,14 @@ test('メニューと保護者画面はモーダルとしてフォーカスを�
   await expect(selectedDexEntry).toHaveAttribute('aria-current', 'true');
   const dexTypes = menu.getByRole('group', { name: 'ずかん' });
   await expect(dexTypes.getByRole('button', { name: 'マナビモノ' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(menu.getByRole('combobox', { name: /^(?:地方|ちほう)ごとの ずかん$/ })).toBeVisible();
+  const regions = menu.locator('.nq-dex-region summary');
+  await expect(regions).toBeVisible();
+  await regions.focus();
+  await page.keyboard.press('Enter');
+  await expect(menu.locator('.nq-dex-region-options')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(regions).toBeFocused();
+  await selectedDexEntry.focus();
   await page.keyboard.press('ArrowDown');
   await expect(menu.locator('[data-menu-entry].nq-focus')).toBeFocused();
   await page.screenshot({ path: '/tmp/nihonquest-roadmap-960x540.png' });
