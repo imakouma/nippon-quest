@@ -976,7 +976,7 @@
     "name": "かけざんハンマー",
     "subject": "sansu",
     "gradeRange": [3, 4],
-    "power": 180,
+    "power": 200,
     "element": "mizu",
     "mp": 0,
     "gauge": 2,

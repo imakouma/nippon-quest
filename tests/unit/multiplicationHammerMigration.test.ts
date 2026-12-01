@@ -8,6 +8,11 @@ import {
 import { skillSchema } from '../../src/core/content/schemas';
 import mathSkills from '../../content/math-skills.json';
 
+import hammerStages from '../../content/math-skill-level-units.json';
+import roadmapQuestions from '../../content/math-roadmap-questions.json';
+import { recordSubjectPerfect, subjectRoadmapProgress } from '../../src/core/progression/subjectRoadmap';
+import { unitSkillLevelCap, unitTraining } from '../../src/core/progression/unitSkillTraining';
+
 const id = 'sk-math-3-03';
 const oldId = 'sk-math-4-multiply';
 const skill = skillSchema.parse(mathSkills.find((s) => s.id === id));
@@ -16,6 +21,42 @@ const level = 'math-level:' + id;
 const makeLegacy = () => ({ ...createNewGame({ name: 'ハル', grade: 4 }), schemaVersion: 16 });
 
 describe('かけざんハンマーの統合', () => {
+  it('旧版の最高レベルを保ち、追加の各段階は対応する単元の最後の満点で上がる', () => {
+    const stages = hammerStages[id];
+    expect(stages.length).toBeGreaterThan(3);
+    const game = makeLegacy();
+    game.player.skills.push(oldId);
+    game.progress.counters[oldLevel] = 4;
+    const normalized = migrate(game).state;
+    const bank: Record<string, string[]> = roadmapQuestions;
+    const mark = (question: string) => {
+      normalized.progress.counters['addition-perfect:' + question] = 1;
+    };
+    for (const unit of stages.slice(0, 3).flat()) bank[unit]!.forEach(mark);
+    let expected = 4;
+    for (const group of stages.slice(3)) {
+      const questions = group.flatMap((unit) => bank[unit]!);
+      questions.slice(0, -1).forEach(mark);
+      const before = subjectRoadmapProgress(normalized, 'sansu').find((s) => s.id === id)!;
+      expect(before.level).toBe(expected);
+      expect(before.levelNeeds.filter((s) => s.left > 0)).toHaveLength(1);
+      expect(recordSubjectPerfect(normalized, 'sansu', questions.at(-1)!)).toContainEqual({
+        id,
+        level: ++expected,
+        learned: false,
+      });
+      const trained = trainedAssignedSkill(skill, normalized.progress.counters);
+      expect(trained.power).toBe(120 + 20 * (expected - 1));
+      expect(trained.accuracy).toBe(100);
+    }
+    expect(assignedTrainingLevel(skill, migrate(normalized).state.progress.counters)).toBe(expected);
+    expect(assignedTrainingLevel(skill, { [level]: 999 })).toBe(expected);
+  });
+  it('習得のみ・短い成長表でも保存値が実在しない段階にならない', () => {
+    expect(unitSkillLevelCap([])).toBe(1);
+    expect(unitTraining([], new Map(), true, 4).level).toBe(1);
+    expect(unitSkillLevelCap([['u'], [], ['v']])).toBe(2);
+  });
   it.each([
     [1, 2, 140],
     [2, 3, 160],

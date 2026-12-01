@@ -130,21 +130,40 @@ test('かけざんハンマーの全レベルを試し見し、筆算クリア�
   await expect(panel.getByRole('heading', { name: 'かけざんハンマー', exact: true })).toBeVisible();
   await expect(panel.locator('.top')).toContainText('これからおぼえる技');
   await expectStats(1, 120, 88);
-  for (const [level, power, accuracy] of [
-    [2, 140, 92],
-    [3, 160, 96],
-    [4, 180, 100],
-  ]) {
+  for (const [level, power, accuracy, unit] of [
+    [2, 140, 92, '×２けたの筆算'],
+    [3, 160, 96, '計算のきまり'],
+    [4, 180, 100, '小数×整数'],
+    [5, 200, 100, '小数×小数'],
+  ] as const) {
     await levels.getByRole('button', { name: 'Lv.' + level, exact: true }).tap();
     await expectStats(level, power, accuracy);
     await expect(panel.locator('.stage-detail h3')).toContainText('Lv.' + level);
-    if (level === 3) await expect(panel.locator('.growth-unit')).toContainText(['計算のきまり']);
+    await expect(panel.locator('.growth-unit')).toHaveCount(1);
+    await expect(panel.locator('.growth-unit')).toContainText(unit);
   }
-  await expect(panel.locator('.growth-unit')).toHaveCount(2);
-  await expect(panel.getByRole('button', { name: /小数×整数/ })).toBeVisible();
-  await expect(panel.getByRole('button', { name: /小数×小数/ })).toBeVisible();
+  const clippedLabels = await levels.getByRole('button').evaluateAll((buttons) =>
+    buttons
+      .filter((button) => {
+        const box = button.getBoundingClientRect();
+        const panel = button.closest('aside')!.getBoundingClientRect();
+        const text = document.createRange();
+        text.selectNodeContents(button);
+        const label = text.getBoundingClientRect();
+        return (
+          box.left < panel.left - 1 ||
+          box.right > panel.right + 1 ||
+          label.left < box.left - 1 ||
+          label.right > box.right + 1 ||
+          label.top < box.top - 1 ||
+          label.bottom > box.bottom + 1
+        );
+      })
+      .map((button) => button.textContent),
+  );
+  expect(clippedLabels).toEqual([]);
   await expect(hammer).toHaveAttribute('data-owned', 'false');
-  await page.screenshot({ path: info.outputPath('hammer-preview-lv4-landscape.png') });
+  await page.screenshot({ path: info.outputPath('hammer-preview-lv5-landscape.png') });
   await close.tap();
   await hammer.tap();
   await expectStats(1, 120, 88);

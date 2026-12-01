@@ -26,27 +26,29 @@ describe('算数技の単元による成長', () => {
   it('全77技の各段階で、必要単元の最後の1問が満点になるまで昇級しない', () => {
     expect(Object.keys(levelUnits).sort()).toEqual(Object.keys(unlockUnits).sort());
     for (const [id, stages] of Object.entries(levelUnits)) {
-      expect(stages, id).toHaveLength(3);
       const game = fresh();
       mark(
         game,
         unlockUnits[id as keyof typeof unlockUnits].flatMap((u) => questions[u]!),
       );
       syncMathRoadmap(game);
-      for (const [index, units] of stages.entries()) {
-        expect(units.length, id).toBeGreaterThan(0);
+      let expectedLevel = 1;
+      for (const units of stages) {
+        if (!units.length) break;
         const ids = units.flatMap((unit) => questions[unit]!);
         const last = ids.pop()!;
         mark(game, ids);
         const before = row(game, id);
-        expect(before.level, id).toBe(index + 1);
+        expect(before.level, id).toBe(expectedLevel);
         expect(
           before.levelNeeds.reduce((sum, n) => sum + n.left, 0),
           id,
         ).toBe(1);
-        expect(recordMathPerfect(game, last)).toContainEqual({ id, level: index + 2, learned: false });
+        expectedLevel++;
+        expect(recordMathPerfect(game, last)).toContainEqual({ id, level: expectedLevel, learned: false });
         expect(recordMathPerfect(game, last)).toEqual([]);
       }
+      expect(row(game, id)).toMatchObject({ level: expectedLevel, nextLevel: null });
     }
   });
   it('後の段階を先に終えても、前の段階が残る間は次のレベルに進まない', () => {

@@ -4,6 +4,12 @@ export interface UnitRequirement {
   left: number;
 }
 
+/** A skill is learned at level one. An empty stage ends its authored progression. */
+export function unitSkillLevelCap(stages: readonly (readonly string[])[]): number {
+  const firstEmpty = stages.findIndex((ids) => ids.length === 0);
+  return 1 + (firstEmpty < 0 ? stages.length : firstEmpty);
+}
+
 export function unitTraining(
   stages: readonly string[][],
   units: ReadonlyMap<string, UnitRequirement>,
@@ -12,7 +18,7 @@ export function unitTraining(
 ) {
   const levelStages: { level: number; needs: UnitRequirement[] }[] = [];
   const cumulative = new Set<string>();
-  let level = eligible ? savedLevel : 1;
+  let level = eligible ? Math.min(savedLevel, unitSkillLevelCap(stages)) : 1;
   let nextLevel: number | null = null;
   let levelNeeds: UnitRequirement[] = [];
 

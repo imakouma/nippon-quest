@@ -40,8 +40,12 @@ it.each(subjects)(
         expect(recordSubjectPerfect(game, subject, last)).toEqual([]);
       }
       if (rule.unlock.length) finish(rule.unlock, 1, true);
-      for (const [index, units] of rule.levels.entries()) finish(units, index + 2, false);
-      expect(assignedTrainingLevel({ id, subject }, game.progress.counters)).toBe(4);
+      let level = 1;
+      for (const units of rule.levels) {
+        if (!units.length) break;
+        finish(units, ++level, false);
+      }
+      expect(assignedTrainingLevel({ id, subject }, game.progress.counters)).toBe(level);
     }
   },
   30_000,

@@ -21,12 +21,13 @@ import { createServer } from 'vite';
 import type * as Roadmap from '../src/scenes/overworld/roadmap';
 import { format } from '../src/ui/i18n';
 import { stripRuby } from '../src/ui/ruby';
+import { reachableSkillStages } from './roadmap-atlas-levels';
 
 const content = await loadContent(async (path) =>
   JSON.parse(await readFile(new URL('../content/' + path, import.meta.url), 'utf8')),
 );
 
-function battleProfile(skill: Skill) {
+function battleProfile(skill: Skill, maxLevel: number) {
   if (skill.effect !== 'damage' || content.settings.subjectGauge.uniqueSkills[skill.subject] === skill.id) {
     throw new Error('Roadmap battle profile requires a regular attack skill: ' + skill.id);
   }
@@ -49,8 +50,8 @@ function battleProfile(skill: Skill) {
       ),
     );
   }
-  const profiles = [1, 2, 3, 4].map((level) =>
-    trainedAssignedSkill(skill, { [progressionPrefix(skill.subject) + '-level:' + skill.id]: level }),
+  const profiles = Array.from({ length: maxLevel }, (_, index) =>
+    trainedAssignedSkill(skill, { [progressionPrefix(skill.subject) + '-level:' + skill.id]: index + 1 }),
   );
   return {
     effect: stripRuby(text.join(' ')),
@@ -124,21 +125,18 @@ const atlas = Object.fromEntries(
       .filter((s) => tracked.has(s.id))
       .map((s) => {
         const rule = rules[s.id];
-        if (
-          !rule ||
-          rule.levels.length !== 3 ||
-          [...rule.unlock, ...rule.levels.flat()].some((id) => !units[id]?.count)
-        ) {
+        if (!rule) throw new Error('Missing skill progression rule for ' + s.id);
+        const levels = reachableSkillStages(s.id, rule.levels);
+        if ([...rule.unlock, ...levels.flat()].some((id) => !units[id]?.count))
           throw new Error('Missing playable unit for ' + s.id);
-        }
         return {
           id: s.id,
           name: stripRuby(s.name),
           grade: s.gradeRange[0],
           ...(s.gradeRange[1]! > s.gradeRange[0]! && { gradeEnd: s.gradeRange[1] }),
           requires: rule.unlock,
-          levels: rule.levels,
-          battle: battleProfile(content.skills.get(s.id)!),
+          levels,
+          battle: battleProfile(content.skills.get(s.id)!, levels.length + 1),
         };
       });
     if (tracked.size !== skills.length) throw new Error('Skill missing from ' + subject);

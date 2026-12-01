@@ -24,7 +24,7 @@
   "sk-math-2-13": [["sansu.g2.nagasa"], ["sansu.g2.legacy-math-2-15"], ["sansu.g3.legacy-math-3-9"]],
   "sk-math-3-01": [["sansu.g3.legacy-math-3-18"], ["sansu.g4.legacy-math-4-15"], ["sansu.g6.legacy-math-6-2"]],
   "sk-math-3-02": [["sansu.g3.legacy-math-3-3"], ["sansu.g4.legacy-math-4-3"], ["sansu.g4.legacy-math-4-7"]],
-  "sk-math-3-03": [["sansu.g3.legacy-math-3-17"], ["sansu.g4.legacy-math-4-8"], ["sansu.g4.legacy-math-4-12", "sansu.g5.legacy-math-5-4"]],
+  "sk-math-3-03": [["sansu.g3.legacy-math-3-17"], ["sansu.g4.legacy-math-4-8"], ["sansu.g4.legacy-math-4-12"], ["sansu.g5.legacy-math-5-4"]],
   "sk-math-3-04": [["sansu.g3.soroban"], ["sansu.g4.okina-kazu"], ["sansu.g5.legacy-math-5-1"]],
   "sk-math-3-05": [["sansu.g3.legacy-math-3-4"], ["sansu.g3.legacy-math-3-6"], ["sansu.g4.okina-kazu"]],
   "sk-math-3-06": [["sansu.g3.legacy-math-3-2"], ["sansu.g3.legacy-math-3-3"], ["sansu.g4.legacy-math-4-3"]],

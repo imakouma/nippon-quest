@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { expect, test } from 'vitest';
 import ja from '../../content/i18n/ja.json';
+import { reachableSkillStages } from '../../scripts/roadmap-atlas-levels';
 import {
   progressionPrefix,
   subjectBurstForGrade,
@@ -31,6 +32,13 @@ test('本編と確認用マップで戦闘能力の表示名が一致する', ()
   }
 });
 
+test('習得専用の技と末尾の空欄を扱い、途中の抜けを生成時に検知する', () => {
+  expect(reachableSkillStages('fixed', [])).toEqual([]);
+  expect(reachableSkillStages('fixed', [[], []])).toEqual([]);
+  expect(reachableSkillStages('growing', [['unit-a'], []])).toEqual([['unit-a']]);
+  expect(() => reachableSkillStages('gap', [['unit-a'], [], ['unit-c']])).toThrow('gap');
+});
+
 test('3・4年のかけざんハンマーは一度だけ習得し、小数のかけ算まで同じ技を育てる', async () => {
   const canonical = 'sk-math-3-03';
   const game = await content();
@@ -46,9 +54,10 @@ test('3・4年のかけざんハンマーは一度だけ習得し、小数のか
     levels: [
       ['sansu.g3.legacy-math-3-17'],
       ['sansu.g4.legacy-math-4-8'],
-      ['sansu.g4.legacy-math-4-12', 'sansu.g5.legacy-math-5-4'],
+      ['sansu.g4.legacy-math-4-12'],
+      ['sansu.g5.legacy-math-5-4'],
     ],
-    battle: { power: [120, 140, 160, 180] },
+    battle: { power: [120, 140, 160, 180, 200], accuracy: [88, 92, 96, 100, 100] },
   });
 });
 
@@ -57,19 +66,20 @@ test('ロードマップの全技は戦闘と同じ消費・レベル別の威�
   for (const [subject] of subjectSkillRows) {
     const moves = atlas[subject]!.skills;
     expect(new Set(moves.map((move) => move.id))).toEqual(assignedSkillIds(subject));
-    for (const { id, battle } of moves) {
+    for (const { id, levels, battle } of moves) {
       const skill = game.skills.get(id)!;
       expect(battle, id).toBeDefined();
       expect(battle.costGauge).toBe(skill.costGauge);
-      const profiles = [1, 2, 3, 4].map((level) =>
+      const profiles = Array.from({ length: 1 + levels.length }, (_, index) =>
         subjectBurstForGrade(
-          trainedAssignedSkill(skill, { [progressionPrefix(subject) + '-level:' + id]: level }),
+          trainedAssignedSkill(skill, { [progressionPrefix(subject) + '-level:' + id]: index + 1 }),
           1,
           game.settings.subjectGauge.uniqueSkills,
         ),
       );
       expect(battle.power).toEqual(profiles.map((p) => p.power));
       expect(battle.accuracy).toEqual(profiles.map((p) => p.accuracy ?? 100));
+      expect(battle.power.at(-1)).toBe(skill.power);
     }
   }
 });

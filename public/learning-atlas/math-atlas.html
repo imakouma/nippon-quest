@@ -324,12 +324,12 @@
       background: #5b8241;
     }
     .level-choices {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(42px, 1fr));
       margin: 4px 0 6px;
       gap: 3px;
     }
     .level-choices button {
-      flex: 1;
       min-width: 0;
       min-height: 32px;
       border: 1px solid #aab99f;
@@ -402,7 +402,7 @@
     </div>
     <div id="announcement" role="status"></div>
   </main>
-  <script src="atlas-subject-data.js?v=skill-level-preview"></script>
+  <script src="atlas-subject-data.js?v=unit-based-levels"></script>
   <script src="skill-atlas.js?v=skill-level-preview"></script>
   <script src="unit-atlas.js?v=subjects"></script>
   <script>
@@ -443,7 +443,7 @@
           required: skill.requires,
           remaining: skill.requires.filter((id) => !complete(id)).length,
         };
-      let level = gameMode ? Math.min(4, Math.max(1, Number(gameLevels[skill.id]) || 1)) : 1;
+      let level = gameMode ? Math.min(list.length + 1, Math.max(1, Number(gameLevels[skill.id]) || 1)) : 1;
       for (let i = level - 1; i < list.length; i++) {
         if (
           !list

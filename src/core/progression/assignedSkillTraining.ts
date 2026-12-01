@@ -1,3 +1,6 @@
+import mathLevels from '../../../content/math-skill-level-units.json' with { type: 'json' };
+import subjectRules from '../../../content/subject-skill-unit-rules.json' with { type: 'json' };
+import { unitSkillLevelCap } from './unitSkillTraining';
 import { isRoadmapSkill, progressionPrefix } from './roadmapSkillUnlocks';
 export { isMathRoadmapSkill, progressionPrefix } from './roadmapSkillUnlocks';
 import type { Grade, Skill, Subject } from '../content/schemas';
@@ -9,12 +12,20 @@ export function assignedSkillLevel(correct: number): number {
   return 1;
 }
 
+const levelCaps = new Map([
+  ...Object.entries(mathLevels).map(([id, levels]) => [id, unitSkillLevelCap(levels)] as const),
+  ...Object.entries(subjectRules).map(([id, rule]) => [id, unitSkillLevelCap(rule.levels)] as const),
+]);
+
 export function savedUnitSkillLevel(
   subject: Subject,
   id: string,
   counters: Readonly<Record<string, number>>,
 ): number {
-  return Math.max(1, Math.min(4, counters[progressionPrefix(subject) + '-level:' + id] ?? 1));
+  return Math.max(
+    1,
+    Math.min(levelCaps.get(id) ?? 1, counters[progressionPrefix(subject) + '-level:' + id] ?? 1),
+  );
 }
 
 export function assignedTrainingLevel(
@@ -27,18 +38,18 @@ export function assignedTrainingLevel(
 }
 
 export const MULTIPLICATION_HAMMER_ID = 'sk-math-3-03';
-const hammerPowerByLevel = [120, 140, 160, 180] as const;
 
 export function trainedAssignedSkill(skill: Skill, counters: Readonly<Record<string, number>>): Skill {
   if (!skill.questionTags?.includes(`assigned:${skill.id}`)) return skill;
   const level = assignedTrainingLevel(skill, counters);
+  const isHammer = skill.id === MULTIPLICATION_HAMMER_ID;
+  const highest = levelCaps.get(skill.id) ?? 4; // Non-roadmap training still uses the four legacy tiers.
+  const progress = highest === 1 ? 1 : (level - 1) / (highest - 1);
+  const accuracyPenalty = isHammer ? Math.max(0, 12 - 4 * (level - 1)) : Math.round(12 * (1 - progress));
   return {
     ...skill,
-    power:
-      skill.id === MULTIPLICATION_HAMMER_ID
-        ? hammerPowerByLevel[level - 1]!
-        : Math.round((skill.power * (28 + level * 3)) / 40),
-    accuracy: Math.max(0, (skill.accuracy ?? 100) - (4 - level) * 4),
+    power: isHammer ? 120 + 20 * (level - 1) : Math.round((skill.power * (31 + 9 * progress)) / 40),
+    accuracy: Math.max(0, Math.min(100, (skill.accuracy ?? 100) - accuracyPenalty)),
   };
 }
 
