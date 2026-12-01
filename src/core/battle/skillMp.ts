@@ -1,4 +1,4 @@
-import limits from '../../../content/skill-mp-limits.json';
+import limits from '../../../content/skill-mp-limits.json' with { type: 'json' };
 
 const skillLimits: Readonly<Record<string, number>> = limits;
 

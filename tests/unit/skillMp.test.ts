@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { consumeSkillMp, remainingSkillMp, skillMpLimit } from '../../src/core/battle/skillMp';
-import limits from '../../content/skill-mp-limits.json';
+import limits from '../../content/skill-mp-limits.json' with { type: 'json' };
 import skills from '../../content/skills.json';
 import math from '../../content/math-skills.json';
 import kokugo from '../../content/kokugo-skills.json';
