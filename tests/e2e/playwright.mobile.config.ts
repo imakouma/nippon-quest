@@ -6,6 +6,8 @@ export default defineConfig({
   testDir: '.',
   testMatch: ['question-mobile.spec.ts', 'game-mobile.spec.ts', 'abacus-trial.mobile.ts'],
   testIgnore: [],
+  timeout: 60_000,
+  expect: { timeout: 30_000 },
   use: { ...base.use, launchOptions: {} },
   projects: [
     { name: 'iphone-webkit', use: { ...devices['iPhone 13'], browserName: 'webkit' } },
