@@ -90,7 +90,16 @@ interface BrowserField {
   currentRegion: string | null;
   lockedGates: Map<number, string>;
   regionGates: Map<number, BrowserGate>;
-  regionBosses: Map<number, { regionId: string }>;
+  regionBosses: Map<
+    number,
+    {
+      regionId: string;
+      boss: {
+        def: { id: string; spriteKey: string };
+        parts: { texture: { key: string } }[];
+      };
+    }
+  >;
   transitionIcons: Map<number, { isTinted: boolean }>;
   encounterPolicyState: {
     traversedSteps: number;
@@ -714,6 +723,7 @@ async function fieldSnapshot(
   openedBy: string,
 ): Promise<{
   bossRegions: string[];
+  bossUsesEnemyTexture: boolean;
   currentRegion: string | null;
   gateOpen: boolean;
   gateTexture: string;
@@ -723,7 +733,13 @@ async function fieldSnapshot(
     const field = game.scene.getScene('Overworld') as BrowserField;
     const gate = [...field.regionGates.values()].find((candidate) => candidate.openedBy === regionId);
     if (!gate) throw new Error(`${regionId} の関所がランタイムにありません`);
+    const boss = [...field.regionBosses.values()].find((candidate) => candidate.regionId === regionId)?.boss;
     return {
+      bossUsesEnemyTexture:
+        boss?.parts.some(
+          ({ texture }) =>
+            texture.key === boss.def.spriteKey || texture.key.startsWith(`mon.animation.${boss.def.id}.`),
+        ) ?? false,
       bossRegions: [...field.regionBosses.values()].map((boss) => boss.regionId),
       currentRegion: field.currentRegion,
       gateOpen: field.gateOpen(gate),
@@ -860,6 +876,10 @@ test('地域ボス撃破を保存し、開いた関所から次地域の出現�
   const before = await fieldSnapshot(page, layout.gate.openedBy);
   expect(before.currentRegion).toBe(layout.startRegion);
   expect(before.bossRegions).toContain(layout.startRegion);
+  expect(before.bossUsesEnemyTexture).toBe(true);
+  await test
+    .info()
+    .attach('地域ボスのフィールド表示', { body: await page.screenshot(), contentType: 'image/png' });
   expect(before.gateOpen).toBe(false);
   expect(before.gateTexture).toBe('fld.gate.closed');
 

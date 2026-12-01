@@ -1,8 +1,12 @@
 import type Phaser from 'phaser';
+import type { Monster } from '../../core/content/schemas';
+import { monsterBodyOrigin, monsterImageScale } from '../../rendering/monsterImageScale';
+import { createMonsterSprite } from '../battle/monsterAnimation';
+import { ensureMonsterTexture, monsterFrameVisibleBounds } from '../battle/monsterStage';
 import type { Rng } from '../../core/rng';
 
 /** フィールドのボスを示すリング、マーク、火花を生成する。 */
-export function createBossMarker(scene: Phaser.Scene, x: number, y: number, rng: Rng) {
+export function createBossMarker(scene: Phaser.Scene, x: number, y: number, rng: Rng, monster?: Monster) {
   const aura = scene.add.image(x, y + 5, 'fld.boss.aura').setDepth(2);
   scene.tweens.add({
     targets: aura,
@@ -27,7 +31,27 @@ export function createBossMarker(scene: Phaser.Scene, x: number, y: number, rng:
     easeParams: [3],
   });
   const halo = scene.add.image(x, y - 1, 'fld.boss.halo').setDepth(y - 1);
-  const mark = scene.add.image(x, y - 1, 'fld.boss.q').setDepth(y);
+  const mark = monster
+    ? createMonsterSprite(
+        scene,
+        monster.id,
+        x,
+        y - 1,
+        ensureMonsterTexture(scene.textures, monster, monster.element, 40, true),
+      )
+    : scene.add.image(x, y - 1, 'fld.boss.q');
+  if (monster) {
+    const bounds = monsterFrameVisibleBounds(
+      scene.textures,
+      mark.texture.key,
+      mark.frame.name,
+      mark.width,
+      mark.height,
+    );
+    const origin = monsterBodyOrigin(bounds, mark.width, mark.height);
+    mark.setOrigin(origin.x, origin.y).setScale(monsterImageScale(bounds.width, bounds.height, 24, 1));
+  }
+  mark.setDepth(y);
   scene.tweens.add({
     targets: [mark, halo, glow],
     y: y - 3,
