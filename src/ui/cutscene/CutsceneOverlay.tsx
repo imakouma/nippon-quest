@@ -11,6 +11,7 @@ export type CutsceneKind = 'opening' | 'chapter' | 'arrival';
 
 export interface CutsceneOverlayProps {
   lines: DialogueLine[];
+  illustrations?: readonly string[];
   kind: CutsceneKind;
   heroName: string;
   fairyName: string;
@@ -21,6 +22,7 @@ export interface CutsceneOverlayProps {
 
 export function CutsceneOverlay({
   lines,
+  illustrations,
   kind,
   heroName,
   fairyName,
@@ -34,6 +36,7 @@ export function CutsceneOverlay({
   const doneRef = useRef(false);
   const line = lines[Math.min(index, lines.length - 1)];
   const lineText = line?.text ?? '';
+  const illustration = illustrations?.[index];
   const tw = useTypewriter(line ? index : null, lineText);
   const isLast = index >= lines.length - 1;
   const fairyActive = line?.speaker === fairyName;
@@ -96,23 +99,33 @@ export function CutsceneOverlay({
       data-cutscene-kind={kind}
       data-scene-index={index}
     >
-      <div class="nq-cutscene-sky" aria-hidden="true">
-        <i class="nq-cutscene-moon" />
-        <i class="nq-cutscene-island nq-cutscene-island-a" />
-        <i class="nq-cutscene-island nq-cutscene-island-b" />
-        <i class="nq-cutscene-island nq-cutscene-island-c" />
-        <span class="nq-cutscene-shards">✦ ◇ ✧ □ ✦ △</span>
-        <span class={`nq-cutscene-character nq-cutscene-hero ${heroActive ? 'is-speaking' : ''}`}>
-          <span class="nq-cutscene-character-light" />
-          <span class="nq-cutscene-hero-sprite" style={{ backgroundImage: `url(${heroArt})` }} />
-        </span>
-        <span class={`nq-cutscene-character nq-cutscene-fairy ${fairyActive ? 'is-speaking' : ''}`}>
-          <span class="nq-cutscene-character-light" />
-          <img src={fairyArt} alt="" draggable={false} />
-        </span>
-        <span class="nq-cutscene-ground" />
-        <span class="nq-cutscene-vignette" />
-      </div>
+      {illustration ? (
+        <img
+          key={illustration}
+          class="nq-cutscene-illustration"
+          src={illustration}
+          alt=""
+          draggable={false}
+        />
+      ) : (
+        <div class="nq-cutscene-sky" aria-hidden="true">
+          <i class="nq-cutscene-moon" />
+          <i class="nq-cutscene-island nq-cutscene-island-a" />
+          <i class="nq-cutscene-island nq-cutscene-island-b" />
+          <i class="nq-cutscene-island nq-cutscene-island-c" />
+          <span class="nq-cutscene-shards">✦ ◇ ✧ □ ✦ △</span>
+          <span class={`nq-cutscene-character nq-cutscene-hero ${heroActive ? 'is-speaking' : ''}`}>
+            <span class="nq-cutscene-character-light" />
+            <span class="nq-cutscene-hero-sprite" style={{ backgroundImage: `url(${heroArt})` }} />
+          </span>
+          <span class={`nq-cutscene-character nq-cutscene-fairy ${fairyActive ? 'is-speaking' : ''}`}>
+            <span class="nq-cutscene-character-light" />
+            <img src={fairyArt} alt="" draggable={false} />
+          </span>
+          <span class="nq-cutscene-ground" />
+          <span class="nq-cutscene-vignette" />
+        </div>
+      )}
 
       <div class="nq-cutscene-topbar">
         <span

@@ -7,13 +7,15 @@ import { heroDetailSheet } from '../../rendering/heroHighDetail';
 import { heroLook } from '../../rendering/characters';
 import { michiruCanvas } from '../../rendering/overworld/fieldArt';
 import { StoryNamePrompt } from '../../ui/cutscene/StoryNamePrompt';
+import { isAomoriFirstWildPending } from '../../core/progression/battleTutorial';
 import { UNNAMED_HERO } from '../../core/state/newGame';
 import { t } from '../../ui/i18n';
-import { prologuePreludeLines } from './storyScenes';
+import { knowledgeLossPrelude, prologuePreludeLines } from './storyScenes';
 
 interface PresentCutsceneOptions {
   root: HTMLElement;
   lines: DialogueLine[];
+  illustrations?: readonly string[];
   kind: CutsceneKind;
   game: GameState;
   fairyName: string;
@@ -70,9 +72,11 @@ export async function askOpeningHeroName(
     game.player.name !== UNNAMED_HERO
   )
     return game;
+  const prelude = isAomoriFirstWildPending(game) ? knowledgeLossPrelude() : [];
   await presentCutscene({
     root,
-    lines: prologuePreludeLines(),
+    lines: [...prelude.map(({ speaker, text }) => ({ speaker, text })), ...prologuePreludeLines()],
+    illustrations: prelude.map(({ image }) => image),
     kind: 'opening',
     game,
     fairyName: t('field.prologueFairy'),

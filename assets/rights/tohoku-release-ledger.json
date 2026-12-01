@@ -7,6 +7,28 @@
   },
   "groups": [
     {
+      "id": "aomori-opening-storybook",
+      "paths": [
+        "public/story/aomori/town.webp",
+        "public/story/aomori/orchard.webp",
+        "public/story/aomori/harbor.webp"
+      ],
+      "status": "approved",
+      "origin": "NIHON QUESTの紙芝居・青森1〜3ページで使用したImageGen制作の絵をゲーム内の導入で再使用",
+      "author": "NIHON QUEST project（AI-assisted generation）",
+      "source": "https://nihon-quest-story-guide.imamurakouma623.chatgpt.site/#opening-latest",
+      "license": "プロジェクト所有者が NIHON QUEST 本番での利用・配布を承認",
+      "licenseEvidence": "docs/release/aomori-opening-art-provenance.md",
+      "modificationAllowed": null,
+      "redistributionAllowed": true,
+      "creditRequired": null,
+      "sha256": {
+        "public/story/aomori/town.webp": "726eb64dda3cc5196f0f7feb4f50f36ff2636100e5e0e65f0acaf0b0028f8768",
+        "public/story/aomori/orchard.webp": "709c1ab2ecada02b67c70c5a39fc8f0a28148d90a824cb75cbb57dd50297bf48",
+        "public/story/aomori/harbor.webp": "76cd6418773f63109c7bc66574b753cec5a2dbe9e2e7b56b1721cc295ef30c21"
+      }
+    },
+    {
       "id": "high-detail-protagonist-michiru",
       "paths": [
         "assets/sprites/characters/protagonist-battle-style-0.png",

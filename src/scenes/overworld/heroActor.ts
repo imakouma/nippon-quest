@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import { HERO_DETAIL } from '../../rendering/heroHighDetail';
 import { HERO_FEET_ORIGIN_Y, walkFrame, type Dir } from '../../rendering/characters';
 import { PlayerLocomotionController } from './playerLocomotionController';
+import { PLAYER_BILLBOARD_DATA_KEY } from '../../rendering/overworld/terrainMeshGeometry';
 
 /** フィールドの主人公と移動表示を作る。 */
 export function createHeroActor(
@@ -21,6 +22,7 @@ export function createHeroActor(
     .sprite(x, y, texture, walkFrame(facing, 1))
     .setOrigin(0.5, HERO_FEET_ORIGIN_Y)
     .setScale(1 / HERO_DETAIL);
+  player.setData(PLAYER_BILLBOARD_DATA_KEY, true);
   player.setDepth(y);
   const locomotion = new PlayerLocomotionController(
     player,
