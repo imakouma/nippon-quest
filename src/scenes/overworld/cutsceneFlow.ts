@@ -3,7 +3,8 @@ import type { DialogueLine } from '../../ui/dialogue';
 import { CutsceneOverlay, type CutsceneKind } from '../../ui/cutscene/CutsceneOverlay';
 import type { GameState } from '../../core/state/schema';
 import { activeEquipment } from '../../core/progression/bag';
-import { heroLook, walkSheet } from '../../rendering/characters';
+import { heroDetailSheet } from '../../rendering/heroHighDetail';
+import { heroLook } from '../../rendering/characters';
 import { michiruCanvas } from '../../rendering/overworld/fieldArt';
 import { StoryNamePrompt } from '../../ui/cutscene/StoryNamePrompt';
 import { UNNAMED_HERO } from '../../core/state/newGame';
@@ -32,7 +33,7 @@ export function presentCutscene(options: PresentCutsceneOptions): Promise<void> 
       h(CutsceneOverlay, {
         ...view,
         heroName: game.player.name,
-        heroArt: walkSheet(heroLook(game.player.appearance, activeEquipment(game)), true).toDataURL(),
+        heroArt: heroDetailSheet(heroLook(game.player.appearance, activeEquipment(game))).toDataURL(),
         fairyArt: michiruCanvas().toDataURL(),
         onComplete: close,
       }),

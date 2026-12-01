@@ -4,16 +4,14 @@ import type { NewGameOptions } from '../../core/state/newGame';
 import { UNNAMED_HERO } from '../../core/state/newGame';
 import {
   HERO_CLOTH,
-  HERO_H,
   HERO_HAIR,
   HERO_HAIR_STYLES,
   HERO_EYE_STYLES,
   HERO_SKIN,
-  HERO_W,
   heroLook,
   walkFrame,
-  walkSheet,
 } from '../../rendering/characters';
+import { HERO_DETAIL_H, HERO_DETAIL_W, heroDetailSheet } from '../../rendering/heroHighDetail';
 import { t } from '../i18n';
 import { useModalFocus } from '../useModalFocus';
 import './title.css';
@@ -36,20 +34,20 @@ function AvatarPreview({ appearance }: { appearance: Appearance }) {
     if (!canvas) return;
     const context = canvas.getContext('2d');
     if (!context) return;
-    const sheet = walkSheet(heroLook(appearance), true);
+    const sheet = heroDetailSheet(heroLook(appearance));
     const frame = walkFrame('down', 1);
-    context.clearRect(0, 0, HERO_W, HERO_H);
+    context.clearRect(0, 0, HERO_DETAIL_W, HERO_DETAIL_H);
     context.imageSmoothingEnabled = false;
     context.drawImage(
       sheet,
-      (frame % 3) * HERO_W,
-      Math.floor(frame / 3) * HERO_H,
-      HERO_W,
-      HERO_H,
+      (frame % 3) * HERO_DETAIL_W,
+      Math.floor(frame / 3) * HERO_DETAIL_H,
+      HERO_DETAIL_W,
+      HERO_DETAIL_H,
       0,
       0,
-      HERO_W,
-      HERO_H,
+      HERO_DETAIL_W,
+      HERO_DETAIL_H,
     );
   }, [appearance.hair, appearance.skin, appearance.cloth, appearance.hairStyle, appearance.eyes]);
 
@@ -57,8 +55,8 @@ function AvatarPreview({ appearance }: { appearance: Appearance }) {
     <canvas
       ref={canvasRef}
       class="nq-avatar-preview"
-      width={HERO_W}
-      height={HERO_H}
+      width={HERO_DETAIL_W}
+      height={HERO_DETAIL_H}
       role="img"
       aria-label={t('newGame.lookPreview')}
     />

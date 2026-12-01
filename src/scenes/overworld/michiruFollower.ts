@@ -1,6 +1,7 @@
+import { MICHIRU_SCALE } from '../../rendering/michiruDetail';
 import Phaser from 'phaser';
 import { FIELD_ELEVATION_DATA_KEY } from '../../core/world/terrainElevation';
-import type { Dir } from '../../rendering/characters';
+import { walkFrame, type Dir } from '../../rendering/characters';
 
 /** 主人公のそばを飛ぶミチルを生成し、案内を開く入力だけを接続する。 */
 export function createMichiruFollower(
@@ -10,6 +11,7 @@ export function createMichiruFollower(
 ): Phaser.GameObjects.Sprite {
   const michiru = scene.add
     .sprite(player.x - 12, player.y - 14, 'fld.michiru')
+    .setScale(MICHIRU_SCALE)
     .setInteractive({ useHandCursor: true });
   michiru.on(
     'pointerdown',
@@ -36,5 +38,7 @@ export function positionMichiruFollower(
     Phaser.Math.Linear(michiru.y, targetY, 0.2),
   );
   michiru.setData(FIELD_ELEVATION_DATA_KEY, player.getData(FIELD_ELEVATION_DATA_KEY));
+  const wingFrame = Math.floor(time / 100) % 4;
+  michiru.setFrame(walkFrame(facing, wingFrame === 3 ? 1 : (wingFrame as 0 | 1 | 2)));
   michiru.setDepth(player.y + 1);
 }

@@ -1,3 +1,4 @@
+import { HERO_DETAIL, HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet } from '../rendering/heroHighDetail';
 /** フィールド・町・ダンジョン・離島をマス移動で調停する Scene。 */
 import Phaser from 'phaser';
 import { isLocalDevelopmentUrl } from '../core/localDevelopment';
@@ -98,16 +99,7 @@ import { t, tOpt } from '../ui/i18n';
 import { createSpeaker } from '../ui/overlay';
 import { stripRuby } from '../ui/ruby';
 import { playSfx } from '../ui/sfx';
-import {
-  HERO_FEET_ORIGIN_Y,
-  HERO_H,
-  HERO_W,
-  heroKey,
-  heroLook,
-  walkFrame,
-  walkSheet,
-  type Dir,
-} from '../rendering/characters';
+import { HERO_FEET_ORIGIN_Y, heroKey, heroLook, walkFrame, type Dir } from '../rendering/characters';
 import { itemIconUrl } from '../rendering/itemIcons';
 import { giveMeisan, meisanEarned } from '../core/progression/meisan';
 import { motifArtUrl } from '../rendering/motifArt';
@@ -645,7 +637,8 @@ export class OverworldScene extends Phaser.Scene {
       .setDepth(1);
     this.player = this.add
       .sprite(x, y, this.heroTex, walkFrame(this.facing, 1))
-      .setOrigin(0.5, HERO_FEET_ORIGIN_Y);
+      .setOrigin(0.5, HERO_FEET_ORIGIN_Y)
+      .setScale(1 / HERO_DETAIL);
     this.player.setDepth(y);
     this.playerLocomotion = new PlayerLocomotionController(
       this.player,
@@ -672,7 +665,7 @@ export class OverworldScene extends Phaser.Scene {
     const look = ap ?? gs?.player.appearance ?? { hair: 0, skin: 0, cloth: 0 };
     const eq = gs ? activeEquipment(gs) : {};
     const key = heroKey(look, eq);
-    addSheet(this.textures, key, walkSheet(heroLook(look, eq), true), HERO_W, HERO_H);
+    addSheet(this.textures, key, heroDetailSheet(heroLook(look, eq)), HERO_DETAIL_W, HERO_DETAIL_H);
     return key;
   }
 
