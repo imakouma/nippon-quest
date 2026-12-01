@@ -1,10 +1,26 @@
 import type Phaser from 'phaser';
+import type { ContentIndex } from '../../core/content/loader';
 import type { Monster } from '../../core/content/schemas';
+import { regionBossDefeated } from '../../core/progression/route';
 import type { Rng } from '../../core/rng';
+import type { GameState } from '../../core/state/schema';
 import { MONSTER_SIZE } from '../../rendering/battle/pixelArt';
 import { monsterBodyOrigin, monsterImageScale } from '../../rendering/monsterImageScale';
 import { createMonsterSprite } from '../battle/monsterAnimation';
 import { ensureMonsterTexture, monsterFrameVisibleBounds } from '../battle/monsterStage';
+import { preloadMonsterVisual } from '../battle/preloadMonsterImages';
+
+export function preloadRegionBossVisuals(
+  scene: Phaser.Scene,
+  content: ContentIndex | undefined,
+  areaId: string,
+  game: GameState | undefined,
+): void {
+  for (const region of content?.areas.get(areaId)?.regions ?? []) {
+    if (region.boss && !regionBossDefeated(game?.progress, areaId, region.id))
+      preloadMonsterVisual(scene, content, region.boss.monsterId);
+  }
+}
 
 /** フィールドのボスを示すリング、マーク、火花を生成する。 */
 export function createBossMarker(scene: Phaser.Scene, x: number, y: number, rng: Rng, monster?: Monster) {

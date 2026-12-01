@@ -1,5 +1,5 @@
 import { preloadMonsterVisual } from './battle/preloadMonsterImages';
-import { createBossMarker } from './overworld/bossMarker';
+import { createBossMarker, preloadRegionBossVisuals } from './overworld/bossMarker';
 import { aomoriKagurabiPhase, KAGURABI_ID, setAomoriKagurabiPhase } from '../core/progression/aomoriKagurabi';
 /** フィールド・町・ダンジョン・離島をマス移動で調停する Scene。 */
 import Phaser from 'phaser';
@@ -450,13 +450,7 @@ export class OverworldScene extends Phaser.Scene {
     const game = this.gs();
     if (this.areaId() === 'aomori' && game && aomoriKagurabiPhase(game) === 'following')
       preloadMonsterVisual(this, this.content(), KAGURABI_ID);
-    const area = this.currentArea();
-    if (area && this.kind() === 'field') {
-      for (const region of area.regions) {
-        if (region.boss && !regionBossDefeated(game?.progress, area.id, region.id))
-          preloadMonsterVisual(this, this.content(), region.boss.monsterId);
-      }
-    }
+    if (this.kind() === 'field') preloadRegionBossVisuals(this, this.content(), this.areaId(), game);
     const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     this.load.tilemapTiledJSON(this.mapKey, `${base}/maps/${this.mapKey}.json`);
     // 町・ダンジョンの中でも、左上の地図には その県のフィールドを出す
@@ -1358,11 +1352,8 @@ export class OverworldScene extends Phaser.Scene {
   private bossMarker(tx: number, ty: number, def: Monster, showMonster = false): MidBoss {
     const tile = this.idx(tx, ty);
     this.blocked.add(tile);
-    return {
-      tile,
-      def,
-      ...createBossMarker(this, tx * TILE + 8, ty * TILE + 8, this.rng, showMonster ? def : undefined),
-    };
+    const monster = showMonster ? def : undefined;
+    return { tile, def, ...createBossMarker(this, tx * TILE + 8, ty * TILE + 8, this.rng, monster) };
   }
   private addEvent(obj: TiledObject, tx: number, ty: number, area: Area | undefined): void {
     const ev = area?.events.find((e) => e.trigger.map === this.mapKey && e.trigger.objectName === obj.name);
