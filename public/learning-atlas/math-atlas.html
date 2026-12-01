@@ -558,7 +558,7 @@
       <h2 id="trial-title"></h2>
     </header>
   </dialog>
-  <script src="atlas-subject-data.js?v=skill-resource-cost"></script>
+  <script src="atlas-subject-data.js?v=skill-mp-limit"></script>
   <script src="skill-atlas.js?v=unit-skill-links"></script>
   <script src="unit-atlas.js?v=subjects"></script>
   <script>
@@ -674,7 +674,7 @@
       return mark;
     }
     function abilityPanel(skill, level) {
-      const { element: attribute, extraEffect, power, accuracy, costGauge } = skill.battle;
+      const { element: attribute, extraEffect, power, accuracy, costGauge, maxMp } = skill.battle;
       const charged = costGauge > 0;
       const labels = window.atlasAbilityLabels;
       const box = element('section', '', 'skill-ability');
@@ -690,8 +690,7 @@
       for (const [label, value] of [
         [labels.power, power[level - 1]],
         [labels.accuracy, accuracy[level - 1] + '%'],
-        // Hero attacks spend only a subject gauge. A skill's MP stat is for enemy actions.
-        [charged ? labels.gaugeCost : labels.mpCost, charged ? costGauge : 0],
+        [charged ? labels.gaugeCost : labels.mp, charged ? costGauge : maxMp],
       ]) {
         const stat = element('div', '');
         stat.append(element('dt', label), element('dd', value));

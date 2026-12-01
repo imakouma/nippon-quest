@@ -17,7 +17,6 @@
     "levelChoices": "レベルごとの威力[いりょく]と条件[じょうけん]",
     "power": "いりょく",
     "accuracy": "めいちゅう",
-    "mpCost": "消費[しょうひ]MP",
     "gaugeCost": "消費[しょうひ]ゲージ",
     "charge": "{subject}のゲージをためる"
   },

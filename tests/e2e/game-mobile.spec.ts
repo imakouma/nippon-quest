@@ -102,15 +102,15 @@ test('技のバトル効果を習得前とレベルアップ後で見分け、�
   await expect(ability.getByRole('heading', { name: 'バトルでの効果', exact: true })).toBeVisible();
   await expect(ability.locator('.ability-kind')).toHaveText('いつものわざ');
   const stats = ability.locator('.ability-stats dd');
-  await expect(stats).toHaveText(['31', '88%', '0']);
-  async function expectStatsRow(costLabel: string) {
+  await expect(stats).toHaveText(['31', '88%', '18']);
+  async function expectStatsRow(resourceLabel: string) {
     const values = ability.locator('.ability-values');
     const icon = values.getByRole('img', { name: 'ミズ', exact: true });
     await expect(ability.locator('img')).toHaveCount(1);
     await expect(icon).toBeVisible();
     await expect.poll(() => icon.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
     await expect(ability).not.toContainText(/ぞくせい|よくきく|2\s*倍|×\s*2/);
-    await expect(values.locator('dt')).toHaveText(['いりょく', 'めいちゅう', costLabel]);
+    await expect(values.locator('dt')).toHaveText(['いりょく', 'めいちゅう', resourceLabel]);
     const row = (await values.boundingBox())!;
     const image = (await icon.boundingBox())!;
     let rightEdge = image.x + image.width;
@@ -132,7 +132,7 @@ test('技のバトル効果を習得前とレベルアップ後で見分け、�
       expect(label.width).toBeLessThanOrEqual(bounds.width + 1);
     }
   }
-  await expectStatsRow('消費MP');
+  await expectStatsRow('MP');
   await expect(ability.locator('.ability-gauge')).toHaveText('算数のゲージをためる');
   const fitsPanel = () =>
     ability.evaluate((box) => {
@@ -150,7 +150,7 @@ test('技のバトル効果を習得前とレベルアップ後で見分け、�
   await panel.getByRole('button', { name: 'Lv.1', exact: true }).tap();
   await expect(panel.locator('.stage-detail')).toContainText('10までのかず');
   await panel.getByRole('button', { name: 'Lv.2', exact: true }).tap();
-  await expect(stats).toHaveText(['34', '92%', '0']);
+  await expect(stats).toHaveText(['34', '92%', '18']);
   await expect(ability).not.toContainText(/Lv\.2\s*のとき/);
   await expect(heading).toHaveAccessibleName('たしざんぎり Lv.1');
   await panel.locator('.growth-unit[data-unit="sansu.g1.tashizan"]').tap();
@@ -158,7 +158,7 @@ test('技のバトル効果を習得前とレベルアップ後で見分け、�
   await page.locator('#skills').tap();
   await page.locator('[data-skill-id="sk-tashizan-giri"]').tap();
   await expect(heading).toHaveAccessibleName('たしざんぎり Lv.2');
-  await expect(stats).toHaveText(['34', '92%', '0']);
+  await expect(stats).toHaveText(['34', '92%', '18']);
   await page.screenshot({ path: info.outputPath('learned-skill-effect.png') });
 
   await page.goto('/learning-atlas/math-atlas.html');
@@ -282,7 +282,7 @@ test('かけざんハンマーの全レベルを試し見し、筆算クリア�
   const heading = panel.getByRole('heading', { level: 2 });
   const hammer = page.locator('.sa-skill').filter({ hasText: 'かけざんハンマー' });
 
-  async function expectStats(level: number, power: number, accuracy: number, cost: number) {
+  async function expectStats(level: number, power: number, accuracy: number, resourceValue: number) {
     await expect(levels.getByRole('button', { name: 'Lv.' + level, exact: true })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -290,7 +290,7 @@ test('かけざんハンマーの全レベルを試し見し、筆算クリア�
     await expect(ability.locator('.ability-stats dd')).toHaveText([
       String(power),
       accuracy + '%',
-      String(cost),
+      String(resourceValue),
     ]);
   }
 
@@ -375,7 +375,7 @@ test('かけざんハンマーの全レベルを試し見し、筆算クリア�
   await expect(panel.locator('.level-box')).toHaveText('最高レベル');
   await expect(panel.locator('.level-box').getByRole('progressbar')).toHaveCount(0);
   await levels.getByRole('button', { name: 'Lv.1', exact: true }).tap();
-  await expectStats(1, 31, 88, 0);
+  await expectStats(1, 31, 88, 18);
   await expect(ability).not.toContainText(/Lv\.1\s*のとき/);
   await expect(heading).toHaveAccessibleName('たしざんぎり Lv.4');
   // Scroll even when the last growth unit already fits above the fold.
@@ -446,12 +446,14 @@ test('統合した算数技を旧リンクと両学年から選び、単元と�
       'true',
     );
     await expect(card).toHaveAttribute('data-level', '2');
+    const resource = panel.locator('.ability-stats > div').last();
     if (name === 'そろばんはじき') {
-      const cost = panel
-        .locator('.ability-stats > div')
-        .filter({ has: page.getByText('消費ゲージ', { exact: true }) });
-      await expect(cost.locator('dd')).toHaveText('50');
+      await expect(resource.locator('dt')).toHaveText('消費ゲージ');
+      await expect(resource.locator('dd')).toHaveText('50');
       await page.screenshot({ path: info.outputPath('abacus-growth-level-landscape.png') });
+    } else {
+      await expect(resource.locator('dt')).toHaveText('MP');
+      await expect(resource.locator('dd')).toHaveText('12');
     }
   }
 });

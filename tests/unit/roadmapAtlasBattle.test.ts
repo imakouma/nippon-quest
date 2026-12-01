@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { expect, test } from 'vitest';
 import ja from '../../content/i18n/ja.json';
+import moveMpLimits from '../../content/skill-mp-limits.json';
 import { reachableSkillStages } from '../../scripts/roadmap-atlas-levels';
 import { evaluateBattleCommand } from '../../src/core/battle/commandEvaluation';
 import { createBattle } from '../../src/core/battle/engine';
@@ -25,7 +26,14 @@ interface AtlasMove {
   gradeEnd?: number;
   requires: string[];
   levels: string[][];
-  battle: { element: string; extraEffect?: string; power: number[]; accuracy: number[]; costGauge: number };
+  battle: {
+    element: string;
+    extraEffect?: string;
+    power: number[];
+    accuracy: number[];
+    costGauge: number;
+    maxMp: number;
+  };
 }
 const bundle = readFileSync('public/learning-atlas/atlas-subject-data.js', 'utf8');
 const {
@@ -44,6 +52,7 @@ test('本編と確認用マップで戦闘能力の表示名が一致する', ()
   for (const [key, template] of Object.entries(ja.roadmapAbility)) {
     expect(atlasAbilityLabels[key]).toBe(stripRuby(template));
   }
+  expect(atlasAbilityLabels.mp).toBe('MP');
 });
 
 test('習得専用の技と末尾の空欄を扱い、途中の抜けを生成時に検知する', () => {
@@ -85,6 +94,8 @@ test('ロードマップの全技は戦闘と同じ消費・レベル別の威�
       const skill = game.skills.get(id)!;
       expect(battle, id).toBeDefined();
       expect(battle.costGauge).toBe(skill.costGauge);
+      expect(battle.maxMp, id).toBeGreaterThan(0);
+      expect(battle.maxMp, id).toBe(moveMpLimits[id as keyof typeof moveMpLimits]);
       expect(battle.element).toBe(skill.element);
       const profiles = Array.from({ length: 1 + levels.length }, (_, index) =>
         subjectBurstForGrade(
@@ -101,7 +112,7 @@ test('ロードマップの全技は戦闘と同じ消費・レベル別の威�
   }
 });
 
-test('MPが0でも、ロードマップの表示額だけ教科ゲージがあれば主人公の技が使える', async () => {
+test('技の発動に必要な教科ゲージがロードマップの設定と一致する', async () => {
   const game = await content();
   const save = createNewGame({ name: 'ハル', grade: 3 });
   save.player.mp = 0;
