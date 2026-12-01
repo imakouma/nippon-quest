@@ -1,3 +1,5 @@
+import type { BattleSceneData } from '../battle/contracts';
+import type { MapTransitionRequest } from './mapTransitionPipeline';
 import type Phaser from 'phaser';
 import type { Area, Monster, Motif, Region } from '../../core/content/schemas';
 import type { MapBase } from './mapModels';
@@ -68,4 +70,18 @@ export interface Sign {
   found: () => boolean;
   /** 見つけた・チャレンジを終えた あとに、★ の色と「！」をいまの進みぐあいに合わせる */
   refresh: () => void;
+}
+
+export type DebugBattle = Omit<BattleSceneData, 'zone'> & { zone?: 'field' | 'dungeon' };
+
+export interface OverworldSceneData {
+  mapKey?: string;
+  spawnName?: string;
+  /** 地図のワープ：このマス（のとなりの歩けるマス）に立つ。spawnName より優先 */
+  spawnTile?: [number, number];
+  exactSpawn?: boolean;
+  interPrefectureArrival?: boolean;
+  transitionRequest?: MapTransitionRequest;
+  /** ?debug=battle のとき、マップに入ってすぐバトルを始める */
+  debugBattle?: DebugBattle | null;
 }

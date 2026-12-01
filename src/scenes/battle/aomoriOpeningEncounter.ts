@@ -1,3 +1,6 @@
+import { aomoriRescueAt } from '../overworld/aomoriRescueRoute';
+import { aomoriMusubiPending, AOMORI_MUSUBI_WILD } from '../../core/progression/aomoriKodamaru';
+import type { BattleEvent, BattleState } from '../../core/battle/types';
 import { t } from '../../ui/i18n';
 import { aomoriKodamaruPhase, KODAMARU_ID, SANNAI_RESCUE_ENEMY } from '../../core/progression/aomoriKodamaru';
 import type Phaser from 'phaser';
@@ -8,7 +11,6 @@ import { makeEncounterEnemy } from '../../core/battle/setup';
 import type { Party } from '../../core/battle/types';
 import type { ContentIndex } from '../../core/content/loader';
 import type { Monster } from '../../core/content/schemas';
-import { aomoriKagurabiPhase, KAGURABI_ID } from '../../core/progression/aomoriKagurabi';
 import type { GameState } from '../../core/state/schema';
 import type { BattleLaunchData } from './contracts';
 
@@ -22,7 +24,8 @@ export function prepareOpeningEncounter(
   ruleset: BattleRulesetId,
 ) {
   const kodamaru = isKodamaruRescue(launch, game);
-  const kagurabi = isKagurabiRescue(launch, game) || kodamaru ? content.monsters.get(KAGURABI_ID) : undefined;
+  const rescue = openingRescue(launch, game);
+  const kagurabi = rescue && content.monsters.get(rescue.guest);
   if (kagurabi) {
     ally.activeMonsterIndex = 0;
     const guest = makeMonster(kagurabi, launch.level, 'aomori-guest-kagurabi');
@@ -40,21 +43,18 @@ export function prepareOpeningEncounter(
     ruleset,
     (ally.monsters[ally.activeMonsterIndex]?.hp ?? 0) > 0,
   );
-  if (kodamaru && kagurabi) {
+  if (rescue?.id !== 'nebuta' && kagurabi) {
     const guest = ally.monsters[0]!;
     guest.stats.spd = Math.max(guest.stats.spd, ally.hero.stats.spd + 1, enemy.stats.spd + 1);
   }
-  if (kagurabi && !kodamaru) enemy.skills = enemy.skills.filter((id) => id === 'sk-hono-no-mai');
+  if (rescue?.id === 'nebuta') enemy.skills = enemy.skills.filter((id) => id === 'sk-hono-no-mai');
   return enemy;
 }
 
-function isKagurabiRescue(launch: BattleLaunchData, game: GameState): boolean {
-  return (
-    launch.encounterSource?.type === 'region-boss' &&
-    launch.encounterSource.regionId === 'nebuta' &&
-    launch.enemyId === 'aomori-nebuta-musha' &&
-    aomoriKagurabiPhase(game) === 'rescue'
-  );
+function openingRescue(launch: BattleLaunchData, game: GameState) {
+  if (launch.encounterSource?.type !== 'region-boss') return undefined;
+  const rescue = aomoriRescueAt(game, 'aomori', launch.encounterSource.regionId);
+  return rescue?.enemy === launch.enemyId ? rescue : undefined;
 }
 
 export function isKodamaruRescue(launch: BattleLaunchData, game: GameState): boolean {
@@ -70,8 +70,8 @@ export function preloadOpeningGuest(scene: Phaser.Scene, launch: BattleLaunchDat
   const game = scene.registry.get('game') as GameState | undefined;
   if (!game) return;
   const content = scene.registry.get('content') as ContentIndex | undefined;
-  if (isKagurabiRescue(launch, game) || isKodamaruRescue(launch, game))
-    preloadMonsterVisual(scene, content, KAGURABI_ID);
+  const rescue = openingRescue(launch, game);
+  if (rescue) preloadMonsterVisual(scene, content, rescue.guest);
   if (isKodamaruRescue(launch, game)) preloadMonsterVisual(scene, content, KODAMARU_ID);
 }
 
@@ -97,4 +97,58 @@ export async function guard(
   } finally {
     guest?.destroy();
   }
+}
+
+function isAomoriMusubi(launch: BattleLaunchData, game: GameState): boolean {
+  return (
+    launch.encounterSource.type === 'random' &&
+    aomoriMusubiPending(game) &&
+    AOMORI_MUSUBI_WILD.some((id) => id === launch.enemyId)
+  );
+}
+
+export async function explainRival(
+  scene: Phaser.Scene,
+  launch: BattleLaunchData,
+  game: GameState,
+  events: BattleEvent[],
+  narrate: (line: string, mode: 'wait') => Promise<void>,
+): Promise<void> {
+  if (
+    launch.encounterSource.type !== 'aomori-rival' ||
+    game.progress.counters['story.aomori.riku'] ||
+    scene.data.get('aomori-rival-tip') ||
+    !events.some((event) => event.t === 'damage' && event.weakness)
+  )
+    return;
+  scene.data.set('aomori-rival-tip', true);
+  await narrate('シオリ「今の、いつもより 効いたね。技と 相手には 相性が あるよ。」', 'wait');
+  await narrate('シオリ「だいじょうぶ。好きな 相棒と、どう 戦うか いっしょに 考えよう。」', 'wait');
+}
+
+export function applyAomoriBattleTutorial(
+  launch: BattleLaunchData,
+  game: GameState,
+  content: ContentIndex,
+  state: BattleState,
+) {
+  if (isAomoriMusubi(launch, game)) {
+    const item = 'common-musubi-dama';
+    state.ally.items[item] = game.inventory[item] ?? 0;
+    state.guaranteedMusubi = true;
+  }
+  if (launch.encounterSource.type !== 'aomori-rival' || game.progress.counters['story.aomori.riku'] !== 1)
+    return;
+  const support = game.party.owned.find(({ uid }) =>
+    game.progress.eventsDone.includes('story.aomori.musubi.' + uid.replace('#', '.')),
+  );
+  if (!support) return;
+  const def = content.monsters.get(support.monsterId);
+  if (!def) return;
+  if (!state.ally.monsters.some(({ id }) => id === support.uid)) {
+    const guest = makeMonster(def, support.level, support.uid);
+    guest.name = support.nickname ?? guest.name;
+    state.ally.monsters.push(guest);
+  }
+  state.scriptedSupportId = support.uid;
 }

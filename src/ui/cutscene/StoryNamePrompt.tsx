@@ -5,7 +5,13 @@ import { displayText } from '../ruby';
 import { useModalFocus } from '../useModalFocus';
 import './cutscene.css';
 
-export function StoryNamePrompt({ onDecide }: { onDecide: (name: string) => void }) {
+export function StoryNamePrompt({
+  onDecide,
+  companion,
+}: {
+  onDecide: (name: string) => void;
+  companion?: string;
+}) {
   const [name, setName] = useState('');
   const promptRef = useRef<HTMLElement>(null);
   const clean = name.trim();
@@ -16,7 +22,7 @@ export function StoryNamePrompt({ onDecide }: { onDecide: (name: string) => void
       class="nq-story-name"
       role="dialog"
       aria-modal="true"
-      aria-label={displayText(t('field.prologueNameTitle'))}
+      aria-label={companion ? '仲間の 名前' : displayText(t('field.prologueNameTitle'))}
       tabIndex={-1}
     >
       <form
@@ -26,17 +32,21 @@ export function StoryNamePrompt({ onDecide }: { onDecide: (name: string) => void
           if (clean) onDecide(clean);
         }}
       >
-        <RubyLabel text={t('field.prologueFairy')} class="nq-story-name-speaker" />
-        <RubyLabel text={t('field.prologueAskName')} class="nq-story-name-question" as="p" />
+        <RubyLabel text={companion ? 'カナエ' : t('field.prologueFairy')} class="nq-story-name-speaker" />
+        <RubyLabel
+          text={companion ? `${companion}に 名前を つける？` : t('field.prologueAskName')}
+          class="nq-story-name-question"
+          as="p"
+        />
         <input
           aria-label={t('newGame.name')}
-          aria-describedby={!clean ? 'nq-story-name-required' : undefined}
-          maxlength={6}
+          aria-describedby={!companion && !clean ? 'nq-story-name-required' : undefined}
+          maxlength={companion ? 8 : 6}
           value={name}
-          placeholder={t('newGame.namePlaceholder')}
+          placeholder={companion ?? t('newGame.namePlaceholder')}
           onInput={(event) => setName((event.target as HTMLInputElement).value)}
         />
-        {!clean && (
+        {!companion && !clean && (
           <p id="nq-story-name-required" class="nq-story-name-hint" role="status">
             {t('field.prologueNameRequired')}
           </p>
@@ -44,10 +54,15 @@ export function StoryNamePrompt({ onDecide }: { onDecide: (name: string) => void
         <button
           type="submit"
           disabled={!clean}
-          aria-describedby={!clean ? 'nq-story-name-required' : undefined}
+          aria-describedby={!companion && !clean ? 'nq-story-name-required' : undefined}
         >
           {t('field.prologueNameDecide')}
         </button>
+        {companion && (
+          <button type="button" onClick={() => onDecide('')}>
+            このまま すすむ
+          </button>
+        )}
       </form>
     </section>
   );

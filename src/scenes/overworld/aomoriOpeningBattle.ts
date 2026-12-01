@@ -1,7 +1,5 @@
-import { aomoriKodamaruPhase, KODAMARU_ID } from '../../core/progression/aomoriKodamaru';
 import type Phaser from 'phaser';
 import type { Monster } from '../../core/content/schemas';
-import { aomoriKagurabiPhase } from '../../core/progression/aomoriKagurabi';
 import { FIELD_ELEVATION_DATA_KEY } from '../../core/world/terrainElevation';
 import type { Dir } from '../../rendering/characters';
 import { ensureMonsterTexture } from '../battle/monsterStage';
@@ -57,22 +55,14 @@ export function kagurabiVictoryLines(): DialogueLine[] {
 
 export function positionKagurabiFollower(options: {
   scene: Phaser.Scene;
-  game: GameState;
   player: Phaser.GameObjects.Sprite;
   facing: Dir;
   delta: number;
-  mapKey: string;
-  region: string | null;
   sprite: Phaser.GameObjects.Image | undefined;
   definition: Monster | undefined;
 }): Phaser.GameObjects.Image | undefined {
-  const { scene, game, player, facing, delta, mapKey, region, sprite, definition } = options;
-  const sannai = definition?.id === KODAMARU_ID;
-  const following = sannai
-    ? aomoriKodamaruPhase(game) === 'following' && mapKey === 'aomori-field' && region === 'sannai'
-    : aomoriKagurabiPhase(game) === 'following' &&
-      (mapKey === 'aomori-town' || (mapKey === 'aomori-field' && region === 'nebuta'));
-  if (!definition || !following) {
+  const { scene, player, facing, delta, sprite, definition } = options;
+  if (!definition) {
     sprite?.destroy();
     return;
   }

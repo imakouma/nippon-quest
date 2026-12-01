@@ -2000,12 +2000,32 @@
           "y": 1056,
           "width": 16,
           "height": 16
-        }
+        },
+        {"id": 83, "type": "event", "name": "story.hirosaki.9", "x": 672, "y": 1328, "point": true},
+        {"id": 84, "type": "event", "name": "story.hirosaki.32", "x": 720, "y": 1296, "point": true},
+        {"id": 85, "type": "event", "name": "story.shirakami.28", "x": 368, "y": 1488, "point": true},
+        {"id": 86, "type": "event", "name": "story.shirakami.30", "x": 352, "y": 1552, "point": true},
+        {"id": 87, "type": "event", "name": "story.hirosaki.11", "x": 688, "y": 1312, "point": true},
+        {"id": 88, "type": "event", "name": "story.towada.40", "x": 1168, "y": 1616, "point": true},
+        {"id": 89, "type": "event", "name": "story.towada.41", "x": 1184, "y": 1616, "point": true},
+        {"id": 90, "type": "event", "name": "story.towada.42", "x": 1184, "y": 1632, "point": true},
+        {"id": 91, "type": "event", "name": "story.oirase.49", "x": 1328, "y": 1344, "point": true},
+        {"id": 92, "type": "event", "name": "story.oirase.50", "x": 1360, "y": 1376, "point": true},
+        {"id": 93, "type": "event", "name": "story.oirase.51", "x": 1344, "y": 1408, "point": true},
+        {"id": 94, "type": "event", "name": "story.hachinohe.58", "x": 1712, "y": 1488, "point": true},
+        {"id": 95, "type": "event", "name": "story.hachinohe.59", "x": 1760, "y": 1504, "point": true},
+        {"id": 96, "type": "event", "name": "story.hachinohe.60", "x": 1728, "y": 1536, "point": true},
+        {"id": 97, "type": "event", "name": "story.osorezan.67", "x": 1344, "y": 288, "point": true},
+        {"id": 98, "type": "event", "name": "story.osorezan.68", "x": 1376, "y": 320, "point": true},
+        {"id": 99, "type": "event", "name": "story.osorezan.69", "x": 1312, "y": 320, "point": true},
+        {"id": 100, "type": "event", "name": "story.oma.76", "x": 1168, "y": 144, "point": true},
+        {"id": 101, "type": "event", "name": "story.oma.77", "x": 1232, "y": 144, "point": true},
+        {"id": 102, "type": "event", "name": "story.oma.78", "x": 1200, "y": 192, "point": true}
       ]
     }
   ],
   "nextlayerid": 5,
-  "nextobjectid": 83,
+  "nextobjectid": 103,
   "tilesets": [
     {
       "firstgid": 1,

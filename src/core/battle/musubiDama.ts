@@ -76,14 +76,16 @@ export function useMusubiDama(
     return false;
   state.ally.items[item.id] = count - 1;
   events.push({ t: 'itemUsed', ...action, itemId: item.id, targetId: state.enemy.id, side: 'enemy' });
-  const chance = musubiDamaChance({
-    baseRate: monster.recruitRate,
-    hpRatio: state.enemy.hp / Math.max(1, state.enemy.stats.hp),
-    score: command.result.score,
-    timeMs: command.result.timeMs,
-    timeLimitScale: command.timeLimitScale ?? 1,
-    multiplier: musubiDamaMultiplier(item.id),
-  });
+  const chance = state.guaranteedMusubi
+    ? 1
+    : musubiDamaChance({
+        baseRate: monster.recruitRate,
+        hpRatio: state.enemy.hp / Math.max(1, state.enemy.stats.hp),
+        score: command.result.score,
+        timeMs: command.result.timeMs,
+        timeLimitScale: command.timeLimitScale ?? 1,
+        multiplier: musubiDamaMultiplier(item.id),
+      });
   const { success, shakes } = rollMusubiDama(chance, rng);
   events.push({ t: 'recruitAttempt', ...action, targetId: state.enemy.id, success, chance, shakes });
   if (success) {
