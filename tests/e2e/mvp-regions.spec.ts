@@ -7,7 +7,7 @@ interface SavedMvpState {
   party: { owned: { monsterId: string }[] };
 }
 
-test('小1で東北の冒険を青森から開始できる', async ({ page }) => {
+test('小2を選び、東北の冒険を青森から開始できる', async ({ page }) => {
   test.setTimeout(90_000);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(String(error)));
@@ -21,6 +21,7 @@ test('小1で東北の冒険を青森から開始できる', async ({ page }) =>
   await expect(page.getByText('いっしょに たびする なかま')).toHaveCount(0);
   await expect(page.getByText('みため', { exact: true })).toBeVisible();
   await page.screenshot({ path: 'test-results/mvp-region-setup.png' });
+  await page.getByLabel('がくねん').selectOption('2');
   await page.getByRole('button', { name: 'はじめる' }).click();
   await page
     .getByRole('dialog', { name: 'ものがたりの シーン' })
@@ -49,8 +50,9 @@ test('小1で東北の冒険を青森から開始できる', async ({ page }) =>
     currentArea: 'aomori',
     currentMap: 'aomori-field',
   });
-  expect(saved.learning.grade).toBe(1);
-  expect(saved.player.skills).toContain('sk-tashizan-giri');
+  expect(saved.learning.grade).toBe(2);
+  expect(saved.player.skills).toContain('sk-kazoe-giri');
+  expect(saved.player.skills).not.toContain('sk-tashizan-giri');
   expect(saved.party.owned).toEqual([]);
   expect(errors).toEqual([]);
 });
