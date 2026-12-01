@@ -641,6 +641,7 @@ test('初戦後にカナエの声を追うと、カグラビがねぶたのぬ�
   await expect(yes).toBeVisible();
   await yes.tap();
   await expect(page.locator('.nq-box-text')).toContainText('ネブタムシャ', { timeout: 20_000 });
+  await expect(page.locator('.nq-box-next')).toBeVisible();
   await page.locator('.nq-box').tap();
   await expect(page.getByRole('meter', { name: 'カグラビ HP' })).toBeVisible();
   await page.screenshot({ path: info.outputPath('kagurabi-rescue-landscape.png') });
