@@ -443,6 +443,7 @@ test('敗北後はフィールドの出発地点へ戻り、導入演出を再�
   await page.waitForTimeout(1_000);
   await page.getByRole('button', { name: 'メニュー' }).click();
   await page.getByRole('button', { name: 'がくしゅう' }).click();
+  await page.locator('.nq-learning-book-sansu').click();
   const atlas = page.frameLocator('.nq-roadmap-atlas');
   await expect(atlas.getByRole('heading', { name: '学習ロードマップ' })).toBeVisible();
 });
@@ -482,6 +483,7 @@ test('にほんちずで移動した後に入力が戻る', async ({ page }) => 
   await page.waitForTimeout(700);
   await page.getByRole('button', { name: 'メニュー' }).click();
   await page.getByRole('button', { name: 'がくしゅう' }).click();
+  await page.locator('.nq-learning-book-sansu').click();
   const atlas = page.frameLocator('.nq-roadmap-atlas');
   await expect(atlas.getByRole('heading', { name: '学習ロードマップ' })).toBeVisible();
 });
