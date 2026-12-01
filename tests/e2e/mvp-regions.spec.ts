@@ -7,7 +7,7 @@ interface SavedMvpState {
   party: { owned: { monsterId: string }[] };
 }
 
-test('小2を選び、東北の冒険を青森から開始できる', async ({ page }) => {
+test('小1で東北の冒険を青森から開始できる', async ({ page }) => {
   test.setTimeout(90_000);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(String(error)));
@@ -21,7 +21,6 @@ test('小2を選び、東北の冒険を青森から開始できる', async ({ p
   await expect(page.getByText('いっしょに たびする なかま')).toHaveCount(0);
   await expect(page.getByText('みため', { exact: true })).toBeVisible();
   await page.screenshot({ path: 'test-results/mvp-region-setup.png' });
-  await page.getByLabel('がくねん').selectOption('2');
   await page.getByRole('button', { name: 'はじめる' }).click();
   await page
     .getByRole('dialog', { name: 'ものがたりの シーン' })
@@ -50,19 +49,19 @@ test('小2を選び、東北の冒険を青森から開始できる', async ({ p
     currentArea: 'aomori',
     currentMap: 'aomori-field',
   });
-  expect(saved.learning.grade).toBe(2);
+  expect(saved.learning.grade).toBe(1);
   expect(saved.player.skills).toContain('sk-kazoe-giri');
   expect(saved.player.skills).not.toContain('sk-tashizan-giri');
   expect(saved.party.owned).toEqual([]);
   expect(errors).toEqual([]);
 });
 
-test('横向きタッチ画面でも教科・学年・開始ボタンへ到達できる', async ({ page }) => {
+test('横向きタッチ画面でもみため・開始ボタンへ到達できる', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await page.goto('/');
   await page.getByRole('menuitem', { name: /はじめから/ }).click();
   await page.getByRole('button', { name: /スロット 1/ }).click();
-  await expect(page.getByLabel('がくねん')).toBeVisible();
+  await expect(page.getByLabel('がくねん')).toHaveCount(0);
   await expect(page.getByRole('img', { name: 'しゅじんこうの みため' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'はじめる' })).toBeVisible();
   await page.screenshot({ path: 'test-results/mvp-mobile-setup.png', fullPage: true });

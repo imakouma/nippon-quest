@@ -33,6 +33,7 @@ for (const viewport of [
     await page.locator('.nq-box').click();
     await page.locator('.nq-cmd[data-cmd="skill"]').click();
     const normal = page.locator('[data-skill="sk-kazoe-giri"]');
+    await expect(normal).toBeVisible();
     await expect(normal.locator('.nq-opt-charge')).toHaveCount(0);
     await page.locator('.nq-skill-details-toggle').click();
     await expect(page.locator('#nq-skill-details .nq-opt-charge')).toHaveText('10〜40チャージ');

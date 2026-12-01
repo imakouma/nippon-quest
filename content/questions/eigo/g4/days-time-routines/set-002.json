@@ -1,0 +1,138 @@
+[
+  {
+    "id": "eigo.g4.days-time-routines.0016",
+    "type": "choice",
+    "subject": "eigo",
+    "grade": 4,
+    "unit": "eigo.g4.days-time-routines",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "音[おと]を きこう。今[いま]の じこくを きこう。なんじ なんぷん？",
+      "promptSpeech": "It is six thirty.",
+      "choices": [
+        {
+          "id": "1",
+          "text": "6時[じ]30分[ぷん]"
+        },
+        {
+          "id": "2",
+          "text": "6時[じ]15分[ふん]"
+        },
+        {
+          "id": "3",
+          "text": "7時[じ]30分[ぷん]"
+        }
+      ],
+      "answer": "1",
+      "shuffle": true
+    },
+    "explanation": "「It is six thirty.」と いっていたね。こたえは「6時[じ]30分[ぷん]」。"
+  },
+  {
+    "id": "eigo.g4.days-time-routines.0017",
+    "type": "choice",
+    "subject": "eigo",
+    "grade": 4,
+    "unit": "eigo.g4.days-time-routines",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "音[おと]を きこう。学校[がっこう]の 一日[いちにち]を はなしているよ。つぎに することは？",
+      "promptSpeech": "I wash my hands.",
+      "choices": [
+        {
+          "id": "1",
+          "text": "手[て]をあらう"
+        },
+        {
+          "id": "2",
+          "text": "はをみがく"
+        },
+        {
+          "id": "3",
+          "text": "あさごはんを たべる"
+        }
+      ],
+      "answer": "1",
+      "shuffle": true
+    },
+    "explanation": "「I wash my hands.」と いっていたね。こたえは「手[て]をあらう」。"
+  },
+  {
+    "id": "eigo.g4.days-time-routines.0018",
+    "type": "pair-match",
+    "subject": "eigo",
+    "grade": 4,
+    "unit": "eigo.g4.days-time-routines",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "えいごと いみを あわせよう。",
+      "pairs": [
+        {
+          "a": {
+            "text": "six thirty"
+          },
+          "b": {
+            "text": "6時[じ]30分[ぷん]"
+          }
+        },
+        {
+          "a": {
+            "text": "three fifteen"
+          },
+          "b": {
+            "text": "3時[じ]15分[ふん]"
+          }
+        },
+        {
+          "a": {
+            "text": "eight forty"
+          },
+          "b": {
+            "text": "8時[じ]40分[ぷん]"
+          }
+        }
+      ],
+      "faceDown": false
+    },
+    "explanation": "six thirty と 6時[じ]30分[ぷん]、three fifteen と 3時[じ]15分[ふん]、eight forty と 8時[じ]40分[ぷん] がペアだよ。"
+  },
+  {
+    "id": "eigo.g4.days-time-routines.0019",
+    "type": "pair-match",
+    "subject": "eigo",
+    "grade": 4,
+    "unit": "eigo.g4.days-time-routines",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "えいごと いみを あわせよう。",
+      "pairs": [
+        {
+          "a": {
+            "text": "wash my hands"
+          },
+          "b": {
+            "text": "手[て]をあらう"
+          }
+        },
+        {
+          "a": {
+            "text": "pack my bag"
+          },
+          "b": {
+            "text": "かばんに入[い]れる"
+          }
+        },
+        {
+          "a": {
+            "text": "feed my dog"
+          },
+          "b": {
+            "text": "犬[いぬ]にえさをあげる"
+          }
+        }
+      ],
+      "faceDown": false
+    },
+    "explanation": "wash my hands と 手[て]をあらう、pack my bag と かばんに入[い]れる、feed my dog と 犬[いぬ]にえさをあげる がペアだよ。"
+  }
+]

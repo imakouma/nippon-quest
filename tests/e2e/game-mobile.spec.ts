@@ -109,7 +109,15 @@ test('技のバトル効果を習得前とレベルアップ後で見分け、�
 
   await page.goto('/learning-atlas/math-atlas.html');
   await page.getByRole('combobox', { name: '技の学年' }).selectOption('1');
-  await page.locator('[data-skill-id="sk-math-1-08"]').tap();
+  const normalCard = page.locator('[data-skill-id="sk-tashizan-giri"]');
+  const chargeCard = page.locator('[data-skill-id="sk-math-1-08"]');
+  await expect(normalCard).toHaveAttribute('aria-description', 'いつものわざ');
+  await expect(normalCard.locator('.sa-charge-label')).toHaveCount(0);
+  await expect(chargeCard).toHaveAttribute('data-owned', 'false');
+  await expect(chargeCard.locator('.sa-charge-label')).toHaveText('チャージ技');
+  await expect(page.locator('.sa-key .sa-charge-label')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('roadmap-charge-card.png') });
+  await chargeCard.tap();
   await expect(heading).toHaveAccessibleName('プラスマイナスダンス');
   await expect(ability).not.toContainText(/おぼえたとき|Lv\.1\s*のとき/);
   await expect(ability.locator('.ability-kind')).toHaveText('チャージ技');
@@ -138,6 +146,8 @@ test('プラスマイナスダンスの習得済み3レベルは、Lv.4の試し
   await panel.getByRole('button', { name: '最後の1問を満点にした例' }).tap();
   await page.locator('#skills').tap();
   const dance = page.locator('[data-skill-id="sk-math-1-08"]');
+  await expect(dance).toHaveAttribute('data-owned', 'true');
+  await expect(dance.locator('.sa-charge-label')).toHaveText('チャージ技');
   await dance.tap();
   await expect(heading).toHaveAccessibleName('プラスマイナスダンス Lv.3');
   await expect(panel.getByRole('button', { name: '詳細を閉じる' })).toHaveCount(0);
@@ -190,7 +200,6 @@ test('かけ算の成長と習得を同じ単元でたどれる', async ({ page 
   await expect.poll(parents).toEqual(parentIds.sort());
   await page.getByRole('button', { name: '全体', exact: true }).tap();
   await expect.poll(parents).toEqual(parentIds);
-  await page.getByRole('button', { name: 'このあたり', exact: true }).tap();
   await expect(hammer).toBeInViewport();
   await page.screenshot({ path: info.outputPath('hammer-shared-unit-links.png') });
   const shared = panel.locator('.shared-units');
@@ -206,14 +215,14 @@ test('かけ算の成長と習得を同じ単元でたどれる', async ({ page 
   await expect(panel.locator('.level-choices button[aria-pressed="true"]')).toHaveText('Lv.3');
 });
 
-test('横に広い分岐でも「このあたり」に選んだ技が収まる', async ({ page }) => {
+test('横に広い分岐でも最初から全体と選んだ技が収まる', async ({ page }) => {
   const screen = page.viewportSize()!;
   await page.setViewportSize({ width: screen.height, height: screen.width });
   await page.goto('/learning-atlas/math-atlas.html?subject=shakai&map=skills&skill=sk-shakai-g3-map');
   const focus = page.locator('.sa-focus[data-skill-id="sk-shakai-g3-map"]');
+  await expect(page.getByRole('button', { name: 'このあたり', exact: true })).toHaveCount(0);
   await expect(focus).toBeInViewport({ ratio: 0.99 });
   await page.getByRole('button', { name: '全体', exact: true }).tap();
-  await page.getByRole('button', { name: 'このあたり', exact: true }).tap();
   await expect(focus).toBeInViewport({ ratio: 0.99 });
 });
 
@@ -409,7 +418,25 @@ test('スマホのタイトルでセーブ枠をタップして戻れる', async
   await expect(slots).toBeVisible();
   await expect(slots.locator('button')).toHaveCount(4);
   await page.screenshot({ path: testInfo.outputPath('title-landscape.png') });
-  await slots.getByRole('button', { name: 'もどる' }).tap();
+  await slots.getByRole('button', { name: /スロット 1/ }).tap();
+  const setup = page.getByRole('dialog', { name: 'たびの じゅんび' });
+  await expect(setup.getByRole('combobox')).toHaveCount(0);
+  const avatar = setup.getByRole('img', { name: 'しゅじんこうの みため' });
+  await expect(avatar).toHaveCSS('height', '192px');
+  for (const label of ['かみ 2', 'かみがた 2', 'め 2']) {
+    const option = setup.getByRole('button', { name: label, exact: true });
+    await option.tap();
+    await expect(option).toHaveAttribute('aria-pressed', 'true');
+  }
+  const colors = setup.locator('.nq-eye-colors button');
+  await expect(colors).toHaveCount(8);
+  await colors.last().tap();
+  await expect(colors.last()).toHaveAttribute('aria-pressed', 'true');
+  const fits = await setup.evaluate((element) => element.scrollHeight <= element.clientHeight + 1);
+  expect(fits).toBe(true);
+  await expect(setup.getByRole('button', { name: 'はじめる' })).toBeInViewport();
+  await page.screenshot({ path: testInfo.outputPath('appearance-landscape.png') });
+  await setup.getByRole('button', { name: 'もどる' }).tap();
   await expect(start).toBeVisible();
 });
 
@@ -463,7 +490,6 @@ test('新規青森の紙芝居をタップで送り、リンゴロン戦で技�
   await page.goto('/');
   await page.getByRole('menuitem', { name: /はじめから/ }).tap();
   await page.getByRole('button', { name: /スロット 1/ }).tap();
-  await page.getByRole('combobox', { name: /がくねん/ }).selectOption('1');
 
   const start = page.getByRole('button', { name: 'はじめる' });
   await start.tap();
