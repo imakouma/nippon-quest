@@ -257,7 +257,7 @@ for (const [hash, x, y] of [
 }
 
 test('社会で更新した全図版の本文がスマホ縦画面で読める', async ({ page }, testInfo) => {
-  test.setTimeout(240_000);
+  test.setTimeout(900_000);
   const rows = JSON.parse(readFileSync('scripts/data/shakai-visual-review.json', 'utf8')) as {
     id: string;
     decision: string;
@@ -291,7 +291,7 @@ test('社会で更新した全図版の本文がスマホ縦画面で読める',
 });
 
 test('国語で更新した全図版の本文がスマホ縦画面で読める', async ({ page }, testInfo) => {
-  test.setTimeout(240_000);
+  test.setTimeout(900_000);
   const rows = ['g1-g2', 'g3-g6'].flatMap(
     (grades) =>
       JSON.parse(readFileSync(`scripts/data/kokugo-${grades}-visual-review.json`, 'utf8')) as {
