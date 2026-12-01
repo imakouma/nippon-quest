@@ -9,6 +9,7 @@ type Combat = Phaser.Scene & {
   gs: { progress: { counters: Record<string, number> } };
   enemySprite: Phaser.GameObjects.Image;
   content: ContentIndex;
+  deps: { heroSkill(skill: Skill): Skill };
   askSkill(): Promise<{ score: number; timeMs: number; attempts: number }>;
   runIntent(intent: { kind: 'skill'; entry: { actorId: string; skill: Skill } }): Promise<void>;
   animate(event: BattleEvent, next?: BattleEvent): Promise<void>;
@@ -97,8 +98,9 @@ for (const viewport of [
       battle.state.enemy.hp = 1;
       battle.askSkill = async () => ({ score: 0.6, timeMs: 1000, attempts: 1 });
       const skill = battle.content.skills.get(battle.state.ally.hero.skills[0]!)!;
-      // This test measures KO rendering; max training keeps the attack guaranteed to hit.
-      battle.gs.progress.counters[`math-training:${skill.id}`] = 8;
+      // This test measures KO rendering; the roadmap level must make the hit deterministic.
+      battle.gs.progress.counters[`math-level:${skill.id}`] = 4;
+      if (battle.deps.heroSkill(skill).accuracy !== 100) throw new Error('KO test attack must always hit');
       window.__koRun = battle
         .runIntent({ kind: 'skill', entry: { actorId: battle.state.ally.hero.id, skill } })
         .then(() => ({
