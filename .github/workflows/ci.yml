@@ -143,7 +143,16 @@ jobs:
           test -f dist/playground.html
           cp legacy-pages/index.html dist/index.html
           cp legacy-pages/404.html dist/404.html
+      - name: Record deployment commit
+        run: printf '%s\n' "$GITHUB_SHA" > dist/__deployment.txt
       - uses: actions/upload-pages-artifact@v3
-        with: { path: dist }
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: dist
+      # The deployment action's artifact listing can lag behind the upload.
+      - name: Wait for the artifact to become available
+        run: sleep 60
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
