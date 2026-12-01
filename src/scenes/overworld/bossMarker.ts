@@ -1,9 +1,10 @@
 import type Phaser from 'phaser';
 import type { Monster } from '../../core/content/schemas';
+import type { Rng } from '../../core/rng';
+import { MONSTER_SIZE } from '../../rendering/battle/pixelArt';
 import { monsterBodyOrigin, monsterImageScale } from '../../rendering/monsterImageScale';
 import { createMonsterSprite } from '../battle/monsterAnimation';
 import { ensureMonsterTexture, monsterFrameVisibleBounds } from '../battle/monsterStage';
-import type { Rng } from '../../core/rng';
 
 /** フィールドのボスを示すリング、マーク、火花を生成する。 */
 export function createBossMarker(scene: Phaser.Scene, x: number, y: number, rng: Rng, monster?: Monster) {
@@ -37,7 +38,7 @@ export function createBossMarker(scene: Phaser.Scene, x: number, y: number, rng:
         monster.id,
         x,
         y - 1,
-        ensureMonsterTexture(scene.textures, monster, monster.element, 40, true),
+        ensureMonsterTexture(scene.textures, monster, monster.element, MONSTER_SIZE.boss, true),
       )
     : scene.add.image(x, y - 1, 'fld.boss.q');
   if (monster) {
