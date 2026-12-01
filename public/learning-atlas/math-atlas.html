@@ -971,12 +971,17 @@
         const back = document.querySelector('#back');
         back.hidden = false;
         back.onclick = exitAtlas;
+        const requestState = () => window.parent.postMessage({ type: 'nq-atlas-ready' }, location.origin);
+        // The iframe and game can finish initializing in either order.
+        const retry = window.setInterval(requestState, 500);
+        window.addEventListener('pagehide', () => window.clearInterval(retry), { once: true });
         window.addEventListener('message', (event) => {
           if (event.origin !== location.origin || event.source !== window.parent) return;
           const data = event.data;
           if (data?.type !== 'nq-atlas-state' || !Array.isArray(data.subjects)) return;
           const permitted = [...new Set(data.subjects.filter((id) => Object.hasOwn(subjects, id)))];
           if (!permitted.length) return;
+          window.clearInterval(retry);
           gameScores = new Map(
             Object.entries(data.solved || {}).filter(([, n]) => Number.isFinite(n) && n >= 0),
           );
@@ -988,7 +993,7 @@
           document.querySelectorAll('nav button').forEach((b) => (b.disabled = false));
           openSubject(permitted.includes(data.subject) ? data.subject : permitted[0]);
         });
-        window.parent.postMessage({ type: 'nq-atlas-ready' }, location.origin);
+        requestState();
       }
     } else {
       fillSubjects(Object.keys(subjects));

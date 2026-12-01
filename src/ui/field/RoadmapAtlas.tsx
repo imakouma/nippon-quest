@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { RoadmapAtlasProgress, RoadmapNode } from '../../shared/menuModel';
 import { displayText } from '../ruby';
 import { t } from '../i18n';
@@ -29,7 +29,7 @@ export function RoadmapAtlas({ progress, subject, availableNodes, onClose, onUni
       },
       location.origin,
     );
-  useEffect(() => {
+  useLayoutEffect(() => {
     const receive = (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow || event.origin !== location.origin) return;
       switch (event.data?.type) {
