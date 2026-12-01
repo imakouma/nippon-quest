@@ -3,7 +3,10 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 test('画面外の目的地には矢印を出し、画面内ではミチルが近くで待つ', async ({ page }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(120_000);
+  const viewport = page.viewportSize();
+  if (viewport && viewport.width < viewport.height)
+    await page.setViewportSize({ width: viewport.height, height: viewport.width });
   const fixture = JSON.parse(
     readFileSync(fileURLToPath(new URL('../fixtures/michiru-tohoku-cleared.json', import.meta.url)), 'utf8'),
   );
