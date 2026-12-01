@@ -320,7 +320,7 @@ describe('装備・隣接効果・描画セル', () => {
       ['humanitiesDef', '文系ぼうぎょ'],
       ['spd', 'すばやさ'],
       ['wis', 'かしこさ'],
-    ]) {
+    ] as const) {
       expect(stripRuby(adjacencyBonusText({ name: 'なかま', stat }))).toBe(`なかま → ${label} +5%`);
     }
   });
