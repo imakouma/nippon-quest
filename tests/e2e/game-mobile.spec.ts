@@ -502,6 +502,8 @@ test('横画面の戦闘で技ごとのMPを表示しタップできる', async 
   await page.locator('.nq-cmd[data-cmd="skill"]').tap();
   const skill = page.locator('[data-skill]:not(.nq-opt-off)').first();
   await expect(skill.locator('.nq-opt-mp')).toHaveText(/MP \d+\/\d+/);
+  // Wait for the menu's pop-in transform before comparing separate bounding boxes.
+  await expect(page.locator('.nq-menu-skill')).toHaveCSS('transform', 'none');
   const row = (await skill.boundingBox())!;
   const mp = (await skill.locator('.nq-opt-mp').boundingBox())!;
   expect(mp.x + mp.width).toBeLessThanOrEqual(row.x + row.width + 1);
