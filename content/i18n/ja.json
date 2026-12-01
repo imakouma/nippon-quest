@@ -7,6 +7,8 @@
     "learnedTitle": "{name} Lv.{level}",
     "untilNextLevel": "Lv.{level}まであと{count}単元[たんげん]",
     "maxLevel": "最高[さいこう]レベル",
+    "onLearn": "おぼえたとき Lv.{level}",
+    "preview": "Lv.{level} のとき",
     "levelChoices": "レベルごとの威力[いりょく]と条件[じょうけん]",
     "power": "いりょく",
     "accuracy": "めいちゅう",
@@ -389,10 +391,6 @@
     "skillMiss": "わざが はずれた！",
     "atkUp": "{name}の こうげきが あがった！",
     "atkDown": "{name}の こうげきが さがった！",
-    "resultLevel": "いまの レベル {lv}",
-    "levelXp": "けいけんち {n} / {total}",
-    "savedXp": "たまった けいけんち {n}",
-    "levelCapReached": "レベルの じょうげん",
     "skillAccuracy": "めいちゅう {n}%",
     "roadmapAttackSelfEffect": "わざが あたって あいてが たえたら、{chance}%で じぶんの{stat}が{turns}ターン {n}倍[ばい]。",
     "roadmapAttackTargetEffect": "わざが あたって あいてが たえたら、{chance}%で あいての{stat}が{turns}ターン {n}倍[ばい]。",
@@ -412,7 +410,9 @@
     "closeSkillDetails": "詳細[しょうさい]を とじる",
     "chargeReady": "つかえる！",
     "chargeBuild": "ためよう",
-    "noChargeSkills": "チャージわざを セットしよう"
+    "noChargeSkills": "チャージわざを セットしよう",
+    "roadmapAttack": "{element}で こうげき。",
+    "roadmapAttackAdvantage": "{element}の あいてには ダメージが{n}倍[ばい]。"
   },
   "field": {
     "notebook": {
