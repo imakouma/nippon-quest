@@ -9,7 +9,7 @@
 | 青森が始まる前の導入 | [V00「日本から知識が消えた日」](cinematics/VIDEO_SCRIPT_00_KNOWLEDGE_LOSS.md) | [台詞原本](cinematics/V00_DIALOGUE_BOARD_REVISION_V1.json)・[絵コンテ](cinematics/V00_STORYBOARD_REVIEW.md)・[仮動画の記録](cinematics/V00_ANIMATIC_REVIEW.md) |
 | 青森での目覚め・ミチル | [V01映像台本](cinematics/VIDEO_SCRIPTS_01_OPENING_COMPANIONS.md#v01-風の中の目覚め)・[ミチルの映像設計](cinematics/PROLOGUE_MICHIRU_TREATMENT.md) | ゲームの台詞とイベントは次の行 |
 | ゲームで現在再生する物語 | [日本語台詞](../content/i18n/ja.json)・[場面順](../src/scenes/overworld/storyScenes.ts)・[発生条件](../src/scenes/overworld/storyFlow.ts) | [ボス前後の台詞](../src/scenes/overworld/chapterMilestones.ts)・[マップ](../maps/) |
-| 青森編・岩手（盛岡と遠野）の紙芝居 | [序盤計画書](../tasks/opening-companion-encounters-plan.md) | [青森の紙芝居](https://nihon-quest-story-guide.imamurakouma623.chatgpt.site/#opening-latest)・[岩手の紙芝居](https://nihon-quest-story-guide.imamurakouma623.chatgpt.site/#iwate-story)・[公開版76の本文・台詞・場所の控え](story/PAPER_THEATER_V76.json) |
+| 青森編・岩手（盛岡と遠野）の紙芝居 | [序盤計画書](../tasks/opening-companion-encounters-plan.md) | [青森の紙芝居](https://nihon-quest-story-guide.imamurakouma623.chatgpt.site/#opening-latest)・[岩手の紙芝居](https://nihon-quest-story-guide.imamurakouma623.chatgpt.site/#iwate-story)・[公開版77の本文・台詞・場所の控え](story/PAPER_THEATER_V77.json) |
 | 青森90ページのゲーム実装差分 | [実装差分と着手順](../tasks/aomori-story-implementation-audit.md) | [青森のゲーム内台本](../content/story/aomori-field-story.json)・[青森県のイベント・関所・ぬし](../content/prefectures/aomori.json)・[地域進行のE2E](../tests/e2e/regional-progression.spec.ts) |
 | 動画・設定画・画像生成の記録 | [映像マスター](cinematics/VIDEO_MASTER_34.md)・[V00の画像参照](cinematics/V00_REFERENCE_PACK.md) | [旧原本台帳](../imports/cinematic-assets-manifest.json)と下記の制作原本 |
 | 教材・ゲームデータ | [コンテンツ規格](04_CONTENT_TEMPLATES.md)・[学習エンジン](10_LEARNING_ENGINE.md) | [問題](../content/questions/)・[県データ](../content/prefectures/)・[モンスター](../content/monsters/)・[教育理念](intent/NIHON_QUEST_INTENT.md) |
@@ -48,7 +48,7 @@
 
 | 資料室 | プロジェクトID | 2026-11-27に確認した最新保存版 |
 | --- | --- | --- |
-| [ストーリー](https://nihon-quest-story-guide.imamurakouma623.chatgpt.site/) | appgprj_6b07dfabbc3881919dae0ed6ea538619 | 46 / 22482d04 |
+| [ストーリー](https://nihon-quest-story-guide.imamurakouma623.chatgpt.site/) | appgprj_6b07dfabbc3881919dae0ed6ea538619 | 77 / 40fe5fab |
 | [アート](https://nihon-quest-art-library.imamurakouma623.chatgpt.site/) | appgprj_6ad9e52667948191966446e66e6c55ce | 30 / 0ccaf953 |
 | [技](https://nihon-quest-skill-library.imamurakouma623.chatgpt.site/) | appgprj_6b07f2ba47448191895ee27d02113658 | 1 / a56cc5b3 |
 | [ポータル](https://nihon-quest-portal.imamurakouma623.chatgpt.site/) | appgprj_6b07e2f5b3408191bf7fc30f8cee0de3 | 5 / 7edfaf76 |

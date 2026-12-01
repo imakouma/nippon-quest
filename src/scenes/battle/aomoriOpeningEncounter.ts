@@ -118,12 +118,12 @@ export async function explainRival(
     launch.encounterSource.type !== 'aomori-rival' ||
     game.progress.counters['story.aomori.riku'] ||
     scene.data.get('aomori-rival-tip') ||
-    !events.some((event) => event.t === 'damage' && event.weakness)
+    !events.some((event) => event.t === 'damage' && event.elementMult > 1)
   )
     return;
   scene.data.set('aomori-rival-tip', true);
-  await narrate('シオリ「今の、いつもより 効いたね。技と 相手には 相性が あるよ。」', 'wait');
-  await narrate('シオリ「だいじょうぶ。好きな 相棒と、どう 戦うか いっしょに 考えよう。」', 'wait');
+  await narrate(t('field.aomoriRoute.shioriWeakness'), 'wait');
+  await narrate(t('field.aomoriRoute.shioriEncouragement'), 'wait');
 }
 
 export function applyAomoriBattleTutorial(

@@ -438,7 +438,7 @@ export async function runCompanionRite(options: CompanionRiteOptions): Promise<v
   playSfx('recruit');
   await talk(
     options.aomoriPlaza
-      ? [{ text: `${name}が はじめての 相棒に なった！` }]
+      ? [{ text: t('field.aomoriRoute.joined', { name }) }]
       : companionJoinedLines(monsterId, name),
   );
 }

@@ -1,3 +1,4 @@
+import { t } from '../../ui/i18n';
 import { finishAomoriFirstWild } from './aomoriOpeningBattle';
 import { aomoriFestivalResult } from './aomoriChapter';
 import { h, render } from 'preact';
@@ -29,24 +30,24 @@ export async function aomoriPlaza(field: PlazaField): Promise<void> {
   if (!game || !aomoriPlazaPending(game)) return;
   if (!hasStoryCompanion(game)) {
     await field.talk([
-      { speaker: 'カナエ', text: '三つの 土地で 出会った 子たちが、広場に 先に 来てる。' },
-      { speaker: 'シオリ', text: '土地に 知っていたことが 戻ったね。わたしは この町を おだやかに したい。' },
-      { speaker: 'リク', text: 'おれは 先の 土地を 見に 行く。まだ 知らないこと、いっぱい ありそうだ！' },
-      { speaker: 'カナエ', text: 'ここまでを 思い出して。きみが いっしょに 旅を したいのは、どの 子？' },
+      { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.meetAtPlaza') },
+      { speaker: t('field.aomoriRoute.shiori'), text: t('field.aomoriRoute.shioriPurpose') },
+      { speaker: t('field.aomoriRoute.riku'), text: t('field.aomoriRoute.rikuPurpose') },
+      { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.pickPartner') },
     ]);
     await field.chooseCompanion();
     if (!aomoriRival(field.gs() ?? game)) return;
     await field.talk([
-      { text: 'のこった 二体は、シオリと リクの そばに、自分から かけよった。' },
+      { text: t('field.aomoriRoute.otherChoices') },
       {
-        speaker: 'リク',
-        text: 'きみと その 相棒で、もう 一回 やってみたいことが ある。今すぐ、勝負しよう！',
+        speaker: t('field.aomoriRoute.riku'),
+        text: t('field.aomoriRoute.rikuChallenge'),
       },
     ]);
   } else if (
     (await field.choose(
-      [{ speaker: 'リク', text: '準備は いいか？ 相棒と また 勝負しよう！' }],
-      ['もう一度 たたかう', 'まだ 準備する'],
+      [{ speaker: t('field.aomoriRoute.riku'), text: t('field.aomoriRoute.rikuRematch') }],
+      [t('field.aomoriRoute.rematch'), t('field.aomoriRoute.prepare')],
     )) !== 0
   )
     return;
@@ -61,29 +62,32 @@ export async function finishAomoriRival(field: PlazaField, won: boolean): Promis
   const firstLoss = !game.progress.counters['story.aomori.riku'];
   const recommendation =
     aomoriRival(game) === 'iwate-kagurabi'
-      ? '水の 算数'
+      ? t('field.aomoriRoute.waterMath')
       : aomoriRival(game) === 'iwate-kodamaru'
-        ? '火の 国語'
-        : '木の 生活科';
+        ? t('field.aomoriRoute.fireJapanese')
+        : t('field.aomoriRoute.woodLife');
   field.setGame(won ? setAomoriRikuResult(game, true) : prepareAomoriRikuRetry(game));
   field.refresh();
   await field.talk(
     won
       ? [
-          { speaker: 'リク', text: 'やるな！ その 相棒と、いい 勝負だった。次に 会ったら また やろう。' },
+          { speaker: t('field.aomoriRoute.riku'), text: t('field.aomoriRoute.rikuVictory') },
           {
-            speaker: 'シオリ',
-            text: '相棒の いいところ、見えたね。弘前の 方も、いっしょに 見に 行けると いいな。',
+            speaker: t('field.aomoriRoute.shiori'),
+            text: t('field.aomoriRoute.shioriAfterRiku'),
           },
-          { speaker: 'カナエ', text: '弘前の りんご園へ 行ってみて。岩木山が 見える 方だよ。' },
+          { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.kanaeAfterRiku') },
         ]
       : [
-          { speaker: 'リク', text: '何度でも 勝負しよう。草むらで 相性の いい 仲間を さがすのも ありだぞ。' },
+          {
+            speaker: t('field.aomoriRoute.riku'),
+            text: t('field.aomoriRoute.rikuAdvice', { element: recommendation }),
+          },
           ...(firstLoss
             ? [
                 {
-                  speaker: 'カナエ',
-                  text: 'むすび玉を 一つ 渡すね。野生の マナビモノと 会ったら、どうぐから 使ってみて。',
+                  speaker: t('field.aomoriRoute.kanae'),
+                  text: t('field.aomoriRoute.giveOrb'),
                 },
               ]
             : []),
@@ -128,9 +132,7 @@ export async function applyAomoriMusubiResult(
         },
       });
   }
-  await field.talk([
-    { speaker: 'カナエ', text: '新しい 仲間が 来たね。相棒と いっしょに、リクの ところへ もどろう。' },
-  ]);
+  await field.talk([{ speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.afterNickname') }]);
 }
 
 export function aomoriNickname(root: HTMLElement, name: string): Promise<string> {
