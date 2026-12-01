@@ -350,6 +350,7 @@ describe('buildRoadmapNodes', () => {
     expect(nodes.find((node) => node.id === 'sansu.g1.tashizan')).toMatchObject({
       recommendedTerms: [1],
       courseKind: 'required-subject',
+      lastStudiedAt: 1,
     });
   });
 

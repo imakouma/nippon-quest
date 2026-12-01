@@ -2116,3 +2116,163 @@
   flex: 1;
   border: 0;
 }
+
+/* 教科を本棚から選ぶ、学習ロードマップの入口。 */
+.nq-learning-entry {
+  box-sizing: border-box;
+  height: 100%;
+  overflow: auto;
+  padding: 12px 18px;
+  background: #fbf6e9;
+  color: #263d34;
+}
+.nq-learning-entry h2 {
+  margin: 0 0 10px;
+  font-size: 22px;
+}
+.nq-learning-entry button {
+  font: inherit;
+  cursor: pointer;
+}
+.nq-learning-continue {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 2px solid #9cbca4;
+  border-radius: 8px;
+  background: #eaf4e8;
+  color: #25493a;
+  text-align: left;
+}
+.nq-learning-continue > span:nth-child(2) {
+  flex: 1;
+  display: grid;
+}
+.nq-learning-continue small {
+  font-size: 12px;
+}
+.nq-learning-continue-action {
+  padding: 8px;
+  background: #31664c;
+  color: white;
+  border-radius: 6px;
+}
+.nq-learning-entry-label {
+  margin: 12px 0 6px;
+  font-size: 14px;
+  font-weight: bold;
+}
+.nq-learning-books {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 12px 4px;
+  background: #e7d6b6;
+  border-bottom: 10px solid #98704e;
+  border-radius: 8px;
+}
+.nq-learning-book {
+  min-width: 0;
+  min-height: 155px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 0;
+  border-left: 8px solid #547b67;
+  border-radius: 8px 8px 4px 4px;
+  background: #d6a05a;
+  color: #193f33;
+}
+.nq-learning-book strong {
+  font-size: 18px;
+}
+.nq-learning-book small {
+  font-size: 11px;
+}
+.nq-learning-book-sansu {
+  background: #86c1a0;
+}
+.nq-learning-book-rika {
+  background: #a7c783;
+}
+.nq-learning-book-shakai {
+  background: #dca88d;
+}
+.nq-learning-book-seikatsu {
+  background: #eac36c;
+}
+.nq-learning-book-eigo {
+  background: #a3b7db;
+}
+.nq-learning-book:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+.nq-learning-book:focus-visible,
+.nq-learning-entry button:focus-visible {
+  outline: 4px solid #235e42;
+  outline-offset: 2px;
+}
+.nq-learning-meter {
+  width: 80%;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #edf2de;
+}
+.nq-learning-meter > span {
+  display: block;
+  height: 100%;
+  background: #50a678;
+}
+.nq-learning-details-button {
+  display: block;
+  margin: 12px 0 0 auto;
+  padding: 8px 12px;
+  border: 1px solid #90ad94;
+  border-radius: 6px;
+  background: #edf5e9;
+  color: #28523e;
+}
+.nq-learning-details {
+  overflow-x: auto;
+}
+.nq-learning-details table {
+  font-size: 16px;
+  line-height: 1.1;
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+}
+.nq-learning-details th,
+.nq-learning-details td {
+  padding: 2px 4px;
+  border-bottom: 1px solid #d9dfcd;
+}
+@media (max-width: 600px) {
+  .nq-learning-entry {
+    padding: 8px;
+  }
+  .nq-learning-books {
+    gap: 3px;
+    padding: 6px 4px 3px;
+  }
+  .nq-learning-book {
+    min-height: 125px;
+    border-left-width: 4px;
+    gap: 6px;
+  }
+  .nq-learning-book strong {
+    font-size: 12px;
+  }
+  .nq-learning-book small {
+    font-size: 9px;
+  }
+  .nq-learning-entry h2 {
+    font-size: 17px;
+  }
+}

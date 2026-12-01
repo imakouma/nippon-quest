@@ -4,7 +4,12 @@ import base from '../../playwright.config';
 export default defineConfig({
   ...base,
   testDir: '.',
-  testMatch: ['question-mobile.spec.ts', 'game-mobile.spec.ts', 'abacus-trial.mobile.ts'],
+  testMatch: [
+    'question-mobile.spec.ts',
+    'game-mobile.spec.ts',
+    'abacus-trial.mobile.ts',
+    'learning-entry.mobile.ts',
+  ],
   testIgnore: [],
   timeout: 60_000,
   expect: { timeout: 30_000 },
