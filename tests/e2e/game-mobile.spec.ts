@@ -163,7 +163,15 @@ test('技のバトル効果を習得前とレベルアップ後で見分け、�
 
   await page.goto('/learning-atlas/math-atlas.html');
   await page.getByRole('combobox', { name: '技の学年' }).selectOption('1');
-  await page.locator('[data-skill-id="sk-math-1-08"]').tap();
+  const normalCard = page.locator('[data-skill-id="sk-tashizan-giri"]');
+  const chargeCard = page.locator('[data-skill-id="sk-math-1-08"]');
+  await expect(normalCard).toHaveAttribute('aria-description', 'いつものわざ');
+  await expect(normalCard.locator('.sa-charge-label')).toHaveCount(0);
+  await expect(chargeCard).toHaveAttribute('data-owned', 'false');
+  await expect(chargeCard.locator('.sa-charge-label')).toHaveText('チャージ技');
+  await expect(page.locator('.sa-key .sa-charge-label')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('roadmap-charge-card.png') });
+  await chargeCard.tap();
   await expect(heading).toHaveAccessibleName('プラスマイナスダンス');
   await expect(ability).not.toContainText(/おぼえたとき|Lv\.1\s*のとき/);
   await expect(ability.locator('.ability-kind')).toHaveText('チャージ技');
@@ -191,6 +199,8 @@ test('プラスマイナスダンスの習得済み3レベルは、Lv.4の試し
   await panel.getByRole('button', { name: '最後の1問を満点にした例' }).tap();
   await page.locator('#skills').tap();
   const dance = page.locator('[data-skill-id="sk-math-1-08"]');
+  await expect(dance).toHaveAttribute('data-owned', 'true');
+  await expect(dance.locator('.sa-charge-label')).toHaveText('チャージ技');
   await dance.tap();
   await expect(heading).toHaveAccessibleName('プラスマイナスダンス Lv.3');
   await expect(panel.getByRole('button', { name: '詳細を閉じる' })).toHaveCount(0);

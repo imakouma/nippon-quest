@@ -19,10 +19,15 @@
 .sa-skill b,.sa-skill small{display:block}.sa-skill small{font-size:10px;line-height:1.25;font-weight:600;color:#56665b;margin-top:2px}
 .sa-skill[data-owned=true]{padding-block:2px}
 .sa-skill[data-owned=true] small{color:#e0f0df;font-size:12px;line-height:15px;font-weight:750;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.sa-skill[data-charge=true]{border-inline-start:4px solid #7855a4}
+.sa-skill[data-charge=true][data-owned=true]{border-inline-start-color:#c7a8f4}
+.sa-skill[data-charge=true] small{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.sa-charge-label{display:inline-block;flex:none;padding:0 4px;border-radius:4px;background:#e8d9fa;color:#43246c;font-size:10px;line-height:14px;font-weight:800;white-space:nowrap}
 .sa-level-soon{background:#ffe7a3;color:#513805;padding:0 5px;border-radius:4px;font-size:11px;font-weight:800}
 .sa-label::before{content:"";display:inline-block;width:.85em;height:.85em;margin-right:.45em;border-radius:3px;background:#235a49;vertical-align:-.05em}
 .sa-grade{position:absolute;font-weight:900;color:#526957;font-size:12px;border-radius:10px;background:#eef1dd;padding:2px 8px}
 .sa-key{margin:0;padding:3px 10px;background:#f7f6e9;font:600 11px/1.2 system-ui,sans-serif;color:#5d685b;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}.sa-key span{display:inline-flex;align-items:center;gap:4px}.sa-key span::before{content:"";width:17px;border-top:2px solid #71917f}.sa-key .sa-question-key::before{border-top-style:dashed}
+.sa-key .sa-charge-label::before{content:none}
 .sa button:focus-visible{outline:3px solid #b77a29;outline-offset:2px}
 `;
   document.head.append(css);
@@ -543,6 +548,9 @@
       questionKey.textContent = labels.linkQuestion;
       key.append(questionKey);
     }
+    const chargeKey = el('span', 'sa-charge-label');
+    chargeKey.textContent = labels.chargeSkill;
+    key.append(chargeKey);
     const solved = options.solved || (() => 0);
     const have = options.owns || ((s) => s.requires.every((u) => solved(u) >= D.units[u].count));
     const list = D.skills.map((skill, i) => ({
@@ -772,11 +780,15 @@
       markFocusLinks();
       pos.forEach(({ x, y }, it) => {
         const a = el('button', 'sa-skill' + (it === focus ? ' sa-focus' : ''));
+        const charge = it.skill.battle.costGauge > 0;
+        const kind = charge ? labels.chargeSkill : labels.normalSkill;
+        a.dataset.charge = String(charge);
         a.dataset.owned = String(it.owned);
         a.dataset.skillId = it.skill.id;
         a.dataset.x = graph.pos.get(it).x;
         a.dataset.y = graph.pos.get(it).y;
-        a.title = it.grade + '年　' + it.skill.name;
+        a.title = it.grade + '年　' + it.skill.name + '　' + kind;
+        a.setAttribute('aria-description', kind);
         a.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px';
         a.innerHTML = glyph(it.owned);
         const wrap = el('span', ''),
@@ -804,6 +816,12 @@
               it.skill.name + '　レベル' + progress.level + '。あと1単元でレベル' + progress.nextLevel,
             );
           }
+        }
+        if (charge) {
+          const badge = el('span', 'sa-charge-label');
+          badge.textContent = labels.chargeSkill;
+          badge.setAttribute('aria-hidden', 'true');
+          sub.prepend(badge);
         }
         wrap.append(title, sub);
         a.append(wrap);
