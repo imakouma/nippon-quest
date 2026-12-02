@@ -110,7 +110,7 @@ it('serves the verified commit and refuses requests after switching away from th
     JSON.stringify({ root: realpathSync(root), head, modified: statSync(index).mtimeMs }),
   );
   const plugin = integratedPreview();
-  (plugin.configResolved as (config: unknown) => void)({ root, build: { outDir: 'dist' } });
+  (plugin.configResolved as (config: unknown) => void)({ root, base: '/', build: { outDir: 'dist' } });
   let handler!: (req: { url: string }, res: unknown, next: () => void) => void;
   (plugin.configurePreviewServer as (server: unknown) => void)({
     config: { preview: { port: 4174 } },
@@ -120,7 +120,7 @@ it('serves the verified commit and refuses requests after switching away from th
       },
     },
   });
-  const request = () =>
+  const request = (url = '/__integrated-preview') =>
     new Promise<{ status: number; headers: Record<string, string>; body: string }>((resolve) => {
       const headers: Record<string, string> = {};
       const response = {
@@ -131,10 +131,13 @@ it('serves the verified commit and refuses requests after switching away from th
         },
         end: (body: string) => resolve({ status: response.statusCode, headers, body }),
       };
-      handler({ url: '/__integrated-preview' }, response, () => response.end('next'));
+      handler({ url }, response, () => response.end('next'));
     });
   const first = await request();
   expect(first.status).toBe(200);
+  expect(first.headers['Cache-Control']).toBe('no-store');
+  expect((await request('/assets/phaser.js')).headers['Cache-Control']).toBe('no-cache');
+  expect((await request('/api/session')).headers['Cache-Control']).toBe('no-store');
   expect(first.headers['X-NQ-Commit']).toBe(head);
   expect(JSON.parse(first.body)).toEqual({ root: realpathSync(root), head });
   git('switch', '--detach');
