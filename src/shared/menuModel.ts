@@ -28,6 +28,7 @@ export interface RoadmapNode {
   recommendedTerms?: readonly (1 | 2 | 3 | 'variable')[];
   courseKind?: 'required-subject' | 'required-activity' | 'supplementary';
   mastery: number;
+  lastStudiedAt?: number;
   attempts: number;
   retention: number;
   prerequisiteIds: string[];

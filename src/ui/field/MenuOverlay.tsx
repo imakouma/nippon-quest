@@ -4,6 +4,7 @@
  * 操作：矢印で選択 / Z・Enter 決定 / X・Esc ひとつ戻る。
  */
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { availableRoadmapSubjects } from '../../core/learning/subjectUnlocks';
 import type { MenuEntry, MenuHomeKey, MenuTab, RoadmapNode, RoadmapViewModel } from '../../shared/menuModel';
 import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
@@ -15,8 +16,11 @@ import { DexTravelRecord } from './DexTravelRecord';
 import { MenuCategoryIcon } from './MenuCategoryIcon';
 import { MenuListRow, type MenuPick } from './MenuListRow';
 import { RoadmapView } from './RoadmapView';
+import { RoadmapAtlas } from './RoadmapAtlas';
+import { RoadmapEntry, RoadmapEntryTitle } from './RoadmapEntry';
 import './field.css';
 import './menu.css';
+import './roadmap-entry.css';
 
 export type { MenuEntry, MenuTab, RoadmapNode } from '../../shared/menuModel';
 
@@ -76,6 +80,7 @@ export function MenuOverlay({
     );
   const [sel, setSel] = useState(find);
   const [home, setHome] = useState(initialHome);
+  const [atlasBook, setAtlasBook] = useState<{ subject: string; grade: number } | null>(null);
   const [dexEntry, setDexEntry] = useState<string | null>(null);
   const dexScroll = useRef(0);
   const [dexGroup, setDexGroup] = useState<string | null>(null);
@@ -204,6 +209,7 @@ export function MenuOverlay({
     if (next.key !== tab) onTab(next.key);
   };
   const backToHome = () => {
+    setAtlasBook(null);
     setDexEntry(null);
     playSfx('back');
     setHome(true);
@@ -357,6 +363,9 @@ export function MenuOverlay({
   }, []);
 
   const pic = e?.art ?? e?.icon ?? e?.getIcon?.();
+  const atlasProgress = tab === 'roadmap' ? roadmapView?.atlas : undefined;
+  const nodes = roadmapView?.nodes ?? roadmap;
+  const showBookshelf = !home && Boolean(atlasProgress) && !atlasBook && !focusKey && !developerMode;
   return (
     <div
       class={home ? 'nq-wmap nq-menu-drawer-layer' : 'nq-wmap'}
@@ -364,10 +373,10 @@ export function MenuOverlay({
     >
       <div
         ref={dialogRef}
-        class={`nq-win nq-wmap-box nq-menu-box${home ? ' nq-menu-drawer' : ''}`}
+        class={`nq-win nq-wmap-box nq-menu-box${home ? ' nq-menu-drawer' : showBookshelf ? ' nq-learning-entry-window' : ''}`}
         role="dialog"
         aria-modal="true"
-        aria-label={t('field.menu')}
+        aria-label={showBookshelf ? displayText(t('field.learningEntryTitle')) : t('field.menu')}
         tabindex={-1}
         onClick={(ev) => {
           ev.stopPropagation();
@@ -380,27 +389,35 @@ export function MenuOverlay({
             closeDex();
         }}
       >
-        <div class="nq-menu-head">
-          <span class="nq-menu-title">
-            <PixelIcon name="cmd-item" scale={2} />
-            {t('field.menu')}
-          </span>
-          {!home && (
-            <span class="nq-menu-section-title">
-              <PixelIcon name={tabs[tabIdx]?.icon ?? 'star'} scale={1} />
-              <RubyLabel text={tabs[tabIdx]?.label ?? ''} />
-            </span>
-          )}
-          {home ? (
-            <button type="button" class="nq-back nq-menu-close" onClick={onClose}>
-              × {t('ui.close')}
-            </button>
-          ) : (
-            <button type="button" class="nq-back nq-menu-back" onClick={backToHome}>
-              ← {t('ui.back')}
-            </button>
-          )}
-        </div>
+        {(home || !atlasProgress || showBookshelf) && (
+          <div class="nq-menu-head">
+            {showBookshelf ? (
+              <RoadmapEntryTitle />
+            ) : (
+              <>
+                <span class="nq-menu-title">
+                  <PixelIcon name="cmd-item" scale={2} />
+                  {t('field.menu')}
+                </span>
+                {!home && (
+                  <span class="nq-menu-section-title">
+                    <PixelIcon name={tabs[tabIdx]?.icon ?? 'star'} scale={1} />
+                    <RubyLabel text={tabs[tabIdx]?.label ?? ''} />
+                  </span>
+                )}
+              </>
+            )}
+            {home ? (
+              <button type="button" class="nq-back nq-menu-close" onClick={onClose}>
+                × {t('ui.close')}
+              </button>
+            ) : (
+              <button type="button" class="nq-back nq-menu-back" onClick={backToHome}>
+                ← {t('ui.back')}
+              </button>
+            )}
+          </div>
+        )}
         {home ? (
           <>
             <div class="nq-menu-home" role="group" aria-label={t('field.menu')}>
@@ -438,6 +455,27 @@ export function MenuOverlay({
               </button>
             </div>
           </>
+        ) : showBookshelf ? (
+          <RoadmapEntry
+            nodes={nodes}
+            available={availableRoadmapSubjects(nodes, developerMode)}
+            onOpen={(subject, grade) => setAtlasBook({ subject, grade })}
+            onContinue={onRoadmapSelect}
+          />
+        ) : atlasProgress ? (
+          <RoadmapAtlas
+            nodes={nodes}
+            progress={atlasProgress}
+            developerMode={developerMode}
+            focusKey={focusKey}
+            selectedSubject={atlasBook?.subject}
+            initialGrade={atlasBook?.grade}
+            onClose={() => {
+              setAtlasBook(null);
+              if (focusKey || developerMode) backToHome();
+            }}
+            onUnit={(node) => onRoadmapSelect(node.id)}
+          />
         ) : tab === 'roadmap' ? (
           <RoadmapView
             nodes={roadmapView?.nodes ?? roadmap}

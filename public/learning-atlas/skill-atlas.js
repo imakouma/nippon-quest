@@ -2,15 +2,16 @@
 (() => {
   const css = document.createElement('style');
   css.textContent = `
-.sa{position:relative;display:flex;flex-direction:column;min-height:0;height:100%;width:100%;font:600 14px/1.25 system-ui,sans-serif;color:#294b3e;background:#edf3e7}
-.sa-bar{display:flex;align-items:center;gap:6px;flex:none;padding:5px 10px;background:#f9f6e9;border-bottom:1px solid #c8c9b3}
-.sa-label{font-size:12px;color:#526657;margin-right:auto}.sa-bar button,.sa-bar select{font:inherit;font-size:12px;padding:5px 10px;border-radius:18px;background:#f9f6e9;color:#3c564b;border:1px solid #b0beb0}
-.sa-bar button[aria-pressed=true]{color:#fff;background:#375e50;border-color:#375e50}
-.sa-scroll{touch-action:none;user-select:none;scrollbar-width:none;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;background-color:#e7f0de;background-image:radial-gradient(#baceb6 1px,transparent 1px);background-size:15px 15px}
+.sa{position:relative;display:flex;flex-direction:column;min-height:0;height:100%;width:100%;font:600 14px/1.25 system-ui,sans-serif;color:var(--map-ink);background:var(--map-ui)}
+.sa-bar{display:flex;align-items:center;gap:6px;flex:none;padding:5px 10px;background:var(--map-ui);border-bottom:1px solid var(--map-border)}
+.sa-label{font-size:12px;color:var(--map-ink);margin-right:auto}.sa-bar button,.sa-bar select{font:inherit;font-size:12px;padding:5px 10px;border-radius:18px;background:var(--map-button);color:var(--map-ink);border:1px solid var(--map-border)}
+.game-atlas .sa-overview{display:none}
+.sa-bar button[aria-pressed=true]{color:#fff;background:var(--map-accent);border-color:var(--map-accent)}
+.sa-scroll{touch-action:none;user-select:none;scrollbar-width:none;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;background-color:var(--map-paper);background-image:radial-gradient(var(--map-dot) 1px,transparent 1px);background-size:15px 15px}
 .sa-area{position:relative;isolation:isolate;margin:auto}.sa-area svg{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
 .sa-skill{position:absolute;display:flex;align-items:center;justify-content:center;gap:6px;text-align:left;border:1.6px solid #9ca9a0;border-radius:8px;background:#eff0e8;color:#344c40;font:700 14px/1.15 system-ui,sans-serif;letter-spacing:0;padding:4px 7px;box-shadow:0 2px 0 #475b4430}
-.sa-skill[data-owned=false]{background:#f6f6ee;color:#414f47;border:1.8px dashed #909c91;box-shadow:none}
-.sa-skill[data-owned=true]{background:#235a49;color:#fffdf0;border:2px solid #194837;box-shadow:inset 0 0 0 1px #94b29a,0 2px 0 #21453855}
+.sa-skill[data-owned=false]{background:#fffdf7;color:var(--map-ink);border:1.8px dashed var(--map-border);box-shadow:none}
+.sa-skill[data-owned=true]{background:var(--map-accent);color:#fffdf0;border:2px solid var(--map-ink);box-shadow:inset 0 0 0 1px #94b29a,0 2px 0 #21453855}
 .sa-skill.sa-focus{outline:2px solid #ba852f;outline-offset:2px}
 .sa-icon{width:19px;height:19px;display:inline-grid;place-items:center;flex:none;color:#657369}
 .sa-icon svg{position:static;width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.8}
@@ -24,7 +25,7 @@
 .sa-skill[data-charge=true] small{display:flex;align-items:center;gap:4px;white-space:nowrap}
 .sa-charge-label{display:inline-block;flex:none;padding:0 4px;border-radius:4px;background:#e8d9fa;color:#43246c;font-size:10px;line-height:14px;font-weight:800;white-space:nowrap}
 .sa-level-soon{background:#ffe7a3;color:#513805;padding:0 5px;border-radius:4px;font-size:11px;font-weight:800}
-.sa-label::before{content:"";display:inline-block;width:.85em;height:.85em;margin-right:.45em;border-radius:3px;background:#235a49;vertical-align:-.05em}
+.sa-label::before{content:"";display:inline-block;width:.85em;height:.85em;margin-right:.45em;border-radius:3px;background:var(--map-accent);vertical-align:-.05em}
 .sa-grade{position:absolute;font-weight:900;color:#526957;font-size:12px;border-radius:10px;background:#eef1dd;padding:2px 8px}
 .sa-key{margin:0;padding:3px 10px;background:#f7f6e9;font:600 11px/1.2 system-ui,sans-serif;color:#5d685b;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}.sa-key span{display:inline-flex;align-items:center;gap:4px}.sa-key span::before{content:"";width:17px;border-top:2px solid #71917f}.sa-key .sa-question-key::before{border-top-style:dashed}
 .sa-key .sa-charge-label::before{content:none}
@@ -673,13 +674,17 @@
       true,
     );
     const summary = el('span', 'sa-label'),
-      all = el('button', ''),
+      all = el('button', 'sa-overview'),
       select = el('select', '');
     all.textContent = '全体';
     select.setAttribute('aria-label', '技の学年');
     select.add(new Option('全学年', '0'));
     for (const g of [...new Set(list.map((it) => it.grade))].sort((a, b) => a - b))
       select.add(new Option(g + '年', g));
+    if ([...select.options].some((option) => Number(option.value) === options.initialGrade)) {
+      grade = options.initialGrade;
+      select.value = String(grade);
+    }
     bar.append(summary, all, select);
     all.onclick = () => {
       grade = 0;
@@ -741,7 +746,7 @@
         const path = document.createElementNS(svg.namespaceURI, 'path');
         path.setAttribute('d', d);
         path.setAttribute('fill', 'none');
-        path.setAttribute('stroke', '#e7f0de');
+        path.setAttribute('stroke', 'var(--map-paper)');
         const line = path.cloneNode();
         line.setAttribute('data-from', lo.skill.id);
         line.setAttribute('data-to', up.skill.id);
