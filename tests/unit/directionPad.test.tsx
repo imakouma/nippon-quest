@@ -16,13 +16,16 @@ it('押した方向へ移動し、指を離すかキャンセルすると停止�
   act(() => render(h(DirectionPad, { onDirection }), root));
   const right = root.querySelector<HTMLButtonElement>('[aria-label="field.moveRight"]')!;
   right.setPointerCapture = vi.fn();
-  const send = (type: string) => {
-    const event = new Event(type, { bubbles: true, cancelable: true });
+  const send = (type: string, button = 0) => {
+    const event = new MouseEvent(type, { bubbles: true, cancelable: true, button });
     Object.defineProperty(event, 'pointerId', { value: 1 });
     act(() => {
       right.dispatchEvent(event);
     });
   };
+  send('pointerdown', 2);
+  expect(onDirection).not.toHaveBeenCalled();
+  expect(right.setPointerCapture).not.toHaveBeenCalled();
   send('pointerdown');
   send('pointerup');
   send('pointerdown');

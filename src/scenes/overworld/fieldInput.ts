@@ -32,7 +32,7 @@ export class FieldInputController {
       keyboard.on('keydown-I', callbacks.onMenu);
     }
     scene.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-      if (!callbacks.canInteract()) return;
+      if (!pointer.leftButtonDown() || !callbacks.canInteract()) return;
       const world = pointer.positionToCamera(scene.cameras.main) as Phaser.Math.Vector2;
       const player = callbacks.player();
       if (Phaser.Math.Distance.Between(player.x, player.y - 4, world.x, world.y) < 20) callbacks.onInteract();
@@ -53,7 +53,7 @@ export class FieldInputController {
     if (c?.down.isDown || k?.S.isDown) return 'down';
     if (this.touchDirection) return this.touchDirection;
     const pointer = this.scene.input.activePointer;
-    if (!pointer.isDown || pointer.getDuration() <= 150) return null;
+    if (!pointer.leftButtonDown() || pointer.getDuration() <= 150) return null;
     const world = pointer.positionToCamera(this.scene.cameras.main) as Phaser.Math.Vector2;
     const player = this.callbacks.player();
     const dx = world.x - player.x;

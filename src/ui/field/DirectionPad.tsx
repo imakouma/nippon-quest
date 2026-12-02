@@ -29,7 +29,7 @@ export function DirectionPad({
           class={`nq-direction-pad-${direction}`}
           aria-label={t(label)}
           onPointerDown={(event) => {
-            if (pointer.current !== null) return;
+            if (event.button !== 0 || pointer.current !== null) return;
             event.preventDefault();
             event.stopPropagation();
             pointer.current = event.pointerId;
