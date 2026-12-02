@@ -3,6 +3,8 @@ import { PlayerLocomotionController } from '../../src/scenes/overworld/playerLoc
 
 const sprite = () => ({
   active: true,
+  x: 0,
+  y: 0,
   data: new Map<string, unknown>(),
   texture: { key: 'hero' },
   setTexture(key: string) {
@@ -12,7 +14,9 @@ const sprite = () => ({
   setFrame() {
     return this;
   },
-  setPosition() {
+  setPosition(x: number, y: number) {
+    this.x = x;
+    this.y = y;
     return this;
   },
   setDepth() {
@@ -65,6 +69,31 @@ describe('PlayerLocomotionController', () => {
     expect(controller.advance(80).map((event) => event.type)).toEqual(['footPlanted', 'stepCompleted']);
     expect(controller.advance(160)).toEqual([]);
     expect(controller.tile()).toEqual([3, 3]);
+  });
+
+  it('keeps the tracked foot position still during repeated wall bumps but follows real steps', () => {
+    const player = sprite();
+    const controller = new PlayerLocomotionController(
+      player as never,
+      shadow() as never,
+      16,
+      'down',
+      { x: 2, y: 3 },
+      'hero',
+    );
+    const target = controller.cameraTarget;
+    for (let repeat = 0; repeat < 3; repeat++) {
+      controller.dispatch({ type: 'bump', direction: 'down' });
+      controller.advance(16);
+      expect(player.y).not.toBe(56);
+      expect(target).toEqual({ x: 40, y: 56 });
+      controller.advance(160);
+    }
+    controller.dispatch({ type: 'step', direction: 'down', from: { x: 2, y: 3 }, to: { x: 2, y: 4 } });
+    controller.advance(80);
+    expect(target).toEqual({ x: 40, y: 64 });
+    controller.advance(80);
+    expect(target).toEqual({ x: 40, y: 72 });
   });
 
   it('interpolates one shared terrain height for the player and shadow while stepping', () => {
