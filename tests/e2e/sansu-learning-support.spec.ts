@@ -1,20 +1,24 @@
 import { expect, test } from '@playwright/test';
-import { completeNewGameSetup } from './newGame';
+import { createNewGame } from '../../src/core/state/newGame';
+import { seedFirstSaveSlot } from './newGame';
 import { advanceQuestionFeedback } from './helpers/questionReview';
 
 test('保護者設定で練習を時間制限なしにしてロードマップから解く', async ({ page }) => {
   test.setTimeout(90_000);
+  await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
+    times: 1,
+  });
   await page.goto('/');
-  await page.getByRole('menuitem', { name: /はじめから/ }).click();
+  const state = createNewGame({ name: 'ハル', grade: 1 });
+  state.progress.counters['story.prologue'] = 1;
+  await seedFirstSaveSlot(page, state);
+  await page.getByRole('menuitem', { name: /つづきから/ }).click();
   await page.getByRole('button', { name: /スロット 1/ }).click();
-  await completeNewGameSetup(page);
   await page.getByRole('button', { name: 'メニュー', exact: true }).click();
   const menu = page.getByRole('dialog', { name: 'メニュー', exact: true });
   await page.getByRole('button', { name: 'せってい', exact: true }).click();
-  await page
-    .getByRole('dialog', { name: 'せってい' })
-    .getByRole('button', { name: /ほごしゃ/ })
-    .click();
+  const settings = page.getByRole('dialog', { name: 'せってい' });
+  await settings.getByRole('button', { name: /ほごしゃ/ }).click();
   await page.getByLabel('こたえ').fill('12');
   await page.getByRole('button', { name: 'ひらく', exact: true }).click();
   const setting = page.getByRole('combobox', { name: /(?:練習|れんしゅう).*(?:制限時間|せいげんじかん)/ });
@@ -23,6 +27,9 @@ test('保護者設定で練習を時間制限なしにしてロードマップ�
   await expect(setting).toHaveValue('unlimited');
   await page.screenshot({ path: 'test-results/sansu-untimed-setting.png' });
   await page.keyboard.press('Escape');
+  await expect(settings).toBeVisible();
+  await settings.press('Escape');
+  await expect(menu).toBeVisible();
   await menu.getByRole('button', { name: 'がくしゅう', exact: true }).click();
   await page.locator('.nq-learning-book-sansu').click();
   const atlas = page.frameLocator('.nq-roadmap-atlas');
