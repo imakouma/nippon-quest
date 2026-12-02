@@ -188,7 +188,6 @@ import {
   finishAomoriFirstWild,
   kagurabiRescueLines,
   kagurabiVictoryLines,
-  positionKagurabiFollower,
 } from './overworld/aomoriOpeningBattle';
 import { runCompanionRite, runOpeningSequence } from './overworld/storyFlow';
 import { musubiDamaPurchaseLines } from './overworld/storyScenes';
@@ -205,6 +204,7 @@ import { presentDialogue } from './overworld/dialogueFlow';
 import { currentMichiruGuideKey, type MichiruGuideKey } from './overworld/michiruGuide';
 import { resolveQuestGuidance } from './overworld/questGuidance';
 import { journalMapProps, journalOpenProps } from './overworld/adventureJournal';
+import type { FieldPartner } from './overworld/fieldPartner';
 import { createMichiruFollower, positionMichiruFollower } from './overworld/michiruFollower';
 import { MichiruGuidanceController } from './overworld/michiruGuidanceController';
 import { fieldPlaceName } from './overworld/placeName';
@@ -396,7 +396,7 @@ export class OverworldScene extends Phaser.Scene {
   private currentRegion: string | null = null;
   private regionGates = new Map<number, RegionGate>();
   private regionBosses = new Map<number, RegionBoss>();
-  private kagurabiFollower?: Phaser.GameObjects.Image;
+  private fieldPartner!: FieldPartner;
   /** ダンジョンの おくに いる 県ボス（中ボスと同じ「？」マーク） */
   /** 裏ステージの ラスボス（歴史上の 人物） */
   private lastBoss: MidBoss | null = null;
@@ -624,7 +624,6 @@ export class OverworldScene extends Phaser.Scene {
     this.currentRegion = null;
     this.regionGates = new Map();
     this.regionBosses = new Map();
-    this.kagurabiFollower = undefined;
     this.areaBoss = null;
     this.lastBoss = null;
     this.lockedGates = new Map();
@@ -654,12 +653,16 @@ export class OverworldScene extends Phaser.Scene {
   }
   private createHero(tx: number, ty: number): void {
     this.heroTex = this.heroSheet();
-    const actor = createHeroActor(this, [tx, ty], this.heroTex, this.facing, (x, y) =>
-      elevationAt(this.terrainElevation, x, y),
-    );
-    this.player = actor.player;
-    this.shadow = actor.shadow;
-    this.playerLocomotion = actor.locomotion;
+    const actor = createHeroActor(this, [tx, ty], this.heroTex, this.facing, {
+      elevation: (x, y) => elevationAt(this.terrainElevation, x, y),
+      passable: (x, y, px, py) => this.movementDecisionAt([px, py], [x - px, y - py]).kind === 'move',
+    });
+    ({
+      player: this.player,
+      shadow: this.shadow,
+      locomotion: this.playerLocomotion,
+      partner: this.fieldPartner,
+    } = actor);
   }
   private createMichiru(): void {
     this.michiruGuide = new MichiruGuidanceController(
@@ -730,19 +733,7 @@ export class OverworldScene extends Phaser.Scene {
       if (!this.michiruGuide.update(this.michiru, this.playerTile(), delta, time))
         positionMichiruFollower(this.michiru, this.player, this.facing, time, delta);
     }
-    const game = this.gs();
-    if (game)
-      this.kagurabiFollower = positionKagurabiFollower({
-        scene: this,
-        game,
-        player: this.player,
-        facing: this.facing,
-        delta,
-        mapKey: this.mapKey,
-        region: this.currentRegion,
-        sprite: this.kagurabiFollower,
-        definition: this.content()?.monsters.get(KAGURABI_ID),
-      });
+    this.fieldPartner.update(delta, this.gs(), this.content(), this.mapKey, this.currentRegion, this.kind());
     if (advancedMovement) return;
 
     this.updateWanderingNpcs(time);
@@ -1320,8 +1311,7 @@ export class OverworldScene extends Phaser.Scene {
       aomoriKagurabiPhase(game) === 'following'
     ) {
       this.setGame(setAomoriKagurabiPhase(game, 'departed'));
-      this.kagurabiFollower?.destroy();
-      this.kagurabiFollower = undefined;
+      this.fieldPartner.clearStory();
       void this.fieldFlow.run('kagurabi-departure', async () => {
         await this.talk([{ text: t('field.aomoriOpening.kagurabiParts') }]);
       });

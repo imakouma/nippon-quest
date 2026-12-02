@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import { HERO_DETAIL } from '../../rendering/heroHighDetail';
 import { HERO_FEET_ORIGIN_Y, walkFrame, type Dir } from '../../rendering/characters';
+import { FieldPartner } from './fieldPartner';
 import { PlayerLocomotionController } from './playerLocomotionController';
 import { PLAYER_BILLBOARD_DATA_KEY } from '../../rendering/overworld/terrainMeshGeometry';
 
@@ -10,7 +11,10 @@ export function createHeroActor(
   tile: [number, number],
   texture: string,
   facing: Dir,
-  elevation: (x: number, y: number) => number,
+  terrain: {
+    elevation(x: number, y: number): number;
+    passable(x: number, y: number, heroX: number, heroY: number): boolean;
+  },
 ) {
   const x = tile[0] * 16 + 8;
   const y = tile[1] * 16 + 8;
@@ -31,7 +35,8 @@ export function createHeroActor(
     facing,
     { x: tile[0], y: tile[1] },
     texture,
-    elevation,
+    terrain.elevation,
   );
-  return { player, shadow, locomotion };
+  const partner = new FieldPartner(scene, player, locomotion, 16, terrain);
+  return { player, shadow, locomotion, partner };
 }
