@@ -20,6 +20,7 @@ import { accountSession } from './core/state/accountSession';
 import { AutosaveCoordinator } from './core/state/autosave';
 import { GROUNDS } from './core/world/ground';
 import { setSfxVolume } from './ui/sfx';
+import { music } from './ui/bgm';
 import { bundledFetchReader, loadContent, type ContentIndex } from './core/content/loader';
 import type { QuestionBank } from './questions/engine/bank';
 import { isLocalDevelopmentUrl } from './core/localDevelopment';
@@ -457,13 +458,35 @@ const flushVisiblePlayTime = () => {
   game.registry.set('game', recordPlayDuration(current, date, seconds, now));
 };
 setInterval(flushVisiblePlayTime, 60_000);
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') visiblePlayStartedAt = Date.now();
-  else {
-    flushVisiblePlayTime();
-    visiblePlayStartedAt = null;
+let inBackground = false;
+const enterBackground = () => {
+  if (inBackground) return;
+  inBackground = true;
+  music.setSuspended(true);
+  game.pause();
+  flushVisiblePlayTime();
+  visiblePlayStartedAt = null;
+  const state = game.registry.get('game') as Parameters<typeof save>[1] | undefined;
+  if (!state) return;
+  const slot = activeSlot;
+  void autosave
+    .request(slot, state)
+    .catch((error) => reportSaveFailure('バックグラウンド移行時のセーブ', error, slot, state));
+};
+const syncPageVisibility = () => {
+  if (document.visibilityState !== 'visible') {
+    enterBackground();
+  } else if (inBackground) {
+    inBackground = false;
+    visiblePlayStartedAt = Date.now();
+    game.resume();
+    music.setSuspended(false);
   }
-});
+};
+document.addEventListener('visibilitychange', syncPageVisibility);
+window.addEventListener('pagehide', enterBackground);
+window.addEventListener('pageshow', syncPageVisibility);
+syncPageVisibility();
 
 // 開発サーバーとローカル preview だけ、コンソールや E2E からゲーム内部を確認できるようにする。
 // 公開サイトでは本番ビルドかどうかにかかわらず露出させない。

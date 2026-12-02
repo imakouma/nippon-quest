@@ -26,6 +26,7 @@ export function createMusicDirector() {
   let timer: ReturnType<typeof setInterval> | null = null;
   let retry: (() => void) | null = null;
   let revision = 0;
+  let suspended = false;
 
   function clearRetry(): void {
     if (retry && typeof document !== 'undefined') {
@@ -48,6 +49,7 @@ export function createMusicDirector() {
   }
 
   function play(sound: Sound, version: number): void {
+    if (suspended) return;
     const rejected = (error: unknown) => {
       if (version !== revision || current !== sound || typeof document === 'undefined') return;
       // ファイル欠損やデコード失敗は操作ごとに再試行しない。
@@ -65,7 +67,7 @@ export function createMusicDirector() {
         .play()
         .then(() => {
           // 遅れて許可された再生が、終了済みの曲を復活させない。
-          if (version !== revision && current !== sound) sound.audio.pause();
+          if (suspended || (version !== revision && current !== sound)) sound.audio.pause();
         })
         .catch(rejected);
     } catch (error) {
@@ -78,6 +80,10 @@ export function createMusicDirector() {
     if (timer) clearInterval(timer);
     timer = null;
     clearRetry();
+    if (suspended) {
+      current?.audio.pause();
+      return;
+    }
     const request = requests.at(-1);
     const targetVolume = request ? request.volume * (request.ducks.size ? 0.6 : 1) : 0;
     let next: Sound | null = null;
@@ -139,6 +145,11 @@ export function createMusicDirector() {
   }
 
   return {
+    setSuspended(value: boolean): void {
+      if (suspended === value) return;
+      suspended = value;
+      sync();
+    },
     start(track: MusicTrack, volume: number): MusicSession {
       const request: Request = { track, volume: clamp(volume), ducks: new Set() };
       // 新しい戦闘・結果の曲は先頭から。探索曲はマップ移動後も続きを使う。
