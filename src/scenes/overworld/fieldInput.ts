@@ -26,7 +26,9 @@ export class FieldInputController {
       this.wasd = keyboard.addKeys('W,A,S,D') as Record<'W' | 'A' | 'S' | 'D', Phaser.Input.Keyboard.Key>;
       for (const event of ['keydown-SPACE', 'keydown-ENTER', 'keydown-Z'])
         keyboard.on(event, callbacks.onInteract);
-      keyboard.on('keydown-M', callbacks.onAreaMap);
+      keyboard.on('keydown-M', (event: KeyboardEvent) => {
+        if (!event.repeat) callbacks.onAreaMap();
+      });
       keyboard.on('keydown-I', callbacks.onMenu);
     }
     scene.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
