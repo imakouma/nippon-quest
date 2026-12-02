@@ -57,7 +57,7 @@ describe('学習メニュー入口', () => {
     act(() => document.querySelector<HTMLButtonElement>('.nq-learning-continue')!.click());
     expect(onContinue).toHaveBeenCalledWith('recent');
     act(() => document.querySelector<HTMLButtonElement>('.nq-learning-book-kokugo')!.click());
-    expect(onOpen).toHaveBeenCalledWith('kokugo');
+    expect(onOpen).toHaveBeenCalledWith('kokugo', 1);
   });
   it('学習履歴がなければ「前回のつづき」を表示しない', () => {
     act(() =>

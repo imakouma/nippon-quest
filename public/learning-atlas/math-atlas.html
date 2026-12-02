@@ -39,6 +39,48 @@
       overflow: hidden;
       box-shadow: 0 4px 0 #67503920;
     }
+    main {
+      --subject-color: #85a47b;
+      --map-paper: color-mix(in srgb, var(--subject-color) 18%, #fffdf7);
+      --map-dot: color-mix(in srgb, var(--subject-color) 52%, #fffdf7);
+      --map-ink: color-mix(in srgb, var(--subject-color) 32%, #182225);
+      --map-accent: color-mix(in srgb, var(--subject-color) 47%, #182225);
+      --map-ui: color-mix(in srgb, var(--subject-color) 10%, #fffdf7);
+      --map-button: color-mix(in srgb, var(--subject-color) 18%, #fffdf7);
+      --map-progress: color-mix(in srgb, var(--subject-color) 38%, #fffdf7);
+      --map-border: color-mix(in srgb, var(--subject-color) 42%, #8b8478);
+    }
+    main[data-subject='kokugo'] {
+      --subject-color: #e76b64;
+    }
+    main[data-subject='sansu'] {
+      --subject-color: #72ace7;
+    }
+    main[data-subject='seikatsu'] {
+      --subject-color: #417d5a;
+    }
+    main[data-subject='rika'] {
+      --subject-color: #8acb72;
+    }
+    main[data-subject='shakai'] {
+      --subject-color: #f3d365;
+    }
+    main[data-subject='eigo'] {
+      --subject-color: #ec97b6;
+    }
+    main > header {
+      color: var(--map-ink);
+      background: var(--map-ui);
+      border-color: var(--map-border);
+    }
+    main > header nav {
+      background: var(--map-button);
+      border-color: var(--map-border);
+    }
+    main > header nav button[aria-pressed='true'] {
+      background: var(--map-accent);
+      color: white;
+    }
     h1,
     h2,
     h3,
@@ -262,7 +304,7 @@
     }
     .growth-unit,
     .ua-unit {
-      --unit-gauge: linear-gradient(90deg, #cee3b2 var(--fill), #f9f9ec var(--fill));
+      --unit-gauge: linear-gradient(90deg, var(--map-progress) var(--fill), var(--map-ui) var(--fill));
     }
     aside .growth-unit {
       display: flex;
@@ -490,14 +532,18 @@
     #subject,
     #back {
       font: 700 clamp(13px, 1.65cqw, 18px) system-ui;
-      color: #354e3b;
-      background: #fbf8eb;
-      border: 1px solid #acaa8b;
+      color: var(--map-ink);
+      background: var(--map-button);
+      border: 1px solid var(--map-border);
       border-radius: 7px;
       min-height: 33px;
       padding: 0 0.6em;
     }
-    #back[hidden] {
+    #back {
+      flex: none;
+    }
+    #back[hidden],
+    #subject[hidden] {
       display: none;
     }
     html.game-atlas body {
@@ -516,7 +562,6 @@
   </style>
   <main aria-label="学習ロードマップ">
     <header>
-      <button id="back" hidden>もどる</button>
       <h1>学習ロードマップ</h1>
       <select id="subject" aria-label="教科"></select>
       <nav aria-label="全体図の切り替え">
@@ -533,6 +578,7 @@
           >単元の全体図
         </button>
       </nav>
+      <button id="back" hidden>もどる</button>
     </header>
     <div id="goalbar" hidden>
       <strong id="goalname"></strong><span class="status"></span
@@ -551,8 +597,8 @@
     </header>
   </dialog>
   <script src="atlas-subject-data.js?v=skill-mp-limit"></script>
-  <script src="skill-atlas.js?v=unit-skill-links"></script>
-  <script src="unit-atlas.js?v=subjects"></script>
+  <script src="skill-atlas.js?v=game-toolbar"></script>
+  <script src="unit-atlas.js?v=card-contrast"></script>
   <script>
     const subjects = window.atlasSubjects,
       slot = document.querySelector('.map-slot'),
@@ -631,6 +677,7 @@
     }
     function openSubject(subject, initial = false) {
       D = subjects[subject] || subjects.sansu;
+      slot.closest('main').dataset.subject = D.subject;
       selector.value = D.subject;
       const historyKey = initial && parameters.get('history'),
         key = !gameMode && initial && (historyKey || parameters.get('skill'));
@@ -1015,7 +1062,14 @@
       }
       atlas =
         page === 'skills'
-          ? savedSkillMap || skillAtlas(D, pickSkill, { solved, owns, training, lastSkillObject })
+          ? savedSkillMap ||
+            skillAtlas(D, pickSkill, {
+              solved,
+              owns,
+              training,
+              lastSkillObject,
+              initialGrade: Number(parameters.get('grade')),
+            })
           : unitAtlas(D, goal ? goal.requires : [], solved, selectUnit, gameMode ? schoolStates : undefined);
       slot.replaceChildren(atlas);
     }
@@ -1054,6 +1108,7 @@
     };
     if (gameMode) {
       document.documentElement.classList.add('game-atlas');
+      selector.hidden = true;
       selector.disabled = true;
       document.querySelectorAll('nav button').forEach((b) => (b.disabled = true));
       slot.textContent = embedded ? 'よみこみ中…' : '冒険のメニューから開いてね。';
@@ -1080,8 +1135,7 @@
           gameLevels = data.owned || {};
           schoolStates = data.unitStates || {};
           revealable = new Set(data.revealable || []);
-          fillSubjects(permitted);
-          selector.disabled = permitted.length === 1;
+
           document.querySelectorAll('nav button').forEach((b) => (b.disabled = false));
           const subject = permitted.includes(data.subject) ? data.subject : permitted[0];
           const focusedUnit = data.focusedUnit;

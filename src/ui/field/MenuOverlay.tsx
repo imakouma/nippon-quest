@@ -26,10 +26,11 @@ import { MenuListRow, type MenuPick } from './MenuListRow';
 import { RoadmapView } from './RoadmapView';
 import { TreasureDex } from './TreasureDex';
 import { RoadmapAtlas } from './RoadmapAtlas';
-import { RoadmapEntry } from './RoadmapEntry';
+import { RoadmapEntry, RoadmapEntryTitle } from './RoadmapEntry';
 import { availableRoadmapSubjects } from '../../core/learning/subjectUnlocks';
 import './field.css';
 import './menu.css';
+import './roadmap-entry.css';
 
 export type { MenuEntry, MenuTab, RoadmapNode } from '../../shared/menuModel';
 
@@ -91,7 +92,7 @@ export function MenuOverlay({
     );
   const [sel, setSel] = useState(find);
   const [home, setHome] = useState(initialHome);
-  const [atlasSubject, setAtlasSubject] = useState<string | null>(null);
+  const [atlasBook, setAtlasBook] = useState<{ subject: string; grade: number } | null>(null);
   const [dexEntry, setDexEntry] = useState<string | null>(null);
   const dexScroll = useRef(0);
   const [dexGroup, setDexGroup] = useState('');
@@ -227,7 +228,7 @@ export function MenuOverlay({
       return;
     }
     setHome(false);
-    if (next.key === 'roadmap') setAtlasSubject(null);
+    if (next.key === 'roadmap') setAtlasBook(null);
     if (next.key !== tab) onTab(next.key);
   };
   const backToHome = () => {
@@ -386,6 +387,7 @@ export function MenuOverlay({
 
   const pic = e?.art ?? e?.icon ?? e?.getIcon?.();
   const atlasProgress = tab === 'roadmap' ? roadmapView?.atlas : undefined;
+  const showLearningEntry = !home && Boolean(atlasProgress) && !atlasBook && !focusKey && !developerMode;
   return (
     <div
       class={home ? 'nq-wmap nq-menu-drawer-layer' : 'nq-wmap'}
@@ -396,7 +398,7 @@ export function MenuOverlay({
         class={`nq-win nq-wmap-box nq-menu-box${home ? ' nq-menu-drawer' : isTreasure ? ' nq-treasure-window' : ''}`}
         role="dialog"
         aria-modal="true"
-        aria-label={t('field.menu')}
+        aria-label={showLearningEntry ? displayText(t('field.learningEntryTitle')) : t('field.menu')}
         tabindex={-1}
         onClick={(ev) => {
           ev.stopPropagation();
@@ -409,17 +411,23 @@ export function MenuOverlay({
             closeDex();
         }}
       >
-        {(home || !atlasProgress || (!atlasSubject && !focusKey && !developerMode)) && (
+        {(home || !atlasProgress || showLearningEntry) && (
           <div class="nq-menu-head">
-            <span class="nq-menu-title">
-              <PixelIcon name="cmd-item" scale={2} />
-              {t('field.menu')}
-            </span>
-            {!home && (
-              <span class="nq-menu-section-title">
-                <PixelIcon name={tabs[tabIdx]?.icon ?? 'star'} scale={1} />
-                <RubyLabel text={tabs[tabIdx]?.label ?? ''} />
-              </span>
+            {showLearningEntry ? (
+              <RoadmapEntryTitle />
+            ) : (
+              <>
+                <span class="nq-menu-title">
+                  <PixelIcon name="cmd-item" scale={2} />
+                  {t('field.menu')}
+                </span>
+                {!home && (
+                  <span class="nq-menu-section-title">
+                    <PixelIcon name={tabs[tabIdx]?.icon ?? 'star'} scale={1} />
+                    <RubyLabel text={tabs[tabIdx]?.label ?? ''} />
+                  </span>
+                )}
+              </>
             )}
             {home ? (
               <button type="button" class="nq-back nq-menu-close" onClick={onClose}>
@@ -470,11 +478,11 @@ export function MenuOverlay({
               </button>
             </div>
           </>
-        ) : atlasProgress && !atlasSubject && !focusKey && !developerMode ? (
+        ) : showLearningEntry ? (
           <RoadmapEntry
             nodes={roadmapView?.nodes ?? roadmap}
             available={availableRoadmapSubjects(roadmapView?.nodes ?? roadmap, developerMode)}
-            onOpen={setAtlasSubject}
+            onOpen={(subject, grade) => setAtlasBook({ subject, grade })}
             onContinue={onRoadmapSelect}
           />
         ) : atlasProgress ? (
@@ -483,9 +491,10 @@ export function MenuOverlay({
             progress={atlasProgress}
             developerMode={developerMode}
             focusKey={focusKey}
-            selectedSubject={atlasSubject ?? undefined}
+            selectedSubject={atlasBook?.subject}
+            initialGrade={atlasBook?.grade}
             onClose={() => {
-              setAtlasSubject(null);
+              setAtlasBook(null);
               if (focusKey || developerMode) backToHome();
             }}
             onUnit={(node) => onRoadmapSelect(node.id)}

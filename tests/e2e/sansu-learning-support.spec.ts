@@ -22,7 +22,7 @@ test('保護者設定で練習を時間制限なしにしてロードマップ�
   await menu.getByRole('button', { name: 'がくしゅう', exact: true }).click();
   await page.locator('.nq-learning-book-sansu').click();
   const atlas = page.frameLocator('.nq-roadmap-atlas');
-  await atlas.getByRole('combobox', { name: '教科' }).selectOption('sansu');
+  await expect(atlas.locator('main')).toHaveAttribute('data-subject', 'sansu');
   await atlas.getByRole('button', { name: '単元の全体図' }).click();
   await atlas.locator('[data-unit="sansu.g1.legacy-math-1-1"]').click();
   await atlas.getByRole('button', { name: 'この単元へ' }).click();
@@ -44,6 +44,6 @@ test('保護者設定で練習を時間制限なしにしてロードマップ�
   }
   await advanceQuestionFeedback(page);
   await expect(frame).toHaveCount(0);
-  await expect(atlas.getByRole('combobox', { name: '教科' })).toHaveValue('sansu');
+  await expect(atlas.locator('main')).toHaveAttribute('data-subject', 'sansu');
   await expect(atlas.getByRole('button', { name: 'この単元へ' })).toBeVisible();
 });

@@ -19,7 +19,7 @@ async function openKokugoAtlas(page: Page, state: ReturnType<typeof createNewGam
     .tap();
   await page.locator('.nq-learning-book-kokugo').tap();
   const atlas = page.frameLocator('.nq-roadmap-atlas');
-  await atlas.getByRole('combobox', { name: '教科' }).selectOption('kokugo');
+  await expect(atlas.locator('main')).toHaveAttribute('data-subject', 'kokugo');
   return atlas;
 }
 
