@@ -27,10 +27,12 @@ import {
 } from './terrainMeshGeometry';
 import { VIEW } from './overworldView';
 import { isOceanTile, oceanTextureTile, startOceanMotion } from './oceanMotion';
-import { VIEW_COLS } from './viewTiles';
+import { drawRidge, VIEW_COLS } from './viewTiles';
 
 const FACE_TEXTURE = 'overworld-3d-stone-face';
 const PROP_TEXTURE = 'overworld-3d-orchard-props';
+const RIDGE_TEXTURE = 'overworld-3d-ridge-props';
+const isRidge = (tile: number) => tile === VIEW.RIDGE || tile === VIEW.RIDGE2;
 const CAMERA_HORIZONTAL_MARGIN_TILES = 4;
 const CAMERA_VERTICAL_MARGIN_TILES = 4;
 // Keep one overscanned chunk alive until the camera reaches its inner guard band. This prevents
@@ -95,6 +97,25 @@ function buildOrchardPropTexture(scene: Phaser.Scene): void {
   draw(0, NQ.red, NQ.brick);
   draw(16, NQ.blush, NQ.berry);
   addSheet(scene.textures, PROP_TEXTURE, canvas, 16, 24);
+}
+
+function buildRidgePropTexture(scene: Phaser.Scene): void {
+  if (scene.textures.exists(RIDGE_TEXTURE)) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = 32;
+  canvas.height = 16;
+  const context = canvas.getContext('2d')!;
+  for (const variant of [0, 1] as const) {
+    drawRidge(
+      (x, y, color) => {
+        context.fillStyle = color;
+        context.fillRect(variant * 16 + x, y, 1, 1);
+      },
+      variant,
+      false,
+    );
+  }
+  addSheet(scene.textures, RIDGE_TEXTURE, canvas, 16, 16);
 }
 
 function visibleBounds(
@@ -203,6 +224,7 @@ export function addTerrainMesh(
   if (scene.game.renderer.type !== Phaser.WEBGL) return false;
   buildCliffFaceTexture(scene);
   buildOrchardPropTexture(scene);
+  if (tileIds.some(isRidge)) buildRidgePropTexture(scene);
   const texture = scene.textures.get('overworld-view').getSourceImage() as CanvasImageSource & {
     width: number;
     height: number;
@@ -213,7 +235,7 @@ export function addTerrainMesh(
   const faceMesh = scene.add.mesh(0, 0, FACE_TEXTURE).setDepth(-999);
   scene.sys.updateList.remove(topMesh);
   scene.sys.updateList.remove(faceMesh);
-  const groundTiles = tileIds.map((tile) => (ORCHARD_TILES.has(tile) ? VIEW.GRASS : tile));
+  const groundTiles = tileIds.map((tile) => (ORCHARD_TILES.has(tile) || isRidge(tile) ? VIEW.GRASS : tile));
   for (const mesh of [topMesh, faceMesh]) {
     mesh.hideCCW = false;
     mesh.ignoreDirtyCache = true;
@@ -259,9 +281,11 @@ export function addTerrainMesh(
     for (let y = bounds.y; y < endY; y++)
       for (let x = bounds.x; x < endX; x++) {
         const tile = tileIds[y * elevation.width + x] ?? -1;
+        const ridge = isRidge(tile);
         if (
-          !ORCHARD_TILES.has(tile) ||
-          !shouldRenderTerrainProp(x, y, blockedTiles[y * elevation.width + x] ?? false)
+          !ridge &&
+          (!ORCHARD_TILES.has(tile) ||
+            !shouldRenderTerrainProp(x, y, blockedTiles[y * elevation.width + x] ?? false))
         )
           continue;
         const point = {
@@ -271,7 +295,12 @@ export function addTerrainMesh(
         };
         const peach = tile === VIEW.ORCHARD_PEACH || tile === VIEW.ORCHARD_PEACH_ALT;
         const image = scene.add
-          .image(point.x, point.z, PROP_TEXTURE, peach ? 1 : 0)
+          .image(
+            point.x,
+            point.z,
+            ridge ? RIDGE_TEXTURE : PROP_TEXTURE,
+            ridge ? Number(tile === VIEW.RIDGE2) : Number(peach),
+          )
           .setOrigin(0.5, 1)
           .setDepth(point.z);
         props.push({ image, point });
@@ -326,7 +355,11 @@ export function addTerrainMesh(
     projectionSize = `${width}:${height}`;
     for (const prop of props) {
       const projected = projectField3dPoint(prop.point, fieldCamera);
-      prop.image.setPosition(centerX + projected.x, centerZ + projected.y).setScale(projected.scale * 0.85);
+      const ridge = prop.image.texture.key === RIDGE_TEXTURE;
+      const scale = projected.scale * (ridge ? 1 : 0.85);
+      prop.image
+        .setPosition(centerX + projected.x, centerZ + projected.y)
+        .setScale(scale, ridge ? scale * 1.5 : scale);
     }
   };
 
@@ -357,6 +390,7 @@ export function addTerrainMesh(
       if (
         !child.visible ||
         child.texture.key === PROP_TEXTURE ||
+        child.texture.key === RIDGE_TEXTURE ||
         child.scrollFactorX !== 1 ||
         child.scrollFactorY !== 1
       )
@@ -396,7 +430,10 @@ export function addTerrainMesh(
     update();
     const hero = projectBillboards();
     for (const prop of props) {
-      const depth = orchardTreeDepth(prop.point.z, prop.image.getBounds(treeBounds), hero);
+      const depth =
+        prop.image.texture.key === RIDGE_TEXTURE
+          ? prop.point.z
+          : orchardTreeDepth(prop.point.z, prop.image.getBounds(treeBounds), hero);
       if (prop.image.depth !== depth) prop.image.setDepth(depth);
     }
     // Phaser sorts before PRE_RENDER, so apply any new tree depths before drawing.
