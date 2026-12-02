@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { FIELD_ELEVATION_DATA_KEY, projectedWorldY } from '../../core/world/terrainElevation';
 import type { Ground } from '../../core/world/ground';
 import { contactEffectFor, type ContactEffect } from '../../core/world/terrainContact';
 import { makeGrid, paint, toCanvas, type Grid } from '../grid';
@@ -20,6 +21,7 @@ export interface PlayerFootPlantContact {
   ground: Ground | null;
   x: number;
   y: number;
+  elevation?: number;
 }
 
 export interface PlayerContactEffectOptions {
@@ -141,10 +143,13 @@ export class PlayerContactEffects {
     const generation = ++slot.generation;
     slot.startedAt = ++this.sequence;
     this.scene.tweens.killTweensOf(slot.image);
+    const elevation = contact.elevation ?? 0;
+    slot.image.setData(FIELD_ELEVATION_DATA_KEY, elevation);
     slot.image
       .setTexture(`${TEXTURE_PREFIX}${effect}`)
-      .setPosition(Math.round(contact.x), Math.round(contact.y))
-      .setDepth(Math.round(contact.y) - 1)
+      .setPosition(Math.round(contact.x), Math.round(projectedWorldY(contact.y, elevation)))
+      // Lingering ground effects must stay behind actors even after they move north.
+      .setDepth(2)
       .setScale(1)
       .setAlpha(1)
       .setVisible(true)
