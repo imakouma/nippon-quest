@@ -174,22 +174,13 @@ async function skipArrivalStory(page: Page): Promise<void> {
   await finishDialogue(page);
 }
 
-test('青森の石段と横道を一段ずつ昇降し、段丘を実地形3Dで描く', async ({ page }) => {
+test('青森の石段を一段ずつ昇降し、段丘を実地形3Dで描く', async ({ page }) => {
   test.setTimeout(90_000);
   await startField(page);
   await teleport(page, [65, 77], { area: 'aomori', map: 'aomori-field', devAll: true });
 
   for (const y of [76, 75, 74, 73]) await walkOneTile(page, 'ArrowUp', [65, y]);
   for (const y of [74, 75, 76, 77]) await walkOneTile(page, 'ArrowDown', [65, y]);
-
-  for (const y of [67, 68]) {
-    await teleport(page, [71, y], { area: 'aomori', map: 'aomori-field', devAll: true });
-    for (const x of [70, 69, 68, 67]) await walkOneTile(page, 'ArrowLeft', [x, y]);
-    for (const x of [68, 69, 70, 71]) await walkOneTile(page, 'ArrowRight', [x, y]);
-    await teleport(page, [56, y], { area: 'aomori', map: 'aomori-field', devAll: true });
-    for (const x of [57, 58, 59, 60]) await walkOneTile(page, 'ArrowRight', [x, y]);
-    for (const x of [59, 58, 57, 56]) await walkOneTile(page, 'ArrowLeft', [x, y]);
-  }
 
   await expect
     .poll(() => page.evaluate(() => window.__nq.scene.getScene('Overworld').cameras.main.hasPostPipeline))
@@ -206,6 +197,19 @@ test('青森の石段と横道を一段ずつ昇降し、段丘を実地形3Dで
     ),
   ).toBeGreaterThan(0);
 });
+
+for (const y of [67, 68]) {
+  test(`青森の横道 ${y} 行を一段ずつ往復する`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await startField(page);
+    await teleport(page, [71, y], { area: 'aomori', map: 'aomori-field', devAll: true });
+    for (const x of [70, 69, 68, 67]) await walkOneTile(page, 'ArrowLeft', [x, y]);
+    for (const x of [68, 69, 70, 71]) await walkOneTile(page, 'ArrowRight', [x, y]);
+    await teleport(page, [56, y], { area: 'aomori', map: 'aomori-field', devAll: true });
+    for (const x of [57, 58, 59, 60]) await walkOneTile(page, 'ArrowRight', [x, y]);
+    for (const x of [59, 58, 57, 56]) await walkOneTile(page, 'ArrowLeft', [x, y]);
+  });
+}
 
 async function suppressFadeCompletionAndCountRestarts(page: Page): Promise<void> {
   await page.evaluate(() => {
