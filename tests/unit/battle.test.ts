@@ -722,6 +722,25 @@ describe('必殺技の 効果', () => {
     expect(later.ally.hero.buffs.def).toBeUndefined();
   });
 
+  it('全体防御は敵の先制KO後に前へ出たオトモにかかる', async () => {
+    const { state, c } = await setup({ withMonster: true });
+    const s = tough(state);
+    const active = s.ally.monsters[0]!;
+    const reserve = makeMonster(c.monsters.get('aomori-ringoron')!, 3, 'pal2');
+    active.hp = 1;
+    s.ally.monsters.push(reserve);
+    s.enemy.stats.spd = 999;
+    s.enemy.skills = [];
+
+    const result = act(s, { kind: 'skill', skillId: 'sk-kanji-barrier', result: R(1) }, D);
+    expect(result.state.companion?.id).toBe(reserve.id);
+    expect(
+      result.events.find((event) => event.t === 'act' && event.actorId === s.ally.hero.id),
+    ).toMatchObject({ targetIds: [s.ally.hero.id, reserve.id] });
+    expect(result.state.ally.monsters[0]!.buffs.def).toBeUndefined();
+    expect(result.state.ally.monsters[1]!.buffs.def?.mult).toBeGreaterThan(1);
+  });
+
   it('status：敵は つぎの ターンを 休む（できばえで ターン数が かわる）', async () => {
     const def = withSkills([testSkill({ id: 'sk-test-stop', effect: 'status', power: 0 })]);
     const { state } = await setup({ skills: ['sk-test-stop'], def });

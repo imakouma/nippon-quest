@@ -14,6 +14,7 @@ import {
   battleCommandRef,
   battleSkills,
   evaluateBattleCommand,
+  resolveBattleSkillTargets,
   type BattleCommandEvaluation,
   type BattleCommandEvaluationContext,
   type BattleCommandTarget,
@@ -212,7 +213,10 @@ function useSkill(
       ev.push({ t: 'combo', ...action, count: p.comboCount, bonus: comboBonus(p.comboCount, st) });
   } else p.comboCount = 0;
 
-  const targets = evaluation.resolvedTargets.map((target) => targetCombatant(s, target));
+  const resolvedTargets = resolveBattleSkillTargets(s, sk, actor)
+    .map((ref) => ({ ref, combatant: targetCombatant(s, ref) }))
+    .filter(({ combatant }) => combatant.hp > 0);
+  const targets = resolvedTargets.map(({ combatant }) => combatant);
   ev.push({
     t: 'act',
     ...action,
@@ -223,7 +227,7 @@ function useSkill(
     skillId: sk.id,
   });
   if (sk.effect !== 'damage' && !skillHits(sk.accuracy ?? 100, rng)) {
-    for (const target of evaluation.resolvedTargets) {
+    for (const { ref: target } of resolvedTargets) {
       ev.push({ t: 'miss', ...action, side: target.side, targetId: target.combatantId });
     }
     chargeGauge(s, sk, score, def, ev, action);
@@ -280,8 +284,8 @@ function useSkill(
     }
   }
   if (sk.effect !== 'damage' && sk.additionalEffect) {
-    for (const target of evaluation.resolvedTargets) {
-      applyAdditionalEffect(sk, actor, targetCombatant(s, target), target.side, 'ally', rng, ev, action);
+    for (const { ref, combatant } of resolvedTargets) {
+      applyAdditionalEffect(sk, actor, combatant, ref.side, 'ally', rng, ev, action);
       if (sk.additionalEffect.target === 'self') break;
     }
   }
