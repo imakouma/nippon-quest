@@ -340,32 +340,31 @@ function drawView(px: (n: number) => Px): void {
   }
 }
 
-/** 境界の雪山。奥の峰を、手前へ張り出す岩の尾根に重ねる。 */
+/** 境界の雪山。幅広い雪の頂と手前に張り出す岩壁。 */
 export function drawRidge(p: Px, variant: 0 | 1, includeGrass = true): void {
   const pixels = [
     '................',
-    '.......W........',
-    '......WWC.......',
-    '......WWCC..C...',
-    '.....WWCdd.CCd..',
-    '....WCCl.ddddd..',
-    '....lLlld.dddsd.',
-    '...lLLmmd.ddssd.',
-    '..lLLLmmdd.dssd.',
-    '..lLLmLmsddsssd.',
-    '.llLmLLmsdddss..',
-    '.smLLLmmsddds..g',
-    '..smmLLLmsdd.ggg',
-    '...ssmmLLmsdggg.',
-    '.....ssmmmsg.g..',
-    '........ssgg....',
+    '................',
+    '................',
+    '.....WWWC.......',
+    '...WWWWCCd......',
+    '...WWCCddds.....',
+    '..WLCdddsdds....',
+    '..LLLlldsddds...',
+    '..LLLLllsddds...',
+    '..LLLlllsdddds..',
+    '.LLLllllssddds..',
+    '.sLLllLLlsddddg.',
+    '.slllLLLsddddgg.',
+    '..ssllLLlssddgg.',
+    '...ssslllssddgg.',
+    '......sssss.gg..',
   ];
   const colors: Record<string, string> = {
     W: NQ.white,
     C: NQ.cloud,
     L: NQ.silver,
     l: NQ.gray,
-    m: NQ.gray,
     s: NQ.slate,
     d: NQ.night,
     g: NQ.green,
