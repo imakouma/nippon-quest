@@ -1,3 +1,4 @@
+import { aomoriKagurabiPhase } from '../core/progression/aomoriKagurabi';
 import {
   aomoriChapterAfter,
   aomoriChapterBefore,

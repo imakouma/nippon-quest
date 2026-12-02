@@ -45,7 +45,7 @@ export interface MidBoss {
   def: Monster;
   parts: Phaser.GameObjects.GameObject[];
   /** オーラの光のつぶを出しつづけるタイマー */
-  sparks: Phaser.Time.TimerEvent;
+  sparks?: Phaser.Time.TimerEvent;
 }
 
 /** 名所エリアの 関所（エリアの さかいの 門。openedBy の エリアの ぬしを たおすと ひらく） */
