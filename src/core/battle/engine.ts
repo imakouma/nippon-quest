@@ -184,6 +184,7 @@ function useSkill(
   const base = def.skills.get(command.skillId)!;
   const sk = actorId === s.ally.hero.id ? (def.heroSkill?.(base) ?? base) : base;
   const actor = actorId === s.ally.hero.id ? s.ally.hero : s.ally.monsters.find((m) => m.id === actorId)!;
+  if (actor.hp <= 0) return;
   if (!consumeSkillMp((actor.skillMp ??= {}), sk.id)) return;
   const p = s.player;
   const st = def.settings;
