@@ -33,11 +33,11 @@ test('カードで変更した音量と移動操作の設定が保存される',
     const footer = page.locator('.nq-menu-footer');
     const gear = footer.getByRole('button', { name: 'せってい', exact: true });
     await expect(gear).toHaveText('⚙');
-    const parent = await footer.getByRole('button', { name: /ほごしゃ/ }).boundingBox();
-    const settingsButton = await gear.boundingBox();
-    expect(settingsButton!.x).toBeGreaterThanOrEqual(parent!.x + parent!.width);
+    await expect(footer.getByRole('button', { name: /ほごしゃ/ })).toHaveCount(0);
     await gear.click();
-    await expect(page.getByRole('dialog', { name: 'せってい' })).toBeVisible();
+    await expect(
+      page.getByRole('dialog', { name: 'せってい' }).getByRole('button', { name: /ほごしゃ/ }),
+    ).toBeVisible();
   };
   await openSettings();
   const settings = page.getByRole('dialog', { name: 'せってい' });

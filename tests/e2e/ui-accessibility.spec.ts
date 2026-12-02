@@ -212,7 +212,11 @@ test('メニューと保護者画面はモーダルとしてフォーカスを�
 
   await page.keyboard.press('Escape');
   await expect(menu.getByRole('button', { name: 'ずかん' })).toBeFocused();
-  await page.getByRole('button', { name: /ほごしゃ/ }).click();
+  await page.getByRole('button', { name: 'せってい', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'せってい' })
+    .getByRole('button', { name: /ほごしゃ/ })
+    .click();
   const parent = page.getByRole('dialog', { name: /ほごしゃ/ });
   await expect(parent).toBeVisible();
   await expect(parent).toHaveAttribute('aria-modal', 'true');
@@ -251,6 +255,9 @@ test('メニューと保護者画面はモーダルとしてフォーカスを�
 
   await page.keyboard.press('Escape');
   await expect(parent).toHaveCount(0);
+  const settings = page.getByRole('dialog', { name: 'せってい' });
+  await expect(settings).toBeVisible();
+  await settings.getByRole('button', { name: /もどる/ }).click();
   await expect(menu).toBeVisible();
 });
 

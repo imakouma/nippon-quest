@@ -1,10 +1,72 @@
-import type { RefObject } from 'preact';
+import type { ComponentChildren, RefObject } from 'preact';
+import { useRef, useState } from 'preact/hooks';
 import type { MenuEntry } from '../../shared/menuModel';
 import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
 import './treasureDex.css';
+
+interface TreasurePagerProps {
+  areas: [string, string][];
+  area: string;
+  onChange: (id: string) => void;
+  children: ComponentChildren;
+}
+
+export function TreasurePager({ areas, area, onChange, children }: TreasurePagerProps) {
+  const [direction, setDirection] = useState(0);
+  const start = useRef<{ x: number; y: number; id: number } | null>(null);
+  const index = areas.findIndex(([id]) => id === area);
+  const move = (delta: number) => {
+    const next = areas[index + delta];
+    if (!next) return;
+    setDirection(delta);
+    onChange(next[0]);
+  };
+
+  return (
+    <div
+      class="nq-treasure-viewport"
+      role="region"
+      aria-label={displayText(t('field.treasurePages'))}
+      tabIndex={0}
+      onKeyDown={(event) => {
+        if (event.key !== 'PageDown' && event.key !== 'PageUp') return;
+        event.preventDefault();
+        event.stopPropagation();
+        const viewport = event.currentTarget;
+        viewport.focus({ preventScroll: true });
+        move(event.key === 'PageDown' ? 1 : -1);
+      }}
+      onPointerDown={(event) => {
+        if (
+          event.pointerType === 'mouse' ||
+          !event.isPrimary ||
+          !(event.target instanceof Element) ||
+          event.target.closest('.nq-treasure-list')
+        )
+          return;
+        start.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
+      }}
+      onPointerCancel={() => {
+        start.current = null;
+      }}
+      onPointerUp={(event) => {
+        const origin = start.current;
+        start.current = null;
+        if (origin?.id !== event.pointerId) return;
+        const dx = event.clientX - origin.x;
+        const dy = event.clientY - origin.y;
+        if (Math.abs(dx) >= 35 && Math.abs(dx) > Math.abs(dy) * 1.25) move(dx < 0 ? 1 : -1);
+      }}
+    >
+      <div key={area} class="nq-treasure-page" data-direction={direction || undefined}>
+        {children}
+      </div>
+    </div>
+  );
+}
 
 interface TreasureDexProps {
   entries: MenuEntry[];

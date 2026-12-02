@@ -354,6 +354,7 @@ export function buildMenuView(input: MenuViewInput): MenuView {
         known,
         tag: t(known ? 'field.treasureFound' : 'field.treasureMissing'),
         treasureSet: {
+          currentArea: area.id === game.progress.currentArea,
           title: tOpt(`field.treasureSetNames.${area.id}`) ?? t('field.treasureSetName', { area: area.name }),
           activation: t('field.treasureActivation', {
             p: progress?.total ? Math.round((progress.found / progress.total) * 100) : 0,
@@ -374,12 +375,7 @@ export function buildMenuView(input: MenuViewInput): MenuView {
         action: null,
       };
     });
-    const currentArea = game.progress.currentArea;
-    const local = entries.filter((entry) => entry.group === currentArea);
-    return {
-      entries: [...local, ...entries.filter((entry) => entry.group !== currentArea)],
-      empty: t('field.dexEmpty'),
-    };
+    return { entries, empty: t('field.dexEmpty') };
   }
 
   if (tab === 'bag') return bagMenu(content, game, stats, itemStatText, itemKindLabel);
