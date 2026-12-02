@@ -25,7 +25,9 @@ test('学習メニューの本棚から学年の地図を開ける', async ({ pa
   await expect(bookshelf).toHaveCSS('background-image', /roadmap-wood/);
   await expect(bookshelf).toHaveCSS('border-top-color', 'rgb(129, 87, 56)');
   await expect(bookshelf.locator('.nq-menu-head')).toHaveCSS('background-color', 'rgb(255, 241, 207)');
+  await expect(bookshelf.locator('.nq-menu-back')).toHaveCSS('font-size', '16px');
   await expect(entry.locator('.nq-learning-book')).toHaveCount(6);
+  await expect(entry.locator('.nq-learning-book-sansu .nq-learning-spine')).toContainText('算数');
   await expect(entry.locator('.nq-learning-book-sansu')).toBeEnabled();
   await expect(entry.locator('.nq-learning-book-rika')).toBeDisabled();
   await expect(entry.locator('.nq-learning-continue')).toHaveCount(0);

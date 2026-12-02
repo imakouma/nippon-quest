@@ -32,11 +32,11 @@
   object-fit: contain;
   image-rendering: pixelated;
 }
-.nq-learning-entry-window .nq-menu-back,
+#ui-layer .nq-learning-entry-window .nq-menu-back,
 .nq-learning-continue {
   min-height: 36px;
-  padding: 4px 12px;
-  border: 2px solid #72563a;
+  padding: 4px 10px;
+  border: 2px solid #412c1d;
   border-radius: 6px;
   background: #fff1cf;
   color: #412c1d;
@@ -206,9 +206,11 @@
   position: relative;
   width: 18px;
   height: calc(var(--book-h) + var(--book-depth));
+  padding-top: 29px;
   border-top: 3px solid #fff4dc;
   border-right: 1px solid #0003;
   background: color-mix(in srgb, var(--cover) 92%, #243027);
+  font-weight: 700;
 }
 .nq-learning-book:not(:disabled):is(:hover, :active),
 .nq-learning-stacked-spine:is(:hover, :active) {

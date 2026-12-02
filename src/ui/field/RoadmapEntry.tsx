@@ -3,7 +3,7 @@ import { isCompletedRoadmapProgress } from '../../core/learning/subjectUnlocks';
 import type { RoadmapNode } from '../../shared/menuModel';
 import { RubyLabel } from '../RubyLabel';
 import { t } from '../i18n';
-import { displayText } from '../ruby';
+import { displayText, stripRuby } from '../ruby';
 
 const SUBJECTS = [
   ['kokugo', '#e76b64'],
@@ -63,7 +63,7 @@ export function RoadmapEntry({ nodes, available, onOpen, onContinue }: Props) {
           const total = units.length;
           const enabled = open && total > 0;
           const title = t(`field.roadmapSubjectLong.${subject}`);
-          const spine = displayText(title);
+          const spine = stripRuby(title);
           const year = (n: number) => t('field.learningBookGrade', { n });
           return (
             <div
