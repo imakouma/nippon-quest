@@ -26,7 +26,7 @@ import { MenuListRow, type MenuPick } from './MenuListRow';
 import { RoadmapView } from './RoadmapView';
 import { TreasureDex } from './TreasureDex';
 import { RoadmapAtlas } from './RoadmapAtlas';
-import { RoadmapEntry } from './RoadmapEntry';
+import { RoadmapEntry, RoadmapEntryTitle } from './RoadmapEntry';
 import { availableRoadmapSubjects } from '../../core/learning/subjectUnlocks';
 import './field.css';
 import './menu.css';
@@ -414,10 +414,7 @@ export function MenuOverlay({
         {(home || !atlasProgress || showLearningEntry) && (
           <div class="nq-menu-head">
             {showLearningEntry ? (
-              <h2 class="nq-learning-entry-title">
-                <RubyLabel text={t('field.learningEntryTitle')} />
-                <img src={import.meta.env.BASE_URL + 'assets/sprites/monsters/iwate-kodamaru.png'} alt="" />
-              </h2>
+              <RoadmapEntryTitle />
             ) : (
               <>
                 <span class="nq-menu-title">

@@ -21,6 +21,15 @@ type Props = {
   onContinue: (unitId: string) => void;
 };
 
+export function RoadmapEntryTitle() {
+  return (
+    <h2 class="nq-learning-entry-title">
+      <RubyLabel text={t('field.learningEntryTitle')} />
+      <img src={import.meta.env.BASE_URL + 'assets/sprites/monsters/iwate-kodamaru.png'} alt="" />
+    </h2>
+  );
+}
+
 export function RoadmapEntry({ nodes, available, onOpen, onContinue }: Props) {
   const [selected, setSelected] = useState<Record<string, number>>({});
   const recent = nodes
