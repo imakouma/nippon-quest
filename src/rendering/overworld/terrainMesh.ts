@@ -340,12 +340,14 @@ export function addTerrainMesh(
         )
       : null;
     for (const prop of props) {
-      prop.image.setAlpha(playerPoint && treeOverlapsPlayer(prop.point, playerPoint, tileSize) ? 0.5 : 1);
+      // Keep the canopy opaque and let the hero's sprite cover only the pixels they occupy.
+      const depth =
+        playerSprite && playerPoint && treeOverlapsPlayer(prop.point, playerPoint, tileSize)
+          ? Math.min(prop.point.z, playerSprite.depth - 1)
+          : prop.point.z;
       const projected = projectField3dPoint(prop.point, fieldCamera);
-      prop.image
-        .setPosition(centerX + projected.x, centerZ + projected.y)
-        .setScale(projected.scale * 0.85)
-        .setDepth(prop.point.z);
+      prop.image.setPosition(centerX + projected.x, centerZ + projected.y).setScale(projected.scale * 0.85);
+      if (prop.image.depth !== depth) prop.image.setDepth(depth);
     }
   };
 
@@ -402,6 +404,8 @@ export function addTerrainMesh(
 
   const prepareRender = () => {
     update();
+    // Phaser sorts before PRE_RENDER, so apply any new tree depths before drawing.
+    scene.sys.depthSort();
     projectBillboards();
   };
 
