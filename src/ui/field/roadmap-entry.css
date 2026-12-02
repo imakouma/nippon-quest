@@ -64,7 +64,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--row-gap) 15px;
-  width: 624px;
+  width: 720px;
   padding: 0 12px 7px;
 }
 .nq-learning-books:has(.nq-learning-stacked-spine) {
