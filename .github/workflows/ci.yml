@@ -121,7 +121,7 @@ jobs:
           path: test-results
           retention-days: 7
   deploy-pages:
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [check, e2e, developer-tools, mobile-layout]
     runs-on: ubuntu-latest
     permissions:
