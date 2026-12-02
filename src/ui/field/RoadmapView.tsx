@@ -104,9 +104,10 @@ export function RoadmapView({
   if (atlas && atlasSubject) {
     return (
       <RoadmapAtlas
-        subject={atlasSubject}
-        availableNodes={availableNodes}
+        selectedSubject={atlasSubject}
+        nodes={availableNodes}
         progress={atlas}
+        developerMode={developerMode}
         onClose={() => setAtlasSubject(null)}
         onUnit={(node) => {
           setGrade('all');
