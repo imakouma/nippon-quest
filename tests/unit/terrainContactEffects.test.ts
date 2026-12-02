@@ -17,6 +17,8 @@ class FakeImage {
   y = 0;
   texture = '';
   destroyed = false;
+  depth = 0;
+  data: Record<string, number> = {};
 
   setActive(active: boolean): this {
     this.active = active;
@@ -43,7 +45,13 @@ class FakeImage {
     return this;
   }
 
-  setDepth(): this {
+  setDepth(depth: number): this {
+    this.depth = depth;
+    return this;
+  }
+
+  setData(key: string, value: number): this {
+    this.data[key] = value;
     return this;
   }
 
@@ -140,6 +148,20 @@ describe('接地エフェクトのプール', () => {
 
     expect(effects.present({ type: 'footPlanted', ground: null, x: 0, y: 0 })).toBe(false);
     expect(fake.tweens).toHaveLength(1);
+  });
+
+  it('草の効果を地面の高さに固定し、北へ移動した主人公より後ろに描く', () => {
+    const fake = fakeScene();
+    const effects = attachPlayerContactEffects(fake.scene, { maxActive: 1 });
+
+    effects.present({ type: 'footPlanted', ground: 'grass', x: 24, y: 80, elevation: 4 });
+
+    expect(fake.images[0]).toMatchObject({ y: 64, data: { fieldElevation: 4 } });
+    expect(fake.images[0]!.depth).toBeLessThan(48);
+
+    fake.tweens[0]!.onComplete();
+    effects.present({ type: 'footPlanted', ground: 'grass', x: 24, y: 80 });
+    expect(fake.images[0]).toMatchObject({ y: 80, data: { fieldElevation: 0 } });
   });
 
   it('上限以上にオブジェクトを増やさず、期限切れをプールへ戻す', () => {
