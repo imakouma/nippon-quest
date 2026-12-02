@@ -258,6 +258,7 @@ export function MenuOverlay({
   };
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
+      if (ev.repeat && (ev.key === 'i' || ev.key === 'I')) return;
       if (ev.target instanceof HTMLSelectElement && ev.target.matches('.nq-dex-region-select')) return;
       if (
         (ev.key === 'Enter' || ev.key === ' ') &&

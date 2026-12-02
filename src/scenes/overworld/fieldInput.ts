@@ -29,7 +29,9 @@ export class FieldInputController {
       keyboard.on('keydown-M', (event: KeyboardEvent) => {
         if (!event.repeat) callbacks.onAreaMap();
       });
-      keyboard.on('keydown-I', callbacks.onMenu);
+      keyboard.on('keydown-I', (event: KeyboardEvent) => {
+        if (!event.repeat) callbacks.onMenu();
+      });
     }
     scene.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       if (!pointer.leftButtonDown() || !callbacks.canInteract()) return;

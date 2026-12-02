@@ -957,3 +957,21 @@ test('フィールドでは右ボタンを長押ししても移動せず、左�
     await page.mouse.up({ button: 'left' });
   }
 });
+
+test('Iキーを押し直したときだけフィールドメニューを開閉する', async ({ page }) => {
+  await startField(page);
+  await expect(page.locator('#game-root canvas')).toHaveAttribute('data-input-ready', 'true');
+  const menu = page.getByRole('dialog', { name: 'メニュー', exact: true });
+
+  for (const expectedOpen of [true, false]) {
+    await page.keyboard.down('i');
+    try {
+      await expect(menu).toBeVisible({ visible: expectedOpen });
+      await page.keyboard.down('i');
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => resolve(null))));
+      await expect(menu).toBeVisible({ visible: expectedOpen });
+    } finally {
+      await page.keyboard.up('i');
+    }
+  }
+});
