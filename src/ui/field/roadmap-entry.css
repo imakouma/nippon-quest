@@ -57,7 +57,7 @@
   --spine-w: 16px;
   --book-depth: 6px;
   --front-offset: 0px;
-  --shelf-inset: 14px;
+  --shelf-inset: -54px;
   --stack-alignment: center;
   position: relative;
   isolation: isolate;
