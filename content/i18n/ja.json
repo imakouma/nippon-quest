@@ -2504,6 +2504,8 @@
     "bagUnequipped": "{item}を バッグから だして あずけた。",
     "bagHeal": "たべると HPが {n} かいふくする",
     "bagFull": "HPは まんたんだよ",
+    "menuPartyHp": "てもちの HP",
+    "menuPartyEmpty": "空[あ]きスロット",
     "menuHp": "HP {hp}/{max}　おかね {gold}G",
     "equipNone": "なし",
     "equipLocked": "そうびを あつかうには、まず 東北[とうほく]の 知識[ちしき]を むすび なおす 必要[ひつよう]が あるよ。いまは マナビモノと 力[ちから]を あわせて すすもう！",
