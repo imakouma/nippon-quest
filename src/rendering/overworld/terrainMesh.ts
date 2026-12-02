@@ -340,7 +340,7 @@ export function addTerrainMesh(
         )
       : null;
     for (const prop of props) {
-      prop.image.setAlpha(playerPoint && treeOverlapsPlayer(prop.point, playerPoint, tileSize) ? 0 : 1);
+      prop.image.setAlpha(playerPoint && treeOverlapsPlayer(prop.point, playerPoint, tileSize) ? 0.5 : 1);
       const projected = projectField3dPoint(prop.point, fieldCamera);
       prop.image
         .setPosition(centerX + projected.x, centerZ + projected.y)
