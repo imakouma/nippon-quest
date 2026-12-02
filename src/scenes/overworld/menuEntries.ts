@@ -4,11 +4,11 @@ import type { ContentIndex } from '../../core/content/loader';
 import type { Item, Monster, Motif } from '../../core/content/schemas';
 import { canUse, EQUIP_SLOTS, equipSetProgress, isEquip } from '../../core/progression/inventory';
 import { monsterSize } from '../../core/progression/bag';
-import { SPECIALTY_AREA_BONUS_RATE, specialtyTreasureBonus } from '../../core/progression/specialty';
+import { specialtyTreasureBonus } from '../../core/progression/specialty';
 import type { GameState } from '../../core/state/schema';
 import type { QuestionBank } from '../../questions/engine';
 import type { MenuEntry, MenuHomeKey, MenuTab } from '../../shared/menuModel';
-import { t } from '../../ui/i18n';
+import { t, tOpt } from '../../ui/i18n';
 import { existingAssetUrl } from '../../rendering/assetCatalog';
 import { itemIconUrl } from '../../rendering/itemIcons';
 import { monsterCatalog, plannedEvolutionForms, specialtyCatalog } from './catalogs';
@@ -344,32 +344,29 @@ export function buildMenuView(input: MenuViewInput): MenuView {
     const specialties = specialtyCatalog(content, game, input.revealAll);
     const treasure = specialtyTreasureBonus(game, content.areas, content.items);
     const percent = (rate: number) => Math.round(rate * 1000) / 10;
-    const entries = specialties.map(({ area, motif, itemId, item, known }, index): MenuEntry => {
-      const region = dexRegionOf(area.id);
-      const areaTreasure = treasure.byArea.get(area.id)!;
+    const entries = specialties.map(({ area, motif, itemId, item, known }): MenuEntry => {
+      const progress = treasure.byArea.get(area.id);
       return {
         key: itemId,
         name: known ? motif.name : unknown,
-        group: region.id,
-        groupLabel: t(region.nameKey),
+        group: area.id,
+        groupLabel: area.name,
         getIcon: item ? () => itemIconUrl(item) : undefined,
         known,
-        right: t('field.dexNo', { n: String(index + 1).padStart(3, '0') }),
         tag: t(known ? 'field.treasureFound' : 'field.treasureMissing'),
-        treasureProgress: {
-          found: areaTreasure.found,
-          total: areaTreasure.total,
-          label: t('field.specialtyAreaBonus', {
-            area: area.name,
-            n: areaTreasure.found,
-            total: areaTreasure.total,
-            p: percent(areaTreasure.rate),
-            max: percent(SPECIALTY_AREA_BONUS_RATE),
+        treasureSet: {
+          title: tOpt(`field.treasureSetNames.${area.id}`) ?? t('field.treasureSetName', { area: area.name }),
+          activation: t('field.treasureActivation', {
+            p: progress?.total ? Math.round((progress.found / progress.total) * 100) : 0,
           }),
+          effect: t('field.treasureEffect', {
+            p: Math.round((progress?.rate ?? 0) * 10000) / 100,
+          }),
+          crest: existingAssetUrl(`treasures/${area.id}.png`),
         },
-        sub: t(motifKindLabelKey(motif.kind)),
         lines: known
           ? [
+              t('field.dexFrom', { area: area.name }),
               ...(item?.use?.heal ? [t('field.bagHeal', { n: item.use.heal })] : []),
               t('field.townHave', { n: game.inventory[itemId] ?? 0 }),
             ]
@@ -378,8 +375,10 @@ export function buildMenuView(input: MenuViewInput): MenuView {
         action: null,
       };
     });
+    const currentArea = game.progress.currentArea;
+    const local = entries.filter((entry) => entry.group === currentArea);
     return {
-      entries,
+      entries: [...local, ...entries.filter((entry) => entry.group !== currentArea)],
       summary: t('field.specialtyBonusSummary', {
         p: percent(treasure.rate),
         n: treasure.found,

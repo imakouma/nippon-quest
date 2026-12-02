@@ -1,0 +1,174 @@
+.nq-wmap-box.nq-treasure-window {
+  width: 936px;
+  height: 520px;
+  background: #d9c49b;
+  border-color: #937755;
+  color: #2d291f;
+}
+
+.nq-treasure-window .nq-menu-head {
+  min-height: 40px;
+}
+
+.nq-treasure-dex {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr) 106px 102px auto;
+  gap: 6px;
+  color: #2d291f;
+}
+
+.nq-treasure-set {
+  position: relative;
+  display: grid;
+  grid-template-rows: 36px minmax(0, 1fr) 30px;
+  border: 1px solid #937755;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #f3e3bd;
+  text-align: center;
+}
+
+.nq-treasure-heading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  background: #496244;
+  color: #ffe290;
+}
+
+.nq-treasure-heading h2 {
+  margin: 0;
+  color: #fff3d4;
+  font-size: 22px;
+}
+
+.nq-treasure-crest {
+  grid-area: 2 / 1 / 4;
+  place-self: stretch center;
+  display: grid;
+  place-items: center;
+  width: 216px;
+  min-height: 0;
+}
+
+.nq-treasure-crest img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.nq-treasure-effect {
+  grid-area: 3 / 1;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  background: rgb(220 226 195 / 65%);
+  color: #253520;
+  font-weight: 700;
+}
+
+.nq-treasure-list {
+  display: flex;
+  gap: 6px;
+  padding: 2px 6px;
+  margin: 0;
+  overflow-x: auto;
+  list-style: none;
+  border: 2px solid #927653;
+  border-radius: 16px;
+  background: #bda57d;
+  box-shadow: inset 0 3px 5px #816644;
+}
+
+.nq-treasure-list li:first-child {
+  margin-inline-start: auto;
+}
+
+.nq-treasure-list li:last-child {
+  margin-inline-end: auto;
+}
+
+.nq-treasure-list button {
+  display: grid;
+  grid-template-rows: 64px 1fr;
+  place-items: center;
+  width: 104px;
+  height: 98px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.nq-treasure-list button[aria-pressed='true'] {
+  border-color: #714d28;
+  background: #f8ebce;
+}
+
+.nq-treasure-list button:focus-visible {
+  outline: 2px solid #496244;
+  outline-offset: -3px;
+}
+
+.nq-treasure-art {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  font-size: 28px;
+}
+
+.nq-treasure-list .nq-treasure-art {
+  border-radius: 50%;
+  background: #f2e4c2;
+  box-shadow: inset 0 2px 5px #8e7350;
+}
+
+.nq-treasure-detail {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  overflow: auto;
+  padding: 4px 12px;
+  border: 1px solid #937755;
+  border-inline-start: 8px solid #496244;
+  border-radius: 10px;
+  background: #f8ebce;
+  line-height: 1.25;
+}
+
+.nq-treasure-detail .nq-treasure-art {
+  width: 80px;
+  height: 80px;
+}
+
+.nq-treasure-detail :is(h3, p),
+.nq-treasure-total {
+  margin: 0;
+}
+
+.nq-treasure-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  color: #3d583f;
+}
+
+.nq-treasure-total {
+  color: #3d583f;
+  font-size: 13px;
+  text-align: center;
+}

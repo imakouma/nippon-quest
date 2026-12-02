@@ -24,6 +24,7 @@ import { MenuPartyHp } from './MenuPartyHp';
 import { MenuCategoryIcon } from './MenuCategoryIcon';
 import { MenuListRow, type MenuPick } from './MenuListRow';
 import { RoadmapView } from './RoadmapView';
+import { TreasureDex } from './TreasureDex';
 import { RoadmapAtlas } from './RoadmapAtlas';
 import { RoadmapEntry } from './RoadmapEntry';
 import { availableRoadmapSubjects } from '../../core/learning/subjectUnlocks';
@@ -108,9 +109,10 @@ export function MenuOverlay({
     const k = find();
     if (k !== sel) setSel(k);
   }
-  const isDex = tab === 'monsters' || tab === 'specialties';
+  const isTreasure = tab === 'specialties';
+  const isDex = tab === 'monsters' || isTreasure;
   const isMistakes = tab === 'mistakes';
-  const dexColumns = dexEntry ? 3 : 6;
+  const dexColumns = isTreasure ? 1 : dexEntry ? 3 : 6;
   const groups = isDex
     ? [
         ...new Map(
@@ -118,7 +120,11 @@ export function MenuOverlay({
         ).entries(),
       ]
     : [];
-  const activeGroup = groups.some(([id]) => id === dexGroup) ? dexGroup : '';
+  const activeGroup = groups.some(([id]) => id === dexGroup)
+    ? dexGroup
+    : isTreasure
+      ? (groups[0]?.[0] ?? '')
+      : '';
   const visibleEntries = activeGroup ? entries.filter((entry) => entry.group === activeGroup) : entries;
   const visibleIndexes = visibleEntries.map((entry) => entries.indexOf(entry));
   const visibleSel = Math.max(0, visibleIndexes.indexOf(sel));
@@ -136,7 +142,8 @@ export function MenuOverlay({
 
   // 一覧を矢印で動かした時も、見た目の選択と実際のフォーカスを一致させる。
   useEffect(() => {
-    if (home || tab === 'roadmap' || document.activeElement?.closest('.nq-dex-region')) return;
+    if (home || tab === 'roadmap' || document.activeElement?.closest('.nq-dex-region, .nq-dex-region-select'))
+      return;
     dialogRef.current
       ?.querySelector<HTMLButtonElement>('[data-menu-entry].nq-focus')
       ?.focus({ preventScroll: true });
@@ -173,6 +180,11 @@ export function MenuOverlay({
   const activateDex = (index: number) => {
     const entry = entries[index];
     if (!entry) return;
+    if (isTreasure) {
+      setSel(index);
+      playSfx('select');
+      return;
+    }
     if (dexEntry === entry.key) {
       closeDex();
       return;
@@ -274,6 +286,7 @@ export function MenuOverlay({
         ev.target.closest('button, input, select, textarea, [contenteditable="true"]')
       )
         return;
+      if (ev.target instanceof HTMLSelectElement) return;
       const L = live.current;
       if (L.home) {
         const moveHome = (delta: number) => {
@@ -380,7 +393,7 @@ export function MenuOverlay({
     >
       <div
         ref={dialogRef}
-        class={`nq-win nq-wmap-box nq-menu-box${home ? ' nq-menu-drawer' : ''}`}
+        class={`nq-win nq-wmap-box nq-menu-box${home ? ' nq-menu-drawer' : isTreasure ? ' nq-treasure-window' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={t('field.menu')}
@@ -507,120 +520,133 @@ export function MenuOverlay({
                     <RubyLabel text={t('field.tabSpecialties')} />
                   </button>
                 </div>
-                {groups.length > 0 && (
-                  <DexRegionPicker groups={groups} value={activeGroup} onSelect={selectDexGroup} />
+                {groups.length > 0 &&
+                  (isTreasure ? (
+                    <select
+                      class="nq-dex-region-select"
+                      aria-label={displayText(t('field.treasureArea'))}
+                      value={activeGroup}
+                      onChange={(event) => selectDexGroup(event.currentTarget.value)}
+                    >
+                      {groups.map(([id, label]) => (
+                        <option key={id} value={id}>
+                          {displayText(label)}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <DexRegionPicker groups={groups} value={activeGroup} onSelect={selectDexGroup} />
+                  ))}
+              </div>
+            )}
+            {isTreasure ? (
+              <TreasureDex
+                entries={visibleEntries}
+                selected={visibleSel}
+                onSelect={(index) => activateDex(visibleIndexes[index] ?? sel)}
+                listRef={listRef}
+                summary={summary}
+                empty={empty}
+              />
+            ) : (
+              <div class={`nq-menu-body ${isDex ? 'nq-dex-body' : isMistakes ? 'nq-mistake-menu' : ''}`}>
+                <div class="nq-wmap-left">
+                  {summary && <RubyLabel text={summary} class="nq-menu-summary" as="p" />}
+                  {entries.length ? (
+                    <ul
+                      class={`nq-party-list nq-town-list ${isDex ? 'nq-dex-grid nq-dex-numbered' : ''} ${isMistakes ? 'nq-mistake-list' : ''}`}
+                      ref={listRef}
+                    >
+                      {visibleEntries.map((x) => {
+                        const k = entries.indexOf(x);
+                        return (
+                          <MenuListRow
+                            key={x.key}
+                            entry={x}
+                            index={k}
+                            selected={k === sel}
+                            compactMeta={isMistakes}
+                            numberOnly={isDex}
+                            onPick={pick}
+                            onActivate={isDex ? activateDex : undefined}
+                            expanded={isDex ? x.key === dexEntry : undefined}
+                          />
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    <RubyLabel text={empty} class="nq-town-empty" as="p" />
+                  )}
+                </div>
+
+                {(!isDex || e) && (
+                  <div class="nq-wmap-right">
+                    {message && <RubyLabel text={message} class="nq-party-msg" as="p" />}
+                    {e &&
+                      (e.monsterRecord ? (
+                        <DexTravelRecord
+                          entry={e}
+                          entries={entries}
+                          pic={pic}
+                          onClose={closeDex}
+                          onSelect={(index) => {
+                            const form = entries[index];
+                            if (!form || form.key === dexEntry) return;
+                            if (activeGroup !== '') setDexGroup(form.group ?? '');
+                            activateDex(index);
+                          }}
+                        />
+                      ) : (
+                        <div
+                          class={`nq-wmap-info nq-party-info ${isDex ? 'nq-dex-info' : ''} ${isMistakes ? 'nq-mistake-info' : ''}`}
+                        >
+                          {isDex && (
+                            <div class="nq-dex-record-head">
+                              <RubyLabel text={e.right ?? ''} />
+                              <button type="button" class="nq-back" onClick={closeDex}>
+                                × {t('ui.close')}
+                              </button>
+                            </div>
+                          )}
+                          <div class="nq-party-head">
+                            <div class={`nq-party-art ${e.known ? '' : 'nq-menu-unknown-art'}`}>
+                              {pic ? <img src={pic} alt="" /> : <PixelIcon name="star-off" scale={6} />}
+                            </div>
+                            <div class="nq-party-who">
+                              <div class="nq-dex-name-row">
+                                <RubyLabel text={e.name} class="nq-party-name" />
+                                {e.bagSize && <BagFootprint size={e.bagSize} />}
+                              </div>
+                              {e.detailIndex && <span class="nq-menu-detail-count">{e.detailIndex}</span>}
+                              {e.sub && <RubyLabel text={e.sub} class="nq-party-sub" />}
+                            </div>
+                          </div>
+                          <ul class="nq-town-lines">
+                            {e.lines.map((l, i) => (
+                              <li key={i}>
+                                <RubyLabel text={l} />
+                              </li>
+                            ))}
+                          </ul>
+                          {e.blurb && <RubyLabel text={e.blurb} class="nq-party-blurb" as="p" />}
+                        </div>
+                      ))}
+                    {e?.action && (
+                      <div class="nq-wmap-foot nq-party-foot">
+                        <button
+                          type="button"
+                          class={`nq-opt nq-wmap-go ${e.action.ok ? 'nq-party-evolve-ok' : ''}`}
+                          disabled={!e.action.ok}
+                          onClick={act}
+                        >
+                          <RubyLabel text={e.action.label} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
             )}
-            <div
-              class={`nq-menu-body ${isDex ? 'nq-dex-body' : isMistakes ? 'nq-mistake-menu' : ''} ${tab === 'specialties' ? 'nq-treasure-dex' : ''}`}
-            >
-              <div class="nq-wmap-left">
-                {summary && <RubyLabel text={summary} class="nq-menu-summary" as="p" />}
-                {entries.length ? (
-                  <ul
-                    class={`nq-party-list nq-town-list ${isDex ? 'nq-dex-grid nq-dex-numbered' : ''} ${isMistakes ? 'nq-mistake-list' : ''}`}
-                    ref={listRef}
-                  >
-                    {visibleEntries.map((x) => {
-                      const k = entries.indexOf(x);
-                      return (
-                        <MenuListRow
-                          key={x.key}
-                          entry={x}
-                          index={k}
-                          selected={k === sel}
-                          compactMeta={isMistakes}
-                          numberOnly={isDex}
-                          onPick={pick}
-                          onActivate={isDex ? activateDex : undefined}
-                          expanded={isDex ? x.key === dexEntry : undefined}
-                        />
-                      );
-                    })}
-                  </ul>
-                ) : (
-                  <RubyLabel text={empty} class="nq-town-empty" as="p" />
-                )}
-              </div>
-
-              {(!isDex || e) && (
-                <div class="nq-wmap-right">
-                  {message && <RubyLabel text={message} class="nq-party-msg" as="p" />}
-                  {e &&
-                    (e.monsterRecord ? (
-                      <DexTravelRecord
-                        entry={e}
-                        entries={entries}
-                        pic={pic}
-                        onClose={closeDex}
-                        onSelect={(index) => {
-                          const form = entries[index];
-                          if (!form || form.key === dexEntry) return;
-                          if (activeGroup !== '') setDexGroup(form.group ?? '');
-                          activateDex(index);
-                        }}
-                      />
-                    ) : (
-                      <div
-                        class={`nq-wmap-info nq-party-info ${isDex ? 'nq-dex-info' : ''} ${isMistakes ? 'nq-mistake-info' : ''}`}
-                      >
-                        {isDex && (
-                          <div class="nq-dex-record-head">
-                            <RubyLabel text={e.right ?? ''} />
-                            <button type="button" class="nq-back" onClick={closeDex}>
-                              × {t('ui.close')}
-                            </button>
-                          </div>
-                        )}
-                        <div class="nq-party-head">
-                          <div class={`nq-party-art ${e.known ? '' : 'nq-menu-unknown-art'}`}>
-                            {pic ? <img src={pic} alt="" /> : <PixelIcon name="star-off" scale={6} />}
-                          </div>
-                          <div class="nq-party-who">
-                            <div class="nq-dex-name-row">
-                              <RubyLabel text={e.name} class="nq-party-name" />
-                              {e.bagSize && <BagFootprint size={e.bagSize} />}
-                            </div>
-                            {e.detailIndex && <span class="nq-menu-detail-count">{e.detailIndex}</span>}
-                            {e.sub && <RubyLabel text={e.sub} class="nq-party-sub" />}
-                          </div>
-                        </div>
-                        {e.treasureProgress && (
-                          <div class="nq-treasure-progress">
-                            <RubyLabel text={e.treasureProgress.label} />
-                            <progress
-                              aria-label={displayText(e.treasureProgress.label)}
-                              value={e.treasureProgress.found}
-                              max={e.treasureProgress.total}
-                            />
-                          </div>
-                        )}
-                        <ul class="nq-town-lines">
-                          {e.lines.map((l, i) => (
-                            <li key={i}>
-                              <RubyLabel text={l} />
-                            </li>
-                          ))}
-                        </ul>
-                        {e.blurb && <RubyLabel text={e.blurb} class="nq-party-blurb" as="p" />}
-                      </div>
-                    ))}
-                  {e?.action && (
-                    <div class="nq-wmap-foot nq-party-foot">
-                      <button
-                        type="button"
-                        class={`nq-opt nq-wmap-go ${e.action.ok ? 'nq-party-evolve-ok' : ''}`}
-                        disabled={!e.action.ok}
-                        onClick={act}
-                      >
-                        <RubyLabel text={e.action.label} />
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
           </>
         )}
       </div>

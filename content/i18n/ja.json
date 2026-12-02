@@ -2441,7 +2441,15 @@
     "treasureFound": "発見[はっけん]ずみ",
     "treasureMissing": "未発見[みはっけん]",
     "specialtyBonusSummary": "お宝[たから]パワー　全能力[ぜんのうりょく] +{p}%　（{n}/{total}こ）",
-    "specialtyAreaBonus": "{area}のお宝[たから]　{n}/{total}こ　全能力[ぜんのうりょく] +{p}%（最大[さいだい] +{max}%）",
+    "treasureArea": "おたからの けん",
+    "treasureSetName": "{area}の おたから",
+    "treasureSetNames": {
+      "aomori": "青森[あおもり]の 実[みの]り",
+      "iwate": "岩手[いわて]の ぬくもり"
+    },
+    "treasureActivation": "{p}％発動[はつどう]",
+    "treasureEffect": "全能力[ぜんのうりょく]が ＋{p}％アップ！",
+    "treasureList": "おたから 一覧[いちらん]",
     "tabBag": "どうぐ",
     "tabEquip": "そうび",
     "tabLook": "みため",

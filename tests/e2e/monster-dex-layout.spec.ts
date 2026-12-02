@@ -4,7 +4,9 @@ import { chooseStoryCompanion } from '../../src/core/progression/storyCompanion'
 import { completeNewGameSetup } from './newGame';
 
 for (const tab of ['マナビモノ', 'おたから']) {
-  test(`${tab}図鑑は右に記録を表示し、閉じると6列に戻る`, async ({ page }, info) => {
+  test(`${tab}図鑑${tab === 'マナビモノ' ? 'は右に記録を表示し、閉じると6列に戻る' : 'は県別の効果と個別の記録を表示する'}`, async ({
+    page,
+  }, info) => {
     test.setTimeout(120_000);
     await page.goto('/?resetSaves=1');
     await page.getByRole('menuitem', { name: /はじめから/ }).click();
@@ -21,6 +23,28 @@ for (const tab of ['マナビモノ', 'おたから']) {
     await page.getByRole('button', { name: 'メニュー', exact: true }).click();
     await page.getByRole('button', { name: 'ずかん', exact: true }).click();
     await page.getByRole('button', { name: tab, exact: true }).click();
+    if (tab === 'おたから') {
+      const areas = page.getByRole('combobox', { name: 'おたからの けん' });
+      await areas.selectOption('aomori');
+      const treasure = page.locator('.nq-treasure-dex');
+      await expect(treasure.locator('.nq-treasure-heading')).toContainText('25％');
+      await expect(treasure.locator('.nq-treasure-crest img')).toHaveJSProperty('complete', true);
+      await expect(treasure).toContainText('1.25');
+      await expect(treasure.locator('progress')).toHaveCount(0);
+      await expect(treasure.getByRole('button')).toHaveCount(4);
+      await treasure.getByRole('button', { name: /りんご/ }).click();
+      await expect(treasure.locator('.nq-treasure-detail')).toContainText('りんご');
+      await treasure
+        .getByRole('button', { name: /みはっけん/ })
+        .first()
+        .click();
+      await expect(treasure.locator('.nq-treasure-detail')).toContainText('まだ みつけていない');
+      await areas.selectOption('iwate');
+      await expect(treasure).toContainText('0％');
+      await page.screenshot({ path: info.outputPath('treasure-dex.png') });
+      return;
+    }
+
     const regions = page.locator('.nq-dex-region summary');
     const regionOptions = page.locator('.nq-dex-region-options');
     await regions.click();
@@ -36,34 +60,25 @@ for (const tab of ['マナビモノ', 'おたから']) {
     const detail = page.locator('.nq-dex-info');
     await expect(detail).toHaveCount(0);
     await owned.click();
-    const monster = tab === 'マナビモノ';
-    await expect(detail.locator(monster ? '.nq-dex-travel-name' : '.nq-party-name')).not.toHaveText('？？？');
+    await expect(detail.locator('.nq-dex-travel-name')).not.toHaveText('？？？');
     const panelBox = await detail.boundingBox();
     const gridBox = await grid.boundingBox();
     expect(panelBox!.x).toBeGreaterThanOrEqual(gridBox!.x + gridBox!.width);
-    const memo = detail.locator(monster ? '.nq-dex-travel-memo' : '.nq-party-blurb');
-    if (monster) {
-      await expect(detail.locator('.nq-dex-travel-art img')).toHaveCount(0);
-      await expect(detail.locator('.nq-dex-travel-art canvas')).toBeVisible();
-      const forms = detail.locator('.nq-dex-travel-family button');
-      await expect(forms).toHaveCount(3);
-      const knownNumber = Number(
-        (await detail.locator('.nq-dex-record-head span').first().textContent())?.slice(3),
-      );
-      await forms.nth(1).click();
-      await expect(detail.locator('.nq-dex-record-head')).toContainText(
-        `No.${String(knownNumber + 1).padStart(3, '0')}`,
-      );
-      await expect(detail.locator('.nq-dex-travel-art')).toHaveClass(/nq-menu-unknown-art/);
-      await expect(memo.locator('p')).toHaveText('？');
-      await forms.first().click();
-    } else {
-      await expect(page.locator('.nq-menu-summary')).toContainText(/お(?:宝|たから)パワー/);
-      await expect(detail.getByRole('progressbar')).toHaveAttribute('value', '1');
-      const headingBox = await detail.locator('.nq-party-head').boundingBox();
-      const linesBox = await detail.locator('.nq-town-lines').boundingBox();
-      expect(linesBox!.y).toBeGreaterThanOrEqual(headingBox!.y + headingBox!.height - 1);
-    }
+    const memo = detail.locator('.nq-dex-travel-memo');
+    await expect(detail.locator('.nq-dex-travel-art img')).toHaveCount(0);
+    await expect(detail.locator('.nq-dex-travel-art canvas')).toBeVisible();
+    const forms = detail.locator('.nq-dex-travel-family button');
+    await expect(forms).toHaveCount(3);
+    const knownNumber = Number(
+      (await detail.locator('.nq-dex-record-head span').first().textContent())?.slice(3),
+    );
+    await forms.nth(1).click();
+    await expect(detail.locator('.nq-dex-record-head')).toContainText(
+      `No.${String(knownNumber + 1).padStart(3, '0')}`,
+    );
+    await expect(detail.locator('.nq-dex-travel-art')).toHaveClass(/nq-menu-unknown-art/);
+    await expect(memo.locator('p')).toHaveText('？');
+    await forms.first().click();
     const memoBox = await memo.boundingBox();
     expect(memoBox!.y + memoBox!.height).toBeLessThanOrEqual(panelBox!.y + panelBox!.height);
     await page.screenshot({ path: info.outputPath(`dex-${tab}-record.png`) });
