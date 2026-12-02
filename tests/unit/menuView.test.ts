@@ -210,7 +210,14 @@ describe('フィールドメニューの表示モデル', () => {
     });
 
     expect(view.summary).toContain('全能力[ぜんのうりょく] +1.3%');
-    expect(view.entries.find((entry) => entry.key === 'aomori-ringo')?.lines.join(' ')).toContain('1/4こ');
+    expect(view.entries.find((entry) => entry.key === 'aomori-ringo')).toMatchObject({
+      group: 'aomori',
+      treasureSet: {
+        title: '青森[あおもり]の 実[みの]り',
+        activation: '25％発動[はつどう]',
+        effect: '全能力[ぜんのうりょく]が ＋1.25％アップ！',
+      },
+    });
   });
 
   it('床屋を5部位の有料選択肢へ変換する', () => {

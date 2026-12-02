@@ -93,6 +93,7 @@ export interface MenuEntry {
   known: boolean;
   right?: string;
   detailIndex?: string;
+  treasureSet?: { title: string; activation: string; effect: string; crest?: string };
   monsterRecord?: {
     element: string;
     facts: { label: string; value: string }[];
