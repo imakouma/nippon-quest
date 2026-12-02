@@ -340,17 +340,25 @@ function drawView(px: (n: number) => Px): void {
   }
 }
 
-/** さかいの 岩山：すそが マスいっぱい、上は 雪。左が 日なた（gray）、右が かげ（night） */
+/** 境界の雪山。曲がった稜線と裾の影で斜面の向きを見せる。 */
 function ridge(p: Px, apexX: number, apexY: number): void {
-  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) p(x, y, NQ.slate);
-  for (let y = apexY; y < 16; y++) {
-    const t = (y - apexY) / (15 - apexY);
-    const left = Math.round(apexX - t * (apexX + 1));
-    const right = Math.round(apexX + t * (16 - apexX));
-    for (let x = Math.max(0, left); x <= Math.min(15, right); x++) {
-      let col: string = x <= apexX ? NQ.gray : NQ.night;
-      if (y <= apexY + 3) col = x <= apexX ? NQ.white : NQ.cloud;
-      p(x, y, col);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) p(x, y, grassAt(x, y, 1));
+  for (let x = 3; x < 15; x++) p(x, 15, NQ.green);
+  for (let y = apexY; y <= 14; y++) {
+    const t = (y - apexY) / (14 - apexY);
+    const left = Math.round(apexX - (apexX - 1) * t ** 1.25);
+    const right = Math.round(apexX + (14 - apexX) * t ** 0.85);
+    const crest = apexX - Math.floor(t * 3) + (t > 0.6 ? 2 : 0);
+    for (let x = left; x <= right; x++) {
+      if (y - apexY <= 3 + ((x + apexX) % 3 === 0 ? 1 : 0)) {
+        p(x, y, x <= crest ? NQ.white : NQ.cloud);
+      } else if (x === left || x === right || y === 14) {
+        p(x, y, NQ.night);
+      } else if (x <= crest) {
+        p(x, y, x === crest || (x + y * 2) % 9 === 0 ? NQ.silver : NQ.gray);
+      } else {
+        p(x, y, x - crest <= 2 || (x * 2 + y) % 7 === 0 ? NQ.slate : NQ.night);
+      }
     }
   }
 }
