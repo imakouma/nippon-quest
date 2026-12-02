@@ -41,8 +41,8 @@ describe('主人公の移動ポーズ', () => {
       );
     const left = frames('a');
     const right = frames('b');
-    expect(left).toEqual([left[0], left[1], left[2], left[1], left[0]]);
-    expect(right).toEqual([right[0], right[1], right[2], right[1], right[0]]);
+    expect(left).toEqual([left[0], left[1], walkFrame(facing, 0), left[1], left[0]]);
+    expect(right).toEqual([right[0], right[1], walkFrame(facing, 2), right[1], right[0]]);
     expect(new Set([...left, ...right]).size).toBe(6);
   });
 
@@ -187,8 +187,7 @@ describe('playerMotionPresenter', () => {
     });
 
     expect(sprite.texture.key).toBe('hero.new');
-    expect(sprite.frame).toBe(pose.frame);
-    expect(sprite.frame).toBeGreaterThanOrEqual(DIRS.length * 3);
+    expect(sprite.frame).toBe(walkFrame('left', 2));
     expect([sprite.x, sprite.y]).toEqual([40 + pose.offsetX, 56 + pose.offsetY]);
     expect([shadow.x, shadow.y]).toEqual([40, 62]);
     expect([shadow.scaleX, shadow.scaleY]).toEqual([pose.shadowScale, pose.shadowScale]);
