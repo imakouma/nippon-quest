@@ -414,10 +414,6 @@ export function AreaMapOverlay({
         <div class="nq-wmap-left">
           <div class="nq-wmap-region">
             <RubyLabel text={title} class="nq-wmap-rname" />
-            <button type="button" class="nq-opt nq-amap-world" onClick={onWorldMap}>
-              <PixelIcon name="map" scale={2} />
-              {worldLabel}
-            </button>
           </div>
           <div
             class={`nq-wmap-view nq-amap-view ${zoom > 1 ? 'nq-amap-pannable' : ''}`}
@@ -489,6 +485,12 @@ export function AreaMapOverlay({
             </div>
           </div>
           {zoom > 1 && <span class="nq-amap-pan-hint">{t('field.areaMapPanHint')}</span>}
+          {mode === 'places' && (
+            <button type="button" class="nq-opt nq-amap-world" onClick={onWorldMap}>
+              <PixelIcon name="map" scale={2} />
+              {worldLabel}
+            </button>
+          )}
         </div>
 
         <div class="nq-wmap-right">

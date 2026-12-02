@@ -44,12 +44,18 @@ test('手帳の目標と達成済みをスマホ横画面で切り替えられ�
   expect(wordLines).toBe(1);
   await page.getByRole('button', { name: /てちょうを ひらく/ }).tap();
   const dialog = page.getByRole('dialog', { name: '青森県の ちず' });
+  const nationalMap = dialog.locator('.nq-amap-world');
+  await expect(nationalMap).toHaveCount(0);
   const goalMap = await dialog.locator('.nq-amap-view').boundingBox();
   await dialog.getByRole('button', { name: 'ばしょ', exact: true }).tap();
   const placeMap = await dialog.locator('.nq-amap-view').boundingBox();
   const placeList = await dialog.locator('.nq-wmap-right').boundingBox();
   expect(goalMap).not.toBeNull();
   expect(placeMap).not.toBeNull();
+  const nationalMapBox = await nationalMap.boundingBox();
+  expect(nationalMapBox).not.toBeNull();
+  expect(nationalMapBox!.y).toBeGreaterThanOrEqual(placeMap!.y + placeMap!.height);
+  expect(Math.abs(nationalMapBox!.x + nationalMapBox!.width - placeMap!.x - placeMap!.width)).toBeLessThan(2);
   expect(placeList).not.toBeNull();
   expect(placeMap!.x).toBeGreaterThan(placeList!.x);
   expect(Math.abs(goalMap!.x - placeMap!.x)).toBeLessThan(10);
