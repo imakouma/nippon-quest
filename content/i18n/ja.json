@@ -396,7 +396,7 @@
     "skillMiss": "わざが はずれた！",
     "atkUp": "{name}の こうげきが あがった！",
     "atkDown": "{name}の こうげきが さがった！",
-    "resultLevel": "いまの レベル {lv}",
+    "resultLevel": "Lv.{lv}",
     "levelXp": "けいけんち {n} / {total}",
     "savedXp": "たまった けいけんち {n}",
     "levelCapReached": "レベルの じょうげん",
