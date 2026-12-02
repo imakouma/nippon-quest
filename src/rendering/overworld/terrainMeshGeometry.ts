@@ -1,5 +1,10 @@
-import { ELEVATION_UNIT_PX, elevationAt, type TerrainElevation } from '../../core/world/terrainElevation';
-import type { Field3dPoint } from './field3dProjection';
+import {
+  canTraverseElevation,
+  ELEVATION_UNIT_PX,
+  elevationAt,
+  type TerrainElevation,
+} from '../../core/world/terrainElevation';
+import type { Field3dCamera, Field3dPoint } from './field3dProjection';
 
 export interface TerrainBounds {
   x: number;
@@ -22,7 +27,21 @@ export interface TerrainFaceTriangle {
 export interface TerrainGeometry {
   tops: TerrainTopTriangle[];
   faces: TerrainFaceTriangle[];
+  rims: Array<[Field3dPoint, Field3dPoint]>;
 }
+
+/** The cliff texture belongs to the low side of the boundary. */
+export function isCliffFaceVisible(face: TerrainFaceTriangle, camera: Field3dCamera): boolean {
+  const edge = face.vertices[0];
+  if (face.side === 'east') return camera.targetX > edge.x;
+  if (face.side === 'west') return camera.targetX < edge.x;
+  const cameraZ = camera.targetZ + camera.focalLength * camera.cosPitch;
+  return cameraZ > edge.z;
+}
+
+export const TERRAIN_BRIGHTNESS_STEPS = 4;
+
+export const terrainBrightnessBand = (level: number): number => Math.min(level, TERRAIN_BRIGHTNESS_STEPS);
 
 export const shouldRenderTerrainProp = (x: number, y: number, blocked: boolean): boolean =>
   blocked || (x + y) % 2 === 0;
@@ -82,6 +101,7 @@ export function buildTerrainGeometry(
 ): TerrainGeometry {
   const tops: TerrainTopTriangle[] = [];
   const faces: TerrainFaceTriangle[] = [];
+  const rims: TerrainGeometry['rims'] = [];
   const endX = Math.min(elevation.width, bounds.x + bounds.width);
   const endY = Math.min(elevation.height, bounds.y + bounds.height);
 
@@ -121,6 +141,20 @@ export function buildTerrainGeometry(
       const se = point(x1, z1, level);
       tops.push({ tileId, vertices: [nw, sw, ne] }, { tileId, vertices: [ne, sw, se] });
 
+      // Inset the line onto the high surface and leave traversable steps open.
+      if (level > 1) {
+        const addRim = (neighborX: number, neighborY: number, a: Field3dPoint, b: Field3dPoint) => {
+          if (neighborX < 0 || neighborY < 0 || neighborX >= elevation.width || neighborY >= elevation.height)
+            return;
+          const neighbor = elevationAt(elevation, neighborX, neighborY);
+          if (level > neighbor && !canTraverseElevation(level, neighbor)) rims.push([a, b]);
+        };
+        addRim(x, y - 1, point(x0, z0 + 0.5, level), point(x1, z0 + 0.5, level));
+        addRim(x, y + 1, point(x0, z1 - 0.5, level), point(x1, z1 - 0.5, level));
+        addRim(x - 1, y, point(x0 + 0.5, z0, level), point(x0 + 0.5, z1, level));
+        addRim(x + 1, y, point(x1 - 0.5, z0, level), point(x1 - 0.5, z1, level));
+      }
+
       if (y + 1 < elevation.height) {
         const lower = elevationAt(elevation, x, y + 1);
         if (level > lower) addFace('south', sw, se, point(x0, z1, lower), point(x1, z1, lower));
@@ -136,5 +170,5 @@ export function buildTerrainGeometry(
     }
   }
 
-  return { tops, faces };
+  return { tops, faces, rims };
 }

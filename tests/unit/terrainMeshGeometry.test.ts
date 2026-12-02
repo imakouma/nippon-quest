@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { TerrainElevation } from '../../src/core/world/terrainElevation';
+import { createField3dCamera } from '../../src/rendering/overworld/field3dProjection';
 import {
   buildTerrainGeometry,
   fieldPointForBillboard,
+  isCliffFaceVisible,
   shouldRenderTerrainProp,
   orchardTreeDepth,
+  terrainBrightnessBand,
 } from '../../src/rendering/overworld/terrainMeshGeometry';
 
 const elevation = (width: number, height: number, tiles: number[]): TerrainElevation => ({
@@ -14,6 +17,10 @@ const elevation = (width: number, height: number, tiles: number[]): TerrainEleva
 });
 
 describe('terrain mesh geometry', () => {
+  it('uses the original palette at ground level and four brighter bands above it', () => {
+    expect([0, 1, 2, 3, 4, 5].map(terrainBrightnessBand)).toEqual([0, 1, 2, 3, 4, 4]);
+  });
+
   it('thins decorative props without hiding blocked props', () => {
     expect(shouldRenderTerrainProp(1, 0, false)).toBe(false);
     expect(shouldRenderTerrainProp(1, 0, true)).toBe(true);
@@ -100,5 +107,37 @@ describe('terrain mesh geometry', () => {
     expect(new Set(risers.flatMap((face) => face.vertices.map((vertex) => vertex.height)))).toEqual(
       new Set([4, 8, 12, 16]),
     );
+  });
+
+  it('shows an elevated edge only from its low side', () => {
+    const { faces } = buildTerrainGeometry(Array(6).fill(17), elevation(3, 2, [0, 4, 0, 0, 0, 0]), 16, {
+      x: 0,
+      y: 0,
+      width: 3,
+      height: 2,
+    });
+    const visibleSides = (targetX: number, targetZ: number) => {
+      const camera = createField3dCamera({ targetX, targetZ, viewportHeight: 64 });
+      return [...new Set(faces.filter((face) => isCliffFaceVisible(face, camera)).map((face) => face.side))];
+    };
+    expect(visibleSides(24, 8)).toEqual(['south']);
+    expect(visibleSides(40, 8)).toEqual(['south', 'east']);
+    expect(visibleSides(8, 8)).toEqual(['south', 'west']);
+    expect(visibleSides(24, -40)).toEqual([]);
+  });
+
+  it('puts the rim on the high side of a drop and leaves the gradual steps open', () => {
+    const { rims } = buildTerrainGeometry([17, 17, 17, 17], elevation(4, 1, [0, 4, 3, 2]), 16, {
+      x: 0,
+      y: 0,
+      width: 4,
+      height: 1,
+    });
+    expect(rims).toEqual([
+      [
+        { x: 16.5, height: 16, z: 0 },
+        { x: 16.5, height: 16, z: 16 },
+      ],
+    ]);
   });
 });

@@ -17,8 +17,12 @@ export const oceanTextureTile = (tile: number, x: number, y: number): number =>
   isOceanTile(tile) ? oceanPhaseAt(x, y) : tile;
 
 /** Replaces the shared water atlas cells, not every visible map tile. */
-export function startOceanMotion(scene: Phaser.Scene, isVisible: () => boolean = () => true): void {
-  const source = scene.textures.get('overworld-view').source[0];
+export function startOceanMotion(
+  scene: Phaser.Scene,
+  isVisible: () => boolean = () => true,
+  textureKey = 'overworld-view',
+): void {
+  const source = scene.textures.get(textureKey).source[0];
   if (!source || !(source.image instanceof HTMLCanvasElement)) return;
   const context = source.image.getContext('2d');
   if (!context) return;
