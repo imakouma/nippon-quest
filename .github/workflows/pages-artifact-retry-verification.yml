@@ -1,0 +1,39 @@
+name: Verify delayed Pages artifact
+on:
+  push:
+    branches: [codex/pages-artifact-wait-20261202]
+jobs:
+  delayed-upload:
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep 90
+      - run: echo ready > artifact.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: delayed-pages-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifact.txt
+  delayed-discovery:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/wait-pages-artifact
+        id: wait
+        with:
+          artifact-name: delayed-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Verify the delayed artifact required a retry
+        shell: bash
+        run: |
+          test '${{ steps.wait.outputs.attempt }}' != '1'
+          test "$(cat "$RUNNER_TEMP/pages-artifact-probe/artifact.txt")" = ready
+  missing-artifact:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/wait-pages-artifact
+        id: wait
+        continue-on-error: true
+        with:
+          artifact-name: missing-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Verify an unavailable artifact fails closed
+        shell: bash
+        run: test '${{ steps.wait.outcome }}' = failure
