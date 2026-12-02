@@ -2440,7 +2440,6 @@
     "tabSpecialties": "お宝[たから]",
     "treasureFound": "発見[はっけん]ずみ",
     "treasureMissing": "未発見[みはっけん]",
-    "specialtyBonusSummary": "お宝[たから]パワー　全能力[ぜんのうりょく] +{p}%　（{n}/{total}こ）",
     "treasureArea": "おたからの けん",
     "treasureSetName": "{area}の おたから",
     "treasureSetNames": {

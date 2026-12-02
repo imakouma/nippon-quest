@@ -514,7 +514,6 @@ export function MenuOverlay({
                 selected={visibleSel}
                 onSelect={(index) => activateDex(visibleIndexes[index] ?? sel)}
                 listRef={listRef}
-                summary={summary}
                 empty={empty}
               />
             ) : (

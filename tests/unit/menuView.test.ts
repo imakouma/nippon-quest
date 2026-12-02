@@ -186,7 +186,7 @@ describe('フィールドメニューの表示モデル', () => {
     });
   });
 
-  it('特産品図鑑に永久ボーナスの合計と県ごとの進みを表示する', async () => {
+  it('お宝図鑑に県ごとの進みと効果を表示する', async () => {
     const c = await content();
     const gs = game();
     gs.dex.motifs.push(motifStamp('aomori', 'ringo'));
@@ -209,7 +209,7 @@ describe('フィールドメニューの表示モデル', () => {
       monsterArt: (monster) => `monster:${monster.id}`,
     });
 
-    expect(view.summary).toContain('全能力[ぜんのうりょく] +1.3%');
+    expect(view.summary).toBeUndefined();
     expect(view.entries.find((entry) => entry.key === 'aomori-ringo')).toMatchObject({
       group: 'aomori',
       treasureSet: {
