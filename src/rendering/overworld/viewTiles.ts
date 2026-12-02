@@ -269,8 +269,8 @@ function drawView(px: (n: number) => Px): void {
       }
   }
   // 名所エリアの さかいの 山なみ：くらい 岩の 山に 雪。マスの はばいっぱいで すきま なく ならぶ（歩ける 茶色の 山と 見わけ）
-  ridge(px(VIEW.RIDGE), 8, 1);
-  ridge(px(VIEW.RIDGE2), 6, 2);
+  ridge(px(VIEW.RIDGE), 0);
+  ridge(px(VIEW.RIDGE2), 1);
   // 県境の石垣：門の正面以外を切れ目なく塞ぐ。
   {
     const p = px(VIEW.PREFECTURE_BORDER);
@@ -340,25 +340,41 @@ function drawView(px: (n: number) => Px): void {
   }
 }
 
-/** 境界の雪山。曲がった稜線と裾の影で斜面の向きを見せる。 */
-function ridge(p: Px, apexX: number, apexY: number): void {
-  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) p(x, y, grassAt(x, y, 1));
-  for (let x = 3; x < 15; x++) p(x, 15, NQ.green);
-  for (let y = apexY; y <= 14; y++) {
-    const t = (y - apexY) / (14 - apexY);
-    const left = Math.round(apexX - (apexX - 1) * t ** 1.25);
-    const right = Math.round(apexX + (14 - apexX) * t ** 0.85);
-    const crest = apexX - Math.floor(t * 3) + (t > 0.6 ? 2 : 0);
-    for (let x = left; x <= right; x++) {
-      if (y - apexY <= 3 + ((x + apexX) % 3 === 0 ? 1 : 0)) {
-        p(x, y, x <= crest ? NQ.white : NQ.cloud);
-      } else if (x === left || x === right || y === 14) {
-        p(x, y, NQ.night);
-      } else if (x <= crest) {
-        p(x, y, x === crest || (x + y * 2) % 9 === 0 ? NQ.silver : NQ.gray);
-      } else {
-        p(x, y, x - crest <= 2 || (x * 2 + y) % 7 === 0 ? NQ.slate : NQ.night);
-      }
+/** 境界の雪山。奥の峰を、手前へ張り出す岩の尾根に重ねる。 */
+function ridge(p: Px, variant: 0 | 1): void {
+  const pixels = [
+    '................',
+    '.......W........',
+    '......WWC.......',
+    '......WWCC..C...',
+    '.....WWCdd.CCd..',
+    '....WCCl.ddddd..',
+    '....lLlld.dddsd.',
+    '...lLLmmd.ddssd.',
+    '..lLLLmmdd.dssd.',
+    '..lLLmLmsddsssd.',
+    '.llLmLLmsdddss..',
+    '.smLLLmmsddds..g',
+    '..smmLLLmsdd.ggg',
+    '...ssmmLLmsdggg.',
+    '.....ssmmmsg.g..',
+    '........ssgg....',
+  ];
+  const colors: Record<string, string> = {
+    W: NQ.white,
+    C: NQ.cloud,
+    L: NQ.silver,
+    l: NQ.gray,
+    m: NQ.gray,
+    s: NQ.slate,
+    d: NQ.night,
+    g: NQ.green,
+  };
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 16; x++) {
+      const row = pixels[y - variant];
+      const color = colors[row?.[x + variant] ?? '.'];
+      p(x, y, color ?? grassAt(x, y, variant));
     }
   }
 }
