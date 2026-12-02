@@ -549,7 +549,7 @@ export class OverworldScene extends Phaser.Scene {
     this.insideTrigger = this.triggers.get(this.idx(sx, sy))?.id ?? null;
 
     const cam = this.cameras.main;
-    this.fieldCamera = attachFieldCamera(this, this.player, this.map);
+    this.fieldCamera = attachFieldCamera(this, this.playerLocomotion.cameraTarget, this.map);
     // 前の 画面の フェードが のこっていたら 消してから 明るくする
     cam.resetFX();
     cam.fadeIn(250, 0, 0, 0);
@@ -2451,7 +2451,7 @@ export class OverworldScene extends Phaser.Scene {
     const cam = this.cameras.main;
     cam.resetFX();
     this.fieldCamera.resetForMap();
-    this.fieldCamera.followPlayer(this.player);
+    this.fieldCamera.followPlayer(this.playerLocomotion.cameraTarget);
     this.applyLocomotion(this.playerLocomotion.dispatch({ type: 'resume' }));
     cam.fadeIn(300, 0, 0, 0);
     this.renderHud();

@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { completeNewGameSetup } from './newGame';
+import { AOMORI_FIRST_WILD_COUNTER } from '../../src/core/progression/battleTutorial';
+import { createNewGame } from '../../src/core/state/newGame';
+import { completeNewGameSetup, seedFirstSaveSlot } from './newGame';
 
 interface SavedFieldState {
   inventory: Record<string, number>;
@@ -214,6 +216,48 @@ for (const y of [67, 68]) {
     for (const x of [59, 58, 57, 56]) await walkOneTile(page, 'ArrowLeft', [x, y]);
   });
 }
+
+test('雪山に向けて入力し続けてもカメラが揺れない', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
+    times: 1,
+  });
+  await page.goto('/');
+  const state = createNewGame({ name: 'ハル', grade: 1 });
+  state.progress.currentMap = 'aomori-field';
+  state.progress.position = { x: 44 * 16, y: 46 * 16 };
+  state.progress.counters['story.prologue'] = 1;
+  state.progress.counters[AOMORI_FIRST_WILD_COUNTER] = 2;
+  await seedFirstSaveSlot(page, state);
+  await page.getByRole('menuitem', { name: /つづきから/ }).click();
+  await page.getByRole('button', { name: /スロット 1/ }).click();
+  const canvas = page.locator('#game-root canvas');
+  await expect(canvas).toHaveAttribute('data-player-tile', '44,46', { timeout: 30_000 });
+  await expect(canvas).toHaveAttribute('data-input-ready', 'true', { timeout: 15_000 });
+  const sample = page.evaluate(async () => {
+    const scene = window.__nq.scene.getScene('Overworld') as Phaser.Scene & {
+      player: Phaser.GameObjects.Sprite;
+    };
+    const camera = scene.cameras.main;
+    const scrolls = new Set<string>();
+    const playerPositions = new Set<number>();
+    const until = performance.now() + 700;
+    do {
+      scrolls.add(`${camera.scrollX},${camera.scrollY}`);
+      playerPositions.add(scene.player.y);
+      await new Promise(requestAnimationFrame);
+    } while (performance.now() < until);
+    return { cameraPositions: scrolls.size, playerPositions: playerPositions.size };
+  });
+  await page.keyboard.down('ArrowDown');
+  const result = await sample;
+  await page.keyboard.up('ArrowDown');
+
+  expect(result.playerPositions).toBeGreaterThan(1);
+  expect(result.cameraPositions).toBe(1);
+  await expect(canvas).toHaveAttribute('data-last-movement', 'blocked');
+  await expect(canvas).toHaveAttribute('data-player-tile', '44,46');
+});
 
 async function suppressFadeCompletionAndCountRestarts(page: Page): Promise<void> {
   await page.evaluate(() => {

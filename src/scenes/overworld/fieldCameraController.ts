@@ -4,7 +4,7 @@ import { cameraScrollForPoint, type CameraBounds, type CameraPoint } from './fie
 export const FIELD_CAMERA_ZOOM = 3;
 
 export interface FieldCameraController {
-  followPlayer(target: Phaser.GameObjects.Components.Transform): void;
+  followPlayer(target: Readonly<CameraPoint>): void;
   focusAt(point: CameraPoint, durationMs: number): Promise<void>;
   returnToPlayer(durationMs: number): Promise<void>;
   resetForMap(): void;
@@ -17,7 +17,7 @@ interface CameraTask {
 
 /** Owns field-camera scroll without touching fade, flash, or other visual effects. */
 export class PhaserFieldCameraController implements FieldCameraController {
-  private player: Phaser.GameObjects.Components.Transform | null = null;
+  private player: Readonly<CameraPoint> | null = null;
   private following = false;
   private task: CameraTask | null = null;
   private destroyed = false;
@@ -31,7 +31,7 @@ export class PhaserFieldCameraController implements FieldCameraController {
     scene.events.once('shutdown', this.onShutdown);
   }
 
-  followPlayer(target: Phaser.GameObjects.Components.Transform): void {
+  followPlayer(target: Readonly<CameraPoint>): void {
     if (this.destroyed) return;
     this.player = target;
     this.cancelTask();
@@ -135,7 +135,7 @@ export class PhaserFieldCameraController implements FieldCameraController {
 
 export function attachFieldCamera(
   scene: Phaser.Scene,
-  player: Phaser.GameObjects.Components.Transform,
+  player: Readonly<CameraPoint>,
   map: Pick<Phaser.Tilemaps.Tilemap, 'widthInPixels' | 'heightInPixels'>,
 ): FieldCameraController {
   const controller = new PhaserFieldCameraController(scene, () => ({

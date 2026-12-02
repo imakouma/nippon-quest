@@ -18,6 +18,8 @@ import { presentPlayerMotion } from './playerMotionPresenter';
 
 /** Scene の Phaser オブジェクトと純粋な移動ランタイムだけを接続する。 */
 export class PlayerLocomotionController {
+  /** Foot position before sprite-only animation offsets. */
+  readonly cameraTarget = { x: 0, y: 0 };
   private state: LocomotionState;
   private logicalTile: TilePoint;
 
@@ -85,6 +87,8 @@ export class PlayerLocomotionController {
           )
         : this.elevationAtTile(this.logicalTile.x, this.logicalTile.y);
     const anchorY = projectedWorldY(tileY * this.tileSize + this.tileSize / 2, elevation);
+    this.cameraTarget.x = anchorX;
+    this.cameraTarget.y = anchorY;
     presentPlayerMotion({
       sprite: this.sprite,
       shadow: this.shadow,
