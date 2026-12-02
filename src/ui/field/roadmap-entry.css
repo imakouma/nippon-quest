@@ -57,14 +57,14 @@
   --spine-w: 16px;
   --book-depth: 6px;
   --front-offset: 0px;
-  --shelf-inset: 14px;
+  --shelf-inset: -54px;
   --stack-alignment: center;
   position: relative;
   isolation: isolate;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--row-gap) 15px;
-  width: 624px;
+  width: 720px;
   padding: 0 12px 7px;
 }
 .nq-learning-books:has(.nq-learning-stacked-spine) {
