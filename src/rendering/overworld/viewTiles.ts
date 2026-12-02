@@ -269,8 +269,8 @@ function drawView(px: (n: number) => Px): void {
       }
   }
   // 名所エリアの さかいの 山なみ：くらい 岩の 山に 雪。マスの はばいっぱいで すきま なく ならぶ（歩ける 茶色の 山と 見わけ）
-  ridge(px(VIEW.RIDGE), 8, 1);
-  ridge(px(VIEW.RIDGE2), 6, 2);
+  drawRidge(px(VIEW.RIDGE), 0);
+  drawRidge(px(VIEW.RIDGE2), 1);
   // 県境の石垣：門の正面以外を切れ目なく塞ぐ。
   {
     const p = px(VIEW.PREFECTURE_BORDER);
@@ -340,17 +340,41 @@ function drawView(px: (n: number) => Px): void {
   }
 }
 
-/** さかいの 岩山：すそが マスいっぱい、上は 雪。左が 日なた（gray）、右が かげ（night） */
-function ridge(p: Px, apexX: number, apexY: number): void {
-  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) p(x, y, NQ.slate);
-  for (let y = apexY; y < 16; y++) {
-    const t = (y - apexY) / (15 - apexY);
-    const left = Math.round(apexX - t * (apexX + 1));
-    const right = Math.round(apexX + t * (16 - apexX));
-    for (let x = Math.max(0, left); x <= Math.min(15, right); x++) {
-      let col: string = x <= apexX ? NQ.gray : NQ.night;
-      if (y <= apexY + 3) col = x <= apexX ? NQ.white : NQ.cloud;
-      p(x, y, col);
+/** 境界の雪山。幅広い雪の頂と手前に張り出す岩壁。 */
+export function drawRidge(p: Px, variant: 0 | 1, includeGrass = true): void {
+  const pixels = [
+    '................',
+    '................',
+    '................',
+    '.....WWWC.......',
+    '...WWWWCCd......',
+    '...WWCCddds.....',
+    '..WLCdddsdds....',
+    '..LLLlldsddds...',
+    '..LLLLllsddds...',
+    '..LLLlllsdddds..',
+    '.LLLllllssddds..',
+    '.sLLllLLlsddddg.',
+    '.slllLLLsddddgg.',
+    '..ssllLLlssddgg.',
+    '...ssslllssddgg.',
+    '......sssss.gg..',
+  ];
+  const colors: Record<string, string> = {
+    W: NQ.white,
+    C: NQ.cloud,
+    L: NQ.silver,
+    l: NQ.gray,
+    s: NQ.slate,
+    d: NQ.night,
+    g: NQ.green,
+  };
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 16; x++) {
+      const row = pixels[y - variant];
+      const color = colors[row?.[x + variant] ?? '.'];
+      if (color) p(x, y, color);
+      else if (includeGrass) p(x, y, grassAt(x, y, variant));
     }
   }
 }
