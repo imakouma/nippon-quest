@@ -114,7 +114,7 @@ export function menuTabs(mistakeCount: number): {
     { key: 'monsters', label: t('field.dexGroup'), icon: 'boss' },
     { key: 'party', label: t('field.bagTitle'), icon: 'cmd-item' },
     { key: 'skills', label: t('field.skillMenu'), icon: 'star' },
-    { key: 'settings', label: t('field.settingsMenu'), icon: 'star' },
+    { key: 'specialties', label: t('field.tabSpecialties'), icon: 'star' },
   ];
 }
 
@@ -343,7 +343,6 @@ export function buildMenuView(input: MenuViewInput): MenuView {
   if (tab === 'specialties') {
     const specialties = specialtyCatalog(content, game, input.revealAll);
     const treasure = specialtyTreasureBonus(game, content.areas, content.items);
-    const percent = (rate: number) => Math.round(rate * 1000) / 10;
     const entries = specialties.map(({ area, motif, itemId, item, known }): MenuEntry => {
       const progress = treasure.byArea.get(area.id);
       return {
@@ -379,11 +378,6 @@ export function buildMenuView(input: MenuViewInput): MenuView {
     const local = entries.filter((entry) => entry.group === currentArea);
     return {
       entries: [...local, ...entries.filter((entry) => entry.group !== currentArea)],
-      summary: t('field.specialtyBonusSummary', {
-        p: percent(treasure.rate),
-        n: treasure.found,
-        total: treasure.total,
-      }),
       empty: t('field.dexEmpty'),
     };
   }

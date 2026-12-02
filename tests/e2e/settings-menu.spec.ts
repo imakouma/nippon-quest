@@ -30,10 +30,13 @@ test('カードで変更した音量と移動操作の設定が保存される',
     await expect(page.locator('.nq-menu-card.nq-focus')).toHaveCount(1);
     await page.keyboard.press('ArrowDown');
     await expect(cards.nth(3)).toBeFocused();
-    await page
-      .getByRole('dialog', { name: 'メニュー' })
-      .getByRole('button', { name: /せってい/ })
-      .click();
+    const footer = page.locator('.nq-menu-footer');
+    const gear = footer.getByRole('button', { name: 'せってい', exact: true });
+    await expect(gear).toHaveText('⚙');
+    const parent = await footer.getByRole('button', { name: /ほごしゃ/ }).boundingBox();
+    const settingsButton = await gear.boundingBox();
+    expect(settingsButton!.x).toBeGreaterThanOrEqual(parent!.x + parent!.width);
+    await gear.click();
     await expect(page.getByRole('dialog', { name: 'せってい' })).toBeVisible();
   };
   await openSettings();

@@ -58,15 +58,15 @@ const FALLBACK_ICONS: Partial<Record<MenuHomeKey, readonly Shape[]>> = {
   ],
 };
 
-export function MenuCategoryIcon({ name }: { name: MenuHomeKey | 'save' | 'parent' }) {
-  const src = DRAWER_ICONS[name];
-  if (src) return <img class="nq-menu-category-icon" src={src} width={32} height={32} alt="" />;
+export function MenuCategoryIcon({ name }: { name: MenuHomeKey | 'save' | 'parent' | 'settings' }) {
   if (name === 'settings')
     return (
       <span class="nq-menu-category-icon nq-settings-gear" aria-hidden="true">
         ⚙
       </span>
     );
+  const src = DRAWER_ICONS[name];
+  if (src) return <img class="nq-menu-category-icon" src={src} width={32} height={32} alt="" />;
   if (name === 'save' || name === 'parent') return null;
 
   return (
