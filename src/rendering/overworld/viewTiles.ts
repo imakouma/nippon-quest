@@ -269,8 +269,8 @@ function drawView(px: (n: number) => Px): void {
       }
   }
   // 名所エリアの さかいの 山なみ：くらい 岩の 山に 雪。マスの はばいっぱいで すきま なく ならぶ（歩ける 茶色の 山と 見わけ）
-  ridge(px(VIEW.RIDGE), 0);
-  ridge(px(VIEW.RIDGE2), 1);
+  drawRidge(px(VIEW.RIDGE), 0);
+  drawRidge(px(VIEW.RIDGE2), 1);
   // 県境の石垣：門の正面以外を切れ目なく塞ぐ。
   {
     const p = px(VIEW.PREFECTURE_BORDER);
@@ -341,7 +341,7 @@ function drawView(px: (n: number) => Px): void {
 }
 
 /** 境界の雪山。奥の峰を、手前へ張り出す岩の尾根に重ねる。 */
-function ridge(p: Px, variant: 0 | 1): void {
+export function drawRidge(p: Px, variant: 0 | 1, includeGrass = true): void {
   const pixels = [
     '................',
     '.......W........',
@@ -374,7 +374,8 @@ function ridge(p: Px, variant: 0 | 1): void {
     for (let x = 0; x < 16; x++) {
       const row = pixels[y - variant];
       const color = colors[row?.[x + variant] ?? '.'];
-      p(x, y, color ?? grassAt(x, y, variant));
+      if (color) p(x, y, color);
+      else if (includeGrass) p(x, y, grassAt(x, y, variant));
     }
   }
 }
