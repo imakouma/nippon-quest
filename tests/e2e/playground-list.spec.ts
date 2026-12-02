@@ -39,6 +39,37 @@ test('単元の直下に問題を表示し、検索時だけ検索結果欄を�
   await expect(page.locator('.pg-results .pg-question-row')).toHaveCount(1);
 });
 
+test('選んだ単元はほかの問題ファイルを待たずに開ける', async ({ page }) => {
+  const unitId = 'kokugo.g2.bun-no-kimari';
+  const files = catalog.subjects
+    .flatMap((subject) => subject.grades.flatMap((grade) => grade.units))
+    .find((unit) => unit.unit === unitId)!
+    .sets.map((set) => `/content/${set.file}`);
+  let release!: () => void;
+  const otherFiles = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/content/questions/**', async (route) => {
+    if (!files.includes(new URL(route.request().url()).pathname)) await otherFiles;
+    await route.continue();
+  });
+
+  try {
+    await page.goto('/playground.html');
+    await page.locator('details[data-subject="kokugo"] > summary').click();
+    await page.locator('details[data-subject="kokugo"] details[data-grade="2"] > summary').click();
+    const unit = page.locator(`button[data-unit="${unitId}"]`);
+    await unit.click();
+    const rows = unit.locator('../..').locator('.pg-question-row');
+    await expect(rows).toHaveCount(4);
+    await rows.first().click();
+    await expect(page.locator('.nq-q-choice').first()).toBeVisible();
+  } finally {
+    release();
+    await page.unrouteAll({ behavior: 'wait' });
+  }
+});
+
 test('Playground は翻訳辞書の読込前に欠落警告を出さない', async ({ page }) => {
   const warnings: string[] = [];
   page.on('console', (message) => {
