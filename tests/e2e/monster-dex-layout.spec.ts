@@ -25,8 +25,8 @@ for (const tab of ['マナビモノ', 'おたから']) {
       .getByRole('button', { name: tab === 'マナビモノ' ? 'ずかん' : 'おたから', exact: true })
       .click();
     if (tab === 'おたから') {
-      const areas = page.getByRole('combobox', { name: 'おたからの けん' });
-      await areas.selectOption('aomori');
+      const navigation = page.getByRole('navigation', { name: 'おたからの ページ' });
+      await expect(page.locator('.nq-dex-region-select')).toHaveCount(0);
       const treasure = page.locator('.nq-treasure-dex');
       await expect(treasure.locator('.nq-treasure-heading')).toContainText('25％');
       await expect(treasure.locator('.nq-treasure-crest img')).toHaveJSProperty('complete', true);
@@ -40,9 +40,12 @@ for (const tab of ['マナビモノ', 'おたから']) {
         .first()
         .click();
       await expect(treasure.locator('.nq-treasure-detail')).toContainText('まだ みつけていない');
-      await areas.selectOption('iwate');
+      await navigation.getByRole('button', { name: /つぎ/ }).click();
+      await expect(treasure.locator('.nq-treasure-heading')).toContainText('ぬくもり');
+      await expect(page.locator('.nq-treasure-page')).toHaveAttribute('data-direction', '1');
       await expect(treasure).toContainText('0％');
-      await areas.selectOption('aomori');
+      await navigation.getByRole('button', { name: /まえ/ }).click();
+      await expect(page.locator('.nq-treasure-page')).toHaveAttribute('data-direction', '-1');
       await expect(treasure.locator('.nq-treasure-effect')).toContainText('1.25');
       const clipped = await treasure
         .locator('.nq-treasure-effect')

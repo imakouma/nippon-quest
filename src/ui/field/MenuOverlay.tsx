@@ -25,7 +25,7 @@ import { MenuPartyHp } from './MenuPartyHp';
 import { MenuCategoryIcon } from './MenuCategoryIcon';
 import { MenuListRow, type MenuPick } from './MenuListRow';
 import { RoadmapView } from './RoadmapView';
-import { TreasureDex } from './TreasureDex';
+import { TreasurePager, TreasureDex } from './TreasureDex';
 import { RoadmapAtlas } from './RoadmapAtlas';
 import { RoadmapEntry, RoadmapEntryTitle } from './RoadmapEntry';
 import { availableRoadmapSubjects } from '../../core/learning/subjectUnlocks';
@@ -125,7 +125,7 @@ export function MenuOverlay({
   const activeGroup = groups.some(([id]) => id === dexGroup)
     ? dexGroup
     : isTreasure
-      ? (groups[0]?.[0] ?? '')
+      ? (entries.find((entry) => entry.treasureSet?.currentArea)?.group ?? groups[0]?.[0] ?? '')
       : '';
   const visibleEntries = activeGroup ? entries.filter((entry) => entry.group === activeGroup) : entries;
   const visibleIndexes = visibleEntries.map((entry) => entries.indexOf(entry));
@@ -144,7 +144,11 @@ export function MenuOverlay({
 
   // 一覧を矢印で動かした時も、見た目の選択と実際のフォーカスを一致させる。
   useEffect(() => {
-    if (home || tab === 'roadmap' || document.activeElement?.closest('.nq-dex-region, .nq-dex-region-select'))
+    if (
+      home ||
+      tab === 'roadmap' ||
+      document.activeElement?.closest('.nq-dex-region, .nq-treasure-navigation')
+    )
       return;
     dialogRef.current
       ?.querySelector<HTMLButtonElement>('[data-menu-entry].nq-focus')
@@ -513,22 +517,19 @@ export function MenuOverlay({
           />
         ) : (
           <>
-            {isDex && (
-              <DexToolbar
-                isTreasure={isTreasure}
-                groups={groups}
-                activeGroup={activeGroup}
-                onSelectArea={selectDexGroup}
-              />
+            {isDex && !isTreasure && (
+              <DexToolbar groups={groups} activeGroup={activeGroup} onSelectArea={selectDexGroup} />
             )}
             {isTreasure ? (
-              <TreasureDex
-                entries={visibleEntries}
-                selected={visibleSel}
-                onSelect={(index) => activateDex(visibleIndexes[index] ?? sel)}
-                listRef={listRef}
-                empty={empty}
-              />
+              <TreasurePager areas={groups} area={activeGroup} onChange={selectDexGroup}>
+                <TreasureDex
+                  entries={visibleEntries}
+                  selected={visibleSel}
+                  onSelect={(index) => activateDex(visibleIndexes[index] ?? sel)}
+                  listRef={listRef}
+                  empty={empty}
+                />
+              </TreasurePager>
             ) : (
               <div class={`nq-menu-body ${isDex ? 'nq-dex-body' : isMistakes ? 'nq-mistake-menu' : ''}`}>
                 <div class="nq-wmap-left">

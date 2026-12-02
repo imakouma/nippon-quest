@@ -12,21 +12,71 @@
   min-height: 48px;
 }
 
-/* タブと県選択をゲームメニューのヘッダーと同じ行に収める。 */
-.nq-treasure-window .nq-dex-toolbar {
+.nq-treasure-navigation {
   position: absolute;
   top: 13px;
-  inset-inline: 230px 166px;
-  height: 44px;
+  right: 168px;
+  display: flex;
+  gap: 8px;
+}
+
+.nq-treasure-navigation button {
+  width: 44px;
+  min-height: 44px;
+  padding-inline: 0;
+}
+
+.nq-treasure-navigation button[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.nq-treasure-viewport,
+.nq-treasure-page {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.nq-treasure-viewport {
+  overflow: hidden;
+}
+
+.nq-treasure-page[data-direction='1'] {
+  --nq-treasure-slide-from: 18%;
+}
+
+.nq-treasure-page[data-direction='-1'] {
+  --nq-treasure-slide-from: -18%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nq-treasure-page[data-direction] {
+    animation: nq-treasure-slide 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes nq-treasure-slide {
+  from {
+    transform: translateX(var(--nq-treasure-slide-from));
+    opacity: 0.45;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.nq-treasure-set,
+.nq-treasure-detail {
+  touch-action: pan-y;
 }
 
 .nq-treasure-window .nq-menu-title,
 .nq-treasure-window .nq-menu-section-title {
   color: #3d583f;
-}
-
-.nq-treasure-window .nq-dex-region-select {
-  font-size: 16px;
 }
 
 .nq-treasure-dex {

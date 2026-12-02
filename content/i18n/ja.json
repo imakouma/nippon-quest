@@ -2433,7 +2433,9 @@
     "tabSpecialties": "お宝[たから]",
     "treasureFound": "発見[はっけん]ずみ",
     "treasureMissing": "未発見[みはっけん]",
-    "treasureArea": "おたからの けん",
+    "treasurePages": "おたからの ページ",
+    "treasureNext": "次[つぎ]の 県[けん]",
+    "treasurePrevious": "前[まえ]の 県[けん]",
     "treasureSetName": "{area}の おたから",
     "treasureSetNames": {
       "aomori": "青森[あおもり]の 実[みの]り",
