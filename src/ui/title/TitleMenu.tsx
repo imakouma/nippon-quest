@@ -63,29 +63,29 @@ export function TitleMenu({
     if (firstEnabled >= 0) setCursor(firstEnabled);
   }, [cursor, items]);
 
-  const live = useRef({ cursor, choose });
-  live.current = { cursor, choose };
+  const live = useRef({ cursor, choose, items });
+  live.current = { cursor, choose, items };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLElement && e.target.closest('.nq-title-google')) return;
+      const { cursor, choose, items } = live.current;
       const k = e.key;
       if (k === 'ArrowUp' || k === 'ArrowDown') {
         const direction = k === 'ArrowUp' ? -1 : 1;
-        let next = live.current.cursor + direction;
+        let next = cursor + direction;
         while (next >= 0 && next < items.length && items[next]?.disabled) next += direction;
-        if (next < 0 || next >= items.length) next = live.current.cursor;
-        if (next !== live.current.cursor) {
+        if (next < 0 || next >= items.length) next = cursor;
+        if (next !== cursor) {
           playSfx('move');
           setCursor(next);
         }
-      } else if (k === 'Enter' || k === ' ' || k === 'z' || k === 'Z')
-        live.current.choose(live.current.cursor);
+      } else if (k === 'Enter' || k === ' ' || k === 'z' || k === 'Z') choose(cursor);
       else return;
       e.preventDefault();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [items.length]);
+  }, []);
 
   useEffect(() => {
     const focusCursor = () => {
