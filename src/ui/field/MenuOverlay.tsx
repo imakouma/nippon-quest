@@ -208,16 +208,12 @@ export function MenuOverlay({
     }
     onAct(e.key);
   };
-  const tabIdx = tabs.findIndex((x) => x.key === (tab === 'specialties' ? 'monsters' : tab));
+  const tabIdx = tabs.findIndex((x) => x.key === tab);
   const openTab = (index: number) => {
     const next = tabs[index];
     if (!next) return;
     playSfx('select');
     setHomeSel(index);
-    if (next.key === 'settings') {
-      onSettings();
-      return;
-    }
     if (next.key === 'skills') {
       onSkills?.();
       return;
@@ -468,6 +464,14 @@ export function MenuOverlay({
               <button type="button" class="nq-opt nq-parent-open" onClick={onParent}>
                 <MenuCategoryIcon name="parent" /> {t('menu.parent')}
               </button>
+              <button
+                type="button"
+                class="nq-opt nq-menu-settings"
+                aria-label={displayText(t('field.settingsMenu'))}
+                onClick={onSettings}
+              >
+                <MenuCategoryIcon name="settings" />
+              </button>
             </div>
           </>
         ) : atlasProgress && !atlasSubject && !focusKey && !developerMode ? (
@@ -504,7 +508,6 @@ export function MenuOverlay({
                 isTreasure={isTreasure}
                 groups={groups}
                 activeGroup={activeGroup}
-                onTab={onTab}
                 onSelectArea={selectDexGroup}
               />
             )}

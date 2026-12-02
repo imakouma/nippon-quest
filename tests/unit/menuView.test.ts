@@ -51,14 +51,14 @@ describe('フィールドメニューの表示モデル', () => {
     expect(menuTabs(0).map((entry) => entry.key)).not.toContain('look');
   });
 
-  it('技の項目は持ち物とは別の5番目に表示する', () => {
+  it('技とおたからはメニューの5番目と6番目に表示する', () => {
     expect(menuTabs(0).map((entry) => entry.key)).toEqual([
       'roadmap',
       'mistakes',
       'monsters',
       'party',
       'skills',
-      'settings',
+      'specialties',
     ]);
   });
 
