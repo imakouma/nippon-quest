@@ -131,6 +131,7 @@ import {
 } from './overworld/mapModels';
 import { buildRuntimeRoadmapViewModel } from './overworld/roadmap';
 import { runRoadmapPractice } from './overworld/roadmapPractice';
+import { menuParty } from './overworld/menuParty';
 import { adjacencyBonusText, buildMenuView, menuTabs, motifKindLabelKey } from './overworld/menuEntries';
 import { missionRows, shopRows, smithRows } from './overworld/townMenuViews';
 import { presentTownMenu, type TownMenuAction, type TownMenuViewFactory } from './overworld/townMenuFlow';
@@ -2682,6 +2683,7 @@ export class OverworldScene extends Phaser.Scene {
           tab,
           tabs: menuTabs(this.gs()?.learning.mistakes.length ?? 0),
           entries: view.entries,
+          party: menuParty(this.gs(), c, () => this.heroFrameUrl()),
           roadmapView,
           developerMode: this.devAll(),
           summary: view.summary,

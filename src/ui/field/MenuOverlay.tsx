@@ -4,7 +4,14 @@
  * 操作：矢印で選択 / Z・Enter 決定 / X・Esc ひとつ戻る。
  */
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
-import type { MenuEntry, MenuHomeKey, MenuTab, RoadmapNode, RoadmapViewModel } from '../../shared/menuModel';
+import type {
+  MenuEntry,
+  MenuHomeKey,
+  MenuPartyMember,
+  MenuTab,
+  RoadmapNode,
+  RoadmapViewModel,
+} from '../../shared/menuModel';
 import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
 import { RubyLabel } from '../RubyLabel';
@@ -13,6 +20,7 @@ import { playSfx } from '../sfx';
 import { useModalFocus } from '../useModalFocus';
 import { DexRegionPicker } from './DexRegionPicker';
 import { DexTravelRecord } from './DexTravelRecord';
+import { MenuPartyHp } from './MenuPartyHp';
 import { MenuCategoryIcon } from './MenuCategoryIcon';
 import { MenuListRow, type MenuPick } from './MenuListRow';
 import { RoadmapView } from './RoadmapView';
@@ -29,6 +37,7 @@ export interface MenuOverlayProps {
   /** group があると、その なかまの さいしょの タブの 前に 小さな 見出し（「ずかん」）を出す */
   tabs: { key: MenuHomeKey; label: string; icon: string; count?: string; group?: string }[];
   entries: MenuEntry[];
+  party?: readonly MenuPartyMember[];
   roadmap?: RoadmapNode[];
   /** 統合済みの純粋な表示モデル。Scene接続後はroadmap配列よりこちらを優先する。 */
   roadmapView?: RoadmapViewModel;
@@ -55,6 +64,7 @@ export function MenuOverlay({
   tab,
   tabs,
   entries,
+  party = [],
   roadmap = [],
   roadmapView,
   developerMode = false,
@@ -411,6 +421,7 @@ export function MenuOverlay({
         )}
         {home ? (
           <>
+            <MenuPartyHp members={party} />
             <div class="nq-menu-home" role="group" aria-label={t('field.menu')}>
               {tabs.map((x, index) => (
                 <button

@@ -105,3 +105,11 @@ export interface MenuEntry {
   blurb?: string;
   action?: { label: string; ok: boolean } | null;
 }
+
+export interface MenuPartyMember {
+  id: string;
+  name: string;
+  art?: string;
+  hp: number;
+  maxHp: number;
+}
