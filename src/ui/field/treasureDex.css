@@ -202,3 +202,12 @@
   font-size: 13px;
   text-align: center;
 }
+
+.nq-treasure-detail h3 {
+  font-size: 22px;
+}
+
+.nq-treasure-detail p {
+  font-size: 16px;
+  line-height: 1.3;
+}

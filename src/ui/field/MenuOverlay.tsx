@@ -18,7 +18,7 @@ import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
 import { playSfx } from '../sfx';
 import { useModalFocus } from '../useModalFocus';
-import { DexRegionPicker } from './DexRegionPicker';
+import { DexToolbar } from './DexToolbar';
 import { DexTravelRecord } from './DexTravelRecord';
 import { MenuPartyHp } from './MenuPartyHp';
 import { MenuCategoryIcon } from './MenuCategoryIcon';
@@ -500,44 +500,13 @@ export function MenuOverlay({
         ) : (
           <>
             {isDex && (
-              <div class="nq-dex-toolbar">
-                <div class="nq-menu-subtabs" role="group" aria-label={t('field.dexGroup')}>
-                  <button
-                    type="button"
-                    class={`nq-opt ${tab === 'monsters' ? 'nq-focus' : ''}`}
-                    aria-pressed={tab === 'monsters'}
-                    onClick={() => onTab('monsters')}
-                  >
-                    {t('field.tabMonsters')}
-                  </button>
-                  <button
-                    type="button"
-                    class={`nq-opt ${tab === 'specialties' ? 'nq-focus' : ''}`}
-                    aria-label={displayText(t('field.tabSpecialties'))}
-                    aria-pressed={tab === 'specialties'}
-                    onClick={() => onTab('specialties')}
-                  >
-                    <RubyLabel text={t('field.tabSpecialties')} />
-                  </button>
-                </div>
-                {groups.length > 0 &&
-                  (isTreasure ? (
-                    <select
-                      class="nq-dex-region-select"
-                      aria-label={displayText(t('field.treasureArea'))}
-                      value={activeGroup}
-                      onChange={(event) => selectDexGroup(event.currentTarget.value)}
-                    >
-                      {groups.map(([id, label]) => (
-                        <option key={id} value={id}>
-                          {displayText(label)}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    <DexRegionPicker groups={groups} value={activeGroup} onSelect={selectDexGroup} />
-                  ))}
-              </div>
+              <DexToolbar
+                isTreasure={isTreasure}
+                groups={groups}
+                activeGroup={activeGroup}
+                onTab={onTab}
+                onSelectArea={selectDexGroup}
+              />
             )}
             {isTreasure ? (
               <TreasureDex
