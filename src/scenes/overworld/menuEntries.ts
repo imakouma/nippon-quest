@@ -4,7 +4,7 @@ import type { ContentIndex } from '../../core/content/loader';
 import type { Item, Monster, Motif } from '../../core/content/schemas';
 import { canUse, EQUIP_SLOTS, equipSetProgress, isEquip } from '../../core/progression/inventory';
 import { monsterSize } from '../../core/progression/bag';
-import { specialtyTreasureBonus } from '../../core/progression/specialty';
+import { SPECIALTY_AREA_BONUS_RATE, specialtyTreasureBonus } from '../../core/progression/specialty';
 import type { GameState } from '../../core/state/schema';
 import type { QuestionBank } from '../../questions/engine';
 import type { MenuEntry, MenuHomeKey, MenuTab } from '../../shared/menuModel';
@@ -355,20 +355,25 @@ export function buildMenuView(input: MenuViewInput): MenuView {
         getIcon: item ? () => itemIconUrl(item) : undefined,
         known,
         right: t('field.dexNo', { n: String(index + 1).padStart(3, '0') }),
-        detailIndex: `${index + 1}/${specialties.length}`,
+        tag: t(known ? 'field.treasureFound' : 'field.treasureMissing'),
+        treasureProgress: {
+          found: areaTreasure.found,
+          total: areaTreasure.total,
+          label: t('field.specialtyAreaBonus', {
+            area: area.name,
+            n: areaTreasure.found,
+            total: areaTreasure.total,
+            p: percent(areaTreasure.rate),
+            max: percent(SPECIALTY_AREA_BONUS_RATE),
+          }),
+        },
         sub: t(motifKindLabelKey(motif.kind)),
         lines: known
           ? [
-              t('field.dexFrom', { area: area.name }),
-              t('field.specialtyAreaBonus', {
-                n: areaTreasure.found,
-                total: areaTreasure.total,
-                p: percent(areaTreasure.rate),
-              }),
               ...(item?.use?.heal ? [t('field.bagHeal', { n: item.use.heal })] : []),
               t('field.townHave', { n: game.inventory[itemId] ?? 0 }),
             ]
-          : [t('field.dexFrom', { area: area.name }), t('field.dexNotFound')],
+          : [t('field.dexNotFound')],
         blurb: known ? motif.blurb : undefined,
         action: null,
       };

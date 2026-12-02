@@ -500,10 +500,11 @@ export function MenuOverlay({
                   <button
                     type="button"
                     class={`nq-opt ${tab === 'specialties' ? 'nq-focus' : ''}`}
+                    aria-label={displayText(t('field.tabSpecialties'))}
                     aria-pressed={tab === 'specialties'}
                     onClick={() => onTab('specialties')}
                   >
-                    {t('field.tabSpecialties')}
+                    <RubyLabel text={t('field.tabSpecialties')} />
                   </button>
                 </div>
                 {groups.length > 0 && (
@@ -511,7 +512,9 @@ export function MenuOverlay({
                 )}
               </div>
             )}
-            <div class={`nq-menu-body ${isDex ? 'nq-dex-body' : isMistakes ? 'nq-mistake-menu' : ''}`}>
+            <div
+              class={`nq-menu-body ${isDex ? 'nq-dex-body' : isMistakes ? 'nq-mistake-menu' : ''} ${tab === 'specialties' ? 'nq-treasure-dex' : ''}`}
+            >
               <div class="nq-wmap-left">
                 {summary && <RubyLabel text={summary} class="nq-menu-summary" as="p" />}
                 {entries.length ? (
@@ -583,6 +586,16 @@ export function MenuOverlay({
                             {e.sub && <RubyLabel text={e.sub} class="nq-party-sub" />}
                           </div>
                         </div>
+                        {e.treasureProgress && (
+                          <div class="nq-treasure-progress">
+                            <RubyLabel text={e.treasureProgress.label} />
+                            <progress
+                              aria-label={displayText(e.treasureProgress.label)}
+                              value={e.treasureProgress.found}
+                              max={e.treasureProgress.total}
+                            />
+                          </div>
+                        )}
                         <ul class="nq-town-lines">
                           {e.lines.map((l, i) => (
                             <li key={i}>

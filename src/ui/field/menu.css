@@ -2389,3 +2389,31 @@
   color: #c2c9da;
   font-size: 14px;
 }
+
+.nq-treasure-dex .nq-menu-summary {
+  padding: 4px 10px;
+  background: #312837;
+  border-inline-start: 3px solid #efbc62;
+  color: #ffe4ac;
+}
+
+.nq-treasure-dex .nq-dex-numbered .nq-opt:not(.nq-menu-unknown, .nq-focus) {
+  border-color: #b49359;
+  background: #352c33;
+}
+
+.nq-treasure-progress {
+  display: grid;
+  font-size: 16px;
+  line-height: 22px;
+  gap: 3px;
+  padding: 4px 6px;
+  background: #312837;
+  color: #ffe4ac;
+}
+
+.nq-treasure-progress progress {
+  width: 100%;
+  height: 8px;
+  accent-color: #efbc62;
+}

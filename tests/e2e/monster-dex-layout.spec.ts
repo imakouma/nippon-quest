@@ -3,7 +3,7 @@ import type { GameState } from '../../src/core/state/schema';
 import { chooseStoryCompanion } from '../../src/core/progression/storyCompanion';
 import { completeNewGameSetup } from './newGame';
 
-for (const tab of ['マナビモノ', 'とくさん']) {
+for (const tab of ['マナビモノ', 'おたから']) {
   test(`${tab}図鑑は右に記録を表示し、閉じると6列に戻る`, async ({ page }, info) => {
     test.setTimeout(120_000);
     await page.goto('/?resetSaves=1');
@@ -58,6 +58,8 @@ for (const tab of ['マナビモノ', 'とくさん']) {
       await expect(memo.locator('p')).toHaveText('？');
       await forms.first().click();
     } else {
+      await expect(page.locator('.nq-menu-summary')).toContainText(/お(?:宝|たから)パワー/);
+      await expect(detail.getByRole('progressbar')).toHaveAttribute('value', '1');
       const headingBox = await detail.locator('.nq-party-head').boundingBox();
       const linesBox = await detail.locator('.nq-town-lines').boundingBox();
       expect(linesBox!.y).toBeGreaterThanOrEqual(headingBox!.y + headingBox!.height - 1);
