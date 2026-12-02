@@ -1,4 +1,6 @@
 .nq-wmap-box.nq-treasure-window {
+  position: relative;
+  gap: 6px;
   width: 936px;
   height: 520px;
   background: #d9c49b;
@@ -7,7 +9,30 @@
 }
 
 .nq-treasure-window .nq-menu-head {
-  min-height: 40px;
+  min-height: 48px;
+}
+
+/* タブと県選択をゲームメニューのヘッダーと同じ行に収める。 */
+.nq-treasure-window .nq-dex-toolbar {
+  position: absolute;
+  top: 13px;
+  inset-inline: 230px 166px;
+  height: 44px;
+}
+
+.nq-treasure-window .nq-menu-title,
+.nq-treasure-window .nq-menu-section-title {
+  color: #3d583f;
+}
+
+.nq-treasure-window .nq-menu-subtabs .nq-opt {
+  min-height: 44px;
+  padding-inline: 10px;
+  white-space: nowrap;
+}
+
+.nq-treasure-window .nq-dex-region-select {
+  font-size: 16px;
 }
 
 .nq-treasure-dex {
@@ -65,9 +90,9 @@
 .nq-treasure-effect {
   grid-area: 3 / 1;
   z-index: 1;
-  display: grid;
-  place-items: center;
   margin: 0;
+  line-height: 30px;
+  font-size: 18px;
   background: rgb(220 226 195 / 65%);
   color: #253520;
   font-weight: 700;
@@ -94,7 +119,7 @@
   margin-inline-end: auto;
 }
 
-.nq-treasure-list button {
+.nq-treasure-window .nq-treasure-list button {
   display: grid;
   grid-template-rows: 64px 1fr;
   place-items: center;
@@ -107,17 +132,22 @@
   font: inherit;
   font-size: 14px;
   line-height: 1.1;
+  padding: 2px 4px;
   cursor: pointer;
 }
 
-.nq-treasure-list button[aria-pressed='true'] {
+.nq-treasure-window .nq-treasure-list button[aria-pressed='true'] {
   border-color: #714d28;
   background: #f8ebce;
 }
 
-.nq-treasure-list button:focus-visible {
+.nq-treasure-window .nq-treasure-list button:focus-visible {
   outline: 2px solid #496244;
   outline-offset: -3px;
+}
+
+.nq-treasure-list button > span:last-child {
+  font-size: 14px;
 }
 
 .nq-treasure-art {

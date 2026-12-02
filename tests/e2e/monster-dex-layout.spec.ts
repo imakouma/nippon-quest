@@ -41,6 +41,12 @@ for (const tab of ['マナビモノ', 'おたから']) {
       await expect(treasure.locator('.nq-treasure-detail')).toContainText('まだ みつけていない');
       await areas.selectOption('iwate');
       await expect(treasure).toContainText('0％');
+      await areas.selectOption('aomori');
+      await expect(treasure.locator('.nq-treasure-effect')).toContainText('1.25');
+      const clipped = await treasure
+        .locator('.nq-treasure-effect')
+        .evaluate((el) => el.scrollHeight > el.clientHeight);
+      expect(clipped).toBe(false);
       await page.screenshot({ path: info.outputPath('treasure-dex.png') });
       return;
     }
