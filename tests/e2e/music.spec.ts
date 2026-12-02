@@ -34,8 +34,8 @@ async function expectTrack(page: Page, id: string): Promise<void> {
     .toBeGreaterThanOrEqual(3);
 }
 
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
+test.beforeEach(async ({ context }) => {
+  await context.addInitScript(() => {
     window.__musicAudio = [];
     window.Audio = new Proxy(window.Audio, {
       construct(target, args: [string?]) {
@@ -109,6 +109,32 @@ test('バックグラウンドでセーブとBGMの一時停止を行い、復�
     )
     .toBeGreaterThan(position);
   await page.screenshot({ path: info.outputPath('field-resumed.png') });
+});
+
+test('フォーカスを失うか別のゲームタブを操作するとBGMを止める', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.nq-title-menu')).toBeVisible();
+  await page.mouse.click(5, 5);
+  await expectTrack(page, 'title');
+  const expectPaused = () =>
+    expect.poll(() => page.evaluate(() => window.__musicAudio.every((audio) => audio.paused))).toBe(true);
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await expectPaused();
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expectTrack(page, 'title');
+
+  const otherTab = await page.context().newPage();
+  await otherTab.goto('/');
+  await expect(otherTab.locator('.nq-title-menu')).toBeVisible();
+  await otherTab.mouse.click(5, 5);
+  await expectTrack(otherTab, 'title');
+  await expectPaused();
+  await page.bringToFront();
+  await page.mouse.click(5, 5);
+  await expectTrack(page, 'title');
+  await expect
+    .poll(() => otherTab.evaluate(() => window.__musicAudio.every((audio) => audio.paused)))
+    .toBe(true);
 });
 
 for (const interrupt of [false, true]) {

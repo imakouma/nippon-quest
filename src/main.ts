@@ -459,10 +459,33 @@ const flushVisiblePlayTime = () => {
 };
 setInterval(flushVisiblePlayTime, 60_000);
 let inBackground = false;
+let windowFocused = document.hasFocus();
+let anotherPagePlaying = false;
+const musicChannel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('nq:bgm');
+const syncMusicFocus = () => music.setSuspended(inBackground || !windowFocused || anotherPagePlaying);
+const claimMusicFocus = () => {
+  if (document.visibilityState !== 'visible' || inBackground) return;
+  windowFocused = true;
+  anotherPagePlaying = false;
+  musicChannel?.postMessage('claim');
+  syncMusicFocus();
+};
+musicChannel?.addEventListener('message', ({ data }) => {
+  if (data !== 'claim') return;
+  anotherPagePlaying = true;
+  syncMusicFocus();
+});
+window.addEventListener('blur', () => {
+  windowFocused = false;
+  syncMusicFocus();
+});
+window.addEventListener('focus', claimMusicFocus);
+window.addEventListener('pointerdown', claimMusicFocus, { capture: true });
+window.addEventListener('keydown', claimMusicFocus, { capture: true });
 const enterBackground = () => {
   if (inBackground) return;
   inBackground = true;
-  music.setSuspended(true);
+  syncMusicFocus();
   game.pause();
   flushVisiblePlayTime();
   visiblePlayStartedAt = null;
@@ -480,13 +503,16 @@ const syncPageVisibility = () => {
     inBackground = false;
     visiblePlayStartedAt = Date.now();
     game.resume();
-    music.setSuspended(false);
+    if (document.hasFocus()) claimMusicFocus();
+    else syncMusicFocus();
   }
 };
 document.addEventListener('visibilitychange', syncPageVisibility);
 window.addEventListener('pagehide', enterBackground);
 window.addEventListener('pageshow', syncPageVisibility);
 syncPageVisibility();
+if (windowFocused) claimMusicFocus();
+else syncMusicFocus();
 
 // 開発サーバーとローカル preview だけ、コンソールや E2E からゲーム内部を確認できるようにする。
 // 公開サイトでは本番ビルドかどうかにかかわらず露出させない。
