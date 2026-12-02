@@ -12,7 +12,6 @@ import {
 } from './overworld/aomoriChapter';
 import { aomoriPlaza, applyAomoriEncounter, aomoriNickname } from './overworld/aomoriPlaza';
 import {
-  aomoriFollowerId,
   aomoriTemporaryDeparture,
   aomoriRescueAt,
   preloadAomoriRescueVisuals,
