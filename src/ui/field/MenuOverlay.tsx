@@ -385,6 +385,13 @@ export function MenuOverlay({
   const pic = e?.art ?? e?.icon ?? e?.getIcon?.();
   const atlasProgress = tab === 'roadmap' ? roadmapView?.atlas : undefined;
   const showLearningEntry = !home && Boolean(atlasProgress) && !atlasBook && !focusKey && !developerMode;
+  const windowStyle = home
+    ? 'nq-menu-drawer'
+    : isTreasure
+      ? 'nq-treasure-window'
+      : showLearningEntry
+        ? 'nq-learning-entry-window'
+        : '';
   return (
     <div
       class={home ? 'nq-wmap nq-menu-drawer-layer' : 'nq-wmap'}
@@ -392,7 +399,7 @@ export function MenuOverlay({
     >
       <div
         ref={dialogRef}
-        class={`nq-win nq-wmap-box nq-menu-box${home ? ' nq-menu-drawer' : isTreasure ? ' nq-treasure-window' : ''}`}
+        class={`nq-win nq-wmap-box nq-menu-box ${windowStyle}`}
         role="dialog"
         aria-modal="true"
         aria-label={showLearningEntry ? displayText(t('field.learningEntryTitle')) : t('field.menu')}

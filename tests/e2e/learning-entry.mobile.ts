@@ -21,6 +21,10 @@ test('学習メニューの本棚から学年の地図を開ける', async ({ pa
     .getByRole('button', { name: /がくしゅう/ })
     .tap();
   const entry = page.locator('.nq-learning-entry');
+  const bookshelf = page.getByRole('dialog').filter({ has: entry });
+  await expect(bookshelf).toHaveCSS('background-image', /roadmap-wood/);
+  await expect(bookshelf).toHaveCSS('border-top-color', 'rgb(129, 87, 56)');
+  await expect(bookshelf.locator('.nq-menu-head')).toHaveCSS('background-color', 'rgb(255, 241, 207)');
   await expect(entry.locator('.nq-learning-book')).toHaveCount(6);
   await expect(entry.locator('.nq-learning-book-sansu')).toBeEnabled();
   await expect(entry.locator('.nq-learning-book-rika')).toBeDisabled();
