@@ -114,8 +114,10 @@ export function BagGrid({
           >
             {thing ? (
               <>
-                <Pic x={thing} size={2} centerVisible={thing.kind === 'hero'} />
-                {thing.key === selected.key && <span class="nq-heart nq-bag-heart">♥</span>}
+                <Pic x={thing} size={2} />
+                {thing.kind !== 'hero' && thing.key === selected.key && (
+                  <span class="nq-heart nq-bag-heart">♥</span>
+                )}
                 {thing.leader && <span class="nq-bag-lead">{t('field.partyLeader')}</span>}
                 {thing.evolve?.ok && thing.evolve.room && <span class="nq-bag-evo">★</span>}
               </>
