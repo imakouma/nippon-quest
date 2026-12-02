@@ -55,6 +55,17 @@
   touch-action: pan-y pinch-zoom;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .nq-treasure-set,
+  .nq-treasure-detail {
+    cursor: pointer;
+  }
+
+  .nq-treasure-viewport:active :is(.nq-treasure-set, .nq-treasure-detail) {
+    cursor: grabbing;
+  }
+}
+
 .nq-treasure-window .nq-menu-title,
 .nq-treasure-window .nq-menu-section-title {
   color: #3d583f;
