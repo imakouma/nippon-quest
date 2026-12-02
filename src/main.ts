@@ -280,13 +280,25 @@ function ensureContent(): Promise<ContentIndex> {
   return pending;
 }
 let bankPromise: { grade: NewGameOptions['grade']; promise: Promise<QuestionBank> } | undefined;
+function readGradeQuestions(grade: NewGameOptions['grade']) {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return bundledFetchReader(`${base}/content`, `questions-g${grade}-bundle.json`);
+}
+
+let preparedGrade:
+  { grade: NewGameOptions['grade']; read: ReturnType<typeof readGradeQuestions> } | undefined;
+game.events.on('title:prepare-start', (grade: NewGameOptions['grade']) => {
+  // The grade is final, so its bundle can load during the title transition.
+  preparedGrade = { grade, read: readGradeQuestions(grade) };
+});
+
 function ensureQuestionBank(grade: NewGameOptions['grade']): Promise<QuestionBank> {
   const loadedGrade = game.registry.get('bankGrade') as NewGameOptions['grade'] | undefined;
   if (loadedGrade === grade && game.registry.get('bank'))
     return Promise.resolve(game.registry.get('bank') as QuestionBank);
   if (bankPromise?.grade === grade) return bankPromise.promise;
-  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-  const read = bundledFetchReader(`${base}/content`, `questions-g${grade}-bundle.json`);
+  const read = preparedGrade?.grade === grade ? preparedGrade.read : readGradeQuestions(grade);
+  preparedGrade = undefined;
   const promise = (async () => {
     const [content, { QuestionBank }] = await Promise.all([
       ensureContent(),
