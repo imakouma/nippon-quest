@@ -4,6 +4,7 @@ import type { RoadmapNode } from '../../shared/menuModel';
 import { RubyLabel } from '../RubyLabel';
 import { t } from '../i18n';
 import { displayText, stripRuby } from '../ruby';
+import kokugoGradeOneCover from './roadmap-kokugo-grade-one.webp';
 
 const SUBJECTS = [
   ['kokugo', '#e76b64'],
@@ -98,10 +99,20 @@ export function RoadmapEntry({ nodes, available, onOpen, onContinue }: Props) {
                   <span>{spine}</span>
                   <span>{displayText(year(grade))}</span>
                 </span>
-                <strong>
-                  <RubyLabel text={title} />
-                </strong>
-                <span class="nq-learning-book-grade">{displayText(year(grade))}</span>
+                {subject === 'kokugo' && grade === 1 ? (
+                  <img
+                    class="nq-learning-cover-art"
+                    src={kokugoGradeOneCover}
+                    alt={`${displayText(title)} ${displayText(year(grade))}`}
+                  />
+                ) : (
+                  <>
+                    <strong>
+                      <RubyLabel text={title} />
+                    </strong>
+                    <span class="nq-learning-book-grade">{displayText(year(grade))}</span>
+                  </>
+                )}
                 <span
                   class="nq-learning-meter"
                   style={{ '--progress': `${total ? (done / total) * 100 : 0}%` }}

@@ -156,6 +156,14 @@
   );
   clip-path: polygon(0 0, calc(100% - var(--spine-w)) 0, 100% 100%, var(--spine-w) 100%);
 }
+.nq-learning-cover-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
 .nq-learning-book strong {
   font-size: 20px;
   line-height: 1.15;
