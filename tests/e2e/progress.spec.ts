@@ -70,15 +70,13 @@ test('新規ゲームから学習ロードマップを直接開き、セーブ�
   await page.locator('.nq-learning-book-sansu').click();
   const atlas = page.frameLocator('.nq-roadmap-atlas');
   await expect(atlas.getByRole('heading', { name: '学習ロードマップ' })).toBeVisible();
-  const subject = atlas.getByRole('combobox', { name: '教科' });
-  await expect(subject.getByRole('option')).toHaveText(['算数', '国語', '生活']);
+  await expect(atlas.locator('main')).toHaveAttribute('data-subject', 'sansu');
   await expect(atlas.locator('.sa-focus')).toBeVisible();
-  await subject.selectOption('sansu');
   await atlas.getByRole('button', { name: '単元の全体図' }).click();
   await atlas.locator('[data-unit="sansu.g1.legacy-math-1-1"]').click();
   await expect(atlas.getByRole('button', { name: 'この単元へ' })).toBeVisible();
   await page.setViewportSize({ width: 640, height: 540 });
-  await expect(subject).toBeVisible();
+  await expect(atlas.getByRole('combobox', { name: '教科' })).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath('learning-roadmap-normal-mode.png') });
   await atlas.getByRole('button', { name: 'もどる', exact: true }).click();
   await expect(page.locator('.nq-learning-entry')).toBeVisible();

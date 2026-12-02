@@ -10,6 +10,7 @@ interface Props {
   developerMode?: boolean;
   focusKey?: string;
   selectedSubject?: string;
+  initialGrade?: number;
   onClose: () => void;
   onUnit: (node: RoadmapNode) => void;
 }
@@ -20,6 +21,7 @@ export function RoadmapAtlas({
   developerMode,
   focusKey,
   selectedSubject,
+  initialGrade,
   onClose,
   onUnit,
 }: Props) {
@@ -80,7 +82,8 @@ export function RoadmapAtlas({
       src={
         import.meta.env.BASE_URL +
         'learning-atlas/math-atlas.html?game=1&subject=' +
-        encodeURIComponent(subject)
+        encodeURIComponent(subject) +
+        (initialGrade ? `&grade=${initialGrade}` : '')
       }
       onLoad={sendProgress}
     />

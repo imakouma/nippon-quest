@@ -2363,14 +2363,16 @@
     "tabRoadmap": "がくしゅう",
     "learningEntryTitle": "学習[がくしゅう]ロードマップ",
     "learningContinue": "前回[ぜんかい]のつづき",
-    "learningContinueAction": "つづきから",
-    "learningChooseSubject": "教科[きょうか]を えらぶ",
-    "learningSubject": "教科[きょうか]",
-    "learningGradeShort": "年[ねん]",
-    "learningUnitsProgress": "{done} / {total}単元[たんげん]",
     "learningLocked": "まだ あそべない",
-    "learningDetails": "くわしく見[み]る",
-    "learningBackToSubjects": "教科[きょうか]一覧[いちらん]にもどる",
+    "learningBookGrade": "{n}年[ねん]生[せい]",
+    "learningSpine": {
+      "kokugo": "国語",
+      "sansu": "算数",
+      "seikatsu": "生活科",
+      "rika": "理科",
+      "shakai": "社会",
+      "eigo": "英語"
+    },
     "roadmapAllSubjects": "全教科[ぜんきょうか]",
     "roadmapSubjectShort": {
       "all": "全[ぜん]",

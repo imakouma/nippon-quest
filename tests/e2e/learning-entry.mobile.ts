@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { createNewGame } from '../../src/core/state/newGame';
 import { seedFirstSaveSlot } from './newGame';
 
-test('学習メニューの本棚と学年別一覧から地図を開ける', async ({ page }, info) => {
+test('学習メニューの本棚から学年の地図を開ける', async ({ page }, info) => {
   test.setTimeout(150_000);
   const size = page.viewportSize()!;
   await page.setViewportSize({ width: size.height, height: size.width });
@@ -26,12 +26,12 @@ test('学習メニューの本棚と学年別一覧から地図を開ける', as
   await expect(entry.locator('.nq-learning-book-rika')).toBeDisabled();
   await expect(entry.locator('.nq-learning-continue')).toHaveCount(0);
   await page.screenshot({ path: info.outputPath('learning-bookshelf.png') });
-  await entry.getByRole('button', { name: /くわしく/ }).tap();
-  await expect(entry.locator('table tbody tr')).toHaveCount(6);
-  await entry.getByRole('button', { name: /もどる/ }).tap();
+  await expect(entry.getByRole('button', { name: /くわしく/ })).toHaveCount(0);
   await entry.locator('.nq-learning-book-sansu').tap();
   const atlas = page.frameLocator('.nq-roadmap-atlas');
-  await expect(atlas.getByRole('combobox', { name: '教科' })).toHaveValue('sansu');
+  await expect(atlas.locator('main')).toHaveAttribute('data-subject', 'sansu');
+  await expect(atlas.getByRole('combobox', { name: '教科' })).toHaveCount(0);
+  await expect(atlas.getByRole('combobox', { name: '技の学年' })).toHaveValue('1');
   await atlas.getByRole('button', { name: 'もどる', exact: true }).tap();
   await expect(entry.locator('.nq-learning-book-sansu')).toBeVisible();
 });

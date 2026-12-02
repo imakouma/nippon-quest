@@ -1,22 +1,28 @@
 import { useState } from 'preact/hooks';
-import { ROADMAP_SUBJECT_ORDER } from '../../core/learning/subjectUnlocks';
+import { isCompletedRoadmapProgress } from '../../core/learning/subjectUnlocks';
 import type { RoadmapNode } from '../../shared/menuModel';
-import { PixelIcon } from '../PixelIcon';
 import { RubyLabel } from '../RubyLabel';
 import { t } from '../i18n';
 import { displayText } from '../ruby';
 
-const completed = (node: RoadmapNode) => node.state === 'cleared' || node.state === 'review';
+const SUBJECTS = [
+  ['kokugo', '#e76b64'],
+  ['sansu', '#72ace7'],
+  ['seikatsu', '#417d5a'],
+  ['rika', '#8acb72'],
+  ['shakai', '#f3d365'],
+  ['eigo', '#ec97b6'],
+] as const;
 
 type Props = {
   nodes: RoadmapNode[];
   available: Set<string>;
-  onOpen: (subject: string) => void;
+  onOpen: (subject: string, grade: number) => void;
   onContinue: (unitId: string) => void;
 };
 
 export function RoadmapEntry({ nodes, available, onOpen, onContinue }: Props) {
-  const [details, setDetails] = useState(false);
+  const [selected, setSelected] = useState<Record<string, number>>({});
   const recent = nodes
     .filter(
       (node) =>
@@ -26,110 +32,96 @@ export function RoadmapEntry({ nodes, available, onOpen, onContinue }: Props) {
         node.state !== 'locked',
     )
     .sort((a, b) => (b.lastStudiedAt ?? 0) - (a.lastStudiedAt ?? 0))[0];
-  const label = (subject: string) => t(`field.roadmapSubjectLong.${subject}`);
-  const subjectNodes = (subject: string) =>
-    nodes.filter((node) => node.subject === subject && node.courseKind !== 'supplementary');
+
   return (
     <section class="nq-learning-entry" aria-label={displayText(t('field.learningEntryTitle'))}>
-      <h2>
-        <RubyLabel text={t('field.learningEntryTitle')} />
-      </h2>
+      <div class="nq-learning-books">
+        {SUBJECTS.map(([subject, color]) => {
+          const items = nodes.filter(
+            (node) => node.subject === subject && node.courseKind !== 'supplementary',
+          );
+          const grades = [...new Set(items.map((node) => node.grade))].sort((a, b) => a - b);
+          const open = available.has(subject);
+          const unlocked = grades.filter(
+            (grade) => open && items.some((node) => node.grade === grade && node.state !== 'locked'),
+          );
+          const books = unlocked.length ? unlocked : grades.slice(0, 1);
+          const selection = selected[subject];
+          const grade =
+            selection !== undefined && books.includes(selection) ? selection : (books.at(-1) ?? 1);
+          const units = items.filter((node) => node.grade === grade);
+          const done = units.filter(isCompletedRoadmapProgress).length;
+          const total = units.length;
+          const enabled = open && total > 0;
+          const title = t(`field.roadmapSubjectLong.${subject}`);
+          const spine = t(`field.learningSpine.${subject}`);
+          const year = (n: number) => t('field.learningBookGrade', { n });
+          return (
+            <div
+              key={subject}
+              class={`nq-learning-stack nq-learning-stack-${subject}`}
+              style={{ '--cover': color }}
+            >
+              <div class="nq-learning-spines">
+                {books
+                  .filter((n) => n !== grade)
+                  .map((n) => (
+                    <button
+                      type="button"
+                      key={n}
+                      class="nq-learning-stacked-spine"
+                      aria-label={`${displayText(title)} ${displayText(year(n))}`}
+                      onClick={() => setSelected((previous) => ({ ...previous, [subject]: n }))}
+                    >
+                      <span aria-hidden="true">{spine}</span>
+                      <span aria-hidden="true">{displayText(year(n))}</span>
+                    </button>
+                  ))}
+              </div>
+              <button
+                key={grade}
+                type="button"
+                class={`nq-learning-book nq-learning-book-${subject}${selection === grade ? ' nq-learning-book-lift' : ''}`}
+                disabled={!enabled}
+                onClick={() => onOpen(subject, grade)}
+              >
+                <span class="nq-learning-spine" aria-hidden="true">
+                  <span>{spine}</span>
+                  <span>{displayText(year(grade))}</span>
+                </span>
+                <strong>
+                  <RubyLabel text={title} />
+                </strong>
+                <span class="nq-learning-book-grade">{displayText(year(grade))}</span>
+                <span
+                  class="nq-learning-meter"
+                  style={{ '--progress': `${total ? (done / total) * 100 : 0}%` }}
+                >
+                  {enabled ? (
+                    <>
+                      <span class="nq-learning-meter-fill" aria-hidden="true" />
+                      <span class="nq-learning-meter-count">
+                        {done} / {total}
+                      </span>
+                    </>
+                  ) : (
+                    <RubyLabel text={t('field.learningLocked')} />
+                  )}
+                </span>
+              </button>
+            </div>
+          );
+        })}
+        {['upper', 'lower'].map((row) => (
+          <span key={row} class={`nq-learning-shelf nq-learning-shelf-${row}`} aria-hidden="true">
+            <span />
+          </span>
+        ))}
+      </div>
       {recent && (
         <button type="button" class="nq-learning-continue" onClick={() => onContinue(recent.id)}>
-          <PixelIcon name={`subj-${recent.subject}`} scale={4} />
-          <span>
-            <small>
-              <RubyLabel text={t('field.learningContinue')} />
-            </small>
-            <strong>
-              <RubyLabel text={label(recent.subject)} />・<RubyLabel text={recent.name} />
-            </strong>
-          </span>
-          <span class="nq-learning-continue-action">
-            <RubyLabel text={t('field.learningContinueAction')} /> ›
-          </span>
+          <RubyLabel text={t('field.learningContinue')} /> › <RubyLabel text={recent.name} />
         </button>
-      )}
-      {details ? (
-        <div class="nq-learning-details">
-          <table>
-            <thead>
-              <tr>
-                <th>
-                  <RubyLabel text={t('field.learningSubject')} />
-                </th>
-                {[1, 2, 3, 4, 5, 6].map((grade) => (
-                  <th key={grade}>
-                    {grade}
-                    <RubyLabel text={t('field.learningGradeShort')} />
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {ROADMAP_SUBJECT_ORDER.map((subject) => (
-                <tr key={subject}>
-                  <th>
-                    <RubyLabel text={label(subject)} />
-                  </th>
-                  {[1, 2, 3, 4, 5, 6].map((grade) => {
-                    const items = subjectNodes(subject).filter((node) => node.grade === grade);
-                    return (
-                      <td key={grade}>
-                        {items.length ? `${items.filter(completed).length} / ${items.length}` : '—'}
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <button type="button" class="nq-learning-details-button" onClick={() => setDetails(false)}>
-            <RubyLabel text={t('field.learningBackToSubjects')} />
-          </button>
-        </div>
-      ) : (
-        <>
-          <p class="nq-learning-entry-label">
-            <RubyLabel text={t('field.learningChooseSubject')} />
-          </p>
-          <div class="nq-learning-books">
-            {ROADMAP_SUBJECT_ORDER.map((subject) => {
-              const items = subjectNodes(subject);
-              const count = items.filter(completed).length;
-              const unlocked = available.has(subject);
-              return (
-                <button
-                  type="button"
-                  key={subject}
-                  class={`nq-learning-book nq-learning-book-${subject}`}
-                  disabled={!unlocked}
-                  onClick={() => onOpen(subject)}
-                >
-                  <PixelIcon name={`subj-${subject}`} scale={4} />
-                  <strong>
-                    <RubyLabel text={label(subject)} />
-                  </strong>
-                  <small>
-                    {unlocked ? (
-                      <RubyLabel
-                        text={t('field.learningUnitsProgress', { done: count, total: items.length })}
-                      />
-                    ) : (
-                      <RubyLabel text={t('field.learningLocked')} />
-                    )}
-                  </small>
-                  <span class="nq-learning-meter" aria-hidden="true">
-                    <span style={{ width: `${items.length ? (count / items.length) * 100 : 0}%` }} />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <button type="button" class="nq-learning-details-button" onClick={() => setDetails(true)}>
-            <RubyLabel text={t('field.learningDetails')} /> ›
-          </button>
-        </>
       )}
     </section>
   );
