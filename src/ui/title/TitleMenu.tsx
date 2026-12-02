@@ -68,7 +68,9 @@ export function TitleMenu({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLElement && e.target.closest('.nq-title-google')) return;
-      const { cursor, choose, items } = live.current;
+      const { choose, items } = live.current;
+      const focused = buttons.current.findIndex((button) => button === e.target);
+      const cursor = focused >= 0 ? focused : live.current.cursor;
       const k = e.key;
       if (k === 'ArrowUp' || k === 'ArrowDown') {
         const direction = k === 'ArrowUp' ? -1 : 1;
@@ -125,6 +127,7 @@ export function TitleMenu({
             aria-disabled={it.disabled}
             aria-describedby={it.disabled && disabledNote ? 'nq-title-disabled-note' : undefined}
             class={`nq-title-opt ${cursor === i ? 'nq-focus' : ''} ${it.disabled ? 'nq-off' : ''} ${chosen === i ? 'nq-chosen' : ''}`}
+            onFocus={() => setCursor(i)}
             onPointerEnter={() => !it.disabled && cursor !== i && setCursor(i)}
             onClick={() => {
               if (it.disabled) return;

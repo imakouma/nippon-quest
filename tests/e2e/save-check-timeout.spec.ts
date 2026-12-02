@@ -98,6 +98,11 @@ test('セーブ確認で有効になった「つづきから」を矢印キー�
   await newGame.focus();
   await page.keyboard.press('ArrowDown');
   await expect(resume).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(newGame).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(resume).toBeFocused();
+  await expect(resume).toHaveClass(/nq-focus/);
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'つづきから' })).toBeVisible();
