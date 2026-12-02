@@ -27,12 +27,14 @@ test('学習メニューの本棚から学年の地図を開ける', async ({ pa
   await expect(bookshelf.locator('.nq-menu-head')).toHaveCSS('background-color', 'rgb(255, 241, 207)');
   await expect(bookshelf.locator('.nq-menu-back')).toHaveCSS('font-size', '16px');
   await expect(entry.locator('.nq-learning-book')).toHaveCount(6);
-  const kokugo = entry.locator('.nq-learning-book-kokugo');
-  const cover = kokugo.locator('.nq-learning-cover-art');
-  await expect(cover).toBeVisible();
-  await expect.poll(() => cover.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBe(342);
-  await expect(kokugo.locator('.nq-learning-meter')).toBeVisible();
-  await expect(entry.locator('.nq-learning-book-sansu .nq-learning-cover-art')).toHaveCount(0);
+  const covers = entry.locator('.nq-learning-cover-art');
+  await expect(covers).toHaveCount(6);
+  await expect
+    .poll(() =>
+      covers.evaluateAll((images) => images.every((img) => (img as HTMLImageElement).naturalWidth > 0)),
+    )
+    .toBe(true);
+  await expect(entry.locator('.nq-learning-meter')).toHaveCount(6);
   await expect(entry.locator('.nq-learning-book-sansu .nq-learning-spine')).toContainText('算数');
   await expect(entry.locator('.nq-learning-book-sansu')).toBeEnabled();
   await expect(entry.locator('.nq-learning-book-rika')).toBeDisabled();

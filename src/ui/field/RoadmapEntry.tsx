@@ -4,15 +4,20 @@ import type { RoadmapNode } from '../../shared/menuModel';
 import { RubyLabel } from '../RubyLabel';
 import { t } from '../i18n';
 import { displayText, stripRuby } from '../ruby';
+import eigoCover from './roadmap-eigo-cover.webp';
 import kokugoGradeOneCover from './roadmap-kokugo-grade-one.webp';
+import rikaCover from './roadmap-rika-cover.webp';
+import sansuCover from './roadmap-sansu-cover.webp';
+import seikatsuCover from './roadmap-seikatsu-cover.webp';
+import shakaiCover from './roadmap-shakai-cover.webp';
 
 const SUBJECTS = [
-  ['kokugo', '#e76b64'],
-  ['sansu', '#72ace7'],
-  ['seikatsu', '#417d5a'],
-  ['rika', '#8acb72'],
-  ['shakai', '#f3d365'],
-  ['eigo', '#ec97b6'],
+  ['kokugo', '#e76b64', 1, kokugoGradeOneCover],
+  ['sansu', '#72ace7', 1, sansuCover],
+  ['seikatsu', '#417d5a', 1, seikatsuCover],
+  ['rika', '#8acb72', 3, rikaCover],
+  ['shakai', '#f3d365', 3, shakaiCover],
+  ['eigo', '#ec97b6', 3, eigoCover],
 ] as const;
 
 type Props = {
@@ -46,7 +51,7 @@ export function RoadmapEntry({ nodes, available, onOpen, onContinue }: Props) {
   return (
     <section class="nq-learning-entry" aria-label={displayText(t('field.learningEntryTitle'))}>
       <div class="nq-learning-books">
-        {SUBJECTS.map(([subject, color]) => {
+        {SUBJECTS.map(([subject, color, illustratedGrade, cover]) => {
           const items = nodes.filter(
             (node) => node.subject === subject && node.courseKind !== 'supplementary',
           );
@@ -99,10 +104,10 @@ export function RoadmapEntry({ nodes, available, onOpen, onContinue }: Props) {
                   <span>{spine}</span>
                   <span>{displayText(year(grade))}</span>
                 </span>
-                {subject === 'kokugo' && grade === 1 ? (
+                {grade === illustratedGrade ? (
                   <img
                     class="nq-learning-cover-art"
-                    src={kokugoGradeOneCover}
+                    src={cover}
                     alt={`${displayText(title)} ${displayText(year(grade))}`}
                   />
                 ) : (
