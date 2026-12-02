@@ -1,6 +1,5 @@
 import { paintCostumeDetail } from './heroCostumeDetail';
 import { battleFrames, HERO_H, HERO_W, walkFrames, type Look } from './characters';
-import { drawHeroWalkFrames, HERO_WALK_ROWS } from './heroWalkFrames';
 
 export const HERO_DETAIL = 4;
 export const HERO_DETAIL_W = HERO_W * HERO_DETAIL;
@@ -76,11 +75,11 @@ function tint(data: ImageData, look: Look): void {
   }
 }
 
-export function heroDetailSheet(look: Look, battle = false, smoothWalk = false): HTMLCanvasElement {
+export function heroDetailSheet(look: Look, battle = false): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   const cols = battle ? 6 : 3;
   canvas.width = cols * HERO_DETAIL_W;
-  canvas.height = (battle ? 1 : smoothWalk ? HERO_WALK_ROWS : 4) * HERO_DETAIL_H;
+  canvas.height = (battle ? 1 : 4) * HERO_DETAIL_H;
   const ctx = canvas.getContext('2d')!;
   ctx.imageSmoothingEnabled = false;
   const frameCanvas = document.createElement('canvas');
@@ -149,6 +148,5 @@ export function heroDetailSheet(look: Look, battle = false, smoothWalk = false):
     if (sources && grid !== appearanceGrid) paintCostumeDetail(frameCtx, grid, appearanceGrid, HERO_DETAIL);
     ctx.drawImage(frameCanvas, (i % cols) * HERO_DETAIL_W, Math.floor(i / cols) * HERO_DETAIL_H);
   });
-  if (smoothWalk && !battle) drawHeroWalkFrames(ctx, HERO_DETAIL_W, HERO_DETAIL_H);
   return canvas;
 }

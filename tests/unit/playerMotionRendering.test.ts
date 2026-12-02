@@ -34,16 +34,27 @@ describe('主人公の移動ポーズ', () => {
     });
   });
 
-  it.each(DIRS)('%s 向きの左右の足で、2枚の中間コマを通ってから歩幅が最大になる', (facing) => {
-    const frames = (leadFoot: 'a' | 'b') =>
-      [0.1, 0.25, 0.5, 0.75, 0.9].map(
-        (progress) => playerMotionPose({ phase: 'stepping', facing, progress, leadFoot }).frame,
-      );
-    const left = frames('a');
-    const right = frames('b');
-    expect(left).toEqual([left[0], left[1], walkFrame(facing, 0), left[1], left[0]]);
-    expect(right).toEqual([right[0], right[1], walkFrame(facing, 2), right[1], right[0]]);
-    expect(new Set([...left, ...right]).size).toBe(6);
+  it('歩行中は旧アニメーションと同じく左足・中央・右足・中央の順で描く', () => {
+    const step = (leadFoot: 'a' | 'b', progress: number): PlayerMotionState => ({
+      phase: 'stepping',
+      facing: 'right',
+      progress,
+      leadFoot,
+    });
+
+    expect(playerMotionPose(step('a', 0.25))).toMatchObject({
+      frame: walkFrame('right', 0),
+      offsetY: 0,
+      shadowScale: 1,
+    });
+    expect(playerMotionPose(step('a', 0.75)).frame).toBe(walkFrame('right', 1));
+    expect(playerMotionPose(step('b', 0.1)).frame).toBe(walkFrame('right', 1));
+    expect(playerMotionPose(step('b', 0.5))).toMatchObject({
+      frame: walkFrame('right', 2),
+      offsetY: 0,
+      shadowScale: 1,
+    });
+    expect(playerMotionPose(step('b', 0.95)).frame).toBe(walkFrame('right', 1));
   });
 
   it('方向転換と壁衝突は論理位置を変えず、1px以内の整数オフセットになる', () => {
@@ -173,7 +184,7 @@ describe('playerMotionPresenter', () => {
     const state: PlayerMotionState = {
       phase: 'stepping',
       facing: 'left',
-      progress: 0.5,
+      progress: 0.25,
       leadFoot: 'b',
     };
 

@@ -25,10 +25,6 @@ All 89 currently unstarted runtime monsters have both a pixel reference and a fo
 
 No dependency or schema change is required.
 
-## フィールドの主人公
-
-フィールドの主人公は、停止・左右の踏み出しの3コマに、片足につき2段階の中間コマを加えて描画する。中間コマは髪色や装備を合成した後の画像から生成する。1歩の所要時間と接地点は従来どおり。
-
 ## Commands
 
 ```bash

@@ -1,5 +1,4 @@
 import { walkFrame, type Dir } from './characters';
-import { heroWalkFrame } from './heroWalkFrames';
 
 export type PlayerLeadFoot = 'a' | 'b';
 export type PlayerMotionState =
@@ -48,8 +47,10 @@ export function playerMotionPose(state: PlayerMotionState): PlayerMotionPose {
 
   if (state.phase === 'stepping') {
     if (state.progress <= 0 || state.progress >= 1) return plantedPose(state.facing);
+    const cycle = state.progress + (state.leadFoot === 'b' ? 1 : 0);
+    const column = cycle < 0.625 ? 0 : cycle < 1.25 ? 1 : cycle < 1.875 ? 2 : 1;
     return {
-      frame: heroWalkFrame(state.facing, state.leadFoot, state.progress),
+      frame: walkFrame(state.facing, column),
       offsetX: 0,
       offsetY: 0,
       shadowScale: 1,
