@@ -314,12 +314,20 @@
   right: 0;
   bottom: 0;
   left: 0;
-  padding: 2px 4px;
   background: rgba(11, 13, 22, 0.88);
   color: #f6e7c1;
   font-size: 12px;
   line-height: 16px;
   text-align: center;
+}
+
+.nq-mini-open > span {
+  display: block;
+  min-height: 20px;
+  padding: 2px 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* ───── ひらいた地図（いったことの ある ばしょへワープ）。枠は にほんちずと同じ ───── */

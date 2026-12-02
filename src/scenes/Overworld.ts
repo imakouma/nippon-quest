@@ -2563,6 +2563,8 @@ export class OverworldScene extends Phaser.Scene {
       h(FieldHud, {
         map: this.regionMiniView(),
         mapName,
+        mapAreaName:
+          this.kind() === 'field' ? this.regionDef(this.currentRegion)?.name : this.placeName().title,
         mapLabel: t('field.areaMapOpenFor', { area: mapName }),
         onAreaMap: () => this.openAreaMap(),
         onJournal: (label: string) => this.openAreaMap(true, label),

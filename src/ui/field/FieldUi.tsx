@@ -18,6 +18,7 @@ export interface FieldHudProps {
   /** 左上の小さな地図（いまいる地方。行ったことのある県だけ はっきり）。タップで県の大きな地図 */
   map: RegionMiniView | null;
   mapName: string;
+  mapAreaName?: string;
   mapLabel: string;
   onAreaMap: () => void;
   onJournal: (label: string) => void;
@@ -43,6 +44,7 @@ export interface FieldHudProps {
 export function FieldHud({
   map,
   mapName,
+  mapAreaName,
   mapLabel,
   onAreaMap,
   onJournal,
@@ -77,7 +79,13 @@ export function FieldHud({
       )}
       {map && (
         <div class="nq-fhud-map">
-          <RegionMiniMap region={map} label={mapLabel} displayLabel={mapName} onOpen={onAreaMap} />
+          <RegionMiniMap
+            region={map}
+            label={mapLabel}
+            displayLabel={mapName}
+            areaName={mapAreaName}
+            onOpen={onAreaMap}
+          />
           {guidance && (
             <button
               type="button"
