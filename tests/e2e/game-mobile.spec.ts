@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { completeNewGameSetup, seedFirstSaveSlot } from './newGame';
+import { seedFirstSaveSlot } from './newGame';
 import { createNewGame } from '../../src/core/state/newGame';
 import questions from '../../content/subject-roadmap-questions.json' with { type: 'json' };
 
