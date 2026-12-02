@@ -38,7 +38,11 @@ async function teleport(
   destination: TeleportDestination = { area: 'aomori', map: 'aomori-field' },
 ): Promise<void> {
   await page.getByRole('button', { name: 'メニュー' }).click();
-  await page.getByRole('button', { name: /ほごしゃ/ }).click();
+  await page.getByRole('button', { name: 'せってい', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'せってい' })
+    .getByRole('button', { name: /ほごしゃ/ })
+    .click();
   await page.getByLabel('こたえ').fill('12');
   await page.getByRole('button', { name: 'ひらく', exact: true }).click();
   await page.getByRole('button', { name: /JSONを(?:表示|ひょうじ)/ }).click();

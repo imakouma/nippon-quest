@@ -585,7 +585,7 @@ test('スマホの戦闘画面でメッセージと技をタップできる', as
   await expect(page.locator('[data-skill]:not(.nq-opt-off)').first()).toBeVisible();
 });
 
-test('スマホのフィールドでメニューをタップして開ける', async ({ page }, testInfo) => {
+test('スマホのフィールドでメニューをタップして開ける', async ({ page, browserName }, testInfo) => {
   test.setTimeout(120_000);
   const size = page.viewportSize()!;
   await page.setViewportSize({ width: size.height, height: size.width });
@@ -619,6 +619,40 @@ test('スマホのフィールドでメニューをタップして開ける', as
   expect(partyBox!.x + partyBox!.width).toBeLessThan(drawerBox!.x);
   expect(partyBox!.y).toBeGreaterThan(drawerBox!.y + drawerBox!.height * 0.6);
   await page.screenshot({ path: testInfo.outputPath('field-menu-party-hp.png') });
+  await dialog.getByRole('button', { name: 'おたから', exact: true }).tap();
+  await expect(dialog.locator('.nq-treasure-dex')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: /つぎの けん|まえの けん/ })).toHaveCount(0);
+  const crest = dialog.locator('.nq-treasure-set');
+  const swipe = async (direction: -1 | 1) => {
+    const bounds = (await crest.boundingBox())!;
+    const y = Math.round(bounds.y + bounds.height / 2);
+    const x = Math.round(bounds.x + bounds.width * (direction === -1 ? 0.75 : 0.25));
+    const end = x + Math.round(bounds.width / 2) * direction;
+    if (browserName !== 'chromium') {
+      const touch = { pointerId: 1, pointerType: 'touch', isPrimary: true, bubbles: true, clientY: y };
+      await crest.dispatchEvent('pointerdown', { ...touch, clientX: x });
+      await crest.dispatchEvent('pointerup', { ...touch, clientX: end });
+      return;
+    }
+    const session = await page.context().newCDPSession(page);
+    try {
+      await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      await session.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x: Math.round((x + end) / 2), y }],
+      });
+      await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: end, y }] });
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    } finally {
+      await session.detach();
+    }
+  };
+  await swipe(-1);
+  await expect(dialog.getByRole('heading', { name: /岩手/ })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('treasure-swipe-landscape.png') });
+  await swipe(1);
+  await expect(dialog.getByRole('heading', { name: /青森/ })).toBeVisible();
+  await dialog.getByRole('button', { name: /もどる/ }).tap();
   await dialog.getByRole('button', { name: 'ずかん', exact: true }).tap();
   await expect(partyHp).toHaveCount(0);
   const regions = dialog.locator('.nq-dex-region summary');
@@ -655,6 +689,14 @@ test('スマホのフィールドでメニューをタップして開ける', as
   await regions.tap();
   await options.getByRole('button', { name: allRegions }).tap();
   await expect(cards).toHaveCount(allCount);
+  await dialog.getByRole('button', { name: /もどる/ }).tap();
+  await dialog.getByRole('button', { name: 'せってい', exact: true }).tap();
+  const settings = page.getByRole('dialog', { name: 'せってい' });
+  await settings.getByRole('button', { name: /ほごしゃ/ }).tap();
+  const parent = page.getByRole('dialog', { name: /ほごしゃ/ });
+  await expect(parent).toBeVisible();
+  await parent.press('Escape');
+  await expect(settings).toBeVisible();
 });
 
 test('新規青森の紙芝居をタップで送り、リンゴロン戦で技を選べる', async ({ page }, info) => {
