@@ -20,15 +20,21 @@ import { createField3dCamera, projectField3dPoint, type Field3dPoint } from './f
 import {
   buildTerrainGeometry,
   fieldPointForBillboard,
+  isCliffFaceVisible,
   PLAYER_BILLBOARD_DATA_KEY,
   orchardTreeDepth,
   shouldRenderTerrainProp,
+  terrainBrightnessBand,
+  TERRAIN_BRIGHTNESS_STEPS,
   type TerrainBounds,
+  type TerrainFaceTriangle,
+  type TerrainGeometry,
 } from './terrainMeshGeometry';
 import { VIEW } from './overworldView';
 import { isOceanTile, oceanTextureTile, startOceanMotion } from './oceanMotion';
 import { drawRidge, VIEW_COLS } from './viewTiles';
 
+const TOP_TEXTURE = 'overworld-3d-ground';
 const FACE_TEXTURE = 'overworld-3d-stone-face';
 const PROP_TEXTURE = 'overworld-3d-orchard-props';
 const RIDGE_TEXTURE = 'overworld-3d-ridge-props';
@@ -45,6 +51,28 @@ const ORCHARD_TILES = new Set<number>([
   VIEW.ORCHARD_PEACH,
   VIEW.ORCHARD_PEACH_ALT,
 ]);
+
+/** Keep the original tiles on the first band and brighten the higher bands toward white. */
+function buildTerrainTopTexture(scene: Phaser.Scene, source: HTMLCanvasElement): void {
+  if (scene.textures.exists(TOP_TEXTURE)) return;
+  const atlas = document.createElement('canvas');
+  atlas.width = source.width;
+  atlas.height = source.height * (TERRAIN_BRIGHTNESS_STEPS + 1);
+  const context = atlas.getContext('2d')!;
+  for (let band = 0; band <= TERRAIN_BRIGHTNESS_STEPS; band++) {
+    context.drawImage(source, 0, band * source.height);
+  }
+  // The water animation reuses this atlas context after the terrain is built.
+  context.save();
+  context.globalCompositeOperation = 'source-atop';
+  context.fillStyle = '#fff';
+  for (let band = 1; band <= TERRAIN_BRIGHTNESS_STEPS; band++) {
+    context.globalAlpha = band * 0.03;
+    context.fillRect(0, band * source.height, source.width, source.height);
+  }
+  context.restore();
+  addImage(scene.textures, TOP_TEXTURE, atlas);
+}
 
 function buildCliffFaceTexture(scene: Phaser.Scene): void {
   if (scene.textures.exists(FACE_TEXTURE)) return;
@@ -200,7 +228,6 @@ function addMeshVertices(
   mesh: Phaser.GameObjects.Mesh,
   points: readonly Field3dPoint[],
   uvs: readonly number[],
-  colors?: readonly number[],
 ): void {
   mesh.clear();
   mesh.addVertices(
@@ -208,8 +235,6 @@ function addMeshVertices(
     [...uvs],
     undefined,
     true,
-    undefined,
-    colors ? [...colors] : undefined,
   );
 }
 
@@ -225,14 +250,16 @@ export function addTerrainMesh(
   buildCliffFaceTexture(scene);
   buildOrchardPropTexture(scene);
   if (tileIds.some(isRidge)) buildRidgePropTexture(scene);
-  const texture = scene.textures.get('overworld-view').getSourceImage() as CanvasImageSource & {
-    width: number;
-    height: number;
-  };
+  const groundTexture = scene.textures.get('overworld-view').getSourceImage() as HTMLCanvasElement;
+  buildTerrainTopTexture(scene, groundTexture);
+  const bandTileCount = (groundTexture.height / 16) * VIEW_COLS;
+  const atlasHeight = groundTexture.height * (TERRAIN_BRIGHTNESS_STEPS + 1);
   let visibleOcean = false;
-  if (tileIds.some(isOceanTile)) startOceanMotion(scene, () => visibleOcean);
-  const topMesh = scene.add.mesh(0, 0, 'overworld-view').setDepth(-1000);
+  if (tileIds.some(isOceanTile)) startOceanMotion(scene, () => visibleOcean, TOP_TEXTURE);
+  const topMesh = scene.add.mesh(0, 0, TOP_TEXTURE).setDepth(-1000);
   const faceMesh = scene.add.mesh(0, 0, FACE_TEXTURE).setDepth(-999);
+  const rimGraphics = scene.add.graphics().setDepth(-998);
+  const rimColor = Phaser.Display.Color.HexStringToColor(NQ.forest).color;
   scene.sys.updateList.remove(topMesh);
   scene.sys.updateList.remove(faceMesh);
   const groundTiles = tileIds.map((tile) => (ORCHARD_TILES.has(tile) || isRidge(tile) ? VIEW.GRASS : tile));
@@ -246,6 +273,13 @@ export function addTerrainMesh(
   let projectionSize = '';
   let topPoints: Field3dPoint[] = [];
   let facePoints: Field3dPoint[] = [];
+  let cliffFaces: TerrainFaceTriangle[] = [];
+  let cliffMeshFaces: Phaser.Geom.Mesh.Face[] = [];
+  let rims: TerrainGeometry['rims'] = [];
+  const buildingMasks = new Map<
+    Phaser.GameObjects.Image,
+    { graphics: Phaser.GameObjects.Graphics; mask: Phaser.Display.Masks.GeometryMask }
+  >();
   let props: Array<{ image: Phaser.GameObjects.Image; point: Field3dPoint }> = [];
   let playerSprite: Phaser.GameObjects.Sprite | undefined;
   let projectedBillboards: Array<{
@@ -258,21 +292,27 @@ export function addTerrainMesh(
 
   const rebuild = (bounds: TerrainBounds) => {
     const geometry = buildTerrainGeometry(groundTiles, elevation, tileSize, bounds);
+    rims = geometry.rims;
     visibleOcean = geometry.tops.some((triangle) => isOceanTile(triangle.tileId));
     topPoints = geometry.tops.flatMap((triangle) => triangle.vertices);
-    const topUv = geometry.tops.flatMap((triangle, index) => {
-      if (!isOceanTile(triangle.tileId))
-        return topUvs(triangle.tileId, index % 2 === 1, texture.width, texture.height);
-      const [a, b, c] = triangle.vertices;
-      const x = Math.floor(Math.min(a.x, b.x, c.x) / tileSize);
-      const y = Math.floor(Math.min(a.z, b.z, c.z) / tileSize);
-      return topUvs(oceanTextureTile(triangle.tileId, x, y), index % 2 === 1, texture.width, texture.height);
+    const topUv = geometry.tops.flatMap(({ tileId, vertices: [a, b, c] }, index) => {
+      if (isOceanTile(tileId)) {
+        const x = Math.floor(Math.min(a.x, b.x, c.x) / tileSize);
+        const y = Math.floor(Math.min(a.z, b.z, c.z) / tileSize);
+        tileId = oceanTextureTile(tileId, x, y);
+      } else {
+        tileId += terrainBrightnessBand(a.height / ELEVATION_UNIT_PX) * bandTileCount;
+      }
+      return topUvs(tileId, index % 2 === 1, groundTexture.width, atlasHeight);
     });
     addMeshVertices(topMesh, topPoints, topUv);
 
-    facePoints = geometry.faces.flatMap((triangle) => triangle.vertices);
+    cliffFaces = geometry.faces;
+    facePoints = cliffFaces.flatMap((triangle) => triangle.vertices);
     const faceUv = geometry.faces.flatMap((triangle, index) => cliffFaceUvs(triangle, index % 2 === 1));
     addMeshVertices(faceMesh, facePoints, faceUv);
+    // Phaser reorders its face list by depth after each projection.
+    cliffMeshFaces = [...faceMesh.faces];
 
     for (const prop of props) prop.image.destroy();
     props = [];
@@ -326,6 +366,9 @@ export function addTerrainMesh(
       }
     }
     const fieldCamera = createField3dCamera({ targetX: centerX, targetZ: centerZ, viewportHeight: height });
+    for (let index = 0; index < cliffFaces.length; index++) {
+      cliffMeshFaces[index]!.alpha = isCliffFaceVisible(cliffFaces[index]!, fieldCamera) ? 1 : 0;
+    }
     const projectedPoint = { x: 0, y: 0, depth: 0, scale: 0 };
     for (const [mesh, points] of [
       [topMesh, topPoints],
@@ -342,7 +385,8 @@ export function addTerrainMesh(
         const vertex = mesh.vertices[index]!;
         vertex.x = projected.x;
         vertex.y = -projected.y;
-        vertex.z = 0;
+        // The orthographic mesh flips Z before sorting faces from far to near.
+        vertex.z = projected.depth;
       }
       // Projection happens after Phaser's UpdateList. Refresh the transformed vertex cache now,
       // including the first frame after a bounds rebuild, so an empty mesh is never presented.
@@ -353,6 +397,13 @@ export function addTerrainMesh(
       ).preUpdate(scene.time.now, scene.game.loop.delta);
     }
     projectionSize = `${width}:${height}`;
+    rimGraphics.clear().setPosition(centerX, centerZ);
+    rimGraphics.lineStyle(0.65, rimColor, 0.8);
+    for (const [start, end] of rims) {
+      const a = projectField3dPoint(start, fieldCamera);
+      const b = projectField3dPoint(end, fieldCamera);
+      rimGraphics.lineBetween(a.x, a.y, b.x, b.y);
+    }
     for (const prop of props) {
       const projected = projectField3dPoint(prop.point, fieldCamera);
       const ridge = prop.image.texture.key === RIDGE_TEXTURE;
@@ -365,6 +416,57 @@ export function addTerrainMesh(
 
   const heroBounds = new Phaser.Geom.Rectangle();
   const treeBounds = new Phaser.Geom.Rectangle();
+  const buildingBounds = new Phaser.Geom.Rectangle();
+
+  // Buildings are drawn after the terrain meshes. Cut out the parts covered by raised
+  // terrain in front of the building without hiding its roof or changing its entrance.
+  const maskBuildingBehindTerrain = (
+    building: Phaser.GameObjects.Image,
+    point: Field3dPoint,
+    depth: number,
+    centerX: number,
+    centerZ: number,
+  ) => {
+    let entry = buildingMasks.get(building);
+    if (building.mask && building.mask !== entry?.mask) return;
+    const bounds = building.getBounds(buildingBounds);
+    entry?.graphics.clear();
+    let hasOccluder = false;
+    const addTriangle = (
+      a: Phaser.Geom.Mesh.Vertex,
+      b: Phaser.Geom.Mesh.Vertex,
+      c: Phaser.Geom.Mesh.Vertex,
+    ) => {
+      if (Math.max(a.z, b.z, c.z) >= depth) return;
+      if (
+        centerX + Math.max(a.x, b.x, c.x) < bounds.left ||
+        centerX + Math.min(a.x, b.x, c.x) > bounds.right ||
+        centerZ - Math.min(a.y, b.y, c.y) < bounds.top ||
+        centerZ - Math.max(a.y, b.y, c.y) > bounds.bottom
+      )
+        return;
+      if (!entry) {
+        const graphics = scene.make.graphics({ x: centerX, y: centerZ }, false);
+        entry = { graphics, mask: graphics.createGeometryMask().setInvertAlpha() };
+        buildingMasks.set(building, entry);
+      }
+      if (!hasOccluder) entry.graphics.setPosition(centerX, centerZ).fillStyle(0xffffff);
+      entry.graphics.fillTriangle(a.x, -a.y, b.x, -b.y, c.x, -c.y);
+      hasOccluder = true;
+    };
+    for (let index = 0; index < topPoints.length; index += 3) {
+      if (topPoints[index]!.height <= point.height) continue;
+      const vertices = topMesh.vertices;
+      addTriangle(vertices[index]!, vertices[index + 1]!, vertices[index + 2]!);
+    }
+    for (let index = 0; index < cliffFaces.length; index++) {
+      const face = cliffMeshFaces[index]!;
+      if (cliffFaces[index]!.vertices[0].height <= point.height || face.alpha === 0) continue;
+      addTriangle(face.vertex1, face.vertex2, face.vertex3);
+    }
+    if (hasOccluder && entry) building.setMask(entry.mask);
+    else if (entry && building.mask === entry.mask) building.clearMask();
+  };
 
   const projectBillboards = () => {
     if (!playerSprite?.active)
@@ -415,6 +517,12 @@ export function addTerrainMesh(
       child
         .setPosition(centerX + projected.x, centerZ + projected.y)
         .setScale(child.scaleX * projected.scale, child.scaleY * projected.scale);
+      if (
+        child instanceof Phaser.GameObjects.Image &&
+        (child.texture.key === 'fld.icon.town' || child.texture.key.startsWith('fld.station.'))
+      ) {
+        maskBuildingBehindTerrain(child, point, projected.depth, centerX, centerZ);
+      }
       if (child === playerSprite) hero = { depth: child.depth, bounds: child.getBounds(heroBounds) };
     }
     return hero;
@@ -448,6 +556,12 @@ export function addTerrainMesh(
     restoreBillboards();
     topMesh.destroy();
     faceMesh.destroy();
+    rimGraphics.destroy();
+    for (const [building, { graphics, mask }] of buildingMasks) {
+      if (building.mask === mask) building.clearMask();
+      mask.destroy();
+      graphics.destroy();
+    }
     for (const prop of props) prop.image.destroy();
   });
   update();
