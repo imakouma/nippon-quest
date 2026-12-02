@@ -445,9 +445,8 @@ export function act(
 
   const rng = rngFor(s);
   ev.push({ t: 'turnStart', turn: s.turn });
-  const companion = s.ally.monsters[s.ally.activeMonsterIndex];
-  const actingCompanionId =
-    command.kind === 'swap' ? s.ally.monsters[command.monsterIndex]?.id : companion?.id;
+  const companionIndex = command.kind === 'swap' ? command.monsterIndex : s.ally.activeMonsterIndex;
+  const companion = s.ally.monsters[companionIndex];
   const order = initiativeOrder(
     [
       { actor: 'hero', speed: s.ally.hero.stats.spd, priority: commandPriority(command) },
@@ -464,7 +463,7 @@ export function act(
     const action: ActionContext = { actionId: battleActionId(s.turn, actionOrdinal++) };
     if (actor === 'hero') heroCommand(s, command, evaluation, def, rng, ev, action);
     else if (actor === 'companion') {
-      resolveCompanionAction(s, def, rng, ev, action, actingCompanionId);
+      resolveCompanionAction(s, def, rng, ev, action, companion?.id);
     } else resolveEnemyTurn(s, def, rng, ev, action);
     finishAction(s, def, rng, ev, action);
     if (

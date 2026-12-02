@@ -848,20 +848,33 @@ describe('コマンド', () => {
     });
   });
 
-  it('いれかえ で オトモが かわる', async () => {
-    const c = await content();
-    const { state } = await setup({ withMonster: true });
-    const s: BattleState = {
-      ...tough(state),
-      ally: {
-        ...tough(state).ally,
-        monsters: [...tough(state).ally.monsters, makeMonster(c.monsters.get('aomori-ringoron')!, 3, 'pal2')],
-      },
-    };
-    const r = act(s, { kind: 'swap', monsterIndex: 1 }, D);
-    expect(r.state.companion?.id).toBe('pal2');
-    expect(r.events.some((e) => e.t === 'swap' && e.to === 'pal2')).toBe(true);
-  });
+  it.each([
+    { previousSpeed: 120, newSpeed: 10, first: 'enemy', second: 'pal2' },
+    { previousSpeed: 10, newSpeed: 120, first: 'pal2', second: 'enemy' },
+  ])(
+    '手動交代後は交代先の素早さで行動する ($previousSpeed → $newSpeed)',
+    async ({ previousSpeed, newSpeed, first, second }) => {
+      const { state, c } = await setup({ withMonster: true });
+      const s = tough(state);
+      const replacement = toughen(makeMonster(c.monsters.get('aomori-ringoron')!, 3, 'pal2'));
+      s.ally.monsters[0]!.stats.spd = previousSpeed;
+      replacement.stats.spd = newSpeed;
+      s.ally.monsters.push(replacement);
+      s.enemy.stats.spd = 60;
+      s.enemy.skills = [];
+
+      const result = act(s, { kind: 'swap', monsterIndex: 1 }, D);
+      expect(result.state.companion?.id).toBe(replacement.id);
+      expect(result.events.slice(0, 2)).toMatchObject([
+        { t: 'turnStart' },
+        { t: 'swap', to: replacement.id },
+      ]);
+      expect(result.events.flatMap((event) => (event.t === 'act' ? [event.actorId] : []))).toEqual([
+        first,
+        second,
+      ]);
+    },
+  );
 
   it('勝利で経験値・ゴールド・ドロップが返る', async () => {
     const { state } = await setup({ level: 30 });
