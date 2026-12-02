@@ -217,7 +217,7 @@ for (const y of [67, 68]) {
   });
 }
 
-test('雪山に向けて入力し続けてもカメラが揺れない', async ({ page }) => {
+test('雪山に向けて入力し続けても主人公とカメラが揺れない', async ({ page }) => {
   test.setTimeout(120_000);
   await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
     times: 1,
@@ -234,26 +234,27 @@ test('雪山に向けて入力し続けてもカメラが揺れない', async ({
   const canvas = page.locator('#game-root canvas');
   await expect(canvas).toHaveAttribute('data-player-tile', '44,46', { timeout: 30_000 });
   await expect(canvas).toHaveAttribute('data-input-ready', 'true', { timeout: 15_000 });
+  await page.keyboard.down('ArrowDown');
+  await expect(canvas).toHaveAttribute('data-last-movement', 'blocked');
   const sample = page.evaluate(async () => {
     const scene = window.__nq.scene.getScene('Overworld') as Phaser.Scene & {
       player: Phaser.GameObjects.Sprite;
     };
     const camera = scene.cameras.main;
     const scrolls = new Set<string>();
-    const playerPositions = new Set<number>();
+    const playerPoses = new Set<string>();
     const until = performance.now() + 700;
     do {
       scrolls.add(`${camera.scrollX},${camera.scrollY}`);
-      playerPositions.add(scene.player.y);
+      playerPoses.add(`${scene.player.x},${scene.player.y},${scene.player.frame.name}`);
       await new Promise(requestAnimationFrame);
     } while (performance.now() < until);
-    return { cameraPositions: scrolls.size, playerPositions: playerPositions.size };
+    return { cameraPositions: scrolls.size, playerPoses: playerPoses.size };
   });
-  await page.keyboard.down('ArrowDown');
   const result = await sample;
   await page.keyboard.up('ArrowDown');
 
-  expect(result.playerPositions).toBeGreaterThan(1);
+  expect(result.playerPoses).toBe(1);
   expect(result.cameraPositions).toBe(1);
   await expect(canvas).toHaveAttribute('data-last-movement', 'blocked');
   await expect(canvas).toHaveAttribute('data-player-tile', '44,46');
