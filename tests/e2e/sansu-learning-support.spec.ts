@@ -1,13 +1,19 @@
 import { expect, test } from '@playwright/test';
-import { completeNewGameSetup } from './newGame';
+import { createNewGame } from '../../src/core/state/newGame';
+import { seedFirstSaveSlot } from './newGame';
 import { advanceQuestionFeedback } from './helpers/questionReview';
 
 test('保護者設定で練習を時間制限なしにしてロードマップから解く', async ({ page }) => {
   test.setTimeout(90_000);
+  await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
+    times: 1,
+  });
   await page.goto('/');
-  await page.getByRole('menuitem', { name: /はじめから/ }).click();
+  const state = createNewGame({ name: 'ハル', grade: 1 });
+  state.progress.counters['story.prologue'] = 1;
+  await seedFirstSaveSlot(page, state);
+  await page.getByRole('menuitem', { name: /つづきから/ }).click();
   await page.getByRole('button', { name: /スロット 1/ }).click();
-  await completeNewGameSetup(page);
   await page.getByRole('button', { name: 'メニュー', exact: true }).click();
   const menu = page.getByRole('dialog', { name: 'メニュー', exact: true });
   await page.getByRole('button', { name: 'せってい', exact: true }).click();
