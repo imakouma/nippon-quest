@@ -57,6 +57,12 @@ for (const tab of ['マナビモノ', 'おたから']) {
       await expect(treasure).toContainText('0％');
       await drag(1);
       await expect(page.locator('.nq-treasure-page')).toHaveAttribute('data-direction', '-1');
+      const panel = (await treasure.locator('.nq-treasure-set').boundingBox())!;
+      const y = panel.y + panel.height / 2;
+      await page.mouse.click(panel.x + panel.width * 0.75, y);
+      await expect(treasure.locator('.nq-treasure-heading')).toContainText('ぬくもり');
+      await page.mouse.click(panel.x + panel.width * 0.25, y);
+      await expect(treasure.locator('.nq-treasure-heading')).toContainText('みのり');
       await expect(treasure.locator('.nq-treasure-effect')).toContainText('1.25');
       const clipped = await treasure
         .locator('.nq-treasure-effect')

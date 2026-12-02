@@ -62,7 +62,12 @@ export function TreasurePager({ areas, area, onChange, children }: TreasurePager
         if (origin?.id !== event.pointerId) return;
         const dx = event.clientX - origin.x;
         const dy = event.clientY - origin.y;
-        if (Math.abs(dx) >= 35 && Math.abs(dx) > Math.abs(dy) * 1.25) move(dx < 0 ? 1 : -1);
+        if (Math.abs(dx) >= 35 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+          move(dx < 0 ? 1 : -1);
+        } else if (event.pointerType === 'mouse' && Math.hypot(dx, dy) <= 6) {
+          const bounds = event.currentTarget.getBoundingClientRect();
+          move(origin.x < bounds.left + bounds.width / 2 ? -1 : 1);
+        }
       }}
     >
       <div key={area} class="nq-treasure-page" data-direction={direction || undefined}>

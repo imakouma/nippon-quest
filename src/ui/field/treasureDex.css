@@ -58,7 +58,7 @@
 @media (hover: hover) and (pointer: fine) {
   .nq-treasure-set,
   .nq-treasure-detail {
-    cursor: grab;
+    cursor: pointer;
   }
 
   .nq-treasure-viewport:active :is(.nq-treasure-set, .nq-treasure-detail) {
