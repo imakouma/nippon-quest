@@ -217,7 +217,6 @@ for (const y of [67, 68]) {
   });
 }
 
-
 test('雪山に向けて入力し続けてもカメラが揺れない', async ({ page }) => {
   test.setTimeout(120_000);
   await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
