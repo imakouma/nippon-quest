@@ -41,12 +41,16 @@ export function TreasurePager({ areas, area, onChange, children }: TreasurePager
       }}
       onPointerDown={(event) => {
         if (
-          event.pointerType === 'mouse' ||
+          event.button !== 0 ||
           !event.isPrimary ||
           !(event.target instanceof Element) ||
           event.target.closest('.nq-treasure-list')
         )
           return;
+        if (event.pointerType === 'mouse') {
+          event.preventDefault();
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }
         start.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
       }}
       onPointerCancel={() => {
