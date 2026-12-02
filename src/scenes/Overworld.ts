@@ -4,6 +4,7 @@ import {
   aomoriGateOverride,
   aomoriStoryActive,
   AOMORI_FINAL_BATTLE,
+  registerAomoriStorySign,
   aomoriFinalBattleLines,
   visitAomoriStoryPlace,
   aomoriFestivalBattle,
@@ -1282,9 +1283,10 @@ export class OverworldScene extends Phaser.Scene {
   }
   private addEvent(obj: TiledObject, tx: number, ty: number, area: Area | undefined): void {
     if (obj.name?.startsWith('story.') && this.gs()?.progress.counters['story.aomori.first-wild'] === 2) {
-      const run = () => this.playAomoriStoryPlace(obj.name!);
-      this.add.image(tx * TILE + 8, ty * TILE + 8, 'fld.sign').setDepth(ty * TILE + 8);
-      this.signs.set(this.idx(tx, ty), run);
+      const name = obj.name;
+      registerAomoriStorySign(this, name, tx * TILE + 8, ty * TILE + 8, this.idx(tx, ty), this.signs, () =>
+        this.playAomoriStoryPlace(name),
+      );
       return;
     }
     const ev = area?.events.find((e) => e.trigger.map === this.mapKey && e.trigger.objectName === obj.name);

@@ -22,6 +22,7 @@ import {
   aomoriFestivalResult,
   aomoriGateOverride,
   AOMORI_FINAL_BATTLE,
+  isAomoriFinalSignAvailable,
   visitAomoriStoryPlace,
 } from '../../src/scenes/overworld/aomoriChapter';
 import type { GameState } from '../../src/core/state/schema';
@@ -32,6 +33,21 @@ function start() {
   game.progress.eventsDone.push(regionBossFlag('aomori', 'nebuta'), regionBossFlag('aomori', 'sannai'));
   return setAomoriKodamaruPhase(game, 'departed');
 }
+
+it('shows town story signs only while the associated finale activity is available', () => {
+  const game = completeAomoriIzumiko(start());
+  const visible = () =>
+    ['85', '86', '87', 'ending'].filter((id) => isAomoriFinalSignAvailable(game, `story.final.${id}`));
+  expect(visible()).toEqual([]);
+  game.progress.eventsDone.push(regionBossFlag('aomori', 'oma'));
+  expect(visible()).toEqual(['85', '86']);
+  game.progress.eventsDone.push('story.aomori.85', 'story.aomori.86');
+  expect(visible()).toEqual(['87']);
+  game.progress.eventsDone.push('story.aomori.87', AOMORI_FINAL_BATTLE);
+  expect(visible()).toEqual(['ending']);
+  game.progress.areaSigns.push('aomori');
+  expect(visible()).toEqual([]);
+});
 
 describe('青森編の進行', () => {
   it('津軽で一時同行し、相棒に有利なリクの組み合わせを確定する', () => {
