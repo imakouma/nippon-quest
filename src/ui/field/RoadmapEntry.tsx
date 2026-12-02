@@ -63,7 +63,7 @@ export function RoadmapEntry({ nodes, available, onOpen, onContinue }: Props) {
           const total = units.length;
           const enabled = open && total > 0;
           const title = t(`field.roadmapSubjectLong.${subject}`);
-          const spine = t(`field.learningSpine.${subject}`);
+          const spine = displayText(title);
           const year = (n: number) => t('field.learningBookGrade', { n });
           return (
             <div
