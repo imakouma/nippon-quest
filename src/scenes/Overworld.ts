@@ -2696,7 +2696,7 @@ export class OverworldScene extends Phaser.Scene {
             this.busy = false;
             this.openBag(undefined, null, undefined, true);
           },
-          onSettings: () => showSettings(root, this, () => draw(tab)),
+          onSettings: () => drawSettings(tab),
           onSkills: () => showHeroSkillEditor(root, c, this, () => draw(tab)),
           onAct: (key: string) => draw(tab, key, this.menuAct(tab, key)),
           onRoadmapSelect: (unitId: string) => {
@@ -2713,29 +2713,19 @@ export class OverworldScene extends Phaser.Scene {
               close,
             );
           },
-          onParent: () => {
-            const game = this.gs()!;
-            render(
-              h(ParentOverlay, {
-                game,
-                getGame: () => this.gs() ?? game,
-                mastery: this.roadmapViewModel().nodes,
-                onChange: (next: GameState) => {
-                  this.setGame(next);
-                  drawParent();
-                },
-                onImport: (next: GameState) => this.applyImportedGame(next),
-                onClose: () => draw(tab),
-              }),
-              root,
-            );
-          },
           onClose: close,
         }),
         root,
       );
     };
-    const drawParent = () => {
+    const drawSettings = (tab: MenuTab) =>
+      showSettings(
+        root,
+        this,
+        () => draw(tab),
+        () => drawParent(tab),
+      );
+    const drawParent = (tab: MenuTab) => {
       const game = this.gs()!;
       render(
         h(ParentOverlay, {
@@ -2744,10 +2734,10 @@ export class OverworldScene extends Phaser.Scene {
           mastery: this.roadmapViewModel().nodes,
           onChange: (next: GameState) => {
             this.setGame(next);
-            drawParent();
+            drawParent(tab);
           },
           onImport: (next: GameState) => this.applyImportedGame(next),
-          onClose: () => draw('roadmap'),
+          onClose: () => drawSettings(tab),
         }),
         root,
       );

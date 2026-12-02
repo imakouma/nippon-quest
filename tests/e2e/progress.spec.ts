@@ -61,7 +61,7 @@ test('新規ゲームから学習ロードマップを直接開き、セーブ�
   await page.keyboard.press('ArrowDown');
   await expect(menuHome.getByRole('button', { name: /もちもの・へんせい/ })).toBeFocused();
   await expect(page.getByRole('button', { name: /セーブ/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: /ほごしゃ/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'せってい', exact: true })).toBeVisible();
   await page.getByRole('button', { name: /セーブ/ }).click();
   await page.getByRole('menuitem', { name: /いいえ$/ }).click();
   await page.getByRole('button', { name: 'メニュー', exact: true }).click();

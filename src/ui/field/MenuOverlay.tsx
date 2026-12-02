@@ -59,7 +59,6 @@ export interface MenuOverlayProps {
   onAct: (key: string) => void;
   onRoadmapSelect: (unitId: string) => void;
   onSave: () => Promise<void>;
-  onParent: () => void;
   onClose: () => void;
 }
 
@@ -83,7 +82,6 @@ export function MenuOverlay({
   onAct,
   onRoadmapSelect,
   onSave,
-  onParent,
   onClose,
 }: MenuOverlayProps) {
   const find = () =>
@@ -473,9 +471,6 @@ export function MenuOverlay({
             <div class="nq-menu-footer">
               <button type="button" class="nq-opt nq-menu-save" onClick={() => void onSave()}>
                 <MenuCategoryIcon name="save" /> {t('menu.save')}
-              </button>
-              <button type="button" class="nq-opt nq-parent-open" onClick={onParent}>
-                <MenuCategoryIcon name="parent" /> {t('menu.parent')}
               </button>
               <button
                 type="button"

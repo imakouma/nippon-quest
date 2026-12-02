@@ -651,6 +651,14 @@ test('スマホのフィールドでメニューをタップして開ける', as
   await regions.tap();
   await options.getByRole('button', { name: allRegions }).tap();
   await expect(cards).toHaveCount(allCount);
+  await dialog.getByRole('button', { name: /もどる/ }).tap();
+  await dialog.getByRole('button', { name: 'せってい', exact: true }).tap();
+  const settings = page.getByRole('dialog', { name: 'せってい' });
+  await settings.getByRole('button', { name: /ほごしゃ/ }).tap();
+  const parent = page.getByRole('dialog', { name: /ほごしゃ/ });
+  await expect(parent).toBeVisible();
+  await parent.press('Escape');
+  await expect(settings).toBeVisible();
 });
 
 test('新規青森の紙芝居をタップで送り、リンゴロン戦で技を選べる', async ({ page }, info) => {
