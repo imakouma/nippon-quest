@@ -21,7 +21,7 @@ import {
   buildTerrainGeometry,
   fieldPointForBillboard,
   PLAYER_BILLBOARD_DATA_KEY,
-  treeOverlapsPlayer,
+  orchardTreeDepth,
   shouldRenderTerrainProp,
   type TerrainBounds,
 } from './terrainMeshGeometry';
@@ -324,34 +324,22 @@ export function addTerrainMesh(
       ).preUpdate(scene.time.now, scene.game.loop.delta);
     }
     projectionSize = `${width}:${height}`;
+    for (const prop of props) {
+      const projected = projectField3dPoint(prop.point, fieldCamera);
+      prop.image.setPosition(centerX + projected.x, centerZ + projected.y).setScale(projected.scale * 0.85);
+    }
+  };
+
+  const heroBounds = new Phaser.Geom.Rectangle();
+  const treeBounds = new Phaser.Geom.Rectangle();
+
+  const projectBillboards = () => {
     if (!playerSprite?.active)
       playerSprite = scene.children.list.find(
         (child): child is Phaser.GameObjects.Sprite =>
           child instanceof Phaser.GameObjects.Sprite && child.getData(PLAYER_BILLBOARD_DATA_KEY) === true,
       );
-    const playerElevation = playerSprite?.getData(FIELD_ELEVATION_DATA_KEY);
-    const playerPoint = playerSprite
-      ? fieldPointForBillboard(
-          elevation,
-          tileSize,
-          playerSprite.x,
-          playerSprite.y,
-          typeof playerElevation === 'number' ? playerElevation : undefined,
-        )
-      : null;
-    for (const prop of props) {
-      // Keep the canopy opaque and let the hero's sprite cover only the pixels they occupy.
-      const depth =
-        playerSprite && playerPoint && treeOverlapsPlayer(prop.point, playerPoint, tileSize)
-          ? Math.min(prop.point.z, playerSprite.depth - 1)
-          : prop.point.z;
-      const projected = projectField3dPoint(prop.point, fieldCamera);
-      prop.image.setPosition(centerX + projected.x, centerZ + projected.y).setScale(projected.scale * 0.85);
-      if (prop.image.depth !== depth) prop.image.setDepth(depth);
-    }
-  };
-
-  const projectBillboards = () => {
+    let hero: { depth: number; bounds: Phaser.Geom.Rectangle } | null = null;
     const camera = scene.cameras.main;
     const height = camera.height / camera.zoom;
     const centerX = camera.scrollX + camera.width / 2;
@@ -393,7 +381,9 @@ export function addTerrainMesh(
       child
         .setPosition(centerX + projected.x, centerZ + projected.y)
         .setScale(child.scaleX * projected.scale, child.scaleY * projected.scale);
+      if (child === playerSprite) hero = { depth: child.depth, bounds: child.getBounds(heroBounds) };
     }
+    return hero;
   };
 
   const restoreBillboards = () => {
@@ -404,9 +394,13 @@ export function addTerrainMesh(
 
   const prepareRender = () => {
     update();
+    const hero = projectBillboards();
+    for (const prop of props) {
+      const depth = orchardTreeDepth(prop.point.z, prop.image.getBounds(treeBounds), hero);
+      if (prop.image.depth !== depth) prop.image.setDepth(depth);
+    }
     // Phaser sorts before PRE_RENDER, so apply any new tree depths before drawing.
     scene.sys.depthSort();
-    projectBillboards();
   };
 
   scene.events.on(Phaser.Scenes.Events.PRE_RENDER, prepareRender);

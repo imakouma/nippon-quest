@@ -4,7 +4,7 @@ import {
   buildTerrainGeometry,
   fieldPointForBillboard,
   shouldRenderTerrainProp,
-  treeOverlapsPlayer,
+  orchardTreeDepth,
 } from '../../src/rendering/overworld/terrainMeshGeometry';
 
 const elevation = (width: number, height: number, tiles: number[]): TerrainElevation => ({
@@ -20,11 +20,14 @@ describe('terrain mesh geometry', () => {
     expect(shouldRenderTerrainProp(2, 0, false)).toBe(true);
   });
 
-  it('主人公と重なる果樹だけを隠し、離れると再表示する', () => {
-    const tree = { x: 40, z: 64, height: 0 };
-    expect(treeOverlapsPlayer(tree, { x: 40, z: 56, height: 0 }, 16)).toBe(true);
-    expect(treeOverlapsPlayer(tree, { x: 80, z: 56, height: 0 }, 16)).toBe(false);
-    expect(treeOverlapsPlayer(tree, { x: 40, z: 88, height: 0 }, 16)).toBe(false);
+  it('draws a tree behind the hero when its trunk overlaps the projected head', () => {
+    const tree = { left: 40, right: 56, top: 20, bottom: 44 };
+    const hero = { depth: 80, bounds: { left: 37, right: 59, top: 39, bottom: 88 } };
+
+    expect(orchardTreeDepth(88, tree, hero)).toBe(79);
+    expect(orchardTreeDepth(72, tree, hero)).toBe(72);
+    expect(orchardTreeDepth(88, tree, { ...hero, bounds: { ...hero.bounds, top: 45 } })).toBe(88);
+    expect(orchardTreeDepth(88, tree, null)).toBe(88);
   });
 
   it('recovers a raised billboard ground point without changing its stored 2D anchor', () => {
