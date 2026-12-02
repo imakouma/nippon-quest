@@ -86,7 +86,7 @@ test('新規ゲームから学習ロードマップを直接開き、セーブ�
   await expect(menuHome).toBeVisible();
   await menuHome.getByRole('button', { name: /ずかん/ }).click();
   await expect(page.getByRole('button', { name: 'マナビモノ' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'とくさん' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'おたから' })).toBeVisible();
   const dexRegions = page.locator('.nq-dex-region summary');
   const dexRegionOptions = page.locator('.nq-dex-region-options');
   await dexRegions.click();
@@ -111,7 +111,7 @@ test('新規ゲームから学習ロードマップを直接開き、セーブ�
   await dexRegions.click();
   await dexRegionOptions.getByRole('button', { name: /東北|とうほく/ }).click();
   await expect(dexRegions).toHaveText(/東北|とうほく/);
-  await page.getByRole('button', { name: 'とくさん' }).click();
+  await page.getByRole('button', { name: 'おたから' }).click();
   await expect(page.getByRole('button', { name: /もどる/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /とじる/ })).toHaveCount(0);
   await page.getByRole('button', { name: /もどる/ }).click();
