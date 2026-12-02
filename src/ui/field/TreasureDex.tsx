@@ -11,7 +11,6 @@ interface TreasureDexProps {
   selected: number;
   onSelect: (index: number) => void;
   listRef: RefObject<HTMLUListElement>;
-  summary?: string;
   empty: string;
 }
 
@@ -26,7 +25,7 @@ function TreasureArt({ entry }: { entry: MenuEntry }) {
   );
 }
 
-export function TreasureDex({ entries, selected, onSelect, listRef, summary, empty }: TreasureDexProps) {
+export function TreasureDex({ entries, selected, onSelect, listRef, empty }: TreasureDexProps) {
   const entry = entries[selected];
   const set = entry?.treasureSet;
   if (!entry || !set) return <RubyLabel text={empty} as="p" />;
@@ -75,7 +74,6 @@ export function TreasureDex({ entries, selected, onSelect, listRef, summary, emp
           {entry.blurb && <RubyLabel text={entry.blurb} as="p" />}
         </div>
       </section>
-      {summary && <RubyLabel text={summary} class="nq-treasure-total" as="p" />}
     </div>
   );
 }

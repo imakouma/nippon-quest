@@ -44,23 +44,24 @@
 .nq-menu-footer .nq-parent-open {
   margin-left: auto;
 }
-.nq-menu-save,
-.nq-menu-footer .nq-parent-open {
+.nq-menu-footer :is(.nq-menu-save, .nq-parent-open) {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  padding-inline: 8px;
+  font-size: 18px;
+  white-space: nowrap;
 }
-.nq-menu-subtabs {
-  display: flex;
-  gap: 8px;
-}
-.nq-menu-subtabs .nq-opt {
-  min-height: 48px;
-  padding: 4px 16px;
+.nq-menu-footer .nq-menu-settings {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
 }
 .nq-dex-toolbar {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: stretch;
   gap: 8px;
 }

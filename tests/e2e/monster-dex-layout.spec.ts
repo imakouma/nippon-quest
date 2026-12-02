@@ -21,8 +21,9 @@ for (const tab of ['マナビモノ', 'おたから']) {
       JSON.stringify(chooseStoryCompanion(game, 'iwate-kagurabi')),
     );
     await page.getByRole('button', { name: 'メニュー', exact: true }).click();
-    await page.getByRole('button', { name: 'ずかん', exact: true }).click();
-    await page.getByRole('button', { name: tab, exact: true }).click();
+    await page
+      .getByRole('button', { name: tab === 'マナビモノ' ? 'ずかん' : 'おたから', exact: true })
+      .click();
     if (tab === 'おたから') {
       const areas = page.getByRole('combobox', { name: 'おたからの けん' });
       await areas.selectOption('aomori');

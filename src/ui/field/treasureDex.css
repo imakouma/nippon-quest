@@ -25,12 +25,6 @@
   color: #3d583f;
 }
 
-.nq-treasure-window .nq-menu-subtabs .nq-opt {
-  min-height: 44px;
-  padding-inline: 10px;
-  white-space: nowrap;
-}
-
 .nq-treasure-window .nq-dex-region-select {
   font-size: 16px;
 }
@@ -39,7 +33,7 @@
   display: grid;
   flex: 1;
   min-height: 0;
-  grid-template-rows: minmax(0, 1fr) 106px 102px auto;
+  grid-template-rows: minmax(0, 1fr) 106px 102px;
   gap: 6px;
   color: #2d291f;
 }
@@ -185,8 +179,7 @@
   height: 80px;
 }
 
-.nq-treasure-detail :is(h3, p),
-.nq-treasure-total {
+.nq-treasure-detail :is(h3, p) {
   margin: 0;
 }
 
@@ -195,12 +188,6 @@
   flex-wrap: wrap;
   gap: 0 12px;
   color: #3d583f;
-}
-
-.nq-treasure-total {
-  color: #3d583f;
-  font-size: 13px;
-  text-align: center;
 }
 
 .nq-treasure-detail h3 {
