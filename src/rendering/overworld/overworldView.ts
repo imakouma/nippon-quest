@@ -107,7 +107,7 @@ export function viewTileAt(bg: readonly number[], w: number, h: number, i: numbe
     case 162:
       return VIEW.STEAM;
     case 163:
-      return VIEW.ROAD + mask((n) => n === 163);
+      return VIEW.ROAD + mask((n) => n === 163 || n === STAIRS_TILE);
     case PREFECTURE_BORDER_TILE:
       return VIEW.PREFECTURE_BORDER;
     case CLIFF_TILE:
