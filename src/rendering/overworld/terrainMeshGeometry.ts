@@ -29,11 +29,22 @@ export const shouldRenderTerrainProp = (x: number, y: number, blocked: boolean):
 
 export const PLAYER_BILLBOARD_DATA_KEY = 'nq.playerBillboard';
 
-/** A passable tree should not cover the player's head when they walk through it. */
-export function treeOverlapsPlayer(tree: Field3dPoint, player: Field3dPoint, tileSize: number): boolean {
-  return (
-    Math.abs(tree.x - player.x) < tileSize * 0.75 && Math.abs(tree.z - tileSize / 2 - player.z) < tileSize
-  );
+type ProjectedBounds = { left: number; right: number; top: number; bottom: number };
+
+export function orchardTreeDepth(
+  depth: number,
+  tree: ProjectedBounds,
+  hero: { depth: number; bounds: ProjectedBounds } | null,
+): number {
+  if (
+    hero &&
+    tree.left < hero.bounds.right &&
+    tree.right > hero.bounds.left &&
+    tree.top < hero.bounds.bottom &&
+    tree.bottom > hero.bounds.top
+  )
+    return Math.min(depth, hero.depth - 1);
+  return depth;
 }
 
 /** Recovers the ground point from the elevation-offset 2D anchor used by existing field sprites. */
