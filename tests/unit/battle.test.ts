@@ -567,6 +567,31 @@ describe('オトモ（Companion）', () => {
     expect(r.state.enemy.hp).toBeLessThan(9999);
   });
 
+  it('自動交代で出たオトモは倒れた仲間の行動を引き継がない', async () => {
+    const { state, c } = await setup({ withMonster: true });
+    const s = tough(state);
+    const active = s.ally.monsters[0]!;
+    const reserve = toughen(makeMonster(c.monsters.get('aomori-ringoron')!, 3, 'pal2'));
+    active.hp = 1;
+    active.stats.spd = 200;
+    reserve.stats.spd = 1;
+    s.ally.monsters.push(reserve);
+    s.ally.hero.stats.spd = 100;
+    s.enemy.stats.spd = 300;
+    s.enemy.skills = [];
+
+    const first = act(s, { kind: 'attack' }, D);
+    expect(first.state.companion?.id).toBe(reserve.id);
+    expect(first.events.some((event) => event.t === 'act' && event.actorId === reserve.id)).toBe(false);
+
+    const second = act(first.state, { kind: 'attack' }, D);
+    expect(second.events.flatMap((event) => (event.t === 'act' ? [event.actorId] : []))).toEqual([
+      s.enemy.id,
+      s.ally.hero.id,
+      reserve.id,
+    ]);
+  });
+
   it('敵は 前に 立つ オトモを ねらい、たおれたら 次の 仲間が 自動で 前に 出る', async () => {
     const c = await content();
     const { state } = await setup({
