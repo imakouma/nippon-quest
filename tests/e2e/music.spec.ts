@@ -47,6 +47,70 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+test('バックグラウンドでセーブとBGMの一時停止を行い、復帰時に再開する', async ({ page }, info) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.clock.install();
+  await page.goto('/');
+  await expect(page.locator('.nq-title-menu')).toBeVisible({ timeout: 30_000 });
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.evaluate(() => window.__nq.events.emit('title:start', { name: 'ハル', grade: 1 }, 2));
+  await expectTrack(page, 'field');
+  const cutscene = page.getByRole('dialog', { name: 'ものがたりの シーン' });
+  await expect(cutscene.locator('[aria-live="polite"]')).toBeVisible();
+  const sceneIndex = await cutscene.getAttribute('data-scene-index');
+  const position = await page.evaluate(() => {
+    // set を通さず、その場で変わった状態も選択中のスロットへ保存することを確認する。
+    window.__nq.registry.get('game').player.name = 'ナツ';
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
+    document.dispatchEvent(new Event('visibilitychange'));
+    return window.__musicAudio.find((audio) => audio.src.endsWith('/field-theme.mp3'))!.currentTime;
+  });
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise((resolve, reject) => {
+            const open = indexedDB.open('nihonquest');
+            open.onerror = () => reject(open.error);
+            open.onsuccess = () => {
+              const db = open.result;
+              const tx = db.transaction('saves', 'readonly');
+              const read = tx.objectStore('saves').get('save:2');
+              read.onsuccess = () => resolve(read.result?.player.name);
+              read.onerror = () => reject(read.error);
+              tx.oncomplete = () => db.close();
+            };
+          }),
+      ),
+    )
+    .toBe('ナツ');
+  await page.clock.fastForward(5_300);
+  await expect(cutscene).toHaveAttribute('data-scene-index', sceneIndex!);
+  expect(
+    await page.evaluate(() => ({
+      paused: window.__nq.isPaused,
+      silent: window.__musicAudio.every((audio) => audio.paused),
+      position: window.__musicAudio.find((audio) => audio.src.endsWith('/field-theme.mp3'))!.currentTime,
+    })),
+  ).toEqual({ paused: true, silent: true, position });
+
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expectTrack(page, 'field');
+  expect(await page.evaluate(() => window.__nq.isPaused)).toBe(false);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => window.__musicAudio.find((audio) => audio.src.endsWith('/field-theme.mp3'))!.currentTime,
+      ),
+    )
+    .toBeGreaterThan(position);
+  await page.screenshot({ path: info.outputPath('field-resumed.png') });
+});
+
 for (const interrupt of [false, true]) {
   test(`技の後もBGMを継続し演出中だけ減音する（音声中断=${interrupt}）`, async ({ page }, info) => {
     test.setTimeout(120_000);
