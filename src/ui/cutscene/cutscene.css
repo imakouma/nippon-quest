@@ -405,13 +405,6 @@
   color: #1a1428;
   background: #fff;
 }
-.nq-story-name-hint {
-  justify-self: center;
-  margin: -6px 0 0;
-  color: #ffd28a;
-  font-size: 16px;
-  line-height: 20px;
-}
 .nq-story-name button {
   width: 220px;
   justify-self: center;

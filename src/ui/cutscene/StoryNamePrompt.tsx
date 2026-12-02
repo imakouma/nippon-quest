@@ -49,22 +49,12 @@ export function StoryNamePrompt({
         />
         <input
           aria-label={t('newGame.name')}
-          aria-describedby={!companion && !clean ? 'nq-story-name-required' : undefined}
           maxlength={companion ? 8 : 6}
           value={name}
           placeholder={companion ?? t('newGame.namePlaceholder')}
           onInput={(event) => setName((event.target as HTMLInputElement).value)}
         />
-        {!companion && !clean && (
-          <p id="nq-story-name-required" class="nq-story-name-hint" role="status">
-            {t('field.prologueNameRequired')}
-          </p>
-        )}
-        <button
-          type="submit"
-          disabled={!clean}
-          aria-describedby={!companion && !clean ? 'nq-story-name-required' : undefined}
-        >
+        <button type="submit" disabled={!clean}>
           {t('field.prologueNameDecide')}
         </button>
         {companion && (
