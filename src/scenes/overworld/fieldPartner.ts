@@ -1,0 +1,146 @@
+import type Phaser from 'phaser';
+import type { ContentIndex } from '../../core/content/loader';
+import { KAGURABI_ID } from '../../core/progression/aomoriKagurabi';
+import type { GameState } from '../../core/state/schema';
+import type { Monster } from '../../core/content/schemas';
+import {
+  FIELD_ELEVATION_DATA_KEY,
+  interpolateElevation,
+  projectedWorldY,
+} from '../../core/world/terrainElevation';
+import type { Dir } from '../../shared/world';
+import { ensureMonsterTexture } from '../battle/monsterStage';
+import { positionKagurabiFollower } from './aomoriOpeningBattle';
+import type { MapKind } from './geography';
+import type { PlayerLocomotionController } from './playerLocomotionController';
+
+type Tile = readonly [number, number];
+
+const offsets: Record<Dir, Tile> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+
+interface Trail {
+  hero: Tile;
+  partner: Tile;
+  facing: Dir;
+}
+
+const distance = (a: Tile, b: Tile) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
+
+function direction(from: Tile, to: Tile, fallback: Dir): Dir {
+  if (from[0] !== to[0]) return from[0] < to[0] ? 'right' : 'left';
+  if (from[1] !== to[1]) return from[1] < to[1] ? 'down' : 'up';
+  return fallback;
+}
+
+/** Follow the hero's last visited tile so corners use the same path. */
+export function companionTrail(
+  trail: Trail | undefined,
+  hero: Tile,
+  facing: Dir,
+  passable: (x: number, y: number) => boolean,
+): Trail {
+  if (trail) {
+    const steps = distance(trail.hero, hero);
+    if (steps === 0) return trail;
+    if (steps === 1) {
+      return { hero, partner: trail.hero, facing: direction(trail.partner, trail.hero, trail.facing) };
+    }
+  }
+  const [dx, dy] = offsets[facing];
+  const behind: Tile = [hero[0] - dx, hero[1] - dy];
+  return { hero, partner: passable(...behind) ? behind : hero, facing };
+}
+
+export class FieldPartner {
+  private story?: Phaser.GameObjects.Image;
+  private sprite?: Phaser.GameObjects.Image;
+  private trail?: Trail;
+  private monsterId?: string;
+
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly player: Phaser.GameObjects.Sprite,
+    private readonly locomotion: PlayerLocomotionController,
+    private readonly tileSize: number,
+    private readonly terrain: {
+      elevation(x: number, y: number): number;
+      passable(x: number, y: number, heroX: number, heroY: number): boolean;
+    },
+  ) {}
+
+  clearStory(): void {
+    this.story?.destroy();
+    this.story = undefined;
+  }
+
+  update(
+    delta: number,
+    game: GameState | null | undefined,
+    content: ContentIndex | null | undefined,
+    mapKey: string,
+    region: string | null,
+    kind: MapKind,
+  ): void {
+    const { facing, stepProgress } = this.locomotion;
+    if (game) {
+      this.story = positionKagurabiFollower({
+        scene: this.scene,
+        game,
+        player: this.player,
+        facing,
+        delta,
+        mapKey,
+        region,
+        sprite: this.story,
+        definition: content?.monsters.get(KAGURABI_ID),
+      });
+    } else this.clearStory();
+
+    const activePartner =
+      (kind === 'field' || kind === 'enclave') &&
+      !this.story &&
+      game?.party.owned.find(({ uid }) => uid === game.party.activeUid);
+    this.present(
+      activePartner ? content?.monsters.get(activePartner.monsterId) : undefined,
+      this.locomotion.tile(),
+      facing,
+      stepProgress,
+    );
+  }
+
+  private present(definition: Monster | undefined, hero: Tile, facing: Dir, progress: number): void {
+    if (!definition) {
+      this.sprite?.setVisible(false);
+      this.trail = undefined;
+      return;
+    }
+
+    if (!this.sprite || this.monsterId !== definition.id) {
+      const key = ensureMonsterTexture(this.scene.textures, definition, definition.element, 32, false);
+      if (this.sprite) this.sprite.setTexture(key);
+      else this.sprite = this.scene.add.image(0, 0, key).setOrigin(0.5, 1);
+      this.sprite.setScale(24 / Math.max(this.sprite.width, this.sprite.height));
+      this.monsterId = definition.id;
+    }
+
+    const trail = (this.trail = companionTrail(this.trail, hero, facing, (x, y) =>
+      this.terrain.passable(x, y, ...hero),
+    ));
+    const [tx, ty] = trail.partner;
+    const [hx, hy] = hero;
+    const elevation = interpolateElevation(
+      this.terrain.elevation(tx, ty),
+      this.terrain.elevation(hx, hy),
+      progress,
+    );
+    const x = (tx + (hx - tx) * progress + 0.5) * this.tileSize;
+    const ground = projectedWorldY((ty + (hy - ty) * progress + 1) * this.tileSize - 1, elevation);
+    const moving = progress > 0 && distance(trail.partner, hero) > 0;
+    this.sprite
+      .setVisible(progress > 0 || distance(trail.partner, hero) > 0)
+      .setPosition(x, ground - (moving ? Math.sin(Math.PI * progress) * 2 : 0))
+      .setDepth(ground - this.tileSize / 2)
+      .setFlipX((moving ? direction(trail.partner, hero, trail.facing) : trail.facing) === 'left')
+      .setData(FIELD_ELEVATION_DATA_KEY, elevation);
+  }
+}
