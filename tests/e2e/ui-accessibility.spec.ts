@@ -194,8 +194,8 @@ test('メニューと保護者画面はモーダルとしてフォーカスを�
   const selectedDexEntry = menu.locator('[data-menu-entry].nq-focus');
   await expect(selectedDexEntry).toBeFocused();
   await expect(selectedDexEntry).toHaveAttribute('aria-current', 'true');
-  const dexTypes = menu.getByRole('group', { name: 'ずかん' });
-  await expect(dexTypes.getByRole('button', { name: 'マナビモノ' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(menu.getByRole('button', { name: 'おたから', exact: true })).toHaveCount(0);
+  await expect(menu.locator('.nq-dex-grid')).toBeVisible();
   const regions = menu.locator('.nq-dex-region summary');
   await expect(regions).toBeVisible();
   await regions.focus();
