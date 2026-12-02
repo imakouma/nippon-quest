@@ -625,7 +625,8 @@ test('スマホのフィールドでメニューをタップして開ける', as
   const options = dialog.locator('.nq-dex-region-options');
   const allRegions = /全地方|ぜんちほう/;
   const tohoku = /東北|とうほく/;
-  const toolbar = dialog.locator('.nq-dex-toolbar');
+  const toolbar = dialog.locator('.nq-menu-head > .nq-dex-toolbar');
+  const back = dialog.locator('.nq-menu-head > .nq-menu-back');
   await expect(dialog.getByRole('button', { name: 'おたから', exact: true })).toHaveCount(0);
   const cards = dialog.locator('.nq-dex-card-number');
   await expect(regions).toHaveText(allRegions);
@@ -633,6 +634,9 @@ test('スマホのフィールドでメニューをタップして開ける', as
   const allCount = await cards.count();
   const [regionBox, toolbarBox] = await Promise.all([regions.boundingBox(), toolbar.boundingBox()]);
   expect(regionBox!.x + regionBox!.width).toBeCloseTo(toolbarBox!.x + toolbarBox!.width, 0);
+  const backBox = (await back.boundingBox())!;
+  expect(regionBox!.x + regionBox!.width).toBeLessThan(backBox.x);
+  expect(regionBox!.y + regionBox!.height / 2).toBeCloseTo(backBox.y + backBox.height / 2, 0);
   await regions.tap();
   await expect(options).toBeVisible();
   const optionsBox = (await options.boundingBox())!;

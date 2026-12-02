@@ -75,6 +75,16 @@
   color: #fff;
   font-size: 18px;
 }
+.nq-menu-head > .nq-dex-toolbar {
+  margin-inline-start: auto;
+}
+.nq-menu-head > .nq-dex-toolbar .nq-dex-region {
+  max-width: none;
+  min-height: 48px;
+}
+.nq-menu-head > .nq-dex-toolbar + .nq-menu-back {
+  margin-inline-start: 0;
+}
 .nq-dex-region summary,
 .nq-dex-region-options {
   border: 2px solid #687a91;

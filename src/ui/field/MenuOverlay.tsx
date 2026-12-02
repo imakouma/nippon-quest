@@ -392,6 +392,14 @@ export function MenuOverlay({
       : showLearningEntry
         ? 'nq-learning-entry-window'
         : '';
+  const dexToolbar = isDex && (
+    <DexToolbar
+      isTreasure={isTreasure}
+      groups={groups}
+      activeGroup={activeGroup}
+      onSelectArea={selectDexGroup}
+    />
+  );
   return (
     <div
       class={home ? 'nq-wmap nq-menu-drawer-layer' : 'nq-wmap'}
@@ -433,6 +441,7 @@ export function MenuOverlay({
                 )}
               </>
             )}
+            {!home && !isTreasure && dexToolbar}
             {home ? (
               <button type="button" class="nq-back nq-menu-close" onClick={onClose}>
                 × {t('ui.close')}
@@ -520,14 +529,7 @@ export function MenuOverlay({
           />
         ) : (
           <>
-            {isDex && (
-              <DexToolbar
-                isTreasure={isTreasure}
-                groups={groups}
-                activeGroup={activeGroup}
-                onSelectArea={selectDexGroup}
-              />
-            )}
+            {isTreasure && dexToolbar}
             {isTreasure ? (
               <TreasureDex
                 entries={visibleEntries}
