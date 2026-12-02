@@ -115,6 +115,8 @@ export interface BattleState {
   seed: string;
   outcome: 'ongoing' | 'victory' | 'defeat' | 'fled' | 'recruited';
   isBossBattle: boolean;
+  guaranteedMusubi?: boolean;
+  scriptedSupportId?: string;
   /** 行動制約・報酬・問題・パーティ供給の唯一の戦闘ルール。 */
   ruleset: BattleRuleset;
   log: BattleEvent[];

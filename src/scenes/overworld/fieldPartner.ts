@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import type { ContentIndex } from '../../core/content/loader';
-import { KAGURABI_ID } from '../../core/progression/aomoriKagurabi';
+import { aomoriFollowerId } from './aomoriRescueRoute';
 import type { GameState } from '../../core/state/schema';
 import type { Monster } from '../../core/content/schemas';
 import {
@@ -82,17 +82,15 @@ export class FieldPartner {
     kind: MapKind,
   ): void {
     const { facing, stepProgress } = this.locomotion;
-    if (game) {
+    const storyId = game && aomoriFollowerId(game, mapKey, region);
+    if (storyId) {
       this.story = positionKagurabiFollower({
         scene: this.scene,
-        game,
         player: this.player,
         facing,
         delta,
-        mapKey,
-        region,
         sprite: this.story,
-        definition: content?.monsters.get(KAGURABI_ID),
+        definition: content?.monsters.get(storyId),
       });
     } else this.clearStory();
 

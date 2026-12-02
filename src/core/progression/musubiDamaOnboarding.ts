@@ -1,4 +1,5 @@
 import type { GameState } from '../state/schema';
+import { AOMORI_FIRST_WILD_COUNTER } from './battleTutorial';
 import { MUSUBI_DAMA_ITEM_ID } from './town';
 
 export const MUSUBI_DAMA_GUIDE_COUNTER = 'story.musubi-dama.guide';
@@ -7,6 +8,7 @@ export const MUSUBI_DAMA_COMPLETE_COUNTER = 'story.musubi-dama.complete';
 export function shouldGuideMusubiDamaPurchase(mapKey: string, game: GameState): boolean {
   return (
     mapKey === 'aomori-town' &&
+    !game.progress.counters[AOMORI_FIRST_WILD_COUNTER] &&
     !game.progress.counters[MUSUBI_DAMA_GUIDE_COUNTER] &&
     !game.progress.counters[MUSUBI_DAMA_COMPLETE_COUNTER] &&
     (game.inventory[MUSUBI_DAMA_ITEM_ID] ?? 0) <= 0

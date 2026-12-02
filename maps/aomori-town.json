@@ -418,12 +418,16 @@
             { "name": "targetMap", "type": "string", "value": "aomori-field" },
             { "name": "targetSpawn", "type": "string", "value": "from_town" }
           ]
-        }
+        },
+        {"id": 16, "type": "event", "name": "story.final.85", "x": 384, "y": 544, "point": true},
+        {"id": 17, "type": "event", "name": "story.final.86", "x": 416, "y": 544, "point": true},
+        {"id": 18, "type": "event", "name": "story.final.87", "x": 416, "y": 576, "point": true},
+        {"id": 19, "type": "event", "name": "story.final.ending", "x": 400, "y": 528, "point": true}
       ]
     }
   ],
   "nextlayerid": 5,
-  "nextobjectid": 16,
+  "nextobjectid": 20,
   "tilesets": [
     {
       "firstgid": 1,

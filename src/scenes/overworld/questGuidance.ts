@@ -1,3 +1,9 @@
+import {
+  aomoriIzumikoPhase,
+  aomoriKodamaruPhase,
+  aomoriPlazaPending,
+} from '../../core/progression/aomoriKodamaru';
+import { AOMORI_FINAL_BATTLE, AOMORI_FESTIVAL_BATTLE, aomoriStoryActive } from './aomoriChapter';
 import { aomoriKagurabiPhase } from '../../core/progression/aomoriKagurabi';
 import type { ContentIndex } from '../../core/content/loader';
 import type { Area } from '../../core/content/schemas';
@@ -41,6 +47,32 @@ export function resolveQuestGuidance(input: GuidanceInput): {
   const { game, content, area, kind } = input;
   if (!game || !content || !area || !input.active || !(game.progress.counters['story.prologue'] ?? 0))
     return null;
+  if (area.id === 'aomori' && aomoriStoryActive(game) && !game.progress.areaSigns.includes('aomori')) {
+    const flags = game.progress.eventsDone;
+    const revisitTown =
+      flags.includes(AOMORI_FINAL_BATTLE) ||
+      (regionBossDefeated(game.progress, 'aomori', 'oma') && !flags.includes(AOMORI_FESTIVAL_BATTLE));
+    if (revisitTown && kind === 'town')
+      return { direction: 'none', label: t('field.aomoriRoute.guideSquare') };
+    if (revisitTown && kind === 'dungeon')
+      return { direction: 'none', label: t('field.aomoriRoute.guideReturn') };
+    if (kind === 'field') {
+      const tile = revisitTown
+        ? [...input.transitions].find(([, entry]) => entry.map === 'aomori-town')?.[0]
+        : aomoriPlazaPending(game)
+          ? [...input.gates.values()].find(
+              (gate) => gate.between.includes('hirosaki') && gate.between.includes('sannai'),
+            )?.tile
+          : undefined;
+      if (tile !== undefined) {
+        const target: [number, number] = [tile % input.width, Math.floor(tile / input.width)];
+        const label = revisitTown ? t('field.aomoriRoute.guideReturn') : t('field.aomoriRoute.guidePlaza');
+        const direction = directionToTile(input.player, target);
+        const marker = guidanceMarker(input.player, target);
+        return direction && marker ? { direction, label, marker, target } : { direction: 'none', label };
+      }
+    }
+  }
   const tracked = input.tracked?.areaId === area.id ? input.tracked : null;
   if (tracked) {
     let target: number | undefined;
@@ -131,7 +163,11 @@ export function resolveQuestGuidance(input: GuidanceInput): {
       label =
         area.id === 'aomori' && boss.regionId === 'nebuta' && aomoriKagurabiPhase(game) === 'rescue'
           ? t('field.aomoriOpening.rescueGoal')
-          : t('field.questDirection.regionBoss');
+          : area.id === 'aomori' && boss.regionId === 'sannai' && aomoriKodamaruPhase(game) === 'rescue'
+            ? t('field.aomoriOpening.sannaiGoal')
+            : area.id === 'aomori' && aomoriIzumikoPhase(game) === 'rescue'
+              ? t('field.aomoriRoute.guideIzumiko')
+              : t('field.questDirection.regionBoss');
     } else if (input.bosses.size > 0 && input.region) {
       tile =
         nextRegionGate(
@@ -142,7 +178,9 @@ export function resolveQuestGuidance(input: GuidanceInput): {
       label =
         area.id === 'aomori' && input.region === 'nebuta' && aomoriKagurabiPhase(game) === 'following'
           ? t('field.aomoriOpening.followGoal')
-          : t('field.questDirection.regionBoss');
+          : area.id === 'aomori' && input.region === 'sannai' && aomoriKodamaruPhase(game) === 'following'
+            ? t('field.aomoriOpening.sannaiFollowGoal')
+            : t('field.questDirection.regionBoss');
     } else if (input.bosses.size === 0) {
       tile = [...input.transitions].find(
         ([index, transition]) => transition.map === area.mapKeys?.dungeon && !input.locked(index),

@@ -1,7 +1,48 @@
-import { preloadMonsterVisual } from './battle/preloadMonsterImages';
+import { aomoriKagurabiPhase } from '../core/progression/aomoriKagurabi';
+import {
+  aomoriChapterAfter,
+  aomoriChapterBefore,
+  aomoriGateOverride,
+  aomoriStoryActive,
+  AOMORI_FINAL_BATTLE,
+  registerAomoriStorySign,
+  aomoriFinalBattleLines,
+  visitAomoriStoryPlace,
+  aomoriFestivalBattle,
+  presentAomoriFestivalNight,
+} from './overworld/aomoriChapter';
+import { aomoriPlaza, applyAomoriEncounter, aomoriNickname } from './overworld/aomoriPlaza';
+import {
+  aomoriTemporaryDeparture,
+  aomoriRescueAt,
+  preloadAomoriRescueVisuals,
+} from './overworld/aomoriRescueRoute';
+import {
+  prepareRegionStoryBattle,
+  settleRegionStoryBattle,
+  finishRegionStoryBattle,
+} from './overworld/regionStoryBattle';
+import {
+  aomoriPlazaPending,
+  aomoriMusubiPending,
+  AOMORI_MUSUBI_WILD,
+} from '../core/progression/aomoriKodamaru';
+import type {
+  OverworldSceneData,
+  DebugBattle,
+  TiledProperty,
+  TiledObject,
+  BaseMap,
+  RootName,
+  FieldTrigger,
+  Chest,
+  MidBoss,
+  RegionGate,
+  RegionBoss,
+  Sign,
+} from './overworld/sceneTypes';
 import { HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet } from '../rendering/heroHighDetail';
 import { createBossMarker, preloadRegionBossVisuals } from './overworld/bossMarker';
-import { aomoriKagurabiPhase, KAGURABI_ID, setAomoriKagurabiPhase } from '../core/progression/aomoriKagurabi';
 /** フィールド・町・ダンジョン・離島をマス移動で調停する Scene。 */
 import Phaser from 'phaser';
 import { isLocalDevelopmentUrl } from '../core/localDevelopment';
@@ -76,7 +117,6 @@ import {
   midBossFlag,
   motifStamp,
   regionBossDefeated,
-  regionBossFlag,
 } from '../core/progression/route';
 import { developerTravelActive, toggleDeveloperTravel } from '../core/progression/developerTravel';
 import { canChallengeIslandBoss, rewardIslandBoss } from '../core/progression/island';
@@ -124,7 +164,6 @@ import {
   regionMiniMapView,
   visitedAreaIds,
   worldMapRegionViews,
-  type MapBase,
   type MapPlace,
   type TiledMapSource,
 } from './overworld/mapModels';
@@ -183,12 +222,7 @@ import {
   type EncounterSource,
 } from './overworld/encounterLifecycle';
 import { createEncounterResultHandlers } from './overworld/encounterResultHandlers';
-import {
-  aomoriFirstWild,
-  finishAomoriFirstWild,
-  kagurabiRescueLines,
-  kagurabiVictoryLines,
-} from './overworld/aomoriOpeningBattle';
+import { aomoriFirstWild } from './overworld/aomoriOpeningBattle';
 import { runCompanionRite, runOpeningSequence } from './overworld/storyFlow';
 import { musubiDamaPurchaseLines } from './overworld/storyScenes';
 import { hasStoryCompanion, storyCompanionId } from '../core/progression/storyCompanion';
@@ -198,7 +232,6 @@ import {
   islandEpilogueLines,
   lastBossStoryLines,
   midBossStoryLines,
-  regionBossStoryLines,
 } from './overworld/chapterMilestones';
 import { presentDialogue } from './overworld/dialogueFlow';
 import { currentMichiruGuideKey, type MichiruGuideKey } from './overworld/michiruGuide';
@@ -226,88 +259,6 @@ const TRIGGER_RADIUS = 1;
 const WORLD_MAP_KEY = 'worldmap';
 type HeroLookIndex = GameState['player']['appearance'];
 /** 特産品（イベントの無い たべもの・こうげいひん）は ★ 看板ではなく宝箱（scripts/scaffold-maps.ts） */
-type DebugBattle = Omit<BattleSceneData, 'zone'> & { zone?: 'field' | 'dungeon' };
-
-interface OverworldSceneData {
-  mapKey?: string;
-  spawnName?: string;
-  /** 地図のワープ：このマス（のとなりの歩けるマス）に立つ。spawnName より優先 */
-  spawnTile?: [number, number];
-  exactSpawn?: boolean;
-  interPrefectureArrival?: boolean;
-  transitionRequest?: MapTransitionRequest;
-  /** ?debug=battle のとき、マップに入ってすぐバトルを始める */
-  debugBattle?: DebugBattle | null;
-}
-
-interface TiledProperty {
-  name: string;
-  value: unknown;
-}
-
-type TiledObject = Phaser.Types.Tilemaps.TiledObject;
-
-/** 地図に出すマップ（県のフィールド。島にいるときは その島） */
-interface BaseMap extends MapBase {
-  key: string;
-  /** 地図の名前（RubyText） */
-  name: string;
-  width: number;
-  height: number;
-  tiles: readonly number[];
-  objects: TiledObject[];
-}
-type RootName = 'hud' | 'title' | 'fx' | 'dialogue' | 'travel';
-
-interface FieldTrigger {
-  id: string;
-  /** 近づいただけで始めるか（once のイベント・取ったスタンプは false） */
-  auto: () => boolean;
-  run: () => Promise<void>;
-}
-
-interface Chest {
-  key: string;
-  itemId: string;
-  itemName: string;
-  count: number;
-  sprite: Phaser.GameObjects.Image;
-  /** 特産品の宝箱（あけると 特産品の説明が出て、その特産品が もらえる） */
-  specialty?: { area: Area; motif: Motif; stamp: string };
-}
-
-interface MidBoss {
-  tile: number;
-  def: Monster;
-  parts: Phaser.GameObjects.GameObject[];
-  /** オーラの光のつぶを出しつづけるタイマー */
-  sparks?: Phaser.Time.TimerEvent;
-}
-
-/** 名所エリアの 関所（エリアの さかいの 門。openedBy の エリアの ぬしを たおすと ひらく） */
-interface RegionGate {
-  tile: number;
-  between: [string, string];
-  openedBy: string;
-  sprite: Phaser.GameObjects.Image;
-}
-
-/** 名所エリアの ぬし（名所の そばに 立つ「？」マーク） */
-interface RegionBoss {
-  regionId: string;
-  region: Region;
-  boss: MidBoss;
-}
-
-/** 名所の ★ 看板 */
-interface Sign {
-  /** dex.motifs に入る名所スタンプ。持っている＝その名所を見つけた */
-  stamp: string;
-  found: () => boolean;
-  /** 見つけた・チャレンジを終えた あとに、★ の色と「！」をいまの進みぐあいに合わせる */
-  refresh: () => void;
-}
-
 /** たいせんじょうで かったときの しょうきん（ふつうの ごほうびの ほかに） */
 const ARENA_PRIZE = 60;
 
@@ -448,8 +399,7 @@ export class OverworldScene extends Phaser.Scene {
   preload(): void {
     buildFieldTextures(this);
     const game = this.gs();
-    if (this.areaId() === 'aomori' && game && aomoriKagurabiPhase(game) === 'following')
-      preloadMonsterVisual(this, this.content(), KAGURABI_ID);
+    preloadAomoriRescueVisuals(this, this.content(), this.mapKey);
     if (this.kind() === 'field') preloadRegionBossVisuals(this, this.content(), this.areaId(), game);
     const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     this.load.tilemapTiledJSON(this.mapKey, `${base}/maps/${this.mapKey}.json`);
@@ -479,10 +429,10 @@ export class OverworldScene extends Phaser.Scene {
       prepareField: (context) => this.prepareEncounter(context),
       launchBattle: (context) => this.launchEncounter(context),
       restoreField: () => this.restoreEncounter(),
-      applyResult: (context, result, policy, flow) =>
-        context.source.type === 'aomori-first-wild'
-          ? finishAomoriFirstWild(result.outcome, this).then(() => this.renderHud())
-          : applyEncounterResultPolicy(context, policy, this.encounterResults, flow),
+      applyResult: async (context, result, policy, flow) => {
+        if (!(await applyAomoriEncounter(this.plazaField(), this.areaId(), context, result.outcome)))
+          await applyEncounterResultPolicy(context, policy, this.encounterResults, flow);
+      },
     });
     const persistedEncounters = createPersistedEncounterRuntime(this.encounters, this.registry);
     for (const r of ['hud', 'title', 'fx', 'dialogue', 'travel'] as const) this.root(r);
@@ -1177,7 +1127,9 @@ export class OverworldScene extends Phaser.Scene {
   /** 関所が ひらいているか（ぬしを たおした。開発者モードでは いつでも） */
   private gateOpen(g: RegionGate): boolean {
     const area = this.currentArea();
-    return this.devAll() || (!!area && regionBossDefeated(this.gs()?.progress, area.id, g.openedBy));
+    const game = this.gs();
+    const override = area?.id === 'aomori' ? aomoriGateOverride(game, g.between) : undefined;
+    return this.devAll() || (override ?? (!!area && regionBossDefeated(game?.progress, area.id, g.openedBy)));
   }
   private addRegionGate(obj: TiledObject, tx: number, ty: number): void {
     const between = String(prop(obj, 'between') ?? '').split(',') as [string, string];
@@ -1201,6 +1153,15 @@ export class OverworldScene extends Phaser.Scene {
   private async talkGateLocked(g: RegionGate): Promise<void> {
     this.busy = true;
     this.standStill();
+    const game = this.gs();
+    if (this.areaId() === 'aomori' && g.openedBy === 'tsugaru' && game && aomoriPlazaPending(game)) {
+      try {
+        await aomoriPlaza(this.plazaField());
+      } finally {
+        this.busy = false;
+      }
+      return;
+    }
     const [x, y] = this.playerTile();
     const here = this.regionAt(x, y);
     const to = this.regionDef(g.between.find((id) => id !== here) ?? g.between[1]);
@@ -1219,7 +1180,8 @@ export class OverworldScene extends Phaser.Scene {
   private addRegionBoss(obj: TiledObject, tx: number, ty: number, area: Area | undefined): void {
     const regionId = String(prop(obj, 'region') ?? '');
     const region = area?.regions.find((r) => r.id === regionId);
-    const def = region?.boss && this.content()?.monsters.get(region.boss.monsterId);
+    const rescue = area && aomoriRescueAt(this.gs(), area.id, regionId);
+    const def = region?.boss && this.content()?.monsters.get(rescue?.enemy ?? region.boss.monsterId);
     if (!area || !region || !def || this.devAll()) return;
     if (regionBossDefeated(this.gs()?.progress, area.id, regionId)) return;
     const boss = this.bossMarker(tx, ty, def, true);
@@ -1231,37 +1193,12 @@ export class OverworldScene extends Phaser.Scene {
     if (this.busy || this.inBattle) return;
     this.busy = true;
     this.standStill();
-    const game = this.gs();
-    const rescue =
-      this.areaId() === 'aomori' &&
-      rb.regionId === 'nebuta' &&
-      game &&
-      aomoriKagurabiPhase(game) === 'rescue';
-    const name = t('field.regionBossName', { region: rb.region.name });
-    const choice = await this.choose(
-      rescue
-        ? kagurabiRescueLines()
-        : [
-            { speaker: name, text: rb.region.boss?.line ?? t('field.bossBlock') },
-            { text: t('field.bossAsk') },
-          ],
-      [t('ui.yes'), t('ui.no')],
-    );
-    if (choice !== 0) {
-      await this.talk([{ text: t('field.bossLater') }]);
+    try {
+      const battle = await prepareRegionStoryBattle(this.plazaField(), this.areaId(), rb, this.heroLevel());
+      if (battle) this.startBattle(battle, { type: 'region-boss', regionId: rb.regionId });
+    } finally {
       this.busy = false;
-      return;
     }
-    this.busy = false;
-    this.startBattle(
-      {
-        enemyId: rb.boss.def.id,
-        level: rescue ? 2 : Math.max(rb.region.boss?.level ?? 1, this.heroLevel()),
-        zone: 'field',
-        isBoss: true,
-      },
-      { type: 'region-boss', regionId: rb.regionId },
-    );
   }
 
   /** ぬしを たおした：しるしを つけ、この エリアが openedBy の 関所を ひらく */
@@ -1270,29 +1207,25 @@ export class OverworldScene extends Phaser.Scene {
     const gs = this.gs();
     if (!area || !gs) return;
     this.busy = true;
-    const rescue = area.id === 'aomori' && rb.regionId === 'nebuta' && aomoriKagurabiPhase(gs) === 'rescue';
-    const reward = rewardMarkedBoss(gs, regionBossFlag(area.id, rb.regionId), 1).state;
-    this.setGame(rescue ? setAomoriKagurabiPhase(reward, 'following') : reward);
+    const { state, rescue, lines } = settleRegionStoryBattle(gs, area.id, rb);
+    this.setGame(state);
     if (rescue) this.checkpointField();
     this.regionBosses.delete(rb.boss.tile);
     this.dismissBoss(rb.boss);
-    const opened = [...this.regionGates.values()].filter((g) => g.openedBy === rb.regionId);
-    for (const g of opened) this.syncGate(g);
+    const opened = [...this.regionGates.values()].filter(
+      (g) => g.openedBy === rb.regionId && this.gateOpen(g),
+    );
+    for (const g of this.regionGates.values()) this.syncGate(g);
     const dungeonOpened = this.syncLockedTransitions();
     this.renderHud();
     await this.wait(650);
     playSfx('victory');
-    const lines = [
-      { text: t('field.regionBossDown', { region: rb.region.name }) },
-      { text: t('field.trialCoreReward', { n: 1 }) },
-      ...(rescue ? kagurabiVictoryLines() : regionBossStoryLines(area.id, rb.regionId, rb.boss.def.name)),
-    ];
     for (const g of opened) {
       const to = this.regionDef(g.between.find((id) => id !== rb.regionId) ?? g.between[1]);
       lines.push({ text: t('field.gateOpened', { to: to?.name ?? '' }) });
     }
     if (dungeonOpened) lines.push({ text: t('field.dungeonOpened') });
-    await this.talk(lines);
+    await finishRegionStoryBattle(this.plazaField(), rescue, lines);
   }
 
   /** エリアに 入った：名前を 出す（おなじ エリアの 中では 出さない） */
@@ -1302,17 +1235,11 @@ export class OverworldScene extends Phaser.Scene {
     const first = this.currentRegion === null;
     this.currentRegion = id;
     const game = this.gs();
-    if (
-      this.mapKey === 'aomori-field' &&
-      id === 'sannai' &&
-      game &&
-      aomoriKagurabiPhase(game) === 'following'
-    ) {
-      this.setGame(setAomoriKagurabiPhase(game, 'departed'));
+    const departure = game && aomoriTemporaryDeparture(game, this.mapKey, id);
+    if (departure) {
+      this.setGame(departure.game);
       this.fieldPartner.clearStory();
-      void this.fieldFlow.run('kagurabi-departure', async () => {
-        await this.talk([{ text: t('field.aomoriOpening.kagurabiParts') }]);
-      });
+      void this.fieldFlow.run('aomori-departure', () => this.talk([{ text: t(departure.key) }]));
     }
     this.renderHud();
     const def = this.regionDef(id);
@@ -1326,7 +1253,9 @@ export class OverworldScene extends Phaser.Scene {
   private addMidBoss(tx: number, ty: number, area: Area | undefined): void {
     const def = area?.midBoss ? this.content()?.monsters.get(area.midBoss) : undefined;
     if (!area || !def) return;
-    const defeated = this.gs()?.progress.eventsDone.includes(midBossFlag(area.id));
+    const defeated =
+      this.gs()?.progress.eventsDone.includes(midBossFlag(area.id)) ||
+      (area.id === 'aomori' && aomoriStoryActive(this.gs()));
     if (defeated || this.devAll()) return;
     this.midBoss = this.bossMarker(tx, ty, def);
   }
@@ -1334,7 +1263,14 @@ export class OverworldScene extends Phaser.Scene {
   /** 県ボス：ダンジョンの おくの へや（さいだんの 前）に 立つ。見た目と ぶつかったときは 中ボスと同じ。倒すと 県のしるし */
   private addAreaBoss(tx: number, ty: number, area: Area | undefined): void {
     const def = area?.boss ? this.content()?.monsters.get(area.boss) : undefined;
-    if (!area || !def || this.devAll() || this.gs()?.progress.eventsDone.includes(areaBossFlag(area.id)))
+    if (
+      !area ||
+      !def ||
+      this.devAll() ||
+      this.gs()?.progress.eventsDone.some(
+        (id) => id === areaBossFlag(area.id) || (area.id === 'aomori' && id === AOMORI_FINAL_BATTLE),
+      )
+    )
       return;
     this.areaBoss = this.bossMarker(tx, ty, def);
   }
@@ -1346,6 +1282,13 @@ export class OverworldScene extends Phaser.Scene {
     return { tile, def, ...createBossMarker(this, tx * TILE + 8, ty * TILE + 8, this.rng, monster) };
   }
   private addEvent(obj: TiledObject, tx: number, ty: number, area: Area | undefined): void {
+    if (obj.name?.startsWith('story.') && this.gs()?.progress.counters['story.aomori.first-wild'] === 2) {
+      const name = obj.name;
+      registerAomoriStorySign(this, name, tx * TILE + 8, ty * TILE + 8, this.idx(tx, ty), this.signs, () =>
+        this.playAomoriStoryPlace(name),
+      );
+      return;
+    }
     const ev = area?.events.find((e) => e.trigger.map === this.mapKey && e.trigger.objectName === obj.name);
     if (!area || !ev) return;
     const motif = area.motifs.find((m) => m.id === ev.motifId);
@@ -1356,6 +1299,14 @@ export class OverworldScene extends Phaser.Scene {
     this.addTrigger(tx, ty, { id: ev.id, auto: () => !done(), run });
     this.signs.set(this.idx(tx, ty), run);
     if (this.kind() === 'field') this.stampIds.push(sign.stamp);
+  }
+  private async playAomoriStoryPlace(name: string): Promise<void> {
+    let festival = false;
+    const field = this.plazaField();
+    await this.fieldFlow.run('aomori-story-place', async () => {
+      festival = (await visitAomoriStoryPlace(field, name)) === 'festival';
+    });
+    if (festival) this.startBattle(aomoriFestivalBattle(this.heroLevel()), { type: 'aomori-festival' });
   }
   private addLandmark(obj: TiledObject, tx: number, ty: number, area: Area | undefined): void {
     const motif = area?.motifs.find((m) => m.id === prop(obj, 'motifId'));
@@ -1609,7 +1560,13 @@ export class OverworldScene extends Phaser.Scene {
     if (!ab || this.busy || this.inBattle) return;
     const area = this.currentArea();
     if (area && !(await this.requireRegionBosses(area))) return;
-    if (!(await this.askBossBattle(ab.def))) return;
+    const game = this.gs();
+    if (area?.id === 'aomori' && game && aomoriChapterAfter(game, 'final')) {
+      this.busy = true;
+      const ready = await aomoriChapterBefore(this.plazaField(), 'final');
+      this.busy = false;
+      if (!ready) return;
+    } else if (!(await this.askBossBattle(ab.def))) return;
     this.startBattle(
       { enemyId: ab.def.id, level: this.heroLevel(), zone: 'dungeon', isBoss: true },
       { type: 'area-boss' },
@@ -1695,12 +1652,22 @@ export class OverworldScene extends Phaser.Scene {
     const gs = this.gs();
     if (!ab || !area || !gs) return;
     this.busy = true;
-    this.setGame(rewardAreaBoss(gs, area.id).state);
+    const closing = area.id === 'aomori' && aomoriStoryActive(gs);
+    this.setGame(
+      closing ? markDone(gs, { eventId: AOMORI_FINAL_BATTLE }) : rewardAreaBoss(gs, area.id).state,
+    );
     this.areaBoss = null;
     this.dismissBoss(ab);
     this.renderHud();
     await this.wait(650);
     playSfx('victory');
+    if (closing) {
+      await this.talk([
+        ...aomoriFinalBattleLines(),
+        { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.bossReturn') },
+      ]);
+      return;
+    }
     const epilogue = tOpt(`field.areaBossAfter.${area.id}`);
     await this.talk([
       ...(epilogue ? [{ speaker: ab.def.name, text: epilogue }] : []),
@@ -1708,6 +1675,48 @@ export class OverworldScene extends Phaser.Scene {
       { text: t('field.areaSign', { name: area.name }) },
       { text: t('field.trialCoreReward', { n: 2 }) },
     ]);
+  }
+
+  private async chooseStoryCompanion(aomoriPlaza = false): Promise<void> {
+    const game = this.gs();
+    const content = this.content();
+    if (game && content) {
+      await runCompanionRite({
+        aomoriPlaza,
+        game,
+        content,
+        root: this.root('travel'),
+        talk: (storyLines) => this.talk(storyLines),
+        save: (state) => this.setGame(state),
+        getGame: () => this.gs() ?? game,
+        afterOverlay: () => {
+          this.inputLockUntil = this.time.now + 250;
+          this.waitRelease = true;
+        },
+      });
+    }
+  }
+
+  private plazaField() {
+    return {
+      gs: this.gs.bind(this),
+      night: (lines: DialogueLine[]) => presentAomoriFestivalNight(this, () => this.talk(lines)),
+      setGame: this.setGame.bind(this),
+      choose: this.choose.bind(this),
+      talk: this.talk.bind(this),
+      chooseCompanion: () => this.chooseStoryCompanion(true),
+      nickname: (_uid: string, id: string) =>
+        aomoriNickname(
+          this.root('travel'),
+          this.content()?.monsters.get(id)?.name ?? t('field.aomoriRoute.newAlly'),
+        ),
+      startRival: (data: BattleSceneData) => this.startBattle(data, { type: 'aomori-rival' }),
+      refresh: () => {
+        for (const gate of this.regionGates.values()) this.syncGate(gate);
+        this.syncLockedTransitions();
+        this.renderHud();
+      },
+    };
   }
 
   private storyCompanion(): { id: string; name: string } | undefined {
@@ -1810,22 +1819,7 @@ export class OverworldScene extends Phaser.Scene {
     const lines = sourceLines.map((l) => ({ ...l, speaker: l.speaker ?? npc.name }));
     if (npc.key === 'npc-iwate-musubi' && currentGame && !hasStoryCompanion(currentGame)) {
       await this.talk(lines);
-      const game = this.gs();
-      const content = this.content();
-      if (game && content) {
-        await runCompanionRite({
-          game,
-          content,
-          root: this.root('travel'),
-          talk: (storyLines) => this.talk(storyLines),
-          save: (state) => this.setGame(state),
-          getGame: () => this.gs() ?? game,
-          afterOverlay: () => {
-            this.inputLockUntil = this.time.now + 250;
-            this.waitRelease = true;
-          },
-        });
-      }
+      await this.chooseStoryCompanion();
       npc.sprite.setFrame(walkFrame('down', 1));
       npc.facing = 'down';
       this.busy = false;
@@ -2400,7 +2394,12 @@ export class OverworldScene extends Phaser.Scene {
       suppressed,
     });
     this.encounterPolicyState = result.state;
-    if (result.battle) this.startBattle(result.battle);
+    if (result.battle)
+      this.startBattle(
+        this.mapKey === 'aomori-field' && this.currentRegion === 'sannai' && aomoriMusubiPending(gs)
+          ? { ...result.battle, enemyId: this.rng.pick(AOMORI_MUSUBI_WILD), level: 3 }
+          : result.battle,
+      );
   }
 
   /** 立っている マスの 地面（フィールド・島だけ。町・ダンジョンは null） */

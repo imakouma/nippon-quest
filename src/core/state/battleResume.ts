@@ -132,6 +132,8 @@ export const battleStateResumeSchema = z.object({
   seed: z.string().min(1),
   outcome: z.enum(['ongoing', 'victory', 'defeat', 'fled', 'recruited']),
   isBossBattle: z.boolean(),
+  guaranteedMusubi: z.boolean().optional(),
+  scriptedSupportId: z.string().optional(),
   ruleset: battleRulesetSchema,
   log: z.preprocess(() => [], z.array(z.never())),
 });
@@ -176,6 +178,8 @@ const encounterSourceSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('arena'), opponentId: z.string().min(1) }),
   z.object({ type: z.literal('script') }),
   z.object({ type: z.literal('aomori-first-wild') }),
+  z.object({ type: z.literal('aomori-rival') }),
+  z.object({ type: z.literal('aomori-festival') }),
 ]);
 
 const groundSchema = z.enum(['grass', 'forest', 'mountain', 'beach', 'shore', 'farm']);
@@ -293,7 +297,9 @@ export type PersistedEncounterSource =
   | { type: 'island-boss'; islandId: string }
   | { type: 'arena'; opponentId: string }
   | { type: 'script' }
-  | { type: 'aomori-first-wild' };
+  | { type: 'aomori-first-wild' }
+  | { type: 'aomori-rival' }
+  | { type: 'aomori-festival' };
 
 interface PersistedBattleLaunchBase {
   enemyId: string;
