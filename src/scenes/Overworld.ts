@@ -21,7 +21,6 @@ import type { LocomotionEvent } from '../core/world/playerLocomotion';
 import {
   canTraverseElevation,
   elevationAt,
-  projectedWorldY,
   terrainElevationFromObjects,
   type TerrainElevation,
 } from '../core/world/terrainElevation';
@@ -812,10 +811,8 @@ export class OverworldScene extends Phaser.Scene {
         type: 'footPlanted',
         ground: this.kind() === 'field' || this.kind() === 'enclave' ? groundOfTile(tile) : null,
         x: event.at.x * TILE + TILE / 2,
-        y: projectedWorldY(
-          (event.at.y + 1) * TILE,
-          elevationAt(this.terrainElevation, event.at.x, event.at.y),
-        ),
+        y: (event.at.y + 1) * TILE,
+        elevation: elevationAt(this.terrainElevation, event.at.x, event.at.y),
       });
       return;
     }
