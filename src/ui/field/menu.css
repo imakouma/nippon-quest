@@ -80,7 +80,7 @@
 }
 .nq-menu-head > .nq-dex-toolbar .nq-dex-region {
   max-width: none;
-  min-height: 48px;
+  height: 48px;
 }
 .nq-menu-head > .nq-dex-toolbar + .nq-menu-back {
   margin-inline-start: 0;
