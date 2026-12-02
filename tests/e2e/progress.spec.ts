@@ -157,7 +157,14 @@ test('新規ゲームから学習ロードマップを直接開き、セーブ�
     await expect(menuHome).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout: 15_000, intervals: [500, 1_000] });
   await menuHome.getByRole('button', { name: /がくしゅう/ }).click();
-  await expect(subject.getByRole('option')).toHaveText(['算数', '国語', '理科', '社会', '生活', '英語']);
+  await expect(atlas.getByRole('combobox', { name: '教科' }).getByRole('option')).toHaveText([
+    '算数',
+    '国語',
+    '理科',
+    '社会',
+    '生活',
+    '英語',
+  ]);
   await page.screenshot({ path: testInfo.outputPath('learning-roadmap-developer-mode.png') });
   await atlas.getByRole('button', { name: 'もどる', exact: true }).click();
   await expect(menuHome).toBeVisible();
