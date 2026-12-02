@@ -18,6 +18,7 @@ import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
 import { playSfx } from '../sfx';
 import { useModalFocus } from '../useModalFocus';
+import { BagFootprint } from './BagFootprint';
 import { DexToolbar } from './DexToolbar';
 import { DexTravelRecord } from './DexTravelRecord';
 import { MenuPartyHp } from './MenuPartyHp';
@@ -631,21 +632,5 @@ export function MenuOverlay({
         )}
       </div>
     </div>
-  );
-}
-
-function BagFootprint({ size }: { size: { w: number; h: number } }) {
-  const count = size.w * size.h;
-  return (
-    <span
-      class={`nq-dex-bag-size nq-dex-bag-${size.w}x${size.h}`}
-      aria-label={t('field.bagCost', { n: count })}
-    >
-      <span class="nq-dex-bag-cells" aria-hidden="true">
-        {Array.from({ length: count }, (_, index) => (
-          <i key={index} />
-        ))}
-      </span>
-    </span>
   );
 }
