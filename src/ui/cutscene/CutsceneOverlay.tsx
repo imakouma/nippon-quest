@@ -61,8 +61,21 @@ export function CutsceneOverlay({
 
   useEffect(() => {
     if (!auto || !tw.done) return;
-    const timer = window.setTimeout(() => live.current.advance(), cutsceneAutoWaitMs(lineText));
-    return () => window.clearTimeout(timer);
+    let timer: number | undefined;
+    const syncAutoAdvance = () => {
+      window.clearTimeout(timer);
+      if (document.visibilityState === 'visible') {
+        timer = window.setTimeout(() => {
+          if (document.visibilityState === 'visible') live.current.advance();
+        }, cutsceneAutoWaitMs(lineText));
+      }
+    };
+    document.addEventListener('visibilitychange', syncAutoAdvance);
+    syncAutoAdvance();
+    return () => {
+      document.removeEventListener('visibilitychange', syncAutoAdvance);
+      window.clearTimeout(timer);
+    };
   }, [auto, index, lineText, tw.done]);
 
   useEffect(() => {
