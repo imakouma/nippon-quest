@@ -28,6 +28,16 @@ describe('フィールドの 見た目（overworldView）', () => {
     }
   });
 
+  it('道から石段へつながる境目に草のふちを描かない', () => {
+    const tiles = grid([
+      [1, 163, 1],
+      [1, 306, 1],
+      [1, 163, 1],
+    ]);
+    expect(viewTileAt(tiles, 3, 3, 1)).toBe(VIEW.ROAD + 5);
+    expect(viewTileAt(tiles, 3, 3, 7)).toBe(VIEW.ROAD + 5);
+  });
+
   it('外周は同種として扱い、未知番号や空配列は元の表示へ戻す', () => {
     expect(viewTileAt([163], 1, 1, 0)).toBe(VIEW.ROAD + 15);
     expect(viewTileAt([149], 1, 1, 0)).toBe(VIEW.FOREST + 15);

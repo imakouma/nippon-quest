@@ -335,6 +335,14 @@ describe('マップ', () => {
       aomori.layers.find((layer) => layer.name === 'elevation')?.objects ?? [],
     );
 
+    for (const y of [67, 68]) {
+      for (let x = 56; x <= 72; x++) expect(background[y * aomori.width + x]).toBe(ROAD_TILE);
+    }
+    for (const y of [73, 77]) {
+      for (const x of [64, 65, 66]) expect(background[y * aomori.width + x]).toBe(ROAD_TILE);
+    }
+    for (const x of [58, 59]) expect(background[66 * aomori.width + x]).not.toBe(ROAD_TILE);
+
     for (let y = 0; y < aomori.height; y++) {
       for (let x = 0; x < aomori.width - 1; x++) {
         const left = y * aomori.width + x;
