@@ -85,7 +85,7 @@ describe('PlayerLocomotionController', () => {
     for (let repeat = 0; repeat < 3; repeat++) {
       controller.dispatch({ type: 'bump', direction: 'down' });
       controller.advance(16);
-      expect(player.y).not.toBe(56);
+      expect([player.x, player.y]).toEqual([40, 56]);
       expect(target).toEqual({ x: 40, y: 56 });
       controller.advance(160);
     }

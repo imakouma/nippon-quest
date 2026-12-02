@@ -20,19 +20,6 @@ export interface PlayerMotionPose {
   shadowScale: number;
 }
 
-const directionOffset = (facing: Dir): readonly [number, number] => {
-  switch (facing) {
-    case 'left':
-      return [-1, 0];
-    case 'right':
-      return [1, 0];
-    case 'up':
-      return [0, -1];
-    case 'down':
-      return [0, 1];
-  }
-};
-
 const plantedPose = (facing: Dir): PlayerMotionPose => ({
   frame: walkFrame(facing, 1),
   offsetX: 0,
@@ -41,10 +28,6 @@ const plantedPose = (facing: Dir): PlayerMotionPose => ({
 });
 
 export function playerMotionPose(state: PlayerMotionState): PlayerMotionPose {
-  if (state.phase === 'idle' || state.phase === 'scripted' || state.phase === 'frozen') {
-    return plantedPose(state.facing);
-  }
-
   if (state.phase === 'stepping') {
     if (state.progress <= 0 || state.progress >= 1) return plantedPose(state.facing);
     const cycle = state.progress + (state.leadFoot === 'b' ? 1 : 0);
@@ -66,15 +49,5 @@ export function playerMotionPose(state: PlayerMotionState): PlayerMotionPose {
     };
   }
 
-  if (state.phase === 'bumping' && (state.progress <= 0 || state.progress >= 1)) {
-    return plantedPose(state.facing);
-  }
-
-  const [offsetX, offsetY] = directionOffset(state.facing);
-  return {
-    frame: walkFrame(state.facing, 1),
-    offsetX,
-    offsetY,
-    shadowScale: 0.875,
-  };
+  return plantedPose(state.facing);
 }

@@ -57,12 +57,10 @@ describe('主人公の移動ポーズ', () => {
     expect(playerMotionPose(step('b', 0.95)).frame).toBe(walkFrame('right', 1));
   });
 
-  it('方向転換と壁衝突は論理位置を変えず、1px以内の整数オフセットになる', () => {
+  it('方向転換は描画位置を変えずに専用ポーズを使う', () => {
     const states: PlayerMotionState[] = [
       { phase: 'turning', facing: 'left', elapsedMs: 20 },
       { phase: 'turning', facing: 'up', elapsedMs: 40 },
-      { phase: 'bumping', facing: 'right', progress: 0.5 },
-      { phase: 'bumping', facing: 'down', progress: 0.5 },
     ];
 
     for (const state of states) {
@@ -81,8 +79,8 @@ describe('主人公の移動ポーズ', () => {
     );
   });
 
-  it('衝突の開始と終了、scripted/frozen は接地ポーズを保つ', () => {
-    for (const progress of [0, 1]) {
+  it('衝突中と scripted/frozen は接地ポーズを保つ', () => {
+    for (const progress of [0, 0.5, 1]) {
       expect(playerMotionPose({ phase: 'bumping', facing: 'up', progress })).toEqual(
         playerMotionPose(idle('up')),
       );
