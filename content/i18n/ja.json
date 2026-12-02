@@ -2365,14 +2365,6 @@
     "learningContinue": "前回[ぜんかい]のつづき",
     "learningLocked": "まだ あそべない",
     "learningBookGrade": "{n}年[ねん]生[せい]",
-    "learningSpine": {
-      "kokugo": "国語",
-      "sansu": "算数",
-      "seikatsu": "生活科",
-      "rika": "理科",
-      "shakai": "社会",
-      "eigo": "英語"
-    },
     "roadmapAllSubjects": "全教科[ぜんきょうか]",
     "roadmapSubjectShort": {
       "all": "全[ぜん]",
