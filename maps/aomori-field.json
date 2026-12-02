@@ -1104,7 +1104,7 @@
           "x": 912,
           "y": 1072,
           "width": 16,
-          "height": 16,
+          "height": 32,
           "properties": [{ "name": "elevation", "type": "int", "value": 1 }]
         },
         {
@@ -1114,7 +1114,7 @@
           "x": 928,
           "y": 1072,
           "width": 16,
-          "height": 16,
+          "height": 32,
           "properties": [{ "name": "elevation", "type": "int", "value": 2 }]
         },
         {
@@ -1124,7 +1124,7 @@
           "x": 944,
           "y": 1072,
           "width": 16,
-          "height": 16,
+          "height": 32,
           "properties": [{ "name": "elevation", "type": "int", "value": 3 }]
         },
         {
@@ -1132,9 +1132,9 @@
           "name": "orchard_east_ramp_3",
           "type": "elevation",
           "x": 1088,
-          "y": 1088,
+          "y": 1072,
           "width": 16,
-          "height": 16,
+          "height": 32,
           "properties": [{ "name": "elevation", "type": "int", "value": 3 }]
         },
         {
@@ -1142,9 +1142,9 @@
           "name": "orchard_east_ramp_2",
           "type": "elevation",
           "x": 1104,
-          "y": 1088,
+          "y": 1072,
           "width": 16,
-          "height": 16,
+          "height": 32,
           "properties": [{ "name": "elevation", "type": "int", "value": 2 }]
         },
         {
@@ -1152,9 +1152,9 @@
           "name": "orchard_east_ramp_1",
           "type": "elevation",
           "x": 1120,
-          "y": 1088,
+          "y": 1072,
           "width": 16,
-          "height": 16,
+          "height": 32,
           "properties": [{ "name": "elevation", "type": "int", "value": 1 }]
         },
         {
