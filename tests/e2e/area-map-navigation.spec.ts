@@ -12,7 +12,10 @@ test('歩行中も県名付きミニマップが残り、県マップを拡大�
   await expect(miniMap).toBeVisible({ timeout: 40_000 });
   await expect(miniMap).toHaveAttribute('aria-keyshortcuts', 'M');
   await expect(page.getByRole('button', { name: 'メニュー' })).toHaveAttribute('aria-keyshortcuts', 'I');
-  await expect(miniMap.locator('.nq-mini-open')).toHaveText('青森県');
+  await expect(miniMap.locator('.nq-mini-prefecture')).toHaveText('青森県');
+  await expect(miniMap.locator('.nq-mini-prefecture')).toHaveCSS('top', '0px');
+  await expect(miniMap.locator('.nq-mini-prefecture')).toHaveCSS('left', '0px');
+  await expect(miniMap.locator('.nq-mini-open')).toHaveCSS('bottom', '0px');
   await expect(miniMap).toHaveCSS('width', '168px');
   await expect(miniMap).toHaveCSS('height', '140px');
   await expect(page.locator('.nq-fhud-loc')).toHaveCount(0);
@@ -32,7 +35,7 @@ test('歩行中も県名付きミニマップが残り、県マップを拡大�
   await page.keyboard.down('ArrowRight');
   try {
     await expect(miniMap).toBeVisible();
-    await expect(miniMap.locator('.nq-mini-open')).toHaveText('青森県');
+    await expect(miniMap.locator('.nq-mini-prefecture')).toHaveText('青森県');
     await expect.poll(() => player.getAttribute('data-player-tile')).not.toBe(tileBeforeWalking);
   } finally {
     await page.keyboard.up('ArrowRight');
@@ -219,7 +222,7 @@ test('鳥取県の大きな地図で現在県だけを詳しく、周辺県を�
 
   const miniMap = page.getByRole('button', { name: '鳥取県の ちずを ひらく', exact: true });
   await expect(miniMap).toBeVisible({ timeout: 40_000 });
-  await expect(miniMap.locator('.nq-mini-open')).toHaveText('鳥取県');
+  await expect(miniMap.locator('.nq-mini-prefecture')).toHaveText('鳥取県');
   await miniMap.click();
   await expect(page.locator('.nq-amap-view')).toBeVisible();
   await expect(page.locator('.nq-amap-region-context')).toBeVisible();
