@@ -45,6 +45,7 @@ export function integrationHeadReader(root: string): () => string {
 
 export function integratedPreview(): Plugin {
   let root: string;
+  let assetPrefix: string;
   let stamp: string;
   let index: string;
   let building: Promise<string> | undefined;
@@ -99,6 +100,7 @@ export function integratedPreview(): Plugin {
     name: 'nihonquest:integrated-preview',
     configResolved(config) {
       root = config.root;
+      assetPrefix = `${config.base}assets/`;
       stamp = resolve(root, config.build.outDir, stampName);
       index = resolve(root, config.build.outDir, 'index.html');
     },
@@ -114,7 +116,8 @@ export function integratedPreview(): Plugin {
       server.middlewares.use((req, res, next) => {
         void ensureCurrent()
           .then((head) => {
-            res.setHeader('Cache-Control', 'no-store');
+            // Vite uses ETags for static assets, so unchanged files can be reused on reload.
+            res.setHeader('Cache-Control', req.url?.startsWith(assetPrefix) ? 'no-cache' : 'no-store');
             res.setHeader('X-NQ-Commit', head);
             if (req.url === '/__integrated-preview') {
               res.setHeader('Content-Type', 'application/json');
