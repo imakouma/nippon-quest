@@ -308,6 +308,7 @@ function heroCommand(
       // 主人公は 動かない（たおれて いる ときなど）。オトモと てきは 動く
       return;
     case 'attack':
+      if (hero.hp <= 0) return;
       // たたかう は 問題なしで いつでも 撃てる（ゲームが止まらない保証）。かわりに いりょくは 等倍
       ev.push({
         t: 'act',

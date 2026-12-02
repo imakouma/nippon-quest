@@ -1305,6 +1305,25 @@ it('予告されたターンは傷ついた主人公を先に回復し、その�
   expect(damage).toBeGreaterThan(heal);
 });
 
+it('ボスの先制攻撃で倒れた主人公は通常攻撃せず、オトモは行動する', async () => {
+  const { state } = await setup({ enemyId: 'aomori-midboss-nebuta-taisho', withMonster: true });
+  const battle = { ...tough(state), isBossBattle: true, turn: 3 };
+  battle.ally.hero.hp = 1;
+  battle.ally.hero.stats.spd = 1;
+  battle.ally.monsters[0]!.stats.spd = 0;
+  battle.enemy.stats.spd = 999;
+
+  const result = act(battle, { kind: 'attack' }, D);
+  expect(result.evaluation.allowed).toBe(true);
+  expect(result.state.ally.hero.hp).toBe(0);
+  expect(result.events.flatMap((event) => (event.t === 'act' ? [event.actorId] : []))).toEqual([
+    battle.enemy.id,
+    battle.ally.monsters[0]!.id,
+  ]);
+  expect(result.state.outcome).toBe('ongoing');
+  expect(result.state.turn).toBe(4);
+});
+
 it.each([
   ['aomori-boss-tsugaru-no-nushi', 4],
   ['aomori-lastboss-tsugaru-tamenobu', 5],
