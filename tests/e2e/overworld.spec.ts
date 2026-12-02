@@ -182,9 +182,14 @@ test('青森の石段と横道を一段ずつ昇降し、段丘を実地形3Dで
   for (const y of [76, 75, 74, 73]) await walkOneTile(page, 'ArrowUp', [65, y]);
   for (const y of [74, 75, 76, 77]) await walkOneTile(page, 'ArrowDown', [65, y]);
 
-  await teleport(page, [71, 68], { area: 'aomori', map: 'aomori-field', devAll: true });
-  for (const x of [70, 69, 68, 67]) await walkOneTile(page, 'ArrowLeft', [x, 68]);
-  for (const x of [68, 69, 70, 71]) await walkOneTile(page, 'ArrowRight', [x, 68]);
+  for (const y of [67, 68]) {
+    await teleport(page, [71, y], { area: 'aomori', map: 'aomori-field', devAll: true });
+    for (const x of [70, 69, 68, 67]) await walkOneTile(page, 'ArrowLeft', [x, y]);
+    for (const x of [68, 69, 70, 71]) await walkOneTile(page, 'ArrowRight', [x, y]);
+    await teleport(page, [56, y], { area: 'aomori', map: 'aomori-field', devAll: true });
+    for (const x of [57, 58, 59, 60]) await walkOneTile(page, 'ArrowRight', [x, y]);
+    for (const x of [59, 58, 57, 56]) await walkOneTile(page, 'ArrowLeft', [x, y]);
+  }
 
   await expect
     .poll(() => page.evaluate(() => window.__nq.scene.getScene('Overworld').cameras.main.hasPostPipeline))
