@@ -117,10 +117,14 @@ export function RegionMiniMap({
         )}
       </div>
       {region.hero && <span class="nq-mini-hero" style={{ left: viewWidth / 2, top: viewHeight / 2 }} />}
-      <span class="nq-mini-open" aria-hidden="true">
-        <span>{displayText(displayLabel)}</span>
-        <span>{areaName && areaName !== displayLabel ? displayText(areaName) : ''}</span>
+      <span class="nq-mini-prefecture" aria-hidden="true">
+        {displayText(displayLabel)}
       </span>
+      {areaName && areaName !== displayLabel && (
+        <span class="nq-mini-open" aria-hidden="true">
+          {displayText(areaName)}
+        </span>
+      )}
     </button>
   );
 }
