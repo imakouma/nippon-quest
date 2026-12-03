@@ -3,7 +3,7 @@ import type { RendererContext } from '../../contracts';
 import { t } from '../../../ui/i18n';
 import { RubyLabel } from '../../../ui/RubyLabel';
 import { stripRuby } from '../../../ui/ruby';
-import { Feedback } from '../shared/Feedback';
+import { Feedback, type FeedbackKind } from '../shared/Feedback';
 import { TimerBar } from '../shared/TimerBar';
 import { evaluateExpression } from './expression';
 import type { ExperimentPayload } from './schema';
@@ -31,6 +31,7 @@ export function ExperimentView({ ctx, payload, onDone }: Props) {
     [payload.controls],
   );
   const [phase, setPhase] = useState<Phase>('predict');
+  const [feedback, setFeedback] = useState<FeedbackKind | null>(null);
   const [prediction, setPrediction] = useState<string | null>(null);
   const [values, setValues] = useState<Record<string, number>>(initialValues);
   const [runs, setRuns] = useState<number[]>([]);
@@ -45,6 +46,7 @@ export function ExperimentView({ ctx, payload, onDone }: Props) {
     if (doneRef.current) return;
     doneRef.current = true;
     setPhase('done');
+    setFeedback(timedOut ? 'timeout' : predictionCorrect ? 'correct' : 'partial');
     const score = timedOut ? 0 : predictionCorrect ? 1 : 0.5;
     timers.current.push(
       window.setTimeout(
@@ -224,7 +226,7 @@ export function ExperimentView({ ctx, payload, onDone }: Props) {
           )}
         </section>
       )}
-      {phase === 'done' && <Feedback kind={predictionCorrect ? 'correct' : 'partial'} />}
+      {feedback && <Feedback kind={feedback} />}
     </div>
   );
 }
