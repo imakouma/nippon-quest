@@ -55,7 +55,12 @@ export class FieldInputController {
     if (c?.down.isDown || k?.S.isDown) return 'down';
     if (this.touchDirection) return this.touchDirection;
     const pointer = this.scene.input.activePointer;
-    if (!pointer.leftButtonDown() || pointer.getDuration() <= 150) return null;
+    if (
+      pointer.downElement !== this.scene.game.canvas ||
+      !pointer.leftButtonDown() ||
+      pointer.getDuration() <= 150
+    )
+      return null;
     const world = pointer.positionToCamera(this.scene.cameras.main) as Phaser.Math.Vector2;
     const player = this.callbacks.player();
     const dx = world.x - player.x;
