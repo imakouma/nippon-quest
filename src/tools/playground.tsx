@@ -104,6 +104,7 @@ function resultStatus(result: QuestionResult): { key: string; label: string } {
 function App() {
   const [file, setFile] = useState('');
   const [entries, setEntries] = useState<QuestionEntry[]>([]);
+  const [allQuestionsReady, setAllQuestionsReady] = useState(false);
   const [units, setUnits] = useState<ReadonlyMap<string, string>>(new Map());
   const [subjects, setSubjects] = useState<ReadonlyMap<string, string>>(new Map());
   const [catalog, setCatalog] = useState<QuestionCatalog>();
@@ -156,7 +157,10 @@ function App() {
     window.clearTimeout(deferredLoad.current);
     if (!fullLoad.current && !files) {
       fullLoad.current = readQuestionFiles(manifestFiles.current, readFile)
-        .then(publishQuestions)
+        .then(() => {
+          publishQuestions();
+          setAllQuestionsReady(true);
+        })
         .catch((error) => {
           fullLoad.current = undefined;
           throw error;
@@ -448,6 +452,7 @@ function App() {
       <main class="pg-workspace">
         <QuestionList
           entries={entries}
+          allQuestionsReady={allQuestionsReady}
           units={units}
           subjects={subjects}
           catalog={catalog}

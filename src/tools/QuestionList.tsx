@@ -38,6 +38,7 @@ export interface QuestionEntry {
 
 export interface QuestionListProps {
   entries: QuestionEntry[];
+  allQuestionsReady: boolean;
   /** 単元コード → 名前（units.json） */
   units: ReadonlyMap<string, string>;
   /** 教科コード → 名前（i18n の subjects） */
@@ -135,6 +136,7 @@ function filesForUnit(
 
 export function QuestionList({
   entries,
+  allQuestionsReady,
   units,
   subjects,
   catalog,
@@ -151,9 +153,7 @@ export function QuestionList({
   const [scopeUnit, setScopeUnit] = useState<string | null | undefined>(undefined);
   const [scopeCategory, setScopeCategory] = useState<KanjiCategory | undefined>();
   const folderTools = useFolderState();
-  const folderReady =
-    !catalog || entries.filter((entry) => !isSample(entry)).length >= catalog.totalQuestions;
-  const activeFolderTools = { ...folderTools, busy: folderTools.busy || !folderReady };
+  const activeFolderTools = { ...folderTools, busy: folderTools.busy || !allQuestionsReady };
   const search = useMemo(() => new Map(entries.map((e) => [e.key, haystack(e)])), [entries]);
 
   const unitFiles = new Set(filesForUnit(catalog, scopeUnit, scopeCategory));
@@ -192,7 +192,9 @@ export function QuestionList({
     FACETS.every((k) => k === skip || !f[k] || valueOf(e, k) === f[k]) &&
     (!needle || (search.get(e.key) ?? '').includes(needle));
   const awaitingFolder = !!catalog && scopeUnit === undefined && !filtering;
-  const filtered = awaitingFolder ? [] : pool.filter((e) => match(e));
+  const awaitingAll =
+    !allQuestionsReady && (!catalog || filtering || (scopeUnit !== undefined && unitFiles.size === 0));
+  const filtered = awaitingFolder || awaitingAll ? [] : pool.filter((e) => match(e));
   const shown = learningScope ? filtered : orderUnitQuestions(filtered);
   if (learningScope) shown.sort((a, b) => mathReviewRank(a.q) - mathReviewRank(b.q));
   const visible = shown.slice(0, 200);
@@ -227,7 +229,11 @@ export function QuestionList({
     );
   };
   const byText = (a: string, b: string) => a.localeCompare(b);
-  const questionRows = (
+  const questionRows = awaitingAll ? (
+    <p class="pg-empty" role="status">
+      {pgText('loadingQuestions')}
+    </p>
+  ) : (
     <div class="pg-question-list" role="list">
       {visible.map((e) => (
         <Row
@@ -349,7 +355,7 @@ export function QuestionList({
               </span>
             </div>
             {questionRows}
-            {shown.length === 0 && (
+            {!awaitingAll && shown.length === 0 && (
               <p class="pg-empty">{pgText(awaitingFolder ? 'chooseFolder' : 'noMatches')}</p>
             )}
           </div>
