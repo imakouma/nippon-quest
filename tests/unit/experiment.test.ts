@@ -58,6 +58,7 @@ describe('experiment', () => {
         score: complete ? 1 : 0,
         timedOut: !complete,
         attempts: complete ? 2 : 1,
+        timeMs: complete ? 1_500 : 2_000,
       });
     } finally {
       vi.useRealTimers();
