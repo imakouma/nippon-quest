@@ -31,7 +31,10 @@ describe('津軽海峡イベントの問題が未出題の場合', () => {
       cleanupTransientUi: vi.fn(),
       reportError,
     });
-    const showReward = vi.fn(async () => undefined);
+    let rewardSnapshot: typeof game | undefined;
+    const showReward = vi.fn(async () => {
+      rewardSnapshot = structuredClone(game);
+    });
     const root = document.createElement('div');
     let answered = false;
     const run = () =>
@@ -86,6 +89,11 @@ describe('津軽海峡イベントの問題が未出題の場合', () => {
     answered = true;
     await run();
     expect(game.progress.eventsDone).toContain(event.id);
+    expect(showReward).toHaveBeenCalledTimes(1);
+    expect(rewardSnapshot?.progress.eventsDone).toContain(event.id);
+    expect(rewardSnapshot?.player.xp).toBeGreaterThan(0);
+    game = rewardSnapshot!;
+    await run();
     expect(showReward).toHaveBeenCalledTimes(1);
     expect(reportError).not.toHaveBeenCalled();
   });
