@@ -609,8 +609,15 @@ test('通常イベントはキーとタップを重ねても選択肢を一度�
   await interactByKeyAndTap(page);
   await expect(page.locator('.nq-cutin')).toHaveCount(1);
   await page.locator('.nq-cutin').click();
-  await reachChoices(page);
-  await expect(page.locator('.nq-dlg-choices')).toHaveCount(1);
+  await expect(page.locator('.nq-dlg')).toBeVisible();
+  await page.keyboard.down('z');
+  try {
+    await reachChoices(page);
+    await page.keyboard.down('z');
+    await expect(page.locator('.nq-dlg-choices')).toBeVisible();
+  } finally {
+    await page.keyboard.up('z');
+  }
   await page.getByRole('menuitem', { name: 'いいえ' }).click();
   await finishDialogue(page);
   expect((await savedState(page)).progress.eventsDone).not.toContain('aomori-ev-ringoen');
