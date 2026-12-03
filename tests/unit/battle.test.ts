@@ -567,6 +567,31 @@ describe('オトモ（Companion）', () => {
     expect(r.state.enemy.hp).toBeLessThan(9999);
   });
 
+  it('自動交代で出たオトモは倒れた仲間の行動を引き継がない', async () => {
+    const { state, c } = await setup({ withMonster: true });
+    const s = tough(state);
+    const active = s.ally.monsters[0]!;
+    const reserve = toughen(makeMonster(c.monsters.get('aomori-ringoron')!, 3, 'pal2'));
+    active.hp = 1;
+    active.stats.spd = 200;
+    reserve.stats.spd = 1;
+    s.ally.monsters.push(reserve);
+    s.ally.hero.stats.spd = 100;
+    s.enemy.stats.spd = 300;
+    s.enemy.skills = [];
+
+    const first = act(s, { kind: 'attack' }, D);
+    expect(first.state.companion?.id).toBe(reserve.id);
+    expect(first.events.some((event) => event.t === 'act' && event.actorId === reserve.id)).toBe(false);
+
+    const second = act(first.state, { kind: 'attack' }, D);
+    expect(second.events.flatMap((event) => (event.t === 'act' ? [event.actorId] : []))).toEqual([
+      s.enemy.id,
+      s.ally.hero.id,
+      reserve.id,
+    ]);
+  });
+
   it('敵は 前に 立つ オトモを ねらい、たおれたら 次の 仲間が 自動で 前に 出る', async () => {
     const c = await content();
     const { state } = await setup({
@@ -697,6 +722,25 @@ describe('必殺技の 効果', () => {
     expect(later.ally.hero.buffs.def).toBeUndefined();
   });
 
+  it('全体防御は敵の先制KO後に前へ出たオトモにかかる', async () => {
+    const { state, c } = await setup({ withMonster: true });
+    const s = tough(state);
+    const active = s.ally.monsters[0]!;
+    const reserve = makeMonster(c.monsters.get('aomori-ringoron')!, 3, 'pal2');
+    active.hp = 1;
+    s.ally.monsters.push(reserve);
+    s.enemy.stats.spd = 999;
+    s.enemy.skills = [];
+
+    const result = act(s, { kind: 'skill', skillId: 'sk-kanji-barrier', result: R(1) }, D);
+    expect(result.state.companion?.id).toBe(reserve.id);
+    expect(
+      result.events.find((event) => event.t === 'act' && event.actorId === s.ally.hero.id),
+    ).toMatchObject({ targetIds: [s.ally.hero.id, reserve.id] });
+    expect(result.state.ally.monsters[0]!.buffs.def).toBeUndefined();
+    expect(result.state.ally.monsters[1]!.buffs.def?.mult).toBeGreaterThan(1);
+  });
+
   it('status：敵は つぎの ターンを 休む（できばえで ターン数が かわる）', async () => {
     const def = withSkills([testSkill({ id: 'sk-test-stop', effect: 'status', power: 0 })]);
     const { state } = await setup({ skills: ['sk-test-stop'], def });
@@ -804,20 +848,33 @@ describe('コマンド', () => {
     });
   });
 
-  it('いれかえ で オトモが かわる', async () => {
-    const c = await content();
-    const { state } = await setup({ withMonster: true });
-    const s: BattleState = {
-      ...tough(state),
-      ally: {
-        ...tough(state).ally,
-        monsters: [...tough(state).ally.monsters, makeMonster(c.monsters.get('aomori-ringoron')!, 3, 'pal2')],
-      },
-    };
-    const r = act(s, { kind: 'swap', monsterIndex: 1 }, D);
-    expect(r.state.companion?.id).toBe('pal2');
-    expect(r.events.some((e) => e.t === 'swap' && e.to === 'pal2')).toBe(true);
-  });
+  it.each([
+    { previousSpeed: 120, newSpeed: 10, first: 'enemy', second: 'pal2' },
+    { previousSpeed: 10, newSpeed: 120, first: 'pal2', second: 'enemy' },
+  ])(
+    '手動交代後は交代先の素早さで行動する ($previousSpeed → $newSpeed)',
+    async ({ previousSpeed, newSpeed, first, second }) => {
+      const { state, c } = await setup({ withMonster: true });
+      const s = tough(state);
+      const replacement = toughen(makeMonster(c.monsters.get('aomori-ringoron')!, 3, 'pal2'));
+      s.ally.monsters[0]!.stats.spd = previousSpeed;
+      replacement.stats.spd = newSpeed;
+      s.ally.monsters.push(replacement);
+      s.enemy.stats.spd = 60;
+      s.enemy.skills = [];
+
+      const result = act(s, { kind: 'swap', monsterIndex: 1 }, D);
+      expect(result.state.companion?.id).toBe(replacement.id);
+      expect(result.events.slice(0, 2)).toMatchObject([
+        { t: 'turnStart' },
+        { t: 'swap', to: replacement.id },
+      ]);
+      expect(result.events.flatMap((event) => (event.t === 'act' ? [event.actorId] : []))).toEqual([
+        first,
+        second,
+      ]);
+    },
+  );
 
   it('勝利で経験値・ゴールド・ドロップが返る', async () => {
     const { state } = await setup({ level: 30 });
@@ -1259,6 +1316,25 @@ it('予告されたターンは傷ついた主人公を先に回復し、その�
   const damage = step.events.findIndex((e) => e.t === 'damage' && e.targetId === 'hero');
   expect(heal).toBeGreaterThanOrEqual(0);
   expect(damage).toBeGreaterThan(heal);
+});
+
+it('ボスの先制攻撃で倒れた主人公は通常攻撃せず、オトモは行動する', async () => {
+  const { state } = await setup({ enemyId: 'aomori-midboss-nebuta-taisho', withMonster: true });
+  const battle = { ...tough(state), isBossBattle: true, turn: 3 };
+  battle.ally.hero.hp = 1;
+  battle.ally.hero.stats.spd = 1;
+  battle.ally.monsters[0]!.stats.spd = 0;
+  battle.enemy.stats.spd = 999;
+
+  const result = act(battle, { kind: 'attack' }, D);
+  expect(result.evaluation.allowed).toBe(true);
+  expect(result.state.ally.hero.hp).toBe(0);
+  expect(result.events.flatMap((event) => (event.t === 'act' ? [event.actorId] : []))).toEqual([
+    battle.enemy.id,
+    battle.ally.monsters[0]!.id,
+  ]);
+  expect(result.state.outcome).toBe('ongoing');
+  expect(result.state.turn).toBe(4);
 });
 
 it.each([

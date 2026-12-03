@@ -395,7 +395,9 @@ export class TitleScene extends Phaser.Scene {
     this.menuView = 'setup';
     render(
       h(NewGameSetup, {
-        onCancel: () => this.mountMenu(),
+        onCancel: () => {
+          if (!this.starting) this.mountMenu();
+        },
         onStart: (options: NewGameOptions) => this.start(options),
       }),
       this.menuRoot,
@@ -450,6 +452,7 @@ export class TitleScene extends Phaser.Scene {
   private start(options?: NewGameOptions): void {
     if (this.starting) return;
     this.starting = true;
+    const slot = this.selectedSlot;
     this.game.events.emit('title:prepare-start');
     const cam = this.cameras.main;
     this.time.delayedCall(350, () => cam.flash(200, 255, 255, 255));
@@ -460,7 +463,7 @@ export class TitleScene extends Phaser.Scene {
     const go = () => {
       if (started) return;
       started = true;
-      this.game.events.emit('title:start', options, this.selectedSlot);
+      this.game.events.emit('title:start', options, slot);
     };
     this.time.delayedCall(1050, go);
     window.setTimeout(go, 1400);

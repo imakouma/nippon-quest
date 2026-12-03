@@ -54,8 +54,26 @@ test('歩行中も県名付きミニマップが残り、県マップを拡大�
     });
   expect(surroundingPixels).toBe(true);
 
-  await miniMap.click();
   const mapView = page.locator('.nq-amap-view');
+  await page.keyboard.down('m');
+  try {
+    await expect(mapView).toBeVisible();
+    await page.keyboard.down('m');
+    await expect(mapView).toBeVisible();
+  } finally {
+    await page.keyboard.up('m');
+  }
+  await page.keyboard.down('m');
+  try {
+    await expect(mapView).toBeHidden();
+    await page.keyboard.down('m');
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => resolve(null))));
+    await expect(mapView).toBeHidden();
+  } finally {
+    await page.keyboard.up('m');
+  }
+
+  await miniMap.click();
   const mapCanvas = page.locator('.nq-amap-view .nq-wmap-canvas');
   const areaMapDialog = page.getByRole('dialog');
   await expect(mapView).toBeVisible();

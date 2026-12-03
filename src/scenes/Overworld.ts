@@ -106,7 +106,6 @@ import {
   villagerGift,
 } from '../core/progression/town';
 import { openReviewExchange } from './overworld/reviewExchange';
-import { addReviewExchangeStall } from './overworld/reviewExchangeStall';
 import { GAME_PERSISTENCE_PORT_KEY, type GamePersistencePort } from '../core/state/persistence';
 import { recordMusubiDamaPurchase } from '../core/progression/musubiDamaOnboarding';
 import { markDone, applyReward, rewardAreaBoss, rewardMarkedBoss } from '../core/progression/eventReward';
@@ -1014,7 +1013,6 @@ export class OverworldScene extends Phaser.Scene {
     const model = npcModel({ area, objectName: obj.name, objectRole: prop(obj, 'role'), text: t });
     const i = this.idx(tx, ty);
     this.blocked.add(i);
-    if (model.role === 'review-exchange') addReviewExchangeStall(this, tx, ty);
     const npc = createPhaserNpc(this, {
       key: obj.name,
       tile: [tx, ty],
