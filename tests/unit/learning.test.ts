@@ -338,6 +338,19 @@ describe('根拠を残す診断候補', () => {
     expect(diagnostic?.questionId).not.toBe(link.questionId);
   });
 
+  it('原因候補と共通する概念がなければ診断問題を選ばない', () => {
+    const candidates = diagnosisCandidates(graph, link, {}, 'b');
+    const unrelated = {
+      ...link,
+      questionId: 'unrelated-question',
+      misconceptionSignals: [],
+      diagnosticValue: 1,
+      concepts: [{ ...link.concepts[0]!, conceptId: 'unrelated-concept' }],
+    };
+
+    expect(pickDiagnosticQuestion([unrelated], candidates)).toBeNull();
+  });
+
   it('履歴なしと、理解後に忘れた可能性を理由として区別する', () => {
     const withoutHistory = diagnosisCandidates(graph, link, {}, undefined, 5_000);
     expect(stripRuby(withoutHistory[0]?.reasons.join() ?? '')).toMatch(/回答履歴.*なく/);
