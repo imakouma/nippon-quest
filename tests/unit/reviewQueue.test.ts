@@ -33,7 +33,7 @@ describe('宿屋の復習キュー', () => {
     expect(rested.state.updatedAt).toBe(300);
   });
 
-  it('直近の誤答の後に、原因を切り分ける別問題を入れる', () => {
+  it('最優先候補が未読込ならバンク内の診断問題を選ぶ', () => {
     const game = createNewGame({ name: 'テスト', grade: 1 });
     game.learning.mistakes = ['sansu.g1.tashizan.0002'];
     game.learning.attempts.push({
@@ -57,6 +57,11 @@ describe('宿屋の復習キュー', () => {
     expect(queue[0]).toBe('sansu.g1.tashizan.0002');
     expect(queue[1]).toBeTruthy();
     expect(queue[1]).not.toBe(queue[0]);
+    const availableBank = {
+      get: (id: string) => (id === queue[1] ? undefined : bank.get(id)),
+    } as unknown as QuestionBank;
+    const availableQueue = buildReviewQueue(game, availableBank, 2);
+    expect(availableQueue).toEqual([queue[0], 'sansu.g1.tashizan.0006']);
   });
 
   it('問題バンクに無い候補を出さない', () => {
