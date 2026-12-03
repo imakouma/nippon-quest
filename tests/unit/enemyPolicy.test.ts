@@ -62,13 +62,15 @@ describe('enemy tactics policy', () => {
     expect(calls).toEqual(['next']);
   });
 
-  it('回復技や攻撃技が使用不能なら現行どおり通常攻撃へフォールバックする', () => {
+  it.each([
+    [0.1, 'attack'],
+    [0.899, 'attack'],
+    [0.9, 'defend'],
+  ] as const)('技のMPが切れているとき抽選値 %s で %s を選ぶ', (roll, kind) => {
     const calls: string[] = [];
     const input = context({ hp: 20, mp: 0, skillMp: { damage: 0, heal: 0 } });
 
-    expect(selectEnemyIntent(input, STANDARD_ENEMY_TACTICS, fakeRng(0.1, calls))).toEqual({
-      kind: 'attack',
-    });
+    expect(selectEnemyIntent(input, STANDARD_ENEMY_TACTICS, fakeRng(roll, calls))).toEqual({ kind });
     expect(calls).toEqual(['next']);
   });
 
