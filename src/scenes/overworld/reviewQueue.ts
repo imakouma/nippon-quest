@@ -34,7 +34,7 @@ export function buildReviewQueue(gs: GameState, bank: QuestionBank | undefined, 
   const sourceLink = recentFailure ? questionLinksById.get(recentFailure.questionId) : undefined;
   const diagnostic = sourceLink
     ? pickDiagnosticQuestion(
-        curriculumGraph.questionLinks,
+        curriculumGraph.questionLinks.filter(({ questionId }) => bank.get(questionId)),
         diagnosisCandidates(
           curriculumGraph,
           sourceLink,
