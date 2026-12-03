@@ -354,6 +354,12 @@ export class TitleScene extends Phaser.Scene {
     }
   }
 
+  refreshSaveMenu(): void {
+    this.starting = false;
+    this.menuView = 'main';
+    void this.checkSave();
+  }
+
   private continueGame(slot: SlotId): void {
     // UI 側の disabled だけに任せず、セーブのないスロットからは続行しない。
     // 非同期のセーブ確認中や、古い UI イベントが残った場合にも新規ゲーム扱いで
