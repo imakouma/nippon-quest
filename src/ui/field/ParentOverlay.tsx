@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useMemo, useRef, useState } from 'preact/hooks';
 import {
   conceptsById,
   curriculumGraph,
@@ -67,16 +67,6 @@ export function ParentOverlay({ game, getGame, mastery, onChange, onImport, onCl
     return t('parent.reviewInDays', { n: days });
   };
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.preventDefault();
-      onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
   const patchLearning = (learning: Partial<GameState['learning']>) => {
     const current = getGame();
     onChange({ ...current, updatedAt: Date.now(), learning: { ...current.learning, ...learning } });
@@ -115,6 +105,12 @@ export function ParentOverlay({ game, getGame, mastery, onChange, onImport, onCl
         aria-modal="true"
         aria-labelledby="nq-parent-title"
         tabIndex={-1}
+        onKeyDown={(event) => {
+          if (event.key !== 'Escape') return;
+          event.preventDefault();
+          event.stopPropagation();
+          onClose();
+        }}
         onClick={(ev) => ev.stopPropagation()}
       >
         <header class="nq-menu-head">
