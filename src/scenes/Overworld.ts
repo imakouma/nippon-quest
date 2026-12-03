@@ -196,6 +196,7 @@ import { FieldInputController } from './overworld/fieldInput';
 import { attachFieldCamera, type FieldCameraController } from './overworld/fieldCameraController';
 import { FieldContextActions } from './overworld/fieldContextActions';
 import { createMapLayers } from './overworld/mapLayers';
+import { queueFieldMaps, WORLD_MAP_KEY } from './overworld/startupMaps';
 import { addTransitionMarker } from './overworld/transitionMarker';
 import { buildStructureArt, structureKey, type StructureKind } from '../rendering/overworld/structureArt';
 import { fieldRewardDialogue } from './overworld/eventRewardText';
@@ -255,7 +256,6 @@ const DELTA: Record<Dir, [number, number]> = { down: [0, 1], left: [-1, 0], righ
 const BLOCK_TILE = 3;
 const TRIGGER_RADIUS = 1;
 /** にほんちずの地図データ（scripts/scaffold-maps.ts が public/worldmap.json に作る）の cache キー */
-const WORLD_MAP_KEY = 'worldmap';
 type HeroLookIndex = GameState['player']['appearance'];
 /** 特産品（イベントの無い たべもの・こうげいひん）は ★ 看板ではなく宝箱（scripts/scaffold-maps.ts） */
 /** たいせんじょうで かったときの しょうきん（ふつうの ごほうびの ほかに） */
@@ -400,13 +400,7 @@ export class OverworldScene extends Phaser.Scene {
     const game = this.gs();
     preloadAomoriRescueVisuals(this, this.content(), this.mapKey);
     if (this.kind() === 'field') preloadRegionBossVisuals(this, this.content(), this.areaId(), game);
-    const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-    this.load.tilemapTiledJSON(this.mapKey, `${base}/maps/${this.mapKey}.json`);
-    // 町・ダンジョンの中でも、左上の地図には その県のフィールドを出す
-    const bk = this.baseKey();
-    if (bk !== this.mapKey && !this.cache.tilemap.exists(bk))
-      this.load.tilemapTiledJSON(bk, `${base}/maps/${bk}.json`);
-    if (!this.cache.json.exists(WORLD_MAP_KEY)) this.load.json(WORLD_MAP_KEY, `${base}/worldmap.json`);
+    queueFieldMaps(this, this.mapKey, this.baseKey());
   }
 
   create(): void {

@@ -38,6 +38,8 @@ export const STARTER_HERO_STATS = {
 
 export const UNNAMED_HERO = '？？？';
 
+export const INITIAL_FIELD_MAP = 'aomori-field';
+
 export function createNewGame(o: NewGameOptions, now = Date.now(), heroInitialLevelCap = 10): GameState {
   return ensureRoadmapMasterySnapshot({
     schemaVersion: SCHEMA_VERSION,
@@ -79,7 +81,7 @@ export function createNewGame(o: NewGameOptions, now = Date.now(), heroInitialLe
     progress: {
       currentIsland: 'tohoku',
       currentArea: 'aomori',
-      currentMap: 'aomori-field',
+      currentMap: INITIAL_FIELD_MAP,
       position: { x: 160, y: 160 },
       lastInn: null,
       areaSigns: [],

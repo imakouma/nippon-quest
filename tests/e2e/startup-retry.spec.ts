@@ -9,6 +9,27 @@ test('タイトル画面で問題バンクを先読みしない', async ({ page 
   expect(requests.filter((path) => /questions-(?:g\d-)?bundle\.json$/.test(path))).toEqual([]);
 });
 
+for (const failPrefetch of [false, true]) {
+  test(`新規開始は青森マップの先読みを${failPrefetch ? '失敗時に再取得する' : '再利用する'}`, async ({
+    page,
+  }) => {
+    let requests = 0;
+    await page.route('**/maps/aomori-field.json', (route) => {
+      requests += 1;
+      return failPrefetch && requests === 1 ? route.abort('failed') : route.continue();
+    });
+    await page.goto('/?resetSaves=1');
+    await page.getByRole('menuitem', { name: /はじめから/ }).click();
+    await page.getByRole('button', { name: /スロット 1/ }).click();
+    expect(requests).toBe(0);
+    await page.getByRole('button', { name: 'はじめる' }).click();
+    await expect(page.getByRole('dialog', { name: 'ものがたりの シーン' })).toBeVisible({
+      timeout: 30_000,
+    });
+    expect(requests).toBe(failPrefetch ? 2 : 1);
+  });
+}
+
 test('ゲームコンテンツの読込に失敗しても、開始操作から再試行できる', async ({ page }) => {
   test.setTimeout(90_000);
   let bundleAttempts = 0;

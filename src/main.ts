@@ -4,7 +4,7 @@ import { BootScene } from './scenes/entries/boot';
 import { TitleScene } from './scenes/entries/title';
 import { ensureGameplayScenes } from './scenes/gameplayLoader';
 import { attachOverlay, STAGE_H, STAGE_W } from './ui/overlay';
-import { createNewGame, type NewGameOptions } from './core/state/newGame';
+import { createNewGame, INITIAL_FIELD_MAP, type NewGameOptions } from './core/state/newGame';
 import {
   clearStaleChunkReloadChance,
   initializeSaveAccount,
@@ -32,6 +32,7 @@ import { enableMobileFullscreen, registerAppServiceWorker } from './ui/mobileApp
 import { showLearningRewardNotice, type LearningRewardNotice } from './ui/learningRewardNotice';
 import { ENCLAVES } from '../scripts/data/prefectures';
 import { prepareResumeGame } from './scenes/overworld/fieldMapCatalog';
+import { prepareStartupMaps } from './scenes/overworld/startupMaps';
 import { GAME_PERSISTENCE_PORT_KEY, type GamePersistencePort } from './core/state/persistence';
 
 performance.mark('nq:module-ready');
@@ -341,6 +342,10 @@ function runTitleAction(label: string, action: () => Promise<void>, retry: () =>
       titleAction = null;
     });
 }
+
+game.events.on('title:prepare-start', () => {
+  prepareStartupMaps(import.meta.env.BASE_URL.replace(/\/$/, ''), INITIAL_FIELD_MAP);
+});
 
 game.events.on('title:start', async (options?: NewGameOptions, slot: SlotId = 1) => {
   const selectedOptions = options ?? { ...DEV_NEW_GAME, grade };
