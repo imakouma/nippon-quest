@@ -45,6 +45,7 @@ export interface QuestionListProps {
   catalog?: QuestionCatalog;
   selected: string | null;
   onPick: (e: QuestionEntry) => void;
+  onLoadQuestions: (files?: readonly string[]) => Promise<void>;
   onReload: () => void;
   imageUrl: (path: string) => string;
 }
@@ -110,6 +111,28 @@ function haystack(e: QuestionEntry): string {
     .toLowerCase();
 }
 
+function filesForUnit(
+  catalog: QuestionCatalog | undefined,
+  scopeUnit: string | null | undefined,
+  scopeCategory: KanjiCategory | undefined,
+): string[] {
+  return (
+    catalog?.subjects.flatMap((subject) =>
+      subject.grades.flatMap((grade) =>
+        grade.units
+          .filter(
+            (unit) =>
+              unit.unit === scopeUnit ||
+              (scopeUnit === FIRST_GRADE_READING_UNITS[0] &&
+                scopeCategory === 'reading' &&
+                unit.unit === FIRST_GRADE_READING_UNITS[1]),
+          )
+          .flatMap((unit) => unit.sets.map((set) => set.file)),
+      ),
+    ) ?? []
+  );
+}
+
 export function QuestionList({
   entries,
   units,
@@ -117,6 +140,7 @@ export function QuestionList({
   catalog,
   selected,
   onPick,
+  onLoadQuestions,
   onReload,
   imageUrl,
 }: QuestionListProps) {
@@ -132,21 +156,7 @@ export function QuestionList({
   const activeFolderTools = { ...folderTools, busy: folderTools.busy || !folderReady };
   const search = useMemo(() => new Map(entries.map((e) => [e.key, haystack(e)])), [entries]);
 
-  const unitFiles = new Set(
-    catalog?.subjects.flatMap((subject) =>
-      subject.grades.flatMap((grade) =>
-        grade.units
-          .filter(
-            (unit) =>
-              unit.unit === scopeUnit ||
-              (scopeUnit === FIRST_GRADE_READING_UNITS[0] &&
-                scopeCategory === 'reading' &&
-                unit.unit === FIRST_GRADE_READING_UNITS[1]),
-          )
-          .flatMap((unit) => unit.sets.map((set) => set.file)),
-      ),
-    ),
-  );
+  const unitFiles = new Set(filesForUnit(catalog, scopeUnit, scopeCategory));
   const learningScope = scopeUnit?.startsWith('math-review:') ?? false;
   const pool = entries.filter(
     (e) =>
@@ -238,7 +248,12 @@ export function QuestionList({
 
   return (
     <nav class="pg-list" aria-label={pgText('find')}>
-      <details class="pg-filter-details">
+      <details
+        class="pg-filter-details"
+        onToggle={(event) => {
+          if (event.currentTarget.open) void onLoadQuestions();
+        }}
+      >
         <summary>{pgText('filters')}</summary>
         <div class="pg-filters">
           <label class="pg-search" for="pg-f-text">
@@ -307,6 +322,10 @@ export function QuestionList({
             onSelectUnit={(unit, category) => {
               setScopeUnit(unit);
               setScopeCategory(category);
+              if (unit !== undefined) {
+                const files = filesForUnit(catalog, unit, category);
+                void onLoadQuestions(files.length ? files : undefined);
+              }
             }}
             entries={entries}
             questions={filtering ? null : questionRows}
