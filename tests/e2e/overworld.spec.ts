@@ -932,3 +932,57 @@ test('開発者モードでも町の人と話し、店を利用できる', async
     Object.entries(after.inventory).some(([id, count]) => count === (before.inventory[id] ?? 0) + 1),
   ).toBe(true);
 });
+
+test('フィールドでは右ボタンを長押ししても移動せず、左ボタンで移動する', async ({ page }) => {
+  await startField(page);
+  const canvas = page.locator('#game-root canvas');
+  await expect(canvas).toHaveAttribute('data-input-ready', 'true');
+  const before = await canvas.getAttribute('data-player-tile');
+  const bounds = await canvas.boundingBox();
+  if (!bounds || !before) throw new Error('フィールドの位置が取得できませんでした');
+  await page.mouse.move(bounds.x + bounds.width * 0.68, bounds.y + bounds.height * 0.5);
+
+  await page.mouse.down({ button: 'right' });
+  try {
+    // フィールドの移動は150msの長押しから始まる。
+    await page.waitForFunction(() => {
+      const pointer = window.__nq.scene.getScene('Overworld').input.activePointer;
+      return pointer.rightButtonDown() && pointer.getDuration() > 350;
+    });
+    const direction = await page.evaluate(() => {
+      const field = window.__nq.scene.getScene('Overworld') as unknown as {
+        fieldInput: { readDirection(): string | null };
+      };
+      return field.fieldInput.readDirection();
+    });
+    expect(direction).toBeNull();
+    await expect(canvas).toHaveAttribute('data-player-tile', before);
+  } finally {
+    await page.mouse.up({ button: 'right' });
+  }
+
+  await page.mouse.down({ button: 'left' });
+  try {
+    await expect(canvas).not.toHaveAttribute('data-player-tile', before);
+  } finally {
+    await page.mouse.up({ button: 'left' });
+  }
+});
+
+test('Iキーを押し直したときだけフィールドメニューを開閉する', async ({ page }) => {
+  await startField(page);
+  await expect(page.locator('#game-root canvas')).toHaveAttribute('data-input-ready', 'true');
+  const menu = page.getByRole('dialog', { name: 'メニュー', exact: true });
+
+  for (const expectedOpen of [true, false]) {
+    await page.keyboard.down('i');
+    try {
+      await expect(menu).toBeVisible({ visible: expectedOpen });
+      await page.keyboard.down('i');
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => resolve(null))));
+      await expect(menu).toBeVisible({ visible: expectedOpen });
+    } finally {
+      await page.keyboard.up('i');
+    }
+  }
+});

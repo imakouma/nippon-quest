@@ -52,7 +52,7 @@ export function VirtualStick({
       // Phaser also listens for window touchstart; the stick owns this gesture.
       onTouchStart={(event) => event.stopPropagation()}
       onPointerDown={(event) => {
-        if (pointerId.current !== null) return;
+        if (event.button !== 0 || pointerId.current !== null) return;
         event.preventDefault();
         pointerId.current = event.pointerId;
         event.currentTarget.setPointerCapture(event.pointerId);

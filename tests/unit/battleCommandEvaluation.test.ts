@@ -443,3 +443,30 @@ it('オトモの自動行動が先に最後のMPを使った場合、選んだ�
     result.events.filter((event) => event.t === 'act' && event.skillId === 'sk-tashizan-giri'),
   ).toHaveLength(1);
 });
+
+it('敵に先に倒されたオトモの技は発動せず、MPも消費しない', async () => {
+  const state = await setup();
+  const monster = state.ally.monsters[0]!;
+  monster.hp = 1;
+  monster.skills = ['sk-tashizan-giri'];
+  monster.skillMp = { 'sk-tashizan-giri': 1 };
+  state.enemy.stats.spd = 999;
+  state.enemy.skills = [];
+  const result = act(
+    state,
+    {
+      kind: 'skill',
+      skillId: 'sk-tashizan-giri',
+      actorId: monster.id,
+      result: { score: 1, timeMs: 1, attempts: 1 },
+    },
+    D,
+    context(),
+  );
+
+  expect(result.evaluation.allowed).toBe(true);
+  expect(result.state.ally.monsters[0]!.hp).toBe(0);
+  expect(result.state.ally.monsters[0]!.skillMp?.['sk-tashizan-giri']).toBe(1);
+  expect(result.events.some((event) => event.t === 'act' && event.actorId === monster.id)).toBe(false);
+  expect(result.state.turn).toBe(state.turn + 1);
+});

@@ -74,3 +74,37 @@ test('再ビルドで古いゲームSceneが消えても、続きからを保っ
   await expect(page.getByRole('button', { name: /の ちずを ひらく/ })).toBeVisible({ timeout: 30_000 });
   await expect(retry).toHaveCount(0);
 });
+
+test('新規ゲーム開始を確定すると遷移中にスロットを選び直せない', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('menuitem', { name: 'はじめから' }).click();
+  await page.getByRole('button', { name: /スロット 2/ }).click();
+  const setup = page.locator('form.nq-new-game');
+
+  const retainedSetup = await setup.evaluate((form: HTMLFormElement) => {
+    form.requestSubmit();
+    form.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    return form.isConnected;
+  });
+  expect(retainedSetup).toBe(true);
+  await expect(page.getByRole('dialog', { name: 'ものがたりの シーン' })).toBeVisible({
+    timeout: 30_000,
+  });
+  const savedSlots = await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('nihonquest');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      return await new Promise<IDBValidKey[]>((resolve, reject) => {
+        const request = db.transaction('saves').objectStore('saves').getAllKeys();
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    } finally {
+      db.close();
+    }
+  });
+  expect(savedSlots.filter((key) => String(key).startsWith('save:'))).toEqual(['save:2']);
+});

@@ -235,9 +235,11 @@ export function AreaMapOverlay({
         case 'Escape':
         case 'x':
         case 'X':
+          L.onClose();
+          break;
         case 'm':
         case 'M':
-          L.onClose();
+          if (!e.repeat) L.onClose();
           break;
         default:
           return;
