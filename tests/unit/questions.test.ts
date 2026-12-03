@@ -1,3 +1,4 @@
+import { masteryRecordSchema } from '../../src/core/state/schema';
 import { describe, expect, it } from 'vitest';
 import { QuestionBank } from '../../src/questions/engine/bank';
 import { MasteryStore } from '../../src/questions/engine/mastery';
@@ -178,6 +179,15 @@ describe('QuestionBank', () => {
 });
 
 describe('MasteryStore', () => {
+  it('試行回数が安全整数の上限でも次の回答を保存できる', () => {
+    const store = new MasteryStore({ unit: { value: 0.5, n: Number.MAX_SAFE_INTEGER, lastAt: 100 } });
+    store.record('unit', { score: 1 }, 200);
+
+    const record = store.toJSON().unit!;
+    expect(masteryRecordSchema.safeParse(record).success).toBe(true);
+    expect(record).toEqual({ value: 0.65, n: Number.MAX_SAFE_INTEGER, lastAt: 200 });
+  });
+
   it('正答で上がり、誤答で下がる', () => {
     const m = new MasteryStore();
     m.record('u', { score: 1 });
