@@ -129,6 +129,7 @@ test('物語画面は読みやすい操作部と現在位置を持つ', async ({
   const story = page.getByRole('dialog', { name: 'ものがたりの シーン' });
   const skip = story.getByRole('button', { name: 'スキップ' });
   const auto = story.getByRole('button', { name: /オート/ });
+  await expect(story).toBeVisible({ timeout: 30_000 });
   await expect(story).toHaveAttribute('aria-modal', 'true');
   await expect(story).toBeFocused();
   await page.keyboard.press('Shift+Tab');
