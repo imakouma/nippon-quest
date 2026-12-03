@@ -227,6 +227,33 @@ describe('runMapObjectMovement', () => {
     expect(cleanup).toHaveBeenCalledWith('npc-guide', reason);
   });
 
+  it('中断後に返った歩行予約を解放する', async () => {
+    const controller = new AbortController();
+    const started = deferred<void>();
+    const pending = deferred<MapObjectMovementReservation>();
+    const reservation = { commit: vi.fn(), release: vi.fn() };
+    const ports = makePorts({
+      reserveStep: () => {
+        started.resolve();
+        return pending.promise;
+      },
+    });
+    const running = runMapObjectMovement('npc-guide', [{ type: 'walk', direction: 'down' }], ports, {
+      signal: controller.signal,
+    });
+    await started.promise;
+    const reason = new Error('scene shutdown');
+    controller.abort(reason);
+    await expect(running).rejects.toBe(reason);
+
+    pending.resolve(reservation);
+    await pending.promise;
+    expect(reservation.release).toHaveBeenCalledOnce();
+    expect(reservation.commit).not.toHaveBeenCalled();
+    expect(ports.walk).not.toHaveBeenCalled();
+    expect(ports.cleanup).toHaveBeenCalledOnce();
+  });
+
   it('開始前にabort済みならportを呼ばず同じreasonでrejectする', async () => {
     const controller = new AbortController();
     const reason = new Error('already stopped');
