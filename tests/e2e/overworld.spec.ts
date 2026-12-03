@@ -176,8 +176,7 @@ async function skipArrivalStory(page: Page): Promise<void> {
   await expect(story).toBeVisible({ timeout: 10_000 });
   await story.getByRole('button', { name: 'スキップ' }).click();
   await expect(story).toHaveCount(0);
-  await expect(page.locator('.nq-dlg')).toBeVisible({ timeout: 10_000 });
-  await finishDialogue(page);
+  await expect(page.locator('canvas[data-player-tile]')).toHaveAttribute('data-input-ready', 'true');
 }
 
 test('青森の石段を一段ずつ昇降し、段丘を実地形3Dで描く', async ({ page }) => {
