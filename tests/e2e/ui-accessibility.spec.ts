@@ -131,6 +131,8 @@ test('物語画面は読みやすい操作部と現在位置を持つ', async ({
   const auto = story.getByRole('button', { name: /オート/ });
   await expect(story).toHaveAttribute('aria-modal', 'true');
   await expect(story).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(story.locator('.nq-cutscene-advance')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(auto).toBeFocused();
   const skipBox = await skip.boundingBox();
