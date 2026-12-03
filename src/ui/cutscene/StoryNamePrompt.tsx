@@ -8,9 +8,11 @@ import './cutscene.css';
 export function StoryNamePrompt({
   onDecide,
   companion,
+  illustration,
 }: {
   onDecide: (name: string) => void;
   companion?: string;
+  illustration?: string;
 }) {
   const [name, setName] = useState('');
   const promptRef = useRef<HTMLElement>(null);
@@ -19,7 +21,7 @@ export function StoryNamePrompt({
   return (
     <section
       ref={promptRef}
-      class="nq-story-name"
+      class={illustration ? 'nq-story-name nq-story-name-illustrated' : 'nq-story-name'}
       role="dialog"
       aria-modal="true"
       aria-label={
@@ -27,6 +29,17 @@ export function StoryNamePrompt({
       }
       tabIndex={-1}
     >
+      {illustration && (
+        <img
+          class="nq-story-name-illustration"
+          src={illustration}
+          alt=""
+          draggable={false}
+          onError={(event) => {
+            event.currentTarget.hidden = true;
+          }}
+        />
+      )}
       <form
         class="nq-win nq-story-name-box"
         onSubmit={(event) => {

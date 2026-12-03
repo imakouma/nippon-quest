@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { aomoriPaper } from './aomoriPaper';
 import type { Monster } from '../../core/content/schemas';
 import { FIELD_ELEVATION_DATA_KEY } from '../../core/world/terrainElevation';
 import type { Dir } from '../../rendering/characters';
@@ -30,26 +31,28 @@ export async function finishAomoriFirstWild(
     await field.talk([{ speaker: t('field.prologueFairy'), text: t('field.aomoriOpening.retry') }]);
   }
   if (outcome !== 'victory') return;
-  await field.talk([{ text: t('field.aomoriOpening.kanaeCall') }]);
+  await field.talk(aomoriPaper(1, [{ text: t('field.aomoriOpening.kanaeCall') }]));
   const current = field.gs();
   if (current) field.setGame(completeAomoriFirstWild(current));
 }
 
 export function kagurabiRescueLines(): DialogueLine[] {
-  return [
+  return aomoriPaper(2, [
     { speaker: t('field.aomoriOpening.traveler'), text: t('field.aomoriOpening.kanaeRecognizes') },
     { speaker: t('field.aomoriOpening.kagurabi'), text: t('field.aomoriOpening.kagurabiProtects') },
     { speaker: t('field.aomoriOpening.traveler'), text: t('field.aomoriOpening.kanaeAsksHelp') },
-  ];
+  ]);
 }
 
 export function kagurabiVictoryLines(): DialogueLine[] {
   return [
-    { text: t('field.aomoriOpening.lightReturns') },
-    { speaker: t('field.aomoriOpening.kanae'), text: t('field.aomoriOpening.kanaeRemembersSign') },
-    { speaker: t('field.aomoriOpening.kanae'), text: t('field.aomoriOpening.kanaeIntroduction') },
-    { speaker: t('field.prologueFairy'), text: t('field.aomoriOpening.wasuremono') },
-    { text: t('field.aomoriOpening.kagurabiFollows') },
+    ...aomoriPaper(2, [
+      { text: t('field.aomoriOpening.lightReturns') },
+      { speaker: t('field.aomoriOpening.kanae'), text: t('field.aomoriOpening.kanaeRemembersSign') },
+      { speaker: t('field.aomoriOpening.kanae'), text: t('field.aomoriOpening.kanaeIntroduction') },
+      { speaker: t('field.prologueFairy'), text: t('field.aomoriOpening.wasuremono') },
+    ]),
+    ...aomoriPaper(20, [{ text: t('field.aomoriOpening.kagurabiFollows') }]),
   ];
 }
 
@@ -80,9 +83,12 @@ export function positionKagurabiFollower(options: {
 }
 
 export function kodamaruRescueLines(): DialogueLine[] {
-  return ['sannaiKanae', 'sannaiKagurabi', 'sannaiChoice'].map((key) => ({
-    text: t(`field.aomoriOpening.${key}`),
-  }));
+  return aomoriPaper(
+    3,
+    ['sannaiKanae', 'sannaiKagurabi', 'sannaiChoice'].map((key) => ({
+      text: t(`field.aomoriOpening.${key}`),
+    })),
+  );
 }
 
 export async function completeKodamaruStory(field: {
@@ -90,12 +96,12 @@ export async function completeKodamaruStory(field: {
   choose(lines: DialogueLine[], choices: string[]): Promise<number>;
 }): Promise<void> {
   const text = (key: string) => t(`field.aomoriOpening.${key}`);
-  await field.talk([{ speaker: text('kanae'), text: text('kodamaruMemory') }]);
+  await field.talk(aomoriPaper(21, [{ speaker: text('kanae'), text: text('kodamaruMemory') }]));
   while (
-    (await field.choose(
-      [{ speaker: text('kanae'), text: text('kodamaruChooseBranch') }],
-      [text('kodamaruLongBranch'), text('kodamaruShortBranch')],
-    )) === 1
+    (await field.choose(aomoriPaper(21, [{ speaker: text('kanae'), text: text('kodamaruChooseBranch') }]), [
+      text('kodamaruLongBranch'),
+      text('kodamaruShortBranch'),
+    ])) === 1
   )
     await field.talk([{ speaker: text('kanae'), text: text('kodamaruTryBranch') }]);
   await field.talk([{ text: text('kodamaruFollows') }]);
