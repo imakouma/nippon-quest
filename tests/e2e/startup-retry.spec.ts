@@ -79,8 +79,7 @@ test('新規ゲーム開始を確定すると遷移中にスロットを選び�
   await page.goto('/');
   await page.getByRole('menuitem', { name: 'はじめから' }).click();
   await page.getByRole('button', { name: /スロット 2/ }).click();
-  const setup = page.getByRole('dialog', { name: /たびの じゅんび/ });
-  await setup.getByRole('combobox', { name: /がくねん/ }).selectOption('1');
+  const setup = page.locator('form.nq-new-game');
 
   const retainedSetup = await setup.evaluate((form: HTMLFormElement) => {
     form.requestSubmit();
