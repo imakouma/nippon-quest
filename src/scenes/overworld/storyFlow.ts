@@ -432,6 +432,7 @@ export async function runCompanionRite(options: CompanionRiteOptions): Promise<v
       monsterId,
       Date.now(),
       content.monsters.get(monsterId)?.initialLevelCap ?? 10,
+      content.monsters,
     ),
   );
   const name = content.monsters.get(monsterId)?.name ?? monsterId;
