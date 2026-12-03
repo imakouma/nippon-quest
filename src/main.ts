@@ -392,6 +392,8 @@ game.events.on('title:continue', async (slot: SlotId = 1) => {
       const loaded = await load(slot);
       if (!loaded) {
         hideLoading();
+        const title = game.scene.getScene('Title');
+        if (title instanceof TitleScene && title.scene.isActive()) title.refreshSaveMenu();
         return;
       }
       const [content] = await Promise.all([
