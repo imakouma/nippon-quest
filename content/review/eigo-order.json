@@ -32,9 +32,14 @@
         "eigo.g3.alphabet-small.0025",
         "eigo.g3.alphabet-small.0026"
       ],
-      "standard": [],
+      "standard": [
+        "eigo.g3.alphabet-small.0027",
+        "eigo.g3.alphabet-small.0028",
+        "eigo.g3.alphabet-small.0029",
+        "eigo.g3.alphabet-small.0030"
+      ],
       "applied": [],
-      "rationale": "26問とも同じ「文字名の音声→小文字の四択」で認知操作は同じ。A→Zの安定した系列を維持。字形や音の紛らわしさだけで応用扱いしない。"
+      "rationale": "既存26問は同じ「文字名の音声→小文字の四択」で認知操作は同じ。A→Zの安定した系列を維持。字形や音の紛らわしさだけで応用扱いしない。 追加問題は聞き取り・文字や表現の確認を標準、短文の情報抽出と手本からの入力を応用に置く。"
     },
     {
       "unit": "eigo.g3.greetings-preferences",
@@ -56,10 +61,14 @@
         "eigo.g3.greetings-preferences.0011",
         "eigo.g3.greetings-preferences.0012",
         "eigo.g3.greetings-preferences.0014",
-        "eigo.g3.greetings-preferences.0015"
+        "eigo.g3.greetings-preferences.0015",
+        "eigo.g3.greetings-preferences.0016",
+        "eigo.g3.greetings-preferences.0017",
+        "eigo.g3.greetings-preferences.0018",
+        "eigo.g3.greetings-preferences.0019"
       ],
       "applied": [],
-      "rationale": "短い挨拶と自己/好みの定型文→質問表現と定型応答→相手に質問を返して会話を継続する。 再校正: 状況文があっても定型応答・完成文/語順の認識だけなら標準とし、自由な表現や複数条件の活用とは区別する。"
+      "rationale": "短い挨拶と自己/好みの定型文→質問表現と定型応答→相手に質問を返して会話を継続する。 再校正: 状況文があっても定型応答・完成文/語順の認識だけなら標準とし、自由な表現や複数条件の活用とは区別する。 追加問題は聞き取り・文字や表現の確認を標準、短文の情報抽出と手本からの入力を応用に置く。"
     },
     {
       "unit": "eigo.g3.sea",
@@ -71,10 +80,14 @@
         "eigo.g3.sea.0007",
         "eigo.g3.sea.0008",
         "eigo.g3.sea.0006",
-        "eigo.g3.sea.0009"
+        "eigo.g3.sea.0009",
+        "eigo.g3.sea.0010",
+        "eigo.g3.sea.0011",
+        "eigo.g3.sea.0012",
+        "eigo.g3.sea.0013"
       ],
       "applied": [],
-      "rationale": "日本語からsea/fish/crabを確認→同じfish/crabの絵と語の対応→whale/turtle/octopus/starfishへ拡張。画像を実見済み。全て単語認識であり複合活用問題はない。"
+      "rationale": "日本語からsea/fish/crabを確認→同じfish/crabの絵と語の対応→whale/turtle/octopus/starfishへ拡張。画像を実見済み。全て単語認識であり複合活用問題はない。 追加問題は聞き取り・文字や表現の確認を標準、短文の情報抽出と手本からの入力を応用に置く。"
     },
     {
       "unit": "eigo.g4.actions",
@@ -96,10 +109,14 @@
         "eigo.g4.actions.0009",
         "eigo.g4.actions.0006",
         "eigo.g4.actions.0007",
-        "eigo.g4.actions.0010"
+        "eigo.g4.actions.0010",
+        "eigo.g4.actions.0016",
+        "eigo.g4.actions.0017",
+        "eigo.g4.actions.0018",
+        "eigo.g4.actions.0019"
       ],
       "applied": [],
-      "rationale": "単独の動詞認識→基本の教室指示Stand/Sit→動作と対象を組にした指示。全て選択式で実際の動作遂行や複数指示は求めない。"
+      "rationale": "単独の動詞認識→基本の教室指示Stand/Sit→動作と対象を組にした指示。全て選択式で実際の動作遂行や複数指示は求めない。 追加問題は聞き取り・文字や表現の確認を標準、短文の情報抽出と手本からの入力を応用に置く。"
     },
     {
       "unit": "eigo.g4.days-time-routines",
@@ -121,10 +138,14 @@
         "eigo.g4.days-time-routines.0012",
         "eigo.g4.days-time-routines.0013",
         "eigo.g4.days-time-routines.0014",
-        "eigo.g4.days-time-routines.0015"
+        "eigo.g4.days-time-routines.0015",
+        "eigo.g4.days-time-routines.0016",
+        "eigo.g4.days-time-routines.0017",
+        "eigo.g4.days-time-routines.0018",
+        "eigo.g4.days-time-routines.0019"
       ],
       "applied": [],
-      "rationale": "曜日の語彙を一週間の順で確認→曜日/時刻の質問と応答→日課の一文認識。現行順を維持、複数情報を統合する応用はない。"
+      "rationale": "曜日の語彙を一週間の順で確認→曜日/時刻の質問と応答→日課の一文認識。現行順を維持、複数情報を統合する応用はない。 追加問題は聞き取り・文字や表現の確認を標準、短文の情報抽出と手本からの入力を応用に置く。"
     },
     {
       "unit": "eigo.g4.directions-requests",
@@ -146,10 +167,14 @@
         "eigo.g4.directions-requests.0010",
         "eigo.g4.directions-requests.0009",
         "eigo.g4.directions-requests.0012",
-        "eigo.g4.directions-requests.0015"
+        "eigo.g4.directions-requests.0015",
+        "eigo.g4.directions-requests.0016",
+        "eigo.g4.directions-requests.0017",
+        "eigo.g4.directions-requests.0018",
+        "eigo.g4.directions-requests.0019"
       ],
       "applied": [],
-      "rationale": "位置語・依頼/受諾/受渡しの定型表現→一段階の道案内・場所質問・依頼文→聞き取れない場面の修復と案内後の応答選択。 再校正: 状況文があっても定型応答・完成文/語順の認識だけなら標準とし、自由な表現や複数条件の活用とは区別する。"
+      "rationale": "位置語・依頼/受諾/受渡しの定型表現→一段階の道案内・場所質問・依頼文→聞き取れない場面の修復と案内後の応答選択。 再校正: 状況文があっても定型応答・完成文/語順の認識だけなら標準とし、自由な表現や複数条件の活用とは区別する。 追加問題は聞き取り・文字や表現の確認を標準、短文の情報抽出と手本からの入力を応用に置く。"
     },
     {
       "unit": "eigo.g5.alphabet-self-introduction",
@@ -166,10 +191,13 @@
         "eigo.g5.alphabet-self-introduction.0004",
         "eigo.g5.alphabet-self-introduction.0009",
         "eigo.g5.alphabet-self-introduction.0007",
-        "eigo.g5.alphabet-self-introduction.0010"
+        "eigo.g5.alphabet-self-introduction.0010",
+        "eigo.g5.alphabet-self-introduction.0011",
+        "eigo.g5.alphabet-self-introduction.0012",
+        "eigo.g5.alphabet-self-introduction.0013"
       ],
-      "applied": [],
-      "rationale": "文字の大小と文の意味→名前表記・質問/応答・挨拶を含む導入→紹介目的に合う情報の選択。書く課題も実際には完成文の四択認識。 再校正: 状況文があっても定型応答・完成文/語順の認識だけなら標準とし、自由な表現や複数条件の活用とは区別する。"
+      "applied": ["eigo.g5.alphabet-self-introduction.0014"],
+      "rationale": "文字の大小と文の意味→名前表記・質問/応答・挨拶を含む導入→紹介目的に合う情報の選択。書く課題も実際には完成文の四択認識。 再校正: 状況文があっても定型応答・完成文/語順の認識だけなら標準とし、自由な表現や複数条件の活用とは区別する。 追加問題は聞き取り・文字や表現の確認を標準、短文の情報抽出と手本からの入力を応用に置く。"
     },
     {
       "unit": "eigo.g5.daily-life-shopping",
@@ -186,10 +214,13 @@
         "eigo.g5.daily-life-shopping.0002",
         "eigo.g5.daily-life-shopping.0006",
         "eigo.g5.daily-life-shopping.0009",
-        "eigo.g5.daily-life-shopping.0010"
+        "eigo.g5.daily-life-shopping.0010",
+        "eigo.g5.daily-life-shopping.0011",
+        "eigo.g5.daily-life-shopping.0012",
+        "eigo.g5.daily-life-shopping.0013"
       ],
-      "applied": [],
-      "rationale": "値段を聞く目的/金額・日課時刻の意味→感謝と日課質問への応答→否定応答→日課・時刻を組み合わせた正しい語順選択。 再校正: 状況文があっても定型応答・完成文/語順の認識だけなら標準とし、自由な表現や複数条件の活用とは区別する。"
+      "applied": ["eigo.g5.daily-life-shopping.0014"],
+      "rationale": "値段を聞く目的/金額・日課時刻の意味→感謝と日課質問への応答→否定応答→日課・時刻を組み合わせた正しい語順選択。 再校正: 状況文があっても定型応答・完成文/語順の認識だけなら標準とし、自由な表現や複数条件の活用とは区別する。 追加問題は聞き取り・文字や表現の確認を標準、短文の情報抽出と手本からの入力を応用に置く。"
     },
     {
       "unit": "eigo.g5.town-abilities-writing",
@@ -206,10 +237,13 @@
         "eigo.g5.town-abilities-writing.0002",
         "eigo.g5.town-abilities-writing.0007",
         "eigo.g5.town-abilities-writing.0008",
-        "eigo.g5.town-abilities-writing.0010"
+        "eigo.g5.town-abilities-writing.0010",
+        "eigo.g5.town-abilities-writing.0011",
+        "eigo.g5.town-abilities-writing.0012",
+        "eigo.g5.town-abilities-writing.0013"
       ],
-      "applied": [],
-      "rationale": "場所質問/町の紹介/能力否定の意味→案内板・感謝・能力応答→二段階指示→例文転用/能力文の語順→二文の町紹介。 再校正: 状況文があっても定型応答・完成文/語順の認識だけなら標準とし、自由な表現や複数条件の活用とは区別する。"
+      "applied": ["eigo.g5.town-abilities-writing.0014"],
+      "rationale": "場所質問/町の紹介/能力否定の意味→案内板・感謝・能力応答→二段階指示→例文転用/能力文の語順→二文の町紹介。 再校正: 状況文があっても定型応答・完成文/語順の認識だけなら標準とし、自由な表現や複数条件の活用とは区別する。 追加問題は聞き取り・文字や表現の確認を標準、短文の情報抽出と手本からの入力を応用に置く。"
     },
     {
       "unit": "eigo.g6.culture-travel-reading",
@@ -222,10 +256,16 @@
         "eigo.g6.culture-travel-reading.0003",
         "eigo.g6.culture-travel-reading.0007",
         "eigo.g6.culture-travel-reading.0010",
-        "eigo.g6.culture-travel-reading.0006"
+        "eigo.g6.culture-travel-reading.0006",
+        "eigo.g6.culture-travel-reading.0011",
+        "eigo.g6.culture-travel-reading.0012"
       ],
-      "applied": ["eigo.g6.culture-travel-reading.0009"],
-      "rationale": "掲示/案内の語句→禁止/依頼に従う行動・営業時間・できること/希望の直接読取り→紹介目的に合う文→場所・時間・料金・活動を比較する観点。 再校正: 状況文があっても定型応答・完成文/語順の認識だけなら標準とし、自由な表現や複数条件の活用とは区別する。"
+      "applied": [
+        "eigo.g6.culture-travel-reading.0009",
+        "eigo.g6.culture-travel-reading.0013",
+        "eigo.g6.culture-travel-reading.0014"
+      ],
+      "rationale": "掲示/案内の語句→禁止/依頼に従う行動・営業時間・できること/希望の直接読取り→紹介目的に合う文→場所・時間・料金・活動を比較する観点。 再校正: 状況文があっても定型応答・完成文/語順の認識だけなら標準とし、自由な表現や複数条件の活用とは区別する。 追加問題は聞き取り・文字や表現の確認を標準、短文の情報抽出と手本からの入力を応用に置く。"
     },
     {
       "unit": "eigo.g6.dreams-global-writing",
@@ -240,10 +280,17 @@
         "eigo.g6.dreams-global-writing.0005",
         "eigo.g6.dreams-global-writing.0007",
         "eigo.g6.dreams-global-writing.0004",
-        "eigo.g6.dreams-global-writing.0002"
+        "eigo.g6.dreams-global-writing.0002",
+        "eigo.g6.dreams-global-writing.0011",
+        "eigo.g6.dreams-global-writing.0012",
+        "eigo.g6.dreams-global-writing.0013"
       ],
-      "applied": ["eigo.g6.dreams-global-writing.0006", "eigo.g6.dreams-global-writing.0009"],
-      "rationale": "賛成/希望/節水/感謝の意味→例文転用・希望応答・行動/理由の文→意見と根拠の二文→希望/理由/行動の発表構成。"
+      "applied": [
+        "eigo.g6.dreams-global-writing.0006",
+        "eigo.g6.dreams-global-writing.0009",
+        "eigo.g6.dreams-global-writing.0014"
+      ],
+      "rationale": "賛成/希望/節水/感謝の意味→例文転用・希望応答・行動/理由の文→意見と根拠の二文→希望/理由/行動の発表構成。 追加問題は聞き取り・文字や表現の確認を標準、短文の情報抽出と手本からの入力を応用に置く。"
     },
     {
       "unit": "eigo.g6.school-life-past",
@@ -259,10 +306,16 @@
         "eigo.g6.school-life-past.0008",
         "eigo.g6.school-life-past.0002",
         "eigo.g6.school-life-past.0003",
-        "eigo.g6.school-life-past.0005"
+        "eigo.g6.school-life-past.0005",
+        "eigo.g6.school-life-past.0011",
+        "eigo.g6.school-life-past.0012"
       ],
-      "applied": ["eigo.g6.school-life-past.0009"],
-      "rationale": "過去・思い出の一文と順序語→文中の時情報/過去の肯定応答/疑問詞応答/二発話の理解→話を掘り下げる質問、人物・場所・時・行動に着目した聴取方略。 再校正: 状況文があっても定型応答・完成文/語順の認識だけなら標準とし、自由な表現や複数条件の活用とは区別する。"
+      "applied": [
+        "eigo.g6.school-life-past.0009",
+        "eigo.g6.school-life-past.0013",
+        "eigo.g6.school-life-past.0014"
+      ],
+      "rationale": "過去・思い出の一文と順序語→文中の時情報/過去の肯定応答/疑問詞応答/二発話の理解→話を掘り下げる質問、人物・場所・時・行動に着目した聴取方略。 再校正: 状況文があっても定型応答・完成文/語順の認識だけなら標準とし、自由な表現や複数条件の活用とは区別する。 追加問題は聞き取り・文字や表現の確認を標準、短文の情報抽出と手本からの入力を応用に置く。"
     }
   ]
 }

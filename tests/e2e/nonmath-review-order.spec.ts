@@ -53,7 +53,7 @@ test('単元フォルダと漢字の書きフォルダにも順序を適用す�
   await english.locator(':scope > summary').click();
   await english.locator('details[data-grade="4"] > summary').click();
   await english.locator('[data-unit="eigo.g4.directions-requests"]').click();
-  await expect(page.locator('.pg-question-row')).toHaveCount(15, { timeout: 60_000 });
+  await expect(page.locator('.pg-question-row')).toHaveCount(19, { timeout: 60_000 });
   await page.locator('.pg-question-row').first().click();
   await expect(page.locator('#ed-question-id')).toHaveValue('eigo.g4.directions-requests.0013');
   await expect(page.locator('.pg-results')).toHaveCount(0);

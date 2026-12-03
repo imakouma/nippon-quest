@@ -1336,7 +1336,11 @@
     "eigo.g3.alphabet-small.0023",
     "eigo.g3.alphabet-small.0024",
     "eigo.g3.alphabet-small.0025",
-    "eigo.g3.alphabet-small.0026"
+    "eigo.g3.alphabet-small.0026",
+    "eigo.g3.alphabet-small.0027",
+    "eigo.g3.alphabet-small.0028",
+    "eigo.g3.alphabet-small.0029",
+    "eigo.g3.alphabet-small.0030"
   ],
   "eigo.g3.greetings-preferences": [
     "eigo.g3.greetings-preferences.0001",
@@ -1353,7 +1357,11 @@
     "eigo.g3.greetings-preferences.0012",
     "eigo.g3.greetings-preferences.0013",
     "eigo.g3.greetings-preferences.0014",
-    "eigo.g3.greetings-preferences.0015"
+    "eigo.g3.greetings-preferences.0015",
+    "eigo.g3.greetings-preferences.0016",
+    "eigo.g3.greetings-preferences.0017",
+    "eigo.g3.greetings-preferences.0018",
+    "eigo.g3.greetings-preferences.0019"
   ],
   "eigo.g3.sea": [
     "eigo.g3.sea.0004",
@@ -1364,7 +1372,11 @@
     "eigo.g3.sea.0009",
     "eigo.g3.sea.0001",
     "eigo.g3.sea.0002",
-    "eigo.g3.sea.0003"
+    "eigo.g3.sea.0003",
+    "eigo.g3.sea.0010",
+    "eigo.g3.sea.0011",
+    "eigo.g3.sea.0012",
+    "eigo.g3.sea.0013"
   ],
   "kokugo.g3.legacy-jpn-3-1": [
     "kokugo.g3.kanji-kunyomi.0001",
@@ -2626,7 +2638,11 @@
     "eigo.g4.actions.0012",
     "eigo.g4.actions.0013",
     "eigo.g4.actions.0014",
-    "eigo.g4.actions.0015"
+    "eigo.g4.actions.0015",
+    "eigo.g4.actions.0016",
+    "eigo.g4.actions.0017",
+    "eigo.g4.actions.0018",
+    "eigo.g4.actions.0019"
   ],
   "eigo.g4.days-time-routines": [
     "eigo.g4.days-time-routines.0001",
@@ -2643,7 +2659,11 @@
     "eigo.g4.days-time-routines.0012",
     "eigo.g4.days-time-routines.0013",
     "eigo.g4.days-time-routines.0014",
-    "eigo.g4.days-time-routines.0015"
+    "eigo.g4.days-time-routines.0015",
+    "eigo.g4.days-time-routines.0016",
+    "eigo.g4.days-time-routines.0017",
+    "eigo.g4.days-time-routines.0018",
+    "eigo.g4.days-time-routines.0019"
   ],
   "eigo.g4.directions-requests": [
     "eigo.g4.directions-requests.0001",
@@ -2660,7 +2680,11 @@
     "eigo.g4.directions-requests.0012",
     "eigo.g4.directions-requests.0013",
     "eigo.g4.directions-requests.0014",
-    "eigo.g4.directions-requests.0015"
+    "eigo.g4.directions-requests.0015",
+    "eigo.g4.directions-requests.0016",
+    "eigo.g4.directions-requests.0017",
+    "eigo.g4.directions-requests.0018",
+    "eigo.g4.directions-requests.0019"
   ],
   "kokugo.g4.legacy-jpn-4-1": [
     "kokugo.g4.kanji-kunyomi.0001",
@@ -3850,7 +3874,11 @@
     "eigo.g5.alphabet-self-introduction.0007",
     "eigo.g5.alphabet-self-introduction.0008",
     "eigo.g5.alphabet-self-introduction.0009",
-    "eigo.g5.alphabet-self-introduction.0010"
+    "eigo.g5.alphabet-self-introduction.0010",
+    "eigo.g5.alphabet-self-introduction.0011",
+    "eigo.g5.alphabet-self-introduction.0012",
+    "eigo.g5.alphabet-self-introduction.0013",
+    "eigo.g5.alphabet-self-introduction.0014"
   ],
   "eigo.g5.daily-life-shopping": [
     "eigo.g5.daily-life-shopping.0001",
@@ -3862,7 +3890,11 @@
     "eigo.g5.daily-life-shopping.0007",
     "eigo.g5.daily-life-shopping.0008",
     "eigo.g5.daily-life-shopping.0009",
-    "eigo.g5.daily-life-shopping.0010"
+    "eigo.g5.daily-life-shopping.0010",
+    "eigo.g5.daily-life-shopping.0011",
+    "eigo.g5.daily-life-shopping.0012",
+    "eigo.g5.daily-life-shopping.0013",
+    "eigo.g5.daily-life-shopping.0014"
   ],
   "eigo.g5.town-abilities-writing": [
     "eigo.g5.town-abilities-writing.0001",
@@ -3874,7 +3906,11 @@
     "eigo.g5.town-abilities-writing.0007",
     "eigo.g5.town-abilities-writing.0008",
     "eigo.g5.town-abilities-writing.0009",
-    "eigo.g5.town-abilities-writing.0010"
+    "eigo.g5.town-abilities-writing.0010",
+    "eigo.g5.town-abilities-writing.0011",
+    "eigo.g5.town-abilities-writing.0012",
+    "eigo.g5.town-abilities-writing.0013",
+    "eigo.g5.town-abilities-writing.0014"
   ],
   "kokugo.g5.discussion-and-listening": [
     "kokugo.g5.discussion-and-listening.0001",
@@ -5214,7 +5250,11 @@
     "eigo.g6.culture-travel-reading.0007",
     "eigo.g6.culture-travel-reading.0008",
     "eigo.g6.culture-travel-reading.0009",
-    "eigo.g6.culture-travel-reading.0010"
+    "eigo.g6.culture-travel-reading.0010",
+    "eigo.g6.culture-travel-reading.0011",
+    "eigo.g6.culture-travel-reading.0012",
+    "eigo.g6.culture-travel-reading.0013",
+    "eigo.g6.culture-travel-reading.0014"
   ],
   "eigo.g6.dreams-global-writing": [
     "eigo.g6.dreams-global-writing.0001",
@@ -5226,7 +5266,11 @@
     "eigo.g6.dreams-global-writing.0007",
     "eigo.g6.dreams-global-writing.0008",
     "eigo.g6.dreams-global-writing.0009",
-    "eigo.g6.dreams-global-writing.0010"
+    "eigo.g6.dreams-global-writing.0010",
+    "eigo.g6.dreams-global-writing.0011",
+    "eigo.g6.dreams-global-writing.0012",
+    "eigo.g6.dreams-global-writing.0013",
+    "eigo.g6.dreams-global-writing.0014"
   ],
   "eigo.g6.school-life-past": [
     "eigo.g6.school-life-past.0001",
@@ -5238,7 +5282,11 @@
     "eigo.g6.school-life-past.0007",
     "eigo.g6.school-life-past.0008",
     "eigo.g6.school-life-past.0009",
-    "eigo.g6.school-life-past.0010"
+    "eigo.g6.school-life-past.0010",
+    "eigo.g6.school-life-past.0011",
+    "eigo.g6.school-life-past.0012",
+    "eigo.g6.school-life-past.0013",
+    "eigo.g6.school-life-past.0014"
   ],
   "kokugo.g6.discussion-consensus": [
     "kokugo.g6.discussion-consensus.0001",

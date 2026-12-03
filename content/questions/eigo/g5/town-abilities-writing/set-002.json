@@ -1,0 +1,119 @@
+[
+  {
+    "id": "eigo.g5.town-abilities-writing.0011",
+    "type": "sort-order",
+    "subject": "eigo",
+    "grade": 5,
+    "unit": "eigo.g5.town-abilities-writing",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "地図[ちず]を かける と 友[とも]だちに つたえよう。 カードを ならべよう。",
+      "direction": "horizontal",
+      "cards": [
+        {
+          "id": "4",
+          "text": "maps."
+        },
+        {
+          "id": "3",
+          "text": "draw"
+        },
+        {
+          "id": "2",
+          "text": "can"
+        },
+        {
+          "id": "1",
+          "text": "I"
+        }
+      ],
+      "answer": ["1", "2", "3", "4"]
+    },
+    "explanation": "こたえは「I can draw maps.」。"
+  },
+  {
+    "id": "eigo.g5.town-abilities-writing.0012",
+    "type": "sort-order",
+    "subject": "eigo",
+    "grade": 5,
+    "unit": "eigo.g5.town-abilities-writing",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "図書館[としょかん]が 公園[こうえん]の となりに ある と つたえよう。 カードを ならべよう。",
+      "direction": "horizontal",
+      "cards": [
+        {
+          "id": "4",
+          "text": "the park."
+        },
+        {
+          "id": "3",
+          "text": "next to"
+        },
+        {
+          "id": "2",
+          "text": "is"
+        },
+        {
+          "id": "1",
+          "text": "The library"
+        }
+      ],
+      "answer": ["1", "2", "3", "4"]
+    },
+    "explanation": "こたえは「The library is next to the park.」。"
+  },
+  {
+    "id": "eigo.g5.town-abilities-writing.0013",
+    "type": "pair-match",
+    "subject": "eigo",
+    "grade": 5,
+    "unit": "eigo.g5.town-abilities-writing",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "えいごと いみを あわせよう。",
+      "pairs": [
+        {
+          "a": {
+            "text": "library"
+          },
+          "b": {
+            "text": "図書館[としょかん]"
+          }
+        },
+        {
+          "a": {
+            "text": "park"
+          },
+          "b": {
+            "text": "公園[こうえん]"
+          }
+        },
+        {
+          "a": {
+            "text": "hospital"
+          },
+          "b": {
+            "text": "病院[びょういん]"
+          }
+        }
+      ],
+      "faceDown": false
+    },
+    "explanation": "library と 図書館[としょかん]、park と 公園[こうえん]、hospital と 病院[びょういん] がペアだよ。"
+  },
+  {
+    "id": "eigo.g5.town-abilities-writing.0014",
+    "type": "text-input",
+    "subject": "eigo",
+    "grade": 5,
+    "unit": "eigo.g5.town-abilities-writing",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "できることカードを 作[つく]ろう。お手本[てほん]「I can play the piano.」を 見[み]て、□に 入[い]る ことばを うつそう。",
+      "answers": ["can"],
+      "template": "I {{INPUT}} play the piano."
+    },
+    "explanation": "こたえは「I can play the piano.」。"
+  }
+]

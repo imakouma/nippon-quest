@@ -1,5 +1,5 @@
 import json,pathlib
-R=pathlib.Path('/Users/imamurakouma/.codex/worktrees/math-learning-order/education-2d-RPG');f=R/'tasks/nonmath-science5-social-repair-data.json';cs=json.loads(f.read_text())
+R=pathlib.Path(__file__).resolve().parents[1];f=R/'tasks/nonmath-science5-social-repair-data.json';cs=json.loads(f.read_text())
 for suffix in ['89f1d97da5d9','c393bfd65a25','d938a737f163']:
  c=next(c for c in cs if c['id'].endswith(suffix));p=R/c['file'];a=json.loads(p.read_text());q=next(q for q in a if q['id']==c['id'])
  if suffix=='89f1d97da5d9':

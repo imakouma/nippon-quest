@@ -1,7 +1,7 @@
 {
   "source": "assets/",
-  "fileCount": 3129,
-  "totalBytes": 214213627,
+  "fileCount": 3130,
+  "totalBytes": 214277862,
   "categories": {
     "audio": { "fileCount": 25, "extensions": ["json", "md", "mp3"], "subdirectories": ["bgm", "se"] },
     "palette": { "fileCount": 2, "extensions": ["gpl", "hex"], "subdirectories": [] },
@@ -16,7 +16,8 @@
       "extensions": ["json", "png"],
       "subdirectories": ["animations", "characters", "monsters"]
     },
-    "tilesets": { "fileCount": 2, "extensions": ["md", "png"], "subdirectories": [] }
+    "tilesets": { "fileCount": 2, "extensions": ["md", "png"], "subdirectories": [] },
+    "treasures": { "fileCount": 1, "extensions": ["png"], "subdirectories": [] }
   },
   "files": [
     "audio/bgm/PROVENANCE.md",
@@ -3147,6 +3148,7 @@
     "sprites/monsters/iwate-kagurabi.png",
     "sprites/monsters/iwate-kodamaru.png",
     "tilesets/PROVENANCE.md",
-    "tilesets/ocean-wave.png"
+    "tilesets/ocean-wave.png",
+    "treasures/aomori.png"
   ]
 }

@@ -1,0 +1,144 @@
+[
+  {
+    "id": "eigo.g3.alphabet-small.0027",
+    "type": "sort-order",
+    "subject": "eigo",
+    "grade": 3,
+    "unit": "eigo.g3.alphabet-small",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "アルファベットの じゅんに ならべよう。",
+      "direction": "horizontal",
+      "cards": [
+        {
+          "id": "4",
+          "text": "d"
+        },
+        {
+          "id": "3",
+          "text": "c"
+        },
+        {
+          "id": "2",
+          "text": "b"
+        },
+        {
+          "id": "1",
+          "text": "a"
+        }
+      ],
+      "answer": ["1", "2", "3", "4"]
+    },
+    "explanation": "こたえは「a b c d」。"
+  },
+  {
+    "id": "eigo.g3.alphabet-small.0028",
+    "type": "sort-order",
+    "subject": "eigo",
+    "grade": 3,
+    "unit": "eigo.g3.alphabet-small",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "アルファベットの じゅんに ならべよう。",
+      "direction": "horizontal",
+      "cards": [
+        {
+          "id": "4",
+          "text": "p"
+        },
+        {
+          "id": "3",
+          "text": "o"
+        },
+        {
+          "id": "2",
+          "text": "n"
+        },
+        {
+          "id": "1",
+          "text": "m"
+        }
+      ],
+      "answer": ["1", "2", "3", "4"]
+    },
+    "explanation": "こたえは「m n o p」。"
+  },
+  {
+    "id": "eigo.g3.alphabet-small.0029",
+    "type": "pair-match",
+    "subject": "eigo",
+    "grade": 3,
+    "unit": "eigo.g3.alphabet-small",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "大[おお]もじと 小[こ]もじを あわせよう。",
+      "pairs": [
+        {
+          "a": {
+            "text": "G"
+          },
+          "b": {
+            "text": "g"
+          }
+        },
+        {
+          "a": {
+            "text": "H"
+          },
+          "b": {
+            "text": "h"
+          }
+        },
+        {
+          "a": {
+            "text": "J"
+          },
+          "b": {
+            "text": "j"
+          }
+        }
+      ],
+      "faceDown": false
+    },
+    "explanation": "G と g、H と h、J と j がペアだよ。"
+  },
+  {
+    "id": "eigo.g3.alphabet-small.0030",
+    "type": "pair-match",
+    "subject": "eigo",
+    "grade": 3,
+    "unit": "eigo.g3.alphabet-small",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "大[おお]もじと 小[こ]もじを あわせよう。",
+      "pairs": [
+        {
+          "a": {
+            "text": "Q"
+          },
+          "b": {
+            "text": "q"
+          }
+        },
+        {
+          "a": {
+            "text": "R"
+          },
+          "b": {
+            "text": "r"
+          }
+        },
+        {
+          "a": {
+            "text": "T"
+          },
+          "b": {
+            "text": "t"
+          }
+        }
+      ],
+      "faceDown": false
+    },
+    "explanation": "Q と q、R と r、T と t がペアだよ。"
+  }
+]

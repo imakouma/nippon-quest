@@ -116,7 +116,11 @@ test('保護者メニューで概念別学習状態と診断欄を確認でき�
   await page.getByRole('button', { name: 'メニュー' }).click({ timeout: 30_000 });
   const menu = page.getByRole('dialog', { name: 'メニュー' });
   await expect(menu).toBeVisible({ timeout: 30_000 });
-  await menu.getByRole('button', { name: /ほごしゃ/ }).click();
+  await page.getByRole('button', { name: 'せってい', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'せってい' })
+    .getByRole('button', { name: /ほごしゃ/ })
+    .click();
   await page.getByLabel('こたえ').fill('12');
   await page.getByRole('button', { name: 'ひらく', exact: true }).click();
 
@@ -161,7 +165,11 @@ test('保護者メニューで概念別学習状態と診断欄を確認でき�
   await menuButton.click();
   const reopenedMenu = page.getByRole('dialog', { name: 'メニュー' });
   await expect(reopenedMenu).toBeVisible({ timeout: 30_000 });
-  await reopenedMenu.getByRole('button', { name: /ほごしゃ/ }).click();
+  await page.getByRole('button', { name: 'せってい', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'せってい' })
+    .getByRole('button', { name: /ほごしゃ/ })
+    .click();
   await page.getByLabel('こたえ').fill('12');
   await page.getByRole('button', { name: 'ひらく', exact: true }).click();
   await page.getByRole('button', { name: /^JSONを(?:表示|ひょうじ)$/ }).click();
@@ -213,7 +221,11 @@ test('保護者メニューで概念別学習状態と診断欄を確認でき�
   });
   await page.getByRole('button', { name: 'メニュー' }).click({ timeout: 30_000 });
   await expect(menu).toBeVisible({ timeout: 30_000 });
-  await menu.getByRole('button', { name: /ほごしゃ/ }).click();
+  await page.getByRole('button', { name: 'せってい', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'せってい' })
+    .getByRole('button', { name: /ほごしゃ/ })
+    .click();
   await page.getByLabel('こたえ').fill('12');
   await page.getByRole('button', { name: 'ひらく', exact: true }).click();
 

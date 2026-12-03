@@ -38,7 +38,11 @@ async function teleport(
   destination: TeleportDestination = { area: 'aomori', map: 'aomori-field' },
 ): Promise<void> {
   await page.getByRole('button', { name: 'メニュー' }).click();
-  await page.getByRole('button', { name: /ほごしゃ/ }).click();
+  await page.getByRole('button', { name: 'せってい', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'せってい' })
+    .getByRole('button', { name: /ほごしゃ/ })
+    .click();
   await page.getByLabel('こたえ').fill('12');
   await page.getByRole('button', { name: 'ひらく', exact: true }).click();
   await page.getByRole('button', { name: /JSONを(?:表示|ひょうじ)/ }).click();
@@ -121,26 +125,24 @@ test('実ゲームの海面が動き続ける', async ({ page }) => {
   const getFrame = () =>
     page.evaluate(() => {
       const scene = window.__nq.scene.getScene('Overworld');
-      const canvas = scene.textures.get('overworld-view').source[0]!.image as HTMLCanvasElement;
-      return Array.from(canvas.getContext('2d')!.getImageData(0, 0, 16, 16).data);
+      // The terrain mesh animates its own atlas, while the tilemap fallback uses the base atlas.
+      const texture = scene.textures.exists('overworld-3d-ground') ? 'overworld-3d-ground' : 'overworld-view';
+      const canvas = scene.textures.get(texture).getSourceImage() as HTMLCanvasElement;
+      return Array.from(canvas.getContext('2d')!.getImageData(0, 0, 16 * 8, 16).data);
     });
-  await page.waitForTimeout(1000);
   const first = await getFrame();
-  await page.waitForTimeout(350);
-  expect(await getFrame()).not.toEqual(first);
+  await expect.poll(getFrame).not.toEqual(first);
   await page.locator('canvas[data-player-tile]').click({ position: { x: 400, y: 200 } });
   await walkOneTile(page, 'ArrowRight', [71, 12]);
   const second = await getFrame();
-  await page.waitForTimeout(350);
-  expect(await getFrame()).not.toEqual(second);
+  await expect.poll(getFrame).not.toEqual(second);
 
   await page.evaluate(() => Object.defineProperty(document, 'hidden', { configurable: true, value: true }));
   const hidden = await getFrame();
   await page.waitForTimeout(500);
   expect(await getFrame()).toEqual(hidden);
   await page.evaluate(() => Reflect.deleteProperty(document, 'hidden'));
-  await page.waitForTimeout(350);
-  expect(await getFrame()).not.toEqual(hidden);
+  await expect.poll(getFrame).not.toEqual(hidden);
 
   await teleport(page, [44, 86], { area: 'aomori', map: 'aomori-field', devAll: true });
   const inland = await getFrame();
@@ -149,6 +151,5 @@ test('実ゲームの海面が動き続ける', async ({ page }) => {
 
   await teleport(page, [70, 12], { area: 'aomori', map: 'aomori-field', devAll: true });
   const coast = await getFrame();
-  await page.waitForTimeout(350);
-  expect(await getFrame()).not.toEqual(coast);
+  await expect.poll(getFrame).not.toEqual(coast);
 });

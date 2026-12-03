@@ -1,0 +1,46 @@
+name: Wait for Pages artifact
+description: Retry artifact discovery before creating a Pages deployment.
+inputs:
+  artifact-name:
+    description: Unique artifact name for this run attempt.
+    required: true
+outputs:
+  attempt:
+    description: The successful discovery attempt, for verification.
+    value: ${{ steps.first.outcome == 'success' && '1' || steps.second.outcome == 'success' && '2' || '3' }}
+runs:
+  using: composite
+  steps:
+    # ListArtifacts can lag behind upload finalization, so retry discovery only.
+    - name: Wait for the artifact listing
+      shell: bash
+      run: sleep 60
+    - name: Check the artifact
+      id: first
+      continue-on-error: true
+      uses: actions/download-artifact@v4
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ runner.temp }}/pages-artifact-probe
+    - name: Wait before checking again
+      if: steps.first.outcome == 'failure'
+      shell: bash
+      run: sleep 60
+    - name: Recheck the artifact
+      id: second
+      if: steps.first.outcome == 'failure'
+      continue-on-error: true
+      uses: actions/download-artifact@v4
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ runner.temp }}/pages-artifact-probe
+    - name: Wait before the final check
+      if: steps.first.outcome == 'failure' && steps.second.outcome == 'failure'
+      shell: bash
+      run: sleep 120
+    - name: Check the artifact one last time
+      if: steps.first.outcome == 'failure' && steps.second.outcome == 'failure'
+      uses: actions/download-artifact@v4
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ runner.temp }}/pages-artifact-probe

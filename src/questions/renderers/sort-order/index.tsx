@@ -18,6 +18,7 @@ function View({
   finish: (score: number, timedOut: boolean, order: string[]) => void;
 }) {
   const [order, setOrder] = useState(() => payload.cards.map(({ id }) => id));
+  const latestOrder = useRef(order);
   const [done, setDone] = useState(false);
   const [score, setScore] = useState(0);
   const ended = useRef(false);
@@ -39,7 +40,7 @@ function View({
       else if (ended.current) return;
       ended.current = true;
       timer.current = null;
-      finish(0, true, order);
+      finish(0, true, latestOrder.current);
     };
     ctx.signal?.addEventListener('abort', abort);
     if (ctx.signal?.aborted) abort();
@@ -47,7 +48,7 @@ function View({
       ctx.signal?.removeEventListener('abort', abort);
       if (timer.current !== null) window.clearTimeout(timer.current);
     };
-  });
+  }, []);
   const move = (index: number, delta: number) => {
     const target = index + delta;
     if (done || target < 0 || target >= order.length) return;
@@ -55,6 +56,7 @@ function View({
     const current = next[index]!;
     next[index] = next[target]!;
     next[target] = current;
+    latestOrder.current = next;
     setOrder(next);
   };
   return (

@@ -7,6 +7,24 @@
   },
   "groups": [
     {
+      "id": "aomori-treasure-crest",
+      "paths": [
+        "assets/treasures/aomori.png"
+      ],
+      "status": "approved",
+      "origin": "NIHON QUESTのお宝図鑑用にImageGenで制作したオリジナルの紋章",
+      "author": "NIHON QUEST project（AI-assisted generation）",
+      "source": "docs/release/aomori-treasure-crest-provenance.md",
+      "license": "プロジェクト所有者が NIHON QUEST 本番での利用・配布を承認",
+      "licenseEvidence": "docs/release/aomori-treasure-crest-provenance.md",
+      "modificationAllowed": null,
+      "redistributionAllowed": true,
+      "creditRequired": null,
+      "sha256": {
+        "assets/treasures/aomori.png": "e420c8c981e30da343f25036fcc3068ced8d0228f84333bdea75f9c401edc8f3"
+      }
+    },
+    {
       "id": "aomori-opening-storybook",
       "paths": [
         "public/story/aomori/town.webp",

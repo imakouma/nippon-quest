@@ -54,6 +54,8 @@ export interface Look {
   shoes: string;
   hairStyle?: number;
   eyes?: number;
+  eyeColor?: number;
+  faceShape?: number;
   /** 着ている めいさんひんの そうび（描く じゅん） */
   costumes?: readonly CostumeArt[];
 }
@@ -278,6 +280,8 @@ export interface HeroAppearance {
   cloth: number;
   hairStyle?: number;
   eyes?: number;
+  eyeColor?: number;
+  faceShape?: number;
 }
 
 /** GameState.player.equipment（部位 → どうぐの id） */
@@ -305,6 +309,8 @@ export function heroLook(a: HeroAppearance, equipment: HeroEquipment = {}): Look
     shoes: NQ.bark,
     hairStyle: a.hairStyle ?? 0,
     eyes: a.eyes ?? 0,
+    eyeColor: a.eyeColor ?? 0,
+    faceShape: a.faceShape ?? 0,
   };
 }
 
@@ -625,5 +631,5 @@ export const HERO_FEET_ORIGIN_Y = (HERO_FRAME.oy - 1 + 16) / HERO_FRAME.h;
 /** テクスチャのキー（見た目・着ている めいさんひんの そうびごとに別キー。本番 PNG は char.hero / char.hero.battle） */
 export const heroKey = (a: HeroAppearance, equipment: HeroEquipment = {}, battle = false): string => {
   const wear = heroCostumeIds(equipment);
-  return `char.hero.${a.hair}.${a.skin}.${a.cloth}.${a.hairStyle ?? 0}.${a.eyes ?? 0}${wear.length ? `.${wear.join('+')}` : ''}${battle ? '.battle' : ''}`;
+  return `char.hero.${a.hair}.${a.skin}.${a.cloth}.${a.hairStyle ?? 0}.${a.eyes ?? 0}.${a.eyeColor ?? 0}.${a.faceShape ?? 0}${wear.length ? `.${wear.join('+')}` : ''}${battle ? '.battle' : ''}`;
 };

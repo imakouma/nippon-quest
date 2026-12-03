@@ -40,7 +40,11 @@ async function teleport(
   destination: TeleportDestination = { area: 'aomori', map: 'aomori-field' },
 ): Promise<void> {
   await page.getByRole('button', { name: 'メニュー' }).click();
-  await page.getByRole('button', { name: /ほごしゃ/ }).click();
+  await page.getByRole('button', { name: 'せってい', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'せってい' })
+    .getByRole('button', { name: /ほごしゃ/ })
+    .click();
   await page.getByLabel('こたえ').fill('12');
   await page.getByRole('button', { name: 'ひらく', exact: true }).click();
   await page.getByRole('button', { name: /JSONを(?:表示|ひょうじ)/ }).click();
@@ -176,22 +180,13 @@ async function skipArrivalStory(page: Page): Promise<void> {
   await finishDialogue(page);
 }
 
-test('青森の石段と横道を一段ずつ昇降し、段丘を実地形3Dで描く', async ({ page }) => {
+test('青森の石段を一段ずつ昇降し、段丘を実地形3Dで描く', async ({ page }) => {
   test.setTimeout(90_000);
   await startField(page);
   await teleport(page, [65, 77], { area: 'aomori', map: 'aomori-field', devAll: true });
 
   for (const y of [76, 75, 74, 73]) await walkOneTile(page, 'ArrowUp', [65, y]);
   for (const y of [74, 75, 76, 77]) await walkOneTile(page, 'ArrowDown', [65, y]);
-
-  for (const y of [67, 68]) {
-    await teleport(page, [71, y], { area: 'aomori', map: 'aomori-field', devAll: true });
-    for (const x of [70, 69, 68, 67]) await walkOneTile(page, 'ArrowLeft', [x, y]);
-    for (const x of [68, 69, 70, 71]) await walkOneTile(page, 'ArrowRight', [x, y]);
-    await teleport(page, [56, y], { area: 'aomori', map: 'aomori-field', devAll: true });
-    for (const x of [57, 58, 59, 60]) await walkOneTile(page, 'ArrowRight', [x, y]);
-    for (const x of [59, 58, 57, 56]) await walkOneTile(page, 'ArrowLeft', [x, y]);
-  }
 
   await expect
     .poll(() => page.evaluate(() => window.__nq.scene.getScene('Overworld').cameras.main.hasPostPipeline))
@@ -208,6 +203,19 @@ test('青森の石段と横道を一段ずつ昇降し、段丘を実地形3Dで
     ),
   ).toBeGreaterThan(0);
 });
+
+for (const y of [67, 68]) {
+  test(`青森の横道 ${y} 行を一段ずつ往復する`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await startField(page);
+    await teleport(page, [71, y], { area: 'aomori', map: 'aomori-field', devAll: true });
+    for (const x of [70, 69, 68, 67]) await walkOneTile(page, 'ArrowLeft', [x, y]);
+    for (const x of [68, 69, 70, 71]) await walkOneTile(page, 'ArrowRight', [x, y]);
+    await teleport(page, [56, y], { area: 'aomori', map: 'aomori-field', devAll: true });
+    for (const x of [57, 58, 59, 60]) await walkOneTile(page, 'ArrowRight', [x, y]);
+    for (const x of [59, 58, 57, 56]) await walkOneTile(page, 'ArrowLeft', [x, y]);
+  });
+}
 
 test('雪山に向けて入力し続けても主人公とカメラが揺れない', async ({ page }) => {
   test.setTimeout(120_000);
@@ -493,7 +501,9 @@ test('敗北後はフィールドの出発地点へ戻り、導入演出を再�
   await page.waitForTimeout(1_000);
   await page.getByRole('button', { name: 'メニュー' }).click();
   await page.getByRole('button', { name: 'がくしゅう' }).click();
-  await expect(page.getByRole('region', { name: 'がくしゅうロードマップ' })).toBeVisible();
+  await page.locator('.nq-learning-book-sansu').click();
+  const atlas = page.frameLocator('.nq-roadmap-atlas');
+  await expect(atlas.getByRole('heading', { name: '学習ロードマップ' })).toBeVisible();
 });
 
 test('fade 完了がなく連打されても fallback で一度だけ町へ移動する', async ({ page }) => {
@@ -531,7 +541,9 @@ test('にほんちずで移動した後に入力が戻る', async ({ page }) => 
   await page.waitForTimeout(700);
   await page.getByRole('button', { name: 'メニュー' }).click();
   await page.getByRole('button', { name: 'がくしゅう' }).click();
-  await expect(page.getByRole('region', { name: 'がくしゅうロードマップ' })).toBeVisible();
+  await page.locator('.nq-learning-book-sansu').click();
+  const atlas = page.frameLocator('.nq-roadmap-atlas');
+  await expect(atlas.getByRole('heading', { name: '学習ロードマップ' })).toBeVisible();
 });
 
 test('名所はキーとタップを重ねても一度だけ始まり、閉じた後に移動できる', async ({ page }) => {

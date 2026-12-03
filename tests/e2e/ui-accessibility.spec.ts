@@ -85,20 +85,20 @@ test('新規ゲーム設定は大きな選択肢と読み上げ可能な選択�
   const setup = page.getByRole('dialog', { name: /たびの じゅんび/ });
   await expect(setup).toBeVisible();
   await expect(setup).toHaveAttribute('aria-modal', 'true');
-  const grade = setup.getByRole('combobox', { name: /がくねん/ });
-  await expect(grade).toBeFocused();
+  const firstControl = setup.getByRole('button', { name: 'かみがた 1', exact: true });
+  await expect(firstControl).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(setup.getByRole('button', { name: 'はじめる' })).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(grade).toBeFocused();
+  await expect(firstControl).toBeFocused();
   await expect(setup.getByRole('img', { name: /しゅじんこうの みため/ })).toBeVisible();
 
   const colorChoice = setup.getByRole('button', { name: /^かみ 1$/ });
   const shapeChoice = setup.getByRole('button', { name: /かみがた 1/ });
-  const previous = setup.getByRole('button', { name: /かみを ひとつ もどす/ });
+  const next = setup.getByRole('button', { name: 'つぎへ' });
   await expect(colorChoice).toHaveAttribute('aria-pressed', 'true');
   await expect(shapeChoice).toHaveAttribute('aria-pressed', 'true');
-  for (const control of [colorChoice, shapeChoice, previous]) {
+  for (const control of [colorChoice, shapeChoice, next]) {
     const box = await control.boundingBox();
     expect(box).not.toBeNull();
     expect(box!.width).toBeGreaterThanOrEqual(44);
@@ -112,7 +112,7 @@ test('新規ゲーム設定は大きな選択肢と読み上げ可能な選択�
   expect(actionsBox).not.toBeNull();
   expect(controlsBox!.y + controlsBox!.height).toBeLessThanOrEqual(lookBox!.y + lookBox!.height);
   expect(lookBox!.y + lookBox!.height).toBeLessThanOrEqual(actionsBox!.y);
-  const hairStyleLabel = setup.locator('.nq-look-shapes > div').first().locator(':scope > span');
+  const hairStyleLabel = setup.locator('.nq-step-options').first().locator(':scope > span');
   const hairStyleLabelBox = await hairStyleLabel.boundingBox();
   expect(hairStyleLabelBox).not.toBeNull();
   expect(hairStyleLabelBox!.height).toBeLessThanOrEqual(36);
@@ -124,7 +124,6 @@ test('物語画面は読みやすい操作部と現在位置を持つ', async ({
   await page.goto('/?resetSaves=1');
   await page.getByRole('menuitem', { name: /はじめから/ }).click();
   await page.getByRole('button', { name: /スロット 1/ }).click();
-  await page.getByRole('combobox', { name: /がくねん/ }).selectOption('1');
   await page.getByRole('button', { name: 'はじめる' }).click();
 
   const story = page.getByRole('dialog', { name: 'ものがたりの シーン' });
@@ -179,8 +178,17 @@ test('メニューと保護者画面はモーダルとしてフォーカスを�
   await expect(menu.getByRole('group', { name: 'メニュー' })).toBeVisible();
   await expect(menu.getByRole('button', { name: 'がくしゅう' })).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(menu.getByRole('group', { name: /ひょうじする (?:教科|きょうか)/ })).toBeVisible();
-  await page.keyboard.press('Escape');
+  const learning = page.getByRole('dialog', { name: /ロードマップ/ });
+  await expect(learning).toBeVisible();
+  const book = learning.locator('.nq-learning-book-sansu');
+  await expect(book).toBeVisible();
+  await book.focus();
+  await page.keyboard.press('Enter');
+  const atlas = menu.frameLocator('.nq-roadmap-atlas');
+  await expect(atlas.getByRole('heading', { name: '学習ロードマップ' })).toBeVisible();
+  await atlas.getByRole('button', { name: 'もどる', exact: true }).press('Enter');
+  await expect(learning.locator('.nq-learning-entry')).toBeVisible();
+  await learning.getByRole('button', { name: /もどる/ }).click();
   await expect(menu.getByRole('button', { name: 'がくしゅう' })).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
@@ -188,16 +196,27 @@ test('メニューと保護者画面はモーダルとしてフォーカスを�
   const selectedDexEntry = menu.locator('[data-menu-entry].nq-focus');
   await expect(selectedDexEntry).toBeFocused();
   await expect(selectedDexEntry).toHaveAttribute('aria-current', 'true');
-  const dexTypes = menu.getByRole('group', { name: 'ずかん' });
-  await expect(dexTypes.getByRole('button', { name: 'マナビモノ' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(menu.getByRole('combobox', { name: /^(?:地方|ちほう)ごとの ずかん$/ })).toBeVisible();
+  await expect(menu.getByRole('button', { name: 'おたから', exact: true })).toHaveCount(0);
+  await expect(menu.locator('.nq-dex-grid')).toBeVisible();
+  const regions = menu.locator('.nq-dex-region summary');
+  await expect(regions).toBeVisible();
+  await regions.focus();
+  await page.keyboard.press('Enter');
+  await expect(menu.locator('.nq-dex-region-options')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(regions).toBeFocused();
+  await selectedDexEntry.focus();
   await page.keyboard.press('ArrowDown');
   await expect(menu.locator('[data-menu-entry].nq-focus')).toBeFocused();
   await page.screenshot({ path: '/tmp/nihonquest-roadmap-960x540.png' });
 
   await page.keyboard.press('Escape');
   await expect(menu.getByRole('button', { name: 'ずかん' })).toBeFocused();
-  await page.getByRole('button', { name: /ほごしゃ/ }).click();
+  await page.getByRole('button', { name: 'せってい', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'せってい' })
+    .getByRole('button', { name: /ほごしゃ/ })
+    .click();
   const parent = page.getByRole('dialog', { name: /ほごしゃ/ });
   await expect(parent).toBeVisible();
   await expect(parent).toHaveAttribute('aria-modal', 'true');
@@ -236,6 +255,9 @@ test('メニューと保護者画面はモーダルとしてフォーカスを�
 
   await page.keyboard.press('Escape');
   await expect(parent).toHaveCount(0);
+  const settings = page.getByRole('dialog', { name: 'せってい' });
+  await expect(settings).toBeVisible();
+  await settings.getByRole('button', { name: /もどる/ }).click();
   await expect(menu).toBeVisible();
 });
 

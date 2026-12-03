@@ -54,8 +54,9 @@ describe('choice question speech', () => {
 
   it('3年生の小文字問題は全26文字を、答えを見せずに聞き取らせる', () => {
     const questions = readUnitQuestionSets<{
+      type: string;
       payload: { prompt: string; promptSpeech?: string };
-    }>('eigo', 'g3', 'alphabet-small');
+    }>('eigo', 'g3', 'alphabet-small').filter((question) => question.type === 'choice');
 
     expect(questions).toHaveLength(26);
     expect(questions.map(({ payload }) => payload.promptSpeech).join('')).toBe('ABCDEFGHIJKLMNOPQRSTUVWXYZ');

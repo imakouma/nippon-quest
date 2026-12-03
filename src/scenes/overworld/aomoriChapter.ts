@@ -120,6 +120,47 @@ async function runActivity(field: AomoriStoryField, next: Activity): Promise<voi
 export const AOMORI_FINAL_BATTLE = prefix + 'final-battle';
 export const AOMORI_FESTIVAL_BATTLE = prefix + '87';
 
+export function isAomoriFinalSignAvailable(game: GameState | undefined, name: string): boolean {
+  if (!aomoriStoryActive(game) || !regionBossDefeated(game.progress, 'aomori', 'oma')) return false;
+  if (name === 'story.final.ending') {
+    return (
+      game.progress.eventsDone.includes(AOMORI_FINAL_BATTLE) && !game.progress.areaSigns.includes('aomori')
+    );
+  }
+  const activity = chapters.final!.activities.find(({ id }) => name === `story.final.${id}`);
+  return Boolean(
+    activity &&
+    !done(game, activity.id) &&
+    !game.progress.eventsDone.includes(areaBossFlag('aomori')) &&
+    (activity.id !== 87 || [85, 86].every((id) => done(game, id))),
+  );
+}
+
+export function registerAomoriStorySign(
+  scene: Phaser.Scene,
+  name: string,
+  x: number,
+  y: number,
+  tile: number,
+  signs: Map<number, () => Promise<void>>,
+  run: () => Promise<void>,
+): void {
+  const sign = scene.add.image(x, y, 'fld.sign').setDepth(y);
+  if (!name.startsWith('story.final.')) {
+    signs.set(tile, run);
+    return;
+  }
+  const sync = () => {
+    const available = isAomoriFinalSignAvailable(scene.registry.get('game') as GameState | undefined, name);
+    sign.setVisible(available);
+    if (available) signs.set(tile, run);
+    else if (signs.get(tile) === run) signs.delete(tile);
+  };
+  sync();
+  scene.registry.events.on('changedata-game', sync);
+  scene.events.once('shutdown', () => scene.registry.events.off('changedata-game', sync));
+}
+
 export function aomoriFestivalResult(field: AomoriStoryField, outcome: string): Promise<void> {
   if (outcome === 'victory') {
     record(field, 87);

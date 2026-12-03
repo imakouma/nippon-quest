@@ -50,7 +50,7 @@ test('画面外の目的地には矢印を出し、画面内ではミチルが�
     const scene = window.__nq.scene.getScene('Overworld') as unknown as {
       fieldCamera: { focusAt(point: { x: number; y: number }, duration: number): Promise<void> };
     };
-    await scene.fieldCamera.focusAt({ x: 55 * 16 + 8, y: 66 * 16 + 8 }, 0);
+    await scene.fieldCamera.focusAt({ x: 56 * 16 + 8, y: 65 * 16 + 8 }, 0);
   });
   await page.waitForTimeout(100);
   await page.evaluate(() => {
@@ -75,11 +75,11 @@ test('画面外の目的地には矢印を出し、画面内ではミチルが�
         }),
       { timeout: 20_000 },
     )
-    .toMatchObject({ goal: '55,66', remaining: 0 });
+    .toMatchObject({ goal: '56,65', remaining: 0 });
   const tile = await page.evaluate(() => {
     const game = (window as unknown as { __nq: Phaser.Game }).__nq;
     const scene = game.scene.getScene('Overworld') as unknown as { michiruGuide: { tile: [number, number] } };
     return scene.michiruGuide.tile;
   });
-  expect(Math.abs(tile[0] - 55) + Math.abs(tile[1] - 66)).toBeLessThanOrEqual(1);
+  expect(Math.abs(tile[0] - 56) + Math.abs(tile[1] - 65)).toBeLessThanOrEqual(1);
 });

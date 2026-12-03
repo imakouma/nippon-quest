@@ -13,7 +13,15 @@ import { ensureRoadmapMasterySnapshot } from './roadmapSnapshot';
 
 export interface NewGameOptions {
   name: string;
-  appearance?: { hair: number; skin: number; cloth: number; hairStyle?: number; eyes?: number };
+  appearance?: {
+    hair: number;
+    skin: number;
+    cloth: number;
+    hairStyle?: number;
+    eyes?: number;
+    eyeColor?: number;
+    faceShape?: number;
+  };
   grade: Grade;
 }
 

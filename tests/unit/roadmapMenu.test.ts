@@ -316,6 +316,32 @@ function termButton(container: HTMLElement, term: string): HTMLButtonElement {
   return container.querySelector<HTMLButtonElement>(`.nq-roadmap-term[data-term="${term}"]`)!;
 }
 
+describe('学習の本棚', () => {
+  it('選んだ教科の地図を開き、地図を閉じると本棚に戻る', async () => {
+    const mapped = nodes.map((node) => ({ ...node, atlasUnit: node.id }));
+    const container = await showRoadmap(vi.fn(), true, false, {
+      roadmapView: {
+        nodes: mapped,
+        todayPlan: { items: [], allComplete: false },
+        atlas: { solved: {}, owned: {} },
+      },
+    });
+    await act(async () => container.querySelector<HTMLButtonElement>('.nq-learning-book-sansu')!.click());
+    const frame = container.querySelector<HTMLIFrameElement>('.nq-roadmap-atlas')!;
+    expect(frame.getAttribute('src')).toContain('subject=sansu');
+    await act(async () =>
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          origin: location.origin,
+          source: frame.contentWindow,
+          data: { type: 'nq-atlas-close' },
+        }),
+      ),
+    );
+    expect(container.querySelector('.nq-learning-entry')).not.toBeNull();
+  });
+});
+
 describe('きょうの3つ', () => {
   it('表示モデルに候補があっても学習画面には表示しない', async () => {
     const container = await showRoadmap(vi.fn(), true, false, {

@@ -363,9 +363,11 @@
   background: rgba(11, 13, 22, 0.82);
   pointer-events: none;
 }
-/* ひらいた地図の 見出しの右：にほんちず（ほかの県へ）を ひらく */
+/* ひらいた地図の 右下：にほんちず（ほかの県へ）を ひらく */
 .nq-amap-world {
   flex: none;
+  align-self: flex-end;
+  margin-top: auto;
   gap: 4px;
   min-height: 48px;
   padding: 0 8px;
