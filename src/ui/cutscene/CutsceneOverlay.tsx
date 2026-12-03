@@ -80,10 +80,16 @@ export function CutsceneOverlay({
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      const isNativeConfirm = event.key === 'Enter' || event.key === ' ';
+      const isConfirm = isNativeConfirm || event.key.toLowerCase() === 'z';
+      if (isConfirm && event.repeat) {
+        event.preventDefault();
+        return;
+      }
       const isNativeControl =
         event.target instanceof HTMLElement && event.target.closest('button, input, select, textarea');
-      if (isNativeControl && (event.key === 'Enter' || event.key === ' ')) return;
-      if (event.key === 'Enter' || event.key === ' ' || event.key.toLowerCase() === 'z') {
+      if (isNativeControl && isNativeConfirm) return;
+      if (isConfirm) {
         live.current.advance();
         event.preventDefault();
       }
