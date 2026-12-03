@@ -395,13 +395,15 @@
           "id": 15,
           "name": "npc-review-exchange",
           "type": "npc",
-          "x": 416,
-          "y": 288,
+          "x": 96,
+          "y": 480,
           "width": 16,
           "height": 16,
           "properties": [
             { "name": "role", "type": "string", "value": "review-exchange" },
-            { "name": "wander", "type": "bool", "value": false }
+            { "name": "wander", "type": "bool", "value": false },
+            { "name": "signX", "type": "int", "value": 7 },
+            { "name": "signY", "type": "int", "value": 28 }
           ]
         },
         { "id": 11, "name": "spawn", "type": "spawn", "x": 400, "y": 560, "width": 16, "height": 16 },
