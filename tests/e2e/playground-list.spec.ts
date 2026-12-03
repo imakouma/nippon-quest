@@ -64,6 +64,9 @@ test('選んだ単元はほかの問題ファイルを待たずに開ける', as
     await expect(rows).toHaveCount(4);
     await rows.first().click();
     await expect(page.locator('.nq-q-choice').first()).toBeVisible();
+    await page.getByRole('button', { name: /^すべて/ }).click();
+    await expect(page.getByRole('status').filter({ hasText: /読み込んでいます/ })).toBeVisible();
+    await expect(page.locator('.pg-question-row')).toHaveCount(0);
   } finally {
     release();
     await page.unrouteAll({ behavior: 'wait' });
@@ -426,7 +429,7 @@ test('Playground の問題ツリー：単元から直接問題を選び、キー
   await all.focus();
   await page.keyboard.press('Enter');
   await expect(all).toHaveAttribute('aria-pressed', 'true');
-  expect(await rows.count()).toBeGreaterThan(100);
+  await expect(rows).toHaveCount(200, { timeout: 30_000 });
 });
 
 test('Playground の問題ツリー：教科と学年はそれぞれ一つずつ開く', async ({ page }) => {
