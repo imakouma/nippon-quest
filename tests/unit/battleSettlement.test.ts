@@ -114,6 +114,22 @@ describe('バトル後のバッグ編成', () => {
     ).toBe(60);
   });
 
+  it('高レベルで加入した仲間には加入レベルまでの累積経験値を与える', async () => {
+    const c = await content();
+    const before = createNewGame({ name: 'ハル', grade: 3 });
+    const applied = applyBattleResult(before, summary({ outcome: 'recruited', enemyLevel: 19 }), c.settings);
+    const { state } = settleBattleBag(before, applied, c);
+    const joined = state.party.owned.find(({ uid }) => uid === applied.newMonsterUid)!;
+    expect(joined).toMatchObject({ level: 19, xp: c.xp.monster[18] });
+
+    const gained = applyBattleResult(
+      state,
+      summary({ xp: c.xp.monster[19]! - c.xp.monster[18]!, participantMonsterUids: [joined.uid] }),
+      c.settings,
+    );
+    expect(settleBattleBag(state, gained, c).state.party.owned[0]?.level).toBe(20);
+  });
+
   it('戦闘中に記録されたプレイ時間を結果反映後も保持する', async () => {
     const c = await content();
     const started = createNewGame({ name: 'ハル', grade: 3 }, 1_000);
