@@ -33,8 +33,12 @@ const accountApi =
     : null;
 const allowedAuth = /^\/api\/auth\/(sign-in\/social|sign-out|callback\/google)$/;
 export async function api(request: Request): Promise<Response> {
-  if (!auth || !accountApi) return json({ error: 'unconfigured' }, 503);
   const path = new URL(request.url).pathname;
+  if (!auth || !accountApi) {
+    if (process.env.VERCEL_ENV === 'preview' && request.method === 'GET' && path === '/api/account/session')
+      return json({ userId: null, providers: [] });
+    return json({ error: 'unconfigured' }, 503);
+  }
   if (path.startsWith('/api/account/')) return accountApi(request);
   if (allowedAuth.test(path)) return auth.handler(request);
   return json({ error: 'not_found' }, 404);
