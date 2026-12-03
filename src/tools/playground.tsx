@@ -70,19 +70,17 @@ function toEntries(files: { file: string; raw: unknown }[]): QuestionEntry[] {
   );
 }
 
-async function readQuestionFiles(files: string[]) {
-  const loaded = new Array<{ file: string; raw: unknown }>(files.length);
+async function readQuestionFiles(files: readonly string[], readFile: (file: string) => Promise<unknown>) {
   let next = 0;
   await Promise.all(
     Array.from({ length: Math.min(QUESTION_FILE_CONCURRENCY, files.length) }, async () => {
       while (next < files.length) {
         const index = next++;
         const file = files[index]!;
-        loaded[index] = { file, raw: await read(file) };
+        await readFile(file);
       }
     }),
   );
-  return loaded;
 }
 
 function parseQuestion(text: string): QuestionBase | null {
@@ -127,6 +125,54 @@ function App() {
   const abort = useRef<AbortController | null>(null);
   const runId = useRef(0);
   const opened = useRef(false);
+  const manifestFiles = useRef<string[]>([]);
+  const loadedFiles = useRef(new Map<string, unknown>());
+  const pendingFiles = useRef(new Map<string, Promise<unknown>>());
+  const fullLoad = useRef<Promise<void>>();
+  const deferredLoad = useRef<number>();
+
+  const readFile = (path: string) => {
+    if (loadedFiles.current.has(path)) return Promise.resolve(loadedFiles.current.get(path));
+    const pending = pendingFiles.current.get(path);
+    if (pending) return pending;
+    const request = read(path)
+      .then((raw) => {
+        loadedFiles.current.set(path, raw);
+        return raw;
+      })
+      .finally(() => pendingFiles.current.delete(path));
+    pendingFiles.current.set(path, request);
+    return request;
+  };
+
+  const publishQuestions = () => {
+    const files = manifestFiles.current.flatMap((path) =>
+      loadedFiles.current.has(path) ? [{ file: path, raw: loadedFiles.current.get(path) }] : [],
+    );
+    setEntries(toEntries(files));
+  };
+
+  const loadQuestions = async (files?: readonly string[]) => {
+    window.clearTimeout(deferredLoad.current);
+    if (!fullLoad.current && !files) {
+      fullLoad.current = readQuestionFiles(manifestFiles.current, readFile)
+        .then(publishQuestions)
+        .catch((error) => {
+          fullLoad.current = undefined;
+          throw error;
+        });
+    }
+    try {
+      if (files) {
+        await readQuestionFiles(files, readFile);
+        if (!fullLoad.current || loadedFiles.current.size < manifestFiles.current.length) publishQuestions();
+        // Give the selected folder a paint before the full search and folder-management index.
+        requestAnimationFrame(() => requestAnimationFrame(() => void loadQuestions()));
+      } else await fullLoad.current;
+    } catch (error) {
+      setError(String(error));
+    }
+  };
 
   // 漢字表示レベル：ゲームと同じく、えらんだ学年で まだ習っていない 漢字の ことばは ひらがなで 出す。
   // いちらんの 文字も ステージの 問題も この設定で 描くので、子を 描く前（ここ）で きめる
@@ -141,15 +187,19 @@ function App() {
   const loadAll = async () => {
     try {
       const m = parseContentManifest(await read('manifest.json'));
+      manifestFiles.current = m.questions;
       setCatalog(m.questionCatalog);
       const requestedId = new URLSearchParams(location.search).get('q');
       const directFile = requestedId ? m.questionIndex?.[requestedId] : undefined;
       if (requestedId && directFile) {
-        const raw = await read(directFile);
-        setEntries(toEntries([{ file: directFile, raw }]));
+        await readFile(directFile);
+        publishQuestions();
         setFile(directFile);
       }
-      setEntries(toEntries(await readQuestionFiles(m.questions)));
+      if (m.questionCatalog) {
+        // Also prepare management controls when the user pauses on the initial screen.
+        deferredLoad.current = window.setTimeout(() => void loadQuestions(), 4000);
+      } else await loadQuestions();
     } catch (e) {
       setError(String(e));
     }
@@ -175,6 +225,7 @@ function App() {
         }),
       )
       .catch((e) => setError(String(e)));
+    return () => window.clearTimeout(deferredLoad.current);
   }, []);
 
   useEffect(() => {
@@ -352,6 +403,7 @@ function App() {
       const data = (await response.json()) as { questions?: unknown[]; error?: string };
       if (!response.ok || !data.questions) throw new Error(data.error ?? '保存できませんでした');
       sourceSnapshot.current = data.questions;
+      loadedFiles.current.set(file, data.questions);
       setEntries((previous) => [
         ...previous.filter((entry) => entry.file !== file),
         ...toEntries([{ file, raw: data.questions }]),
@@ -401,6 +453,7 @@ function App() {
           catalog={catalog}
           selected={selected}
           onPick={pick}
+          onLoadQuestions={loadQuestions}
           onReload={() => {
             if (
               draft &&
