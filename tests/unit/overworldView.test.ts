@@ -117,8 +117,12 @@ describe('フィールドの 見た目（overworldView）', () => {
     expect(viewTileAt([999], 1, 1, 0)).toBe(-1);
   });
 
-  it('県境の石垣には専用の見た目がある', () => {
-    expect(viewTileAt([301], 1, 1, 0)).toBe(VIEW.PREFECTURE_BORDER);
+  it('県境を名所境界と同じ雪山で描く', () => {
+    const border = Array<number>(24).fill(301);
+    const ridges = Array<number>(24).fill(159);
+    const view = overworldView(border, 6, 4);
+    expect(view).toEqual(overworldView(ridges, 6, 4));
+    expect(new Set(view)).toEqual(new Set([VIEW.RIDGE, VIEW.RIDGE2]));
   });
 
   it('青森の段丘は崖面と階段を別の形で描く', () => {

@@ -99,6 +99,7 @@ export function viewTileAt(bg: readonly number[], w: number, h: number, i: numbe
   if (MOUNTAIN.has(t)) return t === 12 ? VIEW.PEAK_SNOW : r % 3 === 0 ? VIEW.PEAK2 : VIEW.PEAK;
   switch (t) {
     case 159:
+    case PREFECTURE_BORDER_TILE:
       return r % 3 === 0 ? VIEW.RIDGE2 : VIEW.RIDGE;
     case 160:
       return VIEW.SAKURA;
@@ -108,8 +109,6 @@ export function viewTileAt(bg: readonly number[], w: number, h: number, i: numbe
       return VIEW.STEAM;
     case 163:
       return VIEW.ROAD + mask((n) => n === 163 || n === STAIRS_TILE);
-    case PREFECTURE_BORDER_TILE:
-      return VIEW.PREFECTURE_BORDER;
     case CLIFF_TILE:
       return VIEW.CLIFF;
     case STAIRS_TILE: {
