@@ -95,6 +95,18 @@ describe('GameState', () => {
     expect(migrated.learning.masteredRewardUnits).toEqual([]);
     expect(migrate(migrated).state).toEqual(migrated);
   });
+  it('旧IDと現行IDに分かれた習熟を同じ単元の既得進捗として保存する', () => {
+    const legacy = fresh();
+    delete legacy.progress.counters[ROADMAP_MASTERY_SNAPSHOT_COUNTER];
+    legacy.learning.mastery.math_1_2 = { value: 0.9, n: 2, lastAt: 100 };
+    legacy.learning.mastery['sansu.g1.tashizan'] = { value: 0.9, n: 2, lastAt: 200 };
+
+    const migrated = migrate(legacy).state;
+
+    expect(roadmapGrandfatheredUnitIds(migrated)).toEqual(['sansu.g1.tashizan']);
+    expect(migrate(migrated).state).toEqual(migrated);
+  });
+
   it('安全整数を超える進行値をセーブデータとして受け入れない', () => {
     const state = fresh();
     state.player.gold = Number.MAX_SAFE_INTEGER + 1;

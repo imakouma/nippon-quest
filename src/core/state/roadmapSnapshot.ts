@@ -1,3 +1,4 @@
+import { aggregateUnitMastery } from '../learning/unitProgress';
 import type { GameState } from './schema';
 
 export const ROADMAP_MASTERY_SNAPSHOT_COUNTER = 'learning.roadmap-mastery-snapshot.v1';
@@ -13,7 +14,12 @@ export function ensureRoadmapMasterySnapshot(state: GameState): GameState {
     ...state.progress.counters,
     [ROADMAP_MASTERY_SNAPSHOT_COUNTER]: 1,
   };
-  for (const [unitId, record] of Object.entries(state.learning.mastery)) {
+  const mastery = state.learning.mastery;
+  // 個別レコードでの既得判定も保ち、同じ単元の別名に分かれた回答を合算する。
+  for (const [unitId, record] of [
+    ...Object.entries(mastery),
+    ...Object.entries(aggregateUnitMastery(mastery)),
+  ]) {
     if (record.value >= 0.8 && record.n >= 3) counters[`${ROADMAP_GRANDFATHERED_PREFIX}${unitId}`] = 1;
   }
   return { ...state, progress: { ...state.progress, counters } };
