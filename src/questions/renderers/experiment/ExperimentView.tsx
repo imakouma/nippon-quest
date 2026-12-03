@@ -11,7 +11,13 @@ import type { ExperimentPayload } from './schema';
 interface Props {
   ctx: RendererContext;
   payload: ExperimentPayload;
-  onDone: (result: { score: number; timedOut: boolean; prediction: string | null; runs: number }) => void;
+  onDone: (result: {
+    score: number;
+    timedOut: boolean;
+    prediction: string | null;
+    runs: number;
+    answeredAt?: number;
+  }) => void;
 }
 
 type Phase = 'predict' | 'operate' | 'result' | 'done';
@@ -35,13 +41,16 @@ export function ExperimentView({ ctx, payload, onDone }: Props) {
   const predictionCorrect = prediction === payload.predict.answer;
 
   useEffect(() => () => timers.current.forEach((timer) => clearTimeout(timer)), []);
-  const finish = (timedOut: boolean) => {
+  const finish = (timedOut: boolean, answeredAt = performance.now()) => {
     if (doneRef.current) return;
     doneRef.current = true;
     setPhase('done');
     const score = timedOut ? 0 : predictionCorrect ? 1 : 0.5;
     timers.current.push(
-      window.setTimeout(() => onDone({ score, timedOut, prediction, runs: runsRef.current.length }), 1100),
+      window.setTimeout(
+        () => onDone({ score, timedOut, prediction, runs: runsRef.current.length, answeredAt }),
+        1100,
+      ),
     );
   };
 
@@ -64,8 +73,10 @@ export function ExperimentView({ ctx, payload, onDone }: Props) {
     runsRef.current = nextRuns;
     setRuns(nextRuns);
     setPhase('result');
-    if (nextRuns.length >= payload.requiredRuns)
-      timers.current.push(window.setTimeout(() => finish(false), 1500));
+    if (nextRuns.length >= payload.requiredRuns) {
+      const answeredAt = performance.now();
+      timers.current.push(window.setTimeout(() => finish(false, answeredAt), 1500));
+    }
   };
 
   useEffect(() => {
