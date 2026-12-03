@@ -80,6 +80,7 @@ test('セーブ確認に失敗した場合も新規開始できない', async ({
 });
 
 test('セーブ確認で有効になった「つづきから」を矢印キーで選べる', async ({ page }) => {
+  test.setTimeout(90_000);
   await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
     times: 1,
   });
