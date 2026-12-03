@@ -83,7 +83,13 @@ export function ExperimentView({ ctx, payload, onDone }: Props) {
 
   return (
     <div class="nq-q nq-q-experiment">
-      <TimerBar ms={ctx.timeLimitMs} running={phase !== 'done'} onTimeout={() => finish(true)} />
+      <TimerBar
+        ms={ctx.timeLimitMs}
+        running={phase !== 'done' && runs.length < payload.requiredRuns}
+        onTimeout={() => {
+          if (runsRef.current.length < payload.requiredRuns) finish(true);
+        }}
+      />
       <div id="nq-question-prompt" class="nq-q-prompt">
         <RubyLabel text={payload.title} grade={ctx.grade} as="p" />
         <button

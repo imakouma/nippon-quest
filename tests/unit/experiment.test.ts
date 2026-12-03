@@ -1,8 +1,69 @@
-import { describe, expect, it } from 'vitest';
+// @vitest-environment jsdom
+import { act } from 'preact/test-utils';
+import { describe, expect, it, vi } from 'vitest';
+import { experimentRenderer } from '../../src/questions/renderers/experiment';
 import { evaluateExpression } from '../../src/questions/renderers/experiment/expression';
 import { experimentPayloadSchema } from '../../src/questions/renderers/experiment/schema';
 
 describe('experiment', () => {
+  it.each([true, false])('最後の実験を期限前に実行したかで採点する (%s)', async (complete) => {
+    vi.useFakeTimers({
+      toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'performance'],
+    });
+    try {
+      const container = document.createElement('div');
+      let result!: ReturnType<typeof experimentRenderer.mount>;
+      act(() => {
+        result = experimentRenderer.mount({
+          question: {
+            id: 'experiment-deadline',
+            type: 'experiment',
+            unit: 'test',
+            subject: 'rika',
+            grade: 4,
+            payload: {
+              title: 'じっけん',
+              predict: {
+                prompt: 'どうなる？',
+                choices: [
+                  { id: 'a', text: 'A' },
+                  { id: 'b', text: 'B' },
+                ],
+                answer: 'a',
+              },
+              controls: [{ id: 'x', label: 'スイッチ', type: 'toggle' }],
+              outcome: { formula: 'x', label: '結果', visual: 'circuit', visualRange: [0, 1] },
+              requiredRuns: 2,
+            },
+          },
+          container,
+          grade: 4,
+          assets: { image: (path) => path, audio: (path) => path },
+          speak: vi.fn(),
+          timeLimitMs: 2_000,
+          signal: new AbortController().signal,
+        });
+      });
+      const click = (selector: string) =>
+        act(() => container.querySelector<HTMLButtonElement>(selector)!.click());
+      click('.nq-exp-choices button');
+      click('.nq-exp-next');
+      click('.nq-exp-next');
+      click('.nq-exp-next');
+      await act(() => vi.advanceTimersByTimeAsync(1_500));
+      if (complete) click('.nq-exp-next');
+      await act(() => vi.advanceTimersByTimeAsync(3_000));
+
+      await expect(result).resolves.toMatchObject({
+        score: complete ? 1 : 0,
+        timedOut: !complete,
+        attempts: complete ? 2 : 1,
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('四則演算・括弧・変数を安全に計算する', () => {
     expect(evaluateExpression('20 + heatSec * 1.2 - (water - 100) * 0.05', { heatSec: 30, water: 200 })).toBe(
       51,
