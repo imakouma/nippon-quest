@@ -20,7 +20,7 @@ export const experimentRenderer: QuestionRenderer = {
               questionId: ctx.question.id,
               score,
               timeMs: Math.round((answeredAt ?? performance.now()) - startedAt),
-              attempts: runs,
+              attempts: timedOut ? 0 : 1,
               timedOut,
               detail: { prediction, runs },
             });
