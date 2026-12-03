@@ -436,6 +436,20 @@ describe('GameState', () => {
     expect(migrated.inventory['aomori-nebuta-sword']).toBe(1);
     expect(migrated.inventory['common-renshu-no-bou']).toBe(1);
   });
+  it('旧セーブの3体目の仲間が中央にいる場合は主人公の配置を保つ', () => {
+    const legacy = { ...fresh(), schemaVersion: 1 };
+    for (const uid of ['first', 'second', 'third']) {
+      legacy.party.team.push(uid);
+      legacy.party.owned.push({ uid, monsterId: 'aomori-nebutan', level: 1, levelCap: 10, xp: 0 });
+    }
+
+    const migrated = migrate(legacy).state;
+
+    expect(migrated.party.team).toEqual(['first', 'second', 'third']);
+    expect(migrated.party.bagPlacements['mon:third']).toMatchObject({ x: 1, y: 1 });
+    expect(migrated.party.bagPlacements.hero).toMatchObject({ x: 0, y: 0 });
+  });
+
   it('v3 の装備返却で所持数が上限でもセーブを失わない', () => {
     const legacy = structuredClone(fresh()) as ReturnType<typeof fresh> & { schemaVersion: number };
     legacy.schemaVersion = 3;
