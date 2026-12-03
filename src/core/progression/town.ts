@@ -242,7 +242,7 @@ function conditionCount(gs: GameState, m: Mission, base: number): { have: number
 export function missionProgress(gs: GameState, m: Mission): { have: number; need: number } {
   const rec = gs.progress.missions[m.id];
   const p = conditionCount(gs, m, rec?.progress ?? 0);
-  return { have: Math.min(p.have, p.need), need: p.need };
+  return { have: rec?.status === 'done' ? p.need : Math.min(p.have, p.need), need: p.need };
 }
 
 export function missionStatus(gs: GameState, m: Mission): MissionStatus {
