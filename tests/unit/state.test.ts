@@ -5,7 +5,7 @@ import { migrate } from '../../src/core/state/migrations';
 import { SCHEMA_VERSION, gameStateSchema } from '../../src/core/state/schema';
 import { normalizeLevelCaps } from '../../src/core/state/levelCaps';
 import { exportJson, importJson, summarizeSlot } from '../../src/core/state/save';
-import { recordPlayDuration, recordPlayMinute } from '../../src/core/state/playTime';
+import { recordPlayDuration, recordPlayInterval, recordPlayMinute } from '../../src/core/state/playTime';
 import {
   ROADMAP_GRANDFATHERED_PREFIX,
   ROADMAP_MASTERY_SNAPSHOT_COUNTER,
@@ -42,6 +42,20 @@ describe('GameState', () => {
 
     expect(next.learning.playSecondsByDate['2026-10-08']).toBe(17);
     expect(next.updatedAt).toBe(5_000);
+  });
+
+  it.each([
+    [20, { '2026-12-02': 23 }],
+    [40, { '2026-12-02': 23, '2026-12-03': 20 }],
+  ])('日本時間の日付をまたぐ計測で %s 秒を日別に加算する', (seconds, expected) => {
+    const state = fresh();
+    state.learning.playSecondsByDate['2026-12-02'] = 3;
+    const start = Date.parse('2026-12-02T14:59:40.500Z');
+
+    const next = recordPlayInterval(state, start, seconds, start + seconds * 1_000);
+
+    expect(next.learning.playSecondsByDate).toEqual(expected);
+    expect(state.learning.playSecondsByDate).toEqual({ '2026-12-02': 3 });
   });
 
   it('プレイ時間の合計が安全整数を超える更新は状態を壊さない', () => {
