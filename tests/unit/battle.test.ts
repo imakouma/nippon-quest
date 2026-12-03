@@ -1272,6 +1272,39 @@ describe('技の命中と追加効果', () => {
     expect(events.some((event) => event.t === 'damage')).toBe(false);
   });
 
+  it('相手を倒した攻撃の自分向け追加効果は使用者にかかる', async () => {
+    const { state, c } = await setup({ withMonster: true });
+    const battle = tough(state);
+    const front = battle.ally.monsters[0]!;
+    front.hp = 1;
+    const skill = D.skills.get('sk-happa-arashi')!;
+    const reserve = makeMonster(c.monsters.get('aomori-ringoron')!, 3, 'pal2');
+    battle.ally.monsters.push(reserve);
+    const events: BattleEvent[] = [];
+
+    resolveHit(
+      battle,
+      D,
+      createRng('self-effect-on-ko'),
+      events,
+      { actionId: 'turn:1:action:1' },
+      {
+        attacker: battle.enemy,
+        defender: front,
+        side: 'ally',
+        skill: { ...skill, additionalEffect: { ...skill.additionalEffect!, chance: 100 } },
+        score: null,
+      },
+    );
+
+    expect(front.hp).toBe(0);
+    expect(battle.companion?.id).toBe(reserve.id);
+    expect(battle.enemy.buffs.atk?.mult).toBe(1.2);
+    expect(events).toContainEqual(
+      expect.objectContaining({ t: 'buff', side: 'enemy', targetId: battle.enemy.id, stat: 'atk' }),
+    );
+  });
+
   it('追加効果は発動確率0%なら発生せず、対象が倒れた後も発生しない', async () => {
     const skill = testSkill({
       accuracy: 100,
