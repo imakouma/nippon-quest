@@ -52,7 +52,11 @@ describe('experiment', () => {
       click('.nq-exp-next');
       await act(() => vi.advanceTimersByTimeAsync(1_500));
       if (complete) click('.nq-exp-next');
-      await act(() => vi.advanceTimersByTimeAsync(3_000));
+      await act(() => vi.advanceTimersByTimeAsync(1_500));
+      const feedback = container.querySelector('.nq-feedback');
+      expect(feedback?.textContent).toBe(complete ? '○ せいかい！' : 'じかんぎれ');
+      expect(feedback?.getAttribute('role')).toBe('status');
+      await act(() => vi.advanceTimersByTimeAsync(1_500));
 
       await expect(result).resolves.toMatchObject({
         score: complete ? 1 : 0,
