@@ -252,6 +252,17 @@ test('地図問題：キーボードで照準を動かして地点を決定で�
   await expect(page.locator('.nq-map-pick')).toBeVisible();
 });
 
+test('地図問題：座標を持たないボタン操作で照準位置を採点する', async ({ page }) => {
+  await page.goto('/playground.html?q=legacy.shakai.g3.cur-1403-01.6d0e031ce36a');
+  const map = page.locator('.nq-map-tap');
+  await map.focus();
+  await page.keyboard.press('ArrowLeft');
+  for (let step = 0; step < 4; step++) await page.keyboard.press('ArrowDown');
+  await expect(page.locator('.nq-map-cursor')).toHaveAttribute('style', /left: 45%; top: 70%/);
+  await map.evaluate((button) => (button as HTMLButtonElement).click());
+  await expectScore(page, '100%');
+});
+
 test('旧版の算数：復元した長さの式を見て答えられる', async ({ page }) => {
   await page.goto('/playground.html?q=legacy.sansu.g3.math-3-9.fe60b183f57a');
   await expect(page.locator('#nq-question-prompt')).toContainText('600m + 400m');
