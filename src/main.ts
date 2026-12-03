@@ -4,7 +4,7 @@ import { BootScene } from './scenes/entries/boot';
 import { TitleScene } from './scenes/entries/title';
 import { ensureGameplayScenes } from './scenes/gameplayLoader';
 import { attachOverlay, STAGE_H, STAGE_W } from './ui/overlay';
-import { createNewGame, type NewGameOptions } from './core/state/newGame';
+import { createNewGame, INITIAL_FIELD_MAP, type NewGameOptions } from './core/state/newGame';
 import {
   clearStaleChunkReloadChance,
   initializeSaveAccount,
@@ -32,6 +32,7 @@ import { enableMobileFullscreen, registerAppServiceWorker } from './ui/mobileApp
 import { showLearningRewardNotice, type LearningRewardNotice } from './ui/learningRewardNotice';
 import { ENCLAVES } from '../scripts/data/prefectures';
 import { prepareResumeGame } from './scenes/overworld/fieldMapCatalog';
+import { prepareStartupMaps } from './scenes/overworld/startupMaps';
 import { GAME_PERSISTENCE_PORT_KEY, type GamePersistencePort } from './core/state/persistence';
 
 performance.mark('nq:module-ready');
@@ -290,6 +291,7 @@ let preparedGrade:
 game.events.on('title:prepare-start', (grade: NewGameOptions['grade']) => {
   // The grade is final, so its bundle can load during the title transition.
   preparedGrade = { grade, read: readGradeQuestions(grade) };
+  prepareStartupMaps(import.meta.env.BASE_URL.replace(/\/$/, ''), INITIAL_FIELD_MAP);
 });
 
 function ensureQuestionBank(grade: NewGameOptions['grade']): Promise<QuestionBank> {

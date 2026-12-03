@@ -9,6 +9,7 @@ export function showSettings(
     setGame(game: GameState): void;
   },
   onClose: () => void,
+  onParent: () => void,
 ): void {
   const draw = () => {
     const game = scene.gs();
@@ -27,6 +28,7 @@ export function showSettings(
           draw();
         },
         onClose,
+        onParent,
       }),
       root,
     );

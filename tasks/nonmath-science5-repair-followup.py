@@ -1,5 +1,5 @@
 import json,pathlib,re
-R=pathlib.Path('/Users/imamurakouma/.codex/worktrees/math-learning-order/education-2d-RPG')
+R=pathlib.Path(__file__).resolve().parents[1]
 p=R/'tasks/nonmath-science5-social-repair-data.json';changes=json.loads(p.read_text())
 def edit(s,fn,reason):
  c=next(c for c in changes if c['id'].endswith(s));f=R/c['file'];a=json.loads(f.read_text());x=next(x for x in a if x['id']==c['id']);fn(x);x['payload']['promptSpeech']=re.sub(r'\[[^\]]+\]','',x['payload']['prompt']);c['after']=x;c['reason']=reason;f.write_text(json.dumps(a,ensure_ascii=False,indent=2)+'\n')

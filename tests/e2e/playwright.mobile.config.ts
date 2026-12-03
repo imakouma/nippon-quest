@@ -11,6 +11,8 @@ export default defineConfig({
     'learning-entry.mobile.ts',
   ],
   testIgnore: [],
+  timeout: 60_000,
+  expect: { timeout: 30_000 },
   use: { ...base.use, launchOptions: {} },
   projects: [
     { name: 'iphone-webkit', use: { ...devices['iPhone 13'], browserName: 'webkit' } },

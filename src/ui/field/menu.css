@@ -41,46 +41,99 @@
   align-items: center;
   gap: 12px;
 }
-.nq-menu-footer .nq-parent-open {
-  margin-left: auto;
-}
-.nq-menu-save,
-.nq-menu-footer .nq-parent-open {
+.nq-menu-footer .nq-menu-save {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  padding-inline: 8px;
+  font-size: 18px;
+  white-space: nowrap;
 }
-.nq-menu-subtabs {
-  display: flex;
-  gap: 8px;
-}
-.nq-menu-subtabs .nq-opt {
-  min-height: 48px;
-  padding: 4px 16px;
+.nq-menu-footer .nq-menu-settings {
+  margin-inline-start: auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
 }
 .nq-dex-toolbar {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: stretch;
   gap: 8px;
 }
-.nq-dex-region-select {
+.nq-dex-region {
+  position: relative;
+  z-index: 2;
   margin-inline-start: auto;
-  min-width: 0;
-  max-width: 45%;
   width: 220px;
-  padding: 4px 10px;
+  max-width: 45%;
+  min-width: 0;
+  color: #fff;
+  font-size: 18px;
+}
+.nq-menu-head > .nq-dex-toolbar {
+  margin-inline-start: auto;
+}
+.nq-menu-head > .nq-dex-toolbar .nq-dex-region {
+  max-width: none;
+  height: 48px;
+}
+.nq-menu-head > .nq-dex-toolbar + .nq-menu-back {
+  margin-inline-start: 0;
+}
+.nq-dex-region summary,
+.nq-dex-region-options {
   border: 2px solid #687a91;
   background: #1c283c;
-  color: #fff;
-  color-scheme: dark;
+}
+.nq-dex-region summary {
+  display: flex;
+  box-sizing: border-box;
+  height: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 10px;
+  cursor: pointer;
+  list-style: none;
+}
+.nq-dex-region summary::-webkit-details-marker {
+  display: none;
+}
+.nq-dex-region summary::after {
+  content: '';
+  border: 5px solid transparent;
+  border-top-color: currentColor;
+  transform: translateY(3px);
+}
+.nq-dex-region-options {
+  position: absolute;
+  inset: 100% 0 auto;
+  max-height: 320px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.nq-dex-region-options button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 10px;
+  border: 0;
+  background: transparent;
+  color: inherit;
   font: inherit;
-  font-size: 18px;
+  text-align: start;
   cursor: pointer;
 }
-.nq-dex-region-select:focus-visible {
+.nq-dex-region-options button[aria-pressed='true'] {
+  background: #354965;
+  color: var(--nq-yellow);
+}
+.nq-dex-region :is(summary, button):focus-visible {
   outline: 2px solid var(--nq-yellow);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 .nq-menu-card {
   position: relative;
@@ -1066,11 +1119,6 @@
 .nq-menu-back {
   white-space: nowrap;
 }
-.nq-parent-open {
-  margin-left: auto;
-  padding: 0 12px;
-  font-size: 16px;
-}
 .nq-parent-box {
   width: 888px;
   height: 504px;
@@ -1601,7 +1649,7 @@
   justify-content: space-between;
 }
 .nq-settings-cards {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: minmax(0, 1fr);
 }
 .nq-settings-card:is(:focus-visible, :hover) {
@@ -2116,15 +2164,72 @@
   flex: 1;
   border: 0;
 }
-.nq-roadmap-atlas-open {
-  min-height: 44px;
-  flex: none;
-  margin-left: auto;
-  padding: 3px 8px;
+
+.nq-menu-party-hp {
+  position: absolute;
+  inset: auto min(404px, 46%) 12px 12px;
+  max-height: 30%;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 8px;
+  overflow: auto;
+  list-style: none;
+  background: #151e31;
+  border-color: #bca16f;
 }
-.nq-roadmap-subjects:has(.nq-roadmap-atlas-open) {
-  overflow-x: auto;
+
+.nq-menu-party-member {
+  min-width: 0;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  background: #222f47;
+  border: 2px solid #505d79;
 }
-.nq-roadmap-atlas-open + .nq-roadmap-score {
-  margin-left: 0;
+
+.nq-menu-party-member img {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.nq-menu-party-vitals {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  font-size: 14px;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.nq-menu-party-hp-value {
+  color: #f7deaa;
+  font-variant-numeric: tabular-nums;
+}
+
+.nq-menu-party-hp-track {
+  height: 6px;
+  background: #0b1020;
+}
+
+.nq-menu-party-hp-track > span {
+  display: block;
+  height: 100%;
+  background: #82cc77;
+}
+
+.nq-menu-party-empty {
+  justify-content: center;
+  border-style: dashed;
+  background: #192236;
+  color: #c2c9da;
+  font-size: 14px;
 }

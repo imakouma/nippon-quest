@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { completeNewGameSetup, seedFirstSaveSlot } from './newGame';
+import { seedFirstSaveSlot } from './newGame';
 import { createNewGame } from '../../src/core/state/newGame';
 import questions from '../../content/subject-roadmap-questions.json' with { type: 'json' };
 
@@ -17,10 +17,41 @@ async function openKokugoAtlas(page: Page, state: ReturnType<typeof createNewGam
     .locator('.nq-menu-home')
     .getByRole('button', { name: /がくしゅう/ })
     .tap();
-  await page.locator('.nq-roadmap-subject[data-subject="kokugo"]').tap();
-  await page.locator('.nq-roadmap-atlas-open').tap();
-  return page.frameLocator('.nq-roadmap-atlas');
+  await page.locator('.nq-learning-book-kokugo').tap();
+  const atlas = page.frameLocator('.nq-roadmap-atlas');
+  await expect(atlas.locator('main')).toHaveAttribute('data-subject', 'kokugo');
+  return atlas;
 }
+
+test('復習で誤答したあとにノートへ戻り、同じ問題を解き直せる', async ({ page }, info) => {
+  test.setTimeout(90_000);
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.height, height: size.width });
+  const state = createNewGame({ name: 'ハル', grade: 1 });
+  state.progress.counters['story.prologue'] = 1;
+  state.learning.mistakes.push('sansu.g1.tokei.0002');
+  await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
+    times: 1,
+  });
+  await page.goto('/');
+  await seedFirstSaveSlot(page, state);
+  await page.getByRole('menuitem', { name: /つづきから/ }).tap();
+  await page.getByRole('button', { name: /スロット 1/ }).tap();
+  await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
+  await page.locator('.nq-menu-card-mistakes').tap();
+  const start = page.getByRole('button', { name: /やってみる/ });
+  await start.tap();
+  await page
+    .locator('.nq-choice')
+    .filter({ hasText: /^.*6じ 30ぷん$/ })
+    .tap();
+  await page.locator('.nq-review-next').tap();
+  await expect(page.getByText('ときなおす ▶')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('notebook-wrong-answer.png') });
+  await page.getByRole('button', { name: /もどる/ }).tap({ timeout: 4_000 });
+  await start.tap();
+  await expect(page.locator('#nq-question-prompt')).toContainText('とけいを みよう');
+});
 
 test('横画面の国語の技マップが自分の進捗を表示し、必要な単元に戻れる', async ({ page }, info) => {
   test.setTimeout(150_000);
@@ -49,7 +80,7 @@ test('横画面の国語の技マップが自分の進捗を表示し、必要�
   await expect(atlas.getByRole('button', { name: /満点にした例/ })).toHaveCount(0);
   await page.screenshot({ path: info.outputPath('kokugo-roadmap-landscape.png') });
   await atlas.getByRole('button', { name: 'この単元へ' }).tap();
-  await expect(page.locator('.nq-roadmap-selection-name')).toContainText('ひらがな');
+  await expect(page.locator('.nq-bq-slot .nq-q')).toBeVisible();
 });
 
 test('国語の技の成長ゲージは次のレベルに必要な2単元のうちクリアした1単元を表示する', async ({ page }) => {
@@ -76,12 +107,12 @@ test('国語の技の成長ゲージは次のレベルに必要な2単元のう�
   await atlas.getByRole('combobox', { name: '技の学年' }).selectOption('3');
   await atlas.locator('[data-skill-id="' + skillId + '"]').tap();
   const panel = atlas.locator('aside');
-  await expect(panel.getByRole('heading', { level: 2, name: '3年・読みときの矢 Lv.3' })).toBeVisible();
+  await expect(panel.getByRole('heading', { level: 2, name: 'だんらくのや Lv.3' })).toBeVisible();
   const growth = panel.locator('.level-box');
   await expect(growth.getByText('Lv.4まで', { exact: true })).toBeVisible();
   const meter = growth.locator('.level-meter');
   await expect(meter.getByText('1 / 2 単元', { exact: true })).toBeVisible();
-  const bar = meter.getByRole('progressbar', { name: '3年・読みときの矢 Lv.4まで', exact: true });
+  const bar = meter.getByRole('progressbar', { name: 'だんらくのや Lv.4まで', exact: true });
   await expect(bar).toHaveAttribute('aria-valuetext', '1 / 2 単元');
   await expect(bar).toHaveJSProperty('value', 1);
   await expect(bar).toHaveJSProperty('max', 2);
@@ -481,7 +512,62 @@ test('スマホのタイトルでセーブ枠をタップして戻れる', async
   await expect(slots).toBeVisible();
   await expect(slots.locator('button')).toHaveCount(4);
   await page.screenshot({ path: testInfo.outputPath('title-landscape.png') });
-  await slots.getByRole('button', { name: 'もどる' }).tap();
+  await slots.getByRole('button', { name: /スロット 1/ }).tap();
+  const setup = page.getByRole('dialog', { name: 'たびの じゅんび' });
+  await expect(setup.getByRole('combobox')).toHaveCount(0);
+  const avatar = setup.getByRole('img', { name: 'しゅじんこうの みため' });
+  await expect(avatar).toHaveAttribute('height', '100');
+  await expect
+    .poll(() =>
+      avatar.evaluate((canvas: HTMLCanvasElement) => {
+        const { width, height } = canvas;
+        const data = canvas.getContext('2d')!.getImageData(0, 0, width, height).data;
+        const rows = Array.from({ length: height }, (_, y) =>
+          data.subarray(y * width * 4, (y + 1) * width * 4).some((alpha, i) => i % 4 === 3 && alpha >= 128),
+        );
+        return rows.indexOf(true) > 0 && rows.indexOf(true) <= 12 && rows.lastIndexOf(true) >= height - 10;
+      }),
+    )
+    .toBe(true);
+  for (const label of ['かみ 2', 'かみがた 2']) {
+    const option = setup.getByRole('button', { name: label, exact: true });
+    await option.tap();
+    await expect(option).toHaveAttribute('aria-pressed', 'true');
+  }
+  const next = setup.getByRole('button', { name: 'つぎへ' });
+  const back = setup.getByRole('button', { name: 'まえへ' });
+  const navigationPosition = async () =>
+    (await Promise.all([back.boundingBox(), next.boundingBox()])).map((box) => ({
+      x: Math.round(box!.x * 100) / 100,
+      y: Math.round(box!.y * 100) / 100,
+    }));
+  const initialPosition = await navigationPosition();
+  await next.tap();
+  expect(await navigationPosition()).toEqual(initialPosition);
+  await setup.getByRole('button', { name: 'めの かたち 2', exact: true }).tap();
+  const colors = setup.locator('.nq-step-colors button');
+  await expect(colors).toHaveCount(8);
+  await colors.last().tap();
+  await expect(colors.last()).toHaveAttribute('aria-pressed', 'true');
+  await next.tap();
+  expect(await navigationPosition()).toEqual(initialPosition);
+  const skin = setup.getByRole('button', { name: 'はだ 2', exact: true });
+  await skin.tap();
+  await expect(skin).toHaveAttribute('aria-pressed', 'true');
+  const faces = setup.locator('.nq-step-shapes button');
+  await expect(faces).toHaveCount(3);
+  const before = await avatar.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  await faces.nth(1).tap();
+  await expect
+    .poll(() => avatar.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL()))
+    .not.toBe(before);
+  const fits = await setup.evaluate((element) => element.scrollHeight <= element.clientHeight + 1);
+  expect(fits).toBe(true);
+  await expect(setup.getByRole('button', { name: 'はじめる' })).toBeInViewport();
+  await page.screenshot({ path: testInfo.outputPath('appearance-landscape.png') });
+  await next.tap();
+  expect(await navigationPosition()).toEqual(initialPosition);
+  await setup.getByRole('button', { name: 'もどる' }).tap();
   await expect(start).toBeVisible();
 });
 
@@ -499,33 +585,118 @@ test('スマホの戦闘画面でメッセージと技をタップできる', as
   await expect(page.locator('[data-skill]:not(.nq-opt-off)').first()).toBeVisible();
 });
 
-test('スマホのフィールドでメニューをタップして開ける', async ({ page }, testInfo) => {
+test('スマホのフィールドでメニューをタップして開ける', async ({ page, browserName }, testInfo) => {
   test.setTimeout(120_000);
   const size = page.viewportSize()!;
   await page.setViewportSize({ width: size.height, height: size.width });
+  await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
+    times: 1,
+  });
   await page.goto('/');
-  const start = page.locator('.nq-title-opt').first();
-  await expect(start).toBeEnabled({ timeout: 60_000 });
-  await start.tap();
-  await page.locator('.nq-save-slots > div > button').first().tap();
-  await completeNewGameSetup(page);
+  const state = createNewGame({ name: 'ハル', grade: 1 });
+  state.progress.counters['story.prologue'] = 1;
+  state.progress.counters['story.hero-identity'] = 1;
+  state.progress.counters['story.aomori.first-wild'] = 2;
+  state.progress.position = { x: 41 * 16, y: 87 * 16 };
+  state.player.hp = 12;
+  state.party.owned.push({ uid: 'partner', monsterId: 'aomori-nebutan', level: 1, levelCap: 10, xp: 0 });
+  state.party.team = ['partner'];
+  state.party.bagPlacements['mon:partner'] = { x: 3, y: 0, rotated: false };
+  await seedFirstSaveSlot(page, state);
+  await page.getByRole('menuitem', { name: /つづきから/ }).tap();
+  await page.getByRole('button', { name: /スロット 1/ }).tap();
   const menu = page.getByRole('button', { name: 'メニュー', exact: true });
-  await expect(menu).toBeVisible();
+  await expect(menu).toBeVisible({ timeout: 30_000 });
   await page.screenshot({ path: testInfo.outputPath('field-landscape.png') });
   await menu.tap();
   const dialog = page.getByRole('dialog', { name: 'メニュー' });
   await expect(dialog).toBeVisible();
+  const partyHp = dialog.getByRole('list', { name: 'てもちの HP' });
+  await expect(partyHp.getByRole('meter', { name: 'ハル HP' })).toHaveAttribute('aria-valuenow', '12');
+  await expect(partyHp.getByRole('meter', { name: 'ネブタン HP' })).toBeVisible();
+  await expect(partyHp.locator('.nq-menu-party-empty')).toHaveCount(2);
+  const [partyBox, drawerBox] = await Promise.all([partyHp.boundingBox(), dialog.boundingBox()]);
+  expect(partyBox!.x + partyBox!.width).toBeLessThan(drawerBox!.x);
+  expect(partyBox!.y).toBeGreaterThan(drawerBox!.y + drawerBox!.height * 0.6);
+  await page.screenshot({ path: testInfo.outputPath('field-menu-party-hp.png') });
+  await dialog.getByRole('button', { name: 'おたから', exact: true }).tap();
+  await expect(dialog.locator('.nq-treasure-dex')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: /つぎの けん|まえの けん/ })).toHaveCount(0);
+  const crest = dialog.locator('.nq-treasure-set');
+  const swipe = async (direction: -1 | 1) => {
+    const bounds = (await crest.boundingBox())!;
+    const y = Math.round(bounds.y + bounds.height / 2);
+    const x = Math.round(bounds.x + bounds.width * (direction === -1 ? 0.75 : 0.25));
+    const end = x + Math.round(bounds.width / 2) * direction;
+    if (browserName !== 'chromium') {
+      const touch = { pointerId: 1, pointerType: 'touch', isPrimary: true, bubbles: true, clientY: y };
+      await crest.dispatchEvent('pointerdown', { ...touch, clientX: x });
+      await crest.dispatchEvent('pointerup', { ...touch, clientX: end });
+      return;
+    }
+    const session = await page.context().newCDPSession(page);
+    try {
+      await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      await session.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x: Math.round((x + end) / 2), y }],
+      });
+      await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: end, y }] });
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    } finally {
+      await session.detach();
+    }
+  };
+  await swipe(-1);
+  await expect(dialog.getByRole('heading', { name: /岩手/ })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('treasure-swipe-landscape.png') });
+  await swipe(1);
+  await expect(dialog.getByRole('heading', { name: /青森/ })).toBeVisible();
+  await dialog.getByRole('button', { name: /もどる/ }).tap();
   await dialog.getByRole('button', { name: 'ずかん', exact: true }).tap();
-  const regions = dialog.getByRole('combobox', { name: /ずかん/ });
-  const category = dialog.getByRole('button', { name: 'マナビモノ' });
-  const [regionBox, categoryBox] = await Promise.all([regions.boundingBox(), category.boundingBox()]);
-  expect(regionBox!.x).toBeGreaterThan(categoryBox!.x);
-  expect(regionBox!.y).toBeCloseTo(categoryBox!.y, 0);
-  expect(regionBox!.height).toBeCloseTo(categoryBox!.height, 0);
+  await expect(partyHp).toHaveCount(0);
+  const regions = dialog.locator('.nq-dex-region summary');
+  const options = dialog.locator('.nq-dex-region-options');
+  const allRegions = /全地方|ぜんちほう/;
+  const tohoku = /東北|とうほく/;
+  const toolbar = dialog.locator('.nq-menu-head > .nq-dex-toolbar');
+  const back = dialog.locator('.nq-menu-head > .nq-menu-back');
+  await expect(dialog.getByRole('button', { name: 'おたから', exact: true })).toHaveCount(0);
+  const cards = dialog.locator('.nq-dex-card-number');
+  await expect(regions).toHaveText(allRegions);
+  await expect(cards.nth(9)).toHaveText('No.010');
+  const allCount = await cards.count();
+  const [regionBox, toolbarBox] = await Promise.all([regions.boundingBox(), toolbar.boundingBox()]);
+  expect(regionBox!.x + regionBox!.width).toBeCloseTo(toolbarBox!.x + toolbarBox!.width, 0);
+  const backBox = (await back.boundingBox())!;
+  expect(regionBox!.x + regionBox!.width).toBeLessThan(backBox.x);
+  expect(regionBox!.y + regionBox!.height / 2).toBeCloseTo(backBox.y + backBox.height / 2, 0);
   await regions.tap();
-  await regions.selectOption('');
-  await expect(dialog.locator('.nq-dex-card-number').nth(9)).toHaveText('No.010');
-  await page.screenshot({ path: testInfo.outputPath('dex-all-regions-landscape.png') });
+  await expect(options).toBeVisible();
+  const optionsBox = (await options.boundingBox())!;
+  expect(optionsBox.y).toBeCloseTo(regionBox!.y + regionBox!.height, 0);
+  expect(optionsBox.x).toBeCloseTo(regionBox!.x, 0);
+  expect(optionsBox.width).toBeCloseTo(regionBox!.width, 0);
+  await page.screenshot({ path: testInfo.outputPath('dex-region-dropdown-landscape.png') });
+  await options.getByRole('button', { name: tohoku }).tap();
+  await expect(options).toBeHidden();
+  await expect(regions).toHaveText(tohoku);
+  expect(await cards.count()).toBeLessThan(allCount);
+  await regions.press('Enter');
+  await expect(options).toBeVisible();
+  await regions.press('Escape');
+  await expect(options).toBeHidden();
+  await regions.tap();
+  await options.getByRole('button', { name: allRegions }).tap();
+  await expect(cards).toHaveCount(allCount);
+  await dialog.getByRole('button', { name: /もどる/ }).tap();
+  await dialog.getByRole('button', { name: 'せってい', exact: true }).tap();
+  const settings = page.getByRole('dialog', { name: 'せってい' });
+  await settings.getByRole('button', { name: /ほごしゃ/ }).tap();
+  const parent = page.getByRole('dialog', { name: /ほごしゃ/ });
+  await expect(parent).toBeVisible();
+  await parent.press('Escape');
+  await expect(settings).toBeVisible();
 });
 
 test('新規青森の紙芝居をタップで送り、リンゴロン戦で技を選べる', async ({ page }, info) => {
@@ -535,7 +706,6 @@ test('新規青森の紙芝居をタップで送り、リンゴロン戦で技�
   await page.goto('/');
   await page.getByRole('menuitem', { name: /はじめから/ }).tap();
   await page.getByRole('button', { name: /スロット 1/ }).tap();
-  await page.getByRole('combobox', { name: /がくねん/ }).selectOption('1');
 
   const start = page.getByRole('button', { name: 'はじめる' });
   await start.tap();
@@ -562,6 +732,26 @@ test('新規青森の紙芝居をタップで送り、リンゴロン戦で技�
   await page.locator('.nq-cmd[data-cmd="skill"]').tap();
   await expect(page.locator('[data-skill]:not(.nq-opt-off)').first()).toBeVisible();
   await page.screenshot({ path: info.outputPath('aomori-first-battle-landscape.png') });
+});
+
+test('横画面の戦闘で技ごとのMPを表示しタップできる', async ({ page }, info) => {
+  test.setTimeout(120_000);
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.height, height: size.width });
+  await page.goto('/?debug=battle&resetSaves=1');
+  await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
+  await page.locator('.nq-box').tap();
+  await page.locator('.nq-cmd[data-cmd="skill"]').tap();
+  const skill = page.locator('[data-skill]:not(.nq-opt-off)').first();
+  await expect(skill.locator('.nq-opt-mp')).toHaveText(/MP \d+\/\d+/);
+  // Wait for the menu's pop-in transform before comparing separate bounding boxes.
+  await expect(page.locator('.nq-menu-skill')).toHaveCSS('transform', 'none');
+  const row = (await skill.boundingBox())!;
+  const mp = (await skill.locator('.nq-opt-mp').boundingBox())!;
+  expect(mp.x + mp.width).toBeLessThanOrEqual(row.x + row.width + 1);
+  await page.screenshot({ path: info.outputPath('skill-mp-landscape.png') });
+  await skill.tap();
+  await expect(page.locator('.nq-bq')).toBeVisible();
 });
 
 test('初戦後にカナエの声を追うと、カグラビがねぶたのぬし戦に参加する', async ({ page }, info) => {

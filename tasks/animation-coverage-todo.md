@@ -58,7 +58,7 @@ Plan: [`animation-coverage-plan.md`](animation-coverage-plan.md)
 
 **Verification:**
 
-- [x] Run `pnpm check:animation-sources -- --source-root /Users/imamurakouma/Documents/ChatGPT/education-2d-RPG`.
+- [x] Run `pnpm check:animation-sources -- --source-root <作業ディレクトリ>`.
 - [x] Run `pnpm check:fast`.
 
 **Dependencies:** Task 2

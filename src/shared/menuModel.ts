@@ -3,7 +3,7 @@
  * Scene が表示データを作り、UI が描画するための中立な境界に置く。
  */
 export type MenuTab = 'roadmap' | 'mistakes' | 'monsters' | 'specialties' | 'bag' | 'equip';
-export type MenuHomeKey = MenuTab | 'party' | 'skills' | 'settings';
+export type MenuHomeKey = MenuTab | 'party' | 'skills';
 export type RoadmapSupportingKind = 'component' | 'transfer' | 'related' | 'chronological';
 export type RoadmapPendingReason = 'due-review' | 'weak-prerequisite' | 'unseen-primary' | 'unseen-question';
 export type RoadmapCompletedReason = 'review' | 'diagnosis';
@@ -93,6 +93,7 @@ export interface MenuEntry {
   known: boolean;
   right?: string;
   detailIndex?: string;
+  treasureSet?: { title: string; activation: string; effect: string; crest?: string; currentArea: boolean };
   monsterRecord?: {
     element: string;
     facts: { label: string; value: string }[];
@@ -104,4 +105,12 @@ export interface MenuEntry {
   lines: string[];
   blurb?: string;
   action?: { label: string; ok: boolean } | null;
+}
+
+export interface MenuPartyMember {
+  id: string;
+  name: string;
+  art?: string;
+  hp: number;
+  maxHp: number;
 }

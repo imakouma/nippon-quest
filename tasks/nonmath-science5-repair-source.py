@@ -1,5 +1,5 @@
 import json,pathlib,re,copy
-R=pathlib.Path('/Users/imamurakouma/.codex/worktrees/math-learning-order/education-2d-RPG')
+R=pathlib.Path(__file__).resolve().parents[1]
 D={};old={};log={}
 def q(n,i):
  f=f'content/questions/rika/g5/legacy-sci-5-{n}/set-001.json'

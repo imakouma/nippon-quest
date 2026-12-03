@@ -80,7 +80,7 @@
   },
   {
     "id": "sk-abc-shout",
-    "name": "ABCシャウト",
+    "name": "オーシャンワード",
     "subject": "eigo",
     "gradeRange": [3, 3],
     "unitHint": ["eigo.g3.alphabet-small", "eigo.g3.sea"],
@@ -190,7 +190,7 @@
   },
   {
     "id": "sk-kanji-giri",
-    "name": "かんじぎり",
+    "name": "かんじのふで",
     "subject": "kokugo",
     "gradeRange": [1, 1],
     "unitHint": ["kokugo.g1.kanji"],

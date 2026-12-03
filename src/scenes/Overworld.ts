@@ -1,9 +1,11 @@
+import { aomoriKagurabiPhase } from '../core/progression/aomoriKagurabi';
 import {
   aomoriChapterAfter,
   aomoriChapterBefore,
   aomoriGateOverride,
   aomoriStoryActive,
   AOMORI_FINAL_BATTLE,
+  registerAomoriStorySign,
   aomoriFinalBattleLines,
   visitAomoriStoryPlace,
   aomoriFestivalBattle,
@@ -11,7 +13,6 @@ import {
 } from './overworld/aomoriChapter';
 import { aomoriPlaza, applyAomoriEncounter, aomoriNickname } from './overworld/aomoriPlaza';
 import {
-  aomoriFollowerId,
   aomoriTemporaryDeparture,
   aomoriRescueAt,
   preloadAomoriRescueVisuals,
@@ -40,8 +41,8 @@ import type {
   RegionBoss,
   Sign,
 } from './overworld/sceneTypes';
+import { HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet } from '../rendering/heroHighDetail';
 import { createBossMarker, preloadRegionBossVisuals } from './overworld/bossMarker';
-import { aomoriKagurabiPhase } from '../core/progression/aomoriKagurabi';
 /** フィールド・町・ダンジョン・離島をマス移動で調停する Scene。 */
 import Phaser from 'phaser';
 import { isLocalDevelopmentUrl } from '../core/localDevelopment';
@@ -144,7 +145,6 @@ import { createSpeaker } from '../ui/overlay';
 import { stripRuby } from '../ui/ruby';
 import { playSfx } from '../ui/sfx';
 import { heroKey, heroLook, walkFrame, type Dir } from '../rendering/characters';
-import { HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet } from '../rendering/heroHighDetail';
 import { itemIconUrl } from '../rendering/itemIcons';
 import { giveMeisan, meisanEarned } from '../core/progression/meisan';
 import { motifArtUrl } from '../rendering/motifArt';
@@ -169,6 +169,7 @@ import {
 } from './overworld/mapModels';
 import { buildRuntimeRoadmapViewModel } from './overworld/roadmap';
 import { runRoadmapPractice } from './overworld/roadmapPractice';
+import { menuParty } from './overworld/menuParty';
 import { adjacencyBonusText, buildMenuView, menuTabs, motifKindLabelKey } from './overworld/menuEntries';
 import { missionRows, shopRows, smithRows } from './overworld/townMenuViews';
 import { presentTownMenu, type TownMenuAction, type TownMenuViewFactory } from './overworld/townMenuFlow';
@@ -179,7 +180,6 @@ import { areaIdFromMapKey, mapKind, type MapKind } from './overworld/geography';
 import { isTransitionLocked, syncTransitionLocks, transitionLock } from './overworld/transitionLock';
 import { mapMusicTrack } from './overworld/music';
 import { attachFieldSounds, playFieldFootstep, playEntranceSound } from './overworld/sounds';
-import { resolveEncounterStep } from './overworld/encounterLifecycle';
 import { attachSceneMusic } from './shared/music';
 import { buildReviewQueue } from './overworld/reviewQueue';
 import { openMistakeNotebook, runInnReview } from './overworld/openMistakeNotebook';
@@ -197,6 +197,7 @@ import { FieldInputController } from './overworld/fieldInput';
 import { attachFieldCamera, type FieldCameraController } from './overworld/fieldCameraController';
 import { FieldContextActions } from './overworld/fieldContextActions';
 import { createMapLayers } from './overworld/mapLayers';
+import { queueFieldMaps, WORLD_MAP_KEY } from './overworld/startupMaps';
 import { addTransitionMarker } from './overworld/transitionMarker';
 import { buildStructureArt, structureKey, type StructureKind } from '../rendering/overworld/structureArt';
 import { fieldRewardDialogue } from './overworld/eventRewardText';
@@ -216,12 +217,13 @@ import { mapTransitionRequestFromSceneData, resolveOverworldMapEntry } from './o
 import {
   applyEncounterResultPolicy,
   createEncounterLifecycle,
+  resolveEncounterStep,
   type EncounterContext,
   type EncounterLifecycle,
   type EncounterSource,
 } from './overworld/encounterLifecycle';
 import { createEncounterResultHandlers } from './overworld/encounterResultHandlers';
-import { aomoriFirstWild, positionKagurabiFollower } from './overworld/aomoriOpeningBattle';
+import { aomoriFirstWild } from './overworld/aomoriOpeningBattle';
 import { runCompanionRite, runOpeningSequence } from './overworld/storyFlow';
 import { musubiDamaPurchaseLines } from './overworld/storyScenes';
 import { hasStoryCompanion, storyCompanionId } from '../core/progression/storyCompanion';
@@ -236,6 +238,7 @@ import { presentDialogue } from './overworld/dialogueFlow';
 import { currentMichiruGuideKey, type MichiruGuideKey } from './overworld/michiruGuide';
 import { resolveQuestGuidance } from './overworld/questGuidance';
 import { journalMapProps, journalOpenProps } from './overworld/adventureJournal';
+import type { FieldPartner } from './overworld/fieldPartner';
 import { createMichiruFollower, positionMichiruFollower } from './overworld/michiruFollower';
 import { MichiruGuidanceController } from './overworld/michiruGuidanceController';
 import { fieldPlaceName } from './overworld/placeName';
@@ -254,7 +257,6 @@ const DELTA: Record<Dir, [number, number]> = { down: [0, 1], left: [-1, 0], righ
 const BLOCK_TILE = 3;
 const TRIGGER_RADIUS = 1;
 /** にほんちずの地図データ（scripts/scaffold-maps.ts が public/worldmap.json に作る）の cache キー */
-const WORLD_MAP_KEY = 'worldmap';
 type HeroLookIndex = GameState['player']['appearance'];
 /** 特産品（イベントの無い たべもの・こうげいひん）は ★ 看板ではなく宝箱（scripts/scaffold-maps.ts） */
 /** たいせんじょうで かったときの しょうきん（ふつうの ごほうびの ほかに） */
@@ -345,7 +347,7 @@ export class OverworldScene extends Phaser.Scene {
   private currentRegion: string | null = null;
   private regionGates = new Map<number, RegionGate>();
   private regionBosses = new Map<number, RegionBoss>();
-  private kagurabiFollower?: Phaser.GameObjects.Image;
+  private fieldPartner!: FieldPartner;
   /** ダンジョンの おくに いる 県ボス（中ボスと同じ「？」マーク） */
   /** 裏ステージの ラスボス（歴史上の 人物） */
   private lastBoss: MidBoss | null = null;
@@ -399,13 +401,7 @@ export class OverworldScene extends Phaser.Scene {
     const game = this.gs();
     preloadAomoriRescueVisuals(this, this.content(), this.mapKey);
     if (this.kind() === 'field') preloadRegionBossVisuals(this, this.content(), this.areaId(), game);
-    const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-    this.load.tilemapTiledJSON(this.mapKey, `${base}/maps/${this.mapKey}.json`);
-    // 町・ダンジョンの中でも、左上の地図には その県のフィールドを出す
-    const bk = this.baseKey();
-    if (bk !== this.mapKey && !this.cache.tilemap.exists(bk))
-      this.load.tilemapTiledJSON(bk, `${base}/maps/${bk}.json`);
-    if (!this.cache.json.exists(WORLD_MAP_KEY)) this.load.json(WORLD_MAP_KEY, `${base}/worldmap.json`);
+    queueFieldMaps(this, this.mapKey, this.baseKey());
   }
 
   create(): void {
@@ -572,7 +568,6 @@ export class OverworldScene extends Phaser.Scene {
     this.currentRegion = null;
     this.regionGates = new Map();
     this.regionBosses = new Map();
-    this.kagurabiFollower = undefined;
     this.areaBoss = null;
     this.lastBoss = null;
     this.lockedGates = new Map();
@@ -602,12 +597,16 @@ export class OverworldScene extends Phaser.Scene {
   }
   private createHero(tx: number, ty: number): void {
     this.heroTex = this.heroSheet();
-    const actor = createHeroActor(this, [tx, ty], this.heroTex, this.facing, (x, y) =>
-      elevationAt(this.terrainElevation, x, y),
-    );
-    this.player = actor.player;
-    this.shadow = actor.shadow;
-    this.playerLocomotion = actor.locomotion;
+    const actor = createHeroActor(this, [tx, ty], this.heroTex, this.facing, {
+      elevation: (x, y) => elevationAt(this.terrainElevation, x, y),
+      passable: (x, y, px, py) => this.movementDecisionAt([px, py], [x - px, y - py]).kind === 'move',
+    });
+    ({
+      player: this.player,
+      shadow: this.shadow,
+      locomotion: this.playerLocomotion,
+      partner: this.fieldPartner,
+    } = actor);
   }
   private createMichiru(): void {
     this.michiruGuide = new MichiruGuidanceController(
@@ -617,7 +616,9 @@ export class OverworldScene extends Phaser.Scene {
       (x, y) => elevationAt(this.terrainElevation, x, y),
     );
     this.michiru = createMichiruFollower(this, this.player, () => {
-      void this.openMichiruGuide(this.michiruGuideKey());
+      void this.openMichiruGuide(
+        currentMichiruGuideKey([this.gs(), this.kind(), this.currentArea()?.id, this.content()?.world]),
+      );
     });
   }
 
@@ -676,18 +677,7 @@ export class OverworldScene extends Phaser.Scene {
       if (!this.michiruGuide.update(this.michiru, this.playerTile(), delta, time))
         positionMichiruFollower(this.michiru, this.player, this.facing, time, delta);
     }
-    const game = this.gs();
-    if (game)
-      this.kagurabiFollower = positionKagurabiFollower({
-        scene: this,
-        player: this.player,
-        facing: this.facing,
-        delta,
-        sprite: this.kagurabiFollower,
-        definition: this.content()?.monsters.get(
-          aomoriFollowerId(game, this.mapKey, this.currentRegion) ?? '',
-        ),
-      });
+    this.fieldPartner.update(delta, this.gs(), this.content(), this.mapKey, this.currentRegion, this.kind());
     if (advancedMovement) return;
 
     this.updateWanderingNpcs(time);
@@ -1242,6 +1232,7 @@ export class OverworldScene extends Phaser.Scene {
     const departure = game && aomoriTemporaryDeparture(game, this.mapKey, id);
     if (departure) {
       this.setGame(departure.game);
+      this.fieldPartner.clearStory();
       void this.fieldFlow.run('aomori-departure', () => this.talk([{ text: t(departure.key) }]));
     }
     this.renderHud();
@@ -1286,9 +1277,10 @@ export class OverworldScene extends Phaser.Scene {
   }
   private addEvent(obj: TiledObject, tx: number, ty: number, area: Area | undefined): void {
     if (obj.name?.startsWith('story.') && this.gs()?.progress.counters['story.aomori.first-wild'] === 2) {
-      const run = () => this.playAomoriStoryPlace(obj.name!);
-      this.add.image(tx * TILE + 8, ty * TILE + 8, 'fld.sign').setDepth(ty * TILE + 8);
-      this.signs.set(this.idx(tx, ty), run);
+      const name = obj.name;
+      registerAomoriStorySign(this, name, tx * TILE + 8, ty * TILE + 8, this.idx(tx, ty), this.signs, () =>
+        this.playAomoriStoryPlace(name),
+      );
       return;
     }
     const ev = area?.events.find((e) => e.trigger.map === this.mapKey && e.trigger.objectName === obj.name);
@@ -2457,6 +2449,7 @@ export class OverworldScene extends Phaser.Scene {
     cam.fadeIn(300, 0, 0, 0);
     this.renderHud();
   }
+  // ───────────────────────── 画面（DOM） ─────────────────────────
 
   root(name: RootName): HTMLDivElement {
     let el = this.roots.get(name);
@@ -2611,10 +2604,6 @@ export class OverworldScene extends Phaser.Scene {
     });
   }
 
-  private michiruGuideKey(): MichiruGuideKey {
-    return currentMichiruGuideKey([this.gs(), this.kind(), this.currentArea()?.id, this.content()?.world]);
-  }
-
   private async openMichiruGuide(key: MichiruGuideKey): Promise<void> {
     if (this.busy || this.inBattle || this.moving) return;
     this.busy = true;
@@ -2686,6 +2675,7 @@ export class OverworldScene extends Phaser.Scene {
           tab,
           tabs: menuTabs(this.gs()?.learning.mistakes.length ?? 0),
           entries: view.entries,
+          party: menuParty(this.gs(), c, () => this.heroFrameUrl()),
           roadmapView,
           developerMode: this.devAll(),
           summary: view.summary,
@@ -2699,7 +2689,7 @@ export class OverworldScene extends Phaser.Scene {
             this.busy = false;
             this.openBag(undefined, null, undefined, true);
           },
-          onSettings: () => showSettings(root, this, () => draw(tab)),
+          onSettings: () => drawSettings(tab),
           onSkills: () => showHeroSkillEditor(root, c, this, () => draw(tab)),
           onAct: (key: string) => draw(tab, key, this.menuAct(tab, key)),
           onRoadmapSelect: (unitId: string) => {
@@ -2716,29 +2706,19 @@ export class OverworldScene extends Phaser.Scene {
               close,
             );
           },
-          onParent: () => {
-            const game = this.gs()!;
-            render(
-              h(ParentOverlay, {
-                game,
-                getGame: () => this.gs() ?? game,
-                mastery: this.roadmapViewModel().nodes,
-                onChange: (next: GameState) => {
-                  this.setGame(next);
-                  drawParent();
-                },
-                onImport: (next: GameState) => this.applyImportedGame(next),
-                onClose: () => draw(tab),
-              }),
-              root,
-            );
-          },
           onClose: close,
         }),
         root,
       );
     };
-    const drawParent = () => {
+    const drawSettings = (tab: MenuTab) =>
+      showSettings(
+        root,
+        this,
+        () => draw(tab),
+        () => drawParent(tab),
+      );
+    const drawParent = (tab: MenuTab) => {
       const game = this.gs()!;
       render(
         h(ParentOverlay, {
@@ -2747,10 +2727,10 @@ export class OverworldScene extends Phaser.Scene {
           mastery: this.roadmapViewModel().nodes,
           onChange: (next: GameState) => {
             this.setGame(next);
-            drawParent();
+            drawParent(tab);
           },
           onImport: (next: GameState) => this.applyImportedGame(next),
-          onClose: () => draw('roadmap'),
+          onClose: () => drawSettings(tab),
         }),
         root,
       );

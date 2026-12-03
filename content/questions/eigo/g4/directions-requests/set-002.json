@@ -1,0 +1,138 @@
+[
+  {
+    "id": "eigo.g4.directions-requests.0016",
+    "type": "choice",
+    "subject": "eigo",
+    "grade": 4,
+    "unit": "eigo.g4.directions-requests",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "音[おと]を きこう。まちで みちを たずねたよ。ここで どう すすむ？",
+      "promptSpeech": "Turn left here.",
+      "choices": [
+        {
+          "id": "1",
+          "text": "左[ひだり]へ まがる"
+        },
+        {
+          "id": "2",
+          "text": "右[みぎ]へ まがる"
+        },
+        {
+          "id": "3",
+          "text": "まっすぐ すすむ"
+        }
+      ],
+      "answer": "1",
+      "shuffle": true
+    },
+    "explanation": "「Turn left here.」と いっていたね。こたえは「左[ひだり]へ まがる」。"
+  },
+  {
+    "id": "eigo.g4.directions-requests.0017",
+    "type": "choice",
+    "subject": "eigo",
+    "grade": 4,
+    "unit": "eigo.g4.directions-requests",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "音[おと]を きこう。教室[きょうしつ]で 友[とも]だちに なにを おねがい された？",
+      "promptSpeech": "Open the window, please.",
+      "choices": [
+        {
+          "id": "1",
+          "text": "まどを あける"
+        },
+        {
+          "id": "2",
+          "text": "とびらを しめる"
+        },
+        {
+          "id": "3",
+          "text": "ここで まつ"
+        }
+      ],
+      "answer": "1",
+      "shuffle": true
+    },
+    "explanation": "「Open the window, please.」と いっていたね。こたえは「まどを あける」。"
+  },
+  {
+    "id": "eigo.g4.directions-requests.0018",
+    "type": "pair-match",
+    "subject": "eigo",
+    "grade": 4,
+    "unit": "eigo.g4.directions-requests",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "えいごと いみを あわせよう。",
+      "pairs": [
+        {
+          "a": {
+            "text": "turn left"
+          },
+          "b": {
+            "text": "左[ひだり]へ曲[ま]がる"
+          }
+        },
+        {
+          "a": {
+            "text": "turn right"
+          },
+          "b": {
+            "text": "右[みぎ]へ曲[ま]がる"
+          }
+        },
+        {
+          "a": {
+            "text": "go straight"
+          },
+          "b": {
+            "text": "まっすぐ行[い]く"
+          }
+        }
+      ],
+      "faceDown": false
+    },
+    "explanation": "turn left と 左[ひだり]へ曲[ま]がる、turn right と 右[みぎ]へ曲[ま]がる、go straight と まっすぐ行[い]く がペアだよ。"
+  },
+  {
+    "id": "eigo.g4.directions-requests.0019",
+    "type": "pair-match",
+    "subject": "eigo",
+    "grade": 4,
+    "unit": "eigo.g4.directions-requests",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "えいごと いみを あわせよう。",
+      "pairs": [
+        {
+          "a": {
+            "text": "open the window"
+          },
+          "b": {
+            "text": "まどを開[あ]ける"
+          }
+        },
+        {
+          "a": {
+            "text": "close the door"
+          },
+          "b": {
+            "text": "とびらを閉[し]める"
+          }
+        },
+        {
+          "a": {
+            "text": "wait here"
+          },
+          "b": {
+            "text": "ここで待[ま]つ"
+          }
+        }
+      ],
+      "faceDown": false
+    },
+    "explanation": "open the window と まどを開[あ]ける、close the door と とびらを閉[し]める、wait here と ここで待[ま]つ がペアだよ。"
+  }
+]

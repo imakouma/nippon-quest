@@ -5,6 +5,7 @@ import { displayText } from '../ruby';
 import { RubyLabel } from '../RubyLabel';
 import { PixelIcon } from '../PixelIcon';
 import { useModalFocus } from '../useModalFocus';
+import { MenuCategoryIcon } from './MenuCategoryIcon';
 import { DirectionPad } from './DirectionPad';
 import { VirtualStick, type VirtualStickDirection } from './VirtualStick';
 import { SettingsPracticeField } from './SettingsPracticeField';
@@ -15,10 +16,12 @@ const idleLayout = { x: 0, y: 100, size: 100, opacity: 42 };
 export function SettingsOverlay({
   game,
   onChange,
+  onParent,
   onClose,
 }: {
   game: GameState;
   onChange: (settings: Partial<Settings>) => void;
+  onParent: () => void;
   onClose: () => void;
 }) {
   const [page, setPage] = useState<'controls' | 'sound'>();
@@ -106,6 +109,12 @@ export function SettingsOverlay({
               <span class="nq-menu-card-label">
                 <RubyLabel text={t('field.settingsSound')} />
               </span>
+            </button>
+            <button type="button" class="nq-menu-card nq-settings-card" onClick={onParent}>
+              <span class="nq-menu-card-icon">
+                <MenuCategoryIcon name="parent" />
+              </span>
+              <RubyLabel text={t('menu.parent')} class="nq-menu-card-label" />
             </button>
           </div>
         )}
