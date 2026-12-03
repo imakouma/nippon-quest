@@ -450,6 +450,7 @@ export class TitleScene extends Phaser.Scene {
   private start(options?: NewGameOptions): void {
     if (this.starting) return;
     this.starting = true;
+    this.game.events.emit('title:prepare-start');
     const cam = this.cameras.main;
     this.time.delayedCall(350, () => cam.flash(200, 255, 255, 255));
     this.time.delayedCall(550, () => cam.fadeOut(450, 0, 0, 0));
