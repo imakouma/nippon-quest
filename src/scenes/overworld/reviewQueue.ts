@@ -42,7 +42,7 @@ export function buildReviewQueue(gs: GameState, bank: QuestionBank | undefined, 
           recentFailure?.finalAnswer,
           now,
         ),
-        mistakes,
+        [...mistakes, sourceLink.questionId],
       )?.questionId
     : undefined;
   const due = dueReviewQuestions(curriculumGraph, gs.learning.conceptStates, now, mistakes).map(

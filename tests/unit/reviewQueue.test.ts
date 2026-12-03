@@ -64,6 +64,33 @@ describe('宿屋の復習キュー', () => {
     expect(availableQueue).toEqual([queue[0], 'sansu.g1.tashizan.0006']);
   });
 
+  it('復習済みの誤答そのものを診断問題として出さない', () => {
+    const game = createNewGame({ name: 'テスト', grade: 1 });
+    const source = 'sansu.g1.data.0002';
+    const other = 'sansu.g1.data.0001';
+    game.learning.mistakes = [source];
+    game.learning.attempts.push({
+      id: 'attempt-1',
+      profileId: 'local',
+      questionId: 'sansu.g1.data.0002',
+      presentedAt: 1,
+      answeredAt: 2,
+      score: 0,
+      timeMs: 1,
+      attempts: 1,
+      hintsUsed: 0,
+      timedOut: false,
+      reason: 'battle',
+      appVersion: 'test',
+    });
+    const reviewed = clearReviewedMistake(game, source, 3);
+    const availableBank = {
+      get: (id: string) => (id === source || id === other ? bank.get(id) : undefined),
+    } as unknown as QuestionBank;
+
+    expect(buildReviewQueue(reviewed, availableBank, 3)).toEqual([other]);
+  });
+
   it('問題バンクに無い候補を出さない', () => {
     const game = createNewGame({ name: 'テスト', grade: 1 });
     game.learning.mistakes = ['missing'];
