@@ -27,7 +27,7 @@ export interface EventQuestionPortOptions {
   title: RubyText;
   hint: RubyText;
   root: HTMLElement;
-  game: GameState | undefined;
+  getGame(): GameState | undefined;
   content: ContentIndex | undefined;
   bank: QuestionBank | undefined;
   rng: { next(): number };
@@ -38,7 +38,8 @@ export interface EventQuestionPortOptions {
 class EventQuestionUnavailable extends Error {}
 
 export async function askEventQuestion(options: EventQuestionPortOptions): Promise<number> {
-  const { bank, content, game } = options;
+  const { bank, content } = options;
+  const game = options.getGame();
   if (!bank || !content || !game) {
     await options.noQuestion();
     throw new EventQuestionUnavailable();
@@ -75,7 +76,7 @@ export async function askEventQuestion(options: EventQuestionPortOptions): Promi
         rng: options.rng,
         speak: options.speak,
         reason: 'event',
-        getGame: () => game,
+        getGame: () => options.getGame() ?? game,
       }),
       relaxedQueries(query),
     );
