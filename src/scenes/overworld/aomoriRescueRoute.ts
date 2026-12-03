@@ -1,3 +1,4 @@
+import { aomoriPaper } from './aomoriPaper';
 import { t } from '../../ui/i18n';
 import type Phaser from 'phaser';
 import type { ContentIndex } from '../../core/content/loader';
@@ -46,14 +47,16 @@ export function aomoriFollowerId(game: GameState, map: string, region: string | 
   return undefined;
 }
 
-export const izumikoApproach = () => [
-  { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.izumikoStones') },
-  { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.izumikoAskHelp') },
-];
-export const izumikoAfter = () => [
-  { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.izumikoCrossing') },
-  { text: t('field.aomoriRoute.izumikoFollows') },
-];
+export const izumikoApproach = () =>
+  aomoriPaper(22, [
+    { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.izumikoStones') },
+    { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.izumikoAskHelp') },
+  ]);
+export const izumikoAfter = () =>
+  aomoriPaper(4, [
+    { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.izumikoCrossing') },
+    { text: t('field.aomoriRoute.izumikoFollows') },
+  ]);
 
 export function aomoriTemporaryDeparture(game: GameState, map: string, region: string) {
   if (map !== 'aomori-field') return;

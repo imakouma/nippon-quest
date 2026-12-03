@@ -356,6 +356,15 @@ body {
   user-select: none;
   -webkit-user-select: none;
 }
+.nq-dlg-illustration {
+  position: absolute;
+  inset: 0 0 176px;
+  width: 100%;
+  height: calc(100% - 176px);
+  object-fit: contain;
+  background: var(--nq-night);
+  pointer-events: none;
+}
 .nq-dlg-box {
   position: absolute;
   left: 24px;
