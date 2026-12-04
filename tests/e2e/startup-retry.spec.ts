@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { completeNewGameSetup } from './newGame';
+import { createNewGame } from '../../src/core/state/newGame';
+import { completeNewGameSetup, seedFirstSaveSlot } from './newGame';
 
 test('タイトル画面で問題バンクを先読みしない', async ({ page }) => {
   const requests: string[] = [];
@@ -128,4 +129,45 @@ test('新規ゲーム開始を確定すると遷移中にスロットを選び�
     }
   });
   expect(savedSlots.filter((key) => String(key).startsWith('save:'))).toEqual(['save:2']);
+});
+
+test('開いた一覧からセーブが消えても別のスロットで続行できる', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/');
+  await seedFirstSaveSlot(page, createNewGame({ name: 'ハル', grade: 1 }));
+  const updateSaves = (saved: ReturnType<typeof createNewGame> | null) =>
+    page.evaluate(async (state) => {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('nihonquest');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction('saves', 'readwrite');
+        const slots = tx.objectStore('saves');
+        if (state) slots.put(state, 'save:2');
+        else {
+          slots.delete('save:1');
+          slots.delete('backup:1');
+        }
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    }, saved);
+  await updateSaves(createNewGame({ name: 'アキ', grade: 1 }));
+  await page.reload();
+
+  const resume = page.getByRole('menuitem', { name: 'つづきから' });
+  await resume.click();
+  const first = page.getByRole('button', { name: /スロット 1.*ハル/ });
+  await expect(first).toBeEnabled();
+  await updateSaves(null);
+  await first.click();
+
+  await expect(resume).toBeEnabled();
+  await resume.click();
+  await expect(page.getByRole('button', { name: /スロット 1/ })).toBeDisabled();
+  await page.getByRole('button', { name: /スロット 2.*アキ/ }).click();
+  await expect(page.getByRole('button', { name: /の ちずを ひらく/ })).toBeVisible({ timeout: 30_000 });
 });

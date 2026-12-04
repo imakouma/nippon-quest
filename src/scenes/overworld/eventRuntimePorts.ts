@@ -27,7 +27,7 @@ export interface EventQuestionPortOptions {
   title: RubyText;
   hint: RubyText;
   root: HTMLElement;
-  game: GameState | undefined;
+  getGame(): GameState | undefined;
   content: ContentIndex | undefined;
   bank: QuestionBank | undefined;
   rng: { next(): number };
@@ -38,7 +38,8 @@ export interface EventQuestionPortOptions {
 class EventQuestionUnavailable extends Error {}
 
 export async function askEventQuestion(options: EventQuestionPortOptions): Promise<number> {
-  const { bank, content, game } = options;
+  const { bank, content } = options;
+  const game = options.getGame();
   if (!bank || !content || !game) {
     await options.noQuestion();
     throw new EventQuestionUnavailable();
@@ -75,7 +76,7 @@ export async function askEventQuestion(options: EventQuestionPortOptions): Promi
         rng: options.rng,
         speak: options.speak,
         reason: 'event',
-        getGame: () => game,
+        getGame: () => options.getGame() ?? game,
       }),
       relaxedQueries(query),
     );
@@ -120,7 +121,9 @@ function mutableRewardTable(table: readonly RewardByScore[]) {
   }));
 }
 
-export function createEventRuntimePorts(options: EventRuntimePortOptions): EventRuntimePorts {
+export function createEventRuntimePorts(
+  options: EventRuntimePortOptions & { completeOnReward?: boolean },
+): EventRuntimePorts {
   return {
     dialogue: options.dialogue,
     choose: options.choose,
@@ -129,7 +132,10 @@ export function createEventRuntimePorts(options: EventRuntimePortOptions): Event
       const game = options.getGame();
       if (!game) throw new Error('event reward requires an active game state');
       const applied = applyReward(game, pickReward(mutableRewardTable(table), score));
-      options.setGame(applied.state);
+      const rewarded = options.completeOnReward
+        ? markDone(applied.state, { eventId: options.eventId, stamp: options.stamp })
+        : applied.state;
+      options.setGame(rewarded);
       await options.showReward(applied.lines);
     },
     setFlag(flag) {
@@ -199,14 +205,18 @@ export async function runAreaEventFlow(options: AreaEventFlowOptions): Promise<v
       return;
     }
     if (!game) return;
-    const commands =
-      'steps' in options.event
-        ? options.event.steps
-        : legacyAreaEventCommands(options.event, options.legacyPrompt);
+    const event = options.event;
+    const scripted = 'steps' in event;
+    const commands = scripted ? event.steps : legacyAreaEventCommands(event, options.legacyPrompt);
     try {
       await executeEventCommands(
         stampLine.length ? [{ type: 'dialogue', lines: stampLine }, ...commands] : commands,
-        createEventRuntimePorts({ ...options, flow, transitions: options.transitions(flow) }),
+        createEventRuntimePorts({
+          ...options,
+          flow,
+          transitions: options.transitions(flow),
+          completeOnReward: !scripted && event.once,
+        }),
         { signal: flow.signal, flags: new Set(game.progress.eventsDone) },
       );
     } catch (error) {

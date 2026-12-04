@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+// @vitest-environment jsdom
+import { describe, expect, it, vi } from 'vitest';
+import { numberBuildRenderer } from '../../src/questions/renderers/number-build';
 import {
   numberBuildPayloadSchema,
   numberBuildScore,
@@ -6,6 +8,41 @@ import {
 import { numberLineTicks, splitPlaceValue } from '../../src/questions/renderers/number-build/NumberBuildView';
 
 describe('number-build', () => {
+  it('回答確定から正誤演出が終わるまでの時間を含めない', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+    try {
+      const container = document.createElement('div');
+      const result = numberBuildRenderer.mount({
+        question: {
+          id: 'number-build-timing',
+          type: 'number-build',
+          subject: 'sansu',
+          grade: 1,
+          unit: 'test',
+          payload: { mode: 'keypad', prompt: '0 を つくろう', answer: 0 },
+        },
+        grade: 1,
+        container,
+        assets: { image: (path) => path, audio: (path) => path },
+        speak: vi.fn(),
+        timeLimitMs: 10_000,
+        signal: new AbortController().signal,
+      });
+      const completed = vi.fn();
+      void result.then(completed);
+
+      await vi.advanceTimersByTimeAsync(400);
+      container.querySelector<HTMLButtonElement>('.nq-nb-submit')!.click();
+      await vi.advanceTimersByTimeAsync(1_099);
+      expect(completed).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+
+      await expect(result).resolves.toMatchObject({ timeMs: 400, score: 1 });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('3モードの payload を検証する', () => {
     expect(
       numberBuildPayloadSchema.safeParse({

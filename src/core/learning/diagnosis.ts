@@ -94,6 +94,7 @@ export function pickDiagnosticQuestion(
             0,
           ),
       }))
+      .filter(({ score }) => score > 0)
       .sort((a, b) => b.score - a.score || a.link.questionId.localeCompare(b.link.questionId))[0]?.link ??
     null
   );

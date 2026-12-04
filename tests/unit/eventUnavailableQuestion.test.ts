@@ -6,6 +6,8 @@ import settings from '../../content/balance/settings.json';
 import type { ContentIndex } from '../../src/core/content/loader';
 import type { AreaEvent, Settings } from '../../src/core/content/schemas';
 import { createNewGame } from '../../src/core/state/newGame';
+import * as questionEngine from '../../src/questions/engine';
+import { recordPlayDuration } from '../../src/core/state/playTime';
 import { QuestionBank } from '../../src/questions/engine/bank';
 import { askEventQuestion, runAreaEventFlow } from '../../src/scenes/overworld/eventRuntimePorts';
 import { createFieldFlowRuntime } from '../../src/scenes/overworld/fieldFlowRuntime';
@@ -29,7 +31,10 @@ describe('津軽海峡イベントの問題が未出題の場合', () => {
       cleanupTransientUi: vi.fn(),
       reportError,
     });
-    const showReward = vi.fn(async () => undefined);
+    let rewardSnapshot: typeof game | undefined;
+    const showReward = vi.fn(async () => {
+      rewardSnapshot = structuredClone(game);
+    });
     const root = document.createElement('div');
     let answered = false;
     const run = () =>
@@ -61,7 +66,7 @@ describe('津軽海峡イベントの問題が未出題の場合', () => {
                 title: '',
                 hint: '',
                 root,
-                game,
+                getGame: () => game,
                 content: { settings: settings as Settings } as ContentIndex,
                 bank: loaded ? new QuestionBank() : undefined,
                 rng: { next: () => 0 },
@@ -85,6 +90,50 @@ describe('津軽海峡イベントの問題が未出題の場合', () => {
     await run();
     expect(game.progress.eventsDone).toContain(event.id);
     expect(showReward).toHaveBeenCalledTimes(1);
+    expect(rewardSnapshot?.progress.eventsDone).toContain(event.id);
+    expect(rewardSnapshot?.player.xp).toBeGreaterThan(0);
+    game = rewardSnapshot!;
+    await run();
+    expect(showReward).toHaveBeenCalledTimes(1);
     expect(reportError).not.toHaveBeenCalled();
   });
+});
+
+it('名所問題の回答をプレイ時間更新後の状態に記録する', async () => {
+  let game = createNewGame({ name: 'ハル', grade: 1 }, 0);
+  const original = game;
+  const questionId = 'sansu.g1.tashizan.0002';
+  const ask = vi.spyOn(questionEngine, 'ask').mockImplementation(async (env) => {
+    game = recordPlayDuration(game, '2026-12-03', 60);
+    const result = { questionId, score: 0.5, timeMs: 1, attempts: 1 };
+    env.onResult?.(
+      { id: questionId, type: 'choice', subject: 'sansu', grade: 1, unit: 'sansu.g1.tashizan', payload: {} },
+      result,
+      0,
+    );
+    return result;
+  });
+
+  try {
+    await expect(
+      askEventQuestion({
+        request: { subject: 'sansu', gradeRange: [1, 1] },
+        title: '',
+        hint: '',
+        root: document.createElement('div'),
+        getGame: () => game,
+        content: { settings: settings as Settings } as ContentIndex,
+        bank: new QuestionBank(),
+        rng: { next: () => 0 },
+        speak: vi.fn(),
+        noQuestion: vi.fn(),
+      }),
+    ).resolves.toBe(0.5);
+
+    expect(game.learning.playSecondsByDate['2026-12-03']).toBe(60);
+    expect(Object.keys(game.learning.conceptStates).length).toBeGreaterThan(0);
+    expect(original.learning.conceptStates).toEqual({});
+  } finally {
+    ask.mockRestore();
+  }
 });

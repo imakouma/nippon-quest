@@ -11,6 +11,7 @@ import {
   INN_PRICE,
   innRest,
   knownRecipes,
+  missionProgress,
   missionStatus,
   missionsFor,
   sellItem,
@@ -250,6 +251,19 @@ describe('けいじばん', () => {
     expect(done.lines.length).toBeGreaterThan(0);
     s = done.state;
     expect(completeMission(s, m)).toBeNull();
+  });
+  it('りんごを渡した後も達成済み依頼の進捗は10/10になる', () => {
+    const mission = missionsFor(c.areas.get('aomori')!, c.monsters, c.items, titles).find(
+      (entry) => entry.id === 'aomori-ms-03',
+    )!;
+    const accepted = acceptMission(fresh(), mission);
+    expect(missionProgress(accepted, mission)).toEqual({ have: 0, need: 10 });
+    accepted.inventory['aomori-ringo'] = 10;
+    const done = completeMission(accepted, mission)!;
+
+    expect(done.state.inventory['aomori-ringo']).toBe(0);
+    expect(missionStatus(done.state, mission)).toBe('done');
+    expect(missionProgress(done.state, mission)).toEqual({ have: 10, need: 10 });
   });
 });
 

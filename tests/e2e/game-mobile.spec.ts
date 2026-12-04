@@ -41,6 +41,11 @@ test('復習で誤答したあとにノートへ戻り、同じ問題を解き�
   await page.locator('.nq-menu-card-mistakes').tap();
   const start = page.getByRole('button', { name: /やってみる/ });
   await start.tap();
+  await expect(page.locator('#nq-question-prompt')).toContainText('とけいを みよう');
+  await page.getByRole('button', { name: /もどる/ }).tap();
+  await expect(start).toBeVisible();
+  expect(await page.evaluate(() => window.__nq.registry.get('game').learning.attempts.length)).toBe(0);
+  await start.tap();
   await page
     .locator('.nq-choice')
     .filter({ hasText: /^.*6じ 30ぷん$/ })

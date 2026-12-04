@@ -4,7 +4,13 @@ import { roadmapSubjects, syncSubjectRoadmap } from '../progression/subjectRoadm
  * セーブデータのマイグレーション。
  * 仕様変更でスキーマを変えるときは、必ずここに v(n) → v(n+1) を足す。子どものセーブを壊さない。
  */
-import { SCHEMA_VERSION, fieldFacingSchema, gameStateSchema, type GameState } from './schema';
+import {
+  SCHEMA_VERSION,
+  bagPlacementSchema,
+  fieldFacingSchema,
+  gameStateSchema,
+  type GameState,
+} from './schema';
 import { STARTER_EQUIPMENT_ID, STARTER_SKILL_IDS } from './starter';
 import { addProgressValue } from '../../shared/safeInteger';
 import { provisionalLevelCap } from '../progression/levelCap';
@@ -66,7 +72,6 @@ const migrations: Record<number, Migration> = {
     const party = (s.party ?? {}) as Record<string, unknown>;
     const player = (s.player ?? {}) as Record<string, unknown>;
     const placements = { ...((party.bagPlacements ?? {}) as Record<string, unknown>) };
-    placements.hero = { x: 1, y: 1, rotated: false };
     const cleared = Array.isArray(progress.islandsCleared) && progress.islandsCleared.includes('tohoku');
     const equipment = { ...((player.equipment ?? {}) as Record<string, string>) };
     const inventory = { ...((s.inventory ?? {}) as Record<string, number>) };
@@ -77,6 +82,12 @@ const migrations: Record<number, Migration> = {
       }
       for (const slot of Object.keys(equipment)) delete equipment[slot];
     }
+    const centerOccupied = Object.entries(placements).some(([key, value]) => {
+      if (key === 'hero') return false;
+      const position = bagPlacementSchema.safeParse(value);
+      return position.success && position.data.x === 1 && position.data.y === 1;
+    });
+    if (!centerOccupied) placements.hero = { x: 1, y: 1, rotated: false };
     return {
       ...s,
       schemaVersion: 4,

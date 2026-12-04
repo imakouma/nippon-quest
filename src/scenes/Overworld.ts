@@ -1439,7 +1439,7 @@ export class OverworldScene extends Phaser.Scene {
           title: motif?.name ?? '',
           hint: t('field.questionHint'),
           root: this.root('fx'),
-          game: this.gs(),
+          getGame: () => this.gs(),
           content: this.content(),
           bank: this.registry.get('bank') as QuestionBank | undefined,
           rng: this.rng,

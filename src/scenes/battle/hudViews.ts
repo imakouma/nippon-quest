@@ -272,12 +272,26 @@ export function buildCommandOptions(input: {
           : state.ally.monsters.find((monster) => monster.id === entry.actorId);
       return remainingSkillMp(actor?.skillMp, entry.skill.id) === 0;
     });
+  const resourceLocked =
+    !itemAllowed &&
+    !swapAllowed &&
+    !recruit.allowed &&
+    !flee.allowed &&
+    skills.some(({ evaluation }) => evaluation.reason === 'insufficient-skill-mp') &&
+    skills.every(
+      ({ evaluation }) =>
+        evaluation.reason === 'insufficient-skill-mp' || evaluation.reason === 'insufficient-gauge',
+    );
+  const basicAttack =
+    (exhausted || resourceLocked) && evaluateBattleCommand(state, { kind: 'attack' }, deps, context).allowed;
   const list: CommandOption[] = [
     {
-      kind: exhausted ? 'attack' : 'skill',
-      disabled: exhausted ? false : !skillAllowed,
+      kind: basicAttack ? 'attack' : 'skill',
+      disabled: !basicAttack && !skillAllowed,
       glow: special,
-      ...(!skillAllowed && skills[0]?.evaluation.reason ? { blockReason: skills[0].evaluation.reason } : {}),
+      ...(!basicAttack && !skillAllowed && skills[0]?.evaluation.reason
+        ? { blockReason: skills[0].evaluation.reason }
+        : {}),
     },
     {
       kind: 'item',

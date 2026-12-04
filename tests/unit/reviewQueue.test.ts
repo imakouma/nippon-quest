@@ -33,7 +33,7 @@ describe('宿屋の復習キュー', () => {
     expect(rested.state.updatedAt).toBe(300);
   });
 
-  it('直近の誤答の後に、原因を切り分ける別問題を入れる', () => {
+  it('最優先候補が未読込ならバンク内の診断問題を選ぶ', () => {
     const game = createNewGame({ name: 'テスト', grade: 1 });
     game.learning.mistakes = ['sansu.g1.tashizan.0002'];
     game.learning.attempts.push({
@@ -57,6 +57,38 @@ describe('宿屋の復習キュー', () => {
     expect(queue[0]).toBe('sansu.g1.tashizan.0002');
     expect(queue[1]).toBeTruthy();
     expect(queue[1]).not.toBe(queue[0]);
+    const availableBank = {
+      get: (id: string) => (id === queue[1] ? undefined : bank.get(id)),
+    } as unknown as QuestionBank;
+    const availableQueue = buildReviewQueue(game, availableBank, 2);
+    expect(availableQueue).toEqual([queue[0], 'sansu.g1.tashizan.0006']);
+  });
+
+  it('復習済みの誤答そのものを診断問題として出さない', () => {
+    const game = createNewGame({ name: 'テスト', grade: 1 });
+    const source = 'sansu.g1.data.0002';
+    const other = 'sansu.g1.data.0001';
+    game.learning.mistakes = [source];
+    game.learning.attempts.push({
+      id: 'attempt-1',
+      profileId: 'local',
+      questionId: 'sansu.g1.data.0002',
+      presentedAt: 1,
+      answeredAt: 2,
+      score: 0,
+      timeMs: 1,
+      attempts: 1,
+      hintsUsed: 0,
+      timedOut: false,
+      reason: 'battle',
+      appVersion: 'test',
+    });
+    const reviewed = clearReviewedMistake(game, source, 3);
+    const availableBank = {
+      get: (id: string) => (id === source || id === other ? bank.get(id) : undefined),
+    } as unknown as QuestionBank;
+
+    expect(buildReviewQueue(reviewed, availableBank, 3)).toEqual([other]);
   });
 
   it('問題バンクに無い候補を出さない', () => {

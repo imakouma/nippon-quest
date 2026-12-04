@@ -19,6 +19,7 @@ import {
   stowNewMonster,
   toggleBagMonster,
 } from '../../src/core/progression/bag';
+import { innRest } from '../../src/core/progression/town';
 import { createNewGame } from '../../src/core/state/newGame';
 import { chooseStoryCompanion } from '../../src/core/progression/storyCompanion';
 import type { GameState } from '../../src/core/state/schema';
@@ -309,6 +310,16 @@ describe('装備・隣接効果・描画セル', () => {
     expect(Object.values(bonus.stats).some((v) => (v ?? 0) > 0)).toBe(true);
     expect(stripRuby(adjacencyBonusText(bonus.labels[0]!))).toContain('理系こうげき');
     expect(stripRuby(adjacencyBonusText(bonus.labels[0]!))).not.toContain('SCIENCEATK');
+  });
+
+  it('宿で回復したHPを仲間の隣接支援込みで戦闘へ持ち越す', () => {
+    const state = chooseStoryCompanion(createNewGame({ name: 'テスト', grade: 3 }), 'iwate-kodamaru');
+    const max = partyFromGameState(state, c).hero.stats;
+    const rested = innRest(state, max, { map: 'aomori', x: 1, y: 1 }).state;
+
+    expect(partyFromGameState(rested, c).hero.hp).toBe(max.hp);
+    rested.player.hp = max.hp - 1;
+    expect(partyFromGameState(rested, c).hero.hp).toBe(max.hp - 1);
   });
 
   it('隣接支援の各能力名をゲーム内の日本語で表示する', () => {

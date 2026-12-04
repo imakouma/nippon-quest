@@ -175,7 +175,7 @@ export function resolveHit(
     scoreBand: damage.band,
     comboMult: damage.comboMult,
   });
-  if (input.skill && input.defender.hp > 0) {
+  if (input.skill) {
     applyAdditionalEffect(
       input.skill,
       input.attacker,

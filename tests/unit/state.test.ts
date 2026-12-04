@@ -5,7 +5,7 @@ import { migrate } from '../../src/core/state/migrations';
 import { SCHEMA_VERSION, gameStateSchema } from '../../src/core/state/schema';
 import { normalizeLevelCaps } from '../../src/core/state/levelCaps';
 import { exportJson, importJson, summarizeSlot } from '../../src/core/state/save';
-import { recordPlayDuration, recordPlayMinute } from '../../src/core/state/playTime';
+import { recordPlayDuration, recordPlayInterval, recordPlayMinute } from '../../src/core/state/playTime';
 import {
   ROADMAP_GRANDFATHERED_PREFIX,
   ROADMAP_MASTERY_SNAPSHOT_COUNTER,
@@ -42,6 +42,20 @@ describe('GameState', () => {
 
     expect(next.learning.playSecondsByDate['2026-10-08']).toBe(17);
     expect(next.updatedAt).toBe(5_000);
+  });
+
+  it.each([
+    [20, { '2026-12-02': 23 }],
+    [40, { '2026-12-02': 23, '2026-12-03': 20 }],
+  ])('日本時間の日付をまたぐ計測で %s 秒を日別に加算する', (seconds, expected) => {
+    const state = fresh();
+    state.learning.playSecondsByDate['2026-12-02'] = 3;
+    const start = Date.parse('2026-12-02T14:59:40.500Z');
+
+    const next = recordPlayInterval(state, start, seconds, start + seconds * 1_000);
+
+    expect(next.learning.playSecondsByDate).toEqual(expected);
+    expect(state.learning.playSecondsByDate).toEqual({ '2026-12-02': 3 });
   });
 
   it('プレイ時間の合計が安全整数を超える更新は状態を壊さない', () => {
@@ -81,6 +95,18 @@ describe('GameState', () => {
     expect(migrated.learning.masteredRewardUnits).toEqual([]);
     expect(migrate(migrated).state).toEqual(migrated);
   });
+  it('旧IDと現行IDに分かれた習熟を同じ単元の既得進捗として保存する', () => {
+    const legacy = fresh();
+    delete legacy.progress.counters[ROADMAP_MASTERY_SNAPSHOT_COUNTER];
+    legacy.learning.mastery.math_1_2 = { value: 0.9, n: 2, lastAt: 100 };
+    legacy.learning.mastery['sansu.g1.tashizan'] = { value: 0.9, n: 2, lastAt: 200 };
+
+    const migrated = migrate(legacy).state;
+
+    expect(roadmapGrandfatheredUnitIds(migrated)).toEqual(['sansu.g1.tashizan']);
+    expect(migrate(migrated).state).toEqual(migrated);
+  });
+
   it('安全整数を超える進行値をセーブデータとして受け入れない', () => {
     const state = fresh();
     state.player.gold = Number.MAX_SAFE_INTEGER + 1;
@@ -410,6 +436,20 @@ describe('GameState', () => {
     expect(migrated.inventory['aomori-nebuta-sword']).toBe(1);
     expect(migrated.inventory['common-renshu-no-bou']).toBe(1);
   });
+  it('旧セーブの3体目の仲間が中央にいる場合は主人公の配置を保つ', () => {
+    const legacy = { ...fresh(), schemaVersion: 1 };
+    for (const uid of ['first', 'second', 'third']) {
+      legacy.party.team.push(uid);
+      legacy.party.owned.push({ uid, monsterId: 'aomori-nebutan', level: 1, levelCap: 10, xp: 0 });
+    }
+
+    const migrated = migrate(legacy).state;
+
+    expect(migrated.party.team).toEqual(['first', 'second', 'third']);
+    expect(migrated.party.bagPlacements['mon:third']).toMatchObject({ x: 1, y: 1 });
+    expect(migrated.party.bagPlacements.hero).toMatchObject({ x: 0, y: 0 });
+  });
+
   it('v3 の装備返却で所持数が上限でもセーブを失わない', () => {
     const legacy = structuredClone(fresh()) as ReturnType<typeof fresh> & { schemaVersion: number };
     legacy.schemaVersion = 3;

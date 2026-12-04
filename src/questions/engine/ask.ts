@@ -104,11 +104,13 @@ async function runQuestion(env: AskEnv, q: QuestionBase, signal?: AbortSignal): 
   // score を 0〜1 に丸める（レンダラーのバグで範囲外が来てもゲームが壊れないように）
   result.score = Math.min(1, Math.max(0, Number.isFinite(result.score) ? result.score : 0));
 
-  env.mastery.record(q.unit, result);
-  env.recent.push(q.id);
-  while (env.recent.length > env.recentWindow) env.recent.shift();
-  if (result.score < 1 && !env.mistakes.includes(q.id)) env.mistakes.push(q.id);
-  env.onResult?.(q, result, presentedAt);
+  if (!signal?.aborted) {
+    env.mastery.record(q.unit, result);
+    env.recent.push(q.id);
+    while (env.recent.length > env.recentWindow) env.recent.shift();
+    if (result.score < 1 && !env.mistakes.includes(q.id)) env.mistakes.push(q.id);
+    env.onResult?.(q, result, presentedAt);
+  }
 
   return { ...result, unit: q.unit, subject: q.subject };
 }

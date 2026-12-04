@@ -3,7 +3,7 @@ import type { RendererContext } from '../../contracts';
 import { t } from '../../../ui/i18n';
 import { RubyLabel } from '../../../ui/RubyLabel';
 import { stripRuby } from '../../../ui/ruby';
-import { Feedback } from '../shared/Feedback';
+import { Feedback, type FeedbackKind } from '../shared/Feedback';
 import { TimerBar } from '../shared/TimerBar';
 import { evaluateExpression } from './expression';
 import type { ExperimentPayload } from './schema';
@@ -11,7 +11,13 @@ import type { ExperimentPayload } from './schema';
 interface Props {
   ctx: RendererContext;
   payload: ExperimentPayload;
-  onDone: (result: { score: number; timedOut: boolean; prediction: string | null; runs: number }) => void;
+  onDone: (result: {
+    score: number;
+    timedOut: boolean;
+    prediction: string | null;
+    runs: number;
+    answeredAt?: number;
+  }) => void;
 }
 
 type Phase = 'predict' | 'operate' | 'result' | 'done';
@@ -25,6 +31,7 @@ export function ExperimentView({ ctx, payload, onDone }: Props) {
     [payload.controls],
   );
   const [phase, setPhase] = useState<Phase>('predict');
+  const [feedback, setFeedback] = useState<FeedbackKind | null>(null);
   const [prediction, setPrediction] = useState<string | null>(null);
   const [values, setValues] = useState<Record<string, number>>(initialValues);
   const [runs, setRuns] = useState<number[]>([]);
@@ -35,13 +42,17 @@ export function ExperimentView({ ctx, payload, onDone }: Props) {
   const predictionCorrect = prediction === payload.predict.answer;
 
   useEffect(() => () => timers.current.forEach((timer) => clearTimeout(timer)), []);
-  const finish = (timedOut: boolean) => {
+  const finish = (timedOut: boolean, answeredAt = performance.now()) => {
     if (doneRef.current) return;
     doneRef.current = true;
     setPhase('done');
+    setFeedback(timedOut ? 'timeout' : predictionCorrect ? 'correct' : 'partial');
     const score = timedOut ? 0 : predictionCorrect ? 1 : 0.5;
     timers.current.push(
-      window.setTimeout(() => onDone({ score, timedOut, prediction, runs: runsRef.current.length }), 1100),
+      window.setTimeout(
+        () => onDone({ score, timedOut, prediction, runs: runsRef.current.length, answeredAt }),
+        1100,
+      ),
     );
   };
 
@@ -64,8 +75,10 @@ export function ExperimentView({ ctx, payload, onDone }: Props) {
     runsRef.current = nextRuns;
     setRuns(nextRuns);
     setPhase('result');
-    if (nextRuns.length >= payload.requiredRuns)
-      timers.current.push(window.setTimeout(() => finish(false), 1500));
+    if (nextRuns.length >= payload.requiredRuns) {
+      const answeredAt = performance.now();
+      timers.current.push(window.setTimeout(() => finish(false, answeredAt), 1500));
+    }
   };
 
   useEffect(() => {
@@ -83,7 +96,13 @@ export function ExperimentView({ ctx, payload, onDone }: Props) {
 
   return (
     <div class="nq-q nq-q-experiment">
-      <TimerBar ms={ctx.timeLimitMs} running={phase !== 'done'} onTimeout={() => finish(true)} />
+      <TimerBar
+        ms={ctx.timeLimitMs}
+        running={phase !== 'done' && runs.length < payload.requiredRuns}
+        onTimeout={() => {
+          if (runsRef.current.length < payload.requiredRuns) finish(true);
+        }}
+      />
       <div id="nq-question-prompt" class="nq-q-prompt">
         <RubyLabel text={payload.title} grade={ctx.grade} as="p" />
         <button
@@ -207,7 +226,7 @@ export function ExperimentView({ ctx, payload, onDone }: Props) {
           )}
         </section>
       )}
-      {phase === 'done' && <Feedback kind={predictionCorrect ? 'correct' : 'partial'} />}
+      {feedback && <Feedback kind={feedback} />}
     </div>
   );
 }

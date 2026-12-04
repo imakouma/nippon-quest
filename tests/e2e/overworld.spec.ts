@@ -609,8 +609,15 @@ test('通常イベントはキーとタップを重ねても選択肢を一度�
   await interactByKeyAndTap(page);
   await expect(page.locator('.nq-cutin')).toHaveCount(1);
   await page.locator('.nq-cutin').click();
-  await reachChoices(page);
-  await expect(page.locator('.nq-dlg-choices')).toHaveCount(1);
+  await expect(page.locator('.nq-dlg')).toBeVisible();
+  await page.keyboard.down('z');
+  try {
+    await reachChoices(page);
+    await page.keyboard.down('z');
+    await expect(page.locator('.nq-dlg-choices')).toBeVisible();
+  } finally {
+    await page.keyboard.up('z');
+  }
   await page.getByRole('menuitem', { name: 'いいえ' }).click();
   await finishDialogue(page);
   expect((await savedState(page)).progress.eventsDone).not.toContain('aomori-ev-ringoen');
@@ -967,6 +974,36 @@ test('フィールドでは右ボタンを長押ししても移動せず、左�
   } finally {
     await page.mouse.up({ button: 'left' });
   }
+});
+
+test('フィールドのメニューボタンを長押ししても歩かない', async ({ page }) => {
+  await startField(page);
+  const canvas = page.locator('#game-root canvas');
+  await expect(canvas).toHaveAttribute('data-input-ready', 'true');
+  const before = await canvas.getAttribute('data-player-tile');
+  await page.getByRole('button', { name: 'メニュー', exact: true }).hover();
+  await page.mouse.down();
+  try {
+    await page.waitForFunction(
+      () => {
+        const pointer = window.__nq.scene.getScene('Overworld').input.activePointer;
+        return pointer.leftButtonDown() && pointer.getDuration() > 350;
+      },
+      undefined,
+      { timeout: 5_000 },
+    );
+    const direction = await page.evaluate(() => {
+      const field = window.__nq.scene.getScene('Overworld') as unknown as {
+        fieldInput: { readDirection(): string | null };
+      };
+      return field.fieldInput.readDirection();
+    });
+    expect(direction).toBeNull();
+    await expect(canvas).toHaveAttribute('data-player-tile', before!);
+  } finally {
+    await page.mouse.up();
+  }
+  await expect(page.getByRole('dialog', { name: 'メニュー', exact: true })).toBeVisible();
 });
 
 test('Iキーを押し直したときだけフィールドメニューを開閉する', async ({ page }) => {

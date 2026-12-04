@@ -14,12 +14,12 @@ export const numberBuildRenderer: QuestionRenderer = {
         h(NumberBuildView, {
           ctx,
           payload,
-          onDone: ({ score, timedOut, value }) => {
+          onDone: ({ score, timedOut, value, answeredAt }) => {
             render(null, ctx.container);
             resolve({
               questionId: ctx.question.id,
               score,
-              timeMs: Math.round(performance.now() - startedAt),
+              timeMs: Math.round(answeredAt - startedAt),
               attempts: timedOut ? 0 : 1,
               timedOut,
               detail: { mode: payload.mode, value },
