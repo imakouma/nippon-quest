@@ -49,6 +49,7 @@ test('選んだ単元はほかの問題ファイルを待たずに開ける', as
   const otherFiles = new Promise<void>((resolve) => {
     release = resolve;
   });
+  await page.route('**/content/questions-bundle.json', (route) => route.fulfill({ status: 503 }));
   await page.route('**/content/questions/**', async (route) => {
     if (!files.includes(new URL(route.request().url()).pathname)) await otherFiles;
     await route.continue();
@@ -67,10 +68,24 @@ test('選んだ単元はほかの問題ファイルを待たずに開ける', as
     await page.getByRole('button', { name: /^すべて/ }).click();
     await expect(page.getByRole('status').filter({ hasText: /読み込んでいます/ })).toBeVisible();
     await expect(page.locator('.pg-question-row')).toHaveCount(0);
+    release();
+    await expect(page.locator('.pg-question-row').first()).toBeVisible();
   } finally {
     release();
     await page.unrouteAll({ behavior: 'wait' });
   }
+});
+
+test('Playground は本番ビルドで全件バンドルから「すべて」を読み込む', async ({ page }) => {
+  test.skip(process.env.E2E_USE_DEV_SERVER === '1', '本番ビルドの配信を検証する');
+  await page.route('**/content/questions/**', (route) => route.abort());
+  await page.goto('/playground.html');
+  const bundle = page.waitForResponse((response) =>
+    response.url().endsWith('/content/questions-bundle.json'),
+  );
+  await page.getByRole('button', { name: /^すべて/ }).click();
+  expect((await bundle).ok()).toBe(true);
+  await expect(page.locator('.pg-question-row')).toHaveCount(200);
 });
 
 test('Playground は翻訳辞書の読込前に欠落警告を出さない', async ({ page }) => {
@@ -357,6 +372,7 @@ test('Playground の問題いちらん：全件数と先頭200問が出て、し
 test('Playground の問題ファイル読込は8並列を超えない', async ({ page }) => {
   let active = 0;
   let maximum = 0;
+  await page.route('**/content/questions-bundle.json', (route) => route.fulfill({ status: 404 }));
   await page.route('**/content/questions/**/*.json', async (route) => {
     active += 1;
     maximum = Math.max(maximum, active);
@@ -371,6 +387,7 @@ test('Playground の問題ファイル読込は8並列を超えない', async ({
     .getByRole('button', { name: /すべて/ })
     .click();
   await expect(page.locator('.pg-question-row')).toHaveCount(200, { timeout: 30_000 });
+  expect(maximum).toBeGreaterThan(0);
   expect(maximum).toBeLessThanOrEqual(8);
 });
 
