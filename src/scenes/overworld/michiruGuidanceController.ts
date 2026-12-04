@@ -21,6 +21,19 @@ export class MichiruGuidanceController {
   private returning = false;
   private viewedTarget: [number, number] | undefined;
   private targetVisible = false;
+  private arrowRoute?: { target: string; path: Array<[number, number]> };
+
+  /** The edge arrow follows the same walkable tiles as Michiru. */
+  arrowTarget(player: [number, number], target: [number, number]): [number, number] | null {
+    const key = target.join(',');
+    const cached = this.arrowRoute?.target === key ? this.arrowRoute.path : [];
+    const index = cached.findIndex(([x, y]) => x === player[0] && y === player[1]);
+    const next = index >= 0 ? cached[index + 1] : undefined;
+    if (next && this.canMove(...next, ...player)) return next;
+    const path = findMichiruRoute(player, target, this.width, this.height, this.canMove);
+    this.arrowRoute = path ? { target: key, path: [player, ...path] } : undefined;
+    return path ? (path[0] ?? target) : null;
+  }
 
   constructor(
     private readonly width: number,

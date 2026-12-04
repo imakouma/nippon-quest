@@ -34,9 +34,9 @@ export function guidanceMarker(
   const distance = Math.min(dx ? 440 / Math.abs(dx) : Infinity, dy ? 235 / Math.abs(dy) : Infinity);
   let x = 480 + dx * distance;
   let y = 270 + dy * distance;
-  // 上端の地図とメニューに重なる場合は、端に沿ってよける。矢印の角度は変えない。
+  // 地図・目標欄・メニューをよける。矢印の角度は変えない。
   if (y <= 35.001) x = Math.max(225, Math.min(545, x));
-  else if (x <= 40.001 && y < 240) y = 240;
+  else if (x <= 40.001 && y < 325) y = 325;
   else if (x >= 919.999 && y < 95) y = 95;
   return { x, y, angle: (Math.atan2(dx, -dy) * 180) / Math.PI };
 }
