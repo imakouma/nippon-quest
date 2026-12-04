@@ -247,6 +247,7 @@ import { FieldResumeRuntime } from './overworld/fieldResumeRuntime';
 import { prepareResumeGame } from './overworld/fieldMapCatalog';
 import { createPhaserHarbor } from './overworld/phaserHarbor';
 import { addNpcRoleSign, createPhaserNpc } from './overworld/phaserNpc';
+import { queueTownNpcSprites } from './overworld/townNpcSprites';
 import { createPersistedEncounterRuntime } from './overworld/persistedEncounterRuntime';
 
 const TILE = 16;
@@ -401,6 +402,7 @@ export class OverworldScene extends Phaser.Scene {
     preloadAomoriRescueVisuals(this, this.content(), this.mapKey);
     if (this.kind() === 'field') preloadRegionBossVisuals(this, this.content(), this.areaId(), game);
     queueFieldMaps(this, this.mapKey, this.baseKey());
+    queueTownNpcSprites(this, this.kind() === 'town');
   }
 
   create(): void {
@@ -1015,6 +1017,7 @@ export class OverworldScene extends Phaser.Scene {
     this.blocked.add(i);
     const npc = createPhaserNpc(this, {
       key: obj.name,
+      appearanceKey: this.kind() === 'town' ? `${this.mapKey}:${obj.name || obj.id}` : undefined,
       tile: [tx, ty],
       mapWidth: this.map.width,
       facing: 'down',
