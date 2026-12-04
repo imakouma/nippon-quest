@@ -132,11 +132,11 @@ function App() {
   const fullLoad = useRef<Promise<void>>();
   const deferredLoad = useRef<number>();
 
-  const readFile = (path: string) => {
+  const readFile = (path: string, reader = read) => {
     if (loadedFiles.current.has(path)) return Promise.resolve(loadedFiles.current.get(path));
     const pending = pendingFiles.current.get(path);
     if (pending) return pending;
-    const request = read(path)
+    const request = reader(path)
       .then((raw) => {
         loadedFiles.current.set(path, raw);
         return raw;
@@ -156,7 +156,17 @@ function App() {
   const loadQuestions = async (files?: readonly string[]) => {
     window.clearTimeout(deferredLoad.current);
     if (!fullLoad.current && !files) {
-      fullLoad.current = readQuestionFiles(manifestFiles.current, readFile)
+      const bundle = import.meta.env.PROD
+        ? read('questions-bundle.json').catch(() => null)
+        : Promise.resolve(null);
+      fullLoad.current = bundle
+        .then((raw) => {
+          const bundled = raw as Record<string, unknown> | null;
+          // Keep folder requests independent while the full bundle is downloading.
+          const reader = (path: string) =>
+            Array.isArray(bundled?.[path]) ? Promise.resolve(bundled[path]) : read(path);
+          return readQuestionFiles(manifestFiles.current, (path) => readFile(path, reader));
+        })
         .then(() => {
           publishQuestions();
           setAllQuestionsReady(true);

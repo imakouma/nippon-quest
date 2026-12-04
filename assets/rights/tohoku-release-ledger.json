@@ -162,6 +162,19 @@
       "creditRequired": null
     },
     {
+      "id": "town-npc-walk",
+      "pathPrefix": "assets/sprites/characters/town-npcs/",
+      "status": "approved",
+      "origin": "NIHON QUEST の新規住民20体。プロジェクト内の主人公の造形とドット絵を参考に、OpenAI 画像生成で設定画、正面ドット絵、歩行シートを制作。",
+      "author": "NIHON QUEST project（AI-assisted generation）",
+      "source": "docs/release/character-sprite-provenance.md",
+      "license": "プロジェクト所有者が NIHON QUEST 本番での配布を承認",
+      "licenseEvidence": "docs/release/character-sprite-provenance.md",
+      "modificationAllowed": null,
+      "redistributionAllowed": true,
+      "creditRequired": null
+    },
+    {
       "id": "ocean-wave-tile",
       "paths": [
         "assets/tilesets/ocean-wave.png"
