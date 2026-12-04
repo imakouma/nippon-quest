@@ -12,6 +12,7 @@ import type { QuestionBase } from '../../questions/contracts';
 import { QuestionFrame } from '../QuestionFrame';
 import { RubyLabel } from '../RubyLabel';
 import { t } from '../i18n';
+import { useModalFocus } from '../useModalFocus';
 import './mistakeNotebook.css';
 
 const subjects = ['kokugo', 'sansu', 'rika', 'shakai', 'seikatsu', 'eigo'] as const;
@@ -93,6 +94,7 @@ export function MistakeNotebook(p: Props) {
   const element = p.content.monsters.get(starter?.monsterId ?? '')?.element;
   const artAssets = import.meta.env.BASE_URL + 'assets/sprites/animations/batch-01/iwate-kodamaru-v1.png';
 
+  useModalFocus(dialog, ':scope');
   useEffect(() => () => ctrl.current?.abort(), []);
   useEffect(() => {
     dialog.current?.focus();
