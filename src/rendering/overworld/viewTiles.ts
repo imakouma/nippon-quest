@@ -333,9 +333,23 @@ function drawView(px: (n: number) => Px): void {
     for (let y = 0; y < 16; y++)
       for (let x = 0; x < 16; x++) {
         const side = (rail === 'left' && x < 2) || (rail === 'right' && x > 13);
-        const frontEdge = y >= 14;
         const chip = (x * 5 + y * 3) % 29 === 0;
-        p(x, y, side ? NQ.night : frontEdge ? NQ.slate : chip ? NQ.silver : NQ.gray);
+        if (side) p(x, y, x === 0 || x === 15 ? NQ.night : NQ.yellow);
+        else if (y === 1 || y === 12) p(x, y, NQ.cloud);
+        else if (y >= 13) p(x, y, NQ.slate);
+        else p(x, y, chip ? NQ.cloud : NQ.silver);
+      }
+  }
+  for (const tile of [VIEW.RAMP_EAST_WEST, VIEW.RAMP_NORTH_SOUTH]) {
+    const p = px(tile);
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 16; x++) {
+        const along = tile === VIEW.RAMP_EAST_WEST ? x : y;
+        const across = tile === VIEW.RAMP_EAST_WEST ? y : x;
+        if (across === 0 || across === 15 || along === 8) p(x, y, NQ.brown);
+        else if (across === 1 || across === 14) p(x, y, NQ.yellow);
+        else if (along === 1 || along === 9) p(x, y, NQ.cloud);
+        else p(x, y, (x * 5 + y * 3) % 17 === 0 ? NQ.tan : NQ.silver);
       }
   }
 }

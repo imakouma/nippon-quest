@@ -437,6 +437,13 @@
   gap: 8px;
   text-align: left;
 }
+.nq-journal-goal-text,
+.nq-journal-detail strong {
+  min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
 .nq-journal-goal small {
   display: block;
   font-size: 14px;
@@ -1715,11 +1722,28 @@
   z-index: 5;
 }
 .nq-journal-map-dot.is-selected {
-  width: 13px;
-  height: 13px;
+  width: 15px;
+  height: 15px;
   background: #ffdc70;
   border: 2px solid #fff;
-  box-shadow: 0 0 0 1px #59402e;
+  border-radius: 2px;
+  box-shadow: 0 0 0 2px #59402e;
+  transform: translate(-50%, -50%) scale(var(--nq-amap-marker-scale, 1)) rotate(45deg);
+}
+.nq-amap-view .nq-journal-map-here {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #214f87;
+  box-shadow: 0 0 0 2px #153252;
+  animation: none;
+  z-index: 6;
+}
+.nq-journal-map-here .nq-wmap-hero-art {
+  width: 19px;
 }
 .nq-journal-layout .nq-wmap-foot {
   position: absolute;

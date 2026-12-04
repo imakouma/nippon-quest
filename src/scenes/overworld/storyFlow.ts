@@ -164,6 +164,7 @@ export async function runOpeningSequence(options: OpeningSequenceOptions): Promi
       root: options.root,
       lines: story.lines,
       kind: story.presentation,
+      completionLabel: story.presentation === 'opening' ? t('cutscene.begin') : undefined,
       game: named,
       fairyName: t('field.prologueFairy'),
       afterClose: options.afterCutscene,

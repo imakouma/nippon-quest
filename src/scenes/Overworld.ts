@@ -236,6 +236,7 @@ import {
 import { presentDialogue } from './overworld/dialogueFlow';
 import { currentMichiruGuideKey, type MichiruGuideKey } from './overworld/michiruGuide';
 import { resolveQuestGuidance } from './overworld/questGuidance';
+import { directionToTile, guidanceMarker } from './overworld/questDirection';
 import { journalMapProps, journalOpenProps } from './overworld/adventureJournal';
 import type { FieldPartner } from './overworld/fieldPartner';
 import { createMichiruFollower, positionMichiruFollower } from './overworld/michiruFollower';
@@ -613,7 +614,14 @@ export class OverworldScene extends Phaser.Scene {
     this.michiruGuide = new MichiruGuidanceController(
       this.map.width,
       this.map.height,
-      (x, y, fromX, fromY) => this.movementDecisionAt([fromX, fromY], [x - fromX, y - fromY]).kind === 'move',
+      (x, y, fromX, fromY) => {
+        const tile = this.idx(x, y);
+        return (
+          !this.transitions.has(tile) &&
+          !this.interPrefecture.at(tile) &&
+          this.movementDecisionAt([fromX, fromY], [x - fromX, y - fromY]).kind === 'move'
+        );
+      },
       (x, y) => elevationAt(this.terrainElevation, x, y),
     );
     this.michiru = createMichiruFollower(this, this.player, () => {
@@ -2530,7 +2538,7 @@ export class OverworldScene extends Phaser.Scene {
     }
     const mapName = this.currentArea()?.name ?? this.placeName().title;
     const action = this.player?.active ? this.fieldActions.view(t, this.activateContextAction) : null;
-    const guidance = resolveQuestGuidance({
+    let guidance = resolveQuestGuidance({
       game: this.gs(),
       content: this.content(),
       area: this.currentArea(),
@@ -2553,6 +2561,15 @@ export class OverworldScene extends Phaser.Scene {
     const target = guidance?.target;
     const targetVisible =
       this.michiruGuide?.setViewTarget(target, this.playerTile(), this.cameras.main.worldView) ?? false;
+    if (guidance && target && this.michiruGuide && !targetVisible) {
+      const player = this.playerTile();
+      const waypoint = this.michiruGuide.arrowTarget(player, target);
+      guidance = {
+        ...guidance,
+        direction: waypoint ? (directionToTile(player, waypoint) ?? 'none') : 'none',
+        marker: waypoint ? (guidanceMarker(player, waypoint) ?? undefined) : undefined,
+      };
+    }
     render(
       h(FieldHud, {
         map: this.regionMiniView(),

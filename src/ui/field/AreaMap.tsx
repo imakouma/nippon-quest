@@ -480,7 +480,12 @@ export function AreaMapOverlay({
                     ),
                 )}
               {map.hero && (
-                <span class="nq-wmap-pin nq-wmap-hero" style={cellCenter(map.hero[0], map.hero[1], cell)}>
+                <span
+                  class={`nq-wmap-pin nq-wmap-hero${mode === 'goals' ? ' nq-journal-map-here' : ''}`}
+                  style={cellCenter(map.hero[0], map.hero[1], cell)}
+                  role="img"
+                  aria-label={t('field.journalCurrentLocation')}
+                >
                   <img class="nq-wmap-hero-art" src={heroArt} alt="" aria-hidden="true" />
                 </span>
               )}

@@ -131,6 +131,14 @@ describe('フィールドの 見た目（overworldView）', () => {
     expect(overworldView([306, 306, 306], 3, 1)).toEqual([VIEW.STAIRS_LEFT, VIEW.STAIRS, VIEW.STAIRS_RIGHT]);
   });
 
+  it('歩いて登れる道の段差だけを進行方向に合わせて描く', () => {
+    const road = [163, 163, 163];
+    expect(overworldView(road, 3, 1, [0, 1, 3])[0]).toBe(VIEW.RAMP_EAST_WEST);
+    expect(overworldView(road, 1, 3, [0, 1, 3])[0]).toBe(VIEW.RAMP_NORTH_SOUTH);
+    expect(overworldView(road, 3, 1, [0, 1, 3])[1]).toBe(viewTileAt(road, 3, 1, 1));
+    expect(overworldView(road, 3, 1, [0, 1, 3], [false, true])[0]).toBe(viewTileAt(road, 3, 1, 0));
+  });
+
   it('県の フィールドと 離島に 使っている タイルは ぜんぶ 見た目が ある', () => {
     for (const f of readdirSync(MAPS).filter((n) => /-(field|enclave)\.json$/.test(n))) {
       const m = JSON.parse(readFileSync(new URL(f, MAPS), 'utf8')) as {

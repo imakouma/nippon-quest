@@ -304,12 +304,16 @@
   font-size: 24px;
   text-align: center;
 }
-.nq-cutscene-mode {
-  position: absolute;
-  left: 12px;
-  bottom: 4px;
-  color: #a3aabb;
-  font-size: 16px;
+.nq-cutscene-begin {
+  display: block;
+  margin: 8px 0 0 auto;
+  padding: 6px 12px;
+  border: 2px solid #fff;
+  color: #15131c;
+  background: #ffd447;
+  font: inherit;
+  pointer-events: auto;
+  cursor: pointer;
 }
 .nq-cutscene-next {
   position: absolute;

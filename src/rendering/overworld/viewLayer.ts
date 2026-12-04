@@ -60,13 +60,15 @@ export function addOverworldViewLayer(
   buildEntranceIcons(scene);
   const background = map.getLayer('background');
   if (!background) return false;
+  const blockedTiles =
+    map.getLayer('collision')?.data.flatMap((row) => row.map((tile) => tile.index > 0)) ?? [];
   const ids = overworldView(
     background.data.flatMap((row) => row.map((tile) => tile.index)),
     map.width,
     map.height,
+    elevation.tiles,
+    blockedTiles,
   );
-  const blockedTiles =
-    map.getLayer('collision')?.data.flatMap((row) => row.map((tile) => tile.index > 0)) ?? [];
   if (addTerrainMesh(scene, ids, elevation, tileSize, blockedTiles)) return true;
   if (ids.some((tile) => tile >= VIEW.WATER && tile <= VIEW.WATER_GLINT)) startOceanMotion(scene);
   buildFaceTexture(scene, 'cliff');

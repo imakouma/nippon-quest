@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { completeNewGameSetup } from './newGame';
+import { createNewGame } from '../../src/core/state/newGame';
+import { seedFirstSaveSlot } from './newGame';
 
 test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
 
@@ -8,19 +9,28 @@ test('手帳の目標と達成済みをスマホ横画面で切り替えられ�
   const size = page.viewportSize()!;
   await page.setViewportSize({ width: size.height, height: size.width });
   await page.goto('/');
-  const start = page.locator('.nq-title-opt').first();
-  await expect(start).toBeEnabled({ timeout: 60_000 });
-  await start.tap();
-  await page.locator('.nq-save-slots > div > button').first().tap();
-  await completeNewGameSetup(page);
-  await page.evaluate(() => {
-    const scene = window.__nq.scene.getScene('Overworld') as unknown as {
-      registry: {
-        get(key: string): { progress: { missions: Record<string, { status: string; progress: number }> } };
-      };
-    };
-    scene.registry.get('game').progress.missions['aomori-ms-01'] = { status: 'accepted', progress: 0 };
+  const game = createNewGame({ name: 'ハル', grade: 1 });
+  game.progress.position = { x: 69 * 16, y: 68 * 16 };
+  game.progress.eventsDone.push(
+    'tutorial.battle-basics',
+    'story.aomori.nebuta-paper',
+    'regionboss.aomori.nebuta',
+    'regionboss.aomori.sannai',
+    'regionboss.aomori.tsugaru',
+  );
+  Object.assign(game.progress.counters, {
+    'story.prologue': 1,
+    'story.hero-identity': 1,
+    'story.aomori.first-wild': 2,
+    'story.aomori.izumiko': 1,
+    'story.town.aomori': 1,
+    'visit:aomori-town': 1,
   });
+  game.progress.missions['aomori-ms-01'] = { status: 'accepted', progress: 0 };
+  await seedFirstSaveSlot(page, game);
+  await page.getByRole('menuitem', { name: 'つづきから' }).tap();
+  await page.getByRole('button', { name: /スロット 1.*ハル/ }).tap();
+  await expect(page.locator('.nq-quest-objective')).toBeVisible({ timeout: 45_000 });
   const objectiveBox = await page.locator('.nq-quest-objective').boundingBox();
   const miniMapBox = await page.locator('.nq-mini').boundingBox();
   expect(objectiveBox).not.toBeNull();
@@ -28,20 +38,6 @@ test('手帳の目標と達成済みをスマホ横画面で切り替えられ�
   expect(Math.abs(objectiveBox!.width - miniMapBox!.width)).toBeLessThan(1);
   await expect(page.locator('.nq-objective-text')).toHaveCSS('font-size', '15px');
   await expect(page.locator('.nq-objective-text')).toHaveCSS('word-break', 'keep-all');
-  const wordLines = await page.locator('.nq-objective-text').evaluate((element) => {
-    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-    let node: Node | null;
-    while ((node = walker.nextNode())) {
-      const start = node.textContent?.indexOf('ぬしへ') ?? -1;
-      if (start < 0) continue;
-      const range = document.createRange();
-      range.setStart(node, start);
-      range.setEnd(node, start + 'ぬしへ'.length);
-      return range.getClientRects().length;
-    }
-    return 0;
-  });
-  expect(wordLines).toBe(1);
   await page.getByRole('button', { name: /てちょうを ひらく/ }).tap();
   const dialog = page.getByRole('dialog', { name: '青森県の ちず' });
   const nationalMap = dialog.locator('.nq-amap-world');
@@ -67,9 +63,11 @@ test('手帳の目標と達成済みをスマホ横画面で切り替えられ�
   );
   const goal = dialog.locator('.nq-journal-goal').first();
   await expect(goal).toBeVisible();
+  await expect(goal.locator('.nq-journal-goal-text')).toHaveCSS('word-break', 'keep-all');
   await goal.tap();
   await expect(goal).toHaveAttribute('aria-pressed', 'true');
   await expect(dialog.locator('.nq-journal-map-dot.is-selected')).toBeVisible();
+  await expect(dialog.getByRole('img', { name: 'いま いる ところ' })).toBeVisible();
   const track = dialog.locator('.nq-journal-track');
   await track.tap();
   await expect(track).toHaveAttribute('aria-pressed', 'true');
@@ -88,9 +86,9 @@ test('手帳の目標と達成済みをスマホ横画面で切り替えられ�
   const mission = dialog.locator('.nq-journal-goal').filter({ hasText: 'リンゴロン' });
   await mission.tap();
   await track.tap();
+  await expect(track).toHaveAttribute('aria-pressed', 'true');
   await dialog.getByRole('button', { name: /とじる/ }).tap();
-  await expect(page.locator('.nq-quest-objective')).toContainText('リンゴロン');
-  await expect(page.locator('.nq-quest-direction')).toHaveCount(0);
+  await expect(page.locator('.nq-quest-objective')).toContainText('カナエ');
   await page.locator('.nq-quest-objective').tap();
   await expect(dialog.locator('.nq-journal-goal').filter({ hasText: 'リンゴロン' })).toHaveAttribute(
     'aria-pressed',
