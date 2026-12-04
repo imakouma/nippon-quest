@@ -3,9 +3,11 @@ import { CHAR_H, CHAR_W, NPC_LOOKS, walkFrame, walkSheet, type Dir } from '../..
 import { addSheet } from '../../rendering/sheet';
 import type { DialogueLine } from '../../ui/dialogue';
 import type { WanderingNpc } from './npcWander';
+import { TOWN_NPC_ORIGIN_Y, TOWN_NPC_SCALE, townNpcSpriteId, townNpcTexture } from './townNpcSprites';
 
 interface CreatePhaserNpcInput {
   key: string;
+  appearanceKey?: string;
   role: string;
   name: string;
   lines: DialogueLine[];
@@ -19,9 +21,16 @@ interface CreatePhaserNpcInput {
 }
 
 export function createPhaserNpc(scene: Phaser.Scene, input: CreatePhaserNpcInput): WanderingNpc {
-  const look = NPC_LOOKS[input.role] ?? NPC_LOOKS.talk!;
-  const texture = `char.npc.${NPC_LOOKS[input.role] ? input.role : 'talk'}`;
-  addSheet(scene.textures, texture, walkSheet(look), CHAR_W, CHAR_H);
+  const townTexture =
+    input.appearanceKey || input.role === 'ferry'
+      ? townNpcTexture(townNpcSpriteId(input.role, input.appearanceKey ?? input.key))
+      : undefined;
+  const stockRole = Object.hasOwn(NPC_LOOKS, input.role) ? input.role : 'talk';
+  const hasTownSprite = townTexture !== undefined && scene.textures.exists(townTexture);
+  const texture = hasTownSprite ? townTexture : `char.npc.${stockRole}`;
+  if (!hasTownSprite && !scene.textures.exists(texture)) {
+    addSheet(scene.textures, texture, walkSheet(NPC_LOOKS[stockRole]!), CHAR_W, CHAR_H);
+  }
   const [tileX, tileY] = input.tile;
   const x = tileX * 16 + 8;
   const y = tileY * 16 + 8;
@@ -31,7 +40,8 @@ export function createPhaserNpc(scene: Phaser.Scene, input: CreatePhaserNpcInput
     .setDepth(1);
   const sprite = scene.add
     .sprite(x, y, texture, walkFrame(input.facing, 1))
-    .setOrigin(0.5, 16 / CHAR_H)
+    .setOrigin(0.5, hasTownSprite ? TOWN_NPC_ORIGIN_Y : 16 / CHAR_H)
+    .setScale(hasTownSprite ? TOWN_NPC_SCALE : 1)
     .setDepth(y);
   return {
     key: input.key,
