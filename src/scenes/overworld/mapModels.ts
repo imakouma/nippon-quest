@@ -14,6 +14,24 @@ import { parseInterPrefectureLinkObject, type InterPrefectureLink } from './inte
 
 const TILE = 16;
 
+type WorldMapArea = WorldMapData['regions'][number]['areas'][number];
+const worldAreasByData = new WeakMap<WorldMapData, Map<string, WorldMapArea>>();
+
+export function worldMapArea(data: WorldMapData | undefined, id: string): WorldMapArea | undefined {
+  if (!data) return undefined;
+  let areas = worldAreasByData.get(data);
+  if (!areas) {
+    areas = new Map();
+    for (const region of data.regions) {
+      for (const area of region.areas) {
+        if (!areas.has(area.id)) areas.set(area.id, area);
+      }
+    }
+    worldAreasByData.set(data, areas);
+  }
+  return areas.get(id);
+}
+
 /** Phaser に依存しない、Tiled objects レイヤーのうち地図表示に必要な形。 */
 export interface MapObject {
   type?: string;
