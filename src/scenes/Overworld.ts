@@ -3336,7 +3336,10 @@ export class OverworldScene extends Phaser.Scene {
       ...islandEpilogueLines(islandId, {
         bossName,
         playerName: gs.player.name,
-        companion: starterDef && starter ? { id: starter.monsterId, name: starterDef.name } : undefined,
+        companion:
+          starterDef && starter
+            ? { id: starter.monsterId, name: starter.nickname ?? starterDef.name }
+            : undefined,
       }),
       { text: t('field.trialCoreReward', { n: reward.awarded }) },
     ]);
