@@ -61,7 +61,9 @@ export function ParentOverlay({
     [game.learning.conceptStates],
   );
   const latestDiagnosis = useMemo(() => {
-    const failed = [...game.learning.attempts].reverse().find((attempt) => attempt.score < 0.8);
+    const failed = [...game.learning.attempts]
+      .reverse()
+      .find(({ score, questionId }) => score < 0.8 && questionLinksById.has(questionId));
     if (!failed) return null;
     const link = questionLinksById.get(failed.questionId);
     if (!link) return null;
