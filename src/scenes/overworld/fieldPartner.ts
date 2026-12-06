@@ -55,6 +55,7 @@ export class FieldPartner {
   private story?: Phaser.GameObjects.Image;
   private sprite?: Phaser.GameObjects.Image;
   private trail?: Trail;
+  private renderedProgress?: number;
   private monsterId?: string;
 
   constructor(
@@ -119,11 +120,13 @@ export class FieldPartner {
       else this.sprite = this.scene.add.image(0, 0, key).setOrigin(0.5, 1);
       this.sprite.setScale(24 / Math.max(this.sprite.width, this.sprite.height));
       this.monsterId = definition.id;
+      this.renderedProgress = undefined;
     }
 
-    const trail = (this.trail = companionTrail(this.trail, hero, facing, (x, y) =>
-      this.terrain.passable(x, y, ...hero),
-    ));
+    const trail = companionTrail(this.trail, hero, facing, (x, y) => this.terrain.passable(x, y, ...hero));
+    if (trail === this.trail && progress === this.renderedProgress) return;
+    this.trail = trail;
+    this.renderedProgress = progress;
     const [tx, ty] = trail.partner;
     const [hx, hy] = hero;
     const elevation = interpolateElevation(
