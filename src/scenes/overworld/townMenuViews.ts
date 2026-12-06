@@ -29,24 +29,26 @@ export function shopRows(
   game: GameState,
   mode: 'buy' | 'sell',
 ): TownRow[] {
-  const buyRows = stock.flatMap((entry): TownRow[] => {
-    const item = items.get(entry.itemId);
-    if (!item) return [];
-    const affordable = game.player.gold >= entry.price;
-    return [
-      {
-        key: item.id,
-        name: item.name,
-        icon: itemIconUrl(item),
-        right: t('field.townPrice', { n: entry.price }),
-        dim: !affordable,
-        lines: shopItemLines(item, game.inventory[item.id] ?? 0, affordable),
-        blurb: item.blurb,
-        action: { label: t('field.townBuy', { n: entry.price }), ok: affordable },
-      },
-    ];
-  });
-  const sellRows = Object.entries(game.inventory).flatMap(([id, count]): TownRow[] => {
+  if (mode === 'buy') {
+    return stock.flatMap((entry): TownRow[] => {
+      const item = items.get(entry.itemId);
+      if (!item) return [];
+      const affordable = game.player.gold >= entry.price;
+      return [
+        {
+          key: item.id,
+          name: item.name,
+          icon: itemIconUrl(item),
+          right: t('field.townPrice', { n: entry.price }),
+          dim: !affordable,
+          lines: shopItemLines(item, game.inventory[item.id] ?? 0, affordable),
+          blurb: item.blurb,
+          action: { label: t('field.townBuy', { n: entry.price }), ok: affordable },
+        },
+      ];
+    });
+  }
+  return Object.entries(game.inventory).flatMap(([id, count]): TownRow[] => {
     const item = items.get(id);
     if (!item || count <= 0) return [];
     const price = sellPrice(item);
@@ -64,7 +66,6 @@ export function shopRows(
       },
     ];
   });
-  return mode === 'buy' ? buyRows : sellRows;
 }
 
 export function smithRows(
