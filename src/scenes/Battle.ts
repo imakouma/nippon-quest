@@ -15,7 +15,6 @@ import type { ActionResult, BattleEvent, BattleState, Command } from '../core/ba
 import { applyBattleResult, awardedBattleDrops } from '../core/progression/battleResult';
 import { evolutionStage } from '../core/progression/bag';
 import type { BattleSettlement } from '../core/progression/battleSettlement';
-import { withSpecialtyDrops } from '../core/progression/specialty';
 import { createRng, freshSeed, type Rng } from '../core/rng';
 import type { ActiveBattleResume, BattleResumePhase } from '../core/state/battleResume';
 import { GAME_PERSISTENCE_PORT_KEY, type GamePersistencePort } from '../core/state/persistence';
@@ -50,7 +49,7 @@ import { skillLook } from '../rendering/battle/skillLook';
 import { normalizeEvents } from './battle/narrate';
 import { buildNarrateContext } from './battle/narrateContext';
 import { BattlePresentationRuntime } from './battle/presentationRuntime';
-import { specialtyRewardViews } from './battle/specialtyRewards';
+import { battleMonstersWithSpecialtyDrops, specialtyRewardViews } from './battle/specialtyRewards';
 import {
   ELEMENT_FX,
   MONSTER_SIZE,
@@ -289,7 +288,7 @@ export class BattleScene extends Phaser.Scene {
         ),
       items: c.items,
       // モンスターは その県の特産品も落とす（合わせて settings.specialtyDropRate の確率）
-      monsters: withSpecialtyDrops(c.monsters, c.areas, c.items, c.settings.specialtyDropRate),
+      monsters: battleMonstersWithSpecialtyDrops(c),
     };
     this.resumeRuntime = new BattleResumeRuntime(() => this.syncGame(), persistence);
     this.mastery = new MasteryStore(this.gs.learning.mastery);
