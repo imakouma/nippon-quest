@@ -2133,11 +2133,15 @@ export class OverworldScene extends Phaser.Scene {
     onFree: () => Promise<void>,
   ): Promise<GameState | null> {
     const c = this.content();
-    if (!c) return null;
+    const persistence = this.registry.get(GAME_PERSISTENCE_PORT_KEY) as GamePersistencePort | undefined;
+    if (!c || !persistence) return null;
     const [x, y] = this.playerTile();
     return commitInnStay({
       getGame: () => this.gs(),
-      setGame: (state) => this.setGame(state),
+      persist: async (state) => {
+        await persistence.commit(this.prepareFieldState(state));
+        this.refreshHeroLook();
+      },
       max: (game) => heroFromGameState(game, c).stats,
       inn: { map: this.mapKey, x: x * TILE + 8, y: y * TILE + 8 },
       reviewed,
@@ -3411,11 +3415,14 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   setGame(gs: GameState): void {
-    gs = normalizeHeroLoadout(gs, this.content());
-    const xp = this.content()?.xp.hero;
-    const next = this.captureFieldState(xp ? syncHeroLevel(gs, xp) : gs);
-    this.registry.set('game', next);
+    this.registry.set('game', this.prepareFieldState(gs));
     this.refreshHeroLook();
+  }
+  private prepareFieldState(gs: GameState): GameState {
+    const content = this.content();
+    const normalized = normalizeHeroLoadout(gs, content);
+    const xp = content?.xp.hero;
+    return this.captureFieldState(xp ? syncHeroLevel(normalized, xp) : normalized);
   }
   private rememberLocation(x: number, y: number): void {
     this.game.canvas.dataset.playerTile = `${x},${y}`;

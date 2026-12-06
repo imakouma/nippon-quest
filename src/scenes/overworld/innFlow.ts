@@ -8,7 +8,7 @@ import { buildReviewQueue } from './reviewQueue';
 
 interface InnStayOptions {
   getGame: () => GameState | undefined;
-  setGame: (game: GameState) => void;
+  persist: (game: GameState) => Promise<void>;
   max: (game: GameState) => { hp: number; mp: number };
   inn: { map: string; x: number; y: number };
   reviewed: number;
@@ -25,7 +25,7 @@ export async function commitInnStay(options: InnStayOptions): Promise<GameState 
   const state = options.reviewed
     ? applyReward(rested.state, { gold: options.reviewed * 5 }).state
     : rested.state;
-  options.setGame(state);
+  await options.persist(state);
   if (!rested.paid) await options.onFree();
   return state;
 }
