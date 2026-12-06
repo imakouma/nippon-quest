@@ -50,8 +50,9 @@ export function applyArenaVictory(
 export function markMapVisited(prev: GameState, mapKey: string, now = Date.now()): GameState {
   const key = `visit:${mapKey}`;
   if (prev.progress.counters[key]) return prev;
-  const next = structuredClone(prev);
-  next.progress.counters[key] = 1;
-  next.updatedAt = now;
-  return next;
+  return {
+    ...prev,
+    updatedAt: now,
+    progress: { ...prev.progress, counters: { ...prev.progress.counters, [key]: 1 } },
+  };
 }
