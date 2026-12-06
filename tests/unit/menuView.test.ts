@@ -46,6 +46,23 @@ describe('フィールドメニューの表示モデル', () => {
     expect(members(restored)).toEqual(members(active));
   });
 
+  it('HP欄は控えの種族を参照せず、手持ちの表示を保つ', async () => {
+    const c = await content();
+    const state = game();
+    const lead = state.party.owned[0]!;
+    lead.nickname = 'ひのこ';
+    const expected = menuParty(state, c, () => 'hero');
+    for (let i = 0; i < 6; i++) {
+      const uid = `reserve-${i}`;
+      state.party.owned.push({ uid, monsterId: 'aomori-nebutan', level: 1, levelCap: 10, xp: 0 });
+      state.party.reserve.push(uid);
+    }
+    const monsters = new Map(c.monsters);
+    const lookup = vi.spyOn(monsters, 'get');
+    expect(menuParty(state, { ...c, monsters }, () => 'hero')).toEqual(expected);
+    expect(lookup.mock.calls.filter(([id]) => id === 'aomori-nebutan')).toHaveLength(0);
+  });
+
   it('最大HPを上げる仲間を離した後は現在HPを新しい上限に合わせる', async () => {
     const c = await content();
     const adjacent = game();

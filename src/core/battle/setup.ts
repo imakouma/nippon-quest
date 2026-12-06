@@ -3,7 +3,7 @@
  * Scene はここで作った Party を createBattle() に渡すだけ。
  */
 import type { ContentIndex } from '../content/loader';
-import type { Area } from '../content/schemas';
+import type { Area, Monster } from '../content/schemas';
 import {
   encounterCandidates,
   selectEncounterTable,
@@ -73,13 +73,11 @@ export function heroFromGameState(
   return hero;
 }
 
-export function partyFromGameState(
+export function battleCompanionDefinitions(
   gs: GameState,
-  c: Pick<ContentIndex, 'areas' | 'items' | 'sets' | 'monsters' | 'xp' | 'settings' | 'skills'>,
-): Party {
-  const hero = heroFromGameState(gs, c);
-
-  const roster = battleRosterUids(gs);
+  definitions: ReadonlyMap<string, Monster>,
+  roster: readonly string[],
+) {
   const remaining = new Set(roster);
   const owned = new Map<string, GameState['party']['owned'][number]>();
   for (const companion of gs.party.owned) {
@@ -87,15 +85,26 @@ export function partyFromGameState(
     const uid = companion.uid;
     if (remaining.delete(uid)) owned.set(uid, companion);
   }
-  const monsters = roster.flatMap((uid) => {
+  return roster.flatMap((uid) => {
     const companion = owned.get(uid);
-    const definition = companion && c.monsters.get(companion.monsterId);
-    if (!companion || !definition) return [];
-    const member = makeMonster(definition, companion.level, uid);
-    if (companion.nickname) member.name = companion.nickname;
-    member.skillMp = { ...companion.skillMp };
-    return [member];
+    const definition = companion && definitions.get(companion.monsterId);
+    return companion && definition ? [{ companion, definition }] : [];
   });
+}
+
+export function partyFromGameState(
+  gs: GameState,
+  c: Pick<ContentIndex, 'areas' | 'items' | 'sets' | 'monsters' | 'xp' | 'settings' | 'skills'>,
+): Party {
+  const hero = heroFromGameState(gs, c);
+  const monsters = battleCompanionDefinitions(gs, c.monsters, battleRosterUids(gs)).map(
+    ({ companion, definition }) => {
+      const member = makeMonster(definition, companion.level, companion.uid);
+      if (companion.nickname) member.name = companion.nickname;
+      member.skillMp = { ...companion.skillMp };
+      return member;
+    },
+  );
   // content に 無い どうぐ（なくした やくそう など、前の セーブに のこっている もの）は もちこまない
   const items = Object.fromEntries(
     gs.party.bagItems.flatMap((id) => {
