@@ -379,6 +379,33 @@ export function visitedAreaIds(
   return visited;
 }
 
+type RegionFocus = NonNullable<RegionMiniView['focus']>;
+const regionFocusByRows = new WeakMap<readonly string[], Map<string, RegionFocus>>();
+
+function regionFocus(rows: readonly string[], letter: string): RegionFocus | null {
+  let byLetter = regionFocusByRows.get(rows);
+  if (!byLetter) {
+    const boundsByLetter = new Map<string, RegionFocus>();
+    rows.forEach((row, y) =>
+      [...row].forEach((cell, x) => {
+        if (cell === '.') return;
+        const bounds = boundsByLetter.get(cell);
+        if (bounds) {
+          bounds[0] = Math.min(bounds[0], x);
+          bounds[2] = Math.max(bounds[2], x);
+          bounds[3] = y;
+        } else {
+          boundsByLetter.set(cell, [x, y, x, y]);
+        }
+      }),
+    );
+    byLetter = boundsByLetter;
+    regionFocusByRows.set(rows, byLetter);
+  }
+  const focus = byLetter.get(letter);
+  return focus ? [...focus] : null;
+}
+
 /** 左上の地方ミニマップ。現在県の詳細地形と主人公位置だけを重ねる。 */
 export function regionMiniMapView(input: {
   data: WorldMapData | undefined;
@@ -396,15 +423,7 @@ export function regionMiniMapView(input: {
   if (!region) return null;
   const here = region.areas.findIndex((area) => area.id === input.areaId);
   const letter = String.fromCharCode(97 + here);
-  let focus: [number, number, number, number] | null = null;
-  region.rows.forEach((row, y) =>
-    [...row].forEach((cell, x) => {
-      if (cell !== letter) return;
-      focus = focus
-        ? [Math.min(focus[0], x), Math.min(focus[1], y), Math.max(focus[2], x), Math.max(focus[3], y)]
-        : [x, y, x, y];
-    }),
-  );
+  const focus = regionFocus(region.rows, letter);
   const land = input.base?.land ?? null;
   const visible = input.base
     ? visibleRegionTiles(input.base, input.area, input.game, input.revealAll ?? false)
