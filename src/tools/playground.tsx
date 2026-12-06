@@ -20,7 +20,8 @@ import { kanjiGradeTable, setKanjiLevel, stripRuby, type KanjiGradeTable } from 
 import { RubyLabel } from '../ui/RubyLabel';
 import { EditorQuestionForm } from './editorQuestionForm';
 import { QuestionList, questionLabel } from './QuestionList';
-import { checkQuestion, toEntries, type QuestionEntry } from './questionReviewEntries';
+import { checkQuestion, parseQuestion, toEntries, type QuestionEntry } from './questionReviewEntries';
+import { readFirstPage, readQuestionFiles, readReviewIndex } from './questionReviewLoader';
 import { assignedSkillForQuestion } from '../core/progression/subjectSkillAssignments';
 import { subjectSkillRows } from '../core/progression/subjectSkillRows';
 import '../questions/renderers/shared/questions.css';
@@ -28,35 +29,12 @@ import './playground.css';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const read = fetchReader(`${base}/content`);
-const QUESTION_FILE_CONCURRENCY = 8;
 const assets = { image: (p: string) => `${base}/assets/${p}`, audio: (p: string) => `${base}/assets/${p}` };
 // ゲームと同じ 読み上げ（英語だけの 文は 英語の 声）
 const speak = createSpeaker();
 const skillNames = new Map(
   subjectSkillRows.flatMap(([, rows]) => rows.map((skill) => [skill.id, skill.name] as const)),
 );
-
-async function readQuestionFiles(files: readonly string[], readFile: (file: string) => Promise<unknown>) {
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: Math.min(QUESTION_FILE_CONCURRENCY, files.length) }, async () => {
-      while (next < files.length) {
-        const index = next++;
-        const file = files[index]!;
-        await readFile(file);
-      }
-    }),
-  );
-}
-
-function parseQuestion(text: string): QuestionBase | null {
-  try {
-    const parsed = questionBaseSchema.safeParse(JSON.parse(text));
-    return parsed.success ? (parsed.data as QuestionBase) : null;
-  } catch {
-    return null;
-  }
-}
 
 const pgText = (key: string) => stripRuby(tOpt(`tools.playground.${key}`) ?? '', 'kanji');
 
@@ -126,45 +104,28 @@ function App() {
   };
 
   const loadReviewIndex = async () => {
-    if (!import.meta.env.PROD) return false;
-    const index = (await read('question-review-index.json').catch(() => null)) as {
-      generatedAt: string;
-      rows: Record<string, [QuestionBase | null, string | null, -1?][]>;
-    } | null;
-    if (index?.generatedAt !== manifestVersion.current) return false;
-    if (!manifestFiles.current.every((file) => Array.isArray(index.rows?.[file]))) return false;
-    const rows = manifestFiles.current.flatMap((file) => {
-      if (editedFiles.current.has(file)) return toEntries([{ file, raw: loadedFiles.current.get(file) }]);
-      return index.rows[file]!.map(([q, problem, invalidIndex], offset) => {
-        const index = invalidIndex ?? offset;
-        return { key: `${file}#${index}`, file, index, q, problem };
-      });
-    });
+    const rows = await readReviewIndex(
+      read,
+      manifestVersion.current,
+      manifestFiles.current,
+      editedFiles.current,
+      loadedFiles.current,
+    );
+    if (!rows) return false;
     reviewIndexReady.current = true;
     setEntries(rows);
     return true;
-  };
-
-  const loadFirstPage = async () => {
-    if (!import.meta.env.PROD) return;
-    const page = (await read('question-review-first-page.json').catch(() => null)) as {
-      generatedAt: string;
-      rows: Omit<QuestionEntry, 'key'>[];
-      total: number;
-    } | null;
-    if (page?.generatedAt !== manifestVersion.current || !Array.isArray(page.rows)) return;
-    setFirstPage({
-      rows: page.rows.map((row) => ({ ...row, key: `${row.file}#${row.index}` })),
-      total: page.total,
-    });
   };
 
   const loadQuestions = async (files?: readonly string[]) => {
     window.clearTimeout(deferredLoad.current);
     if (reviewIndexReady.current) return;
     if (!fullLoad.current && !files) {
-      fullLoad.current = loadFirstPage()
-        .then(loadReviewIndex)
+      fullLoad.current = readFirstPage(read, manifestVersion.current)
+        .then((page) => {
+          if (page) setFirstPage(page);
+          return loadReviewIndex();
+        })
         .then(async (ready) => {
           if (ready) return;
           const bundled = import.meta.env.PROD
