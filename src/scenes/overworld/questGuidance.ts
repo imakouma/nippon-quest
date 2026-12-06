@@ -152,7 +152,6 @@ export function resolveQuestGuidance(input: GuidanceInput): {
         target = wanted;
       }
     } else if (tracked.id === 'area-dungeon' && !game.progress.areaSigns.includes(area.id)) {
-      valid = true;
       needsField = input.kind !== 'dungeon';
       label = t('field.questDirection.dungeon');
       if (input.kind === 'field')
@@ -160,6 +159,7 @@ export function resolveQuestGuidance(input: GuidanceInput): {
           ([index, transition]) => transition.map === area.mapKeys?.dungeon && !input.locked(index),
         )?.[0];
       else if (input.kind === 'dungeon') target = input.areaBoss?.tile;
+      valid = input.kind !== 'field' || target !== undefined;
     } else {
       const mission = missionsFor(area, content.monsters, content.items, {
         defeat: (name, n) => t('field.missionDefeat', { name, n }),

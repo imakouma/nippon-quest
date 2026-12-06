@@ -60,6 +60,15 @@ it('えらんだ ぬしの位置へ案内し、場所のない依頼は方向を
   expect(
     resolveQuestGuidance({ ...input, tracked: { areaId: area.id, id: 'region-boss:3:2' } }),
   ).toMatchObject({ direction: 'right', label: 'ぬしへ' });
+  const dungeonTracking = {
+    ...input,
+    tracked: { areaId: area.id, id: 'area-dungeon' },
+    transitions: new Map([[20, { map: area.mapKeys!.dungeon! }]]),
+  };
+  expect(resolveQuestGuidance({ ...dungeonTracking, locked: () => true })).toMatchObject({
+    target: [3, 2],
+  });
+  expect(resolveQuestGuidance(dungeonTracking)).toMatchObject({ target: [0, 2] });
   const multipleBosses = new Map([
     [23, { regionId: 'nebuta', boss: { tile: 23 } }],
     [20, { regionId: 'nebuta', boss: { tile: 20 } }],
