@@ -258,6 +258,26 @@ describe('おみせ・やどや・かじや', () => {
     expect(gs.inventory['aomori-ringo']).toBe(2);
   });
 
+  it.each([3, Number.MAX_SAFE_INTEGER])(
+    '素材と完成品が同じとき、消費後の在庫に加算する（作成前 %s 個）',
+    (initial) => {
+      gs = fresh();
+      const itemId = 'aomori-ringo';
+      gs.inventory[itemId] = initial;
+      const recipe = {
+        id: 'same-result-material-test',
+        result: { itemId, n: 1 },
+        materials: [{ itemId, n: 2 }],
+        gold: 0,
+        unlockedByDefault: true,
+      };
+
+      expect(canCraft(gs, recipe)).toBe(true);
+      expect(craft(gs, recipe)?.inventory[itemId]).toBe(initial - 1);
+      expect(gs.inventory[itemId]).toBe(initial);
+    },
+  );
+
   it('完成品の所持数が安全整数を超える場合は制作しない', () => {
     gs = fresh();
     const recipe = knownRecipes(c.recipes.values(), gs).find((r) => r.id === 'rc-nebuta-no-kabuto')!;
