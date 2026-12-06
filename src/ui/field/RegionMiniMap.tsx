@@ -6,7 +6,6 @@ import { drawRegionContext } from './regionContext';
 
 export interface RegionMiniView extends RegionGrid {
   id: string;
-  visited: boolean[];
   here: number;
   hero: [number, number] | null;
   focus: [number, number, number, number] | null;

@@ -34,11 +34,19 @@ test('歩行中も県名付きミニマップが残り、県マップを拡大�
     const scene = window.__nq.scene.getScene('Overworld') as unknown as {
       colLayer: Phaser.Tilemaps.TilemapLayer;
       whereAmI(): { at?: [number, number] } | null;
+      visitedAreas(): Set<string>;
+      worldMapRegions(): unknown[];
       regionMiniView(): { hero: [number, number] | null } | null;
     };
     const layer = scene.colLayer;
     const original = layer.forEachTile;
+    const originalVisitedAreas = scene.visitedAreas;
     let calls = 0;
+    let visitScans = 0;
+    scene.visitedAreas = () => {
+      visitScans += 1;
+      return originalVisitedAreas.call(scene);
+    };
     layer.forEachTile = (...args) => {
       calls += 1;
       return original.apply(layer, args);
@@ -46,18 +54,30 @@ test('歩行中も県名付きミニマップが残り、県マップを拡大�
     try {
       const marker = scene.regionMiniView()?.hero;
       const miniMapCalls = calls;
+      const miniMapVisitScans = visitScans;
       const fallback = scene.whereAmI()?.at;
+      scene.worldMapRegions();
       return {
         hasMarker: !!marker,
         hasFallback: !!fallback,
         miniMapCalls,
         fallbackCalls: calls - miniMapCalls,
+        miniMapVisitScans,
+        worldMapVisitScans: visitScans - miniMapVisitScans,
       };
     } finally {
       layer.forEachTile = original;
+      scene.visitedAreas = originalVisitedAreas;
     }
   });
-  expect(scans).toEqual({ hasMarker: true, hasFallback: true, miniMapCalls: 0, fallbackCalls: 1 });
+  expect(scans).toEqual({
+    hasMarker: true,
+    hasFallback: true,
+    miniMapCalls: 0,
+    fallbackCalls: 1,
+    miniMapVisitScans: 0,
+    worldMapVisitScans: 1,
+  });
 
   const player = page.locator('canvas[data-player-tile]');
   const tileBeforeWalking = await player.getAttribute('data-player-tile');

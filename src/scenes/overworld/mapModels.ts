@@ -369,7 +369,6 @@ export function visitedAreaIds(
 export function regionMiniMapView(input: {
   data: WorldMapData | undefined;
   areaId: string;
-  visited: Set<string>;
   base: MapBaseDetail | null;
   heroOnBase: [number, number] | null;
   fallbackAt?: () => [number, number] | undefined;
@@ -416,7 +415,6 @@ export function regionMiniMapView(input: {
     height: region.height,
     rows: region.rows,
     areas: region.areas,
-    visited: region.areas.map((area) => input.visited.has(area.id)),
     here,
     hero,
     focus,
