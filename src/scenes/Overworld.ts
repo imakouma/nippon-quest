@@ -705,10 +705,7 @@ export class OverworldScene extends Phaser.Scene {
       this.waitRelease = false;
       this.game.canvas.dataset.inputReady = 'true';
     }
-    if (!dir) {
-      this.standStill();
-      return;
-    }
+    if (!dir) return;
     const decision = this.movementDecisionAt(this.playerTile(), DELTA[dir]);
     this.game.canvas.dataset.lastMovement = decision.kind;
     const command = locomotionCommandFromDecision(dir, this.playerTile(), decision);
