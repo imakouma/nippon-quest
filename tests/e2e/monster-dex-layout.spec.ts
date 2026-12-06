@@ -153,6 +153,10 @@ for (const tab of ['マナビモノ', 'おたから']) {
     await expect(detail).toBeVisible();
     await page.keyboard.up('z');
     await expect(detail.locator('.nq-dex-travel-name')).not.toHaveText('？？？');
+    const size = detail.locator('.nq-dex-travel-size');
+    await expect(size.locator('dd')).toHaveText('');
+    await expect(size.getByLabel('1マス つかう')).toBeVisible();
+    await expect(size.locator('.nq-dex-bag-cells i')).toHaveCount(1);
     const panelBox = await detail.boundingBox();
     const gridBox = await grid.boundingBox();
     expect(panelBox!.x).toBeGreaterThanOrEqual(gridBox!.x + gridBox!.width);
