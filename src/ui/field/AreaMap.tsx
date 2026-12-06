@@ -533,7 +533,9 @@ export function AreaMapOverlay({
                       type="button"
                       class={`nq-opt ${k === sel ? 'nq-focus' : ''}`}
                       aria-pressed={k === sel}
-                      onPointerEnter={() => pick(k)}
+                      onPointerEnter={(event) => {
+                        if (event.pointerType !== 'touch') pick(k);
+                      }}
                       onClick={() => (k === sel ? go() : pick(k))}
                     >
                       <span class="nq-amap-cur">{k === sel && <span class="nq-heart">♥</span>}</span>

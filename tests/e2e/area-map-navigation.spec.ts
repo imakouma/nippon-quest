@@ -1,5 +1,6 @@
-import { expect, test } from '@playwright/test';
-import { completeNewGameSetup } from './newGame';
+import { devices, expect, test } from '@playwright/test';
+import { createNewGame } from '../../src/core/state/newGame';
+import { completeNewGameSetup, seedFirstSaveSlot } from './newGame';
 
 test('歩行中も県名付きミニマップが残り、県マップを拡大してドラッグ移動できる', async ({ page }, testInfo) => {
   test.setTimeout(150_000);
@@ -248,3 +249,55 @@ test('鳥取県の大きな地図で現在県だけを詳しく、周辺県を�
   await expect(page.locator('.nq-amap-region-context')).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('tottori-area-map.png'), fullPage: true });
 });
+
+for (const name of ['iPhone 13', 'Pixel 5'] as const) {
+  test.describe(name, () => {
+    const { viewport } = devices[name];
+    test.use({ viewport: { width: viewport.height, height: viewport.width }, hasTouch: true });
+    test('県地図の新しい行き先はタップで選択し、ワープは別に確定する', async ({ page }) => {
+      test.setTimeout(90_000);
+      await page.goto('/');
+      const game = createNewGame({ name: 'ハル', grade: 1 });
+      game.progress.position = { x: 656, y: 1392 };
+      Object.assign(game.progress.counters, {
+        'story.prologue': 1,
+        'story.hero-identity': 1,
+        'story.aomori.first-wild': 2,
+        'visit:aomori-field': 1,
+        'visit:aomori-town': 1,
+        'visit:aomori-dungeon': 1,
+      });
+      game.progress.eventsDone.push(
+        'tutorial.battle-basics',
+        ...[
+          'nebuta',
+          'sannai',
+          'tsugaru',
+          'hirosaki',
+          'shirakami',
+          'towada',
+          'oirase',
+          'hachinohe',
+          'osorezan',
+          'oma',
+        ].map((region) => `regionboss.aomori.${region}`),
+      );
+      await seedFirstSaveSlot(page, game);
+      await page.getByRole('menuitem', { name: 'つづきから' }).tap();
+      await page.getByRole('button', { name: /スロット 1/ }).tap();
+      await page.getByRole('button', { name: '青森県の ちずを ひらく' }).tap();
+      const rows = page.locator('.nq-amap-list button');
+      await expect(rows).toHaveCount(2);
+      await expect(rows.last()).toHaveAttribute('aria-pressed', 'false');
+      await rows.last().tap();
+      await expect(rows.last()).toHaveAttribute('aria-pressed', 'true');
+      await expect
+        .poll(() => page.evaluate(() => window.__nq.registry.get('game').progress.currentMap))
+        .toBe('aomori-field');
+      await page.getByRole('button', { name: 'ワープする', exact: true }).tap();
+      await expect
+        .poll(() => page.evaluate(() => window.__nq.registry.get('game').progress.currentMap))
+        .toBe('aomori-dungeon');
+    });
+  });
+}
