@@ -224,7 +224,12 @@ export function areaMapView(input: {
     if (visible.hidden(x, y)) continue;
     if (object.type === 'transition') {
       const target = String(objectProp(object, 'targetMap') ?? '');
-      const kind = target.endsWith('-town') ? 'town' : target.endsWith('-dungeon') ? 'dungeon' : 'ship';
+      const secret = area?.secret && target === `${area.id}-secret`;
+      const kind = target.endsWith('-town')
+        ? 'town'
+        : target.endsWith('-dungeon') || secret
+          ? 'dungeon'
+          : 'ship';
       marks.push({ x, y, kind });
       if (!onBase && target === currentMapKey) hero = [x, y];
     } else if (object.type === 'regionBoss' && area) {
@@ -298,6 +303,7 @@ export function mapPlaces(input: {
       if (target === base.key || !been(target) || maps.some((place) => place.map === target)) continue;
       const enclave = enclaves.find((candidate) => candidate.enclaveId === target);
       const town = target.endsWith('-town');
+      const secret = target === `${area.id}-secret` ? area.secret : undefined;
       const dungeon = target.endsWith('-dungeon');
       maps.push({
         id: `map:${target}`,
@@ -305,8 +311,8 @@ export function mapPlaces(input: {
           ? (area.town?.name ?? labels.town)
           : dungeon
             ? labels.dungeon
-            : (enclave?.name ?? area.name),
-        icon: town ? 'town' : dungeon ? 'dungeon' : enclave ? 'ship' : 'field',
+            : (secret?.name ?? enclave?.name ?? area.name),
+        icon: town ? 'town' : dungeon || secret ? 'dungeon' : enclave ? 'ship' : 'field',
         at,
         map: target,
         spawn: 'spawn',

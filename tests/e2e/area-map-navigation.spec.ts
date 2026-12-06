@@ -246,6 +246,21 @@ test('歩行中も県名付きミニマップが残り、県マップを拡大�
     .click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(miniMap).toBeFocused();
+  await page.evaluate(() => {
+    const registry = window.__nq.registry;
+    const game = registry.get('game');
+    registry.set('game', {
+      ...game,
+      progress: {
+        ...game.progress,
+        counters: { ...game.progress.counters, 'visit:aomori-secret': 1 },
+      },
+    });
+  });
+  await miniMap.click();
+  await expect(
+    areaMapDialog.getByRole('button', { name: /(?:弘前城|ひろさきじょう).*(?:天守|てんしゅ)/ }),
+  ).toBeVisible();
 });
 
 test('鳥取県の大きな地図で現在県だけを詳しく、周辺県を暗く表示する', async ({ page }, testInfo) => {
