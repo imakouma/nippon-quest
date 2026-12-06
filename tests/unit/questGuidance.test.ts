@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createNewGame } from '../../src/core/state/newGame';
 import { resolveQuestGuidance } from '../../src/scenes/overworld/questGuidance';
 import { setDictionary } from '../../src/ui/i18n';
@@ -73,6 +73,8 @@ it('えらんだ ぬしの位置へ案内し、場所のない依頼は方向を
     [23, { regionId: 'nebuta', boss: { tile: 23 } }],
     [20, { regionId: 'nebuta', boss: { tile: 20 } }],
   ]);
+  const getBoss = vi.spyOn(multipleBosses, 'get');
+  const allBosses = vi.spyOn(multipleBosses, 'values');
   expect(
     resolveQuestGuidance({
       ...input,
@@ -80,6 +82,10 @@ it('えらんだ ぬしの位置へ案内し、場所のない依頼は方向を
       tracked: { areaId: area.id, id: 'region-boss:0:2' },
     }),
   ).toMatchObject({ direction: 'left', label: 'ぬしへ' });
+  expect(getBoss).toHaveBeenCalledExactlyOnceWith(20);
+  expect(allBosses).not.toHaveBeenCalled();
+  getBoss.mockRestore();
+  allBosses.mockRestore();
   expect(
     resolveQuestGuidance({
       ...input,
