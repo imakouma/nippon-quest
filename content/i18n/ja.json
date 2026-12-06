@@ -294,7 +294,7 @@
     "skillMp": "MP {n}/{max}",
     "gaugeShort": "{subject}ゲージが たりない！ あと {n} ためよう",
     "gauge": "ゲージ",
-    "itemUsed": "{name}は {item}を つかった！",
+    "itemUsed": "{name}に {item}を つかった！",
     "musubiUsed": "{name}に {item}を つかった！",
     "swap": "{from}が さがって {to}が まえに でた！",
     "recruitTry": "{name}を なかまに さそった！",

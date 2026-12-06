@@ -330,6 +330,12 @@ const ctx: NarrateCtx = {
 const ACTION = { actionId: 'turn:1:action:0' as const };
 
 describe('メッセージ（narrate）', () => {
+  it('どうぐを使った文ではオトモを使用先として表示する', () => {
+    expect(narrate({ t: 'itemUsed', ...ACTION, itemId: 'aomori-ringo', targetId: 'pal' }, ctx)).toEqual([
+      'ネブタンに りんごを つかった！',
+    ]);
+  });
+
   it('どうぐ → かいふく の順に並べ替える', () => {
     const ev: BattleEvent[] = [
       { t: 'heal', ...ACTION, side: 'ally', targetId: 'hero', amount: 30 },
