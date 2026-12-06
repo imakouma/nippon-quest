@@ -27,14 +27,19 @@ export function SettingsOverlay({
   const [page, setPage] = useState<'controls' | 'sound'>();
   const [playing, setPlaying] = useState(false);
   const direction = useRef<VirtualStickDirection | null>(null);
+  const stepDirection = useRef<VirtualStickDirection | null>(null);
   const setDirection = (next: VirtualStickDirection | null) => {
     direction.current = next;
+  };
+  const resetPracticeInput = () => {
+    direction.current = null;
+    stepDirection.current = null;
   };
   const pointer = useRef<number>();
   const dialogRef = useRef<HTMLElement>(null);
   useModalFocus(dialogRef, page ? '.nq-settings-back' : '.nq-settings-card');
   const back = () => {
-    direction.current = null;
+    resetPracticeInput();
     setPlaying(false);
     if (page) setPage(undefined);
     else onClose();
@@ -157,12 +162,21 @@ export function SettingsOverlay({
                   '--touch-opacity': layout.opacity / 100,
                 }}
               >
-                <SettingsPracticeField appearance={game.player.appearance} direction={direction} />
+                <SettingsPracticeField
+                  appearance={game.player.appearance}
+                  direction={direction}
+                  stepDirection={stepDirection}
+                />
                 <div inert={!playing}>
                   {control === 'stick' ? (
                     <VirtualStick label={t('field.moveStick')} onDirection={setDirection} />
                   ) : (
-                    <DirectionPad onDirection={setDirection} />
+                    <DirectionPad
+                      onDirection={setDirection}
+                      onStep={(next) => {
+                        stepDirection.current = next;
+                      }}
+                    />
                   )}
                 </div>
               </div>
@@ -171,7 +185,7 @@ export function SettingsOverlay({
                 class="nq-back"
                 aria-pressed={playing}
                 onClick={() => {
-                  direction.current = null;
+                  resetPracticeInput();
                   setPlaying(!playing);
                 }}
               >
@@ -187,7 +201,7 @@ export function SettingsOverlay({
                     key={mode}
                     aria-pressed={control === mode}
                     onClick={() => {
-                      direction.current = null;
+                      resetPracticeInput();
                       onChange({ movementControl: mode });
                     }}
                   >
