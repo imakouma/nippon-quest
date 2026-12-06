@@ -29,6 +29,22 @@ test('商人の会話から売買を選び直す', async ({ page }) => {
   const sell = page.getByRole('dialog', { name: 'うる' });
   await expect(sell).toBeVisible();
   await expect(sell.locator('.nq-town-list')).toContainText('りんご');
+  const beforeClose = await page.evaluate(() => {
+    const game = window.__nq.registry.get('game');
+    return { gold: game.player.gold, inventory: game.inventory };
+  });
+  const close = sell.getByRole('button', { name: /とじる/ });
+  await close.focus();
+  await page.keyboard.press('z');
+  await expect(page.getByRole('menuitem', { name: /うる/ })).toBeVisible();
+  expect(
+    await page.evaluate(() => {
+      const game = window.__nq.registry.get('game');
+      return { gold: game.player.gold, inventory: game.inventory };
+    }),
+  ).toEqual(beforeClose);
+  await page.getByRole('menuitem', { name: /うる/ }).click();
+  await expect(sell).toBeVisible();
   const rows = sell.locator('.nq-town-list button');
   const sellAction = sell.locator('.nq-wmap-go');
   await expect(rows).toHaveCount(2);

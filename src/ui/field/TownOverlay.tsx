@@ -106,6 +106,13 @@ export function TownOverlay({
         e.target instanceof HTMLElement &&
         e.target.closest('button, input, select, textarea, [contenteditable="true"]');
       if (inControl && (e.key === 'Enter' || e.key === ' ')) return;
+      if (inControl && dialogRef.current?.contains(inControl) && (e.key === 'z' || e.key === 'Z')) {
+        if (inControl instanceof HTMLButtonElement) {
+          inControl.click();
+          e.preventDefault();
+        }
+        return;
+      }
       const L = live.current;
       switch (e.key) {
         case 'ArrowUp':
