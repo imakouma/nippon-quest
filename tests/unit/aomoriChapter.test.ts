@@ -1,3 +1,4 @@
+import { settleRegionStoryBattle } from '../../src/scenes/overworld/regionStoryBattle';
 import { gameStateSchema } from '../../src/core/state/schema';
 import { describe, expect, it, vi } from 'vitest';
 import script from '../../content/story/aomori-field-story.json';
@@ -158,4 +159,19 @@ it('リク戦の再挑戦用むすび玉でセーブ可能な所持数の上限�
   expect(retry.inventory['common-musubi-dama']).toBe(Number.MAX_SAFE_INTEGER);
   expect(gameStateSchema.safeParse(retry).success).toBe(true);
   expect(aomoriMusubiPending(retry)).toBe(true);
+});
+
+it.each([0, 1])('地区ボスの核は実際に受け取れたときだけ案内する（空き %s）', (room) => {
+  const game = createNewGame({ name: 'ハル', grade: 1 });
+  game.inventory['trial-core'] = Number.MAX_SAFE_INTEGER - room;
+  const boss = {
+    regionId: 'towada',
+    region: { name: '十和田' },
+    boss: { def: { name: 'ぬし' } },
+  } as Parameters<typeof settleRegionStoryBattle>[2];
+  const result = settleRegionStoryBattle(game, 'aomori', boss);
+
+  expect(result.state.progress.eventsDone).toContain(regionBossFlag('aomori', 'towada'));
+  expect(result.state.inventory['trial-core']).toBe(Number.MAX_SAFE_INTEGER);
+  expect(result.lines.some(({ text }) => text.includes('1こ てにいれた'))).toBe(room === 1);
 });

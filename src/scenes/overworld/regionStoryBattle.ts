@@ -66,7 +66,7 @@ export function settleRegionStoryBattle(
   lines: DialogueLine[];
 } {
   const rescue = aomoriRescueAt(game, area, rb.regionId)?.id;
-  const reward = rewardMarkedBoss(game, regionBossFlag(area, rb.regionId), 1).state;
+  const { state: reward, awarded } = rewardMarkedBoss(game, regionBossFlag(area, rb.regionId), 1);
   const state =
     rescue === 'tsugaru'
       ? completeAomoriIzumiko(reward)
@@ -77,7 +77,7 @@ export function settleRegionStoryBattle(
           : reward;
   const lines = [
     { text: t('field.regionBossDown', { region: rb.region.name }) },
-    { text: t('field.trialCoreReward', { n: 1 }) },
+    ...(awarded > 0 ? [{ text: t('field.trialCoreReward', { n: awarded }) }] : []),
     ...(rescue === 'nebuta'
       ? kagurabiVictoryLines()
       : rescue === 'tsugaru'
