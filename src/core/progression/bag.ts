@@ -157,9 +157,12 @@ function occupiedCells(gs: GameState, key: string, ctx: BagContext): ReadonlySet
 }
 
 export function canPlace(gs: GameState, key: string, pos: BagPos, ctx: BagContext): boolean {
-  if (!Number.isSafeInteger(pos.x) || !Number.isSafeInteger(pos.y)) return false;
   const size = placeableSize(gs, key, ctx);
-  if (!size) return false;
+  return size !== null && fitsAt(gs, key, pos, ctx, size);
+}
+
+function fitsAt(gs: GameState, key: string, pos: BagPos, ctx: BagContext, size: BagSize): boolean {
+  if (!Number.isSafeInteger(pos.x) || !Number.isSafeInteger(pos.y)) return false;
   const width = pos.rotated ? size.h : size.w;
   const height = pos.rotated ? size.w : size.h;
   if (pos.x < 0 || pos.y < 0 || pos.x + width > ctx.cols || pos.y + height > ctx.rows) return false;
@@ -329,9 +332,7 @@ export function evolveRoom(gs: GameState, uid: string, ctx: BagContext): { extra
   const key = monKey(uid);
   const at = gs.party.bagPlacements[key];
   if (!at) return { extra, ok: true };
-  const evolved = structuredClone(gs);
-  evolved.party.owned.find((monster) => monster.uid === uid)!.monsterId = nextId;
-  return { extra, ok: canPlace(evolved, key, at, ctx) };
+  return { extra, ok: fitsAt(gs, key, at, ctx, monsterSize(nextId, ctx.monsters)) };
 }
 
 export function stowNewMonster(
