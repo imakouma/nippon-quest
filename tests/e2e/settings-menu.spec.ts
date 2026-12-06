@@ -235,6 +235,15 @@ test('十字パッドをEnterとSpaceで起動すると一マスずつ移動す�
     await touch.detach();
   }
 
+  const playerX = async () => Number((await canvas.getAttribute('data-player-tile'))?.split(',')[0]);
+  const xBeforeKey = await playerX();
+  await page.keyboard.down('a');
+  try {
+    await expect.poll(playerX).toBeLessThan(xBeforeKey);
+  } finally {
+    await page.keyboard.up('a');
+  }
+
   await page.evaluate(() => {
     const prototype = CanvasRenderingContext2D.prototype;
     prototype.drawImage = new Proxy(prototype.drawImage, {

@@ -34,7 +34,11 @@ export class FieldInputController {
         },
         false,
       ) as typeof this.cursors;
-      this.wasd = keyboard.addKeys('W,A,S,D') as Record<'W' | 'A' | 'S' | 'D', Phaser.Input.Keyboard.Key>;
+      // WASD もセーブデータなどの HTML 入力欄に文字を入力できるよう捕捉しない。
+      this.wasd = keyboard.addKeys('W,A,S,D', false) as Record<
+        'W' | 'A' | 'S' | 'D',
+        Phaser.Input.Keyboard.Key
+      >;
       for (const event of ['keydown-SPACE', 'keydown-ENTER', 'keydown-Z'])
         keyboard.on(event, (key: KeyboardEvent) => {
           if (key.repeat || key.defaultPrevented) return;
