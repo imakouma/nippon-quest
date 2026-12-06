@@ -450,14 +450,12 @@ body {
   border-bottom: 4px solid var(--nq-white);
   font-size: 24px;
 }
-.nq-bq-name {
-  color: var(--nq-yellow);
-  line-height: 48px;
+.nq-bq-head:has(> :only-child:empty) {
+  display: none;
 }
-.nq-bq-hint {
-  margin-left: auto;
-  font-size: 12px;
-  color: var(--nq-cloud);
+.nq-bq-timer {
+  flex: 1;
+  min-width: 0;
 }
 .nq-bq-host {
   position: relative;

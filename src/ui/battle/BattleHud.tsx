@@ -4,7 +4,7 @@
  *  - 敵の 足もと：こうげきタイマー（たまると こうげきして くる。もうすぐなら 赤く 点めつ）
  *  - チャージ操作と教科ゲージは主人公のHP枠の左に独立して配置する。
  *  - 下：メッセージ窓、コマンドは下の左に 2 列 × 2 段。わざ・どうぐ・いれかえは下から大きな窓
- *  - 問題の あいだは 問題の 枠の 見出しに 敵の こうげきタイマーと HP（問題中も 敵は うごく）
+ *  - 問題の 枠の 見出しには 問題の 残り時間を表示する。
  * 窓は黒＋白い太枠、文字は PixelMplus12（12 / 24 / 36 / 48px）。
  * ロジックは持たない。HudStore を読んで描き、操作は store.dispatch() で Battle シーンへ返す。
  */
@@ -20,7 +20,7 @@ import { playSfx } from '../sfx';
 import { TypedText, useTypewriter } from '../typewriter';
 import { useHud, type BannerView, type HudState, type HudStore, type PopupView } from './store';
 import { BattleResultPanel } from './BattleResultPanel';
-import { AllyRow, Bar, ComboBadge, EnemyWindow, TurnBadge } from './BattleStatus';
+import { AllyRow, Bar, ComboBadge, EnemyWindow } from './BattleStatus';
 import { pickBattleHudOption, useBattleHudInput } from './useBattleHudInput';
 import { ChargeControl } from './ChargeControl';
 import { SkillList } from './SkillList';
@@ -316,44 +316,6 @@ function Popups({ list }: { list: PopupView[] }) {
   );
 }
 
-/** 問題の 枠の 見出しに 出す 帯：敵の HP・こうげきタイマー・前に 立つ 味方の HP・うけた ダメージ */
-function QuestionStrip({ s }: { s: HudState }) {
-  const front = s.allies.find((a) => a.front) ?? s.allies[0];
-  return (
-    <span key={s.shake} class={`nq-qstrip ${s.shake ? 'nq-qstrip-hit' : ''}`}>
-      {s.enemy && (
-        <span class="nq-qs-unit">
-          <span class="nq-qs-lbl">{t('battle.enemies')}</span>
-          <Bar
-            value={s.enemy.hp}
-            max={s.enemy.maxHp}
-            kind="hp"
-            label={`${displayText(s.enemy.name)} ${t('battle.hp')}`}
-          />
-        </span>
-      )}
-      {s.turn && <TurnBadge turn={s.turn} class="nq-turn-strip" />}
-      {front && (
-        <span class="nq-qs-unit">
-          <PixelIcon name={front.isHero ? 'hero' : `el-${front.element}`} scale={2} />
-          <Bar
-            value={front.hp}
-            max={front.maxHp}
-            kind="hp"
-            label={`${displayText(front.name)} ${t('battle.hp')}`}
-          />
-          <span class="nq-qs-num">{front.hp}</span>
-        </span>
-      )}
-      {s.stripPops.map((p) => (
-        <span key={p.id} class={`nq-qs-pop nq-qs-pop-${p.kind}`}>
-          <RubyLabel text={p.text} />
-        </span>
-      ))}
-    </span>
-  );
-}
-
 // ───────────────────────── ルート ─────────────────────────
 
 export function BattleHud({ store }: { store: HudStore }) {
@@ -460,15 +422,7 @@ export function BattleHud({ store }: { store: HudStore }) {
       {s.menu === 'items' && <ItemList s={s} store={store} />}
       {s.menu === 'swap' && <SwapList s={s} store={store} />}
 
-      {s.question && (
-        <QuestionFrame
-          host={s.question.host}
-          title={s.question.skillName}
-          subject={s.question.subject}
-          hint={s.question.hint}
-          aside={<QuestionStrip s={s} />}
-        />
-      )}
+      {s.question && <QuestionFrame host={s.question.host} title={s.question.skillName} />}
       {s.question && s.shake > 0 && <div key={s.shake} class="nq-hitflash" aria-hidden="true" />}
       {s.result && (
         <BattleResultPanel

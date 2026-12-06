@@ -109,8 +109,6 @@ export async function runInnReview(
       h(QuestionFrame, {
         host,
         title: t('field.tabMistakes'),
-        subject: question.subject,
-        hint: t('field.questionHint'),
       }),
       root,
     );
