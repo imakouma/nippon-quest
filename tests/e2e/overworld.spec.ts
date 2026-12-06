@@ -225,6 +225,7 @@ test('雪山に向けて入力し続けても主人公とカメラが揺れな�
   const state = createNewGame({ name: 'ハル', grade: 1 });
   state.progress.currentMap = 'aomori-field';
   state.progress.position = { x: 44 * 16, y: 46 * 16 };
+  state.progress.fieldSnapshot.facing = 'left';
   state.progress.counters['story.prologue'] = 1;
   state.progress.counters[AOMORI_FIRST_WILD_COUNTER] = 2;
   await seedFirstSaveSlot(page, state);
@@ -235,6 +236,9 @@ test('雪山に向けて入力し続けても主人公とカメラが揺れな�
   await expect(canvas).toHaveAttribute('data-input-ready', 'true', { timeout: 15_000 });
   await page.keyboard.down('ArrowDown');
   await expect(canvas).toHaveAttribute('data-last-movement', 'blocked');
+  await expect
+    .poll(async () => (await savedState(page)).progress, { timeout: 10_000 })
+    .toMatchObject({ position: { x: 44 * 16, y: 46 * 16 }, fieldSnapshot: { facing: 'down' } });
   const sample = page.evaluate(async () => {
     const scene = window.__nq.scene.getScene('Overworld') as Phaser.Scene & {
       player: Phaser.GameObjects.Sprite;

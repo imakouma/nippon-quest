@@ -764,6 +764,10 @@ export class OverworldScene extends Phaser.Scene {
     this.syncContextAction();
   }
   private handleLocomotionEvent(event: LocomotionEvent): void {
+    if (event.type === 'turned') {
+      this.checkpointField();
+      return;
+    }
     if (event.type === 'footPlanted') {
       const tile = this.map.getTileAt(event.at.x, event.at.y, true, 'background')?.index;
       playFieldFootstep(this.mapKey, tile);
