@@ -142,7 +142,7 @@ export function SettingsOverlay({
               <div
                 class="nq-settings-preview"
                 onPointerDown={(event) => {
-                  if (playing || !event.isPrimary) return;
+                  if (playing || !event.isPrimary || event.button !== 0) return;
                   pointer.current = event.pointerId;
                   event.currentTarget.setPointerCapture(event.pointerId);
                   movePad(event);

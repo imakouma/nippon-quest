@@ -53,6 +53,20 @@ test('カードで変更した音量と移動操作の設定が保存される',
   await back();
   await openCard('そうさ');
   await settings.getByRole('button', { name: 'じゅうじキー' }).click();
+  const preview = settings.locator('.nq-settings-preview');
+  const sliders = settings.getByRole('slider');
+  const initialX = await sliders.nth(0).inputValue();
+  const initialY = await sliders.nth(1).inputValue();
+  const point = { x: 25, y: 25 };
+  await preview.click({ button: 'right', position: point });
+  await expect(sliders.nth(0)).toHaveValue(initialX);
+  await expect(sliders.nth(1)).toHaveValue(initialY);
+  await preview.click({ position: point });
+  await expect(sliders.nth(0)).not.toHaveValue(initialX);
+  await expect(sliders.nth(1)).not.toHaveValue(initialY);
+  const mouseX = await sliders.nth(0).inputValue();
+  await preview.tap({ position: { x: 45, y: 30 } });
+  await expect(sliders.nth(0)).not.toHaveValue(mouseX);
   const practice = settings.locator('.nq-settings-preview canvas');
   const bounds = await practice.boundingBox();
   expect(bounds!.width / bounds!.height).toBeCloseTo(16 / 9, 2);
@@ -68,7 +82,6 @@ test('カードで変更した音量と移動操作の設定が保存される',
     await page.mouse.up();
   }
   await settings.getByRole('button', { name: /きめる/ }).click();
-  const sliders = settings.getByRole('slider');
   await sliders.nth(0).fill('68');
   await sliders.nth(1).fill('70');
   await sliders.nth(2).fill('150');
