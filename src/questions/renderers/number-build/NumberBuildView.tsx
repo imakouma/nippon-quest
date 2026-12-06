@@ -5,6 +5,7 @@ import { RubyLabel } from '../../../ui/RubyLabel';
 import { stripRuby } from '../../../ui/ruby';
 import { Feedback } from '../shared/Feedback';
 import { TimerBar } from '../shared/TimerBar';
+import { QuestionHeaderPortal } from '../shared/QuestionHeaderPortal';
 import { numberBuildScore, type NumberBuildPayload } from './schema';
 
 interface Props {
@@ -113,14 +114,16 @@ export function NumberBuildView({ ctx, payload, onDone }: Props) {
       <TimerBar ms={ctx.timeLimitMs} running={!done} onTimeout={() => finish(true)} />
       <div id="nq-question-prompt" class="nq-q-prompt">
         <RubyLabel text={payload.prompt} grade={ctx.grade} as="p" />
-        <button
-          type="button"
-          class="nq-btn nq-btn-speak"
-          aria-label={t('question.speak')}
-          onClick={() => ctx.speak(stripRuby(payload.prompt, 'kana'))}
-        >
-          🔊
-        </button>
+        <QuestionHeaderPortal slot="speech">
+          <button
+            type="button"
+            class="nq-btn nq-btn-speak"
+            aria-label={t('question.speak')}
+            onClick={() => ctx.speak(stripRuby(payload.prompt, 'kana'))}
+          >
+            🔊
+          </button>
+        </QuestionHeaderPortal>
       </div>
 
       <output

@@ -32,6 +32,7 @@ export function QuestionFrame({ host, title, aside, class: cls }: QuestionFrameP
     >
       <div class="nq-bq-head">
         <div class="nq-bq-timer" />
+        <div class="nq-bq-speech" />
         {aside}
       </div>
       <div class="nq-bq-host" ref={slot} />

@@ -6,6 +6,7 @@ import { stripRuby } from '../../../ui/ruby';
 import { Feedback } from '../shared/Feedback';
 import { pictureUrl } from '../shared/pictures';
 import { TimerBar } from '../shared/TimerBar';
+import { QuestionHeaderPortal } from '../shared/QuestionHeaderPortal';
 import { MAX_MISSES, pictureWordScore, type PictureWordPayload } from './schema';
 
 export interface PictureWordViewProps {
@@ -115,14 +116,16 @@ export function PictureWordView({ ctx, payload, order, onDone }: PictureWordView
       />
       <div id="nq-question-prompt" class="nq-q-prompt">
         <RubyLabel text={prompt} grade={ctx.grade} as="p" />
-        <button
-          type="button"
-          class="nq-btn nq-btn-speak"
-          aria-label={t('question.speak')}
-          onClick={() => ctx.speak(stripRuby(prompt, 'kana'))}
-        >
-          🔊
-        </button>
+        <QuestionHeaderPortal slot="speech">
+          <button
+            type="button"
+            class="nq-btn nq-btn-speak"
+            aria-label={t('question.speak')}
+            onClick={() => ctx.speak(stripRuby(prompt, 'kana'))}
+          >
+            🔊
+          </button>
+        </QuestionHeaderPortal>
       </div>
       <div class="nq-pw-stage">
         <div class="nq-pw-frame">

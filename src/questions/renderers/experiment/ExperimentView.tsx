@@ -5,6 +5,7 @@ import { RubyLabel } from '../../../ui/RubyLabel';
 import { stripRuby } from '../../../ui/ruby';
 import { Feedback, type FeedbackKind } from '../shared/Feedback';
 import { TimerBar } from '../shared/TimerBar';
+import { QuestionHeaderPortal } from '../shared/QuestionHeaderPortal';
 import { evaluateExpression } from './expression';
 import type { ExperimentPayload } from './schema';
 
@@ -105,14 +106,16 @@ export function ExperimentView({ ctx, payload, onDone }: Props) {
       />
       <div id="nq-question-prompt" class="nq-q-prompt">
         <RubyLabel text={payload.title} grade={ctx.grade} as="p" />
-        <button
-          type="button"
-          class="nq-btn nq-btn-speak"
-          aria-label={t('question.speak')}
-          onClick={() => ctx.speak(stripRuby(payload.title, 'kana'))}
-        >
-          🔊
-        </button>
+        <QuestionHeaderPortal slot="speech">
+          <button
+            type="button"
+            class="nq-btn nq-btn-speak"
+            aria-label={t('question.speak')}
+            onClick={() => ctx.speak(stripRuby(payload.title, 'kana'))}
+          >
+            🔊
+          </button>
+        </QuestionHeaderPortal>
       </div>
 
       {phase === 'predict' && (

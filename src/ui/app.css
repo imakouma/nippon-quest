@@ -461,7 +461,8 @@ body {
   border-bottom: 4px solid var(--nq-white);
   font-size: 24px;
 }
-.nq-bq-head:has(> :only-child:empty) {
+.nq-bq-head:not(:has(> :not(:empty))),
+.nq-bq-speech:empty {
   display: none;
 }
 .nq-bq-timer {
