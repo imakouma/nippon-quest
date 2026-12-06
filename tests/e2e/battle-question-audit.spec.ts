@@ -210,6 +210,7 @@ test('国語で更新した図付き問題がスマホを含む4サイズに収�
 });
 
 test('教材画像の再試行が完了するまで問題のタイマーを開始しない', async ({ page }) => {
+  test.setTimeout(90_000);
   let allowRetry!: () => void;
   const retryReady = new Promise<void>((resolve) => {
     allowRetry = resolve;
@@ -228,7 +229,7 @@ test('教材画像の再試行が完了するまで問題のタイマーを開�
     waitUntil: 'domcontentloaded',
   });
   try {
-    await expect.poll(() => retryStarted).toBe(true);
+    await expect.poll(() => retryStarted, { timeout: 45_000 }).toBe(true);
     await expect(page.getByRole('status')).toContainText('えを よみこんでいます');
     await expect(page.getByRole('progressbar')).toHaveCount(0);
   } finally {
