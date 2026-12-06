@@ -74,12 +74,14 @@ export function specialtyTreasureBonus(
   let rate = 0;
   let completedAreas = 0;
   const byArea = new Map<string, SpecialtyAreaProgress>();
+  const knownMotifs = new Set(gs.dex.motifs);
+  const knownItems = new Set(gs.dex.items);
 
   for (const area of areas.values()) {
     const specialties = specialtiesOf(area, items);
     if (!specialties.length) continue;
-    const areaFound = specialties.filter(({ item, motif }) =>
-      specialtyKnown(gs, area.id, motif.id, item.id),
+    const areaFound = specialties.filter(
+      ({ item, motif }) => knownMotifs.has(motifStamp(area.id, motif.id)) || knownItems.has(item.id),
     ).length;
     const areaRate = SPECIALTY_AREA_BONUS_RATE * (areaFound / specialties.length);
     const complete = areaFound === specialties.length;
