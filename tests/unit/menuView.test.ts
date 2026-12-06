@@ -63,6 +63,29 @@ describe('フィールドメニューの表示モデル', () => {
     expect(lookup.mock.calls.filter(([id]) => id === 'aomori-nebutan')).toHaveLength(0);
   });
 
+  it.each([
+    ['roadmap', 0],
+    ['monsters', 0],
+    ['specialties', 0],
+    ['bag', 1],
+    ['equip', 1],
+  ] as const)('メニューの%sで必要な回数だけ主人公の能力値を計算する', async (tab, count) => {
+    const c = await content();
+    const state = game();
+    const getStats = vi.fn(() => heroStats(state, c));
+    const view = buildMenuView({
+      content: c,
+      game: state,
+      tab,
+      getStats,
+      revealAll: false,
+      heroArt: () => 'hero',
+      monsterArt: () => 'monster',
+    });
+    expect(getStats).toHaveBeenCalledTimes(count);
+    if (count) expect(view.summary).toContain(String(heroStats(state, c).hp));
+  });
+
   it('最大HPを上げる仲間を離した後は現在HPを新しい上限に合わせる', async () => {
     const c = await content();
     const adjacent = game();
@@ -151,16 +174,7 @@ describe('フィールドメニューの表示モデル', () => {
       content: c,
       game: game(),
       tab: 'monsters',
-      stats: {
-        hp: 40,
-        mp: 10,
-        scienceAtk: 8,
-        humanitiesAtk: 8,
-        scienceDef: 6,
-        humanitiesDef: 6,
-        spd: 7,
-        wis: 5,
-      },
+      getStats: vi.fn(),
       revealAll: false,
       heroArt: () => 'hero',
       monsterArt: (monster) => `monster:${monster.id}`,
@@ -210,16 +224,7 @@ describe('フィールドメニューの表示モデル', () => {
       content: c,
       game: game(),
       tab: 'monsters',
-      stats: {
-        hp: 40,
-        mp: 10,
-        scienceAtk: 8,
-        humanitiesAtk: 8,
-        scienceDef: 6,
-        humanitiesDef: 6,
-        spd: 7,
-        wis: 5,
-      },
+      getStats: vi.fn(),
       revealAll: true,
       heroArt: () => 'hero',
       monsterArt,
@@ -252,16 +257,7 @@ describe('フィールドメニューの表示モデル', () => {
       content: c,
       game: gs,
       tab: 'specialties',
-      stats: {
-        hp: 40,
-        mp: 10,
-        scienceAtk: 8,
-        humanitiesAtk: 8,
-        scienceDef: 6,
-        humanitiesDef: 6,
-        spd: 7,
-        wis: 5,
-      },
+      getStats: vi.fn(),
       revealAll: false,
       heroArt: () => 'hero',
       monsterArt: (monster) => `monster:${monster.id}`,

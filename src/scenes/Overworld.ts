@@ -2795,7 +2795,7 @@ export class OverworldScene extends Phaser.Scene {
       content: c,
       game: gs,
       tab,
-      stats: bagItems.heroStats(gs, this.content()!),
+      getStats: () => bagItems.heroStats(gs, c),
       revealAll: this.devAll(),
       bank: this.registry.get('bank') as QuestionBank | undefined,
       heroArt: (look) => this.heroFrameUrl(look),
