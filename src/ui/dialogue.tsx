@@ -15,6 +15,7 @@ import { useModalFocus } from './useModalFocus';
 export interface DialogueLine {
   speaker?: string;
   face?: string;
+  illustration?: string;
   text: string;
 }
 
@@ -113,6 +114,18 @@ export function DialogueOverlay({ lines, choices, onComplete }: DialogueProps) {
       tabindex={-1}
       onClick={advance}
     >
+      {line.illustration && (
+        <img
+          key={line.illustration}
+          class="nq-dlg-illustration"
+          src={line.illustration}
+          alt=""
+          draggable={false}
+          onError={(event) => {
+            event.currentTarget.hidden = true;
+          }}
+        />
+      )}
       {asking && choices && (
         <div
           class="nq-win nq-dlg-choices"

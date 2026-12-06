@@ -22,6 +22,7 @@ import { UNNAMED_HERO } from '../../core/state/newGame';
 import type { DialogueLine } from '../../ui/dialogue';
 import type { CutsceneKind } from '../../ui/cutscene/CutsceneOverlay';
 import { StoryCompanionChoice } from '../../ui/field/StoryCompanionChoice';
+import { aomoriPlazaPartnerArt } from './aomoriPlazaArt';
 import { HeroIdentitySetup, type HeroIdentity } from '../../ui/title/HeroIdentitySetup';
 import { t } from '../../ui/i18n';
 import { playSfx } from '../../ui/sfx';
@@ -420,7 +421,15 @@ export async function runCompanionRite(options: CompanionRiteOptions): Promise<v
       afterOverlay();
       resolve(id);
     };
-    render(h(StoryCompanionChoice, { options: choices, onChoose: done, onCancel: () => done(null) }), root);
+    render(
+      h(StoryCompanionChoice, {
+        options: choices,
+        reunion: options.aomoriPlaza,
+        onChoose: done,
+        onCancel: () => done(null),
+      }),
+      root,
+    );
   });
   if (!monsterId) {
     if (!options.aomoriPlaza)
@@ -440,7 +449,7 @@ export async function runCompanionRite(options: CompanionRiteOptions): Promise<v
   playSfx('recruit');
   await talk(
     options.aomoriPlaza
-      ? [{ text: t('field.aomoriRoute.joined', { name }) }]
+      ? [{ text: t('field.aomoriRoute.joined', { name }), illustration: aomoriPlazaPartnerArt(monsterId) }]
       : companionJoinedLines(monsterId, name),
   );
 }
