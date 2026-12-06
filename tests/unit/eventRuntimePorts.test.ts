@@ -21,7 +21,7 @@ function harness() {
     start: vi.fn(async () => true),
     startInFlow: vi.fn(async () => ({ outcome: 'victory' as const, goldLost: 0 })),
     resumeResult: vi.fn(async () => true),
-    finish: vi.fn(async () => undefined),
+    finish: vi.fn(async () => true),
     cancel: vi.fn(),
   };
   const transitions: MapTransitionPorts = {
