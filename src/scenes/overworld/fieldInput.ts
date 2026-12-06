@@ -23,12 +23,16 @@ export class FieldInputController {
     const keyboard = scene.input.keyboard;
     if (keyboard) {
       // Space はフォーカスした HTML ボタンの既定動作にも使うので、捕捉しない。
-      this.cursors = keyboard.addKeys({
-        up: 'UP',
-        down: 'DOWN',
-        left: 'LEFT',
-        right: 'RIGHT',
-      }) as typeof this.cursors;
+      // 矢印キーは音量などの HTML スライダーでも使う。
+      this.cursors = keyboard.addKeys(
+        {
+          up: 'UP',
+          down: 'DOWN',
+          left: 'LEFT',
+          right: 'RIGHT',
+        },
+        false,
+      ) as typeof this.cursors;
       this.wasd = keyboard.addKeys('W,A,S,D') as Record<'W' | 'A' | 'S' | 'D', Phaser.Input.Keyboard.Key>;
       for (const event of ['keydown-SPACE', 'keydown-ENTER', 'keydown-Z'])
         keyboard.on(event, (key: KeyboardEvent) => {

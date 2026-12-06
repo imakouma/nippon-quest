@@ -48,7 +48,12 @@ test('カードで変更した音量と移動操作の設定が保存される',
       .first()
       .click();
   await openCard('おと');
-  await settings.getByRole('slider', { name: /BGM/ }).fill('0.3');
+  const bgm = settings.getByRole('slider', { name: /BGM/ });
+  await bgm.fill('0.3');
+  await bgm.press('ArrowRight');
+  await expect(bgm).toHaveValue('0.35');
+  await bgm.press('ArrowLeft');
+  await expect(bgm).toHaveValue('0.3');
   await settings.getByRole('slider', { name: /こうかおん/ }).fill('0.4');
   await back();
   await openCard('そうさ');
