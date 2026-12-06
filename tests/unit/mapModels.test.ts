@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createNewGame } from '../../src/core/state/newGame';
 import { normalizeUnavailableDeveloperTravel } from '../../src/core/progression/developerTravel';
 import { midBossFlag } from '../../src/core/progression/route';
@@ -180,6 +180,25 @@ describe('地図表示モデル', () => {
     expect(moved.hero).not.toEqual(first.hero);
     const revealed = regionMiniMapView({ ...input, revealAll: true })!;
     expect(revealed.detail?.tiles).not.toBe(first.detail?.tiles);
+  });
+
+  it('同じ地方の県境は一度だけ走査し、別の地図では範囲を更新する', () => {
+    const data = JSON.parse(
+      readFileSync(new URL('../../public/worldmap.json', import.meta.url), 'utf8'),
+    ) as WorldMapData;
+    const tohoku = data.regions.find(({ id }) => id === 'tohoku')!;
+    const scan = vi.spyOn(tohoku.rows, 'forEach');
+    const input = { data, areaId: 'aomori', base: null, heroOnBase: null };
+    const aomori = regionMiniMapView({ ...input, fallbackAt: () => [0.2, 0.2] })!;
+    const moved = regionMiniMapView({ ...input, fallbackAt: () => [0.8, 0.8] })!;
+    const iwate = regionMiniMapView({ ...input, areaId: 'iwate' })!;
+    expect(aomori.focus).toEqual(moved.focus);
+    expect(aomori.hero).not.toEqual(moved.hero);
+    expect(aomori.focus).not.toEqual(iwate.focus);
+    expect(scan).toHaveBeenCalledTimes(1);
+
+    const changed = { regions: [{ ...tohoku, rows: ['.a', 'aa'] }] };
+    expect(regionMiniMapView({ ...input, data: changed })?.focus).toEqual([0, 0, 1, 1]);
   });
 
   it('全国地図に島の進行と県のロック状態を出す', async () => {
