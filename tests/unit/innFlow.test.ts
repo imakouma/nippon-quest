@@ -73,7 +73,7 @@ describe('宿屋の宿泊フロー', () => {
 
 vi.mock('../../src/ui/i18n', () => ({ t: (key: string) => key }));
 
-it('無料クイズに不正解だった会話では有料宿泊かキャンセルを選ぶ', async () => {
+it.each([false, null])('無料クイズが成立しない場合（%s）は有料宿泊かキャンセルを選ぶ', async (result) => {
   const game = createNewGame({ name: 'ハル', grade: 1 });
   const bank = new QuestionBank();
   const menus: string[][] = [];
@@ -88,7 +88,7 @@ it('無料クイズに不正解だった会話では有料宿泊かキャンセ�
       },
       talk: async () => {},
       reviewMistakes: async () => 0,
-      quizChallenge: async () => false,
+      quizChallenge: async () => result,
       stay,
       restScene: async () => {},
     },
