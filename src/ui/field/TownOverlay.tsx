@@ -97,6 +97,10 @@ export function TownOverlay({
   live.current = { pick, act, onClose, sel, n: rows.length };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.repeat && ['Enter', ' ', 'z', 'Z'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
       const inControl =
         e.target instanceof HTMLElement &&
         e.target.closest('button, input, select, textarea, [contenteditable="true"]');
