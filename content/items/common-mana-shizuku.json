@@ -1,0 +1,10 @@
+{
+  "$schema": "../../schemas/items.schema.json",
+  "blurb": "あまい マナの しずく。のむと MPが 10 かいふくする。",
+  "iconKey": "item.common-mana-shizuku",
+  "id": "common-mana-shizuku",
+  "kind": "consumable",
+  "name": "マナのしずく",
+  "price": 10,
+  "use": { "mp": 10 }
+}

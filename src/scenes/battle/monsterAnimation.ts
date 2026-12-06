@@ -4,6 +4,14 @@ import { monsterAnimationSpec } from '../../rendering/monsterAnimation';
 
 type BattleImage = Phaser.GameObjects.Image;
 
+/** たおれた仲間モンスターの透明度。半透明ではなく 0（完全に見えない）にする。 */
+export const FAINTED_MONSTER_ALPHA = 0;
+
+/** 仲間モンスターの表示透明度：生きていれば 1、たおれていれば完全に見えない。 */
+export function monsterHpAlpha(hp: number): number {
+  return hp > 0 ? 1 : FAINTED_MONSTER_ALPHA;
+}
+
 export function preloadMonsterAnimation(scene: Phaser.Scene, id: string): void {
   const spec = monsterAnimationSpec(id);
   const url = spec && existingAssetUrl(spec.path);
@@ -14,16 +22,21 @@ export function preloadMonsterAnimation(scene: Phaser.Scene, id: string): void {
     });
 }
 
-/** Imageと同じ描画面を持つSpriteへ、制作済みのキャラだけ切り替える。 */
+/** Imageと同じ描画面を持つSpriteへ、制作済みのキャラだけ切り替える。hp を渡すと その HP の見た目（たおれた仲間は見えない）で作る。 */
 export function createMonsterSprite(
   scene: Phaser.Scene,
   id: string,
   x: number,
   y: number,
   fallbackKey: string,
+  hp?: number,
 ): BattleImage {
   const spec = monsterAnimationSpec(id);
-  if (!spec || !scene.textures.exists(spec.key)) return scene.add.image(x, y, fallbackKey);
+  if (!spec || !scene.textures.exists(spec.key)) {
+    const image = scene.add.image(x, y, fallbackKey);
+    if (hp !== undefined) image.setAlpha(monsterHpAlpha(hp));
+    return image;
+  }
   const idle = `${spec.key}.idle`;
   const attack = `${spec.key}.attack`;
   if (!scene.anims.exists(idle)) {
@@ -47,6 +60,7 @@ export function createMonsterSprite(
     if (animation.key === attack && sprite.active && sprite.alpha > 0.35) sprite.play(idle);
   });
   sprite.play(idle);
+  if (hp !== undefined) sprite.setAlpha(monsterHpAlpha(hp));
   return sprite;
 }
 

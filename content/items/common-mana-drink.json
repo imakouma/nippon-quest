@@ -1,0 +1,10 @@
+{
+  "$schema": "../../schemas/items.schema.json",
+  "blurb": "シュワシュワ はじける のみもの。のむと MPが 40 かいふくする。",
+  "iconKey": "item.common-mana-drink",
+  "id": "common-mana-drink",
+  "kind": "consumable",
+  "name": "マナドリンク",
+  "price": 40,
+  "use": { "mp": 40 }
+}

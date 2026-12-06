@@ -1,3 +1,4 @@
+import { FAINTED_MONSTER_ALPHA } from './monsterAnimation';
 import { isMusubiDama } from '../../shared/musubiDama';
 import type Phaser from 'phaser';
 import type { Element, Monster, Skill } from '../../core/content/schemas';
@@ -356,7 +357,7 @@ export class BattleEventAnimator {
           sprite.setTint(0x6b6f80);
           await p.sprites.tween({
             targets: sprite,
-            alpha: isHero ? 0.7 : 0.3,
+            alpha: isHero ? 0.7 : FAINTED_MONSTER_ALPHA,
             y: sprite.y + 2 * S,
             duration: 320,
           });
