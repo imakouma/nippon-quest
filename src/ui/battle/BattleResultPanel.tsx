@@ -157,11 +157,7 @@ export function BattleResultPanel({ r, cursor, store }: { r: ResultView; cursor:
                 }
               />
             </dt>
-            <dd class="nq-result-need">
-              {r.levelXpNeeded === undefined
-                ? t('battle.levelCapReached')
-                : t('battle.nextLevel', { n: r.needNext })}
-            </dd>
+            {r.levelXpNeeded === undefined && <dd class="nq-result-need">{t('battle.levelCapReached')}</dd>}
             {r.leveledUp && (
               <dd class="nq-result-levelup">
                 <PixelIcon name="star" scale={3} />
