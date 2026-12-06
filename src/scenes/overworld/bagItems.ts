@@ -228,7 +228,11 @@ export function equippedBagThings(gs: GameState, content: ContentIndex): BagThin
   });
 }
 
-export function storedBagThings(gs: GameState, content: ContentIndex): BagThing[] {
+export function storedBagThings(
+  gs: GameState,
+  content: ContentIndex,
+  max?: { hp: number; mp: number },
+): BagThing[] {
   const rank = (item: Item) => (EQUIP_SLOTS as readonly string[]).indexOf(item.kind);
   const rows = Object.entries(gs.inventory).flatMap(([id, count]): { item: Item; count: number }[] => {
     const item = content.items.get(id);
@@ -256,6 +260,7 @@ export function storedBagThings(gs: GameState, content: ContentIndex): BagThing[
         effects: itemUseEffectLines(item).map((label) => ({ label })),
         blurb: item.blurb,
         action: item.kind === 'consumable' && !!item.use ? 'pack' : undefined,
+        ...(max ? { usable: canUse(gs, item, max) } : {}),
       },
     ];
   });
@@ -282,10 +287,7 @@ export function usableStoredBagThings(
   content: ContentIndex,
   max: { hp: number; mp: number },
 ): BagThing[] {
-  return storedBagThings(game, content).map((thing) => {
-    const item = thing.kind === 'item' ? content.items.get(thing.key.slice('item:'.length)) : undefined;
-    return item ? { ...thing, usable: canUse(game, item, max) } : thing;
-  });
+  return storedBagThings(game, content, max);
 }
 
 export function useBagItem(
