@@ -1642,19 +1642,19 @@ export class BattleScene extends Phaser.Scene {
         this.syncGame(),
         this.content,
         itemIconUrl,
-        monsterMenuArtUrl(this.enemyDef),
         forceRecruitOffer,
       );
       this.hud.set({
         menu: 'none',
         message: null,
         cursor: 0,
-        result: { ...result, recruitName: undefined, recruitArt: undefined },
+        result: { ...result, recruitName: undefined },
       });
       await this.waitFor((x) => x.t === 'resultClose');
       if (result.recruitName && savedRecruitDecision === undefined) {
         playSfx('discover');
-        this.hud.set({ cursor: 0, result: { ...result, recruitPhase: true } });
+        const recruitArt = monsterMenuArtUrl(this.enemyDef);
+        this.hud.set({ cursor: 0, result: { ...result, recruitArt, recruitPhase: true } });
         const a = await this.waitFor((x) => x.t === 'recruitAnswer');
         summary.recruitAccepted = a.t === 'recruitAnswer' && a.yes;
         await this.checkpoint({
