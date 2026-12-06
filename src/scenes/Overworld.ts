@@ -51,7 +51,7 @@ import { h, render, type ComponentChild } from 'preact';
 import type { ContentIndex } from '../core/content/loader';
 import type { Area, AreaEvent, Item, Monster, Motif, Region } from '../core/content/schemas';
 import { makeMonster } from '../core/battle/factory';
-import { encounterLevel, enemyScalingLevel, partyFromGameState } from '../core/battle/setup';
+import { encounterLevel, enemyScalingLevel, heroFromGameState } from '../core/battle/setup';
 import { zoneForMap } from '../core/encounter/contentAdapter';
 import {
   beginEncounterCooldown,
@@ -2136,7 +2136,7 @@ export class OverworldScene extends Phaser.Scene {
     return commitInnStay({
       getGame: () => this.gs(),
       setGame: (state) => this.setGame(state),
-      max: (game) => partyFromGameState(game, c).hero.stats,
+      max: (game) => heroFromGameState(game, c).stats,
       inn: { map: this.mapKey, x: x * TILE + 8, y: y * TILE + 8 },
       reviewed,
       ...(price === undefined ? {} : { price }),
@@ -2973,7 +2973,7 @@ export class OverworldScene extends Phaser.Scene {
         const sk = c.skills.get(id);
         return sk ? [{ name: sk.name, gauge: sk.gauge, scan: sk.effect === 'scan' }] : [];
       });
-    const heroC = partyFromGameState(gs, c).hero;
+    const heroC = heroFromGameState(gs, c);
     const heroGrowth = bagItems.heroLevelCapBagThing(gs, level, c, [
       ...gs.progress.titles.map((title) => t('field.bagOwnedTitle', { title })),
       ...adjacencyBonus(gs, ctx, gs.player.baseStats).labels.map(adjacencyBonusText),

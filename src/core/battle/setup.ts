@@ -30,11 +30,12 @@ export {
   type EncounterZone,
 } from '../encounter/contentAdapter';
 
-export function partyFromGameState(
+export function heroFromGameState(
   gs: GameState,
   c: Pick<ContentIndex, 'areas' | 'items' | 'sets' | 'monsters' | 'xp' | 'settings' | 'skills'>,
-): Party {
+): Party['hero'] {
   const p = gs.player;
+  const equipment = activeEquipment(gs);
   const hero = makeHero(
     {
       name: p.name,
@@ -42,14 +43,13 @@ export function partyFromGameState(
       baseStats: p.baseStats,
       growth: c.settings.heroGrowth,
       skills: p.skills,
-      equipment: activeEquipment(gs),
+      equipment,
       bonusWis: p.bonusWis,
       post100GrowthRate: c.settings.levelCaps.heroPost100GrowthRate,
     },
     c.items,
     c.sets,
   );
-  const equipment = activeEquipment(gs);
   const granted = Object.values(equipment).flatMap((id) =>
     id ? (c.items.get(id)?.grantsSkill ? [c.items.get(id)!.grantsSkill!] : []) : [],
   );
@@ -70,6 +70,14 @@ export function partyFromGameState(
   hero.hp = Math.max(1, Math.min(hero.stats.hp, p.hp));
   hero.mp = Math.max(0, Math.min(hero.stats.mp, p.mp));
   hero.skillMp = { ...p.skillMp };
+  return hero;
+}
+
+export function partyFromGameState(
+  gs: GameState,
+  c: Pick<ContentIndex, 'areas' | 'items' | 'sets' | 'monsters' | 'xp' | 'settings' | 'skills'>,
+): Party {
+  const hero = heroFromGameState(gs, c);
 
   // バトルに出るのは バッグに 入れた 仲間だけ（何体でも）。あずけている 仲間は 入れかえにも出ない
   const owned = battleRosterUids(gs)
