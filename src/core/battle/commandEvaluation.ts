@@ -1,4 +1,4 @@
-import { hasSpentSkillMp, remainingSkillMp } from './skillMp';
+import { hasSpentSkillMp, remainingSkillMp, skillMpLimit } from './skillMp';
 import { aimedBossAttack } from './bossTargeting';
 import type { Item, Monster, Settings, Skill, Subject } from '../content/schemas';
 import { canUseMusubiDama } from './musubiDama';
@@ -121,13 +121,19 @@ export function weakestAlly(state: BattleState): BattleCommandTarget {
   return { side: 'ally', combatantId: state.ally.hero.id };
 }
 
+function needsBattleMp(state: BattleState, target: Combatant): boolean {
+  if (target.mp < target.stats.mp) return true;
+  // 主人公の旧方式では、編成外にも教科ゲージ技が自動で加わる。
+  if (target === state.ally.hero && !target.skillLoadoutActive) return hasSpentSkillMp(target.skillMp);
+  return target.skills.some((id) => remainingSkillMp(target.skillMp, id) < skillMpLimit(id));
+}
+
 function battleItemTarget(state: BattleState, item: Item): BattleCommandTarget {
   const hero = state.ally.hero;
   if (item.use?.mp && !item.use.heal) {
-    if (hasSpentSkillMp(hero.skillMp) || hero.mp < hero.stats.mp)
-      return { side: 'ally', combatantId: hero.id };
+    if (needsBattleMp(state, hero)) return { side: 'ally', combatantId: hero.id };
     const front = frontAlly(state);
-    if (front !== hero && (hasSpentSkillMp(front.skillMp) || front.mp < front.stats.mp))
+    if (front !== hero && needsBattleMp(state, front))
       return { side: 'ally', combatantId: front.id, monsterIndex: state.ally.activeMonsterIndex };
   }
   if (item.use?.heal && hero.hp < hero.stats.hp && aimedBossAttack(state)) {
@@ -140,10 +146,7 @@ export function canUseBattleItem(state: BattleState, item: Item): boolean {
   if (item.kind !== 'consumable' || !item.use) return false;
   if (item.use.recruit) return true;
   const target = combatantForTarget(state, battleItemTarget(state, item));
-  return (
-    (!!item.use.heal && target.hp < target.stats.hp) ||
-    (!!item.use.mp && (target.mp < target.stats.mp || hasSpentSkillMp(target.skillMp)))
-  );
+  return (!!item.use.heal && target.hp < target.stats.hp) || (!!item.use.mp && needsBattleMp(state, target));
 }
 
 export function battleSkills(

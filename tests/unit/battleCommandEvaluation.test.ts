@@ -408,6 +408,28 @@ it('技のMPを使用者ごとに1ずつ消費し、0なら行動せず拒否す
   expect(second.state.turn).toBe(first.state.turn);
 });
 
+it('戦闘で使えない技のMP残量より、オトモの編成中の技を優先して回復する', async () => {
+  const state = await setup();
+  const hero = state.ally.hero;
+  const companion = state.ally.monsters[0]!;
+  hero.skills = ['sk-kuku-rush'];
+  hero.skillLoadoutActive = true;
+  hero.skillMp = { 'sk-tashizan-giri': 0 };
+  state.ally.items['common-mana-shizuku'] = 1;
+  const command = { kind: 'item', itemId: 'common-mana-shizuku' } as const;
+
+  expect(evaluateBattleCommand(state, command, D, context()).reason).toBe('item-no-effect');
+
+  companion.skillMp = { 'sk-hinoko': 0 };
+  const result = act(state, command, D, context());
+  expect(result.evaluation.resolvedTargets).toEqual([
+    { side: 'ally', combatantId: companion.id, monsterIndex: 0 },
+  ]);
+  expect(result.state.ally.hero.skillMp?.['sk-tashizan-giri']).toBe(0);
+  expect(result.state.ally.monsters[0]?.skillMp?.['sk-hinoko']).toBeGreaterThan(0);
+  expect(result.state.ally.items['common-mana-shizuku']).toBe(0);
+});
+
 it('全ての技のMPがなくても基本攻撃で戦闘を続けられる', async () => {
   const state = await setup(false);
   state.ally.hero.skills = ['sk-tashizan-giri'];
