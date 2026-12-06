@@ -224,7 +224,9 @@ test('教材画像の再試行が完了するまで問題のタイマーを開�
     await retryReady;
     await route.continue();
   });
-  await page.goto('/battle-question-audit.html?q=legacy.sansu.g1.math-1-9.3e2f1449e1d8');
+  await page.goto('/battle-question-audit.html?q=legacy.sansu.g1.math-1-9.3e2f1449e1d8', {
+    waitUntil: 'domcontentloaded',
+  });
   try {
     await expect.poll(() => retryStarted).toBe(true);
     await expect(page.getByRole('status')).toContainText('えを よみこんでいます');

@@ -27,7 +27,7 @@ const speak = createSpeaker();
 const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 const waitForContent = async (host: HTMLElement) => {
   // 教材を非同期で読み込むレンダラーも、解答待ちのmount Promiseとは別に描画を待つ。
-  const deadline = performance.now() + 10_000;
+  const deadline = performance.now() + 15_000;
   while (!host.querySelector('.nq-q') && performance.now() < deadline) await nextFrame();
   await Promise.all(
     [...host.querySelectorAll('img')].map(
