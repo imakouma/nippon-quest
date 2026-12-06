@@ -646,11 +646,11 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private itemOptions(): ItemOption[] {
-    return buildItemOptions(this.state, this.content, this.commandEvaluationContext());
+    return buildItemOptions(this.state, this.content);
   }
 
   private swapOptions(): SwapOption[] {
-    return buildSwapOptions(this.state, this.deps, this.commandEvaluationContext());
+    return buildSwapOptions(this.state, this.deps);
   }
 
   /** 必殺技の一覧（主人公・オトモの わざ・教科の 固有スキル）。教科ゲージが たりない 必殺技は 打てない */
