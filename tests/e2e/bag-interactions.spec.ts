@@ -239,6 +239,14 @@ test('どうぐが増えても詳細と操作を保ち、クリック追加・�
   await page.keyboard.press('ArrowLeft');
   await expect(tiles.last()).toBeFocused();
   await expect(tiles.last()).toHaveAttribute('aria-pressed', 'true');
+  const filters = bag.locator('.nq-bag-filters');
+  await filters.getByRole('button', { name: 'なかま' }).click();
+  await expect(tiles).toHaveCount(2);
+  await tiles.first().click();
+  await page.keyboard.press('ArrowRight');
+  await expect(tiles.last()).toBeFocused();
+  await expect(tiles.last()).toHaveAttribute('aria-pressed', 'true');
+  await filters.getByRole('button', { name: 'ぜんぶ' }).click();
   await expect(apple).toHaveAccessibleName('りんご');
   await expect(bag.locator('.nq-bag-reserve-name')).toHaveCount(0);
   await apple.click();

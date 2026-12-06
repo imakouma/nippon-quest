@@ -50,7 +50,14 @@ export function BagOverlay({
   const [filter, setFilter] = useState('all');
   const [dragKey, setDragKey] = useState<string | null>(null);
   const category = (x: BagThing) => (x.kind === 'item' ? (x.action === 'pack' ? 'tool' : 'storage') : x.kind);
-  const shown = outside.filter((x) => filter === 'all' || category(x) === filter);
+  const firstReserveIndex = 1 + inBag.length;
+  const shown: BagThing[] = [];
+  const reserveIndexes: number[] = [];
+  outside.forEach((thing, index) => {
+    if (filter !== 'all' && category(thing) !== filter) return;
+    shown.push(thing);
+    reserveIndexes.push(firstReserveIndex + index);
+  });
   const sig = order.map((x) => x.key).join(',');
   useEffect(() => setSel(indexOf(focusKey)), [focusKey, sig]);
   useEffect(() => setShowMessage(true), [message, focusKey, sig]);
@@ -119,9 +126,10 @@ export function BagOverlay({
     onEvolve(m.key);
   };
 
-  const visibleKeys = new Set([hero, ...inBag, ...shown].map((x) => x.key));
-  const visibleIndexes = order.flatMap((x, i) => (visibleKeys.has(x.key) ? [i] : []));
-  const reserveIndexes = shown.map((x) => indexOf(x.key));
+  const visibleIndexes = [
+    ...Array.from({ length: firstReserveIndex }, (_, index) => index),
+    ...reserveIndexes,
+  ];
   const orderKeys = order.map((x) => x.key);
   const live = useRef({ pick, toggle, onClose, sel, visibleIndexes, reserveIndexes, orderKeys });
   live.current = { pick, toggle, onClose, sel, visibleIndexes, reserveIndexes, orderKeys };
