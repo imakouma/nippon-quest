@@ -34,11 +34,12 @@ export function CutsceneOverlay({
 }: CutsceneOverlayProps) {
   const [index, setIndex] = useState(0);
   const [auto, setAuto] = useState(true);
+  const [failedIllustration, setFailedIllustration] = useState<string>();
   const cutsceneRef = useRef<HTMLElement>(null);
   const doneRef = useRef(false);
   const line = lines[Math.min(index, lines.length - 1)];
   const lineText = line?.text ?? '';
-  const illustration = illustrations?.[index];
+  const illustration = line?.illustration ?? illustrations?.[index];
   const tw = useTypewriter(line ? index : null, lineText);
   const isLast = index >= lines.length - 1;
   const showBegin = !!completionLabel && isLast && tw.done;
@@ -121,11 +122,12 @@ export function CutsceneOverlay({
       data-cutscene-kind={kind}
       data-scene-index={index}
     >
-      {illustration ? (
+      {illustration && illustration !== failedIllustration ? (
         <img
           key={illustration}
           class="nq-cutscene-illustration"
           src={illustration}
+          onError={() => setFailedIllustration(illustration)}
           alt=""
           draggable={false}
         />

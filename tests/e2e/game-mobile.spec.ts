@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { seedFirstSaveSlot } from './newGame';
 import { createNewGame } from '../../src/core/state/newGame';
+import { chooseStoryCompanion } from '../../src/core/progression/storyCompanion';
 import questions from '../../content/subject-roadmap-questions.json' with { type: 'json' };
 
 async function openKokugoAtlas(page: Page, state: ReturnType<typeof createNewGame>) {
@@ -861,14 +862,14 @@ test('三内丸山の救援戦でコダマルが必ず助け、カグラビが�
 });
 
 test('青森のねぶた広場で最後の祭りを見届ける', async ({ page }, info) => {
-  test.setTimeout(150_000);
+  test.setTimeout(240_000);
   const screen = page.viewportSize()!;
   await page.setViewportSize({ width: screen.height, height: screen.width });
   await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
     times: 1,
   });
   await page.goto('/');
-  const state = createNewGame({ name: 'ハル', grade: 1 });
+  const state = chooseStoryCompanion(createNewGame({ name: 'ハル', grade: 1 }), 'iwate-kodamaru');
   state.progress.counters['story.prologue'] = 1;
   state.progress.counters['story.hero-identity'] = 1;
   state.progress.counters['story.aomori.first-wild'] = 2;
@@ -892,10 +893,23 @@ test('青森のねぶた広場で最後の祭りを見届ける', async ({ page 
   await expect(canvas).toHaveAttribute('data-player-tile', '25,32');
   await page.locator('.nq-context-action').tap({ timeout: 15_000 });
   const dialogue = page.getByRole('dialog', { name: 'かいわ' });
-  await expect(dialogue).toContainText(/ねぶた/);
+  const illustration = dialogue.locator('.nq-dlg-illustration');
+  await expect(illustration).toBeVisible();
+  if ((await dialogue.locator('.nq-dlg-text').getAttribute('aria-live')) === 'off') await dialogue.tap();
+  await expect(dialogue).toContainText(/たいこがなったら/);
+  await expect(illustration).toHaveAttribute('src', /184-kodamaru\.webp$/);
   await page.screenshot({ path: info.outputPath('aomori-nebuta-ending-landscape.png') });
-  for (let step = 0; step < 30 && (await dialogue.isVisible()); step++) await dialogue.tap();
+  const scenes = new Set<string>();
+  for (let step = 0; step < 40 && (await dialogue.isVisible()); step++) {
+    if (await illustration.isVisible()) scenes.add((await illustration.getAttribute('src')) ?? '');
+    await dialogue.tap();
+  }
   await expect(dialogue).toBeHidden();
+  expect([...scenes].map((src) => src.split('/').at(-1))).toEqual([
+    '184-kodamaru.webp',
+    '89-kodamaru.webp',
+    '90-kodamaru.webp',
+  ]);
 });
 
 test('広場でカグラビを相棒に選ぶと、イズミコを連れたリクがすぐ挑む', async ({ page }) => {

@@ -35,4 +35,3 @@
 - 問題JSONの編集元は content/questions/。content/manifest.json、assets/catalog.json、schemas/ は生成物。生成処理は [package.json](../package.json) の gen:manifest と gen:schemas を参照する。
 - ゲストのセーブは端末にある。Googleログインによるアカウント同期は任意で、実際の利用にはAPI・DB・認証設定と検証が必要。プレイヤーのセーブ、制作時の資料バックアップ、Git履歴を区別する。
 - 新しい資料を追加・移動したときは該当行を更新する。
-

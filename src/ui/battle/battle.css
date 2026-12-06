@@ -838,7 +838,9 @@
   text-align: right;
 }
 .nq-result-xpbar {
+  grid-column: 1 / -1;
   display: flex;
+  justify-content: space-between;
   align-items: center;
   gap: 12px;
   min-width: 0;
@@ -848,6 +850,7 @@
   white-space: nowrap;
 }
 .nq-result-xpbar .nq-bar {
+  flex: 0 1 36%;
   min-width: max-content;
   height: 20px;
 }
@@ -903,6 +906,7 @@
   transition: width 1.2s steps(20);
 }
 .nq-result-need {
+  grid-column: 1 / -1;
   font-size: 16px;
   color: var(--nq-cloud);
   white-space: nowrap;

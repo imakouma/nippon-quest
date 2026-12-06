@@ -1,3 +1,4 @@
+import { aomoriTownPaper, hasSeenAomoriTownPaper, recordAomoriTownPaper } from './overworld/aomoriPaper';
 import { aomoriKagurabiPhase } from '../core/progression/aomoriKagurabi';
 import {
   aomoriChapterAfter,
@@ -1240,7 +1241,12 @@ export class OverworldScene extends Phaser.Scene {
     if (departure) {
       this.setGame(departure.game);
       this.fieldPartner.clearStory();
-      void this.fieldFlow.run('aomori-departure', () => this.talk([{ text: t(departure.key) }]));
+      void this.fieldFlow.run('aomori-departure', async () => {
+        const showTown = id === 'sannai' && !hasSeenAomoriTownPaper(departure.game);
+        await this.talk([...(showTown ? aomoriTownPaper() : []), { text: t(departure.key) }]);
+        const current = this.gs();
+        if (showTown && current) this.setGame(recordAomoriTownPaper(current));
+      });
     }
     this.renderHud();
     const def = this.regionDef(id);
@@ -1664,7 +1670,7 @@ export class OverworldScene extends Phaser.Scene {
     playSfx('victory');
     if (closing) {
       await this.talk([
-        ...aomoriFinalBattleLines(),
+        ...aomoriFinalBattleLines(gs),
         { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.bossReturn') },
       ]);
       return;
@@ -1707,10 +1713,11 @@ export class OverworldScene extends Phaser.Scene {
       talk: this.talk.bind(this),
       chooseCompanion: () => this.chooseStoryCompanion(true),
       companionName: (id: string) => this.content()?.monsters.get(id)?.name ?? id,
-      nickname: (_uid: string, id: string) =>
+      nickname: (_uid: string, id: string, illustration: string) =>
         aomoriNickname(
           this.root('travel'),
           this.content()?.monsters.get(id)?.name ?? t('field.aomoriRoute.newAlly'),
+          illustration,
         ),
       startRival: (data: BattleSceneData) => this.startBattle(data, { type: 'aomori-rival' }),
       refresh: () => {

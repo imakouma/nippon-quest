@@ -10,6 +10,30 @@ test('タイトル画面で問題バンクを先読みしない', async ({ page 
   expect(requests.filter((path) => /questions-(?:g\d-)?bundle\.json$/.test(path))).toEqual([]);
 });
 
+test('開始確定後の暗転中に選んだ学年の問題を一度だけ取得する', async ({ page }) => {
+  await page.goto('/?resetSaves=1');
+  await page.getByRole('menuitem', { name: /はじめから/ }).click();
+  await page.getByRole('button', { name: /スロット 1/ }).click();
+  await page.evaluate(() => {
+    const game = (window as unknown as { __nq: Phaser.Game }).__nq;
+    game.events.once('title:start', () => performance.mark('test:title-start'));
+  });
+
+  await page.getByRole('button', { name: 'はじめる' }).click();
+  await expect(page.getByRole('dialog', { name: 'ものがたりの シーン' })).toBeVisible({
+    timeout: 30_000,
+  });
+  const timing = await page.evaluate(() => ({
+    starts: performance
+      .getEntriesByType('resource')
+      .filter((entry) => entry.name.endsWith('/questions-g1-bundle.json'))
+      .map((entry) => entry.startTime),
+    transitionEnd: performance.getEntriesByName('test:title-start')[0]?.startTime ?? 0,
+  }));
+  expect(timing.starts).toHaveLength(1);
+  expect(timing.starts[0]).toBeLessThan(timing.transitionEnd);
+});
+
 for (const failPrefetch of [false, true]) {
   test(`新規開始は青森マップの先読みを${failPrefetch ? '失敗時に再取得する' : '再利用する'}`, async ({
     page,

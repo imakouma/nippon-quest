@@ -1,3 +1,5 @@
+import { aomoriKagurabiPhase } from '../../core/progression/aomoriKagurabi';
+import { aomoriPaper, aomoriTownPaper, hasSeenAomoriTownPaper, recordAomoriTownPaper } from './aomoriPaper';
 import { h, render } from 'preact';
 import type { ContentIndex } from '../../core/content/loader';
 import {
@@ -134,10 +136,10 @@ export async function runPendingBattleTutorial(options: PendingBattleTutorialOpt
   if (!shouldShowBattleTutorial(options.mapKey, options.game)) return false;
   await options.talk(
     isAomoriFirstWildPending(options.game)
-      ? [
+      ? aomoriPaper(1, [
           { speaker: t('field.prologueFairy'), text: t('field.aomoriOpening.grass') },
           { speaker: t('field.prologueFairy'), text: t('field.aomoriOpening.skill') },
-        ]
+        ])
       : battleTutorialLines(),
   );
   options.save(completeBattleTutorial(options.getGame()));
@@ -185,6 +187,15 @@ export async function runOpeningSequence(options: OpeningSequenceOptions): Promi
         }),
       );
     }
+  }
+  const townGame = options.getGame();
+  if (
+    options.mapKey === 'aomori-town' &&
+    aomoriKagurabiPhase(townGame) === 'following' &&
+    !hasSeenAomoriTownPaper(townGame)
+  ) {
+    await options.talk(aomoriTownPaper());
+    options.setGame(recordAomoriTownPaper(options.getGame()));
   }
   await runPendingBattleTutorial({
     mapKey: options.mapKey,
