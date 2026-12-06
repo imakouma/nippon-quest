@@ -21,8 +21,12 @@ export function useTypewriter(key: string | number | null, text: string) {
   useEffect(() => {
     iRef.current = 0;
     setProgress({ key, n: 0 });
-    if (key === null) return;
+    if (total === 0) return;
     const id = setInterval(() => {
+      if (iRef.current >= total) {
+        clearInterval(id);
+        return;
+      }
       iRef.current += 1;
       setProgress({ key, n: iRef.current });
       if (iRef.current % 2 === 0) playSfx('blip');
