@@ -93,7 +93,9 @@ export function CutsceneOverlay({
         event.target instanceof HTMLElement && event.target.closest('button, input, select, textarea');
       if (isNativeControl && isNativeConfirm) return;
       if (isConfirm) {
-        live.current.advance();
+        const button = event.target instanceof Element ? event.target.closest('button') : null;
+        if (button && cutsceneRef.current?.contains(button)) button.click();
+        else live.current.advance();
         event.preventDefault();
       }
       if (event.key === 'Escape') {
