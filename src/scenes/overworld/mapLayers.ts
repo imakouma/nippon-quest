@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import { terrainElevationFromObjects, type TerrainElevation } from '../../core/world/terrainElevation';
 import { addOverworldViewLayer } from '../../rendering/overworld/viewLayer';
 import type { MapKind } from './geography';
+import { addRealWorldLandmarks } from './realWorldLandmarks';
 import { addTownDecor, addTownViewLayer } from './townPresentation';
 
 type PresentedMap = [Phaser.Tilemaps.Tilemap, TerrainElevation, Phaser.Tilemaps.TilemapLayer | null];
@@ -34,5 +35,6 @@ export function createMapLayers(
 
   const collision = map.createLayer('collision', tileset, 0, 0);
   collision?.setVisible(map.getLayer('collision')?.visible ?? true);
+  addRealWorldLandmarks(scene, map);
   return [map, elevation, collision];
 }
