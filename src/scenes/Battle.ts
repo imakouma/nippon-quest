@@ -436,10 +436,10 @@ export class BattleScene extends Phaser.Scene {
       x,
       this.layout.partner.y,
       ensureMonsterTexture(this.textures, def, def.element, MONSTER_SIZE.normal, false),
+      m.hp,
     )
       .setOrigin(0.5, 1)
-      .setDepth(11)
-      .setAlpha(m.hp > 0 ? 1 : 0.35);
+      .setDepth(11);
     sp.setScale(monsterImageScale(sp.width, sp.height, MONSTER_SIZE.normal, this.layout.partner.scale));
     if (sp.getData('monsterIdle')) sp.setFlipX(true);
     if (m.hp <= 0) stopMonsterAnimation(sp);
