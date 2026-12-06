@@ -74,11 +74,11 @@ export function DialogueOverlay({ lines, choices, onComplete }: DialogueProps) {
       const r = live.current;
       const k = e.key;
       const ok = k === 'Enter' || k === ' ' || k === 'z' || k === 'Z';
-      if (ok && e.repeat) {
+      const back = k === 'Escape' || k === 'x' || k === 'X';
+      if ((ok || back) && e.repeat) {
         e.preventDefault();
         return;
       }
-      const back = k === 'Escape' || k === 'x' || k === 'X';
       if (
         (k === 'Enter' || k === ' ') &&
         e.target instanceof HTMLElement &&

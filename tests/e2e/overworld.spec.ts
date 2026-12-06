@@ -618,7 +618,12 @@ test('通常イベントはキーとタップを重ねても選択肢を一度�
   } finally {
     await page.keyboard.up('z');
   }
-  await page.getByRole('menuitem', { name: 'いいえ' }).click();
+  for (const key of ['Escape', 'x']) {
+    await page.locator('.nq-dlg').dispatchEvent('keydown', { key, repeat: true, bubbles: true });
+    await expect(page.getByRole('menuitem', { name: 'いいえ' })).toBeVisible();
+  }
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.nq-dlg-choices')).toHaveCount(0);
   await finishDialogue(page);
   expect((await savedState(page)).progress.eventsDone).not.toContain('aomori-ev-ringoen');
 
