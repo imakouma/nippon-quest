@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createNewGame } from '../../src/core/state/newGame';
+import { seedFirstSaveSlot } from './newGame';
 
 const questionId = 'kokugo.g1.bun-no-kimari.0001';
 
@@ -94,4 +95,30 @@ test('まちがいノートで解き直して手押しの記録を見返せる',
   await page.getByRole('button', { name: /スタンプカードを.*る/ }).click();
   await expect(page.locator('.nqn-slots .nqn-ink')).toHaveCount(1);
   await page.screenshot({ path: testInfo.outputPath('review-stamp.png') });
+});
+
+test('12個目の押印直後は Escape で完成したカードへ戻る', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/');
+  await page.getByRole('menuitem', { name: /はじめから/ }).waitFor();
+  const game = createNewGame({ name: 'ハル', grade: 1 });
+  game.progress.counters['story.prologue'] = 1;
+  game.learning.reviewStamps = Array.from({ length: 11 }, (_, i) => ({
+    questionId: `seeded-review-${i}`,
+    at: i + 1,
+    x: 0,
+    y: 0,
+    seed: i,
+  }));
+  game.learning.pendingReviewStamps = [questionId];
+  await seedFirstSaveSlot(page, game);
+  await page.getByRole('menuitem', { name: /つづきから/ }).click();
+  await page.getByRole('button', { name: /スロット 1/ }).click();
+  await openNotebook(page);
+  await page.getByRole('button', { name: /ハンコを.*おす/ }).click();
+  await page.locator('.nqn-zoom').click();
+  await expect(page.locator('.nqn-see-card')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.nqn-card')).toBeVisible();
+  await expect(page.locator('.nqn-slots .nqn-ink')).toHaveCount(12);
 });
