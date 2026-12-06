@@ -352,6 +352,23 @@ describe('battle settlement ledger', () => {
 });
 
 describe('戦闘で拾ったどうぐ', () => {
+  it.each([false, true])('ドロップで在庫が増えたときだけ自動配置する（戦闘中の消費: %s）', async (spent) => {
+    const { c, state, snapshot } = await resumableBattle();
+    const itemId = 'aomori-ringo';
+    const cap = Number.MAX_SAFE_INTEGER;
+    state.inventory[itemId] = cap;
+    state.party.bagItems = [];
+    const result = summary({ drops: [itemId], items: spent ? { [itemId]: cap - 1 } : {} });
+
+    const settled = settleBattleOnce(
+      state,
+      { battleId: snapshot.battleId, sequence: snapshot.sequence, summary: result },
+      c,
+    );
+    expect(settled.state.inventory[itemId]).toBe(cap);
+    expect(settled.state.party.bagItems).toEqual(spent ? [itemId] : []);
+  });
+
   it('使用できる消耗品をバッグへ入れ、重複しても1種類として扱う', async () => {
     const { c, state, snapshot } = await resumableBattle();
     const result = summary({ drops: ['aomori-ringo', 'aomori-ringo', 'aomori-ringo-no-yoroi'] });
