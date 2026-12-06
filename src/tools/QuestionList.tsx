@@ -36,6 +36,7 @@ export interface QuestionListProps {
   selected: string | null;
   onPick: (e: QuestionEntry) => void;
   onLoadQuestions: (files?: readonly string[]) => Promise<void>;
+  onOpenSearch: () => void;
   onReload: () => void;
   imageUrl: (path: string) => string;
 }
@@ -133,6 +134,7 @@ export function QuestionList({
   selected,
   onPick,
   onLoadQuestions,
+  onOpenSearch,
   onReload,
   imageUrl,
 }: QuestionListProps) {
@@ -251,7 +253,7 @@ export function QuestionList({
       <details
         class="pg-filter-details"
         onToggle={(event) => {
-          if (event.currentTarget.open) void onLoadQuestions();
+          if (event.currentTarget.open) onOpenSearch();
         }}
       >
         <summary>{pgText('filters')}</summary>
