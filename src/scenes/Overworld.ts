@@ -90,11 +90,10 @@ import { heroLevel, syncHeroLevel } from '../core/progression/battleResult';
 import { EQUIP_SLOTS, isEquip, unequip, useItem } from '../core/progression/inventory';
 import {
   acceptMission,
-  claimDexReward,
   completeMission,
   craft,
   DEX_STEP,
-  dexProgress,
+  evaluateDexClerk,
   giftKey,
   knownRecipes,
   missionsFor,
@@ -2189,13 +2188,12 @@ export class OverworldScene extends Phaser.Scene {
       await this.talk(lines);
       return;
     }
-    const p = dexProgress(gs, area);
+    const { progress: p, reward: got } = evaluateDexClerk(gs, area);
     const out: DialogueLine[] = [
       ...lines,
       { speaker, text: t('field.townDexCount', { area: area.name, n: p.found, total: p.total }) },
       { speaker, text: t('field.townDexMonsters', { n: gs.dex.monsters.length }) },
     ];
-    const got = claimDexReward(gs, area);
     if (got) {
       this.setGame(got.state);
       playSfx('recruit');

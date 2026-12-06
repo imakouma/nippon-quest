@@ -4,10 +4,9 @@ import {
   acceptMission,
   buyItem,
   canCraft,
-  claimDexReward,
   completeMission,
   craft,
-  dexProgress,
+  evaluateDexClerk,
   INN_PRICE,
   innRest,
   knownRecipes,
@@ -351,9 +350,18 @@ describe('まちの ひと・ずかんがかり', () => {
     const area = c.areas.get('aomori')!;
     gs = fresh();
     gs.dex.motifs = area.motifs.slice(0, 3).map((m) => `aomori.${m.id}`);
-    expect(dexProgress(gs, area).tiers).toBe(1);
-    const got = claimDexReward(gs, area)!;
-    expect(got.state.player.gold).toBe(gs.player.gold + 30);
-    expect(claimDexReward(got.state, area)).toBeNull();
+    const scan = vi.spyOn(area.motifs, 'filter');
+    try {
+      const { progress, reward } = evaluateDexClerk(gs, area);
+      expect(scan).toHaveBeenCalledTimes(1);
+      expect(progress).toMatchObject({ found: 3, tiers: 1, claimed: 0 });
+      expect(reward!.state.player.gold).toBe(gs.player.gold + 30);
+      expect(evaluateDexClerk(reward!.state, area)).toMatchObject({
+        progress: { found: 3, tiers: 1, claimed: 1 },
+        reward: null,
+      });
+    } finally {
+      scan.mockRestore();
+    }
   });
 });
