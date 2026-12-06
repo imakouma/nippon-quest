@@ -32,6 +32,7 @@ type Stamp = NonNullable<GameState['learning']['reviewStamps']>[number];
 type Props = {
   content: ContentIndex;
   bank: QuestionBank;
+  bankStatus?: string;
   getGame: () => GameState;
   onBack: () => void;
   onClose: () => void;
@@ -252,6 +253,11 @@ export function MistakeNotebook(p: Props) {
           )}
         </header>
         <main>
+          {p.bankStatus && (
+            <p role="status">
+              <RubyLabel text={p.bankStatus} />
+            </p>
+          )}
           {screen === 'home' && (
             <div class="nqn-hero">
               <span

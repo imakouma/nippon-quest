@@ -2696,7 +2696,14 @@ export class OverworldScene extends Phaser.Scene {
     const draw = (tab: MenuTab, focusKey?: string, message: string | null = null, initialHome = true) => {
       if (tab === 'mistakes') {
         const runtime = this.reviewRuntime();
-        if (runtime) return openMistakeNotebook(root, runtime, () => draw('bag'), close);
+        if (runtime)
+          return openMistakeNotebook(
+            root,
+            runtime,
+            () => draw('bag'),
+            close,
+            this.registry.get('loadAdvancedPracticeBank') as (() => Promise<QuestionBank>) | undefined,
+          );
       }
       const view = this.menuView(tab);
       const roadmapView = tab === 'roadmap' ? this.roadmapViewModel() : undefined;
