@@ -1,3 +1,4 @@
+import { gameStateSchema } from '../../src/core/state/schema';
 import { describe, expect, it, vi } from 'vitest';
 import ja from '../../content/i18n/ja.json';
 import { setDictionary } from '../../src/ui/i18n';
@@ -407,4 +408,13 @@ describe('青森編の進行', () => {
       }
     }
   });
+});
+
+it('リク戦の再挑戦用むすび玉でセーブ可能な所持数の上限を超えない', () => {
+  const game = createNewGame({ name: 'ハル', grade: 1 });
+  game.inventory['common-musubi-dama'] = Number.MAX_SAFE_INTEGER;
+  const retry = prepareAomoriRikuRetry(game);
+  expect(retry.inventory['common-musubi-dama']).toBe(Number.MAX_SAFE_INTEGER);
+  expect(gameStateSchema.safeParse(retry).success).toBe(true);
+  expect(aomoriMusubiPending(retry)).toBe(true);
 });

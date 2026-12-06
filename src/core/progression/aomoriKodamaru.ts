@@ -1,3 +1,4 @@
+import { applyReward } from './eventReward';
 import type { GameState } from '../state/schema';
 import { AOMORI_FIRST_WILD_COUNTER } from './battleTutorial';
 import { regionBossDefeated, regionBossFlag } from './route';
@@ -84,8 +85,7 @@ export function setAomoriRikuResult(game: GameState, won: boolean): GameState {
 export function prepareAomoriRikuRetry(game: GameState): GameState {
   const retry = setAomoriRikuResult(game, false);
   if (game.progress.counters['story.aomori.riku']) return retry;
-  const item = 'common-musubi-dama';
-  return { ...retry, inventory: { ...retry.inventory, [item]: (retry.inventory[item] ?? 0) + 1 } };
+  return applyReward(retry, { items: [{ itemId: 'common-musubi-dama', n: 1 }] }, retry.updatedAt).state;
 }
 
 export const AOMORI_MUSUBI_LESSON = 'story.aomori.musubi';
