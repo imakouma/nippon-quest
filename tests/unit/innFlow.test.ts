@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { recordPlayMinute } from '../../src/core/state/playTime';
 import { createNewGame } from '../../src/core/state/newGame';
+import { read } from './helpers';
 import { QuestionBank } from '../../src/questions/engine/bank';
 import { commitInnStay, runInnTalk } from '../../src/scenes/overworld/innFlow';
 
@@ -73,31 +74,38 @@ describe('宿屋の宿泊フロー', () => {
 
 vi.mock('../../src/ui/i18n', () => ({ t: (key: string) => key }));
 
-it.each([false, null])('無料クイズが成立しない場合（%s）は有料宿泊かキャンセルを選ぶ', async (result) => {
-  const game = createNewGame({ name: 'ハル', grade: 1 });
-  const bank = new QuestionBank();
-  const menus: string[][] = [];
-  const stay = vi.fn(async () => null);
-  await runInnTalk(
-    {
-      gs: () => game,
-      bank: () => bank,
-      choose: async (_lines, choices) => {
-        menus.push(choices);
-        return menus.length === 1 ? 1 : choices.length - 1;
+it.each([false, null])(
+  '無料クイズが成立しない場合（%s）は最新の復習可否を選択肢に反映する',
+  async (result) => {
+    const game = createNewGame({ name: 'ハル', grade: 1 });
+    const { bank } = await QuestionBank.load(['questions/sansu/g1/tashizan/set-001.json'], read);
+    const questionId = bank.all()[0]!.id;
+    const menus: string[][] = [];
+    const stay = vi.fn(async () => null);
+    await runInnTalk(
+      {
+        gs: () => game,
+        bank: () => bank,
+        choose: async (_lines, choices) => {
+          menus.push(choices);
+          return menus.length === 1 ? 1 : choices.length - 1;
+        },
+        talk: async () => {},
+        reviewMistakes: async () => 0,
+        quizChallenge: async () => {
+          if (result === false) game.learning.mistakes.push(questionId);
+          return result;
+        },
+        stay,
+        restScene: async () => {},
       },
-      talk: async () => {},
-      reviewMistakes: async () => 0,
-      quizChallenge: async () => result,
-      stay,
-      restScene: async () => {},
-    },
-    '受付',
-    [],
-  );
-  expect(menus).toEqual([
-    ['field.townInnStay', 'field.townInnQuiz', 'ui.cancel'],
-    ['field.townInnStay', 'ui.cancel'],
-  ]);
-  expect(stay).not.toHaveBeenCalled();
-});
+      '受付',
+      [],
+    );
+    expect(menus).toEqual([
+      ['field.townInnStay', 'field.townInnQuiz', 'ui.cancel'],
+      ['field.townInnStay', ...(result === false ? ['field.townInnReview'] : []), 'ui.cancel'],
+    ]);
+    expect(stay).not.toHaveBeenCalled();
+  },
+);
