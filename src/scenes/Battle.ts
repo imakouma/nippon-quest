@@ -12,7 +12,7 @@ import type { BattleCommandEvaluationContext } from '../core/battle/commandEvalu
 import { shouldPersistBattleResult } from '../core/battle/ruleset';
 import { partyFromGameState, resolveBattleParty } from '../core/battle/setup';
 import type { ActionResult, BattleEvent, BattleState, Command } from '../core/battle/types';
-import { applyBattleResult, awardedBattleDrops } from '../core/progression/battleResult';
+import { awardedBattleDrops, battleDefeatGoldLoss } from '../core/progression/battleResult';
 import { evolutionStage } from '../core/progression/bag';
 import type { BattleSettlement } from '../core/progression/battleSettlement';
 import { createRng, freshSeed, type Rng } from '../core/rng';
@@ -1669,7 +1669,7 @@ export class BattleScene extends Phaser.Scene {
       }
     } else if (outcome === 'defeat') {
       const goldLost = persist
-        ? applyBattleResult(this.syncGame(), summary, this.content.settings).goldLost
+        ? battleDefeatGoldLoss(this.syncGame().player.gold, this.content.settings.defeatGoldLossRate)
         : 0;
       this.hud.set({
         menu: 'none',
