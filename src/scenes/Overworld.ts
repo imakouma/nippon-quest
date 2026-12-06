@@ -157,6 +157,7 @@ import {
   areaMapView,
   mapPlaces,
   mapBaseFromTiled,
+  mapEntranceTile,
   parseRegionPartition,
   regionMiniMapView,
   visitedAreaIds,
@@ -3147,10 +3148,8 @@ export class OverworldScene extends Phaser.Scene {
 
   private heroOnBase(): [number, number] | null {
     const base = this.baseMap;
-    if (!base) return null;
-    if (base.key === this.mapKey) return this.player?.active ? this.playerTile() : null;
-    const gate = base.objects.find((o) => o.type === 'transition' && prop(o, 'targetMap') === this.mapKey);
-    return gate ? [Math.floor((gate.x ?? 0) / TILE), Math.floor((gate.y ?? 0) / TILE)] : null;
+    if (base?.key === this.mapKey) return this.player?.active ? this.playerTile() : null;
+    return base?.indoorEntrance ?? null;
   }
 
   /** 地図に出すマップのキー：フィールド・島ならそのマップ、町・ダンジョンなら その県のフィールド */
@@ -3165,9 +3164,9 @@ export class OverworldScene extends Phaser.Scene {
     const json = this.cache.tilemap.get(key)?.data as TiledMapSource<TiledObject> | undefined;
     const map = mapBaseFromTiled(key, json);
     if (!map) return null;
-    const enclave = ENCLAVES.find((e) => e.enclaveId === key);
     return {
-      name: enclave?.name ?? this.currentArea()?.name ?? key,
+      name: ENCLAVES.find((e) => e.enclaveId === key)?.name ?? this.currentArea()?.name ?? key,
+      indoorEntrance: mapEntranceTile(map, this.mapKey),
       ...map,
     };
   }

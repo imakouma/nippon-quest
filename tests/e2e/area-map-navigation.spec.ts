@@ -397,3 +397,60 @@ for (const name of ['iPhone 13', 'Pixel 5'] as const) {
     });
   });
 }
+
+test('町の県ミニマップは出入口を再検索せず、歩いても同じ場所を示す', async ({ page, hasTouch }) => {
+  test.setTimeout(60_000);
+  await page.goto('/');
+  const game = createNewGame({ name: 'ハル', grade: 1 });
+  game.progress.currentMap = 'aomori-town';
+  game.progress.position = { x: 400, y: 560 };
+  Object.assign(game.progress.counters, {
+    'story.prologue': 1,
+    'story.hero-identity': 1,
+    'story.aomori.first-wild': 2,
+    'visit:aomori-town': 1,
+  });
+  game.progress.eventsDone.push('tutorial.battle-basics');
+  await seedFirstSaveSlot(page, game);
+  await page.getByRole('menuitem', { name: 'つづきから' }).click();
+  await page.getByRole('button', { name: /スロット 1/ }).click();
+  await page.getByRole('button', { name: 'スキップ' }).click();
+  const canvas = page.locator('canvas[data-player-tile]');
+  await expect(canvas).toHaveAttribute('data-input-ready', 'true');
+  await expect(canvas).toHaveAttribute('data-player-tile', '25,35');
+
+  const measure = () =>
+    page.evaluate(() => {
+      const field = window.__nq.scene.getScene('Overworld') as unknown as {
+        baseMap: { objects: unknown[] };
+        heroOnBase(): [number, number] | null;
+      };
+      const objects = field.baseMap.objects;
+      const original = objects.find;
+      let scans = 0;
+      objects.find = (...args: Parameters<unknown[]['find']>) => {
+        scans++;
+        return original.apply(objects, args);
+      };
+      try {
+        return { points: Array.from({ length: 6 }, () => field.heroOnBase()), scans };
+      } finally {
+        objects.find = original;
+      }
+    });
+  const first = await measure();
+  expect(first.points[0]).not.toBeNull();
+  expect(first.scans).toBe(0);
+  await page.keyboard.down('ArrowRight');
+  await expect(canvas).toHaveAttribute('data-player-tile', '26,35');
+  await page.keyboard.up('ArrowRight');
+  expect(await measure()).toEqual(first);
+  await page.waitForFunction(() => {
+    const field = window.__nq.scene.getScene('Overworld') as unknown as { moving: boolean };
+    return !field.moving;
+  });
+  const miniMap = page.getByRole('button', { name: '青森県の ちずを ひらく' });
+  if (hasTouch) await miniMap.tap();
+  else await miniMap.click();
+  await expect(page.getByRole('dialog', { name: /青森県.*ちず/ })).toBeVisible();
+});
