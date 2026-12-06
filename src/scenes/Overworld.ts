@@ -202,10 +202,16 @@ import { fieldRewardDialogue } from './overworld/eventRewardText';
 import { createFieldFlowRuntime, type FieldFlowRuntime } from './overworld/fieldFlowRuntime';
 import { askEventQuestion, runAreaEventFlow } from './overworld/eventRuntimePorts';
 import { createPhaserMapObjectMovementRunner } from './overworld/phaserMapObjectMovementPorts';
-import { resolveFieldInteraction, type FieldInteractionIntent } from './overworld/fieldInteractionRouter';
+import {
+  resolveFieldInteraction,
+  type FieldInteractionIntent,
+  type FieldPosition,
+} from './overworld/fieldInteractionRouter';
 import { executeFieldInteractionDecision } from './overworld/fieldInteractionRuntime';
 import {
   collectOverworldFieldInteractionCandidates,
+  chestIsOpened,
+  unopenedChests,
   dispatchOverworldFieldInteraction,
   isHarborTransition,
 } from './overworld/overworldFieldInteraction';
@@ -486,8 +492,8 @@ export class OverworldScene extends Phaser.Scene {
       regionBosses: () => this.regionBosses,
       areaBoss: () => this.areaBoss,
       lastBoss: () => this.lastBoss,
-      chestOpened: (chest) => this.chestOpened(chest),
-      activate: () => this.routeFieldInteraction('interact'),
+      chestOpened: this.isChestOpened,
+      activate: () => this.routeFieldInteraction('context-button'),
     });
     this.enterRegion(sx, sy);
     this.insideTrigger = this.triggers.get(this.idx(sx, sy))?.id ?? null;
@@ -797,7 +803,11 @@ export class OverworldScene extends Phaser.Scene {
     if (this.devAll() && !this.transitions.has(index)) return;
     this.routeFieldInteraction('arrive', { x, y });
   }
-  private routeFieldInteraction(intent: FieldInteractionIntent, position?: { x: number; y: number }): void {
+  private routeFieldInteraction(
+    input: FieldInteractionIntent | 'context-button',
+    position?: FieldPosition,
+  ): void {
+    const intent = input === 'context-button' ? 'interact' : input;
     const [playerX, playerY] = this.playerTile();
     const player = position ?? { x: playerX, y: playerY };
     const interPrefecture = this.interPrefecture.at(this.idx(player.x, player.y));
@@ -808,7 +818,28 @@ export class OverworldScene extends Phaser.Scene {
     const [dx, dy] = DELTA[this.facing];
     const frontTile = { x: player.x + dx, y: player.y + dy };
     const frame = this.game.loop.frame;
-    const candidates = this.fieldInteractionCandidates(intent, player, frontTile);
+    const collected = collectOverworldFieldInteractionCandidates(
+      {
+        width: this.map.width,
+        canWarp: this.canWarp,
+        transitions: this.transitions,
+        isLocked: (tile) => this.isLocked(tile),
+        warpTile: null,
+        triggers: this.triggers,
+        insideTrigger: this.insideTrigger,
+        midBossTile: this.midBoss?.tile ?? null,
+        regionBosses: this.regionBosses,
+        areaBossTile: this.areaBoss?.tile ?? null,
+        lastBossTile: this.lastBoss?.tile ?? null,
+        npcs: this.npcs,
+        chests: input === 'context-button' ? unopenedChests(this.chests, this.isChestOpened) : this.chests,
+        signs: this.signs,
+      },
+      intent,
+      player,
+      frontTile,
+    );
+    this.insideTrigger = collected.insideTrigger;
     const decision = resolveFieldInteraction({
       intent,
       player: { position: player, facing: this.facing },
@@ -826,7 +857,7 @@ export class OverworldScene extends Phaser.Scene {
         frame,
         lastHandledFrame: this.lastInteractionFrame,
       },
-      candidates,
+      candidates: collected.candidates,
     });
     if (decision.kind === 'none') return;
     this.lastInteractionFrame = frame;
@@ -841,35 +872,6 @@ export class OverworldScene extends Phaser.Scene {
       },
       dispatch: (candidate) => this.dispatchFieldInteraction(candidate),
     });
-  }
-  private fieldInteractionCandidates(
-    intent: FieldInteractionIntent,
-    player: { x: number; y: number },
-    front: { x: number; y: number },
-  ): ReturnType<typeof collectOverworldFieldInteractionCandidates>['candidates'] {
-    const collected = collectOverworldFieldInteractionCandidates(
-      {
-        width: this.map.width,
-        canWarp: this.canWarp,
-        transitions: this.transitions,
-        isLocked: (tile) => this.isLocked(tile),
-        warpTile: null,
-        triggers: this.triggers,
-        insideTrigger: this.insideTrigger,
-        midBossTile: this.midBoss?.tile ?? null,
-        regionBosses: this.regionBosses,
-        areaBossTile: this.areaBoss?.tile ?? null,
-        lastBossTile: this.lastBoss?.tile ?? null,
-        npcs: this.npcs,
-        chests: this.chests,
-        signs: this.signs,
-      },
-      intent,
-      player,
-      front,
-    );
-    this.insideTrigger = collected.insideTrigger;
-    return collected.candidates;
   }
   private dispatchFieldInteraction(candidate: Parameters<typeof dispatchOverworldFieldInteraction>[0]): void {
     dispatchOverworldFieldInteraction(candidate, {
@@ -908,10 +910,7 @@ export class OverworldScene extends Phaser.Scene {
     if (this.fieldActions.activate()) this.renderHud();
   };
 
-  private chestOpened(chest: Chest): boolean {
-    if (chest.specialty) return this.gs()?.dex.motifs.includes(chest.specialty.stamp) ?? false;
-    return this.gs()?.progress.chestsOpened.includes(chest.key) ?? false;
-  }
+  private readonly isChestOpened = (chest: Chest): boolean => chestIsOpened(this.gs(), chest);
   private syncContextAction(): void {
     if (this.fieldActions.sync()) this.renderHud();
   }
