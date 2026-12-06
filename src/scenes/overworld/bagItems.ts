@@ -319,6 +319,14 @@ export function heroStats(game: GameState, content: ContentIndex) {
   return partyFromGameState(game, content).hero.stats;
 }
 
+export function clampBagVitals(game: GameState, content: ContentIndex): GameState {
+  const max = heroStats(game, content);
+  const hp = Math.min(game.player.hp, max.hp);
+  const mp = Math.min(game.player.mp, max.mp);
+  if (hp === game.player.hp && mp === game.player.mp) return game;
+  return { ...game, player: { ...game.player, hp, mp } };
+}
+
 /** Keep placement outcomes and their messages together, outside the Scene coordinator. */
 export function toggleBagCompanion(
   game: GameState,

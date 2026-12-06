@@ -1,3 +1,4 @@
+import { bagContext, moveBagThing } from '../../src/core/progression/bag';
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { createNewGame } from '../../src/core/state/newGame';
@@ -5,7 +6,12 @@ import { motifStamp } from '../../src/core/progression/route';
 import { chooseStoryCompanion } from '../../src/core/progression/storyCompanion';
 import { barberRows, buildMenuView, itemStatText, menuTabs } from '../../src/scenes/overworld/menuEntries';
 import { shopItemLines } from '../../src/scenes/overworld/townMenuViews';
-import { levelProgressLine, storedBagThings } from '../../src/scenes/overworld/bagItems';
+import {
+  clampBagVitals,
+  heroStats,
+  levelProgressLine,
+  storedBagThings,
+} from '../../src/scenes/overworld/bagItems';
 import { applyBattleResult, type BattleSummary } from '../../src/core/progression/battleResult';
 import { setDictionary, type I18nDict } from '../../src/ui/i18n';
 import { content } from './helpers';
@@ -22,6 +28,23 @@ beforeAll(() => {
 });
 
 describe('フィールドメニューの表示モデル', () => {
+  it('最大HPを上げる仲間を離した後は現在HPを新しい上限に合わせる', async () => {
+    const c = await content();
+    const adjacent = game();
+    const monster = adjacent.party.owned[0]!;
+    monster.monsterId = 'aomori-ringoron';
+    const key = `mon:${monster.uid}`;
+    adjacent.party.bagPlacements[key] = { x: 1, y: 0 };
+    adjacent.player.hp = heroStats(adjacent, c).hp;
+    const moved = moveBagThing(adjacent, key, { x: 0, y: 0 }, bagContext(adjacent, c))!;
+    const max = heroStats(moved, c).hp;
+    expect(moved.player.hp).toBeGreaterThan(max);
+    const updated = clampBagVitals(moved, c);
+    expect(updated.player.hp).toBe(max);
+    expect(moved.player.hp).toBe(adjacent.player.hp);
+    expect(clampBagVitals(updated, c)).toBe(updated);
+  });
+
   it('主人公と仲間の次レベルまでの経験値を表示できる', () => {
     expect(levelProgressLine([0, 15, 50], 1, 5)).toContain('あと 10');
     expect(levelProgressLine([0, 15, 50], 3, 50)).toContain('さいこう');
