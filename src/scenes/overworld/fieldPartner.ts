@@ -57,6 +57,7 @@ export class FieldPartner {
   private trail?: Trail;
   private renderedProgress?: number;
   private monsterId?: string;
+  private partnerIndex = -1;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -95,16 +96,17 @@ export class FieldPartner {
       });
     } else this.clearStory();
 
-    const activePartner =
-      (kind === 'field' || kind === 'enclave') &&
-      !this.story &&
-      game?.party.owned.find(({ uid }) => uid === game.party.activeUid);
-    this.present(
-      activePartner ? content?.monsters.get(activePartner.monsterId) : undefined,
-      this.locomotion.tile(),
-      facing,
-      stepProgress,
-    );
+    const party = game?.party;
+    let definition: Monster | undefined;
+    if ((kind === 'field' || kind === 'enclave') && !this.story && party) {
+      const { activeUid, owned } = party;
+      if (owned[this.partnerIndex]?.uid !== activeUid) {
+        this.partnerIndex = owned.findIndex(({ uid }) => uid === activeUid);
+      }
+      const activePartner = owned[this.partnerIndex];
+      if (activePartner) definition = content?.monsters.get(activePartner.monsterId);
+    }
+    this.present(definition, this.locomotion.tile(), facing, stepProgress);
   }
 
   private present(definition: Monster | undefined, hero: Tile, facing: Dir, progress: number): void {
