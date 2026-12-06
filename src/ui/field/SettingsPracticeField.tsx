@@ -73,6 +73,9 @@ export function SettingsPracticeField({
     let previous = performance.now();
     let stride = 0;
     let frame = 0;
+    let drawnSprite = -1;
+    let drawnX = -1;
+    let drawnY = -1;
     const paint = (now: number) => {
       const keyStep = stepDirection.current;
       stepDirection.current = null;
@@ -94,18 +97,25 @@ export function SettingsPracticeField({
       }
       const pose = input ? (([0, 1, 2, 1] as const)[Math.floor(stride / 6) % 4] ?? 1) : 1;
       const sprite = walkFrame(facing, pose);
-      ctx.drawImage(background, 0, 0);
-      ctx.drawImage(
-        hero,
-        (sprite % 3) * HERO_W,
-        Math.floor(sprite / 3) * HERO_H,
-        HERO_W,
-        HERO_H,
-        Math.round(x - HERO_W / 2),
-        Math.round(y - HERO_H * HERO_FEET_ORIGIN_Y),
-        HERO_W,
-        HERO_H,
-      );
+      const spriteX = Math.round(x - HERO_W / 2);
+      const spriteY = Math.round(y - HERO_H * HERO_FEET_ORIGIN_Y);
+      if (sprite !== drawnSprite || spriteX !== drawnX || spriteY !== drawnY) {
+        ctx.drawImage(background, 0, 0);
+        ctx.drawImage(
+          hero,
+          (sprite % 3) * HERO_W,
+          Math.floor(sprite / 3) * HERO_H,
+          HERO_W,
+          HERO_H,
+          spriteX,
+          spriteY,
+          HERO_W,
+          HERO_H,
+        );
+        drawnSprite = sprite;
+        drawnX = spriteX;
+        drawnY = spriteY;
+      }
       frame = requestAnimationFrame(paint);
     };
     frame = requestAnimationFrame(paint);
