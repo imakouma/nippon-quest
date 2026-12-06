@@ -1,4 +1,4 @@
-import type { FileReader } from '../core/content/loader';
+import type { ContentManifest, FileReader } from '../core/content/loader';
 import type { QuestionBase } from '../questions/contracts';
 import { toEntries, type QuestionEntry } from './questionReviewEntries';
 
@@ -17,21 +17,31 @@ export async function readQuestionFiles(files: readonly string[], readFile: File
   );
 }
 
-export async function readReviewIndex(
+export async function readReviewEntries(
   read: FileReader,
-  version: string,
-  files: readonly string[],
+  manifest: Promise<ContentManifest>,
   editedFiles: ReadonlySet<string>,
   loadedFiles: ReadonlyMap<string, unknown>,
-): Promise<QuestionEntry[] | null> {
-  if (!import.meta.env.PROD) return null;
-  const index = (await read('question-review-index.json').catch(() => null)) as {
+  readFile: (file: string, reader?: FileReader) => Promise<unknown>,
+): Promise<QuestionEntry[]> {
+  const [raw, { generatedAt, questions }] = await Promise.all([
+    import.meta.env.PROD ? read('question-review-index.json').catch(() => null) : null,
+    manifest,
+  ]);
+  const index = raw as {
     generatedAt: string;
     rows: Record<string, [QuestionBase | null, string | null, -1?][]>;
   } | null;
-  if (index?.generatedAt !== version || !files.every((file) => Array.isArray(index.rows?.[file])))
-    return null;
-  return files.flatMap((file) => {
+  if (index?.generatedAt !== generatedAt || !questions.every((file) => Array.isArray(index.rows?.[file]))) {
+    const bundle = import.meta.env.PROD
+      ? ((await read('questions-bundle.json').catch(() => null)) as Record<string, unknown> | null)
+      : null;
+    const reader: FileReader = (file) =>
+      Array.isArray(bundle?.[file]) ? Promise.resolve(bundle[file]) : read(file);
+    await readQuestionFiles(questions, (file) => readFile(file, reader));
+    return toEntries(questions.map((file) => ({ file, raw: loadedFiles.get(file) })));
+  }
+  return questions.flatMap((file) => {
     if (editedFiles.has(file)) return toEntries([{ file, raw: loadedFiles.get(file) }]);
     return index.rows[file]!.map(([q, problem, invalidIndex], offset) => {
       const index = invalidIndex ?? offset;

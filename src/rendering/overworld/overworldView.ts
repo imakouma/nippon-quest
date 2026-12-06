@@ -55,13 +55,8 @@ export const VIEW = {
   ORCHARD_ALT: 89,
   ORCHARD_PEACH_ALT: 90,
   CLIFF: 91,
-  STAIRS_LEFT: 92,
-  STAIRS: 93,
-  STAIRS_RIGHT: 94,
-  RAMP_EAST_WEST: 95,
-  RAMP_NORTH_SOUTH: 96,
 } as const;
-export const VIEW_COUNT = 97;
+export const VIEW_COUNT = 92;
 
 /** background の 番号（fieldArt.ts・core/world/ground.ts） */
 const WATER = 3;
@@ -110,14 +105,10 @@ export function viewTileAt(bg: readonly number[], w: number, h: number, i: numbe
     case 162:
       return VIEW.STEAM;
     case 163:
+    case STAIRS_TILE:
       return VIEW.ROAD + mask((n) => n === 163 || n === STAIRS_TILE);
     case CLIFF_TILE:
       return VIEW.CLIFF;
-    case STAIRS_TILE: {
-      const left = x > 0 && bg[i - 1] === STAIRS_TILE;
-      const right = x + 1 < w && bg[i + 1] === STAIRS_TILE;
-      return !left && right ? VIEW.STAIRS_LEFT : left && !right ? VIEW.STAIRS_RIGHT : VIEW.STAIRS;
-    }
     case 1:
     case 13:
     case 14:
@@ -140,22 +131,5 @@ export function viewTileAt(bg: readonly number[], w: number, h: number, i: numbe
 }
 
 /** マップ ぜんぶの 見た目（-1 は その マスは 描かない） */
-export function overworldView(
-  bg: readonly number[],
-  w: number,
-  h: number,
-  elevation: readonly number[] = [],
-  blocked: readonly boolean[] = [],
-): number[] {
-  return bg.map((tile, i) => {
-    const level = elevation[i];
-    if (tile === 163 && level !== undefined && !blocked[i]) {
-      const risesTo = (neighbor: number) =>
-        bg[neighbor] === 163 && !blocked[neighbor] && elevation[neighbor] === level + 1;
-      const x = i % w;
-      if ((x > 0 && risesTo(i - 1)) || (x + 1 < w && risesTo(i + 1))) return VIEW.RAMP_EAST_WEST;
-      if (risesTo(i - w) || risesTo(i + w)) return VIEW.RAMP_NORTH_SOUTH;
-    }
-    return viewTileAt(bg, w, h, i);
-  });
-}
+export const overworldView = (bg: readonly number[], w: number, h: number): number[] =>
+  bg.map((_, i) => viewTileAt(bg, w, h, i));

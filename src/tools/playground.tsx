@@ -13,7 +13,12 @@ import {
   type QuestionResult,
 } from '../questions/contracts';
 import { allRenderers, getRenderer } from '../questions/renderers/registry';
-import { fetchReader, parseContentManifest, type QuestionCatalog } from '../core/content/loader';
+import {
+  fetchReader,
+  parseContentManifest,
+  type ContentManifest,
+  type QuestionCatalog,
+} from '../core/content/loader';
 import { setDictionary, tOpt, type I18nDict } from '../ui/i18n';
 import { createSpeaker } from '../ui/overlay';
 import { kanjiGradeTable, setKanjiLevel, stripRuby, type KanjiGradeTable } from '../ui/ruby';
@@ -21,7 +26,7 @@ import { RubyLabel } from '../ui/RubyLabel';
 import { EditorQuestionForm } from './editorQuestionForm';
 import { QuestionList, questionLabel } from './QuestionList';
 import { checkQuestion, parseQuestion, toEntries, type QuestionEntry } from './questionReviewEntries';
-import { readFirstPage, readQuestionFiles, readReviewIndex } from './questionReviewLoader';
+import { readFirstPage, readQuestionFiles, readReviewEntries } from './questionReviewLoader';
 import { assignedSkillForQuestion } from '../core/progression/subjectSkillAssignments';
 import { subjectSkillRows } from '../core/progression/subjectSkillRows';
 import '../questions/renderers/shared/questions.css';
@@ -73,7 +78,8 @@ function App() {
   const runId = useRef(0);
   const opened = useRef(false);
   const manifestFiles = useRef<string[]>([]);
-  const manifestVersion = useRef('');
+  const manifestRequest = useRef<Promise<ContentManifest>>();
+  const firstPageRequest = useRef<Promise<void>>();
   const loadedFiles = useRef(new Map<string, unknown>());
   const editedFiles = useRef(new Set<string>());
   const pendingFiles = useRef(new Map<string, Promise<unknown>>());
@@ -103,59 +109,54 @@ function App() {
     setEntries(toEntries(files));
   };
 
-  const loadReviewIndex = async () => {
-    const rows = await readReviewIndex(
-      read,
-      manifestVersion.current,
-      manifestFiles.current,
-      editedFiles.current,
-      loadedFiles.current,
-    );
-    if (!rows) return false;
-    reviewIndexReady.current = true;
-    setEntries(rows);
-    return true;
-  };
+  const getManifest = () =>
+    (manifestRequest.current ??= read('manifest.json')
+      .then(parseContentManifest)
+      .then((manifest) => {
+        manifestFiles.current = manifest.questions;
+        return manifest;
+      }));
 
-  const loadQuestions = async (files?: readonly string[]) => {
+  const loadQuestions = async (files?: readonly string[], search = false) => {
     window.clearTimeout(deferredLoad.current);
     if (reviewIndexReady.current) return;
-    if (!fullLoad.current && !files) {
-      fullLoad.current = readFirstPage(read, manifestVersion.current)
-        .then((page) => {
-          if (page) setFirstPage(page);
-          return loadReviewIndex();
-        })
-        .then(async (ready) => {
-          if (ready) return;
-          const bundled = import.meta.env.PROD
-            ? ((await read('questions-bundle.json').catch(() => null)) as Record<string, unknown> | null)
-            : null;
-          // Keep folder requests independent while the full bundle is downloading.
-          const reader = (path: string) =>
-            Array.isArray(bundled?.[path]) ? Promise.resolve(bundled[path]) : read(path);
-          await readQuestionFiles(manifestFiles.current, (path) => readFile(path, reader));
-          publishQuestions();
-        })
-        .then(() => {
+    try {
+      if (files) {
+        await readQuestionFiles(files, readFile);
+        if (!reviewIndexReady.current) publishQuestions();
+        // Give the selected folder a paint before preparing the full index.
+        requestAnimationFrame(() => requestAnimationFrame(() => void loadQuestions()));
+        return;
+      }
+      if (!search) {
+        firstPageRequest.current ??= getManifest()
+          .then((manifest) => readFirstPage(read, manifest.generatedAt))
+          .then((page) => {
+            if (!page) return;
+            setFirstPage(page);
+            return new Promise<void>((resolve) => {
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+            });
+          });
+        await firstPageRequest.current;
+      }
+      fullLoad.current ??= readReviewEntries(
+        read,
+        getManifest(),
+        editedFiles.current,
+        loadedFiles.current,
+        readFile,
+      )
+        .then((rows) => {
+          reviewIndexReady.current = true;
+          setEntries(rows);
           setAllQuestionsReady(true);
         })
         .catch((error) => {
           fullLoad.current = undefined;
           throw error;
         });
-    }
-    try {
-      if (files) {
-        await readQuestionFiles(files, readFile);
-        if (
-          !reviewIndexReady.current &&
-          (!fullLoad.current || loadedFiles.current.size < manifestFiles.current.length)
-        )
-          publishQuestions();
-        // Give the selected folder a paint before the full search and folder-management index.
-        requestAnimationFrame(() => requestAnimationFrame(() => void loadQuestions()));
-      } else await fullLoad.current;
+      await fullLoad.current;
     } catch (error) {
       setError(String(error));
     }
@@ -173,21 +174,19 @@ function App() {
 
   const loadAll = async () => {
     try {
-      const m = parseContentManifest(await read('manifest.json'));
-      manifestFiles.current = m.questions;
-      manifestVersion.current = m.generatedAt;
+      const m = await getManifest();
       setCatalog(m.questionCatalog);
       const requestedId = new URLSearchParams(location.search).get('q');
       const directFile = requestedId ? m.questionIndex?.[requestedId] : undefined;
       if (requestedId && directFile) {
         await readFile(directFile);
-        publishQuestions();
+        if (!reviewIndexReady.current) publishQuestions();
         setFile(directFile);
       }
       if (m.questionCatalog) {
         // Also prepare management controls when the user pauses on the initial screen.
-        deferredLoad.current = window.setTimeout(() => void loadQuestions(), 4000);
-      } else await loadQuestions();
+        if (!fullLoad.current) deferredLoad.current = window.setTimeout(() => void loadQuestions(), 4000);
+      } else await loadQuestions(undefined, true);
     } catch (e) {
       setError(String(e));
     }
@@ -470,6 +469,7 @@ function App() {
           selected={selected}
           onPick={pick}
           onLoadQuestions={loadQuestions}
+          onOpenSearch={() => void loadQuestions(undefined, true)}
           onReload={() => {
             if (
               draft &&
