@@ -125,18 +125,12 @@ describe('フィールドの 見た目（overworldView）', () => {
     expect(new Set(view)).toEqual(new Set([VIEW.RIDGE, VIEW.RIDGE2]));
   });
 
-  it('青森の段丘は崖面と階段を別の形で描く', () => {
+  it('青森の階段は隣の道につながる土のタイルで描く', () => {
     expect(viewTileAt([305], 1, 1, 0)).toBe(VIEW.CLIFF);
-    expect(viewTileAt([306], 1, 1, 0)).toBe(VIEW.STAIRS);
-    expect(overworldView([306, 306, 306], 3, 1)).toEqual([VIEW.STAIRS_LEFT, VIEW.STAIRS, VIEW.STAIRS_RIGHT]);
-  });
-
-  it('歩いて登れる道の段差だけを進行方向に合わせて描く', () => {
-    const road = [163, 163, 163];
-    expect(overworldView(road, 3, 1, [0, 1, 3])[0]).toBe(VIEW.RAMP_EAST_WEST);
-    expect(overworldView(road, 1, 3, [0, 1, 3])[0]).toBe(VIEW.RAMP_NORTH_SOUTH);
-    expect(overworldView(road, 3, 1, [0, 1, 3])[1]).toBe(viewTileAt(road, 3, 1, 1));
-    expect(overworldView(road, 3, 1, [0, 1, 3], [false, true])[0]).toBe(viewTileAt(road, 3, 1, 0));
+    const road = [163, 163, 163, 163, 163, 163, 163, 163, 163];
+    expect(overworldView([163, 163, 163, 306, 306, 306, 163, 163, 163], 3, 3)).toEqual(
+      overworldView(road, 3, 3),
+    );
   });
 
   it('県の フィールドと 離島に 使っている タイルは ぜんぶ 見た目が ある', () => {

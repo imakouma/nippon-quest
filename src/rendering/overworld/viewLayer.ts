@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import type { TerrainElevation } from '../../core/world/terrainElevation';
 import { NQ } from '../palette';
 import { addSheet } from '../sheet';
-import { buildElevationView, type ElevationFace } from './elevationView';
+import { buildElevationView } from './elevationView';
 import { buildEntranceIcons } from './entranceIcons';
 import { overworldView, VIEW } from './overworldView';
 import { oceanTextureTile, startOceanMotion } from './oceanMotion';
@@ -10,24 +10,16 @@ import { addTerrainMesh } from './terrainMesh';
 import { buildViewTexture } from './viewTiles';
 
 /** Tiledのbackgroundを保ったまま、フィールド用の見た目レイヤーをSceneへ重ねる。 */
-const FACE_TEXTURE = {
-  cliff: 'overworld-elevation-cliff',
-  stairs: 'overworld-elevation-stairs',
-} as const;
+const FACE_TEXTURE = 'overworld-elevation-cliff';
 
-function faceColor(style: ElevationFace['style'], x: number, y: number, height: number): string {
-  if (style === 'stairs') {
-    if (y === 0) return NQ.cloud;
-    if (y === height - 1) return NQ.gray;
-    return NQ.silver;
-  }
+function faceColor(x: number, y: number, height: number): string {
   if (y === 0) return NQ.bark;
   if (y === height - 1) return NQ.night;
   return (x + Math.floor(y / 3) * 5) % 7 === 0 ? NQ.brown : NQ.tan;
 }
 
-function buildFaceTexture(scene: Phaser.Scene, style: ElevationFace['style']): void {
-  const key = FACE_TEXTURE[style];
+function buildFaceTexture(scene: Phaser.Scene): void {
+  const key = FACE_TEXTURE;
   if (scene.textures.exists(key)) return;
   const canvas = document.createElement('canvas');
   canvas.width = 64;
@@ -38,7 +30,7 @@ function buildFaceTexture(scene: Phaser.Scene, style: ElevationFace['style']): v
     const left = frame * 16;
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < 16; x++) {
-        context.fillStyle = faceColor(style, x, y, height);
+        context.fillStyle = faceColor(x, y, height);
         context.fillRect(left + x, y, 1, 1);
       }
     }
@@ -66,13 +58,10 @@ export function addOverworldViewLayer(
     background.data.flatMap((row) => row.map((tile) => tile.index)),
     map.width,
     map.height,
-    elevation.tiles,
-    blockedTiles,
   );
   if (addTerrainMesh(scene, ids, elevation, tileSize, blockedTiles)) return true;
   if (ids.some((tile) => tile >= VIEW.WATER && tile <= VIEW.WATER_GLINT)) startOceanMotion(scene);
-  buildFaceTexture(scene, 'cliff');
-  buildFaceTexture(scene, 'stairs');
+  buildFaceTexture(scene);
   const viewMap = scene.make.tilemap({
     tileWidth: tileSize,
     tileHeight: tileSize,
@@ -98,7 +87,7 @@ export function addOverworldViewLayer(
   }
   for (const face of view.faces)
     scene.add
-      .image(face.x, face.y, FACE_TEXTURE[face.style], face.height / 4 - 1)
+      .image(face.x, face.y, FACE_TEXTURE, face.height / 4 - 1)
       .setOrigin(0, 0)
       .setDepth(0);
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => viewMap.destroy());
