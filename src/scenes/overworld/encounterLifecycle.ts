@@ -112,7 +112,7 @@ export interface EncounterLifecycle {
   start(context: EncounterContext): Promise<boolean>;
   startInFlow(context: EncounterContext, flow: EncounterFlowContext): Promise<EncounterResult | null>;
   resumeResult(context: EncounterContext, result: EncounterResult): Promise<boolean>;
-  finish(encounterId: string, result: EncounterResult): Promise<void>;
+  finish(encounterId: string, result: EncounterResult): Promise<boolean>;
   cancel(): void;
 }
 
@@ -122,8 +122,9 @@ interface ActiveEncounter {
   acceptingResult: boolean;
   result: Promise<EncounterResult>;
   resolveResult: (result: EncounterResult) => void;
-  completed: Promise<void>;
-  resolveCompleted: () => void;
+  completed: Promise<boolean>;
+  resolveCompleted: (applied: boolean) => void;
+  resultApplied: boolean;
   restoreRequired: boolean;
   restore: Promise<void> | null;
 }
@@ -170,7 +171,7 @@ class DefaultEncounterLifecycle implements EncounterLifecycle {
   private activate(context: EncounterContext): ActiveEncounter | null {
     if (this.current) return null;
     const result = deferred<EncounterResult>();
-    const completed = deferred<void>();
+    const completed = deferred<boolean>();
     const active: ActiveEncounter = {
       context,
       enteredFlow: false,
@@ -179,6 +180,7 @@ class DefaultEncounterLifecycle implements EncounterLifecycle {
       resolveResult: result.resolve,
       completed: completed.promise,
       resolveCompleted: completed.resolve,
+      resultApplied: false,
       restoreRequired: false,
       restore: null,
     };
@@ -209,6 +211,7 @@ class DefaultEncounterLifecycle implements EncounterLifecycle {
         encounterResultPolicy(context.source, battleResult),
         flow,
       );
+      active.resultApplied = true;
       return battleResult;
     } finally {
       if (active.restoreRequired) await restoreOnce();
@@ -216,15 +219,18 @@ class DefaultEncounterLifecycle implements EncounterLifecycle {
   }
 
   private async complete(active: ActiveEncounter): Promise<void> {
-    if (active.restoreRequired) {
-      active.restore ??= Promise.resolve()
-        .then(() => this.ports.restoreField(active.context))
-        .then(() => undefined);
-      await active.restore;
+    try {
+      if (active.restoreRequired) {
+        active.restore ??= Promise.resolve()
+          .then(() => this.ports.restoreField(active.context))
+          .then(() => undefined);
+        await active.restore;
+      }
+    } finally {
+      if (this.current === active) this.current = null;
+      active.acceptingResult = false;
+      active.resolveCompleted(active.resultApplied);
     }
-    if (this.current === active) this.current = null;
-    active.acceptingResult = false;
-    active.resolveCompleted();
   }
 
   async start(context: EncounterContext): Promise<boolean> {
@@ -253,12 +259,12 @@ class DefaultEncounterLifecycle implements EncounterLifecycle {
     }
   }
 
-  async finish(encounterId: string, result: EncounterResult): Promise<void> {
+  async finish(encounterId: string, result: EncounterResult): Promise<boolean> {
     const active = this.current;
-    if (!active || !active.acceptingResult || active.context.id !== encounterId) return;
+    if (!active || !active.acceptingResult || active.context.id !== encounterId) return false;
     active.acceptingResult = false;
     active.resolveResult(result);
-    await active.completed;
+    return active.completed;
   }
 
   async resumeResult(context: EncounterContext, result: EncounterResult): Promise<boolean> {

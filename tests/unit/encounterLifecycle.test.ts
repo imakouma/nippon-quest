@@ -241,6 +241,19 @@ describe('encounter lifecycle', () => {
     expect(calls).toEqual(['prepare:enc-1', 'launch:enc-1', 'restore:enc-1', 'apply:enc-1:complete-source']);
   });
 
+  it('戦闘直後の結果処理が例外で終わるとfinishはfalseを返す', async () => {
+    const failure = new Error('result failed');
+    const applyResult = vi.fn().mockRejectedValue(failure);
+    const { lifecycle, flow, ports } = lifecycleHarness({ applyResult });
+    const started = lifecycle.start(context('enc-1'));
+
+    await vi.waitFor(() => expect(ports.launchBattle).toHaveBeenCalled());
+    await expect(lifecycle.finish('enc-1', result('victory'))).resolves.toBe(false);
+    await started;
+    expect(flow.errors).toEqual([failure]);
+    expect(lifecycle.active).toBeNull();
+  });
+
   it('settled結果の再開はBattleを再起動せず、既存policyだけを一度反映する', async () => {
     const { lifecycle, ports, calls } = lifecycleHarness();
     const resumed = await lifecycle.resumeResult(
