@@ -49,8 +49,13 @@ describe('おみせ・やどや・かじや', () => {
   it('選んだ売買の品だけを表示する', () => {
     const game = { ...fresh(), inventory: { 'aomori-ringo': 1 } };
     const stock = shopStock(c.areas.get('aomori')!, c.items);
-    const buy = shopRows(stock, c.items, game, 'buy');
-    const sell = shopRows(stock, c.items, game, 'sell');
+    const items = new Map(c.items);
+    const get = vi.spyOn(items, 'get');
+    const buy = shopRows(stock, items, game, 'buy');
+    expect(get.mock.calls.map(([id]) => id)).toEqual(stock.map((entry) => entry.itemId));
+    get.mockClear();
+    const sell = shopRows(stock, items, game, 'sell');
+    expect(get.mock.calls.map(([id]) => id)).toEqual(['aomori-ringo']);
     expect(buy.length).toBeGreaterThan(0);
     expect(buy.every((row) => !row.key.startsWith('sell:'))).toBe(true);
     expect(sell.map((row) => row.key)).toEqual(['sell:aomori-ringo']);
