@@ -82,20 +82,23 @@ export function pickDiagnosticQuestion(
 ): QuestionConceptLink | null {
   const excluded = new Set(excludeQuestionIds);
   const priority = new Map(candidates.map((candidate) => [candidate.conceptId, candidate.confidence]));
-  return (
-    links
-      .filter((link) => !excluded.has(link.questionId) && link.diagnosticValue > 0)
-      .map((link) => ({
-        link,
-        score:
-          link.diagnosticValue *
-          link.concepts.reduce(
-            (sum, concept) => sum + (priority.get(concept.conceptId) ?? 0) * concept.weight,
-            0,
-          ),
-      }))
-      .filter(({ score }) => score > 0)
-      .sort((a, b) => b.score - a.score || a.link.questionId.localeCompare(b.link.questionId))[0]?.link ??
-    null
-  );
+  let best: QuestionConceptLink | null = null;
+  let bestScore = 0;
+  for (const link of links) {
+    if (excluded.has(link.questionId) || !(link.diagnosticValue > 0)) continue;
+    const score =
+      link.diagnosticValue *
+      link.concepts.reduce(
+        (sum, concept) => sum + (priority.get(concept.conceptId) ?? 0) * concept.weight,
+        0,
+      );
+    if (
+      score > bestScore ||
+      (best && score === bestScore && link.questionId.localeCompare(best.questionId) < 0)
+    ) {
+      best = link;
+      bestScore = score;
+    }
+  }
+  return best;
 }
