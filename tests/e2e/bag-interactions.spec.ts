@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { completeNewGameSetup } from './newGame';
+import { createNewGame } from '../../src/core/state/newGame';
+import { completeNewGameSetup, seedFirstSaveSlot } from './newGame';
 
 const pageErrors = new WeakMap<Page, string[]>();
 test.beforeEach(({ page }) => {
@@ -396,3 +397,48 @@ test.describe('レベル上限のタッチ操作', () => {
     await page.screenshot({ path: testInfo.outputPath('dex-level-caps-hidden.png'), fullPage: true });
   });
 });
+
+for (const [device, viewport] of [
+  ['iPhone 13', { width: 844, height: 390 }],
+  ['Pixel 7', { width: 915, height: 412 }],
+] as const) {
+  test.describe(device, () => {
+    test.use({ viewport, hasTouch: true, isMobile: true });
+
+    test('控えが先頭のとき、バッグ内の仲間を先頭に指定できる', async ({ page }, info) => {
+      await page.goto('/');
+      const game = createNewGame({ name: 'ハル', grade: 1 });
+      game.progress.position = { x: 656, y: 1392 };
+      Object.assign(game.progress.counters, {
+        'story.prologue': 1,
+        'story.hero-identity': 1,
+        'story.aomori.first-wild': 2,
+        'visit:aomori-field': 1,
+      });
+      game.progress.eventsDone.push('tutorial.battle-basics');
+      game.party.owned = [
+        { uid: 'lead-reserve', monsterId: 'iwate-kagurabi', level: 1, levelCap: 10, xp: 0 },
+        { uid: 'lead-bag', monsterId: 'iwate-kagurabi', level: 1, levelCap: 10, xp: 0 },
+      ];
+      game.party.team = ['lead-bag'];
+      game.party.reserve = ['lead-reserve'];
+      game.party.activeUid = 'lead-reserve';
+      game.party.bagPlacements['mon:lead-bag'] = { x: 2, y: 2 };
+      await seedFirstSaveSlot(page, game);
+      await page.getByRole('menuitem', { name: 'つづきから' }).tap();
+      await page.getByRole('button', { name: /スロット 1/ }).tap();
+      await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
+      await page.getByRole('button', { name: /もちもの・へんせい/ }).tap();
+      const bag = page.getByRole('dialog', { name: /もちもの・へんせい/ });
+      const companion = bag.locator('.nq-bag-grid [data-bag-key="mon:lead-bag"]');
+      await companion.tap();
+      const setLead = bag.getByRole('button', { name: 'せんとうに' });
+      await setLead.tap({ timeout: 5000 });
+      await expect(companion.locator('.nq-bag-lead')).toHaveText('せんとう');
+      await expect(setLead).toHaveCount(0);
+      const lead = await page.evaluate(() => window.__nq.registry.get('game').party.activeUid);
+      expect(lead).toBe('lead-bag');
+      await page.screenshot({ path: info.outputPath('bag-lead.png') });
+    });
+  });
+}

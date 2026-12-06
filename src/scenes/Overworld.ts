@@ -3030,7 +3030,7 @@ export class OverworldScene extends Phaser.Scene {
           size: monsterSize(def.id, c.monsters),
           inBag,
           roster: roster.has(o.uid),
-          leader: inBag && bagUids[0] === o.uid,
+          leader: inBag && gs.party.activeUid === o.uid,
           level: o.level,
           ...bagItems.monsterLevelCapBagThing(gs, o, c),
           element: def.element,
