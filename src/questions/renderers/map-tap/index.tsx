@@ -14,7 +14,7 @@ function View({
 }: {
   ctx: RendererContext;
   p: MapTapPayload;
-  onDone: (x: number, y: number, t: boolean) => void;
+  onDone: (x: number, y: number, t: boolean, answeredAt?: number) => void;
 }) {
   const [pick, setPick] = useState<{ x: number; y: number } | null>(null);
   const [cursor, setCursor] = useState({ x: 50, y: 50 });
@@ -24,9 +24,10 @@ function View({
     if (once.current) return;
     once.current = true;
     setPick({ x, y });
+    const answeredAt = performance.now();
     timer.current = window.setTimeout(() => {
       timer.current = null;
-      onDone(x, y, t);
+      onDone(x, y, t, answeredAt);
     }, 900);
   };
   useEffect(() => {
@@ -137,12 +138,12 @@ export const mapTapRenderer: QuestionRenderer = {
         h(View, {
           ctx,
           p,
-          onDone: (x, y, t) => {
+          onDone: (x, y, t, answeredAt) => {
             render(null, ctx.container);
             resolve({
               questionId: ctx.question.id,
               score: t ? 0 : mapTapScore(p, x, y),
-              timeMs: Math.round(performance.now() - start),
+              timeMs: Math.round((answeredAt ?? performance.now()) - start),
               attempts: t ? 0 : 1,
               timedOut: t,
               detail: { x, y },

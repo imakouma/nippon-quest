@@ -11,6 +11,7 @@ import {
 } from '../../src/core/battle/engine';
 import { makeHero, makeMonster, makeParty, statsAtLevel } from '../../src/core/battle/factory';
 import {
+  answeredAttackMultiplier,
   comboBonus,
   computeDamage,
   critChance,
@@ -28,6 +29,27 @@ import { battleItemAvailability, buildItemOptions } from '../../src/scenes/battl
 let D: BattleDeps;
 beforeAll(async () => {
   D = await deps();
+});
+
+it.each([
+  [1, 6000, 2],
+  [1, 6001, 1.5],
+  [1, 10000, 1.5],
+  [1, 10001, 1.2],
+  [1, 14000, 1.2],
+  [1, 14001, 1],
+  [1, 18000, 1],
+  [1, 19999, 1],
+  [0, 10, 0.55],
+  [0, 20000, 0.55],
+  [0.5, 19000, 1.2],
+])('残り時間による攻撃倍率: score=%s time=%s → %s', (score, timeMs, multiplier) => {
+  expect(answeredAttackMultiplier({ score, timeMs, timeLimitMs: 20000 }, D.settings)).toBe(multiplier);
+});
+
+it('制限なしと旧セーブの攻撃倍率は正解スコアから決まる', () => {
+  expect(answeredAttackMultiplier({ score: 1, timeMs: 19000 }, D.settings)).toBe(2);
+  expect(answeredAttackMultiplier({ score: 1, timeMs: 19000, timeLimitMs: 0 }, D.settings)).toBe(2);
 });
 
 const R = (score: number): ActionResult => ({ score, timeMs: 3000, attempts: 1 });
@@ -198,6 +220,27 @@ describe('ダメージ計算（BaseDamage × ScoreMultiplier × ComboBonus × El
       expect(scoreBand(score)).toBe(band);
       expect(scoreMultiplier(score, D.settings)).toBe(mult);
     }
+  });
+
+  it('実戦の攻撃に回答時間を適用し、チャージ技の消費と回収は同じにする', async () => {
+    const initial = tough((await setup({ skills: ['sk-kuku-rush'] })).state);
+    initial.player.subjectGauges.sansu = 100;
+    const attack = (timeMs: number) =>
+      act(
+        initial,
+        {
+          kind: 'skill',
+          skillId: 'sk-kuku-rush',
+          result: { ...R(1), timeMs, timeLimitMs: 20000 },
+        },
+        D,
+      );
+    const fast = attack(2000);
+    const slow = attack(19000);
+    expect(fast.state.enemy.hp).toBeLessThan(slow.state.enemy.hp);
+    expect(fast.state.player.subjectGauges.sansu).toBe(slow.state.player.subjectGauges.sansu);
+    expect(fast.state.ally.hero.skillMp).toEqual(slow.state.ally.hero.skillMp);
+    expect(fast.state.player.comboCount).toBe(slow.state.player.comboCount);
   });
 
   it('ポケモン型基礎式へ教材倍率と乱数を掛け、かしこさも必殺技へ反映する', async () => {

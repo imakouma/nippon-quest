@@ -12,6 +12,7 @@ const pairOf = (id: string) => id.slice(0, id.indexOf(':'));
 const sideOf = (id: string) => id.slice(id.indexOf(':') + 1);
 
 interface Done {
+  answeredAt?: number;
   score: number;
   timedOut: boolean;
   misses: number;
@@ -72,6 +73,7 @@ function PairMatchView({
     const result = {
       score: timedOut ? 0 : pairMatchScore(misses.current, payload.pairs.length),
       timedOut,
+      answeredAt: performance.now(),
       misses: misses.current,
       attempts: attempts.current,
     };
@@ -212,14 +214,14 @@ export const pairMatchRenderer: QuestionRenderer = {
           payload={payload}
           ctx={ctx}
           order={order}
-          finish={({ score, timedOut, misses, attempts }) => {
+          finish={({ score, timedOut, misses, attempts, answeredAt }) => {
             render(null, ctx.container);
             resolve({
               questionId: ctx.question.id,
               score,
               timedOut,
               attempts,
-              timeMs: Math.round(performance.now() - started),
+              timeMs: Math.round((answeredAt ?? performance.now()) - started),
               detail: { misses, order },
             });
           }}

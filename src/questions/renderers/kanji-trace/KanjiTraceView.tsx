@@ -10,6 +10,7 @@ import { TraceCanvas } from './TraceCanvas';
 import type { WritingData } from './writingAssessment';
 
 export interface KanjiTraceDone {
+  answeredAt?: number;
   score: number;
   timedOut: boolean;
   attempts: number;
@@ -34,7 +35,7 @@ export function KanjiTraceView({ payload, ctx, order, onDone, writing }: Props) 
   const complete = (next: Omit<KanjiTraceDone, 'timedOut'>, timedOut = false) => {
     if (ended.current) return;
     ended.current = true;
-    const finished = { ...next, score: timedOut ? 0 : next.score, timedOut };
+    const finished = { ...next, score: timedOut ? 0 : next.score, timedOut, answeredAt: performance.now() };
     setResult(finished);
     completionTimer.current = window.setTimeout(() => {
       completionTimer.current = null;

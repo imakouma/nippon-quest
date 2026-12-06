@@ -28,7 +28,14 @@ import {
   resolveHit,
   applyAdditionalEffect,
 } from './actionResolver';
-import { comboBonus, fleeChance, recruitChance, scoreBand, scoreMultiplier } from './damage';
+import {
+  answeredAttackMultiplier,
+  comboBonus,
+  fleeChance,
+  recruitChance,
+  scoreBand,
+  scoreMultiplier,
+} from './damage';
 import { skillHits } from './skillEffects';
 import type { BattleDeps } from './dependencies';
 import { commandPriority, initiativeOrder } from './initiative';
@@ -241,6 +248,7 @@ function useSkill(
         side: 'enemy',
         skill: sk,
         score,
+        attackMultiplier: answeredAttackMultiplier({ ...command.result, score }, st),
       });
       break;
     case 'heal':

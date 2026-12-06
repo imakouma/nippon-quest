@@ -15,7 +15,7 @@ function View({
 }: {
   payload: SortOrderPayload;
   ctx: Parameters<QuestionRenderer['mount']>[0];
-  finish: (score: number, timedOut: boolean, order: string[]) => void;
+  finish: (score: number, timedOut: boolean, order: string[], answeredAt?: number) => void;
 }) {
   const [order, setOrder] = useState(() => payload.cards.map(({ id }) => id));
   const latestOrder = useRef(order);
@@ -29,9 +29,10 @@ function View({
     const next = timedOut ? 0 : sortOrderScore(order, payload.answer);
     setScore(next);
     setDone(true);
+    const answeredAt = performance.now();
     timer.current = window.setTimeout(() => {
       timer.current = null;
-      finish(next, timedOut, order);
+      finish(next, timedOut, order, answeredAt);
     }, 900);
   };
   useEffect(() => {
@@ -123,14 +124,14 @@ export const sortOrderRenderer: QuestionRenderer = {
         <View
           payload={payload}
           ctx={ctx}
-          finish={(score, timedOut, order) => {
+          finish={(score, timedOut, order, answeredAt) => {
             render(null, ctx.container);
             resolve({
               questionId: ctx.question.id,
               score,
               timedOut,
               attempts: timedOut ? 0 : 1,
-              timeMs: Math.round(performance.now() - started),
+              timeMs: Math.round((answeredAt ?? performance.now()) - started),
               detail: { order },
             });
           }}

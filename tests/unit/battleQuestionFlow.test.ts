@@ -75,7 +75,7 @@ it('通常戦闘は他教科を20問解いた後も未回答を優先し、練�
       port,
     });
     expect(state.learning.attempts.at(-1)?.questionId).toBe(expected);
-    expect(result).toEqual({ score: 0.5, timeMs: 2_000, attempts: 1 });
+    expect(result).toEqual({ score: 0.5, timeMs: 2_000, timeLimitMs: expect.any(Number), attempts: 1 });
     expect(port.hide).toHaveBeenCalledOnce();
   }
   // Opening an explicit review question must keep its ID, even with an unanswered question available.
