@@ -56,7 +56,14 @@ test('カードで変更した音量と移動操作の設定が保存される',
   await bgm.press('ArrowLeft');
   await expect(bgm).toHaveValue('0.3');
   await settings.getByRole('slider', { name: /こうかおん/ }).fill('0.4');
-  await back();
+  await bgm.focus();
+  await page.keyboard.down('Escape');
+  const soundCard = settings.getByRole('button', { name: 'おと', exact: true });
+  await expect(soundCard).toBeVisible();
+  await soundCard.focus();
+  await page.keyboard.down('Escape');
+  await page.keyboard.up('Escape');
+  await expect(soundCard).toBeVisible();
   await openCard('そうさ');
   await settings.getByRole('button', { name: 'じゅうじキー' }).click();
   const preview = settings.locator('.nq-settings-preview');
