@@ -304,7 +304,7 @@ test('どうぐが増えても詳細と操作を保ち、クリック追加・�
   await expect(bag.locator('.nq-bag-packed [data-bag-key="item:aomori-ringo"]')).toHaveCount(1);
   await expect(bag.getByRole('status')).toContainText('どうぐは マスを');
   await bag.getByRole('button', { name: /(?:前|まえ)の どうぐを/ }).click();
-  await bag.getByRole('button', { name: /(?:次|つぎ)の どうぐを/ }).click();
+  await bag.getByRole('button', { name: /(?:次|つぎ)の どうぐを/ }).press('z');
   expect(await bag.locator('.nq-bag-packed').evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
   await page.screenshot({ path: testInfo.outputPath('bag-a-many-items.png') });
   await bag.locator('[data-bag-key="inv:aomori-ringo-no-yoroi"]').click();
@@ -439,6 +439,9 @@ for (const [device, viewport] of [
       const lead = await page.evaluate(() => window.__nq.registry.get('game').party.activeUid);
       expect(lead).toBe('lead-bag');
       await page.screenshot({ path: info.outputPath('bag-lead.png') });
+      await bag.getByRole('button', { name: /とじる/ }).press('z');
+      await expect(bag).toHaveCount(0);
+      await expect(page.getByRole('dialog', { name: 'メニュー', exact: true })).toBeVisible();
     });
   });
 }

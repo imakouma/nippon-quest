@@ -148,6 +148,15 @@ export function BagOverlay({
         selectedItem.click();
         return;
       }
+      const focusedButton =
+        isZ && !selectedItem && e.target instanceof Element
+          ? e.target.closest<HTMLButtonElement>('button')
+          : null;
+      if (focusedButton && boxRef.current?.contains(focusedButton)) {
+        e.preventDefault();
+        focusedButton.click();
+        return;
+      }
       if (
         (isConfirm || isZ) &&
         e.target instanceof HTMLElement &&
