@@ -371,6 +371,46 @@ for (const name of ['iPhone 13', 'Pixel 5'] as const) {
       const rows = page.locator('.nq-amap-list button');
       await expect(rows).toHaveCount(2);
       const mapDialog = page.locator('.nq-amap-view');
+      const pinch = await mapDialog.evaluate(async (map) => {
+        const canvas = map.querySelector<HTMLElement>('.nq-wmap-canvas')!;
+        const { x, y, width, height } = map.getBoundingClientRect();
+        const capture = map.setPointerCapture;
+        // Synthetic touch pointers do not have a browser capture target.
+        map.setPointerCapture = () => {};
+        const touch = (type: string, pointerId: number, offset: number) =>
+          map.dispatchEvent(
+            new PointerEvent(type, {
+              bubbles: true,
+              pointerType: 'touch',
+              pointerId,
+              clientX: x + width / 2 + offset,
+              clientY: y + height / 2,
+            }),
+          );
+        const transform = async () => {
+          await new Promise<void>((done) => requestAnimationFrame(() => done()));
+          const matrix = new DOMMatrixReadOnly(canvas.style.transform);
+          return { scale: matrix.a, x: matrix.e, y: matrix.f };
+        };
+        try {
+          touch('pointerdown', 1, -20);
+          touch('pointerdown', 2, 20);
+          touch('pointermove', 2, 60);
+          const before = await transform();
+          touch('pointerdown', 3, 40);
+          touch('pointerup', 1, -20);
+          touch('pointermove', 2, 61);
+          return { before, after: await transform() };
+        } finally {
+          touch('pointerup', 2, 61);
+          touch('pointerup', 3, 40);
+          map.setPointerCapture = capture;
+        }
+      });
+      expect(pinch.before.scale).toBeCloseTo(2);
+      expect(Math.abs(pinch.after.scale - pinch.before.scale)).toBeLessThanOrEqual(0.11);
+      expect(Math.abs(pinch.after.x - pinch.before.x)).toBeLessThanOrEqual(2);
+      expect(Math.abs(pinch.after.y - pinch.before.y)).toBeLessThanOrEqual(2);
       const close = page.getByRole('button', { name: /とじる/ });
       const progress = () =>
         page.evaluate(() => {
