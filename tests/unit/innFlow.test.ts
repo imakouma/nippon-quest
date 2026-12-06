@@ -6,6 +6,39 @@ import { QuestionBank } from '../../src/questions/engine/bank';
 import { commitInnStay, runInnTalk } from '../../src/scenes/overworld/innFlow';
 
 describe('宿屋の宿泊フロー', () => {
+  it('復帰地点と回復結果が保存されるまで宿泊の案内へ進まない', async () => {
+    const game = createNewGame({ name: 'ハル', grade: 1 }, 100);
+    game.player.gold = 50;
+    game.player.hp = 1;
+    const inn = { map: 'aomori-town', x: 8, y: 8 };
+    let finishSave!: () => void;
+    const pendingSave = new Promise<void>((resolve) => {
+      finishSave = resolve;
+    });
+    const persist = vi.fn(() => pendingSave);
+    const onFree = vi.fn(async () => {});
+    const stay = commitInnStay({
+      getGame: () => game,
+      persist,
+      max: () => ({ hp: 40, mp: 10 }),
+      inn,
+      reviewed: 1,
+      onFree,
+    });
+
+    expect(persist).toHaveBeenCalledWith(
+      expect.objectContaining({
+        player: expect.objectContaining({ hp: 40, gold: 55 }),
+        progress: expect.objectContaining({ lastInn: inn }),
+      }),
+    );
+    await Promise.resolve();
+    expect(onFree).not.toHaveBeenCalled();
+    finishSave();
+    await stay;
+    expect(onFree).toHaveBeenCalledTimes(1);
+  });
+
   it('無料宿泊の案内中に更新されたプレイ時間を上書きしない', async () => {
     let game = createNewGame({ name: 'ハル', grade: 1 }, 100);
     game.player.gold = 0;
@@ -13,7 +46,9 @@ describe('宿屋の宿泊フロー', () => {
 
     await commitInnStay({
       getGame: () => game,
-      setGame: (next) => (game = next),
+      persist: async (next) => {
+        game = next;
+      },
       max: () => ({ hp: 40, mp: 10 }),
       inn: { map: 'aomori-town', x: 8, y: 8 },
       reviewed: 0,
@@ -34,7 +69,9 @@ describe('宿屋の宿泊フロー', () => {
 
     await commitInnStay({
       getGame: () => game,
-      setGame: (next) => (game = next),
+      persist: async (next) => {
+        game = next;
+      },
       max: () => ({ hp: 40, mp: 10 }),
       inn: { map: 'aomori-town', x: 8, y: 8 },
       reviewed: 0,
@@ -57,7 +94,9 @@ describe('宿屋の宿泊フロー', () => {
 
     await commitInnStay({
       getGame: () => game,
-      setGame: (next) => (game = next),
+      persist: async (next) => {
+        game = next;
+      },
       max: () => ({ hp: 40, mp: 10 }),
       inn: { map: 'aomori-town', x: 8, y: 8 },
       reviewed: 0,
