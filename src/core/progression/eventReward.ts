@@ -51,8 +51,23 @@ export const rewardAreaBoss = (prev: GameState, areaId: string) => {
 
 /** score 以下でいちばん高い段の報酬。どれにも届かなければいちばん低い段（score 0 でも必ず何かもらえる） */
 export function pickReward(tiers: readonly RewardTier[], score: number): Reward {
-  const sorted = [...tiers].sort((a, b) => b.min - a.min);
-  return (sorted.find((t) => score >= t.min) ?? sorted[sorted.length - 1])?.reward ?? {};
+  let earned: RewardTier | undefined;
+  let earnedMin = -Infinity;
+  let fallback: RewardTier | undefined;
+  let fallbackMin = Infinity;
+  for (const tier of tiers) {
+    const min = tier.min;
+    if (score >= min && (!earned || min > earnedMin)) {
+      earned = tier;
+      earnedMin = min;
+    }
+    // 同じ最低条件が並ぶ場合、未到達時は従来どおり最後の報酬を使う。
+    if (min <= fallbackMin) {
+      fallback = tier;
+      fallbackMin = min;
+    }
+  }
+  return (earned ?? fallback)?.reward ?? {};
 }
 
 export type RewardLine =
