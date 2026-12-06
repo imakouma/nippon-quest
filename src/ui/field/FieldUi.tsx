@@ -3,7 +3,8 @@ import type { GameState } from '../../core/state/schema';
  * フィールドの DOM 部品：地図ボタン（HUD）、移動したときの場所の名前、名所のカットイン。
  * ロジックは持たない。Overworld シーンが props を渡して render する。
  */
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { michiruCanvas } from '../../rendering/overworld/fieldArt';
 import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
 import { RubyLabel } from '../RubyLabel';
@@ -58,6 +59,7 @@ export function FieldHud({
   showDirection = false,
   dev,
 }: FieldHudProps) {
+  const michiruArt = useMemo(() => michiruCanvas().toDataURL(), []);
   return (
     <div
       class="nq-fhud"
@@ -93,13 +95,7 @@ export function FieldHud({
               onClick={() => onJournal(guidance.label)}
               aria-label={displayText(t('field.journalOpenGoal', { goal: guidance.label }))}
             >
-              <span
-                class="nq-objective-face"
-                aria-hidden="true"
-                style={{
-                  backgroundImage: `url(${import.meta.env.BASE_URL}assets/sprites/animations/batch-01/michiru-v1.png)`,
-                }}
-              />
+              <img class="nq-objective-face" src={michiruArt} alt="" />
               <span class="nq-objective-text">
                 <RubyLabel text={guidance.label} />
               </span>
@@ -133,12 +129,7 @@ export function FieldHud({
             guidance.marker ? { left: `${guidance.marker.x}px`, top: `${guidance.marker.y}px` } : undefined
           }
         >
-          <span
-            class="nq-quest-face"
-            style={{
-              backgroundImage: `url(${import.meta.env.BASE_URL}assets/sprites/animations/batch-01/michiru-v1.png)`,
-            }}
-          />
+          <img class="nq-quest-face" src={michiruArt} alt="" />
           <svg
             class="nq-quest-arrow"
             viewBox="0 0 24 36"

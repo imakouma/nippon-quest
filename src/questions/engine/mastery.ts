@@ -2,6 +2,7 @@
  * MasteryStore: 単元（unit）ごとの習熟度 0〜1。正答 score の指数移動平均。
  * GameState に保存されるプレーンなオブジェクトを包む。
  */
+import { addProgressValue } from '../../shared/safeInteger';
 import type { QuestionResult } from '../contracts';
 
 export interface MasteryRecord {
@@ -29,7 +30,7 @@ export class MasteryStore {
   record(unit: string, result: Pick<QuestionResult, 'score'>, now = Date.now()): void {
     const prev = this.data[unit];
     const value = prev ? prev.value + this.alpha * (result.score - prev.value) : result.score;
-    this.data[unit] = { value, n: (prev?.n ?? 0) + 1, lastAt: now };
+    this.data[unit] = { value, n: addProgressValue(prev?.n ?? 0, 1), lastAt: now };
   }
 
   /** 習熟度が閾値未満の単元（弱い順） */

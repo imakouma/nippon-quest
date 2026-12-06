@@ -24,9 +24,7 @@ export function StoryNamePrompt({
       class={illustration ? 'nq-story-name nq-story-name-illustrated' : 'nq-story-name'}
       role="dialog"
       aria-modal="true"
-      aria-label={
-        companion ? t('field.aomoriRoute.nicknameTitle') : displayText(t('field.prologueNameTitle'))
-      }
+      aria-label={displayText(t(companion ? 'field.aomoriRoute.nicknameTitle' : 'field.prologueNameTitle'))}
       tabIndex={-1}
     >
       {illustration && (

@@ -63,15 +63,13 @@ export function partyFromGameState(
   hero.skills = [...loadout.normal, ...loadout.charge];
   hero.skillLoadoutActive = true;
   hero.stats = applySpecialtyTreasureBonus(hero.stats, specialtyTreasureBonus(gs, c.areas, c.items));
+  // バッグで主人公に隣接した仲間の属性支援。戦闘方式そのものは従来のターン制を保つ。
+  const adjacent = adjacencyBonus(gs, bagContext(gs, c), hero.stats);
+  for (const [k, v] of Object.entries(adjacent.stats)) hero.stats[k as keyof typeof hero.stats] += v ?? 0;
   // 戦闘は今の HP/MP から始まる（前の戦闘のダメージを持ち越す）。0 で始まらないよう最低 1
   hero.hp = Math.max(1, Math.min(hero.stats.hp, p.hp));
   hero.mp = Math.max(0, Math.min(hero.stats.mp, p.mp));
   hero.skillMp = { ...p.skillMp };
-
-  // バッグで主人公に隣接した仲間の属性支援。戦闘方式そのものは従来のターン制を保つ。
-  const adjacent = adjacencyBonus(gs, bagContext(gs, c), hero.stats);
-  for (const [k, v] of Object.entries(adjacent.stats)) hero.stats[k as keyof typeof hero.stats] += v ?? 0;
-  hero.hp = Math.min(hero.hp, hero.stats.hp);
 
   // バトルに出るのは バッグに 入れた 仲間だけ（何体でも）。あずけている 仲間は 入れかえにも出ない
   const owned = battleRosterUids(gs)

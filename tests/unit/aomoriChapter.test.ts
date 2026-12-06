@@ -17,6 +17,7 @@ import {
   applyAomoriMusubiResult,
   finishAomoriRival,
 } from '../../src/scenes/overworld/aomoriPlaza';
+import { aomoriPlazaChallengeArt, aomoriPlazaPartnerArt } from '../../src/scenes/overworld/aomoriPlazaArt';
 import { setAomoriKagurabiPhase } from '../../src/core/progression/aomoriKagurabi';
 import { runOpeningSequence } from '../../src/scenes/overworld/storyFlow';
 import {
@@ -225,6 +226,7 @@ describe('青森編の進行', () => {
       },
       refresh: vi.fn(),
       startRival: vi.fn(),
+      companionName: (id: string) => id,
       nickname: vi.fn(async () => 'りん'),
     };
     const context = {
@@ -236,7 +238,7 @@ describe('青森編の進行', () => {
     await aomoriPlaza(field);
     expect(field.startRival).toHaveBeenCalledWith(expect.objectContaining({ enemyId: aomoriRival(game) }));
     expect(new Set(seen.splice(0))).toEqual(
-      new Set([aomoriPaperImage(23), aomoriPaperImage(5), aomoriBranchIllustration(6, game)]),
+      new Set([aomoriPaperImage(23), aomoriPlazaPartnerArt(partner), aomoriPlazaChallengeArt(partner)]),
     );
     expect(
       dialogue.some(

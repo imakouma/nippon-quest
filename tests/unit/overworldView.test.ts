@@ -125,10 +125,12 @@ describe('フィールドの 見た目（overworldView）', () => {
     expect(new Set(view)).toEqual(new Set([VIEW.RIDGE, VIEW.RIDGE2]));
   });
 
-  it('青森の段丘は崖面と階段を別の形で描く', () => {
+  it('青森の階段は隣の道につながる土のタイルで描く', () => {
     expect(viewTileAt([305], 1, 1, 0)).toBe(VIEW.CLIFF);
-    expect(viewTileAt([306], 1, 1, 0)).toBe(VIEW.STAIRS);
-    expect(overworldView([306, 306, 306], 3, 1)).toEqual([VIEW.STAIRS_LEFT, VIEW.STAIRS, VIEW.STAIRS_RIGHT]);
+    const road = [163, 163, 163, 163, 163, 163, 163, 163, 163];
+    expect(overworldView([163, 163, 163, 306, 306, 306, 163, 163, 163], 3, 3)).toEqual(
+      overworldView(road, 3, 3),
+    );
   });
 
   it('県の フィールドと 離島に 使っている タイルは ぜんぶ 見た目が ある', () => {

@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import type { ActionResult, BattleState } from '../../src/core/battle/types';
+import type { ContentIndex } from '../../src/core/content/loader';
 import { seedFirstSaveSlot } from './newGame';
 import { createNewGame } from '../../src/core/state/newGame';
 import { chooseStoryCompanion } from '../../src/core/progression/storyCompanion';
@@ -24,6 +26,34 @@ async function openKokugoAtlas(page: Page, state: ReturnType<typeof createNewGam
   return atlas;
 }
 
+test('横画面で暗証番号を入力して保護者設定を開ける', async ({ page }, info) => {
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.height, height: size.width });
+  const state = createNewGame({ name: 'ハル', grade: 1 });
+  state.progress.counters['story.prologue'] = 1;
+  await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
+    times: 1,
+  });
+  await page.goto('/');
+  await seedFirstSaveSlot(page, state);
+  await page.getByRole('menuitem', { name: /つづきから/ }).tap();
+  await page.getByRole('button', { name: /スロット 1/ }).tap();
+  await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
+  await page.getByRole('button', { name: 'せってい', exact: true }).tap();
+  await page
+    .getByRole('dialog', { name: 'せってい' })
+    .getByRole('button', { name: /ほごしゃ/ })
+    .tap();
+  const parent = page.getByRole('dialog', { name: /ほごしゃ/ });
+  const pin = parent.getByLabel('あんしょうばんごう');
+  await pin.tap();
+  await expect(pin).toHaveAttribute('inputmode', 'numeric');
+  await pin.fill('123456');
+  await page.screenshot({ path: info.outputPath('parent-pin-landscape.png') });
+  await parent.getByRole('button', { name: 'ひらく' }).tap();
+  await expect(parent.locator('.nq-parent-content')).toBeVisible();
+});
+
 test('復習で誤答したあとにノートへ戻り、同じ問題を解き直せる', async ({ page }, info) => {
   test.setTimeout(90_000);
   const size = page.viewportSize()!;
@@ -41,6 +71,11 @@ test('復習で誤答したあとにノートへ戻り、同じ問題を解き�
   await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
   await page.locator('.nq-menu-card-mistakes').tap();
   const start = page.getByRole('button', { name: /やってみる/ });
+  await start.tap();
+  await expect(page.locator('#nq-question-prompt')).toContainText('とけいを みよう');
+  await page.getByRole('button', { name: /もどる/ }).tap();
+  await expect(start).toBeVisible();
+  expect(await page.evaluate(() => window.__nq.registry.get('game').learning.attempts.length)).toBe(0);
   await start.tap();
   await page
     .locator('.nq-choice')
@@ -586,6 +621,76 @@ test('スマホの戦闘画面でメッセージと技をタップできる', as
   await expect(page.locator('[data-skill]:not(.nq-opt-off)').first()).toBeVisible();
 });
 
+test('スマホでチャージ技を選んだ仲間が先に倒れてもMPとゲージを消費しない', async ({ page }, info) => {
+  test.setTimeout(120_000);
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.height, height: size.width });
+  await page.goto('/?debug=battle&enemy=aomori-ringoron&lv=8', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
+  await page.locator('.nq-box').tap();
+  const command = page.locator('[data-cmd="skill"]');
+  await expect(command).toBeVisible();
+  await page.evaluate(() => {
+    const battle = window.__nq.scene.getScene('Battle') as unknown as {
+      state: BattleState;
+      time: { timeScale: number };
+      tweens: { timeScale: number };
+      content: ContentIndex;
+      syncViews(): void;
+      showCommands(): void;
+      askSkill(): Promise<ActionResult>;
+    };
+    battle.time.timeScale = 8;
+    battle.tweens.timeScale = 8;
+    const { state } = battle;
+    const skill = battle.content.skills.get('sk-kazoe-giri')!;
+    // Keep the first-grade question mapping while giving the test companion a gauge cost.
+    skill.costGauge = 50;
+    const definition = battle.content.monsters.get('aomori-nebutan')!;
+    const partner = {
+      ...state.ally.hero,
+      id: 'charge-partner',
+      refId: definition.id,
+      name: definition.name,
+      element: definition.element,
+      isHero: false as const,
+      skills: [skill.id],
+      skillMp: { [skill.id]: 2 },
+      hp: 1,
+      stats: { ...definition.baseStats, spd: 1 },
+    };
+    state.ally.monsters = [partner];
+    state.ally.activeMonsterIndex = 0;
+    state.companion = { id: partner.id, name: partner.name, activeSkill: null, passiveSkill: null };
+    state.player.subjectGauges.sansu = 50;
+    state.enemy.stats.spd = 999;
+    state.enemy.skills = [];
+    battle.askSkill = async () => ({ score: 1, timeMs: 1, attempts: 1 });
+    battle.syncViews();
+    battle.showCommands();
+  });
+  const enemyHp = await page.getByRole('meter', { name: 'リンゴロン HP' }).textContent();
+  await command.tap();
+  await page.locator('[data-charge-toggle]').tap();
+  const partnerSkill = page.locator('[data-skill="sk-kazoe-giri"][data-actor="charge-partner"]');
+  await expect(partnerSkill).toBeEnabled();
+  await page.screenshot({ path: info.outputPath('charge-before-knockout.png') });
+  await partnerSkill.tap();
+  await expect(command).toBeVisible({ timeout: 40_000 });
+  await expect(page.getByRole('meter', { name: 'リンゴロン HP' })).toHaveText(enemyHp!);
+  const remaining = await page.evaluate(() => {
+    const { state } = window.__nq.scene.getScene('Battle') as unknown as { state: BattleState };
+    const partner = state.ally.monsters[0]!;
+    return {
+      hp: partner.hp,
+      mp: partner.skillMp?.['sk-kazoe-giri'],
+      gauge: state.player.subjectGauges.sansu,
+    };
+  });
+  expect(remaining).toEqual({ hp: 0, mp: 2, gauge: 50 });
+  await page.screenshot({ path: info.outputPath('charge-after-knockout.png') });
+});
+
 test('スマホのフィールドでメニューをタップして開ける', async ({ page, browserName }, testInfo) => {
   test.setTimeout(120_000);
   const size = page.viewportSize()!;
@@ -918,4 +1023,41 @@ test('広場でカグラビを相棒に選ぶと、イズミコを連れたリ�
   await expect(dialogue).toBeVisible();
   for (let step = 0; step < 10 && (await dialogue.isVisible()); step++) await dialogue.tap();
   await expect(page.locator('.nq-box-text')).toContainText('イズミコ', { timeout: 20_000 });
+});
+
+test('愛知のとこやの会話をタップで進めて髪型メニューを開く', async ({ page }, info) => {
+  test.setTimeout(120_000);
+  const screen = page.viewportSize()!;
+  await page.setViewportSize({ width: screen.height, height: screen.width });
+  await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
+    times: 1,
+  });
+  await page.goto('/');
+  const state = createNewGame({ name: 'ハル', grade: 1 });
+  state.progress.counters['story.prologue'] = 1;
+  state.progress.counters['story.hero-identity'] = 1;
+  state.progress.counters['visit:aichi-town'] = 1;
+  state.progress.counters['dev:all'] = 1;
+  state.progress.counters['story.town.aichi'] = 1;
+  state.progress.currentIsland = 'tokai';
+  state.progress.fieldSnapshot.facing = 'up';
+  state.progress.currentArea = 'aichi';
+  state.progress.currentMap = 'aichi-town';
+  state.progress.position = { x: 39 * 16, y: 19 * 16 };
+  await seedFirstSaveSlot(page, state);
+  await page.getByRole('menuitem', { name: /つづきから/ }).tap();
+  await page.getByRole('button', { name: /スロット 1/ }).tap();
+  await expect(page.locator('canvas[data-player-tile]')).toHaveAttribute('data-player-tile', '39,19');
+  await page.getByRole('button', { name: 'はなす', exact: true }).tap();
+
+  const dialogue = page.getByRole('dialog', { name: 'かいわ' });
+  const line = dialogue.locator('.nq-dlg-text');
+  for (const expected of [/かみがた.*竹島/, /うかぶ.*(?:島|しま)/, /どんな かみがた/]) {
+    if ((await line.getAttribute('aria-live')) === 'off') await line.tap();
+    await expect(line).toContainText(expected);
+    if (expected.source.includes('竹島'))
+      await page.screenshot({ path: info.outputPath('aichi-barber.png') });
+    await line.tap();
+  }
+  await expect(page.locator('.nq-barber')).toBeVisible();
 });

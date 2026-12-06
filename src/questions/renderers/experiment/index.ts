@@ -14,13 +14,13 @@ export const experimentRenderer: QuestionRenderer = {
         h(ExperimentView, {
           ctx,
           payload,
-          onDone: ({ score, timedOut, prediction, runs }) => {
+          onDone: ({ score, timedOut, prediction, runs, answeredAt }) => {
             render(null, ctx.container);
             resolve({
               questionId: ctx.question.id,
               score,
-              timeMs: Math.round(performance.now() - startedAt),
-              attempts: runs,
+              timeMs: Math.round((answeredAt ?? performance.now()) - startedAt),
+              attempts: timedOut ? 0 : 1,
               timedOut,
               detail: { prediction, runs },
             });

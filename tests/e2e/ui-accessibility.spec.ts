@@ -129,8 +129,11 @@ test('物語画面は読みやすい操作部と現在位置を持つ', async ({
   const story = page.getByRole('dialog', { name: 'ものがたりの シーン' });
   const skip = story.getByRole('button', { name: 'スキップ' });
   const auto = story.getByRole('button', { name: /オート/ });
+  await expect(story).toBeVisible({ timeout: 30_000 });
   await expect(story).toHaveAttribute('aria-modal', 'true');
   await expect(story).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(story.locator('.nq-cutscene-advance')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(auto).toBeFocused();
   const skipBox = await skip.boundingBox();
@@ -139,10 +142,9 @@ test('物語画面は読みやすい操作部と現在位置を持つ', async ({
   expect(
     Number.parseFloat(await skip.evaluate((node) => getComputedStyle(node).fontSize)),
   ).toBeGreaterThanOrEqual(18);
+  await expect(story.getByRole('button', { name: /オート/ })).toHaveCount(1);
   expect(
-    Number.parseFloat(
-      await story.locator('.nq-cutscene-mode').evaluate((node) => getComputedStyle(node).fontSize),
-    ),
+    Number.parseFloat(await auto.evaluate((node) => getComputedStyle(node).fontSize)),
   ).toBeGreaterThanOrEqual(16);
   await expect(auto).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Enter');
@@ -220,10 +222,16 @@ test('メニューと保護者画面はモーダルとしてフォーカスを�
   const parent = page.getByRole('dialog', { name: /ほごしゃ/ });
   await expect(parent).toBeVisible();
   await expect(parent).toHaveAttribute('aria-modal', 'true');
-  await expect(page.getByLabel('こたえ')).toBeFocused();
+  const pin = parent.getByLabel('あんしょうばんごう');
+  await expect(pin).toBeFocused();
+  await expect(pin).toHaveAttribute('type', 'password');
   await page.screenshot({ path: '/tmp/nihonquest-parent-960x540.png' });
 
-  await page.getByLabel('こたえ').fill('12');
+  await pin.fill('12');
+  await parent.getByRole('button', { name: 'ひらく' }).click();
+  await expect(parent.getByRole('alert')).toHaveText('あんしょうばんごうが ちがいます');
+  await expect(parent.locator('.nq-parent-content')).toHaveCount(0);
+  await pin.fill('１２３４５６');
   await parent.getByRole('button', { name: 'ひらく' }).click();
   await expect(parent.locator('.nq-parent-content')).toBeVisible();
   await expect(parent.getByRole('combobox', { name: /しゅつだい.*学年/ })).toBeFocused();

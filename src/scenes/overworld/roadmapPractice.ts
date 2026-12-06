@@ -111,8 +111,6 @@ async function runRoadmapPracticeSelection(
     h(QuestionFrame, {
       host: questionHost,
       title: content.units.get(selection.actualUnitId)?.name ?? selection.actualUnitId,
-      subject: question.subject,
-      hint: t('field.roadmapQuestionHint'),
     }),
     root,
   );

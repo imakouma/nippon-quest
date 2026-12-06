@@ -175,7 +175,7 @@ export function resolveHit(
     scoreBand: damage.band,
     comboMult: damage.comboMult,
   });
-  if (input.skill && input.defender.hp > 0) {
+  if (input.skill) {
     applyAdditionalEffect(
       input.skill,
       input.attacker,
@@ -328,7 +328,7 @@ export function resolveCompanionAction(
   rng: Rng,
   events: BattleEvent[],
   action: BattleActionRef,
-  companionId = state.companion?.id,
+  companionId: string | undefined,
 ): void {
   const monster = state.ally.monsters.find((candidate) => candidate.id === companionId);
   if (!monster || monster.hp <= 0) return;

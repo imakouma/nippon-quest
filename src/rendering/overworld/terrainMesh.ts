@@ -276,7 +276,7 @@ export function addTerrainMesh(
   let cliffFaces: TerrainFaceTriangle[] = [];
   let cliffMeshFaces: Phaser.Geom.Mesh.Face[] = [];
   let rims: TerrainGeometry['rims'] = [];
-  const buildingMasks = new Map<
+  const terrainMasks = new Map<
     Phaser.GameObjects.Image,
     { graphics: Phaser.GameObjects.Graphics; mask: Phaser.Display.Masks.GeometryMask }
   >();
@@ -314,7 +314,16 @@ export function addTerrainMesh(
     // Phaser reorders its face list by depth after each projection.
     cliffMeshFaces = [...faceMesh.faces];
 
-    for (const prop of props) prop.image.destroy();
+    for (const prop of props) {
+      const entry = terrainMasks.get(prop.image);
+      if (entry) {
+        prop.image.clearMask();
+        entry.mask.destroy();
+        entry.graphics.destroy();
+        terrainMasks.delete(prop.image);
+      }
+      prop.image.destroy();
+    }
     props = [];
     const endX = Math.min(elevation.width, bounds.x + bounds.width);
     const endY = Math.min(elevation.height, bounds.y + bounds.height);
@@ -411,25 +420,25 @@ export function addTerrainMesh(
       prop.image
         .setPosition(centerX + projected.x, centerZ + projected.y)
         .setScale(scale, ridge ? scale * 1.5 : scale);
+      if (ridge) maskImageBehindTerrain(prop.image, prop.point, projected.depth, centerX, centerZ);
     }
   };
 
   const heroBounds = new Phaser.Geom.Rectangle();
   const treeBounds = new Phaser.Geom.Rectangle();
-  const buildingBounds = new Phaser.Geom.Rectangle();
+  const occludedBounds = new Phaser.Geom.Rectangle();
 
-  // Buildings are drawn after the terrain meshes. Cut out the parts covered by raised
-  // terrain in front of the building without hiding its roof or changing its entrance.
-  const maskBuildingBehindTerrain = (
+  // Cut out parts of images that are covered by higher terrain in front of them.
+  const maskImageBehindTerrain = (
     building: Phaser.GameObjects.Image,
     point: Field3dPoint,
     depth: number,
     centerX: number,
     centerZ: number,
   ) => {
-    let entry = buildingMasks.get(building);
+    let entry = terrainMasks.get(building);
     if (building.mask && building.mask !== entry?.mask) return;
-    const bounds = building.getBounds(buildingBounds);
+    const bounds = building.getBounds(occludedBounds);
     entry?.graphics.clear();
     let hasOccluder = false;
     const addTriangle = (
@@ -448,7 +457,7 @@ export function addTerrainMesh(
       if (!entry) {
         const graphics = scene.make.graphics({ x: centerX, y: centerZ }, false);
         entry = { graphics, mask: graphics.createGeometryMask().setInvertAlpha() };
-        buildingMasks.set(building, entry);
+        terrainMasks.set(building, entry);
       }
       if (!hasOccluder) entry.graphics.setPosition(centerX, centerZ).fillStyle(0xffffff);
       entry.graphics.fillTriangle(a.x, -a.y, b.x, -b.y, c.x, -c.y);
@@ -521,7 +530,7 @@ export function addTerrainMesh(
         child instanceof Phaser.GameObjects.Image &&
         (child.texture.key === 'fld.icon.town' || child.texture.key.startsWith('fld.station.'))
       ) {
-        maskBuildingBehindTerrain(child, point, projected.depth, centerX, centerZ);
+        maskImageBehindTerrain(child, point, projected.depth, centerX, centerZ);
       }
       if (child === playerSprite) hero = { depth: child.depth, bounds: child.getBounds(heroBounds) };
     }
@@ -557,7 +566,7 @@ export function addTerrainMesh(
     topMesh.destroy();
     faceMesh.destroy();
     rimGraphics.destroy();
-    for (const [building, { graphics, mask }] of buildingMasks) {
+    for (const [building, { graphics, mask }] of terrainMasks) {
       if (building.mask === mask) building.clearMask();
       mask.destroy();
       graphics.destroy();
