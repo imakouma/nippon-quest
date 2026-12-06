@@ -197,6 +197,27 @@ describe('kanji-trace renderer', () => {
     expect(unlimited.container.querySelector('[role=progressbar]')).toBeNull();
   });
 
+  it('漢字の読みの回答時間に採点演出を含めない', async () => {
+    const { container, result } = mount({
+      mode: 'reading',
+      kanji: '見',
+      reading: 'みる',
+      choices: ['みる', 'きく'],
+      answer: 'みる',
+    });
+    act(() => {
+      vi.advanceTimersByTime(350);
+      const answer = Array.from(container.querySelectorAll<HTMLButtonElement>('.nq-choice')).find(
+        (choice) => choice.querySelector('.nq-choice-content')?.textContent === 'みる',
+      );
+      answer!.click();
+    });
+    act(() => {
+      vi.advanceTimersByTime(900);
+    });
+    await expect(result).resolves.toMatchObject({ score: 1, timeMs: 350, timedOut: false });
+  });
+
   it('supports touch pointer drawing, clear, submission, and RubyText hints', async () => {
     const { container, result } = mount({
       kanji: '山',
