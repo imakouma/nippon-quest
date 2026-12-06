@@ -190,18 +190,24 @@ test('text-input：数字を記入する問題は教科と学年によらずテ�
   await expect(page.locator('.nq-feedback-wrong')).toHaveText('おしい！');
 });
 
-test('experiment：予想・操作・結果の状態を読み上げ用に持つ', async ({ page }) => {
+test('experiment：予想・操作・結果の状態を読み上げ用に持つ', async ({ page }, info) => {
   await page.goto('/playground.html?q=sample.experiment.water.0001');
   const choice = page.locator('.nq-exp-choices button').first();
   await expect(choice).toHaveAttribute('aria-describedby', 'nq-exp-predict-prompt');
-  await choice.click();
-  await page.getByRole('button', { name: 'ためしてみる' }).click();
+  if (info.project.use.hasTouch) await choice.tap();
+  else await choice.click();
+  await page.getByRole('button', { name: 'ためしてみる' }).press('Enter');
   const slider = page.getByRole('slider').first();
+  await expect(slider).toBeFocused();
+  const original = await slider.inputValue();
+  await page.keyboard.press('ArrowRight');
+  await expect(slider).not.toHaveValue(original);
   await expect(slider).toHaveAttribute('aria-describedby', 'nq-question-prompt');
   await expect.poll(() => page.locator('.pg-stage').evaluate(inspectQuestion)).toEqual([]);
   await expect(page.locator('.nq-exp-control output').first()).toHaveAttribute('aria-live', 'polite');
-  await page.getByRole('button', { name: 'じっけんする' }).click();
+  await page.getByRole('button', { name: 'じっけんする' }).press('Enter');
   await expect(page.locator('.nq-exp-outcome')).toHaveAttribute('role', 'status');
+  await expect(page.getByRole('button', { name: /もういちど/ })).toBeFocused();
   await expect.poll(() => page.locator('.pg-stage').evaluate(inspectQuestion)).toEqual([]);
 });
 
