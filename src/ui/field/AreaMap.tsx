@@ -182,15 +182,6 @@ export function AreaMapOverlay({
         e.target.closest('button, input, select, textarea, [contenteditable="true"]');
       if (inControl && (e.key === 'Enter' || e.key === ' ')) return;
       const L = live.current;
-      if (
-        L.mode === 'goals' &&
-        e.key !== 'Escape' &&
-        e.key !== 'x' &&
-        e.key !== 'X' &&
-        e.key !== 'm' &&
-        e.key !== 'M'
-      )
-        return;
       const confirmZ = e.key === 'z' || e.key === 'Z';
       if (confirmZ && e.repeat) return;
       if (confirmZ && inControl && dialogRef.current?.contains(inControl)) {
@@ -200,6 +191,15 @@ export function AreaMapOverlay({
         }
         return;
       }
+      if (
+        L.mode === 'goals' &&
+        e.key !== 'Escape' &&
+        e.key !== 'x' &&
+        e.key !== 'X' &&
+        e.key !== 'm' &&
+        e.key !== 'M'
+      )
+        return;
       switch (e.key) {
         case 'ArrowUp':
           if (L.n) L.pick((L.sel - 1 + L.n) % L.n);

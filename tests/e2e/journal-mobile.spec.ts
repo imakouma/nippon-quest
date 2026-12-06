@@ -138,10 +138,11 @@ test('手帳の目標と達成済みをスマホ横画面で切り替えられ�
   expect(await labelScans()).toBe('2');
   await page.screenshot({ path: testInfo.outputPath('journal-landscape.png') });
   const mission = dialog.locator('.nq-journal-goal').filter({ hasText: 'リンゴロン' });
-  await mission.tap();
-  await track.tap();
+  await mission.press('z');
+  await expect(mission).toHaveAttribute('aria-pressed', 'true');
+  await track.press('z');
   await expect(track).toHaveAttribute('aria-pressed', 'true');
-  await dialog.getByRole('button', { name: /とじる/ }).tap();
+  await dialog.getByRole('button', { name: /とじる/ }).press('z');
   await expect(page.locator('.nq-quest-objective')).toContainText('リンゴロン');
   await page.locator('.nq-quest-objective').tap();
   await expect(dialog.locator('.nq-journal-goal').filter({ hasText: 'リンゴロン' })).toHaveAttribute(
