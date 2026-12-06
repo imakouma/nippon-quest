@@ -160,15 +160,17 @@ describe('FieldContextActions', () => {
   });
 
   it('resolved action and last rendered action are tracked separately', () => {
+    let locked = false;
+    const indexOf = vi.fn((x: number, y: number) => y * 10 + x);
     const actions = new FieldContextActions({
       playerTile: () => [5, 5] as const,
       facing: () => 'up' as const,
-      indexOf: (x: number, y: number) => y * 10 + x,
+      indexOf,
       isCounter: () => false,
       phase: () => 'idle' as const,
       busy: () => false,
       inBattle: () => false,
-      inputLocked: () => false,
+      inputLocked: () => locked,
       overlayOwnsInput: () => false,
       npcs: () => new Map([[45, { id: 'guide' }]]),
       chests: () => new Map<number, { opened: boolean }>(),
@@ -185,5 +187,10 @@ describe('FieldContextActions', () => {
     expect(actions.sync()).toBe(true);
     expect(actions.view((key) => key, vi.fn())?.kind).toBe('talk');
     expect(actions.sync()).toBe(false);
+
+    locked = true;
+    indexOf.mockClear();
+    expect(actions.refresh()).toBeNull();
+    expect(indexOf).not.toHaveBeenCalled();
   });
 });
