@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { completeNewGameSetup } from './newGame';
 
+test.use({ hasTouch: true });
+
 test('商人の会話から売買を選び直す', async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto('/?resetSaves=1');
@@ -32,7 +34,15 @@ test('商人の会話から売買を選び直す', async ({ page }) => {
   await expect(rows).toHaveCount(2);
   await page.keyboard.press('ArrowDown');
   await expect(rows.last()).toBeFocused();
-  await sellAction.click();
+  await page.keyboard.press('ArrowUp');
+  await expect(rows.first()).toBeFocused();
+  const gold = sell.locator('.nq-town-gold');
+  const initialGold = await gold.textContent();
+  await rows.last().tap();
+  await expect(rows).toHaveCount(2);
+  await expect(rows.last()).toHaveAttribute('aria-current', 'true');
+  await expect(gold).toHaveText(initialGold ?? '');
+  await rows.last().tap();
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toHaveAttribute('aria-current', 'true');
   await expect(rows.first()).toBeFocused();

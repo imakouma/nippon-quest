@@ -245,7 +245,9 @@ export function TownOverlay({
                     type="button"
                     class={`nq-opt ${k === sel ? 'nq-focus' : ''} ${x.dim ? 'nq-town-dim' : ''}`}
                     aria-current={k === sel ? 'true' : undefined}
-                    onPointerEnter={() => pick(k)}
+                    onPointerEnter={(event) => {
+                      if (event.pointerType !== 'touch') pick(k);
+                    }}
                     onClick={() => (k === sel ? act() : pick(k))}
                   >
                     <span class="nq-amap-cur">{k === sel && <span class="nq-heart">♥</span>}</span>
