@@ -2394,7 +2394,7 @@ export class OverworldScene extends Phaser.Scene {
       return;
     const [x, y] = this.playerTile();
     const backgroundTile = this.map.getTileAt(x, y, true, 'background')?.index;
-    const ground = zoneForMap(this.mapKey) === 'field' ? this.groundHere() : null;
+    const ground = zoneForMap(this.mapKey) === 'field' && this.player ? groundOfTile(backgroundTile) : null;
     const result = resolveEncounterStep({
       state: this.encounterPolicyState,
       context: {
