@@ -72,6 +72,36 @@ test('カードで変更した音量と移動操作の設定が保存される',
   const mouseX = await sliders.nth(0).inputValue();
   await preview.tap({ position: { x: 45, y: 30 } });
   await expect(sliders.nth(0)).not.toHaveValue(mouseX);
+  const previewBounds = (await preview.boundingBox())!;
+  const dragX = previewBounds.x + previewBounds.width * 0.5;
+  const dragY = previewBounds.y + previewBounds.height * 0.5;
+  await page.mouse.move(dragX, dragY);
+  await page.mouse.down();
+  try {
+    await expect(sliders.nth(0)).toHaveValue('50');
+    const gameAfterPlacement = await page.evaluateHandle(() => window.__nq.registry.get('game'));
+    const moveCount = await preview.evaluateHandle((element) => {
+      let count = 0;
+      const record = () => count++;
+      element.addEventListener('pointermove', record);
+      return () => {
+        element.removeEventListener('pointermove', record);
+        return count;
+      };
+    });
+    await page.mouse.move(dragX + 0.25, dragY, { steps: 4 });
+    expect(await moveCount.evaluate((stop) => stop())).toBeGreaterThan(0);
+    await moveCount.dispose();
+    expect(await gameAfterPlacement.evaluate((game) => game === window.__nq.registry.get('game'))).toBe(true);
+    await page.mouse.move(dragX + previewBounds.width * 0.1, dragY);
+    await expect(sliders.nth(0)).toHaveValue('60');
+    expect(await gameAfterPlacement.evaluate((game) => game === window.__nq.registry.get('game'))).toBe(
+      false,
+    );
+    await gameAfterPlacement.dispose();
+  } finally {
+    await page.mouse.up();
+  }
   const practice = settings.locator('.nq-settings-preview canvas');
   const bounds = await practice.boundingBox();
   expect(bounds!.width / bounds!.height).toBeCloseTo(16 / 9, 2);
