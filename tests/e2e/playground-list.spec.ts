@@ -127,6 +127,31 @@ test('Playground は翻訳辞書の読込前に欠落警告を出さない', asy
   expect(warnings.filter((message) => message.includes('[i18n] キーがありません'))).toEqual([]);
 });
 
+test('Playground は初回検索で先頭ページとマニフェストを待たずに索引を取得する', async ({ page }) => {
+  test.skip(process.env.E2E_USE_DEV_SERVER === '1', '本番ビルドの配信を検証する');
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/content/manifest.json', async (route) => {
+    await held;
+    await route.continue();
+  });
+  const requested: string[] = [];
+  page.on('request', (request) => requested.push(request.url()));
+  try {
+    await page.goto('/playground.html', { waitUntil: 'domcontentloaded' });
+    const index = page.waitForRequest('**/content/question-review-index.json');
+    await page.locator('.pg-filter-details > summary').click();
+    await page.locator('#pg-f-text').fill('octopus（オクトパス）');
+    await index;
+    expect(requested.some((url) => url.endsWith('/content/question-review-first-page.json'))).toBe(false);
+  } finally {
+    release();
+  }
+  await expect(page.locator('.pg-results .pg-question-row')).toHaveCount(1);
+});
+
 test('英語フォルダは3年生から表示する', async ({ page }) => {
   await page.goto('/playground.html');
   const english = page.locator('details[data-subject="eigo"]');
