@@ -177,14 +177,14 @@ export function BagOverlay({
         case 'ArrowUp':
         case 'ArrowLeft':
           if (L.visibleIndexes.length) {
-            const i = L.visibleIndexes.indexOf(L.sel);
+            const i = L.visibleIndexes.indexOf(focusedIndex);
             L.pick(L.visibleIndexes[(i - 1 + L.visibleIndexes.length) % L.visibleIndexes.length]!);
           }
           break;
         case 'ArrowDown':
         case 'ArrowRight':
           if (L.visibleIndexes.length) {
-            const i = L.visibleIndexes.indexOf(L.sel);
+            const i = L.visibleIndexes.indexOf(focusedIndex);
             L.pick(L.visibleIndexes[(i + 1) % L.visibleIndexes.length]!);
           }
           break;
