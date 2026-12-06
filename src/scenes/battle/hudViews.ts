@@ -178,13 +178,23 @@ export function buildSwapOptions(
 export function buildSkillOptions(input: {
   state: BattleState;
   deps: BattleDeps;
-  context: BattleCommandEvaluationContext;
+  context: (queryFor: (skill: Skill, actorId: string) => QuestionQuery) => BattleCommandEvaluationContext;
   queryFor: (skill: Skill) => QuestionQuery;
   nameOf: (id: string) => string;
   preparingLabel: string;
 }): SkillOption[] {
   const { state, deps } = input;
-  return evaluateBattleSkillsForSelection(state, deps, input.context).map(({ entry, evaluation }) => {
+  const queries = new Map<string, QuestionQuery>();
+  const queryFor = (skill: Skill, actorId: string) => {
+    const key = `${actorId}:${skill.id}`;
+    const cached = queries.get(key);
+    if (cached) return cached;
+    const query = input.queryFor(skill);
+    queries.set(key, query);
+    return query;
+  };
+  const entries = evaluateBattleSkillsForSelection(state, deps, input.context(queryFor));
+  return entries.map(({ entry, evaluation }) => {
     const { skill, actorId } = entry;
     const actor =
       actorId === state.ally.hero.id
@@ -202,7 +212,7 @@ export function buildSkillOptions(input: {
       by: actorId === state.ally.hero.id ? undefined : input.nameOf(actorId),
       name: skill.name,
       subject: skill.subject,
-      gradeRange: input.queryFor(skill).gradeRange,
+      gradeRange: queryFor(skill, actorId).gradeRange,
       element: skill.element,
       stars: skill.gauge,
       cost: skill.costGauge,

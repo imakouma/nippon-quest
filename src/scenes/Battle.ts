@@ -626,16 +626,17 @@ export class BattleScene extends Phaser.Scene {
     );
   }
 
-  private hasQuestion(sk: Skill): boolean {
-    return hasCandidate(this.bank, this.queryFor(sk));
+  private hasQuestion(sk: Skill, query = this.queryFor(sk)): boolean {
+    return hasCandidate(this.bank, query);
   }
 
   private commandEvaluationContext(
     phase: BattleCommandEvaluationContext['phase'] = 'selection',
+    queryFor?: (skill: Skill, actorId: string) => QuestionQuery,
   ): BattleCommandEvaluationContext {
     const questionSkillKeys = new Set(
       battleSkills(this.state, this.deps)
-        .filter(({ skill }) => this.hasQuestion(skill))
+        .filter(({ actorId, skill }) => this.hasQuestion(skill, queryFor?.(skill, actorId)))
         .map(({ actorId, skill }) => `${actorId}:${skill.id}`),
     );
     return {
@@ -653,12 +654,11 @@ export class BattleScene extends Phaser.Scene {
     return buildSwapOptions(this.state, this.deps);
   }
 
-  /** 必殺技の一覧（主人公・オトモの わざ・教科の 固有スキル）。教科ゲージが たりない 必殺技は 打てない */
   private skillOptions(): SkillOption[] {
     return buildSkillOptions({
       state: this.state,
       deps: this.deps,
-      context: this.commandEvaluationContext(),
+      context: (queryFor) => this.commandEvaluationContext('selection', queryFor),
       queryFor: (skill) => this.queryFor(skill),
       nameOf: (id) => combatantName(this.state, id),
       preparingLabel: t('battle.preparing'),

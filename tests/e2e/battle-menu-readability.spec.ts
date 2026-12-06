@@ -44,6 +44,26 @@ test('Tabで移ったコマンドと技を選択表示・矢印・Zキーも追�
   await page.keyboard.press('z');
   await expect(page.locator('.nq-menu-skill')).toHaveCount(0);
   await expect(item).toBeFocused();
+  const queryBuilds = await page.evaluate(() => {
+    const battle = window.__nq.scene.getScene('Battle') as unknown as {
+      queryFor(skill: { id: string }): unknown;
+      skillOptions(): unknown[];
+    };
+    const original = battle.queryFor;
+    const counts = new Map<string, number>();
+    battle.queryFor = (skill) => {
+      counts.set(skill.id, (counts.get(skill.id) ?? 0) + 1);
+      return original.call(battle, skill);
+    };
+    try {
+      battle.skillOptions();
+      return [...counts.values()];
+    } finally {
+      battle.queryFor = original;
+    }
+  });
+  expect(queryBuilds.length).toBeGreaterThan(1);
+  expect(queryBuilds).toEqual(queryBuilds.map(() => 1));
   await skill.click();
   const options = page.locator('[data-skill]');
   await expect(options.first()).toBeFocused();
