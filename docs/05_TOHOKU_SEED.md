@@ -98,6 +98,8 @@ NPC：りんご屋のおばあちゃん（shop）／ひばのかじ屋（smith�
 
 ## 2. 他 5 県のモチーフ・敵・ボス案
 
+> **フィールド装飾の配置ルール**：名所画像は足元だけでなく、画像全体の表示範囲を道・階段・出入口に重ねない。重なる場合は同じエリアの近い空き地へ寄せる。[道路回避の検査](../tests/unit/landmarkRoadClearance.test.ts) を配置変更時に実行する。
+
 ### 2.1 岩手県（`iwate`）
 
 - **フィールド装飾（実装）**：アート資料室の岩手60点を [岩手フィールド](../maps/iwate-field.json) の `real-world-landmarks` に配置。盛岡・八幡平、龍泉洞・北三陸、宮古・遠野、平泉・三陸のゲーム内エリアに、実際の名所の位置関係を縮約して対応させる。素材は [岩手のアトラス](../assets/field-objects/iwate/landmarks.json)、地理は [岩手県公式観光マップ](https://iwatetabi.jp/pamphlets/) を参照。
