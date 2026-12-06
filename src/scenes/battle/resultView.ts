@@ -9,6 +9,7 @@ import {
 } from '../../core/progression/battleResult';
 import type { GameState } from '../../core/state/schema';
 import { hasStoryCompanion } from '../../core/progression/storyCompanion';
+import { addProgressValue } from '../../shared/safeInteger';
 import type { ResultView } from '../../ui/battle/store';
 
 type VictoryEvent = Extract<BattleEvent, { t: 'victory' }>;
@@ -51,19 +52,20 @@ export function victoryResultView(
   forceRecruitOffer = false,
 ): ResultView {
   const table = content.xp.hero;
-  const { xp } = game.player;
+  const { xp, gold } = game.player;
+  const nextXp = addProgressValue(xp, summary.xp);
   const fromLevel = heroLevel(game, table);
   const from = xpToNextLevel(table, fromLevel, xp, game.player.levelCap);
-  const toLevel = Math.max(game.player.level, levelForXp(table, xp + summary.xp, game.player.levelCap));
-  const to = xpToNextLevel(table, toLevel, xp + summary.xp, game.player.levelCap);
+  const toLevel = Math.max(game.player.level, levelForXp(table, nextXp, game.player.levelCap));
+  const to = xpToNextLevel(table, toLevel, nextXp, game.player.levelCap);
   const leveledUp = toLevel > fromLevel;
   const counts = new Map<string, number>();
   const showRecruitOffer = Boolean(victory?.recruitOffer && (hasStoryCompanion(game) || forceRecruitOffer));
   for (const id of awardedBattleDrops(game.inventory, summary)) counts.set(id, (counts.get(id) ?? 0) + 1);
   return {
     kind: 'victory',
-    xp: summary.xp,
-    gold: summary.gold,
+    xp: nextXp - xp,
+    gold: addProgressValue(gold, summary.gold) - gold,
     drops: [...counts].map(([id, count]) => {
       const item = content.items.get(id);
       return { name: item?.name ?? id, count, icon: item ? iconUrl(item) : undefined };
@@ -71,7 +73,7 @@ export function victoryResultView(
     level: toLevel,
     levelFrom: fromLevel,
     leveledUp,
-    levelXp: Math.max(0, xp + summary.xp - (table[toLevel - 1] ?? 0)),
+    levelXp: Math.max(0, nextXp - (table[toLevel - 1] ?? 0)),
     levelXpNeeded: to.need === 0 ? undefined : (table[toLevel] ?? 0) - (table[toLevel - 1] ?? 0),
     xpFrom: leveledUp ? 0 : from.ratio,
     xpTo: to.ratio,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { BattleSummary } from '../../src/core/progression/battleResult';
+import { applyBattleResult, type BattleSummary } from '../../src/core/progression/battleResult';
 import { createNewGame } from '../../src/core/state/newGame';
 import { chooseStoryCompanion } from '../../src/core/progression/storyCompanion';
 import { defeatResultView, victoryResultView } from '../../src/scenes/battle/resultView';
@@ -51,6 +51,34 @@ describe('バトル結果の表示モデル', () => {
       { name: c.items.get('common-tetsu')!.name, count: 1 },
     ]);
     expect(view).toMatchObject({ recruitName: 'テストモンスター', bonus: 1.2, maxCombo: 3 });
+  });
+
+  it.each([0, 1])('保存上限まで残り%dのとき、実際に加算した経験値と所持金を表示する', async (room) => {
+    const c = await content();
+    const game = createNewGame({ name: 'ハル', grade: 1 });
+    game.player.xp = game.player.gold = Number.MAX_SAFE_INTEGER - room;
+    const summary: BattleSummary = {
+      outcome: 'victory',
+      enemyRefId: 'enemy',
+      enemyLevel: 1,
+      heroHp: 40,
+      heroMp: 10,
+      heroMaxHp: 40,
+      heroMaxMp: 10,
+      xp: 12,
+      gold: 8,
+      drops: [],
+      items: {},
+      recruitAccepted: false,
+      perfectBySubject: {},
+    };
+    const { state } = applyBattleResult(game, summary, c.settings);
+    const view = victoryResultView(summary, null, 'テスト', game, c, () => '');
+    expect(view).toMatchObject({
+      xp: state.player.xp - game.player.xp,
+      gold: state.player.gold - game.player.gold,
+      levelXp: state.player.xp - c.xp.hero[view.level! - 1]!,
+    });
   });
 
   it('岩手で相棒を選ぶ前は勝利後の勧誘を表示しない', async () => {
