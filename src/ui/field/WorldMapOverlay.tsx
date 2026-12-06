@@ -210,7 +210,7 @@ function RegionWorldMapOverlay({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const confirmZ = e.key === 'z' || e.key === 'Z';
-      if (confirmZ && e.repeat) return;
+      if (e.repeat && (confirmZ || ['Escape', 'x', 'X'].includes(e.key))) return;
       const inControl =
         e.target instanceof HTMLElement &&
         e.target.closest('button, input, select, textarea, [contenteditable="true"]');

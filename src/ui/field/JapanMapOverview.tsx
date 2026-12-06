@@ -179,7 +179,7 @@ export function JapanMapOverview({
   live.current = { selected: selectedGroup, count: JAPAN_GENERAL_REGIONS.length, pick, openDefault, onClose };
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.repeat && (event.key === 'z' || event.key === 'Z')) return;
+      if (event.repeat && ['Escape', 'x', 'X', 'z', 'Z'].includes(event.key)) return;
       const inControl =
         event.target instanceof HTMLElement &&
         event.target.closest('button, input, select, textarea, [contenteditable="true"]');
