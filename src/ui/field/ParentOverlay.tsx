@@ -26,13 +26,14 @@ export interface ParentOverlayProps {
 
 const percent = (value: number) => `${Math.round(value * 100)}%`;
 const DAY = 86_400_000;
+const TEMPORARY_PARENT_PIN = '123456';
 
 export function ParentOverlay({ game, getGame, mastery, onChange, onImport, onClose }: ParentOverlayProps) {
   if (typeof getGame !== 'function') throw new TypeError('ParentOverlay requires getGame');
   const dialogRef = useRef<HTMLElement>(null);
   const [unlocked, setUnlocked] = useState(false);
   useModalFocus(dialogRef, unlocked ? 'select' : 'input');
-  const [answer, setAnswer] = useState('');
+  const [pin, setPin] = useState('');
   const [gateError, setGateError] = useState(false);
   const [json, setJson] = useState('');
   const [message, setMessage] = useState('');
@@ -76,7 +77,7 @@ export function ParentOverlay({ game, getGame, mastery, onChange, onImport, onCl
     onChange({ ...current, updatedAt: Date.now(), settings: { ...current.settings, ...settings } });
   };
   const unlock = () => {
-    if (answer.trim() === '12') {
+    if (pin.normalize('NFKC') === TEMPORARY_PARENT_PIN) {
       playSfx('select');
       setUnlocked(true);
       setGateError(false);
@@ -127,12 +128,16 @@ export function ParentOverlay({ game, getGame, mastery, onChange, onImport, onCl
               <RubyLabel text={t('parent.gateHelp')} />
             </p>
             <label>
-              <strong>7 + 5 = ?</strong>
+              <strong>
+                <RubyLabel text={t('parent.pin')} />
+              </strong>
               <input
-                aria-label={displayText(t('parent.answer'))}
+                aria-label={displayText(t('parent.pin'))}
+                type="password"
                 inputMode="numeric"
-                value={answer}
-                onInput={(ev) => setAnswer(ev.currentTarget.value)}
+                maxLength={6}
+                value={pin}
+                onInput={(ev) => setPin(ev.currentTarget.value)}
                 autofocus
               />
             </label>

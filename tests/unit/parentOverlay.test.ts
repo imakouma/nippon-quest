@@ -25,7 +25,7 @@ afterEach(() => {
 async function unlock(container: HTMLElement): Promise<void> {
   const answer = container.querySelector<HTMLInputElement>('.nq-parent-gate input')!;
   await act(async () => {
-    answer.value = '12';
+    answer.value = '123456';
     answer.dispatchEvent(new Event('input', { bubbles: true }));
   });
   await act(async () => {
