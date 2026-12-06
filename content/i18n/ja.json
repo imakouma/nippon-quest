@@ -2760,6 +2760,8 @@
       "showSamples": "サンプルも表示[ひょうじ]",
       "onlyErrors": "エラーだけ",
       "searchResults": "検索結果[けんさくけっか]",
+      "staleQuestionIndex": "問題[もんだい]が更新[こうしん]されました。一覧[いちらん]を再読込[さいよみこみ]してください。",
+      "loadingQuestionDetail": "問題[もんだい]を読[よ]み込[こ]んでいます…",
       "loadingQuestions": "問題[もんだい]を 読[よ]み込[こ]んでいます…",
       "noMatches": "あてはまる 問題[もんだい]が ありません",
       "chooseFolder": "問題[もんだい]フォルダを選[えら]んでください。",

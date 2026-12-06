@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { contentKinds, type ContentKind } from '../src/core/content/schemas';
 import { questionBaseSchema, type QuestionBase } from '../src/questions/contracts';
 import { buildQuestionCatalog, type QuestionSourceFile } from './question-layout';
+import { buildQuestionReviewIndex } from './question-review-index';
+import { setDictionary, type I18nDict } from '../src/ui/i18n';
 
 const ROOT = fileURLToPath(new URL('../content/', import.meta.url));
 
@@ -21,6 +23,8 @@ function walk(dir: string, out: string[] = []): string[] {
       name !== 'manifest.json' &&
       name !== 'content-bundle.json' &&
       name !== 'questions-bundle.json' &&
+      name !== 'question-review-index.json' &&
+      name !== 'question-review-first-page.json' &&
       !/^questions-g[1-6]-bundle\.json$/.test(name)
     )
       out.push(relative(ROOT, p).split(sep).join('/'));
@@ -76,6 +80,10 @@ const bundle = readEntries(['manifest.json', ...new Set(Object.values(files).fla
 const questionBundle = readEntries(questions);
 writeFileSync(join(ROOT, 'content-bundle.json'), JSON.stringify(bundle));
 writeFileSync(join(ROOT, 'questions-bundle.json'), JSON.stringify(questionBundle));
+setDictionary(JSON.parse(readFileSync(join(ROOT, 'i18n/ja.json'), 'utf8')) as I18nDict);
+const review = buildQuestionReviewIndex(manifest.generatedAt, questionBundle);
+writeFileSync(join(ROOT, 'question-review-index.json'), JSON.stringify(review.index));
+writeFileSync(join(ROOT, 'question-review-first-page.json'), JSON.stringify(review.firstPage));
 for (let grade = 1; grade <= 6; grade += 1) {
   const gradeBundle = Object.fromEntries(
     Object.entries(questionBundle)

@@ -71,7 +71,13 @@ function serveRootDirs(dirs: string[]): Plugin {
         if (existsSync(src))
           cpSync(src, resolve(root, 'dist', d), {
             recursive: true,
-            filter: (source) => isGameAssetPath(relative(root, source)),
+            filter: (source) => {
+              const path = relative(root, source);
+              return (
+                isGameAssetPath(path) &&
+                (includeDeveloperTools || !/^content\/question-review-(index|first-page)\.json$/.test(path))
+              );
+            },
           });
       }
     },
