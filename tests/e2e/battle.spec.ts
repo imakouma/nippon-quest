@@ -142,8 +142,20 @@ test('バトル：報酬のあとに、キャラが動く仲間加入演出を�
   await expect(monster).toBeVisible();
   expect(await monster.evaluate((node) => getComputedStyle(node).animationName)).toContain('recruit-hop');
   await page.screenshot({ path: testInfo.outputPath('recruit-offer.png'), fullPage: true });
-  await recruit.locator('.nq-result-btns .nq-cmd').nth(1).click();
+  await page.keyboard.press('ArrowLeft');
+  const accept = recruit.getByRole('button').first();
+  await expect(accept).toBeFocused();
+  // 見た目とフォーカスが更新される前に、次のキー入力が届く場合を再現する。
+  await accept.evaluate((button) => {
+    button.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }),
+    );
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    const focused = document.activeElement;
+    if (focused instanceof HTMLButtonElement && focused.dispatchEvent(enter)) focused.click();
+  });
   await expect(page.locator('.nq-battle')).toHaveCount(0, { timeout: 10_000 });
+  expect(await page.evaluate(() => window.__nq.registry.get('game').party.owned)).toHaveLength(0);
   await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible({ timeout: 10_000 });
   await expect
     .poll(() => fieldRuntime(page))

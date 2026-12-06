@@ -96,7 +96,8 @@ export function useBattleHudInput(store: HudStore, advance: () => void): void {
       if (
         (key === 'Enter' || key === ' ') &&
         event.target instanceof HTMLElement &&
-        event.target.closest('button, input, select, textarea, [contenteditable="true"]')
+        event.target.closest('button, input, select, textarea, [contenteditable="true"]') &&
+        !(state.result?.recruitPhase && event.target.closest('.nq-recruit-scene button'))
       )
         return;
       event.preventDefault();
