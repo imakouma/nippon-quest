@@ -162,7 +162,6 @@ export async function runOpeningSequence(options: OpeningSequenceOptions): Promi
   if (named !== options.game) options.setGame(named);
   const story = mapArrivalStory(options.mapKey, named);
   if (story) {
-    if (story.presentation !== 'opening') options.setGame(story.state);
     await presentCutscene({
       root: options.root,
       lines: story.lines,
@@ -172,21 +171,27 @@ export async function runOpeningSequence(options: OpeningSequenceOptions): Promi
       fairyName: t('field.prologueFairy'),
       afterClose: options.afterCutscene,
     });
-    if (story.presentation === 'opening') {
-      const latest = options.getGame();
-      options.setGame(
-        queueOpeningBattleTutorial({
-          ...story,
-          state: {
-            ...latest,
-            progress: {
-              ...latest.progress,
-              counters: { ...latest.progress.counters, [PROLOGUE_COUNTER]: 1 },
-            },
+    const latest = options.getGame();
+    const completed =
+      story.presentation === 'opening'
+        ? { [PROLOGUE_COUNTER]: 1 }
+        : Object.fromEntries(
+            Object.entries(story.state.progress.counters).filter(
+              ([key, value]) => named.progress.counters[key] !== value,
+            ),
+          );
+    options.setGame(
+      queueOpeningBattleTutorial({
+        ...story,
+        state: {
+          ...latest,
+          progress: {
+            ...latest.progress,
+            counters: { ...latest.progress.counters, ...completed },
           },
-        }),
-      );
-    }
+        },
+      }),
+    );
   }
   const townGame = options.getGame();
   if (

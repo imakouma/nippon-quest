@@ -21,7 +21,8 @@ import {
 } from '../../src/scenes/overworld/aomoriPlaza';
 import { aomoriPlazaChallengeArt, aomoriPlazaPartnerArt } from '../../src/scenes/overworld/aomoriPlazaArt';
 import { setAomoriKagurabiPhase } from '../../src/core/progression/aomoriKagurabi';
-import { runOpeningSequence } from '../../src/scenes/overworld/storyFlow';
+import * as cutsceneFlow from '../../src/scenes/overworld/cutsceneFlow';
+import { HOKKAIDO_CHAPTER_COUNTER, runOpeningSequence } from '../../src/scenes/overworld/storyFlow';
 import {
   completeKodamaruStory,
   finishAomoriFirstWild,
@@ -440,4 +441,36 @@ it.each([0, 1])('地区ボスの核は実際に受け取れたときだけ案内
   expect(result.state.progress.eventsDone).toContain(regionBossFlag('aomori', 'towada'));
   expect(result.state.inventory['trial-core']).toBe(Number.MAX_SAFE_INTEGER);
   expect(result.lines.some(({ text }) => text.includes('1こ てにいれた'))).toBe(room === 1);
+});
+
+it('地方到着の紙芝居を見終えてから完了を最新のセーブに記録する', async () => {
+  let game = start();
+  game.progress.islandsCleared = ['tohoku'];
+  const setGame = vi.fn((next: GameState) => {
+    game = next;
+  });
+  const present = vi.spyOn(cutsceneFlow, 'presentCutscene').mockImplementationOnce(async () => {
+    expect(setGame).not.toHaveBeenCalled();
+    expect(game.progress.counters[HOKKAIDO_CHAPTER_COUNTER]).toBeUndefined();
+    game = {
+      ...game,
+      progress: { ...game.progress, counters: { ...game.progress.counters, 'visit:hokkaido-field': 1 } },
+    };
+  });
+  try {
+    await runOpeningSequence({
+      game,
+      mapKey: 'hokkaido-field',
+      root: {} as HTMLElement,
+      getGame: () => game,
+      setGame,
+      talk: vi.fn(),
+      afterCutscene: vi.fn(),
+    });
+    expect(present).toHaveBeenCalledOnce();
+    expect(game.progress.counters[HOKKAIDO_CHAPTER_COUNTER]).toBe(1);
+    expect(game.progress.counters['visit:hokkaido-field']).toBe(1);
+  } finally {
+    present.mockRestore();
+  }
 });
