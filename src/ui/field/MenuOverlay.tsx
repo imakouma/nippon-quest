@@ -125,8 +125,13 @@ export function MenuOverlay({
     : isTreasure
       ? (entries.find((entry) => entry.treasureSet?.currentArea)?.group ?? groups[0]?.[0] ?? '')
       : '';
-  const visibleEntries = activeGroup ? entries.filter((entry) => entry.group === activeGroup) : entries;
-  const visibleIndexes = visibleEntries.map((entry) => entries.indexOf(entry));
+  const visibleEntries: typeof entries = [];
+  const visibleIndexes: number[] = [];
+  entries.forEach((entry, index) => {
+    if (activeGroup && entry.group !== activeGroup) return;
+    visibleEntries.push(entry);
+    visibleIndexes.push(index);
+  });
   const visibleSel = Math.max(0, visibleIndexes.indexOf(sel));
   const e = isDex
     ? visibleEntries.find((entry) => entry.key === dexEntry)
