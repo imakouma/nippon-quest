@@ -11,6 +11,7 @@ import {
   heroStats,
   levelProgressLine,
   storedBagThings,
+  usableStoredBagThings,
 } from '../../src/scenes/overworld/bagItems';
 import { applyBattleResult, type BattleSummary } from '../../src/core/progression/battleResult';
 import { setDictionary, type I18nDict } from '../../src/ui/i18n';
@@ -108,6 +109,28 @@ describe('フィールドメニューの表示モデル', () => {
     expect(storedBagThings(next, c)).toContainEqual(
       expect.objectContaining({ key: 'inv:aomori-ringo-no-yoroi', inBag: false }),
     );
+  });
+
+  it('バッグの使用可否は道具の定義を一度ずつ取得して判定する', async () => {
+    const c = await content();
+    const state = game();
+    const apple = 'aomori-ringo';
+    const material = [...c.items.values()].find((item) => item.kind === 'material')!.id;
+    const items = new Map(c.items);
+    const get = vi.spyOn(items, 'get');
+    state.inventory = { [apple]: 2, [material]: 1 };
+    state.party.bagItems = [apple];
+    const max = { hp: state.player.hp, mp: state.player.mp };
+    const rows = () => usableStoredBagThings(state, { ...c, items }, max);
+
+    expect(rows()).toEqual([
+      expect.objectContaining({ key: `item:${apple}`, usable: false, action: 'pack', inBag: true }),
+      expect.objectContaining({ key: `item:${material}`, usable: false }),
+    ]);
+    expect(get.mock.calls.map(([id]) => id)).toEqual([apple, material]);
+
+    state.player.hp -= 1;
+    expect(rows()[0]).toMatchObject({ key: `item:${apple}`, usable: true });
   });
 
   it('仲間のモンスターだけを発見済みとして図鑑へ出す', async () => {
