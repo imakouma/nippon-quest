@@ -75,6 +75,10 @@ export function InterPrefectureTravelOverlay({
         event.target.closest('button, input, select, textarea, [contenteditable="true"]');
       const decide = event.key === 'Enter' || event.key === ' ' || event.key === 'z' || event.key === 'Z';
       const back = event.key === 'Escape' || event.key === 'x' || event.key === 'X';
+      if (event.repeat && (decide || back)) {
+        event.preventDefault();
+        return;
+      }
       if (nativeControl && (event.key === 'Enter' || event.key === ' ')) return;
       if (!decide && !back) return;
 

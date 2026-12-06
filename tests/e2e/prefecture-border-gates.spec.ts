@@ -729,10 +729,13 @@ test('実在交通は経路を確認表示し、移動中表示をスキップ�
     'とまこまいにしこう から おおあらいこう',
   );
 
-  await overlay.locator('.nq-travel-confirm').click();
+  await page.keyboard.down('z');
   await expect(overlay).toHaveAttribute('data-phase', 'moving');
   await expect(overlay.getByRole('progressbar')).toBeVisible();
-  await overlay.locator('.nq-travel-skip').click();
+  await page.keyboard.down('z');
+  await expect(overlay).toHaveAttribute('data-phase', 'moving');
+  await page.keyboard.up('z');
+  await page.keyboard.press('z');
 
   await expect
     .poll(() => progressSnapshot(page), { timeout: 30_000 })
