@@ -274,6 +274,15 @@ export function migrate(raw: unknown): MigrateResult {
       `セーブデータが壊れています: ${parsed.error.issues.map((i) => i.path.join('.')).join(', ')}`,
     );
   if (from < 18) migrateMathSkillStages(parsed.data);
+  const learning = parsed.data.learning;
+  if (learning.reviewStamps) {
+    const stamped = new Set<string>();
+    learning.reviewStamps = learning.reviewStamps.filter(({ questionId }) => {
+      if (stamped.has(questionId)) return false;
+      stamped.add(questionId);
+      return true;
+    });
+  }
   for (const subject of roadmapSubjects) syncSubjectRoadmap(parsed.data, subject);
   return {
     state: ensureRoadmapMasterySnapshot(parsed.data),
