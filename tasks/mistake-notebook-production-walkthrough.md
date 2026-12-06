@@ -7,7 +7,7 @@
 
 交換係の担当チャットは、`reviewCardExchangeRewards` と `availableReviewCards` を使用する。
 NPCの交換時に `learning.redeemedReviewCards` の更新とアイテム付与を一緒に保存する。
-交換係の配置と実際の交換操作は担当ブランチで検証する。
+りんごの町では、交換係を対戦係の左隣の建物前に置き、既存の店舗と同じ壁看板を付ける。交換操作は `review-card-exchange.spec.ts` で検証する。
 
 ブラウザ検査は旧形式の保存からゲームを再開し、フィールドメニュー、国語の一覧、問題への正解、手押し、問題記録への復帰、再読み込み後の保存確認を通す。
 検査の最終画面は Playwright 出力の `review-stamp.png` に残る。

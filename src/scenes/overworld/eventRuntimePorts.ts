@@ -50,8 +50,6 @@ export async function askEventQuestion(options: EventQuestionPortOptions): Promi
     h(QuestionFrame, {
       host,
       title: options.title,
-      subject: options.request.subject,
-      hint: options.hint,
     }),
     options.root,
   );

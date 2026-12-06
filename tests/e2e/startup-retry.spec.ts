@@ -14,7 +14,6 @@ test('開始確定後の暗転中に選んだ学年の問題を一度だけ取�
   await page.goto('/?resetSaves=1');
   await page.getByRole('menuitem', { name: /はじめから/ }).click();
   await page.getByRole('button', { name: /スロット 1/ }).click();
-  await page.getByRole('combobox', { name: /がくねん/ }).selectOption('1');
   await page.evaluate(() => {
     const game = (window as unknown as { __nq: Phaser.Game }).__nq;
     game.events.once('title:start', () => performance.mark('test:title-start'));
@@ -47,7 +46,6 @@ for (const failPrefetch of [false, true]) {
     await page.goto('/?resetSaves=1');
     await page.getByRole('menuitem', { name: /はじめから/ }).click();
     await page.getByRole('button', { name: /スロット 1/ }).click();
-    await page.getByRole('combobox', { name: /がくねん/ }).selectOption('1');
     expect(requests).toBe(0);
     await page.getByRole('button', { name: 'はじめる' }).click();
     await expect(page.getByRole('dialog', { name: 'ものがたりの シーン' })).toBeVisible({

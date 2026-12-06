@@ -191,15 +191,9 @@ export function MistakeNotebook(p: Props) {
         <QuestionFrame
           host={host}
           title={t('field.tabMistakes')}
-          subject={question.subject}
-          hint={t('field.questionHint')}
           aside={
             <div class="nqn-question-actions">
-              {result === null ? (
-                <RubyLabel class="nq-bq-hint" text={t('field.questionHint')} />
-              ) : (
-                <RubyLabel text={label(result ? 'correct' : 'retry')} />
-              )}
+              {result !== null && <RubyLabel text={label(result ? 'correct' : 'retry')} />}
               <button type="button" onClick={back}>
                 <RubyLabel text={label('back')} />
               </button>

@@ -227,6 +227,7 @@ export const ICONS: Readonly<Record<string, IconDef>> = {
     { o: NQ.silver },
   ),
   'role-shop': BAG,
+  'role-review-exchange': BAG,
   'role-smith': icon(
     ['.ooooo..', 'oSSSSSo.', 'oSSSSSo.', '.oooBo..', '...oBo..', '...oBo..', '...oBo..', '...ooo..'],
     {

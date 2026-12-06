@@ -106,7 +106,6 @@ import {
   villagerGift,
 } from '../core/progression/town';
 import { openReviewExchange } from './overworld/reviewExchange';
-import { addReviewExchangeStall } from './overworld/reviewExchangeStall';
 import { GAME_PERSISTENCE_PORT_KEY, type GamePersistencePort } from '../core/state/persistence';
 import { recordMusubiDamaPurchase } from '../core/progression/musubiDamaOnboarding';
 import { markDone, applyReward, rewardAreaBoss, rewardMarkedBoss } from '../core/progression/eventReward';
@@ -237,6 +236,7 @@ import {
 import { presentDialogue } from './overworld/dialogueFlow';
 import { currentMichiruGuideKey, type MichiruGuideKey } from './overworld/michiruGuide';
 import { resolveQuestGuidance } from './overworld/questGuidance';
+import { directionToTile, guidanceMarker } from './overworld/questDirection';
 import { journalMapProps, journalOpenProps } from './overworld/adventureJournal';
 import type { FieldPartner } from './overworld/fieldPartner';
 import { createMichiruFollower, positionMichiruFollower } from './overworld/michiruFollower';
@@ -248,6 +248,7 @@ import { FieldResumeRuntime } from './overworld/fieldResumeRuntime';
 import { prepareResumeGame } from './overworld/fieldMapCatalog';
 import { createPhaserHarbor } from './overworld/phaserHarbor';
 import { addNpcRoleSign, createPhaserNpc } from './overworld/phaserNpc';
+import { queueTownNpcSprites } from './overworld/townNpcSprites';
 import { createPersistedEncounterRuntime } from './overworld/persistedEncounterRuntime';
 
 const TILE = 16;
@@ -401,6 +402,7 @@ export class OverworldScene extends Phaser.Scene {
     preloadAomoriRescueVisuals(this, this.content(), this.mapKey);
     if (this.kind() === 'field') preloadRegionBossVisuals(this, this.content(), this.areaId(), game);
     queueFieldMaps(this, this.mapKey, this.baseKey());
+    queueTownNpcSprites(this, this.kind() === 'town');
   }
 
   create(): void {
@@ -611,7 +613,14 @@ export class OverworldScene extends Phaser.Scene {
     this.michiruGuide = new MichiruGuidanceController(
       this.map.width,
       this.map.height,
-      (x, y, fromX, fromY) => this.movementDecisionAt([fromX, fromY], [x - fromX, y - fromY]).kind === 'move',
+      (x, y, fromX, fromY) => {
+        const tile = this.idx(x, y);
+        return (
+          !this.transitions.has(tile) &&
+          !this.interPrefecture.at(tile) &&
+          this.movementDecisionAt([fromX, fromY], [x - fromX, y - fromY]).kind === 'move'
+        );
+      },
       (x, y) => elevationAt(this.terrainElevation, x, y),
     );
     this.michiru = createMichiruFollower(this, this.player, () => {
@@ -1013,9 +1022,9 @@ export class OverworldScene extends Phaser.Scene {
     const model = npcModel({ area, objectName: obj.name, objectRole: prop(obj, 'role'), text: t });
     const i = this.idx(tx, ty);
     this.blocked.add(i);
-    if (model.role === 'review-exchange') addReviewExchangeStall(this, tx, ty);
     const npc = createPhaserNpc(this, {
       key: obj.name,
+      appearanceKey: this.kind() === 'town' ? `${this.mapKey}:${obj.name || obj.id}` : undefined,
       tile: [tx, ty],
       mapWidth: this.map.width,
       facing: 'down',
@@ -1703,12 +1712,9 @@ export class OverworldScene extends Phaser.Scene {
       choose: this.choose.bind(this),
       talk: this.talk.bind(this),
       chooseCompanion: () => this.chooseStoryCompanion(true),
-      nickname: (_uid: string, id: string, illustration: string) =>
-        aomoriNickname(
-          this.root('travel'),
-          this.content()?.monsters.get(id)?.name ?? t('field.aomoriRoute.newAlly'),
-          illustration,
-        ),
+      companionName: (id: string) => this.content()?.monsters.get(id)?.name ?? id,
+      nickname: (id: string, art: string) =>
+        aomoriNickname(this.root('travel'), this.content()?.monsters.get(id)?.name, art),
       startRival: (data: BattleSceneData) => this.startBattle(data, { type: 'aomori-rival' }),
       refresh: () => {
         for (const gate of this.regionGates.values()) this.syncGate(gate);
@@ -2542,7 +2548,7 @@ export class OverworldScene extends Phaser.Scene {
     }
     const mapName = this.currentArea()?.name ?? this.placeName().title;
     const action = this.player?.active ? this.fieldActions.view(t, this.activateContextAction) : null;
-    const guidance = resolveQuestGuidance({
+    let guidance = resolveQuestGuidance({
       game: this.gs(),
       content: this.content(),
       area: this.currentArea(),
@@ -2565,6 +2571,15 @@ export class OverworldScene extends Phaser.Scene {
     const target = guidance?.target;
     const targetVisible =
       this.michiruGuide?.setViewTarget(target, this.playerTile(), this.cameras.main.worldView) ?? false;
+    if (guidance && target && this.michiruGuide && !targetVisible) {
+      const player = this.playerTile();
+      const waypoint = this.michiruGuide.arrowTarget(player, target);
+      guidance = {
+        ...guidance,
+        direction: waypoint ? (directionToTile(player, waypoint) ?? 'none') : 'none',
+        marker: waypoint ? (guidanceMarker(player, waypoint) ?? undefined) : undefined,
+      };
+    }
     render(
       h(FieldHud, {
         map: this.regionMiniView(),
