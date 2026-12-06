@@ -112,7 +112,13 @@ export function useBattleHudInput(store: HudStore, advance: () => void): void {
         (key === 'Enter' || key === ' ') &&
         event.target instanceof HTMLElement &&
         event.target.closest('button, input, select, textarea, [contenteditable="true"]') &&
-        !(state.result?.recruitPhase && event.target.closest('.nq-recruit-scene button'))
+        !(state.result?.recruitPhase && event.target.closest('.nq-recruit-scene button')) &&
+        !(
+          state.menu !== 'none' &&
+          event.target.closest(
+            'button[data-cmd], button[data-skill], button[data-item], .nq-menu-swap button.nq-opt',
+          )
+        )
       )
         return;
       event.preventDefault();
