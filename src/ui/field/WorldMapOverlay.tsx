@@ -148,7 +148,7 @@ function RegionWorldMapOverlay({
   onClose,
   initialRegion,
   onBack,
-}: WorldMapOverlayProps & { initialRegion: number; onBack: () => void }) {
+}: WorldMapOverlayProps & { initialRegion: number; onBack: (regionIndex: number) => void }) {
   const home = Math.max(0, initialRegion);
   const [ri, setRi] = useState(home);
   const [ai, setAi] = useState(() =>
@@ -209,8 +209,9 @@ function RegionWorldMapOverlay({
     else go();
   };
 
-  const live = useRef({ pickRegion, pickArea, activate, onBack, ai, n: 0 });
-  live.current = { pickRegion, pickArea, activate, onBack, ai, n: region?.areas.length ?? 0 };
+  const goBack = () => onBack(ri);
+  const live = useRef({ pickRegion, pickArea, activate, goBack, ai, n: 0 });
+  live.current = { pickRegion, pickArea, activate, goBack, ai, n: region?.areas.length ?? 0 };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const inControl =
@@ -240,7 +241,7 @@ function RegionWorldMapOverlay({
         case 'Escape':
         case 'x':
         case 'X':
-          L.onBack();
+          L.goBack();
           break;
         default:
           return;
@@ -349,7 +350,7 @@ function RegionWorldMapOverlay({
 
         <div class="nq-wmap-right">
           <div class="nq-wmap-head">
-            <button type="button" class="nq-back nq-wmap-national-back" onClick={onBack}>
+            <button type="button" class="nq-back nq-wmap-national-back" onClick={goBack}>
               ← {t('field.mapNationBack')}
             </button>
             <span class="nq-wmap-title">
@@ -471,6 +472,7 @@ export function WorldMapOverlay(props: WorldMapOverlayProps) {
         regions={props.regions}
         hereAreaId={props.here?.areaId}
         selectedGroup={selectedGroup}
+        preferredRegion={props.regions[selectedRegion]}
         onSelectGroup={setSelectedGroup}
         onOpen={(regionIndex) => {
           setSelectedRegion(regionIndex);
@@ -479,5 +481,19 @@ export function WorldMapOverlay(props: WorldMapOverlayProps) {
         onClose={props.onClose}
       />
     );
-  return <RegionWorldMapOverlay {...props} initialRegion={selectedRegion} onBack={() => setOverview(true)} />;
+  return (
+    <RegionWorldMapOverlay
+      {...props}
+      initialRegion={selectedRegion}
+      onBack={(index) => {
+        const regionId = props.regions[index]?.id;
+        const groupIndex = JAPAN_GENERAL_REGIONS.findIndex((group) =>
+          group.sourceIds.some((id) => id === regionId),
+        );
+        if (groupIndex >= 0) setSelectedGroup(groupIndex);
+        setSelectedRegion(index);
+        setOverview(true);
+      }}
+    />
+  );
 }
