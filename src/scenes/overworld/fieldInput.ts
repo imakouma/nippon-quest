@@ -26,7 +26,14 @@ export class FieldInputController {
       this.wasd = keyboard.addKeys('W,A,S,D') as Record<'W' | 'A' | 'S' | 'D', Phaser.Input.Keyboard.Key>;
       for (const event of ['keydown-SPACE', 'keydown-ENTER', 'keydown-Z'])
         keyboard.on(event, (key: KeyboardEvent) => {
-          if (!key.repeat) callbacks.onInteract();
+          if (key.repeat || key.defaultPrevented) return;
+          if (
+            key.target &&
+            key.target instanceof Element &&
+            key.target.closest('button, a[href], input, select, textarea, [contenteditable="true"]')
+          )
+            return;
+          callbacks.onInteract();
         });
       keyboard.on('keydown-M', (event: KeyboardEvent) => {
         if (!event.repeat) callbacks.onAreaMap();
