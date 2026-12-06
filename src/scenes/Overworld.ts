@@ -238,7 +238,7 @@ import { hasStoryCompanion, storyCompanionId } from '../core/progression/storyCo
 import {
   areaBossStoryLines,
   islandBossIntroLines,
-  islandEpilogueLines,
+  islandBossVictoryLines,
   lastBossStoryLines,
   midBossStoryLines,
 } from './overworld/chapterMilestones';
@@ -325,7 +325,7 @@ export class OverworldScene extends Phaser.Scene {
         const boss = [...this.regionBosses.values()].find((candidate) => candidate.regionId === regionId);
         if (boss) await this.regionBossDefeated(boss);
       },
-      completeIslandBoss: (islandId) => this.islandBossDefeated(islandId),
+      completeIslandBoss: (islandId, flow) => this.islandBossDefeated(islandId, flow.signal),
     },
     TILE,
   );
@@ -3316,34 +3316,29 @@ export class OverworldScene extends Phaser.Scene {
       { type: 'island-boss', islandId },
     );
   }
-  /** 地方ボス勝利時だけ島クリアを記録する。バッグ寸法は islandsCleared に連動して広がる。 */
-  private async islandBossDefeated(islandId: string): Promise<void> {
+  private async islandBossDefeated(islandId: string, signal: AbortSignal): Promise<void> {
     const content = this.content();
     const gs = this.gs();
     if (!content || !gs) return;
     const reward = rewardIslandBoss(gs, content.world, islandId);
-    if (reward.state === gs) return;
-    this.busy = true;
-    this.setGame(reward.state);
-    this.interPrefecture.sync();
-    this.renderHud();
+    const settled = gs.battle.active;
+    const source = settled?.launch.encounterSource;
+    const interruptedLegacyEpilogue =
+      settled?.phase.kind === 'settled' &&
+      source?.type === 'island-boss' &&
+      source.islandId === islandId &&
+      gs.progress.islandsCleared.includes(islandId);
+    if (reward.state === gs && !interruptedLegacyEpilogue) return;
     await this.wait(650);
     playSfx('victory');
-    const island = content.world.islands.find((candidate) => candidate.id === islandId);
-    const bossName = content.monsters.get(island?.bossId ?? '')?.name;
-    const starter = gs.party.owned.find((monster) => monster.uid === gs.party.activeUid);
-    const starterDef = content.monsters.get(starter?.monsterId ?? '');
-    await this.talk([
-      ...islandEpilogueLines(islandId, {
-        bossName,
-        playerName: gs.player.name,
-        companion:
-          starterDef && starter
-            ? { id: starter.monsterId, name: starter.nickname ?? starterDef.name }
-            : undefined,
-      }),
-      ...(reward.awarded > 0 ? [{ text: t('field.trialCoreReward', { n: reward.awarded }) }] : []),
-    ]);
+    await this.talk(islandBossVictoryLines(islandId, gs, content, reward.awarded));
+    signal.throwIfAborted();
+    const current = this.gs();
+    if (!current) return;
+    const completed = rewardIslandBoss(current, content.world, islandId);
+    if (completed.state !== current) this.setGame(completed.state);
+    this.interPrefecture.sync();
+    this.renderHud();
   }
   /** にほんちずの地方と県。地図は public/worldmap.json、名前は content、進みぐあいはセーブから */
   private worldMapRegions(): MapRegionInfo[] {

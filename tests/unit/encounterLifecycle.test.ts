@@ -170,7 +170,7 @@ describe('encounter result policy', () => {
     expect(handlers.completeAreaBoss).toHaveBeenCalledTimes(1);
     expect(handlers.completeLastBoss).toHaveBeenCalledTimes(1);
     expect(handlers.completeRegionBoss).toHaveBeenCalledWith('aomori-nebuta');
-    expect(handlers.completeIslandBoss).toHaveBeenCalledWith('tohoku');
+    expect(handlers.completeIslandBoss).toHaveBeenCalledWith('tohoku', flow);
   });
 });
 

@@ -31,7 +31,7 @@ export interface EncounterResultHandlers {
   completeAreaBoss(): Promise<void> | void;
   completeLastBoss(): Promise<void> | void;
   completeRegionBoss(regionId: string): Promise<void> | void;
-  completeIslandBoss(islandId: string): Promise<void> | void;
+  completeIslandBoss(islandId: string, flow: EncounterFlowContext): Promise<void> | void;
 }
 
 export function encounterResultPolicy(
@@ -80,7 +80,7 @@ export async function applyEncounterResultPolicy(
     case 'region-boss':
       return handlers.completeRegionBoss(context.source.regionId);
     case 'island-boss':
-      return handlers.completeIslandBoss(context.source.islandId);
+      return handlers.completeIslandBoss(context.source.islandId, flow);
     case 'random':
     case 'arena':
     case 'aomori-festival':

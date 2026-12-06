@@ -164,6 +164,10 @@ test('タップだけで東北地方ボスを倒し、再読込後もバッグ�
   await expect(page.locator('.nq-dlg')).toBeVisible({ timeout: 20_000 });
   await page.locator('.nq-dlg').click({ position: { x: 420, y: 410 } });
   await expect(page.locator('.nq-dlg')).toContainText('なぜ おまえが');
+  await page.reload();
+  await page.getByRole('menuitem', { name: 'つづきから' }).click();
+  await page.getByRole('button', { name: /スロット 3.*Lv/ }).click();
+  await expect(page.locator('.nq-dlg')).toContainText('なぜ おまえが', { timeout: 20_000 });
   await clickThroughDialogue(page);
   await expect(page.locator('.nq-quest-objective')).toContainText('つぎの');
   await page.getByRole('button', { name: 'メニュー' }).click();
