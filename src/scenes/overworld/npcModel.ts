@@ -53,6 +53,17 @@ export function npcModel(input: {
     townNpcs.find((npc) => npc.id === objectName) ??
     (role === 'talk' ? undefined : townNpcs.find((npc) => npc.role === role));
   const resolvedRole = info?.role ?? role;
+  if (!info && resolvedRole === 'barber' && area?.id === 'aomori') {
+    return {
+      role: resolvedRole,
+      name: text('field.roleBarber'),
+      lines: [
+        { text: text('field.aomoriBarberHello') },
+        { text: text('field.aomoriBarberLake') },
+        { text: text('field.aomoriBarberNext') },
+      ],
+    };
+  }
   const motif = villagerMotif(area, objectName);
   const fallbackLines =
     role === 'review-exchange'
