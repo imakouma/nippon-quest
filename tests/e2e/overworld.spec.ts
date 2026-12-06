@@ -1,5 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { AOMORI_FIRST_WILD_COUNTER } from '../../src/core/progression/battleTutorial';
+import { createBattle } from '../../src/core/battle/engine';
+import { makeHero, makeMonster, makeParty } from '../../src/core/battle/factory';
+import { elementTableSchema, monsterSchema, settingsSchema } from '../../src/core/content/schemas';
+import { beginBattleResume } from '../../src/core/state/battleResume';
+import { read } from '../unit/helpers';
 import { createNewGame } from '../../src/core/state/newGame';
 import { completeNewGameSetup, seedFirstSaveSlot } from './newGame';
 
@@ -895,6 +900,75 @@ test('開発者モードのメニューに問題一覧と問題編集を表示�
 
   const menu = page.getByRole('dialog', { name: 'メニュー' });
   await expect(menu.getByRole('link', { name: /もんだいいちらん|もんだいへんしゅう/ })).toHaveCount(0);
+});
+
+test('撃破済みの中ボスは再開時に勝利後の会話を続け、核を重複付与しない', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/');
+  const state = createNewGame({ name: 'ハル', grade: 1 });
+  state.progress.currentArea = 'iwate';
+  state.progress.currentMap = 'iwate-field';
+  state.progress.counters['story.prologue'] = 1;
+  state.progress.counters['story.hero-identity'] = 1;
+  state.progress.counters['visit:iwate-field'] = 1;
+  state.progress.eventsDone = ['midboss.aomori', 'midboss.iwate'];
+  state.inventory['trial-core'] = 1;
+  const settings = settingsSchema.parse(await read('balance/settings.json'));
+  const elements = elementTableSchema.parse(await read('balance/elements.json'));
+  const enemy = monsterSchema.parse(await read('monsters/iwate-midboss-tetsubin-game.json'));
+  const hero = makeHero(
+    {
+      name: state.player.name,
+      level: 1,
+      baseStats: state.player.baseStats,
+      growth: settings.heroGrowth,
+      skills: [],
+      equipment: {},
+    },
+    new Map(),
+    new Map(),
+  );
+  const battleState = createBattle(
+    { ally: makeParty(hero, []), enemy: makeMonster(enemy, 8, 'enemy'), seed: 'iwate-victory' },
+    { settings, elements, skills: new Map(), items: new Map(), monsters: new Map([[enemy.id, enemy]]) },
+  );
+  const { state: saved, snapshot } = beginBattleResume(state, {
+    launch: {
+      enemyId: enemy.id,
+      level: 8,
+      zone: 'field',
+      encounterId: 'iwate-midboss-victory',
+      encounterSource: { type: 'mid-boss' },
+    },
+    battleState: { ...battleState, outcome: 'victory' },
+    questionSeed: 'question-seed',
+    questionRngState: null,
+    perfectBySubject: {},
+  });
+  saved.battle.active = {
+    ...snapshot,
+    phase: { kind: 'settled', result: { outcome: 'victory', goldLost: 0 } },
+  };
+  saved.battle.finalizedThrough = snapshot.sequence;
+  await seedFirstSaveSlot(page, saved);
+
+  const continueGame = async () => {
+    await page.getByRole('menuitem', { name: 'つづきから' }).click();
+    await page.getByRole('button', { name: /スロット 1/ }).click();
+    await expect(page.locator('.nq-dlg-text')).toContainText(/ひとつだけ/);
+  };
+  await continueGame();
+  await page.reload();
+  await continueGame();
+  await finishDialogue(page);
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const game = window.__nq.registry.get('game');
+        return { active: game.battle.active, cores: game.inventory['trial-core'] };
+      }),
+    )
+    .toEqual({ active: null, cores: 1 });
 });
 
 test('小1でも宿屋で小2の誤答を復習できる', async ({ page }) => {
