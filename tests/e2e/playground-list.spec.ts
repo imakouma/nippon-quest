@@ -50,7 +50,7 @@ test('選んだ単元はほかの問題ファイルを待たずに開ける', as
     release = resolve;
   });
   await page.route('**/content/question-review-first-page.json', (route) => route.fulfill({ status: 503 }));
-  await page.route('**/content/question-review-index.json', (route) => route.fulfill({ status: 503 }));
+  await page.route('**/content/question-review-index.{json,zst}', (route) => route.fulfill({ status: 503 }));
   await page.route('**/content/questions-bundle.json', (route) => route.fulfill({ status: 503 }));
   await page.route('**/content/questions/**', async (route) => {
     if (!files.includes(new URL(route.request().url()).pathname)) await otherFiles;
@@ -90,12 +90,12 @@ test('Playground は本番ビルドで一覧を検索し、選んだ問題の詳
   const held = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await page.route('**/content/question-review-index.json', async (route) => {
+  await page.route('**/content/question-review-index.{json,zst}', async (route) => {
     await held;
     await route.continue();
   });
   await page.goto('/playground.html');
-  const index = page.waitForRequest('**/content/question-review-index.json');
+  const index = page.waitForRequest('**/content/question-review-index.{json,zst}');
   await page.getByRole('button', { name: /^すべて/ }).click();
   await index;
   const rows = page.locator('.pg-question-row');
@@ -141,7 +141,7 @@ test('Playground は初回検索で先頭ページとマニフェストを待た
   page.on('request', (request) => requested.push(request.url()));
   try {
     await page.goto('/playground.html', { waitUntil: 'domcontentloaded' });
-    const index = page.waitForRequest('**/content/question-review-index.json');
+    const index = page.waitForRequest('**/content/question-review-index.{json,zst}');
     await page.locator('.pg-filter-details > summary').click();
     await page.locator('#pg-f-text').fill('octopus（オクトパス）');
     await index;
@@ -149,6 +149,21 @@ test('Playground は初回検索で先頭ページとマニフェストを待た
   } finally {
     release();
   }
+  await expect(page.locator('.pg-results .pg-question-row')).toHaveCount(1);
+});
+
+test('Playground は圧縮索引が壊れていてもJSON索引で検索できる', async ({ page }) => {
+  test.skip(process.env.E2E_USE_DEV_SERVER === '1', '本番ビルドの配信を検証する');
+  await page.route('**/content/question-review-index.zst', (route) =>
+    route.fulfill({ status: 200, body: 'invalid compressed data' }),
+  );
+  await page.route('**/content/questions-bundle.json', (route) => route.abort());
+  await page.route('**/content/questions/**', (route) => route.abort());
+  await page.goto('/playground.html', { waitUntil: 'domcontentloaded' });
+  const fallback = page.waitForResponse('**/content/question-review-index.json');
+  await page.locator('.pg-filter-details > summary').click();
+  await page.locator('#pg-f-text').fill('octopus（オクトパス）');
+  expect((await fallback).ok()).toBe(true);
   await expect(page.locator('.pg-results .pg-question-row')).toHaveCount(1);
 });
 
@@ -425,7 +440,7 @@ test('Playground の問題ファイル読込は8並列を超えない', async ({
   let active = 0;
   let maximum = 0;
   await page.route('**/content/question-review-first-page.json', (route) => route.fulfill({ status: 404 }));
-  await page.route('**/content/question-review-index.json', (route) => route.fulfill({ status: 404 }));
+  await page.route('**/content/question-review-index.{json,zst}', (route) => route.fulfill({ status: 404 }));
   await page.route('**/content/questions-bundle.json', (route) => route.fulfill({ status: 404 }));
   await page.route('**/content/questions/**/*.json', async (route) => {
     active += 1;
