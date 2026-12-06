@@ -15,7 +15,8 @@ export function createMichiruFollower(
     .setInteractive({ useHandCursor: true });
   michiru.on(
     'pointerdown',
-    (_pointer: Phaser.Input.Pointer, _x: number, _y: number, event: Phaser.Types.Input.EventData) => {
+    (pointer: Phaser.Input.Pointer, _x: number, _y: number, event: Phaser.Types.Input.EventData) => {
+      if (!pointer.leftButtonDown()) return;
       event.stopPropagation();
       onOpen();
     },
