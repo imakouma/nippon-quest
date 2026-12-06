@@ -63,6 +63,13 @@ test('横画面で暗証番号を入力して保護者設定を開ける', async
   await page.screenshot({ path: info.outputPath('parent-pin-landscape.png') });
   await parent.getByRole('button', { name: 'ひらく' }).tap();
   await expect(parent.locator('.nq-parent-content')).toBeVisible();
+  const text = parent.getByRole('textbox', { name: 'セーブデータJSON' });
+  const field = page.locator('canvas[data-player-tile]');
+  const position = await field.getAttribute('data-player-tile');
+  await text.tap();
+  for (const key of 'wasdWASD') await page.keyboard.press(key);
+  await expect(text).toHaveValue('wasdWASD');
+  await expect(field).toHaveAttribute('data-player-tile', position!);
   const grade = parent.getByRole('combobox', { name: /出題|しゅつだい/ });
   await grade.tap();
   await grade.selectOption('6');
