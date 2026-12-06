@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const storage = vi.hoisted(() => new Map<string, unknown>());
 const controls = vi.hoisted(() => ({
-  getGate: null as Promise<void> | null,
+  backupGetGate: null as Promise<void> | null,
   getFailureKey: null as string | null,
-  gatedGets: 0,
+  getKeys: [] as string[],
   removeGate: null as Promise<void> | null,
   removeCalls: 0,
   setFailureKey: null as string | null,
@@ -14,12 +14,10 @@ vi.mock('localforage', () => ({
   default: {
     createInstance: () => ({
       getItem: async (key: string) => {
+        controls.getKeys.push(key);
         if (controls.getFailureKey === key || controls.getFailureKey === '*') throw new Error('read failed');
         const value = storage.get(key) ?? null;
-        if (controls.getGate && controls.gatedGets < 2) {
-          controls.gatedGets += 1;
-          await controls.getGate;
-        }
+        if (key === 'backup:2') await controls.backupGetGate;
         return structuredClone(value);
       },
       setItem: async (key: string, value: unknown) => {
@@ -54,9 +52,9 @@ const fresh = (gold: number) => {
 
 beforeEach(() => {
   storage.clear();
-  controls.getGate = null;
+  controls.backupGetGate = null;
   controls.getFailureKey = null;
-  controls.gatedGets = 0;
+  controls.getKeys.length = 0;
   controls.removeGate = null;
   controls.removeCalls = 0;
   controls.setFailureKey = null;
@@ -138,6 +136,18 @@ describe('セーブ永続化', () => {
     expect((storage.get('save:1') as GameState).player.gold).toBe(40);
   });
 
+  it('正常な主データの読み込みと一覧表示ではバックアップを参照しない', async () => {
+    await save(2, fresh(10));
+    await save(2, fresh(20));
+    controls.getKeys.length = 0;
+
+    await expect(load(2)).resolves.toMatchObject({ player: { gold: 20 } });
+    expect(controls.getKeys).toEqual(['save:2']);
+    controls.getKeys.length = 0;
+    expect((await summaries()).find((slot) => slot.slot === 2)).toMatchObject({ exists: true });
+    expect(controls.getKeys.filter((key) => key.endsWith(':2'))).toEqual(['save:2']);
+  });
+
   it('主データ破損時はバックアップを読み込み、主データも自己修復する', async () => {
     await save(2, fresh(10));
     await save(2, fresh(20));
@@ -188,12 +198,12 @@ describe('セーブ永続化', () => {
     await save(2, fresh(20));
     storage.set('save:2', { broken: true });
     let release = () => {};
-    controls.getGate = new Promise<void>((resolve) => {
+    controls.backupGetGate = new Promise<void>((resolve) => {
       release = () => resolve();
     });
 
     const loading = load(2);
-    await vi.waitFor(() => expect(controls.gatedGets).toBe(2));
+    await vi.waitFor(() => expect(controls.getKeys.at(-1)).toBe('backup:2'));
     const saving = save(2, fresh(30));
     release();
     await Promise.all([loading, saving]);

@@ -121,27 +121,32 @@ function parsedState(raw: unknown): GameState | null {
   }
 }
 
-async function readSlot(slot: SlotId): Promise<{ raw: unknown; backup: unknown; error?: unknown }> {
-  const [current, previous] = await Promise.allSettled([
-    store.getItem(key(slot)),
-    store.getItem(backupKey(slot)),
-  ]);
+type RecoveredState = { state: GameState; recovered: boolean };
+
+async function readSlot(
+  slot: SlotId,
+  checkBackup = false,
+): Promise<{ hasData: boolean; recovered: RecoveredState | null; error?: unknown }> {
+  const read = async (storageKey: string): Promise<{ raw: unknown; error?: unknown }> => {
+    try {
+      return { raw: await store.getItem(storageKey) };
+    } catch (error) {
+      return { raw: null, error };
+    }
+  };
+  const primary = await read(key(slot));
+  const current = parsedState(primary.raw);
+  if (current && !checkBackup) return { hasData: true, recovered: { state: current, recovered: false } };
+
+  const backup = await read(backupKey(slot));
   return {
-    raw: current.status === 'fulfilled' ? current.value : null,
-    backup: previous.status === 'fulfilled' ? previous.value : null,
-    error:
-      current.status === 'rejected'
-        ? current.reason
-        : previous.status === 'rejected'
-          ? previous.reason
-          : undefined,
+    hasData: Boolean(primary.raw || backup.raw),
+    recovered: current ? { state: current, recovered: false } : recoverState(null, backup.raw),
+    error: 'error' in primary ? primary.error : backup.error,
   };
 }
 
-export function recoverState(
-  primary: unknown,
-  backup: unknown,
-): { state: GameState; recovered: boolean } | null {
+export function recoverState(primary: unknown, backup: unknown): RecoveredState | null {
   const current = parsedState(primary);
   if (current) return { state: current, recovered: false };
   const fallback = parsedState(backup);
@@ -149,8 +154,11 @@ export function recoverState(
 }
 
 export function summarizeSlot(slot: SlotId, raw: unknown, backup?: unknown): SlotSummary {
-  if (!raw && !backup) return { slot, exists: false };
-  const recovered = recoverState(raw, backup);
+  return buildSlotSummary(slot, Boolean(raw || backup), recoverState(raw, backup));
+}
+
+function buildSlotSummary(slot: SlotId, hasData: boolean, recovered: RecoveredState | null): SlotSummary {
+  if (!hasData) return { slot, exists: false };
   if (recovered) {
     const { state } = recovered;
     return {
@@ -191,12 +199,11 @@ export async function load(slot: SlotId): Promise<GameState | null> {
   const account = accountSession().saves;
   if (account) return account.load(slot);
   return enqueueSlot(slot, async () => {
-    const { raw, backup, error } = await readSlot(slot);
-    if (!raw && !backup) {
+    const { hasData, recovered, error } = await readSlot(slot);
+    if (!hasData) {
       if (error) throw error;
       return null;
     }
-    const recovered = recoverState(raw, backup);
     if (!recovered) {
       if (error) throw error;
       throw new Error('セーブデータとバックアップの両方が壊れています');
@@ -238,8 +245,8 @@ export async function guestSummaries(): Promise<SlotSummary[]> {
   return Promise.all(
     SLOTS.map((slot) =>
       enqueueSlot(slot, async () => {
-        const { raw, backup, error } = await readSlot(slot);
-        const summary = summarizeSlot(slot, raw, backup);
+        const { hasData, recovered, error } = await readSlot(slot);
+        const summary = buildSlotSummary(slot, hasData, recovered);
         if (!summary.exists && error) throw error;
         return summary;
       }),
@@ -250,9 +257,8 @@ export async function guestSummaries(): Promise<SlotSummary[]> {
 export async function importGuestSlot(slot: SlotId, allowOverwrite = false): Promise<void> {
   const account = accountSession().saves;
   if (!account) throw new Error('Not signed in');
-  const { raw, backup, error } = await readSlot(slot);
+  const { recovered, error } = await readSlot(slot, true);
   if (error) throw error;
-  const recovered = recoverState(raw, backup);
   if (!recovered) throw new Error('No guest save');
   // Keep the reviewed revision: a newer cloud update must become a conflict, not be silently overwritten.
   const existing = await account.load(slot);
