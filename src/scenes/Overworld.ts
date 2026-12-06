@@ -228,8 +228,11 @@ import {
 } from './overworld/encounterLifecycle';
 import { createEncounterResultHandlers } from './overworld/encounterResultHandlers';
 import { aomoriFirstWild } from './overworld/aomoriOpeningBattle';
-import { runCompanionRite, runOpeningSequence } from './overworld/storyFlow';
-import { musubiDamaPurchaseLines } from './overworld/storyScenes';
+import {
+  runCompanionRite,
+  runOpeningSequence,
+  runPendingMusubiDamaInstructions,
+} from './overworld/storyFlow';
 import { hasStoryCompanion, storyCompanionId } from '../core/progression/storyCompanion';
 import {
   areaBossStoryLines,
@@ -1943,14 +1946,17 @@ export class OverworldScene extends Phaser.Scene {
       },
     });
   }
-  /** おみせ：どうぐを かう */
   private async openShop(speaker: string): Promise<void> {
     const c = this.content();
     const area = this.currentArea();
     if (!c || !area) return;
     const stock = shopStock(area, c.items);
-    let showMusubiDamaInstructions = false;
     while (true) {
+      await runPendingMusubiDamaInstructions(
+        () => this.gs(),
+        (game) => this.setGame(game),
+        (lines) => this.talk(lines),
+      );
       const choice = await this.choose(
         [{ speaker, text: t('field.townShopAsk') }],
         [t('field.townShopBuyChoice'), t('field.townSell'), t('field.townShopLeave')],
@@ -1990,17 +1996,11 @@ export class OverworldScene extends Phaser.Scene {
             playSfx('miss');
             return t('field.townPoor');
           }
-          const purchase = recordMusubiDamaPurchase(next, key);
-          this.setGame(purchase.state);
-          showMusubiDamaInstructions ||= purchase.showInstructions;
+          this.setGame(recordMusubiDamaPurchase(next, key));
           playSfx('select');
           return t('field.townBought', { item: c.items.get(key)?.name ?? key });
         },
       );
-      if (showMusubiDamaInstructions) {
-        await this.talk(musubiDamaPurchaseLines());
-        showMusubiDamaInstructions = false;
-      }
     }
     await this.talk([{ speaker, text: t('field.townShopBye') }]);
   }
