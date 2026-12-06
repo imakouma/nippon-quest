@@ -902,6 +902,69 @@ test('開発者モードのメニューに問題一覧と問題編集を表示�
   await expect(menu.getByRole('link', { name: /もんだいいちらん|もんだいへんしゅう/ })).toHaveCount(0);
 });
 
+for (const viewport of [
+  { width: 844, height: 390 },
+  { width: 851, height: 393 },
+]) {
+  test(`形態変化したボスの立ち絵を戦闘再開時に復元する ${viewport.width}×${viewport.height}`, async ({
+    page,
+  }, testInfo) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    const state = createNewGame({ name: 'ハル', grade: 1 });
+    state.progress.counters['story.prologue'] = 1;
+    state.progress.counters['story.hero-identity'] = 1;
+    const settings = settingsSchema.parse(await read('balance/settings.json'));
+    const elements = elementTableSchema.parse(await read('balance/elements.json'));
+    const enemy = monsterSchema.parse(await read('monsters/tohoku-boss-rokufuyu.json'));
+    const hero = makeHero(
+      {
+        name: state.player.name,
+        level: 1,
+        baseStats: state.player.baseStats,
+        growth: settings.heroGrowth,
+        skills: [],
+        equipment: {},
+      },
+      new Map(),
+      new Map(),
+    );
+    const battleState = createBattle(
+      { ally: makeParty(hero, []), enemy: makeMonster(enemy, 8, 'enemy'), seed: 'tohoku-phase' },
+      { settings, elements, skills: new Map(), items: new Map(), monsters: new Map([[enemy.id, enemy]]) },
+    );
+    battleState.enemy.phaseIndex = 0;
+    battleState.enemy.element = 'hino';
+    battleState.enemy.hp = Math.floor(battleState.enemy.hp / 2);
+    const { state: saved } = beginBattleResume(state, {
+      launch: {
+        enemyId: enemy.id,
+        level: 8,
+        zone: 'field',
+        encounterId: 'tohoku-phase-resume',
+        encounterSource: { type: 'area-boss' },
+      },
+      battleState,
+      questionSeed: 'question-seed',
+      questionRngState: null,
+      perfectBySubject: {},
+    });
+    await seedFirstSaveSlot(page, saved);
+    await page.getByRole('menuitem', { name: 'つづきから' }).click();
+    await page.getByRole('button', { name: /スロット 1/ }).click();
+    await page.waitForFunction(() => window.__nq?.scene.isActive('Battle'));
+    const texture = await page.evaluate(() => {
+      const scene = window.__nq.scene.getScene('Battle') as unknown as {
+        enemySprite: { texture: { key: string } };
+      };
+      return scene.enemySprite.texture.key;
+    });
+    expect(texture).toBe('mon.tohoku-boss-rokufuyu.p0');
+    await page.screenshot({ path: testInfo.outputPath('resumed-boss.png') });
+  });
+}
+
 test('撃破済みの中ボスは再開時に勝利後の会話を続け、核を重複付与しない', async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto('/');
