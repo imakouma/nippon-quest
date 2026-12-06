@@ -275,6 +275,11 @@ describe('青森編の進行', () => {
     expect(dialogue.at(-1)?.text).toBe(ja.field.aomoriRoute.rikuRematch);
 
     game.party.owned.push({ uid: 'wild', monsterId: 'aomori-ringoron', level: 1, xp: 0, levelCap: 10 });
+    field.nickname.mockImplementationOnce(async () => {
+      expect(aomoriMusubiPending(game)).toBe(true);
+      expect(game.party.owned.at(-1)?.nickname).toBeUndefined();
+      return 'りん';
+    });
     await applyAomoriMusubiResult(field, 'aomori', context, 'recruited');
     expect(new Set(seen.splice(0))).toEqual(new Set([aomoriBranchIllustration(25, game, 'aomori-ringoron')]));
     expect(game.party.owned.at(-1)?.nickname).toBe('りん');
