@@ -110,7 +110,7 @@ test('12個目の押印直後は Escape で完成したカードへ戻る', asyn
     y: 0,
     seed: i,
   }));
-  game.learning.pendingReviewStamps = [questionId];
+  game.learning.pendingReviewStamps = ['seeded-review-0', questionId];
   await seedFirstSaveSlot(page, game);
   await page.getByRole('menuitem', { name: /つづきから/ }).click();
   await page.getByRole('button', { name: /スロット 1/ }).click();

@@ -5,6 +5,7 @@ import {
   availableReviewCards,
   reviewCardExchangeRewards,
   reviewStampRewards,
+  nextPendingReviewStamp,
 } from '../../core/progression/reviewStamps';
 import type { GameState } from '../../core/state/schema';
 import type { QuestionBank } from '../../questions/engine/bank';
@@ -76,7 +77,7 @@ export function MistakeNotebook(p: Props) {
   const [host] = useState(() => document.createElement('div'));
   const game = p.getGame();
   const stamps = game.learning.reviewStamps ?? [];
-  const pending = game.learning.pendingReviewStamps?.[0];
+  const pending = nextPendingReviewStamp(game.learning);
   const attempts = new Map<string, number>();
   for (const a of game.learning.attempts)
     if (a.score < 1) attempts.set(a.questionId, Math.max(a.answeredAt, attempts.get(a.questionId) ?? 0));
@@ -112,7 +113,7 @@ export function MistakeNotebook(p: Props) {
       .onReview(q.id, replay, host, run.signal)
       .then((ok) => {
         if (run.signal.aborted) return;
-        if (ok && !replay && p.getGame().learning.pendingReviewStamps?.length) {
+        if (ok && !replay && nextPendingReviewStamp(p.getGame().learning)) {
           setPressed(undefined);
           setStampSlot(p.getGame().learning.reviewStamps?.length ?? 0);
           setScreen('press');
