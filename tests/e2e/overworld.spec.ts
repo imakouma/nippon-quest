@@ -897,6 +897,33 @@ test('開発者モードのメニューに問題一覧と問題編集を表示�
   await expect(menu.getByRole('link', { name: /もんだいいちらん|もんだいへんしゅう/ })).toHaveCount(0);
 });
 
+test('小1でも宿屋で小2の誤答を復習できる', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/');
+  const game = createNewGame({ name: 'ハル', grade: 1 });
+  game.progress.currentMap = 'aomori-town';
+  game.progress.position = { x: 6 * 16, y: 19 * 16 };
+  game.progress.fieldSnapshot.facing = 'up';
+  Object.assign(game.progress.counters, {
+    'story.prologue': 1,
+    'story.hero-identity': 1,
+    'story.aomori.first-wild': 2,
+    'story.town.aomori': 1,
+    'visit:aomori-town': 1,
+  });
+  game.learning.mistakes = ['sansu.g2.kasa.legacy-0001'];
+  await seedFirstSaveSlot(page, game);
+  await page.getByRole('menuitem', { name: 'つづきから' }).click();
+  await page.getByRole('button', { name: /スロット 1/ }).click();
+  await expect(page.locator('canvas[data-player-tile]')).toHaveAttribute('data-player-tile', '6,19');
+  await page.getByRole('button', { name: 'はなす', exact: true }).click();
+  await reachChoices(page);
+  await page.getByRole('menuitem', { name: 'ふくしゅうして とまる' }).click();
+  await finishDialogue(page);
+  await expect(page.locator('.nq-bq-slot')).toContainText('1リットルは');
+  expect(await page.evaluate(() => window.__nq.registry.get('bankGrade'))).toBe(1);
+});
+
 test('開発者モードでも町の人と話し、店を利用できる', async ({ page }) => {
   test.setTimeout(120_000);
   await startField(page);

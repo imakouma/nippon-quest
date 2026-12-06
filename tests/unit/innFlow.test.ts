@@ -148,3 +148,32 @@ it.each([false, null])(
     expect(stay).not.toHaveBeenCalled();
   },
 );
+
+it('通常バンクにない誤答も宿屋の復習選択肢と出題に使う', async () => {
+  const game = createNewGame({ name: 'ハル', grade: 1 });
+  const bank = new QuestionBank();
+  const { bank: archive } = await QuestionBank.load(['questions/sansu/g2/kasa/set-001.json'], read);
+  game.learning.mistakes = [archive.all()[0]!.id];
+  const loadArchive = vi.fn(async () => archive);
+  const choose = vi.fn(async (_lines: unknown, choices: string[]) => choices.indexOf('field.townInnReview'));
+  const reviewMistakes = vi.fn(async () => 1);
+  const quizChallenge = vi.fn(async () => true);
+  await runInnTalk(
+    {
+      gs: () => game,
+      bank: () => bank,
+      choose,
+      talk: async () => {},
+      reviewMistakes,
+      quizChallenge,
+      stay: async () => game,
+      restScene: async () => {},
+    },
+    '受付',
+    [],
+    loadArchive,
+  );
+  expect(loadArchive).toHaveBeenCalledOnce();
+  expect(reviewMistakes).toHaveBeenCalledWith('受付', archive);
+  expect(quizChallenge).not.toHaveBeenCalled();
+});

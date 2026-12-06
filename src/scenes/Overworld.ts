@@ -2109,7 +2109,7 @@ export class OverworldScene extends Phaser.Scene {
         bank: () => this.registry.get('bank') as QuestionBank | undefined,
         choose: (l, choices) => this.choose(l, choices),
         talk: (l) => this.talk(l),
-        reviewMistakes: (s) => this.reviewMistakes(s),
+        reviewMistakes: (s, bank) => this.reviewMistakes(s, bank),
         quizChallenge: () => this.innQuizChallenge(),
         stay: (reviewed, price, onFree) => this.stayAtInn(reviewed, price, onFree),
         restScene: async () => {
@@ -2124,6 +2124,7 @@ export class OverworldScene extends Phaser.Scene {
       },
       speaker,
       lines,
+      this.registry.get('loadAdvancedPracticeBank') as (() => Promise<QuestionBank>) | undefined,
     );
   }
   /** 宿泊を確定して保存する。price を渡すとその金額で泊まる（0＝無料宿泊）。 */
@@ -2156,10 +2157,8 @@ export class OverworldScene extends Phaser.Scene {
     return runtime ? runInnQuizChallenge(this.root('fx'), runtime) : null;
   }
 
-  /** まちがいを優先し、空きがあれば復習期限を迎えた問題を合わせて最大3問。 */
-  private reviewRuntime() {
+  private reviewRuntime(bank = this.registry.get('bank') as QuestionBank | undefined) {
     const content = this.content();
-    const bank = this.registry.get('bank') as QuestionBank | undefined;
     return content && bank
       ? {
           content,
@@ -2172,8 +2171,8 @@ export class OverworldScene extends Phaser.Scene {
       : undefined;
   }
 
-  private async reviewMistakes(speaker: string): Promise<number> {
-    const runtime = this.reviewRuntime();
+  private async reviewMistakes(speaker: string, bank?: QuestionBank): Promise<number> {
+    const runtime = this.reviewRuntime(bank);
     return runtime
       ? runInnReview(this.root('fx'), runtime, (n) =>
           this.talk([{ speaker, text: t('field.townInnReviewStart', { n }) }]),

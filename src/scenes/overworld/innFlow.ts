@@ -37,7 +37,7 @@ export interface InnTalkRuntime {
   choose: (lines: DialogueLine[], choices: string[]) => Promise<number>;
   talk: (lines: DialogueLine[]) => Promise<void>;
   /** まちがい復習をして、なおした数を返す */
-  reviewMistakes: (speaker: string) => Promise<number>;
+  reviewMistakes: (speaker: string, bank: QuestionBank | undefined) => Promise<number>;
   /** チャレンジ問題を1問出す。正解=true／間違い=false／出題できなければ null */
   quizChallenge: () => Promise<boolean | null>;
   /** 宿泊を確定して保存する（price 0＝無料宿泊、undefined＝通常料金） */
@@ -55,7 +55,9 @@ export async function runInnTalk(
   runtime: InnTalkRuntime,
   speaker: string,
   lines: DialogueLine[],
+  loadArchive?: () => Promise<QuestionBank>,
 ): Promise<void> {
+  let archive: Promise<QuestionBank | undefined> | undefined;
   let canQuiz = !!runtime.bank();
   let reviewed = 0;
   let stayed: GameState | null = null;
@@ -63,7 +65,12 @@ export async function runInnTalk(
   while (!stayed) {
     const game = runtime.gs();
     if (!game) return;
-    const canReview = buildReviewQueue(game, runtime.bank(), Date.now()).length > 0;
+    const bank = runtime.bank();
+    if (bank && loadArchive && game.learning.mistakes.some((id) => !bank.get(id))) {
+      archive ??= loadArchive().catch(() => undefined);
+    }
+    const reviewBank = (await archive) ?? bank;
+    const canReview = buildReviewQueue(game, reviewBank, Date.now()).length > 0;
     const choices = [
       t('field.townInnStay'),
       ...(canQuiz ? [t('field.townInnQuiz')] : []),
@@ -96,7 +103,7 @@ export async function runInnTalk(
       continue;
     }
     if (canReview && choice === choices.length - 2) {
-      reviewed = await runtime.reviewMistakes(speaker);
+      reviewed = await runtime.reviewMistakes(speaker, reviewBank);
     }
     const paidStay = await runtime.stay(reviewed, undefined, () =>
       runtime.talk([{ speaker, text: t('field.townInnFree') }]),
