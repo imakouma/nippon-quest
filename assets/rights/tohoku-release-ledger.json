@@ -139,6 +139,36 @@
       }
     },
     {
+      "id": "aomori-plaza-storybook",
+      "paths": [
+        "public/story/aomori/paper/23.webp",
+        "public/story/aomori/paper/6.webp",
+        "public/story/aomori/paper/variants/6-izumiko.webp",
+        "public/story/aomori/paper/variants/6-kodamaru.webp",
+        "public/story/aomori/paper/variants/plaza-pairing-izumiko.webp",
+        "public/story/aomori/paper/variants/plaza-pairing-kagurabi.webp",
+        "public/story/aomori/paper/variants/plaza-pairing-kodamaru.webp"
+      ],
+      "status": "approved",
+      "origin": "NIHON QUESTの紙芝居・再会とリクの挑戦の既存4枚を再使用。相棒が決まる場面3枚をImageGenで制作",
+      "author": "NIHON QUEST project（AI-assisted generation）",
+      "source": "https://nihon-quest-story-guide.imamurakouma623.chatgpt.site/#opening-latest",
+      "license": "プロジェクト所有者が NIHON QUEST 本番への反映を依頼",
+      "licenseEvidence": "docs/release/aomori-opening-art-provenance.md",
+      "modificationAllowed": null,
+      "redistributionAllowed": true,
+      "creditRequired": null,
+      "sha256": {
+        "public/story/aomori/paper/23.webp": "9b0d584fca5c16ba9a98eb9ea3035166d4c980575aa30fbb91908b795646b8d1",
+        "public/story/aomori/paper/6.webp": "1e964980fa77c841f5b2d2511944f227b5893e4c5091ba13494e8ca76b459010",
+        "public/story/aomori/paper/variants/6-izumiko.webp": "4fa20150ef917c3fb7ab6d8187afc9c83d720ba2fecc1967ae5b7bec7164a53b",
+        "public/story/aomori/paper/variants/6-kodamaru.webp": "3519de33222bae38cbea9cb200fdeee1b7dcafefdd7d03ef270273400dcb9afb",
+        "public/story/aomori/paper/variants/plaza-pairing-izumiko.webp": "5f24a0aea5b671043f0df6c0a9397cffcd934c9ef7b21b535194ff6bff9096fd",
+        "public/story/aomori/paper/variants/plaza-pairing-kagurabi.webp": "8594c578fcab6f2543e87722dcd66555a0754ebde13ad7d65a6f2587b2da6d0b",
+        "public/story/aomori/paper/variants/plaza-pairing-kodamaru.webp": "f8c1c1c10294f8cd0735174d9c011d02a73ceedcd69c19d364e6017e43e29e6e"
+      }
+    },
+    {
       "id": "high-detail-protagonist-michiru",
       "paths": [
         "assets/sprites/characters/protagonist-battle-style-0.png",
