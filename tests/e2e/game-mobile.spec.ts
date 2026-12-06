@@ -787,7 +787,7 @@ test('開封済みの特産品箱から名産装備をタップで回収でき�
   expect(await reward()).toBe(1);
 });
 
-test('フィールドのHP欄は控えを含めない', async ({ page }) => {
+test('フィールドのHP欄は控えを含めず上下キーでスクロールできる', async ({ page }) => {
   const { width, height } = page.viewportSize()!;
   await page.setViewportSize({ width: height, height: width });
   await page.goto('/');
@@ -795,9 +795,17 @@ test('フィールドのHP欄は控えを含めない', async ({ page }) => {
   state.progress.counters['story.prologue'] = 1;
   state.progress.counters['story.hero-identity'] = 1;
   state.progress.position = { x: 41 * 16, y: 87 * 16 };
-  state.party.owned.push({ uid: 'partner', monsterId: 'aomori-nebutan', level: 1, levelCap: 10, xp: 0 });
-  state.party.team = ['partner'];
-  state.party.bagPlacements['mon:partner'] = { x: 3, y: 0, rotated: false };
+  for (const [x, y] of [
+    [1, 0],
+    [2, 0],
+    [0, 1],
+    [1, 1],
+  ] as const) {
+    const uid = `partner-${x}-${y}`;
+    state.party.owned.push({ uid, monsterId: 'aomori-nebutan', level: 1, levelCap: 10, xp: 0 });
+    state.party.team.push(uid);
+    state.party.bagPlacements[`mon:${uid}`] = { x, y, rotated: false };
+  }
   state.party.owned.push({
     uid: 'reserve',
     monsterId: 'aomori-nebutan',
@@ -813,9 +821,18 @@ test('フィールドのHP欄は控えを含めない', async ({ page }) => {
   await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
   const hp = page.getByRole('list', { name: 'てもちの HP' });
   await expect(hp.getByRole('meter', { name: 'ハル HP' })).toBeVisible();
-  await expect(hp.getByRole('meter', { name: 'ネブタン HP' })).toBeVisible();
+  await expect(hp.getByRole('meter', { name: 'ネブタン HP' })).toHaveCount(4);
   await expect(hp.getByRole('meter', { name: 'おるすばん HP' })).toHaveCount(0);
   expect(await page.evaluate(() => window.__nq.registry.get('game').party.reserve)).toEqual(['reserve']);
+  await expect(hp).toHaveAttribute('tabindex', '0');
+  await hp.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(hp).toBeFocused();
+  await expect.poll(() => hp.evaluate((list) => list.scrollTop)).toBeGreaterThan(0);
+  const cards = page.locator('.nq-menu-card');
+  await cards.first().focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(cards.nth(1)).toBeFocused();
 });
 
 test('スマホのフィールドでメニューをタップして開ける', async ({ page, browserName }, testInfo) => {
