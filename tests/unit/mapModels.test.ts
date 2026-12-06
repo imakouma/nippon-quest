@@ -182,6 +182,44 @@ describe('地図表示モデル', () => {
     expect(revealed.detail?.tiles).not.toBe(first.detail?.tiles);
   });
 
+  it('霧の境界は開放地区を優先し、地区に接しないセルの近傍を一度だけ調べる', async () => {
+    const c = await content();
+    const area = c.areas.get('aomori')!;
+    const data = JSON.parse(
+      readFileSync(new URL('../../public/worldmap.json', import.meta.url), 'utf8'),
+    ) as WorldMapData;
+    const ids = [
+      area.regions.find((region) => region.start)!.id,
+      area.regions.find((region) => !region.start)!.id,
+    ];
+    const tilesFor = (rows: string[]) =>
+      regionMiniMapView({
+        data,
+        areaId: area.id,
+        area,
+        base: {
+          key: 'aomori-field',
+          width: rows[0].length,
+          height: 1,
+          tiles: Array(rows[0].length).fill(1),
+          land: [0, 0, rows[0].length - 1, 0],
+          regions: { ids, rows },
+        },
+        heroOnBase: [0, 0],
+      })?.detail?.tiles;
+
+    expect(tilesFor(['a.b...'])).toEqual([1, 1, -1, -1, 1, 1]);
+    let rowReads = 0;
+    const isolated = new Proxy(['.'], {
+      get(rows, key, receiver) {
+        if (key === '-1' || key === '0' || key === '1') rowReads++;
+        return Reflect.get(rows, key, receiver);
+      },
+    });
+    expect(tilesFor(isolated)).toEqual([1]);
+    expect(rowReads).toBe(14);
+  });
+
   it('同じ地方の県境は一度だけ走査し、別の地図では範囲を更新する', () => {
     const data = JSON.parse(
       readFileSync(new URL('../../public/worldmap.json', import.meta.url), 'utf8'),

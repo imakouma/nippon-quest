@@ -130,10 +130,16 @@ function visibleRegionTiles(
     const id = idAt(x, y);
     if (id) return !open.has(id);
     if (!grid.rows[y]?.[x]) return false;
-    for (let dy = -1; dy <= 1; dy++)
-      for (let dx = -1; dx <= 1; dx++) if (open.has(idAt(x + dx, y + dy) ?? '')) return false;
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (idAt(x + dx, y + dy)) return true;
-    return false;
+    let touchesLockedRegion = false;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const nearbyId = idAt(x + dx, y + dy);
+        if (!nearbyId) continue;
+        if (open.has(nearbyId)) return false;
+        touchesLockedRegion = true;
+      }
+    }
+    return touchesLockedRegion;
   };
   const result = {
     tiles: base.tiles.map((tile, index) =>
