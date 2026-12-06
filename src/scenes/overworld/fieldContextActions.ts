@@ -70,6 +70,7 @@ export class FieldContextActions<TNpc, TChest, TRegionBoss> {
   }
 
   private resolve(): ResolvedContextAction | null {
+    if (Object.values(this.state()).some(Boolean)) return null;
     const [x, y] = this.source.playerTile();
     const [dx, dy] = DELTA[this.source.facing()];
     const frontX = x + dx;
@@ -86,7 +87,6 @@ export class FieldContextActions<TNpc, TChest, TRegionBoss> {
     const areaBoss = this.source.areaBoss();
     const lastBoss = this.source.lastBoss();
     const regionBoss = this.source.regionBosses().get(front);
-    if (Object.values(this.state()).some(Boolean)) return null;
     if (midBoss?.tile === front || regionBoss || areaBoss?.tile === front || lastBoss?.tile === front)
       return this.action('talk');
 
