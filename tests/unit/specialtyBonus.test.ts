@@ -64,7 +64,14 @@ describe('特産品の お宝ボーナス', () => {
   it('初めて手に入れる特産品だけ、今回増える永久ボーナスを返す', async () => {
     const c = await content();
     const gs = fresh();
-    const gain = specialtyTreasureGain(gs, 'aomori-ringo', c.areas, c.items);
+    const items = new Map(c.items);
+    const get = vi.spyOn(items, 'get');
+    const before = specialtyTreasureBonus(gs, c.areas, items);
+    const fullScan = get.mock.calls.length;
+    get.mockClear();
+    const gain = specialtyTreasureGain(gs, 'aomori-ringo', c.areas, items);
+    expect(get).toHaveBeenCalledTimes(fullScan);
+    expect(gain!.totalRate).toBeCloseTo(before.rate + gain!.gainRate);
 
     expect(gain).toMatchObject({ areaId: 'aomori', found: 1, complete: false });
     expect(gain!.gainRate).toBeCloseTo(SPECIALTY_AREA_BONUS_RATE / gain!.total);

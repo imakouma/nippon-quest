@@ -69,6 +69,14 @@ export function specialtyTreasureBonus(
   areas: ReadonlyMap<string, Area>,
   items: ReadonlyMap<string, Item>,
 ): SpecialtyTreasureBonus {
+  return summarizeTreasureBonus(gs, areas.values(), (area) => specialtiesOf(area, items));
+}
+
+function summarizeTreasureBonus(
+  gs: GameState,
+  areas: Iterable<Area>,
+  specialtiesFor: (area: Area) => readonly Specialty[],
+): SpecialtyTreasureBonus {
   let found = 0;
   let total = 0;
   let rate = 0;
@@ -77,8 +85,8 @@ export function specialtyTreasureBonus(
   const knownMotifs = new Set(gs.dex.motifs);
   const knownItems = new Set(gs.dex.items);
 
-  for (const area of areas.values()) {
-    const specialties = specialtiesOf(area, items);
+  for (const area of areas) {
+    const specialties = specialtiesFor(area);
     if (!specialties.length) continue;
     const areaFound = specialties.filter(
       ({ item, motif }) => knownMotifs.has(motifStamp(area.id, motif.id)) || knownItems.has(item.id),
@@ -102,11 +110,17 @@ export function specialtyTreasureGain(
   areas: ReadonlyMap<string, Area>,
   items: ReadonlyMap<string, Item>,
 ): SpecialtyTreasureGain | null {
+  const visited = new Map<Area, Specialty[]>();
   for (const area of areas.values()) {
     const specialties = specialtiesOf(area, items);
+    visited.set(area, specialties);
     const specialty = specialties.find(({ item }) => item.id === itemId);
     if (!specialty || specialtyKnown(gs, area.id, specialty.motif.id, itemId)) continue;
-    const before = specialtyTreasureBonus(gs, areas, items);
+    const before = summarizeTreasureBonus(
+      gs,
+      areas.values(),
+      (candidate) => visited.get(candidate) ?? specialtiesOf(candidate, items),
+    );
     const areaBefore = before.byArea.get(area.id)!;
     const gainRate = SPECIALTY_AREA_BONUS_RATE / areaBefore.total;
     const found = areaBefore.found + 1;
