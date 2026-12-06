@@ -227,6 +227,14 @@ test('歩行中も県名付きミニマップが残り、県マップを拡大�
   await page.getByRole('button', { name: /この ちほうを くわしく みる/ }).click();
   const returnToJapan = page.locator('.nq-wmap-national-back');
   await expect(returnToJapan).toBeFocused();
+  const regionalMarker = page.locator('.nq-wmap-view .nq-wmap-hero');
+  await expect(regionalMarker).toBeVisible();
+  const markerPosition = await regionalMarker.getAttribute('style');
+  await page.keyboard.press('ArrowDown');
+  await expect(regionalMarker).toHaveAttribute('style', markerPosition!);
+  await page.keyboard.press('ArrowUp');
+  await expect(regionalMarker).toHaveAttribute('style', markerPosition!);
+  await returnToJapan.focus();
   const beforeReturn = await player.getAttribute('data-player-tile');
   await page.keyboard.down('z');
   await expect(selectedJapanRegion).toBeFocused();

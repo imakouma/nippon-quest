@@ -5,7 +5,7 @@
  * 操作：←→ 地方 / ↑↓ 県 / Z・Enter 行く / X・Esc 閉じる。地図の県をタップしても選べる。
  * ロジックは持たない（進みぐあいは Overworld が計算して渡す）。見つけていない名所の名前は出さない。
  */
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { NQ } from '../../rendering/palette';
 import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
@@ -271,7 +271,15 @@ function RegionWorldMapOverlay({
     if (region) pickArea(areaAt(region, x, y));
   };
 
-  const hereK = region ? region.areas.findIndex((a) => a.id === here?.areaId) : -1;
+  const heroLocation = useMemo(() => {
+    const index = region?.areas.findIndex((entry) => entry.id === here?.areaId) ?? -1;
+    return region && index >= 0 ? heroCell(region, index, here?.at) : null;
+  }, [region, here?.areaId, here?.at]);
+  const bossLocation = useMemo(
+    () =>
+      region?.status === 'playable' && region.islandBoss.state !== 'locked' ? islandBossCell(region) : null,
+    [region],
+  );
   const found = area ? area.stamps.filter((s) => s.name !== null).length : 0;
 
   return (
@@ -322,11 +330,11 @@ function RegionWorldMapOverlay({
                       </span>
                     ),
                 )}
-                {region.status === 'playable' && region.islandBoss.state !== 'locked' && (
+                {bossLocation && (
                   <button
                     type="button"
                     class={`nq-wmap-castle nq-wmap-castle-${region.islandBoss.state}`}
-                    style={pinAt(islandBossCell(region), cell)}
+                    style={pinAt(bossLocation, cell)}
                     disabled={region.islandBoss.state !== 'ready'}
                     aria-label={displayText(
                       t(
@@ -346,11 +354,8 @@ function RegionWorldMapOverlay({
                     <PixelIcon name="dungeon" scale={3} />
                   </button>
                 )}
-                {hereK >= 0 && (
-                  <span
-                    class="nq-wmap-pin nq-wmap-hero"
-                    style={pinAt(heroCell(region, hereK, here?.at), cell)}
-                  >
+                {heroLocation && (
+                  <span class="nq-wmap-pin nq-wmap-hero" style={pinAt(heroLocation, cell)}>
                     <PixelIcon name="hero" scale={2} />
                   </span>
                 )}
