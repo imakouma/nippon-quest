@@ -152,9 +152,15 @@ export async function runMapObjectMovement(
       emit({ phase: 'STARTING_COMMAND', index, command });
 
       if (command.type === 'walk') {
-        activeReservation = await bounded(() =>
-          ports.reserveStep(objectId, command.direction, controller.signal),
-        );
+        activeReservation = await bounded(async () => {
+          const reservation = await ports.reserveStep(objectId, command.direction, controller.signal);
+          // 中断が先に完了した予約は、外側の finally へ渡らない。
+          if (controller.signal.aborted) {
+            reservation?.release();
+            controller.signal.throwIfAborted();
+          }
+          return reservation;
+        });
         if (!activeReservation)
           throw new MapObjectMovementError(
             'BLOCKED',

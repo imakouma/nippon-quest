@@ -49,6 +49,13 @@ test('まちがいノートで解き直して手押しの記録を見返せる',
   };
   await continueGame();
   await openNotebook(page);
+  const notebook = page.locator('.nqn[role="dialog"]');
+  const controls = notebook.locator('button:visible:not([disabled])');
+  await expect(notebook).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(controls.last()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(controls.first()).toBeFocused();
   await page.getByRole('button', { name: /きょうかを.*えらぶ/ }).click();
   await page.locator('.nqn-subjects button').first().click();
   await expect(page.locator('.nqn-journal')).toBeVisible();

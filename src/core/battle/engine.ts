@@ -14,6 +14,7 @@ import {
   battleCommandRef,
   battleSkills,
   evaluateBattleCommand,
+  resolveBattleSkillTargets,
   type BattleCommandEvaluation,
   type BattleCommandEvaluationContext,
   type BattleCommandTarget,
@@ -184,6 +185,7 @@ function useSkill(
   const base = def.skills.get(command.skillId)!;
   const sk = actorId === s.ally.hero.id ? (def.heroSkill?.(base) ?? base) : base;
   const actor = actorId === s.ally.hero.id ? s.ally.hero : s.ally.monsters.find((m) => m.id === actorId)!;
+  if (actor.hp <= 0) return;
   if (!consumeSkillMp((actor.skillMp ??= {}), sk.id)) return;
   const p = s.player;
   const st = def.settings;
@@ -211,7 +213,10 @@ function useSkill(
       ev.push({ t: 'combo', ...action, count: p.comboCount, bonus: comboBonus(p.comboCount, st) });
   } else p.comboCount = 0;
 
-  const targets = evaluation.resolvedTargets.map((target) => targetCombatant(s, target));
+  const resolvedTargets = resolveBattleSkillTargets(s, sk, actor)
+    .map((ref) => ({ ref, combatant: targetCombatant(s, ref) }))
+    .filter(({ combatant }) => combatant.hp > 0);
+  const targets = resolvedTargets.map(({ combatant }) => combatant);
   ev.push({
     t: 'act',
     ...action,
@@ -222,7 +227,7 @@ function useSkill(
     skillId: sk.id,
   });
   if (sk.effect !== 'damage' && !skillHits(sk.accuracy ?? 100, rng)) {
-    for (const target of evaluation.resolvedTargets) {
+    for (const { ref: target } of resolvedTargets) {
       ev.push({ t: 'miss', ...action, side: target.side, targetId: target.combatantId });
     }
     chargeGauge(s, sk, score, def, ev, action);
@@ -279,8 +284,8 @@ function useSkill(
     }
   }
   if (sk.effect !== 'damage' && sk.additionalEffect) {
-    for (const target of evaluation.resolvedTargets) {
-      applyAdditionalEffect(sk, actor, targetCombatant(s, target), target.side, 'ally', rng, ev, action);
+    for (const { ref, combatant } of resolvedTargets) {
+      applyAdditionalEffect(sk, actor, combatant, ref.side, 'ally', rng, ev, action);
       if (sk.additionalEffect.target === 'self') break;
     }
   }
@@ -303,6 +308,7 @@ function heroCommand(
       // 主人公は 動かない（たおれて いる ときなど）。オトモと てきは 動く
       return;
     case 'attack':
+      if (hero.hp <= 0) return;
       // たたかう は 問題なしで いつでも 撃てる（ゲームが止まらない保証）。かわりに いりょくは 等倍
       ev.push({
         t: 'act',
@@ -439,7 +445,8 @@ export function act(
 
   const rng = rngFor(s);
   ev.push({ t: 'turnStart', turn: s.turn });
-  const companion = s.ally.monsters[s.ally.activeMonsterIndex];
+  const companionIndex = command.kind === 'swap' ? command.monsterIndex : s.ally.activeMonsterIndex;
+  const companion = s.ally.monsters[companionIndex];
   const order = initiativeOrder(
     [
       { actor: 'hero', speed: s.ally.hero.stats.spd, priority: commandPriority(command) },
@@ -455,8 +462,9 @@ export function act(
     if (s.outcome !== 'ongoing') break;
     const action: ActionContext = { actionId: battleActionId(s.turn, actionOrdinal++) };
     if (actor === 'hero') heroCommand(s, command, evaluation, def, rng, ev, action);
-    else if (actor === 'companion') resolveCompanionAction(s, def, rng, ev, action);
-    else resolveEnemyTurn(s, def, rng, ev, action);
+    else if (actor === 'companion') {
+      resolveCompanionAction(s, def, rng, ev, action, companion?.id);
+    } else resolveEnemyTurn(s, def, rng, ev, action);
     finishAction(s, def, rng, ev, action);
     if (
       actor === 'hero' &&

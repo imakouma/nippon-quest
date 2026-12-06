@@ -24,6 +24,34 @@ async function openKokugoAtlas(page: Page, state: ReturnType<typeof createNewGam
   return atlas;
 }
 
+test('横画面で暗証番号を入力して保護者設定を開ける', async ({ page }, info) => {
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.height, height: size.width });
+  const state = createNewGame({ name: 'ハル', grade: 1 });
+  state.progress.counters['story.prologue'] = 1;
+  await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
+    times: 1,
+  });
+  await page.goto('/');
+  await seedFirstSaveSlot(page, state);
+  await page.getByRole('menuitem', { name: /つづきから/ }).tap();
+  await page.getByRole('button', { name: /スロット 1/ }).tap();
+  await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
+  await page.getByRole('button', { name: 'せってい', exact: true }).tap();
+  await page
+    .getByRole('dialog', { name: 'せってい' })
+    .getByRole('button', { name: /ほごしゃ/ })
+    .tap();
+  const parent = page.getByRole('dialog', { name: /ほごしゃ/ });
+  const pin = parent.getByLabel('あんしょうばんごう');
+  await pin.tap();
+  await expect(pin).toHaveAttribute('inputmode', 'numeric');
+  await pin.fill('123456');
+  await page.screenshot({ path: info.outputPath('parent-pin-landscape.png') });
+  await parent.getByRole('button', { name: 'ひらく' }).tap();
+  await expect(parent.locator('.nq-parent-content')).toBeVisible();
+});
+
 test('復習で誤答したあとにノートへ戻り、同じ問題を解き直せる', async ({ page }, info) => {
   test.setTimeout(90_000);
   const size = page.viewportSize()!;
@@ -41,6 +69,11 @@ test('復習で誤答したあとにノートへ戻り、同じ問題を解き�
   await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
   await page.locator('.nq-menu-card-mistakes').tap();
   const start = page.getByRole('button', { name: /やってみる/ });
+  await start.tap();
+  await expect(page.locator('#nq-question-prompt')).toContainText('とけいを みよう');
+  await page.getByRole('button', { name: /もどる/ }).tap();
+  await expect(start).toBeVisible();
+  expect(await page.evaluate(() => window.__nq.registry.get('game').learning.attempts.length)).toBe(0);
   await start.tap();
   await page
     .locator('.nq-choice')

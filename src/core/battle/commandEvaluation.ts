@@ -211,7 +211,11 @@ function actorById(state: BattleState, actorId: string): Combatant | undefined {
   return state.ally.monsters.find((monster) => monster.id === actorId);
 }
 
-function skillTargets(state: BattleState, skill: Skill, actor: Combatant): BattleCommandTarget[] {
+export function resolveBattleSkillTargets(
+  state: BattleState,
+  skill: Skill,
+  actor: Combatant,
+): BattleCommandTarget[] {
   const target = skillTarget(skill);
   if (target === 'singleEnemy' || target === 'allEnemies') {
     return [{ side: 'enemy', combatantId: state.enemy.id }];
@@ -268,7 +272,7 @@ export function evaluateBattleCommand(
       if (!canAfford(state, skill)) return denied('insufficient-gauge');
       return allowed(
         actorId,
-        skillTargets(state, skill, actor),
+        resolveBattleSkillTargets(state, skill, actor),
         skill.costGauge > 0 ? [{ kind: 'gauge', subject: skill.subject, amount: skill.costGauge }] : [],
       );
     }

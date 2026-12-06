@@ -60,6 +60,10 @@ function View({
         aria-describedby="nq-question-prompt nq-map-tap-instruction nq-map-tap-position"
         disabled={!!pick}
         onClick={(e) => {
+          if (e.detail === 0) {
+            finish(cursor.x, cursor.y);
+            return;
+          }
           const r = e.currentTarget.getBoundingClientRect();
           const next = {
             x: ((e.clientX - r.left) / r.width) * 100,

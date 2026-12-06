@@ -35,6 +35,9 @@ describe('目的地への方角', () => {
     expect(right.x).toBeLessThanOrEqual(545);
     expect(right.angle).toBeCloseTo(26.565, 2);
   });
+  it('真左の案内も目標欄より下の縁に置く', () => {
+    expect(guidanceMarker([0, 0], [-1, 0])).toEqual({ x: 40, y: 325, angle: -90 });
+  });
   it('同じ方向でも角度に応じて画面上の位置と矢印を変える', () => {
     const shallow = guidanceMarker([0, 0], [8, -2])!;
     const steep = guidanceMarker([0, 0], [8, -6])!;

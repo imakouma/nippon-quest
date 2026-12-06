@@ -83,19 +83,21 @@ export function settleBattleBag(
   let recruitStored = false;
   if (applied.newMonsterUid) {
     const joined = state.party.owned.find((monster) => monster.uid === applied.newMonsterUid);
-    const speciesInitialLevelCap = joined
-      ? content.monsters.get(joined.monsterId)?.initialLevelCap
-      : undefined;
-    if (joined && speciesInitialLevelCap && joined.levelCap < speciesInitialLevelCap) {
-      state = {
-        ...state,
-        party: {
-          ...state.party,
-          owned: state.party.owned.map((monster) =>
-            monster.uid === joined.uid ? { ...monster, levelCap: speciesInitialLevelCap } : monster,
-          ),
-        },
-      };
+    if (joined) {
+      const speciesInitialLevelCap = content.monsters.get(joined.monsterId)?.initialLevelCap ?? 0;
+      const levelCap = Math.max(joined.levelCap, speciesInitialLevelCap);
+      const xp = Math.max(joined.xp, content.xp.monster[joined.level - 1] ?? 0);
+      if (levelCap !== joined.levelCap || xp !== joined.xp) {
+        state = {
+          ...state,
+          party: {
+            ...state.party,
+            owned: state.party.owned.map((monster) =>
+              monster.uid === joined.uid ? { ...monster, levelCap, xp } : monster,
+            ),
+          },
+        };
+      }
     }
   }
   const synced = syncCappedLevels(previous, state, content);

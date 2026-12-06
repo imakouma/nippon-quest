@@ -417,6 +417,29 @@ it('全ての技のMPがなくても基本攻撃で戦闘を続けられる', as
   expect(options[0]).toMatchObject({ kind: 'attack', disabled: false });
 });
 
+it('ボス戦で技のMPとゲージが足りず他の行動もない場合は通常攻撃できる', async () => {
+  const state = await setup(false);
+  state.ally.hero.skillLoadoutActive = true;
+  state.ally.hero.skillMp = { 'sk-tashizan-giri': 0, 'sk-kuku-rush': 1 };
+  state.ally.items = {};
+  state.isBossBattle = true;
+  state.ruleset = resolveBattleRuleset({ isBossBattle: true });
+  const questionSkillKeys = new Set(['hero:sk-tashizan-giri', 'hero:sk-kuku-rush']);
+  const options = () =>
+    buildCommandOptions({ state, deps: D, context: context({ phase: 'selection', questionSkillKeys }) });
+
+  expect(
+    options()
+      .filter((option) => !option.disabled)
+      .map(({ kind }) => kind),
+  ).toEqual(['attack']);
+  state.player.subjectGauges.sansu = 50;
+  expect(options()[0]).toMatchObject({ kind: 'skill', disabled: false });
+  state.player.subjectGauges.sansu = 0;
+  questionSkillKeys.delete('hero:sk-kuku-rush');
+  expect(options()[0]).toMatchObject({ kind: 'skill', disabled: true });
+});
+
 it('オトモの自動行動が先に最後のMPを使った場合、選んだ技を二重発動しない', async () => {
   const state = await setup();
   const monster = state.ally.monsters[0]!;
@@ -442,4 +465,31 @@ it('オトモの自動行動が先に最後のMPを使った場合、選んだ�
   expect(
     result.events.filter((event) => event.t === 'act' && event.skillId === 'sk-tashizan-giri'),
   ).toHaveLength(1);
+});
+
+it('敵に先に倒されたオトモの技は発動せず、MPも消費しない', async () => {
+  const state = await setup();
+  const monster = state.ally.monsters[0]!;
+  monster.hp = 1;
+  monster.skills = ['sk-tashizan-giri'];
+  monster.skillMp = { 'sk-tashizan-giri': 1 };
+  state.enemy.stats.spd = 999;
+  state.enemy.skills = [];
+  const result = act(
+    state,
+    {
+      kind: 'skill',
+      skillId: 'sk-tashizan-giri',
+      actorId: monster.id,
+      result: { score: 1, timeMs: 1, attempts: 1 },
+    },
+    D,
+    context(),
+  );
+
+  expect(result.evaluation.allowed).toBe(true);
+  expect(result.state.ally.monsters[0]!.hp).toBe(0);
+  expect(result.state.ally.monsters[0]!.skillMp?.['sk-tashizan-giri']).toBe(1);
+  expect(result.events.some((event) => event.t === 'act' && event.actorId === monster.id)).toBe(false);
+  expect(result.state.turn).toBe(state.turn + 1);
 });

@@ -31,9 +31,9 @@ export function findMichiruRoute(
     ] as const) {
       const nx = x + dx;
       const ny = y + dy;
-      if (nx < 0 || ny < 0 || nx >= width || ny >= height || !canMove(nx, ny, x, y)) continue;
+      if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
       const next = index(nx, ny);
-      if (previous.has(next)) continue;
+      if (previous.has(next) || !canMove(nx, ny, x, y)) continue;
       previous.set(next, current);
       queue.push(next);
     }

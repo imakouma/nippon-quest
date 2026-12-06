@@ -23,3 +23,23 @@ it('パッドのタッチ開始を、画面全体のタップ移動へ流さな�
     root.remove();
   }
 });
+
+it('does not capture or move on a secondary pointer button', () => {
+  Object.defineProperty(HTMLElement.prototype, 'onpointerdown', { configurable: true, value: null });
+  const root = document.createElement('div');
+  document.body.append(root);
+  const onDirection = vi.fn();
+  try {
+    act(() => render(h(VirtualStick, { label: 'move', onDirection }), root));
+    const stick = root.querySelector<HTMLDivElement>('[role="group"]')!;
+    stick.setPointerCapture = vi.fn();
+    const event = new MouseEvent('pointerdown', { button: 2, bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'pointerId', { value: 1 });
+    act(() => stick.dispatchEvent(event));
+    expect(stick.setPointerCapture).not.toHaveBeenCalled();
+    expect(onDirection).not.toHaveBeenCalled();
+  } finally {
+    act(() => render(null, root));
+    root.remove();
+  }
+});

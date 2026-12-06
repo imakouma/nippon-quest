@@ -1,4 +1,6 @@
 import type { QuestionRenderer } from '../../contracts';
+import { t } from '../../../ui/i18n';
+import { prepareQuestionImages, questionImagePaths } from './questionImages';
 
 const DESIGN_WIDTH = 960;
 const DESIGN_HEIGHT = 540;
@@ -44,7 +46,18 @@ export function withQuestionViewport(renderer: QuestionRenderer): QuestionRender
       observer.observe(viewport);
       observer.observe(canvas);
       try {
-        const result = renderer.mount({ ...ctx, container: canvas });
+        const paths = questionImagePaths(ctx.question.payload);
+        let assets = ctx.assets;
+        if (paths.length && typeof Image.prototype.decode === 'function' && !ctx.signal?.aborted) {
+          const loading = document.createElement('p');
+          loading.className = 'nq-question-image-loading';
+          loading.setAttribute('role', 'status');
+          loading.textContent = t('question.loadingImages');
+          canvas.append(loading);
+          assets = await prepareQuestionImages(paths, assets, ctx.signal);
+          loading.remove();
+        }
+        const result = renderer.mount({ ...ctx, assets, container: canvas });
         fit();
         return await result;
       } finally {

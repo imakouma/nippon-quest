@@ -10,7 +10,7 @@ import { numberBuildScore, type NumberBuildPayload } from './schema';
 interface Props {
   ctx: RendererContext;
   payload: NumberBuildPayload;
-  onDone: (r: { score: number; timedOut: boolean; value: number }) => void;
+  onDone: (r: { score: number; timedOut: boolean; value: number; answeredAt: number }) => void;
 }
 
 export function splitPlaceValue(value: number): { tens: number; ones: number } {
@@ -46,12 +46,13 @@ export function NumberBuildView({ ctx, payload, onDone }: Props) {
   const finish = (timedOut: boolean) => {
     if (doneRef.current) return;
     doneRef.current = true;
+    const answeredAt = performance.now();
     const nextScore = timedOut ? 0 : numberBuildScore(payload, current);
     setScore(nextScore);
     setDone(true);
     completionTimer.current = window.setTimeout(() => {
       completionTimer.current = null;
-      onDone({ score: nextScore, timedOut, value: current });
+      onDone({ score: nextScore, timedOut, value: current, answeredAt });
     }, 1100);
   };
 
@@ -60,7 +61,7 @@ export function NumberBuildView({ ctx, payload, onDone }: Props) {
     else if (doneRef.current) return;
     doneRef.current = true;
     completionTimer.current = null;
-    onDone({ score: 0, timedOut: true, value: current });
+    onDone({ score: 0, timedOut: true, value: current, answeredAt: performance.now() });
   };
 
   const typeDigit = (digit: string) => {

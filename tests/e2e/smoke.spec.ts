@@ -121,7 +121,7 @@ test('保護者メニューで概念別学習状態と診断欄を確認でき�
     .getByRole('dialog', { name: 'せってい' })
     .getByRole('button', { name: /ほごしゃ/ })
     .click();
-  await page.getByLabel('こたえ').fill('12');
+  await page.getByLabel('あんしょうばんごう').fill('123456');
   await page.getByRole('button', { name: 'ひらく', exact: true }).click();
 
   await expect(
@@ -170,7 +170,7 @@ test('保護者メニューで概念別学習状態と診断欄を確認でき�
     .getByRole('dialog', { name: 'せってい' })
     .getByRole('button', { name: /ほごしゃ/ })
     .click();
-  await page.getByLabel('こたえ').fill('12');
+  await page.getByLabel('あんしょうばんごう').fill('123456');
   await page.getByRole('button', { name: 'ひらく', exact: true }).click();
   await page.getByRole('button', { name: /^JSONを(?:表示|ひょうじ)$/ }).click();
   const reopenedJsonBox = page.getByLabel('セーブデータJSON');
@@ -226,7 +226,7 @@ test('保護者メニューで概念別学習状態と診断欄を確認でき�
     .getByRole('dialog', { name: 'せってい' })
     .getByRole('button', { name: /ほごしゃ/ })
     .click();
-  await page.getByLabel('こたえ').fill('12');
+  await page.getByLabel('あんしょうばんごう').fill('123456');
   await page.getByRole('button', { name: 'ひらく', exact: true }).click();
 
   await expect(page.getByText(/^(?:一位数の加法|いちいすうの かほう)$/).first()).toBeVisible();

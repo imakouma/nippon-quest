@@ -35,7 +35,7 @@ test('単元の直下に問題を表示し、検索時だけ検索結果欄を�
   await expect(unit.locator('../..').locator('.pg-question-row')).toHaveCount(4);
   await unit.click();
   await expect(page.locator('.pg-question-row')).toHaveCount(0);
-  await page.locator('#pg-f-text').fill('eigo.g3.sea.0006');
+  await page.locator('#pg-f-text').fill('octopus（オクトパス）');
   await expect(page.locator('.pg-results .pg-question-row')).toHaveCount(1);
 });
 
@@ -49,6 +49,9 @@ test('選んだ単元はほかの問題ファイルを待たずに開ける', as
   const otherFiles = new Promise<void>((resolve) => {
     release = resolve;
   });
+  await page.route('**/content/question-review-first-page.json', (route) => route.fulfill({ status: 503 }));
+  await page.route('**/content/question-review-index.json', (route) => route.fulfill({ status: 503 }));
+  await page.route('**/content/questions-bundle.json', (route) => route.fulfill({ status: 503 }));
   await page.route('**/content/questions/**', async (route) => {
     if (!files.includes(new URL(route.request().url()).pathname)) await otherFiles;
     await route.continue();
@@ -64,10 +67,52 @@ test('選んだ単元はほかの問題ファイルを待たずに開ける', as
     await expect(rows).toHaveCount(4);
     await rows.first().click();
     await expect(page.locator('.nq-q-choice').first()).toBeVisible();
+    await page.getByRole('button', { name: /^すべて/ }).click();
+    await expect(page.getByRole('status').filter({ hasText: /読み込んでいます/ })).toBeVisible();
+    await expect(page.locator('.pg-question-row')).toHaveCount(0);
+    release();
+    await expect(page.locator('.pg-question-row').first()).toBeVisible();
   } finally {
     release();
     await page.unrouteAll({ behavior: 'wait' });
   }
+});
+
+test('Playground は本番ビルドで一覧を検索し、選んだ問題の詳細だけを読み込む', async ({ page }) => {
+  test.skip(process.env.E2E_USE_DEV_SERVER === '1', '本番ビルドの配信を検証する');
+  await page.route('**/content/questions-bundle.json', (route) => route.abort());
+  const detailRequests: string[] = [];
+  await page.route('**/content/questions/**', (route) => {
+    detailRequests.push(new URL(route.request().url()).pathname);
+    return route.continue();
+  });
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/content/question-review-index.json', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('/playground.html');
+  const index = page.waitForRequest('**/content/question-review-index.json');
+  await page.getByRole('button', { name: /^すべて/ }).click();
+  await index;
+  const rows = page.locator('.pg-question-row');
+  try {
+    await expect(rows).toHaveCount(200);
+  } finally {
+    release();
+  }
+  await page.locator('.pg-filter-details > summary').click();
+  await page.locator('#pg-f-subject').selectOption('eigo');
+  await page.locator('#pg-f-text').fill('eigo.g3.sea.0006');
+  await expect(rows).toHaveCount(1);
+  expect(detailRequests).toEqual([]);
+  const detailFile = await rows.first().getAttribute('title');
+  await rows.first().click();
+  await expect(page.locator('.nq-q-pw')).toBeVisible();
+  expect(detailRequests).toEqual([`/content/${detailFile}`]);
 });
 
 test('Playground は翻訳辞書の読込前に欠落警告を出さない', async ({ page }) => {
@@ -80,6 +125,31 @@ test('Playground は翻訳辞書の読込前に欠落警告を出さない', asy
   await expect(page.getByRole('link', { name: /ゲームにもどる/ })).toBeVisible({ timeout: 10_000 });
 
   expect(warnings.filter((message) => message.includes('[i18n] キーがありません'))).toEqual([]);
+});
+
+test('Playground は初回検索で先頭ページとマニフェストを待たずに索引を取得する', async ({ page }) => {
+  test.skip(process.env.E2E_USE_DEV_SERVER === '1', '本番ビルドの配信を検証する');
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/content/manifest.json', async (route) => {
+    await held;
+    await route.continue();
+  });
+  const requested: string[] = [];
+  page.on('request', (request) => requested.push(request.url()));
+  try {
+    await page.goto('/playground.html', { waitUntil: 'domcontentloaded' });
+    const index = page.waitForRequest('**/content/question-review-index.json');
+    await page.locator('.pg-filter-details > summary').click();
+    await page.locator('#pg-f-text').fill('octopus（オクトパス）');
+    await index;
+    expect(requested.some((url) => url.endsWith('/content/question-review-first-page.json'))).toBe(false);
+  } finally {
+    release();
+  }
+  await expect(page.locator('.pg-results .pg-question-row')).toHaveCount(1);
 });
 
 test('英語フォルダは3年生から表示する', async ({ page }) => {
@@ -354,6 +424,9 @@ test('Playground の問題いちらん：全件数と先頭200問が出て、し
 test('Playground の問題ファイル読込は8並列を超えない', async ({ page }) => {
   let active = 0;
   let maximum = 0;
+  await page.route('**/content/question-review-first-page.json', (route) => route.fulfill({ status: 404 }));
+  await page.route('**/content/question-review-index.json', (route) => route.fulfill({ status: 404 }));
+  await page.route('**/content/questions-bundle.json', (route) => route.fulfill({ status: 404 }));
   await page.route('**/content/questions/**/*.json', async (route) => {
     active += 1;
     maximum = Math.max(maximum, active);
@@ -368,6 +441,7 @@ test('Playground の問題ファイル読込は8並列を超えない', async ({
     .getByRole('button', { name: /すべて/ })
     .click();
   await expect(page.locator('.pg-question-row')).toHaveCount(200, { timeout: 30_000 });
+  expect(maximum).toBeGreaterThan(0);
   expect(maximum).toBeLessThanOrEqual(8);
 });
 
@@ -426,7 +500,7 @@ test('Playground の問題ツリー：単元から直接問題を選び、キー
   await all.focus();
   await page.keyboard.press('Enter');
   await expect(all).toHaveAttribute('aria-pressed', 'true');
-  expect(await rows.count()).toBeGreaterThan(100);
+  await expect(rows).toHaveCount(200, { timeout: 30_000 });
 });
 
 test('Playground の問題ツリー：教科と学年はそれぞれ一つずつ開く', async ({ page }) => {
