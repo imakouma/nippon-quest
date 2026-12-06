@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { content } from './helpers';
 import { specialtiesOf, specialtyIndex, withSpecialtyDrops } from '../../src/core/progression/specialty';
 
@@ -30,6 +30,22 @@ describe('特産品のドロップ', () => {
     expect(1 - noAddedDrop).toBeCloseTo(rate, 10);
     // 元の Map は書き換えない
     expect(c.monsters.get('aomori-ringoron')!.drops).toEqual(before.drops);
+  });
+
+  it('同じ県に複数のモンスターがいても特産品一覧を一度だけ作る', async () => {
+    const c = await content();
+    const items = new Map(c.items);
+    const getItem = vi.spyOn(items, 'get');
+    const populatedAreas = new Set([...c.monsters.values()].map((monster) => monster.area));
+    const expectedLookups = [...populatedAreas].reduce((total, areaId) => {
+      const area = c.areas.get(areaId);
+      return total + (area?.motifs.filter(({ kind }) => kind === 'food' || kind === 'craft').length ?? 0);
+    }, 0);
+
+    withSpecialtyDrops(c.monsters, c.areas, items, c.settings.specialtyDropRate);
+
+    expect(expectedLookups).toBeGreaterThan(0);
+    expect(getItem).toHaveBeenCalledTimes(expectedLookups);
   });
 
   it('ドロップした どうぐが 特産品なら、説明（motif の blurb）が引ける', async () => {
