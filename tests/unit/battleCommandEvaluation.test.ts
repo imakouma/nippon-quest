@@ -384,6 +384,46 @@ describe('HUD と engine の評価共有', () => {
     expect(upperWithLife.find((gauge) => gauge.subject === 'seikatsu')?.value).toBe(45);
   });
 
+  it('教科ゲージの目盛りを技の一走査で作り、必要量の初出順を保つ', async () => {
+    const state = await setup(false);
+    const c = await content();
+    const subjectReads = vi.fn();
+    const skills = new Map(D.skills);
+    const base = D.skills.get('sk-kuku-rush')!;
+    const entries = [
+      ['sansu', 50],
+      ['sansu', 25],
+      ['sansu', 50],
+      ['kokugo', 0],
+      ['kokugo', 25],
+      ['seikatsu', 0],
+    ] as const;
+    state.ally.hero.skillLoadoutActive = true;
+    state.ally.hero.skills = entries.map(([subject, costGauge], index) => {
+      const id = `gauge-test-${index}`;
+      skills.set(id, {
+        ...base,
+        id,
+        costGauge,
+        get subject() {
+          subjectReads();
+          return subject;
+        },
+      });
+      return id;
+    });
+    const battleDeps = { ...D, skills };
+    battleSkills(state, battleDeps);
+    const setupReads = subjectReads.mock.calls.length;
+    subjectReads.mockClear();
+
+    const gauges = buildGaugeViews(state, battleDeps, c, [], 1);
+    expect(subjectReads.mock.calls.length - setupReads).toBe(entries.length);
+    expect(gauges.map(({ marks }) => marks)).toEqual([[25], [50, 25], []]);
+    const upper = buildGaugeViews(state, battleDeps, c, [], 3);
+    expect(upper.find(({ subject }) => subject === 'seikatsu')?.marks).toEqual([]);
+  });
+
   it('通常技のチャージ表示が回答評価の範囲とオトモ補正を反映する', async () => {
     const state = await setup();
     const options = () =>
