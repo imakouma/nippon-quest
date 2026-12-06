@@ -50,13 +50,10 @@ export function SettingsOverlay({
     const bounds = event.currentTarget.getBoundingClientRect();
     const percent = (offset: number, length: number) =>
       Math.round(Math.min(1, Math.max(0, offset / length)) * 100);
-    onChange({
-      touchLayout: {
-        ...layout,
-        x: percent(event.clientX - bounds.left, bounds.width),
-        y: percent(event.clientY - bounds.top, bounds.height),
-      },
-    });
+    const x = percent(event.clientX - bounds.left, bounds.width);
+    const y = percent(event.clientY - bounds.top, bounds.height);
+    if (x === layout.x && y === layout.y) return;
+    onChange({ touchLayout: { ...layout, x, y } });
   };
   return (
     <div class="nq-wmap">
