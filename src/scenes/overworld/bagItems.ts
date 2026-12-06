@@ -25,7 +25,7 @@ import { itemIconUrl } from '../../rendering/itemIcons';
 import type { BagThing } from '../../ui/field/BagOverlay';
 import { t } from '../../ui/i18n';
 import { itemStatRows, itemUseEffectLines } from './menuEntries';
-import { partyFromGameState } from '../../core/battle/setup';
+import { heroFromGameState } from '../../core/battle/setup';
 import { playSfx } from '../../ui/sfx';
 
 export interface LevelCapBagTarget extends LevelCapTarget {
@@ -297,7 +297,7 @@ export function useBagItem(
   const game = scene.gs();
   const item = content.items.get(key.slice('item:'.length));
   if (!game || !item) return;
-  const max = partyFromGameState(game, content).hero.stats;
+  const max = heroFromGameState(game, content).stats;
   const used = useItem(game, item, max);
   const mpOnly = !!item.use?.mp && !item.use?.heal;
   if (!used) {
@@ -316,7 +316,7 @@ export function useBagItem(
 }
 
 export function heroStats(game: GameState, content: ContentIndex) {
-  return partyFromGameState(game, content).hero.stats;
+  return heroFromGameState(game, content).stats;
 }
 
 export function clampBagVitals(game: GameState, content: ContentIndex): GameState {

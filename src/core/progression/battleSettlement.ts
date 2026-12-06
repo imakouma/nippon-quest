@@ -1,6 +1,6 @@
 /** バトル結果をバッグ編成まで反映する純粋な後処理。Scene は通知の表示だけを担当する。 */
 import type { ContentIndex } from '../content/loader';
-import { partyFromGameState } from '../battle/setup';
+import { heroFromGameState } from '../battle/setup';
 import {
   applyBattleResult,
   heroLevel,
@@ -48,8 +48,8 @@ export function syncCappedLevels(
     state = { ...state, player: { ...state.player, level: after } };
   }
   if (after > before) {
-    const oldStats = partyFromGameState(previous, content).hero.stats;
-    const newStats = partyFromGameState(state, content).hero.stats;
+    const oldStats = heroFromGameState(previous, content).stats;
+    const newStats = heroFromGameState(state, content).stats;
     state = {
       ...state,
       player: {
