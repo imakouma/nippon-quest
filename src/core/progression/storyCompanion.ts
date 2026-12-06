@@ -1,6 +1,6 @@
 import type { GameState } from '../state/schema';
 import type { Monster } from '../content/schemas';
-import { bagContext, canPlace, firstFreePosition, MAX_COMPANIONS } from './bag';
+import { bagContext, battleRosterUids, canPlace, firstFreePosition, MAX_COMPANIONS } from './bag';
 
 export const STORY_COMPANION_EVENT = 'story.companion-chosen';
 export const IWATE_ARRIVAL_COUNTER = 'story.iwate-arrival';
@@ -34,6 +34,13 @@ export function chooseStoryCompanion(
   if (hasStoryCompanion(prev)) return prev;
 
   const next = structuredClone(prev);
+  const roster = battleRosterUids(prev);
+  if (roster.length === MAX_COMPANIONS) {
+    const last = roster[MAX_COMPANIONS - 1]!;
+    next.party.team = next.party.team.filter((candidate) => candidate !== last);
+    next.party.reserve = next.party.reserve.filter((candidate) => candidate !== last);
+    delete next.party.bagPlacements[`mon:${last}`];
+  }
   const baseUid = 'story-companion';
   let uid = baseUid;
   let suffix = 2;
