@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { ActionResult, BattleState } from '../../src/core/battle/types';
+import type { QuestionQuery } from '../../src/questions/contracts';
+import type { QuestionBank } from '../../src/questions/engine';
 import type { ContentIndex } from '../../src/core/content/loader';
 import { seedFirstSaveSlot } from './newGame';
 import { createNewGame } from '../../src/core/state/newGame';
@@ -624,6 +626,56 @@ test('スマホの戦闘画面でメッセージと技をタップできる', as
   await page.screenshot({ path: testInfo.outputPath('battle-landscape.png') });
   await skill.tap();
   await expect(page.locator('[data-skill]:not(.nq-opt-off)').first()).toBeVisible();
+});
+
+test('戦闘で画像の読み込み後に回答へフォーカスする', async ({ page }) => {
+  const { width, height } = page.viewportSize()!;
+  await page.setViewportSize({ width: height, height: width });
+  await page.goto('/?debug=battle&enemy=aomori-ringoron&lv=8');
+  await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
+  await page.evaluate(() => {
+    const scene = window.__nq.scene.getScene('Battle') as unknown as {
+      bank: QuestionBank;
+
+      runQuestion(query: QuestionQuery, title: string, subject: string, hint: string): Promise<unknown>;
+    };
+    const decode = Image.prototype.decode;
+    Image.prototype.decode = function () {
+      return new Promise<void>((resolve, reject) => {
+        window.addEventListener(
+          'nq-test-decode',
+          () => {
+            Image.prototype.decode = decode;
+            void decode.call(this).then(resolve, reject);
+          },
+          {
+            once: true,
+          },
+        );
+      });
+    };
+    void scene.runQuestion(
+      {
+        subject: 'sansu',
+        gradeRange: [1, 1],
+        units: ['sansu.g1.tokei'],
+        excludeIds: scene.bank
+          .subject('sansu')
+          .filter(({ id, unit }) => unit === 'sansu.g1.tokei' && id !== 'sansu.g1.tokei.0002')
+          .map(({ id }) => id),
+      },
+      'とけい',
+      'sansu',
+      '',
+    );
+  });
+  const question = page.getByRole('dialog', { name: 'とけい' });
+  await expect(question.locator('.nq-question-image-loading')).toBeVisible();
+  await expect(question).toBeFocused();
+  await page.evaluate(() => window.dispatchEvent(new Event('nq-test-decode')));
+  await expect(question.locator('.nq-choice').first()).toBeFocused();
+  await question.locator('.nq-choice').first().tap();
+  await expect(question.locator('.nq-review-next')).toBeVisible();
 });
 
 test('スマホでチャージ技を選んだ仲間が先に倒れてもMPとゲージを消費しない', async ({ page }, info) => {
