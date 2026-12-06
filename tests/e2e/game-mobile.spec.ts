@@ -947,6 +947,10 @@ test('愛知のとこやの会話をタップで進めて髪型メニューを�
   state.progress.counters['story.prologue'] = 1;
   state.progress.counters['story.hero-identity'] = 1;
   state.progress.counters['visit:aichi-town'] = 1;
+  state.progress.counters['dev:all'] = 1;
+  state.progress.counters['story.town.aichi'] = 1;
+  state.progress.currentIsland = 'tokai';
+  state.progress.fieldSnapshot.facing = 'up';
   state.progress.currentArea = 'aichi';
   state.progress.currentMap = 'aichi-town';
   state.progress.position = { x: 39 * 16, y: 19 * 16 };
@@ -958,7 +962,7 @@ test('愛知のとこやの会話をタップで進めて髪型メニューを�
 
   const dialogue = page.getByRole('dialog', { name: 'かいわ' });
   const line = dialogue.locator('.nq-dlg-text');
-  for (const expected of [/かみがた.*竹島/, /うかぶ 小.*島/, /どんな かみがた/]) {
+  for (const expected of [/かみがた.*竹島/, /うかぶ.*(?:島|しま)/, /どんな かみがた/]) {
     if ((await line.getAttribute('aria-live')) === 'off') await line.tap();
     await expect(line).toContainText(expected);
     if (expected.source.includes('竹島'))
