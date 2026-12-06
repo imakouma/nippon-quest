@@ -74,6 +74,7 @@ export function MistakeNotebook(p: Props) {
   const ctrl = useRef<AbortController>();
   const origin = useRef<Screen>('home');
   const dialog = useRef<HTMLDivElement>(null);
+  const questionBack = useRef<HTMLButtonElement>(null);
   const [host] = useState(() => document.createElement('div'));
   const game = p.getGame();
   const stamps = game.learning.reviewStamps ?? [];
@@ -100,6 +101,9 @@ export function MistakeNotebook(p: Props) {
   useEffect(() => {
     dialog.current?.focus();
   }, [screen, pressed]);
+  useEffect(() => {
+    if (screen === 'question' && result !== null) questionBack.current?.focus();
+  }, [screen, result]);
 
   function begin(q: QuestionBase, replay = false) {
     origin.current = screen;
@@ -199,7 +203,7 @@ export function MistakeNotebook(p: Props) {
           aside={
             <div class="nqn-question-actions">
               {result !== null && <RubyLabel text={label(result ? 'correct' : 'retry')} />}
-              <button type="button" onClick={back}>
+              <button ref={questionBack} type="button" onClick={back}>
                 <RubyLabel text={label('back')} />
               </button>
             </div>
