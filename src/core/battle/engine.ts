@@ -1,5 +1,6 @@
 import { consumeSkillMp, restoreSkillMp } from './skillMp';
 import { aimedBossAttack } from './bossTargeting';
+import { addProgressValue } from '../../shared/safeInteger';
 /**
  * バトルエンジン本体（ターン制。GDD §4）。純粋関数だけ。Phaser も DOM も知らない。
  *  - act(state, command) … 1 ターンを 解決する。主人公 → オトモ（前に 立つ 仲間）→ てき の じゅんで 1 回ずつ 動く。
@@ -207,7 +208,7 @@ function useSkill(
   const mult = scoreMultiplier(score, st);
   // コンボ（Streak）：GREAT 以上なら +1、GOOD・MISS なら 0 に もどる
   if (band === 'perfect' || band === 'good') {
-    p.comboCount += 1;
+    p.comboCount = addProgressValue(p.comboCount, 1);
     p.maxCombo = Math.max(p.maxCombo, p.comboCount);
     if (p.comboCount >= 2)
       ev.push({ t: 'combo', ...action, count: p.comboCount, bonus: comboBonus(p.comboCount, st) });
