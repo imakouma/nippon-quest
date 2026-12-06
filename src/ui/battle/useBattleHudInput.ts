@@ -75,11 +75,26 @@ export function useBattleHudInput(store: HudStore, advance: () => void): void {
       const state = store.get();
       if (state.question) return;
       const key = event.key;
-      const ok = key === 'Enter' || key === 'z' || key === 'Z' || key === ' ';
+      const confirmZ = key === 'z' || key === 'Z';
+      const ok = key === 'Enter' || confirmZ || key === ' ';
       const back = key === 'Escape' || key === 'x' || key === 'X' || key === 'Backspace';
       if ((ok || back) && event.repeat) {
         event.preventDefault();
         return;
+      }
+      if (
+        confirmZ &&
+        (state.menu === 'skills' || state.menu === 'commands') &&
+        event.target instanceof Element
+      ) {
+        const button = event.target.closest<HTMLButtonElement>(
+          'button.nq-skill-details-toggle, button[data-charge-toggle]',
+        );
+        if (button) {
+          event.preventDefault();
+          button.click();
+          return;
+        }
       }
       const direction = KEY_DIR[key];
       if (state.menu === 'skills' && (key === 'q' || key === 'Q')) {

@@ -444,6 +444,12 @@ test('バトル：戻るキーを押し直すまで技一覧が閉じない', as
   const skills = page.locator('#nq-battle-skills');
   const details = page.locator('#nq-skill-details');
   await expect(skills).toBeVisible();
+  const detailsToggle = page.locator('.nq-skill-details-toggle');
+  await detailsToggle.press('z');
+  await expect(details).toBeVisible();
+  await detailsToggle.press('z');
+  await expect(details).toHaveCount(0);
+  await expect(page.locator('.nq-bq')).toHaveCount(0);
   await page.keyboard.press('q');
   await expect(details).toBeVisible();
 
@@ -462,7 +468,10 @@ test('バトル：使えない必殺技も理由を読める明るさで表示�
   test.setTimeout(60_000);
   await start(page, 8);
   await page.locator('.nq-cmd[data-cmd="skill"]').click();
-  await page.locator('[data-charge-toggle]').click();
+  const chargeToggle = page.locator('[data-charge-toggle]');
+  await chargeToggle.press('z');
+  await expect(chargeToggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.nq-bq')).toHaveCount(0);
   await expect(page.getByRole('group', { name: 'チャージわざ' })).toBeVisible();
   const unavailable = page.locator('[data-skill].nq-opt-off').first();
   await expect(unavailable).toBeVisible();
