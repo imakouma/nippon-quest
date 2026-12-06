@@ -134,6 +134,19 @@ test('スマホのテンキーで入力した .5 を 0.5 と同じ答えとし�
   await expect(page.getByRole('region', { name: 'テスト結果' }).locator('dd').first()).toHaveText('100%');
 });
 
+test('スマホで正答順の教材を出題するとカードの並べ替えが必要になる', async ({ page }) => {
+  await page.goto('/playground.html?q=kokugo.g1.tsutaeru.0002');
+  const cards = page.locator('.nq-sort-card');
+  await expect(cards.first()).toContainText('みずを あげる');
+  await cards
+    .first()
+    .getByRole('button', { name: /うしろへ/ })
+    .tap();
+  await expect(cards.first()).toContainText('たねを まく');
+  await page.locator('.nq-sort-submit').tap();
+  await expect(page.getByRole('region', { name: 'テスト結果' }).locator('dd').first()).toHaveText('100%');
+});
+
 test('広い画面でも一覧幅と周辺UIの文字を画面に比例して拡大しない', async ({ page }) => {
   await page.goto('/playground.html?q=sansu.g1.tokei.0002');
   await expect(page.locator('.nq-q-prompt-img')).toBeVisible();
