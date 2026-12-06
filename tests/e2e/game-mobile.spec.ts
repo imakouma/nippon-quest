@@ -653,10 +653,13 @@ test('スマホのフィールドでメニューをタップして開ける', as
   expect(partyBox!.y).toBeGreaterThan(drawerBox!.y + drawerBox!.height * 0.6);
   await page.screenshot({ path: testInfo.outputPath('field-menu-party-hp.png') });
   await dialog.getByRole('button', { name: 'おたから', exact: true }).tap();
-  await expect(dialog.locator('.nq-treasure-dex')).toBeVisible();
+  await expect(dialog.locator('.nq-treasure-page .nq-treasure-dex')).toBeVisible();
   await expect(dialog.getByRole('button', { name: /つぎの けん|まえの けん/ })).toHaveCount(0);
-  const crest = dialog.locator('.nq-treasure-set');
+  const crest = dialog.locator('.nq-treasure-page .nq-treasure-set');
   const swipe = async (direction: -1 | 1) => {
+    await dialog
+      .locator('.nq-treasure-track')
+      .evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
     const bounds = (await crest.boundingBox())!;
     const y = Math.round(bounds.y + bounds.height / 2);
     const x = Math.round(bounds.x + bounds.width * (direction === -1 ? 0.75 : 0.25));
@@ -664,6 +667,7 @@ test('スマホのフィールドでメニューをタップして開ける', as
     if (browserName !== 'chromium') {
       const touch = { pointerId: 1, pointerType: 'touch', isPrimary: true, bubbles: true, clientY: y };
       await crest.dispatchEvent('pointerdown', { ...touch, clientX: x });
+      await crest.dispatchEvent('pointermove', { ...touch, clientX: end });
       await crest.dispatchEvent('pointerup', { ...touch, clientX: end });
       return;
     }

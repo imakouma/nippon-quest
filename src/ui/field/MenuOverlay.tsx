@@ -525,15 +525,20 @@ export function MenuOverlay({
         ) : (
           <>
             {isTreasure ? (
-              <TreasurePager areas={groups} area={activeGroup} onChange={selectDexGroup}>
-                <TreasureDex
-                  entries={visibleEntries}
-                  selected={visibleSel}
-                  onSelect={(index) => activateDex(visibleIndexes[index] ?? sel)}
-                  listRef={listRef}
-                  empty={empty}
-                />
-              </TreasurePager>
+              <TreasurePager
+                areas={groups}
+                area={activeGroup}
+                onChange={selectDexGroup}
+                renderPage={(id, active) => (
+                  <TreasureDex
+                    entries={active ? visibleEntries : entries.filter((entry) => entry.group === id)}
+                    selected={active ? visibleSel : 0}
+                    onSelect={(index) => activateDex(visibleIndexes[index] ?? sel)}
+                    listRef={active ? listRef : undefined}
+                    empty={empty}
+                  />
+                )}
+              />
             ) : (
               <div class={`nq-menu-body ${isDex ? 'nq-dex-body' : isMistakes ? 'nq-mistake-menu' : ''}`}>
                 <div class="nq-wmap-left">
