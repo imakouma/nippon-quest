@@ -25,7 +25,7 @@ import { bundledFetchReader, loadContent, type ContentIndex } from './core/conte
 import type { QuestionBank } from './questions/engine/bank';
 import { isLocalDevelopmentUrl } from './core/localDevelopment';
 import { setDictionary, t } from './ui/i18n';
-import { recordPlayDuration } from './core/state/playTime';
+import { recordPlayInterval } from './core/state/playTime';
 import { normalizeLevelCaps } from './core/state/levelCaps';
 import { BOOTSTRAP_JA } from './ui/bootstrapI18n';
 import { enableMobileFullscreen, registerAppServiceWorker } from './ui/mobileAppShell';
@@ -46,12 +46,6 @@ registerAppServiceWorker();
 
 /** デバッグ起動で初期設定画面を通らない場合の既定値。 */
 const DEV_NEW_GAME = { name: 'ハル', grade: 1 } as const;
-const PLAY_DATE_FORMATTER = new Intl.DateTimeFormat('sv-SE', {
-  timeZone: 'Asia/Tokyo',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-});
 
 /**
  * ?debug=battle[&enemy=<monsterId>][&lv=<n>][&zone=dungeon][&ground=beach][&battleView=side]
@@ -356,6 +350,10 @@ function runTitleAction(label: string, action: () => Promise<void>, retry: () =>
     });
 }
 
+game.events.on('title:prepare-start', () => {
+  prepareStartupMaps(import.meta.env.BASE_URL.replace(/\/$/, ''), INITIAL_FIELD_MAP);
+});
+
 game.events.on('title:start', async (options?: NewGameOptions, slot: SlotId = 1) => {
   const selectedOptions = options ?? { ...DEV_NEW_GAME, grade };
   const retry = () => reloadForRetry({ type: 'start', options: selectedOptions, slot });
@@ -401,6 +399,8 @@ game.events.on('title:continue', async (slot: SlotId = 1) => {
       const loaded = await load(slot);
       if (!loaded) {
         hideLoading();
+        const title = game.scene.getScene('Title');
+        if (title instanceof TitleScene && title.scene.isActive()) title.refreshSaveMenu();
         return;
       }
       const [content] = await Promise.all([
@@ -463,13 +463,13 @@ game.registry.events.on('setdata', (_parent: unknown, key: string) => {
 const flushVisiblePlayTime = () => {
   if (visiblePlayStartedAt === null) return;
   const now = Date.now();
-  const seconds = Math.floor((now - visiblePlayStartedAt) / 1_000);
+  const startedAt = visiblePlayStartedAt;
+  const seconds = Math.floor((now - startedAt) / 1_000);
   if (seconds <= 0) return;
   visiblePlayStartedAt += seconds * 1_000;
   const current = game.registry.get('game') as Parameters<typeof save>[1] | undefined;
   if (!current) return;
-  const date = PLAY_DATE_FORMATTER.format(new Date(now));
-  game.registry.set('game', recordPlayDuration(current, date, seconds, now));
+  game.registry.set('game', recordPlayInterval(current, startedAt, seconds, now));
 };
 setInterval(flushVisiblePlayTime, 60_000);
 let inBackground = false;

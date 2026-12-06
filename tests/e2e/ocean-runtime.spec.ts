@@ -43,7 +43,7 @@ async function teleport(
     .getByRole('dialog', { name: 'せってい' })
     .getByRole('button', { name: /ほごしゃ/ })
     .click();
-  await page.getByLabel('こたえ').fill('12');
+  await page.getByLabel('あんしょうばんごう').fill('123456');
   await page.getByRole('button', { name: 'ひらく', exact: true }).click();
   await page.getByRole('button', { name: /JSONを(?:表示|ひょうじ)/ }).click();
   const jsonBox = page.getByLabel('セーブデータJSON');

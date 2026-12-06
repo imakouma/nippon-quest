@@ -13,13 +13,20 @@ import {
   type QuestionResult,
 } from '../questions/contracts';
 import { allRenderers, getRenderer } from '../questions/renderers/registry';
-import { fetchReader, parseContentManifest, type QuestionCatalog } from '../core/content/loader';
+import {
+  fetchReader,
+  parseContentManifest,
+  type ContentManifest,
+  type QuestionCatalog,
+} from '../core/content/loader';
 import { setDictionary, tOpt, type I18nDict } from '../ui/i18n';
 import { createSpeaker } from '../ui/overlay';
 import { kanjiGradeTable, setKanjiLevel, stripRuby, type KanjiGradeTable } from '../ui/ruby';
 import { RubyLabel } from '../ui/RubyLabel';
 import { EditorQuestionForm } from './editorQuestionForm';
-import { QuestionList, questionLabel, type QuestionEntry } from './QuestionList';
+import { QuestionList, questionLabel } from './QuestionList';
+import { checkQuestion, parseQuestion, toEntries, type QuestionEntry } from './questionReviewEntries';
+import { readFirstPage, readQuestionFiles, readReviewEntries } from './questionReviewLoader';
 import { assignedSkillForQuestion } from '../core/progression/subjectSkillAssignments';
 import { subjectSkillRows } from '../core/progression/subjectSkillRows';
 import '../questions/renderers/shared/questions.css';
@@ -27,70 +34,12 @@ import './playground.css';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const read = fetchReader(`${base}/content`);
-const QUESTION_FILE_CONCURRENCY = 8;
 const assets = { image: (p: string) => `${base}/assets/${p}`, audio: (p: string) => `${base}/assets/${p}` };
 // ゲームと同じ 読み上げ（英語だけの 文は 英語の 声）
 const speak = createSpeaker();
 const skillNames = new Map(
   subjectSkillRows.flatMap(([, rows]) => rows.map((skill) => [skill.id, skill.name] as const)),
 );
-
-const issues = (e: { issues: { path: (string | number)[]; message: string }[] }) =>
-  e.issues.map((i) => `${i.path.join('.') || '(ぜんたい)'}: ${i.message}`).join('; ');
-
-/** 問題 1 つを ゲーム（QuestionBank）と同じ 手順で たしかめる */
-function checkQuestion(file: string, index: number, raw: unknown): QuestionEntry {
-  const key = `${file}#${index}`;
-  const b = questionBaseSchema.safeParse(raw);
-  if (!b.success) return { key, file, index, raw, q: null, problem: issues(b.error) };
-  const q = b.data as QuestionBase;
-  const r = getRenderer(q.type);
-  if (!r) return { key, file, index, raw, q, problem: `未登録の問題タイプ "${q.type}"` };
-  const problem = calculationProblem(q);
-  if (problem) return { key, file, index, raw, q, problem };
-  const p = r.schema.safeParse(q.payload);
-  if (p.success && !questionHasAnswerContext({ ...q, payload: p.data }))
-    return { key, file, index, raw, q, problem: pgText('missingQuestionContext') };
-  return p.success
-    ? { key, file, index, raw, q: { ...q, payload: p.data }, problem: null }
-    : { key, file, index, raw, q, problem: `payload: ${issues(p.error)}` };
-}
-
-/** 問題ファイル ぜんぶを いちらん用に（id の 重複も エラーにする） */
-function toEntries(files: { file: string; raw: unknown }[]): QuestionEntry[] {
-  const list = files.flatMap(({ file, raw }) =>
-    Array.isArray(raw)
-      ? raw.map((r, i) => checkQuestion(file, i, r))
-      : [{ key: `${file}#-1`, file, index: -1, raw, q: null, problem: '問題ファイルが 配列では ありません' }],
-  );
-  const count = new Map<string, number>();
-  for (const e of list) if (e.q) count.set(e.q.id, (count.get(e.q.id) ?? 0) + 1);
-  return list.map((e) =>
-    e.q && !e.problem && (count.get(e.q.id) ?? 0) > 1 ? { ...e, problem: `id "${e.q.id}" が 重複` } : e,
-  );
-}
-
-async function readQuestionFiles(files: readonly string[], readFile: (file: string) => Promise<unknown>) {
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: Math.min(QUESTION_FILE_CONCURRENCY, files.length) }, async () => {
-      while (next < files.length) {
-        const index = next++;
-        const file = files[index]!;
-        await readFile(file);
-      }
-    }),
-  );
-}
-
-function parseQuestion(text: string): QuestionBase | null {
-  try {
-    const parsed = questionBaseSchema.safeParse(JSON.parse(text));
-    return parsed.success ? (parsed.data as QuestionBase) : null;
-  } catch {
-    return null;
-  }
-}
 
 const pgText = (key: string) => stripRuby(tOpt(`tools.playground.${key}`) ?? '', 'kanji');
 
@@ -104,6 +53,8 @@ function resultStatus(result: QuestionResult): { key: string; label: string } {
 function App() {
   const [file, setFile] = useState('');
   const [entries, setEntries] = useState<QuestionEntry[]>([]);
+  const [allQuestionsReady, setAllQuestionsReady] = useState(false);
+  const [firstPage, setFirstPage] = useState<{ rows: QuestionEntry[]; total: number }>();
   const [units, setUnits] = useState<ReadonlyMap<string, string>>(new Map());
   const [subjects, setSubjects] = useState<ReadonlyMap<string, string>>(new Map());
   const [catalog, setCatalog] = useState<QuestionCatalog>();
@@ -120,22 +71,28 @@ function App() {
   const [grade, setGrade] = useState<Grade>(3);
   const [result, setResult] = useState<QuestionResult | null>(null);
   const [error, setError] = useState('');
+  const [detailLoading, setDetailLoading] = useState(false);
   const [running, setRunning] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
   const abort = useRef<AbortController | null>(null);
   const runId = useRef(0);
   const opened = useRef(false);
   const manifestFiles = useRef<string[]>([]);
+  const manifestRequest = useRef<Promise<ContentManifest>>();
+  const firstPageRequest = useRef<Promise<void>>();
   const loadedFiles = useRef(new Map<string, unknown>());
+  const editedFiles = useRef(new Set<string>());
   const pendingFiles = useRef(new Map<string, Promise<unknown>>());
   const fullLoad = useRef<Promise<void>>();
+  const reviewIndexReady = useRef(false);
+  const pickRequest = useRef(0);
   const deferredLoad = useRef<number>();
 
-  const readFile = (path: string) => {
+  const readFile = (path: string, reader = read) => {
     if (loadedFiles.current.has(path)) return Promise.resolve(loadedFiles.current.get(path));
     const pending = pendingFiles.current.get(path);
     if (pending) return pending;
-    const request = read(path)
+    const request = reader(path)
       .then((raw) => {
         loadedFiles.current.set(path, raw);
         return raw;
@@ -152,23 +109,54 @@ function App() {
     setEntries(toEntries(files));
   };
 
-  const loadQuestions = async (files?: readonly string[]) => {
+  const getManifest = () =>
+    (manifestRequest.current ??= read('manifest.json')
+      .then(parseContentManifest)
+      .then((manifest) => {
+        manifestFiles.current = manifest.questions;
+        return manifest;
+      }));
+
+  const loadQuestions = async (files?: readonly string[], search = false) => {
     window.clearTimeout(deferredLoad.current);
-    if (!fullLoad.current && !files) {
-      fullLoad.current = readQuestionFiles(manifestFiles.current, readFile)
-        .then(publishQuestions)
+    if (reviewIndexReady.current) return;
+    try {
+      if (files) {
+        await readQuestionFiles(files, readFile);
+        if (!reviewIndexReady.current) publishQuestions();
+        // Give the selected folder a paint before preparing the full index.
+        requestAnimationFrame(() => requestAnimationFrame(() => void loadQuestions()));
+        return;
+      }
+      if (!search) {
+        firstPageRequest.current ??= getManifest()
+          .then((manifest) => readFirstPage(read, manifest.generatedAt))
+          .then((page) => {
+            if (!page) return;
+            setFirstPage(page);
+            return new Promise<void>((resolve) => {
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+            });
+          });
+        await firstPageRequest.current;
+      }
+      fullLoad.current ??= readReviewEntries(
+        read,
+        getManifest(),
+        editedFiles.current,
+        loadedFiles.current,
+        readFile,
+      )
+        .then((rows) => {
+          reviewIndexReady.current = true;
+          setEntries(rows);
+          setAllQuestionsReady(true);
+        })
         .catch((error) => {
           fullLoad.current = undefined;
           throw error;
         });
-    }
-    try {
-      if (files) {
-        await readQuestionFiles(files, readFile);
-        if (!fullLoad.current || loadedFiles.current.size < manifestFiles.current.length) publishQuestions();
-        // Give the selected folder a paint before the full search and folder-management index.
-        requestAnimationFrame(() => requestAnimationFrame(() => void loadQuestions()));
-      } else await fullLoad.current;
+      await fullLoad.current;
     } catch (error) {
       setError(String(error));
     }
@@ -186,20 +174,19 @@ function App() {
 
   const loadAll = async () => {
     try {
-      const m = parseContentManifest(await read('manifest.json'));
-      manifestFiles.current = m.questions;
+      const m = await getManifest();
       setCatalog(m.questionCatalog);
       const requestedId = new URLSearchParams(location.search).get('q');
       const directFile = requestedId ? m.questionIndex?.[requestedId] : undefined;
       if (requestedId && directFile) {
         await readFile(directFile);
-        publishQuestions();
+        if (!reviewIndexReady.current) publishQuestions();
         setFile(directFile);
       }
       if (m.questionCatalog) {
         // Also prepare management controls when the user pauses on the initial screen.
-        deferredLoad.current = window.setTimeout(() => void loadQuestions(), 4000);
-      } else await loadQuestions();
+        if (!fullLoad.current) deferredLoad.current = window.setTimeout(() => void loadQuestions(), 4000);
+      } else await loadQuestions(undefined, true);
     } catch (e) {
       setError(String(e));
     }
@@ -344,8 +331,10 @@ function App() {
   };
 
   /** いちらんの 行を おした：JSON に 入れて、ステージで 出す（URL も ?q=<id> に） */
-  const pick = (e: QuestionEntry) => {
+  const pick = async (e: QuestionEntry) => {
     if (saving) return;
+    const request = ++pickRequest.current;
+    setDetailLoading(false);
     if (e.key === selected) return;
     if (
       draft &&
@@ -355,16 +344,37 @@ function App() {
       !window.confirm('未保存の変更があります。変更を破棄しますか？')
     )
       return;
-    const text = JSON.stringify(e.raw, null, 2);
-    sourceSnapshot.current = entries.filter((entry) => entry.file === e.file).map((entry) => entry.raw);
+    let source: unknown;
+    try {
+      if (loadedFiles.current.has(e.file)) {
+        source = loadedFiles.current.get(e.file);
+      } else {
+        setError('');
+        setDetailLoading(true);
+        source = await readFile(e.file);
+      }
+    } catch (error) {
+      if (request === pickRequest.current) setError(String(error));
+      return;
+    } finally {
+      if (request === pickRequest.current) setDetailLoading(false);
+    }
+    if (request !== pickRequest.current) return;
+    const raw: unknown = Array.isArray(source) ? source[e.index] : source;
+    if (e.q && (!raw || (raw as { id?: unknown }).id !== e.q.id)) {
+      setError(pgText('staleQuestionIndex'));
+      return;
+    }
+    const text = JSON.stringify(raw, null, 2);
+    sourceSnapshot.current = Array.isArray(source) ? source : [];
     setHistory([]);
     setSelected(e.key);
     setFile(e.file);
     setSelectedItemId(e.q?.id ?? '');
     if (e.q) {
       setGrade(e.q.grade);
-      setDraft(e.raw as QuestionBase);
-      setSavedDraft(e.raw as QuestionBase);
+      setDraft(raw as QuestionBase);
+      setSavedDraft(raw as QuestionBase);
       setSaveMessage('');
     }
     setJson(text);
@@ -390,6 +400,8 @@ function App() {
 
   const save = async () => {
     if (!draft || !file || !selectedItemId || saving) return;
+    pickRequest.current += 1;
+    setDetailLoading(false);
     setSaving(true);
     setSaveMessage('');
     try {
@@ -404,6 +416,7 @@ function App() {
       if (!response.ok || !data.questions) throw new Error(data.error ?? '保存できませんでした');
       sourceSnapshot.current = data.questions;
       loadedFiles.current.set(file, data.questions);
+      editedFiles.current.add(file);
       setEntries((previous) => [
         ...previous.filter((entry) => entry.file !== file),
         ...toEntries([{ file, raw: data.questions }]),
@@ -448,12 +461,15 @@ function App() {
       <main class="pg-workspace">
         <QuestionList
           entries={entries}
+          allQuestionsReady={allQuestionsReady}
+          firstPage={firstPage}
           units={units}
           subjects={subjects}
           catalog={catalog}
           selected={selected}
           onPick={pick}
           onLoadQuestions={loadQuestions}
+          onOpenSearch={() => void loadQuestions(undefined, true)}
           onReload={() => {
             if (
               draft &&
@@ -552,6 +568,7 @@ function App() {
                 </div>
               </div>
 
+              {detailLoading && <p role="status">{pgText('loadingQuestionDetail')}</p>}
               {error && (
                 <pre class="pg-warn" role="alert">
                   {error}

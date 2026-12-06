@@ -19,7 +19,7 @@ test('保護者設定で練習を時間制限なしにしてロードマップ�
   await page.getByRole('button', { name: 'せってい', exact: true }).click();
   const settings = page.getByRole('dialog', { name: 'せってい' });
   await settings.getByRole('button', { name: /ほごしゃ/ }).click();
-  await page.getByLabel('こたえ').fill('12');
+  await page.getByLabel('あんしょうばんごう').fill('123456');
   await page.getByRole('button', { name: 'ひらく', exact: true }).click();
   const setting = page.getByRole('combobox', { name: /(?:練習|れんしゅう).*(?:制限時間|せいげんじかん)/ });
   await expect(setting).toHaveValue('limited');

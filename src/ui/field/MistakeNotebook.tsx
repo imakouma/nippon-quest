@@ -12,6 +12,7 @@ import type { QuestionBase } from '../../questions/contracts';
 import { QuestionFrame } from '../QuestionFrame';
 import { RubyLabel } from '../RubyLabel';
 import { t } from '../i18n';
+import { useModalFocus } from '../useModalFocus';
 import './mistakeNotebook.css';
 
 const subjects = ['kokugo', 'sansu', 'rika', 'shakai', 'seikatsu', 'eigo'] as const;
@@ -93,6 +94,7 @@ export function MistakeNotebook(p: Props) {
   const element = p.content.monsters.get(starter?.monsterId ?? '')?.element;
   const artAssets = import.meta.env.BASE_URL + 'assets/sprites/animations/batch-01/iwate-kodamaru-v1.png';
 
+  useModalFocus(dialog, ':scope');
   useEffect(() => () => ctrl.current?.abort(), []);
   useEffect(() => {
     dialog.current?.focus();
@@ -189,15 +191,9 @@ export function MistakeNotebook(p: Props) {
         <QuestionFrame
           host={host}
           title={t('field.tabMistakes')}
-          subject={question.subject}
-          hint={t('field.questionHint')}
           aside={
             <div class="nqn-question-actions">
-              {result === null ? (
-                <RubyLabel class="nq-bq-hint" text={t('field.questionHint')} />
-              ) : (
-                <RubyLabel text={label(result ? 'correct' : 'retry')} />
-              )}
+              {result !== null && <RubyLabel text={label(result ? 'correct' : 'retry')} />}
               <button type="button" onClick={back}>
                 <RubyLabel text={label('back')} />
               </button>

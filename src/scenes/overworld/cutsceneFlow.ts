@@ -17,6 +17,7 @@ interface PresentCutsceneOptions {
   lines: DialogueLine[];
   illustrations?: readonly string[];
   kind: CutsceneKind;
+  completionLabel?: string;
   game: GameState;
   fairyName: string;
   afterClose: () => void;

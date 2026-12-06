@@ -208,3 +208,39 @@ test('国語で更新した図付き問題がスマホを含む4サイズに収�
   });
   expect(reports).toEqual([]);
 });
+
+test('教材画像の再試行が完了するまで問題のタイマーを開始しない', async ({ page }) => {
+  test.setTimeout(90_000);
+  let allowRetry!: () => void;
+  const retryReady = new Promise<void>((resolve) => {
+    allowRetry = resolve;
+  });
+  let retryStarted = false;
+  await page.route(/\/assets\/questions\/.*\.(svg|png|webp)(\?|$)/, async (route) => {
+    if (!new URL(route.request().url()).searchParams.has('nq-image-retry')) {
+      await route.fulfill({ status: 503, body: '' });
+      return;
+    }
+    retryStarted = true;
+    await retryReady;
+    await route.continue();
+  });
+  await page.goto('/battle-question-audit.html?q=legacy.sansu.g1.math-1-9.3e2f1449e1d8', {
+    waitUntil: 'domcontentloaded',
+  });
+  try {
+    await expect.poll(() => retryStarted, { timeout: 45_000 }).toBe(true);
+    await expect(page.getByRole('status')).toContainText('えを よみこんでいます');
+    await expect(page.getByRole('progressbar')).toHaveCount(0);
+  } finally {
+    allowRetry();
+  }
+  await expect(page.locator('.nq-bq-head').getByRole('progressbar')).toBeVisible();
+  await expect
+    .poll(() =>
+      page
+        .locator('.nq-input-illustration img')
+        .evaluate((element) => (element as HTMLImageElement).naturalWidth),
+    )
+    .toBeGreaterThan(0);
+});

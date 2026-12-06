@@ -373,7 +373,7 @@ describe('runRoadmapPractice', () => {
     expect(mocks.questionFrame).toHaveBeenCalledWith(
       expect.objectContaining({
         title: '実際[じっさい]の 単元[たんげん]',
-        subject: item.subject,
+        host: expect.any(HTMLElement),
       }),
     );
     expect(fixture.game.learning.attempts.at(-1)?.reason).toBe(expectedAttemptReason);

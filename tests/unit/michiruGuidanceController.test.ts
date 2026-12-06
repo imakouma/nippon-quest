@@ -129,3 +129,18 @@ it('目的地で待つ間、主人公の位置に向き直る', () => {
   guide.update(sprite as unknown as Phaser.GameObjects.Sprite, [2, 3], 16, 0);
   expect(frame).toBe(0);
 });
+
+it('矢印は段差を回り、道が閉じると次に歩けるマスを更新する', () => {
+  const blocked = new Set(['1,1', '2,1']);
+  const controller = new MichiruGuidanceController(
+    5,
+    3,
+    (x, y) => !blocked.has(`${x},${y}`),
+    () => 0,
+  );
+  expect(controller.arrowTarget([0, 1], [4, 1])).toEqual([0, 0]);
+  blocked.add('0,0');
+  expect(controller.arrowTarget([0, 1], [4, 1])).toEqual([0, 2]);
+  blocked.add('0,2');
+  expect(controller.arrowTarget([0, 1], [4, 1])).toBeNull();
+});

@@ -8,7 +8,7 @@
   min-height: 48px;
 }
 .nq-question-canvas[data-layout='portrait'] .nq-q-prompt p {
-  line-height: 1.45;
+  line-height: 1.3;
 }
 .nq-question-canvas[data-layout='portrait'] .nq-btn {
   min-height: 56px;

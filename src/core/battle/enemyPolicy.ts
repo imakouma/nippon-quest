@@ -53,7 +53,7 @@ export function selectEnemyIntent(
   if (roll < policy.weights.skill && damage.length > 0) {
     return { kind: 'skill', skillId: rng.pick(damage).id };
   }
-  if (roll < policy.weights.skill + policy.weights.attack || damage.length === 0) {
+  if (roll < policy.weights.skill + policy.weights.attack) {
     return { kind: 'attack' };
   }
   return roll < policy.weights.skill + policy.weights.attack + policy.weights.defend
