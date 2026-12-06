@@ -65,6 +65,32 @@ describe('GameState → Party', () => {
     expect(party.items).toEqual({});
   });
 
+  it('大量の所有データから控えを編成順に読み、同じUIDは最初の記録を使う', async () => {
+    const c = await content();
+    const gs = newGame();
+    const base = gs.party.owned[0]!;
+    gs.party.team = [];
+    gs.party.bagPlacements = {};
+    gs.party.reserve = Array.from({ length: 7 }, (_, index) => `active-${index}`).reverse();
+    gs.party.activeUid = 'active-3';
+    gs.party.owned = [
+      ...Array.from({ length: 250 }, (_, index) => ({ ...base, uid: `stored-${index}` })),
+      ...[...gs.party.reserve]
+        .reverse()
+        .map((uid) => ({ ...base, uid, nickname: uid, skillMp: { skill: 2 } })),
+      { ...base, uid: 'active-3', nickname: 'duplicate' },
+    ];
+    const repeatedSearch = vi.spyOn(gs.party.owned, 'find');
+    const party = partyFromGameState(gs, c);
+    expect(repeatedSearch).not.toHaveBeenCalled();
+    expect(party.monsters.map(({ id }) => id)).toEqual(gs.party.reserve);
+    expect(party.monsters[party.activeMonsterIndex]).toMatchObject({
+      id: 'active-3',
+      name: 'active-3',
+      skillMp: { skill: 2 },
+    });
+  });
+
   it('HP 0 のセーブでも 1 で始まる（いきなり負けない）', async () => {
     const c = await content();
     const gs = newGame();

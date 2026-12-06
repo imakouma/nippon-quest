@@ -79,15 +79,22 @@ export function partyFromGameState(
 ): Party {
   const hero = heroFromGameState(gs, c);
 
-  // バトルに出るのは バッグに 入れた 仲間だけ（何体でも）。あずけている 仲間は 入れかえにも出ない
-  const owned = battleRosterUids(gs)
-    .map((uid) => gs.party.owned.find((o) => o.uid === uid))
-    .filter((o): o is NonNullable<typeof o> => !!o && c.monsters.has(o.monsterId));
-  const monsters = owned.map((o) => {
-    const m = makeMonster(c.monsters.get(o.monsterId)!, o.level, o.uid);
-    if (o.nickname) m.name = o.nickname;
-    m.skillMp = { ...o.skillMp };
-    return m;
+  const roster = battleRosterUids(gs);
+  const remaining = new Set(roster);
+  const owned = new Map<string, GameState['party']['owned'][number]>();
+  for (const companion of gs.party.owned) {
+    if (!remaining.size) break;
+    const uid = companion.uid;
+    if (remaining.delete(uid)) owned.set(uid, companion);
+  }
+  const monsters = roster.flatMap((uid) => {
+    const companion = owned.get(uid);
+    const definition = companion && c.monsters.get(companion.monsterId);
+    if (!companion || !definition) return [];
+    const member = makeMonster(definition, companion.level, uid);
+    if (companion.nickname) member.name = companion.nickname;
+    member.skillMp = { ...companion.skillMp };
+    return [member];
   });
   // content に 無い どうぐ（なくした やくそう など、前の セーブに のこっている もの）は もちこまない
   const items = Object.fromEntries(
@@ -98,7 +105,7 @@ export function partyFromGameState(
     }),
   );
   const party = makeParty(hero, monsters, items);
-  const active = owned.findIndex((o) => o.uid === gs.party.activeUid);
+  const active = monsters.findIndex((member) => member.id === gs.party.activeUid);
   party.activeMonsterIndex = Math.max(0, active);
   return party;
 }
