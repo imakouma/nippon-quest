@@ -5,7 +5,28 @@ import {
   monsterBodyGroundY,
   monsterBodyTargetHeight,
   monsterFrameVisibleBounds,
+  monsterStageSize,
 } from '../../src/scenes/battle/monsterStage';
+import { content } from './helpers';
+
+it('同じ県データの中ボス判定を再利用し、別データではサイズを判定し直す', async () => {
+  const c = await content();
+  const areas = new Map(c.areas);
+  const scan = vi.spyOn(areas, 'values');
+  const index = { ...c, areas };
+  const wild = c.monsters.get('aomori-ringoron')!;
+
+  expect(monsterStageSize(wild, index, false)).toBe(32);
+  expect(monsterStageSize(wild, index, true)).toBe(48);
+  expect(monsterStageSize(c.monsters.get('aomori-midboss-nebuta-taisho')!, index, true)).toBe(40);
+  expect(monsterStageSize(c.monsters.get('aomori-lastboss-tsugaru-tamenobu')!, index, true)).toBe(48);
+  expect(monsterStageSize(c.monsters.get('tohoku-boss-rokufuyu')!, index, true)).toBe(56);
+  expect(scan).toHaveBeenCalledTimes(1);
+
+  const changed = new Map(areas);
+  changed.set('aomori', { ...areas.get('aomori')!, midBoss: wild.id });
+  expect(monsterStageSize(wild, { ...c, areas: changed }, false)).toBe(40);
+});
 
 it('フレームの透過余白を一度の画像読取で調べ、同じフレームは再利用する', () => {
   const pixels = new Uint8ClampedArray(6 * 5 * 4);
