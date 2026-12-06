@@ -60,7 +60,7 @@ export async function runInnTalk(
   if (!gs) return;
   const bank = runtime.bank();
   const canReview = buildReviewQueue(gs, bank, Date.now()).length > 0;
-  const canQuiz = !!bank;
+  let canQuiz = !!bank;
   let reviewed = 0;
   let stayed: GameState | null = null;
   let promptLines = lines;
@@ -88,6 +88,7 @@ export async function runInnTalk(
         continue;
       }
       if (!correct) {
+        canQuiz = false;
         await runtime.talk([{ speaker, text: t('field.townInnQuizWrong') }]);
         continue;
       }
