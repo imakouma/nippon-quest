@@ -359,14 +359,8 @@ game.events.on('title:start', async (options?: NewGameOptions, slot: SlotId = 1)
       setSfxVolume(next.settings.seVolume);
       game.registry.remove('adventureGoal');
       game.registry.set('game', next);
-      try {
-        // 新規開始直後にブラウザを再読み込みしても「つづきから」を失わないよう、
-        // フィールドへ遷移する前に最初のセーブを完了させる。
-        await autosave.request(activeSlot, next);
-      } catch (error) {
-        reportSaveFailure('はじめのセーブ', error, activeSlot, next);
-        return;
-      }
+      // 新規開始直後に再読み込みしても続きから遊べるよう、初回保存の成功を待つ。
+      await persistGameState('はじめのセーブ', slot, next);
       performance.mark('nq:gameplay-ready');
       hideLoading();
       game.scene.stop('Title');

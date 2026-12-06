@@ -72,6 +72,37 @@ test('ゲームコンテンツの読込に失敗しても、開始操作から�
   await expect(retry).toHaveCount(0);
 });
 
+test('初回セーブに失敗しても再試行で保存とゲーム開始を完了する', async ({ page }) => {
+  await page.addInitScript(() => {
+    const put = IDBObjectStore.prototype.put;
+    let failed = false;
+    IDBObjectStore.prototype.put = function (value, key) {
+      const request = put.call(this, value, key);
+      if (!failed && this.name === 'saves' && key === 'save:2') {
+        failed = true;
+        this.transaction.abort();
+      }
+      return request;
+    };
+  });
+  await page.goto('/');
+  await page.getByRole('menuitem', { name: /はじめから/ }).click();
+  await page.getByRole('button', { name: /スロット 2/ }).click();
+  await page.getByRole('button', { name: 'はじめる' }).click();
+
+  const retry = page.getByRole('button', { name: 'もういちど' });
+  await expect(retry).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('.nq-error')).toContainText('セーブに しっぱいしました');
+  await expect(page.getByRole('dialog', { name: 'ものがたりの シーン' })).toHaveCount(0);
+  await retry.click();
+  await expect(page.getByRole('dialog', { name: 'ものがたりの シーン' })).toBeVisible({ timeout: 30_000 });
+  await expect(retry).toHaveCount(0);
+
+  await page.reload();
+  await page.getByRole('menuitem', { name: /つづきから/ }).click();
+  await expect(page.getByRole('button', { name: /スロット 2.*Lv/ })).toBeEnabled();
+});
+
 test('再ビルドで古いゲームSceneが消えても、続きからを保って自動復帰できる', async ({ page }) => {
   await page.goto('/?resetSaves=1');
   await page.getByRole('menuitem', { name: /はじめから/ }).click();
