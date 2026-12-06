@@ -186,6 +186,45 @@ test('バトル：報酬のあとに、キャラが動く仲間加入演出を�
   expect(errors).toEqual([]);
 });
 
+test('バトル：敗北表示ではセーブ全体を複製せず、閉じてからゴールドを精算する', async ({ page }) => {
+  test.setTimeout(60_000);
+  await start(page, 8);
+  const { clones, lost, before } = await page.evaluate(async () => {
+    const game = window.__nq;
+    const state = game.registry.get('game');
+    const battle = game.scene.getScene('Battle') as Phaser.Scene & {
+      state: { outcome: string };
+      content: { settings: { defeatGoldLossRate: number } };
+      checkpoint(phase: { kind: 'awaiting-result' }): Promise<void>;
+      finish(): Promise<void>;
+    };
+    const before = 103;
+    game.registry.set('game', { ...state, player: { ...state.player, gold: before } });
+    battle.state.outcome = 'defeat';
+    await battle.checkpoint({ kind: 'awaiting-result' });
+    const saved = game.registry.get('game');
+    const originalClone = window.structuredClone;
+    let clones = 0;
+    window.structuredClone = (value, options) => {
+      if (value === saved) clones++;
+      return originalClone(value, options);
+    };
+    try {
+      void battle.finish();
+    } finally {
+      window.structuredClone = originalClone;
+    }
+    return { clones, lost: Math.floor(before * battle.content.settings.defeatGoldLossRate), before };
+  });
+  expect(clones).toBe(0);
+  const result = page.locator('.nq-result-defeat');
+  await expect(result).toContainText(String(lost));
+  expect(await page.evaluate(() => window.__nq.registry.get('game').player.gold)).toBe(before);
+  await result.getByRole('button').click();
+  await expect(page.locator('.nq-battle')).toHaveCount(0);
+  expect(await page.evaluate(() => window.__nq.registry.get('game').player.gold)).toBe(before - lost);
+});
+
 test('バトル：重複した敗北通知でも一度だけ再起動し、フィールド操作を解放する', async ({ page }) => {
   test.setTimeout(90_000);
   const errors: string[] = [];

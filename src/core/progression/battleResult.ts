@@ -58,6 +58,10 @@ export function awardedBattleDrops(
   });
 }
 
+export function battleDefeatGoldLoss(gold: number, rate: number): number {
+  return Math.floor(gold * rate);
+}
+
 export function applyBattleResult(
   prev: GameState,
   r: BattleSummary,
@@ -74,7 +78,7 @@ export function applyBattleResult(
     bump(gs.progress.counters, `perfect:${subject}`, n);
 
   if (r.outcome === 'defeat') {
-    goldLost = Math.floor(gs.player.gold * settings.defeatGoldLossRate);
+    goldLost = battleDefeatGoldLoss(gs.player.gold, settings.defeatGoldLossRate);
     gs.player.gold -= goldLost;
     gs.player.hp = r.heroMaxHp;
     gs.player.mp = r.heroMaxMp;
