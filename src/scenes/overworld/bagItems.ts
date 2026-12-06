@@ -133,7 +133,7 @@ export function evolveBagThing(
   const uid = key.slice('mon:'.length);
   if (!evolveRoom(gs, uid, bagContext(gs, content)).ok) return null;
   const before = content.monsters.get(gs.party.owned.find((monster) => monster.uid === uid)?.monsterId ?? '');
-  const state = evolve(gs, uid, content.monsters);
+  const state = evolve(gs, uid, content.monsters, content.xp.monster);
   const owned = state?.party.owned.find((monster) => monster.uid === uid);
   const after = content.monsters.get(owned?.monsterId ?? '');
   if (!state || !owned || !after) return null;

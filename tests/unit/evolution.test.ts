@@ -21,11 +21,11 @@ describe('しんか', () => {
     expect(owned.monsterId).toBe('aomori-nebutan');
     // お守りが無いうちは しんかできない
     expect(evolutionOf(gs, owned, c.monsters)?.ok).toBe(false);
-    expect(evolve(gs, owned.uid, c.monsters)).toBeNull();
+    expect(evolve(gs, owned.uid, c.monsters, c.xp.monster)).toBeNull();
 
     const withItem = { ...gs, inventory: { ...gs.inventory, 'aomori-nebuta-no-omamori': 1 } };
     expect(evolutionOf(withItem, owned, c.monsters)?.ok).toBe(true);
-    const next = evolve(withItem, owned.uid, c.monsters)!;
+    const next = evolve(withItem, owned.uid, c.monsters, c.xp.monster)!;
     const m = next.party.owned[0]!;
     expect(m.monsterId).toBe('aomori-nebuta-musha');
     expect(m.uid).toBe(owned.uid);
@@ -48,7 +48,7 @@ describe('しんか', () => {
     expect(info.need).toBe(3);
     expect(info.ok).toBe(false);
     const three = { ...base, inventory: { ...base.inventory, 'aomori-nebuta-no-akari': 3 } };
-    const next = evolve(three, owned.uid, c.monsters)!;
+    const next = evolve(three, owned.uid, c.monsters, c.xp.monster)!;
     expect(next.party.owned[0]!.monsterId).toBe('aomori-nebuta-taisho');
     expect(next.inventory['aomori-nebuta-no-akari']).toBe(0);
     // しんかするたびに強くなる（こうげき）
@@ -71,18 +71,24 @@ describe('しんか', () => {
     const gs = chooseStoryCompanion(createNewGame({ name: 'ハル', grade: 1 }), 'iwate-kagurabi');
     Object.assign(gs.party.owned[0]!, {
       monsterId: 'akita-akitainu',
+      level: 10,
+      xp: c.xp.monster[11],
       levelCap: 10,
     });
     gs.inventory['akita-chuken-no-kubikazari'] = 1;
 
-    const next = evolve(gs, gs.party.owned[0]!.uid, c.monsters)!;
+    const next = evolve(gs, gs.party.owned[0]!.uid, c.monsters, c.xp.monster)!;
 
     expect(next.party.owned[0]).toMatchObject({
       monsterId: 'akita-chuken-maru',
+      level: 12,
+      xp: c.xp.monster[11],
       levelCap: 20,
     });
     expect(gs.party.owned[0]).toMatchObject({
       monsterId: 'akita-akitainu',
+      level: 10,
+      xp: c.xp.monster[11],
       levelCap: 10,
     });
   });

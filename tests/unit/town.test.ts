@@ -302,7 +302,7 @@ describe('けいじばん', () => {
 
     game.progress.counters['recruit:aomori-nebutan'] = 1;
     game.inventory['aomori-nebuta-no-omamori'] = 1;
-    const evolved = evolve(game, owned.uid, c.monsters)!;
+    const evolved = evolve(game, owned.uid, c.monsters, c.xp.monster)!;
     expect(evolved.party.owned[0]?.monsterId).toBe('aomori-nebuta-musha');
     expect(missionStatus(evolved, mission)).toBe('ready');
     expect(completeMission(evolved, mission)?.state.progress.missions[mission.id]?.status).toBe('done');
