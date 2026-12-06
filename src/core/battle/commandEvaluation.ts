@@ -250,6 +250,35 @@ export function evaluateBattleCommand(
   deps: BattleCommandDeps,
   context: BattleCommandEvaluationContext = {},
 ): BattleCommandEvaluation {
+  return evaluateCommand(state, ref, deps, context);
+}
+
+export function evaluateBattleSkillsForSelection(
+  state: BattleState,
+  deps: BattleCommandDeps,
+  context: BattleCommandEvaluationContext = {},
+) {
+  const entries = battleSkills(state, deps);
+  const selection = { ...context, phase: 'selection' as const };
+  return entries.map((entry) => ({
+    entry,
+    evaluation: evaluateCommand(
+      state,
+      { kind: 'skill', skillId: entry.skill.id, actorId: entry.actorId },
+      deps,
+      selection,
+      entries,
+    ),
+  }));
+}
+
+function evaluateCommand(
+  state: BattleState,
+  ref: BattleCommandRef,
+  deps: BattleCommandDeps,
+  context: BattleCommandEvaluationContext,
+  skillEntries?: readonly BattleSkill[],
+): BattleCommandEvaluation {
   if (state.outcome !== 'ongoing') return denied('battle-over');
   if (state.ally.hero.hp <= 0 && ref.kind !== 'wait') return denied('hero-unavailable');
 
@@ -264,7 +293,7 @@ export function evaluateBattleCommand(
       const actorId = ref.actorId ?? state.ally.hero.id;
       const actor = actorById(state, actorId);
       if (!actor || actor.hp <= 0) return denied('actor-unavailable');
-      const entry = battleSkills(state, deps).find(
+      const entry = (skillEntries ?? battleSkills(state, deps)).find(
         (candidate) => candidate.skill.id === ref.skillId && candidate.actorId === actorId,
       );
       if (!entry) return denied('skill-unavailable');

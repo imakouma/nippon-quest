@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 vi.mock('../../src/rendering/itemIcons', () => ({ itemIconUrl: () => 'data:image/png;base64,' }));
 import {
   battleCommandRef,
+  battleSkills,
   evaluateBattleCommand,
   type BattleCommandEvaluationContext,
 } from '../../src/core/battle/commandEvaluation';
@@ -319,6 +320,44 @@ describe('HUD と engine の評価共有', () => {
 
     expect(option).toMatchObject({ disabled: true, blockReason: 'insufficient-gauge' });
     expect(execution.evaluation.reason).toBe(option?.blockReason);
+  });
+
+  it('一覧ごとに技補正を一巡だけ行い、一覧表示後に外した技は実行できない', async () => {
+    const state = await setup(false);
+    const heroSkill = vi.fn((skill) => skill);
+    const deps = { ...D, heroSkill };
+    const ctx = context();
+    const entries = battleSkills(state, deps);
+    const expectedCalls = heroSkill.mock.calls.length;
+    heroSkill.mockClear();
+
+    buildCommandOptions({ state, deps, context: ctx });
+    expect(heroSkill).toHaveBeenCalledTimes(expectedCalls);
+    heroSkill.mockClear();
+
+    const options = buildSkillOptions({
+      state,
+      deps,
+      context: ctx,
+      queryFor: (skill) => ({ subject: skill.subject, gradeRange: skill.gradeRange }),
+      nameOf: (id) => id,
+      preparingLabel: '',
+    });
+    expect(options).toHaveLength(entries.length);
+    expect(heroSkill).toHaveBeenCalledTimes(expectedCalls);
+    const skillId = 'sk-tashizan-giri';
+    expect(options.find((option) => option.id === skillId)?.disabled).toBe(false);
+
+    state.ally.hero.skills = state.ally.hero.skills.filter((id) => id !== skillId);
+    const input = structuredClone(state);
+    const actual = act(
+      state,
+      { kind: 'skill', skillId, result: { score: 1, timeMs: 1, attempts: 1 } },
+      deps,
+      ctx,
+    );
+    expect(actual.evaluation.reason).toBe('skill-unavailable');
+    expect(actual.state).toEqual(input);
   });
 
   it('1・2年は国算生活の3教科、3年以降は理社英のゲージも表示する', async () => {
