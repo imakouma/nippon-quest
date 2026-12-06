@@ -25,8 +25,14 @@ export function availableReviewCards(learning: GameState['learning']): number {
 export function nextPendingReviewStamp(learning: GameState['learning']): string | undefined {
   const pending = learning.pendingReviewStamps;
   if (!pending?.length) return undefined;
-  const stamped = new Set(learning.reviewStamps?.map(({ questionId }) => questionId));
-  return pending.find((id) => !stamped.has(id));
+  const stamps = learning.reviewStamps;
+  if (!stamps?.length) return pending[0];
+  const unpressed = new Set(pending);
+  for (const { questionId } of stamps) {
+    unpressed.delete(questionId);
+    if (!unpressed.size) return undefined;
+  }
+  return unpressed.values().next().value;
 }
 
 export function pressReviewStamp(game: GameState, stamp: ReviewStamp): GameState {
