@@ -70,17 +70,21 @@ export function applyReward(
   const lines: RewardLine[] = [];
   if (r.xp) {
     gs.player.xp = addProgressValue(gs.player.xp, r.xp);
-    lines.push({ kind: 'xp', n: r.xp });
+    const gained = gs.player.xp - prev.player.xp;
+    if (gained > 0) lines.push({ kind: 'xp', n: gained });
   }
   if (r.gold) {
     gs.player.gold = addProgressValue(gs.player.gold, r.gold);
-    lines.push({ kind: 'gold', n: r.gold });
+    const gained = gs.player.gold - prev.player.gold;
+    if (gained > 0) lines.push({ kind: 'gold', n: gained });
   }
   for (const it of r.items ?? []) {
     const n = it.n ?? 1;
-    gs.inventory[it.itemId] = addProgressValue(gs.inventory[it.itemId] ?? 0, n);
+    const before = gs.inventory[it.itemId] ?? 0;
+    const total = addProgressValue(before, n);
+    gs.inventory[it.itemId] = total;
     if (!gs.dex.items.includes(it.itemId)) gs.dex.items.push(it.itemId);
-    lines.push({ kind: 'item', id: it.itemId, n });
+    if (total > before) lines.push({ kind: 'item', id: it.itemId, n: total - before });
   }
   for (const s of r.skills ?? []) {
     if (gs.player.skills.includes(s)) continue;

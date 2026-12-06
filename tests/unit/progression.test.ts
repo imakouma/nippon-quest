@@ -359,18 +359,22 @@ describe('名所イベントの報酬（GDD §7）', () => {
   it('イベント報酬が安全整数を超えてセーブ不能にならない', () => {
     const gs = newGame();
     gs.player.xp = Number.MAX_SAFE_INTEGER;
-    gs.player.gold = Number.MAX_SAFE_INTEGER;
-    gs.inventory['aomori-ringo'] = Number.MAX_SAFE_INTEGER;
+    gs.player.gold = Number.MAX_SAFE_INTEGER - 1;
+    gs.inventory['aomori-ringo'] = Number.MAX_SAFE_INTEGER - 1;
 
-    const { state } = applyReward(gs, {
+    const { state, lines } = applyReward(gs, {
       xp: 1,
-      gold: 1,
-      items: [{ itemId: 'aomori-ringo', n: 1 }],
+      gold: 5,
+      items: [{ itemId: 'aomori-ringo', n: 3 }],
     });
 
     expect(state.player.xp).toBe(Number.MAX_SAFE_INTEGER);
     expect(state.player.gold).toBe(Number.MAX_SAFE_INTEGER);
     expect(state.inventory['aomori-ringo']).toBe(Number.MAX_SAFE_INTEGER);
+    expect(lines).toEqual([
+      { kind: 'gold', n: 1 },
+      { kind: 'item', id: 'aomori-ringo', n: 1 },
+    ]);
   });
 
   it('イベント・スタンプ・しるしは何回つけても 1 つだけ', () => {
