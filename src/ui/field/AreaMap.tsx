@@ -272,24 +272,27 @@ export function AreaMapOverlay({
     if (best >= 0) pick(best);
   };
 
+  const startPinch = () => {
+    const current = gesture.current;
+    const [a, b] = current.pointers.values();
+    if (!a || !b) return;
+    current.distance = Math.hypot(a.x - b.x, a.y - b.y);
+    current.zoom = view.current.zoom;
+    current.centerX = (a.x + b.x) / 2;
+    current.centerY = (a.y + b.y) / 2;
+    current.panX = view.current.pan.x;
+    current.panY = view.current.pan.y;
+    drag.current.moved = true;
+  };
+
   const onMapPointerDown = (e: PointerEvent) => {
     if (e.button !== 0) return;
     const el = e.currentTarget as HTMLElement;
     el.setPointerCapture(e.pointerId);
     const points = gesture.current.pointers;
     points.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (points.size === 2) {
-      const [a, b] = [...points.values()];
-      if (!a || !b) return;
-      gesture.current.distance = Math.hypot(a.x - b.x, a.y - b.y);
-      gesture.current.zoom = view.current.zoom;
-      gesture.current.centerX = (a.x + b.x) / 2;
-      gesture.current.centerY = (a.y + b.y) / 2;
-      gesture.current.panX = view.current.pan.x;
-      gesture.current.panY = view.current.pan.y;
-      drag.current.moved = true;
-      return;
-    }
+    if (points.size === 2) startPinch();
+    if (points.size > 1) return;
     drag.current = {
       pointerId: e.pointerId,
       x: e.clientX,
@@ -342,7 +345,11 @@ export function AreaMapOverlay({
   };
   const onMapPointerUp = (e: PointerEvent) => {
     const points = gesture.current.pointers;
-    points.delete(e.pointerId);
+    if (!points.delete(e.pointerId)) return;
+    if (points.size >= 2) {
+      startPinch();
+      return;
+    }
     if (points.size === 1) {
       const [pointerId, point] = [...points.entries()][0] ?? [];
       if (pointerId !== undefined && point) {
