@@ -1629,12 +1629,12 @@ export class OverworldScene extends Phaser.Scene {
     const mb = this.midBoss;
     const area = this.currentArea();
     const gs = this.gs();
-    if (!mb || !area || !gs) return;
+    if (!area || !gs || (!mb && !gs.progress.eventsDone.includes(midBossFlag(area.id)))) return;
     this.busy = true;
     const reward = rewardMarkedBoss(gs, midBossFlag(area.id), 1);
-    this.setGame(reward.state);
+    if (reward.state !== gs) this.setGame(reward.state);
     this.midBoss = null;
-    this.dismissBoss(mb);
+    if (mb) this.dismissBoss(mb);
     this.interPrefecture.sync();
     await this.wait(650);
     playSfx('victory');
