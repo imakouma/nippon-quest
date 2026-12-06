@@ -7,7 +7,7 @@ import {
 } from './aomoriPaper';
 import { t } from '../../ui/i18n';
 import script from '../../../content/story/aomori-field-story.json';
-import { rewardAreaBoss, markDone, TRIAL_CORE_ID } from '../../core/progression/eventReward';
+import { rewardAreaBoss, markDone } from '../../core/progression/eventReward';
 import { areaBossFlag, regionBossDefeated } from '../../core/progression/route';
 import { aomoriPlazaPending } from '../../core/progression/aomoriKodamaru';
 import type { GameState } from '../../core/state/schema';
@@ -223,11 +223,10 @@ export async function visitAomoriStoryPlace(
       if (morning) await field.talk(illustratedAomoriLines(morningImage, beats([morning])));
       const current = field.gs();
       if (current) {
-        const { state } = rewardAreaBoss(current, 'aomori');
-        const gained = (state.inventory[TRIAL_CORE_ID] ?? 0) - (current.inventory[TRIAL_CORE_ID] ?? 0);
+        const { state, awarded } = rewardAreaBoss(current, 'aomori');
         field.setGame(state);
         const lines = [{ text: t('field.aomoriRoute.borderNowOpen') }];
-        if (gained > 0) lines.push({ text: t('field.trialCoreReward', { n: gained }) });
+        if (awarded > 0) lines.push({ text: t('field.trialCoreReward', { n: awarded }) });
         await field.talk(illustratedAomoriLines(morningImage, lines));
       }
       return;

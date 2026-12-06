@@ -3323,7 +3323,7 @@ export class OverworldScene extends Phaser.Scene {
     const gs = this.gs();
     if (!content || !gs) return;
     const reward = rewardIslandBoss(gs, content.world, islandId);
-    if (!reward.awarded) return;
+    if (reward.state === gs) return;
     this.busy = true;
     this.setGame(reward.state);
     this.interPrefecture.sync();
@@ -3343,7 +3343,7 @@ export class OverworldScene extends Phaser.Scene {
             ? { id: starter.monsterId, name: starter.nickname ?? starterDef.name }
             : undefined,
       }),
-      { text: t('field.trialCoreReward', { n: reward.awarded }) },
+      ...(reward.awarded > 0 ? [{ text: t('field.trialCoreReward', { n: reward.awarded }) }] : []),
     ]);
   }
   /** にほんちずの地方と県。地図は public/worldmap.json、名前は content、進みぐあいはセーブから */
