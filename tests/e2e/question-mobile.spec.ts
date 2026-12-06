@@ -123,6 +123,17 @@ test('スマホで入力中に高さが変わっても答えられる', async ({
   await expect(page.getByRole('region', { name: 'テスト結果' }).locator('dd').first()).toHaveText('100%');
 });
 
+test('スマホのテンキーで入力した .5 を 0.5 と同じ答えとして採点する', async ({ page }) => {
+  await page.goto('/playground.html?q=legacy.sansu.g4.math-4-13.da067a39be9f');
+  const pad = page.locator('.nq-input-number-pad');
+  await pad.getByRole('button', { name: '.', exact: true }).tap();
+  await pad.getByRole('button', { name: '5', exact: true }).tap();
+  await expect(page.getByRole('textbox', { name: /こたえ/ })).toHaveValue('.5');
+  await page.locator('.nq-input-submit').tap();
+  await page.getByRole('button', { name: 'つぎへ', exact: true }).tap();
+  await expect(page.getByRole('region', { name: 'テスト結果' }).locator('dd').first()).toHaveText('100%');
+});
+
 test('広い画面でも一覧幅と周辺UIの文字を画面に比例して拡大しない', async ({ page }) => {
   await page.goto('/playground.html?q=sansu.g1.tokei.0002');
   await expect(page.locator('.nq-q-prompt-img')).toBeVisible();
