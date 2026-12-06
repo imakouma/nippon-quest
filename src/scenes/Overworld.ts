@@ -1706,6 +1706,7 @@ export class OverworldScene extends Phaser.Scene {
       choose: this.choose.bind(this),
       talk: this.talk.bind(this),
       chooseCompanion: () => this.chooseStoryCompanion(true),
+      companionName: (id: string) => this.content()?.monsters.get(id)?.name ?? id,
       nickname: (_uid: string, id: string) =>
         aomoriNickname(
           this.root('travel'),

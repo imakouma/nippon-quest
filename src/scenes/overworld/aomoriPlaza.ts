@@ -14,14 +14,20 @@ import {
   prepareAomoriRikuRetry,
   setAomoriRikuResult,
 } from '../../core/progression/aomoriKodamaru';
-import { hasStoryCompanion } from '../../core/progression/storyCompanion';
+import {
+  hasStoryCompanion,
+  STORY_COMPANION_IDS,
+  storyCompanionId,
+} from '../../core/progression/storyCompanion';
 import type { BattleSceneData } from '../battle/contracts';
 import type { AomoriStoryField } from './aomoriChapter';
+import { aomoriPlazaChallengeArt, aomoriPlazaPartnerArt, aomoriPlazaReunionArt } from './aomoriPlazaArt';
 
 interface PlazaField extends AomoriStoryField {
   chooseCompanion(): Promise<void>;
   startRival(data: BattleSceneData): void;
   refresh(): void;
+  companionName(id: string): string;
   nickname(uid: string, def: string): Promise<string>;
 }
 
@@ -29,19 +35,32 @@ export async function aomoriPlaza(field: PlazaField): Promise<void> {
   const game = field.gs();
   if (!game || !aomoriPlazaPending(game)) return;
   if (!hasStoryCompanion(game)) {
-    await field.talk([
-      { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.meetAtPlaza') },
-      { speaker: t('field.aomoriRoute.shiori'), text: t('field.aomoriRoute.shioriPurpose') },
-      { speaker: t('field.aomoriRoute.riku'), text: t('field.aomoriRoute.rikuPurpose') },
-      { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.pickPartner') },
-    ]);
+    await field.talk(
+      [
+        { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.meetAtPlaza') },
+        { speaker: t('field.aomoriRoute.shiori'), text: t('field.aomoriRoute.shioriPurpose') },
+        { speaker: t('field.aomoriRoute.riku'), text: t('field.aomoriRoute.rikuPurpose') },
+        { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.pickPartner') },
+      ].map((line) => ({ ...line, illustration: aomoriPlazaReunionArt })),
+    );
     await field.chooseCompanion();
-    if (!aomoriRival(field.gs() ?? game)) return;
+    const chosen = field.gs() ?? game;
+    const heroPartner = storyCompanionId(chosen);
+    const rikuPartner = aomoriRival(chosen);
+    const shioriPartner = STORY_COMPANION_IDS.find((id) => id !== heroPartner && id !== rikuPartner);
+    if (!heroPartner || !rikuPartner || !shioriPartner) return;
     await field.talk([
-      { text: t('field.aomoriRoute.otherChoices') },
+      {
+        text: t('field.aomoriRoute.otherChoices', {
+          shiori: field.companionName(shioriPartner),
+          riku: field.companionName(rikuPartner),
+        }),
+        illustration: aomoriPlazaPartnerArt(heroPartner),
+      },
       {
         speaker: t('field.aomoriRoute.riku'),
         text: t('field.aomoriRoute.rikuChallenge'),
+        illustration: aomoriPlazaChallengeArt(heroPartner),
       },
     ]);
   } else if (
