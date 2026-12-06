@@ -1624,7 +1624,8 @@ export class OverworldScene extends Phaser.Scene {
     const gs = this.gs();
     if (!mb || !area || !gs) return;
     this.busy = true;
-    this.setGame(rewardMarkedBoss(gs, midBossFlag(area.id), 1).state);
+    const reward = rewardMarkedBoss(gs, midBossFlag(area.id), 1);
+    this.setGame(reward.state);
     this.midBoss = null;
     this.dismissBoss(mb);
     this.interPrefecture.sync();
@@ -1634,7 +1635,7 @@ export class OverworldScene extends Phaser.Scene {
     const nextLink = world ? storyInterPrefectureLink(world, this.interPrefecture.values(), area.id) : null;
     const lines = [
       ...midBossStoryLines(area.id, this.gs() ?? gs, this.storyCompanion()),
-      { text: t('field.trialCoreReward', { n: 1 }) },
+      ...(reward.awarded > 0 ? [{ text: t('field.trialCoreReward', { n: reward.awarded }) }] : []),
     ];
     if (nextLink)
       lines.push({
@@ -1642,7 +1643,7 @@ export class OverworldScene extends Phaser.Scene {
           to: this.content()?.areas.get(nextLink.targetArea)?.name ?? nextLink.targetArea,
         }),
       });
-    await this.talk(lines);
+    if (lines.length) await this.talk(lines);
   }
 
   /** 県ボスを倒した：県のしるし（progress.areaSigns）を もらう。「？」は 消えて、さいだんの 前が 通れるように なる */
@@ -1653,9 +1654,10 @@ export class OverworldScene extends Phaser.Scene {
     if (!ab || !area || !gs) return;
     this.busy = true;
     const closing = area.id === 'aomori' && aomoriStoryActive(gs);
-    this.setGame(
-      closing ? markDone(gs, { eventId: AOMORI_FINAL_BATTLE }) : rewardAreaBoss(gs, area.id).state,
-    );
+    const reward = closing
+      ? { state: markDone(gs, { eventId: AOMORI_FINAL_BATTLE }), awarded: 0 }
+      : rewardAreaBoss(gs, area.id);
+    this.setGame(reward.state);
     this.areaBoss = null;
     this.dismissBoss(ab);
     this.renderHud();
@@ -1673,7 +1675,7 @@ export class OverworldScene extends Phaser.Scene {
       ...(epilogue ? [{ speaker: ab.def.name, text: epilogue }] : []),
       ...areaBossStoryLines(area.id, this.gs() ?? gs, this.storyCompanion()),
       { text: t('field.areaSign', { name: area.name }) },
-      { text: t('field.trialCoreReward', { n: 2 }) },
+      ...(reward.awarded > 0 ? [{ text: t('field.trialCoreReward', { n: reward.awarded }) }] : []),
     ]);
   }
 
@@ -1762,7 +1764,8 @@ export class OverworldScene extends Phaser.Scene {
     const gs = this.gs();
     if (!lb || !area || !gs) return;
     this.busy = true;
-    this.setGame(rewardMarkedBoss(gs, lastBossFlag(area.id), 3).state);
+    const reward = rewardMarkedBoss(gs, lastBossFlag(area.id), 3);
+    this.setGame(reward.state);
     this.lastBoss = null;
     this.dismissBoss(lb);
     await this.wait(650);
@@ -1772,7 +1775,7 @@ export class OverworldScene extends Phaser.Scene {
       ...(epilogue ? [{ speaker: lb.def.name, text: epilogue }] : []),
       ...lastBossStoryLines(area.id, gs.player.name),
       { text: t('field.lastBossDown', { name: lb.def.name, stage: area.secret?.name ?? area.name }) },
-      { text: t('field.trialCoreReward', { n: 3 }) },
+      ...(reward.awarded > 0 ? [{ text: t('field.trialCoreReward', { n: reward.awarded }) }] : []),
     ]);
   }
 
