@@ -21,7 +21,7 @@ describe('sort-order', () => {
     ).toThrow());
 });
 
-it('records elapsed time before the correct-answer animation', async () => {
+it.each([false, true])('初期順を採点し、提出までの時間を記録する（並べ替え: %s）', async (reordered) => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
   const container = document.createElement('div');
   const controller = new AbortController();
@@ -53,10 +53,16 @@ it('records elapsed time before the correct-answer animation', async () => {
         signal: controller.signal,
       });
     });
+    expect(container.querySelector('.nq-sort-card')?.textContent).toContain('B');
+    if (reordered) {
+      await act(async () =>
+        container.querySelectorAll<HTMLButtonElement>('.nq-sort-card button')[1]!.click(),
+      );
+    }
     vi.advanceTimersByTime(350);
     await act(async () => container.querySelector<HTMLButtonElement>('.nq-sort-submit')!.click());
     await act(async () => vi.advanceTimersByTime(900));
-    await expect(result).resolves.toMatchObject({ score: 1, timedOut: false, timeMs: 350 });
+    await expect(result).resolves.toMatchObject({ score: reordered ? 1 : 0, timedOut: false, timeMs: 350 });
   } finally {
     await act(async () => controller.abort());
     container.remove();

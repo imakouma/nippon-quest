@@ -17,7 +17,13 @@ function View({
   ctx: Parameters<QuestionRenderer['mount']>[0];
   finish: (score: number, timedOut: boolean, order: string[], endedAt: number) => void;
 }) {
-  const [order, setOrder] = useState(() => payload.cards.map(({ id }) => id));
+  const [order, setOrder] = useState(() => {
+    const initial = payload.cards.map(({ id }) => id);
+    if (initial.every((id, index) => id === payload.answer[index])) {
+      [initial[0], initial[1]] = [initial[1]!, initial[0]!];
+    }
+    return initial;
+  });
   const latestOrder = useRef(order);
   const [done, setDone] = useState(false);
   const [score, setScore] = useState(0);
