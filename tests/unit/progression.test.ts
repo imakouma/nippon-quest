@@ -73,7 +73,7 @@ describe('闘技場と訪問記録', () => {
     expect(arenaVictoryXp(10)).toBe(40);
   });
 
-  it('たおした ライバルは 勝利フラグで わかり、フラグは 重ならない', () => {
+  it('たおしたライバルの結果を再処理しても勝利報酬は重ならない', () => {
     const gs = newGame();
     expect(isArenaRivalDefeated(gs, 'rival-mio')).toBe(false);
 
@@ -84,7 +84,7 @@ describe('闘技場と訪問記録', () => {
     expect(once.player.xp).toBe(gs.player.xp + 24);
 
     const twice = applyArenaVictory(once, { id: 'rival-mio', heroLevel: 6 }, 20);
-    expect(twice.progress.eventsDone.filter((flag) => flag === 'arena.rival-mio')).toHaveLength(1);
+    expect(twice).toBe(once);
   });
 
   it('初回訪問だけを記録し、更新時刻を進める', () => {

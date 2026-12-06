@@ -36,12 +36,12 @@ export function applyArenaVictory(
   rival: { id: string; heroLevel: number },
   now = Date.now(),
 ): GameState {
+  if (isArenaRivalDefeated(prev, rival.id)) return prev;
   const next = structuredClone(prev);
   next.player.gold = addProgressValue(next.player.gold, arenaPrize(rival.heroLevel));
   next.player.xp = addProgressValue(next.player.xp, arenaVictoryXp(rival.heroLevel));
   next.arena.badges = addProgressValue(next.arena.badges, 1);
-  const flag = arenaRivalFlag(rival.id);
-  if (!next.progress.eventsDone.includes(flag)) next.progress.eventsDone.push(flag);
+  next.progress.eventsDone.push(arenaRivalFlag(rival.id));
   next.updatedAt = now;
   return next;
 }
