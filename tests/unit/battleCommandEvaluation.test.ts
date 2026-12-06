@@ -443,3 +443,37 @@ it('オトモの自動行動が先に最後のMPを使った場合、選んだ�
     result.events.filter((event) => event.t === 'act' && event.skillId === 'sk-tashizan-giri'),
   ).toHaveLength(1);
 });
+
+it.each(['pal', 'hero'])('オトモが先に倒れたターンに %s のチャージ技を正しく解決する', async (actorId) => {
+  const state = await setup();
+  const skillId = 'sk-kuku-rush';
+  const monster = state.ally.monsters[0]!;
+  monster.hp = 1;
+  monster.skills = [skillId];
+  monster.skillMp = { [skillId]: 2 };
+  state.ally.hero.skillMp = { [skillId]: 2 };
+  state.ally.monsters.push(makeMonster((await content()).monsters.get('aomori-ringoron')!, 3, 'reserve'));
+  state.player.subjectGauges.sansu = D.skills.get(skillId)!.costGauge;
+  state.enemy.hp = state.enemy.stats.hp = 9999;
+  state.enemy.stats.spd = 999;
+  state.enemy.skills = [];
+  const result = act(
+    state,
+    { kind: 'skill', skillId, actorId, result: { score: 1, timeMs: 1, attempts: 1 } },
+    D,
+    context(),
+  );
+
+  expect(result.evaluation.allowed).toBe(true);
+  expect(result.state.ally.monsters[0]!.hp).toBe(0);
+  expect(result.state.companion?.id).toBe('reserve');
+  expect(result.state.ally.monsters[0]!.skillMp?.[skillId]).toBe(2);
+  expect(result.events.filter((event) => event.t === 'act' && event.side === 'ally')).toEqual(
+    actorId === 'hero' ? [expect.objectContaining({ actorId, skillId })] : [],
+  );
+  expect(result.events.filter((event) => event.t === 'gaugeUse')).toHaveLength(actorId === 'hero' ? 1 : 0);
+  if (actorId === 'pal') {
+    expect(result.state.player.subjectGauges.sansu).toBe(state.player.subjectGauges.sansu);
+    expect(result.state.enemy.hp).toBe(state.enemy.hp);
+  }
+});

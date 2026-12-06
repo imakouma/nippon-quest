@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import type { ActionResult, BattleState } from '../../src/core/battle/types';
+import type { ContentIndex } from '../../src/core/content/loader';
 import { seedFirstSaveSlot } from './newGame';
 import { createNewGame } from '../../src/core/state/newGame';
 import { chooseStoryCompanion } from '../../src/core/progression/storyCompanion';
@@ -584,6 +586,76 @@ test('スマホの戦闘画面でメッセージと技をタップできる', as
   await page.screenshot({ path: testInfo.outputPath('battle-landscape.png') });
   await skill.tap();
   await expect(page.locator('[data-skill]:not(.nq-opt-off)').first()).toBeVisible();
+});
+
+test('スマホでチャージ技を選んだ仲間が先に倒れてもMPとゲージを消費しない', async ({ page }, info) => {
+  test.setTimeout(120_000);
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.height, height: size.width });
+  await page.goto('/?debug=battle&enemy=aomori-ringoron&lv=8', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
+  await page.locator('.nq-box').tap();
+  const command = page.locator('[data-cmd="skill"]');
+  await expect(command).toBeVisible();
+  await page.evaluate(() => {
+    const battle = window.__nq.scene.getScene('Battle') as unknown as {
+      state: BattleState;
+      time: { timeScale: number };
+      tweens: { timeScale: number };
+      content: ContentIndex;
+      syncViews(): void;
+      showCommands(): void;
+      askSkill(): Promise<ActionResult>;
+    };
+    battle.time.timeScale = 8;
+    battle.tweens.timeScale = 8;
+    const { state } = battle;
+    const skill = battle.content.skills.get('sk-kazoe-giri')!;
+    // Keep the first-grade question mapping while giving the test companion a gauge cost.
+    skill.costGauge = 50;
+    const definition = battle.content.monsters.get('aomori-nebutan')!;
+    const partner = {
+      ...state.ally.hero,
+      id: 'charge-partner',
+      refId: definition.id,
+      name: definition.name,
+      element: definition.element,
+      isHero: false as const,
+      skills: [skill.id],
+      skillMp: { [skill.id]: 2 },
+      hp: 1,
+      stats: { ...definition.baseStats, spd: 1 },
+    };
+    state.ally.monsters = [partner];
+    state.ally.activeMonsterIndex = 0;
+    state.companion = { id: partner.id, name: partner.name, activeSkill: null, passiveSkill: null };
+    state.player.subjectGauges.sansu = 50;
+    state.enemy.stats.spd = 999;
+    state.enemy.skills = [];
+    battle.askSkill = async () => ({ score: 1, timeMs: 1, attempts: 1 });
+    battle.syncViews();
+    battle.showCommands();
+  });
+  const enemyHp = await page.getByRole('meter', { name: 'リンゴロン HP' }).textContent();
+  await command.tap();
+  await page.locator('[data-charge-toggle]').tap();
+  const partnerSkill = page.locator('[data-skill="sk-kazoe-giri"][data-actor="charge-partner"]');
+  await expect(partnerSkill).toBeEnabled();
+  await page.screenshot({ path: info.outputPath('charge-before-knockout.png') });
+  await partnerSkill.tap();
+  await expect(command).toBeVisible({ timeout: 40_000 });
+  await expect(page.getByRole('meter', { name: 'リンゴロン HP' })).toHaveText(enemyHp!);
+  const remaining = await page.evaluate(() => {
+    const { state } = window.__nq.scene.getScene('Battle') as unknown as { state: BattleState };
+    const partner = state.ally.monsters[0]!;
+    return {
+      hp: partner.hp,
+      mp: partner.skillMp?.['sk-kazoe-giri'],
+      gauge: state.player.subjectGauges.sansu,
+    };
+  });
+  expect(remaining).toEqual({ hp: 0, mp: 2, gauge: 50 });
+  await page.screenshot({ path: info.outputPath('charge-after-knockout.png') });
 });
 
 test('スマホのフィールドでメニューをタップして開ける', async ({ page, browserName }, testInfo) => {
