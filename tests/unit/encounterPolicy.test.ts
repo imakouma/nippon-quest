@@ -252,6 +252,28 @@ describe('encounter content adapter', () => {
     ],
   } as Pick<Area, 'encounters'>;
 
+  it('最初の地域 field 表で確定し、不要な後続の表を読み取らない', () => {
+    const first = area.encounters[2]!;
+    let inspected = 0;
+    const encounters = area.encounters.map((table) => ({
+      ...table,
+      get region() {
+        inspected += 1;
+        return table.region;
+      },
+    }));
+    expect(selectEncounterTable({ encounters }, 'field', 'grass', 'north')?.table).toBe(first.table);
+    expect(inspected).toBe(3);
+    expect(
+      selectEncounterTable(
+        { encounters: [area.encounters[0]!, area.encounters[3]!] },
+        'field',
+        'grass',
+        'north',
+      ),
+    ).toBeNull();
+  });
+
   it('対象 map zone だけを認める', () => {
     expect(zoneForMap('aomori-field')).toBe('field');
     expect(zoneForMap('aomori-dungeon')).toBe('dungeon');
