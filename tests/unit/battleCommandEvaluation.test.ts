@@ -305,7 +305,7 @@ describe('HUD と engine の評価共有', () => {
     const options = buildSkillOptions({
       state,
       deps: D,
-      context: ctx,
+      context: () => ctx,
       queryFor: (skill) => ({ subject: skill.subject, gradeRange: skill.gradeRange }),
       nameOf: (id) => id,
       preparingLabel: 'じゅんびちゅう',
@@ -338,7 +338,7 @@ describe('HUD と engine の評価共有', () => {
     const options = buildSkillOptions({
       state,
       deps,
-      context: ctx,
+      context: () => ctx,
       queryFor: (skill) => ({ subject: skill.subject, gradeRange: skill.gradeRange }),
       nameOf: (id) => id,
       preparingLabel: '',
@@ -430,7 +430,7 @@ describe('HUD と engine の評価共有', () => {
       buildSkillOptions({
         state,
         deps: D,
-        context: context(),
+        context: () => context(),
         queryFor: (skill) => ({ subject: skill.subject, gradeRange: skill.gradeRange }),
         nameOf: (id) => id,
         preparingLabel: 'じゅんびちゅう',
