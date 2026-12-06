@@ -142,10 +142,9 @@ test('物語画面は読みやすい操作部と現在位置を持つ', async ({
   expect(
     Number.parseFloat(await skip.evaluate((node) => getComputedStyle(node).fontSize)),
   ).toBeGreaterThanOrEqual(18);
+  await expect(story.getByRole('button', { name: /オート/ })).toHaveCount(1);
   expect(
-    Number.parseFloat(
-      await story.locator('.nq-cutscene-mode').evaluate((node) => getComputedStyle(node).fontSize),
-    ),
+    Number.parseFloat(await auto.evaluate((node) => getComputedStyle(node).fontSize)),
   ).toBeGreaterThanOrEqual(16);
   await expect(auto).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Enter');
