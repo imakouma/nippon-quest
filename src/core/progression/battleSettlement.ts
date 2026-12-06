@@ -155,7 +155,8 @@ export function settleBattleOnce(
     input.summary.outcome === 'victory'
       ? input.summary.drops.filter((id) => {
           const item = content.items.get(id);
-          return item?.kind === 'consumable' && !!item.use && (applied.state.inventory[id] ?? 0) > 0;
+          const beforeDrop = input.summary.items[id] ?? previous.inventory[id] ?? 0;
+          return item?.kind === 'consumable' && !!item.use && (applied.state.inventory[id] ?? 0) > beforeDrop;
         })
       : [];
   if (dropItems.length) {
