@@ -335,6 +335,27 @@ test('バトル：矢印で選んだコマンドへ実フォーカスが追従�
   await expect(item).toHaveAttribute('aria-current', 'true');
 });
 
+test('バトル：戻るキーを押し直すまで技一覧が閉じない', async ({ page }) => {
+  test.setTimeout(60_000);
+  await start(page, 8);
+  await page.locator('.nq-cmd[data-cmd="skill"]').click();
+  const skills = page.locator('#nq-battle-skills');
+  const details = page.locator('#nq-skill-details');
+  await expect(skills).toBeVisible();
+  await page.keyboard.press('q');
+  await expect(details).toBeVisible();
+
+  await page.keyboard.down('Escape');
+  await expect(details).toHaveCount(0);
+  await expect(skills).toBeVisible();
+  await page.keyboard.down('Escape');
+  await page.keyboard.up('Escape');
+  await expect(skills).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(skills).toHaveCount(0);
+  await expect(page.getByRole('menu', { name: 'コマンド' })).toBeVisible();
+});
+
 test('バトル：使えない必殺技も理由を読める明るさで表示する', async ({ page }) => {
   test.setTimeout(60_000);
   await start(page, 8);
