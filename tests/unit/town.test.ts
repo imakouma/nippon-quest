@@ -23,6 +23,8 @@ import {
   developerVisitQuarantined,
   normalizeUnavailableDeveloperTravel,
 } from '../../src/core/progression/developerTravel';
+import { evolve } from '../../src/core/progression/evolution';
+import { chooseStoryCompanion } from '../../src/core/progression/storyCompanion';
 import { useItem } from '../../src/core/progression/inventory';
 import { createNewGame } from '../../src/core/state/newGame';
 import type { GameState } from '../../src/core/state/schema';
@@ -269,6 +271,23 @@ describe('おみせ・やどや・かじや', () => {
 });
 
 describe('けいじばん', () => {
+  it('仲間にしたネブタンは報告前に進化しても依頼を達成できる', () => {
+    const mission = missionsFor(c.areas.get('aomori')!, c.monsters, c.items, titles).find(
+      (entry) => entry.id === 'aomori-ms-04',
+    )!;
+    const game = acceptMission(chooseStoryCompanion(fresh(), 'iwate-kagurabi'), mission);
+    const owned = game.party.owned[0]!;
+    owned.monsterId = 'aomori-nebutan';
+    expect(missionStatus(game, mission)).toBe('ready');
+
+    game.progress.counters['recruit:aomori-nebutan'] = 1;
+    game.inventory['aomori-nebuta-no-omamori'] = 1;
+    const evolved = evolve(game, owned.uid, c.monsters)!;
+    expect(evolved.party.owned[0]?.monsterId).toBe('aomori-nebuta-musha');
+    expect(missionStatus(evolved, mission)).toBe('ready');
+    expect(completeMission(evolved, mission)?.state.progress.missions[mission.id]?.status).toBe('done');
+  });
+
   it('たのみごとの無い県にも 自動で用意される', () => {
     const ms = missionsFor(c.areas.get('akita')!, c.monsters, c.items, titles);
     expect(ms.length).toBeGreaterThanOrEqual(2);
