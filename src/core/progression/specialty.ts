@@ -88,9 +88,10 @@ function summarizeTreasureBonus(
   for (const area of areas) {
     const specialties = specialtiesFor(area);
     if (!specialties.length) continue;
-    const areaFound = specialties.filter(
-      ({ item, motif }) => knownMotifs.has(motifStamp(area.id, motif.id)) || knownItems.has(item.id),
-    ).length;
+    let areaFound = 0;
+    for (const { item, motif } of specialties) {
+      if (knownMotifs.has(motifStamp(area.id, motif.id)) || knownItems.has(item.id)) areaFound++;
+    }
     const areaRate = SPECIALTY_AREA_BONUS_RATE * (areaFound / specialties.length);
     const complete = areaFound === specialties.length;
     found += areaFound;
