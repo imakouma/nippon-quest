@@ -26,6 +26,7 @@ export interface AskEnv {
   speak: (text: string) => void;
   playerGrade: Grade;
   timeLimitSecByGrade: Record<string, number>;
+  timeLimitScale?: number;
   battleTiming?: boolean;
   unlimitedTime?: boolean;
   recentWindow: number;
@@ -90,6 +91,7 @@ async function runQuestion(env: AskEnv, q: QuestionBase, signal?: AbortSignal): 
       defaultSeconds,
       env.battleTiming ?? false,
       env.unlimitedTime ?? false,
+      env.timeLimitScale,
     ),
     signal,
   };
