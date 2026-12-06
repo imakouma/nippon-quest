@@ -612,15 +612,15 @@ export class BattleScene extends Phaser.Scene {
 
   /** 問題の 問い合わせ。教科の 固有スキルは プレイヤーの 学年（と ひとつ下）から。無ければ だんだん ひろげる */
   private queryFor(sk: Skill): QuestionQuery {
-    const skillDriven = questionQueryForSkill({
-      skill: sk,
-      grade: this.gs.learning.grade,
-      uniqueSkillIds: Object.values(this.content.settings.subjectGauge.uniqueSkills),
-      hasCandidate: (query) => filterCandidates(this.bank, query).length > 0,
-    });
     return selectBattleQuestionQuery(
       this.state.ruleset.questions,
-      skillDriven,
+      () =>
+        questionQueryForSkill({
+          skill: sk,
+          grade: this.gs.learning.grade,
+          uniqueSkillIds: Object.values(this.content.settings.subjectGauge.uniqueSkills),
+          hasCandidate: (query) => filterCandidates(this.bank, query).length > 0,
+        }),
       this.opts.scriptedQuestions,
       this.scriptedQuestionIndex,
     );
