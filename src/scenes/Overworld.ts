@@ -814,11 +814,17 @@ export class OverworldScene extends Phaser.Scene {
     position?: FieldPosition,
   ): void {
     const intent = input === 'context-button' ? 'interact' : input;
+    const locked =
+      this.busy ||
+      this.inBattle ||
+      this.moving ||
+      this.fieldFlow.isRunning ||
+      (intent !== 'menu' && this.time.now < this.inputLockUntil);
     const [playerX, playerY] = this.playerTile();
     const player = position ?? { x: playerX, y: playerY };
     const interPrefecture = this.interPrefecture.at(this.idx(player.x, player.y));
     if (intent === 'interact' && interPrefecture) {
-      void this.interPrefecture.enter(interPrefecture);
+      if (!locked) void this.interPrefecture.enter(interPrefecture);
       return;
     }
     const [dx, dy] = DELTA[this.facing];
@@ -854,12 +860,7 @@ export class OverworldScene extends Phaser.Scene {
         isCounter: this.colLayer?.getTileAt(frontTile.x, frontTile.y)?.index === BLOCK_TILE,
       },
       flow: {
-        locked:
-          this.busy ||
-          this.inBattle ||
-          this.moving ||
-          this.fieldFlow.isRunning ||
-          (intent !== 'menu' && this.time.now < this.inputLockUntil),
+        locked,
         frame,
         lastHandledFrame: this.lastInteractionFrame,
       },
