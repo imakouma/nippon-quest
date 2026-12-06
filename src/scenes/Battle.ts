@@ -1724,7 +1724,7 @@ export class BattleScene extends Phaser.Scene {
     for (const levelUp of settled.monsterLevelUps) {
       const owned = settled.state.party.owned.find((monster) => monster.uid === levelUp.uid);
       const name = owned
-        ? (this.content.monsters.get(owned.monsterId)?.name ?? owned.monsterId)
+        ? owned.nickname || this.content.monsters.get(owned.monsterId)?.name || owned.monsterId
         : levelUp.uid;
       await say(t('battle.monsterLevelUp', { name, lv: levelUp.after }));
     }
