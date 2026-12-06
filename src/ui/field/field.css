@@ -222,7 +222,7 @@
   height: 30px;
   border: 2px solid #d8ab54;
   border-radius: 50%;
-  background: #fff9e7 0 0 / 120px 60px no-repeat;
+  background: #fff9e7;
   image-rendering: pixelated;
 }
 .nq-objective-text {
@@ -250,7 +250,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #fff0c6 0 0 / 144px 72px no-repeat;
+  background: #fff0c6;
   image-rendering: pixelated;
 }
 .nq-quest-arrow {

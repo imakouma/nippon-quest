@@ -6,7 +6,7 @@
  * ロジックは持たない（何を描くか・どこへ行けるかは Overworld が計算して渡す）。
  * 操作：↑↓ えらぶ / Z・Enter ワープ / X・Esc・M とじる。地図のしるしをタップしても選べる。
  */
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
 import { RubyLabel } from '../RubyLabel';
@@ -14,7 +14,7 @@ import { displayText } from '../ruby';
 import { playSfx } from '../sfx';
 import { useModalFocus } from '../useModalFocus';
 import { terrainDetailScale } from './areaMapTerrain';
-import { useTerrain, journalRegionLabels, placeJournalLabels } from './journalMapTerrain';
+import { useTerrain, journalRegionLabels, useJournalLabelLayout } from './journalMapTerrain';
 import { MarkIcon, areaMarkAccessibleLabel } from './areaMapMarkers';
 export { areaMarkAccessibleLabel } from './areaMapMarkers';
 import type { AreaMapView, PlaceOption } from './areaMapTypes';
@@ -88,35 +88,7 @@ export function AreaMapOverlay({
   const ref = useTerrain(map, detailScale, mode === 'goals');
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const regionLabels = journalRegionLabels(map);
-  const mapCanvasRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    if (mode !== 'goals' || !mapCanvasRef.current) return;
-    const elements = [...mapCanvasRef.current.querySelectorAll<HTMLElement>('.nq-journal-region-label')];
-    const place = () => {
-      const positions = placeJournalLabels(
-        elements.map((element, index) => ({
-          x: (regionLabels[index]!.x + 0.5) * cell,
-          y: (regionLabels[index]!.y + 0.5) * cell,
-          width: element.offsetWidth,
-          height: element.offsetHeight,
-        })),
-        mapWidth,
-        mapHeight,
-      );
-      elements.forEach((element, index) => {
-        element.style.left = `${positions[index]!.x}px`;
-        element.style.top = `${positions[index]!.y}px`;
-      });
-    };
-    place();
-    let active = true;
-    void document.fonts.ready.then(() => {
-      if (active) place();
-    });
-    return () => {
-      active = false;
-    };
-  });
+  const mapCanvasRef = useJournalLabelLayout(mode === 'goals', regionLabels, cell, mapWidth, mapHeight);
   const place = places[sel];
   const dialogRef = useRef<HTMLDivElement>(null);
   useModalFocus(dialogRef, '.nq-amap-list .nq-focus');
