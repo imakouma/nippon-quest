@@ -1,10 +1,11 @@
-import { bagContext, moveBagThing } from '../../src/core/progression/bag';
+import { bagContext, battleRosterUids, moveBagThing, toggleBagMonster } from '../../src/core/progression/bag';
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { createNewGame } from '../../src/core/state/newGame';
 import { motifStamp } from '../../src/core/progression/route';
 import { chooseStoryCompanion } from '../../src/core/progression/storyCompanion';
 import { barberRows, buildMenuView, itemStatText, menuTabs } from '../../src/scenes/overworld/menuEntries';
+import { menuParty } from '../../src/scenes/overworld/menuParty';
 import { shopItemLines } from '../../src/scenes/overworld/townMenuViews';
 import {
   clampBagVitals,
@@ -18,6 +19,8 @@ import { content } from './helpers';
 
 vi.mock('../../src/rendering/itemIcons', () => ({ itemIconUrl: () => 'item-icon' }));
 
+vi.mock('../../src/rendering/menuArt', () => ({ monsterMenuArtUrl: () => 'monster-icon' }));
+
 const game = () => chooseStoryCompanion(createNewGame({ name: 'ハル', grade: 3 }, 1_000), 'iwate-kagurabi');
 
 beforeAll(() => {
@@ -28,6 +31,21 @@ beforeAll(() => {
 });
 
 describe('フィールドメニューの表示モデル', () => {
+  it('HP欄はバッグ内の仲間を表示し、戦闘用編成には控えも残る', async () => {
+    const c = await content();
+    const active = game();
+    const uid = active.party.owned[0]!.uid;
+    const ctx = bagContext(active, c);
+    const members = (state: typeof active) => menuParty(state, c, () => 'hero').map(({ id }) => id);
+
+    expect(members(active)).toContain(uid);
+    const reserve = toggleBagMonster(active, uid, ctx).state;
+    expect(members(reserve)).not.toContain(uid);
+    expect(battleRosterUids(reserve)).toContain(uid);
+    const restored = toggleBagMonster(reserve, uid, ctx).state;
+    expect(members(restored)).toEqual(members(active));
+  });
+
   it('最大HPを上げる仲間を離した後は現在HPを新しい上限に合わせる', async () => {
     const c = await content();
     const adjacent = game();

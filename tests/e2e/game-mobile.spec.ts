@@ -787,6 +787,37 @@ test('開封済みの特産品箱から名産装備をタップで回収でき�
   expect(await reward()).toBe(1);
 });
 
+test('フィールドのHP欄は控えを含めない', async ({ page }) => {
+  const { width, height } = page.viewportSize()!;
+  await page.setViewportSize({ width: height, height: width });
+  await page.goto('/');
+  const state = createNewGame({ name: 'ハル', grade: 1 });
+  state.progress.counters['story.prologue'] = 1;
+  state.progress.counters['story.hero-identity'] = 1;
+  state.progress.position = { x: 41 * 16, y: 87 * 16 };
+  state.party.owned.push({ uid: 'partner', monsterId: 'aomori-nebutan', level: 1, levelCap: 10, xp: 0 });
+  state.party.team = ['partner'];
+  state.party.bagPlacements['mon:partner'] = { x: 3, y: 0, rotated: false };
+  state.party.owned.push({
+    uid: 'reserve',
+    monsterId: 'aomori-nebutan',
+    nickname: 'おるすばん',
+    level: 1,
+    levelCap: 10,
+    xp: 0,
+  });
+  state.party.reserve = ['reserve'];
+  await seedFirstSaveSlot(page, state);
+  await page.getByRole('menuitem', { name: /つづきから/ }).tap();
+  await page.getByRole('button', { name: /スロット 1/ }).tap();
+  await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
+  const hp = page.getByRole('list', { name: 'てもちの HP' });
+  await expect(hp.getByRole('meter', { name: 'ハル HP' })).toBeVisible();
+  await expect(hp.getByRole('meter', { name: 'ネブタン HP' })).toBeVisible();
+  await expect(hp.getByRole('meter', { name: 'おるすばん HP' })).toHaveCount(0);
+  expect(await page.evaluate(() => window.__nq.registry.get('game').party.reserve)).toEqual(['reserve']);
+});
+
 test('スマホのフィールドでメニューをタップして開ける', async ({ page, browserName }, testInfo) => {
   test.setTimeout(120_000);
   const size = page.viewportSize()!;
