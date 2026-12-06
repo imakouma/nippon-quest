@@ -118,7 +118,7 @@ export function NewGameSetup({
   }, [onCancel]);
 
   const choose = (part: LookPart, value: number) =>
-    setAppearance((current) => ({ ...current, [part]: value }));
+    setAppearance((current) => ((current[part] ?? 0) === value ? current : { ...current, [part]: value }));
 
   const submit = (event: Event) => {
     event.preventDefault();
