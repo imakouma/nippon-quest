@@ -10,6 +10,7 @@ import {
   parseRegionPartition,
   regionMiniMapView,
   visitedAreaIds,
+  worldMapArea,
   worldMapRegionViews,
   type MapBase,
 } from '../../src/scenes/overworld/mapModels';
@@ -110,6 +111,31 @@ describe('地図表示モデル', () => {
     });
     expect(base?.tiles).toEqual([1, 3, 3]);
     expect(base?.land).toEqual([0, 0, 0, 0]);
+  });
+
+  it('県のスタンプを調べるとき同じ全国地図の県一覧を再走査しない', () => {
+    const data = JSON.parse(
+      readFileSync(new URL('../../public/worldmap.json', import.meta.url), 'utf8'),
+    ) as WorldMapData;
+    let listsRead = 0;
+    const world = {
+      regions: data.regions.map((region) => ({
+        ...region,
+        get areas() {
+          listsRead++;
+          return region.areas;
+        },
+      })),
+    };
+    const aomori = worldMapArea(world, 'aomori')!;
+    expect(aomori.stamps.length).toBeGreaterThan(0);
+    expect(listsRead).toBe(data.regions.length);
+    expect(worldMapArea(world, 'iwate')?.stamps.length).toBeGreaterThan(0);
+    expect(worldMapArea(world, 'missing')).toBeUndefined();
+    expect(listsRead).toBe(data.regions.length);
+
+    const changed = { regions: [{ ...data.regions[0]!, areas: [{ ...aomori, stamps: [] }, aomori] }] };
+    expect(worldMapArea(changed, 'aomori')?.stamps).toEqual([]);
   });
 
   it('地方ミニマップに現在県の詳細地形と主人公位置を重ねる', () => {

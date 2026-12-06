@@ -161,6 +161,7 @@ import {
   parseRegionPartition,
   regionMiniMapView,
   visitedAreaIds,
+  worldMapArea,
   worldMapRegionViews,
   type MapPlace,
   type TiledMapSource,
@@ -1526,14 +1527,14 @@ export class OverworldScene extends Phaser.Scene {
     const have = this.gs()?.dex.motifs ?? [];
     const area = this.currentArea();
     const data = this.cache.json.get(WORLD_MAP_KEY) as WorldMapData | undefined;
-    const entry = area ? data?.regions.flatMap((r) => r.areas).find((a) => a.id === area.id) : undefined;
+    const entry = area ? worldMapArea(data, area.id) : undefined;
     const all = area && entry ? entry.stamps.map((m) => motifStamp(area.id, m)) : this.stampIds;
     return { n: all.filter((s) => have.includes(s)).length, total: all.length };
   }
   /** その県の 名所スタンプ（★）の motif id ぜんぶ（にほんちずと 同じ） */
   private stampsOf(areaId: string): readonly string[] {
     const data = this.cache.json.get(WORLD_MAP_KEY) as WorldMapData | undefined;
-    return data?.regions.flatMap((r) => r.areas).find((a) => a.id === areaId)?.stamps ?? [];
+    return worldMapArea(data, areaId)?.stamps ?? [];
   }
   /** 県の ★ が ぜんぶ そろったら めいさんひんの そうびを わたす（カットイン → ひとこと） */
   private async checkMeisan(): Promise<void> {
