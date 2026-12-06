@@ -9,7 +9,14 @@ export type PersistGame = (slot: SlotId, state: GameState) => Promise<void>;
  */
 export class AutosaveCoordinator {
   private pending = new Map<SlotId, GameState>();
+  private failed = new Map<SlotId, GameState>();
   private waiters = new Map<SlotId, Array<{ resolve: () => void; reject: (error: unknown) => void }>>();
+  /** 後続の要求がある場合は、その保存に任せ、以前の内容を復元しない。 */
+  retryFailed(slot: SlotId): Promise<void> {
+    const state = this.failed.get(slot);
+    return state ? this.request(slot, state) : Promise.resolve();
+  }
+
   private scheduled = new Set<SlotId>();
   private running = new Set<SlotId>();
 
@@ -17,6 +24,7 @@ export class AutosaveCoordinator {
 
   request(slot: SlotId, state: GameState): Promise<void> {
     this.pending.set(slot, structuredClone(state));
+    this.failed.delete(slot);
     const result = new Promise<void>((resolve, reject) => {
       const list = this.waiters.get(slot) ?? [];
       list.push({ resolve, reject });
@@ -47,6 +55,7 @@ export class AutosaveCoordinator {
       await this.persist(slot, state);
       for (const waiter of waiters) waiter.resolve();
     } catch (error) {
+      if (!this.pending.has(slot)) this.failed.set(slot, state);
       for (const waiter of waiters) waiter.reject(error);
     } finally {
       this.running.delete(slot);
