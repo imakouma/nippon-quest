@@ -376,13 +376,13 @@ export class BattleScene extends Phaser.Scene {
           ? ground
           : 'field';
     const bgKey = `bt.bg.${kind}`;
-    addImage(this.textures, bgKey, backdropArt(kind));
+    addImage(this.textures, bgKey, () => backdropArt(kind));
     this.add.image(0, 0, bgKey).setOrigin(0).setScale(S).setDepth(0);
     this.clouds = createBattleClouds(this, kind);
     this.winds = createBattleWinds(this, kind);
-    for (const p of ['px', 'star', 'heart'] as const) addImage(this.textures, `bt.fx.${p}`, particleArt(p));
-    addSheet(this.textures, 'bt.fx.slash', slashSheet(), 32, 32);
-
+    for (const p of ['px', 'star', 'heart'] as const)
+      addImage(this.textures, `bt.fx.${p}`, () => particleArt(p));
+    addSheet(this.textures, 'bt.fx.slash', slashSheet, 32, 32);
     const def = this.enemyDef;
     this.enemySize = monsterStageSize(def, this.content, isBoss);
     const bodySize = resolveCharacterBodySize(def.id);
