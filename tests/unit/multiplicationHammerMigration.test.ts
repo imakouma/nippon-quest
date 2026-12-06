@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createNewGame } from '../../src/core/state/newGame';
 import { migrate } from '../../src/core/state/migrations';
 import {
@@ -90,6 +90,27 @@ describe('かけざんハンマーの統合', () => {
     expect(unitSkillLevelCap([])).toBe(1);
     expect(unitTraining([], new Map(), true, 4).level).toBe(1);
     expect(unitSkillLevelCap([['u'], [], ['v']])).toBe(2);
+  });
+  it('累積要件を判定しても取得済みの単元を再検索しない', () => {
+    const complete = { unit: 'u', total: 1, left: 0 };
+    const incomplete = { unit: 'v', total: 1, left: 1 };
+    const units = new Map([
+      ['u', complete],
+      ['v', incomplete],
+    ]);
+    const get = vi.spyOn(units, 'get');
+    const stages = [['u'], ['v']];
+    expect(unitTraining(stages, units, true, 1)).toMatchObject({
+      level: 2,
+      nextLevel: 3,
+      levelNeeds: [complete, incomplete],
+    });
+    expect(get).toHaveBeenCalledTimes(2);
+    expect(unitTraining(stages, units, true, 1, 'next-stage')).toMatchObject({
+      level: 2,
+      nextLevel: 3,
+      levelNeeds: [incomplete],
+    });
   });
   it.each([
     [1, 2, 140],
