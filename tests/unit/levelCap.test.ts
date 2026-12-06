@@ -34,6 +34,14 @@ describe('レベル上限の解放判定', () => {
     });
   });
 
+  it('主人公の旧セーブの上限が95なら、最初の解放はLv100で止まる', () => {
+    expect(previewLevelCapUnlock({ kind: 'hero', level: 95, levelCap: 95 }, enough, rules)).toEqual({
+      ok: true,
+      nextCap: 100,
+      cost: enough,
+    });
+  });
+
   it('主人公だけLv100以降は5ずつLv200まで上げる', () => {
     expect(previewLevelCapUnlock({ kind: 'hero', level: 100, levelCap: 100 }, enough, rules)).toMatchObject({
       ok: true,
