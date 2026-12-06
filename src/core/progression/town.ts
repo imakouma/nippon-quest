@@ -243,8 +243,10 @@ function conditionCount(gs: GameState, m: Mission, base: number): { have: number
       return { have: Math.max(0, (c[`${kind}:${target}`] ?? 0) - base), need };
     case 'collect':
       return { have: gs.inventory[target] ?? 0, need };
-    case 'recruit':
-      return { have: gs.party.owned.some((o) => o.monsterId === target) ? 1 : 0, need };
+    case 'recruit': {
+      const recruited = (c[`recruit:${target}`] ?? 0) > 0;
+      return { have: recruited || gs.party.owned.some((o) => o.monsterId === target) ? 1 : 0, need };
+    }
     case 'event':
       return { have: gs.progress.eventsDone.includes(target) ? 1 : 0, need };
     default:
