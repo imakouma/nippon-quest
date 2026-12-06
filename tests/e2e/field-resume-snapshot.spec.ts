@@ -80,6 +80,7 @@ test('歩行位置・向き・歩き回る町人の位置/向き/表示を保存
       idx(x: number, y: number): number;
       isBlocked(x: number, y: number): boolean;
       checkpointField(): void;
+      fieldResume: { objects: { definition: { persistState: boolean }; read(): unknown }[] };
     };
     const npc = [...field.npcs.values()].find((candidate) => candidate.persistState);
     if (!npc) throw new Error('persistState: true の NPC was not registered');
@@ -102,9 +103,35 @@ test('歩行位置・向き・歩き回る町人の位置/向き/表示を保存
       .setVisible(false);
     npc.shadow.setPosition(target[0] * 16 + 8, target[1] * 16 + 14).setVisible(false);
     field.face('right');
-    field.checkpointField();
-    return { name: npc.key, tileX: target[0], tileY: target[1] };
+    const objects = field.fieldResume.objects;
+    let reads = 0;
+    const restore = objects.map((object) => {
+      const original = object.read;
+      object.read = () => {
+        reads += 1;
+        return original.call(object);
+      };
+      return () => {
+        object.read = original;
+      };
+    });
+    try {
+      field.checkpointField();
+    } finally {
+      restore.forEach((reset) => reset());
+    }
+    return {
+      name: npc.key,
+      tileX: target[0],
+      tileY: target[1],
+      reads,
+      totalObjects: objects.length,
+      persistentObjects: objects.filter(({ definition }) => definition.persistState).length,
+    };
   });
+
+  expect(expected.totalObjects).toBeGreaterThan(expected.persistentObjects);
+  expect(expected.reads).toBe(expected.persistentObjects);
 
   await expect
     .poll(async () => savedProgress(page), { timeout: 10_000 })
