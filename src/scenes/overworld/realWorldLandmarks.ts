@@ -8,7 +8,11 @@ import iwateData from '../../../assets/field-objects/iwate/landmarks.json?url';
 import miyagiImage from '../../../assets/field-objects/miyagi/landmarks.png?url';
 import miyagiData from '../../../assets/field-objects/miyagi/landmarks.json?url';
 
+import akitaImage from '../../../assets/field-objects/akita/landmarks.png?url';
+import akitaData from '../../../assets/field-objects/akita/landmarks.json?url';
+
 const atlases = new Map([
+  ['akita-field', { key: 'field.landmarks.akita', image: akitaImage, data: akitaData }],
   ['aomori-field', { key: 'field.landmarks.aomori', image: aomoriImage, data: aomoriData }],
   ['iwate-field', { key: 'field.landmarks.iwate', image: iwateImage, data: iwateData }],
   ['miyagi-field', { key: 'field.landmarks.miyagi', image: miyagiImage, data: miyagiData }],

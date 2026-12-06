@@ -1,13 +1,13 @@
 {
   "source": "assets/",
-  "fileCount": 3202,
-  "totalBytes": 224193524,
+  "fileCount": 3204,
+  "totalBytes": 224253881,
   "categories": {
     "audio": { "fileCount": 25, "extensions": ["json", "md", "mp3"], "subdirectories": ["bgm", "se"] },
     "field-objects": {
-      "fileCount": 6,
+      "fileCount": 8,
       "extensions": ["json", "png"],
-      "subdirectories": ["aomori", "iwate", "miyagi"]
+      "subdirectories": ["akita", "aomori", "iwate", "miyagi"]
     },
     "palette": { "fileCount": 2, "extensions": ["gpl", "hex"], "subdirectories": [] },
     "questions": {
@@ -50,6 +50,8 @@
     "audio/se/step-sand.mp3",
     "audio/se/step-stone.mp3",
     "audio/se/step-water.mp3",
+    "field-objects/akita/landmarks.json",
+    "field-objects/akita/landmarks.png",
     "field-objects/aomori/landmarks.json",
     "field-objects/aomori/landmarks.png",
     "field-objects/iwate/landmarks.json",

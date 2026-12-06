@@ -9,6 +9,7 @@ export default defineConfig({
     'game-mobile.spec.ts',
     'iwate-landmarks.spec.ts',
     'miyagi-landmarks.spec.ts',
+    'akita-landmarks.spec.ts',
     'abacus-trial.mobile.ts',
     'learning-entry.mobile.ts',
   ],
