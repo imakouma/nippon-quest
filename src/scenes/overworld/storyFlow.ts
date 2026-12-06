@@ -17,7 +17,9 @@ import {
   shouldShowBattleTutorial,
 } from '../../core/progression/battleTutorial';
 import {
+  completeMusubiDamaOnboarding,
   guideMusubiDamaPurchase,
+  hasPendingMusubiDamaInstructions,
   shouldGuideMusubiDamaPurchase,
 } from '../../core/progression/musubiDamaOnboarding';
 import { UNNAMED_HERO } from '../../core/state/newGame';
@@ -45,6 +47,7 @@ import {
   iwateArrivalLines,
   kantoChapterArrivalLines,
   prologueLines,
+  musubiDamaPurchaseLines,
   musubiDamaShopGuideLines,
   tohokuTownArrivalLines,
   type StoryTownArea,
@@ -468,4 +471,18 @@ export async function runCompanionRite(options: CompanionRiteOptions): Promise<v
       ? [{ text: t('field.aomoriRoute.joined', { name }), illustration: aomoriPlazaPartnerArt(monsterId) }]
       : companionJoinedLines(monsterId, name),
   );
+}
+
+export async function runPendingMusubiDamaInstructions(
+  getGame: () => GameState | undefined,
+  setGame: (game: GameState) => void,
+  talk: (lines: DialogueLine[]) => Promise<void>,
+): Promise<void> {
+  const game = getGame();
+  if (!game || !hasPendingMusubiDamaInstructions(game)) return;
+  await talk(musubiDamaPurchaseLines());
+  const current = getGame();
+  if (current && hasPendingMusubiDamaInstructions(current)) {
+    setGame(completeMusubiDamaOnboarding(current));
+  }
 }
