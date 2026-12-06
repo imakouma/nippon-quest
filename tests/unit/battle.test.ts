@@ -1145,8 +1145,12 @@ describe('装備とセットボーナス', () => {
       skills: [],
       equipment: {},
     };
-    const bare = makeHero(spec, c.items, c.sets);
-    const armed = makeHero({ ...spec, equipment: { chest: 'aomori-ringo-no-yoroi' } }, c.items, c.sets);
+    const sets = new Map(c.sets);
+    const setScan = vi.spyOn(sets, 'values');
+    const bare = makeHero(spec, c.items, sets);
+    expect(setScan).not.toHaveBeenCalled();
+    const armed = makeHero({ ...spec, equipment: { chest: 'aomori-ringo-no-yoroi' } }, c.items, sets);
+    expect(setScan).toHaveBeenCalledTimes(1);
     expect(armed.stats.scienceDef).toBeGreaterThan(bare.stats.scienceDef);
   });
 
