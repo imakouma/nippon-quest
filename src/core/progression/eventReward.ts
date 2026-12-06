@@ -61,10 +61,13 @@ export type RewardLine =
   | { kind: 'skill' | 'recipe' | 'title'; id: string }
   | { kind: 'monster' };
 
+type EventCompletion = { eventId?: string; stamp?: string; flag?: string };
+
 export function applyReward(
   prev: GameState,
   r: Reward,
   now = Date.now(),
+  completion?: EventCompletion,
 ): { state: GameState; lines: RewardLine[] } {
   const gs = structuredClone(prev);
   const lines: RewardLine[] = [];
@@ -107,6 +110,7 @@ export function applyReward(
     gs.progress.titles.push(r.title);
     lines.push({ kind: 'title', id: r.title });
   }
+  if (completion) recordCompletion(gs, completion);
   gs.updatedAt = now;
   return { state: gs, lines };
 }
@@ -117,21 +121,21 @@ export function applyReward(
  *  - stamp:   名所スタンプ（dex.motifs）
  *  - flag:    中ボス撃破などのしるし（progress.eventsDone）
  */
-export function markDone(
-  prev: GameState,
-  o: { eventId?: string; stamp?: string; flag?: string },
-  now = Date.now(),
-): GameState {
+export function markDone(prev: GameState, o: EventCompletion, now = Date.now()): GameState {
   const changed =
     [o.eventId, o.flag].some((id) => id && !prev.progress.eventsDone.includes(id)) ||
     Boolean(o.stamp && !prev.dex.motifs.includes(o.stamp));
   if (!changed) return prev;
   const gs = structuredClone(prev);
+  recordCompletion(gs, o);
+  gs.updatedAt = now;
+  return gs;
+}
+
+function recordCompletion(gs: GameState, o: EventCompletion): void {
   for (const id of [o.eventId, o.flag])
     if (id && !gs.progress.eventsDone.includes(id)) gs.progress.eventsDone.push(id);
   if (o.stamp && !gs.dex.motifs.includes(o.stamp)) gs.dex.motifs.push(o.stamp);
-  gs.updatedAt = now;
-  return gs;
 }
 
 /** 県ボスを倒した：「県のしるし」（progress.areaSigns）を もらい、ボスを倒した しるし（eventsDone）を つける */
