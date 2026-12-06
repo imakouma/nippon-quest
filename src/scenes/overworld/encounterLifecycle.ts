@@ -263,12 +263,12 @@ class DefaultEncounterLifecycle implements EncounterLifecycle {
 
   async resumeResult(context: EncounterContext, result: EncounterResult): Promise<boolean> {
     if (this.current) return false;
-    let resumed = false;
-    await this.ports.flow.run(`encounter-result-${context.source.type}`, async (flow) => {
-      resumed = true;
+    const resumed = await this.ports.flow.run(`encounter-result-${context.source.type}`, async (flow) => {
       await this.ports.applyResult(context, result, encounterResultPolicy(context.source, result), flow);
+      flow.throwIfCancelled();
+      return true;
     });
-    return resumed;
+    return resumed === true;
   }
 
   cancel(): void {
