@@ -24,6 +24,7 @@ interface GuidanceInput {
   active: boolean | undefined;
   kind: MapKind;
   region: string | null;
+  /** タイル番号をキーにした地域ボス。 */
   bosses: ReadonlyMap<number, { regionId: string; boss: { tile: number } }>;
   gates: ReadonlyMap<number, { tile: number; between: [string, string] }>;
   blocked: ReadonlySet<number>;
@@ -58,7 +59,7 @@ export function resolveQuestGuidance(input: GuidanceInput): {
       const x = Number(boss[1]),
         y = Number(boss[2]);
       const wanted = y * input.width + x;
-      const found = [...input.bosses.values()].find((candidate) => candidate.boss.tile === wanted);
+      const found = input.bosses.get(wanted);
       const midBoss = input.midBoss?.tile === wanted;
       const defeated = tracked.regionId
         ? regionBossDefeated(game.progress, area.id, tracked.regionId)
