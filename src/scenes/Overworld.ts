@@ -198,6 +198,7 @@ import { FieldInputController } from './overworld/fieldInput';
 import { attachFieldCamera, type FieldCameraController } from './overworld/fieldCameraController';
 import { FieldContextActions } from './overworld/fieldContextActions';
 import { createMapLayers } from './overworld/mapLayers';
+import { addRealWorldLandmarks, preloadRealWorldLandmarks } from './overworld/realWorldLandmarks';
 import { queueFieldMaps, WORLD_MAP_KEY } from './overworld/startupMaps';
 import { addTransitionMarker } from './overworld/transitionMarker';
 import { buildStructureArt, structureKey, type StructureKind } from '../rendering/overworld/structureArt';
@@ -403,6 +404,7 @@ export class OverworldScene extends Phaser.Scene {
     preloadAomoriRescueVisuals(this, this.content(), this.mapKey);
     if (this.kind() === 'field') preloadRegionBossVisuals(this, this.content(), this.areaId(), game);
     queueFieldMaps(this, this.mapKey, this.baseKey());
+    preloadRealWorldLandmarks(this, this.mapKey);
   }
 
   create(): void {
@@ -455,6 +457,7 @@ export class OverworldScene extends Phaser.Scene {
 
     const objects = this.map.getObjectLayer('objects');
     this.setupObjects(objects);
+    addRealWorldLandmarks(this, this.map);
     this.fieldResume.restorePhaser({
       mapKey: this.mapKey,
       map: this.map,

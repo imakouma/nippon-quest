@@ -1,9 +1,10 @@
 {
   "source": "assets/",
-  "fileCount": 3130,
-  "totalBytes": 214277862,
+  "fileCount": 3132,
+  "totalBytes": 214322905,
   "categories": {
     "audio": { "fileCount": 25, "extensions": ["json", "md", "mp3"], "subdirectories": ["bgm", "se"] },
+    "field-objects": { "fileCount": 2, "extensions": ["json", "png"], "subdirectories": ["aomori"] },
     "palette": { "fileCount": 2, "extensions": ["gpl", "hex"], "subdirectories": [] },
     "questions": {
       "fileCount": 2528,
@@ -45,6 +46,8 @@
     "audio/se/step-sand.mp3",
     "audio/se/step-stone.mp3",
     "audio/se/step-water.mp3",
+    "field-objects/aomori/landmarks.json",
+    "field-objects/aomori/landmarks.png",
     "palette/nq48.gpl",
     "palette/nq48.hex",
     "questions/eigo/apple.png",
