@@ -8,7 +8,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { content } from './helpers';
 import { createNewGame } from '../../src/core/state/newGame';
 import { chooseStoryCompanion } from '../../src/core/progression/storyCompanion';
@@ -165,19 +165,27 @@ describe('Battle question ruleset', () => {
     { subject: 'rika' as const, gradeRange: [2, 2] as [2, 2], tags: ['tutorial:second'] },
   ];
 
-  it('skill-driven は従来 query、scripted は明示 query を順に使う', () => {
-    expect(selectBattleQuestionQuery(NORMAL_BATTLE_RULESET.questions, skillDriven, scripted, 1)).toBe(
-      skillDriven,
-    );
-    expect(selectBattleQuestionQuery(TUTORIAL_BATTLE_RULESET.questions, skillDriven, scripted, 1)).toBe(
+  it('通常戦だけ技の問い合わせを作り、台本戦は指定順で巡回する', () => {
+    const skillQuery = vi.fn(() => skillDriven);
+    expect(selectBattleQuestionQuery(TUTORIAL_BATTLE_RULESET.questions, skillQuery, scripted, 1)).toBe(
       scripted[1],
     );
+    expect(selectBattleQuestionQuery(TUTORIAL_BATTLE_RULESET.questions, skillQuery, scripted, 2)).toBe(
+      scripted[0],
+    );
+    expect(skillQuery).not.toHaveBeenCalled();
+    expect(selectBattleQuestionQuery(NORMAL_BATTLE_RULESET.questions, skillQuery, scripted, 1)).toBe(
+      skillDriven,
+    );
+    expect(skillQuery).toHaveBeenCalledTimes(1);
   });
 
   it('scripted query が無い状態を skill-driven へ黙って fallback しない', () => {
-    expect(() => selectBattleQuestionQuery(TUTORIAL_BATTLE_RULESET.questions, skillDriven, [], 0)).toThrow(
+    const skillQuery = vi.fn(() => skillDriven);
+    expect(() => selectBattleQuestionQuery(TUTORIAL_BATTLE_RULESET.questions, skillQuery, [], 0)).toThrow(
       /scripted question/i,
     );
+    expect(skillQuery).not.toHaveBeenCalled();
   });
 });
 

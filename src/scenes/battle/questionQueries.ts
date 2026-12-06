@@ -21,11 +21,11 @@ export function battleQuestionStatus(
 /** ruleset に従い、従来の skill query または明示された scripted query を選ぶ。 */
 export function selectBattleQuestionQuery(
   rule: QuestionRule,
-  skillDriven: QuestionQuery,
+  skillDriven: () => QuestionQuery,
   scripted: readonly QuestionQuery[] | undefined,
   index: number,
 ): QuestionQuery {
-  if (rule.mode === 'skill-driven') return skillDriven;
+  if (rule.mode === 'skill-driven') return skillDriven();
   if (!scripted?.length) throw new Error('scripted question query is required for this battle ruleset');
   return scripted[index % scripted.length]!;
 }
