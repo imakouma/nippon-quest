@@ -91,6 +91,25 @@ describe('宿屋の復習キュー', () => {
     expect(buildReviewQueue(reviewed, availableBank, 3)).toEqual([other]);
   });
 
+  it('誤答で3枠が埋まる場合だけ期限候補の計算を省く', () => {
+    const game = createNewGame({ name: 'テスト', grade: 1 });
+    const ids = [...knownIds].slice(0, 3);
+    let reads = 0;
+    game.learning.conceptStates = new Proxy(game.learning.conceptStates, {
+      get(target, key, receiver) {
+        reads += 1;
+        return Reflect.get(target, key, receiver);
+      },
+    });
+    game.learning.mistakes = [ids[0]!, ids[0]!, ...ids.slice(1)];
+    expect(buildReviewQueue(game, bank, 2)).toEqual(ids);
+    expect(reads).toBe(0);
+
+    game.learning.mistakes = ids.slice(0, 2);
+    expect(buildReviewQueue(game, bank, 2)).toEqual(ids.slice(0, 2));
+    expect(reads).toBeGreaterThan(0);
+  });
+
   it('問題バンクに無い候補を出さない', () => {
     const game = createNewGame({ name: 'テスト', grade: 1 });
     game.learning.mistakes = ['missing'];

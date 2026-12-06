@@ -45,9 +45,18 @@ export function buildReviewQueue(gs: GameState, bank: QuestionBank | undefined, 
         [...mistakes, sourceLink.questionId],
       )?.questionId
     : undefined;
-  const due = dueReviewQuestions(curriculumGraph, gs.learning.conceptStates, now, mistakes).map(
-    ({ questionId }) => questionId,
-  );
-  const ordered = [mistakes[0], diagnostic, ...mistakes.slice(1), ...due];
-  return [...new Set(ordered.filter((id): id is string => Boolean(id && bank.get(id))))].slice(0, 3);
+  const ordered = [mistakes[0], diagnostic, ...mistakes.slice(1)];
+  const queue = new Set(ordered.filter((id): id is string => Boolean(id && bank.get(id))));
+  if (queue.size >= 3) return [...queue].slice(0, 3);
+
+  for (const { questionId } of dueReviewQuestions(
+    curriculumGraph,
+    gs.learning.conceptStates,
+    now,
+    mistakes,
+  )) {
+    if (bank.get(questionId)) queue.add(questionId);
+    if (queue.size === 3) break;
+  }
+  return [...queue];
 }
