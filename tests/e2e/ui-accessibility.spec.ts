@@ -222,10 +222,16 @@ test('メニューと保護者画面はモーダルとしてフォーカスを�
   const parent = page.getByRole('dialog', { name: /ほごしゃ/ });
   await expect(parent).toBeVisible();
   await expect(parent).toHaveAttribute('aria-modal', 'true');
-  await expect(page.getByLabel('こたえ')).toBeFocused();
+  const pin = parent.getByLabel('あんしょうばんごう');
+  await expect(pin).toBeFocused();
+  await expect(pin).toHaveAttribute('type', 'password');
   await page.screenshot({ path: '/tmp/nihonquest-parent-960x540.png' });
 
-  await page.getByLabel('こたえ').fill('12');
+  await pin.fill('12');
+  await parent.getByRole('button', { name: 'ひらく' }).click();
+  await expect(parent.getByRole('alert')).toHaveText('あんしょうばんごうが ちがいます');
+  await expect(parent.locator('.nq-parent-content')).toHaveCount(0);
+  await pin.fill('１２３４５６');
   await parent.getByRole('button', { name: 'ひらく' }).click();
   await expect(parent.locator('.nq-parent-content')).toBeVisible();
   await expect(parent.getByRole('combobox', { name: /しゅつだい.*学年/ })).toBeFocused();
