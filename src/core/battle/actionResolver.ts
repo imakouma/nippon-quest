@@ -337,19 +337,18 @@ export function resolveCompanionAction(
 ): void {
   const monster = state.ally.monsters.find((candidate) => candidate.id === companionId);
   if (!monster || monster.hp <= 0) return;
-  const skill = monster.skills
-    .map((id) => def.skills.get(id))
-    .filter(
-      (candidate): candidate is Skill =>
-        !!candidate &&
-        candidate.effect === 'damage' &&
-        candidate.costGauge === 0 &&
-        remainingSkillMp(monster.skillMp, candidate.id) > 0,
-    )
-    .reduce<Skill | null>(
-      (best, candidate) => (!best || candidate.power > best.power ? candidate : best),
-      null,
-    );
+  let skill: Skill | null = null;
+  for (const id of monster.skills) {
+    const candidate = def.skills.get(id);
+    if (
+      candidate?.effect === 'damage' &&
+      candidate.costGauge === 0 &&
+      remainingSkillMp(monster.skillMp, candidate.id) > 0 &&
+      (!skill || candidate.power > skill.power)
+    ) {
+      skill = candidate;
+    }
+  }
   if (skill) consumeSkillMp((monster.skillMp ??= {}), skill.id);
   events.push({
     t: 'act',
