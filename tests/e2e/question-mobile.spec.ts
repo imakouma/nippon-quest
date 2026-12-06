@@ -250,8 +250,9 @@ for (const [hash, x, y] of [
     await expect(map).toBeVisible();
     await map.locator('img').evaluate((img: HTMLImageElement) => img.decode());
     await expect.poll(() => page.locator('.pg-stage').evaluate(inspectQuestion)).toEqual([]);
-    const box = (await map.boundingBox())!;
-    await map.tap({ position: { x: (box.width * x) / 100, y: (box.height * y) / 100 } });
+    await map.scrollIntoViewIfNeeded();
+    const box = (await map.locator('.nq-map-marker-area').boundingBox())!;
+    await page.touchscreen.tap(box.x + (box.width * x) / 100, box.y + (box.height * y) / 100);
     await expect(page.getByRole('region', { name: 'テスト結果' }).locator('dd').first()).toHaveText('100%');
   });
 }

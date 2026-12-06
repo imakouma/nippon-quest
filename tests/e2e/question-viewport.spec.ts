@@ -86,7 +86,14 @@ test('縮小後も地図のクリック位置を正しく採点する', async ({
   const map = page.locator('.nq-map-tap');
   await expect(map).toBeVisible();
   await map.scrollIntoViewIfNeeded();
-  const box = (await map.boundingBox())!;
+  await page.addStyleTag({ content: '.nq-map-tap { flex: none; width: 260px; height: 100px; }' });
+  await map.locator('img').evaluate((img: HTMLImageElement) => img.decode());
+  const frame = (await map.boundingBox())!;
+  const picture = map.locator('.nq-map-marker-area');
+  await expect.poll(async () => (await picture.boundingBox())!.x).toBeGreaterThan(frame.x + 10);
+  const box = (await picture.boundingBox())!;
+  await page.mouse.click((frame.x + box.x) / 2, box.y + box.height / 2);
+  await expect(map).toBeEnabled();
   await page.mouse.click(box.x + box.width * 0.45, box.y + box.height * 0.7);
   await expect(page.getByRole('region', { name: 'テスト結果' }).locator('dd').first()).toHaveText('100%');
 });

@@ -232,10 +232,13 @@ test('旧版の地図問題：正しい地点をクリックして採点でき�
   await page.goto('/playground.html?q=legacy.shakai.g3.cur-1403-01.6d0e031ce36a');
   const map = page.locator('.nq-map-tap');
   await expect(map).toBeVisible({ timeout: 20_000 });
+  await map.scrollIntoViewIfNeeded();
   const box = await map.boundingBox();
   expect(box).not.toBeNull();
   expect(box!.height).toBeGreaterThanOrEqual(48);
-  await map.click({ position: { x: box!.width * 0.45, y: box!.height * 0.7 } });
+  await map.locator('img').evaluate((img: HTMLImageElement) => img.decode());
+  const picture = (await map.locator('.nq-map-marker-area').boundingBox())!;
+  await page.mouse.click(picture.x + picture.width * 0.45, picture.y + picture.height * 0.7);
   await expectScore(page, '100%');
 });
 
