@@ -198,21 +198,24 @@ export function aomoriNickname(
   root: HTMLElement,
   name: string | undefined,
   illustration: string,
+  refreshHud: () => void,
 ): Promise<string> {
   name ??= t('field.aomoriRoute.newAlly');
-  return new Promise((resolve) =>
+  return new Promise((resolve) => {
     render(
       h(StoryNamePrompt, {
         companion: name,
         illustration,
         onDecide: (nickname) => {
           render(null, root);
+          refreshHud();
           resolve(nickname);
         },
       }),
       root,
-    ),
-  );
+    );
+    refreshHud();
+  });
 }
 
 export async function applyAomoriEncounter(

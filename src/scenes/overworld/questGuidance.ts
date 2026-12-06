@@ -1,3 +1,4 @@
+import type Phaser from 'phaser';
 import {
   aomoriIzumikoPhase,
   aomoriKodamaruPhase,
@@ -39,6 +40,21 @@ interface GuidanceInput {
   aomoriMusubiGrass?: number;
   aomoriOrchard?: number;
   tracked?: { areaId: string; id: string; regionId?: string } | null;
+}
+
+/** Guide destinations use the same authored Tiled points as the field. */
+export function aomoriGuidePoints(mapKey: string, map: Phaser.Tilemaps.Tilemap) {
+  if (mapKey !== 'aomori-field') return {};
+  const objects = map.getObjectLayer('objects')?.objects;
+  const tileFor = (name: string) => {
+    const point = objects?.find((object) => object.name === name);
+    if (point?.x === undefined || point.y === undefined) return;
+    return Math.floor(point.y / map.tileHeight) * map.width + Math.floor(point.x / map.tileWidth);
+  };
+  return {
+    aomoriMusubiGrass: tileFor('guide.aomori.musubi-grass'),
+    aomoriOrchard: tileFor('story.hirosaki.9'),
+  };
 }
 
 /** 実在する入口と進行状態だけを使い、HUD向けの目的と方向を選ぶ。 */
