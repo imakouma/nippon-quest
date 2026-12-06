@@ -135,37 +135,46 @@ function cellsAt(pos: BagPos, size: BagSize): string[] {
   ).flat();
 }
 
-export function canPlace(gs: GameState, key: string, pos: BagPos, ctx: BagContext): boolean {
-  if (!Number.isSafeInteger(pos.x) || !Number.isSafeInteger(pos.y)) return false;
+function placeableSize(gs: GameState, key: string, ctx: BagContext): BagSize | null {
   const size = thingSize(gs, key, ctx);
-  if (!size) return false;
+  if (!size) return null;
   if (key.startsWith('eq:')) {
     const kind = key.slice(3) as (typeof EQUIP_SLOTS)[number];
     const starter = gs.player.equipment[kind] === STARTER_EQUIPMENT_ID;
-    if ((!equipmentUnlocked(gs) && !starter) || !EQUIP_SLOTS.includes(kind)) return false;
+    if (!equipmentUnlocked(gs) && !starter) return null;
   }
-  const mine = cellsAt(pos, size);
-  if (
-    mine.some((c) => {
-      const [x, y] = c.split(',').map(Number);
-      return x! < 0 || y! < 0 || x! >= ctx.cols || y! >= ctx.rows;
-    })
-  )
-    return false;
+  return size;
+}
+
+function occupiedCells(gs: GameState, key: string, ctx: BagContext): ReadonlySet<string> {
   const occupied = new Set<string>();
   for (const [other, at] of Object.entries(gs.party.bagPlacements)) {
     if (other === key) continue;
-    const os = thingSize(gs, other, ctx);
-    if (os) for (const c of cellsAt(at, os)) occupied.add(c);
+    const size = thingSize(gs, other, ctx);
+    if (size) for (const cell of cellsAt(at, size)) occupied.add(cell);
   }
-  return mine.every((c) => !occupied.has(c));
+  return occupied;
+}
+
+export function canPlace(gs: GameState, key: string, pos: BagPos, ctx: BagContext): boolean {
+  if (!Number.isSafeInteger(pos.x) || !Number.isSafeInteger(pos.y)) return false;
+  const size = placeableSize(gs, key, ctx);
+  if (!size) return false;
+  const width = pos.rotated ? size.h : size.w;
+  const height = pos.rotated ? size.w : size.h;
+  if (pos.x < 0 || pos.y < 0 || pos.x + width > ctx.cols || pos.y + height > ctx.rows) return false;
+  const occupied = occupiedCells(gs, key, ctx);
+  return cellsAt(pos, size).every((cell) => !occupied.has(cell));
 }
 
 export function firstFreePosition(gs: GameState, key: string, ctx: BagContext): BagPos | null {
-  for (let y = 0; y < ctx.rows; y++)
-    for (let x = 0; x < ctx.cols; x++) {
-      const p = { x, y, rotated: false };
-      if (canPlace(gs, key, p, ctx)) return p;
+  const size = placeableSize(gs, key, ctx);
+  if (!size || size.w > ctx.cols || size.h > ctx.rows) return null;
+  const occupied = occupiedCells(gs, key, ctx);
+  for (let y = 0; y <= ctx.rows - size.h; y++)
+    for (let x = 0; x <= ctx.cols - size.w; x++) {
+      const pos = { x, y, rotated: false };
+      if (cellsAt(pos, size).every((cell) => !occupied.has(cell))) return pos;
     }
   return null;
 }
