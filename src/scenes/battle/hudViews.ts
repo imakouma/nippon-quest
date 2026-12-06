@@ -96,25 +96,27 @@ export function buildGaugeViews(
   grade: number,
 ): SubjectGaugeView[] {
   const max = content.settings.subjectGauge.max;
-  const skills = battleSkills(state, deps);
+  const marksBySubject = new Map<Subject, Set<number>>();
+  for (const {
+    skill: { subject, costGauge },
+  } of battleSkills(state, deps)) {
+    let marks = marksBySubject.get(subject);
+    if (!marks) {
+      marks = new Set();
+      marksBySubject.set(subject, marks);
+    }
+    if (costGauge > 0) marks.add(costGauge);
+  }
   const boost = state.companion?.passiveSkill?.subject;
   const subjects: readonly Subject[] =
     grade <= 2
       ? ['kokugo', 'sansu', 'seikatsu']
-      : SUBJECTS.filter(
-          (subject) => subject !== 'seikatsu' || skills.some((entry) => entry.skill.subject === subject),
-        );
+      : SUBJECTS.filter((subject) => subject !== 'seikatsu' || marksBySubject.has(subject));
   return subjects.map((subject) => ({
     subject,
     value: state.player.subjectGauges[subject],
     max,
-    marks: [
-      ...new Set(
-        skills
-          .filter((entry) => entry.skill.subject === subject && entry.skill.costGauge > 0)
-          .map((entry) => entry.skill.costGauge),
-      ),
-    ],
+    marks: [...(marksBySubject.get(subject) ?? [])],
     boosted: boost === subject,
     gain: previous.find((gauge) => gauge.subject === subject)?.gain,
   }));
