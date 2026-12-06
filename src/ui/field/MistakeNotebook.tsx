@@ -98,7 +98,7 @@ export function MistakeNotebook(p: Props) {
   useEffect(() => () => ctrl.current?.abort(), []);
   useEffect(() => {
     dialog.current?.focus();
-  }, [screen]);
+  }, [screen, pressed]);
 
   function begin(q: QuestionBase, replay = false) {
     origin.current = screen;
@@ -126,6 +126,10 @@ export function MistakeNotebook(p: Props) {
     setCard(cards(stamps));
     setScreen('card');
   }
+  function showStampedCard() {
+    setCard(Math.floor(stampSlot / 12));
+    setScreen('card');
+  }
   function back() {
     if (screen === 'home') p.onBack();
     else if (screen === 'question') {
@@ -133,7 +137,7 @@ export function MistakeNotebook(p: Props) {
       setScreen(origin.current);
     } else if (screen === 'list') setScreen('subjects');
     else if (screen === 'detail' || screen === 'exchange') setScreen('card');
-    else if (screen === 'press' && pressed) showCard();
+    else if (screen === 'press' && pressed) showStampedCard();
     else setScreen('home');
   }
   function stampAt(e: TargetedMouseEvent<HTMLButtonElement>) {
@@ -411,13 +415,7 @@ export function MistakeNotebook(p: Props) {
                 })}
               </button>
               {pressed && (
-                <button
-                  class="nqn-see-card"
-                  onClick={() => {
-                    setCard(Math.floor(stampSlot / 12));
-                    setScreen('card');
-                  }}
-                >
+                <button class="nqn-see-card" onClick={showStampedCard}>
                   <RubyLabel text={label('seeCard')} />
                 </button>
               )}
