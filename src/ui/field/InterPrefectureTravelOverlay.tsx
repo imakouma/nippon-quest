@@ -81,6 +81,16 @@ export function InterPrefectureTravelOverlay({
       }
       if (nativeControl && (event.key === 'Enter' || event.key === ' ')) return;
       if (!decide && !back) return;
+      if (
+        state.phase === 'confirm' &&
+        decide &&
+        nativeControl instanceof HTMLButtonElement &&
+        dialogRef.current?.contains(nativeControl)
+      ) {
+        nativeControl.click();
+        event.preventDefault();
+        return;
+      }
 
       if (state.phase === 'confirm') {
         if (back) state.finish('cancel');
