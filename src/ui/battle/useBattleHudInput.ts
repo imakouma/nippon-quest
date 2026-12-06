@@ -76,11 +76,11 @@ export function useBattleHudInput(store: HudStore, advance: () => void): void {
       if (state.question) return;
       const key = event.key;
       const ok = key === 'Enter' || key === 'z' || key === 'Z' || key === ' ';
-      if (ok && event.repeat) {
+      const back = key === 'Escape' || key === 'x' || key === 'X' || key === 'Backspace';
+      if ((ok || back) && event.repeat) {
         event.preventDefault();
         return;
       }
-      const back = key === 'Escape' || key === 'x' || key === 'X' || key === 'Backspace';
       const direction = KEY_DIR[key];
       if (state.menu === 'skills' && (key === 'q' || key === 'Q')) {
         event.preventDefault();
