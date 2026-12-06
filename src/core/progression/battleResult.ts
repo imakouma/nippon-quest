@@ -144,9 +144,15 @@ export function xpToNextLevel(
 
 /** けいけんち から きまる レベル（xp.json の 表で、xp が とどいている いちばん 上の レベル） */
 export function levelForXp(table: readonly number[], xp: number, levelCap = table.length): number {
-  let lv = 1;
-  while (lv < levelCap && table[lv] !== undefined && xp >= table[lv]!) lv++;
-  return lv;
+  let level = 1;
+  let upper = Math.min(Math.ceil(levelCap), table.length);
+  while (level < upper) {
+    const mid = Math.ceil((level + upper) / 2);
+    const threshold = table[mid - 1];
+    if (threshold !== undefined && xp >= threshold) level = mid;
+    else upper = mid - 1;
+  }
+  return level;
 }
 
 /**
