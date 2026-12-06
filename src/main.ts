@@ -504,7 +504,7 @@ const syncPageVisibility = () => {
     enterBackground();
   } else if (inBackground) {
     inBackground = false;
-    visiblePlayStartedAt = Date.now();
+    visiblePlayStartedAt = game.registry.get('game') ? Date.now() : null;
     game.resume();
     if (document.hasFocus()) claimMusicFocus();
     else syncMusicFocus();

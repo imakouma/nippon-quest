@@ -77,6 +77,32 @@ test('問題レビュー内の編集フォームに主要入力と選択肢操�
   await expect(page.getByRole('button', { name: '選択肢 1を削除' })).toBeVisible();
 });
 
+test('タイトル画面でタブを切り替えても待機時間をプレイ時間に含めない', async ({ page }) => {
+  const start = new Date('2026-10-08T00:00:00Z').getTime();
+  await page.clock.setFixedTime(start);
+  await page.goto('/');
+  const newGame = page.getByRole('menuitem', { name: /はじめから/ });
+  await expect(newGame).toBeVisible({ timeout: 30_000 });
+  const visibility = (state: 'hidden' | 'visible') =>
+    page.evaluate((value) => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, state);
+
+  await visibility('hidden');
+  await visibility('visible');
+  await page.clock.setFixedTime(start + 20_000);
+  await newGame.click();
+  await page.getByRole('button', { name: /スロット 1/ }).click();
+  await completeNewGameSetup(page, 'テスト');
+  await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible({ timeout: 30_000 });
+  await page.clock.setFixedTime(start + 23_000);
+  await visibility('hidden');
+  expect(await page.evaluate(() => window.__nq.registry.get('game').learning.playSecondsByDate)).toEqual({
+    '2026-10-08': 3,
+  });
+});
+
 test('問題データはタイトルでは取得せず、開始時に選択学年だけ取得する', async ({ page }) => {
   test.setTimeout(60_000);
   const requests: string[] = [];
