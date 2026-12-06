@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { content, deps } from './helpers';
 import {
   act,
@@ -1358,14 +1358,20 @@ describe('技の命中と追加効果', () => {
 it('ネブタイショウは前衛を攻撃し、予告の次のターンだけ主人公を狙う', async () => {
   const { state } = await setup({ enemyId: 'aomori-midboss-nebuta-taisho', withMonster: true });
   const battle = { ...tough(state), isBossBattle: true, turn: 2 };
-  const before = act(battle, { kind: 'attack' }, D);
+  const def = withSkills([]);
+  const skillGet = vi.spyOn(def.skills, 'get');
+  const enemySkillLookups = () => skillGet.mock.calls.filter(([id]) => battle.enemy.skills.includes(id));
+  const before = act(battle, { kind: 'attack' }, def);
+  expect(enemySkillLookups().length).toBeGreaterThan(0);
   expect(before.events.at(-1)?.t).toBe('bossTargetWarning');
   expect(
     before.events.some(
       (event) => event.t === 'act' && event.side === 'enemy' && event.targetIds.includes('hero'),
     ),
   ).toBe(false);
-  const after = act(before.state, { kind: 'attack' }, D);
+  skillGet.mockClear();
+  const after = act(before.state, { kind: 'attack' }, def);
+  expect(enemySkillLookups()).toHaveLength(0);
   expect(after.events).toContainEqual(
     expect.objectContaining({ t: 'damage', side: 'ally', targetId: 'hero' }),
   );
