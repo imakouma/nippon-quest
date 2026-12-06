@@ -21,7 +21,7 @@ import type { ActiveBattleResume, BattleResumePhase } from '../core/state/battle
 import { GAME_PERSISTENCE_PORT_KEY, type GamePersistencePort } from '../core/state/persistence';
 import type { GameState } from '../core/state/schema';
 import { scoreBand, type QuestionQuery } from '../questions/contracts';
-import { filterCandidates, MasteryStore, type QuestionBank } from '../questions/engine';
+import { filterCandidates, hasCandidate, MasteryStore, type QuestionBank } from '../questions/engine';
 import { BattleHud } from '../ui/battle/BattleHud';
 import {
   HudStore,
@@ -619,7 +619,7 @@ export class BattleScene extends Phaser.Scene {
           skill: sk,
           grade: this.gs.learning.grade,
           uniqueSkillIds: Object.values(this.content.settings.subjectGauge.uniqueSkills),
-          hasCandidate: (query) => filterCandidates(this.bank, query).length > 0,
+          hasCandidate: (query) => hasCandidate(this.bank, query),
         }),
       this.opts.scriptedQuestions,
       this.scriptedQuestionIndex,
@@ -627,7 +627,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private hasQuestion(sk: Skill): boolean {
-    return filterCandidates(this.bank, this.queryFor(sk)).length > 0;
+    return hasCandidate(this.bank, this.queryFor(sk));
   }
 
   private commandEvaluationContext(
