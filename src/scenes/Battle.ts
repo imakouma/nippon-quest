@@ -357,7 +357,8 @@ export class BattleScene extends Phaser.Scene {
     // 足もとのかげは、走ったり跳んだりしても地面にとどまる
     for (const [sp, sh] of this.shadows) {
       sh.x = sp.x;
-      sh.setVisible(sp.active && sp.alpha > 0.05);
+      const visible = sp.active && sp.alpha > 0.05;
+      if (sh.visible !== visible) sh.setVisible(visible);
     }
     moveBattleClouds(this.clouds, this.scale.width, delta);
     moveBattleWinds(this.winds, this.scale.width, delta);
