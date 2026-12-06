@@ -75,14 +75,7 @@ export class FieldContextActions<TNpc, TChest, TRegionBoss> {
     const [dx, dy] = DELTA[this.source.facing()];
     const frontX = x + dx;
     const frontY = y + dy;
-    const current = this.source.indexOf(x, y);
     const front = this.source.indexOf(frontX, frontY);
-    const nearby: number[] = [];
-    for (let offsetY = -1; offsetY <= 1; offsetY++)
-      for (let offsetX = -1; offsetX <= 1; offsetX++) {
-        if ((offsetX === 0 && offsetY === 0) || (offsetX === dx && offsetY === dy)) continue;
-        nearby.push(this.source.indexOf(x + offsetX, y + offsetY));
-      }
     const midBoss = this.source.midBoss();
     const areaBoss = this.source.areaBoss();
     const lastBoss = this.source.lastBoss();
@@ -90,16 +83,22 @@ export class FieldContextActions<TNpc, TChest, TRegionBoss> {
     if (midBoss?.tile === front || regionBoss || areaBoss?.tile === front || lastBoss?.tile === front)
       return this.action('talk');
 
-    const counter = this.source.isCounter(frontX, frontY)
-      ? this.source.indexOf(frontX + dx, frontY + dy)
-      : null;
+    const npcs = this.source.npcs();
     if (
-      this.source.npcs().has(front) ||
-      (counter !== null && this.source.npcs().has(counter)) ||
-      nearby.some((index) => this.source.npcs().has(index))
+      npcs.has(front) ||
+      (this.source.isCounter(frontX, frontY) && npcs.has(this.source.indexOf(frontX + dx, frontY + dy)))
     )
       return this.action('talk');
 
+    const nearby: number[] = [];
+    for (let offsetY = -1; offsetY <= 1; offsetY++)
+      for (let offsetX = -1; offsetX <= 1; offsetX++) {
+        if ((offsetX === 0 && offsetY === 0) || (offsetX === dx && offsetY === dy)) continue;
+        nearby.push(this.source.indexOf(x + offsetX, y + offsetY));
+      }
+    if (nearby.some((index) => npcs.has(index))) return this.action('talk');
+
+    const current = this.source.indexOf(x, y);
     if (
       [front, current, ...nearby].some((index) => {
         const chest = this.source.chests().get(index);

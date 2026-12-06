@@ -186,6 +186,7 @@ describe('FieldContextActions', () => {
     });
 
     expect(actions.refresh()?.kind).toBe('talk');
+    expect(indexOf.mock.calls.length).toBe(1);
     expect(actions.sync()).toBe(true);
     expect(actions.view((key) => key, vi.fn())?.kind).toBe('talk');
     expect(actions.sync()).toBe(false);
