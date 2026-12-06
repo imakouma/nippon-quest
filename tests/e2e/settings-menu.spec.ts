@@ -186,3 +186,45 @@ test('図鑑では戻るキーを押し直すまでメニューを閉じない',
     await expect(menu).toHaveCount(0);
   }
 });
+
+test('十字パッドをEnterとSpaceで起動すると一マスずつ移動する', async ({ page }) => {
+  test.setTimeout(60_000);
+  if (page.viewportSize()!.width > 915) await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/');
+  const game = createNewGame({ name: 'ハル', grade: 1 });
+  game.settings.movementControl = 'dpad';
+  game.progress.currentMap = 'aomori-town';
+  game.progress.position = { x: 400, y: 560 };
+  Object.assign(game.progress.counters, {
+    'story.prologue': 1,
+    'story.hero-identity': 1,
+    'story.aomori.first-wild': 2,
+    'visit:aomori-town': 1,
+  });
+  game.progress.eventsDone.push('tutorial.battle-basics');
+  await seedFirstSaveSlot(page, game);
+  await page.getByRole('menuitem', { name: 'つづきから' }).tap();
+  await page.getByRole('button', { name: /スロット 1/ }).tap();
+  await page.getByRole('button', { name: 'スキップ' }).tap();
+  const canvas = page.locator('canvas[data-player-tile]');
+  await expect(canvas).toHaveAttribute('data-player-tile', '25,35');
+  await expect(canvas).toHaveAttribute('data-input-ready', 'true');
+  const pad = page.getByRole('group', { name: 'いどうの じゅうじキー' });
+  await pad.getByRole('button', { name: 'みぎ' }).press('Enter');
+  await expect(canvas).toHaveAttribute('data-player-tile', '26,35');
+  await page.waitForTimeout(350);
+  await expect(canvas).toHaveAttribute('data-player-tile', '26,35');
+  await pad.getByRole('button', { name: 'ひだり' }).press('Space');
+  await expect(canvas).toHaveAttribute('data-player-tile', '25,35');
+
+  const right = (await pad.getByRole('button', { name: 'みぎ' }).boundingBox())!;
+  const touch = await page.context().newCDPSession(page);
+  try {
+    const point = { x: Math.round(right.x + right.width / 2), y: Math.round(right.y + right.height / 2) };
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+    await expect(canvas).not.toHaveAttribute('data-player-tile', '25,35');
+  } finally {
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await touch.detach();
+  }
+});

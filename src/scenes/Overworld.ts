@@ -683,6 +683,7 @@ export class OverworldScene extends Phaser.Scene {
     }
     if (inputLocked || this.moving) this.syncContextAction();
     if (inputLocked) {
+      this.fieldInput.clearPendingStep();
       this.playerLocomotion.present();
       return;
     }
@@ -700,7 +701,7 @@ export class OverworldScene extends Phaser.Scene {
 
     this.updateWanderingNpcs(time);
     this.syncContextAction();
-    const dir = this.fieldInput.readDirection();
+    const dir = this.fieldInput.readDirection(this.facing, this.waitRelease);
     if (this.waitRelease) {
       // 会話を閉じたキーをおしたままでも、すぐに次の会話が始まらないように、いちど はなすまで待つ
       if (dir) return;
@@ -2599,7 +2600,7 @@ export class OverworldScene extends Phaser.Scene {
         onMenu: () => this.routeFieldInteraction('menu'),
         movementControl: this.gs()?.settings.movementControl,
         touchLayout: this.gs()?.settings.touchLayout,
-        onMove: (direction) => this.fieldInput.setTouchDirection(direction),
+        onMove: (direction, singleStep) => this.fieldInput.setTouchDirection(direction, singleStep),
         action,
         guidance,
         showDirection: guidance?.direction === 'map' || (!!target && !targetVisible),

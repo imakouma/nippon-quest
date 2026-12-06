@@ -26,7 +26,7 @@ export interface FieldHudProps {
   /** メニュー（ずかん・どうぐ・そうび）を ひらく */
   menuLabel: string;
   onMenu: () => void;
-  onMove: (direction: VirtualStickDirection | null) => void;
+  onMove: (direction: VirtualStickDirection | null, singleStep?: boolean) => void;
   movementControl?: 'stick' | 'dpad';
   touchLayout?: GameState['settings']['touchLayout'];
   /** Scene が一度だけ解決した、キーボード操作と共通のアクション。 */
@@ -75,7 +75,7 @@ export function FieldHud({
       }
     >
       {movementControl === 'dpad' ? (
-        <DirectionPad onDirection={onMove} />
+        <DirectionPad onDirection={onMove} onStep={(direction) => onMove(direction, true)} />
       ) : (
         <VirtualStick label={t('field.moveStick')} onDirection={onMove} />
       )}
