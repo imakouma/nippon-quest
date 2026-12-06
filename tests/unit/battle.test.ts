@@ -463,6 +463,30 @@ describe('教科ゲージ（Subject Gauge）', () => {
     expect(ch && ch.t === 'gaugeCharge' && ch.unlocked).toEqual(['sk-kuku-rush']);
   });
 
+  it.each([
+    { companionHp: 0, companionMp: 1, expected: [] },
+    { companionHp: 99, companionMp: 0, expected: [] },
+    { companionHp: 99, companionMp: 1, expected: ['sk-kuku-rush'] },
+  ])(
+    '技MPがない使い手のゲージ解放を案内しない (仲間HP=$companionHp、MP=$companionMp)',
+    async ({ companionHp, companionMp, expected }) => {
+      const { state } = await setup({ withMonster: true, skills: ['sk-tashizan-giri', 'sk-kuku-rush'] });
+      const s = tough(state);
+      s.player.subjectGauges.sansu = 20;
+      s.ally.hero.skillMp = { 'sk-kuku-rush': 0 };
+      const companion = s.ally.monsters[0]!;
+      companion.skills.push('sk-kuku-rush');
+      companion.hp = companionHp;
+      companion.skillMp = { 'sk-kuku-rush': companionMp };
+
+      const result = act(s, { kind: 'skill', skillId: 'sk-tashizan-giri', result: R(1) }, D);
+      expect(result.events.find((event) => event.t === 'gaugeCharge')).toMatchObject({
+        value: 20 + D.settings.subjectGauge.charge.perfect,
+        unlocked: expected,
+      });
+    },
+  );
+
   it('ゲージは 上限で 止まる', async () => {
     const { state } = await setup();
     const max = D.settings.subjectGauge.max;

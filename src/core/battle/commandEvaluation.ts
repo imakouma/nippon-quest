@@ -215,7 +215,7 @@ function combatantForTarget(state: BattleState, target: BattleCommandTarget): Co
   return state.ally.monsters[target.monsterIndex ?? -1]!;
 }
 
-function actorById(state: BattleState, actorId: string): Combatant | undefined {
+export function actorById(state: BattleState, actorId: string): Combatant | undefined {
   if (actorId === state.ally.hero.id) return state.ally.hero;
   return state.ally.monsters.find((monster) => monster.id === actorId);
 }

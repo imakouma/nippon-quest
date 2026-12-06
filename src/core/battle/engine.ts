@@ -1,4 +1,4 @@
-import { consumeSkillMp, restoreSkillMp } from './skillMp';
+import { consumeSkillMp, remainingSkillMp, restoreSkillMp } from './skillMp';
 import { aimedBossAttack } from './bossTargeting';
 import { addProgressValue } from '../../shared/safeInteger';
 /**
@@ -12,6 +12,7 @@ import { addProgressValue } from '../../shared/safeInteger';
 import type { Skill } from '../content/schemas';
 import { createRng, type Rng } from '../rng';
 import {
+  actorById,
   battleCommandRef,
   battleSkills,
   evaluateBattleCommand,
@@ -157,9 +158,12 @@ function chargeGauge(
   if (after === before) return;
   p.subjectGauges[sk.subject] = after;
   const unlocked = battleSkills(s, def)
-    .map((b) => b.skill)
-    .filter((x) => x.subject === sk.subject && x.costGauge > before && x.costGauge <= after)
-    .map((x) => x.id);
+    .filter(({ skill, actorId }) => {
+      if (skill.subject !== sk.subject || skill.costGauge <= before || skill.costGauge > after) return false;
+      const actor = actorById(s, actorId);
+      return !!actor && actor.hp > 0 && remainingSkillMp(actor.skillMp, skill.id) > 0;
+    })
+    .map(({ skill }) => skill.id);
   ev.push({
     t: 'gaugeCharge',
     ...action,
