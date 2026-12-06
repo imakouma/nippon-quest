@@ -255,6 +255,15 @@ test('保護者メニューで概念別学習状態と診断欄を確認でき�
     reason: 'battle',
     appVersion: 'e2e',
   });
+  state.learning.attempts.push({
+    ...state.learning.attempts.at(-1)!,
+    id: 'e2e-unlinked-attempt',
+    questionId: 'sansu.g3.balance.notebooks-cost',
+    presentedAt: now + 1000,
+    answeredAt: now + 2000,
+    firstAnswer: 'c',
+    finalAnswer: 'c',
+  });
   await reopenedJsonBox.fill(JSON.stringify(state));
   await page.getByRole('button', { name: /^JSONを(?:読|よ)みこむ$/ }).click();
   await expect(page.getByRole('heading', { name: /ほごしゃメニュー/ })).toHaveCount(0, {
