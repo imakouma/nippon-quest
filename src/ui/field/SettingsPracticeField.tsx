@@ -28,9 +28,11 @@ const collision = town.layers.find((layer) => layer.name === 'collision')?.data;
 export function SettingsPracticeField({
   appearance,
   direction,
+  stepDirection,
 }: {
   appearance: HeroAppearance;
   direction: { current: Dir | null };
+  stepDirection: { current: Dir | null };
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -72,9 +74,11 @@ export function SettingsPracticeField({
     let stride = 0;
     let frame = 0;
     const paint = (now: number) => {
-      const step = Math.min(now - previous, 32) * 0.065;
+      const keyStep = stepDirection.current;
+      stepDirection.current = null;
+      const step = keyStep ? tileSize : Math.min(now - previous, 32) * 0.065;
       previous = now;
-      const input = direction.current;
+      const input = keyStep ?? direction.current;
       if (input) {
         facing = input;
         const [dx, dy] = movement[input];
@@ -106,6 +110,6 @@ export function SettingsPracticeField({
     };
     frame = requestAnimationFrame(paint);
     return () => cancelAnimationFrame(frame);
-  }, [appearance, direction]);
+  }, [appearance, direction, stepDirection]);
   return <canvas ref={canvas} width={width} height={height} aria-hidden="true" />;
 }

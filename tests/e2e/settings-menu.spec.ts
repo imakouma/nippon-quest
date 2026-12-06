@@ -234,4 +234,33 @@ test('十字パッドをEnterとSpaceで起動すると一マスずつ移動す�
     await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await touch.detach();
   }
+
+  await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
+  await page.getByRole('button', { name: 'せってい', exact: true }).tap();
+  const settings = page.getByRole('dialog', { name: 'せってい' });
+  await settings.getByRole('button', { name: 'そうさ', exact: true }).tap();
+  await settings.getByRole('button', { name: /ためす/ }).tap();
+  const practice = settings.locator('.nq-settings-practice canvas').first();
+  await practice.evaluate((node) => {
+    const canvas = node as HTMLCanvasElement;
+    const ctx = canvas.getContext('2d')!;
+    ctx.drawImage = new Proxy(ctx.drawImage, {
+      apply(target, receiver, args) {
+        if (args.length === 9) canvas.dataset.heroX = String(args[5]);
+        return Reflect.apply(target, receiver, args);
+      },
+    });
+  });
+  const heroX = () => practice.getAttribute('data-hero-x').then(Number);
+  await expect.poll(heroX).toBeGreaterThan(0);
+  const initialX = await heroX();
+  const practicePad = settings.getByRole('group', { name: 'いどうの じゅうじキー' });
+  await practicePad.getByRole('button', { name: 'みぎ' }).press('Enter');
+  await expect.poll(heroX).toBe(initialX + 16);
+  await page.evaluate(
+    () => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
+  );
+  expect(await heroX()).toBe(initialX + 16);
+  await practicePad.getByRole('button', { name: 'ひだり' }).press('Space');
+  await expect.poll(heroX).toBe(initialX);
 });
