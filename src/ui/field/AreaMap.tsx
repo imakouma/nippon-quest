@@ -118,14 +118,10 @@ export function AreaMapOverlay({
     const level = Math.max(1, Math.min(3, next));
     if (level === current.zoom) return;
     const ratio = level / current.zoom;
-    const focused = {
-      x: x - AREA_VIEW / 2,
-      y: y - AREA_VIEW / 2,
-    };
     const nextPan = clampPan(
       {
-        x: focused.x - (focused.x - current.pan.x) * ratio,
-        y: focused.y - (focused.y - current.pan.y) * ratio,
+        x: x - (x - current.pan.x) * ratio,
+        y: y - (y - current.pan.y) * ratio,
       },
       level,
     );
@@ -307,7 +303,7 @@ export function AreaMapOverlay({
     if (!points.has(e.pointerId)) return;
     points.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (points.size >= 2) {
-      const [a, b] = [...points.values()];
+      const [a, b] = points.values();
       if (!a || !b || gesture.current.distance <= 0) return;
       const el = e.currentTarget as HTMLElement;
       const box = el.getBoundingClientRect();
@@ -319,10 +315,14 @@ export function AreaMapOverlay({
         1,
         Math.min(3, gesture.current.zoom * (Math.hypot(a.x - b.x, a.y - b.y) / gesture.current.distance)),
       );
+      const start = gesture.current;
+      const ratio = level / start.zoom;
+      const anchorX = (start.centerX - box.left - box.width / 2) * scaleX;
+      const anchorY = (start.centerY - box.top - box.height / 2) * scaleY;
       const nextPan = clampPan(
         {
-          x: gesture.current.panX + (centerX - gesture.current.centerX) * scaleX,
-          y: gesture.current.panY + (centerY - gesture.current.centerY) * scaleY,
+          x: start.panX + (centerX - start.centerX) * scaleX + (start.panX - anchorX) * (ratio - 1),
+          y: start.panY + (centerY - start.centerY) * scaleY + (start.panY - anchorY) * (ratio - 1),
         },
         level,
       );
@@ -376,7 +376,11 @@ export function AreaMapOverlay({
     const isMouseWheel = !isPinch && Math.abs(e.deltaX) < 1 && Math.abs(e.deltaY) >= 50;
     if (isPinch || isMouseWheel) {
       const amount = isPinch ? -e.deltaY * 0.005 : e.deltaY < 0 ? 0.5 : -0.5;
-      zoomAt(view.current.zoom + amount, (e.clientX - box.left) * scaleX, (e.clientY - box.top) * scaleY);
+      zoomAt(
+        view.current.zoom + amount,
+        (e.clientX - box.left - box.width / 2) * scaleX,
+        (e.clientY - box.top - box.height / 2) * scaleY,
+      );
       return;
     }
     const nextPan = clampPan({
