@@ -64,6 +64,10 @@ export function StoryNamePrompt({
           maxlength={companion ? 8 : 6}
           value={name}
           placeholder={companion ?? t('newGame.namePlaceholder')}
+          onKeyDown={(event) => {
+            // フィールドの移動キーを捕捉するPhaserより先に、文字入力とカーソル操作を確保する。
+            if (/^(?:Key[WASD]|Arrow(?:Up|Down|Left|Right))$/.test(event.code)) event.stopPropagation();
+          }}
           onInput={(event) => setName((event.target as HTMLInputElement).value)}
         />
         {!companion && !clean && (
