@@ -42,6 +42,28 @@ describe('バトル問題の問い合わせ', () => {
     answer(first, 1);
     answer(first, 0);
     answer(second, 0.5);
+    const attempts = [
+      game.learning.attempts[0]!,
+      ...Array.from({ length: 4_999 }, () => game.learning.attempts[2]!),
+    ];
+    let reads = 0;
+    const history = new Proxy(attempts, {
+      get(target, key, receiver) {
+        if (typeof key === 'string' && /^\d+$/.test(key)) reads += 1;
+        return Reflect.get(target, key, receiver);
+      },
+    });
+    const withHistory = {
+      ...game,
+      learning: { ...game.learning, attempts: history },
+    };
+    const liveStatus = battleQuestionStatus(withHistory, 'rika');
+    expect([liveStatus(first), liveStatus(second), liveStatus(third)]).toEqual([
+      'perfect',
+      'imperfect',
+      'unanswered',
+    ]);
+    expect(reads).toBe(5_000);
     game.learning.attempts = [];
     game.learning.recent = [];
     const reloaded = importGameJson(exportGameJson(game));
