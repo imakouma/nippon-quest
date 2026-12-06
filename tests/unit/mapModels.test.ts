@@ -133,15 +133,26 @@ describe('地図表示モデル', () => {
         },
       ],
     };
+    let fallbackCalls = 0;
+    const fallbackAt = (): [number, number] => {
+      fallbackCalls += 1;
+      return [0.25, 0.5];
+    };
     const view = regionMiniMapView({
       data,
       areaId: 'aomori',
       visited: new Set(['aomori']),
       base: { key: 'aomori-field', width: 4, height: 2, tiles: Array(8).fill(1), land: [0, 0, 3, 1] },
       heroOnBase: [3, 1],
+      fallbackAt,
     });
     expect(view).toMatchObject({ id: 'tohoku', here: 0, visited: [true, false] });
     expect(view?.hero).toEqual([0.875, 0.75]);
+    expect(fallbackCalls).toBe(0);
+    expect(
+      regionMiniMapView({ data, areaId: 'aomori', visited: new Set(['aomori']), fallbackAt })?.hero,
+    ).toEqual([0.25, 0.5]);
+    expect(fallbackCalls).toBe(1);
   });
 
   it('移動中は地形の表示結果を再利用し、開放状態が変われば更新する', async () => {

@@ -3122,7 +3122,7 @@ export class OverworldScene extends Phaser.Scene {
       visited: this.visitedAreas(),
       base,
       heroOnBase: this.heroOnBase(),
-      fallbackAt: this.whereAmI()?.at,
+      fallbackAt: () => this.whereAmI()?.at,
       area: this.currentArea(),
       game: this.gs(),
       revealAll: this.devAll(),

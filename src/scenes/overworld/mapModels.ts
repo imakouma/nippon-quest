@@ -372,7 +372,7 @@ export function regionMiniMapView(input: {
   visited: Set<string>;
   base: MapBaseDetail | null;
   heroOnBase: [number, number] | null;
-  fallbackAt?: [number, number];
+  fallbackAt?: () => [number, number] | undefined;
   area?: Area;
   game?: GameState;
   revealAll?: boolean;
@@ -402,7 +402,7 @@ export function regionMiniMapView(input: {
           (input.heroOnBase[0] - land[0] + 0.5) / (land[2] - land[0] + 1),
           (input.heroOnBase[1] - land[1] + 0.5) / (land[3] - land[1] + 1),
         ]
-      : input.fallbackAt;
+      : input.fallbackAt?.();
   const capital = here >= 0 ? region.areas[here]!.capital : null;
   const hero: [number, number] | null =
     focus && at

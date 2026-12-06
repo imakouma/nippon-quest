@@ -30,6 +30,35 @@ test('歩行中も県名付きミニマップが残り、県マップを拡大�
   }
   await expect(page.locator('.nq-dlg')).toHaveCount(0);
 
+  const scans = await page.evaluate(() => {
+    const scene = window.__nq.scene.getScene('Overworld') as unknown as {
+      colLayer: Phaser.Tilemaps.TilemapLayer;
+      whereAmI(): { at?: [number, number] } | null;
+      regionMiniView(): { hero: [number, number] | null } | null;
+    };
+    const layer = scene.colLayer;
+    const original = layer.forEachTile;
+    let calls = 0;
+    layer.forEachTile = (...args) => {
+      calls += 1;
+      return original.apply(layer, args);
+    };
+    try {
+      const marker = scene.regionMiniView()?.hero;
+      const miniMapCalls = calls;
+      const fallback = scene.whereAmI()?.at;
+      return {
+        hasMarker: !!marker,
+        hasFallback: !!fallback,
+        miniMapCalls,
+        fallbackCalls: calls - miniMapCalls,
+      };
+    } finally {
+      layer.forEachTile = original;
+    }
+  });
+  expect(scans).toEqual({ hasMarker: true, hasFallback: true, miniMapCalls: 0, fallbackCalls: 1 });
+
   const player = page.locator('canvas[data-player-tile]');
   const tileBeforeWalking = await player.getAttribute('data-player-tile');
   await page.keyboard.down('ArrowRight');
