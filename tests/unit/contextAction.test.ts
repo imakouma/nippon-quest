@@ -1,3 +1,5 @@
+import { createNewGame } from '../../src/core/state/newGame';
+import { chestIsOpened, unopenedChests } from '../../src/scenes/overworld/overworldFieldInteraction';
 import { describe, expect, it, vi } from 'vitest';
 import {
   resolveContextAction,
@@ -193,4 +195,18 @@ describe('FieldContextActions', () => {
     expect(actions.refresh()).toBeNull();
     expect(indexOf).not.toHaveBeenCalled();
   });
+});
+
+it('画面の操作候補では開封済み宝箱を除外し、未開封だけを判定する', () => {
+  const game = createNewGame({ name: 'ハル', grade: 1 });
+  game.progress.chestsOpened.push('opened');
+  game.dex.motifs.push('aomori:motif');
+  const chests = new Map([
+    [1, { key: 'opened' }],
+    [2, { key: 'unopened' }],
+    [3, { key: 'specialty', specialty: { stamp: 'aomori:motif' } }],
+  ]);
+  const available = unopenedChests(chests, (chest) => chestIsOpened(game, chest));
+  expect([1, 2, 3, 4].filter((tile) => available.has(tile))).toEqual([2]);
+  expect(chests.has(1)).toBe(true);
 });

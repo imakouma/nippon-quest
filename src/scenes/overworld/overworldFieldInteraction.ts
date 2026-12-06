@@ -1,3 +1,4 @@
+import type { GameState } from '../../core/state/schema';
 import type {
   FieldInteractionCandidate,
   FieldInteractionIntent,
@@ -330,4 +331,24 @@ export function dispatchOverworldFieldInteraction(
     case 'map-transition':
       break;
   }
+}
+
+export function chestIsOpened(
+  state: GameState | undefined,
+  chest: { key: string; specialty?: { stamp: string } },
+): boolean {
+  if (chest.specialty) return state?.dex.motifs.includes(chest.specialty.stamp) ?? false;
+  return state?.progress.chestsOpened.includes(chest.key) ?? false;
+}
+
+export function unopenedChests<T>(
+  chests: ReadonlyMap<number, T>,
+  isOpened: (chest: T) => boolean,
+): TileLookup {
+  return {
+    has: (tile) => {
+      const chest = chests.get(tile);
+      return chest !== undefined && !isOpened(chest);
+    },
+  };
 }
