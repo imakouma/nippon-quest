@@ -362,6 +362,20 @@ for (const name of ['iPhone 13', 'Pixel 5'] as const) {
       await page.getByRole('button', { name: '青森県の ちずを ひらく' }).tap();
       const rows = page.locator('.nq-amap-list button');
       await expect(rows).toHaveCount(2);
+      const mapDialog = page.locator('.nq-amap-view');
+      const close = page.getByRole('button', { name: /とじる/ });
+      const progress = () =>
+        page.evaluate(() => {
+          const { currentMap, position } = window.__nq.registry.get('game').progress;
+          return { currentMap, position };
+        });
+      const beforeClosing = await progress();
+      await close.focus();
+      await expect(close).toBeFocused();
+      await page.keyboard.press('z');
+      await expect(mapDialog).toBeHidden();
+      expect(await progress()).toEqual(beforeClosing);
+      await page.getByRole('button', { name: '青森県の ちずを ひらく' }).tap();
       await expect(rows.last()).toHaveAttribute('aria-pressed', 'false');
       await rows.last().tap();
       await expect(rows.last()).toHaveAttribute('aria-pressed', 'true');

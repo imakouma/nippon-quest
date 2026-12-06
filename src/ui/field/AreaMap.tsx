@@ -4,7 +4,7 @@
  *  - 大きな地図：県のフィールドの全体（入口・★ 看板・中ボスは「？」）と、「いったことの ある ばしょ」
  *    （町・ダンジョン・島・見つけた名所）。えらんでワープできる
  * ロジックは持たない（何を描くか・どこへ行けるかは Overworld が計算して渡す）。
- * 操作：↑↓ えらぶ / Z・Enter ワープ / X・Esc・M とじる。地図のしるしをタップしても選べる。
+ * 操作：↑↓ えらぶ / Z・Enter けってい / X・Esc・M とじる。地図のしるしをタップしても選べる。
  */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
@@ -191,6 +191,15 @@ export function AreaMapOverlay({
         e.key !== 'M'
       )
         return;
+      const confirmZ = e.key === 'z' || e.key === 'Z';
+      if (confirmZ && e.repeat) return;
+      if (confirmZ && inControl && dialogRef.current?.contains(inControl)) {
+        if (inControl instanceof HTMLButtonElement) {
+          inControl.click();
+          e.preventDefault();
+        }
+        return;
+      }
       switch (e.key) {
         case 'ArrowUp':
           if (L.n) L.pick((L.sel - 1 + L.n) % L.n);
