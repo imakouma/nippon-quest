@@ -240,6 +240,45 @@ describe('地図表示モデル', () => {
     ).toEqual(['map:aomori-town', 'sign:aomori.ringo', 'box:aomori.ringo']);
   });
 
+  it('天守を訪問してから、その名称と入口を県地図に出す', async () => {
+    const c = await content();
+    const area = c.areas.get('aomori')!;
+    const state = game();
+    const base: MapBase = {
+      key: 'aomori-field',
+      width: 4,
+      height: 2,
+      tiles: Array(8).fill(1),
+      land: [0, 0, 3, 1],
+      objects: [
+        {
+          type: 'transition',
+          name: 'to_secret',
+          x: 16,
+          y: 0,
+          properties: [{ name: 'targetMap', value: 'aomori-secret' }],
+        },
+      ],
+    };
+    const input = {
+      base,
+      area,
+      game: state,
+      revealAll: false,
+      enclaves: [],
+      labels: { town: 'まち', dungeon: 'ダンジョン' },
+    };
+
+    expect(mapPlaces(input)).toEqual([]);
+    state.progress.counters['visit:aomori-secret'] = 1;
+    expect(mapPlaces(input)).toMatchObject([
+      { name: '弘前城[ひろさきじょう] 天守[てんしゅ]', icon: 'dungeon', map: 'aomori-secret', at: [1, 0] },
+    ]);
+    expect(areaMapView({ ...input, currentMapKey: base.key, heroTile: null, region: null })?.marks).toEqual([
+      { x: 1, y: 0, kind: 'dungeon' },
+    ]);
+  });
+
   it('中ボス撃破後は跡地をワープ表示せず、実際の県境門・交通入口を表示する', async () => {
     const c = await content();
     const area = c.areas.get('hokkaido')!;
