@@ -595,7 +595,7 @@ export class OverworldScene extends Phaser.Scene {
       key: this.mapKey,
       width: this.map.width,
       height: this.map.height,
-      objects: (layer?.objects ?? []).map(({ name, type, x, y }) => ({ name, type, x, y })),
+      objects: layer?.objects ?? [],
       isBlocked: (x, y) => this.isBlocked(x, y),
       terrainAt: (x, y) => this.map.getTileAt(x, y, true, 'background')?.index,
       fieldGroundRequired: this.kind() === 'field' || this.kind() === 'enclave',
