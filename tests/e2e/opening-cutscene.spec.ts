@@ -139,7 +139,13 @@ test('オートOFFの紙芝居は決定キーを押し直したときだけ進�
   await page.getByRole('button', { name: /スロット 1/ }).click();
   await page.getByRole('button', { name: 'はじめる' }).click();
   const scene = page.getByRole('dialog', { name: 'ものがたりの シーン' });
-  await scene.getByRole('button', { name: 'オート ON' }).click();
+  const auto = scene.getByRole('button', { name: 'オート ON' });
+  await auto.focus();
+  const pausedIndex = (await scene.getAttribute('data-scene-index'))!;
+  await page.keyboard.press('z');
+  await expect(scene.getByRole('button', { name: 'オート OFF' })).toBeFocused();
+  await expect(scene).toHaveAttribute('data-scene-index', pausedIndex);
+  await scene.focus();
   const completeLine = scene.locator('p[aria-live="polite"]');
   await expect(completeLine).toBeVisible({ timeout: 20_000 });
   const index = Number(await scene.getAttribute('data-scene-index'));
@@ -153,6 +159,11 @@ test('オートOFFの紙芝居は決定キーを押し直したときだけ進�
 
   await page.keyboard.press('z');
   await expect(scene).toHaveAttribute('data-scene-index', String(index + 2));
+
+  await scene.getByRole('button', { name: 'スキップ' }).focus();
+  await page.keyboard.press('z');
+  await expect(scene).toHaveCount(0);
+  await expect(page.getByRole('textbox', { name: 'なまえ' })).toBeVisible();
 });
 
 for (const [device, viewport] of [
@@ -199,26 +210,3 @@ for (const [device, viewport] of [
     });
   });
 }
-
-test('オートOFFの紙芝居は決定キーを押し直したときだけ進む', async ({ page }) => {
-  test.setTimeout(120_000);
-  await page.goto('/');
-  await page.getByRole('menuitem', { name: /はじめから/ }).click();
-  await page.getByRole('button', { name: /スロット 1/ }).click();
-  await page.getByRole('button', { name: 'はじめる' }).click();
-  const scene = page.getByRole('dialog', { name: 'ものがたりの シーン' });
-  await scene.getByRole('button', { name: 'オート ON' }).click();
-  const completeLine = scene.locator('p[aria-live="polite"]');
-  await expect(completeLine).toBeVisible({ timeout: 20_000 });
-  const index = Number(await scene.getAttribute('data-scene-index'));
-
-  await page.keyboard.down('z');
-  await expect(scene).toHaveAttribute('data-scene-index', String(index + 1));
-  await expect(completeLine).toBeVisible({ timeout: 20_000 });
-  await page.keyboard.down('z');
-  await page.keyboard.up('z');
-  await expect(scene).toHaveAttribute('data-scene-index', String(index + 1));
-
-  await page.keyboard.press('z');
-  await expect(scene).toHaveAttribute('data-scene-index', String(index + 2));
-});
