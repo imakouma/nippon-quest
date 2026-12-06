@@ -5,9 +5,13 @@ import aomoriData from '../../../assets/field-objects/aomori/landmarks.json?url'
 import iwateImage from '../../../assets/field-objects/iwate/landmarks.png?url';
 import iwateData from '../../../assets/field-objects/iwate/landmarks.json?url';
 
+import miyagiImage from '../../../assets/field-objects/miyagi/landmarks.png?url';
+import miyagiData from '../../../assets/field-objects/miyagi/landmarks.json?url';
+
 const atlases = new Map([
   ['aomori-field', { key: 'field.landmarks.aomori', image: aomoriImage, data: aomoriData }],
   ['iwate-field', { key: 'field.landmarks.iwate', image: iwateImage, data: iwateData }],
+  ['miyagi-field', { key: 'field.landmarks.miyagi', image: miyagiImage, data: miyagiData }],
 ]);
 
 export function preloadRealWorldLandmarks(scene: Phaser.Scene, mapKey: string): void {
