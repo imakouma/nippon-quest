@@ -20,10 +20,17 @@ export interface ShopEntry {
 }
 
 /** やどやの ねだん。おかねが たりなくても とめてくれる（おかねが無くて すすめなくならないように） */
-export const INN_PRICE = 10;
+export const INN_PRICE = 100;
 /** 店の品数の上限（content の shop が無い県） */
 const SHOP_MAX = 6;
 export const MUSUBI_DAMA_ITEM_ID = 'common-musubi-dama';
+/** MP かいふくの のみもの（小・中・大・全回復）。むすび玉と 同じく どこの おみせでも買える */
+export const MP_DRINK_ITEM_IDS = [
+  'common-mana-shizuku',
+  'common-mana-mizu',
+  'common-mana-drink',
+  'common-mana-elixir',
+] as const;
 
 function inventoryTotalAfterAdding(gs: GameState, itemId: string, n: number): number | null {
   const current = gs.inventory[itemId] ?? 0;
@@ -60,6 +67,12 @@ export function shopStock(area: Area, items: ReadonlyMap<string, Item>): ShopEnt
   for (const id of [MUSUBI_DAMA_ITEM_ID, KIZUNA_MUSUBI_DAMA_ID, KIWAMI_MUSUBI_DAMA_ID]) {
     const item = items.get(id);
     if (item?.price && !out.some((entry) => entry.itemId === id)) out.push({ itemId: id, price: item.price });
+  }
+  for (const id of MP_DRINK_ITEM_IDS) {
+    const drink = items.get(id);
+    if (drink?.price && !out.some((entry) => entry.itemId === drink.id)) {
+      out.push({ itemId: drink.id, price: drink.price });
+    }
   }
   return out;
 }

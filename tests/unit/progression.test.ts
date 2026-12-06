@@ -5,7 +5,13 @@ import { createNewGame } from '../../src/core/state/newGame';
 import { midBossFlag, motifStamp, nextIncompleteArea } from '../../src/core/progression/route';
 import { canChallengeIslandBoss, completeIsland, hasAllAreaSigns } from '../../src/core/progression/island';
 import { applyReward, markDone, pickReward } from '../../src/core/progression/eventReward';
-import { applyArenaVictory, markMapVisited } from '../../src/core/progression/arena';
+import {
+  applyArenaVictory,
+  arenaPrize,
+  arenaVictoryXp,
+  isArenaRivalDefeated,
+  markMapVisited,
+} from '../../src/core/progression/arena';
 
 const newGame = () => createNewGame({ name: 'ハル', grade: 1 }, 0);
 
@@ -35,9 +41,10 @@ const reorderedIslands = {
 describe('闘技場と訪問記録', () => {
   it('勝利報酬とバッジを加算し、更新時刻を進める', () => {
     const gs = newGame();
-    const rewarded = applyArenaVictory(gs, 60, 10);
+    const rewarded = applyArenaVictory(gs, { id: 'rival-kenta', heroLevel: 3 }, 10);
 
     expect(rewarded.player.gold).toBe(gs.player.gold + 60);
+    expect(rewarded.player.xp).toBe(gs.player.xp + 12);
     expect(rewarded.arena.badges).toBe(gs.arena.badges + 1);
     expect(rewarded.updatedAt).toBe(10);
     expect(gs.player.gold).toBe(100);
@@ -47,12 +54,37 @@ describe('闘技場と訪問記録', () => {
   it('闘技場報酬とバッジが安全整数を超えない', () => {
     const gs = newGame();
     gs.player.gold = Number.MAX_SAFE_INTEGER;
+    gs.player.xp = Number.MAX_SAFE_INTEGER;
     gs.arena.badges = Number.MAX_SAFE_INTEGER;
 
-    const rewarded = applyArenaVictory(gs, 1);
+    const rewarded = applyArenaVictory(gs, { id: 'rival-kenta', heroLevel: 3 });
 
     expect(rewarded.player.gold).toBe(Number.MAX_SAFE_INTEGER);
+    expect(rewarded.player.xp).toBe(Number.MAX_SAFE_INTEGER);
     expect(rewarded.arena.badges).toBe(Number.MAX_SAFE_INTEGER);
+  });
+
+  it('しょうきんと けいけんちは あいての レベルで ふえる（Lv3 が きじゅん）', () => {
+    expect(arenaPrize(3)).toBe(60);
+    expect(arenaPrize(6)).toBe(120);
+    expect(arenaPrize(10)).toBe(200);
+    expect(arenaVictoryXp(3)).toBe(12);
+    expect(arenaVictoryXp(6)).toBe(24);
+    expect(arenaVictoryXp(10)).toBe(40);
+  });
+
+  it('たおした ライバルは 勝利フラグで わかり、フラグは 重ならない', () => {
+    const gs = newGame();
+    expect(isArenaRivalDefeated(gs, 'rival-mio')).toBe(false);
+
+    const once = applyArenaVictory(gs, { id: 'rival-mio', heroLevel: 6 }, 10);
+    expect(isArenaRivalDefeated(once, 'rival-mio')).toBe(true);
+    expect(isArenaRivalDefeated(once, 'rival-kenta')).toBe(false);
+    expect(once.player.gold).toBe(gs.player.gold + 120);
+    expect(once.player.xp).toBe(gs.player.xp + 24);
+
+    const twice = applyArenaVictory(once, { id: 'rival-mio', heroLevel: 6 }, 20);
+    expect(twice.progress.eventsDone.filter((flag) => flag === 'arena.rival-mio')).toHaveLength(1);
   });
 
   it('初回訪問だけを記録し、更新時刻を進める', () => {
