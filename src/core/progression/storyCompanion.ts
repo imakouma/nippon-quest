@@ -31,7 +31,7 @@ export function chooseStoryCompanion(
   initialLevelCap = 10,
   monsters: Map<string, Monster> = new Map(),
 ): GameState {
-  if (hasStoryCompanion(prev)) return prev;
+  if (storyCompanionId(prev)) return prev;
 
   const next = structuredClone(prev);
   const roster = battleRosterUids(prev);
@@ -57,7 +57,9 @@ export function chooseStoryCompanion(
   } else {
     next.party.reserve = [uid, ...next.party.reserve.filter((candidate) => candidate !== uid)];
   }
-  next.progress.eventsDone.push(STORY_COMPANION_EVENT);
+  if (!next.progress.eventsDone.includes(STORY_COMPANION_EVENT)) {
+    next.progress.eventsDone.push(STORY_COMPANION_EVENT);
+  }
   if (!next.dex.monsters.includes(monsterId)) next.dex.monsters.push(monsterId);
   next.updatedAt = now;
   return next;

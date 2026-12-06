@@ -15,11 +15,7 @@ import {
   prepareAomoriRikuRetry,
   setAomoriRikuResult,
 } from '../../core/progression/aomoriKodamaru';
-import {
-  hasStoryCompanion,
-  STORY_COMPANION_IDS,
-  storyCompanionId,
-} from '../../core/progression/storyCompanion';
+import { STORY_COMPANION_IDS, storyCompanionId } from '../../core/progression/storyCompanion';
 import type { BattleSceneData } from '../battle/contracts';
 import type { AomoriStoryField } from './aomoriChapter';
 import { aomoriPlazaChallengeArt, aomoriPlazaPartnerArt, aomoriPlazaReunionArt } from './aomoriPlazaArt';
@@ -35,7 +31,7 @@ interface PlazaField extends AomoriStoryField {
 export async function aomoriPlaza(field: PlazaField): Promise<void> {
   const game = field.gs();
   if (!game || !aomoriPlazaPending(game)) return;
-  if (!hasStoryCompanion(game)) {
+  if (!storyCompanionId(game)) {
     await field.talk(
       [
         { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.meetAtPlaza') },

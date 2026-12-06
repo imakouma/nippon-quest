@@ -7,6 +7,7 @@ import {
   hasStoryCompanion,
   IWATE_ARRIVAL_COUNTER,
   STORY_COMPANION_IDS,
+  storyCompanionId,
 } from '../../core/progression/storyCompanion';
 import type { GameState } from '../../core/state/schema';
 import {
@@ -418,7 +419,7 @@ export interface CompanionRiteOptions {
 /** むすびの社で、説明から「むすび玉」による相棒加入までを進める。 */
 export async function runCompanionRite(options: CompanionRiteOptions): Promise<void> {
   const { game, content, root, talk, save, afterOverlay } = options;
-  if (hasStoryCompanion(game)) return;
+  if (options.aomoriPlaza ? storyCompanionId(game) : hasStoryCompanion(game)) return;
   if (!options.aomoriPlaza) await talk(companionChoiceLines());
   const choices = STORY_COMPANION_IDS.flatMap((id) => {
     const monster = content.monsters.get(id);

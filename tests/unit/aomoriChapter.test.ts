@@ -48,7 +48,11 @@ import {
   setAomoriKodamaruPhase,
   setAomoriRikuResult,
 } from '../../src/core/progression/aomoriKodamaru';
-import { chooseStoryCompanion, STORY_COMPANION_IDS } from '../../src/core/progression/storyCompanion';
+import {
+  chooseStoryCompanion,
+  STORY_COMPANION_EVENT,
+  STORY_COMPANION_IDS,
+} from '../../src/core/progression/storyCompanion';
 import {
   aomoriChapterAfter,
   aomoriChapterBefore,
@@ -118,6 +122,30 @@ describe('青森編の進行', () => {
     expect(aomoriGateOverride(won, ['hirosaki', 'towada'])).toBe(false);
     won.progress.eventsDone.push(regionBossFlag('aomori', second));
     expect(aomoriGateOverride(won, ['hirosaki', 'towada'])).toBe(true);
+  });
+
+  it('相棒の選択印だけが残ったセーブでも広場で相棒を選び直してリクと戦える', async () => {
+    let game = completeAomoriIzumiko(start());
+    game.progress.eventsDone.push(STORY_COMPANION_EVENT);
+    const field = {
+      gs: () => game,
+      setGame: vi.fn(),
+      talk: vi.fn(async () => {}),
+      choose: vi.fn(async () => 0),
+      chooseCompanion: vi.fn(async () => {
+        game = chooseStoryCompanion(game, 'iwate-kagurabi');
+      }),
+      refresh: vi.fn(),
+      startRival: vi.fn(),
+      companionName: (id: string) => id,
+      nickname: vi.fn(async () => ''),
+    };
+
+    await aomoriPlaza(field);
+
+    expect(field.chooseCompanion).toHaveBeenCalledOnce();
+    expect(field.startRival).toHaveBeenCalledWith(expect.objectContaining({ enemyId: aomoriRival(game) }));
+    expect(game.progress.eventsDone.filter((flag) => flag === STORY_COMPANION_EVENT)).toHaveLength(1);
   });
 
   it.each(STORY_COMPANION_IDS)('%s で各地域の看板を解き、見送り後に県をクリアする', async (partner) => {
