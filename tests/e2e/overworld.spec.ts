@@ -1215,6 +1215,21 @@ test('三内丸山の救出戦後に枝選びを再開し、試練の核を重�
   await expect(page.locator('.nq-dlg-text')).toContainText('させそうだね');
   await reachChoices(page);
   await expect(branches.first()).toBeFocused();
+  for (const key of ['z', 'Enter']) {
+    await branches.first().evaluate((button, confirm) => {
+      button.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }),
+      );
+      const event = new KeyboardEvent('keydown', { key: confirm, bubbles: true, cancelable: true });
+      const focused = document.activeElement;
+      if (focused instanceof HTMLButtonElement && focused.dispatchEvent(event) && confirm === 'Enter') {
+        focused.click();
+      }
+    }, key);
+    await expect(page.locator('.nq-dlg-text')).toContainText('させそうだね');
+    await reachChoices(page);
+    await expect(branches.first()).toBeFocused();
+  }
   await page.keyboard.press('ArrowDown');
   await expect(branches.last()).toBeFocused();
   await page.keyboard.press('ArrowUp');
