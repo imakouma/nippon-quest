@@ -1,4 +1,3 @@
-import { HERO_DETAIL, HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet } from '../rendering/heroHighDetail';
 import { prepareNewDexCelebration } from './battle/newDexCelebration';
 import { subjectBurstForGrade, trainedAssignedSkill } from '../core/progression/assignedSkillTraining';
 /** ターン制バトルの Scene。計算は core、文字と操作は DOM、Scene は演出と進行を担当する。 */
@@ -10,7 +9,7 @@ import { comboBonus } from '../core/battle/damage';
 import { act, battleSkills, createBattle, isHeroReady, type BattleDeps } from '../core/battle/engine';
 import type { BattleCommandEvaluationContext } from '../core/battle/commandEvaluation';
 import { shouldPersistBattleResult } from '../core/battle/ruleset';
-import { partyFromGameState, resolveBattleParty } from '../core/battle/setup';
+import { makeEncounterEnemy, partyFromGameState, resolveBattleParty } from '../core/battle/setup';
 import type { ActionResult, BattleEvent, BattleState, Command } from '../core/battle/types';
 import { applyBattleResult } from '../core/progression/battleResult';
 import { evolutionStage } from '../core/progression/bag';
@@ -40,7 +39,7 @@ import {
 import { t, tOpt } from '../ui/i18n';
 import { createSpeaker } from '../ui/overlay';
 import { playSfx, prepareBattleSfx } from '../ui/sfx';
-import { BATTLE_POSE, heroKey, heroLook } from '../rendering/characters';
+import { BATTLE_POSE, battleSheet, HERO_H, HERO_W, heroKey, heroLook } from '../rendering/characters';
 import { itemIconGrid, itemIconUrl } from '../rendering/itemIcons';
 import { addImage, addSheet } from '../rendering/sheet';
 import { Motions, type EnemyStyle, type MotifFx, type SwingKind } from './battle/motions';
@@ -86,7 +85,6 @@ import { resolveCharacterBodySize } from '../core/content/characterBodySizes';
 import { monsterMenuArtUrl } from '../rendering/menuArt';
 import { monsterBodyImageScale, monsterBodyOrigin, monsterImageScale } from '../rendering/monsterImageScale';
 import { preloadMonsterImages } from './battle/preloadMonsterImages';
-import * as opening from './battle/aomoriOpeningEncounter';
 import {
   createMonsterSprite,
   playMonsterAttack,
@@ -236,7 +234,6 @@ export class BattleScene extends Phaser.Scene {
 
   preload(): void {
     preloadMonsterImages(this, this.opts.enemyId);
-    opening.preloadOpeningGuest(this, this.opts);
   }
 
   create(): void {
@@ -312,11 +309,17 @@ export class BattleScene extends Phaser.Scene {
         saved: () => partyFromGameState(this.gs, c),
         provided: this.opts.party,
       });
-      const enemy = opening.prepareOpeningEncounter(this.opts, this.gs, c, ally, def, ruleset.id);
       this.state = createBattle(
         {
           ally,
-          enemy,
+          enemy: makeEncounterEnemy(
+            def,
+            this.opts.level,
+            this.gs.learning.grade,
+            c.settings.heroGrowth,
+            ruleset.id,
+            (ally.monsters[ally.activeMonsterIndex]?.hp ?? 0) > 0,
+          ),
           seed: freshSeed(),
           isBossBattle: isBoss,
           ruleset,
@@ -324,7 +327,6 @@ export class BattleScene extends Phaser.Scene {
         this.deps,
       );
       if (this.opts.forceRecruitOffer) this.state.enemy.hp = 1;
-      opening.applyAomoriBattleTutorial(this.opts, this.gs, c, this.state);
     }
     this.cameras.main.setBackgroundColor('#000000');
     this.fx = new Motions(this, (x, y, tint, texture, count, gravityY) =>
@@ -418,14 +420,15 @@ export class BattleScene extends Phaser.Scene {
     const ap = this.gs.player.appearance;
     const eq = this.gs.player.equipment;
     const hk = heroKey(ap, eq, true);
-    addSheet(this.textures, hk, heroDetailSheet(heroLook(ap, eq), true), HERO_DETAIL_W, HERO_DETAIL_H);
+    addSheet(this.textures, hk, battleSheet(heroLook(ap, eq)), HERO_W, HERO_H);
     this.heroSprite = createHeroBattleSprite(this, this.layout.hero.x, this.layout.hero.y, hk)
       .setOrigin(0.5, 1)
-      .setScale(this.layout.hero.scale / HERO_DETAIL)
+      .setScale(this.layout.hero.scale)
       .setDepth(12);
     this.addShadow(this.heroSprite, this.layout.hero.y, 12);
     this.palSprite = this.makePartnerSprite(this.layout.partner.x);
   }
+
   private makePartnerSprite(x: number): Sprite | null {
     const m = this.state.ally.monsters[this.state.ally.activeMonsterIndex];
     const def = m && this.content.monsters.get(m.refId);
@@ -436,10 +439,10 @@ export class BattleScene extends Phaser.Scene {
       x,
       this.layout.partner.y,
       ensureMonsterTexture(this.textures, def, def.element, MONSTER_SIZE.normal, false),
+      m.hp,
     )
       .setOrigin(0.5, 1)
-      .setDepth(11)
-      .setAlpha(m.hp > 0 ? 1 : 0.35);
+      .setDepth(11);
     sp.setScale(monsterImageScale(sp.width, sp.height, MONSTER_SIZE.normal, this.layout.partner.scale));
     if (sp.getData('monsterIdle')) sp.setFlipX(true);
     if (m.hp <= 0) stopMonsterAnimation(sp);
@@ -681,8 +684,6 @@ export class BattleScene extends Phaser.Scene {
 
   private async run(): Promise<void> {
     await this.intro();
-    if (this.state.turn === 1)
-      await opening.guard(this, this.opts, this.gs, this.layout.partner, this.say.bind(this));
     this.hud.set({ intro: false });
     const resumePhase = this.resumeSnapshot?.phase;
     if (resumePhase?.kind === 'awaiting-result') this.victory = resumePhase.victory ?? null;
@@ -727,11 +728,10 @@ export class BattleScene extends Phaser.Scene {
     const name = this.state.enemy.name;
     await this.say(t(this.state.isBossBattle ? 'battle.appearBoss' : 'battle.appear', { name }), 'wait');
   }
+
   /** 演出を じゅんばんに 再生する */
   private async enqueue(events: BattleEvent[]): Promise<void> {
     await this.presentation.enqueue(normalizeEvents(events), this.narrateCtx());
-    await opening.explainRival(this, this.opts, this.gs, events, this.say.bind(this));
-    this.game.events.emit('battle:presented', events);
   }
 
   private afterPlay(): void {
@@ -1033,13 +1033,14 @@ export class BattleScene extends Phaser.Scene {
     hint: string,
   ): Promise<ActionResult> {
     this.phase = 'question';
+    this.syncGame();
     try {
       return await runBattleQuestion({
         query,
-        questionRule: this.state.ruleset.questions,
         title,
         subject,
         hint,
+        game: this.gs,
         content: this.content,
         bank: this.bank,
         mastery: this.mastery,

@@ -11,9 +11,9 @@ import {
   INN_PRICE,
   innRest,
   knownRecipes,
-  missionProgress,
   missionStatus,
   missionsFor,
+  MP_DRINK_ITEM_IDS,
   sellItem,
   shopStock,
   villagerGift,
@@ -63,8 +63,7 @@ describe('おみせ・やどや・かじや', () => {
         (s) =>
           s.itemId.startsWith('akita-') ||
           s.itemId === 'common-musubi-dama' ||
-          s.itemId === 'common-kizuna-musubi-dama' ||
-          s.itemId === 'common-kiwami-musubi-dama',
+          (MP_DRINK_ITEM_IDS as readonly string[]).includes(s.itemId),
       ),
     ).toBe(true);
     expect(akita.every((s) => s.price > 0)).toBe(true);
@@ -80,23 +79,33 @@ describe('おみせ・やどや・かじや', () => {
     }
   });
 
-  it('きずなむすび玉は全ての町で100Gで買える', () => {
-    const item = c.items.get('common-kizuna-musubi-dama');
-    expect(item).toMatchObject({ kind: 'consumable', price: 100, use: { recruit: true } });
+  it('MP かいふくの のみもの 4種は 全ての町で 1枠ずつ 並ぶ', () => {
+    expect(c.items.get('common-mana-shizuku')).toMatchObject({
+      kind: 'consumable',
+      price: 10,
+      use: { mp: 10 },
+    });
+    expect(c.items.get('common-mana-mizu')).toMatchObject({
+      kind: 'consumable',
+      price: 20,
+      use: { mp: 20 },
+    });
+    expect(c.items.get('common-mana-drink')).toMatchObject({
+      kind: 'consumable',
+      price: 40,
+      use: { mp: 40 },
+    });
+    expect(c.items.get('common-mana-elixir')).toMatchObject({
+      kind: 'consumable',
+      price: 100,
+      use: { mp: 999 },
+    });
     for (const area of c.areas.values()) {
-      expect(shopStock(area, c.items).filter((entry) => entry.itemId === item!.id)).toEqual([
-        { itemId: item!.id, price: 100 },
-      ]);
-    }
-  });
-
-  it('きわみむすび玉は全ての町で200Gで買える', () => {
-    const item = c.items.get('common-kiwami-musubi-dama');
-    expect(item).toMatchObject({ kind: 'consumable', price: 200, use: { recruit: true } });
-    for (const area of c.areas.values()) {
-      expect(shopStock(area, c.items).filter((entry) => entry.itemId === item!.id)).toEqual([
-        { itemId: item!.id, price: 200 },
-      ]);
+      const stock = shopStock(area, c.items);
+      for (const id of MP_DRINK_ITEM_IDS) {
+        const entries = stock.filter((entry) => entry.itemId === id);
+        expect(entries, `${area.id}:${id}`).toEqual([{ itemId: id, price: c.items.get(id)!.price }]);
+      }
     }
   });
 
@@ -143,13 +152,28 @@ describe('おみせ・やどや・かじや', () => {
     expect(sellItem(gs, keyItem)).toBeNull();
   });
 
+  it('やどやの ねだんは 100G で、おかねが あれば 100G はらって とまる', () => {
+    expect(INN_PRICE).toBe(100);
+    gs = fresh();
+    const r = innRest(gs, { hp: 40, mp: 10 }, { map: 'aomori-town', x: 10, y: 20 });
+    expect(r.paid).toBe(100);
+    expect(r.state.player.gold).toBe(gs.player.gold - 100);
+  });
+
+  it('チャレンジ正解の無料宿泊は 0G で、HP・MP ぜんかいで とまれる', () => {
+    gs = fresh();
+    const hurt = { ...gs, player: { ...gs.player, hp: 3, mp: 0 } };
+    const r = innRest(hurt, { hp: 40, mp: 10 }, { map: 'aomori-town', x: 10, y: 20 }, 0);
+    expect(r.paid).toBe(0);
+    expect(r.state.player.gold).toBe(gs.player.gold);
+    expect(r.state.player.hp).toBe(40);
+    expect(r.state.player.mp).toBe(10);
+  });
+
   it('やどやは HP ぜんかい＋もどり先。おかねが無くても とまれる', () => {
     gs = fresh();
     const hurt = { ...gs, player: { ...gs.player, hp: 3, mp: 0, gold: 0 } };
-    hurt.player.skillMp = { 'sk-kazoe-giri': 0 };
     const r = innRest(hurt, { hp: 40, mp: 10 }, { map: 'aomori-town', x: 10, y: 20 });
-    expect(r.state.player.skillMp).toEqual({});
-    expect(hurt.player.skillMp).toEqual({ 'sk-kazoe-giri': 0 });
     expect(r.paid).toBe(0);
     expect(r.state.player.hp).toBe(40);
     expect(r.state.progress.lastInn).toEqual({ map: 'aomori-town', x: 10, y: 20 });
@@ -251,19 +275,6 @@ describe('けいじばん', () => {
     expect(done.lines.length).toBeGreaterThan(0);
     s = done.state;
     expect(completeMission(s, m)).toBeNull();
-  });
-  it('りんごを渡した後も達成済み依頼の進捗は10/10になる', () => {
-    const mission = missionsFor(c.areas.get('aomori')!, c.monsters, c.items, titles).find(
-      (entry) => entry.id === 'aomori-ms-03',
-    )!;
-    const accepted = acceptMission(fresh(), mission);
-    expect(missionProgress(accepted, mission)).toEqual({ have: 0, need: 10 });
-    accepted.inventory['aomori-ringo'] = 10;
-    const done = completeMission(accepted, mission)!;
-
-    expect(done.state.inventory['aomori-ringo']).toBe(0);
-    expect(missionStatus(done.state, mission)).toBe('done');
-    expect(missionProgress(done.state, mission)).toEqual({ have: 10, need: 10 });
   });
 });
 

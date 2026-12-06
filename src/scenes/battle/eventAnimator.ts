@@ -1,4 +1,3 @@
-import { isMusubiDama } from '../../shared/musubiDama';
 import type Phaser from 'phaser';
 import type { Element, Monster, Skill } from '../../core/content/schemas';
 import type { BattleEvent, BattleState } from '../../core/battle/types';
@@ -6,6 +5,7 @@ import type { EnemyView, PopupView } from '../../ui/battle/store';
 import type { SfxName } from '../../ui/sfx';
 import { ELEMENT_FX } from '../../rendering/battle/pixelArt';
 import { playHeroBattleAnimation } from './heroAnimation';
+import { FAINTED_MONSTER_ALPHA } from './monsterAnimation';
 import { BATTLE_SCALE as S, OFF_RIGHT, type BattleLayout } from './layout';
 import type { EnemyStyle, MotifFx, Motions } from './motions';
 
@@ -251,13 +251,9 @@ export class BattleEventAnimator {
         return;
       case 'itemUsed':
         p.audio.play('select');
-        if (isMusubiDama(event.itemId) && event.side === 'enemy') {
+        if (event.itemId === 'common-musubi-dama' && event.side === 'enemy') {
           this.musubiPending = true;
-          await fx.throwMusubiDama(
-            p.sprites.anchor(state.ally.hero.id),
-            p.sprites.anchor(state.enemy.id),
-            event.itemId,
-          );
+          await fx.throwMusubiDama(p.sprites.anchor(state.ally.hero.id), p.sprites.anchor(state.enemy.id));
         }
         return;
       case 'recruitGift':
@@ -356,7 +352,7 @@ export class BattleEventAnimator {
           sprite.setTint(0x6b6f80);
           await p.sprites.tween({
             targets: sprite,
-            alpha: isHero ? 0.7 : 0.3,
+            alpha: isHero ? 0.7 : FAINTED_MONSTER_ALPHA,
             y: sprite.y + 2 * S,
             duration: 320,
           });

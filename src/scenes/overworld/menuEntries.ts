@@ -1,5 +1,3 @@
-import weights from '../../../content/character-weights.json';
-import { resolveCharacterBodySize } from '../../core/content/characterBodySizes';
 import type { ContentIndex } from '../../core/content/loader';
 import type { Item, Monster, Motif } from '../../core/content/schemas';
 import { canUse, EQUIP_SLOTS, equipSetProgress, isEquip } from '../../core/progression/inventory';
@@ -8,10 +6,9 @@ import { specialtyTreasureBonus } from '../../core/progression/specialty';
 import type { GameState } from '../../core/state/schema';
 import type { QuestionBank } from '../../questions/engine';
 import type { MenuEntry, MenuHomeKey, MenuTab } from '../../shared/menuModel';
-import { t, tOpt } from '../../ui/i18n';
-import { existingAssetUrl } from '../../rendering/assetCatalog';
+import { t } from '../../ui/i18n';
 import { itemIconUrl } from '../../rendering/itemIcons';
-import { monsterCatalog, plannedEvolutionForms, specialtyCatalog } from './catalogs';
+import { monsterCatalog, specialtyCatalog } from './catalogs';
 import { dexRegionOf } from './geography';
 
 type HeroStats = {
@@ -49,13 +46,6 @@ const STAT_LABELS: Readonly<Record<string, string>> = {
   wis: 'field.statWis',
 };
 
-export function adjacencyBonusText(bonus: { name: string; stat: string }): string {
-  return t('field.bagAdjacencyBonus', {
-    name: bonus.name,
-    stat: t(STAT_LABELS[bonus.stat] ?? bonus.stat),
-  });
-}
-
 export function itemStatRows(item: Item): { label: string; value: string }[] {
   return Object.entries(item.stats ?? {})
     .filter((entry): entry is [string, number] => typeof entry[1] === 'number' && Number.isFinite(entry[1]))
@@ -76,6 +66,19 @@ export function itemKindLabel(item: Item): string {
   if (item.kind === 'material') return t('field.itemKindMaterial');
   if (item.kind === 'key') return t('field.itemKindKey');
   return t('field.itemKindEquip', { slot: t(`slots.${item.kind}`) });
+}
+
+/** use.mp が この値以上の アイテムは「MP ぜんぶ かいふく」として あつかう（適用時は 最大MPで 止まる） */
+export const MP_FULL_RESTORE = 999;
+
+/** どうぐの「つかう」効果の表示行（HP かいふく・MP かいふく）。バッグ・おみせで 共通に使う。 */
+export function itemUseEffectLines(item: Item): string[] {
+  const lines: string[] = [];
+  if (item.use?.heal) lines.push(t('field.bagHeal', { n: item.use.heal }));
+  if (item.use?.mp) {
+    lines.push(item.use.mp >= MP_FULL_RESTORE ? t('field.bagMpFull') : t('field.bagMp', { n: item.use.mp }));
+  }
+  return lines;
 }
 
 /** セットそうびの行。そろったら効果と由来の説明を表示する。 */
@@ -114,7 +117,7 @@ export function menuTabs(mistakeCount: number): {
     { key: 'monsters', label: t('field.dexGroup'), icon: 'boss' },
     { key: 'party', label: t('field.bagTitle'), icon: 'cmd-item' },
     { key: 'skills', label: t('field.skillMenu'), icon: 'star' },
-    { key: 'specialties', label: t('field.tabSpecialties'), icon: 'star' },
+    { key: 'settings', label: t('field.settingsMenu'), icon: 'star' },
   ];
 }
 
@@ -161,7 +164,7 @@ export function bagMenu(
     .sort((a, b) => order.indexOf(a.item.kind) - order.indexOf(b.item.kind))
     .map(({ item, count }): MenuEntry => {
       const lines = [t('field.townHave', { n: count })];
-      if (item.use?.heal) lines.push(t('field.bagHeal', { n: item.use.heal }));
+      lines.push(...itemUseEffectLines(item));
       if (isEquip(item) && item.stats) lines.push(statText(item));
       if (isEquip(item)) lines.push(...setLines(content, gs, item));
       return {
@@ -282,57 +285,31 @@ export function buildMenuView(input: MenuViewInput): MenuView {
   if (tab === 'monsters') {
     const owned = new Set(game.party.owned.map((entry) => entry.monsterId));
     const monsters = monsterCatalog(content, game, input.revealAll);
-    const parents = new Map(
-      monsters.flatMap(({ m }) => (m.evolution ? [[m.evolution.to, m.id] as const] : [])),
-    );
-    const families = new Map<string, string[]>();
-    for (const { m, referencePath } of monsters) {
-      if (referencePath || families.has(m.id) || parents.has(m.id)) continue;
-      const family = [m.id];
-      let next = m.evolution?.to;
-      while (next && content.monsters.has(next) && !family.includes(next)) {
-        family.push(next);
-        next = content.monsters.get(next)?.evolution?.to;
-      }
-      for (const form of plannedEvolutionForms.get(m.id) ?? []) {
-        if (!content.monsters.has(form.id)) family.push(form.id);
-      }
-      for (const id of family) families.set(id, family);
-    }
-    const entries = monsters.map(({ m, known, referencePath }, index): MenuEntry => {
+    const entries = monsters.map(({ m, known }, index): MenuEntry => {
+      const area = t('field.dexArea', { area: areaName(m.area) });
       const region = dexRegionOf(m.area);
-      const height = resolveCharacterBodySize(m.id)?.heightCm;
-      const weight = (weights as Readonly<Record<string, number>>)[m.id];
-      const facts = [
-        { label: t('field.dexAreaLabel'), value: areaName(m.area) },
-        {
-          label: t('field.dexHeightLabel'),
-          value: height ? t('field.dexHeightValue', { n: height }) : unknown,
-        },
-        {
-          label: t('field.dexWeightLabel'),
-          value: weight ? t('field.dexWeightValue', { n: weight }) : unknown,
-        },
-        { label: t('field.dexInitialCapLabel'), value: `Lv${m.initialLevelCap}` },
-        { label: t('field.dexMaximumCapLabel'), value: `Lv${content.settings.levelCaps.monsterMaximum}` },
-      ];
       return {
         key: m.id,
         name: known ? m.name : unknown,
         group: region.id,
         groupLabel: t(region.nameKey),
-        getIcon: referencePath ? undefined : () => input.monsterArt(m),
+        getIcon: () => input.monsterArt(m),
         bagSize: monsterSize(m.id, content.monsters),
         known,
         right: t('field.dexNo', { n: String(index + 1).padStart(3, '0') }),
+        detailIndex: `${index + 1}/${monsters.length}`,
         tag: owned.has(m.id) ? t('field.dexOwned') : undefined,
-        monsterRecord: {
-          element: m.element,
-          facts: known ? facts : facts.map(({ label }) => ({ label, value: '？' })),
-          family: families.get(m.id) ?? [],
-          referenceSheet: referencePath && existingAssetUrl(referencePath),
-        },
-        lines: [],
+        sub: known ? t(`elements.${m.element}`) : undefined,
+        lines: known
+          ? [
+              area,
+              m.weakness
+                ? t('field.dexWeak', { el: t(`elements.${m.weakness}`) })
+                : t('battle.weaknessUnknown'),
+              t('field.dexInitialLevelCap', { n: m.initialLevelCap }),
+              t('field.dexMaximumLevelCap', { n: content.settings.levelCaps.monsterMaximum }),
+            ]
+          : [area, t('field.dexNotSeen')],
         blurb: known ? m.dexBlurb : undefined,
         action: null,
       };
@@ -343,39 +320,45 @@ export function buildMenuView(input: MenuViewInput): MenuView {
   if (tab === 'specialties') {
     const specialties = specialtyCatalog(content, game, input.revealAll);
     const treasure = specialtyTreasureBonus(game, content.areas, content.items);
-    const entries = specialties.map(({ area, motif, itemId, item, known }): MenuEntry => {
-      const progress = treasure.byArea.get(area.id);
+    const percent = (rate: number) => Math.round(rate * 1000) / 10;
+    const entries = specialties.map(({ area, motif, itemId, item, known }, index): MenuEntry => {
+      const region = dexRegionOf(area.id);
+      const areaTreasure = treasure.byArea.get(area.id)!;
       return {
         key: itemId,
         name: known ? motif.name : unknown,
-        group: area.id,
-        groupLabel: area.name,
+        group: region.id,
+        groupLabel: t(region.nameKey),
         getIcon: item ? () => itemIconUrl(item) : undefined,
         known,
-        tag: t(known ? 'field.treasureFound' : 'field.treasureMissing'),
-        treasureSet: {
-          currentArea: area.id === game.progress.currentArea,
-          title: tOpt(`field.treasureSetNames.${area.id}`) ?? t('field.treasureSetName', { area: area.name }),
-          activation: t('field.treasureActivation', {
-            p: progress?.total ? Math.round((progress.found / progress.total) * 100) : 0,
-          }),
-          effect: t('field.treasureEffect', {
-            p: Math.round((progress?.rate ?? 0) * 10000) / 100,
-          }),
-          crest: existingAssetUrl(`treasures/${area.id}.png`),
-        },
+        right: t('field.dexNo', { n: String(index + 1).padStart(3, '0') }),
+        detailIndex: `${index + 1}/${specialties.length}`,
+        sub: t(motifKindLabelKey(motif.kind)),
         lines: known
           ? [
               t('field.dexFrom', { area: area.name }),
+              t('field.specialtyAreaBonus', {
+                n: areaTreasure.found,
+                total: areaTreasure.total,
+                p: percent(areaTreasure.rate),
+              }),
               ...(item?.use?.heal ? [t('field.bagHeal', { n: item.use.heal })] : []),
               t('field.townHave', { n: game.inventory[itemId] ?? 0 }),
             ]
-          : [t('field.dexNotFound')],
+          : [t('field.dexFrom', { area: area.name }), t('field.dexNotFound')],
         blurb: known ? motif.blurb : undefined,
         action: null,
       };
     });
-    return { entries, empty: t('field.dexEmpty') };
+    return {
+      entries,
+      summary: t('field.specialtyBonusSummary', {
+        p: percent(treasure.rate),
+        n: treasure.found,
+        total: treasure.total,
+      }),
+      empty: t('field.dexEmpty'),
+    };
   }
 
   if (tab === 'bag') return bagMenu(content, game, stats, itemStatText, itemKindLabel);

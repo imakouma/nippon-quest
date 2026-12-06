@@ -1,4 +1,3 @@
-import { KIZUNA_MUSUBI_DAMA_ID, KIWAMI_MUSUBI_DAMA_ID } from '../../shared/musubiDama';
 /**
  * 町の人の しごと（GDD §6）。純粋関数のみ。文言は持たない（画面側が ja.json の field.town* で文にする）。
  *  - おみせ：どうぐを かう（content の shop。無い県は その県の特産品）
@@ -20,10 +19,17 @@ export interface ShopEntry {
 }
 
 /** やどやの ねだん。おかねが たりなくても とめてくれる（おかねが無くて すすめなくならないように） */
-export const INN_PRICE = 10;
+export const INN_PRICE = 100;
 /** 店の品数の上限（content の shop が無い県） */
 const SHOP_MAX = 6;
 export const MUSUBI_DAMA_ITEM_ID = 'common-musubi-dama';
+/** MP かいふくの のみもの（小・中・大・全回復）。むすび玉と 同じく どこの おみせでも買える */
+export const MP_DRINK_ITEM_IDS = [
+  'common-mana-shizuku',
+  'common-mana-mizu',
+  'common-mana-drink',
+  'common-mana-elixir',
+] as const;
 
 function inventoryTotalAfterAdding(gs: GameState, itemId: string, n: number): number | null {
   const current = gs.inventory[itemId] ?? 0;
@@ -57,9 +63,15 @@ export function shopStock(area: Area, items: ReadonlyMap<string, Item>): ShopEnt
           return [{ itemId: item.id, price: item.price }];
         })
         .slice(0, SHOP_MAX);
-  for (const id of [MUSUBI_DAMA_ITEM_ID, KIZUNA_MUSUBI_DAMA_ID, KIWAMI_MUSUBI_DAMA_ID]) {
-    const item = items.get(id);
-    if (item?.price && !out.some((entry) => entry.itemId === id)) out.push({ itemId: id, price: item.price });
+  const musubiDama = items.get(MUSUBI_DAMA_ITEM_ID);
+  if (musubiDama?.price && !out.some((entry) => entry.itemId === musubiDama.id)) {
+    out.push({ itemId: musubiDama.id, price: musubiDama.price });
+  }
+  for (const id of MP_DRINK_ITEM_IDS) {
+    const drink = items.get(id);
+    if (drink?.price && !out.some((entry) => entry.itemId === drink.id)) {
+      out.push({ itemId: drink.id, price: drink.price });
+    }
   }
   return out;
 }
@@ -112,8 +124,6 @@ export function innRest(
   gs.player.gold -= paid;
   gs.player.hp = max.hp;
   gs.player.mp = max.mp;
-  gs.player.skillMp = {};
-  for (const monster of gs.party.owned) monster.skillMp = {};
   gs.progress.lastInn = inn;
   releaseDeveloperTravelQuarantine(gs.progress.counters, inn.map);
   gs.updatedAt = now;
@@ -242,7 +252,7 @@ function conditionCount(gs: GameState, m: Mission, base: number): { have: number
 export function missionProgress(gs: GameState, m: Mission): { have: number; need: number } {
   const rec = gs.progress.missions[m.id];
   const p = conditionCount(gs, m, rec?.progress ?? 0);
-  return { have: rec?.status === 'done' ? p.need : Math.min(p.have, p.need), need: p.need };
+  return { have: Math.min(p.have, p.need), need: p.need };
 }
 
 export function missionStatus(gs: GameState, m: Mission): MissionStatus {
