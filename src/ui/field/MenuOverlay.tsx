@@ -284,7 +284,7 @@ export function MenuOverlay({
   };
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
-      if (ev.repeat && (ev.key === 'i' || ev.key === 'I')) return;
+      if (ev.repeat && (/^i$/i.test(ev.key) || (live.current.home && /^z$/i.test(ev.key)))) return;
       if (ev.target instanceof Element && ev.target.closest('.nq-dex-region') && ev.key !== 'Escape') return;
       if (
         (ev.key === 'Enter' || ev.key === ' ') &&
@@ -322,7 +322,9 @@ export function MenuOverlay({
           case ' ':
           case 'z':
           case 'Z':
-            L.openTab(L.homeSel);
+            if (ev.target instanceof HTMLButtonElement && dialogRef.current?.contains(ev.target))
+              ev.target.click();
+            else L.openTab(L.homeSel);
             break;
           case 'Escape':
           case 'x':
