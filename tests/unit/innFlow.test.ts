@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { recordPlayMinute } from '../../src/core/state/playTime';
 import { createNewGame } from '../../src/core/state/newGame';
-import { commitInnStay } from '../../src/scenes/overworld/innFlow';
+import { QuestionBank } from '../../src/questions/engine/bank';
+import { commitInnStay, runInnTalk } from '../../src/scenes/overworld/innFlow';
 
 describe('宿屋の宿泊フロー', () => {
   it('無料宿泊の案内中に更新されたプレイ時間を上書きしない', async () => {
@@ -68,4 +69,35 @@ describe('宿屋の宿泊フロー', () => {
     expect(game.player.hp).toBe(40);
     expect(freeCalls).toBe(0);
   });
+});
+
+vi.mock('../../src/ui/i18n', () => ({ t: (key: string) => key }));
+
+it('無料クイズに不正解だった会話では有料宿泊かキャンセルを選ぶ', async () => {
+  const game = createNewGame({ name: 'ハル', grade: 1 });
+  const bank = new QuestionBank();
+  const menus: string[][] = [];
+  const stay = vi.fn(async () => null);
+  await runInnTalk(
+    {
+      gs: () => game,
+      bank: () => bank,
+      choose: async (_lines, choices) => {
+        menus.push(choices);
+        return menus.length === 1 ? 1 : choices.length - 1;
+      },
+      talk: async () => {},
+      reviewMistakes: async () => 0,
+      quizChallenge: async () => false,
+      stay,
+      restScene: async () => {},
+    },
+    '受付',
+    [],
+  );
+  expect(menus).toEqual([
+    ['field.townInnStay', 'field.townInnQuiz', 'ui.cancel'],
+    ['field.townInnStay', 'ui.cancel'],
+  ]);
+  expect(stay).not.toHaveBeenCalled();
 });
