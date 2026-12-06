@@ -686,8 +686,19 @@ test('9つの実在交通を種類別に表示し、960×540と844×390に収め
     );
     await expect(overlay.locator('.nq-travel-route'), link.id).not.toHaveText('');
     await expect(overlay.locator('.nq-travel-endpoints'), link.id).toHaveAttribute('aria-label', / から /);
-    await overlay.locator('.nq-travel-cancel').click();
-    await expect(overlay, link.id).toBeHidden();
+    const cancel = overlay.locator('.nq-travel-cancel');
+    if (link === firstLink) {
+      const before = await progressSnapshot(page);
+      await cancel.press('z');
+      await expect(overlay, link.id).toBeHidden();
+      expect(await progressSnapshot(page)).toMatchObject({
+        currentMap: before.currentMap,
+        position: before.position,
+      });
+    } else {
+      await cancel.click();
+      await expect(overlay, link.id).toBeHidden();
+    }
   }
 
   await page.setViewportSize({ width: 844, height: 390 });

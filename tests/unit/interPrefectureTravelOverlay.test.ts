@@ -119,6 +119,19 @@ describe('実在交通の移動オーバーレイ', () => {
     expect(onComplete).not.toHaveBeenCalled();
   });
 
+  it('いいえにフォーカスした状態でZを押しても出発しない', async () => {
+    const { container, onComplete, onCancel } = await mount();
+    const cancel = container.querySelector<HTMLButtonElement>('.nq-travel-cancel')!;
+    cancel.focus();
+    await act(async () => {
+      cancel.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', bubbles: true, cancelable: true }));
+    });
+
+    expect(container.querySelector<HTMLElement>('[role="dialog"]')?.dataset.phase).toBe('confirm');
+    expect(onCancel).toHaveBeenCalledOnce();
+    expect(onComplete).not.toHaveBeenCalled();
+  });
+
   it('自動演出は到着を表示してから一度だけ終了する', async () => {
     vi.useFakeTimers();
     const { container, onComplete } = await mount({ durationMs: 1_000 });
