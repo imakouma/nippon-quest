@@ -71,6 +71,18 @@ export function itemStatText(item: Item): string {
     .join('　');
 }
 
+export const MP_FULL_RESTORE = 999;
+
+/** どうぐの「つかう」効果の表示行（HP かいふく・MP かいふく）。バッグ・おみせで 共通に使う。 */
+export function itemUseEffectLines(item: Item): string[] {
+  const lines: string[] = [];
+  if (item.use?.heal) lines.push(t('field.bagHeal', { n: item.use.heal }));
+  if (item.use?.mp) {
+    lines.push(item.use.mp >= MP_FULL_RESTORE ? t('field.bagMpFull') : t('field.bagMp', { n: item.use.mp }));
+  }
+  return lines;
+}
+
 export function itemKindLabel(item: Item): string {
   if (item.kind === 'consumable') return t('field.itemKindTool');
   if (item.kind === 'material') return t('field.itemKindMaterial');
@@ -161,7 +173,7 @@ export function bagMenu(
     .sort((a, b) => order.indexOf(a.item.kind) - order.indexOf(b.item.kind))
     .map(({ item, count }): MenuEntry => {
       const lines = [t('field.townHave', { n: count })];
-      if (item.use?.heal) lines.push(t('field.bagHeal', { n: item.use.heal }));
+      lines.push(...itemUseEffectLines(item));
       if (isEquip(item) && item.stats) lines.push(statText(item));
       if (isEquip(item)) lines.push(...setLines(content, gs, item));
       return {
@@ -362,12 +374,12 @@ export function buildMenuView(input: MenuViewInput): MenuView {
           effect: t('field.treasureEffect', {
             p: Math.round((progress?.rate ?? 0) * 10000) / 100,
           }),
-          crest: existingAssetUrl(`treasures/${area.id}.png`),
+          crest: existingAssetUrl(`treasures/${area.id}.webp`),
         },
         lines: known
           ? [
               t('field.dexFrom', { area: area.name }),
-              ...(item?.use?.heal ? [t('field.bagHeal', { n: item.use.heal })] : []),
+              ...(item ? itemUseEffectLines(item) : []),
               t('field.townHave', { n: game.inventory[itemId] ?? 0 }),
             ]
           : [t('field.dexNotFound')],

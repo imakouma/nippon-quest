@@ -1,10 +1,10 @@
+import { hasSpentSkillMp, restoreSkillMp, remainingSkillMp } from '../battle/skillMp';
 /**
  * バッグ（どうぐ）と そうび。純粋関数のみ（GDD §4.6）。
  *  - つかう：HP・MP を かいふくする どうぐを フィールドで つかう
  *  - そうびする：バッグの そうびを その部位に つける（前の そうびは バッグに もどる）
  *  - はずす：そうびを バッグに もどす
  */
-import { hasSpentSkillMp, restoreSkillMp } from '../battle/skillMp';
 import { equipKinds, type EquipSet, type Item } from '../content/schemas';
 import type { GameState } from '../state/schema';
 
@@ -38,23 +38,32 @@ export function canUse(gs: GameState, it: Item, max: { hp: number; mp: number })
   );
 }
 
-/** どうぐを つかう。つかえなければ null。healed＝ほんとうに かいふくした HP */
+/** どうぐを つかう。つかえなければ null。healed／mpRestored＝ほんとうに かいふくした HP／MP */
 export function useItem(
   prev: GameState,
   it: Item,
   max: { hp: number; mp: number },
   now = Date.now(),
-): { state: GameState; healed: number } | null {
+): { state: GameState; healed: number; mpRestored: number } | null {
   if (!canUse(prev, it, max)) return null;
   const gs = structuredClone(prev);
   const hp = Math.min(max.hp, gs.player.hp + (it.use?.heal ?? 0));
   const healed = hp - gs.player.hp;
   gs.player.hp = hp;
-  gs.player.mp = Math.min(max.mp, gs.player.mp + (it.use?.mp ?? 0));
-  if (it.use?.mp) restoreSkillMp(gs.player.skillMp, it.use.mp);
+  const mp = Math.min(max.mp, gs.player.mp + (it.use?.mp ?? 0));
+  const legacyMpRestored = mp - gs.player.mp;
+  const skillMp = gs.player.skillMp;
+  const spent = Object.keys(skillMp ?? {});
+  const before = spent.map((id) => remainingSkillMp(skillMp, id));
+  if (it.use?.mp) restoreSkillMp(skillMp, it.use.mp);
+  const mpRestored = Math.max(
+    legacyMpRestored,
+    ...spent.map((id, i) => remainingSkillMp(skillMp, id) - before[i]!),
+  );
+  gs.player.mp = mp;
   gs.inventory[it.id] = (gs.inventory[it.id] ?? 0) - 1;
   gs.updatedAt = now;
-  return { state: gs, healed };
+  return { state: gs, healed, mpRestored };
 }
 
 /** そうびする（バッグから 1 つ へる。前の そうびは バッグへ）。そうびでない・もっていないなら null */
