@@ -11,6 +11,8 @@ import {
   questionQueryForSkill,
   recruitQuestionQuery,
 } from '../../src/scenes/battle/questionQueries';
+import { filterCandidates, QuestionBank } from '../../src/questions/engine';
+import { read } from './helpers';
 import { selectMusubiDamaQuestion } from '../../src/scenes/battle/musubiDamaFlow';
 
 const skill = {
@@ -77,14 +79,23 @@ describe('バトル問題の問い合わせ', () => {
     expect(musubiDamaQuestionQuery('kokugo', 1, 'iwate').gradeRange).toEqual([1, 1]);
   });
 
-  it('習得わざの教科から、実際に出題できる候補を選ぶ', () => {
-    const result = selectMusubiDamaQuestion({
+  it('県タグが一致する教科を優先し、なければ習得わざの教科で出す', async () => {
+    const { bank } = await QuestionBank.load(
+      ['questions/kokugo/g1/tsutaeru/set-001.json', 'questions/sansu/g1/tashizan/set-001.json'],
+      read,
+    );
+    const options = {
       skillIds: ['sk-test'],
-      skills: new Map([['sk-test', skill]]),
-      grade: 3,
-      areaId: 'aomori',
-      hasCandidate: (query) => query.subject === 'sansu',
+      skills: new Map([['sk-test', { ...skill, subject: 'kokugo' } as Skill]]),
+      grade: 1 as const,
+      candidates: (query: Parameters<typeof filterCandidates>[1]) => filterCandidates(bank, query),
+    };
+
+    expect(selectMusubiDamaQuestion({ ...options, areaId: 'aomori' })).toMatchObject({
+      subject: 'sansu',
+      gradeRange: [1, 1],
+      tags: ['prefecture:aomori'],
     });
-    expect(result?.subject).toBe('sansu');
+    expect(selectMusubiDamaQuestion({ ...options, areaId: 'unknown-area' })?.subject).toBe('kokugo');
   });
 });

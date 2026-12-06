@@ -929,7 +929,7 @@ export class BattleScene extends Phaser.Scene {
           this.enemyDef.area,
           this.gs.settings.timeLimitScale,
           t('battle.musubiQuestionHint'),
-          (query) => filterCandidates(this.bank, query).length > 0,
+          (query) => filterCandidates(this.bank, query),
           (query, title, subject, hint) => this.runQuestion(query, title, subject, hint),
         );
         if (!prepared || this.state.outcome !== 'ongoing') return;
