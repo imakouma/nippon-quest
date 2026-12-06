@@ -23,7 +23,7 @@ export function TreasurePager({ areas, area, onChange, renderPage }: TreasurePag
   const transitionFrom = useRef(0);
   const index = areas.findIndex(([id]) => id === area);
   const firstIndex = Math.max(0, index - 1);
-  const pages = index < 0 ? [[area]] : areas.slice(firstIndex, index + 2);
+  const pages: [string, string][] = index < 0 ? [[area, '']] : areas.slice(firstIndex, index + 2);
 
   function settle(from: number) {
     const element = track.current;
