@@ -23,9 +23,6 @@
 .nq-q-choice {
   container-type: inline-size;
 }
-.nq-q-choice .nq-q-prompt {
-  font-size: 24px;
-}
 .nq-q ruby > rt {
   font-size: 12px;
   opacity: 1;
@@ -60,7 +57,13 @@
 .nq-timer-fill.nq-timer-low {
   background: #f0a24b;
 }
+.nq-question-image-loading {
+  margin: 24px;
+  color: #e9eefb;
+  font-size: 24px;
+}
 .nq-q-prompt {
+  font-size: 30px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -69,7 +72,7 @@
 .nq-q-prompt p {
   margin: 0;
   flex: 1;
-  line-height: 1.6;
+  line-height: 1.35;
 }
 .nq-q-prompt-img {
   width: auto;

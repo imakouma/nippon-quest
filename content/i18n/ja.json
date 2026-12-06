@@ -162,6 +162,7 @@
     "mapTapInstruction": "やじるしキーで しるしを うごかし、Enter または スペースで えらぶ",
     "mapTapPosition": "いまの ばしょ：よこ {x}%　たて {y}%",
     "speak": "よみあげ",
+    "loadingImages": "もんだいの えを よみこんでいます…",
     "remainingTime": "のこり {n} びょう",
     "answerNumber": "こたえ {n}",
     "answerSubmit": "こたえる",
