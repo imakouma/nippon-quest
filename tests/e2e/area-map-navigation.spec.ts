@@ -374,6 +374,7 @@ for (const name of ['iPhone 13', 'Pixel 5'] as const) {
       const pinch = await mapDialog.evaluate(async (map) => {
         const canvas = map.querySelector<HTMLElement>('.nq-wmap-canvas')!;
         const { x, y, width, height } = map.getBoundingClientRect();
+        const expectedPanX = (10 * (map as HTMLElement).offsetWidth) / width;
         const capture = map.setPointerCapture;
         // Synthetic touch pointers do not have a browser capture target.
         map.setPointerCapture = () => {};
@@ -393,21 +394,22 @@ for (const name of ['iPhone 13', 'Pixel 5'] as const) {
           return { scale: matrix.a, x: matrix.e, y: matrix.f };
         };
         try {
-          touch('pointerdown', 1, -20);
-          touch('pointerdown', 2, 20);
-          touch('pointermove', 2, 60);
+          touch('pointerdown', 1, -10);
+          touch('pointerdown', 2, 30);
+          touch('pointermove', 2, 70);
           const before = await transform();
           touch('pointerdown', 3, 40);
-          touch('pointerup', 1, -20);
-          touch('pointermove', 2, 61);
-          return { before, after: await transform() };
+          touch('pointerup', 1, -10);
+          touch('pointermove', 2, 71);
+          return { before, after: await transform(), expectedPanX };
         } finally {
-          touch('pointerup', 2, 61);
+          touch('pointerup', 2, 71);
           touch('pointerup', 3, 40);
           map.setPointerCapture = capture;
         }
       });
       expect(pinch.before.scale).toBeCloseTo(2);
+      expect(pinch.before.x).toBeCloseTo(pinch.expectedPanX, 1);
       expect(Math.abs(pinch.after.scale - pinch.before.scale)).toBeLessThanOrEqual(0.11);
       expect(Math.abs(pinch.after.x - pinch.before.x)).toBeLessThanOrEqual(2);
       expect(Math.abs(pinch.after.y - pinch.before.y)).toBeLessThanOrEqual(2);
