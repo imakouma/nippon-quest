@@ -99,10 +99,28 @@ describe('個体別レベル上限の解放', () => {
     game.player.hp = Math.floor(oldMax.hp / 2);
     game.player.mp = Math.floor(oldMax.mp / 2);
 
-    const result = unlockLevelCap(game, { kind: 'hero' }, c, 200);
+    game.party.owned.push({
+      uid: 'partner',
+      monsterId: 'aomori-ringoron',
+      level: 1,
+      levelCap: 10,
+      xp: c.xp.monster[9]!,
+    });
+    let reads = 0;
+    const monsterXp = new Proxy(c.xp.monster, {
+      get(values, key, receiver) {
+        if (typeof key === 'string' && /^\d+$/.test(key)) reads++;
+        return Reflect.get(values, key, receiver);
+      },
+    });
+    const result = unlockLevelCap(game, { kind: 'hero' }, { ...c, xp: { ...c.xp, monster: monsterXp } }, 200);
+
+    expect(reads).toBe(0);
 
     expect(result).toMatchObject({ ok: true, oldCap: 10, newCap: 20, oldLevel: 10, newLevel: 20 });
     if (!result.ok) throw new Error('expected unlock success');
+    expect(result.state.party).toBe(game.party);
+    expect(result.state.party.owned[0]?.level).toBe(1);
     const newMax = partyFromGameState(result.state, c).hero.stats;
     expect(result.state.inventory[LEARNING_FRAGMENT_ID]).toBe(0);
     expect(result.state.inventory[TRIAL_CORE_ID]).toBe(0);

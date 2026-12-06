@@ -36,11 +36,11 @@ export interface BattleSettlementDecision {
 const scaledResource = (current: number, oldMaximum: number, newMaximum: number, minimum: number) =>
   Math.max(minimum, Math.min(newMaximum, Math.round((current / Math.max(1, oldMaximum)) * newMaximum)));
 
-export function syncCappedLevels(
+export function syncHeroCappedLevel(
   previous: GameState,
   next: GameState,
   content: ContentIndex,
-): CappedLevelSync {
+): Pick<CappedLevelSync, 'state' | 'level'> {
   const before = heroLevel(previous, content.xp.hero);
   const after = heroLevel(next, content.xp.hero);
   let state = next;
@@ -60,6 +60,16 @@ export function syncCappedLevels(
     };
   }
 
+  return { state, level: { before, after } };
+}
+
+export function syncCappedLevels(
+  previous: GameState,
+  next: GameState,
+  content: ContentIndex,
+): CappedLevelSync {
+  const { state: heroState, level } = syncHeroCappedLevel(previous, next, content);
+  let state = heroState;
   const previousLevels = new Map(previous.party.owned.map((monster) => [monster.uid, monster.level]));
   const monsterLevelUps: CappedLevelSync['monsterLevelUps'] = [];
   const owned = state.party.owned.map((monster) => {
@@ -71,7 +81,7 @@ export function syncCappedLevels(
   if (owned.some((monster, index) => monster !== state.party.owned[index])) {
     state = { ...state, party: { ...state.party, owned } };
   }
-  return { state, level: { before, after }, monsterLevelUps };
+  return { state, level, monsterLevelUps };
 }
 
 export function settleBattleBag(
