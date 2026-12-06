@@ -214,10 +214,19 @@ function RegionWorldMapOverlay({
   live.current = { pickRegion, pickArea, activate, goBack, ai, n: region?.areas.length ?? 0 };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      const confirmZ = e.key === 'z' || e.key === 'Z';
+      if (confirmZ && e.repeat) return;
       const inControl =
         e.target instanceof HTMLElement &&
         e.target.closest('button, input, select, textarea, [contenteditable="true"]');
       if (inControl && (e.key === 'Enter' || e.key === ' ')) return;
+      if (confirmZ && inControl && dialogRef.current?.contains(inControl)) {
+        if (inControl instanceof HTMLButtonElement) {
+          inControl.click();
+          e.preventDefault();
+        }
+        return;
+      }
       const L = live.current;
       switch (e.key) {
         case 'ArrowLeft':
@@ -246,6 +255,7 @@ function RegionWorldMapOverlay({
         default:
           return;
       }
+      if (e.key.startsWith('Arrow')) dialogRef.current?.focus();
       e.preventDefault();
     };
     window.addEventListener('keydown', onKey);
@@ -267,6 +277,7 @@ function RegionWorldMapOverlay({
   return (
     <div
       ref={dialogRef}
+      tabIndex={-1}
       class="nq-wmap"
       role="dialog"
       aria-modal="true"

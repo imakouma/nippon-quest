@@ -225,6 +225,16 @@ test('歩行中も県名付きミニマップが残り、県マップを拡大�
 
   await page.keyboard.press('ArrowLeft');
   await page.getByRole('button', { name: /この ちほうを くわしく みる/ }).click();
+  const returnToJapan = page.locator('.nq-wmap-national-back');
+  await expect(returnToJapan).toBeFocused();
+  const beforeReturn = await player.getAttribute('data-player-tile');
+  await page.keyboard.down('z');
+  await expect(selectedJapanRegion).toBeFocused();
+  await page.keyboard.down('z');
+  await expect(selectedJapanRegion).toBeFocused();
+  await page.keyboard.up('z');
+  await expect(player).toHaveAttribute('data-player-tile', beforeReturn!);
+  await page.getByRole('button', { name: /この ちほうを くわしく みる/ }).click();
   await expect(page.getByRole('button', { name: 'まえの ちほう' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'つぎの ちほう' })).toBeVisible();
   await page.getByRole('button', { name: 'つぎの ちほう' }).click();
