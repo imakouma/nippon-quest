@@ -1144,3 +1144,77 @@ test('Iキーを押し直したときだけフィールドメニューを開閉�
     }
   }
 });
+
+test('三内丸山の救出戦後に枝選びを再開し、試練の核を重複付与しない', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/');
+  const state = createNewGame({ name: 'ハル', grade: 1 });
+  state.progress.position = { x: 46 * 16, y: 69 * 16 };
+  Object.assign(state.progress.counters, {
+    'story.prologue': 1,
+    'story.hero-identity': 1,
+    [AOMORI_FIRST_WILD_COUNTER]: 2,
+    'story.aomori.kodamaru': 1,
+    'story.aomori.kagurabi': 2,
+  });
+  state.progress.eventsDone = ['regionboss.aomori.nebuta', 'regionboss.aomori.sannai'];
+  state.inventory['trial-core'] = 1;
+  const settings = settingsSchema.parse(await read('balance/settings.json'));
+  const elements = elementTableSchema.parse(await read('balance/elements.json'));
+  const enemy = monsterSchema.parse(await read('monsters/aomori-ringoron.json'));
+  const hero = makeHero(
+    {
+      name: state.player.name,
+      level: 1,
+      baseStats: state.player.baseStats,
+      growth: settings.heroGrowth,
+      skills: [],
+      equipment: {},
+    },
+    new Map(),
+    new Map(),
+  );
+  const battleState = createBattle(
+    { ally: makeParty(hero, []), enemy: makeMonster(enemy, 4, 'enemy'), seed: 'sannai-victory' },
+    { settings, elements, skills: new Map(), items: new Map(), monsters: new Map([[enemy.id, enemy]]) },
+  );
+  const { state: saved, snapshot } = beginBattleResume(state, {
+    launch: {
+      enemyId: enemy.id,
+      level: 4,
+      zone: 'field',
+      encounterId: 'sannai-rescue-victory',
+      encounterSource: { type: 'region-boss', regionId: 'sannai' },
+    },
+    battleState: { ...battleState, outcome: 'victory' },
+    questionSeed: 'question-seed',
+    questionRngState: null,
+    perfectBySubject: {},
+  });
+  saved.battle.active = {
+    ...snapshot,
+    phase: { kind: 'settled', result: { outcome: 'victory', goldLost: 0 } },
+  };
+  saved.battle.finalizedThrough = snapshot.sequence;
+  await seedFirstSaveSlot(page, saved);
+
+  const continueToChoice = async () => {
+    await page.getByRole('menuitem', { name: 'つづきから' }).click();
+    await page.getByRole('button', { name: /スロット 1/ }).click();
+    await expect(page.locator('.nq-dlg-text')).toBeVisible();
+    await reachChoices(page);
+  };
+  await continueToChoice();
+  await page.reload();
+  await continueToChoice();
+  await page.locator('.nq-dlg-choices').getByRole('menuitem').first().click();
+  await finishDialogue(page);
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const game = window.__nq.registry.get('game');
+        return { active: game.battle.active, cores: game.inventory['trial-core'] };
+      }),
+    )
+    .toEqual({ active: null, cores: 1 });
+});

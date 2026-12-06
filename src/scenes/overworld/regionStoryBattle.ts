@@ -1,7 +1,11 @@
-import { completeAomoriIzumiko, setAomoriKodamaruPhase } from '../../core/progression/aomoriKodamaru';
+import {
+  aomoriKodamaruPhase,
+  completeAomoriIzumiko,
+  setAomoriKodamaruPhase,
+} from '../../core/progression/aomoriKodamaru';
 import { setAomoriKagurabiPhase } from '../../core/progression/aomoriKagurabi';
 import { rewardMarkedBoss } from '../../core/progression/eventReward';
-import { regionBossFlag } from '../../core/progression/route';
+import { regionBossDefeated, regionBossFlag } from '../../core/progression/route';
 import type { GameState } from '../../core/state/schema';
 import type { DialogueLine } from '../../ui/dialogue';
 import { t } from '../../ui/i18n';
@@ -97,4 +101,15 @@ export async function finishRegionStoryBattle(
 ): Promise<void> {
   if (rescue === 'sannai') await completeKodamaruStory(field);
   await field.talk(lines);
+}
+
+export async function resumeRegionStoryBattle(
+  field: AomoriStoryField,
+  area: string,
+  regionId: string,
+): Promise<void> {
+  if (area !== 'aomori' || regionId !== 'sannai') return;
+  const game = field.gs();
+  if (game && regionBossDefeated(game.progress, area, regionId) && aomoriKodamaruPhase(game) === 'following')
+    await completeKodamaruStory(field);
 }

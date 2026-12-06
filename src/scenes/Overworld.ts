@@ -22,6 +22,7 @@ import {
   prepareRegionStoryBattle,
   settleRegionStoryBattle,
   finishRegionStoryBattle,
+  resumeRegionStoryBattle,
 } from './overworld/regionStoryBattle';
 import {
   aomoriPlazaPending,
@@ -321,6 +322,7 @@ export class OverworldScene extends Phaser.Scene {
       completeRegionBoss: async (regionId) => {
         const boss = [...this.regionBosses.values()].find((candidate) => candidate.regionId === regionId);
         if (boss) await this.regionBossDefeated(boss);
+        else await resumeRegionStoryBattle(this.plazaField(), this.areaId(), regionId);
       },
       completeIslandBoss: (islandId) => this.islandBossDefeated(islandId),
     },
