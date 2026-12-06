@@ -56,3 +56,12 @@ export function toEntries(files: { file: string; raw: unknown }[]): QuestionEntr
     e.q && !e.problem && (count.get(e.q.id) ?? 0) > 1 ? { ...e, problem: `id "${e.q.id}" が 重複` } : e,
   );
 }
+
+export function parseQuestion(text: string): QuestionBase | null {
+  try {
+    const parsed = questionBaseSchema.safeParse(JSON.parse(text));
+    return parsed.success ? (parsed.data as QuestionBase) : null;
+  } catch {
+    return null;
+  }
+}
