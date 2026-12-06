@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Area } from '../../src/core/content/schemas';
 import {
   adaptEncounterStep,
@@ -197,17 +197,20 @@ describe('encounter lifecycle adapter', () => {
       encounter: { enemyId: 'forest-a', zone: 'field' as const, ground: 'forest' as const },
       forcedByPity: false,
     };
-    expect(battleFromEncounterDecision(decision, 5, createRng('level'))).toEqual(
-      battleFromEncounterDecision(decision, 5, createRng('level')),
-    );
-    expect(battleFromEncounterDecision(decision, 5, createRng('level'))).toMatchObject({
+    const heroLevel = vi.fn(() => 5);
+    const battle = battleFromEncounterDecision(decision, heroLevel, createRng('level'));
+    expect(heroLevel).toHaveBeenCalledTimes(1);
+    expect(battle).toEqual(battleFromEncounterDecision(decision, () => 5, createRng('level')));
+    expect(battle).toMatchObject({
       enemyId: 'forest-a',
       zone: 'field',
       ground: 'forest',
     });
+    heroLevel.mockClear();
     expect(
-      battleFromEncounterDecision({ kind: 'none', reason: 'interval' }, 5, createRng('level')),
+      battleFromEncounterDecision({ kind: 'none', reason: 'interval' }, heroLevel, createRng('level')),
     ).toBeNull();
+    expect(heroLevel).not.toHaveBeenCalled();
   });
 });
 
