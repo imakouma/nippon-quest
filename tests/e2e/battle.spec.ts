@@ -125,6 +125,8 @@ test('バトル：報酬のあとに、キャラが動く仲間加入演出を�
   await expect(result.getByRole('button')).toBeFocused();
 
   await expect(page.locator('.nq-recruit-scene')).toHaveCount(0);
+  await page.keyboard.press('Shift+Tab');
+  await expect(result.getByRole('region', { name: 'てに いれた もの' })).toBeFocused();
   await page.keyboard.press('z');
   const recruit = page.locator('.nq-recruit-scene');
   await expect(recruit).toBeVisible();
