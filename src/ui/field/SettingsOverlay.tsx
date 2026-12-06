@@ -66,7 +66,7 @@ export function SettingsOverlay({
         onKeyDown={(event) => {
           if (event.key !== 'Escape') return;
           event.stopPropagation();
-          back();
+          if (!event.repeat) back();
         }}
       >
         <header class="nq-menu-head">
