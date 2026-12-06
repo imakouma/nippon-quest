@@ -13,7 +13,7 @@ test('商人の会話から売買を選び直す', async ({ page }) => {
   await page.evaluate(() => {
     const game = window.__nq;
     const state = game.registry.get('game');
-    game.registry.set('game', { ...state, inventory: { 'aomori-ringo': 1, 'common-musubi-dama': 1 } });
+    game.registry.set('game', { ...state, inventory: { 'aomori-ringo': 1, 'common-musubi-dama': 3 } });
     const field = game.scene.getScene('Overworld') as Phaser.Scene & {
       openShop(speaker: string): Promise<void>;
     };
@@ -52,6 +52,30 @@ test('商人の会話から売買を選び直す', async ({ page }) => {
   await expect(rows.last()).toBeFocused();
   await page.keyboard.press('ArrowUp');
   await expect(rows.first()).toBeFocused();
+  for (const [key, remaining] of [
+    ['z', 2],
+    ['Enter', 1],
+  ] as const) {
+    // 画面の再描画より先に決定が届く入力順で、現在の行を確定する。
+    await rows.first().evaluate((button, key) => {
+      button.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }),
+      );
+      const focused = document.activeElement;
+      const confirm = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+      if (focused instanceof HTMLButtonElement && focused.dispatchEvent(confirm) && key === 'Enter')
+        focused.click();
+    }, key);
+    await expect
+      .poll(() => page.evaluate(() => window.__nq.registry.get('game').inventory))
+      .toMatchObject({
+        'aomori-ringo': 1,
+        'common-musubi-dama': remaining,
+      });
+    await expect(rows.last()).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(rows.first()).toBeFocused();
+  }
   const gold = sell.locator('.nq-town-gold');
   const initialGold = await gold.textContent();
   await rows.last().tap();
