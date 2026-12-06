@@ -2,6 +2,7 @@ import { remainingSkillMp, skillMpLimit } from '../../core/battle/skillMp';
 import { battleSkills, frontAlly, makeCompanion, SUBJECTS, type BattleDeps } from '../../core/battle/engine';
 import {
   evaluateBattleCommand,
+  evaluateBattleSkillsForSelection,
   type BattleCommandEvaluationContext,
 } from '../../core/battle/commandEvaluation';
 import type { BattleState, Combatant } from '../../core/battle/types';
@@ -181,13 +182,8 @@ export function buildSkillOptions(input: {
   preparingLabel: string;
 }): SkillOption[] {
   const { state, deps } = input;
-  return battleSkills(state, deps).map(({ skill, actorId }) => {
-    const evaluation = evaluateBattleCommand(
-      state,
-      { kind: 'skill', skillId: skill.id, actorId },
-      deps,
-      selectionContext(input.context),
-    );
+  return evaluateBattleSkillsForSelection(state, deps, input.context).map(({ entry, evaluation }) => {
+    const { skill, actorId } = entry;
     const actor =
       actorId === state.ally.hero.id
         ? state.ally.hero
@@ -231,15 +227,7 @@ export function buildCommandOptions(input: {
 }): CommandOption[] {
   const { state, deps } = input;
   const context = selectionContext(input.context);
-  const skills = battleSkills(state, deps).map((entry) => ({
-    entry,
-    evaluation: evaluateBattleCommand(
-      state,
-      { kind: 'skill', skillId: entry.skill.id, actorId: entry.actorId },
-      deps,
-      context,
-    ),
-  }));
+  const skills = evaluateBattleSkillsForSelection(state, deps, context);
   const items = Object.entries(state.ally.items)
     .filter(([, count]) => count > 0)
     .map(([itemId]) =>
