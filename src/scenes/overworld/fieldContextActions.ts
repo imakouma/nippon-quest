@@ -23,7 +23,7 @@ interface FieldContextActionSources<TNpc, TChest, TRegionBoss> {
   regionBosses(): ReadonlyMap<number, TRegionBoss>;
   areaBoss(): TileTarget | null;
   lastBoss(): TileTarget | null;
-  chestOpened(chest: TChest): boolean;
+  chestUnavailable(chest: TChest): boolean;
   activate(): void;
 }
 
@@ -103,7 +103,7 @@ export class FieldContextActions<TNpc, TChest, TRegionBoss> {
     if (
       [front, current, ...nearby].some((index) => {
         const chest = this.source.chests().get(index);
-        return chest !== undefined && !this.source.chestOpened(chest);
+        return chest !== undefined && !this.source.chestUnavailable(chest);
       })
     )
       return this.action('open');

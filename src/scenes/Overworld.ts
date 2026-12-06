@@ -209,8 +209,8 @@ import {
 import { executeFieldInteractionDecision } from './overworld/fieldInteractionRuntime';
 import {
   collectOverworldFieldInteractionCandidates,
-  chestIsOpened,
-  unopenedChests,
+  createContextChestFilter,
+  availableChests,
   dispatchOverworldFieldInteraction,
   isHarborTransition,
 } from './overworld/overworldFieldInteraction';
@@ -474,7 +474,7 @@ export class OverworldScene extends Phaser.Scene {
     this.createHero(sx, sy);
     this.createMichiru();
     this.contactEffects = attachPlayerContactEffects(this);
-    this.fieldActions = new FieldContextActions({
+    this.fieldActions = new FieldContextActions<Npc, Chest, RegionBoss>({
       playerTile: () => this.playerTile(),
       facing: () => this.facing,
       indexOf: (x, y) => this.idx(x, y),
@@ -494,7 +494,7 @@ export class OverworldScene extends Phaser.Scene {
       regionBosses: () => this.regionBosses,
       areaBoss: () => this.areaBoss,
       lastBoss: () => this.lastBoss,
-      chestOpened: this.isChestOpened,
+      chestUnavailable: this.chestUnavailable,
       activate: () => this.routeFieldInteraction('context-button'),
     });
     this.enterRegion(sx, sy);
@@ -840,7 +840,8 @@ export class OverworldScene extends Phaser.Scene {
         areaBossTile: this.areaBoss?.tile ?? null,
         lastBossTile: this.lastBoss?.tile ?? null,
         npcs: this.npcs,
-        chests: input === 'context-button' ? unopenedChests(this.chests, this.isChestOpened) : this.chests,
+        chests:
+          input === 'context-button' ? availableChests(this.chests, this.chestUnavailable) : this.chests,
         signs: this.signs,
       },
       intent,
@@ -917,8 +918,11 @@ export class OverworldScene extends Phaser.Scene {
   private readonly activateContextAction = (): void => {
     if (this.fieldActions.activate()) this.renderHud();
   };
-
-  private readonly isChestOpened = (chest: Chest): boolean => chestIsOpened(this.gs(), chest);
+  private readonly chestUnavailable = createContextChestFilter(
+    () => this.gs(),
+    () => this.content()?.items,
+    (id) => this.stampsOf(id),
+  );
   private syncContextAction(): void {
     if (this.fieldActions.sync()) this.renderHud();
   }
@@ -1530,12 +1534,10 @@ export class OverworldScene extends Phaser.Scene {
     const all = area && entry ? entry.stamps.map((m) => motifStamp(area.id, m)) : this.stampIds;
     return { n: all.filter((s) => have.includes(s)).length, total: all.length };
   }
-  /** その県の 名所スタンプ（★）の motif id ぜんぶ（にほんちずと 同じ） */
   private stampsOf(areaId: string): readonly string[] {
     const data = this.cache.json.get(WORLD_MAP_KEY) as WorldMapData | undefined;
     return data?.regions.flatMap((r) => r.areas).find((a) => a.id === areaId)?.stamps ?? [];
   }
-  /** 県の ★ が ぜんぶ そろったら めいさんひんの そうびを わたす（カットイン → ひとこと） */
   private async checkMeisan(): Promise<void> {
     const c = this.content();
     const gs = this.gs();

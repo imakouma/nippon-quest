@@ -748,6 +748,45 @@ test('スマホでチャージ技を選んだ仲間が先に倒れてもMPとゲ
   await page.screenshot({ path: info.outputPath('charge-after-knockout.png') });
 });
 
+test('開封済みの特産品箱から名産装備をタップで回収できる', async ({ page }) => {
+  const { width, height } = page.viewportSize()!;
+  await page.setViewportSize({ width: height, height: width });
+  await page.goto('/');
+  const game = createNewGame({ name: 'ハル', grade: 1 });
+  game.progress.position = { x: 44 * 16, y: 90 * 16 };
+  game.progress.fieldSnapshot.facing = 'up';
+  Object.assign(game.progress.counters, {
+    'story.prologue': 1,
+    'story.hero-identity': 1,
+    'story.aomori.first-wild': 2,
+    'visit:aomori-field': 1,
+  });
+  const world = await (await page.request.get('/worldmap.json')).json();
+  const aomori = world.regions[0].areas.find((area: { id: string }) => area.id === 'aomori');
+  game.dex.motifs = aomori.stamps.map((id: string) => `aomori.${id}`);
+  await seedFirstSaveSlot(page, game);
+  await page.getByRole('menuitem', { name: /つづきから/ }).tap();
+  await page.getByRole('button', { name: /スロット 1/ }).tap();
+  await expect(page.locator('canvas[data-player-tile]')).toHaveAttribute('data-player-tile', '44,90');
+  const open = page.locator('.nq-context-action').filter({ hasText: /開|あける/ });
+  await open.tap();
+  const dialogue = page.locator('.nq-dlg');
+  const cutin = page.locator('.nq-cutin');
+  await expect(dialogue).toBeVisible();
+  for (let i = 0; i < 8 && !(await cutin.isVisible()); i++) {
+    if (await dialogue.isVisible()) await dialogue.press('Enter');
+  }
+  await expect(cutin).toBeVisible();
+  const reward = () => page.evaluate(() => window.__nq.registry.get('game').inventory['aomori-meisan-ringo']);
+  expect(await reward()).toBe(1);
+  await cutin.tap();
+  await expect(dialogue).toBeVisible();
+  for (let i = 0; i < 8 && (await dialogue.isVisible()); i++) await dialogue.press('Enter');
+  await expect(dialogue).toBeHidden();
+  await expect(open).toBeHidden();
+  expect(await reward()).toBe(1);
+});
+
 test('スマホのフィールドでメニューをタップして開ける', async ({ page, browserName }, testInfo) => {
   test.setTimeout(120_000);
   const size = page.viewportSize()!;

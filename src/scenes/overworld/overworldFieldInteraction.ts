@@ -1,3 +1,5 @@
+import type { Item } from '../../core/content/schemas';
+import { meisanEarned } from '../../core/progression/meisan';
 import type { GameState } from '../../core/state/schema';
 import type {
   FieldInteractionCandidate,
@@ -341,14 +343,38 @@ export function chestIsOpened(
   return state?.progress.chestsOpened.includes(chest.key) ?? false;
 }
 
-export function unopenedChests<T>(
+export function createContextChestFilter(
+  getGame: () => GameState | undefined,
+  getItems: () => ReadonlyMap<string, Item> | undefined,
+  stampsOf: (areaId: string) => readonly string[],
+): (chest: { key: string; specialty?: { stamp: string; area: { id: string } } }) => boolean {
+  let lastState: GameState | undefined;
+  let lastItems: ReadonlyMap<string, Item> | undefined;
+  let rewardAreas = new Set<string | undefined>();
+  return (chest) => {
+    const game = getGame();
+    if (!chestIsOpened(game, chest)) return false;
+    if (!chest.specialty || !game) return true;
+    const items = getItems();
+    if (game !== lastState || items !== lastItems) {
+      lastState = game;
+      lastItems = items;
+      rewardAreas = new Set(
+        meisanEarned(game, items?.values() ?? [], stampsOf).map((item) => item.areaOrigin),
+      );
+    }
+    return !rewardAreas.has(chest.specialty.area.id);
+  };
+}
+
+export function availableChests<T>(
   chests: ReadonlyMap<number, T>,
-  isOpened: (chest: T) => boolean,
+  unavailable: (chest: T) => boolean,
 ): TileLookup {
   return {
     has: (tile) => {
       const chest = chests.get(tile);
-      return chest !== undefined && !isOpened(chest);
+      return chest !== undefined && !unavailable(chest);
     },
   };
 }

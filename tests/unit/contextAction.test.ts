@@ -1,5 +1,5 @@
 import { createNewGame } from '../../src/core/state/newGame';
-import { chestIsOpened, unopenedChests } from '../../src/scenes/overworld/overworldFieldInteraction';
+import { chestIsOpened, availableChests } from '../../src/scenes/overworld/overworldFieldInteraction';
 import { describe, expect, it, vi } from 'vitest';
 import {
   resolveContextAction,
@@ -148,7 +148,7 @@ describe('FieldContextActions', () => {
       regionBosses: () => new Map<number, { tile: number }>(),
       areaBoss: () => null,
       lastBoss: () => null,
-      chestOpened: (chest: { opened: boolean }) => chest.opened,
+      chestUnavailable: (chest: { opened: boolean }) => chest.opened,
       activate,
     });
 
@@ -181,7 +181,7 @@ describe('FieldContextActions', () => {
       regionBosses: () => new Map<number, { tile: number }>(),
       areaBoss: () => null,
       lastBoss: () => null,
-      chestOpened: (chest: { opened: boolean }) => chest.opened,
+      chestUnavailable: (chest: { opened: boolean }) => chest.opened,
       activate: vi.fn(),
     });
 
@@ -206,7 +206,7 @@ it('画面の操作候補では開封済み宝箱を除外し、未開封だけ�
     [2, { key: 'unopened' }],
     [3, { key: 'specialty', specialty: { stamp: 'aomori:motif' } }],
   ]);
-  const available = unopenedChests(chests, (chest) => chestIsOpened(game, chest));
+  const available = availableChests(chests, (chest) => chestIsOpened(game, chest));
   expect([1, 2, 3, 4].filter((tile) => available.has(tile))).toEqual([2]);
   expect(chests.has(1)).toBe(true);
 });
