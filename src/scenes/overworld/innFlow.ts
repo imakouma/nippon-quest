@@ -83,13 +83,10 @@ export async function runInnTalk(
     if (canQuiz && choice === 1) {
       await runtime.talk([{ speaker, text: t('field.townInnQuizStart') }]);
       const correct = await runtime.quizChallenge();
-      if (correct === null) {
-        await runtime.talk([{ speaker, text: t('field.townInnQuizNone') }]);
-        continue;
-      }
       if (!correct) {
         canQuiz = false;
-        await runtime.talk([{ speaker, text: t('field.townInnQuizWrong') }]);
+        const message = correct === null ? 'field.townInnQuizNone' : 'field.townInnQuizWrong';
+        await runtime.talk([{ speaker, text: t(message) }]);
         continue;
       }
       const freeStay = await runtime.stay(0, 0, () =>
