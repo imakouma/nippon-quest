@@ -965,6 +965,8 @@ export class BattleScene extends Phaser.Scene {
           await this.wait(900);
           return;
         }
+        cmd = { kind: 'skill', skillId: sk.id, result, actorId };
+        await this.checkpoint({ kind: 'resolved-command', command: cmd });
         const band = scoreBand(result.score);
         playSfx(band === 'perfect' ? 'combo' : band === 'miss' ? 'miss' : 'select');
         const m = this.content.settings.scoreMultipliers[band].toFixed(1);
@@ -975,13 +977,11 @@ export class BattleScene extends Phaser.Scene {
           undefined,
           900,
         );
-        cmd = { kind: 'skill', skillId: sk.id, result, actorId };
-        break;
+        return this.executeCommand(cmd, false);
       }
     }
     await this.executeCommand(cmd);
   }
-
   /** act/Tween中はresolved-commandを維持し、演出完了後だけ次の安全境界へ進める。 */
   private async executeCommand(cmd: Command, persistResolved = true): Promise<void> {
     this.state = await runCheckpointedBattleCommand({

@@ -381,6 +381,16 @@ test('バトル：必殺技を えらぶと 問題が出て、答えると採点
   await expect(question).toHaveAttribute('aria-modal', 'true');
   expect(await question.evaluate((node) => node.contains(document.activeElement))).toBe(true);
   await answerCurrentQuestion(page);
+  const savedPhase = await page.waitForFunction(() => {
+    if (!document.querySelector('.nq-band-perfect, .nq-band-good, .nq-band-weak, .nq-band-miss')) {
+      return null;
+    }
+    return window.__nq.registry.get('game').battle.active?.phase ?? null;
+  });
+  expect(await savedPhase.jsonValue()).toMatchObject({
+    kind: 'resolved-command',
+    command: { kind: 'skill', skillId: 'sk-kazoe-giri', result: { score: expect.any(Number) } },
+  });
   // 問題を閉じて、メッセージ送りを含めてターンまたは決着まで進むことを確認する。
   // ゲージ加算量は、乱数や問題形式に依存しない core のユニットテストで検証する。
   await expect(page.locator('.nq-bq')).toHaveCount(0, { timeout: 10_000 });
