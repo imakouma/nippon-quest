@@ -85,7 +85,14 @@ test('道具の説明欄では決定キーで道具を使わずスクロール�
     battle.syncViews();
     battle.showCommands();
   });
-  await page.locator('[data-cmd="item"]').click();
+  const firstCommand = page.locator('[data-cmd="skill"]');
+  await expect(firstCommand).toBeFocused();
+  await firstCommand.evaluate((button) => {
+    button.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    const focused = document.activeElement;
+    if (focused instanceof HTMLButtonElement && focused.dispatchEvent(enter)) focused.click();
+  });
   const option = page.locator('[data-item]');
   await expect(option).toBeFocused();
   await page.keyboard.press('Tab');
