@@ -362,7 +362,7 @@ export function buildMenuView(input: MenuViewInput): MenuView {
           effect: t('field.treasureEffect', {
             p: Math.round((progress?.rate ?? 0) * 10000) / 100,
           }),
-          crest: existingAssetUrl(`treasures/${area.id}.png`),
+          crest: existingAssetUrl(`treasures/${area.id}.webp`),
         },
         lines: known
           ? [
