@@ -129,6 +129,10 @@ export function BagOverlay({
     const onKey = (e: KeyboardEvent) => {
       const isConfirm = e.key === 'Enter' || e.key === ' ';
       const isZ = e.key === 'z' || e.key === 'Z';
+      if (e.repeat && (isConfirm || isZ)) {
+        e.preventDefault();
+        return;
+      }
       const selectedItem =
         e.target instanceof HTMLElement ? e.target.closest<HTMLElement>('[data-bag-key]') : null;
       if (isConfirm && selectedItem) {
