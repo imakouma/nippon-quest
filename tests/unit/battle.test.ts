@@ -497,6 +497,16 @@ describe('コンボ＆ストリーク', () => {
     expect(s.player.maxCombo).toBe(2);
   });
 
+  it('再開した戦闘で正解してもコンボ数が保存可能な上限を超えない', async () => {
+    const { state } = await setup();
+    const cap = Number.MAX_SAFE_INTEGER;
+    const s = { ...tough(state), player: { ...state.player, comboCount: cap, maxCombo: cap } };
+    const result = act(s, { kind: 'skill', skillId: 'sk-tashizan-giri', result: R(1) }, D);
+
+    expect(result.state.player).toMatchObject({ comboCount: cap, maxCombo: cap });
+    expect(result.events).toContainEqual(expect.objectContaining({ t: 'combo', count: cap }));
+  });
+
   it('2 コンボ いじょうで combo イベント（ボーナスの 倍率つき）', async () => {
     const { state } = await setup();
     const s: BattleState = { ...tough(state), player: { ...state.player, comboCount: 3 } };
