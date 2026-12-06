@@ -645,7 +645,9 @@ export class OverworldScene extends Phaser.Scene {
     const look = ap ?? gs?.player.appearance ?? { hair: 0, skin: 0, cloth: 0 };
     const eq = gs ? activeEquipment(gs) : {};
     const key = heroKey(look, eq);
-    addSheet(this.textures, key, heroDetailSheet(heroLook(look, eq)), HERO_DETAIL_W, HERO_DETAIL_H);
+    if (!this.textures.exists(key)) {
+      addSheet(this.textures, key, heroDetailSheet(heroLook(look, eq)), HERO_DETAIL_W, HERO_DETAIL_H);
+    }
     return key;
   }
 

@@ -963,6 +963,23 @@ test('愛知のとこやの会話をタップで進めて髪型メニューを�
   await page.getByRole('menuitem', { name: /つづきから/ }).tap();
   await page.getByRole('button', { name: /スロット 1/ }).tap();
   await expect(page.locator('canvas[data-player-tile]')).toHaveAttribute('data-player-tile', '39,19');
+  const cachedLook = await page.evaluate(() => {
+    const scene = window.__nq.scene.getScene('Overworld') as unknown as { heroSheet(): string };
+    const key = scene.heroSheet();
+    const createElement = document.createElement;
+    let canvases = 0;
+    document.createElement = function (tagName, options) {
+      if (tagName === 'canvas') canvases++;
+      return createElement.call(this, tagName, options);
+    };
+    try {
+      const cachedKey = scene.heroSheet();
+      return { sameKey: cachedKey === key, canvases };
+    } finally {
+      document.createElement = createElement;
+    }
+  });
+  expect(cachedLook).toEqual({ sameKey: true, canvases: 0 });
   await page.getByRole('button', { name: 'はなす', exact: true }).tap();
 
   const dialogue = page.getByRole('dialog', { name: 'かいわ' });
