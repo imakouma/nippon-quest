@@ -1207,7 +1207,19 @@ test('三内丸山の救出戦後に枝選びを再開し、試練の核を重�
   await continueToChoice();
   await page.reload();
   await continueToChoice();
-  await page.locator('.nq-dlg-choices').getByRole('menuitem').first().click();
+  const branches = page.locator('.nq-dlg-choices').getByRole('menuitem');
+  await expect(branches.first()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(branches.last()).toBeFocused();
+  await page.keyboard.press('z');
+  await expect(page.locator('.nq-dlg-text')).toContainText('させそうだね');
+  await reachChoices(page);
+  await expect(branches.first()).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(branches.last()).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(branches.first()).toBeFocused();
+  await page.keyboard.press('z');
   await finishDialogue(page);
   await expect
     .poll(() =>
