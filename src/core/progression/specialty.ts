@@ -142,7 +142,7 @@ export function applySpecialtyTreasureBonus(stats: Stats, bonus: SpecialtyTreasu
 
 /**
  * モンスターのドロップに、そのモンスターの県の特産品を足した monsters を返す（元の Map は書き換えない）。
- * 合わせて rate の確率（1 つあたり rate / 特産品の数）。もともとドロップにある特産品は そのまま（二重にしない）。
+ * 追加した特産品のうち少なくとも1つが落ちる確率を rate にする。もともとのドロップはそのまま残す。
  * 地方ボス（area が島の id）は県が無いので足さない。
  */
 export function withSpecialtyDrops(
@@ -161,7 +161,8 @@ export function withSpecialtyDrops(
       out.set(id, m);
       continue;
     }
-    const each = Math.round((rate / list.length) * 1000) / 1000;
+    // 独立抽選ですべて外れる確率の積を 1 - rate に合わせる。
+    const each = 1 - (1 - rate) ** (1 / list.length);
     out.set(id, { ...m, drops: [...m.drops, ...list.map((s) => ({ itemId: s.item.id, rate: each }))] });
   }
   return out;
