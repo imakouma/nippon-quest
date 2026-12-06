@@ -143,6 +143,32 @@ for (const viewport of [
       battle.syncViews();
       battle.showCommands();
     });
+    const searches = await page.evaluate(() => {
+      const battle = window.__nq.scene.getScene('Battle') as unknown as {
+        hasQuestion(skill: unknown): boolean;
+        commandEvaluationContext(): unknown;
+        itemOptions(): unknown;
+        swapOptions(): unknown;
+      };
+      const original = battle.hasQuestion;
+      let calls = 0;
+      battle.hasQuestion = (skill) => {
+        calls += 1;
+        return original.call(battle, skill);
+      };
+      try {
+        battle.commandEvaluationContext();
+        const baseline = calls;
+        battle.itemOptions();
+        const item = calls - baseline;
+        battle.swapOptions();
+        return { baseline, item, swap: calls - baseline - item };
+      } finally {
+        battle.hasQuestion = original;
+      }
+    });
+    expect(searches.baseline).toBeGreaterThan(0);
+    expect(searches).toMatchObject({ item: 0, swap: 0 });
     for (const menu of ['item', 'swap']) {
       await page.locator(`[data-cmd="${menu}"]`).click();
       const options = page.locator('.nq-menu .nq-opt');
