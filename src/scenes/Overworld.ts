@@ -2411,7 +2411,7 @@ export class OverworldScene extends Phaser.Scene {
         },
       },
       rng: this.rng,
-      heroLevel: this.heroLevel(),
+      heroLevel: () => this.heroLevel(),
       suppressed,
     });
     this.encounterPolicyState = result.state;

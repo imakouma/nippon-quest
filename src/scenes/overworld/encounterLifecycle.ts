@@ -297,19 +297,19 @@ export function createEncounterLifecycle(ports: EncounterLifecyclePorts): Encoun
 
 export function battleFromEncounterDecision(
   decision: EncounterDecision<EncounterSelection>,
-  heroLevel: number,
+  heroLevel: () => number,
   rng: Rng,
 ): BattleSceneData | null {
   if (decision.kind === 'none') return null;
   const { enemyId, zone, ground } = decision.encounter;
-  return { enemyId, level: encounterLevel(heroLevel, rng), zone, ...(ground ? { ground } : {}) };
+  return { enemyId, level: encounterLevel(heroLevel(), rng), zone, ...(ground ? { ground } : {}) };
 }
 
 export function resolveEncounterStep(input: {
   state: EncounterPolicyState;
   context: EncounterStepContext;
   rng: Rng;
-  heroLevel: number;
+  heroLevel: () => number;
   suppressed?: boolean;
 }): { state: EncounterPolicyState; battle: BattleSceneData | null } {
   const result = decideContentEncounterStep(input.state, input.context, input.rng, input.suppressed);
