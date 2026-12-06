@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { completeNewGameSetup } from './newGame';
+import { createNewGame } from '../../src/core/state/newGame';
+import { completeNewGameSetup, seedFirstSaveSlot } from './newGame';
 
 test.use({ hasTouch: true });
 
@@ -153,4 +154,35 @@ test('カードで変更した音量と移動操作の設定が保存される',
   await expect(sliders.nth(2)).toHaveValue('150');
   await expect(sliders.nth(3)).toHaveValue('2');
   await expect(settings.getByRole('combobox')).toHaveValue('wasd');
+});
+
+test('図鑑では戻るキーを押し直すまでメニューを閉じない', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto('/');
+  const game = createNewGame({ name: 'ハル', grade: 1 });
+  game.progress.position = { x: 656, y: 1392 };
+  Object.assign(game.progress.counters, {
+    'story.prologue': 1,
+    'story.hero-identity': 1,
+    'story.aomori.first-wild': 2,
+  });
+  game.progress.eventsDone.push('tutorial.battle-basics');
+  await seedFirstSaveSlot(page, game);
+  await page.getByRole('menuitem', { name: 'つづきから' }).tap();
+  await page.getByRole('button', { name: /スロット 1/ }).tap();
+  const menu = page.getByRole('dialog', { name: 'メニュー' });
+  const home = menu.locator('.nq-menu-home');
+  for (const key of ['x', 'Escape']) {
+    await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
+    await home.getByRole('button', { name: 'ずかん', exact: true }).tap();
+    await expect(menu.locator('.nq-dex-grid')).toBeVisible();
+
+    await page.keyboard.down(key);
+    await expect(home).toBeVisible();
+    await page.keyboard.down(key);
+    await page.keyboard.up(key);
+    await expect(home).toBeVisible();
+    await page.keyboard.press(key);
+    await expect(menu).toHaveCount(0);
+  }
 });

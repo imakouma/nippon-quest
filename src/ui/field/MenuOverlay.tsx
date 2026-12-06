@@ -282,7 +282,8 @@ export function MenuOverlay({
   };
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
-      if (ev.repeat && (/^i$/i.test(ev.key) || (live.current.home && /^z$/i.test(ev.key)))) return;
+      if (ev.repeat && (/^(escape|[ix])$/i.test(ev.key) || (live.current.home && /^z$/i.test(ev.key))))
+        return;
       if (ev.target instanceof Element && ev.target.closest('.nq-dex-region') && ev.key !== 'Escape') return;
       if (
         (ev.key === 'Enter' || ev.key === ' ') &&
