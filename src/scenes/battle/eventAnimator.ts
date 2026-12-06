@@ -66,7 +66,7 @@ export interface BattleEventAnimationPort {
   };
   hud: {
     popup(x: number, y: number, text: string, kind: PopupView['kind']): void;
-    currentEnemyHp(): number;
+    currentEnemy(): EnemyView | null;
     patchEnemy(patch: Partial<EnemyView>): void;
     patchAllyHp(id: string, delta: number): void;
     patchGauge(subject: string, value: number, gain?: number): void;
@@ -96,6 +96,17 @@ export interface BattleEventAnimationPort {
 export class BattleEventAnimator {
   private musubiPending = false;
   constructor(private readonly port: BattleEventAnimationPort) {}
+
+  private patchEnemyStop(event: Extract<BattleEvent, { t: 'status' | 'skipTurn' }>): void {
+    const effects = this.port.hud.currentEnemy()?.effects ?? [];
+    const turns =
+      event.t === 'skipTurn'
+        ? event.remain
+        : (effects.find((effect) => effect.kind === 'stopped')?.turns ?? 0) + event.turns;
+    const next = effects.filter((effect) => effect.kind !== 'stopped');
+    if (turns > 0) next.push({ kind: 'stopped', direction: 'neutral', turns });
+    this.port.hud.patchEnemy({ effects: next });
+  }
 
   async play(event: BattleEvent): Promise<void> {
     const p = this.port;
@@ -161,7 +172,7 @@ export class BattleEventAnimator {
           if (p.lastMotif()) fx.motifPop(anchor, p.lastMotif()!);
           if (big) p.camera.shake(120, 0.006);
           p.hud.popup(anchor.x, anchor.y, String(event.amount), big ? 'crit' : 'damage');
-          p.hud.patchEnemy({ hp: Math.max(0, p.hud.currentEnemyHp() - event.amount) });
+          p.hud.patchEnemy({ hp: Math.max(0, (p.hud.currentEnemy()?.hp ?? 0) - event.amount) });
           await Promise.all([p.sprites.flash(enemy, 0xffffff, 2), p.sprites.shake(enemy, big ? 16 : 10)]);
         } else {
           p.audio.play('hurt');
@@ -187,7 +198,9 @@ export class BattleEventAnimator {
         fx.healRing(anchor, 0x8fe36f);
         p.hud.popup(anchor.x, anchor.y, `+${event.amount}`, 'heal');
         if (event.side === 'enemy')
-          p.hud.patchEnemy({ hp: Math.min(state.enemy.stats.hp, p.hud.currentEnemyHp() + event.amount) });
+          p.hud.patchEnemy({
+            hp: Math.min(state.enemy.stats.hp, (p.hud.currentEnemy()?.hp ?? 0) + event.amount),
+          });
         else p.hud.patchAllyHp(event.targetId, event.amount);
         await p.clock.wait(500);
         return;
@@ -211,6 +224,7 @@ export class BattleEventAnimator {
         return;
       }
       case 'status': {
+        this.patchEnemyStop(event);
         p.audio.play('scan');
         const anchor = p.sprites.anchor(state.enemy.id);
         p.effects.burst(anchor.x, anchor.y, 0x80c6ff, 'bt.fx.star', 12, 60);
@@ -233,6 +247,7 @@ export class BattleEventAnimator {
         p.hud.setTurn(event.turn);
         return;
       case 'skipTurn':
+        this.patchEnemyStop(event);
         p.audio.play('miss');
         void fx.guardRing(p.sprites.anchor(event.targetId), 0x80c6ff);
         await p.sprites.shake(enemy, 6);

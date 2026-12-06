@@ -1162,7 +1162,7 @@ export class BattleScene extends Phaser.Scene {
       },
       hud: {
         popup: (x, y, text, kind) => this.popup(x, y, text, kind),
-        currentEnemyHp: () => this.hud.get().enemy?.hp ?? 0,
+        currentEnemy: () => this.hud.get().enemy,
         patchEnemy: (patch) => this.patchEnemy(patch),
         patchAllyHp: (id, delta) => this.patchAllyHp(id, delta),
         patchGauge: (subject, value, gain) => this.patchGauge(subject, value, gain),
