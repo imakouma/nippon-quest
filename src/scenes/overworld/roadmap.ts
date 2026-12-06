@@ -140,7 +140,8 @@ export function buildRuntimeRoadmapViewModel(input: {
 export function buildRoadmapViewModel(input: RoadmapViewModelInput): RoadmapViewModel {
   const units = [...input.units];
   const grandfatheredUnitIds = [...(input.grandfatheredUnitIds ?? [])];
-  const nodes = buildRoadmapNodes({ ...input, units, grandfatheredUnitIds });
+  const unitMastery = aggregateUnitMastery(input.mastery);
+  const nodes = buildNodesWithMastery({ ...input, units, grandfatheredUnitIds }, unitMastery);
   const nodeByCanonicalId = new Map(nodes.map((node) => [canonicalUnitId(node.id), node]));
   const plan = buildLearningPlan({
     graph: input.curriculum,
@@ -148,7 +149,7 @@ export function buildRoadmapViewModel(input: RoadmapViewModelInput): RoadmapView
     conceptStates: input.conceptStates ?? {},
     attempts: input.learningPlan.attempts,
     recentQuestionIds: input.learningPlan.recentQuestionIds,
-    unitMastery: aggregateUnitMastery(input.mastery),
+    unitMastery,
     grandfatheredUnitIds,
     gradeScope: {
       grade: input.playerGrade,
@@ -188,8 +189,14 @@ export function buildRoadmapViewModel(input: RoadmapViewModelInput): RoadmapView
 
 /** GameState と教材定義から表示専用データを作る。Phaser/DOMには依存しない。 */
 export function buildRoadmapNodes(input: RoadmapInput): RoadmapNode[] {
+  return buildNodesWithMastery(input, aggregateUnitMastery(input.mastery));
+}
+
+function buildNodesWithMastery(
+  input: Omit<RoadmapInput, 'mastery'>,
+  aggregatedMastery: ReturnType<typeof aggregateUnitMastery>,
+): RoadmapNode[] {
   const allUnits = [...input.units];
-  const aggregatedMastery = aggregateUnitMastery(input.mastery);
   const unitById = new Map(allUnits.map((unit) => [unit.id, unit]));
   const replacedLegacyUnits = new Set(
     allUnits
