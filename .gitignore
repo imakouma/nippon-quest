@@ -10,6 +10,8 @@ graphify-out
 content/manifest.json
 content/content-bundle.json
 content/questions-bundle.json
+content/question-review-index.json
+content/question-review-first-page.json
 content/questions-g*-bundle.json
 raw/**
 !raw/.gitkeep

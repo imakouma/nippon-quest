@@ -9,6 +9,7 @@ import { orderUnitQuestions } from './nonMathReviewOrder';
 import { useMemo, useState } from 'preact/hooks';
 import type { QuestionCatalog } from '../core/content/manifest';
 import type { QuestionBase } from '../questions/contracts';
+import type { QuestionEntry } from './questionReviewEntries';
 import { PICTURE_KEYS, pictureUrl, type PictureKey } from '../questions/renderers/shared/pictures';
 import { tOpt } from '../ui/i18n';
 import { RubyLabel } from '../ui/RubyLabel';
@@ -23,22 +24,10 @@ import {
 import { defaultFolderHidden, defaultFolderKey, folderSubject, isUnfiled } from './folderLayout';
 import { useFolderState } from './useFolderState';
 
-export interface QuestionEntry {
-  /** "<ファイル>#<何番目>" */
-  key: string;
-  file: string;
-  index: number;
-  /** ファイルに 書いてある まま（$schema も そのまま） */
-  raw: unknown;
-  /** 共通部分（QuestionBase）が 読めたとき */
-  q: QuestionBase | null;
-  /** スキーマに 合わない・未登録タイプ・id の 重複 など */
-  problem: string | null;
-}
-
 export interface QuestionListProps {
   entries: QuestionEntry[];
   allQuestionsReady: boolean;
+  firstPage?: { rows: QuestionEntry[]; total: number };
   /** 単元コード → 名前（units.json） */
   units: ReadonlyMap<string, string>;
   /** 教科コード → 名前（i18n の subjects） */
@@ -137,6 +126,7 @@ function filesForUnit(
 export function QuestionList({
   entries,
   allQuestionsReady,
+  firstPage,
   units,
   subjects,
   catalog,
@@ -198,6 +188,7 @@ export function QuestionList({
   const shown = learningScope ? filtered : orderUnitQuestions(filtered);
   if (learningScope) shown.sort((a, b) => mathReviewRank(a.q) - mathReviewRank(b.q));
   const visible = shown.slice(0, 200);
+  const initialPage = awaitingAll && scopeUnit === null && !filtering ? firstPage : undefined;
   const bad = pool.filter((e) => e.problem).length;
 
   const facet = (
@@ -229,28 +220,31 @@ export function QuestionList({
     );
   };
   const byText = (a: string, b: string) => a.localeCompare(b);
-  const questionRows = awaitingAll ? (
-    <p class="pg-empty" role="status">
-      {pgText('loadingQuestions')}
-    </p>
-  ) : (
-    <div class="pg-question-list" role="list">
-      {visible.map((e) => (
-        <Row
-          key={e.key}
-          e={e}
-          unitName={e.q ? units.get(e.q.unit) : undefined}
-          selected={selected === e.key}
-          onPick={onPick}
-          imageUrl={imageUrl}
-          folderTools={activeFolderTools}
-          allowFolderMove={!learningScope}
-          units={units}
-        />
-      ))}
-      {shown.length > visible.length && <p class="pg-empty">{pgText('first200')}</p>}
-    </div>
-  );
+  const questionRows =
+    awaitingAll && !initialPage ? (
+      <p class="pg-empty" role="status">
+        {pgText('loadingQuestions')}
+      </p>
+    ) : (
+      <div class="pg-question-list" role="list">
+        {(initialPage?.rows ?? visible).map((e) => (
+          <Row
+            key={e.key}
+            e={e}
+            unitName={e.q ? units.get(e.q.unit) : undefined}
+            selected={selected === e.key}
+            onPick={onPick}
+            imageUrl={imageUrl}
+            folderTools={activeFolderTools}
+            allowFolderMove={!learningScope}
+            units={units}
+          />
+        ))}
+        {(initialPage ? initialPage.total > initialPage.rows.length : shown.length > visible.length) && (
+          <p class="pg-empty">{pgText('first200')}</p>
+        )}
+      </div>
+    );
 
   return (
     <nav class="pg-list" aria-label={pgText('find')}>
