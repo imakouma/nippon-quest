@@ -19,7 +19,7 @@ import {
   scoreMultiplier,
 } from '../../src/core/battle/damage';
 import { createRng } from '../../src/core/rng';
-import { resolveHit } from '../../src/core/battle/actionResolver';
+import { resolveCompanionAction, resolveHit } from '../../src/core/battle/actionResolver';
 import { resolveBattleRuleset } from '../../src/core/battle/ruleset';
 import type { Skill } from '../../src/core/content/schemas';
 import type { ActionResult, BattleEvent, BattleState, Combatant, Command } from '../../src/core/battle/types';
@@ -599,6 +599,31 @@ describe('オトモ（Companion）', () => {
       true,
     );
     expect(r.state.enemy.hp).toBeLessThan(9999);
+  });
+
+  it('オトモの追撃は一度の走査で同威力の先頭技を選び、MPが尽きたら通常攻撃する', async () => {
+    const { state } = await setup({ withMonster: true });
+    const battle = tough(state);
+    const partner = battle.ally.monsters[0]!;
+    const first = testSkill({ id: 'first' });
+    const second = testSkill({ id: 'second' });
+    const charged = testSkill({ id: 'charged', power: 200, costGauge: 5 });
+    partner.skills = ['missing', charged.id, first.id, second.id];
+    partner.skillMp = { first: 1, second: 1, charged: 1 };
+    const buildArray = vi.spyOn(partner.skills, 'map');
+    const defs = withSkills([first, second, charged]);
+    const rng = createRng('companion');
+    const actOnce = () => {
+      const events: BattleEvent[] = [];
+      resolveCompanionAction(battle, defs, rng, events, { actionId: 'turn:1:action:0' }, partner.id);
+      return events.find((event) => event.t === 'act');
+    };
+
+    expect(actOnce()).toMatchObject({ command: 'skill', skillId: first.id });
+    expect(actOnce()).toMatchObject({ command: 'skill', skillId: second.id });
+    expect(actOnce()).toMatchObject({ command: 'attack' });
+    expect(partner.skillMp).toEqual({ first: 0, second: 0, charged: 1 });
+    expect(buildArray).not.toHaveBeenCalled();
   });
 
   it('自動交代で出たオトモは倒れた仲間の行動を引き継がない', async () => {
