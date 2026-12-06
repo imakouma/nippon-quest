@@ -1,10 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 import type Phaser from 'phaser';
+import type { BattleEventAnimator } from '../../src/scenes/battle/eventAnimator';
 import type { BattleState } from '../../src/core/battle/types';
 
 type StatusBattle = Phaser.Scene & {
   state: BattleState;
   syncViews(): void;
+  createEventAnimator(): BattleEventAnimator;
 };
 
 async function start(page: Page): Promise<void> {
@@ -55,5 +57,22 @@ test('状態チップを表示し、戦いの記録は表示しない', async ({
       true,
     );
   }
+  const stopped = enemyEffects.filter({ hasText: 'うごけない' });
+  const remaining = await page.evaluate(async () => {
+    const battle = window.__nq.scene.getScene('Battle') as StatusBattle;
+    const animator = battle.createEventAnimator();
+    const event = { actionId: 'turn:1:action:0', targetId: battle.state.enemy.id } as const;
+    battle.state.enemy.skipTurns = 0;
+    await animator.play({ ...event, t: 'skipTurn', remain: 0 });
+    const afterSkip = document.querySelector('[data-status-effect="stopped"]')?.textContent ?? null;
+    await animator.play({ ...event, t: 'status', turns: 1 });
+    const afterStatus = document.querySelector('[data-status-effect="stopped"]')?.textContent ?? null;
+    await animator.play({ ...event, t: 'skipTurn', remain: 0 });
+    return { afterSkip, afterStatus };
+  });
+  expect(remaining).toEqual({ afterSkip: null, afterStatus: 'うごけない×1T' });
+  await expect(stopped).toHaveCount(0);
+  await expect(enemyEffects.filter({ hasText: 'こうげき▲3T' })).toBeVisible();
+  await expect(enemyEffects.filter({ hasText: 'ぼうぎょ▼2T' })).toBeVisible();
   expect(errors).toEqual([]);
 });
