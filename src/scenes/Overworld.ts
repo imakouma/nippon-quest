@@ -1,4 +1,3 @@
-import { aomoriTownPaper, hasSeenAomoriTownPaper, recordAomoriTownPaper } from './overworld/aomoriPaper';
 import { aomoriKagurabiPhase } from '../core/progression/aomoriKagurabi';
 import {
   aomoriChapterAfter,
@@ -15,6 +14,7 @@ import {
 import { aomoriPlaza, applyAomoriEncounter, aomoriNickname } from './overworld/aomoriPlaza';
 import {
   aomoriTemporaryDeparture,
+  presentAomoriTemporaryDeparture,
   aomoriRescueAt,
   preloadAomoriRescueVisuals,
 } from './overworld/aomoriRescueRoute';
@@ -1241,13 +1241,9 @@ export class OverworldScene extends Phaser.Scene {
     const game = this.gs();
     const departure = game && aomoriTemporaryDeparture(game, this.mapKey, id);
     if (departure) {
-      this.setGame(departure.game);
-      this.fieldPartner.clearStory();
-      void this.fieldFlow.run('aomori-departure', async () => {
-        const showTown = id === 'sannai' && !hasSeenAomoriTownPaper(departure.game);
-        await this.talk([...(showTown ? aomoriTownPaper() : []), { text: t(departure.key) }]);
-        const current = this.gs();
-        if (showTown && current) this.setGame(recordAomoriTownPaper(current));
+      void this.fieldFlow.run('aomori-departure', (flow) => {
+        this.fieldPartner.clearStory();
+        return presentAomoriTemporaryDeparture(this.plazaField(), this.mapKey, id, flow.signal);
       });
     }
     this.renderHud();
