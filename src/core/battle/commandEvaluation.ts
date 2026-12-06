@@ -142,11 +142,17 @@ function battleItemTarget(state: BattleState, item: Item): BattleCommandTarget {
   return weakestAlly(state);
 }
 
+function usefulBattleItemTarget(state: BattleState, item: Item): BattleCommandTarget | null {
+  const selected = battleItemTarget(state, item);
+  const target = combatantForTarget(state, selected);
+  const takesEffect =
+    (!!item.use?.heal && target.hp < target.stats.hp) || (!!item.use?.mp && needsBattleMp(state, target));
+  return takesEffect ? selected : null;
+}
+
 export function canUseBattleItem(state: BattleState, item: Item): boolean {
   if (item.kind !== 'consumable' || !item.use) return false;
-  if (item.use.recruit) return true;
-  const target = combatantForTarget(state, battleItemTarget(state, item));
-  return (!!item.use.heal && target.hp < target.stats.hp) || (!!item.use.mp && needsBattleMp(state, target));
+  return !!item.use.recruit || usefulBattleItemTarget(state, item) !== null;
 }
 
 export function battleSkills(
@@ -336,12 +342,9 @@ function evaluateCommand(
           [{ kind: 'item', itemId: item.id, amount: 1 }],
         );
       }
-      if (!canUseBattleItem(state, item)) return denied('item-no-effect');
-      return allowed(
-        state.ally.hero.id,
-        [battleItemTarget(state, item)],
-        [{ kind: 'item', itemId: item.id, amount: 1 }],
-      );
+      const target = usefulBattleItemTarget(state, item);
+      if (!target) return denied('item-no-effect');
+      return allowed(state.ally.hero.id, [target], [{ kind: 'item', itemId: item.id, amount: 1 }]);
     }
     case 'swap': {
       const target = state.ally.monsters[ref.monsterIndex];

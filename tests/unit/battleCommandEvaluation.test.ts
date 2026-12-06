@@ -447,6 +447,23 @@ it('技のMPを使用者ごとに1ずつ消費し、0なら行動せず拒否す
   expect(second.state.turn).toBe(first.state.turn);
 });
 
+it('MP回復の対象を一度だけ選び、選んだ対象を評価結果に使う', async () => {
+  const state = await setup(false);
+  const hero = state.ally.hero;
+  hero.skills = ['sk-tashizan-giri'];
+  hero.skillLoadoutActive = true;
+  hero.skillMp = { 'sk-tashizan-giri': 0 };
+  hero.mp = hero.stats.mp;
+  state.ally.items['common-mana-shizuku'] = 1;
+  const scan = vi.spyOn(hero.skills, 'some');
+
+  const evaluated = evaluateBattleCommand(state, { kind: 'item', itemId: 'common-mana-shizuku' }, D);
+
+  expect(evaluated.allowed).toBe(true);
+  expect(evaluated.resolvedTargets).toEqual([{ side: 'ally', combatantId: hero.id }]);
+  expect(scan).toHaveBeenCalledTimes(2);
+});
+
 it('戦闘で使えない技のMP残量より、オトモの編成中の技を優先して回復する', async () => {
   const state = await setup();
   const hero = state.ally.hero;
