@@ -109,6 +109,7 @@ import { BattleEventAnimator } from './battle/eventAnimator';
 import { resolveBattleLaunchRuleset } from './battle/rulesetSetup';
 import { BattleResumeRuntime, resumeLaunch, runCheckpointedBattleCommand } from './battle/resumeRuntime';
 import {
+  createStageEnemy,
   ensureMonsterTexture,
   monsterBodyGroundY,
   monsterBodyTargetHeight,
@@ -390,10 +391,8 @@ export class BattleScene extends Phaser.Scene {
     const targetBodyHeight = monsterBodyTargetHeight(bodySize.heightCm, this.layout);
     const enemyGroundY = monsterBodyGroundY(targetBodyHeight, this.layout);
     this.enemyScale = targetBodyHeight / this.enemySize;
-    const eKey = ensureMonsterTexture(this.textures, def, this.state.enemy.element, this.enemySize, isBoss);
-    this.enemySprite = createMonsterSprite(this, def.id, this.layout.enemy.x, enemyGroundY, eKey).setDepth(
-      10,
-    );
+    const { x } = this.layout.enemy;
+    this.enemySprite = createStageEnemy(this, def, this.state.enemy, this.enemySize, isBoss, x, enemyGroundY);
     const bodyBounds = monsterFrameVisibleBounds(
       this.textures,
       this.enemySprite.texture.key,
