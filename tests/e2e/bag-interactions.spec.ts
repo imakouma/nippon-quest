@@ -247,6 +247,16 @@ test('どうぐが増えても詳細と操作を保ち、クリック追加・�
   await page.keyboard.press('ArrowRight');
   await expect(tiles.last()).toBeFocused();
   await expect(tiles.last()).toHaveAttribute('aria-pressed', 'true');
+  const toolFilter = filters.getByRole('button', { name: 'どうぐ' });
+  await toolFilter.press('Enter');
+  await expect(toolFilter).toHaveAttribute('aria-pressed', 'true');
+  await expect(bag.locator('[data-bag-key="hero"]')).toHaveClass(/nq-focus/);
+  await page.evaluate(
+    () => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
+  );
+  await expect(toolFilter).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(filters.getByRole('button', { name: 'そうび' })).toBeFocused();
   await filters.getByRole('button', { name: 'ぜんぶ' }).click();
   await expect(apple).toHaveAccessibleName('りんご');
   await expect(bag.locator('.nq-bag-reserve-name')).toHaveCount(0);

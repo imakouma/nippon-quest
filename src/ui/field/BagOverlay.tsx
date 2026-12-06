@@ -67,25 +67,31 @@ export function BagOverlay({
   }, [m.key, filter, sig]);
   const boxRef = useRef<HTMLDivElement>(null);
   const pouchRef = useRef<HTMLUListElement>(null);
+  const focusSelection = useRef(true);
   useModalFocus(boxRef, '[data-bag-key].nq-focus');
 
   useEffect(() => {
+    const shouldFocus = focusSelection.current;
+    focusSelection.current = true;
+    if (!shouldFocus) return;
     const frame = requestAnimationFrame(() => {
       boxRef.current?.querySelector<HTMLElement>('[data-bag-key].nq-focus')?.focus();
     });
     return () => cancelAnimationFrame(frame);
   }, [m.key]);
 
-  const pick = (k: number) => {
+  const pick = (k: number, moveFocus = true) => {
     if (!order[k]) return;
     if (k === sel) {
       boxRef.current?.querySelector<HTMLElement>(`[data-bag-key="${CSS.escape(order[k]!.key)}"]`)?.focus();
       return;
     }
     playSfx('move');
+    focusSelection.current = moveFocus;
     setSel(k);
     setNotice(null);
     setShowMessage(false);
+    if (!moveFocus) return;
     const el = boxRef.current?.querySelector(`[data-bag-key="${CSS.escape(order[k]!.key)}"]`);
     el?.scrollIntoView({ block: 'nearest' });
   };
@@ -329,8 +335,10 @@ export function BagOverlay({
                   type="button"
                   key={key}
                   aria-pressed={filter === key}
-                  onClick={() => {
-                    if (outside.includes(m) && key !== 'all' && category(m) !== key) pick(0);
+                  onClick={(event) => {
+                    if (outside.includes(m) && key !== 'all' && category(m) !== key) {
+                      pick(0, document.activeElement !== event.currentTarget);
+                    }
                     setFilter(key);
                   }}
                 >
