@@ -12,11 +12,25 @@ async function openKokugoAtlas(page: Page, state: ReturnType<typeof createNewGam
   await seedFirstSaveSlot(page, state);
   await page.getByRole('menuitem', { name: /つづきから/ }).tap();
   await page.getByRole('button', { name: /スロット 1/ }).tap();
+  await expect(page.getByRole('button', { name: 'メニュー', exact: true })).toBeVisible();
+  const calls = await page.evaluateHandle(() => {
+    const scene = window.__nq.scene.getScene('Overworld') as unknown as { roadmapViewModel(): unknown };
+    const original = scene.roadmapViewModel.bind(scene);
+    let count = 0;
+    scene.roadmapViewModel = () => {
+      count++;
+      return original();
+    };
+    return () => count;
+  });
   await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
+  expect(await calls.evaluate((read) => read())).toBe(0);
   await page
     .locator('.nq-menu-home')
     .getByRole('button', { name: /がくしゅう/ })
     .tap();
+  await expect(page.locator('.nq-learning-book-kokugo')).toBeVisible();
+  expect(await calls.evaluate((read) => read())).toBe(1);
   await page.locator('.nq-learning-book-kokugo').tap();
   const atlas = page.frameLocator('.nq-roadmap-atlas');
   await expect(atlas.locator('main')).toHaveAttribute('data-subject', 'kokugo');

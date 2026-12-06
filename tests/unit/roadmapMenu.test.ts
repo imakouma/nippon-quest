@@ -237,7 +237,7 @@ async function showRoadmap(
   options: {
     container?: HTMLElement;
     focusKey?: string;
-    roadmapView?: RoadmapViewModel;
+    roadmapView?: RoadmapViewModel | (() => RoadmapViewModel);
     stayHome?: boolean;
   } = {},
 ): Promise<HTMLElement> {
@@ -272,6 +272,13 @@ async function showRoadmap(
     await act(async () => container.querySelector<HTMLButtonElement>('.nq-menu-card')!.click());
   return container;
 }
+it('ロードマップはホームで集計せず、学習カテゴリを開くときだけ集計する', async () => {
+  const buildView = vi.fn(() => ({ nodes, todayPlan: { items: [], allComplete: false } }));
+  const home = await showRoadmap(vi.fn(), true, false, { roadmapView: buildView, stayHome: true });
+  expect(buildView).not.toHaveBeenCalled();
+  await act(async () => home.querySelector<HTMLButtonElement>('.nq-menu-card')!.click());
+  expect(buildView).toHaveBeenCalledTimes(1);
+});
 
 const todayProgress = {
   mastery: 0,
