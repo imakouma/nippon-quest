@@ -9,10 +9,9 @@ export function battleQuestionStatus(
   game: GameState,
   subject: Subject,
 ): (id: string) => BattleQuestionStatus {
-  const perfect = perfectQuestionIds(game, subject);
-  const { attempts, mistakes, mistakeDates, recent } = game.learning;
+  const { mistakes, mistakeDates, recent } = game.learning;
   const answered = new Set([...mistakes, ...Object.keys(mistakeDates ?? {}), ...recent]);
-  for (const attempt of attempts) answered.add(attempt.questionId);
+  const perfect = perfectQuestionIds(game, subject, answered);
   return (id) => {
     if (perfect.has(id)) return 'perfect';
     return answered.has(id) ? 'imperfect' : 'unanswered';
