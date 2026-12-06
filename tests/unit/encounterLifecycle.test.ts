@@ -255,6 +255,25 @@ describe('encounter lifecycle', () => {
     expect(calls).toEqual(['apply:boss-resume:complete-source']);
   });
 
+  it('settled結果の処理が失敗した場合は成功を返さず、再試行できる', async () => {
+    const failure = new Error('result failed');
+    const applyResult = vi.fn().mockRejectedValueOnce(failure).mockResolvedValueOnce(undefined);
+    const { lifecycle, flow } = lifecycleHarness({ applyResult });
+    const encounter = context('boss-resume', { type: 'area-boss' });
+
+    await expect(lifecycle.resumeResult(encounter, result('victory'))).resolves.toBe(false);
+    expect(flow.errors).toEqual([failure]);
+    await expect(lifecycle.resumeResult(encounter, result('victory'))).resolves.toBe(true);
+  });
+
+  it('settled結果の処理中にキャンセルされた場合は成功を返さない', async () => {
+    const flow = flowHarness();
+    const applyResult = vi.fn(async () => flow.cancel());
+    const { lifecycle } = lifecycleHarness({ flow, applyResult });
+
+    await expect(lifecycle.resumeResult(context('boss-resume'), result('victory'))).resolves.toBe(false);
+  });
+
   it('cancel後に届いたresultを無視し、fieldを復帰する', async () => {
     const { lifecycle, ports, flow } = lifecycleHarness();
     const started = lifecycle.start(context('enc-1'));
