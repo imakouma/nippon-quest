@@ -47,19 +47,28 @@ export function nextRegionGate(
   targets: readonly string[],
   gates: readonly { tile: number; between: readonly [string, string]; open: boolean }[],
 ): number | null {
+  const gatesByRegion = new Map<string, Array<{ next: string; tile: number }>>();
+  for (const gate of gates) {
+    if (!gate.open) continue;
+    const [from, to] = gate.between;
+    for (const [region, next] of [
+      [from, to],
+      [to, from],
+    ] as const) {
+      const neighbors = gatesByRegion.get(region);
+      const link = { next, tile: gate.tile };
+      if (neighbors) neighbors.push(link);
+      else gatesByRegion.set(region, [link]);
+    }
+  }
   const visited = new Set([current]);
   const queue: Array<{ region: string; first: number | null }> = [{ region: current, first: null }];
   for (const step of queue) {
-    for (const gate of gates) {
-      if (!gate.open) continue;
-      const next =
-        gate.between[0] === step.region
-          ? gate.between[1]
-          : gate.between[1] === step.region
-            ? gate.between[0]
-            : null;
+    const neighbors = gatesByRegion.get(step.region);
+    if (!neighbors) continue;
+    for (const { next, tile } of neighbors) {
       if (!next || visited.has(next)) continue;
-      const first = step.first ?? gate.tile;
+      const first = step.first ?? tile;
       if (targets.includes(next)) return first;
       visited.add(next);
       queue.push({ region: next, first });
