@@ -26,8 +26,8 @@ describe('特産品のドロップ', () => {
     const added = after.drops.filter((d) => !before.drops.some((b) => b.itemId === d.itemId));
     expect(added.length).toBeGreaterThan(0);
     for (const d of added) expect(d.itemId.startsWith('aomori-')).toBe(true);
-    const total = added.reduce((a, d) => a + d.rate, 0);
-    expect(total).toBeCloseTo(rate, 2);
+    const noAddedDrop = added.reduce((probability, drop) => probability * (1 - drop.rate), 1);
+    expect(1 - noAddedDrop).toBeCloseTo(rate, 10);
     // 元の Map は書き換えない
     expect(c.monsters.get('aomori-ringoron')!.drops).toEqual(before.drops);
   });
