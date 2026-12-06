@@ -6,7 +6,7 @@
  * ロジックは持たない（何を描くか・どこへ行けるかは Overworld が計算して渡す）。
  * 操作：↑↓ えらぶ / Z・Enter ワープ / X・Esc・M とじる。地図のしるしをタップしても選べる。
  */
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
 import { RubyLabel } from '../RubyLabel';
@@ -14,7 +14,7 @@ import { displayText } from '../ruby';
 import { playSfx } from '../sfx';
 import { useModalFocus } from '../useModalFocus';
 import { terrainDetailScale } from './areaMapTerrain';
-import { useTerrain, journalRegionLabels, placeJournalLabels } from './journalMapTerrain';
+import { useTerrain, journalRegionLabels, useJournalLabelLayout } from './journalMapTerrain';
 import { MarkIcon, areaMarkAccessibleLabel } from './areaMapMarkers';
 export { areaMarkAccessibleLabel } from './areaMapMarkers';
 import type { AreaMapView, PlaceOption } from './areaMapTypes';
@@ -88,63 +88,7 @@ export function AreaMapOverlay({
   const ref = useTerrain(map, detailScale, mode === 'goals');
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const regionLabels = journalRegionLabels(map);
-  const mapCanvasRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const canvas = mapCanvasRef.current;
-    if (mode !== 'goals' || !canvas) return;
-    const elements = [...canvas.querySelectorAll<HTMLElement>('.nq-journal-region-label')];
-    const place = () => {
-      const viewport = canvas.getBoundingClientRect();
-      const scale = viewport.width / mapWidth;
-      if (!scale) return;
-      const markers = [...canvas.querySelectorAll('.nq-journal-map-dot, .nq-journal-map-here')].map(
-        (marker) => {
-          const bounds = marker.getBoundingClientRect();
-          return {
-            x: (bounds.left + bounds.width / 2 - viewport.left) / scale,
-            y: (bounds.top + bounds.height / 2 - viewport.top) / scale,
-            width: bounds.width / scale + 4,
-            height: bounds.height / scale + 4,
-          };
-        },
-      );
-      const positions = placeJournalLabels(
-        elements.map((element, index) => {
-          const bounds = element.getBoundingClientRect();
-          const centerY = bounds.top + bounds.height / 2;
-          // The browser can position ruby readings above the label's own box.
-          const halfHeight = Math.max(
-            bounds.height / 2,
-            ...[...element.querySelectorAll('rt')].map((ruby) => {
-              const reading = ruby.getBoundingClientRect();
-              return Math.max(centerY - reading.top, reading.bottom - centerY);
-            }),
-          );
-          return {
-            x: (regionLabels[index]!.x + 0.5) * cell,
-            y: (regionLabels[index]!.y + 0.5) * cell,
-            width: bounds.width / scale,
-            height: (2 * halfHeight) / scale,
-          };
-        }),
-        mapWidth,
-        mapHeight,
-        markers,
-      );
-      elements.forEach((element, index) => {
-        element.style.left = `${positions[index]!.x}px`;
-        element.style.top = `${positions[index]!.y}px`;
-      });
-    };
-    place();
-    let active = true;
-    void document.fonts.ready.then(() => {
-      if (active) place();
-    });
-    return () => {
-      active = false;
-    };
-  });
+  const mapCanvasRef = useJournalLabelLayout(mode === 'goals', regionLabels, cell, mapWidth, mapHeight);
   const place = places[sel];
   const dialogRef = useRef<HTMLDivElement>(null);
   useModalFocus(dialogRef, '.nq-amap-list .nq-focus');
