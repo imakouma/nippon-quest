@@ -211,13 +211,13 @@ export function missionsFor(
       reward: { gold: 40 + k * 30, xp: 20 + k * 20 },
     });
   });
-  const food = [...items.values()].find(
-    (it) =>
-      it.areaOrigin === area.id &&
-      it.kind === 'consumable' &&
-      area.motifs.some((m) => it.id === `${area.id}-${m.id}`),
-  );
-  if (food)
+  for (const food of items.values()) {
+    if (
+      food.areaOrigin !== area.id ||
+      food.kind !== 'consumable' ||
+      !area.motifs.some((motif) => food.id === `${area.id}-${motif.id}`)
+    )
+      continue;
     out.push({
       id: `${area.id}-ms-auto-${out.length + 1}`,
       title: titles.collect(food.name, 2),
@@ -226,6 +226,8 @@ export function missionsFor(
       // ごほうびは おかね（むかしの やくそう 3 こぶんを 足した）
       reward: { gold: 100 },
     });
+    break;
+  }
   return out;
 }
 
