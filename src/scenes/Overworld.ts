@@ -3119,7 +3119,6 @@ export class OverworldScene extends Phaser.Scene {
     return regionMiniMapView({
       data: this.cache.json.get(WORLD_MAP_KEY) as WorldMapData | undefined,
       areaId: this.areaId(),
-      visited: this.visitedAreas(),
       base,
       heroOnBase: this.heroOnBase(),
       fallbackAt: () => this.whereAmI()?.at,
