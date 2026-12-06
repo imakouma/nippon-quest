@@ -1,3 +1,4 @@
+import { VIEW } from './overworldView';
 import { ELEVATION_UNIT_PX, elevationAt, type TerrainElevation } from '../../core/world/terrainElevation';
 
 export interface ElevationViewBand {
@@ -18,7 +19,8 @@ export interface ElevationView {
   faces: ElevationFace[];
 }
 
-const STAIRS_TILE = 306;
+const isStair = (tile: number | undefined) =>
+  tile === VIEW.STAIRS_LEFT || tile === VIEW.STAIRS || tile === VIEW.STAIRS_RIGHT;
 
 export function buildElevationView(
   tileIds: readonly number[],
@@ -45,10 +47,7 @@ export function buildElevationView(
         x: x * tileSize,
         y: (y + 1) * tileSize - upper * ELEVATION_UNIT_PX,
         height: (upper - lower) * ELEVATION_UNIT_PX,
-        style:
-          tileIds[index] === STAIRS_TILE || tileIds[index + elevation.width] === STAIRS_TILE
-            ? 'stairs'
-            : 'cliff',
+        style: isStair(tileIds[index]) || isStair(tileIds[index + elevation.width]) ? 'stairs' : 'cliff',
       });
     }
   }

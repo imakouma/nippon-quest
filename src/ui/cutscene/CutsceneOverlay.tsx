@@ -13,6 +13,7 @@ export interface CutsceneOverlayProps {
   lines: DialogueLine[];
   illustrations?: readonly string[];
   kind: CutsceneKind;
+  completionLabel?: string;
   heroName: string;
   fairyName: string;
   heroArt: string;
@@ -24,6 +25,7 @@ export function CutsceneOverlay({
   lines,
   illustrations,
   kind,
+  completionLabel,
   heroName,
   fairyName,
   heroArt,
@@ -39,6 +41,7 @@ export function CutsceneOverlay({
   const illustration = illustrations?.[index];
   const tw = useTypewriter(line ? index : null, lineText);
   const isLast = index >= lines.length - 1;
+  const showBegin = !!completionLabel && isLast && tw.done;
   const fairyActive = line?.speaker === fairyName;
   const heroActive = line?.speaker === heroName;
 
@@ -60,7 +63,7 @@ export function CutsceneOverlay({
   live.current = { advance, finish };
 
   useEffect(() => {
-    if (!auto || !tw.done) return;
+    if (!auto || !tw.done || showBegin) return;
     let timer: number | undefined;
     const syncAutoAdvance = () => {
       window.clearTimeout(timer);
@@ -76,7 +79,7 @@ export function CutsceneOverlay({
       document.removeEventListener('visibilitychange', syncAutoAdvance);
       window.clearTimeout(timer);
     };
-  }, [auto, index, lineText, tw.done]);
+  }, [auto, index, lineText, showBegin, tw.done]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -162,17 +165,21 @@ export function CutsceneOverlay({
         <button type="button" aria-pressed={auto} onClick={() => setAuto((value) => !value)}>
           {t(auto ? 'cutscene.autoOn' : 'cutscene.autoOff')}
         </button>
-        <button type="button" onClick={finish}>
-          {t('cutscene.skip')}
-        </button>
+        {!showBegin && (
+          <button type="button" onClick={finish}>
+            {t('cutscene.skip')}
+          </button>
+        )}
       </div>
 
-      <button
-        type="button"
-        class="nq-cutscene-advance"
-        aria-label={t('cutscene.advance')}
-        onClick={advance}
-      />
+      {!showBegin && (
+        <button
+          type="button"
+          class="nq-cutscene-advance"
+          aria-label={t('cutscene.advance')}
+          onClick={advance}
+        />
+      )}
       <div id="nq-cutscene-dialogue" class={`nq-cutscene-dialogue ${!line.speaker ? 'is-narration' : ''}`}>
         {line.speaker && (
           <div class="nq-cutscene-name">
@@ -182,8 +189,17 @@ export function CutsceneOverlay({
         <p aria-live={tw.done ? 'polite' : 'off'}>
           <TypedText text={line.text} n={tw.n} />
         </p>
-        <span class="nq-cutscene-mode">{auto ? t('cutscene.auto') : t('cutscene.manual')}</span>
-        {tw.done && <span class="nq-cutscene-next">{isLast ? t('cutscene.begin') : '▼'}</span>}
+        {showBegin ? (
+          <button class="nq-cutscene-begin" type="button" onClick={finish}>
+            {completionLabel}
+          </button>
+        ) : (
+          tw.done && (
+            <span class="nq-cutscene-next" aria-hidden="true">
+              ▼
+            </span>
+          )
+        )}
       </div>
     </section>
   );

@@ -612,6 +612,7 @@
     "journalPick": "もくひょうを えらぶと ちずに しるしを つけるよ。",
     "journalMarked": "ちずに ばしょを しめしているよ。",
     "journalNoLocation": "ばしょが きまっていない もくひょうだよ。",
+    "journalCurrentLocation": "いま いる ところ",
     "journalRegionBoss": "{region}の ぬしを さがそう",
     "journalRegionShort": {
       "aomori": {
@@ -2707,11 +2708,9 @@
     "sceneLabel": "ものがたりの シーン",
     "autoOn": "オート ON",
     "autoOff": "オート OFF",
-    "auto": "オート",
-    "manual": "ておくり",
     "skip": "スキップ",
     "advance": "つぎの せりふへ",
-    "begin": "はじまる",
+    "begin": "ぼうけんを はじめる",
     "progress": "{now} / {total}"
   },
   "newGame": {

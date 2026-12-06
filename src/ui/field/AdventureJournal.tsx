@@ -31,7 +31,7 @@ export function AdventureJournal({
             <span class={`nq-journal-icon nq-journal-icon-${entry.kind}`} aria-hidden="true">
               <JournalIcon kind={entry.kind} />
             </span>
-            <span>
+            <span class="nq-journal-goal-text">
               <RubyLabel text={entry.title} />
               <small>
                 <RubyLabel text={entry.detail} />
