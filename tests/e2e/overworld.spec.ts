@@ -928,8 +928,11 @@ test('開発者モードでも町の人と話し、店を利用できる', async
     const game = window.__nq.registry.get('game');
     return { gold: game.player.gold as number, inventory: game.inventory as Record<string, number> };
   });
-  await shop.locator('.nq-wmap-go').click();
+  await page.keyboard.down('z');
   await expect(shop.locator('.nq-party-msg')).toContainText('かった');
+  await page.keyboard.down('z');
+  await page.keyboard.down('z');
+  await page.keyboard.up('z');
   const after = await page.evaluate(() => {
     const game = window.__nq.registry.get('game');
     return { gold: game.player.gold as number, inventory: game.inventory as Record<string, number> };
@@ -938,6 +941,14 @@ test('開発者モードでも町の人と話し、店を利用できる', async
   expect(
     Object.entries(after.inventory).some(([id, count]) => count === (before.inventory[id] ?? 0) + 1),
   ).toBe(true);
+  expect(Object.values(after.inventory).reduce((sum, count) => sum + count, 0)).toBe(
+    Object.values(before.inventory).reduce((sum, count) => sum + count, 0) + 1,
+  );
+
+  await shop.locator('.nq-wmap-go').click();
+  await expect
+    .poll(() => page.evaluate(() => window.__nq.registry.get('game').player.gold as number))
+    .toBeLessThan(after.gold);
 });
 
 test('フィールドでは右ボタンを長押ししても移動せず、左ボタンで移動する', async ({ page }) => {
