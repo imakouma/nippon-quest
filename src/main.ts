@@ -288,6 +288,19 @@ game.events.on('title:prepare-start', (grade: NewGameOptions['grade']) => {
   prepareStartupMaps(import.meta.env.BASE_URL.replace(/\/$/, ''), INITIAL_FIELD_MAP);
 });
 
+async function loadQuestionBank(
+  grade: NewGameOptions['grade'],
+  read = readGradeQuestions(grade),
+): Promise<QuestionBank> {
+  const [content, { QuestionBank }] = await Promise.all([ensureContent(), import('./questions/engine/bank')]);
+  const files = content.questionFilesByGrade?.[String(grade)] ?? [];
+  const { bank, report } = await QuestionBank.load(files, read);
+  if (report.skipped.length) console.warn('[questions] 読み込めなかった問題:', report.skipped);
+  if (report.omitted)
+    console.warn(`[questions] 表示材料が足りない旧問題を ${report.omitted} 件 除外しました`);
+  return bank;
+}
+
 function ensureQuestionBank(grade: NewGameOptions['grade']): Promise<QuestionBank> {
   const loadedGrade = game.registry.get('bankGrade') as NewGameOptions['grade'] | undefined;
   if (loadedGrade === grade && game.registry.get('bank'))
@@ -295,21 +308,11 @@ function ensureQuestionBank(grade: NewGameOptions['grade']): Promise<QuestionBan
   if (bankPromise?.grade === grade) return bankPromise.promise;
   const read = preparedGrade?.grade === grade ? preparedGrade.read : readGradeQuestions(grade);
   preparedGrade = undefined;
-  const promise = (async () => {
-    const [content, { QuestionBank }] = await Promise.all([
-      ensureContent(),
-      import('./questions/engine/bank'),
-    ]);
-    const filesByGrade = content.questionFilesByGrade ?? {};
-    const files = filesByGrade[String(grade)] ?? [];
-    const { bank, report } = await QuestionBank.load(files, read);
-    if (report.skipped.length) console.warn('[questions] 読み込めなかった問題:', report.skipped);
-    if (report.omitted)
-      console.warn(`[questions] 表示材料が足りない旧問題を ${report.omitted} 件 除外しました`);
+  const promise = loadQuestionBank(grade, read).then((bank) => {
     game.registry.set('bank', bank);
     game.registry.set('bankGrade', grade);
     return bank;
-  })();
+  });
   bankPromise = { grade, promise };
   return promise.catch((error) => {
     if (bankPromise?.promise === promise) bankPromise = undefined;
@@ -318,6 +321,16 @@ function ensureQuestionBank(grade: NewGameOptions['grade']): Promise<QuestionBan
 }
 
 game.registry.set('ensureQuestionBank', ensureQuestionBank);
+
+let advancedPracticeBank: Promise<QuestionBank> | undefined;
+game.registry.set('loadAdvancedPracticeBank', () => {
+  if (game.registry.get('bankGrade') === 6) return Promise.resolve(game.registry.get('bank') as QuestionBank);
+  advancedPracticeBank ??= loadQuestionBank(6).catch((error) => {
+    advancedPracticeBank = undefined;
+    throw error;
+  });
+  return advancedPracticeBank;
+});
 
 game.events.on('title:ready', () => {
   performance.mark('nq:title-ready');
