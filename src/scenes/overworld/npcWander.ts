@@ -53,6 +53,13 @@ export function npcCanWander(npc: Pick<WanderingNpc, 'role' | 'wanders'>): boole
   return npc.role === 'talk' && npc.wanders;
 }
 
+export function isNpcDestinationReserved(npcs: Iterable<WanderingNpc>, tile: number): boolean {
+  for (const npc of npcs) {
+    if (npc.targetTile === tile) return true;
+  }
+  return false;
+}
+
 /** 到着マスを予約し、見た目の歩行に合わせて当たり判定も1マス動かす。 */
 export function advanceWanderingNpcs<T extends WanderingNpc>(input: {
   time: number;

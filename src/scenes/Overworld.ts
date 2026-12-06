@@ -249,7 +249,8 @@ import { createMichiruFollower, positionMichiruFollower } from './overworld/mich
 import { MichiruGuidanceController } from './overworld/michiruGuidanceController';
 import { fieldPlaceName } from './overworld/placeName';
 import { haruDialogue } from './overworld/haruDialogue';
-import { advanceWanderingNpcs, type WanderingNpc as Npc } from './overworld/npcWander';
+import { advanceWanderingNpcs, isNpcDestinationReserved } from './overworld/npcWander';
+import type { WanderingNpc as Npc } from './overworld/npcWander';
 import { FieldResumeRuntime } from './overworld/fieldResumeRuntime';
 import { createPhaserHarbor } from './overworld/phaserHarbor';
 import { addNpcRoleSign, createPhaserNpc } from './overworld/phaserNpc';
@@ -2629,7 +2630,9 @@ export class OverworldScene extends Phaser.Scene {
       interPrefectureOpen: (link) => this.interPrefecture.isOpen(link),
       areaBossTile: this.areaBoss?.tile ?? null,
       lastBossTile: this.lastBoss?.tile ?? null,
-      blocked: (x, y) => this.isBlocked(x, y),
+      blocked: (x, y) =>
+        this.isBlocked(x, y) ||
+        (this.kind() === 'town' && isNpcDestinationReserved(this.npcs.values(), this.idx(x, y))),
       canTraverse: (fromX, fromY, toX, toY) =>
         canTraverseElevation(
           elevationAt(this.terrainElevation, fromX, fromY),
