@@ -106,4 +106,5 @@ test('画面外の目的地には矢印を出し、画面内ではミチルが�
     await page.mouse.click(michiruPosition.x, michiruPosition.y);
   }
   await expect(guide).toBeVisible();
+  await expect(guide.locator('.nq-dlg-text')).toContainText(/列車|れっしゃ/);
 });
