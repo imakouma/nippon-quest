@@ -2814,7 +2814,7 @@ export class OverworldScene extends Phaser.Scene {
       const id = slot && gs.player.equipment[slot];
       const next = slot && unequip(gs, slot);
       if (!next || !id) return null;
-      this.commitEquip(next);
+      this.commitBagChange(next);
       playSfx('select');
       return t('field.bagUnequipped', { item: c.items.get(id)?.name ?? id });
     }
@@ -2896,7 +2896,7 @@ export class OverworldScene extends Phaser.Scene {
           if (x.kind === 'monster') {
             const changed = bagItems.toggleBagCompanion(cur, key, x.name, c, position);
             if (changed) {
-              if (changed.state !== cur) this.setGame(changed.state);
+              if (changed.state !== cur) this.commitBagChange(changed.state);
               again(key, changed.message);
             }
             return;
@@ -2906,7 +2906,7 @@ export class OverworldScene extends Phaser.Scene {
           if (slot && id) {
             const next = unequip(cur, slot);
             if (!next) return;
-            this.commitEquip(next);
+            this.commitBagChange(next);
             again(`inv:${id}`, t('field.bagRemoved', { name: x.name }));
             return;
           }
@@ -2929,7 +2929,7 @@ export class OverworldScene extends Phaser.Scene {
             playSfx('miss');
             return;
           }
-          this.setGame(result.state);
+          this.commitBagChange(result.state);
           playSfx('recruit');
           this.cameras.main.flash(300, 255, 255, 255);
           again(key, result.message, key);
@@ -2951,7 +2951,7 @@ export class OverworldScene extends Phaser.Scene {
             again(key, t('field.bagPlaceBlocked'));
             return;
           }
-          this.setGame(next);
+          this.commitBagChange(next);
           playSfx('move');
           again(key, null);
         },
@@ -3100,7 +3100,7 @@ export class OverworldScene extends Phaser.Scene {
         msg: position ? t('field.bagPlaceBlocked') : t('field.bagFullMsg', { free: bagUsage(gs, ctx).free }),
       };
     }
-    this.commitEquip(put.state);
+    this.commitBagChange(put.state);
     playSfx('recruit');
     return {
       ok: true,
@@ -3108,12 +3108,8 @@ export class OverworldScene extends Phaser.Scene {
     };
   }
 
-  /** そうびを かえた GameState を セーブ。さいだい HP・MP が へったら、いまの HP・MP も あわせる */
-  private commitEquip(next: GameState): void {
-    const m = bagItems.heroStats(next, this.content()!);
-    next.player.hp = Math.min(next.player.hp, m.hp);
-    next.player.mp = Math.min(next.player.mp, m.mp);
-    this.setGame(next);
+  private commitBagChange(next: GameState): void {
+    this.setGame(bagItems.clampBagVitals(next, this.content()!));
   }
 
   /** モンスターの絵（手描き、無ければ属性の形で自動生成）を data URL に。バッグ・ずかんで使う */
