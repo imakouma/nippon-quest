@@ -16,8 +16,9 @@ export function specialtyRewardViews(
   drops: readonly string[],
   content: Pick<ContentIndex, 'areas' | 'items'>,
 ): SpecialtyRewardView[] {
+  if (!drops.length) return [];
   const specialties = specialtyIndex(content.areas, content.items);
-  const preview = structuredClone(game);
+  const preview = { ...game, dex: { ...game.dex, items: [...game.dex.items] } };
   const percent = (rate: number) => Math.round(rate * 1000) / 10;
   return [...new Set(drops)].flatMap((id) => {
     const specialty = specialties.get(id);
