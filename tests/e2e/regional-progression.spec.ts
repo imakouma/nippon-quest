@@ -116,7 +116,8 @@ interface BrowserField {
   rng: { chance: (probability: number) => boolean };
   gateOpen(gate: BrowserGate): boolean;
   isLocked(tile: number): boolean;
-  checkRandomEncounter(): void;
+  checkRandomEncounter(suppressed?: boolean): void;
+  map: { getTileAt(...args: unknown[]): { index: number } | null };
   toggleDev(): void;
   events: {
     once(event: 'create', listener: () => void): void;
@@ -939,6 +940,25 @@ test('地域ボス撃破を保存し、開いた関所から次地域の出現�
   await expect
     .poll(() => fieldSnapshot(page, layout.gate.openedBy).then((snapshot) => snapshot.currentRegion))
     .toBe(layout.nextRegion);
+  const tileReads = await page.evaluate(() => {
+    const game = (window as unknown as { __nq: BrowserGame }).__nq;
+    const field = game.scene.getScene('Overworld') as BrowserField;
+    const getTileAt = field.map.getTileAt;
+    const state = field.encounterPolicyState;
+    let reads = 0;
+    field.map.getTileAt = function (...args) {
+      if (args[3] === 'background') reads++;
+      return getTileAt.apply(this, args);
+    };
+    try {
+      field.checkRandomEncounter(true);
+      return reads;
+    } finally {
+      field.map.getTileAt = getTileAt;
+      field.encounterPolicyState = state;
+    }
+  });
+  expect(tileReads).toBe(1);
   await page.evaluate((steps) => {
     const game = (window as unknown as { __nq: BrowserGame }).__nq;
     const field = game.scene.getScene('Overworld') as BrowserField;
