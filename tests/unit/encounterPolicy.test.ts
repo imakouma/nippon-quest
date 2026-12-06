@@ -375,21 +375,41 @@ describe('encounter content adapter', () => {
     ).toBe(false);
   });
 
-  it('イベント床では歩数だけ進め、判定間隔と遭遇を進めない', () => {
-    const result = decideContentEncounterStep(
-      createEncounterPolicyState(),
-      {
-        mapKey: 'aomori-field',
-        area,
-        backgroundTile: 1,
-        ground: 'grass',
-        region: null,
+  it('イベント床では歩数だけ進め、出現表・乱数・遭遇間隔には触れない', () => {
+    let tableReads = 0;
+    const eventArea = {
+      get encounters() {
+        tableReads++;
+        return area.encounters;
       },
-      createRng('suppressed-event-tile'),
-      true,
-    );
+    };
+    const rng = createRng('suppressed-event-tile');
+    const rngBefore = rng.state();
+    const state = {
+      ...createEncounterPolicyState(),
+      traversedSteps: 7,
+      eligibleStepsSinceCheck: 2,
+      cooldownStepsRemaining: 3,
+      missedChecks: 1,
+    };
+    const context = {
+      mapKey: 'aomori-field',
+      area: eventArea,
+      backgroundTile: 1,
+      ground: 'grass' as const,
+      region: null,
+    };
+    const result = decideContentEncounterStep(state, context, rng, true);
 
     expect(result.decision).toEqual({ kind: 'none', reason: 'ineligible' });
-    expect(result.state).toMatchObject({ traversedSteps: 1, eligibleStepsSinceCheck: 0 });
+    expect(result.state).toEqual({ ...state, traversedSteps: 8 });
+    expect(rng.state()).toEqual(rngBefore);
+    expect(tableReads).toBe(0);
+
+    expect(decideContentEncounterStep(result.state, context, rng).decision).toEqual({
+      kind: 'none',
+      reason: 'cooldown',
+    });
+    expect(tableReads).toBe(1);
   });
 });

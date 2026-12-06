@@ -109,6 +109,8 @@ export function decideContentEncounterStep(
   rng: Rng,
   suppressed = false,
 ): EncounterPolicyResult<EncounterSelection> {
-  const input = adaptEncounterStep(context);
-  return decideEncounterStep(state, suppressed ? { ...input, eligible: false } : input, rng);
+  const input = suppressed
+    ? { eligible: false, stepsPerCheck: 1, rate: 0, candidates: [] }
+    : adaptEncounterStep(context);
+  return decideEncounterStep(state, input, rng);
 }
