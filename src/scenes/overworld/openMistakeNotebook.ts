@@ -1,12 +1,14 @@
 import { h, render } from 'preact';
 import type { ContentIndex } from '../../core/content/loader';
 import type { GameState } from '../../core/state/schema';
+import { SUBJECTS } from '../../core/battle/commandEvaluation';
 import { pressReviewStamp } from '../../core/progression/reviewStamps';
 import type { Rng } from '../../core/rng';
 import { askById } from '../../questions/engine/ask';
 import type { QuestionBank } from '../../questions/engine/bank';
+import { scopeQueryToGrade } from '../../questions/engine/gradeScope';
 import { MistakeNotebook } from '../../ui/field/MistakeNotebook';
-import { buildAskEnv } from '../shared/askEnv';
+import { askFirst, buildAskEnv, relaxedQueries } from '../shared/askEnv';
 import { clearReviewedMistake } from './reviewQueue';
 import { MasteryStore } from '../../questions/engine';
 import { QuestionFrame } from '../../ui/QuestionFrame';
@@ -88,6 +90,53 @@ export function openMistakeNotebook(
     }),
     root,
   );
+}
+
+/**
+ * やどやのチャレンジ問題：教科をシャッフルして 1問だけ出す。
+ * 正解なら true、間違いなら false、どの教科でも出題できなければ null。
+ */
+export async function runInnQuizChallenge(root: HTMLElement, runtime: Runtime): Promise<boolean | null> {
+  const game = runtime.gs();
+  if (!game) return null;
+  const subjects = [...SUBJECTS];
+  for (let i = subjects.length - 1; i > 0; i--) {
+    const j = Math.floor(runtime.rng.next() * (i + 1));
+    [subjects[i], subjects[j]] = [subjects[j]!, subjects[i]!];
+  }
+  for (const subject of subjects) {
+    const host = document.createElement('div');
+    host.className = 'nq-bq-slot';
+    render(
+      h(QuestionFrame, {
+        host,
+        title: t('field.townInnQuizTitle'),
+        subject,
+        hint: t('field.questionHint'),
+      }),
+      root,
+    );
+    try {
+      const score = await askFirst(
+        buildAskEnv({
+          host,
+          gs: game,
+          content: runtime.content,
+          bank: runtime.bank,
+          mastery: new MasteryStore(game.learning.mastery),
+          rng: runtime.rng,
+          speak: runtime.speak,
+          reason: 'event',
+          getGame: () => runtime.gs() ?? game,
+        }),
+        relaxedQueries(scopeQueryToGrade({ subject, gradeRange: [1, 6] }, game.learning.grade)),
+      );
+      if (score !== null) return score >= 1;
+    } finally {
+      render(null, root);
+    }
+  }
+  return null;
 }
 
 export async function runInnReview(

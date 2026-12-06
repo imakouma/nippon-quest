@@ -11,13 +11,13 @@ import type { GameState } from '../../core/state/schema';
 import { itemIconUrl } from '../../rendering/itemIcons';
 import type { TownRow } from '../../ui/field/TownOverlay';
 import { t } from '../../ui/i18n';
-import { itemKindLabel, itemStatText } from './menuEntries';
+import { itemKindLabel, itemStatText, itemUseEffectLines } from './menuEntries';
 
 export function shopItemLines(item: Item, count: number, affordable: boolean): string[] {
   return [
     itemKindLabel(item),
     itemStatText(item),
-    item.use?.heal ? t('field.bagHeal', { n: item.use.heal }) : '',
+    ...itemUseEffectLines(item),
     t('field.townHave', { n: count }),
     affordable ? '' : t('field.townPoor'),
   ].filter(Boolean);
