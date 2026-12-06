@@ -140,10 +140,31 @@ test('学年を下げた後も上の学年のまちがいを解き直せる', as
   await page.getByRole('button', { name: /スロット 1/ }).click();
   await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible({ timeout: 30_000 });
   expect(await page.evaluate(() => window.__nq.registry.get('bankGrade'))).toBe(1);
+  await page.evaluate((question) => {
+    const registry = window.__nq.registry;
+    const bank = registry.get('bank');
+    const get = bank.get.bind(bank);
+    const load = registry.get('loadAdvancedPracticeBank');
+    let readsAfterArchive = 0;
+    let archiveReady = false;
+    bank.get = (id: string) => {
+      if (archiveReady && id === question) {
+        document.body.dataset.notebookBankReads = String(++readsAfterArchive);
+      }
+      return get(id);
+    };
+    registry.set('loadAdvancedPracticeBank', async () => {
+      const loaded = await load();
+      document.body.dataset.notebookBankReads = '0';
+      archiveReady = true;
+      return loaded;
+    });
+  }, game.learning.mistakes[0]!);
   const archive = page.waitForResponse('**/content/questions-g6-bundle.json');
   await openNotebook(page);
   expect((await archive).ok()).toBe(true);
   await page.getByRole('button', { name: /やってみる/ }).click();
   await expect(page.locator('#nq-question-prompt')).toContainText('□に はいる かずを かこう。');
+  await expect(page.locator('body')).toHaveAttribute('data-notebook-bank-reads', '0');
   expect(await page.evaluate(() => window.__nq.registry.get('bankGrade'))).toBe(1);
 });

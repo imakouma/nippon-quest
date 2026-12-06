@@ -72,14 +72,17 @@ function NotebookSession({
   onClose: () => void;
   loadArchive?: () => Promise<QuestionBank>;
 }) {
-  const { mistakes, pendingReviewStamps = [], reviewStamps = [] } = initial.learning;
-  const needsArchive =
-    !!loadArchive &&
-    [...mistakes, ...pendingReviewStamps, ...reviewStamps.map(({ questionId }) => questionId)].some(
+  const [needsArchive] = useState(() => {
+    if (!loadArchive) return false;
+    const { mistakes, pendingReviewStamps = [], reviewStamps = [] } = initial.learning;
+    return [...mistakes, ...pendingReviewStamps, ...reviewStamps.map(({ questionId }) => questionId)].some(
       (id) => !runtime.bank.get(id),
     );
+  });
   const [bank, setBank] = useState(runtime.bank);
-  const [status, setStatus] = useState(needsArchive ? t('field.notebook.loadingQuestions') : undefined);
+  const [status, setStatus] = useState(() =>
+    needsArchive ? t('field.notebook.loadingQuestions') : undefined,
+  );
   useEffect(() => {
     if (!needsArchive || !loadArchive) return;
     let active = true;
