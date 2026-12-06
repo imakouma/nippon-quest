@@ -35,6 +35,6 @@ export function createMapLayers(
 
   const collision = map.createLayer('collision', tileset, 0, 0);
   collision?.setVisible(map.getLayer('collision')?.visible ?? true);
-  addRealWorldLandmarks(scene, map);
+  addRealWorldLandmarks(scene, map, mapKey);
   return [map, elevation, collision];
 }

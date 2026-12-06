@@ -1,26 +1,38 @@
 import type Phaser from 'phaser';
-import atlasImage from '../../../assets/field-objects/aomori/landmarks.png?url';
-import atlasData from '../../../assets/field-objects/aomori/landmarks.json?url';
+import aomoriImage from '../../../assets/field-objects/aomori/landmarks.png?url';
+import aomoriData from '../../../assets/field-objects/aomori/landmarks.json?url';
 
-const ATLAS_KEY = 'field.landmarks.aomori';
+import iwateImage from '../../../assets/field-objects/iwate/landmarks.png?url';
+import iwateData from '../../../assets/field-objects/iwate/landmarks.json?url';
+
+const atlases = new Map([
+  ['aomori-field', { key: 'field.landmarks.aomori', image: aomoriImage, data: aomoriData }],
+  ['iwate-field', { key: 'field.landmarks.iwate', image: iwateImage, data: iwateData }],
+]);
 
 export function preloadRealWorldLandmarks(scene: Phaser.Scene, mapKey: string): void {
-  if (mapKey === 'aomori-field' && !scene.textures.exists(ATLAS_KEY)) {
-    scene.load.atlas(ATLAS_KEY, atlasImage, atlasData);
+  const atlas = atlases.get(mapKey);
+  if (atlas && !scene.textures.exists(atlas.key)) {
+    scene.load.atlas(atlas.key, atlas.image, atlas.data);
   }
 }
 
-export function addRealWorldLandmarks(scene: Phaser.Scene, map: Phaser.Tilemaps.Tilemap): void {
+export function addRealWorldLandmarks(
+  scene: Phaser.Scene,
+  map: Phaser.Tilemaps.Tilemap,
+  mapKey: string,
+): void {
+  const atlasConfig = atlases.get(mapKey);
   const layer = map.getObjectLayer('real-world-landmarks');
-  if (!layer || !scene.textures.exists(ATLAS_KEY)) return;
+  if (!layer || !atlasConfig || !scene.textures.exists(atlasConfig.key)) return;
 
-  const atlas = scene.textures.get(ATLAS_KEY);
+  const atlas = scene.textures.get(atlasConfig.key);
   for (const object of layer.objects) {
     if (object.visible === false || object.x == null || object.y == null || !atlas.has(object.name)) {
       continue;
     }
     scene.add
-      .image(object.x, object.y, ATLAS_KEY, object.name)
+      .image(object.x, object.y, atlasConfig.key, object.name)
       .setName(object.name)
       .setOrigin(0.5, 1)
       .setDepth(object.y);

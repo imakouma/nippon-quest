@@ -1,10 +1,10 @@
 {
   "source": "assets/",
-  "fileCount": 3132,
-  "totalBytes": 214322905,
+  "fileCount": 3134,
+  "totalBytes": 214365189,
   "categories": {
     "audio": { "fileCount": 25, "extensions": ["json", "md", "mp3"], "subdirectories": ["bgm", "se"] },
-    "field-objects": { "fileCount": 2, "extensions": ["json", "png"], "subdirectories": ["aomori"] },
+    "field-objects": { "fileCount": 4, "extensions": ["json", "png"], "subdirectories": ["aomori", "iwate"] },
     "palette": { "fileCount": 2, "extensions": ["gpl", "hex"], "subdirectories": [] },
     "questions": {
       "fileCount": 2528,
@@ -48,6 +48,8 @@
     "audio/se/step-water.mp3",
     "field-objects/aomori/landmarks.json",
     "field-objects/aomori/landmarks.png",
+    "field-objects/iwate/landmarks.json",
+    "field-objects/iwate/landmarks.png",
     "palette/nq48.gpl",
     "palette/nq48.hex",
     "questions/eigo/apple.png",
