@@ -218,17 +218,10 @@ const gamePersistence: GamePersistencePort = {
   },
 };
 game.registry.set(GAME_PERSISTENCE_PORT_KEY, gamePersistence);
-function reportSaveFailure(
-  context: string,
-  error: unknown,
-  slot: SlotId,
-  state: Parameters<typeof save>[1],
-): void {
+function reportSaveFailure(context: string, error: unknown, slot: SlotId): void {
   console.error(`[save] ${context}に失敗しました`, error);
   showError(t('ui.saveError'), () => {
-    void autosave
-      .request(slot, state)
-      .catch((nextError) => reportSaveFailure(context, nextError, slot, state));
+    void autosave.retryFailed(slot).catch((nextError) => reportSaveFailure(context, nextError, slot));
   });
 }
 
@@ -398,9 +391,7 @@ game.events.on('title:continue', async (slot: SlotId = 1) => {
       setSfxVolume(saved.settings.seVolume);
       game.registry.remove('adventureGoal');
       game.registry.set('game', saved);
-      void autosave
-        .request(activeSlot, saved)
-        .catch((error) => reportSaveFailure('移行後のセーブ', error, activeSlot, saved));
+      void autosave.request(slot, saved).catch((error) => reportSaveFailure('移行後のセーブ', error, slot));
       performance.mark('nq:gameplay-ready');
       hideLoading();
       game.scene.stop('Title');
@@ -421,18 +412,16 @@ game.registry.events.on('changedata-game', (_parent: unknown, value: unknown) =>
   const state = value as Parameters<typeof save>[1];
   setSfxVolume(state.settings.seVolume);
   if (explicitGameCommit) return;
-  void autosave
-    .request(activeSlot, state)
-    .catch((error) => reportSaveFailure('オートセーブ', error, activeSlot, state));
+  const slot = activeSlot;
+  void autosave.request(slot, state).catch((error) => reportSaveFailure('オートセーブ', error, slot));
 });
 
 // 問題への解答は戦闘・イベントの完了を待たず、その場で保存する。
 // タブ終了や例外が直後に起きても、学習履歴を失わないための専用経路。
 window.addEventListener('nq:learning-changed', (event) => {
   const state = (event as CustomEvent<Parameters<typeof save>[1]>).detail;
-  void autosave
-    .request(activeSlot, state)
-    .catch((error) => reportSaveFailure('学習履歴の保存', error, activeSlot, state));
+  const slot = activeSlot;
+  void autosave.request(slot, state).catch((error) => reportSaveFailure('学習履歴の保存', error, slot));
 });
 window.addEventListener('nq:learning-reward', (event) => {
   showLearningRewardNotice(uiLayer, (event as CustomEvent<LearningRewardNotice>).detail);
@@ -491,7 +480,7 @@ const enterBackground = () => {
   const slot = activeSlot;
   void autosave
     .request(slot, state)
-    .catch((error) => reportSaveFailure('バックグラウンド移行時のセーブ', error, slot, state));
+    .catch((error) => reportSaveFailure('バックグラウンド移行時のセーブ', error, slot));
 };
 const syncPageVisibility = () => {
   if (document.visibilityState !== 'visible') {

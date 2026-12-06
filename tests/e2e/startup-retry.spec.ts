@@ -103,6 +103,58 @@ test('初回セーブに失敗しても再試行で保存とゲーム開始を�
   await expect(page.getByRole('button', { name: /スロット 2.*Lv/ })).toBeEnabled();
 });
 
+test('古いオートセーブ失敗の再試行で新しい保存を上書きしない', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('menuitem', { name: /はじめから/ }).click();
+  await page.getByRole('button', { name: /スロット 2/ }).click();
+  await completeNewGameSetup(page, 'リトライ');
+  await expect(page.getByRole('button', { name: /の ちずを ひらく/ })).toBeVisible({ timeout: 30_000 });
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    let failed = false;
+    IDBObjectStore.prototype.put = function (value, key) {
+      const request = put.call(this, value, key);
+      if (this.name === 'saves' && key === 'save:2' && value.player.gold === 111 && !failed) {
+        failed = true;
+        this.transaction.abort();
+      }
+      return request;
+    };
+  });
+  const setGold = (gold: number) =>
+    page.evaluate((value) => {
+      const registry = window.__nq.registry;
+      const game = registry.get('game');
+      registry.set('game', { ...game, player: { ...game.player, gold: value } });
+    }, gold);
+  const savedGold = () =>
+    page.evaluate(async () => {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('nihonquest');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      try {
+        return await new Promise<number>((resolve, reject) => {
+          const request = db.transaction('saves').objectStore('saves').get('save:2');
+          request.onsuccess = () => resolve(request.result.player.gold);
+          request.onerror = () => reject(request.error);
+        });
+      } finally {
+        db.close();
+      }
+    });
+
+  await setGold(111);
+  const retry = page.getByRole('button', { name: 'もういちど' });
+  await expect(retry).toBeVisible();
+  await setGold(222);
+  await expect.poll(savedGold).toBe(222);
+  await retry.click();
+  await expect(retry).toHaveCount(0);
+  await expect.poll(savedGold).toBe(222);
+});
+
 test('再ビルドで古いゲームSceneが消えても、続きからを保って自動復帰できる', async ({ page }) => {
   await page.goto('/?resetSaves=1');
   await page.getByRole('menuitem', { name: /はじめから/ }).click();
