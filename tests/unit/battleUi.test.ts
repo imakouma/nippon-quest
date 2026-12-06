@@ -137,6 +137,15 @@ describe('Battle launch ruleset', () => {
     expect(resolveBattleLaunchRuleset({ ...base, encounterSource: { type: 'script' } }).id).toBe('event');
   });
 
+  it('闘技場ではライバルのモンスターを仲間にできない', () => {
+    const wild = resolveBattleLaunchRuleset({ encounterSource: { type: 'random' } });
+    const arena = resolveBattleLaunchRuleset({
+      encounterSource: { type: 'arena', opponentId: 'rival-kenta' },
+    });
+    expect(wild.recruitment.mode).toBe('standard');
+    expect(arena).toEqual({ ...wild, recruitment: { mode: 'disabled' } });
+  });
+
   it('明示 tutorial kind を source より優先する', () => {
     expect(
       resolveBattleLaunchRuleset({
