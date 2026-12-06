@@ -8,6 +8,7 @@ test('手帳の目標と達成済みをスマホ横画面で切り替えられ�
   test.setTimeout(120_000);
   const size = page.viewportSize()!;
   await page.setViewportSize({ width: size.height, height: size.width });
+  await page.route('**/assets/sprites/animations/batch-01/michiru-v1.png', (route) => route.abort());
   await page.goto('/');
   const game = createNewGame({ name: 'ハル', grade: 1 });
   game.progress.position = { x: 69 * 16, y: 68 * 16 };
@@ -31,6 +32,15 @@ test('手帳の目標と達成済みをスマホ横画面で切り替えられ�
   await page.getByRole('menuitem', { name: 'つづきから' }).tap();
   await page.getByRole('button', { name: /スロット 1.*ハル/ }).tap();
   await expect(page.locator('.nq-quest-objective')).toBeVisible({ timeout: 45_000 });
+  for (const selector of ['.nq-objective-face', '.nq-quest-face']) {
+    await expect(page.locator(selector)).toBeVisible();
+    expect(
+      await page.locator(selector).evaluate(async (image: HTMLImageElement) => {
+        await image.decode();
+        return image.naturalWidth;
+      }),
+    ).toBeGreaterThan(0);
+  }
   const objectiveBox = await page.locator('.nq-quest-objective').boundingBox();
   const miniMapBox = await page.locator('.nq-mini').boundingBox();
   expect(objectiveBox).not.toBeNull();
@@ -68,6 +78,22 @@ test('手帳の目標と達成済みをスマホ横画面で切り替えられ�
   await expect(goal).toHaveAttribute('aria-pressed', 'true');
   await expect(dialog.locator('.nq-journal-map-dot.is-selected')).toBeVisible();
   await expect(dialog.getByRole('img', { name: 'いま いる ところ' })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const labels = dialog.locator('.nq-journal-region-label, .nq-journal-region-label rt');
+  const markers = dialog.locator('.nq-journal-map-dot, .nq-journal-map-here');
+  await expect(labels.filter({ hasText: '弘前城' })).toBeVisible();
+  for (const marker of await markers.all()) {
+    const pin = (await marker.boundingBox())!;
+    for (const label of await labels.all()) {
+      const text = (await label.boundingBox())!;
+      expect(
+        text.x + text.width <= pin.x ||
+          pin.x + pin.width <= text.x ||
+          text.y + text.height <= pin.y ||
+          pin.y + pin.height <= text.y,
+      ).toBe(true);
+    }
+  }
   const track = dialog.locator('.nq-journal-track');
   await track.tap();
   await expect(track).toHaveAttribute('aria-pressed', 'true');

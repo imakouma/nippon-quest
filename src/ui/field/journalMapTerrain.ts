@@ -138,13 +138,16 @@ export function journalRegionLabels(map: AreaMapView) {
   );
 }
 
-/** Keep labels near their regions while avoiding overlaps, including ruby readings. */
+type LabelBounds = { x: number; y: number; width: number; height: number };
+
+/** Keep labels near their regions while avoiding text and markers. */
 export function placeJournalLabels(
-  labels: Array<{ x: number; y: number; width: number; height: number }>,
+  labels: LabelBounds[],
   width: number,
   height: number,
+  markers: LabelBounds[] = [],
 ) {
-  const placed: Array<{ x: number; y: number; width: number; height: number }> = [];
+  const placed = [...markers];
   return labels.map((label) => {
     const clamp = (value: number, size: number, limit: number) =>
       Math.max(size / 2, Math.min(limit - size / 2, value));
