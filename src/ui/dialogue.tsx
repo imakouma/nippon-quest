@@ -142,6 +142,7 @@ export function DialogueOverlay({ lines, choices, onComplete }: DialogueProps) {
               class={`nq-dlg-choice ${cursor === i ? 'nq-focus' : ''}`}
               aria-current={cursor === i ? 'true' : undefined}
               onPointerEnter={() => setCursor(i)}
+              onFocus={() => setCursor(i)}
               onClick={() => pick(i)}
             >
               <span class="nq-cur">{cursor === i ? <span class="nq-heart">♥</span> : null}</span>
