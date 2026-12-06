@@ -81,17 +81,21 @@ export function TownOverlay({
     return () => cancelAnimationFrame(frame);
   }, [row?.key, selectedControl]);
 
-  const pick = (k: number) => {
-    if (k === sel || !rows[k]) return;
+  const pick = (k: number, fromKeyboard = false) => {
+    if (k === live.current.sel || !rows[k]) return;
     playSfx('move');
+    live.current.sel = k;
     setSel(k);
+    if (fromKeyboard && icon !== 'role-barber')
+      dialogRef.current?.querySelectorAll<HTMLButtonElement>('.nq-town-list button')[k]?.focus();
   };
   const act = () => {
-    if (!row?.action?.ok) {
+    const selected = rows[live.current.sel];
+    if (!selected?.action?.ok) {
       playSfx('miss');
       return;
     }
-    onAct(row.key);
+    onAct(selected.key);
   };
 
   const live = useRef({ pick, act, onClose, sel, n: rows.length });
@@ -117,11 +121,11 @@ export function TownOverlay({
       switch (e.key) {
         case 'ArrowUp':
         case 'ArrowLeft':
-          if (L.n) L.pick((L.sel - 1 + L.n) % L.n);
+          if (L.n) L.pick((L.sel - 1 + L.n) % L.n, true);
           break;
         case 'ArrowDown':
         case 'ArrowRight':
-          if (L.n) L.pick((L.sel + 1) % L.n);
+          if (L.n) L.pick((L.sel + 1) % L.n, true);
           break;
         case 'Enter':
         case ' ':
@@ -255,7 +259,7 @@ export function TownOverlay({
                     onPointerEnter={(event) => {
                       if (event.pointerType !== 'touch') pick(k);
                     }}
-                    onClick={() => (k === sel ? act() : pick(k))}
+                    onClick={() => (k === live.current.sel ? act() : pick(k))}
                   >
                     <span class="nq-amap-cur">{k === sel && <span class="nq-heart">♥</span>}</span>
                     {x.icon && <img class="nq-item-icon nq-town-icon" src={x.icon} alt="" />}
