@@ -10,7 +10,9 @@ import {
   bagMonsterUids,
   bagUsage,
   battleRosterUids,
+  canPlace,
   evolveRoom,
+  firstFreePosition,
   MAX_COMPANIONS,
   monsterSize,
   moveBagThing,
@@ -44,6 +46,36 @@ const own = (s: GameState, uid: string, monsterId = 'aomori-ringoron') => {
   s.party.owned.push({ uid, monsterId, level: 1, levelCap: 10, xp: 0 });
   return s;
 };
+
+it('自動配置では候補マス間で占有マスの走査を共有する', () => {
+  const game = createNewGame({ name: 'テスト', grade: 1 });
+  const positions = Array.from({ length: 9 }, (_, index) => ({
+    x: index % 3,
+    y: Math.floor(index / 3),
+    rotated: false,
+  }));
+  game.party.bagPlacements = { hero: positions[0]! };
+  for (let index = 1; index < 8; index++) {
+    const uid = `resident-${index}`;
+    own(game, uid);
+    game.party.bagPlacements[`mon:${uid}`] = positions[index]!;
+  }
+  own(game, 'candidate');
+  let scans = 0;
+  game.party.bagPlacements = new Proxy(game.party.bagPlacements, {
+    ownKeys(target) {
+      scans += 1;
+      return Reflect.ownKeys(target);
+    },
+  });
+  const context = bagContext(game, c);
+  const key = 'mon:candidate';
+  expect(positions.find((pos) => canPlace(game, key, pos, context))).toEqual(positions[8]);
+  expect(scans).toBe(9);
+  scans = 0;
+  expect(firstFreePosition(game, key, context)).toEqual(positions[8]);
+  expect(scans).toBe(1);
+});
 
 describe('バッグのレベル上限表示と育成', () => {
   it('現在上限・最終上限・次の解放・素材・保留XPをまとめて表示する', () => {
