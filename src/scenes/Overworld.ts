@@ -2328,7 +2328,7 @@ export class OverworldScene extends Phaser.Scene {
       const box = t('field.chest');
       if (gs.dex.motifs.includes(sp.stamp)) {
         await this.talk([guide, { speaker: box, text: t('field.chestEmpty') }]);
-        return;
+        return this.checkMeisan();
       }
       playSfx('discover');
       // 特産品の カットインの絵は、その どうぐの アイコン
