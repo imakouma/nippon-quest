@@ -80,23 +80,25 @@ export function collectOverworldFieldInteractionCandidates(
   const counterPosition = { x: front.x + (front.x - player.x), y: front.y + (front.y - player.y) };
   const counterTile = indexOf(counterPosition);
   const nearby: Array<OverworldFieldInteractionSnapshot['nearby'][number]> = [];
-  for (let dy = -1; dy <= 1; dy++)
-    for (let dx = -1; dx <= 1; dx++) {
-      const position = { x: player.x + dx, y: player.y + dy };
-      if (
-        (position.x === player.x && position.y === player.y) ||
-        (position.x === front.x && position.y === front.y)
-      )
-        continue;
-      const tile = indexOf(position);
-      nearby.push({
-        tile,
-        position,
-        npc: source.npcs.has(tile),
-        chest: source.chests.has(tile),
-        sign: source.signs.has(tile),
-      });
-    }
+  if (intent === 'interact') {
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const position = { x: player.x + dx, y: player.y + dy };
+        if (
+          (position.x === player.x && position.y === player.y) ||
+          (position.x === front.x && position.y === front.y)
+        )
+          continue;
+        const tile = indexOf(position);
+        nearby.push({
+          tile,
+          position,
+          npc: source.npcs.has(tile),
+          chest: source.chests.has(tile),
+          sign: source.signs.has(tile),
+        });
+      }
+  }
   const transition = source.transitions.get(playerTile);
   const trigger = source.triggers.get(playerTile);
   const triggerActive = !!trigger && trigger.id !== source.insideTrigger && trigger.auto();
