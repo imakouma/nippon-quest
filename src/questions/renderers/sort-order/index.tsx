@@ -15,7 +15,7 @@ function View({
 }: {
   payload: SortOrderPayload;
   ctx: Parameters<QuestionRenderer['mount']>[0];
-  finish: (score: number, timedOut: boolean, order: string[]) => void;
+  finish: (score: number, timedOut: boolean, order: string[], endedAt: number) => void;
 }) {
   const [order, setOrder] = useState(() => payload.cards.map(({ id }) => id));
   const latestOrder = useRef(order);
@@ -26,12 +26,13 @@ function View({
   const complete = (timedOut: boolean) => {
     if (ended.current) return;
     ended.current = true;
+    const endedAt = performance.now();
     const next = timedOut ? 0 : sortOrderScore(order, payload.answer);
     setScore(next);
     setDone(true);
     timer.current = window.setTimeout(() => {
       timer.current = null;
-      finish(next, timedOut, order);
+      finish(next, timedOut, order, endedAt);
     }, 900);
   };
   useEffect(() => {
@@ -40,7 +41,7 @@ function View({
       else if (ended.current) return;
       ended.current = true;
       timer.current = null;
-      finish(0, true, latestOrder.current);
+      finish(0, true, latestOrder.current, performance.now());
     };
     ctx.signal?.addEventListener('abort', abort);
     if (ctx.signal?.aborted) abort();
@@ -123,14 +124,14 @@ export const sortOrderRenderer: QuestionRenderer = {
         <View
           payload={payload}
           ctx={ctx}
-          finish={(score, timedOut, order) => {
+          finish={(score, timedOut, order, endedAt) => {
             render(null, ctx.container);
             resolve({
               questionId: ctx.question.id,
               score,
               timedOut,
               attempts: timedOut ? 0 : 1,
-              timeMs: Math.round(performance.now() - started),
+              timeMs: Math.round(endedAt - started),
               detail: { order },
             });
           }}
