@@ -2712,14 +2712,13 @@ export class OverworldScene extends Phaser.Scene {
           );
       }
       const view = this.menuView(tab);
-      const roadmapView = tab === 'roadmap' ? this.roadmapViewModel() : undefined;
       render(
         h(MenuOverlay, {
           tab,
           tabs: menuTabs(this.gs()?.learning.mistakes.length ?? 0),
           entries: view.entries,
           party: menuParty(this.gs(), c, () => this.heroFrameUrl()),
-          roadmapView,
+          roadmapView: () => this.roadmapViewModel(),
           developerMode: this.devAll(),
           summary: view.summary,
           empty: view.empty,
