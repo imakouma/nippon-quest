@@ -80,7 +80,6 @@ export function buildAskEnv(o: AskEnvOptions): AskEnv {
   if (typeof o.getGame !== 'function') throw new TypeError('buildAskEnv requires getGame');
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   const st = o.content.settings;
-  const scale = o.gs.settings.timeLimitScale ?? 1;
   return {
     bank: o.bank,
     mastery: o.mastery,
@@ -89,9 +88,8 @@ export function buildAskEnv(o: AskEnvOptions): AskEnv {
     assets: { image: (p) => `${base}/assets/${p}`, audio: (p) => `${base}/assets/${p}` },
     speak: o.speak,
     playerGrade: o.gs.learning.grade,
-    timeLimitSecByGrade: Object.fromEntries(
-      Object.entries(st.timeLimitSecByGrade).map(([g, sec]) => [g, sec * scale]),
-    ),
+    timeLimitSecByGrade: st.timeLimitSecByGrade,
+    timeLimitScale: o.gs.settings.timeLimitScale,
     battleTiming: o.reason === 'battle',
     unlimitedTime: o.practice === true && o.gs.settings.practiceUnlimitedTime === true,
     recentWindow: st.recentQuestionWindow,
