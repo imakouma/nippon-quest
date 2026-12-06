@@ -44,6 +44,20 @@ const bump = (rec: Record<string, number>, key: string, n = 1) => {
   rec[key] = addProgressValue(rec[key] ?? 0, n);
 };
 
+export function awardedBattleDrops(
+  inventory: GameState['inventory'],
+  summary: Pick<BattleSummary, 'items' | 'drops'>,
+): string[] {
+  const awarded = new Map<string, number>();
+  return summary.drops.filter((id) => {
+    const before = summary.items[id] ?? inventory[id] ?? 0;
+    const count = awarded.get(id) ?? 0;
+    if (addProgressValue(before, count + 1) - before <= count) return false;
+    awarded.set(id, count + 1);
+    return true;
+  });
+}
+
 export function applyBattleResult(
   prev: GameState,
   r: BattleSummary,

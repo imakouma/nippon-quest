@@ -44,6 +44,12 @@ describe('バトル結果の表示モデル', () => {
     expect(view.drops).toEqual([
       { name: c.items.get('common-tetsu')!.name, count: 2, icon: 'icon:common-tetsu' },
     ]);
+    game.inventory['common-tetsu'] = Number.MAX_SAFE_INTEGER;
+    expect(victoryResultView(summary, null, 'テスト', game, c, () => '').drops).toEqual([]);
+    const afterUse = { ...summary, items: { 'common-tetsu': Number.MAX_SAFE_INTEGER - 1 } };
+    expect(victoryResultView(afterUse, null, 'テスト', game, c, () => '').drops).toMatchObject([
+      { name: c.items.get('common-tetsu')!.name, count: 1 },
+    ]);
     expect(view).toMatchObject({ recruitName: 'テストモンスター', bonus: 1.2, maxCombo: 3 });
   });
 
