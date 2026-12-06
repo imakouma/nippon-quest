@@ -175,6 +175,8 @@ describe('青森編の進行', () => {
     expect(areaTravelCompleted(game.progress, 'aomori')).toBe(true);
     expect(travelStates).toEqual([false, false, true]);
     expect(field.talk.mock.lastCall?.[0][0]?.text).toContain('岩手');
+    expect(field.talk.mock.lastCall?.[0][1]?.text).toContain('2こ てにいれた');
+    expect(game.inventory['trial-core']).toBe(2);
     expect(
       field.talk.mock.calls
         .flatMap(([lines]) => lines)
