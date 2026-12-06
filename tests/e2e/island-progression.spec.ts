@@ -1,7 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { createNewGame } from '../../src/core/state/newGame';
 import type { QuestionBank } from '../../src/questions/engine';
 import { advanceQuestionFeedback } from './helpers/questionReview';
-import { completeNewGameSetup } from './newGame';
+import { completeNewGameSetup, seedFirstSaveSlot } from './newGame';
 
 const TOHOKU_SIGNS = ['aomori', 'iwate', 'miyagi', 'akita', 'yamagata', 'fukushima'];
 
@@ -79,6 +80,44 @@ async function useCountingSkill(page: Page): Promise<void> {
   await advanceQuestionFeedback(page);
 }
 
+test('東北の城が開いたあとも訪問済みの県へ高速移動できる', async ({ page, hasTouch }) => {
+  test.setTimeout(60_000);
+  const activate = (control: Locator) => (hasTouch ? control.tap() : control.click());
+  await page.goto('/');
+  const game = createNewGame({ name: 'ハル', grade: 1 });
+  game.progress.position = { x: 656, y: 1392 };
+  game.progress.areaSigns = [...TOHOKU_SIGNS];
+  Object.assign(game.progress.counters, {
+    'story.prologue': 1,
+    'story.hero-identity': 1,
+    'story.aomori.first-wild': 2,
+    'visit:aomori-field': 1,
+    'visit:iwate-field': 1,
+  });
+  game.progress.eventsDone.push('tutorial.battle-basics');
+  await seedFirstSaveSlot(page, game);
+  await activate(page.getByRole('menuitem', { name: 'つづきから' }));
+  await activate(page.getByRole('button', { name: /スロット 1/ }));
+  await activate(page.getByRole('button', { name: /の ちずを ひらく$/, exact: true }));
+  await activate(page.getByRole('button', { name: 'にほんちず', exact: true }));
+  await activate(page.getByRole('button', { name: /この ちほうを くわしく みる/ }));
+  const worldMap = page.getByRole('dialog', { name: 'にほんちず' });
+  await expect(worldMap.locator('.nq-wmap-castle')).toBeEnabled();
+  const warp = worldMap.getByRole('button', { name: 'ここへ いく' });
+  await expect(warp).toBeEnabled();
+  await page.keyboard.press('ArrowDown');
+  await expect(worldMap.locator('.nq-wmap-aname')).toContainText(/岩手|いわて/);
+  await page.keyboard.press('ArrowDown');
+  await expect(warp).toBeDisabled();
+  await page.keyboard.press('ArrowUp');
+  await expect(warp).toBeEnabled();
+  if (hasTouch) await activate(warp);
+  else await page.keyboard.press('z');
+  await expect
+    .poll(() => page.evaluate(() => window.__nq.registry.get('game').progress.currentMap))
+    .toBe('iwate-field');
+});
+
 test('タップだけで東北地方ボスを倒し、再読込後もバッグ拡張と北海道解放が残る', async ({ page }) => {
   test.setTimeout(240_000);
   const errors: string[] = [];
@@ -112,7 +151,7 @@ test('タップだけで東北地方ボスを倒し、再読込後もバッグ�
 
   await expect(page.locator('.nq-wmap-island-boss')).toContainText('おしろ');
   await expect(page.locator('.nq-wmap-island-boss')).toContainText('ひらいた');
-  const challenge = page.locator('.nq-wmap-foot .nq-wmap-go');
+  const challenge = page.locator('.nq-wmap-castle');
   await expect(challenge).toBeVisible();
   await challenge.click();
 

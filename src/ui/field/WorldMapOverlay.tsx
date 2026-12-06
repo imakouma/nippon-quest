@@ -204,14 +204,9 @@ function RegionWorldMapOverlay({
     playSfx('select');
     onChallengeIslandBoss(region.id);
   };
-  const activate = () => {
-    if (region?.islandBoss.state === 'ready') challengeIslandBoss();
-    else go();
-  };
-
   const goBack = () => onBack(ri);
-  const live = useRef({ pickRegion, pickArea, activate, goBack, ai, n: 0 });
-  live.current = { pickRegion, pickArea, activate, goBack, ai, n: region?.areas.length ?? 0 };
+  const live = useRef({ pickRegion, pickArea, go, goBack, ai, n: 0 });
+  live.current = { pickRegion, pickArea, go, goBack, ai, n: region?.areas.length ?? 0 };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const confirmZ = e.key === 'z' || e.key === 'Z';
@@ -245,7 +240,7 @@ function RegionWorldMapOverlay({
         case ' ':
         case 'z':
         case 'Z':
-          L.activate();
+          L.go();
           break;
         case 'Escape':
         case 'x':
@@ -446,22 +441,15 @@ function RegionWorldMapOverlay({
             <p class="nq-wmap-info">{t('field.mapMissing')}</p>
           )}
           <div class="nq-wmap-foot">
-            {region?.islandBoss.state === 'ready' ? (
-              <button type="button" class="nq-opt nq-wmap-go" onClick={challengeIslandBoss}>
-                <PixelIcon name="dungeon" scale={3} />
-                <RubyLabel text={t('field.mapIslandBossChallenge')} />
-              </button>
-            ) : (
-              <button
-                type="button"
-                class="nq-opt nq-wmap-go"
-                disabled={region?.status !== 'playable' || !area?.visited}
-                onClick={go}
-              >
-                <PixelIcon name="warp" scale={3} />
-                {t('field.mapGo')}
-              </button>
-            )}
+            <button
+              type="button"
+              class="nq-opt nq-wmap-go"
+              disabled={region?.status !== 'playable' || !area?.visited}
+              onClick={go}
+            >
+              <PixelIcon name="warp" scale={3} />
+              {t('field.mapGo')}
+            </button>
             <span class="nq-wmap-keys">{t('field.mapKeys')}</span>
           </div>
         </div>
