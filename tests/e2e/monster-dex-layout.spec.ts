@@ -86,7 +86,12 @@ for (const tab of ['マナビモノ', 'おたから']) {
     await expect(grid.locator('.nq-party-tag')).toHaveCount(0);
     const detail = page.locator('.nq-dex-info');
     await expect(detail).toHaveCount(0);
-    await owned.click();
+    await owned.focus();
+    await page.keyboard.down('z');
+    await expect(detail).toBeVisible();
+    await page.keyboard.down('z');
+    await expect(detail).toBeVisible();
+    await page.keyboard.up('z');
     await expect(detail.locator('.nq-dex-travel-name')).not.toHaveText('？？？');
     const panelBox = await detail.boundingBox();
     const gridBox = await grid.boundingBox();

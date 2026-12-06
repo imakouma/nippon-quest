@@ -369,7 +369,7 @@ export function MenuOverlay({
         case ' ':
         case 'z':
         case 'Z':
-          L.act();
+          if (!L.isDex || !ev.repeat) L.act();
           break;
         case 'Escape':
         case 'x':
