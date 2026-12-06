@@ -366,8 +366,16 @@ test('バトル：必殺技を えらぶと 問題が出て、答えると採点
     });
   });
   await start(page, 1);
-  await page.locator('.nq-cmd[data-cmd="skill"]').click();
-  await page.locator('[data-skill="sk-kazoe-giri"]').click();
+  await page.locator('.nq-cmd[data-cmd="skill"]').focus();
+  await page.keyboard.down('z');
+  const skill = page.locator('[data-skill="sk-kazoe-giri"]');
+  await expect(skill).toBeVisible();
+  await skill.focus();
+  await page.keyboard.down('z');
+  await expect(skill).toBeVisible();
+  await expect(page.locator('.nq-bq')).toHaveCount(0);
+  await page.keyboard.up('z');
+  await page.keyboard.press('z');
   const question = page.locator('.nq-bq');
   await expect(question).toBeVisible({ timeout: 20_000 });
   await expect(question).toHaveAttribute('aria-modal', 'true');
