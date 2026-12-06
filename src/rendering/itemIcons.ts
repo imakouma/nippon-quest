@@ -598,6 +598,24 @@ const T = {
     box(g, 7, 2, 8, 3, p.c);
     box(g, 5, 9, 10, 11, p.b);
   },
+  drinkCan: (g, p) => {
+    box(g, 4, 4, 11, 12, p.a);
+    box(g, 10, 4, 11, 12, sh(p.a));
+    box(g, 5, 3, 10, 4, p.b);
+    box(g, 5, 12, 10, 13, p.b);
+    seg(g, 8, 6, 7, 9, p.c);
+    seg(g, 7, 9, 9, 8, p.c);
+    seg(g, 9, 8, 8, 11, p.c);
+  },
+  elixirFlask: (g, p) => {
+    oval(g, 8, 10, 5, 4, p.a, sh(p.a));
+    box(g, 6, 4, 9, 7, p.a);
+    box(g, 5, 2, 10, 3, p.b);
+    seg(g, 5, 8, 5, 10, p.c);
+    dot(g, 8, 9, p.b);
+    box(g, 7, 10, 9, 10, p.b);
+    dot(g, 8, 11, p.b);
+  },
   jar: (g, p) => {
     oval(g, 8, 10, 5.2, 4, p.a, sh(p.a));
     box(g, 4, 5, 11, 6, p.b);
@@ -1006,6 +1024,9 @@ const LACQUER: Readonly<Record<string, Pal>> = {
 
 /** id（県の名前を のぞいた部分）→ かたち と 色。上から順に くらべる */
 const RULES: readonly [RegExp, ItemShape, Pal | ((id: string) => Pal)][] = [
+  [/^mana-mizu$/, 'bottle', pal(NQ.azure, NQ.ice, NQ.silver)],
+  [/^mana-drink$/, 'drinkCan', pal(NQ.orange, NQ.cloud, NQ.cream)],
+  [/^mana-elixir$/, 'elixirFlask', pal(NQ.violet, NQ.gold, NQ.lavender)],
   [/^kizuna-musubi-dama$/, 'musubiBall', pal(NQ.gold, NQ.brown, NQ.white)],
   [/^kiwami-musubi-dama$/, 'musubiBall', pal(NQ.azure, NQ.ink, NQ.gold)],
   // しんかの どうぐ（ほかの きまりに たまたま当たらないよう いちばん先に：比内地鶏の「hina」・なりごまの しる「ushi」など）
