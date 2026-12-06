@@ -97,15 +97,6 @@ export async function aomoriPlaza(field: PlazaField): Promise<void> {
 export async function finishAomoriRival(field: PlazaField, won: boolean): Promise<void> {
   const game = field.gs();
   if (!game || !aomoriPlazaPending(game)) return;
-  const firstLoss = !game.progress.counters['story.aomori.riku'];
-  const recommendation =
-    aomoriRival(game) === 'iwate-kagurabi'
-      ? t('field.aomoriRoute.waterMath')
-      : aomoriRival(game) === 'iwate-kodamaru'
-        ? t('field.aomoriRoute.fireJapanese')
-        : t('field.aomoriRoute.woodLife');
-  field.setGame(won ? setAomoriRikuResult(game, true) : prepareAomoriRikuRetry(game));
-  field.refresh();
   if (won) {
     await field.talk(
       illustratedAomoriLines(aomoriBranchIllustration(26, game), [
@@ -114,8 +105,22 @@ export async function finishAomoriRival(field: PlazaField, won: boolean): Promis
         { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.kanaeAfterRiku') },
       ]),
     );
+    const current = field.gs();
+    if (current && aomoriPlazaPending(current)) {
+      field.setGame(setAomoriRikuResult(current, true));
+      field.refresh();
+    }
     return;
   }
+  const firstLoss = !game.progress.counters['story.aomori.riku'];
+  const recommendation =
+    aomoriRival(game) === 'iwate-kagurabi'
+      ? t('field.aomoriRoute.waterMath')
+      : aomoriRival(game) === 'iwate-kodamaru'
+        ? t('field.aomoriRoute.fireJapanese')
+        : t('field.aomoriRoute.woodLife');
+  field.setGame(prepareAomoriRikuRetry(game));
+  field.refresh();
   const partner = storyCompanionId(game);
   const praise =
     partner &&

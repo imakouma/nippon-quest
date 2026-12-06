@@ -252,9 +252,35 @@ describe('青森編の進行', () => {
     ).toBe(true);
     const beforeResult = structuredClone(game);
 
-    await finishAomoriRival(field, true);
+    await expect(
+      finishAomoriRival(
+        {
+          ...field,
+          talk: async () => {
+            throw new Error('interrupted');
+          },
+        },
+        true,
+      ),
+    ).rejects.toThrow('interrupted');
+    expect(aomoriPlazaPending(game)).toBe(true);
+
+    await finishAomoriRival(
+      {
+        ...field,
+        talk: async (lines) => {
+          expect(aomoriPlazaPending(game)).toBe(true);
+          await show(lines);
+          game = { ...game, player: { ...game.player, gold: game.player.gold + 1 } };
+        },
+      },
+      true,
+    );
     expect(new Set(seen.splice(0))).toEqual(new Set([aomoriBranchIllustration(26, game)]));
     expect(aomoriPlazaPending(game)).toBe(false);
+    expect(game.player.gold).toBe(beforeResult.player.gold + 1);
+    await finishAomoriRival(field, true);
+    expect(seen).toEqual([]);
 
     game = beforeResult;
     await finishAomoriRival(field, false);
