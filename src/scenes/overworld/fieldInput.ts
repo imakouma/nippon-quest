@@ -12,7 +12,7 @@ interface FieldInputCallbacks {
 
 /** Keyboard, virtual-stick, and pointer-hold input share one direction reader. */
 export class FieldInputController {
-  private readonly cursors?: Phaser.Types.Input.Keyboard.CursorKeys;
+  private readonly cursors?: Pick<Phaser.Types.Input.Keyboard.CursorKeys, 'up' | 'down' | 'left' | 'right'>;
   private readonly wasd?: Record<'W' | 'A' | 'S' | 'D', Phaser.Input.Keyboard.Key>;
   private touchDirection: Dir | null = null;
 
@@ -22,7 +22,13 @@ export class FieldInputController {
   ) {
     const keyboard = scene.input.keyboard;
     if (keyboard) {
-      this.cursors = keyboard.createCursorKeys();
+      // Space はフォーカスした HTML ボタンの既定動作にも使うので、捕捉しない。
+      this.cursors = keyboard.addKeys({
+        up: 'UP',
+        down: 'DOWN',
+        left: 'LEFT',
+        right: 'RIGHT',
+      }) as typeof this.cursors;
       this.wasd = keyboard.addKeys('W,A,S,D') as Record<'W' | 'A' | 'S' | 'D', Phaser.Input.Keyboard.Key>;
       for (const event of ['keydown-SPACE', 'keydown-ENTER', 'keydown-Z'])
         keyboard.on(event, (key: KeyboardEvent) => {
