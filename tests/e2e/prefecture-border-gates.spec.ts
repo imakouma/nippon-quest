@@ -740,6 +740,30 @@ test('実在交通は経路を確認表示し、移動中表示をスキップ�
     'とまこまいにしこう から おおあらいこう',
   );
 
+  await overlay.locator('.nq-travel-cancel').click();
+  await expect(overlay).toBeHidden();
+  await page.getByRole('button', { name: 'メニュー', exact: true }).click();
+  const menu = page.getByRole('dialog', { name: 'メニュー' });
+  // メニューを閉じたのと同じタスクで、決定キーの入口を呼ぶ。
+  await menu.locator('.nq-menu-close').evaluate((close) => {
+    (close as HTMLButtonElement).click();
+    const field = window.__nq.scene.getScene('Overworld') as unknown as {
+      routeFieldInteraction(input: 'interact'): void;
+    };
+    field.routeFieldInteraction('interact');
+  });
+  await expect(overlay).toBeHidden();
+  await page.waitForFunction(() => {
+    const field = window.__nq.scene.getScene('Overworld') as unknown as {
+      time: { now: number };
+      inputLockUntil: number;
+    };
+    return field.time.now >= field.inputLockUntil;
+  });
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press('z');
+  await expect(overlay).toHaveAttribute('data-phase', 'confirm');
+  await expect(overlay.locator('button.nq-travel-confirm')).toBeFocused();
   await page.keyboard.down('z');
   await expect(overlay).toHaveAttribute('data-phase', 'moving');
   await expect(overlay.getByRole('progressbar')).toBeVisible();
