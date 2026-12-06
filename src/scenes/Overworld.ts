@@ -119,12 +119,7 @@ import {
 import { developerTravelActive, toggleDeveloperTravel } from '../core/progression/developerTravel';
 import { canChallengeIslandBoss, rewardIslandBoss } from '../core/progression/island';
 import { specialtyTreasureGain } from '../core/progression/specialty';
-import {
-  applyArenaVictory,
-  arenaPrize,
-  arenaVictoryXp,
-  isArenaRivalDefeated,
-} from '../core/progression/arena';
+import { applyArenaVictory, arenaPrize, arenaVictoryXp } from '../core/progression/arena';
 import { createRng, freshSeed, type Rng } from '../core/rng';
 import type { GameState } from '../core/state/schema';
 import type { QuestionBank } from '../questions/engine';
@@ -174,6 +169,7 @@ import { buildRuntimeRoadmapViewModel } from './overworld/roadmap';
 import { runRoadmapPractice } from './overworld/roadmapPractice';
 import { menuParty } from './overworld/menuParty';
 import { adjacencyBonusText, buildMenuView, menuTabs, motifKindLabelKey } from './overworld/menuEntries';
+import { chooseArenaRival } from './overworld/arenaFlow';
 import { missionRows, shopRows, smithRows } from './overworld/townMenuViews';
 import { presentTownMenu, type TownMenuAction, type TownMenuViewFactory } from './overworld/townMenuFlow';
 import { openBarberFlow } from './overworld/barberFlow';
@@ -2211,31 +2207,11 @@ export class OverworldScene extends Phaser.Scene {
   private async arenaTalk(speaker: string, lines: DialogueLine[]): Promise<boolean> {
     const c = this.content();
     if (!c) return false;
-    const gs = this.gs();
-    const all = [...c.rivals.values()].filter((rival) => rival.monsters.length > 0);
-    // たおした あいては ちょうせん できない（負けたら また ちょうせんできる）
-    const rivals = gs ? all.filter((rival) => !isArenaRivalDefeated(gs, rival.id)) : all;
-    if (!rivals.length) {
-      await this.talk([
-        ...lines,
-        { speaker, text: t(all.length ? 'field.townArenaAllDefeated' : 'field.townArenaNoRival') },
-      ]);
-      return false;
-    }
-    const choice = await this.choose(
-      [...lines, { speaker, text: t('field.townArenaAsk') }],
-      [
-        ...rivals.map((rival) =>
-          t('field.townArenaRival', {
-            name: rival.name,
-            level: rival.heroLevel,
-            n: arenaPrize(rival.heroLevel),
-          }),
-        ),
-        t('ui.cancel'),
-      ],
-    );
-    const rival = rivals[choice];
+    const rival = await chooseArenaRival(c, this.gs(), speaker, lines, {
+      choose: (dialogue, choices) => this.choose(dialogue, choices),
+      talk: (dialogue) => this.talk(dialogue),
+    });
+    if (rival === null) return false;
     const lead = rival?.monsters[0];
     if (!rival || !lead || !c.monsters.has(lead.monsterId)) {
       await this.talk([{ speaker, text: t('field.townLater') }]);
