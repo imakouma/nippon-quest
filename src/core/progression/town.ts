@@ -32,11 +32,11 @@ export const MP_DRINK_ITEM_IDS = [
   'common-mana-elixir',
 ] as const;
 
-function inventoryTotalAfterAdding(gs: GameState, itemId: string, n: number): number | null {
+function inventoryTotalAfterAdding(gs: GameState, itemId: string, n: number, consumed = 0): number | null {
   const current = gs.inventory[itemId] ?? 0;
-  const total = current + n;
+  const total = current - consumed + n;
   return Number.isSafeInteger(current) &&
-    current >= 0 &&
+    current >= consumed &&
     Number.isSafeInteger(n) &&
     n > 0 &&
     Number.isSafeInteger(total)
@@ -154,7 +154,7 @@ export function canCraft(gs: GameState, r: Recipe): boolean {
   const totals = materialTotals(r);
   return (
     totals !== null &&
-    inventoryTotalAfterAdding(gs, r.result.itemId, r.result.n) !== null &&
+    inventoryTotalAfterAdding(gs, r.result.itemId, r.result.n, totals.get(r.result.itemId)) !== null &&
     gs.player.gold >= r.gold &&
     [...totals].every(([itemId, n]) => (gs.inventory[itemId] ?? 0) >= n)
   );
@@ -164,11 +164,10 @@ export function canCraft(gs: GameState, r: Recipe): boolean {
 export function craft(prev: GameState, r: Recipe, now = Date.now()): GameState | null {
   if (!canCraft(prev, r)) return null;
   const totals = materialTotals(r)!;
-  const resultTotal = inventoryTotalAfterAdding(prev, r.result.itemId, r.result.n)!;
   const gs = structuredClone(prev);
   gs.player.gold -= r.gold;
   for (const [itemId, n] of totals) gs.inventory[itemId] = (gs.inventory[itemId] ?? 0) - n;
-  gs.inventory[r.result.itemId] = resultTotal;
+  gs.inventory[r.result.itemId] = inventoryTotalAfterAdding(gs, r.result.itemId, r.result.n)!;
   if (!gs.dex.items.includes(r.result.itemId)) gs.dex.items.push(r.result.itemId);
   gs.updatedAt = now;
   return gs;
