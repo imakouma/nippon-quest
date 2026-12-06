@@ -108,6 +108,7 @@ function AuditApp() {
             (!requested || question.id === requested) && (!subject || question.subject === subject),
         );
         if (requested && questions.length !== 1) throw new Error(`問題IDが見つかりません: ${requested}`);
+        host.current.classList.add('nq-bq-slot');
         setProgress({ done: 0, total: questions.length });
         const found: AuditFailure[] = [];
 
@@ -149,7 +150,12 @@ function AuditApp() {
                 host.current.querySelector<HTMLElement>('.nq-question-viewport')!,
                 host.current.querySelector<HTMLElement>('.nq-question-canvas')!,
               );
-              for (const reason of inspectQuestion(host.current))
+              const issues = inspectQuestion(host.current);
+              const timer = stage.current!.querySelector('.nq-bq-head [role="progressbar"]');
+              const timerBounds = timer?.getBoundingClientRect();
+              if (!timerBounds?.width || !timerBounds.height)
+                issues.push('ヘッダーの残り時間バーが表示されていません');
+              for (const reason of issues)
                 found.push({ id: question.id, type: question.type, size: `${width}x${height}`, reason });
             }
             setProgress({ done: index + 1, total: questions.length });
@@ -188,14 +194,7 @@ function AuditApp() {
       </p>
       <code>{title}</code>
       <div class="nq-audit-stage" ref={stage}>
-        {progress.total > 0 && (
-          <QuestionFrame
-            host={host.current}
-            title="もんだい"
-            subject="sansu"
-            hint="もんだいの ひょうじを かくにん"
-          />
-        )}
+        {progress.total > 0 && <QuestionFrame host={host.current} title="もんだい" />}
       </div>
       <p class={`nq-audit-result nq-audit-result-${status}`} data-audit-failure-count={failures.length}>
         {status === 'complete'

@@ -364,8 +364,7 @@
   border: 2px solid #fff;
   z-index: 3;
 }
-.nq-turn-head,
-.nq-turn-strip {
+.nq-turn-head {
   margin-left: auto;
 }
 
@@ -786,58 +785,6 @@
   color: #ff8fb1;
 }
 
-/* ───── 問題の あいだ：見出しの 帯（敵の HP・こうげきタイマー・前に 立つ 味方の HP）と 被弾 ───── */
-.nq-qstrip {
-  position: relative;
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 16px;
-  line-height: 20px;
-  white-space: nowrap;
-}
-.nq-qstrip-hit {
-  animation: nq-qshake 0.3s steps(6);
-}
-.nq-qs-unit {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.nq-qs-unit .nq-bar {
-  width: 72px;
-  flex: none;
-}
-.nq-qs-lbl {
-  color: var(--nq-silver);
-}
-.nq-qs-num {
-  min-width: 24px;
-}
-.nq-qs-pop {
-  position: absolute;
-  right: 0;
-  top: 20px;
-  font-size: 24px;
-  line-height: 24px;
-  pointer-events: none;
-  text-shadow:
-    2px 0 #000,
-    -2px 0 #000,
-    0 2px #000,
-    0 -2px #000;
-  animation: nq-qs-pop 1.2s steps(10) forwards;
-}
-.nq-qs-pop-hurt {
-  color: #ff8fb1;
-}
-.nq-qs-pop-damage {
-  color: #fff;
-}
-.nq-qs-pop-info {
-  color: var(--nq-yellow);
-}
 /* 問題の あいだに こうげきを うけた：画面が 赤く 光る */
 .nq-hitflash {
   position: absolute;
@@ -1240,41 +1187,6 @@
     transform: translateY(8px) rotate(12deg);
     color: #6b6f80;
     text-shadow: none;
-  }
-}
-@keyframes nq-qshake {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  20% {
-    transform: translateX(-6px);
-  }
-  40% {
-    transform: translateX(6px);
-  }
-  60% {
-    transform: translateX(-4px);
-  }
-  80% {
-    transform: translateX(4px);
-  }
-}
-@keyframes nq-qs-pop {
-  0% {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  15% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  80% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-8px);
   }
 }
 @keyframes nq-hitflash {
