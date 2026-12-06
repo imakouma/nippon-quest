@@ -350,15 +350,15 @@ export function dexProgress(
 }
 
 /** まだ もらっていない だんの ごほうびを まとめて もらう。1 だん＝おかね 30・けいけんち 30 */
-export function claimDexReward(
+export function evaluateDexClerk(
   prev: GameState,
   area: Area,
   now = Date.now(),
-): { state: GameState; lines: RewardLine[] } | null {
-  const p = dexProgress(prev, area);
-  const n = p.tiers - p.claimed;
-  if (n <= 0) return null;
-  const applied = applyReward(prev, { gold: 30 * n, xp: 30 * n }, now);
-  applied.state.progress.counters[dexRewardKey(area.id)] = p.tiers;
-  return applied;
+): { progress: ReturnType<typeof dexProgress>; reward: { state: GameState; lines: RewardLine[] } | null } {
+  const progress = dexProgress(prev, area);
+  const n = progress.tiers - progress.claimed;
+  if (n <= 0) return { progress, reward: null };
+  const reward = applyReward(prev, { gold: 30 * n, xp: 30 * n }, now);
+  reward.state.progress.counters[dexRewardKey(area.id)] = progress.tiers;
+  return { progress, reward };
 }
