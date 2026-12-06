@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { ContentIndex } from '../../src/core/content/loader';
 import { partyFromGameState } from '../../src/core/battle/setup';
 import {
@@ -188,9 +188,20 @@ describe('2Dバッグ', () => {
     s.party.team.push('evolving');
     s.party.bagPlacements['mon:evolving'] = { x: 2, y: 2, rotated: false };
 
-    expect(evolveRoom(s, 'evolving', bagContext(s, c))).toEqual({ extra: 1, ok: false });
+    const clone = vi.spyOn(globalThis, 'structuredClone');
+    try {
+      expect(evolveRoom(s, 'evolving', bagContext(s, c))).toEqual({ extra: 1, ok: false });
+      expect(clone).not.toHaveBeenCalled();
+    } finally {
+      clone.mockRestore();
+    }
     s.party.bagPlacements['mon:evolving'] = { x: 0, y: 2, rotated: false };
     expect(evolveRoom(s, 'evolving', bagContext(s, c))).toEqual({ extra: 1, ok: true });
+    s.party.bagPlacements['mon:evolving'] = { x: 0, y: 1, rotated: false };
+    expect(evolveRoom(s, 'evolving', bagContext(s, c))).toEqual({ extra: 1, ok: false });
+    s.party.bagPlacements['mon:evolving'] = { x: 0, y: 1, rotated: true };
+    expect(evolveRoom(s, 'evolving', bagContext(s, c))).toEqual({ extra: 1, ok: true });
+    expect(s.party.owned.find((monster) => monster.uid === 'evolving')?.monsterId).toBe('aomori-nebutan');
   });
 
   it('合計マス数が容量内でも、重なりや枠外配置を不正として検出する', () => {
