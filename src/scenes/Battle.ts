@@ -12,7 +12,7 @@ import type { BattleCommandEvaluationContext } from '../core/battle/commandEvalu
 import { shouldPersistBattleResult } from '../core/battle/ruleset';
 import { partyFromGameState, resolveBattleParty } from '../core/battle/setup';
 import type { ActionResult, BattleEvent, BattleState, Command } from '../core/battle/types';
-import { applyBattleResult } from '../core/progression/battleResult';
+import { applyBattleResult, awardedBattleDrops } from '../core/progression/battleResult';
 import { evolutionStage } from '../core/progression/bag';
 import type { BattleSettlement } from '../core/progression/battleSettlement';
 import { withSpecialtyDrops } from '../core/progression/specialty';
@@ -1622,11 +1622,12 @@ export class BattleScene extends Phaser.Scene {
     if (savedRecruitDecision !== undefined) summary.recruitAccepted = savedRecruitDecision;
     const outcome = summary.outcome;
     finishBattleBgm(outcome);
-
     if (outcome === 'victory') {
       await this.victoryPose();
       // 特産品を落としたら、名前の帯 → 「とくさんひん『〇〇』を てに いれた！」→ 特産品の説明（宝箱の特産品と同じ説明）
-      for (const reward of specialtyRewardViews(this.syncGame(), summary.drops, this.content)) {
+      const game = this.syncGame();
+      const drops = awardedBattleDrops(game.inventory, summary);
+      for (const reward of specialtyRewardViews(game, drops, this.content)) {
         playSfx('discover');
         await this.showBanner('skill', reward.name, t('field.specialtyFound'), undefined, 1300);
         await this.say(t('battle.specialtyGet', { item: reward.name }), 'wait');

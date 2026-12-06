@@ -1,6 +1,7 @@
 import type { ContentIndex } from '../../core/content/loader';
 import type { BattleEvent, BattleState } from '../../core/battle/types';
 import {
+  awardedBattleDrops,
   heroLevel,
   levelForXp,
   xpToNextLevel,
@@ -58,7 +59,7 @@ export function victoryResultView(
   const leveledUp = toLevel > fromLevel;
   const counts = new Map<string, number>();
   const showRecruitOffer = Boolean(victory?.recruitOffer && (hasStoryCompanion(game) || forceRecruitOffer));
-  for (const id of summary.drops) counts.set(id, (counts.get(id) ?? 0) + 1);
+  for (const id of awardedBattleDrops(game.inventory, summary)) counts.set(id, (counts.get(id) ?? 0) + 1);
   return {
     kind: 'victory',
     xp: summary.xp,
