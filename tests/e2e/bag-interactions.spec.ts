@@ -275,7 +275,17 @@ test('どうぐが増えても詳細と操作を保ち、クリック追加・�
   }
   await page.setViewportSize({ width: 960, height: 540 });
   await bag.locator('.nq-bag-toggle').click();
-  await expect(bag.locator('.nq-bag-packed [data-bag-key="item:aomori-ringo"]')).toBeVisible();
+  const packedApple = bag.locator('.nq-bag-packed [data-bag-key="item:aomori-ringo"]');
+  await expect(packedApple).toBeVisible();
+  await packedApple.focus();
+  await page.keyboard.down('z');
+  await expect(packedApple).toHaveCount(0);
+  await apple.focus();
+  await page.keyboard.down('z');
+  await expect(packedApple).toHaveCount(0);
+  await page.keyboard.up('z');
+  await page.keyboard.press('z');
+  await expect(packedApple).toBeVisible();
   await expect(bag.locator('.nq-party-info')).toContainText('りんご');
   await apple.dragTo(bag.locator('.nq-bag-empty').first());
   await expect(bag.locator('.nq-bag-packed [data-bag-key="item:aomori-ringo"]')).toHaveCount(1);
