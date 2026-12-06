@@ -47,7 +47,7 @@ export function HeroSkillEditor({ initial, skills, levels, skillMp, onChange }: 
   const visible = candidates
     .filter((skill) => sort.mode !== 'special' || skill.effect !== 'damage' || skill.additionalEffect)
     .sort((a, b) => (sort.ascending ? -1 : 1) * orderBy[sort.mode](a, b));
-  const preview = candidates.find((skill) => skill.id === (previewId ?? current)) ?? visible[0];
+  const preview = visible.find((skill) => skill.id === (previewId ?? current)) ?? visible[0];
   const equipped = preview && (loadout.normal.includes(preview.id) || loadout.charge.includes(preview.id));
   const removable =
     current && preview?.id === current && (slot.category === 'charge' || loadout.normal.length > 1);
