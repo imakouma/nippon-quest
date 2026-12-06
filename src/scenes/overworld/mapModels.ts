@@ -169,6 +169,14 @@ const objectTile = (object: MapObject): [number, number] => [
   Math.floor((object.y ?? 0) / TILE),
 ];
 
+export function mapEntranceTile(base: MapBase, targetMap: string): [number, number] | null {
+  if (base.key === targetMap) return null;
+  const gate = base.objects.find(
+    (object) => object.type === 'transition' && objectProp(object, 'targetMap') === targetMap,
+  );
+  return gate ? objectTile(gate) : null;
+}
+
 function signFor(object: MapObject, mapKey: string, area: Area, game: GameState | undefined): Sign | null {
   const event =
     object.type === 'event'
