@@ -1,11 +1,13 @@
 /**
  * 仲間モンスターの しんか。純粋関数のみ。
  * monsters の evolution { to, item, count?, minLevel? } を見て、手持ちの どうぐを count こ 使い、owned の monsterId を to に変える。
- * レベル・けいけんち・uid・ニックネームは そのまま。図鑑に しんか後のモンスターを登録する。
+ * けいけんち・uid・ニックネームを引き継ぐ。上限が上がると、ためた経験値をレベルに反映する。
+ * 図鑑に しんか後のモンスターを登録する。
  * しんか先にも evolution があれば、もう一度 しんかできる（ネブタン → ネブタムシャ → ネブタイショウ）。
  */
 import type { Monster, Skill } from '../content/schemas';
 import type { GameState, OwnedMonster } from '../state/schema';
+import { levelForXp } from './battleResult';
 
 export interface EvolutionInfo {
   to: Monster;
@@ -39,6 +41,7 @@ export function evolve(
   prev: GameState,
   uid: string,
   monsters: ReadonlyMap<string, Monster>,
+  monsterXp: readonly number[],
   now = Date.now(),
 ): GameState | null {
   const owned = prev.party.owned.find((o) => o.uid === uid);
@@ -47,7 +50,10 @@ export function evolve(
   const gs = structuredClone(prev);
   const evolved = gs.party.owned.find((o) => o.uid === uid)!;
   evolved.monsterId = info.to.id;
-  evolved.levelCap = Math.max(evolved.levelCap, info.to.initialLevelCap);
+  evolved.levelCap = Math.max(owned.levelCap, info.to.initialLevelCap);
+  if (evolved.levelCap > owned.levelCap) {
+    evolved.level = Math.max(owned.level, levelForXp(monsterXp, owned.xp, evolved.levelCap));
+  }
   gs.inventory[info.itemId] = info.have - info.need;
   if (!gs.dex.monsters.includes(info.to.id)) gs.dex.monsters.push(info.to.id);
   gs.updatedAt = now;
