@@ -71,6 +71,7 @@ export function advanceWanderingNpcs<T extends WanderingNpc>(input: {
   now: () => number;
   onSettled?(npc: T): void;
 }): void {
+  let reserved: Set<number> | undefined;
   for (const [tile, npc] of [...input.npcs]) {
     if (!npcCanWander(npc) || npc.moving || input.time < npc.nextMoveAt) continue;
     const at: [number, number] = [
@@ -78,7 +79,9 @@ export function advanceWanderingNpcs<T extends WanderingNpc>(input: {
       Math.floor(npc.sprite.y / input.tileSize),
     ];
     const candidates = npcWanderCandidates(npc.home, at);
-    const reserved = new Set([...input.npcs.values()].flatMap((other) => other.targetTile ?? []));
+    const reservations = (reserved ??= new Set(
+      [...input.npcs.values()].flatMap((other) => other.targetTile ?? []),
+    ));
     const start = input.randomInt(0, candidates.length - 1);
     const step = candidates
       .slice(start)
@@ -88,7 +91,7 @@ export function advanceWanderingNpcs<T extends WanderingNpc>(input: {
         return (
           input.inside(x, y) &&
           !input.isBlocked(x, y) &&
-          !reserved.has(tileIndex) &&
+          !reservations.has(tileIndex) &&
           !input.isTransition(tileIndex) &&
           (x !== input.player[0] || y !== input.player[1])
         );
@@ -101,6 +104,7 @@ export function advanceWanderingNpcs<T extends WanderingNpc>(input: {
     npc.moving = true;
     npc.facing = step.dir;
     npc.targetTile = nextTile;
+    reservations.add(nextTile);
     let occupiedTile = tile;
     const occupy = (next: number) => {
       if (next === occupiedTile) return;
