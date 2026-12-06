@@ -89,9 +89,13 @@ describe('闘技場と訪問記録', () => {
 
   it('初回訪問だけを記録し、更新時刻を進める', () => {
     const gs = newGame();
+    gs.progress.counters['visit:aomori-field'] = 1;
     const visited = markMapVisited(gs, 'aomori-town', 10);
 
     expect(visited.progress.counters['visit:aomori-town']).toBe(1);
+    expect(visited.progress.counters['visit:aomori-field']).toBe(1);
+    expect(visited.learning).toBe(gs.learning);
+    expect(visited.party).toBe(gs.party);
     expect(visited.updatedAt).toBe(10);
     expect(gs.progress.counters['visit:aomori-town']).toBeUndefined();
     expect(markMapVisited(visited, 'aomori-town', 20)).toBe(visited);
