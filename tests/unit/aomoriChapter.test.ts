@@ -112,6 +112,14 @@ describe('青森編の進行', () => {
         expect(game.progress.eventsDone).toContain(`story.aomori.${id}`);
       }
       if (region === 'final') {
+        const beforePractice = field.talk.mock.calls.length;
+        field.choose.mockResolvedValueOnce(1);
+        expect(await visitAomoriStoryPlace(field, 'story.final.87')).toBeUndefined();
+        expect(field.talk.mock.lastCall?.[0][0]?.text).toContain('鳴[な]ったら');
+        expect(game.progress.eventsDone).not.toContain('story.aomori.87');
+        field.choose.mockResolvedValueOnce(2);
+        expect(await visitAomoriStoryPlace(field, 'story.final.87')).toBeUndefined();
+        expect(field.talk).toHaveBeenCalledTimes(beforePractice + 1);
         expect(await visitAomoriStoryPlace(field, 'story.final.87')).toBe('festival');
         await aomoriFestivalResult(field, 'defeat');
         expect(game.progress.eventsDone).not.toContain('story.aomori.87');
