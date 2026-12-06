@@ -96,7 +96,6 @@ import {
   DEX_STEP,
   dexProgress,
   giftKey,
-  INN_PRICE,
   knownRecipes,
   missionsFor,
   missionStatus,
@@ -120,7 +119,12 @@ import {
 import { developerTravelActive, toggleDeveloperTravel } from '../core/progression/developerTravel';
 import { canChallengeIslandBoss, rewardIslandBoss } from '../core/progression/island';
 import { specialtyTreasureGain } from '../core/progression/specialty';
-import { applyArenaVictory } from '../core/progression/arena';
+import {
+  applyArenaVictory,
+  arenaPrize,
+  arenaVictoryXp,
+  isArenaRivalDefeated,
+} from '../core/progression/arena';
 import { createRng, freshSeed, type Rng } from '../core/rng';
 import type { GameState } from '../core/state/schema';
 import type { QuestionBank } from '../questions/engine';
@@ -173,15 +177,14 @@ import { adjacencyBonusText, buildMenuView, menuTabs, motifKindLabelKey } from '
 import { missionRows, shopRows, smithRows } from './overworld/townMenuViews';
 import { presentTownMenu, type TownMenuAction, type TownMenuViewFactory } from './overworld/townMenuFlow';
 import { openBarberFlow } from './overworld/barberFlow';
-import { commitInnStay } from './overworld/innFlow';
+import { commitInnStay, runInnTalk } from './overworld/innFlow';
 import * as bagItems from './overworld/bagItems';
 import { areaIdFromMapKey, mapKind, type MapKind } from './overworld/geography';
 import { isTransitionLocked, syncTransitionLocks, transitionLock } from './overworld/transitionLock';
 import { mapMusicTrack } from './overworld/music';
 import { attachFieldSounds, playFieldFootstep, playEntranceSound } from './overworld/sounds';
 import { attachSceneMusic } from './shared/music';
-import { buildReviewQueue } from './overworld/reviewQueue';
-import { openMistakeNotebook, runInnReview } from './overworld/openMistakeNotebook';
+import { openMistakeNotebook, runInnQuizChallenge, runInnReview } from './overworld/openMistakeNotebook';
 import { dispatchMapObjects } from './overworld/objectDispatch';
 import { storyInterPrefectureLink } from './overworld/interPrefectureSceneFlow';
 import { PhaserInterPrefectureController } from './overworld/phaserInterPrefectureController';
@@ -261,7 +264,6 @@ const TRIGGER_RADIUS = 1;
 type HeroLookIndex = GameState['player']['appearance'];
 /** 特産品（イベントの無い たべもの・こうげいひん）は ★ 看板ではなく宝箱（scripts/scaffold-maps.ts） */
 /** たいせんじょうで かったときの しょうきん（ふつうの ごほうびの ほかに） */
-const ARENA_PRIZE = 60;
 
 const prop = (obj: TiledObject, name: string): unknown =>
   ((obj.properties ?? []) as TiledProperty[]).find((p) => p.name === name)?.value;
@@ -2097,48 +2099,57 @@ export class OverworldScene extends Phaser.Scene {
     await this.talk([...rewards, { speaker, text: t('field.townLater') }]);
   }
 
-  /** やどや：とまると HP・MP が ぜんかい。負けたら ここに もどる */
-  private async innTalk(speaker: string, lines: DialogueLine[]): Promise<void> {
-    const gs = this.gs();
-    const c = this.content();
-    if (!gs || !c) return;
-    const bank = this.registry.get('bank') as QuestionBank | undefined;
-    const canReview = buildReviewQueue(gs, bank, Date.now()).length > 0;
-    const choices = canReview
-      ? [t('field.townInnStay'), t('field.townInnReview'), t('ui.cancel')]
-      : [t('field.townInnStay'), t('ui.cancel')];
-    const choice = await this.choose(
-      [...lines, { speaker, text: t('field.townInnAsk', { price: INN_PRICE }) }],
-      choices,
+  /** やどや：とまると HP・MP が ぜんかい。負けたら ここに もどる（会話フローは overworld/innFlow） */
+  private innTalk(speaker: string, lines: DialogueLine[]): Promise<void> {
+    return runInnTalk(
+      {
+        gs: () => this.gs(),
+        bank: () => this.registry.get('bank') as QuestionBank | undefined,
+        choose: (l, choices) => this.choose(l, choices),
+        talk: (l) => this.talk(l),
+        reviewMistakes: (s) => this.reviewMistakes(s),
+        quizChallenge: () => this.innQuizChallenge(),
+        stay: (reviewed, price, onFree) => this.stayAtInn(reviewed, price, onFree),
+        restScene: async () => {
+          const cam = this.cameras.main;
+          cam.fade(400, 0, 0, 0);
+          await this.wait(900);
+          playSfx('recruit');
+          cam.fadeIn(400, 0, 0, 0);
+          await this.wait(400);
+          this.renderHud();
+        },
+      },
+      speaker,
+      lines,
     );
-    if (choice < 0 || choice === choices.length - 1) {
-      await this.talk([{ speaker, text: t('field.townLater') }]);
-      return;
-    }
-    const reviewed = choice === 1 ? await this.reviewMistakes(speaker) : 0;
+  }
+  /** 宿泊を確定して保存する。price を渡すとその金額で泊まる（0＝無料宿泊）。 */
+  private async stayAtInn(
+    reviewed: number,
+    price: number | undefined,
+    onFree: () => Promise<void>,
+  ): Promise<GameState | null> {
+    const c = this.content();
+    if (!c) return null;
     const [x, y] = this.playerTile();
-    const stayed = await commitInnStay({
+    return commitInnStay({
       getGame: () => this.gs(),
       setGame: (state) => this.setGame(state),
       max: (game) => partyFromGameState(game, c).hero.stats,
       inn: { map: this.mapKey, x: x * TILE + 8, y: y * TILE + 8 },
       reviewed,
-      onFree: () => this.talk([{ speaker, text: t('field.townInnFree') }]),
+      ...(price === undefined ? {} : { price }),
+      onFree,
     });
-    if (!stayed) return;
-    const cam = this.cameras.main;
-    cam.fade(400, 0, 0, 0);
-    await this.wait(900);
-    playSfx('recruit');
-    cam.fadeIn(400, 0, 0, 0);
-    await this.wait(400);
-    this.renderHud();
-    await this.talk([
-      { speaker, text: t('field.townInnRested') },
-      ...(reviewed > 0 ? [{ speaker, text: t('field.townInnReviewBonus', { n: reviewed * 5 }) }] : []),
-      { speaker, text: t('field.townInnSaved') },
-    ]);
   }
+
+  /** やどやのチャレンジ問題を1問出す。正解なら true、間違いなら false、出題できなければ null。 */
+  private async innQuizChallenge(): Promise<boolean | null> {
+    const runtime = this.reviewRuntime();
+    return runtime ? runInnQuizChallenge(this.root('fx'), runtime) : null;
+  }
+
   /** まちがいを優先し、空きがあれば復習期限を迎えた問題を合わせて最大3問。 */
   private reviewRuntime() {
     const content = this.content();
@@ -2200,15 +2211,27 @@ export class OverworldScene extends Phaser.Scene {
   private async arenaTalk(speaker: string, lines: DialogueLine[]): Promise<boolean> {
     const c = this.content();
     if (!c) return false;
-    const rivals = [...c.rivals.values()].filter((rival) => rival.monsters.length > 0);
+    const gs = this.gs();
+    const all = [...c.rivals.values()].filter((rival) => rival.monsters.length > 0);
+    // たおした あいては ちょうせん できない（負けたら また ちょうせんできる）
+    const rivals = gs ? all.filter((rival) => !isArenaRivalDefeated(gs, rival.id)) : all;
     if (!rivals.length) {
-      await this.talk([...lines, { speaker, text: t('field.townArenaNoRival') }]);
+      await this.talk([
+        ...lines,
+        { speaker, text: t(all.length ? 'field.townArenaAllDefeated' : 'field.townArenaNoRival') },
+      ]);
       return false;
     }
     const choice = await this.choose(
-      [...lines, { speaker, text: t('field.townArenaAsk', { n: ARENA_PRIZE }) }],
+      [...lines, { speaker, text: t('field.townArenaAsk') }],
       [
-        ...rivals.map((rival) => t('field.townArenaRival', { name: rival.name, level: rival.heroLevel })),
+        ...rivals.map((rival) =>
+          t('field.townArenaRival', {
+            name: rival.name,
+            level: rival.heroLevel,
+            n: arenaPrize(rival.heroLevel),
+          }),
+        ),
         t('ui.cancel'),
       ],
     );
@@ -2239,8 +2262,10 @@ export class OverworldScene extends Phaser.Scene {
   private async arenaAfter(opponentId: string, won: boolean): Promise<void> {
     await this.wait(350);
     const gs = this.gs();
+    // ライバルが 見つからないときは これまでの Lv3・60G そうとうで あつかう
+    const rival = this.content()?.rivals.get(opponentId) ?? { id: opponentId, heroLevel: 3 };
     if (won && gs) {
-      this.setGame(applyArenaVictory(gs, ARENA_PRIZE));
+      this.setGame(applyArenaVictory(gs, rival));
       playSfx('recruit');
     }
     const speaker =
@@ -2248,7 +2273,12 @@ export class OverworldScene extends Phaser.Scene {
       this.content()?.rivals.get(opponentId)?.name ??
       opponentId;
     await this.talk([
-      { speaker, text: won ? t('field.townArenaWin', { n: ARENA_PRIZE }) : t('field.townArenaLose') },
+      {
+        speaker,
+        text: won
+          ? t('field.townArenaWin', { n: arenaPrize(rival.heroLevel), x: arenaVictoryXp(rival.heroLevel) })
+          : t('field.townArenaLose'),
+      },
     ]);
   }
 

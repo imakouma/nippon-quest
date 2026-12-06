@@ -24,7 +24,7 @@ import { STARTER_EQUIPMENT_ID } from '../../core/state/starter';
 import { itemIconUrl } from '../../rendering/itemIcons';
 import type { BagThing } from '../../ui/field/BagOverlay';
 import { t } from '../../ui/i18n';
-import { itemStatRows } from './menuEntries';
+import { itemStatRows, itemUseEffectLines } from './menuEntries';
 import { partyFromGameState } from '../../core/battle/setup';
 import { playSfx } from '../../ui/sfx';
 
@@ -253,7 +253,7 @@ export function storedBagThings(gs: GameState, content: ContentIndex): BagThing[
               ? 'field.itemKindMaterial'
               : 'field.itemKindKey',
         ),
-        effects: item.use?.heal ? [{ label: t('field.bagHeal', { n: item.use.heal }) }] : [],
+        effects: itemUseEffectLines(item).map((label) => ({ label })),
         blurb: item.blurb,
         action: item.kind === 'consumable' && !!item.use ? 'pack' : undefined,
       },
@@ -299,14 +299,20 @@ export function useBagItem(
   if (!game || !item) return;
   const max = partyFromGameState(game, content).hero.stats;
   const used = useItem(game, item, max);
+  const mpOnly = !!item.use?.mp && !item.use?.heal;
   if (!used) {
     playSfx('miss');
-    redraw(key, t('field.bagFull'));
+    redraw(key, t(mpOnly ? 'field.bagFullMp' : 'field.bagFull'));
     return;
   }
   scene.setGame(used.state);
   playSfx('heal');
-  redraw(key, t('field.bagUsed', { item: item.name, n: used.healed }));
+  redraw(
+    key,
+    mpOnly
+      ? t('field.bagUsedMp', { item: item.name, n: used.mpRestored })
+      : t('field.bagUsed', { item: item.name, n: used.healed }),
+  );
 }
 
 export function heroStats(game: GameState, content: ContentIndex) {
