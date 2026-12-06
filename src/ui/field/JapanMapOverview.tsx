@@ -115,6 +115,7 @@ export interface JapanMapOverviewProps {
   regions: MapRegionInfo[];
   hereAreaId?: string;
   selectedGroup: number;
+  preferredRegion?: MapRegionInfo;
   onSelectGroup: (index: number) => void;
   onOpen: (sourceRegionIndex: number) => void;
   onClose: () => void;
@@ -124,6 +125,7 @@ export function JapanMapOverview({
   regions,
   hereAreaId,
   selectedGroup,
+  preferredRegion,
   onSelectGroup,
   onOpen,
   onClose,
@@ -161,6 +163,7 @@ export function JapanMapOverview({
   };
   const openDefault = () => {
     const source =
+      sourceRegions?.find((region) => region === preferredRegion) ??
       sourceRegions?.find((region) => region.areas.some((area) => area.id === hereAreaId)) ??
       sourceRegions?.[0];
     const index = source ? regions.indexOf(source) : -1;

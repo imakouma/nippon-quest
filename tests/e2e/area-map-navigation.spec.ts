@@ -173,10 +173,13 @@ test('歩行中も県名付きミニマップが残り、県マップを拡大�
   await expect(page.locator('.nq-japan-region-list .nq-focus')).toBeFocused();
   await page.screenshot({ path: testInfo.outputPath('locked-island-boss-hidden.png'), fullPage: true });
 
+  await page.keyboard.press('ArrowLeft');
   await page.getByRole('button', { name: /この ちほうを くわしく みる/ }).click();
   await expect(page.getByRole('button', { name: 'まえの ちほう' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'つぎの ちほう' })).toBeVisible();
+  await page.getByRole('button', { name: 'つぎの ちほう' }).click();
   await page.getByRole('button', { name: /ぜんこく/ }).click();
+  await expect(page.locator('.nq-japan-region-list [aria-pressed="true"]')).toContainText('北海道');
   await page
     .getByRole('dialog')
     .getByRole('button', { name: /とじる/ })
