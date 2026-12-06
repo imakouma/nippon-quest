@@ -154,11 +154,15 @@ export function withSpecialtyDrops(
   rate: number,
 ): Map<string, Monster> {
   const out = new Map<string, Monster>();
+  const specialtiesByArea = new Map<string, Specialty[]>();
   for (const [id, m] of monsters) {
-    const area = areas.get(m.area);
-    const list = area
-      ? specialtiesOf(area, items).filter((s) => !m.drops.some((d) => d.itemId === s.item.id))
-      : [];
+    let specialties = specialtiesByArea.get(m.area);
+    if (!specialties) {
+      const area = areas.get(m.area);
+      specialties = area ? specialtiesOf(area, items) : [];
+      specialtiesByArea.set(m.area, specialties);
+    }
+    const list = specialties.filter((s) => !m.drops.some((d) => d.itemId === s.item.id));
     if (!list.length || rate <= 0) {
       out.set(id, m);
       continue;
