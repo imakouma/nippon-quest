@@ -48,7 +48,6 @@ export function victoryResultView(
   game: GameState,
   content: ContentIndex,
   iconUrl: (item: ContentIndex['items'] extends Map<string, infer Item> ? Item : never) => string,
-  recruitArt?: string,
   forceRecruitOffer = false,
 ): ResultView {
   const table = content.xp.hero;
@@ -79,7 +78,6 @@ export function victoryResultView(
     xpTo: to.ratio,
     needNext: to.need,
     recruitName: showRecruitOffer ? enemyName : undefined,
-    recruitArt: showRecruitOffer ? recruitArt : undefined,
     goldLost: 0,
     bonus: victory?.bonus ?? 1,
     maxCombo: victory?.maxCombo ?? 0,
