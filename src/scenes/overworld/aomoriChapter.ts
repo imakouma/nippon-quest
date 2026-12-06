@@ -260,6 +260,15 @@ export async function visitAomoriStoryPlace(
       ),
       [t('field.aomoriRoute.drumOnce'), t('field.aomoriRoute.drumRepeat'), t('field.aomoriRoute.retryLater')],
     );
+    if (practice === 1) {
+      await field.talk(
+        aomoriRegionalPaper(
+          festivalBeat.id,
+          [{ speaker: t('field.aomoriRoute.nebutaTaisho'), text: t('field.aomoriRoute.drumPracticeHint') }],
+          game,
+        ),
+      );
+    }
     if (practice !== 0) return;
     const challenge = await field.choose(
       aomoriRegionalPaper(
