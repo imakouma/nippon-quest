@@ -79,14 +79,20 @@ export function MistakeNotebook(p: Props) {
   const game = p.getGame();
   const stamps = game.learning.reviewStamps ?? [];
   const pending = nextPendingReviewStamp(game.learning);
+  const mistakesWithDates = game.learning.mistakes.flatMap((id) => {
+    const q = p.bank.get(id);
+    return q ? [{ q, at: game.learning.mistakeDates?.[id] }] : [];
+  });
+  const missingDates = new Set(mistakesWithDates.filter(({ at }) => at == null).map(({ q }) => q.id));
   const attempts = new Map<string, number>();
-  for (const a of game.learning.attempts)
-    if (a.score < 1) attempts.set(a.questionId, Math.max(a.answeredAt, attempts.get(a.questionId) ?? 0));
-  const mistakes = game.learning.mistakes
-    .flatMap((id) => {
-      const q = p.bank.get(id);
-      return q ? [{ q, at: game.learning.mistakeDates?.[id] ?? attempts.get(id) ?? 0 }] : [];
-    })
+  if (missingDates.size > 0) {
+    for (const a of game.learning.attempts)
+      if (a.score < 1 && missingDates.has(a.questionId)) {
+        attempts.set(a.questionId, Math.max(a.answeredAt, attempts.get(a.questionId) ?? 0));
+      }
+  }
+  const mistakes = mistakesWithDates
+    .map(({ q, at }) => ({ q, at: at ?? attempts.get(q.id) ?? 0 }))
     .sort((a, b) => b.at - a.at);
   const active = game.party.owned.find((m) => m.uid === game.party.activeUid);
   const starter =
