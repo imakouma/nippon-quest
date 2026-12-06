@@ -56,6 +56,7 @@ for (const viewport of [
       await expect(result).not.toContainText('いまの レベル');
       await expect(result.locator('.nq-result-level')).toHaveText('Lv.2');
       await expect(result.getByRole('meter')).toContainText('10/61');
+      await expect(result).not.toContainText('つぎの レベルまで');
       await expect(result).not.toContainText('ボーナス');
       const armor = result.locator('.nq-result-drop').filter({ hasText: 'りんごのよろい' });
       const armorName = (await armor.locator('.nq-result-drop-name').boundingBox())!;
@@ -67,6 +68,8 @@ for (const viewport of [
       const xpBar = (await result.getByRole('meter').boundingBox())!;
       expect(level.x + level.width).toBeLessThan(xpBar.x);
       expect(level.y + level.height / 2).toBeCloseTo(xpBar.y + xpBar.height / 2, 0);
+      const earnedXp = (await result.getByText('+12', { exact: true }).boundingBox())!;
+      expect(xpBar.x + xpBar.width).toBeCloseTo(earnedXp.x + earnedXp.width, 0);
       const box = (await result.boundingBox())!;
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.y).toBeGreaterThanOrEqual(0);
