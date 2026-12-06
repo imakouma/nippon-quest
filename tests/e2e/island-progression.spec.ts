@@ -98,9 +98,27 @@ test('東北の城が開いたあとも訪問済みの県へ高速移動でき�
   await seedFirstSaveSlot(page, game);
   await activate(page.getByRole('menuitem', { name: 'つづきから' }));
   await activate(page.getByRole('button', { name: /スロット 1/ }));
-  await activate(page.getByRole('button', { name: /の ちずを ひらく$/, exact: true }));
-  await activate(page.getByRole('button', { name: 'にほんちず', exact: true }));
-  await activate(page.getByRole('button', { name: /この ちほうを くわしく みる/ }));
+  const openRegion = async () => {
+    await activate(page.getByRole('button', { name: /の ちずを ひらく$/, exact: true }));
+    await activate(page.getByRole('button', { name: 'にほんちず', exact: true }));
+    await activate(page.getByRole('button', { name: /この ちほうを くわしく みる/ }));
+  };
+  const national = page.locator('.nq-japan-region-list');
+  for (const key of ['x', 'Escape']) {
+    await openRegion();
+    await expect(page.locator('.nq-wmap-national-back')).toBeFocused();
+    await page.keyboard.down(key);
+    await expect(national).toBeVisible();
+    await page.keyboard.down(key);
+    await page.keyboard.up(key);
+    await expect(national).toBeVisible();
+    await page.keyboard.press(key);
+    await expect(national).toHaveCount(0);
+  }
+  expect(await page.evaluate(() => window.__nq.registry.get('game').progress.currentMap)).toBe(
+    'aomori-field',
+  );
+  await openRegion();
   const worldMap = page.getByRole('dialog', { name: 'にほんちず' });
   await expect(worldMap.locator('.nq-wmap-castle')).toBeEnabled();
   const warp = worldMap.getByRole('button', { name: 'ここへ いく' });
