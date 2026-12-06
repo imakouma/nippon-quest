@@ -25,7 +25,9 @@ export class FieldInputController {
       this.cursors = keyboard.createCursorKeys();
       this.wasd = keyboard.addKeys('W,A,S,D') as Record<'W' | 'A' | 'S' | 'D', Phaser.Input.Keyboard.Key>;
       for (const event of ['keydown-SPACE', 'keydown-ENTER', 'keydown-Z'])
-        keyboard.on(event, callbacks.onInteract);
+        keyboard.on(event, (key: KeyboardEvent) => {
+          if (!key.repeat) callbacks.onInteract();
+        });
       keyboard.on('keydown-M', (event: KeyboardEvent) => {
         if (!event.repeat) callbacks.onAreaMap();
       });
