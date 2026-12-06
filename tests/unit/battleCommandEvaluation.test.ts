@@ -426,26 +426,41 @@ describe('HUD と engine の評価共有', () => {
 
   it('通常技のチャージ表示が回答評価の範囲とオトモ補正を反映する', async () => {
     const state = await setup();
+    let chargeReads = 0;
+    const deps = {
+      ...D,
+      settings: {
+        ...D.settings,
+        subjectGauge: {
+          ...D.settings.subjectGauge,
+          get charge() {
+            chargeReads++;
+            return { perfect: 33, good: 17, weak: 9, miss: 17 };
+          },
+        },
+      },
+    };
     const options = () =>
       buildSkillOptions({
         state,
-        deps: D,
+        deps,
         context: () => context(),
         queryFor: (skill) => ({ subject: skill.subject, gradeRange: skill.gradeRange }),
         nameOf: (id) => id,
         preparingLabel: 'じゅんびちゅう',
       });
     state.companion = null;
-    expect(options().find((skill) => skill.id === 'sk-tashizan-giri')?.chargeGain).toEqual([10, 40]);
+    expect(options().find((skill) => skill.id === 'sk-tashizan-giri')?.chargeGain).toEqual([9, 33]);
+    expect(chargeReads).toBe(1);
     state.companion = {
       id: 'pal',
       name: 'オトモ',
       activeSkill: null,
       passiveSkill: { kind: 'gaugeBoost', subject: 'sansu', mult: 1.5 },
     };
-    expect(options().find((skill) => skill.id === 'sk-tashizan-giri')?.chargeGain).toEqual([15, 60]);
+    expect(options().find((skill) => skill.id === 'sk-tashizan-giri')?.chargeGain).toEqual([14, 50]);
     state.companion.passiveSkill!.subject = 'kokugo';
-    expect(options().find((skill) => skill.id === 'sk-tashizan-giri')?.chargeGain).toEqual([10, 40]);
+    expect(options().find((skill) => skill.id === 'sk-tashizan-giri')?.chargeGain).toEqual([9, 33]);
   });
 
   it('item・swap・親 command も evaluator の理由を保持する', async () => {

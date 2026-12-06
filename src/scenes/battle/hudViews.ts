@@ -194,17 +194,17 @@ export function buildSkillOptions(input: {
     return query;
   };
   const entries = evaluateBattleSkillsForSelection(state, deps, input.context(queryFor));
+  const gains = Object.values(deps.settings.subjectGauge.charge);
+  const minGain = Math.min(...gains);
+  const maxGain = Math.max(...gains);
+  const passive = state.companion?.passiveSkill;
   return entries.map(({ entry, evaluation }) => {
     const { skill, actorId } = entry;
     const actor =
       actorId === state.ally.hero.id
         ? state.ally.hero
         : state.ally.monsters.find((monster) => monster.id === actorId);
-    const passive = state.companion?.passiveSkill;
     const boost = passive?.subject === skill.subject ? passive.mult : 1;
-    const gains = Object.values(deps.settings.subjectGauge.charge).map((amount) =>
-      Math.round(amount * boost),
-    );
     return {
       key: `${actorId}:${skill.id}`,
       id: skill.id,
@@ -219,7 +219,7 @@ export function buildSkillOptions(input: {
       mp: remainingSkillMp(actor?.skillMp, skill.id),
       maxMp: skillMpLimit(skill.id),
       have: state.player.subjectGauges[skill.subject],
-      chargeGain: [Math.min(...gains), Math.max(...gains)],
+      chargeGain: [Math.round(minGain * boost), Math.round(maxGain * boost)],
       effect: skill.effect,
       flavor: skill.flavor,
       power: skill.effect === 'damage' ? skill.power : undefined,
