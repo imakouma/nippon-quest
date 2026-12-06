@@ -41,6 +41,8 @@ export function positionMichiruFollower(
   michiru.setPosition(michiru.x + dx * amount, michiru.y + dy * amount);
   michiru.setData(FIELD_ELEVATION_DATA_KEY, player.getData(FIELD_ELEVATION_DATA_KEY));
   const wingFrame = Math.floor(time / 100) % 4;
-  michiru.setFrame(walkFrame(facing, wingFrame === 3 ? 1 : (wingFrame as 0 | 1 | 2)));
-  michiru.setDepth(player.y + 1);
+  const frame = walkFrame(facing, wingFrame === 3 ? 1 : (wingFrame as 0 | 1 | 2));
+  if (Number(michiru.frame.name) !== frame) michiru.setFrame(frame);
+  const depth = player.y + 1;
+  if (michiru.depth !== depth) michiru.setDepth(depth);
 }
