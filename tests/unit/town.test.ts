@@ -315,6 +315,24 @@ describe('けいじばん', () => {
     ).toBe(true);
   });
 
+  it('自動依頼は対象の食べ物が見つかった時点でアイテム走査を止める', () => {
+    const area = c.areas.get('akita')!;
+    const items = new Map(c.items);
+    const expected = missionsFor(area, c.monsters, items, titles);
+    const foodId = expected
+      .find(({ condition }) => condition.startsWith('collect:'))!
+      .condition.split(':')[1];
+    const throughFood = [...items.values()].findIndex(({ id }) => id === foodId) + 1;
+    expect(throughFood).toBeGreaterThan(0);
+    expect(throughFood).toBeLessThan(items.size);
+    const iterator = items.values();
+    const next = vi.spyOn(iterator, 'next');
+    vi.spyOn(items, 'values').mockReturnValue(iterator);
+
+    expect(missionsFor(area, c.monsters, items, titles)).toEqual(expected);
+    expect(next).toHaveBeenCalledTimes(throughFood);
+  });
+
   it('たおす たのみごとは うけてから かぞえる → ほうこくで ごほうび', () => {
     gs = fresh();
     const m = missionsFor(c.areas.get('aomori')!, c.monsters, c.items, titles).find((x) =>
