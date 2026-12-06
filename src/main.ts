@@ -304,6 +304,8 @@ function ensureQuestionBank(grade: NewGameOptions['grade']): Promise<QuestionBan
   });
 }
 
+game.registry.set('ensureQuestionBank', ensureQuestionBank);
+
 game.events.on('title:ready', () => {
   performance.mark('nq:title-ready');
   performance.measure('nq:title-ready-time', 'nq:boot-start', 'nq:title-ready');

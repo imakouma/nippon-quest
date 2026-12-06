@@ -1,3 +1,4 @@
+import { applyImportedGame, loadQuestionGrade } from './overworld/parentSave';
 import { aomoriKagurabiPhase } from '../core/progression/aomoriKagurabi';
 import {
   aomoriChapterAfter,
@@ -68,7 +69,6 @@ import {
 import { evolutionOf } from '../core/progression/evolution';
 import { normalizeHeroLoadout, showHeroSkillEditor } from './overworld/heroSkillEditor';
 import { showSettings } from './overworld/settingsMenu';
-import { normalizeLevelCaps } from '../core/state/levelCaps';
 import {
   activeEquipment,
   adjacencyBonus,
@@ -134,7 +134,6 @@ import { saveFromFieldMenu } from './overworld/manualSave';
 import { MenuOverlay, type MenuEntry, type MenuTab } from '../ui/field/MenuOverlay';
 import type { RoadmapViewModel } from '../shared/menuModel';
 import { ParentOverlay } from '../ui/field/ParentOverlay';
-import { isImportedLocationValid } from './overworld/importedLocation';
 import { unavailableDeveloperSceneRecovery } from './overworld/developerScene';
 import { accessibleLastInn, persistOverworldLocation } from './overworld/locationPersistence';
 import { WorldMapOverlay, type MapRegionInfo, type WorldMapData } from '../ui/field/WorldMapOverlay';
@@ -253,7 +252,6 @@ import { fieldPlaceName } from './overworld/placeName';
 import { haruDialogue } from './overworld/haruDialogue';
 import { advanceWanderingNpcs, type WanderingNpc as Npc } from './overworld/npcWander';
 import { FieldResumeRuntime } from './overworld/fieldResumeRuntime';
-import { prepareResumeGame } from './overworld/fieldMapCatalog';
 import { createPhaserHarbor } from './overworld/phaserHarbor';
 import { addNpcRoleSign, createPhaserNpc } from './overworld/phaserNpc';
 import { queueTownNpcSprites } from './overworld/townNpcSprites';
@@ -2761,29 +2759,19 @@ export class OverworldScene extends Phaser.Scene {
             this.setGame(next);
             drawParent(tab);
           },
-          onImport: (next: GameState) => this.applyImportedGame(next),
+          onGradeChange: async (grade: GameState['learning']['grade']) => {
+            await loadQuestionGrade(this.registry, grade);
+            const current = this.gs()!;
+            this.setGame({ ...current, updatedAt: Date.now(), learning: { ...current.learning, grade } });
+            drawParent(tab);
+          },
+          onImport: (next: GameState) => applyImportedGame(this, next),
           onClose: () => drawSettings(tab),
         }),
         root,
       );
     };
     draw('roadmap');
-  }
-
-  /** 保護者メニューから読み込んだセーブの場所へ、画面も同時に移す。 */
-  private applyImportedGame(next: GameState): void {
-    const content = this.content();
-    if (!content || !isImportedLocationValid(next.progress, content.areas, ENCLAVES)) {
-      throw new Error('Imported save points to an unknown location');
-    }
-    const normalized = normalizeLevelCaps(next, content.monsters, content.settings.levelCaps.heroInitial);
-    const resume = prepareResumeGame(normalized, content.areas, ENCLAVES);
-    this.registry.remove('adventureGoal');
-    this.registry.set('game', resume.game);
-    this.switchMap(
-      { targetMap: resume.mapKey, ...(resume.usedFallback ? { spawnName: 'spawn' } : {}), reason: 'script' },
-      false,
-    );
   }
 
   /** タブの 中身 */

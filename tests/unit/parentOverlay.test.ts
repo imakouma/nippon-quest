@@ -45,7 +45,8 @@ describe('保護者設定の更新日時', () => {
           game,
           mastery: [],
           onChange: vi.fn(),
-          onImport: vi.fn(),
+          onGradeChange: vi.fn(async () => {}),
+          onImport: vi.fn(async () => {}),
           onClose: vi.fn(),
         } as unknown as Parameters<typeof ParentOverlay>[0]),
         document.createElement('div'),
@@ -66,22 +67,23 @@ describe('保護者設定の更新日時', () => {
         getGame: () => latest,
         mastery: [],
         onChange: (next) => (changed = next),
-        onImport: vi.fn(),
+        onGradeChange: vi.fn(async () => {}),
+        onImport: vi.fn(async () => {}),
         onClose: vi.fn(),
       }),
       container,
     );
     await unlock(container);
 
-    const grade = container.querySelector<HTMLSelectElement>('.nq-parent-grid select')!;
-    grade.value = '4';
-    grade.dispatchEvent(new Event('change', { bubbles: true }));
+    const kanji = container.querySelectorAll<HTMLSelectElement>('.nq-parent-grid select')[1]!;
+    kanji.value = '4';
+    kanji.dispatchEvent(new Event('change', { bubbles: true }));
 
-    expect(changed.learning.grade).toBe(4);
+    expect(changed.learning.kanjiLevel).toBe(4);
     expect(changed.learning.playSecondsByDate['2026-10-08']).toBe(60);
   });
 
-  it('学習範囲を変更した時刻を GameState に記録する', async () => {
+  it('漢字レベルを変更した時刻を GameState に記録する', async () => {
     vi.spyOn(Date, 'now').mockReturnValue(5_000);
     const game = createNewGame({ name: 'ハル', grade: 3 }, 0);
     let changed = game;
@@ -93,7 +95,34 @@ describe('保護者設定の更新日時', () => {
         getGame: () => changed,
         mastery: [],
         onChange: (next) => (changed = next),
-        onImport: vi.fn(),
+        onGradeChange: vi.fn(async () => {}),
+        onImport: vi.fn(async () => {}),
+        onClose: vi.fn(),
+      }),
+      container,
+    );
+    await unlock(container);
+
+    const kanji = container.querySelectorAll<HTMLSelectElement>('.nq-parent-grid select')[1]!;
+    kanji.value = '4';
+    kanji.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(changed.learning.kanjiLevel).toBe(4);
+    expect(changed.updatedAt).toBe(5_000);
+  });
+
+  it('学年の問題を読み込めなければ選択を元に戻す', async () => {
+    const game = createNewGame({ name: 'ハル', grade: 3 }, 0);
+    const container = document.createElement('div');
+    document.body.append(container);
+    render(
+      h(ParentOverlay, {
+        game,
+        getGame: () => game,
+        mastery: [],
+        onChange: vi.fn(),
+        onGradeChange: vi.fn().mockRejectedValue(new Error('offline')),
+        onImport: vi.fn(async () => {}),
         onClose: vi.fn(),
       }),
       container,
@@ -101,11 +130,12 @@ describe('保護者設定の更新日時', () => {
     await unlock(container);
 
     const grade = container.querySelector<HTMLSelectElement>('.nq-parent-grid select')!;
-    grade.value = '4';
-    grade.dispatchEvent(new Event('change', { bubbles: true }));
-
-    expect(changed.learning.grade).toBe(4);
-    expect(changed.updatedAt).toBe(5_000);
+    await act(async () => {
+      grade.value = '4';
+      grade.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(grade.value).toBe('3');
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain('もういちど');
   });
 
   it('練習の制限時間を選んで保存する', async () => {
@@ -119,7 +149,8 @@ describe('保護者設定の更新日時', () => {
         getGame: () => changed,
         mastery: [],
         onChange: (next) => (changed = next),
-        onImport: vi.fn(),
+        onGradeChange: vi.fn(async () => {}),
+        onImport: vi.fn(async () => {}),
         onClose: vi.fn(),
       }),
       container,
@@ -147,7 +178,8 @@ describe('保護者設定の更新日時', () => {
         getGame: () => changed,
         mastery: [],
         onChange: (next) => (changed = next),
-        onImport: vi.fn(),
+        onGradeChange: vi.fn(async () => {}),
+        onImport: vi.fn(async () => {}),
         onClose: vi.fn(),
       }),
       container,
@@ -173,7 +205,8 @@ describe('保護者設定の更新日時', () => {
         getGame: () => changed,
         mastery: [],
         onChange: (next) => (changed = next),
-        onImport: vi.fn(),
+        onGradeChange: vi.fn(async () => {}),
+        onImport: vi.fn(async () => {}),
         onClose: vi.fn(),
       }),
       container,

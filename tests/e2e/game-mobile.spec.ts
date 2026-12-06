@@ -49,6 +49,11 @@ test('横画面で暗証番号を入力して保護者設定を開ける', async
   await page.screenshot({ path: info.outputPath('parent-pin-landscape.png') });
   await parent.getByRole('button', { name: 'ひらく' }).tap();
   await expect(parent.locator('.nq-parent-content')).toBeVisible();
+  const grade = parent.getByRole('combobox', { name: /出題|しゅつだい/ });
+  await grade.tap();
+  await grade.selectOption('6');
+  await expect.poll(() => page.evaluate(() => window.__nq.registry.get('bankGrade'))).toBe(6);
+  await expect(grade).toHaveValue('6');
 });
 
 test('復習で誤答したあとにノートへ戻り、同じ問題を解き直せる', async ({ page }, info) => {

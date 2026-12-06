@@ -137,6 +137,22 @@ test('保護者メニューで概念別学習状態と診断欄を確認でき�
   await expect(page.getByRole('heading', { name: /^つまずきの(?:候補|こうほ)$/ })).toBeVisible();
   await expect(page.getByText(/^しんだんできる (?:不正解|ふせいかい)は まだ ありません$/)).toBeVisible();
 
+  const gradeSelect = page.getByRole('combobox', { name: /出題|しゅつだい/ });
+  await expect(gradeSelect).toHaveValue('1');
+  const gradeBundle = page.waitForResponse('**/content/questions-g6-bundle.json');
+  await gradeSelect.selectOption('6');
+  expect((await gradeBundle).ok()).toBe(true);
+  await expect
+    .poll(() =>
+      page.evaluate(() => ({
+        grade: window.__nq.registry.get('game').learning.grade,
+        bankGrade: window.__nq.registry.get('bankGrade'),
+        hasQuestions: window.__nq.registry.get('bank').size > 0,
+      })),
+    )
+    .toMatchObject({ grade: 6, bankGrade: 6, hasQuestions: true });
+  await expect(gradeSelect).toHaveValue('6');
+
   const exportButton = page.getByRole('button', { name: /^JSONを(?:表示|ひょうじ)$/ });
   const importButton = page.getByRole('button', { name: /^JSONを(?:読|よ)みこむ$/ });
   const importError = page.getByText(/^JSONを(?:読|よ)みこめませんでした$/);
@@ -145,18 +161,21 @@ test('保護者メニューで概念別学習状態と診断欄を確認でき�
   const state = JSON.parse(await jsonBox.inputValue()) as {
     progress: { currentMap: string; lastInn: { map: string; x: number; y: number } | null };
     learning: {
+      grade: number;
       attempts: Record<string, unknown>[];
       conceptStates: Record<string, Record<string, unknown>>;
     };
   };
   const currentMap = state.progress.currentMap;
   state.progress.currentMap = 'missing-map';
+  state.learning.grade = 1;
   await jsonBox.fill(JSON.stringify(state));
   await importButton.click();
   await expect(page.locator('.nq-parent-content')).toHaveCount(0, { timeout: 10_000 });
   await expect
     .poll(() => page.evaluate(() => window.__nq.registry.get('game').progress.currentMap))
     .toBe('aomori-field');
+  expect(await page.evaluate(() => window.__nq.registry.get('bankGrade'))).toBe(1);
 
   state.progress.currentMap = currentMap;
   const menuButton = page.getByRole('button', { name: 'メニュー' });

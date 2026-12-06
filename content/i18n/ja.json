@@ -114,6 +114,7 @@
     "exportDone": "現在[げんざい]のセーブデータを表示[ひょうじ]しました",
     "importDone": "セーブデータを読[よ]みこみました",
     "importError": "JSONを読[よ]みこめませんでした",
+    "gradeLoadError": "新[あたら]しい 学年[がくねん]の 問題[もんだい]を 読[よ]みこめませんでした。もういちど おためしください。",
     "practiceTimeLimit": "練習[れんしゅう]の制限時間[せいげんじかん]",
     "practiceTimeLimited": "あり",
     "practiceTimeUnlimited": "なし"
