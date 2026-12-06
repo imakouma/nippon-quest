@@ -679,7 +679,7 @@ export class OverworldScene extends Phaser.Scene {
     ) {
       this.applyLocomotion(this.playerLocomotion.dispatch({ type: 'resume' }));
     }
-    this.syncContextAction();
+    if (inputLocked || this.moving) this.syncContextAction();
     if (inputLocked) {
       this.playerLocomotion.present();
       return;
