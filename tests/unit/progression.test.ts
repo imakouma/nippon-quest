@@ -338,6 +338,24 @@ describe('名所イベントの報酬（GDD §7）', () => {
     expect(pickReward(tiers, 0)).toEqual({ xp: 5 });
   });
 
+  it('報酬表を一巡し、同じ閾値でも従来の順序で報酬を選ぶ', () => {
+    let reads = 0;
+    const thresholds = [0.5, 1, 0.5, 0.75];
+    const ordered = thresholds.map((min, index) => ({
+      get min() {
+        reads++;
+        return min;
+      },
+      reward: { xp: index + 1 },
+    }));
+    expect(pickReward(ordered, 0.5)).toEqual({ xp: 1 });
+    expect(reads).toBe(4);
+    expect(pickReward(ordered, 0)).toEqual({ xp: 3 });
+    expect(reads).toBe(8);
+    expect(ordered.map(({ reward }) => reward.xp)).toEqual([1, 2, 3, 4]);
+    expect(pickReward([], 1)).toEqual({});
+  });
+
   it('経験値・おかね・どうぐ・わざ・レシピ・モンスター解放を反映し、元の GameState は書き換えない', () => {
     const gs = newGame();
     const { state, lines } = applyReward(
