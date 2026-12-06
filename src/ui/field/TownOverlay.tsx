@@ -62,12 +62,13 @@ export function TownOverlay({
   onAct,
   onClose,
 }: TownOverlayProps) {
-  const [sel, setSel] = useState(() =>
+  const [selectedIndex, setSel] = useState(() =>
     Math.max(
       0,
       rows.findIndex((r) => r.key === focusKey),
     ),
   );
+  const sel = Math.min(selectedIndex, Math.max(0, rows.length - 1));
   const row = rows[sel];
   const dialogRef = useRef<HTMLDivElement>(null);
   const selectedControl = icon === 'role-barber' ? '.nq-barber-choice.nq-focus' : '.nq-town-list .nq-focus';
@@ -75,10 +76,10 @@ export function TownOverlay({
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      dialogRef.current?.querySelector<HTMLElement>(selectedControl)?.focus();
+      dialogRef.current?.querySelector<HTMLElement>(row ? selectedControl : '.nq-back')?.focus();
     });
     return () => cancelAnimationFrame(frame);
-  }, [sel, selectedControl]);
+  }, [row?.key, selectedControl]);
 
   const pick = (k: number) => {
     if (k === sel || !rows[k]) return;
