@@ -56,15 +56,14 @@ export async function runInnTalk(
   speaker: string,
   lines: DialogueLine[],
 ): Promise<void> {
-  const gs = runtime.gs();
-  if (!gs) return;
-  const bank = runtime.bank();
-  const canReview = buildReviewQueue(gs, bank, Date.now()).length > 0;
-  let canQuiz = !!bank;
+  let canQuiz = !!runtime.bank();
   let reviewed = 0;
   let stayed: GameState | null = null;
   let promptLines = lines;
   while (!stayed) {
+    const game = runtime.gs();
+    if (!game) return;
+    const canReview = buildReviewQueue(game, runtime.bank(), Date.now()).length > 0;
     const choices = [
       t('field.townInnStay'),
       ...(canQuiz ? [t('field.townInnQuiz')] : []),
