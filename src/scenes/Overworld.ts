@@ -330,6 +330,7 @@ export class OverworldScene extends Phaser.Scene {
   private lastBump = 0;
   private encounterPolicyState: EncounterPolicyState = createEncounterPolicyState();
   private blocked = new Set<number>();
+  private aomoriNaming = false;
   private transitions = new Map<number, { map: string; spawn: string }>();
   private triggers = new Map<number, FieldTrigger>();
   private insideTrigger: string | null = null;
@@ -1707,11 +1708,16 @@ export class OverworldScene extends Phaser.Scene {
       talk: this.talk.bind(this),
       chooseCompanion: () => this.chooseStoryCompanion(true),
       companionName: (id: string) => this.content()?.monsters.get(id)?.name ?? id,
-      nickname: (_uid: string, id: string) =>
-        aomoriNickname(
-          this.root('travel'),
-          this.content()?.monsters.get(id)?.name ?? t('field.aomoriRoute.newAlly'),
-        ),
+      nickname: async (id: string, art: string) => {
+        this.aomoriNaming = true;
+        this.renderHud();
+        try {
+          return await aomoriNickname(this.root('travel'), this.content()?.monsters.get(id)?.name, art);
+        } finally {
+          this.aomoriNaming = false;
+          this.renderHud();
+        }
+      },
       startRival: (data: BattleSceneData) => this.startBattle(data, { type: 'aomori-rival' }),
       refresh: () => {
         for (const gate of this.regionGates.values()) this.syncGate(gate);
@@ -2537,6 +2543,13 @@ export class OverworldScene extends Phaser.Scene {
     });
   }
 
+  private aomoriGuideTile(name: string): number | undefined {
+    if (this.mapKey !== 'aomori-field') return;
+    const point = this.map.getObjectLayer('objects')?.objects.find((object) => object.name === name);
+    if (point?.x === undefined || point.y === undefined) return;
+    return this.idx(Math.floor(point.x / TILE), Math.floor(point.y / TILE));
+  }
+
   renderHud(): void {
     const root = this.root('hud');
     if (this.inBattle) {
@@ -2562,6 +2575,9 @@ export class OverworldScene extends Phaser.Scene {
       links: this.interPrefecture.entries(),
       player: this.player?.active ? this.playerTile() : [0, 0],
       width: this.map.width,
+      aomoriNaming: this.aomoriNaming,
+      aomoriMusubiGrass: this.aomoriGuideTile('guide.aomori.musubi-grass'),
+      aomoriOrchard: this.aomoriGuideTile('story.hirosaki.9'),
       tracked: this.registry.get('adventureGoal') as
         { areaId: string; id: string; regionId?: string } | undefined,
     });

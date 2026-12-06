@@ -2,6 +2,7 @@ import {
   aomoriIzumikoPhase,
   aomoriKodamaruPhase,
   aomoriPlazaPending,
+  aomoriMusubiPending,
 } from '../../core/progression/aomoriKodamaru';
 import { AOMORI_FINAL_BATTLE, AOMORI_FESTIVAL_BATTLE, aomoriStoryActive } from './aomoriChapter';
 import { aomoriKagurabiPhase } from '../../core/progression/aomoriKagurabi';
@@ -34,6 +35,9 @@ interface GuidanceInput {
   links: Iterable<[number, InterPrefectureLink]>;
   player: [number, number];
   width: number;
+  aomoriNaming?: boolean;
+  aomoriMusubiGrass?: number;
+  aomoriOrchard?: number;
   tracked?: { areaId: string; id: string; regionId?: string } | null;
 }
 
@@ -57,20 +61,40 @@ export function resolveQuestGuidance(input: GuidanceInput): {
     if (revisitTown && kind === 'dungeon')
       return { direction: 'none', label: t('field.aomoriRoute.guideReturn') };
     if (kind === 'field') {
-      const tile = revisitTown
-        ? [...input.transitions].find(([, entry]) => entry.map === 'aomori-town')?.[0]
-        : aomoriPlazaPending(game)
-          ? [...input.gates.values()].find(
-              (gate) => gate.between.includes('hirosaki') && gate.between.includes('sannai'),
-            )?.tile
-          : undefined;
+      const gate = [...input.gates.values()].find(
+        ({ between }) => between.includes('hirosaki') && between.includes('sannai'),
+      )?.tile;
+      const rival = game.progress.counters['story.aomori.riku'];
+      let tile: number | undefined;
+      let label = '';
+      if (revisitTown) {
+        tile = [...input.transitions].find(([, entry]) => entry.map === 'aomori-town')?.[0];
+        label = t('field.aomoriRoute.guideReturn');
+      } else if (input.aomoriNaming) {
+        return { direction: 'none', label: t('field.aomoriRoute.guideName') };
+      } else if (aomoriMusubiPending(game)) {
+        tile = input.aomoriMusubiGrass;
+        label = t('field.aomoriRoute.guideGrass');
+      } else if (aomoriPlazaPending(game)) {
+        tile = gate;
+        label = t(rival === 1 ? 'field.aomoriRoute.guideRematch' : 'field.aomoriRoute.guidePlaza');
+      } else if (
+        rival === 2 &&
+        !flags.includes('story.aomori.9') &&
+        !regionBossDefeated(game.progress, area.id, 'hirosaki')
+      ) {
+        tile = input.aomoriOrchard;
+        label = t('field.aomoriRoute.guideOrchard');
+      }
       if (tile !== undefined) {
         const target: [number, number] = [tile % input.width, Math.floor(tile / input.width)];
-        const label = revisitTown ? t('field.aomoriRoute.guideReturn') : t('field.aomoriRoute.guidePlaza');
         const direction = directionToTile(input.player, target);
         const marker = guidanceMarker(input.player, target);
-        return direction && marker ? { direction, label, marker, target } : { direction: 'none', label };
+        return direction && marker
+          ? { direction, label, marker, target }
+          : { direction: 'none', label, target };
       }
+      if (label) return { direction: 'none', label };
     }
   }
   const tracked = input.tracked?.areaId === area.id ? input.tracked : null;

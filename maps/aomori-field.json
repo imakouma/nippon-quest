@@ -2001,6 +2001,7 @@
           "width": 16,
           "height": 16
         },
+        {"id": 103, "type": "guide", "name": "guide.aomori.musubi-grass", "x": 736, "y": 1200, "point": true},
         {"id": 83, "type": "event", "name": "story.hirosaki.9", "x": 672, "y": 1328, "point": true},
         {"id": 84, "type": "event", "name": "story.hirosaki.32", "x": 720, "y": 1296, "point": true},
         {"id": 85, "type": "event", "name": "story.shirakami.28", "x": 368, "y": 1488, "point": true},
@@ -2025,7 +2026,7 @@
     }
   ],
   "nextlayerid": 5,
-  "nextobjectid": 103,
+  "nextobjectid": 104,
   "tilesets": [
     {
       "firstgid": 1,
