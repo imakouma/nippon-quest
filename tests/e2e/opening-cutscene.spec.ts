@@ -180,11 +180,11 @@ for (const [device, viewport] of [
       if ((await scene.getAttribute('data-scene-index')) === index) await advance.tap();
       await expect(scene).not.toHaveAttribute('data-scene-index', index);
 
-      const nameInput = page.getByRole('textbox', { name: 'なまえ' });
-      for (let step = 0; step < 10 && !(await nameInput.isVisible()); step++) await advance.tap();
+      await scene.getByRole('button', { name: 'スキップ' }).tap();
       const namePrompt = page.getByRole('dialog', { name: /ものがたり.*(?:名前|なまえ)/ });
       await namePrompt.getByRole('textbox', { name: 'なまえ' }).fill('ハル');
       await namePrompt.getByRole('button', { name: 'これで けってい' }).tap();
+      await expect(art).toHaveAttribute('src', /\/paper\/19\.webp$/);
       await scene.getByRole('button', { name: 'ぼうけんを はじめる' }).tap({ timeout: 60_000 });
       const tutorial = page.locator('.nq-dlg');
       await expect(tutorial).toBeVisible();

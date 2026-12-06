@@ -1713,12 +1713,8 @@ export class OverworldScene extends Phaser.Scene {
       talk: this.talk.bind(this),
       chooseCompanion: () => this.chooseStoryCompanion(true),
       companionName: (id: string) => this.content()?.monsters.get(id)?.name ?? id,
-      nickname: (_uid: string, id: string, illustration: string) =>
-        aomoriNickname(
-          this.root('travel'),
-          this.content()?.monsters.get(id)?.name ?? t('field.aomoriRoute.newAlly'),
-          illustration,
-        ),
+      nickname: (id: string, art: string) =>
+        aomoriNickname(this.root('travel'), this.content()?.monsters.get(id)?.name, art),
       startRival: (data: BattleSceneData) => this.startBattle(data, { type: 'aomori-rival' }),
       refresh: () => {
         for (const gate of this.regionGates.values()) this.syncGate(gate);

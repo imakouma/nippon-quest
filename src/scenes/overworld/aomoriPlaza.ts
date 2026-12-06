@@ -29,7 +29,7 @@ interface PlazaField extends AomoriStoryField {
   startRival(data: BattleSceneData): void;
   refresh(): void;
   companionName(id: string): string;
-  nickname(uid: string, def: string, illustration: string): Promise<string>;
+  nickname(id: string, illustration: string): Promise<string>;
 }
 
 export async function aomoriPlaza(field: PlazaField): Promise<void> {
@@ -176,7 +176,7 @@ export async function applyAomoriMusubiResult(
       },
     ]),
   );
-  const name = await field.nickname(recruit.uid, recruit.monsterId, illustration);
+  const name = await field.nickname(recruit.monsterId, illustration);
   const current = field.gs();
   if (name && current)
     field.setGame({
@@ -196,7 +196,12 @@ export async function applyAomoriMusubiResult(
   );
 }
 
-export function aomoriNickname(root: HTMLElement, name: string, illustration: string): Promise<string> {
+export function aomoriNickname(
+  root: HTMLElement,
+  name: string | undefined,
+  illustration: string,
+): Promise<string> {
+  name ??= t('field.aomoriRoute.newAlly');
   return new Promise((resolve) =>
     render(
       h(StoryNamePrompt, {
