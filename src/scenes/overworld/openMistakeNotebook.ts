@@ -1,4 +1,5 @@
 import { h, render } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
 import type { ContentIndex } from '../../core/content/loader';
 import type { GameState } from '../../core/state/schema';
 import { SUBJECTS } from '../../core/battle/commandEvaluation';
@@ -51,45 +52,82 @@ export function openMistakeNotebook(
   runtime: Runtime,
   onBack: () => void,
   onClose: () => void,
+  loadArchive?: () => Promise<QuestionBank>,
 ) {
   const initial = runtime.gs();
   if (!initial) return onBack();
-  render(
-    h(MistakeNotebook, {
-      content: runtime.content,
-      bank: runtime.bank,
-      getGame: () => runtime.gs() ?? initial,
-      onBack,
-      onClose,
-      async onReview(id, replay, host, signal) {
-        if (!(await askReview(runtime, id, host, signal))) return false;
-        const latest = runtime.gs();
-        if (!latest) return false;
-        if (!replay) {
-          const next = clearReviewedMistake(latest, id);
-          const pending = next.learning.pendingReviewStamps ?? [];
-          if (
-            !pending.includes(id) &&
-            !next.learning.reviewStamps?.some((stamp) => stamp.questionId === id)
-          ) {
-            runtime.setGame({
-              ...next,
-              learning: { ...next.learning, pendingReviewStamps: [...pending, id] },
-            });
-          } else runtime.setGame(next);
-        }
-        return true;
+  render(h(NotebookSession, { runtime, initial, onBack, onClose, loadArchive }), root);
+}
+
+function NotebookSession({
+  runtime,
+  initial,
+  onBack,
+  onClose,
+  loadArchive,
+}: {
+  runtime: Runtime;
+  initial: GameState;
+  onBack: () => void;
+  onClose: () => void;
+  loadArchive?: () => Promise<QuestionBank>;
+}) {
+  const { mistakes, pendingReviewStamps = [], reviewStamps = [] } = initial.learning;
+  const needsArchive =
+    !!loadArchive &&
+    [...mistakes, ...pendingReviewStamps, ...reviewStamps.map(({ questionId }) => questionId)].some(
+      (id) => !runtime.bank.get(id),
+    );
+  const [bank, setBank] = useState(runtime.bank);
+  const [status, setStatus] = useState(needsArchive ? t('field.notebook.loadingQuestions') : undefined);
+  useEffect(() => {
+    if (!needsArchive || !loadArchive) return;
+    let active = true;
+    void loadArchive().then(
+      (loaded) => {
+        if (!active) return;
+        setBank(loaded);
+        setStatus(undefined);
       },
-      onStamp(id, x, y) {
-        const gs = runtime.gs();
-        if (!gs?.learning.pendingReviewStamps?.includes(id)) return;
-        runtime.setGame(
-          pressReviewStamp(gs, { questionId: id, at: Date.now(), x, y, seed: runtime.rng.int(0, 65535) }),
-        );
+      () => {
+        if (active) setStatus(t('field.notebook.questionLoadError'));
       },
-    }),
-    root,
-  );
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
+  return h(MistakeNotebook, {
+    content: runtime.content,
+    bank,
+    bankStatus: status,
+    getGame: () => runtime.gs() ?? initial,
+    onBack,
+    onClose,
+    async onReview(id, replay, host, signal) {
+      if (!(await askReview({ ...runtime, bank }, id, host, signal))) return false;
+      const latest = runtime.gs();
+      if (!latest) return false;
+      if (!replay) {
+        const next = clearReviewedMistake(latest, id);
+        const pending = next.learning.pendingReviewStamps ?? [];
+        if (!pending.includes(id) && !next.learning.reviewStamps?.some((stamp) => stamp.questionId === id)) {
+          runtime.setGame({
+            ...next,
+            learning: { ...next.learning, pendingReviewStamps: [...pending, id] },
+          });
+        } else runtime.setGame(next);
+      }
+      return true;
+    },
+    onStamp(id, x, y) {
+      const gs = runtime.gs();
+      if (!gs?.learning.pendingReviewStamps?.includes(id)) return;
+      runtime.setGame(
+        pressReviewStamp(gs, { questionId: id, at: Date.now(), x, y, seed: runtime.rng.int(0, 65535) }),
+      );
+    },
+  });
 }
 
 /**

@@ -425,6 +425,8 @@
   },
   "field": {
     "notebook": {
+      "loadingQuestions": "問題[もんだい]を 読[よ]みこんでいます…",
+      "questionLoadError": "一部[いちぶ]の 問題[もんだい]を 読[よ]みこめませんでした。ノートを 開[ひら]きなおしてね。",
       "companionEmpty": "いまは まちがいが ないよ。",
       "doorTitle": "まちがいノート",
       "backCompanion": "◀ 相棒[あいぼう]の 画面[がめん]にもどる",

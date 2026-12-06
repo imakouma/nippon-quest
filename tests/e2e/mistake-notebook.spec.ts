@@ -127,3 +127,23 @@ test('12個目の押印直後は Escape で完成したカードへ戻る', asyn
   await expect(page.locator('.nqn-card')).toBeVisible();
   await expect(page.locator('.nqn-slots .nqn-ink')).toHaveCount(12);
 });
+
+test('学年を下げた後も上の学年のまちがいを解き直せる', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/');
+  await page.getByRole('menuitem', { name: /はじめから/ }).waitFor();
+  const game = createNewGame({ name: 'ハル', grade: 1 });
+  game.progress.counters['story.prologue'] = 1;
+  game.learning.mistakes = ['sansu.g2.random-add.0001'];
+  await seedFirstSaveSlot(page, game);
+  await page.getByRole('menuitem', { name: /つづきから/ }).click();
+  await page.getByRole('button', { name: /スロット 1/ }).click();
+  await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible({ timeout: 30_000 });
+  expect(await page.evaluate(() => window.__nq.registry.get('bankGrade'))).toBe(1);
+  const archive = page.waitForResponse('**/content/questions-g6-bundle.json');
+  await openNotebook(page);
+  expect((await archive).ok()).toBe(true);
+  await page.getByRole('button', { name: /やってみる/ }).click();
+  await expect(page.locator('#nq-question-prompt')).toContainText('□に はいる かずを かこう。');
+  expect(await page.evaluate(() => window.__nq.registry.get('bankGrade'))).toBe(1);
+});
