@@ -55,6 +55,14 @@ export function SaveSlotSelect({
       aria-modal="true"
       aria-label={t('saveSlots.title')}
       tabindex={-1}
+      onKeyDown={(event) => {
+        if (event.key !== 'z' && event.key !== 'Z') return;
+        const button = event.target;
+        if (!(button instanceof HTMLButtonElement) || button.disabled) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (!event.repeat) button.click();
+      }}
     >
       <h2>{t(mode === 'new' ? 'saveSlots.newTitle' : 'saveSlots.continueTitle')}</h2>
       <div>
