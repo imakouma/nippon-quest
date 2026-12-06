@@ -176,7 +176,24 @@ describe('地方ボスと島クリア', () => {
     const c = await content();
     const gs = newGame();
     gs.progress.areaSigns = [...c.world.islands.find((island) => island.id === 'kanto')!.areas];
-    expect(canChallengeIslandBoss(c.world, 'kanto', gs.progress)).toBe(false);
+    let statusReads = 0;
+    const world = {
+      ...c.world,
+      islands: c.world.islands.map((island) => ({
+        ...island,
+        get status() {
+          statusReads++;
+          return island.status;
+        },
+      })),
+    };
+    expect(canChallengeIslandBoss(world, 'kanto', gs.progress)).toBe(false);
+    expect(statusReads).toBe(2);
+
+    statusReads = 0;
+    gs.progress.islandsCleared = ['kanto'];
+    expect(canChallengeIslandBoss(world, 'kanto', gs.progress)).toBe(false);
+    expect(statusReads).toBe(1);
     gs.progress.islandsCleared = ['tohoku', 'hokkaido'];
     expect(canChallengeIslandBoss(c.world, 'kanto', gs.progress)).toBe(true);
   });

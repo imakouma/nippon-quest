@@ -20,15 +20,14 @@ export function canChallengeIslandBoss(
   progress: Pick<GameState['progress'], 'areaSigns' | 'islandsCleared'>,
 ): boolean {
   const island = world.islands.find((candidate) => candidate.id === islandId);
-  const earlierPlayableIslands = world.islands.filter(
-    (candidate) => candidate.status === 'playable' && candidate.order < (island?.order ?? 0),
-  );
-  return (
-    island?.status === 'playable' &&
-    earlierPlayableIslands.every((candidate) => progress.islandsCleared.includes(candidate.id)) &&
-    !progress.islandsCleared.includes(islandId) &&
-    hasAllAreaSigns(world, islandId, progress.areaSigns)
-  );
+  if (island?.status !== 'playable' || progress.islandsCleared.includes(islandId)) return false;
+  const earlierIslandsCleared = world.islands.every((candidate) => {
+    if (candidate.status === 'playable' && candidate.order < island.order) {
+      return progress.islandsCleared.includes(candidate.id);
+    }
+    return true;
+  });
+  return earlierIslandsCleared && hasAllAreaSigns(world, islandId, progress.areaSigns);
 }
 
 /**
