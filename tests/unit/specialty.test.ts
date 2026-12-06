@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { battleMonstersWithSpecialtyDrops } from '../../src/scenes/battle/specialtyRewards';
 import { content } from './helpers';
 import { specialtiesOf, specialtyIndex, withSpecialtyDrops } from '../../src/core/progression/specialty';
 
@@ -46,6 +47,23 @@ describe('特産品のドロップ', () => {
 
     expect(expectedLookups).toBeGreaterThan(0);
     expect(getItem).toHaveBeenCalledTimes(expectedLookups);
+  });
+
+  it('連戦では特産品ドロップ表を再利用し、別コンテンツでは作り直す', async () => {
+    const c = await content();
+    const monsters = new Map(c.monsters);
+    const scan = vi.spyOn(monsters, Symbol.iterator);
+    const firstContent = { ...c, monsters };
+    const firstTable = battleMonstersWithSpecialtyDrops(firstContent);
+    expect(scan).toHaveBeenCalledTimes(1);
+    expect(battleMonstersWithSpecialtyDrops(firstContent)).toBe(firstTable);
+    expect(scan).toHaveBeenCalledTimes(1);
+
+    const changed = { ...firstContent, settings: { ...c.settings, specialtyDropRate: 0 } };
+    const nextTable = battleMonstersWithSpecialtyDrops(changed);
+    expect(scan).toHaveBeenCalledTimes(2);
+    expect(nextTable.get('aomori-ringoron')).toBe(monsters.get('aomori-ringoron'));
+    expect(firstTable.get('aomori-ringoron')).not.toBe(monsters.get('aomori-ringoron'));
   });
 
   it('ドロップした どうぐが 特産品なら、説明（motif の blurb）が引ける', async () => {

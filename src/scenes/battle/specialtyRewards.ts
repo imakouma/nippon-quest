@@ -1,7 +1,18 @@
 import type { ContentIndex } from '../../core/content/loader';
-import { specialtyIndex, specialtyTreasureGain } from '../../core/progression/specialty';
+import { specialtyIndex, specialtyTreasureGain, withSpecialtyDrops } from '../../core/progression/specialty';
 import type { GameState } from '../../core/state/schema';
 import { t } from '../../ui/i18n';
+
+const battleDropTables = new WeakMap<ContentIndex, ReturnType<typeof withSpecialtyDrops>>();
+
+export function battleMonstersWithSpecialtyDrops(content: ContentIndex) {
+  const cached = battleDropTables.get(content);
+  if (cached) return cached;
+  const { monsters, areas, items, settings } = content;
+  const table = withSpecialtyDrops(monsters, areas, items, settings.specialtyDropRate);
+  battleDropTables.set(content, table);
+  return table;
+}
 
 export interface SpecialtyRewardView {
   name: string;
