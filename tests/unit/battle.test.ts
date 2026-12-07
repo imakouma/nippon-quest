@@ -1064,13 +1064,17 @@ describe('仲間化（GDD §4.6）', () => {
     expect(result.events.some((event) => event.t === 'recruitAttempt')).toBe(true);
   });
 
-  it('札で解答を間違えても、1こ消費して捕獲率25%で判定する', async () => {
+  it('札で解答を間違えても、1こ消費して得点係数0.25で判定する', async () => {
     const { state } = await setup();
     const itemId = 'common-musubi-dama';
     state.ally.items[itemId] = 1;
     const result = act(state, { kind: 'item', itemId, result: R(0) }, D);
     expect(result.state.ally.items[itemId]).toBe(0);
-    expect(result.events.find((event) => event.t === 'recruitAttempt')).toMatchObject({ chance: 0.25 });
+    const fullScore = act(state, { kind: 'item', itemId, result: R(1) }, D);
+    const fullChance = fullScore.events.find((event) => event.t === 'recruitAttempt')!.chance;
+    const chance = result.events.find((event) => event.t === 'recruitAttempt')!.chance;
+    expect(chance).toBeCloseTo(fullChance * 0.25);
+    expect(chance).toBeLessThan(0.25);
   });
 
   it('リンゴロンには生活のふだだけが捕獲率を上げる', async () => {

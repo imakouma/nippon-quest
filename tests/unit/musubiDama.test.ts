@@ -54,12 +54,14 @@ describe('むすび玉の仲間化確率', () => {
     expect(musubiDamaChance({ ...input, hpRatio: 0.01 })).toBeCloseTo(0.894);
   });
 
-  it('正解度が高いほど成功率が上がり、不正解でも25%', () => {
+  it('正解度が高いほど成功率が上がり、得点係数の下限は0.25', () => {
     expect(musubiDamaChance({ ...attempt, score: 1 })).toBeGreaterThan(
       musubiDamaChance({ ...attempt, score: 0.5 }),
     );
-    expect(musubiDamaChance({ ...attempt, score: 0 })).toBe(0.25);
-    expect(musubiDamaChance({ ...attempt, score: 0.1 })).toBe(0.25);
+    const fullScore = musubiDamaChance(attempt);
+    for (const score of [0, 0.1, 0.25]) {
+      expect(musubiDamaChance({ ...attempt, score })).toBeCloseTo(fullScore * 0.25);
+    }
     expect(musubiDamaChance({ ...attempt, baseRate: 0, score: 0 })).toBe(0);
   });
 
@@ -91,7 +93,9 @@ it('きずなむすび玉は通常の1.5倍で、誤答・上限を守る', () =
   expect(musubiDamaMultiplier('common-kizuna-musubi-dama')).toBe(1.5);
   expect(musubiDamaMultiplier('common-kiwami-musubi-dama')).toBe(2.5);
   expect(musubiDamaChance({ ...attempt, multiplier: 1.5 })).toBeCloseTo(musubiDamaChance(attempt) * 1.5);
-  expect(musubiDamaChance({ ...attempt, multiplier: 1.5, score: 0 })).toBe(0.25);
+  expect(musubiDamaChance({ ...attempt, multiplier: 1.5, score: 0 })).toBeCloseTo(
+    musubiDamaChance({ ...attempt, multiplier: 1.5 }) * 0.25,
+  );
   expect(musubiDamaChance({ ...attempt, multiplier: 1.5, baseRate: 1, hpRatio: 0 })).toBe(0.9);
   expect(musubiDamaChance({ ...attempt, multiplier: 2.5 })).toBeCloseTo(musubiDamaChance(attempt) * 2.5);
   expect(musubiDamaChance({ ...attempt, multiplier: 2.5, baseRate: 1, hpRatio: 0 })).toBe(0.9);
