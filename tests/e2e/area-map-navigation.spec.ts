@@ -359,6 +359,33 @@ for (const name of ['iPhone 13', 'Pixel 5'] as const) {
   test.describe(name, () => {
     const { viewport } = devices[name];
     test.use({ viewport: { width: viewport.height, height: viewport.width }, hasTouch: true });
+    test('地方詳細で矢印の直後に決定すると新しく選んだ県へワープする', async ({ page }) => {
+      await page.goto('/');
+      const game = createNewGame({ name: 'ハル', grade: 1 });
+      game.progress.position = { x: 656, y: 1392 };
+      game.progress.areaSigns = ['aomori'];
+      Object.assign(game.progress.counters, {
+        'story.prologue': 1,
+        'story.hero-identity': 1,
+        'story.aomori.first-wild': 2,
+        'visit:iwate-field': 1,
+      });
+      await seedFirstSaveSlot(page, game);
+      await page.getByRole('menuitem', { name: 'つづきから' }).tap();
+      await page.getByRole('button', { name: /スロット 1/ }).tap();
+      await page.getByRole('button', { name: '青森県の ちずを ひらく' }).tap();
+      await page.getByRole('button', { name: 'にほんちず' }).tap();
+      await page.getByRole('button', { name: /この ちほうを くわしく みる/ }).tap();
+      const back = page.locator('.nq-wmap-national-back');
+      await expect(back).toBeFocused();
+      await back.evaluate((button) => {
+        button.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+        document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', bubbles: true }));
+      });
+      await expect
+        .poll(() => page.evaluate(() => window.__nq.registry.get('game').progress.currentMap))
+        .toBe('iwate-field');
+    });
     test('県地図の新しい行き先はタップで選択し、ワープは別に確定する', async ({ page }) => {
       test.setTimeout(90_000);
       await page.goto('/');
