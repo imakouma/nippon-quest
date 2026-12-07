@@ -73,9 +73,17 @@ export function SettingsOverlay({
         aria-modal="true"
         aria-label={displayText(t('field.settingsMenu'))}
         onKeyDown={(event) => {
-          if (event.key !== 'Escape') return;
+          if (event.key === 'Escape') {
+            event.stopPropagation();
+            if (!event.repeat) back();
+            return;
+          }
+          if (event.key !== 'z' && event.key !== 'Z') return;
+          const button = event.target;
+          if (!(button instanceof HTMLButtonElement) || button.disabled) return;
+          event.preventDefault();
           event.stopPropagation();
-          if (!event.repeat) back();
+          if (!event.repeat) button.click();
         }}
       >
         <header class="nq-menu-head">
