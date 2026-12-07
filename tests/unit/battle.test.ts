@@ -926,7 +926,7 @@ describe('コマンド', () => {
       expect(result.state.companion?.id).toBe(replacement.id);
       expect(result.events.slice(0, 2)).toMatchObject([
         { t: 'turnStart' },
-        { t: 'swap', to: replacement.id },
+        { t: 'swap', to: replacement.id, toHp: replacement.hp },
       ]);
       expect(result.events.flatMap((event) => (event.t === 'act' ? [event.actorId] : []))).toEqual([
         first,

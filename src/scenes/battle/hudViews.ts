@@ -64,28 +64,43 @@ export function buildEnemyView(state: BattleState, hp = state.enemy.hp): EnemyVi
   };
 }
 
+const allyView = (combatant: Combatant, front: boolean, extra: Partial<AllyView>): AllyView => ({
+  id: combatant.id,
+  name: combatant.name,
+  level: combatant.level,
+  hp: combatant.hp,
+  maxHp: combatant.stats.hp,
+  element: combatant.element,
+  isHero: combatant.isHero,
+  defMult: combatant.buffs.def?.mult ?? 1,
+  effects: buildStatusEffects(combatant),
+  front,
+  ...extra,
+});
+
 export function buildAllyViews(state: BattleState, game: GameState, content: ContentIndex): AllyView[] {
   const table = content.xp.hero;
   const { ratio } = xpToNextLevel(table, heroLevel(game, table), game.player.xp, game.player.levelCap);
   const front = frontAlly(state);
-  const view = (combatant: Combatant, extra: Partial<AllyView>): AllyView => ({
-    id: combatant.id,
-    name: combatant.name,
-    level: combatant.level,
-    hp: combatant.hp,
-    maxHp: combatant.stats.hp,
-    element: combatant.element,
-    isHero: combatant.isHero,
-    defMult: combatant.buffs.def?.mult ?? 1,
-    effects: buildStatusEffects(combatant),
-    front: combatant.id === front.id,
-    ...extra,
-  });
-  const hero = view(state.ally.hero, { xpRatio: ratio });
+  const hero = allyView(state.ally.hero, state.ally.hero.id === front.id, { xpRatio: ratio });
   const partner = state.ally.monsters[state.ally.activeMonsterIndex];
   if (!partner) return [hero];
   const companion = state.companion?.id === partner.id ? state.companion : null;
-  return [hero, view(partner, { passive: companion?.passiveSkill?.subject })];
+  return [hero, allyView(partner, partner.id === front.id, { passive: companion?.passiveSkill?.subject })];
+}
+
+export function swapPartnerView(
+  allies: AllyView[],
+  state: BattleState,
+  deps: BattleDeps,
+  id: string,
+  hp: number,
+): AllyView[] {
+  const hero = allies.find((ally) => ally.isHero);
+  const partner = state.ally.monsters.find((monster) => monster.id === id);
+  if (!hero || !partner) return allies;
+  const passive = makeCompanion({ ...partner, hp }, deps)?.passiveSkill?.subject;
+  return [{ ...hero, front: false }, allyView(partner, true, { hp, passive })];
 }
 
 export function buildGaugeViews(

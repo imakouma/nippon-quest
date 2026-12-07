@@ -90,12 +90,14 @@ function allyDown(
     return;
   }
   state.ally.activeMonsterIndex = next;
-  state.companion = makeCompanion(state.ally.monsters[next], def);
+  const replacement = state.ally.monsters[next]!;
+  state.companion = makeCompanion(replacement, def);
   events.push({
     t: 'swap',
     ...action,
     from: combatant.id,
-    to: state.ally.monsters[next]!.id,
+    to: replacement.id,
+    toHp: replacement.hp,
     auto: true,
   });
 }

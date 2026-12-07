@@ -30,7 +30,7 @@ describe('たおれた仲間の表示', () => {
       effects: { burst: vi.fn() },
       audio: { play: vi.fn() },
       clock: { wait: vi.fn() },
-      hud: { sync: vi.fn() },
+      hud: { swapPartner: vi.fn() },
     } as unknown as BattleEventAnimationPort;
     return { animator: new BattleEventAnimator(port), tween, hero, partner };
   }

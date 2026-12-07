@@ -72,7 +72,7 @@ export interface BattleEventAnimationPort {
     patchGauge(subject: string, value: number, gain?: number): void;
     setTurn(turn: number): void;
     showCombo(count: number, powerPercent: number): Promise<void>;
-    sync(): void;
+    swapPartner(id: string, hp: number): void;
   };
   effects: {
     burst(x: number, y: number, tint: number, texture: string, count: number, gravityY?: number): void;
@@ -286,7 +286,7 @@ export class BattleEventAnimator {
           p.sprites.destroy(old);
         }
         p.sprites.setPartner(p.sprites.makePartner(OFF_RIGHT, event.to));
-        p.hud.sync();
+        p.hud.swapPartner(event.to, event.toHp);
         const partner = p.sprites.partner();
         if (partner) {
           await p.sprites.walk(partner, layout.partner.x, 360);

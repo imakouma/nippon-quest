@@ -25,6 +25,7 @@ test('同じターンの手動交代と自動交代でそれぞれの仲間を�
     const battle = window.__nq.scene.getScene('Battle') as MenuBattle & {
       animator: { play(event: BattleEvent): Promise<void> };
       palSprite: Phaser.GameObjects.Image;
+      hud: { get(): { allies: { id: string; hp: number }[]; enemy: { hp: number } } };
     };
     const ally = battle.state.ally;
     ally.monsters = ['aomori-ringoron', 'aomori-bunakko'].map((refId, index) => ({
@@ -36,17 +37,46 @@ test('同じターンの手動交代と自動交代でそれぞれの仲間を�
       hp: index === 0 ? 0 : 10,
     }));
     ally.activeMonsterIndex = 1;
-    await battle.animator.play({ t: 'swap', from: 'previous', to: 'partner-0' });
+    const previous = battle.hud.get();
+    ally.hero.hp = 0;
+    battle.state.enemy.hp = 0;
+    await battle.animator.play({ t: 'swap', from: 'previous', to: 'partner-0', toHp: 1 });
     const incoming = { key: battle.palSprite.texture.key, alpha: battle.palSprite.alpha };
+    const afterSwap = battle.hud.get();
+    await battle.animator.play({
+      t: 'damage',
+      side: 'ally',
+      targetId: 'partner-0',
+      amount: 1,
+      critical: false,
+      elementMult: 1,
+      weakness: false,
+      scoreBand: null,
+      comboMult: 1,
+    });
+    const afterHit = battle.hud.get();
     await battle.animator.play({ t: 'ko', side: 'ally', targetId: 'partner-0' });
     const knockedOut = battle.palSprite.alpha;
-    await battle.animator.play({ t: 'swap', from: 'partner-0', to: 'partner-1', auto: true });
-    return { incoming, knockedOut, replacement: battle.palSprite.texture.key };
+    await battle.animator.play({ t: 'swap', from: 'partner-0', to: 'partner-1', toHp: 10, auto: true });
+    return {
+      incoming,
+      knockedOut,
+      replacement: battle.palSprite.texture.key,
+      allyHp: [afterSwap, afterHit, battle.hud.get()].map((hud) => hud.allies[1]),
+      unchanged:
+        afterSwap.allies[0]?.hp === previous.allies[0]?.hp && afterSwap.enemy.hp === previous.enemy.hp,
+    };
   });
   expect(observed.incoming.key).toContain('aomori-ringoron');
   expect(observed.incoming.alpha).toBe(1);
   expect(observed.knockedOut).toBe(0);
   expect(observed.replacement).toContain('aomori-bunakko');
+  expect(observed.allyHp).toMatchObject([
+    { id: 'partner-0', hp: 1 },
+    { id: 'partner-0', hp: 0 },
+    { id: 'partner-1', hp: 10 },
+  ]);
+  expect(observed.unchanged).toBe(true);
 });
 
 test('縦並びのバトルコマンドは下矢印で次の行を選ぶ', async ({ page }) => {
