@@ -172,29 +172,37 @@ function RegionWorldMapOverlay({
   const pickRegion = (d: number) => {
     const n = regions.length;
     if (n < 2) return;
-    const next = (ri + d + n) % n;
+    const next = (live.current.ri + d + n) % n;
+    const nextAreas = regions[next]!.areas;
+    const nextArea = Math.max(
+      0,
+      nextAreas.findIndex((area) => area.id === here?.areaId),
+    );
+    live.current.ri = next;
+    live.current.ai = nextArea;
+    live.current.n = nextAreas.length;
     playSfx('move');
     setRi(next);
-    setAi(
-      Math.max(
-        0,
-        regions[next]!.areas.findIndex((a) => a.id === here?.areaId),
-      ),
-    );
+    setAi(nextArea);
   };
   const pickArea = (k: number) => {
-    if (k === ai || !region?.areas[k]) return;
+    const selection = live.current;
+    if (k === selection.ai || !regions[selection.ri]?.areas[k]) return;
+    selection.ai = k;
     playSfx('move');
     setAi(k);
   };
   const go = () => {
+    const { ri, ai } = live.current;
+    const destination = regions[ri];
+    const selected = destination?.areas[ai];
     // 行ったことのない県へは ワープできない（中ボスを倒して ワープホールから行く）
-    if (region?.status !== 'playable' || !area?.visited) {
+    if (destination?.status !== 'playable' || !selected?.visited) {
       playSfx('miss');
       return;
     }
     playSfx('select');
-    onGo(area.id);
+    onGo(selected.id);
   };
   const challengeIslandBoss = () => {
     if (!region || region.islandBoss.state !== 'ready') {
@@ -204,9 +212,9 @@ function RegionWorldMapOverlay({
     playSfx('select');
     onChallengeIslandBoss(region.id);
   };
-  const goBack = () => onBack(ri);
-  const live = useRef({ pickRegion, pickArea, go, goBack, ai, n: 0 });
-  live.current = { pickRegion, pickArea, go, goBack, ai, n: region?.areas.length ?? 0 };
+  const goBack = () => onBack(live.current.ri);
+  const live = useRef({ pickRegion, pickArea, go, goBack, ri, ai, n: 0 });
+  live.current = { pickRegion, pickArea, go, goBack, ri, ai, n: region?.areas.length ?? 0 };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const confirmZ = e.key === 'z' || e.key === 'Z';
