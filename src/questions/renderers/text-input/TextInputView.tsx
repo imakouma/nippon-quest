@@ -5,6 +5,7 @@ import { stripRuby } from '../../../ui/ruby';
 import { RubyLabel } from '../../../ui/RubyLabel';
 import { ReviewFeedback } from '../shared/ReviewFeedback';
 import { TimerBar } from '../shared/TimerBar';
+import { QuestionHeaderPortal } from '../shared/QuestionHeaderPortal';
 import { canSpeakPrompt, getTextInputSpeech } from '../shared/questionSpeech';
 import { normalizeInput, textInputScore, type TextInputPayload } from './schema';
 import { ReadingPrompt } from './ReadingPrompt';
@@ -148,14 +149,16 @@ export function TextInputView({
     <div class={`nq-q nq-q-input${reading ? ' nq-q-reading' : ''}`}>
       <TimerBar ms={ctx.timeLimitMs} running={!done} onTimeout={() => finish(true)} />
       {canSpeakPrompt(ctx.question) && (
-        <button
-          type="button"
-          class="nq-btn nq-btn-speak nq-input-speak"
-          aria-label={t('question.speak')}
-          onClick={() => ctx.speak(getTextInputSpeech(payload, ctx.question.subject === 'sansu'))}
-        >
-          🔊
-        </button>
+        <QuestionHeaderPortal slot="speech">
+          <button
+            type="button"
+            class="nq-btn nq-btn-speak nq-input-speak"
+            aria-label={t('question.speak')}
+            onClick={() => ctx.speak(getTextInputSpeech(payload, ctx.question.subject === 'sansu'))}
+          >
+            🔊
+          </button>
+        </QuestionHeaderPortal>
       )}
       {!promptRepeated && (
         <div

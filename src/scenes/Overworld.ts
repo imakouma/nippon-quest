@@ -235,7 +235,7 @@ import {
 } from './overworld/chapterMilestones';
 import { presentDialogue } from './overworld/dialogueFlow';
 import { currentMichiruGuideKey, type MichiruGuideKey } from './overworld/michiruGuide';
-import { resolveQuestGuidance } from './overworld/questGuidance';
+import { aomoriGuidePoints, resolveQuestGuidance } from './overworld/questGuidance';
 import { directionToTile, guidanceMarker } from './overworld/questDirection';
 import { journalMapProps, journalOpenProps } from './overworld/adventureJournal';
 import type { FieldPartner } from './overworld/fieldPartner';
@@ -1703,8 +1703,8 @@ export class OverworldScene extends Phaser.Scene {
       });
     }
   }
-
   private plazaField() {
+    const monsterName = (id: string) => this.content()?.monsters.get(id)?.name;
     return {
       gs: this.gs.bind(this),
       night: (lines: DialogueLine[]) => presentAomoriFestivalNight(this, () => this.talk(lines)),
@@ -1712,9 +1712,9 @@ export class OverworldScene extends Phaser.Scene {
       choose: this.choose.bind(this),
       talk: this.talk.bind(this),
       chooseCompanion: () => this.chooseStoryCompanion(true),
-      companionName: (id: string) => this.content()?.monsters.get(id)?.name ?? id,
+      companionName: (id: string) => monsterName(id) ?? id,
       nickname: (id: string, art: string) =>
-        aomoriNickname(this.root('travel'), this.content()?.monsters.get(id)?.name, art),
+        aomoriNickname(this.root('travel'), monsterName(id), art, this.renderHud.bind(this)),
       startRival: (data: BattleSceneData) => this.startBattle(data, { type: 'aomori-rival' }),
       refresh: () => {
         for (const gate of this.regionGates.values()) this.syncGate(gate);
@@ -2564,7 +2564,7 @@ export class OverworldScene extends Phaser.Scene {
       midBoss: this.midBoss,
       links: this.interPrefecture.entries(),
       player: this.player?.active ? this.playerTile() : [0, 0],
-      width: this.map.width,
+      ...aomoriGuidePoints(this.mapKey, this.map, this.roots.get('travel')),
       tracked: this.registry.get('adventureGoal') as
         { areaId: string; id: string; regionId?: string } | undefined,
     });

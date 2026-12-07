@@ -161,12 +161,6 @@ export async function applyAomoriMusubiResult(
   const recruit = game.party.owned.filter(({ monsterId }) => monsterId === context.battle.enemyId).at(-1);
   if (!recruit) return;
   const illustration = aomoriBranchIllustration(25, game, recruit.monsterId);
-  field.setGame(
-    markDone(game, {
-      eventId: AOMORI_MUSUBI_LESSON,
-      flag: 'story.aomori.musubi.' + recruit.uid.replace('#', '.'),
-    }),
-  );
   await field.talk(
     illustratedAomoriLines(illustration, [
       { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.meetNewAlly') },
@@ -178,20 +172,32 @@ export async function applyAomoriMusubiResult(
   );
   const name = await field.nickname(recruit.monsterId, illustration);
   const current = field.gs();
-  if (name && current)
-    field.setGame({
-      ...current,
-      updatedAt: Date.now(),
-      party: {
-        ...current.party,
-        owned: current.party.owned.map((monster) =>
-          monster.uid === recruit.uid ? { ...monster, nickname: name } : monster,
-        ),
-      },
-    });
+  if (!current) return;
+  const named = name
+    ? {
+        ...current,
+        updatedAt: Date.now(),
+        party: {
+          ...current.party,
+          owned: current.party.owned.map((monster) =>
+            monster.uid === recruit.uid ? { ...monster, nickname: name } : monster,
+          ),
+        },
+      }
+    : current;
+  field.setGame(
+    markDone(named, {
+      eventId: AOMORI_MUSUBI_LESSON,
+      flag: 'story.aomori.musubi.' + recruit.uid.replace('#', '.'),
+    }),
+  );
+  field.refresh();
   await field.talk(
     illustratedAomoriLines(illustration, [
-      { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.afterNickname') },
+      {
+        speaker: t('field.aomoriRoute.kanae'),
+        text: t('field.aomoriRoute.afterNickname', { name: name || field.companionName(recruit.monsterId) }),
+      },
     ]),
   );
 }
@@ -200,21 +206,24 @@ export function aomoriNickname(
   root: HTMLElement,
   name: string | undefined,
   illustration: string,
+  refreshHud: () => void,
 ): Promise<string> {
   name ??= t('field.aomoriRoute.newAlly');
-  return new Promise((resolve) =>
+  return new Promise((resolve) => {
     render(
       h(StoryNamePrompt, {
         companion: name,
         illustration,
         onDecide: (nickname) => {
           render(null, root);
+          refreshHud();
           resolve(nickname);
         },
       }),
       root,
-    ),
-  );
+    );
+    refreshHud();
+  });
 }
 
 export async function applyAomoriEncounter(

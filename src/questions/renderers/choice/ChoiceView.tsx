@@ -5,6 +5,7 @@ import { RubyLabel } from '../../../ui/RubyLabel';
 import { fractionSpeech } from '../../../ui/fraction';
 import { stripRuby } from '../../../ui/ruby';
 import { TimerBar } from '../shared/TimerBar';
+import { QuestionHeaderPortal } from '../shared/QuestionHeaderPortal';
 import { Feedback } from '../shared/Feedback';
 import { ReviewFeedback } from '../shared/ReviewFeedback';
 import type { ChoicePayload } from './schema';
@@ -129,19 +130,21 @@ export function ChoiceView({ ctx, payload, order, onDone }: ChoiceViewProps) {
         )}
         <RubyLabel text={payload.prompt} grade={ctx.grade} as="p" />
         {canSpeakPrompt(ctx.question) && (
-          <button
-            type="button"
-            class="nq-btn nq-btn-speak"
-            aria-label={t('question.speak')}
-            onClick={() => {
-              const speech = getChoicePromptSpeech(payload);
-              if (payload.promptAudio)
-                new Audio(ctx.assets.audio(payload.promptAudio)).play().catch(() => ctx.speak(speech));
-              else ctx.speak(speech);
-            }}
-          >
-            🔊
-          </button>
+          <QuestionHeaderPortal slot="speech">
+            <button
+              type="button"
+              class="nq-btn nq-btn-speak"
+              aria-label={t('question.speak')}
+              onClick={() => {
+                const speech = getChoicePromptSpeech(payload);
+                if (payload.promptAudio)
+                  new Audio(ctx.assets.audio(payload.promptAudio)).play().catch(() => ctx.speak(speech));
+                else ctx.speak(speech);
+              }}
+            >
+              🔊
+            </button>
+          </QuestionHeaderPortal>
         )}
       </div>
       <div

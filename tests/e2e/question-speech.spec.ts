@@ -44,3 +44,32 @@ test('英語の聞き取りは指定された音声を使える', async ({ page 
   await expect(page.locator('body')).toHaveAttribute('data-last-speech', 'A');
   await expect(page.locator('.nq-q-prompt')).not.toContainText('A');
 });
+
+test('共通出題画面の読み上げボタンは残り時間ゲージの右にある', async ({ page, isMobile }, testInfo) => {
+  test.setTimeout(90_000);
+  await page.route('**/content/manifest.json', async (route) => {
+    const response = await route.fetch();
+    const manifest = await response.json();
+    manifest.questions = ['questions/sansu/g1/legacy-math-1-9/set-001.json'];
+    await route.fulfill({ response, json: manifest });
+  });
+  await page.goto('/battle-question-audit.html?q=legacy.sansu.g1.math-1-9.3e2f1449e1d8', {
+    waitUntil: 'domcontentloaded',
+  });
+  // The desktop audit harness is 1000px wide. Fit it inside touch viewports.
+  const scale = Math.min(1, page.viewportSize()!.width / 1000);
+  await page.addStyleTag({ content: `body { zoom: ${scale}; }` });
+  const header = page.locator('.nq-bq-head');
+  const timer = header.getByRole('progressbar');
+  const speech = header.getByRole('button', { name: 'よみあげ' });
+  await expect(speech).toBeVisible({ timeout: 45_000 });
+  await expect(timer).toBeVisible();
+  await expect(page.locator('.nq-bq-host').getByRole('button', { name: 'よみあげ' })).toHaveCount(0);
+  const timerBounds = (await timer.boundingBox())!;
+  const speechBounds = (await speech.boundingBox())!;
+  expect(speechBounds.x).toBeGreaterThan(timerBounds.x + timerBounds.width);
+  await page.screenshot({ path: testInfo.outputPath('speech-next-to-timer.png') });
+  if (isMobile) await speech.tap();
+  else await speech.click();
+  await expect(page.locator('body')).toHaveAttribute('data-last-speech', /.+/);
+});
