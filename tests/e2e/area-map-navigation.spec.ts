@@ -478,6 +478,16 @@ for (const name of ['iPhone 13', 'Pixel 5'] as const) {
       await page.getByRole('button', { name: '青森県の ちずを ひらく' }).tap();
       await expect(rows.last()).toHaveAttribute('aria-pressed', 'false');
       if (name === 'iPhone 13') {
+        await rows.last().evaluate(async (button) => {
+          button.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'pen' }));
+          await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+        });
+        await expect(rows.last()).toHaveAttribute('aria-pressed', 'false');
+        await rows.last().evaluate((button: HTMLButtonElement) => button.click());
+        await expect(rows.last()).toHaveAttribute('aria-pressed', 'true');
+        expect(await progress()).toEqual(beforeClosing);
+        await rows.first().tap();
+        await expect(rows.last()).toHaveAttribute('aria-pressed', 'false');
         await rows.last().tap();
         await expect(rows.last()).toHaveAttribute('aria-pressed', 'true');
         await expect

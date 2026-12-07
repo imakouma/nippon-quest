@@ -568,7 +568,7 @@ export function AreaMapOverlay({
                       class={`nq-opt ${k === sel ? 'nq-focus' : ''}`}
                       aria-pressed={k === sel}
                       onPointerEnter={(event) => {
-                        if (event.pointerType !== 'touch') pick(k);
+                        if (event.pointerType === 'mouse') pick(k);
                       }}
                       onClick={() => (k === sel ? go() : pick(k))}
                     >
