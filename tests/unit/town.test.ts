@@ -384,6 +384,18 @@ describe('まちの ひと・ずかんがかり', () => {
     }
   });
 
+  it('まつり・れきしの贈り物では代わりのおやつを探さない', () => {
+    const area = c.areas.get('aomori')!;
+    const motif = area.motifs[0]!;
+    const items = new Map(c.items);
+    const get = vi.spyOn(items, 'get');
+    const first = { ...area, motifs: [{ ...motif, kind: 'festival' as const }] };
+    const second = { ...area, motifs: [{ ...motif, kind: 'history' as const }] };
+    expect(villagerGift(first, 'npc_talk_1', items)).toEqual({ gold: 30 });
+    expect(villagerGift(second, 'npc_talk_1', items)).toEqual({ xp: 30 });
+    expect(get).not.toHaveBeenCalled();
+  });
+
   it('めいしょを 3 こ 見つけるごとに 1 だん。もらうのは 1 回だけ', () => {
     const area = c.areas.get('aomori')!;
     gs = fresh();

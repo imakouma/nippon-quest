@@ -317,21 +317,22 @@ export function villagerGift(
   items: ReadonlyMap<string, Item>,
 ): Reward {
   const motif = villagerMotif(area, npcName);
-  const food = localFood(area, items);
-  const snack: Reward = food ? { items: [{ itemId: food.id, n: 2 }] } : { gold: 20 };
-  if (!motif || !area) return snack;
-  const own = `${area.id}-${motif.id}`;
-  switch (motif.kind) {
-    case 'food':
-    case 'craft':
-      return items.has(own) ? { items: [{ itemId: own, n: 1 }] } : snack;
-    case 'festival':
-      return { gold: 30 };
-    case 'history':
-      return { xp: 30 };
-    default:
-      return snack;
+  if (motif && area) {
+    switch (motif.kind) {
+      case 'food':
+      case 'craft': {
+        const own = `${area.id}-${motif.id}`;
+        if (items.has(own)) return { items: [{ itemId: own, n: 1 }] };
+        break;
+      }
+      case 'festival':
+        return { gold: 30 };
+      case 'history':
+        return { xp: 30 };
+    }
   }
+  const food = localFood(area, items);
+  return food ? { items: [{ itemId: food.id, n: 2 }] } : { gold: 20 };
 }
 
 /** ずかんがかりの ごほうび：その県の めいしょ・とくさんを DEX_STEP こ 見つけるごとに 1 だん */
