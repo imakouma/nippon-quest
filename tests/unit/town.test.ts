@@ -1,4 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import ja from '../../content/i18n/ja.json';
+import { setDictionary } from '../../src/ui/i18n';
 import type { ContentIndex } from '../../src/core/content/loader';
 import {
   acceptMission,
@@ -41,6 +43,7 @@ const titles = {
 
 beforeAll(async () => {
   c = await content();
+  setDictionary(ja);
 });
 
 const fresh = (): GameState => createNewGame({ name: 'テスト', grade: 3 }, 1000);
@@ -61,6 +64,21 @@ describe('おみせ・やどや・かじや', () => {
     expect(sell.map((row) => row.key)).toEqual(['sell:aomori-ringo']);
     expect(shopRows(stock, c.items, { ...game, inventory: {} }, 'sell')).toEqual([]);
   });
+  it('おかねが足りても所持数が上限の品は買えないと表示する', () => {
+    const game = fresh();
+    const entry = { itemId: 'aomori-ringo', price: 1 };
+    game.inventory[entry.itemId] = Number.MAX_SAFE_INTEGER;
+    const row = shopRows([entry], c.items, game, 'buy')[0]!;
+    expect(row.action?.ok).toBe(false);
+    expect(row.lines).toContain('この どうぐは これいじょう もてないよ。');
+    expect(row.lines).not.toContain('おかねが たりないよ…');
+    expect(buyItem(game, entry)).toBeNull();
+
+    game.inventory[entry.itemId]--;
+    expect(shopRows([entry], c.items, game, 'buy')[0]?.action?.ok).toBe(true);
+    expect(buyItem(game, entry)?.inventory[entry.itemId]).toBe(Number.MAX_SAFE_INTEGER);
+  });
+
   it('青森の おみせは content の品ぞろえ、無い県は その県の どうぐ', () => {
     expect(shopStock(c.areas.get('aomori')!, c.items).map((s) => s.itemId)).toContain('aomori-ringo');
     const akita = shopStock(c.areas.get('akita')!, c.items);

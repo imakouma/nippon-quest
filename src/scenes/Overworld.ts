@@ -171,7 +171,7 @@ import { runRoadmapPractice } from './overworld/roadmapPractice';
 import { menuParty } from './overworld/menuParty';
 import { adjacencyBonusText, buildMenuView, menuTabs, motifKindLabelKey } from './overworld/menuEntries';
 import { chooseArenaRival } from './overworld/arenaFlow';
-import { missionRows, shopRows, smithRows } from './overworld/townMenuViews';
+import { missionRows, shopPurchaseBlockLabel, shopRows, smithRows } from './overworld/townMenuViews';
 import { presentTownMenu, type TownMenuAction, type TownMenuViewFactory } from './overworld/townMenuFlow';
 import { openBarberFlow } from './overworld/barberFlow';
 import { commitInnStay, runInnTalk } from './overworld/innFlow';
@@ -2005,7 +2005,7 @@ export class OverworldScene extends Phaser.Scene {
           const next = gs && e && buyItem(gs, e);
           if (!next) {
             playSfx('miss');
-            return t('field.townPoor');
+            return shopPurchaseBlockLabel(gs, e) ?? t('field.townPoor');
           }
           this.setGame(recordMusubiDamaPurchase(next, key));
           playSfx('select');

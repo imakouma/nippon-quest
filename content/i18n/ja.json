@@ -1852,6 +1852,7 @@
     "townCantSell": "それは うれないよ",
     "townBought": "{item}を かった！",
     "townPoor": "おかねが たりないよ…",
+    "townInventoryFull": "この どうぐは これいじょう もてないよ。",
     "townShopBye": "まいど ありがとう！",
     "townInnAsk": "ひとばん {price}G だよ。とまっていく？",
     "townInnQuiz": "もんだいに ちょうせんして とまる",
