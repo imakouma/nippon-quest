@@ -638,8 +638,16 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "between", "type": "string", "value": "matsue,izumo-oda" },
-            { "name": "openedBy", "type": "string", "value": "matsue" }
+            {
+              "name": "between",
+              "type": "string",
+              "value": "matsue,izumo-oda"
+            },
+            {
+              "name": "openedBy",
+              "type": "string",
+              "value": "matsue"
+            }
           ]
         },
         {
@@ -651,13 +659,45 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "between", "type": "string", "value": "izumo-oda,iwami-tsuwano-oki" },
-            { "name": "openedBy", "type": "string", "value": "izumo-oda" }
+            {
+              "name": "between",
+              "type": "string",
+              "value": "izumo-oda,iwami-tsuwano-oki"
+            },
+            {
+              "name": "openedBy",
+              "type": "string",
+              "value": "izumo-oda"
+            }
           ]
         },
-        { "id": 3, "name": "spawn", "type": "spawn", "x": 1248, "y": 224, "width": 16, "height": 16 },
-        { "id": 4, "name": "from_town", "type": "spawn", "x": 1248, "y": 208, "width": 16, "height": 16 },
-        { "id": 5, "name": "from_dungeon", "type": "spawn", "x": 704, "y": 592, "width": 16, "height": 16 },
+        {
+          "id": 3,
+          "name": "spawn",
+          "type": "spawn",
+          "x": 1248,
+          "y": 224,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "id": 4,
+          "name": "from_town",
+          "type": "spawn",
+          "x": 1248,
+          "y": 208,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "id": 5,
+          "name": "from_dungeon",
+          "type": "spawn",
+          "x": 704,
+          "y": 592,
+          "width": 16,
+          "height": 16
+        },
         {
           "id": 6,
           "name": "to_town",
@@ -667,8 +707,16 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "targetMap", "type": "string", "value": "shimane-town" },
-            { "name": "targetSpawn", "type": "string", "value": "from_field" }
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "shimane-town"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_field"
+            }
           ]
         },
         {
@@ -680,9 +728,21 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "targetMap", "type": "string", "value": "shimane-dungeon" },
-            { "name": "targetSpawn", "type": "string", "value": "from_field" },
-            { "name": "lock", "type": "string", "value": "regionBosses" }
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "shimane-dungeon"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_field"
+            },
+            {
+              "name": "lock",
+              "type": "string",
+              "value": "regionBosses"
+            }
           ]
         },
         {
@@ -694,9 +754,21 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "itemId", "type": "string", "value": "shimane-shinjiko-shijimi" },
-            { "name": "itemName", "type": "string", "value": "宍道湖[しんじこ]の しじみ" },
-            { "name": "count", "type": "int", "value": 1 }
+            {
+              "name": "itemId",
+              "type": "string",
+              "value": "shimane-shinjiko-shijimi"
+            },
+            {
+              "name": "itemName",
+              "type": "string",
+              "value": "宍道湖[しんじこ]の しじみ"
+            },
+            {
+              "name": "count",
+              "type": "int",
+              "value": 1
+            }
           ]
         },
         {
@@ -717,8 +789,16 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "targetMap", "type": "string", "value": "shimane-enclave" },
-            { "name": "targetSpawn", "type": "string", "value": "from_field" }
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "shimane-enclave"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_field"
+            }
           ]
         },
         {
@@ -747,7 +827,13 @@
           "y": 272,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "izumo-taisha" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "izumo-taisha"
+            }
+          ]
         },
         {
           "id": 14,
@@ -757,7 +843,13 @@
           "y": 576,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "iwami-ginzan" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "iwami-ginzan"
+            }
+          ]
         },
         {
           "id": 15,
@@ -767,7 +859,13 @@
           "y": 784,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "iwami-kagura" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "iwami-kagura"
+            }
+          ]
         },
         {
           "id": 16,
@@ -777,7 +875,13 @@
           "y": 1248,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "tsuwano" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "tsuwano"
+            }
+          ]
         },
         {
           "id": 17,
@@ -787,7 +891,13 @@
           "y": 544,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "sanbesan" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "sanbesan"
+            }
+          ]
         },
         {
           "id": 18,
@@ -797,7 +907,13 @@
           "y": 256,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "shinjiko-shijimi" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "shinjiko-shijimi"
+            }
+          ]
         },
         {
           "id": 19,
@@ -807,7 +923,13 @@
           "y": 480,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "warigo-soba" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "warigo-soba"
+            }
+          ]
         },
         {
           "id": 20,
@@ -817,7 +939,13 @@
           "y": 816,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "sekishu-washi" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "sekishu-washi"
+            }
+          ]
         },
         {
           "id": 21,
@@ -828,12 +956,32 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "targetMap", "type": "string", "value": "shimane-secret" },
-            { "name": "targetSpawn", "type": "string", "value": "from_field" },
-            { "name": "lock", "type": "string", "value": "areaSign" }
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "shimane-secret"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_field"
+            },
+            {
+              "name": "lock",
+              "type": "string",
+              "value": "areaSign"
+            }
           ]
         },
-        { "id": 22, "name": "from_secret", "type": "spawn", "x": 1248, "y": 160, "width": 16, "height": 16 },
+        {
+          "id": 22,
+          "name": "from_secret",
+          "type": "spawn",
+          "x": 1248,
+          "y": 160,
+          "width": 16,
+          "height": 16
+        },
         {
           "id": 23,
           "name": "regionboss_matsue",
@@ -842,7 +990,13 @@
           "y": 336,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "region", "type": "string", "value": "matsue" }]
+          "properties": [
+            {
+              "name": "region",
+              "type": "string",
+              "value": "matsue"
+            }
+          ]
         },
         {
           "id": 24,
@@ -852,7 +1006,13 @@
           "y": 256,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "region", "type": "string", "value": "izumo-oda" }]
+          "properties": [
+            {
+              "name": "region",
+              "type": "string",
+              "value": "izumo-oda"
+            }
+          ]
         },
         {
           "id": 25,
@@ -862,7 +1022,13 @@
           "y": 768,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "region", "type": "string", "value": "iwami-tsuwano-oki" }]
+          "properties": [
+            {
+              "name": "region",
+              "type": "string",
+              "value": "iwami-tsuwano-oki"
+            }
+          ]
         },
         {
           "id": 26,
@@ -873,13 +1039,41 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "land-tottori-shimane" },
-            { "name": "targetArea", "type": "string", "value": "tottori" },
-            { "name": "targetMap", "type": "string", "value": "tottori-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_land-tottori-shimane" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "landBorder" },
-            { "name": "travelMode", "type": "string", "value": "walk" }
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "land-tottori-shimane"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "tottori"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "tottori-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_land-tottori-shimane"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "landBorder"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "walk"
+            }
           ]
         },
         {
@@ -900,13 +1094,41 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "land-shimane-hiroshima" },
-            { "name": "targetArea", "type": "string", "value": "hiroshima" },
-            { "name": "targetMap", "type": "string", "value": "hiroshima-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_land-shimane-hiroshima" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "landBorder" },
-            { "name": "travelMode", "type": "string", "value": "walk" }
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "land-shimane-hiroshima"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "hiroshima"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "hiroshima-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_land-shimane-hiroshima"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "landBorder"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "walk"
+            }
           ]
         },
         {
@@ -927,13 +1149,41 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "land-shimane-yamaguchi" },
-            { "name": "targetArea", "type": "string", "value": "yamaguchi" },
-            { "name": "targetMap", "type": "string", "value": "yamaguchi-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_land-shimane-yamaguchi" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "landBorder" },
-            { "name": "travelMode", "type": "string", "value": "walk" }
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "land-shimane-yamaguchi"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "yamaguchi"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "yamaguchi-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_land-shimane-yamaguchi"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "landBorder"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "walk"
+            }
           ]
         },
         {
@@ -1727,54 +1977,6 @@
         },
         {
           "id": 64,
-          "name": "shimane-oki-06",
-          "type": "",
-          "x": 1208,
-          "y": 367,
-          "width": 0,
-          "height": 0,
-          "point": true,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "sourceArea",
-              "type": "string",
-              "value": "oki"
-            },
-            {
-              "name": "placementPrecision",
-              "type": "string",
-              "value": "osm"
-            }
-          ]
-        },
-        {
-          "id": 65,
-          "name": "shimane-oki-20",
-          "type": "",
-          "x": 1352,
-          "y": 159,
-          "width": 0,
-          "height": 0,
-          "point": true,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "sourceArea",
-              "type": "string",
-              "value": "oki"
-            },
-            {
-              "name": "placementPrecision",
-              "type": "string",
-              "value": "osm"
-            }
-          ]
-        },
-        {
-          "id": 66,
           "name": "shimane-izumo-06",
           "type": "",
           "x": 1272,
@@ -1798,7 +2000,7 @@
           ]
         },
         {
-          "id": 67,
+          "id": 65,
           "name": "shimane-izumo-16",
           "type": "",
           "x": 1256,
@@ -1822,7 +2024,7 @@
           ]
         },
         {
-          "id": 68,
+          "id": 66,
           "name": "shimane-izumo-19",
           "type": "",
           "x": 1240,
@@ -1846,7 +2048,7 @@
           ]
         },
         {
-          "id": 69,
+          "id": 67,
           "name": "shimane-iwami-02",
           "type": "",
           "x": 664,
@@ -1870,7 +2072,7 @@
           ]
         },
         {
-          "id": 70,
+          "id": 68,
           "name": "shimane-iwami-03",
           "type": "",
           "x": 648,
@@ -1894,7 +2096,7 @@
           ]
         },
         {
-          "id": 71,
+          "id": 69,
           "name": "shimane-iwami-11",
           "type": "",
           "x": 696,
@@ -1918,7 +2120,7 @@
           ]
         },
         {
-          "id": 72,
+          "id": 70,
           "name": "shimane-iwami-13",
           "type": "",
           "x": 712,
@@ -1942,7 +2144,7 @@
           ]
         },
         {
-          "id": 73,
+          "id": 71,
           "name": "shimane-iwami-17",
           "type": "",
           "x": 696,
@@ -1969,7 +2171,7 @@
     }
   ],
   "nextlayerid": 5,
-  "nextobjectid": 74,
+  "nextobjectid": 72,
   "tilesets": [
     {
       "firstgid": 1,

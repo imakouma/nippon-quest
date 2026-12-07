@@ -350,8 +350,24 @@
       "y": 0,
       "draworder": "topdown",
       "objects": [
-        { "id": 1, "name": "spawn", "type": "spawn", "x": 880, "y": 464, "width": 16, "height": 16 },
-        { "id": 2, "name": "from_field", "type": "spawn", "x": 880, "y": 464, "width": 16, "height": 16 },
+        {
+          "id": 1,
+          "name": "spawn",
+          "type": "spawn",
+          "x": 880,
+          "y": 464,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "id": 2,
+          "name": "from_field",
+          "type": "spawn",
+          "x": 880,
+          "y": 464,
+          "width": 16,
+          "height": 16
+        },
         {
           "id": 3,
           "name": "to_field",
@@ -361,8 +377,16 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "targetMap", "type": "string", "value": "shimane-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_shimane-enclave" }
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "shimane-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_shimane-enclave"
+            }
           ]
         },
         {
@@ -374,9 +398,21 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "itemId", "type": "string", "value": "shimane-oki-iwagaki" },
-            { "name": "itemName", "type": "string", "value": "隠岐[おき]の 岩[いわ]がき" },
-            { "name": "count", "type": "int", "value": 1 }
+            {
+              "name": "itemId",
+              "type": "string",
+              "value": "shimane-oki-iwagaki"
+            },
+            {
+              "name": "itemName",
+              "type": "string",
+              "value": "隠岐[おき]の 岩[いわ]がき"
+            },
+            {
+              "name": "count",
+              "type": "int",
+              "value": 1
+            }
           ]
         },
         {
@@ -396,7 +432,13 @@
           "y": 304,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "oki-iwagaki" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "oki-iwagaki"
+            }
+          ]
         },
         {
           "id": 7,
@@ -406,7 +448,13 @@
           "y": 208,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "rosokujima" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "rosokujima"
+            }
+          ]
         }
       ]
     },
@@ -422,6 +470,246 @@
       "objects": [
         {
           "id": 8,
+          "name": "shimane-oki-02",
+          "type": "",
+          "x": 984,
+          "y": 255,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "oki"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "shimane-oki-03",
+          "type": "",
+          "x": 856,
+          "y": 143,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "oki"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "shimane-oki-06",
+          "type": "",
+          "x": 696,
+          "y": 367,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "oki"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "shimane-oki-07",
+          "type": "",
+          "x": 648,
+          "y": 367,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "oki"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "shimane-oki-13",
+          "type": "",
+          "x": 472,
+          "y": 703,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "oki"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "shimane-oki-14",
+          "type": "",
+          "x": 408,
+          "y": 671,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "oki"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "shimane-oki-17",
+          "type": "",
+          "x": 152,
+          "y": 735,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "oki"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "shimane-oki-18",
+          "type": "",
+          "x": 216,
+          "y": 943,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "oki"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "shimane-oki-19",
+          "type": "",
+          "x": 216,
+          "y": 895,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "oki"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "shimane-oki-20",
+          "type": "",
+          "x": 216,
+          "y": 735,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "oki"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 18,
           "name": "shimane-oki-01",
           "type": "",
           "x": 936,
@@ -445,7 +733,7 @@
           ]
         },
         {
-          "id": 9,
+          "id": 19,
           "name": "shimane-oki-04",
           "type": "",
           "x": 584,
@@ -469,7 +757,7 @@
           ]
         },
         {
-          "id": 10,
+          "id": 20,
           "name": "shimane-oki-05",
           "type": "",
           "x": 632,
@@ -493,7 +781,7 @@
           ]
         },
         {
-          "id": 11,
+          "id": 21,
           "name": "shimane-oki-08",
           "type": "",
           "x": 856,
@@ -517,7 +805,7 @@
           ]
         },
         {
-          "id": 12,
+          "id": 22,
           "name": "shimane-oki-09",
           "type": "",
           "x": 856,
@@ -541,7 +829,7 @@
           ]
         },
         {
-          "id": 13,
+          "id": 23,
           "name": "shimane-oki-10",
           "type": "",
           "x": 728,
@@ -565,7 +853,7 @@
           ]
         },
         {
-          "id": 14,
+          "id": 24,
           "name": "shimane-oki-11",
           "type": "",
           "x": 408,
@@ -589,10 +877,34 @@
           ]
         },
         {
-          "id": 15,
+          "id": 25,
           "name": "shimane-oki-12",
           "type": "",
-          "x": 408,
+          "x": 424,
+          "y": 767,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "oki"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 26,
+          "name": "shimane-oki-15",
+          "type": "",
+          "x": 152,
           "y": 687,
           "width": 0,
           "height": 0,
@@ -613,35 +925,11 @@
           ]
         },
         {
-          "id": 16,
-          "name": "shimane-oki-15",
-          "type": "",
-          "x": 136,
-          "y": 719,
-          "width": 0,
-          "height": 0,
-          "point": true,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "sourceArea",
-              "type": "string",
-              "value": "oki"
-            },
-            {
-              "name": "placementPrecision",
-              "type": "string",
-              "value": "osm"
-            }
-          ]
-        },
-        {
-          "id": 17,
+          "id": 27,
           "name": "shimane-oki-16",
           "type": "",
-          "x": 168,
-          "y": 671,
+          "x": 152,
+          "y": 751,
           "width": 0,
           "height": 0,
           "point": true,
@@ -657,198 +945,6 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
-            }
-          ]
-        },
-        {
-          "id": 18,
-          "name": "shimane-oki-02",
-          "type": "",
-          "x": 648,
-          "y": 463,
-          "width": 0,
-          "height": 0,
-          "point": true,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "sourceArea",
-              "type": "string",
-              "value": "oki"
-            },
-            {
-              "name": "placementPrecision",
-              "type": "string",
-              "value": "regional"
-            }
-          ]
-        },
-        {
-          "id": 19,
-          "name": "shimane-oki-03",
-          "type": "",
-          "x": 632,
-          "y": 399,
-          "width": 0,
-          "height": 0,
-          "point": true,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "sourceArea",
-              "type": "string",
-              "value": "oki"
-            },
-            {
-              "name": "placementPrecision",
-              "type": "string",
-              "value": "regional"
-            }
-          ]
-        },
-        {
-          "id": 20,
-          "name": "shimane-oki-07",
-          "type": "",
-          "x": 600,
-          "y": 367,
-          "width": 0,
-          "height": 0,
-          "point": true,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "sourceArea",
-              "type": "string",
-              "value": "oki"
-            },
-            {
-              "name": "placementPrecision",
-              "type": "string",
-              "value": "regional"
-            }
-          ]
-        },
-        {
-          "id": 21,
-          "name": "shimane-oki-13",
-          "type": "",
-          "x": 664,
-          "y": 431,
-          "width": 0,
-          "height": 0,
-          "point": true,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "sourceArea",
-              "type": "string",
-              "value": "oki"
-            },
-            {
-              "name": "placementPrecision",
-              "type": "string",
-              "value": "regional"
-            }
-          ]
-        },
-        {
-          "id": 22,
-          "name": "shimane-oki-14",
-          "type": "",
-          "x": 648,
-          "y": 383,
-          "width": 0,
-          "height": 0,
-          "point": true,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "sourceArea",
-              "type": "string",
-              "value": "oki"
-            },
-            {
-              "name": "placementPrecision",
-              "type": "string",
-              "value": "regional"
-            }
-          ]
-        },
-        {
-          "id": 23,
-          "name": "shimane-oki-17",
-          "type": "",
-          "x": 664,
-          "y": 399,
-          "width": 0,
-          "height": 0,
-          "point": true,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "sourceArea",
-              "type": "string",
-              "value": "oki"
-            },
-            {
-              "name": "placementPrecision",
-              "type": "string",
-              "value": "regional"
-            }
-          ]
-        },
-        {
-          "id": 24,
-          "name": "shimane-oki-18",
-          "type": "",
-          "x": 696,
-          "y": 463,
-          "width": 0,
-          "height": 0,
-          "point": true,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "sourceArea",
-              "type": "string",
-              "value": "oki"
-            },
-            {
-              "name": "placementPrecision",
-              "type": "string",
-              "value": "regional"
-            }
-          ]
-        },
-        {
-          "id": 25,
-          "name": "shimane-oki-19",
-          "type": "",
-          "x": 680,
-          "y": 383,
-          "width": 0,
-          "height": 0,
-          "point": true,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "sourceArea",
-              "type": "string",
-              "value": "oki"
-            },
-            {
-              "name": "placementPrecision",
-              "type": "string",
-              "value": "regional"
             }
           ]
         }
@@ -856,7 +952,7 @@
     }
   ],
   "nextlayerid": 5,
-  "nextobjectid": 26,
+  "nextobjectid": 28,
   "tilesets": [
     {
       "firstgid": 1,

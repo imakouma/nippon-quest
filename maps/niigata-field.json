@@ -601,8 +601,16 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "between", "type": "string", "value": "kaetsu,chuetsu-sado" },
-            { "name": "openedBy", "type": "string", "value": "kaetsu" }
+            {
+              "name": "between",
+              "type": "string",
+              "value": "kaetsu,chuetsu-sado"
+            },
+            {
+              "name": "openedBy",
+              "type": "string",
+              "value": "kaetsu"
+            }
           ]
         },
         {
@@ -614,13 +622,45 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "between", "type": "string", "value": "chuetsu-sado,joetsu" },
-            { "name": "openedBy", "type": "string", "value": "chuetsu-sado" }
+            {
+              "name": "between",
+              "type": "string",
+              "value": "chuetsu-sado,joetsu"
+            },
+            {
+              "name": "openedBy",
+              "type": "string",
+              "value": "chuetsu-sado"
+            }
           ]
         },
-        { "id": 3, "name": "spawn", "type": "spawn", "x": 880, "y": 560, "width": 16, "height": 16 },
-        { "id": 4, "name": "from_town", "type": "spawn", "x": 880, "y": 544, "width": 16, "height": 16 },
-        { "id": 5, "name": "from_dungeon", "type": "spawn", "x": 736, "y": 1216, "width": 16, "height": 16 },
+        {
+          "id": 3,
+          "name": "spawn",
+          "type": "spawn",
+          "x": 880,
+          "y": 560,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "id": 4,
+          "name": "from_town",
+          "type": "spawn",
+          "x": 880,
+          "y": 544,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "id": 5,
+          "name": "from_dungeon",
+          "type": "spawn",
+          "x": 736,
+          "y": 1216,
+          "width": 16,
+          "height": 16
+        },
         {
           "id": 6,
           "name": "to_town",
@@ -630,8 +670,16 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "targetMap", "type": "string", "value": "niigata-town" },
-            { "name": "targetSpawn", "type": "string", "value": "from_field" }
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "niigata-town"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_field"
+            }
           ]
         },
         {
@@ -643,9 +691,21 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "targetMap", "type": "string", "value": "niigata-dungeon" },
-            { "name": "targetSpawn", "type": "string", "value": "from_field" },
-            { "name": "lock", "type": "string", "value": "regionBosses" }
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "niigata-dungeon"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_field"
+            },
+            {
+              "name": "lock",
+              "type": "string",
+              "value": "regionBosses"
+            }
           ]
         },
         {
@@ -657,9 +717,21 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "itemId", "type": "string", "value": "niigata-uonuma-okome" },
-            { "name": "itemName", "type": "string", "value": "魚沼[うおぬま]の お米[こめ]" },
-            { "name": "count", "type": "int", "value": 1 }
+            {
+              "name": "itemId",
+              "type": "string",
+              "value": "niigata-uonuma-okome"
+            },
+            {
+              "name": "itemName",
+              "type": "string",
+              "value": "魚沼[うおぬま]の お米[こめ]"
+            },
+            {
+              "name": "count",
+              "type": "int",
+              "value": 1
+            }
           ]
         },
         {
@@ -680,8 +752,16 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "targetMap", "type": "string", "value": "niigata-enclave" },
-            { "name": "targetSpawn", "type": "string", "value": "from_field" }
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "niigata-enclave"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_field"
+            }
           ]
         },
         {
@@ -710,7 +790,13 @@
           "y": 1040,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "uonuma-okome" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "uonuma-okome"
+            }
+          ]
         },
         {
           "id": 14,
@@ -720,7 +806,13 @@
           "y": 864,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "nagaoka-hanabi" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "nagaoka-hanabi"
+            }
+          ]
         },
         {
           "id": 15,
@@ -730,7 +822,13 @@
           "y": 720,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "tsubame-sanjo" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "tsubame-sanjo"
+            }
+          ]
         },
         {
           "id": 16,
@@ -740,7 +838,13 @@
           "y": 976,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "ojiya-chijimi" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "ojiya-chijimi"
+            }
+          ]
         },
         {
           "id": 17,
@@ -750,7 +854,13 @@
           "y": 192,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "sasagawa-nagare" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "sasagawa-nagare"
+            }
+          ]
         },
         {
           "id": 18,
@@ -760,7 +870,13 @@
           "y": 288,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "shiobiki-zake" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "shiobiki-zake"
+            }
+          ]
         },
         {
           "id": 19,
@@ -770,7 +886,13 @@
           "y": 1232,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "oyashirazu" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "oyashirazu"
+            }
+          ]
         },
         {
           "id": 20,
@@ -780,7 +902,13 @@
           "y": 1184,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "itoigawa-hisui" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "itoigawa-hisui"
+            }
+          ]
         },
         {
           "id": 21,
@@ -790,7 +918,13 @@
           "y": 1136,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "takada-yozakura" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "takada-yozakura"
+            }
+          ]
         },
         {
           "id": 22,
@@ -800,7 +934,13 @@
           "y": 1296,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "myokosan" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "myokosan"
+            }
+          ]
         },
         {
           "id": 23,
@@ -810,7 +950,13 @@
           "y": 576,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "hyoko" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "hyoko"
+            }
+          ]
         },
         {
           "id": 24,
@@ -821,12 +967,32 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "targetMap", "type": "string", "value": "niigata-secret" },
-            { "name": "targetSpawn", "type": "string", "value": "from_field" },
-            { "name": "lock", "type": "string", "value": "areaSign" }
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "niigata-secret"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_field"
+            },
+            {
+              "name": "lock",
+              "type": "string",
+              "value": "areaSign"
+            }
           ]
         },
-        { "id": 25, "name": "from_secret", "type": "spawn", "x": 400, "y": 1104, "width": 16, "height": 16 },
+        {
+          "id": 25,
+          "name": "from_secret",
+          "type": "spawn",
+          "x": 400,
+          "y": 1104,
+          "width": 16,
+          "height": 16
+        },
         {
           "id": 26,
           "name": "regionboss_kaetsu",
@@ -835,7 +1001,13 @@
           "y": 416,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "region", "type": "string", "value": "kaetsu" }]
+          "properties": [
+            {
+              "name": "region",
+              "type": "string",
+              "value": "kaetsu"
+            }
+          ]
         },
         {
           "id": 27,
@@ -845,7 +1017,13 @@
           "y": 1088,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "region", "type": "string", "value": "chuetsu-sado" }]
+          "properties": [
+            {
+              "name": "region",
+              "type": "string",
+              "value": "chuetsu-sado"
+            }
+          ]
         },
         {
           "id": 28,
@@ -855,7 +1033,13 @@
           "y": 1216,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "region", "type": "string", "value": "joetsu" }]
+          "properties": [
+            {
+              "name": "region",
+              "type": "string",
+              "value": "joetsu"
+            }
+          ]
         },
         {
           "id": 29,
@@ -866,13 +1050,41 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "land-yamagata-niigata" },
-            { "name": "targetArea", "type": "string", "value": "yamagata" },
-            { "name": "targetMap", "type": "string", "value": "yamagata-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_land-yamagata-niigata" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "landBorder" },
-            { "name": "travelMode", "type": "string", "value": "walk" }
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "land-yamagata-niigata"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "yamagata"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "yamagata-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_land-yamagata-niigata"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "landBorder"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "walk"
+            }
           ]
         },
         {
@@ -893,13 +1105,41 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "land-fukushima-niigata" },
-            { "name": "targetArea", "type": "string", "value": "fukushima" },
-            { "name": "targetMap", "type": "string", "value": "fukushima-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_land-fukushima-niigata" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "landBorder" },
-            { "name": "travelMode", "type": "string", "value": "walk" }
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "land-fukushima-niigata"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "fukushima"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "fukushima-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_land-fukushima-niigata"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "landBorder"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "walk"
+            }
           ]
         },
         {
@@ -920,13 +1160,41 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "land-gunma-niigata" },
-            { "name": "targetArea", "type": "string", "value": "gunma" },
-            { "name": "targetMap", "type": "string", "value": "gunma-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_land-gunma-niigata" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "landBorder" },
-            { "name": "travelMode", "type": "string", "value": "walk" }
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "land-gunma-niigata"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "gunma"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "gunma-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_land-gunma-niigata"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "landBorder"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "walk"
+            }
           ]
         },
         {
@@ -947,13 +1215,41 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "land-niigata-toyama" },
-            { "name": "targetArea", "type": "string", "value": "toyama" },
-            { "name": "targetMap", "type": "string", "value": "toyama-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_land-niigata-toyama" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "landBorder" },
-            { "name": "travelMode", "type": "string", "value": "walk" }
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "land-niigata-toyama"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "toyama"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "toyama-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_land-niigata-toyama"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "landBorder"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "walk"
+            }
           ]
         },
         {
@@ -974,13 +1270,41 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "land-niigata-nagano" },
-            { "name": "targetArea", "type": "string", "value": "nagano" },
-            { "name": "targetMap", "type": "string", "value": "nagano-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_land-niigata-nagano" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "landBorder" },
-            { "name": "travelMode", "type": "string", "value": "walk" }
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "land-niigata-nagano"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "nagano"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "nagano-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_land-niigata-nagano"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "landBorder"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "walk"
+            }
           ]
         },
         {
@@ -2206,198 +2530,6 @@
         },
         {
           "id": 89,
-          "name": "niigata-sado-doyu",
-          "type": "",
-          "x": 440,
-          "y": 463,
-          "width": 0,
-          "height": 0,
-          "point": true,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "sourceArea",
-              "type": "string",
-              "value": "sado"
-            },
-            {
-              "name": "placementPrecision",
-              "type": "string",
-              "value": "osm"
-            }
-          ]
-        },
-        {
-          "id": 90,
-          "name": "niigata-sado-sodayu",
-          "type": "",
-          "x": 440,
-          "y": 399,
-          "width": 0,
-          "height": 0,
-          "point": true,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "sourceArea",
-              "type": "string",
-              "value": "sado"
-            },
-            {
-              "name": "placementPrecision",
-              "type": "string",
-              "value": "osm"
-            }
-          ]
-        },
-        {
-          "id": 91,
-          "name": "niigata-kitazawa",
-          "type": "",
-          "x": 440,
-          "y": 479,
-          "width": 0,
-          "height": 0,
-          "point": true,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "sourceArea",
-              "type": "string",
-              "value": "sado"
-            },
-            {
-              "name": "placementPrecision",
-              "type": "string",
-              "value": "osm"
-            }
-          ]
-        },
-        {
-          "id": 92,
-          "name": "niigata-shukunegi",
-          "type": "",
-          "x": 440,
-          "y": 607,
-          "width": 0,
-          "height": 0,
-          "point": true,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "sourceArea",
-              "type": "string",
-              "value": "sado"
-            },
-            {
-              "name": "placementPrecision",
-              "type": "string",
-              "value": "osm"
-            }
-          ]
-        },
-        {
-          "id": 93,
-          "name": "niigata-futatsugame",
-          "type": "",
-          "x": 584,
-          "y": 239,
-          "width": 0,
-          "height": 0,
-          "point": true,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "sourceArea",
-              "type": "string",
-              "value": "sado"
-            },
-            {
-              "name": "placementPrecision",
-              "type": "string",
-              "value": "osm"
-            }
-          ]
-        },
-        {
-          "id": 94,
-          "name": "niigata-onogame",
-          "type": "",
-          "x": 552,
-          "y": 271,
-          "width": 0,
-          "height": 0,
-          "point": true,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "sourceArea",
-              "type": "string",
-              "value": "sado"
-            },
-            {
-              "name": "placementPrecision",
-              "type": "string",
-              "value": "osm"
-            }
-          ]
-        },
-        {
-          "id": 95,
-          "name": "niigata-tokinomori",
-          "type": "",
-          "x": 536,
-          "y": 447,
-          "width": 0,
-          "height": 0,
-          "point": true,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "sourceArea",
-              "type": "string",
-              "value": "sado"
-            },
-            {
-              "name": "placementPrecision",
-              "type": "string",
-              "value": "osm"
-            }
-          ]
-        },
-        {
-          "id": 96,
-          "name": "niigata-sado-nogaku",
-          "type": "",
-          "x": 504,
-          "y": 495,
-          "width": 0,
-          "height": 0,
-          "point": true,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "sourceArea",
-              "type": "string",
-              "value": "sado"
-            },
-            {
-              "name": "placementPrecision",
-              "type": "string",
-              "value": "osm"
-            }
-          ]
-        },
-        {
-          "id": 97,
           "name": "niigata-murakami-machiya",
           "type": "",
           "x": 1112,
@@ -2421,7 +2553,7 @@
           ]
         },
         {
-          "id": 98,
+          "id": 90,
           "name": "niigata-sake-hanging",
           "type": "",
           "x": 1096,
@@ -2445,7 +2577,7 @@
           ]
         },
         {
-          "id": 99,
+          "id": 91,
           "name": "niigata-hyoko",
           "type": "",
           "x": 920,
@@ -2469,7 +2601,7 @@
           ]
         },
         {
-          "id": 100,
+          "id": 92,
           "name": "niigata-furumachi",
           "type": "",
           "x": 904,
@@ -2493,7 +2625,7 @@
           ]
         },
         {
-          "id": 101,
+          "id": 93,
           "name": "niigata-yahiko-bridge",
           "type": "",
           "x": 856,
@@ -2517,7 +2649,7 @@
           ]
         },
         {
-          "id": 102,
+          "id": 94,
           "name": "niigata-yamamoto-house",
           "type": "",
           "x": 760,
@@ -2541,7 +2673,7 @@
           ]
         },
         {
-          "id": 103,
+          "id": 95,
           "name": "niigata-kakizaki-cape",
           "type": "",
           "x": 744,
@@ -2565,7 +2697,7 @@
           ]
         },
         {
-          "id": 104,
+          "id": 96,
           "name": "niigata-oginjo",
           "type": "",
           "x": 808,
@@ -2589,7 +2721,7 @@
           ]
         },
         {
-          "id": 105,
+          "id": 97,
           "name": "niigata-kiyotsu",
           "type": "",
           "x": 712,
@@ -2613,7 +2745,7 @@
           ]
         },
         {
-          "id": 106,
+          "id": 98,
           "name": "niigata-okutadami-lake",
           "type": "",
           "x": 760,
@@ -2635,60 +2767,12 @@
               "value": "regional"
             }
           ]
-        },
-        {
-          "id": 107,
-          "name": "niigata-sado-tarai",
-          "type": "",
-          "x": 488,
-          "y": 447,
-          "width": 0,
-          "height": 0,
-          "point": true,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "sourceArea",
-              "type": "string",
-              "value": "sado"
-            },
-            {
-              "name": "placementPrecision",
-              "type": "string",
-              "value": "regional"
-            }
-          ]
-        },
-        {
-          "id": 108,
-          "name": "niigata-senkakuwan",
-          "type": "",
-          "x": 488,
-          "y": 415,
-          "width": 0,
-          "height": 0,
-          "point": true,
-          "rotation": 0,
-          "visible": true,
-          "properties": [
-            {
-              "name": "sourceArea",
-              "type": "string",
-              "value": "sado"
-            },
-            {
-              "name": "placementPrecision",
-              "type": "string",
-              "value": "regional"
-            }
-          ]
         }
       ]
     }
   ],
   "nextlayerid": 5,
-  "nextobjectid": 109,
+  "nextobjectid": 99,
   "tilesets": [
     {
       "firstgid": 1,
