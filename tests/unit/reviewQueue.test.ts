@@ -57,11 +57,12 @@ describe('宿屋の復習キュー', () => {
     expect(queue[0]).toBe('sansu.g1.tashizan.0002');
     expect(queue[1]).toBeTruthy();
     expect(queue[1]).not.toBe(queue[0]);
-    const availableBank = {
-      get: (id: string) => (id === queue[1] ? undefined : bank.get(id)),
-    } as unknown as QuestionBank;
-    const availableQueue = buildReviewQueue(game, availableBank, 2);
+    const get = vi.fn((id: string) => (id === queue[1] ? undefined : bank.get(id)));
+    const availableQueue = buildReviewQueue(game, { ...bank, get }, 2);
     expect(availableQueue).toEqual([queue[0], 'sansu.g1.tashizan.0006']);
+    const unrelated = curriculumGraph.questionLinks.find(({ questionId }) => questionId.startsWith('eigo.'))!;
+    expect(get).not.toHaveBeenCalledWith(unrelated.questionId);
+    expect(get.mock.calls.length).toBeLessThan(curriculumGraph.questionLinks.length);
   });
 
   it('復習済みの誤答そのものを診断問題として出さない', () => {

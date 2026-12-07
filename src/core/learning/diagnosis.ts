@@ -79,6 +79,7 @@ export function pickDiagnosticQuestion(
   links: readonly QuestionConceptLink[],
   candidates: readonly DiagnosisCandidate[],
   excludeQuestionIds: readonly string[] = [],
+  isAvailable?: (questionId: string) => boolean,
 ): QuestionConceptLink | null {
   const excluded = new Set(excludeQuestionIds);
   const priority = new Map(candidates.map((candidate) => [candidate.conceptId, candidate.confidence]));
@@ -93,8 +94,9 @@ export function pickDiagnosticQuestion(
         0,
       );
     if (
-      score > bestScore ||
-      (best && score === bestScore && link.questionId.localeCompare(best.questionId) < 0)
+      (score > bestScore ||
+        (best && score === bestScore && link.questionId.localeCompare(best.questionId) < 0)) &&
+      (!isAvailable || isAvailable(link.questionId))
     ) {
       best = link;
       bestScore = score;
