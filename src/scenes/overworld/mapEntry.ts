@@ -87,14 +87,7 @@ export function resolveMapEntry({ request, map, saved }: ResolveMapEntryInput): 
     if (named) return named;
   }
 
-  if (
-    saved?.mapKey === map.key &&
-    !overlapsUnsafeObject(
-      map.objects.filter(({ type }) => type === 'transition'),
-      saved.x,
-      saved.y,
-    )
-  ) {
+  if (saved?.mapKey === map.key && !overlapsUnsafeObject(map.objects, saved.x, saved.y, 'transition')) {
     const restored = entry(saved.x, saved.y, saved.facing ?? DEFAULT_FACING, 'saved-position');
     if (restored) return restored;
   }
