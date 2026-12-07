@@ -128,7 +128,14 @@ test('スマホのテンキーで入力した .5 を 0.5 と同じ答えとし�
   const pad = page.locator('.nq-input-number-pad');
   await pad.getByRole('button', { name: '.', exact: true }).tap();
   await pad.getByRole('button', { name: '5', exact: true }).tap();
-  await expect(page.getByRole('textbox', { name: /こたえ/ })).toHaveValue('.5');
+  const answer = page.getByRole('textbox', { name: /こたえ/ });
+  await expect(answer).toHaveValue('.5');
+  await answer.evaluate((node: HTMLInputElement) => node.setSelectionRange(0, 0));
+  await pad.getByRole('button', { name: '1', exact: true }).tap();
+  await expect(answer).toHaveValue('1.5');
+  await answer.evaluate((node: HTMLInputElement) => node.setSelectionRange(0, 2));
+  await pad.getByRole('button', { name: '.', exact: true }).tap();
+  await expect(answer).toHaveValue('.5');
   await page.locator('.nq-input-submit').tap();
   await page.getByRole('button', { name: 'つぎへ', exact: true }).tap();
   await expect(page.getByRole('region', { name: 'テスト結果' }).locator('dd').first()).toHaveText('100%');
