@@ -204,7 +204,14 @@ for (const [device, viewport] of [
       await namePrompt.getByRole('textbox', { name: 'なまえ' }).fill('ハル');
       await namePrompt.getByRole('button', { name: 'これで けってい' }).tap();
       await expect(art).toHaveAttribute('src', /\/paper\/19\.webp$/);
-      await scene.getByRole('button', { name: 'ぼうけんを はじめる' }).tap({ timeout: 60_000 });
+      await scene.getByRole('button', { name: 'オート ON' }).tap();
+      const begin = scene.getByRole('button', { name: 'ぼうけんを はじめる' });
+      for (let step = 0; step < 8 && !(await begin.isVisible()); step++) {
+        await advance.press('Enter');
+      }
+      await expect(begin).toBeFocused();
+      if (device === 'iPhone 13') await page.keyboard.press('Enter');
+      else await begin.tap();
       const tutorial = page.locator('.nq-dlg');
       await expect(tutorial).toBeVisible();
       const tutorialArt = tutorial.locator('.nq-dlg-illustration');
