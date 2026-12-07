@@ -106,6 +106,7 @@ export function sellItem(prev: GameState, item: Item, n = 1, now = Date.now()): 
   if (!Number.isSafeInteger(income) || !Number.isSafeInteger(prev.player.gold + income)) return null;
   const gs = structuredClone(prev);
   gs.inventory[item.id] = (gs.inventory[item.id] ?? 0) - n;
+  if (gs.inventory[item.id] === 0) gs.party.bagItems = gs.party.bagItems.filter((id) => id !== item.id);
   gs.player.gold += income;
   gs.updatedAt = now;
   return gs;
