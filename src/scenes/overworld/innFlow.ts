@@ -1,4 +1,4 @@
-import { applyReward } from '../../core/progression/eventReward';
+import { addProgressValue } from '../../shared/safeInteger';
 import { INN_PRICE, innRest } from '../../core/progression/town';
 import type { GameState } from '../../core/state/schema';
 import type { QuestionBank } from '../../questions/engine';
@@ -21,12 +21,13 @@ interface InnStayOptions {
 export async function commitInnStay(options: InnStayOptions): Promise<GameState | null> {
   const current = options.getGame();
   if (!current) return null;
-  const rested = innRest(current, options.max(current), options.inn, options.price);
-  const state = options.reviewed
-    ? applyReward(rested.state, { gold: options.reviewed * 5 }).state
-    : rested.state;
+  const { state, paid } = innRest(current, options.max(current), options.inn, options.price);
+  if (options.reviewed) {
+    state.player.gold = addProgressValue(state.player.gold, options.reviewed * 5);
+    state.updatedAt = Date.now();
+  }
   await options.persist(state);
-  if (!rested.paid) await options.onFree();
+  if (!paid) await options.onFree();
   return state;
 }
 
