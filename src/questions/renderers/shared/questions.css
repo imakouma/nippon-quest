@@ -336,6 +336,13 @@
   align-self: center;
   min-width: 240px;
 }
+.nq-input-number-pad .nq-input-submit {
+  width: 100%;
+  min-width: 0;
+  padding-inline: 0;
+  font-size: 20px;
+  white-space: nowrap;
+}
 .nq-input-submit:disabled {
   border-color: #b9c1d2;
   background: #626b82;
@@ -1010,4 +1017,133 @@
 .nq-q-choice:has(img[src*='/sansu/g1/tokei/']) .nq-q-choices {
   flex: none;
   overflow: visible;
+}
+
+.nq-input-answer,
+.nq-input-entry {
+  display: contents;
+}
+
+.nq-q-input .nq-input-number-pad {
+  width: min(100%, 336px);
+  margin-inline: auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.nq-q-input .nq-input-number-pad .nq-btn {
+  width: 100%;
+  min-width: 0;
+}
+
+.nq-question-canvas[data-layout='landscape'] > .nq-q-split {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 0;
+  padding: 0;
+  background: #141828;
+}
+
+.nq-question-canvas[data-layout='landscape'] .nq-q-split > .nq-q-prompt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(max-content, 30%) minmax(0, 1fr);
+  align-items: center;
+  align-content: stretch;
+  gap: 0;
+  padding: 0 22px 18px;
+  border-right: 2px solid #4d5771;
+  background: #1b2034;
+  overflow: visible;
+  font-size: 50px;
+  overflow-wrap: anywhere;
+}
+
+.nq-question-canvas[data-layout='landscape'] .nq-q-split > .nq-q-prompt p {
+  grid-area: 1 / 1;
+  min-width: 0;
+  padding-block: 10px;
+  line-height: 1.22;
+}
+
+.nq-question-canvas[data-layout='landscape']
+  .nq-q-split
+  > .nq-q-prompt
+  :is(.nq-q-prompt-img, .nq-input-illustration) {
+  grid-area: 2 / 1;
+  align-self: end;
+  justify-self: center;
+  max-width: 100%;
+  max-height: 310px;
+}
+
+.nq-question-canvas[data-layout='landscape'] .nq-q-split .nq-input-illustration img {
+  width: auto;
+  max-width: 100%;
+  max-height: 310px;
+  object-fit: contain;
+}
+
+.nq-question-canvas[data-layout='landscape'] .nq-q-split > .nq-q-choices-4 {
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: minmax(60px, 1fr);
+  gap: 8px;
+  padding: 12px;
+}
+
+.nq-question-canvas[data-layout='landscape'] .nq-q-split > .nq-q-choices-4 .nq-choice {
+  padding-block: 8px;
+}
+
+.nq-question-canvas[data-layout='landscape'] .nq-q-split > .nq-input-answer {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  gap: 8px;
+  padding: 12px 12px 36px;
+  grid-column: 2;
+}
+
+.nq-question-canvas[data-layout='landscape'] .nq-q-split .nq-input-entry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+  min-width: 0;
+}
+
+.nq-question-canvas[data-layout='landscape'] .nq-q-split .nq-input-template {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.nq-question-canvas[data-layout='landscape'] .nq-q-split .nq-input-template span {
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+  overflow-wrap: anywhere;
+}
+
+.nq-question-canvas[data-layout='landscape'] .nq-q-split .nq-input-number-pad {
+  width: 100%;
+  border-top: 2px solid #4d5771;
+  padding-top: 8px;
+}
+
+.nq-question-canvas[data-layout='landscape'] .nq-q-split .nq-input-number-pad .nq-btn {
+  height: 46px;
+  min-height: 46px;
+}
+
+.nq-question-canvas[data-layout='landscape'] .nq-q-split .nq-input-number-pad .nq-input-submit {
+  height: 36px;
+  min-height: 36px;
+}
+
+.nq-question-canvas[data-layout='landscape'] .nq-q-split .nq-input-entry-centered .nq-input-suffix {
+  position: absolute;
+  left: calc(50% + 72px);
+  margin: 0;
+  max-width: calc(50% - 72px);
+  overflow-wrap: anywhere;
 }

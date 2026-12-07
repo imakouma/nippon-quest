@@ -118,7 +118,7 @@ export function ChoiceView({ ctx, payload, order, onDone }: ChoiceViewProps) {
     );
 
   return (
-    <div class="nq-q nq-q-choice">
+    <div class={`nq-q nq-q-choice${choices.length === 4 ? ' nq-q-split' : ''}`}>
       <TimerBar ms={ctx.timeLimitMs} running={phase === 'answering'} onTimeout={() => finish(null, true)} />
       <div id="nq-question-prompt" class="nq-q-prompt">
         {payload.promptImage && (
