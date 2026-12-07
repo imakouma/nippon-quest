@@ -272,6 +272,8 @@ describe('地図表示モデル', () => {
     ) as WorldMapData;
     const state = game();
     const areaIds = ['aomori', 'iwate'];
+    state.progress.areaSigns = [...areaIds, areaIds[0]!];
+    const signCheck = vi.spyOn(state.progress.areaSigns, 'includes');
     const entries = data.regions.find((region) => region.id === 'tohoku')!.areas;
     const stamps = areaIds.map((id) => `${id}.${entries.find((entry) => entry.id === id)!.stamps[0]}`);
     const history = [...Array.from({ length: 500 }, (_, index) => `outside.${index}`), ...stamps, stamps[0]!];
@@ -290,6 +292,8 @@ describe('地図表示モデル', () => {
       kana: (value) => stripRuby(value, 'kana'),
     });
     const tohoku = regions.find((region) => region.id === 'tohoku');
+    expect(tohoku?.islandBoss.foundSigns).toBe(2);
+    expect(signCheck.mock.calls.length).toBeLessThan(c.areas.size);
     expect(tohoku?.areas.find((area) => area.id === 'aomori')?.visited).toBe(true);
     expect(tohoku?.areas.find((area) => area.id === 'iwate')?.visited).toBe(false);
     for (const id of areaIds) {
