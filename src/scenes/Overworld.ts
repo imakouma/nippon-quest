@@ -1982,7 +1982,8 @@ export class OverworldScene extends Phaser.Scene {
             gold: gs.player.gold,
             rows,
             empty: t(mode === 'buy' ? 'field.townLater' : 'field.townNothingToSell'),
-            keys: t('field.townShopKeys'),
+            purchase: mode === 'buy',
+            keys: mode === 'sell' ? t('field.townShopKeys') : undefined,
           };
         },
         (key) => {
