@@ -1,4 +1,8 @@
-import { KIZUNA_MUSUBI_DAMA_ID, KIWAMI_MUSUBI_DAMA_ID } from '../../shared/musubiDama';
+import {
+  KIZUNA_MUSUBI_DAMA_ID,
+  KIWAMI_MUSUBI_DAMA_ID,
+  knowledgeTalismanSubject,
+} from '../../shared/musubiDama';
 const SPEED_BONUS_MAX = 0.4;
 const SPEED_BONUS_WINDOW_MS = 15_000;
 
@@ -31,7 +35,8 @@ export function canUseMusubiDama(input: { isBoss: boolean; hp: number; recruitRa
   return !input.isBoss && input.hp > 0 && input.recruitRate > 0;
 }
 
-export function musubiDamaMultiplier(itemId: string): number {
+export function musubiDamaMultiplier(itemId: string, enemySubject?: Monster['subjectAffinity']): number {
+  if (enemySubject && knowledgeTalismanSubject(itemId) === enemySubject) return 1.5;
   return itemId === KIWAMI_MUSUBI_DAMA_ID ? 2 : itemId === KIZUNA_MUSUBI_DAMA_ID ? 1.5 : 1;
 }
 
@@ -84,7 +89,7 @@ export function useMusubiDama(
         score: command.result.score,
         timeMs: command.result.timeMs,
         timeLimitScale: command.timeLimitScale ?? 1,
-        multiplier: musubiDamaMultiplier(item.id),
+        multiplier: musubiDamaMultiplier(item.id, monster.subjectAffinity),
       });
   const { success, shakes } = rollMusubiDama(chance, rng);
   events.push({ t: 'recruitAttempt', ...action, targetId: state.enemy.id, success, chance, shakes });

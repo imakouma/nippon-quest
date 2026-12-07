@@ -1021,6 +1021,23 @@ describe('仲間化（GDD §4.6）', () => {
     expect(result.events.some((event) => event.t === 'recruitAttempt')).toBe(true);
   });
 
+  it('リンゴロンには生活のふだだけが捕獲率を上げる', async () => {
+    const { state } = await setup();
+    const regular = 'common-musubi-dama';
+    const matched = 'common-knowledge-talisman-seikatsu';
+    const unmatched = 'common-knowledge-talisman-eigo';
+    for (const itemId of [regular, matched, unmatched]) state.ally.items[itemId] = 1;
+    const attempt = (itemId: string) => {
+      const result = act(state, { kind: 'item', itemId, result: R(1), timeLimitScale: 1 }, D);
+      expect(result.state.ally.items[itemId]).toBe(0);
+      return result.events.find((event) => event.t === 'recruitAttempt')!.chance;
+    };
+    const base = attempt(regular);
+    expect(base).toBeGreaterThan(0);
+    expect(attempt(matched)).toBeCloseTo(base * 1.5);
+    expect(attempt(unmatched)).toBeCloseTo(base);
+  });
+
   it('きずなむすび玉は通常より成功率が高く、1個だけ消費する', async () => {
     const { state } = await setup({ seed: 'kizuna-musubi-dama' });
     state.ally.items['common-musubi-dama'] = 1;

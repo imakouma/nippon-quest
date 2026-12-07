@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/items.schema.json",
+  "id": "common-knowledge-talisman-eigo",
+  "name": "知識[ちしき]のふだ（英語[えいご]）",
+  "kind": "consumable",
+  "use": {
+    "recruit": true
+  },
+  "price": 30,
+  "iconKey": "item.common-knowledge-talisman-eigo",
+  "blurb": "ABCと 本[ほん]の 印[しるし]が ついた ふだ。英語[えいご]が 得意[とくい]な 相手[あいて]には、つかまえやすさが 1.5倍[ばい]。"
+}
