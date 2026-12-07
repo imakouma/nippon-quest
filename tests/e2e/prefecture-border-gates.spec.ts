@@ -556,7 +556,7 @@ test('開発者モードはボス・名所を起動せず進行を変更しな�
     .filter((object) => object.type === 'regionBoss')
     .map((object) => [Math.floor(object.x / map.tilewidth), Math.floor(object.y / map.tileheight)]);
   expect(bossTiles.length).toBeGreaterThan(0);
-  expect(fieldState.visibleBosses).toEqual(bossTiles);
+  expect(fieldState.visibleBosses.sort()).toEqual(bossTiles.sort());
   expect(fieldState.bossMarks).toBe(bossTiles.length);
   await pressInto(page, 'ArrowRight', 'move', eventTriggerTile);
   await expect(page.locator('.nq-cutin')).toBeHidden();
