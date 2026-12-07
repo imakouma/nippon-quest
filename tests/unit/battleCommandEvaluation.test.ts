@@ -337,6 +337,30 @@ describe('HUD と engine の評価共有', () => {
     expect(execution.evaluation.reason).toBe(option?.blockReason);
   });
 
+  it('技一覧の表示用にオトモを一度だけ検索し、各自の残りMPを使う', async () => {
+    const state = await setup();
+    const companion = state.ally.monsters[0]!;
+    const shared = 'sk-tashizan-giri';
+    companion.skills = [shared, 'sk-hinoko'];
+    companion.skillMp = { [shared]: 1, 'sk-hinoko': 2 };
+    state.ally.hero.skillMp = { [shared]: 3 };
+    const find = vi.spyOn(state.ally.monsters, 'find');
+
+    const options = buildSkillOptions({
+      state,
+      deps: D,
+      context: () => context(),
+      queryFor: (skill) => ({ subject: skill.subject, gradeRange: skill.gradeRange }),
+      nameOf: (id) => id,
+      preparingLabel: '',
+    });
+
+    expect(options.filter(({ id }) => id === shared).map(({ mp }) => mp)).toEqual([3, 1]);
+    expect(options.find(({ id }) => id === 'sk-hinoko')?.mp).toBe(2);
+    // 技の列挙で1回、オトモの2技の使用可否で各1回、表示用で1回。
+    expect(find).toHaveBeenCalledTimes(4);
+  });
+
   it('一覧ごとに技補正を一巡だけ行い、一覧表示後に外した技は実行できない', async () => {
     const state = await setup(false);
     const heroSkill = vi.fn((skill) => skill);
