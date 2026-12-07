@@ -53,7 +53,18 @@ describe('宿屋の復習キュー', () => {
       appVersion: 'test',
     });
 
+    const failure = game.learning.attempts[0]!;
+    const history = Array.from({ length: 5_000 }, (_, i) => ({ ...failure, id: String(i) }));
+    history[4_999]!.questionId = 'no-diagnosis-link';
+    const historyReads: number[] = [];
+    game.learning.attempts = new Proxy(history, {
+      get(target, key, receiver) {
+        if (typeof key === 'string' && /^\d+$/.test(key)) historyReads.push(Number(key));
+        return Reflect.get(target, key, receiver);
+      },
+    });
     const queue = buildReviewQueue(game, bank, 2);
+    expect(historyReads).toEqual([4_999, 4_998]);
     expect(queue[0]).toBe('sansu.g1.tashizan.0002');
     expect(queue[1]).toBeTruthy();
     expect(queue[1]).not.toBe(queue[0]);
