@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   canUseMusubiDama,
+  talismanBaseRate,
   musubiDamaChance,
   rollMusubiDama,
   musubiDamaMultiplier,
@@ -32,6 +33,14 @@ describe('むすび玉の仲間化確率', () => {
     expect(thresholds[0]! ** 4).toBeCloseTo(0.5);
     expect(rollMusubiDama(0, { chance: () => true })).toEqual({ success: false, shakes: 0 });
   });
+  it('通常の敵への札の基礎捕獲率だけを15ポイント上げる', () => {
+    expect(talismanBaseRate(0.08)).toBeCloseTo(0.23);
+    expect(talismanBaseRate(0.12)).toBeCloseTo(0.27);
+    expect(talismanBaseRate(0)).toBe(0);
+    expect(talismanBaseRate(0.12, true)).toBe(0.12);
+    expect(talismanBaseRate(0.9)).toBe(1);
+  });
+
   it('HPが低いほど成功率が上がる', () => {
     expect(musubiDamaChance({ ...attempt, hpRatio: 0.1 })).toBeGreaterThan(
       musubiDamaChance({ ...attempt, hpRatio: 0.9 }),
