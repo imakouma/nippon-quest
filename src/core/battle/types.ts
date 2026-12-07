@@ -186,7 +186,7 @@ type BattleActionEvent =
   | { t: 'recruitAttempt'; targetId: string; success: boolean; chance: number; shakes?: number }
   | { t: 'fleeAttempt'; success: boolean; chance: number }
   | { t: 'ko'; side: Side; targetId: string }
-  | { t: 'bossPhase'; phaseIndex: number; line?: string }
+  | { t: 'bossPhase'; phaseIndex: number; element: Element; line?: string }
   /** xp・gold は コンボ ボーナス（bonus 倍）込み */
   | {
       t: 'victory';

@@ -1,4 +1,4 @@
-import { FAINTED_MONSTER_ALPHA } from './monsterAnimation';
+import { FAINTED_MONSTER_ALPHA, useStaticMonsterTexture } from './monsterAnimation';
 import { isMusubiDama } from '../../shared/musubiDama';
 import type Phaser from 'phaser';
 import type { Element, Monster, Skill } from '../../core/content/schemas';
@@ -46,7 +46,7 @@ export interface BattleEventAnimationPort {
     knock(sprite: Sprite, dx: number): Promise<void>;
     tween(config: Phaser.Types.Tweens.TweenBuilderConfig): Promise<void>;
     killTweens(sprite: Sprite): void;
-    monsterTexture(definition: Monster, boss: boolean, suffix: string): string;
+    monsterTexture(definition: Monster, element: Element, suffix: string): string;
   };
   motion: {
     effects(): Motions;
@@ -388,8 +388,11 @@ export class BattleEventAnimator {
         p.camera.flash(420, 229, 72, 77);
         p.camera.shake(420, 0.014);
         await p.sprites.shake(enemy, 14);
-        enemy.setTexture(p.sprites.monsterTexture(p.enemyDefinition(), true, `.p${event.phaseIndex}`));
-        p.hud.patchEnemy({ element: state.enemy.element });
+        useStaticMonsterTexture(
+          enemy,
+          p.sprites.monsterTexture(p.enemyDefinition(), event.element, `.p${event.phaseIndex}`),
+        );
+        p.hud.patchEnemy({ element: event.element });
         await p.sprites.flash(enemy, 0xffffff, 2);
         return;
       }

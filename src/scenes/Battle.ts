@@ -1139,15 +1139,8 @@ export class BattleScene extends Phaser.Scene {
           stopMonsterAnimation(sprite);
           this.tweens.killTweensOf(sprite);
         },
-        monsterTexture: (definition, boss, suffix) =>
-          ensureMonsterTexture(
-            this.textures,
-            definition,
-            this.state.enemy.element,
-            this.enemySize,
-            boss,
-            suffix,
-          ),
+        monsterTexture: (definition, element, suffix) =>
+          ensureMonsterTexture(this.textures, definition, element, this.enemySize, true, suffix),
       },
       motion: {
         effects: () => this.fx,

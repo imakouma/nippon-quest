@@ -92,3 +92,9 @@ export function playMonsterAttack(sprite: BattleImage): void {
 export function stopMonsterAnimation(sprite: BattleImage): void {
   if ('anims' in sprite) (sprite as Phaser.GameObjects.Sprite).anims.stop();
 }
+
+export function useStaticMonsterTexture(sprite: BattleImage, key: string): void {
+  stopMonsterAnimation(sprite);
+  sprite.data?.remove(['monsterIdle', 'monsterAttack']);
+  sprite.setTexture(key);
+}
