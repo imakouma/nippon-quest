@@ -20,7 +20,7 @@ import {
 } from '../../src/core/battle/damage';
 import { createRng } from '../../src/core/rng';
 import { resolveBattleSkillTargets, weakestAlly } from '../../src/core/battle/commandEvaluation';
-import { resolveCompanionAction, resolveHit } from '../../src/core/battle/actionResolver';
+import { resolveCompanionAction, resolveEnemyTurn, resolveHit } from '../../src/core/battle/actionResolver';
 import { resolveBattleRuleset } from '../../src/core/battle/ruleset';
 import type { Skill } from '../../src/core/content/schemas';
 import type { ActionResult, BattleEvent, BattleState, Combatant, Command } from '../../src/core/battle/types';
@@ -1417,6 +1417,22 @@ describe('技の命中と追加効果', () => {
     const finished = act(fragile, { kind: 'skill', skillId: skill.id, result: R(1) }, withSkills([lethal]));
     expect(finished.events.some((event) => event.t === 'buff' && event.side === 'enemy')).toBe(false);
   });
+});
+
+it.each([
+  [0.4, 'attack'],
+  [0.95, 'defend'],
+] as const)('敵が高HPで %s を引いて %s するとき技定義を取得しない', async (roll, command) => {
+  const { state } = await setup();
+  state.enemy.skills = ['sk-tashizan-giri'];
+  const def = { ...D, skills: new Map(D.skills) };
+  const skillGet = vi.spyOn(def.skills, 'get');
+  const rng = createRng('enemy-intent');
+  vi.spyOn(rng, 'next').mockReturnValueOnce(roll);
+  const events: BattleEvent[] = [];
+  resolveEnemyTurn(state, def, rng, events, { actionId: 'turn:1:action:0' });
+  expect(events[0]).toMatchObject({ t: 'act', side: 'enemy', command });
+  expect(skillGet).not.toHaveBeenCalled();
 });
 
 it('ネブタイショウは前衛を攻撃し、予告の次のターンだけ主人公を狙う', async () => {
