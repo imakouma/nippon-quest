@@ -125,6 +125,8 @@ test('A案の詳細を保ち、装備をクリックとドラッグで追加・�
   await storedWeapon.press('Space');
   await expect(bag.locator('.nq-party-info')).toContainText('れんしゅうの ぼう');
   await expect(bag.getByRole('status')).toHaveCount(0);
+  await expect(bag.locator('.nq-bag-grid [data-bag-key="hero"]')).not.toHaveClass(/nq-bag-drop-ok/);
+  await expect(bag.locator('.nq-bag-empty[data-cell-x="0"][data-cell-y="2"]')).toHaveClass(/nq-bag-drop-ok/);
   await storedWeapon.dragTo(bag.locator('.nq-bag-grid [data-bag-key="hero"]'));
   await expect(bag.getByRole('status')).toContainText('そこには おけない');
   await expect(storedWeapon).toBeVisible();
