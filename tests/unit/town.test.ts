@@ -1,3 +1,4 @@
+import { KNOWLEDGE_TALISMAN_IDS, knowledgeTalismanSubject } from '../../src/shared/musubiDama';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import ja from '../../content/i18n/ja.json';
 import { setDictionary } from '../../src/ui/i18n';
@@ -91,10 +92,21 @@ describe('おみせ・やどや・かじや', () => {
           ['common-musubi-dama', 'common-kizuna-musubi-dama', 'common-kiwami-musubi-dama'].includes(
             s.itemId,
           ) ||
-          (MP_DRINK_ITEM_IDS as readonly string[]).includes(s.itemId),
+          (MP_DRINK_ITEM_IDS as readonly string[]).includes(s.itemId) ||
+          knowledgeTalismanSubject(s.itemId) !== undefined,
       ),
     ).toBe(true);
     expect(akita.every((s) => s.price > 0)).toBe(true);
+  });
+
+  it('青森の店では6教科すべての知識のふだを買える', () => {
+    const stock = shopStock(c.areas.get('aomori')!, c.items);
+    for (const itemId of Object.values(KNOWLEDGE_TALISMAN_IDS)) {
+      const entry = stock.find((row) => row.itemId === itemId);
+      expect(entry?.price).toBe(30);
+      expect(buyItem(fresh(), entry!)?.inventory[itemId]).toBe(1);
+      expect(c.items.get(itemId)?.use?.recruit).toBe(true);
+    }
   });
 
   it('自動の品ぞろえは特産品が6個見つかったら残りを読まない', () => {

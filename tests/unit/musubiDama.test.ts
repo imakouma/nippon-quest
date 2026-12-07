@@ -85,3 +85,12 @@ it('きずなむすび玉は通常の1.5倍で、誤答・上限を守る', () =
   expect(musubiDamaChance({ ...attempt, multiplier: 2 })).toBeCloseTo(musubiDamaChance(attempt) * 2);
   expect(musubiDamaChance({ ...attempt, multiplier: 2, baseRate: 1, hpRatio: 0 })).toBe(0.9);
 });
+
+it('知識のふだは敵の得意教科が一致するときだけ1.5倍になる', () => {
+  for (const subject of ['kokugo', 'sansu', 'rika', 'shakai', 'seikatsu', 'eigo'] as const) {
+    const id = `common-knowledge-talisman-${subject}`;
+    expect(musubiDamaMultiplier(id, subject)).toBe(1.5);
+    expect(musubiDamaMultiplier(id, subject === 'eigo' ? 'kokugo' : 'eigo')).toBe(1);
+    expect(musubiDamaMultiplier(id)).toBe(1);
+  }
+});

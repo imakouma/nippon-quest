@@ -1,7 +1,7 @@
 {
   "source": "assets/",
-  "fileCount": 3290,
-  "totalBytes": 226043279,
+  "fileCount": 3299,
+  "totalBytes": 226167876,
   "categories": {
     "audio": { "fileCount": 25, "extensions": ["json", "md", "mp3"], "subdirectories": ["bgm", "se"] },
     "field-objects": {
@@ -57,6 +57,7 @@
         "yamanashi"
       ]
     },
+    "items": { "fileCount": 9, "extensions": ["png"], "subdirectories": [] },
     "palette": { "fileCount": 2, "extensions": ["gpl", "hex"], "subdirectories": [] },
     "questions": {
       "fileCount": 2528,
@@ -192,6 +193,15 @@
     "field-objects/yamaguchi/landmarks.png",
     "field-objects/yamanashi/landmarks.json",
     "field-objects/yamanashi/landmarks.png",
+    "items/common-kiwami-musubi-dama.png",
+    "items/common-kizuna-musubi-dama.png",
+    "items/common-knowledge-talisman-eigo.png",
+    "items/common-knowledge-talisman-kokugo.png",
+    "items/common-knowledge-talisman-rika.png",
+    "items/common-knowledge-talisman-sansu.png",
+    "items/common-knowledge-talisman-seikatsu.png",
+    "items/common-knowledge-talisman-shakai.png",
+    "items/common-musubi-dama.png",
     "palette/nq48.gpl",
     "palette/nq48.hex",
     "questions/eigo/apple.png",
