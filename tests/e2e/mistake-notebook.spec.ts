@@ -168,3 +168,36 @@ test('学年を下げた後も上の学年のまちがいを解き直せる', as
   await expect(page.locator('body')).toHaveAttribute('data-notebook-bank-reads', '0');
   expect(await page.evaluate(() => window.__nq.registry.get('bankGrade'))).toBe(1);
 });
+
+test('まちがいノートは日付不明を含めて日ごとの問題数を表示する', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/');
+  const game = createNewGame({ name: 'ハル', grade: 1 });
+  game.progress.counters['story.prologue'] = 1;
+  game.learning.mistakes = [1, 2, 3, 4].map((n) => `kokugo.g1.bun-no-kimari.000${n}`);
+  game.learning.mistakeDates = {
+    [game.learning.mistakes[0]!]: Date.UTC(2026, 10, 15, 12),
+    [game.learning.mistakes[1]!]: Date.UTC(2026, 10, 15, 12),
+    [game.learning.mistakes[2]!]: Date.UTC(2026, 10, 14, 12),
+  };
+  await seedFirstSaveSlot(page, game);
+  await page.getByRole('menuitem', { name: /つづきから/ }).click();
+  await page.getByRole('button', { name: /スロット 1/ }).click();
+  await openNotebook(page);
+  await page.getByRole('button', { name: /きょうかを.*えらぶ/ }).click();
+  await page.locator('.nqn-subjects button').first().click();
+  const recent = page.locator('aside .nqn-dates button');
+  await expect(recent).toHaveCount(3);
+  await expect(recent.nth(0).locator('small')).toContainText('あと 2');
+  await expect(recent.nth(1).locator('small')).toContainText('あと 1');
+  await expect(recent.nth(2).locator('small')).toContainText('あと 1');
+
+  await page.locator('.nqn-journal aside > button').click();
+  const archive = page.locator('.nqn-journal section .nqn-dates button');
+  await page.getByRole('button', { name: '2026/11', exact: true }).click();
+  await expect(archive).toHaveCount(2);
+  await expect(archive.first().locator('small')).toContainText('あと 2');
+  await page.locator('.nqn-months button').last().click();
+  await expect(archive).toHaveCount(1);
+  await expect(archive.first().locator('small')).toContainText('あと 1');
+});

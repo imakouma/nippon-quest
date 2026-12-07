@@ -171,7 +171,9 @@ export function MistakeNotebook(p: Props) {
   const rows = mistakes
     .filter((entry) => entry.q.subject === subject)
     .map((entry) => ({ ...entry, date: entry.at ? dateKey(entry.at) : '' }));
-  const days = [...new Set(rows.map((r) => r.date))];
+  const countByDay = new Map<string, number>();
+  for (const row of rows) countByDay.set(row.date, (countByDay.get(row.date) ?? 0) + 1);
+  const days = [...countByDay.keys()];
   const months = [...new Set(days.map((d) => d.slice(0, 7)))];
   const current = days.includes(date) ? date : days[0];
   const selectedMonth = months.includes(month) ? month : months[0];
@@ -187,7 +189,7 @@ export function MistakeNotebook(p: Props) {
     >
       <RubyLabel text={showDate(d)} />
       <small>
-        <RubyLabel text={t('field.notebook.remaining', { n: rows.filter((r) => r.date === d).length })} />
+        <RubyLabel text={t('field.notebook.remaining', { n: countByDay.get(d) ?? 0 })} />
       </small>
     </button>
   );
