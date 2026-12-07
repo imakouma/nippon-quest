@@ -255,11 +255,16 @@ test('タイトル・各マップ・通常戦・ボス戦・勝敗で音源を�
   });
   await expectTrack(page, 'victory');
   await expect(page.locator('.nq-result')).toBeVisible({ timeout: 15_000 });
-  await page.evaluate(() => {
-    const audio = window.__musicAudio.find((a) => a.src.endsWith('/victory-theme.mp3'))!;
-    audio.currentTime = audio.duration - 0.15;
-  });
-  await expect.poll(() => page.evaluate(() => window.__musicAudio.every((a) => a.paused))).toBe(true);
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const audio = window.__musicAudio.find((a) => a.src.endsWith('/victory-theme.mp3'));
+          return Boolean(audio?.ended && window.__musicAudio.every((a) => a.paused));
+        }),
+      { timeout: 15_000 },
+    )
+    .toBe(true);
   await page.locator('.nq-result button').first().click();
   await expectTrack(page, 'field');
 
