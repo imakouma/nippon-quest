@@ -336,7 +336,9 @@ async function clickThroughDialogue(page: Page): Promise<string[]> {
     const dialogue = page.locator('.nq-dlg');
     if (!(await dialogue.isVisible())) return lines;
     lines.push(await dialogue.innerText());
-    await dialogue.click({ position: { x: 420, y: 410 } });
+    const text = dialogue.locator('.nq-dlg-text');
+    if (test.info().project.use.hasTouch) await text.tap();
+    else await text.click();
     await page.waitForTimeout(80);
   }
   throw new Error('会話を最後まで進められませんでした');
