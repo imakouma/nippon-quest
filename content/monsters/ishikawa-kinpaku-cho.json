@@ -5,6 +5,7 @@
   "area": "ishikawa",
   "motifId": "kanazawa-kinpaku",
   "element": "hikari",
+  "subjectAffinity": "shakai",
   "weakness": "yami",
   "baseStats": {
     "hp": 21,

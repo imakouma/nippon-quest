@@ -5,6 +5,7 @@
   "area": "iwate",
   "motifId": "tono",
   "element": "mizu",
+  "subjectAffinity": "kokugo",
   "weakness": "hino",
   "baseStats": {
     "hp": 21.6,

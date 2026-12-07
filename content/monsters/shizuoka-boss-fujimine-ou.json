@@ -5,6 +5,7 @@
   "area": "shizuoka",
   "motifId": "fujisan",
   "element": "tsuchi",
+  "subjectAffinity": "rika",
   "weakness": "kaze",
   "baseStats": {
     "hp": 252.6,

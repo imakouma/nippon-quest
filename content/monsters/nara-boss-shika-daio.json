@@ -5,6 +5,7 @@
   "area": "nara",
   "motifId": "nara-shika",
   "element": "hikari",
+  "subjectAffinity": "rika",
   "weakness": "yami",
   "baseStats": {
     "hp": 234.6,

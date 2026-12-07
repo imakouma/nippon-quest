@@ -5,6 +5,7 @@
   "area": "yamanashi",
   "motifId": "houtou",
   "element": "tsuchi",
+  "subjectAffinity": "seikatsu",
   "weakness": "kaze",
   "baseStats": {
     "hp": 263.4,

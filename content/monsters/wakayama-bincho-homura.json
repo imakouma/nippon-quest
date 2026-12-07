@@ -5,6 +5,7 @@
   "area": "wakayama",
   "motifId": "binchotan",
   "element": "hino",
+  "subjectAffinity": "rika",
   "weakness": "mizu",
   "baseStats": {
     "hp": 37.8,

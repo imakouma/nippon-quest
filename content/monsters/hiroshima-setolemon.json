@@ -5,6 +5,7 @@
   "area": "hiroshima",
   "motifId": "setoda-lemon",
   "element": "hikari",
+  "subjectAffinity": "seikatsu",
   "weakness": "yami",
   "baseStats": {
     "hp": 27,

@@ -5,6 +5,7 @@
   "area": "tottori",
   "motifId": "kurayoshi-shirakabe",
   "element": "tsuchi",
+  "subjectAffinity": "shakai",
   "weakness": "mizu",
   "baseStats": {
     "hp": 97.8,

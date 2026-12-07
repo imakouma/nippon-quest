@@ -5,6 +5,7 @@
   "area": "shiga",
   "motifId": "funazushi",
   "element": "mizu",
+  "subjectAffinity": "seikatsu",
   "weakness": "mori",
   "baseStats": {
     "hp": 37.8,

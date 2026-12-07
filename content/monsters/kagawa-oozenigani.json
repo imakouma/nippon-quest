@@ -5,6 +5,7 @@
   "area": "kagawa",
   "motifId": "zenigata",
   "element": "tsuchi",
+  "subjectAffinity": "sansu",
   "weakness": "kaze",
   "baseStats": {
     "hp": 44.4,

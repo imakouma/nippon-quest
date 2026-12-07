@@ -5,6 +5,7 @@
   "area": "yamagata",
   "motifId": "imoni",
   "element": "hino",
+  "subjectAffinity": "seikatsu",
   "weakness": "mizu",
   "baseStats": {
     "hp": 24,

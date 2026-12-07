@@ -5,6 +5,7 @@
   "area": "aomori",
   "motifId": "shirakami",
   "element": "mori",
+  "subjectAffinity": "rika",
   "weakness": "hino",
   "baseStats": {
     "hp": 20.4,

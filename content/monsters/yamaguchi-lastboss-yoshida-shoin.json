@@ -5,6 +5,7 @@
   "area": "yamaguchi",
   "motifId": "hagi",
   "element": "hikari",
+  "subjectAffinity": "shakai",
   "weakness": "yami",
   "baseStats": {
     "hp": 286.8,

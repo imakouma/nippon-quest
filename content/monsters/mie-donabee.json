@@ -5,6 +5,7 @@
   "area": "mie",
   "motifId": "bankoyaki",
   "element": "hino",
+  "subjectAffinity": "shakai",
   "weakness": "mizu",
   "baseStats": {
     "hp": 28.2,

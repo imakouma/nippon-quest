@@ -5,6 +5,7 @@
   "area": "yamaguchi",
   "motifId": "akiyoshidai",
   "element": "tsuchi",
+  "subjectAffinity": "rika",
   "weakness": "kaze",
   "baseStats": {
     "hp": 261,

@@ -5,6 +5,7 @@
   "area": "iwate",
   "motifId": "chusonji",
   "element": "kaze",
+  "subjectAffinity": "shakai",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 201.6,

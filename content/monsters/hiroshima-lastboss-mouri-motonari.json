@@ -5,6 +5,7 @@
   "area": "hiroshima",
   "motifId": "takehara",
   "element": "kaze",
+  "subjectAffinity": "shakai",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 301.8,

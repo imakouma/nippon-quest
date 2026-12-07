@@ -5,6 +5,7 @@
   "area": "shimane",
   "motifId": "iwami-ginzan",
   "element": "tsuchi",
+  "subjectAffinity": "shakai",
   "weakness": "mizu",
   "baseStats": {
     "hp": 102.6,

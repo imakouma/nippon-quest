@@ -5,6 +5,7 @@
   "area": "tokushima",
   "motifId": "awa-odori",
   "element": "mizu",
+  "subjectAffinity": "shakai",
   "weakness": "mori",
   "baseStats": {
     "hp": 314.4,

@@ -5,6 +5,7 @@
   "area": "miyazaki",
   "motifId": "toimisaki",
   "element": "tsuchi",
+  "subjectAffinity": "rika",
   "weakness": "kaze",
   "baseStats": {
     "hp": 35.4,

@@ -5,6 +5,7 @@
   "area": "yamagata",
   "motifId": "shogi-koma",
   "element": "tsuchi",
+  "subjectAffinity": "kokugo",
   "weakness": "kaze",
   "baseStats": {
     "hp": 32.4,

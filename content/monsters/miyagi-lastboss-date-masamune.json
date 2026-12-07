@@ -5,6 +5,7 @@
   "area": "miyagi",
   "motifId": "sendai-jo",
   "element": "yami",
+  "subjectAffinity": "shakai",
   "weakness": "hikari",
   "baseStats": {
     "hp": 216,

@@ -5,6 +5,7 @@
   "area": "shimane",
   "motifId": "matsue-jo",
   "element": "kaze",
+  "subjectAffinity": "shakai",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 36,

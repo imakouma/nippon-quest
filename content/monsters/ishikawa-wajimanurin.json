@@ -5,6 +5,7 @@
   "area": "ishikawa",
   "motifId": "wajimanuri",
   "element": "hino",
+  "subjectAffinity": "shakai",
   "weakness": "mizu",
   "baseStats": {
     "hp": 25.8,

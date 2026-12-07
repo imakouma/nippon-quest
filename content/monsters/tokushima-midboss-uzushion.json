@@ -5,6 +5,7 @@
   "area": "tokushima",
   "motifId": "naruto-uzushio",
   "element": "mizu",
+  "subjectAffinity": "rika",
   "weakness": "mori",
   "baseStats": {
     "hp": 97.2,

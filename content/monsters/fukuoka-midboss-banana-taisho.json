@@ -5,6 +5,7 @@
   "area": "fukuoka",
   "motifId": "mojiko",
   "element": "mori",
+  "subjectAffinity": "eigo",
   "weakness": "hino",
   "baseStats": {
     "hp": 100.8,

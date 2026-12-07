@@ -5,6 +5,7 @@
   "area": "tokyo",
   "motifId": "miharayama",
   "element": "tsuchi",
+  "subjectAffinity": "rika",
   "weakness": "kaze",
   "baseStats": {
     "hp": 174.6,

@@ -5,6 +5,7 @@
   "area": "toyama",
   "motifId": "tateyama",
   "element": "mizu",
+  "subjectAffinity": "rika",
   "weakness": "mori",
   "baseStats": {
     "hp": 242.4,

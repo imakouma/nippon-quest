@@ -5,6 +5,7 @@
   "area": "saga",
   "motifId": "yobuko-ika",
   "element": "mizu",
+  "subjectAffinity": "seikatsu",
   "weakness": "mori",
   "baseStats": {
     "hp": 106.2,

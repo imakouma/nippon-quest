@@ -5,6 +5,7 @@
   "area": "hiroshima",
   "motifId": "taishakukyo",
   "element": "tsuchi",
+  "subjectAffinity": "rika",
   "weakness": "mori",
   "baseStats": {
     "hp": 42,

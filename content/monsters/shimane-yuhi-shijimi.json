@@ -5,6 +5,7 @@
   "area": "shimane",
   "motifId": "shinjiko-shijimi",
   "element": "mizu",
+  "subjectAffinity": "rika",
   "weakness": "mori",
   "baseStats": {
     "hp": 39,

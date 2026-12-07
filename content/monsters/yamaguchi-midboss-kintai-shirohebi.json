@@ -5,6 +5,7 @@
   "area": "yamaguchi",
   "motifId": "kintaikyo",
   "element": "hikari",
+  "subjectAffinity": "sansu",
   "weakness": "yami",
   "baseStats": {
     "hp": 93,

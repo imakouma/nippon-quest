@@ -5,6 +5,7 @@
   "area": "osaka",
   "motifId": "osaka-jo",
   "element": "tsuchi",
+  "subjectAffinity": "shakai",
   "weakness": "kaze",
   "baseStats": {
     "hp": 264,

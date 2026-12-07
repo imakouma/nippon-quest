@@ -5,6 +5,7 @@
   "area": "ishikawa",
   "motifId": "suzu-shio",
   "element": "mizu",
+  "subjectAffinity": "rika",
   "weakness": "mori",
   "baseStats": {
     "hp": 25.2,

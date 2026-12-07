@@ -5,6 +5,7 @@
   "area": "gifu",
   "motifId": "shirakawago",
   "element": "tsuchi",
+  "subjectAffinity": "shakai",
   "weakness": "kaze",
   "baseStats": {
     "hp": 234,

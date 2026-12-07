@@ -5,6 +5,7 @@
   "area": "gunma",
   "motifId": "konnyaku",
   "element": "tsuchi",
+  "subjectAffinity": "seikatsu",
   "weakness": "kaze",
   "baseStats": {
     "hp": 28.2,

@@ -5,6 +5,7 @@
   "area": "nagasaki",
   "motifId": "unzen",
   "element": "mizu",
+  "subjectAffinity": "rika",
   "weakness": "mori",
   "baseStats": {
     "hp": 299.4,

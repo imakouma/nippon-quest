@@ -5,6 +5,7 @@
   "area": "nara",
   "motifId": "miwa-somen",
   "element": "mizu",
+  "subjectAffinity": "seikatsu",
   "weakness": "mori",
   "baseStats": {
     "hp": 34.2,

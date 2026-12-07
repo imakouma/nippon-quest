@@ -5,6 +5,7 @@
   "area": "kagawa",
   "motifId": "ritsurin",
   "element": "mizu",
+  "subjectAffinity": "shakai",
   "weakness": "mori",
   "baseStats": {
     "hp": 97.2,

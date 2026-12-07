@@ -5,6 +5,7 @@
   "area": "kyoto",
   "motifId": "tango-chirimen",
   "element": "kaze",
+  "subjectAffinity": "shakai",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 28.8,

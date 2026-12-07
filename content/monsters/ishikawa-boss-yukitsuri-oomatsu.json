@@ -5,6 +5,7 @@
   "area": "ishikawa",
   "motifId": "kenrokuen",
   "element": "mori",
+  "subjectAffinity": "shakai",
   "weakness": "hino",
   "baseStats": {
     "hp": 213,

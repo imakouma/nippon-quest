@@ -5,6 +5,7 @@
   "area": "tokyo",
   "motifId": "tokyo-tower",
   "element": "kaze",
+  "subjectAffinity": "shakai",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 67.2,

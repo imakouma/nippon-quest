@@ -5,6 +5,7 @@
   "area": "kagoshima",
   "motifId": "kaimondake",
   "element": "tsuchi",
+  "subjectAffinity": "rika",
   "weakness": "kaze",
   "baseStats": {
     "hp": 343.2,

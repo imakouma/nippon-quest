@@ -5,6 +5,7 @@
   "area": "shizuoka",
   "motifId": "jogasaki",
   "element": "mizu",
+  "subjectAffinity": "rika",
   "weakness": "mori",
   "baseStats": {
     "hp": 87.6,

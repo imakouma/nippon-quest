@@ -5,6 +5,7 @@
   "area": "gunma",
   "motifId": "kusatsu-onsen",
   "element": "mizu",
+  "subjectAffinity": "seikatsu",
   "weakness": "mori",
   "baseStats": {
     "hp": 66,

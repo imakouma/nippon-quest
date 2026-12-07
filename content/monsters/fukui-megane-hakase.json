@@ -5,6 +5,7 @@
   "area": "fukui",
   "motifId": "sabae-megane",
   "element": "hikari",
+  "subjectAffinity": "rika",
   "weakness": "yami",
   "baseStats": {
     "hp": 30,

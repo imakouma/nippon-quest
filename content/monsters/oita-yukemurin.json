@@ -5,6 +5,7 @@
   "area": "oita",
   "motifId": "beppu-onsen",
   "element": "hino",
+  "subjectAffinity": "seikatsu",
   "weakness": "mizu",
   "baseStats": {
     "hp": 31.2,

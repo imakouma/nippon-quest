@@ -5,6 +5,7 @@
   "area": "chiba",
   "motifId": "inubosaki",
   "element": "hikari",
+  "subjectAffinity": "shakai",
   "weakness": "yami",
   "baseStats": {
     "hp": 63.6,

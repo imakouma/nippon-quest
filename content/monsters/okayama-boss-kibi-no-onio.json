@@ -5,6 +5,7 @@
   "area": "okayama",
   "motifId": "okayama-hakuto",
   "element": "yami",
+  "subjectAffinity": "seikatsu",
   "weakness": "hikari",
   "baseStats": {
     "hp": 276,

@@ -5,6 +5,7 @@
   "area": "hokkaido",
   "motifId": "ryuhyo",
   "element": "kaze",
+  "subjectAffinity": "rika",
   "weakness": "hino",
   "baseStats": {
     "hp": 372,

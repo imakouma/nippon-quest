@@ -5,6 +5,7 @@
   "area": "tottori",
   "motifId": "nijisseiki-nashi",
   "element": "mori",
+  "subjectAffinity": "seikatsu",
   "weakness": "hino",
   "baseStats": {
     "hp": 40.8,

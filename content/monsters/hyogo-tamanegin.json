@@ -5,6 +5,7 @@
   "area": "hyogo",
   "motifId": "awaji-tamanegi",
   "element": "hikari",
+  "subjectAffinity": "seikatsu",
   "weakness": "yami",
   "baseStats": {
     "hp": 29.4,

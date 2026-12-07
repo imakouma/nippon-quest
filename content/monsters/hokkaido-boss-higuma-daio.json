@@ -5,6 +5,7 @@
   "area": "hokkaido",
   "motifId": "shiretoko",
   "element": "tsuchi",
+  "subjectAffinity": "rika",
   "weakness": "kaze",
   "baseStats": {
     "hp": 198.6,

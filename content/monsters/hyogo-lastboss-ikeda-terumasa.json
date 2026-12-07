@@ -5,6 +5,7 @@
   "area": "hyogo",
   "motifId": "himeji-jo",
   "element": "hikari",
+  "subjectAffinity": "shakai",
   "weakness": "yami",
   "baseStats": {
     "hp": 283.8,

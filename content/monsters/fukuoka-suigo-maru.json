@@ -5,6 +5,7 @@
   "area": "fukuoka",
   "motifId": "yanagawa",
   "element": "mizu",
+  "subjectAffinity": "shakai",
   "weakness": "mori",
   "baseStats": {
     "hp": 46.2,

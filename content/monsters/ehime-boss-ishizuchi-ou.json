@@ -5,6 +5,7 @@
   "area": "ehime",
   "motifId": "ishizuchisan",
   "element": "tsuchi",
+  "subjectAffinity": "rika",
   "weakness": "mizu",
   "baseStats": {
     "hp": 226.2,

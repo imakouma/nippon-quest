@@ -5,6 +5,7 @@
   "area": "osaka",
   "motifId": "kishiwada-danjiri",
   "element": "hino",
+  "subjectAffinity": "shakai",
   "weakness": "mizu",
   "baseStats": {
     "hp": 98.4,

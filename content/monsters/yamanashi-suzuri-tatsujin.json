@@ -5,6 +5,7 @@
   "area": "yamanashi",
   "motifId": "amahata-suzuri",
   "element": "tsuchi",
+  "subjectAffinity": "kokugo",
   "weakness": "kaze",
   "baseStats": {
     "hp": 38.4,

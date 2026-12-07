@@ -5,6 +5,7 @@
   "area": "gifu",
   "motifId": "mino-washi",
   "element": "kaze",
+  "subjectAffinity": "kokugo",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 27,

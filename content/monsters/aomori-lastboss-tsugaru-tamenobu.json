@@ -5,6 +5,7 @@
   "area": "aomori",
   "motifId": "hirosaki-jo",
   "element": "hino",
+  "subjectAffinity": "shakai",
   "weakness": "mizu",
   "baseStats": {
     "hp": 208.8,

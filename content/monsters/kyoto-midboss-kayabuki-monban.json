@@ -5,6 +5,7 @@
   "area": "kyoto",
   "motifId": "miyama-kayabuki",
   "element": "mori",
+  "subjectAffinity": "shakai",
   "weakness": "hino",
   "baseStats": {
     "hp": 93.6,

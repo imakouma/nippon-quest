@@ -5,6 +5,7 @@
   "area": "kagawa",
   "motifId": "sanuki-udon",
   "element": "hino",
+  "subjectAffinity": "seikatsu",
   "weakness": "mizu",
   "baseStats": {
     "hp": 262.2,

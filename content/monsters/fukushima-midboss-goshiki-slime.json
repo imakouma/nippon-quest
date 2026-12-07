@@ -5,6 +5,7 @@
   "area": "fukushima",
   "motifId": "goshikinuma",
   "element": "mizu",
+  "subjectAffinity": "rika",
   "weakness": "hino",
   "baseStats": {
     "hp": 72.6,

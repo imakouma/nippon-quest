@@ -5,6 +5,7 @@
   "area": "oita",
   "motifId": "yabakei",
   "element": "tsuchi",
+  "subjectAffinity": "rika",
   "weakness": "kaze",
   "baseStats": {
     "hp": 106.2,

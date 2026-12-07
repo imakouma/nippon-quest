@@ -5,6 +5,7 @@
   "area": "iwate",
   "motifId": "ryusendo",
   "element": "mizu",
+  "subjectAffinity": "rika",
   "weakness": "mori",
   "baseStats": {
     "hp": 26.4,

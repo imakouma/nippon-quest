@@ -5,6 +5,7 @@
   "area": "mie",
   "motifId": "ago-shinju",
   "element": "hikari",
+  "subjectAffinity": "shakai",
   "weakness": "yami",
   "baseStats": {
     "hp": 27,

@@ -5,6 +5,7 @@
   "area": "kanagawa",
   "motifId": "owakudani",
   "element": "tsuchi",
+  "subjectAffinity": "rika",
   "weakness": "kaze",
   "baseStats": {
     "hp": 67.2,

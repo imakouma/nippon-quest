@@ -5,6 +5,7 @@
   "area": "hokuriku",
   "motifId": "mizukagami",
   "element": "mizu",
+  "subjectAffinity": "kokugo",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 534,

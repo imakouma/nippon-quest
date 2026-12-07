@@ -5,6 +5,7 @@
   "area": "saga",
   "motifId": "aritayaki",
   "element": "hikari",
+  "subjectAffinity": "shakai",
   "weakness": "yami",
   "baseStats": {
     "hp": 44.4,

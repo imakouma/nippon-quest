@@ -5,6 +5,7 @@
   "area": "miyazaki",
   "motifId": "miyazaki-mango",
   "element": "hikari",
+  "subjectAffinity": "seikatsu",
   "weakness": "yami",
   "baseStats": {
     "hp": 31.2,

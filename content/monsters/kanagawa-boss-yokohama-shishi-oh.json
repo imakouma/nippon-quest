@@ -5,6 +5,7 @@
   "area": "kanagawa",
   "motifId": "yokohama-chukagai",
   "element": "hino",
+  "subjectAffinity": "shakai",
   "weakness": "mizu",
   "baseStats": {
     "hp": 181.2,

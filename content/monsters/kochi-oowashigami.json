@@ -5,6 +5,7 @@
   "area": "kochi",
   "motifId": "tosa-washi",
   "element": "kaze",
+  "subjectAffinity": "kokugo",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 39,

@@ -5,6 +5,7 @@
   "area": "hiroshima",
   "motifId": "hiroshima-kaki",
   "element": "mizu",
+  "subjectAffinity": "seikatsu",
   "weakness": "mori",
   "baseStats": {
     "hp": 42.6,

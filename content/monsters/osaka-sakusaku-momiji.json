@@ -5,6 +5,7 @@
   "area": "osaka",
   "motifId": "minoo-no-taki",
   "element": "kaze",
+  "subjectAffinity": "rika",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 24.6,

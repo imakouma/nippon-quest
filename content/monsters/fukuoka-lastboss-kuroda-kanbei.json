@@ -5,6 +5,7 @@
   "area": "fukuoka",
   "motifId": "akizuki",
   "element": "hikari",
+  "subjectAffinity": "shakai",
   "weakness": "yami",
   "baseStats": {
     "hp": 321.6,

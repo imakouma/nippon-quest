@@ -5,6 +5,7 @@
   "area": "shimane",
   "motifId": "warigo-soba",
   "element": "mori",
+  "subjectAffinity": "seikatsu",
   "weakness": "hino",
   "baseStats": {
     "hp": 32.4,

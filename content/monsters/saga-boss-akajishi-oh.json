@@ -5,6 +5,7 @@
   "area": "saga",
   "motifId": "karatsu-kunchi",
   "element": "hino",
+  "subjectAffinity": "shakai",
   "weakness": "mizu",
   "baseStats": {
     "hp": 288,

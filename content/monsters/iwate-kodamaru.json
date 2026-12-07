@@ -5,6 +5,7 @@
   "area": "iwate",
   "motifId": "chusonji",
   "element": "mori",
+  "subjectAffinity": "rika",
   "weakness": "hino",
   "baseStats": {
     "hp": 22.8,

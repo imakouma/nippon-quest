@@ -5,6 +5,7 @@
   "area": "tottori",
   "motifId": "inshu-washi",
   "element": "mizu",
+  "subjectAffinity": "kokugo",
   "weakness": "mori",
   "baseStats": {
     "hp": 296.4,

@@ -5,6 +5,7 @@
   "area": "tokyo",
   "motifId": "takaosan",
   "element": "kaze",
+  "subjectAffinity": "rika",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 20.4,

@@ -5,6 +5,7 @@
   "area": "nagano",
   "motifId": "kamikochi",
   "element": "kaze",
+  "subjectAffinity": "rika",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 211.2,

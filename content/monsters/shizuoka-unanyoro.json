@@ -5,6 +5,7 @@
   "area": "shizuoka",
   "motifId": "hamanako-unagi",
   "element": "mizu",
+  "subjectAffinity": "seikatsu",
   "weakness": "mori",
   "baseStats": {
     "hp": 26.4,

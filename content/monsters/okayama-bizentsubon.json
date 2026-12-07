@@ -5,6 +5,7 @@
   "area": "okayama",
   "motifId": "bizenyaki",
   "element": "hino",
+  "subjectAffinity": "shakai",
   "weakness": "mizu",
   "baseStats": {
     "hp": 28.8,

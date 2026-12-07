@@ -5,6 +5,7 @@
   "area": "saga",
   "motifId": "mutsugoro",
   "element": "mizu",
+  "subjectAffinity": "rika",
   "weakness": "mori",
   "baseStats": {
     "hp": 42.6,

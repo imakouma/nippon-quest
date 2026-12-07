@@ -5,6 +5,7 @@
   "area": "okinawa",
   "motifId": "eisa",
   "element": "kaze",
+  "subjectAffinity": "shakai",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 106.2,

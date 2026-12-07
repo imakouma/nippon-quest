@@ -5,6 +5,7 @@
   "area": "aichi",
   "motifId": "nagoya-jo",
   "element": "mizu",
+  "subjectAffinity": "shakai",
   "weakness": "mori",
   "baseStats": {
     "hp": 243.6,

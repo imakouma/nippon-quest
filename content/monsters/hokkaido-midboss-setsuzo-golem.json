@@ -5,6 +5,7 @@
   "area": "hokkaido",
   "motifId": "yuki-matsuri",
   "element": "mizu",
+  "subjectAffinity": "shakai",
   "weakness": "hino",
   "baseStats": {
     "hp": 73.2,

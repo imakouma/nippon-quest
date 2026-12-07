@@ -5,6 +5,7 @@
   "area": "tottori",
   "motifId": "beni-zuwai",
   "element": "mizu",
+  "subjectAffinity": "rika",
   "weakness": "mori",
   "baseStats": {
     "hp": 39,

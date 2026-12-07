@@ -5,6 +5,7 @@
   "area": "okayama",
   "motifId": "okayama-denim",
   "element": "mizu",
+  "subjectAffinity": "eigo",
   "weakness": "mori",
   "baseStats": {
     "hp": 30,

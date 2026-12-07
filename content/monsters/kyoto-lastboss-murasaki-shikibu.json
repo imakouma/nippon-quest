@@ -5,6 +5,7 @@
   "area": "kyoto",
   "motifId": "ujicha",
   "element": "hikari",
+  "subjectAffinity": "seikatsu",
   "weakness": "yami",
   "baseStats": {
     "hp": 274.2,

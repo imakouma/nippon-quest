@@ -5,6 +5,7 @@
   "area": "mie",
   "motifId": "iseebi",
   "element": "mizu",
+  "subjectAffinity": "seikatsu",
   "weakness": "mori",
   "baseStats": {
     "hp": 258,

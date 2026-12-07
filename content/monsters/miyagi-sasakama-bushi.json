@@ -5,6 +5,7 @@
   "area": "miyagi",
   "motifId": "sasakama",
   "element": "mizu",
+  "subjectAffinity": "seikatsu",
   "weakness": "hino",
   "baseStats": {
     "hp": 27.6,

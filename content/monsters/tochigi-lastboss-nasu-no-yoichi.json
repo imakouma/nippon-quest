@@ -5,6 +5,7 @@
   "area": "tochigi",
   "motifId": "nasu-kogen",
   "element": "kaze",
+  "subjectAffinity": "rika",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 188.4,

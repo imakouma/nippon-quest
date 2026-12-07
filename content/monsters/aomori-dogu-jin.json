@@ -5,6 +5,7 @@
   "area": "aomori",
   "motifId": "sannai-maruyama",
   "element": "tsuchi",
+  "subjectAffinity": "shakai",
   "weakness": "kaze",
   "baseStats": {
     "hp": 31.2,

@@ -5,6 +5,7 @@
   "area": "fukuoka",
   "motifId": "hakata-ramen",
   "element": "hino",
+  "subjectAffinity": "seikatsu",
   "weakness": "mizu",
   "baseStats": {
     "hp": 31.2,

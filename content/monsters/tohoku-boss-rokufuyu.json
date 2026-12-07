@@ -5,6 +5,7 @@
   "area": "tohoku",
   "motifId": "rokufuyu",
   "element": "mizu",
+  "subjectAffinity": "rika",
   "weakness": "hino",
   "baseStats": {
     "hp": 302.4,

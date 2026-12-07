@@ -5,6 +5,7 @@
   "area": "shiga",
   "motifId": "hikone-jo",
   "element": "hino",
+  "subjectAffinity": "shakai",
   "weakness": "mizu",
   "baseStats": {
     "hp": 283.8,

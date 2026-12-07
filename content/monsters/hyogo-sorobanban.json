@@ -5,6 +5,7 @@
   "area": "hyogo",
   "motifId": "banshu-soroban",
   "element": "tsuchi",
+  "subjectAffinity": "sansu",
   "weakness": "kaze",
   "baseStats": {
     "hp": 32.4,

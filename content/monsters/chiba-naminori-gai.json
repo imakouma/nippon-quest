@@ -5,6 +5,7 @@
   "area": "chiba",
   "motifId": "kujukurihama",
   "element": "mizu",
+  "subjectAffinity": "rika",
   "weakness": "mori",
   "baseStats": {
     "hp": 31.2,

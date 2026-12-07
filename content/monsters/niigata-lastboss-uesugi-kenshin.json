@@ -5,6 +5,7 @@
   "area": "niigata",
   "motifId": "takada-yozakura",
   "element": "hikari",
+  "subjectAffinity": "shakai",
   "weakness": "yami",
   "baseStats": {
     "hp": 250.8,

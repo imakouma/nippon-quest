@@ -5,6 +5,7 @@
   "area": "ibaraki",
   "motifId": "tsukubasan",
   "element": "tsuchi",
+  "subjectAffinity": "rika",
   "weakness": "kaze",
   "baseStats": {
     "hp": 201.6,

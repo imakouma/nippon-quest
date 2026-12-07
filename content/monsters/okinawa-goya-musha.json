@@ -5,6 +5,7 @@
   "area": "okinawa",
   "motifId": "goya",
   "element": "mori",
+  "subjectAffinity": "seikatsu",
   "weakness": "hino",
   "baseStats": {
     "hp": 44.4,

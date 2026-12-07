@@ -5,6 +5,7 @@
   "area": "kochi",
   "motifId": "kochi-yuzu",
   "element": "hikari",
+  "subjectAffinity": "seikatsu",
   "weakness": "yami",
   "baseStats": {
     "hp": 42.6,

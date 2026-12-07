@@ -5,6 +5,7 @@
   "area": "tokushima",
   "motifId": "hiwasa-umigame",
   "element": "mizu",
+  "subjectAffinity": "rika",
   "weakness": "mori",
   "baseStats": {
     "hp": 43.8,

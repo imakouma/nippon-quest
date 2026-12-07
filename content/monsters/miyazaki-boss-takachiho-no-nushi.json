@@ -5,6 +5,7 @@
   "area": "miyazaki",
   "motifId": "takachiho",
   "element": "mizu",
+  "subjectAffinity": "rika",
   "weakness": "mori",
   "baseStats": {
     "hp": 283.2,

@@ -5,6 +5,7 @@
   "area": "kinki",
   "motifId": "six-archives",
   "element": "hikari",
+  "subjectAffinity": "kokugo",
   "weakness": "yami",
   "baseStats": {
     "hp": 714,

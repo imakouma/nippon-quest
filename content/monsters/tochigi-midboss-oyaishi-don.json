@@ -5,6 +5,7 @@
   "area": "tochigi",
   "motifId": "oyaishi",
   "element": "tsuchi",
+  "subjectAffinity": "shakai",
   "weakness": "kaze",
   "baseStats": {
     "hp": 67.2,

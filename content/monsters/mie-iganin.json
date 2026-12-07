@@ -5,6 +5,7 @@
   "area": "mie",
   "motifId": "iga-ninja",
   "element": "yami",
+  "subjectAffinity": "shakai",
   "weakness": "hikari",
   "baseStats": {
     "hp": 26.4,

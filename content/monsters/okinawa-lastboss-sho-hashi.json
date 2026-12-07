@@ -5,6 +5,7 @@
   "area": "okinawa",
   "motifId": "shurijo",
   "element": "hikari",
+  "subjectAffinity": "shakai",
   "weakness": "yami",
   "baseStats": {
     "hp": 332.4,

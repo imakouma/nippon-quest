@@ -5,6 +5,7 @@
   "area": "tottori",
   "motifId": "rakkyo",
   "element": "tsuchi",
+  "subjectAffinity": "seikatsu",
   "weakness": "mizu",
   "baseStats": {
     "hp": 38.4,

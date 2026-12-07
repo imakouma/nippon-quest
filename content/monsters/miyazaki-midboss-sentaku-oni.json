@@ -5,6 +5,7 @@
   "area": "miyazaki",
   "motifId": "aoshima",
   "element": "tsuchi",
+  "subjectAffinity": "rika",
   "weakness": "kaze",
   "baseStats": {
     "hp": 104.4,

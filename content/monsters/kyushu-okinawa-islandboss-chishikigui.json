@@ -5,6 +5,7 @@
   "area": "kyushu-okinawa",
   "motifId": "knowledge-vessel",
   "element": "yami",
+  "subjectAffinity": "kokugo",
   "weakness": "hikari",
   "baseStats": {
     "hp": 1056,

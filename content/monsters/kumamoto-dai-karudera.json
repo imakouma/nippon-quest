@@ -5,6 +5,7 @@
   "area": "kumamoto",
   "motifId": "asosan",
   "element": "hino",
+  "subjectAffinity": "rika",
   "weakness": "mizu",
   "baseStats": {
     "hp": 42.6,

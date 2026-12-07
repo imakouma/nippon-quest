@@ -5,6 +5,7 @@
   "area": "okinawa",
   "motifId": "okinawa-pineapple",
   "element": "hikari",
+  "subjectAffinity": "seikatsu",
   "weakness": "yami",
   "baseStats": {
     "hp": 42.6,

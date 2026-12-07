@@ -5,6 +5,7 @@
   "area": "osaka",
   "motifId": "osaka-jo",
   "element": "hikari",
+  "subjectAffinity": "shakai",
   "weakness": "yami",
   "baseStats": {
     "hp": 303.6,

@@ -5,6 +5,7 @@
   "area": "tottori",
   "motifId": "tottori-sakyu",
   "element": "tsuchi",
+  "subjectAffinity": "rika",
   "weakness": "mizu",
   "baseStats": {
     "hp": 255.6,

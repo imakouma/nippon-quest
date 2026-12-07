@@ -5,6 +5,7 @@
   "area": "kanagawa",
   "motifId": "enoshima",
   "element": "kaze",
+  "subjectAffinity": "rika",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 21.6,

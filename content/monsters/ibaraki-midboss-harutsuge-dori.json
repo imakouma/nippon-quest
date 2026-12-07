@@ -5,6 +5,7 @@
   "area": "ibaraki",
   "motifId": "kairakuen",
   "element": "kaze",
+  "subjectAffinity": "shakai",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 68.4,

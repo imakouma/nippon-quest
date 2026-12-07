@@ -5,6 +5,7 @@
   "area": "hyogo",
   "motifId": "akashi-tako",
   "element": "mizu",
+  "subjectAffinity": "rika",
   "weakness": "mori",
   "baseStats": {
     "hp": 29.4,

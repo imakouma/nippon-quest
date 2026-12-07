@@ -5,6 +5,7 @@
   "area": "oita",
   "motifId": "yabakei",
   "element": "hikari",
+  "subjectAffinity": "rika",
   "weakness": "yami",
   "baseStats": {
     "hp": 321.6,

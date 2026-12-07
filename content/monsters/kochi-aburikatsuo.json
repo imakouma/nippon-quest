@@ -5,6 +5,7 @@
   "area": "kochi",
   "motifId": "katsuo-tataki",
   "element": "hino",
+  "subjectAffinity": "seikatsu",
   "weakness": "mizu",
   "baseStats": {
     "hp": 30,

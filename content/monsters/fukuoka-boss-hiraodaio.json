@@ -5,6 +5,7 @@
   "area": "fukuoka",
   "motifId": "hiraodai",
   "element": "tsuchi",
+  "subjectAffinity": "rika",
   "weakness": "kaze",
   "baseStats": {
     "hp": 277.2,

@@ -5,6 +5,7 @@
   "area": "kagawa",
   "motifId": "yashima",
   "element": "hikari",
+  "subjectAffinity": "rika",
   "weakness": "yami",
   "baseStats": {
     "hp": 303.6,

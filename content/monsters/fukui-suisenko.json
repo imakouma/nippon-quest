@@ -5,6 +5,7 @@
   "area": "fukui",
   "motifId": "echizen-suisen",
   "element": "mori",
+  "subjectAffinity": "rika",
   "weakness": "hino",
   "baseStats": {
     "hp": 22.8,

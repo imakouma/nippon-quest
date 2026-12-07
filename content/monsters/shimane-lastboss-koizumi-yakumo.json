@@ -5,6 +5,7 @@
   "area": "shimane",
   "motifId": "matsue-jo",
   "element": "yami",
+  "subjectAffinity": "shakai",
   "weakness": "hikari",
   "baseStats": {
     "hp": 286.8,

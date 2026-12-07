@@ -5,6 +5,7 @@
   "area": "saitama",
   "motifId": "kawagoe",
   "element": "kaze",
+  "subjectAffinity": "shakai",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 63.6,

@@ -5,6 +5,7 @@
   "area": "hokkaido",
   "motifId": "shiretoko",
   "element": "hino",
+  "subjectAffinity": "rika",
   "weakness": "mizu",
   "baseStats": {
     "hp": 28.2,

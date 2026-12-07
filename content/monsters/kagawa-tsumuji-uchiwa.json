@@ -5,6 +5,7 @@
   "area": "kagawa",
   "motifId": "marugame-uchiwa",
   "element": "kaze",
+  "subjectAffinity": "seikatsu",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 37.2,

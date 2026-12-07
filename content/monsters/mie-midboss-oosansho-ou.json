@@ -5,6 +5,7 @@
   "area": "mie",
   "motifId": "akame-48taki",
   "element": "tsuchi",
+  "subjectAffinity": "rika",
   "weakness": "kaze",
   "baseStats": {
     "hp": 93,

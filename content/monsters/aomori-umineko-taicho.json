@@ -5,6 +5,7 @@
   "area": "aomori",
   "motifId": "tsugaru-kaikyo",
   "element": "kaze",
+  "subjectAffinity": "rika",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 25.2,

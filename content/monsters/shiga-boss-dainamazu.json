@@ -5,6 +5,7 @@
   "area": "shiga",
   "motifId": "biwako",
   "element": "mizu",
+  "subjectAffinity": "rika",
   "weakness": "mori",
   "baseStats": {
     "hp": 244.8,

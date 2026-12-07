@@ -5,6 +5,7 @@
   "area": "osaka",
   "motifId": "mizunasu",
   "element": "mizu",
+  "subjectAffinity": "seikatsu",
   "weakness": "mori",
   "baseStats": {
     "hp": 40.8,

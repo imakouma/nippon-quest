@@ -5,6 +5,7 @@
   "area": "okayama",
   "motifId": "okayama-muscat",
   "element": "hikari",
+  "subjectAffinity": "seikatsu",
   "weakness": "yami",
   "baseStats": {
     "hp": 39,

@@ -5,6 +5,7 @@
   "area": "nara",
   "motifId": "nara-zumi",
   "element": "yami",
+  "subjectAffinity": "kokugo",
   "weakness": "hikari",
   "baseStats": {
     "hp": 26.4,

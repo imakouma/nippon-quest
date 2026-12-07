@@ -5,6 +5,7 @@
   "area": "gifu",
   "motifId": "nagaragawa-ukai",
   "element": "mizu",
+  "subjectAffinity": "shakai",
   "weakness": "mori",
   "baseStats": {
     "hp": 271.2,

@@ -5,6 +5,7 @@
   "area": "okinawa",
   "motifId": "shurijo",
   "element": "tsuchi",
+  "subjectAffinity": "shakai",
   "weakness": "kaze",
   "baseStats": {
     "hp": 299.4,

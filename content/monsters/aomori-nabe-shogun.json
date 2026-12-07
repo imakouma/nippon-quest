@@ -5,6 +5,7 @@
   "area": "aomori",
   "motifId": "senbeijiru",
   "element": "hino",
+  "subjectAffinity": "seikatsu",
   "weakness": "mizu",
   "baseStats": {
     "hp": 27.6,

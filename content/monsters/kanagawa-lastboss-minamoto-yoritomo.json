@@ -5,6 +5,7 @@
   "area": "kanagawa",
   "motifId": "enoshima",
   "element": "hikari",
+  "subjectAffinity": "rika",
   "weakness": "yami",
   "baseStats": {
     "hp": 201.6,

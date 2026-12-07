@@ -5,6 +5,7 @@
   "area": "akita",
   "motifId": "kakunodate",
   "element": "mizu",
+  "subjectAffinity": "shakai",
   "weakness": "mori",
   "baseStats": {
     "hp": 216,

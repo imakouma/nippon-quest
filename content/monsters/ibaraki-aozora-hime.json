@@ -5,6 +5,7 @@
   "area": "ibaraki",
   "motifId": "nemophila",
   "element": "kaze",
+  "subjectAffinity": "rika",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 30,

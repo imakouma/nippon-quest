@@ -5,6 +5,7 @@
   "area": "niigata",
   "motifId": "nagaoka-hanabi",
   "element": "hino",
+  "subjectAffinity": "shakai",
   "weakness": "mizu",
   "baseStats": {
     "hp": 79.2,

@@ -5,6 +5,7 @@
   "area": "koshinetsu",
   "motifId": "mountain-survey",
   "element": "kaze",
+  "subjectAffinity": "sansu",
   "weakness": "hikari",
   "baseStats": {
     "hp": 588,

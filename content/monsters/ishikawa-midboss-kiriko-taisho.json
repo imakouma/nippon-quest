@@ -5,6 +5,7 @@
   "area": "ishikawa",
   "motifId": "kiriko-matsuri",
   "element": "hino",
+  "subjectAffinity": "shakai",
   "weakness": "mizu",
   "baseStats": {
     "hp": 82.2,

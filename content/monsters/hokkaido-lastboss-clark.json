@@ -5,6 +5,7 @@
   "area": "hokkaido",
   "motifId": "yuki-matsuri",
   "element": "mori",
+  "subjectAffinity": "eigo",
   "weakness": "hino",
   "baseStats": {
     "hp": 220.8,

@@ -5,6 +5,7 @@
   "area": "toyama",
   "motifId": "inami-chokoku",
   "element": "hino",
+  "subjectAffinity": "shakai",
   "weakness": "mizu",
   "baseStats": {
     "hp": 83.4,

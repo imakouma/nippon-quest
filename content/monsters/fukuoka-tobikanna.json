@@ -5,6 +5,7 @@
   "area": "fukuoka",
   "motifId": "koishiwarayaki",
   "element": "tsuchi",
+  "subjectAffinity": "shakai",
   "weakness": "kaze",
   "baseStats": {
     "hp": 34.2,

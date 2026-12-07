@@ -5,6 +5,7 @@
   "area": "kagoshima",
   "motifId": "kagoshima-cha",
   "element": "mizu",
+  "subjectAffinity": "seikatsu",
   "weakness": "mori",
   "baseStats": {
     "hp": 44.4,

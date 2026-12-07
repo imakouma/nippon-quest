@@ -5,6 +5,7 @@
   "area": "okinawa",
   "motifId": "yanbaru",
   "element": "kaze",
+  "subjectAffinity": "rika",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 43.2,

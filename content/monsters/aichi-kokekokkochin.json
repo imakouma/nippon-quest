@@ -5,6 +5,7 @@
   "area": "aichi",
   "motifId": "tebasaki",
   "element": "kaze",
+  "subjectAffinity": "seikatsu",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 34.2,

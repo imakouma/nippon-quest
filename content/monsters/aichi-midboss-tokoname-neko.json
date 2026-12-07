@@ -5,6 +5,7 @@
   "area": "aichi",
   "motifId": "tokonameyaki",
   "element": "tsuchi",
+  "subjectAffinity": "shakai",
   "weakness": "kaze",
   "baseStats": {
     "hp": 90,

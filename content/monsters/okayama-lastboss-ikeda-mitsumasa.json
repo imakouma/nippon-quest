@@ -5,6 +5,7 @@
   "area": "okayama",
   "motifId": "korakuen",
   "element": "hikari",
+  "subjectAffinity": "shakai",
   "weakness": "yami",
   "baseStats": {
     "hp": 306.6,

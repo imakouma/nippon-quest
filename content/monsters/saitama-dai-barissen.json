@@ -5,6 +5,7 @@
   "area": "saitama",
   "motifId": "soka-senbei",
   "element": "hino",
+  "subjectAffinity": "seikatsu",
   "weakness": "mizu",
   "baseStats": {
     "hp": 33.6,

@@ -5,6 +5,7 @@
   "area": "aichi",
   "motifId": "arimatsu-shibori",
   "element": "mizu",
+  "subjectAffinity": "shakai",
   "weakness": "mori",
   "baseStats": {
     "hp": 34.2,

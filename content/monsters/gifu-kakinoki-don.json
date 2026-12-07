@@ -5,6 +5,7 @@
   "area": "gifu",
   "motifId": "fuyugaki",
   "element": "mori",
+  "subjectAffinity": "seikatsu",
   "weakness": "hino",
   "baseStats": {
     "hp": 37.2,

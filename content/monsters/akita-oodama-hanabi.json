@@ -5,6 +5,7 @@
   "area": "akita",
   "motifId": "omagari-hanabi",
   "element": "kaze",
+  "subjectAffinity": "shakai",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 26.4,

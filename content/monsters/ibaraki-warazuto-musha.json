@@ -5,6 +5,7 @@
   "area": "ibaraki",
   "motifId": "natto",
   "element": "tsuchi",
+  "subjectAffinity": "seikatsu",
   "weakness": "kaze",
   "baseStats": {
     "hp": 34.8,

@@ -5,6 +5,7 @@
   "area": "saga",
   "motifId": "takeo-onsen",
   "element": "hino",
+  "subjectAffinity": "seikatsu",
   "weakness": "mizu",
   "baseStats": {
     "hp": 30.6,

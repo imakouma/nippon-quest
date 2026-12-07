@@ -5,6 +5,7 @@
   "area": "gunma",
   "motifId": "takasaki-daruma",
   "element": "hino",
+  "subjectAffinity": "shakai",
   "weakness": "mizu",
   "baseStats": {
     "hp": 181.2,

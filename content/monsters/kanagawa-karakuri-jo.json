@@ -5,6 +5,7 @@
   "area": "kanagawa",
   "motifId": "yosegi-zaiku",
   "element": "tsuchi",
+  "subjectAffinity": "sansu",
   "weakness": "kaze",
   "baseStats": {
     "hp": 34.8,

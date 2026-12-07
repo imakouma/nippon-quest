@@ -5,6 +5,7 @@
   "area": "kagoshima",
   "motifId": "izumi-tsuru",
   "element": "kaze",
+  "subjectAffinity": "rika",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 27.6,

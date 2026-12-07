@@ -5,6 +5,7 @@
   "area": "nagasaki",
   "motifId": "kujukushima",
   "element": "mizu",
+  "subjectAffinity": "rika",
   "weakness": "mori",
   "baseStats": {
     "hp": 35.4,

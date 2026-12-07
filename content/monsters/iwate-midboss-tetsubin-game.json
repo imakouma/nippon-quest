@@ -5,6 +5,7 @@
   "area": "iwate",
   "motifId": "nanbu-tekki",
   "element": "tsuchi",
+  "subjectAffinity": "shakai",
   "weakness": "mizu",
   "baseStats": {
     "hp": 58.8,

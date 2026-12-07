@@ -5,6 +5,7 @@
   "area": "nagasaki",
   "motifId": "castella",
   "element": "hikari",
+  "subjectAffinity": "eigo",
   "weakness": "yami",
   "baseStats": {
     "hp": 44.4,

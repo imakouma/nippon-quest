@@ -5,6 +5,7 @@
   "area": "nagasaki",
   "motifId": "meganebashi",
   "element": "mori",
+  "subjectAffinity": "sansu",
   "weakness": "hino",
   "baseStats": {
     "hp": 310.2,

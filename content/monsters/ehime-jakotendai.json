@@ -5,6 +5,7 @@
   "area": "ehime",
   "motifId": "jakoten",
   "element": "mizu",
+  "subjectAffinity": "seikatsu",
   "weakness": "mori",
   "baseStats": {
     "hp": 42.6,

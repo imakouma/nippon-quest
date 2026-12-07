@@ -5,6 +5,7 @@
   "area": "nagano",
   "motifId": "matsumoto-jo",
   "element": "yami",
+  "subjectAffinity": "shakai",
   "weakness": "hikari",
   "baseStats": {
     "hp": 91.8,

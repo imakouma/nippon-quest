@@ -5,6 +5,7 @@
   "area": "hyogo",
   "motifId": "himeji-jo",
   "element": "tsuchi",
+  "subjectAffinity": "shakai",
   "weakness": "kaze",
   "baseStats": {
     "hp": 244.8,

@@ -5,6 +5,7 @@
   "area": "nara",
   "motifId": "ishibutai",
   "element": "kaze",
+  "subjectAffinity": "kokugo",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 274.2,

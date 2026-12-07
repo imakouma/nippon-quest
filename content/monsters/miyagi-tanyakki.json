@@ -5,6 +5,7 @@
   "area": "miyagi",
   "motifId": "gyutan",
   "element": "hino",
+  "subjectAffinity": "seikatsu",
   "weakness": "mizu",
   "baseStats": {
     "hp": 21.6,

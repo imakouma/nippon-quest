@@ -5,6 +5,7 @@
   "area": "yamanashi",
   "motifId": "shosenkyo",
   "element": "hikari",
+  "subjectAffinity": "rika",
   "weakness": "yami",
   "baseStats": {
     "hp": 219.6,

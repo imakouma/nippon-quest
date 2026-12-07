@@ -5,6 +5,7 @@
   "area": "nagasaki",
   "motifId": "hasamiyaki",
   "element": "tsuchi",
+  "subjectAffinity": "shakai",
   "weakness": "kaze",
   "baseStats": {
     "hp": 45.6,

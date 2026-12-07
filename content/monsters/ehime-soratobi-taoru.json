@@ -5,6 +5,7 @@
   "area": "ehime",
   "motifId": "imabari-towel",
   "element": "kaze",
+  "subjectAffinity": "seikatsu",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 39,

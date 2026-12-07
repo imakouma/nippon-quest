@@ -5,6 +5,7 @@
   "area": "niigata",
   "motifId": "shinanogawa",
   "element": "mizu",
+  "subjectAffinity": "rika",
   "weakness": "mori",
   "baseStats": {
     "hp": 208.8,

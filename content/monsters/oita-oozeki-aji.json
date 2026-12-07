@@ -5,6 +5,7 @@
   "area": "oita",
   "motifId": "seki-aji",
   "element": "mizu",
+  "subjectAffinity": "rika",
   "weakness": "mori",
   "baseStats": {
     "hp": 40.8,

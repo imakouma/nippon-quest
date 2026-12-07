@@ -5,6 +5,7 @@
   "area": "iwate",
   "motifId": "iwate-san",
   "element": "tsuchi",
+  "subjectAffinity": "rika",
   "weakness": "kaze",
   "baseStats": {
     "hp": 30,

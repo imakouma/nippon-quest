@@ -5,6 +5,7 @@
   "area": "nara",
   "motifId": "takayama-chasen",
   "element": "kaze",
+  "subjectAffinity": "seikatsu",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 26.4,

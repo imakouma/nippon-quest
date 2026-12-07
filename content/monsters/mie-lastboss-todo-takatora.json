@@ -5,6 +5,7 @@
   "area": "mie",
   "motifId": "iga-ninja",
   "element": "kaze",
+  "subjectAffinity": "shakai",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 266.4,

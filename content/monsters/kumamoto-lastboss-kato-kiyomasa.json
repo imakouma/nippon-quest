@@ -5,6 +5,7 @@
   "area": "kumamoto",
   "motifId": "tsujunkyo",
   "element": "mizu",
+  "subjectAffinity": "shakai",
   "weakness": "mori",
   "baseStats": {
     "hp": 332.4,

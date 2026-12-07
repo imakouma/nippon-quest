@@ -5,6 +5,7 @@
   "area": "kanto",
   "motifId": "information-network",
   "element": "yami",
+  "subjectAffinity": "shakai",
   "weakness": "hikari",
   "baseStats": {
     "hp": 456,

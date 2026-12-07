@@ -5,6 +5,7 @@
   "area": "kochi",
   "motifId": "katsurahama",
   "element": "kaze",
+  "subjectAffinity": "rika",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 262.2,

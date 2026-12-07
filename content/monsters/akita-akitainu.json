@@ -5,6 +5,7 @@
   "area": "akita",
   "motifId": "akita-inu",
   "element": "hikari",
+  "subjectAffinity": "rika",
   "weakness": "yami",
   "baseStats": {
     "hp": 22.8,

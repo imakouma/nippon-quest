@@ -5,6 +5,7 @@
   "area": "saitama",
   "motifId": "chichibu-yomatsuri",
   "element": "hino",
+  "subjectAffinity": "shakai",
   "weakness": "mizu",
   "baseStats": {
     "hp": 178.2,

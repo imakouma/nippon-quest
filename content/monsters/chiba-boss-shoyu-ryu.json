@@ -5,6 +5,7 @@
   "area": "chiba",
   "motifId": "noda-shoyu",
   "element": "mizu",
+  "subjectAffinity": "seikatsu",
   "weakness": "mori",
   "baseStats": {
     "hp": 168,

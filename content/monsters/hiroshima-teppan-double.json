@@ -5,6 +5,7 @@
   "area": "hiroshima",
   "motifId": "okonomiyaki",
   "element": "hino",
+  "subjectAffinity": "seikatsu",
   "weakness": "mizu",
   "baseStats": {
     "hp": 39,

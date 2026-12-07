@@ -5,6 +5,7 @@
   "area": "kagoshima",
   "motifId": "sakurajima",
   "element": "hino",
+  "subjectAffinity": "rika",
   "weakness": "mizu",
   "baseStats": {
     "hp": 294,

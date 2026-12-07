@@ -5,6 +5,7 @@
   "area": "shizuoka",
   "motifId": "hamamatsu-tako",
   "element": "kaze",
+  "subjectAffinity": "shakai",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 25.2,

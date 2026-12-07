@@ -5,6 +5,7 @@
   "area": "nagano",
   "motifId": "togakushi-soba",
   "element": "tsuchi",
+  "subjectAffinity": "seikatsu",
   "weakness": "kaze",
   "baseStats": {
     "hp": 38.4,

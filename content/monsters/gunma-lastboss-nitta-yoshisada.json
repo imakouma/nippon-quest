@@ -5,6 +5,7 @@
   "area": "gunma",
   "motifId": "tomioka-seishijo",
   "element": "kaze",
+  "subjectAffinity": "shakai",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 191.4,

@@ -5,6 +5,7 @@
   "area": "miyazaki",
   "motifId": "obi",
   "element": "kaze",
+  "subjectAffinity": "shakai",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 316.2,

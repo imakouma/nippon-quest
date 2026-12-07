@@ -5,6 +5,7 @@
   "area": "ibaraki",
   "motifId": "kasumigaura",
   "element": "mizu",
+  "subjectAffinity": "rika",
   "weakness": "mori",
   "baseStats": {
     "hp": 29.4,

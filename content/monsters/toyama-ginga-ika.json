@@ -5,6 +5,7 @@
   "area": "toyama",
   "motifId": "hotaruika",
   "element": "hikari",
+  "subjectAffinity": "rika",
   "weakness": "yami",
   "baseStats": {
     "hp": 30,

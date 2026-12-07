@@ -5,6 +5,7 @@
   "area": "aomori",
   "motifId": "hirosaki-jo",
   "element": "kaze",
+  "subjectAffinity": "rika",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 24,

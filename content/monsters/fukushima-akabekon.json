@@ -5,6 +5,7 @@
   "area": "fukushima",
   "motifId": "akabeko",
   "element": "tsuchi",
+  "subjectAffinity": "shakai",
   "weakness": "kaze",
   "baseStats": {
     "hp": 26.4,

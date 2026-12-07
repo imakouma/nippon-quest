@@ -5,6 +5,7 @@
   "area": "shimane",
   "motifId": "iwami-kagura",
   "element": "hino",
+  "subjectAffinity": "shakai",
   "weakness": "mizu",
   "baseStats": {
     "hp": 265.8,

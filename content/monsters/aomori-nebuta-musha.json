@@ -5,6 +5,7 @@
   "area": "aomori",
   "motifId": "nebuta",
   "element": "hino",
+  "subjectAffinity": "shakai",
   "weakness": "mizu",
   "baseStats": {
     "hp": 26.4,

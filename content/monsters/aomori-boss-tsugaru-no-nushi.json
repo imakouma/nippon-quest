@@ -5,6 +5,7 @@
   "area": "aomori",
   "motifId": "tsugaru-kaikyo",
   "element": "mizu",
+  "subjectAffinity": "rika",
   "weakness": "mori",
   "baseStats": {
     "hp": 129.6,

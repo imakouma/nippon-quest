@@ -5,6 +5,7 @@
   "area": "wakayama",
   "motifId": "wakayama-jo",
   "element": "mori",
+  "subjectAffinity": "shakai",
   "weakness": "hino",
   "baseStats": {
     "hp": 294,

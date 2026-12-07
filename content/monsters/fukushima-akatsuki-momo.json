@@ -5,6 +5,7 @@
   "area": "fukushima",
   "motifId": "momo",
   "element": "hikari",
+  "subjectAffinity": "seikatsu",
   "weakness": "yami",
   "baseStats": {
     "hp": 30,

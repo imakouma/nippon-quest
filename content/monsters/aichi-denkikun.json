@@ -5,6 +5,7 @@
   "area": "aichi",
   "motifId": "denshogiku",
   "element": "hikari",
+  "subjectAffinity": "rika",
   "weakness": "yami",
   "baseStats": {
     "hp": 26.4,

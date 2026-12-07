@@ -5,6 +5,7 @@
   "area": "gifu",
   "motifId": "gujo-odori",
   "element": "kaze",
+  "subjectAffinity": "shakai",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 82.8,

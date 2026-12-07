@@ -5,6 +5,7 @@
   "area": "ehime",
   "motifId": "shimanami",
   "element": "mizu",
+  "subjectAffinity": "sansu",
   "weakness": "mori",
   "baseStats": {
     "hp": 266.4,

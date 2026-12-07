@@ -5,6 +5,7 @@
   "area": "miyagi",
   "motifId": "sendai-tanabata",
   "element": "kaze",
+  "subjectAffinity": "shakai",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 61.8,

@@ -5,6 +5,7 @@
   "area": "kumamoto",
   "motifId": "amakusa-kurumaebi",
   "element": "mizu",
+  "subjectAffinity": "rika",
   "weakness": "mori",
   "baseStats": {
     "hp": 29.4,

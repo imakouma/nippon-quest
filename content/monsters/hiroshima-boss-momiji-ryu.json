@@ -5,6 +5,7 @@
   "area": "hiroshima",
   "motifId": "sandankyo",
   "element": "mizu",
+  "subjectAffinity": "rika",
   "weakness": "hino",
   "baseStats": {
     "hp": 251.4,

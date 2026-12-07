@@ -5,6 +5,7 @@
   "area": "tokai",
   "motifId": "watershed",
   "element": "mizu",
+  "subjectAffinity": "rika",
   "weakness": "kaze",
   "baseStats": {
     "hp": 648,

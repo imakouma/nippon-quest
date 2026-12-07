@@ -5,6 +5,7 @@
   "area": "kyoto",
   "motifId": "ine-funaya",
   "element": "mizu",
+  "subjectAffinity": "shakai",
   "weakness": "mori",
   "baseStats": {
     "hp": 39,

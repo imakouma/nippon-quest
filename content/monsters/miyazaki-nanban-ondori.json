@@ -5,6 +5,7 @@
   "area": "miyazaki",
   "motifId": "chicken-nanban",
   "element": "kaze",
+  "subjectAffinity": "seikatsu",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 40.8,

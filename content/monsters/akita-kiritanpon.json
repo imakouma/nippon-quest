@@ -5,6 +5,7 @@
   "area": "akita",
   "motifId": "kiritanpo",
   "element": "hino",
+  "subjectAffinity": "seikatsu",
   "weakness": "mizu",
   "baseStats": {
     "hp": 21.6,

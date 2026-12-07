@@ -5,6 +5,7 @@
   "area": "hokkaido",
   "motifId": "ryuhyo",
   "element": "hikari",
+  "subjectAffinity": "rika",
   "weakness": "yami",
   "baseStats": {
     "hp": 27,

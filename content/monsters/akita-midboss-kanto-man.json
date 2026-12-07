@@ -5,6 +5,7 @@
   "area": "akita",
   "motifId": "kanto-matsuri",
   "element": "hikari",
+  "subjectAffinity": "shakai",
   "weakness": "yami",
   "baseStats": {
     "hp": 65.4,

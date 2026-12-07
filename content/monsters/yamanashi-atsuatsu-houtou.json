@@ -5,6 +5,7 @@
   "area": "yamanashi",
   "motifId": "houtou",
   "element": "hino",
+  "subjectAffinity": "seikatsu",
   "weakness": "mizu",
   "baseStats": {
     "hp": 37.2,

@@ -5,6 +5,7 @@
   "area": "kochi",
   "motifId": "murotomisaki",
   "element": "mizu",
+  "subjectAffinity": "rika",
   "weakness": "mori",
   "baseStats": {
     "hp": 231,

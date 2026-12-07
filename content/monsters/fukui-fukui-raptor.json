@@ -5,6 +5,7 @@
   "area": "fukui",
   "motifId": "katsuyama-kyoryu",
   "element": "tsuchi",
+  "subjectAffinity": "rika",
   "weakness": "kaze",
   "baseStats": {
     "hp": 34.2,

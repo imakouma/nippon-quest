@@ -5,6 +5,7 @@
   "area": "shikoku",
   "motifId": "four-scales",
   "element": "tsuchi",
+  "subjectAffinity": "sansu",
   "weakness": "kaze",
   "baseStats": {
     "hp": 822,

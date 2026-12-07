@@ -5,6 +5,7 @@
   "area": "tottori",
   "motifId": "inshu-washi",
   "element": "kaze",
+  "subjectAffinity": "kokugo",
   "weakness": "hino",
   "baseStats": {
     "hp": 36,

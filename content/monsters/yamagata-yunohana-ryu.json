@@ -5,6 +5,7 @@
   "area": "yamagata",
   "motifId": "ginzan-onsen",
   "element": "mizu",
+  "subjectAffinity": "seikatsu",
   "weakness": "mori",
   "baseStats": {
     "hp": 30,

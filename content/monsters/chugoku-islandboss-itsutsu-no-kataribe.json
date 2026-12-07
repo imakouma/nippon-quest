@@ -5,6 +5,7 @@
   "area": "chugoku",
   "motifId": "five-testimonies",
   "element": "kaze",
+  "subjectAffinity": "kokugo",
   "weakness": "hikari",
   "baseStats": {
     "hp": 768,

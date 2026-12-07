@@ -5,6 +5,7 @@
   "area": "oita",
   "motifId": "kabosu",
   "element": "mori",
+  "subjectAffinity": "seikatsu",
   "weakness": "hino",
   "baseStats": {
     "hp": 44.4,

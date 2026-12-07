@@ -5,6 +5,7 @@
   "area": "miyagi",
   "motifId": "izunuma",
   "element": "mizu",
+  "subjectAffinity": "rika",
   "weakness": "mori",
   "baseStats": {
     "hp": 20.4,

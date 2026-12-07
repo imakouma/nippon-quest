@@ -5,6 +5,7 @@
   "area": "nagano",
   "motifId": "matsumoto-jo",
   "element": "hino",
+  "subjectAffinity": "shakai",
   "weakness": "mizu",
   "baseStats": {
     "hp": 255,
