@@ -40,6 +40,13 @@ export function StoryNamePrompt({
       )}
       <form
         class="nq-win nq-story-name-box"
+        onKeyDown={(event) => {
+          if (event.key !== 'z' && event.key !== 'Z') return;
+          const button = event.target;
+          if (!(button instanceof HTMLButtonElement) || button.disabled) return;
+          event.preventDefault();
+          if (!event.repeat) button.click();
+        }}
         onSubmit={(event) => {
           event.preventDefault();
           if (clean) onDecide(clean);

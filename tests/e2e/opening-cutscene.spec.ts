@@ -201,8 +201,19 @@ for (const [device, viewport] of [
 
       await scene.getByRole('button', { name: 'スキップ' }).tap();
       const namePrompt = page.getByRole('dialog', { name: /ものがたり.*(?:名前|なまえ)/ });
-      await namePrompt.getByRole('textbox', { name: 'なまえ' }).fill('ハル');
-      await namePrompt.getByRole('button', { name: 'これで けってい' }).tap();
+      const name = namePrompt.getByRole('textbox', { name: 'なまえ' });
+      const decide = namePrompt.getByRole('button', { name: 'これで けってい' });
+      if (device === 'iPhone 13') {
+        await name.fill('ハル');
+        await decide.tap();
+      } else {
+        await name.press('z');
+        await expect(name).toHaveValue('z');
+        await name.fill('ハル');
+        await page.keyboard.press('Tab');
+        await expect(decide).toBeFocused();
+        await page.keyboard.press('z');
+      }
       await expect(art).toHaveAttribute('src', /\/paper\/19\.webp$/);
       await scene.getByRole('button', { name: 'オート ON' }).tap();
       const begin = scene.getByRole('button', { name: 'ぼうけんを はじめる' });
