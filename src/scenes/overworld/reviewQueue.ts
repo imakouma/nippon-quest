@@ -46,7 +46,7 @@ export function buildReviewQueue(gs: GameState, bank: QuestionBank | undefined, 
       )?.questionId
     : undefined;
   const ordered = [mistakes[0], diagnostic, ...mistakes.slice(1)];
-  const queue = new Set(ordered.filter((id): id is string => Boolean(id && bank.get(id))));
+  const queue = new Set(ordered.filter((id): id is string => Boolean(id)));
   if (queue.size >= 3) return [...queue].slice(0, 3);
 
   for (const { questionId } of dueReviewQuestions(

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { curriculumGraph } from '../../src/core/learning';
 import { createNewGame } from '../../src/core/state/newGame';
 import { innRest } from '../../src/core/progression/town';
@@ -108,6 +108,16 @@ describe('宿屋の復習キュー', () => {
     game.learning.mistakes = ids.slice(0, 2);
     expect(buildReviewQueue(game, bank, 2)).toEqual(ids.slice(0, 2));
     expect(reads).toBeGreaterThan(0);
+  });
+
+  it('候補に加えられる誤答は問題バンクを一度だけ参照する', () => {
+    const game = createNewGame({ name: 'テスト', grade: 1 });
+    const ids = [...knownIds].slice(0, 3);
+    game.learning.mistakes = ['missing', ...ids];
+    const get = vi.fn((id: string) => bank.get(id));
+    const countedBank = { get } as unknown as QuestionBank;
+    expect(buildReviewQueue(game, countedBank, 2)).toEqual(ids);
+    expect(get.mock.calls).toEqual(game.learning.mistakes.map((id) => [id]));
   });
 
   it('問題バンクに無い候補を出さない', () => {
