@@ -107,6 +107,22 @@ for (const tab of ['マナビモノ', 'おたから']) {
 
     const regions = page.locator('.nq-dex-region summary');
     const regionOptions = page.locator('.nq-dex-region-options');
+    const picker = page.locator('details.nq-dex-region');
+    await regions.focus();
+    await page.keyboard.press('Enter');
+    await expect(picker).toHaveAttribute('open', '');
+    await page.keyboard.press('Tab');
+    await expect(regionOptions.getByRole('button').first()).toBeFocused();
+    await expect(picker).toHaveAttribute('open', '');
+    await regionOptions.getByRole('button').last().focus();
+    await page.keyboard.press('Tab');
+    await expect(picker).not.toHaveAttribute('open', '');
+    await expect(page.locator('.nq-menu-back')).toBeFocused();
+    await regions.click();
+    await regionOptions.getByRole('button').first().focus();
+    await page.keyboard.press('Escape');
+    await expect(picker).not.toHaveAttribute('open', '');
+    await expect(regions).toBeFocused();
     await regions.click();
     await regionOptions.getByRole('button', { name: /東北|とうほく/ }).click();
     const grid = page.locator('.nq-dex-numbered');
