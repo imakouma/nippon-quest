@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
+import { questionLinksById } from '../../src/core/learning';
 import { createNewGame } from '../../src/core/state/newGame';
 import { gameStateSchema } from '../../src/core/state/schema';
 import { ParentOverlay } from '../../src/ui/field/ParentOverlay';
@@ -36,6 +37,53 @@ async function unlock(container: HTMLElement): Promise<void> {
 }
 
 describe('保護者設定の更新日時', () => {
+  it('解除前は診断用の履歴を読まず、解除後は最新の診断可能な誤答で止まる', async () => {
+    const game = createNewGame({ name: 'ハル', grade: 3 }, 0);
+    const questionId = questionLinksById.keys().next().value!;
+    const attempt = {
+      id: 'attempt',
+      profileId: 'local',
+      questionId,
+      presentedAt: 1,
+      answeredAt: 2,
+      score: 0,
+      timeMs: 1,
+      attempts: 1,
+      hintsUsed: 0,
+      timedOut: false,
+      reason: 'battle' as const,
+      appVersion: 'test',
+    };
+    const history = Array.from({ length: 5_000 }, (_, index) => ({ ...attempt, id: String(index) }));
+    history[4_999]!.questionId = 'no-diagnosis-link';
+    const reads: number[] = [];
+    game.learning.attempts = new Proxy(history, {
+      get(target, key, receiver) {
+        if (typeof key === 'string' && /^\d+$/.test(key)) reads.push(Number(key));
+        return Reflect.get(target, key, receiver);
+      },
+    });
+    const container = document.createElement('div');
+    document.body.append(container);
+    render(
+      h(ParentOverlay, {
+        game,
+        getGame: () => game,
+        mastery: [],
+        onChange: vi.fn(),
+        onGradeChange: vi.fn(async () => {}),
+        onImport: vi.fn(async () => {}),
+        onClose: vi.fn(),
+      }),
+      container,
+    );
+
+    expect(reads).toEqual([]);
+    await unlock(container);
+    expect(reads).toEqual([4_999, 4_998]);
+    expect(container.querySelector('.nq-parent-diagnosis')?.textContent).toContain(questionId);
+  });
+
   it('古い画面状態への書き込みを防ぐため、最新版の取得方法を必須にする', () => {
     const game = createNewGame({ name: 'ハル', grade: 3 }, 0);
 
