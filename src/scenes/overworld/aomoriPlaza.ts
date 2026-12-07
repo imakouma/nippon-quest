@@ -15,11 +15,7 @@ import {
   prepareAomoriRikuRetry,
   setAomoriRikuResult,
 } from '../../core/progression/aomoriKodamaru';
-import {
-  hasStoryCompanion,
-  STORY_COMPANION_IDS,
-  storyCompanionId,
-} from '../../core/progression/storyCompanion';
+import { STORY_COMPANION_IDS, storyCompanionId } from '../../core/progression/storyCompanion';
 import type { BattleSceneData } from '../battle/contracts';
 import type { AomoriStoryField } from './aomoriChapter';
 import { aomoriPlazaChallengeArt, aomoriPlazaPartnerArt, aomoriPlazaReunionArt } from './aomoriPlazaArt';
@@ -35,7 +31,7 @@ interface PlazaField extends AomoriStoryField {
 export async function aomoriPlaza(field: PlazaField): Promise<void> {
   const game = field.gs();
   if (!game || !aomoriPlazaPending(game)) return;
-  if (!hasStoryCompanion(game)) {
+  if (!storyCompanionId(game)) {
     await field.talk(
       [
         { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.meetAtPlaza') },
@@ -53,12 +49,18 @@ export async function aomoriPlaza(field: PlazaField): Promise<void> {
       ].map((line) => ({ ...line, illustration: aomoriPlazaReunionArt })),
     );
     await field.chooseCompanion();
-    const chosen = field.gs() ?? game;
+  }
+  const chosen = field.gs() ?? game;
+  if (!chosen.progress.counters['story.aomori.riku']) {
     const heroPartner = storyCompanionId(chosen);
     const rikuPartner = aomoriRival(chosen);
     const shioriPartner = STORY_COMPANION_IDS.find((id) => id !== heroPartner && id !== rikuPartner);
     if (!heroPartner || !rikuPartner || !shioriPartner) return;
     await field.talk([
+      {
+        text: t('field.aomoriRoute.joined', { name: field.companionName(heroPartner) }),
+        illustration: aomoriPlazaPartnerArt(heroPartner),
+      },
       {
         text: t('field.aomoriRoute.otherChoices', {
           shiori: field.companionName(shioriPartner),
@@ -97,15 +99,6 @@ export async function aomoriPlaza(field: PlazaField): Promise<void> {
 export async function finishAomoriRival(field: PlazaField, won: boolean): Promise<void> {
   const game = field.gs();
   if (!game || !aomoriPlazaPending(game)) return;
-  const firstLoss = !game.progress.counters['story.aomori.riku'];
-  const recommendation =
-    aomoriRival(game) === 'iwate-kagurabi'
-      ? t('field.aomoriRoute.waterMath')
-      : aomoriRival(game) === 'iwate-kodamaru'
-        ? t('field.aomoriRoute.fireJapanese')
-        : t('field.aomoriRoute.woodLife');
-  field.setGame(won ? setAomoriRikuResult(game, true) : prepareAomoriRikuRetry(game));
-  field.refresh();
   if (won) {
     await field.talk(
       illustratedAomoriLines(aomoriBranchIllustration(26, game), [
@@ -114,8 +107,22 @@ export async function finishAomoriRival(field: PlazaField, won: boolean): Promis
         { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.kanaeAfterRiku') },
       ]),
     );
+    const current = field.gs();
+    if (current && aomoriPlazaPending(current)) {
+      field.setGame(setAomoriRikuResult(current, true));
+      field.refresh();
+    }
     return;
   }
+  const firstLoss = !game.progress.counters['story.aomori.riku'];
+  const recommendation =
+    aomoriRival(game) === 'iwate-kagurabi'
+      ? t('field.aomoriRoute.waterMath')
+      : aomoriRival(game) === 'iwate-kodamaru'
+        ? t('field.aomoriRoute.fireJapanese')
+        : t('field.aomoriRoute.woodLife');
+  field.setGame(prepareAomoriRikuRetry(game));
+  field.refresh();
   const partner = storyCompanionId(game);
   const praise =
     partner &&
@@ -161,12 +168,6 @@ export async function applyAomoriMusubiResult(
   const recruit = game.party.owned.filter(({ monsterId }) => monsterId === context.battle.enemyId).at(-1);
   if (!recruit) return;
   const illustration = aomoriBranchIllustration(25, game, recruit.monsterId);
-  field.setGame(
-    markDone(game, {
-      eventId: AOMORI_MUSUBI_LESSON,
-      flag: 'story.aomori.musubi.' + recruit.uid.replace('#', '.'),
-    }),
-  );
   await field.talk(
     illustratedAomoriLines(illustration, [
       { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.meetNewAlly') },
@@ -178,17 +179,24 @@ export async function applyAomoriMusubiResult(
   );
   const name = await field.nickname(recruit.monsterId, illustration);
   const current = field.gs();
-  if (name && current)
-    field.setGame({
-      ...current,
-      updatedAt: Date.now(),
-      party: {
-        ...current.party,
-        owned: current.party.owned.map((monster) =>
-          monster.uid === recruit.uid ? { ...monster, nickname: name } : monster,
-        ),
-      },
-    });
+  if (!current || !aomoriMusubiPending(current)) return;
+  const named = name
+    ? {
+        ...current,
+        party: {
+          ...current.party,
+          owned: current.party.owned.map((monster) =>
+            monster.uid === recruit.uid ? { ...monster, nickname: name } : monster,
+          ),
+        },
+      }
+    : current;
+  field.setGame(
+    markDone(named, {
+      eventId: AOMORI_MUSUBI_LESSON,
+      flag: 'story.aomori.musubi.' + recruit.uid.replace('#', '.'),
+    }),
+  );
   await field.talk(
     illustratedAomoriLines(illustration, [
       { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.afterNickname') },

@@ -107,7 +107,7 @@ function MenuHead({
         <RubyLabel text={title} />
       </span>
       {extra}
-      <button type="button" class="nq-back" onClick={() => backToCommands(store)}>
+      <button type="button" class="nq-back" data-battle-menu-back onClick={() => backToCommands(store)}>
         × {t('ui.back')}
       </button>
     </div>
@@ -339,9 +339,24 @@ export function BattleHud({ store }: { store: HudStore }) {
   useEffect(() => {
     const m = s.message;
     if (!m || !tw.done || m.mode !== 'auto') return;
-    const id = setTimeout(() => store.dispatch({ t: 'advance', messageId: m.id }), AUTO_ADVANCE_MS);
-    return () => clearTimeout(id);
-  }, [tw.done, s.message?.id]);
+    let timer: number | undefined;
+    const syncAutoAdvance = () => {
+      window.clearTimeout(timer);
+      if (document.visibilityState !== 'visible') return;
+      timer = window.setTimeout(() => {
+        const current = store.get().message;
+        if (document.visibilityState === 'visible' && current?.id === m.id && current.mode === 'auto') {
+          store.dispatch({ t: 'advance', messageId: m.id });
+        }
+      }, AUTO_ADVANCE_MS);
+    };
+    document.addEventListener('visibilitychange', syncAutoAdvance);
+    syncAutoAdvance();
+    return () => {
+      document.removeEventListener('visibilitychange', syncAutoAdvance);
+      window.clearTimeout(timer);
+    };
+  }, [store, tw.done, s.message?.id, s.message?.mode]);
 
   useBattleHudInput(store, advance);
 
@@ -371,7 +386,7 @@ export function BattleHud({ store }: { store: HudStore }) {
             <span class="nq-box-star" aria-hidden="true">
               ＊
             </span>
-            <TypedText text={s.message.text} n={tw.n} />
+            <TypedText segments={tw.segments} n={tw.n} />
           </p>
           {tw.done && waits(s.message) && (
             <span class="nq-box-next" aria-label={t('battle.tapToAdvance')}>

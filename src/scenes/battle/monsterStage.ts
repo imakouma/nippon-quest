@@ -6,6 +6,7 @@ import { monsterDisplaySize } from '../../rendering/menuArt';
 import { visiblePixelBounds, type PixelBounds } from '../../rendering/monsterImageScale';
 import { designedMonsterArt } from '../../rendering/monsters';
 import type { BattleLayout } from './layout';
+import { createMonsterSprite } from './monsterAnimation';
 
 /** 地方ボス 56 / 中ボス 40 / 県ボス 48 / 通常 32。 */
 export function monsterStageSize(def: Monster, content: ContentIndex, isBoss: boolean): number {
@@ -92,4 +93,20 @@ export function ensureMonsterTexture(
       designedMonsterArt(def.id, suffix) ?? monsterArt(`${def.id}${suffix}`, { element, size, boss }),
     );
   return key;
+}
+
+export function createStageEnemy(
+  scene: Phaser.Scene,
+  def: Monster,
+  { element, phaseIndex }: { element: Element; phaseIndex: number },
+  size: number,
+  isBoss: boolean,
+  x: number,
+  y: number,
+): Phaser.GameObjects.Image {
+  const phaseSuffix = phaseIndex < 0 ? '' : `.p${phaseIndex}`;
+  const key = ensureMonsterTexture(scene.textures, def, element, size, isBoss, phaseSuffix);
+  // The original animation sheet would override the saved phase texture.
+  const sprite = phaseSuffix ? scene.add.image(x, y, key) : createMonsterSprite(scene, def.id, x, y, key);
+  return sprite.setDepth(10);
 }

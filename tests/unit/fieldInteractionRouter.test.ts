@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   resolveFieldInteraction,
   type FieldInteractionCandidate,
   type FieldInteractionInput,
 } from '../../src/scenes/overworld/fieldInteractionRouter';
+
+import { collectOverworldFieldInteractionCandidates } from '../../src/scenes/overworld/overworldFieldInteraction';
 
 const position = (x: number, y: number) => ({ x, y });
 
@@ -20,6 +22,48 @@ function input(
     ...patch,
   };
 }
+
+it('到着では周囲を照会せず、調べるときは周囲7マスにある対象を探す', () => {
+  const npc = vi.fn((tile: number) => tile === 43);
+  const chest = vi.fn(() => false);
+  const sign = vi.fn(() => false);
+  const source = {
+    width: 10,
+    canWarp: false,
+    transitions: new Map(),
+    isLocked: () => false,
+    warpTile: null,
+    triggers: new Map([[54, { id: 'step-event', auto: () => true }]]),
+    insideTrigger: null,
+    midBossTile: null,
+    regionBosses: new Set<number>(),
+    areaBossTile: null,
+    lastBossTile: null,
+    npcs: { has: npc },
+    chests: { has: chest },
+    signs: { has: sign },
+  };
+
+  const arrive = collectOverworldFieldInteractionCandidates(source, 'arrive', position(4, 5), position(4, 4));
+  expect(arrive.candidates.map(({ kind }) => kind)).toEqual(['field-event', 'battle']);
+  expect(npc.mock.calls).toEqual([[34], [44]]);
+  expect(chest).toHaveBeenCalledTimes(2);
+  expect(sign).toHaveBeenCalledTimes(2);
+  npc.mockClear();
+  chest.mockClear();
+  sign.mockClear();
+
+  const interact = collectOverworldFieldInteractionCandidates(
+    source,
+    'interact',
+    position(4, 5),
+    position(4, 4),
+  );
+  expect(interact.candidates).toContainEqual(expect.objectContaining({ kind: 'npc', id: '43' }));
+  expect(npc).toHaveBeenCalledTimes(9);
+  expect(chest).toHaveBeenCalledTimes(9);
+  expect(sign).toHaveBeenCalledTimes(9);
+});
 
 describe('resolveFieldInteraction', () => {
   it('正面のbattleをNPC・看板・足元背景より優先して一件だけ返す', () => {

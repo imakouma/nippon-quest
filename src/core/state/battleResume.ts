@@ -372,11 +372,7 @@ export const emptyBattleResumeState = (): BattleResumeState => ({
 });
 
 function normalizedBattleState(state: BattleState): BattleState {
-  return battleStateResumeSchema.parse({
-    ...structuredClone(state),
-    rngState: state.rngState ?? null,
-    log: [],
-  });
+  return { ...state, rngState: state.rngState ?? null, log: [] };
 }
 
 function normalizedQuestionRngState(state: unknown): JsonValue {

@@ -327,10 +327,11 @@
     };
     view.onpointerdown = (e) => {
       const r = view.getBoundingClientRect();
-      pointers.set(e.pointerId, { x: e.clientX - r.left, y: e.clientY - r.top });
+      const point = { x: e.clientX - r.left, y: e.clientY - r.top };
+      pointers.set(e.pointerId, point);
       if (pointers.size === 1) {
         skip = false;
-        drag = { x: e.clientX, y: e.clientY, sx: view.scrollLeft, sy: view.scrollTop };
+        drag = { ...point, sx: view.scrollLeft, sy: view.scrollTop };
       } else if (pointers.size === 2) {
         const [a, b] = pointers.values();
         pinch = {
@@ -347,13 +348,14 @@
     view.onpointermove = (e) => {
       if (!pointers.has(e.pointerId)) return;
       const r = view.getBoundingClientRect();
-      pointers.set(e.pointerId, { x: e.clientX - r.left, y: e.clientY - r.top });
+      const point = { x: e.clientX - r.left, y: e.clientY - r.top };
+      pointers.set(e.pointerId, point);
       if (pinch && pointers.size === 2) {
         const [a, b] = pointers.values();
         anchorZoom((pinch.z * dist(a, b)) / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2, pinch.ax, pinch.ay);
       } else if (drag) {
-        let dx = e.clientX - drag.x,
-          dy = e.clientY - drag.y;
+        const dx = point.x - drag.x,
+          dy = point.y - drag.y;
         if (Math.abs(dx) + Math.abs(dy) > 6) skip = true;
         if (skip) {
           centered = null;
@@ -364,9 +366,10 @@
       }
     };
     function end(e) {
-      pointers.delete(e.pointerId);
+      if (!pointers.delete(e.pointerId)) return;
       pinch = null;
-      drag = null;
+      const remaining = pointers.size === 1 ? pointers.values().next().value : null;
+      drag = remaining ? { ...remaining, sx: view.scrollLeft, sy: view.scrollTop } : null;
     }
     view.onpointerup = view.onpointercancel = end;
     view.onpointerleave = (e) => {

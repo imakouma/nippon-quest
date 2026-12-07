@@ -86,6 +86,20 @@ describe('resolveMapEntry', () => {
     ).toEqual({ x: 3, y: 1, facing: 'up', source: 'saved-position' });
   });
 
+  it('falls back when a saved position overlaps a walkable transition', () => {
+    const base = map();
+    const mapWithDoor = map({
+      objects: [...base.objects, { name: 'to-town', type: 'transition', x: 32, y: 16, width: 32 }],
+    });
+    expect(
+      resolveMapEntry({
+        request: request(),
+        map: mapWithDoor,
+        saved: { mapKey: 'test-map', x: 3, y: 1 },
+      }),
+    ).toMatchObject({ x: 0, y: 0, source: 'default-spawn' });
+  });
+
   it('uses the default spawn when no explicit or saved entry is valid', () => {
     expect(
       resolveMapEntry({

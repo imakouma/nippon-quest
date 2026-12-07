@@ -243,6 +243,8 @@ test('メニューと保護者画面はモーダルとしてフォーカスを�
         .evaluate((node) => getComputedStyle(node).fontSize),
     ),
   ).toBeGreaterThanOrEqual(16);
+  await parent.getByRole('button', { name: 'JSONをひょうじ' }).click({ timeout: 5_000 });
+  await expect(parent.getByRole('textbox', { name: /JSON/ })).toHaveValue(/"playSecondsByDate":/);
   for (const button of await parent.locator('.nq-parent-actions button').all()) {
     const buttonBox = await button.boundingBox();
     expect(buttonBox).not.toBeNull();

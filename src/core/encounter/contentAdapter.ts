@@ -58,15 +58,16 @@ export function selectEncounterTable(
   region: string | null,
 ): EncounterTable | null {
   if (region && zone === 'field') {
-    const regional = area.encounters.filter((encounter) => encounter.region === region);
-    if (regional.length)
-      return (
-        (ground && ground !== 'grass'
-          ? regional.find((encounter) => encounter.zone === ground)
-          : undefined) ??
-        regional.find((encounter) => encounter.zone === 'field') ??
-        null
-      );
+    const terrainZone = ground && ground !== 'grass' ? ground : 'field';
+    let hasRegionalTable = false;
+    let regionalField: EncounterTable | undefined;
+    for (const encounter of area.encounters) {
+      if (encounter.region !== region) continue;
+      if (encounter.zone === terrainZone) return encounter;
+      hasRegionalTable = true;
+      if (encounter.zone === 'field') regionalField ??= encounter;
+    }
+    if (hasRegionalTable) return regionalField ?? null;
   }
   const selectedZone = zoneForGround(area, zone, ground);
   return area.encounters.find((encounter) => !encounter.region && encounter.zone === selectedZone) ?? null;
@@ -108,6 +109,8 @@ export function decideContentEncounterStep(
   rng: Rng,
   suppressed = false,
 ): EncounterPolicyResult<EncounterSelection> {
-  const input = adaptEncounterStep(context);
-  return decideEncounterStep(state, suppressed ? { ...input, eligible: false } : input, rng);
+  const input = suppressed
+    ? { eligible: false, stepsPerCheck: 1, rate: 0, candidates: [] }
+    : adaptEncounterStep(context);
+  return decideEncounterStep(state, input, rng);
 }

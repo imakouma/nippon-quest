@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { DialogueLine } from '../dialogue';
 import { t } from '../i18n';
 import { RubyLabel } from '../RubyLabel';
@@ -36,6 +36,7 @@ export function CutsceneOverlay({
   const [auto, setAuto] = useState(true);
   const [failedIllustration, setFailedIllustration] = useState<string>();
   const cutsceneRef = useRef<HTMLElement>(null);
+  const beginRef = useRef<HTMLButtonElement>(null);
   const doneRef = useRef(false);
   const line = lines[Math.min(index, lines.length - 1)];
   const lineText = line?.text ?? '';
@@ -57,11 +58,11 @@ export function CutsceneOverlay({
       return;
     }
     if (isLast) finish();
-    else setIndex((value) => value + 1);
+    else setIndex(index + 1);
   };
 
-  const live = useRef({ advance, finish });
-  live.current = { advance, finish };
+  const live = useRef({ advance, finish, index, auto });
+  live.current = { advance, finish, index, auto };
 
   useEffect(() => {
     if (!auto || !tw.done || showBegin) return;
@@ -70,7 +71,10 @@ export function CutsceneOverlay({
       window.clearTimeout(timer);
       if (document.visibilityState === 'visible') {
         timer = window.setTimeout(() => {
-          if (document.visibilityState === 'visible') live.current.advance();
+          const current = live.current;
+          if (document.visibilityState === 'visible' && current.auto && current.index === index) {
+            current.advance();
+          }
         }, cutsceneAutoWaitMs(lineText));
       }
     };
@@ -94,7 +98,9 @@ export function CutsceneOverlay({
         event.target instanceof HTMLElement && event.target.closest('button, input, select, textarea');
       if (isNativeControl && isNativeConfirm) return;
       if (isConfirm) {
-        live.current.advance();
+        const button = event.target instanceof Element ? event.target.closest('button') : null;
+        if (button && cutsceneRef.current?.contains(button)) button.click();
+        else live.current.advance();
         event.preventDefault();
       }
       if (event.key === 'Escape') {
@@ -107,6 +113,11 @@ export function CutsceneOverlay({
   }, []);
 
   useModalFocus(cutsceneRef, ':scope');
+  useLayoutEffect(() => {
+    if (!showBegin) return;
+    const active = document.activeElement;
+    if (active === cutsceneRef.current || active === document.body) beginRef.current?.focus();
+  }, [showBegin]);
 
   if (!line) return null;
   const phase = Math.min(5, Math.floor((index / Math.max(1, lines.length - 1)) * 6));
@@ -189,10 +200,10 @@ export function CutsceneOverlay({
           </div>
         )}
         <p aria-live={tw.done ? 'polite' : 'off'}>
-          <TypedText text={line.text} n={tw.n} />
+          <TypedText segments={tw.segments} n={tw.n} />
         </p>
         {showBegin ? (
-          <button class="nq-cutscene-begin" type="button" onClick={finish}>
+          <button ref={beginRef} class="nq-cutscene-begin" type="button" onClick={finish}>
             {completionLabel}
           </button>
         ) : (

@@ -4,7 +4,7 @@ import { TRIAL_CORE_ID } from './eventReward';
 import { LEARNING_FRAGMENT_ID } from './learningRewards';
 import { previewLevelCapUnlock } from './levelCap';
 import { levelForXp } from './battleResult';
-import { syncCappedLevels } from './battleSettlement';
+import { syncHeroCappedLevel } from './battleSettlement';
 
 export const GROWTH_MAGATAMA_ID = 'growth-magatama';
 
@@ -58,8 +58,7 @@ export function unlockLevelCap(
       inventory,
       player: { ...prev.player, levelCap: preview.nextCap },
     };
-    const synced = syncCappedLevels(prev, raised, content).state;
-    const state = { ...synced, party: raised.party };
+    const { state } = syncHeroCappedLevel(prev, raised, content);
     return {
       ok: true,
       state,

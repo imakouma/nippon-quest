@@ -24,6 +24,7 @@ interface GuidanceInput {
   active: boolean | undefined;
   kind: MapKind;
   region: string | null;
+  /** タイル番号をキーにした地域ボス。 */
   bosses: ReadonlyMap<number, { regionId: string; boss: { tile: number } }>;
   gates: ReadonlyMap<number, { tile: number; between: [string, string] }>;
   blocked: ReadonlySet<number>;
@@ -37,6 +38,13 @@ interface GuidanceInput {
   tracked?: { areaId: string; id: string; regionId?: string } | null;
 }
 
+function unlockedTransitionTo(input: GuidanceInput, map: string | undefined): number | undefined {
+  for (const [tile, transition] of input.transitions) {
+    if (transition.map === map && !input.locked(tile)) return tile;
+  }
+  return undefined;
+}
+
 /** 実在する入口と進行状態だけを使い、HUD向けの目的と方向を選ぶ。 */
 export function resolveQuestGuidance(input: GuidanceInput): {
   direction: QuestDirection | 'map' | 'none';
@@ -47,32 +55,6 @@ export function resolveQuestGuidance(input: GuidanceInput): {
   const { game, content, area, kind } = input;
   if (!game || !content || !area || !input.active || !(game.progress.counters['story.prologue'] ?? 0))
     return null;
-  if (area.id === 'aomori' && aomoriStoryActive(game) && !game.progress.areaSigns.includes('aomori')) {
-    const flags = game.progress.eventsDone;
-    const revisitTown =
-      flags.includes(AOMORI_FINAL_BATTLE) ||
-      (regionBossDefeated(game.progress, 'aomori', 'oma') && !flags.includes(AOMORI_FESTIVAL_BATTLE));
-    if (revisitTown && kind === 'town')
-      return { direction: 'none', label: t('field.aomoriRoute.guideSquare') };
-    if (revisitTown && kind === 'dungeon')
-      return { direction: 'none', label: t('field.aomoriRoute.guideReturn') };
-    if (kind === 'field') {
-      const tile = revisitTown
-        ? [...input.transitions].find(([, entry]) => entry.map === 'aomori-town')?.[0]
-        : aomoriPlazaPending(game)
-          ? [...input.gates.values()].find(
-              (gate) => gate.between.includes('hirosaki') && gate.between.includes('sannai'),
-            )?.tile
-          : undefined;
-      if (tile !== undefined) {
-        const target: [number, number] = [tile % input.width, Math.floor(tile / input.width)];
-        const label = revisitTown ? t('field.aomoriRoute.guideReturn') : t('field.aomoriRoute.guidePlaza');
-        const direction = directionToTile(input.player, target);
-        const marker = guidanceMarker(input.player, target);
-        return direction && marker ? { direction, label, marker, target } : { direction: 'none', label };
-      }
-    }
-  }
   const tracked = input.tracked?.areaId === area.id ? input.tracked : null;
   if (tracked) {
     let target: number | undefined;
@@ -84,7 +66,7 @@ export function resolveQuestGuidance(input: GuidanceInput): {
       const x = Number(boss[1]),
         y = Number(boss[2]);
       const wanted = y * input.width + x;
-      const found = [...input.bosses.values()].find((candidate) => candidate.boss.tile === wanted);
+      const found = input.bosses.get(wanted);
       const midBoss = input.midBoss?.tile === wanted;
       const defeated = tracked.regionId
         ? regionBossDefeated(game.progress, area.id, tracked.regionId)
@@ -112,14 +94,11 @@ export function resolveQuestGuidance(input: GuidanceInput): {
         target = wanted;
       }
     } else if (tracked.id === 'area-dungeon' && !game.progress.areaSigns.includes(area.id)) {
-      valid = true;
       needsField = input.kind !== 'dungeon';
       label = t('field.questDirection.dungeon');
-      if (input.kind === 'field')
-        target = [...input.transitions].find(
-          ([index, transition]) => transition.map === area.mapKeys?.dungeon && !input.locked(index),
-        )?.[0];
+      if (input.kind === 'field') target = unlockedTransitionTo(input, area.mapKeys?.dungeon);
       else if (input.kind === 'dungeon') target = input.areaBoss?.tile;
+      valid = input.kind !== 'field' || target !== undefined;
     } else {
       const mission = missionsFor(area, content.monsters, content.items, {
         defeat: (name, n) => t('field.missionDefeat', { name, n }),
@@ -131,16 +110,12 @@ export function resolveQuestGuidance(input: GuidanceInput): {
         label = status === 'ready' ? t('field.journalReport') : mission.title;
         needsField = status === 'ready' && input.kind !== 'town';
         if (status === 'ready' && input.kind === 'field')
-          target = [...input.transitions].find(
-            ([index, transition]) => transition.map === area.mapKeys?.town && !input.locked(index),
-          )?.[0];
+          target = unlockedTransitionTo(input, area.mapKeys?.town);
       }
     }
     if (valid) {
       if (target === undefined && input.kind !== 'field' && needsField) {
-        target = [...input.transitions].find(
-          ([index, transition]) => transition.map === area.mapKeys?.field && !input.locked(index),
-        )?.[0];
+        target = unlockedTransitionTo(input, area.mapKeys?.field);
       }
       if (target !== undefined) {
         const at: [number, number] = [target % input.width, Math.floor(target / input.width)];
@@ -149,6 +124,32 @@ export function resolveQuestGuidance(input: GuidanceInput): {
         if (direction && marker) return { direction, label, marker, target: at };
       }
       return { direction: 'none', label };
+    }
+  }
+  if (area.id === 'aomori' && aomoriStoryActive(game) && !game.progress.areaSigns.includes('aomori')) {
+    const flags = game.progress.eventsDone;
+    const revisitTown =
+      flags.includes(AOMORI_FINAL_BATTLE) ||
+      (regionBossDefeated(game.progress, 'aomori', 'oma') && !flags.includes(AOMORI_FESTIVAL_BATTLE));
+    if (revisitTown && kind === 'town')
+      return { direction: 'none', label: t('field.aomoriRoute.guideSquare') };
+    if (revisitTown && kind === 'dungeon')
+      return { direction: 'none', label: t('field.aomoriRoute.guideReturn') };
+    if (kind === 'field') {
+      const tile = revisitTown
+        ? [...input.transitions].find(([, entry]) => entry.map === 'aomori-town')?.[0]
+        : aomoriPlazaPending(game)
+          ? [...input.gates.values()].find(
+              (gate) => gate.between.includes('hirosaki') && gate.between.includes('sannai'),
+            )?.tile
+          : undefined;
+      if (tile !== undefined) {
+        const target: [number, number] = [tile % input.width, Math.floor(tile / input.width)];
+        const label = revisitTown ? t('field.aomoriRoute.guideReturn') : t('field.aomoriRoute.guidePlaza');
+        const direction = directionToTile(input.player, target);
+        const marker = guidanceMarker(input.player, target);
+        return direction && marker ? { direction, label, marker, target } : { direction: 'none', label };
+      }
     }
   }
   if (content.world.islands.some((island) => canChallengeIslandBoss(content.world, island.id, game.progress)))
@@ -182,9 +183,7 @@ export function resolveQuestGuidance(input: GuidanceInput): {
             ? t('field.aomoriOpening.sannaiFollowGoal')
             : t('field.questDirection.regionBoss');
     } else if (input.bosses.size === 0) {
-      tile = [...input.transitions].find(
-        ([index, transition]) => transition.map === area.mapKeys?.dungeon && !input.locked(index),
-      )?.[0];
+      tile = unlockedTransitionTo(input, area.mapKeys?.dungeon);
       label = t('field.questDirection.dungeon');
     }
   } else if (kind === 'dungeon' && input.areaBoss) {
@@ -205,9 +204,7 @@ export function resolveQuestGuidance(input: GuidanceInput): {
     }
   }
   if (tile === undefined && kind !== 'field') {
-    tile = [...input.transitions].find(
-      ([index, transition]) => transition.map === area.mapKeys?.field && !input.locked(index),
-    )?.[0];
+    tile = unlockedTransitionTo(input, area.mapKeys?.field);
     label = t('field.questDirection.outside');
   }
   if (tile === undefined) return null;

@@ -1,4 +1,5 @@
-import { aomoriPaper } from './aomoriPaper';
+import { aomoriPaper, aomoriTownPaper, hasSeenAomoriTownPaper, recordAomoriTownPaper } from './aomoriPaper';
+import type { AomoriStoryField } from './aomoriChapter';
 import { t } from '../../ui/i18n';
 import type Phaser from 'phaser';
 import type { ContentIndex } from '../../core/content/loader';
@@ -66,6 +67,23 @@ export function aomoriTemporaryDeparture(game: GameState, map: string, region: s
   if (region === 'tsugaru' && aomoriKodamaruPhase(game) === 'following') {
     return { game: setAomoriKodamaruPhase(game, 'departed'), key: 'field.aomoriOpening.kodamaruParts' };
   }
+}
+
+export async function presentAomoriTemporaryDeparture(
+  field: Pick<AomoriStoryField, 'gs' | 'setGame' | 'talk'>,
+  map: string,
+  region: string,
+  signal: AbortSignal,
+): Promise<void> {
+  const game = field.gs();
+  const departure = game && aomoriTemporaryDeparture(game, map, region);
+  if (!game || !departure) return;
+  const showTown = region === 'sannai' && !hasSeenAomoriTownPaper(game);
+  await field.talk([...(showTown ? aomoriTownPaper() : []), { text: t(departure.key) }]);
+  signal.throwIfAborted();
+  const current = field.gs();
+  const completed = current && aomoriTemporaryDeparture(current, map, region);
+  if (completed) field.setGame(showTown ? recordAomoriTownPaper(completed.game) : completed.game);
 }
 
 export function preloadAomoriRescueVisuals(

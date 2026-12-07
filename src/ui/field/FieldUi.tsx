@@ -26,7 +26,7 @@ export interface FieldHudProps {
   /** メニュー（ずかん・どうぐ・そうび）を ひらく */
   menuLabel: string;
   onMenu: () => void;
-  onMove: (direction: VirtualStickDirection | null) => void;
+  onMove: (direction: VirtualStickDirection | null, singleStep?: boolean) => void;
   movementControl?: 'stick' | 'dpad';
   touchLayout?: GameState['settings']['touchLayout'];
   /** Scene が一度だけ解決した、キーボード操作と共通のアクション。 */
@@ -63,6 +63,13 @@ export function FieldHud({
   return (
     <div
       class="nq-fhud"
+      onKeyDown={(event) => {
+        const button = event.target;
+        if (event.key.toLowerCase() !== 'z' || !(button instanceof HTMLButtonElement)) return;
+        if (!button.matches('button[aria-keyshortcuts~="Z"]')) return;
+        event.preventDefault();
+        if (!event.repeat) button.click();
+      }}
       style={
         touchLayout
           ? {
@@ -75,7 +82,7 @@ export function FieldHud({
       }
     >
       {movementControl === 'dpad' ? (
-        <DirectionPad onDirection={onMove} />
+        <DirectionPad onDirection={onMove} onStep={(direction) => onMove(direction, true)} />
       ) : (
         <VirtualStick label={t('field.moveStick')} onDirection={onMove} />
       )}
@@ -92,6 +99,7 @@ export function FieldHud({
             <button
               type="button"
               class="nq-quest-objective"
+              aria-keyshortcuts="Z"
               onClick={() => onJournal(guidance.label)}
               aria-label={displayText(t('field.journalOpenGoal', { goal: guidance.label }))}
             >
@@ -115,7 +123,7 @@ export function FieldHud({
             {dev.label}
           </button>
         )}
-        <button type="button" class="nq-win nq-fhud-btn" aria-keyshortcuts="I" onClick={onMenu}>
+        <button type="button" class="nq-win nq-fhud-btn" aria-keyshortcuts="I Z" onClick={onMenu}>
           <PixelIcon name="role-shop" scale={3} />
           {menuLabel}
         </button>
@@ -190,17 +198,23 @@ export interface LandmarkCutinProps {
 
 /** 名所・特産品・宝箱の中身を見つけたときのカットイン（タップで早送り） */
 export function LandmarkCutin({ title, name, kind, kindLabel, image, icon, onDone }: LandmarkCutinProps) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const [imgOk, setImgOk] = useState(!!image);
   const done = useOnce(onDone);
   const announcement = [title, name, kindLabel].map(displayText).join(' ');
   useEffect(() => {
+    buttonRef.current?.focus({ preventScroll: true });
     const id = setTimeout(done, 2200);
     return () => clearTimeout(id);
   }, []);
   return (
     <button
+      ref={buttonRef}
       type="button"
       class="nq-cutin"
+      onKeyDown={(event) => {
+        if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault();
+      }}
       aria-label={`${announcement} ${t('ui.dismissCutin')}`}
       aria-live="polite"
       aria-atomic="true"

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createBattle } from '../../src/core/battle/engine';
 import { makeMonster } from '../../src/core/battle/factory';
 import { TUTORIAL_BATTLE_RULESET } from '../../src/core/battle/ruleset';
@@ -159,20 +159,37 @@ describe('battle resume snapshot', () => {
   it('永続sequenceを割り当て、表示履歴を除いたcommand境界を保存する', async () => {
     const { game, battle, questionRngState } = await battleFixture();
 
-    const started = beginBattleResume(game, {
-      launch: {
-        enemyId: 'aomori-nebutan',
-        level: 2,
-        zone: 'field',
-        encounterId: 'temporary-field-id',
-        encounterSource: { type: 'random' },
-      },
-      battleState: battle,
-      questionSeed: 'question-seed',
-      questionRngState,
-      perfectBySubject: {},
-    });
+    const rng = { rolls: [17, 23] };
+    battle.rngState = rng;
+    const hp = battle.ally.hero.hp;
+    const clone = vi.spyOn(globalThis, 'structuredClone');
+    const started = (() => {
+      try {
+        const result = beginBattleResume(game, {
+          launch: {
+            enemyId: 'aomori-nebutan',
+            level: 2,
+            zone: 'field',
+            encounterId: 'temporary-field-id',
+            encounterSource: { type: 'random' },
+          },
+          battleState: battle,
+          questionSeed: 'question-seed',
+          questionRngState,
+          perfectBySubject: {},
+        });
+        expect(clone.mock.calls.length).toBe(0);
+        return result;
+      } finally {
+        clone.mockRestore();
+      }
+    })();
+    battle.ally.hero.hp = 0;
+    rng.rolls.push(42);
 
+    expect(battle.log).toEqual([{ t: 'turnStart', turn: 1 }]);
+    expect(started.snapshot.battleState.ally.hero.hp).toBe(hp);
+    expect(started.snapshot.battleState.rngState).toEqual({ rolls: [17, 23] });
     expect(started.snapshot).toMatchObject({
       formatVersion: 1,
       battleId: 'resume-seed.battle.1',
