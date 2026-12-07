@@ -143,8 +143,16 @@ test('手帳の目標と達成済みをスマホ横画面で切り替えられ�
   await track.press('z');
   await expect(track).toHaveAttribute('aria-pressed', 'true');
   await dialog.getByRole('button', { name: /とじる/ }).press('z');
-  await expect(page.locator('.nq-quest-objective')).toContainText('リンゴロン');
-  await page.locator('.nq-quest-objective').tap();
+  const objective = page.locator('.nq-quest-objective');
+  await expect(objective).toContainText('リンゴロン');
+  await expect(objective).toHaveAttribute('aria-keyshortcuts', 'Z');
+  await objective.press('z');
+  await expect(dialog.locator('.nq-journal-goal').filter({ hasText: 'リンゴロン' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await dialog.getByRole('button', { name: /とじる/ }).press('z');
+  await objective.tap();
   await expect(dialog.locator('.nq-journal-goal').filter({ hasText: 'リンゴロン' })).toHaveAttribute(
     'aria-pressed',
     'true',

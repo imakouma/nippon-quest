@@ -99,6 +99,7 @@ export function FieldHud({
             <button
               type="button"
               class="nq-quest-objective"
+              aria-keyshortcuts="Z"
               onClick={() => onJournal(guidance.label)}
               aria-label={displayText(t('field.journalOpenGoal', { goal: guidance.label }))}
             >
