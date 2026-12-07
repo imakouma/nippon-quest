@@ -202,12 +202,13 @@ function equipmentSetLines(gs: GameState, content: ContentIndex, item: Item): st
 }
 
 function equipmentThing(it: Item, key: string, count?: number, setLines: string[] = []): BagThing {
+  const icon = itemIconUrl(it);
   return {
     key,
     kind: 'equip',
     name: it.name,
-    icon: itemIconUrl(it),
-    art: itemIconUrl(it),
+    icon,
+    art: icon,
     cost: 1,
     size: { w: 1, h: 1 },
     inBag: key.startsWith('eq:'),
@@ -240,13 +241,14 @@ export function storedBagThings(
   });
   const tools = rows.flatMap(({ item, count }): BagThing[] => {
     if (isEquip(item)) return [];
+    const icon = itemIconUrl(item);
     return [
       {
         key: `item:${item.id}`,
         kind: 'item',
         name: item.name,
-        icon: itemIconUrl(item),
-        art: itemIconUrl(item),
+        icon,
+        art: icon,
         cost: 0,
         inBag: gs.party.bagItems.includes(item.id),
         count,
