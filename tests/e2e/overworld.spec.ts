@@ -554,6 +554,40 @@ test('にほんちずで移動した後に入力が戻る', async ({ page }) => 
   await expect(atlas.getByRole('heading', { name: '学習ロードマップ' })).toBeVisible();
 });
 
+test('エリアの名前を切り替えると表示時間を最初から数える', async ({ page }) => {
+  test.setTimeout(90_000);
+  await startField(page);
+  const title = page.locator('.nq-atitle');
+  await expect(title).toBeHidden();
+  await page.clock.install();
+  const enter = (region: string) =>
+    page.evaluate((next) => {
+      const field = window.__nq.scene.getScene('Overworld') as unknown as {
+        currentRegion: string | null;
+        regionAt(x: number, y: number): string | null;
+        enterRegion(x: number, y: number): void;
+      };
+      const regionAt = field.regionAt;
+      field.currentRegion = next === 'nebuta' ? 'sannai' : 'nebuta';
+      field.regionAt = () => next;
+      try {
+        field.enterRegion(0, 0);
+      } finally {
+        field.regionAt = regionAt;
+      }
+    }, region);
+
+  await enter('nebuta');
+  await expect(title).toContainText('ねぶた');
+  await page.clock.runFor(2_400);
+  await enter('sannai');
+  await expect(title).toContainText(/三内|さんない/);
+  await page.clock.runFor(300);
+  await expect(title).toContainText(/三内|さんない/);
+  await page.clock.runFor(2_600);
+  await expect(title).toBeHidden();
+});
+
 test('名所はキーとタップを重ねても一度だけ始まり、閉じた後に移動できる', async ({ page }) => {
   test.setTimeout(180_000);
   await startField(page);
