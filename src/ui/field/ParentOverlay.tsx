@@ -437,7 +437,7 @@ export function ParentOverlay({
                 <button
                   type="button"
                   class="nq-opt"
-                  onClick={() => (setJson(exportGameJson(game)), setMessage(t('parent.exportDone')))}
+                  onClick={() => (setJson(exportGameJson(getGame())), setMessage(t('parent.exportDone')))}
                 >
                   <RubyLabel text={t('parent.export')} />
                 </button>
