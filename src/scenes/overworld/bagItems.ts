@@ -192,13 +192,22 @@ export function levelProgressLine(
   return progress.need > 0 ? t('battle.nextLevel', { n: progress.need }) : t('battle.maxLevel');
 }
 
-function equipmentSetLines(gs: GameState, content: ContentIndex, item: Item): string[] {
-  const set = item.setId ? content.sets.get(item.setId) : undefined;
-  if (!set) return [];
-  const { have, total, complete } = equipSetProgress(set, gs.player.equipment);
-  return complete
-    ? [t('field.equipSetDone', { name: set.name }), set.bonus.description]
-    : [t('field.equipSetProgress', { name: set.name, have, total })];
+function equipmentSetLines(gs: GameState, content: ContentIndex): (item: Item) => string[] {
+  const bySetId = new Map<string, string[]>();
+  return (item) => {
+    if (!item.setId) return [];
+    const cached = bySetId.get(item.setId);
+    if (cached) return cached;
+    const set = content.sets.get(item.setId);
+    const lines: string[] = [];
+    if (set) {
+      const { have, total, complete } = equipSetProgress(set, gs.player.equipment);
+      if (complete) lines.push(t('field.equipSetDone', { name: set.name }), set.bonus.description);
+      else lines.push(t('field.equipSetProgress', { name: set.name, have, total }));
+    }
+    bySetId.set(item.setId, lines);
+    return lines;
+  };
 }
 
 function equipmentThing(it: Item, key: string, count?: number, setLines: string[] = []): BagThing {
@@ -221,10 +230,11 @@ function equipmentThing(it: Item, key: string, count?: number, setLines: string[
 }
 
 export function equippedBagThings(gs: GameState, content: ContentIndex): BagThing[] {
+  const setLines = equipmentSetLines(gs, content);
   return EQUIP_SLOTS.flatMap((slot) => {
     const item = content.items.get(gs.player.equipment[slot] ?? '');
     return item && (equipmentUnlocked(gs) || item.id === STARTER_EQUIPMENT_ID)
-      ? [equipmentThing(item, `eq:${slot}`, undefined, equipmentSetLines(gs, content, item))]
+      ? [equipmentThing(item, `eq:${slot}`, undefined, setLines(item))]
       : [];
   });
 }
@@ -234,6 +244,7 @@ export function storedBagThings(
   content: ContentIndex,
   max?: { hp: number; mp: number },
 ): BagThing[] {
+  const setLines = equipmentSetLines(gs, content);
   const rank = (item: Item) => (EQUIP_SLOTS as readonly string[]).indexOf(item.kind);
   const rows = Object.entries(gs.inventory).flatMap(([id, count]): { item: Item; count: number }[] => {
     const item = content.items.get(id);
@@ -272,7 +283,7 @@ export function storedBagThings(
       .filter(({ item }) => isEquip(item))
       .sort((a, b) => rank(a.item) - rank(b.item))
       .map(({ item, count }) => ({
-        ...equipmentThing(item, `inv:${item.id}`, count, equipmentSetLines(gs, content, item)),
+        ...equipmentThing(item, `inv:${item.id}`, count, setLines(item)),
         blockedReason:
           !equipmentUnlocked(gs) && item.id !== STARTER_EQUIPMENT_ID ? t('field.equipLocked') : undefined,
       })),
