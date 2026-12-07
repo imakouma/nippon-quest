@@ -1712,6 +1712,7 @@
     "chest": "たからばこ",
     "chestOpened": "からっぽ",
     "chestOpen": "たからばこを あけた！\n『{item}』を {n}こ てに いれた！",
+    "chestNotReceived": "たからばこを あけた！\n『{item}』は てに はいらなかった。",
     "chestEmpty": "たからばこは からっぽだ。",
     "treasureFound": "たからもの ゲット！",
     "itemKindTool": "どうぐ",

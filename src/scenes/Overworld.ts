@@ -187,7 +187,11 @@ import { storyInterPrefectureLink } from './overworld/interPrefectureSceneFlow';
 import { PhaserInterPrefectureController } from './overworld/phaserInterPrefectureController';
 import { npcModel, shouldNpcWander, shouldPersistNpcState } from './overworld/npcModel';
 import { applyChestReward, chestModel, specialtyChestModel } from './overworld/chestModel';
-import { itemKindPresentation, specialtyRewardLines } from './overworld/treasurePresentation';
+import {
+  regularChestRewardLines,
+  itemKindPresentation,
+  specialtyRewardLines,
+} from './overworld/treasurePresentation';
 import { movementDecision } from './overworld/movementDecision';
 import { locomotionCommandFromDecision } from './overworld/playerLocomotionAdapter';
 import type { PlayerLocomotionController } from './overworld/playerLocomotionController';
@@ -2289,14 +2293,10 @@ export class OverworldScene extends Phaser.Scene {
       throwIfCancelled();
       const current = this.gs();
       if (!current || current.progress.chestsOpened.includes(chest.key)) return;
-      const next = applyChestReward(current, chest, item);
+      const { state: next, received } = applyChestReward(current, chest, item);
       this.setGame(next);
       playSfx('select');
-      // 説明（どうぐの blurb）を先に出してから、アイテムを わたす
-      const lines: DialogueLine[] = [];
-      if (item?.blurb) lines.push({ speaker, text: item.blurb });
-      lines.push({ speaker, text: t('field.chestOpen', { item: name, n: chest.count }) });
-      await this.talk(lines);
+      await this.talk(regularChestRewardLines(speaker, name, received, item?.blurb, t));
     });
   }
 
@@ -2356,7 +2356,7 @@ export class OverworldScene extends Phaser.Scene {
       const gain = content
         ? specialtyTreasureGain(current, chest.itemId, content.areas, content.items)
         : null;
-      const next = applyChestReward(current, chest, item);
+      const { state: next, received } = applyChestReward(current, chest, item);
       this.setGame(next);
       playSfx('chest');
       chest.sprite.setTexture('fld.chest.open');
@@ -2366,7 +2366,7 @@ export class OverworldScene extends Phaser.Scene {
         guide,
         box,
         itemName: chest.itemName,
-        count: chest.count,
+        count: received,
         heal: item?.use?.heal,
         stampCount: this.stampCount(),
         gain,

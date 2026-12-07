@@ -20,6 +20,25 @@ export function itemKindPresentation(
   return { kind: resolvedKind, kindLabel };
 }
 
+export function chestRewardText(item: string, count: number, translate: Translate): string {
+  return count > 0
+    ? translate('field.chestOpen', { item, n: count })
+    : translate('field.chestNotReceived', { item });
+}
+
+export function regularChestRewardLines(
+  speaker: string,
+  item: string,
+  count: number,
+  blurb: string | undefined,
+  translate: Translate,
+): DialogueLine[] {
+  const lines: DialogueLine[] = [];
+  if (blurb) lines.push({ speaker, text: blurb });
+  lines.push({ speaker, text: chestRewardText(item, count, translate) });
+  return lines;
+}
+
 export function specialtyRewardLines(input: {
   guide: DialogueLine;
   box: string;
@@ -34,7 +53,7 @@ export function specialtyRewardLines(input: {
     input.guide,
     {
       speaker: input.box,
-      text: input.translate('field.chestOpen', { item: input.itemName, n: input.count }),
+      text: chestRewardText(input.itemName, input.count, input.translate),
     },
   ];
   if (input.heal) lines.push({ text: input.translate('field.specialtyUse', { n: input.heal }) });

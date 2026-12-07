@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { itemKindPresentation, specialtyRewardLines } from '../../src/scenes/overworld/treasurePresentation';
+import {
+  chestRewardText,
+  itemKindPresentation,
+  specialtyRewardLines,
+} from '../../src/scenes/overworld/treasurePresentation';
 
 const translate = (key: string, values?: Record<string, unknown>) =>
   values ? `${key}:${JSON.stringify(values)}` : key;
@@ -10,6 +14,10 @@ describe('treasurePresentation', () => {
       kind: 'weapon',
       kindLabel: 'field.itemKindEquip:{"slot":"slots.weapon"}',
     });
+  });
+
+  it('受け取れなかったときは獲得の案内を出さない', () => {
+    expect(chestRewardText('りんご', 0, translate)).toBe('field.chestNotReceived:{"item":"りんご"}');
   });
 
   it('特産品の回復量・図鑑数・戦力上昇を順番どおり表示する', () => {
