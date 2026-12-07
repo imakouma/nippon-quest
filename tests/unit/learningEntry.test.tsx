@@ -86,6 +86,29 @@ describe('学習メニュー入口', () => {
     expect(onContinue).toHaveBeenCalledWith('unit-1');
   });
 
+  it('フォーカスした背表紙を選ぶと新しい表紙へフォーカスを移す', () => {
+    const onOpen = vi.fn();
+    act(() =>
+      render(
+        <RoadmapEntry
+          nodes={[node('first', 'sansu'), { ...node('second', 'sansu'), grade: 2 }]}
+          available={new Set(['sansu'])}
+          onOpen={onOpen}
+          onContinue={() => {}}
+        />,
+        document.body,
+      ),
+    );
+    const spine = document.querySelector<HTMLButtonElement>('.nq-learning-stacked-spine')!;
+    spine.focus();
+    act(() => spine.click());
+    const cover = document.querySelector<HTMLButtonElement>('.nq-learning-book-sansu')!;
+    expect(document.activeElement).toBe(cover);
+    expect(onOpen).not.toHaveBeenCalled();
+    act(() => cover.click());
+    expect(onOpen).toHaveBeenCalledExactlyOnceWith('sansu', 1);
+  });
+
   it('学習履歴がなければ「前回のつづき」を表示しない', () => {
     act(() =>
       render(

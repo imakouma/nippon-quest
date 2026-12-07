@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useMemo, useRef, useState } from 'preact/hooks';
 import { isCompletedRoadmapProgress } from '../../core/learning/subjectUnlocks';
 import type { RoadmapNode } from '../../shared/menuModel';
 import { RubyLabel } from '../RubyLabel';
@@ -38,6 +38,7 @@ export function RoadmapEntryTitle() {
 
 export function RoadmapEntry({ nodes, available, onOpen, onContinue }: Props) {
   const [selected, setSelected] = useState<Record<string, number>>({});
+  const pendingCoverFocus = useRef<{ subject: string; grade: number } | null>(null);
   const recent = useMemo(() => {
     let latest: RoadmapNode | undefined;
     let latestTime = -Infinity;
@@ -95,7 +96,12 @@ export function RoadmapEntry({ nodes, available, onOpen, onContinue }: Props) {
                       key={n}
                       class="nq-learning-stacked-spine"
                       aria-label={`${displayText(title)} ${displayText(year(n))}`}
-                      onClick={() => setSelected((previous) => ({ ...previous, [subject]: n }))}
+                      onClick={(event) => {
+                        if (event.detail === 0 && document.activeElement === event.currentTarget) {
+                          pendingCoverFocus.current = { subject, grade: n };
+                        }
+                        setSelected((previous) => ({ ...previous, [subject]: n }));
+                      }}
                     >
                       <span aria-hidden="true">{spine}</span>
                       <span aria-hidden="true">{displayText(year(n))}</span>
@@ -104,6 +110,13 @@ export function RoadmapEntry({ nodes, available, onOpen, onContinue }: Props) {
               </div>
               <button
                 key={grade}
+                ref={(button) => {
+                  const pending = pendingCoverFocus.current;
+                  if (button && pending?.subject === subject && pending.grade === grade) {
+                    pendingCoverFocus.current = null;
+                    button.focus({ preventScroll: true });
+                  }
+                }}
                 type="button"
                 class={`nq-learning-book nq-learning-book-${subject}${selection === grade ? ' nq-learning-book-lift' : ''}`}
                 disabled={!enabled}

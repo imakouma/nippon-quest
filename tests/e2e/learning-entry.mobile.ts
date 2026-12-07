@@ -49,3 +49,32 @@ test('学習メニューの本棚から学年の地図を開ける', async ({ pa
   await atlas.getByRole('button', { name: 'もどる', exact: true }).tap();
   await expect(entry.locator('.nq-learning-book-sansu')).toBeVisible();
 });
+
+test('学年の背表紙をEnterで選んで表紙から地図を開ける', async ({ page }) => {
+  const { width, height } = page.viewportSize()!;
+  await page.setViewportSize({ width: height, height: width });
+  await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
+    times: 1,
+  });
+  await page.goto('/');
+  const state = createNewGame({ name: 'ハル', grade: 2 });
+  state.progress.counters['story.prologue'] = 1;
+  await seedFirstSaveSlot(page, state);
+  await page.getByRole('menuitem', { name: /つづきから/ }).tap();
+  await page.getByRole('button', { name: /スロット 1/ }).tap();
+  await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
+  await page
+    .locator('.nq-menu-home')
+    .getByRole('button', { name: /がくしゅう/ })
+    .tap();
+  const stack = page.locator('.nq-learning-stack-sansu');
+  const spine = stack.locator('.nq-learning-stacked-spine');
+  await expect(spine).toBeVisible();
+  await spine.press('Enter');
+  await expect(stack.locator('.nq-learning-book')).toBeFocused();
+  await expect(page.locator('.nq-roadmap-atlas')).toHaveCount(0);
+  await page.keyboard.press('Enter');
+  await expect(
+    page.frameLocator('.nq-roadmap-atlas').getByRole('combobox', { name: '技の学年' }),
+  ).toHaveValue('1');
+});
