@@ -119,3 +119,21 @@ it('同じ県の特産品を順番に案内し、最後だけ達成表示を出�
   expect(rewards.at(-1)?.completeText).toBeTruthy();
   expect(game.dex.items).toEqual([]);
 });
+
+it('通常の戦利品だけの連戦では特産品の定義を読み直さない', async () => {
+  const c = await content();
+  const items = new Map(c.items);
+  const get = vi.spyOn(items, 'get');
+  const game = fresh();
+  const definitions = { areas: c.areas, items };
+
+  expect(specialtyRewardViews(game, ['common-musubi-dama'], definitions)).toEqual([]);
+  const initialReads = get.mock.calls.length;
+  expect(initialReads).toBeGreaterThan(0);
+  get.mockClear();
+
+  expect(specialtyRewardViews(game, ['common-musubi-dama'], definitions)).toEqual([]);
+  expect(get).not.toHaveBeenCalled();
+  expect(specialtyRewardViews(game, ['common-musubi-dama'], { ...definitions })).toEqual([]);
+  expect(get).toHaveBeenCalledTimes(initialReads);
+});
