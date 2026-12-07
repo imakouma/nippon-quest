@@ -177,7 +177,7 @@ export function DialogueOverlay({ lines, choices, onComplete }: DialogueProps) {
               ＊
             </span>
           )}
-          <TypedText text={line.text} n={tw.n} />
+          <TypedText segments={tw.segments} n={tw.n} />
         </p>
         <button
           type="button"

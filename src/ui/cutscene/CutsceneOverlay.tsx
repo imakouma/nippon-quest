@@ -200,7 +200,7 @@ export function CutsceneOverlay({
           </div>
         )}
         <p aria-live={tw.done ? 'polite' : 'off'}>
-          <TypedText text={line.text} n={tw.n} />
+          <TypedText segments={tw.segments} n={tw.n} />
         </p>
         {showBegin ? (
           <button ref={beginRef} class="nq-cutscene-begin" type="button" onClick={finish}>

@@ -386,7 +386,7 @@ export function BattleHud({ store }: { store: HudStore }) {
             <span class="nq-box-star" aria-hidden="true">
               ＊
             </span>
-            <TypedText text={s.message.text} n={tw.n} />
+            <TypedText segments={tw.segments} n={tw.n} />
           </p>
           {tw.done && waits(s.message) && (
             <span class="nq-box-next" aria-label={t('battle.tapToAdvance')}>
