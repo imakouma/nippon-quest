@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createNewGame } from '../../src/core/state/newGame';
 import { normalizeUnavailableDeveloperTravel } from '../../src/core/progression/developerTravel';
-import { midBossFlag } from '../../src/core/progression/route';
+import { midBossFlag, regionBossFlag } from '../../src/core/progression/route';
 import {
   areaMapView,
   mapBaseFromTiled,
@@ -231,6 +231,26 @@ describe('地図表示モデル', () => {
         labels: { town: 'まち', dungeon: 'ダンジョン' },
       }).map((place) => place.id),
     ).toEqual(['map:aomori-town', 'sign:aomori.ringo', 'box:aomori.ringo']);
+  });
+
+  it('討伐済みの地方ボスの位置は開発者モードの県地図で確認できる', async () => {
+    const area = (await content()).areas.get('aomori')!;
+    const state = game();
+    const regionId = area.regions.find((region) => region.boss)!.id;
+    state.progress.eventsDone.push(regionBossFlag(area.id, regionId));
+    const base: MapBase = {
+      key: 'aomori-field',
+      width: 1,
+      height: 1,
+      tiles: [1],
+      land: [0, 0, 0, 0],
+      objects: [{ type: 'regionBoss', x: 0, y: 0, properties: [{ name: 'region', value: regionId }] }],
+    };
+    const input = { base, area, game: state, currentMapKey: base.key, heroTile: null, region: null };
+    expect(areaMapView(input)?.marks).toEqual([]);
+    expect(areaMapView({ ...input, revealAll: true })?.marks).toEqual([
+      { x: 0, y: 0, kind: 'boss', regionId },
+    ]);
   });
 
   it('中ボス撃破後は跡地をワープ表示せず、実際の県境門・交通入口を表示する', async () => {

@@ -538,11 +538,26 @@ test('開発者モードはボス・名所を起動せず進行を変更しな�
     const field = game.scene.getScene('Overworld') as unknown as {
       midBoss: unknown;
       regionBosses: Map<number, unknown>;
+      children: { list: Array<{ name: string; x: number; y: number; visible: boolean }> };
+      areaMapView(): { marks: Array<{ kind: string; regionId?: string }> } | null;
     };
-    return { midBoss: field.midBoss, regionBosses: field.regionBosses.size };
+    return {
+      midBoss: field.midBoss,
+      regionBosses: field.regionBosses.size,
+      visibleBosses: field.children.list
+        .filter((child) => child.name.startsWith('region-boss:') && child.visible)
+        .map((child) => [Math.floor(child.x / 16), Math.floor(child.y / 16)]),
+      bossMarks: field.areaMapView()?.marks.filter((mark) => mark.kind === 'boss' && mark.regionId).length,
+    };
   });
   expect(fieldState.midBoss).toBeNull();
   expect(fieldState.regionBosses).toBe(0);
+  const bossTiles = objects
+    .filter((object) => object.type === 'regionBoss')
+    .map((object) => [Math.floor(object.x / map.tilewidth), Math.floor(object.y / map.tileheight)]);
+  expect(bossTiles.length).toBeGreaterThan(0);
+  expect(fieldState.visibleBosses).toEqual(bossTiles);
+  expect(fieldState.bossMarks).toBe(bossTiles.length);
   await pressInto(page, 'ArrowRight', 'move', eventTriggerTile);
   await expect(page.locator('.nq-cutin')).toBeHidden();
   await expect(page.locator('.nq-dlg')).toHaveCount(0);

@@ -399,7 +399,8 @@ export class OverworldScene extends Phaser.Scene {
     buildFieldTextures(this);
     const game = this.gs();
     preloadAomoriRescueVisuals(this, this.content(), this.mapKey);
-    if (this.kind() === 'field') preloadRegionBossVisuals(this, this.content(), this.areaId(), game);
+    if (this.kind() === 'field')
+      preloadRegionBossVisuals(this, this.content(), this.areaId(), game, this.devAll());
     queueFieldMaps(this, this.mapKey, this.baseKey());
     queueTownNpcSprites(this, this.kind() === 'town');
   }
@@ -1183,7 +1184,12 @@ export class OverworldScene extends Phaser.Scene {
     const region = area?.regions.find((r) => r.id === regionId);
     const rescue = area && aomoriRescueAt(this.gs(), area.id, regionId);
     const def = region?.boss && this.content()?.monsters.get(rescue?.enemy ?? region.boss.monsterId);
-    if (!area || !region || !def || this.devAll()) return;
+    if (!area || !region || !def) return;
+    if (this.devAll()) {
+      const marker = createBossMarker(this, tx * TILE + 8, ty * TILE + 8, this.rng, def);
+      for (const part of marker.parts) part.setName(`region-boss:${regionId}`);
+      return;
+    }
     if (regionBossDefeated(this.gs()?.progress, area.id, regionId)) return;
     const boss = this.bossMarker(tx, ty, def, true);
     this.regionBosses.set(boss.tile, { regionId, region, boss });
