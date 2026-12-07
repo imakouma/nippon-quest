@@ -84,6 +84,14 @@ export function DialogueOverlay({ lines, choices, onComplete }: DialogueProps) {
         e.preventDefault();
         return;
       }
+      if ((k === 'z' || k === 'Z') && e.target instanceof HTMLElement) {
+        const button = e.target.closest<HTMLButtonElement>('button.nq-dlg-speak');
+        if (button && dialogRef.current?.contains(button)) {
+          e.preventDefault();
+          button.click();
+          return;
+        }
+      }
       if (
         (k === 'Enter' || k === ' ') &&
         e.target instanceof HTMLElement &&
