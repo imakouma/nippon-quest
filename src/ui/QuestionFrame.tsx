@@ -3,7 +3,8 @@ import { useLayoutEffect, useRef } from 'preact/hooks';
 import { displayText } from './ruby';
 import { useModalFocus } from './useModalFocus';
 
-const INITIAL_ANSWER = '.nq-choice, .nq-q-input input, .nq-map-tap, .nq-btn:not(.nq-btn-speak)';
+const INITIAL_ANSWER =
+  ':is(.nq-choice, .nq-q-input input, .nq-map-tap, .nq-btn:not(.nq-btn-speak)):not(:disabled)';
 
 export interface QuestionFrameProps {
   host: HTMLElement;

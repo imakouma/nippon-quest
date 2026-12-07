@@ -208,3 +208,36 @@ test('まちがいノートは日付不明を含めて日ごとの問題数を�
   await expect(archive).toHaveCount(1);
   await expect(archive.first().locator('small')).toContainText('あと 1');
 });
+
+for (const [device, viewport] of [
+  ['iPhone 13', { width: 844, height: 390 }],
+  ['Pixel 5', { width: 851, height: 393 }],
+] as const) {
+  test.describe(device, () => {
+    test.use({ viewport, hasTouch: true });
+
+    test('最初の有効な並べ替えボタンにフォーカスする', async ({ page }, testInfo) => {
+      test.setTimeout(90_000);
+      await page.goto('/');
+      const game = createNewGame({ name: 'ハル', grade: 1 });
+      game.progress.counters['story.prologue'] = 1;
+      game.learning.mistakes = ['kokugo.g1.tsutaeru.0002'];
+      await seedFirstSaveSlot(page, game);
+      await page.getByRole('menuitem', { name: /つづきから/ }).tap();
+      await page.getByRole('button', { name: /スロット 1/ }).tap();
+      await openNotebook(page);
+      await page.getByRole('button', { name: /やってみる/ }).tap();
+
+      const frame = page.locator('.nq-bq');
+      const firstCard = frame.locator('.nq-sort-card').first();
+      await expect(firstCard.getByRole('button', { name: /まえへ/ })).toBeDisabled();
+      const moveBack = firstCard.getByRole('button', { name: /うしろへ/ });
+      await expect(moveBack).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(frame.locator(':focus')).toHaveCount(1);
+      await moveBack.tap();
+      await expect(firstCard).toContainText('たねを まく');
+      await page.screenshot({ path: testInfo.outputPath('sort-order-focus.png') });
+    });
+  });
+}
