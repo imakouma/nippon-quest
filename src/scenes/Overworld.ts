@@ -1261,7 +1261,7 @@ export class OverworldScene extends Phaser.Scene {
     if (!def || first) return;
     playSfx('select');
     void this.show('title', (done) =>
-      h(AreaTitle, { name: def.name, sub: this.currentArea()?.name ?? '', onDone: done }),
+      h(AreaTitle, { key: id, name: def.name, sub: this.currentArea()?.name ?? '', onDone: done }),
     );
   }
   private addMidBoss(tx: number, ty: number, area: Area | undefined): void {
@@ -3260,7 +3260,7 @@ export class OverworldScene extends Phaser.Scene {
     if (this.registry.get('lastPlaceTitle') === this.mapKey) return;
     this.registry.set('lastPlaceTitle', this.mapKey);
     const { title, sub } = this.placeName();
-    void this.show('title', (done) => h(AreaTitle, { name: title, sub, onDone: done }));
+    void this.show('title', (done) => h(AreaTitle, { key: this.mapKey, name: title, sub, onDone: done }));
   }
 
   /** にほんちず：地方ごとの地図で、県の進みぐあい（名所・中ボス）を見て、行ったことのある県のフィールドへ行ける */
