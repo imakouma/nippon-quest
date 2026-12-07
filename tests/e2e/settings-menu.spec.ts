@@ -110,6 +110,11 @@ test('カードで変更した音量と移動操作の設定が保存される',
       false,
     );
     await gameAfterPlacement.dispose();
+    const tryWalking = settings.getByRole('button', { name: /ためす/ });
+    await tryWalking.evaluate((button: HTMLButtonElement) => button.click());
+    await expect(settings.getByRole('button', { name: /きめる/ })).toHaveAttribute('aria-pressed', 'true');
+    await page.mouse.move(dragX + previewBounds.width * 0.2, dragY);
+    await expect(sliders.nth(0)).toHaveValue('60');
   } finally {
     await page.mouse.up();
   }
@@ -117,7 +122,6 @@ test('カードで変更した音量と移動操作の設定が保存される',
   const bounds = await practice.boundingBox();
   expect(bounds!.width / bounds!.height).toBeCloseTo(16 / 9, 2);
   const frame = () => practice.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
-  await settings.getByRole('button', { name: /ためす/ }).click();
   const down = settings.getByRole('button', { name: 'した', exact: true });
   await down.hover();
   const beforeWalking = await frame();
@@ -128,6 +132,8 @@ test('カードで変更した音量と移動操作の設定が保存される',
     await page.mouse.up();
   }
   await settings.getByRole('button', { name: /きめる/ }).click();
+  await preview.tap({ position: { x: 25, y: 25 } });
+  await expect(sliders.nth(0)).not.toHaveValue('60');
   await sliders.nth(0).fill('68');
   await sliders.nth(1).fill('70');
   await sliders.nth(2).fill('150');

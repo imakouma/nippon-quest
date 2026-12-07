@@ -32,11 +32,12 @@ export function SettingsOverlay({
   const setDirection = (next: VirtualStickDirection | null) => {
     direction.current = next;
   };
+  const pointer = useRef<number>();
   const resetPracticeInput = () => {
+    pointer.current = undefined;
     direction.current = null;
     stepDirection.current = null;
   };
-  const pointer = useRef<number>();
   const dialogRef = useRef<HTMLElement>(null);
   useModalFocus(dialogRef, page ? '.nq-settings-back' : `[data-settings-page="${lastPage.current}"]`);
   const back = () => {
@@ -159,7 +160,7 @@ export function SettingsOverlay({
                   movePad(event);
                 }}
                 onPointerMove={(event) => {
-                  if (event.pointerId === pointer.current) movePad(event);
+                  if (!playing && event.pointerId === pointer.current) movePad(event);
                 }}
                 onLostPointerCapture={() => {
                   pointer.current = undefined;
