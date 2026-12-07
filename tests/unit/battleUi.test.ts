@@ -521,7 +521,7 @@ describe('メッセージ（narrate）', () => {
       { t: 'fleeAttempt', ...ACTION, success: false, chance: 0.3 },
       { t: 'fled', ...ACTION },
       { t: 'ko', ...ACTION, side: 'ally', targetId: 'pal' },
-      { t: 'bossPhase', ...ACTION, phaseIndex: 1, line: 'がおー' },
+      { t: 'bossPhase', ...ACTION, phaseIndex: 1, element: 'none', line: 'がおー' },
       { t: 'victory', ...ACTION, xp: 1, gold: 1, drops: [], recruitOffer: false, bonus: 1, maxCombo: 0 },
       { t: 'defeat', ...ACTION },
     ];

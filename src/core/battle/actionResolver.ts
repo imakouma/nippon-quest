@@ -71,7 +71,7 @@ function checkBossPhase(
     enemy.phaseIndex = index;
     if (phase.skills) enemy.skills = phase.skills;
     if (phase.element) enemy.element = phase.element;
-    events.push({ t: 'bossPhase', ...action, phaseIndex: index, line: phase.line });
+    events.push({ t: 'bossPhase', ...action, phaseIndex: index, element: enemy.element, line: phase.line });
   }
 }
 

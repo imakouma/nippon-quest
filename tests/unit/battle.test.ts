@@ -376,6 +376,22 @@ describe('ターンの すすみかた（優先度 → すばやさ → 同速�
     expect(r.events.filter((e) => e.t === 'act' && e.side === 'enemy')).toHaveLength(1);
   });
 
+  it('同じ攻撃で複数のボス形態に入ると、それぞれの属性をイベントへ記録する', async () => {
+    const { state } = await setup({ level: 40, enemyId: 'tohoku-boss-rokufuyu', enemyLevel: 5 });
+    const battle = tough(state);
+    battle.ally.hero.stats.scienceAtk = 1;
+    battle.ally.hero.stats.humanitiesAtk = 1;
+    battle.ally.hero.stats.spd = 999;
+    battle.enemy = toughen(battle.enemy);
+    battle.enemy.hp = Math.floor(battle.enemy.stats.hp * 0.2);
+    expect(
+      act(battle, { kind: 'attack' }, D).events.filter((event) => event.t === 'bossPhase'),
+    ).toMatchObject([
+      { phaseIndex: 0, element: 'hino' },
+      { phaseIndex: 1, element: 'none' },
+    ]);
+  });
+
   it('ボスを倒した一撃では、撃破後のフェーズ移行を発生させない', async () => {
     const { state } = await setup({ level: 40, enemyId: 'iwate-boss-konjiki-no-tora', enemyLevel: 5 });
     const almostDown: BattleState = { ...state, enemy: { ...state.enemy, hp: 1 } };
