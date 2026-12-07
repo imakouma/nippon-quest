@@ -4,9 +4,9 @@
   "name": "キヌハネヒメ",
   "area": "gunma",
   "motifId": "tomioka-seishijo",
-  "element": "hikari",
+  "element": "tsuchi",
   "subjectAffinity": "shakai",
-  "weakness": "yami",
+  "weakness": "esper",
   "baseStats": {
     "hp": 32.4,
     "mp": 9.6,

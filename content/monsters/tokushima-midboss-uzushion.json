@@ -4,9 +4,9 @@
   "name": "ウズシオン",
   "area": "tokushima",
   "motifId": "naruto-uzushio",
-  "element": "mizu",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "mori",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 97.2,
     "mp": 16.8,

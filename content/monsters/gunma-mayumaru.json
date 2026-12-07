@@ -4,9 +4,9 @@
   "name": "マユマル",
   "area": "gunma",
   "motifId": "tomioka-seishijo",
-  "element": "hikari",
+  "element": "tsuchi",
   "subjectAffinity": "shakai",
-  "weakness": "yami",
+  "weakness": "esper",
   "baseStats": {
     "hp": 24,
     "mp": 6.6,

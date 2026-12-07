@@ -4,9 +4,9 @@
   "name": "モモリン",
   "area": "yamanashi",
   "motifId": "momo",
-  "element": "mizu",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "mori",
+  "weakness": "hino",
   "baseStats": {
     "hp": 26.4,
     "mp": 6,

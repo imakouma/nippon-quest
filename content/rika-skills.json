@@ -11,7 +11,7 @@
       "rika.g3.legacy-cur-1503-01"
     ],
     "power": 100,
-    "element": "hikari",
+    "element": "denki",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -35,7 +35,7 @@
       "rika.g3.legacy-cur-1503-02"
     ],
     "power": 100,
-    "element": "mori",
+    "element": "denki",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -59,7 +59,7 @@
       "rika.g3.legacy-cur-1503-03"
     ],
     "power": 100,
-    "element": "mori",
+    "element": "denki",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -83,7 +83,7 @@
       "rika.g3.legacy-cur-1503-04"
     ],
     "power": 100,
-    "element": "mori",
+    "element": "denki",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -107,7 +107,7 @@
       "rika.g3.legacy-cur-1503-05"
     ],
     "power": 125,
-    "element": "hikari",
+    "element": "denki",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -131,7 +131,7 @@
       "rika.g3.legacy-cur-1503-06"
     ],
     "power": 125,
-    "element": "kaze",
+    "element": "denki",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -155,7 +155,7 @@
       "rika.g3.legacy-cur-1503-07"
     ],
     "power": 125,
-    "element": "hikari",
+    "element": "denki",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -179,7 +179,7 @@
       "rika.g3.legacy-cur-1503-08"
     ],
     "power": 150,
-    "element": "hikari",
+    "element": "denki",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -203,7 +203,7 @@
       "rika.g3.legacy-cur-1503-09"
     ],
     "power": 150,
-    "element": "tsuchi",
+    "element": "denki",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -227,7 +227,7 @@
       "rika.g3.legacy-cur-1503-10"
     ],
     "power": 150,
-    "element": "tsuchi",
+    "element": "denki",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -251,7 +251,7 @@
       "rika.g3.legacy-cur-1503-05"
     ],
     "power": 125,
-    "element": "kaze",
+    "element": "denki",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -1159,7 +1159,7 @@
       "rika.g4.mizu-no-sugata"
     ],
     "power": 210,
-    "element": "mizu",
+    "element": "denki",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,

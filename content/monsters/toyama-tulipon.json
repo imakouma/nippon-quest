@@ -4,9 +4,9 @@
   "name": "チューリポン",
   "area": "toyama",
   "motifId": "tonami-tulip",
-  "element": "mori",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "hino",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 22.8,
     "mp": 6.6,

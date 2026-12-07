@@ -4,9 +4,9 @@
   "name": "キリコダイショウ",
   "area": "ishikawa",
   "motifId": "kiriko-matsuri",
-  "element": "hino",
+  "element": "tsuchi",
   "subjectAffinity": "shakai",
-  "weakness": "mizu",
+  "weakness": "esper",
   "baseStats": {
     "hp": 82.2,
     "mp": 12.6,

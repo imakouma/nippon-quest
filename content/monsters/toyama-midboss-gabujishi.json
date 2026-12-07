@@ -4,9 +4,9 @@
   "name": "ガブジシ",
   "area": "toyama",
   "motifId": "inami-chokoku",
-  "element": "hino",
+  "element": "tsuchi",
   "subjectAffinity": "shakai",
-  "weakness": "mizu",
+  "weakness": "esper",
   "baseStats": {
     "hp": 83.4,
     "mp": 12.6,

@@ -4,9 +4,9 @@
   "name": "ラプトルン",
   "area": "fukui",
   "motifId": "katsuyama-kyoryu",
-  "element": "tsuchi",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "kaze",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 25.2,
     "mp": 4.8,

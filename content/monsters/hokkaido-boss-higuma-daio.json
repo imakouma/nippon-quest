@@ -4,9 +4,9 @@
   "name": "ヒグマダイオウ",
   "area": "hokkaido",
   "motifId": "shiretoko",
-  "element": "tsuchi",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "kaze",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 198.6,
     "mp": 27.6,

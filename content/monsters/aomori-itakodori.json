@@ -4,9 +4,9 @@
   "name": "イタコドリ",
   "area": "aomori",
   "motifId": "osorezan",
-  "element": "yami",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "hikari",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 15.6,
     "mp": 7.2,

@@ -4,9 +4,9 @@
   "name": "カミオリドリ",
   "area": "gifu",
   "motifId": "mino-washi",
-  "element": "kaze",
+  "element": "hino",
   "subjectAffinity": "kokugo",
-  "weakness": "tsuchi",
+  "weakness": "mizu",
   "baseStats": {
     "hp": 34.2,
     "mp": 7.8,

@@ -4,9 +4,9 @@
   "name": "スイゴウマル",
   "area": "fukuoka",
   "motifId": "yanagawa",
-  "element": "mizu",
+  "element": "tsuchi",
   "subjectAffinity": "shakai",
-  "weakness": "mori",
+  "weakness": "esper",
   "baseStats": {
     "hp": 46.2,
     "mp": 12,

@@ -4,9 +4,9 @@
   "name": "ユケムリュウ",
   "area": "oita",
   "motifId": "beppu-onsen",
-  "element": "mizu",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "mori",
+  "weakness": "hino",
   "baseStats": {
     "hp": 277.2,
     "mp": 37.8,

@@ -4,9 +4,9 @@
   "name": "メガネゴーレム",
   "area": "nagasaki",
   "motifId": "meganebashi",
-  "element": "tsuchi",
+  "element": "mizu",
   "subjectAffinity": "sansu",
-  "weakness": "kaze",
+  "weakness": "mori",
   "baseStats": {
     "hp": 106.2,
     "mp": 15,

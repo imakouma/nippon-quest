@@ -4,9 +4,9 @@
   "name": "モウレツジャージー",
   "area": "okayama",
   "motifId": "hiruzen",
-  "element": "tsuchi",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "kaze",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 102.6,
     "mp": 13.2,

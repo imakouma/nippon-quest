@@ -4,9 +4,9 @@
   "name": "ケゴンリュウオウ",
   "area": "tochigi",
   "motifId": "kegon-no-taki",
-  "element": "mizu",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "mori",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 174.6,
     "mp": 25.8,

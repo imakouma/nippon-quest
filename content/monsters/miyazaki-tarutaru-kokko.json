@@ -4,9 +4,9 @@
   "name": "タルタルコッコ",
   "area": "miyazaki",
   "motifId": "chicken-nanban",
-  "element": "kaze",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "tsuchi",
+  "weakness": "hino",
   "baseStats": {
     "hp": 29.4,
     "mp": 7.2,

@@ -4,9 +4,9 @@
   "name": "ミソヤグラ",
   "area": "aichi",
   "motifId": "hatcho-miso",
-  "element": "tsuchi",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "kaze",
+  "weakness": "hino",
   "baseStats": {
     "hp": 42,
     "mp": 8.4,

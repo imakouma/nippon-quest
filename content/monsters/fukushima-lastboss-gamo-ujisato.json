@@ -6,7 +6,7 @@
   "motifId": "tsurugajo",
   "element": "tsuchi",
   "subjectAffinity": "shakai",
-  "weakness": "kaze",
+  "weakness": "esper",
   "baseStats": {
     "hp": 230.4,
     "mp": 28.8,
@@ -73,7 +73,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "hikari",
+      "element": "denki",
       "skills": [
         "sk-iwa-otoshi",
         "sk-hikari-no-ya",

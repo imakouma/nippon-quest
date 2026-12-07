@@ -4,9 +4,9 @@
   "name": "ワカメリュウ",
   "area": "iwate",
   "motifId": "sanriku-wakame",
-  "element": "mori",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "hino",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 27.6,
     "mp": 7.2,

@@ -4,9 +4,9 @@
   "name": "オオスミビタン",
   "area": "miyagi",
   "motifId": "gyutan",
-  "element": "hino",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "mizu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 28.8,
     "mp": 7.2,

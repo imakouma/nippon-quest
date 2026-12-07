@@ -4,9 +4,9 @@
   "name": "ドッシリコン",
   "area": "gunma",
   "motifId": "konnyaku",
-  "element": "tsuchi",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "kaze",
+  "weakness": "hino",
   "baseStats": {
     "hp": 36,
     "mp": 7.2,

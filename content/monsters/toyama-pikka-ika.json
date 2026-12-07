@@ -4,9 +4,9 @@
   "name": "ピッカイカ",
   "area": "toyama",
   "motifId": "hotaruika",
-  "element": "hikari",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "yami",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 21,
     "mp": 7.2,

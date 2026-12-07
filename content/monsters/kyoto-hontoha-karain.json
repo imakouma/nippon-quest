@@ -4,9 +4,9 @@
   "name": "ホントハカライン",
   "area": "kyoto",
   "motifId": "manganji",
-  "element": "hino",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "mizu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 36,
     "mp": 9.6,

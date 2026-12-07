@@ -4,9 +4,9 @@
   "name": "カランコロン",
   "area": "gifu",
   "motifId": "gujo-odori",
-  "element": "kaze",
+  "element": "tsuchi",
   "subjectAffinity": "shakai",
-  "weakness": "tsuchi",
+  "weakness": "esper",
   "baseStats": {
     "hp": 82.8,
     "mp": 13.8,

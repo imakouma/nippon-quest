@@ -4,9 +4,9 @@
   "name": "オオキントキ",
   "area": "tokushima",
   "motifId": "naruto-kintoki",
-  "element": "tsuchi",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "kaze",
+  "weakness": "hino",
   "baseStats": {
     "hp": 46.2,
     "mp": 9.6,

@@ -4,9 +4,9 @@
   "name": "テンシュチドリ",
   "area": "shimane",
   "motifId": "matsue-jo",
-  "element": "kaze",
+  "element": "tsuchi",
   "subjectAffinity": "shakai",
-  "weakness": "tsuchi",
+  "weakness": "esper",
   "baseStats": {
     "hp": 36,
     "mp": 10.8,

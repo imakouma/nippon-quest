@@ -4,9 +4,9 @@
   "name": "ジュヒョウノカミ",
   "area": "yamagata",
   "motifId": "zao",
-  "element": "mizu",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "hino",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 187.2,
     "mp": 28.8,

@@ -4,9 +4,9 @@
   "name": "武田信玄[たけだしんげん]",
   "area": "yamanashi",
   "motifId": "houtou",
-  "element": "tsuchi",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "kaze",
+  "weakness": "hino",
   "baseStats": {
     "hp": 263.4,
     "mp": 33.6,

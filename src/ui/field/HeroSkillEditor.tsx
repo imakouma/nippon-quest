@@ -17,7 +17,7 @@ export interface HeroSkillEditorProps {
 
 const slots = { normal: 4, charge: 2 } as const;
 const sortModes = ['element', 'grade', 'power', 'accuracy', 'special'] as const;
-const elements = ['hino', 'mizu', 'mori', 'tsuchi', 'kaze', 'hikari', 'yami', 'none'];
+const elements = ['hino', 'mizu', 'mori', 'tsuchi', 'denki', 'esper', 'none'];
 type SortMode = (typeof sortModes)[number];
 
 const orderBy: Record<SortMode, (a: Skill, b: Skill) => number> = {

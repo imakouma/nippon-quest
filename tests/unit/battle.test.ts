@@ -638,6 +638,9 @@ describe('オトモ（Companion）', () => {
       ['hino', 'kokugo'],
       ['mizu', 'sansu'],
       ['mori', 'seikatsu'],
+      ['tsuchi', 'shakai'],
+      ['denki', 'rika'],
+      ['esper', 'eigo'],
     ] as const) {
       expect(makeCompanion({ ...monster, element, subjectAffinity: 'eigo' }, D)?.passiveSkill?.subject).toBe(
         subject,
@@ -649,7 +652,7 @@ describe('オトモ（Companion）', () => {
     const taisho = makeMonster(c.monsters.get('aomori-nebuta-taisho')!, 10, 'p');
     const comp = makeCompanion(taisho, D)!;
     expect(comp.activeSkill).toBe('sk-hono-no-mai');
-    expect(comp.passiveSkill?.subject).toBe('kokugo');
+    expect(comp.passiveSkill?.subject).toBe('shakai');
   });
 
   it('オトモは 主人公の あとに 1 回 自動で こうげきする（問題なし）', async () => {

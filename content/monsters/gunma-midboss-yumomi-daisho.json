@@ -4,9 +4,9 @@
   "name": "ユモミダイショウ",
   "area": "gunma",
   "motifId": "kusatsu-onsen",
-  "element": "mizu",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "mori",
+  "weakness": "hino",
   "baseStats": {
     "hp": 66,
     "mp": 10.8,

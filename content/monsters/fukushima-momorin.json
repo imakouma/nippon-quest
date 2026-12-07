@@ -4,9 +4,9 @@
   "name": "モモリン",
   "area": "fukushima",
   "motifId": "momo",
-  "element": "hikari",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "yami",
+  "weakness": "hino",
   "baseStats": {
     "hp": 22.8,
     "mp": 7.2,

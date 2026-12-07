@@ -4,9 +4,9 @@
   "name": "吉田松陰[よしだしょういん]",
   "area": "yamaguchi",
   "motifId": "hagi",
-  "element": "hikari",
+  "element": "tsuchi",
   "subjectAffinity": "shakai",
-  "weakness": "yami",
+  "weakness": "esper",
   "baseStats": {
     "hp": 286.8,
     "mp": 38.4,

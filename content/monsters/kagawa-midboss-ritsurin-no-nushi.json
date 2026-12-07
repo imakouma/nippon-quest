@@ -4,9 +4,9 @@
   "name": "リツリンノヌシ",
   "area": "kagawa",
   "motifId": "ritsurin",
-  "element": "mizu",
+  "element": "tsuchi",
   "subjectAffinity": "shakai",
-  "weakness": "mori",
+  "weakness": "esper",
   "baseStats": {
     "hp": 97.2,
     "mp": 16.2,

@@ -4,9 +4,9 @@
   "name": "ギョウザン",
   "area": "tochigi",
   "motifId": "utsunomiya-gyoza",
-  "element": "hino",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "mizu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 24,
     "mp": 5.4,

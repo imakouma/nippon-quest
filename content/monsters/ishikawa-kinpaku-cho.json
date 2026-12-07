@@ -4,9 +4,9 @@
   "name": "キンパクチョウ",
   "area": "ishikawa",
   "motifId": "kanazawa-kinpaku",
-  "element": "hikari",
+  "element": "tsuchi",
   "subjectAffinity": "shakai",
-  "weakness": "yami",
+  "weakness": "esper",
   "baseStats": {
     "hp": 21,
     "mp": 7.2,

@@ -4,9 +4,9 @@
   "name": "コダマル",
   "area": "iwate",
   "motifId": "chusonji",
-  "element": "mori",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "hino",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 22.8,
     "mp": 4.2,

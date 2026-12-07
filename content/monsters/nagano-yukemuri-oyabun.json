@@ -4,9 +4,9 @@
   "name": "ユケムリオヤブン",
   "area": "nagano",
   "motifId": "onsen-zaru",
-  "element": "mizu",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "mori",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 36,
     "mp": 9,

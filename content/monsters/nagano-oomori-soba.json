@@ -4,9 +4,9 @@
   "name": "オオモリソバ",
   "area": "nagano",
   "motifId": "togakushi-soba",
-  "element": "tsuchi",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "kaze",
+  "weakness": "hino",
   "baseStats": {
     "hp": 38.4,
     "mp": 7.2,

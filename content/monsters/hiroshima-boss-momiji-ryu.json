@@ -4,9 +4,9 @@
   "name": "モミジリュウ",
   "area": "hiroshima",
   "motifId": "sandankyo",
-  "element": "mizu",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "hino",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 251.4,
     "mp": 34.2,

@@ -4,9 +4,9 @@
   "name": "カラクナイン",
   "area": "kyoto",
   "motifId": "manganji",
-  "element": "hino",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "mizu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 26.4,
     "mp": 6.6,
