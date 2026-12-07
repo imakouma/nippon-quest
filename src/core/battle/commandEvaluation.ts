@@ -115,7 +115,7 @@ export function weakestAlly(state: BattleState): BattleCommandTarget {
     return {
       side: 'ally',
       combatantId: front.id,
-      monsterIndex: state.ally.monsters.findIndex((monster) => monster.id === front.id),
+      monsterIndex: state.ally.activeMonsterIndex,
     };
   }
   return { side: 'ally', combatantId: state.ally.hero.id };
@@ -229,14 +229,17 @@ export function resolveBattleSkillTargets(
   if (target === 'singleEnemy' || target === 'allEnemies') {
     return [{ side: 'enemy', combatantId: state.enemy.id }];
   }
-  const actorTarget: BattleCommandTarget = {
-    side: 'ally',
-    combatantId: actor.id,
-    ...(actor.isHero
-      ? {}
-      : { monsterIndex: state.ally.monsters.findIndex((monster) => monster.id === actor.id) }),
-  };
-  if (target === 'self') return [actorTarget];
+  if (target === 'self') {
+    return [
+      {
+        side: 'ally',
+        combatantId: actor.id,
+        ...(actor.isHero
+          ? {}
+          : { monsterIndex: state.ally.monsters.findIndex((monster) => monster.id === actor.id) }),
+      },
+    ];
+  }
   const front = frontAlly(state);
   return front.id === state.ally.hero.id
     ? [{ side: 'ally', combatantId: state.ally.hero.id }]
@@ -245,7 +248,7 @@ export function resolveBattleSkillTargets(
         {
           side: 'ally',
           combatantId: front.id,
-          monsterIndex: state.ally.monsters.findIndex((monster) => monster.id === front.id),
+          monsterIndex: state.ally.activeMonsterIndex,
         },
       ];
 }
