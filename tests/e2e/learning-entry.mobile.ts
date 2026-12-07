@@ -68,10 +68,15 @@ test('学年の背表紙をEnterで選んで表紙から地図を開ける', asy
     .getByRole('button', { name: /がくしゅう/ })
     .tap();
   const stack = page.locator('.nq-learning-stack-sansu');
+  const cover = stack.locator('.nq-learning-cover-art');
+  await expect(cover).toHaveAttribute('alt', '算数 2年生');
+  await expect(cover).toHaveJSProperty('naturalWidth', 342);
   const spine = stack.locator('.nq-learning-stacked-spine');
   await expect(spine).toBeVisible();
   await spine.press('Enter');
   await expect(stack.locator('.nq-learning-book')).toBeFocused();
+  await expect(cover).toHaveAttribute('alt', '算数 1年生');
+  await expect(cover).toHaveJSProperty('naturalWidth', 342);
   await expect(page.locator('.nq-roadmap-atlas')).toHaveCount(0);
   await page.keyboard.press('Enter');
   await expect(
