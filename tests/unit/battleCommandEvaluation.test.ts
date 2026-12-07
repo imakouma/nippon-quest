@@ -609,6 +609,20 @@ it('全ての技のMPがなくても基本攻撃で戦闘を続けられる', as
   expect(options[0]).toMatchObject({ kind: 'attack', disabled: false });
 });
 
+it('使用可能な技が見つかると通常攻撃への切り替え用にMPを再取得しない', async () => {
+  const state = await setup(false);
+  const hero = state.ally.hero;
+  hero.skills = ['sk-tashizan-giri', 'sk-kuku-rush'];
+  hero.skillLoadoutActive = true;
+  state.player.subjectGauges.sansu = 100;
+  const readMp = vi.fn(() => ({ 'sk-tashizan-giri': 0, 'sk-kuku-rush': 1 }));
+  Object.defineProperty(hero, 'skillMp', { get: readMp });
+  const command = buildCommandOptions({ state, deps: D, context: context() })[0];
+
+  expect(command).toMatchObject({ kind: 'skill', disabled: false });
+  expect(readMp).toHaveBeenCalledTimes(2);
+});
+
 it('ボス戦で技のMPとゲージが足りず他の行動もない場合は通常攻撃できる', async () => {
   const state = await setup(false);
   state.ally.hero.skillLoadoutActive = true;
