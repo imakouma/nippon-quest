@@ -3,6 +3,9 @@ import { specialtyIndex, specialtyTreasureGain, withSpecialtyDrops } from '../..
 import type { GameState } from '../../core/state/schema';
 import { t } from '../../ui/i18n';
 
+type SpecialtyContent = Pick<ContentIndex, 'areas' | 'items'>;
+
+const rewardSpecialties = new WeakMap<SpecialtyContent, ReturnType<typeof specialtyIndex>>();
 const battleDropTables = new WeakMap<ContentIndex, ReturnType<typeof withSpecialtyDrops>>();
 
 export function battleMonstersWithSpecialtyDrops(content: ContentIndex) {
@@ -25,10 +28,14 @@ export interface SpecialtyRewardView {
 export function specialtyRewardViews(
   game: GameState,
   drops: readonly string[],
-  content: Pick<ContentIndex, 'areas' | 'items'>,
+  content: SpecialtyContent,
 ): SpecialtyRewardView[] {
   if (!drops.length) return [];
-  const specialties = specialtyIndex(content.areas, content.items);
+  let specialties = rewardSpecialties.get(content);
+  if (!specialties) {
+    specialties = specialtyIndex(content.areas, content.items);
+    rewardSpecialties.set(content, specialties);
+  }
   const preview = { ...game, dex: { ...game.dex, items: [...game.dex.items] } };
   const percent = (rate: number) => Math.round(rate * 1000) / 10;
   return [...new Set(drops)].flatMap((id) => {
