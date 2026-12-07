@@ -148,6 +148,15 @@ for (const tab of ['マナビモノ', 'おたから']) {
     await expect(owned.locator('.nq-dex-card-number')).toHaveText(ownedNumber!);
     const numbers = await cards.locator('.nq-dex-card-number').allTextContents();
     expect(new Set(numbers).size).toBe(numbers.length);
+    await cards.first().focus();
+    await page.keyboard.press('Tab');
+    const second = cards.nth(1);
+    await expect(second).toBeFocused();
+    await expect(second).toHaveAttribute('aria-current', 'true');
+    await page.keyboard.press('z');
+    await expect(second).toHaveAttribute('aria-expanded', 'true');
+    await expect(detail).toBeVisible();
+
     const back = page.locator('button.nq-menu-back');
     await back.focus();
     await page.keyboard.press('z');
