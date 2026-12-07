@@ -170,7 +170,7 @@ describe('encounter result policy', () => {
     expect(handlers.completeAreaBoss).toHaveBeenCalledTimes(1);
     expect(handlers.completeLastBoss).toHaveBeenCalledTimes(1);
     expect(handlers.completeRegionBoss).toHaveBeenCalledWith('aomori-nebuta');
-    expect(handlers.completeIslandBoss).toHaveBeenCalledWith('tohoku');
+    expect(handlers.completeIslandBoss).toHaveBeenCalledWith('tohoku', flow);
   });
 });
 
@@ -241,6 +241,19 @@ describe('encounter lifecycle', () => {
     expect(calls).toEqual(['prepare:enc-1', 'launch:enc-1', 'restore:enc-1', 'apply:enc-1:complete-source']);
   });
 
+  it('戦闘直後の結果処理が例外で終わるとfinishはfalseを返す', async () => {
+    const failure = new Error('result failed');
+    const applyResult = vi.fn().mockRejectedValue(failure);
+    const { lifecycle, flow, ports } = lifecycleHarness({ applyResult });
+    const started = lifecycle.start(context('enc-1'));
+
+    await vi.waitFor(() => expect(ports.launchBattle).toHaveBeenCalled());
+    await expect(lifecycle.finish('enc-1', result('victory'))).resolves.toBe(false);
+    await started;
+    expect(flow.errors).toEqual([failure]);
+    expect(lifecycle.active).toBeNull();
+  });
+
   it('settled結果の再開はBattleを再起動せず、既存policyだけを一度反映する', async () => {
     const { lifecycle, ports, calls } = lifecycleHarness();
     const resumed = await lifecycle.resumeResult(
@@ -253,6 +266,25 @@ describe('encounter lifecycle', () => {
     expect(ports.launchBattle).not.toHaveBeenCalled();
     expect(ports.restoreField).not.toHaveBeenCalled();
     expect(calls).toEqual(['apply:boss-resume:complete-source']);
+  });
+
+  it('settled結果の処理が失敗した場合は成功を返さず、再試行できる', async () => {
+    const failure = new Error('result failed');
+    const applyResult = vi.fn().mockRejectedValueOnce(failure).mockResolvedValueOnce(undefined);
+    const { lifecycle, flow } = lifecycleHarness({ applyResult });
+    const encounter = context('boss-resume', { type: 'area-boss' });
+
+    await expect(lifecycle.resumeResult(encounter, result('victory'))).resolves.toBe(false);
+    expect(flow.errors).toEqual([failure]);
+    await expect(lifecycle.resumeResult(encounter, result('victory'))).resolves.toBe(true);
+  });
+
+  it('settled結果の処理中にキャンセルされた場合は成功を返さない', async () => {
+    const flow = flowHarness();
+    const applyResult = vi.fn(async () => flow.cancel());
+    const { lifecycle } = lifecycleHarness({ flow, applyResult });
+
+    await expect(lifecycle.resumeResult(context('boss-resume'), result('victory'))).resolves.toBe(false);
   });
 
   it('cancel後に届いたresultを無視し、fieldを復帰する', async () => {

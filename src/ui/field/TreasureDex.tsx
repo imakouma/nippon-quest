@@ -53,13 +53,13 @@ export function TreasurePager({ areas, area, onChange, children }: TreasurePager
         }
         start.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
       }}
-      onPointerCancel={() => {
-        start.current = null;
+      onPointerCancel={(event) => {
+        if (start.current?.id === event.pointerId) start.current = null;
       }}
       onPointerUp={(event) => {
         const origin = start.current;
-        start.current = null;
         if (origin?.id !== event.pointerId) return;
+        start.current = null;
         const dx = event.clientX - origin.x;
         const dy = event.clientY - origin.y;
         if (Math.abs(dx) >= 35 && Math.abs(dx) > Math.abs(dy) * 1.25) {

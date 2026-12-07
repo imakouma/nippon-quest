@@ -56,6 +56,7 @@ export class MenuListRow extends Component<MenuListRowProps> {
               : undefined
           }
           onPointerEnter={numberOnly ? undefined : () => onPick(index)}
+          onFocus={numberOnly ? () => onPick(index) : undefined}
           onClick={() => (onActivate ?? onPick)(index)}
         >
           {numberOnly && <RubyLabel text={entry.right ?? ''} class="nq-dex-card-number" />}

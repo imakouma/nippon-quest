@@ -7,7 +7,7 @@ import type { EncounterLifecycle } from '../../src/scenes/overworld/encounterLif
 import type { FieldFlowContext } from '../../src/scenes/overworld/fieldFlowRuntime';
 import type { MapTransitionPorts } from '../../src/scenes/overworld/mapTransitionPipeline';
 
-function harness() {
+function harness(completeOnReward = false) {
   let game: GameState = createNewGame({ name: 'ハル', grade: 1 }, 0);
   const controller = new AbortController();
   const scope = createEffectScope({ signal: controller.signal });
@@ -21,7 +21,7 @@ function harness() {
     start: vi.fn(async () => true),
     startInFlow: vi.fn(async () => ({ outcome: 'victory' as const, goldLost: 0 })),
     resumeResult: vi.fn(async () => true),
-    finish: vi.fn(async () => undefined),
+    finish: vi.fn(async () => true),
     cancel: vi.fn(),
   };
   const transitions: MapTransitionPorts = {
@@ -32,16 +32,18 @@ function harness() {
   const showReward = vi.fn(async () => undefined);
   const onFlagSet = vi.fn();
   const movement = vi.fn(async () => undefined);
+  const setGame = vi.fn((next: GameState) => {
+    game = next;
+  });
   const ports = createEventRuntimePorts({
+    completeOnReward,
     flow,
     encounter,
     transitions,
     eventId: 'aomori-ev-scripted',
     stamp: 'aomori:ringo',
     getGame: () => game,
-    setGame: (next) => {
-      game = next;
-    },
+    setGame,
     dialogue: vi.fn(async () => undefined),
     choose: vi.fn(async () => 1),
     question: vi.fn(async () => 0.75),
@@ -67,6 +69,7 @@ function harness() {
     movement,
     ports,
     showReward,
+    setGame,
     transitions,
   };
 }
@@ -92,6 +95,27 @@ describe('event runtime scene ports', () => {
     expect(h.game.dex.motifs).toContain('aomori:ringo');
     expect(h.showReward).toHaveBeenCalledWith([{ kind: 'gold', n: 12 }]);
     expect(h.onFlagSet).toHaveBeenCalledWith('aomori-ev-scripted');
+  });
+
+  it('一度きりの報酬と完了記録を一回のコピーと保存で反映する', async () => {
+    const h = harness(true);
+    const previous = h.game;
+    const clone = vi.spyOn(globalThis, 'structuredClone');
+    try {
+      await h.ports.reward([{ min: 0, reward: { gold: 12 } }], 0);
+      expect(clone).toHaveBeenCalledTimes(1);
+    } finally {
+      clone.mockRestore();
+    }
+
+    expect(h.setGame).toHaveBeenCalledTimes(1);
+    expect(h.setGame).toHaveBeenCalledWith(h.game);
+    expect(h.game.player.gold).toBe(112);
+    expect(h.game.progress.eventsDone).toContain('aomori-ev-scripted');
+    expect(h.game.dex.motifs).toContain('aomori:ringo');
+    expect(previous.player.gold).toBe(100);
+    expect(previous.progress.eventsDone).not.toContain('aomori-ev-scripted');
+    expect(previous.dex.motifs).not.toContain('aomori:ringo');
   });
 
   it('battle は取得済み flow で encounter lifecycle を一度だけ実行して結果を返す', async () => {

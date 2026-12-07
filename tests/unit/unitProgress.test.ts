@@ -86,6 +86,31 @@ describe('aggregateUnitMastery', () => {
     });
   });
 
+  it('対象単元だけを読み取り、旧IDを含めた全体集計と同じ値を返す', () => {
+    let reads = 0;
+    const record = (value: number) => ({
+      get value() {
+        reads += 1;
+        return value;
+      },
+      n: 2,
+      lastAt: 20,
+    });
+    const input = {
+      ...Object.fromEntries(Array.from({ length: 498 }, (_, index) => [`other-${index}`, record(0.1)])),
+      'sansu.g1.tashizan': record(0.5),
+      math_1_2: record(1),
+    };
+    const all = aggregateUnitMastery(input);
+    expect(reads).toBe(500);
+    reads = 0;
+
+    expect(aggregateUnitMastery(input, 'math_1_2')).toEqual({
+      'sansu.g1.tashizan': all['sansu.g1.tashizan'],
+    });
+    expect(reads).toBe(2);
+  });
+
   it('入力を変更せず、返却記録を入力と共有しない', () => {
     const input = {
       'sansu.g1.tashizan': { value: 0.7, n: 3, lastAt: 5 },

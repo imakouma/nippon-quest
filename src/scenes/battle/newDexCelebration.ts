@@ -20,20 +20,27 @@ export interface DexPageSlot {
   target: boolean;
 }
 
-export function buildDexPage(entries: readonly { id: string; known: boolean }[], targetId: string) {
-  const index = entries.findIndex((entry) => entry.id === targetId);
+export function buildDexPage<Entry extends { known: boolean }>(
+  entries: readonly Entry[],
+  targetId: string,
+  idOf: (entry: Entry) => string,
+) {
+  let index = -1;
+  let before = 0;
+  for (const [position, entry] of entries.entries()) {
+    if (entry.known) before++;
+    if (index < 0 && idOf(entry) === targetId) index = position;
+  }
   if (index < 0 || entries[index]!.known) return null;
   const first = Math.floor(index / 6) * 6;
-  const before = entries.filter((entry) => entry.known).length;
   return {
     before,
     after: before + 1,
     total: entries.length,
-    slots: entries.slice(first, first + 6).map((entry, offset): DexPageSlot => ({
-      ...entry,
-      number: first + offset + 1,
-      target: entry.id === targetId,
-    })),
+    slots: entries.slice(first, first + 6).map((entry, offset): DexPageSlot => {
+      const id = idOf(entry);
+      return { id, known: entry.known, number: first + offset + 1, target: id === targetId };
+    }),
   };
 }
 
@@ -46,10 +53,7 @@ export function prepareNewDexCelebration(
 ) {
   if (!shouldCelebrateNewRecruit(outcome, monsterId, game.dex.monsters)) return null;
   const catalog = monsterCatalog(content, game, false);
-  const page = buildDexPage(
-    catalog.map(({ m, known }) => ({ id: m.id, known })),
-    monsterId,
-  );
+  const page = buildDexPage(catalog, monsterId, ({ m }) => m.id);
   if (!page) return null;
   return {
     ...page,

@@ -1,5 +1,7 @@
 import type Phaser from 'phaser';
 
+type CanvasSource = HTMLCanvasElement | (() => HTMLCanvasElement);
+
 /** 完成済み Canvas は画素編集用の CanvasTexture を作らず、そのまま登録する。 */
 function addStaticCanvas(textures: Phaser.Textures.TextureManager, key: string, canvas: HTMLCanvasElement) {
   const texture = textures.create(key, canvas);
@@ -17,11 +19,12 @@ function addStaticCanvas(textures: Phaser.Textures.TextureManager, key: string, 
 export function addSheet(
   textures: Phaser.Textures.TextureManager,
   key: string,
-  canvas: HTMLCanvasElement,
+  source: CanvasSource,
   fw: number,
   fh: number,
 ): void {
   if (textures.exists(key)) return;
+  const canvas = typeof source === 'function' ? source() : source;
   const tex = addStaticCanvas(textures, key, canvas);
   if (!tex) return;
   const cols = Math.floor(canvas.width / fw);
@@ -31,10 +34,7 @@ export function addSheet(
 }
 
 /** 1 枚絵のテクスチャ（同じキーがあれば何もしない） */
-export function addImage(
-  textures: Phaser.Textures.TextureManager,
-  key: string,
-  canvas: HTMLCanvasElement,
-): void {
-  if (!textures.exists(key)) addStaticCanvas(textures, key, canvas);
+export function addImage(textures: Phaser.Textures.TextureManager, key: string, source: CanvasSource): void {
+  if (textures.exists(key)) return;
+  addStaticCanvas(textures, key, typeof source === 'function' ? source() : source);
 }

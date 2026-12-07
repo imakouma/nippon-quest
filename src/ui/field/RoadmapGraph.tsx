@@ -204,23 +204,29 @@ export function RoadmapGraph({
     });
   };
 
+  const startPinch = (viewport: HTMLElement) => {
+    const [a, b] = gesture.current.pointers.values();
+    if (!a || !b) return;
+    const center = localPoint(viewport, (a.x + b.x) / 2, (a.y + b.y) / 2);
+    const { zoom, pan } = view.current;
+    gesture.current.distance = Math.hypot(a.x - b.x, a.y - b.y);
+    gesture.current.zoom = zoom;
+    gesture.current.worldX = (center.x - pan.x) / zoom;
+    gesture.current.worldY = (center.y - pan.y) / zoom;
+    drag.current.moved = true;
+  };
+
   const onPointerDown = (event: PointerEvent) => {
     if (event.button !== 0) return;
     dismissGestureHint();
     const viewport = event.currentTarget as HTMLElement;
     const points = gesture.current.pointers;
     points.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    drag.current.moved = false;
-    if (points.size === 2) {
-      const [a, b] = [...points.values()];
-      if (!a || !b) return;
-      const center = localPoint(viewport, (a.x + b.x) / 2, (a.y + b.y) / 2);
-      gesture.current.distance = Math.hypot(a.x - b.x, a.y - b.y);
-      gesture.current.zoom = view.current.zoom;
-      gesture.current.worldX = (center.x - view.current.pan.x) / view.current.zoom;
-      gesture.current.worldY = (center.y - view.current.pan.y) / view.current.zoom;
-      for (const pointerId of points.keys()) viewport.setPointerCapture?.(pointerId);
-      drag.current.moved = true;
+    if (points.size > 1) {
+      if (points.size === 2) {
+        startPinch(viewport);
+        for (const pointerId of points.keys()) viewport.setPointerCapture?.(pointerId);
+      }
       return;
     }
     drag.current = {
@@ -239,7 +245,7 @@ export function RoadmapGraph({
     points.set(event.pointerId, { x: event.clientX, y: event.clientY });
     const viewport = event.currentTarget as HTMLElement;
     if (points.size >= 2) {
-      const [a, b] = [...points.values()];
+      const [a, b] = points.values();
       if (!a || !b || gesture.current.distance <= 0) return;
       const center = localPoint(viewport, (a.x + b.x) / 2, (a.y + b.y) / 2);
       const level = clampZoom(
@@ -268,7 +274,11 @@ export function RoadmapGraph({
 
   const onPointerUp = (event: PointerEvent) => {
     const points = gesture.current.pointers;
-    points.delete(event.pointerId);
+    if (!points.delete(event.pointerId)) return;
+    if (points.size >= 2) {
+      startPinch(event.currentTarget as HTMLElement);
+      return;
+    }
     if (points.size === 1) {
       const [pointerId, point] = [...points.entries()][0] ?? [];
       if (pointerId !== undefined && point) {
