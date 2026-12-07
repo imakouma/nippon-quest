@@ -1,5 +1,5 @@
 import { masteryRecordSchema } from '../../src/core/state/schema';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { QuestionBank } from '../../src/questions/engine/bank';
 import { MasteryStore } from '../../src/questions/engine/mastery';
 import {
@@ -371,6 +371,23 @@ describe('pick（出題選択・GDD §5.4）', () => {
         battleQuestionStatus: (id) => (id === playable ? 'perfect' : 'unanswered'),
       })?.id,
     ).toBe(playable);
+  });
+
+  it('弱点判定で単元の習熟度を一度ずつ確認し、候補の順は維持する', () => {
+    const bank = bankOf([
+      q('first', { unit: 'less-weak' }),
+      q('second', { unit: 'weakest' }),
+      q('third', { unit: 'less-weak' }),
+      q('fourth', { unit: 'strong' }),
+    ]);
+    const mastery = new MasteryStore();
+    mastery.record('less-weak', { score: 0.6 }, 1);
+    mastery.record('strong', { score: 1 }, 1);
+    const get = vi.spyOn(mastery, 'get');
+    const next = vi.fn(() => 0);
+    expect(pickQuestion(bank, baseQuery, mastery, { next })?.id).toBe('first');
+    expect(get.mock.calls).toEqual([['less-weak'], ['weakest'], ['strong']]);
+    expect(next).toHaveBeenCalledTimes(2);
   });
 
   it('弱い単元がだいたい 7割で選ばれる', () => {
