@@ -2754,7 +2754,7 @@
     "saveError": "セーブに しっぱいしました。\n\nあそんだ きろくを のこすため、もういちど おしてね。",
     "retry": "もういちど",
     "tagline": "にほんを たびして、たたかって、まなぶ RPG",
-    "credits": "フォント：PixelMplus（M+ FONTS PROJECT）　ちず：国土地理院[こくどちりいん]（地球地図日本[ちきゅうちずにほん]・標高[ひょうこう]タイル）、Natural Earth"
+    "credits": "フォント：PixelMplus（M+ FONTS PROJECT）　ちず：国土地理院[こくどちりいん]（地球地図日本[ちきゅうちずにほん]・標高[ひょうこう]タイル）、Natural Earth、© OpenStreetMap contributors"
   },
   "cutscene": {
     "sceneLabel": "ものがたりの シーン",
