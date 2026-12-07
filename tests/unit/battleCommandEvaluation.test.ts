@@ -266,6 +266,27 @@ describe('evaluateBattleCommand', () => {
     });
   });
 
+  it('所持中の贈り物による勧誘可否は敵の定義を一度だけ取得する', async () => {
+    const state = await setup();
+    state.ally.items = { 'aomori-ringo': 1 };
+    const monsters = new Map(D.monsters);
+    const get = vi.spyOn(monsters, 'get');
+    const commands = (over: Partial<BattleCommandEvaluationContext> = {}) =>
+      buildCommandOptions({ state, deps: { ...D, monsters }, context: context(over) });
+
+    expect(commands()).toContainEqual({ kind: 'recruit', disabled: false, glow: true });
+    expect(get).toHaveBeenCalledExactlyOnceWith(state.enemy.refId);
+
+    delete state.ally.items['aomori-ringo'];
+    get.mockClear();
+    expect(commands().some(({ kind }) => kind === 'recruit')).toBe(false);
+    expect(get).toHaveBeenCalledExactlyOnceWith(state.enemy.refId);
+
+    get.mockClear();
+    expect(commands({ storyCompanionUnlocked: false }).some(({ kind }) => kind === 'recruit')).toBe(false);
+    expect(get).not.toHaveBeenCalled();
+  });
+
   it('ボス・仲間化不可・撃破済みの敵をそれぞれ拒否する', async () => {
     const boss = await setup();
     boss.isBossBattle = true;

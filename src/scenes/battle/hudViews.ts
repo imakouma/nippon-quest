@@ -275,16 +275,7 @@ export function buildCommandOptions(input: {
     firstSwapEvaluation ??= evaluation;
     return evaluation.allowed;
   });
-  const recruitItem = deps.monsters.get(state.enemy.refId)?.recruitItem;
-  const recruit = evaluateBattleCommand(
-    state,
-    {
-      kind: 'recruit',
-      itemId: recruitItem && (state.ally.items[recruitItem] ?? 0) > 0 ? recruitItem : undefined,
-    },
-    deps,
-    context,
-  );
+  const recruit = evaluateBattleCommand(state, { kind: 'recruit', useOwnedGift: true }, deps, context);
   const flee = evaluateBattleCommand(state, { kind: 'flee' }, deps, context);
   const skillAllowed = skills.some(({ evaluation }) => evaluation.allowed);
   const special = skills.some(({ entry, evaluation }) => entry.skill.costGauge > 0 && evaluation.allowed);

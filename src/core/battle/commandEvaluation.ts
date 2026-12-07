@@ -25,7 +25,7 @@ export type BattleCommandRef =
   | { kind: 'skill'; skillId: string; actorId?: string }
   | { kind: 'item'; itemId: string; hasActionResult?: boolean }
   | { kind: 'swap'; monsterIndex: number }
-  | { kind: 'recruit'; itemId?: string };
+  | { kind: 'recruit'; itemId?: string; useOwnedGift?: boolean };
 
 export type BattleCommandBlockReason =
   | 'battle-over'
@@ -369,8 +369,13 @@ function evaluateCommand(
       if (!monster || monster.recruitRate <= 0) return denied('enemy-not-recruitable');
       if (state.enemy.hp <= 0) return denied('enemy-unavailable');
       const gift = monster.recruitItem;
-      if (ref.itemId !== undefined) {
-        if (!gift || ref.itemId !== gift) return denied('invalid-recruit-gift');
+      const itemId =
+        ref.itemId ??
+        (context.phase === 'selection' && ref.useOwnedGift && gift && (state.ally.items[gift] ?? 0) > 0
+          ? gift
+          : undefined);
+      if (itemId !== undefined) {
+        if (!gift || itemId !== gift) return denied('invalid-recruit-gift');
         if ((state.ally.items[gift] ?? 0) <= 0) return denied('item-not-owned');
         return allowed(
           state.ally.hero.id,
