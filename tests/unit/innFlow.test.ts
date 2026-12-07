@@ -17,6 +17,7 @@ describe('宿屋の宿泊フロー', () => {
     });
     const persist = vi.fn(() => pendingSave);
     const onFree = vi.fn(async () => {});
+    const clone = vi.spyOn(globalThis, 'structuredClone');
     const stay = commitInnStay({
       getGame: () => game,
       persist,
@@ -26,9 +27,13 @@ describe('宿屋の宿泊フロー', () => {
       onFree,
     });
 
+    const cloneCount = clone.mock.calls.length;
+    clone.mockRestore();
+    expect(cloneCount).toBe(1);
+    expect(game.player).toMatchObject({ hp: 1, gold: 50 });
     expect(persist).toHaveBeenCalledWith(
       expect.objectContaining({
-        player: expect.objectContaining({ hp: 40, gold: 55 }),
+        player: expect.objectContaining({ hp: 40, mp: 10, gold: 55 }),
         progress: expect.objectContaining({ lastInn: inn }),
       }),
     );
