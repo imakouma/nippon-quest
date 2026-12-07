@@ -16,8 +16,9 @@ import {
 import { applyBattleResult, type BattleSummary } from '../../src/core/progression/battleResult';
 import { setDictionary, type I18nDict } from '../../src/ui/i18n';
 import { content } from './helpers';
+import { itemIconUrl } from '../../src/rendering/itemIcons';
 
-vi.mock('../../src/rendering/itemIcons', () => ({ itemIconUrl: () => 'item-icon' }));
+vi.mock('../../src/rendering/itemIcons', () => ({ itemIconUrl: vi.fn(() => 'item-icon') }));
 
 const game = () => chooseStoryCompanion(createNewGame({ name: 'ハル', grade: 3 }, 1_000), 'iwate-kagurabi');
 
@@ -109,6 +110,21 @@ describe('フィールドメニューの表示モデル', () => {
     expect(storedBagThings(next, c)).toContainEqual(
       expect.objectContaining({ key: 'inv:aomori-ringo-no-yoroi', inBag: false }),
     );
+  });
+
+  it('道具と装備の一覧と詳細で取得済みのアイコンを共有する', async () => {
+    const c = await content();
+    const state = game();
+    state.inventory = { 'aomori-ringo': 1, 'aomori-ringo-no-yoroi': 1, 'learning-fragment': 1 };
+    vi.mocked(itemIconUrl).mockClear();
+
+    const rows = storedBagThings(state, c);
+
+    expect(rows).toHaveLength(3);
+    expect(rows.map(({ icon, art }) => [icon, art])).toEqual(
+      Array.from({ length: 3 }, () => ['item-icon', 'item-icon']),
+    );
+    expect(itemIconUrl).toHaveBeenCalledTimes(3);
   });
 
   it('バッグの使用可否は道具の定義を一度ずつ取得して判定する', async () => {
