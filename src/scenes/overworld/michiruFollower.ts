@@ -15,7 +15,8 @@ export function createMichiruFollower(
     .setInteractive({ useHandCursor: true });
   michiru.on(
     'pointerdown',
-    (_pointer: Phaser.Input.Pointer, _x: number, _y: number, event: Phaser.Types.Input.EventData) => {
+    (pointer: Phaser.Input.Pointer, _x: number, _y: number, event: Phaser.Types.Input.EventData) => {
+      if (!pointer.leftButtonDown()) return;
       event.stopPropagation();
       onOpen();
     },
@@ -41,6 +42,8 @@ export function positionMichiruFollower(
   michiru.setPosition(michiru.x + dx * amount, michiru.y + dy * amount);
   michiru.setData(FIELD_ELEVATION_DATA_KEY, player.getData(FIELD_ELEVATION_DATA_KEY));
   const wingFrame = Math.floor(time / 100) % 4;
-  michiru.setFrame(walkFrame(facing, wingFrame === 3 ? 1 : (wingFrame as 0 | 1 | 2)));
-  michiru.setDepth(player.y + 1);
+  const frame = walkFrame(facing, wingFrame === 3 ? 1 : (wingFrame as 0 | 1 | 2));
+  if (Number(michiru.frame.name) !== frame) michiru.setFrame(frame);
+  const depth = player.y + 1;
+  if (michiru.depth !== depth) michiru.setDepth(depth);
 }

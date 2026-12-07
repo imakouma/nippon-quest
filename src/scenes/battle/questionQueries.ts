@@ -9,10 +9,9 @@ export function battleQuestionStatus(
   game: GameState,
   subject: Subject,
 ): (id: string) => BattleQuestionStatus {
-  const perfect = perfectQuestionIds(game, subject);
-  const { attempts, mistakes, mistakeDates, recent } = game.learning;
+  const { mistakes, mistakeDates, recent } = game.learning;
   const answered = new Set([...mistakes, ...Object.keys(mistakeDates ?? {}), ...recent]);
-  for (const attempt of attempts) answered.add(attempt.questionId);
+  const perfect = perfectQuestionIds(game, subject, answered);
   return (id) => {
     if (perfect.has(id)) return 'perfect';
     return answered.has(id) ? 'imperfect' : 'unanswered';
@@ -22,11 +21,11 @@ export function battleQuestionStatus(
 /** ruleset に従い、従来の skill query または明示された scripted query を選ぶ。 */
 export function selectBattleQuestionQuery(
   rule: QuestionRule,
-  skillDriven: QuestionQuery,
+  skillDriven: () => QuestionQuery,
   scripted: readonly QuestionQuery[] | undefined,
   index: number,
 ): QuestionQuery {
-  if (rule.mode === 'skill-driven') return skillDriven;
+  if (rule.mode === 'skill-driven') return skillDriven();
   if (!scripted?.length) throw new Error('scripted question query is required for this battle ruleset');
   return scripted[index % scripted.length]!;
 }

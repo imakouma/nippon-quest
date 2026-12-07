@@ -47,6 +47,8 @@ test('ローカル確認URLで古いセーブを消し、3枠とも新規作成�
   const slots = page.locator('.nq-save-slots > div > button');
   await expect(slots).toHaveCount(3);
   await expect(slots.first()).toBeFocused();
+  await slots.first().dispatchEvent('keydown', { key: 'z', repeat: true, bubbles: true });
+  await expect(slotDialog).toBeVisible();
   await expect(slotDialog.locator('.nq-save-slots-hint')).toHaveCount(0);
   await page.keyboard.press('ArrowDown');
   await expect(slots.nth(1)).toBeFocused();
@@ -66,7 +68,13 @@ test('ローカル確認URLで古いセーブを消し、3枠とも新規作成�
     await expect(slots.nth(index)).not.toContainText(/Lv|★|うわがき/);
   }
   await page.screenshot({ path: testInfo.outputPath('empty-save-slots.png'), fullPage: true });
-  await page.keyboard.press('Escape');
+  await page.keyboard.press('End');
+  await page.keyboard.press('z');
   await expect(slotDialog).toHaveCount(0);
   await expect(newGame).toBeFocused();
+  await newGame.click();
+  await expect(slots.first()).toBeFocused();
+  await page.keyboard.press('z');
+  await expect(slotDialog).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'たびの じゅんび' })).toBeVisible();
 });

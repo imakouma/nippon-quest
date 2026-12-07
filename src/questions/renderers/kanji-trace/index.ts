@@ -46,7 +46,7 @@ export const kanjiTraceRenderer: QuestionRenderer = {
             resolve({
               questionId: ctx.question.id,
               score,
-              timeMs: Math.round((answeredAt ?? performance.now()) - startedAt),
+              timeMs: Math.round(answeredAt - startedAt),
               attempts,
               timedOut,
               detail: payload.mode === 'reading' ? { chosen, order } : { match },

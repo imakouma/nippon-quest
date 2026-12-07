@@ -1,6 +1,9 @@
 import { act, createBattle } from '../../src/core/battle/engine';
 import { partyFromGameState } from '../../src/core/battle/setup';
-import { prepareOpeningEncounter } from '../../src/scenes/battle/aomoriOpeningEncounter';
+import {
+  applyAomoriBattleTutorial,
+  prepareOpeningEncounter,
+} from '../../src/scenes/battle/aomoriOpeningEncounter';
 import { content, deps } from './helpers';
 import { expect, it } from 'vitest';
 import { aomoriKodamaruPhase, setAomoriKodamaruPhase } from '../../src/core/progression/aomoriKodamaru';
@@ -54,4 +57,38 @@ it('Sannai starts with Kagurabi and its first fire skill hits Ringoron for weakn
       elementMult: 2,
     }),
   );
+});
+
+it('keeps spent skill MP when an unrostered companion joins the Riku rematch', async () => {
+  const game = createNewGame({ name: 'ハル', grade: 1 });
+  const support = {
+    uid: 'aomori-ringoron#1',
+    monsterId: 'aomori-ringoron',
+    level: 1,
+    xp: 0,
+    skillMp: { 'sk-happa-tobashi': 0 },
+  };
+  game.party.owned.push(support);
+  game.progress.counters['story.aomori.riku'] = 1;
+  game.progress.eventsDone.push('story.aomori.musubi.aomori-ringoron.1');
+  const c = await content();
+  const ally = partyFromGameState(game, c);
+  const def = c.monsters.get('iwate-kagurabi')!;
+  const launch = {
+    encounterId: 'riku-rematch',
+    encounterSource: { type: 'aomori-rival' },
+    enemyId: def.id,
+    level: 4,
+    zone: 'field',
+    isBoss: true,
+  } as const;
+  const enemy = prepareOpeningEncounter(launch, game, c, ally, def, 'boss');
+  const state = createBattle({ ally, enemy, seed: 'riku-rematch' }, await deps());
+  expect(state.ally.monsters).toHaveLength(0);
+
+  applyAomoriBattleTutorial(launch, game, c, state);
+
+  expect(state.scriptedSupportId).toBe(support.uid);
+  expect(state.ally.monsters[0]?.skillMp).toEqual(support.skillMp);
+  expect(state.ally.monsters[0]?.skillMp).not.toBe(support.skillMp);
 });

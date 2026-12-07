@@ -68,12 +68,61 @@ for (const tab of ['マナビモノ', 'おたから']) {
         .locator('.nq-treasure-effect')
         .evaluate((el) => el.scrollHeight > el.clientHeight);
       expect(clipped).toBe(false);
+      for (const [viewportSize, secondaryEnd] of [
+        [{ width: 844, height: 390 }, 'pointerup'],
+        [{ width: 851, height: 393 }, 'pointercancel'],
+      ] as const) {
+        await page.setViewportSize(viewportSize);
+        const swipe = (cancelPrimary: boolean) =>
+          viewport.evaluate(
+            (target, options) => {
+              const pointer = (type: string, pointerId: number, clientX: number) =>
+                target.dispatchEvent(
+                  new PointerEvent(type, {
+                    bubbles: true,
+                    pointerType: 'touch',
+                    pointerId,
+                    isPrimary: pointerId === 1,
+                    clientX,
+                  }),
+                );
+              pointer('pointerdown', 1, 150);
+              pointer('pointerdown', 2, 160);
+              pointer(options.secondaryEnd, 2, 160);
+              if (options.cancelPrimary) pointer('pointercancel', 1, 150);
+              pointer('pointerup', 1, 60);
+            },
+            { cancelPrimary, secondaryEnd },
+          );
+        await swipe(true);
+        await expect(treasure.locator('.nq-treasure-heading')).toContainText('みのり');
+        await swipe(false);
+        await expect(treasure.locator('.nq-treasure-heading')).toContainText('ぬくもり');
+        await viewport.press('PageUp');
+        await expect(treasure.locator('.nq-treasure-heading')).toContainText('みのり');
+      }
       await page.screenshot({ path: info.outputPath('treasure-dex.png') });
       return;
     }
 
     const regions = page.locator('.nq-dex-region summary');
     const regionOptions = page.locator('.nq-dex-region-options');
+    const picker = page.locator('details.nq-dex-region');
+    await regions.focus();
+    await page.keyboard.press('Enter');
+    await expect(picker).toHaveAttribute('open', '');
+    await page.keyboard.press('Tab');
+    await expect(regionOptions.getByRole('button').first()).toBeFocused();
+    await expect(picker).toHaveAttribute('open', '');
+    await regionOptions.getByRole('button').last().focus();
+    await page.keyboard.press('Tab');
+    await expect(picker).not.toHaveAttribute('open', '');
+    await expect(page.locator('.nq-menu-back')).toBeFocused();
+    await regions.click();
+    await regionOptions.getByRole('button').first().focus();
+    await page.keyboard.press('Escape');
+    await expect(picker).not.toHaveAttribute('open', '');
+    await expect(regions).toBeFocused();
     await regions.click();
     await regionOptions.getByRole('button', { name: /東北|とうほく/ }).click();
     const grid = page.locator('.nq-dex-numbered');
@@ -86,7 +135,12 @@ for (const tab of ['マナビモノ', 'おたから']) {
     await expect(grid.locator('.nq-party-tag')).toHaveCount(0);
     const detail = page.locator('.nq-dex-info');
     await expect(detail).toHaveCount(0);
-    await owned.click();
+    await owned.focus();
+    await page.keyboard.down('z');
+    await expect(detail).toBeVisible();
+    await page.keyboard.down('z');
+    await expect(detail).toBeVisible();
+    await page.keyboard.up('z');
     await expect(detail.locator('.nq-dex-travel-name')).not.toHaveText('？？？');
     const panelBox = await detail.boundingBox();
     const gridBox = await grid.boundingBox();
@@ -143,5 +197,19 @@ for (const tab of ['マナビモノ', 'おたから']) {
     await expect(owned.locator('.nq-dex-card-number')).toHaveText(ownedNumber!);
     const numbers = await cards.locator('.nq-dex-card-number').allTextContents();
     expect(new Set(numbers).size).toBe(numbers.length);
+    await cards.first().focus();
+    await page.keyboard.press('Tab');
+    const second = cards.nth(1);
+    await expect(second).toBeFocused();
+    await expect(second).toHaveAttribute('aria-current', 'true');
+    await page.keyboard.press('z');
+    await expect(second).toHaveAttribute('aria-expanded', 'true');
+    await expect(detail).toBeVisible();
+
+    const back = page.locator('button.nq-menu-back');
+    await back.focus();
+    await page.keyboard.press('z');
+    await expect(page.locator('.nq-menu-home')).toBeVisible();
+    await expect(detail).toHaveCount(0);
   });
 }

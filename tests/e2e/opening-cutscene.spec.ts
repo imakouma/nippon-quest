@@ -139,7 +139,13 @@ test('オートOFFの紙芝居は決定キーを押し直したときだけ進�
   await page.getByRole('button', { name: /スロット 1/ }).click();
   await page.getByRole('button', { name: 'はじめる' }).click();
   const scene = page.getByRole('dialog', { name: 'ものがたりの シーン' });
-  await scene.getByRole('button', { name: 'オート ON' }).click();
+  const auto = scene.getByRole('button', { name: 'オート ON' });
+  await auto.focus();
+  const pausedIndex = (await scene.getAttribute('data-scene-index'))!;
+  await page.keyboard.press('z');
+  await expect(scene.getByRole('button', { name: 'オート OFF' })).toBeFocused();
+  await expect(scene).toHaveAttribute('data-scene-index', pausedIndex);
+  await scene.focus();
   const completeLine = scene.locator('p[aria-live="polite"]');
   await expect(completeLine).toBeVisible({ timeout: 20_000 });
   const index = Number(await scene.getAttribute('data-scene-index'));
@@ -153,6 +159,11 @@ test('オートOFFの紙芝居は決定キーを押し直したときだけ進�
 
   await page.keyboard.press('z');
   await expect(scene).toHaveAttribute('data-scene-index', String(index + 2));
+
+  await scene.getByRole('button', { name: 'スキップ' }).focus();
+  await page.keyboard.press('z');
+  await expect(scene).toHaveCount(0);
+  await expect(page.getByRole('textbox', { name: 'なまえ' })).toBeVisible();
 });
 
 for (const [device, viewport] of [
@@ -178,14 +189,40 @@ for (const [device, viewport] of [
       const advance = scene.getByRole('button', { name: 'つぎの せりふへ' });
       await advance.tap();
       if ((await scene.getAttribute('data-scene-index')) === index) await advance.tap();
-      await expect(scene).not.toHaveAttribute('data-scene-index', index);
+      const nextIndex = Number(index) + 1;
+      await expect(scene).toHaveAttribute('data-scene-index', String(nextIndex));
+
+      await expect(scene.locator('p[aria-live="polite"]')).toBeVisible({ timeout: 20_000 });
+      await advance.evaluate((button: HTMLButtonElement) => {
+        button.click();
+        button.click();
+      });
+      await expect(scene).toHaveAttribute('data-scene-index', String(nextIndex + 1));
 
       await scene.getByRole('button', { name: 'スキップ' }).tap();
       const namePrompt = page.getByRole('dialog', { name: /ものがたり.*(?:名前|なまえ)/ });
-      await namePrompt.getByRole('textbox', { name: 'なまえ' }).fill('ハル');
-      await namePrompt.getByRole('button', { name: 'これで けってい' }).tap();
+      const name = namePrompt.getByRole('textbox', { name: 'なまえ' });
+      const decide = namePrompt.getByRole('button', { name: 'これで けってい' });
+      if (device === 'iPhone 13') {
+        await name.fill('ハル');
+        await decide.tap();
+      } else {
+        await name.press('z');
+        await expect(name).toHaveValue('z');
+        await name.fill('ハル');
+        await page.keyboard.press('Tab');
+        await expect(decide).toBeFocused();
+        await page.keyboard.press('z');
+      }
       await expect(art).toHaveAttribute('src', /\/paper\/19\.webp$/);
-      await scene.getByRole('button', { name: 'ぼうけんを はじめる' }).tap({ timeout: 60_000 });
+      await scene.getByRole('button', { name: 'オート ON' }).tap();
+      const begin = scene.getByRole('button', { name: 'ぼうけんを はじめる' });
+      for (let step = 0; step < 8 && !(await begin.isVisible()); step++) {
+        await advance.press('Enter');
+      }
+      await expect(begin).toBeFocused();
+      if (device === 'iPhone 13') await page.keyboard.press('Enter');
+      else await begin.tap();
       const tutorial = page.locator('.nq-dlg');
       await expect(tutorial).toBeVisible();
       const tutorialArt = tutorial.locator('.nq-dlg-illustration');

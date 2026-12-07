@@ -47,7 +47,7 @@ function normalizeTouchedMarkers(
 
 export function applyLearningRewards(prev: GameState, outcome: LearningRewardOutcome): LearningRewardResult {
   const canonicalUnit = canonicalUnitId(outcome.unit);
-  const mastery = aggregateUnitMastery(prev.learning.mastery)[canonicalUnit];
+  const mastery = aggregateUnitMastery(prev.learning.mastery, canonicalUnit)[canonicalUnit];
   const normalizedMarkers = normalizeTouchedMarkers(prev.learning.masteredRewardUnits, canonicalUnit);
   const mastered = !!mastery && mastery.n >= 3 && mastery.value >= 0.8 && !normalizedMarkers.alreadyMastered;
   const corrected =

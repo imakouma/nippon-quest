@@ -184,11 +184,11 @@ type BattleActionEvent =
   | { t: 'itemUsed'; itemId: string; targetId: string; side?: Side }
   | { t: 'recruitGift'; itemId: string; targetId: string }
   /** auto = オトモが たおれて、次の 仲間が 自動で 前に 出た */
-  | { t: 'swap'; from: string; to: string; auto?: boolean }
+  | { t: 'swap'; from: string; to: string; toHp: number; auto?: boolean }
   | { t: 'recruitAttempt'; targetId: string; success: boolean; chance: number; shakes?: number }
   | { t: 'fleeAttempt'; success: boolean; chance: number }
   | { t: 'ko'; side: Side; targetId: string }
-  | { t: 'bossPhase'; phaseIndex: number; line?: string }
+  | { t: 'bossPhase'; phaseIndex: number; element: Element; line?: string }
   /** xp・gold は コンボ ボーナス（bonus 倍）込み */
   | {
       t: 'victory';

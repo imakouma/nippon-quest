@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createBattle } from '../../src/core/battle/engine';
 import { makeMonster } from '../../src/core/battle/factory';
-import { applyBattleResult, type BattleSummary } from '../../src/core/progression/battleResult';
+import { applyBattleResult, levelForXp, type BattleSummary } from '../../src/core/progression/battleResult';
 import {
   settleBattleBag,
   settleBattleOnce,
@@ -140,6 +140,30 @@ describe('バトル後のバッグ編成', () => {
 
     expect(settled.state.learning.playSecondsByDate['2026-10-08']).toBe(75);
     expect(settled.state.player.gold).toBe(started.player.gold + 10);
+  });
+
+  it('実際の経験値表の境界と上限を保ち、カンスト付近でも参照を絞る', async () => {
+    const c = await content();
+    for (const table of [c.xp.hero, c.xp.monster]) {
+      for (const cap of [1, 10, table.length, table.length + 10]) {
+        for (const threshold of table) {
+          for (const xp of [threshold - 1, threshold, threshold + 1]) {
+            const reached = table.findIndex((value) => value > xp);
+            const uncapped = reached < 0 ? table.length : Math.max(1, reached);
+            expect(levelForXp(table, xp, cap)).toBe(Math.min(cap, uncapped));
+          }
+        }
+      }
+      let reads = 0;
+      const measured = new Proxy(table, {
+        get(values, key, receiver) {
+          if (typeof key === 'string' && /^\d+$/.test(key)) reads++;
+          return Reflect.get(values, key, receiver);
+        },
+      });
+      expect(levelForXp(measured, table.at(-1)!)).toBe(table.length);
+      expect(reads).toBeLessThanOrEqual(Math.ceil(Math.log2(table.length)));
+    }
   });
 
   it('経験値で到達したレベルをセーブ状態にも反映する', async () => {
@@ -352,6 +376,23 @@ describe('battle settlement ledger', () => {
 });
 
 describe('戦闘で拾ったどうぐ', () => {
+  it.each([false, true])('ドロップで在庫が増えたときだけ自動配置する（戦闘中の消費: %s）', async (spent) => {
+    const { c, state, snapshot } = await resumableBattle();
+    const itemId = 'aomori-ringo';
+    const cap = Number.MAX_SAFE_INTEGER;
+    state.inventory[itemId] = cap;
+    state.party.bagItems = [];
+    const result = summary({ drops: [itemId], items: spent ? { [itemId]: cap - 1 } : {} });
+
+    const settled = settleBattleOnce(
+      state,
+      { battleId: snapshot.battleId, sequence: snapshot.sequence, summary: result },
+      c,
+    );
+    expect(settled.state.inventory[itemId]).toBe(cap);
+    expect(settled.state.party.bagItems).toEqual(spent ? [itemId] : []);
+  });
+
   it('使用できる消耗品をバッグへ入れ、重複しても1種類として扱う', async () => {
     const { c, state, snapshot } = await resumableBattle();
     const result = summary({ drops: ['aomori-ringo', 'aomori-ringo', 'aomori-ringo-no-yoroi'] });

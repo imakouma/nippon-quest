@@ -18,6 +18,10 @@ describe('text-input numeric grading', () => {
   it('同じ10進数を桁数や全角にかかわらず正解にする', () => {
     expect(score('7.6', '７．６０')).toBe(1);
     expect(score('0.5', '00.500')).toBe(1);
+    expect(score('0.5', '.5')).toBe(1);
+    expect(score('-0.5', '－．５０')).toBe(1);
+    expect(score('0', '.')).toBe(0);
+    expect(score('0.5', '.50000000000000001')).toBe(0);
     expect(score('0', '-0.00')).toBe(1);
     expect(textInputScore({ prompt: 'p', answers: ['7.6', '2'] }, ['7.60', '3'])).toBe(0.5);
   });

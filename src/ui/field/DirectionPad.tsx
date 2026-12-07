@@ -11,8 +11,10 @@ const directions = [
 
 export function DirectionPad({
   onDirection,
+  onStep,
 }: {
   onDirection: (direction: VirtualStickDirection | null) => void;
+  onStep?: (direction: VirtualStickDirection) => void;
 }) {
   const pointer = useRef<number | null>(null);
   useEffect(() => () => onDirection(null), []);
@@ -28,6 +30,13 @@ export function DirectionPad({
           type="button"
           class={`nq-direction-pad-${direction}`}
           aria-label={t(label)}
+          onClick={(event) => {
+            if (event.detail === 0) onStep?.(direction);
+          }}
+          onKeyDown={(event) => {
+            if (onStep && event.repeat && (event.key === 'Enter' || event.key === ' '))
+              event.preventDefault();
+          }}
           onPointerDown={(event) => {
             if (event.button !== 0 || pointer.current !== null) return;
             event.preventDefault();

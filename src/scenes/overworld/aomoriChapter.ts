@@ -223,10 +223,11 @@ export async function visitAomoriStoryPlace(
       if (morning) await field.talk(illustratedAomoriLines(morningImage, beats([morning])));
       const current = field.gs();
       if (current) {
-        field.setGame(rewardAreaBoss(current, 'aomori').state);
-        await field.talk(
-          illustratedAomoriLines(morningImage, [{ text: t('field.aomoriRoute.borderNowOpen') }]),
-        );
+        const { state, awarded } = rewardAreaBoss(current, 'aomori');
+        field.setGame(state);
+        const lines = [{ text: t('field.aomoriRoute.borderNowOpen') }];
+        if (awarded > 0) lines.push({ text: t('field.trialCoreReward', { n: awarded }) });
+        await field.talk(illustratedAomoriLines(morningImage, lines));
       }
       return;
     }
@@ -259,6 +260,15 @@ export async function visitAomoriStoryPlace(
       ),
       [t('field.aomoriRoute.drumOnce'), t('field.aomoriRoute.drumRepeat'), t('field.aomoriRoute.retryLater')],
     );
+    if (practice === 1) {
+      await field.talk(
+        aomoriRegionalPaper(
+          festivalBeat.id,
+          [{ speaker: t('field.aomoriRoute.nebutaTaisho'), text: t('field.aomoriRoute.drumPracticeHint') }],
+          game,
+        ),
+      );
+    }
     if (practice !== 0) return;
     const challenge = await field.choose(
       aomoriRegionalPaper(

@@ -686,8 +686,19 @@ test('9つの実在交通を種類別に表示し、960×540と844×390に収め
     );
     await expect(overlay.locator('.nq-travel-route'), link.id).not.toHaveText('');
     await expect(overlay.locator('.nq-travel-endpoints'), link.id).toHaveAttribute('aria-label', / から /);
-    await overlay.locator('.nq-travel-cancel').click();
-    await expect(overlay, link.id).toBeHidden();
+    const cancel = overlay.locator('.nq-travel-cancel');
+    if (link === firstLink) {
+      const before = await progressSnapshot(page);
+      await cancel.press('z');
+      await expect(overlay, link.id).toBeHidden();
+      expect(await progressSnapshot(page)).toMatchObject({
+        currentMap: before.currentMap,
+        position: before.position,
+      });
+    } else {
+      await cancel.click();
+      await expect(overlay, link.id).toBeHidden();
+    }
   }
 
   await page.setViewportSize({ width: 844, height: 390 });
@@ -729,10 +740,47 @@ test('実在交通は経路を確認表示し、移動中表示をスキップ�
     'とまこまいにしこう から おおあらいこう',
   );
 
-  await overlay.locator('.nq-travel-confirm').click();
+  await overlay.locator('.nq-travel-cancel').click();
+  await expect(overlay).toBeHidden();
+  await page.getByRole('button', { name: 'メニュー', exact: true }).click();
+  const menu = page.getByRole('dialog', { name: 'メニュー' });
+  // メニューを閉じたのと同じタスクで、決定キーの入口を呼ぶ。
+  await menu.locator('.nq-menu-close').evaluate((close) => {
+    (close as HTMLButtonElement).click();
+    const field = window.__nq.scene.getScene('Overworld') as unknown as {
+      routeFieldInteraction(input: 'interact'): void;
+    };
+    field.routeFieldInteraction('interact');
+  });
+  await expect(overlay).toBeHidden();
+  await page.waitForFunction(() => {
+    const field = window.__nq.scene.getScene('Overworld') as unknown as {
+      time: { now: number };
+      inputLockUntil: number;
+    };
+    return field.time.now >= field.inputLockUntil;
+  });
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press('z');
+  await expect(overlay).toHaveAttribute('data-phase', 'confirm');
+  await expect(overlay.locator('button.nq-travel-confirm')).toBeFocused();
+  await page.clock.install();
+  const visibility = (state: 'hidden' | 'visible') =>
+    page.evaluate((value) => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, state);
+  await page.keyboard.down('z');
   await expect(overlay).toHaveAttribute('data-phase', 'moving');
   await expect(overlay.getByRole('progressbar')).toBeVisible();
-  await overlay.locator('.nq-travel-skip').click();
+  await page.keyboard.down('z');
+  await expect(overlay).toHaveAttribute('data-phase', 'moving');
+  await visibility('hidden');
+  await page.clock.runFor(3_000);
+  await expect(overlay).toHaveAttribute('data-phase', 'moving');
+  await visibility('visible');
+  await page.keyboard.up('z');
+  await page.keyboard.press('z');
 
   await expect
     .poll(() => progressSnapshot(page), { timeout: 30_000 })

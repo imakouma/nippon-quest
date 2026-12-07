@@ -18,6 +18,33 @@ async function start(page: Page, lv: number, forceRecruit = false): Promise<void
   await expect(page.locator('.nq-bottom-command-slot')).toBeVisible();
 }
 
+test('戦闘メッセージの自動送りはタブの復帰まで待つ', async ({ page }) => {
+  await page.clock.install();
+  await start(page, 1);
+  await page.evaluate(() => {
+    const scene = window.__nq.scene.getScene('Battle') as unknown as {
+      say(text: string, mode: 'auto'): Promise<void>;
+    };
+    void scene.say('じどうで すすむ', 'auto').then(() => {
+      document.body.dataset.battleMessageAdvanced = 'true';
+    });
+  });
+  const message = page.locator('.nq-box-text');
+  await expect(message).toContainText('じどうで すすむ');
+  const visibility = (state: 'hidden' | 'visible') =>
+    page.evaluate((value) => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, state);
+  await visibility('hidden');
+  await page.clock.runFor(2_000);
+  await expect(message).toContainText('じどうで すすむ');
+  await expect(page.locator('body')).not.toHaveAttribute('data-battle-message-advanced', 'true');
+  await visibility('visible');
+  await page.clock.runFor(1_200);
+  await expect(page.locator('body')).toHaveAttribute('data-battle-message-advanced', 'true');
+});
+
 /** 単元には複数の問題形式が混ざり得るため、表示された形式に依存せず1回答する。 */
 async function answerCurrentQuestion(page: Page): Promise<void> {
   const ready = page
@@ -125,6 +152,8 @@ test('バトル：報酬のあとに、キャラが動く仲間加入演出を�
   await expect(result.getByRole('button')).toBeFocused();
 
   await expect(page.locator('.nq-recruit-scene')).toHaveCount(0);
+  await page.keyboard.press('Shift+Tab');
+  await expect(result.getByRole('region', { name: 'てに いれた もの' })).toBeFocused();
   await page.keyboard.press('z');
   const recruit = page.locator('.nq-recruit-scene');
   await expect(recruit).toBeVisible();
@@ -142,8 +171,20 @@ test('バトル：報酬のあとに、キャラが動く仲間加入演出を�
   await expect(monster).toBeVisible();
   expect(await monster.evaluate((node) => getComputedStyle(node).animationName)).toContain('recruit-hop');
   await page.screenshot({ path: testInfo.outputPath('recruit-offer.png'), fullPage: true });
-  await recruit.locator('.nq-result-btns .nq-cmd').nth(1).click();
+  await page.keyboard.press('ArrowLeft');
+  const accept = recruit.getByRole('button').first();
+  await expect(accept).toBeFocused();
+  // 見た目とフォーカスが更新される前に、次のキー入力が届く場合を再現する。
+  await accept.evaluate((button) => {
+    button.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }),
+    );
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    const focused = document.activeElement;
+    if (focused instanceof HTMLButtonElement && focused.dispatchEvent(enter)) focused.click();
+  });
   await expect(page.locator('.nq-battle')).toHaveCount(0, { timeout: 10_000 });
+  expect(await page.evaluate(() => window.__nq.registry.get('game').party.owned)).toHaveLength(0);
   await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible({ timeout: 10_000 });
   await expect
     .poll(() => fieldRuntime(page))
@@ -170,6 +211,45 @@ test('バトル：報酬のあとに、キャラが動く仲間加入演出を�
     )
     .toBe(false);
   expect(errors).toEqual([]);
+});
+
+test('バトル：敗北表示ではセーブ全体を複製せず、閉じてからゴールドを精算する', async ({ page }) => {
+  test.setTimeout(60_000);
+  await start(page, 8);
+  const { clones, lost, before } = await page.evaluate(async () => {
+    const game = window.__nq;
+    const state = game.registry.get('game');
+    const battle = game.scene.getScene('Battle') as Phaser.Scene & {
+      state: { outcome: string };
+      content: { settings: { defeatGoldLossRate: number } };
+      checkpoint(phase: { kind: 'awaiting-result' }): Promise<void>;
+      finish(): Promise<void>;
+    };
+    const before = 103;
+    game.registry.set('game', { ...state, player: { ...state.player, gold: before } });
+    battle.state.outcome = 'defeat';
+    await battle.checkpoint({ kind: 'awaiting-result' });
+    const saved = game.registry.get('game');
+    const originalClone = window.structuredClone;
+    let clones = 0;
+    window.structuredClone = (value, options) => {
+      if (value === saved) clones++;
+      return originalClone(value, options);
+    };
+    try {
+      void battle.finish();
+    } finally {
+      window.structuredClone = originalClone;
+    }
+    return { clones, lost: Math.floor(before * battle.content.settings.defeatGoldLossRate), before };
+  });
+  expect(clones).toBe(0);
+  const result = page.locator('.nq-result-defeat');
+  await expect(result).toContainText(String(lost));
+  expect(await page.evaluate(() => window.__nq.registry.get('game').player.gold)).toBe(before);
+  await result.getByRole('button').click();
+  await expect(page.locator('.nq-battle')).toHaveCount(0);
+  expect(await page.evaluate(() => window.__nq.registry.get('game').player.gold)).toBe(before - lost);
 });
 
 test('バトル：重複した敗北通知でも一度だけ再起動し、フィールド操作を解放する', async ({ page }) => {
@@ -207,6 +287,55 @@ test('バトル：重複した敗北通知でも一度だけ再起動し、フ�
       rotation: 0,
     });
   expect(errors).toEqual([]);
+});
+
+test('バトル：待機中は影の表示状態を書き直さず、移動と消失には追従する', async ({ page }) => {
+  test.setTimeout(60_000);
+  await start(page, 8);
+  const measured = await page.evaluate(() => {
+    const battle = window.__nq.scene.getScene('Battle') as Phaser.Scene & {
+      shadows: Map<Phaser.GameObjects.Sprite, Phaser.GameObjects.Image>;
+    };
+    battle.update(0, 0);
+    let calls = 0;
+    const shadows = [...battle.shadows];
+    const originals = shadows.map(([, shadow]) => {
+      const setVisible = shadow.setVisible;
+      shadow.setVisible = (visible) => {
+        calls++;
+        return setVisible.call(shadow, visible);
+      };
+      return setVisible;
+    });
+    const [sprite, shadow] = shadows[0]!;
+    const { x, alpha } = sprite;
+    try {
+      for (let frame = 0; frame < 60; frame++) battle.update(0, 0);
+      const unchanged = calls;
+      sprite.x += 16;
+      sprite.alpha = 0;
+      battle.update(0, 0);
+      const hiddenAndMoved = !shadow.visible && shadow.x === sprite.x;
+      sprite.alpha = alpha;
+      battle.update(0, 0);
+      return {
+        shadowCount: shadows.length,
+        unchanged,
+        transitions: calls - unchanged,
+        hiddenAndMoved,
+        visible: shadow.visible,
+      };
+    } finally {
+      sprite.x = x;
+      sprite.alpha = alpha;
+      shadows.forEach(([, item], index) => {
+        item.setVisible = originals[index]!;
+      });
+      battle.update(0, 0);
+    }
+  });
+  expect(measured.shadowCount).toBeGreaterThanOrEqual(2);
+  expect(measured).toMatchObject({ unchanged: 0, transitions: 2, hiddenAndMoved: true, visible: true });
 });
 
 test('バトル：ターン表示を出さず、こちらが動くと次のコマンド選択へ戻る', async ({ page }) => {
@@ -335,11 +464,41 @@ test('バトル：矢印で選んだコマンドへ実フォーカスが追従�
   await expect(item).toHaveAttribute('aria-current', 'true');
 });
 
+test('バトル：戻るキーを押し直すまで技一覧が閉じない', async ({ page }) => {
+  test.setTimeout(60_000);
+  await start(page, 8);
+  await page.locator('.nq-cmd[data-cmd="skill"]').click();
+  const skills = page.locator('#nq-battle-skills');
+  const details = page.locator('#nq-skill-details');
+  await expect(skills).toBeVisible();
+  const detailsToggle = page.locator('.nq-skill-details-toggle');
+  await detailsToggle.press('z');
+  await expect(details).toBeVisible();
+  await detailsToggle.press('z');
+  await expect(details).toHaveCount(0);
+  await expect(page.locator('.nq-bq')).toHaveCount(0);
+  await page.keyboard.press('q');
+  await expect(details).toBeVisible();
+
+  await page.keyboard.down('Escape');
+  await expect(details).toHaveCount(0);
+  await expect(skills).toBeVisible();
+  await page.keyboard.down('Escape');
+  await page.keyboard.up('Escape');
+  await expect(skills).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(skills).toHaveCount(0);
+  await expect(page.getByRole('menu', { name: 'コマンド' })).toBeVisible();
+});
+
 test('バトル：使えない必殺技も理由を読める明るさで表示する', async ({ page }) => {
   test.setTimeout(60_000);
   await start(page, 8);
   await page.locator('.nq-cmd[data-cmd="skill"]').click();
-  await page.locator('[data-charge-toggle]').click();
+  const chargeToggle = page.locator('[data-charge-toggle]');
+  await chargeToggle.press('z');
+  await expect(chargeToggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.nq-bq')).toHaveCount(0);
   await expect(page.getByRole('group', { name: 'チャージわざ' })).toBeVisible();
   const unavailable = page.locator('[data-skill].nq-opt-off').first();
   await expect(unavailable).toBeVisible();
@@ -366,13 +525,31 @@ test('バトル：必殺技を えらぶと 問題が出て、答えると採点
     });
   });
   await start(page, 1);
-  await page.locator('.nq-cmd[data-cmd="skill"]').click();
-  await page.locator('[data-skill="sk-kazoe-giri"]').click();
+  await page.locator('.nq-cmd[data-cmd="skill"]').focus();
+  await page.keyboard.down('z');
+  const skill = page.locator('[data-skill="sk-kazoe-giri"]');
+  await expect(skill).toBeVisible();
+  await skill.focus();
+  await page.keyboard.down('z');
+  await expect(skill).toBeVisible();
+  await expect(page.locator('.nq-bq')).toHaveCount(0);
+  await page.keyboard.up('z');
+  await page.keyboard.press('z');
   const question = page.locator('.nq-bq');
   await expect(question).toBeVisible({ timeout: 20_000 });
   await expect(question).toHaveAttribute('aria-modal', 'true');
   expect(await question.evaluate((node) => node.contains(document.activeElement))).toBe(true);
   await answerCurrentQuestion(page);
+  const savedPhase = await page.waitForFunction(() => {
+    if (!document.querySelector('.nq-band-perfect, .nq-band-good, .nq-band-weak, .nq-band-miss')) {
+      return null;
+    }
+    return window.__nq.registry.get('game').battle.active?.phase ?? null;
+  });
+  expect(await savedPhase.jsonValue()).toMatchObject({
+    kind: 'resolved-command',
+    command: { kind: 'skill', skillId: 'sk-kazoe-giri', result: { score: expect.any(Number) } },
+  });
   // 問題を閉じて、メッセージ送りを含めてターンまたは決着まで進むことを確認する。
   // ゲージ加算量は、乱数や問題形式に依存しない core のユニットテストで検証する。
   await expect(page.locator('.nq-bq')).toHaveCount(0, { timeout: 10_000 });

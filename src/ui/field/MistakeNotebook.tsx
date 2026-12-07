@@ -5,6 +5,7 @@ import {
   availableReviewCards,
   reviewCardExchangeRewards,
   reviewStampRewards,
+  nextPendingReviewStamp,
 } from '../../core/progression/reviewStamps';
 import type { GameState } from '../../core/state/schema';
 import type { QuestionBank } from '../../questions/engine/bank';
@@ -31,6 +32,7 @@ type Stamp = NonNullable<GameState['learning']['reviewStamps']>[number];
 type Props = {
   content: ContentIndex;
   bank: QuestionBank;
+  bankStatus?: string;
   getGame: () => GameState;
   onBack: () => void;
   onClose: () => void;
@@ -62,8 +64,8 @@ function Ink({ stamp, q }: { stamp: Stamp; q?: QuestionBase }) {
 export function MistakeNotebook(p: Props) {
   const [screen, setScreen] = useState<Screen>('home');
   const [subject, setSubject] = useState<QuestionBase['subject']>('kokugo');
-  const [date, setDate] = useState('');
-  const [month, setMonth] = useState('');
+  const [date, setDate] = useState<string | null>(null);
+  const [month, setMonth] = useState<string | null>(null);
   const [card, setCard] = useState(0);
   const [detail, setDetail] = useState<Stamp>();
   const [question, setQuestion] = useState<QuestionBase>();
@@ -73,18 +75,25 @@ export function MistakeNotebook(p: Props) {
   const ctrl = useRef<AbortController>();
   const origin = useRef<Screen>('home');
   const dialog = useRef<HTMLDivElement>(null);
+  const questionBack = useRef<HTMLButtonElement>(null);
   const [host] = useState(() => document.createElement('div'));
   const game = p.getGame();
   const stamps = game.learning.reviewStamps ?? [];
-  const pending = game.learning.pendingReviewStamps?.[0];
+  const pending = nextPendingReviewStamp(game.learning);
+  const mistakesWithDates = game.learning.mistakes.flatMap((id) => {
+    const q = p.bank.get(id);
+    return q ? [{ q, at: game.learning.mistakeDates?.[id] }] : [];
+  });
+  const missingDates = new Set(mistakesWithDates.filter(({ at }) => at == null).map(({ q }) => q.id));
   const attempts = new Map<string, number>();
-  for (const a of game.learning.attempts)
-    if (a.score < 1) attempts.set(a.questionId, Math.max(a.answeredAt, attempts.get(a.questionId) ?? 0));
-  const mistakes = game.learning.mistakes
-    .flatMap((id) => {
-      const q = p.bank.get(id);
-      return q ? [{ q, at: game.learning.mistakeDates?.[id] ?? attempts.get(id) ?? 0 }] : [];
-    })
+  if (missingDates.size > 0) {
+    for (const a of game.learning.attempts)
+      if (a.score < 1 && missingDates.has(a.questionId)) {
+        attempts.set(a.questionId, Math.max(a.answeredAt, attempts.get(a.questionId) ?? 0));
+      }
+  }
+  const mistakes = mistakesWithDates
+    .map(({ q, at }) => ({ q, at: at ?? attempts.get(q.id) ?? 0 }))
     .sort((a, b) => b.at - a.at);
   const active = game.party.owned.find((m) => m.uid === game.party.activeUid);
   const starter =
@@ -98,7 +107,10 @@ export function MistakeNotebook(p: Props) {
   useEffect(() => () => ctrl.current?.abort(), []);
   useEffect(() => {
     dialog.current?.focus();
-  }, [screen]);
+  }, [screen, pressed]);
+  useEffect(() => {
+    if (screen === 'question' && result !== null) questionBack.current?.focus();
+  }, [screen, result]);
 
   function begin(q: QuestionBase, replay = false) {
     origin.current = screen;
@@ -112,7 +124,7 @@ export function MistakeNotebook(p: Props) {
       .onReview(q.id, replay, host, run.signal)
       .then((ok) => {
         if (run.signal.aborted) return;
-        if (ok && !replay && p.getGame().learning.pendingReviewStamps?.length) {
+        if (ok && !replay && nextPendingReviewStamp(p.getGame().learning)) {
           setPressed(undefined);
           setStampSlot(p.getGame().learning.reviewStamps?.length ?? 0);
           setScreen('press');
@@ -126,6 +138,10 @@ export function MistakeNotebook(p: Props) {
     setCard(cards(stamps));
     setScreen('card');
   }
+  function showStampedCard() {
+    setCard(Math.floor(stampSlot / 12));
+    setScreen('card');
+  }
   function back() {
     if (screen === 'home') p.onBack();
     else if (screen === 'question') {
@@ -133,7 +149,7 @@ export function MistakeNotebook(p: Props) {
       setScreen(origin.current);
     } else if (screen === 'list') setScreen('subjects');
     else if (screen === 'detail' || screen === 'exchange') setScreen('card');
-    else if (screen === 'press' && pressed) showCard();
+    else if (screen === 'press' && pressed) showStampedCard();
     else setScreen('home');
   }
   function stampAt(e: TargetedMouseEvent<HTMLButtonElement>) {
@@ -155,10 +171,12 @@ export function MistakeNotebook(p: Props) {
   const rows = mistakes
     .filter((entry) => entry.q.subject === subject)
     .map((entry) => ({ ...entry, date: entry.at ? dateKey(entry.at) : '' }));
-  const days = [...new Set(rows.map((r) => r.date))];
+  const countByDay = new Map<string, number>();
+  for (const row of rows) countByDay.set(row.date, (countByDay.get(row.date) ?? 0) + 1);
+  const days = [...countByDay.keys()];
   const months = [...new Set(days.map((d) => d.slice(0, 7)))];
-  const current = days.includes(date) ? date : days[0];
-  const selectedMonth = months.includes(month) ? month : months[0];
+  const current = date !== null && days.includes(date) ? date : days[0];
+  const selectedMonth = month !== null && months.includes(month) ? month : months[0];
   const showDate = (d: string) =>
     d
       ? t('field.notebook.date', { month: Number(d.slice(5, 7)), day: Number(d.slice(8)) })
@@ -171,7 +189,7 @@ export function MistakeNotebook(p: Props) {
     >
       <RubyLabel text={showDate(d)} />
       <small>
-        <RubyLabel text={t('field.notebook.remaining', { n: rows.filter((r) => r.date === d).length })} />
+        <RubyLabel text={t('field.notebook.remaining', { n: countByDay.get(d) ?? 0 })} />
       </small>
     </button>
   );
@@ -180,21 +198,22 @@ export function MistakeNotebook(p: Props) {
   const slice = stamps.slice(card * 12, card * 12 + 12);
   const picked = pressed ?? undefined;
 
+  function backOnEscape(event: KeyboardEvent) {
+    if (event.key !== 'Escape') return;
+    event.stopPropagation();
+    if (!event.repeat) back();
+  }
+
   if (screen === 'question' && question)
     return (
-      <div
-        class="nq-wmap nqn-question"
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') back();
-        }}
-      >
+      <div class="nq-wmap nqn-question" onKeyDown={backOnEscape}>
         <QuestionFrame
           host={host}
           title={t('field.tabMistakes')}
           aside={
             <div class="nqn-question-actions">
               {result !== null && <RubyLabel text={label(result ? 'correct' : 'retry')} />}
-              <button type="button" onClick={back}>
+              <button ref={questionBack} type="button" onClick={back}>
                 <RubyLabel text={label('back')} />
               </button>
             </div>
@@ -213,12 +232,7 @@ export function MistakeNotebook(p: Props) {
         aria-label={t('field.tabMistakes')}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') {
-            e.stopPropagation();
-            back();
-          }
-        }}
+        onKeyDown={backOnEscape}
       >
         <header>
           <RubyLabel
@@ -237,6 +251,11 @@ export function MistakeNotebook(p: Props) {
           )}
         </header>
         <main>
+          {p.bankStatus && (
+            <p role="status">
+              <RubyLabel text={p.bankStatus} />
+            </p>
+          )}
           {screen === 'home' && (
             <div class="nqn-hero">
               <span
@@ -274,8 +293,8 @@ export function MistakeNotebook(p: Props) {
                   style={{ '--nqn-door': doorColors[i] }}
                   onClick={() => {
                     setSubject(s);
-                    setDate('');
-                    setMonth('');
+                    setDate(null);
+                    setMonth(null);
                     setScreen('list');
                   }}
                 >
@@ -411,13 +430,7 @@ export function MistakeNotebook(p: Props) {
                 })}
               </button>
               {pressed && (
-                <button
-                  class="nqn-see-card"
-                  onClick={() => {
-                    setCard(Math.floor(stampSlot / 12));
-                    setScreen('card');
-                  }}
-                >
+                <button class="nqn-see-card" onClick={showStampedCard}>
                   <RubyLabel text={label('seeCard')} />
                 </button>
               )}

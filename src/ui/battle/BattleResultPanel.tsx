@@ -179,7 +179,7 @@ export function BattleResultPanel({ r, cursor, store }: { r: ResultView; cursor:
               aria-labelledby="nq-result-drops-heading"
               tabIndex={0}
               onKeyDown={(event) => {
-                if (event.key !== 'Tab') event.stopPropagation();
+                if (!['Tab', 'Enter', 'z', 'Z'].includes(event.key)) event.stopPropagation();
               }}
             >
               {r.drops.length === 0

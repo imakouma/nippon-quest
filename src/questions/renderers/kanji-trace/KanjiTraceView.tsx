@@ -11,10 +11,10 @@ import { TraceCanvas } from './TraceCanvas';
 import type { WritingData } from './writingAssessment';
 
 export interface KanjiTraceDone {
-  answeredAt?: number;
   score: number;
   timedOut: boolean;
   attempts: number;
+  answeredAt: number;
   match?: number;
   chosen?: string | null;
 }
@@ -33,7 +33,7 @@ export function KanjiTraceView({ payload, ctx, order, onDone, writing }: Props) 
   const writingAttempts = useRef(0);
   const completionTimer = useRef<number | null>(null);
 
-  const complete = (next: Omit<KanjiTraceDone, 'timedOut'>, timedOut = false) => {
+  const complete = (next: Omit<KanjiTraceDone, 'timedOut' | 'answeredAt'>, timedOut = false) => {
     if (ended.current) return;
     ended.current = true;
     const finished = { ...next, score: timedOut ? 0 : next.score, timedOut, answeredAt: performance.now() };
@@ -49,7 +49,7 @@ export function KanjiTraceView({ payload, ctx, order, onDone, writing }: Props) 
     else if (ended.current) return;
     ended.current = true;
     completionTimer.current = null;
-    onDone({ score: 0, timedOut: true, attempts: writingAttempts.current });
+    onDone({ score: 0, timedOut: true, attempts: writingAttempts.current, answeredAt: performance.now() });
   };
 
   useEffect(() => {

@@ -20,7 +20,8 @@ export interface ParentOverlayProps {
   getGame: () => GameState;
   mastery: RoadmapNode[];
   onChange: (game: GameState) => void;
-  onImport: (game: GameState) => void;
+  onGradeChange: (grade: GameState['learning']['grade']) => Promise<void>;
+  onImport: (game: GameState) => Promise<void>;
   onClose: () => void;
 }
 
@@ -28,7 +29,15 @@ const percent = (value: number) => `${Math.round(value * 100)}%`;
 const DAY = 86_400_000;
 const TEMPORARY_PARENT_PIN = '123456';
 
-export function ParentOverlay({ game, getGame, mastery, onChange, onImport, onClose }: ParentOverlayProps) {
+export function ParentOverlay({
+  game,
+  getGame,
+  mastery,
+  onChange,
+  onGradeChange,
+  onImport,
+  onClose,
+}: ParentOverlayProps) {
   if (typeof getGame !== 'function') throw new TypeError('ParentOverlay requires getGame');
   const dialogRef = useRef<HTMLElement>(null);
   const [unlocked, setUnlocked] = useState(false);
@@ -37,6 +46,11 @@ export function ParentOverlay({ game, getGame, mastery, onChange, onImport, onCl
   const [gateError, setGateError] = useState(false);
   const [json, setJson] = useState('');
   const [message, setMessage] = useState('');
+  const [gradeError, setGradeError] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const close = () => {
+    if (!loading) onClose();
+  };
   const rows = useMemo(() => mastery.filter((row) => row.attempts > 0), [mastery]);
   const conceptRows = useMemo(
     () =>
@@ -47,20 +61,23 @@ export function ParentOverlay({ game, getGame, mastery, onChange, onImport, onCl
     [game.learning.conceptStates],
   );
   const latestDiagnosis = useMemo(() => {
-    const failed = [...game.learning.attempts].reverse().find((attempt) => attempt.score < 0.8);
-    if (!failed) return null;
-    const link = questionLinksById.get(failed.questionId);
-    if (!link) return null;
-    return {
-      questionId: failed.questionId,
-      candidates: diagnosisCandidates(
-        curriculumGraph,
-        link,
-        game.learning.conceptStates,
-        failed.finalAnswer,
-      ).slice(0, 3),
-    };
-  }, [game.learning.attempts, game.learning.conceptStates]);
+    if (!unlocked) return null;
+    const { attempts, conceptStates } = game.learning;
+    for (let index = attempts.length - 1; index >= 0; index--) {
+      const attempt = attempts[index]!;
+      if (attempt.score >= 0.8) continue;
+      const link = questionLinksById.get(attempt.questionId);
+      if (!link) continue;
+      return {
+        questionId: attempt.questionId,
+        candidates: diagnosisCandidates(curriculumGraph, link, conceptStates, attempt.finalAnswer).slice(
+          0,
+          3,
+        ),
+      };
+    }
+    return null;
+  }, [unlocked, game.learning.attempts, game.learning.conceptStates]);
   const dueText = (dueAt: number) => {
     const days = Math.ceil((dueAt - Date.now()) / DAY);
     if (days <= 0) return t('parent.reviewNow');
@@ -86,19 +103,35 @@ export function ParentOverlay({ game, getGame, mastery, onChange, onImport, onCl
       setGateError(true);
     }
   };
-  const doImport = () => {
+  const changeGrade = async (select: HTMLSelectElement) => {
+    const grade = Number(select.value) as GameState['learning']['grade'];
+    setLoading(true);
+    setGradeError(false);
     try {
-      onImport(importGameJson(json));
+      await onGradeChange(grade);
+    } catch {
+      select.value = String(getGame().learning.grade);
+      setGradeError(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+  const doImport = async () => {
+    setLoading(true);
+    try {
+      await onImport(importGameJson(json));
       setMessage(t('parent.importDone'));
       playSfx('select');
     } catch {
       setMessage(t('parent.importError'));
       playSfx('miss');
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div class="nq-wmap" onClick={onClose}>
+    <div class="nq-wmap" onClick={close}>
       <section
         ref={dialogRef}
         class="nq-win nq-parent-box"
@@ -110,7 +143,7 @@ export function ParentOverlay({ game, getGame, mastery, onChange, onImport, onCl
           if (event.key !== 'Escape') return;
           event.preventDefault();
           event.stopPropagation();
-          onClose();
+          close();
         }}
         onClick={(ev) => ev.stopPropagation()}
       >
@@ -118,7 +151,13 @@ export function ParentOverlay({ game, getGame, mastery, onChange, onImport, onCl
           <h2 id="nq-parent-title" class="nq-menu-title">
             ⚙ {t('parent.title')}
           </h2>
-          <button type="button" class="nq-back nq-menu-close" aria-keyshortcuts="Escape" onClick={onClose}>
+          <button
+            type="button"
+            class="nq-back nq-menu-close"
+            aria-keyshortcuts="Escape"
+            disabled={loading}
+            onClick={close}
+          >
             × {t('ui.close')}
           </button>
         </header>
@@ -161,11 +200,8 @@ export function ParentOverlay({ game, getGame, mastery, onChange, onImport, onCl
                   <RubyLabel text={t('parent.grade')} />
                   <select
                     value={game.learning.grade}
-                    onChange={(ev) =>
-                      patchLearning({
-                        grade: Number(ev.currentTarget.value) as GameState['learning']['grade'],
-                      })
-                    }
+                    disabled={loading}
+                    onChange={(ev) => void changeGrade(ev.currentTarget)}
                   >
                     {[1, 2, 3, 4, 5, 6].map((n) => (
                       <option value={n}>
@@ -174,6 +210,11 @@ export function ParentOverlay({ game, getGame, mastery, onChange, onImport, onCl
                       </option>
                     ))}
                   </select>
+                  {gradeError && (
+                    <span role="alert">
+                      <RubyLabel text={t('parent.gradeLoadError')} />
+                    </span>
+                  )}
                 </label>
                 <label>
                   <RubyLabel text={t('parent.kanji')} />
@@ -235,7 +276,7 @@ export function ParentOverlay({ game, getGame, mastery, onChange, onImport, onCl
                     type="range"
                     min="0"
                     max="1"
-                    step="0.1"
+                    step="0.05"
                     value={game.settings.bgmVolume}
                     onInput={(ev) => patchSettings({ bgmVolume: Number(ev.currentTarget.value) })}
                   />{' '}
@@ -247,7 +288,7 @@ export function ParentOverlay({ game, getGame, mastery, onChange, onImport, onCl
                     type="range"
                     min="0"
                     max="1"
-                    step="0.1"
+                    step="0.05"
                     value={game.settings.seVolume}
                     onInput={(ev) => patchSettings({ seVolume: Number(ev.currentTarget.value) })}
                   />{' '}
@@ -396,11 +437,11 @@ export function ParentOverlay({ game, getGame, mastery, onChange, onImport, onCl
                 <button
                   type="button"
                   class="nq-opt"
-                  onClick={() => (setJson(exportGameJson(game)), setMessage(t('parent.exportDone')))}
+                  onClick={() => (setJson(exportGameJson(getGame())), setMessage(t('parent.exportDone')))}
                 >
                   <RubyLabel text={t('parent.export')} />
                 </button>
-                <button type="button" class="nq-opt" disabled={!json.trim()} onClick={doImport}>
+                <button type="button" class="nq-opt" disabled={loading || !json.trim()} onClick={doImport}>
                   <RubyLabel text={t('parent.import')} />
                 </button>
               </div>

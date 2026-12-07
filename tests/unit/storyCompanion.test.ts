@@ -7,7 +7,7 @@ import {
   storyCompanionId,
 } from '../../src/core/progression/storyCompanion';
 import { createNewGame } from '../../src/core/state/newGame';
-import { bagContext, bagUsage } from '../../src/core/progression/bag';
+import { bagContext, bagUsage, battleRosterUids, MAX_COMPANIONS } from '../../src/core/progression/bag';
 import { content } from './helpers';
 
 describe('物語の相棒選択', () => {
@@ -66,6 +66,23 @@ describe('物語の相棒選択', () => {
       'iwate-izumiko',
     ]);
     expect(chosen.progress.eventsDone).toContain(STORY_COMPANION_EVENT);
+  });
+
+  it('編成が満員なら末尾の控えを所有一覧に残し、物語の相棒を編成に入れる', () => {
+    const game = createNewGame({ name: 'ハル', grade: 1 }, 100);
+    for (let i = 0; i < MAX_COMPANIONS; i += 1) {
+      const uid = `recruit-${i}`;
+      game.party.owned.push({ uid, monsterId: 'aomori-ringoron', level: 1, levelCap: 10, xp: 0 });
+      game.party.reserve.push(uid);
+    }
+    const previous = battleRosterUids(game);
+    const chosen = chooseStoryCompanion(game, 'iwate-kagurabi', 200);
+    const last = previous.at(-1);
+
+    expect(chosen.party.owned.map(({ uid }) => uid)).toEqual([...previous, 'story-companion']);
+    expect(chosen.party.reserve).not.toContain(last);
+    expect(chosen.party.team.length + chosen.party.reserve.length).toBe(MAX_COMPANIONS);
+    expect(battleRosterUids(chosen)).toEqual(['story-companion', ...previous.slice(0, -1)]);
   });
 
   it('複数マスの仲間がいる旧セーブでは空きマスに相棒を配置する', async () => {

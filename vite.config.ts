@@ -57,6 +57,8 @@ function serveRootDirs(dirs: string[]): Plugin {
         const url = (req.url ?? '').split('?')[0] ?? '';
         const dir = dirs.find((d) => url.startsWith(`/${d}/`));
         if (!dir) return next();
+        // Vite handles audio byte ranges for playback and seeking.
+        if (dir === 'assets' && /^\/assets\/audio\/.*\.(?:mp3|ogg)$/i.test(url)) return next();
         const file = resolve(root, decodeURIComponent(url.slice(1)));
         if (!file.startsWith(resolve(root, dir)) || !existsSync(file) || !statSync(file).isFile())
           return next();

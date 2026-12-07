@@ -48,12 +48,38 @@ test('手帳の目標と達成済みをスマホ横画面で切り替えられ�
   expect(Math.abs(objectiveBox!.width - miniMapBox!.width)).toBeLessThan(1);
   await expect(page.locator('.nq-objective-text')).toHaveCSS('font-size', '15px');
   await expect(page.locator('.nq-objective-text')).toHaveCSS('word-break', 'keep-all');
+  await page.evaluate(() => {
+    const field = window.__nq.scene.getScene('Overworld') as unknown as {
+      areaMapView(): { journalRegions?: { names: readonly string[] } | null } | null;
+    };
+    const original = field.areaMapView.bind(field);
+    document.body.dataset.journalLabelScans = '0';
+    field.areaMapView = () => {
+      const map = original();
+      const regions = map?.journalRegions;
+      if (regions) {
+        const names = regions.names;
+        Object.defineProperty(regions, 'names', {
+          get() {
+            document.body.dataset.journalLabelScans = String(
+              Number(document.body.dataset.journalLabelScans) + 1,
+            );
+            return names;
+          },
+        });
+      }
+      return map;
+    };
+  });
+  const labelScans = () => page.locator('body').getAttribute('data-journal-label-scans');
   await page.getByRole('button', { name: /てちょうを ひらく/ }).tap();
   const dialog = page.getByRole('dialog', { name: '青森県の ちず' });
   const nationalMap = dialog.locator('.nq-amap-world');
   await expect(nationalMap).toHaveCount(0);
+  await expect.poll(labelScans).toBe('1');
   const goalMap = await dialog.locator('.nq-amap-view').boundingBox();
   await dialog.getByRole('button', { name: 'ばしょ', exact: true }).tap();
+  expect(await labelScans()).toBe('1');
   const placeMap = await dialog.locator('.nq-amap-view').boundingBox();
   const placeList = await dialog.locator('.nq-wmap-right').boundingBox();
   expect(goalMap).not.toBeNull();
@@ -71,6 +97,7 @@ test('手帳の目標と達成済みをスマホ横画面で切り替えられ�
     'aria-pressed',
     'true',
   );
+  await expect.poll(labelScans).toBe('2');
   const goal = dialog.locator('.nq-journal-goal').first();
   await expect(goal).toBeVisible();
   await expect(goal.locator('.nq-journal-goal-text')).toHaveCSS('word-break', 'keep-all');
@@ -108,14 +135,24 @@ test('手帳の目標と達成済みをスマホ横画面で切り替えられ�
   expect(dotBox).not.toBeNull();
   await page.touchscreen.tap(dotBox!.x + dotBox!.width / 2, dotBox!.y + dotBox!.height / 2);
   await expect(goal).toHaveAttribute('aria-pressed', 'true');
+  expect(await labelScans()).toBe('2');
   await page.screenshot({ path: testInfo.outputPath('journal-landscape.png') });
   const mission = dialog.locator('.nq-journal-goal').filter({ hasText: 'リンゴロン' });
-  await mission.tap();
-  await track.tap();
+  await mission.press('z');
+  await expect(mission).toHaveAttribute('aria-pressed', 'true');
+  await track.press('z');
   await expect(track).toHaveAttribute('aria-pressed', 'true');
-  await dialog.getByRole('button', { name: /とじる/ }).tap();
-  await expect(page.locator('.nq-quest-objective')).toContainText('カナエ');
-  await page.locator('.nq-quest-objective').tap();
+  await dialog.getByRole('button', { name: /とじる/ }).press('z');
+  const objective = page.locator('.nq-quest-objective');
+  await expect(objective).toContainText('リンゴロン');
+  await expect(objective).toHaveAttribute('aria-keyshortcuts', 'Z');
+  await objective.press('z');
+  await expect(dialog.locator('.nq-journal-goal').filter({ hasText: 'リンゴロン' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await dialog.getByRole('button', { name: /とじる/ }).press('z');
+  await objective.tap();
   await expect(dialog.locator('.nq-journal-goal').filter({ hasText: 'リンゴロン' })).toHaveAttribute(
     'aria-pressed',
     'true',

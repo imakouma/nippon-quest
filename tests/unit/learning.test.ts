@@ -338,6 +338,19 @@ describe('根拠を残す診断候補', () => {
     expect(diagnostic?.questionId).not.toBe(link.questionId);
   });
 
+  it('同点は問題ID順を優先し、除外された高得点の候補を選ばない', () => {
+    const candidates = diagnosisCandidates(graph, link, {}, 'b');
+    const last = { ...link, questionId: 'z-tie', diagnosticValue: 1 };
+    const first = { ...last, questionId: 'a-tie' };
+    const excluded = { ...last, questionId: 'highest', diagnosticValue: 2 };
+    const invalid = { ...last, questionId: 'a-invalid', diagnosticValue: 0 };
+    expect(pickDiagnosticQuestion([excluded, invalid, last, first], candidates, [excluded.questionId])).toBe(
+      first,
+    );
+    expect(pickDiagnosticQuestion([first, last], candidates)).toBe(first);
+    expect(pickDiagnosticQuestion([], candidates)).toBeNull();
+  });
+
   it('原因候補と共通する概念がなければ診断問題を選ばない', () => {
     const candidates = diagnosisCandidates(graph, link, {}, 'b');
     const unrelated = {

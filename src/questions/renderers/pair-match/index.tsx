@@ -12,11 +12,11 @@ const pairOf = (id: string) => id.slice(0, id.indexOf(':'));
 const sideOf = (id: string) => id.slice(id.indexOf(':') + 1);
 
 interface Done {
-  answeredAt?: number;
   score: number;
   timedOut: boolean;
   misses: number;
   attempts: number;
+  timeMs: number;
 }
 
 function Face({ face, ctx }: { face: PairFace; ctx: RendererContext }) {
@@ -44,6 +44,8 @@ function PairMatchView({
   const [missFlash, setMissFlash] = useState(false);
   const [done, setDone] = useState<Done | null>(null);
   const [round, setRound] = useState(0);
+  const startedAt = useRef(performance.now());
+  const elapsed = () => Math.round(performance.now() - startedAt.current);
   const misses = useRef(0);
   const attempts = useRef(0);
   const ended = useRef(false);
@@ -73,9 +75,9 @@ function PairMatchView({
     const result = {
       score: timedOut ? 0 : pairMatchScore(misses.current, payload.pairs.length),
       timedOut,
-      answeredAt: performance.now(),
       misses: misses.current,
       attempts: attempts.current,
+      timeMs: elapsed(),
     };
     setDone(result);
     later(() => settle(result), 900);
@@ -84,7 +86,13 @@ function PairMatchView({
   useEffect(() => {
     const abort = () => {
       ended.current = true;
-      settle({ score: 0, timedOut: true, misses: misses.current, attempts: attempts.current });
+      settle({
+        score: 0,
+        timedOut: true,
+        misses: misses.current,
+        attempts: attempts.current,
+        timeMs: elapsed(),
+      });
     };
     ctx.signal?.addEventListener('abort', abort);
     if (ctx.signal?.aborted) abort();
@@ -126,6 +134,7 @@ function PairMatchView({
   const retry = () => {
     if (ended.current) return;
     clearTimers();
+    startedAt.current = performance.now();
     misses.current = 0;
     attempts.current = 0;
     setMatched([]);
@@ -207,21 +216,20 @@ export const pairMatchRenderer: QuestionRenderer = {
     const payload = pairMatchPayloadSchema.parse(ctx.question.payload);
     const ids = payload.pairs.flatMap((_, index) => [`${index}:a`, `${index}:b`]);
     const order = shuffleIds(ids, `${ctx.question.id}:${Date.now()}`);
-    const started = performance.now();
     return new Promise((resolve) =>
       render(
         <PairMatchView
           payload={payload}
           ctx={ctx}
           order={order}
-          finish={({ score, timedOut, misses, attempts, answeredAt }) => {
+          finish={({ score, timedOut, misses, attempts, timeMs }) => {
             render(null, ctx.container);
             resolve({
               questionId: ctx.question.id,
               score,
               timedOut,
               attempts,
-              timeMs: Math.round((answeredAt ?? performance.now()) - started),
+              timeMs,
               detail: { misses, order },
             });
           }}

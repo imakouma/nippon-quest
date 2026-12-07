@@ -6,7 +6,6 @@ import { drawRegionContext } from './regionContext';
 
 export interface RegionMiniView extends RegionGrid {
   id: string;
-  visited: boolean[];
   here: number;
   hero: [number, number] | null;
   focus: [number, number, number, number] | null;
@@ -89,7 +88,7 @@ export function RegionMiniMap({
       class="nq-mini"
       aria-label={displayText(label)}
       aria-description={areaName && areaName !== displayLabel ? displayText(areaName) : undefined}
-      aria-keyshortcuts="M"
+      aria-keyshortcuts="M Z"
       title={displayText(label)}
       onClick={onOpen}
     >

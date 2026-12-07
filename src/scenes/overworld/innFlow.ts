@@ -1,4 +1,4 @@
-import { applyReward } from '../../core/progression/eventReward';
+import { addProgressValue } from '../../shared/safeInteger';
 import { INN_PRICE, innRest } from '../../core/progression/town';
 import type { GameState } from '../../core/state/schema';
 import type { QuestionBank } from '../../questions/engine';
@@ -8,7 +8,7 @@ import { buildReviewQueue } from './reviewQueue';
 
 interface InnStayOptions {
   getGame: () => GameState | undefined;
-  setGame: (game: GameState) => void;
+  persist: (game: GameState) => Promise<void>;
   max: (game: GameState) => { hp: number; mp: number };
   inn: { map: string; x: number; y: number };
   reviewed: number;
@@ -21,12 +21,13 @@ interface InnStayOptions {
 export async function commitInnStay(options: InnStayOptions): Promise<GameState | null> {
   const current = options.getGame();
   if (!current) return null;
-  const rested = innRest(current, options.max(current), options.inn, options.price);
-  const state = options.reviewed
-    ? applyReward(rested.state, { gold: options.reviewed * 5 }).state
-    : rested.state;
-  options.setGame(state);
-  if (!rested.paid) await options.onFree();
+  const { state, paid } = innRest(current, options.max(current), options.inn, options.price);
+  if (options.reviewed) {
+    state.player.gold = addProgressValue(state.player.gold, options.reviewed * 5);
+    state.updatedAt = Date.now();
+  }
+  await options.persist(state);
+  if (!paid) await options.onFree();
   return state;
 }
 
@@ -37,7 +38,7 @@ export interface InnTalkRuntime {
   choose: (lines: DialogueLine[], choices: string[]) => Promise<number>;
   talk: (lines: DialogueLine[]) => Promise<void>;
   /** まちがい復習をして、なおした数を返す */
-  reviewMistakes: (speaker: string) => Promise<number>;
+  reviewMistakes: (speaker: string, bank: QuestionBank | undefined) => Promise<number>;
   /** チャレンジ問題を1問出す。正解=true／間違い=false／出題できなければ null */
   quizChallenge: () => Promise<boolean | null>;
   /** 宿泊を確定して保存する（price 0＝無料宿泊、undefined＝通常料金） */
@@ -55,16 +56,22 @@ export async function runInnTalk(
   runtime: InnTalkRuntime,
   speaker: string,
   lines: DialogueLine[],
+  loadArchive?: () => Promise<QuestionBank>,
 ): Promise<void> {
-  const gs = runtime.gs();
-  if (!gs) return;
-  const bank = runtime.bank();
-  const canReview = buildReviewQueue(gs, bank, Date.now()).length > 0;
-  const canQuiz = !!bank;
+  let archive: Promise<QuestionBank | undefined> | undefined;
+  let canQuiz = !!runtime.bank();
   let reviewed = 0;
   let stayed: GameState | null = null;
   let promptLines = lines;
   while (!stayed) {
+    const game = runtime.gs();
+    if (!game) return;
+    const bank = runtime.bank();
+    if (bank && loadArchive && game.learning.mistakes.some((id) => !bank.get(id))) {
+      archive ??= loadArchive().catch(() => undefined);
+    }
+    const reviewBank = (await archive) ?? bank;
+    const canReview = buildReviewQueue(game, reviewBank, Date.now()).length > 0;
     const choices = [
       t('field.townInnStay'),
       ...(canQuiz ? [t('field.townInnQuiz')] : []),
@@ -83,12 +90,10 @@ export async function runInnTalk(
     if (canQuiz && choice === 1) {
       await runtime.talk([{ speaker, text: t('field.townInnQuizStart') }]);
       const correct = await runtime.quizChallenge();
-      if (correct === null) {
-        await runtime.talk([{ speaker, text: t('field.townInnQuizNone') }]);
-        continue;
-      }
       if (!correct) {
-        await runtime.talk([{ speaker, text: t('field.townInnQuizWrong') }]);
+        canQuiz = false;
+        const message = correct === null ? 'field.townInnQuizNone' : 'field.townInnQuizWrong';
+        await runtime.talk([{ speaker, text: t(message) }]);
         continue;
       }
       const freeStay = await runtime.stay(0, 0, () =>
@@ -99,7 +104,7 @@ export async function runInnTalk(
       continue;
     }
     if (canReview && choice === choices.length - 2) {
-      reviewed = await runtime.reviewMistakes(speaker);
+      reviewed = await runtime.reviewMistakes(speaker, reviewBank);
     }
     const paidStay = await runtime.stay(reviewed, undefined, () =>
       runtime.talk([{ speaker, text: t('field.townInnFree') }]),

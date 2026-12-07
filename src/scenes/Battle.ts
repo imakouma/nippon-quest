@@ -12,20 +12,18 @@ import type { BattleCommandEvaluationContext } from '../core/battle/commandEvalu
 import { shouldPersistBattleResult } from '../core/battle/ruleset';
 import { partyFromGameState, resolveBattleParty } from '../core/battle/setup';
 import type { ActionResult, BattleEvent, BattleState, Command } from '../core/battle/types';
-import { applyBattleResult } from '../core/progression/battleResult';
+import { awardedBattleDrops, battleDefeatGoldLoss } from '../core/progression/battleResult';
 import { evolutionStage } from '../core/progression/bag';
 import type { BattleSettlement } from '../core/progression/battleSettlement';
-import { withSpecialtyDrops } from '../core/progression/specialty';
 import { createRng, freshSeed, type Rng } from '../core/rng';
 import type { ActiveBattleResume, BattleResumePhase } from '../core/state/battleResume';
 import { GAME_PERSISTENCE_PORT_KEY, type GamePersistencePort } from '../core/state/persistence';
 import type { GameState } from '../core/state/schema';
 import { scoreBand, type QuestionQuery } from '../questions/contracts';
-import { filterCandidates, MasteryStore, type QuestionBank } from '../questions/engine';
+import { filterCandidates, hasCandidate, MasteryStore, type QuestionBank } from '../questions/engine';
 import { BattleHud } from '../ui/battle/BattleHud';
 import {
   HudStore,
-  type AllyView,
   type BannerKind,
   type CommandOption,
   type EnemyView,
@@ -50,7 +48,7 @@ import { skillLook } from '../rendering/battle/skillLook';
 import { normalizeEvents } from './battle/narrate';
 import { buildNarrateContext } from './battle/narrateContext';
 import { BattlePresentationRuntime } from './battle/presentationRuntime';
-import { specialtyRewardViews } from './battle/specialtyRewards';
+import { battleMonstersWithSpecialtyDrops, specialtyRewardViews } from './battle/specialtyRewards';
 import {
   ELEMENT_FX,
   MONSTER_SIZE,
@@ -62,6 +60,7 @@ import {
 } from '../rendering/battle/pixelArt';
 import {
   buildAllyViews,
+  swapPartnerView,
   buildCommandOptions,
   buildEnemyView,
   buildGaugeViews,
@@ -111,6 +110,7 @@ import { BattleEventAnimator } from './battle/eventAnimator';
 import { resolveBattleLaunchRuleset } from './battle/rulesetSetup';
 import { BattleResumeRuntime, resumeLaunch, runCheckpointedBattleCommand } from './battle/resumeRuntime';
 import {
+  createStageEnemy,
   ensureMonsterTexture,
   monsterBodyGroundY,
   monsterBodyTargetHeight,
@@ -290,7 +290,7 @@ export class BattleScene extends Phaser.Scene {
         ),
       items: c.items,
       // モンスターは その県の特産品も落とす（合わせて settings.specialtyDropRate の確率）
-      monsters: withSpecialtyDrops(c.monsters, c.areas, c.items, c.settings.specialtyDropRate),
+      monsters: battleMonstersWithSpecialtyDrops(c),
     };
     this.resumeRuntime = new BattleResumeRuntime(() => this.syncGame(), persistence);
     this.mastery = new MasteryStore(this.gs.learning.mastery);
@@ -359,7 +359,8 @@ export class BattleScene extends Phaser.Scene {
     // 足もとのかげは、走ったり跳んだりしても地面にとどまる
     for (const [sp, sh] of this.shadows) {
       sh.x = sp.x;
-      sh.setVisible(sp.active && sp.alpha > 0.05);
+      const visible = sp.active && sp.alpha > 0.05;
+      if (sh.visible !== visible) sh.setVisible(visible);
     }
     moveBattleClouds(this.clouds, this.scale.width, delta);
     moveBattleWinds(this.winds, this.scale.width, delta);
@@ -377,13 +378,13 @@ export class BattleScene extends Phaser.Scene {
           ? ground
           : 'field';
     const bgKey = `bt.bg.${kind}`;
-    addImage(this.textures, bgKey, backdropArt(kind));
+    addImage(this.textures, bgKey, () => backdropArt(kind));
     this.add.image(0, 0, bgKey).setOrigin(0).setScale(S).setDepth(0);
     this.clouds = createBattleClouds(this, kind);
     this.winds = createBattleWinds(this, kind);
-    for (const p of ['px', 'star', 'heart'] as const) addImage(this.textures, `bt.fx.${p}`, particleArt(p));
-    addSheet(this.textures, 'bt.fx.slash', slashSheet(), 32, 32);
-
+    for (const p of ['px', 'star', 'heart'] as const)
+      addImage(this.textures, `bt.fx.${p}`, () => particleArt(p));
+    addSheet(this.textures, 'bt.fx.slash', slashSheet, 32, 32);
     const def = this.enemyDef;
     this.enemySize = monsterStageSize(def, this.content, isBoss);
     const bodySize = resolveCharacterBodySize(def.id);
@@ -391,10 +392,8 @@ export class BattleScene extends Phaser.Scene {
     const targetBodyHeight = monsterBodyTargetHeight(bodySize.heightCm, this.layout);
     const enemyGroundY = monsterBodyGroundY(targetBodyHeight, this.layout);
     this.enemyScale = targetBodyHeight / this.enemySize;
-    const eKey = ensureMonsterTexture(this.textures, def, this.state.enemy.element, this.enemySize, isBoss);
-    this.enemySprite = createMonsterSprite(this, def.id, this.layout.enemy.x, enemyGroundY, eKey).setDepth(
-      10,
-    );
+    const { x } = this.layout.enemy;
+    this.enemySprite = createStageEnemy(this, def, this.state.enemy, this.enemySize, isBoss, x, enemyGroundY);
     const bodyBounds = monsterFrameVisibleBounds(
       this.textures,
       this.enemySprite.texture.key,
@@ -427,8 +426,10 @@ export class BattleScene extends Phaser.Scene {
     this.addShadow(this.heroSprite, this.layout.hero.y, 12);
     this.palSprite = this.makePartnerSprite(this.layout.partner.x);
   }
-  private makePartnerSprite(x: number): Sprite | null {
-    const m = this.state.ally.monsters[this.state.ally.activeMonsterIndex];
+  private makePartnerSprite(x: number, enteringId?: string): Sprite | null {
+    const { monsters, activeMonsterIndex } = this.state.ally;
+    const m =
+      enteringId === undefined ? monsters[activeMonsterIndex] : monsters.find((m) => m.id === enteringId);
     const def = m && this.content.monsters.get(m.refId);
     if (!m || !def) return null;
     const sp = createMonsterSprite(
@@ -437,13 +438,13 @@ export class BattleScene extends Phaser.Scene {
       x,
       this.layout.partner.y,
       ensureMonsterTexture(this.textures, def, def.element, MONSTER_SIZE.normal, false),
-      m.hp,
+      enteringId === undefined ? m.hp : undefined,
     )
       .setOrigin(0.5, 1)
       .setDepth(11);
     sp.setScale(monsterImageScale(sp.width, sp.height, MONSTER_SIZE.normal, this.layout.partner.scale));
     if (sp.getData('monsterIdle')) sp.setFlipX(true);
-    if (m.hp <= 0) stopMonsterAnimation(sp);
+    if (enteringId === undefined && m.hp <= 0) stopMonsterAnimation(sp);
     this.addShadow(sp, this.layout.partner.y, 22);
     return sp;
   }
@@ -560,10 +561,6 @@ export class BattleScene extends Phaser.Scene {
     return buildEnemyView(this.state, hp);
   }
 
-  private allyViews(): AllyView[] {
-    return buildAllyViews(this.state, this.gs, this.content);
-  }
-
   /** 教科ゲージ：低学年は3教科、高学年は増えた教科も表示する。 */
   private gaugeViews(): SubjectGaugeView[] {
     return buildGaugeViews(
@@ -592,7 +589,7 @@ export class BattleScene extends Phaser.Scene {
     this.hud.set({
       enemy: this.enemyView(),
       turn: s.outcome === 'ongoing' ? s.turn : null,
-      allies: this.allyViews(),
+      allies: buildAllyViews(s, this.gs, this.content),
       gauges: this.gaugeViews(),
       gaugeLayout: this.gs.learning.grade <= 2 ? 'frame' : 'bars',
       combo: { count: c, percent: Math.round((comboBonus(c, this.content.settings) - 1) * 100) },
@@ -613,30 +610,31 @@ export class BattleScene extends Phaser.Scene {
 
   /** 問題の 問い合わせ。教科の 固有スキルは プレイヤーの 学年（と ひとつ下）から。無ければ だんだん ひろげる */
   private queryFor(sk: Skill): QuestionQuery {
-    const skillDriven = questionQueryForSkill({
-      skill: sk,
-      grade: this.gs.learning.grade,
-      uniqueSkillIds: Object.values(this.content.settings.subjectGauge.uniqueSkills),
-      hasCandidate: (query) => filterCandidates(this.bank, query).length > 0,
-    });
     return selectBattleQuestionQuery(
       this.state.ruleset.questions,
-      skillDriven,
+      () =>
+        questionQueryForSkill({
+          skill: sk,
+          grade: this.gs.learning.grade,
+          uniqueSkillIds: Object.values(this.content.settings.subjectGauge.uniqueSkills),
+          hasCandidate: (query) => hasCandidate(this.bank, query),
+        }),
       this.opts.scriptedQuestions,
       this.scriptedQuestionIndex,
     );
   }
 
-  private hasQuestion(sk: Skill): boolean {
-    return filterCandidates(this.bank, this.queryFor(sk)).length > 0;
+  private hasQuestion(sk: Skill, query = this.queryFor(sk)): boolean {
+    return hasCandidate(this.bank, query);
   }
 
   private commandEvaluationContext(
     phase: BattleCommandEvaluationContext['phase'] = 'selection',
+    queryFor?: (skill: Skill, actorId: string) => QuestionQuery,
   ): BattleCommandEvaluationContext {
     const questionSkillKeys = new Set(
       battleSkills(this.state, this.deps)
-        .filter(({ skill }) => this.hasQuestion(skill))
+        .filter(({ actorId, skill }) => this.hasQuestion(skill, queryFor?.(skill, actorId)))
         .map(({ actorId, skill }) => `${actorId}:${skill.id}`),
     );
     return {
@@ -647,19 +645,18 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private itemOptions(): ItemOption[] {
-    return buildItemOptions(this.state, this.content, this.commandEvaluationContext());
+    return buildItemOptions(this.state, this.content);
   }
 
   private swapOptions(): SwapOption[] {
-    return buildSwapOptions(this.state, this.deps, this.commandEvaluationContext());
+    return buildSwapOptions(this.state, this.deps);
   }
 
-  /** 必殺技の一覧（主人公・オトモの わざ・教科の 固有スキル）。教科ゲージが たりない 必殺技は 打てない */
   private skillOptions(): SkillOption[] {
     return buildSkillOptions({
       state: this.state,
       deps: this.deps,
-      context: this.commandEvaluationContext(),
+      context: (queryFor) => this.commandEvaluationContext('selection', queryFor),
       queryFor: (skill) => this.queryFor(skill),
       nameOf: (id) => combatantName(this.state, id),
       preparingLabel: t('battle.preparing'),
@@ -930,7 +927,7 @@ export class BattleScene extends Phaser.Scene {
           this.enemyDef.area,
           this.gs.settings.timeLimitScale,
           t('battle.musubiQuestionHint'),
-          (query) => filterCandidates(this.bank, query).length > 0,
+          (query) => filterCandidates(this.bank, query),
           (query, title, subject, hint) => this.runQuestion(query, title, subject, hint),
         );
         if (!prepared || this.state.outcome !== 'ongoing') return;
@@ -966,6 +963,8 @@ export class BattleScene extends Phaser.Scene {
           await this.wait(900);
           return;
         }
+        cmd = { kind: 'skill', skillId: sk.id, result, actorId };
+        await this.checkpoint({ kind: 'resolved-command', command: cmd });
         const band = scoreBand(result.score);
         playSfx(band === 'perfect' ? 'combo' : band === 'miss' ? 'miss' : 'select');
         const m = skillAnswerMultiplierText(sk.effect, result, this.content.settings);
@@ -976,13 +975,11 @@ export class BattleScene extends Phaser.Scene {
           undefined,
           900,
         );
-        cmd = { kind: 'skill', skillId: sk.id, result, actorId };
-        break;
+        return this.executeCommand(cmd, false);
       }
     }
     await this.executeCommand(cmd);
   }
-
   /** act/Tween中はresolved-commandを維持し、演出完了後だけ次の安全境界へ進める。 */
   private async executeCommand(cmd: Command, persistResolved = true): Promise<void> {
     this.state = await runCheckpointedBattleCommand({
@@ -1129,7 +1126,7 @@ export class BattleScene extends Phaser.Scene {
         setPartner: (sprite) => (this.palSprite = sprite),
         of: (id) => this.spriteOf(id),
         anchor: (id) => this.anchorOf(id),
-        makePartner: (x) => this.makePartnerSprite(x),
+        makePartner: (x, id) => this.makePartnerSprite(x, id),
         destroy: (sprite) => this.destroySprite(sprite),
         walk: (sprite, x, ms) => this.walk(sprite, x, ms),
         stopBob: (sprite, baseY) => this.stopBob(sprite, baseY),
@@ -1143,15 +1140,8 @@ export class BattleScene extends Phaser.Scene {
           stopMonsterAnimation(sprite);
           this.tweens.killTweensOf(sprite);
         },
-        monsterTexture: (definition, boss, suffix) =>
-          ensureMonsterTexture(
-            this.textures,
-            definition,
-            this.state.enemy.element,
-            this.enemySize,
-            boss,
-            suffix,
-          ),
+        monsterTexture: (definition, element, suffix) =>
+          ensureMonsterTexture(this.textures, definition, element, this.enemySize, true, suffix),
       },
       motion: {
         effects: () => this.fx,
@@ -1163,7 +1153,7 @@ export class BattleScene extends Phaser.Scene {
       },
       hud: {
         popup: (x, y, text, kind) => this.popup(x, y, text, kind),
-        currentEnemyHp: () => this.hud.get().enemy?.hp ?? 0,
+        currentEnemy: () => this.hud.get().enemy,
         patchEnemy: (patch) => this.patchEnemy(patch),
         patchAllyHp: (id, delta) => this.patchAllyHp(id, delta),
         patchGauge: (subject, value, gain) => this.patchGauge(subject, value, gain),
@@ -1176,7 +1166,8 @@ export class BattleScene extends Phaser.Scene {
             undefined,
             800,
           ),
-        sync: () => this.syncViews(),
+        swapPartner: (id, hp) =>
+          this.hud.set((s) => ({ allies: swapPartnerView(s.allies, this.state, this.deps, id, hp) })),
       },
       effects: {
         burst: (x, y, tint, texture, count, gravityY) => this.burst(x, y, tint, texture, count, gravityY),
@@ -1623,11 +1614,12 @@ export class BattleScene extends Phaser.Scene {
     if (savedRecruitDecision !== undefined) summary.recruitAccepted = savedRecruitDecision;
     const outcome = summary.outcome;
     finishBattleBgm(outcome);
-
     if (outcome === 'victory') {
       await this.victoryPose();
       // 特産品を落としたら、名前の帯 → 「とくさんひん『〇〇』を てに いれた！」→ 特産品の説明（宝箱の特産品と同じ説明）
-      for (const reward of specialtyRewardViews(this.syncGame(), summary.drops, this.content)) {
+      const game = this.syncGame();
+      const drops = awardedBattleDrops(game.inventory, summary);
+      for (const reward of specialtyRewardViews(game, drops, this.content)) {
         playSfx('discover');
         await this.showBanner('skill', reward.name, t('field.specialtyFound'), undefined, 1300);
         await this.say(t('battle.specialtyGet', { item: reward.name }), 'wait');
@@ -1642,19 +1634,19 @@ export class BattleScene extends Phaser.Scene {
         this.syncGame(),
         this.content,
         itemIconUrl,
-        monsterMenuArtUrl(this.enemyDef),
         forceRecruitOffer,
       );
       this.hud.set({
         menu: 'none',
         message: null,
         cursor: 0,
-        result: { ...result, recruitName: undefined, recruitArt: undefined },
+        result: { ...result, recruitName: undefined },
       });
       await this.waitFor((x) => x.t === 'resultClose');
       if (result.recruitName && savedRecruitDecision === undefined) {
         playSfx('discover');
-        this.hud.set({ cursor: 0, result: { ...result, recruitPhase: true } });
+        const recruitArt = monsterMenuArtUrl(this.enemyDef);
+        this.hud.set({ cursor: 0, result: { ...result, recruitArt, recruitPhase: true } });
         const a = await this.waitFor((x) => x.t === 'recruitAnswer');
         summary.recruitAccepted = a.t === 'recruitAnswer' && a.yes;
         await this.checkpoint({
@@ -1670,7 +1662,7 @@ export class BattleScene extends Phaser.Scene {
       }
     } else if (outcome === 'defeat') {
       const goldLost = persist
-        ? applyBattleResult(this.syncGame(), summary, this.content.settings).goldLost
+        ? battleDefeatGoldLoss(this.syncGame().player.gold, this.content.settings.defeatGoldLossRate)
         : 0;
       this.hud.set({
         menu: 'none',
@@ -1724,7 +1716,7 @@ export class BattleScene extends Phaser.Scene {
     for (const levelUp of settled.monsterLevelUps) {
       const owned = settled.state.party.owned.find((monster) => monster.uid === levelUp.uid);
       const name = owned
-        ? (this.content.monsters.get(owned.monsterId)?.name ?? owned.monsterId)
+        ? owned.nickname || this.content.monsters.get(owned.monsterId)?.name || owned.monsterId
         : levelUp.uid;
       await say(t('battle.monsterLevelUp', { name, lv: levelUp.after }));
     }
