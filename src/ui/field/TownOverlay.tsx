@@ -86,8 +86,14 @@ export function TownOverlay({
     playSfx('move');
     live.current.sel = k;
     setSel(k);
-    if (fromKeyboard && icon !== 'role-barber')
+    if (!fromKeyboard) return;
+    if (icon === 'role-barber') {
+      dialogRef.current
+        ?.querySelector<HTMLButtonElement>(`.nq-barber-choice[data-row-index="${k}"]`)
+        ?.focus();
+    } else {
       dialogRef.current?.querySelectorAll<HTMLButtonElement>('.nq-town-list button')[k]?.focus();
+    }
   };
   const act = () => {
     const selected = rows[live.current.sel];
@@ -195,6 +201,7 @@ export function TownOverlay({
                           key={option.key}
                           type="button"
                           class={`nq-barber-choice ${index === sel ? 'nq-focus' : ''}`}
+                          data-row-index={index}
                           aria-label={displayText(option.name)}
                           aria-pressed={!!option.tag}
                           aria-current={index === sel ? 'true' : undefined}
