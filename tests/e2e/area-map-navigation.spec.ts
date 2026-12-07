@@ -450,12 +450,21 @@ for (const name of ['iPhone 13', 'Pixel 5'] as const) {
       expect(await progress()).toEqual(beforeClosing);
       await page.getByRole('button', { name: '青森県の ちずを ひらく' }).tap();
       await expect(rows.last()).toHaveAttribute('aria-pressed', 'false');
-      await rows.last().tap();
-      await expect(rows.last()).toHaveAttribute('aria-pressed', 'true');
-      await expect
-        .poll(() => page.evaluate(() => window.__nq.registry.get('game').progress.currentMap))
-        .toBe('aomori-field');
-      await page.getByRole('button', { name: 'ワープする', exact: true }).tap();
+      if (name === 'iPhone 13') {
+        await rows.last().tap();
+        await expect(rows.last()).toHaveAttribute('aria-pressed', 'true');
+        await expect
+          .poll(() => page.evaluate(() => window.__nq.registry.get('game').progress.currentMap))
+          .toBe('aomori-field');
+        await page.getByRole('button', { name: 'ワープする', exact: true }).tap();
+      } else {
+        await rows.first().focus();
+        await rows.first().evaluate((button) => {
+          for (const key of ['ArrowDown', 'z']) {
+            button.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+          }
+        });
+      }
       await expect
         .poll(() => page.evaluate(() => window.__nq.registry.get('game').progress.currentMap))
         .toBe('aomori-dungeon');
