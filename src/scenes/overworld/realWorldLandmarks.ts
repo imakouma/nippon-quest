@@ -1,7 +1,11 @@
 import type Phaser from 'phaser';
 import inscriptions from '../../../content/field-landmark-inspections.json';
 import { ROAD_TILE, STAIRS_TILE } from '../../core/world/ground';
-import { landmarkBaseTiles, nearestLandmarkApproach } from '../../core/world/landmarkFootprint';
+import {
+  landmarkBaseTiles,
+  landmarkPlacementScale,
+  nearestLandmarkApproach,
+} from '../../core/world/landmarkFootprint';
 import type { TerrainElevation } from '../../core/world/terrainElevation';
 import type { DialogueLine } from '../../ui/dialogue';
 import { t } from '../../ui/i18n';
@@ -61,10 +65,12 @@ export function addRealWorldLandmarks(
     if (object.visible === false || object.x == null || object.y == null || !atlas.has(object.name)) {
       continue;
     }
+    const scale = landmarkPlacementScale(object.properties);
     scene.add
       .image(object.x, object.y, atlasConfig.key, object.name)
       .setName(object.name)
       .setOrigin(0.5, 1)
+      .setScale(scale)
       .setDepth(object.y);
 
     const description = inspections[object.name];
@@ -81,7 +87,7 @@ export function addRealWorldLandmarks(
           },
         ]));
     const frame = atlas.get(object.name);
-    const base = landmarkBaseTiles(object.x, object.y, frame.realWidth, map.tileWidth, terrain);
+    const base = landmarkBaseTiles(object.x, object.y, frame.realWidth * scale, map.tileWidth, terrain);
     for (const tile of base) {
       const ground = map.getTileAt(tile % map.width, Math.floor(tile / map.width), true, 'background')?.index;
       if (ground === ROAD_TILE || ground === STAIRS_TILE) continue;

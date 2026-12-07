@@ -2,8 +2,13 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import inspections from '../../content/field-landmark-inspections.json';
 import { ROAD_TILE, STAIRS_TILE } from '../../src/core/world/ground';
-import { landmarkBaseTiles, nearestLandmarkApproach } from '../../src/core/world/landmarkFootprint';
+import {
+  landmarkBaseTiles,
+  landmarkPlacementScale,
+  nearestLandmarkApproach,
+} from '../../src/core/world/landmarkFootprint';
 import { terrainElevationFromObjects } from '../../src/core/world/terrainElevation';
+import { FIELD_WATER_TILE, landmarkNavigation } from '../../scripts/maps/landmarkNavigation';
 import { landmarkFootprint, landmarkObstacles, overlaps } from '../../scripts/maps/landmarkClearance';
 
 const assets = new URL('../../assets/field-objects/', import.meta.url);
@@ -33,6 +38,8 @@ it.each(prefectures)('%s の名所画像が既存の物体・通路・他の名�
         (object: { x: number; y: number }) => Math.floor(object.y / t) * map.width + Math.floor(object.x / t),
       ),
     );
+    const collision: number[] = layer('collision')?.data ?? [];
+    const navigation = landmarkNavigation(elevation, collision, reservedTiles);
     const collidingTiles = new Set<number>();
     const approaches: { name: string; base: number[] }[] = [];
     for (const point of landmarks) {
@@ -43,13 +50,24 @@ it.each(prefectures)('%s の名所画像が既存の物体・通路・他の名�
       if (typeof sourceArea === 'string') {
         pointsBySourceArea.set(sourceArea, (pointsBySourceArea.get(sourceArea) ?? 0) + 1);
       }
-      const { w, h } = atlas.frames[point.name].frame;
+      const frame = atlas.frames[point.name].frame;
+      const scale = landmarkPlacementScale(point.properties);
+      const [w, h] = [frame.w * scale, frame.h * scale];
       const inspection = inspections[point.name as keyof typeof inspections];
       expect(inspection?.name, point.name).toBeTruthy();
       expect('detail' in inspection ? inspection.detail : inspection.area, point.name).toBeTruthy();
       const base = landmarkBaseTiles(point.x, point.y, w, t, elevation);
       expect(base.length, point.name).toBeGreaterThan(0);
+      const waterfront = point.properties?.some(
+        (property: { name: string; value: unknown }) =>
+          property.name === 'waterfront' && property.value === true,
+      );
+      expect(
+        base.some((tile) => ground[tile] === FIELD_WATER_TILE),
+        point.name,
+      ).toBe(!!waterfront);
       for (const tile of base) {
+        expect(navigation.narrowPassages.has(tile), point.name).toBe(false);
         expect([ROAD_TILE, STAIRS_TILE], point.name).not.toContain(ground[tile]);
         expect(reservedTiles.has(tile), point.name).toBe(false);
         expect(collidingTiles.has(tile), point.name).toBe(false);
@@ -65,7 +83,10 @@ it.each(prefectures)('%s の名所画像が既存の物体・通路・他の名�
       expect(conflict?.name, point.name).toBeUndefined();
       reserved.push(bounds);
     }
-    const collision: number[] = layer('collision')?.data ?? [];
+    expect(navigation.separatesLand(collidingTiles), map.name).toBe(false);
+    expect(landmarkNavigation(elevation, collision, new Set()).separatesLand(collidingTiles), map.name).toBe(
+      false,
+    );
     const shores = new Set<number>();
     for (const { name, base } of approaches) {
       const approach = nearestLandmarkApproach(

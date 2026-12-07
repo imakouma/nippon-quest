@@ -4066,8 +4066,8 @@
           "id": 69,
           "name": "okinawa-miyako-01",
           "type": "",
-          "x": 1992,
-          "y": 879,
+          "x": 1968,
+          "y": 847,
           "width": 0,
           "height": 0,
           "point": true,
@@ -4131,6 +4131,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "reference"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -4155,6 +4160,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "reference"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -4179,6 +4189,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "reference"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -4186,7 +4201,7 @@
           "id": 74,
           "name": "okinawa-miyako-06",
           "type": "",
-          "x": 1560,
+          "x": 1598,
           "y": 831,
           "width": 0,
           "height": 0,
@@ -4210,8 +4225,8 @@
           "id": 75,
           "name": "okinawa-miyako-07",
           "type": "",
-          "x": 2184,
-          "y": 687,
+          "x": 2190,
+          "y": 671,
           "width": 0,
           "height": 0,
           "point": true,
@@ -4234,7 +4249,7 @@
           "id": 76,
           "name": "okinawa-miyako-08",
           "type": "",
-          "x": 2296,
+          "x": 2312,
           "y": 543,
           "width": 0,
           "height": 0,
@@ -4307,7 +4322,7 @@
           "name": "okinawa-yaeyama-01",
           "type": "",
           "x": 1000,
-          "y": 399,
+          "y": 429,
           "width": 0,
           "height": 0,
           "point": true,
@@ -4330,8 +4345,8 @@
           "id": 80,
           "name": "okinawa-yaeyama-02",
           "type": "",
-          "x": 1272,
-          "y": 159,
+          "x": 1324,
+          "y": 88,
           "width": 0,
           "height": 0,
           "point": true,
@@ -4347,6 +4362,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "reference"
+            },
+            {
+              "name": "placementScale",
+              "type": "float",
+              "value": 0.75
             }
           ]
         },
@@ -4378,8 +4398,8 @@
           "id": 82,
           "name": "okinawa-yaeyama-04",
           "type": "",
-          "x": 888,
-          "y": 655,
+          "x": 946,
+          "y": 590,
           "width": 0,
           "height": 0,
           "point": true,
@@ -4474,8 +4494,8 @@
           "id": 86,
           "name": "okinawa-yaeyama-08",
           "type": "",
-          "x": 696,
-          "y": 655,
+          "x": 568,
+          "y": 616,
           "width": 0,
           "height": 0,
           "point": true,
@@ -4546,8 +4566,8 @@
           "id": 89,
           "name": "okinawa-kume-01",
           "type": "",
-          "x": 5928,
-          "y": 783,
+          "x": 5806,
+          "y": 836,
           "width": 0,
           "height": 0,
           "point": true,
@@ -4570,8 +4590,8 @@
           "id": 90,
           "name": "okinawa-kume-02",
           "type": "",
-          "x": 5880,
-          "y": 799,
+          "x": 5816,
+          "y": 762,
           "width": 0,
           "height": 0,
           "point": true,
@@ -4618,8 +4638,8 @@
           "id": 92,
           "name": "okinawa-kume-04",
           "type": "",
-          "x": 5768,
-          "y": 655,
+          "x": 5740,
+          "y": 740,
           "width": 0,
           "height": 0,
           "point": true,
@@ -4667,7 +4687,7 @@
           "name": "okinawa-kume-06",
           "type": "",
           "x": 5640,
-          "y": 783,
+          "y": 767,
           "width": 0,
           "height": 0,
           "point": true,
@@ -4690,8 +4710,8 @@
           "id": 95,
           "name": "okinawa-kume-07",
           "type": "",
-          "x": 5816,
-          "y": 687,
+          "x": 5760,
+          "y": 655,
           "width": 0,
           "height": 0,
           "point": true,
@@ -4714,7 +4734,7 @@
           "id": 96,
           "name": "okinawa-kume-08",
           "type": "",
-          "x": 5832,
+          "x": 5824,
           "y": 799,
           "width": 0,
           "height": 0,
@@ -4779,6 +4799,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "reference"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -4786,7 +4811,7 @@
           "id": 99,
           "name": "okinawa-outlying-islands-01",
           "type": "",
-          "x": 6392,
+          "x": 6384,
           "y": 703,
           "width": 0,
           "height": 0,
@@ -4827,6 +4852,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "reference"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -4834,7 +4864,7 @@
           "id": 101,
           "name": "okinawa-outlying-islands-03",
           "type": "",
-          "x": 6936,
+          "x": 6942,
           "y": 927,
           "width": 0,
           "height": 0,
@@ -4882,8 +4912,8 @@
           "id": 103,
           "name": "okinawa-outlying-islands-07",
           "type": "",
-          "x": 8328,
-          "y": 655,
+          "x": 8334,
+          "y": 669,
           "width": 0,
           "height": 0,
           "point": true,
@@ -4930,7 +4960,7 @@
           "id": 105,
           "name": "okinawa-outlying-islands-09",
           "type": "",
-          "x": 9672,
+          "x": 9678,
           "y": 623,
           "width": 0,
           "height": 0,
@@ -4954,7 +4984,7 @@
           "id": 106,
           "name": "okinawa-outlying-islands-10",
           "type": "",
-          "x": 10312,
+          "x": 10318,
           "y": 767,
           "width": 0,
           "height": 0,

@@ -1332,7 +1332,7 @@
           "id": 39,
           "name": "niigata-sasagawa",
           "type": "",
-          "x": 1160,
+          "x": 1182,
           "y": 191,
           "width": 0,
           "height": 0,
@@ -1373,6 +1373,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -1541,6 +1546,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -1717,7 +1727,7 @@
           "name": "niigata-yahiko-hall",
           "type": "",
           "x": 760,
-          "y": 703,
+          "y": 733,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1764,8 +1774,8 @@
           "id": 57,
           "name": "niigata-yahiko-mountain",
           "type": "",
-          "x": 744,
-          "y": 735,
+          "x": 760,
+          "y": 765,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1932,8 +1942,8 @@
           "id": 64,
           "name": "niigata-teradomari",
           "type": "",
-          "x": 744,
-          "y": 767,
+          "x": 856,
+          "y": 828,
           "width": 0,
           "height": 0,
           "point": true,
@@ -2316,8 +2326,8 @@
           "id": 80,
           "name": "niigata-kasugayama-jinja",
           "type": "",
-          "x": 440,
-          "y": 1087,
+          "x": 472,
+          "y": 1071,
           "width": 0,
           "height": 0,
           "point": true,
@@ -2484,8 +2494,8 @@
           "id": 87,
           "name": "niigata-oyashirazu",
           "type": "",
-          "x": 80,
-          "y": 1231,
+          "x": 200,
+          "y": 1268,
           "width": 0,
           "height": 0,
           "point": true,
@@ -2532,7 +2542,7 @@
           "id": 89,
           "name": "niigata-murakami-machiya",
           "type": "",
-          "x": 1112,
+          "x": 1192,
           "y": 399,
           "width": 0,
           "height": 0,

@@ -1,5 +1,10 @@
 import { elevationAt, projectedWorldY, type TerrainElevation } from './terrainElevation';
 
+export function landmarkPlacementScale(properties?: readonly { name?: string; value?: unknown }[]): number {
+  const scale = properties?.find((property) => property.name === 'placementScale')?.value;
+  return typeof scale === 'number' && scale >= 0.5 && scale <= 1 ? scale : 1;
+}
+
 /** Match tile centers to the bottom tile of the sprite in projected screen space. */
 export function landmarkBaseTiles(
   x: number,

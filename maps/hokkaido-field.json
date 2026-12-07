@@ -1188,8 +1188,8 @@
           "id": 45,
           "name": "hokkaido-otaru-canal",
           "type": "",
-          "x": 456,
-          "y": 831,
+          "x": 570,
+          "y": 778,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1260,8 +1260,8 @@
           "id": 48,
           "name": "hokkaido-toya",
           "type": "",
-          "x": 440,
-          "y": 1071,
+          "x": 488,
+          "y": 1023,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1332,8 +1332,8 @@
           "id": 51,
           "name": "hokkaido-hakodate-yama",
           "type": "",
-          "x": 360,
-          "y": 1279,
+          "x": 304,
+          "y": 1326,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1356,8 +1356,8 @@
           "id": 52,
           "name": "hokkaido-goryokaku",
           "type": "",
-          "x": 440,
-          "y": 1295,
+          "x": 306,
+          "y": 1294,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1517,6 +1517,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -1549,7 +1554,7 @@
           "name": "hokkaido-nabetsuru",
           "type": "",
           "x": 104,
-          "y": 1151,
+          "y": 1135,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1565,6 +1570,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -1596,8 +1606,8 @@
           "id": 62,
           "name": "hokkaido-wakkanaidome",
           "type": "",
-          "x": 616,
-          "y": 111,
+          "x": 720,
+          "y": 236,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1620,8 +1630,8 @@
           "id": 63,
           "name": "hokkaido-rishiri",
           "type": "",
-          "x": 520,
-          "y": 191,
+          "x": 618,
+          "y": 198,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1644,8 +1654,8 @@
           "id": 64,
           "name": "hokkaido-rebun",
           "type": "",
-          "x": 456,
-          "y": 111,
+          "x": 626,
+          "y": 110,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1661,6 +1671,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "placementScale",
+              "type": "float",
+              "value": 0.75
             }
           ]
         },
@@ -1789,7 +1804,7 @@
           "name": "hokkaido-oshinkoshin",
           "type": "",
           "x": 1384,
-          "y": 559,
+          "y": 573,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1812,8 +1827,8 @@
           "id": 71,
           "name": "hokkaido-shiretoko-cape",
           "type": "",
-          "x": 1464,
-          "y": 495,
+          "x": 1506,
+          "y": 634,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1836,8 +1851,8 @@
           "id": 72,
           "name": "hokkaido-abashiri-prison",
           "type": "",
-          "x": 1208,
-          "y": 543,
+          "x": 1136,
+          "y": 588,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1973,6 +1988,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -2053,7 +2073,7 @@
           "name": "hokkaido-akan",
           "type": "",
           "x": 1192,
-          "y": 735,
+          "y": 719,
           "width": 0,
           "height": 0,
           "point": true,
@@ -2148,8 +2168,8 @@
           "id": 85,
           "name": "hokkaido-nosappu",
           "type": "",
-          "x": 1576,
-          "y": 767,
+          "x": 1512,
+          "y": 810,
           "width": 0,
           "height": 0,
           "point": true,
@@ -2173,7 +2193,7 @@
           "name": "hokkaido-todowara",
           "type": "",
           "x": 1448,
-          "y": 703,
+          "y": 765,
           "width": 0,
           "height": 0,
           "point": true,

@@ -976,7 +976,7 @@
           "id": 29,
           "name": "okinawa-outlying-islands-05",
           "type": "",
-          "x": 344,
+          "x": 328,
           "y": 351,
           "width": 0,
           "height": 0,
@@ -1000,8 +1000,8 @@
           "id": 30,
           "name": "okinawa-outlying-islands-06",
           "type": "",
-          "x": 280,
-          "y": 335,
+          "x": 486,
+          "y": 442,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1017,6 +1017,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "reference"
+            },
+            {
+              "name": "placementScale",
+              "type": "float",
+              "value": 0.875
             }
           ]
         },
@@ -1024,8 +1029,8 @@
           "id": 31,
           "name": "okinawa-yanbaru-01",
           "type": "",
-          "x": 1016,
-          "y": 127,
+          "x": 1008,
+          "y": 173,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1049,7 +1054,7 @@
           "name": "okinawa-yanbaru-02",
           "type": "",
           "x": 1016,
-          "y": 159,
+          "y": 205,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1144,7 +1149,7 @@
           "id": 36,
           "name": "okinawa-yanbaru-06",
           "type": "",
-          "x": 884,
+          "x": 880,
           "y": 319,
           "width": 0,
           "height": 0,
@@ -1240,8 +1245,8 @@
           "id": 40,
           "name": "okinawa-nago-motobu-01",
           "type": "",
-          "x": 456,
-          "y": 399,
+          "x": 494,
+          "y": 511,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1264,8 +1269,8 @@
           "id": 41,
           "name": "okinawa-nago-motobu-02",
           "type": "",
-          "x": 472,
-          "y": 431,
+          "x": 466,
+          "y": 392,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1377,6 +1382,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -1401,6 +1411,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -1408,8 +1423,8 @@
           "id": 47,
           "name": "okinawa-nago-motobu-09",
           "type": "",
-          "x": 560,
-          "y": 543,
+          "x": 648,
+          "y": 510,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1456,8 +1471,8 @@
           "id": 49,
           "name": "okinawa-west-east-coast-02",
           "type": "",
-          "x": 296,
-          "y": 799,
+          "x": 320,
+          "y": 900,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1473,6 +1488,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "placementScale",
+              "type": "float",
+              "value": 0.875
             }
           ]
         },
@@ -1480,7 +1500,7 @@
           "id": 50,
           "name": "okinawa-west-east-coast-03",
           "type": "",
-          "x": 344,
+          "x": 360,
           "y": 799,
           "width": 0,
           "height": 0,
@@ -1521,6 +1541,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -1601,7 +1626,7 @@
           "name": "okinawa-west-east-coast-10",
           "type": "",
           "x": 464,
-          "y": 703,
+          "y": 702,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1617,6 +1642,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "placementScale",
+              "type": "float",
+              "value": 0.875
             }
           ]
         },
@@ -1648,8 +1678,8 @@
           "id": 57,
           "name": "okinawa-central-02",
           "type": "",
-          "x": 472,
-          "y": 991,
+          "x": 288,
+          "y": 982,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1744,8 +1774,8 @@
           "id": 61,
           "name": "okinawa-central-06",
           "type": "",
-          "x": 280,
-          "y": 999,
+          "x": 424,
+          "y": 927,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1785,6 +1815,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -1809,6 +1844,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -1984,8 +2024,8 @@
           "id": 71,
           "name": "okinawa-naha-06",
           "type": "",
-          "x": 128,
-          "y": 1167,
+          "x": 198,
+          "y": 1246,
           "width": 0,
           "height": 0,
           "point": true,
@@ -2080,7 +2120,7 @@
           "id": 75,
           "name": "okinawa-naha-10",
           "type": "",
-          "x": 136,
+          "x": 142,
           "y": 1263,
           "width": 0,
           "height": 0,
@@ -2104,8 +2144,8 @@
           "id": 76,
           "name": "okinawa-south-01",
           "type": "",
-          "x": 232,
-          "y": 1063,
+          "x": 266,
+          "y": 922,
           "width": 0,
           "height": 0,
           "point": true,
@@ -2128,8 +2168,8 @@
           "id": 77,
           "name": "okinawa-south-02",
           "type": "",
-          "x": 312,
-          "y": 1295,
+          "x": 310,
+          "y": 1294,
           "width": 0,
           "height": 0,
           "point": true,
@@ -2145,6 +2185,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "placementScale",
+              "type": "float",
+              "value": 0.75
             }
           ]
         },
@@ -2200,7 +2245,7 @@
           "id": 80,
           "name": "okinawa-south-05",
           "type": "",
-          "x": 336,
+          "x": 334,
           "y": 1231,
           "width": 0,
           "height": 0,
@@ -2248,8 +2293,8 @@
           "id": 82,
           "name": "okinawa-south-07",
           "type": "",
-          "x": 232,
-          "y": 1359,
+          "x": 224,
+          "y": 1358,
           "width": 0,
           "height": 0,
           "point": true,
@@ -2265,6 +2310,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "placementScale",
+              "type": "float",
+              "value": 0.75
             }
           ]
         },
@@ -2296,8 +2346,8 @@
           "id": 84,
           "name": "okinawa-south-10",
           "type": "",
-          "x": 136,
-          "y": 1375,
+          "x": 174,
+          "y": 1327,
           "width": 0,
           "height": 0,
           "point": true,

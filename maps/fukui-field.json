@@ -1031,6 +1031,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -1734,7 +1739,7 @@
           "id": 63,
           "name": "fukui-tannan-13",
           "type": "",
-          "x": 648,
+          "x": 664,
           "y": 511,
           "width": 0,
           "height": 0,
@@ -1783,7 +1788,7 @@
           "name": "fukui-wakasa-02",
           "type": "",
           "x": 824,
-          "y": 975,
+          "y": 1060,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1806,8 +1811,8 @@
           "id": 66,
           "name": "fukui-wakasa-03",
           "type": "",
-          "x": 728,
-          "y": 943,
+          "x": 720,
+          "y": 895,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1855,7 +1860,7 @@
           "name": "fukui-wakasa-06",
           "type": "",
           "x": 584,
-          "y": 1103,
+          "y": 1133,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1878,7 +1883,7 @@
           "id": 69,
           "name": "fukui-wakasa-08",
           "type": "",
-          "x": 568,
+          "x": 574,
           "y": 1055,
           "width": 0,
           "height": 0,
@@ -1903,7 +1908,7 @@
           "name": "fukui-wakasa-09",
           "type": "",
           "x": 664,
-          "y": 927,
+          "y": 941,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1927,7 +1932,7 @@
           "name": "fukui-wakasa-10",
           "type": "",
           "x": 360,
-          "y": 1087,
+          "y": 1244,
           "width": 0,
           "height": 0,
           "point": true,
@@ -2423,6 +2428,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "regional"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },

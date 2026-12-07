@@ -888,7 +888,7 @@
           "name": "tottori-east-05",
           "type": "",
           "x": 1296,
-          "y": 207,
+          "y": 191,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1056,7 +1056,7 @@
           "name": "tottori-east-12",
           "type": "",
           "x": 1256,
-          "y": 175,
+          "y": 159,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1127,7 +1127,7 @@
           "id": 47,
           "name": "tottori-east-15",
           "type": "",
-          "x": 1464,
+          "x": 1456,
           "y": 79,
           "width": 0,
           "height": 0,
@@ -1144,6 +1144,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -1631,8 +1636,8 @@
           "id": 68,
           "name": "tottori-west-09",
           "type": "",
-          "x": 280,
-          "y": 271,
+          "x": 400,
+          "y": 282,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1679,8 +1684,8 @@
           "id": 70,
           "name": "tottori-west-12",
           "type": "",
-          "x": 184,
-          "y": 275,
+          "x": 128,
+          "y": 317,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1703,8 +1708,8 @@
           "id": 71,
           "name": "tottori-west-13",
           "type": "",
-          "x": 60,
-          "y": 195,
+          "x": 66,
+          "y": 298,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1768,6 +1773,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },

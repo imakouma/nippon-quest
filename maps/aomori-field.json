@@ -2038,8 +2038,8 @@
           "id": 104,
           "name": "aomori-aspam",
           "type": "",
-          "x": 936,
-          "y": 1031,
+          "x": 912,
+          "y": 1023,
           "width": 0,
           "height": 0,
           "point": true,
@@ -2050,13 +2050,20 @@
           "id": 105,
           "name": "aomori-wa-rasse",
           "type": "",
-          "x": 1096,
-          "y": 1007,
+          "x": 1106,
+          "y": 1021,
           "width": 0,
           "height": 0,
           "point": true,
           "rotation": 0,
-          "visible": true
+          "visible": true,
+          "properties": [
+            {
+              "name": "placementScale",
+              "type": "float",
+              "value": 0.875
+            }
+          ]
         },
         {
           "id": 106,
@@ -2068,7 +2075,14 @@
           "height": 0,
           "point": true,
           "rotation": 0,
-          "visible": true
+          "visible": true,
+          "properties": [
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
+            }
+          ]
         },
         {
           "id": 107,
@@ -2080,7 +2094,14 @@
           "height": 0,
           "point": true,
           "rotation": 0,
-          "visible": true
+          "visible": true,
+          "properties": [
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
+            }
+          ]
         },
         {
           "id": 108,
@@ -2278,8 +2299,8 @@
           "id": 124,
           "name": "aomori-kabushima",
           "type": "",
-          "x": 1848,
-          "y": 1487,
+          "x": 1720,
+          "y": 1375,
           "width": 0,
           "height": 0,
           "point": true,
@@ -2380,14 +2401,21 @@
           "height": 0,
           "point": true,
           "rotation": 0,
-          "visible": true
+          "visible": true,
+          "properties": [
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
+            }
+          ]
         },
         {
           "id": 133,
           "name": "aomori-osuka",
           "type": "",
-          "x": 1992,
-          "y": 1535,
+          "x": 1856,
+          "y": 1652,
           "width": 0,
           "height": 0,
           "point": true,
@@ -2422,13 +2450,20 @@
           "id": 136,
           "name": "aomori-takayama-inari",
           "type": "",
-          "x": 520,
-          "y": 655,
+          "x": 530,
+          "y": 666,
           "width": 0,
           "height": 0,
           "point": true,
           "rotation": 0,
-          "visible": true
+          "visible": true,
+          "properties": [
+            {
+              "name": "placementScale",
+              "type": "float",
+              "value": 0.75
+            }
+          ]
         },
         {
           "id": 137,
@@ -2470,8 +2505,8 @@
           "id": 140,
           "name": "aomori-senjojiki",
           "type": "",
-          "x": 104,
-          "y": 1327,
+          "x": 110,
+          "y": 1341,
           "width": 0,
           "height": 0,
           "point": true,
@@ -2651,7 +2686,7 @@
           "name": "aomori-oma-tuna",
           "type": "",
           "x": 1128,
-          "y": 207,
+          "y": 253,
           "width": 0,
           "height": 0,
           "point": true,
@@ -2680,7 +2715,14 @@
           "height": 0,
           "point": true,
           "rotation": 0,
-          "visible": true
+          "visible": true,
+          "properties": [
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
+            }
+          ]
         },
         {
           "id": 158,
@@ -2699,7 +2741,7 @@
           "name": "aomori-oma-lighthouse",
           "type": "",
           "x": 1140,
-          "y": 167,
+          "y": 205,
           "width": 0,
           "height": 0,
           "point": true,
@@ -2746,8 +2788,8 @@
           "id": 163,
           "name": "aomori-benten-shrine",
           "type": "",
-          "x": 1208,
-          "y": 79,
+          "x": 1268,
+          "y": 154,
           "width": 0,
           "height": 0,
           "point": true,

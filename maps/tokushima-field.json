@@ -841,6 +841,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -1664,8 +1669,8 @@
           "id": 67,
           "name": "tokushima-south-08",
           "type": "",
-          "x": 1320,
-          "y": 655,
+          "x": 1280,
+          "y": 669,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1688,7 +1693,7 @@
           "id": 68,
           "name": "tokushima-south-09",
           "type": "",
-          "x": 1288,
+          "x": 1312,
           "y": 655,
           "width": 0,
           "height": 0,
@@ -1713,7 +1718,7 @@
           "name": "tokushima-south-12",
           "type": "",
           "x": 888,
-          "y": 927,
+          "y": 911,
           "width": 0,
           "height": 0,
           "point": true,

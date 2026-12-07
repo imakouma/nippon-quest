@@ -1310,7 +1310,7 @@
           "name": "fukushima-kitakata-kura",
           "type": "",
           "x": 456,
-          "y": 239,
+          "y": 223,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1477,13 +1477,20 @@
           "id": 94,
           "name": "fukushima-soma-jinja",
           "type": "",
-          "x": 1128,
-          "y": 159,
+          "x": 1126,
+          "y": 158,
           "width": 0,
           "height": 0,
           "point": true,
           "rotation": 0,
-          "visible": true
+          "visible": true,
+          "properties": [
+            {
+              "name": "placementScale",
+              "type": "float",
+              "value": 0.75
+            }
+          ]
         },
         {
           "id": 95,

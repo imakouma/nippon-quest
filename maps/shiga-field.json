@@ -792,8 +792,8 @@
           "id": 35,
           "name": "shiga-otsu-03",
           "type": "",
-          "x": 240,
-          "y": 1039,
+          "x": 280,
+          "y": 1092,
           "width": 0,
           "height": 0,
           "point": true,
@@ -816,7 +816,7 @@
           "id": 36,
           "name": "shiga-otsu-04",
           "type": "",
-          "x": 152,
+          "x": 142,
           "y": 1087,
           "width": 0,
           "height": 0,
@@ -864,8 +864,8 @@
           "id": 38,
           "name": "shiga-otsu-06",
           "type": "",
-          "x": 220,
-          "y": 943,
+          "x": 284,
+          "y": 936,
           "width": 0,
           "height": 0,
           "point": true,
@@ -881,6 +881,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "placementScale",
+              "type": "float",
+              "value": 0.75
             }
           ]
         },
@@ -929,6 +934,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -953,6 +963,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -961,7 +976,7 @@
           "name": "shiga-otsu-10",
           "type": "",
           "x": 204,
-          "y": 959,
+          "y": 943,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1008,8 +1023,8 @@
           "id": 44,
           "name": "shiga-konan-02",
           "type": "",
-          "x": 264,
-          "y": 991,
+          "x": 270,
+          "y": 1021,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1032,8 +1047,8 @@
           "id": 45,
           "name": "shiga-konan-03",
           "type": "",
-          "x": 280,
-          "y": 943,
+          "x": 328,
+          "y": 1100,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1056,8 +1071,8 @@
           "id": 46,
           "name": "shiga-konan-04",
           "type": "",
-          "x": 312,
-          "y": 895,
+          "x": 238,
+          "y": 824,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1080,8 +1095,8 @@
           "id": 47,
           "name": "shiga-konan-05",
           "type": "",
-          "x": 400,
-          "y": 823,
+          "x": 336,
+          "y": 890,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1224,8 +1239,8 @@
           "id": 53,
           "name": "shiga-koka-01",
           "type": "",
-          "x": 248,
-          "y": 1071,
+          "x": 264,
+          "y": 1149,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1656,8 +1671,8 @@
           "id": 71,
           "name": "shiga-koto-01",
           "type": "",
-          "x": 624,
-          "y": 655,
+          "x": 712,
+          "y": 694,
           "width": 0,
           "height": 0,
           "point": true,
@@ -2105,6 +2120,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -2161,7 +2181,7 @@
           "name": "shiga-kosei-04",
           "type": "",
           "x": 488,
-          "y": 415,
+          "y": 335,
           "width": 0,
           "height": 0,
           "point": true,
@@ -2401,7 +2421,7 @@
           "name": "shiga-kosei-09",
           "type": "",
           "x": 392,
-          "y": 575,
+          "y": 589,
           "width": 0,
           "height": 0,
           "point": true,

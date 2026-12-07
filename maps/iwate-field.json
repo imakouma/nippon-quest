@@ -1078,7 +1078,7 @@
           "name": "igiris-kaigan",
           "type": "",
           "x": 464,
-          "y": 943,
+          "y": 927,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1149,8 +1149,8 @@
           "id": 69,
           "name": "ryusendo-third-lake",
           "type": "",
-          "x": 792,
-          "y": 495,
+          "x": 760,
+          "y": 557,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1246,12 +1246,19 @@
           "name": "anatoishi",
           "type": "",
           "x": 652,
-          "y": 1155,
+          "y": 1165,
           "width": 0,
           "height": 0,
           "point": true,
           "rotation": 0,
-          "visible": true
+          "visible": true,
+          "properties": [
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
+            }
+          ]
         },
         {
           "id": 78,

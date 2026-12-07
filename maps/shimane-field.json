@@ -1404,7 +1404,7 @@
           "name": "shimane-izumo-10",
           "type": "",
           "x": 896,
-          "y": 271,
+          "y": 264,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1420,6 +1420,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "placementScale",
+              "type": "float",
+              "value": 0.875
             }
           ]
         },
@@ -1499,8 +1504,8 @@
           "id": 44,
           "name": "shimane-izumo-14",
           "type": "",
-          "x": 1000,
-          "y": 223,
+          "x": 1064,
+          "y": 191,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1811,8 +1816,8 @@
           "id": 57,
           "name": "shimane-iwami-12",
           "type": "",
-          "x": 376,
-          "y": 831,
+          "x": 408,
+          "y": 893,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1907,8 +1912,8 @@
           "id": 61,
           "name": "shimane-iwami-18",
           "type": "",
-          "x": 120,
-          "y": 1279,
+          "x": 152,
+          "y": 1204,
           "width": 0,
           "height": 0,
           "point": true,

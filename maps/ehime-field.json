@@ -979,8 +979,8 @@
           "id": 35,
           "name": "ehime-toyo-07",
           "type": "",
-          "x": 920,
-          "y": 127,
+          "x": 882,
+          "y": 116,
           "width": 0,
           "height": 0,
           "point": true,
@@ -996,6 +996,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "reference"
+            },
+            {
+              "name": "placementScale",
+              "type": "float",
+              "value": 0.875
             }
           ]
         },
@@ -1003,8 +1008,8 @@
           "id": 36,
           "name": "ehime-toyo-08",
           "type": "",
-          "x": 872,
-          "y": 111,
+          "x": 878,
+          "y": 84,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1020,6 +1025,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "reference"
+            },
+            {
+              "name": "placementScale",
+              "type": "float",
+              "value": 0.875
             }
           ]
         },
@@ -1052,7 +1062,7 @@
           "name": "ehime-toyo-10",
           "type": "",
           "x": 840,
-          "y": 143,
+          "y": 141,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1075,8 +1085,8 @@
           "id": 39,
           "name": "ehime-toyo-13",
           "type": "",
-          "x": 936,
-          "y": 191,
+          "x": 1020,
+          "y": 110,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1092,6 +1102,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "reference"
+            },
+            {
+              "name": "placementScale",
+              "type": "float",
+              "value": 0.75
             }
           ]
         },
@@ -1124,7 +1139,7 @@
           "name": "ehime-toyo-01",
           "type": "",
           "x": 888,
-          "y": 319,
+          "y": 412,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1147,8 +1162,8 @@
           "id": 42,
           "name": "ehime-toyo-02",
           "type": "",
-          "x": 888,
-          "y": 239,
+          "x": 752,
+          "y": 314,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1212,6 +1227,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -1220,7 +1240,7 @@
           "name": "ehime-toyo-05",
           "type": "",
           "x": 888,
-          "y": 175,
+          "y": 189,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1236,6 +1256,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -1243,7 +1268,7 @@
           "id": 46,
           "name": "ehime-toyo-06",
           "type": "",
-          "x": 968,
+          "x": 960,
           "y": 95,
           "width": 0,
           "height": 0,
@@ -1260,6 +1285,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -1436,7 +1466,7 @@
           "name": "ehime-toyo-20",
           "type": "",
           "x": 1328,
-          "y": 351,
+          "y": 365,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1771,8 +1801,8 @@
           "id": 68,
           "name": "ehime-chuyo-15",
           "type": "",
-          "x": 616,
-          "y": 495,
+          "x": 584,
+          "y": 463,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1795,8 +1825,8 @@
           "id": 69,
           "name": "ehime-chuyo-16",
           "type": "",
-          "x": 600,
-          "y": 463,
+          "x": 540,
+          "y": 382,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1812,6 +1842,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "placementScale",
+              "type": "float",
+              "value": 0.875
             }
           ]
         },
@@ -1867,7 +1902,7 @@
           "id": 72,
           "name": "ehime-chuyo-19",
           "type": "",
-          "x": 880,
+          "x": 894,
           "y": 687,
           "width": 0,
           "height": 0,
@@ -2028,6 +2063,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -2227,8 +2267,8 @@
           "id": 87,
           "name": "ehime-nanyo-17",
           "type": "",
-          "x": 408,
-          "y": 1135,
+          "x": 512,
+          "y": 1204,
           "width": 0,
           "height": 0,
           "point": true,
@@ -2251,7 +2291,7 @@
           "id": 88,
           "name": "ehime-nanyo-18",
           "type": "",
-          "x": 72,
+          "x": 78,
           "y": 975,
           "width": 0,
           "height": 0,

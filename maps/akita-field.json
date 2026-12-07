@@ -1032,8 +1032,8 @@
           "id": 56,
           "name": "akita-unshoji-hydrangeas",
           "type": "",
-          "x": 120,
-          "y": 527,
+          "x": 258,
+          "y": 604,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1044,7 +1044,7 @@
           "id": 57,
           "name": "akita-shirakami-beech",
           "type": "",
-          "x": 272,
+          "x": 352,
           "y": 159,
           "width": 0,
           "height": 0,
@@ -1068,13 +1068,20 @@
           "id": 59,
           "name": "akita-shinzan-denshokan",
           "type": "",
-          "x": 72,
-          "y": 511,
+          "x": 76,
+          "y": 538,
           "width": 0,
           "height": 0,
           "point": true,
           "rotation": 0,
-          "visible": true
+          "visible": true,
+          "properties": [
+            {
+              "name": "placementScale",
+              "type": "float",
+              "value": 0.75
+            }
+          ]
         },
         {
           "id": 60,
@@ -1452,8 +1459,8 @@
           "id": 91,
           "name": "akita-tsurunoyu",
           "type": "",
-          "x": 768,
-          "y": 511,
+          "x": 760,
+          "y": 495,
           "width": 0,
           "height": 0,
           "point": true,

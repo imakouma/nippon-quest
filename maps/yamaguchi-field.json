@@ -957,7 +957,7 @@
           "id": 34,
           "name": "yamaguchi-east-09",
           "type": "",
-          "x": 1400,
+          "x": 1406,
           "y": 943,
           "width": 0,
           "height": 0,
@@ -981,7 +981,7 @@
           "id": 35,
           "name": "yamaguchi-east-10",
           "type": "",
-          "x": 1416,
+          "x": 1438,
           "y": 975,
           "width": 0,
           "height": 0,
@@ -1029,7 +1029,7 @@
           "id": 37,
           "name": "yamaguchi-east-13",
           "type": "",
-          "x": 1048,
+          "x": 1096,
           "y": 831,
           "width": 0,
           "height": 0,
@@ -1053,8 +1053,8 @@
           "id": 38,
           "name": "yamaguchi-east-14",
           "type": "",
-          "x": 1096,
-          "y": 863,
+          "x": 1144,
+          "y": 831,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1293,7 +1293,7 @@
           "id": 48,
           "name": "yamaguchi-central-11",
           "type": "",
-          "x": 824,
+          "x": 808,
           "y": 783,
           "width": 0,
           "height": 0,
@@ -1389,8 +1389,8 @@
           "id": 52,
           "name": "yamaguchi-west-01",
           "type": "",
-          "x": 184,
-          "y": 895,
+          "x": 188,
+          "y": 808,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1430,6 +1430,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -1510,7 +1515,7 @@
           "name": "yamaguchi-west-06",
           "type": "",
           "x": 264,
-          "y": 831,
+          "y": 735,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1574,6 +1579,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -1581,8 +1591,8 @@
           "id": 60,
           "name": "yamaguchi-west-09",
           "type": "",
-          "x": 152,
-          "y": 503,
+          "x": 158,
+          "y": 509,
           "width": 0,
           "height": 0,
           "point": true,
@@ -1838,6 +1848,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         },
@@ -2110,7 +2125,7 @@
           "name": "yamaguchi-west-13",
           "type": "",
           "x": 184,
-          "y": 783,
+          "y": 719,
           "width": 0,
           "height": 0,
           "point": true,
@@ -2134,7 +2149,7 @@
           "name": "yamaguchi-west-14",
           "type": "",
           "x": 312,
-          "y": 783,
+          "y": 767,
           "width": 0,
           "height": 0,
           "point": true,
@@ -2181,8 +2196,8 @@
           "id": 85,
           "name": "yamaguchi-north-02",
           "type": "",
-          "x": 672,
-          "y": 303,
+          "x": 728,
+          "y": 271,
           "width": 0,
           "height": 0,
           "point": true,
