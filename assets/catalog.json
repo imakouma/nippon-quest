@@ -1,13 +1,13 @@
 {
   "source": "assets/",
-  "fileCount": 3204,
-  "totalBytes": 224253881,
+  "fileCount": 3208,
+  "totalBytes": 224347713,
   "categories": {
     "audio": { "fileCount": 25, "extensions": ["json", "md", "mp3"], "subdirectories": ["bgm", "se"] },
     "field-objects": {
-      "fileCount": 8,
+      "fileCount": 12,
       "extensions": ["json", "png"],
-      "subdirectories": ["akita", "aomori", "iwate", "miyagi"]
+      "subdirectories": ["akita", "aomori", "fukushima", "iwate", "miyagi", "yamagata"]
     },
     "palette": { "fileCount": 2, "extensions": ["gpl", "hex"], "subdirectories": [] },
     "questions": {
@@ -54,10 +54,14 @@
     "field-objects/akita/landmarks.png",
     "field-objects/aomori/landmarks.json",
     "field-objects/aomori/landmarks.png",
+    "field-objects/fukushima/landmarks.json",
+    "field-objects/fukushima/landmarks.png",
     "field-objects/iwate/landmarks.json",
     "field-objects/iwate/landmarks.png",
     "field-objects/miyagi/landmarks.json",
     "field-objects/miyagi/landmarks.png",
+    "field-objects/yamagata/landmarks.json",
+    "field-objects/yamagata/landmarks.png",
     "palette/nq48.gpl",
     "palette/nq48.hex",
     "questions/eigo/apple.png",

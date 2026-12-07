@@ -1,25 +1,27 @@
 import type Phaser from 'phaser';
-import aomoriImage from '../../../assets/field-objects/aomori/landmarks.png?url';
-import aomoriData from '../../../assets/field-objects/aomori/landmarks.json?url';
+const atlasImages = import.meta.glob<string>('../../../assets/field-objects/*/landmarks.png', {
+  eager: true,
+  import: 'default',
+  query: '?url',
+});
+const atlasData = import.meta.glob<string>('../../../assets/field-objects/*/landmarks.json', {
+  eager: true,
+  import: 'default',
+  query: '?url',
+});
 
-import iwateImage from '../../../assets/field-objects/iwate/landmarks.png?url';
-import iwateData from '../../../assets/field-objects/iwate/landmarks.json?url';
-
-import miyagiImage from '../../../assets/field-objects/miyagi/landmarks.png?url';
-import miyagiData from '../../../assets/field-objects/miyagi/landmarks.json?url';
-
-import akitaImage from '../../../assets/field-objects/akita/landmarks.png?url';
-import akitaData from '../../../assets/field-objects/akita/landmarks.json?url';
-
-const atlases = new Map([
-  ['akita-field', { key: 'field.landmarks.akita', image: akitaImage, data: akitaData }],
-  ['aomori-field', { key: 'field.landmarks.aomori', image: aomoriImage, data: aomoriData }],
-  ['iwate-field', { key: 'field.landmarks.iwate', image: iwateImage, data: iwateData }],
-  ['miyagi-field', { key: 'field.landmarks.miyagi', image: miyagiImage, data: miyagiData }],
-]);
+function landmarkAtlas(mapKey: string) {
+  const prefecture = /^([a-z]+)-(?:field|enclave)$/.exec(mapKey)?.[1];
+  if (!prefecture) return undefined;
+  const path = `../../../assets/field-objects/${prefecture}/landmarks`;
+  const image = atlasImages[`${path}.png`];
+  const data = atlasData[`${path}.json`];
+  if (!image || !data) return undefined;
+  return { key: `field.landmarks.${prefecture}`, image, data };
+}
 
 export function preloadRealWorldLandmarks(scene: Phaser.Scene, mapKey: string): void {
-  const atlas = atlases.get(mapKey);
+  const atlas = landmarkAtlas(mapKey);
   if (atlas && !scene.textures.exists(atlas.key)) {
     scene.load.atlas(atlas.key, atlas.image, atlas.data);
   }
@@ -30,7 +32,7 @@ export function addRealWorldLandmarks(
   map: Phaser.Tilemaps.Tilemap,
   mapKey: string,
 ): void {
-  const atlasConfig = atlases.get(mapKey);
+  const atlasConfig = landmarkAtlas(mapKey);
   const layer = map.getObjectLayer('real-world-landmarks');
   if (!layer || !atlasConfig || !scene.textures.exists(atlasConfig.key)) return;
 
