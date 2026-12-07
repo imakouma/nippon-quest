@@ -60,6 +60,7 @@ import {
 } from '../rendering/battle/pixelArt';
 import {
   buildAllyViews,
+  swapPartnerView,
   buildCommandOptions,
   buildEnemyView,
   buildGaugeViews,
@@ -1171,7 +1172,8 @@ export class BattleScene extends Phaser.Scene {
             undefined,
             800,
           ),
-        sync: () => this.syncViews(),
+        swapPartner: (id, hp) =>
+          this.hud.set((s) => ({ allies: swapPartnerView(s.allies, this.state, this.deps, id, hp) })),
       },
       effects: {
         burst: (x, y, tint, texture, count, gravityY) => this.burst(x, y, tint, texture, count, gravityY),

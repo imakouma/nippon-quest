@@ -361,7 +361,7 @@ function heroCommand(
       const from = s.ally.monsters[s.ally.activeMonsterIndex];
       s.ally.activeMonsterIndex = target.monsterIndex!;
       s.companion = makeCompanion(to, def);
-      ev.push({ t: 'swap', ...action, from: from?.id ?? '', to: to.id });
+      ev.push({ t: 'swap', ...action, from: from?.id ?? '', to: to.id, toHp: to.hp });
       return;
     }
     case 'recruit': {

@@ -439,7 +439,7 @@ describe('メッセージ（narrate）', () => {
       'さんすうゲージが たりない！ あと 30 ためよう',
     ]);
     expect(narrate({ t: 'turnStart', turn: 2 }, ctx)).toEqual([]);
-    expect(narrate({ t: 'swap', ...ACTION, from: 'pal', to: 'pal2', auto: true }, ctx)).toEqual([
+    expect(narrate({ t: 'swap', ...ACTION, from: 'pal', to: 'pal2', toHp: 10, auto: true }, ctx)).toEqual([
       'pal2が まえに でた！',
     ]);
   });
@@ -515,7 +515,7 @@ describe('メッセージ（narrate）', () => {
       { t: 'itemUsed', ...ACTION, itemId: 'aomori-ringo', targetId: 'pal' },
       { t: 'itemUsed', ...ACTION, itemId: 'common-musubi-dama', targetId: 'enemy', side: 'enemy' },
       { t: 'recruitGift', ...ACTION, itemId: 'aomori-ringo', targetId: 'enemy' },
-      { t: 'swap', ...ACTION, from: 'pal', to: 'hero' },
+      { t: 'swap', ...ACTION, from: 'pal', to: 'hero', toHp: 10 },
       { t: 'recruitAttempt', ...ACTION, targetId: 'enemy', success: false, chance: 0.1 },
       { t: 'recruited', ...ACTION, monsterId: 'x' },
       { t: 'fleeAttempt', ...ACTION, success: false, chance: 0.3 },
