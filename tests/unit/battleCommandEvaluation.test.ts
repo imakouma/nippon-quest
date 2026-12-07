@@ -142,6 +142,21 @@ describe('evaluateBattleCommand', () => {
     ).toMatchObject({ allowed: false, reason: 'skill-unavailable' });
   });
 
+  it('使えるどうぐが見つかった後は残りの所持品を評価しない', async () => {
+    const state = await setup();
+    state.ally.hero.hp = 1;
+    const getItem = vi.fn((id: string) => D.items.get(id));
+    const options = buildCommandOptions({
+      state,
+      deps: { ...D, items: { ...D.items, get: getItem } },
+      context: context(),
+    });
+
+    expect(options.find(({ kind }) => kind === 'item')).toEqual({ kind: 'item', disabled: false });
+    expect(getItem).toHaveBeenCalledWith('aomori-ringo');
+    expect(getItem).not.toHaveBeenCalledWith('common-musubi-dama');
+  });
+
   it('回復どうぐの最弱対象と所持数消費を解決する', async () => {
     const state = await setup();
     state.ally.monsters[0]!.hp = 1;

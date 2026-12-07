@@ -255,11 +255,18 @@ export function buildCommandOptions(input: {
   const { state, deps } = input;
   const context = selectionContext(input.context);
   const skills = evaluateBattleSkillsForSelection(state, deps, context);
-  const items = Object.entries(state.ally.items)
-    .filter(([, count]) => count > 0)
-    .map(([itemId]) =>
-      evaluateBattleCommand(state, { kind: 'item', itemId, hasActionResult: false }, deps, context),
+  let firstItemEvaluation: ReturnType<typeof evaluateBattleCommand> | undefined;
+  const itemAllowed = Object.entries(state.ally.items).some(([itemId, count]) => {
+    if (!(count > 0)) return false;
+    const evaluation = evaluateBattleCommand(
+      state,
+      { kind: 'item', itemId, hasActionResult: false },
+      deps,
+      context,
     );
+    firstItemEvaluation ??= evaluation;
+    return evaluation.allowed;
+  });
   const swaps = state.ally.monsters.map((_, monsterIndex) =>
     evaluateBattleCommand(state, { kind: 'swap', monsterIndex }, deps, context),
   );
@@ -275,7 +282,6 @@ export function buildCommandOptions(input: {
   );
   const flee = evaluateBattleCommand(state, { kind: 'flee' }, deps, context);
   const skillAllowed = skills.some(({ evaluation }) => evaluation.allowed);
-  const itemAllowed = items.some((evaluation) => evaluation.allowed);
   const swapAllowed = swaps.some((evaluation) => evaluation.allowed);
   const special = skills.some(({ entry, evaluation }) => entry.skill.costGauge > 0 && evaluation.allowed);
   const exhausted =
@@ -311,7 +317,7 @@ export function buildCommandOptions(input: {
     {
       kind: 'item',
       disabled: !itemAllowed,
-      ...(!itemAllowed && items[0]?.reason ? { blockReason: items[0].reason } : {}),
+      ...(!itemAllowed && firstItemEvaluation?.reason ? { blockReason: firstItemEvaluation.reason } : {}),
     },
     {
       kind: 'swap',
