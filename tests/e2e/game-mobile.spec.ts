@@ -1060,5 +1060,18 @@ test('愛知のとこやの会話をタップで進めて髪型メニューを�
       await page.screenshot({ path: info.outputPath('aichi-barber.png') });
     await line.tap();
   }
-  await expect(page.locator('.nq-barber')).toBeVisible();
+  const barber = page.locator('.nq-barber');
+  await expect(barber).toBeVisible();
+  const choices = barber.locator('.nq-barber-choice');
+  const balance = await barber.locator('.nq-town-gold').innerText();
+  await choices.first().evaluate((first: HTMLButtonElement) => {
+    first.focus();
+    first.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', bubbles: true }));
+  });
+  await expect(choices.nth(1)).toHaveAttribute('aria-current', 'true');
+  await expect(choices.nth(1)).toBeFocused();
+  await expect(barber.locator('.nq-town-gold')).toHaveText(balance);
+  await choices.first().tap();
+  await expect(choices.first()).toHaveAttribute('aria-current', 'true');
 });
