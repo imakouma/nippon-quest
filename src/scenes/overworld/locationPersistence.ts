@@ -29,8 +29,12 @@ export function accessibleLastInn(
   const inn = game.progress.lastInn;
   if (!inn) return null;
   if (developerInnQuarantined(game.progress.counters, inn.map)) return null;
-  const areaId = [...areas].find(([, area]) => area.mapKeys?.town === inn.map)?.[0];
-  return areaId && areaReachableForTravel(world, areaId, game.progress) ? inn : null;
+  for (const [areaId, area] of areas) {
+    if (area.mapKeys?.town === inn.map) {
+      return areaId && areaReachableForTravel(world, areaId, game.progress) ? inn : null;
+    }
+  }
+  return null;
 }
 
 /** 通常歩行・初回訪問・県間到着を、dev中の訪問非汚染も含めて一か所で保存する。 */

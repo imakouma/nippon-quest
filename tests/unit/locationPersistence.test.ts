@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   DEV_ALL_KEY,
   developerInnQuarantined,
@@ -26,6 +26,22 @@ describe('フィールド現在地の保存', () => {
     game.progress.islandsCleared = ['tohoku', 'hokkaido', 'kanto', 'hokuriku', 'koshinetsu'];
     game.progress.lastInn = { map: 'gifu-town', x: 80, y: 96 };
     expect(accessibleLastInn(game, c.world, c.areas)).toEqual({ map: 'gifu-town', x: 80, y: 96 });
+  });
+
+  it('宿の県が見つかったら残りの県を読み込まない', async () => {
+    const { world, areas } = await content();
+    const game = createNewGame({ name: 'ハル', grade: 3 }, 1_000);
+    game.progress.lastInn = { map: 'aomori-town', x: 80, y: 96 };
+    const candidates = new Map([
+      ['aomori', areas.get('aomori')!],
+      ['iwate', areas.get('iwate')!],
+    ]);
+    const entries = candidates[Symbol.iterator]();
+    const readEntry = vi.spyOn(entries, 'next');
+    vi.spyOn(candidates, Symbol.iterator).mockReturnValueOnce(entries);
+
+    expect(accessibleLastInn(game, world, candidates)).toEqual(game.progress.lastInn);
+    expect(readEntry).toHaveBeenCalledTimes(1);
   });
 
   it('通常のマップ到着は現在地と初回訪問を同じ状態に保存する', async () => {
