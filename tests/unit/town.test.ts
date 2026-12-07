@@ -396,6 +396,22 @@ describe('まちの ひと・ずかんがかり', () => {
     expect(get).not.toHaveBeenCalled();
   });
 
+  it('県の発見数を数えるとき長い発見履歴は一度だけ読む', () => {
+    const area = c.areas.get('aomori')!;
+    const game = fresh();
+    const stamp = `aomori.${area.motifs[0]!.id}`;
+    const history = [...Array.from({ length: 500 }, (_, index) => `outside.${index}`), stamp, stamp];
+    let reads = 0;
+    game.dex.motifs = new Proxy(history, {
+      get(target, key, receiver) {
+        if (typeof key === 'string' && /^\d+$/.test(key)) reads++;
+        return Reflect.get(target, key, receiver);
+      },
+    });
+    expect(evaluateDexClerk(game, area).progress.found).toBe(1);
+    expect(reads).toBe(history.length);
+  });
+
   it('めいしょを 3 こ 見つけるごとに 1 だん。もらうのは 1 回だけ', () => {
     const area = c.areas.get('aomori')!;
     gs = fresh();
