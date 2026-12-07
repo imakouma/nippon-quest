@@ -11,8 +11,8 @@ test('歩行中も県名付きミニマップが残り、県マップを拡大�
 
   const miniMap = page.getByRole('button', { name: '青森県の ちずを ひらく', exact: true });
   await expect(miniMap).toBeVisible({ timeout: 40_000 });
-  await expect(miniMap).toHaveAttribute('aria-keyshortcuts', 'M');
-  await expect(page.getByRole('button', { name: 'メニュー' })).toHaveAttribute('aria-keyshortcuts', 'I');
+  await expect(miniMap).toHaveAttribute('aria-keyshortcuts', 'M Z');
+  await expect(page.getByRole('button', { name: 'メニュー' })).toHaveAttribute('aria-keyshortcuts', 'I Z');
   await expect(miniMap.locator('.nq-mini-prefecture')).toHaveText('青森県');
   await expect(miniMap.locator('.nq-mini-prefecture')).toHaveCSS('top', '0px');
   await expect(miniMap.locator('.nq-mini-prefecture')).toHaveCSS('left', '0px');
@@ -123,7 +123,13 @@ test('歩行中も県名付きミニマップが残り、県マップを拡大�
     await page.keyboard.up('m');
   }
 
-  await miniMap.click();
+  const menu = page.getByRole('button', { name: 'メニュー', exact: true });
+  await menu.focus();
+  await page.keyboard.press('z');
+  await expect(page.getByRole('dialog', { name: 'メニュー' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await miniMap.focus();
+  await page.keyboard.press('z');
   const mapCanvas = page.locator('.nq-amap-view .nq-wmap-canvas');
   const areaMapDialog = page.getByRole('dialog');
   await expect(mapView).toBeVisible();

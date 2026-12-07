@@ -88,7 +88,7 @@ export function RegionMiniMap({
       class="nq-mini"
       aria-label={displayText(label)}
       aria-description={areaName && areaName !== displayLabel ? displayText(areaName) : undefined}
-      aria-keyshortcuts="M"
+      aria-keyshortcuts="M Z"
       title={displayText(label)}
       onClick={onOpen}
     >
