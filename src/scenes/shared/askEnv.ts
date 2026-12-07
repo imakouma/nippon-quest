@@ -171,7 +171,13 @@ export function buildAskEnv(o: AskEnvOptions): AskEnv {
  */
 export function relaxedQueries(q: QuestionQuery): QuestionQuery[] {
   const plain: QuestionQuery = { subject: q.subject, gradeRange: q.gradeRange };
-  return [q, { ...plain, tags: q.tags }, plain, { ...plain, gradeRange: [1, 6] }];
+  const queries = [q];
+  if (q.type || q.units?.length || q.excludeIds?.length || q.preferUnits !== undefined) {
+    queries.push({ ...plain, tags: q.tags });
+  }
+  if (q.tags?.length) queries.push(plain);
+  if (q.gradeRange[0] !== 1 || q.gradeRange[1] !== 6) queries.push({ ...plain, gradeRange: [1, 6] });
+  return queries;
 }
 
 /** 出せる問題が見つかるまで順に試して score を返す。どれも無ければ null */
