@@ -198,14 +198,15 @@ export function MistakeNotebook(p: Props) {
   const slice = stamps.slice(card * 12, card * 12 + 12);
   const picked = pressed ?? undefined;
 
+  function backOnEscape(event: KeyboardEvent) {
+    if (event.key !== 'Escape') return;
+    event.stopPropagation();
+    if (!event.repeat) back();
+  }
+
   if (screen === 'question' && question)
     return (
-      <div
-        class="nq-wmap nqn-question"
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') back();
-        }}
-      >
+      <div class="nq-wmap nqn-question" onKeyDown={backOnEscape}>
         <QuestionFrame
           host={host}
           title={t('field.tabMistakes')}
@@ -231,12 +232,7 @@ export function MistakeNotebook(p: Props) {
         aria-label={t('field.tabMistakes')}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') {
-            e.stopPropagation();
-            back();
-          }
-        }}
+        onKeyDown={backOnEscape}
       >
         <header>
           <RubyLabel

@@ -63,8 +63,15 @@ test('まちがいノートで解き直して手押しの記録を見返せる',
   await page.locator('.nqn-questions button').first().click();
   await page.getByRole('button', { name: /はてな/ }).click();
   await expect(page.locator('.nqn-question-actions button')).toBeFocused();
-  await page.keyboard.press('Escape');
+  await page.keyboard.down('Escape');
+  await expect(notebook).toBeFocused();
   await expect(page.locator('.nqn-journal')).toBeVisible();
+  await page.keyboard.down('Escape');
+  await page.keyboard.up('Escape');
+  await expect(page.locator('.nqn-journal')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.nqn-subjects')).toBeVisible();
+  await page.locator('.nqn-subjects button').first().click();
   await page.locator('.nqn-questions button').first().click();
   await page.getByRole('button', { name: /まる/ }).click();
   await expect(page.locator('.nqn-zoom')).toBeVisible();
