@@ -1,9 +1,8 @@
 /**
  * メニュー：大きなカテゴリーボタンから、学習・図鑑・道具などの画面へ進む。
- * ロジックは持たない（中身は Overworld が GameState と content から作って渡す）。
  * 操作：矢印で選択 / Z・Enter 決定 / X・Esc ひとつ戻る。
  */
-import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type {
   MenuEntry,
   MenuHomeKey,
@@ -43,7 +42,7 @@ export interface MenuOverlayProps {
   party?: readonly MenuPartyMember[];
   roadmap?: RoadmapNode[];
   /** 統合済みの純粋な表示モデル。Scene接続後はroadmap配列よりこちらを優先する。 */
-  roadmapView?: RoadmapViewModel;
+  roadmapView?: RoadmapViewModel | (() => RoadmapViewModel);
   /** 開発者向けの教材フィルタと未解放教科を表示する。 */
   developerMode?: boolean;
   /** リストの上に出す 行（そうびの タブの ステータス など） */
@@ -68,7 +67,7 @@ export function MenuOverlay({
   entries,
   party = [],
   roadmap = [],
-  roadmapView,
+  roadmapView: roadmapSource,
   developerMode = false,
   summary,
   empty,
@@ -101,7 +100,6 @@ export function MenuOverlay({
       tabs.findIndex((x) => x.key === tab),
     ),
   );
-  // タブが かわったら いちばん上（か focusKey）から
   const lastTab = useRef(tab);
   if (lastTab.current !== tab) {
     lastTab.current = tab;
@@ -125,8 +123,13 @@ export function MenuOverlay({
     : isTreasure
       ? (entries.find((entry) => entry.treasureSet?.currentArea)?.group ?? groups[0]?.[0] ?? '')
       : '';
-  const visibleEntries = activeGroup ? entries.filter((entry) => entry.group === activeGroup) : entries;
-  const visibleIndexes = visibleEntries.map((entry) => entries.indexOf(entry));
+  const visibleEntries: typeof entries = [];
+  const visibleIndexes: number[] = [];
+  entries.forEach((entry, index) => {
+    if (activeGroup && entry.group !== activeGroup) return;
+    visibleEntries.push(entry);
+    visibleIndexes.push(index);
+  });
   const visibleSel = Math.max(0, visibleIndexes.indexOf(sel));
   const e = isDex
     ? visibleEntries.find((entry) => entry.key === dexEntry)
@@ -279,7 +282,8 @@ export function MenuOverlay({
   };
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
-      if (ev.repeat && (ev.key === 'i' || ev.key === 'I')) return;
+      if (ev.repeat && (/^(escape|[ix])$/i.test(ev.key) || (live.current.home && /^z$/i.test(ev.key))))
+        return;
       if (ev.target instanceof Element && ev.target.closest('.nq-dex-region') && ev.key !== 'Escape') return;
       if (
         (ev.key === 'Enter' || ev.key === ' ') &&
@@ -317,7 +321,9 @@ export function MenuOverlay({
           case ' ':
           case 'z':
           case 'Z':
-            L.openTab(L.homeSel);
+            if (ev.target instanceof HTMLButtonElement && dialogRef.current?.contains(ev.target))
+              ev.target.click();
+            else L.openTab(L.homeSel);
             break;
           case 'Escape':
           case 'x':
@@ -334,21 +340,17 @@ export function MenuOverlay({
       }
       switch (ev.key) {
         case 'ArrowUp':
-          if (L.isDex && L.visibleIndexes.length)
+        case 'ArrowDown': {
+          const direction = ev.key === 'ArrowUp' ? -1 : 1;
+          const count = L.visibleIndexes.length;
+          if (L.isDex && count)
             L.pick(
-              L.visibleIndexes[
-                (L.visibleSel - (L.dexColumns % L.visibleIndexes.length) + L.visibleIndexes.length) %
-                  L.visibleIndexes.length
-              ]!,
+              L.visibleIndexes[(L.visibleSel + direction * (L.dexColumns % count) + count) % count]!,
               true,
             );
-          else if (L.n) L.pick((L.sel - 1 + L.n) % L.n, true);
+          else if (L.n) L.pick((L.sel + direction + L.n) % L.n, true);
           break;
-        case 'ArrowDown':
-          if (L.isDex && L.visibleIndexes.length)
-            L.pick(L.visibleIndexes[(L.visibleSel + L.dexColumns) % L.visibleIndexes.length]!, true);
-          else if (L.n) L.pick((L.sel + 1) % L.n, true);
-          break;
+        }
         case 'ArrowLeft':
           if (L.isDex && L.visibleIndexes.length)
             L.pick(
@@ -364,7 +366,10 @@ export function MenuOverlay({
         case ' ':
         case 'z':
         case 'Z':
-          L.act();
+          if (L.isDex && ev.repeat) break;
+          if (/^z$/i.test(ev.key) && ev.target === dialogRef.current?.querySelector('.nq-menu-back'))
+            L.backToHome();
+          else L.act();
           break;
         case 'Escape':
         case 'x':
@@ -386,7 +391,9 @@ export function MenuOverlay({
   }, []);
 
   const pic = e?.art ?? e?.icon ?? e?.getIcon?.();
-  const atlasProgress = tab === 'roadmap' ? roadmapView?.atlas : undefined;
+  const source = !home && tab === 'roadmap' ? roadmapSource : undefined;
+  const roadmapView = useMemo(() => (typeof source === 'function' ? source() : source), [source]);
+  const atlasProgress = roadmapView?.atlas;
   const showLearningEntry = !home && Boolean(atlasProgress) && !atlasBook && !focusKey && !developerMode;
   const windowStyle = home
     ? 'nq-menu-drawer'

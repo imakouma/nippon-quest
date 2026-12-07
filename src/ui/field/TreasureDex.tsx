@@ -102,14 +102,15 @@ export function TreasurePager({ areas, area, onChange, renderPage }: TreasurePag
         offset.current = Math.max(-limit, Math.min(limit, travel));
         element.style.transform = `translateX(${offset.current}%)`;
       }}
-      onPointerCancel={() => {
+      onPointerCancel={(event) => {
+        if (start.current?.id !== event.pointerId) return;
         start.current = null;
         settle(offset.current);
       }}
       onPointerUp={(event) => {
         const origin = start.current;
-        start.current = null;
         if (origin?.id !== event.pointerId) return;
+        start.current = null;
         const dx = event.clientX - origin.x;
         const dy = event.clientY - origin.y;
         if (Math.abs(dx) >= 35 && Math.abs(dx) > Math.abs(dy) * 1.25) {

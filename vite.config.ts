@@ -2,7 +2,8 @@ import { defineConfig, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
 import { fileURLToPath } from 'node:url';
 import { relative, resolve } from 'node:path';
-import { existsSync, statSync, createReadStream, cpSync } from 'node:fs';
+import { existsSync, statSync, createReadStream, cpSync, readFileSync } from 'node:fs';
+import * as zlib from 'node:zlib';
 import { isGameAssetPath } from './scripts/game-asset-policy';
 import { questionSaveMiddleware } from './scripts/question-save-server';
 import { folderSaveMiddleware } from './scripts/folder-save-server';
@@ -56,6 +57,8 @@ function serveRootDirs(dirs: string[]): Plugin {
         const url = (req.url ?? '').split('?')[0] ?? '';
         const dir = dirs.find((d) => url.startsWith(`/${d}/`));
         if (!dir) return next();
+        // Vite handles audio byte ranges for playback and seeking.
+        if (dir === 'assets' && /^\/assets\/audio\/.*\.(?:mp3|ogg)$/i.test(url)) return next();
         const file = resolve(root, decodeURIComponent(url.slice(1)));
         if (!file.startsWith(resolve(root, dir)) || !existsSync(file) || !statSync(file).isFile())
           return next();
@@ -85,6 +88,24 @@ function serveRootDirs(dirs: string[]): Plugin {
 }
 
 const includeDeveloperTools = process.env.VITE_NQ_DEV_TOOLS === '1';
+const reviewIndexPath = resolve(root, 'content/question-review-index.json');
+const packReviewIndex =
+  includeDeveloperTools && typeof zlib.zstdCompressSync === 'function' && existsSync(reviewIndexPath);
+
+function compressedReviewIndex(): Plugin {
+  return {
+    name: 'nihonquest:compressed-review-index',
+    generateBundle() {
+      if (!packReviewIndex) return;
+      const index = readFileSync(reviewIndexPath);
+      this.emitFile({
+        type: 'asset',
+        fileName: 'content/question-review-index.zst',
+        source: zlib.zstdCompressSync(index, { params: { [zlib.constants.ZSTD_c_compressionLevel]: 19 } }),
+      });
+    },
+  };
+}
 
 function questionSave(): Plugin {
   return {
@@ -118,12 +139,14 @@ function questionSave(): Plugin {
 
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
+  define: { 'import.meta.env.NQ_PACKED_REVIEW_INDEX': JSON.stringify(packReviewIndex) },
   esbuild: { sourcemap: false },
   plugins: [
     preact(),
     integratedPreview(),
     questionSave(),
     devContentBundle(),
+    compressedReviewIndex(),
     serveRootDirs(['content', 'assets', 'schemas', 'maps']),
   ],
   preview: {

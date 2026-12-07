@@ -52,21 +52,21 @@ export function adventureGoals(input: {
 }): AdventureGoal[] {
   const { map, area, game, text } = input;
   const goals: AdventureGoal[] = [];
-  for (const boss of map.marks.filter((mark) => mark.kind === 'boss'))
+  for (const boss of map.marks) {
+    if (boss.kind !== 'boss') continue;
+    const region = boss.regionId ? area.regions.find((entry) => entry.id === boss.regionId) : undefined;
     goals.push({
       id: `region-boss:${boss.x}:${boss.y}`,
       kind: 'boss',
       completed: false,
       regionId: boss.regionId,
-      title:
-        boss.regionId && area.regions.find((region) => region.id === boss.regionId)
-          ? text('field.journalRegionBoss', {
-              region: area.regions.find((region) => region.id === boss.regionId)!.name.replace(/エリア$/, ''),
-            })
-          : text('field.questDirection.regionBoss'),
+      title: region
+        ? text('field.journalRegionBoss', { region: region.name.replace(/エリア$/, '') })
+        : text('field.questDirection.regionBoss'),
       detail: text('field.journalMain'),
       at: [boss.x, boss.y],
     });
+  }
   const dungeon = map.marks.find((mark) => mark.kind === 'dungeon');
   if (dungeon && !game.progress.areaSigns.includes(area.id))
     goals.push({

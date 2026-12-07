@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useMemo, useRef, useState } from 'preact/hooks';
 import { isCompletedRoadmapProgress } from '../../core/learning/subjectUnlocks';
 import type { RoadmapNode } from '../../shared/menuModel';
 import { RubyLabel } from '../RubyLabel';
@@ -38,35 +38,57 @@ export function RoadmapEntryTitle() {
 
 export function RoadmapEntry({ nodes, available, onOpen, onContinue }: Props) {
   const [selected, setSelected] = useState<Record<string, number>>({});
-  const recent = nodes
-    .filter(
-      (node) =>
-        node.lastStudiedAt &&
+  const pendingCoverFocus = useRef<{ subject: string; grade: number } | null>(null);
+  const progressBySubject = useMemo(() => {
+    const subjects = new Map<string, Map<number, { total: number; done: number; unlocked: boolean }>>();
+    for (const node of nodes) {
+      if (node.courseKind === 'supplementary') continue;
+      const { subject, grade } = node;
+      let grades = subjects.get(subject);
+      if (!grades) {
+        grades = new Map();
+        subjects.set(subject, grades);
+      }
+      const progress = grades.get(grade) ?? { total: 0, done: 0, unlocked: false };
+      progress.total++;
+      if (isCompletedRoadmapProgress(node)) progress.done++;
+      if (node.state !== 'locked') progress.unlocked = true;
+      grades.set(grade, progress);
+    }
+    return subjects;
+  }, [nodes]);
+  const recent = useMemo(() => {
+    let latest: RoadmapNode | undefined;
+    let latestTime = -Infinity;
+    for (const node of nodes) {
+      const time = node.lastStudiedAt;
+      if (
+        time &&
+        time > latestTime &&
         available.has(node.subject) &&
         node.visibility === 'revealed' &&
-        node.state !== 'locked',
-    )
-    .sort((a, b) => (b.lastStudiedAt ?? 0) - (a.lastStudiedAt ?? 0))[0];
+        node.state !== 'locked'
+      ) {
+        latest = node;
+        latestTime = time;
+      }
+    }
+    return latest;
+  }, [nodes, available]);
 
   return (
     <section class="nq-learning-entry" aria-label={displayText(t('field.learningEntryTitle'))}>
       <div class="nq-learning-books">
         {SUBJECTS.map(([subject, color, illustratedGrade, cover]) => {
-          const items = nodes.filter(
-            (node) => node.subject === subject && node.courseKind !== 'supplementary',
-          );
-          const grades = [...new Set(items.map((node) => node.grade))].sort((a, b) => a - b);
+          const progress = progressBySubject.get(subject);
+          const grades = [...(progress?.keys() ?? [])].sort((a, b) => a - b);
           const open = available.has(subject);
-          const unlocked = grades.filter(
-            (grade) => open && items.some((node) => node.grade === grade && node.state !== 'locked'),
-          );
+          const unlocked = open ? grades.filter((grade) => progress?.get(grade)?.unlocked) : [];
           const books = unlocked.length ? unlocked : grades.slice(0, 1);
           const selection = selected[subject];
           const grade =
             selection !== undefined && books.includes(selection) ? selection : (books.at(-1) ?? 1);
-          const units = items.filter((node) => node.grade === grade);
-          const done = units.filter(isCompletedRoadmapProgress).length;
-          const total = units.length;
+          const { done = 0, total = 0 } = progress?.get(grade) ?? {};
           const enabled = open && total > 0;
           const title = t(`field.roadmapSubjectLong.${subject}`);
           const spine = stripRuby(title);
@@ -86,7 +108,12 @@ export function RoadmapEntry({ nodes, available, onOpen, onContinue }: Props) {
                       key={n}
                       class="nq-learning-stacked-spine"
                       aria-label={`${displayText(title)} ${displayText(year(n))}`}
-                      onClick={() => setSelected((previous) => ({ ...previous, [subject]: n }))}
+                      onClick={(event) => {
+                        if (event.detail === 0 && document.activeElement === event.currentTarget) {
+                          pendingCoverFocus.current = { subject, grade: n };
+                        }
+                        setSelected((previous) => ({ ...previous, [subject]: n }));
+                      }}
                     >
                       <span aria-hidden="true">{spine}</span>
                       <span aria-hidden="true">{displayText(year(n))}</span>
@@ -95,6 +122,13 @@ export function RoadmapEntry({ nodes, available, onOpen, onContinue }: Props) {
               </div>
               <button
                 key={grade}
+                ref={(button) => {
+                  const pending = pendingCoverFocus.current;
+                  if (button && pending?.subject === subject && pending.grade === grade) {
+                    pendingCoverFocus.current = null;
+                    button.focus({ preventScroll: true });
+                  }
+                }}
                 type="button"
                 class={`nq-learning-book nq-learning-book-${subject}${selection === grade ? ' nq-learning-book-lift' : ''}`}
                 disabled={!enabled}

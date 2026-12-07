@@ -6,10 +6,12 @@ export function questionTimeLimitMs(
   defaultSeconds: number,
   battle: boolean,
   unlimited: boolean,
+  scale = 1,
 ): number {
   if (unlimited) return 0;
-  if (question.timeLimitSec !== undefined) return question.timeLimitSec * 1000;
-  if (!battle || question.subject !== 'sansu' || question.grade > 3) return defaultSeconds * 1000;
+  const msPerSecond = 1000 * scale;
+  if (question.timeLimitSec !== undefined) return question.timeLimitSec * msPerSecond;
+  if (!battle || question.subject !== 'sansu' || question.grade > 3) return defaultSeconds * msPerSecond;
   const payload =
     question.payload && typeof question.payload === 'object'
       ? (question.payload as Record<string, unknown>)
@@ -19,5 +21,8 @@ export function questionTimeLimitMs(
   const textLength = (text: string) => stripRuby(text.replace(/\{\{INPUT\}\}|\s+/g, ''), 'kana').length;
   const length = Math.max(textLength(prompt), textLength(template));
   const inputs = Array.isArray(payload.answers) ? payload.answers.length : 1;
-  return (defaultSeconds + Math.ceil(Math.max(0, length - 30) / 10) * 2 + Math.max(0, inputs - 1) * 5) * 1000;
+  return (
+    (defaultSeconds + Math.ceil(Math.max(0, length - 30) / 10) * 2 + Math.max(0, inputs - 1) * 5) *
+    msPerSecond
+  );
 }

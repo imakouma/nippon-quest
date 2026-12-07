@@ -1,3 +1,5 @@
+import { settleRegionStoryBattle } from '../../src/scenes/overworld/regionStoryBattle';
+import { gameStateSchema } from '../../src/core/state/schema';
 import { describe, expect, it, vi } from 'vitest';
 import ja from '../../content/i18n/ja.json';
 import { setDictionary } from '../../src/ui/i18n';
@@ -19,7 +21,8 @@ import {
 } from '../../src/scenes/overworld/aomoriPlaza';
 import { aomoriPlazaChallengeArt, aomoriPlazaPartnerArt } from '../../src/scenes/overworld/aomoriPlazaArt';
 import { setAomoriKagurabiPhase } from '../../src/core/progression/aomoriKagurabi';
-import { runOpeningSequence } from '../../src/scenes/overworld/storyFlow';
+import * as cutsceneFlow from '../../src/scenes/overworld/cutsceneFlow';
+import { HOKKAIDO_CHAPTER_COUNTER, runOpeningSequence } from '../../src/scenes/overworld/storyFlow';
 import {
   completeKodamaruStory,
   finishAomoriFirstWild,
@@ -45,7 +48,11 @@ import {
   setAomoriKodamaruPhase,
   setAomoriRikuResult,
 } from '../../src/core/progression/aomoriKodamaru';
-import { chooseStoryCompanion, STORY_COMPANION_IDS } from '../../src/core/progression/storyCompanion';
+import {
+  chooseStoryCompanion,
+  STORY_COMPANION_EVENT,
+  STORY_COMPANION_IDS,
+} from '../../src/core/progression/storyCompanion';
 import {
   aomoriChapterAfter,
   aomoriChapterBefore,
@@ -117,6 +124,57 @@ describe('青森編の進行', () => {
     expect(aomoriGateOverride(won, ['hirosaki', 'towada'])).toBe(true);
   });
 
+  it('相棒の選択印だけが残ったセーブでも広場で相棒を選び直してリクと戦える', async () => {
+    let game = completeAomoriIzumiko(start());
+    game.progress.eventsDone.push(STORY_COMPANION_EVENT);
+    const field = {
+      gs: () => game,
+      setGame: vi.fn(),
+      talk: vi.fn(async () => {}),
+      choose: vi.fn(async () => 0),
+      chooseCompanion: vi.fn(async () => {
+        game = chooseStoryCompanion(game, 'iwate-kagurabi');
+      }),
+      refresh: vi.fn(),
+      startRival: vi.fn(),
+      companionName: (id: string) => id,
+      nickname: vi.fn(async () => ''),
+    };
+
+    await aomoriPlaza(field);
+
+    expect(field.chooseCompanion).toHaveBeenCalledOnce();
+    expect(field.startRival).toHaveBeenCalledWith(expect.objectContaining({ enemyId: aomoriRival(game) }));
+    expect(game.progress.eventsDone.filter((flag) => flag === STORY_COMPANION_EVENT)).toHaveLength(1);
+  });
+
+  it('選択直後のセーブから広場へ戻ると相棒の確認と初戦の会話を再開する', async () => {
+    const game = chooseStoryCompanion(completeAomoriIzumiko(start()), 'iwate-kagurabi');
+    const field = {
+      gs: () => game,
+      setGame: vi.fn(),
+      talk: vi.fn<(lines: DialogueLine[]) => Promise<void>>().mockResolvedValue(undefined),
+      choose: vi.fn(async () => 0),
+      chooseCompanion: vi.fn(async () => {}),
+      refresh: vi.fn(),
+      startRival: vi.fn(),
+      companionName: () => 'カグラビ',
+      nickname: vi.fn(async () => ''),
+    };
+
+    await aomoriPlaza(field);
+
+    expect(field.chooseCompanion).not.toHaveBeenCalled();
+    expect(field.choose).not.toHaveBeenCalled();
+    expect(field.talk).toHaveBeenCalledWith([
+      expect.objectContaining({ illustration: aomoriPlazaPartnerArt('iwate-kagurabi') }),
+      expect.objectContaining({ illustration: aomoriPlazaPartnerArt('iwate-kagurabi') }),
+      expect.objectContaining({ illustration: aomoriPlazaChallengeArt('iwate-kagurabi') }),
+    ]);
+    expect(field.startRival).toHaveBeenCalledWith(expect.objectContaining({ enemyId: aomoriRival(game) }));
+    expect(game.party.owned).toHaveLength(1);
+  });
+
   it.each(STORY_COMPANION_IDS)('%s で各地域の看板を解き、見送り後に県をクリアする', async (partner) => {
     let game = setAomoriRikuResult(chooseStoryCompanion(completeAomoriIzumiko(start()), partner), true);
     const field = {
@@ -145,6 +203,14 @@ describe('青森編の進行', () => {
         expect(game.progress.eventsDone).toContain(`story.aomori.${id}`);
       }
       if (region === 'final') {
+        const beforePractice = field.talk.mock.calls.length;
+        field.choose.mockResolvedValueOnce(1);
+        expect(await visitAomoriStoryPlace(field, 'story.final.87')).toBeUndefined();
+        expect(field.talk.mock.lastCall?.[0][0]?.text).toContain('鳴[な]ったら');
+        expect(game.progress.eventsDone).not.toContain('story.aomori.87');
+        field.choose.mockResolvedValueOnce(2);
+        expect(await visitAomoriStoryPlace(field, 'story.final.87')).toBeUndefined();
+        expect(field.talk).toHaveBeenCalledTimes(beforePractice + 1);
         expect(await visitAomoriStoryPlace(field, 'story.final.87')).toBe('festival');
         for (const [lines] of field.choose.mock.calls.slice(-2)) {
           expect(lines.at(-1)?.illustration).toBe(aomoriBranchIllustration(87, game));
@@ -174,6 +240,8 @@ describe('青森編の進行', () => {
     expect(areaTravelCompleted(game.progress, 'aomori')).toBe(true);
     expect(travelStates).toEqual([false, false, true]);
     expect(field.talk.mock.lastCall?.[0][0]?.text).toContain('岩手');
+    expect(field.talk.mock.lastCall?.[0][1]?.text).toContain('2こ てにいれた');
+    expect(game.inventory['trial-core']).toBe(2);
     expect(
       field.talk.mock.calls
         .flatMap(([lines]) => lines)
@@ -247,9 +315,35 @@ describe('青森編の進行', () => {
     ).toBe(true);
     const beforeResult = structuredClone(game);
 
-    await finishAomoriRival(field, true);
+    await expect(
+      finishAomoriRival(
+        {
+          ...field,
+          talk: async () => {
+            throw new Error('interrupted');
+          },
+        },
+        true,
+      ),
+    ).rejects.toThrow('interrupted');
+    expect(aomoriPlazaPending(game)).toBe(true);
+
+    await finishAomoriRival(
+      {
+        ...field,
+        talk: async (lines) => {
+          expect(aomoriPlazaPending(game)).toBe(true);
+          await show(lines);
+          game = { ...game, player: { ...game.player, gold: game.player.gold + 1 } };
+        },
+      },
+      true,
+    );
     expect(new Set(seen.splice(0))).toEqual(new Set([aomoriBranchIllustration(26, game)]));
     expect(aomoriPlazaPending(game)).toBe(false);
+    expect(game.player.gold).toBe(beforeResult.player.gold + 1);
+    await finishAomoriRival(field, true);
+    expect(seen).toEqual([]);
 
     game = beforeResult;
     await finishAomoriRival(field, false);
@@ -271,6 +365,11 @@ describe('青森編の進行', () => {
     expect(dialogue.at(-1)?.text).toBe(ja.field.aomoriRoute.rikuRematch);
 
     game.party.owned.push({ uid: 'wild', monsterId: 'aomori-ringoron', level: 1, xp: 0, levelCap: 10 });
+    field.nickname.mockImplementationOnce(async () => {
+      expect(aomoriMusubiPending(game)).toBe(true);
+      expect(game.party.owned.at(-1)?.nickname).toBeUndefined();
+      return 'りん';
+    });
     await applyAomoriMusubiResult(field, 'aomori', context, 'recruited');
     expect(new Set(seen.splice(0))).toEqual(new Set([aomoriBranchIllustration(25, game, 'aomori-ringoron')]));
     expect(game.party.owned.at(-1)?.nickname).toBe('りん');
@@ -281,7 +380,7 @@ describe('青森編の進行', () => {
     ).toEqual([
       ja.field.aomoriRoute.meetNewAlly,
       ja.field.aomoriRoute.chooseRecruitName,
-      ja.field.aomoriRoute.afterNickname,
+      ja.field.aomoriRoute.afterNickname.replace('{name}', 'りん'),
     ]);
     await aomoriPlaza(field);
     expect(new Set(seen.splice(0))).toEqual(new Set([aomoriBranchIllustration(8, game, 'aomori-ringoron')]));
@@ -407,4 +506,60 @@ describe('青森編の進行', () => {
       }
     }
   });
+});
+
+it('リク戦の再挑戦用むすび玉でセーブ可能な所持数の上限を超えない', () => {
+  const game = createNewGame({ name: 'ハル', grade: 1 });
+  game.inventory['common-musubi-dama'] = Number.MAX_SAFE_INTEGER;
+  const retry = prepareAomoriRikuRetry(game);
+  expect(retry.inventory['common-musubi-dama']).toBe(Number.MAX_SAFE_INTEGER);
+  expect(gameStateSchema.safeParse(retry).success).toBe(true);
+  expect(aomoriMusubiPending(retry)).toBe(true);
+});
+
+it.each([0, 1])('地区ボスの核は実際に受け取れたときだけ案内する（空き %s）', (room) => {
+  const game = createNewGame({ name: 'ハル', grade: 1 });
+  game.inventory['trial-core'] = Number.MAX_SAFE_INTEGER - room;
+  const boss = {
+    regionId: 'towada',
+    region: { name: '十和田' },
+    boss: { def: { name: 'ぬし' } },
+  } as Parameters<typeof settleRegionStoryBattle>[2];
+  const result = settleRegionStoryBattle(game, 'aomori', boss);
+
+  expect(result.state.progress.eventsDone).toContain(regionBossFlag('aomori', 'towada'));
+  expect(result.state.inventory['trial-core']).toBe(Number.MAX_SAFE_INTEGER);
+  expect(result.lines.some(({ text }) => text.includes('1こ てにいれた'))).toBe(room === 1);
+});
+
+it('地方到着の紙芝居を見終えてから完了を最新のセーブに記録する', async () => {
+  let game = start();
+  game.progress.islandsCleared = ['tohoku'];
+  const setGame = vi.fn((next: GameState) => {
+    game = next;
+  });
+  const present = vi.spyOn(cutsceneFlow, 'presentCutscene').mockImplementationOnce(async () => {
+    expect(setGame).not.toHaveBeenCalled();
+    expect(game.progress.counters[HOKKAIDO_CHAPTER_COUNTER]).toBeUndefined();
+    game = {
+      ...game,
+      progress: { ...game.progress, counters: { ...game.progress.counters, 'visit:hokkaido-field': 1 } },
+    };
+  });
+  try {
+    await runOpeningSequence({
+      game,
+      mapKey: 'hokkaido-field',
+      root: {} as HTMLElement,
+      getGame: () => game,
+      setGame,
+      talk: vi.fn(),
+      afterCutscene: vi.fn(),
+    });
+    expect(present).toHaveBeenCalledOnce();
+    expect(game.progress.counters[HOKKAIDO_CHAPTER_COUNTER]).toBe(1);
+    expect(game.progress.counters['visit:hokkaido-field']).toBe(1);
+  } finally {
+    present.mockRestore();
+  }
 });

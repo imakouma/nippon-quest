@@ -143,8 +143,8 @@ export type RubyText = string;
 // ── レンダラーがゲーム本体に返すもの ───────────────────────
 export interface QuestionResult {
   questionId: string;
-  score: number;      // 0.0〜1.0。バトルはこれしか見ない
-  timeMs: number;
+  score: number;      // 0.0〜1.0。戦闘の採点・コンボ・ゲージに使用
+  timeMs: number;     // 回答確定まで。戦闘では出題時の制限時間と合わせて満点攻撃の倍率に使用
   attempts: number;
   detail?: Record<string, unknown>;  // 分析用（保護者メニューの習熟度など）
 }
@@ -216,6 +216,8 @@ export interface QuestionQuery {
 プレビューは問題文・教科・学年・タイプを先に示し、採点後は正答度・所要時間・回答回数を生 JSON なしで確認できる。実問題プレビューを右側の先頭に置き、その下に編集フォームを表示する。問題 ID と単元コードは確認専用とし、基本情報は幅に応じて横並びにする。旧来のファイル選択、生 JSON 編集、生の `QuestionResult` 表示は置かない。スキーマ不適合・未登録タイプ・ID 重複の監査と再読込、学年別漢字表示は維持する。一覧は問題タイプで分岐せず、共通的な payload だけから要約を作る。
 
 `playground.html` は通常のゲーム用 `pnpm build` には含めず、`VITE_NQ_DEV_TOOLS=1` のレビュー用ビルド（`pnpm dev` / `pnpm nrd` / GitHub Pages 配信）だけがこの入力を生成する。GitHub Pages では問題確認用の静的ページとして公開し、保存 API は提供しない。ゲーム内ではローカル URL かつ開発者モード ON のときだけ、メニューに「問題一覧」「問題編集」を表示し、どちらも同じ統合済み問題レビューを開く。公開ホストでは `?dev` を付けても開発者モードを開放しない。
+
+開発者モードでは、Tiled に配置された地方ボスを討伐状態にかかわらずフィールドと県地図に表示する。フィールドでは表示専用とし、通行や戦闘の判定には登録しない。
 
 ---
 

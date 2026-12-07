@@ -134,13 +134,15 @@ export function applyEquipment(
   }
 
   let setComplete: string | null = null;
-  for (const set of sets.values()) {
-    if (set.pieces.every((p) => equipped.includes(p))) {
-      setComplete = set.id;
-      for (const [k, v] of Object.entries(set.bonus.stats ?? {}))
-        if (typeof v === 'number') stats[k as keyof Stats] += v;
-      for (const b of set.bonus.elementBoost ?? [])
-        elementBoost[b.element] = (elementBoost[b.element] ?? 1) * b.multiplier;
+  if (equipped.length > 0) {
+    for (const set of sets.values()) {
+      if (set.pieces.every((p) => equipped.includes(p))) {
+        setComplete = set.id;
+        for (const [k, v] of Object.entries(set.bonus.stats ?? {}))
+          if (typeof v === 'number') stats[k as keyof Stats] += v;
+        for (const b of set.bonus.elementBoost ?? [])
+          elementBoost[b.element] = (elementBoost[b.element] ?? 1) * b.multiplier;
+      }
     }
   }
   return {

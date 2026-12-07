@@ -5,6 +5,7 @@ import { stripRuby } from '../../../ui/ruby';
 import { RubyLabel } from '../../../ui/RubyLabel';
 import { ReviewFeedback } from '../shared/ReviewFeedback';
 import { TimerBar } from '../shared/TimerBar';
+import { QuestionHeaderPortal } from '../shared/QuestionHeaderPortal';
 import { canSpeakPrompt, getTextInputSpeech } from '../shared/questionSpeech';
 import { normalizeInput, textInputScore, type TextInputPayload } from './schema';
 import { ReadingPrompt } from './ReadingPrompt';
@@ -42,16 +43,22 @@ export function TextInputView({
   const invalidIndex = invalid.indexOf(true);
   const inputs = useRef<Array<HTMLInputElement | null>>([]);
   const typeOnPad = (key: string) => {
-    setValues((current) => {
-      const next = [...current];
-      const value = next[activeInput] ?? '';
-      if (key === 'clear') next[activeInput] = '';
-      else if (key === '.' && value.includes('.')) return current;
-      else if (key === '-') next[activeInput] = value.startsWith('-') ? value.slice(1) : `-${value}`;
-      else next[activeInput] = value + key;
-      return next;
-    });
-    inputs.current[activeInput]?.focus();
+    const input = inputs.current[activeInput];
+    if (!input) return;
+    input.focus();
+    const value = input.value;
+    if (key === 'clear') input.setRangeText('', 0, value.length, 'end');
+    else if (key === '-') {
+      if (value.startsWith('-')) input.setRangeText('', 0, 1, 'preserve');
+      else input.setRangeText('-', 0, 0, 'preserve');
+    } else {
+      const start = input.selectionStart ?? value.length;
+      const end = input.selectionEnd ?? start;
+      if (key === '.' && (value.slice(0, start) + value.slice(end)).includes('.')) return;
+      input.setRangeText(key, start, end, 'end');
+    }
+    const updated = input.value;
+    setValues((current) => current.map((value, index) => (index === activeInput ? updated : value)));
   };
   const finish = (timedOut: boolean) => {
     if (once.current) return;
@@ -148,14 +155,16 @@ export function TextInputView({
     <div class={`nq-q nq-q-input${reading ? ' nq-q-reading' : ''}`}>
       <TimerBar ms={ctx.timeLimitMs} running={!done} onTimeout={() => finish(true)} />
       {canSpeakPrompt(ctx.question) && (
-        <button
-          type="button"
-          class="nq-btn nq-btn-speak nq-input-speak"
-          aria-label={t('question.speak')}
-          onClick={() => ctx.speak(getTextInputSpeech(payload, ctx.question.subject === 'sansu'))}
-        >
-          🔊
-        </button>
+        <QuestionHeaderPortal slot="speech">
+          <button
+            type="button"
+            class="nq-btn nq-btn-speak nq-input-speak"
+            aria-label={t('question.speak')}
+            onClick={() => ctx.speak(getTextInputSpeech(payload, ctx.question.subject === 'sansu'))}
+          >
+            🔊
+          </button>
+        </QuestionHeaderPortal>
       )}
       {!promptRepeated && (
         <div

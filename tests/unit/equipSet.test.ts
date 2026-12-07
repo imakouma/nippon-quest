@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { content } from './helpers';
 import { equipSetProgress, type EquipSlot } from '../../src/core/progression/inventory';
 import { createNewGame } from '../../src/core/state/newGame';
-import { equippedBagThings } from '../../src/scenes/overworld/bagItems';
+import { equippedBagThings, storedBagThings } from '../../src/scenes/overworld/bagItems';
 import { equipmentMenu } from '../../src/scenes/overworld/menuEntries';
 import { setDictionary, t } from '../../src/ui/i18n';
 import ja from '../../content/i18n/ja.json';
@@ -31,6 +31,31 @@ describe('セット そうび', () => {
     gs.player.equipment.weapon = 'aomori-maguro-zutsuki';
     gs.player.equipment.head = 'aomori-nebuta-no-kabuto';
     expect(equipSetProgress(set, gs.player.equipment)).toEqual({ have: 2, total: 5, complete: false });
+  });
+
+  it('収納の同じセットを1回調べ、一覧の再生成で進捗を更新する', async () => {
+    const c = await content();
+    const set = c.sets.get('set-aomori')!;
+    const gs = fresh();
+    const ids = set.pieces.slice(0, 3);
+    for (const id of ids) gs.inventory[id] = 1;
+
+    const sets = new Map(c.sets);
+    const get = vi.spyOn(sets, 'get');
+    const index = { ...c, sets };
+    const readLines = () => storedBagThings(gs, index).filter((row) => ids.includes(row.key.slice(4)));
+    const before = readLines();
+    expect(before).toHaveLength(3);
+    expect(before.map((row) => row.lines)).toEqual(
+      Array.from({ length: 3 }, () => [t('field.equipSetProgress', { name: set.name, have: 0, total: 5 })]),
+    );
+    expect(get).toHaveBeenCalledExactlyOnceWith(set.id);
+
+    for (const id of set.pieces) gs.player.equipment[c.items.get(id)!.kind as EquipSlot] = id;
+    expect(readLines().map((row) => row.lines)).toEqual(
+      Array.from({ length: 3 }, () => [t('field.equipSetDone', { name: set.name }), set.bonus.description]),
+    );
+    expect(get).toHaveBeenCalledTimes(2);
   });
 
   it('そうび画面にそろいぐあいを出し、そろうと効果の説明を出す', async () => {

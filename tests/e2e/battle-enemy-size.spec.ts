@@ -81,3 +81,30 @@ for (const viewport of [
     await page.screenshot({ path: testInfo.outputPath('largest-enemy.png') });
   });
 }
+
+test('ボスの形態を続けて再生しても属性は演出の順に変わる', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/?debug=battle&enemy=tohoku-boss-rokufuyu&lv=5');
+  await page.waitForFunction(() => window.__nq?.scene.isActive('Battle'));
+  await expect(page.locator('.nq-box-next')).toBeVisible();
+  await page.locator('.nq-box').click();
+  await expect(page.locator('[data-cmd="skill"]')).toBeVisible();
+  const phases = await page.evaluate(async () => {
+    const battle = window.__nq.scene.getScene('Battle') as Battle & {
+      animator: {
+        play(event: { t: 'bossPhase'; phaseIndex: number; element: 'hino' | 'none' }): Promise<void>;
+      };
+      hud: { get(): { enemy: { element: string } } };
+    };
+    const seen = [];
+    for (const [phaseIndex, element] of (['hino', 'none'] as const).entries()) {
+      await battle.animator.play({ t: 'bossPhase', phaseIndex, element });
+      seen.push({ texture: battle.enemySprite.texture.key, element: battle.hud.get().enemy.element });
+    }
+    return seen;
+  });
+  expect(phases).toEqual([
+    { texture: 'mon.tohoku-boss-rokufuyu.p0', element: 'hino' },
+    { texture: 'mon.tohoku-boss-rokufuyu.p1', element: 'none' },
+  ]);
+});

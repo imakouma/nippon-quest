@@ -21,12 +21,14 @@ export function applyFirstBossReward(
 ): { state: GameState; awarded: number } {
   const completed = complete(prev);
   if (completed === prev) return { state: prev, awarded: 0 };
+  const before = completed.inventory[TRIAL_CORE_ID] ?? 0;
+  const after = addProgressValue(before, count);
   return {
     state: {
       ...completed,
       inventory: {
         ...completed.inventory,
-        [TRIAL_CORE_ID]: addProgressValue(completed.inventory[TRIAL_CORE_ID] ?? 0, count),
+        [TRIAL_CORE_ID]: after,
       },
       dex: {
         ...completed.dex,
@@ -35,7 +37,7 @@ export function applyFirstBossReward(
           : [...completed.dex.items, TRIAL_CORE_ID],
       },
     },
-    awarded: count,
+    awarded: after - before,
   };
 }
 
@@ -51,8 +53,23 @@ export const rewardAreaBoss = (prev: GameState, areaId: string) => {
 
 /** score 以下でいちばん高い段の報酬。どれにも届かなければいちばん低い段（score 0 でも必ず何かもらえる） */
 export function pickReward(tiers: readonly RewardTier[], score: number): Reward {
-  const sorted = [...tiers].sort((a, b) => b.min - a.min);
-  return (sorted.find((t) => score >= t.min) ?? sorted[sorted.length - 1])?.reward ?? {};
+  let earned: RewardTier | undefined;
+  let earnedMin = -Infinity;
+  let fallback: RewardTier | undefined;
+  let fallbackMin = Infinity;
+  for (const tier of tiers) {
+    const min = tier.min;
+    if (score >= min && (!earned || min > earnedMin)) {
+      earned = tier;
+      earnedMin = min;
+    }
+    // 同じ最低条件が並ぶ場合、未到達時は従来どおり最後の報酬を使う。
+    if (min <= fallbackMin) {
+      fallback = tier;
+      fallbackMin = min;
+    }
+  }
+  return (earned ?? fallback)?.reward ?? {};
 }
 
 export type RewardLine =
@@ -61,26 +78,33 @@ export type RewardLine =
   | { kind: 'skill' | 'recipe' | 'title'; id: string }
   | { kind: 'monster' };
 
+type EventCompletion = { eventId?: string; stamp?: string; flag?: string };
+
 export function applyReward(
   prev: GameState,
   r: Reward,
   now = Date.now(),
+  completion?: EventCompletion,
 ): { state: GameState; lines: RewardLine[] } {
   const gs = structuredClone(prev);
   const lines: RewardLine[] = [];
   if (r.xp) {
     gs.player.xp = addProgressValue(gs.player.xp, r.xp);
-    lines.push({ kind: 'xp', n: r.xp });
+    const gained = gs.player.xp - prev.player.xp;
+    if (gained > 0) lines.push({ kind: 'xp', n: gained });
   }
   if (r.gold) {
     gs.player.gold = addProgressValue(gs.player.gold, r.gold);
-    lines.push({ kind: 'gold', n: r.gold });
+    const gained = gs.player.gold - prev.player.gold;
+    if (gained > 0) lines.push({ kind: 'gold', n: gained });
   }
   for (const it of r.items ?? []) {
     const n = it.n ?? 1;
-    gs.inventory[it.itemId] = addProgressValue(gs.inventory[it.itemId] ?? 0, n);
+    const before = gs.inventory[it.itemId] ?? 0;
+    const total = addProgressValue(before, n);
+    gs.inventory[it.itemId] = total;
     if (!gs.dex.items.includes(it.itemId)) gs.dex.items.push(it.itemId);
-    lines.push({ kind: 'item', id: it.itemId, n });
+    if (total > before) lines.push({ kind: 'item', id: it.itemId, n: total - before });
   }
   for (const s of r.skills ?? []) {
     if (gs.player.skills.includes(s)) continue;
@@ -103,6 +127,7 @@ export function applyReward(
     gs.progress.titles.push(r.title);
     lines.push({ kind: 'title', id: r.title });
   }
+  if (completion) recordCompletion(gs, completion);
   gs.updatedAt = now;
   return { state: gs, lines };
 }
@@ -113,21 +138,21 @@ export function applyReward(
  *  - stamp:   名所スタンプ（dex.motifs）
  *  - flag:    中ボス撃破などのしるし（progress.eventsDone）
  */
-export function markDone(
-  prev: GameState,
-  o: { eventId?: string; stamp?: string; flag?: string },
-  now = Date.now(),
-): GameState {
+export function markDone(prev: GameState, o: EventCompletion, now = Date.now()): GameState {
   const changed =
     [o.eventId, o.flag].some((id) => id && !prev.progress.eventsDone.includes(id)) ||
     Boolean(o.stamp && !prev.dex.motifs.includes(o.stamp));
   if (!changed) return prev;
   const gs = structuredClone(prev);
+  recordCompletion(gs, o);
+  gs.updatedAt = now;
+  return gs;
+}
+
+function recordCompletion(gs: GameState, o: EventCompletion): void {
   for (const id of [o.eventId, o.flag])
     if (id && !gs.progress.eventsDone.includes(id)) gs.progress.eventsDone.push(id);
   if (o.stamp && !gs.dex.motifs.includes(o.stamp)) gs.dex.motifs.push(o.stamp);
-  gs.updatedAt = now;
-  return gs;
 }
 
 /** 県ボスを倒した：「県のしるし」（progress.areaSigns）を もらい、ボスを倒した しるし（eventsDone）を つける */

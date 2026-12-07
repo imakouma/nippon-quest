@@ -1,16 +1,27 @@
+import { bagContext, battleRosterUids, moveBagThing, toggleBagMonster } from '../../src/core/progression/bag';
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { createNewGame } from '../../src/core/state/newGame';
 import { motifStamp } from '../../src/core/progression/route';
 import { chooseStoryCompanion } from '../../src/core/progression/storyCompanion';
 import { barberRows, buildMenuView, itemStatText, menuTabs } from '../../src/scenes/overworld/menuEntries';
+import { menuParty } from '../../src/scenes/overworld/menuParty';
 import { shopItemLines } from '../../src/scenes/overworld/townMenuViews';
-import { levelProgressLine, storedBagThings } from '../../src/scenes/overworld/bagItems';
+import {
+  clampBagVitals,
+  heroStats,
+  levelProgressLine,
+  storedBagThings,
+  usableStoredBagThings,
+} from '../../src/scenes/overworld/bagItems';
 import { applyBattleResult, type BattleSummary } from '../../src/core/progression/battleResult';
 import { setDictionary, type I18nDict } from '../../src/ui/i18n';
 import { content } from './helpers';
+import { itemIconUrl } from '../../src/rendering/itemIcons';
 
-vi.mock('../../src/rendering/itemIcons', () => ({ itemIconUrl: () => 'item-icon' }));
+vi.mock('../../src/rendering/itemIcons', () => ({ itemIconUrl: vi.fn(() => 'item-icon') }));
+
+vi.mock('../../src/rendering/menuArt', () => ({ monsterMenuArtUrl: () => 'monster-icon' }));
 
 const game = () => chooseStoryCompanion(createNewGame({ name: 'ハル', grade: 3 }, 1_000), 'iwate-kagurabi');
 
@@ -22,6 +33,78 @@ beforeAll(() => {
 });
 
 describe('フィールドメニューの表示モデル', () => {
+  it('HP欄はバッグ内の仲間を表示し、戦闘用編成には控えも残る', async () => {
+    const c = await content();
+    const active = game();
+    const uid = active.party.owned[0]!.uid;
+    const ctx = bagContext(active, c);
+    const members = (state: typeof active) => menuParty(state, c, () => 'hero').map(({ id }) => id);
+
+    expect(members(active)).toContain(uid);
+    const reserve = toggleBagMonster(active, uid, ctx).state;
+    expect(members(reserve)).not.toContain(uid);
+    expect(battleRosterUids(reserve)).toContain(uid);
+    const restored = toggleBagMonster(reserve, uid, ctx).state;
+    expect(members(restored)).toEqual(members(active));
+  });
+
+  it('HP欄は控えの種族を参照せず、手持ちの表示を保つ', async () => {
+    const c = await content();
+    const state = game();
+    const lead = state.party.owned[0]!;
+    lead.nickname = 'ひのこ';
+    const expected = menuParty(state, c, () => 'hero');
+    for (let i = 0; i < 6; i++) {
+      const uid = `reserve-${i}`;
+      state.party.owned.push({ uid, monsterId: 'aomori-nebutan', level: 1, levelCap: 10, xp: 0 });
+      state.party.reserve.push(uid);
+    }
+    const monsters = new Map(c.monsters);
+    const lookup = vi.spyOn(monsters, 'get');
+    expect(menuParty(state, { ...c, monsters }, () => 'hero')).toEqual(expected);
+    expect(lookup.mock.calls.filter(([id]) => id === 'aomori-nebutan')).toHaveLength(0);
+  });
+
+  it.each([
+    ['roadmap', 0],
+    ['monsters', 0],
+    ['specialties', 0],
+    ['bag', 1],
+    ['equip', 1],
+  ] as const)('メニューの%sで必要な回数だけ主人公の能力値を計算する', async (tab, count) => {
+    const c = await content();
+    const state = game();
+    const getStats = vi.fn(() => heroStats(state, c));
+    const view = buildMenuView({
+      content: c,
+      game: state,
+      tab,
+      getStats,
+      revealAll: false,
+      heroArt: () => 'hero',
+      monsterArt: () => 'monster',
+    });
+    expect(getStats).toHaveBeenCalledTimes(count);
+    if (count) expect(view.summary).toContain(String(heroStats(state, c).hp));
+  });
+
+  it('最大HPを上げる仲間を離した後は現在HPを新しい上限に合わせる', async () => {
+    const c = await content();
+    const adjacent = game();
+    const monster = adjacent.party.owned[0]!;
+    monster.monsterId = 'aomori-ringoron';
+    const key = `mon:${monster.uid}`;
+    adjacent.party.bagPlacements[key] = { x: 1, y: 0 };
+    adjacent.player.hp = heroStats(adjacent, c).hp;
+    const moved = moveBagThing(adjacent, key, { x: 0, y: 0 }, bagContext(adjacent, c))!;
+    const max = heroStats(moved, c).hp;
+    expect(moved.player.hp).toBeGreaterThan(max);
+    const updated = clampBagVitals(moved, c);
+    expect(updated.player.hp).toBe(max);
+    expect(moved.player.hp).toBe(adjacent.player.hp);
+    expect(clampBagVitals(updated, c)).toBe(updated);
+  });
+
   it('主人公と仲間の次レベルまでの経験値を表示できる', () => {
     expect(levelProgressLine([0, 15, 50], 1, 5)).toContain('あと 10');
     expect(levelProgressLine([0, 15, 50], 3, 50)).toContain('さいこう');
@@ -87,22 +170,50 @@ describe('フィールドメニューの表示モデル', () => {
     );
   });
 
+  it('道具と装備の一覧と詳細で取得済みのアイコンを共有する', async () => {
+    const c = await content();
+    const state = game();
+    state.inventory = { 'aomori-ringo': 1, 'aomori-ringo-no-yoroi': 1, 'learning-fragment': 1 };
+    vi.mocked(itemIconUrl).mockClear();
+
+    const rows = storedBagThings(state, c);
+
+    expect(rows).toHaveLength(3);
+    expect(rows.map(({ icon, art }) => [icon, art])).toEqual(
+      Array.from({ length: 3 }, () => ['item-icon', 'item-icon']),
+    );
+    expect(itemIconUrl).toHaveBeenCalledTimes(3);
+  });
+
+  it('バッグの使用可否は道具の定義を一度ずつ取得して判定する', async () => {
+    const c = await content();
+    const state = game();
+    const apple = 'aomori-ringo';
+    const material = [...c.items.values()].find((item) => item.kind === 'material')!.id;
+    const items = new Map(c.items);
+    const get = vi.spyOn(items, 'get');
+    state.inventory = { [apple]: 2, 'common-musubi-dama': 0, 'aomori-ringo-no-yoroi': 0, [material]: 1 };
+    state.party.bagItems = [apple];
+    const max = { hp: state.player.hp, mp: state.player.mp };
+    const rows = () => usableStoredBagThings(state, { ...c, items }, max);
+
+    expect(rows()).toEqual([
+      expect.objectContaining({ key: `item:${apple}`, usable: false, action: 'pack', inBag: true }),
+      expect.objectContaining({ key: `item:${material}`, usable: false }),
+    ]);
+    expect(get.mock.calls.map(([id]) => id)).toEqual([apple, material]);
+
+    state.player.hp -= 1;
+    expect(rows()[0]).toMatchObject({ key: `item:${apple}`, usable: true });
+  });
+
   it('仲間のモンスターだけを発見済みとして図鑑へ出す', async () => {
     const c = await content();
     const view = buildMenuView({
       content: c,
       game: game(),
       tab: 'monsters',
-      stats: {
-        hp: 40,
-        mp: 10,
-        scienceAtk: 8,
-        humanitiesAtk: 8,
-        scienceDef: 6,
-        humanitiesDef: 6,
-        spd: 7,
-        wis: 5,
-      },
+      getStats: vi.fn(),
       revealAll: false,
       heroArt: () => 'hero',
       monsterArt: (monster) => `monster:${monster.id}`,
@@ -152,16 +263,7 @@ describe('フィールドメニューの表示モデル', () => {
       content: c,
       game: game(),
       tab: 'monsters',
-      stats: {
-        hp: 40,
-        mp: 10,
-        scienceAtk: 8,
-        humanitiesAtk: 8,
-        scienceDef: 6,
-        humanitiesDef: 6,
-        spd: 7,
-        wis: 5,
-      },
+      getStats: vi.fn(),
       revealAll: true,
       heroArt: () => 'hero',
       monsterArt,
@@ -194,16 +296,7 @@ describe('フィールドメニューの表示モデル', () => {
       content: c,
       game: gs,
       tab: 'specialties',
-      stats: {
-        hp: 40,
-        mp: 10,
-        scienceAtk: 8,
-        humanitiesAtk: 8,
-        scienceDef: 6,
-        humanitiesDef: 6,
-        spd: 7,
-        wis: 5,
-      },
+      getStats: vi.fn(),
       revealAll: false,
       heroArt: () => 'hero',
       monsterArt: (monster) => `monster:${monster.id}`,

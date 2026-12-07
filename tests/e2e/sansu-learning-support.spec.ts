@@ -25,6 +25,7 @@ test('保護者設定で練習を時間制限なしにしてロードマップ�
   await expect(setting).toHaveValue('limited');
   await setting.selectOption('unlimited');
   await expect(setting).toHaveValue('unlimited');
+  await page.getByRole('checkbox', { name: /上|うえ/ }).check();
   await page.screenshot({ path: 'test-results/sansu-untimed-setting.png' });
   await page.keyboard.press('Escape');
   await expect(settings).toBeVisible();
@@ -36,8 +37,11 @@ test('保護者設定で練習を時間制限なしにしてロードマップ�
   await expect(atlas.locator('main')).toHaveAttribute('data-subject', 'sansu');
   await atlas.getByRole('button', { name: '単元の全体図' }).click();
   await atlas.locator('[data-unit="sansu.g1.legacy-math-1-1"]').click();
+  const advancedBundle = page.waitForResponse('**/content/questions-g6-bundle.json');
   await atlas.getByRole('button', { name: 'この単元へ' }).click();
+  expect((await advancedBundle).ok()).toBe(true);
   await expect(page.locator('.nq-bq-slot .nq-q')).toBeVisible();
+  expect(await page.evaluate(() => window.__nq.registry.get('bankGrade'))).toBe(1);
   await expect(page.locator('.nq-bq-slot .nq-timer')).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('#nq-orientation-notice')).toBeVisible();

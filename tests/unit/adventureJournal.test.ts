@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createNewGame } from '../../src/core/state/newGame';
 import { acceptMission } from '../../src/core/progression/town';
 import { adventureGoals, journalMapProps } from '../../src/scenes/overworld/adventureJournal';
@@ -55,15 +55,24 @@ describe('ぼうけんの てちょう', () => {
       marks: [{ x: 2, y: 3, kind: 'boss', regionId: 'nebuta' }],
     };
     const data = new Map<string, unknown>();
-    const namedGoal = adventureGoals({
+    const regions = [...area.regions];
+    const find = vi.spyOn(regions, 'find');
+    const input = {
       map,
-      area,
+      area: { ...area, regions },
       game,
       monsters: c.monsters,
       items: c.items,
+    };
+    const [namedGoal, unknownGoal] = adventureGoals({
+      ...input,
+      map: { ...map, marks: [...map.marks, { x: 3, y: 4, kind: 'boss', regionId: 'unknown' }] },
       text: (key, vars) => (key === 'field.journalRegionBoss' ? String(vars?.region) : key),
-    })[0];
+    });
     expect(namedGoal?.title).toContain('ねぶた');
+    expect(namedGoal?.title).not.toMatch(/エリア$/);
+    expect(unknownGoal?.title).toBe('field.questDirection.regionBoss');
+    expect(find).toHaveBeenCalledTimes(2);
     const props = () => journalMapProps(map, area, game, c, data);
     expect(props().selectedGoalId).toBeNull();
     props().onSelectGoal('region-boss:2:3');

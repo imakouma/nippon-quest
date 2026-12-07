@@ -1,11 +1,37 @@
 import { describe, expect, it } from 'vitest';
-import type { BattleSummary } from '../../src/core/progression/battleResult';
+import { applyBattleResult, type BattleSummary } from '../../src/core/progression/battleResult';
 import { createNewGame } from '../../src/core/state/newGame';
 import { chooseStoryCompanion } from '../../src/core/progression/storyCompanion';
-import { defeatResultView, victoryResultView } from '../../src/scenes/battle/resultView';
+import { capturedTalismanId, defeatResultView, victoryResultView } from '../../src/scenes/battle/resultView';
 import { content } from './helpers';
 
 describe('バトル結果の表示モデル', () => {
+  it('最後に捕獲に成功した行動で使った札を選ぶ', () => {
+    expect(
+      capturedTalismanId({
+        outcome: 'recruited',
+        log: [
+          {
+            t: 'itemUsed',
+            actionId: 'turn:1:action:0',
+            itemId: 'common-musubi-dama',
+            side: 'enemy',
+            targetId: 'enemy',
+          },
+          {
+            t: 'itemUsed',
+            actionId: 'turn:2:action:0',
+            itemId: 'common-kiwami-musubi-dama',
+            side: 'enemy',
+            targetId: 'enemy',
+          },
+          { t: 'recruited', actionId: 'turn:2:action:0', monsterId: 'aomori-ringoron' },
+        ],
+      }),
+    ).toBe('common-kiwami-musubi-dama');
+    expect(capturedTalismanId({ outcome: 'recruited', log: [] })).toBeUndefined();
+  });
+
   it('同じドロップをまとめ、経験値表示と仲間化候補を作る', async () => {
     const c = await content();
     const game = chooseStoryCompanion(createNewGame({ name: 'ハル', grade: 3 }, 1_000), 'iwate-kagurabi');
@@ -44,7 +70,41 @@ describe('バトル結果の表示モデル', () => {
     expect(view.drops).toEqual([
       { name: c.items.get('common-tetsu')!.name, count: 2, icon: 'icon:common-tetsu' },
     ]);
+    game.inventory['common-tetsu'] = Number.MAX_SAFE_INTEGER;
+    expect(victoryResultView(summary, null, 'テスト', game, c, () => '').drops).toEqual([]);
+    const afterUse = { ...summary, items: { 'common-tetsu': Number.MAX_SAFE_INTEGER - 1 } };
+    expect(victoryResultView(afterUse, null, 'テスト', game, c, () => '').drops).toMatchObject([
+      { name: c.items.get('common-tetsu')!.name, count: 1 },
+    ]);
     expect(view).toMatchObject({ recruitName: 'テストモンスター', bonus: 1.2, maxCombo: 3 });
+  });
+
+  it.each([0, 1])('保存上限まで残り%dのとき、実際に加算した経験値と所持金を表示する', async (room) => {
+    const c = await content();
+    const game = createNewGame({ name: 'ハル', grade: 1 });
+    game.player.xp = game.player.gold = Number.MAX_SAFE_INTEGER - room;
+    const summary: BattleSummary = {
+      outcome: 'victory',
+      enemyRefId: 'enemy',
+      enemyLevel: 1,
+      heroHp: 40,
+      heroMp: 10,
+      heroMaxHp: 40,
+      heroMaxMp: 10,
+      xp: 12,
+      gold: 8,
+      drops: [],
+      items: {},
+      recruitAccepted: false,
+      perfectBySubject: {},
+    };
+    const { state } = applyBattleResult(game, summary, c.settings);
+    const view = victoryResultView(summary, null, 'テスト', game, c, () => '');
+    expect(view).toMatchObject({
+      xp: state.player.xp - game.player.xp,
+      gold: state.player.gold - game.player.gold,
+      levelXp: state.player.xp - c.xp.hero[view.level! - 1]!,
+    });
   });
 
   it('岩手で相棒を選ぶ前は勝利後の勧誘を表示しない', async () => {

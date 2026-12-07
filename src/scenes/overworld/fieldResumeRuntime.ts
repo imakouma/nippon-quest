@@ -107,7 +107,9 @@ export class FieldResumeRuntime {
         fieldSnapshot: captureFieldResume({
           mapKey: input.mapKey,
           facing: input.facing,
-          objects: this.objects.map((object) => object.read()),
+          objects: this.objects.map((object) =>
+            object.definition.persistState ? object.read() : object.definition,
+          ),
           previous: game.progress.fieldSnapshot,
         }),
       },

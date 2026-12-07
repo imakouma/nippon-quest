@@ -1564,3 +1564,53 @@
     opacity: 1;
   }
 }
+
+.nq-captured-talisman {
+  margin: 0 0 0.75rem;
+  text-align: center;
+}
+
+.nq-captured-talisman-art {
+  position: relative;
+  width: min(280px, 43vh, 72vw);
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+
+.nq-captured-talisman-art > img:first-child {
+  display: block;
+  width: 100%;
+}
+
+.nq-captured-talisman-monster {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: var(--nq-talisman-ring-center, 50%);
+  width: 37%;
+  height: 30%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  transform: translate(-50%, -50%);
+}
+
+.nq-captured-talisman[data-talisman='common-musubi-dama'],
+.nq-captured-talisman[data-talisman='common-kiwami-musubi-dama'] {
+  --nq-talisman-ring-center: 45%;
+}
+
+.nq-captured-talisman[data-talisman='common-kizuna-musubi-dama'] {
+  --nq-talisman-ring-center: 41%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nq-captured-talisman-monster {
+    animation: nq-talisman-seal 440ms ease-out both;
+  }
+}
+
+@keyframes nq-talisman-seal {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -58%) scale(0.68);
+  }
+}

@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { RendererContext } from '../../contracts';
 import { t } from '../../../ui/i18n';
 import { RubyLabel } from '../../../ui/RubyLabel';
 import { stripRuby } from '../../../ui/ruby';
 import { Feedback, type FeedbackKind } from '../shared/Feedback';
 import { TimerBar } from '../shared/TimerBar';
+import { QuestionHeaderPortal } from '../shared/QuestionHeaderPortal';
 import { evaluateExpression } from './expression';
 import type { ExperimentPayload } from './schema';
 
@@ -35,6 +36,7 @@ export function ExperimentView({ ctx, payload, onDone }: Props) {
   const [prediction, setPrediction] = useState<string | null>(null);
   const [values, setValues] = useState<Record<string, number>>(initialValues);
   const [runs, setRuns] = useState<number[]>([]);
+  const actionPanel = useRef<HTMLElement>(null);
   const runsRef = useRef<number[]>([]);
   const doneRef = useRef(false);
   const timers = useRef<number[]>([]);
@@ -42,6 +44,13 @@ export function ExperimentView({ ctx, payload, onDone }: Props) {
   const predictionCorrect = prediction === payload.predict.answer;
 
   useEffect(() => () => timers.current.forEach((timer) => clearTimeout(timer)), []);
+  useLayoutEffect(() => {
+    if (phase === 'operate' || phase === 'result') {
+      actionPanel.current
+        ?.querySelector<HTMLElement>('input[type="range"], .nq-exp-toggle, .nq-exp-next')
+        ?.focus();
+    }
+  }, [phase]);
   const finish = (timedOut: boolean, answeredAt = performance.now()) => {
     if (doneRef.current) return;
     doneRef.current = true;
@@ -105,14 +114,16 @@ export function ExperimentView({ ctx, payload, onDone }: Props) {
       />
       <div id="nq-question-prompt" class="nq-q-prompt">
         <RubyLabel text={payload.title} grade={ctx.grade} as="p" />
-        <button
-          type="button"
-          class="nq-btn nq-btn-speak"
-          aria-label={t('question.speak')}
-          onClick={() => ctx.speak(stripRuby(payload.title, 'kana'))}
-        >
-          🔊
-        </button>
+        <QuestionHeaderPortal slot="speech">
+          <button
+            type="button"
+            class="nq-btn nq-btn-speak"
+            aria-label={t('question.speak')}
+            onClick={() => ctx.speak(stripRuby(payload.title, 'kana'))}
+          >
+            🔊
+          </button>
+        </QuestionHeaderPortal>
       </div>
 
       {phase === 'predict' && (
@@ -146,7 +157,7 @@ export function ExperimentView({ ctx, payload, onDone }: Props) {
       )}
 
       {phase === 'operate' && (
-        <section class="nq-exp-panel" aria-labelledby="nq-exp-step">
+        <section ref={actionPanel} class="nq-exp-panel" aria-labelledby="nq-exp-step">
           <span id="nq-exp-step" class="nq-exp-step">
             2/3 {t('question.experimentOperate')}
           </span>
@@ -202,7 +213,7 @@ export function ExperimentView({ ctx, payload, onDone }: Props) {
       )}
 
       {(phase === 'result' || phase === 'done') && outcome !== undefined && (
-        <section class="nq-exp-panel" aria-labelledby="nq-exp-step">
+        <section ref={actionPanel} class="nq-exp-panel" aria-labelledby="nq-exp-step">
           <span id="nq-exp-step" class="nq-exp-step">
             3/3 {t('question.experimentResult')}
           </span>

@@ -40,9 +40,15 @@ it('候補を選び直しても支払わず、確定ボタンだけで変更す�
   });
   await act(() => choice.click());
   await act(() => choice.click());
+  const first = document.querySelector<HTMLButtonElement>('.nq-barber-choice')!;
+  await act(() => first.click());
   await act(() => {
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', bubbles: true }));
+    first.focus();
+    first.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', bubbles: true }));
   });
+  expect(document.activeElement).toBe(choice);
+  expect(choice.getAttribute('aria-current')).toBe('true');
   expect(onAct).not.toHaveBeenCalled();
   await act(() => document.querySelector<HTMLButtonElement>('.nq-barber-apply')!.click());
   expect(onAct).toHaveBeenCalledExactlyOnceWith('look:hair:1');

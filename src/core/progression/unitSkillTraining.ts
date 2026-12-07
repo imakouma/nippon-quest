@@ -18,7 +18,7 @@ export function unitTraining(
   requirements: 'cumulative' | 'next-stage' = 'cumulative',
 ) {
   const levelStages: { level: number; needs: UnitRequirement[] }[] = [];
-  const cumulative = new Set<string>();
+  const cumulative = requirements === 'cumulative' ? new Map<string, UnitRequirement>() : null;
   let level = eligible ? Math.min(savedLevel, unitSkillLevelCap(stages)) : 1;
   let nextLevel: number | null = null;
   let levelNeeds: UnitRequirement[] = [];
@@ -26,11 +26,14 @@ export function unitTraining(
   for (const [index, ids] of stages.entries()) {
     if (!ids.length) break;
     const stage = index + 2;
-    const needs = ids.map((unit) => units.get(unit)!);
+    const needs = ids.map((unit) => {
+      const need = units.get(unit)!;
+      cumulative?.set(unit, need);
+      return need;
+    });
     levelStages.push({ level: stage, needs });
-    ids.forEach((unit) => cumulative.add(unit));
     if (stage <= level || nextLevel !== null) continue;
-    const required = requirements === 'next-stage' ? needs : [...cumulative].map((unit) => units.get(unit)!);
+    const required = cumulative ? [...cumulative.values()] : needs;
     if (eligible && required.every((n) => n.total > 0 && n.left === 0)) level = stage;
     else {
       nextLevel = stage;

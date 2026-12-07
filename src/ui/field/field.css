@@ -810,6 +810,16 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.nq-party-foot .nq-town-buy {
+  justify-content: center;
+  width: min(100%, 300px);
+  min-height: 60px;
+  padding: 6px 16px;
+  font-size: 24px;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .nq-town-art img {
   width: 64px;
   height: 64px;

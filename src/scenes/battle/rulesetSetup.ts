@@ -17,6 +17,9 @@ export function resolveBattleLaunchRuleset(input: BattleRulesetLaunchInput): Bat
     isBossBattle: input.isBoss ?? false,
     canFleeBoss: input.devMode ?? false,
   });
-  if (input.encounterSource.type !== 'aomori-first-wild') return ruleset;
-  return { ...ruleset, flee: { mode: 'blocked' }, recruitment: { mode: 'disabled' } };
+  if (input.encounterSource.type === 'arena') return { ...ruleset, recruitment: { mode: 'disabled' } };
+  if (input.encounterSource.type === 'aomori-first-wild') {
+    return { ...ruleset, flee: { mode: 'blocked' }, recruitment: { mode: 'disabled' } };
+  }
+  return ruleset;
 }

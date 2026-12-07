@@ -7,7 +7,8 @@ export function skillMpLimit(skillId: string): number {
 }
 
 export function remainingSkillMp(mp: Readonly<Record<string, number>> | undefined, skillId: string): number {
-  return Math.max(0, Math.min(skillMpLimit(skillId), mp?.[skillId] ?? skillMpLimit(skillId)));
+  const limit = skillMpLimit(skillId);
+  return Math.max(0, Math.min(limit, mp?.[skillId] ?? limit));
 }
 
 export function consumeSkillMp(mp: Record<string, number>, skillId: string): boolean {

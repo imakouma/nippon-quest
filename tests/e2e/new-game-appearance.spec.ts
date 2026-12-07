@@ -4,7 +4,9 @@ test('旅立ち前に見た目を選び、物語の中で名前を決められ�
   test.setTimeout(90_000);
   await page.goto('/');
   await page.getByRole('menuitem', { name: /はじめから/ }).click();
-  await page.getByRole('button', { name: /スロット 1/ }).click();
+  const slot = page.getByRole('button', { name: /スロット 1/ });
+  await expect(slot).toBeFocused();
+  await slot.press('z');
 
   const setup = page.getByRole('dialog', { name: 'たびの じゅんび' });
   const avatar = setup.getByRole('img', { name: 'しゅじんこうの みため' });
@@ -23,10 +25,11 @@ test('旅立ち前に見た目を選び、物語の中で名前を決められ�
   ]) {
     for (const label of labels) {
       const choice = setup.getByRole('button', { name: label, exact: true });
-      await choice.click();
+      if (label === 'かみがた 2') await choice.press('z');
+      else await choice.click();
       await expect(choice).toHaveAttribute('aria-pressed', 'true');
     }
-    if (await next.isEnabled()) await next.click();
+    if (await next.isEnabled()) await next.press('z');
   }
   await back.click();
   await expect(setup.getByRole('button', { name: 'かおの かたち 2', exact: true })).toHaveAttribute(
@@ -34,7 +37,11 @@ test('旅立ち前に見た目を選び、物語の中で名前を決められ�
     'true',
   );
 
-  await start.click();
+  await expect(setup.getByRole('heading', { level: 3 })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(start).toBeFocused();
+
+  await page.keyboard.press('z');
   await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('.nq-fhud-controls')).toHaveCount(0);
   await page

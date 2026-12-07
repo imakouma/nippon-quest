@@ -36,13 +36,17 @@ const byQuestion = new Map<string, string>();
 for (const [unit, ids] of Object.entries(units)) for (const id of ids) byQuestion.set(id, unit);
 const perfectPrefix = (subject: Subject) =>
   subject === 'sansu' ? 'addition-perfect:' : subject + '-perfect:';
-export function perfectQuestionIds(game: GameState, subject: Subject): Set<string> {
+/** 回答済みIDも必要な場合は、同じ履歴走査で 渡された Set に追加する。 */
+export function perfectQuestionIds(game: GameState, subject: Subject, answered?: Set<string>): Set<string> {
   const perfect = new Set<string>();
   const prefix = perfectPrefix(subject);
   for (const [key, value] of Object.entries(game.progress.counters))
     if (value && key.startsWith(prefix)) perfect.add(key.slice(prefix.length));
-  for (const a of game.learning.attempts)
-    if (a.score === 1 && byQuestion.get(a.questionId)?.startsWith(subject + '.')) perfect.add(a.questionId);
+  for (const attempt of game.learning.attempts) {
+    const id = attempt.questionId;
+    answered?.add(id);
+    if (attempt.score === 1 && byQuestion.get(id)?.startsWith(subject + '.')) perfect.add(id);
+  }
   return perfect;
 }
 export function unitProgress(game: GameState, subject: Subject): Map<string, UnitRequirement> {

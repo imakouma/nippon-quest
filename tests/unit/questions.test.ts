@@ -1,8 +1,13 @@
 import { masteryRecordSchema } from '../../src/core/state/schema';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { QuestionBank } from '../../src/questions/engine/bank';
 import { MasteryStore } from '../../src/questions/engine/mastery';
-import { filterCandidates, pickQuestion, type BattleQuestionStatus } from '../../src/questions/engine/pick';
+import {
+  filterCandidates,
+  hasCandidate,
+  pickQuestion,
+  type BattleQuestionStatus,
+} from '../../src/questions/engine/pick';
 import { allRenderers, getRenderer, requireRenderer } from '../../src/questions/renderers/registry';
 import { scoreBand } from '../../src/questions/contracts';
 import { createRng } from '../../src/core/rng';
@@ -42,6 +47,39 @@ function bankOf(items: QuestionBase[]): QuestionBank {
 
 const rng = () => createRng('pick-seed');
 const baseQuery: QuestionQuery = { subject: 'sansu', gradeRange: [1, 2] };
+
+it('出題可否は必須条件を維持し、最初の候補で走査を打ち切る', () => {
+  let visited = 0;
+  const bank = bankOf(
+    ['first', 'second', 'third'].map((id) => {
+      const question = q(id);
+      Object.defineProperty(question, 'grade', {
+        get: () => {
+          visited++;
+          return 1;
+        },
+      });
+      return question;
+    }),
+  );
+  expect(hasCandidate(bank, { ...baseQuery, tags: ['fallback-tag'] })).toBe(true);
+  expect(visited).toBe(1);
+  visited = 0;
+  expect(filterCandidates(bank, baseQuery)).toHaveLength(3);
+  expect(visited).toBe(3);
+
+  for (const condition of [
+    { tags: ['absent-tag'] },
+    { tags: ['assigned:missing-skill'] },
+    { excludeIds: ['first', 'second', 'third'] },
+    { units: ['missing-unit'] },
+    { type: 'text-input' as const },
+    { gradeRange: [2, 2] as [2, 2] },
+  ]) {
+    const query = { ...baseQuery, ...condition };
+    expect(hasCandidate(bank, query)).toBe(filterCandidates(bank, query).length > 0);
+  }
+});
 
 describe('registry', () => {
   it('choice が登録されている', () => {
@@ -333,6 +371,23 @@ describe('pick（出題選択・GDD §5.4）', () => {
         battleQuestionStatus: (id) => (id === playable ? 'perfect' : 'unanswered'),
       })?.id,
     ).toBe(playable);
+  });
+
+  it('弱点判定で単元の習熟度を一度ずつ確認し、候補の順は維持する', () => {
+    const bank = bankOf([
+      q('first', { unit: 'less-weak' }),
+      q('second', { unit: 'weakest' }),
+      q('third', { unit: 'less-weak' }),
+      q('fourth', { unit: 'strong' }),
+    ]);
+    const mastery = new MasteryStore();
+    mastery.record('less-weak', { score: 0.6 }, 1);
+    mastery.record('strong', { score: 1 }, 1);
+    const get = vi.spyOn(mastery, 'get');
+    const next = vi.fn(() => 0);
+    expect(pickQuestion(bank, baseQuery, mastery, { next })?.id).toBe('first');
+    expect(get.mock.calls).toEqual([['less-weak'], ['weakest'], ['strong']]);
+    expect(next).toHaveBeenCalledTimes(2);
   });
 
   it('弱い単元がだいたい 7割で選ばれる', () => {

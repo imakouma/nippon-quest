@@ -8,7 +8,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { content } from './helpers';
 import { createNewGame } from '../../src/core/state/newGame';
 import { chooseStoryCompanion } from '../../src/core/progression/storyCompanion';
@@ -63,6 +63,32 @@ describe('GameState → Party', () => {
     expect(party.monsters.map((m) => m.refId)).toEqual(['iwate-kagurabi']);
     // 入門装備は所持していても、バトルへ持ち込む消耗品ではない。
     expect(party.items).toEqual({});
+  });
+
+  it('大量の所有データから控えを編成順に読み、同じUIDは最初の記録を使う', async () => {
+    const c = await content();
+    const gs = newGame();
+    const base = gs.party.owned[0]!;
+    gs.party.team = [];
+    gs.party.bagPlacements = {};
+    gs.party.reserve = Array.from({ length: 7 }, (_, index) => `active-${index}`).reverse();
+    gs.party.activeUid = 'active-3';
+    gs.party.owned = [
+      ...Array.from({ length: 250 }, (_, index) => ({ ...base, uid: `stored-${index}` })),
+      ...[...gs.party.reserve]
+        .reverse()
+        .map((uid) => ({ ...base, uid, nickname: uid, skillMp: { skill: 2 } })),
+      { ...base, uid: 'active-3', nickname: 'duplicate' },
+    ];
+    const repeatedSearch = vi.spyOn(gs.party.owned, 'find');
+    const party = partyFromGameState(gs, c);
+    expect(repeatedSearch).not.toHaveBeenCalled();
+    expect(party.monsters.map(({ id }) => id)).toEqual(gs.party.reserve);
+    expect(party.monsters[party.activeMonsterIndex]).toMatchObject({
+      id: 'active-3',
+      name: 'active-3',
+      skillMp: { skill: 2 },
+    });
   });
 
   it('HP 0 のセーブでも 1 で始まる（いきなり負けない）', async () => {
@@ -137,6 +163,15 @@ describe('Battle launch ruleset', () => {
     expect(resolveBattleLaunchRuleset({ ...base, encounterSource: { type: 'script' } }).id).toBe('event');
   });
 
+  it('闘技場ではライバルのモンスターを仲間にできない', () => {
+    const wild = resolveBattleLaunchRuleset({ encounterSource: { type: 'random' } });
+    const arena = resolveBattleLaunchRuleset({
+      encounterSource: { type: 'arena', opponentId: 'rival-kenta' },
+    });
+    expect(wild.recruitment.mode).toBe('standard');
+    expect(arena).toEqual({ ...wild, recruitment: { mode: 'disabled' } });
+  });
+
   it('明示 tutorial kind を source より優先する', () => {
     expect(
       resolveBattleLaunchRuleset({
@@ -156,19 +191,27 @@ describe('Battle question ruleset', () => {
     { subject: 'rika' as const, gradeRange: [2, 2] as [2, 2], tags: ['tutorial:second'] },
   ];
 
-  it('skill-driven は従来 query、scripted は明示 query を順に使う', () => {
-    expect(selectBattleQuestionQuery(NORMAL_BATTLE_RULESET.questions, skillDriven, scripted, 1)).toBe(
-      skillDriven,
-    );
-    expect(selectBattleQuestionQuery(TUTORIAL_BATTLE_RULESET.questions, skillDriven, scripted, 1)).toBe(
+  it('通常戦だけ技の問い合わせを作り、台本戦は指定順で巡回する', () => {
+    const skillQuery = vi.fn(() => skillDriven);
+    expect(selectBattleQuestionQuery(TUTORIAL_BATTLE_RULESET.questions, skillQuery, scripted, 1)).toBe(
       scripted[1],
     );
+    expect(selectBattleQuestionQuery(TUTORIAL_BATTLE_RULESET.questions, skillQuery, scripted, 2)).toBe(
+      scripted[0],
+    );
+    expect(skillQuery).not.toHaveBeenCalled();
+    expect(selectBattleQuestionQuery(NORMAL_BATTLE_RULESET.questions, skillQuery, scripted, 1)).toBe(
+      skillDriven,
+    );
+    expect(skillQuery).toHaveBeenCalledTimes(1);
   });
 
   it('scripted query が無い状態を skill-driven へ黙って fallback しない', () => {
-    expect(() => selectBattleQuestionQuery(TUTORIAL_BATTLE_RULESET.questions, skillDriven, [], 0)).toThrow(
+    const skillQuery = vi.fn(() => skillDriven);
+    expect(() => selectBattleQuestionQuery(TUTORIAL_BATTLE_RULESET.questions, skillQuery, [], 0)).toThrow(
       /scripted question/i,
     );
+    expect(skillQuery).not.toHaveBeenCalled();
   });
 });
 
@@ -321,6 +364,12 @@ const ctx: NarrateCtx = {
 const ACTION = { actionId: 'turn:1:action:0' as const };
 
 describe('メッセージ（narrate）', () => {
+  it('どうぐを使った文ではオトモを使用先として表示する', () => {
+    expect(narrate({ t: 'itemUsed', ...ACTION, itemId: 'aomori-ringo', targetId: 'pal' }, ctx)).toEqual([
+      'ネブタンに りんごを つかった！',
+    ]);
+  });
+
   it('どうぐ → かいふく の順に並べ替える', () => {
     const ev: BattleEvent[] = [
       { t: 'heal', ...ACTION, side: 'ally', targetId: 'hero', amount: 30 },
@@ -390,7 +439,7 @@ describe('メッセージ（narrate）', () => {
       'さんすうゲージが たりない！ あと 30 ためよう',
     ]);
     expect(narrate({ t: 'turnStart', turn: 2 }, ctx)).toEqual([]);
-    expect(narrate({ t: 'swap', ...ACTION, from: 'pal', to: 'pal2', auto: true }, ctx)).toEqual([
+    expect(narrate({ t: 'swap', ...ACTION, from: 'pal', to: 'pal2', toHp: 10, auto: true }, ctx)).toEqual([
       'pal2が まえに でた！',
     ]);
   });
@@ -466,13 +515,13 @@ describe('メッセージ（narrate）', () => {
       { t: 'itemUsed', ...ACTION, itemId: 'aomori-ringo', targetId: 'pal' },
       { t: 'itemUsed', ...ACTION, itemId: 'common-musubi-dama', targetId: 'enemy', side: 'enemy' },
       { t: 'recruitGift', ...ACTION, itemId: 'aomori-ringo', targetId: 'enemy' },
-      { t: 'swap', ...ACTION, from: 'pal', to: 'hero' },
+      { t: 'swap', ...ACTION, from: 'pal', to: 'hero', toHp: 10 },
       { t: 'recruitAttempt', ...ACTION, targetId: 'enemy', success: false, chance: 0.1 },
       { t: 'recruited', ...ACTION, monsterId: 'x' },
       { t: 'fleeAttempt', ...ACTION, success: false, chance: 0.3 },
       { t: 'fled', ...ACTION },
       { t: 'ko', ...ACTION, side: 'ally', targetId: 'pal' },
-      { t: 'bossPhase', ...ACTION, phaseIndex: 1, line: 'がおー' },
+      { t: 'bossPhase', ...ACTION, phaseIndex: 1, element: 'none', line: 'がおー' },
       { t: 'victory', ...ACTION, xp: 1, gold: 1, drops: [], recruitOffer: false, bonus: 1, maxCombo: 0 },
       { t: 'defeat', ...ACTION },
     ];
