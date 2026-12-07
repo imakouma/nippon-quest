@@ -497,6 +497,7 @@ export function worldMapRegionViews(input: {
 }): MapRegionInfo[] {
   const { data, content, game, visited, kana } = input;
   if (!data || !content) return [];
+  const foundMotifs = new Set(game?.dex.motifs);
   const islands = new Map(content.world.islands.map((island) => [island.id, island]));
   const boss = (area: Area | undefined): MapAreaInfo['boss'] => {
     if (!area?.midBoss) return 'none';
@@ -530,9 +531,7 @@ export function worldMapRegionViews(input: {
             const motif = area?.motifs.find((candidate) => candidate.id === id);
             if (!motif) return [];
             const box = isSpecialtyMotif(motif) && !area?.events.some((event) => event.motifId === id);
-            return [
-              { name: game?.dex.motifs.includes(motifStamp(entry.id, id)) ? kana(motif.name) : null, box },
-            ];
+            return [{ name: foundMotifs.has(motifStamp(entry.id, id)) ? kana(motif.name) : null, box }];
           });
           return {
             id: entry.id,
