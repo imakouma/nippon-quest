@@ -189,8 +189,11 @@ export function JapanMapOverview({
         state.pick((state.selected - 1 + state.count) % state.count);
       else if (event.key === 'ArrowRight' || event.key === 'ArrowDown')
         state.pick((state.selected + 1) % state.count);
-      else if (['Enter', ' ', 'z', 'Z'].includes(event.key)) state.openDefault();
-      else if (['Escape', 'x', 'X'].includes(event.key)) state.onClose();
+      else if (['Enter', ' ', 'z', 'Z'].includes(event.key)) {
+        if (inControl instanceof HTMLButtonElement && dialogRef.current?.contains(inControl))
+          inControl.click();
+        else state.openDefault();
+      } else if (['Escape', 'x', 'X'].includes(event.key)) state.onClose();
       else return;
       event.preventDefault();
     };

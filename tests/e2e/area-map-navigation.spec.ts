@@ -230,7 +230,8 @@ test('歩行中も県名付きミニマップが残り、県マップを拡大�
   await page.screenshot({ path: testInfo.outputPath('locked-island-boss-hidden.png'), fullPage: true });
 
   await page.keyboard.press('ArrowLeft');
-  await page.getByRole('button', { name: /この ちほうを くわしく みる/ }).click();
+  await expect(selectedJapanRegion).toBeFocused();
+  await page.keyboard.press('z');
   const returnToJapan = page.locator('.nq-wmap-national-back');
   await expect(returnToJapan).toBeFocused();
   const regionalMarker = page.locator('.nq-wmap-view .nq-wmap-hero');
@@ -254,10 +255,10 @@ test('歩行中も県名付きミニマップが残り、県マップを拡大�
   await page.getByRole('button', { name: 'つぎの ちほう' }).click();
   await page.getByRole('button', { name: /ぜんこく/ }).click();
   await expect(page.locator('.nq-japan-region-list [aria-pressed="true"]')).toContainText('北海道');
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: /とじる/ })
-    .click();
+  await expect(selectedJapanRegion).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByRole('dialog').getByRole('button', { name: /とじる/ })).toBeFocused();
+  await page.keyboard.press('z');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(miniMap).toBeFocused();
   await page.evaluate(() => {
