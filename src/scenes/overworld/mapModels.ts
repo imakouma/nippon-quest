@@ -498,6 +498,7 @@ export function worldMapRegionViews(input: {
   const { data, content, game, visited, kana } = input;
   if (!data || !content) return [];
   const foundMotifs = new Set(game?.dex.motifs);
+  const areaSigns = new Set(game?.progress.areaSigns);
   const islands = new Map(content.world.islands.map((island) => [island.id, island]));
   const boss = (area: Area | undefined): MapAreaInfo['boss'] => {
     if (!area?.midBoss) return 'none';
@@ -508,7 +509,7 @@ export function worldMapRegionViews(input: {
     .sort((a, b) => islands.get(a.id)!.order - islands.get(b.id)!.order)
     .map((region) => {
       const island = islands.get(region.id)!;
-      const foundSigns = island.areas.filter((id) => game?.progress.areaSigns.includes(id)).length;
+      const foundSigns = island.areas.filter((id) => areaSigns.has(id)).length;
       const cleared = game?.progress.islandsCleared.includes(island.id) ?? false;
       const ready = !!game && canChallengeIslandBoss(content.world, island.id, game.progress);
       return {
