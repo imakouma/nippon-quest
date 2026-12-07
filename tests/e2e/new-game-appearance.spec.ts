@@ -34,6 +34,10 @@ test('旅立ち前に見た目を選び、物語の中で名前を決められ�
     'true',
   );
 
+  await expect(setup.getByRole('heading', { level: 3 })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(start).toBeFocused();
+
   await start.click();
   await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('.nq-fhud-controls')).toHaveCount(0);
