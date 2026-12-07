@@ -688,12 +688,33 @@ test('スマホのフィールドでメニューをタップして開ける', as
   await expect(dialog).toBeHidden();
   await menu.tap();
   const save = dialog.getByRole('button', { name: 'セーブ', exact: true });
-  await save.focus();
-  await expect(save).toBeFocused();
+  await expect(async () => {
+    await save.focus();
+    await expect(save).toBeFocused({ timeout: 1_000 });
+  }).toPass({ timeout: 5_000 });
   await page.keyboard.press('z');
   await expect(page.getByText(/セーブしたよ/)).toBeVisible();
   const stay = page.getByRole('menuitem', { name: 'いいえ', exact: true });
   if (!(await stay.isVisible())) await page.locator('.nq-dlg-text').tap();
+  await page.evaluate(() => {
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: {
+        cancel() {},
+        speak(utterance: SpeechSynthesisUtterance) {
+          document.body.dataset.dialogueSpeech = utterance.text;
+        },
+      },
+    });
+  });
+  const speak = page.locator('.nq-dlg-speak');
+  await expect(async () => {
+    await speak.focus();
+    await expect(speak).toBeFocused({ timeout: 1_000 });
+  }).toPass({ timeout: 5_000 });
+  await page.keyboard.press('z');
+  await expect(page.locator('body')).toHaveAttribute('data-dialogue-speech', /セーブ/);
+  await expect(stay).toBeVisible();
   await stay.tap();
   await menu.tap();
   await expect(dialog).toBeVisible();
