@@ -134,7 +134,7 @@ describe('フィールドメニューの表示モデル', () => {
     const material = [...c.items.values()].find((item) => item.kind === 'material')!.id;
     const items = new Map(c.items);
     const get = vi.spyOn(items, 'get');
-    state.inventory = { [apple]: 2, [material]: 1 };
+    state.inventory = { [apple]: 2, 'common-musubi-dama': 0, 'aomori-ringo-no-yoroi': 0, [material]: 1 };
     state.party.bagItems = [apple];
     const max = { hp: state.player.hp, mp: state.player.mp };
     const rows = () => usableStoredBagThings(state, { ...c, items }, max);
