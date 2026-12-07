@@ -49,12 +49,18 @@ export async function aomoriPlaza(field: PlazaField): Promise<void> {
       ].map((line) => ({ ...line, illustration: aomoriPlazaReunionArt })),
     );
     await field.chooseCompanion();
-    const chosen = field.gs() ?? game;
+  }
+  const chosen = field.gs() ?? game;
+  if (!chosen.progress.counters['story.aomori.riku']) {
     const heroPartner = storyCompanionId(chosen);
     const rikuPartner = aomoriRival(chosen);
     const shioriPartner = STORY_COMPANION_IDS.find((id) => id !== heroPartner && id !== rikuPartner);
     if (!heroPartner || !rikuPartner || !shioriPartner) return;
     await field.talk([
+      {
+        text: t('field.aomoriRoute.joined', { name: field.companionName(heroPartner) }),
+        illustration: aomoriPlazaPartnerArt(heroPartner),
+      },
       {
         text: t('field.aomoriRoute.otherChoices', {
           shiori: field.companionName(shioriPartner),

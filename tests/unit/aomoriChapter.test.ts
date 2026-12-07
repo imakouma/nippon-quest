@@ -148,6 +148,33 @@ describe('青森編の進行', () => {
     expect(game.progress.eventsDone.filter((flag) => flag === STORY_COMPANION_EVENT)).toHaveLength(1);
   });
 
+  it('選択直後のセーブから広場へ戻ると相棒の確認と初戦の会話を再開する', async () => {
+    const game = chooseStoryCompanion(completeAomoriIzumiko(start()), 'iwate-kagurabi');
+    const field = {
+      gs: () => game,
+      setGame: vi.fn(),
+      talk: vi.fn<(lines: DialogueLine[]) => Promise<void>>().mockResolvedValue(undefined),
+      choose: vi.fn(async () => 0),
+      chooseCompanion: vi.fn(async () => {}),
+      refresh: vi.fn(),
+      startRival: vi.fn(),
+      companionName: () => 'カグラビ',
+      nickname: vi.fn(async () => ''),
+    };
+
+    await aomoriPlaza(field);
+
+    expect(field.chooseCompanion).not.toHaveBeenCalled();
+    expect(field.choose).not.toHaveBeenCalled();
+    expect(field.talk).toHaveBeenCalledWith([
+      expect.objectContaining({ illustration: aomoriPlazaPartnerArt('iwate-kagurabi') }),
+      expect.objectContaining({ illustration: aomoriPlazaPartnerArt('iwate-kagurabi') }),
+      expect.objectContaining({ illustration: aomoriPlazaChallengeArt('iwate-kagurabi') }),
+    ]);
+    expect(field.startRival).toHaveBeenCalledWith(expect.objectContaining({ enemyId: aomoriRival(game) }));
+    expect(game.party.owned).toHaveLength(1);
+  });
+
   it.each(STORY_COMPANION_IDS)('%s で各地域の看板を解き、見送り後に県をクリアする', async (partner) => {
     let game = setAomoriRikuResult(chooseStoryCompanion(completeAomoriIzumiko(start()), partner), true);
     const field = {
