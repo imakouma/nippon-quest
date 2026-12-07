@@ -217,6 +217,8 @@ export interface QuestionQuery {
 
 `playground.html` は通常のゲーム用 `pnpm build` には含めず、`VITE_NQ_DEV_TOOLS=1` のレビュー用ビルド（`pnpm dev` / `pnpm nrd` / GitHub Pages 配信）だけがこの入力を生成する。GitHub Pages では問題確認用の静的ページとして公開し、保存 API は提供しない。ゲーム内ではローカル URL かつ開発者モード ON のときだけ、メニューに「問題一覧」「問題編集」を表示し、どちらも同じ統合済み問題レビューを開く。公開ホストでは `?dev` を付けても開発者モードを開放しない。
 
+開発者モードでは、Tiled に配置された地方ボスを討伐状態にかかわらずフィールドと県地図に表示する。フィールドでは表示専用とし、通行や戦闘の判定には登録しない。
+
 ---
 
 ## 4. コンテンツデータの型（要点。全文は `04_CONTENT_TEMPLATES.md`）

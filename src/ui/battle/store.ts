@@ -202,6 +202,7 @@ export interface ResultView {
   recruitName?: string;
   recruitArt?: string;
   recruitPhase?: boolean;
+  capturedTalisman?: { id: string; name: string; icon: string; monsterName: string; monsterArt: string };
   goldLost: number;
   /** れんぞく せいかいの ボーナス（けいけんち・おかねの 倍率）と いちばん 長かった コンボ */
   bonus: number;

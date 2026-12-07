@@ -70,7 +70,7 @@ import {
 } from './battle/hudViews';
 import type { BattleEndEvent, BattleEndPayload, BattleLaunchData } from './battle/contracts';
 export type { BattleEndEvent, BattleEndPayload, BattleLaunchData, BattleSceneData } from './battle/contracts';
-import { battleSummary, defeatResultView, victoryResultView } from './battle/resultView';
+import { battleSummary, capturedTalismanId, defeatResultView, victoryResultView } from './battle/resultView';
 import {
   questionQueryForSkill,
   recruitQuestionQuery,
@@ -1694,6 +1694,28 @@ export class BattleScene extends Phaser.Scene {
     if (!decision.result) throw new Error('戦闘結果を確定できませんでした');
     this.gs = decision.state;
     this.resumeSnapshot = decision.state.battle.active;
+    const talismanId = capturedTalismanId(s);
+    const talisman = talismanId ? this.content.items.get(talismanId) : undefined;
+    if (decision.settlement && talisman) {
+      this.hud.set({
+        menu: 'none',
+        message: null,
+        cursor: 0,
+        result: {
+          ...defeatResultView(0),
+          kind: 'recruited',
+          capturedTalisman: {
+            id: talisman.id,
+            name: talisman.name,
+            icon: itemIconUrl(talisman),
+            monsterName: s.enemy.name,
+            monsterArt: monsterMenuArtUrl(this.enemyDef),
+          },
+        },
+      });
+      await this.waitFor((intent) => intent.t === 'resultClose');
+      this.hud.set({ result: null });
+    }
     if (decision.settlement && dexPage && decision.state.dex.monsters.includes(summary.enemyRefId)) {
       playSfx('discover');
       await this.hudFlow.showDex(s.enemy.name, t('battle.dexRegistered'), dexPage);

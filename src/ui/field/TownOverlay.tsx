@@ -44,7 +44,8 @@ export interface TownOverlayProps {
   empty: string;
   message: string | null;
   focusKey?: string;
-  keys: string;
+  keys?: string;
+  purchase?: boolean;
   onAct: (key: string) => void;
   onClose: () => void;
 }
@@ -59,6 +60,7 @@ export function TownOverlay({
   message,
   focusKey,
   keys,
+  purchase,
   onAct,
   onClose,
 }: TownOverlayProps) {
@@ -220,7 +222,7 @@ export function TownOverlay({
           </div>
           <footer class="nq-barber-foot">
             {message && <RubyLabel text={message} class="nq-party-msg" />}
-            <RubyLabel class="nq-wmap-keys" text={keys} />
+            {keys && <RubyLabel class="nq-wmap-keys" text={keys} />}
             {row?.action && (
               <button
                 type="button"
@@ -299,7 +301,9 @@ export function TownOverlay({
                 )}
                 <div class="nq-party-who">
                   <RubyLabel text={row.name} class="nq-party-name" />
-                  {(row.sub ?? row.right) && <span class="nq-party-sub">{row.sub ?? row.right}</span>}
+                  {!purchase && (row.sub ?? row.right) && (
+                    <span class="nq-party-sub">{row.sub ?? row.right}</span>
+                  )}
                 </div>
               </div>
               <ul class="nq-town-lines">
@@ -316,7 +320,7 @@ export function TownOverlay({
             <div class="nq-wmap-foot nq-party-foot">
               <button
                 type="button"
-                class={`nq-opt nq-wmap-go ${row.action.ok ? 'nq-party-evolve-ok' : ''}`}
+                class={`nq-opt nq-wmap-go ${purchase ? 'nq-town-buy' : ''} ${row.action.ok ? 'nq-party-evolve-ok' : ''}`}
                 disabled={!row.action.ok}
                 onClick={act}
               >
@@ -325,7 +329,7 @@ export function TownOverlay({
               </button>
             </div>
           )}
-          <RubyLabel class="nq-wmap-keys" text={keys} />
+          {keys && <RubyLabel class="nq-wmap-keys" text={keys} />}
         </div>
       </div>
     </div>
