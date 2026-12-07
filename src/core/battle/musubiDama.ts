@@ -38,7 +38,7 @@ export function canUseMusubiDama(input: { isBoss: boolean; hp: number; recruitRa
 
 export function musubiDamaMultiplier(itemId: string, enemySubject?: Monster['subjectAffinity']): number {
   if (enemySubject && knowledgeTalismanSubject(itemId) === enemySubject) return 1.5;
-  return itemId === KIWAMI_MUSUBI_DAMA_ID ? 2 : itemId === KIZUNA_MUSUBI_DAMA_ID ? 1.5 : 1;
+  return itemId === KIWAMI_MUSUBI_DAMA_ID ? 2.5 : itemId === KIZUNA_MUSUBI_DAMA_ID ? 1.5 : 1;
 }
 
 /** 通常のマナビモノに札を使うときの基礎捕獲率。 */
