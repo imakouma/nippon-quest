@@ -70,6 +70,19 @@ it('えらんだ ぬしの位置へ案内し、場所のない依頼は方向を
     target: [3, 2],
   });
   expect(resolveQuestGuidance(dungeonTracking)).toMatchObject({ target: [0, 2] });
+  const exits = new Map([
+    [20, { map: area.mapKeys!.dungeon! }],
+    [0, { map: area.mapKeys!.dungeon! }],
+    [30, { map: area.mapKeys!.dungeon! }],
+  ]);
+  const entries = exits[Symbol.iterator]();
+  const readEntry = vi.spyOn(entries, 'next');
+  vi.spyOn(exits, Symbol.iterator).mockReturnValueOnce(entries);
+  expect(
+    resolveQuestGuidance({ ...dungeonTracking, transitions: exits, locked: (tile) => tile === 20 }),
+  ).toMatchObject({ target: [0, 0] });
+  expect(readEntry).toHaveBeenCalledTimes(2);
+
   const multipleBosses = new Map([
     [23, { regionId: 'nebuta', boss: { tile: 23 } }],
     [20, { regionId: 'nebuta', boss: { tile: 20 } }],
