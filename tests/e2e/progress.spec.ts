@@ -104,7 +104,7 @@ test('新規ゲームから学習ロードマップを直接開き、セーブ�
   await expect(dexRegions).toHaveText(/東北|とうほく/);
   await page.getByRole('button', { name: /もどる/ }).click();
   await menuHome.getByRole('button', { name: 'おたから', exact: true }).click();
-  await expect(page.locator('.nq-treasure-dex')).toBeVisible();
+  await expect(page.locator('.nq-treasure-page .nq-treasure-dex')).toBeVisible();
   await expect(page.getByRole('button', { name: /もどる/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /とじる/ })).toHaveCount(0);
   await page.getByRole('button', { name: /もどる/ }).click();
