@@ -39,6 +39,24 @@ export function RoadmapEntryTitle() {
 export function RoadmapEntry({ nodes, available, onOpen, onContinue }: Props) {
   const [selected, setSelected] = useState<Record<string, number>>({});
   const pendingCoverFocus = useRef<{ subject: string; grade: number } | null>(null);
+  const progressBySubject = useMemo(() => {
+    const subjects = new Map<string, Map<number, { total: number; done: number; unlocked: boolean }>>();
+    for (const node of nodes) {
+      if (node.courseKind === 'supplementary') continue;
+      const { subject, grade } = node;
+      let grades = subjects.get(subject);
+      if (!grades) {
+        grades = new Map();
+        subjects.set(subject, grades);
+      }
+      const progress = grades.get(grade) ?? { total: 0, done: 0, unlocked: false };
+      progress.total++;
+      if (isCompletedRoadmapProgress(node)) progress.done++;
+      if (node.state !== 'locked') progress.unlocked = true;
+      grades.set(grade, progress);
+    }
+    return subjects;
+  }, [nodes]);
   const recent = useMemo(() => {
     let latest: RoadmapNode | undefined;
     let latestTime = -Infinity;
@@ -62,21 +80,15 @@ export function RoadmapEntry({ nodes, available, onOpen, onContinue }: Props) {
     <section class="nq-learning-entry" aria-label={displayText(t('field.learningEntryTitle'))}>
       <div class="nq-learning-books">
         {SUBJECTS.map(([subject, color, illustratedGrade, cover]) => {
-          const items = nodes.filter(
-            (node) => node.subject === subject && node.courseKind !== 'supplementary',
-          );
-          const grades = [...new Set(items.map((node) => node.grade))].sort((a, b) => a - b);
+          const progress = progressBySubject.get(subject);
+          const grades = [...(progress?.keys() ?? [])].sort((a, b) => a - b);
           const open = available.has(subject);
-          const unlocked = grades.filter(
-            (grade) => open && items.some((node) => node.grade === grade && node.state !== 'locked'),
-          );
+          const unlocked = open ? grades.filter((grade) => progress?.get(grade)?.unlocked) : [];
           const books = unlocked.length ? unlocked : grades.slice(0, 1);
           const selection = selected[subject];
           const grade =
             selection !== undefined && books.includes(selection) ? selection : (books.at(-1) ?? 1);
-          const units = items.filter((node) => node.grade === grade);
-          const done = units.filter(isCompletedRoadmapProgress).length;
-          const total = units.length;
+          const { done = 0, total = 0 } = progress?.get(grade) ?? {};
           const enabled = open && total > 0;
           const title = t(`field.roadmapSubjectLong.${subject}`);
           const spine = stripRuby(title);
