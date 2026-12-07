@@ -472,6 +472,9 @@ export class OverworldScene extends Phaser.Scene {
 
     const objects = this.map.getObjectLayer('objects');
     this.setupObjects(objects);
+    presentedMap[3](this.blocked, this.signs, async (lines) => {
+      await this.fieldFlow.run('landmark', () => this.talk(lines));
+    });
     this.fieldResume.restorePhaser({
       mapKey: this.mapKey,
       map: this.map,

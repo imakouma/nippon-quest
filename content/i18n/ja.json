@@ -2462,6 +2462,7 @@
     },
     "menu": "メニュー",
     "contextTalk": "話[はな]す",
+    "landmarkInspectionArea": "この場所[ばしょ]は {area} エリアに あるよ。",
     "contextInspect": "調[しら]べる",
     "contextOpen": "開[あ]ける",
     "moveStick": "いどうスティック",
