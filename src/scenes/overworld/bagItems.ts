@@ -247,8 +247,9 @@ export function storedBagThings(
   const setLines = equipmentSetLines(gs, content);
   const rank = (item: Item) => (EQUIP_SLOTS as readonly string[]).indexOf(item.kind);
   const rows = Object.entries(gs.inventory).flatMap(([id, count]): { item: Item; count: number }[] => {
+    if (!(count > 0)) return [];
     const item = content.items.get(id);
-    return item && count > 0 ? [{ item, count }] : [];
+    return item ? [{ item, count }] : [];
   });
   const tools = rows.flatMap(({ item, count }): BagThing[] => {
     if (isEquip(item)) return [];
