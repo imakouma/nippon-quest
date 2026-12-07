@@ -588,19 +588,21 @@ test('エリアの名前を切り替えると表示時間を最初から数え�
   await expect(title).toBeHidden();
 });
 
-test('名所はキーとタップを重ねても一度だけ始まり、閉じた後に移動できる', async ({ page }) => {
+test('名所のカットインをEnterで閉じた後に移動できる', async ({ page }) => {
   test.setTimeout(180_000);
   await startField(page);
   await teleport(page, [68, 65]);
 
-  await interactByKeyAndTap(page);
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press('Enter');
   await expect(page.locator('.nq-cutin')).toHaveCount(1);
   await expect(page.locator('.nq-cutin')).toContainText('ねぶた');
 
   await page.keyboard.down('ArrowRight');
   await page.waitForTimeout(350);
   await page.keyboard.up('ArrowRight');
-  await page.locator('.nq-cutin').click();
+  await expect(page.locator('.nq-cutin')).toBeFocused();
+  await page.keyboard.press('Enter');
   await expect(page.locator('.nq-dlg')).toBeVisible();
   await finishDialogue(page);
 

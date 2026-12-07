@@ -197,17 +197,23 @@ export interface LandmarkCutinProps {
 
 /** 名所・特産品・宝箱の中身を見つけたときのカットイン（タップで早送り） */
 export function LandmarkCutin({ title, name, kind, kindLabel, image, icon, onDone }: LandmarkCutinProps) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const [imgOk, setImgOk] = useState(!!image);
   const done = useOnce(onDone);
   const announcement = [title, name, kindLabel].map(displayText).join(' ');
   useEffect(() => {
+    buttonRef.current?.focus({ preventScroll: true });
     const id = setTimeout(done, 2200);
     return () => clearTimeout(id);
   }, []);
   return (
     <button
+      ref={buttonRef}
       type="button"
       class="nq-cutin"
+      onKeyDown={(event) => {
+        if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault();
+      }}
       aria-label={`${announcement} ${t('ui.dismissCutin')}`}
       aria-live="polite"
       aria-atomic="true"
