@@ -11,6 +11,12 @@ import sansuCover from './roadmap-sansu-cover.webp';
 import seikatsuCover from './roadmap-seikatsu-cover.webp';
 import shakaiCover from './roadmap-shakai-cover.webp';
 
+const gradeCovers = import.meta.glob<string>('./roadmap-covers/*.webp', {
+  eager: true,
+  import: 'default',
+  query: '?url',
+});
+
 const SUBJECTS = [
   ['kokugo', '#e76b64', 1, kokugoGradeOneCover],
   ['sansu', '#72ace7', 1, sansuCover],
@@ -60,7 +66,7 @@ export function RoadmapEntry({ nodes, available, onOpen }: Props) {
   return (
     <section class="nq-learning-entry" aria-label={displayText(t('field.learningEntryTitle'))}>
       <div class="nq-learning-books">
-        {SUBJECTS.map(([subject, color, illustratedGrade, cover]) => {
+        {SUBJECTS.map(([subject, color, firstGrade, firstCover]) => {
           const progress = progressBySubject.get(subject);
           const grades = [...(progress?.keys() ?? [])].sort((a, b) => a - b);
           const open = available.has(subject);
@@ -69,6 +75,8 @@ export function RoadmapEntry({ nodes, available, onOpen }: Props) {
           const selection = selected[subject];
           const grade =
             selection !== undefined && books.includes(selection) ? selection : (books.at(-1) ?? 1);
+          const cover =
+            grade === firstGrade ? firstCover : gradeCovers[`./roadmap-covers/${subject}-${grade}.webp`];
           const { done = 0, total = 0 } = progress?.get(grade) ?? {};
           const enabled = open && total > 0;
           const title = t(`field.roadmapSubjectLong.${subject}`);
@@ -119,7 +127,7 @@ export function RoadmapEntry({ nodes, available, onOpen }: Props) {
                   <span>{spine}</span>
                   <span>{displayText(year(grade))}</span>
                 </span>
-                {grade === illustratedGrade ? (
+                {cover ? (
                   <img
                     class="nq-learning-cover-art"
                     src={cover}
