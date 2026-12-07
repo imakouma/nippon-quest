@@ -18,6 +18,33 @@ async function start(page: Page, lv: number, forceRecruit = false): Promise<void
   await expect(page.locator('.nq-bottom-command-slot')).toBeVisible();
 }
 
+test('戦闘メッセージの自動送りはタブの復帰まで待つ', async ({ page }) => {
+  await page.clock.install();
+  await start(page, 1);
+  await page.evaluate(() => {
+    const scene = window.__nq.scene.getScene('Battle') as unknown as {
+      say(text: string, mode: 'auto'): Promise<void>;
+    };
+    void scene.say('じどうで すすむ', 'auto').then(() => {
+      document.body.dataset.battleMessageAdvanced = 'true';
+    });
+  });
+  const message = page.locator('.nq-box-text');
+  await expect(message).toContainText('じどうで すすむ');
+  const visibility = (state: 'hidden' | 'visible') =>
+    page.evaluate((value) => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, state);
+  await visibility('hidden');
+  await page.clock.runFor(2_000);
+  await expect(message).toContainText('じどうで すすむ');
+  await expect(page.locator('body')).not.toHaveAttribute('data-battle-message-advanced', 'true');
+  await visibility('visible');
+  await page.clock.runFor(1_200);
+  await expect(page.locator('body')).toHaveAttribute('data-battle-message-advanced', 'true');
+});
+
 /** 単元には複数の問題形式が混ざり得るため、表示された形式に依存せず1回答する。 */
 async function answerCurrentQuestion(page: Page): Promise<void> {
   const ready = page
