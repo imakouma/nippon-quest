@@ -270,16 +270,34 @@ describe('地図表示モデル', () => {
     const data = JSON.parse(
       readFileSync(new URL('../../public/worldmap.json', import.meta.url), 'utf8'),
     ) as WorldMapData;
+    const state = game();
+    const areaIds = ['aomori', 'iwate'];
+    const entries = data.regions.find((region) => region.id === 'tohoku')!.areas;
+    const stamps = areaIds.map((id) => `${id}.${entries.find((entry) => entry.id === id)!.stamps[0]}`);
+    const history = [...Array.from({ length: 500 }, (_, index) => `outside.${index}`), ...stamps, stamps[0]!];
+    let reads = 0;
+    state.dex.motifs = new Proxy(history, {
+      get(target, key, receiver) {
+        if (typeof key === 'string' && /^\d+$/.test(key)) reads++;
+        return Reflect.get(target, key, receiver);
+      },
+    });
     const regions = worldMapRegionViews({
       data,
       content: c,
-      game: game(),
+      game: state,
       visited: new Set(['aomori']),
       kana: (value) => stripRuby(value, 'kana'),
     });
     const tohoku = regions.find((region) => region.id === 'tohoku');
     expect(tohoku?.areas.find((area) => area.id === 'aomori')?.visited).toBe(true);
     expect(tohoku?.areas.find((area) => area.id === 'iwate')?.visited).toBe(false);
+    for (const id of areaIds) {
+      const found = tohoku?.areas.find((area) => area.id === id)?.stamps;
+      expect(found?.filter((stamp) => stamp.name !== null)).toHaveLength(1);
+      expect(found?.some((stamp) => stamp.name === null)).toBe(true);
+    }
+    expect(reads).toBe(history.length);
   });
 
   it('県地図の印とワープ先を、Tiled オブジェクトと進行データから作る', async () => {
