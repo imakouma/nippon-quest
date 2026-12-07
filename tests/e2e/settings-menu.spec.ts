@@ -63,9 +63,14 @@ test('カードで変更した音量と移動操作の設定が保存される',
   await page.keyboard.down('Escape');
   await page.keyboard.up('Escape');
   await expect(soundCard).toBeFocused();
-  await page.keyboard.press('Enter');
+  await page.keyboard.press('z');
   await expect(bgm).toHaveValue('0.3');
-  await back();
+  const backButton = settings.locator('.nq-settings-back');
+  await expect(backButton).toBeFocused();
+  await page.keyboard.down('z');
+  await expect(soundCard).toBeFocused();
+  await page.keyboard.down('z');
+  await page.keyboard.up('z');
   await expect(soundCard).toBeFocused();
   await openCard('そうさ');
   await settings.getByRole('button', { name: 'じゅうじキー' }).click();
