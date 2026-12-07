@@ -2001,6 +2001,7 @@
           "width": 16,
           "height": 16
         },
+        {"id": 103, "type": "guide", "name": "guide.aomori.musubi-grass", "x": 736, "y": 1200, "point": true},
         {"id": 83, "type": "event", "name": "story.hirosaki.9", "x": 672, "y": 1328, "point": true},
         {"id": 84, "type": "event", "name": "story.hirosaki.32", "x": 720, "y": 1296, "point": true},
         {"id": 85, "type": "event", "name": "story.shirakami.28", "x": 368, "y": 1488, "point": true},
@@ -2034,7 +2035,7 @@
       "draworder": "topdown",
       "objects": [
         {
-          "id": 103,
+          "id": 104,
           "name": "aomori-aspam",
           "type": "",
           "x": 936,
@@ -2046,7 +2047,7 @@
           "visible": true
         },
         {
-          "id": 104,
+          "id": 105,
           "name": "aomori-wa-rasse",
           "type": "",
           "x": 1096,
@@ -2058,7 +2059,7 @@
           "visible": true
         },
         {
-          "id": 105,
+          "id": 106,
           "name": "aomori-hakkodamaru",
           "type": "",
           "x": 1032,
@@ -2070,7 +2071,7 @@
           "visible": true
         },
         {
-          "id": 106,
+          "id": 107,
           "name": "aomori-bay-bridge",
           "type": "",
           "x": 1096,
@@ -2082,7 +2083,7 @@
           "visible": true
         },
         {
-          "id": 107,
+          "id": 108,
           "name": "aomori-sannai-pillars",
           "type": "",
           "x": 840,
@@ -2094,7 +2095,7 @@
           "visible": true
         },
         {
-          "id": 108,
+          "id": 109,
           "name": "aomori-route339-stairs",
           "type": "",
           "x": 616,
@@ -2106,7 +2107,7 @@
           "visible": true
         },
         {
-          "id": 109,
+          "id": 110,
           "name": "aomori-tappi-light",
           "type": "",
           "x": 568,
@@ -2118,7 +2119,7 @@
           "visible": true
         },
         {
-          "id": 110,
+          "id": 111,
           "name": "aomori-pref-museum",
           "type": "",
           "x": 680,
@@ -2130,7 +2131,7 @@
           "visible": true
         },
         {
-          "id": 111,
+          "id": 112,
           "name": "aomori-hakkoda",
           "type": "",
           "x": 1176,
@@ -2142,7 +2143,7 @@
           "visible": true
         },
         {
-          "id": 112,
+          "id": 113,
           "name": "aomori-nebuta",
           "type": "",
           "x": 1192,
@@ -2154,7 +2155,7 @@
           "visible": true
         },
         {
-          "id": 113,
+          "id": 114,
           "name": "aomori-hirosaki-keep",
           "type": "",
           "x": 664,
@@ -2166,7 +2167,7 @@
           "visible": true
         },
         {
-          "id": 114,
+          "id": 115,
           "name": "aomori-ote-mon",
           "type": "",
           "x": 760,
@@ -2178,7 +2179,7 @@
           "visible": true
         },
         {
-          "id": 115,
+          "id": 116,
           "name": "aomori-fujita-villa",
           "type": "",
           "x": 792,
@@ -2190,7 +2191,7 @@
           "visible": true
         },
         {
-          "id": 116,
+          "id": 117,
           "name": "aomori-kuroishi-komise",
           "type": "",
           "x": 888,
@@ -2202,7 +2203,7 @@
           "visible": true
         },
         {
-          "id": 117,
+          "id": 118,
           "name": "aomori-seibien",
           "type": "",
           "x": 824,
@@ -2214,7 +2215,7 @@
           "visible": true
         },
         {
-          "id": 118,
+          "id": 119,
           "name": "aomori-iwaki-romon",
           "type": "",
           "x": 552,
@@ -2226,7 +2227,7 @@
           "visible": true
         },
         {
-          "id": 119,
+          "id": 120,
           "name": "aomori-tsugaru-jumbo-kokeshi",
           "type": "",
           "x": 840,
@@ -2238,7 +2239,7 @@
           "visible": true
         },
         {
-          "id": 120,
+          "id": 121,
           "name": "aomori-hirosaki-neputa",
           "type": "",
           "x": 696,
@@ -2250,7 +2251,7 @@
           "visible": true
         },
         {
-          "id": 121,
+          "id": 122,
           "name": "aomori-iwaki",
           "type": "",
           "x": 472,
@@ -2262,7 +2263,7 @@
           "visible": true
         },
         {
-          "id": 122,
+          "id": 123,
           "name": "aomori-hirosaki-orchard",
           "type": "",
           "x": 648,
@@ -2274,7 +2275,7 @@
           "visible": true
         },
         {
-          "id": 123,
+          "id": 124,
           "name": "aomori-kabushima",
           "type": "",
           "x": 1848,
@@ -2286,7 +2287,7 @@
           "visible": true
         },
         {
-          "id": 124,
+          "id": 125,
           "name": "aomori-ashigezaki",
           "type": "",
           "x": 1848,
@@ -2298,7 +2299,7 @@
           "visible": true
         },
         {
-          "id": 125,
+          "id": 126,
           "name": "aomori-tanesashi",
           "type": "",
           "x": 1896,
@@ -2310,7 +2311,7 @@
           "visible": true
         },
         {
-          "id": 126,
+          "id": 127,
           "name": "aomori-gassho-dogu",
           "type": "",
           "x": 1672,
@@ -2322,7 +2323,7 @@
           "visible": true
         },
         {
-          "id": 127,
+          "id": 128,
           "name": "aomori-kushihiki",
           "type": "",
           "x": 1672,
@@ -2334,7 +2335,7 @@
           "visible": true
         },
         {
-          "id": 128,
+          "id": 129,
           "name": "aomori-hacchi",
           "type": "",
           "x": 1704,
@@ -2346,7 +2347,7 @@
           "visible": true
         },
         {
-          "id": 129,
+          "id": 130,
           "name": "aomori-sansha-dashi",
           "type": "",
           "x": 1784,
@@ -2358,7 +2359,7 @@
           "visible": true
         },
         {
-          "id": 130,
+          "id": 131,
           "name": "aomori-enburi",
           "type": "",
           "x": 1688,
@@ -2370,7 +2371,7 @@
           "visible": true
         },
         {
-          "id": 131,
+          "id": 132,
           "name": "aomori-kabushima-rock",
           "type": "",
           "x": 1960,
@@ -2382,7 +2383,7 @@
           "visible": true
         },
         {
-          "id": 132,
+          "id": 133,
           "name": "aomori-osuka",
           "type": "",
           "x": 1992,
@@ -2394,7 +2395,7 @@
           "visible": true
         },
         {
-          "id": 133,
+          "id": 134,
           "name": "aomori-tachineputa-hall",
           "type": "",
           "x": 616,
@@ -2406,7 +2407,7 @@
           "visible": true
         },
         {
-          "id": 134,
+          "id": 135,
           "name": "aomori-tsuru-bridge",
           "type": "",
           "x": 616,
@@ -2418,7 +2419,7 @@
           "visible": true
         },
         {
-          "id": 135,
+          "id": 136,
           "name": "aomori-takayama-inari",
           "type": "",
           "x": 520,
@@ -2430,7 +2431,7 @@
           "visible": true
         },
         {
-          "id": 136,
+          "id": 137,
           "name": "aomori-aoike",
           "type": "",
           "x": 216,
@@ -2442,7 +2443,7 @@
           "visible": true
         },
         {
-          "id": 137,
+          "id": 138,
           "name": "aomori-stove-train",
           "type": "",
           "x": 584,
@@ -2454,7 +2455,7 @@
           "visible": true
         },
         {
-          "id": 138,
+          "id": 139,
           "name": "aomori-shayokan",
           "type": "",
           "x": 648,
@@ -2466,7 +2467,7 @@
           "visible": true
         },
         {
-          "id": 139,
+          "id": 140,
           "name": "aomori-senjojiki",
           "type": "",
           "x": 104,
@@ -2478,7 +2479,7 @@
           "visible": true
         },
         {
-          "id": 140,
+          "id": 141,
           "name": "aomori-tachineputa",
           "type": "",
           "x": 552,
@@ -2490,7 +2491,7 @@
           "visible": true
         },
         {
-          "id": 141,
+          "id": 142,
           "name": "aomori-kamegaoka",
           "type": "",
           "x": 520,
@@ -2502,7 +2503,7 @@
           "visible": true
         },
         {
-          "id": 142,
+          "id": 143,
           "name": "aomori-ashinoko",
           "type": "",
           "x": 648,
@@ -2514,7 +2515,7 @@
           "visible": true
         },
         {
-          "id": 143,
+          "id": 144,
           "name": "aomori-towada-statue",
           "type": "",
           "x": 1128,
@@ -2526,7 +2527,7 @@
           "visible": true
         },
         {
-          "id": 144,
+          "id": 145,
           "name": "aomori-choshi-falls",
           "type": "",
           "x": 1240,
@@ -2538,7 +2539,7 @@
           "visible": true
         },
         {
-          "id": 145,
+          "id": 146,
           "name": "aomori-towada-lake",
           "type": "",
           "x": 1272,
@@ -2550,7 +2551,7 @@
           "visible": true
         },
         {
-          "id": 146,
+          "id": 147,
           "name": "aomori-towada-art-center",
           "type": "",
           "x": 1512,
@@ -2562,7 +2563,7 @@
           "visible": true
         },
         {
-          "id": 147,
+          "id": 148,
           "name": "aomori-oirase-stream",
           "type": "",
           "x": 1384,
@@ -2574,7 +2575,7 @@
           "visible": true
         },
         {
-          "id": 148,
+          "id": 149,
           "name": "aomori-kumoi-falls",
           "type": "",
           "x": 1304,
@@ -2586,7 +2587,7 @@
           "visible": true
         },
         {
-          "id": 149,
+          "id": 150,
           "name": "aomori-towada-cruise",
           "type": "",
           "x": 1256,
@@ -2598,7 +2599,7 @@
           "visible": true
         },
         {
-          "id": 150,
+          "id": 151,
           "name": "aomori-oirase-ashura",
           "type": "",
           "x": 1400,
@@ -2610,7 +2611,7 @@
           "visible": true
         },
         {
-          "id": 151,
+          "id": 152,
           "name": "aomori-nenokuchi",
           "type": "",
           "x": 1272,
@@ -2622,7 +2623,7 @@
           "visible": true
         },
         {
-          "id": 152,
+          "id": 153,
           "name": "aomori-oirase-museum",
           "type": "",
           "x": 1336,
@@ -2634,7 +2635,7 @@
           "visible": true
         },
         {
-          "id": 153,
+          "id": 154,
           "name": "aomori-osorezan-gate",
           "type": "",
           "x": 1416,
@@ -2646,7 +2647,7 @@
           "visible": true
         },
         {
-          "id": 154,
+          "id": 155,
           "name": "aomori-oma-tuna",
           "type": "",
           "x": 1128,
@@ -2658,7 +2659,7 @@
           "visible": true
         },
         {
-          "id": 155,
+          "id": 156,
           "name": "aomori-shiriyazaki",
           "type": "",
           "x": 1720,
@@ -2670,7 +2671,7 @@
           "visible": true
         },
         {
-          "id": 156,
+          "id": 157,
           "name": "aomori-hotokegaura",
           "type": "",
           "x": 1016,
@@ -2682,7 +2683,7 @@
           "visible": true
         },
         {
-          "id": 157,
+          "id": 158,
           "name": "aomori-kamafuse",
           "type": "",
           "x": 1496,
@@ -2694,7 +2695,7 @@
           "visible": true
         },
         {
-          "id": 158,
+          "id": 159,
           "name": "aomori-oma-lighthouse",
           "type": "",
           "x": 1160,
@@ -2706,7 +2707,7 @@
           "visible": true
         },
         {
-          "id": 159,
+          "id": 160,
           "name": "aomori-osore-taikobashi",
           "type": "",
           "x": 1288,
@@ -2718,7 +2719,7 @@
           "visible": true
         },
         {
-          "id": 160,
+          "id": 161,
           "name": "aomori-usoriko",
           "type": "",
           "x": 1288,
@@ -2730,7 +2731,7 @@
           "visible": true
         },
         {
-          "id": 161,
+          "id": 162,
           "name": "aomori-osore-hot-shed",
           "type": "",
           "x": 1432,
@@ -2742,7 +2743,7 @@
           "visible": true
         },
         {
-          "id": 162,
+          "id": 163,
           "name": "aomori-benten-shrine",
           "type": "",
           "x": 1208,
@@ -2757,7 +2758,7 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 163,
+  "nextobjectid": 164,
   "tilesets": [
     {
       "firstgid": 1,

@@ -141,6 +141,7 @@ export function resolveHit(
     side: Side;
     skill: Skill | null;
     score: number | null;
+    attackMultiplier?: number;
   },
 ): void {
   const byAlly = input.side === 'enemy';
@@ -157,6 +158,7 @@ export function resolveHit(
         ? { ...input.skill, power: 100 }
         : input.skill,
     score: input.score,
+    attackMultiplier: input.attackMultiplier,
     combo: byAlly ? state.player.comboCount : 0,
     canCrit: byAlly,
     allyMonster: byAlly && !input.attacker.isHero,

@@ -228,14 +228,14 @@ describe('battle resume snapshot', () => {
         command: {
           kind: 'skill',
           skillId: 'sk-tashizan-giri',
-          result: { score: 1, timeMs: 500, attempts: 1 },
+          result: { score: 1, timeMs: 500, timeLimitMs: 2000, attempts: 1 },
         },
       },
     });
 
-    expect(resolved.battle.active?.phase).toMatchObject({
+    expect(gameStateSchema.parse(structuredClone(resolved)).battle.active?.phase).toMatchObject({
       kind: 'resolved-command',
-      command: { kind: 'skill', skillId: 'sk-tashizan-giri' },
+      command: { kind: 'skill', skillId: 'sk-tashizan-giri', result: { timeLimitMs: 2000 } },
     });
     expect(resolved.battle.active?.battleState).toEqual(started.snapshot.battleState);
 

@@ -143,8 +143,8 @@ export type RubyText = string;
 // ── レンダラーがゲーム本体に返すもの ───────────────────────
 export interface QuestionResult {
   questionId: string;
-  score: number;      // 0.0〜1.0。バトルはこれしか見ない
-  timeMs: number;
+  score: number;      // 0.0〜1.0。戦闘の採点・コンボ・ゲージに使用
+  timeMs: number;     // 回答確定まで。戦闘では出題時の制限時間と合わせて満点攻撃の倍率に使用
   attempts: number;
   detail?: Record<string, unknown>;  // 分析用（保護者メニューの習熟度など）
 }

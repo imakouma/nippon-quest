@@ -7,7 +7,7 @@
  *  - EnemyUnit       … BattleState.enemy（element・weakness・skipTurns）
  *  - Companion       … BattleState.companion（出撃中の仲間モンスター＝オトモ）
  *  - SkillDefinition … content の Skill（subject・costGauge・power・targetType・effect = effectType・flavor = description）
- *  - ActionResult    … 問題の成績。ロジックは score だけを使う（docs/01 §3.3）
+ *  - ActionResult    … 問題の成績。正解時の攻撃倍率には回答時間と制限時間も使う
  */
 import type { Element, Skill, Stats, Subject } from '../content/schemas';
 import type { BattleRuleset } from './ruleset';
@@ -88,6 +88,8 @@ export type TargetType = NonNullable<Skill['targetType']>;
 export interface ActionResult {
   score: number;
   timeMs: number;
+  /** 実際に出題した制限時間。0 は無制限、省略は旧セーブなど。 */
+  timeLimitMs?: number;
   attempts: number;
 }
 

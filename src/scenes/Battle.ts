@@ -99,6 +99,7 @@ import { createBattleClouds, createBattleWinds, moveBattleClouds, moveBattleWind
 import { attachBattleBgm, finishBattleBgm, withBattleMusicDucked } from './battle/bgm';
 import {
   BAND_TEXT,
+  skillAnswerMultiplierText,
   battleSkillStillUsable,
   combatantName,
   type Intent,
@@ -966,7 +967,7 @@ export class BattleScene extends Phaser.Scene {
         await this.checkpoint({ kind: 'resolved-command', command: cmd });
         const band = scoreBand(result.score);
         playSfx(band === 'perfect' ? 'combo' : band === 'miss' ? 'miss' : 'select');
-        const m = this.content.settings.scoreMultipliers[band].toFixed(1);
+        const m = skillAnswerMultiplierText(sk.effect, result, this.content.settings);
         await this.showBanner(
           band,
           t(BAND_TEXT[band]),
@@ -1020,7 +1021,7 @@ export class BattleScene extends Phaser.Scene {
   // ───────────────────────── 問題 ─────────────────────────
 
   /**
-   * 問題を出して 成績を返す。ロジックに 使うのは score だけ（docs/01 §3.3）。かかった 時間は シーンが はかる。
+   * 問題を出して 成績を返す。回答時点のスコアと時間を返す。
    * 出せる問題が無ければ score 0（行動は必ず成立する）。問題の あいだも 時間は すすむ
    */
   private async runQuestion(

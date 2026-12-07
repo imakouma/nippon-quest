@@ -380,7 +380,7 @@ describe('青森編の進行', () => {
     ).toEqual([
       ja.field.aomoriRoute.meetNewAlly,
       ja.field.aomoriRoute.chooseRecruitName,
-      ja.field.aomoriRoute.afterNickname,
+      ja.field.aomoriRoute.afterNickname.replace('{name}', 'りん'),
     ]);
     await aomoriPlaza(field);
     expect(new Set(seen.splice(0))).toEqual(new Set([aomoriBranchIllustration(8, game, 'aomori-ringoron')]));

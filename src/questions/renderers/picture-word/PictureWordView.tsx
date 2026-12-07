@@ -6,6 +6,7 @@ import { stripRuby } from '../../../ui/ruby';
 import { Feedback } from '../shared/Feedback';
 import { pictureUrl } from '../shared/pictures';
 import { TimerBar } from '../shared/TimerBar';
+import { QuestionHeaderPortal } from '../shared/QuestionHeaderPortal';
 import { MAX_MISSES, pictureWordScore, type PictureWordPayload } from './schema';
 
 export interface PictureWordViewProps {
@@ -13,7 +14,13 @@ export interface PictureWordViewProps {
   payload: PictureWordPayload;
   /** カードの並び順（レンダラー側で決定論的にシャッフル済み） */
   order: string[];
-  onDone: (r: { score: number; attempts: number; timedOut: boolean; picks: string[] }) => void;
+  onDone: (r: {
+    score: number;
+    attempts: number;
+    timedOut: boolean;
+    picks: string[];
+    answeredAt?: number;
+  }) => void;
 }
 
 type Phase = 'answering' | 'miss' | 'done';
@@ -50,9 +57,10 @@ export function PictureWordView({ ctx, payload, order, onDone }: PictureWordView
     setPhase('done');
     setEnding(kind);
     const all = picksRef.current;
+    const answeredAt = performance.now();
     // 正解の 単語を 見て・聞いてから 閉じる
     later(
-      () => onDone({ score, attempts: all.length, timedOut, picks: all }),
+      () => onDone({ score, attempts: all.length, timedOut, picks: all, answeredAt }),
       kind === 'correct' ? 1200 : 1600,
     );
   };
@@ -115,14 +123,16 @@ export function PictureWordView({ ctx, payload, order, onDone }: PictureWordView
       />
       <div id="nq-question-prompt" class="nq-q-prompt">
         <RubyLabel text={prompt} grade={ctx.grade} as="p" />
-        <button
-          type="button"
-          class="nq-btn nq-btn-speak"
-          aria-label={t('question.speak')}
-          onClick={() => ctx.speak(stripRuby(prompt, 'kana'))}
-        >
-          🔊
-        </button>
+        <QuestionHeaderPortal slot="speech">
+          <button
+            type="button"
+            class="nq-btn nq-btn-speak"
+            aria-label={t('question.speak')}
+            onClick={() => ctx.speak(stripRuby(prompt, 'kana'))}
+          >
+            🔊
+          </button>
+        </QuestionHeaderPortal>
       </div>
       <div class="nq-pw-stage">
         <div class="nq-pw-frame">

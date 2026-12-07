@@ -141,6 +141,7 @@ export const battleStateResumeSchema = z.object({
 const actionResultSchema = z.object({
   score: z.number().finite().min(0).max(1),
   timeMs: safeNonnegativeIntegerSchema,
+  timeLimitMs: z.number().finite().nonnegative().optional(),
   attempts: safeNonnegativeIntegerSchema,
 });
 

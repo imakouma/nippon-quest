@@ -6,6 +6,7 @@
 
 /* 問題UI共通スタイル。基準解像度 960x540 の DOM オーバーレイ内で使う。 */
 .nq-q {
+  --nq-question-prompt-size: 34px;
   position: absolute;
   inset: 0;
   display: flex;
@@ -63,7 +64,7 @@
   font-size: 24px;
 }
 .nq-q-prompt {
-  font-size: 30px;
+  font-size: var(--nq-question-prompt-size);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -270,6 +271,9 @@
   min-height: 0;
   overflow-y: visible;
   line-height: 2;
+}
+#nq-question-template {
+  font-size: var(--nq-question-prompt-size);
 }
 .nq-q-input:has(.nq-input-illustrated-prompt) .nq-input-template {
   flex: none;

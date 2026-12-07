@@ -197,9 +197,13 @@ export async function applyAomoriMusubiResult(
       flag: 'story.aomori.musubi.' + recruit.uid.replace('#', '.'),
     }),
   );
+  field.refresh();
   await field.talk(
     illustratedAomoriLines(illustration, [
-      { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.afterNickname') },
+      {
+        speaker: t('field.aomoriRoute.kanae'),
+        text: t('field.aomoriRoute.afterNickname', { name: name || field.companionName(recruit.monsterId) }),
+      },
     ]),
   );
 }
@@ -208,21 +212,24 @@ export function aomoriNickname(
   root: HTMLElement,
   name: string | undefined,
   illustration: string,
+  refreshHud: () => void,
 ): Promise<string> {
   name ??= t('field.aomoriRoute.newAlly');
-  return new Promise((resolve) =>
+  return new Promise((resolve) => {
     render(
       h(StoryNamePrompt, {
         companion: name,
         illustration,
         onDecide: (nickname) => {
           render(null, root);
+          refreshHud();
           resolve(nickname);
         },
       }),
       root,
-    ),
-  );
+    );
+    refreshHud();
+  });
 }
 
 export async function applyAomoriEncounter(

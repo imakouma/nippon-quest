@@ -54,7 +54,7 @@ export async function runBattleQuestion(input: {
     if (input.questionRule.mode === 'skill-driven')
       env.battleQuestionStatus = battleQuestionStatus(game, input.query.subject);
     const result = await ask(env, input.query, abort.signal);
-    return { score: result.score, timeMs: result.timeMs, attempts: 1 };
+    return { score: result.score, timeMs: result.timeMs, timeLimitMs: result.timeLimitMs, attempts: 1 };
   } catch (error) {
     if (error instanceof NoQuestionError) return { score: 0, timeMs: 0, attempts: 0 };
     throw error;
