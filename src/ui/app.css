@@ -1,25 +1,12 @@
 @import './fraction.css';
+@import './pixelFont.css';
+@import './questionFrame.css';
 
 /*
  * 全画面で共通の見た目。
  * 文字はドットフォント PixelMplus12（12px のマス目）。**文字の大きさは 12 / 24 / 36 / 48px だけ** にする。
  * それ以外の大きさ（14px や 22px など）にすると 1 ドットが 1.2px などになって、ドットではなく「ぼやけた低解像度の字」に見える。
  */
-@font-face {
-  font-family: 'PixelMplus12';
-  src: url('./fonts/PixelMplus12-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: 'PixelMplus12';
-  src: url('./fonts/PixelMplus12-Bold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: block;
-}
-
 :root {
   --nq-stage-w: 960px;
   --nq-stage-h: 540px;
@@ -441,42 +428,6 @@ body {
 }
 .nq-dlg-choice.nq-focus {
   color: var(--nq-yellow);
-}
-
-/* ───── 問題の枠（バトルのわざ・名所イベント共通） ───── */
-.nq-bq {
-  position: absolute;
-  inset: 12px;
-  z-index: 80;
-  display: flex;
-  flex-direction: column;
-  background: #0b0d1c;
-  animation: nq-pop-in 0.22s steps(4);
-}
-.nq-bq-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 12px;
-  border-bottom: 4px solid var(--nq-white);
-  font-size: 24px;
-}
-.nq-bq-head:not(:has(> :not(:empty))),
-.nq-bq-speech:empty {
-  display: none;
-}
-.nq-bq-timer {
-  flex: 1;
-  min-width: 0;
-}
-.nq-bq-host {
-  position: relative;
-  flex: 1;
-}
-/* ask() に渡す DOM。レンダラーの .nq-q（inset:0）がこの中いっぱいに広がる */
-.nq-bq-slot {
-  position: absolute;
-  inset: 0;
 }
 
 /* ───── アニメーション（steps() でコマ送り） ───── */
