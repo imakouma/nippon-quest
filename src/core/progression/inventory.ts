@@ -20,7 +20,10 @@ export function equipSetProgress(
   equipment: GameState['player']['equipment'],
 ): { have: number; total: number; complete: boolean } {
   const worn = Object.values(equipment);
-  const have = set.pieces.filter((id) => worn.includes(id)).length;
+  let have = 0;
+  for (const id of set.pieces) {
+    if (worn.includes(id)) have++;
+  }
   return { have, total: set.pieces.length, complete: have === set.pieces.length };
 }
 
