@@ -591,6 +591,14 @@ const T = {
     oval(g, 10, 10, 2.8, 3.2, p.a, sh(p.a));
     pattern(g, sh(p.a), (x, y) => (x + y) % 3 === 0);
   },
+  knowledgeTalisman: (g, p) => {
+    box(g, 5, 3, 10, 13, p.a);
+    box(g, 6, 2, 9, 2, p.a);
+    box(g, 6, 4, 8, 4, p.b);
+    dot(g, 7, 5, p.b);
+    box(g, 7, 11, 9, 11, p.b);
+    dot(g, 9, 12, p.b);
+  },
   bottle: (g, p) => {
     box(g, 5, 6, 10, 13, p.a);
     box(g, 10, 6, 10, 13, sh(p.a));
@@ -1027,6 +1035,12 @@ const RULES: readonly [RegExp, ItemShape, Pal | ((id: string) => Pal)][] = [
   [/^mana-mizu$/, 'bottle', pal(NQ.azure, NQ.ice, NQ.silver)],
   [/^mana-drink$/, 'drinkCan', pal(NQ.orange, NQ.cloud, NQ.cream)],
   [/^mana-elixir$/, 'elixirFlask', pal(NQ.violet, NQ.gold, NQ.lavender)],
+  [/^knowledge-talisman-kokugo$/, 'knowledgeTalisman', pal(NQ.blush, NQ.brick)],
+  [/^knowledge-talisman-sansu$/, 'knowledgeTalisman', pal(NQ.cream, NQ.ochre)],
+  [/^knowledge-talisman-rika$/, 'knowledgeTalisman', pal(NQ.ice, NQ.navy)],
+  [/^knowledge-talisman-shakai$/, 'knowledgeTalisman', pal(NQ.lavender, NQ.indigo)],
+  [/^knowledge-talisman-seikatsu$/, 'knowledgeTalisman', pal(NQ.sprout, NQ.forest)],
+  [/^knowledge-talisman-eigo$/, 'knowledgeTalisman', pal(NQ.skinLight, NQ.berry)],
   [/^kizuna-musubi-dama$/, 'musubiBall', pal(NQ.gold, NQ.brown, NQ.white)],
   [/^kiwami-musubi-dama$/, 'musubiBall', pal(NQ.azure, NQ.ink, NQ.gold)],
   // しんかの どうぐ（ほかの きまりに たまたま当たらないよう いちばん先に：比内地鶏の「hina」・なりごまの しる「ushi」など）

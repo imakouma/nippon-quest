@@ -1,9 +1,10 @@
 {
   "source": "assets/",
-  "fileCount": 3196,
-  "totalBytes": 224063469,
+  "fileCount": 3202,
+  "totalBytes": 224146015,
   "categories": {
     "audio": { "fileCount": 25, "extensions": ["json", "md", "mp3"], "subdirectories": ["bgm", "se"] },
+    "items": { "fileCount": 6, "extensions": ["png"], "subdirectories": [] },
     "palette": { "fileCount": 2, "extensions": ["gpl", "hex"], "subdirectories": [] },
     "questions": {
       "fileCount": 2528,
@@ -45,6 +46,12 @@
     "audio/se/step-sand.mp3",
     "audio/se/step-stone.mp3",
     "audio/se/step-water.mp3",
+    "items/common-knowledge-talisman-eigo.png",
+    "items/common-knowledge-talisman-kokugo.png",
+    "items/common-knowledge-talisman-rika.png",
+    "items/common-knowledge-talisman-sansu.png",
+    "items/common-knowledge-talisman-seikatsu.png",
+    "items/common-knowledge-talisman-shakai.png",
     "palette/nq48.gpl",
     "palette/nq48.hex",
     "questions/eigo/apple.png",
