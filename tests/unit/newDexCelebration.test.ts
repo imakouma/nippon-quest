@@ -16,7 +16,8 @@ it('実際の図鑑の順番に沿って新しい枠と前後の登録数を示�
     id: `m${index + 1}`,
     known: index === 0 || index === 6,
   }));
-  const page = buildDexPage(entries, 'm8');
+  const idOf = (entry: (typeof entries)[number]) => entry.id;
+  const page = buildDexPage(entries, 'm8', idOf);
   expect(page).toEqual({
     before: 2,
     after: 3,
@@ -30,6 +31,9 @@ it('実際の図鑑の順番に沿って新しい枠と前後の登録数を示�
       { id: 'm12', number: 12, known: false, target: false },
     ],
   });
-  expect(buildDexPage(entries, 'missing')).toBeNull();
-  expect(buildDexPage(entries, 'm7')).toBeNull();
+  expect(buildDexPage(entries, 'missing', idOf)).toBeNull();
+  expect(buildDexPage(entries, 'm7', idOf)).toBeNull();
+  const last = buildDexPage(entries, 'm13', idOf);
+  expect(last?.slots).toEqual([{ id: 'm13', number: 13, known: false, target: true }]);
+  expect(last).toMatchObject({ before: 2, after: 3, total: 13 });
 });
