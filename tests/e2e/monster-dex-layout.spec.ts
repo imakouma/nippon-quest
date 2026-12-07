@@ -68,6 +68,39 @@ for (const tab of ['マナビモノ', 'おたから']) {
         .locator('.nq-treasure-effect')
         .evaluate((el) => el.scrollHeight > el.clientHeight);
       expect(clipped).toBe(false);
+      for (const [viewportSize, secondaryEnd] of [
+        [{ width: 844, height: 390 }, 'pointerup'],
+        [{ width: 851, height: 393 }, 'pointercancel'],
+      ] as const) {
+        await page.setViewportSize(viewportSize);
+        const swipe = (cancelPrimary: boolean) =>
+          viewport.evaluate(
+            (target, options) => {
+              const pointer = (type: string, pointerId: number, clientX: number) =>
+                target.dispatchEvent(
+                  new PointerEvent(type, {
+                    bubbles: true,
+                    pointerType: 'touch',
+                    pointerId,
+                    isPrimary: pointerId === 1,
+                    clientX,
+                  }),
+                );
+              pointer('pointerdown', 1, 150);
+              pointer('pointerdown', 2, 160);
+              pointer(options.secondaryEnd, 2, 160);
+              if (options.cancelPrimary) pointer('pointercancel', 1, 150);
+              pointer('pointerup', 1, 60);
+            },
+            { cancelPrimary, secondaryEnd },
+          );
+        await swipe(true);
+        await expect(treasure.locator('.nq-treasure-heading')).toContainText('みのり');
+        await swipe(false);
+        await expect(treasure.locator('.nq-treasure-heading')).toContainText('ぬくもり');
+        await viewport.press('PageUp');
+        await expect(treasure.locator('.nq-treasure-heading')).toContainText('みのり');
+      }
       await page.screenshot({ path: info.outputPath('treasure-dex.png') });
       return;
     }
