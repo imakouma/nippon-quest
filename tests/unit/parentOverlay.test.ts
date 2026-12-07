@@ -102,6 +102,34 @@ describe('保護者設定の更新日時', () => {
     ).toThrow('getGame');
   });
 
+  it('セーブの書き出しにはメニューを開いた後のプレイ時間も含める', async () => {
+    const opened = createNewGame({ name: 'ハル', grade: 3 }, 0);
+    let latest = opened;
+    const container = document.createElement('div');
+    document.body.append(container);
+    render(
+      h(ParentOverlay, {
+        game: opened,
+        getGame: () => latest,
+        mastery: [],
+        onChange: vi.fn(),
+        onGradeChange: vi.fn(async () => {}),
+        onImport: vi.fn(async () => {}),
+        onClose: vi.fn(),
+      }),
+      container,
+    );
+    await unlock(container);
+    latest = structuredClone(opened);
+    latest.learning.playSecondsByDate['2026-12-07'] = 60;
+
+    await act(async () => container.querySelector<HTMLButtonElement>('.nq-parent-save button')!.click());
+
+    const text = container.querySelector<HTMLTextAreaElement>('.nq-parent-save textarea')!.value;
+    expect(JSON.parse(text).learning.playSecondsByDate).toEqual({ '2026-12-07': 60 });
+    expect(opened.learning.playSecondsByDate).toEqual({});
+  });
+
   it('メニューを開いた後のプレイ時間を保ったまま設定を変更する', async () => {
     const opened = createNewGame({ name: 'ハル', grade: 3 }, 0);
     const latest = structuredClone(opened);
