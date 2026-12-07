@@ -18,7 +18,7 @@ import { displayText } from '../ruby';
 import { playSfx } from '../sfx';
 import { useModalFocus } from '../useModalFocus';
 import { BagFootprint } from './BagFootprint';
-import { DexToolbar } from './DexToolbar';
+import { DexToolbar, dexAreaGroups } from './DexToolbar';
 import { DexTravelRecord } from './DexTravelRecord';
 import { MenuPartyHp } from './MenuPartyHp';
 import { MenuCategoryIcon } from './MenuCategoryIcon';
@@ -111,13 +111,7 @@ export function MenuOverlay({
   const isDex = tab === 'monsters' || isTreasure;
   const isMistakes = tab === 'mistakes';
   const dexColumns = isTreasure ? 1 : dexEntry ? 3 : 6;
-  const groups = isDex
-    ? [
-        ...new Map(
-          entries.filter((entry) => entry.group).map((entry) => [entry.group!, entry.groupLabel!]),
-        ).entries(),
-      ]
-    : [];
+  const groups = isDex ? dexAreaGroups(entries) : [];
   const activeGroup = groups.some(([id]) => id === dexGroup)
     ? dexGroup
     : isTreasure
@@ -531,15 +525,20 @@ export function MenuOverlay({
         ) : (
           <>
             {isTreasure ? (
-              <TreasurePager areas={groups} area={activeGroup} onChange={selectDexGroup}>
-                <TreasureDex
-                  entries={visibleEntries}
-                  selected={visibleSel}
-                  onSelect={(index) => activateDex(visibleIndexes[index] ?? sel)}
-                  listRef={listRef}
-                  empty={empty}
-                />
-              </TreasurePager>
+              <TreasurePager
+                areas={groups}
+                area={activeGroup}
+                onChange={selectDexGroup}
+                renderPage={(id, active) => (
+                  <TreasureDex
+                    entries={active ? visibleEntries : entries.filter((entry) => entry.group === id)}
+                    selected={active ? visibleSel : 0}
+                    onSelect={(index) => activateDex(visibleIndexes[index] ?? sel)}
+                    listRef={active ? listRef : undefined}
+                    empty={empty}
+                  />
+                )}
+              />
             ) : (
               <div class={`nq-menu-body ${isDex ? 'nq-dex-body' : isMistakes ? 'nq-mistake-menu' : ''}`}>
                 <div class="nq-wmap-left">
