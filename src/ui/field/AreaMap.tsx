@@ -159,26 +159,40 @@ export function AreaMapOverlay({
   }, [sel]);
 
   const pick = (k: number) => {
-    if (k === sel || !places[k]) return;
+    if (k === live.current.sel || !places[k]) return;
+    live.current.sel = k;
     playSfx('move');
     setSel(k);
   };
   const go = () => {
-    if (!place) return;
+    const destination = places[live.current.sel];
+    if (!destination) return;
     playSfx('select');
-    onGo(place.id);
+    onGo(destination.id);
   };
 
-  const live = useRef({ pick, go, onClose, sel, n: places.length, mode });
-  live.current = { pick, go, onClose, sel, n: places.length, mode };
+  const live = useRef({ pick, go, onClose, sel, renderedSel: sel, n: places.length, mode });
+  live.current = { pick, go, onClose, sel, renderedSel: sel, n: places.length, mode };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const inControl =
         e.target instanceof HTMLElement &&
         e.target.closest('button, input, select, textarea, [contenteditable="true"]');
-      if (inControl && (e.key === 'Enter' || e.key === ' ')) return;
       const L = live.current;
       const confirmZ = e.key === 'z' || e.key === 'Z';
+      const nativeConfirm = e.key === 'Enter' || e.key === ' ';
+      if (
+        (confirmZ || nativeConfirm) &&
+        L.sel !== L.renderedSel &&
+        inControl &&
+        dialogRef.current?.contains(inControl) &&
+        inControl.closest('.nq-amap-list')
+      ) {
+        e.preventDefault();
+        if (!e.repeat) L.go();
+        return;
+      }
+      if (inControl && nativeConfirm) return;
       if (confirmZ && e.repeat) return;
       if (confirmZ && inControl && dialogRef.current?.contains(inControl)) {
         if (inControl instanceof HTMLButtonElement) {
