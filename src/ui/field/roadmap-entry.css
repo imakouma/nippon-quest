@@ -32,8 +32,7 @@
   object-fit: contain;
   image-rendering: pixelated;
 }
-#ui-layer .nq-learning-entry-window .nq-menu-back,
-.nq-learning-continue {
+#ui-layer .nq-learning-entry-window .nq-menu-back {
   min-height: 36px;
   padding: 4px 10px;
   border: 2px solid #412c1d;
@@ -275,14 +274,6 @@
 .nq-learning-stack-seikatsu .nq-learning-meter-count {
   background: none;
   color: #202c24;
-}
-.nq-learning-continue {
-  position: absolute;
-  right: 16px;
-  bottom: 5px;
-  min-height: 24px;
-  padding-block: 0;
-  font-size: 12px;
 }
 @media (prefers-reduced-motion: reduce) {
   .nq-learning-book,
