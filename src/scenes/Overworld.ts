@@ -201,7 +201,6 @@ import { createHeroActor } from './overworld/heroActor';
 import { FieldInputController } from './overworld/fieldInput';
 import { attachFieldCamera, type FieldCameraController } from './overworld/fieldCameraController';
 import { FieldContextActions } from './overworld/fieldContextActions';
-import { queueAomoriOrchardArt } from '../rendering/overworld/aomoriOrchardArt';
 import { createMapLayers } from './overworld/mapLayers';
 import { queueFieldMaps, WORLD_MAP_KEY } from './overworld/startupMaps';
 import { addTransitionMarker } from './overworld/transitionMarker';
@@ -420,7 +419,6 @@ export class OverworldScene extends Phaser.Scene {
     if (this.kind() === 'field')
       preloadRegionBossVisuals(this, this.content(), this.areaId(), game, this.devAll());
     queueFieldMaps(this, this.mapKey, this.baseKey());
-    queueAomoriOrchardArt(this, this.mapKey);
     queueTownNpcSprites(this, this.kind() === 'town');
   }
 
