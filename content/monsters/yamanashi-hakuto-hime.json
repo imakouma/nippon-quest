@@ -4,9 +4,9 @@
   "name": "ハクトウヒメ",
   "area": "yamanashi",
   "motifId": "momo",
-  "element": "mizu",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "mori",
+  "weakness": "hino",
   "baseStats": {
     "hp": 34.8,
     "mp": 9,

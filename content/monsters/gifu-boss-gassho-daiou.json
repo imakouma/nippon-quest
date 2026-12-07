@@ -6,7 +6,7 @@
   "motifId": "shirakawago",
   "element": "tsuchi",
   "subjectAffinity": "shakai",
-  "weakness": "kaze",
+  "weakness": "esper",
   "baseStats": {
     "hp": 234,
     "mp": 28.8,
@@ -85,7 +85,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "hikari",
+      "element": "denki",
       "skills": [
         "sk-konjiki-no-kiba",
         "sk-hikari-no-ya",

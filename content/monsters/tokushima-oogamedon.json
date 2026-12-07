@@ -4,9 +4,9 @@
   "name": "オオガメドン",
   "area": "tokushima",
   "motifId": "hiwasa-umigame",
-  "element": "mizu",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "mori",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 43.8,
     "mp": 10.2,

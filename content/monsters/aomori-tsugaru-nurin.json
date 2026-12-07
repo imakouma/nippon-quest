@@ -4,9 +4,9 @@
   "name": "ツガルヌリン",
   "area": "aomori",
   "motifId": "tsugaru-nuri",
-  "element": "hikari",
+  "element": "tsuchi",
   "subjectAffinity": "shakai",
-  "weakness": "yami",
+  "weakness": "esper",
   "baseStats": {
     "hp": 21.6,
     "mp": 6,

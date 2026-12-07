@@ -4,9 +4,9 @@
   "name": "サキュウマジン",
   "area": "tottori",
   "motifId": "tottori-sakyu",
-  "element": "tsuchi",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "mizu",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 255.6,
     "mp": 33.6,
@@ -85,7 +85,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "kaze",
+      "element": "esper",
       "skills": [
         "sk-habataki",
         "sk-kuku-rush"

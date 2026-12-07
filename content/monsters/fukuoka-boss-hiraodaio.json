@@ -4,9 +4,9 @@
   "name": "ヒラオダイオウ",
   "area": "fukuoka",
   "motifId": "hiraodai",
-  "element": "tsuchi",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "kaze",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 277.2,
     "mp": 39.6,
@@ -85,7 +85,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "hikari",
+      "element": "denki",
       "skills": [
         "sk-konjiki-no-kiba",
         "sk-hikari-no-ya",

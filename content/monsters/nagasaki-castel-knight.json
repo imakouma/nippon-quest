@@ -4,9 +4,9 @@
   "name": "カステルナイト",
   "area": "nagasaki",
   "motifId": "castella",
-  "element": "hikari",
+  "element": "esper",
   "subjectAffinity": "eigo",
-  "weakness": "yami",
+  "weakness": "denki",
   "baseStats": {
     "hp": 44.4,
     "mp": 13.2,

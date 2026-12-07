@@ -4,9 +4,9 @@
   "name": "カラクリジョウ",
   "area": "kanagawa",
   "motifId": "yosegi-zaiku",
-  "element": "tsuchi",
+  "element": "mizu",
   "subjectAffinity": "sansu",
-  "weakness": "kaze",
+  "weakness": "mori",
   "baseStats": {
     "hp": 34.8,
     "mp": 7.2,

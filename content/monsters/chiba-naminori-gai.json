@@ -4,9 +4,9 @@
   "name": "ナミノリガイ",
   "area": "chiba",
   "motifId": "kujukurihama",
-  "element": "mizu",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "mori",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 31.2,
     "mp": 9,

@@ -4,9 +4,9 @@
   "name": "ギンガイカ",
   "area": "toyama",
   "motifId": "hotaruika",
-  "element": "hikari",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "yami",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 30,
     "mp": 10.2,

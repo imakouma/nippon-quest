@@ -4,9 +4,9 @@
   "name": "タテヤマオウ",
   "area": "toyama",
   "motifId": "tateyama",
-  "element": "tsuchi",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "kaze",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 217.2,
     "mp": 27,

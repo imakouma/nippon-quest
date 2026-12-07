@@ -4,9 +4,9 @@
   "name": "ピチラス",
   "area": "kanagawa",
   "motifId": "shonan-shirasu",
-  "element": "mizu",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "mori",
+  "weakness": "hino",
   "baseStats": {
     "hp": 21.6,
     "mp": 6,

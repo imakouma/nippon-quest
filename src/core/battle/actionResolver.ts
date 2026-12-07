@@ -26,6 +26,9 @@ const SUBJECT_BY_ELEMENT: Partial<Record<Element, Subject>> = {
   hino: 'kokugo',
   mizu: 'sansu',
   mori: 'seikatsu',
+  tsuchi: 'shakai',
+  denki: 'rika',
+  esper: 'eigo',
 };
 
 /** 敵が ねらう 相手：前に 立つ オトモ。いなければ 主人公 */

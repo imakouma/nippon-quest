@@ -4,9 +4,9 @@
   "name": "ハルツゲドリ",
   "area": "ibaraki",
   "motifId": "kairakuen",
-  "element": "kaze",
+  "element": "tsuchi",
   "subjectAffinity": "shakai",
-  "weakness": "tsuchi",
+  "weakness": "esper",
   "baseStats": {
     "hp": 68.4,
     "mp": 12.6,

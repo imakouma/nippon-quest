@@ -4,9 +4,9 @@
   "name": "ミズカガミ",
   "area": "kagawa",
   "motifId": "chichibugahama",
-  "element": "mizu",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "mori",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 30,
     "mp": 8.4,

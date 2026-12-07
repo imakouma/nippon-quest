@@ -4,9 +4,9 @@
   "name": "クラーク博士[はかせ]",
   "area": "hokkaido",
   "motifId": "yuki-matsuri",
-  "element": "mori",
+  "element": "esper",
   "subjectAffinity": "eigo",
-  "weakness": "hino",
+  "weakness": "denki",
   "baseStats": {
     "hp": 220.8,
     "mp": 30,
@@ -73,7 +73,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "hikari",
+      "element": "denki",
       "skills": [
         "sk-hikari-no-hane",
         "sk-hikari-no-ya",

@@ -4,9 +4,9 @@
   "name": "コボシ",
   "area": "fukushima",
   "motifId": "okiagari-koboshi",
-  "element": "kaze",
+  "element": "tsuchi",
   "subjectAffinity": "shakai",
-  "weakness": "tsuchi",
+  "weakness": "esper",
   "baseStats": {
     "hp": 24,
     "mp": 6,

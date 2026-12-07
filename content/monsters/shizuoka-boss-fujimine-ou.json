@@ -4,9 +4,9 @@
   "name": "フジミネオウ",
   "area": "shizuoka",
   "motifId": "fujisan",
-  "element": "tsuchi",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "kaze",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 252.6,
     "mp": 31.2,

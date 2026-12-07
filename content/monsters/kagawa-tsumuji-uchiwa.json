@@ -4,9 +4,9 @@
   "name": "ツムジウチワ",
   "area": "kagawa",
   "motifId": "marugame-uchiwa",
-  "element": "kaze",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "tsuchi",
+  "weakness": "hino",
   "baseStats": {
     "hp": 37.2,
     "mp": 10.8,

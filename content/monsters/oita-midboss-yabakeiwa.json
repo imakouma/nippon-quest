@@ -4,9 +4,9 @@
   "name": "ヤバケイワ",
   "area": "oita",
   "motifId": "yabakei",
-  "element": "tsuchi",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "kaze",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 106.2,
     "mp": 17.4,

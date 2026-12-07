@@ -62,6 +62,8 @@ const BITS: Record<Element, FxKind> = {
   mizu: 'bubble',
   mori: 'leafbit',
   tsuchi: 'pebble',
+  denki: 'twinkle',
+  esper: 'wisp',
   kaze: 'gust',
   hikari: 'twinkle',
   yami: 'wisp',
@@ -111,9 +113,11 @@ export class Motions {
       case 'kaze':
         await this.winds(to, n);
         break;
+      case 'denki':
       case 'hikari':
         await this.pillar(to, n);
         break;
+      case 'esper':
       case 'yami':
         await this.orbs(to, n + 1);
         break;

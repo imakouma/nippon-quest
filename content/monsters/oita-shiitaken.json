@@ -4,9 +4,9 @@
   "name": "シイタケン",
   "area": "oita",
   "motifId": "oita-shiitake",
-  "element": "tsuchi",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "kaze",
+  "weakness": "hino",
   "baseStats": {
     "hp": 33.6,
     "mp": 7.2,

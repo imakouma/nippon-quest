@@ -4,9 +4,9 @@
   "name": "アキタイヌ",
   "area": "akita",
   "motifId": "akita-inu",
-  "element": "hikari",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "yami",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 22.8,
     "mp": 6,

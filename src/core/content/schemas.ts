@@ -19,7 +19,18 @@ export const idSchema = z
 export const rubyTextSchema = z.string().describe('RubyText: "漢字[かんじ]" 形式');
 
 export const subjectSchema = z.enum(['kokugo', 'sansu', 'rika', 'shakai', 'seikatsu', 'eigo']);
-export const elementSchema = z.enum(['hino', 'mizu', 'mori', 'tsuchi', 'kaze', 'hikari', 'yami', 'none']);
+export const elementSchema = z.enum([
+  'hino',
+  'mizu',
+  'mori',
+  'tsuchi',
+  'denki',
+  'esper',
+  'kaze',
+  'hikari',
+  'yami',
+  'none',
+]);
 
 const academicStatsObjectSchema = z.object({
   // 成長曲線との整合のため、基礎値は小数を許可する。実際の戦闘値は

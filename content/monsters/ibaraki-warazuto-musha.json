@@ -4,9 +4,9 @@
   "name": "ワラヅトムシャ",
   "area": "ibaraki",
   "motifId": "natto",
-  "element": "tsuchi",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "kaze",
+  "weakness": "hino",
   "baseStats": {
     "hp": 34.8,
     "mp": 7.2,

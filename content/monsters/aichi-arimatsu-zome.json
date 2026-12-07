@@ -4,9 +4,9 @@
   "name": "アリマツゾメ",
   "area": "aichi",
   "motifId": "arimatsu-shibori",
-  "element": "mizu",
+  "element": "tsuchi",
   "subjectAffinity": "shakai",
-  "weakness": "mori",
+  "weakness": "esper",
   "baseStats": {
     "hp": 34.2,
     "mp": 7.8,

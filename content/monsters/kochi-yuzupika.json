@@ -4,9 +4,9 @@
   "name": "ユズピカ",
   "area": "kochi",
   "motifId": "kochi-yuzu",
-  "element": "hikari",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "yami",
+  "weakness": "hino",
   "baseStats": {
     "hp": 31.8,
     "mp": 9,

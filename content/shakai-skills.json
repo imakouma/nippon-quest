@@ -11,7 +11,7 @@
       "shakai.g3.legacy-cur-1403-01"
     ],
     "power": 100,
-    "element": "kaze",
+    "element": "tsuchi",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -35,7 +35,7 @@
       "shakai.g3.legacy-cur-1403-01"
     ],
     "power": 100,
-    "element": "hikari",
+    "element": "tsuchi",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -107,7 +107,7 @@
       "shakai.g3.legacy-cur-1403-03"
     ],
     "power": 110,
-    "element": "hikari",
+    "element": "tsuchi",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -138,7 +138,7 @@
       "shakai.g3.legacy-cur-1403-04"
     ],
     "power": 150,
-    "element": "mori",
+    "element": "tsuchi",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,

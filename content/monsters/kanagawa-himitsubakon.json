@@ -4,9 +4,9 @@
   "name": "ヒミツバコン",
   "area": "kanagawa",
   "motifId": "yosegi-zaiku",
-  "element": "tsuchi",
+  "element": "mizu",
   "subjectAffinity": "sansu",
-  "weakness": "kaze",
+  "weakness": "mori",
   "baseStats": {
     "hp": 27,
     "mp": 4.8,

@@ -4,9 +4,9 @@
   "name": "オウカムシャ",
   "area": "aomori",
   "motifId": "hirosaki-jo",
-  "element": "kaze",
+  "element": "tsuchi",
   "subjectAffinity": "shakai",
-  "weakness": "tsuchi",
+  "weakness": "esper",
   "baseStats": {
     "hp": 32.4,
     "mp": 9,

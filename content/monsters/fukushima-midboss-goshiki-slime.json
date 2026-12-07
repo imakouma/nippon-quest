@@ -4,9 +4,9 @@
   "name": "ゴシキスライム",
   "area": "fukushima",
   "motifId": "goshikinuma",
-  "element": "mizu",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "hino",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 72.6,
     "mp": 12.6,

@@ -4,9 +4,9 @@
   "name": "ウナニョロ",
   "area": "shizuoka",
   "motifId": "hamanako-unagi",
-  "element": "mizu",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "mori",
+  "weakness": "hino",
   "baseStats": {
     "hp": 26.4,
     "mp": 7.2,

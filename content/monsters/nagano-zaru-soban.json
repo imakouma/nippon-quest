@@ -4,9 +4,9 @@
   "name": "ザルソバン",
   "area": "nagano",
   "motifId": "togakushi-soba",
-  "element": "tsuchi",
+  "element": "mizu",
   "subjectAffinity": "sansu",
-  "weakness": "kaze",
+  "weakness": "mori",
   "baseStats": {
     "hp": 30,
     "mp": 4.2,
