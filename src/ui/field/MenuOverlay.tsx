@@ -18,7 +18,7 @@ import { displayText } from '../ruby';
 import { playSfx } from '../sfx';
 import { useModalFocus } from '../useModalFocus';
 import { BagFootprint } from './BagFootprint';
-import { DexToolbar } from './DexToolbar';
+import { DexToolbar, dexAreaGroups } from './DexToolbar';
 import { DexTravelRecord } from './DexTravelRecord';
 import { MenuPartyHp } from './MenuPartyHp';
 import { MenuCategoryIcon } from './MenuCategoryIcon';
@@ -111,13 +111,7 @@ export function MenuOverlay({
   const isDex = tab === 'monsters' || isTreasure;
   const isMistakes = tab === 'mistakes';
   const dexColumns = isTreasure ? 1 : dexEntry ? 3 : 6;
-  const groups = isDex
-    ? [
-        ...new Map(
-          entries.filter((entry) => entry.group).map((entry) => [entry.group!, entry.groupLabel!]),
-        ).entries(),
-      ]
-    : [];
+  const groups = isDex ? dexAreaGroups(entries) : [];
   const activeGroup = groups.some(([id]) => id === dexGroup)
     ? dexGroup
     : isTreasure
