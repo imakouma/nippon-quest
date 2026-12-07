@@ -132,18 +132,35 @@ describe('実在交通の移動オーバーレイ', () => {
     expect(onComplete).not.toHaveBeenCalled();
   });
 
-  it('自動演出は到着を表示してから一度だけ終了する', async () => {
+  it('非表示中は移動も到着も進まず、再表示後に一度だけ完了する', async () => {
     vi.useFakeTimers();
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    const setVisibility = (state: DocumentVisibilityState) => {
+      visibility.mockReturnValue(state);
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
     const { container, onComplete } = await mount({ durationMs: 1_000 });
 
     await act(async () => container.querySelector<HTMLButtonElement>('.nq-travel-confirm')!.click());
     await act(async () => {
+      setVisibility('hidden');
+      vi.advanceTimersByTime(3_000);
+    });
+    expect(container.querySelector<HTMLElement>('[role="dialog"]')?.dataset.phase).toBe('moving');
+    await act(async () => {
+      setVisibility('visible');
       vi.advanceTimersByTime(1_000);
     });
     expect(container.querySelector<HTMLElement>('[role="dialog"]')?.dataset.phase).toBe('arrived');
     expect(container.querySelector('#nq-travel-status')?.getAttribute('aria-label')).toBe(
       '新函館北斗駅に 到着！',
     );
+    await act(async () => {
+      setVisibility('hidden');
+      vi.advanceTimersByTime(3_000);
+    });
+    expect(onComplete).not.toHaveBeenCalled();
+    setVisibility('visible');
     await act(async () => {
       vi.runAllTimers();
     });
