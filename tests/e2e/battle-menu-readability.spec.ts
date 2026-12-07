@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type Phaser from 'phaser';
-import type { BattleState } from '../../src/core/battle/types';
+import type { BattleEvent, BattleState } from '../../src/core/battle/types';
 import type { ContentIndex } from '../../src/core/content/loader';
 
 type MenuBattle = Phaser.Scene & {
@@ -17,6 +17,37 @@ async function start(page: Page) {
   await expect(page.locator('[data-cmd="skill"]')).toBeVisible();
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
 }
+
+test('同じターンの手動交代と自動交代でそれぞれの仲間を表示する', async ({ page }) => {
+  test.setTimeout(90_000);
+  await start(page);
+  const observed = await page.evaluate(async () => {
+    const battle = window.__nq.scene.getScene('Battle') as MenuBattle & {
+      animator: { play(event: BattleEvent): Promise<void> };
+      palSprite: Phaser.GameObjects.Image;
+    };
+    const ally = battle.state.ally;
+    ally.monsters = ['aomori-ringoron', 'aomori-bunakko'].map((refId, index) => ({
+      ...ally.hero,
+      id: `partner-${index}`,
+      refId,
+      name: battle.content.monsters.get(refId)!.name,
+      isHero: false,
+      hp: index === 0 ? 0 : 10,
+    }));
+    ally.activeMonsterIndex = 1;
+    await battle.animator.play({ t: 'swap', from: 'previous', to: 'partner-0' });
+    const incoming = { key: battle.palSprite.texture.key, alpha: battle.palSprite.alpha };
+    await battle.animator.play({ t: 'ko', side: 'ally', targetId: 'partner-0' });
+    const knockedOut = battle.palSprite.alpha;
+    await battle.animator.play({ t: 'swap', from: 'partner-0', to: 'partner-1', auto: true });
+    return { incoming, knockedOut, replacement: battle.palSprite.texture.key };
+  });
+  expect(observed.incoming.key).toContain('aomori-ringoron');
+  expect(observed.incoming.alpha).toBe(1);
+  expect(observed.knockedOut).toBe(0);
+  expect(observed.replacement).toContain('aomori-bunakko');
+});
 
 test('縦並びのバトルコマンドは下矢印で次の行を選ぶ', async ({ page }) => {
   test.setTimeout(90_000);

@@ -24,7 +24,6 @@ import { filterCandidates, hasCandidate, MasteryStore, type QuestionBank } from 
 import { BattleHud } from '../ui/battle/BattleHud';
 import {
   HudStore,
-  type AllyView,
   type BannerKind,
   type CommandOption,
   type EnemyView,
@@ -425,8 +424,10 @@ export class BattleScene extends Phaser.Scene {
     this.addShadow(this.heroSprite, this.layout.hero.y, 12);
     this.palSprite = this.makePartnerSprite(this.layout.partner.x);
   }
-  private makePartnerSprite(x: number): Sprite | null {
-    const m = this.state.ally.monsters[this.state.ally.activeMonsterIndex];
+  private makePartnerSprite(x: number, enteringId?: string): Sprite | null {
+    const { monsters, activeMonsterIndex } = this.state.ally;
+    const m =
+      enteringId === undefined ? monsters[activeMonsterIndex] : monsters.find((m) => m.id === enteringId);
     const def = m && this.content.monsters.get(m.refId);
     if (!m || !def) return null;
     const sp = createMonsterSprite(
@@ -435,13 +436,13 @@ export class BattleScene extends Phaser.Scene {
       x,
       this.layout.partner.y,
       ensureMonsterTexture(this.textures, def, def.element, MONSTER_SIZE.normal, false),
-      m.hp,
+      enteringId === undefined ? m.hp : undefined,
     )
       .setOrigin(0.5, 1)
       .setDepth(11);
     sp.setScale(monsterImageScale(sp.width, sp.height, MONSTER_SIZE.normal, this.layout.partner.scale));
     if (sp.getData('monsterIdle')) sp.setFlipX(true);
-    if (m.hp <= 0) stopMonsterAnimation(sp);
+    if (enteringId === undefined && m.hp <= 0) stopMonsterAnimation(sp);
     this.addShadow(sp, this.layout.partner.y, 22);
     return sp;
   }
@@ -558,10 +559,6 @@ export class BattleScene extends Phaser.Scene {
     return buildEnemyView(this.state, hp);
   }
 
-  private allyViews(): AllyView[] {
-    return buildAllyViews(this.state, this.gs, this.content);
-  }
-
   /** 教科ゲージ：低学年は3教科、高学年は増えた教科も表示する。 */
   private gaugeViews(): SubjectGaugeView[] {
     return buildGaugeViews(
@@ -590,7 +587,7 @@ export class BattleScene extends Phaser.Scene {
     this.hud.set({
       enemy: this.enemyView(),
       turn: s.outcome === 'ongoing' ? s.turn : null,
-      allies: this.allyViews(),
+      allies: buildAllyViews(s, this.gs, this.content),
       gauges: this.gaugeViews(),
       gaugeLayout: this.gs.learning.grade <= 2 ? 'frame' : 'bars',
       combo: { count: c, percent: Math.round((comboBonus(c, this.content.settings) - 1) * 100) },
@@ -1127,7 +1124,7 @@ export class BattleScene extends Phaser.Scene {
         setPartner: (sprite) => (this.palSprite = sprite),
         of: (id) => this.spriteOf(id),
         anchor: (id) => this.anchorOf(id),
-        makePartner: (x) => this.makePartnerSprite(x),
+        makePartner: (x, id) => this.makePartnerSprite(x, id),
         destroy: (sprite) => this.destroySprite(sprite),
         walk: (sprite, x, ms) => this.walk(sprite, x, ms),
         stopBob: (sprite, baseY) => this.stopBob(sprite, baseY),

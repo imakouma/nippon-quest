@@ -35,7 +35,7 @@ export interface BattleEventAnimationPort {
     setPartner(sprite: Sprite | null): void;
     of(id: string): Sprite | null;
     anchor(id: string): { x: number; y: number };
-    makePartner(x: number): Sprite | null;
+    makePartner(x: number, id: string): Sprite | null;
     destroy(sprite: Sprite): void;
     walk(sprite: Sprite, x: number, ms: number): Promise<void>;
     stopBob(sprite: Sprite, baseY: number): void;
@@ -285,7 +285,7 @@ export class BattleEventAnimator {
           await p.sprites.walk(old, OFF_RIGHT, 300);
           p.sprites.destroy(old);
         }
-        p.sprites.setPartner(p.sprites.makePartner(OFF_RIGHT));
+        p.sprites.setPartner(p.sprites.makePartner(OFF_RIGHT, event.to));
         p.hud.sync();
         const partner = p.sprites.partner();
         if (partner) {
