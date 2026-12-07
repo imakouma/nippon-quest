@@ -23,6 +23,7 @@ import { setDictionary, tOpt, type I18nDict } from '../ui/i18n';
 import { createSpeaker } from '../ui/overlay';
 import { kanjiGradeTable, setKanjiLevel, stripRuby, type KanjiGradeTable } from '../ui/ruby';
 import { RubyLabel } from '../ui/RubyLabel';
+import { QuestionFrame } from '../ui/QuestionFrame';
 import { EditorQuestionForm } from './editorQuestionForm';
 import { QuestionList, questionLabel } from './QuestionList';
 import { checkQuestion, parseQuestion, toEntries, type QuestionEntry } from './questionReviewEntries';
@@ -74,6 +75,11 @@ function App() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [running, setRunning] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
+  const [questionHost] = useState(() => {
+    const host = document.createElement('div');
+    host.className = 'nq-bq-slot';
+    return host;
+  });
   const abort = useRef<AbortController | null>(null);
   const runId = useRef(0);
   const opened = useRef(false);
@@ -269,7 +275,7 @@ function App() {
     setGrade(q.grade);
     if (kanji) setKanjiLevel({ grade: q.grade, table: kanji.table, names: kanji.names });
     const container = document.createElement('div');
-    stage.current!.replaceChildren(container);
+    questionHost.replaceChildren(container);
     const ctl = new AbortController();
     abort.current = ctl;
     setRunning(true);
@@ -575,7 +581,9 @@ function App() {
                 </pre>
               )}
               <div class="pg-stage-shell">
-                <div class="pg-stage" ref={stage} />
+                <div class="pg-stage" ref={stage}>
+                  <QuestionFrame host={questionHost} title={pgText('preview')} embedded />
+                </div>
                 {!question && <p class="pg-stage-empty">{pgText('stageEmpty')}</p>}
               </div>
             </section>
