@@ -25,6 +25,7 @@ export function SettingsOverlay({
   onClose: () => void;
 }) {
   const [page, setPage] = useState<'controls' | 'sound'>();
+  const lastPage = useRef<'controls' | 'sound'>('controls');
   const [playing, setPlaying] = useState(false);
   const direction = useRef<VirtualStickDirection | null>(null);
   const stepDirection = useRef<VirtualStickDirection | null>(null);
@@ -37,12 +38,14 @@ export function SettingsOverlay({
   };
   const pointer = useRef<number>();
   const dialogRef = useRef<HTMLElement>(null);
-  useModalFocus(dialogRef, page ? '.nq-settings-back' : '.nq-settings-card');
+  useModalFocus(dialogRef, page ? '.nq-settings-back' : `[data-settings-page="${lastPage.current}"]`);
   const back = () => {
     resetPracticeInput();
     setPlaying(false);
-    if (page) setPage(undefined);
-    else onClose();
+    if (page) {
+      lastPage.current = page;
+      setPage(undefined);
+    } else onClose();
   };
   const control = game.settings.movementControl ?? 'stick';
   const defaults = { ...idleLayout, opacity: control === 'stick' ? 42 : 100 };
@@ -92,7 +95,12 @@ export function SettingsOverlay({
         </header>
         {!page && (
           <div class="nq-menu-home nq-settings-cards">
-            <button type="button" class="nq-menu-card nq-settings-card" onClick={() => setPage('controls')}>
+            <button
+              type="button"
+              class="nq-menu-card nq-settings-card"
+              data-settings-page="controls"
+              onClick={() => setPage('controls')}
+            >
               <span class="nq-menu-card-icon">
                 <span class="nq-settings-cross" aria-hidden="true" />
               </span>
@@ -103,6 +111,7 @@ export function SettingsOverlay({
             <button
               type="button"
               class="nq-menu-card nq-settings-card nq-menu-card-monsters"
+              data-settings-page="sound"
               onClick={() => setPage('sound')}
             >
               <span class="nq-menu-card-icon">
