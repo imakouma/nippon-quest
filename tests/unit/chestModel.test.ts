@@ -18,9 +18,12 @@ describe('宝箱表示モデル', () => {
       fallbackName: 'たからばこ',
     });
 
-    const rewarded = applyChestReward(game, chest, c.items.get(chest.itemId), 10);
+    const { state: rewarded, received } = applyChestReward(game, chest, c.items.get(chest.itemId), 10);
 
+    expect(received).toBe(2);
     expect(rewarded.inventory['common-tetsu']).toBe(2);
+    game.inventory['common-tetsu'] = Number.MAX_SAFE_INTEGER - 1;
+    expect(applyChestReward(game, chest, c.items.get(chest.itemId), 10).received).toBe(1);
     expect(rewarded.dex.items).toContain('common-tetsu');
     expect(rewarded.progress.chestsOpened).toContain('aomori-town:chest_1');
     expect(rewarded.updatedAt).toBe(10);
@@ -101,9 +104,15 @@ describe('宝箱表示モデル', () => {
       items: c.items,
     })!;
 
-    const rewarded = applyChestReward(game, chest, c.items.get(chest.itemId), 10);
+    const { state: rewarded, received } = applyChestReward(game, chest, c.items.get(chest.itemId), 10);
 
+    expect(received).toBe(1);
     expect(rewarded.inventory['aomori-ringo']).toBe(1);
+    game.inventory['aomori-ringo'] = Number.MAX_SAFE_INTEGER;
+    const capped = applyChestReward(game, chest, c.items.get(chest.itemId), 10);
+    expect(capped.received).toBe(0);
+    expect(capped.state.dex.motifs).toContain('aomori.ringo');
+    expect(capped.state.progress.chestsOpened).toContain(chest.key);
     expect(rewarded.dex.items).toContain('aomori-ringo');
     expect(rewarded.dex.motifs).toContain('aomori.ringo');
     expect(rewarded.progress.chestsOpened).toContain('aomori-field:box_ringo');

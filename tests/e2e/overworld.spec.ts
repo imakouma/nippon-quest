@@ -610,6 +610,27 @@ test('宝箱はキーとタップを重ねても報酬を一度だけ与え、�
   expect((await savedState(page)).inventory['aomori-ringo']).toBe(1);
 });
 
+test('所持上限の宝箱は入手できなかったことを表示する', async ({ page }) => {
+  test.setTimeout(90_000);
+  await startField(page);
+  await teleport(page, [122, 99]);
+  await page.evaluate(() => {
+    window.__nq.registry.get('game').inventory['aomori-ringo'] = Number.MAX_SAFE_INTEGER;
+  });
+  await page.keyboard.press('ArrowRight');
+  await interactByKeyAndTap(page);
+  await page.locator('.nq-cutin').click();
+  const dialogue = page.locator('.nq-dlg');
+  await expect(dialogue).toBeVisible();
+  const message = dialogue.getByText(/てに はいらなかった/);
+  for (let i = 0; i < 3 && !(await message.isVisible()); i++) {
+    await dialogue.click({ position: { x: 420, y: 410 } });
+  }
+  await expect(message).toBeVisible();
+  await finishDialogue(page);
+  expect((await savedState(page)).inventory['aomori-ringo']).toBe(Number.MAX_SAFE_INTEGER);
+});
+
 test('通常イベントはキーとタップを重ねても選択肢を一度だけ出し、見送った後に再開できる', async ({ page }) => {
   test.setTimeout(180_000);
   await startField(page);
