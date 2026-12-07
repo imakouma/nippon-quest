@@ -13,7 +13,11 @@ test('商人の会話から売買を選び直す', async ({ page }) => {
   await page.evaluate(() => {
     const game = window.__nq;
     const state = game.registry.get('game');
-    game.registry.set('game', { ...state, inventory: { 'aomori-ringo': 1, 'common-musubi-dama': 3 } });
+    game.registry.set('game', {
+      ...state,
+      inventory: { 'aomori-ringo': 1, 'common-musubi-dama': 3 },
+      party: { ...state.party, bagItems: ['aomori-ringo', 'common-musubi-dama'] },
+    });
     const field = game.scene.getScene('Overworld') as Phaser.Scene & {
       openShop(speaker: string): Promise<void>;
     };
@@ -72,6 +76,9 @@ test('商人の会話から売買を選び直す', async ({ page }) => {
         'aomori-ringo': 1,
         'common-musubi-dama': remaining,
       });
+    expect(await page.evaluate(() => window.__nq.registry.get('game').party.bagItems)).toContain(
+      'common-musubi-dama',
+    );
     await expect(rows.last()).toBeFocused();
     await page.keyboard.press('ArrowUp');
     await expect(rows.first()).toBeFocused();
@@ -89,6 +96,7 @@ test('商人の会話から売買を選び直す', async ({ page }) => {
   await expect(sellAction).toBeEnabled();
   await sellAction.click();
   await expect(rows).toHaveCount(0);
+  expect(await page.evaluate(() => window.__nq.registry.get('game').party.bagItems)).toEqual([]);
   await expect(sell.getByRole('button', { name: /とじる/ })).toBeFocused();
   await sell.getByRole('button', { name: /とじる/ }).click();
   await expect(page.getByRole('menuitem', { name: /やめる/ })).toBeVisible();

@@ -177,6 +177,21 @@ describe('おみせ・やどや・かじや', () => {
     expect(sellItem(gs, keyItem)).toBeNull();
   });
 
+  it('持ち込み中の道具を売り切ると配置が外れ、買い直しても自動では入らない', () => {
+    const game = fresh();
+    const apple = c.items.get('aomori-ringo')!;
+    game.inventory[apple.id] = 2;
+    game.party.bagItems = [apple.id, 'common-musubi-dama'];
+    const partial = sellItem(game, apple)!;
+    expect(partial.party.bagItems).toEqual(game.party.bagItems);
+    const soldOut = sellItem(partial, apple)!;
+    expect(soldOut.party.bagItems).toEqual(['common-musubi-dama']);
+    expect(buyItem(soldOut, { itemId: apple.id, price: apple.price! })?.party.bagItems).toEqual([
+      'common-musubi-dama',
+    ]);
+    expect(game.party.bagItems).toContain(apple.id);
+  });
+
   it('やどやの ねだんは 100G で、おかねが あれば 100G はらって とまる', () => {
     expect(INN_PRICE).toBe(100);
     gs = fresh();
