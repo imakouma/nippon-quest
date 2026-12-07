@@ -195,16 +195,24 @@ test('まちがいノートは日付不明を含めて日ごとの問題数を�
   await page.locator('.nqn-subjects button').first().click();
   const recent = page.locator('aside .nqn-dates button');
   await expect(recent).toHaveCount(3);
+  await expect(recent.first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.nqn-questions button')).toHaveCount(2);
   await expect(recent.nth(0).locator('small')).toContainText('あと 2');
   await expect(recent.nth(1).locator('small')).toContainText('あと 1');
   await expect(recent.nth(2).locator('small')).toContainText('あと 1');
 
   await page.locator('.nqn-journal aside > button').click();
   const archive = page.locator('.nqn-journal section .nqn-dates button');
-  await page.getByRole('button', { name: '2026/11', exact: true }).click();
+  await expect(page.getByRole('button', { name: '2026/11', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await expect(archive).toHaveCount(2);
   await expect(archive.first().locator('small')).toContainText('あと 2');
   await page.locator('.nqn-months button').last().click();
   await expect(archive).toHaveCount(1);
   await expect(archive.first().locator('small')).toContainText('あと 1');
+  await archive.first().click();
+  await expect(recent.last()).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.nqn-questions button')).toHaveCount(1);
 });

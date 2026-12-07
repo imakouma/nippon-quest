@@ -64,8 +64,8 @@ function Ink({ stamp, q }: { stamp: Stamp; q?: QuestionBase }) {
 export function MistakeNotebook(p: Props) {
   const [screen, setScreen] = useState<Screen>('home');
   const [subject, setSubject] = useState<QuestionBase['subject']>('kokugo');
-  const [date, setDate] = useState('');
-  const [month, setMonth] = useState('');
+  const [date, setDate] = useState<string | null>(null);
+  const [month, setMonth] = useState<string | null>(null);
   const [card, setCard] = useState(0);
   const [detail, setDetail] = useState<Stamp>();
   const [question, setQuestion] = useState<QuestionBase>();
@@ -175,8 +175,8 @@ export function MistakeNotebook(p: Props) {
   for (const row of rows) countByDay.set(row.date, (countByDay.get(row.date) ?? 0) + 1);
   const days = [...countByDay.keys()];
   const months = [...new Set(days.map((d) => d.slice(0, 7)))];
-  const current = days.includes(date) ? date : days[0];
-  const selectedMonth = months.includes(month) ? month : months[0];
+  const current = date !== null && days.includes(date) ? date : days[0];
+  const selectedMonth = month !== null && months.includes(month) ? month : months[0];
   const showDate = (d: string) =>
     d
       ? t('field.notebook.date', { month: Number(d.slice(5, 7)), day: Number(d.slice(8)) })
@@ -293,8 +293,8 @@ export function MistakeNotebook(p: Props) {
                   style={{ '--nqn-door': doorColors[i] }}
                   onClick={() => {
                     setSubject(s);
-                    setDate('');
-                    setMonth('');
+                    setDate(null);
+                    setMonth(null);
                     setScreen('list');
                   }}
                 >
