@@ -23,7 +23,7 @@ import { setDictionary, tOpt, type I18nDict } from '../ui/i18n';
 import { createSpeaker } from '../ui/overlay';
 import { kanjiGradeTable, setKanjiLevel, stripRuby, type KanjiGradeTable } from '../ui/ruby';
 import { RubyLabel } from '../ui/RubyLabel';
-import { QuestionFrame } from '../ui/QuestionFrame';
+import { QuestionReviewFrame } from './QuestionReviewFrame';
 import { EditorQuestionForm } from './editorQuestionForm';
 import { QuestionList, questionLabel } from './QuestionList';
 import { checkQuestion, parseQuestion, toEntries, type QuestionEntry } from './questionReviewEntries';
@@ -582,7 +582,7 @@ function App() {
               )}
               <div class="pg-stage-shell">
                 <div class="pg-stage" ref={stage}>
-                  <QuestionFrame host={questionHost} title={pgText('preview')} embedded />
+                  <QuestionReviewFrame host={questionHost} title={pgText('preview')} />
                 </div>
                 {!question && <p class="pg-stage-empty">{pgText('stageEmpty')}</p>}
               </div>

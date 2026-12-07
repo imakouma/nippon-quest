@@ -1,5 +1,6 @@
 import type { QuestionRenderer } from '../../contracts';
 import { t } from '../../../ui/i18n';
+import { fitSplitQuestionText } from './fitSplitQuestionText';
 import { prepareQuestionImages, questionImagePaths } from './questionImages';
 
 const DESIGN_WIDTH = 960;
@@ -17,15 +18,37 @@ export function questionScale(width: number, height: number, contentHeight: numb
 }
 
 export function fitQuestionViewport(viewport: HTMLElement, canvas: HTMLElement): void {
-  const design = questionDesign(viewport.clientWidth, viewport.clientHeight);
+  const { clientWidth, clientHeight } = viewport;
+  const design = questionDesign(clientWidth, clientHeight);
+  // The outer frame already scales as a unit. Split questions lay out inside its actual body.
+  const question = canvas.querySelector<HTMLElement>(':scope > .nq-q-split');
+  const fitBody =
+    design.layout === 'landscape' &&
+    clientWidth > 0 &&
+    clientHeight > 0 &&
+    viewport.closest('.nq-bq-host') &&
+    question;
+  const width = fitBody ? clientWidth : design.width;
+  const minHeight = fitBody ? clientHeight : design.height;
   canvas.dataset.layout = design.layout;
-  canvas.style.width = `${design.width}px`;
-  canvas.style.minHeight = `${design.height}px`;
-  const height = Math.max(design.height, canvas.scrollHeight);
-  const scale = questionScale(viewport.clientWidth, viewport.clientHeight, height);
+  canvas.style.width = `${width}px`;
+  canvas.style.minHeight = `${minHeight}px`;
+  canvas.style.height = fitBody ? `${minHeight}px` : '';
+  if (fitBody) fitSplitQuestionText(fitBody, minHeight);
+  else if (question) {
+    for (const label of question.querySelectorAll<HTMLElement>('.nq-q-prompt p, .nq-choice-content')) {
+      label.style.removeProperty('font-size');
+      label.style.removeProperty('transform');
+    }
+    for (const image of question.querySelectorAll<HTMLElement>('.nq-choice-content img')) {
+      image.style.removeProperty('max-height');
+    }
+  }
+  const height = Math.max(minHeight, canvas.scrollHeight);
+  const scale = Math.min(clientWidth / width, clientHeight / height);
   canvas.style.transform = `scale(${scale})`;
-  canvas.style.left = `${Math.max(0, (viewport.clientWidth - design.width * scale) / 2)}px`;
-  canvas.style.top = `${Math.max(0, (viewport.clientHeight - height * scale) / 2)}px`;
+  canvas.style.left = `${Math.max(0, (clientWidth - width * scale) / 2)}px`;
+  canvas.style.top = `${Math.max(0, (clientHeight - height * scale) / 2)}px`;
   viewport.dataset.scale = String(scale);
   viewport.dataset.contentHeight = String(height);
 }
@@ -59,6 +82,9 @@ export function withQuestionViewport(renderer: QuestionRenderer): QuestionRender
         }
         const result = renderer.mount({ ...ctx, assets, container: canvas });
         fit();
+        void document.fonts?.ready.then(() => {
+          if (canvas.isConnected) fit();
+        });
         return await result;
       } finally {
         observer.disconnect();
