@@ -42,6 +42,8 @@ test('横画面で暗証番号を入力して保護者設定を開ける', async
   await page.setViewportSize({ width: size.height, height: size.width });
   const state = createNewGame({ name: 'ハル', grade: 1 });
   state.progress.counters['story.prologue'] = 1;
+  state.settings.bgmVolume = 0.45;
+  state.settings.seVolume = 0.55;
   await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
     times: 1,
   });
@@ -63,6 +65,16 @@ test('横画面で暗証番号を入力して保護者設定を開ける', async
   await page.screenshot({ path: info.outputPath('parent-pin-landscape.png') });
   await parent.getByRole('button', { name: 'ひらく' }).tap();
   await expect(parent.locator('.nq-parent-content')).toBeVisible();
+  const volumes = parent.locator('.nq-parent-sliders input[type="range"]');
+  const bgm = volumes.first();
+  await expect(bgm).toHaveValue('0.45');
+  await expect(bgm.locator('..')).toContainText('45%');
+  await expect(volumes.nth(1)).toHaveValue('0.55');
+  await expect(volumes.nth(1).locator('..')).toContainText('55%');
+  await bgm.press('ArrowRight');
+  await expect(bgm).toHaveValue('0.5');
+  await expect(bgm.locator('..')).toContainText('50%');
+  expect(await page.evaluate(() => window.__nq.registry.get('game').settings.bgmVolume)).toBe(0.5);
   const text = parent.getByRole('textbox', { name: 'セーブデータJSON' });
   const field = page.locator('canvas[data-player-tile]');
   const position = await field.getAttribute('data-player-tile');

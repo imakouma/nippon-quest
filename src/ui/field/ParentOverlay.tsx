@@ -276,7 +276,7 @@ export function ParentOverlay({
                     type="range"
                     min="0"
                     max="1"
-                    step="0.1"
+                    step="0.05"
                     value={game.settings.bgmVolume}
                     onInput={(ev) => patchSettings({ bgmVolume: Number(ev.currentTarget.value) })}
                   />{' '}
@@ -288,7 +288,7 @@ export function ParentOverlay({
                     type="range"
                     min="0"
                     max="1"
-                    step="0.1"
+                    step="0.05"
                     value={game.settings.seVolume}
                     onInput={(ev) => patchSettings({ seVolume: Number(ev.currentTarget.value) })}
                   />{' '}
