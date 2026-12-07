@@ -506,7 +506,6 @@ export function MenuOverlay({
             nodes={roadmapView?.nodes ?? roadmap}
             available={availableRoadmapSubjects(roadmapView?.nodes ?? roadmap, developerMode)}
             onOpen={(subject, grade) => setAtlasBook({ subject, grade })}
-            onContinue={onRoadmapSelect}
           />
         ) : atlasProgress ? (
           <RoadmapAtlas

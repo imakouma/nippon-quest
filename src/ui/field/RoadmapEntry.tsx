@@ -24,7 +24,6 @@ type Props = {
   nodes: RoadmapNode[];
   available: Set<string>;
   onOpen: (subject: string, grade: number) => void;
-  onContinue: (unitId: string) => void;
 };
 
 export function RoadmapEntryTitle() {
@@ -36,7 +35,7 @@ export function RoadmapEntryTitle() {
   );
 }
 
-export function RoadmapEntry({ nodes, available, onOpen, onContinue }: Props) {
+export function RoadmapEntry({ nodes, available, onOpen }: Props) {
   const [selected, setSelected] = useState<Record<string, number>>({});
   const pendingCoverFocus = useRef<{ subject: string; grade: number } | null>(null);
   const progressBySubject = useMemo(() => {
@@ -57,24 +56,6 @@ export function RoadmapEntry({ nodes, available, onOpen, onContinue }: Props) {
     }
     return subjects;
   }, [nodes]);
-  const recent = useMemo(() => {
-    let latest: RoadmapNode | undefined;
-    let latestTime = -Infinity;
-    for (const node of nodes) {
-      const time = node.lastStudiedAt;
-      if (
-        time &&
-        time > latestTime &&
-        available.has(node.subject) &&
-        node.visibility === 'revealed' &&
-        node.state !== 'locked'
-      ) {
-        latest = node;
-        latestTime = time;
-      }
-    }
-    return latest;
-  }, [nodes, available]);
 
   return (
     <section class="nq-learning-entry" aria-label={displayText(t('field.learningEntryTitle'))}>
@@ -177,11 +158,6 @@ export function RoadmapEntry({ nodes, available, onOpen, onContinue }: Props) {
           </span>
         ))}
       </div>
-      {recent && (
-        <button type="button" class="nq-learning-continue" onClick={() => onContinue(recent.id)}>
-          <RubyLabel text={t('field.learningContinue')} /> › <RubyLabel text={recent.name} />
-        </button>
-      )}
     </section>
   );
 }

@@ -34,9 +34,8 @@ function node(id: string, subject: string, lastStudiedAt?: number): RoadmapNode 
 }
 
 describe('学習メニュー入口', () => {
-  it('未解放の教科を選べず、最後に学んだ単元の続きを開く', () => {
+  it('学習履歴があっても再開ボタンは表示せず、解放済みの教科を開ける', () => {
     const onOpen = vi.fn();
-    const onContinue = vi.fn();
     act(() =>
       render(
         <RoadmapEntry
@@ -48,23 +47,18 @@ describe('学習メニュー入口', () => {
           ]}
           available={new Set(['kokugo', 'sansu'])}
           onOpen={onOpen}
-          onContinue={onContinue}
         />,
         document.body,
       ),
     );
     expect(document.querySelector<HTMLButtonElement>('.nq-learning-book-rika')?.disabled).toBe(true);
-    act(() => document.querySelector<HTMLButtonElement>('.nq-learning-continue')!.click());
-    expect(onContinue).toHaveBeenCalledWith('recent');
+    expect(document.querySelector('.nq-learning-continue')).toBeNull();
     act(() => document.querySelector<HTMLButtonElement>('.nq-learning-book-kokugo')!.click());
     expect(onOpen).toHaveBeenCalledWith('kokugo', 1);
   });
-  it('同時刻では先に並ぶ単元を選び、学年を切り替えても履歴を再検索しない', () => {
-    const onContinue = vi.fn();
-    const timestamps = [10, 30, 20, 30, 40];
-    let reads = 0;
+  it('学年を切り替えても教科別の進捗を再集計しない', () => {
     let subjectReads = 0;
-    const nodes = timestamps.map((time, index): RoadmapNode => ({
+    const nodes = Array.from({ length: 5 }, (_, index): RoadmapNode => ({
       ...node(`unit-${index}`, 'sansu'),
       get subject() {
         subjectReads++;
@@ -72,28 +66,15 @@ describe('学習メニュー入口', () => {
       },
       grade: index === 0 ? 2 : 1,
       state: index === 4 ? 'locked' : 'open',
-      get lastStudiedAt() {
-        reads++;
-        return time;
-      },
     }));
     const available = new Set(['sansu']);
-    act(() =>
-      render(
-        <RoadmapEntry nodes={nodes} available={available} onOpen={() => {}} onContinue={onContinue} />,
-        document.body,
-      ),
-    );
-    expect(reads).toBe(nodes.length);
+    act(() => render(<RoadmapEntry nodes={nodes} available={available} onOpen={() => {}} />, document.body));
     const cover = () => document.querySelector('.nq-learning-book-sansu .nq-learning-meter-count');
     expect(cover()?.textContent).toBe('0 / 1');
     subjectReads = 0;
     act(() => document.querySelector<HTMLButtonElement>('.nq-learning-stacked-spine')!.click());
     expect(cover()?.textContent).toBe('0 / 4');
     expect(subjectReads).toBe(0);
-    expect(reads).toBe(nodes.length);
-    act(() => document.querySelector<HTMLButtonElement>('.nq-learning-continue')!.click());
-    expect(onContinue).toHaveBeenCalledWith('unit-1');
   });
 
   it('フォーカスした背表紙を選ぶと新しい表紙へフォーカスを移す', () => {
@@ -104,7 +85,6 @@ describe('学習メニュー入口', () => {
           nodes={[node('first', 'sansu'), { ...node('second', 'sansu'), grade: 2 }]}
           available={new Set(['sansu'])}
           onOpen={onOpen}
-          onContinue={() => {}}
         />,
         document.body,
       ),
@@ -122,12 +102,7 @@ describe('学習メニュー入口', () => {
   it('学習履歴がなければ「前回のつづき」を表示しない', () => {
     act(() =>
       render(
-        <RoadmapEntry
-          nodes={[node('first', 'sansu')]}
-          available={new Set(['sansu'])}
-          onOpen={() => {}}
-          onContinue={() => {}}
-        />,
+        <RoadmapEntry nodes={[node('first', 'sansu')]} available={new Set(['sansu'])} onOpen={() => {}} />,
         document.body,
       ),
     );
