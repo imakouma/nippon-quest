@@ -148,5 +148,10 @@ for (const tab of ['マナビモノ', 'おたから']) {
     await expect(owned.locator('.nq-dex-card-number')).toHaveText(ownedNumber!);
     const numbers = await cards.locator('.nq-dex-card-number').allTextContents();
     expect(new Set(numbers).size).toBe(numbers.length);
+    const back = page.locator('button.nq-menu-back');
+    await back.focus();
+    await page.keyboard.press('z');
+    await expect(page.locator('.nq-menu-home')).toBeVisible();
+    await expect(detail).toHaveCount(0);
   });
 }

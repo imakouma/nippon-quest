@@ -340,21 +340,17 @@ export function MenuOverlay({
       }
       switch (ev.key) {
         case 'ArrowUp':
-          if (L.isDex && L.visibleIndexes.length)
+        case 'ArrowDown': {
+          const direction = ev.key === 'ArrowUp' ? -1 : 1;
+          const count = L.visibleIndexes.length;
+          if (L.isDex && count)
             L.pick(
-              L.visibleIndexes[
-                (L.visibleSel - (L.dexColumns % L.visibleIndexes.length) + L.visibleIndexes.length) %
-                  L.visibleIndexes.length
-              ]!,
+              L.visibleIndexes[(L.visibleSel + direction * (L.dexColumns % count) + count) % count]!,
               true,
             );
-          else if (L.n) L.pick((L.sel - 1 + L.n) % L.n, true);
+          else if (L.n) L.pick((L.sel + direction + L.n) % L.n, true);
           break;
-        case 'ArrowDown':
-          if (L.isDex && L.visibleIndexes.length)
-            L.pick(L.visibleIndexes[(L.visibleSel + L.dexColumns) % L.visibleIndexes.length]!, true);
-          else if (L.n) L.pick((L.sel + 1) % L.n, true);
-          break;
+        }
         case 'ArrowLeft':
           if (L.isDex && L.visibleIndexes.length)
             L.pick(
@@ -370,7 +366,10 @@ export function MenuOverlay({
         case ' ':
         case 'z':
         case 'Z':
-          if (!L.isDex || !ev.repeat) L.act();
+          if (L.isDex && ev.repeat) break;
+          if (/^z$/i.test(ev.key) && ev.target === dialogRef.current?.querySelector('.nq-menu-back'))
+            L.backToHome();
+          else L.act();
           break;
         case 'Escape':
         case 'x':
