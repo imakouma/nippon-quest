@@ -61,22 +61,23 @@ export function ParentOverlay({
     [game.learning.conceptStates],
   );
   const latestDiagnosis = useMemo(() => {
-    const failed = [...game.learning.attempts]
-      .reverse()
-      .find(({ score, questionId }) => score < 0.8 && questionLinksById.has(questionId));
-    if (!failed) return null;
-    const link = questionLinksById.get(failed.questionId);
-    if (!link) return null;
-    return {
-      questionId: failed.questionId,
-      candidates: diagnosisCandidates(
-        curriculumGraph,
-        link,
-        game.learning.conceptStates,
-        failed.finalAnswer,
-      ).slice(0, 3),
-    };
-  }, [game.learning.attempts, game.learning.conceptStates]);
+    if (!unlocked) return null;
+    const { attempts, conceptStates } = game.learning;
+    for (let index = attempts.length - 1; index >= 0; index--) {
+      const attempt = attempts[index]!;
+      if (attempt.score >= 0.8) continue;
+      const link = questionLinksById.get(attempt.questionId);
+      if (!link) continue;
+      return {
+        questionId: attempt.questionId,
+        candidates: diagnosisCandidates(curriculumGraph, link, conceptStates, attempt.finalAnswer).slice(
+          0,
+          3,
+        ),
+      };
+    }
+    return null;
+  }, [unlocked, game.learning.attempts, game.learning.conceptStates]);
   const dueText = (dueAt: number) => {
     const days = Math.ceil((dueAt - Date.now()) / DAY);
     if (days <= 0) return t('parent.reviewNow');
