@@ -106,8 +106,12 @@ export function pickQuestion(
   }
   if (opts.battleQuestionStatus)
     candidates = battleQuestionPool(candidates, opts.battleQuestionStatus, recentIds);
-  const units = [...new Set(candidates.map((c) => c.unit))];
-  const preferred = new Set(q.preferUnits ?? mastery.weakUnits(units, threshold));
+  const preferred = new Set(
+    q.preferUnits ??
+      [...new Set(candidates.map((candidate) => candidate.unit))].filter(
+        (unit) => mastery.get(unit) < threshold,
+      ),
+  );
   const weak = candidates.filter((c) => preferred.has(c.unit));
   const review = candidates.filter((c) => !preferred.has(c.unit));
   const pool =
