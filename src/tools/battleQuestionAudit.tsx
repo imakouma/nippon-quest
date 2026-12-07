@@ -150,6 +150,11 @@ function AuditApp() {
                 host.current.querySelector<HTMLElement>('.nq-question-viewport')!,
                 host.current.querySelector<HTMLElement>('.nq-question-canvas')!,
               );
+              if (question.type === 'map-tap') {
+                // The map computes marker coordinates after the resized image has been laid out.
+                await nextFrame();
+                await nextFrame();
+              }
               const issues = inspectQuestion(host.current);
               const timer = stage.current!.querySelector('.nq-bq-head [role="progressbar"]');
               const timerBounds = timer?.getBoundingClientRect();
