@@ -107,6 +107,30 @@ describe('わざの しんか', () => {
     expect(ch.learned.map((s) => s.id)).toEqual(['sk-rasseraa-no-hono']);
   });
 
+  it('★が同じ進化候補は技リストの順に一度ずつ割り当てる', async () => {
+    const { skillChanges } = await import('../../src/core/progression/evolution');
+    const { content } = await import('./helpers');
+    const c = await content();
+    const monster = c.monsters.get('aomori-nebutan')!;
+    const base = c.skills.get('sk-hinoko')!;
+    const skills = new Map(
+      (['old-a', 'old-b', 'expensive', 'first', 'second'] as const).map((id) => [
+        id,
+        { ...base, id, gauge: id === 'expensive' ? 3 : 1 },
+      ]),
+    );
+    const change = skillChanges(
+      { ...monster, skills: ['old-a', 'old-b'] },
+      { ...monster, skills: ['expensive', 'first', 'second'] },
+      skills,
+    );
+    expect(change.evolved.map(([old, next]) => [old.id, next.id])).toEqual([
+      ['old-a', 'first'],
+      ['old-b', 'second'],
+    ]);
+    expect(change.learned.map(({ id }) => id)).toEqual(['expensive']);
+  });
+
   it('しんか前の モンスターの こども わざは、しんか後に かならず 大人の わざに しんかする', async () => {
     const { skillChanges } = await import('../../src/core/progression/evolution');
     const { content } = await import('./helpers');
