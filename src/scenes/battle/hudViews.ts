@@ -289,6 +289,7 @@ export function buildCommandOptions(input: {
   const skillAllowed = skills.some(({ evaluation }) => evaluation.allowed);
   const special = skills.some(({ entry, evaluation }) => entry.skill.costGauge > 0 && evaluation.allowed);
   const exhausted =
+    !skillAllowed &&
     skills.length > 0 &&
     skills.every(({ entry }) => {
       const actor =
@@ -298,6 +299,7 @@ export function buildCommandOptions(input: {
       return remainingSkillMp(actor?.skillMp, entry.skill.id) === 0;
     });
   const resourceLocked =
+    !skillAllowed &&
     !itemAllowed &&
     !swapAllowed &&
     !recruit.allowed &&
