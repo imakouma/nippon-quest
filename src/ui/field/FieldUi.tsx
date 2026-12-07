@@ -63,6 +63,13 @@ export function FieldHud({
   return (
     <div
       class="nq-fhud"
+      onKeyDown={(event) => {
+        const button = event.target;
+        if (event.key.toLowerCase() !== 'z' || !(button instanceof HTMLButtonElement)) return;
+        if (!button.matches('button[aria-keyshortcuts~="Z"]')) return;
+        event.preventDefault();
+        if (!event.repeat) button.click();
+      }}
       style={
         touchLayout
           ? {
@@ -115,7 +122,7 @@ export function FieldHud({
             {dev.label}
           </button>
         )}
-        <button type="button" class="nq-win nq-fhud-btn" aria-keyshortcuts="I" onClick={onMenu}>
+        <button type="button" class="nq-win nq-fhud-btn" aria-keyshortcuts="I Z" onClick={onMenu}>
           <PixelIcon name="role-shop" scale={3} />
           {menuLabel}
         </button>
