@@ -175,6 +175,42 @@ describe('青森編の進行', () => {
     expect(game.party.owned).toHaveLength(1);
   });
 
+  it('弘前では橋の状態に合う水路の台詞を出し、修理を完了したときだけ記録する', async () => {
+    let game = setAomoriRikuResult(
+      chooseStoryCompanion(completeAomoriIzumiko(start()), 'iwate-izumiko'),
+      true,
+    );
+    const field = {
+      gs: () => game,
+      setGame: (current: GameState) => {
+        game = current;
+      },
+      talk: vi.fn<(lines: DialogueLine[]) => Promise<void>>().mockResolvedValue(undefined),
+      choose: vi.fn(async () => 1),
+      repairHirosakiBridge: vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true),
+    };
+    await visitAomoriStoryPlace(field, 'story.hirosaki.9');
+    expect(field.talk.mock.lastCall?.[0].map(({ text }) => text)).toEqual([
+      ja.field.hirosakiBridge.orchardSuccess,
+      ja.field.hirosakiBridge.bridgeNext,
+    ]);
+    await visitAomoriStoryPlace(field, 'story.hirosaki.11');
+    expect(game.progress.eventsDone).not.toContain('story.aomori.11');
+    await visitAomoriStoryPlace(field, 'story.hirosaki.11');
+    expect(game.progress.eventsDone).toContain('story.aomori.11');
+    expect(field.talk.mock.lastCall?.[0][0]).toMatchObject({
+      text: ja.field.hirosakiBridge.bridgeAfter,
+      illustration: aomoriBranchIllustration(11, game),
+    });
+
+    game.progress.eventsDone = game.progress.eventsDone.filter((flag) => flag !== 'story.aomori.9');
+    await visitAomoriStoryPlace(field, 'story.hirosaki.9');
+    expect(field.talk.mock.lastCall?.[0].map(({ text }) => text)).toEqual([
+      ja.field.hirosakiBridge.orchardSuccess,
+      ja.field.hirosakiBridge.alreadyRepaired,
+    ]);
+  });
+
   it.each(STORY_COMPANION_IDS)('%s で各地域の看板を解き、見送り後に県をクリアする', async (partner) => {
     let game = setAomoriRikuResult(chooseStoryCompanion(completeAomoriIzumiko(start()), partner), true);
     const field = {

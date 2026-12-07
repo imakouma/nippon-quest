@@ -40,6 +40,7 @@ interface GuidanceInput {
   aomoriNaming?: boolean;
   aomoriMusubiGrass?: number;
   aomoriOrchard?: number;
+  aomoriBridge?: number;
   tracked?: { areaId: string; id: string; regionId?: string } | null;
 }
 
@@ -58,6 +59,7 @@ export function aomoriGuidePoints(mapKey: string, map: Phaser.Tilemaps.Tilemap, 
     aomoriNaming: Boolean(travel?.querySelector('.nq-story-name')),
     aomoriMusubiGrass: tileFor('guide.aomori.musubi-grass'),
     aomoriOrchard: tileFor('story.hirosaki.9'),
+    aomoriBridge: tileFor('story.hirosaki.11'),
   };
 }
 
@@ -71,6 +73,7 @@ function unlockedTransitionTo(input: GuidanceInput, map: string | undefined): nu
 /** 実在する入口と進行状態だけを使い、HUD向けの目的と方向を選ぶ。 */
 export function resolveQuestGuidance(input: GuidanceInput): {
   direction: QuestDirection | 'map' | 'none';
+  forceArrow?: boolean;
   label: string;
   marker?: { x: number; y: number; angle: number };
   target?: [number, number];
@@ -165,6 +168,7 @@ export function resolveQuestGuidance(input: GuidanceInput): {
       const rival = game.progress.counters['story.aomori.riku'];
       let tile: number | undefined;
       let label = '';
+      let forceArrow = false;
       if (revisitTown) {
         tile = [...input.transitions].find(([, entry]) => entry.map === 'aomori-town')?.[0];
         label = t('field.aomoriRoute.guideReturn');
@@ -183,14 +187,23 @@ export function resolveQuestGuidance(input: GuidanceInput): {
       ) {
         tile = input.aomoriOrchard;
         label = t('field.aomoriRoute.guideOrchard');
+      } else if (
+        rival === 2 &&
+        flags.includes('story.aomori.9') &&
+        !flags.includes('story.aomori.11') &&
+        !regionBossDefeated(game.progress, area.id, 'hirosaki')
+      ) {
+        tile = input.aomoriBridge;
+        forceArrow = true;
+        label = t('field.hirosakiBridge.guide');
       }
       if (tile !== undefined) {
         const target: [number, number] = [tile % input.width, Math.floor(tile / input.width)];
         const direction = directionToTile(input.player, target);
         const marker = guidanceMarker(input.player, target);
         return direction && marker
-          ? { direction, label, marker, target }
-          : { direction: 'none', label, target };
+          ? { direction, label, marker, target, ...(forceArrow ? { forceArrow } : {}) }
+          : { direction: 'none', label: forceArrow ? t('field.hirosakiBridge.sign') : label, target };
       }
       if (label) return { direction: 'none', label };
     }
