@@ -225,8 +225,24 @@ test('歩行中も県名付きミニマップが残り、県マップを拡大�
   const selectedJapanRegion = page.locator('.nq-japan-region-list .nq-focus');
   await expect(selectedJapanRegion).toBeFocused();
   await expect(selectedJapanRegion).toHaveAttribute('aria-pressed', 'true');
+  const highlight = () =>
+    page.locator('.nq-japan-highlight').evaluate((canvas: HTMLCanvasElement) => {
+      const pixels = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
+      let hash = 2166136261;
+      let colored = 0;
+      for (let i = 0; i < pixels.length; i++) {
+        hash = Math.imul(hash ^ pixels[i]!, 16777619);
+        if (i % 4 === 3 && pixels[i]) colored++;
+      }
+      return { hash, colored };
+    });
+  const initialHighlight = await highlight();
+  expect(initialHighlight.colored).toBeGreaterThan(0);
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('.nq-japan-region-list .nq-focus')).toBeFocused();
+  const nextHighlight = await highlight();
+  expect(nextHighlight.colored).toBeGreaterThan(0);
+  expect(nextHighlight.hash).not.toBe(initialHighlight.hash);
   await page.screenshot({ path: testInfo.outputPath('locked-island-boss-hidden.png'), fullPage: true });
 
   await page.keyboard.press('ArrowLeft');
