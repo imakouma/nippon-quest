@@ -3,6 +3,7 @@ import {
   KIWAMI_MUSUBI_DAMA_ID,
   knowledgeTalismanSubject,
 } from '../../shared/musubiDama';
+const MIN_TALISMAN_CAPTURE_CHANCE = 0.25;
 const STANDARD_CAPTURE_RATE_BONUS = 0.15;
 const SPEED_BONUS_MAX = 0.4;
 const SPEED_BONUS_WINDOW_MS = 15_000;
@@ -57,7 +58,10 @@ export function musubiDamaChance(input: MusubiDamaAttempt): number {
   const speedRatio = 1 - Math.min(1, elapsed / (SPEED_BONUS_WINDOW_MS * timeScale));
   return Math.min(
     0.9,
-    clamp01(hpChance * score * (1 + SPEED_BONUS_MAX * speedRatio) * (input.multiplier ?? 1)),
+    Math.max(
+      MIN_TALISMAN_CAPTURE_CHANCE,
+      hpChance * score * (1 + SPEED_BONUS_MAX * speedRatio) * (input.multiplier ?? 1),
+    ),
   );
 }
 import type { Item, Monster } from '../content/schemas';

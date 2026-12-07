@@ -8,7 +8,7 @@ import {
 } from '../../src/core/battle/musubiDama';
 
 const attempt = {
-  baseRate: 0.2,
+  baseRate: 0.48,
   hpRatio: 0.5,
   score: 1,
   timeMs: 15_000,
@@ -48,17 +48,19 @@ describe('むすび玉の仲間化確率', () => {
   });
 
   it('HP補正は (3 × 最大HP − 2 × 現在HP) / (3 × 最大HP)', () => {
-    const input = { ...attempt, baseRate: 0.6, score: 1, timeMs: 15_000 };
-    expect(musubiDamaChance({ ...input, hpRatio: 1 })).toBeCloseTo(0.2);
-    expect(musubiDamaChance({ ...input, hpRatio: 0.5 })).toBeCloseTo(0.4);
-    expect(musubiDamaChance({ ...input, hpRatio: 0.01 })).toBeCloseTo(0.596);
+    const input = { ...attempt, baseRate: 0.9, score: 1, timeMs: 15_000 };
+    expect(musubiDamaChance({ ...input, hpRatio: 1 })).toBeCloseTo(0.3);
+    expect(musubiDamaChance({ ...input, hpRatio: 0.5 })).toBeCloseTo(0.6);
+    expect(musubiDamaChance({ ...input, hpRatio: 0.01 })).toBeCloseTo(0.894);
   });
 
-  it('正解度が高いほど成功率が上がり、不正解は0%', () => {
+  it('正解度が高いほど成功率が上がり、不正解でも25%', () => {
     expect(musubiDamaChance({ ...attempt, score: 1 })).toBeGreaterThan(
       musubiDamaChance({ ...attempt, score: 0.5 }),
     );
-    expect(musubiDamaChance({ ...attempt, score: 0 })).toBe(0);
+    expect(musubiDamaChance({ ...attempt, score: 0 })).toBe(0.25);
+    expect(musubiDamaChance({ ...attempt, score: 0.1 })).toBe(0.25);
+    expect(musubiDamaChance({ ...attempt, baseRate: 0, score: 0 })).toBe(0);
   });
 
   it('速い正解は最大40%の加点、15秒以降は減点しない', () => {
@@ -89,7 +91,7 @@ it('きずなむすび玉は通常の1.5倍で、誤答・上限を守る', () =
   expect(musubiDamaMultiplier('common-kizuna-musubi-dama')).toBe(1.5);
   expect(musubiDamaMultiplier('common-kiwami-musubi-dama')).toBe(2.5);
   expect(musubiDamaChance({ ...attempt, multiplier: 1.5 })).toBeCloseTo(musubiDamaChance(attempt) * 1.5);
-  expect(musubiDamaChance({ ...attempt, multiplier: 1.5, score: 0 })).toBe(0);
+  expect(musubiDamaChance({ ...attempt, multiplier: 1.5, score: 0 })).toBe(0.25);
   expect(musubiDamaChance({ ...attempt, multiplier: 1.5, baseRate: 1, hpRatio: 0 })).toBe(0.9);
   expect(musubiDamaChance({ ...attempt, multiplier: 2.5 })).toBeCloseTo(musubiDamaChance(attempt) * 2.5);
   expect(musubiDamaChance({ ...attempt, multiplier: 2.5, baseRate: 1, hpRatio: 0 })).toBe(0.9);
