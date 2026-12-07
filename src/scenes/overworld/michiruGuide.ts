@@ -91,10 +91,12 @@ function guidanceTargetArea(game: GameState, areaId: string, world: World): stri
     return targetArea === areaId ? null : targetArea;
   }
 
-  const nextIsland = world.islands
-    .filter((candidate) => candidate.status === 'playable' && candidate.order > island.order)
-    .sort((a, b) => a.order - b.order)
-    .find((candidate) => !game.progress.islandsCleared.includes(candidate.id));
+  let nextIsland: World['islands'][number] | undefined;
+  for (const candidate of world.islands) {
+    if (candidate.status !== 'playable' || candidate.order <= island.order) continue;
+    if (nextIsland && candidate.order >= nextIsland.order) continue;
+    if (!game.progress.islandsCleared.includes(candidate.id)) nextIsland = candidate;
+  }
   return nextIsland ? nextIncompleteArea(world, nextIsland.id, game.progress) : null;
 }
 
