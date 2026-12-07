@@ -857,6 +857,42 @@ describe('学習ロードマップの単元選択', () => {
     expect(container.querySelector<HTMLElement>('.nq-roadmap-canvas')!.style.transform).toBe(before);
   });
 
+  it('ピンチで使う指を入れ替えても拡大率と位置が飛ばない', async () => {
+    for (const name of ['onpointerdown', 'onpointermove', 'onpointerup', 'onpointercancel']) {
+      Object.defineProperty(HTMLElement.prototype, name, { configurable: true, value: null });
+    }
+    const container = document.createElement('div');
+    document.body.append(container);
+    await act(async () => render(h(RoadmapGraph, { nodes, onSelect: vi.fn() }), container));
+    const map = container.querySelector<HTMLElement>('.nq-roadmap-map')!;
+    const canvas = container.querySelector<HTMLElement>('.nq-roadmap-canvas')!;
+    Object.defineProperties(map, {
+      clientWidth: { configurable: true, value: 600 },
+      clientHeight: { configurable: true, value: 300 },
+    });
+    const pointer = (type: string, pointerId: number, clientX: number) =>
+      map.dispatchEvent(Object.assign(new MouseEvent(type, { clientX, clientY: 120 }), { pointerId }));
+    const transform = () => canvas.style.transform.match(/-?[\d.]+/g)!.map(Number);
+
+    await act(async () => {
+      pointer('pointerdown', 1, 100);
+      pointer('pointerdown', 2, 200);
+      pointer('pointermove', 2, 250);
+    });
+    const before = transform();
+    expect(before[2]).toBeCloseTo(1.5);
+    await act(async () => {
+      pointer('pointerdown', 3, 450);
+      pointer('pointerup', 1, 100);
+      pointer('pointermove', 2, 251);
+    });
+
+    const after = transform();
+    expect(after[2]).toBeCloseTo(1.4925, 3);
+    expect(Math.abs(after[0]! - before[0]!)).toBeLessThan(5);
+    expect(Math.abs(after[1]! - before[1]!)).toBeLessThan(5);
+  });
+
   it('画面外の単元は中央ではなく、全体が見える位置までだけ動かす', async () => {
     const container = document.createElement('div');
     document.body.append(container);
