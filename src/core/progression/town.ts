@@ -55,15 +55,15 @@ export function localFood(area: Area | undefined, items: ReadonlyMap<string, Ite
 
 /** おみせの 品ぞろえ。content の area.shop があれば それ、無ければ その県の たべもの・そざい */
 export function shopStock(area: Area, items: ReadonlyMap<string, Item>): ShopEntry[] {
-  const out = area.shop.length
-    ? area.shop.filter((entry) => items.has(entry.itemId))
-    : [...items.values()]
-        .flatMap((item) => {
-          if (item.areaOrigin !== area.id || !item.price) return [];
-          if (item.kind !== 'consumable' && item.kind !== 'material') return [];
-          return [{ itemId: item.id, price: item.price }];
-        })
-        .slice(0, SHOP_MAX);
+  const out = area.shop.filter((entry) => items.has(entry.itemId));
+  if (!area.shop.length) {
+    for (const item of items.values()) {
+      if (item.areaOrigin !== area.id || !item.price) continue;
+      if (item.kind !== 'consumable' && item.kind !== 'material') continue;
+      out.push({ itemId: item.id, price: item.price });
+      if (out.length === SHOP_MAX) break;
+    }
+  }
   for (const id of [MUSUBI_DAMA_ITEM_ID, KIZUNA_MUSUBI_DAMA_ID, KIWAMI_MUSUBI_DAMA_ID]) {
     const item = items.get(id);
     if (item?.price && !out.some((entry) => entry.itemId === id)) out.push({ itemId: id, price: item.price });

@@ -96,6 +96,26 @@ describe('おみせ・やどや・かじや', () => {
     expect(akita.every((s) => s.price > 0)).toBe(true);
   });
 
+  it('自動の品ぞろえは特産品が6個見つかったら残りを読まない', () => {
+    const area = c.areas.get('hokkaido')!;
+    expect(area.shop).toHaveLength(0);
+    const items = new Map(c.items);
+    const entries = [...items.values()];
+    const local = entries.filter(
+      (item) => item.areaOrigin === area.id && item.price && ['consumable', 'material'].includes(item.kind),
+    );
+    expect(local.length).toBeGreaterThan(6);
+    const values = items.values();
+    const next = vi.spyOn(values, 'next');
+    vi.spyOn(items, 'values').mockReturnValueOnce(values);
+    const stock = shopStock(area, items);
+
+    expect(stock.slice(0, 6).map(({ itemId }) => itemId)).toEqual(local.slice(0, 6).map(({ id }) => id));
+    expect(stock.map(({ itemId }) => itemId)).not.toContain(local[6]!.id);
+    expect(stock.map(({ itemId }) => itemId)).toContain('common-musubi-dama');
+    expect(next).toHaveBeenCalledTimes(entries.indexOf(local[5]!) + 1);
+  });
+
   it('むすび玉は全ての町で、30Gの商品と1枠だけ並ぶ', () => {
     const item = c.items.get('common-musubi-dama');
     expect(item).toMatchObject({ kind: 'consumable', price: 30, use: { recruit: true } });
