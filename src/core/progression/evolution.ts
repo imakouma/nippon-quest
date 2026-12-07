@@ -74,11 +74,13 @@ export function skillChanges(
   const added = get(to.skills.filter((id) => !from.skills.includes(id)));
   const evolved: [Skill, Skill][] = [];
   for (const old of lost) {
-    const next = added
-      .filter(
-        (s) => s.element === old.element && s.subject === old.subject && !evolved.some(([, n]) => n === s),
-      )
-      .sort((a, b) => a.gauge - b.gauge)[0];
+    let next: Skill | undefined;
+    for (const candidate of added) {
+      if (candidate.element !== old.element || candidate.subject !== old.subject) continue;
+      if (next && candidate.gauge >= next.gauge) continue;
+      if (evolved.some(([, assigned]) => assigned === candidate)) continue;
+      next = candidate;
+    }
     if (next) evolved.push([old, next]);
   }
   return { evolved, learned: added.filter((s) => !evolved.some(([, n]) => n === s)) };
