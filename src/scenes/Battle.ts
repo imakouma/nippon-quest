@@ -41,11 +41,9 @@ import { t, tOpt } from '../ui/i18n';
 import { createSpeaker } from '../ui/overlay';
 import { playSfx, prepareBattleSfx } from '../ui/sfx';
 import { BATTLE_POSE, heroKey, heroLook } from '../rendering/characters';
-import { itemIconGrid, itemIconUrl } from '../rendering/itemIcons';
+import { itemIconUrl } from '../rendering/itemIcons';
 import { addImage, addSheet } from '../rendering/sheet';
 import { Motions, type EnemyStyle, type MotifFx, type SwingKind } from './battle/motions';
-import { toCanvas } from '../rendering/grid';
-import { motifArtGrid } from '../rendering/motifArt';
 import { skillLook } from '../rendering/battle/skillLook';
 import { normalizeEvents } from './battle/narrate';
 import { buildNarrateContext } from './battle/narrateContext';
@@ -115,6 +113,7 @@ import {
   monsterBodyTargetHeight,
   monsterFrameVisibleBounds,
   monsterStageSize,
+  monsterMotifFx,
 } from './battle/monsterStage';
 type Sprite = Phaser.GameObjects.Image;
 export class BattleScene extends Phaser.Scene {
@@ -1115,7 +1114,7 @@ export class BattleScene extends Phaser.Scene {
       allyElement: (id) => this.allyElement(id),
       monsterDefinition: (id) => this.monsterDefOf(id),
       tier: (definition) => this.tierOf(definition),
-      motif: (definition) => this.motifFx(definition),
+      motif: (definition) => monsterMotifFx(this.textures, this.content, definition),
       lastEnemyStyle: () => this.lastEnemyStyle,
       setLastElement: (element) => (this.lastElement = element),
       lastElement: () => this.lastElement,
@@ -1330,23 +1329,6 @@ export class BattleScene extends Phaser.Scene {
     const stage = evolutionStage(def.id, this.content.monsters);
     if (stage >= 2 && !def.evolution) return 3;
     return Math.min(3, stage);
-  }
-
-  /** モンスターの モチーフの 絵：名産の どうぐの アイコン（16）と 名所の 絵（32）。どちらかが あれば つかう */
-  private motifFx(def: Monster): MotifFx | null {
-    const motif = this.content.areas.get(def.area)?.motifs.find((m) => m.id === def.motifId);
-    if (!motif) return null;
-    const tag = `${def.area}-${def.motifId}`;
-    const item = this.content.items.get(tag);
-    const iconKey = `bt.motif.icon.${tag}`;
-    const bigKey = `bt.motif.big.${tag}`;
-    if (item) addImage(this.textures, iconKey, toCanvas(itemIconGrid(item)));
-    const scene = motifArtGrid(def.area, motif);
-    if (scene) addImage(this.textures, bigKey, toCanvas(scene));
-    const icon = item ? iconKey : scene ? bigKey : null;
-    const big = scene ? bigKey : icon;
-    if (!icon || !big) return null;
-    return { icon, big, iconScale: item ? 1 : 0.5, bigScale: scene ? 1 : 2 };
   }
 
   /**

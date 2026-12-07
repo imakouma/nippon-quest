@@ -162,6 +162,7 @@ import {
   regionMiniMapView,
   visitedAreaIds,
   worldMapRegionViews,
+  worldMapFieldPosition,
   type MapPlace,
   type TiledMapSource,
 } from './overworld/mapModels';
@@ -3369,20 +3370,8 @@ export class OverworldScene extends Phaser.Scene {
     if (!this.content()?.areas.has(areaId)) return null;
     const col = this.colLayer;
     if (this.kind() !== 'field' || !col) return { areaId };
-    let x0 = Infinity;
-    let y0 = Infinity;
-    let x1 = -Infinity;
-    let y1 = -Infinity;
-    col.forEachTile((tile) => {
-      if (tile.index === BLOCK_TILE) return;
-      x0 = Math.min(x0, tile.x);
-      y0 = Math.min(y0, tile.y);
-      x1 = Math.max(x1, tile.x);
-      y1 = Math.max(y1, tile.y);
-    });
-    if (x1 < x0) return { areaId };
-    const [px, py] = this.playerTile();
-    return { areaId, at: [(px - x0 + 0.5) / (x1 - x0 + 1), (py - y0 + 0.5) / (y1 - y0 + 1)] };
+    const at = worldMapFieldPosition(col, BLOCK_TILE, () => this.playerTile());
+    return at ? { areaId, at } : { areaId };
   }
 
   switchMap(request: MapTransitionRequest, checkpoint = true): void {

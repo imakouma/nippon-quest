@@ -276,6 +276,7 @@ interface Skill {
 - **バトルエンジンは Phaser 非依存の純粋関数群**（`src/core/battle`）。リアルタイム・コマンドゲージバトル（GDD §4）：`tick(state, dtMs)` で 時間を すすめ（敵・オトモの タイマー、コマンドゲージ）、`act(state, command)` で プレイヤーの コマンド → 新状態＋演出イベント列（`BattleEvent[]`）。Scene は `settings.realtime.tickMs` ごとに tick を よび、イベント列を再生するだけ。同じ 乱数シード＋同じ「時刻つき コマンド列」（`replay`）なら 同じ 結果 → ユニットテスト可能、対戦のリプレイ可能。
 - **乱数は必ず `rng.ts`（seedrandom 等）経由。** `Math.random` 禁止（ESLint ルールで弾く）。
 - **Scene 構成**：`Boot`（アセット）→ `Title` → `Overworld`（島マップ、エリア内マップを切替）→ `Battle` → `Menu`（装備・図鑑・仲間）→ `Arena`（対戦）→ `Parent`（保護者メニュー）。`Battle` と各種メニューは `Overworld` を pause して上に重ねる。
+- **Scene の表示処理**：戦闘でモチーフを描くテクスチャは [monsterStage.ts](../src/scenes/battle/monsterStage.ts)、日本地図に表示するフィールド内の相対位置は [mapModels.ts](../src/scenes/overworld/mapModels.ts) が担当する。
 - **GameState**（セーブデータ）は1つの Zod スキーマ。`schemaVersion` を持ち、マイグレーション関数を用意（子どものセーブを壊さない）。
 - **ふりがな**：`RubyText`（`"漢字[かんじ]"`）を `<ruby>` に変換する共通コンポーネント `RubyLabel`。学年設定が漢字配当学年未満なら、漢字を消してかなだけにする（配当表は `content/i18n/kanji-grades.json`）。Phaser 側（Canvas）の文字は BitmapText でルビ描画するのが面倒なので、**会話・メニューなど文章はすべて DOM オーバーレイ側で描画** する方針。
 - **アセット読み込み**：Phaser の `pixelArt: true`、`roundPixels: true`、`zoom` は整数。CSS 側も `image-rendering: pixelated`。
