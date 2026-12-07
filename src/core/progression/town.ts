@@ -344,7 +344,8 @@ export function dexProgress(
   area: Area,
 ): { found: number; total: number; tiers: number; claimed: number } {
   const total = area.motifs.length;
-  const found = area.motifs.filter((m) => gs.dex.motifs.includes(motifStamp(area.id, m.id))).length;
+  const discovered = new Set(gs.dex.motifs);
+  const found = area.motifs.filter((m) => discovered.has(motifStamp(area.id, m.id))).length;
   return {
     found,
     total,
