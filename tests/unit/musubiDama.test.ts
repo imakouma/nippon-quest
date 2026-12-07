@@ -87,12 +87,12 @@ describe('むすび玉の仲間化確率', () => {
 it('きずなむすび玉は通常の1.5倍で、誤答・上限を守る', () => {
   expect(musubiDamaMultiplier('common-musubi-dama')).toBe(1);
   expect(musubiDamaMultiplier('common-kizuna-musubi-dama')).toBe(1.5);
-  expect(musubiDamaMultiplier('common-kiwami-musubi-dama')).toBe(2);
+  expect(musubiDamaMultiplier('common-kiwami-musubi-dama')).toBe(2.5);
   expect(musubiDamaChance({ ...attempt, multiplier: 1.5 })).toBeCloseTo(musubiDamaChance(attempt) * 1.5);
   expect(musubiDamaChance({ ...attempt, multiplier: 1.5, score: 0 })).toBe(0);
   expect(musubiDamaChance({ ...attempt, multiplier: 1.5, baseRate: 1, hpRatio: 0 })).toBe(0.9);
-  expect(musubiDamaChance({ ...attempt, multiplier: 2 })).toBeCloseTo(musubiDamaChance(attempt) * 2);
-  expect(musubiDamaChance({ ...attempt, multiplier: 2, baseRate: 1, hpRatio: 0 })).toBe(0.9);
+  expect(musubiDamaChance({ ...attempt, multiplier: 2.5 })).toBeCloseTo(musubiDamaChance(attempt) * 2.5);
+  expect(musubiDamaChance({ ...attempt, multiplier: 2.5, baseRate: 1, hpRatio: 0 })).toBe(0.9);
 });
 
 it('知識のふだは敵の得意教科が一致するときだけ1.5倍になる', () => {
