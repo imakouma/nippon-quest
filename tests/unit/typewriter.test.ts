@@ -4,7 +4,8 @@ import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { expect, it, vi } from 'vitest';
 import { playSfx } from '../../src/ui/sfx';
-import { TYPE_MS, useTypewriter } from '../../src/ui/typewriter';
+import * as ruby from '../../src/ui/ruby';
+import { TYPE_MS, TypedText, useTypewriter } from '../../src/ui/typewriter';
 
 vi.mock('../../src/ui/sfx', () => ({ playSfx: vi.fn() }));
 
@@ -31,6 +32,38 @@ it('stops typing and playing blips after revealing an odd-length line', async ()
     expect(playSfx).toHaveBeenCalledExactlyOnceWith('blip');
   } finally {
     await act(async () => render(null, container));
+    vi.useRealTimers();
+  }
+});
+
+it('shares parsed ruby across ticks and updates the line when the kanji level changes', async () => {
+  vi.useFakeTimers();
+  const display = vi.spyOn(ruby, 'displayRuby');
+  const container = document.createElement('div');
+  const Probe = () => {
+    const { segments, n, complete } = useTypewriter(1, '東西[とうざい]');
+    return h('button', { onClick: complete }, h(TypedText, { segments, n }));
+  };
+
+  try {
+    await act(async () => render(h(Probe, null), container));
+    await act(async () => vi.advanceTimersByTime(TYPE_MS));
+    expect(container.textContent).toBe('東');
+    expect(container.querySelector('ruby')).toBeNull();
+    await act(async () => vi.advanceTimersByTime(TYPE_MS));
+    expect(container.querySelector('rt')?.textContent).toBe('とうざい');
+    expect(display).toHaveBeenCalledTimes(1);
+
+    ruby.setKanjiLevel({ grade: 1, table: { 東: 2, 西: 2 }, names: new Set() });
+    await act(async () => render(h(Probe, null), container));
+    await act(async () => vi.advanceTimersByTime(TYPE_MS * 2));
+    expect(container.textContent).toBe('とうざい');
+    expect(container.querySelector('ruby')).toBeNull();
+    expect(display).toHaveBeenCalledTimes(2);
+  } finally {
+    await act(async () => render(null, container));
+    ruby.setKanjiLevel(null);
+    display.mockRestore();
     vi.useRealTimers();
   }
 });
