@@ -60,11 +60,22 @@ export function InterPrefectureTravelOverlay({
     if (phase === 'confirm') return;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const delay = reduced ? REDUCED_PHASE_MS : phase === 'moving' ? Math.max(0, durationMs) : ARRIVAL_HOLD_MS;
-    const timer = window.setTimeout(() => {
-      if (phase === 'moving') setPhase('arrived');
-      else live.current.finish('complete');
-    }, delay);
-    return () => window.clearTimeout(timer);
+    let timer: number | undefined;
+    const syncPhaseTimer = () => {
+      window.clearTimeout(timer);
+      if (document.visibilityState !== 'visible' || doneRef.current) return;
+      timer = window.setTimeout(() => {
+        if (document.visibilityState !== 'visible' || doneRef.current || live.current.phase !== phase) return;
+        if (phase === 'moving') setPhase('arrived');
+        else live.current.finish('complete');
+      }, delay);
+    };
+    document.addEventListener('visibilitychange', syncPhaseTimer);
+    syncPhaseTimer();
+    return () => {
+      document.removeEventListener('visibilitychange', syncPhaseTimer);
+      window.clearTimeout(timer);
+    };
   }, [durationMs, phase]);
 
   useEffect(() => {

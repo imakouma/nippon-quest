@@ -764,11 +764,21 @@ test('実在交通は経路を確認表示し、移動中表示をスキップ�
   await page.keyboard.press('z');
   await expect(overlay).toHaveAttribute('data-phase', 'confirm');
   await expect(overlay.locator('button.nq-travel-confirm')).toBeFocused();
+  await page.clock.install();
+  const visibility = (state: 'hidden' | 'visible') =>
+    page.evaluate((value) => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, state);
   await page.keyboard.down('z');
   await expect(overlay).toHaveAttribute('data-phase', 'moving');
   await expect(overlay.getByRole('progressbar')).toBeVisible();
   await page.keyboard.down('z');
   await expect(overlay).toHaveAttribute('data-phase', 'moving');
+  await visibility('hidden');
+  await page.clock.runFor(3_000);
+  await expect(overlay).toHaveAttribute('data-phase', 'moving');
+  await visibility('visible');
   await page.keyboard.up('z');
   await page.keyboard.press('z');
 
