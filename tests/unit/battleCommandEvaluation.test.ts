@@ -478,6 +478,26 @@ describe('HUD と engine の評価共有', () => {
     expect(options().find((skill) => skill.id === 'sk-tashizan-giri')?.chargeGain).toEqual([9, 33]);
   });
 
+  it('交代できる仲間が見つかった後は残りの控えを評価しない', async () => {
+    const state = await setup();
+    const active = state.ally.monsters[0]!;
+    const reserve = { ...active, id: 'reserve' };
+    const last = { ...active, id: 'last' };
+    const readHp = vi.fn(() => 0);
+    Object.defineProperty(last, 'hp', { get: readHp });
+    state.ally.monsters.push(reserve, last);
+    state.ally.activeMonsterIndex = 0;
+    const command = () =>
+      buildCommandOptions({ state, deps: D, context: context() }).find(({ kind }) => kind === 'swap');
+
+    expect(command()).toEqual({ kind: 'swap', disabled: false });
+    expect(readHp).not.toHaveBeenCalled();
+
+    reserve.hp = 0;
+    expect(command()).toEqual({ kind: 'swap', disabled: true, blockReason: 'already-active' });
+    expect(readHp).toHaveBeenCalledOnce();
+  });
+
   it('item・swap・親 command も evaluator の理由を保持する', async () => {
     const state = await setup();
     state.isBossBattle = true;

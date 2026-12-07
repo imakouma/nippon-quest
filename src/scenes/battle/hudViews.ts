@@ -267,9 +267,12 @@ export function buildCommandOptions(input: {
     firstItemEvaluation ??= evaluation;
     return evaluation.allowed;
   });
-  const swaps = state.ally.monsters.map((_, monsterIndex) =>
-    evaluateBattleCommand(state, { kind: 'swap', monsterIndex }, deps, context),
-  );
+  let firstSwapEvaluation: ReturnType<typeof evaluateBattleCommand> | undefined;
+  const swapAllowed = state.ally.monsters.some((_, monsterIndex) => {
+    const evaluation = evaluateBattleCommand(state, { kind: 'swap', monsterIndex }, deps, context);
+    firstSwapEvaluation ??= evaluation;
+    return evaluation.allowed;
+  });
   const recruitItem = deps.monsters.get(state.enemy.refId)?.recruitItem;
   const recruit = evaluateBattleCommand(
     state,
@@ -282,7 +285,6 @@ export function buildCommandOptions(input: {
   );
   const flee = evaluateBattleCommand(state, { kind: 'flee' }, deps, context);
   const skillAllowed = skills.some(({ evaluation }) => evaluation.allowed);
-  const swapAllowed = swaps.some((evaluation) => evaluation.allowed);
   const special = skills.some(({ entry, evaluation }) => entry.skill.costGauge > 0 && evaluation.allowed);
   const exhausted =
     skills.length > 0 &&
@@ -322,7 +324,7 @@ export function buildCommandOptions(input: {
     {
       kind: 'swap',
       disabled: !swapAllowed,
-      ...(!swapAllowed && swaps[0]?.reason ? { blockReason: swaps[0].reason } : {}),
+      ...(!swapAllowed && firstSwapEvaluation?.reason ? { blockReason: firstSwapEvaluation.reason } : {}),
     },
     recruit.allowed
       ? { kind: 'recruit', disabled: false, glow: true }
