@@ -232,6 +232,7 @@ export function resolveEnemyTurn(
 
   const aimed = aimedBossAttack(state);
   const target = aimed ? state.ally.hero : frontAlly(state);
+  let skills: Skill[] | undefined;
   const intent = aimed
     ? { kind: 'attack' as const }
     : selectEnemyIntent(
@@ -240,7 +241,11 @@ export function resolveEnemyTurn(
           maxHp: enemy.stats.hp,
           mp: enemy.mp,
           skillMp: enemy.skillMp,
-          skills: enemy.skills.map((id) => def.skills.get(id)).filter((skill): skill is Skill => !!skill),
+          get skills() {
+            return (skills ??= enemy.skills
+              .map((id) => def.skills.get(id))
+              .filter((skill): skill is Skill => !!skill));
+          },
         },
         state.ruleset.enemyTactics,
         rng,
