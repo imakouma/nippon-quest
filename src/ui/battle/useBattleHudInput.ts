@@ -82,13 +82,9 @@ export function useBattleHudInput(store: HudStore, advance: () => void): void {
         event.preventDefault();
         return;
       }
-      if (
-        confirmZ &&
-        (state.menu === 'skills' || state.menu === 'commands') &&
-        event.target instanceof Element
-      ) {
+      if (confirmZ && state.menu !== 'none' && !state.result && event.target instanceof Element) {
         const button = event.target.closest<HTMLButtonElement>(
-          'button.nq-skill-details-toggle, button[data-charge-toggle]',
+          'button.nq-skill-details-toggle, button[data-charge-toggle], button[data-battle-menu-back]',
         );
         if (button) {
           event.preventDefault();

@@ -329,8 +329,16 @@ for (const viewport of [
         }
         await page.setViewportSize(viewport);
       }
-      await page.getByRole('button', { name: /もどる/ }).click();
+      const battleSnapshot = () =>
+        page.evaluate(() => {
+          const { state } = window.__nq.scene.getScene('Battle') as MenuBattle;
+          return { turn: state.turn, items: state.ally.items, active: state.ally.activeMonsterIndex };
+        });
+      const beforeBack = await battleSnapshot();
+      await page.getByRole('button', { name: /もどる/ }).focus();
+      await page.keyboard.press('z');
       await expect(page.locator('[data-cmd="skill"]')).toBeVisible();
+      expect(await battleSnapshot()).toEqual(beforeBack);
     }
     expect(errors).toEqual([]);
   });

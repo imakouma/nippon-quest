@@ -107,7 +107,7 @@ function MenuHead({
         <RubyLabel text={title} />
       </span>
       {extra}
-      <button type="button" class="nq-back" onClick={() => backToCommands(store)}>
+      <button type="button" class="nq-back" data-battle-menu-back onClick={() => backToCommands(store)}>
         × {t('ui.back')}
       </button>
     </div>
