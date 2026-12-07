@@ -161,8 +161,10 @@ export function currentMichiruGuideKeyFromLinks(
   ],
 ): MichiruGuideKey {
   const [game, kind, areaId, world, links] = context;
-  const nextLink = game && areaId && world ? guidanceNextLink(game, areaId, world, links) : null;
-  return currentMichiruGuideKey([game, kind, areaId, world, nextLink]);
+  const guide = currentMichiruGuideKey([game, kind, areaId, world]);
+  if (guide !== 'explore' || kind !== 'field' || !game || !areaId || !world) return guide;
+  const nextLink = guidanceNextLink(game, areaId, world, links);
+  return nextLink ? michiruLinkGuideKey(nextLink) : guide;
 }
 
 /** 進行先へ向かう、実際に通れる最初の県境。 */
