@@ -28,9 +28,15 @@ export function clearReviewedMistake(prev: GameState, questionId: string, now = 
 export function buildReviewQueue(gs: GameState, bank: QuestionBank | undefined, now: number): string[] {
   if (!bank) return [];
   const mistakes = gs.learning.mistakes.filter((id) => bank.get(id));
-  const recentFailure = [...gs.learning.attempts]
-    .reverse()
-    .find((attempt) => attempt.score < 0.8 && questionLinksById.has(attempt.questionId));
+  const attempts = gs.learning.attempts;
+  let recentFailure: (typeof attempts)[number] | undefined;
+  for (let index = attempts.length - 1; index >= 0; index--) {
+    const attempt = attempts[index];
+    if (attempt && attempt.score < 0.8 && questionLinksById.has(attempt.questionId)) {
+      recentFailure = attempt;
+      break;
+    }
+  }
   const sourceLink = recentFailure ? questionLinksById.get(recentFailure.questionId) : undefined;
   const diagnostic = sourceLink
     ? pickDiagnosticQuestion(
