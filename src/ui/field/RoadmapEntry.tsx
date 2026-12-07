@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 import { isCompletedRoadmapProgress } from '../../core/learning/subjectUnlocks';
 import type { RoadmapNode } from '../../shared/menuModel';
 import { RubyLabel } from '../RubyLabel';
@@ -38,15 +38,24 @@ export function RoadmapEntryTitle() {
 
 export function RoadmapEntry({ nodes, available, onOpen, onContinue }: Props) {
   const [selected, setSelected] = useState<Record<string, number>>({});
-  const recent = nodes
-    .filter(
-      (node) =>
-        node.lastStudiedAt &&
+  const recent = useMemo(() => {
+    let latest: RoadmapNode | undefined;
+    let latestTime = -Infinity;
+    for (const node of nodes) {
+      const time = node.lastStudiedAt;
+      if (
+        time &&
+        time > latestTime &&
         available.has(node.subject) &&
         node.visibility === 'revealed' &&
-        node.state !== 'locked',
-    )
-    .sort((a, b) => (b.lastStudiedAt ?? 0) - (a.lastStudiedAt ?? 0))[0];
+        node.state !== 'locked'
+      ) {
+        latest = node;
+        latestTime = time;
+      }
+    }
+    return latest;
+  }, [nodes, available]);
 
   return (
     <section class="nq-learning-entry" aria-label={displayText(t('field.learningEntryTitle'))}>

@@ -59,6 +59,33 @@ describe('学習メニュー入口', () => {
     act(() => document.querySelector<HTMLButtonElement>('.nq-learning-book-kokugo')!.click());
     expect(onOpen).toHaveBeenCalledWith('kokugo', 1);
   });
+  it('同時刻では先に並ぶ単元を選び、学年を切り替えても履歴を再検索しない', () => {
+    const onContinue = vi.fn();
+    const timestamps = [10, 30, 20, 30, 40];
+    let reads = 0;
+    const nodes = timestamps.map((time, index): RoadmapNode => ({
+      ...node(`unit-${index}`, 'sansu'),
+      grade: index === 0 ? 2 : 1,
+      state: index === 4 ? 'locked' : 'open',
+      get lastStudiedAt() {
+        reads++;
+        return time;
+      },
+    }));
+    const available = new Set(['sansu']);
+    act(() =>
+      render(
+        <RoadmapEntry nodes={nodes} available={available} onOpen={() => {}} onContinue={onContinue} />,
+        document.body,
+      ),
+    );
+    expect(reads).toBe(nodes.length);
+    act(() => document.querySelector<HTMLButtonElement>('.nq-learning-stacked-spine')!.click());
+    expect(reads).toBe(nodes.length);
+    act(() => document.querySelector<HTMLButtonElement>('.nq-learning-continue')!.click());
+    expect(onContinue).toHaveBeenCalledWith('unit-1');
+  });
+
   it('学習履歴がなければ「前回のつづき」を表示しない', () => {
     act(() =>
       render(
