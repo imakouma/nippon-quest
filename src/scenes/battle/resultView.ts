@@ -9,6 +9,7 @@ import {
 } from '../../core/progression/battleResult';
 import type { GameState } from '../../core/state/schema';
 import { hasStoryCompanion } from '../../core/progression/storyCompanion';
+import { isMusubiDama } from '../../shared/musubiDama';
 import { addProgressValue } from '../../shared/safeInteger';
 import type { ResultView } from '../../ui/battle/store';
 
@@ -96,3 +97,18 @@ export const defeatResultView = (goldLost: number): ResultView => ({
   bonus: 1,
   maxCombo: 0,
 });
+
+/** The successful action identifies the exact talisman, even after earlier failed throws. */
+export function capturedTalismanId(state: Pick<BattleState, 'outcome' | 'log'>): string | undefined {
+  if (state.outcome !== 'recruited') return undefined;
+  const recruited = [...state.log].reverse().find((event) => event.t === 'recruited');
+  if (!recruited) return undefined;
+  const used = state.log.find(
+    (event) =>
+      event.t === 'itemUsed' &&
+      event.side === 'enemy' &&
+      event.actionId === recruited.actionId &&
+      isMusubiDama(event.itemId),
+  );
+  return used?.t === 'itemUsed' ? used.itemId : undefined;
+}

@@ -2,10 +2,36 @@ import { describe, expect, it } from 'vitest';
 import { applyBattleResult, type BattleSummary } from '../../src/core/progression/battleResult';
 import { createNewGame } from '../../src/core/state/newGame';
 import { chooseStoryCompanion } from '../../src/core/progression/storyCompanion';
-import { defeatResultView, victoryResultView } from '../../src/scenes/battle/resultView';
+import { capturedTalismanId, defeatResultView, victoryResultView } from '../../src/scenes/battle/resultView';
 import { content } from './helpers';
 
 describe('バトル結果の表示モデル', () => {
+  it('最後に捕獲に成功した行動で使った札を選ぶ', () => {
+    expect(
+      capturedTalismanId({
+        outcome: 'recruited',
+        log: [
+          {
+            t: 'itemUsed',
+            actionId: 'turn:1:action:0',
+            itemId: 'common-musubi-dama',
+            side: 'enemy',
+            targetId: 'enemy',
+          },
+          {
+            t: 'itemUsed',
+            actionId: 'turn:2:action:0',
+            itemId: 'common-kiwami-musubi-dama',
+            side: 'enemy',
+            targetId: 'enemy',
+          },
+          { t: 'recruited', actionId: 'turn:2:action:0', monsterId: 'aomori-ringoron' },
+        ],
+      }),
+    ).toBe('common-kiwami-musubi-dama');
+    expect(capturedTalismanId({ outcome: 'recruited', log: [] })).toBeUndefined();
+  });
+
   it('同じドロップをまとめ、経験値表示と仲間化候補を作る', async () => {
     const c = await content();
     const game = chooseStoryCompanion(createNewGame({ name: 'ハル', grade: 3 }, 1_000), 'iwate-kagurabi');
