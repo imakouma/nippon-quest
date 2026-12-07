@@ -120,9 +120,17 @@ describe('michiruGuideKey', () => {
     state.progress.eventsDone.push(midBossFlag('aomori'));
     state.progress.islandsCleared.push('tohoku');
 
-    expect(
-      currentMichiruGuideKeyFromLinks([state, 'field', 'aomori', c.world, [storyLink, chapterLink]]),
-    ).toBe('rail');
+    for (const islands of [c.world.islands, [...c.world.islands].reverse()]) {
+      expect(
+        currentMichiruGuideKeyFromLinks([
+          state,
+          'field',
+          'aomori',
+          { ...c.world, islands },
+          [storyLink, chapterLink],
+        ]),
+      ).toBe('rail');
+    }
   });
 
   it('章間リンクが閉じている間は、開いている通常の県間リンクを案内する', async () => {
