@@ -101,7 +101,18 @@ test('商人の会話から売買を選び直す', async ({ page }) => {
   await expect(rows).toHaveCount(2);
   await expect(rows.last()).toHaveAttribute('aria-current', 'true');
   await expect(gold).toHaveText(initialGold ?? '');
-  await rows.last().tap();
+  await page.keyboard.press('ArrowUp');
+  await expect(rows.first()).toHaveAttribute('aria-current', 'true');
+  const penTap = () =>
+    rows.last().evaluate((button: HTMLButtonElement) => {
+      button.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'pen' }));
+      button.click();
+    });
+  await penTap();
+  await expect(rows).toHaveCount(2);
+  await expect(rows.last()).toHaveAttribute('aria-current', 'true');
+  await expect(gold).toHaveText(initialGold ?? '');
+  await penTap();
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toHaveAttribute('aria-current', 'true');
   await expect(rows.first()).toBeFocused();

@@ -264,7 +264,7 @@ export function TownOverlay({
                     class={`nq-opt ${k === sel ? 'nq-focus' : ''} ${x.dim ? 'nq-town-dim' : ''}`}
                     aria-current={k === sel ? 'true' : undefined}
                     onPointerEnter={(event) => {
-                      if (event.pointerType !== 'touch') pick(k);
+                      if (event.pointerType === 'mouse') pick(k);
                     }}
                     onClick={() => (k === live.current.sel ? act() : pick(k))}
                   >
