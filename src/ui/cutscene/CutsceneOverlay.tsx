@@ -56,11 +56,11 @@ export function CutsceneOverlay({
       return;
     }
     if (isLast) finish();
-    else setIndex((value) => value + 1);
+    else setIndex(index + 1);
   };
 
-  const live = useRef({ advance, finish });
-  live.current = { advance, finish };
+  const live = useRef({ advance, finish, index, auto });
+  live.current = { advance, finish, index, auto };
 
   useEffect(() => {
     if (!auto || !tw.done || showBegin) return;
@@ -69,7 +69,10 @@ export function CutsceneOverlay({
       window.clearTimeout(timer);
       if (document.visibilityState === 'visible') {
         timer = window.setTimeout(() => {
-          if (document.visibilityState === 'visible') live.current.advance();
+          const current = live.current;
+          if (document.visibilityState === 'visible' && current.auto && current.index === index) {
+            current.advance();
+          }
         }, cutsceneAutoWaitMs(lineText));
       }
     };

@@ -178,7 +178,15 @@ for (const [device, viewport] of [
       const advance = scene.getByRole('button', { name: 'つぎの せりふへ' });
       await advance.tap();
       if ((await scene.getAttribute('data-scene-index')) === index) await advance.tap();
-      await expect(scene).not.toHaveAttribute('data-scene-index', index);
+      const nextIndex = Number(index) + 1;
+      await expect(scene).toHaveAttribute('data-scene-index', String(nextIndex));
+
+      await expect(scene.locator('p[aria-live="polite"]')).toBeVisible({ timeout: 20_000 });
+      await advance.evaluate((button: HTMLButtonElement) => {
+        button.click();
+        button.click();
+      });
+      await expect(scene).toHaveAttribute('data-scene-index', String(nextIndex + 1));
 
       await scene.getByRole('button', { name: 'スキップ' }).tap();
       const namePrompt = page.getByRole('dialog', { name: /ものがたり.*(?:名前|なまえ)/ });
