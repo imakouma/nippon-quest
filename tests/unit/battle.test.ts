@@ -19,6 +19,7 @@ import {
   scoreMultiplier,
 } from '../../src/core/battle/damage';
 import { createRng } from '../../src/core/rng';
+import { resolveBattleSkillTargets, weakestAlly } from '../../src/core/battle/commandEvaluation';
 import { resolveCompanionAction, resolveHit } from '../../src/core/battle/actionResolver';
 import { resolveBattleRuleset } from '../../src/core/battle/ruleset';
 import type { Skill } from '../../src/core/content/schemas';
@@ -842,6 +843,24 @@ describe('必殺技の 効果', () => {
 });
 
 describe('コマンド', () => {
+  it('回復と味方全体の対象は末尾の前衛を再検索せず決める', async () => {
+    const { state } = await setup({ withMonster: true });
+    const { ally } = state;
+    const front = { ...ally.monsters[0]!, id: 'front', hp: 1 };
+    ally.monsters.push(front);
+    ally.activeMonsterIndex = 1;
+    const search = vi.spyOn(ally.monsters, 'findIndex');
+    const frontTarget = { side: 'ally', combatantId: 'front', monsterIndex: 1 };
+    const heroTarget = { side: 'ally', combatantId: ally.hero.id };
+    const skill: Skill = { ...D.skills.get('sk-kanji-barrier')!, targetType: 'party' };
+    expect(weakestAlly(state)).toEqual(frontTarget);
+    expect(resolveBattleSkillTargets(state, skill, front)).toEqual([heroTarget, frontTarget]);
+    front.hp = 0;
+    expect(weakestAlly(state)).toEqual(heroTarget);
+    expect(resolveBattleSkillTargets(state, skill, ally.hero)).toEqual([heroTarget]);
+    expect(search).not.toHaveBeenCalled();
+  });
+
   it.each([
     ['通常敵', 'aomori-ringoron'],
     ['中ボス', 'aomori-midboss-nebuta-taisho'],
