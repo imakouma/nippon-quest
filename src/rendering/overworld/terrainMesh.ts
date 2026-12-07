@@ -32,6 +32,7 @@ import {
 } from './terrainMeshGeometry';
 import { VIEW } from './overworldView';
 import { isOceanTile, oceanTextureTile, startOceanMotion } from './oceanMotion';
+import { AOMORI_APPLE_TREE } from './aomoriOrchardArt';
 import { drawRidge, VIEW_COLS } from './viewTiles';
 
 const TOP_TEXTURE = 'overworld-3d-ground';
@@ -53,8 +54,8 @@ const ORCHARD_TILES = new Set<number>([
 ]);
 
 /** Keep the original tiles on the first band and brighten the higher bands toward white. */
-function buildTerrainTopTexture(scene: Phaser.Scene, source: HTMLCanvasElement): void {
-  if (scene.textures.exists(TOP_TEXTURE)) return;
+function buildTerrainTopTexture(scene: Phaser.Scene, source: HTMLCanvasElement, key: string): void {
+  if (scene.textures.exists(key)) return;
   const atlas = document.createElement('canvas');
   atlas.width = source.width;
   atlas.height = source.height * (TERRAIN_BRIGHTNESS_STEPS + 1);
@@ -71,7 +72,7 @@ function buildTerrainTopTexture(scene: Phaser.Scene, source: HTMLCanvasElement):
     context.fillRect(0, band * source.height, source.width, source.height);
   }
   context.restore();
-  addImage(scene.textures, TOP_TEXTURE, atlas);
+  addImage(scene.textures, key, atlas);
 }
 
 function buildCliffFaceTexture(scene: Phaser.Scene): void {
@@ -213,14 +214,15 @@ function topUvs(
   secondTriangle: boolean,
   textureWidth: number,
   textureHeight: number,
+  tilePixels: number,
 ): number[] {
   const col = tileId % VIEW_COLS;
   const row = Math.floor(tileId / VIEW_COLS);
   const inset = 0.25;
-  const u0 = (col * 16 + inset) / textureWidth;
-  const u1 = ((col + 1) * 16 - inset) / textureWidth;
-  const v0 = (row * 16 + inset) / textureHeight;
-  const v1 = ((row + 1) * 16 - inset) / textureHeight;
+  const u0 = (col * tilePixels + inset) / textureWidth;
+  const u1 = ((col + 1) * tilePixels - inset) / textureWidth;
+  const v0 = (row * tilePixels + inset) / textureHeight;
+  const v1 = ((row + 1) * tilePixels - inset) / textureHeight;
   return secondTriangle ? [u1, v0, u0, v1, u1, v1] : [u0, v0, u0, v1, u1, v0];
 }
 
@@ -245,18 +247,22 @@ export function addTerrainMesh(
   elevation: TerrainElevation,
   tileSize: number,
   blockedTiles: readonly boolean[] = [],
+  groundKey = 'overworld-view',
+  aomoriOrchard = false,
 ): boolean {
   if (scene.game.renderer.type !== Phaser.WEBGL) return false;
   buildCliffFaceTexture(scene);
   buildOrchardPropTexture(scene);
   if (tileIds.some(isRidge)) buildRidgePropTexture(scene);
-  const groundTexture = scene.textures.get('overworld-view').getSourceImage() as HTMLCanvasElement;
-  buildTerrainTopTexture(scene, groundTexture);
-  const bandTileCount = (groundTexture.height / 16) * VIEW_COLS;
+  const groundTexture = scene.textures.get(groundKey).getSourceImage() as HTMLCanvasElement;
+  const tilePixels = groundTexture.width / VIEW_COLS;
+  const topKey = groundKey === 'overworld-view' ? TOP_TEXTURE : `${TOP_TEXTURE}-aomori`;
+  buildTerrainTopTexture(scene, groundTexture, topKey);
+  const bandTileCount = (groundTexture.height / tilePixels) * VIEW_COLS;
   const atlasHeight = groundTexture.height * (TERRAIN_BRIGHTNESS_STEPS + 1);
   let visibleOcean = false;
-  if (tileIds.some(isOceanTile)) startOceanMotion(scene, () => visibleOcean, TOP_TEXTURE);
-  const topMesh = scene.add.mesh(0, 0, TOP_TEXTURE).setDepth(-1000);
+  if (tileIds.some(isOceanTile)) startOceanMotion(scene, () => visibleOcean, topKey, tilePixels);
+  const topMesh = scene.add.mesh(0, 0, topKey).setDepth(-1000);
   const faceMesh = scene.add.mesh(0, 0, FACE_TEXTURE).setDepth(-999);
   const rimGraphics = scene.add.graphics().setDepth(-998);
   const rimColor = Phaser.Display.Color.HexStringToColor(NQ.forest).color;
@@ -303,7 +309,7 @@ export function addTerrainMesh(
       } else {
         tileId += terrainBrightnessBand(a.height / ELEVATION_UNIT_PX) * bandTileCount;
       }
-      return topUvs(tileId, index % 2 === 1, groundTexture.width, atlasHeight);
+      return topUvs(tileId, index % 2 === 1, groundTexture.width, atlasHeight, tilePixels);
     });
     addMeshVertices(topMesh, topPoints, topUv);
 
@@ -343,12 +349,13 @@ export function addTerrainMesh(
           z: (y + 1) * tileSize,
         };
         const peach = tile === VIEW.ORCHARD_PEACH || tile === VIEW.ORCHARD_PEACH_ALT;
+        const tree = aomoriOrchard && !peach && scene.textures.exists(AOMORI_APPLE_TREE);
         const image = scene.add
           .image(
             point.x,
             point.z,
-            ridge ? RIDGE_TEXTURE : PROP_TEXTURE,
-            ridge ? Number(tile === VIEW.RIDGE2) : Number(peach),
+            ridge ? RIDGE_TEXTURE : tree ? AOMORI_APPLE_TREE : PROP_TEXTURE,
+            ridge ? Number(tile === VIEW.RIDGE2) : tree ? undefined : Number(peach),
           )
           .setOrigin(0.5, 1)
           .setDepth(point.z);
@@ -416,7 +423,8 @@ export function addTerrainMesh(
     for (const prop of props) {
       const projected = projectField3dPoint(prop.point, fieldCamera);
       const ridge = prop.image.texture.key === RIDGE_TEXTURE;
-      const scale = projected.scale * (ridge ? 1 : 0.85);
+      const detailed = prop.image.texture.key === AOMORI_APPLE_TREE;
+      const scale = projected.scale * (detailed ? 21 / prop.image.width : ridge ? 1 : 0.85);
       prop.image
         .setPosition(centerX + projected.x, centerZ + projected.y)
         .setScale(scale, ridge ? scale * 1.5 : scale);
@@ -501,6 +509,7 @@ export function addTerrainMesh(
       if (
         !child.visible ||
         child.texture.key === PROP_TEXTURE ||
+        child.texture.key === AOMORI_APPLE_TREE ||
         child.texture.key === RIDGE_TEXTURE ||
         child.scrollFactorX !== 1 ||
         child.scrollFactorY !== 1
