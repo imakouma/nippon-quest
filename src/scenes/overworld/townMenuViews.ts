@@ -2,6 +2,7 @@ import type { ContentIndex } from '../../core/content/loader';
 import type { Item, Mission, Recipe, Reward } from '../../core/content/schemas';
 import {
   canCraft,
+  hasRoomForPurchasedItem,
   missionProgress,
   missionStatus,
   sellPrice,
@@ -23,6 +24,15 @@ export function shopItemLines(item: Item, count: number, affordable: boolean): s
   ].filter(Boolean);
 }
 
+export function shopPurchaseBlockLabel(
+  game: GameState | undefined,
+  entry: ShopEntry | undefined,
+): string | undefined {
+  if (!game || !entry || game.player.gold < entry.price) return t('field.townPoor');
+  if (!hasRoomForPurchasedItem(game, entry.itemId)) return t('field.townInventoryFull');
+  return undefined;
+}
+
 export function shopRows(
   stock: readonly ShopEntry[],
   items: ReadonlyMap<string, Item>,
@@ -34,16 +44,19 @@ export function shopRows(
       const item = items.get(entry.itemId);
       if (!item) return [];
       const affordable = game.player.gold >= entry.price;
+      const block = shopPurchaseBlockLabel(game, entry);
+      const lines = shopItemLines(item, game.inventory[item.id] ?? 0, affordable);
+      if (affordable && block) lines.push(block);
       return [
         {
           key: item.id,
           name: item.name,
           icon: itemIconUrl(item),
           right: t('field.townPrice', { n: entry.price }),
-          dim: !affordable,
-          lines: shopItemLines(item, game.inventory[item.id] ?? 0, affordable),
+          dim: block !== undefined,
+          lines,
           blurb: item.blurb,
-          action: { label: t('field.townBuy', { n: entry.price }), ok: affordable },
+          action: { label: t('field.townBuy', { n: entry.price }), ok: block === undefined },
         },
       ];
     });

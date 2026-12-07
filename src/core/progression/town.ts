@@ -77,6 +77,10 @@ export function shopStock(area: Area, items: ReadonlyMap<string, Item>): ShopEnt
   return out;
 }
 
+export function hasRoomForPurchasedItem(game: GameState, itemId: string): boolean {
+  return inventoryTotalAfterAdding(game, itemId, 1) !== null;
+}
+
 /** かう。おかねが たりなければ null */
 export function buyItem(prev: GameState, e: ShopEntry, n = 1, now = Date.now()): GameState | null {
   if (!Number.isInteger(n) || n <= 0 || !Number.isSafeInteger(e.price) || e.price <= 0) return null;

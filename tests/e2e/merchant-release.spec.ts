@@ -15,7 +15,7 @@ test('商人の会話から売買を選び直す', async ({ page }) => {
     const state = game.registry.get('game');
     game.registry.set('game', {
       ...state,
-      inventory: { 'aomori-ringo': 1, 'common-musubi-dama': 3 },
+      inventory: { 'aomori-ringo': Number.MAX_SAFE_INTEGER, 'common-musubi-dama': 3 },
       party: { ...state.party, bagItems: ['aomori-ringo', 'common-musubi-dama'] },
     });
     const field = game.scene.getScene('Overworld') as Phaser.Scene & {
@@ -28,7 +28,19 @@ test('商人の会話から売買を選び直す', async ({ page }) => {
   const buy = page.getByRole('dialog', { name: 'かう' });
   await expect(buy).toBeVisible();
   await expect(buy.locator('.nq-town-list')).not.toContainText('うる');
+  await buy
+    .locator('.nq-town-list button')
+    .filter({ hasText: /りんご/ })
+    .first()
+    .tap();
+  await expect(buy).toContainText('この どうぐは これいじょう もてないよ。');
+  await expect(buy.locator('.nq-wmap-go')).toBeDisabled();
   await buy.getByRole('button', { name: /とじる/ }).click();
+  await page.evaluate(() => {
+    const registry = window.__nq.registry;
+    const state = registry.get('game');
+    registry.set('game', { ...state, inventory: { ...state.inventory, 'aomori-ringo': 1 } });
+  });
   await page.getByRole('menuitem', { name: /うる/ }).click();
   const sell = page.getByRole('dialog', { name: 'うる' });
   await expect(sell).toBeVisible();
