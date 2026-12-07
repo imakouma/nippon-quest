@@ -213,12 +213,14 @@ export function buildSkillOptions(input: {
   const minGain = Math.min(...gains);
   const maxGain = Math.max(...gains);
   const passive = state.companion?.passiveSkill;
+  const hero = state.ally.hero;
+  const companionId = state.companion?.id;
+  const companion = companionId
+    ? state.ally.monsters.find((monster) => monster.id === companionId)
+    : undefined;
   return entries.map(({ entry, evaluation }) => {
     const { skill, actorId } = entry;
-    const actor =
-      actorId === state.ally.hero.id
-        ? state.ally.hero
-        : state.ally.monsters.find((monster) => monster.id === actorId);
+    const actor = actorId === hero.id ? hero : companion;
     const boost = passive?.subject === skill.subject ? passive.mult : 1;
     return {
       key: `${actorId}:${skill.id}`,
