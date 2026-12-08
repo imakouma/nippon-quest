@@ -51,7 +51,7 @@ describe('学習メニュー入口', () => {
         document.body,
       ),
     );
-    expect(document.querySelector<HTMLButtonElement>('.nq-learning-book-rika')?.disabled).toBe(true);
+    expect(document.querySelector('.nq-learning-book-rika')?.getAttribute('aria-disabled')).toBe('true');
     expect(document.querySelector('.nq-learning-continue')).toBeNull();
     act(() => document.querySelector<HTMLButtonElement>('.nq-learning-book-kokugo')!.click());
     expect(onOpen).toHaveBeenCalledWith('kokugo', 1);
@@ -72,7 +72,11 @@ describe('学習メニュー入口', () => {
     const cover = () => document.querySelector('.nq-learning-book-sansu .nq-learning-meter-count');
     expect(cover()?.textContent).toBe('0 / 1');
     subjectReads = 0;
-    act(() => document.querySelector<HTMLButtonElement>('.nq-learning-stacked-spine')!.click());
+    act(() =>
+      document
+        .querySelector<HTMLButtonElement>('.nq-learning-stack-sansu .nq-learning-stacked-spine')!
+        .click(),
+    );
     expect(cover()?.textContent).toBe('0 / 4');
     expect(subjectReads).toBe(0);
   });
@@ -89,7 +93,9 @@ describe('学習メニュー入口', () => {
         document.body,
       ),
     );
-    const spine = document.querySelector<HTMLButtonElement>('.nq-learning-stacked-spine')!;
+    const spine = document.querySelector<HTMLButtonElement>(
+      '.nq-learning-stack-sansu .nq-learning-stacked-spine',
+    )!;
     spine.focus();
     act(() => spine.click());
     const cover = document.querySelector<HTMLButtonElement>('.nq-learning-book-sansu')!;
