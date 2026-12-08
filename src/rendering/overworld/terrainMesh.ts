@@ -20,13 +20,14 @@ import {
 import { createField3dCamera, projectField3dPoint, type Field3dPoint } from './field3dProjection';
 import {
   buildTerrainGeometry,
+  ENEMY_BILLBOARD_DATA_KEY,
   fieldPointForBillboard,
   isCliffFaceVisible,
   PLAYER_BILLBOARD_DATA_KEY,
   orchardTreeDepth,
   shouldRenderTerrainProp,
   terrainBrightnessBand,
-  treeObscuresBuilding,
+  treeObscuresBillboard,
   TERRAIN_BRIGHTNESS_STEPS,
   type TerrainBounds,
   type TerrainFaceTriangle,
@@ -514,8 +515,10 @@ export function addTerrainMesh(
   };
 
   const buildingBounds: { depth: number; bounds: Phaser.Geom.Rectangle }[] = [];
+  const enemyBounds: typeof buildingBounds = [];
   const projectBillboards = () => {
     buildingBounds.length = 0;
+    enemyBounds.length = 0;
     if (!playerSprite?.active)
       playerSprite = scene.children.list.find(
         (child): child is Phaser.GameObjects.Sprite =>
@@ -582,6 +585,8 @@ export function addTerrainMesh(
         buildingBounds.push({ depth: child.depth, bounds: child.getBounds() });
       }
       if (child === playerSprite) hero = { depth: child.depth, bounds: child.getBounds(heroBounds) };
+      if (aomoriOrchard && child.getData(ENEMY_BILLBOARD_DATA_KEY) === true)
+        enemyBounds.push({ depth: child.depth, bounds: child.getBounds() });
     }
     return hero;
   };
@@ -599,7 +604,9 @@ export function addTerrainMesh(
       if (prop.image.texture.key === ridgeKey) continue;
       const bounds = prop.image.getBounds(treeBounds);
       const depth = orchardTreeDepth(prop.point.z, bounds, hero);
-      prop.image.setVisible(!treeObscuresBuilding(depth, bounds, buildingBounds));
+      const hidesEnemy =
+        prop.image.texture.key === AOMORI_APPLE_TREE && treeObscuresBillboard(depth, bounds, enemyBounds);
+      prop.image.setVisible(!hidesEnemy && !treeObscuresBillboard(depth, bounds, buildingBounds));
       if (prop.image.depth !== depth) prop.image.setDepth(depth);
     }
     // Phaser sorts before PRE_RENDER, so apply any new tree depths before drawing.

@@ -48,6 +48,7 @@ export const shouldRenderTerrainProp = (x: number, y: number, blocked: boolean):
   blocked || (x + y) % 2 === 0;
 
 export const PLAYER_BILLBOARD_DATA_KEY = 'nq.playerBillboard';
+export const ENEMY_BILLBOARD_DATA_KEY = 'nq.enemyBillboard';
 
 type ProjectedBounds = { left: number; right: number; top: number; bottom: number };
 
@@ -57,13 +58,13 @@ function overlapsProjectedBounds(left: ProjectedBounds, right: ProjectedBounds):
   );
 }
 
-export function treeObscuresBuilding(
+export function treeObscuresBillboard(
   depth: number,
   tree: ProjectedBounds,
-  buildings: readonly { depth: number; bounds: ProjectedBounds }[],
+  billboards: readonly { depth: number; bounds: ProjectedBounds }[],
 ): boolean {
-  return buildings.some(
-    (building) => depth >= building.depth && overlapsProjectedBounds(tree, building.bounds),
+  return billboards.some(
+    (billboard) => depth >= billboard.depth && overlapsProjectedBounds(tree, billboard.bounds),
   );
 }
 

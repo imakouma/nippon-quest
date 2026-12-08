@@ -8,7 +8,7 @@ import {
   shouldRenderTerrainProp,
   orchardTreeDepth,
   terrainBrightnessBand,
-  treeObscuresBuilding,
+  treeObscuresBillboard,
 } from '../../src/rendering/overworld/terrainMeshGeometry';
 
 const elevation = (width: number, height: number, tiles: number[]): TerrainElevation => ({
@@ -32,9 +32,9 @@ describe('terrain mesh geometry', () => {
     const tree = { left: 40, right: 56, top: 20, bottom: 44 };
     const building = { depth: 80, bounds: { left: 37, right: 59, top: 12, bottom: 39 } };
 
-    expect(treeObscuresBuilding(88, tree, [building])).toBe(true);
-    expect(treeObscuresBuilding(72, tree, [building])).toBe(false);
-    expect(treeObscuresBuilding(88, tree, [{ ...building, bounds: { ...building.bounds, left: 56 } }])).toBe(
+    expect(treeObscuresBillboard(88, tree, [building])).toBe(true);
+    expect(treeObscuresBillboard(72, tree, [building])).toBe(false);
+    expect(treeObscuresBillboard(88, tree, [{ ...building, bounds: { ...building.bounds, left: 56 } }])).toBe(
       false,
     );
   });
