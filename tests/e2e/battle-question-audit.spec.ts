@@ -2,6 +2,28 @@ import { writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
+test('バナナの順番問題は画像の上で読みやすい2行に収まる', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/battle-question-audit.html?q=legacy.sansu.g1.math-1-1.35ffbbb8abf8', {
+    waitUntil: 'domcontentloaded',
+  });
+  const prompt = page.locator('#nq-question-prompt p');
+  await expect(prompt).toContainText('ばなな', { timeout: 30_000 });
+  await expect(page.locator('.nq-q-prompt-img')).toHaveJSProperty('complete', true);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const layout = await prompt.evaluate((paragraph) => {
+    const range = document.createRange();
+    range.selectNodeContents(paragraph.querySelector('span')!);
+    const lines = new Set(Array.from(range.getClientRects(), (rect) => rect.top));
+    const image = paragraph.parentElement!.querySelector('img')!;
+    return {
+      lines: lines.size,
+      overlapsImage: paragraph.getBoundingClientRect().bottom > image.getBoundingClientRect().top,
+    };
+  });
+  expect(layout).toEqual({ lines: 2, overlapsImage: false });
+});
+
 test('長い選択肢の文字は番号と重ならず、枠からはみ出さない', async ({ page }) => {
   await page.goto('/battle-question-audit.html?q=legacy.rika.g5.sci-5-5.abadeb364b15');
   const choices = page.locator('.nq-q-choice .nq-choice');
