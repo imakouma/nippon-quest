@@ -65,6 +65,7 @@ import {
   buildItemOptions,
   buildSkillOptions,
   buildSwapOptions,
+  refreshBattleMenu,
 } from './battle/hudViews';
 import type { BattleEndEvent, BattleEndPayload, BattleLaunchData } from './battle/contracts';
 export type { BattleEndEvent, BattleEndPayload, BattleLaunchData, BattleSceneData } from './battle/contracts';
@@ -76,7 +77,7 @@ import {
 } from './battle/questionQueries';
 import { prepareMusubiDamaCommand } from './battle/musubiDamaFlow';
 import { recruitGiftId } from './battle/recruitFlow';
-import { runBattleQuestion } from './battle/questionFlow';
+import { preloadBattleQuestionImages, runBattleQuestion } from './battle/questionFlow';
 import { BattleHudFlow } from './battle/hudFlow';
 import { hasStoryCompanion } from '../core/progression/storyCompanion';
 import { resolveCharacterBodySize } from '../core/content/characterBodySizes';
@@ -677,6 +678,7 @@ export class BattleScene extends Phaser.Scene {
   // ───────────────────────── 進行 ─────────────────────────
 
   private async run(): Promise<void> {
+    this.time.delayedCall(0, () => this.preloadCommandQuestions());
     await this.intro();
     if (this.state.turn === 1)
       await opening.guard(this, this.opts, this.gs, this.layout.partner, this.say.bind(this));
@@ -741,25 +743,14 @@ export class BattleScene extends Phaser.Scene {
     if (this.phase === 'command' && !this.busy) {
       if (this.hud.get().menu === 'none') this.showCommands();
       else {
-        this.refreshMenu();
+        refreshBattleMenu(
+          this.hud,
+          () => this.skillOptions(),
+          () => this.itemOptions(),
+          () => this.swapOptions(),
+        );
         this.refreshPrompt();
       }
-    }
-  }
-
-  /** ひらいて いる 窓の 中身を 今の 状態に（オトモが 入れかわった・さそえるように なった など） */
-  private refreshMenu(): void {
-    const cur = this.hud.get();
-    const clampCursor = (n: number) => Math.max(0, Math.min(cur.cursor, n - 1));
-    if (cur.menu === 'skills') {
-      const skills = this.skillOptions();
-      this.hud.set({ skills, cursor: clampCursor(skills.length) });
-    } else if (cur.menu === 'items') {
-      const items = this.itemOptions();
-      this.hud.set({ items, cursor: clampCursor(items.length) });
-    } else if (cur.menu === 'swap') {
-      const swaps = this.swapOptions();
-      this.hud.set({ swaps, cursor: clampCursor(swaps.length) });
     }
   }
 
@@ -785,7 +776,19 @@ export class BattleScene extends Phaser.Scene {
     );
   }
 
-  /** コマンドの 窓を 出す（主人公の 行動の あと・もどる） */
+  private preloadCommandQuestions(): void {
+    const queries = battleSkills(this.state, this.deps).map(({ skill }) => this.queryFor(skill));
+    preloadBattleQuestionImages({
+      queries,
+      questionRule: this.state.ruleset.questions,
+      game: this.syncGame(),
+      content: this.content,
+      bank: this.bank,
+      mastery: this.mastery,
+      rng: this.qRng,
+    });
+  }
+
   private showCommands(): void {
     if (this.state.outcome !== 'ongoing' || this.phase !== 'command') return;
     // 主人公が たおれて いる ターンは えらべないので、オトモ → てき だけ すすめる
@@ -793,6 +796,7 @@ export class BattleScene extends Phaser.Scene {
       void this.waitTurn();
       return;
     }
+    this.time.delayedCall(0, () => this.preloadCommandQuestions());
     this.hud.set({ menu: 'commands', cursor: this.cmdCursor, commands: this.commandOptions() });
     this.refreshPrompt();
   }

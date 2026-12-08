@@ -1,5 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { prepareQuestionImages } from '../../src/questions/renderers/shared/questionImages';
+import {
+  preloadQuestionImage,
+  prepareQuestionImages,
+} from '../../src/questions/renderers/shared/questionImages';
 
 const assets = { image: (path: string) => '/assets/' + path, audio: (path: string) => '/assets/' + path };
 
@@ -43,4 +46,30 @@ it('stops waiting when the question is cancelled', async () => {
   const prepared = prepareQuestionImages(['question.jpg'], assets, controller.signal);
   controller.abort();
   expect((await prepared).image('question.jpg')).toBe('/assets/question.jpg');
+});
+
+it('shares an in-flight preload and reuses the decoded image when the question opens', async () => {
+  let finishDecode!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    finishDecode = resolve;
+  });
+  const decode = vi.fn(() => pending);
+  vi.stubGlobal(
+    'Image',
+    class {
+      src = '';
+      decode = decode;
+    },
+  );
+
+  preloadQuestionImage('/assets/predicted.jpg');
+  preloadQuestionImage('/assets/predicted.jpg');
+  const prepared = prepareQuestionImages(['predicted.jpg'], assets);
+  expect(decode).toHaveBeenCalledTimes(1);
+  finishDecode();
+  await prepared;
+  expect((await prepareQuestionImages(['predicted.jpg'], assets)).image('predicted.jpg')).toBe(
+    '/assets/predicted.jpg',
+  );
+  expect(decode).toHaveBeenCalledTimes(1);
 });

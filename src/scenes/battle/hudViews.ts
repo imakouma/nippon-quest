@@ -15,6 +15,7 @@ import type {
   AllyView,
   CommandOption,
   EnemyView,
+  HudStore,
   ItemOption,
   SkillOption,
   SubjectGaugeView,
@@ -330,4 +331,25 @@ export function buildCommandOptions(input: {
         },
   ];
   return list;
+}
+
+/** Update the open menu and keep its cursor within the available options. */
+export function refreshBattleMenu(
+  hud: HudStore,
+  skillOptions: () => SkillOption[],
+  itemOptions: () => ItemOption[],
+  swapOptions: () => SwapOption[],
+): void {
+  const current = hud.get();
+  const clampCursor = (count: number) => Math.max(0, Math.min(current.cursor, count - 1));
+  if (current.menu === 'skills') {
+    const skills = skillOptions();
+    hud.set({ skills, cursor: clampCursor(skills.length) });
+  } else if (current.menu === 'items') {
+    const items = itemOptions();
+    hud.set({ items, cursor: clampCursor(items.length) });
+  } else if (current.menu === 'swap') {
+    const swaps = swapOptions();
+    hud.set({ swaps, cursor: clampCursor(swaps.length) });
+  }
 }
