@@ -73,6 +73,7 @@ export function buildRuntimeRoadmapViewModel(input: {
   content: Pick<ContentIndex, 'units'>;
   game: GameState;
   questionBank?: QuestionBank;
+  bookshelfOnly?: boolean;
   revealAll: boolean;
   now: number;
   subjectLabel: (subject: string) => string;
@@ -87,6 +88,9 @@ export function buildRuntimeRoadmapViewModel(input: {
     challengeHigher: input.game.learning.challengeHigher,
     subjectLabel: input.subjectLabel,
   };
+  if (input.bookshelfOnly) {
+    return { nodes: buildGameRoadmapNodes(base), todayPlan: { items: [], allComplete: false } };
+  }
   const model = input.questionBank
     ? buildGameRoadmapViewModel({
         ...base,

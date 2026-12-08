@@ -118,7 +118,7 @@ export function ChoiceView({ ctx, payload, order, onDone }: ChoiceViewProps) {
     );
 
   return (
-    <div class="nq-q nq-q-choice">
+    <div class="nq-q nq-q-choice nq-q-split">
       <TimerBar ms={ctx.timeLimitMs} running={phase === 'answering'} onTimeout={() => finish(null, true)} />
       <div id="nq-question-prompt" class="nq-q-prompt">
         {payload.promptImage && (
@@ -148,7 +148,7 @@ export function ChoiceView({ ctx, payload, order, onDone }: ChoiceViewProps) {
         )}
       </div>
       <div
-        class={`nq-q-choices nq-q-choices-${choices.length}${big ? ' nq-q-choices-big' : ''}${prose ? ' nq-q-choices-prose' : ''}`}
+        class={`nq-q-choices nq-q-choices-${choices.length}${choices.length > 4 ? ' nq-q-choices-many' : ''}${big ? ' nq-q-choices-big' : ''}${prose ? ' nq-q-choices-prose' : ''}`}
       >
         {choices.map((c, i) => {
           const state =

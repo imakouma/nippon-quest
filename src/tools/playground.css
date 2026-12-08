@@ -1,3 +1,6 @@
+@import '../ui/pixelFont.css';
+@import '../ui/questionFrame.css';
+
 :root {
   font-family:
     Inter,
@@ -906,8 +909,35 @@ button:disabled {
   box-shadow: 0 12px 28px rgba(16, 27, 24, 0.18);
 }
 
+.pg-stage-canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  --nq-font: 'PixelMplus12', monospace;
+  --nq-white: #fff;
+  font: 24px/36px var(--nq-font);
+  color: var(--nq-white);
+  -webkit-font-smoothing: none;
+  font-kerning: none;
+  text-rendering: optimizeSpeed;
+}
+
+.pg-stage-canvas .nq-bq {
+  border: 4px solid var(--nq-white);
+  box-shadow:
+    0 0 0 4px #000,
+    6px 6px 0 4px rgba(0, 0, 0, 0.35);
+}
+
+.pg-stage-canvas ruby > rt {
+  font-size: 12px;
+  line-height: 12px;
+  letter-spacing: 0;
+}
+
 .pg-stage-empty {
   position: absolute;
+  z-index: 81;
   max-width: 320px;
   margin: 0;
   padding: 14px 18px;

@@ -45,6 +45,21 @@ describe('proportional question viewport', () => {
     expect(canvas.style.width).toBe('960px');
     expect(canvas.style.transform).toBe('scale(1)');
   });
+  it('fits split questions to the body below the battle header', () => {
+    const host = document.createElement('div');
+    host.className = 'nq-bq-host';
+    const viewport = host.appendChild(document.createElement('div'));
+    const canvas = viewport.appendChild(document.createElement('div'));
+    canvas.appendChild(document.createElement('div')).className = 'nq-q-split';
+    Object.defineProperties(viewport, { clientWidth: { value: 928 }, clientHeight: { value: 440 } });
+
+    fitQuestionViewport(viewport, canvas);
+
+    expect(canvas.style.width).toBe('928px');
+    expect(canvas.style.minHeight).toBe('440px');
+    expect(canvas.style.left).toBe('0px');
+    expect(canvas.style.transform).toBe('scale(1)');
+  });
   it('preserves result and abort, and disconnects resizing when the renderer finishes', async () => {
     const disconnect = vi.fn();
     vi.stubGlobal(

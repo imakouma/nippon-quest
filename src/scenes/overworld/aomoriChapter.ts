@@ -33,6 +33,7 @@ export interface AomoriStoryField {
   setGame(game: GameState): void;
   talk(lines: DialogueLine[]): Promise<void>;
   choose(lines: DialogueLine[], choices: string[]): Promise<number>;
+  repairHirosakiBridge?(): Promise<boolean>;
   night?(lines: DialogueLine[]): Promise<void>;
 }
 
@@ -121,10 +122,29 @@ async function chapterArrival(field: AomoriStoryField, chapter: Chapter, game: G
 }
 
 async function runActivity(field: AomoriStoryField, next: Activity): Promise<void> {
+  if (next === script.hirosaki.activities.find(({ id }) => id === 11) && field.repairHirosakiBridge) {
+    const game = field.gs();
+    await field.talk(aomoriRegionalPaper(27, [next.scenes[0]!.dialogue[0]!], game));
+    if (!(await field.repairHirosakiBridge())) return;
+    await field.talk(
+      aomoriRegionalPaper(
+        11,
+        [{ speaker: t('field.hirosakiBridge.keeper'), text: t('field.hirosakiBridge.bridgeAfter') }],
+        game,
+      ),
+    );
+    record(field, next.id);
+    return;
+  }
   const reading = beats(next.scenes, field.gs());
   const answerFirst = next.id % 2 === 0;
   const picked = await field.choose(
-    [{ speaker: next.place, text: next.prompt }],
+    [
+      {
+        speaker: next.place,
+        text: next === script.hirosaki.activities[0] ? t('field.hirosakiBridge.waterPrompt') : next.prompt,
+      },
+    ],
     answerFirst
       ? [next.answer, next.other, t('field.aomoriRoute.thinkLater')]
       : [next.other, next.answer, t('field.aomoriRoute.thinkLater')],
@@ -134,7 +154,29 @@ async function runActivity(field: AomoriStoryField, next: Activity): Promise<voi
     await field.talk([{ text: t('field.aomoriRoute.activityHint') }]);
     return;
   }
-  await field.talk(reading);
+  if (next === script.hirosaki.activities[0]) {
+    const game = field.gs();
+    const repaired = game && done(game, 11);
+    await field.talk([
+      ...aomoriRegionalPaper(
+        9,
+        [{ speaker: t('field.hirosakiBridge.grower'), text: t('field.hirosakiBridge.orchardSuccess') }],
+        game,
+      ),
+      ...aomoriRegionalPaper(
+        10,
+        [
+          {
+            speaker: t('field.hirosakiBridge.grower'),
+            text: t(repaired ? 'field.hirosakiBridge.alreadyRepaired' : 'field.hirosakiBridge.bridgeNext'),
+          },
+        ],
+        game,
+      ),
+    ]);
+  } else {
+    await field.talk(reading);
+  }
   record(field, next.id);
 }
 

@@ -250,6 +250,7 @@ import {
 } from './overworld/chapterMilestones';
 import { presentDialogue } from './overworld/dialogueFlow';
 import { currentMichiruGuideKeyFromLinks } from './overworld/michiruGuide';
+import { playHirosakiBridgePuzzle } from '../ui/cutscene/HirosakiBridgePuzzle';
 import { aomoriGuidePoints, resolveQuestGuidance } from './overworld/questGuidance';
 import { directionToTile, guidanceMarker } from './overworld/questDirection';
 import { journalMapProps, journalOpenProps } from './overworld/adventureJournal';
@@ -1730,6 +1731,7 @@ export class OverworldScene extends Phaser.Scene {
       setGame: this.setGame.bind(this),
       choose: this.choose.bind(this),
       talk: this.talk.bind(this),
+      repairHirosakiBridge: () => playHirosakiBridgePuzzle(this.root('travel')),
       chooseCompanion: () => this.chooseStoryCompanion(true),
       companionName: (id: string) => monsterName(id) ?? id,
       nickname: (id: string, art: string) =>
@@ -1742,7 +1744,6 @@ export class OverworldScene extends Phaser.Scene {
       },
     };
   }
-
   private storyCompanion(): { id: string; name: string } | undefined {
     const game = this.gs();
     const id = game ? storyCompanionId(game) : null;
@@ -2612,7 +2613,7 @@ export class OverworldScene extends Phaser.Scene {
         onMove: (direction, singleStep) => this.fieldInput.setTouchDirection(direction, singleStep),
         action,
         guidance,
-        showDirection: guidance?.direction === 'map' || (!!target && !targetVisible),
+        showDirection: guidance?.direction === 'map' || guidance?.forceArrow || (!!target && !targetVisible),
         dev: this.devAvailable()
           ? {
               label: t(this.devAll() ? 'field.devOn' : 'field.devLabel'),
@@ -2732,7 +2733,7 @@ export class OverworldScene extends Phaser.Scene {
           tabs: menuTabs(this.gs()?.learning.mistakes.length ?? 0),
           entries: view.entries,
           party: menuParty(this.gs(), c, () => this.heroFrameUrl()),
-          roadmapView: () => this.roadmapViewModel(),
+          roadmapView: (bookshelfOnly) => this.roadmapViewModel(bookshelfOnly),
           developerMode: this.devAll(),
           summary: view.summary,
           empty: view.empty,
@@ -2815,8 +2816,9 @@ export class OverworldScene extends Phaser.Scene {
       monsterArt: (monster) => this.monsterArtUrl(monster),
     });
   }
-  private roadmapViewModel(): RoadmapViewModel {
+  private roadmapViewModel(bookshelfOnly?: boolean): RoadmapViewModel {
     return buildRuntimeRoadmapViewModel({
+      bookshelfOnly,
       content: this.content()!,
       game: this.gs()!,
       questionBank: this.registry.get('bank') as QuestionBank | undefined,
@@ -2825,7 +2827,6 @@ export class OverworldScene extends Phaser.Scene {
       subjectLabel: (subject: string) => t(`subjects.${subject}`),
     });
   }
-  /** どうぐ・そうびの タブで Z：つかう・そうびする・はずす。ひとことを かえす */
   private menuAct(tab: MenuTab, key: string): string | null {
     const c = this.content()!;
     const gs = this.gs()!;

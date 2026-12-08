@@ -704,6 +704,8 @@ test('戦闘で画像の読み込み後に回答へフォーカスする', async
   });
   const question = page.getByRole('dialog', { name: 'とけい' });
   await expect(question.locator('.nq-question-image-loading')).toBeVisible();
+  await expect(question.locator('.nq-question-pending .nq-q-prompt')).toBeVisible();
+  await expect(question.locator('.nq-timer-fill')).toHaveCount(0);
   await expect(question).toBeFocused();
   await page.evaluate(() => window.dispatchEvent(new Event('nq-test-decode')));
   await expect(question.locator('.nq-choice').first()).toBeFocused();
@@ -978,6 +980,16 @@ test('スマホのフィールドでメニューをタップして開ける', as
   await dialog.getByRole('button', { name: /もどる/ }).tap();
   await dialog.getByRole('button', { name: 'ずかん', exact: true }).tap();
   await expect(partyHp).toHaveCount(0);
+  await dialog.getByRole('button', { name: /ネブタン/ }).tap();
+  const footprint = dialog.locator('.nq-dex-travel-size');
+  await expect(footprint.locator('dd')).toHaveText('');
+  await expect(footprint.getByLabel('1マス つかう')).toBeVisible();
+  await expect(footprint.locator('.nq-dex-bag-cells i')).toHaveCount(1);
+  await page.screenshot({ path: testInfo.outputPath('dex-party-size-landscape.png') });
+  await dialog
+    .locator('.nq-dex-record-head')
+    .getByRole('button', { name: /とじる/ })
+    .tap();
   const regions = dialog.locator('.nq-dex-region summary');
   const options = dialog.locator('.nq-dex-region-options');
   const allRegions = /全地方|ぜんちほう/;

@@ -169,7 +169,7 @@ it('えらんだ ぬしの位置へ案内し、場所のない依頼は方向を
   });
 });
 
-it('リク戦後の目標を草むら、命名、再戦、りんご園の順に切り替える', async () => {
+it('リク戦後の目標を草むら、命名、再戦、りんご園、岩木川の小橋の順に切り替える', async () => {
   const c = await content();
   const game = createNewGame({ name: 'ハル', grade: 1 }, 1);
   Object.assign(game.progress.counters, {
@@ -179,6 +179,7 @@ it('リク戦後の目標を草むら、命名、再戦、りんご園の順に�
   });
   setDictionary({
     field: {
+      hirosakiBridge: { guide: '小橋へ', sign: '看板をしらべる' },
       aomoriRoute: {
         guideGrass: '草むら',
         guideName: '命名',
@@ -205,6 +206,7 @@ it('リク戦後の目標を草むら、命名、再戦、りんご園の順に�
     width: 10,
     aomoriMusubiGrass: 13,
     aomoriOrchard: 42,
+    aomoriBridge: 33,
   };
   expect(resolveQuestGuidance(input)).toMatchObject({ label: '草むら', target: [3, 1] });
   expect(resolveQuestGuidance({ ...input, aomoriNaming: true })).toEqual({
@@ -216,5 +218,11 @@ it('リク戦後の目標を草むら、命名、再戦、りんご園の順に�
   game.progress.counters['story.aomori.riku'] = 2;
   expect(resolveQuestGuidance(input)).toMatchObject({ label: 'りんご園', target: [2, 4] });
   game.progress.eventsDone.push('story.aomori.9');
-  expect(resolveQuestGuidance(input)?.label).not.toBe('りんご園');
+  expect(resolveQuestGuidance(input)).toMatchObject({ label: '小橋へ', target: [3, 3], forceArrow: true });
+  expect(resolveQuestGuidance({ ...input, player: [3, 3] })).toMatchObject({
+    label: '看板をしらべる',
+    direction: 'none',
+  });
+  game.progress.eventsDone.push('story.aomori.11');
+  expect(resolveQuestGuidance(input)?.label).not.toBe('小橋へ');
 });
