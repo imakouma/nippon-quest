@@ -1,9 +1,11 @@
 import type Phaser from 'phaser';
 import { NQ } from '../palette';
-import { addImage } from '../sheet';
+import { addImage, addSheet } from '../sheet';
 import { AOMORI_GRASS_VARIANTS, aomoriGrassTile, GRASS_ROAD_VARIANTS, VIEW } from './overworldView';
 
 const MATERIALS = 'aomori-orchard-materials';
+const APPLE_SOURCE = 'aomori-orchard-tree-source';
+const WOODLAND_SOURCE = 'aomori-woodland-ridges-source';
 export const AOMORI_WOODLAND = 'aomori-woodland-ridges';
 export const AOMORI_APPLE_TREE = 'aomori-orchard-tree';
 const materialUrl = new URL('../../../assets/tilesets/aomori-orchard-ground.webp', import.meta.url).href;
@@ -14,14 +16,31 @@ const woodlandUrl = new URL('../../../assets/tilesets/aomori-woodland-ridges.web
 export function queueAomoriOrchardArt(scene: Phaser.Scene, mapKey: string): void {
   if (mapKey !== 'aomori-field') return;
   if (!scene.textures.exists(MATERIALS)) scene.load.image(MATERIALS, materialUrl);
-  if (!scene.textures.exists(AOMORI_APPLE_TREE))
-    scene.load.spritesheet(AOMORI_APPLE_TREE, appleTreeUrl, { frameWidth: 80, frameHeight: 80 });
-  if (!scene.textures.exists(AOMORI_WOODLAND)) scene.load.image(AOMORI_WOODLAND, woodlandUrl);
+  if (!scene.textures.exists(APPLE_SOURCE)) scene.load.image(APPLE_SOURCE, appleTreeUrl);
+  if (!scene.textures.exists(WOODLAND_SOURCE)) scene.load.image(WOODLAND_SOURCE, woodlandUrl);
+}
+
+const daylight = Uint8ClampedArray.from({ length: 256 }, (_, value) => 255 * (value / 255) ** 0.83);
+
+function brightenTerrain(source: HTMLImageElement): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = source.width;
+  canvas.height = source.height;
+  const context = canvas.getContext('2d')!;
+  context.drawImage(source, 0, 0);
+  const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+  for (let offset = 0; offset < pixels.data.length; offset += 4) {
+    pixels.data[offset] = daylight[pixels.data[offset]!]!;
+    pixels.data[offset + 1] = daylight[pixels.data[offset + 1]!]!;
+    pixels.data[offset + 2] = daylight[pixels.data[offset + 2]!]!;
+  }
+  context.putImageData(pixels, 0, 0);
+  return canvas;
 }
 
 function paintWoodland(
   context: CanvasRenderingContext2D,
-  sheet: HTMLImageElement,
+  sheet: HTMLCanvasElement,
   columns: number,
   tile: number,
   grass: (id: number, variant: number) => void,
@@ -35,15 +54,15 @@ function paintWoodland(
   foliageContext.drawImage(sheet, 0, 0, frame * 2, frame, 0, 0, 32, 16);
   const pixels = foliageContext.getImageData(0, 0, 32, 16);
   const greens = [
-    [31, 78, 49],
-    [40, 96, 54],
-    [49, 115, 59],
-    [64, 132, 64],
-    [87, 151, 71],
-    [112, 166, 81],
+    [39, 89, 54],
+    [49, 106, 60],
+    [61, 123, 67],
+    [78, 140, 74],
+    [100, 157, 83],
+    [126, 174, 94],
   ] as const;
   for (let offset = 0; offset < pixels.data.length; offset += 4) {
-    const shade = Math.min(greens.length - 1, Math.floor(pixels.data[offset + 1]! / 30));
+    const shade = Math.min(greens.length - 1, Math.floor(pixels.data[offset + 1]! / 34));
     pixels.data.set(greens[shade]!, offset);
   }
   foliageContext.putImageData(pixels, 0, 0);
@@ -97,11 +116,19 @@ export function aomoriGroundAtlas(
   columns: number,
   tile: number,
 ): string {
+  if (!scene.textures.exists(AOMORI_APPLE_TREE) && scene.textures.exists(APPLE_SOURCE)) {
+    const source = scene.textures.get(APPLE_SOURCE).getSourceImage() as HTMLImageElement;
+    addSheet(scene.textures, AOMORI_APPLE_TREE, brightenTerrain(source), 80, 80);
+  }
+  if (!scene.textures.exists(AOMORI_WOODLAND) && scene.textures.exists(WOODLAND_SOURCE)) {
+    const source = scene.textures.get(WOODLAND_SOURCE).getSourceImage() as HTMLImageElement;
+    addImage(scene.textures, AOMORI_WOODLAND, brightenTerrain(source));
+  }
   if (!scene.textures.exists(MATERIALS)) return baseKey;
   const key = `aomori-orchard-ground-${tile}`;
   if (scene.textures.exists(key)) return key;
   const base = scene.textures.get(baseKey).getSourceImage() as HTMLCanvasElement;
-  const material = scene.textures.get(MATERIALS).getSourceImage() as HTMLImageElement;
+  const material = brightenTerrain(scene.textures.get(MATERIALS).getSourceImage() as HTMLImageElement);
   const canvas = document.createElement('canvas');
   canvas.width = (base.width / 16) * tile;
   canvas.height = (base.height / 16) * tile;
@@ -189,7 +216,7 @@ export function aomoriGroundAtlas(
     ctx.restore();
   }
   if (scene.textures.exists(AOMORI_WOODLAND)) {
-    const woodland = scene.textures.get(AOMORI_WOODLAND).getSourceImage() as HTMLImageElement;
+    const woodland = scene.textures.get(AOMORI_WOODLAND).getSourceImage() as HTMLCanvasElement;
     paintWoodland(ctx, woodland, columns, tile, paint);
   }
   addImage(scene.textures, key, canvas);

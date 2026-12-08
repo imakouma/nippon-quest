@@ -69,11 +69,11 @@ export function aomoriFacePixels(
     const x = i % CLIFF_FACE_WIDTH;
     const y = Math.floor(i / CLIFF_FACE_WIDTH);
     const grain = (x * 7 + y * 11 + x * y) % 13;
-    if (y === 0 && (band === 'single' || band === 'top')) return grain < 3 ? '#526936' : '#3c542d';
-    if (y === 3 && (band === 'single' || band === 'bottom')) return grain < 4 ? '#69513b' : '#534334';
-    if (grain < 3) return light ? '#aa9273' : '#89745e';
-    if (grain < 6) return light ? '#765941' : '#65503d';
-    return light ? '#937356' : '#7b6049';
+    if (y === 0 && (band === 'single' || band === 'top')) return grain < 3 ? '#5e783e' : '#486335';
+    if (y === 3 && (band === 'single' || band === 'bottom')) return grain < 4 ? '#755d45' : '#5c4c3d';
+    if (grain < 3) return light ? '#b59d7e' : '#94816a';
+    if (grain < 6) return light ? '#82664d' : '#705a46';
+    return light ? '#9e7f61' : '#886d54';
   });
 }
 

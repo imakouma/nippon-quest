@@ -145,7 +145,7 @@ function buildRidgePropTexture(scene: Phaser.Scene, key: string, woodland: boole
   if (scene.textures.exists(key)) return;
   const canvas = document.createElement('canvas');
   if (woodland) {
-    const source = scene.textures.get(AOMORI_WOODLAND).getSourceImage() as HTMLImageElement;
+    const source = scene.textures.get(AOMORI_WOODLAND).getSourceImage() as HTMLCanvasElement;
     const frame = source.height;
     canvas.width = 64;
     canvas.height = 32;
