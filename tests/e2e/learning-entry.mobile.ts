@@ -27,6 +27,7 @@ test('学習メニューの本棚から学年の地図を開ける', async ({ pa
   await expect(bookshelf.locator('.nq-menu-head')).toHaveCSS('background-color', 'rgb(255, 241, 207)');
   await expect(bookshelf.locator('.nq-menu-back')).toHaveCSS('font-size', '16px');
   await expect(entry.locator('.nq-learning-book')).toHaveCount(6);
+  await expect(entry.locator('.nq-learning-stacked-spine')).toHaveCount(20);
   const covers = entry.locator('.nq-learning-cover-art');
   await expect(covers).toHaveCount(6);
   await expect
@@ -71,7 +72,13 @@ test('学年の背表紙をEnterで選んで表紙から地図を開ける', asy
   const cover = stack.locator('.nq-learning-cover-art');
   await expect(cover).toHaveAttribute('alt', '算数 2年生');
   await expect(cover).toHaveJSProperty('naturalWidth', 342);
-  const spine = stack.locator('.nq-learning-stacked-spine');
+  const lockedSpine = stack.getByRole('button', { name: /算数 6年生/ });
+  await lockedSpine.tap();
+  await expect(cover).toHaveAttribute('alt', '算数 6年生');
+  await expect(cover).toHaveJSProperty('naturalWidth', 342);
+  await expect(stack.locator('.nq-learning-book')).toBeDisabled();
+  await expect(page.locator('.nq-roadmap-atlas')).toHaveCount(0);
+  const spine = stack.getByRole('button', { name: '算数 1年生', exact: true });
   await expect(spine).toBeVisible();
   await spine.press('Enter');
   await expect(stack.locator('.nq-learning-book')).toBeFocused();
