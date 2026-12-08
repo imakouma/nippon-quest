@@ -1,5 +1,7 @@
+import { h, render } from 'preact';
 import type { QuestionRenderer } from '../../contracts';
 import { t } from '../../../ui/i18n';
+import { RubyLabel } from '../../../ui/RubyLabel';
 import { fitSplitQuestionText } from './fitSplitQuestionText';
 import { prepareQuestionImages, questionImagePaths } from './questionImages';
 
@@ -72,13 +74,28 @@ export function withQuestionViewport(renderer: QuestionRenderer): QuestionRender
         const paths = questionImagePaths(ctx.question.payload);
         let assets = ctx.assets;
         if (paths.length && typeof Image.prototype.decode === 'function' && !ctx.signal?.aborted) {
-          const loading = document.createElement('p');
-          loading.className = 'nq-question-image-loading';
-          loading.setAttribute('role', 'status');
-          loading.textContent = t('question.loadingImages');
-          canvas.append(loading);
-          assets = await prepareQuestionImages(paths, assets, ctx.signal);
-          loading.remove();
+          const pending = document.createElement('div');
+          pending.className = 'nq-q nq-question-pending';
+          const payload = ctx.question.payload as { prompt?: unknown } | null | undefined;
+          const prompt = payload?.prompt;
+          render(
+            h(
+              'div',
+              null,
+              typeof prompt === 'string' && prompt.trim()
+                ? h(RubyLabel, { text: prompt, grade: ctx.grade, as: 'p', class: 'nq-q-prompt' })
+                : null,
+              h('p', { class: 'nq-question-image-loading', role: 'status' }, t('question.loadingImages')),
+            ),
+            pending,
+          );
+          canvas.append(pending);
+          try {
+            assets = await prepareQuestionImages(paths, assets, ctx.signal);
+          } finally {
+            render(null, pending);
+            pending.remove();
+          }
         }
         const result = renderer.mount({ ...ctx, assets, container: canvas });
         fit();
