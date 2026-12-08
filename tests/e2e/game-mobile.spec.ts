@@ -704,6 +704,8 @@ test('戦闘で画像の読み込み後に回答へフォーカスする', async
   });
   const question = page.getByRole('dialog', { name: 'とけい' });
   await expect(question.locator('.nq-question-image-loading')).toBeVisible();
+  await expect(question.locator('.nq-question-pending .nq-q-prompt')).toBeVisible();
+  await expect(question.locator('.nq-timer-fill')).toHaveCount(0);
   await expect(question).toBeFocused();
   await page.evaluate(() => window.dispatchEvent(new Event('nq-test-decode')));
   await expect(question.locator('.nq-choice').first()).toBeFocused();
