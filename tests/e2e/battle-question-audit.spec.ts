@@ -2,6 +2,25 @@ import { writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
+test('時計の図は問題枠の下側に大きく表示される', async ({ page }) => {
+  await page.goto('/battle-question-audit.html?q=legacy.sansu.g3.math-3-5.55fdb3828b3b');
+  const image = page.locator('.nq-input-illustration img');
+  await expect(image).toBeVisible();
+  await expect(image).toHaveJSProperty('naturalWidth', 540);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const size = await image.evaluate((element) => {
+    const panel = element.closest('#nq-question-prompt')!;
+    const paragraph = panel.querySelector('p')!;
+    const imageBounds = element.getBoundingClientRect();
+    return {
+      heightShare: imageBounds.height / panel.getBoundingClientRect().height,
+      overlaps: paragraph.getBoundingClientRect().bottom > imageBounds.top + 1,
+    };
+  });
+  expect(size.heightShare).toBeGreaterThan(0.6);
+  expect(size.overlaps).toBe(false);
+});
+
 test('画像のない問題文は横画面の左枠の中央に収まる', async ({ page }) => {
   await page.goto('/battle-question-audit.html?q=kokugo.g1.bun-no-kimari.0001');
   const prompt = page.locator('#nq-question-prompt > p');
