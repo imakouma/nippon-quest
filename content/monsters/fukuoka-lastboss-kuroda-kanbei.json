@@ -4,9 +4,9 @@
   "name": "黒田官兵衛[くろだかんべえ]",
   "area": "fukuoka",
   "motifId": "akizuki",
-  "element": "hikari",
+  "element": "tsuchi",
   "subjectAffinity": "shakai",
-  "weakness": "yami",
+  "weakness": "esper",
   "baseStats": {
     "hp": 321.6,
     "mp": 44.4,

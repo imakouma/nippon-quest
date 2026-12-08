@@ -4,9 +4,9 @@
   "name": "ジュワナスザムライ",
   "area": "osaka",
   "motifId": "mizunasu",
-  "element": "mizu",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "mori",
+  "weakness": "hino",
   "baseStats": {
     "hp": 40.8,
     "mp": 10.8,

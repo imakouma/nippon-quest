@@ -4,9 +4,9 @@
   "name": "アキヨシダイオウ",
   "area": "yamaguchi",
   "motifId": "akiyoshidai",
-  "element": "tsuchi",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "kaze",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 261,
     "mp": 32.4,

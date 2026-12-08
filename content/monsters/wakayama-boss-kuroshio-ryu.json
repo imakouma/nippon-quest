@@ -4,9 +4,9 @@
   "name": "クロシオリュウ",
   "area": "wakayama",
   "motifId": "shionomisaki",
-  "element": "mizu",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "mori",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 255,
     "mp": 34.2,
@@ -85,7 +85,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "kaze",
+      "element": "esper",
       "skills": [
         "sk-habataki",
         "sk-kuku-rush"

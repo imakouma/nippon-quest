@@ -4,9 +4,9 @@
   "name": "ベルモー",
   "area": "tochigi",
   "motifId": "nasu-kogen",
-  "element": "tsuchi",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "kaze",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 29.4,
     "mp": 4.2,

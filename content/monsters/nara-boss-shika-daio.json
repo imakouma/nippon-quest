@@ -4,9 +4,9 @@
   "name": "シカダイオウ",
   "area": "nara",
   "motifId": "nara-shika",
-  "element": "hikari",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "yami",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 234.6,
     "mp": 32.4,

@@ -4,9 +4,9 @@
   "name": "オリタタミン",
   "area": "kumamoto",
   "motifId": "yatsushiro-igusa",
-  "element": "tsuchi",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "kaze",
+  "weakness": "hino",
   "baseStats": {
     "hp": 45.6,
     "mp": 8.4,

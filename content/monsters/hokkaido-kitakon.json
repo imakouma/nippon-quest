@@ -4,9 +4,9 @@
   "name": "キタコン",
   "area": "hokkaido",
   "motifId": "shiretoko",
-  "element": "hino",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "mizu",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 20.4,
     "mp": 4.8,

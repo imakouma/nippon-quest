@@ -4,9 +4,9 @@
   "name": "ホダギオー",
   "area": "oita",
   "motifId": "oita-shiitake",
-  "element": "tsuchi",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "kaze",
+  "weakness": "hino",
   "baseStats": {
     "hp": 45,
     "mp": 11.4,

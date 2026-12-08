@@ -4,9 +4,9 @@
   "name": "ショウユリュウ",
   "area": "chiba",
   "motifId": "noda-shoyu",
-  "element": "mizu",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "mori",
+  "weakness": "hino",
   "baseStats": {
     "hp": 168,
     "mp": 24,

@@ -4,9 +4,9 @@
   "name": "エビグルマ",
   "area": "kumamoto",
   "motifId": "amakusa-kurumaebi",
-  "element": "mizu",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "mori",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 29.4,
     "mp": 7.2,

@@ -4,9 +4,9 @@
   "name": "オンバシガメ",
   "area": "hiroshima",
   "motifId": "taishakukyo",
-  "element": "tsuchi",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "mori",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 42,
     "mp": 8.4,

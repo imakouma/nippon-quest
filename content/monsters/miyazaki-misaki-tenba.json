@@ -4,9 +4,9 @@
   "name": "ミサキテンバ",
   "area": "miyazaki",
   "motifId": "toimisaki",
-  "element": "tsuchi",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "kaze",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 46.2,
     "mp": 10.8,

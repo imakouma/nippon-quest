@@ -73,7 +73,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "hikari",
+      "element": "denki",
       "skills": [
         "sk-hikari-no-ya",
         "sk-happa-arashi"

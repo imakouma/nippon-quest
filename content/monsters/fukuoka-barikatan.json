@@ -4,9 +4,9 @@
   "name": "バリカタン",
   "area": "fukuoka",
   "motifId": "hakata-ramen",
-  "element": "hino",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "mizu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 31.2,
     "mp": 7.2,

@@ -21,6 +21,7 @@ export function startOceanMotion(
   scene: Phaser.Scene,
   isVisible: () => boolean = () => true,
   textureKey = 'overworld-view',
+  displayTile = TILE,
 ): void {
   const source = scene.textures.get(textureKey).source[0];
   if (!source || !(source.image instanceof HTMLCanvasElement)) return;
@@ -42,10 +43,10 @@ export function startOceanMotion(
           0,
           TILE,
           TILE,
-          phase * TILE,
+          phase * displayTile,
           0,
-          TILE,
-          TILE,
+          displayTile,
+          displayTile,
         );
       }
       source.update();

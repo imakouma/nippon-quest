@@ -4,9 +4,9 @@
   "name": "イヌボウケン",
   "area": "chiba",
   "motifId": "inubosaki",
-  "element": "hikari",
+  "element": "tsuchi",
   "subjectAffinity": "shakai",
-  "weakness": "yami",
+  "weakness": "esper",
   "baseStats": {
     "hp": 63.6,
     "mp": 10.8,

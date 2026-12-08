@@ -4,9 +4,9 @@
   "name": "毛利元就[もうりもとなり]",
   "area": "hiroshima",
   "motifId": "takehara",
-  "element": "kaze",
+  "element": "tsuchi",
   "subjectAffinity": "shakai",
-  "weakness": "tsuchi",
+  "weakness": "esper",
   "baseStats": {
     "hp": 301.8,
     "mp": 38.4,
@@ -73,7 +73,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "hikari",
+      "element": "denki",
       "skills": [
         "sk-hikari-no-ya",
         "sk-hikari-no-hane",

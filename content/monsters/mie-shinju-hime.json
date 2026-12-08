@@ -4,9 +4,9 @@
   "name": "シンジュヒメ",
   "area": "mie",
   "motifId": "ago-shinju",
-  "element": "hikari",
+  "element": "tsuchi",
   "subjectAffinity": "shakai",
-  "weakness": "yami",
+  "weakness": "esper",
   "baseStats": {
     "hp": 34.2,
     "mp": 7.8,

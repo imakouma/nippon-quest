@@ -4,9 +4,9 @@
   "name": "ミハラノヌシ",
   "area": "tokyo",
   "motifId": "miharayama",
-  "element": "tsuchi",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "kaze",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 174.6,
     "mp": 24,

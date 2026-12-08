@@ -4,9 +4,9 @@
   "name": "キリタンポナベ",
   "area": "akita",
   "motifId": "kiritanpo",
-  "element": "hino",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "mizu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 28.8,
     "mp": 7.2,

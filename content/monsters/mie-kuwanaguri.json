@@ -4,9 +4,9 @@
   "name": "クワナグリ",
   "area": "mie",
   "motifId": "kuwana-hamaguri",
-  "element": "mizu",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "mori",
+  "weakness": "hino",
   "baseStats": {
     "hp": 29.4,
     "mp": 6,

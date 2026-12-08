@@ -4,9 +4,9 @@
   "name": "オオハマシオン",
   "area": "ishikawa",
   "motifId": "suzu-shio",
-  "element": "mizu",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "mori",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 34.2,
     "mp": 8.4,

@@ -4,9 +4,9 @@
   "name": "ホムラカツオ",
   "area": "kochi",
   "motifId": "katsuo-tataki",
-  "element": "hino",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "mizu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 40.8,
     "mp": 10.8,

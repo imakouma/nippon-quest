@@ -4,9 +4,9 @@
   "name": "イワカモシカ",
   "area": "iwate",
   "motifId": "iwate-san",
-  "element": "tsuchi",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "kaze",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 22.8,
     "mp": 3.6,

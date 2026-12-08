@@ -4,9 +4,9 @@
   "name": "サカサフジン",
   "area": "yamanashi",
   "motifId": "fujigoko",
-  "element": "mizu",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "mori",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 83.4,
     "mp": 13.2,

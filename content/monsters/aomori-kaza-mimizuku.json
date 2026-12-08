@@ -4,9 +4,9 @@
   "name": "カザミミズク",
   "area": "aomori",
   "motifId": "osorezan",
-  "element": "yami",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "hikari",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 22.8,
     "mp": 9.6,

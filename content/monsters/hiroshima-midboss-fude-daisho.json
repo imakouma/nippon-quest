@@ -4,9 +4,9 @@
   "name": "フデダイショウ",
   "area": "hiroshima",
   "motifId": "kumano-fude",
-  "element": "yami",
+  "element": "hino",
   "subjectAffinity": "kokugo",
-  "weakness": "hikari",
+  "weakness": "mizu",
   "baseStats": {
     "hp": 88.2,
     "mp": 15.6,

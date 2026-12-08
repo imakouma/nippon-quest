@@ -4,9 +4,9 @@
   "name": "ジャコテンダイ",
   "area": "ehime",
   "motifId": "jakoten",
-  "element": "mizu",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "mori",
+  "weakness": "hino",
   "baseStats": {
     "hp": 42.6,
     "mp": 10.8,

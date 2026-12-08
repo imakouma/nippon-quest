@@ -4,9 +4,9 @@
   "name": "ユケムリン",
   "area": "yamagata",
   "motifId": "ginzan-onsen",
-  "element": "mizu",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "mori",
+  "weakness": "hino",
   "baseStats": {
     "hp": 22.8,
     "mp": 6,

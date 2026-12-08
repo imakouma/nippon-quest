@@ -73,7 +73,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "kaze",
+      "element": "esper",
       "skills": [
         "sk-kaikyo-no-kaze",
         "sk-habataki"

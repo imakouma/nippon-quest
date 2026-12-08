@@ -4,9 +4,9 @@
   "name": "リュウヒョウテンシ",
   "area": "hokkaido",
   "motifId": "ryuhyo",
-  "element": "hikari",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "yami",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 27,
     "mp": 9,

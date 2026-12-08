@@ -4,9 +4,9 @@
   "name": "ブナッコ",
   "area": "aomori",
   "motifId": "shirakami",
-  "element": "mori",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "hino",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 20.4,
     "mp": 4.8,

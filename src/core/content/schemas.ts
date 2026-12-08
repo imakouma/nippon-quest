@@ -5,8 +5,10 @@
  */
 import { z } from 'zod/v3';
 import { createAreaEventSchemas } from './areaEventSchemas';
+import { elementSchema } from './elementSchema';
 import { skillEffectFields } from './skillEffectSchemas';
 import { gradeRangeSchema, gradeSchema } from './gradeSchemas';
+export { elementSchema } from './elementSchema';
 export { gradeRangeSchema, gradeSchema } from './gradeSchemas';
 export const safeNonnegativeIntegerSchema = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 export const safePositiveIntegerSchema = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
@@ -19,7 +21,6 @@ export const idSchema = z
 export const rubyTextSchema = z.string().describe('RubyText: "漢字[かんじ]" 形式');
 
 export const subjectSchema = z.enum(['kokugo', 'sansu', 'rika', 'shakai', 'seikatsu', 'eigo']);
-export const elementSchema = z.enum(['hino', 'mizu', 'mori', 'tsuchi', 'kaze', 'hikari', 'yami', 'none']);
 
 const academicStatsObjectSchema = z.object({
   // 成長曲線との整合のため、基礎値は小数を許可する。実際の戦闘値は

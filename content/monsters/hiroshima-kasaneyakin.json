@@ -4,9 +4,9 @@
   "name": "カサネヤキン",
   "area": "hiroshima",
   "motifId": "okonomiyaki",
-  "element": "hino",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "mizu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 28.8,
     "mp": 6.6,

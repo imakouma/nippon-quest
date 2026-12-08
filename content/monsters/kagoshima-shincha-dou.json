@@ -4,9 +4,9 @@
   "name": "シンチャドウ",
   "area": "kagoshima",
   "motifId": "kagoshima-cha",
-  "element": "mizu",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "mori",
+  "weakness": "hino",
   "baseStats": {
     "hp": 44.4,
     "mp": 13.2,

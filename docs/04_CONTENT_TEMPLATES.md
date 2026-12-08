@@ -105,7 +105,7 @@
 
 `recruitItem` がある敵は、そのアイテムを戦闘バッグに入れて「さそう」と 1 こ消費して確実に仲間になる。
 
-属性 `element`：`hino / mizu / mori / tsuchi / kaze / hikari / yami`。ボスは `"isBoss": true` と `"bossPhases": [{ "hpBelow": 0.5, "skills": [...], "spriteKey": "..." }]` を追加。
+属性 `element`：`hino / mizu / mori / tsuchi / denki / esper`。教科との対応と相性はゲーム設計の §4.2 を参照。既存データ用の `kaze / hikari / yami` と、無属性の `none` も読み込める。ボスは `"isBoss": true` と `"bossPhases": [{ "hpBelow": 0.5, "skills": [...], "spriteKey": "..." }]` を追加。
 
 ### 2.4 アイテム（`content/items/aomori-ringo-no-yoroi.json`）
 

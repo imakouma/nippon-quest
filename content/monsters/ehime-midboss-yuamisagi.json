@@ -4,9 +4,9 @@
   "name": "ユアミサギ",
   "area": "ehime",
   "motifId": "dogo-onsen",
-  "element": "kaze",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "tsuchi",
+  "weakness": "hino",
   "baseStats": {
     "hp": 87,
     "mp": 14.4,

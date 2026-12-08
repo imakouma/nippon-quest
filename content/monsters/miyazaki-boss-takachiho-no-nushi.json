@@ -4,9 +4,9 @@
   "name": "タカチホノヌシ",
   "area": "miyazaki",
   "motifId": "takachiho",
-  "element": "mizu",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "mori",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 283.2,
     "mp": 37.8,

@@ -4,9 +4,9 @@
   "name": "ツクバガマオウ",
   "area": "ibaraki",
   "motifId": "tsukubasan",
-  "element": "tsuchi",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "kaze",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 201.6,
     "mp": 28.8,
