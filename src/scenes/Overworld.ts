@@ -1744,7 +1744,6 @@ export class OverworldScene extends Phaser.Scene {
       },
     };
   }
-
   private storyCompanion(): { id: string; name: string } | undefined {
     const game = this.gs();
     const id = game ? storyCompanionId(game) : null;
