@@ -1,7 +1,13 @@
 import type Phaser from 'phaser';
 import { NQ } from '../palette';
 import { addImage, addSheet } from '../sheet';
-import { AOMORI_GRASS_VARIANTS, aomoriGrassTile, GRASS_ROAD_VARIANTS, VIEW } from './overworldView';
+import {
+  AOMORI_GRASS_VARIANTS,
+  AOMORI_WET_SAND,
+  aomoriGrassTile,
+  GRASS_ROAD_VARIANTS,
+  VIEW,
+} from './overworldView';
 
 const MATERIALS = 'aomori-orchard-materials';
 const APPLE_SOURCE = 'aomori-orchard-tree-source';
@@ -112,6 +118,44 @@ function paintWoodland(
   }
 }
 
+function paintBeach(
+  context: CanvasRenderingContext2D,
+  columns: number,
+  tile: number,
+  grass: (id: number, variant: number) => void,
+): void {
+  const dry = ['#c9ad7c', '#dfc79a', '#e4cfa5', '#ead8b2', '#f4e4c0'];
+  const wet = ['#9f8864', '#b8a17a', '#c5ae87', '#d0b991', '#dac4a0'];
+  const paintTile = (id: number, edges: number, coast: number) => {
+    grass(id, id % AOMORI_GRASS_VARIANTS);
+    const tx = (id % columns) * tile;
+    const ty = Math.floor(id / columns) * tile;
+    for (let y = 0; y < tile; y++) {
+      for (let x = 0; x < tile; x++) {
+        const distances = [y, tile - 1 - x, tile - 1 - y, x];
+        const edge = Math.min(...distances.map((distance, side) => (edges & (1 << side) ? distance : tile)));
+        const ripple = (Math.sin(x * 0.7 + y * 0.8) + 1) * tile * 0.06;
+        if (edge < tile * 0.07 + ripple) continue;
+        const damp = coast >= 0 && distances[coast]! < tile * 0.2 + ripple;
+        const grain = ((Math.imul(x + id, 18973) ^ Math.imul(y + 1, 31337) ^ (x * y * 113)) >>> 3) % 23;
+        const shade = grain === 0 ? 0 : grain < 6 ? 1 : grain < 17 ? 2 : grain < 22 ? 3 : 4;
+        context.fillStyle = (damp || edge < tile * 0.18 ? wet : dry)[shade]!;
+        context.fillRect(tx + x, ty + y, 1, 1);
+      }
+    }
+  };
+  paintTile(VIEW.SAND, 0, -1);
+  paintTile(VIEW.SAND2, 0, -1);
+  for (let mask = 0; mask < 16; mask++) paintTile(VIEW.SAND_EDGE + mask, 15 ^ mask, -1);
+  for (let direction = 0; direction < 4; direction++) {
+    const bit = 1 << direction;
+    for (let edges = 0; edges < 8; edges++) {
+      const grassEdges = (edges & (bit - 1)) | ((edges & ~(bit - 1)) << 1);
+      paintTile(AOMORI_WET_SAND + direction * 8 + edges, grassEdges, direction);
+    }
+  }
+}
+
 /** Build road joins from the same grass and soil art, independent of the map's collision layer. */
 export function aomoriGroundAtlas(
   scene: Phaser.Scene,
@@ -193,11 +237,11 @@ export function aomoriGroundAtlas(
       }
     }
   }
-  // Keep the existing tree, sand and reeds. Replace the flat grass pixels under them.
+  paintBeach(ctx, columns, tile, paint);
+  // Keep the existing tree and reeds. Replace the flat grass pixels under them.
   const baseContext = base.getContext('2d')!;
   const grassColors = new Set([NQ.leaf, NQ.green].map((color) => Number.parseInt(color.slice(1), 16)));
-  const edgeTiles = Array.from({ length: 16 }, (_, mask) => VIEW.SAND_EDGE + mask);
-  for (const id of [VIEW.SAKURA, VIEW.MARSH, VIEW.MARSH2, ...edgeTiles]) {
+  for (const id of [VIEW.SAKURA, VIEW.MARSH, VIEW.MARSH2]) {
     const col = id % columns;
     const row = Math.floor(id / columns);
     const { data } = baseContext.getImageData(col * 16, row * 16, 16, 16);

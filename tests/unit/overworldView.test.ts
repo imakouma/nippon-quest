@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   AOMORI_EXTRA_GRASS,
+  AOMORI_WET_SAND,
   overworldView,
   VIEW,
   VIEW_COUNT,
@@ -12,6 +13,16 @@ const MAPS = new URL('../../maps/', import.meta.url);
 const grid = (rows: number[][]) => rows.flat();
 
 describe('フィールドの 見た目（overworldView）', () => {
+  it('青森の浜辺は水の方向に合わせて湿った砂を描く', () => {
+    const neighbors = [1, 5, 7, 3];
+    for (const [direction, neighbor] of neighbors.entries()) {
+      const beach = Array<number>(9).fill(1);
+      beach[4] = 147;
+      beach[neighbor] = 3;
+      expect(viewTileAt(beach, 3, 3, 4, true, true)).toBe(AOMORI_WET_SAND + direction * 8 + 7);
+      expect(viewTileAt(beach, 3, 3, 4)).toBe(VIEW.SAND_EDGE + (1 << direction));
+    }
+  });
   it('青森の詳細アトラスでは草地に9種類の絵を使う', () => {
     const grass = Array<number>(256).fill(1);
     const detailed = overworldView(grass, 16, 16, true, true);

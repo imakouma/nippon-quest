@@ -60,7 +60,8 @@ export const VIEW = {
 export const GRASS_ROAD_VARIANTS = 3;
 export const AOMORI_EXTRA_GRASS = VIEW.GRASS_ROAD + 16 * GRASS_ROAD_VARIANTS;
 export const AOMORI_GRASS_VARIANTS = 9;
-export const VIEW_COUNT = AOMORI_EXTRA_GRASS + AOMORI_GRASS_VARIANTS - 3;
+export const AOMORI_WET_SAND = AOMORI_EXTRA_GRASS + AOMORI_GRASS_VARIANTS - 3;
+export const VIEW_COUNT = AOMORI_WET_SAND + 32;
 
 export function aomoriGrassTile(variant: number): number {
   return variant < 3 ? VIEW.GRASS + variant : AOMORI_EXTRA_GRASS + variant - 3;
@@ -137,6 +138,14 @@ export function viewTileAt(
     case 147:
     case 148: {
       const m = mask((n) => n === 147 || n === 148 || n === WATER);
+      const water = detailedGrass ? mask((n) => n === WATER) : 0;
+      if (water) {
+        const direction = 31 - Math.clz32(water & -water);
+        const bit = 1 << direction;
+        const grass = 15 ^ m;
+        const edges = (grass & (bit - 1)) | ((grass >>> 1) & ~(bit - 1));
+        return AOMORI_WET_SAND + direction * 8 + edges;
+      }
       return m !== 15 ? VIEW.SAND_EDGE + m : r % 4 === 0 ? VIEW.SAND2 : VIEW.SAND;
     }
     case 153:
