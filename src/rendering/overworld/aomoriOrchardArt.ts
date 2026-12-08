@@ -25,6 +25,26 @@ function paintWoodland(
   grass: (id: number, variant: number) => void,
 ): void {
   const frame = sheet.height;
+  // Reduce foliage to the 16-pixel grid and a small palette, like the field sprites.
+  const foliage = document.createElement('canvas');
+  foliage.width = 32;
+  foliage.height = 16;
+  const foliageContext = foliage.getContext('2d')!;
+  foliageContext.drawImage(sheet, 0, 0, frame * 2, frame, 0, 0, 32, 16);
+  const pixels = foliageContext.getImageData(0, 0, 32, 16);
+  const greens = [
+    [31, 78, 49],
+    [40, 96, 54],
+    [49, 115, 59],
+    [64, 132, 64],
+    [87, 151, 71],
+    [112, 166, 81],
+  ] as const;
+  for (let offset = 0; offset < pixels.data.length; offset += 4) {
+    const shade = Math.min(greens.length - 1, Math.floor(pixels.data[offset + 1]! / 30));
+    pixels.data.set(greens[shade]!, offset);
+  }
+  foliageContext.putImageData(pixels, 0, 0);
   for (let mask = 0; mask <= 16; mask++) {
     const id = VIEW.FOREST + mask;
     const tx = (id % columns) * tile;
@@ -47,7 +67,7 @@ function paintWoodland(
       }
     }
     context.clip();
-    context.drawImage(sheet, mask === 16 ? 0 : frame, 0, frame, frame, 0, 0, tile, tile);
+    context.drawImage(foliage, mask === 16 ? 0 : 16, 0, 16, 16, 0, 0, tile, tile);
     context.restore();
   }
   for (const [id, frameIndex, flipped] of [
