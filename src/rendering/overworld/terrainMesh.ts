@@ -41,7 +41,7 @@ import {
 } from './terrainMeshGeometry';
 import { AOMORI_EXTRA_GRASS, VIEW } from './overworldView';
 import { isOceanTile, oceanTextureTile, startOceanMotion } from './oceanMotion';
-import { AOMORI_APPLE_TREE, AOMORI_WOODLAND } from './aomoriOrchardArt';
+import { AOMORI_APPLE_TREE, AOMORI_SAKURA_TREE, AOMORI_WOODLAND } from './aomoriOrchardArt';
 import { drawRidge, VIEW_COLS } from './viewTiles';
 
 const TOP_TEXTURE = 'overworld-3d-ground';
@@ -298,7 +298,10 @@ export function addTerrainMesh(
   const rimColor = Phaser.Display.Color.HexStringToColor(NQ.forest).color;
   scene.sys.updateList.remove(topMesh);
   scene.sys.updateList.remove(faceMesh);
-  const groundTiles = tileIds.map((tile) => (ORCHARD_TILES.has(tile) || isRidge(tile) ? VIEW.GRASS : tile));
+  const hasSakura = aomoriOrchard && scene.textures.exists(AOMORI_SAKURA_TREE);
+  const groundTiles = tileIds.map((tile) =>
+    ORCHARD_TILES.has(tile) || isRidge(tile) || (hasSakura && tile === VIEW.SAKURA) ? VIEW.GRASS : tile,
+  );
   for (const mesh of [topMesh, faceMesh]) {
     mesh.hideCCW = false;
     mesh.ignoreDirtyCache = true;
@@ -371,8 +374,10 @@ export function addTerrainMesh(
       for (let x = bounds.x; x < endX; x++) {
         const tile = tileIds[y * elevation.width + x] ?? -1;
         const ridge = isRidge(tile);
+        const sakura = hasSakura && tile === VIEW.SAKURA;
         if (
           !ridge &&
+          !sakura &&
           (!ORCHARD_TILES.has(tile) ||
             !shouldRenderTerrainProp(x, y, blockedTiles[y * elevation.width + x] ?? false))
         )
@@ -383,13 +388,26 @@ export function addTerrainMesh(
           z: (y + 1) * tileSize,
         };
         const peach = tile === VIEW.ORCHARD_PEACH || tile === VIEW.ORCHARD_PEACH_ALT;
-        const tree = aomoriOrchard && !peach && scene.textures.exists(AOMORI_APPLE_TREE);
+        const tree = !sakura && aomoriOrchard && !peach && scene.textures.exists(AOMORI_APPLE_TREE);
+        const texture = ridge
+          ? ridgeKey
+          : sakura
+            ? AOMORI_SAKURA_TREE
+            : tree
+              ? AOMORI_APPLE_TREE
+              : PROP_TEXTURE;
         const image = scene.add
           .image(
             point.x,
             point.z,
-            ridge ? ridgeKey : tree ? AOMORI_APPLE_TREE : PROP_TEXTURE,
-            ridge ? Number(tile === VIEW.RIDGE2) : tree ? appleTreeFrame(x, y) : Number(peach),
+            texture,
+            ridge
+              ? Number(tile === VIEW.RIDGE2)
+              : sakura
+                ? undefined
+                : tree
+                  ? appleTreeFrame(x, y)
+                  : Number(peach),
           )
           .setOrigin(0.5, 1)
           .setDepth(point.z);
@@ -457,7 +475,8 @@ export function addTerrainMesh(
     for (const prop of props) {
       const projected = projectField3dPoint(prop.point, fieldCamera);
       const ridge = prop.image.texture.key === ridgeKey;
-      const detailed = prop.image.texture.key === AOMORI_APPLE_TREE;
+      const detailed =
+        prop.image.texture.key === AOMORI_APPLE_TREE || prop.image.texture.key === AOMORI_SAKURA_TREE;
       const scale =
         projected.scale * (detailed ? 21 / prop.image.width : ridge ? 16 / prop.image.width : 0.85);
       prop.image
@@ -549,6 +568,7 @@ export function addTerrainMesh(
         !child.visible ||
         child.texture.key === PROP_TEXTURE ||
         child.texture.key === AOMORI_APPLE_TREE ||
+        child.texture.key === AOMORI_SAKURA_TREE ||
         child.texture.key === ridgeKey ||
         child.scrollFactorX !== 1 ||
         child.scrollFactorY !== 1
@@ -612,7 +632,8 @@ export function addTerrainMesh(
       const bounds = prop.image.getBounds(treeBounds);
       const depth = orchardTreeDepth(prop.point.z, bounds, hero);
       const apple = prop.image.texture.key === AOMORI_APPLE_TREE;
-      const halfWidth = apple ? 10.5 : prop.image.width * 0.425;
+      const halfWidth =
+        apple || prop.image.texture.key === AOMORI_SAKURA_TREE ? 10.5 : prop.image.width * 0.425;
       const bottom = fieldOcclusionY(prop.point);
       const fixedBounds = {
         left: prop.point.x - halfWidth,

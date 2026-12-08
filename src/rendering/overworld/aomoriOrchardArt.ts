@@ -8,16 +8,19 @@ const APPLE_SOURCE = 'aomori-orchard-tree-source';
 const WOODLAND_SOURCE = 'aomori-woodland-ridges-source';
 export const AOMORI_WOODLAND = 'aomori-woodland-ridges';
 export const AOMORI_APPLE_TREE = 'aomori-orchard-tree';
+export const AOMORI_SAKURA_TREE = 'aomori-sakura-tree';
 const materialUrl = new URL('../../../assets/tilesets/aomori-orchard-ground.webp', import.meta.url).href;
 const appleTreeUrl = new URL('../../../assets/tilesets/aomori-orchard-tree-variants.webp', import.meta.url)
   .href;
 const woodlandUrl = new URL('../../../assets/tilesets/aomori-woodland-ridges.webp', import.meta.url).href;
+const sakuraUrl = new URL('../../../assets/tilesets/aomori-sakura-tree.webp', import.meta.url).href;
 
 export function queueAomoriOrchardArt(scene: Phaser.Scene, mapKey: string): void {
   if (mapKey !== 'aomori-field') return;
   if (!scene.textures.exists(MATERIALS)) scene.load.image(MATERIALS, materialUrl);
   if (!scene.textures.exists(APPLE_SOURCE)) scene.load.image(APPLE_SOURCE, appleTreeUrl);
   if (!scene.textures.exists(WOODLAND_SOURCE)) scene.load.image(WOODLAND_SOURCE, woodlandUrl);
+  if (!scene.textures.exists(AOMORI_SAKURA_TREE)) scene.load.image(AOMORI_SAKURA_TREE, sakuraUrl);
 }
 
 const daylight = Uint8ClampedArray.from({ length: 256 }, (_, value) => 255 * (value / 255) ** 0.83);
@@ -218,6 +221,17 @@ export function aomoriGroundAtlas(
   if (scene.textures.exists(AOMORI_WOODLAND)) {
     const woodland = scene.textures.get(AOMORI_WOODLAND).getSourceImage() as HTMLCanvasElement;
     paintWoodland(ctx, woodland, columns, tile, paint);
+  }
+  if (tile === 16 && scene.textures.exists(AOMORI_SAKURA_TREE)) {
+    const sakura = scene.textures.get(AOMORI_SAKURA_TREE).getSourceImage() as HTMLImageElement;
+    paint(VIEW.SAKURA, 2);
+    ctx.drawImage(
+      sakura,
+      (VIEW.SAKURA % columns) * tile,
+      Math.floor(VIEW.SAKURA / columns) * tile,
+      tile,
+      tile,
+    );
   }
   addImage(scene.textures, key, canvas);
   return key;
