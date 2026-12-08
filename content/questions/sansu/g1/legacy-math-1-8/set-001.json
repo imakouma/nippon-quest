@@ -225,7 +225,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "アとイのうち、どちらで なんじかが わかるでしょう。",
+      "prompt": "アとイのうち、どちらで\nなんじかが わかるでしょう。",
       "choices": [
         {
           "id": "c1",

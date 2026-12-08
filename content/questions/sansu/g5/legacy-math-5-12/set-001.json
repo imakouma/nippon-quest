@@ -373,7 +373,7 @@
     "unit": "sansu.g5.legacy-math-5-12",
     "tags": ["source:legacy-autonomy-game", "legacy-node:math_5_12", "reviewed:structural-v1"],
     "payload": {
-      "prompt": "時間を求める式として、正しいものをえらぼう。",
+      "prompt": "時間を求める式として、\n正しいものをえらぼう。",
       "choices": [
         {
           "id": "c1",

@@ -128,7 +128,12 @@ export function ChoiceView({ ctx, payload, order, onDone }: ChoiceViewProps) {
             alt={payload.promptSpeech ?? ''}
           />
         )}
-        <RubyLabel text={payload.prompt} grade={ctx.grade} as="p" />
+        <RubyLabel
+          text={payload.prompt}
+          grade={ctx.grade}
+          as="p"
+          class={payload.promptImage && payload.prompt.includes('\n') ? 'nq-choice-phrase-lines' : undefined}
+        />
         {canSpeakPrompt(ctx.question) && (
           <QuestionHeaderPortal slot="speech">
             <button
