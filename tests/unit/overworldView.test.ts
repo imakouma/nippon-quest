@@ -38,6 +38,18 @@ describe('フィールドの 見た目（overworldView）', () => {
     expect(viewTileAt(tiles, 3, 3, 7)).toBe(VIEW.ROAD + 5);
   });
 
+  it('青森の草道は接続マスクを保ち、石段の周りでは従来の道を使う', () => {
+    const bg = [1, 1, 1, 163, 163, 163, 1, 1, 306];
+    expect(viewTileAt(bg, 3, 3, 4)).toBe(VIEW.ROAD + 10);
+    const grassRoad = viewTileAt(bg, 3, 3, 4, true);
+    expect(grassRoad).toBeGreaterThanOrEqual(VIEW.GRASS_ROAD);
+    expect(grassRoad).toBeLessThan(VIEW_COUNT);
+    expect((grassRoad - VIEW.GRASS_ROAD) % 16).toBe(10);
+    expect(viewTileAt(bg, 3, 3, 5, true)).toBe(viewTileAt(bg, 3, 3, 5));
+    expect(viewTileAt(bg, 3, 3, 8, true)).toBe(viewTileAt(bg, 3, 3, 8));
+    expect(viewTileAt(bg, 3, 3, 1, true)).toBe(viewTileAt(bg, 3, 3, 1));
+  });
+
   it('外周は同種として扱い、未知番号や空配列は元の表示へ戻す', () => {
     expect(viewTileAt([163], 1, 1, 0)).toBe(VIEW.ROAD + 15);
     expect(viewTileAt([149], 1, 1, 0)).toBe(VIEW.FOREST + 15);

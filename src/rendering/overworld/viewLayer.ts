@@ -48,6 +48,7 @@ export function addOverworldViewLayer(
     height: map.height,
     tiles: Array<number>(map.width * map.height).fill(0),
   },
+  grassRoad = false,
 ): boolean {
   buildViewTexture(scene);
   buildEntranceIcons(scene);
@@ -59,6 +60,7 @@ export function addOverworldViewLayer(
     background.data.flatMap((row) => row.map((tile) => tile.index)),
     map.width,
     map.height,
+    grassRoad,
   );
   const base = 'overworld-view';
   const webgl = scene.game.renderer.type === Phaser.WEBGL;
