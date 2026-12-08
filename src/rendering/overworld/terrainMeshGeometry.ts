@@ -50,19 +50,28 @@ export const PLAYER_BILLBOARD_DATA_KEY = 'nq.playerBillboard';
 
 type ProjectedBounds = { left: number; right: number; top: number; bottom: number };
 
+function overlapsProjectedBounds(left: ProjectedBounds, right: ProjectedBounds): boolean {
+  return (
+    left.left < right.right && left.right > right.left && left.top < right.bottom && left.bottom > right.top
+  );
+}
+
+export function treeObscuresBuilding(
+  depth: number,
+  tree: ProjectedBounds,
+  buildings: readonly { depth: number; bounds: ProjectedBounds }[],
+): boolean {
+  return buildings.some(
+    (building) => depth >= building.depth && overlapsProjectedBounds(tree, building.bounds),
+  );
+}
+
 export function orchardTreeDepth(
   depth: number,
   tree: ProjectedBounds,
   hero: { depth: number; bounds: ProjectedBounds } | null,
 ): number {
-  if (
-    hero &&
-    tree.left < hero.bounds.right &&
-    tree.right > hero.bounds.left &&
-    tree.top < hero.bounds.bottom &&
-    tree.bottom > hero.bounds.top
-  )
-    return Math.min(depth, hero.depth - 1);
+  if (hero && overlapsProjectedBounds(tree, hero.bounds)) return Math.min(depth, hero.depth - 1);
   return depth;
 }
 

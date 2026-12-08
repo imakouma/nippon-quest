@@ -25,6 +25,7 @@ import {
   orchardTreeDepth,
   shouldRenderTerrainProp,
   terrainBrightnessBand,
+  treeObscuresBuilding,
   TERRAIN_BRIGHTNESS_STEPS,
   type TerrainBounds,
   type TerrainFaceTriangle,
@@ -485,7 +486,9 @@ export function addTerrainMesh(
     else if (entry && building.mask === entry.mask) building.clearMask();
   };
 
+  const buildingBounds: { depth: number; bounds: Phaser.Geom.Rectangle }[] = [];
   const projectBillboards = () => {
+    buildingBounds.length = 0;
     if (!playerSprite?.active)
       playerSprite = scene.children.list.find(
         (child): child is Phaser.GameObjects.Sprite =>
@@ -541,6 +544,16 @@ export function addTerrainMesh(
       ) {
         maskImageBehindTerrain(child, point, projected.depth, centerX, centerZ);
       }
+      const key = child.texture.key;
+      if (
+        child instanceof Phaser.GameObjects.Image &&
+        (key.startsWith('field.landmarks.') ||
+          key.startsWith('fld.struct.') ||
+          key.startsWith('fld.station.') ||
+          key === 'fld.icon.town')
+      ) {
+        buildingBounds.push({ depth: child.depth, bounds: child.getBounds() });
+      }
       if (child === playerSprite) hero = { depth: child.depth, bounds: child.getBounds(heroBounds) };
     }
     return hero;
@@ -556,10 +569,10 @@ export function addTerrainMesh(
     update();
     const hero = projectBillboards();
     for (const prop of props) {
-      const depth =
-        prop.image.texture.key === RIDGE_TEXTURE
-          ? prop.point.z
-          : orchardTreeDepth(prop.point.z, prop.image.getBounds(treeBounds), hero);
+      if (prop.image.texture.key === RIDGE_TEXTURE) continue;
+      const bounds = prop.image.getBounds(treeBounds);
+      const depth = orchardTreeDepth(prop.point.z, bounds, hero);
+      prop.image.setVisible(!treeObscuresBuilding(depth, bounds, buildingBounds));
       if (prop.image.depth !== depth) prop.image.setDepth(depth);
     }
     // Phaser sorts before PRE_RENDER, so apply any new tree depths before drawing.
