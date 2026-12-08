@@ -56,3 +56,10 @@
   object-fit: contain;
   image-rendering: auto;
 }
+.nq-choice-phrase-lines {
+  white-space: pre-line;
+}
+
+.nq-bq-host .nq-question-canvas[data-layout='landscape'] .nq-choice-phrase-lines {
+  white-space: pre;
+}

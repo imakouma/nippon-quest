@@ -9,6 +9,10 @@ test('バナナの順番問題は画像の上で読みやすい2行に収まる'
   });
   const prompt = page.locator('#nq-question-prompt p');
   await expect(prompt).toContainText('ばなな', { timeout: 30_000 });
+  expect((await prompt.innerText()).trim().split('\n')).toEqual([
+    'ばなな は、ひだりから',
+    'なんばんめ でしょう。',
+  ]);
   await expect(page.locator('.nq-q-prompt-img')).toHaveJSProperty('complete', true);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const layout = await prompt.evaluate((paragraph) => {
