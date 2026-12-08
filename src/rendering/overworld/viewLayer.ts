@@ -7,7 +7,8 @@ import { buildEntranceIcons } from './entranceIcons';
 import { overworldView, VIEW } from './overworldView';
 import { oceanTextureTile, startOceanMotion } from './oceanMotion';
 import { addTerrainMesh } from './terrainMesh';
-import { buildViewTexture } from './viewTiles';
+import { buildViewTexture, VIEW_COLS } from './viewTiles';
+import { aomoriGroundAtlas } from './aomoriOrchardArt';
 
 /** Tiledのbackgroundを保ったまま、フィールド用の見た目レイヤーをSceneへ重ねる。 */
 const FACE_TEXTURE = 'overworld-elevation-cliff';
@@ -59,8 +60,12 @@ export function addOverworldViewLayer(
     map.width,
     map.height,
   );
-  if (addTerrainMesh(scene, ids, elevation, tileSize, blockedTiles)) return true;
-  if (ids.some((tile) => tile >= VIEW.WATER && tile <= VIEW.WATER_GLINT)) startOceanMotion(scene);
+  const base = 'overworld-view';
+  const webgl = scene.game.renderer.type === Phaser.WEBGL;
+  const ground = grassRoad ? aomoriGroundAtlas(scene, base, VIEW_COLS, webgl ? 32 : 16) : base;
+  if (addTerrainMesh(scene, ids, elevation, tileSize, blockedTiles, ground, grassRoad)) return true;
+  if (ids.some((tile) => tile >= VIEW.WATER && tile <= VIEW.WATER_GLINT))
+    startOceanMotion(scene, undefined, ground);
   buildFaceTexture(scene);
   const viewMap = scene.make.tilemap({
     tileWidth: tileSize,
@@ -68,7 +73,7 @@ export function addOverworldViewLayer(
     width: map.width,
     height: map.height,
   });
-  const tiles = viewMap.addTilesetImage('overworld-view', 'overworld-view', tileSize, tileSize, 0, 0, 0);
+  const tiles = viewMap.addTilesetImage('overworld-view', ground, tileSize, tileSize, 0, 0, 0);
   if (!tiles) {
     viewMap.destroy();
     return false;
