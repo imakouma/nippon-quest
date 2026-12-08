@@ -7,18 +7,25 @@ test('時計の図は問題枠の下側に大きく表示される', async ({ pa
   const image = page.locator('.nq-input-illustration img');
   await expect(image).toBeVisible();
   await expect(image).toHaveJSProperty('naturalWidth', 540);
+  await expect(page.locator('#nq-question-prompt > p')).toHaveCSS('text-align', 'center');
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const size = await image.evaluate((element) => {
     const panel = element.closest('#nq-question-prompt')!;
     const paragraph = panel.querySelector('p')!;
     const imageBounds = element.getBoundingClientRect();
+    const promptBounds = paragraph.getBoundingClientRect();
+    const panelBounds = panel.getBoundingClientRect();
     return {
-      heightShare: imageBounds.height / panel.getBoundingClientRect().height,
-      overlaps: paragraph.getBoundingClientRect().bottom > imageBounds.top + 1,
+      heightShare: imageBounds.height / panelBounds.height,
+      overlaps: promptBounds.bottom > imageBounds.top + 1,
+      centerOffset: Math.abs(
+        promptBounds.top + promptBounds.height / 2 - (panelBounds.top + imageBounds.top) / 2,
+      ),
     };
   });
   expect(size.heightShare).toBeGreaterThan(0.6);
   expect(size.overlaps).toBe(false);
+  expect(size.centerOffset).toBeLessThan(1);
 });
 
 test('画像のない問題文は横画面の左枠の中央に収まる', async ({ page }) => {
