@@ -18,12 +18,12 @@ const gradeCovers = import.meta.glob<string>('./roadmap-covers/*.webp', {
 });
 
 const SUBJECTS = [
-  ['kokugo', '#e76b64', 1, kokugoGradeOneCover],
-  ['sansu', '#72ace7', 1, sansuCover],
-  ['seikatsu', '#417d5a', 1, seikatsuCover],
-  ['rika', '#8acb72', 3, rikaCover],
-  ['shakai', '#f3d365', 3, shakaiCover],
-  ['eigo', '#ec97b6', 3, eigoCover],
+  ['kokugo', '#e76b64', 1, 6, kokugoGradeOneCover],
+  ['sansu', '#72ace7', 1, 6, sansuCover],
+  ['seikatsu', '#417d5a', 1, 2, seikatsuCover],
+  ['rika', '#8acb72', 3, 6, rikaCover],
+  ['shakai', '#f3d365', 3, 6, shakaiCover],
+  ['eigo', '#ec97b6', 3, 6, eigoCover],
 ] as const;
 
 type Props = {
@@ -66,19 +66,18 @@ export function RoadmapEntry({ nodes, available, onOpen }: Props) {
   return (
     <section class="nq-learning-entry" aria-label={displayText(t('field.learningEntryTitle'))}>
       <div class="nq-learning-books">
-        {SUBJECTS.map(([subject, color, firstGrade, firstCover]) => {
+        {SUBJECTS.map(([subject, color, firstGrade, lastGrade, firstCover]) => {
           const progress = progressBySubject.get(subject);
-          const grades = [...(progress?.keys() ?? [])].sort((a, b) => a - b);
+          const grades = Array.from({ length: lastGrade - firstGrade + 1 }, (_, index) => firstGrade + index);
           const open = available.has(subject);
           const unlocked = open ? grades.filter((grade) => progress?.get(grade)?.unlocked) : [];
-          const books = unlocked.length ? unlocked : grades.slice(0, 1);
+          const defaultGrade = unlocked.at(-1) ?? firstGrade;
           const selection = selected[subject];
-          const grade =
-            selection !== undefined && books.includes(selection) ? selection : (books.at(-1) ?? 1);
+          const grade = selection ?? defaultGrade;
           const cover =
             grade === firstGrade ? firstCover : gradeCovers[`./roadmap-covers/${subject}-${grade}.webp`];
           const { done = 0, total = 0 } = progress?.get(grade) ?? {};
-          const enabled = open && total > 0;
+          const enabled = open && total > 0 && (grade === defaultGrade || unlocked.includes(grade));
           const title = t(`field.roadmapSubjectLong.${subject}`);
           const spine = stripRuby(title);
           const year = (n: number) => t('field.learningBookGrade', { n });
@@ -89,7 +88,7 @@ export function RoadmapEntry({ nodes, available, onOpen }: Props) {
               style={{ '--cover': color }}
             >
               <div class="nq-learning-spines">
-                {books
+                {grades
                   .filter((n) => n !== grade)
                   .map((n) => (
                     <button
@@ -120,8 +119,10 @@ export function RoadmapEntry({ nodes, available, onOpen }: Props) {
                 }}
                 type="button"
                 class={`nq-learning-book nq-learning-book-${subject}${selection === grade ? ' nq-learning-book-lift' : ''}`}
-                disabled={!enabled}
-                onClick={() => onOpen(subject, grade)}
+                aria-disabled={!enabled}
+                onClick={() => {
+                  if (enabled) onOpen(subject, grade);
+                }}
               >
                 <span class="nq-learning-spine" aria-hidden="true">
                   <span>{spine}</span>
