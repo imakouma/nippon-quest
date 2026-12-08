@@ -4,14 +4,68 @@ import { addImage } from '../sheet';
 import { AOMORI_GRASS_VARIANTS, aomoriGrassTile, GRASS_ROAD_VARIANTS, VIEW } from './overworldView';
 
 const MATERIALS = 'aomori-orchard-materials';
+export const AOMORI_WOODLAND = 'aomori-woodland-ridges';
 export const AOMORI_APPLE_TREE = 'aomori-orchard-tree';
 const materialUrl = new URL('../../../assets/tilesets/aomori-orchard-ground.webp', import.meta.url).href;
 const appleTreeUrl = new URL('../../../assets/tilesets/aomori-orchard-tree.webp', import.meta.url).href;
+const woodlandUrl = new URL('../../../assets/tilesets/aomori-woodland-ridges.webp', import.meta.url).href;
 
 export function queueAomoriOrchardArt(scene: Phaser.Scene, mapKey: string): void {
   if (mapKey !== 'aomori-field') return;
   if (!scene.textures.exists(MATERIALS)) scene.load.image(MATERIALS, materialUrl);
   if (!scene.textures.exists(AOMORI_APPLE_TREE)) scene.load.image(AOMORI_APPLE_TREE, appleTreeUrl);
+  if (!scene.textures.exists(AOMORI_WOODLAND)) scene.load.image(AOMORI_WOODLAND, woodlandUrl);
+}
+
+function paintWoodland(
+  context: CanvasRenderingContext2D,
+  sheet: HTMLImageElement,
+  columns: number,
+  tile: number,
+  grass: (id: number, variant: number) => void,
+): void {
+  const frame = sheet.height;
+  for (let mask = 0; mask <= 16; mask++) {
+    const id = VIEW.FOREST + mask;
+    const tx = (id % columns) * tile;
+    const ty = Math.floor(id / columns) * tile;
+    const connections = mask === 16 ? 15 : mask;
+    grass(id, mask % AOMORI_GRASS_VARIANTS);
+    context.save();
+    context.translate(tx, ty);
+    context.beginPath();
+    for (let y = 0; y < tile; y++) {
+      for (let x = 0; x < tile; x++) {
+        const edge = Math.min(
+          connections & 1 ? tile : y,
+          connections & 2 ? tile : tile - 1 - x,
+          connections & 4 ? tile : tile - 1 - y,
+          connections & 8 ? tile : x,
+        );
+        const canopy = Math.sin(x * 0.91) * Math.cos(y * 0.77);
+        if (edge > tile * (0.09 + canopy * 0.077)) context.rect(x, y, 1, 1);
+      }
+    }
+    context.clip();
+    context.drawImage(sheet, mask === 16 ? 0 : frame, 0, frame, frame, 0, 0, tile, tile);
+    context.restore();
+  }
+  for (const [id, frameIndex, flipped] of [
+    [VIEW.PEAK, 2, false],
+    [VIEW.PEAK2, 2, true],
+    [VIEW.PEAK_SNOW, 3, false],
+    [VIEW.RIDGE, 3, false],
+    [VIEW.RIDGE2, 3, true],
+  ] as const) {
+    grass(id, flipped ? 5 : 2);
+    const tx = (id % columns) * tile;
+    const ty = Math.floor(id / columns) * tile;
+    context.save();
+    context.translate(tx + (flipped ? tile : 0), ty);
+    if (flipped) context.scale(-1, 1);
+    context.drawImage(sheet, frameIndex * frame, 0, frame, frame, 0, 0, tile, tile);
+    context.restore();
+  }
 }
 
 /** Build road joins from the same grass and soil art, independent of the map's collision layer. */
@@ -111,6 +165,10 @@ export function aomoriGroundAtlas(
     ctx.clip();
     paint(id, 0);
     ctx.restore();
+  }
+  if (scene.textures.exists(AOMORI_WOODLAND)) {
+    const woodland = scene.textures.get(AOMORI_WOODLAND).getSourceImage() as HTMLImageElement;
+    paintWoodland(ctx, woodland, columns, tile, paint);
   }
   addImage(scene.textures, key, canvas);
   return key;

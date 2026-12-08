@@ -1,7 +1,7 @@
 {
   "source": "assets/",
-  "fileCount": 3301,
-  "totalBytes": 226234900,
+  "fileCount": 3302,
+  "totalBytes": 226258254,
   "categories": {
     "audio": { "fileCount": 25, "extensions": ["json", "md", "mp3"], "subdirectories": ["bgm", "se"] },
     "field-objects": {
@@ -70,7 +70,7 @@
       "extensions": ["json", "png"],
       "subdirectories": ["animations", "characters", "monsters"]
     },
-    "tilesets": { "fileCount": 4, "extensions": ["md", "png", "webp"], "subdirectories": [] },
+    "tilesets": { "fileCount": 5, "extensions": ["md", "png", "webp"], "subdirectories": [] },
     "treasures": { "fileCount": 47, "extensions": ["webp"], "subdirectories": [] }
   },
   "files": [
@@ -3327,6 +3327,7 @@
     "tilesets/PROVENANCE.md",
     "tilesets/aomori-orchard-ground.webp",
     "tilesets/aomori-orchard-tree.webp",
+    "tilesets/aomori-woodland-ridges.webp",
     "tilesets/ocean-wave.png",
     "treasures/aichi.webp",
     "treasures/akita.webp",

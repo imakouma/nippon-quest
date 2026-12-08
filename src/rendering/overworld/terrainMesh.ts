@@ -33,7 +33,7 @@ import {
 } from './terrainMeshGeometry';
 import { VIEW } from './overworldView';
 import { isOceanTile, oceanTextureTile, startOceanMotion } from './oceanMotion';
-import { AOMORI_APPLE_TREE } from './aomoriOrchardArt';
+import { AOMORI_APPLE_TREE, AOMORI_WOODLAND } from './aomoriOrchardArt';
 import { drawRidge, VIEW_COLS } from './viewTiles';
 
 const TOP_TEXTURE = 'overworld-3d-ground';
@@ -129,9 +129,22 @@ function buildOrchardPropTexture(scene: Phaser.Scene): void {
   addSheet(scene.textures, PROP_TEXTURE, canvas, 16, 24);
 }
 
-function buildRidgePropTexture(scene: Phaser.Scene): void {
-  if (scene.textures.exists(RIDGE_TEXTURE)) return;
+function buildRidgePropTexture(scene: Phaser.Scene, key: string, woodland: boolean): void {
+  if (scene.textures.exists(key)) return;
   const canvas = document.createElement('canvas');
+  if (woodland) {
+    const source = scene.textures.get(AOMORI_WOODLAND).getSourceImage() as HTMLImageElement;
+    const frame = source.height;
+    canvas.width = 64;
+    canvas.height = 32;
+    const context = canvas.getContext('2d')!;
+    context.drawImage(source, frame * 3, 0, frame, frame, 0, 0, 32, 32);
+    context.translate(64, 0);
+    context.scale(-1, 1);
+    context.drawImage(source, frame * 3, 0, frame, frame, 0, 0, 32, 32);
+    addSheet(scene.textures, key, canvas, 32, 32);
+    return;
+  }
   canvas.width = 32;
   canvas.height = 16;
   const context = canvas.getContext('2d')!;
@@ -145,7 +158,7 @@ function buildRidgePropTexture(scene: Phaser.Scene): void {
       false,
     );
   }
-  addSheet(scene.textures, RIDGE_TEXTURE, canvas, 16, 16);
+  addSheet(scene.textures, key, canvas, 16, 16);
 }
 
 function visibleBounds(
@@ -254,7 +267,9 @@ export function addTerrainMesh(
   if (scene.game.renderer.type !== Phaser.WEBGL) return false;
   buildCliffFaceTexture(scene);
   buildOrchardPropTexture(scene);
-  if (tileIds.some(isRidge)) buildRidgePropTexture(scene);
+  const woodland = aomoriOrchard && scene.textures.exists(AOMORI_WOODLAND);
+  const ridgeKey = woodland ? `${RIDGE_TEXTURE}-aomori` : RIDGE_TEXTURE;
+  if (tileIds.some(isRidge)) buildRidgePropTexture(scene, ridgeKey, woodland);
   const groundTexture = scene.textures.get(groundKey).getSourceImage() as HTMLCanvasElement;
   const tilePixels = groundTexture.width / VIEW_COLS;
   const topKey = groundKey === 'overworld-view' ? TOP_TEXTURE : `${TOP_TEXTURE}-aomori`;
@@ -355,7 +370,7 @@ export function addTerrainMesh(
           .image(
             point.x,
             point.z,
-            ridge ? RIDGE_TEXTURE : tree ? AOMORI_APPLE_TREE : PROP_TEXTURE,
+            ridge ? ridgeKey : tree ? AOMORI_APPLE_TREE : PROP_TEXTURE,
             ridge ? Number(tile === VIEW.RIDGE2) : tree ? undefined : Number(peach),
           )
           .setOrigin(0.5, 1)
@@ -423,9 +438,10 @@ export function addTerrainMesh(
     }
     for (const prop of props) {
       const projected = projectField3dPoint(prop.point, fieldCamera);
-      const ridge = prop.image.texture.key === RIDGE_TEXTURE;
+      const ridge = prop.image.texture.key === ridgeKey;
       const detailed = prop.image.texture.key === AOMORI_APPLE_TREE;
-      const scale = projected.scale * (detailed ? 21 / prop.image.width : ridge ? 1 : 0.85);
+      const scale =
+        projected.scale * (detailed ? 21 / prop.image.width : ridge ? 16 / prop.image.width : 0.85);
       prop.image
         .setPosition(centerX + projected.x, centerZ + projected.y)
         .setScale(scale, ridge ? scale * 1.5 : scale);
@@ -513,7 +529,7 @@ export function addTerrainMesh(
         !child.visible ||
         child.texture.key === PROP_TEXTURE ||
         child.texture.key === AOMORI_APPLE_TREE ||
-        child.texture.key === RIDGE_TEXTURE ||
+        child.texture.key === ridgeKey ||
         child.scrollFactorX !== 1 ||
         child.scrollFactorY !== 1
       )
@@ -569,7 +585,7 @@ export function addTerrainMesh(
     update();
     const hero = projectBillboards();
     for (const prop of props) {
-      if (prop.image.texture.key === RIDGE_TEXTURE) continue;
+      if (prop.image.texture.key === ridgeKey) continue;
       const bounds = prop.image.getBounds(treeBounds);
       const depth = orchardTreeDepth(prop.point.z, bounds, hero);
       prop.image.setVisible(!treeObscuresBuilding(depth, bounds, buildingBounds));
