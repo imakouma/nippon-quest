@@ -142,7 +142,7 @@
 }
 
 .nq-treasure-list li {
-  flex: 0 1 132px;
+  flex: 0 1 148px;
   min-width: 0;
 }
 
@@ -176,6 +176,10 @@
 .nq-treasure-list button > span:last-child {
   font-size: 11px;
   white-space: nowrap;
+}
+
+.nq-treasure-list:has(li:nth-child(7)) button > span:last-child {
+  font-size: 9px;
 }
 
 #ui-layer .nq-treasure-list ruby > rt {
