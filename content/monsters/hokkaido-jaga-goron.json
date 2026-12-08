@@ -4,9 +4,9 @@
   "name": "ジャガゴロン",
   "area": "hokkaido",
   "motifId": "tokachi-jagaimo",
-  "element": "tsuchi",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "kaze",
+  "weakness": "hino",
   "baseStats": {
     "hp": 27,
     "mp": 3.6,

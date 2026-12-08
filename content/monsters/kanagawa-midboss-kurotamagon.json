@@ -4,9 +4,9 @@
   "name": "クロタマゴン",
   "area": "kanagawa",
   "motifId": "owakudani",
-  "element": "tsuchi",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "kaze",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 67.2,
     "mp": 10.8,

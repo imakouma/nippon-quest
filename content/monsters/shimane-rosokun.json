@@ -4,9 +4,9 @@
   "name": "ロウソクン",
   "area": "shimane",
   "motifId": "rosokujima",
-  "element": "hino",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "mizu",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 28.8,
     "mp": 7.2,

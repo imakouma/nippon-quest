@@ -4,9 +4,9 @@
   "name": "コンジキノトラ",
   "area": "iwate",
   "motifId": "chusonji",
-  "element": "hikari",
+  "element": "tsuchi",
   "subjectAffinity": "shakai",
-  "weakness": "yami",
+  "weakness": "esper",
   "baseStats": {
     "hp": 144,
     "mp": 24.6,
@@ -88,7 +88,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "hikari",
+      "element": "denki",
       "skills": [
         "sk-konjiki-no-kiba",
         "sk-hikari-no-hane",

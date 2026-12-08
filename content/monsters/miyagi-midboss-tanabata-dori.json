@@ -4,9 +4,9 @@
   "name": "タナバタドリ",
   "area": "miyagi",
   "motifId": "sendai-tanabata",
-  "element": "kaze",
+  "element": "tsuchi",
   "subjectAffinity": "shakai",
-  "weakness": "tsuchi",
+  "weakness": "esper",
   "baseStats": {
     "hp": 61.8,
     "mp": 10.8,

@@ -4,9 +4,9 @@
   "name": "カンカンタン",
   "area": "wakayama",
   "motifId": "binchotan",
-  "element": "hino",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "mizu",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 27.6,
     "mp": 6.6,

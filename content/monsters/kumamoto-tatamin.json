@@ -4,9 +4,9 @@
   "name": "タタミン",
   "area": "kumamoto",
   "motifId": "yatsushiro-igusa",
-  "element": "tsuchi",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "kaze",
+  "weakness": "hino",
   "baseStats": {
     "hp": 34.2,
     "mp": 6,

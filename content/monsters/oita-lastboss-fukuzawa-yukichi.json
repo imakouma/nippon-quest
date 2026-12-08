@@ -4,9 +4,9 @@
   "name": "福沢諭吉[ふくざわゆきち]",
   "area": "oita",
   "motifId": "yabakei",
-  "element": "hikari",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "yami",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 321.6,
     "mp": 42.6,

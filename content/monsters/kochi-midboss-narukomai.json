@@ -4,9 +4,9 @@
   "name": "ナルコマイ",
   "area": "kochi",
   "motifId": "yosakoi",
-  "element": "hino",
+  "element": "tsuchi",
   "subjectAffinity": "shakai",
-  "weakness": "mizu",
+  "weakness": "esper",
   "baseStats": {
     "hp": 88.8,
     "mp": 14.4,

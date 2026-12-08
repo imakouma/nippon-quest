@@ -4,9 +4,9 @@
   "name": "テバサッキー",
   "area": "aichi",
   "motifId": "tebasaki",
-  "element": "kaze",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "tsuchi",
+  "weakness": "hino",
   "baseStats": {
     "hp": 25.2,
     "mp": 6,

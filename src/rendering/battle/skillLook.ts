@@ -109,6 +109,8 @@ const ELEMENT_COLOR: Record<Skill['element'], string> = {
   mizu: '#80c6ff',
   mori: '#8fe36f',
   tsuchi: '#e2b27a',
+  denki: '#ffdf62',
+  esper: '#d38cf2',
   kaze: '#a4f0e2',
   hikari: '#ffd23f',
   yami: '#a28be6',

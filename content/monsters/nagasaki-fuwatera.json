@@ -4,9 +4,9 @@
   "name": "フワテラ",
   "area": "nagasaki",
   "motifId": "castella",
-  "element": "hikari",
+  "element": "esper",
   "subjectAffinity": "eigo",
-  "weakness": "yami",
+  "weakness": "denki",
   "baseStats": {
     "hp": 33,
     "mp": 9,

@@ -4,9 +4,9 @@
   "name": "マスズシン",
   "area": "toyama",
   "motifId": "masuzushi",
-  "element": "mizu",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "mori",
+  "weakness": "hino",
   "baseStats": {
     "hp": 23.4,
     "mp": 6,

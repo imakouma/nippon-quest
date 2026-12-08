@@ -4,9 +4,9 @@
   "name": "ナベショウグン",
   "area": "aomori",
   "motifId": "senbeijiru",
-  "element": "hino",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "mizu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 27.6,
     "mp": 6,

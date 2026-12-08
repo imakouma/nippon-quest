@@ -4,9 +4,9 @@
   "name": "ウメボシヨコヅナ",
   "area": "wakayama",
   "motifId": "nanko-ume",
-  "element": "tsuchi",
+  "element": "mori",
   "subjectAffinity": "seikatsu",
-  "weakness": "kaze",
+  "weakness": "hino",
   "baseStats": {
     "hp": 98.4,
     "mp": 12.6,

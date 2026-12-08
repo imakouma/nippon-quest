@@ -4,9 +4,9 @@
   "name": "ヒスイゴロウ",
   "area": "niigata",
   "motifId": "itoigawa-hisui",
-  "element": "tsuchi",
+  "element": "mizu",
   "subjectAffinity": "sansu",
-  "weakness": "kaze",
+  "weakness": "mori",
   "baseStats": {
     "hp": 35.4,
     "mp": 7.8,

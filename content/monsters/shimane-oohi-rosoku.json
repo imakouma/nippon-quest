@@ -4,9 +4,9 @@
   "name": "オオヒロウソク",
   "area": "shimane",
   "motifId": "rosokujima",
-  "element": "hino",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "mizu",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 39,
     "mp": 10.2,

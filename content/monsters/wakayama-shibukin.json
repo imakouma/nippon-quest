@@ -4,9 +4,9 @@
   "name": "シブキン",
   "area": "wakayama",
   "motifId": "nachi-no-taki",
-  "element": "mizu",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "mori",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 28.2,
     "mp": 7.2,

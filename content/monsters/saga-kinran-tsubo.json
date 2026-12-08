@@ -4,9 +4,9 @@
   "name": "キンランツボ",
   "area": "saga",
   "motifId": "aritayaki",
-  "element": "hikari",
+  "element": "tsuchi",
   "subjectAffinity": "shakai",
-  "weakness": "yami",
+  "weakness": "esper",
   "baseStats": {
     "hp": 44.4,
     "mp": 13.2,

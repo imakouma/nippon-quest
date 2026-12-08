@@ -4,9 +4,9 @@
   "name": "シロガネオオワシ",
   "area": "hokkaido",
   "motifId": "ryuhyo",
-  "element": "kaze",
+  "element": "denki",
   "subjectAffinity": "rika",
-  "weakness": "hino",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 372,
     "mp": 51.6,
@@ -75,7 +75,7 @@
     },
     {
       "hpBelow": 0.25,
-      "element": "hikari",
+      "element": "denki",
       "skills": [
         "sk-happa-arashi",
         "sk-kuku-rush",
