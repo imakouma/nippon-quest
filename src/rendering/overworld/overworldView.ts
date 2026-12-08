@@ -58,7 +58,13 @@ export const VIEW = {
   GRASS_ROAD: 92,
 } as const;
 export const GRASS_ROAD_VARIANTS = 3;
-export const VIEW_COUNT = VIEW.GRASS_ROAD + 16 * GRASS_ROAD_VARIANTS;
+export const AOMORI_EXTRA_GRASS = VIEW.GRASS_ROAD + 16 * GRASS_ROAD_VARIANTS;
+export const AOMORI_GRASS_VARIANTS = 9;
+export const VIEW_COUNT = AOMORI_EXTRA_GRASS + AOMORI_GRASS_VARIANTS - 3;
+
+export function aomoriGrassTile(variant: number): number {
+  return variant < 3 ? VIEW.GRASS + variant : AOMORI_EXTRA_GRASS + variant - 3;
+}
 
 /** background の 番号（fieldArt.ts・core/world/ground.ts） */
 const WATER = 3;
@@ -76,6 +82,7 @@ export function viewTileAt(
   h: number,
   i: number,
   grassRoad = false,
+  detailedGrass = false,
 ): number {
   const t = bg[i]!;
   const x = i % w;
@@ -125,6 +132,7 @@ export function viewTileAt(
     case 1:
     case 13:
     case 14:
+      if (detailedGrass) return aomoriGrassTile(r % AOMORI_GRASS_VARIANTS);
       return r % 23 === 0 ? VIEW.GRASS_FLOWER : r % 3 === 0 ? VIEW.GRASS_TUFT : VIEW.GRASS;
     case 147:
     case 148: {
@@ -144,5 +152,10 @@ export function viewTileAt(
 }
 
 /** マップ ぜんぶの 見た目（-1 は その マスは 描かない） */
-export const overworldView = (bg: readonly number[], w: number, h: number, grassRoad = false): number[] =>
-  bg.map((_, i) => viewTileAt(bg, w, h, i, grassRoad));
+export const overworldView = (
+  bg: readonly number[],
+  w: number,
+  h: number,
+  grassRoad = false,
+  detailedGrass = false,
+): number[] => bg.map((_, i) => viewTileAt(bg, w, h, i, grassRoad, detailedGrass));

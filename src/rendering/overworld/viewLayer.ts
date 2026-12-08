@@ -56,15 +56,16 @@ export function addOverworldViewLayer(
   if (!background) return false;
   const blockedTiles =
     map.getLayer('collision')?.data.flatMap((row) => row.map((tile) => tile.index > 0)) ?? [];
+  const base = 'overworld-view';
+  const webgl = scene.game.renderer.type === Phaser.WEBGL;
+  const ground = grassRoad ? aomoriGroundAtlas(scene, base, VIEW_COLS, webgl ? 32 : 16) : base;
   const ids = overworldView(
     background.data.flatMap((row) => row.map((tile) => tile.index)),
     map.width,
     map.height,
     grassRoad,
+    ground !== base,
   );
-  const base = 'overworld-view';
-  const webgl = scene.game.renderer.type === Phaser.WEBGL;
-  const ground = grassRoad ? aomoriGroundAtlas(scene, base, VIEW_COLS, webgl ? 32 : 16) : base;
   if (addTerrainMesh(scene, ids, elevation, tileSize, blockedTiles, ground, grassRoad)) return true;
   if (ids.some((tile) => tile >= VIEW.WATER && tile <= VIEW.WATER_GLINT))
     startOceanMotion(scene, undefined, ground);

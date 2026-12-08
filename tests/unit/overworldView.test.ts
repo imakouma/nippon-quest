@@ -1,11 +1,24 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { overworldView, VIEW, VIEW_COUNT, viewTileAt } from '../../src/rendering/overworld/overworldView';
+import {
+  AOMORI_EXTRA_GRASS,
+  overworldView,
+  VIEW,
+  VIEW_COUNT,
+  viewTileAt,
+} from '../../src/rendering/overworld/overworldView';
 
 const MAPS = new URL('../../maps/', import.meta.url);
 const grid = (rows: number[][]) => rows.flat();
 
 describe('フィールドの 見た目（overworldView）', () => {
+  it('青森の詳細アトラスでは草地に9種類の絵を使う', () => {
+    const grass = Array<number>(256).fill(1);
+    const detailed = overworldView(grass, 16, 16, true, true);
+    expect(new Set(detailed).size).toBe(9);
+    expect(detailed).toContain(AOMORI_EXTRA_GRASS + 5);
+    expect(overworldView(grass, 16, 16, true).every((tile) => tile <= VIEW.GRASS_FLOWER)).toBe(true);
+  });
   it('4 方向の全マスクで森・砂・道・海の接続を区別する', () => {
     for (let mask = 0; mask < 16; mask++) {
       const neighbors = [1, 5, 7, 3];

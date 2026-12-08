@@ -779,7 +779,7 @@ Max 24 colors. PALETTE: {NQ-48 から}
 | 157〜158 | 果樹園（157 りんご・さくらんぼ、158 もも） | ○ | lime の 地に leaf の 木、red / blush の 実 |
 | 159〜160 | 空き（あとで追加）。県の外の陸地は草原として描くが、県境なので通れない | | |
 
-青森フィールドの草道には、りんご園の試遊モックを基に制作した草・土・りんごの木の画像を使う。既存の 16 ドットのマスと道の接続を使い、WebGL では 32 ドットの地面画像で草の質感を出す。石段と接する道は従来の土の道を使う。素材は `assets/tilesets/aomori-orchard-ground.webp` と `assets/tilesets/aomori-orchard-tree.webp`。
+青森フィールドの草道には、りんご園の試遊モックを基に制作した草・土・りんごの木の画像を使う。既存の 16 ドットのマスと道の接続を使い、WebGL では 32 ドットの地面画像で草の質感を出す。草地は同じ素材から切り出した9種類を座標に応じて配置し、田んぼは草地と同じ質感の上に緑の苗と金色の穂を描き分ける。石段と接する道は従来の土の道を使う。素材は `assets/tilesets/aomori-orchard-ground.webp` と `assets/tilesets/aomori-orchard-tree.webp`。
 
 フィールド描画では、名所境界（159）と県境（301）を幅広の雪山として描く。WebGL では岩壁を地面と別に透視投影し、足元の奥行きでキャラクターとの前後関係を決める。描画元は `src/rendering/overworld/viewTiles.ts`。
 

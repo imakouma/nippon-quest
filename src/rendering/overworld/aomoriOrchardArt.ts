@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import { addImage } from '../sheet';
-import { GRASS_ROAD_VARIANTS, VIEW } from './overworldView';
+import { AOMORI_GRASS_VARIANTS, aomoriGrassTile, GRASS_ROAD_VARIANTS, VIEW } from './overworldView';
 
 const MATERIALS = 'aomori-orchard-materials';
 export const AOMORI_APPLE_TREE = 'aomori-orchard-tree';
@@ -36,8 +36,8 @@ export function aomoriGroundAtlas(
   const paint = (id: number, variant: number, join?: number) => {
     const tx = (id % columns) * tile;
     const ty = Math.floor(id / columns) * tile;
-    const sx = variant * sample;
-    const sy = ((variant + 1) % 3) * sample;
+    const sx = (variant % 3) * sample;
+    const sy = ((Math.floor(variant / 3) + variant + 1) % 3) * sample;
     ctx.drawImage(material, sx, sy, sample, sample, tx, ty, tile, tile);
     if (join === undefined) return;
     ctx.save();
@@ -60,9 +60,31 @@ export function aomoriGroundAtlas(
     ctx.drawImage(material, swatch + sx, sy, sample, sample, 0, 0, tile, tile);
     ctx.restore();
   };
+  for (let variant = 0; variant < AOMORI_GRASS_VARIANTS; variant++) {
+    paint(aomoriGrassTile(variant), variant);
+  }
   for (let variant = 0; variant < GRASS_ROAD_VARIANTS; variant++) {
-    paint(VIEW.GRASS + variant, variant);
     for (let join = 0; join < 16; join++) paint(VIEW.GRASS_ROAD + variant * 16 + join, variant, join);
+  }
+  for (const [id, sampleIndex, shadow, tip] of [
+    [VIEW.FARM, 4, '#3d672d', '#8fac58'],
+    [VIEW.FARM_GOLD, 7, '#667339', '#b3a052'],
+  ] as const) {
+    paint(id, sampleIndex);
+    const tx = (id % columns) * tile;
+    const ty = Math.floor(id / columns) * tile;
+    const pixel = tile / 16;
+    // Stagger the seedlings over textured ground so fields still read as planted rows.
+    for (let row = 0; row < 3; row++) {
+      for (let column = 0; column < 3; column++) {
+        const x = tx + (2 + column * 5 + (row % 2)) * pixel;
+        const y = ty + (3 + row * 5 + ((row + column) % 2)) * pixel;
+        ctx.fillStyle = shadow;
+        ctx.fillRect(x, y, 3 * pixel, pixel);
+        ctx.fillStyle = tip;
+        ctx.fillRect(x + pixel, y - pixel, pixel, 2 * pixel);
+      }
+    }
   }
   addImage(scene.textures, key, canvas);
   return key;
