@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { NQ } from '../palette';
 import { addImage } from '../sheet';
 import { AOMORI_GRASS_VARIANTS, aomoriGrassTile, GRASS_ROAD_VARIANTS, VIEW } from './overworldView';
 
@@ -85,6 +86,26 @@ export function aomoriGroundAtlas(
         ctx.fillRect(x + pixel, y - pixel, pixel, 2 * pixel);
       }
     }
+  }
+  // Keep the existing tree, sand and reeds. Replace the flat grass pixels under them.
+  const baseContext = base.getContext('2d')!;
+  const grassColors = new Set([NQ.leaf, NQ.green].map((color) => Number.parseInt(color.slice(1), 16)));
+  const edgeTiles = Array.from({ length: 16 }, (_, mask) => VIEW.SAND_EDGE + mask);
+  for (const id of [VIEW.SAKURA, VIEW.MARSH, VIEW.MARSH2, ...edgeTiles]) {
+    const col = id % columns;
+    const row = Math.floor(id / columns);
+    const { data } = baseContext.getImageData(col * 16, row * 16, 16, 16);
+    ctx.save();
+    ctx.beginPath();
+    for (let index = 0; index < 256; index++) {
+      const offset = index * 4;
+      const color = (data[offset]! << 16) | (data[offset + 1]! << 8) | data[offset + 2]!;
+      if (grassColors.has(color))
+        ctx.rect((col + (index % 16) / 16) * tile, (row + Math.floor(index / 16) / 16) * tile, tile / 16, tile / 16);
+    }
+    ctx.clip();
+    paint(id, 0);
+    ctx.restore();
   }
   addImage(scene.textures, key, canvas);
   return key;
