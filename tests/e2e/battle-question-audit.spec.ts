@@ -2,6 +2,19 @@ import { writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
+test('画像のない問題文は横画面の左枠の中央に収まる', async ({ page }) => {
+  await page.goto('/battle-question-audit.html?q=kokugo.g1.bun-no-kimari.0001');
+  const prompt = page.locator('#nq-question-prompt > p');
+  await expect(prompt).toBeVisible();
+  await expect(prompt).toHaveCSS('text-align', 'center');
+  const centerOffset = await prompt.evaluate((text) => {
+    const bounds = text.getBoundingClientRect();
+    const panel = text.parentElement!.getBoundingClientRect();
+    return Math.abs(bounds.top + bounds.height / 2 - (panel.top + panel.height / 2));
+  });
+  expect(centerOffset).toBeLessThan(1);
+});
+
 test('図付き選択問題の左枠は問題文と図に3対7で高さを配分する', async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto('/battle-question-audit.html?q=legacy.rika.g4.cur-1504-02.3133ae0d9f80', {
