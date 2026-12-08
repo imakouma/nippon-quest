@@ -8,6 +8,7 @@ import {
 import { NQ } from '../palette';
 import { addImage, addSheet } from '../sheet';
 import {
+  aomoriFacePixels,
   CLIFF_FACE_BANDS,
   CLIFF_FACE_HEIGHT,
   CLIFF_FACE_SIDES,
@@ -31,7 +32,7 @@ import {
   type TerrainFaceTriangle,
   type TerrainGeometry,
 } from './terrainMeshGeometry';
-import { VIEW } from './overworldView';
+import { AOMORI_EXTRA_GRASS, VIEW } from './overworldView';
 import { isOceanTile, oceanTextureTile, startOceanMotion } from './oceanMotion';
 import { AOMORI_APPLE_TREE, AOMORI_WOODLAND } from './aomoriOrchardArt';
 import { drawRidge, VIEW_COLS } from './viewTiles';
@@ -76,24 +77,28 @@ function buildTerrainTopTexture(scene: Phaser.Scene, source: HTMLCanvasElement, 
   addImage(scene.textures, key, atlas);
 }
 
-function buildCliffFaceTexture(scene: Phaser.Scene): void {
-  if (scene.textures.exists(FACE_TEXTURE)) return;
+function buildCliffFaceTexture(scene: Phaser.Scene, key: string, aomori: boolean): void {
+  if (scene.textures.exists(key)) return;
   const canvas = document.createElement('canvas');
   canvas.width = cliffFaceTextureWidth();
   canvas.height = CLIFF_FACE_HEIGHT;
   const context = canvas.getContext('2d')!;
+  const draw = (colors: string[], offsetX: number) => {
+    colors.forEach((color, index) => {
+      context.fillStyle = color;
+      context.fillRect(offsetX + (index % CLIFF_FACE_WIDTH), Math.floor(index / CLIFF_FACE_WIDTH), 1, 1);
+    });
+  };
   for (const side of CLIFF_FACE_SIDES) {
     for (const band of CLIFF_FACE_BANDS) {
       const sideIndex = CLIFF_FACE_SIDES.indexOf(side);
       const bandIndex = CLIFF_FACE_BANDS.indexOf(band);
       const offsetX = (sideIndex * CLIFF_FACE_BANDS.length + bandIndex) * CLIFF_FACE_WIDTH;
-      cliffFacePixels(side, band).forEach((color, index) => {
-        context.fillStyle = color;
-        context.fillRect(offsetX + (index % CLIFF_FACE_WIDTH), Math.floor(index / CLIFF_FACE_WIDTH), 1, 1);
-      });
+      draw(aomori ? aomoriFacePixels(side, band) : cliffFacePixels(side, band), offsetX);
     }
   }
-  addImage(scene.textures, FACE_TEXTURE, canvas);
+  if (aomori) draw(aomoriFacePixels('south', 'bottom'), canvas.width - CLIFF_FACE_WIDTH);
+  addImage(scene.textures, key, canvas);
 }
 
 function buildOrchardPropTexture(scene: Phaser.Scene): void {
@@ -265,7 +270,9 @@ export function addTerrainMesh(
   aomoriOrchard = false,
 ): boolean {
   if (scene.game.renderer.type !== Phaser.WEBGL) return false;
-  buildCliffFaceTexture(scene);
+  const detailedGround = groundKey !== 'overworld-view';
+  const faceKey = detailedGround ? `${FACE_TEXTURE}-aomori` : FACE_TEXTURE;
+  buildCliffFaceTexture(scene, faceKey, detailedGround);
   buildOrchardPropTexture(scene);
   const woodland = aomoriOrchard && scene.textures.exists(AOMORI_WOODLAND);
   const ridgeKey = woodland ? `${RIDGE_TEXTURE}-aomori` : RIDGE_TEXTURE;
@@ -279,7 +286,7 @@ export function addTerrainMesh(
   let visibleOcean = false;
   if (tileIds.some(isOceanTile)) startOceanMotion(scene, () => visibleOcean, topKey, tilePixels);
   const topMesh = scene.add.mesh(0, 0, topKey).setDepth(-1000);
-  const faceMesh = scene.add.mesh(0, 0, FACE_TEXTURE).setDepth(-999);
+  const faceMesh = scene.add.mesh(0, 0, faceKey).setDepth(-999);
   const rimGraphics = scene.add.graphics().setDepth(-998);
   const rimColor = Phaser.Display.Color.HexStringToColor(NQ.forest).color;
   scene.sys.updateList.remove(topMesh);
@@ -331,7 +338,11 @@ export function addTerrainMesh(
 
     cliffFaces = geometry.faces;
     facePoints = cliffFaces.flatMap((triangle) => triangle.vertices);
-    const faceUv = geometry.faces.flatMap((triangle, index) => cliffFaceUvs(triangle, index % 2 === 1));
+    const faceUv = geometry.faces.flatMap((triangle, index) => {
+      const tile = triangle.tileId ?? -1;
+      const road = detailedGround && tile >= VIEW.GRASS_ROAD && tile < AOMORI_EXTRA_GRASS;
+      return cliffFaceUvs(triangle, index % 2 === 1, road);
+    });
     addMeshVertices(faceMesh, facePoints, faceUv);
     // Phaser reorders its face list by depth after each projection.
     cliffMeshFaces = [...faceMesh.faces];

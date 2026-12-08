@@ -60,6 +60,8 @@ describe('フィールドの 見た目（overworldView）', () => {
     expect((grassRoad - VIEW.GRASS_ROAD) % 16).toBe(10);
     expect(viewTileAt(bg, 3, 3, 5, true)).toBe(viewTileAt(bg, 3, 3, 5));
     expect(viewTileAt(bg, 3, 3, 8, true)).toBe(viewTileAt(bg, 3, 3, 8));
+    expect((viewTileAt(bg, 3, 3, 5, true, true) - VIEW.GRASS_ROAD) % 16).toBe(14);
+    expect((viewTileAt(bg, 3, 3, 8, true, true) - VIEW.GRASS_ROAD) % 16).toBe(7);
     expect(viewTileAt(bg, 3, 3, 1, true)).toBe(viewTileAt(bg, 3, 3, 1));
   });
 

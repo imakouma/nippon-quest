@@ -21,6 +21,7 @@ export interface TerrainTopTriangle {
 export interface TerrainFaceTriangle {
   side: 'south' | 'east' | 'west';
   band: 'single' | 'top' | 'middle' | 'bottom';
+  tileId?: number;
   vertices: [Field3dPoint, Field3dPoint, Field3dPoint];
 }
 
@@ -120,6 +121,7 @@ export function buildTerrainGeometry(
     topB: Field3dPoint,
     bottomA: Field3dPoint,
     bottomB: Field3dPoint,
+    tileId: number,
   ) => {
     const courses = Math.max(1, Math.round((topA.height - bottomA.height) / ELEVATION_UNIT_PX));
     for (let course = 0; course < courses; course++) {
@@ -131,7 +133,7 @@ export function buildTerrainGeometry(
       const b = { ...topB, height: high };
       const c = { ...bottomA, height: low };
       const d = { ...bottomB, height: low };
-      faces.push({ side, band, vertices: [a, b, c] }, { side, band, vertices: [c, b, d] });
+      faces.push({ side, band, tileId, vertices: [a, b, c] }, { side, band, tileId, vertices: [c, b, d] });
     }
   };
 
@@ -166,15 +168,15 @@ export function buildTerrainGeometry(
 
       if (y + 1 < elevation.height) {
         const lower = elevationAt(elevation, x, y + 1);
-        if (level > lower) addFace('south', sw, se, point(x0, z1, lower), point(x1, z1, lower));
+        if (level > lower) addFace('south', sw, se, point(x0, z1, lower), point(x1, z1, lower), tileId);
       }
       if (x + 1 < elevation.width) {
         const lower = elevationAt(elevation, x + 1, y);
-        if (level > lower) addFace('east', ne, se, point(x1, z0, lower), point(x1, z1, lower));
+        if (level > lower) addFace('east', ne, se, point(x1, z0, lower), point(x1, z1, lower), tileId);
       }
       if (x > 0) {
         const lower = elevationAt(elevation, x - 1, y);
-        if (level > lower) addFace('west', nw, sw, point(x0, z0, lower), point(x0, z1, lower));
+        if (level > lower) addFace('west', nw, sw, point(x0, z0, lower), point(x0, z1, lower), tileId);
       }
     }
   }

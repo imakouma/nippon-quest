@@ -122,7 +122,7 @@ export function viewTileAt(
     case 163:
     case STAIRS_TILE: {
       const joins = mask((n) => n === 163 || n === STAIRS_TILE);
-      if (grassRoad && t === 163 && mask((n) => n === STAIRS_TILE) === 0) {
+      if (grassRoad && (detailedGrass || (t === 163 && mask((n) => n === STAIRS_TILE) === 0))) {
         return VIEW.GRASS_ROAD + (r % GRASS_ROAD_VARIANTS) * 16 + joins;
       }
       return VIEW.ROAD + joins;
