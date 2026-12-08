@@ -8,6 +8,7 @@ import {
   shouldRenderTerrainProp,
   orchardTreeDepth,
   terrainBrightnessBand,
+  treeObscuresBuilding,
 } from '../../src/rendering/overworld/terrainMeshGeometry';
 
 const elevation = (width: number, height: number, tiles: number[]): TerrainElevation => ({
@@ -25,6 +26,17 @@ describe('terrain mesh geometry', () => {
     expect(shouldRenderTerrainProp(1, 0, false)).toBe(false);
     expect(shouldRenderTerrainProp(1, 0, true)).toBe(true);
     expect(shouldRenderTerrainProp(2, 0, false)).toBe(true);
+  });
+
+  it('hides overlapping foreground trees and keeps nearby or background trees', () => {
+    const tree = { left: 40, right: 56, top: 20, bottom: 44 };
+    const building = { depth: 80, bounds: { left: 37, right: 59, top: 12, bottom: 39 } };
+
+    expect(treeObscuresBuilding(88, tree, [building])).toBe(true);
+    expect(treeObscuresBuilding(72, tree, [building])).toBe(false);
+    expect(treeObscuresBuilding(88, tree, [{ ...building, bounds: { ...building.bounds, left: 56 } }])).toBe(
+      false,
+    );
   });
 
   it('draws a tree behind the hero when its trunk overlaps the projected head', () => {
