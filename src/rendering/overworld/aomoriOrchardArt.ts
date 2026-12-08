@@ -101,7 +101,12 @@ export function aomoriGroundAtlas(
       const offset = index * 4;
       const color = (data[offset]! << 16) | (data[offset + 1]! << 8) | data[offset + 2]!;
       if (grassColors.has(color))
-        ctx.rect((col + (index % 16) / 16) * tile, (row + Math.floor(index / 16) / 16) * tile, tile / 16, tile / 16);
+        ctx.rect(
+          (col + (index % 16) / 16) * tile,
+          (row + Math.floor(index / 16) / 16) * tile,
+          tile / 16,
+          tile / 16,
+        );
     }
     ctx.clip();
     paint(id, 0);
