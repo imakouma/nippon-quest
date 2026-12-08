@@ -2,6 +2,45 @@ import { writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
+test('時計の図は問題枠の下側に大きく表示される', async ({ page }) => {
+  await page.goto('/battle-question-audit.html?q=legacy.sansu.g3.math-3-5.55fdb3828b3b');
+  const image = page.locator('.nq-input-illustration img');
+  await expect(image).toBeVisible();
+  await expect(image).toHaveJSProperty('naturalWidth', 540);
+  await expect(page.locator('#nq-question-prompt > p')).toHaveCSS('text-align', 'center');
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const size = await image.evaluate((element) => {
+    const panel = element.closest('#nq-question-prompt')!;
+    const paragraph = panel.querySelector('p')!;
+    const imageBounds = element.getBoundingClientRect();
+    const promptBounds = paragraph.getBoundingClientRect();
+    const panelBounds = panel.getBoundingClientRect();
+    return {
+      heightShare: imageBounds.height / panelBounds.height,
+      overlaps: promptBounds.bottom > imageBounds.top + 1,
+      centerOffset: Math.abs(
+        promptBounds.top + promptBounds.height / 2 - (panelBounds.top + imageBounds.top) / 2,
+      ),
+    };
+  });
+  expect(size.heightShare).toBeGreaterThan(0.6);
+  expect(size.overlaps).toBe(false);
+  expect(size.centerOffset).toBeLessThan(1);
+});
+
+test('画像のない問題文は横画面の左枠の中央に収まる', async ({ page }) => {
+  await page.goto('/battle-question-audit.html?q=kokugo.g1.bun-no-kimari.0001');
+  const prompt = page.locator('#nq-question-prompt > p');
+  await expect(prompt).toBeVisible();
+  await expect(prompt).toHaveCSS('text-align', 'center');
+  const centerOffset = await prompt.evaluate((text) => {
+    const bounds = text.getBoundingClientRect();
+    const panel = text.parentElement!.getBoundingClientRect();
+    return Math.abs(bounds.top + bounds.height / 2 - (panel.top + panel.height / 2));
+  });
+  expect(centerOffset).toBeLessThan(1);
+});
+
 test('図付き選択問題の左枠は問題文と図に3対7で高さを配分する', async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto('/battle-question-audit.html?q=legacy.rika.g4.cur-1504-02.3133ae0d9f80', {
