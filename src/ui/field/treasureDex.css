@@ -3,6 +3,7 @@
   gap: 6px;
   width: 936px;
   height: 520px;
+  padding-bottom: 4px;
   background: #d9c49b;
   border-color: #937755;
   color: #2d291f;
@@ -66,7 +67,7 @@
   display: grid;
   flex: 1;
   min-height: 0;
-  grid-template-rows: minmax(0, 1fr) 106px 102px;
+  grid-template-rows: minmax(0, 1fr) 106px 112px;
   gap: 6px;
   color: #2d291f;
 }
