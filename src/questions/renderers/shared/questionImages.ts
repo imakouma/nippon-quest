@@ -15,12 +15,29 @@ export function questionImagePaths(payload: unknown): string[] {
   return [...paths];
 }
 
+const preloadedImages = new Map<string, Promise<HTMLImageElement>>();
+const maxPreloadedImages = 24;
+
 async function decodeImage(url: string): Promise<HTMLImageElement> {
   const image = new Image();
   image.fetchPriority = 'high';
   image.src = url;
   await image.decode();
   return image;
+}
+
+/** Reuse the same decoded image when the predicted question is opened. */
+export function preloadQuestionImage(url: string): void {
+  if (preloadedImages.has(url)) return;
+  const pending = decodeImage(url);
+  preloadedImages.set(url, pending);
+  if (preloadedImages.size > maxPreloadedImages) {
+    const oldest = preloadedImages.keys().next().value;
+    if (oldest !== undefined) preloadedImages.delete(oldest);
+  }
+  void pending.catch(() => {
+    if (preloadedImages.get(url) === pending) preloadedImages.delete(url);
+  });
 }
 
 /** Wait for diagrams before the clock starts. Retry an unsuccessful transfer with a fresh URL. */
@@ -33,7 +50,7 @@ export async function prepareQuestionImages(
   const prepare = async (path: string) => {
     const original = assets.image(path);
     try {
-      decoded.set(path, await decodeImage(original));
+      decoded.set(path, await (preloadedImages.get(original) ?? decodeImage(original)));
     } catch {
       if (signal?.aborted) return;
       const retry = new URL(original, document.baseURI);

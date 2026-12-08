@@ -76,6 +76,10 @@ export function recordLearningResult(
   return event;
 }
 
+export function questionImageUrl(path: string): string {
+  return `${import.meta.env.BASE_URL.replace(/\/$/, '')}/assets/${path}`;
+}
+
 export function buildAskEnv(o: AskEnvOptions): AskEnv {
   if (typeof o.getGame !== 'function') throw new TypeError('buildAskEnv requires getGame');
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -85,7 +89,7 @@ export function buildAskEnv(o: AskEnvOptions): AskEnv {
     mastery: o.mastery,
     rng: o.rng,
     host: o.host,
-    assets: { image: (p) => `${base}/assets/${p}`, audio: (p) => `${base}/assets/${p}` },
+    assets: { image: questionImageUrl, audio: (p) => `${base}/assets/${p}` },
     speak: o.speak,
     playerGrade: o.gs.learning.grade,
     timeLimitSecByGrade: st.timeLimitSecByGrade,
