@@ -1212,7 +1212,8 @@
   grid-template-rows: 62% minmax(0, 1fr);
 }
 
-.nq-question-canvas[data-layout='landscape'] .nq-q-choice > .nq-q-prompt:has(.nq-q-prompt-img) {
+.nq-question-canvas[data-layout='landscape'] .nq-q-choice > .nq-q-prompt:has(.nq-q-prompt-img),
+.nq-question-canvas[data-layout='landscape'] .nq-q-input > .nq-q-prompt:has(img[src*='/clock-turn-']) {
   grid-template-rows: minmax(0, 3fr) minmax(0, 7fr);
 }
 

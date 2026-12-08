@@ -12,9 +12,9 @@ export function fitSplitQuestionText(question: HTMLElement, height: number): voi
     // Keep room for the diagram even when the prompt wraps onto several lines.
     const hasImage = !!prompt.querySelector('img');
     const illustratedChoice = hasImage && question.classList.contains('nq-q-choice');
-    const heightLimit = illustratedChoice
+    const heightLimit = hasImage
       ? parseFloat(getComputedStyle(prompt).gridTemplateRows)
-      : Math.floor(height * (hasImage ? 0.61 : 0.94));
+      : Math.floor(height * 0.94);
     const sizes = illustratedChoice ? [38, 34, 30, 26, 22, 18, 16] : [50, 46, 42, 38, 34, 30, 26, 22, 18, 16];
     fitFont(text, sizes, () => text.offsetHeight <= heightLimit && text.scrollWidth <= text.clientWidth + 1);
   }
