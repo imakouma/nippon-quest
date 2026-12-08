@@ -1,7 +1,7 @@
 {
   "source": "assets/",
-  "fileCount": 3302,
-  "totalBytes": 226258254,
+  "fileCount": 3303,
+  "totalBytes": 226284082,
   "categories": {
     "audio": { "fileCount": 25, "extensions": ["json", "md", "mp3"], "subdirectories": ["bgm", "se"] },
     "field-objects": {
@@ -70,7 +70,7 @@
       "extensions": ["json", "png"],
       "subdirectories": ["animations", "characters", "monsters"]
     },
-    "tilesets": { "fileCount": 5, "extensions": ["md", "png", "webp"], "subdirectories": [] },
+    "tilesets": { "fileCount": 6, "extensions": ["md", "png", "webp"], "subdirectories": [] },
     "treasures": { "fileCount": 47, "extensions": ["webp"], "subdirectories": [] }
   },
   "files": [
@@ -3326,6 +3326,7 @@
     "sprites/monsters/iwate-kodamaru.png",
     "tilesets/PROVENANCE.md",
     "tilesets/aomori-orchard-ground.webp",
+    "tilesets/aomori-orchard-tree-variants.webp",
     "tilesets/aomori-orchard-tree.webp",
     "tilesets/aomori-woodland-ridges.webp",
     "tilesets/ocean-wave.png",

@@ -7,13 +7,15 @@ const MATERIALS = 'aomori-orchard-materials';
 export const AOMORI_WOODLAND = 'aomori-woodland-ridges';
 export const AOMORI_APPLE_TREE = 'aomori-orchard-tree';
 const materialUrl = new URL('../../../assets/tilesets/aomori-orchard-ground.webp', import.meta.url).href;
-const appleTreeUrl = new URL('../../../assets/tilesets/aomori-orchard-tree.webp', import.meta.url).href;
+const appleTreeUrl = new URL('../../../assets/tilesets/aomori-orchard-tree-variants.webp', import.meta.url)
+  .href;
 const woodlandUrl = new URL('../../../assets/tilesets/aomori-woodland-ridges.webp', import.meta.url).href;
 
 export function queueAomoriOrchardArt(scene: Phaser.Scene, mapKey: string): void {
   if (mapKey !== 'aomori-field') return;
   if (!scene.textures.exists(MATERIALS)) scene.load.image(MATERIALS, materialUrl);
-  if (!scene.textures.exists(AOMORI_APPLE_TREE)) scene.load.image(AOMORI_APPLE_TREE, appleTreeUrl);
+  if (!scene.textures.exists(AOMORI_APPLE_TREE))
+    scene.load.spritesheet(AOMORI_APPLE_TREE, appleTreeUrl, { frameWidth: 80, frameHeight: 80 });
   if (!scene.textures.exists(AOMORI_WOODLAND)) scene.load.image(AOMORI_WOODLAND, woodlandUrl);
 }
 

@@ -24,6 +24,7 @@ import {
   type Field3dPoint,
 } from './field3dProjection';
 import {
+  appleTreeFrame,
   buildTerrainGeometry,
   ENEMY_BILLBOARD_DATA_KEY,
   fieldPointForBillboard,
@@ -388,7 +389,7 @@ export function addTerrainMesh(
             point.x,
             point.z,
             ridge ? ridgeKey : tree ? AOMORI_APPLE_TREE : PROP_TEXTURE,
-            ridge ? Number(tile === VIEW.RIDGE2) : tree ? undefined : Number(peach),
+            ridge ? Number(tile === VIEW.RIDGE2) : tree ? appleTreeFrame(x, y) : Number(peach),
           )
           .setOrigin(0.5, 1)
           .setDepth(point.z);

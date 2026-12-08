@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { TerrainElevation } from '../../src/core/world/terrainElevation';
 import { createField3dCamera } from '../../src/rendering/overworld/field3dProjection';
 import {
+  appleTreeFrame,
   buildTerrainGeometry,
   fieldPointForBillboard,
   isCliffFaceVisible,
@@ -26,6 +27,13 @@ describe('terrain mesh geometry', () => {
     expect(shouldRenderTerrainProp(1, 0, false)).toBe(false);
     expect(shouldRenderTerrainProp(1, 0, true)).toBe(true);
     expect(shouldRenderTerrainProp(2, 0, false)).toBe(true);
+  });
+
+  it('uses all four apple tree frames on the orchard checkerboard', () => {
+    const frames = new Set<number>();
+    for (let y = 0; y < 8; y++)
+      for (let x = 0; x < 8; x++) if (shouldRenderTerrainProp(x, y, false)) frames.add(appleTreeFrame(x, y));
+    expect([...frames].sort()).toEqual([0, 1, 2, 3]);
   });
 
   it('hides overlapping foreground trees and keeps nearby or background trees', () => {
