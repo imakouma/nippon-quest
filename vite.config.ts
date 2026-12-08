@@ -175,6 +175,10 @@ export default defineConfig({
         ...(includeDeveloperTools
           ? {
               playground: resolve(root, 'playground.html'),
+              localTools: resolve(root, 'local-tools/index.html'),
+              captureSimulator: resolve(root, 'local-tools/capture-simulator/index.html'),
+              elementMatchups: resolve(root, 'local-tools/element-matchups/index.html'),
+              elementArrows: resolve(root, 'local-tools/element-matchups/arrows.html'),
             }
           : {}),
       },

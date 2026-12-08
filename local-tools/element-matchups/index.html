@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NIHON QUEST｜属性相性表</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f7ede0;
+      --muted: #c0c6d3;
+      --gold: #f3cb78;
+      --border: #3b465b;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #111827;
+      color: var(--ink);
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 1000px;
+      margin: auto;
+      padding: clamp(18px, 4vw, 42px);
+    }
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(26px, 5vw, 42px);
+    }
+    h2 {
+      font-size: 19px;
+      margin: 0 0 12px;
+    }
+    .lanes,
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 0 0 16px;
+    }
+    .lane,
+    .info,
+    .table-wrap {
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #1b2537;
+    }
+    .lane {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .lane i {
+      font-style: normal;
+      color: var(--muted);
+    }
+    .element {
+      font-weight: 650;
+    }
+    .element small {
+      display: block;
+      color: var(--muted);
+      font-weight: 400;
+    }
+    .flame {
+      color: #ff9c78;
+    }
+    .water {
+      color: #8dd7ff;
+    }
+    .wood {
+      color: #a7dd9b;
+    }
+    .earth {
+      color: #dfbd94;
+    }
+    .electric {
+      color: #ffe279;
+    }
+    .esper {
+      color: #e5a6ff;
+    }
+    .info select {
+      width: 100%;
+      display: block;
+      margin-top: 6px;
+      padding: 9px;
+      font: inherit;
+      color: var(--ink);
+      background: #111827;
+      border: 1px solid #62708a;
+      border-radius: 7px;
+    }
+    .result {
+      margin: 0 0 16px;
+      color: var(--gold);
+      font-size: 20px;
+      font-weight: 650;
+    }
+    .table-wrap {
+      overflow: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 510px;
+      text-align: center;
+    }
+    caption {
+      text-align: left;
+      color: var(--muted);
+      padding: 0 0 8px;
+    }
+    th,
+    td {
+      padding: 9px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    th:first-child {
+      text-align: left;
+    }
+    .table-wrap .strong-gain {
+      background: #285f50;
+      color: #effff5;
+      font-weight: 800;
+    }
+    .table-wrap .gain {
+      background: #193c39;
+      color: #b7e3d7;
+      font-weight: 600;
+    }
+    .table-wrap .strong-loss {
+      background: #6b3b4b;
+      color: #fff3f6;
+      font-weight: 800;
+    }
+    .table-wrap .loss {
+      background: #422d42;
+      color: #e8cadf;
+      font-weight: 600;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-bottom: 12px;
+    }
+    .legend span {
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 13px;
+    }
+    td.selected {
+      outline: 3px double currentColor;
+      outline-offset: -5px;
+    }
+    footer {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 12px;
+    }
+    @media (max-width: 610px) {
+      .lanes {
+        grid-template-columns: 1fr;
+      }
+      .info,
+      .table-wrap {
+        padding: 12px;
+      }
+    }
+  </style>
+  <main>
+    <h1>属性相性表</h1>
+    <div id="lanes" class="lanes"></div>
+    <h2>組をまたぐ相性（1.5倍）</h2>
+    <p id="cross"></p>
+    <div class="controls">
+      <label class="info">攻撃する属性<select id="attack"></select></label>
+      <label class="info">守る属性<select id="defense"></select></label>
+    </div>
+    <p class="result" id="result" aria-live="polite"></p>
+    <div class="table-wrap">
+      <div class="legend" aria-label="倍率の凡例">
+        <span class="strong-gain">↑↑ 2倍 · 大きく有利</span><span class="gain">↑ 1.5倍 · 有利</span
+        ><span class="loss">↓ 0.75倍 · 不利</span><span class="strong-loss">↓↓ 0.5倍 · 大きく不利</span>
+      </div>
+      <table>
+        <caption>
+          行は攻撃側、列は防御側。数字はダメージ倍率です。
+        </caption>
+        <thead id="head"></thead>
+        <tbody id="matrix"></tbody>
+      </table>
+    </div>
+    <footer>三すくみは2倍・0.5倍。組をまたぐ追加相性は1.5倍・0.75倍。表で指定のない相性は等倍です。</footer>
+    <p><a href="../index.html">ローカル確認ツール</a></p>
+  </main>
+  <script type="module" src="./index.js"></script>
+</html>
