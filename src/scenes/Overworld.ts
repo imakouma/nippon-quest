@@ -2733,7 +2733,7 @@ export class OverworldScene extends Phaser.Scene {
           tabs: menuTabs(this.gs()?.learning.mistakes.length ?? 0),
           entries: view.entries,
           party: menuParty(this.gs(), c, () => this.heroFrameUrl()),
-          roadmapView: () => this.roadmapViewModel(),
+          roadmapView: (bookshelfOnly) => this.roadmapViewModel(bookshelfOnly),
           developerMode: this.devAll(),
           summary: view.summary,
           empty: view.empty,
@@ -2816,8 +2816,9 @@ export class OverworldScene extends Phaser.Scene {
       monsterArt: (monster) => this.monsterArtUrl(monster),
     });
   }
-  private roadmapViewModel(): RoadmapViewModel {
+  private roadmapViewModel(bookshelfOnly?: boolean): RoadmapViewModel {
     return buildRuntimeRoadmapViewModel({
+      bookshelfOnly,
       content: this.content()!,
       game: this.gs()!,
       questionBank: this.registry.get('bank') as QuestionBank | undefined,
@@ -2826,7 +2827,6 @@ export class OverworldScene extends Phaser.Scene {
       subjectLabel: (subject: string) => t(`subjects.${subject}`),
     });
   }
-  /** どうぐ・そうびの タブで Z：つかう・そうびする・はずす。ひとことを かえす */
   private menuAct(tab: MenuTab, key: string): string | null {
     const c = this.content()!;
     const gs = this.gs()!;

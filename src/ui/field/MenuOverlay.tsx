@@ -42,7 +42,7 @@ export interface MenuOverlayProps {
   party?: readonly MenuPartyMember[];
   roadmap?: RoadmapNode[];
   /** 統合済みの純粋な表示モデル。Scene接続後はroadmap配列よりこちらを優先する。 */
-  roadmapView?: RoadmapViewModel | (() => RoadmapViewModel);
+  roadmapView?: RoadmapViewModel | ((bookshelfOnly: boolean) => RoadmapViewModel);
   /** 開発者向けの教材フィルタと未解放教科を表示する。 */
   developerMode?: boolean;
   /** リストの上に出す 行（そうびの タブの ステータス など） */
@@ -386,9 +386,13 @@ export function MenuOverlay({
 
   const pic = e?.art ?? e?.icon ?? e?.getIcon?.();
   const source = !home && tab === 'roadmap' ? roadmapSource : undefined;
-  const roadmapView = useMemo(() => (typeof source === 'function' ? source() : source), [source]);
+  const showLearningEntry =
+    (typeof source === 'function' || Boolean(source?.atlas)) && !atlasBook && !focusKey && !developerMode;
+  const roadmapView = useMemo(
+    () => (typeof source === 'function' ? source(showLearningEntry) : source),
+    [source, showLearningEntry],
+  );
   const atlasProgress = roadmapView?.atlas;
-  const showLearningEntry = !home && Boolean(atlasProgress) && !atlasBook && !focusKey && !developerMode;
   const windowStyle = home
     ? 'nq-menu-drawer'
     : isTreasure
