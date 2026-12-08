@@ -21,6 +21,11 @@ export interface ProjectedFieldPoint {
 
 const FIELD_CAMERA_FOV_DEGREES = 38;
 const FIELD_CAMERA_PITCH_DEGREES = 65;
+const FIELD_CAMERA_PITCH = (FIELD_CAMERA_PITCH_DEGREES * Math.PI) / 180;
+
+/** A fixed orthographic plane for scenery overlap, independent of camera position and zoom. */
+export const fieldOcclusionY = (point: Field3dPoint): number =>
+  point.z * Math.sin(FIELD_CAMERA_PITCH) - point.height * Math.cos(FIELD_CAMERA_PITCH);
 
 export function createField3dCamera(input: {
   targetX: number;
@@ -28,13 +33,12 @@ export function createField3dCamera(input: {
   viewportHeight: number;
 }): Field3dCamera {
   const fov = (FIELD_CAMERA_FOV_DEGREES * Math.PI) / 180;
-  const pitch = (FIELD_CAMERA_PITCH_DEGREES * Math.PI) / 180;
   return {
     targetX: input.targetX,
     targetZ: input.targetZ,
     focalLength: input.viewportHeight / (2 * Math.tan(fov / 2)),
-    sinPitch: Math.sin(pitch),
-    cosPitch: Math.cos(pitch),
+    sinPitch: Math.sin(FIELD_CAMERA_PITCH),
+    cosPitch: Math.cos(FIELD_CAMERA_PITCH),
   };
 }
 

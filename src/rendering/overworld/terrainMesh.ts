@@ -17,7 +17,12 @@ import {
   cliffFaceTextureWidth,
   cliffFaceUvs,
 } from './terrainFaceMaterial';
-import { createField3dCamera, projectField3dPoint, type Field3dPoint } from './field3dProjection';
+import {
+  createField3dCamera,
+  fieldOcclusionY,
+  projectField3dPoint,
+  type Field3dPoint,
+} from './field3dProjection';
 import {
   buildTerrainGeometry,
   ENEMY_BILLBOARD_DATA_KEY,
@@ -556,6 +561,19 @@ export function addTerrainMesh(
         child.y,
         typeof storedElevation === 'number' ? storedElevation : undefined,
       );
+      const key = child.texture.key;
+      const building =
+        child instanceof Phaser.GameObjects.Image &&
+        (key.startsWith('field.landmarks.') ||
+          key.startsWith('fld.struct.') ||
+          key.startsWith('fld.station.') ||
+          key === 'fld.icon.town');
+      const enemy = aomoriOrchard && child.getData(ENEMY_BILLBOARD_DATA_KEY) === true;
+      if (building || enemy) {
+        const fixedBounds = child.getBounds();
+        fixedBounds.y += fieldOcclusionY(point) - child.y;
+        (building ? buildingBounds : enemyBounds).push({ depth: child.depth, bounds: fixedBounds });
+      }
       if (point.x < left || point.x > right || point.z < top || point.z > bottom) continue;
       projectedBillboards.push({
         object: child,
@@ -574,19 +592,7 @@ export function addTerrainMesh(
       ) {
         maskImageBehindTerrain(child, point, projected.depth, centerX, centerZ);
       }
-      const key = child.texture.key;
-      if (
-        child instanceof Phaser.GameObjects.Image &&
-        (key.startsWith('field.landmarks.') ||
-          key.startsWith('fld.struct.') ||
-          key.startsWith('fld.station.') ||
-          key === 'fld.icon.town')
-      ) {
-        buildingBounds.push({ depth: child.depth, bounds: child.getBounds() });
-      }
       if (child === playerSprite) hero = { depth: child.depth, bounds: child.getBounds(heroBounds) };
-      if (aomoriOrchard && child.getData(ENEMY_BILLBOARD_DATA_KEY) === true)
-        enemyBounds.push({ depth: child.depth, bounds: child.getBounds() });
     }
     return hero;
   };
@@ -604,9 +610,17 @@ export function addTerrainMesh(
       if (prop.image.texture.key === ridgeKey) continue;
       const bounds = prop.image.getBounds(treeBounds);
       const depth = orchardTreeDepth(prop.point.z, bounds, hero);
-      const hidesEnemy =
-        prop.image.texture.key === AOMORI_APPLE_TREE && treeObscuresBillboard(depth, bounds, enemyBounds);
-      prop.image.setVisible(!hidesEnemy && !treeObscuresBillboard(depth, bounds, buildingBounds));
+      const apple = prop.image.texture.key === AOMORI_APPLE_TREE;
+      const halfWidth = apple ? 10.5 : prop.image.width * 0.425;
+      const bottom = fieldOcclusionY(prop.point);
+      const fixedBounds = {
+        left: prop.point.x - halfWidth,
+        right: prop.point.x + halfWidth,
+        top: bottom - (2 * halfWidth * prop.image.height) / prop.image.width,
+        bottom,
+      };
+      const hidesEnemy = apple && treeObscuresBillboard(prop.point.z, fixedBounds, enemyBounds);
+      prop.image.setVisible(!hidesEnemy && !treeObscuresBillboard(prop.point.z, fixedBounds, buildingBounds));
       if (prop.image.depth !== depth) prop.image.setDepth(depth);
     }
     // Phaser sorts before PRE_RENDER, so apply any new tree depths before drawing.
