@@ -1202,6 +1202,16 @@
   grid-template-rows: 62% minmax(0, 1fr);
 }
 
+.nq-question-canvas[data-layout='landscape'] .nq-q-choice > .nq-q-prompt:has(.nq-q-prompt-img) {
+  grid-template-rows: minmax(0, 3fr) minmax(0, 7fr);
+}
+
+.nq-question-canvas[data-layout='landscape'] .nq-q-choice > .nq-q-prompt .nq-q-prompt-img {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+}
+
 .nq-question-canvas[data-layout='landscape'] .nq-q-split .nq-input-illustration {
   width: 100%;
 }

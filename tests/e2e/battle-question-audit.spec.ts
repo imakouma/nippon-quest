@@ -2,6 +2,30 @@ import { writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
+test('図付き選択問題の左枠は問題文と図に3対7で高さを配分する', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/battle-question-audit.html?q=legacy.rika.g4.cur-1504-02.3133ae0d9f80', {
+    waitUntil: 'domcontentloaded',
+  });
+  const prompt = page.locator('#nq-question-prompt');
+  await expect(prompt.locator('img')).toBeVisible({ timeout: 30_000 });
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const layout = await prompt.evaluate((element) => {
+    const [textRow, imageRow] = getComputedStyle(element).gridTemplateRows.split(' ').map(parseFloat);
+    const text = element.querySelector('p')!;
+    const image = element.querySelector('img')!;
+    return {
+      textShare: textRow! / (textRow! + imageRow!),
+      overlaps: text.getBoundingClientRect().bottom > image.getBoundingClientRect().top + 1,
+      imageHeight: image.offsetHeight,
+      imageRow,
+    };
+  });
+  expect(layout.textShare).toBeCloseTo(0.3, 2);
+  expect(layout.overlaps).toBe(false);
+  expect(layout.imageHeight).toBeCloseTo(layout.imageRow!, 0);
+});
+
 test('バナナの順番問題は画像の上で読みやすい2行に収まる', async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto('/battle-question-audit.html?q=legacy.sansu.g1.math-1-1.35ffbbb8abf8', {
