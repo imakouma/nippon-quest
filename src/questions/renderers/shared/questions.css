@@ -1046,7 +1046,7 @@
 .nq-question-canvas[data-layout='landscape'] .nq-q-split > .nq-q-prompt {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(max-content, 30%) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 3fr) minmax(0, 7fr);
   align-items: center;
   align-content: stretch;
   gap: 0;
@@ -1056,12 +1056,13 @@
   overflow: visible;
   font-size: 50px;
   overflow-wrap: anywhere;
+  text-align: center;
 }
 
 .nq-question-canvas[data-layout='landscape'] .nq-q-split > .nq-q-prompt p {
   grid-area: 1 / 1;
   min-width: 0;
-  align-self: start;
+  align-self: center;
   padding-block: 10px;
   line-height: 1.22;
 }
@@ -1069,11 +1070,6 @@
 .nq-question-canvas[data-layout='landscape'] .nq-q-split > .nq-q-prompt:not(:has(img)) {
   grid-template-rows: minmax(0, 1fr);
   padding-bottom: 0;
-  text-align: center;
-}
-
-.nq-question-canvas[data-layout='landscape'] .nq-q-split > .nq-q-prompt:not(:has(img)) > p {
-  align-self: center;
 }
 
 .nq-question-canvas[data-layout='landscape']
@@ -1206,15 +1202,6 @@
 .nq-question-canvas[data-layout='landscape'] .nq-q-split .nq-choice-content img {
   max-width: 100%;
   object-fit: contain;
-}
-
-.nq-question-canvas[data-layout='landscape'] .nq-q-split > .nq-q-prompt:has(img) {
-  grid-template-rows: 62% minmax(0, 1fr);
-}
-
-.nq-question-canvas[data-layout='landscape'] .nq-q-choice > .nq-q-prompt:has(.nq-q-prompt-img),
-.nq-question-canvas[data-layout='landscape'] .nq-q-input > .nq-q-prompt:has(img[src*='/clock-turn-']) {
-  grid-template-rows: minmax(0, 3fr) minmax(0, 7fr);
 }
 
 .nq-question-canvas[data-layout='landscape'] .nq-q-choice > .nq-q-prompt .nq-q-prompt-img {
