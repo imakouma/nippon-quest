@@ -129,10 +129,11 @@
 
 .nq-treasure-list {
   display: flex;
+  justify-content: center;
   gap: 6px;
   padding: 2px 6px;
   margin: 0;
-  overflow-x: auto;
+  overflow: clip;
   list-style: none;
   border: 2px solid #927653;
   border-radius: 16px;
@@ -140,19 +141,16 @@
   box-shadow: inset 0 3px 5px #816644;
 }
 
-.nq-treasure-list li:first-child {
-  margin-inline-start: auto;
-}
-
-.nq-treasure-list li:last-child {
-  margin-inline-end: auto;
+.nq-treasure-list li {
+  flex: 0 1 132px;
+  min-width: 0;
 }
 
 .nq-treasure-window .nq-treasure-list button {
   display: grid;
   grid-template-rows: 64px 1fr;
   place-items: center;
-  width: 104px;
+  width: 100%;
   height: 98px;
   border: 1px solid transparent;
   border-radius: 12px;
@@ -176,7 +174,13 @@
 }
 
 .nq-treasure-list button > span:last-child {
-  font-size: 14px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+#ui-layer .nq-treasure-list ruby > rt {
+  font-size: 0.75em;
+  line-height: 1;
 }
 
 .nq-treasure-art {
