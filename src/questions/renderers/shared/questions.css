@@ -1066,6 +1066,16 @@
   line-height: 1.22;
 }
 
+.nq-question-canvas[data-layout='landscape'] .nq-q-split > .nq-q-prompt:not(:has(img)) {
+  grid-template-rows: minmax(0, 1fr);
+  padding-bottom: 0;
+  text-align: center;
+}
+
+.nq-question-canvas[data-layout='landscape'] .nq-q-split > .nq-q-prompt:not(:has(img)) > p {
+  align-self: center;
+}
+
 .nq-question-canvas[data-layout='landscape']
   .nq-q-split
   > .nq-q-prompt
