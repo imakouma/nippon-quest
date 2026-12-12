@@ -582,6 +582,33 @@
       "releaseAction": "生成元コードの著作者・プロジェクトへの権利帰属を人間が確認し、再配布可を明記する"
     },
     {
+      "id": "aomori-field-tilesets",
+      "paths": [
+        "assets/tilesets/aomori-orchard-ground.webp",
+        "assets/tilesets/aomori-orchard-tree.webp",
+        "assets/tilesets/aomori-orchard-tree-variants.webp",
+        "assets/tilesets/aomori-sakura-tree.webp",
+        "assets/tilesets/aomori-woodland-ridges.webp"
+      ],
+      "status": "hold",
+      "origin": "青森フィールド用に制作した草道・樹木・森と山の描画素材",
+      "author": "NIHON QUEST project",
+      "source": "docs/06_ART_BIBLE.md",
+      "license": "権利帰属・再配布条件の確認記録待ち",
+      "licenseEvidence": null,
+      "modificationAllowed": null,
+      "redistributionAllowed": null,
+      "creditRequired": null,
+      "releaseAction": "制作元と再配布条件を確認し、証跡を台帳に登録する",
+      "sha256": {
+        "assets/tilesets/aomori-orchard-ground.webp": "90f2f2ff28a89a442b2d2fecc2becf86736b48c772e93abb7557ea1e16a805d8",
+        "assets/tilesets/aomori-orchard-tree.webp": "cf9fd7dfcf26affe74ac4af0d42e96947d1c18e43828c9f4c60bc2fd605ac127",
+        "assets/tilesets/aomori-orchard-tree-variants.webp": "e84b23e953fbcfa3800eeb5b91452ef4e4671e5ffd4b2cc4033b705834cdd349",
+        "assets/tilesets/aomori-sakura-tree.webp": "94fc01d9f5e3508aa52f2b05cb9dede46bb9dd90c101505161ce208e64d4a99a",
+        "assets/tilesets/aomori-woodland-ridges.webp": "7009991981053e4dd2de941d35046926ee7d11d970812b278129e355c4422806"
+      }
+    },
+    {
       "id": "legacy-question-images",
       "pathPrefix": "assets/questions/legacy/",
       "status": "hold",
