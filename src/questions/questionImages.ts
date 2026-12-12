@@ -1,4 +1,4 @@
-import type { AssetResolver } from '../../contracts';
+import type { AssetResolver } from './contracts';
 
 const IMAGE_KEYS = new Set(['image', 'promptImage', 'guideImage']);
 

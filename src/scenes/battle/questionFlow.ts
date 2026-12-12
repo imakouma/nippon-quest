@@ -1,5 +1,5 @@
 import { createRng, type Rng } from '../../core/rng';
-import { preloadQuestionImage, questionImagePaths } from '../../questions/renderers/shared/questionImages';
+import { preloadQuestionImage, questionImagePaths } from '../../questions/questionImages';
 import type { ContentIndex } from '../../core/content/loader';
 import type { GameState } from '../../core/state/schema';
 import type { ActionResult } from '../../core/battle/types';

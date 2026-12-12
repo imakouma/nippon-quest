@@ -3,7 +3,7 @@ import type { QuestionRenderer } from '../../contracts';
 import { t } from '../../../ui/i18n';
 import { RubyLabel } from '../../../ui/RubyLabel';
 import { fitSplitQuestionText } from './fitSplitQuestionText';
-import { prepareQuestionImages, questionImagePaths } from './questionImages';
+import { prepareQuestionImages, questionImagePaths } from '../../questionImages';
 
 const DESIGN_WIDTH = 960;
 const DESIGN_HEIGHT = 540;
