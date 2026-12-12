@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const storage = vi.hoisted(() => new Map<string, unknown>());
 const controls = vi.hoisted(() => ({
-  getGate: null as Promise<void> | null,
+  backupGetGate: null as Promise<void> | null,
   getFailureKey: null as string | null,
-  gatedGets: 0,
+  getKeys: [] as string[],
   removeGate: null as Promise<void> | null,
   removeCalls: 0,
   setFailureKey: null as string | null,
@@ -14,12 +14,10 @@ vi.mock('localforage', () => ({
   default: {
     createInstance: () => ({
       getItem: async (key: string) => {
+        controls.getKeys.push(key);
         if (controls.getFailureKey === key || controls.getFailureKey === '*') throw new Error('read failed');
         const value = storage.get(key) ?? null;
-        if (controls.getGate && controls.gatedGets < 2) {
-          controls.gatedGets += 1;
-          await controls.getGate;
-        }
+        if (key === 'backup:2') await controls.backupGetGate;
         return structuredClone(value);
       },
       setItem: async (key: string, value: unknown) => {
@@ -39,6 +37,12 @@ vi.mock('localforage', () => ({
 import { createNewGame } from '../../src/core/state/newGame';
 import { load, remove, save, summaries } from '../../src/core/state/save';
 import type { GameState } from '../../src/core/state/schema';
+import { beginBattleResume } from '../../src/core/state/battleResume';
+import { createBattle } from '../../src/core/battle/engine';
+import { makeMonster } from '../../src/core/battle/factory';
+import { partyFromGameState } from '../../src/core/battle/setup';
+import { createRng } from '../../src/core/rng';
+import { content } from './helpers';
 
 const fresh = (gold: number) => {
   const state = createNewGame({ name: 'ハル', grade: 3 });
@@ -48,15 +52,74 @@ const fresh = (gold: number) => {
 
 beforeEach(() => {
   storage.clear();
-  controls.getGate = null;
+  controls.backupGetGate = null;
   controls.getFailureKey = null;
-  controls.gatedGets = 0;
+  controls.getKeys.length = 0;
   controls.removeGate = null;
   controls.removeCalls = 0;
   controls.setFailureKey = null;
 });
 
 describe('セーブ永続化', () => {
+  it('進行中のbattle snapshotとledgerを保存・読み込みでround-tripする', async () => {
+    const c = await content();
+    const state = fresh(10);
+    state.seed = 'persistence-seed';
+    const enemy = c.monsters.get('aomori-nebutan')!;
+    const battleState = createBattle(
+      {
+        ally: partyFromGameState(state, c),
+        enemy: makeMonster(enemy, 2, 'enemy'),
+        seed: 'battle-seed',
+      },
+      {
+        settings: c.settings,
+        elements: c.elements,
+        skills: c.skills,
+        items: c.items,
+        monsters: c.monsters,
+      },
+    );
+    const questionRng = createRng('question-seed');
+    const started = beginBattleResume(state, {
+      launch: {
+        enemyId: enemy.id,
+        level: 2,
+        zone: 'field',
+        encounterId: 'temporary',
+        encounterSource: { type: 'random' },
+      },
+      battleState,
+      questionSeed: 'question-seed',
+      questionRngState: questionRng.state(),
+      perfectBySubject: {},
+    });
+
+    await save(1, started.state);
+
+    expect((await load(1))?.battle).toEqual(started.state.battle);
+  });
+
+  it('向きと opt-in object を保存・読み込みで round-trip する', async () => {
+    const state = fresh(10);
+    state.progress.fieldSnapshot = {
+      facing: 'right',
+      objects: {
+        'aomori-field:test-object': {
+          map: 'aomori-field',
+          tileX: 0,
+          tileY: 0,
+          facing: 'left',
+          visible: false,
+        },
+      },
+    };
+
+    await save(1, state);
+
+    expect((await load(1))?.progress.fieldSnapshot).toEqual(state.progress.fieldSnapshot);
+  });
+
   it('並行保存を呼び出し順に直列化し、直前の正常状態をバックアップする', async () => {
     await save(1, fresh(10));
     await Promise.all([save(1, fresh(20)), save(1, fresh(30))]);
@@ -71,6 +134,18 @@ describe('セーブ永続化', () => {
     state.player.gold = 999;
     await pending;
     expect((storage.get('save:1') as GameState).player.gold).toBe(40);
+  });
+
+  it('正常な主データの読み込みと一覧表示ではバックアップを参照しない', async () => {
+    await save(2, fresh(10));
+    await save(2, fresh(20));
+    controls.getKeys.length = 0;
+
+    await expect(load(2)).resolves.toMatchObject({ player: { gold: 20 } });
+    expect(controls.getKeys).toEqual(['save:2']);
+    controls.getKeys.length = 0;
+    expect((await summaries()).find((slot) => slot.slot === 2)).toMatchObject({ exists: true });
+    expect(controls.getKeys.filter((key) => key.endsWith(':2'))).toEqual(['save:2']);
   });
 
   it('主データ破損時はバックアップを読み込み、主データも自己修復する', async () => {
@@ -123,12 +198,12 @@ describe('セーブ永続化', () => {
     await save(2, fresh(20));
     storage.set('save:2', { broken: true });
     let release = () => {};
-    controls.getGate = new Promise<void>((resolve) => {
+    controls.backupGetGate = new Promise<void>((resolve) => {
       release = () => resolve();
     });
 
     const loading = load(2);
-    await vi.waitFor(() => expect(controls.gatedGets).toBe(2));
+    await vi.waitFor(() => expect(controls.getKeys.at(-1)).toBe('backup:2'));
     const saving = save(2, fresh(30));
     release();
     await Promise.all([loading, saving]);

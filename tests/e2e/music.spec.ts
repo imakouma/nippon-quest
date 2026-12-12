@@ -34,8 +34,8 @@ async function expectTrack(page: Page, id: string): Promise<void> {
     .toBeGreaterThanOrEqual(3);
 }
 
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
+test.beforeEach(async ({ context }) => {
+  await context.addInitScript(() => {
     window.__musicAudio = [];
     window.Audio = new Proxy(window.Audio, {
       construct(target, args: [string?]) {
@@ -45,6 +45,108 @@ test.beforeEach(async ({ page }) => {
       },
     });
   });
+});
+
+test('バックグラウンドでセーブとBGMの一時停止を行い、復帰時に再開する', async ({ page }, info) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.clock.install();
+  await page.goto('/');
+  await expect(page.locator('.nq-title-menu')).toBeVisible({ timeout: 30_000 });
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.evaluate(() => window.__nq.events.emit('title:start', { name: 'ハル', grade: 1 }, 2));
+  await expectTrack(page, 'field');
+  await page.evaluate(() => {
+    const registry = window.__nq.registry;
+    const state = registry.get('game');
+    registry.set('game', { ...state, settings: { ...state.settings, bgmVolume: 0.25 } });
+  });
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => window.__musicAudio.find((audio) => audio.src.endsWith('/field-theme.mp3'))!.volume,
+      ),
+    )
+    .toBeCloseTo(0.25);
+  const cutscene = page.getByRole('dialog', { name: 'ものがたりの シーン' });
+  await expect(cutscene.locator('[aria-live="polite"]')).toBeVisible();
+  const sceneIndex = await cutscene.getAttribute('data-scene-index');
+  const position = await page.evaluate(() => {
+    // set を通さず、その場で変わった状態も選択中のスロットへ保存することを確認する。
+    window.__nq.registry.get('game').player.name = 'ナツ';
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
+    document.dispatchEvent(new Event('visibilitychange'));
+    return window.__musicAudio.find((audio) => audio.src.endsWith('/field-theme.mp3'))!.currentTime;
+  });
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise((resolve, reject) => {
+            const open = indexedDB.open('nihonquest');
+            open.onerror = () => reject(open.error);
+            open.onsuccess = () => {
+              const db = open.result;
+              const tx = db.transaction('saves', 'readonly');
+              const read = tx.objectStore('saves').get('save:2');
+              read.onsuccess = () => resolve(read.result?.player.name);
+              read.onerror = () => reject(read.error);
+              tx.oncomplete = () => db.close();
+            };
+          }),
+      ),
+    )
+    .toBe('ナツ');
+  await page.clock.fastForward(5_300);
+  await expect(cutscene).toHaveAttribute('data-scene-index', sceneIndex!);
+  expect(
+    await page.evaluate(() => ({
+      paused: window.__nq.isPaused,
+      silent: window.__musicAudio.every((audio) => audio.paused),
+      position: window.__musicAudio.find((audio) => audio.src.endsWith('/field-theme.mp3'))!.currentTime,
+    })),
+  ).toEqual({ paused: true, silent: true, position });
+
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expectTrack(page, 'field');
+  expect(await page.evaluate(() => window.__nq.isPaused)).toBe(false);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => window.__musicAudio.find((audio) => audio.src.endsWith('/field-theme.mp3'))!.currentTime,
+      ),
+    )
+    .toBeGreaterThan(position);
+  await page.screenshot({ path: info.outputPath('field-resumed.png') });
+});
+
+test('フォーカスを失うか別のゲームタブを操作するとBGMを止める', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.nq-title-menu')).toBeVisible();
+  await page.mouse.click(5, 5);
+  await expectTrack(page, 'title');
+  const expectPaused = () =>
+    expect.poll(() => page.evaluate(() => window.__musicAudio.every((audio) => audio.paused))).toBe(true);
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await expectPaused();
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expectTrack(page, 'title');
+
+  const otherTab = await page.context().newPage();
+  await otherTab.goto('/');
+  await expect(otherTab.locator('.nq-title-menu')).toBeVisible();
+  await otherTab.mouse.click(5, 5);
+  await expectTrack(otherTab, 'title');
+  await expectPaused();
+  await page.bringToFront();
+  await page.mouse.click(5, 5);
+  await expectTrack(page, 'title');
+  await expect
+    .poll(() => otherTab.evaluate(() => window.__musicAudio.every((audio) => audio.paused)))
+    .toBe(true);
 });
 
 for (const interrupt of [false, true]) {
@@ -128,6 +230,7 @@ test('タイトル・各マップ・通常戦・ボス戦・勝敗で音源を�
   await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
   await page.locator('.nq-box').click();
   await expectTrack(page, 'battle');
+  await expect(page.locator('[data-cmd="skill"]')).toBeVisible({ timeout: 20_000 });
   await page.evaluate(() => {
     const audio = window.__musicAudio.find((a) => a.src.endsWith('/battle-theme.mp3'))!;
     audio.currentTime = audio.duration - 0.15;
@@ -140,21 +243,28 @@ test('タイトル・各マップ・通常戦・ボス戦・勝敗で音源を�
   await page.screenshot({ path: info.outputPath('battle-music.png') });
 
   // ローカル専用のゲーム診断窓口で結果を固定し、描画・音源・復帰を実ブラウザで検査する。
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     const battle = window.__nq.scene.getScene('Battle') as Phaser.Scene & {
       state: { outcome: string };
+      checkpoint(phase: { kind: 'awaiting-result' }): Promise<void>;
       finish(): Promise<void>;
     };
     battle.state.outcome = 'victory';
+    await battle.checkpoint({ kind: 'awaiting-result' });
     void battle.finish();
   });
   await expectTrack(page, 'victory');
   await expect(page.locator('.nq-result')).toBeVisible({ timeout: 15_000 });
-  await page.evaluate(() => {
-    const audio = window.__musicAudio.find((a) => a.src.endsWith('/victory-theme.mp3'))!;
-    audio.currentTime = audio.duration - 0.15;
-  });
-  await expect.poll(() => page.evaluate(() => window.__musicAudio.every((a) => a.paused))).toBe(true);
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const audio = window.__musicAudio.find((a) => a.src.endsWith('/victory-theme.mp3'));
+          return Boolean(audio?.ended && window.__musicAudio.every((a) => a.paused));
+        }),
+      { timeout: 15_000 },
+    )
+    .toBe(true);
   await page.locator('.nq-result button').first().click();
   await expectTrack(page, 'field');
 
@@ -163,7 +273,11 @@ test('タイトル・各マップ・通常戦・ボス戦・勝敗で音源を�
     const state = game.registry.get('game');
     game.registry.set('game', {
       ...state,
-      progress: { ...state.progress, counters: { ...state.progress.counters, 'story.prologue': 1 } },
+      progress: {
+        ...state.progress,
+        areaSigns: ['aomori'],
+        counters: { ...state.progress.counters, 'story.prologue': 1 },
+      },
     });
   });
   for (const [map, track] of [
@@ -190,17 +304,20 @@ test('タイトル・各マップ・通常戦・ボス戦・勝敗で音源を�
     game.registry.set('game', { ...state, settings: { ...state.settings, bgmVolume: 0.3 } });
     window.__musicAudio.find((a) => a.src.endsWith('/field-theme.mp3'))!.currentTime = 19;
     const field = game.scene.getScene('Overworld') as Phaser.Scene & { startBattle(data: unknown): void };
-    field.startBattle({ enemyId: 'aomori-ringoron', level: 1, isBoss: true });
+    field.startBattle({ enemyId: 'aomori-ringoron', level: 1, zone: 'field', isBoss: true });
   });
   await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 20_000 });
   await page.locator('.nq-box').click();
   await expectTrack(page, 'boss');
-  await page.evaluate(() => {
+  await expect(page.locator('[data-cmd="skill"]')).toBeVisible({ timeout: 20_000 });
+  await page.evaluate(async () => {
     const battle = window.__nq.scene.getScene('Battle') as Phaser.Scene & {
       state: { outcome: string };
+      checkpoint(phase: { kind: 'awaiting-result' }): Promise<void>;
       finish(): Promise<void>;
     };
     battle.state.outcome = 'defeat';
+    await battle.checkpoint({ kind: 'awaiting-result' });
     void battle.finish();
   });
   await expectTrack(page, 'defeat');

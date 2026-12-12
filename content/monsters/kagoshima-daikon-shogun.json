@@ -5,6 +5,7 @@
   "area": "kagoshima",
   "motifId": "sakurajima-daikon",
   "element": "mori",
+  "subjectAffinity": "seikatsu",
   "weakness": "hino",
   "baseStats": {
     "hp": 46.2,

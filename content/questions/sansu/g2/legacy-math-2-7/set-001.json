@@ -1,0 +1,506 @@
+[
+  {
+    "id": "legacy.sansu.g2.math-2-7.0a42bf41f7f9",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-7",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_7",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "100 を７つ、1 を８つ あつめた数[かず]は、いくらになりますか。",
+      "answers": [
+        "708"
+      ],
+      "promptImage": "questions/sansu/g2/visuals/place-0a42bf41f7f9.svg",
+      "promptImageAlt": "1000のまとまりが0こ、100のまとまりが7こ、10のまとまりが0こ、1のまとまりが8こ。"
+    },
+    "explanation": "百[ひゃく]のくらいが 7、一[いち]のくらいが 8 になるので、708 だ。十[じゅう]のくらいがないので、0 をわすれないように しよう。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-7.0f8a1cdc85ad",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-7",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_7",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "□に あてはまる かずは、いくつでしょう。",
+      "answers": [
+        "530"
+      ],
+      "template": "{{INPUT}}　 540　 550　 560　 570"
+    },
+    "explanation": "10 ずつ数[かず]は、ふえている。540 の１つ前[まえ]なので、530 になるね。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-7.170655594288",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-7",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_7",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "３つの数[かず]で、いちばん 小[ちい]さい数[かず]をえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "712"
+        },
+        {
+          "id": "c2",
+          "text": "716"
+        },
+        {
+          "id": "c3",
+          "text": "709"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true
+    },
+    "explanation": "数[かず]の大小[だいしょう]をくらべるときは、大[おお]きなくらいの数[かず]から、じゅんばんに 見[み]ていこう。百[ひゃく]のくらいは同[おな]じなので、十[じゅう]のくらいがいちばん小[ちい]さい 709 がいちばん小[ちい]さいね。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-7.18cd86c03416",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-7",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_7",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "120"
+      ],
+      "template": "90+30 = {{INPUT}}"
+    },
+    "explanation": "90 は、10 が９こ。30 は、10 が３こ。合[あ]わせると、9+3=12 こになる。10 が12こあるので、120になる。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-7.1d1022d5b576",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-7",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_7",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "かん字[じ]で かかれた数[かず]を、数字[すうじ]で かきましょう。 「五百九十」",
+      "answers": [
+        "590"
+      ]
+    },
+    "explanation": "百[ひゃく]のくらいが 5、十[じゅう]のくらいが 9 になるので、590 だ。一[いち]のくらいがないので、0 をわすれないように しよう。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-7.2232f5e728cd",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-7",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_7",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "□に あてはまる かずは、いくつでしょう。",
+      "answers": [
+        "600"
+      ],
+      "template": "500　{{INPUT}}　700　800　900　1000"
+    },
+    "explanation": "100 ずつ数[かず]は、ふえている。500 の次[つぎ]は、600 になるね。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-7.4099854758d8",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-7",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_7",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "３つの数[かず]で、いちばん 小[ちい]さい数[かず]をえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "549"
+        },
+        {
+          "id": "c2",
+          "text": "579"
+        },
+        {
+          "id": "c3",
+          "text": "519"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true
+    },
+    "explanation": "数[かず]の大小[だいしょう]をくらべるときは、大[おお]きなくらいの数[かず]から、じゅんばんに 見[み]ていこう。百[ひゃく]のくらいは同[おな]じなので、十[じゅう]のくらいがいちばん小[ちい]さい 519 がいちばん小[ちい]さいね。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-7.5192c06c7aa2",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-7",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_7",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "500"
+      ],
+      "template": "300+200 = {{INPUT}}"
+    },
+    "explanation": "300 は、100 が３こ。200 は、100 が２こ。合[あ]わせると、3+2=5 こになる。100 が5こあるので、500になる。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-7.5661660d5e04",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-7",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_7",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "かん字[じ]で かかれた数[かず]を、数字[すうじ]で かきましょう。 「三百四十三」",
+      "answers": [
+        "343"
+      ]
+    },
+    "explanation": "百[ひゃく]のくらいが 3、十[じゅう]のくらいが 4、一[いち]のくらいが 3 になるので、343 だ。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-7.623932c5a163",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-7",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_7",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "200"
+      ],
+      "template": "1000-800 = {{INPUT}}"
+    },
+    "explanation": "1000 は、100 が１０こ。800 は、100 が８こ。ひき算[ざん]をすると、10-8=2 こになる。100 が2こあるので、200になる。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-7.6345fd84c6ff",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-7",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_7",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "100 を３つ、10 を６つ、1 を５つ あつめた数[かず]は、いくらになりますか。",
+      "answers": [
+        "365"
+      ],
+      "promptImage": "questions/sansu/g2/visuals/place-6345fd84c6ff.svg",
+      "promptImageAlt": "1000のまとまりが0こ、100のまとまりが3こ、10のまとまりが6こ、1のまとまりが5こ。"
+    },
+    "explanation": "百[ひゃく]のくらいが 3、十[じゅう]のくらいが 6、一[いち]のくらいが 5 になるので、365 だ。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-7.69ced304e8d4",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-7",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_7",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "800"
+      ],
+      "template": "600+200 = {{INPUT}}"
+    },
+    "explanation": "600 は、100 が６こ。200 は、100 が２こ。合[あ]わせると、6+2=8 こになる。100 が8こあるので、800になる。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-7.70ccf8f934e1",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-7",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_7",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "100 を９つ、10 を１つ、1 を4つ あつめた数[かず]は、いくらになりますか。",
+      "answers": [
+        "914"
+      ],
+      "promptImage": "questions/sansu/g2/visuals/place-70ccf8f934e1.svg",
+      "promptImageAlt": "1000のまとまりが0こ、100のまとまりが9こ、10のまとまりが1こ、1のまとまりが4こ。"
+    },
+    "explanation": "百[ひゃく]のくらいが 9、十[じゅう]のくらいが 1、一[いち]のくらいが 4 になるので、914 だ。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-7.74cb5cfc5972",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-7",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_7",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "３つの数[かず]で、いちばん 大[おお]きい数[かず]をえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "123"
+        },
+        {
+          "id": "c2",
+          "text": "213"
+        },
+        {
+          "id": "c3",
+          "text": "231"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true
+    },
+    "explanation": "数[かず]の大小[だいしょう]をくらべるときは、大[おお]きなくらいの数[かず]から、じゅんばんに 見[み]ていこう。百[ひゃく]のくらいは 2 のものが２つある。十[じゅう]のくらいが大[おお]きい 231 がいちばん大[おお]きいね。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-7.9917b16a7989",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-7",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_7",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "３つの数[かず]で、いちばん 大[おお]きい数[かず]をえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "132"
+        },
+        {
+          "id": "c2",
+          "text": "124"
+        },
+        {
+          "id": "c3",
+          "text": "143"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true
+    },
+    "explanation": "数[かず]の大小[だいしょう]をくらべるときは、大[おお]きなくらいの数[かず]から、じゅんばんに 見[み]ていこう。百[ひゃく]のくらいは同[おな]じなので、十[じゅう]のくらいがいちばん大[おお]きい 143 がいちばん大[おお]きいね。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-7.b99641312245",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-7",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_7",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "160"
+      ],
+      "template": "90+70 = {{INPUT}}"
+    },
+    "explanation": "90 は、10 が９こ。70 は、10 が７こ。合[あ]わせると、9+7=16 こになる。10 が16こあるので、160になる。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-7.cbc9bc5adca7",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-7",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_7",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "□に あてはまる かずは、いくつでしょう。",
+      "answers": [
+        "770"
+      ],
+      "template": "768 　 769　  {{INPUT}}　  771　  772"
+    },
+    "explanation": "1 ずつ数[かず]は、ふえている。769 の次[つぎ]なので、770 になるね。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-7.db96b17f19ab",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-7",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_7",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "□に あてはまる かずは、いくつでしょう。",
+      "answers": [
+        "1000"
+      ],
+      "template": "996　997　998　999　{{INPUT}}"
+    },
+    "explanation": "1 ずつ数[かず]は、ふえている。999 の次[つぎ]なので、1000 になるね。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-7.f9613c4c2cc3",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-7",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_7",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "かん字[じ]で かかれた数[かず]を、数字[すうじ]で かきましょう。 「六百二」",
+      "answers": [
+        "602"
+      ]
+    },
+    "explanation": "百[ひゃく]のくらいが 6、一[いち]のくらいが 2 になるので、602 だ。十[じゅう]のくらいがないので、0 をわすれないように しよう。"
+  },
+  {
+    "id": "sansu.g2.curriculum.compare-symbol",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-7",
+    "tags": [
+      "source:original",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "□に 入[はい]る 記号[きごう]は どれですか。 305 □ 350",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "＜"
+        },
+        {
+          "id": "c2",
+          "text": "＞"
+        },
+        {
+          "id": "c3",
+          "text": "＝"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g2/curriculum/compare-symbol.svg",
+      "promptSpeech": "305と350の 大[おお]きさを くらべます。305は100が3こ、1が5こ。350は100が3こ、10が5こです。"
+    },
+    "explanation": "百[ひゃく]の 位[くらい]は 同[おな]じ3です。十[じゅう]の 位[くらい]は 0が5より 小[ちい]さいので、305＜350です。記号[きごう]の 開[ひら]いた ほうが 大[おお]きい 数[かず]に 向[む]きます。"
+  },
+  {
+    "id": "sansu.g2.balance.regroup-hundreds",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-7",
+    "tags": [
+      "source:original",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "100を3こ、10を12こ あつめました。全部[ぜんぶ]で いくつですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "420"
+        },
+        {
+          "id": "c2",
+          "text": "312"
+        },
+        {
+          "id": "c3",
+          "text": "3120"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "10が10こで100になります。10が12こは、100が1こと10が2こです。もとの100が3こと 合[あ]わせると、100が4こ、10が2こで420です。"
+  }
+]

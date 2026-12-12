@@ -4,125 +4,52 @@
  *  - 大きな地図：県のフィールドの全体（入口・★ 看板・中ボスは「？」）と、「いったことの ある ばしょ」
  *    （町・ダンジョン・島・見つけた名所）。えらんでワープできる
  * ロジックは持たない（何を描くか・どこへ行けるかは Overworld が計算して渡す）。
- * 操作：↑↓ えらぶ / Z・Enter ワープ / X・Esc・M とじる。地図のしるしをタップしても選べる。
+ * 操作：↑↓ えらぶ / Z・Enter けってい / X・Esc・M とじる。地図のしるしをタップしても選べる。
  */
-import { useEffect, useRef, useState } from 'preact/hooks';
-import { NQ } from '../../rendering/palette';
-import { LOCKED_REGION_TILE } from '../../shared/regionVisibility';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
 import { playSfx } from '../sfx';
 import { useModalFocus } from '../useModalFocus';
-import { areaMapTerrainColor } from './areaMapTerrain';
-import type { RegionMiniView } from './RegionMiniMap';
+import { terrainDetailScale } from './areaMapTerrain';
+import { useTerrain, journalRegionLabels, useJournalLabelLayout } from './journalMapTerrain';
+import { MarkIcon, areaMarkAccessibleLabel } from './areaMapMarkers';
+export { areaMarkAccessibleLabel } from './areaMapMarkers';
+import type { AreaMapView, PlaceOption } from './areaMapTypes';
+export type { AreaMark, AreaMarkKind, AreaMapView, PlaceOption } from './areaMapTypes';
+import type { AdventureGoal } from '../../shared/adventureJournal';
+import { AdventureJournal } from './AdventureJournal';
 import { drawRegionContext } from './regionContext';
 import './field.css';
-
-export type AreaMarkKind =
-  | 'town'
-  | 'dungeon'
-  | 'ship'
-  | 'boss'
-  | 'warp'
-  | 'sign-off'
-  | 'sign-todo'
-  | 'sign-done'
-  /** 特産品の宝箱（あけたら うすく） */
-  | 'box'
-  | 'box-open';
-
-export interface AreaMark {
-  x: number;
-  y: number;
-  kind: AreaMarkKind;
-}
-
-export interface AreaMapView {
-  /** マップのキー（地形の絵をかき直すかどうかの目じるし） */
-  key: string;
-  width: number;
-  height: number;
-  /** background レイヤーのタイル番号（scripts/scaffold-maps.ts の TILE） */
-  tiles: readonly number[];
-  marks: AreaMark[];
-  /** 主人公のマス（町・ダンジョンの中にいるときは、その入口） */
-  hero: [number, number] | null;
-  /** 周辺県を暗いシルエットで描き、現在県の位置関係を示す地方地図。 */
-  region: RegionMiniView | null;
-}
-
-export interface PlaceOption {
-  id: string;
-  /** 場所の名前（RubyText） */
-  name: string;
-  icon: string;
-  /** 地図の上の位置（この地図に無い場所は null） */
-  at: [number, number] | null;
-}
 
 /** 大きな地図の枠の内側（.nq-wmap-view と同じ 400px） */
 /** 県マップは見出しと操作バーを含めて540pxの画面内に収める。 */
 const AREA_VIEW = 344;
 
 /**
- * 地形を 1 マス = 1 ドットでかく（CSS で整数倍に広げる）。
- * 海（3）は かかない（枠の青が見える。県の外の陸は海の色なので、下に かさねた地方の地図のとなりの県が見える）
+ * 等倍では1マス1ドット、拡大時はフィールド本編のタイル原画で細かく描き直す。
+ * 海（3）はかかない。県外の陸も mapModels が詳細レイヤーから外すため、
+ * 下にかさねた地方地図の暗い隣県シルエットが見える。
  */
-function drawTerrain(canvas: HTMLCanvasElement, map: AreaMapView): void {
-  canvas.width = map.width;
-  canvas.height = map.height;
-  const ctx = canvas.getContext('2d')!;
-  for (let y = 0; y < map.height; y++)
-    for (let x = 0; x < map.width; x++) {
-      const tile = map.tiles[y * map.width + x] ?? 0;
-      if (tile === 3) continue;
-      ctx.fillStyle =
-        tile === LOCKED_REGION_TILE && (x * 5 + y * 3) % 7 === 0 ? NQ.night : areaMapTerrainColor(tile);
-      ctx.fillRect(x, y, 1, 1);
-    }
-}
-
 const cellCenter = (x: number, y: number, cell: number) => ({
   left: x * cell + cell / 2,
   top: y * cell + cell / 2,
 });
 
-function useTerrain(map: AreaMapView) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    if (ref.current) drawTerrain(ref.current, map);
-  }, [map.key]);
-  return ref;
-}
-
-function MarkIcon({ kind }: { kind: AreaMarkKind }) {
-  if (kind === 'sign-off') return <PixelIcon name="star-off" scale={2} />;
-  if (kind === 'sign-todo')
-    return (
-      <span class="nq-amap-todo">
-        <PixelIcon name="star" scale={2} />
-      </span>
-    );
-  if (kind === 'sign-done') return <PixelIcon name="star" scale={2} />;
-  if (kind === 'box') return <PixelIcon name="chest" scale={2} />;
-  if (kind === 'box-open')
-    return (
-      <span style={{ opacity: 0.45 }}>
-        <PixelIcon name="chest" scale={2} />
-      </span>
-    );
-  // 中ボスは「？」（だれがいるかは行ってみるまでわからない）
-  if (kind === 'boss') return <span class="nq-amap-boss">？</span>;
-  return <PixelIcon name={kind} scale={2} />;
-}
-
 export interface AreaMapOverlayProps {
   map: AreaMapView;
   /** 地図の名前（RubyText） */
   title: string;
+  /** フィールド本編と同じ主人公の正面絵（24×32）。拡大しても汎用アイコンに見えないようにする。 */
+  heroArt: string;
   places: PlaceOption[];
+  goals?: AdventureGoal[];
+  selectedGoalId?: string | null;
+  initialGoalId?: string | null;
+  initialMode?: 'places' | 'goals';
+  onSelectGoal?: (id: string) => void;
   onGo: (id: string) => void;
   /** にほんちず（ほかの県へ）を ひらく。左上の地図から えらべるように */
   worldLabel: string;
@@ -134,7 +61,13 @@ export interface AreaMapOverlayProps {
 export function AreaMapOverlay({
   map,
   title,
+  heroArt,
   places,
+  goals = [],
+  selectedGoalId = null,
+  initialGoalId = null,
+  initialMode,
+  onSelectGoal,
   onGo,
   worldLabel,
   onWorldMap,
@@ -143,10 +76,19 @@ export function AreaMapOverlay({
   const cell = Math.max(2, Math.floor(Math.min(AREA_VIEW / map.width, AREA_VIEW / map.height)));
   const mapWidth = map.width * cell;
   const mapHeight = map.height * cell;
-  const ref = useTerrain(map);
   const [sel, setSel] = useState(0);
+  const [mode, setMode] = useState<'places' | 'goals'>(initialMode ?? (selectedGoalId ? 'goals' : 'places'));
+  const [goalId, setGoalId] = useState<string | null>(initialGoalId ?? selectedGoalId);
+  const [showCompleted, setShowCompleted] = useState(false);
+  const [trackedId, setTrackedId] = useState<string | null>(selectedGoalId);
+  const visibleGoals = goals.filter((entry) => entry.completed === showCompleted);
+  const goal = goals.find((entry) => entry.id === goalId);
   const [zoom, setZoom] = useState(1);
+  const detailScale = terrainDetailScale(zoom);
+  const ref = useTerrain(map, detailScale, mode === 'goals');
   const [pan, setPan] = useState({ x: 0, y: 0 });
+  const regionLabels = useMemo(() => (mode === 'goals' ? journalRegionLabels(map) : []), [map, mode]);
+  const mapCanvasRef = useJournalLabelLayout(mode === 'goals', regionLabels, cell, mapWidth, mapHeight);
   const place = places[sel];
   const dialogRef = useRef<HTMLDivElement>(null);
   useModalFocus(dialogRef, '.nq-amap-list .nq-focus');
@@ -176,14 +118,10 @@ export function AreaMapOverlay({
     const level = Math.max(1, Math.min(3, next));
     if (level === current.zoom) return;
     const ratio = level / current.zoom;
-    const focused = {
-      x: x - AREA_VIEW / 2,
-      y: y - AREA_VIEW / 2,
-    };
     const nextPan = clampPan(
       {
-        x: focused.x - (focused.x - current.pan.x) * ratio,
-        y: focused.y - (focused.y - current.pan.y) * ratio,
+        x: x - (x - current.pan.x) * ratio,
+        y: y - (y - current.pan.y) * ratio,
       },
       level,
     );
@@ -221,25 +159,57 @@ export function AreaMapOverlay({
   }, [sel]);
 
   const pick = (k: number) => {
-    if (k === sel || !places[k]) return;
+    if (k === live.current.sel || !places[k]) return;
+    live.current.sel = k;
     playSfx('move');
     setSel(k);
   };
   const go = () => {
-    if (!place) return;
+    const destination = places[live.current.sel];
+    if (!destination) return;
     playSfx('select');
-    onGo(place.id);
+    onGo(destination.id);
   };
 
-  const live = useRef({ pick, go, onClose, sel, n: places.length });
-  live.current = { pick, go, onClose, sel, n: places.length };
+  const live = useRef({ pick, go, onClose, sel, renderedSel: sel, n: places.length, mode });
+  live.current = { pick, go, onClose, sel, renderedSel: sel, n: places.length, mode };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const inControl =
         e.target instanceof HTMLElement &&
         e.target.closest('button, input, select, textarea, [contenteditable="true"]');
-      if (inControl && (e.key === 'Enter' || e.key === ' ')) return;
       const L = live.current;
+      const confirmZ = e.key === 'z' || e.key === 'Z';
+      const nativeConfirm = e.key === 'Enter' || e.key === ' ';
+      if (
+        (confirmZ || nativeConfirm) &&
+        L.sel !== L.renderedSel &&
+        inControl &&
+        dialogRef.current?.contains(inControl) &&
+        inControl.closest('.nq-amap-list')
+      ) {
+        e.preventDefault();
+        if (!e.repeat) L.go();
+        return;
+      }
+      if (inControl && nativeConfirm) return;
+      if (confirmZ && e.repeat) return;
+      if (confirmZ && inControl && dialogRef.current?.contains(inControl)) {
+        if (inControl instanceof HTMLButtonElement) {
+          inControl.click();
+          e.preventDefault();
+        }
+        return;
+      }
+      if (
+        L.mode === 'goals' &&
+        e.key !== 'Escape' &&
+        e.key !== 'x' &&
+        e.key !== 'X' &&
+        e.key !== 'm' &&
+        e.key !== 'M'
+      )
+        return;
       switch (e.key) {
         case 'ArrowUp':
           if (L.n) L.pick((L.sel - 1 + L.n) % L.n);
@@ -256,9 +226,11 @@ export function AreaMapOverlay({
         case 'Escape':
         case 'x':
         case 'X':
+          L.onClose();
+          break;
         case 'm':
         case 'M':
-          L.onClose();
+          if (!e.repeat) L.onClose();
           break;
         default:
           return;
@@ -275,10 +247,28 @@ export function AreaMapOverlay({
       drag.current.moved = false;
       return;
     }
-    const el = e.currentTarget as HTMLElement;
+    const el = (e.currentTarget as HTMLElement).querySelector<HTMLElement>('.nq-wmap-canvas');
+    if (!el) return;
     const box = el.getBoundingClientRect();
     const x = ((e.clientX - box.left) * el.offsetWidth) / box.width / cell;
     const y = ((e.clientY - box.top) * el.offsetHeight) / box.height / cell;
+    if (mode === 'goals') {
+      let nearest: AdventureGoal | undefined;
+      let distance = 4 ** 2;
+      for (const entry of visibleGoals) {
+        if (!entry.at) continue;
+        const d = (entry.at[0] + 0.5 - x) ** 2 + (entry.at[1] + 0.5 - y) ** 2;
+        if (d < distance) {
+          nearest = entry;
+          distance = d;
+        }
+      }
+      if (nearest) {
+        setGoalId(nearest.id);
+        playSfx('select');
+      }
+      return;
+    }
     let best = -1;
     let bd = 2.5 ** 2;
     places.forEach((p, k) => {
@@ -292,24 +282,27 @@ export function AreaMapOverlay({
     if (best >= 0) pick(best);
   };
 
+  const startPinch = () => {
+    const current = gesture.current;
+    const [a, b] = current.pointers.values();
+    if (!a || !b) return;
+    current.distance = Math.hypot(a.x - b.x, a.y - b.y);
+    current.zoom = view.current.zoom;
+    current.centerX = (a.x + b.x) / 2;
+    current.centerY = (a.y + b.y) / 2;
+    current.panX = view.current.pan.x;
+    current.panY = view.current.pan.y;
+    drag.current.moved = true;
+  };
+
   const onMapPointerDown = (e: PointerEvent) => {
     if (e.button !== 0) return;
     const el = e.currentTarget as HTMLElement;
     el.setPointerCapture(e.pointerId);
     const points = gesture.current.pointers;
     points.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (points.size === 2) {
-      const [a, b] = [...points.values()];
-      if (!a || !b) return;
-      gesture.current.distance = Math.hypot(a.x - b.x, a.y - b.y);
-      gesture.current.zoom = view.current.zoom;
-      gesture.current.centerX = (a.x + b.x) / 2;
-      gesture.current.centerY = (a.y + b.y) / 2;
-      gesture.current.panX = view.current.pan.x;
-      gesture.current.panY = view.current.pan.y;
-      drag.current.moved = true;
-      return;
-    }
+    if (points.size === 2) startPinch();
+    if (points.size > 1) return;
     drag.current = {
       pointerId: e.pointerId,
       x: e.clientX,
@@ -324,7 +317,7 @@ export function AreaMapOverlay({
     if (!points.has(e.pointerId)) return;
     points.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (points.size >= 2) {
-      const [a, b] = [...points.values()];
+      const [a, b] = points.values();
       if (!a || !b || gesture.current.distance <= 0) return;
       const el = e.currentTarget as HTMLElement;
       const box = el.getBoundingClientRect();
@@ -336,10 +329,14 @@ export function AreaMapOverlay({
         1,
         Math.min(3, gesture.current.zoom * (Math.hypot(a.x - b.x, a.y - b.y) / gesture.current.distance)),
       );
+      const start = gesture.current;
+      const ratio = level / start.zoom;
+      const anchorX = (start.centerX - box.left - box.width / 2) * scaleX;
+      const anchorY = (start.centerY - box.top - box.height / 2) * scaleY;
       const nextPan = clampPan(
         {
-          x: gesture.current.panX + (centerX - gesture.current.centerX) * scaleX,
-          y: gesture.current.panY + (centerY - gesture.current.centerY) * scaleY,
+          x: start.panX + (centerX - start.centerX) * scaleX + (start.panX - anchorX) * (ratio - 1),
+          y: start.panY + (centerY - start.centerY) * scaleY + (start.panY - anchorY) * (ratio - 1),
         },
         level,
       );
@@ -362,7 +359,11 @@ export function AreaMapOverlay({
   };
   const onMapPointerUp = (e: PointerEvent) => {
     const points = gesture.current.pointers;
-    points.delete(e.pointerId);
+    if (!points.delete(e.pointerId)) return;
+    if (points.size >= 2) {
+      startPinch();
+      return;
+    }
     if (points.size === 1) {
       const [pointerId, point] = [...points.entries()][0] ?? [];
       if (pointerId !== undefined && point) {
@@ -389,7 +390,11 @@ export function AreaMapOverlay({
     const isMouseWheel = !isPinch && Math.abs(e.deltaX) < 1 && Math.abs(e.deltaY) >= 50;
     if (isPinch || isMouseWheel) {
       const amount = isPinch ? -e.deltaY * 0.005 : e.deltaY < 0 ? 0.5 : -0.5;
-      zoomAt(view.current.zoom + amount, (e.clientX - box.left) * scaleX, (e.clientY - box.top) * scaleY);
+      zoomAt(
+        view.current.zoom + amount,
+        (e.clientX - box.left - box.width / 2) * scaleX,
+        (e.clientY - box.top - box.height / 2) * scaleY,
+      );
       return;
     }
     const nextPan = clampPan({
@@ -410,14 +415,13 @@ export function AreaMapOverlay({
       aria-label={displayText(title)}
       onClick={onClose}
     >
-      <div class="nq-win nq-wmap-box" onClick={(e) => e.stopPropagation()}>
+      <div
+        class={`nq-win nq-wmap-box nq-area-layout ${mode === 'goals' ? 'nq-journal-layout' : ''}`}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div class="nq-wmap-left">
           <div class="nq-wmap-region">
             <RubyLabel text={title} class="nq-wmap-rname" />
-            <button type="button" class="nq-opt nq-amap-world" onClick={onWorldMap}>
-              <PixelIcon name="map" scale={2} />
-              {worldLabel}
-            </button>
           </div>
           <div
             class={`nq-wmap-view nq-amap-view ${zoom > 1 ? 'nq-amap-pannable' : ''}`}
@@ -426,46 +430,136 @@ export function AreaMapOverlay({
             onPointerUp={onMapPointerUp}
             onPointerCancel={onMapPointerUp}
             onWheel={onMapWheel}
+            onClick={onMapClick}
           >
             <div
               class="nq-wmap-canvas"
+              ref={mapCanvasRef}
               style={{
                 width: mapWidth,
                 height: mapHeight,
                 transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+                '--nq-amap-marker-scale': 1 / zoom,
               }}
-              onClick={onMapClick}
             >
               {regionBox && <canvas ref={regionRef} class="nq-amap-region-context" style={regionBox} />}
-              <canvas ref={ref} />
-              {map.marks.map((m, i) => (
-                <span key={i} class="nq-amap-pin" style={cellCenter(m.x, m.y, cell)}>
-                  <MarkIcon kind={m.kind} />
-                </span>
-              ))}
-              {place?.at && <span class="nq-amap-sel" style={cellCenter(place.at[0], place.at[1], cell)} />}
+              <canvas ref={ref} class="nq-amap-terrain" data-detail-scale={detailScale} />
+              {mode === 'places' &&
+                map.marks.map((m, i) => (
+                  <span
+                    key={i}
+                    class="nq-amap-pin"
+                    style={cellCenter(m.x, m.y, cell)}
+                    role="img"
+                    aria-label={areaMarkAccessibleLabel(m)}
+                    title={areaMarkAccessibleLabel(m)}
+                    data-kind={m.kind}
+                    data-state={m.open === undefined ? undefined : m.open ? 'open' : 'closed'}
+                  >
+                    <MarkIcon kind={m.kind} open={m.open} />
+                  </span>
+                ))}
+              {mode === 'places' && place?.at && (
+                <span class="nq-amap-sel" style={cellCenter(place.at[0], place.at[1], cell)} />
+              )}
+              {mode === 'goals' &&
+                regionLabels.map((entry) => (
+                  <span
+                    class="nq-journal-region-label"
+                    key={entry.name}
+                    style={cellCenter(entry.x, entry.y, cell)}
+                  >
+                    <RubyLabel text={entry.name} />
+                  </span>
+                ))}
+              {mode === 'goals' &&
+                visibleGoals.map(
+                  (entry) =>
+                    entry.at && (
+                      <span
+                        key={entry.id}
+                        class={`nq-journal-map-dot ${entry.id === goalId ? 'is-selected' : ''}`}
+                        role="img"
+                        aria-label={displayText(entry.title)}
+                        style={cellCenter(entry.at[0], entry.at[1], cell)}
+                      />
+                    ),
+                )}
               {map.hero && (
-                <span class="nq-wmap-pin nq-wmap-hero" style={cellCenter(map.hero[0], map.hero[1], cell)}>
-                  <PixelIcon name="hero" scale={2} />
+                <span
+                  class={`nq-wmap-pin nq-wmap-hero${mode === 'goals' ? ' nq-journal-map-here' : ''}`}
+                  style={cellCenter(map.hero[0], map.hero[1], cell)}
+                  role="img"
+                  aria-label={t('field.journalCurrentLocation')}
+                >
+                  <img class="nq-wmap-hero-art" src={heroArt} alt="" aria-hidden="true" />
                 </span>
               )}
             </div>
           </div>
           {zoom > 1 && <span class="nq-amap-pan-hint">{t('field.areaMapPanHint')}</span>}
+          {mode === 'places' && (
+            <button type="button" class="nq-opt nq-amap-world" onClick={onWorldMap}>
+              <PixelIcon name="map" scale={2} />
+              {worldLabel}
+            </button>
+          )}
         </div>
 
         <div class="nq-wmap-right">
           <div class="nq-wmap-head">
             <span class="nq-wmap-title">
               <PixelIcon name="warp" scale={3} />
-              {t('field.places')}
+              {mode === 'places' ? t('field.places') : t('field.journalTitle')}
             </span>
             <button type="button" class="nq-back" onClick={onClose}>
               × {t('ui.close')}
             </button>
           </div>
+          <div class="nq-amap-tabs" role="group" aria-label={t('field.journalSections')}>
+            <button
+              type="button"
+              class="nq-opt"
+              aria-pressed={mode === 'places'}
+              onClick={() => setMode('places')}
+            >
+              {t('field.journalPlacesTab')}
+            </button>
+            <button
+              type="button"
+              class="nq-opt"
+              aria-pressed={mode === 'goals'}
+              onClick={() => setMode('goals')}
+            >
+              {t('field.journalGoalsTab')}
+            </button>
+          </div>
           <div class="nq-wmap-info">
-            {places.length ? (
+            {mode === 'goals' ? (
+              <>
+                <label class="nq-journal-filter">
+                  <span>{t('field.journalGoalsTab')}</span>
+                  <select
+                    value={showCompleted ? 'done' : 'active'}
+                    onChange={(e) => {
+                      setShowCompleted(e.currentTarget.value === 'done');
+                      setGoalId(null);
+                    }}
+                  >
+                    <option value="active">{t('field.journalActive')}</option>
+                    <option value="done">{t('field.journalCompleted')}</option>
+                  </select>
+                </label>
+                <AdventureJournal
+                  goals={visibleGoals}
+                  selected={goalId}
+                  onSelect={(id) => {
+                    setGoalId(id);
+                    playSfx('select');
+                  }}
+                />
+              </>
+            ) : places.length ? (
               <ul class="nq-amap-list">
                 {places.map((p, k) => (
                   <li key={p.id}>
@@ -473,7 +567,9 @@ export function AreaMapOverlay({
                       type="button"
                       class={`nq-opt ${k === sel ? 'nq-focus' : ''}`}
                       aria-pressed={k === sel}
-                      onPointerEnter={() => pick(k)}
+                      onPointerEnter={(event) => {
+                        if (event.pointerType === 'mouse') pick(k);
+                      }}
                       onClick={() => (k === sel ? go() : pick(k))}
                     >
                       <span class="nq-amap-cur">{k === sel && <span class="nq-heart">♥</span>}</span>
@@ -493,7 +589,37 @@ export function AreaMapOverlay({
             )}
           </div>
           <div class="nq-wmap-foot">
-            {place ? (
+            {mode === 'goals' ? (
+              <div class="nq-journal-detail" role="status">
+                {goal ? (
+                  <>
+                    {!goal.completed && (
+                      <button
+                        type="button"
+                        class="nq-journal-track"
+                        aria-pressed={trackedId === goal.id}
+                        onClick={() => {
+                          setTrackedId(goal.id);
+                          onSelectGoal?.(goal.id);
+                          playSfx('select');
+                        }}
+                      >
+                        {t(trackedId === goal.id ? 'field.journalTracking' : 'field.journalTrack')}
+                      </button>
+                    )}
+                    <strong>
+                      <RubyLabel text={goal.title} />
+                    </strong>
+                    <p>
+                      <RubyLabel text={goal.detail} />
+                    </p>
+                    <small>{t(goal.at ? 'field.journalMarked' : 'field.journalNoLocation')}</small>
+                  </>
+                ) : (
+                  <span>{t('field.journalPick')}</span>
+                )}
+              </div>
+            ) : place ? (
               <button type="button" class="nq-opt nq-wmap-go" onClick={go}>
                 <PixelIcon name="warp" scale={3} />
                 <RubyLabel text={t('field.placeGo')} />
@@ -504,7 +630,7 @@ export function AreaMapOverlay({
                 <RubyLabel text={t('field.placeGoUnavailable')} />
               </span>
             )}
-            <span class="nq-wmap-keys">{t('field.areaMapKeys')}</span>
+            {mode === 'places' && <span class="nq-wmap-keys">{t('field.areaMapKeys')}</span>}
           </div>
         </div>
       </div>

@@ -1,0 +1,211 @@
+[
+  {
+    "id": "kokugo.g6.kanji-onyomi.0181",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.legacy-jpn-6-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "翌じつに れんらくする",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "よく"
+      ]
+    },
+    "explanation": "「翌じつに れんらくする」の「翌」は「よく」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g6.kanji-onyomi.0182",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.legacy-jpn-6-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "こころの こん乱を しずめる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "らん"
+      ]
+    },
+    "explanation": "「こころの こん乱を しずめる」の「乱」は「らん」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g6.kanji-onyomi.0183",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.legacy-jpn-6-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "にわとりが さん卵する",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "らん"
+      ]
+    },
+    "explanation": "「にわとりが さん卵する」の「卵」は「らん」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g6.kanji-onyomi.0184",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.legacy-jpn-6-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "てん覧かいへ いく",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "らん"
+      ]
+    },
+    "explanation": "「てん覧かいへ いく」の「覧」は「らん」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g6.kanji-onyomi.0185",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.legacy-jpn-6-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ひょう裏を たしかめる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "り"
+      ]
+    },
+    "explanation": "「ひょう裏を たしかめる」の「裏」は「り」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g6.kanji-onyomi.0186",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.legacy-jpn-6-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ほう律を まもる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "りつ"
+      ]
+    },
+    "explanation": "「ほう律を まもる」の「律」は「りつ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g6.kanji-onyomi.0187",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.legacy-jpn-6-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "臨じの バスが でる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "りん"
+      ]
+    },
+    "explanation": "「臨じの バスが でる」の「臨」は「りん」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g6.kanji-onyomi.0188",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.legacy-jpn-6-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ほんを 朗どくする",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "ろう"
+      ]
+    },
+    "explanation": "「ほんを 朗どくする」の「朗」は「ろう」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g6.kanji-onyomi.0189",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.legacy-jpn-6-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ぎ論を かさねる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "ろん"
+      ]
+    },
+    "explanation": "「ぎ論を かさねる」の「論」は「ろん」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g6.kanji-onyomi.0190",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.legacy-jpn-6-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "遺ごんを かきのこす",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "ゆい"
+      ]
+    },
+    "explanation": "「遺ごんを かきのこす」の「遺」は「ゆい」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g6.kanji-onyomi.0191",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.legacy-jpn-6-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "そせんを 供ようする",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "く"
+      ]
+    },
+    "explanation": "「そせんを 供ようする」の「供」は「く」と 読[よ]みます。"
+  }
+]

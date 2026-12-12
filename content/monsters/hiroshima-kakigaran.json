@@ -4,8 +4,9 @@
   "name": "カキガラン",
   "area": "hiroshima",
   "motifId": "hiroshima-kaki",
-  "element": "mizu",
-  "weakness": "mori",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 32.4,
     "mp": 6.6,

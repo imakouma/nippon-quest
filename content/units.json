@@ -13,11 +13,7 @@
     },
     "curriculumCodes": ["8250213121100000", "8250213121200000", "8250213121300000"],
     "sourceIds": ["mext-82v12"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-10",
-      "reviewer": "Codex（一次資料照合）"
-    }
+    "review": { "status": "source-checked", "reviewedAt": "2026-10-10", "reviewer": "Codex（一次資料照合）" }
   },
   {
     "id": "sansu.g1.hikizan",
@@ -33,11 +29,7 @@
     },
     "curriculumCodes": ["8250213121100000", "8250213121200000", "8250213121300000"],
     "sourceIds": ["mext-82v12"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-10",
-      "reviewer": "Codex（一次資料照合）"
-    }
+    "review": { "status": "source-checked", "reviewedAt": "2026-10-10", "reviewer": "Codex（一次資料照合）" }
   },
   {
     "id": "sansu.g1.kazu-100",
@@ -54,11 +46,7 @@
     },
     "curriculumCodes": ["8250213111100000", "8250213111200000", "8250213111300000", "8250213111500000"],
     "sourceIds": ["mext-82v12"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-10",
-      "reviewer": "Codex（一次資料照合）"
-    }
+    "review": { "status": "source-checked", "reviewedAt": "2026-10-10", "reviewer": "Codex（一次資料照合）" }
   },
   {
     "id": "sansu.g1.kazu-20",
@@ -180,11 +168,7 @@
     },
     "curriculumCodes": ["8250213211100000", "8250213211200000", "8250213211300000", "8250213212100000"],
     "sourceIds": ["mext-82v12"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-10",
-      "reviewer": "Codex（一次資料照合）"
-    }
+    "review": { "status": "source-checked", "reviewedAt": "2026-10-10", "reviewer": "Codex（一次資料照合）" }
   },
   {
     "id": "sansu.g1.kurabekata",
@@ -201,11 +185,7 @@
     },
     "curriculumCodes": ["8250213311100000", "8250213311200000", "8250213312100000"],
     "sourceIds": ["mext-82v12"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-10",
-      "reviewer": "Codex（一次資料照合）"
-    }
+    "review": { "status": "source-checked", "reviewedAt": "2026-10-10", "reviewer": "Codex（一次資料照合）" }
   },
   {
     "id": "sansu.g1.data",
@@ -222,11 +202,7 @@
     },
     "curriculumCodes": ["8250213411100000", "8250213412100000"],
     "sourceIds": ["mext-82v12"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-10",
-      "reviewer": "Codex（一次資料照合）"
-    }
+    "review": { "status": "source-checked", "reviewedAt": "2026-10-10", "reviewer": "Codex（一次資料照合）" }
   },
   {
     "id": "sansu.g2.kuku",
@@ -236,11 +212,7 @@
     "courseKind": "required-subject",
     "curriculumCodes": ["8250223131100000", "8250223131200000", "8250223131300000", "8250223132100000"],
     "sourceIds": ["mext-82v12"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-12",
-      "reviewer": "Codex（一次資料照合）"
-    }
+    "review": { "status": "source-checked", "reviewedAt": "2026-10-12", "reviewer": "Codex（一次資料照合）" }
   },
   {
     "id": "sansu.g2.tables-graphs",
@@ -257,11 +229,7 @@
     },
     "curriculumCodes": ["8250223411100000", "8250223412100000"],
     "sourceIds": ["mext-82v12", "tokyo-shoseki-r6-sansu-g2", "kyoiku-shuppan-r6-sansu-g2"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-12",
-      "reviewer": "Codex（一次資料照合）"
-    }
+    "review": { "status": "source-checked", "reviewedAt": "2026-10-12", "reviewer": "Codex（一次資料照合）" }
   },
   {
     "id": "sansu.g2.column-add-subtract",
@@ -278,11 +246,7 @@
     },
     "curriculumCodes": ["8250223121100000", "8250223121400000", "8250223122100000"],
     "sourceIds": ["mext-82v12", "tokyo-shoseki-r6-sansu-g2", "kyoiku-shuppan-r6-sansu-g2"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-12",
-      "reviewer": "Codex（一次資料照合）"
-    }
+    "review": { "status": "source-checked", "reviewedAt": "2026-10-12", "reviewer": "Codex（一次資料照合）" }
   },
   {
     "id": "sansu.g2.nagasa",
@@ -299,11 +263,7 @@
     },
     "curriculumCodes": ["8250223311100000", "8250223311200000", "8250223312100000"],
     "sourceIds": ["mext-82v12", "tokyo-shoseki-r6-sansu-g2", "kyoiku-shuppan-r6-sansu-g2"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-12",
-      "reviewer": "Codex（一次資料照合）"
-    }
+    "review": { "status": "source-checked", "reviewedAt": "2026-10-12", "reviewer": "Codex（一次資料照合）" }
   },
   {
     "id": "sansu.g2.numbers-to-1000",
@@ -326,11 +286,7 @@
       "8250223112100000"
     ],
     "sourceIds": ["mext-82v12", "tokyo-shoseki-r6-sansu-g2", "kyoiku-shuppan-r6-sansu-g2"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-12",
-      "reviewer": "Codex（一次資料照合）"
-    }
+    "review": { "status": "source-checked", "reviewedAt": "2026-10-12", "reviewer": "Codex（一次資料照合）" }
   },
   {
     "id": "sansu.g2.kasa",
@@ -347,11 +303,7 @@
     },
     "curriculumCodes": ["8250223311100000", "8250223311200000", "8250223312100000"],
     "sourceIds": ["mext-82v12", "tokyo-shoseki-r6-sansu-g2", "kyoiku-shuppan-r6-sansu-g2"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-12",
-      "reviewer": "Codex（一次資料照合）"
-    }
+    "review": { "status": "source-checked", "reviewedAt": "2026-10-12", "reviewer": "Codex（一次資料照合）" }
   },
   {
     "id": "sansu.g2.jikan",
@@ -368,11 +320,13 @@
     },
     "curriculumCodes": ["8250223321100000", "8250223322100000"],
     "sourceIds": ["mext-82v12", "tokyo-shoseki-r6-sansu-g2", "kyoiku-shuppan-r6-sansu-g2"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-12",
-      "reviewer": "Codex（一次資料照合）"
-    }
+    "review": { "status": "source-checked", "reviewedAt": "2026-10-12", "reviewer": "Codex（一次資料照合）" }
+  },
+  {
+    "id": "sansu.g3.soroban",
+    "name": "そろばん",
+    "subject": "sansu",
+    "grade": 3
   },
   {
     "id": "sansu.g3.warizan",
@@ -400,31 +354,7 @@
     },
     "curriculumCodes": ["82102A3113000000"],
     "sourceIds": ["mext-82v12"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-10",
-      "reviewer": "Codex（一次資料照合）"
-    }
-  },
-  {
-    "id": "kokugo.g1.katakana",
-    "name": "カタカナ",
-    "subject": "kokugo",
-    "grade": 1,
-    "courseKind": "required-subject",
-    "placement": {
-      "terms": [1, 2],
-      "status": "reference",
-      "sourceIds": ["tokyo-shoseki-r6-kokugo-g1", "kyoiku-shuppan-r6-kokugo-g1"],
-      "note": "平仮名[ひらがな]の学習[がくしゅう]後[ご]から段階的[だんかいてき]に扱[あつか]う。"
-    },
-    "curriculumCodes": ["82102A3113000000"],
-    "sourceIds": ["mext-82v12", "tokyo-shoseki-r6-kokugo-g1", "kyoiku-shuppan-r6-kokugo-g1"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-10",
-      "reviewer": "Codex（一次資料照合。教員レビュー未実施）"
-    }
+    "review": { "status": "source-checked", "reviewedAt": "2026-10-10", "reviewer": "Codex（一次資料照合）" }
   },
   {
     "id": "kokugo.g1.kanji",
@@ -440,11 +370,7 @@
     },
     "curriculumCodes": ["82102A3114000000"],
     "sourceIds": ["mext-82v12"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-10",
-      "reviewer": "Codex（一次資料照合）"
-    }
+    "review": { "status": "source-checked", "reviewedAt": "2026-10-10", "reviewer": "Codex（一次資料照合）" }
   },
   {
     "id": "kokugo.g1.joshi",
@@ -460,11 +386,7 @@
     },
     "curriculumCodes": ["82102A3113000000"],
     "sourceIds": ["mext-82v12"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-10",
-      "reviewer": "Codex（一次資料照合）"
-    }
+    "review": { "status": "source-checked", "reviewedAt": "2026-10-10", "reviewer": "Codex（一次資料照合）" }
   },
   {
     "id": "kokugo.g1.bun-no-kimari",
@@ -480,11 +402,7 @@
     },
     "curriculumCodes": ["82102A3113000000", "82102A3116000000"],
     "sourceIds": ["mext-82v12"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-10",
-      "reviewer": "Codex（一次資料照合）"
-    }
+    "review": { "status": "source-checked", "reviewedAt": "2026-10-10", "reviewer": "Codex（一次資料照合）" }
   },
   {
     "id": "kokugo.g1.kotoba-asobi",
@@ -500,11 +418,7 @@
     },
     "curriculumCodes": ["82102A3112000000", "82102A3132000000"],
     "sourceIds": ["mext-82v12"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-10",
-      "reviewer": "Codex（一次資料照合）"
-    }
+    "review": { "status": "source-checked", "reviewedAt": "2026-10-10", "reviewer": "Codex（一次資料照合）" }
   },
   {
     "id": "kokugo.g2.reading-sequence",
@@ -566,66 +480,6 @@
     "review": {
       "status": "source-checked",
       "reviewedAt": "2026-10-12",
-      "reviewer": "Codex（一次資料照合。教員レビュー未実施）"
-    }
-  },
-  {
-    "id": "kokugo.g1.dokkai",
-    "name": "みじかい文[ぶん]を読[よ]む",
-    "subject": "kokugo",
-    "grade": 1,
-    "courseKind": "required-subject",
-    "placement": {
-      "terms": [1, 2, 3],
-      "status": "reference",
-      "sourceIds": ["tokyo-shoseki-r6-kokugo-g1", "kyoiku-shuppan-r6-kokugo-g1"],
-      "note": "短[みじか]い文章[ぶんしょう]から年間[ねんかん]を通[とお]して段階的[だんかいてき]に扱[あつか]う。"
-    },
-    "curriculumCodes": ["82102A3231100000", "82102A3231200000"],
-    "sourceIds": ["mext-82v12", "tokyo-shoseki-r6-kokugo-g1", "kyoiku-shuppan-r6-kokugo-g1"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-10",
-      "reviewer": "Codex（一次資料照合。教員レビュー未実施）"
-    }
-  },
-  {
-    "id": "kokugo.g1.hanasu-kiku",
-    "name": "話[はな]す・聞[き]く",
-    "subject": "kokugo",
-    "grade": 1,
-    "courseKind": "required-subject",
-    "placement": {
-      "terms": [1, 2, 3],
-      "status": "reference",
-      "sourceIds": ["tokyo-shoseki-r6-kokugo-g1", "kyoiku-shuppan-r6-kokugo-g1"],
-      "note": "学校[がっこう]生活[せいかつ]の対話[たいわ]活動[かつどう]で年間[ねんかん]を通[とお]して扱[あつか]う。"
-    },
-    "curriculumCodes": ["82102A3211100000", "82102A3211400000", "82102A3211500000"],
-    "sourceIds": ["mext-82v12", "tokyo-shoseki-r6-kokugo-g1", "kyoiku-shuppan-r6-kokugo-g1"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-10",
-      "reviewer": "Codex（一次資料照合。教員レビュー未実施）"
-    }
-  },
-  {
-    "id": "kokugo.g1.tsutaeru",
-    "name": "じゅんじょよく伝[つた]える",
-    "subject": "kokugo",
-    "grade": 1,
-    "courseKind": "required-subject",
-    "placement": {
-      "terms": [1, 2, 3],
-      "status": "reference",
-      "sourceIds": ["tokyo-shoseki-r6-kokugo-g1", "kyoiku-shuppan-r6-kokugo-g1"],
-      "note": "話[はな]すこと・書[か]くことの活動[かつどう]で年間[ねんかん]を通[とお]して扱[あつか]う。"
-    },
-    "curriculumCodes": ["82102A3211200000", "82102A3221200000", "82102A3221400000"],
-    "sourceIds": ["mext-82v12", "tokyo-shoseki-r6-kokugo-g1", "kyoiku-shuppan-r6-kokugo-g1"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-10",
       "reviewer": "Codex（一次資料照合。教員レビュー未実施）"
     }
   },
@@ -706,11 +560,7 @@
     },
     "curriculumCodes": ["82702A3220000000"],
     "sourceIds": ["mext-82v12"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-10",
-      "reviewer": "Codex（一次資料照合）"
-    }
+    "review": { "status": "source-checked", "reviewedAt": "2026-10-10", "reviewer": "Codex（一次資料照合）" }
   },
   {
     "id": "seikatsu.g2.spring",
@@ -858,44 +708,6 @@
     }
   },
   {
-    "id": "eigo.g1.alphabet",
-    "name": "あいさつと きもちの おと",
-    "subject": "eigo",
-    "grade": 1,
-    "courseKind": "supplementary",
-    "placement": {
-      "terms": ["variable"],
-      "status": "unverified",
-      "sourceIds": ["project-supplementary-policy"],
-      "note": "正式[せいしき]な必修[ひっしゅう]進捗[しんちょく]に含[ふく]めない補助[ほじょ]教材[きょうざい]。英字[えいじ]を読[よ]ませず、音[おと]と絵[え]で親[した]しむ。"
-    },
-    "sourceIds": ["project-supplementary-policy", "mext-82v12"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-12",
-      "reviewer": "Codex（1年生[ねんせい]の必修[ひっしゅう]範囲外[はんいがい]であることを一次資料照合。教員[きょういん]レビュー未実施[みじっし]）"
-    }
-  },
-  {
-    "id": "eigo.g2.alphabet-order",
-    "name": "アルファベットの じゅんばん",
-    "subject": "eigo",
-    "grade": 2,
-    "courseKind": "supplementary",
-    "placement": {
-      "terms": ["variable"],
-      "status": "unverified",
-      "sourceIds": ["project-supplementary-policy"],
-      "note": "正式[せいしき]な必修[ひっしゅう]進捗[しんちょく]に含[ふく]めない補助[ほじょ]教材[きょうざい]。"
-    },
-    "sourceIds": ["project-supplementary-policy", "mext-82v12"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-12",
-      "reviewer": "Codex（2年生[ねんせい]の必修[ひっしゅう]範囲外[はんいがい]であることを一次資料照合。教員[きょういん]レビュー未実施[みじっし]）"
-    }
-  },
-  {
     "id": "eigo.g3.alphabet-small",
     "name": "アルファベット（こもじ）",
     "subject": "eigo",
@@ -913,44 +725,6 @@
       "status": "source-checked",
       "reviewedAt": "2026-10-12",
       "reviewer": "Codex（一次資料照合。教員レビュー未実施）"
-    }
-  },
-  {
-    "id": "eigo.g1.fruits",
-    "name": "くだものの おと",
-    "subject": "eigo",
-    "grade": 1,
-    "courseKind": "supplementary",
-    "placement": {
-      "terms": ["variable"],
-      "status": "unverified",
-      "sourceIds": ["project-supplementary-policy"],
-      "note": "正式[せいしき]な必修[ひっしゅう]進捗[しんちょく]に含[ふく]めない補助[ほじょ]教材[きょうざい]。英単語[えいたんご]を読[よ]ませず、音[おと]と絵[え]を結[むす]び付[つ]ける。"
-    },
-    "sourceIds": ["project-supplementary-policy", "mext-82v12"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-12",
-      "reviewer": "Codex（1年生[ねんせい]の必修[ひっしゅう]範囲外[はんいがい]であることを一次資料照合。教員[きょういん]レビュー未実施[みじっし]）"
-    }
-  },
-  {
-    "id": "eigo.g2.animals",
-    "name": "どうぶつ",
-    "subject": "eigo",
-    "grade": 2,
-    "courseKind": "supplementary",
-    "placement": {
-      "terms": ["variable"],
-      "status": "unverified",
-      "sourceIds": ["project-supplementary-policy"],
-      "note": "正式[せいしき]な必修[ひっしゅう]進捗[しんちょく]に含[ふく]めない補助[ほじょ]教材[きょうざい]。"
-    },
-    "sourceIds": ["project-supplementary-policy", "mext-82v12"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-12",
-      "reviewer": "Codex（2年生[ねんせい]の必修[ひっしゅう]範囲外[はんいがい]であることを一次資料照合。教員[きょういん]レビュー未実施[みじっし]）"
     }
   },
   {
@@ -2037,7 +1811,7 @@
   },
   {
     "id": "kokugo.g4.legacy-jpn-4-31",
-    "name": "物語[ものがたり]「りんごどろぼう」",
+    "name": "物語[ものがたり]の場面[ばめん]と気持[きも]ち",
     "subject": "kokugo",
     "grade": 4,
     "order": 36,
@@ -2059,7 +1833,7 @@
   },
   {
     "id": "kokugo.g4.legacy-jpn-4-32",
-    "name": "説明[せつめい]文[ぶん]「アブラコウモリ」",
+    "name": "説明文[せつめいぶん]の原因[げんいん]と結果[けっか]",
     "subject": "kokugo",
     "grade": 4,
     "order": 37,
@@ -3723,11 +3497,7 @@
     },
     "curriculumCodes": ["8250213321100000", "8250213322100000"],
     "sourceIds": ["mext-82v12"],
-    "review": {
-      "status": "source-checked",
-      "reviewedAt": "2026-10-10",
-      "reviewer": "Codex（一次資料照合）"
-    }
+    "review": { "status": "source-checked", "reviewedAt": "2026-10-10", "reviewer": "Codex（一次資料照合）" }
   },
   {
     "id": "sansu.g1.legacy-math-1-9",
@@ -5835,30 +5605,6 @@
     }
   },
   {
-    "id": "seikatsu.g1.hokkaido-shizen",
-    "name": "北海道[ほっかいどう]のしぜんときせつ",
-    "subject": "seikatsu",
-    "grade": 1
-  },
-  {
-    "id": "seikatsu.g2.hokkaido-kurashi",
-    "name": "北海道[ほっかいどう]のくらしと生[い]きもの",
-    "subject": "seikatsu",
-    "grade": 2
-  },
-  {
-    "id": "seikatsu.g1.kanto-shizen",
-    "name": "関東[かんとう]のしぜんとあそび",
-    "subject": "seikatsu",
-    "grade": 1
-  },
-  {
-    "id": "seikatsu.g2.kanto-machi",
-    "name": "関東[かんとう]のまちとくらし",
-    "subject": "seikatsu",
-    "grade": 2
-  },
-  {
     "id": "shakai.g3.legacy-cur-1403-01",
     "name": "身近[みぢか]な地域[ちいき]や市区[しく]町村[ちょうそん]の様子[ようす]",
     "subject": "shakai",
@@ -6547,6 +6293,86 @@
     }
   },
   {
+    "id": "kokugo.g1.katakana",
+    "name": "カタカナ",
+    "subject": "kokugo",
+    "grade": 1,
+    "courseKind": "required-subject",
+    "placement": {
+      "terms": [1, 2],
+      "status": "reference",
+      "sourceIds": ["tokyo-shoseki-r6-kokugo-g1", "kyoiku-shuppan-r6-kokugo-g1"],
+      "note": "平仮名[ひらがな]の学習[がくしゅう]後[ご]から段階的[だんかいてき]に扱[あつか]う。"
+    },
+    "curriculumCodes": ["82102A3113000000"],
+    "sourceIds": ["mext-82v12", "tokyo-shoseki-r6-kokugo-g1", "kyoiku-shuppan-r6-kokugo-g1"],
+    "review": {
+      "status": "source-checked",
+      "reviewedAt": "2026-10-10",
+      "reviewer": "Codex（一次資料照合。教員レビュー未実施）"
+    }
+  },
+  {
+    "id": "kokugo.g1.dokkai",
+    "name": "みじかい文[ぶん]を読[よ]む",
+    "subject": "kokugo",
+    "grade": 1,
+    "courseKind": "required-subject",
+    "placement": {
+      "terms": [1, 2, 3],
+      "status": "reference",
+      "sourceIds": ["tokyo-shoseki-r6-kokugo-g1", "kyoiku-shuppan-r6-kokugo-g1"],
+      "note": "短[みじか]い文章[ぶんしょう]から年間[ねんかん]を通[とお]して段階的[だんかいてき]に扱[あつか]う。"
+    },
+    "curriculumCodes": ["82102A3231100000", "82102A3231200000"],
+    "sourceIds": ["mext-82v12", "tokyo-shoseki-r6-kokugo-g1", "kyoiku-shuppan-r6-kokugo-g1"],
+    "review": {
+      "status": "source-checked",
+      "reviewedAt": "2026-10-10",
+      "reviewer": "Codex（一次資料照合。教員レビュー未実施）"
+    }
+  },
+  {
+    "id": "kokugo.g1.hanasu-kiku",
+    "name": "話[はな]す・聞[き]く",
+    "subject": "kokugo",
+    "grade": 1,
+    "courseKind": "required-subject",
+    "placement": {
+      "terms": [1, 2, 3],
+      "status": "reference",
+      "sourceIds": ["tokyo-shoseki-r6-kokugo-g1", "kyoiku-shuppan-r6-kokugo-g1"],
+      "note": "学校[がっこう]生活[せいかつ]の対話[たいわ]活動[かつどう]で年間[ねんかん]を通[とお]して扱[あつか]う。"
+    },
+    "curriculumCodes": ["82102A3211100000", "82102A3211400000", "82102A3211500000"],
+    "sourceIds": ["mext-82v12", "tokyo-shoseki-r6-kokugo-g1", "kyoiku-shuppan-r6-kokugo-g1"],
+    "review": {
+      "status": "source-checked",
+      "reviewedAt": "2026-10-10",
+      "reviewer": "Codex（一次資料照合。教員レビュー未実施）"
+    }
+  },
+  {
+    "id": "kokugo.g1.tsutaeru",
+    "name": "じゅんじょよく伝[つた]える",
+    "subject": "kokugo",
+    "grade": 1,
+    "courseKind": "required-subject",
+    "placement": {
+      "terms": [1, 2, 3],
+      "status": "reference",
+      "sourceIds": ["tokyo-shoseki-r6-kokugo-g1", "kyoiku-shuppan-r6-kokugo-g1"],
+      "note": "話[はな]すこと・書[か]くことの活動[かつどう]で年間[ねんかん]を通[とお]して扱[あつか]う。"
+    },
+    "curriculumCodes": ["82102A3211200000", "82102A3221200000", "82102A3221400000"],
+    "sourceIds": ["mext-82v12", "tokyo-shoseki-r6-kokugo-g1", "kyoiku-shuppan-r6-kokugo-g1"],
+    "review": {
+      "status": "source-checked",
+      "reviewedAt": "2026-10-10",
+      "reviewer": "Codex（一次資料照合。教員レビュー未実施）"
+    }
+  },
+  {
     "id": "kokugo.g5.legacy-jpn-5-kanji-1",
     "name": "5年生の漢字（読み）前半",
     "subject": "kokugo",
@@ -7101,6 +6927,48 @@
       "reviewedAt": "2026-10-12",
       "reviewer": "Codex（一次資料照合。教員レビュー未実施）"
     }
+  },
+  {
+    "id": "sansu.g1.random-calculation",
+    "name": "ランダム計算[けいさん]",
+    "subject": "sansu",
+    "grade": 1
+  },
+  {
+    "id": "sansu.g2.random-calculation",
+    "name": "ランダム計算[けいさん]",
+    "subject": "sansu",
+    "grade": 2
+  },
+  {
+    "id": "sansu.g3.random-calculation",
+    "name": "ランダム計算[けいさん]",
+    "subject": "sansu",
+    "grade": 3
+  },
+  {
+    "id": "seikatsu.g1.hokkaido-shizen",
+    "name": "北海道[ほっかいどう]のしぜんときせつ",
+    "subject": "seikatsu",
+    "grade": 1
+  },
+  {
+    "id": "seikatsu.g2.hokkaido-kurashi",
+    "name": "北海道[ほっかいどう]のくらしと生[い]きもの",
+    "subject": "seikatsu",
+    "grade": 2
+  },
+  {
+    "id": "seikatsu.g1.kanto-shizen",
+    "name": "関東[かんとう]のしぜんとあそび",
+    "subject": "seikatsu",
+    "grade": 1
+  },
+  {
+    "id": "seikatsu.g2.kanto-machi",
+    "name": "関東[かんとう]のまちとくらし",
+    "subject": "seikatsu",
+    "grade": 2
   },
   {
     "id": "eigo.g4.alphabet-weather",

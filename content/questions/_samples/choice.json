@@ -4,8 +4,8 @@
     "id": "sample.choice.0001",
     "type": "choice",
     "subject": "eigo",
-    "grade": 1,
-    "unit": "eigo.g1.fruits",
+    "grade": 3,
+    "unit": "eigo.g3.sea",
     "payload": {
       "prompt": "Which one is an apple?",
       "promptAudio": "audio/words/apple.mp3",
@@ -52,7 +52,10 @@
       "answer": "a",
       "shuffle": true
     },
-    "explanation": "海[うみ]。津軽海峡[つがるかいきょう]の「海[うみ]」。"
+    "explanation": "海[うみ]。津軽海峡[つがるかいきょう]の「海[うみ]」。",
+    "tags": [
+      "speech:disabled"
+    ]
   },
   {
     "id": "sample.choice.0003",

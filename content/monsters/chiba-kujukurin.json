@@ -4,8 +4,9 @@
   "name": "クジュクリン",
   "area": "chiba",
   "motifId": "kujukurihama",
-  "element": "mizu",
-  "weakness": "mori",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 22.8,
     "mp": 6,

@@ -33,6 +33,7 @@ const enemy = (isBoss: boolean): EnemyView => ({
   weaknessRevealed: false,
   isBoss,
   defMult: 1,
+  effects: [],
 });
 
 describe('EnemyWindow', () => {
@@ -52,5 +53,7 @@ describe('EnemyWindow', () => {
     render(h(EnemyWindow, { e: enemy(false) }), normalHost);
     expect(normalHost.textContent).toContain('155/155');
     expect(bossHost.textContent).toContain('ワスレモノ');
+    expect(bossHost.querySelector('.nq-boss-tag')).not.toBeNull();
+    expect(normalHost.querySelector('.nq-boss-tag')).toBeNull();
   });
 });

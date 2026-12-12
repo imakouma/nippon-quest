@@ -1,0 +1,608 @@
+[
+  {
+    "id": "legacy.sansu.g2.math-2-19.1ea0d324882c",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-19",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_19",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "にわに ちょうちょが 3ひき とんでいました。つぎの日[ひ]には、12ひきに なっていました。ちょうちょは、なんびき ふえたでしょう。 こたえを もとめる しきを えらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "12-3"
+        },
+        {
+          "id": "c2",
+          "text": "9+3"
+        },
+        {
+          "id": "c3",
+          "text": "12-9"
+        },
+        {
+          "id": "c4",
+          "text": "12+3"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/dbfe5fc8d4c5e9cd.png"
+    },
+    "explanation": "図[ず]の □ の ぶぶんが、もんだいで きかれているところなので、12-3 になる。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-19.21b3a867410a",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-19",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_19",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "120円 もっていました。30円 のガムをかったあと、50円の チョコを かいました。のこりは、何円[なんえん]になったでしょう。 こたえを もとめる しきを えらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "120-30-50"
+        },
+        {
+          "id": "c2",
+          "text": "120-30+50"
+        },
+        {
+          "id": "c3",
+          "text": "120+30-50"
+        },
+        {
+          "id": "c4",
+          "text": "120+30+50"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "ものを かったときには、お金[かね]はへるので、-30, -50 とひき算[ざん]をすればいい。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-19.23b8993c1b39",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-19",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_19",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "かなさんの すいとうは、500mL 入[はい]ります。ひかるくんの すいとうは、それより 100mL おおく入[はい]るそうです。ひかるくんの すいとうには、何[なん]mL 入[はい]りますか。",
+      "answers": [
+        "600"
+      ],
+      "template": "{{INPUT}}mL",
+      "suffix": "mL",
+      "promptImage": "questions/sansu/g2/visuals/bottle-comparison.svg",
+      "promptImageAlt": "かなさんが500mL。ひかるくんは100mLおおい。ひかるくんの量は はてな。"
+    },
+    "explanation": "「100mL おおく入[はい]る」といっているので、たし算[ざん]をすればいいね。 500+100=600"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-19.3807e869ad38",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-19",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_19",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "あきさんの がっこうには、150人[にん]の せいとがいます。となりの がっこうは、20人[にん] おおいそうです。となりのがっこうには、何人[なんにん]のせいとが いるでしょう。",
+      "answers": [
+        "170"
+      ],
+      "template": "{{INPUT}}人",
+      "suffix": "人",
+      "promptImage": "questions/sansu/g2/visuals/school-comparison.svg",
+      "promptImageAlt": "あきさんの学校が150にん。となりの学校は20にんおおい。となりの学校の量は はてな。"
+    },
+    "explanation": "「20人[にん] おおい」といっているので、たし算[ざん]をすればいいね。 150+20=170"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-19.3efcab6542a2",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-19",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_19",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "グミを 30こ もっていました。おとうとに 10こ、いもうとに 8こ あげました。グミは、いくつになったでしょう。",
+      "answers": [
+        "12"
+      ],
+      "template": "{{INPUT}}こ",
+      "suffix": "こ",
+      "promptImage": "questions/sansu/g2/visuals/give-gummies.svg",
+      "promptImageAlt": "グミ 30こから、10こ あげる、8こ あげる。さいごの量をもとめる図。"
+    },
+    "explanation": "「あげた」ので、ひき算[ざん]で かんがえればいい。 30-10-8=12"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-19.597c9e9feea8",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-19",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_19",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "チョコを 18こ もっていました。ともだちに 5こ あげたあと、おかあさんに 6こ もらいました。チョコは、いくつになったでしょう。 こたえを もとめる しきを えらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "18-5+6"
+        },
+        {
+          "id": "c2",
+          "text": "18+5+6"
+        },
+        {
+          "id": "c3",
+          "text": "18-5-6"
+        },
+        {
+          "id": "c4",
+          "text": "18+5-6"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「5こ あげた」ので -5、「6こ もらいました」なので、+6 になるね。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-19.5a00d142127a",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-19",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_19",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "おとといは、雪[ゆき]が15cm つもっていました。きのう、6cmとけて、今日[きょう]8cmつもりました。つもっている雪[ゆき]は、何[なん]cm になったでしょう。",
+      "answers": [
+        "17"
+      ],
+      "template": "{{INPUT}}cm",
+      "suffix": "cm",
+      "promptImage": "questions/sansu/g2/visuals/snow-changes.svg",
+      "promptImageAlt": "ゆき 15cmから、6cm とける、8cm つもる。さいごの量をもとめる図。"
+    },
+    "explanation": "「6cm とけた」ので -6、「8cm つもった」ので、+8 になるね。 15-6+8=17"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-19.5b5e4894a82d",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-19",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_19",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "チョコを 20こ もっていました。子[こ]どもたちに あげると、のこりが 6こになりました。チョコをいくつ あげたでしょう。",
+      "answers": [
+        "14"
+      ],
+      "template": "{{INPUT}}こ",
+      "suffix": "こ",
+      "promptImage": "questions/sansu/g2/visuals/chocolate-given.svg",
+      "promptImageAlt": "はじめは20こ。そのうち のこりが6こ。のこり以外の部分を はてなで示しています。"
+    },
+    "explanation": "20こ からあげた のこりが、6こになるので、引[ひ]き算[ざん]をすればいいね。 20-6=14"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-19.6082693fbe5e",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-19",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_19",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "200円[えん] もっていました。80円[えん] のチョコをかったあと、50円[えん]の おこづかいをもらいました。もっているのは、何円[なんえん]になったでしょう。",
+      "answers": [
+        "170"
+      ],
+      "template": "{{INPUT}}円",
+      "suffix": "円",
+      "promptImage": "questions/sansu/g2/visuals/money-changes.svg",
+      "promptImageAlt": "200えんから、80えん つかう、50えん もらう。さいごの量をもとめる図。"
+    },
+    "explanation": "「80円[えん] かった」ので -80、「50円[えん] もらいました」なので、+50 になるね。 200-80+50=170"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-19.7e411d3d2b14",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-19",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_19",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "お父[とう]さんの 身長[しんちょう]は、175cm です。たいきさんは、お父[とう]さんより、56cm せがひくいです。たいきさんの 身長[しんちょう]は、何[なん]cm でしょう。 こたえを もとめる しきを えらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "175-56"
+        },
+        {
+          "id": "c2",
+          "text": "175+56"
+        },
+        {
+          "id": "c3",
+          "text": "56-175"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「せがひくい」といっているので、ひき算[ざん]をすればいいね。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-19.8ba020917a6a",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-19",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_19",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "4人[にん]のりの くるまが、あります。このくるまが 3台[だい] あると、何人[なんにん]がくるまにのれますか。",
+      "answers": [
+        "12"
+      ],
+      "template": "{{INPUT}}人",
+      "suffix": "人",
+      "promptImage": "questions/sansu/g2/visuals/car-passengers.svg",
+      "promptImageAlt": "1だいに4にん のれる くるまが3だい。囲み1つが くるま1だいぶん。"
+    },
+    "explanation": "4人[にん]のりの くるまが、3台[だい]あるので、かけ算[ざん]をすればいい。 4×3=12"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-19.9cdeb26c6ef4",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-19",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_19",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "１年生[ねんせい]のとき、身長[しんちょう]は 100cmでした。２年生[ねんせい]では、110cmに なっていました。身長[しんちょう]は、何[なん]cm のびたでしょう。",
+      "answers": [
+        "10"
+      ],
+      "template": "{{INPUT}}cm",
+      "suffix": "cm",
+      "promptImage": "questions/sansu/g2/visuals/height-growth.svg",
+      "promptImageAlt": "2ねんせいが110cm、1ねんせいが100cm。ちがいをもとめます。"
+    },
+    "explanation": "100 から 110 にふえた分[ぶん]を もとめたいので、引[ひ]き算[ざん]をすればいいね。 110-100=10"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-19.a52da8f480a5",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-19",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_19",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "はやとさんの いもうとは、3さい です。はやとさんの としは、いもうとの 3ばい です。はやとさんは、何[なん]さいですか。",
+      "answers": [
+        "9"
+      ],
+      "template": "{{INPUT}}さい",
+      "suffix": "さい",
+      "promptImage": "questions/sansu/g2/visuals/age-three-times.svg",
+      "promptImageAlt": "いもうとの3さいを1つぶんとして、はやとさんは同じ大きさの3つぶん。"
+    },
+    "explanation": "「3ばい」は、「3つ分[ぶん]」ということなので、かけ算[ざん]をすればいい。 3×3=9"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-19.d1488ab9023c",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-19",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_19",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "お母[はは]さんの 身長[しんちょう]は、160cm です。まなさんは、お母[はは]さんより、53cm せがひくいです。まなさんの 身長[しんちょう]は、何[なん]cm でしょう。",
+      "answers": [
+        "107"
+      ],
+      "template": "{{INPUT}}cm",
+      "suffix": "cm",
+      "promptImage": "questions/sansu/g2/visuals/height-comparison.svg",
+      "promptImageAlt": "おかあさんが160cm。まなさんは53cmすくない。まなさんの量は はてな。"
+    },
+    "explanation": "「せがひくい」といっているので、ひき算[ざん]をすればいいね。 160-53=107"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-19.d44344cec574",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-19",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_19",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "あめを 25こ もっていました。子[こ]どもたちに あげると、のこりが 8こになりました。あめをいくつ あげたでしょう。 こたえを もとめる しきを えらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "25-8"
+        },
+        {
+          "id": "c2",
+          "text": "25+8"
+        },
+        {
+          "id": "c3",
+          "text": "25-17"
+        },
+        {
+          "id": "c4",
+          "text": "8+17"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/d1e2067803d8a8da.png"
+    },
+    "explanation": "図[ず]の □ の ぶぶんが、もんだいで きかれているところなので、25-8 になる。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-19.dad5e5ef231f",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-19",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_19",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "にわに ありが 16ひき いました。つぎの日[ひ]には、25ひきに なっていました。ありは、なんびき ふえたでしょう。",
+      "answers": [
+        "9"
+      ],
+      "template": "{{INPUT}}ひき",
+      "suffix": "ひき",
+      "promptImage": "questions/sansu/g2/visuals/ants-increase.svg",
+      "promptImageAlt": "つぎの ひが25ひき、はじめの ひが16ひき。ちがいをもとめます。"
+    },
+    "explanation": "16 から 25 にふえた分[ぶん]を もとめたいので、引[ひ]き算[ざん]をすればいいね。 25-16=9"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-19.dbee8038ebff",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-19",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_19",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "200円[えん]の ペンをかいました。ところが、となりの おみせでは、50円[えん] やすくうっていました。いくらで、うっていた でしょう。",
+      "answers": [
+        "150"
+      ],
+      "template": "{{INPUT}}円",
+      "suffix": "円",
+      "promptImage": "questions/sansu/g2/visuals/pen-price.svg",
+      "promptImageAlt": "かった おみせが200えん。となりの おみせは50えんすくない。となりの おみせの量は はてな。"
+    },
+    "explanation": "「やすくうっていました」といっているので、ひき算[ざん]をすればいいね。 200-50=150"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-19.f23f64530705",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-19",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_19",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "１ふくろ 8こ入[はい]りの あめが あります。5ふくろ かうと、あめは いくつになるでしょう。",
+      "answers": [
+        "40"
+      ],
+      "template": "{{INPUT}}こ",
+      "suffix": "こ",
+      "promptImage": "questions/sansu/g2/visuals/five-candy-bags.svg",
+      "promptImageAlt": "1ふくろに あめが8こ。それが5ふくろ。"
+    },
+    "explanation": "8こ入[はい]りの あめが、5ふくろあるので、かけ算[ざん]をすればいい。 8×5=40"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-19.fa1d177a5285",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-19",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_19",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "130円の ジュースをかいました。ところが、となりの おみせでは、20円 やすくうっていました。となりの おみせでは、いくらで うっていた でしょう。 こたえを もとめる しきを えらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "130-20"
+        },
+        {
+          "id": "c2",
+          "text": "130+20"
+        },
+        {
+          "id": "c3",
+          "text": "20-130"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「やすくうっていました」といっているので、ひき算[ざん]をすればいいね。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-19.fdb899f8ad22",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-19",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_19",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "150円[えん] もっていました。チョコとあめをかうと、のこりが 60円[えん] になりました。チョコとあめは、あわせていくらだったでしょう。",
+      "answers": [
+        "90"
+      ],
+      "template": "{{INPUT}}円",
+      "suffix": "円",
+      "promptImage": "questions/sansu/g2/visuals/money-spent.svg",
+      "promptImageAlt": "はじめは150えん。そのうち のこりが60えん。のこり以外の部分を はてなで示しています。"
+    },
+    "explanation": "150円[えん]から お金[かね]をつかったのこりが、60円[えん] になるので、引[ひ]き算[ざん]をすればいいね。 150-60=90"
+  },
+  {
+    "id": "sansu.g2.curriculum.inverse-add",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-19",
+    "tags": [
+      "source:original",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "ビー玉[だま]を 7こ もらうと、20こに なりました。はじめは 何[なん]こでしたか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "13こ"
+        },
+        {
+          "id": "c2",
+          "text": "27こ"
+        },
+        {
+          "id": "c3",
+          "text": "7こ"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g2/curriculum/inverse-add.svg",
+      "promptSpeech": "はじめの□こと、もらった7こを合わせると20こになるテープ図[ず]です。"
+    },
+    "explanation": "はじめの 数[かず]に 7こを たすと 20こです。20こから もらった 7こを ひくと、20−7＝13こ。13＋7＝20で たしかめます。"
+  },
+  {
+    "id": "sansu.g2.curriculum.inverse-sub",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-19",
+    "tags": [
+      "source:original",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "あめを 8こ あげると、15こ のこりました。はじめは 何[なん]こでしたか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "23こ"
+        },
+        {
+          "id": "c2",
+          "text": "7こ"
+        },
+        {
+          "id": "c3",
+          "text": "15こ"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g2/curriculum/inverse-sub.svg",
+      "promptSpeech": "はじめの□こを、あげた8ことのこり15こに分[わ]けたテープ図[ず]です。"
+    },
+    "explanation": "はじめの あめは、あげた 8こと のこりの 15こを 合[あ]わせた 数[かず]です。8＋15＝23こ。23−8＝15で たしかめます。"
+  }
+]

@@ -4,8 +4,9 @@
   "name": "真田幸村[さなだゆきむら]",
   "area": "nagano",
   "motifId": "matsumoto-jo",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 255,
     "mp": 33.6,

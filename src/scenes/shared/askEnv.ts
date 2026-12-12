@@ -1,3 +1,4 @@
+import { recordSubjectPerfect, type SkillChange } from '../../core/progression/subjectRoadmap';
 /**
  * 問題エンジン（ask）に渡す環境を作る。バトルの「わざ」とフィールドの名所イベントで共通。
  * ゲーム本体は問題タイプを知らない（docs/01 §3.3）。ここも score しか見ない。
@@ -32,6 +33,7 @@ export interface AskEnvOptions {
   rng: { next(): number };
   speak: (text: string) => void;
   reason?: AttemptEvent['reason'];
+  practice?: boolean;
   /** 長い処理中に別経路が GameState を差し替える場合、回答時点の最新版を返す。 */
   getGame: () => GameState;
 }
@@ -45,6 +47,7 @@ export function recordLearningResult(
   answeredAt: number,
   reason: AttemptEvent['reason'] = 'unknown',
   wisdom?: Settings['learningWisdom'],
+  changes?: SkillChange[],
 ): AttemptEvent {
   const event = createAttemptEvent({
     questionId: question.id,
@@ -56,6 +59,11 @@ export function recordLearningResult(
     appVersion: '0.1.0',
   });
   appendAttemptEvent(gs.learning.attempts, event);
+  if (result.score < 1) (gs.learning.mistakeDates ??= {})[question.id] = answeredAt;
+  if (result.score === 1) {
+    const updated = recordSubjectPerfect(gs, question.subject, question.id);
+    changes?.push(...updated);
+  }
   const link = questionLinksById.get(question.id);
   if (link) gs.learning.conceptStates = applyAttemptToConcepts(gs.learning.conceptStates, event, link);
   if (wisdom && result.score >= wisdom.minScore) {
@@ -68,22 +76,26 @@ export function recordLearningResult(
   return event;
 }
 
+export function questionImageUrl(path: string): string {
+  return `${import.meta.env.BASE_URL.replace(/\/$/, '')}/assets/${path}`;
+}
+
 export function buildAskEnv(o: AskEnvOptions): AskEnv {
   if (typeof o.getGame !== 'function') throw new TypeError('buildAskEnv requires getGame');
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   const st = o.content.settings;
-  const scale = o.gs.settings.timeLimitScale ?? 1;
   return {
     bank: o.bank,
     mastery: o.mastery,
     rng: o.rng,
     host: o.host,
-    assets: { image: (p) => `${base}/assets/${p}`, audio: (p) => `${base}/assets/${p}` },
+    assets: { image: questionImageUrl, audio: (p) => `${base}/assets/${p}` },
     speak: o.speak,
     playerGrade: o.gs.learning.grade,
-    timeLimitSecByGrade: Object.fromEntries(
-      Object.entries(st.timeLimitSecByGrade).map(([g, sec]) => [g, sec * scale]),
-    ),
+    timeLimitSecByGrade: st.timeLimitSecByGrade,
+    timeLimitScale: o.gs.settings.timeLimitScale,
+    battleTiming: o.reason === 'battle',
+    unlimitedTime: o.practice === true && o.gs.settings.practiceUnlimitedTime === true,
     recentWindow: st.recentQuestionWindow,
     weakUnitRatio: st.adaptiveWeakUnitRatio,
     recent: o.gs.learning.recent,
@@ -111,7 +123,17 @@ export function buildAskEnv(o: AskEnvOptions): AskEnv {
       ) {
         game.learning.mistakes.push(question.id);
       }
-      recordLearningResult(game, question, result, presentedAt, answeredAt, o.reason, st.learningWisdom);
+      const changes: SkillChange[] = [];
+      recordLearningResult(
+        game,
+        question,
+        result,
+        presentedAt,
+        answeredAt,
+        o.reason,
+        st.learningWisdom,
+        changes,
+      );
       const rewarded = applyLearningRewards(game, {
         questionId: question.id,
         unit: question.unit,
@@ -125,10 +147,21 @@ export function buildAskEnv(o: AskEnvOptions): AskEnv {
         game.learning.correctedRewardQuestionIds = rewarded.state.learning.correctedRewardQuestionIds;
       }
       window.dispatchEvent(new CustomEvent('nq:learning-changed', { detail: game }));
-      if (rewarded.earned > 0) {
+      if (rewarded.earned > 0 || changes.length) {
         window.dispatchEvent(
           new CustomEvent('nq:learning-reward', {
-            detail: { earned: rewarded.earned, reasons: rewarded.reasons },
+            detail: {
+              earned: rewarded.earned,
+              reasons: rewarded.reasons,
+              ...(changes.length
+                ? {
+                    skills: changes.map((change) => ({
+                      ...change,
+                      name: o.content.skills.get(change.id)!.name,
+                    })),
+                  }
+                : {}),
+            },
           }),
         );
       }
@@ -142,7 +175,13 @@ export function buildAskEnv(o: AskEnvOptions): AskEnv {
  */
 export function relaxedQueries(q: QuestionQuery): QuestionQuery[] {
   const plain: QuestionQuery = { subject: q.subject, gradeRange: q.gradeRange };
-  return [q, { ...plain, tags: q.tags }, plain, { ...plain, gradeRange: [1, 6] }];
+  const queries = [q];
+  if (q.type || q.units?.length || q.excludeIds?.length || q.preferUnits !== undefined) {
+    queries.push({ ...plain, tags: q.tags });
+  }
+  if (q.tags?.length) queries.push(plain);
+  if (q.gradeRange[0] !== 1 || q.gradeRange[1] !== 6) queries.push({ ...plain, gradeRange: [1, 6] });
+  return queries;
 }
 
 /** 出せる問題が見つかるまで順に試して score を返す。どれも無ければ null */

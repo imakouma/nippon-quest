@@ -3,21 +3,23 @@
  * 新しいタイプを足すときは、renderers/<type>/index.ts を作って下の1行を追加するだけ（docs/01 §3.3 手順5）。
  */
 import type { QuestionRenderer } from '../contracts';
+import { withQuestionViewport } from './shared/questionViewport';
 import { choiceRenderer } from './choice';
+import { randomCalculationRenderer } from './random-calculation';
 import { experimentRenderer } from './experiment';
-import { numberBuildRenderer } from './number-build';
 import { kanjiTraceRenderer } from './kanji-trace';
-import { pairMatchRenderer } from './pair-match';
+import { numberBuildRenderer } from './number-build';
 import { pictureWordRenderer } from './picture-word';
 import { textInputRenderer } from './text-input';
 import { mapTapRenderer } from './map-tap';
+import { pairMatchRenderer } from './pair-match';
 import { sortOrderRenderer } from './sort-order';
 
 const registry = new Map<string, QuestionRenderer>();
 
 export function registerRenderer(r: QuestionRenderer): void {
   if (registry.has(r.type)) throw new Error(`renderer "${r.type}" は既に登録されています`);
-  registry.set(r.type, r);
+  registry.set(r.type, withQuestionViewport(r));
 }
 
 export function getRenderer(type: string): QuestionRenderer | undefined {
@@ -45,3 +47,5 @@ registerRenderer(sortOrderRenderer);
 registerRenderer(experimentRenderer);
 registerRenderer(kanjiTraceRenderer);
 registerRenderer(pairMatchRenderer);
+
+registerRenderer(randomCalculationRenderer);

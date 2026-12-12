@@ -1,0 +1,557 @@
+[
+  {
+    "id": "legacy.sansu.g3.math-3-15.11a31ba627c2",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "小数[しょうすう]で、点[てん]の１つ前[まえ]にある位[くらい]は、何[なん]の位[くらい]になりますか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "一[いち]の位[くらい]"
+        },
+        {
+          "id": "c2",
+          "text": "れいの位[くらい]"
+        },
+        {
+          "id": "c3",
+          "text": "１０分[ぶん]の１の位[くらい]"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/c83770e72679ab4b.png"
+    },
+    "explanation": "小数[しょうすう]で、点[てん]の１つ前[まえ]にある位[くらい]は、一[いち]の位[くらい]になる。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.12ed4b2ecdc5",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "小数[しょうすう]につく「点[てん]」を、何[なに]といいますか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "小数点[しょうすうてん]"
+        },
+        {
+          "id": "c2",
+          "text": "小点[しょうてん]"
+        },
+        {
+          "id": "c3",
+          "text": "数点[すうてん]"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/c83770e72679ab4b.png"
+    },
+    "explanation": "小数[しょうすう]であることをあらわす点[てん]のことを 小数点[しょうすうてん]という。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.1c00bc7a70f5",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "整数[せいすう]であらわされた数[かず]を、「たんい」をかえて小数[しょうすう]で表[あらわ]そう。",
+      "answers": ["7.6"],
+      "template": "7cm 6mm = {{INPUT}}cm",
+      "suffix": "cm",
+      "promptImage": "questions/sansu/g3/visuals/ruler-76mm.svg",
+      "promptImageAlt": "ものさしで7cm 6mmの長さを示す。大きな目盛りは1cm、小さな目盛りは1mm。"
+    },
+    "explanation": "10mm=1cm なので、1mm=0.1cmになる。6mmは、その６こ分[ぶん]で、0.6cm。7cmとあわせて、7.6cmだ。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.1c3dc8226a3d",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]の数直線[すうちょくせん]で、イは小数[しょうすう]であらわすと、いくらになるでしょう。",
+      "answers": ["1.2"],
+      "promptImage": "questions/legacy/ddcbd389bddc670c.png"
+    },
+    "explanation": "1から、あと2目[め]もり すすんでいる。１つの目[め]もりが、0.1になるので、イは 1.2だ。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.2a571cfd6a21",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の数[かず]の大[おお]きさをくらべて、□に入[はい]る ＝ や 不等号[ふとうごう]をえらぼう。 0.9 □ \\dfrac{9}{10}",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "<"
+        },
+        {
+          "id": "c2",
+          "text": ">"
+        },
+        {
+          "id": "c3",
+          "text": "="
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g3/visuals/compare-2a571cfd6a21.svg",
+      "promptSpeech": "次[つぎ]の数[かず]の大[おお]きさをくらべて、□に入[はい]る ＝ や 不等号[ふとうごう]をえらぼう。 0.9 □ \\dfrac{9}{10} 同じ長さを1とした図。上は0.9、下は9/10。どちらも10等分。"
+    },
+    "explanation": "1を 同[おな]じ大[おお]きさに10こに 分[わ]けた数直線[すうちょくせん]では、１目[め]もりが 小数[しょうすう]では 0.1、分数[ぶんすう]では 1/10 になる。 どちらも、目[め]もり９こ分[ぶん]なので、同[おな]じ大[おお]きさになる。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.2c7a41ca61a6",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "整数[せいすう]であらわされた数[かず]を、「たんい」をかえて小数[しょうすう]で表[あらわ]そう。",
+      "answers": ["2.5"],
+      "template": "2L 5dL = {{INPUT}}L",
+      "suffix": "L",
+      "promptImage": "questions/sansu/g3/visuals/water-25dl.svg",
+      "promptImageAlt": "2L 5dLの水。容器1つは1Lで、小さな目盛りは1dL。"
+    },
+    "explanation": "10dL=1L なので、1dL=0.1Lになる。5dLは、その５こ分[ぶん]で、0.5L。2Lとあわせて、2.5Lだ。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.38e448454467",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 6.2-3.8 =",
+      "answers": ["2.4"]
+    },
+    "explanation": "0.1を 1つ分[ぶん]として 考[かんが]えると、6.2は62こ分[ぶん]、3.8は38こ分[ぶん]です。62-38=24なので、0.1が24こ分[ぶん]の2.4です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.4220df7a294c",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "0、1、2、3、…のような数[かず]を、何[なん]といいますか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "整数[せいすう]"
+        },
+        {
+          "id": "c2",
+          "text": "正数[せいすう]"
+        },
+        {
+          "id": "c3",
+          "text": "数[かず]"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "0、1、2、3、…のような数[かず]を 整数[せいすう]といいます。0も 整数[せいすう]です。今[いま]まで 学[まな]んだ数[かず]について、1ずつ 増[ふ]える 数[かず]を 考[かんが]えます。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.4359121ca676",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]の数直線[すうちょくせん]で、イは小数[しょうすう]であらわすと、いくらになるでしょう。",
+      "answers": ["2.3"],
+      "promptImage": "questions/legacy/7fe8121cd99dd322.png"
+    },
+    "explanation": "2から、あと3目[め]もり すすんでいる。１つの目[め]もりが、0.1になるので、イは 2.3だ。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.4967ec42690d",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 5.2+7 =",
+      "answers": ["12.2"]
+    },
+    "explanation": "0.1を 1つ分[ぶん]として 考[かんが]えると、5.2は52こ分[ぶん]、7は70こ分[ぶん]です。52+70=122なので、0.1が122こ分[ぶん]の12.2です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.4c6ae1509191",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 4.5+3.6 =",
+      "answers": ["8.1"]
+    },
+    "explanation": "0.1を 1つ分[ぶん]として 考[かんが]えると、4.5は45こ分[ぶん]、3.6は36こ分[ぶん]です。45+36=81なので、0.1が81こ分[ぶん]の8.1です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.5118347a5d2f",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 0.9-0.5 =",
+      "answers": ["0.4"]
+    },
+    "explanation": "0.1を 1つ分[ぶん]として 考[かんが]えると、0.9は9こ分[ぶん]、0.5は5こ分[ぶん]です。9-5=4なので、0.1が4こ分[ぶん]の0.4です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.5275bb220bbf",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "小数[しょうすう] 0.1 と同[おな]じ大[おお]きさの分数[ぶんすう]は、いくらでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "\\dfrac{1}{10}"
+        },
+        {
+          "id": "c2",
+          "text": "\\dfrac{1}{2}"
+        },
+        {
+          "id": "c3",
+          "text": "\\dfrac{1}{100}"
+        },
+        {
+          "id": "c4",
+          "text": "\\dfrac{0}{1}"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g3/visuals/decimal-one-tenth.svg",
+      "promptSpeech": "小数[しょうすう] 0.1 と同[おな]じ大[おお]きさの分数[ぶんすう]は、いくらでしょう。 1を10等分し、0.1の部分を着色した図。"
+    },
+    "explanation": "小数[しょうすう]0.1は、「1を 同[おな]じ大[おお]きさに10こに 分[わ]けたときの １つ分[ぶん]」の大[おお]きさなので、分数[ぶんすう]1/10 と同[おな]じになる。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.6c95ca918786",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]の数直線[すうちょくせん]で、0.1をあらわしているものは、ア～ウのうち、どれでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "ア"
+        },
+        {
+          "id": "c2",
+          "text": "イ"
+        },
+        {
+          "id": "c3",
+          "text": "ウ"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/23d869d0ff3194e0.png"
+    },
+    "explanation": "小数[しょうすう]0.1は、「1を 同[おな]じ大[おお]きさに10こに 分[わ]けたときの １つ分[ぶん]」の大[おお]きさ。１までに 目[め]もりが１０あるので、１つ目[め]の目[め]もりが 0.1になる。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.75ebb3f85441",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]の数直線[すうちょくせん]で、2.7をあらわしているものは、ア～ウのうち、どれでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "ア"
+        },
+        {
+          "id": "c2",
+          "text": "イ"
+        },
+        {
+          "id": "c3",
+          "text": "ウ"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/legacy/7fe8121cd99dd322.png"
+    },
+    "explanation": "2.7は、2と0.7 で分[わ]けてかんがえよう。１つの目[め]もりが、0.1になるので、2から 7目[め]もり すすんだところになる。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.798b14152f91",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "小数[しょうすう]であらわされた数[かず]を、「たんい」をかえて、整数[せいすう]で表[あらわ]そう。",
+      "answers": ["1", "3"],
+      "template": "1.3cm = {{INPUT}}cm {{INPUT}}mm",
+      "promptImage": "questions/sansu/g3/visuals/ruler-13mm.svg",
+      "promptImageAlt": "ものさしで1.3cmの長さを示す。大きな目盛りは1cm、小さな目盛りは1mm。"
+    },
+    "explanation": "1.3cm は、1cm と 0.3cm に分[わ]けてかんがえよう。1cm=10mmなので、0.3cm = 3mm。1cm3mm が正[せい]かいだね。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.7acdc3536864",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 0.2+0.4 =",
+      "answers": ["0.6"]
+    },
+    "explanation": "0.1を 1つ分[ぶん]として 考[かんが]えると、0.2は2こ分[ぶん]、0.4は4こ分[ぶん]です。2+4=6なので、0.1が6こ分[ぶん]の0.6です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.7b58d07b9593",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 2-0.3 =",
+      "answers": ["1.7"]
+    },
+    "explanation": "0.1を 1つ分[ぶん]として 考[かんが]えると、2は20こ分[ぶん]、0.3は3こ分[ぶん]です。20-3=17なので、0.1が17こ分[ぶん]の1.7です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.840b3b31643b",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の数[かず]の大[おお]きさをくらべて、□に入[はい]る ＝ や 不等号[ふとうごう]をえらぼう。 0.6 □ \\dfrac{3}{10}",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "<"
+        },
+        {
+          "id": "c2",
+          "text": ">"
+        },
+        {
+          "id": "c3",
+          "text": "="
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g3/visuals/compare-840b3b31643b.svg",
+      "promptSpeech": "次[つぎ]の数[かず]の大[おお]きさをくらべて、□に入[はい]る ＝ や 不等号[ふとうごう]をえらぼう。 0.6 □ \\dfrac{3}{10} 同じ長さを1とした図。上は0.6、下は3/10。どちらも10等分。"
+    },
+    "explanation": "1を 同[おな]じ大[おお]きさに10こに 分[わ]けた数直線[すうちょくせん]では、１目[め]もりが 小数[しょうすう]では0.1、分数[ぶんすう]では1/10 になる。 それぞれ、目[め]もり６こ分[ぶん]と３こ分[ぶん]になるので、0.6の方[ほう]が大[おお]きい。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.85810f2fd6dc",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "整数[せいすう]であらわされた数[かず]を、「たんい」をかえて小数[しょうすう]で表[あらわ]そう。",
+      "answers": ["0.8"],
+      "template": "8dL = {{INPUT}}L",
+      "suffix": "L",
+      "promptImage": "questions/sansu/g3/visuals/water-8dl.svg",
+      "promptImageAlt": "8dLの水。容器1つは1Lで、小さな目盛りは1dL。"
+    },
+    "explanation": "10dL=1L なので、1dL=0.1Lになる。8dLは、その８こ分[ぶん]で、0.8Lだ。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.8e9f8745b32e",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 3.2-1.1 =",
+      "answers": ["2.1"]
+    },
+    "explanation": "0.1を 1つ分[ぶん]として 考[かんが]えると、3.2は32こ分[ぶん]、1.1は11こ分[ぶん]です。32-11=21なので、0.1が21こ分[ぶん]の2.1です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.8f944ef7346f",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "小数[しょうすう]で、点[てん]の１つ後[あと]にある位[くらい]は、何[なん]の位[くらい]になりますか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "一[いち]の位[くらい]"
+        },
+        {
+          "id": "c2",
+          "text": "れいの位[くらい]"
+        },
+        {
+          "id": "c3",
+          "text": "10分[ぶん]の1の位[くらい]"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/legacy/c83770e72679ab4b.png"
+    },
+    "explanation": "小数[しょうすう]で、点[てん]の１つ後[あと]にある位[くらい]は、１０分[ぶん]の１の位[くらい]になる。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.c1105b3359c3",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 8.1+1.9 =",
+      "answers": ["10"]
+    },
+    "explanation": "0.1を 1つ分[ぶん]として 考[かんが]えると、8.1は81こ分[ぶん]、1.9は19こ分[ぶん]です。81+19=100なので、0.1が100こ分[ぶん]の10です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.c1e7df4c405b",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 1.3+0.7 =",
+      "answers": ["2"]
+    },
+    "explanation": "0.1を 1つ分[ぶん]として 考[かんが]えると、1.3は13こ分[ぶん]、0.7は7こ分[ぶん]です。13+7=20なので、0.1が20こ分[ぶん]の2です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.dc2f087ac6cc",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 4.2+5.7 =",
+      "answers": ["9.9"]
+    },
+    "explanation": "0.1を 1つ分[ぶん]として 考[かんが]えると、4.2は42こ分[ぶん]、5.7は57こ分[ぶん]です。42+57=99なので、0.1が99こ分[ぶん]の9.9です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.f107e82d5a54",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]の数直線[すうちょくせん]で、1.5をあらわしているものは、ア～ウのうち、どれでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "ア"
+        },
+        {
+          "id": "c2",
+          "text": "イ"
+        },
+        {
+          "id": "c3",
+          "text": "ウ"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/legacy/ddcbd389bddc670c.png"
+    },
+    "explanation": "1.5は、1と0.5 で分[わ]けてかんがえよう。１つの目[め]もりが、0.1になるので、1から 5目[め]もり すすんだところになる。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.f3ca03da5428",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "小数[しょうすう]であらわされた数[かず]を、「たんい」をかえて、整数[せいすう]で表[あらわ]そう。",
+      "answers": ["8"],
+      "template": "0.8cm = {{INPUT}}mm",
+      "suffix": "mm",
+      "promptImage": "questions/sansu/g3/visuals/ruler-8mm.svg",
+      "promptImageAlt": "ものさしで0.8cmの長さを示す。大きな目盛りは1cm、小さな目盛りは1mm。"
+    },
+    "explanation": "1cm=10mmなので、0.8cm = 8mm になる。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-15.fd20af90cf51",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-15",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_15", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "小数[しょうすう]であらわされた数[かず]を、「たんい」をかえて、整数[せいすう]で表[あらわ]そう。",
+      "answers": ["15"],
+      "template": "1.5L= {{INPUT}}dL",
+      "suffix": "dL",
+      "promptImage": "questions/sansu/g3/visuals/water-15dl.svg",
+      "promptImageAlt": "1.5Lの水。容器1つは1Lで、小さな目盛りは1dL。"
+    },
+    "explanation": "1.5L は、1L と 0.5L に分[わ]けてかんがえよう。1L=10dLなので、0.5L = 5dL。15dL が正[せい]かいだね。"
+  }
+]

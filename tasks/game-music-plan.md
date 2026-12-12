@@ -1,6 +1,6 @@
 # Implementation Plan: 場面別BGM
 
-承認済み仕様: `SPEC-game-music-system.md`。2026-10-12の「おけ」を受けて実装する。
+承認済み仕様: `docs/specs/SPEC-game-music-system.md`。2026-10-12の「おけ」を受けて実装する。
 
 ## 構成
 

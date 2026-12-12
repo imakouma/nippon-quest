@@ -1,0 +1,402 @@
+[
+  {
+    "id": "legacy.sansu.g4.math-4-13.0194f6e1fbb5",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 12÷32 =",
+      "answers": ["0.375"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。12÷32=0.375。0.375×32=12と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.02b381f2abf4",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 4.14÷6 =",
+      "answers": ["0.69"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。4.14÷6=0.69。0.69×6=4.14と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.0860bf340cae",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 0.515÷5 =",
+      "answers": ["0.103"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。0.515÷5=0.103。0.103×5=0.515と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.14e8dc8f5e00",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 0.8÷4 =",
+      "answers": ["0.2"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。0.8÷4=0.2。0.2×4=0.8と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.295ea00af27c",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 8.4÷2 =",
+      "answers": ["4.2"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。8.4÷2=4.2。4.2×2=8.4と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.30c377ae1b81",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 7.5÷3 =",
+      "answers": ["2.5"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。7.5÷3=2.5。2.5×3=7.5と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.354924d70bae",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 9.8÷4 =",
+      "answers": ["2.45"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。9.8÷4=2.45。2.45×4=9.8と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.391d8693c353",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 3.36÷48 =",
+      "answers": ["0.07"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。3.36÷48=0.07。0.07×48=3.36と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.3e061d7de610",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 49.3÷29 =",
+      "answers": ["1.7"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。49.3÷29=1.7。1.7×29=49.3と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.41e217e934d3",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "11.5÷12の商[しょう]を四捨五入[ししゃごにゅう]して、小数[しょうすう]第[だい]2位[い]までのがい数[すう]で答[こた]えましょう。",
+      "answers": ["0.96"]
+    },
+    "explanation": "11.5÷12=0.958…です。小数[しょうすう]第[だい]3位[い]の8を見[み]て切[き]り上[あ]げるので、0.96です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.45c4e1bbd527",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 0.756÷9 =",
+      "answers": ["0.084"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。0.756÷9=0.084。0.084×9=0.756と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.57268c97eaf3",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "さとしくんの身長は 144cm 、さとしくんのお父さんの身長は 180cm です。お父さんの身長を１とみたとき、さとしくんの身長はいくつにあたるでしょう。",
+      "answers": ["0.8"],
+      "promptImage": "questions/sansu/g4/visuals/height-relative.svg",
+      "promptImageAlt": "おとうさんは180cm（もとにする1）、さとしくんは144cm。さとしくんの わりあいは ？。同じ長さが同じ量を表す図。"
+    },
+    "explanation": "さとしくんの身長は 144cm 、さとしくんのお父さんの身長は 180cm で、さとしくんのお父さんの身長がもとになる数なので、 144÷180=0.8 さとしくんのお父さんの身長が１のとき、さとしくんの身長は 0.8 にあたる。 0. 8 1 8 0 ) 1 4 4. 0 1 4 4 0 0"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.62f5d370708b",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "12÷18の商[しょう]を四捨五入[ししゃごにゅう]して、小数[しょうすう]第[だい]2位[い]までのがい数[すう]で答[こた]えましょう。",
+      "answers": ["0.67"]
+    },
+    "explanation": "12÷18=0.666…です。小数[しょうすう]第[だい]3位[い]の6を見[み]て切[き]り上[あ]げるので、0.67です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.6705a4ad0944",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 90÷24 =",
+      "answers": ["3.75"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。90÷24=3.75。3.75×24=90と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.6f4672994a30",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 0.91÷7 =",
+      "answers": ["0.13"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。0.91÷7=0.13。0.13×7=0.91と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.744cde8937e4",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 1.5÷5 =",
+      "answers": ["0.3"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。1.5÷5=0.3。0.3×5=1.5と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.78796b116824",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 5.6÷8 =",
+      "answers": ["0.7"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。5.6÷8=0.7。0.7×8=5.6と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.794e52e304fd",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "さとしくんの身長は 144cm 、さとしくんのお父さんの身長は 180cm です。お父さんの身長は、さとしくんの何倍あるでしょう。",
+      "answers": ["1.25"],
+      "template": "{{INPUT}}倍",
+      "suffix": "倍",
+      "promptImage": "questions/sansu/g4/visuals/height-times.svg",
+      "promptImageAlt": "おとうさんは180cm、さとしくんは144cm（もとにする1）。おとうさんは なんばい？。同じ長さが同じ量を表す図。"
+    },
+    "explanation": "さとしくんの身長は 144cm 、さとしくんのお父さんの身長は 180cm で、さとしくんの身長がもとになる数なので、 180÷144=1.25 さとしくんのお父さんの身長は、さとしくんの身長の 1.25倍 になる。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.83d41bf39fea",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 40.8÷12 =",
+      "answers": ["3.4"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。40.8÷12=3.4。3.4×12=40.8と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.869fac771b5f",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "12÷18の商[しょう]を四捨五入[ししゃごにゅう]して、上[うえ]から1けたまでのがい数[すう]で答[こた]えましょう。",
+      "answers": ["0.7"]
+    },
+    "explanation": "12÷18=0.666…です。初[はじ]めの0でない数字[すうじ]は小数[しょうすう]第[だい]1位[い]の6。その次[つぎ]の6を見[み]て切[き]り上[あ]げるので、0.7です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.8995c27fc0c4",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "さとしくんの弟の身長は 60cm で、さとしくんの身長は、弟の2.4倍あります。さとしくんの身長は、何cm でしょう。",
+      "answers": ["144"],
+      "template": "{{INPUT}}cm",
+      "suffix": "cm",
+      "promptImage": "questions/sansu/g4/visuals/height-2-4-times.svg",
+      "promptImageAlt": "さとしくんは？cm、おとうとは60cm。さとしくんは おとうとの 2.4ばい。同じ長さが同じ量を表す図。"
+    },
+    "explanation": "さとしくんの弟の身長が 60cm 、さとしくんの身長は弟の2.4倍なので、 60×2.4=144 さとしくんの身長は 144cm 。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.89d3c83cae19",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 0.6÷3 =",
+      "answers": ["0.2"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。0.6÷3=0.2。0.2×3=0.6と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.8eb5f2dc6f1b",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 12.6÷6 =",
+      "answers": ["2.1"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。12.6÷6=2.1。2.1×6=12.6と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.984d80fc5d7c",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 0.72÷3 =",
+      "answers": ["0.24"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。0.72÷3=0.24。0.24×3=0.72と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.985c4ab72100",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "11.5÷12の商[しょう]を四捨五入[ししゃごにゅう]して、上[うえ]から1けたまでのがい数[すう]で答[こた]えましょう。",
+      "answers": ["1"]
+    },
+    "explanation": "11.5÷12=0.958…です。初[はじ]めの0でない数字[すうじ]は9。その次[つぎ]の5を見[み]て切[き]り上[あ]げると、1になります。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.9fca9d1c79b2",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 3.56÷4 =",
+      "answers": ["0.89"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。3.56÷4=0.89。0.89×4=3.56と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.c2e33490fbc8",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 0.49÷7 =",
+      "answers": ["0.07"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。0.49÷7=0.07。0.07×7=0.49と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.c3b4ac56d738",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 4.5÷6 =",
+      "answers": ["0.75"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。4.5÷6=0.75。0.75×6=4.5と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.cd154b14b4ee",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 22.2÷37 =",
+      "answers": ["0.6"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。22.2÷37=0.6。0.6×37=22.2と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.da067a39be9f",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 2÷4 =",
+      "answers": ["0.5"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。2÷4=0.5。0.5×4=2と、かけ算[ざん]でも確[たし]かめられます。"
+  }
+]

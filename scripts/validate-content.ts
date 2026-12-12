@@ -1,14 +1,17 @@
+import { calculationProblem } from '../src/questions/renderers/random-calculation/schema';
 /**
  * content/ 全体の検証。CI と手元の両方で使う。
  *  (a) スキーマ検証  (b) id 重複  (c) 参照切れ  (d) 問題 JSON の payload 検証
  *  (e) 画像キー → assets/ の実ファイル存在（warning）
  * 問題があれば非0で終了。
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { findBrokenReferences, loadContent, type FileReader } from '../src/core/content/loader';
+import { findCharacterBodySizeReferenceErrors } from '../src/core/content/characterBodySizes';
+import { validateScriptedAreaEvent } from '../src/core/events/validation';
 import {
   academicReviewLedgerSchema,
   assessAcademicReviews,
@@ -54,6 +57,22 @@ const content = await loadContent(read, {
 
 if (content) {
   errors.push(...findBrokenReferences(content));
+  errors.push(...findCharacterBodySizeReferenceErrors(content.monsters));
+
+  const eventReferences = {
+    maps: new Set(
+      readdirSync(`${ROOT}maps/`)
+        .filter((file) => file.endsWith('.json'))
+        .map((file) => file.slice(0, -'.json'.length)),
+    ),
+    monsters: new Set(content.monsters.keys()),
+    items: new Set(content.items.keys()),
+    skills: new Set(content.skills.keys()),
+    recipes: new Set(content.recipes.keys()),
+  };
+  for (const area of content.areas.values())
+    for (const event of area.events)
+      if ('steps' in event) errors.push(...validateScriptedAreaEvent(event, eventReferences));
 
   // 問題 JSON
   const seen = new Map<string, string>();
@@ -77,6 +96,11 @@ if (content) {
       seen.set(id, file);
       if (!content.units.has(unit) && !file.startsWith('questions/_samples/'))
         warnings.push(`${file}[${i}]: unit "${unit}" が content/units.json にありません`);
+      const problem = calculationProblem(base.data);
+      if (problem) {
+        errors.push(`${file}[${i}]: ${problem}`);
+        return;
+      }
       const r = getRenderer(type);
       if (!r) {
         errors.push(`${file}[${i}]: 未登録の問題タイプ "${type}"`);

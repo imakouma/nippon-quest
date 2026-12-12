@@ -11,8 +11,9 @@ const FOCUSABLE = [
 ].join(',');
 
 /** モーダル内へフォーカスを移し、Tab を中に閉じ込め、閉じたら元へ戻す。 */
-export function useModalFocus(root: RefObject<HTMLElement>, initialSelector?: string) {
+export function useModalFocus(root: RefObject<HTMLElement>, initialSelector?: string, enabled = true) {
   useEffect(() => {
+    if (!enabled) return;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const frame = requestAnimationFrame(() => {
       const target =
@@ -38,10 +39,16 @@ export function useModalFocus(root: RefObject<HTMLElement>, initialSelector?: st
       }
       const first = controls[0];
       const last = controls.at(-1);
-      if (event.shiftKey && document.activeElement === first) {
+      const active = document.activeElement;
+      const beforeFirst =
+        active &&
+        first &&
+        root.current.contains(active) &&
+        (active.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+      if (event.shiftKey && (active === first || beforeFirst)) {
         event.preventDefault();
         last?.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
+      } else if (!event.shiftKey && active === last) {
         event.preventDefault();
         first?.focus();
       }
@@ -52,5 +59,5 @@ export function useModalFocus(root: RefObject<HTMLElement>, initialSelector?: st
       document.removeEventListener('keydown', onKeyDown);
       if (previous?.isConnected) previous.focus();
     };
-  }, [initialSelector, root]);
+  }, [enabled, initialSelector, root]);
 }

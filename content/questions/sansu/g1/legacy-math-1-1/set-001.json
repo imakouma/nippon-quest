@@ -1,0 +1,641 @@
+[
+  {
+    "id": "legacy.sansu.g1.math-1-1.1af41b0cec87",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "5 をふたつにわけたものは、どれでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "1 と 3"
+        },
+        {
+          "id": "c2",
+          "text": "2 と 3"
+        },
+        {
+          "id": "c3",
+          "text": "3 と 3"
+        },
+        {
+          "id": "c4",
+          "text": "3 と 4"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g1/visuals/split-5.svg",
+      "promptSpeech": "5 をふたつにわけたものは、どれでしょう。。りんごが 5こ。2つの まとまりに わけて かんがえましょう。"
+    },
+    "explanation": "5このうち 2こを ひとつの まとまりにすると、のこりは 3こ。2こと 3こを あわせると 5こに もどるので、「2 と 3」です。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-1.1f7c6dd3b91a",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "6 をふたつにわけたものは、どれでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "1 と 4"
+        },
+        {
+          "id": "c2",
+          "text": "2 と 3"
+        },
+        {
+          "id": "c3",
+          "text": "3 と 3"
+        },
+        {
+          "id": "c4",
+          "text": "3 と 4"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g1/visuals/split-6.svg",
+      "promptSpeech": "6 をふたつにわけたものは、どれでしょう。。りんごが 6こ。2つの まとまりに わけて かんがえましょう。"
+    },
+    "explanation": "6このうち 3こを ひとつの まとまりにすると、のこりは 3こ。3こと 3こを あわせると 6こに もどるので、「3 と 3」です。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-1.1fa82b870bfb",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "りんごは ぜんぶで なんこ ありますか？",
+      "answers": [
+        "2"
+      ],
+      "template": "{{INPUT}}こ",
+      "suffix": "こ",
+      "promptImage": "questions/sansu/g1/visuals/count-apples-2.svg",
+      "promptImageAlt": "りんごが 2こ あります。"
+    },
+    "explanation": "りんごを 1こずつ かぞえると、2こです。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-1.27834d1ff3be",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "きいろい ばす は、みぎから なんばんめ でしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "7ばんめ"
+        },
+        {
+          "id": "c2",
+          "text": "3ばんめ"
+        },
+        {
+          "id": "c3",
+          "text": "5ばんめ"
+        },
+        {
+          "id": "c4",
+          "text": "1ばんめ"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/38baa9ec26f3e6f9.png"
+    },
+    "explanation": "みぎの はしを 1ばんめとして、ひとつずつ かぞえます。きいろい ばすまで「1、2、3、4、5、6、7」と かぞえるので、7ばんめです。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-1.27fbf3853465",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "あかい くるま は、ひだりから なんばんめ でしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "5ばんめ"
+        },
+        {
+          "id": "c2",
+          "text": "1ばんめ"
+        },
+        {
+          "id": "c3",
+          "text": "2ばんめ"
+        },
+        {
+          "id": "c4",
+          "text": "4ばんめ"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/80c9091874f53345.png"
+    },
+    "explanation": "ひだりの はしを 1ばんめとして、ひとつずつ かぞえます。あかい くるままで「1、2、3、4、5」と かぞえるので、5ばんめです。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-1.35ffbbb8abf8",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "ばなな は、ひだりから なんばんめ でしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "4ばんめ"
+        },
+        {
+          "id": "c2",
+          "text": "2ばんめ"
+        },
+        {
+          "id": "c3",
+          "text": "3ばんめ"
+        },
+        {
+          "id": "c4",
+          "text": "5ばんめ"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/bc66290f43255dac.png"
+    },
+    "explanation": "ひだりの はしを 1ばんめとして、ひとつずつ かぞえます。ばななまで「1、2、3、4」と かぞえるので、4ばんめです。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-1.46333eaf85df",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "りんごは ぜんぶで なんこ ありますか？",
+      "answers": [
+        "6"
+      ],
+      "template": "{{INPUT}}こ",
+      "suffix": "こ",
+      "promptImage": "questions/sansu/g1/visuals/count-apples-6.svg",
+      "promptImageAlt": "りんごが 6こ あります。"
+    },
+    "explanation": "りんごを 1こずつ かぞえると、6こです。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-1.46b4b8263a5d",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "4 をふたつにわけたものは、どれでしょう",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "1 と 1"
+        },
+        {
+          "id": "c2",
+          "text": "1 と 2"
+        },
+        {
+          "id": "c3",
+          "text": "2 と 2"
+        },
+        {
+          "id": "c4",
+          "text": "2 と 3"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g1/visuals/split-4.svg",
+      "promptSpeech": "4 をふたつにわけたものは、どれでしょう。りんごが 4こ。2つの まとまりに わけて かんがえましょう。"
+    },
+    "explanation": "4このうち 2こを ひとつの まとまりにすると、のこりは 2こ。2こと 2こを あわせると 4こに もどるので、「2 と 2」です。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-1.49a2b5845c29",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "りんごは ぜんぶで なんこ ありますか？",
+      "answers": [
+        "7"
+      ],
+      "template": "{{INPUT}}こ",
+      "suffix": "こ",
+      "promptImage": "questions/sansu/g1/visuals/count-apples-7.svg",
+      "promptImageAlt": "りんごが 7こ あります。"
+    },
+    "explanation": "りんごを 1こずつ かぞえると、7こです。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-1.5ad5d8d0e228",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "りんご は、みぎから なんばんめ でしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "1ばんめ"
+        },
+        {
+          "id": "c2",
+          "text": "2ばんめ"
+        },
+        {
+          "id": "c3",
+          "text": "3ばんめ"
+        },
+        {
+          "id": "c4",
+          "text": "4ばんめ"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/6cfe5dd93296fa5f.png"
+    },
+    "explanation": "みぎの はしを 1ばんめとして、ひとつずつ かぞえます。りんごは みぎの はしに あるので、1ばんめです。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-1.7510c0c387c6",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "りんごは ぜんぶで なんこ ありますか？",
+      "answers": [
+        "3"
+      ],
+      "template": "{{INPUT}}こ",
+      "suffix": "こ",
+      "promptImage": "questions/sansu/g1/visuals/count-apples-3.svg",
+      "promptImageAlt": "りんごが 3こ あります。"
+    },
+    "explanation": "りんごを 1こずつ かぞえると、3こです。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-1.8cd9f811aae4",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "きいろい ばす は、ひだりから なんばんめ でしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "6ばんめ"
+        },
+        {
+          "id": "c2",
+          "text": "2ばんめ"
+        },
+        {
+          "id": "c3",
+          "text": "3ばんめ"
+        },
+        {
+          "id": "c4",
+          "text": "5ばんめ"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/8bdd918c4cd8ad42.png"
+    },
+    "explanation": "ひだりの はしを 1ばんめとして、ひとつずつ かぞえます。きいろい ばすまで「1、2、3、4、5、6」と かぞえるので、6ばんめです。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-1.a06214fa3e95",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "ばなな は、みぎから なんばんめ でしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "3ばんめ"
+        },
+        {
+          "id": "c2",
+          "text": "2ばんめ"
+        },
+        {
+          "id": "c3",
+          "text": "4ばんめ"
+        },
+        {
+          "id": "c4",
+          "text": "5ばんめ"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/bc66290f43255dac.png"
+    },
+    "explanation": "みぎの はしを 1ばんめとして、ひとつずつ かぞえます。ばななまで「1、2、3」と かぞえるので、3ばんめです。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-1.c4e9cc78ba25",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "りんご は、ひだりから なんばんめ でしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "2ばんめ"
+        },
+        {
+          "id": "c2",
+          "text": "1ばんめ"
+        },
+        {
+          "id": "c3",
+          "text": "3ばんめ"
+        },
+        {
+          "id": "c4",
+          "text": "4ばんめ"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/ca1c5af3cd3e4dee.png"
+    },
+    "explanation": "ひだりの はしを 1ばんめとして、ひとつずつ かぞえます。りんごまで「1、2」と かぞえるので、2ばんめです。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-1.d29b83d0c753",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "あかい くるま は、みぎから なんばんめ でしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "2ばんめ"
+        },
+        {
+          "id": "c2",
+          "text": "1ばんめ"
+        },
+        {
+          "id": "c3",
+          "text": "3ばんめ"
+        },
+        {
+          "id": "c4",
+          "text": "4ばんめ"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/aa97deacdc445c3c.png"
+    },
+    "explanation": "みぎの はしを 1ばんめとして、ひとつずつ かぞえます。あかい くるままで「1、2」と かぞえるので、2ばんめです。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-1.ed72da1f9db3",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "3 をふたつにわけたものは、どれでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "1 と 1"
+        },
+        {
+          "id": "c2",
+          "text": "1 と 2"
+        },
+        {
+          "id": "c3",
+          "text": "1 と 3"
+        },
+        {
+          "id": "c4",
+          "text": "2 と 2"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g1/visuals/split-3.svg",
+      "promptSpeech": "3 をふたつにわけたものは、どれでしょう。。りんごが 3こ。2つの まとまりに わけて かんがえましょう。"
+    },
+    "explanation": "3このうち 1こを ひとつの まとまりにすると、のこりは 2こ。1こと 2こを あわせると 3こに もどるので、「1 と 2」です。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-1.ee63affe5648",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "5 をふたつにわけたものは、どれでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "1 と 3"
+        },
+        {
+          "id": "c2",
+          "text": "2 と 2"
+        },
+        {
+          "id": "c3",
+          "text": "1 と 4"
+        },
+        {
+          "id": "c4",
+          "text": "2 と 4"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g1/visuals/split-5.svg",
+      "promptSpeech": "5 をふたつにわけたものは、どれでしょう。。りんごが 5こ。2つの まとまりに わけて かんがえましょう。"
+    },
+    "explanation": "5このうち 1こを ひとつの まとまりにすると、のこりは 4こ。1こと 4こを あわせると 5こに もどるので、「1 と 4」です。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-1.f00c1aaeba17",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "4 をふたつにわけたものは、どれでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "1 と 1"
+        },
+        {
+          "id": "c2",
+          "text": "1 と 2"
+        },
+        {
+          "id": "c3",
+          "text": "1 と 3"
+        },
+        {
+          "id": "c4",
+          "text": "2 と 3"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g1/visuals/split-4.svg",
+      "promptSpeech": "4 をふたつにわけたものは、どれでしょう。。りんごが 4こ。2つの まとまりに わけて かんがえましょう。"
+    },
+    "explanation": "4このうち 1こを ひとつの まとまりにすると、のこりは 3こ。1こと 3こを あわせると 4こに もどるので、「1 と 3」です。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-1.f3f78aa5166c",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "りんごは ぜんぶで なんこ ありますか？",
+      "answers": [
+        "5"
+      ],
+      "template": "{{INPUT}}こ",
+      "suffix": "こ",
+      "promptImage": "questions/sansu/g1/visuals/count-apples-5.svg",
+      "promptImageAlt": "りんごが 5こ あります。"
+    },
+    "explanation": "りんごを 1こずつ かぞえると、5こです。"
+  }
+]

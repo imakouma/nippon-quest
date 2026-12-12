@@ -4,8 +4,9 @@
   "name": "ガンカケダルマ",
   "area": "gunma",
   "motifId": "takasaki-daruma",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 181.2,
     "mp": 24,

@@ -4,8 +4,9 @@
   "name": "ヒトメセンボン",
   "area": "nara",
   "motifId": "yoshinoyama",
-  "element": "mori",
-  "weakness": "hino",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 88.8,
     "mp": 15.6,
@@ -62,7 +63,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "kaze",
+      "element": "esper",
       "skills": [
         "sk-habataki",
         "sk-happa-arashi"

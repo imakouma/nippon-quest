@@ -1,0 +1,2758 @@
+{
+  "sk-seikatsu-home": {
+    "subject": "seikatsu",
+    "unlock": [],
+    "levels": [
+      [
+        "seikatsu.g1.home-life"
+      ],
+      [
+        "seikatsu.g1.next-grade"
+      ],
+      [
+        "seikatsu.g2.legacy-cur-1802-05"
+      ]
+    ]
+  },
+  "sk-seikatsu-health": {
+    "subject": "seikatsu",
+    "unlock": [],
+    "levels": [
+      [
+        "seikatsu.g1.legacy-cur-1801-01"
+      ],
+      [
+        "seikatsu.g1.home-life"
+      ],
+      [
+        "seikatsu.g1.next-grade"
+      ]
+    ]
+  },
+  "sk-happa-tobashi": {
+    "subject": "seikatsu",
+    "unlock": [
+      "seikatsu.g1.legacy-cur-1801-01"
+    ],
+    "levels": [
+      [
+        "seikatsu.g1.kisetsu"
+      ],
+      [
+        "seikatsu.g2.spring"
+      ],
+      [
+        "seikatsu.g2.legacy-cur-1802-04"
+      ]
+    ]
+  },
+  "sk-seikatsu-school": {
+    "subject": "seikatsu",
+    "unlock": [],
+    "levels": [
+      [
+        "seikatsu.g1.legacy-cur-1801-01"
+      ],
+      [
+        "seikatsu.g2.town-exploration"
+      ],
+      [
+        "seikatsu.g2.public-places"
+      ]
+    ]
+  },
+  "sk-seikatsu-care": {
+    "subject": "seikatsu",
+    "unlock": [
+      "seikatsu.g1.legacy-cur-1801-01"
+    ],
+    "levels": [
+      [
+        "seikatsu.g1.living-things"
+      ],
+      [
+        "seikatsu.g2.vegetables"
+      ],
+      [
+        "seikatsu.g2.ikimono"
+      ]
+    ]
+  },
+  "sk-happa-cutter": {
+    "subject": "seikatsu",
+    "unlock": [
+      "seikatsu.g1.living-things"
+    ],
+    "levels": [
+      [
+        "seikatsu.g1.kisetsu"
+      ],
+      [
+        "seikatsu.g2.spring"
+      ],
+      [
+        "seikatsu.g2.legacy-cur-1802-04"
+      ]
+    ]
+  },
+  "sk-seikatsu-growth": {
+    "subject": "seikatsu",
+    "unlock": [
+      "seikatsu.g1.legacy-cur-1801-01",
+      "seikatsu.g1.home-life"
+    ],
+    "levels": [
+      [
+        "seikatsu.g1.next-grade"
+      ],
+      [
+        "seikatsu.g2.legacy-cur-1802-04"
+      ],
+      [
+        "seikatsu.g2.legacy-cur-1802-05"
+      ]
+    ]
+  },
+  "sk-seikatsu-town": {
+    "subject": "seikatsu",
+    "unlock": [
+      "seikatsu.g1.legacy-cur-1801-01"
+    ],
+    "levels": [
+      [
+        "seikatsu.g2.town-exploration"
+      ],
+      [
+        "seikatsu.g2.public-places"
+      ],
+      [
+        "seikatsu.g2.legacy-cur-1802-04"
+      ]
+    ]
+  },
+  "sk-seikatsu-public": {
+    "subject": "seikatsu",
+    "unlock": [
+      "seikatsu.g2.town-exploration"
+    ],
+    "levels": [
+      [
+        "seikatsu.g2.public-places"
+      ],
+      [
+        "seikatsu.g2.legacy-cur-1802-04"
+      ],
+      [
+        "seikatsu.g2.legacy-cur-1802-05"
+      ]
+    ]
+  },
+  "sk-seikatsu-grow": {
+    "subject": "seikatsu",
+    "unlock": [
+      "seikatsu.g1.living-things"
+    ],
+    "levels": [
+      [
+        "seikatsu.g2.ikimono"
+      ],
+      [
+        "seikatsu.g2.legacy-cur-1802-04"
+      ],
+      [
+        "seikatsu.g2.legacy-cur-1802-05"
+      ]
+    ]
+  },
+  "sk-seikatsu-message": {
+    "subject": "seikatsu",
+    "unlock": [
+      "seikatsu.g2.town-exploration"
+    ],
+    "levels": [
+      [
+        "seikatsu.g2.public-places"
+      ],
+      [
+        "seikatsu.g2.legacy-cur-1802-04"
+      ],
+      [
+        "seikatsu.g2.legacy-cur-1802-05"
+      ]
+    ]
+  },
+  "sk-seikatsu-future": {
+    "subject": "seikatsu",
+    "unlock": [
+      "seikatsu.g1.next-grade"
+    ],
+    "levels": [
+      [
+        "seikatsu.g2.ikimono"
+      ],
+      [
+        "seikatsu.g2.legacy-cur-1802-04"
+      ],
+      [
+        "seikatsu.g2.legacy-cur-1802-05"
+      ]
+    ]
+  },
+  "sk-happa-arashi": {
+    "subject": "seikatsu",
+    "unlock": [
+      "seikatsu.g1.living-things",
+      "seikatsu.g1.kisetsu"
+    ],
+    "levels": [
+      [
+        "seikatsu.g2.spring"
+      ],
+      [
+        "seikatsu.g2.vegetables"
+      ],
+      [
+        "seikatsu.g2.legacy-cur-1802-04"
+      ]
+    ]
+  },
+  "sk-seikatsu-vegetable": {
+    "subject": "seikatsu",
+    "unlock": [
+      "seikatsu.g1.living-things",
+      "seikatsu.g1.kisetsu"
+    ],
+    "levels": [
+      [
+        "seikatsu.g2.vegetables"
+      ],
+      [
+        "seikatsu.g2.legacy-cur-1802-04"
+      ],
+      [
+        "seikatsu.g2.legacy-cur-1802-05"
+      ]
+    ]
+  },
+  "sk-abc-call": {
+    "subject": "eigo",
+    "unlock": [],
+    "levels": [
+      [
+        "eigo.g3.alphabet-small"
+      ],
+      [
+        "eigo.g5.alphabet-self-introduction"
+      ],
+      [
+        "eigo.g6.dreams-global-writing"
+      ]
+    ]
+  },
+  "sk-eigo-greeting": {
+    "subject": "eigo",
+    "unlock": [],
+    "levels": [
+      [
+        "eigo.g3.greetings-preferences"
+      ],
+      [
+        "eigo.g5.alphabet-self-introduction"
+      ],
+      [
+        "eigo.g6.school-life-past"
+      ]
+    ]
+  },
+  "sk-eigo-likes": {
+    "subject": "eigo",
+    "unlock": [
+      "eigo.g3.alphabet-small"
+    ],
+    "levels": [
+      [
+        "eigo.g3.greetings-preferences"
+      ],
+      [
+        "eigo.g5.alphabet-self-introduction"
+      ],
+      [
+        "eigo.g5.town-abilities-writing"
+      ]
+    ]
+  },
+  "sk-abc-shout": {
+    "subject": "eigo",
+    "unlock": [
+      "eigo.g3.alphabet-small"
+    ],
+    "levels": [
+      [
+        "eigo.g3.sea"
+      ],
+      [
+        "eigo.g5.alphabet-self-introduction"
+      ],
+      [
+        "eigo.g6.culture-travel-reading"
+      ]
+    ]
+  },
+  "sk-habataki": {
+    "subject": "eigo",
+    "unlock": [
+      "eigo.g3.greetings-preferences"
+    ],
+    "levels": [
+      [
+        "eigo.g4.actions"
+      ],
+      [
+        "eigo.g4.directions-requests"
+      ],
+      [
+        "eigo.g5.town-abilities-writing"
+      ]
+    ]
+  },
+  "sk-eigo-clock": {
+    "subject": "eigo",
+    "unlock": [
+      "eigo.g3.greetings-preferences"
+    ],
+    "levels": [
+      [
+        "eigo.g4.days-time-routines"
+      ],
+      [
+        "eigo.g5.daily-life-shopping"
+      ],
+      [
+        "eigo.g6.school-life-past"
+      ]
+    ]
+  },
+  "sk-eigo-routine": {
+    "subject": "eigo",
+    "unlock": [
+      "eigo.g3.greetings-preferences",
+      "eigo.g4.actions"
+    ],
+    "levels": [
+      [
+        "eigo.g4.days-time-routines"
+      ],
+      [
+        "eigo.g5.daily-life-shopping"
+      ],
+      [
+        "eigo.g6.school-life-past"
+      ]
+    ]
+  },
+  "sk-eigo-direction": {
+    "subject": "eigo",
+    "unlock": [
+      "eigo.g3.greetings-preferences",
+      "eigo.g4.actions"
+    ],
+    "levels": [
+      [
+        "eigo.g4.directions-requests"
+      ],
+      [
+        "eigo.g5.town-abilities-writing"
+      ],
+      [
+        "eigo.g6.culture-travel-reading"
+      ]
+    ]
+  },
+  "sk-eigo-request": {
+    "subject": "eigo",
+    "unlock": [
+      "eigo.g3.greetings-preferences",
+      "eigo.g4.days-time-routines"
+    ],
+    "levels": [
+      [
+        "eigo.g4.directions-requests"
+      ],
+      [
+        "eigo.g5.daily-life-shopping"
+      ],
+      [
+        "eigo.g5.town-abilities-writing"
+      ]
+    ]
+  },
+  "sk-eigo-introduce": {
+    "subject": "eigo",
+    "unlock": [
+      "eigo.g3.alphabet-small",
+      "eigo.g3.greetings-preferences"
+    ],
+    "levels": [
+      [
+        "eigo.g5.alphabet-self-introduction"
+      ],
+      [
+        "eigo.g5.town-abilities-writing"
+      ],
+      [
+        "eigo.g6.dreams-global-writing"
+      ]
+    ]
+  },
+  "sk-eigo-alphabet-g5": {
+    "subject": "eigo",
+    "unlock": [
+      "eigo.g3.alphabet-small"
+    ],
+    "levels": [
+      [
+        "eigo.g5.alphabet-self-introduction"
+      ],
+      [
+        "eigo.g5.town-abilities-writing"
+      ],
+      [
+        "eigo.g6.dreams-global-writing"
+      ]
+    ]
+  },
+  "sk-eigo-daily": {
+    "subject": "eigo",
+    "unlock": [
+      "eigo.g4.days-time-routines"
+    ],
+    "levels": [
+      [
+        "eigo.g5.daily-life-shopping"
+      ],
+      [
+        "eigo.g6.school-life-past"
+      ],
+      [
+        "eigo.g6.dreams-global-writing"
+      ]
+    ]
+  },
+  "sk-eigo-town": {
+    "subject": "eigo",
+    "unlock": [
+      "eigo.g4.directions-requests",
+      "eigo.g5.alphabet-self-introduction"
+    ],
+    "levels": [
+      [
+        "eigo.g5.town-abilities-writing"
+      ],
+      [
+        "eigo.g6.culture-travel-reading"
+      ],
+      [
+        "eigo.g6.dreams-global-writing"
+      ]
+    ]
+  },
+  "sk-eigo-memory": {
+    "subject": "eigo",
+    "unlock": [
+      "eigo.g5.alphabet-self-introduction",
+      "eigo.g5.daily-life-shopping"
+    ],
+    "levels": [
+      [
+        "eigo.g6.school-life-past"
+      ],
+      [
+        "eigo.g6.culture-travel-reading"
+      ],
+      [
+        "eigo.g6.dreams-global-writing"
+      ]
+    ]
+  },
+  "sk-eigo-travel": {
+    "subject": "eigo",
+    "unlock": [
+      "eigo.g4.directions-requests",
+      "eigo.g5.daily-life-shopping"
+    ],
+    "levels": [
+      [
+        "eigo.g5.town-abilities-writing"
+      ],
+      [
+        "eigo.g6.culture-travel-reading"
+      ],
+      [
+        "eigo.g6.dreams-global-writing"
+      ]
+    ]
+  },
+  "sk-eigo-dream": {
+    "subject": "eigo",
+    "unlock": [
+      "eigo.g6.school-life-past"
+    ],
+    "levels": [
+      [
+        "eigo.g5.town-abilities-writing"
+      ],
+      [
+        "eigo.g6.culture-travel-reading"
+      ],
+      [
+        "eigo.g6.dreams-global-writing"
+      ]
+    ]
+  },
+  "sk-shakai-g3-map": {
+    "subject": "shakai",
+    "unlock": [],
+    "levels": [
+      [
+        "shakai.g3.legacy-cur-1403-01"
+      ],
+      [
+        "shakai.g4.todofuken"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-1"
+      ]
+    ]
+  },
+  "sk-shakai-g3-heritage": {
+    "subject": "shakai",
+    "unlock": [],
+    "levels": [
+      [
+        "shakai.g3.legacy-cur-1403-01"
+      ],
+      [
+        "shakai.g3.legacy-cur-1403-04"
+      ],
+      [
+        "shakai.g4.legacy-cur-1404-04"
+      ]
+    ]
+  },
+  "sk-shakai-g3-town": {
+    "subject": "shakai",
+    "unlock": [],
+    "levels": [
+      [
+        "shakai.g3.legacy-cur-1403-01"
+      ],
+      [
+        "shakai.g3.legacy-cur-1403-02"
+      ],
+      [
+        "shakai.g4.legacy-cur-1404-05"
+      ]
+    ]
+  },
+  "sk-shakai-g3-work": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g3.legacy-cur-1403-01"
+    ],
+    "levels": [
+      [
+        "shakai.g3.legacy-cur-1403-02"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-4"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-6"
+      ]
+    ]
+  },
+  "sk-shakai-g3-safety": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g3.legacy-cur-1403-01"
+    ],
+    "levels": [
+      [
+        "shakai.g3.legacy-cur-1403-03"
+      ],
+      [
+        "shakai.g4.legacy-cur-1404-03"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-2"
+      ]
+    ]
+  },
+  "sk-shakai-g3-change": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g3.legacy-cur-1403-01"
+    ],
+    "levels": [
+      [
+        "shakai.g3.legacy-cur-1403-04"
+      ],
+      [
+        "shakai.g4.legacy-cur-1404-04"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-8"
+      ]
+    ]
+  },
+  "sk-shakai-g4-region": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g3.legacy-cur-1403-01"
+    ],
+    "levels": [
+      [
+        "shakai.g4.todofuken"
+      ],
+      [
+        "shakai.g4.legacy-cur-1404-05"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-1"
+      ]
+    ]
+  },
+  "sk-shakai-g4-utilities": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g3.legacy-cur-1403-02"
+    ],
+    "levels": [
+      [
+        "shakai.g4.legacy-cur-1404-02"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-6"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-8"
+      ]
+    ]
+  },
+  "sk-shakai-g4-waste": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g3.legacy-cur-1403-02"
+    ],
+    "levels": [
+      [
+        "shakai.g4.legacy-cur-1404-02"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-8"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-11"
+      ]
+    ]
+  },
+  "sk-shakai-g4-disaster": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g3.legacy-cur-1403-03"
+    ],
+    "levels": [
+      [
+        "shakai.g4.legacy-cur-1404-03"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-2"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-8"
+      ]
+    ]
+  },
+  "sk-shakai-g4-heritage": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g3.legacy-cur-1403-04"
+    ],
+    "levels": [
+      [
+        "shakai.g4.legacy-cur-1404-04"
+      ],
+      [
+        "shakai.g4.legacy-cur-1404-05"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-3"
+      ]
+    ]
+  },
+  "sk-shakai-g4-waterworks": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g3.legacy-cur-1403-04",
+      "shakai.g4.legacy-cur-1404-02"
+    ],
+    "levels": [
+      [
+        "shakai.g4.legacy-cur-1404-04"
+      ],
+      [
+        "shakai.g4.legacy-cur-1404-05"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-3"
+      ]
+    ]
+  },
+  "sk-shakai-g4-nature": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g4.legacy-cur-1404-02"
+    ],
+    "levels": [
+      [
+        "shakai.g4.legacy-cur-1404-05"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-3"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-8"
+      ]
+    ]
+  },
+  "sk-shakai-g4-international": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g3.legacy-cur-1403-01",
+      "shakai.g4.todofuken"
+    ],
+    "levels": [
+      [
+        "shakai.g4.legacy-cur-1404-05"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-1"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-11"
+      ]
+    ]
+  },
+  "sk-shakai-g4-industry": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g3.legacy-cur-1403-02",
+      "shakai.g4.legacy-cur-1404-04"
+    ],
+    "levels": [
+      [
+        "shakai.g4.legacy-cur-1404-05"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-4"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-6"
+      ]
+    ]
+  },
+  "sk-shakai-g4-community": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g3.legacy-cur-1403-03",
+      "shakai.g4.legacy-cur-1404-02"
+    ],
+    "levels": [
+      [
+        "shakai.g4.legacy-cur-1404-05"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-8"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-2"
+      ]
+    ]
+  },
+  "sk-shakai-g5-world": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g4.todofuken"
+    ],
+    "levels": [
+      [
+        "shakai.g5.legacy-soc-5-1"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-6"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-11"
+      ]
+    ]
+  },
+  "sk-shakai-g5-land": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g4.todofuken",
+      "shakai.g5.legacy-soc-5-1"
+    ],
+    "levels": [
+      [
+        "shakai.g5.legacy-soc-5-2"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-3"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-8"
+      ]
+    ]
+  },
+  "sk-shakai-g5-region": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g4.legacy-cur-1404-05",
+      "shakai.g5.legacy-soc-5-2"
+    ],
+    "levels": [
+      [
+        "shakai.g5.legacy-soc-5-3"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-4"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-8"
+      ]
+    ]
+  },
+  "sk-shakai-g5-agriculture": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g3.legacy-cur-1403-02",
+      "shakai.g5.legacy-soc-5-2"
+    ],
+    "levels": [
+      [
+        "shakai.g5.legacy-soc-5-4"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-5"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-8"
+      ]
+    ]
+  },
+  "sk-shakai-g5-food": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g3.legacy-cur-1403-02",
+      "shakai.g5.legacy-soc-5-3"
+    ],
+    "levels": [
+      [
+        "shakai.g5.legacy-soc-5-4"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-5"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-6"
+      ]
+    ]
+  },
+  "sk-shakai-g5-industry": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g3.legacy-cur-1403-02",
+      "shakai.g4.legacy-cur-1404-05"
+    ],
+    "levels": [
+      [
+        "shakai.g5.legacy-soc-5-6"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-7"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-11"
+      ]
+    ]
+  },
+  "sk-shakai-g5-information": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g3.legacy-cur-1403-01",
+      "shakai.g3.legacy-cur-1403-02"
+    ],
+    "levels": [
+      [
+        "shakai.g5.legacy-soc-5-7"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-1"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-11"
+      ]
+    ]
+  },
+  "sk-shakai-g5-environment": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g4.legacy-cur-1404-03",
+      "shakai.g5.legacy-soc-5-2"
+    ],
+    "levels": [
+      [
+        "shakai.g5.legacy-soc-5-8"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-2"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-11"
+      ]
+    ]
+  },
+  "sk-shakai-g6-constitution": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g3.legacy-cur-1403-03",
+      "shakai.g4.legacy-cur-1404-03"
+    ],
+    "levels": [
+      [
+        "shakai.g6.legacy-soc-6-1"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-2"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-11"
+      ]
+    ]
+  },
+  "sk-shakai-g6-government": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g6.legacy-soc-6-1"
+    ],
+    "levels": [
+      [
+        "shakai.g6.legacy-soc-6-2"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-10"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-11"
+      ]
+    ]
+  },
+  "sk-shakai-g6-ancient": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g3.legacy-cur-1403-04",
+      "shakai.g4.legacy-cur-1404-04"
+    ],
+    "levels": [
+      [
+        "shakai.g6.legacy-soc-6-3"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-4"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-5"
+      ]
+    ]
+  },
+  "sk-shakai-g6-nara-heian": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g6.legacy-soc-6-3"
+    ],
+    "levels": [
+      [
+        "shakai.g6.legacy-soc-6-4"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-5"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-6"
+      ]
+    ]
+  },
+  "sk-shakai-g6-kamakura": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g6.legacy-soc-6-4"
+    ],
+    "levels": [
+      [
+        "shakai.g6.legacy-soc-6-5"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-6"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-7"
+      ]
+    ]
+  },
+  "sk-shakai-g6-sengoku": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g6.legacy-soc-6-5"
+    ],
+    "levels": [
+      [
+        "shakai.g6.legacy-soc-6-6"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-7"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-8"
+      ]
+    ]
+  },
+  "sk-shakai-g6-edo": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g6.legacy-soc-6-6"
+    ],
+    "levels": [
+      [
+        "shakai.g6.legacy-soc-6-7"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-8"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-9"
+      ]
+    ]
+  },
+  "sk-shakai-g6-meiji": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g6.legacy-soc-6-7"
+    ],
+    "levels": [
+      [
+        "shakai.g6.legacy-soc-6-8"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-9"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-10"
+      ]
+    ]
+  },
+  "sk-shakai-g6-modern": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g6.legacy-soc-6-8"
+    ],
+    "levels": [
+      [
+        "shakai.g6.legacy-soc-6-9"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-10"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-11"
+      ]
+    ]
+  },
+  "sk-shakai-g6-war": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g6.legacy-soc-6-9"
+    ],
+    "levels": [
+      [
+        "shakai.g6.legacy-soc-6-10"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-1"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-11"
+      ]
+    ]
+  },
+  "sk-shakai-g6-postwar": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g6.legacy-soc-6-1",
+      "shakai.g6.legacy-soc-6-9"
+    ],
+    "levels": [
+      [
+        "shakai.g6.legacy-soc-6-10"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-2"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-11"
+      ]
+    ]
+  },
+  "sk-shakai-g6-world": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g5.legacy-soc-5-1",
+      "shakai.g6.legacy-soc-6-10"
+    ],
+    "levels": [
+      [
+        "shakai.g6.legacy-soc-6-1"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-2"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-11"
+      ]
+    ]
+  },
+  "sk-shakai-g5-transport": {
+    "subject": "shakai",
+    "unlock": [
+      "shakai.g3.legacy-cur-1403-02",
+      "shakai.g5.legacy-soc-5-4"
+    ],
+    "levels": [
+      [
+        "shakai.g5.legacy-soc-5-5"
+      ],
+      [
+        "shakai.g5.legacy-soc-5-6"
+      ],
+      [
+        "shakai.g6.legacy-soc-6-11"
+      ]
+    ]
+  },
+  "sk-rika-g3-observe": {
+    "subject": "rika",
+    "unlock": [],
+    "levels": [
+      [
+        "rika.g3.legacy-cur-1503-01"
+      ],
+      [
+        "rika.g3.legacy-cur-1503-03"
+      ],
+      [
+        "rika.g4.legacy-cur-1504-02"
+      ]
+    ]
+  },
+  "sk-rika-g3-plants-grow": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-01"
+    ],
+    "levels": [
+      [
+        "rika.g3.legacy-cur-1503-02"
+      ],
+      [
+        "rika.g3.legacy-cur-1503-04"
+      ],
+      [
+        "rika.g5.legacy-sci-5-2"
+      ]
+    ]
+  },
+  "sk-rika-g3-insects": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-01"
+    ],
+    "levels": [
+      [
+        "rika.g3.legacy-cur-1503-03"
+      ],
+      [
+        "rika.g4.legacy-cur-1504-18"
+      ],
+      [
+        "rika.g6.legacy-sci-6-5"
+      ]
+    ]
+  },
+  "sk-rika-g3-plants-body": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-02"
+    ],
+    "levels": [
+      [
+        "rika.g3.legacy-cur-1503-04"
+      ],
+      [
+        "rika.g5.legacy-sci-5-2"
+      ],
+      [
+        "rika.g6.legacy-sci-6-4"
+      ]
+    ]
+  },
+  "sk-rika-g3-light": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-01"
+    ],
+    "levels": [
+      [
+        "rika.g3.legacy-cur-1503-05"
+      ],
+      [
+        "rika.g3.legacy-cur-1503-07"
+      ],
+      [
+        "rika.g6.legacy-sci-6-6"
+      ]
+    ]
+  },
+  "sk-rika-g3-wind-rubber": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-01"
+    ],
+    "levels": [
+      [
+        "rika.g3.legacy-cur-1503-06"
+      ],
+      [
+        "rika.g5.legacy-sci-5-10"
+      ],
+      [
+        "rika.g6.legacy-sci-6-8"
+      ]
+    ]
+  },
+  "sk-rika-g3-sun-shadow": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-05"
+    ],
+    "levels": [
+      [
+        "rika.g3.legacy-cur-1503-07"
+      ],
+      [
+        "rika.g4.legacy-cur-1504-01"
+      ],
+      [
+        "rika.g6.legacy-sci-6-6"
+      ]
+    ]
+  },
+  "sk-rika-g3-electricity": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-01"
+    ],
+    "levels": [
+      [
+        "rika.g3.legacy-cur-1503-08"
+      ],
+      [
+        "rika.g4.legacy-cur-1504-03"
+      ],
+      [
+        "rika.g6.legacy-sci-6-10"
+      ]
+    ]
+  },
+  "sk-rika-g3-magnet": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-01"
+    ],
+    "levels": [
+      [
+        "rika.g3.legacy-cur-1503-09"
+      ],
+      [
+        "rika.g5.legacy-sci-5-9"
+      ],
+      [
+        "rika.g6.legacy-sci-6-10"
+      ]
+    ]
+  },
+  "sk-rika-g3-weight": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-01"
+    ],
+    "levels": [
+      [
+        "rika.g3.legacy-cur-1503-10"
+      ],
+      [
+        "rika.g5.legacy-sci-5-8"
+      ],
+      [
+        "rika.g6.legacy-sci-6-8"
+      ]
+    ]
+  },
+  "sk-rika-g3-sound": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-01"
+    ],
+    "levels": [
+      [
+        "rika.g3.legacy-cur-1503-05"
+      ],
+      [
+        "rika.g5.legacy-sci-5-10"
+      ],
+      [
+        "rika.g6.legacy-sci-6-8"
+      ]
+    ]
+  },
+  "sk-rika-g4-temperature": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-07"
+    ],
+    "levels": [
+      [
+        "rika.g4.legacy-cur-1504-01"
+      ],
+      [
+        "rika.g5.legacy-sci-5-1"
+      ],
+      [
+        "rika.g5.legacy-sci-5-5"
+      ]
+    ]
+  },
+  "sk-rika-g4-seasons": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-01",
+      "rika.g3.legacy-cur-1503-02"
+    ],
+    "levels": [
+      [
+        "rika.g4.legacy-cur-1504-02"
+      ],
+      [
+        "rika.g4.legacy-cur-1504-13"
+      ],
+      [
+        "rika.g4.legacy-cur-1504-18"
+      ]
+    ]
+  },
+  "sk-rika-g4-circuit": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-08"
+    ],
+    "levels": [
+      [
+        "rika.g4.legacy-cur-1504-03"
+      ],
+      [
+        "rika.g4.legacy-cur-1504-04"
+      ],
+      [
+        "rika.g5.legacy-sci-5-9"
+      ]
+    ]
+  },
+  "sk-rika-g4-air-water": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-10"
+    ],
+    "levels": [
+      [
+        "rika.g4.legacy-cur-1504-05"
+      ],
+      [
+        "rika.g4.legacy-cur-1504-14"
+      ],
+      [
+        "rika.g4.mizu-no-sugata"
+      ]
+    ]
+  },
+  "sk-rika-g4-stars": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-07"
+    ],
+    "levels": [
+      [
+        "rika.g4.legacy-cur-1504-07"
+      ],
+      [
+        "rika.g4.legacy-cur-1504-16"
+      ],
+      [
+        "rika.g4.legacy-cur-1504-11"
+      ]
+    ]
+  },
+  "sk-rika-g4-rainwater": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-07"
+    ],
+    "levels": [
+      [
+        "rika.g4.legacy-cur-1504-08"
+      ],
+      [
+        "rika.g4.legacy-cur-1504-09"
+      ],
+      [
+        "rika.g5.legacy-sci-5-6"
+      ]
+    ]
+  },
+  "sk-rika-g4-vapor": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g4.legacy-cur-1504-08"
+    ],
+    "levels": [
+      [
+        "rika.g4.legacy-cur-1504-09"
+      ],
+      [
+        "rika.g4.mizu-no-sugata"
+      ],
+      [
+        "rika.g5.legacy-sci-5-1"
+      ]
+    ]
+  },
+  "sk-rika-g4-moon": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-07"
+    ],
+    "levels": [
+      [
+        "rika.g4.legacy-cur-1504-10"
+      ],
+      [
+        "rika.g4.legacy-cur-1504-11"
+      ],
+      [
+        "rika.g6.legacy-sci-6-6"
+      ]
+    ]
+  },
+  "sk-rika-g4-body": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-03"
+    ],
+    "levels": [
+      [
+        "rika.g4.legacy-cur-1504-12"
+      ],
+      [
+        "rika.g6.legacy-sci-6-2"
+      ],
+      [
+        "rika.g6.legacy-sci-6-3"
+      ]
+    ]
+  },
+  "sk-rika-g4-volume": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g4.legacy-cur-1504-05"
+    ],
+    "levels": [
+      [
+        "rika.g4.legacy-cur-1504-14"
+      ],
+      [
+        "rika.g4.legacy-cur-1504-15"
+      ],
+      [
+        "rika.g4.mizu-no-sugata"
+      ]
+    ]
+  },
+  "sk-rika-g4-heat": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g4.legacy-cur-1504-14"
+    ],
+    "levels": [
+      [
+        "rika.g4.legacy-cur-1504-19"
+      ],
+      [
+        "rika.g4.legacy-cur-1504-20"
+      ],
+      [
+        "rika.g4.mizu-no-sugata"
+      ]
+    ]
+  },
+  "sk-rika-g4-water-state": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g4.legacy-cur-1504-09",
+      "rika.g4.legacy-cur-1504-19"
+    ],
+    "levels": [
+      [
+        "rika.g4.mizu-no-sugata"
+      ],
+      [
+        "rika.g5.legacy-sci-5-1"
+      ],
+      [
+        "rika.g5.legacy-sci-5-5"
+      ]
+    ]
+  },
+  "sk-rika-g5-weather": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g4.legacy-cur-1504-01"
+    ],
+    "levels": [
+      [
+        "rika.g5.legacy-sci-5-1"
+      ],
+      [
+        "rika.g5.legacy-sci-5-5"
+      ],
+      [
+        "rika.g5.legacy-sci-5-6"
+      ]
+    ]
+  },
+  "sk-rika-g5-germination": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-02",
+      "rika.g3.legacy-cur-1503-04"
+    ],
+    "levels": [
+      [
+        "rika.g5.legacy-sci-5-2"
+      ],
+      [
+        "rika.g5.legacy-sci-5-4"
+      ],
+      [
+        "rika.g6.legacy-sci-6-4"
+      ]
+    ]
+  },
+  "sk-rika-g5-fish": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-03"
+    ],
+    "levels": [
+      [
+        "rika.g5.legacy-sci-5-3"
+      ],
+      [
+        "rika.g5.legacy-sci-5-7"
+      ],
+      [
+        "rika.g6.legacy-sci-6-5"
+      ]
+    ]
+  },
+  "sk-rika-g5-flower": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g5.legacy-sci-5-2",
+      "rika.g3.legacy-cur-1503-03"
+    ],
+    "levels": [
+      [
+        "rika.g5.legacy-sci-5-4"
+      ],
+      [
+        "rika.g6.legacy-sci-6-4"
+      ],
+      [
+        "rika.g6.legacy-sci-6-5"
+      ]
+    ]
+  },
+  "sk-rika-g5-typhoon": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g5.legacy-sci-5-1"
+    ],
+    "levels": [
+      [
+        "rika.g5.legacy-sci-5-5"
+      ],
+      [
+        "rika.g5.legacy-sci-5-6"
+      ],
+      [
+        "rika.g6.legacy-sci-6-7"
+      ]
+    ]
+  },
+  "sk-rika-g5-river": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g4.legacy-cur-1504-08",
+      "rika.g4.legacy-cur-1504-09"
+    ],
+    "levels": [
+      [
+        "rika.g5.legacy-sci-5-6"
+      ],
+      [
+        "rika.g6.legacy-sci-6-7"
+      ],
+      [
+        "rika.g6.legacy-sci-6-5"
+      ]
+    ]
+  },
+  "sk-rika-g5-birth": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g5.legacy-sci-5-3",
+      "rika.g4.legacy-cur-1504-12"
+    ],
+    "levels": [
+      [
+        "rika.g5.legacy-sci-5-7"
+      ],
+      [
+        "rika.g6.legacy-sci-6-2"
+      ],
+      [
+        "rika.g6.legacy-sci-6-3"
+      ]
+    ]
+  },
+  "sk-rika-g5-solution": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-10",
+      "rika.g4.mizu-no-sugata"
+    ],
+    "levels": [
+      [
+        "rika.g5.legacy-sci-5-8"
+      ],
+      [
+        "rika.g6.legacy-sci-6-1"
+      ],
+      [
+        "rika.g6.legacy-sci-6-9"
+      ]
+    ]
+  },
+  "sk-rika-g5-electromagnet": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-09",
+      "rika.g4.legacy-cur-1504-03"
+    ],
+    "levels": [
+      [
+        "rika.g4.legacy-cur-1504-04"
+      ],
+      [
+        "rika.g5.legacy-sci-5-9"
+      ],
+      [
+        "rika.g6.legacy-sci-6-10"
+      ]
+    ]
+  },
+  "sk-rika-g5-pendulum": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-06",
+      "rika.g3.legacy-cur-1503-10"
+    ],
+    "levels": [
+      [
+        "rika.g5.legacy-sci-5-10"
+      ],
+      [
+        "rika.g4.legacy-cur-1504-12"
+      ],
+      [
+        "rika.g6.legacy-sci-6-8"
+      ]
+    ]
+  },
+  "sk-rika-g6-burning": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g4.legacy-cur-1504-05",
+      "rika.g4.mizu-no-sugata"
+    ],
+    "levels": [
+      [
+        "rika.g6.legacy-sci-6-1"
+      ],
+      [
+        "rika.g6.legacy-sci-6-2"
+      ],
+      [
+        "rika.g6.legacy-sci-6-5"
+      ]
+    ]
+  },
+  "sk-rika-g6-digestion": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g4.legacy-cur-1504-12",
+      "rika.g5.legacy-sci-5-7"
+    ],
+    "levels": [
+      [
+        "rika.g6.legacy-sci-6-2"
+      ],
+      [
+        "rika.g6.legacy-sci-6-3"
+      ],
+      [
+        "rika.g6.legacy-sci-6-5"
+      ]
+    ]
+  },
+  "sk-rika-g6-circulation": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g6.legacy-sci-6-2"
+    ],
+    "levels": [
+      [
+        "rika.g6.legacy-sci-6-3"
+      ],
+      [
+        "rika.g6.legacy-sci-6-4"
+      ],
+      [
+        "rika.g6.legacy-sci-6-5"
+      ]
+    ]
+  },
+  "sk-rika-g6-plants": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-04",
+      "rika.g5.legacy-sci-5-2"
+    ],
+    "levels": [
+      [
+        "rika.g5.legacy-sci-5-4"
+      ],
+      [
+        "rika.g6.legacy-sci-6-4"
+      ],
+      [
+        "rika.g6.legacy-sci-6-5"
+      ]
+    ]
+  },
+  "sk-rika-g6-ecosystem": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g4.legacy-cur-1504-18",
+      "rika.g6.legacy-sci-6-4"
+    ],
+    "levels": [
+      [
+        "rika.g6.legacy-sci-6-3"
+      ],
+      [
+        "rika.g6.legacy-sci-6-1"
+      ],
+      [
+        "rika.g6.legacy-sci-6-5"
+      ]
+    ]
+  },
+  "sk-rika-g6-moon": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-07",
+      "rika.g4.legacy-cur-1504-10"
+    ],
+    "levels": [
+      [
+        "rika.g4.legacy-cur-1504-16"
+      ],
+      [
+        "rika.g4.legacy-cur-1504-11"
+      ],
+      [
+        "rika.g6.legacy-sci-6-6"
+      ]
+    ]
+  },
+  "sk-rika-g6-earth": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g5.legacy-sci-5-6"
+    ],
+    "levels": [
+      [
+        "rika.g5.legacy-sci-5-5"
+      ],
+      [
+        "rika.g6.legacy-sci-6-7"
+      ],
+      [
+        "rika.g6.legacy-sci-6-5"
+      ]
+    ]
+  },
+  "sk-rika-g6-lever": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-06",
+      "rika.g5.legacy-sci-5-10"
+    ],
+    "levels": [
+      [
+        "rika.g4.legacy-cur-1504-12"
+      ],
+      [
+        "rika.g6.legacy-sci-6-3"
+      ],
+      [
+        "rika.g6.legacy-sci-6-8"
+      ]
+    ]
+  },
+  "sk-rika-g6-solution": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g4.mizu-no-sugata",
+      "rika.g5.legacy-sci-5-8"
+    ],
+    "levels": [
+      [
+        "rika.g6.legacy-sci-6-1"
+      ],
+      [
+        "rika.g6.legacy-sci-6-4"
+      ],
+      [
+        "rika.g6.legacy-sci-6-9"
+      ]
+    ]
+  },
+  "sk-rika-g6-electricity": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g4.legacy-cur-1504-03",
+      "rika.g5.legacy-sci-5-9"
+    ],
+    "levels": [
+      [
+        "rika.g3.legacy-cur-1503-05"
+      ],
+      [
+        "rika.g4.legacy-cur-1504-19"
+      ],
+      [
+        "rika.g6.legacy-sci-6-10"
+      ]
+    ]
+  },
+  "sk-rika-g5-microscope": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-01",
+      "rika.g3.legacy-cur-1503-03"
+    ],
+    "levels": [
+      [
+        "rika.g5.legacy-sci-5-3"
+      ],
+      [
+        "rika.g5.legacy-sci-5-4"
+      ],
+      [
+        "rika.g6.legacy-sci-6-5"
+      ]
+    ]
+  },
+  "sk-rika-g6-microscope": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g5.legacy-sci-5-3",
+      "rika.g5.legacy-sci-5-4"
+    ],
+    "levels": [
+      [
+        "rika.g6.legacy-sci-6-2"
+      ],
+      [
+        "rika.g6.legacy-sci-6-4"
+      ],
+      [
+        "rika.g6.legacy-sci-6-5"
+      ]
+    ]
+  },
+  "sk-rika-g5-measuring": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-10"
+    ],
+    "levels": [
+      [
+        "rika.g5.legacy-sci-5-8"
+      ],
+      [
+        "rika.g6.legacy-sci-6-1"
+      ],
+      [
+        "rika.g6.legacy-sci-6-9"
+      ]
+    ]
+  },
+  "sk-rika-g6-gas-starch-tests": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g5.legacy-sci-5-8",
+      "rika.g4.mizu-no-sugata"
+    ],
+    "levels": [
+      [
+        "rika.g6.legacy-sci-6-1"
+      ],
+      [
+        "rika.g6.legacy-sci-6-2"
+      ],
+      [
+        "rika.g6.legacy-sci-6-9"
+      ]
+    ]
+  },
+  "sk-rika-g4-water-temperature": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g4.legacy-cur-1504-01",
+      "rika.g4.legacy-cur-1504-14"
+    ],
+    "levels": [
+      [
+        "rika.g4.legacy-cur-1504-19"
+      ],
+      [
+        "rika.g4.legacy-cur-1504-20"
+      ],
+      [
+        "rika.g4.mizu-no-sugata"
+      ]
+    ]
+  },
+  "sk-rika-g5-starch-test": {
+    "subject": "rika",
+    "unlock": [
+      "rika.g3.legacy-cur-1503-02",
+      "rika.g3.legacy-cur-1503-04"
+    ],
+    "levels": [
+      [
+        "rika.g5.legacy-sci-5-2"
+      ],
+      [
+        "rika.g5.legacy-sci-5-4"
+      ],
+      [
+        "rika.g6.legacy-sci-6-4"
+      ]
+    ]
+  },
+  "sk-kokugo-1-readkanji": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g1.hiragana"
+    ],
+    "levels": [
+      [
+        "kokugo.g1.kanji"
+      ],
+      [
+        "kokugo.g2.kanji"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-6"
+      ]
+    ]
+  },
+  "sk-kanji-giri": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g1.hiragana"
+    ],
+    "levels": [
+      [
+        "kokugo.g1.kanji"
+      ],
+      [
+        "kokugo.g2.kanji"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-18"
+      ]
+    ]
+  },
+  "sk-kokugo-1-words": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g1.kotoba-asobi"
+    ],
+    "levels": [
+      [
+        "kokugo.g1.kanji"
+      ],
+      [
+        "kokugo.g2.vocabulary"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-5"
+      ]
+    ]
+  },
+  "sk-bun-no-tsubasa": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g1.hiragana"
+    ],
+    "levels": [
+      [
+        "kokugo.g1.joshi"
+      ],
+      [
+        "kokugo.g1.bun-no-kimari"
+      ],
+      [
+        "kokugo.g2.legacy-jpn-2-5"
+      ]
+    ]
+  },
+  "sk-kokugo-1-reading": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g1.bun-no-kimari",
+      "kokugo.g1.joshi"
+    ],
+    "levels": [
+      [
+        "kokugo.g1.dokkai"
+      ],
+      [
+        "kokugo.g2.reading-sequence"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-10"
+      ]
+    ]
+  },
+  "sk-kokugo-1-express": {
+    "subject": "kokugo",
+    "unlock": [],
+    "levels": [
+      [
+        "kokugo.g1.hanasu-kiku"
+      ],
+      [
+        "kokugo.g1.tsutaeru"
+      ],
+      [
+        "kokugo.g2.speaking-listening"
+      ]
+    ]
+  },
+  "sk-kokugo-1-kana": {
+    "subject": "kokugo",
+    "unlock": [],
+    "levels": [
+      [
+        "kokugo.g1.hiragana"
+      ],
+      [
+        "kokugo.g1.katakana"
+      ],
+      [
+        "kokugo.g1.bun-no-kimari"
+      ]
+    ]
+  },
+  "sk-kokugo-2-readkanji": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g1.kanji"
+    ],
+    "levels": [
+      [
+        "kokugo.g2.kanji"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-1"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-6"
+      ]
+    ]
+  },
+  "sk-kokugo-2-kanji-parts": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g1.kanji"
+    ],
+    "levels": [
+      [
+        "kokugo.g2.kanji"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-2"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-14"
+      ]
+    ]
+  },
+  "sk-kokugo-2-writekanji": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g1.kanji",
+      "kokugo.g1.bun-no-kimari"
+    ],
+    "levels": [
+      [
+        "kokugo.g2.kanji"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-1"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-18"
+      ]
+    ]
+  },
+  "sk-kokugo-2-words": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g1.kotoba-asobi"
+    ],
+    "levels": [
+      [
+        "kokugo.g2.vocabulary"
+      ],
+      [
+        "kokugo.g2.legacy-jpn-2-4"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-5"
+      ]
+    ]
+  },
+  "sk-kokugo-2-sentence": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g1.bun-no-kimari",
+      "kokugo.g1.joshi"
+    ],
+    "levels": [
+      [
+        "kokugo.g2.legacy-jpn-2-3"
+      ],
+      [
+        "kokugo.g2.bun-no-kimari"
+      ],
+      [
+        "kokugo.g2.legacy-jpn-2-5"
+      ]
+    ]
+  },
+  "sk-kokugo-2-reading": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g1.dokkai",
+      "kokugo.g1.tsutaeru"
+    ],
+    "levels": [
+      [
+        "kokugo.g2.reading-sequence"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-7"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-20"
+      ]
+    ]
+  },
+  "sk-kokugo-2-express": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g1.hanasu-kiku",
+      "kokugo.g1.tsutaeru"
+    ],
+    "levels": [
+      [
+        "kokugo.g2.speaking-listening"
+      ],
+      [
+        "kokugo.g2.observation-writing"
+      ],
+      [
+        "kokugo.g4.legacy-jpn-4-5"
+      ]
+    ]
+  },
+  "sk-kokugo-3-readkanji": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g2.kanji"
+    ],
+    "levels": [
+      [
+        "kokugo.g3.legacy-jpn-3-1"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-6"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-23"
+      ]
+    ]
+  },
+  "sk-kokugo-3-kanji-parts": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g2.kanji"
+    ],
+    "levels": [
+      [
+        "kokugo.g3.legacy-jpn-3-2"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-14"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-18"
+      ]
+    ]
+  },
+  "sk-kokugo-3-writekanji": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g2.kanji",
+      "kokugo.g2.bun-no-kimari"
+    ],
+    "levels": [
+      [
+        "kokugo.g3.legacy-jpn-3-1"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-18"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-23"
+      ]
+    ]
+  },
+  "sk-kokugo-3-words": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g2.vocabulary"
+    ],
+    "levels": [
+      [
+        "kokugo.g3.legacy-jpn-3-5"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-17"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-21"
+      ]
+    ]
+  },
+  "sk-kokugo-3-sentence": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g2.legacy-jpn-2-3",
+      "kokugo.g2.legacy-jpn-2-5"
+    ],
+    "levels": [
+      [
+        "kokugo.g3.legacy-jpn-3-4"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-12"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-16"
+      ]
+    ]
+  },
+  "sk-kokugo-3-reading": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g2.reading-sequence",
+      "kokugo.g2.legacy-jpn-2-3"
+    ],
+    "levels": [
+      [
+        "kokugo.g3.legacy-jpn-3-7"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-10"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-19",
+        "kokugo.g3.legacy-jpn-3-20"
+      ]
+    ]
+  },
+  "sk-kokugo-3-express": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g2.speaking-listening",
+      "kokugo.g2.observation-writing"
+    ],
+    "levels": [
+      [
+        "kokugo.g3.legacy-jpn-3-4"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-7"
+      ],
+      [
+        "kokugo.g4.legacy-jpn-4-5"
+      ]
+    ]
+  },
+  "sk-kokugo-3-kana": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g1.katakana"
+    ],
+    "levels": [
+      [
+        "kokugo.g3.legacy-jpn-3-5"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-15"
+      ],
+      [
+        "kokugo.g5.legacy-jpn-5-4"
+      ]
+    ]
+  },
+  "sk-kokugo-3-roman": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g1.hiragana",
+      "kokugo.g1.katakana"
+    ],
+    "levels": [
+      [
+        "kokugo.g3.legacy-jpn-3-15"
+      ],
+      [
+        "kokugo.g3.legacy-jpn-3-5"
+      ],
+      [
+        "kokugo.g5.legacy-jpn-5-4"
+      ]
+    ]
+  },
+  "sk-kokugo-4-readkanji": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g3.legacy-jpn-3-1"
+    ],
+    "levels": [
+      [
+        "kokugo.g4.legacy-jpn-4-1"
+      ],
+      [
+        "kokugo.g4.legacy-jpn-4-4"
+      ],
+      [
+        "kokugo.g4.legacy-jpn-4-30"
+      ]
+    ]
+  },
+  "sk-kokugo-4-writekanji": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g3.legacy-jpn-3-1",
+      "kokugo.g3.legacy-jpn-3-6"
+    ],
+    "levels": [
+      [
+        "kokugo.g4.legacy-jpn-4-1"
+      ],
+      [
+        "kokugo.g4.legacy-jpn-4-27"
+      ],
+      [
+        "kokugo.g4.legacy-jpn-4-30"
+      ]
+    ]
+  },
+  "sk-kokugo-4-words": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g3.legacy-jpn-3-5",
+      "kokugo.g3.legacy-jpn-3-17"
+    ],
+    "levels": [
+      [
+        "kokugo.g4.legacy-jpn-4-3"
+      ],
+      [
+        "kokugo.g4.legacy-jpn-4-35"
+      ],
+      [
+        "kokugo.g4.legacy-jpn-4-37"
+      ]
+    ]
+  },
+  "sk-kokugo-4-sentence": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g3.legacy-jpn-3-4",
+      "kokugo.g3.legacy-jpn-3-7"
+    ],
+    "levels": [
+      [
+        "kokugo.g4.legacy-jpn-4-2"
+      ],
+      [
+        "kokugo.g4.legacy-jpn-4-25"
+      ],
+      [
+        "kokugo.g4.legacy-jpn-4-36"
+      ]
+    ]
+  },
+  "sk-kokugo-4-reading": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g3.legacy-jpn-3-10",
+      "kokugo.g3.legacy-jpn-3-20"
+    ],
+    "levels": [
+      [
+        "kokugo.g4.legacy-jpn-4-31"
+      ],
+      [
+        "kokugo.g4.legacy-jpn-4-32"
+      ],
+      [
+        "kokugo.g4.legacy-jpn-4-39",
+        "kokugo.g4.legacy-jpn-4-40"
+      ]
+    ]
+  },
+  "sk-kokugo-4-express": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g2.observation-writing",
+      "kokugo.g2.bun-no-kimari"
+    ],
+    "levels": [
+      [
+        "kokugo.g4.legacy-jpn-4-5"
+      ],
+      [
+        "kokugo.g5.writing-with-evidence"
+      ],
+      [
+        "kokugo.g5.discussion-and-listening"
+      ]
+    ]
+  },
+  "sk-kokugo-5-readkanji": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g4.legacy-jpn-4-1"
+    ],
+    "levels": [
+      [
+        "kokugo.g5.legacy-jpn-5-kanji-1"
+      ],
+      [
+        "kokugo.g5.legacy-jpn-5-kanji-2"
+      ],
+      [
+        "kokugo.g5.legacy-jpn-5-kanji-7"
+      ]
+    ]
+  },
+  "sk-kokugo-5-writekanji": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g4.legacy-jpn-4-1",
+      "kokugo.g4.legacy-jpn-4-27"
+    ],
+    "levels": [
+      [
+        "kokugo.g5.legacy-jpn-5-1"
+      ],
+      [
+        "kokugo.g5.legacy-jpn-5-3"
+      ],
+      [
+        "kokugo.g6.legacy-jpn-6-1"
+      ]
+    ]
+  },
+  "sk-kokugo-5-words": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g4.legacy-jpn-4-3"
+    ],
+    "levels": [
+      [
+        "kokugo.g5.legacy-jpn-5-2"
+      ],
+      [
+        "kokugo.g5.legacy-jpn-5-4"
+      ],
+      [
+        "kokugo.g5.legacy-jpn-5-6"
+      ]
+    ]
+  },
+  "sk-kokugo-5-sentence": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g4.legacy-jpn-4-25",
+      "kokugo.g4.legacy-jpn-4-36"
+    ],
+    "levels": [
+      [
+        "kokugo.g5.legacy-jpn-5-1"
+      ],
+      [
+        "kokugo.g5.writing-with-evidence"
+      ],
+      [
+        "kokugo.g6.legacy-jpn-6-4"
+      ]
+    ]
+  },
+  "sk-kokugo-5-reading": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g4.legacy-jpn-4-31",
+      "kokugo.g4.legacy-jpn-4-32"
+    ],
+    "levels": [
+      [
+        "kokugo.g5.reading-evidence"
+      ],
+      [
+        "kokugo.g5.legacy-jpn-5-6"
+      ],
+      [
+        "kokugo.g6.reading-multiple-sources"
+      ]
+    ]
+  },
+  "sk-kokugo-5-express": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g4.legacy-jpn-4-5",
+      "kokugo.g2.speaking-listening"
+    ],
+    "levels": [
+      [
+        "kokugo.g5.writing-with-evidence"
+      ],
+      [
+        "kokugo.g5.discussion-and-listening"
+      ],
+      [
+        "kokugo.g6.discussion-consensus"
+      ]
+    ]
+  },
+  "sk-kokugo-5-kana": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g1.katakana",
+      "kokugo.g3.legacy-jpn-3-5"
+    ],
+    "levels": [
+      [
+        "kokugo.g5.legacy-jpn-5-4"
+      ],
+      [
+        "kokugo.g5.legacy-jpn-5-6"
+      ],
+      [
+        "kokugo.g6.legacy-jpn-6-2"
+      ]
+    ]
+  },
+  "sk-kokugo-6-readkanji": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g5.legacy-jpn-5-1"
+    ],
+    "levels": [
+      [
+        "kokugo.g6.legacy-jpn-6-kanji-2"
+      ],
+      [
+        "kokugo.g6.legacy-jpn-6-kanji-4"
+      ],
+      [
+        "kokugo.g6.legacy-jpn-6-kanji-9"
+      ]
+    ]
+  },
+  "sk-kokugo-6-writekanji": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g5.legacy-jpn-5-1",
+      "kokugo.g5.legacy-jpn-5-3"
+    ],
+    "levels": [
+      [
+        "kokugo.g6.legacy-jpn-6-1"
+      ],
+      [
+        "kokugo.g6.legacy-jpn-6-3"
+      ],
+      [
+        "kokugo.g6.writing-quotation-argument"
+      ]
+    ]
+  },
+  "sk-kokugo-6-words": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g5.legacy-jpn-5-2",
+      "kokugo.g5.legacy-jpn-5-4"
+    ],
+    "levels": [
+      [
+        "kokugo.g6.legacy-jpn-6-2"
+      ],
+      [
+        "kokugo.g6.legacy-jpn-6-3"
+      ],
+      [
+        "kokugo.g6.discussion-consensus"
+      ]
+    ]
+  },
+  "sk-kokugo-6-sentence": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g4.legacy-jpn-4-36",
+      "kokugo.g5.writing-with-evidence"
+    ],
+    "levels": [
+      [
+        "kokugo.g6.legacy-jpn-6-4"
+      ],
+      [
+        "kokugo.g6.reading-multiple-sources"
+      ],
+      [
+        "kokugo.g6.writing-quotation-argument"
+      ]
+    ]
+  },
+  "sk-kokugo-6-reading": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g5.reading-evidence",
+      "kokugo.g5.writing-with-evidence"
+    ],
+    "levels": [
+      [
+        "kokugo.g6.legacy-jpn-6-4"
+      ],
+      [
+        "kokugo.g6.reading-multiple-sources"
+      ],
+      [
+        "kokugo.g6.writing-quotation-argument"
+      ]
+    ]
+  },
+  "sk-kokugo-6-express": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g5.discussion-and-listening",
+      "kokugo.g5.writing-with-evidence"
+    ],
+    "levels": [
+      [
+        "kokugo.g6.legacy-jpn-6-4"
+      ],
+      [
+        "kokugo.g6.writing-quotation-argument"
+      ],
+      [
+        "kokugo.g6.discussion-consensus"
+      ]
+    ]
+  },
+  "sk-kokugo-4-kana": {
+    "subject": "kokugo",
+    "unlock": [
+      "kokugo.g3.legacy-jpn-3-1"
+    ],
+    "levels": [
+      [
+        "kokugo.g4.legacy-jpn-4-4"
+      ],
+      [
+        "kokugo.g4.legacy-jpn-4-28"
+      ],
+      [
+        "kokugo.g4.legacy-jpn-4-30"
+      ]
+    ]
+  }
+}

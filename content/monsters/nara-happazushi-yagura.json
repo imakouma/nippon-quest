@@ -5,6 +5,7 @@
   "area": "nara",
   "motifId": "kakinohazushi",
   "element": "mori",
+  "subjectAffinity": "seikatsu",
   "weakness": "hino",
   "baseStats": {
     "hp": 37.8,

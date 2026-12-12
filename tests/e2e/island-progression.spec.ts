@@ -1,5 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
-import { completeNewGameSetup } from './newGame';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { createNewGame } from '../../src/core/state/newGame';
+import type { QuestionBank } from '../../src/questions/engine';
+import { advanceQuestionFeedback } from './helpers/questionReview';
+import { completeNewGameSetup, seedFirstSaveSlot } from './newGame';
 
 const TOHOKU_SIGNS = ['aomori', 'iwate', 'miyagi', 'akita', 'yamagata', 'fukushima'];
 
@@ -74,36 +77,70 @@ async function savedProgress(
   });
 }
 
-async function useFirstSkill(page: Page): Promise<void> {
-  await page.locator('.nq-cmd[data-cmd="skill"]').click({ timeout: 1_000 });
-  await page.locator('[data-skill]:not(.nq-opt-off)').first().click({ timeout: 2_000 });
-  await expect(page.locator('.nq-bq')).toBeVisible({ timeout: 20_000 });
-  const choices = page.locator('.nq-choice');
-  if (await choices.first().isVisible()) {
-    for (
-      let index = 0;
-      index < (await choices.count()) && (await page.locator('.nq-bq').isVisible());
-      index += 1
-    )
-      await choices
-        .nth(index)
-        .click({ timeout: 1_000 })
-        .catch(() => undefined);
-    return;
-  }
-  const inputs = page.locator('.nq-q-input input');
-  if (await inputs.first().isVisible()) {
-    for (let index = 0; index < (await inputs.count()); index += 1) await inputs.nth(index).fill('0');
-    await page.getByRole('button', { name: 'こたえる' }).click();
-    return;
-  }
-  const map = page.locator('.nq-map-tap');
-  if (await map.isVisible()) {
-    await map.click({ position: { x: 20, y: 20 } });
-    return;
-  }
-  throw new Error('地方ボス戦で回答できない問題形式が表示されました');
+async function useCountingSkill(page: Page): Promise<void> {
+  const command = page.locator('.nq-cmd[data-cmd="skill"]');
+  if (await command.isVisible()) await command.click();
+  await page.locator('[data-skill="sk-kazoe-giri"]').click();
+  await expect(page.locator('#nq-question-prompt')).toContainText('6 をふたつにわけたもの');
+  await page.locator('.nq-choice').filter({ hasText: '3 と 3' }).click();
+  await advanceQuestionFeedback(page);
 }
+
+test('東北の城が開いたあとも訪問済みの県へ高速移動できる', async ({ page, hasTouch }) => {
+  test.setTimeout(60_000);
+  const activate = (control: Locator) => (hasTouch ? control.tap() : control.click());
+  await page.goto('/');
+  const game = createNewGame({ name: 'ハル', grade: 1 });
+  game.progress.position = { x: 656, y: 1392 };
+  game.progress.areaSigns = [...TOHOKU_SIGNS];
+  Object.assign(game.progress.counters, {
+    'story.prologue': 1,
+    'story.hero-identity': 1,
+    'story.aomori.first-wild': 2,
+    'visit:aomori-field': 1,
+    'visit:iwate-field': 1,
+  });
+  game.progress.eventsDone.push('tutorial.battle-basics');
+  await seedFirstSaveSlot(page, game);
+  await activate(page.getByRole('menuitem', { name: 'つづきから' }));
+  await activate(page.getByRole('button', { name: /スロット 1/ }));
+  const openRegion = async () => {
+    await activate(page.getByRole('button', { name: /の ちずを ひらく$/, exact: true }));
+    await activate(page.getByRole('button', { name: 'にほんちず', exact: true }));
+    await activate(page.getByRole('button', { name: /この ちほうを くわしく みる/ }));
+  };
+  const national = page.locator('.nq-japan-region-list');
+  for (const key of ['x', 'Escape']) {
+    await openRegion();
+    await expect(page.locator('.nq-wmap-national-back')).toBeFocused();
+    await page.keyboard.down(key);
+    await expect(national).toBeVisible();
+    await page.keyboard.down(key);
+    await page.keyboard.up(key);
+    await expect(national).toBeVisible();
+    await page.keyboard.press(key);
+    await expect(national).toHaveCount(0);
+  }
+  expect(await page.evaluate(() => window.__nq.registry.get('game').progress.currentMap)).toBe(
+    'aomori-field',
+  );
+  await openRegion();
+  const worldMap = page.getByRole('dialog', { name: 'にほんちず' });
+  await expect(worldMap.locator('.nq-wmap-castle')).toBeEnabled();
+  const warp = worldMap.getByRole('button', { name: 'ここへ いく' });
+  await expect(warp).toBeEnabled();
+  await page.keyboard.press('ArrowDown');
+  await expect(worldMap.locator('.nq-wmap-aname')).toContainText(/岩手|いわて/);
+  await page.keyboard.press('ArrowDown');
+  await expect(warp).toBeDisabled();
+  await page.keyboard.press('ArrowUp');
+  await expect(warp).toBeEnabled();
+  if (hasTouch) await activate(warp);
+  else await page.keyboard.press('z');
+  await expect
+    .poll(() => page.evaluate(() => window.__nq.registry.get('game').progress.currentMap))
+    .toBe('iwate-field');
+});
 
 test('タップだけで東北地方ボスを倒し、再読込後もバッグ拡張と北海道解放が残る', async ({ page }) => {
   test.setTimeout(300_000);
@@ -126,17 +163,18 @@ test('タップだけで東北地方ボスを倒し、再読込後もバッグ�
   await expect(page.getByRole('menuitem', { name: 'つづきから' })).toBeEnabled({ timeout: 30_000 });
   await seedTohokuBossReady(page);
   await page.getByRole('menuitem', { name: 'つづきから' }).click();
-  await page.getByRole('button', { name: /スロット 3 Lv/ }).click();
+  await page.getByRole('button', { name: /スロット 3.*Lv/ }).click();
   await expect(page.getByRole('button', { name: /の ちずを ひらく$/, exact: true })).toBeVisible({
     timeout: 30_000,
   });
+  await expect(page.locator('.nq-quest-objective')).toContainText('にほんちず');
   await page.getByRole('button', { name: /の ちずを ひらく$/, exact: true }).click();
-  await page.getByRole('button', { name: 'にほんちず' }).click();
+  await page.getByRole('button', { name: 'にほんちず', exact: true }).click();
   await page.getByRole('button', { name: /この ちほうを くわしく みる/ }).click();
 
   await expect(page.locator('.nq-wmap-island-boss')).toContainText('おしろ');
   await expect(page.locator('.nq-wmap-island-boss')).toContainText('ひらいた');
-  const challenge = page.locator('.nq-wmap-foot .nq-wmap-go');
+  const challenge = page.locator('.nq-wmap-castle');
   await expect(challenge).toBeVisible();
   await challenge.click();
 
@@ -145,16 +183,30 @@ test('タップだけで東北地方ボスを倒し、再読込後もバッグ�
   await yes.click();
 
   await expect(page.locator('.nq-box')).toBeVisible({ timeout: 30_000 });
-  // 文字送り中の戦闘開始文を1回目のタップで即時表示する。
-  await page.locator('.nq-box').click();
   await expect(page.locator('.nq-box-text')).toContainText('ロクフユノオウ');
   await expect(page.locator('.nq-box-next')).toBeVisible();
   await page.locator('.nq-box').click();
+  // 地方クリアの検証用に、この戦闘だけ出題候補を「かぞえぎり」の実問題1件に絞る。
+  // 選択肢のシャッフル、採点、技の命中とダメージは本編どおりに処理する。
+  await page.evaluate(() => {
+    const battle = window.__nq.scene.getScene('Battle');
+    const bank: QuestionBank = battle.registry.get('bank');
+    const question = bank.get('legacy.sansu.g1.math-1-1.1f7c6dd3b91a');
+    if (!question) throw new Error('かぞえぎりの出題を読み込めませんでした');
+    const BattleBank = bank.constructor as new () => QuestionBank;
+    const fixture = new BattleBank();
+    fixture.add(question);
+    Object.assign(battle, { bank: fixture });
+  });
   const skill = page.locator('.nq-cmd[data-cmd="skill"]');
   // 遅いCIランナーでは ボス戦だけで 90秒を こえることがあるため、余裕を もたせる。
   const battleDeadline = Date.now() + 150_000;
   while (Date.now() < battleDeadline && !(await page.locator('.nq-result').isVisible())) {
-    if (await skill.isVisible()) await useFirstSkill(page).catch(() => undefined);
+    if (
+      (await skill.isVisible()) ||
+      (await page.locator('[data-skill]:not(.nq-opt-off)').first().isVisible())
+    )
+      await useCountingSkill(page);
     else if (await page.locator('.nq-box-next').isVisible())
       await page
         .locator('.nq-box')
@@ -175,7 +227,12 @@ test('タップだけで東北地方ボスを倒し、再読込後もバッグ�
   await expect(page.locator('.nq-dlg')).toBeVisible({ timeout: 20_000 });
   await page.locator('.nq-dlg').click({ position: { x: 420, y: 410 } });
   await expect(page.locator('.nq-dlg')).toContainText('なぜ おまえが');
+  await page.reload();
+  await page.getByRole('menuitem', { name: 'つづきから' }).click();
+  await page.getByRole('button', { name: /スロット 3.*Lv/ }).click();
+  await expect(page.locator('.nq-dlg')).toContainText('なぜ おまえが', { timeout: 20_000 });
   await clickThroughDialogue(page);
+  await expect(page.locator('.nq-quest-objective')).toContainText('つぎの');
   await page.getByRole('button', { name: 'メニュー' }).click();
   await page
     .getByLabel('メニュー')
@@ -191,18 +248,18 @@ test('タップだけで東北地方ボスを倒し、再読込後もバッグ�
   await expect(page.getByRole('menuitem', { name: 'つづきから' })).toBeEnabled({ timeout: 30_000 });
   await page.waitForTimeout(500);
   await page.getByRole('menuitem', { name: 'つづきから' }).click();
-  await page.getByRole('button', { name: /スロット 3 Lv/ }).click();
+  await page.getByRole('button', { name: /スロット 3.*Lv/ }).click();
   await expect(page.getByRole('button', { name: /の ちずを ひらく$/, exact: true })).toBeVisible({
     timeout: 30_000,
   });
   await page.getByRole('button', { name: /の ちずを ひらく$/, exact: true }).click();
-  await page.getByRole('button', { name: 'にほんちず' }).click();
+  await page.getByRole('button', { name: 'にほんちず', exact: true }).click();
   await page.getByRole('button', { name: /この ちほうを くわしく みる/ }).click();
   await expect(page.getByRole('button', { name: /(?:浄化|じょうか).*ずみ/ })).toBeDisabled();
   await page.locator('.nq-wmap-arrow').filter({ hasText: '▶' }).click();
-  await expect(page.locator('.nq-wmap-aname')).toContainText('北海道');
+  await expect(page.locator('.nq-wmap-aname')).toContainText('？？？');
   await expect(page.locator('.nq-wmap-island-boss')).toHaveCount(0);
   await expect(page.locator('.nq-wmap-castle')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /ここへ.*いく/ })).toBeEnabled();
+  await expect(page.getByRole('button', { name: /ここへ.*いく/ })).toBeDisabled();
   expect(errors).toEqual([]);
 });

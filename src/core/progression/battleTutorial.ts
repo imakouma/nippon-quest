@@ -31,3 +31,20 @@ export function completeBattleTutorial(game: GameState, now = Date.now()): GameS
   next.updatedAt = now;
   return next;
 }
+
+export const AOMORI_FIRST_WILD_COUNTER = 'story.aomori.first-wild';
+
+export function isAomoriFirstWildPending(game: GameState): boolean {
+  return game.progress.counters[AOMORI_FIRST_WILD_COUNTER] === 1;
+}
+
+export function completeAomoriFirstWild(game: GameState, now = Date.now()): GameState {
+  return {
+    ...game,
+    updatedAt: now,
+    progress: {
+      ...game.progress,
+      counters: { ...game.progress.counters, [AOMORI_FIRST_WILD_COUNTER]: 2 },
+    },
+  };
+}

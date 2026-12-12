@@ -1,0 +1,777 @@
+[
+  {
+    "id": "legacy.sansu.g2.math-2-12.0136db29ea92",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-12",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_12",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "長方形[ちょうほうけい]を、正[ただ]しくあらわした ことばを えらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "すべてのかどが 直角[ちょっかく]になった四角形[しかくけい]"
+        },
+        {
+          "id": "c2",
+          "text": "すべての辺[へん]の長[なが]さが 同[おな]じ四角形[しかくけい]"
+        },
+        {
+          "id": "c3",
+          "text": "４本[ほん]の直線[ちょくせん]でかこまれた形[かたち]"
+        },
+        {
+          "id": "c4",
+          "text": "すべてのかどが 直角[ちょっかく]でない 四角形[しかくけい]"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/18c6ec5fecde3366.png"
+    },
+    "explanation": "長方形[ちょうほうけい]は、「すべてのかどが 直角[ちょっかく]になった四角形[しかくけい]」のこと。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-12.10932d31cfc7",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-12",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_12",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "つぎの中[なか]から、三角形[さんかくけい]でないものを えらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "①"
+        },
+        {
+          "id": "c2",
+          "text": "②"
+        },
+        {
+          "id": "c3",
+          "text": "③"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/cab4b7714daf750a.png"
+    },
+    "explanation": "三角形[さんかくけい]は、「３本[ほん]の直線[ちょくせん]でかこまれている形[かたち]」のこと。①は、直線[ちょくせん]が つながってない ところが あるね。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-12.10ef66404599",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-12",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_12",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "下[した]の 図[ず]は、すべての 辺[へん]の 長[なが]さが 同[おな]じで、すべての かどが 直角[ちょっかく]です。この きまりを もつ 四角形[しかくけい]を 何[なん]と いいますか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "正方形[せいほうけい]"
+        },
+        {
+          "id": "c2",
+          "text": "三角形[さんかくけい]"
+        },
+        {
+          "id": "c3",
+          "text": "直角四角形[ちょっかくしかくけい]"
+        },
+        {
+          "id": "c4",
+          "text": "直方体[ちょくほうたい]"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/90a1d71c51f9de99.png"
+    },
+    "explanation": "すべてのかどが 直角[ちょっかく]で、辺[へん]の長[なが]さもおなじ四角形[しかくけい]を、正方形[せいほうけい]という。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-12.329284c7c26e",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-12",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_12",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "四角形[しかくけい]を、正[ただ]しくあらわした ことばを えらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "3つの点[てん]で かこまれている形[かたち]"
+        },
+        {
+          "id": "c2",
+          "text": "4つの丸[まる]で かこまれている形[かたち]"
+        },
+        {
+          "id": "c3",
+          "text": "4本[ほん]の 曲[ま]がった 線[せん]で かこまれている形[かたち]"
+        },
+        {
+          "id": "c4",
+          "text": "4本[ほん]の直線[ちょくせん]で かこまれている形[かたち]"
+        }
+      ],
+      "answer": "c4",
+      "shuffle": true,
+      "promptImage": "questions/legacy/701a61ac1d303796.png"
+    },
+    "explanation": "四角形[しかくけい]は、「4本[ほん]の直線[ちょくせん]で かこまれている形[かたち]」のこと。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-12.36dfc2e04461",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-12",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_12",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "つぎの中[なか]から、四角形[しかくけい]でないものを えらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "①"
+        },
+        {
+          "id": "c2",
+          "text": "②"
+        },
+        {
+          "id": "c3",
+          "text": "③"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/legacy/8c76782079cc985b.png"
+    },
+    "explanation": "四角形[しかくけい]は、「４本[ほん]の直線[ちょくせん]でかこまれている形[かたち]」のこと。③は、線[せん]がまがっている ところがあるね。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-12.3c28766a1c49",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-12",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_12",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "つぎの中[なか]から、正方形[せいほうけい] になっているものを えらびましょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "おり紙[かみ]",
+          "image": "questions/sansu/g2/visuals/origami.svg"
+        },
+        {
+          "id": "c2",
+          "text": "はがき",
+          "image": "questions/sansu/g2/visuals/postcard.svg"
+        },
+        {
+          "id": "c3",
+          "text": "ノート",
+          "image": "questions/sansu/g2/visuals/notebook.svg"
+        },
+        {
+          "id": "c4",
+          "text": "しんぶん紙[かみ]",
+          "image": "questions/sansu/g2/visuals/newspaper.svg"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "正方形[せいほうけい]は、「すべてのかどが 直角[ちょっかく]で 辺[へん]の長[なが]さもおなじ四角形[しかくけい]」のこと。おり紙[かみ]は、辺[へん]のながさが同[おな]じだね。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-12.42ad9dba7ed9",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-12",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_12",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "下[した]の図[ず]のような かどの形[かたち]を 何[なに]というでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "直角[ちょっかく]"
+        },
+        {
+          "id": "c2",
+          "text": "三角[さんかく]"
+        },
+        {
+          "id": "c3",
+          "text": "平角[へいかく]"
+        },
+        {
+          "id": "c4",
+          "text": "ちょう点[てん]"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/c54c0b0b6ce2ff14.png"
+    },
+    "explanation": "長方形[ちょうほうけい]や 正方形[せいほうけい]の 紙[かみ]の かどと、ぴったり 重[かさ]なる かどを 直角[ちょっかく]と いいます。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-12.43d4514f24ce",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-12",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_12",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "三角形[さんかくけい]や四角形[しかくけい]の かどの点[てん]を 何[なに]というでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "ちょう点[てん]"
+        },
+        {
+          "id": "c2",
+          "text": "点[てん]"
+        },
+        {
+          "id": "c3",
+          "text": "丸[まる]"
+        },
+        {
+          "id": "c4",
+          "text": "ちょぼ"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g2/visuals/shape-vertices.svg",
+      "promptSpeech": "三角形[さんかくけい]や四角形[しかくけい]の かどの点[てん]を 何[なに]というでしょう。 三角形と四角形の、かどの点を丸と矢印で示した図。"
+    },
+    "explanation": "三角形[さんかくけい]や四角形[しかくけい]の かどの点[てん]を 「ちょう点[てん]」という。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-12.70ddbe8b8632",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-12",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_12",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "下[した]の図[ず]のような 三角形[さんかくけい]を、何[なに]というでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "直角三角形[ちょっかくさんかくけい]"
+        },
+        {
+          "id": "c2",
+          "text": "長方形[ちょうほうけい]"
+        },
+        {
+          "id": "c3",
+          "text": "正三角形[せいさんかくけい]"
+        },
+        {
+          "id": "c4",
+          "text": "正方形[せいほうけい]"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/20914c6ba3ed062f.png"
+    },
+    "explanation": "直角[ちょっかく]がはいった 三角形[さんかくけい]を、直角三角形[ちょっかくさんかくけい]というよ。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-12.7e899aa0668d",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-12",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_12",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "おり紙[かみ]を、下[した]の図[ず]のようにおったとき、どんな形[かたち]になるでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "長方形[ちょうほうけい]"
+        },
+        {
+          "id": "c2",
+          "text": "正方形[せいほうけい]"
+        },
+        {
+          "id": "c3",
+          "text": "直角三角形[ちょっかくさんかくけい]"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/legacy/f598824b1210fef3.png"
+    },
+    "explanation": "おり紙[かみ]は おるまえは、正方形[せいほうけい]になっている。おったあとも、直角[ちょっかく]がある三角形[さんかくけい]になるので、こたえは、直角三角形[ちょっかくさんかくけい]。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-12.81a325da04bc",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-12",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_12",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "つぎの中[なか]から、正方形[せいほうけい]を えらびましょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "①"
+        },
+        {
+          "id": "c2",
+          "text": "②"
+        },
+        {
+          "id": "c3",
+          "text": "③"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/221053f2f8f6e898.png"
+    },
+    "explanation": "①は、すべてのかどが 直角[ちょっかく]で 辺[へん]の長[なが]さもおなじなので、正方形[せいほうけい]だ。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-12.849261b573ec",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-12",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_12",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "つぎの中[なか]から、直角三角形[ちょっかくさんかくけい]を えらびましょう",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "①"
+        },
+        {
+          "id": "c2",
+          "text": "②"
+        },
+        {
+          "id": "c3",
+          "text": "③"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/legacy/71caef4ab9360ec8.png"
+    },
+    "explanation": "②には、直角[ちょっかく]があるね。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-12.918935d2509f",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-12",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_12",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "おり紙[かみ]を、下[した]の図[ず]の線[せん]で切[き]ったとき、どんな形[かたち]になるでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "四角形[しかくけい] と 四角形[しかくけい]"
+        },
+        {
+          "id": "c2",
+          "text": "三角形[さんかくけい] と 四角形[しかくけい]"
+        },
+        {
+          "id": "c3",
+          "text": "三角形[さんかくけい] と 三角形[さんかくけい]"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/legacy/2c40aa2d336c859b.png"
+    },
+    "explanation": "図[ず]の線[せん]できったとき、それぞれの図形[ずけい]は、３つの直線[ちょくせん]でかこまれた 三角形[さんかくけい]になる。直角[ちょっかく]がはいっているので、直角三角形[ちょっかくさんかくけい]にもなっているぞ。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-12.91c402fc10d3",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-12",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_12",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "つぎの中[なか]から、長方形[ちょうほうけい]を えらびましょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "①"
+        },
+        {
+          "id": "c2",
+          "text": "②"
+        },
+        {
+          "id": "c3",
+          "text": "③"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/legacy/23ee93db80c541c9.png"
+    },
+    "explanation": "③は、すべてのかどが 直角[ちょっかく]になっているので、長方形[ちょうほうけい]だ。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-12.927fada1eb15",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-12",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_12",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "下[した]の図[ず]のような 四角形[しかくけい]を、何[なに]というでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "長方形[ちょうほうけい]"
+        },
+        {
+          "id": "c2",
+          "text": "正方形[せいほうけい]"
+        },
+        {
+          "id": "c3",
+          "text": "直角四角形[ちょっかくしかくけい]"
+        },
+        {
+          "id": "c4",
+          "text": "直方形[ちょくほうたい]"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/ccc7cb9faba10e4a.png"
+    },
+    "explanation": "すべてのかどが、直角[ちょっかく]になった四角形[しかくけい]を、長方形[ちょうほうけい]という。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-12.a62de1e0a80e",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-12",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_12",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "三角形[さんかくけい]や四角形[しかくけい]の まわりの直線[ちょくせん]を 何[なに]というでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "辺[へん]（へん）"
+        },
+        {
+          "id": "c2",
+          "text": "直線[ちょくせん]"
+        },
+        {
+          "id": "c3",
+          "text": "かど"
+        },
+        {
+          "id": "c4",
+          "text": "えん"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g2/visuals/shape-edges.svg",
+      "promptSpeech": "三角形[さんかくけい]や四角形[しかくけい]の まわりの直線[ちょくせん]を 何[なに]というでしょう。 三角形と四角形の、まわりの直線の1本を太線と矢印で示した図。"
+    },
+    "explanation": "三角形[さんかくけい]や四角形[しかくけい]の まわりの直線[ちょくせん]を 「辺[へん]」という。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-12.aaf25c1fd60c",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-12",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_12",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "おり紙[かみ]を、下[した]の図[ず]の線[せん]で切[き]ったとき、どんな形[かたち]になるでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "四角形[しかくけい] と 四角形[しかくけい]"
+        },
+        {
+          "id": "c2",
+          "text": "三角形[さんかくけい] と 四角形[しかくけい]"
+        },
+        {
+          "id": "c3",
+          "text": "三角形[さんかくけい] と 三角形[さんかくけい]"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/e85916da9cb0c861.png"
+    },
+    "explanation": "図[ず]の線[せん]できったとき、それぞれの図形[ずけい]は、４つの直線[ちょくせん]でかこまれた 四角形[しかくけい]になる。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-12.ac5143d7cabc",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-12",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_12",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "三角形[さんかくけい]を、正[ただ]しくあらわした ことばを えらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "3本[ほん]の直線[ちょくせん]で かこまれている形[かたち]"
+        },
+        {
+          "id": "c2",
+          "text": "3つの点[てん]で かこまれている形[かたち]"
+        },
+        {
+          "id": "c3",
+          "text": "3本[ほん]の 曲[ま]がった 線[せん]で かこまれている形[かたち]"
+        },
+        {
+          "id": "c4",
+          "text": "4本[ほん]の直線[ちょくせん]で かこまれている形[かたち]"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/e9fd4c95ae63bf9d.png"
+    },
+    "explanation": "三角形[さんかくけい]は、「3本[ほん]の直線[ちょくせん]でかこまれている形[かたち]」のこと。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-12.cd064b86f196",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-12",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_12",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "おり紙[かみ]を、下[した]の図[ず]のようにおったとき、どんな形[かたち]になるでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "長方形[ちょうほうけい]"
+        },
+        {
+          "id": "c2",
+          "text": "正方形[せいほうけい]"
+        },
+        {
+          "id": "c3",
+          "text": "直角三角形[ちょっかくさんかくけい]"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/892610abe66780e0.png"
+    },
+    "explanation": "おり紙[かみ]は おるまえは、正方形[せいほうけい]になっている。おったあとも、直角[ちょっかく]がある四角形[しかくけい]になるので、こたえは、長方形[ちょうほうけい]。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-12.f602ff155dc0",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-12",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_12",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "正方形[せいほうけい]の 辺[へん]と かどの きまりを、両方[りょうほう]とも 書[か]いたものは どれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "すべてのかどが 直角[ちょっかく]になった四角形[しかくけい]"
+        },
+        {
+          "id": "c2",
+          "text": "すべての辺[へん]の長[なが]さが 同[おな]じ四角形[しかくけい]"
+        },
+        {
+          "id": "c3",
+          "text": "４本[ほん]の直線[ちょくせん]でかこまれた形[かたち]"
+        },
+        {
+          "id": "c4",
+          "text": "すべてのかどが直角[ちょっかく]で 辺[へん]の長[なが]さもおなじ四角形[しかくけい]"
+        }
+      ],
+      "answer": "c4",
+      "shuffle": true,
+      "promptImage": "questions/legacy/dac079d233ebcb82.png"
+    },
+    "explanation": "正方形[せいほうけい]は、「すべてのかどが 直角[ちょっかく]で 辺[へん]の長[なが]さもおなじ四角形[しかくけい]」のこと。"
+  },
+  {
+    "id": "sansu.g2.curriculum.make-rectangle",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-12",
+    "tags": [
+      "source:original",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "赤[あか]い 長方形[ちょうほうけい]の 下[した]の 辺[へん]は、何[なん]cmですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "4cm"
+        },
+        {
+          "id": "c2",
+          "text": "2cm"
+        },
+        {
+          "id": "c3",
+          "text": "6cm"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g2/curriculum/make-rectangle.svg",
+      "promptSpeech": "1ます1cmの方眼[ほうがん]に、よこ4ます、たて2ますの長方形[ちょうほうけい]があります。"
+    },
+    "explanation": "下[した]の 辺[へん]は 1cmの ます 4つ分[ぶん]なので 4cmです。上[うえ]の 辺[へん]と 長[なが]さが 同[おな]じになります。"
+  },
+  {
+    "id": "sansu.g2.curriculum.tile-rectangle",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-12",
+    "tags": [
+      "source:original",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "同[おな]じ 直角三角形[ちょっかくさんかくけい]を、すきまなく 2まい 合[あ]わせました。外側[そとがわ]は どんな 形[かたち]ですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "長方形[ちょうほうけい]"
+        },
+        {
+          "id": "c2",
+          "text": "三角形[さんかくけい]"
+        },
+        {
+          "id": "c3",
+          "text": "正方形[せいほうけい]"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g2/curriculum/tile-rectangle.svg",
+      "promptSpeech": "たて2ます、よこ3ますの 外側[そとがわ]の わくを、左上[ひだりうえ]から 右下[みぎした]への 線[せん]で 2つに 分[わ]けた 図[ず]です。"
+    },
+    "explanation": "ななめの 辺[へん]を ぴったり 合[あ]わせています。外側[そとがわ]には 4つの 直角[ちょっかく]があり、たてと よこの 長[なが]さが ちがう 長方形[ちょうほうけい]が できます。この 形[かたち]を ならべると、すきまなく しきつめられます。"
+  }
+]

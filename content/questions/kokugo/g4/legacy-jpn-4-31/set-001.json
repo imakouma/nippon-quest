@@ -1,0 +1,96 @@
+[
+  {
+    "id": "kokugo.g4.supplemental.story-a.0001",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-31",
+    "tags": ["source:codex-supplemental", "reviewed:source-aligned-v1"],
+    "payload": {
+      "prompt": "「ユウタは落[お]ちていたりんごを拾[ひろ]い、持[も]ち主[ぬし]を探[さが]した。」この行動[こうどう]から分[わ]かるユウタの性格[せいかく]はどれ？",
+      "choices": [
+        {
+          "id": "a",
+          "text": "正直[しょうじき]で親切[しんせつ]"
+        },
+        {
+          "id": "b",
+          "text": "乱暴[らんぼう]である"
+        },
+        {
+          "id": "c",
+          "text": "何[なに]にも関心[かんしん]がない"
+        }
+      ],
+      "answer": "a",
+      "shuffle": true
+    },
+    "explanation": "人物[じんぶつ]の性格[せいかく]は、書[か]かれている行動[こうどう]を根拠[こんきょ]に考[かんが]える。"
+  },
+  {
+    "id": "legacy.kokugo.g4.jpn-4-31.c4499447c517",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-31",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_4_31", "reviewed:structural-v1"],
+    "timeLimitSec": 90,
+    "payload": {
+      "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\nトウキビ畑[ばたけ]の奥[おく]で、がさりと音[おと]がした。ぼくは息[いき]をひそめた。だれかが近[ちか]づいてくる。足[あし]がすくみ、声[こえ]も出[で]なかった。\n\nこの場面[ばめん]の雰囲気[ふんいき]に合[あ]うものはどれ？",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "緊張感[きんちょうかん]がある"
+        },
+        {
+          "id": "c2",
+          "text": "のどかで平和[へいわ]"
+        },
+        {
+          "id": "c3",
+          "text": "にぎやかで楽[たの]しい"
+        },
+        {
+          "id": "c4",
+          "text": "悲[かな]しく、さびしい"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "息[いき]をひそめ、足[あし]がすくむ様子[ようす]から、緊張[きんちょう]が伝[つた]わります。"
+  },
+  {
+    "id": "legacy.kokugo.g4.jpn-4-31.e392172ca672",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-31",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_4_31", "reviewed:structural-v1"],
+    "timeLimitSec": 90,
+    "payload": {
+      "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\nりんごを持[も]ち去[さ]ろうとする人[ひと]と、ばったり目[め]が合[あ]った。ぼくは、思[おも]わず後[あと]ずさりした。胸[むね]がどきどきして、言葉[ことば]が出[で]なかった。\n\n「ぼく」の様子[ようす]に合[あ]うものはどれ？",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "驚[おどろ]いて、落[お]ち着[つ]かない"
+        },
+        {
+          "id": "c2",
+          "text": "うれしくて喜[よろこ]んでいる"
+        },
+        {
+          "id": "c3",
+          "text": "気[き]にせず通[とお]りすぎる"
+        },
+        {
+          "id": "c4",
+          "text": "大声[おおごえ]でどなる"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "後[あと]ずさりして言葉[ことば]が出[で]ない様子[ようす]から、驚[おどろ]きが分[わ]かります。"
+  }
+]

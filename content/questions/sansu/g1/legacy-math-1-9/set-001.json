@@ -1,0 +1,324 @@
+[
+  {
+    "id": "legacy.sansu.g1.math-1-9.0ae1b28a84da",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "みかさんは 5人[にん] かぞくです。かぞくみんなが、2つずつ パンをもっています。 パンは、ぜんぶで いくつあるでしょう。",
+      "answers": [
+        "10"
+      ],
+      "template": "{{INPUT}}こ",
+      "suffix": "こ",
+      "promptImage": "questions/sansu/g1/visuals/family-bread.svg",
+      "promptImageAlt": "5にんが それぞれ パンを 2こずつ もっています。"
+    },
+    "explanation": "5にんが 2こずつ もっています。2こを 5つ あわせると、2 + 2 + 2 + 2 + 2 = 10。パンは ぜんぶで 10こです。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-9.21c817506842",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "こどもが、8人[にん] います。2人[ふたり] で 1つのはんをつくると、いくつのはんを つくることができるでしょう。",
+      "answers": [
+        "4"
+      ],
+      "template": "{{INPUT}}つ",
+      "suffix": "つ",
+      "promptImage": "questions/sansu/g1/visuals/make-pairs.svg",
+      "promptImageAlt": "こども 8にん。2にんで 1つの はんに します。"
+    },
+    "explanation": "8にんを 2にんずつ くみにします。2、4、6、8と かぞえると、2にんの くみが 4つ できます。はんは 4つです。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-9.3e2f1449e1d8",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "5人[にん]のこどもがいます。15 こ のパンを、みんなで おなじかずずつ わけたとき、1人[ひとり]がもらえるパンは いくつになるでしょう。",
+      "answers": [
+        "3"
+      ],
+      "template": "{{INPUT}}こ",
+      "suffix": "こ",
+      "promptImage": "questions/sansu/g1/visuals/share-bread.svg",
+      "promptImageAlt": "わける まえの パンが 15こ。もらう こどもは 5にん。"
+    },
+    "explanation": "5にんに 1こずつ くばると、パンを 5こ つかいます。もう 1こずつで 10こ、さらに 1こずつで 15こ。1にんが もらう パンは 3こです。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-9.51c44ae28310",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "みくさんは、90 えん もっています。いもうとは、30 えん もっています。みくさんは、いくらおおく もっていますか。",
+      "answers": [
+        "60"
+      ],
+      "template": "{{INPUT}}えん",
+      "suffix": "えん",
+      "promptImage": "questions/sansu/g1/visuals/money-difference.svg",
+      "promptImageAlt": "みくさんは 90えん。いもうとは 30えん。"
+    },
+    "explanation": "みくさんの 90えんから、いもうとと おなじ 30えんを のぞきます。90 - 30 = 60。みくさんが 60えん おおく もっています。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-9.696022d14077",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "こども 3人[にん] で1つのはんを つくります。ぜんぶで 4 つのはんが できました。 こどもは、なん人[にん]いるでしょう。",
+      "answers": [
+        "12"
+      ],
+      "template": "{{INPUT}}人[にん]",
+      "suffix": "人[にん]",
+      "promptImage": "questions/sansu/g1/visuals/four-groups.svg",
+      "promptImageAlt": "4つの はんが あります。1つの はんに こどもが 3にんずつ います。"
+    },
+    "explanation": "3にんの はんが 4つ あるので、3にんを 4つ あわせます。3 + 3 + 3 + 3 = 12。こどもは ぜんぶで 12にんです。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-9.6c0325c6e9af",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "つばささんは、55 えん もっています。30 えん おこづかいを もらいました。 あわせて、いくらになるでしょう。",
+      "answers": [
+        "85"
+      ],
+      "template": "{{INPUT}}えん",
+      "suffix": "えん",
+      "promptImage": "questions/sansu/g1/visuals/money-addition.svg",
+      "promptImageAlt": "はじめに 55えん もっています。あとから 30えん もらいます。"
+    },
+    "explanation": "もっている 55えんに、もらった 30えんを たします。10の まとまりが 3つ ふえて、55 + 30 = 85。85えんに なります。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-9.77899e75da75",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "１くみは、36 人[にん]います。２くみは、30 人[にん]います。 １くみは、２くみより なん人[にん] おおいですか。",
+      "answers": [
+        "6"
+      ],
+      "template": "{{INPUT}}人[にん]",
+      "suffix": "人[にん]",
+      "promptImage": "questions/sansu/g1/visuals/class-difference.svg",
+      "promptImageAlt": "1くみは 36にん。2くみは 30にん。"
+    },
+    "explanation": "1くみの 36にんから、2くみと おなじ 30にんを のぞきます。36 - 30 = 6。1くみが 6にん おおいです。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-9.7cbc728997f0",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "はるかさんは、えんぴつを 12 ほん もっています。たくまさんが もっている えんぴつは、3 ほん すくないそうです。たくまさんは、えんぴつを なんほんもっていますか。",
+      "answers": [
+        "9"
+      ],
+      "template": "{{INPUT}}ほん",
+      "suffix": "ほん",
+      "promptImage": "questions/sansu/g1/visuals/pencils-fewer.svg",
+      "promptImageAlt": "はるかさんは 12ほん。たくまさんは 3ほん すくなく、かずは はてな。"
+    },
+    "explanation": "はるかさんの 12ほんより 3ぼん すくない かずを もとめます。12 - 3 = 9。たくまさんは 9ほん もっています。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-9.8aa8ea763eae",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "ゆいさんは、りんごを 15 こ もっています。りこさんが もっている りんごは、7 こ すくないそうです。りこさんは、りんごを なんこもっていますか。",
+      "answers": [
+        "8"
+      ],
+      "template": "{{INPUT}}こ",
+      "suffix": "こ",
+      "promptImage": "questions/sansu/g1/visuals/apples-fewer.svg",
+      "promptImageAlt": "ゆいさんは 15こ。りこさんは 7こ すくなく、かずは はてな。"
+    },
+    "explanation": "ゆいさんの 15こより 7こ すくない かずを もとめます。15 - 7 = 8。りこさんは 8こ もっています。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-9.91fcf0312a4a",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "たいいくかんに、15 人[にん]のこどもがいます。そこに、40 人[にん]のこどもが、きました。あわせて、なん人[にん]が たいいくかんに いるでしょう。",
+      "answers": [
+        "55"
+      ],
+      "template": "{{INPUT}}人[にん]",
+      "suffix": "人[にん]",
+      "promptImage": "questions/sansu/g1/visuals/children-addition.svg",
+      "promptImageAlt": "はじめに 15にん います。あとから 40にん きます。"
+    },
+    "explanation": "はじめの 15にんに、あとから きた 40にんを たします。15 + 40 = 55。たいいくかんには 55にん います。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-9.a76d953c1d33",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "りょうさんは、6 さいです。おにいさんは、りょうさんより、2 さい としうえです。 おにいさんは、なんさいでしょう。",
+      "answers": [
+        "8"
+      ],
+      "template": "{{INPUT}}さい",
+      "suffix": "さい",
+      "promptImage": "questions/sansu/g1/visuals/brother-age.svg",
+      "promptImageAlt": "りょうさんは 6さい。おにいさんは 2さい おおく、かずは はてな。"
+    },
+    "explanation": "りょうさんの 6さいより 2さい おおい としを もとめます。6 + 2 = 8。おにいさんは 8さいです。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-9.d3a516ae95c3",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "こどもが 4人[にん] います。チョコを １人[ひとり]に 2こ ずつ くばります。チョコは、ぜんぶでなんこ いりますか。",
+      "answers": [
+        "8"
+      ],
+      "template": "{{INPUT}}こ",
+      "suffix": "こ",
+      "promptImage": "questions/sansu/g1/visuals/children-chocolate.svg",
+      "promptImageAlt": "4にんに チョコを 2こずつ くばります。"
+    },
+    "explanation": "4にんに 2こずつ くばるので、2こを 4つ あわせます。2 + 2 + 2 + 2 = 8。チョコは ぜんぶで 8こ いります。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-9.d565d918d645",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "ゆうとさんは、5 つ あめを もっています。おにいさんは、ゆうとさんより、5 こ おおくあめを もっています。 おにいさんは、いくつ あめをもっていますか。",
+      "answers": [
+        "10"
+      ],
+      "template": "{{INPUT}}こ",
+      "suffix": "こ",
+      "promptImage": "questions/sansu/g1/visuals/brother-candy.svg",
+      "promptImageAlt": "ゆうとさんは 5こ。おにいさんは 5こ おおく、かずは はてな。"
+    },
+    "explanation": "ゆうとさんの 5こより 5こ おおい かずを もとめます。5 + 5 = 10。おにいさんは あめを 10こ もっています。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-9.e3bac09b0df6",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "あめが、9こ あります。1人[ひとり]に 3 こずつ くばると、なん人[にん]に くばれるでしょう。",
+      "answers": [
+        "3"
+      ],
+      "template": "{{INPUT}}人[にん]",
+      "suffix": "人[にん]",
+      "promptImage": "questions/sansu/g1/visuals/share-candy.svg",
+      "promptImageAlt": "あめが 9こ。1にんに 3こずつ くばります。"
+    },
+    "explanation": "あめを 3こずつ くみにします。3、6、9と かぞえると、3この くみが 3つ できます。1にんに 1くみずつ くばるので、3にんに くばれます。"
+  }
+]

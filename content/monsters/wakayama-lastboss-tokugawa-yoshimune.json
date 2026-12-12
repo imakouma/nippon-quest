@@ -4,8 +4,9 @@
   "name": "徳川吉宗[とくがわよしむね]",
   "area": "wakayama",
   "motifId": "wakayama-jo",
-  "element": "mori",
-  "weakness": "hino",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 294,
     "mp": 35.4,
@@ -72,7 +73,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "hikari",
+      "element": "denki",
       "skills": [
         "sk-konjiki-no-kiba",
         "sk-happa-arashi"

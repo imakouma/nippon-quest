@@ -103,6 +103,10 @@ Verify: startup retry E2E
 - [ ] Graphifyを更新する。
 - [ ] Walkthroughへ変更・検証・残課題を記録する。
 
+## 差分検査の完了記録
+
+以下は導入当時の記録です。
+
 ## Task 15: Git差分テストの自動ルーティング
 
 - [x] ソース差分をVitestの依存グラフで関連テストへ絞る。

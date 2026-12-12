@@ -5,6 +5,7 @@
   "area": "miyazaki",
   "motifId": "hyuganatsu",
   "element": "mori",
+  "subjectAffinity": "seikatsu",
   "weakness": "hino",
   "baseStats": {
     "hp": 43.8,

@@ -4,8 +4,9 @@
   "name": "チリメンコ",
   "area": "kyoto",
   "motifId": "tango-chirimen",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 28.8,
     "mp": 6,

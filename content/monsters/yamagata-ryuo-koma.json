@@ -4,8 +4,9 @@
   "name": "リュウオウコマ",
   "area": "yamagata",
   "motifId": "shogi-koma",
-  "element": "tsuchi",
-  "weakness": "kaze",
+  "element": "hino",
+  "subjectAffinity": "kokugo",
+  "weakness": "mizu",
   "baseStats": {
     "hp": 32.4,
     "mp": 7.2,

@@ -4,8 +4,9 @@
   "name": "ダイカルデラ",
   "area": "kumamoto",
   "motifId": "asosan",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 42.6,
     "mp": 12,

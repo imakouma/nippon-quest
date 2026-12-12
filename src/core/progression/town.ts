@@ -1,3 +1,8 @@
+import {
+  KIZUNA_MUSUBI_DAMA_ID,
+  KIWAMI_MUSUBI_DAMA_ID,
+  KNOWLEDGE_TALISMAN_IDS,
+} from '../../shared/musubiDama';
 /**
  * 町の人の しごと（GDD §6）。純粋関数のみ。文言は持たない（画面側が ja.json の field.town* で文にする）。
  *  - おみせ：どうぐを かう（content の shop。無い県は その県の特産品）
@@ -9,6 +14,7 @@
  */
 import type { Area, Item, Mission, Monster, Recipe, Reward } from '../content/schemas';
 import type { GameState } from '../state/schema';
+import { releaseDeveloperTravelQuarantine } from './developerTravel';
 import { applyReward, type RewardLine } from './eventReward';
 import { motifStamp } from './route';
 
@@ -18,16 +24,23 @@ export interface ShopEntry {
 }
 
 /** やどやの ねだん。おかねが たりなくても とめてくれる（おかねが無くて すすめなくならないように） */
-export const INN_PRICE = 10;
+export const INN_PRICE = 100;
 /** 店の品数の上限（content の shop が無い県） */
 const SHOP_MAX = 6;
 export const MUSUBI_DAMA_ITEM_ID = 'common-musubi-dama';
+/** MP かいふくの のみもの（小・中・大・全回復）。むすび玉と 同じく どこの おみせでも買える */
+export const MP_DRINK_ITEM_IDS = [
+  'common-mana-shizuku',
+  'common-mana-mizu',
+  'common-mana-drink',
+  'common-mana-elixir',
+] as const;
 
-function inventoryTotalAfterAdding(gs: GameState, itemId: string, n: number): number | null {
+function inventoryTotalAfterAdding(gs: GameState, itemId: string, n: number, consumed = 0): number | null {
   const current = gs.inventory[itemId] ?? 0;
-  const total = current + n;
+  const total = current - consumed + n;
   return Number.isSafeInteger(current) &&
-    current >= 0 &&
+    current >= consumed &&
     Number.isSafeInteger(n) &&
     n > 0 &&
     Number.isSafeInteger(total)
@@ -46,20 +59,35 @@ export function localFood(area: Area | undefined, items: ReadonlyMap<string, Ite
 
 /** おみせの 品ぞろえ。content の area.shop があれば それ、無ければ その県の たべもの・そざい */
 export function shopStock(area: Area, items: ReadonlyMap<string, Item>): ShopEntry[] {
-  const out = area.shop.length
-    ? area.shop.filter((entry) => items.has(entry.itemId))
-    : [...items.values()]
-        .flatMap((item) => {
-          if (item.areaOrigin !== area.id || !item.price) return [];
-          if (item.kind !== 'consumable' && item.kind !== 'material') return [];
-          return [{ itemId: item.id, price: item.price }];
-        })
-        .slice(0, SHOP_MAX);
-  const musubiDama = items.get(MUSUBI_DAMA_ITEM_ID);
-  if (musubiDama?.price && !out.some((entry) => entry.itemId === musubiDama.id)) {
-    out.push({ itemId: musubiDama.id, price: musubiDama.price });
+  const out = area.shop.filter((entry) => items.has(entry.itemId));
+  if (!area.shop.length) {
+    for (const item of items.values()) {
+      if (item.areaOrigin !== area.id || !item.price) continue;
+      if (item.kind !== 'consumable' && item.kind !== 'material') continue;
+      out.push({ itemId: item.id, price: item.price });
+      if (out.length === SHOP_MAX) break;
+    }
+  }
+  for (const id of [
+    MUSUBI_DAMA_ITEM_ID,
+    KIZUNA_MUSUBI_DAMA_ID,
+    KIWAMI_MUSUBI_DAMA_ID,
+    ...Object.values(KNOWLEDGE_TALISMAN_IDS),
+  ]) {
+    const item = items.get(id);
+    if (item?.price && !out.some((entry) => entry.itemId === id)) out.push({ itemId: id, price: item.price });
+  }
+  for (const id of MP_DRINK_ITEM_IDS) {
+    const drink = items.get(id);
+    if (drink?.price && !out.some((entry) => entry.itemId === drink.id)) {
+      out.push({ itemId: drink.id, price: drink.price });
+    }
   }
   return out;
+}
+
+export function hasRoomForPurchasedItem(game: GameState, itemId: string): boolean {
+  return inventoryTotalAfterAdding(game, itemId, 1) !== null;
 }
 
 /** かう。おかねが たりなければ null */
@@ -91,6 +119,7 @@ export function sellItem(prev: GameState, item: Item, n = 1, now = Date.now()): 
   if (!Number.isSafeInteger(income) || !Number.isSafeInteger(prev.player.gold + income)) return null;
   const gs = structuredClone(prev);
   gs.inventory[item.id] = (gs.inventory[item.id] ?? 0) - n;
+  if (gs.inventory[item.id] === 0) gs.party.bagItems = gs.party.bagItems.filter((id) => id !== item.id);
   gs.player.gold += income;
   gs.updatedAt = now;
   return gs;
@@ -110,7 +139,10 @@ export function innRest(
   gs.player.gold -= paid;
   gs.player.hp = max.hp;
   gs.player.mp = max.mp;
+  gs.player.skillMp = {};
+  for (const monster of gs.party.owned) monster.skillMp = {};
   gs.progress.lastInn = inn;
+  releaseDeveloperTravelQuarantine(gs.progress.counters, inn.map);
   gs.updatedAt = now;
   return { state: gs, paid };
 }
@@ -136,7 +168,7 @@ export function canCraft(gs: GameState, r: Recipe): boolean {
   const totals = materialTotals(r);
   return (
     totals !== null &&
-    inventoryTotalAfterAdding(gs, r.result.itemId, r.result.n) !== null &&
+    inventoryTotalAfterAdding(gs, r.result.itemId, r.result.n, totals.get(r.result.itemId)) !== null &&
     gs.player.gold >= r.gold &&
     [...totals].every(([itemId, n]) => (gs.inventory[itemId] ?? 0) >= n)
   );
@@ -146,11 +178,10 @@ export function canCraft(gs: GameState, r: Recipe): boolean {
 export function craft(prev: GameState, r: Recipe, now = Date.now()): GameState | null {
   if (!canCraft(prev, r)) return null;
   const totals = materialTotals(r)!;
-  const resultTotal = inventoryTotalAfterAdding(prev, r.result.itemId, r.result.n)!;
   const gs = structuredClone(prev);
   gs.player.gold -= r.gold;
   for (const [itemId, n] of totals) gs.inventory[itemId] = (gs.inventory[itemId] ?? 0) - n;
-  gs.inventory[r.result.itemId] = resultTotal;
+  gs.inventory[r.result.itemId] = inventoryTotalAfterAdding(gs, r.result.itemId, r.result.n)!;
   if (!gs.dex.items.includes(r.result.itemId)) gs.dex.items.push(r.result.itemId);
   gs.updatedAt = now;
   return gs;
@@ -194,13 +225,13 @@ export function missionsFor(
       reward: { gold: 40 + k * 30, xp: 20 + k * 20 },
     });
   });
-  const food = [...items.values()].find(
-    (it) =>
-      it.areaOrigin === area.id &&
-      it.kind === 'consumable' &&
-      area.motifs.some((m) => it.id === `${area.id}-${m.id}`),
-  );
-  if (food)
+  for (const food of items.values()) {
+    if (
+      food.areaOrigin !== area.id ||
+      food.kind !== 'consumable' ||
+      !area.motifs.some((motif) => food.id === `${area.id}-${motif.id}`)
+    )
+      continue;
     out.push({
       id: `${area.id}-ms-auto-${out.length + 1}`,
       title: titles.collect(food.name, 2),
@@ -209,6 +240,8 @@ export function missionsFor(
       // ごほうびは おかね（むかしの やくそう 3 こぶんを 足した）
       reward: { gold: 100 },
     });
+    break;
+  }
   return out;
 }
 
@@ -225,8 +258,10 @@ function conditionCount(gs: GameState, m: Mission, base: number): { have: number
       return { have: Math.max(0, (c[`${kind}:${target}`] ?? 0) - base), need };
     case 'collect':
       return { have: gs.inventory[target] ?? 0, need };
-    case 'recruit':
-      return { have: gs.party.owned.some((o) => o.monsterId === target) ? 1 : 0, need };
+    case 'recruit': {
+      const recruited = (c[`recruit:${target}`] ?? 0) > 0;
+      return { have: recruited || gs.party.owned.some((o) => o.monsterId === target) ? 1 : 0, need };
+    }
     case 'event':
       return { have: gs.progress.eventsDone.includes(target) ? 1 : 0, need };
     default:
@@ -237,7 +272,7 @@ function conditionCount(gs: GameState, m: Mission, base: number): { have: number
 export function missionProgress(gs: GameState, m: Mission): { have: number; need: number } {
   const rec = gs.progress.missions[m.id];
   const p = conditionCount(gs, m, rec?.progress ?? 0);
-  return { have: Math.min(p.have, p.need), need: p.need };
+  return { have: rec?.status === 'done' ? p.need : Math.min(p.have, p.need), need: p.need };
 }
 
 export function missionStatus(gs: GameState, m: Mission): MissionStatus {
@@ -295,21 +330,22 @@ export function villagerGift(
   items: ReadonlyMap<string, Item>,
 ): Reward {
   const motif = villagerMotif(area, npcName);
-  const food = localFood(area, items);
-  const snack: Reward = food ? { items: [{ itemId: food.id, n: 2 }] } : { gold: 20 };
-  if (!motif || !area) return snack;
-  const own = `${area.id}-${motif.id}`;
-  switch (motif.kind) {
-    case 'food':
-    case 'craft':
-      return items.has(own) ? { items: [{ itemId: own, n: 1 }] } : snack;
-    case 'festival':
-      return { gold: 30 };
-    case 'history':
-      return { xp: 30 };
-    default:
-      return snack;
+  if (motif && area) {
+    switch (motif.kind) {
+      case 'food':
+      case 'craft': {
+        const own = `${area.id}-${motif.id}`;
+        if (items.has(own)) return { items: [{ itemId: own, n: 1 }] };
+        break;
+      }
+      case 'festival':
+        return { gold: 30 };
+      case 'history':
+        return { xp: 30 };
+    }
   }
+  const food = localFood(area, items);
+  return food ? { items: [{ itemId: food.id, n: 2 }] } : { gold: 20 };
 }
 
 /** ずかんがかりの ごほうび：その県の めいしょ・とくさんを DEX_STEP こ 見つけるごとに 1 だん */
@@ -321,7 +357,8 @@ export function dexProgress(
   area: Area,
 ): { found: number; total: number; tiers: number; claimed: number } {
   const total = area.motifs.length;
-  const found = area.motifs.filter((m) => gs.dex.motifs.includes(motifStamp(area.id, m.id))).length;
+  const discovered = new Set(gs.dex.motifs);
+  const found = area.motifs.filter((m) => discovered.has(motifStamp(area.id, m.id))).length;
   return {
     found,
     total,
@@ -331,15 +368,15 @@ export function dexProgress(
 }
 
 /** まだ もらっていない だんの ごほうびを まとめて もらう。1 だん＝おかね 30・けいけんち 30 */
-export function claimDexReward(
+export function evaluateDexClerk(
   prev: GameState,
   area: Area,
   now = Date.now(),
-): { state: GameState; lines: RewardLine[] } | null {
-  const p = dexProgress(prev, area);
-  const n = p.tiers - p.claimed;
-  if (n <= 0) return null;
-  const applied = applyReward(prev, { gold: 30 * n, xp: 30 * n }, now);
-  applied.state.progress.counters[dexRewardKey(area.id)] = p.tiers;
-  return applied;
+): { progress: ReturnType<typeof dexProgress>; reward: { state: GameState; lines: RewardLine[] } | null } {
+  const progress = dexProgress(prev, area);
+  const n = progress.tiers - progress.claimed;
+  if (n <= 0) return { progress, reward: null };
+  const reward = applyReward(prev, { gold: 30 * n, xp: 30 * n }, now);
+  reward.state.progress.counters[dexRewardKey(area.id)] = progress.tiers;
+  return { progress, reward };
 }

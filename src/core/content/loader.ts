@@ -2,9 +2,10 @@
  * content/ の読み込み・検証・索引。ブラウザ（fetch）と Node（fs）の両方から使える。
  * 実ファイル一覧は content/manifest.json（`pnpm gen:manifest` が生成）に従う。
  */
-import { z, type ZodTypeAny } from 'zod/v3';
+import type { ZodTypeAny } from 'zod/v3';
 import {
   contentKinds,
+  skillSchema,
   elementSchema,
   equipKinds,
   type Area,
@@ -21,25 +22,11 @@ import {
   type World,
   type XpTable,
 } from './schemas';
+import { contentManifestSchema, type ContentManifest, type QuestionCatalog } from './manifest';
 import { checkRewardReferences } from './rewardValidation';
+import { checkWorldReferences } from './worldReferenceValidation';
 
-export interface ContentManifest {
-  generatedAt: string;
-  files: Record<ContentKind, string[]>;
-  questions: string[];
-  /** Playground の ?q= 直リンクで全問題を読み込まず、該当ファイルだけ取得する索引。 */
-  questionIndex?: Record<string, string>;
-  /** ゲーム開始時に選択学年だけ読み込むための索引。 */
-  questionFilesByGrade?: Record<string, string[]>;
-}
-
-const contentManifestSchema = z.object({
-  generatedAt: z.string(),
-  files: z.record(z.array(z.string().min(1))),
-  questions: z.array(z.string().min(1)),
-  questionIndex: z.record(z.string().min(1)).optional(),
-  questionFilesByGrade: z.record(z.array(z.string().min(1))).optional(),
-});
+export type { ContentManifest, QuestionCatalog } from './manifest';
 
 export function parseContentManifest(data: unknown): ContentManifest {
   return parseWith<ContentManifest>(contentManifestSchema, data, 'manifest.json');
@@ -76,6 +63,7 @@ export interface ContentIndex {
   monstersByArea: Map<string, Monster[]>;
   questionFiles: string[];
   questionFilesByGrade?: Record<string, string[]>;
+  questionCatalog?: QuestionCatalog;
 }
 
 /** fetch ベースの reader（ブラウザ用）。base は '/content' など */
@@ -90,11 +78,12 @@ export function fetchReader(base: string): FileReader {
 /** Browser reader optimized for game boot: one generated response instead of ~1,000 JSON requests. */
 export function bundledFetchReader(base: string, bundleName = 'content-bundle.json'): FileReader {
   const fallback = fetchReader(base);
-  let bundlePromise: Promise<Record<string, unknown> | null> | undefined;
+  const bundlePromise: Promise<Record<string, unknown> | null> = fetch(`${base}/${bundleName}`, {
+    cache: 'no-cache',
+  })
+    .then(async (res) => (res.ok ? ((await res.json()) as Record<string, unknown>) : null))
+    .catch(() => null);
   return async (rel) => {
-    bundlePromise ??= fetch(`${base}/${bundleName}`, { cache: 'no-cache' })
-      .then(async (res) => (res.ok ? ((await res.json()) as Record<string, unknown>) : null))
-      .catch(() => null);
     const bundle = await bundlePromise;
     if (!bundle) return fallback(rel);
     if (!Object.prototype.hasOwnProperty.call(bundle, rel)) return fallback(rel);
@@ -160,11 +149,12 @@ export async function loadContent(read: FileReader, opts: LoadOptions = {}): Pro
       throw new ContentError(file, `id "${id}" が重複しています`);
     });
 
-  const [world, xp, elements, settings] = await Promise.all([
+  const [world, xp, elements, settings, { assignedSkillIds, subjectSkillRows }] = await Promise.all([
     loadSingle<World>('world', manifest, read),
     loadSingle<XpTable>('xp', manifest, read),
     loadSingle<ElementTable>('elements', manifest, read),
     loadSingle<Settings>('settings', manifest, read),
+    import('../progression/subjectSkillAssignments'),
   ]);
   const [areas, monsters, items, skills, recipes, sets, units, rivals] = await Promise.all([
     loadKind<Area>('prefectures', manifest, read, dup),
@@ -176,6 +166,16 @@ export async function loadContent(read: FileReader, opts: LoadOptions = {}): Pro
     loadKind<Unit>('units', manifest, read, dup),
     loadKind<ArenaRival>('rivals', manifest, read, dup),
   ]);
+  for (const [subject, rows] of subjectSkillRows) {
+    const assigned = assignedSkillIds(subject);
+    for (const row of rows) {
+      const skill = parseWith<Skill>(skillSchema, row, `${subject}-skills.json`);
+      if (!assigned.has(skill.id) && skills.has(skill.id)) continue;
+      skill.element = skills.get(skill.id)?.element ?? skill.element;
+      if (assigned.has(skill.id)) skill.questionTags = [`assigned:${skill.id}`];
+      skills.set(skill.id, skill);
+    }
+  }
 
   const monstersByArea = new Map<string, Monster[]>();
   for (const m of monsters.values()) {
@@ -186,12 +186,12 @@ export async function loadContent(read: FileReader, opts: LoadOptions = {}): Pro
   const unlockableMonsters = new Set<string>();
   for (const area of areas.values()) {
     for (const event of area.events)
-      for (const tier of event.rewardByScore)
-        for (const monsterId of tier.reward.unlockMonsters ?? []) unlockableMonsters.add(monsterId);
+      if ('rewardByScore' in event)
+        for (const tier of event.rewardByScore)
+          for (const monsterId of tier.reward.unlockMonsters ?? []) unlockableMonsters.add(monsterId);
     for (const mission of area.missions)
       for (const monsterId of mission.reward.unlockMonsters ?? []) unlockableMonsters.add(monsterId);
   }
-
   return {
     world,
     areas,
@@ -209,6 +209,7 @@ export async function loadContent(read: FileReader, opts: LoadOptions = {}): Pro
     monstersByArea,
     questionFiles: manifest.questions ?? [],
     questionFilesByGrade: manifest.questionFilesByGrade ?? {},
+    questionCatalog: manifest.questionCatalog,
   };
 }
 
@@ -225,10 +226,6 @@ export function findBrokenReferences(c: ContentIndex): string[] {
     }
     return seen;
   };
-  const islandIds = new Set<string>();
-  const islandOrders = new Set<number>();
-  const areaOwners = new Map<string, string[]>();
-
   checkUnique(c.elements.elements, 'elements: element');
   for (const attack of elementSchema.options) {
     if (!c.elements.elements.includes(attack)) errs.push(`elements: element "${attack}" がありません`);
@@ -241,39 +238,7 @@ export function findBrokenReferences(c: ContentIndex): string[] {
       if (row[defend] === undefined) errs.push(`elements: multipliers."${attack}"."${defend}" がありません`);
   }
 
-  for (const island of c.world.islands) {
-    if (islandIds.has(island.id)) errs.push(`world: island id "${island.id}" が重複しています`);
-    islandIds.add(island.id);
-    if (islandOrders.has(island.order)) errs.push(`world: island order ${island.order} が重複しています`);
-    islandOrders.add(island.order);
-    const ownAreas = new Set<string>();
-    for (const a of island.areas)
-      if (!c.areas.has(a)) errs.push(`world: island "${island.id}" の area "${a}" が存在しません`);
-      else {
-        if (ownAreas.has(a)) errs.push(`world: island "${island.id}" の area "${a}" が重複しています`);
-        else {
-          ownAreas.add(a);
-          areaOwners.set(a, [...(areaOwners.get(a) ?? []), island.id]);
-        }
-      }
-    if (island.status === 'playable') {
-      const boss = c.monsters.get(island.bossId);
-      if (!boss) errs.push(`world: island "${island.id}" の bossId "${island.bossId}" が存在しません`);
-      else {
-        if (!boss.isBoss)
-          errs.push(`world: island "${island.id}" の bossId "${island.bossId}" は isBoss: true が必要です`);
-        if (boss.area !== island.id)
-          errs.push(
-            `world: island "${island.id}" の bossId "${island.bossId}" の area が "${boss.area}" です`,
-          );
-      }
-    }
-  }
-  for (const island of c.world.islands)
-    if (island.opensAfter && (island.opensAfter === island.id || !islandIds.has(island.opensAfter)))
-      errs.push(`world: island "${island.id}" の opensAfter "${island.opensAfter}" が ほかの島に ありません`);
-  for (const [areaId, owners] of areaOwners)
-    if (owners.length > 1) errs.push(`world: area "${areaId}" が複数の島にあります: ${owners.join(', ')}`);
+  const areaOwners = checkWorldReferences(c, errs);
   for (const a of c.areas.values()) {
     if (!c.world.islands.some((i) => i.id === a.island))
       errs.push(`area "${a.id}": island "${a.island}" が world にありません`);
@@ -457,14 +422,16 @@ export function findBrokenReferences(c: ContentIndex): string[] {
         errs.push(
           `area "${a.id}": event "${ev.id}" の motifId "${ev.motifId}" がこの県の motifs にありません`,
         );
-      checkUnique(
-        ev.rewardByScore.map((tier) => String(tier.min)),
-        `area "${a.id}": event "${ev.id}" reward min`,
-      );
-      if (!ev.rewardByScore.some((tier) => tier.min === 0))
-        errs.push(`area "${a.id}": event "${ev.id}" の rewardByScore に min: 0 がありません`);
-      for (const r of ev.rewardByScore)
-        errs.push(...checkRewardReferences(r.reward, c, `area "${a.id}" event "${ev.id}"`));
+      if ('rewardByScore' in ev) {
+        checkUnique(
+          ev.rewardByScore.map((tier) => String(tier.min)),
+          `area "${a.id}": event "${ev.id}" reward min`,
+        );
+        if (!ev.rewardByScore.some((tier) => tier.min === 0))
+          errs.push(`area "${a.id}": event "${ev.id}" の rewardByScore に min: 0 がありません`);
+        for (const r of ev.rewardByScore)
+          errs.push(...checkRewardReferences(r.reward, c, `area "${a.id}" event "${ev.id}"`));
+      }
     }
     const npcIds = new Set((a.town?.npcs ?? []).map((n) => n.id));
     for (const ms of a.missions) {

@@ -21,6 +21,49 @@ describe('バッグ・そうび', () => {
     expect(r.state.inventory['aomori-ringo']).toBe(2);
   });
 
+  it('マナのみずは MP が へっているときだけ つかえて、MP が かいふくする', async () => {
+    const c = await content();
+    const drink = c.items.get('common-mana-mizu')!;
+    const gs = fresh();
+    gs.inventory['common-mana-mizu'] = 2;
+    // MP まんたんでは つかえない（HP の どうぐと おなじ）
+    expect(canUse(gs, drink, { hp: 60, mp: 6 })).toBe(false);
+    expect(useItem(gs, drink, { hp: 60, mp: 6 })).toBeNull();
+
+    const drained = { ...gs, player: { ...gs.player, mp: 1 } };
+    const r = useItem(drained, drink, { hp: 60, mp: 6 })!;
+    expect(r.state.player.mp).toBe(6); // 最大MPで 止まる
+    expect(r.mpRestored).toBe(5);
+    expect(r.healed).toBe(0);
+    expect(r.state.inventory['common-mana-mizu']).toBe(1);
+  });
+
+  it('技MPの記録が多いセーブでもマナのしずくで回復できる', async () => {
+    const drink = (await content()).items.get('common-mana-shizuku')!;
+    const gs = fresh();
+    gs.inventory[drink.id] = 1;
+    const skillMp: Record<string, number> = {};
+    for (let i = 0; i < 150_000; i++) skillMp[`sk-${i.toString(36)}`] = 0;
+    gs.player.skillMp = skillMp;
+
+    const result = useItem(gs, drink, { hp: gs.player.hp, mp: gs.player.mp })!;
+    expect(result.mpRestored).toBe(10);
+    expect(result.state.player.skillMp?.['sk-0']).toBe(10);
+    expect(result.state.inventory[drink.id]).toBe(0);
+    expect(skillMp['sk-0']).toBe(0);
+  });
+
+  it('マナエリクサーは MP が ぜんぶ かいふくする', async () => {
+    const c = await content();
+    const elixir = c.items.get('common-mana-elixir')!;
+    const gs = fresh();
+    gs.inventory['common-mana-elixir'] = 1;
+    const drained = { ...gs, player: { ...gs.player, mp: 0 } };
+    const r = useItem(drained, elixir, { hp: 60, mp: 30 })!;
+    expect(r.state.player.mp).toBe(30);
+    expect(r.mpRestored).toBe(30);
+  });
+
   it('バッグに入れた消耗品だけをバトルへ持ち込む', async () => {
     const c = await content();
     const apple = c.items.get('aomori-ringo')!;

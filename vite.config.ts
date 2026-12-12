@@ -2,10 +2,35 @@ import { defineConfig, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
 import { fileURLToPath } from 'node:url';
 import { relative, resolve } from 'node:path';
-import { existsSync, statSync, createReadStream, cpSync } from 'node:fs';
+import { existsSync, statSync, createReadStream, cpSync, readFileSync } from 'node:fs';
+import * as zlib from 'node:zlib';
 import { isGameAssetPath } from './scripts/game-asset-policy';
+import { questionSaveMiddleware } from './scripts/question-save-server';
+import { folderSaveMiddleware } from './scripts/folder-save-server';
+import { integratedPreview } from './scripts/integrated-preview';
+import { readDevContentBundle } from './scripts/dev-content-bundle';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
+
+function devContentBundle(): Plugin {
+  return {
+    name: 'nihonquest:dev-content-bundle',
+    configureServer(server) {
+      server.middlewares.use('/content/content-bundle.json', (_req, res) => {
+        void readDevContentBundle(resolve(root, 'content'))
+          .then((bundle) => {
+            res.setHeader('Content-Type', 'application/json');
+            res.setHeader('Cache-Control', 'no-store');
+            res.end(JSON.stringify(bundle));
+          })
+          .catch(() => {
+            res.statusCode = 500;
+            res.end();
+          });
+      });
+    },
+  };
+}
 
 /**
  * content/ assets/ schemas/ をプロジェクト直下に置いたまま、
@@ -16,14 +41,19 @@ function serveRootDirs(dirs: string[]): Plugin {
   const mime: Record<string, string> = {
     '.json': 'application/json',
     '.png': 'image/png',
+    '.svg': 'image/svg+xml',
     '.webp': 'image/webp',
     '.mp3': 'audio/mpeg',
     '.ogg': 'audio/ogg',
     '.tmj': 'application/json',
     '.tsj': 'application/json',
   };
+  let output: string;
   return {
     name: 'nihonquest:serve-root-dirs',
+    configResolved(config) {
+      output = resolve(root, config.build.outDir);
+    },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const [url = '', query = ''] = (req.url ?? '').split('?');
@@ -31,6 +61,8 @@ function serveRootDirs(dirs: string[]): Plugin {
         if (/(^|&)(import|raw|url|inline|worker)(=|&|$)/.test(query)) return next();
         const dir = dirs.find((d) => url.startsWith(`/${d}/`));
         if (!dir) return next();
+        // Vite handles audio byte ranges for playback and seeking.
+        if (dir === 'assets' && /^\/assets\/audio\/.*\.(?:mp3|ogg)$/i.test(url)) return next();
         const file = resolve(root, decodeURIComponent(url.slice(1)));
         if (!file.startsWith(resolve(root, dir)) || !existsSync(file) || !statSync(file).isFile())
           return next();
@@ -44,10 +76,67 @@ function serveRootDirs(dirs: string[]): Plugin {
       for (const d of dirs) {
         const src = resolve(root, d);
         if (existsSync(src))
-          cpSync(src, resolve(root, 'dist', d), {
+          cpSync(src, resolve(output, d), {
             recursive: true,
-            filter: (source) => isGameAssetPath(relative(root, source)),
+            filter: (source) => {
+              const path = relative(root, source);
+              return (
+                isGameAssetPath(path) &&
+                (includeDeveloperTools || !/^content\/question-review-(index|first-page)\.json$/.test(path))
+              );
+            },
           });
+      }
+    },
+  };
+}
+
+const includeDeveloperTools = process.env.VITE_NQ_DEV_TOOLS === '1';
+const reviewIndexPath = resolve(root, 'content/question-review-index.json');
+const packReviewIndex =
+  includeDeveloperTools && typeof zlib.zstdCompressSync === 'function' && existsSync(reviewIndexPath);
+
+function compressedReviewIndex(): Plugin {
+  return {
+    name: 'nihonquest:compressed-review-index',
+    generateBundle() {
+      if (!packReviewIndex) return;
+      const index = readFileSync(reviewIndexPath);
+      this.emitFile({
+        type: 'asset',
+        fileName: 'content/question-review-index.zst',
+        source: zlib.zstdCompressSync(index, { params: { [zlib.constants.ZSTD_c_compressionLevel]: 19 } }),
+      });
+    },
+  };
+}
+
+function questionSave(): Plugin {
+  return {
+    name: 'nihonquest:question-save',
+    configureServer(server) {
+      server.middlewares.use(questionSaveMiddleware(root));
+      server.middlewares.use(folderSaveMiddleware(root));
+    },
+    configurePreviewServer(server) {
+      if (includeDeveloperTools || existsSync(resolve(root, 'dist/playground.html'))) {
+        server.middlewares.use(questionSaveMiddleware(root));
+        server.middlewares.use(folderSaveMiddleware(root));
+        server.middlewares.use((req, res, next) => {
+          if (res.getHeader('X-NQ-Rebuilding')) return next();
+          const path = (req.url ?? '').split('?')[0] ?? '';
+          if (
+            !/^\/content\/questions\/(kokugo|sansu|rika|shakai|seikatsu|eigo)\/g[1-6]\/(?:[a-z0-9-]+\/set-\d{3}|kanji-trace)\.json$/.test(
+              path,
+            )
+          )
+            return next();
+          const file = resolve(root, path.slice(1));
+          if (!existsSync(file) || !statSync(file).isFile()) return next();
+          res.setHeader('Content-Type', 'application/json');
+          res.setHeader('Cache-Control', 'no-cache');
+          createReadStream(file).pipe(res);
+        });
       }
     },
   };
@@ -55,10 +144,23 @@ function serveRootDirs(dirs: string[]): Plugin {
 
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
+  define: { 'import.meta.env.NQ_PACKED_REVIEW_INDEX': JSON.stringify(packReviewIndex) },
   esbuild: { sourcemap: false },
-  plugins: [preact(), serveRootDirs(['content', 'assets', 'schemas', 'maps'])],
+  plugins: [
+    preact(),
+    integratedPreview(),
+    questionSave(),
+    devContentBundle(),
+    compressedReviewIndex(),
+    serveRootDirs(['content', 'assets', 'schemas', 'maps']),
+  ],
+  preview: {
+    strictPort: true,
+    proxy: process.env.NQ_API_ORIGIN ? { '/api': { target: process.env.NQ_API_ORIGIN } } : undefined,
+  },
   resolve: { alias: { '@': resolve(root, 'src') } },
   build: {
+    outDir: process.env.NQ_PREVIEW_BUILD_DIR ?? 'dist',
     target: 'es2022',
     manifest: true,
     // Phaser は専用vendorチャンクへ分離済み（約1.48MB）。ゲーム側チャンクの肥大化とは区別する。
@@ -66,15 +168,29 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(root, 'index.html'),
-        playground: resolve(root, 'playground.html'),
+        additionTrial: resolve(root, 'addition-trial.html'),
+        sorobanTrial: resolve(root, 'soroban-trial.html'),
         battleQuestionAudit: resolve(root, 'battle-question-audit.html'),
-        editor: resolve(root, 'editor.html'),
-        characters: resolve(root, 'characters.html'),
+        contextActionAudit: resolve(root, 'context-action-audit.html'),
+        ...(includeDeveloperTools
+          ? {
+              editor: resolve(root, 'editor.html'),
+              characters: resolve(root, 'characters.html'),
+              playground: resolve(root, 'playground.html'),
+              localTools: resolve(root, 'local-tools/index.html'),
+              captureSimulator: resolve(root, 'local-tools/capture-simulator/index.html'),
+              elementMatchups: resolve(root, 'local-tools/element-matchups/index.html'),
+              elementArrows: resolve(root, 'local-tools/element-matchups/arrows.html'),
+            }
+          : {}),
       },
       output: {
         // Phaser は大きく更新頻度が低い。ゲーム本体と分離して、更新時にブラウザキャッシュを再利用する。
         manualChunks(id) {
           if (id.includes('/node_modules/.pnpm/phaser@')) return 'phaser';
+          // 教材 JSON は共有チャンクを肥大化させるため、教科ごとに分割して安定したデータを再利用する。
+          const curriculum = id.match(/\/content\/curriculum\/([^/]+)\.json$/)?.[1];
+          if (curriculum) return `curriculum-${curriculum.split('-')[0]}`;
           // 手描きドット絵は TypeScript の宣言データが大きい。機能コードと分離し、
           // 県の絵を直しただけでゲーム進行コードのキャッシュを無効にしない。
           const monster = id.match(/\/src\/rendering\/monsters\/([^/]+)\.ts$/)?.[1];
@@ -93,6 +209,7 @@ export default defineConfig({
     },
   },
   server: {
+    proxy: process.env.NQ_API_ORIGIN ? { '/api': { target: process.env.NQ_API_ORIGIN } } : undefined,
     port: 5173,
     open: false,
     // 制作映像の原本と生成物はゲームのHMR対象ではない。巨大ファイルの

@@ -74,6 +74,56 @@
             "minimum": 0,
             "description": "いりょく（100 = 1 ばい）"
           },
+          "selfLockTurns": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 5
+          },
+          "accuracy": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "additionalEffect": {
+            "type": "object",
+            "properties": {
+              "stat": {
+                "type": "string",
+                "enum": [
+                  "atk",
+                  "def"
+                ]
+              },
+              "target": {
+                "type": "string",
+                "enum": [
+                  "self",
+                  "target"
+                ]
+              },
+              "multiplier": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "chance": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "turns": {
+                "type": "integer",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "stat",
+              "target",
+              "multiplier",
+              "chance",
+              "turns"
+            ],
+            "additionalProperties": false
+          },
           "element": {
             "type": "string",
             "enum": [
@@ -81,6 +131,8 @@
               "mizu",
               "mori",
               "tsuchi",
+              "denki",
+              "esper",
               "kaze",
               "hikari",
               "yami",
@@ -105,12 +157,6 @@
             "minimum": 0,
             "default": 0,
             "description": "打つのに使う 教科ゲージ（subject の ゲージ）の量。0 は 基本わざ（いつでも打てて、こたえると ゲージが たまる）。上限は settings.subjectGauge.max"
-          },
-          "selfLockTurns": {
-            "type": "integer",
-            "minimum": 2,
-            "maximum": 5,
-            "description": "使ったターンを含め、この技だけを使えるターン数。2回目以降はゲージを使わない"
           },
           "targetType": {
             "type": "string",

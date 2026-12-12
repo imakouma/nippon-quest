@@ -4,8 +4,9 @@
   "name": "カガミウツシノミコト",
   "area": "hokuriku",
   "motifId": "mizukagami",
-  "element": "mizu",
-  "weakness": "tsuchi",
+  "element": "hino",
+  "subjectAffinity": "kokugo",
+  "weakness": "mizu",
   "baseStats": {
     "hp": 534,
     "mp": 74.4,
@@ -64,7 +65,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.66,
-      "element": "hikari",
+      "element": "denki",
       "skills": [
         "sk-hikari-no-ya",
         "sk-kana-barrier",

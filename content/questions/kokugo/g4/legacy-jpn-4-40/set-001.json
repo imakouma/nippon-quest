@@ -1,0 +1,91 @@
+[
+  {
+    "id": "kokugo.g4.supplemental.expository-b.0001",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-40",
+    "tags": ["source:codex-supplemental", "reviewed:source-aligned-v1"],
+    "payload": {
+      "prompt": "「木[き]を植[う]えると、根[ね]が土[つち]を支[ささ]えます。そのため、大雨[おおあめ]で土[つち]が流[なが]れにくくなります。」事例[じれい]が示[しめ]すことはどれ？",
+      "choices": [
+        {
+          "id": "a",
+          "text": "木[き]が土[つち]を守[まも]る働[はたら]き"
+        },
+        {
+          "id": "b",
+          "text": "木[き]の葉[は]の色[いろ]"
+        },
+        {
+          "id": "c",
+          "text": "雨[あめ]の降[ふ]る時間[じかん]"
+        }
+      ],
+      "answer": "a",
+      "shuffle": true
+    },
+    "explanation": "根[ね]が土[つち]を支[ささ]えるという事例[じれい]が、木[き]の働[はたら]きを説明[せつめい]している。"
+  },
+  {
+    "id": "kokugo.g4.supplemental.expository-b.0002",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-40",
+    "tags": ["source:codex-supplemental", "reviewed:source-aligned-v1"],
+    "payload": {
+      "prompt": "「水筒[すいとう]を使[つか]うと、使[つか]い捨[す]ての容器[ようき]を減[へ]らせます。だから、ごみを減[へ]らす方法[ほうほう]の一[ひと]つです。」文章[ぶんしょう]の中心[ちゅうしん]はどれ？",
+      "choices": [
+        {
+          "id": "a",
+          "text": "水筒[すいとう]はごみを減[へ]らすのに役立[やくだ]つ"
+        },
+        {
+          "id": "b",
+          "text": "水筒[すいとう]は重[おも]い"
+        },
+        {
+          "id": "c",
+          "text": "容器[ようき]には色[いろ]がある"
+        }
+      ],
+      "answer": "a",
+      "shuffle": true
+    },
+    "explanation": "理由[りゆう]と結論[けつろん]の関係[かんけい]から中心[ちゅうしん]を捉[とら]える。"
+  },
+  {
+    "id": "legacy.kokugo.g4.jpn-4-40.8a4784d5eb93",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-40",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_4_40", "reviewed:structural-v1"],
+    "timeLimitSec": 120,
+    "payload": {
+      "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\nシカが草[くさ]を食[た]べてふんをします。ふんを食[た]べる虫[むし]などの働[はたら]きで、ふんの養分[ようぶん]は土[つち]に戻[もど]ります。その養分[ようぶん]で草[くさ]が育[そだ]ち、シカがまた食[た]べます。\n\n本文[ほんぶん]の循環[じゅんかん]を表[あらわ]すものはどれ？",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "シカのふん→土[つち]の養分[ようぶん]→草[くさ]→シカ"
+        },
+        {
+          "id": "c2",
+          "text": "虫[むし]がシカを追[お]い払[はら]う→草[くさ]を守[まも]る"
+        },
+        {
+          "id": "c3",
+          "text": "シカが虫[むし]を食[た]べる→シカが増[ふ]える"
+        },
+        {
+          "id": "c4",
+          "text": "ふんがそのまま残[のこ]る→養分[ようぶん]が土[つち]に戻[もど]らない"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "ふんの養分[ようぶん]が土[つち]、草[くさ]、シカへとつながり、再[ふたた]びふんになる循環[じゅんかん]です。"
+  }
+]

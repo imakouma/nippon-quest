@@ -1,0 +1,327 @@
+[
+  {
+    "id": "legacy.sansu.g2.math-2-2.2a0efe805bee",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-2",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_2",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "30"
+      ],
+      "template": "23+7 = {{INPUT}}"
+    },
+    "explanation": "一[いち]のくらいの 3 と 7 をあわせて、10 ができるね。こたえは、30 だ。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-2.2ea03098e626",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-2",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_2",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "31"
+      ],
+      "template": "29+2 = {{INPUT}}"
+    },
+    "explanation": "一[いち]のくらいの 9 と 2 をあわせて、11 になる。10 くりあがるので、こたえは、31 だ。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-2.431422b783d4",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-2",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_2",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "15"
+      ],
+      "template": "12+3 = {{INPUT}}"
+    },
+    "explanation": "一[いち]のくらいの 2 と 3 をあわせて、こたえは、15 になる。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-2.4d23f74e92fc",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-2",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_2",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "21"
+      ],
+      "template": "16+5 = {{INPUT}}"
+    },
+    "explanation": "一[いち]のくらいの 6 と 5 をあわせて、11 になる。10 が くりあがるので、こたえは、21 だ。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-2.57af67d0d98f",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-2",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_2",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "26"
+      ],
+      "template": "16+10 = {{INPUT}}"
+    },
+    "explanation": "十[じゅう]のくらいの 1 と 1 をあわせて、こたえは、26 になる。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-2.5bf9005ffab2",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-2",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_2",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "84"
+      ],
+      "template": "44+40 = {{INPUT}}"
+    },
+    "explanation": "十[じゅう]のくらいの 4 と 4 をあわせて、こたえは、84 になる。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-2.9a232111db49",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-2",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_2",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "53"
+      ],
+      "template": "33+20 = {{INPUT}}"
+    },
+    "explanation": "十[じゅう]のくらいの 3 と 2 をあわせて、こたえは、53 になる。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-2.b334c688c992",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-2",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_2",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "99"
+      ],
+      "template": "59+40 = {{INPUT}}"
+    },
+    "explanation": "十[じゅう]のくらいの 5 と 4 をあわせて、こたえは、99 になる。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-2.ba0bd6fe0013",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-2",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_2",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "19"
+      ],
+      "template": "12+7 = {{INPUT}}"
+    },
+    "explanation": "一[いち]のくらいの 2 と 7 をあわせて、こたえは、19 になる。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-2.ccd6cf5b528d",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-2",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_2",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "50"
+      ],
+      "template": "45+5 = {{INPUT}}"
+    },
+    "explanation": "一[いち]のくらいの 5 と 5 をあわせて、10 ができるね。こたえは、50 だ。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-2.f0b46a1eefcf",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-2",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_2",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "72"
+      ],
+      "template": "64+8 = {{INPUT}}"
+    },
+    "explanation": "一[いち]のくらいの 4 と 8 をあわせて、12 になる。10 くりあがるので、こたえは、72 だ。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-2.f8aa9f0cee0f",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-2",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_2",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "20"
+      ],
+      "template": "16+4 = {{INPUT}}"
+    },
+    "explanation": "一[いち]のくらいの 6 と 4 をあわせて、10 ができるね。こたえは、20 だ。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-2.ff2206405ee8",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-2",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_2",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "42"
+      ],
+      "template": "37+5 = {{INPUT}}"
+    },
+    "explanation": "一[いち]のくらいの 7 と 5 をあわせて、12 になる。10 くりあがるので、こたえは、42 だ。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-2.ff6aa8bef711",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-2",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_2",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "60"
+      ],
+      "template": "53+7 = {{INPUT}}"
+    },
+    "explanation": "一[いち]のくらいの 3 と 7 をあわせて、10 ができるね。こたえは、60 だ。"
+  },
+  {
+    "id": "sansu.g2.balance.addition-library",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-2",
+    "tags": [
+      "source:original",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "教室[きょうしつ]に 本[ほん]が28さつ あります。7さつ もらいました。本[ほん]は 全部[ぜんぶ]で 何[なん]さつに なりましたか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "35さつ"
+        },
+        {
+          "id": "c2",
+          "text": "21さつ"
+        },
+        {
+          "id": "c3",
+          "text": "75さつ"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "もとの28さつに、もらった7さつを 合[あ]わせるので、28＋7です。7を2と5に 分[わ]けると、28＋2＝30、30＋5＝35さつです。"
+  }
+]

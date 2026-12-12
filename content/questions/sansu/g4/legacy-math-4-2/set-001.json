@@ -1,0 +1,721 @@
+[
+  {
+    "id": "legacy.sansu.g4.math-4-2.026229489a63",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-2",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_2", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]のグラフは、１日[にち]の気温[きおん]の変[か]わり方[かた]を表[あらわ]しています。 午前[ごぜん]６時[じ]から、午前[ごぜん]９時[じ]までに、気温[きおん]は何度[なんど]上[あ]がりましたか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "3度"
+        },
+        {
+          "id": "c2",
+          "text": "5度"
+        },
+        {
+          "id": "c3",
+          "text": "8度"
+        },
+        {
+          "id": "c4",
+          "text": "1度"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png"
+    },
+    "explanation": "午前６時 と 午前９時、それぞれの気温をよみとろう。 午前６時－11度、午前９時－14度なので、3度 気温は上がっているね。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-2.10d1addfab28",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-2",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_2", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "A市内の３つの小学校で、今週の ねっ中しょう の発生について調べたところ、左の表のようになりました。これを右の表に整理するとき、②に当てはまる数は いくつでしょう。",
+      "answers": ["4"],
+      "promptImage": "questions/legacy/4ad35922a8e37959.png"
+    },
+    "explanation": "②は「体育館」の「合計」の列なので、「体育館で ねっ中しょう になった人の数の合計」になる。左の表から、当てはまる人の数を数えると、4 になる。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-2.24802a797896",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-2",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_2", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "A市内の３つの小学校で、今週の ねっ中しょう の発生について調べたところ、左の表のようになりました。これを右の表に整理するとき、②に当てはまるのは、次のうちどれでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "体育館で ねっ中しょう になった人の数の合計"
+        },
+        {
+          "id": "c2",
+          "text": "放課後に体育館で ねっ中しょう になった人の数"
+        },
+        {
+          "id": "c3",
+          "text": "ねっ中しょう になった人の数の合計"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/4ad35922a8e37959.png"
+    },
+    "explanation": "この表の上の行は、いつねっ中しょうがおきたか を表している。左の列は、ねっ中しょう がおきた場所を表している。②は「体育館」の「合計」の列なので、「体育館で ねっ中しょう になった人の数の合計」になる。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-2.24faf04a5f29",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-2",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_2", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下の図のようなグラフを、何グラフというでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "ぼうグラフ"
+        },
+        {
+          "id": "c2",
+          "text": "折れ線グラフ"
+        },
+        {
+          "id": "c3",
+          "text": "直線グラフ"
+        },
+        {
+          "id": "c4",
+          "text": "線グラフ"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/1af15bc435a1828b.png"
+    },
+    "explanation": "３年生で学んだ 「ぼうグラフ」だ。数や量をくらべるときに、よく使うよ。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-2.2a1ee5bef330",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-2",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_2", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]のグラフは、１日[にち]の気温[きおん]の変[か]わり方[かた]を表[あらわ]しています。 この日[ひ]で 一番[いちばん]気温[きおん]が低[ひく]かったのは、何時[なんじ]ですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "午後3時"
+        },
+        {
+          "id": "c2",
+          "text": "午後12時"
+        },
+        {
+          "id": "c3",
+          "text": "午前3時"
+        },
+        {
+          "id": "c4",
+          "text": "午後6時"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png"
+    },
+    "explanation": "気温が一番低いところなので、グラフでは、一番下にある点を見ればいい。「午前３時」で、点は一番下になっているね。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-2.3e6f824722e8",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-2",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_2", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]のグラフは、１日[にち]の気温[きおん]の変[か]わり方[かた]を表[あらわ]しています。 午後[ごご]９時[じ]から、午後[ごご]１２時[じ]（０時[じ]）までに、気温[きおん]は何度[なんど]下[さ]がりましたか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "6度"
+        },
+        {
+          "id": "c2",
+          "text": "4度"
+        },
+        {
+          "id": "c3",
+          "text": "5度"
+        },
+        {
+          "id": "c4",
+          "text": "11度"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png"
+    },
+    "explanation": "午後９時 と 午後１２時（０時）、それぞれの気温をよみとろう。 午後９時－16度、午後１２時（０時）－10度なので、6度 気温は下がっているね。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-2.539cb8716b8a",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-2",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_2", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]のグラフは、１日[にち]の気温[きおん]の変[か]わり方[かた]を表[あらわ]しています。 この日[ひ]で 一番[いちばん]気温[きおん]が高[たか]かったのは、何時[なんじ]ですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "午後3時"
+        },
+        {
+          "id": "c2",
+          "text": "午前12時"
+        },
+        {
+          "id": "c3",
+          "text": "午前3時"
+        },
+        {
+          "id": "c4",
+          "text": "午後6時"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png"
+    },
+    "explanation": "気温が一番高いところなので、グラフでは、一番上にある点を見ればいい。「午後３時」で、点は一番上になっているね。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-2.673531957ec4",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-2",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_2", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]のグラフは、１日[にち]の気温[きおん]の変[か]わり方[かた]を表[あらわ]しています。 この日[ひ]の最高[さいこう]気温[きおん]（一番[いちばん]高[たか]い気温[きおん]）は、何度[なんど]ですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "22度"
+        },
+        {
+          "id": "c2",
+          "text": "23度"
+        },
+        {
+          "id": "c3",
+          "text": "18度"
+        },
+        {
+          "id": "c4",
+          "text": "17度"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png"
+    },
+    "explanation": "一番点が上にある「午後３時」で、最高気温になっている。たての目もりを見ると、22度になっているね。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-2.67bb346e3fbb",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-2",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_2", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "A市内の３つの小学校で、今週の ねっ中しょう の発生について調べたところ、下の表のようになりました。表の①〜④に当てはまる数をうめよう。",
+      "answers": ["7", "0", "3", "20"],
+      "template": "① {{INPUT}}人　② {{INPUT}}人　③ {{INPUT}}人　④ {{INPUT}}人",
+      "promptImage": "questions/sansu/g4/visuals/heat-table-blanks.svg",
+      "promptImageAlt": "行は教室、校庭、体育館、その他、合計。列は授業中、休み時間、給食中、放課後、合計。きょうしつ：3、1、2、1、①。こうてい：6、0、0、1、7。たいいくかん：3、1、②、0、4。そのほか：0、1、0、1、2。ごうけい：12、③、2、3、④"
+    },
+    "explanation": "①は教室[きょうしつ]の横[よこ]の合計[ごうけい]なので3＋1＋2＋1＝7。②は体育館[たいいくかん]の合計[ごうけい]4人[にん]から、ほかの時間[じかん]の人数[にんずう]を引[ひ]いて4−3−1−0＝0。③は休[やす]み時間[じかん]のたての合計[ごうけい]なので1＋0＋1＋1＝3。④は場所[ばしょ]ごとの合計[ごうけい]を足[た]して7＋7＋4＋2＝20です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-2.7448e01f3afd",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-2",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_2", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]のグラフは、１日[にち]の気温[きおん]の変[か]わり方[かた]を表[あらわ]しています。 たての目[め]もりは、何[なに]を表[あらわ]していますか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "気温"
+        },
+        {
+          "id": "c2",
+          "text": "時間"
+        },
+        {
+          "id": "c3",
+          "text": "変わり方"
+        },
+        {
+          "id": "c4",
+          "text": "日づけ"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png"
+    },
+    "explanation": "たての目もりを見ていくと、数字がならんでいて、上には（度）とかいてある。これは、「気温」を表しているね。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-2.809aaf449950",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-2",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_2", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "A市内の３つの小学校で、今週の ねっ中しょう の発生について調べたところ、左の表のようになりました。これを右の表に整理するとき、①に当てはまるのは、次のうちどれでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "授業中に教室で ねっ中しょう になった人の数"
+        },
+        {
+          "id": "c2",
+          "text": "授業中に ねっ中しょう になった人の数"
+        },
+        {
+          "id": "c3",
+          "text": "教室で ねっ中しょう になった人の数"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/4ad35922a8e37959.png"
+    },
+    "explanation": "この表の上の行は、いつねっ中しょうがおきたか を表している。左の列は、ねっ中しょう がおきた場所を表している。①は「授業中」と「教室」が重なるところなので、「授業中に教室で ねっ中しょう になった人の数」になる。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-2.853e0425473e",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-2",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_2", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下の図のようなグラフを、何グラフというでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "ぼうグラフ"
+        },
+        {
+          "id": "c2",
+          "text": "折れ線グラフ"
+        },
+        {
+          "id": "c3",
+          "text": "直線グラフ"
+        },
+        {
+          "id": "c4",
+          "text": "線グラフ"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png"
+    },
+    "explanation": "変わり方を表すことが、とくいな「折れ線グラフ」だ。表の数を、直線でむすんで かいていく。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-2.c21995f5998d",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-2",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_2", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "A市内の熱中症発生数は、教室7人、校庭7人、体育館4人、その他2人でした。授業中は12人、休み時間は3人、給食中は2人、放課後は3人です。この表から言えることとして正しいものを選ぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "休み時間に ねっ中しょう になる人が 最も多い。"
+        },
+        {
+          "id": "c2",
+          "text": "低学年の方が ねっ中しょう になりやすいので、低学年の先生は気をつけた方がよい。"
+        },
+        {
+          "id": "c3",
+          "text": "放課後の教室で ねっ中しょう になった人は いない。"
+        },
+        {
+          "id": "c4",
+          "text": "授業中の校庭や体育館での ねっ中しょう には、特に気をつけた方がよい。"
+        }
+      ],
+      "answer": "c4",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g4/visuals/heat-table-complete.svg",
+      "promptSpeech": "A市内の熱中症発生数は、教室7人、校庭7人、体育館4人、その他2人でした。授業中は12人、休み時間は3人、給食中は2人、放課後は3人です。この表から言えることとして正しいものを選ぼう。 行は教室、校庭、体育館、その他、合計。列は授業中、休み時間、給食中、放課後、合計。きょうしつ：3、1、2、1、7。こうてい：6、0、0、1、7。たいいくかん：3、1、0、0、4。そのほか：0、1、0、1、2。ごうけい：12、3、2、3、20"
+    },
+    "explanation": "授業中[じゅぎょうちゅう]の列[れつ]では、校庭[こうてい]が6人[にん]、体育館[たいいくかん]が3人[にん]です。休[やす]み時間[じかん]は合計[ごうけい]3人[にん]で最多[さいた]ではなく、学年別[がくねんべつ]の情報[じょうほう]はこの表[ひょう]にはありません。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-2.ca71f3ca3730",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-2",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_2", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "折れ線グラフについて、正しいものをえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "数や量をくらべるのに、むいている。"
+        },
+        {
+          "id": "c2",
+          "text": "変わり方を表すのに、むいている。"
+        },
+        {
+          "id": "c3",
+          "text": "変わり方が大きいと、グラフのかたむきは ゆるやかになる。"
+        },
+        {
+          "id": "c4",
+          "text": "変わり方が小さいと、グラフのかたむきは 急になる。"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g4/visuals/line-change.svg",
+      "promptSpeech": "折れ線グラフについて、正しいものをえらぼう。 例：9時は18度、10時は20度、11時は26度、12時は27度。時間による変わり方を表す折れ線グラフ。"
+    },
+    "explanation": "折れ線グラフは、変わり方を表すのに、むいている。 変わり方が大きいと、グラフのかたむきは 急になり、小さいと、グラフのかたむきは ゆるやかになる。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-2.cdf568016b10",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-2",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_2", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]のグラフは、１日[にち]の気温[きおん]の変[か]わり方[かた]を表[あらわ]しています。 横[よこ]の目[め]もりは、何[なに]を表[あらわ]していますか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "気温"
+        },
+        {
+          "id": "c2",
+          "text": "時間"
+        },
+        {
+          "id": "c3",
+          "text": "変わり方"
+        },
+        {
+          "id": "c4",
+          "text": "日づけ"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png"
+    },
+    "explanation": "横の目もりを見ていくと、「午前３時」などの時間がかいてある。これは、「時間」を表しているね。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-2.d32950743016",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-2",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_2", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]のグラフは、１日[にち]の気温[きおん]の変[か]わり方[かた]を表[あらわ]しています。 次[つぎ]のうち、気温[きおん]が一番[いちばん]下[さ]がったのは、何時[なんじ]から何時[なんじ]までですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "午前9時 から 午前12時"
+        },
+        {
+          "id": "c2",
+          "text": "午後9時 から 午後12時"
+        },
+        {
+          "id": "c3",
+          "text": "午前12時 から 午前3時"
+        },
+        {
+          "id": "c4",
+          "text": "午後3時 から 午後6時"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png"
+    },
+    "explanation": "「気温が一番下がった」時間は、かたむきが急に下むきになる（右下がり）。一番急なのは、午後9時 から 午後12時だね。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-2.dd9f165f7cc9",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-2",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_2", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "A市内の３つの小学校で、今週の ねっ中しょう の発生について調べたところ、左の表のようになりました。これを右の表に整理するとき、①に当てはまる数は いくつでしょう。",
+      "answers": ["3"],
+      "promptImage": "questions/legacy/4ad35922a8e37959.png"
+    },
+    "explanation": "①は「授業中」と「教室」が重なるところなので、「授業中に教室で ねっ中しょう になった人の数」になる。左の表から、当てはまる人の数を数えると、3 になる。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-2.eaf844ff04ab",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-2",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_2", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]のグラフは、１日[にち]の気温[きおん]の変[か]わり方[かた]を表[あらわ]しています。 気温[きおん]が変[か]わらなかったのは、何時[なんじ]から何時[なんじ]までですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "午前9時 から 午前12時"
+        },
+        {
+          "id": "c2",
+          "text": "午後9時 から 午後12時"
+        },
+        {
+          "id": "c3",
+          "text": "午前12時 から 午前3時"
+        },
+        {
+          "id": "c4",
+          "text": "午後6時 から 午後9時"
+        }
+      ],
+      "answer": "c4",
+      "shuffle": true,
+      "promptImage": "questions/legacy/c04ab9c6b3720ca1.png"
+    },
+    "explanation": "気温が変わらないと、折れ線は、横むきにまっすぐになる。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-2.f4c02a4b6e32",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-2",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_2", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]のグラフは、１日[にち]の気温[きおん]の変[か]わり方[かた]を表[あらわ]しています。 この日[ひ]の最低[さいてい]気温[きおん]（一番[いちばん]低[ひく]い気温[きおん]）は、何度[なんど]ですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "9度"
+        },
+        {
+          "id": "c2",
+          "text": "4度"
+        },
+        {
+          "id": "c3",
+          "text": "13度"
+        },
+        {
+          "id": "c4",
+          "text": "11度"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png"
+    },
+    "explanation": "一番点が下にある「午前３時」で、最低気温になっている。たての目もりを見ると、9度になっているね。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-2.f98d09875333",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-2",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_2", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]のグラフは、１日[にち]の気温[きおん]の変[か]わり方[かた]を表[あらわ]しています。 次[つぎ]のうち、気温[きおん]が一番[いちばん]上[あ]がったのは、何時[なんじ]から何時[なんじ]までですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "午前9時 から 午前12時"
+        },
+        {
+          "id": "c2",
+          "text": "午後9時 から 午後12時"
+        },
+        {
+          "id": "c3",
+          "text": "午前12時 から 午前3時"
+        },
+        {
+          "id": "c4",
+          "text": "午後3時 から 午後6時"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png"
+    },
+    "explanation": "「気温が一番上がった」時間は、かたむきが急に上むきになる（右上がり）。一番急なのは、午前9時 から 午前12時だね。"
+  },
+  {
+    "id": "sansu.g4.legacy-math-4-2.two-way-total",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-2",
+    "tags": ["source:original-curriculum-review"],
+    "payload": {
+      "prompt": "表[ひょう]の全員[ぜんいん]は何人[なんにん]ですか。",
+      "choices": [
+        {
+          "id": "a",
+          "text": "10人[にん]"
+        },
+        {
+          "id": "b",
+          "text": "14人[にん]"
+        },
+        {
+          "id": "c",
+          "text": "20人[にん]"
+        }
+      ],
+      "answer": "c",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g4/review/two-way.svg",
+      "promptSpeech": "表[ひょう]の全員[ぜんいん]は何人[なんにん]ですか。 図書室利用かつ外遊び6人、利用し外遊びなし4人、利用せず外遊び8人、どちらもしない2人。"
+    },
+    "explanation": "4つの場所[ばしょ]は重[かさ]ならず、全員[ぜんいん]を分[わ]けています。6+4+8+2=20人[にん]です。"
+  },
+  {
+    "id": "sansu.g4.legacy-math-4-2.two-way-either",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-2",
+    "tags": ["source:original-curriculum-review"],
+    "payload": {
+      "prompt": "図書室[としょしつ]を利用[りよう]した人[ひと]は何人[なんにん]ですか。",
+      "choices": [
+        {
+          "id": "a",
+          "text": "10人[にん]"
+        },
+        {
+          "id": "b",
+          "text": "6人[にん]"
+        },
+        {
+          "id": "c",
+          "text": "14人[にん]"
+        }
+      ],
+      "answer": "a",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g4/review/two-way.svg",
+      "promptSpeech": "図書室[としょしつ]を利用[りよう]した人[ひと]は何人[なんにん]ですか。 図書室利用かつ外遊び6人、利用し外遊びなし4人、利用せず外遊び8人、どちらもしない2人。"
+    },
+    "explanation": "図書室[としょしつ]を利用[りよう]した行[ぎょう]を読[よ]みます。外遊[そとあそ]びをした6人[にん]と、しなかった4人[にん]を足[た]して10人[にん]です。"
+  },
+  {
+    "id": "sansu.g4.legacy-math-4-2.line-compare",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-2",
+    "tags": ["source:original-curriculum-review"],
+    "payload": {
+      "prompt": "11時[じ]の気温[きおん]の差[さ]は何[なん]℃ですか。",
+      "choices": [
+        {
+          "id": "a",
+          "text": "1℃"
+        },
+        {
+          "id": "b",
+          "text": "2℃"
+        },
+        {
+          "id": "c",
+          "text": "3℃"
+        }
+      ],
+      "answer": "b",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g4/review/two-lines.svg",
+      "promptSpeech": "11時[じ]の気温[きおん]の差[さ]は何[なん]℃ですか。 9時、10時、11時、12時の順に、A地点は12、16、19、22℃。B地点は14、15、17、20℃。"
+    },
+    "explanation": "同[おな]じ11時[じ]で比[くら]べます。Aは19℃、Bは17℃なので、19−17=2℃です。"
+  },
+  {
+    "id": "sansu.g4.legacy-math-4-2.line-change",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-2",
+    "tags": ["source:original-curriculum-review"],
+    "payload": {
+      "prompt": "9時[じ]から10時[じ]に、気温[きおん]がより大[おお]きく上[あ]がった地点[ちてん]はどれですか。",
+      "choices": [
+        {
+          "id": "a",
+          "text": "A"
+        },
+        {
+          "id": "b",
+          "text": "B"
+        },
+        {
+          "id": "c",
+          "text": "同[おな]じ"
+        }
+      ],
+      "answer": "a",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g4/review/two-lines.svg",
+      "promptSpeech": "9時[じ]から10時[じ]に、気温[きおん]がより大[おお]きく上[あ]がった地点[ちてん]はどれですか。 9時、10時、11時、12時の順に、A地点は12、16、19、22℃。B地点は14、15、17、20℃。"
+    },
+    "explanation": "Aは16−12=4℃、Bは15−14=1℃上[あ]がりました。4℃のほうが大[おお]きいのでAです。"
+  }
+]

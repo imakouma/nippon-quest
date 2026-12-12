@@ -1,0 +1,5509 @@
+[
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-1/set-001.json",
+    "id": "legacy.rika.g6.sci-6-1.c8dd7328abb6",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-1.c8dd7328abb6",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-1",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_1",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図の A～C のような集気びんの中に火のついたろうそくをいれたところ、B だけすぐに火が消えてしまった。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "空気が入れかわらないから。"
+          },
+          {
+            "id": "c2",
+            "text": "集気びんの下から、つめたい空気が入るから。"
+          },
+          {
+            "id": "c3",
+            "text": "ふたに水がついて、ろうそくに落ちるから。"
+          },
+          {
+            "id": "c4",
+            "text": "集気びんにすき間が空いていないから。"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/cc5f1b2897eb2722.png"
+      },
+      "explanation": "新しい空気にふれることで、ものは燃え続ける。空気が入れかわらないところでは、ものは燃えなくなる。B では、集気びんの中の空気が入れかわらないので、ろうそくの火はすぐに消える。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-1.c8dd7328abb6",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-1",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_1",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図[ず]のA〜Cの集気[しゅうき]びんに火[ひ]のついたろうそくを入[い]れると、Bだけすぐに火[ひ]が消[き]えた。Bで火[ひ]が消[き]えた主[おも]な理由[りゆう]はどれ？",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "空気が入れかわらないから。"
+          },
+          {
+            "id": "c2",
+            "text": "集気びんの下から、つめたい空気が入るから。"
+          },
+          {
+            "id": "c3",
+            "text": "ふたに水がついて、ろうそくに落ちるから。"
+          },
+          {
+            "id": "c4",
+            "text": "集気びんにすき間が空いていないから。"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/cc5f1b2897eb2722.png"
+      },
+      "explanation": "新しい空気にふれることで、ものは燃え続ける。空気が入れかわらないところでは、ものは燃えなくなる。B では、集気びんの中の空気が入れかわらないので、ろうそくの火はすぐに消える。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-1/set-001.json",
+    "id": "legacy.rika.g6.sci-6-1.e17bbc6674a9",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-1.e17bbc6674a9",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-1",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_1",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図のように、酸素でいっぱいにした集気びんの中に火のついたろうそくを入れたところ、はじめはよく燃えていたが、しばらくすると消えてしまった。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "火はすぐに消える。"
+          },
+          {
+            "id": "c2",
+            "text": "はじめはよく燃え、しばらくすると消える。"
+          },
+          {
+            "id": "c3",
+            "text": "おだやかに燃え続ける。"
+          },
+          {
+            "id": "c4",
+            "text": "激しく燃える。"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/a78a5ba350f25591.png"
+      },
+      "explanation": "ろうそくが燃えるとき、集気びんの中では酸素がつかわれ、二酸化炭素が発生する。はじめは酸素がたくさんあるのでよく燃えるが、だんだん集気びんの中の酸素が減り、しばらくすると火は消える。 このびんの中に新しく火のついたろうそくを入れても、びんの中は二酸化炭素の割合[わりあい]が多くなっているので、火はすぐに消える。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-1.e17bbc6674a9",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-1",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_1",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "酸素[さんそ]でいっぱいにした集気[しゅうき]びんに火[ひ]のついたろうそくを入[い]れると、しばらくして火[ひ]が消[き]えた。このびんの空気[くうき]を入[い]れかえずに、別[べつ]の火[ひ]のついたろうそくを入[い]れると、どうなる？",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "火はすぐに消える。"
+          },
+          {
+            "id": "c2",
+            "text": "はじめはよく燃え、しばらくすると消える。"
+          },
+          {
+            "id": "c3",
+            "text": "おだやかに燃え続ける。"
+          },
+          {
+            "id": "c4",
+            "text": "激しく燃える。"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/a78a5ba350f25591.png"
+      },
+      "explanation": "ろうそくが燃[も]えると酸素[さんそ]が使[つか]われる。火[ひ]が消[き]えたびんには、燃[も]え続[つづ]けるのに十分[じゅうぶん]な酸素[さんそ]がないため、別[べつ]のろうそくを入[い]れても火[ひ]はすぐに消[き]える。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-1/set-001.json",
+    "id": "legacy.rika.g6.sci-6-1.e11aec13cb01",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-1.e11aec13cb01",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-1",
+      "tags": [
+        "source:codex-remediation",
+        "skill:airflow-observation",
+        "reviewed:source-aligned-v1"
+      ],
+      "payload": {
+        "prompt": "集気[しゅうき]びんの下[した]に空気[くうき]の入口[いりぐち]、上[うえ]に出口[でぐち]をつくった。線香[せんこう]の煙[けむり]で空気[くうき]の流[なが]れを調[しら]べると、どうなる？",
+        "choices": [
+          {
+            "id": "a",
+            "text": "煙[けむり]は下[した]から入[はい]り、上[うえ]から出[で]る"
+          },
+          {
+            "id": "b",
+            "text": "煙[けむり]は上[うえ]から入[はい]り、下[した]から出[で]る"
+          },
+          {
+            "id": "c",
+            "text": "煙[けむり]は入口[いりぐち]の外[そと]で止[と]まり、まったく入[はい]らない"
+          },
+          {
+            "id": "d",
+            "text": "煙[けむり]は下[した]から入[はい]り、下[した]からだけ出[で]る"
+          }
+        ],
+        "answer": "a",
+        "shuffle": true,
+        "promptImage": "questions/rika/visuals/jar-openings.svg",
+        "promptSpeech": "集気[しゅうき]びんの下[した]に空気[くうき]の入口[いりぐち]、上[うえ]に出口[でぐち]をつくった。線香[せんこう]の煙[けむり]で空気[くうき]の流[なが]れを調[しら]べると、どうなる？ ろうそくを入れた集気びんの上下にすきまを設けた実験。線香の煙が進む向きは描かない。"
+      },
+      "explanation": "温[あたた]められた空気[くうき]は上[うえ]へ動[うご]くため、外[そと]の新[あたら]しい空気[くうき]が下[した]から入[はい]り、上[うえ]から出[で]る流[なが]れができる。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-1.e11aec13cb01",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-1",
+      "tags": [
+        "source:codex-remediation",
+        "skill:airflow-observation",
+        "reviewed:source-aligned-v1"
+      ],
+      "payload": {
+        "prompt": "火[ひ]のついたろうそくが入[はい]っている集気[しゅうき]びんの下[した]と上[うえ]に、空気[くうき]の通[とお]り道[みち]をつくった。下[した]の開[あ]いた所[ところ]に線香[せんこう]の煙[けむり]を近[ちか]づけると、煙[けむり]はどう流[なが]れる？",
+        "choices": [
+          {
+            "id": "a",
+            "text": "煙[けむり]は下[した]から入[はい]り、上[うえ]から出[で]る"
+          },
+          {
+            "id": "b",
+            "text": "煙[けむり]は上[うえ]から入[はい]り、下[した]から出[で]る"
+          },
+          {
+            "id": "c",
+            "text": "煙[けむり]は入口[いりぐち]の外[そと]で止[と]まり、まったく入[はい]らない"
+          },
+          {
+            "id": "d",
+            "text": "煙[けむり]は下[した]から入[はい]り、下[した]からだけ出[で]る"
+          }
+        ],
+        "answer": "a",
+        "shuffle": true,
+        "promptImage": "questions/rika/visuals/jar-openings.svg",
+        "promptSpeech": "火[ひ]のついたろうそくが入[はい]っている集気[しゅうき]びんの下[した]と上[うえ]に、空気[くうき]の通[とお]り道[みち]をつくった。下[した]の開[あ]いた所[ところ]に線香[せんこう]の煙[けむり]を近[ちか]づけると、煙[けむり]はどう流[なが]れる？"
+      },
+      "explanation": "温[あたた]められた空気[くうき]は上[うえ]へ動[うご]くため、外[そと]の新[あたら]しい空気[くうき]が下[した]から入[はい]り、上[うえ]から出[で]る流[なが]れができる。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-1/set-001.json",
+    "id": "legacy.rika.g6.sci-6-1.ff109f778631",
+    "reason": "正答の一意性を確保",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-1.ff109f778631",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-1",
+      "tags": [
+        "source:codex-remediation",
+        "skill:limewater-evidence",
+        "reviewed:source-aligned-v1"
+      ],
+      "payload": {
+        "prompt": "ろうそくを燃[も]やした後[あと]の空気[くうき]に石灰水[せっかいすい]を入[い]れて振[ふ]ると、白[しろ]くにごった。この結果[けっか]から分[わ]かることはどれ？",
+        "choices": [
+          {
+            "id": "a",
+            "text": "燃[も]やした後[あと]の空気[くうき]には二酸化炭素[にさんかたんそ]が増[ふ]えている"
+          },
+          {
+            "id": "b",
+            "text": "燃[も]やした後[あと]の空気[くうき]には酸素[さんそ]しかない"
+          },
+          {
+            "id": "c",
+            "text": "ろうそくが石灰水[せっかいすい]に変[か]わった"
+          },
+          {
+            "id": "d",
+            "text": "燃[も]やしても空気[くうき]はまったく変[か]わらない"
+          }
+        ],
+        "answer": "a",
+        "shuffle": true,
+        "promptImage": "questions/rika/visuals/limewater-observation.svg",
+        "promptSpeech": "ろうそくを燃[も]やした後[あと]の空気[くうき]に石灰水[せっかいすい]を入[い]れて振[ふ]ると、白[しろ]くにごった。この結果[けっか]から分[わ]かることはどれ？ 実験の前の透明な石灰水と、問題文で観察された白くにごった石灰水。気体の名前は示さない。"
+      },
+      "explanation": "石灰水[せっかいすい]が白[しろ]くにごることは、二酸化炭素[にさんかたんそ]がある証拠[しょうこ]。燃焼後[ねんしょうご]に二酸化炭素[にさんかたんそ]が増[ふ]えたと判断[はんだん]できる。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-1.ff109f778631",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-1",
+      "tags": [
+        "source:codex-remediation",
+        "skill:limewater-evidence",
+        "reviewed:source-aligned-v1"
+      ],
+      "payload": {
+        "prompt": "ろうそくを燃[も]やした後[あと]の空気[くうき]に石灰水[せっかいすい]を入[い]れて振[ふ]ると、白[しろ]くにごった。この結果[けっか]から分[わ]かることはどれ？",
+        "choices": [
+          {
+            "id": "a",
+            "text": "燃[も]やした後[あと]の空気[くうき]には二酸化炭素[にさんかたんそ]がふくまれている"
+          },
+          {
+            "id": "b",
+            "text": "燃[も]やした後[あと]の空気[くうき]には酸素[さんそ]しかない"
+          },
+          {
+            "id": "c",
+            "text": "ろうそくが石灰水[せっかいすい]に変[か]わった"
+          },
+          {
+            "id": "d",
+            "text": "燃[も]やしても空気[くうき]はまったく変[か]わらない"
+          }
+        ],
+        "answer": "a",
+        "shuffle": true,
+        "promptImage": "questions/rika/visuals/limewater-observation.svg",
+        "promptSpeech": "ろうそくを燃[も]やした後[あと]の空気[くうき]に石灰水[せっかいすい]を入[い]れて振[ふ]ると、白[しろ]くにごった。この結果[けっか]から分[わ]かることはどれ？"
+      },
+      "explanation": "石灰水[せっかいすい]が白[しろ]くにごったので、調[しら]べた空気[くうき]に二酸化炭素[にさんかたんそ]がふくまれていると分[わ]かる。増[ふ]えたかどうかを調[しら]べるには、燃[も]やす前[まえ]の空気[くうき]との比較[ひかく]も必要[ひつよう]になる。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-2/set-001.json",
+    "id": "legacy.rika.g6.sci-6-2.2173698a98f1",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-2.2173698a98f1",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "だ液によるでんぷんの変化を調べるため、次の実験を行った。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "でんぷんの液にだ液を入れると、でんぷんがなくなった。"
+          },
+          {
+            "id": "c2",
+            "text": "でんぷんの液に水をいれると、でんぷんがなくなった。"
+          },
+          {
+            "id": "c3",
+            "text": "でんぷんの液を40℃の湯の中で5分温めると、でんぷんがなくなった。"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/8486319b595efb08.png"
+      },
+      "explanation": "Aにはうすいでんぷんの液とだ液を入れたが、ヨウ素液は変化しなかった。一方、Bは青むらさき色になったので、水を入れたり、40℃の湯で温めたりしてもでんぷんはなくならないことがわかる。このことから、Aにはだ液を入れたことによって、でんぷんがなくなったと言える。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-2.2173698a98f1",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "同[おな]じ量[りょう]のでんぷんの液[えき]に、Aはだ液[えき]、Bは同[おな]じ量[りょう]の水[みず]を加[くわ]え、約[やく]40℃の湯[ゆ]で同[おな]じ時間[じかん]温[あたた]めた。ヨウ素液[ようそえき]を加[くわ]えると、図[ず]のようにBだけ青[あお]むらさき色[いろ]になった。この結果[けっか]から分[わ]かることはどれ？",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "でんぷんの液にだ液を入れると、でんぷんがなくなった。"
+          },
+          {
+            "id": "c2",
+            "text": "でんぷんの液に水をいれると、でんぷんがなくなった。"
+          },
+          {
+            "id": "c3",
+            "text": "でんぷんの液を40℃の湯の中で5分温めると、でんぷんがなくなった。"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/8486319b595efb08.png"
+      },
+      "explanation": "Aにはうすいでんぷんの液とだ液を入れたが、ヨウ素液は変化しなかった。一方、Bは青むらさき色になったので、水を入れたり、40℃の湯で温めたりしてもでんぷんはなくならないことがわかる。このことから、Aにはだ液を入れたことによって、でんぷんがなくなったと言える。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-2/set-001.json",
+    "id": "legacy.rika.g6.sci-6-2.2876b85e3359",
+    "reason": "解説に残っていた空欄本文を復元（実図と照合）",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-2.2876b85e3359",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "肺のはたらきについて、かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "肺ほう・毛細血管・酸素・二酸化炭素"
+          },
+          {
+            "id": "c2",
+            "text": "肺[はい]ほう・毛細血管[もうさいけっかん]・二酸化炭素[にさんかたんそ]・酸素[さんそ]"
+          },
+          {
+            "id": "c3",
+            "text": "気管[きかん]・太[ふと]い血管[けっかん]・酸素[さんそ]・二酸化炭素[にさんかたんそ]"
+          },
+          {
+            "id": "c4",
+            "text": "胃[い]・小腸[しょうちょう]・酸素[さんそ]・二酸化炭素[にさんかたんそ]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/c06eec548dd2e99f.png"
+      },
+      "explanation": "気管は、肺の中で細かく枝分かれしていて、その先には、A（肺ほう）という小さなふくろがある。A のまわりには、 B（毛細血管）という細かい血管が取り巻いている。A では、（酸素）を Bに取り入れ、（二酸化炭素）が B から取り出されている。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-2.2876b85e3359",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "気管は、肺の中で細かく枝分かれしていて、その先には、A（①）という小さなふくろがある。A のまわりには、 B（②）という細かい血管が取り巻いている。A では、（③）を Bに取り入れ、（④）が B から取り出されている。 ①から順[じゅん]に当[あ]てはまる言葉[ことば]をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "肺ほう・毛細血管・酸素・二酸化炭素"
+          },
+          {
+            "id": "c2",
+            "text": "肺[はい]ほう・毛細血管[もうさいけっかん]・二酸化炭素[にさんかたんそ]・酸素[さんそ]"
+          },
+          {
+            "id": "c3",
+            "text": "気管[きかん]・太[ふと]い血管[けっかん]・酸素[さんそ]・二酸化炭素[にさんかたんそ]"
+          },
+          {
+            "id": "c4",
+            "text": "胃[い]・小腸[しょうちょう]・酸素[さんそ]・二酸化炭素[にさんかたんそ]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/c06eec548dd2e99f.png"
+      },
+      "explanation": "気管は、肺の中で細かく枝分かれしていて、その先には、A（肺ほう）という小さなふくろがある。A のまわりには、 B（毛細血管）という細かい血管が取り巻いている。A では、（酸素）を Bに取り入れ、（二酸化炭素）が B から取り出されている。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-2/set-001.json",
+    "id": "legacy.rika.g6.sci-6-2.5c58c7cd2e5e",
+    "reason": "解説に残っていた空欄本文を復元（実図と照合）",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-2.5c58c7cd2e5e",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "全身でできた二酸化炭素のゆくえについて、かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "肺・二酸化炭素・血液・気管"
+          },
+          {
+            "id": "c2",
+            "text": "肺[はい]・酸素[さんそ]・血液[けつえき]・気管[きかん]"
+          },
+          {
+            "id": "c3",
+            "text": "心臓[しんぞう]・酸素[さんそ]・血液[けつえき]・食道[しょくどう]"
+          },
+          {
+            "id": "c4",
+            "text": "じん臓[ぞう]・二酸化炭素[にさんかたんそ]・空気[くうき]・気管[きかん]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/d424426ca362e104.png"
+      },
+      "explanation": "全身から D（肺）に運ばれた（二酸化炭素）は、D で（血液）から出され、C（気管）を通って、はなや口からはく息として出される。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-2.5c58c7cd2e5e",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "全身から D（①）に運ばれた（②）は、D で（③）から出され、C（④）を通って、はなや口からはく息として出される。 ①から順[じゅん]に当[あ]てはまる言葉[ことば]をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "肺・二酸化炭素・血液・気管"
+          },
+          {
+            "id": "c2",
+            "text": "肺[はい]・酸素[さんそ]・血液[けつえき]・気管[きかん]"
+          },
+          {
+            "id": "c3",
+            "text": "心臓[しんぞう]・酸素[さんそ]・血液[けつえき]・食道[しょくどう]"
+          },
+          {
+            "id": "c4",
+            "text": "じん臓[ぞう]・二酸化炭素[にさんかたんそ]・空気[くうき]・気管[きかん]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/d424426ca362e104.png"
+      },
+      "explanation": "全身から D（肺）に運ばれた（二酸化炭素）は、D で（血液）から出され、C（気管）を通って、はなや口からはく息として出される。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-2/set-001.json",
+    "id": "legacy.rika.g6.sci-6-2.a44466a59382",
+    "reason": "解説に残っていた空欄本文を復元（実図と照合）",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-2.a44466a59382",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "吸った空気のゆくえについて、かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "気管・肺・酸素・血液"
+          },
+          {
+            "id": "c2",
+            "text": "気管[きかん]・肺[はい]・二酸化炭素[にさんかたんそ]・血液[けつえき]"
+          },
+          {
+            "id": "c3",
+            "text": "食道[しょくどう]・胃[い]・酸素[さんそ]・血液[けつえき]"
+          },
+          {
+            "id": "c4",
+            "text": "気管[きかん]・肺[はい]・二酸化炭素[にさんかたんそ]・空気[くうき]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/d424426ca362e104.png"
+      },
+      "explanation": "はなや口から吸った空気は、C（気管）を通って D（肺）に送られる。D では、空気中の（酸素）の一部が（血液）中に取りこまれて、全身に運ばれる。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-2.a44466a59382",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "はなや口から吸った空気は、C（①）を通って D（②）に送られる。D では、空気中の（③）の一部が（④）中に取りこまれて、全身に運ばれる。 ①から順[じゅん]に当[あ]てはまる言葉[ことば]をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "気管・肺・酸素・血液"
+          },
+          {
+            "id": "c2",
+            "text": "気管[きかん]・肺[はい]・二酸化炭素[にさんかたんそ]・血液[けつえき]"
+          },
+          {
+            "id": "c3",
+            "text": "食道[しょくどう]・胃[い]・酸素[さんそ]・血液[けつえき]"
+          },
+          {
+            "id": "c4",
+            "text": "気管[きかん]・肺[はい]・二酸化炭素[にさんかたんそ]・空気[くうき]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/d424426ca362e104.png"
+      },
+      "explanation": "はなや口から吸った空気は、C（気管）を通って D（肺）に送られる。D では、空気中の（酸素）の一部が（血液）中に取りこまれて、全身に運ばれる。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-2/set-001.json",
+    "id": "legacy.rika.g6.sci-6-2.aa7f3ee64d92",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-2.aa7f3ee64d92",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "だ液によるでんぷんの変化を調べるため、次の実験を行った。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "Bだけが青むらさき色に変化する。"
+          },
+          {
+            "id": "c2",
+            "text": "Aだけが青むらさき色に変化する。"
+          },
+          {
+            "id": "c3",
+            "text": "AもBも青むらさき色に変化する。"
+          },
+          {
+            "id": "c4",
+            "text": "AもBも変化しない。"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/10ed6e53a0e2cb57.png"
+      },
+      "explanation": "でんぷんがだ液によって消化されるので、Aはヨウ素液の色が変化せず、Bだけが青むらさき色に変化する。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-2.aa7f3ee64d92",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "同[おな]じ量[りょう]のでんぷんの液[えき]に、Aはだ液[えき]、Bは同[おな]じ量[りょう]の水[みず]を加[くわ]えた。約[やく]40℃の湯[ゆ]で5分間[ふんかん]温[あたた]めてから、両方[りょうほう]にヨウ素液[ようそえき]を加[くわ]えると、色[いろ]はどう変[か]わる？",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "Bだけが青むらさき色に変化する。"
+          },
+          {
+            "id": "c2",
+            "text": "Aだけが青むらさき色に変化する。"
+          },
+          {
+            "id": "c3",
+            "text": "AもBも青むらさき色に変化する。"
+          },
+          {
+            "id": "c4",
+            "text": "AもBも変化しない。"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/10ed6e53a0e2cb57.png"
+      },
+      "explanation": "でんぷんがだ液によって消化されるので、Aはヨウ素液の色が変化せず、Bだけが青むらさき色に変化する。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-2/set-001.json",
+    "id": "legacy.rika.g6.sci-6-2.b4ec91450cd3",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-2.b4ec91450cd3",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "吸う空気とはいた空気のちがいを調べるために、図のようにして、吸う空気とはいた空気にふくまれる酸素と二酸化炭素の体積の割合[わりあい]を気体検知管で調べた。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "はいた空気は、吸う空気よりも酸素の体積の割合[わりあい]が小さく、二酸化炭素の体積の割合[わりあい]が大きくなった。"
+          },
+          {
+            "id": "c2",
+            "text": "はいた空気は、吸う空気よりも酸素の体積の割合[わりあい]が大きく、二酸化炭素の体積の割合[わりあい]が小さくなった。"
+          },
+          {
+            "id": "c3",
+            "text": "はいた空気と吸う空気との、気体の体積の割合[わりあい]は変わらなかった。"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/a4b9d1e1306ecb33.png"
+      },
+      "explanation": "吸う空気の酸素の体積の割合[わりあい]は 21 % なのに対し、はいた空気の酸素の体積の割合[わりあい]は 17〜18 % に減っている。また、吸う空気の二酸化炭素の体積の割合[わりあい]は 0.03 % なのに対し、はいた空気の二酸化炭素の体積の割合[わりあい]は 3 % に増えている。よって、はいた空気は、吸う空気よりも酸素の体積の割合[わりあい]が小さく、二酸化炭素の体積の割合[わりあい]が大きいことが分かる。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-2.b4ec91450cd3",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図[ず]は、吸[す]う空気[くうき]とはいた空気[くうき]の気体[きたい]の割合[わりあい]を測[はか]った結果[けっか]。吸[す]う空気[くうき]と比[くら]べて、はいた空気[くうき]の酸素[さんそ]と二酸化炭素[にさんかたんそ]の割合[わりあい]はどう変[か]わった？",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "はいた空気は、吸う空気よりも酸素の体積の割合[わりあい]が小さく、二酸化炭素の体積の割合[わりあい]が大きくなった。"
+          },
+          {
+            "id": "c2",
+            "text": "はいた空気は、吸う空気よりも酸素の体積の割合[わりあい]が大きく、二酸化炭素の体積の割合[わりあい]が小さくなった。"
+          },
+          {
+            "id": "c3",
+            "text": "はいた空気と吸う空気との、気体の体積の割合[わりあい]は変わらなかった。"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/a4b9d1e1306ecb33.png"
+      },
+      "explanation": "吸う空気の酸素の体積の割合[わりあい]は 21 % なのに対し、はいた空気の酸素の体積の割合[わりあい]は 17〜18 % に減っている。また、吸う空気の二酸化炭素の体積の割合[わりあい]は 0.03 % なのに対し、はいた空気の二酸化炭素の体積の割合[わりあい]は 3 % に増えている。よって、はいた空気は、吸う空気よりも酸素の体積の割合[わりあい]が小さく、二酸化炭素の体積の割合[わりあい]が大きいことが分かる。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-2/set-001.json",
+    "id": "legacy.rika.g6.sci-6-2.b8281e87c6a4",
+    "reason": "解説に残っていた空欄本文を復元（実図と照合）",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-2.b8281e87c6a4",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "じゅう毛・毛細血管"
+          },
+          {
+            "id": "c2",
+            "text": "食道[しょくどう]・毛細血管[もうさいけっかん]"
+          },
+          {
+            "id": "c3",
+            "text": "じゅう毛[もう]・消化管[しょうかかん]"
+          },
+          {
+            "id": "c4",
+            "text": "じゅう毛[もう]・太[ふと]い血管[けっかん]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/b43bfd9bb7798efd.png"
+      },
+      "explanation": "小腸の表面には、（じゅう毛）という細かいひだ がたくさんあり、そこに（毛細血管）と呼ばれる細かい血管が通っている。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-2.b8281e87c6a4",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "小腸の表面には、（①）という細かいひだ がたくさんあり、そこに（②）と呼ばれる細かい血管が通っている。 ①から順[じゅん]に当[あ]てはまる言葉[ことば]をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "じゅう毛・毛細血管"
+          },
+          {
+            "id": "c2",
+            "text": "食道[しょくどう]・毛細血管[もうさいけっかん]"
+          },
+          {
+            "id": "c3",
+            "text": "じゅう毛[もう]・消化管[しょうかかん]"
+          },
+          {
+            "id": "c4",
+            "text": "じゅう毛[もう]・太[ふと]い血管[けっかん]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/b43bfd9bb7798efd.png"
+      },
+      "explanation": "小腸の表面には、（じゅう毛）という細かいひだ がたくさんあり、そこに（毛細血管）と呼ばれる細かい血管が通っている。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-2/set-001.json",
+    "id": "legacy.rika.g6.sci-6-2.d0e4e8377692",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-2.d0e4e8377692",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "肺ほうという小さなふくろがたくさんあることは、どのように役立っているでしょう。かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "表面の面積[めんせき]・大きく・こうかん"
+          },
+          {
+            "id": "c2",
+            "text": "表面[ひょうめん]の面積[めんせき]・大[おお]きく・吸収[きゅうしゅう]"
+          },
+          {
+            "id": "c3",
+            "text": "表面[ひょうめん]の面積[めんせき]・小[ちい]さく・こうかん"
+          },
+          {
+            "id": "c4",
+            "text": "体積[たいせき]・小[ちい]さく・吸収[きゅうしゅう]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/776c1ec26de7e0ca.png"
+      },
+      "explanation": "空気にふれる（表面の面積[めんせき]）が（大きく）なるので、酸素と二酸化炭素を、効率よく（こうかん）できるようになる。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-2.d0e4e8377692",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "肺[はい]には小[ちい]さなふくろである肺[はい]ほうがたくさんある。そのため、空気[くうき]にふれる（①）が（②）なり、酸素[さんそ]を血液[けつえき]に取[と]り入[い]れ、二酸化炭素[にさんかたんそ]を血液[けつえき]から出[だ]す気体[きたい]の（③）が効率[こうりつ]よくできる。①から順[じゅん]にえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "表面の面積[めんせき]・大きく・こうかん"
+          },
+          {
+            "id": "c2",
+            "text": "表面[ひょうめん]の面積[めんせき]・大[おお]きく・消化[しょうか]"
+          },
+          {
+            "id": "c3",
+            "text": "表面[ひょうめん]の面積[めんせき]・小[ちい]さく・こうかん"
+          },
+          {
+            "id": "c4",
+            "text": "体積[たいせき]・小[ちい]さく・吸収[きゅうしゅう]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/776c1ec26de7e0ca.png"
+      },
+      "explanation": "空気にふれる（表面の面積[めんせき]）が（大きく）なるので、酸素と二酸化炭素を、効率よく（こうかん）できるようになる。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-2/set-001.json",
+    "id": "legacy.rika.g6.sci-6-2.df1353230088",
+    "reason": "解説に残っていた空欄本文を復元（実図と照合）",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-2.df1353230088",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "胃・小腸・消化・吸収"
+          },
+          {
+            "id": "c2",
+            "text": "小腸[しょうちょう]・胃[い]・吸収[きゅうしゅう]・消化[しょうか]"
+          },
+          {
+            "id": "c3",
+            "text": "食道[しょくどう]・大腸[だいちょう]・消化[しょうか]・呼吸[こきゅう]"
+          },
+          {
+            "id": "c4",
+            "text": "胃[い]・肺[はい]・吸収[きゅうしゅう]・消化[しょうか]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/c4527bc389e673dc.png"
+      },
+      "explanation": "口で消化された食べ物は、B（胃）や C（小腸）でさらに（消化）され、（吸収）されやすい養分に変化する。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-2.df1353230088",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "口で消化された食べ物は、B（①）や C（②）でさらに（③）され、（④）されやすい養分に変化する。 ①から順[じゅん]に当[あ]てはまる言葉[ことば]をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "胃・小腸・消化・吸収"
+          },
+          {
+            "id": "c2",
+            "text": "小腸[しょうちょう]・胃[い]・吸収[きゅうしゅう]・消化[しょうか]"
+          },
+          {
+            "id": "c3",
+            "text": "食道[しょくどう]・大腸[だいちょう]・消化[しょうか]・呼吸[こきゅう]"
+          },
+          {
+            "id": "c4",
+            "text": "胃[い]・肺[はい]・吸収[きゅうしゅう]・消化[しょうか]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/c4527bc389e673dc.png"
+      },
+      "explanation": "口で消化された食べ物は、B（胃）や C（小腸）でさらに（消化）され、（吸収）されやすい養分に変化する。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-2/set-001.json",
+    "id": "legacy.rika.g6.sci-6-2.e9aed81fb70c",
+    "reason": "解説に残っていた空欄本文を復元（実図と照合）",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-2.e9aed81fb70c",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "大腸・水分・こう門"
+          },
+          {
+            "id": "c2",
+            "text": "小腸[しょうちょう]・水分[すいぶん]・こう門[もん]"
+          },
+          {
+            "id": "c3",
+            "text": "大腸[だいちょう]・養分[ようぶん]・口[くち]"
+          },
+          {
+            "id": "c4",
+            "text": "胃[い]・水分[すいぶん]・食道[しょくどう]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/c4527bc389e673dc.png"
+      },
+      "explanation": "食べたもののうち、小腸で吸収されずに残ったものは、D（大腸）でさらに（水分）が吸収され、便として（こう門）から出る。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-2.e9aed81fb70c",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "食べたもののうち、小腸で吸収されずに残ったものは、D（①）でさらに（②）が吸収され、便として（③）から出る。 ①から順[じゅん]に当[あ]てはまる言葉[ことば]をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "大腸・水分・こう門"
+          },
+          {
+            "id": "c2",
+            "text": "小腸[しょうちょう]・水分[すいぶん]・こう門[もん]"
+          },
+          {
+            "id": "c3",
+            "text": "大腸[だいちょう]・養分[ようぶん]・口[くち]"
+          },
+          {
+            "id": "c4",
+            "text": "胃[い]・水分[すいぶん]・食道[しょくどう]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/c4527bc389e673dc.png"
+      },
+      "explanation": "食べたもののうち、小腸で吸収されずに残ったものは、D（大腸）でさらに（水分）が吸収され、便として（こう門）から出る。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-2/set-001.json",
+    "id": "legacy.rika.g6.sci-6-2.fbdfdcfeb228",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-2.fbdfdcfeb228",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "だ液によるでんぷんの変化を調べるため、図のような実験を行った。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "口の中の温度と同じくらいにするため"
+          },
+          {
+            "id": "c2",
+            "text": "でんぷんの液をやわらかくするため"
+          },
+          {
+            "id": "c3",
+            "text": "でんぷんの液とだ液が、よく混ざるようにするため"
+          },
+          {
+            "id": "c4",
+            "text": "ヨウ素液は、温度が低いと色が変化しないため。"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/10ed6e53a0e2cb57.png"
+      },
+      "explanation": "だ液は、温度が低いとはたらかなくなるので、口の中の温度と同じくらいにするために、40℃の湯の中で5分温める。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-2.fbdfdcfeb228",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "だ液[えき]のでんぷんに対[たい]するはたらきを調[しら]べる図[ず]の実験[じっけん]で、試験管[しけんかん]を約[やく]40℃の湯[ゆ]に入[い]れて温[あたた]める理由[りゆう]はどれ？",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "口の中の温度と同じくらいにするため"
+          },
+          {
+            "id": "c2",
+            "text": "でんぷんの液をやわらかくするため"
+          },
+          {
+            "id": "c3",
+            "text": "でんぷんの液とだ液が、よく混ざるようにするため"
+          },
+          {
+            "id": "c4",
+            "text": "ヨウ素液は、温度が低いと色が変化しないため。"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/10ed6e53a0e2cb57.png"
+      },
+      "explanation": "口[くち]の中[なか]の温度[おんど]に近[ちか]い条件[じょうけん]で、だ液[えき]のはたらきを調[しら]べるため。だ液[えき]にふくまれる消化[しょうか]のはたらきは、温度[おんど]によって変[か]わる。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-2/set-001.json",
+    "id": "legacy.rika.g6.sci-6-2.ffda55796436",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-2.ffda55796436",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "「ごはんつぶをかんでいると、あまく感じるようになった」",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "だ液によって、あまく感じる別のものに変化したから。"
+          },
+          {
+            "id": "c2",
+            "text": "歯でかみくだかれて細かくなったから。"
+          },
+          {
+            "id": "c3",
+            "text": "たくさんかむと口がつかれるから。"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true
+      },
+      "explanation": "口の中では、「だ液」という消化液が出され、よくかむことでごはんと混ざる。だ液には、ごはんにふくまれるでんぷんを、あまく感じる別のものに変化させるはたらきがある。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-2.ffda55796436",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "ごはんつぶをよくかんでいると、あまく感[かん]じるようになった。これはなぜ？",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "だ液によって、あまく感じる別のものに変化したから。"
+          },
+          {
+            "id": "c2",
+            "text": "歯でかみくだかれて細かくなったから。"
+          },
+          {
+            "id": "c3",
+            "text": "たくさんかむと口がつかれるから。"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true
+      },
+      "explanation": "口の中では、「だ液」という消化液が出され、よくかむことでごはんと混ざる。だ液には、ごはんにふくまれるでんぷんを、あまく感じる別のものに変化させるはたらきがある。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-4/set-001.json",
+    "id": "legacy.rika.g6.sci-6-4.086af74e9588",
+    "reason": "解説に残っていた空欄本文を復元（実図と照合）",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-4.086af74e9588",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-4",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_4",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "気こう・水蒸気"
+          },
+          {
+            "id": "c2",
+            "text": "気孔[きこう]・水[みず]"
+          },
+          {
+            "id": "c3",
+            "text": "道管[どうかん]・水蒸気[すいじょうき]"
+          },
+          {
+            "id": "c4",
+            "text": "道管[どうかん]・水[みず]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/2bef13daa02a11bd.png"
+      },
+      "explanation": "葉の表面の皮をけんび鏡で見ると、図のように小さな穴 A（気こう）があった。根から取り入れられた水は、この小さな穴 A から（水蒸気）となって植物の体の外に出ていく。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-4.086af74e9588",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-4",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_4",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "葉の表面の皮をけんび鏡で見ると、図のように小さな穴 A（①）があった。根から取り入れられた水は、この小さな穴 A から（②）となって植物の体の外に出ていく。 ①から順[じゅん]に当[あ]てはまる言葉[ことば]をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "気こう・水蒸気"
+          },
+          {
+            "id": "c2",
+            "text": "気孔[きこう]・水[みず]"
+          },
+          {
+            "id": "c3",
+            "text": "道管[どうかん]・水蒸気[すいじょうき]"
+          },
+          {
+            "id": "c4",
+            "text": "道管[どうかん]・水[みず]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/2bef13daa02a11bd.png"
+      },
+      "explanation": "葉の表面の皮をけんび鏡で見ると、図のように小さな穴 A（気こう）があった。根から取り入れられた水は、この小さな穴 A から（水蒸気）となって植物の体の外に出ていく。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-4/set-001.json",
+    "id": "legacy.rika.g6.sci-6-4.14d11bba72f4",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-4.14d11bba72f4",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-4",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_4",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "葉のはたらきを調べるために、次のような実験を行った。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "葉を日光に当てないようにするため。"
+          },
+          {
+            "id": "c2",
+            "text": "葉によりたくさん日光を当てるため。"
+          },
+          {
+            "id": "c3",
+            "text": "実験に使う葉を虫に食べられないようにするため。"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/6662264df8e8a9c4.png"
+      },
+      "explanation": "葉をアルミニウムはくでおおい、日光を当てないようにする。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-4.14d11bba72f4",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-4",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_4",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "葉[は]のでんぷんと日光[にっこう]の関係[かんけい]を調[しら]べる実験[じっけん]で、図[ず]のように葉[は]をアルミニウムはくでおおうのはなぜ？",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "葉を日光に当てないようにするため。"
+          },
+          {
+            "id": "c2",
+            "text": "葉によりたくさん日光を当てるため。"
+          },
+          {
+            "id": "c3",
+            "text": "実験に使う葉を虫に食べられないようにするため。"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/6662264df8e8a9c4.png"
+      },
+      "explanation": "葉をアルミニウムはくでおおい、日光を当てないようにする。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-4/set-001.json",
+    "id": "legacy.rika.g6.sci-6-4.31409ffaea03",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-4.31409ffaea03",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-4",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_4",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図のように、植物（ホウセンカ）の根を色水にひたし、数時間後の様子を調べた。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "染まっている部分があった・根・水"
+          },
+          {
+            "id": "c2",
+            "text": "全体[ぜんたい]が染[そ]まっていた・根[ね]・水[みず]"
+          },
+          {
+            "id": "c3",
+            "text": "染[そ]まらなかった・葉[は]・養分[ようぶん]"
+          },
+          {
+            "id": "c4",
+            "text": "葉[は]だけ染[そ]まった・くき・空気[くうき]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/1a5ccc38dd305c8d.png"
+      },
+      "explanation": "数時間後、根、くき、葉の断面を観察すると、図のように色水によって（染そまっている部分があった） 。このことから、根、くき、葉には、（根）から取り入れられた（水）が通る管があることが分かった。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-4.31409ffaea03",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-4",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_4",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図[ず]のように根[ね]を色水[いろみず]にひたし、数時間後[すうじかんご]に根[ね]・くき・葉[は]の断面[だんめん]を観察[かんさつ]すると、（①）。染[そ]まった所[ところ]は、（②）から取[と]り入[い]れた（③）が通[とお]る道[みち]である。①から順[じゅん]にえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "染まっている部分があった・根・水"
+          },
+          {
+            "id": "c2",
+            "text": "全体[ぜんたい]が染[そ]まっていた・根[ね]・水[みず]"
+          },
+          {
+            "id": "c3",
+            "text": "染[そ]まらなかった・葉[は]・養分[ようぶん]"
+          },
+          {
+            "id": "c4",
+            "text": "葉[は]だけ染[そ]まった・くき・空気[くうき]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/1a5ccc38dd305c8d.png"
+      },
+      "explanation": "根[ね]・くき・葉[は]の断面[だんめん]には、色水[いろみず]によって染[そ]まった部分[ぶぶん]があった。根[ね]から取[と]り入[い]れた水[みず]は、これらの部分[ぶぶん]を通[とお]って植物[しょくぶつ]の体[からだ]に運[はこ]ばれる。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-4/set-001.json",
+    "id": "legacy.rika.g6.sci-6-4.35b9b82c5e34",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-4.35b9b82c5e34",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-4",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_4",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "葉のはたらきを調べるために、次のような実験を行った。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "A"
+          },
+          {
+            "id": "c2",
+            "text": "B"
+          },
+          {
+            "id": "c3",
+            "text": "C"
+          }
+        ],
+        "answer": "c2",
+        "shuffle": true,
+        "promptImage": "questions/legacy/6662264df8e8a9c4.png"
+      },
+      "explanation": "ヨウ素液は、でんぷんがあると青むらさき色に変化する。日光によく当てた B の葉にはでんぷんができるので、ヨウ素液が青むらさき色に変化する。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-4.35b9b82c5e34",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-4",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_4",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図[ず]のA〜Cの葉[は]を前日[ぜんじつ]の夕方[ゆうがた]からアルミニウムはくでおおった。翌朝[よくあさ]、Aを取[と]って調[しら]べると、でんぷんはなかった。Bだけはくを外[はず]し、Cはおおったまま4〜5時間[じかん]日光[にっこう]に当[あ]てた。A〜Cのうち、ヨウ素液[ようそえき]で青[あお]むらさき色[いろ]になる葉[は]はどれ？",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "A"
+          },
+          {
+            "id": "c2",
+            "text": "B"
+          },
+          {
+            "id": "c3",
+            "text": "C"
+          }
+        ],
+        "answer": "c2",
+        "shuffle": true,
+        "promptImage": "questions/legacy/6662264df8e8a9c4.png"
+      },
+      "explanation": "ヨウ素液は、でんぷんがあると青むらさき色に変化する。日光によく当てた B の葉にはでんぷんができるので、ヨウ素液が青むらさき色に変化する。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-4/set-001.json",
+    "id": "legacy.rika.g6.sci-6-4.5354ddf190dc",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-4.5354ddf190dc",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-4",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_4",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "根から取り入れられた水のゆくえを調べるために、以下のような実験を行った。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "根"
+          },
+          {
+            "id": "c2",
+            "text": "くき"
+          },
+          {
+            "id": "c3",
+            "text": "葉"
+          },
+          {
+            "id": "c4",
+            "text": "花"
+          }
+        ],
+        "answer": "c3",
+        "shuffle": true,
+        "promptImage": "questions/legacy/040ca26cd94013b4.png"
+      },
+      "explanation": "葉のついた植物 A のふくろの内側は、くもって水てきがついていたが、葉を取った植物 B のふくろの内側にはほとんど水てきがついていなかった。このことから、根から取り入れられた水は、おもに葉から体の外に出たと考えられる。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-4.5354ddf190dc",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-4",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_4",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図[ず]のように、葉[は]のついたAと葉[は]を取[と]ったBに、かわいた透明[とうめい]なふくろをかぶせた。同[おな]じ場所[ばしょ]で15分後[ふんご]、Aには水[みず]てきがついたが、Bにはほとんどつかなかった。植物[しょくぶつ]のどの部分[ぶぶん]から、おもに水[みず]が出[で]たと考[かんが]えられる？",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "根"
+          },
+          {
+            "id": "c2",
+            "text": "くき"
+          },
+          {
+            "id": "c3",
+            "text": "葉"
+          },
+          {
+            "id": "c4",
+            "text": "花"
+          }
+        ],
+        "answer": "c3",
+        "shuffle": true,
+        "promptImage": "questions/legacy/040ca26cd94013b4.png"
+      },
+      "explanation": "葉のついた植物 A のふくろの内側は、くもって水てきがついていたが、葉を取った植物 B のふくろの内側にはほとんど水てきがついていなかった。このことから、根から取り入れられた水は、おもに葉から体の外に出たと考えられる。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-4/set-001.json",
+    "id": "legacy.rika.g6.sci-6-4.9da3b60d3416",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-4.9da3b60d3416",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-4",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_4",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "植物の気体の出入りを調べるために、次のような実験を行った。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "酸素が増えて、二酸化炭素が減った。"
+          },
+          {
+            "id": "c2",
+            "text": "二酸化炭素が増えて、酸素が減った。"
+          },
+          {
+            "id": "c3",
+            "text": "酸素も二酸化炭素も減った。"
+          },
+          {
+            "id": "c4",
+            "text": "酸素も二酸化炭素も増えた。"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/e54c4708dc3d5986.png"
+      },
+      "explanation": "酸素が 17 %から 19 %に増えて、二酸化炭素が 4 %から 2 %に減った。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-4.9da3b60d3416",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-4",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_4",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図[ず]のように植物[しょくぶつ]をふくろでおおい、はいた空気[くうき]を入[い]れて日光[にっこう]に当[あ]てた。表[ひょう]の実験前後[じっけんぜんご]の結果[けっか]から、ふくろの中[なか]の気体[きたい]の割合[わりあい]はどう変[か]わった？",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "酸素が増えて、二酸化炭素が減った。"
+          },
+          {
+            "id": "c2",
+            "text": "二酸化炭素が増えて、酸素が減った。"
+          },
+          {
+            "id": "c3",
+            "text": "酸素も二酸化炭素も減った。"
+          },
+          {
+            "id": "c4",
+            "text": "酸素も二酸化炭素も増えた。"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/e54c4708dc3d5986.png"
+      },
+      "explanation": "酸素が 17 %から 19 %に増えて、二酸化炭素が 4 %から 2 %に減った。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-4/set-001.json",
+    "id": "legacy.rika.g6.sci-6-4.bce0a4e99162",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-4.bce0a4e99162",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-4",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_4",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図のように植物にふくろをかぶせ、ふくろの中にはいた空気を入れた。この植物を日光に当てずに４時間おいた後、ふくろの中の気体の割合[わりあい]の変化を気体検知管を使って調べたところ、表のような結果になった。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "酸素が増えて、二酸化炭素が減った。"
+          },
+          {
+            "id": "c2",
+            "text": "二酸化炭素が増えて、酸素が減った。"
+          },
+          {
+            "id": "c3",
+            "text": "酸素も二酸化炭素も減った。"
+          },
+          {
+            "id": "c4",
+            "text": "酸素も二酸化炭素も増えた。"
+          }
+        ],
+        "answer": "c2",
+        "shuffle": true,
+        "promptImage": "questions/legacy/a49f1e0bb7778ff1.png"
+      },
+      "explanation": "二酸化炭素が 4 %から 5 %に増えて、酸素が 17 %から 16 %に減った。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-4.bce0a4e99162",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-4",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_4",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図のように植物にふくろをかぶせ、ふくろの中にはいた空気を入れた。この植物を日光に当てずに４時間おいた後、ふくろの中の気体の割合[わりあい]の変化を気体検知管を使って調べたところ、表のような結果になった。 表[ひょう]から、気体[きたい]の割合[わりあい]はどう変[か]わったと分[わ]かる？",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "酸素が増えて、二酸化炭素が減った。"
+          },
+          {
+            "id": "c2",
+            "text": "二酸化炭素が増えて、酸素が減った。"
+          },
+          {
+            "id": "c3",
+            "text": "酸素も二酸化炭素も減った。"
+          },
+          {
+            "id": "c4",
+            "text": "酸素も二酸化炭素も増えた。"
+          }
+        ],
+        "answer": "c2",
+        "shuffle": true,
+        "promptImage": "questions/legacy/a49f1e0bb7778ff1.png"
+      },
+      "explanation": "二酸化炭素が 4 %から 5 %に増えて、酸素が 17 %から 16 %に減った。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-4/set-001.json",
+    "id": "legacy.rika.g6.sci-6-4.e377db731da2",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-4.e377db731da2",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-4",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_4",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "根から取り入れられた水のゆくえを調べるために、以下のような実験を行った。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "水蒸気"
+          },
+          {
+            "id": "c2",
+            "text": "酸素"
+          },
+          {
+            "id": "c3",
+            "text": "二酸化炭素"
+          },
+          {
+            "id": "c4",
+            "text": "ちっ素"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/2f87a7a677974093.png"
+      },
+      "explanation": "ふくろの内側がくもって、水てきがついていたことから、植物から、水が水すい蒸じょう気きとして出ていたことが分かる。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-4.e377db731da2",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-4",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_4",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図[ず]のように、葉[は]のついた枝[えだ]にかわいた透明[とうめい]なふくろをかぶせると、15分後[ふんご]に内側[うちがわ]に水[みず]てきがついた。植物[しょくぶつ]から出[で]た水[みず]は、葉[は]から出[で]るときには何[なん]という気体[きたい]になっていた？",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "水蒸気"
+          },
+          {
+            "id": "c2",
+            "text": "酸素"
+          },
+          {
+            "id": "c3",
+            "text": "二酸化炭素"
+          },
+          {
+            "id": "c4",
+            "text": "ちっ素"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/2f87a7a677974093.png"
+      },
+      "explanation": "ふくろの内側がくもって、水てきがついていたことから、植物から、水が水すい蒸じょう気きとして出ていたことが分かる。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-4/set-001.json",
+    "id": "legacy.rika.g6.sci-6-4.fbc703b6b9d0",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-4.fbc703b6b9d0",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-4",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_4",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図のように、植物（ホウセンカ）の根を色水にひたし、数時間後の様子を調べた。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "下がった・根"
+          },
+          {
+            "id": "c2",
+            "text": "下[さ]がった・葉[は]"
+          },
+          {
+            "id": "c3",
+            "text": "上[あ]がった・根[ね]"
+          },
+          {
+            "id": "c4",
+            "text": "上[あ]がった・葉[は]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/9581cd1266362f88.png"
+      },
+      "explanation": "数時間後、水面の位置は（下がった）。このことから、植物は、（根）から水を取り入れることが分かった。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-4.fbc703b6b9d0",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-4",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_4",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図[ず]のようにホウセンカの根[ね]を色水[いろみず]にひたし、水[みず]が蒸発[じょうはつ]しにくいように口[くち]を綿[わた]でふさいだ。数時間後[すうじかんご]、水面[すいめん]は（①）。このことから、植物[しょくぶつ]は（②）から水[みず]を取[と]り入[い]れたと考[かんが]えられる。①から順[じゅん]にえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "下がった・根"
+          },
+          {
+            "id": "c2",
+            "text": "下[さ]がった・葉[は]"
+          },
+          {
+            "id": "c3",
+            "text": "上[あ]がった・根[ね]"
+          },
+          {
+            "id": "c4",
+            "text": "上[あ]がった・葉[は]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/9581cd1266362f88.png"
+      },
+      "explanation": "数時間後、水面の位置は（下がった）。このことから、植物は、（根）から水を取り入れることが分かった。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-5/set-001.json",
+    "id": "legacy.rika.g6.sci-6-5.05331a4cc637",
+    "reason": "科学的説明・条件の整合を修正",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-5.05331a4cc637",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-5",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_5",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "人と空気との関わりについて、次の説明[せつめい]のうち、まちがっている ものをえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "石油や石炭[せきたん]、天然ガスなどの燃料を燃やすことで、電気をつくっている。"
+          },
+          {
+            "id": "c2",
+            "text": "燃料を燃やすと、呼吸と同じように、酸素が使われ、二酸化炭素が出る。"
+          },
+          {
+            "id": "c3",
+            "text": "大気中の二酸化炭素の増加は、地球温暖化の原因の一つといわれている。"
+          },
+          {
+            "id": "c4",
+            "text": "山の森が減ると、空気中の二酸化炭素が減ることになる。"
+          }
+        ],
+        "answer": "c4",
+        "shuffle": true
+      },
+      "explanation": "植物は、光合成によって酸素を出している。よって、山の森が減ると、空気中の二酸化炭素はどんどん増えることになる。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-5.05331a4cc637",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-5",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_5",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "人と空気との関わりについて、次の説明[せつめい]のうち、まちがっている ものをえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "石油や石炭[せきたん]、天然ガスなどの燃料を燃やすことで、電気をつくっている。"
+          },
+          {
+            "id": "c2",
+            "text": "燃料を燃やすと、呼吸と同じように、酸素が使われ、二酸化炭素が出る。"
+          },
+          {
+            "id": "c3",
+            "text": "大気中の二酸化炭素の増加は、地球温暖化の原因の一つといわれている。"
+          },
+          {
+            "id": "c4",
+            "text": "山の森が減ると、空気中の二酸化炭素が減ることになる。"
+          }
+        ],
+        "answer": "c4",
+        "shuffle": true
+      },
+      "explanation": "森林[しんりん]の植物[しょくぶつ]は光合成[こうごうせい]で二酸化炭素[にさんかたんそ]を取[と]り入[い]れる。森林[しんりん]が減[へ]ると、この吸収[きゅうしゅう]のはたらきが小[ちい]さくなるため、二酸化炭素[にさんかたんそ]を減[へ]らすことにはならない。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-5/set-001.json",
+    "id": "legacy.rika.g6.sci-6-5.35761fe4fd2f",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-5.35761fe4fd2f",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-5",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_5",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "次の図は、空気を通した生物のつながりを表している。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "植物が光合成によって出した酸素を、動物が呼吸によって取り入れている。"
+          },
+          {
+            "id": "c2",
+            "text": "植物も動物も、呼吸によって酸素を取り入れ、二酸化炭素を出している。"
+          },
+          {
+            "id": "c3",
+            "text": "日中は、植物が出す二酸化炭素よりも、植物が取り入れる二酸化炭素のほうが多い。"
+          },
+          {
+            "id": "c4",
+            "text": "動物は酸素を出すことができるので、植物がなくても生きていくことができる。"
+          }
+        ],
+        "answer": "c4",
+        "shuffle": true,
+        "promptImage": "questions/legacy/73499ac9da902339.png"
+      },
+      "explanation": "動物は酸素を出すことができないので、植物がなくなると、呼吸に必要な酸素がなくなってしまう。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-5.35761fe4fd2f",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-5",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_5",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図[ず]の植物[しょくぶつ]と動物[どうぶつ]の気体[きたい]のやりとりについて、まちがっている説明[せつめい]はどれ？",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "植物が光合成によって出した酸素を、動物が呼吸によって取り入れている。"
+          },
+          {
+            "id": "c2",
+            "text": "植物も動物も、呼吸によって酸素を取り入れ、二酸化炭素を出している。"
+          },
+          {
+            "id": "c3",
+            "text": "十分[じゅうぶん]な光[ひかり]で光合成[こうごうせい]が呼吸[こきゅう]より盛[さか]んなとき、植物[しょくぶつ]が出[だ]す二酸化炭素[にさんかたんそ]より取[と]り入[い]れる量[りょう]のほうが多[おお]い。"
+          },
+          {
+            "id": "c4",
+            "text": "動物[どうぶつ]は光合成[こうごうせい]で酸素[さんそ]をつくるので、植物[しょくぶつ]がなくても酸素[さんそ]をつくり続[つづ]けられる。"
+          }
+        ],
+        "answer": "c4",
+        "shuffle": true,
+        "promptImage": "questions/legacy/73499ac9da902339.png"
+      },
+      "explanation": "図[ず]の動物[どうぶつ]は光合成[こうごうせい]をしない。植物[しょくぶつ]などが光合成[こうごうせい]でつくる酸素[さんそ]を呼吸[こきゅう]に使[つか]っている。はく息[いき]にも酸素[さんそ]は残[のこ]るが、新[あたら]しくつくった酸素[さんそ]ではない。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-5/set-001.json",
+    "id": "legacy.rika.g6.sci-6-5.36715b75511a",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-5.36715b75511a",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-5",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_5",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "次の図は、海の中の食物れんさを表している。このつながりの説明[せつめい]について、かっこに当てはまる生物をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "オキアミ・イワシ・カツオ・マグロ"
+          },
+          {
+            "id": "c2",
+            "text": "イワシ・オキアミ・マグロ・カツオ"
+          },
+          {
+            "id": "c3",
+            "text": "オキアミ・カツオ・イワシ・マグロ"
+          },
+          {
+            "id": "c4",
+            "text": "マグロ・カツオ・イワシ・オキアミ"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/00481d934df106c5.png"
+      },
+      "explanation": "海の中の小さな生物は A（オキアミ）に食べられる。 A は B（イワシ）に食べられる。B は C（カツオ）に食べられる。C は（マグロ）に食べられる。 水中では、小さな生物を出発点とする食物れんさでつながっている。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-5.36715b75511a",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-5",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_5",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図[ず]の海[うみ]の食物[しょくもつ]れんさを読[よ]もう。海[うみ]の中[なか]の小[ちい]さな生物[せいぶつ]は（①）に食[た]べられ、①は（②）、②は（③）、③は（④）に食[た]べられる。①から順[じゅん]にえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "オキアミ・イワシ・カツオ・マグロ"
+          },
+          {
+            "id": "c2",
+            "text": "イワシ・オキアミ・マグロ・カツオ"
+          },
+          {
+            "id": "c3",
+            "text": "オキアミ・カツオ・イワシ・マグロ"
+          },
+          {
+            "id": "c4",
+            "text": "マグロ・カツオ・イワシ・オキアミ"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/00481d934df106c5.png"
+      },
+      "explanation": "海の中の小さな生物は A（オキアミ）に食べられる。 A は B（イワシ）に食べられる。B は C（カツオ）に食べられる。C は（マグロ）に食べられる。 水中では、小さな生物を出発点とする食物れんさでつながっている。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-5/set-001.json",
+    "id": "legacy.rika.g6.sci-6-5.5194d5099a51",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-5.5194d5099a51",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-5",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_5",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "水中の生物をけんび鏡で観察すると、図のように見えた。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "A"
+          },
+          {
+            "id": "c2",
+            "text": "B"
+          },
+          {
+            "id": "c3",
+            "text": "C"
+          },
+          {
+            "id": "c4",
+            "text": "D"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/4c6f0194a87d04df.png"
+      },
+      "explanation": "ふつう、けんび鏡では、上下左右が逆ぎゃくに見えている。見たいものを右下に動かしたいときには、プレパラートを上下左右が逆の、A（左上）の方向に動かす。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-5.5194d5099a51",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-5",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_5",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "けんび鏡[きょう]で見[み]ると、生物[せいぶつ]が図[ず]のように左上[ひだりうえ]に見[み]えた。この生物[せいぶつ]を視野[しや]の中央[ちゅうおう]に移[うつ]すには、プレパラートを図[ず]のA〜Dのどの方向[ほうこう]へ動[うご]かす？",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "A"
+          },
+          {
+            "id": "c2",
+            "text": "B"
+          },
+          {
+            "id": "c3",
+            "text": "C"
+          },
+          {
+            "id": "c4",
+            "text": "D"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/4c6f0194a87d04df.png"
+      },
+      "explanation": "ふつう、けんび鏡では、上下左右が逆ぎゃくに見えている。見たいものを右下に動かしたいときには、プレパラートを上下左右が逆の、A（左上）の方向に動かす。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-5/set-001.json",
+    "id": "legacy.rika.g6.sci-6-5.7497123839a5",
+    "reason": "解説に残っていた空欄本文を復元（実図と照合）",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-5.7497123839a5",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-5",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_5",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "次の図は、水を通した生物のつながりを表している。かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "太陽[たいよう]・水蒸気・雲・雨"
+          },
+          {
+            "id": "c2",
+            "text": "月[つき]・水蒸気[すいじょうき]・雲[くも]・雨[あめ]"
+          },
+          {
+            "id": "c3",
+            "text": "太陽[たいよう]・雲[くも]・水蒸気[すいじょうき]・雨[あめ]"
+          },
+          {
+            "id": "c4",
+            "text": "風[かぜ]・水蒸気[すいじょうき]・雨[あめ]・雲[くも]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/7f150fde0d0d2908.png"
+      },
+      "explanation": "海や地面[じめん]の水は、（太陽[たいよう]）の光によってあたためられて、（水蒸気）となって上空にはこばれる。上空にはこばれた水はやがて（雲）になり、（雨）や雪として地上にもどってくる。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-5.7497123839a5",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-5",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_5",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "海や地面[じめん]の水は、（①）の光によってあたためられて、（②）となって上空にはこばれる。上空にはこばれた水はやがて（③）になり、（④）や雪として地上にもどってくる。 ①から順[じゅん]に当[あ]てはまる言葉[ことば]をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "太陽[たいよう]・水蒸気・雲・雨"
+          },
+          {
+            "id": "c2",
+            "text": "月[つき]・水蒸気[すいじょうき]・雲[くも]・雨[あめ]"
+          },
+          {
+            "id": "c3",
+            "text": "太陽[たいよう]・雲[くも]・水蒸気[すいじょうき]・雨[あめ]"
+          },
+          {
+            "id": "c4",
+            "text": "風[かぜ]・水蒸気[すいじょうき]・雨[あめ]・雲[くも]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/7f150fde0d0d2908.png"
+      },
+      "explanation": "海や地面[じめん]の水は、（太陽[たいよう]）の光によってあたためられて、（水蒸気）となって上空にはこばれる。上空にはこばれた水はやがて（雲）になり、（雨）や雪として地上にもどってくる。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-5/set-001.json",
+    "id": "legacy.rika.g6.sci-6-5.a7a375415803",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-5.a7a375415803",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-5",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_5",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "次の図は、水を通した生物のつながりを表している。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "水は、植物や動物の体を出たり入ったりしている。"
+          },
+          {
+            "id": "c2",
+            "text": "地面[じめん]にしみこんだ水は、植物に吸収されたり、川や地下水として海や湖に流れこむ。"
+          },
+          {
+            "id": "c3",
+            "text": "蒸発や蒸散によって上空にはこばれた水は、地上にはもどってこない。"
+          },
+          {
+            "id": "c4",
+            "text": "ヒトの体の中にとりこまれた水は、にょうやあせとして体の外へ出ていく。"
+          }
+        ],
+        "answer": "c3",
+        "shuffle": true,
+        "promptImage": "questions/legacy/7f150fde0d0d2908.png"
+      },
+      "explanation": "蒸発や蒸散によって上空にはこばれた水は、やがて雲になり、雨や雪として地上にもどってくる。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-5.a7a375415803",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-5",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_5",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "次の図は、水を通した生物のつながりを表している。 このつながりについて、まちがっている説明[せつめい]をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "水は、植物や動物の体を出たり入ったりしている。"
+          },
+          {
+            "id": "c2",
+            "text": "地面[じめん]にしみこんだ水は、植物に吸収されたり、川や地下水として海や湖に流れこむ。"
+          },
+          {
+            "id": "c3",
+            "text": "蒸発や蒸散によって上空にはこばれた水は、地上にはもどってこない。"
+          },
+          {
+            "id": "c4",
+            "text": "ヒトの体の中にとりこまれた水は、にょうやあせとして体の外へ出ていく。"
+          }
+        ],
+        "answer": "c3",
+        "shuffle": true,
+        "promptImage": "questions/legacy/7f150fde0d0d2908.png"
+      },
+      "explanation": "蒸発や蒸散によって上空にはこばれた水は、やがて雲になり、雨や雪として地上にもどってくる。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-5/set-001.json",
+    "id": "legacy.rika.g6.sci-6-5.a9657386e70c",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-5.a9657386e70c",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-5",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_5",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "次の図は、陸上の食物れんさを表している。このつながりの説明[せつめい]について、かっこに当てはまる生物をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "バッタ・カエル・ヘビ・タカ"
+          },
+          {
+            "id": "c2",
+            "text": "カエル・バッタ・タカ・ヘビ"
+          },
+          {
+            "id": "c3",
+            "text": "バッタ・ヘビ・カエル・タカ"
+          },
+          {
+            "id": "c4",
+            "text": "タカ・ヘビ・カエル・バッタ"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/795a475aab596c27.png"
+      },
+      "explanation": "イネは A（バッタ）に食べられる。 A は B（カエル）に食べられる。Bは C（ヘビ）に食べられる。C は（タカ）に食べられる。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-5.a9657386e70c",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-5",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_5",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図[ず]の食物[しょくもつ]れんさを読[よ]もう。イネは（①）に食[た]べられ、①は（②）、②は（③）、③は（④）に食[た]べられる。①から順[じゅん]にえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "バッタ・カエル・ヘビ・タカ"
+          },
+          {
+            "id": "c2",
+            "text": "カエル・バッタ・タカ・ヘビ"
+          },
+          {
+            "id": "c3",
+            "text": "バッタ・ヘビ・カエル・タカ"
+          },
+          {
+            "id": "c4",
+            "text": "タカ・ヘビ・カエル・バッタ"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/795a475aab596c27.png"
+      },
+      "explanation": "イネは A（バッタ）に食べられる。 A は B（カエル）に食べられる。Bは C（ヘビ）に食べられる。C は（タカ）に食べられる。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-5/set-001.json",
+    "id": "legacy.rika.g6.sci-6-5.b4b5e6710b3a",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-5.b4b5e6710b3a",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-5",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_5",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "次の図は、水を通した生物のつながりを表している。かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "根・蒸散・水蒸気"
+          },
+          {
+            "id": "c2",
+            "text": "葉[は]・蒸散[じょうさん]・水蒸気[すいじょうき]"
+          },
+          {
+            "id": "c3",
+            "text": "葉[は]・呼吸[こきゅう]・水[みず]"
+          },
+          {
+            "id": "c4",
+            "text": "根[ね]・蒸散[じょうさん]・酸素[さんそ]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/7f150fde0d0d2908.png"
+      },
+      "explanation": "植物は、（根）から水をとりいれ、体のすみずみまで運んでいる。植物のからだの中の水分は、（蒸じょう散さん）によって（水すい蒸じょう気き）として体の外に出される。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-5.b4b5e6710b3a",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-5",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_5",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "植物[しょくぶつ]は（①）から水[みず]を取[と]り入[い]れる。体内[たいない]の水分[すいぶん]の一部[いちぶ]は、（②）というはたらきによって、おもに葉[は]から（③）として出[で]ていく。①から順[じゅん]にえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "根・蒸散・水蒸気"
+          },
+          {
+            "id": "c2",
+            "text": "葉[は]・蒸散[じょうさん]・水蒸気[すいじょうき]"
+          },
+          {
+            "id": "c3",
+            "text": "葉[は]・呼吸[こきゅう]・水[みず]"
+          },
+          {
+            "id": "c4",
+            "text": "根[ね]・蒸散[じょうさん]・酸素[さんそ]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/7f150fde0d0d2908.png"
+      },
+      "explanation": "根[ね]から取[と]り入[い]れた水[みず]は植物[しょくぶつ]の全体[ぜんたい]へ運[はこ]ばれる。植物[しょくぶつ]の体[からだ]から水[みず]が水蒸気[すいじょうき]となって出[で]るはたらきが蒸散[じょうさん]。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-5/set-001.json",
+    "id": "legacy.rika.g6.sci-6-5.c85c10364f5a",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-5.c85c10364f5a",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-5",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_5",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "次の図は、生物と<ruby>環<rt>かん</rt>境<rt>きょう</rt></ruby>とのつながりを表している。A〜D の矢印が表しているものをそれぞれえらぼう。<br> A：___<br> B：___<br> C：___<br> D：___",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "酸素・二酸化炭素・水・養分（食べ物）"
+          },
+          {
+            "id": "c2",
+            "text": "二酸化炭素[にさんかたんそ]・酸素[さんそ]・養分[ようぶん]・水[みず]"
+          },
+          {
+            "id": "c3",
+            "text": "水[みず]・養分[ようぶん]・酸素[さんそ]・二酸化炭素[にさんかたんそ]"
+          },
+          {
+            "id": "c4",
+            "text": "養分[ようぶん]・水[みず]・二酸化炭素[にさんかたんそ]・酸素[さんそ]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/009505fc6a733fcb.png"
+      },
+      "explanation": "A：酸素 B：二酸化炭素 C：水 D：養分（食べ物）"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-5.c85c10364f5a",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-5",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_5",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図[ず]は生物[せいぶつ]と環境[かんきょう]とのつながりを表[あらわ]している。矢印[やじるし]A、B、C、Dが表[あらわ]すものを、この順[じゅん]にえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "酸素・二酸化炭素・水・養分（食べ物）"
+          },
+          {
+            "id": "c2",
+            "text": "二酸化炭素[にさんかたんそ]・酸素[さんそ]・養分[ようぶん]・水[みず]"
+          },
+          {
+            "id": "c3",
+            "text": "水[みず]・養分[ようぶん]・酸素[さんそ]・二酸化炭素[にさんかたんそ]"
+          },
+          {
+            "id": "c4",
+            "text": "養分[ようぶん]・水[みず]・二酸化炭素[にさんかたんそ]・酸素[さんそ]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/009505fc6a733fcb.png"
+      },
+      "explanation": "A：酸素 B：二酸化炭素 C：水 D：養分（食べ物）"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-5/set-001.json",
+    "id": "legacy.rika.g6.sci-6-5.cb597db6c31f",
+    "reason": "解説に残っていた空欄本文を復元（実図と照合）",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-5.cb597db6c31f",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-5",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_5",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "次の図は、水を通した生物のつながりを表している。かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "口・全身・にょう"
+          },
+          {
+            "id": "c2",
+            "text": "肺[はい]・全身[ぜんしん]・にょう"
+          },
+          {
+            "id": "c3",
+            "text": "肺[はい]・胃[い]・二酸化炭素[にさんかたんそ]"
+          },
+          {
+            "id": "c4",
+            "text": "口[くち]・全身[ぜんしん]・水蒸気[すいじょうき]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/7f150fde0d0d2908.png"
+      },
+      "explanation": "動物は、（口）から水をとりいれる。養分とともに体内に吸収された水は、（全身）に運ばれる。からだの中の水分の一部は、不要物とともに（にょう）として体の外に出される。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-5.cb597db6c31f",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-5",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_5",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "動物は、（①）から水をとりいれる。養分とともに体内に吸収された水は、（②）に運ばれる。からだの中の水分の一部は、不要物とともに（③）として体の外に出される。 ①から順[じゅん]に当[あ]てはまる言葉[ことば]をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "口・全身・にょう"
+          },
+          {
+            "id": "c2",
+            "text": "肺[はい]・全身[ぜんしん]・にょう"
+          },
+          {
+            "id": "c3",
+            "text": "肺[はい]・胃[い]・二酸化炭素[にさんかたんそ]"
+          },
+          {
+            "id": "c4",
+            "text": "口[くち]・全身[ぜんしん]・水蒸気[すいじょうき]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/7f150fde0d0d2908.png"
+      },
+      "explanation": "動物は、（口）から水をとりいれる。養分とともに体内に吸収された水は、（全身）に運ばれる。からだの中の水分の一部は、不要物とともに（にょう）として体の外に出される。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-5/set-001.json",
+    "id": "legacy.rika.g6.sci-6-5.cd7415be64e8",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-5.cd7415be64e8",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-5",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_5",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "食物れんさと生物の数について、かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "食べる・食べられる・ピラミッド"
+          },
+          {
+            "id": "c2",
+            "text": "食[た]べる・食[た]べられる・正方形[せいほうけい]"
+          },
+          {
+            "id": "c3",
+            "text": "食[た]べられる・食[た]べる・円[えん]"
+          },
+          {
+            "id": "c4",
+            "text": "食[た]べる・食[た]べられる・直線[ちょくせん]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/320352771223dcdd.png"
+      },
+      "explanation": "食物れんさによってつながっている１つの地域に注目すると、ふつう（食べる）生物よりも、（食べられる）生物のほうが多い。この関係は、図のように（ピラミッド）で表すことができる。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-5.cd7415be64e8",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-5",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_5",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図[ず]の生物[せいぶつ]の数[かず]の関係[かんけい]を読[よ]もう。この図[ず]では、（①）生物[せいぶつ]よりも（②）生物[せいぶつ]のほうが多[おお]い。この数[かず]の関係[かんけい]は（③）の形[かたち]で表[あらわ]されている。①から順[じゅん]にえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "食べる・食べられる・ピラミッド"
+          },
+          {
+            "id": "c2",
+            "text": "食[た]べる・食[た]べられる・正方形[せいほうけい]"
+          },
+          {
+            "id": "c3",
+            "text": "食[た]べられる・食[た]べる・円[えん]"
+          },
+          {
+            "id": "c4",
+            "text": "食[た]べる・食[た]べられる・直線[ちょくせん]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/320352771223dcdd.png"
+      },
+      "explanation": "この図[ず]では、食[た]べる側[がわ]ほど数[かず]が少[すく]なく、食[た]べられる側[がわ]ほど多[おお]いので、ピラミッドの形[かたち]になっている。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-5/set-001.json",
+    "id": "legacy.rika.g6.sci-6-5.efb8a53ef841",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-5.efb8a53ef841",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-5",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_5",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "次の図は、陸上の食物れんさを表している。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "ライオンはシマウマを食べる・シマウマは草を食べる・草はシマウマに食べられる・シマウマはライオンに食べられる"
+          },
+          {
+            "id": "c2",
+            "text": "ライオンは草[くさ]を食[た]べる・シマウマはライオンを食[た]べる・草[くさ]はライオンに食[た]べられる・ライオンはシマウマに食[た]べられる"
+          },
+          {
+            "id": "c3",
+            "text": "ライオンはシマウマを食[た]べる・シマウマは草[くさ]を食[た]べる・草[くさ]はライオンに食[た]べられる・シマウマは草[くさ]に食[た]べられる"
+          },
+          {
+            "id": "c4",
+            "text": "シマウマはライオンを食[た]べる・ライオンは草[くさ]を食[た]べる・草[くさ]はシマウマに食[た]べられる・ライオンはシマウマに食[た]べられる"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/e5ef7d52586e3543.png"
+      },
+      "explanation": "A：ライオンはシマウマを食べる B：シマウマは草を食べる C：草はシマウマに食べられる D：シマウマはライオンに食べられる"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-5.efb8a53ef841",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-5",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_5",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図[ず]の矢印[やじるし]は、出発点[しゅっぱつてん]の生物[せいぶつ]を主語[しゅご]にして食[た]べる・食[た]べられる関係[かんけい]を表[あらわ]している。A、B、C、Dの説明[せつめい]をこの順[じゅん]にえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "ライオンはシマウマを食べる・シマウマは草を食べる・草はシマウマに食べられる・シマウマはライオンに食べられる"
+          },
+          {
+            "id": "c2",
+            "text": "ライオンは草[くさ]を食[た]べる・シマウマはライオンを食[た]べる・草[くさ]はライオンに食[た]べられる・ライオンはシマウマに食[た]べられる"
+          },
+          {
+            "id": "c3",
+            "text": "ライオンはシマウマを食[た]べる・シマウマは草[くさ]を食[た]べる・草[くさ]はライオンに食[た]べられる・シマウマは草[くさ]に食[た]べられる"
+          },
+          {
+            "id": "c4",
+            "text": "シマウマはライオンを食[た]べる・ライオンは草[くさ]を食[た]べる・草[くさ]はシマウマに食[た]べられる・ライオンはシマウマに食[た]べられる"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/e5ef7d52586e3543.png"
+      },
+      "explanation": "A：ライオンはシマウマを食べる B：シマウマは草を食べる C：草はシマウマに食べられる D：シマウマはライオンに食べられる"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-6/set-001.json",
+    "id": "legacy.rika.g6.sci-6-6.18be942bf0fb",
+    "reason": "解説に残っていた空欄本文を復元（実図と照合）",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-6.18be942bf0fb",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-6",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_6",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図の ア の位置にある月（新月）が見えないのは、なぜでしょう。かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "太陽[たいよう]・同じ・月"
+          },
+          {
+            "id": "c2",
+            "text": "太陽[たいよう]・同[おな]じ・地球[ちきゅう]"
+          },
+          {
+            "id": "c3",
+            "text": "太陽[たいよう]・反対[はんたい]・月[つき]"
+          },
+          {
+            "id": "c4",
+            "text": "太陽[たいよう]・反対[はんたい]・地球[ちきゅう]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/c167cb9d61d62883.png"
+      },
+      "explanation": "月は（太陽[たいよう]）の光を受けてかがやいているが、月と太陽[たいよう]が（同じ）方向にあるときには、地球からは（ 月 ）のかがやいている側が見えないから。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-6.18be942bf0fb",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-6",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_6",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "新月[しんげつ]が見[み]えない理由[りゆう]を完成[かんせい]させよう。月[つき]は（①）の光[ひかり]を受[う]けてかがやく。地球[ちきゅう]から見[み]て月[つき]と太陽[たいよう]が（②）方向[ほうこう]にあるときは、（③）のかがやいている側[がわ]が地球[ちきゅう]から見[み]えない。①から順[じゅん]にえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "太陽[たいよう]・同じ・月"
+          },
+          {
+            "id": "c2",
+            "text": "太陽[たいよう]・同[おな]じ・地球[ちきゅう]"
+          },
+          {
+            "id": "c3",
+            "text": "太陽[たいよう]・反対[はんたい]・月[つき]"
+          },
+          {
+            "id": "c4",
+            "text": "太陽[たいよう]・反対[はんたい]・地球[ちきゅう]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/c167cb9d61d62883.png"
+      },
+      "explanation": "月は（太陽[たいよう]）の光を受けてかがやいているが、月と太陽[たいよう]が（同じ）方向にあるときには、地球からは（ 月 ）のかがやいている側が見えないから。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-6/set-001.json",
+    "id": "legacy.rika.g6.sci-6-6.96947509b9a3",
+    "reason": "解説に残っていた空欄本文を復元（実図と照合）",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-6.96947509b9a3",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-6",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_6",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "月の表面のようすについて、かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "平地・高地・クレーター・石や岩"
+          },
+          {
+            "id": "c2",
+            "text": "高地[こうち]・平地[へいち]・クレーター・風[かぜ]"
+          },
+          {
+            "id": "c3",
+            "text": "平地[へいち]・高地[こうち]・谷[たに]・水[みず]"
+          },
+          {
+            "id": "c4",
+            "text": "海[うみ]・山[やま]・クレーター・氷[こおり]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/8bac7c5a3cedf3b7.png"
+      },
+      "explanation": "月の表面の暗く見える部分には（平地）が広がっていて、明るく見える部分は（高地）が広がっている。また、表面にたくさんある A のようなくぼみを（クレーター）といい、（石や岩）が月にぶつかってできたと考えられている。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-6.96947509b9a3",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-6",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_6",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "月の表面の暗く見える部分には（①）が広がっていて、明るく見える部分は（②）が広がっている。また、表面にたくさんある A のようなくぼみを（③）といい、（④）が月にぶつかってできたと考えられている。 ①から順[じゅん]に当[あ]てはまる言葉[ことば]をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "平地・高地・クレーター・石や岩"
+          },
+          {
+            "id": "c2",
+            "text": "高地[こうち]・平地[へいち]・クレーター・風[かぜ]"
+          },
+          {
+            "id": "c3",
+            "text": "平地[へいち]・高地[こうち]・谷[たに]・水[みず]"
+          },
+          {
+            "id": "c4",
+            "text": "海[うみ]・山[やま]・クレーター・氷[こおり]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/8bac7c5a3cedf3b7.png"
+      },
+      "explanation": "月の表面の暗く見える部分には（平地）が広がっていて、明るく見える部分は（高地）が広がっている。また、表面にたくさんある A のようなくぼみを（クレーター）といい、（石や岩）が月にぶつかってできたと考えられている。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-6/set-001.json",
+    "id": "legacy.rika.g6.sci-6-6.d0359358354a",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-6.d0359358354a",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-6",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_6",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "ア〜クは、月の位置を表している。月の見え方について、かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "三日月・満月・新月"
+          },
+          {
+            "id": "c2",
+            "text": "半月[はんげつ]・満月[まんげつ]・新月[しんげつ]"
+          },
+          {
+            "id": "c3",
+            "text": "満月[まんげつ]・三日月[みかづき]・新月[しんげつ]"
+          },
+          {
+            "id": "c4",
+            "text": "半月[はんげつ]・満月[まんげつ]・三日月[みかづき]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/c167cb9d61d62883.png"
+      },
+      "explanation": "月は、太陽[たいよう]に近い側にあると（三日月）に近い形になり、遠い側にあると（満月）に近い形になる。月と太陽[たいよう]が同じ方向にあるときには、月は（新月）になる。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-6.d0359358354a",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-6",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_6",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図[ず]のイの位置[いち]の月[つき]は（①）のように細[ほそ]く見[み]え、オの位置[いち]では（②）になる。地球[ちきゅう]から見[み]て月[つき]が太陽[たいよう]と同[おな]じ方向[ほうこう]にあるアでは（③）になる。①から順[じゅん]にえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "三日月・満月・新月"
+          },
+          {
+            "id": "c2",
+            "text": "半月[はんげつ]・満月[まんげつ]・新月[しんげつ]"
+          },
+          {
+            "id": "c3",
+            "text": "満月[まんげつ]・三日月[みかづき]・新月[しんげつ]"
+          },
+          {
+            "id": "c4",
+            "text": "半月[はんげつ]・満月[まんげつ]・三日月[みかづき]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/c167cb9d61d62883.png"
+      },
+      "explanation": "月[つき]の見[み]える形[かたち]は、太陽[たいよう]に照[て]らされた側[がわ]が地球[ちきゅう]からどれだけ見[み]えるかで変[か]わる。イは三日月[みかづき]に近[ちか]い形[かたち]、オは満月[まんげつ]、アは新月[しんげつ]。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-7/set-001.json",
+    "id": "legacy.rika.g6.sci-6-7.088976700f94",
+    "reason": "科学的説明・条件の整合を修正",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-7.088976700f94",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-7",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_7",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "火山が噴火すると、① がふき出たり、② が流れ出たりする。この活動により、新しく ③ ができることがある。逆に、よう岩が流れ出たことで火山にくぼみができたり、できたくぼみに雨がふるなどして ④ ができることがある。 ①から順[じゅん]にえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "火山灰・よう岩・島や山・湖"
+          },
+          {
+            "id": "c2",
+            "text": "よう岩[がん]・火山灰[かざんばい]・湖[みずうみ]・島[しま]や山[やま]"
+          },
+          {
+            "id": "c3",
+            "text": "火山灰[かざんばい]・水[みず]・平地[へいち]・川[かわ]"
+          },
+          {
+            "id": "c4",
+            "text": "砂[すな]・どろ・谷[たに]・海[うみ]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/rika/visuals/volcano.svg",
+        "promptSpeech": "火山が噴火すると、① がふき出たり、② が流れ出たりする。この活動により、新しく ③ ができることがある。逆に、よう岩が流れ出たことで火山にくぼみができたり、できたくぼみに雨がふるなどして ④ ができることがある。 ①から順[じゅん]にえらぼう。 噴火する火山の模式図。山の上の噴出物と、斜面を流れるものを描き、名前は書かない。"
+      },
+      "explanation": "火山が噴火すると、（火山灰）がふき出たり、（よう岩）が流れ出たりする。この活動により、新しく（島や山）ができることがある。逆に、溶岩が流れ出たことで火山にくぼみができたり、できたくぼみに雨がふるなどして（湖）ができることがある。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-7.088976700f94",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-7",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_7",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "火山が噴火すると、① がふき出たり、② が流れ出たりする。この活動により、新しく ③ ができることがある。火山活動[かざんかつどう]で地面[じめん]が大[おお]きくへこみ、くぼみができたり、できたくぼみに雨がふるなどして ④ ができることがある。 ①から順[じゅん]にえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "火山灰・よう岩・島や山・湖"
+          },
+          {
+            "id": "c2",
+            "text": "よう岩[がん]・火山灰[かざんばい]・湖[みずうみ]・島[しま]や山[やま]"
+          },
+          {
+            "id": "c3",
+            "text": "火山灰[かざんばい]・水[みず]・平地[へいち]・川[かわ]"
+          },
+          {
+            "id": "c4",
+            "text": "砂[すな]・どろ・谷[たに]・海[うみ]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/rika/visuals/volcano.svg",
+        "promptSpeech": "火山が噴火すると、① がふき出たり、② が流れ出たりする。この活動により、新しく ③ ができることがある。火山活動[かざんかつどう]で地面[じめん]が大[おお]きくへこみ、くぼみができたり、できたくぼみに雨がふるなどして ④ ができることがある。 ①から順[じゅん]にえらぼう。"
+      },
+      "explanation": "火山が噴火すると、（火山灰）がふき出たり、（よう岩）が流れ出たりする。この活動により、新しく（島や山）ができることがある。火山活動[かざんかつどう]で地面[じめん]が大[おお]きくへこみ、くぼみができたり、できたくぼみに雨がふるなどして（湖）ができることがある。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-7/set-001.json",
+    "id": "legacy.rika.g6.sci-6-7.227b01b05bed",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-7.227b01b05bed",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-7",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_7",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "火山の利用とめぐみについて、かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "温泉・水・地熱発電・水はけ"
+          },
+          {
+            "id": "c2",
+            "text": "水[みず]・温泉[おんせん]・水力発電[すいりょくはつでん]・水[みず]もち"
+          },
+          {
+            "id": "c3",
+            "text": "温泉[おんせん]・水[みず]・火力発電[かりょくはつでん]・水[みず]もち"
+          },
+          {
+            "id": "c4",
+            "text": "海水[かいすい]・雨水[あまみず]・風力発電[ふうりょくはつでん]・水[みず]はけ"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/cb1dedbaa8ec4c90.png"
+      },
+      "explanation": "火山の近くでは、あたたかい（温泉）がわき出たり、火山のふもとではきれいな（水）がわき出ることも多い。また、火山の熱を利用して電気をつくる（地熱発電）が行われる。火山灰でできた土地は（水はけ）が良いので、キャベツやダイコンなどのさいばいに適している。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-7.227b01b05bed",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-7",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_7",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "火山[かざん]の近[ちか]くでは温[あたた]かい（①）がわき出[で]たり、ふもとで地下[ちか]の（②）がわき出[で]たりする。地下[ちか]の熱[ねつ]を使[つか]って電気[でんき]をつくる方法[ほうほう]を（③）という。火山灰[かざんばい]に由来[ゆらい]する土[つち]で作物[さくもつ]を育[そだ]てるときも、余分[よぶん]な水[みず]が抜[ぬ]ける（④）などの性質[せいしつ]を調[しら]べる。①から順[じゅん]にえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "温泉・水・地熱発電・水はけ"
+          },
+          {
+            "id": "c2",
+            "text": "水[みず]・温泉[おんせん]・水力発電[すいりょくはつでん]・水[みず]もち"
+          },
+          {
+            "id": "c3",
+            "text": "温泉[おんせん]・水[みず]・火力発電[かりょくはつでん]・水[みず]もち"
+          },
+          {
+            "id": "c4",
+            "text": "海水[かいすい]・雨水[あまみず]・風力発電[ふうりょくはつでん]・水[みず]はけ"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/cb1dedbaa8ec4c90.png"
+      },
+      "explanation": "①温泉[おんせん]、②水[みず]、③地熱発電[ちねつはつでん]、④水[みず]はけ。火山[かざん]の熱[ねつ]や地下水[ちかすい]は暮[く]らしに利用[りよう]される。土[つち]の水[みず]はけは粒[つぶ]の大[おお]きさや土[つち]の状態[じょうたい]によって異[こと]なる。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-7/set-001.json",
+    "id": "legacy.rika.g6.sci-6-7.2b4f695cd2f9",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-7.2b4f695cd2f9",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-7",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_7",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "次の図は、少しはなれた３地点 A～C のボーリング試料をもとに、地下の様子[ようす]を表したものです。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "砂の層"
+          },
+          {
+            "id": "c2",
+            "text": "れきの層"
+          },
+          {
+            "id": "c3",
+            "text": "どろの層"
+          },
+          {
+            "id": "c4",
+            "text": "火山灰の層"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/8b359cabde9298f5.png"
+      },
+      "explanation": "地層は、横にも、おくにも広がっている。A、C の層の順番と同じように、B の ア の層は、砂の層だと考えられる。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-7.2b4f695cd2f9",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-7",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_7",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図[ず]は近[ちか]くの3地点[ちてん]A〜Cの地下[ちか]の様子[ようす]。同[おな]じ地層[ちそう]が横[よこ]に続[つづ]いているとして、AとCの層[そう]の重[かさ]なりを手[て]がかりに、Bのアに入[はい]る層[そう]をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "砂の層"
+          },
+          {
+            "id": "c2",
+            "text": "れきの層"
+          },
+          {
+            "id": "c3",
+            "text": "どろの層"
+          },
+          {
+            "id": "c4",
+            "text": "火山灰の層"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/8b359cabde9298f5.png"
+      },
+      "explanation": "地層は、横にも、おくにも広がっている。A、C の層の順番と同じように、B の ア の層は、砂の層だと考えられる。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-7/set-001.json",
+    "id": "legacy.rika.g6.sci-6-7.5f84e1b5ebb3",
+    "reason": "解説に残っていた空欄本文を復元（実図と照合）",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-7.5f84e1b5ebb3",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-7",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_7",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "丸みをおびた・流れる水のはたらき"
+          },
+          {
+            "id": "c2",
+            "text": "丸[まる]みをおびた・人間[にんげん]のはたらき"
+          },
+          {
+            "id": "c3",
+            "text": "角[かく]ばった・人間[にんげん]のはたらき"
+          },
+          {
+            "id": "c4",
+            "text": "角[かく]ばった・流[なが]れる水[みず]のはたらき"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/5276749a7fba795f.png"
+      },
+      "explanation": "地層に見られる れきや砂は、（丸みをおびた）形をしているものが多い。これは、れきやすなが（流れる水のはたらき）によってけずられたからである。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-7.5f84e1b5ebb3",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-7",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_7",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "地層に見られる れきや砂は、（①）形をしているものが多い。これは、れきやすなが（②）によってけずられたからである。 ①から順[じゅん]に当[あ]てはまる言葉[ことば]をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "丸みをおびた・流れる水のはたらき"
+          },
+          {
+            "id": "c2",
+            "text": "丸[まる]みをおびた・人間[にんげん]のはたらき"
+          },
+          {
+            "id": "c3",
+            "text": "角[かく]ばった・人間[にんげん]のはたらき"
+          },
+          {
+            "id": "c4",
+            "text": "角[かく]ばった・流[なが]れる水[みず]のはたらき"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/5276749a7fba795f.png"
+      },
+      "explanation": "地層に見られる れきや砂は、（丸みをおびた）形をしているものが多い。これは、れきやすなが（流れる水のはたらき）によってけずられたからである。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-7/set-001.json",
+    "id": "legacy.rika.g6.sci-6-7.68877e7d8924",
+    "reason": "解説に残っていた空欄本文を復元（実図と照合）",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-7.68877e7d8924",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-7",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_7",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "地層をつくっているつぶについて、かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "大きさ・れき・砂・どろ"
+          },
+          {
+            "id": "c2",
+            "text": "形[かたち]・れき・砂[すな]・どろ"
+          },
+          {
+            "id": "c3",
+            "text": "色[いろ]・れき・砂[すな]・どろ"
+          },
+          {
+            "id": "c4",
+            "text": "大[おお]きさ・どろ・砂[すな]・れき"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/c8950b20e25022cf.png"
+      },
+      "explanation": "地層に見られる、れき、砂、どろは、つぶの（大きさ）で区別されている。つぶの大きさが 2 mm以上のものを（れき）、2 mmよりも小さく目に見えるくらいのつぶのものを（砂）、さらに小さく虫眼鏡などで拡大[かくだい]しないと見えないようなつぶを（どろ）という。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-7.68877e7d8924",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-7",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_7",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "地層に見られる、れき、砂、どろは、つぶの（①）で区別されている。つぶの大きさが 2 mm以上のものを（②）、2 mmよりも小さく目に見えるくらいのつぶのものを（③）、さらに小さく虫眼鏡などで拡大[かくだい]しないと見えないようなつぶを（④）という。 ①から順[じゅん]に当[あ]てはまる言葉[ことば]をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "大きさ・れき・砂・どろ"
+          },
+          {
+            "id": "c2",
+            "text": "形[かたち]・れき・砂[すな]・どろ"
+          },
+          {
+            "id": "c3",
+            "text": "色[いろ]・れき・砂[すな]・どろ"
+          },
+          {
+            "id": "c4",
+            "text": "大[おお]きさ・どろ・砂[すな]・れき"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/c8950b20e25022cf.png"
+      },
+      "explanation": "地層に見られる、れき、砂、どろは、つぶの（大きさ）で区別されている。つぶの大きさが 2 mm以上のものを（れき）、2 mmよりも小さく目に見えるくらいのつぶのものを（砂）、さらに小さく虫眼鏡などで拡大[かくだい]しないと見えないようなつぶを（どろ）という。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-7/set-001.json",
+    "id": "legacy.rika.g6.sci-6-7.a725e31255bb",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-7.a725e31255bb",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-7",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_7",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "化石・時代"
+          },
+          {
+            "id": "c2",
+            "text": "化石[かせき]・時間[じかん]"
+          },
+          {
+            "id": "c3",
+            "text": "地層[ちそう]・時代[じだい]"
+          },
+          {
+            "id": "c4",
+            "text": "化石[かせき]・場所[ばしょ]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/598ed5df4eca4c13.png"
+      },
+      "explanation": "地層には、大昔の生物の体や生活のあとが見つかることがある。これを（化石）という。化石 は、地層ができたときのかん境や（時代）などのようすを知る手がかりになる。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-7.a725e31255bb",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-7",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_7",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "地層[ちそう]に残[のこ]る大昔[おおむかし]の生物[せいぶつ]の体[からだ]や生活[せいかつ]のあとを（①）という。その種類[しゅるい]は、地層[ちそう]ができたのがどの（②）かを知[し]る手[て]がかりになる。①から順[じゅん]にえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "化石・時代"
+          },
+          {
+            "id": "c2",
+            "text": "化石[かせき]・時刻[じこく]"
+          },
+          {
+            "id": "c3",
+            "text": "地層[ちそう]・時代[じだい]"
+          },
+          {
+            "id": "c4",
+            "text": "化石[かせき]・方角[ほうがく]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/598ed5df4eca4c13.png"
+      },
+      "explanation": "地層には、大昔の生物の体や生活のあとが見つかることがある。これを（化石）という。化石 は、地層ができたときのかん境や（時代）などのようすを知る手がかりになる。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-7/set-001.json",
+    "id": "legacy.rika.g6.sci-6-7.b678ad92b78a",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-7.b678ad92b78a",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-7",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_7",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図のように、地面[じめん]の土と水をペットボトルに入れて、土がたい積するようすを観察した。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "つぶの大きさが大きいものから下に積もる。"
+          },
+          {
+            "id": "c2",
+            "text": "つぶの大きさが小さいものから下に積もる。"
+          },
+          {
+            "id": "c3",
+            "text": "土は均一に混ざったまま下に積もる。"
+          },
+          {
+            "id": "c4",
+            "text": "つぶの色が黒いものから下に積もる。"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/c46e3f84d9e32cad.png"
+      },
+      "explanation": "土は、つぶの大きさが大きいものから下に積もる。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-7.b678ad92b78a",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-7",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_7",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図[ず]のように、れき・砂[すな]・どろをふくむ土[つち]と水[みず]をペットボトルに入[い]れてよく振[ふ]り、静[しず]かに置[お]いた。図[ず]で下[した]に積[つ]もった粒[つぶ]の並[なら]び方[かた]を表[あらわ]す説明[せつめい]はどれ？",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "つぶの大きさが大きいものから下に積もる。"
+          },
+          {
+            "id": "c2",
+            "text": "つぶの大きさが小さいものから下に積もる。"
+          },
+          {
+            "id": "c3",
+            "text": "土は均一に混ざったまま下に積もる。"
+          },
+          {
+            "id": "c4",
+            "text": "つぶの色が黒いものから下に積もる。"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/c46e3f84d9e32cad.png"
+      },
+      "explanation": "土は、つぶの大きさが大きいものから下に積もる。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-7/set-001.json",
+    "id": "legacy.rika.g6.sci-6-7.c3fe96e4f9c1",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-7.c3fe96e4f9c1",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-7",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_7",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "たい積岩"
+          },
+          {
+            "id": "c2",
+            "text": "火山岩"
+          },
+          {
+            "id": "c3",
+            "text": "化石"
+          },
+          {
+            "id": "c4",
+            "text": "地層"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/f47740fa0c04d930.png"
+      },
+      "explanation": "地面[じめん]にたい積した れき、砂、どろ、火山灰などが、長い年月の間に固まってかたい岩石になったものを、たい積岩という。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-7.c3fe96e4f9c1",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-7",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_7",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "れき・砂[すな]・どろなどが積[つ]もり、長[なが]い年月[ねんげつ]の間[あいだ]に固[かた]まってできた岩石[がんせき]を何[なん]という？",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "たい積岩"
+          },
+          {
+            "id": "c2",
+            "text": "火山岩"
+          },
+          {
+            "id": "c3",
+            "text": "化石"
+          },
+          {
+            "id": "c4",
+            "text": "地層"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/f47740fa0c04d930.png"
+      },
+      "explanation": "地面[じめん]にたい積した れき、砂、どろ、火山灰などが、長い年月の間に固まってかたい岩石になったものを、たい積岩という。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-8/set-001.json",
+    "id": "legacy.rika.g6.sci-6-8.0500b0b40a90",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-8.0500b0b40a90",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "棒のてこで、作用点の位置だけをA、B、Cと動かして、おもりを持ち上げるときの手ごたえを比べた。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "A"
+          },
+          {
+            "id": "c2",
+            "text": "B"
+          },
+          {
+            "id": "c3",
+            "text": "C"
+          }
+        ],
+        "answer": "c3",
+        "shuffle": true,
+        "promptImage": "questions/legacy/fe9da3d157f9289d.png"
+      },
+      "explanation": "支点から作用点までのきょりが短いほど、重いものを小さな力で持ち上げることができる。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-8.0500b0b40a90",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "同[おな]じおもりを持[も]ち上[あ]げる。支点[してん]と手[て]で力[ちから]を加[くわ]える位置[いち]を変[か]えず、おもりをつるす作用点[さようてん]だけをA、B、Cに変[か]えた。最[もっと]も小[ちい]さい力[ちから]で持[も]ち上[あ]げられるのはどこ？",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "A"
+          },
+          {
+            "id": "c2",
+            "text": "B"
+          },
+          {
+            "id": "c3",
+            "text": "C"
+          }
+        ],
+        "answer": "c3",
+        "shuffle": true,
+        "promptImage": "questions/legacy/fe9da3d157f9289d.png"
+      },
+      "explanation": "支点から作用点までのきょりが短いほど、重いものを小さな力で持ち上げることができる。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-8/set-001.json",
+    "id": "legacy.rika.g6.sci-6-8.0968c54dbf18",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-8.0968c54dbf18",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図のように、てこの左のうでの３の位置に、 10g のおもりを１個つるした。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "２の位置"
+          },
+          {
+            "id": "c2",
+            "text": "３の位置"
+          },
+          {
+            "id": "c3",
+            "text": "４の位置"
+          },
+          {
+            "id": "c4",
+            "text": "５の位置"
+          }
+        ],
+        "answer": "c2",
+        "shuffle": true,
+        "promptImage": "questions/legacy/3d832c4bbbee492d.png"
+      },
+      "explanation": "てこの支点から左右に等しいきょりに物をつるし、両側の物の重さが等しいとき、てこが水平になってつり合う。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-8.0968c54dbf18",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "左[ひだり]のうでの3の位置[いち]に10gのおもりを1個[こ]つるした。右[みぎ]のうでに10gのおもりを1個[こ]つるして水平[すいへい]につり合わせるには、どの位置[いち]につるす？",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "２の位置"
+          },
+          {
+            "id": "c2",
+            "text": "３の位置"
+          },
+          {
+            "id": "c3",
+            "text": "４の位置"
+          },
+          {
+            "id": "c4",
+            "text": "５の位置"
+          }
+        ],
+        "answer": "c2",
+        "shuffle": true,
+        "promptImage": "questions/legacy/3d832c4bbbee492d.png"
+      },
+      "explanation": "てこの支点から左右に等しいきょりに物をつるし、両側の物の重さが等しいとき、てこが水平になってつり合う。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-8/set-001.json",
+    "id": "legacy.rika.g6.sci-6-8.17c8f1887fa9",
+    "reason": "解説に残っていた空欄本文を復元（実図と照合）",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-8.17c8f1887fa9",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "さおばかりのしくみついて、かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "支点・位置・水平・めもり"
+          },
+          {
+            "id": "c2",
+            "text": "分銅[ふんどう]・重[おも]さ・垂直[すいちょく]・めもり"
+          },
+          {
+            "id": "c3",
+            "text": "支点[してん]・重[おも]さ・水平[すいへい]・めもり"
+          },
+          {
+            "id": "c4",
+            "text": "支点[してん]・位置[いち]・垂直[すいちょく]・めもり"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/273b6403ea321460.png"
+      },
+      "explanation": "さおばかりは、（支点）の近くにはかりたいものをつるし、反対側につるした分銅の（位置）を変えて、棒を（水平）につり合わせる。棒に（めもり）がついているため、分銅の位置によってものの重さがわかる。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-8.17c8f1887fa9",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "さおばかりは、（①）の近くにはかりたいものをつるし、反対側につるした分銅の（②）を変えて、棒を（③）につり合わせる。棒に（④）がついているため、分銅の位置によってものの重さがわかる。 ①から順[じゅん]に当[あ]てはまる言葉[ことば]をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "支点・位置・水平・めもり"
+          },
+          {
+            "id": "c2",
+            "text": "分銅[ふんどう]・重[おも]さ・垂直[すいちょく]・めもり"
+          },
+          {
+            "id": "c3",
+            "text": "支点[してん]・重[おも]さ・水平[すいへい]・めもり"
+          },
+          {
+            "id": "c4",
+            "text": "支点[してん]・位置[いち]・垂直[すいちょく]・めもり"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/273b6403ea321460.png"
+      },
+      "explanation": "さおばかりは、（支点）の近くにはかりたいものをつるし、反対側につるした分銅の（位置）を変えて、棒を（水平）につり合わせる。棒に（めもり）がついているため、分銅の位置によってものの重さがわかる。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-8/set-001.json",
+    "id": "legacy.rika.g6.sci-6-8.1e13766f103a",
+    "reason": "解説に残っていた空欄本文を復元（実図と照合）",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-8.1e13766f103a",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "てこを利用した道具について、かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "作用点・力点・支点・小さ"
+          },
+          {
+            "id": "c2",
+            "text": "力点[りきてん]・作用点[さようてん]・支点[してん]・大[おお]き"
+          },
+          {
+            "id": "c3",
+            "text": "支点[してん]・力点[りきてん]・作用点[さようてん]・小[ちい]さ"
+          },
+          {
+            "id": "c4",
+            "text": "作用点[さようてん]・力点[りきてん]・支点[してん]・大[おお]き"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/2796c39bc2fa6464.png"
+      },
+      "explanation": "パンをつかむときに使うトングは、Aが（作用点）、Bが（力点）、Cが（支点）となる。作用点よりも力点のほうが支点の近くにあるので、力点での力が作用点で（小さ）くなり、パンをつぶさずに持つことができる。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-8.1e13766f103a",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "パンをつかむときに使うトングは、Aが（①）、Bが（②）、Cが（③）となる。作用点よりも力点のほうが支点の近くにあるので、力点での力が作用点で（④）くなり、パンをつぶさずに持つことができる。 ①から順[じゅん]に当[あ]てはまる言葉[ことば]をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "作用点・力点・支点・小さ"
+          },
+          {
+            "id": "c2",
+            "text": "力点[りきてん]・作用点[さようてん]・支点[してん]・大[おお]き"
+          },
+          {
+            "id": "c3",
+            "text": "支点[してん]・力点[りきてん]・作用点[さようてん]・小[ちい]さ"
+          },
+          {
+            "id": "c4",
+            "text": "作用点[さようてん]・力点[りきてん]・支点[してん]・大[おお]き"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/2796c39bc2fa6464.png"
+      },
+      "explanation": "パンをつかむときに使うトングは、Aが（作用点）、Bが（力点）、Cが（支点）となる。作用点よりも力点のほうが支点の近くにあるので、力点での力が作用点で（小さ）くなり、パンをつぶさずに持つことができる。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-8/set-001.json",
+    "id": "legacy.rika.g6.sci-6-8.2030558536f0",
+    "reason": "解説に残っていた空欄本文を復元（実図と照合）",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-8.2030558536f0",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "てこを利用した道具について、かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "作用点・力点・支点・大き・小さ"
+          },
+          {
+            "id": "c2",
+            "text": "力点[りきてん]・作用点[さようてん]・支点[してん]・小[ちい]さ・大[おお]き"
+          },
+          {
+            "id": "c3",
+            "text": "支点[してん]・力点[りきてん]・作用点[さようてん]・大[おお]き・小[ちい]さ"
+          },
+          {
+            "id": "c4",
+            "text": "作用点[さようてん]・支点[してん]・力点[りきてん]・小[ちい]さ・大[おお]き"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/9465f8853580f7a7.png"
+      },
+      "explanation": "くぎぬきは、Aが（作用点）、Bが（力点）、Cが（支点）となる。力点よりも作用点のほうが支点の近くにあるので、力点での力が作用点で（大き）くなり、（小さ）い力でくぎをぬくことができる。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-8.2030558536f0",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "くぎぬきは、Aが（①）、Bが（②）、Cが（③）となる。力点よりも作用点のほうが支点の近くにあるので、力点での力が作用点で（④）くなり、（⑤）い力でくぎをぬくことができる。 ①から順[じゅん]に当[あ]てはまる言葉[ことば]をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "作用点・力点・支点・大き・小さ"
+          },
+          {
+            "id": "c2",
+            "text": "力点[りきてん]・作用点[さようてん]・支点[してん]・小[ちい]さ・大[おお]き"
+          },
+          {
+            "id": "c3",
+            "text": "支点[してん]・力点[りきてん]・作用点[さようてん]・大[おお]き・小[ちい]さ"
+          },
+          {
+            "id": "c4",
+            "text": "作用点[さようてん]・支点[してん]・力点[りきてん]・小[ちい]さ・大[おお]き"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/9465f8853580f7a7.png"
+      },
+      "explanation": "くぎぬきは、Aが（作用点）、Bが（力点）、Cが（支点）となる。力点よりも作用点のほうが支点の近くにあるので、力点での力が作用点で（大き）くなり、（小さ）い力でくぎをぬくことができる。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-8/set-001.json",
+    "id": "legacy.rika.g6.sci-6-8.2f6dce5374ea",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-8.2f6dce5374ea",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図のように、左のうでの３の位置に、 10g のおもりを３個つるした。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "１個"
+          },
+          {
+            "id": "c2",
+            "text": "２個"
+          },
+          {
+            "id": "c3",
+            "text": "３個"
+          },
+          {
+            "id": "c4",
+            "text": "４個"
+          }
+        ],
+        "answer": "c3",
+        "shuffle": true,
+        "promptImage": "questions/legacy/38249a2c271a6d6a.png"
+      },
+      "explanation": "てこの支点から左右に等しいきょりに物をつるし、両側の物の重さが等しいとき、てこが水平になってつり合う。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-8.2f6dce5374ea",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "左[ひだり]のうでの3の位置[いち]に10gのおもりを3個[こ]つるした。右[みぎ]のうでの3の位置[いち]に、10gのおもりを何個[なんこ]つるすと水平[すいへい]につり合[あ]う？",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "１個"
+          },
+          {
+            "id": "c2",
+            "text": "２個"
+          },
+          {
+            "id": "c3",
+            "text": "３個"
+          },
+          {
+            "id": "c4",
+            "text": "４個"
+          }
+        ],
+        "answer": "c3",
+        "shuffle": true,
+        "promptImage": "questions/legacy/38249a2c271a6d6a.png"
+      },
+      "explanation": "てこの支点から左右に等しいきょりに物をつるし、両側の物の重さが等しいとき、てこが水平になってつり合う。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-8/set-001.json",
+    "id": "legacy.rika.g6.sci-6-8.45157ae4cc2a",
+    "reason": "解説に残っていた空欄本文を復元（実図と照合）",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-8.45157ae4cc2a",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "重さ・きょり・等しい"
+          },
+          {
+            "id": "c2",
+            "text": "重[おも]さ・きょり・異[こと]なる"
+          },
+          {
+            "id": "c3",
+            "text": "きょり・重[おも]さ・異[こと]なる"
+          },
+          {
+            "id": "c4",
+            "text": "きょり・重[おも]さ・等[ひと]しい"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/7933a376a7b0f36b.png"
+      },
+      "explanation": "てこをかたむけるはたらきの大きさは、「力点にかかるおもりの（重さ）× 支点から力点までの（きょり）」で表すことができる。このはたらきの大きさが左右のうでで（等しい）とき、てこが水平につり合う。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-8.45157ae4cc2a",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "てこをかたむけるはたらきの大きさは、「力点にかかるおもりの（①）× 支点から力点までの（②）」で表すことができる。このはたらきの大きさが左右のうでで（③）とき、てこが水平につり合う。 ①から順[じゅん]に当[あ]てはまる言葉[ことば]をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "重さ・きょり・等しい"
+          },
+          {
+            "id": "c2",
+            "text": "重[おも]さ・きょり・異[こと]なる"
+          },
+          {
+            "id": "c3",
+            "text": "きょり・重[おも]さ・異[こと]なる"
+          },
+          {
+            "id": "c4",
+            "text": "きょり・重[おも]さ・等[ひと]しい"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/7933a376a7b0f36b.png"
+      },
+      "explanation": "てこをかたむけるはたらきの大きさは、「力点にかかるおもりの（重さ）× 支点から力点までの（きょり）」で表すことができる。このはたらきの大きさが左右のうでで（等しい）とき、てこが水平につり合う。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-8/set-001.json",
+    "id": "legacy.rika.g6.sci-6-8.6014e38abc77",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-8.6014e38abc77",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "棒のてこで、力点の位置だけをA、B、Cと動かして、おもりを持ち上げるときの手ごたえを比べた",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "A"
+          },
+          {
+            "id": "c2",
+            "text": "B"
+          },
+          {
+            "id": "c3",
+            "text": "C"
+          }
+        ],
+        "answer": "c3",
+        "shuffle": true,
+        "promptImage": "questions/legacy/d6306150a9381fef.png"
+      },
+      "explanation": "支点から力点までのきょりが長いほど、重いものを小さな力で持ち上げることができる。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-8.6014e38abc77",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "同[おな]じおもりを持[も]ち上[あ]げる。支点[してん]と作用点[さようてん]を変[か]えず、手[て]で力[ちから]を加[くわ]える力点[りきてん]だけをA、B、Cに変[か]えた。最[もっと]も小[ちい]さい力[ちから]で持[も]ち上[あ]げられるのはどこ？",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "A"
+          },
+          {
+            "id": "c2",
+            "text": "B"
+          },
+          {
+            "id": "c3",
+            "text": "C"
+          }
+        ],
+        "answer": "c3",
+        "shuffle": true,
+        "promptImage": "questions/legacy/d6306150a9381fef.png"
+      },
+      "explanation": "支点から力点までのきょりが長いほど、重いものを小さな力で持ち上げることができる。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-8/set-001.json",
+    "id": "legacy.rika.g6.sci-6-8.608f54b9ce06",
+    "reason": "解説に残っていた空欄本文を復元（実図と照合）",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-8.608f54b9ce06",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "等しい・重さ・水平"
+          },
+          {
+            "id": "c2",
+            "text": "異[こと]なる・大[おお]きさ・水平[すいへい]"
+          },
+          {
+            "id": "c3",
+            "text": "等[ひと]しい・きょり・水平[すいへい]"
+          },
+          {
+            "id": "c4",
+            "text": "異[こと]なる・重[おも]さ・水平[すいへい]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/da5d673a84624fb9.png"
+      },
+      "explanation": "てこの支点から左右に（等しい）きょりに物をつるし、両側の物の（重さ）が等しいとき、てこが（水平）になってつり合う。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-8.608f54b9ce06",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "てこの支点から左右に（①）きょりに物をつるし、両側の物の（②）が等しいとき、てこが（③）になってつり合う。 ①から順[じゅん]に当[あ]てはまる言葉[ことば]をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "等しい・重さ・水平"
+          },
+          {
+            "id": "c2",
+            "text": "異[こと]なる・大[おお]きさ・水平[すいへい]"
+          },
+          {
+            "id": "c3",
+            "text": "等[ひと]しい・きょり・水平[すいへい]"
+          },
+          {
+            "id": "c4",
+            "text": "異[こと]なる・重[おも]さ・水平[すいへい]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/da5d673a84624fb9.png"
+      },
+      "explanation": "てこの支点から左右に（等しい）きょりに物をつるし、両側の物の（重さ）が等しいとき、てこが（水平）になってつり合う。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-8/set-001.json",
+    "id": "legacy.rika.g6.sci-6-8.760df5015e63",
+    "reason": "解説に残っていた空欄本文を復元（実図と照合）",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-8.760df5015e63",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "おもりの重さ・250・250 gのおもりの重さ"
+          },
+          {
+            "id": "c2",
+            "text": "おもりの大[おお]きさ・250・250 gのおもりの重[おも]さ"
+          },
+          {
+            "id": "c3",
+            "text": "おもりの重[おも]さ・500・500 gのおもりの重[おも]さ"
+          },
+          {
+            "id": "c4",
+            "text": "おもりの大[おお]きさ・250・250 gのおもりの大[おお]きさ"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/ca94f85be68a3db9.png"
+      },
+      "explanation": "力の大きさは、（おもりの重さ）で表すことができる。図では、どちらの台ばかりも（250）gを表している。つまり、右の台ばかりを手でおす力は、（250 gのおもりの重さ）と同じであるといえる。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-8.760df5015e63",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "力の大きさは、（①）で表すことができる。図では、どちらの台ばかりも（②）gを表している。つまり、右の台ばかりを手でおす力は、（③）と同じであるといえる。 ①から順[じゅん]に当[あ]てはまる言葉[ことば]をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "おもりの重さ・250・250 gのおもりの重さ"
+          },
+          {
+            "id": "c2",
+            "text": "おもりの大[おお]きさ・250・250 gのおもりの重[おも]さ"
+          },
+          {
+            "id": "c3",
+            "text": "おもりの重[おも]さ・500・500 gのおもりの重[おも]さ"
+          },
+          {
+            "id": "c4",
+            "text": "おもりの大[おお]きさ・250・250 gのおもりの大[おお]きさ"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/ca94f85be68a3db9.png"
+      },
+      "explanation": "力の大きさは、（おもりの重さ）で表すことができる。図では、どちらの台ばかりも（250）gを表している。つまり、右の台ばかりを手でおす力は、（250 gのおもりの重さ）と同じであるといえる。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-8/set-001.json",
+    "id": "legacy.rika.g6.sci-6-8.978e2e27fb66",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-8.978e2e27fb66",
+      "type": "text-input",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "左のうでの６の位置に10gをつるす。右のうでの各位置でつり合う、おもりの重さ（g）を答えよう。",
+        "answers": [
+          "60",
+          "30",
+          "20",
+          "10"
+        ],
+        "template": "1{{INPUT}}2{{INPUT}}3{{INPUT}}4：× 5：× 6{{INPUT}}",
+        "promptImage": "questions/legacy/82922a7b9041bca9.png"
+      },
+      "explanation": "てこをかたむけるはたらきの大きさは、「力点にかかるおもりの重さ × 支点から力点までのきょり」で表すことができる。 左のうでを下にかたむけるはたらきの大きさは、10 × 6 ＝ 60 よって、右のうでを下にかたむけるはたらきの大きさが 60 になるようにおもりをつるすと、てこは水平につり合う。 左のうで 右のうで 支点からのきょり 6 1 2 3 4 5 6 重さ (g) 10 60 30 20 × × 10"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-8.978e2e27fb66",
+      "type": "text-input",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "10gのおもりだけを使[つか]う。左[ひだり]のうでの6の位置[いち]に合計[ごうけい]10gをつるす。右[みぎ]のうでの各位置[かくいち]におもりをまとめてつるすとき、水平[すいへい]につり合[あ]う合計[ごうけい]の重[おも]さをgで答[こた]えよう。×は10gのおもりだけではつり合[あ]わせられない位置[いち]。",
+        "answers": [
+          "60",
+          "30",
+          "20",
+          "10"
+        ],
+        "template": "1の位置：{{INPUT}} g\n2の位置：{{INPUT}} g\n3の位置：{{INPUT}} g\n4の位置：×\n5の位置：×\n6の位置：{{INPUT}} g",
+        "promptImage": "questions/legacy/82922a7b9041bca9.png"
+      },
+      "explanation": "左[ひだり]の重[おも]さ×支点[してん]からのきょりは10×6＝60。右[みぎ]でも重[おも]さ×きょりが60になればつり合[あ]う。1の位置[いち]は60g、2の位置[いち]は30g、3の位置[いち]は20g、4の位置[いち]は15g、5の位置[いち]は12g、6の位置[いち]は10g。10gのおもりだけで作[つく]れない重[おも]さの位置[いち]は×になる。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-8/set-001.json",
+    "id": "legacy.rika.g6.sci-6-8.cf16345b7238",
+    "reason": "解説に残っていた空欄本文を復元（実図と照合）",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-8.cf16345b7238",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "てこのつり合いについて、かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "半分・反比例"
+          },
+          {
+            "id": "c2",
+            "text": "半分[はんぶん]・比例[ひれい]"
+          },
+          {
+            "id": "c3",
+            "text": "２倍[ばい]・比例[ひれい]"
+          },
+          {
+            "id": "c4",
+            "text": "２倍[ばい]・反比例[はんぴれい]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/b5423e66d3ff2523.png"
+      },
+      "explanation": "支点からのきょりが２倍になると、つりあうときのおもりの重さは（半分）になる。つまり、てこがつり合っているとき、うでを引く力の大きさは、支点からのきょりに（反比例）する。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-8.cf16345b7238",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "支点からのきょりが２倍になると、つりあうときのおもりの重さは（①）になる。つまり、てこがつり合っているとき、うでを引く力の大きさは、支点からのきょりに（②）する。 ①から順[じゅん]に当[あ]てはまる言葉[ことば]をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "半分・反比例"
+          },
+          {
+            "id": "c2",
+            "text": "半分[はんぶん]・比例[ひれい]"
+          },
+          {
+            "id": "c3",
+            "text": "２倍[ばい]・比例[ひれい]"
+          },
+          {
+            "id": "c4",
+            "text": "２倍[ばい]・反比例[はんぴれい]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/b5423e66d3ff2523.png"
+      },
+      "explanation": "支点からのきょりが２倍になると、つりあうときのおもりの重さは（半分）になる。つまり、てこがつり合っているとき、うでを引く力の大きさは、支点からのきょりに（反比例）する。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-8/set-001.json",
+    "id": "legacy.rika.g6.sci-6-8.d3947df3e5e0",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-8.d3947df3e5e0",
+      "type": "text-input",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "左のうでの４の位置に30gをつるす。右のうでの各位置でつり合う、おもりの重さ（g）を答えよう。",
+        "answers": [
+          "120",
+          "60",
+          "40",
+          "30",
+          "20"
+        ],
+        "template": "1{{INPUT}}2{{INPUT}}3{{INPUT}}4{{INPUT}}5：× 6{{INPUT}}",
+        "promptImage": "questions/legacy/5956b4a9b76cdb72.png"
+      },
+      "explanation": "てこをかたむけるはたらきの大きさは、「力点にかかるおもりの重さ × 支点から力点までのきょり」で表すことができる。 左のうでを下にかたむけるはたらきの大きさは、30 × 4 ＝ 120 よって、右のうでを下にかたむけるはたらきの大きさが 120 になるようにおもりをつるすと、てこは水平につり合う。 左のうで 右のうで 支点からのきょり 4 1 2 3 4 5 6 重さ (g) 30 120 60 40 30 × 20"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-8.d3947df3e5e0",
+      "type": "text-input",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "10gのおもりだけを使[つか]う。左[ひだり]のうでの4の位置[いち]に合計[ごうけい]30gをつるす。右[みぎ]のうでの各位置[かくいち]におもりをまとめてつるすとき、水平[すいへい]につり合[あ]う合計[ごうけい]の重[おも]さをgで答[こた]えよう。×は10gのおもりだけではつり合[あ]わせられない位置[いち]。",
+        "answers": [
+          "120",
+          "60",
+          "40",
+          "30",
+          "20"
+        ],
+        "template": "1の位置：{{INPUT}} g\n2の位置：{{INPUT}} g\n3の位置：{{INPUT}} g\n4の位置：{{INPUT}} g\n5の位置：×\n6の位置：{{INPUT}} g",
+        "promptImage": "questions/legacy/5956b4a9b76cdb72.png"
+      },
+      "explanation": "左[ひだり]の重[おも]さ×支点[してん]からのきょりは30×4＝120。右[みぎ]でも重[おも]さ×きょりが120になればつり合[あ]う。1の位置[いち]は120g、2の位置[いち]は60g、3の位置[いち]は40g、4の位置[いち]は30g、5の位置[いち]は24g、6の位置[いち]は20g。10gのおもりだけで作[つく]れない重[おも]さの位置[いち]は×になる。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-8/set-001.json",
+    "id": "legacy.rika.g6.sci-6-8.fae23d61eeab",
+    "reason": "解説に残っていた空欄本文を復元（実図と照合）",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-8.fae23d61eeab",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "てこを利用した道具について、かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "支点・作用点・力点・大き・小さ"
+          },
+          {
+            "id": "c2",
+            "text": "作用点[さようてん]・支点[してん]・力点[りきてん]・小[ちい]さ・大[おお]き"
+          },
+          {
+            "id": "c3",
+            "text": "力点[りきてん]・作用点[さようてん]・支点[してん]・大[おお]き・小[ちい]さ"
+          },
+          {
+            "id": "c4",
+            "text": "支点[してん]・力点[りきてん]・作用点[さようてん]・小[ちい]さ・大[おお]き"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/1caafa302811153e.png"
+      },
+      "explanation": "せんぬきは、Aが（支点）、Bが（作用点）、Cが（力点）となる。力点よりも作用点のほうが支点の近くにあるので、力点での力が作用点で（大き）くなり、（小さ）い力でふたをあけることができる。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-8.fae23d61eeab",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "せんぬきは、Aが（①）、Bが（②）、Cが（③）となる。力点よりも作用点のほうが支点の近くにあるので、力点での力が作用点で（④）くなり、（⑤）い力でふたをあけることができる。 ①から順[じゅん]に当[あ]てはまる言葉[ことば]をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "支点・作用点・力点・大き・小さ"
+          },
+          {
+            "id": "c2",
+            "text": "作用点[さようてん]・支点[してん]・力点[りきてん]・小[ちい]さ・大[おお]き"
+          },
+          {
+            "id": "c3",
+            "text": "力点[りきてん]・作用点[さようてん]・支点[してん]・大[おお]き・小[ちい]さ"
+          },
+          {
+            "id": "c4",
+            "text": "支点[してん]・力点[りきてん]・作用点[さようてん]・小[ちい]さ・大[おお]き"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/1caafa302811153e.png"
+      },
+      "explanation": "せんぬきは、Aが（支点）、Bが（作用点）、Cが（力点）となる。力点よりも作用点のほうが支点の近くにあるので、力点での力が作用点で（大き）くなり、（小さ）い力でふたをあけることができる。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-8/set-001.json",
+    "id": "legacy.rika.g6.sci-6-8.ff8e66205d03",
+    "reason": "解説に残っていた空欄本文を復元（実図と照合）",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-8.ff8e66205d03",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "かっこに当てはまる数字や言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "てこ・支点・力点・作用点"
+          },
+          {
+            "id": "c2",
+            "text": "てんびん・支点[してん]・力点[りきてん]・作用点[さようてん]"
+          },
+          {
+            "id": "c3",
+            "text": "てこ・力点[りきてん]・支点[してん]・作用点[さようてん]"
+          },
+          {
+            "id": "c4",
+            "text": "てんびん・支点[してん]・作用点[さようてん]・力点[りきてん]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/47e34e5937c0eb68.png"
+      },
+      "explanation": "図のように、棒を１点で支え、棒に力を加えることで、ものを動かしたりできるようにしたものを（てこ）という。このとき、棒を支えるところ A を（支点）、棒に力を加えるところ B を（力点）、棒からものに力がはたらくところ C を（作用点）という。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-8.ff8e66205d03",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-8",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_8",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図のように、棒を１点で支え、棒に力を加えることで、ものを動かしたりできるようにしたものを（①）という。このとき、棒を支えるところ A を（②）、棒に力を加えるところ B を（③）、棒からものに力がはたらくところ C を（④）という。 ①から順[じゅん]に当[あ]てはまる言葉[ことば]をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "てこ・支点・力点・作用点"
+          },
+          {
+            "id": "c2",
+            "text": "てんびん・支点[してん]・力点[りきてん]・作用点[さようてん]"
+          },
+          {
+            "id": "c3",
+            "text": "てこ・力点[りきてん]・支点[してん]・作用点[さようてん]"
+          },
+          {
+            "id": "c4",
+            "text": "てんびん・支点[してん]・作用点[さようてん]・力点[りきてん]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/47e34e5937c0eb68.png"
+      },
+      "explanation": "図のように、棒を１点で支え、棒に力を加えることで、ものを動かしたりできるようにしたものを（てこ）という。このとき、棒を支えるところ A を（支点）、棒に力を加えるところ B を（力点）、棒からものに力がはたらくところ C を（作用点）という。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-9/set-001.json",
+    "id": "legacy.rika.g6.sci-6-9.06c8ba200cc6",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-9.06c8ba200cc6",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-9",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_9",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "６種の水よう液（うすい塩酸、炭酸水、食塩水、アンモニア水、重そう水、石灰水）について、次の問いに答えよう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "うすい塩酸、アンモニア水、炭酸水"
+          },
+          {
+            "id": "c2",
+            "text": "食塩水、石灰水、重そう水"
+          },
+          {
+            "id": "c3",
+            "text": "石灰水、重そう水、アンモニア水"
+          },
+          {
+            "id": "c4",
+            "text": "うすい塩酸、炭酸水、食塩水"
+          }
+        ],
+        "answer": "c2",
+        "shuffle": true,
+        "promptImage": "questions/legacy/81f551fad51f266e.png"
+      },
+      "explanation": "蒸発させると、白い固体が残る水よう液：食塩水、石せっ灰かい水すい、重そう水 蒸発させると、何も残らない水よう液：うすい塩酸、炭酸水、アンモニア水"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-9.06c8ba200cc6",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-9",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_9",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "うすい塩酸[えんさん]、炭酸水[たんさんすい]、食塩水[しょくえんすい]、アンモニア水[すい]、重[じゅう]そう水[すい]、石灰水[せっかいすい]を、それぞれ少量[しょうりょう]ずつ蒸発皿[じょうはつざら]に取[と]る。水[みず]を蒸発[じょうはつ]させると白[しろ]い固体[こたい]が残[のこ]る水[みず]よう液[えき]の組[く]み合[あ]わせはどれ？",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "うすい塩酸、アンモニア水、炭酸水"
+          },
+          {
+            "id": "c2",
+            "text": "食塩水、石灰水、重そう水"
+          },
+          {
+            "id": "c3",
+            "text": "石灰水、重そう水、アンモニア水"
+          },
+          {
+            "id": "c4",
+            "text": "うすい塩酸、炭酸水、食塩水"
+          }
+        ],
+        "answer": "c2",
+        "shuffle": true,
+        "promptImage": "questions/legacy/81f551fad51f266e.png"
+      },
+      "explanation": "蒸発させると、白い固体が残る水よう液：食塩水、石せっ灰かい水すい、重そう水 蒸発させると、何も残らない水よう液：うすい塩酸、炭酸水、アンモニア水"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-9/set-001.json",
+    "id": "legacy.rika.g6.sci-6-9.13344ee34aaa",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-9.13344ee34aaa",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-9",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_9",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "ペットボトルに二酸化炭素と水をいれて、ふるとどうなるでしょう。正しいものをえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "ペットボトルがへこむ。"
+          },
+          {
+            "id": "c2",
+            "text": "ペットボトルがふくらむ。"
+          },
+          {
+            "id": "c3",
+            "text": "変化しない。"
+          },
+          {
+            "id": "c4",
+            "text": "水が白くにごる。"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/rika/visuals/bottle-gas.svg",
+        "promptSpeech": "ペットボトルに二酸化炭素と水をいれて、ふるとどうなるでしょう。正しいものをえらぼう。 水と二酸化炭素を入れ、ふたをしたペットボトル。振った後の形は描かない。"
+      },
+      "explanation": "ペットボトルに二酸化炭素と水をいれてふると、二酸化炭素がペットボトルの中で水にとけて、ペットボトルがへこむ。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-9.13344ee34aaa",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-9",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_9",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "やわらかいペットボトルに少量[しょうりょう]の水[みず]を入[い]れ、残[のこ]りを二酸化炭素[にさんかたんそ]で満[み]たしてふたをしっかり閉[し]めた。よく振[ふ]ると、ペットボトルはどうなる？",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "ペットボトルがへこむ。"
+          },
+          {
+            "id": "c2",
+            "text": "ペットボトルがふくらむ。"
+          },
+          {
+            "id": "c3",
+            "text": "変化しない。"
+          },
+          {
+            "id": "c4",
+            "text": "水が白くにごる。"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/rika/visuals/bottle-gas.svg",
+        "promptSpeech": "やわらかいペットボトルに少量[しょうりょう]の水[みず]を入[い]れ、残[のこ]りを二酸化炭素[にさんかたんそ]で満[み]たしてふたをしっかり閉[し]めた。よく振[ふ]ると、ペットボトルはどうなる？"
+      },
+      "explanation": "ペットボトルに二酸化炭素と水をいれてふると、二酸化炭素がペットボトルの中で水にとけて、ペットボトルがへこむ。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-9/set-001.json",
+    "id": "legacy.rika.g6.sci-6-9.180e0fa0d772",
+    "reason": "欠落していた問い・条件を図と解説に合わせて補完",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-9.180e0fa0d772",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-9",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_9",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "次の問いに答えよう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "液体が手につかないよう、ゴム球だけをつまんで持つ"
+          },
+          {
+            "id": "c2",
+            "text": "ゴム球とガラスがはずれないよう、ゴム球とガラスの両方を持つ"
+          },
+          {
+            "id": "c3",
+            "text": "液体が手につかないよう、液体が入ったピペットの先を上に向けない"
+          },
+          {
+            "id": "c4",
+            "text": "ゴム球が使えなくならないよう、液体が入ったピペットの先を上に向けない"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/571a05bf9d33ff00.png"
+      },
+      "explanation": "こまごめピペットは、ガラスのつつの上の部分にゴム球をつけて使う。このときゴム球だけを持ってしまうと、ガラスの部分がはずれてしまうことがあるので、ゴムとガラスの両方を持つようにして使う。また、ゴム球が使えなくなったり、液体が手についてしまうことがあるので、液体が入っているときにはピペットの先を上に向けない。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-9.180e0fa0d772",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-9",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_9",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "図[ず]のこまごめピペットの使[つか]い方[かた]として、まちがっているものはどれ？",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "液体が手につかないよう、ゴム球だけをつまんで持つ"
+          },
+          {
+            "id": "c2",
+            "text": "ゴム球とガラスがはずれないよう、ゴム球とガラスの両方を持つ"
+          },
+          {
+            "id": "c3",
+            "text": "液体が手につかないよう、液体が入ったピペットの先を上に向けない"
+          },
+          {
+            "id": "c4",
+            "text": "ゴム球が使えなくならないよう、液体が入ったピペットの先を上に向けない"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/571a05bf9d33ff00.png"
+      },
+      "explanation": "こまごめピペットは、ガラスのつつの上の部分にゴム球をつけて使う。このときゴム球だけを持ってしまうと、ガラスの部分がはずれてしまうことがあるので、ゴムとガラスの両方を持つようにして使う。また、ゴム球が使えなくなったり、液体が手についてしまうことがあるので、液体が入っているときにはピペットの先を上に向けない。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-9/set-001.json",
+    "id": "legacy.rika.g6.sci-6-9.aae4275b5ce0",
+    "reason": "解説に残っていた空欄本文を復元（実図と照合）",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-9.aae4275b5ce0",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-9",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_9",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "かっこに当てはまる言葉をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "ムラサキキャベツ・黄・緑・青"
+          },
+          {
+            "id": "c2",
+            "text": "レモン・黄[き]・緑[みどり]・青[あお]"
+          },
+          {
+            "id": "c3",
+            "text": "ムラサキキャベツ・青[あお]・緑[みどり]・黄[き]"
+          },
+          {
+            "id": "c4",
+            "text": "アサガオ・黄[き]・青[あお]・緑[みどり]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/68abbc66ee600eac.png"
+      },
+      "explanation": "水よう液の、酸性、中性、アルカリ性の性質は、A（ムラサキキャベツ）のしるや、BTB液などを使っても調べることができる。BTB液は、酸性だと（黄）色、中性だと（緑）色、アルカリ性だと（青）色に変化する。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-9.aae4275b5ce0",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-9",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_9",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "水よう液の、酸性、中性、アルカリ性の性質は、A（①）のしるや、BTB液などを使っても調べることができる。BTB液は、酸性だと（②）色、中性だと（③）色、アルカリ性だと（④）色に変化する。 ①から順[じゅん]に当[あ]てはまる言葉[ことば]をえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "ムラサキキャベツ・黄・緑・青"
+          },
+          {
+            "id": "c2",
+            "text": "レモン・黄[き]・緑[みどり]・青[あお]"
+          },
+          {
+            "id": "c3",
+            "text": "ムラサキキャベツ・青[あお]・緑[みどり]・黄[き]"
+          },
+          {
+            "id": "c4",
+            "text": "アサガオ・黄[き]・青[あお]・緑[みどり]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/legacy/68abbc66ee600eac.png"
+      },
+      "explanation": "水よう液の、酸性、中性、アルカリ性の性質は、A（ムラサキキャベツ）のしるや、BTB液などを使っても調べることができる。BTB液は、酸性だと（黄）色、中性だと（緑）色、アルカリ性だと（青）色に変化する。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-9/set-001.json",
+    "id": "legacy.rika.g6.sci-6-9.bea683dc6143",
+    "reason": "選択肢の一意性・科学的条件/説明を補正",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-9.bea683dc6143",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-9",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_9",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "炭酸水から二酸化炭素を出して集める方法について、まちがっている ものをえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "炭酸水をふる。"
+          },
+          {
+            "id": "c2",
+            "text": "炭酸水をあたためる。"
+          },
+          {
+            "id": "c3",
+            "text": "出てきた二酸化炭素を水中で集める。"
+          },
+          {
+            "id": "c4",
+            "text": "水を蒸発させる。"
+          }
+        ],
+        "answer": "c4",
+        "shuffle": true
+      },
+      "explanation": "炭酸水にとけているのは、気体の二酸化炭素なので、蒸発させても蒸発皿には何も残らない。炭酸水をふったり、あたためたりすると二酸化炭素が出てくるので、出てきた二酸化炭素を水中で集める。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-9.bea683dc6143",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-9",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_9",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "炭酸水から二酸化炭素を出して集める方法について、まちがっている ものをえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "炭酸水をふる。"
+          },
+          {
+            "id": "c2",
+            "text": "炭酸水をあたためる。"
+          },
+          {
+            "id": "c3",
+            "text": "出てきた二酸化炭素を水中で集める。"
+          },
+          {
+            "id": "c4",
+            "text": "水[みず]をすべて蒸発[じょうはつ]させ、蒸発皿[じょうはつざら]に残[のこ]った固体[こたい]を二酸化炭素[にさんかたんそ]として集[あつ]める。"
+          }
+        ],
+        "answer": "c4",
+        "shuffle": true
+      },
+      "explanation": "炭酸水[たんさんすい]にとけている二酸化炭素[にさんかたんそ]は気体[きたい]なので、蒸発皿[じょうはつざら]に固体[こたい]として残[のこ]ることはない。炭酸水[たんさんすい]を振[ふ]ったり温[あたた]めたりして、出[で]てきた気体[きたい]を集[あつ]める。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-5/set-001.json",
+    "id": "legacy.rika.g6.sci-6-5.51eef29164bc",
+    "reason": "選択肢の一意性・科学的条件/説明を補正",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-5.51eef29164bc",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-5",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_5",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "持続可能な社会に向けたとりくみについて、次の説明[せつめい]のうち、まちがっている ものをえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "燃料電池自動車や太陽光発電など、二酸化炭素や有害な気体が発生しないエネルギーを使う。"
+          },
+          {
+            "id": "c2",
+            "text": "ごみが海岸にたまることのないよう、プラスチックなどのごみはすべて燃やす。"
+          },
+          {
+            "id": "c3",
+            "text": "植林によって、森を再生する。"
+          },
+          {
+            "id": "c4",
+            "text": "下水処理場でよごれた水をきれいにしてから川に流す。"
+          }
+        ],
+        "answer": "c2",
+        "shuffle": true
+      },
+      "explanation": "二酸化炭素を出さないようにするために、ごみを分別して燃やす量を少なくする工夫が行われている。ごみが海岸などにたまることのないよう、ごみを分別して出したり、清そう活動に参加するなど、ふだんの生活の中でもできる取り組みがある。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-5.51eef29164bc",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-5",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_5",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "持続可能な社会に向けたとりくみについて、次の説明[せつめい]のうち、まちがっている ものをえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "燃料電池自動車[ねんりょうでんちじどうしゃ]や太陽光発電[たいようこうはつでん]など、走行時[そうこうじ]や発電時[はつでんじ]に二酸化炭素[にさんかたんそ]を出[だ]さない技術[ぎじゅつ]を利用[りよう]する。"
+          },
+          {
+            "id": "c2",
+            "text": "ごみが海岸にたまることのないよう、プラスチックなどのごみはすべて燃やす。"
+          },
+          {
+            "id": "c3",
+            "text": "植林によって、森を再生する。"
+          },
+          {
+            "id": "c4",
+            "text": "下水処理場でよごれた水をきれいにしてから川に流す。"
+          }
+        ],
+        "answer": "c2",
+        "shuffle": true
+      },
+      "explanation": "二酸化炭素を出さないようにするために、ごみを分別して燃やす量を少なくする工夫が行われている。ごみが海岸などにたまることのないよう、ごみを分別して出したり、清そう活動に参加するなど、ふだんの生活の中でもできる取り組みがある。 水素[すいそ]や装置[そうち]をつくる段階[だんかい]などでは、二酸化炭素[にさんかたんそ]が出[で]る場合[ばあい]もある。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-2/set-001.json",
+    "id": "legacy.rika.g6.sci-6-2.c1817c2353a6",
+    "reason": "選択肢の一意性・科学的条件/説明を補正",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-2.c1817c2353a6",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "肺のはたらきとして、正しいものをえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "空気中の酸素の一部を血液中にとりこみ、血液中の二酸化炭素を出す。"
+          },
+          {
+            "id": "c2",
+            "text": "血液を全身に送り出す。"
+          },
+          {
+            "id": "c3",
+            "text": "息を吸ったり、はいたりする。"
+          },
+          {
+            "id": "c4",
+            "text": "水中の酸素を取り入れ、水中に二酸化炭素を出している。"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/rika/visuals/lungs.svg",
+        "promptSpeech": "肺のはたらきとして、正しいものをえらぼう。 気管につながる左右の肺の模式図。気体がどちらへ出入りするかや、名前の答えは書かない。"
+      },
+      "explanation": "肺では、空気中の酸素の一部を血液中にとりこみ、血液中の二酸化炭素を出している。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-2.c1817c2353a6",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "肺[はい]の中[なか]で、空気[くうき]と血液[けつえき]の間[あいだ]の気体[きたい]はどのようにやりとりされる？",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "空気中の酸素の一部を血液中にとりこみ、血液中の二酸化炭素を出す。"
+          },
+          {
+            "id": "c2",
+            "text": "血液を全身に送り出す。"
+          },
+          {
+            "id": "c3",
+            "text": "息を吸ったり、はいたりする。"
+          },
+          {
+            "id": "c4",
+            "text": "水中の酸素を取り入れ、水中に二酸化炭素を出している。"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/rika/visuals/lungs.svg",
+        "promptSpeech": "肺[はい]の中[なか]で、空気[くうき]と血液[けつえき]の間[あいだ]の気体[きたい]はどのようにやりとりされる？"
+      },
+      "explanation": "肺では、空気中の酸素の一部を血液中にとりこみ、血液中の二酸化炭素を出している。"
+    }
+  },
+  {
+    "path": "content/questions/rika/g6/legacy-sci-6-2/set-001.json",
+    "id": "legacy.rika.g6.sci-6-2.d6842b16bbc9",
+    "reason": "選択肢の一意性・科学的条件/説明を補正",
+    "before": {
+      "id": "legacy.rika.g6.sci-6-2.d6842b16bbc9",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "小腸の内側の ① が ② なるので、養分や水をよく ③ できるようになる。 ①から順[じゅん]にえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "表面の面積[めんせき]・大きく・吸収"
+          },
+          {
+            "id": "c2",
+            "text": "表面[ひょうめん]の面積[めんせき]・大[おお]きく・消化[しょうか]"
+          },
+          {
+            "id": "c3",
+            "text": "表面[ひょうめん]の面積[めんせき]・小[ちい]さく・吸収[きゅうしゅう]"
+          },
+          {
+            "id": "c4",
+            "text": "表面[ひょうめん]の面積[めんせき]・小[ちい]さく・消化[しょうか]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/rika/visuals/small-intestine-surface.svg",
+        "promptSpeech": "小腸の内側の ① が ② なるので、養分や水をよく ③ できるようになる。 ①から順[じゅん]にえらぼう。 小腸の内側の表面を拡大した模式図。細かな突起が並ぶ形を示し、はたらきの答えは書かない。"
+      },
+      "explanation": "小腸の内側の（表面の面積[めんせき]）が（大きく）なるので、養分や水をよく（吸収）できるようになる。じゅう毛の表面の面積[めんせき]を合わせると、大おと人なではテニスコートぐらいの広さになる。"
+    },
+    "after": {
+      "id": "legacy.rika.g6.sci-6-2.d6842b16bbc9",
+      "type": "choice",
+      "subject": "rika",
+      "grade": 6,
+      "unit": "rika.g6.legacy-sci-6-2",
+      "tags": [
+        "source:legacy-autonomy-game",
+        "legacy-node:sci_6_2",
+        "reviewed:structural-v1"
+      ],
+      "payload": {
+        "prompt": "小腸の内側の ① が ② なるので、養分や水をよく ③ できるようになる。 ①から順[じゅん]にえらぼう。",
+        "choices": [
+          {
+            "id": "c1",
+            "text": "表面の面積[めんせき]・大きく・吸収"
+          },
+          {
+            "id": "c2",
+            "text": "表面[ひょうめん]の面積[めんせき]・大[おお]きく・消化[しょうか]"
+          },
+          {
+            "id": "c3",
+            "text": "表面[ひょうめん]の面積[めんせき]・小[ちい]さく・吸収[きゅうしゅう]"
+          },
+          {
+            "id": "c4",
+            "text": "表面[ひょうめん]の面積[めんせき]・小[ちい]さく・消化[しょうか]"
+          }
+        ],
+        "answer": "c1",
+        "shuffle": true,
+        "promptImage": "questions/rika/visuals/small-intestine-surface.svg",
+        "promptSpeech": "小腸の内側の ① が ② なるので、養分や水をよく ③ できるようになる。 ①から順[じゅん]にえらぼう。"
+      },
+      "explanation": "小腸[しょうちょう]の内側[うちがわ]には細[こま]かい突起[とっき]がたくさんあり、表面[ひょうめん]の面積[めんせき]が大[おお]きくなっている。そのため、養分[ようぶん]や水[みず]を効率[こうりつ]よく吸収[きゅうしゅう]できる。"
+    }
+  }
+]

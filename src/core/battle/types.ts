@@ -7,9 +7,10 @@
  *  - EnemyUnit       … BattleState.enemy（element・weakness・skipTurns）
  *  - Companion       … BattleState.companion（出撃中の仲間モンスター＝オトモ）
  *  - SkillDefinition … content の Skill（subject・costGauge・power・targetType・effect = effectType・flavor = description）
- *  - ActionResult    … 問題の成績。ロジックは score だけを使う（docs/01 §3.3）
+ *  - ActionResult    … 問題の成績。正解時の攻撃倍率には回答時間と制限時間も使う
  */
 import type { Element, Skill, Stats, Subject } from '../content/schemas';
+import type { BattleRuleset } from './ruleset';
 
 /** ぼうぎょ などの 上げ下げ（倍率と のこりターン数） */
 export interface Buff {
@@ -31,7 +32,9 @@ export interface Combatant {
   stats: Stats; // 装備込みの実効値
   hp: number;
   mp: number;
+  skillMp?: Record<string, number>;
   skills: string[];
+  skillLoadoutActive?: boolean;
   buffs: { def?: Buff; atk?: Buff };
   isBoss: boolean;
   phaseIndex: number; // bossPhases の何番目まで適用済みか（-1 = 初期）
@@ -62,9 +65,8 @@ export type SubjectGauges = Record<Subject, number>;
 /** プレイヤー（主人公）の バトル中の 状態。hp・stats は ally.hero */
 export interface PlayerState {
   subjectGauges: SubjectGauges;
-  /** この技しか使えない「しばり」。turns は、このあと使う残り回数 */
-  skillLock: { skillId: string; turns: number } | null;
   /** いまの 連続成功数（Streak） */
+  skillLock?: { skillId: string; turns: number };
   comboCount: number;
   /** この バトルで いちばん 長かった 連続成功数（けいけんち・おかねの ボーナス） */
   maxCombo: number;
@@ -87,6 +89,8 @@ export type TargetType = NonNullable<Skill['targetType']>;
 export interface ActionResult {
   score: number;
   timeMs: number;
+  /** 実際に出題した制限時間。0 は無制限、省略は旧セーブなど。 */
+  timeLimitMs?: number;
   attempts: number;
 }
 
@@ -114,24 +118,34 @@ export interface BattleState {
   seed: string;
   outcome: 'ongoing' | 'victory' | 'defeat' | 'fled' | 'recruited';
   isBossBattle: boolean;
-  /** 開発者モードのとき true：ボス戦でも にげられる（ふだんの ボス戦は にげられない） */
-  canFleeBoss?: boolean;
+  guaranteedMusubi?: boolean;
+  scriptedSupportId?: string;
+  /** 行動制約・報酬・問題・パーティ供給の唯一の戦闘ルール。 */
+  ruleset: BattleRuleset;
   log: BattleEvent[];
 }
 
 export type ScoreBandName = 'perfect' | 'good' | 'weak' | 'miss';
 
-export type BattleEvent =
-  /** ターンの はじまり（主人公が 動く 前） */
-  | { t: 'turnStart'; turn: number }
+/** 1 回の成立行動を、event の並び順に依存せず束ねる決定論的 ID。 */
+export type BattleActionId = `turn:${number}:action:${number}`;
+
+export interface BattleActionRef {
+  actionId: BattleActionId;
+}
+
+type BattleActionEvent =
   /** auto = オトモの 自動こうげき */
   | {
       t: 'act';
       side: Side;
       actorId: string;
+      targetIds: readonly string[];
       command: 'attack' | 'skill' | 'scan' | 'defend';
       skillId?: string;
       auto?: boolean;
+      /** counter など、別行動から派生する action の発火元。 */
+      causedByActionId?: BattleActionId;
     }
   | {
       t: 'damage';
@@ -146,6 +160,7 @@ export type BattleEvent =
       scoreBand: ScoreBandName | null;
       comboMult: number;
     }
+  | { t: 'miss'; side: Side; targetId: string }
   | { t: 'heal'; side: Side; targetId: string; amount: number }
   | { t: 'buff'; side: Side; targetId: string; stat: 'def' | 'atk'; mult: number; turns: number }
   /** 敵の うごきを とめた（turns ターン 休む） */
@@ -167,18 +182,15 @@ export type BattleEvent =
       unlocked: string[];
     }
   | { t: 'gaugeUse'; subject: Subject; amount: number; value: number }
-  /** 主人公が同じ技だけを使う状態になった／残り回数が変わった。0で解除 */
   | { t: 'skillLock'; skillId: string; remain: number }
-  /** 教科ゲージが たりなくて 打てない（ターンは すすまない） */
-  | { t: 'gaugeShort'; subject: Subject; need: number; have: number }
   | { t: 'itemUsed'; itemId: string; targetId: string; side?: Side }
   | { t: 'recruitGift'; itemId: string; targetId: string }
   /** auto = オトモが たおれて、次の 仲間が 自動で 前に 出た */
-  | { t: 'swap'; from: string; to: string; auto?: boolean }
-  | { t: 'recruitAttempt'; targetId: string; success: boolean; chance: number }
+  | { t: 'swap'; from: string; to: string; toHp: number; auto?: boolean }
+  | { t: 'recruitAttempt'; targetId: string; success: boolean; chance: number; shakes?: number }
   | { t: 'fleeAttempt'; success: boolean; chance: number }
   | { t: 'ko'; side: Side; targetId: string }
-  | { t: 'bossPhase'; phaseIndex: number; line?: string }
+  | { t: 'bossPhase'; phaseIndex: number; element: Element; line?: string }
   /** xp・gold は コンボ ボーナス（bonus 倍）込み */
   | {
       t: 'victory';
@@ -192,3 +204,15 @@ export type BattleEvent =
   | { t: 'defeat' }
   | { t: 'fled' }
   | { t: 'recruited'; monsterId: string };
+
+export type BattleEvent =
+  /** ターンの はじまり（主人公が 動く 前） */
+  | { t: 'turnStart'; turn: number }
+  | { t: 'bossTargetWarning' }
+  /** 教科ゲージが たりなくて 打てない（ターンは すすまない） */
+  | { t: 'gaugeShort'; subject: Subject; need: number; have: number }
+  /** にげられないボスへの試行は成立行動ではないので actionId を持たない。 */
+  | { t: 'fleeAttempt'; success: false; chance: 0 }
+  /** 仲間にできない戦闘での試行も成立行動ではないので actionId を持たない。 */
+  | { t: 'recruitAttempt'; targetId: string; success: false; chance: 0 }
+  | (BattleActionEvent & BattleActionRef);

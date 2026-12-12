@@ -2,21 +2,33 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { RendererContext } from '../../contracts';
 import { t } from '../../../ui/i18n';
 import { RubyLabel } from '../../../ui/RubyLabel';
+import { fractionSpeech } from '../../../ui/fraction';
 import { stripRuby } from '../../../ui/ruby';
 import { TimerBar } from '../shared/TimerBar';
+import { QuestionHeaderPortal } from '../shared/QuestionHeaderPortal';
 import { Feedback } from '../shared/Feedback';
+import { ReviewFeedback } from '../shared/ReviewFeedback';
 import type { ChoicePayload } from './schema';
+import { canSpeakPrompt } from '../shared/questionSpeech';
 
 export interface ChoiceViewProps {
   ctx: RendererContext;
   payload: ChoicePayload;
   /** 選択肢の並び順（レンダラー側で決定論的にシャッフル済み） */
   order: string[];
-  onDone: (r: { score: number; attempts: number; timedOut: boolean; chosen: string | null }) => void;
+  onDone: (r: {
+    score: number;
+    attempts: number;
+    timedOut: boolean;
+    chosen: string | null;
+    answeredAt?: number;
+  }) => void;
 }
 
 export function getChoicePromptSpeech(payload: ChoicePayload): string {
-  return payload.promptSpeech ?? stripRuby(payload.prompt, 'kana');
+  // 画像説明は答えの個数・特徴を含みうる。録音を使う聞き取り問題の代替音声は維持する。
+  const speech = !payload.promptImage || payload.promptAudio ? payload.promptSpeech : undefined;
+  return speech ?? fractionSpeech(stripRuby(payload.prompt, 'kana'));
 }
 
 export function ChoiceView({ ctx, payload, order, onDone }: ChoiceViewProps) {
@@ -24,6 +36,15 @@ export function ChoiceView({ ctx, payload, order, onDone }: ChoiceViewProps) {
   const [phase, setPhase] = useState<'answering' | 'feedback'>('answering');
   const doneRef = useRef(false);
   const completionTimer = useRef<number | null>(null);
+  const completed = useRef(false);
+  const answer = useRef<{
+    score: number;
+    attempts: number;
+    timedOut: boolean;
+    chosen: string | null;
+    answeredAt?: number;
+  } | null>(null);
+  const review = ctx.question.subject === 'sansu';
   const choices = useMemo(
     () => order.map((id) => payload.choices.find((c) => c.id === id)!),
     [order, payload.choices],
@@ -35,22 +56,31 @@ export function ChoiceView({ ctx, payload, order, onDone }: ChoiceViewProps) {
     setChosen(id);
     setPhase('feedback');
     const score = id === payload.answer ? 1 : 0;
-    // 演出を見せてから閉じる（「おしい！」を読む時間）
-    completionTimer.current = window.setTimeout(() => {
-      completionTimer.current = null;
-      onDone({ score, attempts: 1, timedOut, chosen: id });
-    }, 900);
+    answer.current = {
+      score,
+      attempts: 1,
+      timedOut,
+      chosen: id,
+      answeredAt: performance.now(),
+    };
+    if (!review)
+      completionTimer.current = window.setTimeout(() => {
+        completionTimer.current = null;
+        completed.current = true;
+        onDone(answer.current!);
+      }, 900);
   };
 
   const cancel = () => {
+    if (completed.current) return;
     if (completionTimer.current !== null) window.clearTimeout(completionTimer.current);
-    else if (doneRef.current) return;
+    completed.current = true;
     doneRef.current = true;
     completionTimer.current = null;
     onDone({ score: 0, attempts: 1, timedOut: true, chosen: null });
   };
 
-  // キーボード 1〜4
+  // 表示順の数字キーで選択
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (phase !== 'answering') return;
@@ -71,30 +101,55 @@ export function ChoiceView({ ctx, payload, order, onDone }: ChoiceViewProps) {
   const correct = chosen === payload.answer;
   // アルファベット 1〜2 もじ だけの 選択肢は、形が 見やすいよう 大きく
   const big = choices.every((c) => !c.image && /^[A-Za-z]{1,2}$/.test(c.text ?? ''));
+  const prose = choices.some((c) => stripRuby(c.text ?? '').length >= 24);
+
+  if (review && phase === 'feedback')
+    return (
+      <ReviewFeedback
+        kind={correct ? 'correct' : chosen === null ? 'timeout' : 'wrong'}
+        explanation={ctx.question.explanation}
+        grade={ctx.grade}
+        onNext={() => {
+          if (completed.current) return;
+          completed.current = true;
+          onDone(answer.current!);
+        }}
+      />
+    );
 
   return (
-    <div class="nq-q nq-q-choice">
+    <div class="nq-q nq-q-choice nq-q-split">
       <TimerBar ms={ctx.timeLimitMs} running={phase === 'answering'} onTimeout={() => finish(null, true)} />
       <div id="nq-question-prompt" class="nq-q-prompt">
         {payload.promptImage && (
-          <img class="nq-q-prompt-img" src={ctx.assets.image(payload.promptImage)} alt="" />
+          <img
+            class="nq-q-prompt-img"
+            src={ctx.assets.image(payload.promptImage)}
+            alt={payload.promptSpeech ?? ''}
+          />
         )}
         <RubyLabel text={payload.prompt} grade={ctx.grade} as="p" />
-        <button
-          type="button"
-          class="nq-btn nq-btn-speak"
-          aria-label={t('question.speak')}
-          onClick={() => {
-            const speech = getChoicePromptSpeech(payload);
-            if (payload.promptAudio)
-              new Audio(ctx.assets.audio(payload.promptAudio)).play().catch(() => ctx.speak(speech));
-            else ctx.speak(speech);
-          }}
-        >
-          🔊
-        </button>
+        {canSpeakPrompt(ctx.question) && (
+          <QuestionHeaderPortal slot="speech">
+            <button
+              type="button"
+              class="nq-btn nq-btn-speak"
+              aria-label={t('question.speak')}
+              onClick={() => {
+                const speech = getChoicePromptSpeech(payload);
+                if (payload.promptAudio)
+                  new Audio(ctx.assets.audio(payload.promptAudio)).play().catch(() => ctx.speak(speech));
+                else ctx.speak(speech);
+              }}
+            >
+              🔊
+            </button>
+          </QuestionHeaderPortal>
+        )}
       </div>
-      <div class={`nq-q-choices nq-q-choices-${choices.length}${big ? ' nq-q-choices-big' : ''}`}>
+      <div
+        class={`nq-q-choices nq-q-choices-${choices.length}${choices.length > 4 ? ' nq-q-choices-many' : ''}${big ? ' nq-q-choices-big' : ''}${prose ? ' nq-q-choices-prose' : ''}`}
+      >
         {choices.map((c, i) => {
           const state =
             phase === 'feedback'
@@ -116,8 +171,10 @@ export function ChoiceView({ ctx, payload, order, onDone }: ChoiceViewProps) {
               onClick={() => finish(c.id, false)}
             >
               <span class="nq-choice-key">{i + 1}</span>
-              {c.image && <img src={ctx.assets.image(c.image)} alt="" />}
-              {c.text && <RubyLabel text={c.text} grade={ctx.grade} />}
+              <span class="nq-choice-content">
+                {c.image && <img src={ctx.assets.image(c.image)} alt="" />}
+                {c.text && <RubyLabel text={c.text} grade={ctx.grade} />}
+              </span>
             </button>
           );
         })}

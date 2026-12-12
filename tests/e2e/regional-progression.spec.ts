@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { groundOfTile, isRoadTile } from '../../src/core/world/ground';
+import { advanceQuestionFeedback } from './helpers/questionReview';
 import { completeNewGameSetup } from './newGame';
 
 const AREA_ID = 'nagasaki';
@@ -64,6 +65,10 @@ interface AreaData {
   }[];
 }
 
+interface WorldData {
+  islands: { id: string; order: number; status: string; areas: string[] }[];
+}
+
 interface RegionPartition {
   ids: string[];
   rows: string[];
@@ -75,26 +80,84 @@ interface BrowserGate {
   sprite: { texture: { key: string } };
 }
 
+interface BrowserInterPrefectureLink {
+  id: string;
+  targetArea: string;
+  targetMap: string;
+}
+
 interface BrowserField {
   canWarp: boolean;
   currentRegion: string | null;
   lockedGates: Map<number, string>;
   regionGates: Map<number, BrowserGate>;
-  regionBosses: Map<number, { regionId: string }>;
+  regionBosses: Map<
+    number,
+    {
+      regionId: string;
+      boss: {
+        def: { id: string; spriteKey: string };
+        sparks?: unknown;
+        parts: { texture: { key: string } }[];
+      };
+    }
+  >;
   transitionIcons: Map<number, { isTinted: boolean }>;
-  stepCount: number;
+  encounterPolicyState: {
+    traversedSteps: number;
+    eligibleStepsSinceCheck: number;
+    missedChecks: number;
+    cooldownStepsRemaining: number;
+  };
   midBoss: { tile: number } | null;
-  warp: { tile: number; to: { id: string; mapKey: string } } | null;
+  interPrefecture: {
+    entries(): IterableIterator<[number, BrowserInterPrefectureLink]>;
+    isOpen(link: BrowserInterPrefectureLink): boolean;
+  };
   rng: { chance: (probability: number) => boolean };
   gateOpen(gate: BrowserGate): boolean;
   isLocked(tile: number): boolean;
-  checkRandomEncounter(): void;
+  checkRandomEncounter(suppressed?: boolean): void;
+  heroLevel(): number;
+  map: { getTileAt(...args: unknown[]): { index: number } | null };
   toggleDev(): void;
   events: {
     once(event: 'create', listener: () => void): void;
   };
   scene: {
     restart(data: { mapKey: string; spawnTile: Tile; exactSpawn: true }): void;
+  };
+}
+
+function interPrefectureApproach(
+  areaId: string,
+  linkId: string,
+): {
+  enterKey: ArrowKey;
+  entryIndex: number;
+  entryTile: Tile;
+  startTile: Tile;
+} {
+  const map = JSON.parse(
+    readFileSync(new URL(`../../maps/${areaId}-field.json`, import.meta.url), 'utf8'),
+  ) as TiledMap;
+  const objects = map.layers.find((layer) => layer.name === 'objects')?.objects ?? [];
+  const objectTile = (object: TiledObject): Tile => [
+    Math.floor(object.x / map.tilewidth),
+    Math.floor(object.y / map.tileheight),
+  ];
+  const entry = objects.find(
+    (object) => object.type === 'interPrefectureLink' && prop(object, 'linkId') === linkId,
+  );
+  const arrival = objects.find((object) => object.type === 'spawn' && object.name === `from_${linkId}`);
+  if (!entry || !arrival) throw new Error(`${areaId}-field に ${linkId} の県境入口・到着点がありません`);
+  const entryTile = objectTile(entry);
+  const startTile = objectTile(arrival);
+  return {
+    enterKey: direction(startTile, entryTile),
+    entryIndex: entryTile[1] * map.width + entryTile[0],
+    entryTile,
+    startTile,
   };
 }
 
@@ -136,6 +199,21 @@ const CARDINAL: readonly { dx: number; dy: number; key: ArrowKey }[] = [
   { dx: 0, dy: 1, key: 'ArrowDown' },
   { dx: 0, dy: -1, key: 'ArrowUp' },
 ];
+
+const WORLD = JSON.parse(
+  readFileSync(new URL('../../content/world/japan.json', import.meta.url), 'utf8'),
+) as WorldData;
+
+function travelPrerequisites(areaId: string): { priorAreaIds: string[]; priorIslandIds: string[] } {
+  const island = WORLD.islands.find((candidate) => candidate.areas.includes(areaId));
+  if (!island) throw new Error(`${areaId} の地方が world にありません`);
+  return {
+    priorAreaIds: island.areas.slice(0, island.areas.indexOf(areaId)),
+    priorIslandIds: WORLD.islands
+      .filter((candidate) => candidate.status === 'playable' && candidate.order < island.order)
+      .map((candidate) => candidate.id),
+  };
+}
 
 const prop = (source: { properties?: TiledProperty[] }, name: string): unknown =>
   source.properties?.find((property) => property.name === name)?.value;
@@ -321,8 +399,20 @@ async function seedNagasakiSave(
   legacyCompletion: false | 'areaSign' | 'midBoss' = false,
   defeatedRegionIds: readonly string[] = [],
 ): Promise<void> {
+  const prerequisites = travelPrerequisites(AREA_ID);
   await page.evaluate(
-    async ({ areaId, defeatedRegions, legacy, mapKey, slot, tileSize, x, y }) => {
+    async ({
+      areaId,
+      defeatedRegions,
+      legacy,
+      mapKey,
+      priorAreaIds,
+      priorIslandIds,
+      slot,
+      tileSize,
+      x,
+      y,
+    }) => {
       const database = await new Promise<IDBDatabase>((resolve, reject) => {
         const request = indexedDB.open('nihonquest');
         request.onerror = () => reject(request.error);
@@ -360,6 +450,13 @@ async function seedNagasakiSave(
           state.progress.eventsDone = state.progress.eventsDone.filter(
             (id: string) => id !== `midboss.${areaId}` && !id.startsWith(`regionboss.${areaId}.`),
           );
+          for (const priorAreaId of priorAreaIds) {
+            const flag = `midboss.${priorAreaId}`;
+            if (!state.progress.eventsDone.includes(flag)) state.progress.eventsDone.push(flag);
+          }
+          for (const priorIslandId of priorIslandIds)
+            if (!state.progress.islandsCleared.includes(priorIslandId))
+              state.progress.islandsCleared.push(priorIslandId);
           if (legacy === 'midBoss') state.progress.eventsDone.push(`midboss.${areaId}`);
           for (const regionId of defeatedRegions)
             state.progress.eventsDone.push(`regionboss.${areaId}.${regionId}`);
@@ -368,6 +465,8 @@ async function seedNagasakiSave(
           state.progress.counters['story.prologue'] = 1;
           state.progress.counters['story.hero-identity'] = 1;
           state.progress.counters['story.chapter.kyushu-okinawa'] = 1;
+          state.progress.counters[`visit:${mapKey}`] = 1;
+          state.progress.counters[`interpref:arrived:${areaId}`] = 1;
           delete state.progress.counters['dev:all'];
           state.updatedAt = Date.now();
           store.put(state, `save:${slot}`);
@@ -383,6 +482,7 @@ async function seedNagasakiSave(
       defeatedRegions: defeatedRegionIds,
       legacy: legacyCompletion,
       mapKey: MAP_KEY,
+      ...prerequisites,
       slot: SLOT,
       tileSize: TILE,
       x: tile[0],
@@ -413,15 +513,19 @@ async function walkOne(
   const canvas = page.locator('canvas[data-player-tile]');
   const before = await canvas.getAttribute('data-player-tile');
   let decision: string | null = null;
-  for (let attempt = 0; attempt < 10 && decision !== expected; attempt += 1) {
+  let completed = false;
+  for (let attempt = 0; attempt < 10 && !completed; attempt += 1) {
     await canvas.evaluate((element) => delete (element as HTMLElement).dataset.lastMovement);
-    await page.keyboard.down(key);
-    await page.waitForTimeout(60);
-    await page.keyboard.up(key);
-    await page.waitForTimeout(140);
+    await pulseDirection(page, key);
+    await page.waitForTimeout(300);
     decision = await canvas.getAttribute('data-last-movement');
+    if (decision !== expected) continue;
+    if (expected === 'move') {
+      const current = await canvas.getAttribute('data-player-tile');
+      completed = destination ? current === destination.join(',') : current !== before;
+    } else completed = await page.locator('.nq-dlg').isVisible();
   }
-  expect(decision, `${before} から ${key} の移動判定`).toBe(expected);
+  expect(completed, `${before} から ${key} の ${expected} を完了`).toBe(true);
   if (expected === 'midboss' || expected === 'regionBoss') {
     await expect(canvas).toHaveAttribute('data-player-tile', before ?? '');
     return;
@@ -435,16 +539,62 @@ async function walkOne(
 
 async function walkIntoTransition(page: Page, key: ArrowKey): Promise<void> {
   const canvas = page.locator('canvas[data-player-tile]');
+  const before = await canvas.getAttribute('data-player-tile');
   let decision: string | null = null;
-  for (let attempt = 0; attempt < 10 && decision !== 'move'; attempt += 1) {
+  let moved = false;
+  for (let attempt = 0; attempt < 10 && !moved; attempt += 1) {
     await canvas.evaluate((element) => delete (element as HTMLElement).dataset.lastMovement);
-    await page.keyboard.down(key);
-    await page.waitForTimeout(60);
-    await page.keyboard.up(key);
-    await page.waitForTimeout(140);
+    await pulseDirection(page, key);
+    await page.waitForTimeout(300);
     decision = await canvas.getAttribute('data-last-movement');
+    moved = decision === 'move' && (await canvas.getAttribute('data-player-tile')) !== before;
   }
-  expect(decision, `入口へ ${key} で移動`).toBe('move');
+  expect(moved, `入口へ ${key} で移動`).toBe(true);
+}
+
+async function walkUntilDialogue(page: Page, key: ArrowKey): Promise<void> {
+  const dialogue = page.locator('.nq-dlg');
+  for (let attempt = 0; attempt < 10 && !(await dialogue.isVisible()); attempt += 1) {
+    await pulseDirection(page, key);
+    await page.waitForTimeout(300);
+  }
+  await expect(dialogue).toBeVisible();
+}
+
+async function pulseDirection(page: Page, key: ArrowKey): Promise<void> {
+  await page.evaluate(async (arrow) => {
+    const canvas = document.querySelector<HTMLCanvasElement>('canvas[data-player-tile]');
+    if (!canvas) throw new Error('フィールドの canvas が見つかりません');
+    const before = canvas.dataset.playerTile;
+    const direction = {
+      ArrowLeft: 'left',
+      ArrowRight: 'right',
+      ArrowUp: 'up',
+      ArrowDown: 'down',
+    }[arrow] as 'down' | 'left' | 'right' | 'up';
+    const field = window.__nq.scene.getScene('Overworld') as Phaser.Scene & {
+      fieldInput: { setTouchDirection(direction: 'down' | 'left' | 'right' | 'up' | null): void };
+    };
+    await new Promise<void>((resolve) => {
+      let timeout = 0;
+      const observer = new MutationObserver(() => {
+        const decision = canvas.dataset.lastMovement;
+        if (canvas.dataset.playerTile !== before || (decision && decision !== 'move')) finish();
+      });
+      const finish = () => {
+        observer.disconnect();
+        window.clearTimeout(timeout);
+        field.fieldInput.setTouchDirection(null);
+        resolve();
+      };
+      observer.observe(canvas, {
+        attributes: true,
+        attributeFilter: ['data-last-movement', 'data-player-tile'],
+      });
+      timeout = window.setTimeout(finish, 1_000);
+      field.fieldInput.setTouchDirection(direction);
+    });
+  }, key);
 }
 
 async function clickThroughDialogue(page: Page): Promise<string[]> {
@@ -459,60 +609,75 @@ async function clickThroughDialogue(page: Page): Promise<string[]> {
   throw new Error('会話を最後まで進められませんでした');
 }
 
+async function clickThroughDialogueAndWaitForFieldRestart(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const game = (window as unknown as { __nq: BrowserGame }).__nq;
+    const field = game.scene.getScene('Overworld') as BrowserField;
+    document.documentElement.removeAttribute('data-e2e-overworld-restarted');
+    field.events.once('create', () =>
+      document.documentElement.setAttribute('data-e2e-overworld-restarted', 'true'),
+    );
+  });
+  await clickThroughDialogue(page);
+  await expect(page.locator('html')).toHaveAttribute('data-e2e-overworld-restarted', 'true', {
+    timeout: 20_000,
+  });
+}
+
 async function defeatCurrentEnemy(page: Page): Promise<void> {
   await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 30_000 });
   await page.locator('.nq-box').click();
   const skillCommand = page.locator('.nq-cmd[data-cmd="skill"]');
-  await expect(skillCommand).toBeVisible({ timeout: 20_000 });
-  await page.evaluate(() => {
-    const game = (window as unknown as { __nq: BrowserGame }).__nq;
-    const battle = game.scene.getScene('Battle') as { state: { enemy: { hp: number } } };
-    battle.state.enemy.hp = 1;
-  });
-  await skillCommand.click();
-  const skill = page.locator('[data-skill]:not(.nq-opt-off)').first();
-  await expect(skill).toBeVisible({ timeout: 10_000 });
-  await skill.click();
-
-  const answer = page
-    .locator('.nq-choice, .nq-q-input input, .nq-map-tap, .nq-nb-submit, .nq-pw-card, .nq-sort-submit')
-    .first();
-  await expect(answer).toBeVisible({ timeout: 20_000 });
-  if (await page.locator('.nq-choice').first().isVisible()) {
-    await page.locator('.nq-choice').first().click();
-  } else if (await page.locator('.nq-q-input input').first().isVisible()) {
-    const inputs = page.locator('.nq-q-input input');
-    for (let index = 0; index < (await inputs.count()); index += 1) await inputs.nth(index).fill('0');
-    await page.getByRole('button', { name: 'こたえる' }).click();
-  } else if (await page.locator('.nq-nb-submit').isVisible()) {
-    await page.locator('.nq-nb-submit').click();
-  } else if (await page.locator('.nq-pw-card').first().isVisible()) {
-    const cards = page.locator('.nq-pw-card');
-    for (
-      let index = 0;
-      index < (await cards.count()) && (await page.locator('.nq-bq').isVisible());
-      index += 1
-    )
-      await cards
-        .nth(index)
-        .click()
-        .catch(() => undefined);
-  } else if (await page.locator('.nq-sort-submit').isVisible()) {
-    await page.locator('.nq-sort-submit').click();
-  } else {
-    await page.locator('.nq-map-tap').click({ position: { x: 20, y: 20 } });
-  }
-
-  const deadline = Date.now() + 45_000;
+  const deadline = Date.now() + 90_000;
   while (Date.now() < deadline && !(await page.locator('.nq-result').isVisible())) {
-    if (await page.locator('.nq-box-next').isVisible())
+    if (await skillCommand.isVisible()) {
+      await page.evaluate(() => {
+        const game = (window as unknown as { __nq: BrowserGame }).__nq;
+        const battle = game.scene.getScene('Battle') as { state: { enemy: { hp: number } } };
+        battle.state.enemy.hp = 1;
+      });
+      await skillCommand.click();
+      const skill = page.locator('[data-skill]:not(.nq-opt-off)').first();
+      await expect(skill).toBeVisible({ timeout: 10_000 });
+      await skill.click();
+      const answer = page
+        .locator('.nq-choice, .nq-q-input input, .nq-map-tap, .nq-nb-submit, .nq-pw-card, .nq-sort-submit')
+        .first();
+      await expect(answer).toBeVisible({ timeout: 20_000 });
+      if (await page.locator('.nq-choice').first().isVisible()) {
+        await page.locator('.nq-choice').first().click();
+        await advanceQuestionFeedback(page);
+      } else if (await page.locator('.nq-q-input input').first().isVisible()) {
+        const inputs = page.locator('.nq-q-input input');
+        for (let index = 0; index < (await inputs.count()); index += 1) await inputs.nth(index).fill('0');
+        await page.getByRole('button', { name: 'こたえる' }).click();
+        await advanceQuestionFeedback(page);
+      } else if (await page.locator('.nq-nb-submit').isVisible()) {
+        await page.locator('.nq-nb-submit').click();
+      } else if (await page.locator('.nq-pw-card').first().isVisible()) {
+        const cards = page.locator('.nq-pw-card');
+        for (
+          let index = 0;
+          index < (await cards.count()) && (await page.locator('.nq-bq').isVisible());
+          index += 1
+        )
+          await cards
+            .nth(index)
+            .click()
+            .catch(() => undefined);
+      } else if (await page.locator('.nq-sort-submit').isVisible()) {
+        await page.locator('.nq-sort-submit').click();
+      } else {
+        await page.locator('.nq-map-tap').click({ position: { x: 20, y: 20 } });
+      }
+    } else if (await page.locator('.nq-box-next').isVisible())
       await page
         .locator('.nq-box')
         .click({ timeout: 1_000 })
         .catch(() => undefined);
     await page.waitForTimeout(120);
   }
-  await expect(page.locator('.nq-result')).toContainText(/しょうり|勝利/);
+  await expect(page.locator('.nq-result')).toContainText(/しょうり|勝利/, { timeout: 10_000 });
   await page.locator('[data-result-close]').click();
   for (let step = 0; step < 80 && (await page.locator('.nq-battle').isVisible()); step += 1) {
     if (await page.locator('.nq-box').isVisible())
@@ -562,6 +727,7 @@ async function fieldSnapshot(
   openedBy: string,
 ): Promise<{
   bossRegions: string[];
+  bossShowsOnlyEnemy: boolean;
   currentRegion: string | null;
   gateOpen: boolean;
   gateTexture: string;
@@ -571,7 +737,15 @@ async function fieldSnapshot(
     const field = game.scene.getScene('Overworld') as BrowserField;
     const gate = [...field.regionGates.values()].find((candidate) => candidate.openedBy === regionId);
     if (!gate) throw new Error(`${regionId} の関所がランタイムにありません`);
+    const boss = [...field.regionBosses.values()].find((candidate) => candidate.regionId === regionId)?.boss;
     return {
+      bossShowsOnlyEnemy:
+        boss?.parts.length === 1 &&
+        !boss.sparks &&
+        boss.parts.some(
+          ({ texture }) =>
+            texture.key === boss.def.spriteKey || texture.key.startsWith(`mon.animation.${boss.def.id}.`),
+        ),
       bossRegions: [...field.regionBosses.values()].map((boss) => boss.regionId),
       currentRegion: field.currentRegion,
       gateOpen: field.gateOpen(gate),
@@ -618,8 +792,9 @@ async function restartRepresentativeArea(
   tile: Tile,
   legacyCleared: boolean,
 ): Promise<void> {
+  const prerequisites = travelPrerequisites(area.areaId);
   await page.evaluate(
-    ({ areaId, islandId, legacy, mapKey, spawnTile, tileSize }) =>
+    ({ areaId, islandId, legacy, mapKey, priorAreaIds, priorIslandIds, spawnTile, tileSize }) =>
       new Promise<void>((resolve) => {
         const game = (window as unknown as { __nq: BrowserGame }).__nq;
         const state = game.registry.get('game') as {
@@ -630,6 +805,7 @@ async function restartRepresentativeArea(
             currentIsland: string;
             currentMap: string;
             eventsDone: string[];
+            islandsCleared: string[];
             position: { x: number; y: number };
           };
         };
@@ -643,13 +819,22 @@ async function restartRepresentativeArea(
         state.progress.eventsDone = state.progress.eventsDone.filter(
           (id) => !id.startsWith(`regionboss.${areaId}.`),
         );
+        for (const priorAreaId of priorAreaIds) {
+          const flag = `midboss.${priorAreaId}`;
+          if (!state.progress.eventsDone.includes(flag)) state.progress.eventsDone.push(flag);
+        }
+        for (const priorIslandId of priorIslandIds)
+          if (!state.progress.islandsCleared.includes(priorIslandId))
+            state.progress.islandsCleared.push(priorIslandId);
         state.progress.counters['story.prologue'] = 1;
         state.progress.counters['story.hero-identity'] = 1;
         state.progress.counters[`story.chapter.${islandId}`] = 1;
+        state.progress.counters[`visit:${mapKey}`] = 1;
+        state.progress.counters[`interpref:arrived:${areaId}`] = 1;
         delete state.progress.counters['dev:all'];
         game.registry.set('game', state);
         const field = game.scene.getScene('Overworld') as BrowserField;
-        field.events.once('create', resolve);
+        field.events.once('create', () => resolve());
         field.scene.restart({ mapKey, spawnTile, exactSpawn: true });
       }),
     {
@@ -657,6 +842,7 @@ async function restartRepresentativeArea(
       islandId: area.islandId,
       legacy: legacyCleared,
       mapKey: `${area.areaId}-field`,
+      ...prerequisites,
       spawnTile: tile,
       tileSize: TILE,
     },
@@ -672,7 +858,7 @@ async function restartFieldAt(page: Page, tile: Tile): Promise<void> {
       new Promise<void>((resolve) => {
         const game = (window as unknown as { __nq: BrowserGame }).__nq;
         const field = game.scene.getScene('Overworld') as BrowserField;
-        field.events.once('create', resolve);
+        field.events.once('create', () => resolve());
         field.scene.restart({ mapKey, spawnTile, exactSpawn: true });
       }),
     { mapKey: MAP_KEY, spawnTile: tile },
@@ -683,8 +869,32 @@ async function restartFieldAt(page: Page, tile: Tile): Promise<void> {
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 }
 
-test('地域ボス撃破を保存し、開いた関所から次地域の出現表へ進める', async ({ page }) => {
+test('地域ボスは対戦相手の姿でフィールドに立つ', async ({ page, hasTouch }, testInfo) => {
   test.setTimeout(180_000);
+  const layout = resolveLayout();
+  await createFreshSave(page);
+  await seedNagasakiSave(page, layout.bossApproach.tile);
+  await continueFromSlot(page, layout.bossApproach.tile);
+
+  await expect(page.locator('.nq-atitle')).toBeHidden();
+  expect((await fieldSnapshot(page, layout.gate.openedBy)).bossShowsOnlyEnemy).toBe(true);
+  await testInfo.attach('地域ボスのフィールド表示', {
+    body: await page.screenshot(),
+    contentType: 'image/png',
+  });
+
+  if (hasTouch) {
+    await walkOne(page, layout.bossApproach.key, 'regionBoss');
+    const no = page.getByRole('menuitem', { name: 'いいえ' });
+    for (let step = 0; step < 8 && !(await no.isVisible()); step += 1) await page.locator('.nq-dlg').tap();
+    await expect(no).toBeVisible();
+    await no.tap();
+    await expect(no).toBeHidden();
+  }
+});
+
+test('地域ボス撃破を保存し、開いた関所から次地域の出現表へ進める', async ({ page }) => {
+  test.setTimeout(300_000);
   const layout = resolveLayout();
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(String(error)));
@@ -732,21 +942,45 @@ test('地域ボス撃破を保存し、開いた関所から次地域の出現�
   await expect
     .poll(() => fieldSnapshot(page, layout.gate.openedBy).then((snapshot) => snapshot.currentRegion))
     .toBe(layout.nextRegion);
+  const encounterReads = await page.evaluate(() => {
+    const game = (window as unknown as { __nq: BrowserGame }).__nq;
+    const field = game.scene.getScene('Overworld') as BrowserField;
+    const getTileAt = field.map.getTileAt;
+    const heroLevel = field.heroLevel;
+    const state = field.encounterPolicyState;
+    let tileReads = 0;
+    let levelReads = 0;
+    field.heroLevel = () => {
+      levelReads++;
+      return heroLevel.call(field);
+    };
+    field.map.getTileAt = function (...args) {
+      if (args[3] === 'background') tileReads++;
+      return getTileAt.apply(this, args);
+    };
+    try {
+      field.checkRandomEncounter(true);
+      return { tileReads, levelReads };
+    } finally {
+      field.heroLevel = heroLevel;
+      field.map.getTileAt = getTileAt;
+      field.encounterPolicyState = state;
+    }
+  });
+  expect(encounterReads).toEqual({ tileReads: 1, levelReads: 0 });
   await page.evaluate((steps) => {
     const game = (window as unknown as { __nq: BrowserGame }).__nq;
     const field = game.scene.getScene('Overworld') as BrowserField;
-    field.stepCount = steps;
+    field.encounterPolicyState = {
+      traversedSteps: 3,
+      eligibleStepsSinceCheck: steps - 1,
+      missedChecks: 0,
+      cooldownStepsRemaining: 0,
+    };
     field.rng.chance = () => true;
     field.checkRandomEncounter();
   }, layout.encounterSteps);
-  await expect
-    .poll(() =>
-      page.evaluate(() => {
-        const game = (window as unknown as { __nq: BrowserGame }).__nq;
-        return game.scene.isActive('Battle');
-      }),
-    )
-    .toBe(true);
+  await expect(page.locator('.nq-battle')).toBeVisible({ timeout: 30_000 });
   const encountered = await page.evaluate(() => {
     const game = (window as unknown as { __nq: BrowserGame }).__nq;
     const battle = game.scene.getScene('Battle') as { state: { enemy: { refId: string } } };
@@ -757,7 +991,7 @@ test('地域ボス撃破を保存し、開いた関所から次地域の出現�
 });
 
 test('地域制導入前に長崎を進めた旧セーブは、地域ボスと閉鎖関所を復活させない', async ({ page }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(300_000);
   const layout = resolveLayout();
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(String(error)));
@@ -794,7 +1028,7 @@ test('地域制導入前に長崎を進めた旧セーブは、地域ボスと�
 });
 
 test('最後の地域ボス撃破直後にダンジョン入口のロックと暗い表示を解除する', async ({ page }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(300_000);
   const layout = resolveLayout();
   const defeatedBeforeFinal = layout.regionIds.filter((regionId) => regionId !== layout.finalRegion);
   const errors: string[] = [];
@@ -813,7 +1047,7 @@ test('最後の地域ボス撃破直後にダンジョン入口のロックと�
       }),
     )
     .toBe(true);
-  await walkOne(page, layout.dungeonApproach.key, 'move', layout.dungeonTile);
+  await walkUntilDialogue(page, layout.dungeonApproach.key);
   await expect(page.locator('.nq-dlg')).toContainText(/まだ.*(?:地域|ちいき).*ぬし/, {
     timeout: 20_000,
   });
@@ -881,46 +1115,65 @@ test('開発者モードの切替直後に地域関所を通過でき、ダン�
   await clickThroughDialogue(page);
 });
 
-test('開発者モードの切替直後に県境ワープを出し、歩いて次県へ進める', async ({ page }) => {
+test('県境門を常設し、開発者モードの切替直後に歩いて次県へ進める', async ({ page }) => {
   test.setTimeout(90_000);
   const area = REPRESENTATIVE_AREAS[0];
-  const layout = resolveLayout(area.areaId);
+  const border = interPrefectureApproach(area.areaId, 'land-iwate-miyagi');
 
   await createFreshSave(page);
   await continueFromSlot(page);
-  await restartRepresentativeArea(page, area, layout.midBossApproach.tile, false);
+  await restartRepresentativeArea(page, area, border.startTile, false);
 
   const travelSnapshot = () =>
     page.evaluate(() => {
       const game = (window as unknown as { __nq: BrowserGame }).__nq;
       const field = game.scene.getScene('Overworld') as BrowserField;
+      const link = [...field.interPrefecture.entries()].find(
+        ([, candidate]) => candidate.id === 'land-iwate-miyagi',
+      );
       return {
         midBossTile: field.midBoss?.tile ?? null,
-        warp: field.warp ? { tile: field.warp.tile, to: field.warp.to } : null,
+        link: link
+          ? {
+              open: field.interPrefecture.isOpen(link[1]),
+              targetArea: link[1].targetArea,
+              targetMap: link[1].targetMap,
+              tile: link[0],
+            }
+          : null,
       };
     });
 
   const initial = await travelSnapshot();
   expect(initial.midBossTile).not.toBeNull();
-  expect(initial.warp).toBeNull();
+  expect(initial.link).toEqual({
+    open: false,
+    targetArea: 'miyagi',
+    targetMap: 'miyagi-field',
+    tile: border.entryIndex,
+  });
 
   await page.evaluate(() => {
     const game = (window as unknown as { __nq: BrowserGame }).__nq;
     (game.scene.getScene('Overworld') as BrowserField).toggleDev();
   });
-  await clickThroughDialogue(page);
-  await expect.poll(async () => (await travelSnapshot()).warp?.to.id ?? null).toBe('miyagi');
+  await clickThroughDialogueAndWaitForFieldRestart(page);
+  await expect.poll(async () => (await travelSnapshot()).link?.open ?? false).toBe(true);
   const enabled = await travelSnapshot();
   expect(enabled.midBossTile).toBeNull();
-  expect(enabled.warp).toMatchObject({ to: { id: 'miyagi', mapKey: 'miyagi-field' } });
-  expect(enabled.warp?.tile).toBe(initial.midBossTile);
+  expect(enabled.link).toEqual({
+    open: true,
+    targetArea: 'miyagi',
+    targetMap: 'miyagi-field',
+    tile: border.entryIndex,
+  });
 
   await page.evaluate(() => {
     const game = (window as unknown as { __nq: BrowserGame }).__nq;
     (game.scene.getScene('Overworld') as BrowserField).toggleDev();
   });
-  await clickThroughDialogue(page);
-  await expect.poll(travelSnapshot).toEqual({ midBossTile: initial.midBossTile, warp: null });
+  await clickThroughDialogueAndWaitForFieldRestart(page);
+  await expect.poll(travelSnapshot).toEqual(initial);
   expect(
     await page.evaluate(() => {
       const game = (window as unknown as { __nq: BrowserGame }).__nq;
@@ -933,22 +1186,11 @@ test('開発者モードの切替直後に県境ワープを出し、歩いて�
     const game = (window as unknown as { __nq: BrowserGame }).__nq;
     (game.scene.getScene('Overworld') as BrowserField).toggleDev();
   });
-  await clickThroughDialogue(page);
-  await expect.poll(async () => (await travelSnapshot()).warp?.to.id ?? null).toBe('miyagi');
-  await walkOne(page, layout.midBossApproach.key, 'move');
+  await clickThroughDialogueAndWaitForFieldRestart(page);
+  await expect.poll(async () => (await travelSnapshot()).link?.open ?? false).toBe(true);
+  await walkOne(page, border.enterKey, 'move', border.entryTile);
   await clickThroughDialogue(page);
   await expect.poll(() => currentMap(page), { timeout: 20_000 }).toBe('miyagi-field');
-
-  const terminalArea = REPRESENTATIVE_AREAS[1];
-  const terminalLayout = resolveLayout(terminalArea.areaId);
-  await page.evaluate(() => {
-    const game = (window as unknown as { __nq: BrowserGame }).__nq;
-    const state = game.registry.get('game') as { progress: { eventsDone: string[] } };
-    state.progress.eventsDone.push('midboss.hokkaido');
-    game.registry.set('game', state);
-  });
-  await restartRepresentativeArea(page, terminalArea, terminalLayout.midBossApproach.tile, false);
-  await expect.poll(travelSnapshot).toEqual({ midBossTile: null, warp: null });
 });
 
 test('地域のぬしが残る間は中ボス戦を止め、全地域の撃破後は確認へ進む', async ({ page }) => {

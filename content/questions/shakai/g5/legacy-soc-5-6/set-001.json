@@ -1,0 +1,716 @@
+[
+  {
+    "id": "legacy.shakai.g5.soc-5-6.0bd9593a067b",
+    "type": "choice",
+    "subject": "shakai",
+    "grade": 5,
+    "unit": "shakai.g5.legacy-soc-5-6",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:soc_5_6",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "愛知県豊田市・岡崎市、三重県鈴鹿すずか市などでは、機械工業が発達している。次の中から、ここでの製造が特にさかんな工業製品をえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "家電製品"
+        },
+        {
+          "id": "c2",
+          "text": "コンピューター"
+        },
+        {
+          "id": "c3",
+          "text": "飛行機"
+        },
+        {
+          "id": "c4",
+          "text": "自動車"
+        }
+      ],
+      "answer": "c4",
+      "shuffle": true
+    },
+    "explanation": "愛知県豊田市・岡崎市、三重県鈴鹿市などでは、自動車の生産[せいさん]がさかんである。 愛知県[あいちけん]の豊田市の市の名前[なまえ]は、自動車メーカーのトヨタに由来[ゆらい]する。"
+  },
+  {
+    "id": "legacy.shakai.g5.soc-5-6.11beec90347f",
+    "type": "choice",
+    "subject": "shakai",
+    "grade": 5,
+    "unit": "shakai.g5.legacy-soc-5-6",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:soc_5_6",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "日本の主な石炭輸入相手国の組み合わせとして、正しいものをえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "オーストラリア、インドネシア"
+        },
+        {
+          "id": "c2",
+          "text": "オーストラリア、ブラジル"
+        },
+        {
+          "id": "c3",
+          "text": "アメリカ、カタール"
+        },
+        {
+          "id": "c4",
+          "text": "アメリカ、インドネシア"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "日本は、主にオーストラリア、インドネシア、ロシアなどの国から石炭[せきたん]を輸入[ゆにゅう]している。"
+  },
+  {
+    "id": "legacy.shakai.g5.soc-5-6.17b73cab75bb",
+    "type": "choice",
+    "subject": "shakai",
+    "grade": 5,
+    "unit": "shakai.g5.legacy-soc-5-6",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:soc_5_6",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "日本の主な石油（原油）輸入相手国の組み合わせとして、正しいものをえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "サウジアラビア、アラブ首長国連邦"
+        },
+        {
+          "id": "c2",
+          "text": "オーストラリア、ブラジル"
+        },
+        {
+          "id": "c3",
+          "text": "オーストラリア、インドネシア"
+        },
+        {
+          "id": "c4",
+          "text": "アメリカ、カタール"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "日本は、主に中東とよばれる西アジアの国々、サウジアラビア、アラブ首長国連邦れんぽう、カタール、クウェートなどから、石油（原油）を輸入[ゆにゅう]している。"
+  },
+  {
+    "id": "legacy.shakai.g5.soc-5-6.1a789bd01c05",
+    "type": "choice",
+    "subject": "shakai",
+    "grade": 5,
+    "unit": "shakai.g5.legacy-soc-5-6",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:soc_5_6",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "次の中から、工業製品にふくまれないものをえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "カップめん"
+        },
+        {
+          "id": "c2",
+          "text": "パソコン"
+        },
+        {
+          "id": "c3",
+          "text": "毛糸"
+        },
+        {
+          "id": "c4",
+          "text": "牛肉[ぎゅうにく]"
+        }
+      ],
+      "answer": "c4",
+      "shuffle": true
+    },
+    "explanation": "カップめんは食料品工業、パソコンは機械工業、毛糸はせんい工業になる。牛肉[ぎゅうにく]は、加工されていないので、農業（ちく産業[さんぎょう]）になる。"
+  },
+  {
+    "id": "legacy.shakai.g5.soc-5-6.2618028b60ea",
+    "type": "text-input",
+    "subject": "shakai",
+    "grade": 5,
+    "unit": "shakai.g5.legacy-soc-5-6",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:soc_5_6",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "工業について、かっこに当てはまる言葉をえらぼう。",
+      "answers": [
+        "軽工業",
+        "重工業",
+        "重化学工業"
+      ],
+      "template": "せんい工業、製せい紙・印刷工業など、重さの軽いものをつくる工業を {{INPUT}} という。金属ぞくや機械など、重さの重いものをつくる工業を {{INPUT}} といい、これと化学工業をあわせて {{INPUT}} という。"
+    },
+    "explanation": "せんい工業、製紙・印刷工業など、重さの軽いものをつくる工業を（軽工業）という。金属や機械など、重さの重いものをつくる工業を（重工業）といい、これと化学工業をあわせて（重化学工業）という。"
+  },
+  {
+    "id": "legacy.shakai.g5.soc-5-6.273c4138ab81",
+    "type": "choice",
+    "subject": "shakai",
+    "grade": 5,
+    "unit": "shakai.g5.legacy-soc-5-6",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:soc_5_6",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "ものに道具や機械を使って手を加え、形や性質せいしつを変えたり、組み立てたりして、人の役にたつものをつくる産業[さんぎょう]のことを、何というでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "農業"
+        },
+        {
+          "id": "c2",
+          "text": "水産業"
+        },
+        {
+          "id": "c3",
+          "text": "林業"
+        },
+        {
+          "id": "c4",
+          "text": "工業"
+        }
+      ],
+      "answer": "c4",
+      "shuffle": true,
+      "promptImage": "questions/shakai/visuals/industry.svg",
+      "promptSpeech": "ものに道具や機械を使って手を加え、形や性質せいしつを変えたり、組み立てたりして、人の役にたつものをつくる産業[さんぎょう]のことを、何というでしょう。 材料に手を加え、工場で製品にする模式図。"
+    },
+    "explanation": "ものに道具や機械を使って手を加え、形や性質を変えたり、組み立てたりして、人の役にたつものをつくる産業[さんぎょう]のことを工業という。"
+  },
+  {
+    "id": "legacy.shakai.g5.soc-5-6.27a4c2358cd2",
+    "type": "choice",
+    "subject": "shakai",
+    "grade": 5,
+    "unit": "shakai.g5.legacy-soc-5-6",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:soc_5_6",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "原料を輸入[ゆにゅう]し、加工した製品を輸出[ゆしゅつ]する貿ぼう易えきのことをなんというでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "輸出貿易"
+        },
+        {
+          "id": "c2",
+          "text": "加工貿易"
+        },
+        {
+          "id": "c3",
+          "text": "自動車貿易"
+        },
+        {
+          "id": "c4",
+          "text": "原料輸入貿易"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/shakai/visuals/processing-trade.svg",
+      "promptSpeech": "原料を輸入[ゆにゅう]し、加工した製品を輸出[ゆしゅつ]する貿ぼう易えきのことをなんというでしょう。 海外から材料を日本に運び、日本で製品を作り、海外へ運ぶ流れ。"
+    },
+    "explanation": "日本はエネルギー資げんや原料があまりとれないので、外国から輸入[ゆにゅう]している。原料を加工した製品を輸出[ゆしゅつ]する貿易を加工貿易という。"
+  },
+  {
+    "id": "legacy.shakai.g5.soc-5-6.32699770777f",
+    "type": "choice",
+    "subject": "shakai",
+    "grade": 5,
+    "unit": "shakai.g5.legacy-soc-5-6",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:soc_5_6",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "関東から北九州までつづく、太平洋側にそったベルト（帯）状じょうの工業がさかんな地いきのことを、何というでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "四大工業地帯"
+        },
+        {
+          "id": "c2",
+          "text": "コンビナート"
+        },
+        {
+          "id": "c3",
+          "text": "太平洋ベルト"
+        },
+        {
+          "id": "c4",
+          "text": "工業団地"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true
+    },
+    "explanation": "関東から北九州までつづく、太平洋側にそったベルト状の工業がさかんな地いきのことを、太平洋ベルトという。"
+  },
+  {
+    "id": "legacy.shakai.g5.soc-5-6.40ee58d86b04",
+    "type": "choice",
+    "subject": "shakai",
+    "grade": 5,
+    "unit": "shakai.g5.legacy-soc-5-6",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:soc_5_6",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "日本の主な自動車輸出国（輸出額）の組み合わせとして、正しいものをえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "アメリカ、オーストラリア"
+        },
+        {
+          "id": "c2",
+          "text": "アメリカ、インド"
+        },
+        {
+          "id": "c3",
+          "text": "中国、インド"
+        },
+        {
+          "id": "c4",
+          "text": "中国、韓国"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "日本は、世界中に自動車を輸出[ゆしゅつ]している。アメリカ、オーストラリア、中国などが特に多い。"
+  },
+  {
+    "id": "legacy.shakai.g5.soc-5-6.4a259057be95",
+    "type": "choice",
+    "subject": "shakai",
+    "grade": 5,
+    "unit": "shakai.g5.legacy-soc-5-6",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:soc_5_6",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "太平洋ベルトで工業が発達した理由[りゆう]として、正しくないもの をえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "工業に必要な原料や燃料を、船で輸入[ゆにゅう]しやすい。"
+        },
+        {
+          "id": "c2",
+          "text": "海岸をうめたてることで、工業用地を確保できる。"
+        },
+        {
+          "id": "c3",
+          "text": "工業製品を利用する人が多い大都市が近い。"
+        },
+        {
+          "id": "c4",
+          "text": "新幹線にそって工業を発展させることで、人や原料を高速に運ぶことができる。"
+        }
+      ],
+      "answer": "c4",
+      "shuffle": true
+    },
+    "explanation": "「新幹線にそって工業を発展させることで、人やものを高速に運ぶことができる。」が、正しくない。太平洋ベルトにある工業地帯の発展が始まってから、新幹線はととのえられていった。また、新幹線で、重たい工業の原料を運ぶことはできない。"
+  },
+  {
+    "id": "legacy.shakai.g5.soc-5-6.5514780fd9df",
+    "type": "choice",
+    "subject": "shakai",
+    "grade": 5,
+    "unit": "shakai.g5.legacy-soc-5-6",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:soc_5_6",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "グラフの読[よ]み取[と]りで、誤[あやま]りはどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "工場数[こうじょうすう]の大半[たいはん]は中小工場[ちゅうしょうこうじょう]。"
+        },
+        {
+          "id": "c2",
+          "text": "働[はたら]く人数[にんずう]は中小工場[ちゅうしょうこうじょう]が多[おお]い。"
+        },
+        {
+          "id": "c3",
+          "text": "1人[ひとり]あたりの出荷額[しゅっかがく]は大工場[だいこうじょう]が上[うえ]。"
+        },
+        {
+          "id": "c4",
+          "text": "大工場[だいこうじょう]は数[かず]が多[おお]いから出荷額[しゅっかがく]が大[おお]きい。"
+        }
+      ],
+      "answer": "c4",
+      "shuffle": true,
+      "promptImage": "questions/shakai/visuals/factory-size-chart.svg",
+      "promptSpeech": "グラフの読[よ]み取[と]りで、誤[あやま]りはどれですか。 元資料の割合。大工場と中小工場を、事業所数、従業者数、出荷額で比べる。"
+    },
+    "explanation": "「大工場の出荷額が大きいのは、大工場の数が多いからである。」が、正しくない。大工場の数は、約0.8%ととても少なくなっている。しかし、１つの大工場での出荷額が大きいため、出荷額全体では、大工場の方が大きくなっている。"
+  },
+  {
+    "id": "legacy.shakai.g5.soc-5-6.57a9415add63",
+    "type": "choice",
+    "subject": "shakai",
+    "grade": 5,
+    "unit": "shakai.g5.legacy-soc-5-6",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:soc_5_6",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "日本で最大の工業地帯は、次のうちどれでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "中京工業地帯"
+        },
+        {
+          "id": "c2",
+          "text": "京浜工業地帯"
+        },
+        {
+          "id": "c3",
+          "text": "阪神工業地帯"
+        },
+        {
+          "id": "c4",
+          "text": "北九州工業地帯"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "日本で最大の工業地帯は、中京工業地帯。機械工業の中でも、特に輸送用機械の生産[せいさん]がさかん。部品や材料をつくる工場が、集まっている。"
+  },
+  {
+    "id": "legacy.shakai.g5.soc-5-6.6929b4d324e1",
+    "type": "choice",
+    "subject": "shakai",
+    "grade": 5,
+    "unit": "shakai.g5.legacy-soc-5-6",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:soc_5_6",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "下の写真は、石油化学に関係する、建物や工場が集まった三重県四日市の工業エリアの写真である。このように、ある工業に関係する原料や燃料の建物や工場が集まったところを、何というでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "シリコンアイランド"
+        },
+        {
+          "id": "c2",
+          "text": "太平洋ベルト"
+        },
+        {
+          "id": "c3",
+          "text": "コンビナート"
+        },
+        {
+          "id": "c4",
+          "text": "中京工業地帯"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/legacy/d68975abb4af132f.png"
+    },
+    "explanation": "ある工業に関係する原料や燃料の建物や工場が集まったところを「コンビナート」という。三重県四日市は、石油化学工業がさかんで、海ぞいに石油化学コンビナートが広がっている。"
+  },
+  {
+    "id": "legacy.shakai.g5.soc-5-6.7b385ea8e988",
+    "type": "choice",
+    "subject": "shakai",
+    "grade": 5,
+    "unit": "shakai.g5.legacy-soc-5-6",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:soc_5_6",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "産業[さんぎょう]の空洞化[くうどうか]とは、何[なん]ですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "工場[こうじょう]が海外[かいがい]へ移[うつ]り、国内産業[こくないさんぎょう]が衰[おとろ]えること。"
+        },
+        {
+          "id": "c2",
+          "text": "外国人[がいこくじん]だけを雇[やと]い、日本人[にほんじん]の仕事[しごと]がなくなること。"
+        },
+        {
+          "id": "c3",
+          "text": "海外移転[かいがいいてん]で技術[ぎじゅつ]が外国企業[がいこくきぎょう]に漏[も]れること。"
+        },
+        {
+          "id": "c4",
+          "text": "人件費[じんけんひ]を抑[おさ]え、工場[こうじょう]が都市[とし]から地方[ちほう]へ移[うつ]ること。"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/shakai/visuals/factory-relocation.svg",
+      "promptSpeech": "産業[さんぎょう]の空洞化[くうどうか]とは、何[なん]ですか。 国内の工場の仕事が海外へ移り、国内側の工場が閉まる例。"
+    },
+    "explanation": "安い人件費を求めて、国内の工場が外国に移転し、国内の産業[さんぎょう]がおとろえてしまうことを、産業[さんぎょう]の空どう化という。"
+  },
+  {
+    "id": "legacy.shakai.g5.soc-5-6.7e73c274dc1f",
+    "type": "text-input",
+    "subject": "shakai",
+    "grade": 5,
+    "unit": "shakai.g5.legacy-soc-5-6",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:soc_5_6",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "四大工業地帯ア〜エについて、それぞれ正しいものをえらぼう。",
+      "answers": [
+        "北九州",
+        "阪神",
+        "中京",
+        "京浜"
+      ],
+      "template": "ア： {{INPUT}} 工業地帯 イ： {{INPUT}} 工業地帯 ウ： {{INPUT}} 工業地帯 エ： {{INPUT}} 工業地帯",
+      "promptImage": "questions/legacy/73f8db4a22bf20b8.png"
+    },
+    "explanation": "ア：（北九州）工業地帯…日本で最初に発達した工業地帯。今は他の工業地帯とくらべると、規模が小さくなっている。 イ：（阪神）工業地帯…大阪から神戸にかけて、海ぞいに広がる工業地帯。 ウ：（中京）工業地帯…日本最大の工業地帯。中京とは、東京・京都の２つの「京」の間にあるということ。 エ：（京浜）工業地帯…東京から横浜にかけて、海ぞいに広がる工業地帯。"
+  },
+  {
+    "id": "legacy.shakai.g5.soc-5-6.86b0e71e36d7",
+    "type": "text-input",
+    "subject": "shakai",
+    "grade": 5,
+    "unit": "shakai.g5.legacy-soc-5-6",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:soc_5_6",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "人やものが移動する手段には、主に鉄道、飛行機、自動車、船の４つがある。それぞれの長所をまとめた以下の表について、かっこに当てはまるものをえらぼう。",
+      "answers": [
+        "自動車",
+        "鉄道",
+        "船",
+        "飛行機"
+      ],
+      "template": "交通手段 長所 {{INPUT}} 小回りがきくため、人やものを目的地まで直接運ぶことができる。 {{INPUT}} おくれが発生しづらいため、たくさんの人を運ぶことに向いている。 {{INPUT}} 時間はかかるが、大きくて重たいものを運ぶことができるので、貿易で活やくする。 {{INPUT}} 短い時間で長いきょりを移動できる。費用が高いので、人や軽くて高価なものの移動に向いている。"
+    },
+    "explanation": "交通手段 長所 自動車 小回りがきくため、人やものを目的地まで直接運ぶことができる。 鉄道 おくれが発生しづらいため、たくさんの人を運ぶことに向いている。 船 時間はかかるが、大きくて重たいものを運ぶことができるので、貿易で活やくする。 飛行機 短い時間で長いきょりを移動できる。費用が高いので、人や軽くて高価なものの移動に向いている。"
+  },
+  {
+    "id": "legacy.shakai.g5.soc-5-6.99c9da06dd9b",
+    "type": "choice",
+    "subject": "shakai",
+    "grade": 5,
+    "unit": "shakai.g5.legacy-soc-5-6",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:soc_5_6",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "1980年代、日本からアメリカ への自動車輸出が多くなり、アメリカ製の自動車はん売にえいきょうした。アメリカでは日本からの自動車の輸入[ゆにゅう]に反対[はんたい]する声がふえ、問題[もんだい]になった。このような輸入国と輸出国の間での 貿易に関する争いのことを、何というでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "貿易まさつ"
+        },
+        {
+          "id": "c2",
+          "text": "加工貿易"
+        },
+        {
+          "id": "c3",
+          "text": "産業[さんぎょう]の空洞化"
+        },
+        {
+          "id": "c4",
+          "text": "グローバル化"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "輸入国と輸出国の間での 貿易に関する争いのことを、貿易まさつ、という。"
+  },
+  {
+    "id": "legacy.shakai.g5.soc-5-6.a5491e4a708f",
+    "type": "text-input",
+    "subject": "shakai",
+    "grade": 5,
+    "unit": "shakai.g5.legacy-soc-5-6",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:soc_5_6",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "日本の工業地域ア〜オについて、それぞれ正しいものをえらぼう。",
+      "answers": [
+        "瀬戸内",
+        "東海",
+        "京葉",
+        "関東内陸",
+        "北陸"
+      ],
+      "template": "ア： {{INPUT}} 工業地域いき イ： {{INPUT}} 工業地域 ウ： {{INPUT}} 工業地域 エ： {{INPUT}} 工業地域 オ： {{INPUT}} 工業地域",
+      "promptImage": "questions/legacy/cce13b9cdd7af494.png"
+    },
+    "explanation": "ア：（瀬戸内）工業地域 イ：（東海）工業地域 ウ：（京葉）工業地域 エ：（関東内陸）工業地域 オ：（北陸）工業地域"
+  },
+  {
+    "id": "legacy.shakai.g5.soc-5-6.a8c96b1c1aa6",
+    "type": "text-input",
+    "subject": "shakai",
+    "grade": 5,
+    "unit": "shakai.g5.legacy-soc-5-6",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:soc_5_6",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "2017年[ねん]の貿易[ぼうえき]について、図[ず]も見[み]て答[こた]えよう。",
+      "answers": [
+        "石油",
+        "機械類",
+        "自動車"
+      ],
+      "template": "輸入[ゆにゅう]する燃料[ねんりょう]：{{INPUT}}\nコンピューターなど：{{INPUT}}\n輸出[ゆしゅつ]の多[おお]い乗[の]り物[もの]：{{INPUT}}",
+      "promptImage": "questions/shakai/visuals/trade-chart.svg",
+      "promptImageAlt": "2017年の元資料から主要項目を抜粋。輸入は機械類25.6%、石油11.5%。輸出は機械類37.5%、自動車15.1%。残る項目はまとめて示す。"
+    },
+    "explanation": "2017年[ねん]の資料[しりょう]では、燃料[ねんりょう]の石油[せきゆ]や、コンピューターなどの機械類[きかいるい]を輸入[ゆにゅう]しています。輸出[ゆしゅつ]では自動車[じどうしゃ]の割合[わりあい]も高[たか]くなっています。図[ず]の「そのほかの品目[ひんもく]」は、主要[しゅよう]な2分類[ぶんるい]以外[いがい]をまとめたものです。"
+  },
+  {
+    "id": "legacy.shakai.g5.soc-5-6.b059945f3dcc",
+    "type": "text-input",
+    "subject": "shakai",
+    "grade": 5,
+    "unit": "shakai.g5.legacy-soc-5-6",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:soc_5_6",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "図[ず]の「旅客[りょかく]」は人[ひと]、「貨物[かもつ]」は物[もの]の移動[いどう]です。主[おも]な手段[しゅだん]を答[こた]えよう。",
+      "answers": [
+        "鉄道",
+        "自動車",
+        "船",
+        "飛行機"
+      ],
+      "template": "旅客[りょかく]1960年[ねん]：{{INPUT}}\n両方[りょうほう]2009年[ねん]：{{INPUT}}\n主[おも]に貨物[かもつ]：{{INPUT}}\n外国[がいこく]への旅客[りょかく]：{{INPUT}}",
+      "promptImage": "questions/shakai/visuals/transport-chart.svg",
+      "promptImageAlt": "1960年と2009年の国内輸送割合を比べた元資料。鉄道、自動車、船、航空機の順で示す。貨物は1960年15.07、75.82、9.10、0.00%、2009年0.90、92.21、6.88、0.02%。旅客は1960年60.57、38.94、0.49、0.01%、2009年25.39、74.41、0.10、0.09%。丸めにより合計が100%と一致しない場合がある。"
+    },
+    "explanation": "1960年の旅客（人）の移動については、（鉄道）が主な手段になっていたが、2009年には旅客・貨物（もの）の移動共に、（自動車）がその中心になっている。（船）は1960年代から、主に貨物の移動手段として使われている。外国への人の移動は（飛行機）が多いが、国内でのわり合は低い。"
+  },
+  {
+    "id": "legacy.shakai.g5.soc-5-6.e230d0e5d7fb",
+    "type": "choice",
+    "subject": "shakai",
+    "grade": 5,
+    "unit": "shakai.g5.legacy-soc-5-6",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:soc_5_6",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "日本の主な鉄鉱こう石輸入相手国の組み合わせとして、正しいものをえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "オーストラリア、ブラジル"
+        },
+        {
+          "id": "c2",
+          "text": "アメリカ、カタール"
+        },
+        {
+          "id": "c3",
+          "text": "中国、アメリカ"
+        },
+        {
+          "id": "c4",
+          "text": "ロシア、中国"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "日本は、主にオーストラリア、ブラジル、カナダなどの国から鉄鉱石を輸入[ゆにゅう]している。"
+  },
+  {
+    "id": "legacy.shakai.g5.soc-5-6.ed778057868e",
+    "type": "text-input",
+    "subject": "shakai",
+    "grade": 5,
+    "unit": "shakai.g5.legacy-soc-5-6",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:soc_5_6",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "日本の工業について、かっこに当てはまる言葉をえらぼう。",
+      "answers": [
+        "せんい",
+        "重化学",
+        "機械"
+      ],
+      "template": "日本では、1930年代までは {{INPUT}} 工業 を中心に、軽工業が発展していった。戦争が終わり、1950〜70年代になると日本の工業は急速に成長し、{{INPUT}} 工業がさかんになった。現在も工業の中では、{{INPUT}} 工業 が最もさかんになっている。"
+    },
+    "explanation": "日本では、1930年代までは（せんい）工業 を中心に、軽工業が発展していった。戦争が終わり、1950〜70年代になると日本の工業は急速に成長し、（重化学）工業がさかんになった。現在も工業の中では、（機械）工業 が最もさかんになっている。"
+  }
+]

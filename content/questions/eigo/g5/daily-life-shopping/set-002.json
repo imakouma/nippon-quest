@@ -1,0 +1,119 @@
+[
+  {
+    "id": "eigo.g5.daily-life-shopping.0011",
+    "type": "sort-order",
+    "subject": "eigo",
+    "grade": 5,
+    "unit": "eigo.g5.daily-life-shopping",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "文[ぶん]ぼうぐ店[てん]で、ノートの ねだんを きく 一文[いちぶん]を 作[つく]ろう。 カードを ならべよう。",
+      "direction": "horizontal",
+      "cards": [
+        {
+          "id": "4",
+          "text": "notebook?"
+        },
+        {
+          "id": "3",
+          "text": "this"
+        },
+        {
+          "id": "2",
+          "text": "is"
+        },
+        {
+          "id": "1",
+          "text": "How much"
+        }
+      ],
+      "answer": ["1", "2", "3", "4"]
+    },
+    "explanation": "こたえは「How much is this notebook?」。"
+  },
+  {
+    "id": "eigo.g5.daily-life-shopping.0012",
+    "type": "sort-order",
+    "subject": "eigo",
+    "grade": 5,
+    "unit": "eigo.g5.daily-life-shopping",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "コインを 2枚[まい] 持[も]っている と つたえよう。 カードを ならべよう。",
+      "direction": "horizontal",
+      "cards": [
+        {
+          "id": "4",
+          "text": "coins."
+        },
+        {
+          "id": "3",
+          "text": "two"
+        },
+        {
+          "id": "2",
+          "text": "have"
+        },
+        {
+          "id": "1",
+          "text": "I"
+        }
+      ],
+      "answer": ["1", "2", "3", "4"]
+    },
+    "explanation": "こたえは「I have two coins.」。"
+  },
+  {
+    "id": "eigo.g5.daily-life-shopping.0013",
+    "type": "pair-match",
+    "subject": "eigo",
+    "grade": 5,
+    "unit": "eigo.g5.daily-life-shopping",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "えいごと いみを あわせよう。",
+      "pairs": [
+        {
+          "a": {
+            "text": "a notebook"
+          },
+          "b": {
+            "text": "ノート1冊[さつ]"
+          }
+        },
+        {
+          "a": {
+            "text": "two coins"
+          },
+          "b": {
+            "text": "コイン2枚[まい]"
+          }
+        },
+        {
+          "a": {
+            "text": "three pencils"
+          },
+          "b": {
+            "text": "えんぴつ3本[ぼん]"
+          }
+        }
+      ],
+      "faceDown": false
+    },
+    "explanation": "a notebook と ノート1冊[さつ]、two coins と コイン2枚[まい]、three pencils と えんぴつ3本[ぼん] がペアだよ。"
+  },
+  {
+    "id": "eigo.g5.daily-life-shopping.0014",
+    "type": "text-input",
+    "subject": "eigo",
+    "grade": 5,
+    "unit": "eigo.g5.daily-life-shopping",
+    "tags": ["source:codex-supplemental", "theme:communication"],
+    "payload": {
+      "prompt": "お店[みせ]の 値札[ねふだ]を 作[つく]ろう。お手本[てほん]「It is 300 yen.」を 見[み]て、□に 入[い]る ことばを うつそう。",
+      "answers": ["yen"],
+      "template": "It is 300 {{INPUT}}."
+    },
+    "explanation": "こたえは「It is 300 yen.」。"
+  }
+]

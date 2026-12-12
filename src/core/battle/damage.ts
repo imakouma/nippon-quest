@@ -7,7 +7,7 @@
  */
 import type { Element, ElementTable, Settings, Skill, Stats } from '../content/schemas';
 import type { Rng } from '../rng';
-import type { Combatant, ScoreBandName } from './types';
+import type { ActionResult, Combatant, ScoreBandName } from './types';
 
 export type ScoreBand = ScoreBandName;
 export type AttackClass = 'science' | 'humanities' | 'balanced';
@@ -60,6 +60,20 @@ export function scoreMultiplier(score: number, s: Pick<Settings, 'scoreMultiplie
   return s.scoreMultipliers[scoreBand(score)];
 }
 
+export function answeredAttackMultiplier(
+  result: Pick<ActionResult, 'score' | 'timeMs' | 'timeLimitMs'>,
+  settings: Pick<Settings, 'scoreMultipliers'>,
+): number {
+  const { score, timeMs, timeLimitMs } = result;
+  if (score < 1 || !timeLimitMs) return scoreMultiplier(score, settings);
+
+  const remaining = (timeLimitMs - timeMs) * 10;
+  if (remaining >= timeLimitMs * 7) return 2;
+  if (remaining >= timeLimitMs * 5) return 1.5;
+  if (remaining >= timeLimitMs * 3) return 1.2;
+  return 1;
+}
+
 export function elementMultiplier(attack: Element, defend: Element, table: ElementTable): number {
   return table.multipliers[attack]?.[defend] ?? 1;
 }
@@ -81,10 +95,13 @@ export interface DamageInput {
   skill: Skill | null;
   /** 問題のスコア。問題の ない こうげき（たたかう・オトモ・敵）は null（倍率 1） */
   score: number | null;
+  attackMultiplier?: number;
   /** いまの コンボ数（味方の こうげきだけ。敵は 0） */
   combo: number;
   /** かいしんが 出るか（味方の こうげきだけ） */
   canCrit: boolean;
+  /** 味方モンスター本人の行動か。省略時は倍率なし。 */
+  allyMonster?: boolean;
   settings: Settings;
   elements: ElementTable;
   rng: Rng;
@@ -113,10 +130,12 @@ export function computeDamage(input: DamageInput): DamageOutput {
 
   const element: Element = skill ? skill.element : attacker.element;
   const band = score === null ? null : scoreBand(score);
-  const scoreMult = score === null ? 1 : scoreMultiplier(score, settings);
+  const scoreMult = input.attackMultiplier ?? (score === null ? 1 : scoreMultiplier(score, settings));
   const comboMult = comboBonus(input.combo, settings);
 
   const elementMult = elementMultiplier(element, defender.element, elements);
+  const sameElementMult =
+    input.allyMonster && skill && element !== 'none' && element === attacker.element ? 1.5 : 1;
   const weaknessHit = false;
   const setBoost = attacker.elementBoost?.[element] ?? 1;
   const resistance = defender.elementResists?.includes(element) ? settings.equipmentElementResistance : 1;
@@ -127,7 +146,17 @@ export function computeDamage(input: DamageInput): DamageOutput {
 
   const amount = Math.max(
     1,
-    Math.floor(base * scoreMult * comboMult * elementMult * setBoost * resistance * critMult * randomMult),
+    Math.floor(
+      base *
+        scoreMult *
+        comboMult *
+        elementMult *
+        sameElementMult *
+        setBoost *
+        resistance *
+        critMult *
+        randomMult,
+    ),
   );
   return { amount, critical, elementMult, weaknessHit, band, scoreMult, comboMult };
 }

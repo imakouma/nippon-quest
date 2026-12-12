@@ -4,8 +4,9 @@
   "name": "ユブネドン",
   "area": "oita",
   "motifId": "beppu-onsen",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 42.6,
     "mp": 10.8,

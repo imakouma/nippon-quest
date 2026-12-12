@@ -1,6 +1,5 @@
 import type Phaser from 'phaser';
 import type { Area, Monster, Motif, Region } from '../../core/content/schemas';
-import type { NextStop } from '../../core/progression/route';
 
 export interface FieldTrigger {
   id: string;
@@ -44,7 +43,7 @@ export interface RegionBoss {
 
 export interface Warp {
   tile: number;
-  to: NextStop;
+  to: { id: string; mapKey: string };
   toName: string;
 }
 

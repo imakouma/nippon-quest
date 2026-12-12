@@ -2,6 +2,7 @@ import type { ContentIndex } from '../../core/content/loader';
 import type { Item, Mission, Recipe, Reward } from '../../core/content/schemas';
 import {
   canCraft,
+  hasRoomForPurchasedItem,
   missionProgress,
   missionStatus,
   sellPrice,
@@ -11,41 +12,56 @@ import type { GameState } from '../../core/state/schema';
 import { itemIconUrl } from '../../rendering/itemIcons';
 import type { TownRow } from '../../ui/field/TownOverlay';
 import { t } from '../../ui/i18n';
-import { itemKindLabel, itemStatText } from './menuEntries';
+import { itemKindLabel, itemStatText, itemUseEffectLines } from './menuEntries';
 
 export function shopItemLines(item: Item, count: number, affordable: boolean): string[] {
   return [
     itemKindLabel(item),
     itemStatText(item),
-    item.use?.heal ? t('field.bagHeal', { n: item.use.heal }) : '',
+    ...itemUseEffectLines(item),
     t('field.townHave', { n: count }),
     affordable ? '' : t('field.townPoor'),
   ].filter(Boolean);
+}
+
+export function shopPurchaseBlockLabel(
+  game: GameState | undefined,
+  entry: ShopEntry | undefined,
+): string | undefined {
+  if (!game || !entry || game.player.gold < entry.price) return t('field.townPoor');
+  if (!hasRoomForPurchasedItem(game, entry.itemId)) return t('field.townInventoryFull');
+  return undefined;
 }
 
 export function shopRows(
   stock: readonly ShopEntry[],
   items: ReadonlyMap<string, Item>,
   game: GameState,
+  mode: 'buy' | 'sell',
 ): TownRow[] {
-  const buyRows = stock.flatMap((entry): TownRow[] => {
-    const item = items.get(entry.itemId);
-    if (!item) return [];
-    const affordable = game.player.gold >= entry.price;
-    return [
-      {
-        key: item.id,
-        name: item.name,
-        icon: itemIconUrl(item),
-        right: t('field.townPrice', { n: entry.price }),
-        dim: !affordable,
-        lines: shopItemLines(item, game.inventory[item.id] ?? 0, affordable),
-        blurb: item.blurb,
-        action: { label: t('field.townBuy', { n: entry.price }), ok: affordable },
-      },
-    ];
-  });
-  const sellRows = Object.entries(game.inventory).flatMap(([id, count]): TownRow[] => {
+  if (mode === 'buy') {
+    return stock.flatMap((entry): TownRow[] => {
+      const item = items.get(entry.itemId);
+      if (!item) return [];
+      const affordable = game.player.gold >= entry.price;
+      const block = shopPurchaseBlockLabel(game, entry);
+      const lines = shopItemLines(item, game.inventory[item.id] ?? 0, affordable);
+      if (affordable && block) lines.push(block);
+      return [
+        {
+          key: item.id,
+          name: item.name,
+          icon: itemIconUrl(item),
+          right: t('field.townPrice', { n: entry.price }),
+          dim: block !== undefined,
+          lines,
+          blurb: item.blurb,
+          action: { label: t('field.townBuy', { n: entry.price }), ok: block === undefined },
+        },
+      ];
+    });
+  }
+  return Object.entries(game.inventory).flatMap(([id, count]): TownRow[] => {
     const item = items.get(id);
     if (!item || count <= 0) return [];
     const price = sellPrice(item);
@@ -63,7 +79,6 @@ export function shopRows(
       },
     ];
   });
-  return [...buyRows, ...sellRows];
 }
 
 export function smithRows(

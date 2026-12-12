@@ -10,7 +10,7 @@
 import type Phaser from 'phaser';
 import { NQ } from '../palette';
 import { addImage } from '../sheet';
-import { VIEW, VIEW_COUNT } from './overworldView';
+import { GRASS_ROAD_VARIANTS, VIEW, VIEW_COUNT } from './overworldView';
 
 export const VIEW_COLS = 8;
 
@@ -20,9 +20,52 @@ type Px = (x: number, y: number, col: string) => void;
 const grassAt = (x: number, y: number, v: number): string => {
   // 草の 小さな かげを まばらに（v で 位置を ずらす）
   const k = (x * 7 + y * 13 + v * 5) % 47;
-  if (k === 0 || (k === 1 && (y + v) % 2 === 0)) return NQ.green;
+  if (k === 0) return NQ.green;
   return NQ.leaf;
 };
+// Uneven patches of exposed soil on short grass. Open edges join the next road tile.
+const soilPatches = [
+  [
+    [4, 5, 3, 2],
+    [11, 11, 3, 3],
+  ],
+  [
+    [9, 4, 4, 2],
+    [5, 11, 2, 3],
+  ],
+  [
+    [10, 8, 3, 4],
+    [4, 12, 2, 2],
+  ],
+] as const;
+
+function drawGrassRoad(p: Px, mask: number, variant: number): void {
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 16; x++) {
+      const edge = Math.min(
+        mask & 1 ? 16 : y,
+        mask & 2 ? 16 : 15 - x,
+        mask & 4 ? 16 : 15 - y,
+        mask & 8 ? 16 : x,
+      );
+      const grain = (x * 11 + y * 7 + x * y * 3 + variant * 13) % 23;
+      if (edge === 0) {
+        p(x, y, grain < 5 ? NQ.green : grassAt(x, y, 0));
+      } else if (edge === 1 || (edge === 2 && grain < 11)) {
+        p(x, y, grain < 6 ? NQ.green : NQ.leaf);
+      } else if (
+        edge > 3 &&
+        soilPatches[variant]!.some(
+          ([cx, cy, rx, ry]) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < (grain < 6 ? 0.66 : 1),
+        )
+      ) {
+        p(x, y, grain < 5 ? NQ.sand : NQ.tan);
+      } else {
+        p(x, y, grain < (edge < 4 ? 10 : 5) ? NQ.leaf : NQ.lime);
+      }
+    }
+  }
+}
 const waterAt = (x: number, y: number, glint: boolean, flow = 0): string => {
   const upperY = 4 + flow;
   const upperX = 2 + flow * 2;
@@ -78,9 +121,10 @@ function grove(
   const inside = (x: number, y: number) => {
     if (x < 0 || y < 0 || x > 15 || y > 15) return false;
     if ((open.n && y < 2) || (open.s && y > 12) || (open.w && x < 1) || (open.e && x > 14)) return false;
-    const cx = open.w ? 4 - x : open.e ? x - 11 : -1;
-    const cy = open.n ? 5 - y : open.s ? y - 9 : -1;
-    return !(cx > 0 && cy > 0 && cx * cx + cy * cy > 12);
+    for (const cx of [open.w ? 4 - x : -1, open.e ? x - 11 : -1])
+      for (const cy of [open.n ? 5 - y : -1, open.s ? y - 9 : -1])
+        if (cx > 0 && cy > 0 && cx * cx + cy * cy > 12) return false;
+    return true;
   };
   for (let y = 0; y < 16; y++)
     for (let x = 0; x < 16; x++) {
@@ -94,7 +138,7 @@ function grove(
 }
 
 /** 果樹園の 木：草の 上に 1 本（まるい こずえ・みき・足もとの かげ・2×2 の 実） */
-function fruitTree(p: Px, fruit: string, fruitShade: string): void {
+function fruitTree(p: Px, fruit: string, fruitShade: string, alternate = false): void {
   for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) p(x, y, grassAt(x, y, 0));
   for (let y = 13; y <= 14; y++)
     for (let x = 4; x <= 11; x++) if (y === 13 || (x > 4 && x < 11)) p(x, y, NQ.green);
@@ -112,11 +156,17 @@ function fruitTree(p: Px, fruit: string, fruitShade: string): void {
     }
   p(5, 3, NQ.lime);
   p(6, 3, NQ.lime);
-  for (const [fx, fy] of [
-    [4, 6],
-    [9, 3],
-    [9, 8],
-  ] as const) {
+  for (const [fx, fy] of alternate
+    ? ([
+        [5, 4],
+        [10, 6],
+        [6, 9],
+      ] as const)
+    : ([
+        [4, 6],
+        [9, 3],
+        [9, 8],
+      ] as const)) {
     p(fx, fy, fruit);
     p(fx + 1, fy, fruit);
     p(fx, fy + 1, fruitShade);
@@ -135,7 +185,7 @@ function peak(p: Px, apexX: number, apexY: number, snow: boolean): void {
       let col: string = x <= apexX ? NQ.sand : NQ.brown;
       if (snow && y <= apexY + 3) col = x <= apexX ? NQ.white : NQ.cloud;
       if (x === left || x === right) col = NQ.bark;
-      if (y === 15) col = NQ.bark;
+      if (y === 15 && (x + apexX) % 4 === 0) col = NQ.bark;
       p(x, y, col);
     }
   }
@@ -155,7 +205,7 @@ function drawView(px: (n: number) => Px): void {
           land & 4 ? 15 - y : 99,
           land & 8 ? x : 99,
         );
-        p(x, y, edge === 0 ? NQ.white : edge <= 2 ? NQ.sky : waterAt(x, y, mask === 16));
+        p(x, y, edge === 0 && (x + y) % 4 !== 0 ? NQ.white : edge <= 2 ? NQ.sky : waterAt(x, y, mask === 16));
       }
   }
   // 沖の通常の波線も固定画ではなく流れるよう、位置をずらした2フレームを用意する。
@@ -237,11 +287,13 @@ function drawView(px: (n: number) => Px): void {
     const p = px(n);
     for (let y = 0; y < 16; y++)
       for (let x = 0; x < 16; x++)
-        p(x, y, y % 4 === 2 && (x + (y % 8 === 2 ? 0 : 2)) % 4 < 2 ? mark : NQ.leaf);
+        p(x, y, y % 4 === 2 && (x + (y % 8 === 2 ? 0 : 2)) % 4 === 0 ? mark : NQ.leaf);
   });
   // 果樹園（1 本ずつ 実の なる 木）
   fruitTree(px(VIEW.ORCHARD), NQ.red, NQ.brick);
   fruitTree(px(VIEW.ORCHARD_PEACH), NQ.blush, NQ.berry);
+  fruitTree(px(VIEW.ORCHARD_ALT), NQ.red, NQ.brick, true);
+  fruitTree(px(VIEW.ORCHARD_PEACH_ALT), NQ.blush, NQ.berry, true);
   // 道：草原の 上の 土の 道。まん中と、となりが 道の がわへ のびる（ふちは 草に なじむ こげ茶の 点）
   for (let mask = 0; mask < 16; mask++) {
     const p = px(VIEW.ROAD + mask);
@@ -256,12 +308,30 @@ function drawView(px: (n: number) => Px): void {
           mask & 8 ? 99 : x,
         );
         if (d === 0) continue;
-        p(x, y, d === 1 ? NQ.tan : (x * 5 + y * 3) % 11 === 0 ? NQ.beige : NQ.sand);
+        p(x, y, d === 1 && (x + y) % 3 === 0 ? NQ.tan : (x * 5 + y * 3) % 11 === 0 ? NQ.beige : NQ.sand);
       }
   }
+  for (let variant = 0; variant < GRASS_ROAD_VARIANTS; variant++)
+    for (let mask = 0; mask < 16; mask++)
+      drawGrassRoad(px(VIEW.GRASS_ROAD + variant * 16 + mask), mask, variant);
   // 名所エリアの さかいの 山なみ：くらい 岩の 山に 雪。マスの はばいっぱいで すきま なく ならぶ（歩ける 茶色の 山と 見わけ）
-  ridge(px(VIEW.RIDGE), 8, 1);
-  ridge(px(VIEW.RIDGE2), 6, 2);
+  drawRidge(px(VIEW.RIDGE), 0);
+  drawRidge(px(VIEW.RIDGE2), 1);
+  // 県境の石垣：門の正面以外を切れ目なく塞ぐ。
+  {
+    const p = px(VIEW.PREFECTURE_BORDER);
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 16; x++)
+        p(x, y, y < 2 ? NQ.silver : y === 7 ? NQ.slate : y >= 14 ? NQ.night : NQ.gray);
+    for (const [x, y] of [
+      [5, 2],
+      [11, 2],
+      [2, 8],
+      [8, 8],
+      [14, 8],
+    ] as const)
+      for (let yy = y; yy < Math.min(y + 5, 13); yy++) p(x, yy, NQ.slate);
+  }
   // さくらの 木（ピンクの まるい こずえに 白い 花）
   sakuraTree(px(VIEW.SAKURA));
   // 恐山の はいいろの 砂地（小石と いおうの 黄色）・ゆけむりの 出る あな
@@ -289,19 +359,53 @@ function drawView(px: (n: number) => Px): void {
       p(x + 1, y, NQ.cloud);
     }
   }
+  // 段丘：上端の草、縦に続く岩肌、下端の濃い影で高さを色だけでなく形でも示す。
+  {
+    const p = px(VIEW.CLIFF);
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 16; x++) {
+        if (y < 2) p(x, y, y === 0 ? NQ.leaf : NQ.green);
+        else if (y === 2 || y >= 14) p(x, y, NQ.bark);
+        else p(x, y, (x + Math.floor(y / 3) * 5) % 7 === 0 ? NQ.brown : NQ.tan);
+      }
+  }
 }
 
-/** さかいの 岩山：すそが マスいっぱい、上は 雪。左が 日なた（gray）、右が かげ（night） */
-function ridge(p: Px, apexX: number, apexY: number): void {
-  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) p(x, y, NQ.slate);
-  for (let y = apexY; y < 16; y++) {
-    const t = (y - apexY) / (15 - apexY);
-    const left = Math.round(apexX - t * (apexX + 1));
-    const right = Math.round(apexX + t * (16 - apexX));
-    for (let x = Math.max(0, left); x <= Math.min(15, right); x++) {
-      let col: string = x <= apexX ? NQ.gray : NQ.night;
-      if (y <= apexY + 3) col = x <= apexX ? NQ.white : NQ.cloud;
-      p(x, y, col);
+/** 境界の雪山。幅広い雪の頂と手前に張り出す岩壁。 */
+export function drawRidge(p: Px, variant: 0 | 1, includeGrass = true): void {
+  const pixels = [
+    '................',
+    '................',
+    '................',
+    '.....WWWC.......',
+    '...WWWWCCd......',
+    '...WWCCddds.....',
+    '..WLCdddsdds....',
+    '..LLLlldsddds...',
+    '..LLLLllsddds...',
+    '..LLLlllsdddds..',
+    '.LLLllllssddds..',
+    '.sLLllLLlsddddg.',
+    '.slllLLLsddddgg.',
+    '..ssllLLlssddgg.',
+    '...ssslllssddgg.',
+    '......sssss.gg..',
+  ];
+  const colors: Record<string, string> = {
+    W: NQ.white,
+    C: NQ.cloud,
+    L: NQ.silver,
+    l: NQ.gray,
+    s: NQ.slate,
+    d: NQ.night,
+    g: NQ.green,
+  };
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 16; x++) {
+      const row = pixels[y - variant];
+      const color = colors[row?.[x + variant] ?? '.'];
+      if (color) p(x, y, color);
+      else if (includeGrass) p(x, y, grassAt(x, y, variant));
     }
   }
 }

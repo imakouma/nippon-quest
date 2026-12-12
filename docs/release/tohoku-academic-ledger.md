@@ -16,11 +16,10 @@
 
 | ファイル | SHA-256 |
 |---|---|
-| `questions/rika/g4/mizu-experiment.json` | `d803cdec84f39c5064e3fee34f53800c11f1e9d28fa1888b0f435690c652f139` |
-| `questions/sansu/g1/ringo-number-build.json` | `d228c03711c81016e2b58b7e87e80403161896b95d7b187e767637be63fbb956` |
-| `questions/sansu/g1/tashizan.json` | `e9bd4b8a952489c7f2da25d5f03ce18833df2a68de5f0824fc353392bb27977d` |
-| `questions/shakai/g4/todofuken.json` | `dbca6eb3b92ad1c778dd940da3f2066f100527fd6df4ed4187db1e2df3f8c2bc` |
-| `questions/shakai/g4/tohoku.json` | `78d29fd8752b970bf7b8dd88462cb0260673ae67a32e6cfdc3e4ba14228bc4e7` |
+| `questions/rika/g4/mizu-no-sugata/set-001.json` | `4b7201d74f235c74cc5d334a57f4044fc861901e3b2605aaaf439b6f336f891f` |
+| `questions/sansu/g1/kazu-100/set-001.json` | `66753855d697b6add25af49229e0257803cc6ab3b8a162a844f313a57a3cfc5e` |
+| `questions/sansu/g1/tashizan/set-001.json` | `15ae238050f982a89b48ef6106e2e0d4acc76a2722614e24693c7a4c740de365` |
+| `questions/shakai/g4/todofuken/set-001.json` | `eb56ee4fcaef6d6ee017824c275dd7ab1416b0b85fcda59ca418e32d56de6ec6` |
 
 ## 問題別レビュー
 

@@ -1,5 +1,6 @@
 import type { GameState } from '../state/schema';
-import { MAX_COMPANIONS } from './bag';
+import type { Monster } from '../content/schemas';
+import { bagContext, battleRosterUids, canPlace, firstFreePosition, MAX_COMPANIONS } from './bag';
 
 export const STORY_COMPANION_EVENT = 'story.companion-chosen';
 export const IWATE_ARRIVAL_COUNTER = 'story.iwate-arrival';
@@ -28,36 +29,37 @@ export function chooseStoryCompanion(
   monsterId: StoryCompanionId,
   now = Date.now(),
   initialLevelCap = 10,
+  monsters: Map<string, Monster> = new Map(),
 ): GameState {
-  if (hasStoryCompanion(prev)) return prev;
+  if (storyCompanionId(prev)) return prev;
 
   const next = structuredClone(prev);
+  const roster = battleRosterUids(prev);
+  if (roster.length === MAX_COMPANIONS) {
+    const last = roster[MAX_COMPANIONS - 1]!;
+    next.party.team = next.party.team.filter((candidate) => candidate !== last);
+    next.party.reserve = next.party.reserve.filter((candidate) => candidate !== last);
+    delete next.party.bagPlacements[`mon:${last}`];
+  }
   const baseUid = 'story-companion';
   let uid = baseUid;
   let suffix = 2;
   while (next.party.owned.some((monster) => monster.uid === uid)) uid = `${baseUid}#${suffix++}`;
   next.party.owned.push({ uid, monsterId, level: 1, levelCap: initialLevelCap, xp: 0 });
   next.party.activeUid = uid;
-  const occupied = new Set(
-    Object.values(next.party.bagPlacements).map((position) => `${position.x},${position.y}`),
-  );
-  const open = [
-    { x: 1, y: 0 },
-    { x: 0, y: 0 },
-    { x: 2, y: 0 },
-    { x: 0, y: 1 },
-    { x: 2, y: 1 },
-    { x: 0, y: 2 },
-    { x: 1, y: 2 },
-    { x: 2, y: 2 },
-  ].find((position) => !occupied.has(`${position.x},${position.y}`));
+  const context = bagContext(next, { monsters });
+  const key = `mon:${uid}`;
+  const preferred = { x: 1, y: 0, rotated: false };
+  const open = canPlace(next, key, preferred, context) ? preferred : firstFreePosition(next, key, context);
   if (open && next.party.team.length < MAX_COMPANIONS) {
     next.party.team = [uid, ...next.party.team];
-    next.party.bagPlacements[`mon:${uid}`] = { ...open, rotated: false };
+    next.party.bagPlacements[key] = { ...open, rotated: open.rotated ?? false };
   } else {
     next.party.reserve = [uid, ...next.party.reserve.filter((candidate) => candidate !== uid)];
   }
-  next.progress.eventsDone.push(STORY_COMPANION_EVENT);
+  if (!next.progress.eventsDone.includes(STORY_COMPANION_EVENT)) {
+    next.progress.eventsDone.push(STORY_COMPANION_EVENT);
+  }
   if (!next.dex.monsters.includes(monsterId)) next.dex.monsters.push(monsterId);
   next.updatedAt = now;
   return next;

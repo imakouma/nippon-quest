@@ -2,9 +2,9 @@
  * バトル画面の DOM オーバーレイ（リアルタイム・コマンドゲージバトル）。サイドビュー（敵が左・味方が右）の SFC 風 RPG：
  *  - 上：左に敵、右にメッセージ。下：左にコマンド、右に仲間の窓（名前・Lv・HP ゲージ）
  *  - 敵の 足もと：こうげきタイマー（たまると こうげきして くる。もうすぐなら 赤く 点めつ）
- *  - 下：コマンドの右、味方ステータスの左に教科ゲージ（こたえると たまり、必殺技で へる）
+ *  - チャージ操作と教科ゲージは主人公のHP枠の左に独立して配置する。
  *  - 下：メッセージ窓、コマンドは下の左に 2 列 × 2 段。わざ・どうぐ・いれかえは下から大きな窓
- *  - 問題の あいだは 問題の 枠の 見出しに 敵の こうげきタイマーと HP（問題中も 敵は うごく）
+ *  - 問題の 枠の 見出しには 問題の 残り時間を表示する。
  * 窓は黒＋白い太枠、文字は PixelMplus12（12 / 24 / 36 / 48px）。
  * ロジックは持たない。HudStore を読んで描き、操作は store.dispatch() で Battle シーンへ返す。
  */
@@ -18,30 +18,16 @@ import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
 import { playSfx } from '../sfx';
 import { TypedText, useTypewriter } from '../typewriter';
-import {
-  useHud,
-  type BannerView,
-  type HudState,
-  type HudStore,
-  type PopupView,
-  type SkillOption,
-} from './store';
+import { useHud, type BannerView, type HudState, type HudStore, type PopupView } from './store';
 import { BattleResultPanel } from './BattleResultPanel';
-import { AllyRow, Bar, ComboBadge, EnemyWindow, TurnBadge } from './BattleStatus';
+import { AllyRow, Bar, ComboBadge, EnemyWindow } from './BattleStatus';
 import { pickBattleHudOption, useBattleHudInput } from './useBattleHudInput';
+import { ChargeControl } from './ChargeControl';
+import { SkillList } from './SkillList';
 import './battle.css';
 
 /** auto メッセージを読み終えてから次へ進むまで */
 const AUTO_ADVANCE_MS = 1100;
-
-const EFFECT_HINT = {
-  damage: 'battle.powerUpHint',
-  scan: 'battle.scanHint',
-  heal: 'battle.healHint',
-  buff: 'battle.buffHint',
-  debuff: 'battle.debuffHint',
-  status: 'battle.statusHint',
-} as const;
 
 // ───────────────────────── 小さな部品 ─────────────────────────
 
@@ -121,95 +107,9 @@ function MenuHead({
         <RubyLabel text={title} />
       </span>
       {extra}
-      <button type="button" class="nq-back" onClick={() => backToCommands(store)}>
+      <button type="button" class="nq-back" data-battle-menu-back onClick={() => backToCommands(store)}>
         × {t('ui.back')}
       </button>
-    </div>
-  );
-}
-
-/** 必殺技に 必要な 教科ゲージを 最大量に 対する 割合で 示す */
-function GaugeCost({ k, max }: { k: SkillOption; max: number }) {
-  const r = Math.min(1, k.cost / max);
-  return (
-    <span
-      class={`nq-opt-cost ${k.have >= k.cost ? 'nq-opt-cost-ok' : ''}`}
-      aria-label={t('battle.gaugeCostStatus', { cost: k.cost })}
-    >
-      <span class="nq-opt-costbar">
-        <i class={`nq-subj-${k.subject}`} style={{ width: `${r * 100}%` }} />
-      </span>
-      <span class="nq-opt-cost-value" aria-hidden="true">
-        {k.cost}
-      </span>
-    </span>
-  );
-}
-
-function SkillList({ s, store }: { s: HudState; store: HudStore }) {
-  const focus = s.skills[s.cursor];
-  const subject = focus ? t(`subjects.${focus.subject}`) : '';
-  return (
-    <div class="nq-win nq-menu nq-menu-skill">
-      <div class="nq-menu-layout">
-        <div class="nq-menu-grid" role="group" aria-label={t('cmd.skill')}>
-          {s.skills.map((k, i) => (
-            <button
-              key={k.key}
-              type="button"
-              class={`nq-opt ${s.cursor === i ? 'nq-focus' : ''} ${k.disabled ? 'nq-opt-off' : ''}`}
-              aria-current={s.cursor === i ? 'true' : undefined}
-              aria-disabled={k.disabled}
-              data-skill={k.id}
-              data-actor={k.actorId}
-              onFocus={() => s.cursor !== i && store.set({ cursor: i })}
-              onPointerMove={() => s.cursor !== i && store.set({ cursor: i })}
-              onClick={() =>
-                pickBattleHudOption({
-                  key: k.key,
-                  disabled: k.disabled,
-                  action: () => store.dispatch({ t: 'skill', key: k.key }),
-                })
-              }
-            >
-              {/* 教科は色・ピクトだけで示す。狭い技一覧で「さんすう」等の文字を重ねない。 */}
-              <PixelIcon name={`subj-${k.subject}`} scale={2} />
-              <RubyLabel text={k.name} class="nq-opt-name" />
-              <span class="nq-opt-side">
-                {k.reason ? (
-                  <span class="nq-opt-reason">{k.reason}</span>
-                ) : (
-                  <>
-                    <PixelIcon name={`el-${k.element}`} scale={2} />
-                    {k.cost > 0 ? (
-                      <GaugeCost k={k} max={s.gauges.find((g) => g.subject === k.subject)?.max ?? k.cost} />
-                    ) : (
-                      <span class="nq-opt-charge">{t('battle.gaugeCharge')}</span>
-                    )}
-                  </>
-                )}
-              </span>
-            </button>
-          ))}
-        </div>
-        {focus && (
-          <div class="nq-menu-foot nq-menu-foot-skill">
-            <div class="nq-menu-foot-row">
-              {focus.by && <RubyLabel text={t('battle.skillBy', { name: focus.by })} class="nq-opt-by" />}
-              <RubyLabel text={focus.flavor ?? t(EFFECT_HINT[focus.effect])} />
-            </div>
-            <span class="nq-menu-grade">
-              <span class="nq-menu-stars">{'★'.repeat(focus.stars)}</span>
-              {focus.gradeRange[0] === focus.gradeRange[1]
-                ? t('battle.gradeOne', { a: focus.gradeRange[0] })
-                : t('battle.gradeRange', { a: focus.gradeRange[0], b: focus.gradeRange[1] })}
-            </span>
-            {focus.cost > 0 && (
-              <span class="nq-menu-cost">{t('battle.costHint', { subject, n: focus.cost })}</span>
-            )}
-          </div>
-        )}
-      </div>
     </div>
   );
 }
@@ -325,6 +225,42 @@ function SwapList({ s, store }: { s: HudState; store: HudStore }) {
 // ───────────────────────── 演出（わざの名前・できばえ・数字） ─────────────────────────
 
 function Banner({ b }: { b: BannerView }) {
+  if (b.kind === 'dex' && b.dex)
+    return (
+      <div class="nq-dex-celebration" role="status" aria-live="polite">
+        <div class="nq-win nq-dex-celebration-card">
+          <div class="nq-dex-celebration-heading">
+            <RubyLabel text={b.sub ?? ''} />
+          </div>
+          <div class="nq-dex-book" aria-label={displayText(t('battle.dexCollection'))}>
+            {b.dex.slots.map((slot) => (
+              <div
+                class={`nq-dex-slot ${slot.known ? 'is-known' : ''} ${slot.target ? 'is-new' : ''}`}
+                key={slot.number}
+              >
+                <span class="nq-dex-slot-number">{String(slot.number).padStart(3, '0')}</span>
+                {(!slot.known || slot.target) && <span class="nq-dex-slot-unknown">?</span>}
+                {slot.art && <img src={slot.art} alt="" />}
+                {slot.target && <span class="nq-dex-slot-new">{t('battle.dexNew')}</span>}
+              </div>
+            ))}
+          </div>
+          <div class="nq-dex-celebration-footer">
+            <RubyLabel text={b.text} class="nq-dex-celebration-name" />
+            <span
+              class="nq-dex-count"
+              aria-label={displayText(t('battle.dexCount', { n: b.dex.after, total: b.dex.total }))}
+            >
+              <span class="nq-dex-count-value" aria-hidden="true">
+                <span class="nq-dex-count-before">{b.dex.before}</span>
+                <span class="nq-dex-count-after">{b.dex.after}</span>
+              </span>
+              <span aria-hidden="true"> / {b.dex.total}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    );
   if (b.kind === 'skill')
     return (
       <div key={b.id} class="nq-banner">
@@ -380,44 +316,6 @@ function Popups({ list }: { list: PopupView[] }) {
   );
 }
 
-/** 問題の 枠の 見出しに 出す 帯：敵の HP・こうげきタイマー・前に 立つ 味方の HP・うけた ダメージ */
-function QuestionStrip({ s }: { s: HudState }) {
-  const front = s.allies.find((a) => a.front) ?? s.allies[0];
-  return (
-    <span key={s.shake} class={`nq-qstrip ${s.shake ? 'nq-qstrip-hit' : ''}`}>
-      {s.enemy && (
-        <span class="nq-qs-unit">
-          <span class="nq-qs-lbl">{t('battle.enemies')}</span>
-          <Bar
-            value={s.enemy.hp}
-            max={s.enemy.maxHp}
-            kind="hp"
-            label={`${displayText(s.enemy.name)} ${t('battle.hp')}`}
-          />
-        </span>
-      )}
-      {s.turn && <TurnBadge turn={s.turn} class="nq-turn-strip" />}
-      {front && (
-        <span class="nq-qs-unit">
-          <PixelIcon name={front.isHero ? 'hero' : `el-${front.element}`} scale={2} />
-          <Bar
-            value={front.hp}
-            max={front.maxHp}
-            kind="hp"
-            label={`${displayText(front.name)} ${t('battle.hp')}`}
-          />
-          <span class="nq-qs-num">{front.hp}</span>
-        </span>
-      )}
-      {s.stripPops.map((p) => (
-        <span key={p.id} class={`nq-qs-pop nq-qs-pop-${p.kind}`}>
-          <RubyLabel text={p.text} />
-        </span>
-      ))}
-    </span>
-  );
-}
-
 // ───────────────────────── ルート ─────────────────────────
 
 export function BattleHud({ store }: { store: HudStore }) {
@@ -441,9 +339,24 @@ export function BattleHud({ store }: { store: HudStore }) {
   useEffect(() => {
     const m = s.message;
     if (!m || !tw.done || m.mode !== 'auto') return;
-    const id = setTimeout(() => store.dispatch({ t: 'advance', messageId: m.id }), AUTO_ADVANCE_MS);
-    return () => clearTimeout(id);
-  }, [tw.done, s.message?.id]);
+    let timer: number | undefined;
+    const syncAutoAdvance = () => {
+      window.clearTimeout(timer);
+      if (document.visibilityState !== 'visible') return;
+      timer = window.setTimeout(() => {
+        const current = store.get().message;
+        if (document.visibilityState === 'visible' && current?.id === m.id && current.mode === 'auto') {
+          store.dispatch({ t: 'advance', messageId: m.id });
+        }
+      }, AUTO_ADVANCE_MS);
+    };
+    document.addEventListener('visibilitychange', syncAutoAdvance);
+    syncAutoAdvance();
+    return () => {
+      document.removeEventListener('visibilitychange', syncAutoAdvance);
+      window.clearTimeout(timer);
+    };
+  }, [store, tw.done, s.message?.id, s.message?.mode]);
 
   useBattleHudInput(store, advance);
 
@@ -455,7 +368,7 @@ export function BattleHud({ store }: { store: HudStore }) {
       battleRef.current?.querySelector<HTMLElement>('button.nq-focus')?.focus();
     });
     return () => cancelAnimationFrame(frame);
-  }, [s.cursor, s.menu, s.question, s.result]);
+  }, [s.cursor, s.menu, s.chargeSkills, s.skillDetails, s.question, s.result]);
 
   const onStageClick = (e: JSX.TargetedMouseEvent<HTMLDivElement>) => {
     if (e.target !== e.currentTarget) return;
@@ -463,16 +376,17 @@ export function BattleHud({ store }: { store: HudStore }) {
   };
 
   const bigMenu = s.menu === 'skills' || s.menu === 'items' || s.menu === 'swap';
+  const bossBattle = !!s.enemy?.isBoss;
 
   return (
     <div ref={battleRef} class="nq-battle" onClick={onStageClick}>
       {s.message && s.menu !== 'commands' && (
-        <div class="nq-win nq-box" onClick={() => !bigMenu && advance()}>
+        <div class={`nq-win nq-box ${bossBattle ? 'nq-box-boss' : ''}`} onClick={() => !bigMenu && advance()}>
           <p class="nq-box-text">
             <span class="nq-box-star" aria-hidden="true">
               ＊
             </span>
-            <TypedText text={s.message.text} n={tw.n} />
+            <TypedText segments={tw.segments} n={tw.n} />
           </p>
           {tw.done && waits(s.message) && (
             <span class="nq-box-next" aria-label={t('battle.tapToAdvance')}>
@@ -487,7 +401,9 @@ export function BattleHud({ store }: { store: HudStore }) {
       <Popups list={s.popups} />
       {s.banner && <Banner b={s.banner} />}
 
-      <div class="nq-panel">{s.enemy && <EnemyWindow e={s.enemy} />}</div>
+      <div class={`nq-panel ${bossBattle ? 'nq-panel-boss' : ''}`}>
+        {s.enemy && <EnemyWindow e={s.enemy} />}
+      </div>
       {!s.intro && !s.result && (
         <div class="nq-bottom-rail">
           {s.menu === 'commands' && (
@@ -498,16 +414,13 @@ export function BattleHud({ store }: { store: HudStore }) {
           {s.menu !== 'commands' && <div class="nq-bottom-command-spacer" aria-hidden="true" />}
           <div class="nq-party">
             {s.allies.map((a) => (
-              <AllyRow
-                key={a.id}
-                a={a}
-                active={s.allies.length > 1 && s.actorId === a.id && menuOpen}
-                gauges={a.isHero ? s.gauges : []}
-              />
+              <AllyRow key={a.id} a={a} active={s.allies.length > 1 && s.actorId === a.id && menuOpen} />
             ))}
           </div>
         </div>
       )}
+
+      {!s.intro && !s.result && <ChargeControl s={s} store={store} />}
 
       {s.menu === 'skills' && (
         <>
@@ -524,15 +437,7 @@ export function BattleHud({ store }: { store: HudStore }) {
       {s.menu === 'items' && <ItemList s={s} store={store} />}
       {s.menu === 'swap' && <SwapList s={s} store={store} />}
 
-      {s.question && (
-        <QuestionFrame
-          host={s.question.host}
-          title={s.question.skillName}
-          subject={s.question.subject}
-          hint={s.question.hint}
-          aside={<QuestionStrip s={s} />}
-        />
-      )}
+      {s.question && <QuestionFrame host={s.question.host} title={s.question.skillName} />}
       {s.question && s.shake > 0 && <div key={s.shake} class="nq-hitflash" aria-hidden="true" />}
       {s.result && (
         <BattleResultPanel

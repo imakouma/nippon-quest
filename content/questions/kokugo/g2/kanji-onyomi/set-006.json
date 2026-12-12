@@ -1,0 +1,192 @@
+[
+  {
+    "id": "kokugo.g2.kanji-onyomi.0151",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "こう門を くぐる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "もん"
+      ]
+    },
+    "explanation": "「こう門を くぐる」の「門」は「もん」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-onyomi.0152",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "夜けいを ながめる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "や"
+      ]
+    },
+    "explanation": "「夜けいを ながめる」の「夜」は「や」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-onyomi.0153",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "野きゅうを する",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "や"
+      ]
+    },
+    "explanation": "「野きゅうを する」の「野」は「や」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-onyomi.0154",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "友じんと あう",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "ゆう"
+      ]
+    },
+    "explanation": "「友じんと あう」の「友」は「ゆう」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-onyomi.0155",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "どうぐを し用する",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "よう"
+      ]
+    },
+    "explanation": "「どうぐを し用する」の「用」は「よう」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-onyomi.0156",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "にち曜びに あそぶ",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "よう"
+      ]
+    },
+    "explanation": "「にち曜びに あそぶ」の「曜」は「よう」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-onyomi.0157",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "来ねんの よていを たてる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "らい"
+      ]
+    },
+    "explanation": "「来ねんの よていを たてる」の「来」は「らい」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-onyomi.0158",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "１里は やく ４キロメートルだ",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "り"
+      ]
+    },
+    "explanation": "「１里は やく ４キロメートルだ」の「里」は「り」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-onyomi.0159",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "理かの じっけんを する",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "り"
+      ]
+    },
+    "explanation": "「理かの じっけんを する」の「理」は「り」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-onyomi.0160",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "でん話を かける",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "わ"
+      ]
+    },
+    "explanation": "「でん話を かける」の「話」は「わ」と 読[よ]みます。"
+  }
+]

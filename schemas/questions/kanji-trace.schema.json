@@ -77,17 +77,17 @@
               "hintWord": {
                 "type": "string",
                 "minLength": 1,
-                "description": "ことばの れい（RubyText）。例 \"山[やま]\""
+                "description": "ことばの例（RubyText）"
               },
               "strokeCount": {
                 "type": "integer",
                 "exclusiveMinimum": 0,
-                "description": "画数。表示だけ（書き順は判定しない）"
+                "description": "画数（表示のみ）"
               },
               "guideImage": {
                 "type": "string",
                 "minLength": 1,
-                "description": "お手本の画像。省略時はフォントで描く"
+                "description": "お手本画像。省略時はフォントで描く"
               },
               "choices": {
                 "type": "array",
@@ -96,13 +96,11 @@
                   "minLength": 1
                 },
                 "minItems": 2,
-                "maxItems": 6,
-                "description": "reading のときの選択肢"
+                "maxItems": 8
               },
               "answer": {
                 "type": "string",
-                "minLength": 1,
-                "description": "reading のときの正解（choices のどれか）"
+                "minLength": 1
               }
             },
             "required": [

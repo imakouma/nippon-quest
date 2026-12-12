@@ -7,10 +7,10 @@
       "subject": "sansu",
       "name": "たしざん",
       "goals": 5,
-      "questions": 27,
+      "questions": 35,
       "confirmedTermQuestions": 25,
       "linked": 27,
-      "unreviewed": 0,
+      "unreviewed": 8,
       "confirmedTermUnreviewed": 0,
       "placementKind": "spans-terms"
     },
@@ -19,10 +19,10 @@
       "subject": "sansu",
       "name": "ひきざん",
       "goals": 3,
-      "questions": 20,
+      "questions": 23,
       "confirmedTermQuestions": 20,
       "linked": 20,
-      "unreviewed": 0,
+      "unreviewed": 3,
       "confirmedTermUnreviewed": 0,
       "placementKind": "spans-terms"
     },
@@ -30,11 +30,11 @@
       "unitId": "sansu.g1.kazu-100",
       "subject": "sansu",
       "name": "100までの かず",
-      "goals": 2,
-      "questions": 41,
+      "goals": 3,
+      "questions": 54,
       "confirmedTermQuestions": 16,
       "linked": 41,
-      "unreviewed": 0,
+      "unreviewed": 13,
       "confirmedTermUnreviewed": 0,
       "placementKind": "spans-terms"
     },
@@ -43,10 +43,10 @@
       "subject": "sansu",
       "name": "とけいと せいかつ",
       "goals": 2,
-      "questions": 16,
+      "questions": 17,
       "confirmedTermQuestions": 0,
       "linked": 16,
-      "unreviewed": 0,
+      "unreviewed": 1,
       "confirmedTermUnreviewed": 0,
       "placementKind": "spans-terms"
     },
@@ -67,10 +67,10 @@
       "subject": "kokugo",
       "name": "1年[ねん]の漢字[かんじ]",
       "goals": 2,
-      "questions": 57,
+      "questions": 297,
       "confirmedTermQuestions": 0,
       "linked": 57,
-      "unreviewed": 0,
+      "unreviewed": 240,
       "confirmedTermUnreviewed": 0,
       "placementKind": "spans-terms"
     },
@@ -347,8 +347,18 @@
       "severity": "review"
     },
     {
+      "unitId": "sansu.g1.tashizan",
+      "kind": "some-questions-unreviewed",
+      "severity": "review"
+    },
+    {
       "unitId": "sansu.g1.hikizan",
       "kind": "ambiguous-term-placement",
+      "severity": "review"
+    },
+    {
+      "unitId": "sansu.g1.hikizan",
+      "kind": "some-questions-unreviewed",
       "severity": "review"
     },
     {
@@ -357,13 +367,28 @@
       "severity": "review"
     },
     {
+      "unitId": "sansu.g1.kazu-100",
+      "kind": "some-questions-unreviewed",
+      "severity": "review"
+    },
+    {
       "unitId": "sansu.g1.tokei",
       "kind": "ambiguous-term-placement",
       "severity": "review"
     },
     {
+      "unitId": "sansu.g1.tokei",
+      "kind": "some-questions-unreviewed",
+      "severity": "review"
+    },
+    {
       "unitId": "kokugo.g1.kanji",
       "kind": "ambiguous-term-placement",
+      "severity": "review"
+    },
+    {
+      "unitId": "kokugo.g1.kanji",
+      "kind": "some-questions-unreviewed",
       "severity": "review"
     },
     {

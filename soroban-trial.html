@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>そろばんはじき体験｜ニホンクエスト</title>
+    <link rel="stylesheet" href="/src/ui/app.css" />
+    <link rel="stylesheet" href="/src/tools/sorobanTrial.css" />
+  </head>
+  <body hidden>
+    <main id="lesson">
+      <section id="lesson-panel">
+        <div id="host"></div>
+        <div id="lesson-actions">
+          <p id="message" role="status"></p>
+          <button id="next" type="button" disabled>よみこみ中</button>
+        </div>
+      </section>
+    </main>
+    <div id="app" hidden>
+      <header id="battle-guide">
+        <p id="gauge-message" role="status"></p>
+        <button id="restart" type="button">もういちど</button>
+      </header>
+      <div id="game-root"></div>
+      <div id="ui-layer" aria-live="polite"></div>
+    </div>
+    <script type="module">
+      if (window.parent !== window && new URLSearchParams(location.search).get('play') === '1') {
+        document.body.hidden = false;
+        import('/src/tools/sorobanTrial.ts');
+      } else {
+        location.replace('./learning-atlas/math-atlas.html?subject=sansu&map=skills&skill=sk-math-3-04');
+      }
+    </script>
+  </body>
+</html>

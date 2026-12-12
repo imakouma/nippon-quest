@@ -1,0 +1,630 @@
+[
+  {
+    "id": "legacy.sansu.g2.math-2-17.1baa95311c41",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-17",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_17",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "１つの正方形[せいほうけい]を、つぎのように 分[わ]けます。色[いろ]が ついたところを 分数[ぶんすう]で あらわすと、何分[なんぶん]の１になるでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "\\dfrac{1}{2}"
+        },
+        {
+          "id": "c2",
+          "text": "\\dfrac{1}{3}"
+        },
+        {
+          "id": "c3",
+          "text": "\\dfrac{1}{4}"
+        },
+        {
+          "id": "c4",
+          "text": "\\dfrac{1}{5}"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/legacy/150f50fd3ebc0270.png"
+    },
+    "explanation": "１つの正方形[せいほうけい]を 同[おな]じ 大[おお]きさに ３つに 分[わ]けたうちの １つ分[ぶん] なので、答[こた]えは \\dfrac{1}{3} になる。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-17.28d58316a19a",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-17",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_17",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのように、１つのものを 同[おな]じ 大[おお]きさに ４つに分[わ]けたとき、１つ分[ぶん]を なんというでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "\\dfrac{1}{3}"
+        },
+        {
+          "id": "c2",
+          "text": "\\dfrac{1}{4}"
+        },
+        {
+          "id": "c3",
+          "text": "\\dfrac{1}{5}"
+        },
+        {
+          "id": "c4",
+          "text": "\\dfrac{1}{6}"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/legacy/499e9ab12fe1cced.png"
+    },
+    "explanation": "１つのものを 同[おな]じ 大[おお]きさに ４つに分[わ]けたとき、１つ分[ぶん]を \\dfrac{1}{4}（よんぶんのいち）という。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-17.47bcf0c13ec5",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-17",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_17",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "１つの正方形[せいほうけい]を、つぎのように 分[わ]けます。色[いろ]が ついたところを 分数[ぶんすう]で あらわすと、何分[なんぶん]の１になるでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "\\dfrac{1}{2}"
+        },
+        {
+          "id": "c2",
+          "text": "\\dfrac{1}{3}"
+        },
+        {
+          "id": "c3",
+          "text": "\\dfrac{1}{4}"
+        },
+        {
+          "id": "c4",
+          "text": "\\dfrac{1}{5}"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/31000de29c717f9d.png"
+    },
+    "explanation": "１つの正方形[せいほうけい]を 同[おな]じ 大[おお]きさに ２つに 分[わ]けたうちの １つ分[ぶん] なので、答[こた]えは \\dfrac{1}{2} になる。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-17.544275171ee9",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-17",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_17",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "１つの正方形[せいほうけい]を、つぎのように 分[わ]けます。色[いろ]が ついたところを 分数[ぶんすう]で あらわすと、何分[なんぶん]の１になるでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "\\dfrac{1}{2}"
+        },
+        {
+          "id": "c2",
+          "text": "\\dfrac{1}{3}"
+        },
+        {
+          "id": "c3",
+          "text": "\\dfrac{1}{4}"
+        },
+        {
+          "id": "c4",
+          "text": "\\dfrac{1}{5}"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/legacy/d9c74c70f0990f6a.png"
+    },
+    "explanation": "１つの正方形[せいほうけい]を 同[おな]じ 大[おお]きさに ４つに 分[わ]けたうちの １つ分[ぶん] なので、答[こた]えは \\dfrac{1}{4} になる。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-17.56b737970858",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-17",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_17",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "左[ひだり]のような \\dfrac{1}{4} の ケーキを 何[なん]ばいすると 右[みぎ]のような まるいケーキに なるでしょう。",
+      "answers": [
+        "4"
+      ],
+      "template": "{{INPUT}} ばい",
+      "suffix": "ばい",
+      "promptImage": "questions/legacy/c8679d3c10f88a63.png"
+    },
+    "explanation": "もとの 1つを 同[おな]じ 大[おお]きさに 4つに 分[わ]けた 1つ分[ぶん]です。その 4つ分[ぶん]を 合[あ]わせると もとの 1つに なるので、4ばいです。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-17.6267c1594057",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-17",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_17",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "１本[ほん]のテープを、つぎのように 同[おな]じ大[おお]きさに 分[わ]けます。色[いろ]が ついたところを 分数[ぶんすう]で あらわすと、何分[なんぶん]の１になるでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "\\dfrac{1}{3}"
+        },
+        {
+          "id": "c2",
+          "text": "\\dfrac{1}{4}"
+        },
+        {
+          "id": "c3",
+          "text": "\\dfrac{1}{5}"
+        },
+        {
+          "id": "c4",
+          "text": "\\dfrac{1}{6}"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/legacy/7b66886b1d8cf122.png"
+    },
+    "explanation": "１本[ほん]のテープを 同[おな]じ大[おお]きさに ４つに 分[わ]けたうちの １つ分[ぶん] なので、答[こた]えは \\dfrac{1}{4} になる。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-17.6a31345deb9e",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-17",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_17",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "\\dfrac{1}{4} は、なんとよむでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "4分[ぶん]の1"
+        },
+        {
+          "id": "c2",
+          "text": "1分[ぶん]の4"
+        },
+        {
+          "id": "c3",
+          "text": "1の4ばい"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g2/visuals/fraction-read-4.svg",
+      "promptSpeech": "\\dfrac{1}{4} は、なんとよむでしょう。 同じ大きさに4つに分け、1つぶんに色をつけた図。"
+    },
+    "explanation": "\\dfrac{1}{4} は、4分[ぶん]の1（よんぶんのいち）とよむ。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-17.76dfb42ff65d",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-17",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_17",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "１本[ほん]のテープを、つぎのように 同[おな]じ大[おお]きさに 分[わ]けます。色[いろ]が ついたところを 分数[ぶんすう]で あらわすと、何分[なんぶん]の１になるでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "\\dfrac{1}{3}"
+        },
+        {
+          "id": "c2",
+          "text": "\\dfrac{1}{4}"
+        },
+        {
+          "id": "c3",
+          "text": "\\dfrac{1}{5}"
+        },
+        {
+          "id": "c4",
+          "text": "\\dfrac{1}{6}"
+        }
+      ],
+      "answer": "c4",
+      "shuffle": true,
+      "promptImage": "questions/legacy/c38722c0fa177aa0.png"
+    },
+    "explanation": "１本[ほん]のテープを 同[おな]じ大[おお]きさに ６つに 分[わ]けたうちの １つ分[ぶん] なので、答[こた]えは \\dfrac{1}{6} になる。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-17.803423b0cf0b",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-17",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_17",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "１本[ほん]のテープを、つぎのように 同[おな]じ大[おお]きさに 分[わ]けます。色[いろ]が ついたところを 分数[ぶんすう]で あらわすと、何分[なんぶん]の１になるでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "\\dfrac{1}{2}"
+        },
+        {
+          "id": "c2",
+          "text": "\\dfrac{1}{3}"
+        },
+        {
+          "id": "c3",
+          "text": "\\dfrac{1}{4}"
+        },
+        {
+          "id": "c4",
+          "text": "\\dfrac{1}{5}"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/legacy/15faf5f1e3a6a970.png"
+    },
+    "explanation": "１本[ほん]のテープを 同[おな]じ大[おお]きさに ３つに 分[わ]けたうちの １つ分[ぶん] なので、答[こた]えは \\dfrac{1}{3} になる。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-17.8ce273336ef2",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-17",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_17",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "\\dfrac{1}{6} を 何[なん]ばいすると １になるでしょう。",
+      "answers": [
+        "6"
+      ],
+      "template": "{{INPUT}} ばい",
+      "suffix": "ばい",
+      "promptImage": "questions/legacy/839a82593d793225.png"
+    },
+    "explanation": "もとの 1つを 同[おな]じ 大[おお]きさに 6つに 分[わ]けた 1つ分[ぶん]です。その 6つ分[ぶん]を 合[あ]わせると もとの 1つに なるので、6ばいです。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-17.9bf8bf5a24e4",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-17",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_17",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "１本[ほん]のテープを、つぎのように 同[おな]じ大[おお]きさに 分[わ]けます。色[いろ]が ついたところを 分数[ぶんすう]で あらわすと、何分[なんぶん]の１になるでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "\\dfrac{1}{2}"
+        },
+        {
+          "id": "c2",
+          "text": "\\dfrac{1}{3}"
+        },
+        {
+          "id": "c3",
+          "text": "\\dfrac{1}{4}"
+        },
+        {
+          "id": "c4",
+          "text": "\\dfrac{1}{5}"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/cbbd2266ba7b59d1.png"
+    },
+    "explanation": "１本[ほん]のテープを 同[おな]じ大[おお]きさに ２つに 分[わ]けたうちの １つ分[ぶん] なので、答[こた]えは \\dfrac{1}{2} になる。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-17.9c33c2d7e269",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-17",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_17",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのように、１つのものを 同[おな]じ 大[おお]きさに ２つに分[わ]けたとき、１つ分[ぶん]を なんというでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "\\dfrac{1}{2}"
+        },
+        {
+          "id": "c2",
+          "text": "\\dfrac{1}{3}"
+        },
+        {
+          "id": "c3",
+          "text": "\\dfrac{1}{4}"
+        },
+        {
+          "id": "c4",
+          "text": "\\dfrac{1}{5}"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/1c1fc32afe3812ac.png"
+    },
+    "explanation": "１つのものを 同[おな]じ 大[おお]きさに ２つに分[わ]けたとき、１つ分[ぶん]を \\dfrac{1}{2}（にぶんのいち）という。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-17.af88270cdba0",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-17",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_17",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "左[ひだり]のような \\dfrac{1}{2} の ケーキを 何[なん]ばいすると 右[みぎ]のような まるいケーキに なるでしょう。",
+      "answers": [
+        "2"
+      ],
+      "template": "{{INPUT}} ばい",
+      "suffix": "ばい",
+      "promptImage": "questions/legacy/bc4be7d41925ca55.png"
+    },
+    "explanation": "もとの 1つを 同[おな]じ 大[おお]きさに 2つに 分[わ]けた 1つ分[ぶん]です。その 2つ分[ぶん]を 合[あ]わせると もとの 1つに なるので、2ばいです。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-17.b1feaad2960d",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-17",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_17",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "\\dfrac{1}{3} を 何[なん]ばいすると １になるでしょう。",
+      "answers": [
+        "3"
+      ],
+      "template": "{{INPUT}} ばい",
+      "suffix": "ばい",
+      "promptImage": "questions/legacy/c0739efce67df77f.png"
+    },
+    "explanation": "もとの 1つを 同[おな]じ 大[おお]きさに 3つに 分[わ]けた 1つ分[ぶん]です。その 3つ分[ぶん]を 合[あ]わせると もとの 1つに なるので、3ばいです。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-17.b8fb1fbdea33",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-17",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_17",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "\\dfrac{1}{2} や \\dfrac{1}{4} のような かずを なんというでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "分数[ぶんすう]"
+        },
+        {
+          "id": "c2",
+          "text": "小数[しょうすう]"
+        },
+        {
+          "id": "c3",
+          "text": "ばい"
+        },
+        {
+          "id": "c4",
+          "text": "せい数[かず]"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g2/visuals/fraction-examples.svg",
+      "promptSpeech": "\\dfrac{1}{2} や \\dfrac{1}{4} のような かずを なんというでしょう。 左は2つに等分したうちの1つ、右は4つに等分したうちの1つに色をつけた図。"
+    },
+    "explanation": "\\dfrac{1}{2} や \\dfrac{1}{4} のような かずを 分数[ぶんすう]という。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-17.bd5116ba0ddb",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-17",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_17",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "\\dfrac{1}{2} は、なんとよむでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "2分[ぶん]の1"
+        },
+        {
+          "id": "c2",
+          "text": "1分[ぶん]の2"
+        },
+        {
+          "id": "c3",
+          "text": "1の2ばい"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g2/visuals/fraction-read-2.svg",
+      "promptSpeech": "\\dfrac{1}{2} は、なんとよむでしょう。 同じ大きさに2つに分け、1つぶんに色をつけた図。"
+    },
+    "explanation": "\\dfrac{1}{2} は、2分[ぶん]の1（にぶんのいち）とよむ。"
+  },
+  {
+    "id": "sansu.g2.curriculum.equal-halves",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-17",
+    "tags": [
+      "source:original",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "色[いろ]の ついたところが もとの 2分[ぶん]の1なのは どちらですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "あ"
+        },
+        {
+          "id": "c2",
+          "text": "い"
+        },
+        {
+          "id": "c3",
+          "text": "あ と い"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g2/curriculum/equal-halves.svg",
+      "promptSpeech": "あは長方形[ちょうほうけい]を同[おな]じ大[おお]きさに2つ、いは小[ちい]さい部分[ぶぶん]と大[おお]きい部分[ぶぶん]に分[わ]けています。左[ひだり]が色[いろ]つきです。"
+    },
+    "explanation": "2分[ぶん]の1は、同[おな]じ 大[おお]きさに 2つに 分[わ]けた 1つ分[ぶん]です。あは 2つの 大[おお]きさが 同[おな]じです。いは ちがいます。"
+  },
+  {
+    "id": "sansu.g2.curriculum.fold-quarter",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-17",
+    "tags": [
+      "source:original",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "紙[かみ]を はんぶんに おり、もういちど はんぶんに おります。開[ひら]いたときの 1つ分[ぶん]は？",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "4分[ぶん]の1"
+        },
+        {
+          "id": "c2",
+          "text": "2分[ぶん]の1"
+        },
+        {
+          "id": "c3",
+          "text": "3分[ぶん]の1"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g2/curriculum/fold-quarter.svg",
+      "promptSpeech": "正方形[せいほうけい]をたてとよこのまん中[なか]でおり、同[おな]じ大[おお]きさの4つに分[わ]けた図[ず]です。"
+    },
+    "explanation": "はじめの はんぶんが、それぞれ さらに 2つに 分[わ]かれます。同[おな]じ 大[おお]きさの 4つの うちの 1つなので、4分[ぶん]の1です。"
+  },
+  {
+    "id": "sansu.g2.balance.half-shape-reason",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-17",
+    "tags": [
+      "source:original",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "あ と い は、同[おな]じ 大[おお]きさの 紙[かみ]です。色[いろ]の ついたところが、どちらも もとの2分[ぶん]の1と いえる 理由[りゆう]は どれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "どちらも、同[おな]じ 大[おお]きさの2つに 分[わ]けた1つ分[ぶん]だから。"
+        },
+        {
+          "id": "c2",
+          "text": "色[いろ]の ついた 形[かたち]が ちがうと、2分[ぶん]の1には ならないから。"
+        },
+        {
+          "id": "c3",
+          "text": "色[いろ]を1か所[しょ] ぬれば、いつでも2分[ぶん]の1だから。"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g2/balance/half-shapes.svg",
+      "promptSpeech": "同[おな]じ 大[おお]きさの 長方形[ちょうほうけい]が2まい。あは 左右[さゆう]に 等[ひと]しく 分[わ]けて 左[ひだり]を、いは 左上[ひだりうえ]から 右下[みぎした]へ 切[き]って できた 片方[かたほう]を ぬっています。"
+    },
+    "explanation": "あは 左右[さゆう]に 同[おな]じ 大[おお]きさに 分[わ]けています。いは ななめに 切[き]ると、ぴったり 重[かさ]なる2つの 三角形[さんかくけい]に なります。分[わ]けた 形[かたち]が ちがっても、もとの 紙[かみ]を 同[おな]じ 大[おお]きさに2つに 分[わ]けた1つ分[ぶん]は、2分[ぶん]の1です。"
+  }
+]

@@ -5,6 +5,7 @@
   "area": "ehime",
   "motifId": "shimanami",
   "element": "mizu",
+  "subjectAffinity": "sansu",
   "weakness": "mori",
   "baseStats": {
     "hp": 266.4,
@@ -72,7 +73,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "kaze",
+      "element": "esper",
       "skills": [
         "sk-kaikyo-no-kaze",
         "sk-habataki"

@@ -1,0 +1,10 @@
+{
+  "$schema": "../../schemas/items.schema.json",
+  "blurb": "きらきら ひかる ふしぎな のみもの。のむと MPが ぜんぶ かいふくする。",
+  "iconKey": "item.common-mana-elixir",
+  "id": "common-mana-elixir",
+  "kind": "consumable",
+  "name": "マナエリクサー",
+  "price": 100,
+  "use": { "mp": 999 }
+}

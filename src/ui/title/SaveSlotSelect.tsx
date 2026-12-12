@@ -1,7 +1,9 @@
 import { useEffect } from 'preact/hooks';
 import type { SlotId, SlotSummary } from '../../core/state/slots';
 import { useRef } from 'preact/hooks';
+import { RubyLabel } from '../RubyLabel';
 import { t } from '../i18n';
+import { displayText } from '../ruby';
 import { useModalFocus } from '../useModalFocus';
 import './title.css';
 
@@ -53,6 +55,14 @@ export function SaveSlotSelect({
       aria-modal="true"
       aria-label={t('saveSlots.title')}
       tabindex={-1}
+      onKeyDown={(event) => {
+        if (event.key !== 'z' && event.key !== 'Z') return;
+        const button = event.target;
+        if (!(button instanceof HTMLButtonElement) || button.disabled) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (!event.repeat) button.click();
+      }}
     >
       <h2>{t(mode === 'new' ? 'saveSlots.newTitle' : 'saveSlots.continueTitle')}</h2>
       <div>
@@ -68,8 +78,20 @@ export function SaveSlotSelect({
             {slot.corrupted ? (
               <span>{t('saveSlots.corrupted')}</span>
             ) : slot.exists ? (
-              <span>
-                Lv{slot.level} ・ ★{slot.signs ?? 0}
+              <span class="nq-save-slot-data">
+                <bdi class="nq-save-slot-name">{slot.name}</bdi>
+                <span>Lv{slot.level}</span>
+                {slot.source === 'google' ? (
+                  <img
+                    class="nq-save-slot-google"
+                    src={`${import.meta.env.BASE_URL}google-account-square.png`}
+                    alt={displayText(t('saveSlots.google'))}
+                    width="28"
+                    height="28"
+                  />
+                ) : (
+                  <RubyLabel text={t('saveSlots.device')} />
+                )}
               </span>
             ) : (
               <span>{t('saveSlots.empty')}</span>

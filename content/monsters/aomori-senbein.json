@@ -4,8 +4,9 @@
   "name": "センベイン",
   "area": "aomori",
   "motifId": "senbeijiru",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 18,
     "mp": 4.2,

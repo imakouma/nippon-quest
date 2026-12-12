@@ -1,3 +1,11 @@
+import { encounterLevel } from '../../core/battle/setup';
+import {
+  decideContentEncounterStep,
+  type EncounterSelection,
+  type EncounterStepContext,
+} from '../../core/encounter/contentAdapter';
+import type { EncounterDecision, EncounterPolicyState } from '../../core/encounter/policy';
+import type { Rng } from '../../core/rng';
 import type { BattleEndPayload, BattleSceneData, EncounterSource } from '../battle/contracts';
 import type { FieldFlowContext, FieldFlowRuntime } from './fieldFlowRuntime';
 export type { EncounterSource } from '../battle/contracts';
@@ -17,13 +25,13 @@ export type EncounterResultPolicy =
   | { type: 'complete-arena'; won: boolean };
 
 export interface EncounterResultHandlers {
-  respawn(): Promise<void> | void;
+  respawn(flow: EncounterFlowContext): Promise<void> | void;
   completeArena(opponentId: string, won: boolean): Promise<void> | void;
   completeMidBoss(): Promise<void> | void;
   completeAreaBoss(): Promise<void> | void;
   completeLastBoss(): Promise<void> | void;
   completeRegionBoss(regionId: string): Promise<void> | void;
-  completeIslandBoss(islandId: string): Promise<void> | void;
+  completeIslandBoss(islandId: string, flow: EncounterFlowContext): Promise<void> | void;
 }
 
 export function encounterResultPolicy(
@@ -33,6 +41,11 @@ export function encounterResultPolicy(
   switch (source.type) {
     case 'arena':
       return { type: 'complete-arena', won: result.outcome === 'victory' };
+    case 'aomori-festival':
+    case 'aomori-rival':
+    case 'aomori-first-wild':
+    case 'script':
+      return { type: 'continue' };
     case 'random':
       return result.outcome === 'defeat' ? { type: 'respawn' } : { type: 'continue' };
     case 'mid-boss':
@@ -49,9 +62,10 @@ export async function applyEncounterResultPolicy(
   context: EncounterContext,
   policy: EncounterResultPolicy,
   handlers: EncounterResultHandlers,
+  flow: EncounterFlowContext,
 ): Promise<void> {
   if (policy.type === 'continue') return;
-  if (policy.type === 'respawn') return handlers.respawn();
+  if (policy.type === 'respawn') return handlers.respawn(flow);
   if (policy.type === 'complete-arena') {
     if (context.source.type === 'arena') await handlers.completeArena(context.source.opponentId, policy.won);
     return;
@@ -66,9 +80,13 @@ export async function applyEncounterResultPolicy(
     case 'region-boss':
       return handlers.completeRegionBoss(context.source.regionId);
     case 'island-boss':
-      return handlers.completeIslandBoss(context.source.islandId);
+      return handlers.completeIslandBoss(context.source.islandId, flow);
     case 'random':
     case 'arena':
+    case 'aomori-festival':
+    case 'aomori-rival':
+    case 'aomori-first-wild':
+    case 'script':
       return;
   }
 }
@@ -85,13 +103,16 @@ export interface EncounterLifecyclePorts {
     context: EncounterContext,
     result: EncounterResult,
     policy: EncounterResultPolicy,
+    flow: EncounterFlowContext,
   ): Promise<void> | void;
 }
 
 export interface EncounterLifecycle {
   readonly active: EncounterContext | null;
   start(context: EncounterContext): Promise<boolean>;
-  finish(encounterId: string, result: EncounterResult): Promise<void>;
+  startInFlow(context: EncounterContext, flow: EncounterFlowContext): Promise<EncounterResult | null>;
+  resumeResult(context: EncounterContext, result: EncounterResult): Promise<boolean>;
+  finish(encounterId: string, result: EncounterResult): Promise<boolean>;
   cancel(): void;
 }
 
@@ -101,8 +122,9 @@ interface ActiveEncounter {
   acceptingResult: boolean;
   result: Promise<EncounterResult>;
   resolveResult: (result: EncounterResult) => void;
-  completed: Promise<void>;
-  resolveCompleted: () => void;
+  completed: Promise<boolean>;
+  resolveCompleted: (applied: boolean) => void;
+  resultApplied: boolean;
   restoreRequired: boolean;
   restore: Promise<void> | null;
 }
@@ -146,11 +168,10 @@ class DefaultEncounterLifecycle implements EncounterLifecycle {
     return this.current?.context ?? null;
   }
 
-  async start(context: EncounterContext): Promise<boolean> {
-    if (this.current) return false;
-
+  private activate(context: EncounterContext): ActiveEncounter | null {
+    if (this.current) return null;
     const result = deferred<EncounterResult>();
-    const completed = deferred<void>();
+    const completed = deferred<boolean>();
     const active: ActiveEncounter = {
       context,
       enteredFlow: false,
@@ -159,59 +180,101 @@ class DefaultEncounterLifecycle implements EncounterLifecycle {
       resolveResult: result.resolve,
       completed: completed.promise,
       resolveCompleted: completed.resolve,
+      resultApplied: false,
       restoreRequired: false,
       restore: null,
     };
     this.current = active;
+    return active;
+  }
+
+  private async runActive(active: ActiveEncounter, flow: EncounterFlowContext): Promise<EncounterResult> {
+    const { context } = active;
+    active.enteredFlow = true;
+    const restoreOnce = () =>
+      (active.restore ??= Promise.resolve()
+        .then(() => this.ports.restoreField(context))
+        .then(() => undefined));
+
+    try {
+      flow.throwIfCancelled();
+      active.restoreRequired = true;
+      await this.ports.prepareField(context);
+      flow.throwIfCancelled();
+      await this.ports.launchBattle(context);
+      const battleResult = await waitForResult(active, flow.signal);
+      flow.throwIfCancelled();
+      await restoreOnce();
+      await this.ports.applyResult(
+        context,
+        battleResult,
+        encounterResultPolicy(context.source, battleResult),
+        flow,
+      );
+      active.resultApplied = true;
+      return battleResult;
+    } finally {
+      if (active.restoreRequired) await restoreOnce();
+    }
+  }
+
+  private async complete(active: ActiveEncounter): Promise<void> {
+    try {
+      if (active.restoreRequired) {
+        active.restore ??= Promise.resolve()
+          .then(() => this.ports.restoreField(active.context))
+          .then(() => undefined);
+        await active.restore;
+      }
+    } finally {
+      if (this.current === active) this.current = null;
+      active.acceptingResult = false;
+      active.resolveCompleted(active.resultApplied);
+    }
+  }
+
+  async start(context: EncounterContext): Promise<boolean> {
+    const active = this.activate(context);
+    if (!active) return false;
     let started = false;
 
     try {
       await this.ports.flow.run(`encounter-${context.source.type}`, async (flow) => {
         started = true;
-        active.enteredFlow = true;
-        const restoreOnce = () =>
-          (active.restore ??= Promise.resolve()
-            .then(() => this.ports.restoreField(context))
-            .then(() => undefined));
-
-        try {
-          flow.throwIfCancelled();
-          active.restoreRequired = true;
-          await this.ports.prepareField(context);
-          flow.throwIfCancelled();
-          await this.ports.launchBattle(context);
-          const battleResult = await waitForResult(active, flow.signal);
-          flow.throwIfCancelled();
-          await restoreOnce();
-          await this.ports.applyResult(
-            context,
-            battleResult,
-            encounterResultPolicy(context.source, battleResult),
-          );
-        } finally {
-          if (active.restoreRequired) await restoreOnce();
-        }
+        await this.runActive(active, flow);
       });
       return started;
     } finally {
-      if (active.restoreRequired) {
-        active.restore ??= Promise.resolve()
-          .then(() => this.ports.restoreField(context))
-          .then(() => undefined);
-        await active.restore;
-      }
-      if (this.current === active) this.current = null;
-      active.acceptingResult = false;
-      active.resolveCompleted();
+      await this.complete(active);
     }
   }
 
-  async finish(encounterId: string, result: EncounterResult): Promise<void> {
+  async startInFlow(context: EncounterContext, flow: EncounterFlowContext): Promise<EncounterResult | null> {
+    const active = this.activate(context);
+    if (!active) return null;
+    try {
+      return await this.runActive(active, flow);
+    } finally {
+      await this.complete(active);
+    }
+  }
+
+  async finish(encounterId: string, result: EncounterResult): Promise<boolean> {
     const active = this.current;
-    if (!active || !active.acceptingResult || active.context.id !== encounterId) return;
+    if (!active || !active.acceptingResult || active.context.id !== encounterId) return false;
     active.acceptingResult = false;
     active.resolveResult(result);
-    await active.completed;
+    return active.completed;
+  }
+
+  async resumeResult(context: EncounterContext, result: EncounterResult): Promise<boolean> {
+    if (this.current) return false;
+    const resumed = await this.ports.flow.run(`encounter-result-${context.source.type}`, async (flow) => {
+      await this.ports.applyResult(context, result, encounterResultPolicy(context.source, result), flow);
+      flow.throwIfCancelled();
+      return true;
+    });
+    return resumed === true;
   }
 
   cancel(): void {
@@ -230,4 +293,28 @@ class DefaultEncounterLifecycle implements EncounterLifecycle {
 
 export function createEncounterLifecycle(ports: EncounterLifecyclePorts): EncounterLifecycle {
   return new DefaultEncounterLifecycle(ports);
+}
+
+export function battleFromEncounterDecision(
+  decision: EncounterDecision<EncounterSelection>,
+  heroLevel: () => number,
+  rng: Rng,
+): BattleSceneData | null {
+  if (decision.kind === 'none') return null;
+  const { enemyId, zone, ground } = decision.encounter;
+  return { enemyId, level: encounterLevel(heroLevel(), rng), zone, ...(ground ? { ground } : {}) };
+}
+
+export function resolveEncounterStep(input: {
+  state: EncounterPolicyState;
+  context: EncounterStepContext;
+  rng: Rng;
+  heroLevel: () => number;
+  suppressed?: boolean;
+}): { state: EncounterPolicyState; battle: BattleSceneData | null } {
+  const result = decideContentEncounterStep(input.state, input.context, input.rng, input.suppressed);
+  return {
+    state: result.state,
+    battle: battleFromEncounterDecision(result.decision, input.heroLevel, input.rng),
+  };
 }

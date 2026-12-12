@@ -4,8 +4,9 @@
   "name": "アサヌノン",
   "area": "shiga",
   "motifId": "omi-jofu",
-  "element": "hikari",
-  "weakness": "yami",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 28.8,
     "mp": 6,

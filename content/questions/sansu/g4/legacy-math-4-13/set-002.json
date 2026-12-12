@@ -1,0 +1,41 @@
+[
+  {
+    "id": "legacy.sansu.g4.math-4-13.e310c7ff8e55",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 92.8÷8 =",
+      "answers": ["11.6"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。92.8÷8=11.6。11.6×8=92.8と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.f44d52606402",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 4.2÷3 =",
+      "answers": ["1.4"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。4.2÷3=1.4。1.4×3=4.2と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-13.f8bc867b010f",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-13",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_13", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 0.9÷10 =",
+      "answers": ["0.09"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。0.9÷10=0.09。0.09×10=0.9と、かけ算[ざん]でも確[たし]かめられます。"
+  }
+]

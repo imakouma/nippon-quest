@@ -4,9 +4,9 @@
   "name": "スズリン",
   "area": "yamanashi",
   "motifId": "amahata-suzuri",
-  "element": "tsuchi",
+  "element": "mizu",
   "subjectAffinity": "sansu",
-  "weakness": "kaze",
+  "weakness": "mori",
   "baseStats": {
     "hp": 30,
     "mp": 4.2,

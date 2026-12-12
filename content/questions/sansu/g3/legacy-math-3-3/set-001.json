@@ -1,0 +1,145 @@
+[
+  {
+    "id": "legacy.sansu.g3.math-3-3.6b475a9bc8af",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 48÷2 =",
+      "answers": ["24"]
+    },
+    "explanation": "48を 40と8に 分[わ]けます。40÷2=20、8÷2=4なので、20+4=24です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-3.8387117d9017",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 66÷6 =",
+      "answers": ["11"]
+    },
+    "explanation": "66を 60と6に 分[わ]けます。60÷6=10、6÷6=1なので、10+1=11です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-3.83f7925d5f32",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 69÷3 =",
+      "answers": ["23"]
+    },
+    "explanation": "69を 60と9に 分[わ]けます。60÷3=20、9÷3=3なので、20+3=23です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-3.8a80a7b7f5f4",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 88÷2 =",
+      "answers": ["44"]
+    },
+    "explanation": "88を 80と8に 分[わ]けます。80÷2=40、8÷2=4なので、40+4=44です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-3.8dabd15a5fc4",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 30÷3 =",
+      "answers": ["10"]
+    },
+    "explanation": "30は10が3こ分[ぶん]です。3÷3=1なので、10が1こ分[ぶん]の10です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-3.948880aa9455",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 80÷4 =",
+      "answers": ["20"]
+    },
+    "explanation": "80は10が8こ分[ぶん]です。8÷4=2なので、10が2こ分[ぶん]の20です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-3.ba48be77dc47",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 84÷4 =",
+      "answers": ["21"]
+    },
+    "explanation": "84を 80と4に 分[わ]けます。80÷4=20、4÷4=1なので、20+1=21です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-3.ea3e8454c128",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 96÷3 =",
+      "answers": ["32"]
+    },
+    "explanation": "96を 90と6に 分[わ]けます。90÷3=30、6÷3=2なので、30+2=32です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-3.ec06e5bd63fc",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 24÷2 =",
+      "answers": ["12"]
+    },
+    "explanation": "24を 20と4に 分[わ]けます。20÷2=10、4÷2=2なので、10+2=12です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-3.f2761705c1da",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 80÷2 =",
+      "answers": ["40"]
+    },
+    "explanation": "80は10が8こ分[ぶん]です。8÷2=4なので、10が4こ分[ぶん]の40です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-3.ff8a6183a7f7",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 90÷3 =",
+      "answers": ["30"]
+    },
+    "explanation": "90は10が9こ分[ぶん]です。9÷3=3なので、10が3こ分[ぶん]の30です。"
+  }
+]

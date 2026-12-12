@@ -31,6 +31,16 @@ export const walkFrame = (dir: Dir, col: 0 | 1 | 2): number => DIRS.indexOf(dir)
 /** バトルシート（左向き）のコマ番号 */
 export const BATTLE_POSE = { idle: 0, stepA: 1, stepB: 2, attack: 3, hurt: 4, victory: 5 } as const;
 
+/** バトル中に再生する主人公のドット絵。座標移動とは別に、各状態でコマ自体を変える。 */
+export const HERO_BATTLE_SEQUENCES = {
+  idle: [BATTLE_POSE.idle, BATTLE_POSE.stepA, BATTLE_POSE.idle, BATTLE_POSE.stepB],
+  attack: [BATTLE_POSE.stepA, BATTLE_POSE.attack, BATTLE_POSE.stepB, BATTLE_POSE.attack],
+  hurt: [BATTLE_POSE.hurt, BATTLE_POSE.idle, BATTLE_POSE.hurt],
+  knockout: [BATTLE_POSE.hurt, BATTLE_POSE.idle, BATTLE_POSE.hurt],
+  victory: [BATTLE_POSE.victory, BATTLE_POSE.idle, BATTLE_POSE.victory],
+} as const;
+export type HeroBattleAnimation = keyof typeof HERO_BATTLE_SEQUENCES;
+
 export interface Look {
   hair: string;
   skin: string;
@@ -44,6 +54,8 @@ export interface Look {
   shoes: string;
   hairStyle?: number;
   eyes?: number;
+  eyeColor?: number;
+  faceShape?: number;
   /** 着ている めいさんひんの そうび（描く じゅん） */
   costumes?: readonly CostumeArt[];
 }
@@ -113,6 +125,67 @@ const SIDE_TOP = [
 /** ぼうし無しのときの頭のてっぺん（上 4 行を差し替える） */
 const NOCAP_FRONT = ['....HHHHHH....', '..HHHHHHHHHH..', '.HHHHHHHHHHHH.', '.HHHHHHHHHHHH.'] as const;
 const NOCAP_SIDE = ['.....HHHHHH...', '...HHHHHHHHHH.', '..HHHHHHHHHHH.', '..HHHHHHHHHHH.'] as const;
+
+// The travel outfit uses the existing skin, hair, cloth and equipment channels.
+const HERO_FRONT = [
+  '.......hh.....',
+  '......hHH.....',
+  '...HHHHHHHH...',
+  '..HHHHHHHHHH..',
+  '.HHHHHHHhHHHH.',
+  '.HSSSHHSSSSH..',
+  '.HSeSSHSSeSH..',
+  '..SeSSSSSeS...',
+  '..SSSSSSSSS...',
+  '...SSSSSSS....',
+  '...RRRRRRR....',
+  '..TTRRGRRTTT..',
+  '.TTTTYRTTTTTT.',
+  '.tTTTYRTTYTTt.',
+  '.SS.TRYRYY.SS.',
+  '....TRRYYY....',
+  '...BBBBBBBB...',
+] as const;
+
+const HERO_BACK = [
+  '.......hh.....',
+  '......hHH.....',
+  '...HHHHHHHH...',
+  '..HHHHHHHHHH..',
+  '.HHHHHHHHHHHH.',
+  '.HHHHHHHHHHHH.',
+  '.HHHHHHHHHHHH.',
+  '..HHHHHHHHHH..',
+  '..hHHHHHHHHh..',
+  '...hhhhhhhh...',
+  '...RRRRRRRR...',
+  '..TTTTTTYTTT..',
+  '.TTTTTTYTTTTT.',
+  '.tTTTTYTTTTTt.',
+  '.SS.YYTTTT.SS.',
+  '....YYTTTT....',
+  '...BBBBBBBB...',
+] as const;
+
+const HERO_SIDE = [
+  '.......hh.....',
+  '......hHH.....',
+  '....HHHHHHH...',
+  '..HHHHHHHHHH..',
+  '..HHHHHHHHHHH.',
+  '..SSHHHHHHHHH.',
+  '.SeSSHHHHHHH..',
+  '.SeSSSHHHHHH..',
+  '..SSSSSHHHH...',
+  '...SSSSShh....',
+  '...RRRRRRR....',
+  '...GRTTTYTT...',
+  '....TTTYYTTT..',
+  '....TTSSYYYY..',
+  '.....TSSYYY...',
+  '.....RRTTT....',
+  '.....BBBBBB...',
+] as const;
 
 const FRONT_LEGS = {
   stepA: ['...BBB..BBB...', '....SS..SS....', '....SS..KKK...', '...KKK..KKK...', '...KKK........'],
@@ -207,6 +280,8 @@ export interface HeroAppearance {
   cloth: number;
   hairStyle?: number;
   eyes?: number;
+  eyeColor?: number;
+  faceShape?: number;
 }
 
 /** GameState.player.equipment（部位 → どうぐの id） */
@@ -227,13 +302,15 @@ export function heroLook(a: HeroAppearance, equipment: HeroEquipment = {}): Look
     hair: HERO_HAIR[a.hair] ?? NQ.hairBrown,
     skin: HERO_SKIN[a.skin] ?? NQ.skinLight,
     cap: costumes.some((c) => c.slot === 'head') || (a.hairStyle ?? 0) > 0 ? null : cloth,
-    top: NQ.paper,
-    scarf: cloth,
-    pack: NQ.orange,
-    pants: NQ.denim,
+    top: cloth,
+    scarf: NQ.paper,
+    pack: NQ.bark,
+    pants: NQ.sand,
     shoes: NQ.bark,
     hairStyle: a.hairStyle ?? 0,
     eyes: a.eyes ?? 0,
+    eyeColor: a.eyeColor ?? 0,
+    faceShape: a.faceShape ?? 0,
   };
 }
 
@@ -248,6 +325,16 @@ export const NPC_LOOKS: Readonly<Record<string, Look>> = {
     pack: null,
     pants: NQ.ink,
     shoes: NQ.ink,
+  },
+  'review-exchange': {
+    hair: NQ.hairBrown,
+    skin: NQ.skinLight,
+    cap: NQ.azure,
+    top: NQ.azure,
+    scarf: NQ.gold,
+    pack: null,
+    pants: NQ.denim,
+    shoes: NQ.bark,
   },
   shop: {
     hair: NQ.hairBlack,
@@ -352,6 +439,7 @@ function colorsOf(l: Look): Record<string, string> {
     y: l.pack ? shadeOf(l.pack) : topShade,
     B: l.pants,
     K: l.shoes,
+    G: NQ.gold,
     ...Object.assign({}, ...(l.costumes ?? []).map((c) => c.colors ?? {})),
   };
 }
@@ -393,14 +481,29 @@ interface FrameOpts {
   size: FrameSize;
   view: CostumeView;
   pose: CostumePose;
+  walkColumn?: 0 | 1 | 2;
   /** 右向き：左向きで 描いてから 左右反転 */
   mirror?: boolean;
+}
+
+function swingHands(g: Grid, l: Look, sideView: boolean, column: 0 | 1 | 2): void {
+  if (column === 1) return;
+  const moved: { x: number; y: number; dy: number }[] = [];
+  for (let y = 20; y <= 25; y++)
+    for (let x = 0; x < g[y]!.length; x++) {
+      if (g[y]![x] !== l.skin) continue;
+      const firstSide = sideView || x < g[y]!.length / 2;
+      moved.push({ x, y, dy: (column === 0) === firstSide ? -1 : 1 });
+    }
+  for (const pixel of moved) g[pixel.y]![pixel.x] = null;
+  for (const pixel of moved) g[pixel.y + pixel.dy]![pixel.x] = l.skin;
 }
 
 function frame(top: Rows, legs: Rows, l: Look, colors: Record<string, string>, o: FrameOpts): Grid {
   const costumes = l.costumes ?? [];
   const g = makeGrid(o.size.w, o.size.h);
   paint(g, [...top, ...dressLegs(legs, costumes)], colors, o.size.ox, o.size.oy);
+  if (o.walkColumn !== undefined) swingHands(g, l, o.view === 'side', o.walkColumn);
   for (const c of costumes) c.draw?.(g, o.view, o.pose, colors);
   outline(g, NQ.ink);
   if (o.mirror) for (const row of g) row.reverse();
@@ -409,11 +512,31 @@ function frame(top: Rows, legs: Rows, l: Look, colors: Record<string, string>, o
 
 const VIEW: Record<Dir, CostumeView> = { down: 'front', up: 'back', left: 'side', right: 'side' };
 
-function tops(l: Look): Record<Dir, string[]> {
+function tops(l: Look, hero = false): Record<Dir, string[]> {
   const style = l.hairStyle ?? 0;
   const eyes = l.eyes ?? 0;
   const customize = (rows: string[], side: boolean) => {
     const out = [...rows];
+    if (hero) {
+      if (style === 1) {
+        out[0] = '..............';
+        out[1] = '....HHHHHH....';
+      } else if (style === 2) {
+        out[0] = '...H.HHH.H....';
+        out[1] = '..HHHHHHHHH...';
+      } else if (style === 3) {
+        out[0] = '..............';
+        out[1] = '....HHHHHH....';
+        out[8] = out[8]!.replace(
+          /^(\.+)(.+?)(\.+)$/,
+          (_, left: string, body: string, right: string) => left.slice(1) + 'H' + body + 'H' + right.slice(1),
+        );
+      }
+      for (const row of [5, 6, 7]) {
+        if ((eyes === 1 && row === 7) || (eyes === 2 && row === 6)) out[row] = out[row]!.replaceAll('e', 'S');
+      }
+      return out;
+    }
     if (style === 1) out[3] = side ? '..HHHHHHHHHHHH.' : '.HHHHHHHHHHHH.';
     if (style === 2) {
       out[0] = side ? '....H.HHH.HH...' : '...H.HHHH.H...';
@@ -433,12 +556,12 @@ function tops(l: Look): Record<Dir, string[]> {
     }
     return out;
   };
-  const side = customize(capped(SIDE_TOP, l, true), true);
+  const side = customize(hero ? [...HERO_SIDE] : capped(SIDE_TOP, l, true), true);
   return {
-    down: customize(capped(FRONT_TOP, l, false), false),
+    down: customize(hero ? [...HERO_FRONT] : capped(FRONT_TOP, l, false), false),
     left: side,
     right: side,
-    up: customize(capped(BACK_TOP, l, false), false),
+    up: customize(hero ? [...HERO_BACK] : capped(BACK_TOP, l, false), false),
   };
 }
 
@@ -455,12 +578,19 @@ export function walkSheet(l: Look, hero = false): HTMLCanvasElement {
 /** 歩行シートの コマ（テスト用に マス目のまま） */
 export function walkFrames(l: Look, hero = false): Grid[] {
   const colors = colorsOf(l);
-  const t = tops(l);
+  const t = tops(l, hero);
   const size = hero ? HERO_FRAME : NPC_FRAME;
   return DIRS.flatMap((d) =>
-    legs(d).map((lg) =>
-      frame(t[d], lg, l, colors, { size, view: VIEW[d], pose: 'walk', mirror: d === 'right' }),
-    ),
+    legs(d).map((lg, walkColumn) => {
+      const column = walkColumn as 0 | 1 | 2;
+      return frame(t[d], lg, l, colors, {
+        size,
+        view: VIEW[d],
+        pose: hero ? (column === 0 ? 'stepA' : column === 2 ? 'stepB' : 'walk') : 'walk',
+        mirror: d === 'right',
+        walkColumn: hero ? column : undefined,
+      });
+    }),
   );
 }
 
@@ -473,22 +603,22 @@ export function battleSheet(l: Look): HTMLCanvasElement {
 /** バトルシートの コマ（テスト用に マス目のまま） */
 export function battleFrames(l: Look): Grid[] {
   const colors = colorsOf(l);
-  const side = tops(l).left;
+  const { left: side, down: front } = tops(l, true);
   const replace = (rows: string[], at: number, part: Rows) => [
     ...rows.slice(0, at),
     ...part,
     ...rows.slice(at + part.length),
   ];
   const size = HERO_FRAME;
-  const f = (top: Rows, lg: Rows, view: CostumeView, pose: CostumePose) =>
-    frame(top, lg, l, colors, { size, view, pose });
+  const f = (top: Rows, lg: Rows, view: CostumeView, pose: CostumePose, walkColumn?: 0 | 1 | 2) =>
+    frame(top, lg, l, colors, { size, view, pose, walkColumn });
   const frames = [
     f(side, SIDE_LEGS.idle, 'side', 'walk'),
-    f(side, SIDE_LEGS.stepA, 'side', 'walk'),
-    f(side, SIDE_LEGS.stepB, 'side', 'walk'),
+    f(side, SIDE_LEGS.stepA, 'side', 'stepA', 0),
+    f(side, SIDE_LEGS.stepB, 'side', 'stepB', 2),
     f(replace(side, 10, POSE_ATTACK_ARMS), SIDE_LEGS.stepA, 'side', 'attack'),
     f(replace(side, 5, POSE_HURT_FACE), SIDE_LEGS.idle, 'side', 'hurt'),
-    f(capped(POSE_VICTORY, l, false), FRONT_LEGS.idle, 'front', 'victory'),
+    f(replace(front, 9, POSE_VICTORY.slice(9, 11)), FRONT_LEGS.idle, 'front', 'victory'),
   ];
   return frames;
 }
@@ -501,5 +631,5 @@ export const HERO_FEET_ORIGIN_Y = (HERO_FRAME.oy - 1 + 16) / HERO_FRAME.h;
 /** テクスチャのキー（見た目・着ている めいさんひんの そうびごとに別キー。本番 PNG は char.hero / char.hero.battle） */
 export const heroKey = (a: HeroAppearance, equipment: HeroEquipment = {}, battle = false): string => {
   const wear = heroCostumeIds(equipment);
-  return `char.hero.${a.hair}.${a.skin}.${a.cloth}.${a.hairStyle ?? 0}.${a.eyes ?? 0}${wear.length ? `.${wear.join('+')}` : ''}${battle ? '.battle' : ''}`;
+  return `char.hero.${a.hair}.${a.skin}.${a.cloth}.${a.hairStyle ?? 0}.${a.eyes ?? 0}.${a.eyeColor ?? 0}.${a.faceShape ?? 0}${wear.length ? `.${wear.join('+')}` : ''}${battle ? '.battle' : ''}`;
 };

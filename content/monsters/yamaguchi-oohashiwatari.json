@@ -4,8 +4,9 @@
   "name": "オオハシワタリ",
   "area": "yamaguchi",
   "motifId": "tsunoshima-ohashi",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 39.6,
     "mp": 10.2,

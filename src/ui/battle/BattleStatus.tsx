@@ -2,7 +2,7 @@ import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
-import type { AllyView, EnemyView, HudState, SubjectGaugeView } from './store';
+import type { AllyView, EnemyView, HudState, StatusEffectView } from './store';
 
 export type BarKind = 'hp' | 'mp' | 'xp' | 'cmd' | 'time';
 
@@ -44,9 +44,36 @@ export function TurnBadge({ turn, class: cls }: { turn: number; class: string })
   return <span class={`nq-turn ${cls}`}>{t('battle.turn', { n: turn })}</span>;
 }
 
+function StatusEffects({ effects }: { effects: StatusEffectView[] }) {
+  if (effects.length === 0) return null;
+  return (
+    <div class="nq-effects" aria-label={t('battle.statusEffects')}>
+      {effects.map((effect) => {
+        const marker = effect.direction === 'up' ? '▲' : effect.direction === 'down' ? '▼' : '×';
+        return (
+          <span
+            key={effect.kind}
+            class={`nq-effect nq-effect-${effect.direction}`}
+            data-status-effect={effect.kind}
+            aria-label={t('battle.statusEffectLabel', {
+              name: t(`battle.status.${effect.kind}`),
+              direction: t(`battle.statusDirection.${effect.direction}`),
+              n: effect.turns,
+            })}
+          >
+            <RubyLabel text={t(`battle.status.${effect.kind}`)} />
+            <span aria-hidden="true">{marker}</span>
+            <span>{t('battle.statusTurns', { n: effect.turns })}</span>
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
 export function EnemyWindow({ e }: { e: EnemyView }) {
   return (
-    <div class={`nq-win nq-foe ${e.isBoss ? 'nq-foe-boss' : ''}`}>
+    <div class="nq-win nq-foe">
       <div class="nq-foe-heading">
         <span class="nq-foe-element" role="img" aria-label={t('elements.' + e.element)}>
           <PixelIcon name={`el-${e.element}`} scale={2} />
@@ -71,19 +98,12 @@ export function EnemyWindow({ e }: { e: EnemyView }) {
           <RubyLabel text={t('battle.boss')} />
         </span>
       )}
+      <StatusEffects effects={e.effects} />
     </div>
   );
 }
 
-export function AllyRow({
-  a,
-  active,
-  gauges = [],
-}: {
-  a: AllyView;
-  active: boolean;
-  gauges?: SubjectGaugeView[];
-}) {
+export function AllyRow({ a, active }: { a: AllyView; active: boolean }) {
   const down = a.hp <= 0;
   return (
     <div
@@ -96,12 +116,6 @@ export function AllyRow({
         <span class="nq-ally-lv">
           {t('battle.lv')} {a.level}
         </span>
-        {a.passive && (
-          <span class="nq-ally-passive">
-            <PixelIcon name={`subj-${a.passive}`} scale={2} />
-          </span>
-        )}
-        {a.defMult > 1 && <span class="nq-chip nq-def">{t('battle.defMark')}▲</span>}
       </div>
       <div class="nq-ally-hp">
         {down ? (
@@ -116,42 +130,7 @@ export function AllyRow({
           />
         )}
       </div>
-      {a.isHero && !down && gauges.length > 0 && <GaugeColumn list={gauges} compact />}
-    </div>
-  );
-}
-
-export function GaugeColumn({ list, compact = false }: { list: SubjectGaugeView[]; compact?: boolean }) {
-  return (
-    <div class={`nq-sgauge ${compact ? 'nq-sgauge-hero' : ''}`}>
-      {!compact && <span class="nq-sgauge-title">{t('battle.gauge')}</span>}
-      {list.map((g) => (
-        <div
-          key={g.subject}
-          class={`nq-sg ${g.value >= g.max ? 'nq-sg-full' : ''} ${g.boosted ? 'nq-sg-boost' : ''}`}
-          role="meter"
-          aria-label={t(`subjects.${g.subject}`)}
-          aria-valuemin={0}
-          aria-valuenow={g.value}
-          aria-valuemax={g.max}
-        >
-          <PixelIcon name={`subj-${g.subject}`} scale={2} />
-          <span class="nq-sg-bar">
-            <i class={`nq-subj-${g.subject}`} style={{ width: `${(g.value / g.max) * 100}%` }} />
-            {g.marks.map((mark) => (
-              <b key={mark} class="nq-sg-mark" style={{ left: `${(mark / g.max) * 100}%` }} />
-            ))}
-            <span class="nq-sg-value" aria-hidden="true">
-              {g.value}/{g.max}
-            </span>
-          </span>
-          {g.gain && (
-            <span key={g.gain.id} class="nq-sg-gain">
-              +{g.gain.amount}
-            </span>
-          )}
-        </div>
-      ))}
+      <StatusEffects effects={a.effects} />
     </div>
   );
 }

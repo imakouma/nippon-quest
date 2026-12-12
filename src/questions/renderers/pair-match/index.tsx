@@ -1,8 +1,3 @@
-/**
- * "pair-match"（ペア合わせ）レンダラー。Preact 実装。
- * このフォルダは contracts.ts と ../shared、../../ui 以外を知らない（Phaser 禁止・GameState 禁止）。
- * 点数：ミス回数で減点（schema.ts の pairMatchScore）。時間切れ・中断は 0。
- */
 import { render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../../../ui/i18n';
@@ -13,15 +8,15 @@ import { shuffleIds } from '../shared/shuffle';
 import { TimerBar } from '../shared/TimerBar';
 import { pairMatchPayloadSchema, pairMatchScore, type PairFace, type PairMatchPayload } from './schema';
 
-/** カード id は "<ペア番号>:a" / "<ペア番号>:b" */
-const pairOf = (id: string) => id.split(':')[0]!;
-const sideOf = (id: string) => id.split(':')[1]!;
+const pairOf = (id: string) => id.slice(0, id.indexOf(':'));
+const sideOf = (id: string) => id.slice(id.indexOf(':') + 1);
 
 interface Done {
   score: number;
   timedOut: boolean;
   misses: number;
   attempts: number;
+  timeMs: number;
 }
 
 function Face({ face, ctx }: { face: PairFace; ctx: RendererContext }) {
@@ -33,7 +28,7 @@ function Face({ face, ctx }: { face: PairFace; ctx: RendererContext }) {
   );
 }
 
-function View({
+function PairMatchView({
   payload,
   ctx,
   order,
@@ -42,45 +37,82 @@ function View({
   payload: PairMatchPayload;
   ctx: RendererContext;
   order: string[];
-  finish: (r: Done) => void;
+  finish: (result: Done) => void;
 }) {
   const [matched, setMatched] = useState<string[]>([]);
   const [open, setOpen] = useState<string[]>([]);
   const [missFlash, setMissFlash] = useState(false);
   const [done, setDone] = useState<Done | null>(null);
+  const [round, setRound] = useState(0);
+  const startedAt = useRef(performance.now());
+  const elapsed = () => Math.round(performance.now() - startedAt.current);
   const misses = useRef(0);
   const attempts = useRef(0);
   const ended = useRef(false);
-  const timers = useRef<number[]>([]);
-  useEffect(() => () => timers.current.forEach((id) => clearTimeout(id)), []);
-  const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
+  const settled = useRef(false);
+  const timers = useRef(new Set<number>());
 
+  const clearTimers = () => {
+    for (const timer of timers.current) window.clearTimeout(timer);
+    timers.current.clear();
+  };
+  const settle = (result: Done) => {
+    if (settled.current) return;
+    settled.current = true;
+    clearTimers();
+    finish(result);
+  };
+  const later = (callback: () => void, ms: number) => {
+    const timer = window.setTimeout(() => {
+      timers.current.delete(timer);
+      callback();
+    }, ms);
+    timers.current.add(timer);
+  };
   const complete = (timedOut: boolean) => {
     if (ended.current) return;
     ended.current = true;
-    const result: Done = {
+    const result = {
       score: timedOut ? 0 : pairMatchScore(misses.current, payload.pairs.length),
       timedOut,
       misses: misses.current,
       attempts: attempts.current,
+      timeMs: elapsed(),
     };
     setDone(result);
-    later(() => finish(result), 900);
+    later(() => settle(result), 900);
   };
 
   useEffect(() => {
-    const abort = () => complete(true);
+    const abort = () => {
+      ended.current = true;
+      settle({
+        score: 0,
+        timedOut: true,
+        misses: misses.current,
+        attempts: attempts.current,
+        timeMs: elapsed(),
+      });
+    };
     ctx.signal?.addEventListener('abort', abort);
     if (ctx.signal?.aborted) abort();
-    return () => ctx.signal?.removeEventListener('abort', abort);
-  });
+    return () => {
+      ctx.signal?.removeEventListener('abort', abort);
+      clearTimers();
+    };
+  }, []);
 
   const pick = (id: string) => {
     if (ended.current || missFlash || matched.includes(id) || open.includes(id)) return;
     const first = open[0];
-    if (first === undefined) return setOpen([id]);
-    // 見えたままの ときは 同じ れつを 押しなおすと えらびなおし（ミスに しない）
-    if (!payload.faceDown && sideOf(first) === sideOf(id)) return setOpen([id]);
+    if (first === undefined) {
+      setOpen([id]);
+      return;
+    }
+    if (!payload.faceDown && sideOf(first) === sideOf(id)) {
+      setOpen([id]);
+      return;
+    }
     attempts.current += 1;
     ctx.onProgress?.({ attempts: attempts.current });
     if (pairOf(first) === pairOf(id) && sideOf(first) !== sideOf(id)) {
@@ -99,20 +131,37 @@ function View({
     }, 800);
   };
 
+  const retry = () => {
+    if (ended.current) return;
+    clearTimers();
+    startedAt.current = performance.now();
+    misses.current = 0;
+    attempts.current = 0;
+    setMatched([]);
+    setOpen([]);
+    setMissFlash(false);
+    setRound((value) => value + 1);
+    ctx.onProgress?.({ attempts: 0 });
+  };
+
   const card = (id: string) => {
     const pair = payload.pairs[Number(pairOf(id))]!;
     const face = sideOf(id) === 'a' ? pair.a : pair.b;
     const isMatched = matched.includes(id);
-    const shown = !payload.faceDown || isMatched || open.includes(id) || done !== null;
-    const state = isMatched ? 'matched' : open.includes(id) ? (missFlash ? 'miss' : 'open') : '';
+    const isOpen = open.includes(id);
+    const shown = !payload.faceDown || isMatched || isOpen || done !== null;
+    const state = isMatched ? 'matched' : isOpen ? (missFlash ? 'miss' : 'open') : '';
     return (
       <button
         type="button"
         key={id}
         class={`nq-pm-card ${state ? `nq-pm-${state}` : ''} ${shown ? '' : 'nq-pm-back'}`}
         disabled={done !== null || isMatched}
-        aria-pressed={open.includes(id)}
-        aria-label={shown ? undefined : t('question.pairMatchBack')}
+        aria-describedby="nq-question-prompt"
+        aria-label={
+          shown ? (face.text ? undefined : t('question.pairMatchCard')) : t('question.pairMatchBack')
+        }
+        aria-pressed={isMatched || isOpen}
         onClick={() => pick(id)}
       >
         {shown ? <Face face={face} ctx={ctx} /> : '？'}
@@ -122,12 +171,29 @@ function View({
 
   return (
     <div class="nq-q nq-q-pair-match">
-      <TimerBar ms={ctx.timeLimitMs} running={done === null} onTimeout={() => complete(true)} />
-      <RubyLabel class="nq-q-prompt" text={payload.prompt} grade={ctx.grade} as="p" />
+      <TimerBar key={round} ms={ctx.timeLimitMs} running={done === null} onTimeout={() => complete(true)} />
+      <div class="nq-pm-prompt">
+        <RubyLabel
+          id="nq-question-prompt"
+          class="nq-q-prompt"
+          text={payload.prompt}
+          grade={ctx.grade}
+          as="p"
+        />
+        <button type="button" class="nq-btn nq-pm-retry" disabled={done !== null} onClick={retry}>
+          {t('question.pairMatchRetry')}
+        </button>
+      </div>
       {payload.faceDown ? (
-        <div class={`nq-pm-grid nq-pm-grid-${order.length}`}>{order.map(card)}</div>
+        <div
+          class={`nq-pm-grid nq-pm-grid-${order.length}`}
+          role="group"
+          aria-labelledby="nq-question-prompt"
+        >
+          {order.map(card)}
+        </div>
       ) : (
-        <div class="nq-pm-columns">
+        <div class="nq-pm-columns" role="group" aria-labelledby="nq-question-prompt">
           <div class="nq-pm-column">{order.filter((id) => sideOf(id) === 'a').map(card)}</div>
           <div class="nq-pm-column">{order.filter((id) => sideOf(id) === 'b').map(card)}</div>
         </div>
@@ -148,33 +214,22 @@ export const pairMatchRenderer: QuestionRenderer = {
   schema: pairMatchPayloadSchema,
   mount(ctx) {
     const payload = pairMatchPayloadSchema.parse(ctx.question.payload);
-    const ids = payload.pairs.flatMap((_, i) => [`${i}:a`, `${i}:b`]);
+    const ids = payload.pairs.flatMap((_, index) => [`${index}:a`, `${index}:b`]);
     const order = shuffleIds(ids, `${ctx.question.id}:${Date.now()}`);
-    const started = performance.now();
-    if (ctx.signal?.aborted) {
-      return Promise.resolve({
-        questionId: ctx.question.id,
-        score: 0,
-        timedOut: true,
-        attempts: 0,
-        timeMs: 0,
-        detail: { misses: 0, order },
-      });
-    }
     return new Promise((resolve) =>
       render(
-        <View
+        <PairMatchView
           payload={payload}
           ctx={ctx}
           order={order}
-          finish={({ score, timedOut, misses, attempts }) => {
+          finish={({ score, timedOut, misses, attempts, timeMs }) => {
             render(null, ctx.container);
             resolve({
               questionId: ctx.question.id,
               score,
               timedOut,
               attempts,
-              timeMs: Math.round(performance.now() - started),
+              timeMs,
               detail: { misses, order },
             });
           }}

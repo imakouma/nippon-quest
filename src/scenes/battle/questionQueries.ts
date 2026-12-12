@@ -1,5 +1,34 @@
 import type { Skill } from '../../core/content/schemas';
+import type { QuestionRule } from '../../core/battle/ruleset';
+import type { GameState } from '../../core/state/schema';
+import { perfectQuestionIds } from '../../core/progression/subjectRoadmap';
 import type { Grade, QuestionQuery, Subject } from '../../questions/contracts';
+import type { BattleQuestionStatus } from '../../questions/engine/pick';
+
+export function battleQuestionStatus(
+  game: GameState,
+  subject: Subject,
+): (id: string) => BattleQuestionStatus {
+  const { mistakes, mistakeDates, recent } = game.learning;
+  const answered = new Set([...mistakes, ...Object.keys(mistakeDates ?? {}), ...recent]);
+  const perfect = perfectQuestionIds(game, subject, answered);
+  return (id) => {
+    if (perfect.has(id)) return 'perfect';
+    return answered.has(id) ? 'imperfect' : 'unanswered';
+  };
+}
+
+/** ruleset に従い、従来の skill query または明示された scripted query を選ぶ。 */
+export function selectBattleQuestionQuery(
+  rule: QuestionRule,
+  skillDriven: () => QuestionQuery,
+  scripted: readonly QuestionQuery[] | undefined,
+  index: number,
+): QuestionQuery {
+  if (rule.mode === 'skill-driven') return skillDriven();
+  if (!scripted?.length) throw new Error('scripted question query is required for this battle ruleset');
+  return scripted[index % scripted.length]!;
+}
 
 /** スキルの質問条件。固有スキルはプレイヤー学年から段階的に候補を広げる。 */
 export function questionQueryForSkill(input: {

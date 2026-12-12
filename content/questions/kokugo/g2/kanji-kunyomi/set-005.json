@@ -1,0 +1,572 @@
+[
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0121",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "米を とぐ",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "こめ"
+      ]
+    },
+    "explanation": "「米を とぐ」の「米」は「こめ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0122",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "みちを 歩く",
+      "template": "よみかた：{{INPUT}}く",
+      "answers": [
+        "ある"
+      ]
+    },
+    "explanation": "「みちを 歩く」の「歩」は「ある」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0123",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "母と りょうりする",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "はは"
+      ]
+    },
+    "explanation": "「母と りょうりする」の「母」は「はは」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0124",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "こちらの 方に あいさつする",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "かた"
+      ]
+    },
+    "explanation": "「こちらの 方に あいさつする」の「方」は「かた」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0125",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "はりが 北を さす",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "きた"
+      ]
+    },
+    "explanation": "「はりが 北を さす」の「北」は「きた」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0126",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "妹に ほんを よむ",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "いもうと"
+      ]
+    },
+    "explanation": "「妹に ほんを よむ」の「妹」は「いもうと」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0127",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "明るい へやに はいる",
+      "template": "よみかた：{{INPUT}}るい",
+      "answers": [
+        "あか"
+      ]
+    },
+    "explanation": "「明るい へやに はいる」の「明」は「あか」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0128",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "とりが 鳴く",
+      "template": "よみかた：{{INPUT}}く",
+      "answers": [
+        "な"
+      ]
+    },
+    "explanation": "「とりが 鳴く」の「鳴」は「な」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0129",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ねこの 毛は やわらかい",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "け"
+      ]
+    },
+    "explanation": "「ねこの 毛は やわらかい」の「毛」は「け」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0130",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "門まつを かざる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "かど"
+      ]
+    },
+    "explanation": "「門まつを かざる」の「門」は「かど」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0131",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "夜に ほしを みる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "よる"
+      ]
+    },
+    "explanation": "「夜に ほしを みる」の「夜」は「よる」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0132",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "野に はなが さく",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "の"
+      ]
+    },
+    "explanation": "「野に はなが さく」の「野」は「の」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0133",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "友と たすけあう",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "とも"
+      ]
+    },
+    "explanation": "「友と たすけあう」の「友」は「とも」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0134",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "じしょを 用いる",
+      "template": "よみかた：{{INPUT}}いる",
+      "answers": [
+        "もち"
+      ]
+    },
+    "explanation": "「じしょを 用いる」の「用」は「もち」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0135",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ともだちが あそびに 来る",
+      "template": "よみかた：{{INPUT}}る",
+      "answers": [
+        "く"
+      ]
+    },
+    "explanation": "「ともだちが あそびに 来る」の「来」は「く」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0136",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ふる里を たずねる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "さと"
+      ]
+    },
+    "explanation": "「ふる里を たずねる」の「里」は「さと」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0137",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ともだちと 話す",
+      "template": "よみかた：{{INPUT}}す",
+      "answers": [
+        "はな"
+      ]
+    },
+    "explanation": "「ともだちと 話す」の「話」は「はな」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0138",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "じゅぎょうが 引ける",
+      "template": "よみかた：{{INPUT}}ける",
+      "answers": [
+        "ひ"
+      ]
+    },
+    "explanation": "「じゅぎょうが 引ける」の「引」は「ひ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0139",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "しら羽の やを かざる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "は"
+      ]
+    },
+    "explanation": "「しら羽の やを かざる」の「羽」は「は」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0140",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "いま 何じですか",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "なん"
+      ]
+    },
+    "explanation": "「いま 何じですか」の「何」は「なん」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0141",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "あの 家ぬしに たずねる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "や"
+      ]
+    },
+    "explanation": "「あの 家ぬしに たずねる」の「家」は「や」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0142",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "みんなで 歌う",
+      "template": "よみかた：{{INPUT}}う",
+      "answers": [
+        "うた"
+      ]
+    },
+    "explanation": "「みんなで 歌う」の「歌」は「うた」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0143",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ハンドルを 回す",
+      "template": "よみかた：{{INPUT}}す",
+      "answers": [
+        "まわ"
+      ]
+    },
+    "explanation": "「ハンドルを 回す」の「回」は「まわ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0144",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ぼうしを 外す",
+      "template": "よみかた：{{INPUT}}す",
+      "answers": [
+        "はず"
+      ]
+    },
+    "explanation": "「ぼうしを 外す」の「外」は「はず」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0145",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "しかの 角を みる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "つの"
+      ]
+    },
+    "explanation": "「しかの 角を みる」の「角」は「つの」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0146",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "えんそくを 楽しむ",
+      "template": "よみかた：{{INPUT}}しむ",
+      "answers": [
+        "たの"
+      ]
+    },
+    "explanation": "「えんそくを 楽しむ」の「楽」は「たの」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0147",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "つくえの すき間を はかる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "ま"
+      ]
+    },
+    "explanation": "「つくえの すき間を はかる」の「間」は「ま」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0148",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "丸い ボール",
+      "template": "よみかた：{{INPUT}}い",
+      "answers": [
+        "まる"
+      ]
+    },
+    "explanation": "「丸い ボール」の「丸」は「まる」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0149",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "いぬを いえに 帰す",
+      "template": "よみかた：{{INPUT}}す",
+      "answers": [
+        "かえ"
+      ]
+    },
+    "explanation": "「いぬを いえに 帰す」の「帰」は「かえ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0150",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ひの いきおいを 強める",
+      "template": "よみかた：{{INPUT}}める",
+      "answers": [
+        "つよ"
+      ]
+    },
+    "explanation": "「ひの いきおいを 強める」の「強」は「つよ」と 読[よ]みます。"
+  }
+]

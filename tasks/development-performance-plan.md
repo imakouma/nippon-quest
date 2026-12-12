@@ -88,6 +88,10 @@
 - [ ] Task 13: production previewを計測し、before/afterを記録する
 - [ ] Task 14: コードレビュー、Graphify更新、Walkthroughを完了する
 
+## 差分検査の導入記録
+
+以下は導入時の計画とチェックポイントです。現在の検査手順は [開発速度・起動性能の運用](../docs/DEVELOPMENT_PERFORMANCE.md) を参照してください。
+
 ### Phase 6: Automatic changed-test routing
 
 - [x] Task 15: Git差分を関連Vitest・data監査・全件検査へ安全側に自動ルーティングする

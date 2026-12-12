@@ -1,0 +1,520 @@
+[
+  {
+    "id": "legacy.kokugo.g6.jpn-6-1.c30a6bd55996",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.legacy-jpn-6-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_6_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「簡潔」の「潔」の読み方はどれですか？",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "けつ"
+        },
+        {
+          "id": "c2",
+          "text": "きよらか"
+        },
+        {
+          "id": "c3",
+          "text": "せつ"
+        },
+        {
+          "id": "c4",
+          "text": "さい"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「簡潔」は「かんけつ」と読みます。"
+  },
+  {
+    "id": "legacy.kokugo.g6.jpn-6-1.c3e0b8f55dde",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.legacy-jpn-6-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_6_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「灰色」の「灰」のよみかたはどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "はい"
+        },
+        {
+          "id": "c2",
+          "text": "かい"
+        },
+        {
+          "id": "c3",
+          "text": "はえ"
+        },
+        {
+          "id": "c4",
+          "text": "はや"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「灰色[はいいろ]」は「はいいろ」とよみます。このことばの「灰[はい]」は「はい」です。"
+  },
+  {
+    "id": "legacy.kokugo.g6.jpn-6-1.c5357f8cda0d",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.legacy-jpn-6-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_6_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「筋肉」の「筋」のよみかたはどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "きん"
+        },
+        {
+          "id": "c2",
+          "text": "すじ"
+        },
+        {
+          "id": "c3",
+          "text": "けん"
+        },
+        {
+          "id": "c4",
+          "text": "こん"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「筋肉[きんにく]」は「きんにく」とよみます。このことばの「筋[きん]」は「きん」です。"
+  },
+  {
+    "id": "legacy.kokugo.g6.jpn-6-1.cb882d8586fe",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.legacy-jpn-6-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_6_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「沿岸」の「沿」のよみかたはどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "えん"
+        },
+        {
+          "id": "c2",
+          "text": "そ"
+        },
+        {
+          "id": "c3",
+          "text": "いん"
+        },
+        {
+          "id": "c4",
+          "text": "えい"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「沿岸[えんがん]」は「えんがん」とよみます。このことばの「沿[えん]」は「えん」です。"
+  },
+  {
+    "id": "legacy.kokugo.g6.jpn-6-1.d1a30eede454",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.legacy-jpn-6-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_6_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「異常」の「異」のよみかたはどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "い"
+        },
+        {
+          "id": "c2",
+          "text": "き"
+        },
+        {
+          "id": "c3",
+          "text": "こと"
+        },
+        {
+          "id": "c4",
+          "text": "えい"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「異常[いじょう]」は「いじょう」とよみます。このことばの「異[い]」は「い」です。"
+  },
+  {
+    "id": "legacy.kokugo.g6.jpn-6-1.d1ee95375094",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.legacy-jpn-6-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_6_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「劇」の音読みはどれですか？",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "げき"
+        },
+        {
+          "id": "c2",
+          "text": "はげしい"
+        },
+        {
+          "id": "c3",
+          "text": "ぎゃく"
+        },
+        {
+          "id": "c4",
+          "text": "けい"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「劇」の音読みは「げき」（演劇：えんげき）です。"
+  },
+  {
+    "id": "legacy.kokugo.g6.jpn-6-1.d558b9be82f6",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.legacy-jpn-6-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_6_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「系統」の「系」のよみかたはどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "けい"
+        },
+        {
+          "id": "c2",
+          "text": "いと"
+        },
+        {
+          "id": "c3",
+          "text": "き"
+        },
+        {
+          "id": "c4",
+          "text": "こう"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「系統[けいとう]」は「けいとう」とよみます。このことばの「系[けい]」は「けい」です。"
+  },
+  {
+    "id": "legacy.kokugo.g6.jpn-6-1.d91aeb9831df",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.legacy-jpn-6-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_6_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「恩人」の「恩」のよみかたはどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "おん"
+        },
+        {
+          "id": "c2",
+          "text": "いん"
+        },
+        {
+          "id": "c3",
+          "text": "えん"
+        },
+        {
+          "id": "c4",
+          "text": "おう"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「恩人[おんじん]」は「おんじん」とよみます。このことばの「恩[おん]」は「おん」です。"
+  },
+  {
+    "id": "legacy.kokugo.g6.jpn-6-1.e32e75bcd075",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.legacy-jpn-6-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_6_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「敬」の読み方として正しいものは？",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "うやま"
+        },
+        {
+          "id": "c2",
+          "text": "つ"
+        },
+        {
+          "id": "c3",
+          "text": "だい"
+        },
+        {
+          "id": "c4",
+          "text": "あ"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「敬」は「うやま」と読みます。"
+  },
+  {
+    "id": "legacy.kokugo.g6.jpn-6-1.e36f69dc4537",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.legacy-jpn-6-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_6_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「株主」の「株」のよみかたはどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "かぶ"
+        },
+        {
+          "id": "c2",
+          "text": "しゅ"
+        },
+        {
+          "id": "c3",
+          "text": "かふ"
+        },
+        {
+          "id": "c4",
+          "text": "くぶ"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「株主[かぶぬし]」は「かぶぬし」とよみます。このことばの「株[かぶ]」は「かぶ」です。"
+  },
+  {
+    "id": "legacy.kokugo.g6.jpn-6-1.e9d76db23045",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.legacy-jpn-6-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_6_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「割」の読み方として正しいものは？",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "わ"
+        },
+        {
+          "id": "c2",
+          "text": "あ"
+        },
+        {
+          "id": "c3",
+          "text": "つた"
+        },
+        {
+          "id": "c4",
+          "text": "くらい"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「割」は「わ」と読みます。"
+  },
+  {
+    "id": "legacy.kokugo.g6.jpn-6-1.ebdf013e6d88",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.legacy-jpn-6-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_6_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「簡」の読み方として正しいものは？",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "かん"
+        },
+        {
+          "id": "c2",
+          "text": "つく"
+        },
+        {
+          "id": "c3",
+          "text": "つか"
+        },
+        {
+          "id": "c4",
+          "text": "れい"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「簡」は「かん」と読みます。"
+  },
+  {
+    "id": "legacy.kokugo.g6.jpn-6-1.f1972c883498",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.legacy-jpn-6-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_6_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「縮む」の正しい読み方はどれですか？",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "ちぢむ"
+        },
+        {
+          "id": "c2",
+          "text": "ちずむ"
+        },
+        {
+          "id": "c3",
+          "text": "つづむ"
+        },
+        {
+          "id": "c4",
+          "text": "ひきむ"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「縮む」は「ちぢむ」と読みます。"
+  },
+  {
+    "id": "legacy.kokugo.g6.jpn-6-1.f9a07246bb14",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.legacy-jpn-6-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_6_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「勤務」の「勤」のよみかたはどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "きん"
+        },
+        {
+          "id": "c2",
+          "text": "ごん"
+        },
+        {
+          "id": "c3",
+          "text": "つと"
+        },
+        {
+          "id": "c4",
+          "text": "こん"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「勤務[きんむ]」は「きんむ」とよみます。このことばの「勤[きん]」は「きん」です。"
+  }
+]

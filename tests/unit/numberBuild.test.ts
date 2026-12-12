@@ -1,10 +1,48 @@
-import { describe, expect, it } from 'vitest';
+// @vitest-environment jsdom
+import { describe, expect, it, vi } from 'vitest';
+import { numberBuildRenderer } from '../../src/questions/renderers/number-build';
 import {
   numberBuildPayloadSchema,
   numberBuildScore,
 } from '../../src/questions/renderers/number-build/schema';
+import { numberLineTicks, splitPlaceValue } from '../../src/questions/renderers/number-build/NumberBuildView';
 
 describe('number-build', () => {
+  it('回答確定から正誤演出が終わるまでの時間を含めない', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+    try {
+      const container = document.createElement('div');
+      const result = numberBuildRenderer.mount({
+        question: {
+          id: 'number-build-timing',
+          type: 'number-build',
+          subject: 'sansu',
+          grade: 1,
+          unit: 'test',
+          payload: { mode: 'keypad', prompt: '0 を つくろう', answer: 0 },
+        },
+        grade: 1,
+        container,
+        assets: { image: (path) => path, audio: (path) => path },
+        speak: vi.fn(),
+        timeLimitMs: 10_000,
+        signal: new AbortController().signal,
+      });
+      const completed = vi.fn();
+      void result.then(completed);
+
+      await vi.advanceTimersByTimeAsync(400);
+      container.querySelector<HTMLButtonElement>('.nq-nb-submit')!.click();
+      await vi.advanceTimersByTimeAsync(1_099);
+      expect(completed).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+
+      await expect(result).resolves.toMatchObject({ timeMs: 400, score: 1 });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('3モードの payload を検証する', () => {
     expect(
       numberBuildPayloadSchema.safeParse({
@@ -70,5 +108,17 @@ describe('number-build', () => {
         max: 99,
       }).success,
     ).toBe(false);
+  });
+
+  it('23を10のまとまり2つと1のばら3つに分ける', () => {
+    expect(splitPlaceValue(23)).toEqual({ tens: 2, ones: 3 });
+  });
+
+  it('0〜10は全11目盛りにし、長い数直線は主要目盛りへ間引く', () => {
+    expect(numberLineTicks(0, 10, 1)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    const long = numberLineTicks(0, 100, 1);
+    expect(long.length).toBeLessThanOrEqual(12);
+    expect(long.at(0)).toBe(0);
+    expect(long.at(-1)).toBe(100);
   });
 });

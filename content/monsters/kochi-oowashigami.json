@@ -4,8 +4,9 @@
   "name": "オオワシガミ",
   "area": "kochi",
   "motifId": "tosa-washi",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "hino",
+  "subjectAffinity": "kokugo",
+  "weakness": "mizu",
   "baseStats": {
     "hp": 39,
     "mp": 10.8,

@@ -1,10 +1,12 @@
+import { availableReviewCards } from '../../src/core/progression/reviewStamps';
+import { initialRoadmapSkills } from '../../src/core/progression/subjectRoadmap';
 import { describe, expect, it } from 'vitest';
 import { createNewGame } from '../../src/core/state/newGame';
 import { migrate } from '../../src/core/state/migrations';
 import { SCHEMA_VERSION, gameStateSchema } from '../../src/core/state/schema';
 import { normalizeLevelCaps } from '../../src/core/state/levelCaps';
 import { exportJson, importJson, summarizeSlot } from '../../src/core/state/save';
-import { recordPlayDuration, recordPlayMinute } from '../../src/core/state/playTime';
+import { recordPlayDuration, recordPlayInterval, recordPlayMinute } from '../../src/core/state/playTime';
 import {
   ROADMAP_GRANDFATHERED_PREFIX,
   ROADMAP_MASTERY_SNAPSHOT_COUNTER,
@@ -23,6 +25,22 @@ type LegacyV9State = {
 };
 
 describe('GameState', () => {
+  it('セーブ復帰時に同じ問題のスタンプをカードへ二重に数えない', () => {
+    const game = fresh();
+    const stamps = Array.from({ length: 11 }, (_, i) => ({
+      questionId: `review-${i}`,
+      at: i + 1,
+      x: 0,
+      y: 0,
+      seed: i,
+    }));
+    game.learning.reviewStamps = [...stamps, { ...stamps[0]!, at: 100 }];
+    const restored = migrate(game).state;
+    expect(restored.learning.reviewStamps).toEqual(stamps);
+    expect(availableReviewCards(restored.learning)).toBe(0);
+    expect(game.learning.reviewStamps).toHaveLength(12);
+  });
+
   it('プレイ時間を加算し、変更日時を更新する', () => {
     const state = fresh();
     state.learning.playSecondsByDate['2026-10-08'] = 120;
@@ -43,6 +61,20 @@ describe('GameState', () => {
     expect(next.updatedAt).toBe(5_000);
   });
 
+  it.each([
+    [20, { '2026-12-02': 23 }],
+    [40, { '2026-12-02': 23, '2026-12-03': 20 }],
+  ])('日本時間の日付をまたぐ計測で %s 秒を日別に加算する', (seconds, expected) => {
+    const state = fresh();
+    state.learning.playSecondsByDate['2026-12-02'] = 3;
+    const start = Date.parse('2026-12-02T14:59:40.500Z');
+
+    const next = recordPlayInterval(state, start, seconds, start + seconds * 1_000);
+
+    expect(next.learning.playSecondsByDate).toEqual(expected);
+    expect(state.learning.playSecondsByDate).toEqual({ '2026-12-02': 3 });
+  });
+
   it('プレイ時間の合計が安全整数を超える更新は状態を壊さない', () => {
     const state = fresh();
     state.learning.playSecondsByDate['2026-10-08'] = Number.MAX_SAFE_INTEGER;
@@ -54,16 +86,21 @@ describe('GameState', () => {
   it('新規ゲームがスキーマを満たす', () => {
     const state = fresh();
     expect(gameStateSchema.safeParse(state).success).toBe(true);
+    expect(state.progress.fieldSnapshot).toEqual({ facing: 'down', objects: {} });
+    expect(state.battle).toEqual({ nextSequence: 1, finalizedThrough: 0, active: null });
     expect(state.inventory['common-renshu-no-bou']).toBe(1);
-    expect(state.player.skills).toEqual([
-      'sk-tashizan-giri',
-      'sk-hono-no-mai',
-      'sk-kanji-giri',
-      'sk-bun-no-tsubasa',
-      'sk-kotoba-asobi',
-      'sk-katakana-shibari',
-    ]);
     expect(state.player.levelCap).toBe(10);
+    expect(state.player.skills).toEqual([
+      ...new Set([
+        'sk-kazoe-giri',
+        'sk-hono-no-mai',
+        'sk-kotoba-asobi',
+        'sk-katakana-shibari',
+        ...initialRoadmapSkills,
+      ]),
+    ]);
+    expect(state.player.skills).not.toContain('sk-kanji-giri');
+    expect(state.player.skills).not.toContain('sk-bun-no-tsubasa');
     expect(state.learning.masteredRewardUnits).toEqual([]);
     expect(state.learning.correctedRewardQuestionIds).toEqual([]);
     expect(state.progress.counters[ROADMAP_MASTERY_SNAPSHOT_COUNTER]).toBe(1);
@@ -81,6 +118,18 @@ describe('GameState', () => {
     expect(migrated.learning.masteredRewardUnits).toEqual([]);
     expect(migrate(migrated).state).toEqual(migrated);
   });
+  it('旧IDと現行IDに分かれた習熟を同じ単元の既得進捗として保存する', () => {
+    const legacy = fresh();
+    delete legacy.progress.counters[ROADMAP_MASTERY_SNAPSHOT_COUNTER];
+    legacy.learning.mastery.math_1_2 = { value: 0.9, n: 2, lastAt: 100 };
+    legacy.learning.mastery['sansu.g1.tashizan'] = { value: 0.9, n: 2, lastAt: 200 };
+
+    const migrated = migrate(legacy).state;
+
+    expect(roadmapGrandfatheredUnitIds(migrated)).toEqual(['sansu.g1.tashizan']);
+    expect(migrate(migrated).state).toEqual(migrated);
+  });
+
   it('安全整数を超える進行値をセーブデータとして受け入れない', () => {
     const state = fresh();
     state.player.gold = Number.MAX_SAFE_INTEGER + 1;
@@ -106,6 +155,134 @@ describe('GameState', () => {
     const r = migrate(fresh());
     expect(r.migratedFrom).toBeNull();
     expect(r.state.schemaVersion).toBe(SCHEMA_VERSION);
+  });
+  it('v13 のセーブに分けた国語技を重複なく追加する', () => {
+    const legacy = structuredClone(fresh()) as ReturnType<typeof fresh> & { schemaVersion: number };
+    legacy.schemaVersion = 13;
+    legacy.player.skills = ['sk-tashizan-giri', 'sk-hono-no-mai'];
+
+    const migrated = migrate(legacy).state;
+
+    expect(new Set(migrated.player.skills)).toEqual(
+      new Set([
+        'sk-tashizan-giri',
+        'sk-hono-no-mai',
+        'sk-kazoe-giri',
+        'sk-kanji-giri',
+        'sk-bun-no-tsubasa',
+        'sk-kotoba-asobi',
+        'sk-katakana-shibari',
+        ...initialRoadmapSkills,
+      ]),
+    );
+    expect(migrate(migrated).state.player.skills).toEqual(migrated.player.skills);
+  });
+  it.each(Array.from({ length: 14 }, (_, version) => version))(
+    'v%d のセーブが現行 schema まで移行する',
+    (version) => {
+      const legacy = structuredClone(fresh()) as unknown as Record<string, unknown> & {
+        progress: Record<string, unknown>;
+      };
+      if (version === 0) delete legacy.schemaVersion;
+      else legacy.schemaVersion = version;
+      if (version <= 11) delete legacy.progress.fieldSnapshot;
+
+      const migrated = migrate(legacy);
+
+      expect(migrated.migratedFrom).toBe(version === SCHEMA_VERSION ? null : version);
+      expect(migrated.state.schemaVersion).toBe(SCHEMA_VERSION);
+      expect(migrated.state.progress.fieldSnapshot).toEqual({ facing: 'down', objects: {} });
+      expect(migrated.state.battle).toEqual({ nextSequence: 1, finalizedThrough: 0, active: null });
+    },
+  );
+  it('schemaVersion のない初期形式を v0 として進行を保ったまま移行する', () => {
+    const legacy = structuredClone(fresh()) as unknown as Record<string, unknown> & {
+      schemaVersion?: number;
+      player: {
+        baseStats: Record<string, number>;
+        hp: number;
+        mp: number;
+        levelCap?: number;
+        appearance: { hairStyle?: number; eyes?: number };
+      };
+      party: { reserve?: unknown; bagPlacements?: unknown; bagItems?: unknown };
+      progress: {
+        unlockedMonsters?: unknown;
+        titles?: unknown;
+        fieldSnapshot?: unknown;
+        eventsDone: string[];
+      };
+      learning: {
+        attempts?: unknown;
+        conceptStates?: unknown;
+        masteredRewardUnits?: unknown;
+        correctedRewardQuestionIds?: unknown;
+      };
+    };
+    delete legacy.schemaVersion;
+    legacy.player.baseStats = { hp: 40, mp: 10, atk: 8, def: 6, spd: 7, wis: 5 };
+    legacy.player.hp = 20;
+    legacy.player.mp = 5;
+    delete legacy.player.levelCap;
+    delete legacy.player.appearance.hairStyle;
+    delete legacy.player.appearance.eyes;
+    delete legacy.party.reserve;
+    delete legacy.party.bagPlacements;
+    delete legacy.party.bagItems;
+    delete legacy.progress.unlockedMonsters;
+    delete legacy.progress.titles;
+    delete legacy.progress.fieldSnapshot;
+    delete legacy.learning.attempts;
+    delete legacy.learning.conceptStates;
+    delete legacy.learning.masteredRewardUnits;
+    delete legacy.learning.correctedRewardQuestionIds;
+    legacy.progress.eventsDone = ['aomori-legacy-progress'];
+
+    const migrated = migrate(legacy);
+
+    expect(migrated.migratedFrom).toBe(0);
+    expect(migrated.state.schemaVersion).toBe(SCHEMA_VERSION);
+    expect(migrated.state.progress.eventsDone).toEqual(['aomori-legacy-progress']);
+    expect(migrated.state.progress.fieldSnapshot).toEqual({ facing: 'down', objects: {} });
+  });
+  it('v11 の現在地を保ったまま安全なフィールド復帰状態を追加する', () => {
+    const legacy = structuredClone(fresh()) as unknown as Record<string, unknown> & {
+      progress: Record<string, unknown>;
+    };
+    legacy.schemaVersion = 11;
+    legacy.progress.currentMap = 'aomori-town';
+    legacy.progress.position = { x: 0, y: 48 };
+    legacy.progress.eventsDone = ['aomori-legacy-progress'];
+    delete legacy.progress.fieldSnapshot;
+
+    const migrated = migrate(legacy);
+
+    expect(migrated.migratedFrom).toBe(11);
+    expect(migrated.state.progress).toMatchObject({
+      currentMap: 'aomori-town',
+      position: { x: 0, y: 48 },
+      eventsDone: ['aomori-legacy-progress'],
+      fieldSnapshot: { facing: 'down', objects: {} },
+    });
+  });
+  it('v12 の進行を保ったまま空のbattle ledgerを追加する', () => {
+    const legacy = structuredClone(fresh()) as unknown as Record<string, unknown> & {
+      battle?: unknown;
+      progress: Record<string, unknown>;
+    };
+    legacy.schemaVersion = 12;
+    delete legacy.battle;
+    legacy.progress.currentMap = 'aomori-town';
+    legacy.progress.eventsDone = ['aomori-legacy-progress'];
+
+    const migrated = migrate(legacy);
+
+    expect(migrated.migratedFrom).toBe(12);
+    expect(migrated.state.progress).toMatchObject({
+      currentMap: 'aomori-town',
+      eventsDone: ['aomori-legacy-progress'],
+    });
+    expect(migrated.state.battle).toEqual({ nextSequence: 1, finalizedThrough: 0, active: null });
   });
   it('v6 のセーブにバトル持ち込み用の空バッグを追加する', () => {
     const legacy = structuredClone(fresh()) as ReturnType<typeof fresh> & { schemaVersion: number };
@@ -167,7 +344,7 @@ describe('GameState', () => {
     legacy.player.mp = 5;
     const migrated = migrate(legacy).state;
     expect(migrated.player.baseStats).toEqual({
-      hp: 24,
+      hp: 60,
       mp: 6,
       scienceAtk: 5,
       humanitiesAtk: 5,
@@ -176,7 +353,7 @@ describe('GameState', () => {
       spd: 5,
       wis: 3,
     });
-    expect(migrated.player.hp).toBe(12);
+    expect(migrated.player.hp).toBe(30);
     expect(migrated.player.mp).toBe(3);
     expect(migrated.player.equipment).toEqual(preserved.equipment);
     expect(migrated.party).toEqual(preserved.party);
@@ -213,14 +390,16 @@ describe('GameState', () => {
     expect(migrated.migratedFrom).toBe(10);
     expect(migrated.state.schemaVersion).toBe(SCHEMA_VERSION);
     expect(migrated.state.player).toMatchObject({ level: 37, xp: 12_345, levelCap: 40 });
-    expect(migrated.state.player.skills).toEqual([
-      'sk-tashizan-giri',
-      'sk-hono-no-mai',
-      'sk-kanji-giri',
-      'sk-bun-no-tsubasa',
-      'sk-kotoba-asobi',
-      'sk-katakana-shibari',
-    ]);
+    expect(migrated.state.player.skills).toEqual(
+      expect.arrayContaining([
+        'sk-tashizan-giri',
+        'sk-hono-no-mai',
+        'sk-kanji-giri',
+        'sk-bun-no-tsubasa',
+        'sk-kotoba-asobi',
+        'sk-katakana-shibari',
+      ]),
+    );
     expect(migrated.state.party.owned).toEqual([
       {
         uid: 'same-uid',
@@ -248,14 +427,16 @@ describe('GameState', () => {
     const migrated = migrate(legacy).state;
 
     expect(migrated.player.levelCap).toBe(10);
-    expect(migrated.player.skills).toEqual([
-      'sk-tashizan-giri',
-      'sk-hono-no-mai',
-      'sk-kanji-giri',
-      'sk-bun-no-tsubasa',
-      'sk-kotoba-asobi',
-      'sk-katakana-shibari',
-    ]);
+    expect(migrated.player.skills).toEqual(
+      expect.arrayContaining([
+        'sk-tashizan-giri',
+        'sk-hono-no-mai',
+        'sk-kanji-giri',
+        'sk-bun-no-tsubasa',
+        'sk-kotoba-asobi',
+        'sk-katakana-shibari',
+      ]),
+    );
   });
   it('読込後の上限を現在レベルと種族初期上限の大きい方へ一度だけ正規化する', () => {
     const state = fresh();
@@ -319,6 +500,20 @@ describe('GameState', () => {
     expect(migrated.inventory['aomori-nebuta-sword']).toBe(1);
     expect(migrated.inventory['common-renshu-no-bou']).toBe(1);
   });
+  it('旧セーブの3体目の仲間が中央にいる場合は主人公の配置を保つ', () => {
+    const legacy = { ...fresh(), schemaVersion: 1 };
+    for (const uid of ['first', 'second', 'third']) {
+      legacy.party.team.push(uid);
+      legacy.party.owned.push({ uid, monsterId: 'aomori-nebutan', level: 1, levelCap: 10, xp: 0 });
+    }
+
+    const migrated = migrate(legacy).state;
+
+    expect(migrated.party.team).toEqual(['first', 'second', 'third']);
+    expect(migrated.party.bagPlacements['mon:third']).toMatchObject({ x: 1, y: 1 });
+    expect(migrated.party.bagPlacements.hero).toMatchObject({ x: 0, y: 0 });
+  });
+
   it('v3 の装備返却で所持数が上限でもセーブを失わない', () => {
     const legacy = structuredClone(fresh()) as ReturnType<typeof fresh> & { schemaVersion: number };
     legacy.schemaVersion = 3;
@@ -356,4 +551,28 @@ describe('GameState', () => {
     delete (legacy.learning as Partial<typeof legacy.learning>).conceptStates;
     expect(summarizeSlot(1, legacy)).toMatchObject({ slot: 1, exists: true, name: 'ハル' });
   });
+});
+
+describe('主人公の技編成の保存移行', () => {
+  it('v14の習得技と中断戦闘を保持して未初期化の編成へ移行する', () => {
+    const state = fresh();
+    state.schemaVersion = 14;
+    state.player.skills.push('sk-shiraberu');
+    const previous = [...state.player.skills];
+    const migrated = migrate(state).state;
+    expect(migrated.schemaVersion).toBe(SCHEMA_VERSION);
+    expect(migrated.player.skills).toEqual(previous);
+    expect(migrated.player.skillLoadout).toBeNull();
+    expect(migrated.battle).toEqual(state.battle);
+  });
+});
+
+it('v18の習得技にカタカナしばりを一度だけ追加し、編成を維持する', () => {
+  const state = fresh();
+  state.player.skills = ['sk-kazoe-giri'];
+  state.player.skillLoadout = { normal: ['sk-kazoe-giri'], charge: [] };
+  const migrated = migrate({ ...state, schemaVersion: 18 }).state;
+  expect(migrated.player.skills.filter((id) => id === 'sk-katakana-shibari')).toHaveLength(1);
+  expect(migrated.player.skillLoadout).toEqual(state.player.skillLoadout);
+  expect(migrate(migrated).state.player.skills).toEqual(migrated.player.skills);
 });

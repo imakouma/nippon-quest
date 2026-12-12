@@ -1,0 +1,140 @@
+[
+  {
+    "id": "legacy.kokugo.g4.jpn-4-34.48e2a9db060c",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-34",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_4_34",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "五島高資の俳句「熱帯夜コンクリートは熱を吐く」の季語（季節）はどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "熱帯夜（夏）"
+        },
+        {
+          "id": "c2",
+          "text": "コンクリート（冬）"
+        },
+        {
+          "id": "c3",
+          "text": "熱（春）"
+        },
+        {
+          "id": "c4",
+          "text": "吐く（秋）"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「熱帯夜」が夏の季語です。"
+  },
+  {
+    "id": "legacy.kokugo.g4.jpn-4-34.8e9fc1503020",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-34",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_4_34",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "山口誓子の俳句「夏の河赤き鉄橋架けわたす」の季語（季節）はどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "夏の河（夏）"
+        },
+        {
+          "id": "c2",
+          "text": "鉄橋（秋）"
+        },
+        {
+          "id": "c3",
+          "text": "架けわたす（春）"
+        },
+        {
+          "id": "c4",
+          "text": "赤き（冬）"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「夏の河」が夏の季語です。"
+  },
+  {
+    "id": "legacy.kokugo.g4.jpn-4-34.a94e12e7a508",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-34",
+    "tags": [
+      "legacy-node:jpn_4_34",
+      "reviewed:structural-v1",
+      "source:original-practice-replacement"
+    ],
+    "payload": {
+      "prompt": "練習用[れんしゅうよう]の短歌[たんか]（自作[じさく]）\n\n白[しろ]い鳥[とり]／つばさ広[ひろ]げて／空[そら]高[たか]く／はばたきながら／雲[くも]のかなたへ\n\nこの短歌[たんか]の鳥[とり]は、何[なに]をしていますか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "つばさを広[ひろ]げて、空[そら]へ飛[と]んでいる"
+        },
+        {
+          "id": "c2",
+          "text": "つばさをたたんで、地面[じめん]を歩[ある]いている"
+        },
+        {
+          "id": "c3",
+          "text": "巣[す]の中[なか]で、じっとしている"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptSpeech": "れんしゅうようのたんか（じさく）\n\nしろいとり／つばさひろげて／そらたかく／はばたきながら／くものかなたへ\n\nこのたんかのとりは、なにをしていますか。"
+    },
+    "explanation": "「空[そら]高[たか]く」「はばたきながら」から、鳥[とり]が空[そら]へ飛[と]んでいく様子[ようす]が分[わ]かります。五[ご]・七[しち]・五[ご]・七[しち]・七[しち]の音[おん]で作[つく]った練習用[れんしゅうよう]の短歌[たんか]です。",
+    "timeLimitSec": 90
+  },
+  {
+    "id": "legacy.kokugo.g4.jpn-4-34.e66191a2dde2",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-34",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_4_34",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "俳句や短歌において、意味やリズムの切れ目を示す「切れ字」や「句切れ」の確認について、正しい説明はどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "「かな」「けり」「や」などの切れ字や、文末の終止形でリズムや意味が切れる部分を句切れという。"
+        },
+        {
+          "id": "c2",
+          "text": "すべての句の終わりで必ず切れること"
+        },
+        {
+          "id": "c3",
+          "text": "季語が二つ以上入ること"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「かな」「けり」「や」などの切れ字や終止形の後で意味が切れる部分を句切れと呼びます。"
+  }
+]

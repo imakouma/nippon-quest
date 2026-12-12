@@ -5,6 +5,7 @@
   "area": "osaka",
   "motifId": "kawachi-budo",
   "element": "mori",
+  "subjectAffinity": "seikatsu",
   "weakness": "hino",
   "baseStats": {
     "hp": 36,

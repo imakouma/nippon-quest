@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../../../ui/i18n';
+import { QuestionHeaderPortal } from './QuestionHeaderPortal';
 
 export interface TimerBarProps {
   ms: number;
@@ -16,7 +17,7 @@ export function TimerBar({ ms, running, onTimeout }: TimerBarProps) {
   onTimeoutRef.current = onTimeout;
 
   useEffect(() => {
-    if (!running) return;
+    if (!running || ms === 0) return;
     start.current = performance.now();
     fired.current = false;
     setLeft(ms);
@@ -33,25 +34,28 @@ export function TimerBar({ ms, running, onTimeout }: TimerBarProps) {
     tick();
     return () => window.clearInterval(id);
   }, [ms, running]);
+  if (ms === 0) return null;
   const pct = ms > 0 ? (left / ms) * 100 : 0;
   const seconds = Math.ceil(left / 1000);
   const maxSeconds = Math.ceil(ms / 1000);
   return (
-    <div class="nq-timer-row">
-      <span class={`nq-timer-label ${pct < 25 ? 'nq-timer-label-low' : ''}`} aria-hidden="true">
-        {t('question.remainingTime', { n: seconds })}
-      </span>
-      <div
-        class="nq-timer"
-        role="progressbar"
-        aria-label={t('question.remainingTime', { n: seconds })}
-        aria-valuemin={0}
-        aria-valuenow={seconds}
-        aria-valuemax={maxSeconds}
-        aria-valuetext={t('question.remainingTime', { n: seconds })}
-      >
-        <div class={`nq-timer-fill ${pct < 25 ? 'nq-timer-low' : ''}`} style={{ width: `${pct}%` }} />
+    <QuestionHeaderPortal slot="timer">
+      <div class="nq-timer-row">
+        <span class={`nq-timer-label ${pct < 25 ? 'nq-timer-label-low' : ''}`} aria-hidden="true">
+          {t('question.remainingTime', { n: seconds })}
+        </span>
+        <div
+          class="nq-timer"
+          role="progressbar"
+          aria-label={t('question.remainingTime', { n: seconds })}
+          aria-valuemin={0}
+          aria-valuenow={seconds}
+          aria-valuemax={maxSeconds}
+          aria-valuetext={t('question.remainingTime', { n: seconds })}
+        >
+          <div class={`nq-timer-fill ${pct < 25 ? 'nq-timer-low' : ''}`} style={{ width: `${pct}%` }} />
+        </div>
       </div>
-    </div>
+    </QuestionHeaderPortal>
   );
 }

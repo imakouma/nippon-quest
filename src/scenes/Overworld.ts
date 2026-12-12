@@ -1,3 +1,51 @@
+import { applyImportedGame, loadQuestionGrade } from './overworld/parentSave';
+import { aomoriKagurabiPhase } from '../core/progression/aomoriKagurabi';
+import {
+  aomoriChapterAfter,
+  aomoriChapterBefore,
+  aomoriGateOverride,
+  aomoriStoryActive,
+  AOMORI_FINAL_BATTLE,
+  registerAomoriStorySign,
+  aomoriFinalBattleLines,
+  visitAomoriStoryPlace,
+  aomoriFestivalBattle,
+  presentAomoriFestivalNight,
+} from './overworld/aomoriChapter';
+import { aomoriPlaza, applyAomoriEncounter, aomoriNickname } from './overworld/aomoriPlaza';
+import {
+  aomoriTemporaryDeparture,
+  presentAomoriTemporaryDeparture,
+  aomoriRescueAt,
+  preloadAomoriRescueVisuals,
+} from './overworld/aomoriRescueRoute';
+import {
+  prepareRegionStoryBattle,
+  settleRegionStoryBattle,
+  finishRegionStoryBattle,
+  resumeRegionStoryBattle,
+} from './overworld/regionStoryBattle';
+import {
+  aomoriPlazaPending,
+  aomoriMusubiPending,
+  AOMORI_MUSUBI_WILD,
+} from '../core/progression/aomoriKodamaru';
+import type {
+  OverworldSceneData,
+  DebugBattle,
+  TiledProperty,
+  TiledObject,
+  BaseMap,
+  RootName,
+  FieldTrigger,
+  Chest,
+  MidBoss,
+  RegionGate,
+  RegionBoss,
+  Sign,
+} from './overworld/sceneTypes';
+import { HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet } from '../rendering/heroHighDetail';
+import { createBossMarker, preloadRegionBossVisuals } from './overworld/bossMarker';
 /** フィールド・町・ダンジョン・離島をマス移動で調停する Scene。 */
 import Phaser from 'phaser';
 import { isLocalDevelopmentUrl } from '../core/localDevelopment';
@@ -5,18 +53,24 @@ import { h, render, type ComponentChild } from 'preact';
 import type { ContentIndex } from '../core/content/loader';
 import type { Area, AreaEvent, Item, Monster, Motif, Region } from '../core/content/schemas';
 import { makeMonster } from '../core/battle/factory';
+import { encounterLevel, enemyScalingLevel, heroFromGameState } from '../core/battle/setup';
+import { zoneForMap } from '../core/encounter/contentAdapter';
 import {
-  encounterLevel,
-  encounterTable,
-  enemyScalingLevel,
-  partyFromGameState,
-  pickFromTable,
-  zoneForMap,
-} from '../core/battle/setup';
-import { groundOfTile, isRoadTile, type Ground } from '../core/world/ground';
+  beginEncounterCooldown,
+  createEncounterPolicyState,
+  type EncounterPolicyState,
+} from '../core/encounter/policy';
+import { groundOfTile, type Ground } from '../core/world/ground';
+import type { LocomotionEvent } from '../core/world/playerLocomotion';
+import {
+  canTraverseElevation,
+  elevationAt,
+  terrainElevationFromObjects,
+  type TerrainElevation,
+} from '../core/world/terrainElevation';
 import { evolutionOf } from '../core/progression/evolution';
-import { normalizeLevelCaps } from '../core/state/levelCaps';
-import { roadmapGrandfatheredUnitIds } from '../core/state/roadmapSnapshot';
+import { normalizeHeroLoadout, showHeroSkillEditor } from './overworld/heroSkillEditor';
+import { showSettings } from './overworld/settingsMenu';
 import {
   activeEquipment,
   adjacencyBonus,
@@ -25,7 +79,6 @@ import {
   bagUsage,
   evolveRoom,
   equipmentUnlocked,
-  equipPosition,
   moveBagThing,
   monsterCost,
   monsterSize,
@@ -33,20 +86,17 @@ import {
   putEquip,
   removeFromRoster,
   setLeader,
-  toggleBagMonster,
   toggleBattleItem,
 } from '../core/progression/bag';
 import { heroLevel, syncHeroLevel } from '../core/progression/battleResult';
 import { EQUIP_SLOTS, isEquip, unequip, useItem } from '../core/progression/inventory';
 import {
   acceptMission,
-  claimDexReward,
   completeMission,
   craft,
   DEX_STEP,
-  dexProgress,
+  evaluateDexClerk,
   giftKey,
-  INN_PRICE,
   knownRecipes,
   missionsFor,
   missionStatus,
@@ -55,14 +105,10 @@ import {
   sellItem,
   villagerGift,
 } from '../core/progression/town';
+import { openReviewExchange } from './overworld/reviewExchange';
+import { GAME_PERSISTENCE_PORT_KEY, type GamePersistencePort } from '../core/state/persistence';
 import { recordMusubiDamaPurchase } from '../core/progression/musubiDamaOnboarding';
-import {
-  markDone,
-  applyReward,
-  pickReward,
-  rewardAreaBoss,
-  rewardMarkedBoss,
-} from '../core/progression/eventReward';
+import { markDone, applyReward, rewardAreaBoss, rewardMarkedBoss } from '../core/progression/eventReward';
 import {
   allRegionBossesDefeated,
   areaBossFlag,
@@ -70,184 +116,167 @@ import {
   midBossFlag,
   motifStamp,
   regionBossDefeated,
-  regionBossFlag,
-  nextStop,
 } from '../core/progression/route';
+import { developerTravelActive, toggleDeveloperTravel } from '../core/progression/developerTravel';
 import { canChallengeIslandBoss, rewardIslandBoss } from '../core/progression/island';
 import { specialtyTreasureGain } from '../core/progression/specialty';
-import { applyArenaVictory, markMapVisited } from '../core/progression/arena';
+import { applyArenaVictory, arenaPrize, arenaVictoryXp } from '../core/progression/arena';
 import { createRng, freshSeed, type Rng } from '../core/rng';
 import type { GameState } from '../core/state/schema';
-import { askById, MasteryStore, type QuestionBank } from '../questions/engine';
-import { ENCLAVES } from '../../scripts/data/prefectures';
+import type { QuestionBank } from '../questions/engine';
+import { ENCLAVES } from '../core/content/enclaves';
 import type { DialogueLine } from '../ui/dialogue';
 import { AreaMapOverlay, type AreaMapView } from '../ui/field/AreaMap';
 import type { RegionMiniView } from '../ui/field/RegionMiniMap';
 import { AreaTitle, FieldHud, LandmarkCutin } from '../ui/field/FieldUi';
 import { BagOverlay, type BagThing } from '../ui/field/BagOverlay';
 import { bagCells } from '../ui/field/bagLayout';
-import { MenuOverlay, type MenuEntry, type MenuTab, type RoadmapNode } from '../ui/field/MenuOverlay';
+import { saveFromFieldMenu } from './overworld/manualSave';
+import { MenuOverlay, type MenuEntry, type MenuTab } from '../ui/field/MenuOverlay';
+import type { RoadmapViewModel } from '../shared/menuModel';
 import { ParentOverlay } from '../ui/field/ParentOverlay';
-import { isImportedLocationValid, rememberLocationState, resolveSpawn } from './overworld/importedLocation';
+import { unavailableDeveloperSceneRecovery } from './overworld/developerScene';
+import { accessibleLastInn, persistOverworldLocation } from './overworld/locationPersistence';
 import { WorldMapOverlay, type MapRegionInfo, type WorldMapData } from '../ui/field/WorldMapOverlay';
 import { t, tOpt } from '../ui/i18n';
-import { HeroIdentitySetup, type HeroIdentity } from '../ui/title/HeroIdentitySetup';
 import { createSpeaker } from '../ui/overlay';
-import { QuestionFrame } from '../ui/QuestionFrame';
 import { stripRuby } from '../ui/ruby';
 import { playSfx } from '../ui/sfx';
-import {
-  CHAR_H,
-  CHAR_W,
-  DIRS,
-  HERO_FEET_ORIGIN_Y,
-  HERO_H,
-  HERO_W,
-  heroKey,
-  heroLook,
-  NPC_LOOKS,
-  walkFrame,
-  walkSheet,
-  type Dir,
-} from '../rendering/characters';
+import { heroKey, heroLook, walkFrame, type Dir } from '../rendering/characters';
 import { itemIconUrl } from '../rendering/itemIcons';
 import { giveMeisan, meisanEarned } from '../core/progression/meisan';
 import { motifArtUrl } from '../rendering/motifArt';
 import { monsterMenuArtUrl } from '../rendering/menuArt';
 import { addSheet } from '../rendering/sheet';
 import type { BattleEndEvent, BattleLaunchData, BattleSceneData } from './battle/contracts';
-import { buildFieldTextures, WARP_FRAMES } from '../rendering/overworld/fieldArt';
-import { overworldView } from '../rendering/overworld/overworldView';
-import { buildViewTexture } from '../rendering/overworld/viewTiles';
-import { buildEntranceIcons } from '../rendering/overworld/entranceIcons';
+import { buildFieldTextures } from '../rendering/overworld/fieldArt';
+import {
+  attachPlayerContactEffects,
+  type PlayerContactEffects,
+} from '../rendering/overworld/playerContactEffects';
 import {
   areaMapView,
   mapPlaces,
   mapBaseFromTiled,
+  mapEntranceTile,
   parseRegionPartition,
   regionMiniMapView,
   visitedAreaIds,
+  worldMapArea,
   worldMapRegionViews,
-  type MapBase,
+  worldMapFieldPosition,
   type MapPlace,
   type TiledMapSource,
 } from './overworld/mapModels';
-import { buildGameRoadmapNodes } from './overworld/roadmap';
+import { buildRuntimeRoadmapViewModel } from './overworld/roadmap';
 import { runRoadmapPractice } from './overworld/roadmapPractice';
-import { buildMenuView, menuTabs, motifKindLabelKey } from './overworld/menuEntries';
-import { missionRows, shopRows, smithRows } from './overworld/townMenuViews';
+import { menuParty } from './overworld/menuParty';
+import { adjacencyBonusText, buildMenuView, menuTabs, motifKindLabelKey } from './overworld/menuEntries';
+import { chooseArenaRival } from './overworld/arenaFlow';
+import { missionRows, shopPurchaseBlockLabel, shopRows, smithRows } from './overworld/townMenuViews';
 import { presentTownMenu, type TownMenuAction, type TownMenuViewFactory } from './overworld/townMenuFlow';
 import { openBarberFlow } from './overworld/barberFlow';
-import { commitInnStay } from './overworld/innFlow';
+import { commitInnStay, runInnTalk } from './overworld/innFlow';
 import * as bagItems from './overworld/bagItems';
 import { areaIdFromMapKey, mapKind, type MapKind } from './overworld/geography';
 import { isTransitionLocked, syncTransitionLocks, transitionLock } from './overworld/transitionLock';
 import { mapMusicTrack } from './overworld/music';
 import { attachFieldSounds, playFieldFootstep, playEntranceSound } from './overworld/sounds';
 import { attachSceneMusic } from './shared/music';
-import { buildReviewQueue, clearReviewedMistake } from './overworld/reviewQueue';
+import { openMistakeNotebook, runInnQuizChallenge, runInnReview } from './overworld/openMistakeNotebook';
 import { dispatchMapObjects } from './overworld/objectDispatch';
-import { npcModel } from './overworld/npcModel';
+import { storyInterPrefectureLink } from './overworld/interPrefectureSceneFlow';
+import { PhaserInterPrefectureController } from './overworld/phaserInterPrefectureController';
+import { npcModel, shouldNpcWander, shouldPersistNpcState } from './overworld/npcModel';
 import { applyChestReward, chestModel, specialtyChestModel } from './overworld/chestModel';
-import { itemKindPresentation, specialtyRewardLines } from './overworld/treasurePresentation';
+import {
+  regularChestRewardLines,
+  itemKindPresentation,
+  specialtyRewardLines,
+} from './overworld/treasurePresentation';
 import { movementDecision } from './overworld/movementDecision';
+import { locomotionCommandFromDecision } from './overworld/playerLocomotionAdapter';
+import type { PlayerLocomotionController } from './overworld/playerLocomotionController';
+import { createHeroActor } from './overworld/heroActor';
+import { FieldInputController } from './overworld/fieldInput';
+import { attachFieldCamera, type FieldCameraController } from './overworld/fieldCameraController';
+import { FieldContextActions } from './overworld/fieldContextActions';
+import { createMapLayers } from './overworld/mapLayers';
+import { queueFieldMaps, WORLD_MAP_KEY } from './overworld/startupMaps';
+import { addTransitionMarker } from './overworld/transitionMarker';
 import { buildStructureArt, structureKey, type StructureKind } from '../rendering/overworld/structureArt';
-import { askFirst, buildAskEnv, relaxedQueries } from './shared/askEnv';
-import { runCompanionRite, runOpeningSequence } from './overworld/storyFlow';
-import { musubiDamaPurchaseLines } from './overworld/storyScenes';
+import { fieldRewardDialogue } from './overworld/eventRewardText';
+import { createFieldFlowRuntime, type FieldFlowRuntime } from './overworld/fieldFlowRuntime';
+import { askEventQuestion, runAreaEventFlow } from './overworld/eventRuntimePorts';
+import { createPhaserMapObjectMovementRunner } from './overworld/phaserMapObjectMovementPorts';
+import {
+  resolveFieldInteraction,
+  type FieldInteractionIntent,
+  type FieldPosition,
+} from './overworld/fieldInteractionRouter';
+import { executeFieldInteractionDecision } from './overworld/fieldInteractionRuntime';
+import {
+  collectOverworldFieldInteractionCandidates,
+  createContextChestFilter,
+  availableChests,
+  dispatchOverworldFieldInteraction,
+  isHarborTransition,
+} from './overworld/overworldFieldInteraction';
+import { runMapTransition, type MapTransitionRequest } from './overworld/mapTransitionPipeline';
+import { createPhaserMapTransitionPorts } from './overworld/phaserMapTransitionPorts';
+import { mapTransitionRequestFromSceneData, resolveOverworldMapEntry } from './overworld/mapSceneEntry';
+import {
+  applyEncounterResultPolicy,
+  createEncounterLifecycle,
+  resolveEncounterStep,
+  type EncounterContext,
+  type EncounterLifecycle,
+  type EncounterSource,
+} from './overworld/encounterLifecycle';
+import { createEncounterResultHandlers } from './overworld/encounterResultHandlers';
+import { aomoriFirstWild } from './overworld/aomoriOpeningBattle';
+import {
+  runCompanionRite,
+  runOpeningSequence,
+  runPendingMusubiDamaInstructions,
+} from './overworld/storyFlow';
 import { hasStoryCompanion, storyCompanionId } from '../core/progression/storyCompanion';
 import {
   areaBossStoryLines,
   islandBossIntroLines,
-  islandEpilogueLines,
+  islandBossVictoryLines,
   lastBossStoryLines,
   midBossStoryLines,
-  regionBossStoryLines,
 } from './overworld/chapterMilestones';
 import { presentDialogue } from './overworld/dialogueFlow';
-import { currentMichiruGuideKey, type MichiruGuideKey } from './overworld/michiruGuide';
+import { currentMichiruGuideKeyFromLinks } from './overworld/michiruGuide';
+import { playHirosakiBridgePuzzle } from '../ui/cutscene/HirosakiBridgePuzzle';
+import { aomoriGuidePoints, resolveQuestGuidance } from './overworld/questGuidance';
+import { directionToTile, guidanceMarker } from './overworld/questDirection';
+import { journalMapProps, journalOpenProps } from './overworld/adventureJournal';
+import type { FieldPartner } from './overworld/fieldPartner';
 import { createMichiruFollower, positionMichiruFollower } from './overworld/michiruFollower';
+import { MichiruGuidanceController } from './overworld/michiruGuidanceController';
 import { fieldPlaceName } from './overworld/placeName';
 import { haruDialogue } from './overworld/haruDialogue';
-import { advanceWanderingNpcs, type WanderingNpc as Npc } from './overworld/npcWander';
-import { fieldRewardDialogue } from './overworld/eventRewardText';
-import { createFieldFlowRuntime, type FieldFlowRuntime } from './overworld/fieldFlowRuntime';
-import type {
-  Chest,
-  FieldTrigger,
-  MidBoss,
-  RegionBoss,
-  RegionGate,
-  Sign,
-  Warp,
-} from './overworld/fieldTypes';
-import {
-  applyEncounterResultPolicy,
-  createEncounterLifecycle,
-  type EncounterContext,
-  type EncounterLifecycle,
-  type EncounterResultHandlers,
-  type EncounterSource,
-} from './overworld/encounterLifecycle';
+import { advanceWanderingNpcs, isNpcDestinationReserved } from './overworld/npcWander';
+import type { WanderingNpc as Npc } from './overworld/npcWander';
+import { FieldResumeRuntime } from './overworld/fieldResumeRuntime';
+import { createPhaserHarbor } from './overworld/phaserHarbor';
+import { addNpcRoleSign, createPhaserNpc } from './overworld/phaserNpc';
+import { queueTownNpcSprites } from './overworld/townNpcSprites';
+import { createPersistedEncounterRuntime } from './overworld/persistedEncounterRuntime';
 
 const TILE = 16;
 const STEP_MS = 160;
-/** 3 倍（1 マス 48px。見える はんいを しぼって、ドラクエのように 1 つ 1 つを 大きく） */
-const ZOOM = 3;
 /** 人物の絵（16×24）の中で、マスの中心にあたる高さ（足もとがマスの下のふちに来る） */
-const FEET_ORIGIN_Y = 16 / CHAR_H;
 const DELTA: Record<Dir, [number, number]> = { down: [0, 1], left: [-1, 0], right: [1, 0], up: [0, -1] };
 const BLOCK_TILE = 3;
-const WATER_TILE = 3;
 const TRIGGER_RADIUS = 1;
 /** にほんちずの地図データ（scripts/scaffold-maps.ts が public/worldmap.json に作る）の cache キー */
-const WORLD_MAP_KEY = 'worldmap';
 type HeroLookIndex = GameState['player']['appearance'];
 /** 特産品（イベントの無い たべもの・こうげいひん）は ★ 看板ではなく宝箱（scripts/scaffold-maps.ts） */
-interface DebugBattle {
-  enemyId: string;
-  level: number;
-  zone?: 'field' | 'dungeon';
-  /** バトルの 背景を 見る ための 地面 */
-  ground?: Ground;
-  forceRecruitOffer?: boolean;
-  /** 比較用の戦闘画面配置。通常のゲーム進行では指定しない。 */
-  presentation?: BattleSceneData['presentation'];
-}
-
-interface OverworldSceneData {
-  mapKey?: string;
-  spawnName?: string;
-  /** 地図のワープ：このマス（のとなりの歩けるマス）に立つ。spawnName より優先 */
-  spawnTile?: [number, number];
-  exactSpawn?: boolean;
-  /** ?debug=battle のとき、マップに入ってすぐバトルを始める */
-  debugBattle?: DebugBattle | null;
-}
-
-interface TiledProperty {
-  name: string;
-  value: unknown;
-}
-
-type TiledObject = Phaser.Types.Tilemaps.TiledObject;
-
-/** 地図に出すマップ（県のフィールド。島にいるときは その島） */
-interface BaseMap extends MapBase {
-  key: string;
-  /** 地図の名前（RubyText） */
-  name: string;
-  width: number;
-  height: number;
-  tiles: readonly number[];
-  objects: TiledObject[];
-}
-type RootName = 'hud' | 'title' | 'fx' | 'dialogue' | 'travel';
-
-/** 開発者モード（ぜんぶの 場所へ ワープ）の しるし。セーブの progress.counters に 1 */
-const DEV_ALL_KEY = 'dev:all';
 /** たいせんじょうで かったときの しょうきん（ふつうの ごほうびの ほかに） */
-const ARENA_PRIZE = 60;
 
 const prop = (obj: TiledObject, name: string): unknown =>
   ((obj.properties ?? []) as TiledProperty[]).find((p) => p.name === name)?.value;
@@ -255,62 +284,79 @@ const kana = (ruby: string): string => stripRuby(ruby, 'kana');
 
 export class OverworldScene extends Phaser.Scene {
   private mapKey = 'aomori-field';
-  private spawnName = 'spawn';
-  private spawnTile: [number, number] | null = null;
-  private exactSpawn = false;
+  private entryRequest: MapTransitionRequest = { targetMap: 'aomori-field', reason: 'script' };
+  private pendingInterPrefectureArrival = false;
   private pendingDebugBattle: DebugBattle | null = null;
   private map!: Phaser.Tilemaps.Tilemap;
   private colLayer: Phaser.Tilemaps.TilemapLayer | null = null;
+  private terrainElevation: TerrainElevation = terrainElevationFromObjects(0, 0, TILE);
   private player!: Phaser.GameObjects.Sprite;
   private shadow!: Phaser.GameObjects.Image;
   private michiru!: Phaser.GameObjects.Sprite;
+  private michiruGuide!: MichiruGuidanceController;
+  private contactEffects!: PlayerContactEffects;
+  private fieldCamera!: FieldCameraController;
   private heroTex = '';
   private facing: Dir = 'down';
-  private cursors?: Phaser.Types.Input.Keyboard.CursorKeys;
-  private wasd?: Record<'W' | 'A' | 'S' | 'D', Phaser.Input.Keyboard.Key>;
-  private touchDir: Dir | null = null;
+  private playerLocomotion!: PlayerLocomotionController;
+  private fieldInput!: FieldInputController;
+  private fieldActions!: FieldContextActions<Npc, Chest, RegionBoss>;
   readonly rng: Rng = createRng(freshSeed());
   readonly speak = createSpeaker();
   private readonly roots = new Map<RootName, HTMLDivElement>();
   private fieldFlow!: FieldFlowRuntime;
+  private readonly fieldResume = new FieldResumeRuntime();
   private encounters!: EncounterLifecycle;
   private encounterSequence = 0;
-  private readonly encounterResults: EncounterResultHandlers = {
-    respawn: () => {
-      const inn = this.gs()?.progress.lastInn;
-      if (inn) this.switchMap(inn.map, 'spawn', [Math.floor(inn.x / TILE), Math.floor(inn.y / TILE)], true);
-      else this.switchMap(this.mapKey, 'spawn');
-      return new Promise<void>(() => undefined);
+  private readonly encounterResults = createEncounterResultHandlers(
+    {
+      lastInn: () => {
+        const game = this.gs();
+        const content = this.content();
+        return game && content ? accessibleLastInn(game, content.world, content.areas) : null;
+      },
+      currentMap: () => this.mapKey,
+      transition: (request, { signal, scope }) => {
+        this.checkpointField();
+        return runMapTransition(
+          request,
+          createPhaserMapTransitionPorts(this, () => this.cleanupTransientUi(), scope),
+          signal,
+        );
+      },
+      completeArena: (opponentId, won) => this.arenaAfter(opponentId, won),
+      completeMidBoss: () => this.midBossDefeated(),
+      completeAreaBoss: () => this.areaBossDefeated(),
+      completeLastBoss: () => this.lastBossDefeated(),
+      completeRegionBoss: async (regionId) => {
+        const boss = [...this.regionBosses.values()].find((candidate) => candidate.regionId === regionId);
+        if (boss) await this.regionBossDefeated(boss);
+        else await resumeRegionStoryBattle(this.plazaField(), this.areaId(), regionId);
+      },
+      completeIslandBoss: (islandId, flow) => this.islandBossDefeated(islandId, flow.signal),
     },
-    completeArena: (opponentId, won) => this.arenaAfter(opponentId, won),
-    completeMidBoss: () => this.midBossDefeated(),
-    completeAreaBoss: () => this.areaBossDefeated(),
-    completeLastBoss: () => this.lastBossDefeated(),
-    completeRegionBoss: async (regionId) => {
-      const boss = [...this.regionBosses.values()].find((candidate) => candidate.regionId === regionId);
-      if (boss) await this.regionBossDefeated(boss);
-    },
-    completeIslandBoss: (islandId) => this.islandBossDefeated(islandId),
-  };
+    TILE,
+  );
   // ↓ マップが変わるたびに resetMapState() で作り直す
-  private moving = false;
-  private busy = false;
+  busy = false;
   private awaitingPrologue = false;
   private inBattle = false;
   private canWarp = false;
   private waitRelease = false;
   private inputLockUntil = 0;
+  private lastInteractionFrame: number | null = null;
   private lastBump = 0;
-  private stepCount = 0;
+  private encounterPolicyState: EncounterPolicyState = createEncounterPolicyState();
   private blocked = new Set<number>();
   private transitions = new Map<number, { map: string; spawn: string }>();
   private triggers = new Map<number, FieldTrigger>();
   private insideTrigger: string | null = null;
   private signs = new Map<number, () => Promise<void>>();
   private npcs = new Map<number, Npc>();
+  private readonly npcObjects = new Map<string, Npc>();
   private chests = new Map<number, Chest>();
   private midBoss: MidBoss | null = null;
-  private warp: Warp | null = null;
+  private readonly interPrefecture = new PhaserInterPrefectureController(this);
   /** 名所エリア（マップの regions：エリアの id と、マスごとの エリアの 文字 a, b, …） */
   private regionIds: string[] = [];
   private regionRows: string[] = [];
@@ -318,10 +364,11 @@ export class OverworldScene extends Phaser.Scene {
   private currentRegion: string | null = null;
   private regionGates = new Map<number, RegionGate>();
   private regionBosses = new Map<number, RegionBoss>();
+  private fieldPartner!: FieldPartner;
   /** ダンジョンの おくに いる 県ボス（中ボスと同じ「？」マーク） */
   /** 裏ステージの ラスボス（歴史上の 人物） */
   private lastBoss: MidBoss | null = null;
-  /** かぎの かかった入口（マス → 何でひらくか） */
+  /** かぎの かかった 入口（マス → 何で ひらくか。'areaSign' は その県の 県ボスを 倒すと） */
   private lockedGates = new Map<number, string>();
   /** ロック解除時に、入口の暗い色をその場で戻すための画像。 */
   private transitionIcons = new Map<number, Phaser.GameObjects.Image>();
@@ -330,27 +377,50 @@ export class OverworldScene extends Phaser.Scene {
   private stampIds: string[] = [];
   private baseMap: BaseMap | null = null;
 
+  private get moving(): boolean {
+    return this.playerLocomotion?.moving ?? false;
+  }
+
   constructor() {
     super('Overworld');
   }
 
   init(data?: OverworldSceneData): void {
-    if (data?.mapKey) this.mapKey = data.mapKey;
-    this.spawnName = data?.spawnName ?? 'spawn';
-    this.spawnTile = data?.spawnTile ?? null;
-    this.exactSpawn = data?.exactSpawn ?? false;
+    this.entryRequest = mapTransitionRequestFromSceneData(data, this.mapKey);
+    this.mapKey = this.entryRequest.targetMap;
+    this.pendingInterPrefectureArrival = this.entryRequest.interPrefectureArrival ?? false;
     this.pendingDebugBattle = data?.debugBattle ?? null;
+
+    const recovery = unavailableDeveloperSceneRecovery(
+      this.gs(),
+      this.content()?.world,
+      this.devAvailable(),
+      TILE,
+      Date.now(),
+      this.content()?.areas,
+    );
+    if (recovery) {
+      this.registry.set('game', recovery.game);
+      this.entryRequest = {
+        targetMap: recovery.scene.mapKey,
+        spawnName: recovery.scene.spawnName,
+        tile: recovery.scene.spawnTile,
+        exactSpawn: recovery.scene.exactSpawn,
+        reason: 'script',
+      };
+      this.mapKey = this.entryRequest.targetMap;
+      this.pendingInterPrefectureArrival = false;
+    }
   }
 
   preload(): void {
     buildFieldTextures(this);
-    const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-    this.load.tilemapTiledJSON(this.mapKey, `${base}/maps/${this.mapKey}.json`);
-    // 町・ダンジョンの中でも、左上の地図には その県のフィールドを出す
-    const bk = this.baseKey();
-    if (bk !== this.mapKey && !this.cache.tilemap.exists(bk))
-      this.load.tilemapTiledJSON(bk, `${base}/maps/${bk}.json`);
-    if (!this.cache.json.exists(WORLD_MAP_KEY)) this.load.json(WORLD_MAP_KEY, `${base}/worldmap.json`);
+    const game = this.gs();
+    preloadAomoriRescueVisuals(this, this.content(), this.mapKey);
+    if (this.kind() === 'field')
+      preloadRegionBossVisuals(this, this.content(), this.areaId(), game, this.devAll());
+    queueFieldMaps(this, this.mapKey, this.baseKey());
+    queueTownNpcSprites(this, this.kind() === 'town');
   }
 
   create(): void {
@@ -372,13 +442,15 @@ export class OverworldScene extends Phaser.Scene {
       prepareField: (context) => this.prepareEncounter(context),
       launchBattle: (context) => this.launchEncounter(context),
       restoreField: () => this.restoreEncounter(),
-      applyResult: (context, _result, policy) =>
-        applyEncounterResultPolicy(context, policy, this.encounterResults),
+      applyResult: async (context, result, policy, flow) => {
+        if (!(await applyAomoriEncounter(this.plazaField(), this.areaId(), context, result.outcome)))
+          await applyEncounterResultPolicy(context, policy, this.encounterResults, flow);
+      },
     });
+    const persistedEncounters = createPersistedEncounterRuntime(this.encounters, this.registry);
     for (const r of ['hud', 'title', 'fx', 'dialogue', 'travel'] as const) this.root(r);
 
-    const onBattleEnd = (event: BattleEndEvent) =>
-      void this.encounters.finish(event.encounterId, event.result);
+    const onBattleEnd = (event: BattleEndEvent) => void persistedEncounters.finish(event);
     this.game.events.on('battle:end', onBattleEnd);
     // タブが うしろに あると Phaser の カメラの フェードも 時間も 止まり、黒い まくが かかった ままに なる。
     // 画面に もどってきたら 消す（Phaser の タイマーは 止まるので、DOM の イベントで 受ける）
@@ -395,34 +467,55 @@ export class OverworldScene extends Phaser.Scene {
       if (!hadFieldFlow) this.cleanupTransientUi();
     });
 
-    this.map = this.make.tilemap({ key: this.mapKey });
-    const tileset = this.map.addTilesetImage('overworld-tiles', 'overworld-tiles');
-    if (!tileset) {
-      console.error('[Overworld] タイルセットを読み込めません');
-      return;
-    }
-    this.map.createLayer('background', tileset, 0, 0);
-    // フィールド・離島は 見た目用の レイヤーを 上に しく（データの background は そのまま。地面の 判定に つかう）
-    if (this.kind() === 'field' || this.kind() === 'enclave') this.addViewLayer();
-    // 町・ダンジョンの 木・かざり・たいまつ など（地面の上に重ねる）
-    if (this.map.getLayer('decor')) this.map.createLayer('decor', tileset, 0, 0);
-    this.colLayer = this.map.createLayer('collision', tileset, 0, 0);
-    this.colLayer?.setVisible(this.map.getLayer('collision')?.visible ?? true);
+    const presentedMap = createMapLayers(this, this.mapKey, this.kind(), TILE);
+    if (!presentedMap) return;
+    [this.map, this.terrainElevation, this.colLayer] = presentedMap;
 
     const objects = this.map.getObjectLayer('objects');
+    this.setupObjects(objects);
+    presentedMap[3](this.blocked, this.signs, async (lines) => {
+      await this.fieldFlow.run('landmark', () => this.talk(lines));
+    });
+    this.fieldResume.restorePhaser({
+      mapKey: this.mapKey,
+      map: this.map,
+      objects: objects?.objects ?? [],
+      collision: this.colLayer,
+      fieldGroundRequired: this.kind() === 'field' || this.kind() === 'enclave',
+      progress: this.gs()?.progress,
+    });
     const [sx, sy] = this.findSpawn(objects);
     this.createHero(sx, sy);
     this.createMichiru();
-    this.setupObjects(objects);
-    // はじめに いる 名所エリア（名前は 出さない。HUD の 場所の 窓に 出る）
+    this.contactEffects = attachPlayerContactEffects(this);
+    this.fieldActions = new FieldContextActions<Npc, Chest, RegionBoss>({
+      playerTile: () => this.playerTile(),
+      facing: () => this.facing,
+      indexOf: (x, y) => this.idx(x, y),
+      isCounter: (x, y) => this.colLayer?.getTileAt(x, y)?.index === BLOCK_TILE,
+      phase: () => this.playerLocomotion.phase,
+      busy: () => this.busy,
+      inBattle: () => this.inBattle,
+      inputLocked: () => this.time.now < this.inputLockUntil,
+      overlayOwnsInput: () =>
+        (['dialogue', 'travel', 'fx'] as const).some(
+          (name) => (this.roots.get(name)?.childElementCount ?? 0) > 0,
+        ),
+      npcs: () => this.npcs,
+      chests: () => this.chests,
+      signs: () => this.signs,
+      midBoss: () => this.midBoss,
+      regionBosses: () => this.regionBosses,
+      areaBoss: () => this.areaBoss,
+      lastBoss: () => this.lastBoss,
+      chestUnavailable: this.chestUnavailable,
+      activate: () => this.routeFieldInteraction('context-button'),
+    });
     this.enterRegion(sx, sy);
     this.insideTrigger = this.triggers.get(this.idx(sx, sy))?.id ?? null;
 
     const cam = this.cameras.main;
-    cam.setBounds(0, 0, this.map.widthInPixels, this.map.heightInPixels);
-    cam.setZoom(ZOOM);
-    cam.setRotation(0);
-    cam.startFollow(this.player, true, 0.2, 0.2);
+    this.fieldCamera = attachFieldCamera(this, this.playerLocomotion.cameraTarget, this.map);
     // 前の 画面の フェードが のこっていたら 消してから 明るくする
     cam.resetFX();
     cam.fadeIn(250, 0, 0, 0);
@@ -430,21 +523,32 @@ export class OverworldScene extends Phaser.Scene {
     const fadeGuard = window.setTimeout(() => this.clearStuckFade(), 800);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => window.clearTimeout(fadeGuard));
 
+    const persistedBattle = this.gs()?.battle.active ?? null;
     this.awaitingPrologue =
+      !persistedBattle &&
       !this.pendingDebugBattle &&
       this.mapKey === 'aomori-field' &&
       !this.gs()?.progress.counters['story.prologue'];
     this.game.canvas.dataset.inputReady = this.awaitingPrologue ? 'false' : 'true';
     if (this.awaitingPrologue) this.busy = true;
-    this.game.canvas.dataset.inputReady = this.busy || this.pendingDebugBattle ? 'false' : 'true';
-    this.setupInput();
+    this.fieldInput = new FieldInputController(this, {
+      canInteract: () => !this.busy && !this.inBattle,
+      player: () => this.player,
+      movementKeys: () => this.gs()?.settings.movementKeys ?? 'both',
+      onInteract: () => this.routeFieldInteraction('interact'),
+      onAreaMap: () => this.openAreaMap(),
+      onMenu: () => this.routeFieldInteraction('menu'),
+    });
     this.time.delayedCall(400, () => (this.canWarp = true));
     this.rememberLocation(sx, sy);
-    this.markVisited();
     this.baseMap = this.readBaseMap();
     this.renderHud();
-    if (!this.pendingDebugBattle) this.showPlaceTitle();
-    if (!this.pendingDebugBattle) this.time.delayedCall(0, () => void this.showPrologue());
+    if (!this.pendingDebugBattle && !persistedBattle) this.showPlaceTitle();
+    if (!this.pendingDebugBattle && !persistedBattle)
+      this.time.delayedCall(0, () => void this.showPrologue());
+
+    if (persistedBattle && !this.pendingDebugBattle)
+      this.time.delayedCall(0, () => void persistedEncounters.resume(persistedBattle));
 
     const debug = this.pendingDebugBattle;
     if (debug) {
@@ -463,23 +567,24 @@ export class OverworldScene extends Phaser.Scene {
     }
   }
   private resetMapState(): void {
-    this.moving = false;
     this.busy = false;
     this.awaitingPrologue = false;
     this.inBattle = false;
     this.canWarp = false;
     this.waitRelease = false;
     this.inputLockUntil = 0;
-    this.stepCount = 0;
+    this.lastInteractionFrame = null;
+    this.encounterPolicyState = createEncounterPolicyState();
     this.blocked = new Set();
     this.transitions = new Map();
     this.triggers = new Map();
     this.insideTrigger = null;
     this.signs = new Map();
     this.npcs = new Map();
+    this.npcObjects.clear();
     this.chests = new Map();
     this.midBoss = null;
-    this.warp = null;
+    this.interPrefecture.reset();
     this.regionIds = [];
     this.regionRows = [];
     this.currentRegion = null;
@@ -491,44 +596,55 @@ export class OverworldScene extends Phaser.Scene {
     this.transitionIcons = new Map();
     this.stampIds = [];
     this.baseMap = null;
+    this.terrainElevation = terrainElevationFromObjects(0, 0, TILE);
+    this.fieldResume.reset();
   }
 
   // ───────────────────────── 主人公と移動 ─────────────────────────
 
   private findSpawn(layer: Phaser.Tilemaps.ObjectLayer | null): [number, number] {
-    const resolved = resolveSpawn({
-      spawnTile: this.spawnTile,
-      exactSpawn: this.exactSpawn,
+    const entry = resolveOverworldMapEntry({
+      request: this.entryRequest,
+      key: this.mapKey,
       width: this.map.width,
       height: this.map.height,
-      fieldGroundRequired: this.kind() === 'field' || this.kind() === 'enclave',
-      terrainAt: (x, y) => this.map.getTileAt(x, y, true, 'background')?.index,
-      blocked: (x, y) => !this.inside(x, y) || this.isBlocked(x, y),
       objects: layer?.objects ?? [],
-      spawnName: this.spawnName,
+      isBlocked: (x, y) => this.isBlocked(x, y),
+      terrainAt: (x, y) => this.map.getTileAt(x, y, true, 'background')?.index,
+      fieldGroundRequired: this.kind() === 'field' || this.kind() === 'enclave',
+      saved: this.gs()?.progress,
     });
-    if (resolved.faceUp) this.facing = 'up';
-    return resolved.tile;
+    this.facing = entry.facing;
+    return [entry.x, entry.y];
   }
-
   private createHero(tx: number, ty: number): void {
     this.heroTex = this.heroSheet();
-    const x = tx * TILE + 8;
-    const y = ty * TILE + 8;
-    this.shadow = this.add
-      .image(x, y + 6, 'fld.shadow')
-      .setAlpha(0.3)
-      .setDepth(1);
-    this.player = this.add
-      .sprite(x, y, this.heroTex, walkFrame(this.facing, 1))
-      .setOrigin(0.5, HERO_FEET_ORIGIN_Y);
-    this.player.setDepth(y);
-  }
-
-  private createMichiru(): void {
-    this.michiru = createMichiruFollower(this, this.player, () => {
-      void this.openMichiruGuide(this.michiruGuideKey());
+    const actor = createHeroActor(this, [tx, ty], this.heroTex, this.facing, {
+      elevation: (x, y) => elevationAt(this.terrainElevation, x, y),
+      passable: (x, y, px, py) => this.movementDecisionAt([px, py], [x - px, y - py]).kind === 'move',
     });
+    ({
+      player: this.player,
+      shadow: this.shadow,
+      locomotion: this.playerLocomotion,
+      partner: this.fieldPartner,
+    } = actor);
+  }
+  private createMichiru(): void {
+    this.michiruGuide = new MichiruGuidanceController(
+      this.map.width,
+      this.map.height,
+      (x, y, fromX, fromY) => {
+        const tile = this.idx(x, y);
+        return (
+          !this.transitions.has(tile) &&
+          !this.interPrefecture.at(tile) &&
+          this.movementDecisionAt([fromX, fromY], [x - fromX, y - fromY]).kind === 'move'
+        );
+      },
+      (x, y) => elevationAt(this.terrainElevation, x, y),
+    );
+    this.michiru = createMichiruFollower(this, this.player, () => void this.openMichiruGuide());
   }
 
   /**
@@ -540,8 +656,9 @@ export class OverworldScene extends Phaser.Scene {
     const look = ap ?? gs?.player.appearance ?? { hair: 0, skin: 0, cloth: 0 };
     const eq = gs ? activeEquipment(gs) : {};
     const key = heroKey(look, eq);
-    addSheet(this.textures, key, walkSheet(heroLook(look, eq), true), HERO_W, HERO_H);
-    this.ensureWalkAnims(key);
+    if (!this.textures.exists(key)) {
+      addSheet(this.textures, key, heroDetailSheet(heroLook(look, eq)), HERO_DETAIL_W, HERO_DETAIL_H);
+    }
     return key;
   }
 
@@ -551,101 +668,76 @@ export class OverworldScene extends Phaser.Scene {
     const key = this.heroSheet();
     if (key === this.heroTex) return;
     this.heroTex = key;
-    const walking = this.player.anims.isPlaying;
-    this.player.setTexture(key, walkFrame(this.facing, 1));
-    if (walking) this.player.anims.play(`${key}:${this.facing}`, true);
+    this.playerLocomotion.setTexture(key);
   }
 
   /** みための 見本（正面の 立ち絵）を data URL に */
-  private heroFrameUrl(ap: HeroLookIndex): string {
+  private heroFrameUrl(ap?: HeroLookIndex): string {
     return this.textures.getBase64(this.heroSheet(ap), walkFrame('down', 1)) as string;
   }
-
-  private ensureWalkAnims(tex: string): void {
-    for (const d of DIRS) {
-      const key = `${tex}:${d}`;
-      if (this.anims.exists(key)) continue;
-      this.anims.create({
-        key,
-        frames: ([0, 1, 2, 1] as const).map((c) => ({ key: tex, frame: walkFrame(d, c) })),
-        frameRate: 10,
-        repeat: -1,
-      });
-    }
-  }
-
-  private setupInput(): void {
-    const kb = this.input.keyboard;
-    if (kb) {
-      this.cursors = kb.createCursorKeys();
-      this.wasd = kb.addKeys('W,A,S,D') as Record<'W' | 'A' | 'S' | 'D', Phaser.Input.Keyboard.Key>;
-      for (const ev of ['keydown-SPACE', 'keydown-ENTER', 'keydown-Z']) kb.on(ev, () => this.interact());
-      kb.on('keydown-M', () => this.openAreaMap());
-      kb.on('keydown-I', () => this.openMenu());
-    }
-    // タップ：主人公のすぐ近くなら「しらべる」。はなれた所をおしっぱなしにすると、その方向へ歩く（update）
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      if (this.busy || this.inBattle) return;
-      const w = p.positionToCamera(this.cameras.main) as Phaser.Math.Vector2;
-      if (Phaser.Math.Distance.Between(this.player.x, this.player.y - 4, w.x, w.y) < 20) this.interact();
-    });
-  }
-
-  private readDir(): Dir | null {
-    const c = this.cursors;
-    const k = this.wasd;
-    if (c?.left.isDown || k?.A.isDown) return 'left';
-    if (c?.right.isDown || k?.D.isDown) return 'right';
-    if (c?.up.isDown || k?.W.isDown) return 'up';
-    if (c?.down.isDown || k?.S.isDown) return 'down';
-    if (this.touchDir) return this.touchDir;
-    const p = this.input.activePointer;
-    if (p.isDown && p.getDuration() > 150) {
-      const w = p.positionToCamera(this.cameras.main) as Phaser.Math.Vector2;
-      const dx = w.x - this.player.x;
-      const dy = w.y - (this.player.y - 4);
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < 12) return null;
-      return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down';
-    }
-    return null;
-  }
-  override update(time: number): void {
+  override update(time: number, delta: number): void {
     if (!this.player?.active) return;
-    this.player.setDepth(this.player.y);
-    this.shadow.setPosition(this.player.x, this.player.y + 6);
-    if (this.michiru?.active) positionMichiruFollower(this.michiru, this.player, this.facing, time);
-    if (this.inBattle || this.busy || this.moving) return;
+    const inputLocked = this.inBattle || this.busy;
+    if (
+      inputLocked &&
+      this.playerLocomotion.phase !== 'frozen' &&
+      this.playerLocomotion.phase !== 'scripted'
+    ) {
+      this.applyLocomotion(this.playerLocomotion.dispatch({ type: 'freeze' }));
+    } else if (
+      !inputLocked &&
+      (this.playerLocomotion.phase === 'frozen' || this.playerLocomotion.phase === 'scripted')
+    ) {
+      this.applyLocomotion(this.playerLocomotion.dispatch({ type: 'resume' }));
+    }
+    if (inputLocked || this.moving) this.syncContextAction();
+    if (inputLocked) {
+      this.fieldInput.clearPendingStep();
+      this.playerLocomotion.present();
+      return;
+    }
+
+    const advancedMovement = this.moving;
+    if (advancedMovement) this.applyLocomotion(this.playerLocomotion.advance(delta));
+    this.playerLocomotion.present();
+    if (this.michiru?.active) {
+      if (this.michiruGuide.viewChanged(this.cameras.main.worldView)) this.renderHud();
+      if (!this.michiruGuide.update(this.michiru, this.playerTile(), delta, time))
+        positionMichiruFollower(this.michiru, this.player, this.facing, time, delta);
+    }
+    this.fieldPartner.update(delta, this.gs(), this.content(), this.mapKey, this.currentRegion, this.kind());
+    if (advancedMovement) return;
+
     this.updateWanderingNpcs(time);
-    const dir = this.readDir();
+    this.syncContextAction();
+    const dir = this.fieldInput.readDirection(this.facing, this.waitRelease);
     if (this.waitRelease) {
       // 会話を閉じたキーをおしたままでも、すぐに次の会話が始まらないように、いちど はなすまで待つ
       if (dir) return;
       this.waitRelease = false;
       this.game.canvas.dataset.inputReady = 'true';
     }
-    if (!dir) {
-      this.standStill();
+    if (!dir) return;
+    const decision = this.movementDecisionAt(this.playerTile(), DELTA[dir]);
+    this.game.canvas.dataset.lastMovement = decision.kind;
+    const command = locomotionCommandFromDecision(dir, this.playerTile(), decision);
+    if (command) {
+      this.applyLocomotion(this.playerLocomotion.dispatch(command));
+      if (
+        decision.kind === 'blocked' &&
+        this.playerLocomotion.phase === 'bumping' &&
+        this.time.now - this.lastBump > 300
+      ) {
+        this.lastBump = this.time.now;
+        playSfx('bump');
+      }
       return;
     }
-    this.face(dir);
-    const decision = movementDecision({
-      from: this.playerTile(),
-      delta: DELTA[dir],
-      inside: (x, y) => this.inside(x, y),
-      indexOf: (x, y) => this.idx(x, y),
-      midBossTile: this.midBoss?.tile ?? null,
-      regionBossAt: (index) => this.regionBosses.get(index),
-      gateAt: (index) => this.regionGates.get(index),
-      gateOpen: (gate) => this.gateOpen(gate),
-      areaBossTile: this.areaBoss?.tile ?? null,
-      lastBossTile: this.lastBoss?.tile ?? null,
-      blocked: (x, y) => this.isBlocked(x, y),
-    });
-    this.game.canvas.dataset.lastMovement = decision.kind;
+    if (dir !== this.facing) {
+      this.applyLocomotion(this.playerLocomotion.dispatch({ type: 'bump', direction: dir }));
+      return;
+    }
     switch (decision.kind) {
-      case 'stand':
-        this.standStill();
-        return;
       case 'midboss':
         this.standStill();
         void this.confrontMidBoss();
@@ -665,156 +757,183 @@ export class OverworldScene extends Phaser.Scene {
         this.standStill();
         void this.confrontLastBoss();
         return;
-      case 'blocked':
+      case 'lockedInterPrefecture':
         this.standStill();
-        if (this.time.now - this.lastBump > 300) {
-          this.lastBump = this.time.now;
-          playSfx('bump');
-        }
+        void this.interPrefecture.enter(decision.link);
         return;
+      case 'stand':
+      case 'blocked':
       case 'move':
-        this.walkTo(decision.x, decision.y);
+        return;
     }
   }
-
-  private walkTo(nx: number, ny: number): void {
-    this.moving = true;
-    this.player.anims.play(`${this.heroTex}:${this.facing}`, true);
-    this.tweens.add({
-      targets: this.player,
-      x: nx * TILE + 8,
-      y: ny * TILE + 8,
-      duration: STEP_MS,
-      onComplete: () => {
-        this.moving = false;
-        this.stepCount++;
-        playFieldFootstep(this.mapKey, this.map.getTileAt(nx, ny, true, 'background')?.index);
-        this.rememberLocation(nx, ny);
-        this.renderHud(); // 左上の地図の主人公を動かす
-        this.arrive(nx, ny);
+  private applyLocomotion(events: LocomotionEvent[]): void {
+    this.facing = this.playerLocomotion.facing;
+    for (const event of events) this.handleLocomotionEvent(event);
+    this.syncContextAction();
+  }
+  private handleLocomotionEvent(event: LocomotionEvent): void {
+    if (event.type === 'turned') {
+      this.checkpointField();
+      return;
+    }
+    if (event.type === 'footPlanted') {
+      const tile = this.map.getTileAt(event.at.x, event.at.y, true, 'background')?.index;
+      playFieldFootstep(this.mapKey, tile);
+      this.contactEffects.present({
+        type: 'footPlanted',
+        ground: this.kind() === 'field' || this.kind() === 'enclave' ? groundOfTile(tile) : null,
+        x: event.at.x * TILE + TILE / 2,
+        y: (event.at.y + 1) * TILE,
+        elevation: elevationAt(this.terrainElevation, event.at.x, event.at.y),
+      });
+      return;
+    }
+    if (event.type !== 'stepCompleted') return;
+    this.rememberLocation(event.to.x, event.to.y);
+    this.renderHud(); // 左上の地図の主人公を動かす
+    this.arrive(event.to.x, event.to.y);
+  }
+  private face(dir: Dir): void {
+    if (dir === this.facing && this.playerLocomotion.phase === 'scripted') return;
+    const facingChanged = dir !== this.facing;
+    this.applyLocomotion(this.playerLocomotion.dispatch({ type: 'script', facing: dir }));
+    if (facingChanged) this.checkpointField();
+  }
+  standStill(): void {
+    if (!this.busy && !this.inBattle) {
+      this.playerLocomotion.present();
+      return;
+    }
+    this.applyLocomotion(this.playerLocomotion.dispatch({ type: 'freeze' }));
+  }
+  /** 1 マス歩き終えたときの候補をrouterへ渡し、一件だけ実行する。 */
+  private arrive(x: number, y: number): void {
+    this.enterRegion(x, y);
+    const index = this.idx(x, y);
+    const interPrefecture = this.interPrefecture.at(index);
+    if (interPrefecture) {
+      void this.interPrefecture.enter(interPrefecture);
+      return;
+    }
+    if (this.devAll() && !this.transitions.has(index)) return;
+    this.routeFieldInteraction('arrive', { x, y });
+  }
+  private routeFieldInteraction(
+    input: FieldInteractionIntent | 'context-button',
+    position?: FieldPosition,
+  ): void {
+    const intent = input === 'context-button' ? 'interact' : input;
+    const locked =
+      this.busy ||
+      this.inBattle ||
+      this.moving ||
+      this.fieldFlow.isRunning ||
+      (intent !== 'menu' && this.time.now < this.inputLockUntil);
+    const [playerX, playerY] = this.playerTile();
+    const player = position ?? { x: playerX, y: playerY };
+    const interPrefecture = this.interPrefecture.at(this.idx(player.x, player.y));
+    if (intent === 'interact' && interPrefecture) {
+      if (!locked) void this.interPrefecture.enter(interPrefecture);
+      return;
+    }
+    const [dx, dy] = DELTA[this.facing];
+    const frontTile = { x: player.x + dx, y: player.y + dy };
+    const frame = this.game.loop.frame;
+    const collected = collectOverworldFieldInteractionCandidates(
+      {
+        width: this.map.width,
+        canWarp: this.canWarp,
+        transitions: this.transitions,
+        isLocked: (tile) => this.isLocked(tile),
+        warpTile: null,
+        triggers: this.triggers,
+        insideTrigger: this.insideTrigger,
+        midBossTile: this.midBoss?.tile ?? null,
+        regionBosses: this.regionBosses,
+        areaBossTile: this.areaBoss?.tile ?? null,
+        lastBossTile: this.lastBoss?.tile ?? null,
+        npcs: this.npcs,
+        chests:
+          input === 'context-button' ? availableChests(this.chests, this.chestUnavailable) : this.chests,
+        signs: this.signs,
       },
+      intent,
+      player,
+      frontTile,
+    );
+    this.insideTrigger = collected.insideTrigger;
+    const decision = resolveFieldInteraction({
+      intent,
+      player: { position: player, facing: this.facing },
+      frontTile: {
+        position: frontTile,
+        isCounter: this.colLayer?.getTileAt(frontTile.x, frontTile.y)?.index === BLOCK_TILE,
+      },
+      flow: {
+        locked,
+        frame,
+        lastHandledFrame: this.lastInteractionFrame,
+      },
+      candidates: collected.candidates,
+    });
+    if (decision.kind === 'none') return;
+    this.lastInteractionFrame = frame;
+    void executeFieldInteractionDecision(decision, {
+      flow: this.fieldFlow,
+      mapTransition: ({ scope }) =>
+        createPhaserMapTransitionPorts(this, () => this.cleanupTransientUi(), scope),
+      beforeMapTransition: ({ request }) => {
+        this.checkpointField();
+        this.canWarp = false;
+        playEntranceSound(this.mapKey, request.targetMap);
+      },
+      dispatch: (candidate) => this.dispatchFieldInteraction(candidate),
     });
   }
-
-  private face(dir: Dir): void {
-    if (dir === this.facing) return;
-    this.facing = dir;
-    if (this.player.anims.isPlaying) this.player.anims.play(`${this.heroTex}:${dir}`, true);
-    else this.player.setFrame(walkFrame(dir, 1));
+  private dispatchFieldInteraction(candidate: Parameters<typeof dispatchOverworldFieldInteraction>[0]): void {
+    dispatchOverworldFieldInteraction(candidate, {
+      menu: () => this.openMenu(),
+      lockedTransition: (tile) => void this.talkLocked(tile),
+      warp: () => undefined,
+      fieldEvent: (id) => {
+        const [x, y] = this.playerTile();
+        const trigger = this.triggers.get(this.idx(x, y));
+        if (!trigger || trigger.id !== id) return;
+        this.insideTrigger = trigger.id;
+        void trigger.run();
+        this.checkRandomEncounter(true);
+      },
+      battle: (type, tile) => {
+        if (type === 'mid-boss') void this.confrontMidBoss();
+        else if (type === 'region-boss') {
+          const boss = this.regionBosses.get(tile);
+          if (boss) void this.confrontRegionBoss(boss);
+        } else if (type === 'area-boss') void this.confrontAreaBoss();
+        else if (type === 'last-boss') void this.confrontLastBoss();
+        else this.checkRandomEncounter();
+      },
+      npc: (tile) => {
+        const npc = this.npcs.get(tile);
+        if (npc) void this.talkNpc(npc);
+      },
+      chest: (tile) => {
+        const chest = this.chests.get(tile);
+        if (chest) void this.openChest(chest);
+      },
+      sign: (tile) => void this.signs.get(tile)?.(),
+    });
   }
-
-  private standStill(): void {
-    if (this.player.anims.isPlaying) this.player.anims.stop();
-    this.player.setFrame(walkFrame(this.facing, 1));
-  }
-
-  /** 1 マス歩き終えたとき：入口 → ワープホール → 名所 → エンカウント の順に調べる */
-  private arrive(x: number, y: number): void {
-    const i = this.idx(x, y);
-    this.enterRegion(x, y);
-    const tr = this.transitions.get(i);
-    if (tr && this.canWarp && this.isLocked(i)) {
-      void this.talkLocked(i);
-      return;
-    }
-    if (tr && this.canWarp) {
-      this.canWarp = false;
-      playEntranceSound(this.mapKey, tr.map);
-      this.switchMap(tr.map, tr.spawn);
-      return;
-    }
-    if (this.warp && i === this.warp.tile) {
-      void this.enterWarp();
-      return;
-    }
-    if (this.checkTrigger(i)) return;
-    this.checkRandomEncounter();
-  }
-
-  private checkTrigger(i: number): boolean {
-    const tr = this.triggers.get(i);
-    if (!tr) {
-      this.insideTrigger = null;
-      return false;
-    }
-    if (tr.id === this.insideTrigger) return false;
-    this.insideTrigger = tr.id;
-    if (!tr.auto()) return false;
-    void tr.run();
-    return true;
-  }
-
-  private interact(): void {
-    if (this.busy || this.inBattle || this.moving || this.time.now < this.inputLockUntil) return;
-    const [x, y] = this.playerTile();
-    const front = this.idx(x + DELTA[this.facing][0], y + DELTA[this.facing][1]);
-    if (this.midBoss && front === this.midBoss.tile) {
-      void this.confrontMidBoss();
-      return;
-    }
-    const rb = this.regionBosses.get(front);
-    if (rb) {
-      void this.confrontRegionBoss(rb);
-      return;
-    }
-    if (this.areaBoss && front === this.areaBoss.tile) {
-      void this.confrontAreaBoss();
-      return;
-    }
-    if (this.lastBoss && front === this.lastBoss.tile) {
-      void this.confrontLastBoss();
-      return;
-    }
-    const around = [front, this.idx(x, y)];
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) around.push(this.idx(x + dx, y + dy));
-    for (const i of around) {
-      const npc = this.npcs.get(i);
-      if (npc) {
-        void this.talkNpc(npc);
-        return;
-      }
-      const chest = this.chests.get(i);
-      if (chest) {
-        void this.openChest(chest);
-        return;
-      }
-      const sign = this.signs.get(i);
-      if (sign) {
-        void sign();
-        return;
-      }
-    }
-  }
-
-  /** 入口の しるし：フィールドでは 行き先の 絵（町・どうくつ・お城・港）、町・ダンジョンの 中の 出口は 光る 床 */
-  private gateIcon(target: string): string {
-    if (this.kind() !== 'field' && this.kind() !== 'enclave') return 'fld.gate';
-    if (target.endsWith('-town')) return 'fld.icon.town';
-    if (target.endsWith('-dungeon')) return 'fld.icon.cave';
-    if (target.endsWith('-secret')) return 'fld.icon.castle';
-    return 'fld.icon.port';
-  }
-  private addViewLayer(): void {
-    buildViewTexture(this);
-    buildEntranceIcons(this);
-    const bg = this.map.getLayer('background');
-    if (!bg) return;
-    const w = this.map.width;
-    const h = this.map.height;
-    // Tiled の 地図には あとから タイルセットを 足せないので、見た目だけの タイルマップを 別に つくって 上に しく
-    const vmap = this.make.tilemap({ tileWidth: TILE, tileHeight: TILE, width: w, height: h });
-    const tiles = vmap.addTilesetImage('overworld-view', 'overworld-view', TILE, TILE, 0, 0, 0);
-    const layer = tiles ? vmap.createBlankLayer('view', tiles, 0, 0) : null;
-    if (!layer) return;
-    const ids = overworldView(
-      bg.data.flatMap((row) => row.map((t) => t.index)),
-      w,
-      h,
-    );
-    const rows: number[][] = [];
-    for (let y = 0; y < h; y++) rows.push(ids.slice(y * w, (y + 1) * w));
-    layer.putTilesAt(rows, 0, 0);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => vmap.destroy());
+  private readonly activateContextAction = (): void => {
+    if (this.fieldActions.activate()) this.renderHud();
+  };
+  private readonly chestUnavailable = createContextChestFilter(
+    () => this.gs(),
+    () => this.content()?.items,
+    (id) => this.stampsOf(id),
+  );
+  private syncContextAction(): void {
+    if (this.fieldActions.sync()) this.renderHud();
   }
 
   // ───────────────────────── マップの物体 ─────────────────────────
@@ -824,6 +943,8 @@ export class OverworldScene extends Phaser.Scene {
     dispatchMapObjects(layer?.objects ?? [], {
       beforeAll: () => this.readRegions(),
       transition: (object, x, y) => this.addTransition(object, x, y),
+      interPrefectureLink: (object, x, y) =>
+        this.interPrefecture.register(object, x, y, this.map.width, TILE),
       npc: (object, x, y) => this.addNpc(object, x, y, area),
       chest: (object, x, y) => this.addChest(object, x, y),
       midboss: (_object, x, y) => this.addMidBoss(x, y, area),
@@ -837,13 +958,12 @@ export class OverworldScene extends Phaser.Scene {
       specialty: (object, x, y) => this.addSpecialty(object, x, y, area),
     });
   }
-
   private addTransition(obj: TiledObject, tx: number, ty: number): void {
     const target = prop(obj, 'targetMap');
     if (typeof target !== 'string') return;
     const spawn = String(prop(obj, 'targetSpawn') ?? 'spawn');
     // 県 ⇄ 離島 は ふむと ワープ ではなく、港の せんどうさんに たのんで 船で わたる
-    if (this.isHarborGate(target)) {
+    if (isHarborTransition(this.kind(), target, ENCLAVES)) {
       this.addHarbor(tx, ty, target, spawn);
       return;
     }
@@ -860,39 +980,18 @@ export class OverworldScene extends Phaser.Scene {
       const i = this.idx(tx + k, ty);
       this.transitions.set(i, { map: target, spawn });
       if (typeof lock === 'string') this.lockedGates.set(i, lock);
-      const icon = this.gateIcon(target);
-      const isTown = icon === 'fld.icon.town';
-      const pad = this.add
-        .image((tx + k) * TILE + 8, (ty + 1) * TILE, icon)
-        .setOrigin(0.5, isTown ? 1 : 0.5)
-        .setDepth(isTown ? (ty + 1) * TILE - 1 : ty * TILE);
-      this.transitionIcons.set(i, pad);
-      if (isTown) pad.setDisplaySize(TILE * 3, TILE * 3);
-      // まだ ひらかない 入口（裏ステージ）は くらく、光らせない
-      if (this.isLocked(i)) {
-        pad.setTint(0x555566);
-        continue;
-      }
-      // フィールドの 入口は 町・どうくつ・お城・港の 絵（光らせない）。町・ダンジョンの 出口だけ 光る 床
-      if (icon !== 'fld.gate') continue;
-      this.tweens.add({
-        targets: pad,
-        alpha: 0.55,
-        yoyo: true,
-        repeat: -1,
-        duration: 700,
-        ease: 'Stepped',
-        easeParams: [3],
+      const elevation = elevationAt(this.terrainElevation, tx + k, ty);
+      const pad = addTransitionMarker(this, {
+        kind: this.kind(),
+        target,
+        x: tx + k,
+        y: ty,
+        tileSize: TILE,
+        elevation,
+        locked: this.isLocked(i),
       });
+      this.transitionIcons.set(i, pad);
     }
-  }
-
-  /** 県の フィールド → 離島、離島 → 県の フィールド の 入口か（離島の 中の 船は ちがう） */
-  private isHarborGate(target: string): boolean {
-    const k = this.kind();
-    if (k === 'field') return ENCLAVES.some((e) => e.enclaveId === target);
-    if (k === 'enclave') return target.endsWith('-field');
-    return false;
   }
 
   /**
@@ -905,70 +1004,22 @@ export class OverworldScene extends Phaser.Scene {
     const place = back
       ? (this.content()?.areas.get(enclave?.prefId ?? '')?.name ?? target)
       : (enclave?.name ?? target);
-    // 海の 向き：となりから 水の マスが いちばん 長く つづく 向き
-    const bg = this.map.getLayer('background');
-    const water = (x: number, y: number) => this.inside(x, y) && bg?.data[y]?.[x]?.index === WATER_TILE;
-    let sea: Dir = 'down';
-    let run = -1;
-    for (const d of DIRS) {
-      let n = 0;
-      while (n < 4 && water(tx + DELTA[d][0] * (n + 1), ty + DELTA[d][1] * (n + 1))) n++;
-      if (n > run) {
-        run = n;
-        sea = d;
-      }
-    }
-    const [dx, dy] = DELTA[sea];
-    if (run > 0) {
-      // さんばし（水の 上に 2 マスまで）と、その先の 船（ゆらゆら）
-      const len = Math.min(2, run - 1);
-      for (let k = 1; k <= len; k++)
-        this.add
-          .image((tx + dx * k) * TILE + 8, (ty + dy * k) * TILE + 8, dx ? 'fld.pier.h' : 'fld.pier.v')
-          .setDepth(2);
-      const sx = (tx + dx * (len + 1)) * TILE + 8;
-      const sy = (ty + dy * (len + 1)) * TILE + 8;
-      const ship = this.add
-        .image(sx, sy, 'fld.ship')
-        .setFlipX(dx > 0)
-        .setDepth(sy + 12);
-      this.tweens.add({
-        targets: ship,
-        y: sy - 1,
-        yoyo: true,
-        repeat: -1,
-        duration: 900,
-        ease: 'Stepped',
-        easeParams: [2],
-      });
-    }
-    // せんどうさん（陸の 方を 向く）
-    const tex = 'char.npc.ferry';
-    addSheet(this.textures, tex, walkSheet(NPC_LOOKS.ferry!), CHAR_W, CHAR_H);
-    const x = tx * TILE + 8;
-    const y = ty * TILE + 8;
-    const shadow = this.add
-      .image(x, y + 6, 'fld.shadow')
-      .setAlpha(0.3)
-      .setDepth(1);
-    const land: Dir = sea === 'up' ? 'down' : sea === 'down' ? 'up' : sea === 'left' ? 'right' : 'left';
-    const sprite = this.add.sprite(x, y, tex, walkFrame(land, 1)).setOrigin(0.5, FEET_ORIGIN_Y).setDepth(y);
     const i = this.idx(tx, ty);
     this.blocked.add(i);
-    this.npcs.set(i, {
-      key: `ferry_${target}`,
-      role: 'ferry',
-      name: t('field.roleFerry'),
-      lines: [],
-      sprite,
-      shadow,
-      home: [tx, ty],
-      moving: false,
-      nextMoveAt: Number.POSITIVE_INFINITY,
-      ferry: { map: target, spawn, place, back },
+    const npc = createPhaserHarbor(this, {
+      map: this.map,
+      tile: [tx, ty],
+      target,
+      spawn,
+      place,
+      back,
+      ferryName: t('field.roleFerry'),
+      inside: (x, y) => this.inside(x, y),
     });
+    this.npcs.set(i, npc);
+    this.npcObjects.set(npc.key, npc);
+    this.fieldResume.registerNpc(this.map.width, npc, this.npcs, this.blocked);
   }
-
   /** せんどうさん：「〇〇ゆきの ふねが でるよ。のっていくかい？」→ はい で 船に のって わたる。わたったら true */
   private async ferryTalk(npc: Npc): Promise<boolean> {
     const f = npc.ferry;
@@ -983,46 +1034,31 @@ export class OverworldScene extends Phaser.Scene {
     }
     await this.talk([{ speaker: npc.name, text: t('field.ferryGo') }]);
     playSfx('select');
-    this.switchMap(f.map, f.spawn);
+    this.switchMap({ targetMap: f.map, spawnName: f.spawn, reason: 'warp' });
     return true;
   }
-
   private addNpc(obj: TiledObject, tx: number, ty: number, area: Area | undefined): void {
     const model = npcModel({ area, objectName: obj.name, objectRole: prop(obj, 'role'), text: t });
-    const r = model.role;
-    const tex = `char.npc.${NPC_LOOKS[r] ? r : 'talk'}`;
-    addSheet(this.textures, tex, walkSheet(NPC_LOOKS[r] ?? NPC_LOOKS.talk!), CHAR_W, CHAR_H);
-    const x = tx * TILE + 8;
-    const y = ty * TILE + 8;
-    const shadow = this.add
-      .image(x, y + 6, 'fld.shadow')
-      .setAlpha(0.3)
-      .setDepth(1);
-    const sprite = this.add.sprite(x, y, tex, walkFrame('down', 1)).setOrigin(0.5, FEET_ORIGIN_Y).setDepth(y);
     const i = this.idx(tx, ty);
     this.blocked.add(i);
-    this.npcs.set(i, {
+    const npc = createPhaserNpc(this, {
       key: obj.name,
-      role: r,
+      appearanceKey: this.kind() === 'town' ? `${this.mapKey}:${obj.name || obj.id}` : undefined,
+      tile: [tx, ty],
+      mapWidth: this.map.width,
+      facing: 'down',
+      persistState: shouldPersistNpcState(prop(obj, 'persistState')),
+      wanders: shouldNpcWander(prop(obj, 'wander')),
+      role: model.role,
       name: model.name,
       lines: model.lines,
-      sprite,
-      shadow,
-      home: [tx, ty],
-      moving: false,
       nextMoveAt: this.time.now + this.rng.int(600, 1800),
     });
-    // お店の かべの 看板（木の板に お店の アイコン）
-    const sx = prop(obj, 'signX');
-    const sy = prop(obj, 'signY');
-    if (typeof sx === 'number' && typeof sy === 'number' && this.textures.exists(`ico.role-${r}`)) {
-      const px = sx * TILE + 8;
-      const py = sy * TILE + 8;
-      this.add.image(px, py, 'fld.plate').setDepth(sy * TILE + 1);
-      this.add.image(px, py + 1, `ico.role-${r}`).setDepth(sy * TILE + 2);
-    }
+    this.npcs.set(i, npc);
+    this.npcObjects.set(npc.key, npc);
+    this.fieldResume.registerNpc(this.map.width, npc, this.npcs, this.blocked);
+    addNpcRoleSign(this, model.role, prop(obj, 'signX'), prop(obj, 'signY'));
   }
-
   private addChest(obj: TiledObject, tx: number, ty: number): void {
     const model = chestModel({
       mapKey: this.mapKey,
@@ -1105,7 +1141,6 @@ export class OverworldScene extends Phaser.Scene {
     if (!ch || ch === '.') return null;
     return this.regionIds[ch.charCodeAt(0) - 97] ?? null;
   }
-
   private regionDef(id: string | null): Region | undefined {
     return id ? this.currentArea()?.regions.find((r) => r.id === id) : undefined;
   }
@@ -1113,9 +1148,10 @@ export class OverworldScene extends Phaser.Scene {
   /** 関所が ひらいているか（ぬしを たおした。開発者モードでは いつでも） */
   private gateOpen(g: RegionGate): boolean {
     const area = this.currentArea();
-    return this.devAll() || (!!area && regionBossDefeated(this.gs()?.progress, area.id, g.openedBy));
+    const game = this.gs();
+    const override = area?.id === 'aomori' ? aomoriGateOverride(game, g.between) : undefined;
+    return this.devAll() || (override ?? (!!area && regionBossDefeated(game?.progress, area.id, g.openedBy)));
   }
-
   private addRegionGate(obj: TiledObject, tx: number, ty: number): void {
     const between = String(prop(obj, 'between') ?? '').split(',') as [string, string];
     const openedBy = String(prop(obj, 'openedBy') ?? '');
@@ -1138,6 +1174,15 @@ export class OverworldScene extends Phaser.Scene {
   private async talkGateLocked(g: RegionGate): Promise<void> {
     this.busy = true;
     this.standStill();
+    const game = this.gs();
+    if (this.areaId() === 'aomori' && g.openedBy === 'tsugaru' && game && aomoriPlazaPending(game)) {
+      try {
+        await aomoriPlaza(this.plazaField());
+      } finally {
+        this.busy = false;
+      }
+      return;
+    }
     const [x, y] = this.playerTile();
     const here = this.regionAt(x, y);
     const to = this.regionDef(g.between.find((id) => id !== here) ?? g.between[1]);
@@ -1152,14 +1197,20 @@ export class OverworldScene extends Phaser.Scene {
     this.busy = false;
   }
 
-  /** エリアの ぬし：名所の そばに「？」マーク（たおしたら 出ない） */
+  /** エリアの ぬし：名所の そばに ぬしが立つ（たおしたら 出ない） */
   private addRegionBoss(obj: TiledObject, tx: number, ty: number, area: Area | undefined): void {
     const regionId = String(prop(obj, 'region') ?? '');
     const region = area?.regions.find((r) => r.id === regionId);
-    const def = region?.boss && this.content()?.monsters.get(region.boss.monsterId);
+    const rescue = area && aomoriRescueAt(this.gs(), area.id, regionId);
+    const def = region?.boss && this.content()?.monsters.get(rescue?.enemy ?? region.boss.monsterId);
     if (!area || !region || !def) return;
+    if (this.devAll()) {
+      const marker = createBossMarker(this, tx * TILE + 8, ty * TILE + 8, this.rng, def);
+      for (const part of marker.parts) part.setName(`region-boss:${regionId}`);
+      return;
+    }
     if (regionBossDefeated(this.gs()?.progress, area.id, regionId)) return;
-    const boss = this.bossMarker(tx, ty, def);
+    const boss = this.bossMarker(tx, ty, def, true);
     this.regionBosses.set(boss.tile, { regionId, region, boss });
   }
 
@@ -1168,26 +1219,12 @@ export class OverworldScene extends Phaser.Scene {
     if (this.busy || this.inBattle) return;
     this.busy = true;
     this.standStill();
-    const name = t('field.regionBossName', { region: rb.region.name });
-    const choice = await this.choose(
-      [{ speaker: name, text: rb.region.boss?.line ?? t('field.bossBlock') }, { text: t('field.bossAsk') }],
-      [t('ui.yes'), t('ui.no')],
-    );
-    if (choice !== 0) {
-      await this.talk([{ text: t('field.bossLater') }]);
+    try {
+      const battle = await prepareRegionStoryBattle(this.plazaField(), this.areaId(), rb, this.heroLevel());
+      if (battle) this.startBattle(battle, { type: 'region-boss', regionId: rb.regionId });
+    } finally {
       this.busy = false;
-      return;
     }
-    this.busy = false;
-    this.startBattle(
-      {
-        enemyId: rb.boss.def.id,
-        level: Math.max(rb.region.boss?.level ?? 1, this.heroLevel()),
-        zone: 'field',
-        isBoss: true,
-      },
-      { type: 'region-boss', regionId: rb.regionId },
-    );
   }
 
   /** ぬしを たおした：しるしを つけ、この エリアが openedBy の 関所を ひらく */
@@ -1196,26 +1233,25 @@ export class OverworldScene extends Phaser.Scene {
     const gs = this.gs();
     if (!area || !gs) return;
     this.busy = true;
-    this.setGame(rewardMarkedBoss(gs, regionBossFlag(area.id, rb.regionId), 1).state);
+    const { state, rescue, lines } = settleRegionStoryBattle(gs, area.id, rb);
+    this.setGame(state);
+    if (rescue) this.checkpointField();
     this.regionBosses.delete(rb.boss.tile);
     this.dismissBoss(rb.boss);
-    const opened = [...this.regionGates.values()].filter((g) => g.openedBy === rb.regionId);
-    for (const g of opened) this.syncGate(g);
+    const opened = [...this.regionGates.values()].filter(
+      (g) => g.openedBy === rb.regionId && this.gateOpen(g),
+    );
+    for (const g of this.regionGates.values()) this.syncGate(g);
     const dungeonOpened = this.syncLockedTransitions();
     this.renderHud();
     await this.wait(650);
     playSfx('victory');
-    const lines = [
-      { text: t('field.regionBossDown', { region: rb.region.name }) },
-      { text: t('field.trialCoreReward', { n: 1 }) },
-      ...regionBossStoryLines(area.id, rb.regionId, rb.boss.def.name),
-    ];
     for (const g of opened) {
       const to = this.regionDef(g.between.find((id) => id !== rb.regionId) ?? g.between[1]);
       lines.push({ text: t('field.gateOpened', { to: to?.name ?? '' }) });
     }
     if (dungeonOpened) lines.push({ text: t('field.dungeonOpened') });
-    await this.talk(lines);
+    await finishRegionStoryBattle(this.plazaField(), rescue, lines);
   }
 
   /** エリアに 入った：名前を 出す（おなじ エリアの 中では 出さない） */
@@ -1224,132 +1260,62 @@ export class OverworldScene extends Phaser.Scene {
     if (!id || id === this.currentRegion) return;
     const first = this.currentRegion === null;
     this.currentRegion = id;
+    const game = this.gs();
+    const departure = game && aomoriTemporaryDeparture(game, this.mapKey, id);
+    if (departure) {
+      void this.fieldFlow.run('aomori-departure', (flow) => {
+        this.fieldPartner.clearStory();
+        return presentAomoriTemporaryDeparture(this.plazaField(), this.mapKey, id, flow.signal);
+      });
+    }
     this.renderHud();
     const def = this.regionDef(id);
     // マップに 入った ときは 県の 名前が 出るので、エリアの 名前は エリアを こえた ときだけ
     if (!def || first) return;
     playSfx('select');
     void this.show('title', (done) =>
-      h(AreaTitle, { name: def.name, sub: this.currentArea()?.name ?? '', onDone: done }),
+      h(AreaTitle, { key: id, name: def.name, sub: this.currentArea()?.name ?? '', onDone: done }),
     );
   }
-
   private addMidBoss(tx: number, ty: number, area: Area | undefined): void {
     const def = area?.midBoss ? this.content()?.monsters.get(area.midBoss) : undefined;
     if (!area || !def) return;
-    const defeated = this.gs()?.progress.eventsDone.includes(midBossFlag(area.id));
-    if (defeated || this.devAll()) {
-      this.openWarp(tx, ty, area, false);
-      if (defeated || this.warp) return;
-    }
+    const defeated =
+      this.gs()?.progress.eventsDone.includes(midBossFlag(area.id)) ||
+      (area.id === 'aomori' && aomoriStoryActive(this.gs()));
+    if (defeated || this.devAll()) return;
     this.midBoss = this.bossMarker(tx, ty, def);
   }
 
   /** 県ボス：ダンジョンの おくの へや（さいだんの 前）に 立つ。見た目と ぶつかったときは 中ボスと同じ。倒すと 県のしるし */
   private addAreaBoss(tx: number, ty: number, area: Area | undefined): void {
     const def = area?.boss ? this.content()?.monsters.get(area.boss) : undefined;
-    if (!area || !def || this.gs()?.progress.eventsDone.includes(areaBossFlag(area.id))) return;
+    if (
+      !area ||
+      !def ||
+      this.devAll() ||
+      this.gs()?.progress.eventsDone.some(
+        (id) => id === areaBossFlag(area.id) || (area.id === 'aomori' && id === AOMORI_FINAL_BATTLE),
+      )
+    )
+      return;
     this.areaBoss = this.bossMarker(tx, ty, def);
   }
 
-  /** ボスの「？」マーク（光のわっか・足もとの光る輪・立ちのぼる光のつぶ）を出して、そのマスを 通れなくする */
-  private bossMarker(tx: number, ty: number, def: Monster): MidBoss {
-    const x = tx * TILE + 8;
-    const y = ty * TILE + 8;
-    const aura = this.add.image(x, y + 5, 'fld.boss.aura').setDepth(2);
-    this.tweens.add({
-      targets: aura,
-      alpha: 0.35,
-      yoyo: true,
-      repeat: -1,
-      duration: 500,
-      ease: 'Stepped',
-      easeParams: [2],
-    });
-    const glow = this.add
-      .image(x, y - 1, 'fld.boss.glow')
-      .setAlpha(0.45)
-      .setDepth(y - 2);
-    this.tweens.add({
-      targets: glow,
-      alpha: 0.2,
-      yoyo: true,
-      repeat: -1,
-      duration: 450,
-      ease: 'Stepped',
-      easeParams: [3],
-    });
-    const halo = this.add.image(x, y - 1, 'fld.boss.halo').setDepth(y - 1);
-    const mark = this.add.image(x, y - 1, 'fld.boss.q').setDepth(y);
-    this.tweens.add({
-      targets: [mark, halo, glow],
-      y: y - 3,
-      yoyo: true,
-      repeat: -1,
-      duration: 500,
-      ease: 'Stepped',
-      easeParams: [2],
-    });
-    this.tweens.add({
-      targets: halo,
-      alpha: 0.4,
-      yoyo: true,
-      repeat: -1,
-      duration: 350,
-      ease: 'Stepped',
-      easeParams: [2],
-    });
-    // 光のつぶが、ときどき足もとから立ちのぼって消える
-    const sparks = this.time.addEvent({
-      delay: 260,
-      loop: true,
-      callback: () => {
-        const s = this.add
-          .image(x + this.rng.int(-9, 9), y + this.rng.int(-2, 5), 'fld.boss.spark')
-          .setDepth(y + 1);
-        this.tweens.add({
-          targets: s,
-          y: s.y - 16,
-          alpha: 0,
-          duration: 700,
-          ease: 'Stepped',
-          easeParams: [7],
-          onComplete: () => s.destroy(),
-        });
-      },
-    });
-    const i = this.idx(tx, ty);
-    this.blocked.add(i);
-    return { tile: i, def, parts: [aura, glow, halo, mark], sparks };
+  private bossMarker(tx: number, ty: number, def: Monster, showMonster = false): MidBoss {
+    const tile = this.idx(tx, ty);
+    this.blocked.add(tile);
+    const monster = showMonster ? def : undefined;
+    return { tile, def, ...createBossMarker(this, tx * TILE + 8, ty * TILE + 8, this.rng, monster) };
   }
-
-  /** 中ボスがいた場所に、次の県（島の最後の県なら次の島の最初の県）へのワープホールを開く */
-  private openWarp(tx: number, ty: number, area: Area, appear: boolean): void {
-    const content = this.content();
-    const to = content
-      ? nextStop(content.world, area.id, (id) => content.areas.get(id)?.mapKeys?.field ?? `${id}-field`)
-      : null;
-    if (!content || !to) return;
-    const toName = content.areas.get(to.id)?.name ?? to.id;
-    const x = tx * TILE + 8;
-    const y = ty * TILE + 8;
-    if (!this.anims.exists('fld.warp.spin'))
-      this.anims.create({
-        key: 'fld.warp.spin',
-        frames: Array.from({ length: WARP_FRAMES }, (_, f) => ({ key: 'fld.warp', frame: f })),
-        frameRate: 8,
-        repeat: -1,
-      });
-    const hole = this.add.sprite(x, y, 'fld.warp', 0).setDepth(y - 8);
-    hole.play('fld.warp.spin');
-    if (appear) {
-      hole.setScale(0);
-      this.tweens.add({ targets: hole, scale: 1, duration: 600, ease: 'Stepped', easeParams: [6] });
-    }
-    this.warp = { tile: this.idx(tx, ty), to, toName };
-  }
-
   private addEvent(obj: TiledObject, tx: number, ty: number, area: Area | undefined): void {
+    if (obj.name?.startsWith('story.') && this.gs()?.progress.counters['story.aomori.first-wild'] === 2) {
+      const name = obj.name;
+      registerAomoriStorySign(this, name, tx * TILE + 8, ty * TILE + 8, this.idx(tx, ty), this.signs, () =>
+        this.playAomoriStoryPlace(name),
+      );
+      return;
+    }
     const ev = area?.events.find((e) => e.trigger.map === this.mapKey && e.trigger.objectName === obj.name);
     if (!area || !ev) return;
     const motif = area.motifs.find((m) => m.id === ev.motifId);
@@ -1361,7 +1327,14 @@ export class OverworldScene extends Phaser.Scene {
     this.signs.set(this.idx(tx, ty), run);
     if (this.kind() === 'field') this.stampIds.push(sign.stamp);
   }
-
+  private async playAomoriStoryPlace(name: string): Promise<void> {
+    let festival = false;
+    const field = this.plazaField();
+    await this.fieldFlow.run('aomori-story-place', async () => {
+      festival = (await visitAomoriStoryPlace(field, name)) === 'festival';
+    });
+    if (festival) this.startBattle(aomoriFestivalBattle(this.heroLevel()), { type: 'aomori-festival' });
+  }
   private addLandmark(obj: TiledObject, tx: number, ty: number, area: Area | undefined): void {
     const motif = area?.motifs.find((m) => m.id === prop(obj, 'motifId'));
     if (!area || !motif) return;
@@ -1445,7 +1418,6 @@ export class OverworldScene extends Phaser.Scene {
 
   // ───────────────────────── 名所イベント ─────────────────────────
 
-  /** 名所に着いた：はじめてなら、カットインを出して見つけたことにする。スタンプの一言を返す（見つけ済みなら空） */
   private async arriveAt(area: Area, motif: Motif | undefined, sign: Sign): Promise<DialogueLine[]> {
     if (sign.found()) return [];
     playSfx('discover');
@@ -1453,7 +1425,6 @@ export class OverworldScene extends Phaser.Scene {
     return this.discover(sign) ? [{ text: t('field.stampGet', this.stampCount()) }] : [];
   }
 
-  /** 名所スタンプ：（はじめてなら カットイン → ★ が黄色に）→ 名所の説明 → スタンプ */
   private async visitLandmark(area: Area, motif: Motif, sign: Sign): Promise<void> {
     await this.fieldFlow.run('landmark', async ({ throwIfCancelled }) => {
       this.standStill();
@@ -1468,90 +1439,78 @@ export class OverworldScene extends Phaser.Scene {
     });
   }
 
-  /** イベント：（はじめてなら カットイン → ★ が黄色に → スタンプ）→ 会話 → ちょうせんする？ → 問題 → ごほうび → お礼 */
   private async runEvent(area: Area, ev: AreaEvent, motif: Motif | undefined, sign: Sign): Promise<void> {
-    await this.fieldFlow.run('area-event', async ({ throwIfCancelled }) => {
-      this.standStill();
-      const stampLine = await this.arriveAt(area, motif, sign);
-      throwIfCancelled();
-      if (ev.once && this.gs()?.progress.eventsDone.includes(ev.id)) {
-        await this.talk([
-          { speaker: t('field.landmarkSpeaker'), text: motif?.blurb ?? '' },
-          ...(stampLine.length ? stampLine : [{ text: t('field.stampHave') }]),
-        ]);
-        throwIfCancelled();
-        await this.checkMeisan();
-        return;
-      }
-      const host = ev.dialogue[ev.dialogue.length - 1]?.speaker;
-      const go = await this.choose(
-        [...stampLine, ...ev.dialogue, { speaker: host, text: t('field.eventAsk') }],
-        [t('ui.yes'), t('ui.no')],
-      );
-      throwIfCancelled();
-      if (go !== 0) {
-        await this.talk([{ speaker: host, text: t('field.eventLater') }]);
-        throwIfCancelled();
-        await this.checkMeisan();
-        return;
-      }
-      const score = await this.quiz(ev, motif);
-      throwIfCancelled();
-      const gs = this.gs();
-      if (!gs) return;
-      const applied = applyReward(gs, pickReward(ev.rewardByScore, score));
-      // once でないイベントも「チャレンジした」ことは残す（★ を金色にする。何度でも遊べるのは同じ）
-      this.setGame(markDone(applied.state, { eventId: ev.id, stamp: sign.stamp }));
-      sign.refresh();
-      playSfx('recruit');
-      const out: DialogueLine[] = fieldRewardDialogue(applied.lines, this.content());
-      out.push(...(ev.afterDialogue ?? []));
-      this.renderHud();
-      await this.talk(out);
-      throwIfCancelled();
-      await this.checkMeisan();
-    });
-  }
-  /** 名所の問題。出せる問題が無いときは 0 点あつかい（ごほうびは必ずもらえる：GDD §7） */
-  private async quiz(ev: AreaEvent, motif: Motif | undefined): Promise<number> {
-    const content = this.content();
-    const bank = this.registry.get('bank') as QuestionBank | undefined;
-    const gs = this.gs();
-    if (!content || !bank || !gs) return 0;
-    const host = document.createElement('div');
-    host.className = 'nq-bq-slot';
-    const root = this.root('fx');
-    render(
-      h(QuestionFrame, {
-        host,
-        title: motif?.name ?? '',
-        subject: ev.question.subject,
-        hint: t('field.questionHint'),
+    await runAreaEventFlow({
+      event: ev,
+      flowRuntime: this.fieldFlow,
+      motifBlurb: motif?.blurb ?? '',
+      standStill: () => this.standStill(),
+      arrive: () => this.arriveAt(area, motif, sign),
+      checkSpecialty: () => this.checkMeisan(),
+      landmarkSpeaker: t('field.landmarkSpeaker'),
+      stampOwned: t('field.stampHave'),
+      legacyPrompt: {
+        ask: t('field.eventAsk'),
+        choices: [t('ui.yes'), t('ui.no')],
+        later: t('field.eventLater'),
+      },
+      encounter: this.encounters,
+      transitions: ({ scope }) => {
+        this.checkpointField();
+        return createPhaserMapTransitionPorts(this, () => this.cleanupTransientUi(), scope);
+      },
+      eventId: ev.id,
+      stamp: sign.stamp,
+      getGame: () => this.gs(),
+      setGame: (next) => this.setGame(next),
+      dialogue: (lines) => this.talk([...lines]),
+      choose: (lines, choices) => this.choose([...lines], [...choices]),
+      question: (request) =>
+        askEventQuestion({
+          request,
+          title: motif?.name ?? '',
+          hint: t('field.questionHint'),
+          root: this.root('fx'),
+          getGame: () => this.gs(),
+          content: this.content(),
+          bank: this.registry.get('bank') as QuestionBank | undefined,
+          rng: this.rng,
+          speak: this.speak,
+          noQuestion: () => this.talk([{ text: t('field.noQuestion') }]),
+        }),
+      movement: createPhaserMapObjectMovementRunner({
+        scene: this,
+        objects: this.npcs,
+        objectsById: this.npcObjects,
+        blocked: this.blocked,
+        tileSize: TILE,
+        stepMs: STEP_MS,
+        inside: (x, y) => this.inside(x, y),
+        indexOf: (x, y) => this.idx(x, y),
+        isBlocked: (x, y) => this.isBlocked(x, y),
+        isTransition: (tile) => this.transitions.has(tile),
+        playerTile: () => this.playerTile(),
+        frame: walkFrame,
+        onComplete: () => this.checkpointField(),
       }),
-      root,
-    );
-    const env = buildAskEnv({
-      host,
-      gs,
-      content,
-      bank,
-      mastery: new MasteryStore(gs.learning.mastery),
-      rng: this.rng,
-      speak: this.speak,
-      reason: 'event',
-      getGame: () => this.gs() ?? gs,
+      showReward: async (lines) => {
+        playSfx('recruit');
+        this.renderHud();
+        await this.talk(fieldRewardDialogue(lines, this.content()));
+      },
+      onFlagSet: (flag) => {
+        if (flag === ev.id) sign.refresh();
+        this.renderHud();
+      },
+      nextEncounterId: () => `${this.mapKey}:event:${++this.encounterSequence}`,
+      battleData: (command) => ({
+        enemyId: command.enemyId,
+        level: command.level ?? encounterLevel(this.heroLevel(), this.rng),
+        zone: zoneForMap(this.mapKey) ?? 'field',
+        ...(this.groundHere() ? { ground: this.groundHere()! } : {}),
+        ...(command.isBoss !== undefined ? { isBoss: command.isBoss } : {}),
+      }),
     });
-    let score: number | null = null;
-    try {
-      score = await askFirst(env, relaxedQueries(ev.question));
-    } finally {
-      render(null, root);
-    }
-    if (score === null) {
-      await this.talk([{ text: t('field.noQuestion') }]);
-      return 0;
-    }
-    return score;
   }
   /** image を わたすと その絵（特産品は どうぐの アイコン）。無ければ 名所の絵 assets/motifs/<県>/<id>.png */
   private cutin(
@@ -1580,24 +1539,19 @@ export class OverworldScene extends Phaser.Scene {
       }),
     );
   }
-
   /** 名所スタンプの数。県のフィールドと離島の ★ 看板ぜんぶ（にほんちずと同じ数え方。地図データが無ければ このマップだけ） */
   private stampCount(): { n: number; total: number } {
     const have = this.gs()?.dex.motifs ?? [];
     const area = this.currentArea();
     const data = this.cache.json.get(WORLD_MAP_KEY) as WorldMapData | undefined;
-    const entry = area ? data?.regions.flatMap((r) => r.areas).find((a) => a.id === area.id) : undefined;
+    const entry = area ? worldMapArea(data, area.id) : undefined;
     const all = area && entry ? entry.stamps.map((m) => motifStamp(area.id, m)) : this.stampIds;
     return { n: all.filter((s) => have.includes(s)).length, total: all.length };
   }
-
-  /** その県の 名所スタンプ（★）の motif id ぜんぶ（にほんちずと 同じ） */
   private stampsOf(areaId: string): readonly string[] {
     const data = this.cache.json.get(WORLD_MAP_KEY) as WorldMapData | undefined;
-    return data?.regions.flatMap((r) => r.areas).find((a) => a.id === areaId)?.stamps ?? [];
+    return worldMapArea(data, areaId)?.stamps ?? [];
   }
-
-  /** 県の ★ が ぜんぶ そろったら めいさんひんの そうびを わたす（カットイン → ひとこと） */
   private async checkMeisan(): Promise<void> {
     const c = this.content();
     const gs = this.gs();
@@ -1613,7 +1567,6 @@ export class OverworldScene extends Phaser.Scene {
       ]);
     }
   }
-
   // ───────────────────────── 中ボスとワープホール ─────────────────────────
 
   private async confrontMidBoss(): Promise<void> {
@@ -1627,13 +1580,18 @@ export class OverworldScene extends Phaser.Scene {
       { type: 'mid-boss' },
     );
   }
-
   private async confrontAreaBoss(): Promise<void> {
     const ab = this.areaBoss;
     if (!ab || this.busy || this.inBattle) return;
     const area = this.currentArea();
     if (area && !(await this.requireRegionBosses(area))) return;
-    if (!(await this.askBossBattle(ab.def))) return;
+    const game = this.gs();
+    if (area?.id === 'aomori' && game && aomoriChapterAfter(game, 'final')) {
+      this.busy = true;
+      const ready = await aomoriChapterBefore(this.plazaField(), 'final');
+      this.busy = false;
+      if (!ready) return;
+    } else if (!(await this.askBossBattle(ab.def))) return;
     this.startBattle(
       { enemyId: ab.def.id, level: this.heroLevel(), zone: 'dungeon', isBoss: true },
       { type: 'area-boss' },
@@ -1670,10 +1628,10 @@ export class OverworldScene extends Phaser.Scene {
     return choice === 0;
   }
 
-  /** 倒したボスの「？」マークを 消して、そのマスを 通れるように する */
+  /** 倒したボスの表示を 消して、そのマスを 通れるように する */
   private dismissBoss(b: MidBoss): void {
     this.blocked.delete(b.tile);
-    b.sparks.remove();
+    b.sparks?.remove();
     for (const part of b.parts)
       this.tweens.add({
         targets: part,
@@ -1689,20 +1647,28 @@ export class OverworldScene extends Phaser.Scene {
     const mb = this.midBoss;
     const area = this.currentArea();
     const gs = this.gs();
-    if (!mb || !area || !gs) return;
+    if (!area || !gs || (!mb && !gs.progress.eventsDone.includes(midBossFlag(area.id)))) return;
     this.busy = true;
-    this.setGame(rewardMarkedBoss(gs, midBossFlag(area.id), 1).state);
+    const reward = rewardMarkedBoss(gs, midBossFlag(area.id), 1);
+    if (reward.state !== gs) this.setGame(reward.state);
     this.midBoss = null;
-    this.dismissBoss(mb);
+    if (mb) this.dismissBoss(mb);
+    this.interPrefecture.sync();
     await this.wait(650);
-    playSfx('warp');
-    this.openWarp(mb.tile % this.map.width, Math.floor(mb.tile / this.map.width), area, true);
-    await this.wait(700);
-    await this.talk([
+    playSfx('victory');
+    const world = this.content()?.world;
+    const nextLink = world ? storyInterPrefectureLink(world, this.interPrefecture.values(), area.id) : null;
+    const lines = [
       ...midBossStoryLines(area.id, this.gs() ?? gs, this.storyCompanion()),
-      { text: t('field.trialCoreReward', { n: 1 }) },
-      { text: t('field.warpAppear', { name: this.warp?.toName ?? '' }) },
-    ]);
+      ...(reward.awarded > 0 ? [{ text: t('field.trialCoreReward', { n: reward.awarded }) }] : []),
+    ];
+    if (nextLink)
+      lines.push({
+        text: t('field.interPrefecture.opened', {
+          to: this.content()?.areas.get(nextLink.targetArea)?.name ?? nextLink.targetArea,
+        }),
+      });
+    if (lines.length) await this.talk(lines);
   }
 
   /** 県ボスを倒した：県のしるし（progress.areaSigns）を もらう。「？」は 消えて、さいだんの 前が 通れるように なる */
@@ -1712,20 +1678,72 @@ export class OverworldScene extends Phaser.Scene {
     const gs = this.gs();
     if (!ab || !area || !gs) return;
     this.busy = true;
-    this.setGame(rewardAreaBoss(gs, area.id).state);
+    const closing = area.id === 'aomori' && aomoriStoryActive(gs);
+    const reward = closing
+      ? { state: markDone(gs, { eventId: AOMORI_FINAL_BATTLE }), awarded: 0 }
+      : rewardAreaBoss(gs, area.id);
+    this.setGame(reward.state);
     this.areaBoss = null;
     this.dismissBoss(ab);
+    this.renderHud();
     await this.wait(650);
     playSfx('victory');
+    if (closing) {
+      await this.talk([
+        ...aomoriFinalBattleLines(gs),
+        { speaker: t('field.aomoriRoute.kanae'), text: t('field.aomoriRoute.bossReturn') },
+      ]);
+      return;
+    }
     const epilogue = tOpt(`field.areaBossAfter.${area.id}`);
     await this.talk([
       ...(epilogue ? [{ speaker: ab.def.name, text: epilogue }] : []),
       ...areaBossStoryLines(area.id, this.gs() ?? gs, this.storyCompanion()),
       { text: t('field.areaSign', { name: area.name }) },
-      { text: t('field.trialCoreReward', { n: 2 }) },
+      ...(reward.awarded > 0 ? [{ text: t('field.trialCoreReward', { n: reward.awarded }) }] : []),
     ]);
   }
 
+  private async chooseStoryCompanion(aomoriPlaza = false): Promise<void> {
+    const game = this.gs();
+    const content = this.content();
+    if (game && content) {
+      await runCompanionRite({
+        aomoriPlaza,
+        game,
+        content,
+        root: this.root('travel'),
+        talk: (storyLines) => this.talk(storyLines),
+        save: (state) => this.setGame(state),
+        getGame: () => this.gs() ?? game,
+        afterOverlay: () => {
+          this.inputLockUntil = this.time.now + 250;
+          this.waitRelease = true;
+        },
+      });
+    }
+  }
+  private plazaField() {
+    const monsterName = (id: string) => this.content()?.monsters.get(id)?.name;
+    return {
+      gs: this.gs.bind(this),
+      night: (lines: DialogueLine[]) => presentAomoriFestivalNight(this, () => this.talk(lines)),
+      setGame: this.setGame.bind(this),
+      choose: this.choose.bind(this),
+      talk: this.talk.bind(this),
+      repairHirosakiBridge: () => playHirosakiBridgePuzzle(this.root('travel')),
+      chooseCompanion: () => this.chooseStoryCompanion(true),
+      companionName: (id: string) => monsterName(id) ?? id,
+      nickname: (id: string, art: string) =>
+        aomoriNickname(this.root('travel'), monsterName(id), art, this.renderHud.bind(this)),
+      startRival: (data: BattleSceneData) => this.startBattle(data, { type: 'aomori-rival' }),
+      refresh: () => {
+        for (const gate of this.regionGates.values()) this.syncGate(gate);
+        this.syncLockedTransitions();
+        this.renderHud();
+      },
+    };
+  }
   private storyCompanion(): { id: string; name: string } | undefined {
     const game = this.gs();
     const id = game ? storyCompanionId(game) : null;
@@ -1735,7 +1753,8 @@ export class OverworldScene extends Phaser.Scene {
   /** 裏ステージの ラスボス（歴史上の 人物）：いちばん おくの へやに 立つ。見た目は ほかの ボスと 同じ「？」マーク */
   private addLastBoss(tx: number, ty: number, area: Area | undefined): void {
     const def = area?.secret ? this.content()?.monsters.get(area.secret.boss) : undefined;
-    if (!area || !def || this.gs()?.progress.eventsDone.includes(lastBossFlag(area.id))) return;
+    if (!area || !def || this.devAll() || this.gs()?.progress.eventsDone.includes(lastBossFlag(area.id)))
+      return;
     this.lastBoss = this.bossMarker(tx, ty, def);
   }
 
@@ -1768,7 +1787,8 @@ export class OverworldScene extends Phaser.Scene {
     const gs = this.gs();
     if (!lb || !area || !gs) return;
     this.busy = true;
-    this.setGame(rewardMarkedBoss(gs, lastBossFlag(area.id), 3).state);
+    const reward = rewardMarkedBoss(gs, lastBossFlag(area.id), 3);
+    this.setGame(reward.state);
     this.lastBoss = null;
     this.dismissBoss(lb);
     await this.wait(650);
@@ -1778,7 +1798,7 @@ export class OverworldScene extends Phaser.Scene {
       ...(epilogue ? [{ speaker: lb.def.name, text: epilogue }] : []),
       ...lastBossStoryLines(area.id, gs.player.name),
       { text: t('field.lastBossDown', { name: lb.def.name, stage: area.secret?.name ?? area.name }) },
-      { text: t('field.trialCoreReward', { n: 3 }) },
+      ...(reward.awarded > 0 ? [{ text: t('field.trialCoreReward', { n: reward.awarded }) }] : []),
     ]);
   }
 
@@ -1809,36 +1829,6 @@ export class OverworldScene extends Phaser.Scene {
     this.busy = false;
   }
 
-  private async enterWarp(): Promise<void> {
-    const w = this.warp;
-    if (!w || this.busy) return;
-    this.busy = true;
-    this.standStill();
-    playSfx('warp');
-    await this.talk([{ text: t('field.warpGo', { name: w.toName }) }]);
-    this.busy = true;
-    // くるくる回りながら、うずに吸いこまれる
-    const order: Dir[] = ['down', 'left', 'up', 'right'];
-    this.time.addEvent({
-      delay: 70,
-      repeat: 10,
-      callback: (() => {
-        let k = 0;
-        return () => this.face(order[++k % 4]!);
-      })(),
-    });
-    this.cameras.main.flash(300, 255, 255, 255);
-    await this.tweenP({
-      targets: this.player,
-      scaleX: 0.2,
-      scaleY: 1.4,
-      alpha: 0,
-      duration: 800,
-      ease: 'Quad.easeIn',
-    });
-    this.switchMap(w.to.mapKey, 'spawn');
-  }
-
   // ───────────────────────── 町の人・宝箱 ─────────────────────────
 
   private async talkNpc(npc: Npc): Promise<void> {
@@ -1849,33 +1839,29 @@ export class OverworldScene extends Phaser.Scene {
     const toward: Dir =
       Math.abs(px - nx) > Math.abs(py - ny) ? (px < nx ? 'left' : 'right') : py < ny ? 'up' : 'down';
     npc.sprite.setFrame(walkFrame(toward, 1));
+    npc.facing = toward;
     const currentGame = this.gs();
     const sourceLines = (currentGame && haruDialogue(npc.key, currentGame)) ?? npc.lines;
     const lines = sourceLines.map((l) => ({ ...l, speaker: l.speaker ?? npc.name }));
     if (npc.key === 'npc-iwate-musubi' && currentGame && !hasStoryCompanion(currentGame)) {
       await this.talk(lines);
-      const game = this.gs();
-      const content = this.content();
-      if (game && content) {
-        await runCompanionRite({
-          game,
-          content,
-          root: this.root('travel'),
-          talk: (storyLines) => this.talk(storyLines),
-          save: (state) => this.setGame(state),
-          getGame: () => this.gs() ?? game,
-          afterOverlay: () => {
-            this.inputLockUntil = this.time.now + 250;
-            this.waitRelease = true;
-          },
-        });
-      }
+      await this.chooseStoryCompanion();
       npc.sprite.setFrame(walkFrame('down', 1));
+      npc.facing = 'down';
       this.busy = false;
       return;
     }
     // しごとの ある人は、あいさつの あとに しごとを してくれる
     switch (npc.role) {
+      case 'review-exchange':
+        await this.talk(lines);
+        await openReviewExchange({
+          getGame: () => this.gs()!,
+          items: this.content()!.items,
+          persistence: this.registry.get(GAME_PERSISTENCE_PORT_KEY) as GamePersistencePort | undefined,
+          townMenu: (make, act) => this.townMenu(make, act),
+        });
+        break;
       case 'shop':
         await this.talk(lines);
         await this.openShop(npc.name);
@@ -1912,6 +1898,7 @@ export class OverworldScene extends Phaser.Scene {
         await this.villagerGiftTalk(npc);
     }
     npc.sprite.setFrame(walkFrame('down', 1));
+    npc.facing = 'down';
     this.busy = false;
   }
 
@@ -1933,6 +1920,9 @@ export class OverworldScene extends Phaser.Scene {
       frame: walkFrame,
       tweens: this.tweens,
       now: () => this.time.now,
+      onSettled: (npc) => {
+        if (npc.persistState) this.checkpointField();
+      },
     });
   }
 
@@ -1976,54 +1966,63 @@ export class OverworldScene extends Phaser.Scene {
       },
     });
   }
-  /** おみせ：どうぐを かう */
   private async openShop(speaker: string): Promise<void> {
     const c = this.content();
     const area = this.currentArea();
     if (!c || !area) return;
     const stock = shopStock(area, c.items);
-    let showMusubiDamaInstructions = false;
-    await this.townMenu(
-      () => {
-        const gs = this.gs()!;
-        const rows = shopRows(stock, c.items, gs);
-        return {
-          title: t('field.roleShop'),
-          icon: 'role-shop',
-          gold: gs.player.gold,
-          rows,
-          empty: t('field.townLater'),
-          keys: t('field.townShopKeys'),
-        };
-      },
-      (key) => {
-        const gs = this.gs();
-        if (key.startsWith('sell:')) {
-          const itemId = key.slice('sell:'.length);
-          const item = c.items.get(itemId);
-          const next = gs && item && sellItem(gs, item);
+    while (true) {
+      await runPendingMusubiDamaInstructions(
+        () => this.gs(),
+        (game) => this.setGame(game),
+        (lines) => this.talk(lines),
+      );
+      const choice = await this.choose(
+        [{ speaker, text: t('field.townShopAsk') }],
+        [t('field.townShopBuyChoice'), t('field.townSell'), t('field.townShopLeave')],
+      );
+      if (choice < 0 || choice === 2) break;
+      const mode = choice === 0 ? 'buy' : 'sell';
+      await this.townMenu(
+        () => {
+          const gs = this.gs()!;
+          const rows = shopRows(stock, c.items, gs, mode);
+          return {
+            title: t(mode === 'buy' ? 'field.townShopBuyChoice' : 'field.townSell'),
+            icon: 'role-shop',
+            gold: gs.player.gold,
+            rows,
+            empty: t(mode === 'buy' ? 'field.townLater' : 'field.townNothingToSell'),
+            purchase: mode === 'buy',
+            keys: mode === 'sell' ? t('field.townShopKeys') : undefined,
+          };
+        },
+        (key) => {
+          const gs = this.gs();
+          if (key.startsWith('sell:')) {
+            const itemId = key.slice('sell:'.length);
+            const item = c.items.get(itemId);
+            const next = gs && item && sellItem(gs, item);
+            if (!next) {
+              playSfx('miss');
+              return t('field.townCantSell');
+            }
+            this.setGame(next);
+            playSfx('select');
+            return t('field.townSold', { item: item.name });
+          }
+          const e = stock.find((s) => s.itemId === key);
+          const next = gs && e && buyItem(gs, e);
           if (!next) {
             playSfx('miss');
-            return t('field.townCantSell');
+            return shopPurchaseBlockLabel(gs, e) ?? t('field.townPoor');
           }
-          this.setGame(next);
+          this.setGame(recordMusubiDamaPurchase(next, key));
           playSfx('select');
-          return t('field.townSold', { item: item.name });
-        }
-        const e = stock.find((s) => s.itemId === key);
-        const next = gs && e && buyItem(gs, e);
-        if (!next) {
-          playSfx('miss');
-          return t('field.townPoor');
-        }
-        const purchase = recordMusubiDamaPurchase(next, key);
-        this.setGame(purchase.state);
-        showMusubiDamaInstructions ||= purchase.showInstructions;
-        playSfx('select');
-        return t('field.townBought', { item: c.items.get(key)?.name ?? key });
-      },
-    );
-    if (showMusubiDamaInstructions) await this.talk(musubiDamaPurchaseLines());
+          return t('field.townBought', { item: c.items.get(key)?.name ?? key });
+        },
+      );
+    }
     await this.talk([{ speaker, text: t('field.townShopBye') }]);
   }
 
@@ -2119,97 +2118,83 @@ export class OverworldScene extends Phaser.Scene {
     await this.talk([...rewards, { speaker, text: t('field.townLater') }]);
   }
 
-  /** やどや：とまると HP・MP が ぜんかい。負けたら ここに もどる */
-  private async innTalk(speaker: string, lines: DialogueLine[]): Promise<void> {
-    const gs = this.gs();
-    const c = this.content();
-    if (!gs || !c) return;
-    const bank = this.registry.get('bank') as QuestionBank | undefined;
-    const canReview = buildReviewQueue(gs, bank, Date.now()).length > 0;
-    const choices = canReview
-      ? [t('field.townInnStay'), t('field.townInnReview'), t('ui.cancel')]
-      : [t('field.townInnStay'), t('ui.cancel')];
-    const choice = await this.choose(
-      [...lines, { speaker, text: t('field.townInnAsk', { price: INN_PRICE }) }],
-      choices,
+  /** やどや：とまると HP・MP が ぜんかい。負けたら ここに もどる（会話フローは overworld/innFlow） */
+  private innTalk(speaker: string, lines: DialogueLine[]): Promise<void> {
+    return runInnTalk(
+      {
+        gs: () => this.gs(),
+        bank: () => this.registry.get('bank') as QuestionBank | undefined,
+        choose: (l, choices) => this.choose(l, choices),
+        talk: (l) => this.talk(l),
+        reviewMistakes: (s, bank) => this.reviewMistakes(s, bank),
+        quizChallenge: () => this.innQuizChallenge(),
+        stay: (reviewed, price, onFree) => this.stayAtInn(reviewed, price, onFree),
+        restScene: async () => {
+          const cam = this.cameras.main;
+          cam.fade(400, 0, 0, 0);
+          await this.wait(900);
+          playSfx('recruit');
+          cam.fadeIn(400, 0, 0, 0);
+          await this.wait(400);
+          this.renderHud();
+        },
+      },
+      speaker,
+      lines,
+      this.registry.get('loadAdvancedPracticeBank') as (() => Promise<QuestionBank>) | undefined,
     );
-    if (choice < 0 || choice === choices.length - 1) {
-      await this.talk([{ speaker, text: t('field.townLater') }]);
-      return;
-    }
-    const reviewed = choice === 1 ? await this.reviewMistakes(speaker) : 0;
+  }
+  /** 宿泊を確定して保存する。price を渡すとその金額で泊まる（0＝無料宿泊）。 */
+  private async stayAtInn(
+    reviewed: number,
+    price: number | undefined,
+    onFree: () => Promise<void>,
+  ): Promise<GameState | null> {
+    const c = this.content();
+    const persistence = this.registry.get(GAME_PERSISTENCE_PORT_KEY) as GamePersistencePort | undefined;
+    if (!c || !persistence) return null;
     const [x, y] = this.playerTile();
-    const stayed = await commitInnStay({
+    return commitInnStay({
       getGame: () => this.gs(),
-      setGame: (state) => this.setGame(state),
-      max: (game) => partyFromGameState(game, c).hero.stats,
+      persist: async (state) => {
+        await persistence.commit(this.prepareFieldState(state));
+        this.refreshHeroLook();
+      },
+      max: (game) => heroFromGameState(game, c).stats,
       inn: { map: this.mapKey, x: x * TILE + 8, y: y * TILE + 8 },
       reviewed,
-      onFree: () => this.talk([{ speaker, text: t('field.townInnFree') }]),
+      ...(price === undefined ? {} : { price }),
+      onFree,
     });
-    if (!stayed) return;
-    const cam = this.cameras.main;
-    cam.fade(400, 0, 0, 0);
-    await this.wait(900);
-    playSfx('recruit');
-    cam.fadeIn(400, 0, 0, 0);
-    await this.wait(400);
-    this.renderHud();
-    await this.talk([
-      { speaker, text: t('field.townInnRested') },
-      ...(reviewed > 0 ? [{ speaker, text: t('field.townInnReviewBonus', { n: reviewed * 5 }) }] : []),
-      { speaker, text: t('field.townInnSaved') },
-    ]);
   }
-  /** まちがいを優先し、空きがあれば復習期限を迎えた問題を合わせて最大3問。 */
-  private async reviewMistakes(speaker: string): Promise<number> {
+
+  /** やどやのチャレンジ問題を1問出す。正解なら true、間違いなら false、出題できなければ null。 */
+  private async innQuizChallenge(): Promise<boolean | null> {
+    const runtime = this.reviewRuntime();
+    return runtime ? runInnQuizChallenge(this.root('fx'), runtime) : null;
+  }
+
+  private reviewRuntime(bank = this.registry.get('bank') as QuestionBank | undefined) {
     const content = this.content();
-    const bank = this.registry.get('bank') as QuestionBank | undefined;
-    let gs = this.gs();
-    if (!content || !bank || !gs) return 0;
-    const ids = buildReviewQueue(gs, bank, Date.now());
-    await this.talk([{ speaker, text: t('field.townInnReviewStart', { n: ids.length }) }]);
-    let perfect = 0;
-    for (const id of ids) {
-      const question = bank.get(id)!;
-      const host = document.createElement('div');
-      host.className = 'nq-bq-slot';
-      const root = this.root('fx');
-      render(
-        h(QuestionFrame, {
-          host,
-          title: t('field.tabMistakes'),
-          subject: question.subject,
-          hint: t('field.questionHint'),
-        }),
-        root,
-      );
-      try {
-        const result = await askById(
-          buildAskEnv({
-            host,
-            gs,
-            content,
-            bank,
-            mastery: new MasteryStore(gs.learning.mastery),
-            rng: this.rng,
-            speak: this.speak,
-            reason: 'review',
-            getGame: () => this.gs() ?? gs!,
-          }),
-          id,
-        );
-        gs = this.gs() ?? gs;
-        if (result.score >= 1) {
-          gs = clearReviewedMistake(gs, id);
-          this.setGame(gs);
-          perfect++;
+    return content && bank
+      ? {
+          content,
+          bank,
+          gs: () => this.gs(),
+          setGame: (gs: GameState) => this.setGame(gs),
+          rng: this.rng,
+          speak: this.speak,
         }
-      } finally {
-        render(null, root);
-      }
-    }
-    return perfect;
+      : undefined;
+  }
+
+  private async reviewMistakes(speaker: string, bank?: QuestionBank): Promise<number> {
+    const runtime = this.reviewRuntime(bank);
+    return runtime
+      ? runInnReview(this.root('fx'), runtime, (n) =>
+          this.talk([{ speaker, text: t('field.townInnReviewStart', { n }) }]),
+        )
+      : 0;
   }
 
   /** ずかんがかり：その県で 見つけた めいしょ・とくさんの数を おしえて、DEX_STEP こ ごとに ごほうび */
@@ -2220,13 +2205,12 @@ export class OverworldScene extends Phaser.Scene {
       await this.talk(lines);
       return;
     }
-    const p = dexProgress(gs, area);
+    const { progress: p, reward: got } = evaluateDexClerk(gs, area);
     const out: DialogueLine[] = [
       ...lines,
       { speaker, text: t('field.townDexCount', { area: area.name, n: p.found, total: p.total }) },
       { speaker, text: t('field.townDexMonsters', { n: gs.dex.monsters.length }) },
     ];
-    const got = claimDexReward(gs, area);
     if (got) {
       this.setGame(got.state);
       playSfx('recruit');
@@ -2248,19 +2232,11 @@ export class OverworldScene extends Phaser.Scene {
   private async arenaTalk(speaker: string, lines: DialogueLine[]): Promise<boolean> {
     const c = this.content();
     if (!c) return false;
-    const rivals = [...c.rivals.values()].filter((rival) => rival.monsters.length > 0);
-    if (!rivals.length) {
-      await this.talk([...lines, { speaker, text: t('field.townArenaNoRival') }]);
-      return false;
-    }
-    const choice = await this.choose(
-      [...lines, { speaker, text: t('field.townArenaAsk', { n: ARENA_PRIZE }) }],
-      [
-        ...rivals.map((rival) => t('field.townArenaRival', { name: rival.name, level: rival.heroLevel })),
-        t('ui.cancel'),
-      ],
-    );
-    const rival = rivals[choice];
+    const rival = await chooseArenaRival(c, this.gs(), speaker, lines, {
+      choose: (dialogue, choices) => this.choose(dialogue, choices),
+      talk: (dialogue) => this.talk(dialogue),
+    });
+    if (rival === null) return false;
     const lead = rival?.monsters[0];
     if (!rival || !lead || !c.monsters.has(lead.monsterId)) {
       await this.talk([{ speaker, text: t('field.townLater') }]);
@@ -2287,8 +2263,10 @@ export class OverworldScene extends Phaser.Scene {
   private async arenaAfter(opponentId: string, won: boolean): Promise<void> {
     await this.wait(350);
     const gs = this.gs();
+    // ライバルが 見つからないときは これまでの Lv3・60G そうとうで あつかう
+    const rival = this.content()?.rivals.get(opponentId) ?? { id: opponentId, heroLevel: 3 };
     if (won && gs) {
-      this.setGame(applyArenaVictory(gs, ARENA_PRIZE));
+      this.setGame(applyArenaVictory(gs, rival));
       playSfx('recruit');
     }
     const speaker =
@@ -2296,7 +2274,12 @@ export class OverworldScene extends Phaser.Scene {
       this.content()?.rivals.get(opponentId)?.name ??
       opponentId;
     await this.talk([
-      { speaker, text: won ? t('field.townArenaWin', { n: ARENA_PRIZE }) : t('field.townArenaLose') },
+      {
+        speaker,
+        text: won
+          ? t('field.townArenaWin', { n: arenaPrize(rival.heroLevel), x: arenaVictoryXp(rival.heroLevel) })
+          : t('field.townArenaLose'),
+      },
     ]);
   }
 
@@ -2320,14 +2303,10 @@ export class OverworldScene extends Phaser.Scene {
       throwIfCancelled();
       const current = this.gs();
       if (!current || current.progress.chestsOpened.includes(chest.key)) return;
-      const next = applyChestReward(current, chest, item);
+      const { state: next, received } = applyChestReward(current, chest, item);
       this.setGame(next);
       playSfx('select');
-      // 説明（どうぐの blurb）を先に出してから、アイテムを わたす
-      const lines: DialogueLine[] = [];
-      if (item?.blurb) lines.push({ speaker, text: item.blurb });
-      lines.push({ speaker, text: t('field.chestOpen', { item: name, n: chest.count }) });
-      await this.talk(lines);
+      await this.talk(regularChestRewardLines(speaker, name, received, item?.blurb, t));
     });
   }
 
@@ -2368,7 +2347,7 @@ export class OverworldScene extends Phaser.Scene {
       const box = t('field.chest');
       if (gs.dex.motifs.includes(sp.stamp)) {
         await this.talk([guide, { speaker: box, text: t('field.chestEmpty') }]);
-        return;
+        return this.checkMeisan();
       }
       playSfx('discover');
       // 特産品の カットインの絵は、その どうぐの アイコン
@@ -2387,7 +2366,7 @@ export class OverworldScene extends Phaser.Scene {
       const gain = content
         ? specialtyTreasureGain(current, chest.itemId, content.areas, content.items)
         : null;
-      const next = applyChestReward(current, chest, item);
+      const { state: next, received } = applyChestReward(current, chest, item);
       this.setGame(next);
       playSfx('chest');
       chest.sprite.setTexture('fld.chest.open');
@@ -2397,7 +2376,7 @@ export class OverworldScene extends Phaser.Scene {
         guide,
         box,
         itemName: chest.itemName,
-        count: chest.count,
+        count: received,
         heal: item?.use?.heal,
         stampCount: this.stampCount(),
         gain,
@@ -2409,36 +2388,48 @@ export class OverworldScene extends Phaser.Scene {
     });
   }
 
-  // ───────────────────────── バトル ─────────────────────────
-
   /** 歩数エンカウント。フィールドでは現在の地面に対応する出現表を使う。 */
-  private checkRandomEncounter(): void {
-    // 開発者モード中は ふつうの モンスターと 出会わない（中ボス・県ボス・ラスボスは そのまま）
+  private checkRandomEncounter(suppressed = false): void {
     if (this.devAll()) return;
-    const mapZone = zoneForMap(this.mapKey);
     const area = this.currentArea();
-    if (!mapZone || !area) return;
+    const gs = this.gs();
+    if (!area || !gs) return;
+    const firstWild = aomoriFirstWild(this.mapKey, gs);
+    if (firstWild && !suppressed) this.startBattle(firstWild, { type: 'aomori-first-wild' });
+    if (
+      firstWild ||
+      (this.mapKey === 'aomori-field' &&
+        this.currentRegion === 'nebuta' &&
+        aomoriKagurabiPhase(gs) !== 'inactive')
+    )
+      return;
     const [x, y] = this.playerTile();
     const backgroundTile = this.map.getTileAt(x, y, true, 'background')?.index;
-    if (mapZone === 'field' && isRoadTile(backgroundTile)) return;
-    const ground = mapZone === 'field' ? this.groundHere() : null;
-    // 名所エリアの ある フィールドは エリアの 表（エリアの 名所に ちなんだ モンスター）
-    const table = encounterTable(area, mapZone, ground, this.currentRegion);
-    if (!table) return;
-    if (this.stepCount % table.stepsPerCheck !== 0 || !this.rng.chance(table.rate)) return;
-    const gs = this.gs();
-    if (!gs) return;
-    const enemyId = pickFromTable(table, this.rng, {
-      gated: this.content()!.unlockableMonsters,
-      unlocked: gs.progress.unlockedMonsters,
+    const ground = zoneForMap(this.mapKey) === 'field' && this.player ? groundOfTile(backgroundTile) : null;
+    const result = resolveEncounterStep({
+      state: this.encounterPolicyState,
+      context: {
+        mapKey: this.mapKey,
+        area,
+        backgroundTile,
+        ground,
+        region: this.currentRegion,
+        unlocks: {
+          gated: this.content()!.unlockableMonsters,
+          unlocked: gs.progress.unlockedMonsters,
+        },
+      },
+      rng: this.rng,
+      heroLevel: () => this.heroLevel(),
+      suppressed,
     });
-    if (enemyId)
-      this.startBattle({
-        enemyId,
-        level: encounterLevel(this.heroLevel(), this.rng),
-        zone: mapZone,
-        ...(ground ? { ground } : {}),
-      });
+    this.encounterPolicyState = result.state;
+    if (result.battle)
+      this.startBattle(
+        this.mapKey === 'aomori-field' && this.currentRegion === 'sannai' && aomoriMusubiPending(gs)
+          ? { ...result.battle, enemyId: this.rng.pick(AOMORI_MUSUBI_WILD), level: 3 }
+          : result.battle,
+      );
   }
 
   /** 立っている マスの 地面（フィールド・島だけ。町・ダンジョンは null） */
@@ -2448,10 +2439,10 @@ export class OverworldScene extends Phaser.Scene {
     const [x, y] = this.playerTile();
     return groundOfTile(this.map.getTileAt(x, y, true, 'background')?.index);
   }
-
   /** 白く 2 回ちらついてから 暗転 → バトルへ（画面は回さない。Overworld は pause して下に残す） */
   private startBattle(data: BattleSceneData, source: EncounterSource = { type: 'random' }): void {
     if (this.inBattle || this.encounters.active) return;
+    this.checkpointField();
     const id = `${this.mapKey}:${++this.encounterSequence}`;
     void this.encounters.start({ id, battle: data, source });
   }
@@ -2459,7 +2450,6 @@ export class OverworldScene extends Phaser.Scene {
   /** フィールドを止め、白い点滅から暗転までの演出を完了する。 */
   private async prepareEncounter(_context: EncounterContext): Promise<void> {
     this.inBattle = true;
-    this.moving = false;
     this.standStill();
     render(null, this.root('dialogue'));
     this.renderHud();
@@ -2470,7 +2460,6 @@ export class OverworldScene extends Phaser.Scene {
     this.time.delayedCall(360, () => cam.fade(360, 0, 0, 0));
     await this.wait(760);
   }
-
   /** encounter id/source を Battle に渡し、Overworld を下層で停止する。 */
   private launchEncounter(context: EncounterContext): void {
     const launch: BattleLaunchData = {
@@ -2482,20 +2471,20 @@ export class OverworldScene extends Phaser.Scene {
     this.scene.launch('Battle', launch);
     this.scene.pause();
   }
-
+  /** 結果に関係なくフィールドの見た目と入力状態を一度だけ戻す。 */
   private restoreEncounter(): void {
     if (this.scene.isActive('Battle') || this.scene.isPaused('Battle')) this.scene.stop('Battle');
     if (this.scene.isPaused()) this.scene.resume();
     this.inBattle = false;
-    this.stepCount = 0;
+    this.encounterPolicyState = beginEncounterCooldown(this.encounterPolicyState);
     const cam = this.cameras.main;
     cam.resetFX();
-    cam.setRotation(0);
-    cam.setZoom(ZOOM);
+    this.fieldCamera.resetForMap();
+    this.fieldCamera.followPlayer(this.playerLocomotion.cameraTarget);
+    this.applyLocomotion(this.playerLocomotion.dispatch({ type: 'resume' }));
     cam.fadeIn(300, 0, 0, 0);
     this.renderHud();
   }
-
   // ───────────────────────── 画面（DOM） ─────────────────────────
 
   root(name: RootName): HTMLDivElement {
@@ -2556,23 +2545,8 @@ export class OverworldScene extends Phaser.Scene {
       });
     } finally {
       this.busy = false;
+      this.renderHud();
     }
-  }
-
-  private askHeroIdentity(appearance: GameState['player']['appearance']): Promise<HeroIdentity> {
-    return new Promise((resolve) => {
-      const root = this.root('dialogue');
-      render(
-        h(HeroIdentitySetup, {
-          initialAppearance: appearance,
-          onComplete: (identity: HeroIdentity) => {
-            render(null, root);
-            resolve(identity);
-          },
-        }),
-        root,
-      );
-    });
   }
 
   private choose(lines: DialogueLine[], choices?: string[]): Promise<number> {
@@ -2590,17 +2564,56 @@ export class OverworldScene extends Phaser.Scene {
       return;
     }
     const mapName = this.currentArea()?.name ?? this.placeName().title;
+    const action = this.player?.active ? this.fieldActions.view(t, this.activateContextAction) : null;
+    let guidance = resolveQuestGuidance({
+      game: this.gs(),
+      content: this.content(),
+      area: this.currentArea(),
+      active: this.player?.active,
+      kind: this.kind(),
+      region: this.currentRegion,
+      bosses: this.regionBosses,
+      gates: this.regionGates,
+      blocked: this.blocked,
+      transitions: this.transitions,
+      locked: (tile) => this.isLocked(tile),
+      areaBoss: this.areaBoss,
+      midBoss: this.midBoss,
+      links: this.interPrefecture.entries(),
+      player: this.player?.active ? this.playerTile() : [0, 0],
+      ...aomoriGuidePoints(this.mapKey, this.map, this.roots.get('travel')),
+      tracked: this.registry.get('adventureGoal') as
+        { areaId: string; id: string; regionId?: string } | undefined,
+    });
+    const target = guidance?.target;
+    const targetVisible =
+      this.michiruGuide?.setViewTarget(target, this.playerTile(), this.cameras.main.worldView) ?? false;
+    if (guidance && target && this.michiruGuide && !targetVisible) {
+      const player = this.playerTile();
+      const waypoint = this.michiruGuide.arrowTarget(player, target);
+      guidance = {
+        ...guidance,
+        direction: waypoint ? (directionToTile(player, waypoint) ?? 'none') : 'none',
+        marker: waypoint ? (guidanceMarker(player, waypoint) ?? undefined) : undefined,
+      };
+    }
     render(
       h(FieldHud, {
         map: this.regionMiniView(),
         mapName,
+        mapAreaName:
+          this.kind() === 'field' ? this.regionDef(this.currentRegion)?.name : this.placeName().title,
         mapLabel: t('field.areaMapOpenFor', { area: mapName }),
         onAreaMap: () => this.openAreaMap(),
+        onJournal: (label: string) => this.openAreaMap(true, label),
         menuLabel: t('field.menu'),
-        onMenu: () => this.openMenu(),
-        onMove: (direction) => {
-          this.touchDir = direction;
-        },
+        onMenu: () => this.routeFieldInteraction('menu'),
+        movementControl: this.gs()?.settings.movementControl,
+        touchLayout: this.gs()?.settings.touchLayout,
+        onMove: (direction, singleStep) => this.fieldInput.setTouchDirection(direction, singleStep),
+        action,
+        guidance,
+        showDirection: guidance?.direction === 'map' || guidance?.forceArrow || (!!target && !targetVisible),
         dev: this.devAvailable()
           ? {
               label: t(this.devAll() ? 'field.devOn' : 'field.devLabel'),
@@ -2613,47 +2626,76 @@ export class OverworldScene extends Phaser.Scene {
     );
   }
 
-  private michiruGuideKey(): MichiruGuideKey {
-    return currentMichiruGuideKey([this.gs(), this.kind(), this.currentArea()?.id, this.content()?.world]);
+  private movementDecisionAt(from: [number, number], delta: [number, number]) {
+    return movementDecision({
+      from,
+      delta,
+      inside: (x, y) => this.inside(x, y),
+      indexOf: (x, y) => this.idx(x, y),
+      midBossTile: this.midBoss?.tile ?? null,
+      regionBossAt: (index) => this.regionBosses.get(index),
+      gateAt: (index) => this.regionGates.get(index),
+      gateOpen: (gate) => this.gateOpen(gate),
+      interPrefectureAt: (index) => this.interPrefecture.at(index),
+      interPrefectureOpen: (link) => this.interPrefecture.isOpen(link),
+      areaBossTile: this.areaBoss?.tile ?? null,
+      lastBossTile: this.lastBoss?.tile ?? null,
+      blocked: (x, y) =>
+        this.isBlocked(x, y) ||
+        (this.kind() === 'town' && isNpcDestinationReserved(this.npcs.values(), this.idx(x, y))),
+      canTraverse: (fromX, fromY, toX, toY) =>
+        canTraverseElevation(
+          elevationAt(this.terrainElevation, fromX, fromY),
+          elevationAt(this.terrainElevation, toX, toY),
+        ),
+    });
   }
 
-  private async openMichiruGuide(key: MichiruGuideKey): Promise<void> {
+  private async openMichiruGuide(): Promise<void> {
     if (this.busy || this.inBattle || this.moving) return;
+    const areaId = this.currentArea()?.id;
+    const world = this.content()?.world;
+    const links = this.interPrefecture.values();
+    const key = currentMichiruGuideKeyFromLinks([this.gs(), this.kind(), areaId, world, links]);
     this.busy = true;
     this.standStill();
     await this.talk([{ speaker: t('field.prologueFairy'), text: t(`field.michiruGuide.${key}.text`) }]);
     this.busy = false;
   }
 
-  /** 開発者モードのボタンを出すか（開発・ローカルpreview、またはURLに ?dev）。 */
+  /** 開発者モードのボタンを出すか。本番ホストではクエリ指定でも公開しない。 */
   private devAvailable(): boolean {
-    const url = new URL(location.href);
-    return isLocalDevelopmentUrl(url, import.meta.env.DEV) || url.searchParams.has('dev');
+    return isLocalDevelopmentUrl(new URL(location.href), import.meta.env.DEV);
   }
 
   /** 開発者モード中：全地域へ移動でき、教材ロードマップも全開放する（counters の dev:all）。 */
-  private devAll(): boolean {
-    return (this.gs()?.progress.counters[DEV_ALL_KEY] ?? 0) > 0;
+  devAll(): boolean {
+    return developerTravelActive(this.gs(), this.devAvailable());
   }
-
   private toggleDev(): void {
     const gs = this.gs();
     if (!gs || this.busy || this.inBattle || this.moving) return;
-    const on = !this.devAll();
-    const next = structuredClone(gs);
-    if (on) next.progress.counters[DEV_ALL_KEY] = 1;
-    else delete next.progress.counters[DEV_ALL_KEY];
-    this.setGame(next);
+    const world = this.content()?.world;
+    if (!world) return;
+    const change = toggleDeveloperTravel(gs, world, this.mapKey, this.playerTile(), this.content()?.areas);
+    this.setGame(change.game);
     for (const gate of this.regionGates.values()) this.syncGate(gate);
     this.syncLockedTransitions();
-    playSfx(on ? 'recruit' : 'back');
-    if (on) this.cameras.main.flash(200, 255, 255, 255);
+    this.interPrefecture.sync();
+    playSfx(change.enabled ? 'recruit' : 'back');
+    if (change.enabled) this.cameras.main.flash(200, 255, 255, 255);
     this.renderHud();
     this.busy = true;
     this.standStill();
-    void this.talk([{ text: t(on ? 'field.devEnabled' : 'field.devDisabled') }]).then(() => {
+    void this.talk([{ text: t(change.enabled ? 'field.devEnabled' : 'field.devDisabled') }]).then(() => {
       this.busy = false;
-      if (this.kind() === 'field') this.switchMap(this.mapKey, 'spawn', this.playerTile(), true);
+      this.switchMap({
+        targetMap: change.targetMap,
+        spawnName: 'spawn',
+        tile: change.targetTile,
+        exactSpawn: true,
+        reason: 'script',
+      });
     });
   }
 
@@ -2664,14 +2706,35 @@ export class OverworldScene extends Phaser.Scene {
     this.standStill();
     if (playOpenSfx) playSfx('select');
     const root = this.root('travel');
+    const close = () => {
+      playSfx('back');
+      render(null, root);
+      this.busy = false;
+      this.inputLockUntil = this.time.now + 250;
+      this.waitRelease = true;
+      this.renderHud();
+    };
     const draw = (tab: MenuTab, focusKey?: string, message: string | null = null, initialHome = true) => {
+      if (tab === 'mistakes') {
+        const runtime = this.reviewRuntime();
+        if (runtime)
+          return openMistakeNotebook(
+            root,
+            runtime,
+            () => draw('bag'),
+            close,
+            this.registry.get('loadAdvancedPracticeBank') as (() => Promise<QuestionBank>) | undefined,
+          );
+      }
       const view = this.menuView(tab);
       render(
         h(MenuOverlay, {
           tab,
           tabs: menuTabs(this.gs()?.learning.mistakes.length ?? 0),
           entries: view.entries,
-          roadmap: this.roadmapNodes(),
+          party: menuParty(this.gs(), c, () => this.heroFrameUrl()),
+          roadmapView: (bookshelfOnly) => this.roadmapViewModel(bookshelfOnly),
+          developerMode: this.devAll(),
           summary: view.summary,
           empty: view.empty,
           message,
@@ -2683,58 +2746,54 @@ export class OverworldScene extends Phaser.Scene {
             this.busy = false;
             this.openBag(undefined, null, undefined, true);
           },
+          onSettings: () => drawSettings(tab),
+          onSkills: () => showHeroSkillEditor(root, c, this, () => draw(tab)),
           onAct: (key: string) => draw(tab, key, this.menuAct(tab, key)),
-          onRoadmapSelect: (unitId: string) => (
-            render(null, root),
-            void runRoadmapPractice(this, unitId).finally(() => draw('roadmap', undefined, null, false))
-          ),
+          onRoadmapSelect: (unitId: string) => {
+            render(null, root);
+            void runRoadmapPractice(this, unitId).finally(() => draw('roadmap', unitId, null, false));
+          },
           onSave: () => {
             const game = this.gs();
-            if (game) this.setGame({ ...game, updatedAt: Date.now() });
-            playSfx('recruit');
-          },
-          onParent: () => {
-            const game = this.gs()!;
-            render(
-              h(ParentOverlay, {
-                game,
-                getGame: () => this.gs() ?? game,
-                mastery: this.roadmapNodes(),
-                onChange: (next: GameState) => {
-                  this.setGame(next);
-                  drawParent();
-                },
-                onImport: (next: GameState) => this.applyImportedGame(next),
-                onClose: () => draw(tab),
-              }),
-              root,
+            return saveFromFieldMenu(
+              this.registry,
+              game && this.captureFieldState(game),
+              () => render(null, root),
+              (text, choices) => this.choose([{ text }], choices),
+              close,
             );
           },
-          onClose: () => {
-            playSfx('back');
-            render(null, root);
-            this.busy = false;
-            this.inputLockUntil = this.time.now + 250;
-            this.waitRelease = true;
-            this.renderHud();
-          },
+          onClose: close,
         }),
         root,
       );
     };
-    const drawParent = () => {
+    const drawSettings = (tab: MenuTab) =>
+      showSettings(
+        root,
+        this,
+        () => draw(tab),
+        () => drawParent(tab),
+      );
+    const drawParent = (tab: MenuTab) => {
       const game = this.gs()!;
       render(
         h(ParentOverlay, {
           game,
           getGame: () => this.gs() ?? game,
-          mastery: this.roadmapNodes(),
+          mastery: this.roadmapViewModel().nodes,
           onChange: (next: GameState) => {
             this.setGame(next);
-            drawParent();
+            drawParent(tab);
           },
-          onImport: (next: GameState) => this.applyImportedGame(next),
-          onClose: () => draw('roadmap'),
+          onGradeChange: async (grade: GameState['learning']['grade']) => {
+            await loadQuestionGrade(this.registry, grade);
+            const current = this.gs()!;
+            this.setGame({ ...current, updatedAt: Date.now(), learning: { ...current.learning, grade } });
+            drawParent(tab);
+          },
+          onImport: (next: GameState) => applyImportedGame(this, next),
+          onClose: () => drawSettings(tab),
         }),
         root,
       );
@@ -2742,26 +2801,6 @@ export class OverworldScene extends Phaser.Scene {
     draw('roadmap');
   }
 
-  /** 保護者メニューから読み込んだセーブの場所へ、画面も同時に移す。 */
-  private applyImportedGame(next: GameState): void {
-    const content = this.content();
-    if (!content || !isImportedLocationValid(next.progress, content.areas, ENCLAVES)) {
-      throw new Error('Imported save points to an unknown location');
-    }
-    const normalized = normalizeLevelCaps(next, content.monsters, content.settings.levelCaps.heroInitial);
-    this.setGame(normalized);
-    const { x, y } = normalized.progress.position;
-    this.switchMap(
-      normalized.progress.currentMap,
-      'spawn',
-      [Math.floor(x / TILE), Math.floor(y / TILE)],
-      true,
-    );
-  }
-
-  private heroStats(gs: GameState) {
-    return partyFromGameState(gs, this.content()!).hero.stats;
-  }
   /** タブの 中身 */
   private menuView(tab: MenuTab): { entries: MenuEntry[]; summary?: string; empty: string } {
     const c = this.content()!;
@@ -2770,40 +2809,34 @@ export class OverworldScene extends Phaser.Scene {
       content: c,
       game: gs,
       tab,
-      stats: this.heroStats(gs),
+      getStats: () => bagItems.heroStats(gs, c),
       revealAll: this.devAll(),
       bank: this.registry.get('bank') as QuestionBank | undefined,
       heroArt: (look) => this.heroFrameUrl(look),
       monsterArt: (monster) => this.monsterArtUrl(monster),
     });
   }
-
-  private roadmapNodes(): RoadmapNode[] {
-    const c = this.content()!;
-    const gs = this.gs()!;
-    return buildGameRoadmapNodes({
-      units: c.units.values(),
-      mastery: gs.learning.mastery,
-      conceptStates: gs.learning.conceptStates,
-      grandfatheredUnitIds: roadmapGrandfatheredUnitIds(gs),
+  private roadmapViewModel(bookshelfOnly?: boolean): RoadmapViewModel {
+    return buildRuntimeRoadmapViewModel({
+      bookshelfOnly,
+      content: this.content()!,
+      game: this.gs()!,
+      questionBank: this.registry.get('bank') as QuestionBank | undefined,
       revealAll: this.devAll(),
-      playerGrade: gs.learning.grade,
-      challengeHigher: gs.learning.challengeHigher,
-      subjectLabel: (subject) => t(`subjects.${subject}`),
+      now: Date.now(),
+      subjectLabel: (subject: string) => t(`subjects.${subject}`),
     });
   }
-
-  /** どうぐ・そうびの タブで Z：つかう・そうびする・はずす。ひとことを かえす */
   private menuAct(tab: MenuTab, key: string): string | null {
     const c = this.content()!;
     const gs = this.gs()!;
-    const max = this.heroStats(gs);
+    const max = bagItems.heroStats(gs, this.content()!);
     if (tab === 'equip') {
       const slot = EQUIP_SLOTS.find((s) => `slot:${s}` === key);
       const id = slot && gs.player.equipment[slot];
       const next = slot && unequip(gs, slot);
       if (!next || !id) return null;
-      this.commitEquip(next);
+      this.commitBagChange(next);
       playSfx('select');
       return t('field.bagUnequipped', { item: c.items.get(id)?.name ?? id });
     }
@@ -2863,11 +2896,10 @@ export class OverworldScene extends Phaser.Scene {
         focusKey,
         message,
         flashKey,
-        onToggle: (key: string) => {
+        onToggle: (key: string, position?: { x: number; y: number }) => {
           const cur = this.gs();
           const x = view.all.get(key);
           if (!cur || !x) return;
-          const ctx = bagContext(cur, c);
           if (x.kind === 'item') {
             const it = c.items.get(key.slice('item:'.length));
             if (!it) return;
@@ -2884,26 +2916,10 @@ export class OverworldScene extends Phaser.Scene {
             return;
           }
           if (x.kind === 'monster') {
-            const { state, result } = toggleBagMonster(cur, key.slice('mon:'.length), ctx);
-            if (result === 'full') {
-              playSfx('miss');
-              again(key, t('field.bagFullMsg', { free: bagUsage(cur, ctx).free }));
-            } else if (result === 'roster-full') {
-              playSfx('miss');
-              again(key, t('field.bagRosterFull'));
-            } else if (result !== 'none') {
-              this.setGame(state);
-              again(
-                key,
-                t(
-                  result === 'added'
-                    ? 'field.bagAdded'
-                    : result === 'benched'
-                      ? 'field.bagBenched'
-                      : 'field.bagRemoved',
-                  { name: x.name },
-                ),
-              );
+            const changed = bagItems.toggleBagCompanion(cur, key, x.name, c, position);
+            if (changed) {
+              if (changed.state !== cur) this.commitBagChange(changed.state);
+              again(key, changed.message);
             }
             return;
           }
@@ -2912,15 +2928,16 @@ export class OverworldScene extends Phaser.Scene {
           if (slot && id) {
             const next = unequip(cur, slot);
             if (!next) return;
-            this.commitEquip(next);
+            this.commitBagChange(next);
             again(`inv:${id}`, t('field.bagRemoved', { name: x.name }));
             return;
           }
           const it = c.items.get(key.slice('inv:'.length));
           if (!it || !isEquip(it)) return;
-          const put = this.equipToBag(cur, it);
+          const put = this.equipToBag(cur, it, position);
           again(put.ok ? `eq:${it.kind}` : key, put.msg);
         },
+        onUse: (key: string) => bagItems.useBagItem(this, c, key, again),
         onLeader: (key: string) => {
           const cur = this.gs();
           if (!cur) return;
@@ -2934,7 +2951,7 @@ export class OverworldScene extends Phaser.Scene {
             playSfx('miss');
             return;
           }
-          this.setGame(result.state);
+          this.commitBagChange(result.state);
           playSfx('recruit');
           this.cameras.main.flash(300, 255, 255, 255);
           again(key, result.message, key);
@@ -2956,7 +2973,7 @@ export class OverworldScene extends Phaser.Scene {
             again(key, t('field.bagPlaceBlocked'));
             return;
           }
-          this.setGame(next);
+          this.commitBagChange(next);
           playSfx('move');
           again(key, null);
         },
@@ -2983,10 +3000,10 @@ export class OverworldScene extends Phaser.Scene {
         const sk = c.skills.get(id);
         return sk ? [{ name: sk.name, gauge: sk.gauge, scan: sk.effect === 'scan' }] : [];
       });
-    const heroC = partyFromGameState(gs, c).hero;
+    const heroC = heroFromGameState(gs, c);
     const heroGrowth = bagItems.heroLevelCapBagThing(gs, level, c, [
       ...gs.progress.titles.map((title) => t('field.bagOwnedTitle', { title })),
-      ...adjacencyBonus(gs, ctx, gs.player.baseStats).labels,
+      ...adjacencyBonus(gs, ctx, gs.player.baseStats).labels.map(adjacencyBonusText),
     ]);
     const hero: BagThing = {
       key: 'hero',
@@ -3002,6 +3019,12 @@ export class OverworldScene extends Phaser.Scene {
       level,
       ...heroGrowth,
       stats: heroC.stats,
+      hp: gs.player.hp,
+      experience: {
+        current: Math.max(0, gs.player.xp - (c.xp.hero[level - 1] ?? 0)),
+        total: Math.max(0, (c.xp.hero[level] ?? c.xp.hero[level - 1] ?? 0) - (c.xp.hero[level - 1] ?? 0)),
+        capped: level >= gs.player.levelCap,
+      },
       skills: skills(heroC.skills),
     };
     const bagUids = bagMonsterUids(gs);
@@ -3025,7 +3048,7 @@ export class OverworldScene extends Phaser.Scene {
           size: monsterSize(def.id, c.monsters),
           inBag,
           roster: roster.has(o.uid),
-          leader: inBag && bagUids[0] === o.uid,
+          leader: inBag && gs.party.activeUid === o.uid,
           level: o.level,
           ...bagItems.monsterLevelCapBagThing(gs, o, c),
           element: def.element,
@@ -3047,7 +3070,7 @@ export class OverworldScene extends Phaser.Scene {
       ];
     };
     const owned = new Map(gs.party.owned.map((o) => [o.uid, o]));
-    const stored = bagItems.storedBagThings(gs, c);
+    const stored = bagItems.usableStoredBagThings(gs, c, heroC.stats);
     const inBag = [
       ...bagUids.flatMap((u) => monster(owned.get(u)!)),
       ...bagItems.equippedBagThings(gs, c),
@@ -3074,7 +3097,6 @@ export class OverworldScene extends Phaser.Scene {
         ),
         cols: ctx.cols,
         rows: ctx.rows,
-        dropSlots: Object.fromEntries(EQUIP_SLOTS.map((slot) => [slot, equipPosition(gs, slot)])),
         used: usage.used,
         capacity: usage.capacity,
         over: usage.over,
@@ -3084,16 +3106,23 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   /** そうびを バッグに いれる（＝そうびする）。マスが たりなければ いれない。ひとことを かえす */
-  private equipToBag(gs: GameState, it: Item): { ok: boolean; msg: string | null } {
+  private equipToBag(
+    gs: GameState,
+    it: Item,
+    position?: { x: number; y: number },
+  ): { ok: boolean; msg: string | null } {
     const c = this.content()!;
     const ctx = bagContext(gs, c);
-    const put = putEquip(gs, it, ctx);
+    const put = putEquip(gs, it, ctx, Date.now(), position);
     if (put.result === 'none') return { ok: false, msg: null };
     if (put.result === 'full') {
       playSfx('miss');
-      return { ok: false, msg: t('field.bagFullMsg', { free: bagUsage(gs, ctx).free }) };
+      return {
+        ok: false,
+        msg: position ? t('field.bagPlaceBlocked') : t('field.bagFullMsg', { free: bagUsage(gs, ctx).free }),
+      };
     }
-    this.commitEquip(put.state);
+    this.commitBagChange(put.state);
     playSfx('recruit');
     return {
       ok: true,
@@ -3101,12 +3130,8 @@ export class OverworldScene extends Phaser.Scene {
     };
   }
 
-  /** そうびを かえた GameState を セーブ。さいだい HP・MP が へったら、いまの HP・MP も あわせる */
-  private commitEquip(next: GameState): void {
-    const m = this.heroStats(next);
-    next.player.hp = Math.min(next.player.hp, m.hp);
-    next.player.mp = Math.min(next.player.mp, m.mp);
-    this.setGame(next);
+  private commitBagChange(next: GameState): void {
+    this.setGame(bagItems.clampBagVitals(next, this.content()!));
   }
 
   /** モンスターの絵（手描き、無ければ属性の形で自動生成）を data URL に。バッグ・ずかんで使う */
@@ -3121,10 +3146,9 @@ export class OverworldScene extends Phaser.Scene {
     return regionMiniMapView({
       data: this.cache.json.get(WORLD_MAP_KEY) as WorldMapData | undefined,
       areaId: this.areaId(),
-      visited: this.visitedAreas(),
       base,
       heroOnBase: this.heroOnBase(),
-      fallbackAt: this.whereAmI()?.at,
+      fallbackAt: () => this.whereAmI()?.at,
       area: this.currentArea(),
       game: this.gs(),
       revealAll: this.devAll(),
@@ -3137,10 +3161,8 @@ export class OverworldScene extends Phaser.Scene {
 
   private heroOnBase(): [number, number] | null {
     const base = this.baseMap;
-    if (!base) return null;
-    if (base.key === this.mapKey) return this.player?.active ? this.playerTile() : null;
-    const gate = base.objects.find((o) => o.type === 'transition' && prop(o, 'targetMap') === this.mapKey);
-    return gate ? [Math.floor((gate.x ?? 0) / TILE), Math.floor((gate.y ?? 0) / TILE)] : null;
+    if (base?.key === this.mapKey) return this.player?.active ? this.playerTile() : null;
+    return base?.indoorEntrance ?? null;
   }
 
   /** 地図に出すマップのキー：フィールド・島ならそのマップ、町・ダンジョンなら その県のフィールド */
@@ -3155,19 +3177,11 @@ export class OverworldScene extends Phaser.Scene {
     const json = this.cache.tilemap.get(key)?.data as TiledMapSource<TiledObject> | undefined;
     const map = mapBaseFromTiled(key, json);
     if (!map) return null;
-    const enclave = ENCLAVES.find((e) => e.enclaveId === key);
     return {
-      name: enclave?.name ?? this.currentArea()?.name ?? key,
+      name: ENCLAVES.find((e) => e.enclaveId === key)?.name ?? this.currentArea()?.name ?? key,
+      indoorEntrance: mapEntranceTile(map, this.mapKey),
       ...map,
     };
-  }
-
-  /** 入ったことのあるマップを覚える（地図のワープ先になる）。セーブの counters に visit:<マップ> */
-  private markVisited(): void {
-    const gs = this.gs();
-    if (!gs) return;
-    const next = markMapVisited(gs, this.mapKey);
-    if (next !== gs) this.setGame(next);
   }
 
   private areaMapView(): AreaMapView | null {
@@ -3196,11 +3210,12 @@ export class OverworldScene extends Phaser.Scene {
   }
 
   /** ひらいた地図：県の全体を見て、いったことの ある ばしょ へワープする */
-  private openAreaMap(): void {
+  private openAreaMap(openJournal = false, guidanceLabel?: string): void {
     if (this.busy || this.inBattle || this.moving) return;
     const map = this.areaMapView();
     if (!map || !this.baseMap) return;
     const places = this.places();
+    const journal = journalMapProps(map, this.currentArea(), this.gs(), this.content(), this.registry);
     this.busy = true;
     this.standStill();
     playSfx('select');
@@ -3215,14 +3230,16 @@ export class OverworldScene extends Phaser.Scene {
       h(AreaMapOverlay, {
         map,
         title: t('field.areaMap', { name: this.baseMap.name }),
+        heroArt: this.heroFrameUrl(),
         places,
+        ...journalOpenProps(journal, openJournal, guidanceLabel, this.currentRegion, () => this.renderHud()),
         onGo: (id: string) => {
           const p = places.find((q) => q.id === id);
           if (!p) return;
           close();
           playSfx('warp');
           this.cameras.main.flash(200, 255, 255, 255);
-          this.switchMap(p.map, p.spawn, p.tile);
+          this.switchMap({ targetMap: p.map, spawnName: p.spawn, tile: p.tile, reason: 'world-map' });
         },
         // 左上の地図から にほんちずへ（ほかの県へ ワープ）
         worldLabel: t('field.worldMap'),
@@ -3255,7 +3272,7 @@ export class OverworldScene extends Phaser.Scene {
     if (this.registry.get('lastPlaceTitle') === this.mapKey) return;
     this.registry.set('lastPlaceTitle', this.mapKey);
     const { title, sub } = this.placeName();
-    void this.show('title', (done) => h(AreaTitle, { name: title, sub, onDone: done }));
+    void this.show('title', (done) => h(AreaTitle, { key: this.mapKey, name: title, sub, onDone: done }));
   }
 
   /** にほんちず：地方ごとの地図で、県の進みぐあい（名所・中ボス）を見て、行ったことのある県のフィールドへ行ける */
@@ -3275,7 +3292,11 @@ export class OverworldScene extends Phaser.Scene {
         here: this.whereAmI(),
         onGo: (areaId: string) => {
           close();
-          this.switchMap(this.content()?.areas.get(areaId)?.mapKeys?.field ?? `${areaId}-field`, 'spawn');
+          this.switchMap({
+            targetMap: this.content()?.areas.get(areaId)?.mapKeys?.field ?? `${areaId}-field`,
+            spawnName: 'spawn',
+            reason: 'world-map',
+          });
         },
         onChallengeIslandBoss: (islandId: string) => {
           close();
@@ -3289,6 +3310,7 @@ export class OverworldScene extends Phaser.Scene {
 
   /** にほんちずの城から地方ボスへ挑戦する。県のしるし不足・クリア済みなら開始しない。 */
   private async challengeIslandBoss(islandId: string): Promise<void> {
+    if (this.devAll()) return;
     const content = this.content();
     const gs = this.gs();
     const island = content?.world.islands.find((candidate) => candidate.id === islandId);
@@ -3312,30 +3334,29 @@ export class OverworldScene extends Phaser.Scene {
       { type: 'island-boss', islandId },
     );
   }
-  /** 地方ボス勝利時だけ島クリアを記録する。バッグ寸法は islandsCleared に連動して広がる。 */
-  private async islandBossDefeated(islandId: string): Promise<void> {
+  private async islandBossDefeated(islandId: string, signal: AbortSignal): Promise<void> {
     const content = this.content();
     const gs = this.gs();
     if (!content || !gs) return;
     const reward = rewardIslandBoss(gs, content.world, islandId);
-    if (!reward.awarded) return;
-    this.busy = true;
-    this.setGame(reward.state);
+    const settled = gs.battle.active;
+    const source = settled?.launch.encounterSource;
+    const interruptedLegacyEpilogue =
+      settled?.phase.kind === 'settled' &&
+      source?.type === 'island-boss' &&
+      source.islandId === islandId &&
+      gs.progress.islandsCleared.includes(islandId);
+    if (reward.state === gs && !interruptedLegacyEpilogue) return;
     await this.wait(650);
     playSfx('victory');
-    const island = content.world.islands.find((candidate) => candidate.id === islandId);
-    const bossName = content.monsters.get(island?.bossId ?? '')?.name;
-    const starter = gs.party.owned.find((monster) => monster.uid === gs.party.activeUid);
-    const starterDef = content.monsters.get(starter?.monsterId ?? '');
-    await this.talk([
-      ...islandEpilogueLines(islandId, {
-        bossName,
-        playerName: gs.player.name,
-        companion: starterDef && starter ? { id: starter.monsterId, name: starterDef.name } : undefined,
-      }),
-      { text: t('field.trialCoreReward', { n: reward.awarded }) },
-    ]);
-    this.busy = false;
+    await this.talk(islandBossVictoryLines(islandId, gs, content, reward.awarded));
+    signal.throwIfAborted();
+    const current = this.gs();
+    if (!current) return;
+    const completed = rewardIslandBoss(current, content.world, islandId);
+    if (completed.state !== current) this.setGame(completed.state);
+    this.interPrefecture.sync();
+    this.renderHud();
   }
   /** にほんちずの地方と県。地図は public/worldmap.json、名前は content、進みぐあいはセーブから */
   private worldMapRegions(): MapRegionInfo[] {
@@ -3354,38 +3375,19 @@ export class OverworldScene extends Phaser.Scene {
     if (!this.content()?.areas.has(areaId)) return null;
     const col = this.colLayer;
     if (this.kind() !== 'field' || !col) return { areaId };
-    let x0 = Infinity;
-    let y0 = Infinity;
-    let x1 = -Infinity;
-    let y1 = -Infinity;
-    col.forEachTile((tile) => {
-      if (tile.index === BLOCK_TILE) return;
-      x0 = Math.min(x0, tile.x);
-      y0 = Math.min(y0, tile.y);
-      x1 = Math.max(x1, tile.x);
-      y1 = Math.max(y1, tile.y);
-    });
-    if (x1 < x0) return { areaId };
-    const [px, py] = this.playerTile();
-    return { areaId, at: [(px - x0 + 0.5) / (x1 - x0 + 1), (py - y0 + 0.5) / (y1 - y0 + 1)] };
+    const at = worldMapFieldPosition(col, BLOCK_TILE, () => this.playerTile());
+    return at ? { areaId, at } : { areaId };
   }
 
-  private switchMap(target: string, spawn = 'spawn', tile?: [number, number], exactSpawn = false): void {
-    this.busy = true;
-    render(null, this.root('dialogue'));
-    const cam = this.cameras.main;
-    // タブが うしろに あると フェードアウトが 終わらず、画面が 黒い ままで マップが かわらない。
-    // 時間でも かならず すすめる（window の タイマーは タブが うしろでも 動く）
-    let moved = false;
-    const go = () => {
-      if (moved) return;
-      moved = true;
-      this.scene.restart({ mapKey: target, spawnName: spawn, spawnTile: tile, exactSpawn });
-    };
-    cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, go);
-    const guard = window.setTimeout(go, 600);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => window.clearTimeout(guard));
-    cam.fadeOut(250, 0, 0, 0);
+  switchMap(request: MapTransitionRequest, checkpoint = true): void {
+    if (checkpoint) this.checkpointField();
+    void this.fieldFlow.run('map-transition', ({ signal, scope }) =>
+      runMapTransition(
+        request,
+        createPhaserMapTransitionPorts(this, () => this.cleanupTransientUi(), scope),
+        signal,
+      ),
+    );
   }
 
   /**
@@ -3407,29 +3409,50 @@ export class OverworldScene extends Phaser.Scene {
     return this.registry.get('game') as GameState | undefined;
   }
 
-  private setGame(gs: GameState): void {
-    const xp = this.content()?.xp.hero;
-    this.registry.set('game', xp ? syncHeroLevel(gs, xp) : gs);
-    // 見た目・めいさんひんの そうびが かわったら 主人公の 絵も
+  setGame(gs: GameState): void {
+    this.registry.set('game', this.prepareFieldState(gs));
     this.refreshHeroLook();
   }
-
+  private prepareFieldState(gs: GameState): GameState {
+    const content = this.content();
+    const normalized = normalizeHeroLoadout(gs, content);
+    const xp = content?.xp.hero;
+    return this.captureFieldState(xp ? syncHeroLevel(normalized, xp) : normalized);
+  }
   private rememberLocation(x: number, y: number): void {
     this.game.canvas.dataset.playerTile = `${x},${y}`;
     const gs = this.gs();
-    if (!gs) return;
+    const content = this.content();
+    if (!gs || !content) return;
     const areaId = this.areaId();
-    const next = rememberLocationState(gs, {
+    const interPrefectureArrival = this.pendingInterPrefectureArrival;
+    this.pendingInterPrefectureArrival = false;
+    const next = persistOverworldLocation(gs, content.world, {
       mapKey: this.mapKey,
       areaId,
-      areaExists: this.content()?.areas.has(areaId) ?? false,
-      x,
-      y,
+      islandId: content.areas.get(areaId)?.island ?? gs.progress.currentIsland,
+      areaExists: content.areas.has(areaId),
+      tile: [x, y],
+      devAll: this.devAll(),
+      interPrefectureArrival,
       now: Date.now(),
     });
-    if (next !== gs) this.registry.set('game', next);
+    if (next !== gs) this.registry.set('game', this.captureFieldState(next, x, y));
   }
-
+  private captureFieldState(gs: GameState, x?: number, y?: number): GameState {
+    if (!this.player?.active) return gs;
+    const [tileX, tileY] = x === undefined || y === undefined ? this.playerTile() : [x, y];
+    return this.fieldResume.captureGameState(gs, {
+      mapKey: this.mapKey,
+      currentArea: this.areaId(),
+      position: { x: tileX * TILE, y: tileY * TILE },
+      facing: this.facing,
+    });
+  }
+  private checkpointField(): void {
+    const game = this.gs();
+    if (game) this.registry.set('game', this.captureFieldState(game));
+  }
   private heroLevel(): number {
     const gs = this.gs();
     const xp = this.content()?.xp.hero;
@@ -3438,7 +3461,7 @@ export class OverworldScene extends Phaser.Scene {
   private kind(): MapKind {
     return mapKind(this.mapKey);
   }
-  private areaId(): string {
+  areaId(): string {
     return areaIdFromMapKey(this.mapKey);
   }
   /** このマップの県（content/prefectures） */
@@ -3452,7 +3475,7 @@ export class OverworldScene extends Phaser.Scene {
     return x >= 0 && y >= 0 && x < this.map.width && y < this.map.height;
   }
   private playerTile(): [number, number] {
-    return [Math.floor(this.player.x / TILE), Math.floor(this.player.y / TILE)];
+    return this.playerLocomotion.tile();
   }
   private isBlocked(x: number, y: number): boolean {
     if (this.blocked.has(this.idx(x, y))) return true;

@@ -1,3 +1,4 @@
+import { MICHIRU_FRAME_SIZE, michiruDetailSheet } from '../michiruDetail';
 /**
  * フィールドの仮素材（タイル・看板・宝箱・入口・ワープホール・中ボスのオーラ など）。NQ-48 の色だけで描く。
  * 本番の PNG を同じキーで先に読み込んでおけば、そちらが優先される（addImage / addSheet は既存キーを上書きしない）。
@@ -22,7 +23,8 @@ const TILE_COLS = 8;
 /**
  * 仮タイルセット（128×640 = 16×16 タイル×320。8 列×40 行）。番号は scripts/scaffold-maps.ts の TILE・T と対応。
  * 13〜37 は町、38〜60 はダンジョン（4 つのテーマ）、61〜146 は 県ごとの 町の テーマ（townTiles.ts）、
- * 147〜156 は フィールドの たんぼ など。161〜220 は 都会の 町、221〜300 は ダンジョンの テーマ（あき）。
+ * 147〜163 は フィールド地形。164〜220 は 都会の 町、221〜300 は ダンジョンの テーマ、
+ * 301 は 県境の石垣、302〜304 は 都市道路。
  * 「すけ」と書いたタイルは地面の上に重ねる（decor レイヤー）
  */
 function tilesetCanvas(): HTMLCanvasElement {
@@ -95,7 +97,7 @@ function tilesetCanvas(): HTMLCanvasElement {
     r(11, 10, 2, 1, NQ.tan);
     r(6, 13, 1, 1, NQ.tan);
   });
-  // 3 水（海・湖・県の外。通れない）
+  // 3 水（海・湖。通れない）
   tile(3, (r) => {
     r(0, 0, 16, 16, NQ.azure);
     r(2, 4, 4, 1, NQ.sky);
@@ -184,8 +186,13 @@ function tilesetCanvas(): HTMLCanvasElement {
   const wall = (r: Rect) => {
     r(0, 0, 16, 16, NQ.beige);
     r(0, 0, 16, 2, NQ.tan);
+    r(0, 0, 16, 1, NQ.brown);
     r(0, 0, 1, 16, NQ.brown);
-    r(0, 14, 16, 2, NQ.tan);
+    r(1, 2, 1, 11, NQ.paper);
+    r(15, 2, 1, 11, NQ.tan);
+    r(0, 13, 16, 1, NQ.cloud);
+    r(0, 14, 16, 1, NQ.silver);
+    r(0, 15, 16, 1, NQ.gray);
   };
   // 13 花の咲いた草原
   tile(13, (r) => {
@@ -785,7 +792,27 @@ function tilesetCanvas(): HTMLCanvasElement {
     r(6, 11, 4, 1, NQ.yellow);
     r(7, 3, 2, 6, NQ.white);
   });
+  // 301 県境の石垣（門のない場所は通れない）
+  tile(301, (r) => {
+    r(0, 0, 16, 16, NQ.gray);
+    r(0, 0, 16, 2, NQ.silver);
+    r(0, 7, 16, 1, NQ.slate);
+    r(0, 14, 16, 2, NQ.night);
+    r(5, 2, 1, 5, NQ.slate);
+    r(11, 2, 1, 5, NQ.slate);
+    r(2, 8, 1, 5, NQ.slate);
+    r(8, 8, 1, 5, NQ.slate);
+    r(14, 8, 1, 5, NQ.slate);
+  });
   return c;
+}
+
+let cachedTileset: HTMLCanvasElement | null = null;
+
+/** フィールド本編と地図UIで共有する、16pxタイルの原画。呼び出しごとに作り直さない。 */
+export function overworldTilesetCanvas(): HTMLCanvasElement {
+  cachedTileset ??= tilesetCanvas();
+  return cachedTileset;
 }
 
 const gridCanvas = (rows: readonly string[], colors: Record<string, string>): HTMLCanvasElement => {
@@ -994,34 +1021,71 @@ function glowCanvas(): HTMLCanvasElement {
 const SPARK = ['.W.', 'WLW', '.W.'];
 
 /** 主人公のそばを飛ぶ妖精ミチル（16×16）。枠を持たず、フィールド上の同行者として描く。 */
-const MICHIRU = [
-  '......Y.........',
-  '.....YYY........',
-  '..C..VVV..C.....',
-  '.CCC.VVV.CCC....',
-  '..CCVVVVVCC.....',
-  '...VSSSSSV......',
-  '...VSNSNSV......',
-  '..CVSSSSSVC.....',
-  '.CCC.VVV.CCC....',
-  '..C..VVV..C.....',
-  '.....VVV........',
-  '....V.V.V.......',
-  '...V...V.V......',
-  '................',
-  '................',
-  '................',
+const MICHIRU_BODY = [
+  '......H.........',
+  '.....HHH........',
+  '...HHHHHHHH.....',
+  '...HHHHHHHHH....',
+  '...HHSHHSHH.....',
+  '...HISSSSIH.....',
+  '....SSSSSS......',
+  '....RRGRRR......',
+  '...VRRRRRRV.....',
+  '...SVRRRVS......',
+  '....VVRVV.......',
+  '.....S.S........',
+  '.....V.V........',
 ];
+
+export function michiruFrames(): Grid[] {
+  return Array.from({ length: 12 }, (_, index) => {
+    const direction = Math.floor(index / 3);
+    const wingY = [5, 4, 6][index % 3]!;
+    const g = makeGrid(16, 16);
+    paint(
+      g,
+      ['WW..........WW', 'WWW........WWW', '.WW........WW.', 'CWW........WWC', 'CC..........CC'],
+      {
+        W: NQ.sky,
+        C: NQ.lavender,
+      },
+      1,
+      wingY,
+    );
+    const body = MICHIRU_BODY.map((row, y) => {
+      if (direction === 3) return y < 7 ? row.replace(/[SI]/g, 'H') : row.replace('G', 'R');
+      if (direction !== 0) {
+        if (y === 4) return '...SHHHHHHH.....';
+        if (y === 5) return '..SISSHHHH......';
+        if (y === 6) return '...SSSHHH.......';
+      }
+      return row;
+    });
+    paint(g, body, { H: NQ.indigo, I: NQ.ink, S: NQ.skinLight, R: NQ.paper, G: NQ.gold, V: NQ.violet }, 0, 1);
+    outline(g, NQ.ink);
+    if (direction === 2) for (const row of g) row.reverse();
+    return g;
+  });
+}
 
 /** UI のイベントシーンでもフィールドと同じミチルを使う。 */
 export function michiruCanvas(): HTMLCanvasElement {
-  return gridCanvas(MICHIRU, { Y: NQ.gold, C: NQ.sky, V: NQ.violet, S: NQ.skinLight, N: NQ.night });
+  const canvas = document.createElement('canvas');
+  canvas.width = MICHIRU_FRAME_SIZE;
+  canvas.height = MICHIRU_FRAME_SIZE;
+  const size = MICHIRU_FRAME_SIZE;
+  canvas.getContext('2d')!.drawImage(michiruFlightSheet(), 0, 0, size, size, 0, 0, size, size);
+  return canvas;
+}
+
+function michiruFlightSheet(): HTMLCanvasElement {
+  return michiruDetailSheet(() => sheetCanvas(michiruFrames(), 3));
 }
 
 /** フィールドで使うテクスチャをまとめて用意する（何度呼んでもよい） */
 export function buildFieldTextures(scene: Phaser.Scene): void {
   const tx = scene.textures;
-  addImage(tx, 'overworld-tiles', tilesetCanvas());
+  addImage(tx, 'overworld-tiles', overworldTilesetCanvas());
   for (const name of Object.keys(ICONS)) {
     const c = iconCanvas(name);
     if (c) addImage(tx, `ico.${name}`, c);
@@ -1039,7 +1103,7 @@ export function buildFieldTextures(scene: Phaser.Scene): void {
   addImage(tx, 'fld.boss.glow', glowCanvas());
   addImage(tx, 'fld.boss.spark', gridCanvas(SPARK, { W: NQ.white, L: NQ.lavender }));
   addImage(tx, 'fld.alert', gridCanvas(ALERT, { W: NQ.white, R: NQ.red }));
-  addImage(tx, 'fld.michiru', michiruCanvas());
+  addSheet(tx, 'fld.michiru', michiruFlightSheet(), MICHIRU_FRAME_SIZE, MICHIRU_FRAME_SIZE);
   addImage(tx, 'fld.boss.q', gridCanvas(BOSS_Q, { V: NQ.violet, W: NQ.white }));
   addImage(tx, 'fld.shadow', gridCanvas(SHADOW, {}));
   addImage(tx, 'fld.plate', gridCanvas(PLATE, { B: NQ.sand }));

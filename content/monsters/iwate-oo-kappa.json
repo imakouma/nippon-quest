@@ -4,8 +4,9 @@
   "name": "オオカッパ",
   "area": "iwate",
   "motifId": "tono",
-  "element": "mizu",
-  "weakness": "hino",
+  "element": "hino",
+  "subjectAffinity": "kokugo",
+  "weakness": "mizu",
   "baseStats": {
     "hp": 28.8,
     "mp": 7.2,

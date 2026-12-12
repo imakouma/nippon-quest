@@ -1,0 +1,572 @@
+[
+  {
+    "id": "kokugo.g4.kanji-onyomi.0121",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "卒ぎょうしきに でる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "そつ"
+      ]
+    },
+    "explanation": "「卒ぎょうしきに でる」の「卒」は「そつ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0122",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "し孫に つたえる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "そん"
+      ]
+    },
+    "explanation": "「し孫に つたえる」の「孫」は「そん」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0123",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ねっ帯の しょくぶつを しらべる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "たい"
+      ]
+    },
+    "explanation": "「ねっ帯の しょくぶつを しらべる」の「帯」は「たい」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0124",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "たんけん隊を つくる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "たい"
+      ]
+    },
+    "explanation": "「たんけん隊を つくる」の「隊」は「たい」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0125",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "しんぶんを はい達する",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "たつ"
+      ]
+    },
+    "explanation": "「しんぶんを はい達する」の「達」は「たつ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0126",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "単いを そろえる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "たん"
+      ]
+    },
+    "explanation": "「単いを そろえる」の「単」は「たん」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0127",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "い置を たしかめる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "ち"
+      ]
+    },
+    "explanation": "「い置を たしかめる」の「置」は「ち」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0128",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ふたりの 仲さいを する",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "ちゅう"
+      ]
+    },
+    "explanation": "「ふたりの 仲さいを する」の「仲」は「ちゅう」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0129",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "沖てんする いきおい",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "ちゅう"
+      ]
+    },
+    "explanation": "「沖てんする いきおい」の「沖」は「ちゅう」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0130",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "１兆の かずを かく",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "ちょう"
+      ]
+    },
+    "explanation": "「１兆の かずを かく」の「兆」は「ちょう」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0131",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "てんじょうの こう低を はかる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "てい"
+      ]
+    },
+    "explanation": "「てんじょうの こう低を はかる」の「低」は「てい」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0132",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "かい底の いきものを しらべる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "てい"
+      ]
+    },
+    "explanation": "「かい底の いきものを しらべる」の「底」は「てい」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0133",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "もく的を きめる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "てき"
+      ]
+    },
+    "explanation": "「もく的を きめる」の「的」は「てき」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0134",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "じ典で しらべる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "てん"
+      ]
+    },
+    "explanation": "「じ典で しらべる」の「典」は「てん」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0135",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "伝ごんを つたえる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "でん"
+      ]
+    },
+    "explanation": "「伝ごんを つたえる」の「伝」は「でん」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0136",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "せい徒が あつまる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "と"
+      ]
+    },
+    "explanation": "「せい徒が あつまる」の「徒」は「と」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0137",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "努りょくを つづける",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "ど"
+      ]
+    },
+    "explanation": "「努りょくを つづける」の「努」は「ど」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0138",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "でん灯を つける",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "とう"
+      ]
+    },
+    "explanation": "「でん灯を つける」の「灯」は「とう」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0139",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ろう働について まなぶ",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "どう"
+      ]
+    },
+    "explanation": "「ろう働について まなぶ」の「働」は「どう」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0140",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "特べつな ひ",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "とく"
+      ]
+    },
+    "explanation": "「特べつな ひ」の「特」は「とく」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0141",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "どう徳の じゅぎょうを うける",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "とく"
+      ]
+    },
+    "explanation": "「どう徳の じゅぎょうを うける」の「徳」は「とく」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0142",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "奈らけんへ いく",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "な"
+      ]
+    },
+    "explanation": "「奈らけんへ いく」の「奈」は「な」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0143",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "熱を はかる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "ねつ"
+      ]
+    },
+    "explanation": "「熱を はかる」の「熱」は「ねつ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0144",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "き念しゃしんを とる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "ねん"
+      ]
+    },
+    "explanation": "「き念しゃしんを とる」の「念」は「ねん」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0145",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "しあいの しょう敗が きまる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "はい"
+      ]
+    },
+    "explanation": "「しあいの しょう敗が きまる」の「敗」は「はい」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0146",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "梅りんで はなを みる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "ばい"
+      ]
+    },
+    "explanation": "「梅りんで はなを みる」の「梅」は「ばい」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0147",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "博ぶつかんへ いく",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "はく"
+      ]
+    },
+    "explanation": "「博ぶつかんへ いく」の「博」は「はく」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0148",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "けい阪しんの ちずを みる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "はん"
+      ]
+    },
+    "explanation": "「けい阪しんの ちずを みる」の「阪」は「はん」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0149",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ご飯を たべる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "はん"
+      ]
+    },
+    "explanation": "「ご飯を たべる」の「飯」は「はん」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-onyomi.0150",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "飛こうきで たびを する",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "ひ"
+      ]
+    },
+    "explanation": "「飛こうきで たびを する」の「飛」は「ひ」と 読[よ]みます。"
+  }
+]

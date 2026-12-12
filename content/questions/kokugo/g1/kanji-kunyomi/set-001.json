@@ -1,0 +1,572 @@
+[
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0001",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "一つの りんご",
+      "template": "よみかた：{{INPUT}}つ",
+      "answers": [
+        "ひと"
+      ]
+    },
+    "explanation": "「一つの りんご」の「一」は「ひと」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0002",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "右に まがる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "みぎ"
+      ]
+    },
+    "explanation": "「右に まがる」の「右」は「みぎ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0003",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "雨が ふる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "あめ"
+      ]
+    },
+    "explanation": "「雨が ふる」の「雨」は「あめ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0004",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "円い おさら",
+      "template": "よみかた：{{INPUT}}い",
+      "answers": [
+        "まる"
+      ]
+    },
+    "explanation": "「円い おさら」の「円」は「まる」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0005",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "音を きく",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "おと"
+      ]
+    },
+    "explanation": "「音を きく」の「音」は「おと」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0006",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "つくえの 下に かくれる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "した"
+      ]
+    },
+    "explanation": "「つくえの 下に かくれる」の「下」は「した」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0007",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "火を けす",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "ひ"
+      ]
+    },
+    "explanation": "「火を けす」の「火」は「ひ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0008",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "花が さく",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "はな"
+      ]
+    },
+    "explanation": "「花が さく」の「花」は「はな」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0009",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "貝を ひろう",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "かい"
+      ]
+    },
+    "explanation": "「貝を ひろう」の「貝」は「かい」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0010",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "がっこうで 学ぶ",
+      "template": "よみかた：{{INPUT}}ぶ",
+      "answers": [
+        "まな"
+      ]
+    },
+    "explanation": "「がっこうで 学ぶ」の「学」は「まな」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0011",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "九つの ほし",
+      "template": "よみかた：{{INPUT}}つ",
+      "answers": [
+        "ここの"
+      ]
+    },
+    "explanation": "「九つの ほし」の「九」は「ここの」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0012",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "きの かげで 休む",
+      "template": "よみかた：{{INPUT}}む",
+      "answers": [
+        "やす"
+      ]
+    },
+    "explanation": "「きの かげで 休む」の「休」は「やす」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0013",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "玉を ころがす",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "たま"
+      ]
+    },
+    "explanation": "「玉を ころがす」の「玉」は「たま」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0014",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "お金を ためる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "かね"
+      ]
+    },
+    "explanation": "「お金を ためる」の「金」は「かね」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0015",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "空を みあげる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "そら"
+      ]
+    },
+    "explanation": "「空を みあげる」の「空」は「そら」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0016",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "月が ひかる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "つき"
+      ]
+    },
+    "explanation": "「月が ひかる」の「月」は「つき」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0017",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "犬と あそぶ",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "いぬ"
+      ]
+    },
+    "explanation": "「犬と あそぶ」の「犬」は「いぬ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0018",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "えを 見る",
+      "template": "よみかた：{{INPUT}}る",
+      "answers": [
+        "み"
+      ]
+    },
+    "explanation": "「えを 見る」の「見」は「み」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0019",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "五つの あめ",
+      "template": "よみかた：{{INPUT}}つ",
+      "answers": [
+        "いつ"
+      ]
+    },
+    "explanation": "「五つの あめ」の「五」は「いつ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0020",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "口を あける",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "くち"
+      ]
+    },
+    "explanation": "「口を あける」の「口」は「くち」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0021",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "左の てを あげる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "ひだり"
+      ]
+    },
+    "explanation": "「左の てを あげる」の「左」は「ひだり」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0022",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "三つの だんご",
+      "template": "よみかた：{{INPUT}}つ",
+      "answers": [
+        "みっ"
+      ]
+    },
+    "explanation": "「三つの だんご」の「三」は「みっ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0023",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "山に のぼる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "やま"
+      ]
+    },
+    "explanation": "「山に のぼる」の「山」は「やま」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0024",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "子どもが あそぶ",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "こ"
+      ]
+    },
+    "explanation": "「子どもが あそぶ」の「子」は「こ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0025",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "四つの はこ",
+      "template": "よみかた：{{INPUT}}つ",
+      "answers": [
+        "よっ"
+      ]
+    },
+    "explanation": "「四つの はこ」の「四」は「よっ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0026",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "はりに 糸を とおす",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "いと"
+      ]
+    },
+    "explanation": "「はりに 糸を とおす」の「糸」は「いと」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0027",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "字は ちいさな ちいきの なまえ",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "あざ"
+      ]
+    },
+    "explanation": "「字は ちいさな ちいきの なまえ」の「字」は「あざ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0028",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "耳を すます",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "みみ"
+      ]
+    },
+    "explanation": "「耳を すます」の「耳」は「みみ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0029",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "七つの ビーだま",
+      "template": "よみかた：{{INPUT}}つ",
+      "answers": [
+        "なな"
+      ]
+    },
+    "explanation": "「七つの ビーだま」の「七」は「なな」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g1.kanji-kunyomi.0030",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "車に のる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "くるま"
+      ]
+    },
+    "explanation": "「車に のる」の「車」は「くるま」と 読[よ]みます。"
+  }
+]

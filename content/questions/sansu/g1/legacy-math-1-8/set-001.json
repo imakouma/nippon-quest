@@ -1,0 +1,267 @@
+[
+  {
+    "id": "legacy.sansu.g1.math-1-8.13b5d9e4304f",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-8",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_8",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "アとイのうち、どちらで なんぷんかが わかるでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "ア"
+        },
+        {
+          "id": "c2",
+          "text": "イ"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/f352be15a5a70bb5.png"
+    },
+    "explanation": "ほそくて ながいはり で、なんぷんかが わかります。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-8.3c5ad93789a3",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-8",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_8",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "なんじ なんぷん でしょう。",
+      "answers": [
+        "12",
+        "20"
+      ],
+      "template": "{{INPUT}} じ {{INPUT}} ふん",
+      "promptImage": "questions/legacy/64316757ca60108f.png"
+    },
+    "explanation": "みじかい はりは 12を すぎています。ながい はりは 4。12から 5、10、15、20と 5ふんずつ かぞえるので、12じ 20ぷんです。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-8.64c4ef4d45b9",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-8",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_8",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "なんじ なんぷん でしょう。",
+      "answers": [
+        "9",
+        "15"
+      ],
+      "template": "{{INPUT}} じ {{INPUT}} ふん",
+      "promptImage": "questions/legacy/0a24201dd8eefd99.png"
+    },
+    "explanation": "みじかい はりは 9を すぎています。ながい はりは 3。12から 5、10、15と 5ふんずつ かぞえるので、9じ 15ふんです。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-8.6c2c0a80bec3",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-8",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_8",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "なんじ なんぷん でしょう。",
+      "answers": [
+        "2",
+        "30"
+      ],
+      "template": "{{INPUT}} じ {{INPUT}} ふん",
+      "promptImage": "questions/legacy/72374769b78ffba3.png"
+    },
+    "explanation": "みじかい はりは 2と 3の あいだなので、2じを すぎています。ながい はりの 6は 30ぷん。2じ 30ぷんは、2じはんです。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-8.7b4e7e51b9eb",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-8",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_8",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "とけいでは、ながいはりが １しゅう すると、なんぷん すすみますか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "12ふん"
+        },
+        {
+          "id": "c2",
+          "text": "10ぷん"
+        },
+        {
+          "id": "c3",
+          "text": "60ぷん"
+        },
+        {
+          "id": "c4",
+          "text": "100ぷん"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g1/visuals/clock-one-turn.svg",
+      "promptSpeech": "とけいでは、ながいはりが １しゅう すると、なんぷん すすみますか。。ながい はりが 12から みぎまわりに 1しゅうします。"
+    },
+    "explanation": "とけいで ながいはりが １しゅう すると 60ぷん すすむ。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-8.7bed5fa2e4a0",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-8",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_8",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "なんじ なんぷん でしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "7じ"
+        },
+        {
+          "id": "c2",
+          "text": "7じ 12ふん"
+        },
+        {
+          "id": "c3",
+          "text": "12じ"
+        },
+        {
+          "id": "c4",
+          "text": "12じ 7ふん"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/6a6f0445e8d30b69.png"
+    },
+    "explanation": "みじかい はりで「じ」、ながい はりで「ふん」を よみます。みじかい はりは 7、ながい はりは 12なので、ちょうど 7じです。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-8.7f09e0a90aba",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-8",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_8",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "なんじ なんぷん でしょう。",
+      "answers": [
+        "6",
+        "3"
+      ],
+      "template": "{{INPUT}} じ {{INPUT}} ふん",
+      "promptImage": "questions/legacy/164d4c0d1a1cc263.png"
+    },
+    "explanation": "みじかい はりは 6の すぐあとです。ながい はりは 12から ちいさい めもりを 3つ すすんでいます。1めもりは 1ぷんだから、6じ 3ぷんです。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-8.bf1c1121fe83",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-8",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_8",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "なんじ なんぷん でしょう。",
+      "answers": [
+        "4",
+        "33"
+      ],
+      "template": "{{INPUT}} じ {{INPUT}} ふん",
+      "promptImage": "questions/legacy/e9d76a6f1ad7375f.png"
+    },
+    "explanation": "みじかい はりは 4と 5の あいだなので、4じを すぎています。ながい はりは 6の 30ぷんから 3めもり さき。30 + 3 = 33で、4じ 33ぷんです。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-8.c6e63b71e522",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-8",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_8",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "アとイのうち、どちらで なんじかが わかるでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "ア"
+        },
+        {
+          "id": "c2",
+          "text": "イ"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/legacy/4f69ec5c6dcba2db.png"
+    },
+    "explanation": "ふとくて みじかいはり で、なんじかが わかります。"
+  },
+  {
+    "id": "legacy.sansu.g1.math-1-8.ef8dff9d637a",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 1,
+    "unit": "sansu.g1.legacy-math-1-8",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_1_8",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "なんじ なんぷん でしょう。",
+      "answers": [
+        "9",
+        "47"
+      ],
+      "template": "{{INPUT}} じ {{INPUT}} ふん",
+      "promptImage": "questions/legacy/c45ef72b80c7d9f0.png"
+    },
+    "explanation": "みじかい はりは 9と 10の あいだなので、9じを すぎています。ながい はりは 9の 45ふんから 2めもり さき。45 + 2 = 47で、9じ 47ふんです。"
+  }
+]

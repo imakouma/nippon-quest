@@ -1,6 +1,6 @@
 # 場面別BGM 実装結果
 
-2026-10-12、承認済み `SPEC-game-music-system.md` の全9音源を実装した。
+2026-10-12、承認済み `docs/specs/SPEC-game-music-system.md` の全9音源を実装した。
 
 ## 場面と音源
 

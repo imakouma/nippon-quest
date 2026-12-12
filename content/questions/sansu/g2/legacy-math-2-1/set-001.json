@@ -1,0 +1,416 @@
+[
+  {
+    "id": "legacy.sansu.g2.math-2-1.03e76e3d3de4",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "グラフを 見[み]て、ひょうの ウ に あてはまる すうじを こたえよう。",
+      "answers": [
+        "5"
+      ],
+      "promptImage": "questions/sansu/g2/visuals/meal-votes-table.svg",
+      "promptImageAlt": "にくじゃがは3にん、ハンバーグは4にん、やきそばは3にん、スパゲティは4にん、カレーは6にん、からあげは5にん。え1つが1にん。ひょうは上から3、4、ア、イ、6、ウ。"
+    },
+    "explanation": "ウは からあげの 人数[にんずう]です。人[ひと]の えが 5つなので、5人[にん]です。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-1.0d0288b30c74",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "クラスの みんなに、すきな きゅうしょくの おかずを かみに かいてもらい、あつめました。",
+      "answers": [
+        "6"
+      ],
+      "template": "カレーと こたえた 人は、なん人 いますか。 {{INPUT}} 人",
+      "suffix": "人",
+      "promptImage": "questions/sansu/g2/visuals/meal-vote-cards.svg",
+      "promptImageAlt": "1まいが1にんの投票カード。上から1だんずつ、左から読むと、カレー、やきそば、カレー、スパゲティ、からあげ、からあげ、ハンバーグ、やきそば、ハンバーグ、ハンバーグ、スパゲティ、からあげ、からあげ、スパゲティ、にくじゃが、カレー、ハンバーグ、カレー、にくじゃが、カレー、やきそば、からあげ、スパゲティ、カレー、にくじゃが。"
+    },
+    "explanation": "あつめたカードを しゅるいごとに ならべると、カレーのカードは 6まい あります。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-1.0efdcce0ec27",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "クラスの みんなが すきな そとあそびを、グラフに まとめました。 いちばん すくない あそびは どれ？",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "おにごっこ"
+        },
+        {
+          "id": "c2",
+          "text": "サッカー"
+        },
+        {
+          "id": "c3",
+          "text": "なわとび"
+        },
+        {
+          "id": "c4",
+          "text": "かくれんぼ"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g2/visuals/play-votes.svg",
+      "promptSpeech": "クラスの みんなが すきな そとあそびを、グラフに まとめました。 いちばん すくない あそびは どれ？ おにごっこは5にん、かくれんぼは4にん、なわとびは2にん、サッカーは3にん、ドッジボールは6にん。え1つが1にん。"
+    },
+    "explanation": "グラフの 人[ひと]の えの かずが 一[いち]ばん すくないのは、なわとびです。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-1.14017faba940",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "クラスの みんなに、すきな きゅうしょくの おかずを かみに かいてもらい、あつめました。",
+      "answers": [
+        "3"
+      ],
+      "template": "やきそばと こたえた 人は、なん人 いますか。 {{INPUT}} 人",
+      "suffix": "人",
+      "promptImage": "questions/sansu/g2/visuals/meal-vote-cards.svg",
+      "promptImageAlt": "1まいが1にんの投票カード。上から1だんずつ、左から読むと、カレー、やきそば、カレー、スパゲティ、からあげ、からあげ、ハンバーグ、やきそば、ハンバーグ、ハンバーグ、スパゲティ、からあげ、からあげ、スパゲティ、にくじゃが、カレー、ハンバーグ、カレー、にくじゃが、カレー、やきそば、からあげ、スパゲティ、カレー、にくじゃが。"
+    },
+    "explanation": "あつめたカードを しゅるいごとに ならべると、やきそばのカードは 3まい あります。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-1.2b01dbbab681",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "グラフを 見[み]て、ひょうの イ に あてはまる すうじを こたえよう。",
+      "answers": [
+        "4"
+      ],
+      "promptImage": "questions/sansu/g2/visuals/meal-votes-table.svg",
+      "promptImageAlt": "にくじゃがは3にん、ハンバーグは4にん、やきそばは3にん、スパゲティは4にん、カレーは6にん、からあげは5にん。え1つが1にん。ひょうは上から3、4、ア、イ、6、ウ。"
+    },
+    "explanation": "イは スパゲティの 人数[にんずう]です。人[ひと]の えが 4つなので、4人[にん]です。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-1.5e2eccb90428",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "クラスの みんなが すきな そとあそびを、グラフに まとめました。 いちばん おおい あそびは どれ？",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "おにごっこ"
+        },
+        {
+          "id": "c2",
+          "text": "ドッジボール"
+        },
+        {
+          "id": "c3",
+          "text": "なわとび"
+        },
+        {
+          "id": "c4",
+          "text": "かくれんぼ"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g2/visuals/play-votes.svg",
+      "promptSpeech": "クラスの みんなが すきな そとあそびを、グラフに まとめました。 いちばん おおい あそびは どれ？ おにごっこは5にん、かくれんぼは4にん、なわとびは2にん、サッカーは3にん、ドッジボールは6にん。え1つが1にん。"
+    },
+    "explanation": "グラフの 人[ひと]の えの かずが 一[いち]ばん おおいのは、ドッジボールです。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-1.796aacaeb2c3",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "グラフを 見[み]て、ひょうの ア に あてはまる すうじを こたえよう。",
+      "answers": [
+        "3"
+      ],
+      "promptImage": "questions/sansu/g2/visuals/meal-votes-table.svg",
+      "promptImageAlt": "にくじゃがは3にん、ハンバーグは4にん、やきそばは3にん、スパゲティは4にん、カレーは6にん、からあげは5にん。え1つが1にん。ひょうは上から3、4、ア、イ、6、ウ。"
+    },
+    "explanation": "アは やきそばの 人数[にんずう]です。人[ひと]の えが 3つなので、3人[にん]です。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-1.ac73faced8c7",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "クラスの みんなが すきな きゅうしょくの おかずを、グラフに まとめました。",
+      "answers": [
+        "3"
+      ],
+      "template": "にくじゃがと こたえた 人は、なん人 いますか。 {{INPUT}} 人",
+      "suffix": "人",
+      "promptImage": "questions/sansu/g2/visuals/meal-votes.svg",
+      "promptImageAlt": "にくじゃがは3にん、ハンバーグは4にん、やきそばは3にん、スパゲティは4にん、カレーは6にん、からあげは5にん。え1つが1にん。"
+    },
+    "explanation": "グラフの にくじゃが の ところに ある 人[ひと]の えの かずを かぞえよう。え 1つが 1人[ひとり]なので、3つの えは 3人[にん]です。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-1.b38b4d2428a9",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "クラスの みんなが すきな そとあそびを、グラフに まとめました。 グラフから わかることを えらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "おにごっこが サッカーより 2人[ふたり] おおい。"
+        },
+        {
+          "id": "c2",
+          "text": "サッカーが おにごっこより 2人[ふたり] おおい。"
+        },
+        {
+          "id": "c3",
+          "text": "おにごっこが サッカーより 5人[にん] おおい。"
+        },
+        {
+          "id": "c4",
+          "text": "サッカーが おにごっこより 3人[にん] おおい。"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g2/visuals/play-votes.svg",
+      "promptSpeech": "クラスの みんなが すきな そとあそびを、グラフに まとめました。 グラフから わかることを えらぼう。 おにごっこは5にん、かくれんぼは4にん、なわとびは2にん、サッカーは3にん、ドッジボールは6にん。え1つが1にん。"
+    },
+    "explanation": "おにごっこは 5人[にん]、サッカーは 3人[にん]です。5−3＝2なので、おにごっこが 2人[ふたり] 多[おお]いと わかります。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-1.c180e1dfdd4a",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "クラスの みんなが すきな きゅうしょくの おかずを、グラフに まとめました。",
+      "answers": [
+        "4"
+      ],
+      "template": "ハンバーグと こたえた 人は、なん人 いますか。 {{INPUT}} 人",
+      "suffix": "人",
+      "promptImage": "questions/sansu/g2/visuals/meal-votes.svg",
+      "promptImageAlt": "にくじゃがは3にん、ハンバーグは4にん、やきそばは3にん、スパゲティは4にん、カレーは6にん、からあげは5にん。え1つが1にん。"
+    },
+    "explanation": "グラフの ハンバーグ の ところに ある 人[ひと]の えの かずを かぞえよう。え 1つが 1人[ひとり]なので、4つの えは 4人[にん]です。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-1.d3a784d0f3f1",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "クラスの みんなが すきな きゅうしょくの おかずを、グラフに まとめました。",
+      "answers": [
+        "6"
+      ],
+      "template": "カレーと こたえた 人は、なん人 いますか。 {{INPUT}} 人",
+      "suffix": "人",
+      "promptImage": "questions/sansu/g2/visuals/meal-votes.svg",
+      "promptImageAlt": "にくじゃがは3にん、ハンバーグは4にん、やきそばは3にん、スパゲティは4にん、カレーは6にん、からあげは5にん。え1つが1にん。"
+    },
+    "explanation": "グラフの カレー の ところに ある 人[ひと]の えの かずを かぞえよう。え 1つが 1人[ひとり]なので、6つの えは 6人[にん]です。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-1.e0d7170d99d8",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "クラスの みんなに、すきな きゅうしょくの おかずを かみに かいてもらい、あつめました。",
+      "answers": [
+        "4"
+      ],
+      "template": "スパゲティと こたえた 人は、なん人 いますか。 {{INPUT}} 人",
+      "suffix": "人",
+      "promptImage": "questions/sansu/g2/visuals/meal-vote-cards.svg",
+      "promptImageAlt": "1まいが1にんの投票カード。上から1だんずつ、左から読むと、カレー、やきそば、カレー、スパゲティ、からあげ、からあげ、ハンバーグ、やきそば、ハンバーグ、ハンバーグ、スパゲティ、からあげ、からあげ、スパゲティ、にくじゃが、カレー、ハンバーグ、カレー、にくじゃが、カレー、やきそば、からあげ、スパゲティ、カレー、にくじゃが。"
+    },
+    "explanation": "あつめたカードを しゅるいごとに ならべると、スパゲティのカードは 4まい あります。"
+  },
+  {
+    "id": "sansu.g2.curriculum.zero-data",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-1",
+    "tags": [
+      "source:original",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "なわとびを えらんだ 人[ひと]は 何人[なんにん]ですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "0人[にん]"
+        },
+        {
+          "id": "c2",
+          "text": "2人[にん]"
+        },
+        {
+          "id": "c3",
+          "text": "4人[にん]"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g2/curriculum/zero-data.svg",
+      "promptSpeech": "●1つが1人[ひとり]です。おにごっこは●4つ、なわとびは●なし、すなあそびは●2つです。"
+    },
+    "explanation": "なわとびの ところには ●が 1つも ありません。1人[ひとり]も いないことを、表[ひょう]には 0と 書[か]きます。"
+  },
+  {
+    "id": "sansu.g2.curriculum.data-total",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-1",
+    "tags": [
+      "source:original",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "この グラフは 1人[ひとり]が 1つずつ えらんだものです。全部[ぜんぶ]で 何人[なんにん]ですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "6人[にん]"
+        },
+        {
+          "id": "c2",
+          "text": "4人[にん]"
+        },
+        {
+          "id": "c3",
+          "text": "3人[にん]"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g2/curriculum/zero-data.svg",
+      "promptSpeech": "●1つが1人[ひとり]です。おにごっこは4人[にん]、なわとびは0人[にん]、すなあそびは2人[にん]です。"
+    },
+    "explanation": "おにごっこの 4人[にん]と、なわとびの 0人[にん]と、すなあそびの 2人[にん]を 合[あ]わせます。4＋0＋2＝6人[にん]です。"
+  },
+  {
+    "id": "sansu.g2.balance.data-claim",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-1",
+    "tags": [
+      "source:original",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "グラフから わかることを、正[ただ]しく 説明[せつめい]したものは どれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "おにごっこと サッカーは 合[あ]わせて8人[にん]で、ドッジボールより2人[ふたり] 多[おお]い。"
+        },
+        {
+          "id": "c2",
+          "text": "おにごっこと サッカーは 合[あ]わせて8人[にん]で、ドッジボールより2人[ふたり] 少[すく]ない。"
+        },
+        {
+          "id": "c3",
+          "text": "おにごっこと サッカーは 合[あ]わせて6人[にん]で、ドッジボールと 同[おな]じ。"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g2/visuals/play-votes.svg",
+      "promptSpeech": "おにごっこ5人[にん]、かくれんぼ4人[にん]、なわとび2人[ふたり]、サッカー3人[にん]、ドッジボール6人[にん]の グラフです。"
+    },
+    "explanation": "おにごっこ5人[にん]と サッカー3人[にん]で、5＋3＝8人[にん]です。ドッジボールは6人[にん]なので、8−6＝2人[ふたり] 多[おお]いと わかります。合計[ごうけい]と ちがいの 両方[りょうほう]を 確[たし]かめます。"
+  }
+]

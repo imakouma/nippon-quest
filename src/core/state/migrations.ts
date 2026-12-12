@@ -1,59 +1,22 @@
+import { migrateMathSkillStages } from './migrateMathSkillStages';
+import { roadmapSubjects, syncSubjectRoadmap } from '../progression/subjectRoadmap';
 /**
  * セーブデータのマイグレーション。
  * 仕様変更でスキーマを変えるときは、必ずここに v(n) → v(n+1) を足す。子どものセーブを壊さない。
  */
-import { SCHEMA_VERSION, gameStateSchema, type GameState } from './schema';
-import { STARTER_EQUIPMENT_ID, STARTER_SKILL_IDS } from './starter';
+import {
+  SCHEMA_VERSION,
+  bagPlacementSchema,
+  fieldFacingSchema,
+  gameStateSchema,
+  type GameState,
+} from './schema';
+import { KATAKANA_SHIBARI_ID, STARTER_EQUIPMENT_ID, STARTER_SKILL_IDS } from './starter';
 import { addProgressValue } from '../../shared/safeInteger';
 import { provisionalLevelCap } from '../progression/levelCap';
 import { ensureRoadmapMasterySnapshot } from './roadmapSnapshot';
 
 type Migration = (s: Record<string, unknown>) => Record<string, unknown>;
-
-function addLevelCapsRewardsAndStarterSkills(
-  s: Record<string, unknown>,
-  schemaVersion: number,
-): Record<string, unknown> {
-  const player = (s.player ?? {}) as Record<string, unknown>;
-  const party = (s.party ?? {}) as Record<string, unknown>;
-  const learning = (s.learning ?? {}) as Record<string, unknown>;
-  const skills = Array.isArray(player.skills) ? [...player.skills] : [];
-  for (const skillId of STARTER_SKILL_IDS) {
-    if (!skills.includes(skillId)) skills.push(skillId);
-  }
-  const owned = Array.isArray(party.owned)
-    ? party.owned.map((value) => {
-        const monster = value as Record<string, unknown>;
-        return {
-          ...monster,
-          levelCap:
-            typeof monster.levelCap === 'number'
-              ? monster.levelCap
-              : provisionalLevelCap(Number(monster.level) || 1, 100),
-        };
-      })
-    : [];
-  return {
-    ...s,
-    schemaVersion,
-    player: {
-      ...player,
-      skills,
-      levelCap:
-        typeof player.levelCap === 'number'
-          ? player.levelCap
-          : provisionalLevelCap(Number(player.level) || 1, 200),
-    },
-    party: { ...party, owned },
-    learning: {
-      ...learning,
-      masteredRewardUnits: Array.isArray(learning.masteredRewardUnits) ? learning.masteredRewardUnits : [],
-      correctedRewardQuestionIds: Array.isArray(learning.correctedRewardQuestionIds)
-        ? learning.correctedRewardQuestionIds
-        : [],
-    },
-  };
-}
 
 // v7 までは解放条件を抽選へ反映しておらず、イタコドリは最初から出現していた。
 // アップデートで既存プレイヤーの出現候補を減らさないため、旧セーブでは解放済みとして引き継ぐ。
@@ -62,6 +25,7 @@ const NEBUTA_APPRENTICE_TITLE = 'ねぶた見習[みなら]い';
 
 /** index = 移行元バージョン。migrations[1] は v1 → v2 */
 const migrations: Record<number, Migration> = {
+  0: (s) => ({ ...s, schemaVersion: 1 }),
   1: (s) => {
     const party = (s.party ?? {}) as Record<string, unknown>;
     const team = Array.isArray(party.team) ? (party.team as string[]) : [];
@@ -108,7 +72,6 @@ const migrations: Record<number, Migration> = {
     const party = (s.party ?? {}) as Record<string, unknown>;
     const player = (s.player ?? {}) as Record<string, unknown>;
     const placements = { ...((party.bagPlacements ?? {}) as Record<string, unknown>) };
-    placements.hero = { x: 1, y: 1, rotated: false };
     const cleared = Array.isArray(progress.islandsCleared) && progress.islandsCleared.includes('tohoku');
     const equipment = { ...((player.equipment ?? {}) as Record<string, string>) };
     const inventory = { ...((s.inventory ?? {}) as Record<string, number>) };
@@ -119,6 +82,12 @@ const migrations: Record<number, Migration> = {
       }
       for (const slot of Object.keys(equipment)) delete equipment[slot];
     }
+    const centerOccupied = Object.entries(placements).some(([key, value]) => {
+      if (key === 'hero') return false;
+      const position = bagPlacementSchema.safeParse(value);
+      return position.success && position.data.x === 1 && position.data.y === 1;
+    });
+    if (!centerOccupied) placements.hero = { x: 1, y: 1, rotated: false };
     return {
       ...s,
       schemaVersion: 4,
@@ -196,9 +165,92 @@ const migrations: Record<number, Migration> = {
       },
     };
   },
-  10: (s) => addLevelCapsRewardsAndStarterSkills(s, 11),
-  11: (s) => addLevelCapsRewardsAndStarterSkills(s, 12),
-  12: (s) => addLevelCapsRewardsAndStarterSkills(s, 13),
+  10: (s) => {
+    const player = (s.player ?? {}) as Record<string, unknown>;
+    const party = (s.party ?? {}) as Record<string, unknown>;
+    const learning = (s.learning ?? {}) as Record<string, unknown>;
+    const owned = Array.isArray(party.owned)
+      ? party.owned.map((value) => {
+          const monster = value as Record<string, unknown>;
+          return {
+            ...monster,
+            levelCap: provisionalLevelCap(Number(monster.level) || 1, 100),
+          };
+        })
+      : [];
+    return {
+      ...s,
+      schemaVersion: 11,
+      player: {
+        ...player,
+        levelCap: provisionalLevelCap(Number(player.level) || 1, 200),
+      },
+      party: { ...party, owned },
+      learning: {
+        ...learning,
+        masteredRewardUnits: [],
+        correctedRewardQuestionIds: [],
+      },
+    };
+  },
+  11: (s) => {
+    const progress = (s.progress ?? {}) as Record<string, unknown>;
+    const previous = (progress.fieldSnapshot ?? {}) as Record<string, unknown>;
+    const facing = fieldFacingSchema.safeParse(previous.facing);
+    return {
+      ...s,
+      schemaVersion: 12,
+      progress: {
+        ...progress,
+        fieldSnapshot: {
+          facing: facing.success ? facing.data : 'down',
+          objects: previous.objects ?? {},
+        },
+      },
+    };
+  },
+  12: (s) => ({
+    ...s,
+    schemaVersion: 13,
+    battle: { nextSequence: 1, finalizedThrough: 0, active: null },
+  }),
+  13: (s) => {
+    const player = (s.player ?? {}) as Record<string, unknown>;
+    const skills = Array.isArray(player.skills) ? [...player.skills] : [];
+    for (const skillId of STARTER_SKILL_IDS) {
+      if (!skills.includes(skillId)) skills.push(skillId);
+    }
+    return { ...s, schemaVersion: 14, player: { ...player, skills } };
+  },
+  14: (s) => ({
+    ...s,
+    schemaVersion: 15,
+    player: { ...((s.player ?? {}) as Record<string, unknown>), skillLoadout: null },
+  }),
+  15: (s) => {
+    const player = s.player as GameState['player'];
+    const battle = s.battle as GameState['battle'];
+    const scaleHp = (hp: number) => Math.round(hp * 2.5);
+    const active = battle?.active ? structuredClone(battle.active) : null;
+    if (active) {
+      const hero = active.battleState.ally.hero;
+      hero.hp = scaleHp(hero.hp);
+      hero.stats.hp = scaleHp(hero.stats.hp);
+    }
+    return {
+      ...s,
+      schemaVersion: 16,
+      player: {
+        ...player,
+        hp: scaleHp(player.hp),
+        baseStats: { ...player.baseStats, hp: scaleHp(player.baseStats.hp) },
+      },
+      battle: { ...battle, active },
+    };
+  },
+  16: (s) => ({ ...s, schemaVersion: 17 }),
+  17: (s) => ({ ...s, schemaVersion: 18 }),
+  18: (s) => ({ ...s, schemaVersion: 19 }),
 };
 
 export interface MigrateResult {
@@ -217,11 +269,31 @@ export function migrate(raw: unknown): MigrateResult {
     if (!m) throw new Error(`v${v} → v${v + 1} のマイグレーションがありません`);
     cur = m(cur);
   }
+  if (from < 13) {
+    const player = cur.player as GameState['player'];
+    if (player.levelCap === undefined) {
+      cur = { ...cur, player: { ...player, levelCap: provisionalLevelCap(player.level, 200) } };
+    }
+  }
   const parsed = gameStateSchema.safeParse(cur);
   if (!parsed.success)
     throw new Error(
       `セーブデータが壊れています: ${parsed.error.issues.map((i) => i.path.join('.')).join(', ')}`,
     );
+  if (from < 18) migrateMathSkillStages(parsed.data);
+  if (from < 19 && !parsed.data.player.skills.includes(KATAKANA_SHIBARI_ID)) {
+    parsed.data.player.skills.push(KATAKANA_SHIBARI_ID);
+  }
+  const learning = parsed.data.learning;
+  if (learning.reviewStamps) {
+    const stamped = new Set<string>();
+    learning.reviewStamps = learning.reviewStamps.filter(({ questionId }) => {
+      if (stamped.has(questionId)) return false;
+      stamped.add(questionId);
+      return true;
+    });
+  }
+  for (const subject of roadmapSubjects) syncSubjectRoadmap(parsed.data, subject);
   return {
     state: ensureRoadmapMasterySnapshot(parsed.data),
     migratedFrom: from === SCHEMA_VERSION ? null : from,

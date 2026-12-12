@@ -4,8 +4,9 @@
   "name": "アカジシオウ",
   "area": "saga",
   "motifId": "karatsu-kunchi",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 288,
     "mp": 42.6,

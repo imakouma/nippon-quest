@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { DialogueLine } from '../dialogue';
 import { t } from '../i18n';
 import { RubyLabel } from '../RubyLabel';
@@ -11,7 +11,9 @@ export type CutsceneKind = 'opening' | 'chapter' | 'arrival';
 
 export interface CutsceneOverlayProps {
   lines: DialogueLine[];
+  illustrations?: readonly string[];
   kind: CutsceneKind;
+  completionLabel?: string;
   heroName: string;
   fairyName: string;
   heroArt: string;
@@ -21,7 +23,9 @@ export interface CutsceneOverlayProps {
 
 export function CutsceneOverlay({
   lines,
+  illustrations,
   kind,
+  completionLabel,
   heroName,
   fairyName,
   heroArt,
@@ -30,12 +34,16 @@ export function CutsceneOverlay({
 }: CutsceneOverlayProps) {
   const [index, setIndex] = useState(0);
   const [auto, setAuto] = useState(true);
+  const [failedIllustration, setFailedIllustration] = useState<string>();
   const cutsceneRef = useRef<HTMLElement>(null);
+  const beginRef = useRef<HTMLButtonElement>(null);
   const doneRef = useRef(false);
   const line = lines[Math.min(index, lines.length - 1)];
   const lineText = line?.text ?? '';
+  const illustration = line?.illustration ?? illustrations?.[index];
   const tw = useTypewriter(line ? index : null, lineText);
   const isLast = index >= lines.length - 1;
+  const showBegin = !!completionLabel && isLast && tw.done;
   const fairyActive = line?.speaker === fairyName;
   const heroActive = line?.speaker === heroName;
 
@@ -50,25 +58,49 @@ export function CutsceneOverlay({
       return;
     }
     if (isLast) finish();
-    else setIndex((value) => value + 1);
+    else setIndex(index + 1);
   };
 
-  const live = useRef({ advance, finish });
-  live.current = { advance, finish };
+  const live = useRef({ advance, finish, index, auto });
+  live.current = { advance, finish, index, auto };
 
   useEffect(() => {
-    if (!auto || !tw.done) return;
-    const timer = window.setTimeout(() => live.current.advance(), cutsceneAutoWaitMs(lineText));
-    return () => window.clearTimeout(timer);
-  }, [auto, index, lineText, tw.done]);
+    if (!auto || !tw.done || showBegin) return;
+    let timer: number | undefined;
+    const syncAutoAdvance = () => {
+      window.clearTimeout(timer);
+      if (document.visibilityState === 'visible') {
+        timer = window.setTimeout(() => {
+          const current = live.current;
+          if (document.visibilityState === 'visible' && current.auto && current.index === index) {
+            current.advance();
+          }
+        }, cutsceneAutoWaitMs(lineText));
+      }
+    };
+    document.addEventListener('visibilitychange', syncAutoAdvance);
+    syncAutoAdvance();
+    return () => {
+      document.removeEventListener('visibilitychange', syncAutoAdvance);
+      window.clearTimeout(timer);
+    };
+  }, [auto, index, lineText, showBegin, tw.done]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      const isNativeConfirm = event.key === 'Enter' || event.key === ' ';
+      const isConfirm = isNativeConfirm || event.key.toLowerCase() === 'z';
+      if (isConfirm && event.repeat) {
+        event.preventDefault();
+        return;
+      }
       const isNativeControl =
         event.target instanceof HTMLElement && event.target.closest('button, input, select, textarea');
-      if (isNativeControl && (event.key === 'Enter' || event.key === ' ')) return;
-      if (event.key === 'Enter' || event.key === ' ' || event.key.toLowerCase() === 'z') {
-        live.current.advance();
+      if (isNativeControl && isNativeConfirm) return;
+      if (isConfirm) {
+        const button = event.target instanceof Element ? event.target.closest('button') : null;
+        if (button && cutsceneRef.current?.contains(button)) button.click();
+        else live.current.advance();
         event.preventDefault();
       }
       if (event.key === 'Escape') {
@@ -81,6 +113,11 @@ export function CutsceneOverlay({
   }, []);
 
   useModalFocus(cutsceneRef, ':scope');
+  useLayoutEffect(() => {
+    if (!showBegin) return;
+    const active = document.activeElement;
+    if (active === cutsceneRef.current || active === document.body) beginRef.current?.focus();
+  }, [showBegin]);
 
   if (!line) return null;
   const phase = Math.min(5, Math.floor((index / Math.max(1, lines.length - 1)) * 6));
@@ -96,23 +133,34 @@ export function CutsceneOverlay({
       data-cutscene-kind={kind}
       data-scene-index={index}
     >
-      <div class="nq-cutscene-sky" aria-hidden="true">
-        <i class="nq-cutscene-moon" />
-        <i class="nq-cutscene-island nq-cutscene-island-a" />
-        <i class="nq-cutscene-island nq-cutscene-island-b" />
-        <i class="nq-cutscene-island nq-cutscene-island-c" />
-        <span class="nq-cutscene-shards">✦ ◇ ✧ □ ✦ △</span>
-        <span class={`nq-cutscene-character nq-cutscene-hero ${heroActive ? 'is-speaking' : ''}`}>
-          <span class="nq-cutscene-character-light" />
-          <span class="nq-cutscene-hero-sprite" style={{ backgroundImage: `url(${heroArt})` }} />
-        </span>
-        <span class={`nq-cutscene-character nq-cutscene-fairy ${fairyActive ? 'is-speaking' : ''}`}>
-          <span class="nq-cutscene-character-light" />
-          <img src={fairyArt} alt="" draggable={false} />
-        </span>
-        <span class="nq-cutscene-ground" />
-        <span class="nq-cutscene-vignette" />
-      </div>
+      {illustration && illustration !== failedIllustration ? (
+        <img
+          key={illustration}
+          class="nq-cutscene-illustration"
+          src={illustration}
+          onError={() => setFailedIllustration(illustration)}
+          alt=""
+          draggable={false}
+        />
+      ) : (
+        <div class="nq-cutscene-sky" aria-hidden="true">
+          <i class="nq-cutscene-moon" />
+          <i class="nq-cutscene-island nq-cutscene-island-a" />
+          <i class="nq-cutscene-island nq-cutscene-island-b" />
+          <i class="nq-cutscene-island nq-cutscene-island-c" />
+          <span class="nq-cutscene-shards">✦ ◇ ✧ □ ✦ △</span>
+          <span class={`nq-cutscene-character nq-cutscene-hero ${heroActive ? 'is-speaking' : ''}`}>
+            <span class="nq-cutscene-character-light" />
+            <span class="nq-cutscene-hero-sprite" style={{ backgroundImage: `url(${heroArt})` }} />
+          </span>
+          <span class={`nq-cutscene-character nq-cutscene-fairy ${fairyActive ? 'is-speaking' : ''}`}>
+            <span class="nq-cutscene-character-light" />
+            <img src={fairyArt} alt="" draggable={false} />
+          </span>
+          <span class="nq-cutscene-ground" />
+          <span class="nq-cutscene-vignette" />
+        </div>
+      )}
 
       <div class="nq-cutscene-topbar">
         <span
@@ -130,17 +178,21 @@ export function CutsceneOverlay({
         <button type="button" aria-pressed={auto} onClick={() => setAuto((value) => !value)}>
           {t(auto ? 'cutscene.autoOn' : 'cutscene.autoOff')}
         </button>
-        <button type="button" onClick={finish}>
-          {t('cutscene.skip')}
-        </button>
+        {!showBegin && (
+          <button type="button" onClick={finish}>
+            {t('cutscene.skip')}
+          </button>
+        )}
       </div>
 
-      <button
-        type="button"
-        class="nq-cutscene-advance"
-        aria-label={t('cutscene.advance')}
-        onClick={advance}
-      />
+      {!showBegin && (
+        <button
+          type="button"
+          class="nq-cutscene-advance"
+          aria-label={t('cutscene.advance')}
+          onClick={advance}
+        />
+      )}
       <div id="nq-cutscene-dialogue" class={`nq-cutscene-dialogue ${!line.speaker ? 'is-narration' : ''}`}>
         {line.speaker && (
           <div class="nq-cutscene-name">
@@ -148,10 +200,19 @@ export function CutsceneOverlay({
           </div>
         )}
         <p aria-live={tw.done ? 'polite' : 'off'}>
-          <TypedText text={line.text} n={tw.n} />
+          <TypedText segments={tw.segments} n={tw.n} />
         </p>
-        <span class="nq-cutscene-mode">{auto ? t('cutscene.auto') : t('cutscene.manual')}</span>
-        {tw.done && <span class="nq-cutscene-next">{isLast ? t('cutscene.begin') : '▼'}</span>}
+        {showBegin ? (
+          <button ref={beginRef} class="nq-cutscene-begin" type="button" onClick={finish}>
+            {completionLabel}
+          </button>
+        ) : (
+          tw.done && (
+            <span class="nq-cutscene-next" aria-hidden="true">
+              ▼
+            </span>
+          )
+        )}
       </div>
     </section>
   );

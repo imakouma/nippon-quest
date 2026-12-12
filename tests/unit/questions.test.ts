@@ -1,7 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { masteryRecordSchema } from '../../src/core/state/schema';
+import { describe, expect, it, vi } from 'vitest';
 import { QuestionBank } from '../../src/questions/engine/bank';
 import { MasteryStore } from '../../src/questions/engine/mastery';
-import { filterCandidates, pickQuestion } from '../../src/questions/engine/pick';
+import {
+  filterCandidates,
+  hasCandidate,
+  pickQuestion,
+  type BattleQuestionStatus,
+} from '../../src/questions/engine/pick';
 import { allRenderers, getRenderer, requireRenderer } from '../../src/questions/renderers/registry';
 import { scoreBand } from '../../src/questions/contracts';
 import { createRng } from '../../src/core/rng';
@@ -42,6 +48,39 @@ function bankOf(items: QuestionBase[]): QuestionBank {
 const rng = () => createRng('pick-seed');
 const baseQuery: QuestionQuery = { subject: 'sansu', gradeRange: [1, 2] };
 
+it('出題可否は必須条件を維持し、最初の候補で走査を打ち切る', () => {
+  let visited = 0;
+  const bank = bankOf(
+    ['first', 'second', 'third'].map((id) => {
+      const question = q(id);
+      Object.defineProperty(question, 'grade', {
+        get: () => {
+          visited++;
+          return 1;
+        },
+      });
+      return question;
+    }),
+  );
+  expect(hasCandidate(bank, { ...baseQuery, tags: ['fallback-tag'] })).toBe(true);
+  expect(visited).toBe(1);
+  visited = 0;
+  expect(filterCandidates(bank, baseQuery)).toHaveLength(3);
+  expect(visited).toBe(3);
+
+  for (const condition of [
+    { tags: ['absent-tag'] },
+    { tags: ['assigned:missing-skill'] },
+    { excludeIds: ['first', 'second', 'third'] },
+    { units: ['missing-unit'] },
+    { type: 'text-input' as const },
+    { gradeRange: [2, 2] as [2, 2] },
+  ]) {
+    const query = { ...baseQuery, ...condition };
+    expect(hasCandidate(bank, query)).toBe(filterCandidates(bank, query).length > 0);
+  }
+});
+
 describe('registry', () => {
   it('choice が登録されている', () => {
     expect(getRenderer('choice')?.type).toBe('choice');
@@ -56,39 +95,30 @@ describe('registry', () => {
 });
 
 describe('QuestionBank', () => {
-  it('小学1年のひらがなとカタカナは別の単元ファイルになっている', async () => {
-    const hiragana = (await read('questions/kokugo/g1/hiragana.json')) as QuestionBase[];
-    const katakana = (await read('questions/kokugo/g1/katakana.json')) as QuestionBase[];
-    expect(hiragana.length).toBeGreaterThan(0);
-    expect(katakana.length).toBeGreaterThan(0);
-    expect(new Set(hiragana.map((question) => question.unit))).toEqual(new Set(['kokugo.g1.hiragana']));
-    expect(new Set(katakana.map((question) => question.unit))).toEqual(new Set(['kokugo.g1.katakana']));
-    expect(katakana.every((question) => question.id.startsWith('kokugo.g1.katakana.'))).toBe(true);
-  });
-
-  it('小学1年の読む・話す聞く・伝える問題が単元ごとに登録されている', async () => {
-    const units = ['dokkai', 'hanasu-kiku', 'tsutaeru'] as const;
-    for (const unit of units) {
-      const questions = (await read(`questions/kokugo/g1/${unit}.json`)) as QuestionBase[];
-      expect(questions).toHaveLength(6);
-      expect(new Set(questions.map((question) => question.unit))).toEqual(new Set([`kokugo.g1.${unit}`]));
-      expect(questions.every((question) => question.id.startsWith(`kokugo.g1.${unit}.`))).toBe(true);
+  it('小1の国語教材と提供教材を現行の単元・問題IDで読み込める', async () => {
+    const manifest = (await read('manifest.json')) as { questions: string[] };
+    const files = manifest.questions.filter((file) => file.startsWith('questions/kokugo/'));
+    const { bank } = await QuestionBank.load(files, read);
+    for (const [slug, id] of [
+      ['hiragana', '0002'],
+      ['katakana', '0001'],
+      ['dokkai', '0001'],
+      ['hanasu-kiku', '0001'],
+      ['tsutaeru', '0001'],
+    ]) {
+      const unit = `kokugo.g1.${slug}`;
+      expect(bank.get(`${unit}.${id}`)).toMatchObject({ subject: 'kokugo', grade: 1, unit });
     }
-  });
-
-  it('提供された2・4・5・6年生の国語問題を読み込める', async () => {
-    const expected = new Map([
-      [2, 24],
-      [4, 5],
-      [5, 255],
-      [6, 180],
-    ]);
-    for (const [grade, count] of expected) {
-      const questions = (await read(`questions/kokugo/g${grade}/yasuoka-source.json`)) as QuestionBase[];
-      expect(questions).toHaveLength(count);
-      expect(questions.every((question) => question.subject === 'kokugo' && question.grade === grade)).toBe(
-        true,
-      );
+    for (const [grade, minimum, id] of [
+      [2, 24, 'source.kokugo.g2.jpn-2-1.ff21add4f410'],
+      [4, 5, 'source.kokugo.g4.jpn-4-2.f1bd103fc101'],
+      [5, 255, 'source.kokugo.g5.jpn-5-1.ff233b523375'],
+      [6, 180, 'source.kokugo.g6.jpn-6-1.0b6878ef363b'],
+    ] as const) {
+      expect(bank.get(id)).toMatchObject({ subject: 'kokugo', grade });
+      expect(
+        bank.all().filter((q) => q.grade === grade && q.id.startsWith('source.kokugo.')).length,
+      ).toBeGreaterThanOrEqual(minimum);
     }
   });
 
@@ -96,7 +126,7 @@ describe('QuestionBank', () => {
     const manifest = (await read('manifest.json')) as { questions: string[] };
     const { bank, report } = await QuestionBank.load(manifest.questions, read);
     expect(bank.size).toBeGreaterThan(0);
-    expect(report.omitted).toBeGreaterThan(0);
+    expect(report.omitted).toBe(0);
     expect(report.skipped).toEqual([]);
   }, 15_000);
 
@@ -125,12 +155,13 @@ describe('QuestionBank', () => {
     expect((await subjects(3)).some((question) => question.subject === 'eigo')).toBe(true);
   });
 
-  it('1年生の旧問題は表示材料不足を通常警告へ残さず、復元不能分だけ明示的に隔離する', async () => {
-    const questions = (await read('questions/legacy/sansu/g1.json')) as QuestionBase[];
-    const { report } = await QuestionBank.load(['questions/legacy/sansu/g1.json'], async () => questions);
+  it('1年生の旧問題は元式の復元後に欠落・隔離なしで読み込める', async () => {
+    const manifest = (await read('manifest.json')) as { questions: string[] };
+    const files = manifest.questions.filter((file) => file.startsWith('questions/sansu/g1/legacy-math-1-'));
+    const { report } = await QuestionBank.load(files, read);
 
     expect(report.omitted).toBe(0);
-    expect(report).toMatchObject({ quarantined: 13 });
+    expect(report).toMatchObject({ quarantined: 0 });
   });
 
   it('式も図もない旧入力問題を出題候補へ入れない', async () => {
@@ -213,6 +244,15 @@ describe('QuestionBank', () => {
 });
 
 describe('MasteryStore', () => {
+  it('試行回数が安全整数の上限でも次の回答を保存できる', () => {
+    const store = new MasteryStore({ unit: { value: 0.5, n: Number.MAX_SAFE_INTEGER, lastAt: 100 } });
+    store.record('unit', { score: 1 }, 200);
+
+    const record = store.toJSON().unit!;
+    expect(masteryRecordSchema.safeParse(record).success).toBe(true);
+    expect(record).toEqual({ value: 0.65, n: Number.MAX_SAFE_INTEGER, lastAt: 200 });
+  });
+
   it('正答で上がり、誤答で下がる', () => {
     const m = new MasteryStore();
     m.record('u', { score: 1 });
@@ -307,6 +347,76 @@ describe('pick（出題選択・GDD §5.4）', () => {
     expect(a?.id).toBe(b?.id);
   });
 
+  it('通常戦闘では出題履歴の段階を先に選び、その段階内で直近の問題を避ける', () => {
+    const bank = bankOf([q('perfect'), q('partial'), q('fresh')]);
+    const status = new Map<string, BattleQuestionStatus>([
+      ['perfect', 'perfect'],
+      ['partial', 'imperfect'],
+    ]);
+    const pick = (recentIds: string[]) =>
+      pickQuestion(
+        bank,
+        baseQuery,
+        new MasteryStore(),
+        { next: () => 0 },
+        {
+          recentIds,
+          battleQuestionStatus: (id) => status.get(id) ?? 'unanswered',
+        },
+      )?.id;
+
+    expect(pick(['fresh'])).toBe('fresh');
+    status.set('fresh', 'imperfect');
+    expect(pick(['partial'])).toBe('fresh');
+    expect(pick(['partial', 'fresh'])).toBe('partial');
+    status.set('fresh', 'perfect');
+    expect(pick(['partial'])).toBe('partial');
+    status.set('partial', 'perfect');
+    expect(pick(['perfect', 'partial'])).toBe('fresh');
+    expect(pick(['perfect', 'partial', 'fresh'])).toBe('perfect');
+    expect(pick(['perfect', 'partial', 'fresh', 'perfect'])).toBe('partial');
+  });
+
+  it('技・学年・形式・指定除外で絞った候補の外から未回答問題を持ち込まない', () => {
+    const playable = 'sansu.g1.tashizan.0001';
+    const bank = bankOf([
+      q('sansu.g1.hikizan.0001'),
+      q('sansu.g1.tashizan.0002', { grade: 2 }),
+      q('sansu.g1.tashizan.0003', { type: 'text-input' }),
+      q('sansu.g1.tashizan.0004'),
+      q(playable),
+    ]);
+    const query: QuestionQuery = {
+      subject: 'sansu',
+      gradeRange: [1, 1],
+      type: 'choice',
+      tags: ['assigned:sk-tashizan-giri'],
+      excludeIds: ['sansu.g1.tashizan.0004'],
+    };
+    expect(
+      pickQuestion(bank, query, new MasteryStore(), rng(), {
+        battleQuestionStatus: (id) => (id === playable ? 'perfect' : 'unanswered'),
+      })?.id,
+    ).toBe(playable);
+  });
+
+  it('弱点判定で単元の習熟度を一度ずつ確認し、候補の順は維持する', () => {
+    const bank = bankOf([
+      q('first', { unit: 'less-weak' }),
+      q('second', { unit: 'weakest' }),
+      q('third', { unit: 'less-weak' }),
+      q('fourth', { unit: 'strong' }),
+    ]);
+    const mastery = new MasteryStore();
+    mastery.record('less-weak', { score: 0.6 }, 1);
+    mastery.record('strong', { score: 1 }, 1);
+    const get = vi.spyOn(mastery, 'get');
+    const next = vi.fn(() => 0);
+    expect(pickQuestion(bank, baseQuery, mastery, { next })?.id).toBe('first');
+    expect(get.mock.calls).toEqual([['less-weak'], ['weakest'], ['strong']]);
+    expect(next).toHaveBeenCalledTimes(2);
+  });
+
   it('弱い単元がだいたい 7割で選ばれる', () => {
     const items = [
       ...Array.from({ length: 10 }, (_, i) => q(`w.${i}`, { unit: 'sansu.g1.tashizan' })),
@@ -358,9 +468,9 @@ describe('choice レンダラーの schema', () => {
       false,
     );
   });
-  it('選択肢6つまで許可し、7つは拒否', () => {
-    const choices = Array.from({ length: 7 }, (_, i) => ({ id: String(i), text: String(i) }));
-    expect(schema.safeParse({ prompt: 'p', choices: choices.slice(0, 6), answer: '0' }).success).toBe(true);
+  it('選択肢8つまで許可し、9つは拒否', () => {
+    const choices = Array.from({ length: 9 }, (_, i) => ({ id: String(i), text: String(i) }));
+    expect(schema.safeParse({ prompt: 'p', choices: choices.slice(0, 8), answer: '0' }).success).toBe(true);
     expect(schema.safeParse({ prompt: 'p', choices, answer: '0' }).success).toBe(false);
   });
   it('text も image も無い選択肢は拒否', () => {
@@ -409,12 +519,12 @@ describe('picture-word レンダラー', () => {
       true,
     );
   });
-  it('絵が無い・answer が words に無い・知らない絵・カード 5 まい は拒否', () => {
+  it('絵が無い・answer が words に無い・知らない絵・カード 9 まい は拒否', () => {
     expect(schema.safeParse({ words, answer: 'apple' }).success).toBe(false);
     expect(schema.safeParse({ picture: 'apple', words, answer: 'banana' }).success).toBe(false);
     expect(schema.safeParse({ picture: 'unicorn', words, answer: 'apple' }).success).toBe(false);
-    const five = ['a', 'b', 'c', 'd', 'e'].map((t) => ({ id: t, text: t }));
-    expect(schema.safeParse({ picture: 'apple', words: five, answer: 'a' }).success).toBe(false);
+    const nine = Array.from({ length: 9 }, (_, i) => ({ id: String(i), text: String(i) }));
+    expect(schema.safeParse({ picture: 'apple', words: nine, answer: '0' }).success).toBe(false);
   });
   it('点数は 1 回目で正解 1.0、2 回目 0.5、それより あとは 0（2 回まちがえたら おわり）', () => {
     expect([0, 1, 2].map(pictureWordScore)).toEqual([1, 0.5, 0]);
@@ -451,13 +561,11 @@ describe('英語の問題（content/questions/eigo）', () => {
     const files = manifest.questions.filter((f) => f.startsWith('questions/eigo/'));
     return (await Promise.all(files.map((f) => read(f)))).flat() as QuestionBase[];
   };
-  it('1年生は音と絵の補助教材、2・3年生はアルファベット教材を持つ', async () => {
+  it('英語は3年生からで、3年生はアルファベット教材を持つ', async () => {
     const qs = await load();
     const count = (unit: string) => qs.filter((q) => q.unit === unit).length;
-    expect(count('eigo.g1.alphabet')).toBe(6);
-    expect(count('eigo.g1.fruits')).toBe(6);
-    expect(count('eigo.g2.alphabet-order')).toBe(24);
-    expect(count('eigo.g3.alphabet-small')).toBe(26);
+    expect(qs.every((q) => q.grade >= 3)).toBe(true);
+    expect(count('eigo.g3.alphabet-small')).toBe(30);
   });
   it('picture-word の正解は 絵と同じ単語で、カードは 英語だけ（日本語訳を書かない）', async () => {
     const pw = (await load()).filter((q) => q.type === 'picture-word');

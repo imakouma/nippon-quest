@@ -1,0 +1,401 @@
+[
+  {
+    "id": "legacy.sansu.g4.math-4-3.0e2787ecd5a4",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 300÷3 =",
+      "answers": ["100"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。300÷3=100。100×3=300と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.154f951367f3",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 123÷3 =",
+      "answers": ["41"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。123÷3=41。41×3=123と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.16958e5a2927",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 60÷2 =",
+      "answers": ["30"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。60÷2=30。30×2=60と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.1d02a2111c1a",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 450÷5 =",
+      "answers": ["90"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。450÷5=90。90×5=450と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.218fbb485995",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 800÷2 =",
+      "answers": ["400"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。800÷2=400。400×2=800と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.22ed9b8b2312",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 356÷4 =",
+      "answers": ["89"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。356÷4=89。89×4=356と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.355bb0ac57d9",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 42÷3 =",
+      "answers": ["14"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。42÷3=14。14×3=42と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.3c058ed6735d",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 92÷7 =",
+      "answers": ["13", "1"],
+      "template": "{{INPUT}} あまり {{INPUT}}"
+    },
+    "explanation": "7が92の中[なか]にいくつ入[はい]るか考[かんが]えます。7×13=91、92−91=1。あまり1は、わる数[かず]7より小[ちい]さくなっています。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.3f0328574d02",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 91÷7 =",
+      "answers": ["13"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。91÷7=13。13×7=91と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.470d5bee3119",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 116÷2 =",
+      "answers": ["58"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。116÷2=58。58×2=116と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.5cd8dda63e1b",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 59÷5 =",
+      "answers": ["11", "4"],
+      "template": "{{INPUT}} あまり {{INPUT}}"
+    },
+    "explanation": "5が59の中[なか]にいくつ入[はい]るか考[かんが]えます。5×11=55、59−55=4。あまり4は、わる数[かず]5より小[ちい]さくなっています。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.5d340ed3301b",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 80÷2 =",
+      "answers": ["40"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。80÷2=40。40×2=80と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.a17cfaa9ac6f",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 720÷9 =",
+      "answers": ["80"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。720÷9=80。80×9=720と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.a2582d74c368",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 342÷3 =",
+      "answers": ["114"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。342÷3=114。114×3=342と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.a85614c0ad69",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 453÷5 =",
+      "answers": ["90", "3"],
+      "template": "{{INPUT}} あまり {{INPUT}}"
+    },
+    "explanation": "5が453の中[なか]にいくつ入[はい]るか考[かんが]えます。5×90=450、453−450=3。あまり3は、わる数[かず]5より小[ちい]さくなっています。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.abcfa75d1ee5",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 56÷4 =",
+      "answers": ["14"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。56÷4=14。14×4=56と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.b3236862d08e",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 1600÷8 =",
+      "answers": ["200"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。1600÷8=200。200×8=1600と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.bb863ec542ce",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 84÷3 =",
+      "answers": ["28"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。84÷3=28。28×3=84と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.be65be114189",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 674÷5 =",
+      "answers": ["134", "4"],
+      "template": "{{INPUT}} あまり {{INPUT}}"
+    },
+    "explanation": "5が674の中[なか]にいくつ入[はい]るか考[かんが]えます。5×134=670、674−670=4。あまり4は、わる数[かず]5より小[ちい]さくなっています。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.ccd61b1a7f64",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 817÷2 =",
+      "answers": ["408", "1"],
+      "template": "{{INPUT}} あまり {{INPUT}}"
+    },
+    "explanation": "2が817の中[なか]にいくつ入[はい]るか考[かんが]えます。2×408=816、817−816=1。あまり1は、わる数[かず]2より小[ちい]さくなっています。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.cfe2d1705a30",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 91÷2 =",
+      "answers": ["45", "1"],
+      "template": "{{INPUT}} あまり {{INPUT}}"
+    },
+    "explanation": "2が91の中[なか]にいくつ入[はい]るか考[かんが]えます。2×45=90、91−90=1。あまり1は、わる数[かず]2より小[ちい]さくなっています。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.d11be149add8",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 61÷3 =",
+      "answers": ["20", "1"],
+      "template": "{{INPUT}} あまり {{INPUT}}"
+    },
+    "explanation": "3が61の中[なか]にいくつ入[はい]るか考[かんが]えます。3×20=60、61−60=1。あまり1は、わる数[かず]3より小[ちい]さくなっています。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.d9450278587d",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 92÷4 =",
+      "answers": ["23"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。92÷4=23。23×4=92と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.dca8cc33a9c0",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 70÷5 =",
+      "answers": ["14"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。70÷5=14。14×5=70と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.de4de150ef29",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 38÷3 =",
+      "answers": ["12", "2"],
+      "template": "{{INPUT}} あまり {{INPUT}}"
+    },
+    "explanation": "3が38の中[なか]にいくつ入[はい]るか考[かんが]えます。3×12=36、38−36=2。あまり2は、わる数[かず]3より小[ちい]さくなっています。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.e69a5d5736a2",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 856÷4 =",
+      "answers": ["214"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。856÷4=214。214×4=856と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.ee46e724531b",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 45÷4 =",
+      "answers": ["11", "1"],
+      "template": "{{INPUT}} あまり {{INPUT}}"
+    },
+    "explanation": "4が45の中[なか]にいくつ入[はい]るか考[かんが]えます。4×11=44、45−44=1。あまり1は、わる数[かず]4より小[ちい]さくなっています。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.f2a01edc9110",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 84÷7 =",
+      "answers": ["12"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。84÷7=12。12×7=84と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.f74c29fbfe89",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 87÷3 =",
+      "answers": ["29"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。87÷3=29。29×3=87と、かけ算[ざん]でも確[たし]かめられます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-3.facbf8776153",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-3",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 120÷4 =",
+      "answers": ["30"]
+    },
+    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。120÷4=30。30×4=120と、かけ算[ざん]でも確[たし]かめられます。"
+  }
+]

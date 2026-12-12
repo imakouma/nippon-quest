@@ -1,0 +1,411 @@
+[
+  {
+    "id": "legacy.sansu.g2.math-2-10.00534c612a9e",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-10",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_10",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "63"
+      ],
+      "template": "145-82 = {{INPUT}}"
+    },
+    "explanation": "一[いち]の位[くらい]は 5−2＝3。十[じゅう]のまとまりは 14−8＝6。あわせて 63です。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-10.03e8f6dd1134",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-10",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_10",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "65"
+      ],
+      "template": "143-78 = {{INPUT}}"
+    },
+    "explanation": "143を 130と 13に 分[わ]け、10を くり下[さ]げます。一[いち]の位[くらい]は 13−8＝5。十[じゅう]のまとまりは 13−7＝6。あわせて 65です。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-10.063519bfc12e",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-10",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_10",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "4"
+      ],
+      "template": "102-98 = {{INPUT}}"
+    },
+    "explanation": "102を 90と 12に 分[わ]け、10を くり下[さ]げます。一[いち]の位[くらい]は 12−8＝4。十[じゅう]のまとまりは 9−9＝0。あわせて 4です。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-10.1a667e39ecb9",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-10",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_10",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "81"
+      ],
+      "template": "111-30 = {{INPUT}}"
+    },
+    "explanation": "一[いち]の位[くらい]は 1−0＝1。十[じゅう]のまとまりは 11−3＝8。あわせて 81です。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-10.44c95fa1cf03",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-10",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_10",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "88"
+      ],
+      "template": "125-37 = {{INPUT}}"
+    },
+    "explanation": "125を 110と 15に 分[わ]け、10を くり下[さ]げます。一[いち]の位[くらい]は 15−7＝8。十[じゅう]のまとまりは 11−3＝8。あわせて 88です。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-10.4aee7f46eb68",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-10",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_10",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "58"
+      ],
+      "template": "83-25 = {{INPUT}}"
+    },
+    "explanation": "83を 70と 13に 分[わ]け、10を くり下[さ]げます。一[いち]の位[くらい]は 13−5＝8。十[じゅう]のまとまりは 7−2＝5。あわせて 58です。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-10.518e69bf13e4",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-10",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_10",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "67"
+      ],
+      "template": "132-65 = {{INPUT}}"
+    },
+    "explanation": "132を 120と 12に 分[わ]け、10を くり下[さ]げます。一[いち]の位[くらい]は 12−5＝7。十[じゅう]のまとまりは 12−6＝6。あわせて 67です。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-10.5a52ba10f7f6",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-10",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_10",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "91"
+      ],
+      "template": "126-35 = {{INPUT}}"
+    },
+    "explanation": "一[いち]の位[くらい]は 6−5＝1。十[じゅう]のまとまりは 12−3＝9。あわせて 91です。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-10.61e0bcf8fdb0",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-10",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_10",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "69"
+      ],
+      "template": "165-96 = {{INPUT}}"
+    },
+    "explanation": "165を 150と 15に 分[わ]け、10を くり下[さ]げます。一[いち]の位[くらい]は 15−6＝9。十[じゅう]のまとまりは 15−9＝6。あわせて 69です。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-10.6db8da29fcd7",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-10",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_10",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "97"
+      ],
+      "template": "144-47 = {{INPUT}}"
+    },
+    "explanation": "144を 130と 14に 分[わ]け、10を くり下[さ]げます。一[いち]の位[くらい]は 14−7＝7。十[じゅう]のまとまりは 13−4＝9。あわせて 97です。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-10.788180450b8e",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-10",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_10",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "96"
+      ],
+      "template": "179-83 = {{INPUT}}"
+    },
+    "explanation": "一[いち]の位[くらい]は 9−3＝6。十[じゅう]のまとまりは 17−8＝9。あわせて 96です。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-10.89fb627e0d68",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-10",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_10",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "83"
+      ],
+      "template": "172-89 = {{INPUT}}"
+    },
+    "explanation": "172を 160と 12に 分[わ]け、10を くり下[さ]げます。一[いち]の位[くらい]は 12−9＝3。十[じゅう]のまとまりは 16−8＝8。あわせて 83です。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-10.9ae7b072cce2",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-10",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_10",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "57"
+      ],
+      "template": "103-46 = {{INPUT}}"
+    },
+    "explanation": "103を 90と 13に 分[わ]け、10を くり下[さ]げます。一[いち]の位[くらい]は 13−6＝7。十[じゅう]のまとまりは 9−4＝5。あわせて 57です。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-10.c2be718758e6",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-10",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_10",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "61"
+      ],
+      "template": "107-46 = {{INPUT}}"
+    },
+    "explanation": "一[いち]の位[くらい]は 7−6＝1。十[じゅう]のまとまりは 10−4＝6。あわせて 61です。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-10.c464324d6859",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-10",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_10",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "78"
+      ],
+      "template": "126-48 = {{INPUT}}"
+    },
+    "explanation": "126を 110と 16に 分[わ]け、10を くり下[さ]げます。一[いち]の位[くらい]は 16−8＝8。十[じゅう]のまとまりは 11−4＝7。あわせて 78です。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-10.d776b43e1d65",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-10",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_10",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "87"
+      ],
+      "template": "105-18 = {{INPUT}}"
+    },
+    "explanation": "105を 90と 15に 分[わ]け、10を くり下[さ]げます。一[いち]の位[くらい]は 15−8＝7。十[じゅう]のまとまりは 9−1＝8。あわせて 87です。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-10.dcf272069d80",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-10",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_10",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "48"
+      ],
+      "template": "103-55 = {{INPUT}}"
+    },
+    "explanation": "103を 90と 13に 分[わ]け、10を くり下[さ]げます。一[いち]の位[くらい]は 13−5＝8。十[じゅう]のまとまりは 9−5＝4。あわせて 48です。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-10.f36d7043804c",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-10",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_10",
+      "reviewed:structural-v1",
+      "repaired:source-template-v1"
+    ],
+    "payload": {
+      "prompt": "つぎのけいさんを、しましょう。",
+      "answers": [
+        "12"
+      ],
+      "template": "111-99 = {{INPUT}}"
+    },
+    "explanation": "111を 100と 11に 分[わ]け、10を くり下[さ]げます。一[いち]の位[くらい]は 11−9＝2。十[じゅう]のまとまりは 10−9＝1。あわせて 12です。"
+  },
+  {
+    "id": "sansu.g2.balance.larger-subtraction-paper",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-10",
+    "tags": [
+      "source:original",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "色紙[いろがみ]が125まい ありました。68まい 使[つか]いました。何[なん]まい のこっていますか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "57まい"
+        },
+        {
+          "id": "c2",
+          "text": "67まい"
+        },
+        {
+          "id": "c3",
+          "text": "193まい"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "使[つか]った68まいを ひくので、125−68です。まず60を ひいて65、つぎに8を ひいて57まいです。68＋57＝125で 確[たし]かめます。"
+  }
+]

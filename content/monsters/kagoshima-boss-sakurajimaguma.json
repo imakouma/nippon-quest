@@ -4,8 +4,9 @@
   "name": "サクラジマグマ",
   "area": "kagoshima",
   "motifId": "sakurajima",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 294,
     "mp": 40.8,

@@ -6,7 +6,6 @@ import { drawRegionContext } from './regionContext';
 
 export interface RegionMiniView extends RegionGrid {
   id: string;
-  visited: boolean[];
   here: number;
   hero: [number, number] | null;
   focus: [number, number, number, number] | null;
@@ -42,11 +41,13 @@ export function RegionMiniMap({
   region,
   label,
   displayLabel,
+  areaName,
   onOpen,
 }: {
   region: RegionMiniView;
   label: string;
   displayLabel: string;
+  areaName?: string;
   onOpen: () => void;
 }) {
   const box = useRef<HTMLButtonElement>(null);
@@ -86,7 +87,8 @@ export function RegionMiniMap({
       type="button"
       class="nq-mini"
       aria-label={displayText(label)}
-      aria-keyshortcuts="M"
+      aria-description={areaName && areaName !== displayLabel ? displayText(areaName) : undefined}
+      aria-keyshortcuts="M Z"
       title={displayText(label)}
       onClick={onOpen}
     >
@@ -114,9 +116,14 @@ export function RegionMiniMap({
         )}
       </div>
       {region.hero && <span class="nq-mini-hero" style={{ left: viewWidth / 2, top: viewHeight / 2 }} />}
-      <span class="nq-mini-open" aria-hidden="true">
+      <span class="nq-mini-prefecture" aria-hidden="true">
         {displayText(displayLabel)}
       </span>
+      {areaName && areaName !== displayLabel && (
+        <span class="nq-mini-open" aria-hidden="true">
+          {displayText(areaName)}
+        </span>
+      )}
     </button>
   );
 }

@@ -1,0 +1,420 @@
+[
+  {
+    "id": "kokugo.g4.kanji-kunyomi.0181",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "こえを 低める",
+      "template": "よみかた：{{INPUT}}める",
+      "answers": [
+        "ひく"
+      ]
+    },
+    "explanation": "「こえを 低める」の「低」は「ひく」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-kunyomi.0182",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "おとが 伝わる",
+      "template": "よみかた：{{INPUT}}わる",
+      "answers": [
+        "つた"
+      ]
+    },
+    "explanation": "「おとが 伝わる」の「伝」は「つた」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-kunyomi.0183",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "つゆが はを 伝う",
+      "template": "よみかた：{{INPUT}}う",
+      "answers": [
+        "つた"
+      ]
+    },
+    "explanation": "「つゆが はを 伝う」の「伝」は「つた」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-kunyomi.0184",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "かみひこうきを 飛ばす",
+      "template": "よみかた：{{INPUT}}ばす",
+      "answers": [
+        "と"
+      ]
+    },
+    "explanation": "「かみひこうきを 飛ばす」の「飛」は「と」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-kunyomi.0185",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ふくに どろが 付く",
+      "template": "よみかた：{{INPUT}}く",
+      "answers": [
+        "つ"
+      ]
+    },
+    "explanation": "「ふくに どろが 付く」の「付」は「つ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-kunyomi.0186",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "へんかに 富む けしき",
+      "template": "よみかた：{{INPUT}}む",
+      "answers": [
+        "と"
+      ]
+    },
+    "explanation": "「へんかに 富む けしき」の「富」は「と」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-kunyomi.0187",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "かみがたを 変える",
+      "template": "よみかた：{{INPUT}}える",
+      "answers": [
+        "か"
+      ]
+    },
+    "explanation": "「かみがたを 変える」の「変」は「か」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-kunyomi.0188",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "うみ辺を あるく",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "べ"
+      ]
+    },
+    "explanation": "「うみ辺を あるく」の「辺」は「べ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-kunyomi.0189",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "コップを みずで 満たす",
+      "template": "よみかた：{{INPUT}}たす",
+      "answers": [
+        "み"
+      ]
+    },
+    "explanation": "「コップを みずで 満たす」の「満」は「み」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-kunyomi.0190",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "チームの 要に なる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "かなめ"
+      ]
+    },
+    "explanation": "「チームの 要に なる」の「要」は「かなめ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-kunyomi.0191",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "あたたかい はくしゅを 浴びせる",
+      "template": "よみかた：{{INPUT}}びせる",
+      "answers": [
+        "あ"
+      ]
+    },
+    "explanation": "「あたたかい はくしゅを 浴びせる」の「浴」は「あ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-kunyomi.0192",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "よるに からだが 冷える",
+      "template": "よみかた：{{INPUT}}える",
+      "answers": [
+        "ひ"
+      ]
+    },
+    "explanation": "「よるに からだが 冷える」の「冷」は「ひ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-kunyomi.0193",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "のみものを 冷やす",
+      "template": "よみかた：{{INPUT}}やす",
+      "answers": [
+        "ひ"
+      ]
+    },
+    "explanation": "「のみものを 冷やす」の「冷」は「ひ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-kunyomi.0194",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "スープが 冷める",
+      "template": "よみかた：{{INPUT}}める",
+      "answers": [
+        "さ"
+      ]
+    },
+    "explanation": "「スープが 冷める」の「冷」は「さ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-kunyomi.0195",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "あつい おちゃを 冷ます",
+      "template": "よみかた：{{INPUT}}ます",
+      "answers": [
+        "さ"
+      ]
+    },
+    "explanation": "「あつい おちゃを 冷ます」の「冷」は「さ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-kunyomi.0196",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "やまが 連なる",
+      "template": "よみかた：{{INPUT}}なる",
+      "answers": [
+        "つら"
+      ]
+    },
+    "explanation": "「やまが 連なる」の「連」は「つら」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-kunyomi.0197",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "なまえを 連ねる",
+      "template": "よみかた：{{INPUT}}ねる",
+      "answers": [
+        "つら"
+      ]
+    },
+    "explanation": "「なまえを 連ねる」の「連」は「つら」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-kunyomi.0198",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "としを とって 老ける",
+      "template": "よみかた：{{INPUT}}ける",
+      "answers": [
+        "ふ"
+      ]
+    },
+    "explanation": "「としを とって 老ける」の「老」は「ふ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-kunyomi.0199",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "はなの 香を かぐ",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "か"
+      ]
+    },
+    "explanation": "「はなの 香を かぐ」の「香」は「か」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-kunyomi.0200",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "鹿のこもようの ぬの",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "か"
+      ]
+    },
+    "explanation": "「鹿のこもようの ぬの」の「鹿」は「か」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-kunyomi.0201",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "うまれたばかりの 初ごを だく",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "うい"
+      ]
+    },
+    "explanation": "「うまれたばかりの 初ごを だく」の「初」は「うい」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g4.kanji-kunyomi.0202",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "よい 折を みて たずねる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "おり"
+      ]
+    },
+    "explanation": "「よい 折を みて たずねる」の「折」は「おり」と 読[よ]みます。"
+  }
+]

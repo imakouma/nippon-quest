@@ -1,10 +1,17 @@
 import type { ContentIndex } from '../../core/content/loader';
 import type { Item } from '../../core/content/schemas';
-import { bagContext, equipmentUnlocked, evolveRoom } from '../../core/progression/bag';
+import {
+  bagContext,
+  bagUsage,
+  equipmentUnlocked,
+  evolveRoom,
+  toggleBagMonster,
+  type BagPos,
+} from '../../core/progression/bag';
 import { xpToNextLevel } from '../../core/progression/battleResult';
 import { TRIAL_CORE_ID } from '../../core/progression/eventReward';
 import { evolve, skillChanges } from '../../core/progression/evolution';
-import { EQUIP_SLOTS, isEquip } from '../../core/progression/inventory';
+import { canUse, EQUIP_SLOTS, equipSetProgress, isEquip, useItem } from '../../core/progression/inventory';
 import { LEARNING_FRAGMENT_ID } from '../../core/progression/learningRewards';
 import {
   previewLevelCapUnlock,
@@ -17,7 +24,9 @@ import { STARTER_EQUIPMENT_ID } from '../../core/state/starter';
 import { itemIconUrl } from '../../rendering/itemIcons';
 import type { BagThing } from '../../ui/field/BagOverlay';
 import { t } from '../../ui/i18n';
-import { itemStatText } from './menuEntries';
+import { itemStatRows, itemUseEffectLines } from './menuEntries';
+import { heroFromGameState } from '../../core/battle/setup';
+import { playSfx } from '../../ui/sfx';
 
 export interface LevelCapBagTarget extends LevelCapTarget {
   xp: number;
@@ -28,6 +37,7 @@ export interface LevelCapBagView {
   canUnlock: boolean;
   levelCap: number;
   maximum: number;
+  materials: { name: string; have: number; need: number }[];
 }
 
 export function levelCapBagView(
@@ -48,6 +58,10 @@ export function levelCapBagView(
     canUnlock: preview.ok,
     levelCap: target.levelCap,
     maximum,
+    materials: [
+      { name: t('field.levelCapFragment'), have: fragments, need: rules.learningFragmentsPerUnlock },
+      { name: t('field.levelCapCore'), have: cores, need: rules.trialCoresPerUnlock },
+    ],
     lines: [
       t('field.levelCapCurrent', { level: target.level, cap: target.levelCap, max: maximum }),
       target.levelCap >= maximum
@@ -75,8 +89,8 @@ function levelCapBagThing(
   return {
     growth,
     lines: [
-      ...growth.lines,
-      ...(target.level < target.levelCap
+      ...(target.kind === 'hero' ? growth.lines.slice(3) : growth.lines),
+      ...(target.level < target.levelCap && target.kind !== 'hero'
         ? [levelProgressLine(table, target.level, target.xp, target.levelCap)]
         : []),
       ...extraLines,
@@ -119,7 +133,7 @@ export function evolveBagThing(
   const uid = key.slice('mon:'.length);
   if (!evolveRoom(gs, uid, bagContext(gs, content)).ok) return null;
   const before = content.monsters.get(gs.party.owned.find((monster) => monster.uid === uid)?.monsterId ?? '');
-  const state = evolve(gs, uid, content.monsters);
+  const state = evolve(gs, uid, content.monsters, content.xp.monster);
   const owned = state?.party.owned.find((monster) => monster.uid === uid);
   const after = content.monsters.get(owned?.monsterId ?? '');
   if (!state || !owned || !after) return null;
@@ -178,48 +192,75 @@ export function levelProgressLine(
   return progress.need > 0 ? t('battle.nextLevel', { n: progress.need }) : t('battle.maxLevel');
 }
 
-function equipmentThing(it: Item, key: string, count?: number): BagThing {
+function equipmentSetLines(gs: GameState, content: ContentIndex): (item: Item) => string[] {
+  const bySetId = new Map<string, string[]>();
+  return (item) => {
+    if (!item.setId) return [];
+    const cached = bySetId.get(item.setId);
+    if (cached) return cached;
+    const set = content.sets.get(item.setId);
+    const lines: string[] = [];
+    if (set) {
+      const { have, total, complete } = equipSetProgress(set, gs.player.equipment);
+      if (complete) lines.push(t('field.equipSetDone', { name: set.name }), set.bonus.description);
+      else lines.push(t('field.equipSetProgress', { name: set.name, have, total }));
+    }
+    bySetId.set(item.setId, lines);
+    return lines;
+  };
+}
+
+function equipmentThing(it: Item, key: string, count?: number, setLines: string[] = []): BagThing {
+  const icon = itemIconUrl(it);
   return {
     key,
     kind: 'equip',
-    equipSlot: it.kind,
     name: it.name,
-    icon: itemIconUrl(it),
-    art: itemIconUrl(it),
+    icon,
+    art: icon,
     cost: 1,
     size: { w: 1, h: 1 },
     inBag: key.startsWith('eq:'),
     count,
     sub: t('field.equipSlot', { slot: t(`slots.${it.kind}`) }),
-    lines: [itemStatText(it), count === undefined ? '' : t('field.townHave', { n: count })].filter(Boolean),
+    effects: itemStatRows(it),
+    lines: setLines,
     blurb: it.blurb,
   };
 }
 
 export function equippedBagThings(gs: GameState, content: ContentIndex): BagThing[] {
+  const setLines = equipmentSetLines(gs, content);
   return EQUIP_SLOTS.flatMap((slot) => {
     const item = content.items.get(gs.player.equipment[slot] ?? '');
     return item && (equipmentUnlocked(gs) || item.id === STARTER_EQUIPMENT_ID)
-      ? [equipmentThing(item, `eq:${slot}`)]
+      ? [equipmentThing(item, `eq:${slot}`, undefined, setLines(item))]
       : [];
   });
 }
 
-export function storedBagThings(gs: GameState, content: ContentIndex): BagThing[] {
+export function storedBagThings(
+  gs: GameState,
+  content: ContentIndex,
+  max?: { hp: number; mp: number },
+): BagThing[] {
+  const setLines = equipmentSetLines(gs, content);
   const rank = (item: Item) => (EQUIP_SLOTS as readonly string[]).indexOf(item.kind);
   const rows = Object.entries(gs.inventory).flatMap(([id, count]): { item: Item; count: number }[] => {
+    if (!(count > 0)) return [];
     const item = content.items.get(id);
-    return item && count > 0 ? [{ item, count }] : [];
+    return item ? [{ item, count }] : [];
   });
   const tools = rows.flatMap(({ item, count }): BagThing[] => {
     if (isEquip(item)) return [];
+    const icon = itemIconUrl(item);
     return [
       {
         key: `item:${item.id}`,
         kind: 'item',
         name: item.name,
-        icon: itemIconUrl(item),
-        art: itemIconUrl(item),
+        icon,
+        art: icon,
         cost: 0,
         inBag: gs.party.bagItems.includes(item.id),
         count,
@@ -230,23 +271,106 @@ export function storedBagThings(gs: GameState, content: ContentIndex): BagThing[
               ? 'field.itemKindMaterial'
               : 'field.itemKindKey',
         ),
-        lines: [item.use?.heal ? t('field.bagHeal', { n: item.use.heal }) : ''].filter(Boolean),
+        effects: itemUseEffectLines(item).map((label) => ({ label })),
         blurb: item.blurb,
         action: item.kind === 'consumable' && !!item.use ? 'pack' : undefined,
+        ...(max ? { usable: canUse(gs, item, max) } : {}),
       },
     ];
   });
-  if (!equipmentUnlocked(gs)) {
-    const starter = rows.find(({ item }) => item.id === STARTER_EQUIPMENT_ID);
-    return starter
-      ? [...tools, equipmentThing(starter.item, `inv:${starter.item.id}`, starter.count)]
-      : tools;
-  }
   return [
     ...tools,
     ...rows
       .filter(({ item }) => isEquip(item))
       .sort((a, b) => rank(a.item) - rank(b.item))
-      .map(({ item, count }) => equipmentThing(item, `inv:${item.id}`, count)),
+      .map(({ item, count }) => ({
+        ...equipmentThing(item, `inv:${item.id}`, count, setLines(item)),
+        blockedReason:
+          !equipmentUnlocked(gs) && item.id !== STARTER_EQUIPMENT_ID ? t('field.equipLocked') : undefined,
+      })),
   ];
+}
+
+interface FieldStatePort {
+  gs(): GameState | undefined;
+  setGame(game: GameState): void;
+}
+
+export function usableStoredBagThings(
+  game: GameState,
+  content: ContentIndex,
+  max: { hp: number; mp: number },
+): BagThing[] {
+  return storedBagThings(game, content, max);
+}
+
+export function useBagItem(
+  scene: FieldStatePort,
+  content: ContentIndex,
+  key: string,
+  redraw: (key: string, message: string) => void,
+): void {
+  const game = scene.gs();
+  const item = content.items.get(key.slice('item:'.length));
+  if (!game || !item) return;
+  const max = heroFromGameState(game, content).stats;
+  const used = useItem(game, item, max);
+  const mpOnly = !!item.use?.mp && !item.use?.heal;
+  if (!used) {
+    playSfx('miss');
+    redraw(key, t(mpOnly ? 'field.bagFullMp' : 'field.bagFull'));
+    return;
+  }
+  scene.setGame(used.state);
+  playSfx('heal');
+  redraw(
+    key,
+    mpOnly
+      ? t('field.bagUsedMp', { item: item.name, n: used.mpRestored })
+      : t('field.bagUsed', { item: item.name, n: used.healed }),
+  );
+}
+
+export function heroStats(game: GameState, content: ContentIndex) {
+  return heroFromGameState(game, content).stats;
+}
+
+export function clampBagVitals(game: GameState, content: ContentIndex): GameState {
+  const max = heroStats(game, content);
+  const hp = Math.min(game.player.hp, max.hp);
+  const mp = Math.min(game.player.mp, max.mp);
+  if (hp === game.player.hp && mp === game.player.mp) return game;
+  return { ...game, player: { ...game.player, hp, mp } };
+}
+
+/** Keep placement outcomes and their messages together, outside the Scene coordinator. */
+export function toggleBagCompanion(
+  game: GameState,
+  key: string,
+  name: string,
+  content: ContentIndex,
+  position?: BagPos,
+) {
+  const ctx = bagContext(game, content);
+  const { state, result } = toggleBagMonster(game, key.slice('mon:'.length), ctx, Date.now(), position);
+  if (result === 'none') return null;
+  if (result === 'full' || result === 'roster-full') {
+    playSfx('miss');
+    return {
+      state,
+      message:
+        result === 'roster-full'
+          ? t('field.bagRosterFull')
+          : position
+            ? t('field.bagPlaceBlocked')
+            : t('field.bagFullMsg', { free: bagUsage(game, ctx).free }),
+    };
+  }
+  return {
+    state,
+    message: t(
+      result === 'added' ? 'field.bagAdded' : result === 'benched' ? 'field.bagBenched' : 'field.bagRemoved',
+      { name },
+    ),
+  };
 }

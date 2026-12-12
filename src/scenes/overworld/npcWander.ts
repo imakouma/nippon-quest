@@ -33,6 +33,10 @@ export const npcWanderTile = (from: number, to: number, progress: number): numbe
 
 export interface WanderingNpc {
   key: string;
+  tile: number;
+  facing: NpcWanderDir;
+  persistState: boolean;
+  wanders: boolean;
   role: string;
   name: string;
   lines: DialogueLine[];
@@ -43,6 +47,17 @@ export interface WanderingNpc {
   nextMoveAt: number;
   targetTile?: number;
   ferry?: { map: string; spawn: string; place: string; back: boolean };
+}
+
+export function npcCanWander(npc: Pick<WanderingNpc, 'role' | 'wanders'>): boolean {
+  return npc.role === 'talk' && npc.wanders;
+}
+
+export function isNpcDestinationReserved(npcs: Iterable<WanderingNpc>, tile: number): boolean {
+  for (const npc of npcs) {
+    if (npc.targetTile === tile) return true;
+  }
+  return false;
 }
 
 /** 到着マスを予約し、見た目の歩行に合わせて当たり判定も1マス動かす。 */
@@ -61,15 +76,19 @@ export function advanceWanderingNpcs<T extends WanderingNpc>(input: {
   frame: (dir: NpcWanderDir, step: 0 | 1 | 2) => number;
   tweens: Phaser.Tweens.TweenManager;
   now: () => number;
+  onSettled?(npc: T): void;
 }): void {
+  let reserved: Set<number> | undefined;
   for (const [tile, npc] of [...input.npcs]) {
-    if (npc.role !== 'talk' || npc.moving || input.time < npc.nextMoveAt) continue;
+    if (!npcCanWander(npc) || npc.moving || input.time < npc.nextMoveAt) continue;
     const at: [number, number] = [
       Math.floor(npc.sprite.x / input.tileSize),
       Math.floor(npc.sprite.y / input.tileSize),
     ];
     const candidates = npcWanderCandidates(npc.home, at);
-    const reserved = new Set([...input.npcs.values()].flatMap((other) => other.targetTile ?? []));
+    const reservations = (reserved ??= new Set(
+      [...input.npcs.values()].flatMap((other) => other.targetTile ?? []),
+    ));
     const start = input.randomInt(0, candidates.length - 1);
     const step = candidates
       .slice(start)
@@ -79,7 +98,7 @@ export function advanceWanderingNpcs<T extends WanderingNpc>(input: {
         return (
           input.inside(x, y) &&
           !input.isBlocked(x, y) &&
-          !reserved.has(tileIndex) &&
+          !reservations.has(tileIndex) &&
           !input.isTransition(tileIndex) &&
           (x !== input.player[0] || y !== input.player[1])
         );
@@ -90,7 +109,9 @@ export function advanceWanderingNpcs<T extends WanderingNpc>(input: {
     }
     const nextTile = input.indexOf(step.x, step.y);
     npc.moving = true;
+    npc.facing = step.dir;
     npc.targetTile = nextTile;
+    reservations.add(nextTile);
     let occupiedTile = tile;
     const occupy = (next: number) => {
       if (next === occupiedTile) return;
@@ -98,6 +119,7 @@ export function advanceWanderingNpcs<T extends WanderingNpc>(input: {
       input.blocked.delete(occupiedTile);
       input.npcs.set(next, npc);
       input.blocked.add(next);
+      npc.tile = next;
       occupiedTile = next;
     };
     npc.sprite.setFrame(input.frame(step.dir, 0));
@@ -117,6 +139,7 @@ export function advanceWanderingNpcs<T extends WanderingNpc>(input: {
         npc.moving = false;
         npc.targetTile = undefined;
         npc.nextMoveAt = input.now() + input.randomInt(1400, 3200);
+        input.onSettled?.(npc);
       },
     });
   }

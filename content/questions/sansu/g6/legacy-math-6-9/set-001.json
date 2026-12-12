@@ -1,0 +1,939 @@
+[
+  {
+    "id": "legacy.sansu.g6.math-6-9.02f38d637e55",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "下の①〜④のグラフから、y=3×x のグラフをえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "①"
+        },
+        {
+          "id": "c2",
+          "text": "②"
+        },
+        {
+          "id": "c3",
+          "text": "③"
+        },
+        {
+          "id": "c4",
+          "text": "④"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/legacy/e68863e6a720e68e.png"
+    },
+    "explanation": "それぞれのグラフが、どこを通っているかに注目しよう。y=3×x のグラフは、(1, 3)を通るので、②のグラフだ。"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.0dea44d82c7a",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "1m が 2kg の金属のぼうがあります。この ぼうの長さと重さについてまとめた 下の表にあてはまる数をうめよう。",
+      "answers": [
+        "2",
+        "6",
+        "8"
+      ],
+      "template": "① {{INPUT}}　② {{INPUT}}　③ {{INPUT}}",
+      "promptImage": "questions/sansu/g6/visuals/table-0dea44d82c7a.svg",
+      "promptImageAlt": "長さ（m）の1から5に対応する重さ（kg）を表に整理。下段は①、4、②、③、10。①〜③は答える空欄。"
+    },
+    "explanation": "1m の重さが 2kg なので、＜ぼうの重さ＞＝ 2 × ＜ぼうの長さ＞ で求めることができる。"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.1679f1da7f39",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "次の中から、反比例の関係にあるものをえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "1分間に 5L ずつ 水そうに水をいれたときの「水をいれた時間」と「水そうの水の量」"
+        },
+        {
+          "id": "c2",
+          "text": "500mLの ジュースを「飲んだ量」と「残りの量」"
+        },
+        {
+          "id": "c3",
+          "text": "20個[こ]のあめを同[おな]じ数[かず]ずつ余[あま]りなく分[わ]けるときの「人数[にんずう]」と「1人分[ひとりぶん]の個数[こすう]」"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g6/visuals/relation-options-1679f1da7f39.svg",
+      "promptSpeech": "次の中から、反比例の関係にあるものをえらぼう。 すべての選択肢にある状況を並べた絵。正しい関係は強調していない。"
+    },
+    "explanation": "ある数が 2倍、3倍になると、もう一方の数が \\frac{1}{2}倍、\\frac{1}{3}倍になるような数の関係が「反比例」だ。 「分けた人数」が 2倍、3倍になれば「１人がもらえるあめの数」は \\frac{1}{2}倍、\\frac{1}{3}倍になる。"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.1a613dba29a9",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "ある数が 2倍、3倍になると、もう一方の数は \\frac{1}{2}倍、\\frac{1}{3}倍になるような数の関係を 何というでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "比例"
+        },
+        {
+          "id": "c2",
+          "text": "反比例"
+        },
+        {
+          "id": "c3",
+          "text": "関数"
+        },
+        {
+          "id": "c4",
+          "text": "文字式"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g6/visuals/relation-change-1a613dba29a9.svg",
+      "promptSpeech": "ある数が 2倍、3倍になると、もう一方の数は \\frac{1}{2}倍、\\frac{1}{3}倍になるような数の関係を 何というでしょう。 上段の量が1倍、2倍、3倍に増えると、下段は1倍、2分の1倍、3分の1倍になる例。"
+    },
+    "explanation": "ある数が 2倍、3倍になると、もう一方の数は \\frac{1}{2}倍、\\frac{1}{3}倍になるような数の関係を「反比例」という。"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.2ba316fffe50",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "下の①〜④のグラフから、y=2×x のグラフをえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "①"
+        },
+        {
+          "id": "c2",
+          "text": "②"
+        },
+        {
+          "id": "c3",
+          "text": "③"
+        },
+        {
+          "id": "c4",
+          "text": "④"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/e68863e6a720e68e.png"
+    },
+    "explanation": "それぞれのグラフが、どこを通っているかに注目しよう。y=2×x のグラフは、(1, 2)を通るので、①のグラフだ。"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.337d7e0826ac",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "比例のグラフの特徴として、正しいものをえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "(0, 0) を通る"
+        },
+        {
+          "id": "c2",
+          "text": "グラフの式は、y=□÷x の形になる"
+        },
+        {
+          "id": "c3",
+          "text": "右下がりな直線になる"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g6/visuals/graph-337d7e0826ac.svg",
+      "promptSpeech": "比例のグラフの特徴として、正しいものをえらぼう。 比例の例のグラフ。原点を通る右上がりの直線を示す。"
+    },
+    "explanation": "比例のグラフは、(0, 0) を通る 右上がりの直線になる。"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.35508423c21f",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "ある数が 2倍、3倍になると、もう一方の数も 2倍、3倍になるような数の関係を 何というでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "比例"
+        },
+        {
+          "id": "c2",
+          "text": "反比例"
+        },
+        {
+          "id": "c3",
+          "text": "関数"
+        },
+        {
+          "id": "c4",
+          "text": "文字式"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g6/visuals/relation-change-35508423c21f.svg",
+      "promptSpeech": "ある数が 2倍、3倍になると、もう一方の数も 2倍、3倍になるような数の関係を 何というでしょう。 上段の量が1倍、2倍、3倍に増えると、下段も1倍、2倍、3倍になる例。"
+    },
+    "explanation": "ある数が 2倍、3倍になると、もう一方の数も 2倍、3倍になるような数の関係を「比例」という。"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.483a67832c0c",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "下の①〜④のグラフから、y=12÷x のグラフをえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "①"
+        },
+        {
+          "id": "c2",
+          "text": "②"
+        },
+        {
+          "id": "c3",
+          "text": "③"
+        },
+        {
+          "id": "c4",
+          "text": "④"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/legacy/4db486000d06007d.png"
+    },
+    "explanation": "それぞれのグラフが、どこを通っているかに注目しよう。y=12÷xのグラフは、(1, 12)を通るので、②のグラフだ。"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.5b5250351724",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "1mの重[おも]さが2kgの金属[きんぞく]のぼうがあります。長[なが]さ x m と重[おも]さ y kg の関係[かんけい]を表[あらわ]す式[しき]をえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "y=2×x"
+        },
+        {
+          "id": "c2",
+          "text": "y=1×x"
+        },
+        {
+          "id": "c3",
+          "text": "y=\\frac{1}{2}×x"
+        },
+        {
+          "id": "c4",
+          "text": "y=2"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g6/visuals/relation-metal-rod.svg",
+      "promptSpeech": "1mの重[おも]さが2kgの金属[きんぞく]のぼうがあります。長[なが]さ x m と重[おも]さ y kg の関係[かんけい]を表[あらわ]す式[しき]をえらぼう。 1mあたり2kgの金属のぼう。ぼう全体の長さをx m、重さをy kgとした模式図。"
+    },
+    "explanation": "ぼうの重さは、2kg × ＜ぼうの長さ＞ で求めることができるので、 y=2×x"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.5d4e0868232a",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1",
+      "review:curriculum-20261116"
+    ],
+    "payload": {
+      "prompt": "次の中から、比例の関係にあるものをえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "1分間に 5L ずつ 空[から]の水[すい]そうに水をいれたときの「水をいれた時間」と「水そうの水の量」"
+        },
+        {
+          "id": "c2",
+          "text": "500mLの ジュースを「飲んだ量」と「残りの量」"
+        },
+        {
+          "id": "c3",
+          "text": "20個[こ]のあめを同[おな]じ数[かず]ずつ余[あま]りなく分[わ]けるときの「人数[にんずう]」と「1人分[ひとりぶん]の個数[こすう]」"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g6/visuals/relation-options-5d4e0868232a.svg",
+      "promptSpeech": "次の中から、比例の関係にあるものをえらぼう。"
+    },
+    "explanation": "初[はじ]めの水量[すいりょう]が0Lで、毎分[まいふん]5Lずつ増[ふ]えるので、水量[すいりょう]＝5×時間[じかん]。時間[じかん]が2倍[ばい]なら水量[すいりょう]も2倍[ばい]になります。水[みず]があふれる前[まえ]を考[かんが]えます。"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.60f7b24a85f0",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "下の式は、次の２つの数の関係を表したものです。□にあてはまる数を答えましょう。",
+      "answers": [
+        "40"
+      ],
+      "template": "時速 40km の車の「走った時間（x時間）」と「道のり（ykm）」 y= {{INPUT}} × x",
+      "suffix": "× x",
+      "promptImage": "questions/sansu/g6/visuals/relation-60f7b24a85f0.svg",
+      "promptImageAlt": "車は1時間で40km進む。時間xと道のりyの対応。"
+    },
+    "explanation": "道のりは、40km × ＜走った時間＞ で求めることができるので、 y=40×x"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.69eb5eda5b64",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "下の式は、次の２つの数の関係を表したものです。□にあてはまる数を答えましょう。",
+      "answers": [
+        "20"
+      ],
+      "template": "20個[こ]のあめをx人[にん]で同[おな]じ数[かず]ずつ余[あま]りなく分[わ]ける。1人分[ひとりぶん]をy個[こ]とすると y＝{{INPUT}}÷x",
+      "suffix": "÷ x",
+      "promptImage": "questions/sansu/g6/visuals/relation-69eb5eda5b64.svg",
+      "promptImageAlt": "あめ20こをx人で等しく分け、1人分をyことする。"
+    },
+    "explanation": "1人分[ひとりぶん]の個数[こすう]は、全部[ぜんぶ]の20個[こ]を人数[にんずう]xで割[わ]ります。y＝20÷xなので、空欄[くうらん]は20です。"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.762f8811fff0",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "空[から]の水[すい]そうに、毎分[まいふん]5Lずつ水[みず]を入[い]れます。水[みず]があふれる前[まえ]の時間[じかん]と水量[すいりょう]の表[ひょう]です。①〜③にあてはまる数[かず]を答[こた]えよう。",
+      "answers": [
+        "10",
+        "20",
+        "25"
+      ],
+      "template": "① {{INPUT}}　② {{INPUT}}　③ {{INPUT}}",
+      "promptImage": "questions/sansu/g6/visuals/table-762f8811fff0.svg",
+      "promptImageAlt": "時間（分）の1から5に対応する水の量（L）を表に整理。下段は5、①、15、②、③。①〜③は答える空欄。"
+    },
+    "explanation": "1分間 で入れる水の量が 5L なので、＜水の量＞＝ 5 × ＜時間＞ で求めることができる。"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.784e2613eb27",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "時速 40km の車の走った時間と道のりについてまとめた 下の表にあてはまる数をうめよう。",
+      "answers": [
+        "40",
+        "160",
+        "200"
+      ],
+      "template": "① {{INPUT}}　② {{INPUT}}　③ {{INPUT}}",
+      "promptImage": "questions/sansu/g6/visuals/table-784e2613eb27.svg",
+      "promptImageAlt": "時間（時間）の1から5に対応する道のり（km）を表に整理。下段は①、80、120、②、③。①〜③は答える空欄。"
+    },
+    "explanation": "道[みち]のり＝速[はや]さ×時間[じかん]です。時速[じそく]40kmなので、1時間[じかん]では40×1＝40km、4時間[じかん]では40×4＝160km、5時間[じかん]では40×5＝200kmです。"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.9dfc941fa652",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "横 3cm の長方形[ちょうほうけい]の 縦の長さと面積[めんせき]についてまとめた 下の表にあてはまる数をうめよう。",
+      "answers": [
+        "3",
+        "6",
+        "9"
+      ],
+      "template": "① {{INPUT}}　② {{INPUT}}　③ {{INPUT}}",
+      "promptImage": "questions/sansu/g6/visuals/table-9dfc941fa652.svg",
+      "promptImageAlt": "縦（cm）の1から5に対応する面積（cm²）を表に整理。下段は①、②、③、12、15。①〜③は答える空欄。"
+    },
+    "explanation": "長方形[ちょうほうけい]の面積[めんせき]＝縦[たて]×横[よこ]です。横[よこ]が3cmなので、縦[たて]1、2、3cmに対[たい]し、面積[めんせき]は3、6、9cm²です。"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.a3176b883657",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "面積[めんせき]が12cm²の長方形[ちょうほうけい]です。表[ひょう]の①〜③にあてはまる横の長さを求めよう。",
+      "answers": [
+        "12",
+        "2.4",
+        "2"
+      ],
+      "template": "① {{INPUT}}　② {{INPUT}}　③ {{INPUT}}",
+      "promptImage": "questions/sansu/g6/visuals/table-a3176b883657.svg",
+      "promptImageAlt": "縦（cm）の1から6に対応する横（cm）を表に整理。下段は①、6、4、3、②、③。①〜③は答える空欄。"
+    },
+    "explanation": "面積[めんせき]が 12cm^2 なので、＜縦の長さ＞ × ＜横の長さ＞＝ 12cm^2 で求めることができる。"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.a664393671f4",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "次の中から、比例の関係にあるものをえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "横3cm の長方形[ちょうほうけい]の「縦の長さ」と「面積[めんせき]」"
+        },
+        {
+          "id": "c2",
+          "text": "20L 入る水そうに水を入れるときの「１分間にいれる水の量」と「いっぱいになるのにかかる時間」"
+        },
+        {
+          "id": "c3",
+          "text": "500円の商品を買ったときの「はらうお金」と「おつり」"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g6/visuals/relation-options-a664393671f4.svg",
+      "promptSpeech": "次の中から、比例の関係にあるものをえらぼう。 すべての選択肢にある状況を並べた絵。正しい関係は強調していない。"
+    },
+    "explanation": "ある数が 2倍、3倍になると、もう一方の数も 2倍、3倍になるような数の関係が「比例」だ。 「縦の長さ」が 2倍、3倍になれば「面積[めんせき]」も 2倍、3倍になるね。"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.a7a24237e6f2",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "横[よこ]3cmの長方形[ちょうほうけい]があります。縦[たて]の長[なが]さ x cm と面積[めんせき] y cm² の関係[かんけい]を表[あらわ]す式[しき]をえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "y=3×x"
+        },
+        {
+          "id": "c2",
+          "text": "y=1×x"
+        },
+        {
+          "id": "c3",
+          "text": "y=\\frac{1}{3}×x"
+        },
+        {
+          "id": "c4",
+          "text": "y=3"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g6/visuals/relation-rectangle-area.svg",
+      "promptSpeech": "横[よこ]3cmの長方形[ちょうほうけい]があります。縦[たて]の長[なが]さ x cm と面積[めんせき] y cm² の関係[かんけい]を表[あらわ]す式[しき]をえらぼう。 横3cm、縦x cmの長方形。中に面積y cm²と書かれた模式図。"
+    },
+    "explanation": "面積[めんせき]は、3cm × ＜縦の長さ＞ で求めることができるので、 y=3×x"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.aa7dcca63249",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "面積[めんせき]12cm²の長方形[ちょうほうけい]があります。縦[たて]の長[なが]さ x cm と横[よこ]の長[なが]さ y cm の関係[かんけい]を表[あらわ]す式[しき]をえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "y=12÷x"
+        },
+        {
+          "id": "c2",
+          "text": "y=x÷12"
+        },
+        {
+          "id": "c3",
+          "text": "y=12×x"
+        },
+        {
+          "id": "c4",
+          "text": "y=12-x"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g6/visuals/relation-rectangle-fixed-area.svg",
+      "promptSpeech": "面積[めんせき]12cm²の長方形[ちょうほうけい]があります。縦[たて]の長[なが]さ x cm と横[よこ]の長[なが]さ y cm の関係[かんけい]を表[あらわ]す式[しき]をえらぼう。 面積12cm²の長方形。縦x cm、横y cmとした模式図。"
+    },
+    "explanation": "長方形[ちょうほうけい]の面積[めんせき]は「縦[たて]×横[よこ]」です。x × y = 12 なので、横[よこ]の長[なが]さは面積[めんせき]を縦[たて]の長[なが]さで割[わ]って求[もと]めます。y = 12 ÷ x。"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.b33ab6181153",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "下の①〜④のグラフから、y=6÷x のグラフをえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "①"
+        },
+        {
+          "id": "c2",
+          "text": "②"
+        },
+        {
+          "id": "c3",
+          "text": "③"
+        },
+        {
+          "id": "c4",
+          "text": "④"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/4db486000d06007d.png"
+    },
+    "explanation": "それぞれのグラフが、どこを通っているかに注目しよう。y=6÷xのグラフは、(1, 6)を通るので、①のグラフだ。"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.c3db4361ca46",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "時速 3km で歩いたときの 歩いた時間を x 時間、進んだ道のりを y km としました。このときの x と y の関係を、グラフにしたものを、えらびましょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "①"
+        },
+        {
+          "id": "c2",
+          "text": "②"
+        },
+        {
+          "id": "c3",
+          "text": "③"
+        },
+        {
+          "id": "c4",
+          "text": "④"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/legacy/5617a8c5b35efad6.png"
+    },
+    "explanation": "＜道のり＞ ＝ ＜速さ＞ × ＜時間＞ で求めることができるので、x と y の関係を式で表すと、y=3 × x の比例の関係になる。 y=3 × x のグラフは、(1, 3)を通るので、③のグラフだ。"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.c6fd59d350a3",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "次の中から、比例の関係にあるものをえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "時速40km で走る車の「走った時間」と「道のり」"
+        },
+        {
+          "id": "c2",
+          "text": "面積[めんせき]が 20cm^2の三角形[さんかくけい]の「底辺」と「高さ」"
+        },
+        {
+          "id": "c3",
+          "text": "全員で 30人のクラスの「男子の人数」と「女子の人数」"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g6/visuals/relation-options-c6fd59d350a3.svg",
+      "promptSpeech": "次の中から、比例の関係にあるものをえらぼう。 すべての選択肢にある状況を並べた絵。正しい関係は強調していない。"
+    },
+    "explanation": "ある数が 2倍、3倍になると、もう一方の数も 2倍、3倍になるような数の関係が「比例」だ。 「走った時間」が 2倍、3倍になれば「道のり」も 2倍、3倍になるね。"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.c9c02fee9e72",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1",
+      "review:curriculum-20261116"
+    ],
+    "payload": {
+      "prompt": "下の式は、次の２つの数の関係を表したものです。□にあてはまる数を答えましょう。",
+      "answers": [
+        "5"
+      ],
+      "template": "1分間に 5L ずつ、空[から]の水[すい]そうに水を入れたときの 「水を入れた時間（x 分）」と「水そうの水の量（y L）」 y= {{INPUT}} × x",
+      "suffix": "× x",
+      "promptImage": "questions/sansu/g6/visuals/relation-c9c02fee9e72.svg",
+      "promptImageAlt": "1分に5Lずつ水を入れる。時間xと水の量yの対応。"
+    },
+    "explanation": "水そうの水の量は、5L × ＜水を入れた時間＞ で求めることができるので、 y=5×x"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.ccfaea692963",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "下の①〜④のグラフから、y=1×x のグラフをえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "①"
+        },
+        {
+          "id": "c2",
+          "text": "②"
+        },
+        {
+          "id": "c3",
+          "text": "③"
+        },
+        {
+          "id": "c4",
+          "text": "④"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/legacy/e68863e6a720e68e.png"
+    },
+    "explanation": "それぞれのグラフが、どこを通っているかに注目しよう。y=1×x のグラフは、(1, 1)を通るので、③のグラフだ。"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.cea54380c2ee",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "反比例のグラフの特徴として、正しいものをえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "(0, 0) を通る"
+        },
+        {
+          "id": "c2",
+          "text": "グラフの式は、y=□×x の形になる"
+        },
+        {
+          "id": "c3",
+          "text": "曲線になる"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g6/visuals/graph-cea54380c2ee.svg",
+      "promptSpeech": "反比例のグラフの特徴として、正しいものをえらぼう。 反比例の例のグラフ。xが1から6へ増える間の曲線を示す。"
+    },
+    "explanation": "反比例[はんぴれい]ではx×yが一定[いってい]です。例えばy＝12÷xの点[てん]は(1,12)、(2,6)、(3,4)となり、一直線[いっちょくせん]には並[なら]びません。滑[なめ]らかにつなぐと曲線[きょくせん]になります。"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.d4f604baf9f3",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "30kmの道[みち]のりを移動[いどう]します。速[はや]さが時速[じそく] x km のとき、かかる時間[じかん] y 時間[じかん]との関係[かんけい]を表[あらわ]す式[しき]をえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "y=30÷x"
+        },
+        {
+          "id": "c2",
+          "text": "y=x÷30"
+        },
+        {
+          "id": "c3",
+          "text": "y=30×x"
+        },
+        {
+          "id": "c4",
+          "text": "y=30-x"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g6/visuals/relation-fixed-distance.svg",
+      "promptSpeech": "30kmの道[みち]のりを移動[いどう]します。速[はや]さが時速[じそく] x km のとき、かかる時間[じかん] y 時間[じかん]との関係[かんけい]を表[あらわ]す式[しき]をえらぼう。 出発点から到着点まで30kmの道のり。速さを時速x km、かかる時間をy時間とした図。"
+    },
+    "explanation": "時間[じかん]は「道[みち]のり÷速[はや]さ」で求[もと]めます。30kmを時速[じそく] x kmで移動[いどう]する時間[じかん]は、y = 30 ÷ x。"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.d6897dce29e9",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "24L のジュースを何人かで等分した時、人数と1人分の量を 下の表にまとめました。空らんにあてはまる数をうめよう。",
+      "answers": [
+        "12",
+        "4.8",
+        "4"
+      ],
+      "template": "① {{INPUT}}　② {{INPUT}}　③ {{INPUT}}",
+      "promptImage": "questions/sansu/g6/visuals/table-d6897dce29e9.svg",
+      "promptImageAlt": "人数（人）の1から6に対応する1人分（L）を表に整理。下段は24、①、8、6、②、③。①〜③は答える空欄。"
+    },
+    "explanation": "ジュースの量が 24L なので、24L ÷ ＜人数＞ ＝ ＜1人分の量＞ で求めることができる。"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.e0bc64e5a688",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "次の中から、反比例の関係にあるものをえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "横3cm の長方形[ちょうほうけい]の「縦の長さ」と「面積[めんせき]」"
+        },
+        {
+          "id": "c2",
+          "text": "30km の道のりを移動するときの「速さ」と「かかる時間」"
+        },
+        {
+          "id": "c3",
+          "text": "500円の商品を買ったときの「はらうお金」と「おつり」"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g6/visuals/relation-options-e0bc64e5a688.svg",
+      "promptSpeech": "次の中から、反比例の関係にあるものをえらぼう。 すべての選択肢にある状況を並べた絵。正しい関係は強調していない。"
+    },
+    "explanation": "ある数が 2倍、3倍になると、もう一方の数が \\frac{1}{2}倍、\\frac{1}{3}倍になるような数の関係が「反比例」だ。 「速さ」が 2倍、3倍になれば「かかる時間」は \\frac{1}{2}倍、\\frac{1}{3}倍になる。"
+  },
+  {
+    "id": "legacy.sansu.g6.math-6-9.ff23e6f3babf",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 6,
+    "unit": "sansu.g6.legacy-math-6-9",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_6_9",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "次の中から、反比例の関係にあるものをえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "時速 40km で走る車の「走った時間」と「道のり」"
+        },
+        {
+          "id": "c2",
+          "text": "面積[めんせき]が 20cm^2 の平行四辺形の「底辺」と「高さ」"
+        },
+        {
+          "id": "c3",
+          "text": "全員で 30人のクラスの「男子の人数」と「女子の人数」"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g6/visuals/relation-options-ff23e6f3babf.svg",
+      "promptSpeech": "次の中から、反比例の関係にあるものをえらぼう。 すべての選択肢にある状況を並べた絵。正しい関係は強調していない。"
+    },
+    "explanation": "ある数が 2倍、3倍になると、もう一方の数が \\frac{1}{2}倍、\\frac{1}{3}倍になるような数の関係が「反比例」だ。 「底辺」が 2倍、3倍になれば「高さ」は \\frac{1}{2}倍、\\frac{1}{3}倍になる。"
+  }
+]

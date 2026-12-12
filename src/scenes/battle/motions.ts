@@ -22,8 +22,11 @@
 import type Phaser from 'phaser';
 import type { Element } from '../../core/content/schemas';
 import { addImage } from '../../rendering/sheet';
+import { toCanvas } from '../../rendering/grid';
+import { itemIconGrid } from '../../rendering/itemIcons';
+import { playMusubiResult } from './musubiAnimation';
 import { PIXEL_FONT } from '../../ui/fonts';
-import { fxArt, type FxKind } from '../../rendering/battle/fxArt';
+import { ELEMENT_PARTICLES, fxArt, type FxKind } from '../../rendering/battle/fxArt';
 import type { SkillLook } from '../../rendering/battle/skillLook';
 import { BACKDROP_SCALE, ELEMENT_FX } from '../../rendering/battle/pixelArt';
 
@@ -53,26 +56,29 @@ export type EnemyStyle = 'claw' | 'bite' | 'bash' | 'quake' | 'skill';
 /** 主人公の 「たたかう」の 斬撃（横切り・ジャンプ切りは Battle の 3 コマの 斬撃） */
 export type SwingKind = 'cross' | 'thrust' | 'spin';
 
-/** 属性ごとの 小さな かけら（当たると ちる・必殺技の ためで あつまる） */
-const BITS: Record<Element, FxKind> = {
-  hino: 'ember',
-  mizu: 'bubble',
-  mori: 'leafbit',
-  tsuchi: 'pebble',
-  kaze: 'gust',
-  hikari: 'twinkle',
-  yami: 'wisp',
-  none: 'twinkle',
-};
 /** Battle の burst（パーティクル）を そのまま 使う */
 type Burst = (x: number, y: number, tint: number, texture: string, count: number, gravityY?: number) => void;
 
 export class Motions {
+  private musubiTexture = 'bt.item.musubi-dama';
+
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly burst: Burst,
   ) {}
 
+  /** むすび玉を主人公から相手へ山なりに投げる。 */
+  async throwMusubiDama(from: Pt, to: Pt, itemId = 'common-musubi-dama'): Promise<void> {
+    const key = itemId === 'common-musubi-dama' ? 'bt.item.musubi-dama' : `bt.item.${itemId}`;
+    this.musubiTexture = key;
+    addImage(this.scene.textures, key, toCanvas(itemIconGrid({ id: itemId, kind: 'consumable' })));
+    await this.flyTex(key, from, to, 650, 60 * S, 0, S);
+    this.burst(to.x, to.y, 0xffd66c, 'bt.fx.star', 12, -80);
+  }
+
+  resolveMusubiDama(at: Pt, success: boolean, shakes: number, onWobble: () => void): Promise<void> {
+    return playMusubiResult(this.scene, at, success, shakes, this.burst, onWobble, this.musubiTexture);
+  }
   // ───────────────────────── 必殺技 ─────────────────────────
 
   /** 必殺技の 動き。stars は 技ゲージの 段（★1〜★3） */
@@ -94,9 +100,11 @@ export class Motions {
       case 'kaze':
         await this.winds(to, n);
         break;
+      case 'denki':
       case 'hikari':
         await this.pillar(to, n);
         break;
+      case 'esper':
       case 'yami':
         await this.orbs(to, n + 1);
         break;
@@ -183,7 +191,7 @@ export class Motions {
       // しんか前：ひかえめ（小さな 星と 光の わ、かけら すこし）
       this.impact(to, tint, false);
       void this.ringPop(to, tint);
-      this.scatter(BITS[el], to, 6, 16 * S);
+      this.scatter(ELEMENT_PARTICLES[el], to, 6, 16 * S);
       cam.shake(120, 0.005);
       await this.wait(220);
       return;
@@ -211,7 +219,7 @@ export class Motions {
       ease: 'Stepped',
       easeParams: [5],
     }).then(() => shock.destroy());
-    this.scatter(BITS[el], to, 10 + st * 6, (26 + st * 6) * S, 6 * S);
+    this.scatter(ELEMENT_PARTICLES[el], to, 10 + st * 6, (26 + st * 6) * S, 6 * S);
     this.burst(to.x, to.y, tint, 'bt.fx.star', 14 + st * 6, -160);
     this.burst(to.x, to.y, 0xffffff, 'bt.fx.px', 20 + st * 6);
     await this.wait(260 + st * 70);
@@ -914,7 +922,7 @@ export class Motions {
     const tint = ELEMENT_FX[el];
     this.impact(at, tint, critical);
     void this.ringPop(at, tint);
-    this.scatter(BITS[el], at, critical ? 8 : 6, (critical ? 18 : 15) * S);
+    this.scatter(ELEMENT_PARTICLES[el], at, critical ? 8 : 6, (critical ? 18 : 15) * S);
     // かいしんは ふつうより すこし だけ はでに（小さな ×）
     if (critical) void this.pop('cross', at, 0xffffff, 1, 1.5, 220);
   }
@@ -929,7 +937,7 @@ export class Motions {
       this.dust(at.x, at.y + 10 * S);
     } else if (style === 'quake') this.quake({ x: at.x, y: at.y + 14 * S }, tint);
     else void this.ringPop(at, tint);
-    this.scatter(BITS[el], at, style === 'skill' ? 8 : 5, 12 * S);
+    this.scatter(ELEMENT_PARTICLES[el], at, style === 'skill' ? 8 : 5, 12 * S);
   }
 
   /** 必殺技の ため：属性の かけらが まわりから あつまり、光の わが ちぢまって ぱっと 光る */
@@ -938,7 +946,7 @@ export class Motions {
     const n = 4 + stars * 2;
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2;
-      const im = this.img(BITS[el], at.x + Math.cos(a) * 20 * S, at.y + Math.sin(a) * 14 * S);
+      const im = this.img(ELEMENT_PARTICLES[el], at.x + Math.cos(a) * 20 * S, at.y + Math.sin(a) * 14 * S);
       void this.tween({
         targets: im,
         x: snap(at.x),

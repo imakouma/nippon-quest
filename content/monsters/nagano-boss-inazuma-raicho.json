@@ -4,7 +4,8 @@
   "name": "イナズマライチョウ",
   "area": "nagano",
   "motifId": "kamikochi",
-  "element": "kaze",
+  "element": "denki",
+  "subjectAffinity": "rika",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 211.2,
@@ -84,7 +85,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "hikari",
+      "element": "denki",
       "skills": [
         "sk-konjiki-no-kiba",
         "sk-hikari-no-ya"

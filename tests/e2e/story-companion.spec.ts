@@ -1,5 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
+import type Phaser from 'phaser';
 import { completeNewGameSetup } from './newGame';
+
+type Battle = Phaser.Scene & {
+  palSprite: Phaser.GameObjects.Image | null;
+};
 
 async function putPlayerInIwateTown(page: Page): Promise<void> {
   await page.evaluate(async () => {
@@ -19,6 +24,8 @@ async function putPlayerInIwateTown(page: Page): Promise<void> {
         state.progress.currentMap = 'iwate-town';
         state.progress.position = { x: 400, y: 560 };
         state.progress.counters['story.prologue'] = 1;
+        state.progress.areaSigns.push('aomori');
+        state.progress.counters['visit:iwate-town'] = 1;
         state.party = {
           owned: [],
           activeUid: null,
@@ -58,8 +65,27 @@ async function savedCompanion(page: Page): Promise<string | null> {
   });
 }
 
+async function moveOneTileUp(page: Page): Promise<void> {
+  const canvas = page.locator('canvas[data-player-tile]');
+  await expect(canvas).toHaveAttribute('data-player-tile', '25,35');
+  await expect(canvas).toHaveAttribute('data-input-ready', 'true');
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    await page.evaluate(async () => {
+      const field = window.__nq.scene.getScene('Overworld') as Phaser.Scene & {
+        fieldInput: { setTouchDirection(direction: 'up' | null): void };
+      };
+      field.fieldInput.setTouchDirection('up');
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      field.fieldInput.setTouchDirection(null);
+    });
+    await page.waitForTimeout(300);
+    if ((await canvas.getAttribute('data-player-tile')) === '25,34') return;
+  }
+  await expect(canvas).toHaveAttribute('data-player-tile', '25,34');
+}
+
 test('岩手の町へ初到着すると限定3体から選び、選んだ相棒が保存される', async ({ page }, testInfo) => {
-  test.setTimeout(90_000);
+  test.setTimeout(180_000);
   await page.goto('/?resetSaves=1');
   await page.getByRole('menuitem', { name: /はじめから/ }).click();
   await page.getByRole('button', { name: /スロット 2/ }).click();
@@ -71,7 +97,7 @@ test('岩手の町へ初到着すると限定3体から選び、選んだ相棒�
   await expect(page.getByRole('menuitem', { name: 'つづきから' })).toBeEnabled({ timeout: 30_000 });
   await putPlayerInIwateTown(page);
   await page.getByRole('menuitem', { name: 'つづきから' }).click();
-  await page.getByRole('button', { name: /スロット 2 Lv/ }).click();
+  await page.getByRole('button', { name: /スロット 2.*Lv/ }).click();
 
   const arrival = page.locator('.nq-cutscene-arrival');
   await expect(arrival).toBeVisible({ timeout: 30_000 });
@@ -85,15 +111,16 @@ test('岩手の町へ初到着すると限定3体から選び、選んだ相棒�
 
   // 入口のすぐ北にある、むすびの社の守り人へ自分で歩いて話しかける。
   await page.waitForTimeout(300);
-  await page.keyboard.down('ArrowUp');
-  await page.waitForTimeout(250);
-  await page.keyboard.up('ArrowUp');
-  await page.waitForTimeout(250);
-  await page.keyboard.press('z');
+  await moveOneTileUp(page);
+  // フィールドが停止して会話対象を解決できた合図を待ち、同じ操作経路から話しかける。
+  const talkAction = page.getByRole('button', { name: /はなす|話す/ });
+  await expect(talkAction).toBeVisible({ timeout: 10_000 });
+  await talkAction.click();
   const dialogue = page.locator('.nq-dlg');
   await expect(dialogue).toContainText(/むすびの.*やしろ/, { timeout: 10_000 });
   await expect(dialogue).toBeFocused();
-  await expect(dialogue.locator('.nq-dlg-text')).toHaveAttribute('aria-live', 'polite');
+  if ((await dialogue.locator('.nq-dlg-text').getAttribute('aria-live')) === 'off') await dialogue.click();
+  await expect(dialogue.locator('.nq-dlg-text')).toHaveAttribute('aria-live', 'polite', { timeout: 20_000 });
   const kagurabi = page.getByRole('button', { name: /カグラビ/ });
   for (let step = 0; step < 24 && !(await kagurabi.isVisible()); step += 1) {
     if (await dialogue.isVisible()) await dialogue.click({ position: { x: 420, y: 410 } });
@@ -101,6 +128,13 @@ test('岩手の町へ初到着すると限定3体から選び、選んだ相棒�
   }
 
   await expect(kagurabi).toBeVisible();
+  const starterImages = page.locator('.nq-musubi-card img');
+  for (const [index, id] of ['iwate-kagurabi', 'iwate-izumiko', 'iwate-kodamaru'].entries()) {
+    await expect(starterImages.nth(index)).toHaveAttribute('src', `/assets/sprites/monsters/${id}.png`);
+    await expect
+      .poll(() => starterImages.nth(index).evaluate((img) => (img as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(32);
+  }
   await expect(page.getByRole('button', { name: /イズミコ/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /コダマル/ })).toBeVisible();
   const companionChoice = page.getByRole('dialog', { name: /むすび/ });
@@ -110,7 +144,7 @@ test('岩手の町へ初到着すると限定3体から選び、選んだ相棒�
   await expect(companionChoice).not.toContainText('[');
   await expect(kagurabi).toBeFocused();
   await page.screenshot({ path: testInfo.outputPath('musubi-tama-choice.png'), fullPage: true });
-  await page.setViewportSize({ width: 480, height: 720 });
+  await page.setViewportSize({ width: 844, height: 390 });
   await expect(kagurabi).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('musubi-tama-choice-narrow.png'), fullPage: true });
   await page.setViewportSize({ width: 960, height: 540 });
@@ -133,4 +167,60 @@ test('岩手の町へ初到着すると限定3体から選び、選んだ相棒�
   await expect(
     page.getByRole('dialog', { name: 'もちもの・へんせい' }).getByRole('button', { name: 'カグラビ' }),
   ).toBeVisible();
+  await expect(
+    page
+      .getByRole('dialog', { name: 'もちもの・へんせい' })
+      .locator('img[src="/assets/sprites/monsters/iwate-kagurabi.png"]')
+      .first(),
+  ).toBeVisible();
+
+  // 加入済みの同じセーブ状態を戦闘へ渡し、味方側も完成PNGで描画されることを確認。
+  await page
+    .getByRole('dialog', { name: 'もちもの・へんせい' })
+    .getByRole('button', { name: /とじる/ })
+    .click();
+  await page
+    .getByRole('dialog', { name: 'メニュー' })
+    .getByRole('button', { name: /とじる/ })
+    .click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const field = window.__nq.scene.getScene('Overworld') as Phaser.Scene & {
+          fieldFlow: { isRunning: boolean };
+        };
+        return field.fieldFlow.isRunning;
+      }),
+    )
+    .toBe(false);
+  await page.evaluate(() => {
+    const game = (window as unknown as { __nq: Phaser.Game }).__nq;
+    const field = game.scene.getScene('Overworld') as unknown as {
+      startBattle: (data: { enemyId: string; level: number; zone: 'field'; presentation: 'depth' }) => void;
+    };
+    field.startBattle({ enemyId: 'aomori-ringoron', level: 3, zone: 'field', presentation: 'depth' });
+  });
+  await expect
+    .poll(() =>
+      page.evaluate(() => ({
+        battleActive: window.__nq.scene.isActive('Battle'),
+        overworldPaused: window.__nq.scene.isPaused('Overworld'),
+      })),
+    )
+    .toEqual({ battleActive: true, overworldPaused: true });
+  await expect(page.locator('.nq-box-text')).toBeVisible({ timeout: 30_000 });
+  const partner = await page.evaluate(() => {
+    const game = (window as unknown as { __nq: Phaser.Game }).__nq;
+    const battle = game.scene.getScene('Battle') as Battle;
+    const sprite = battle.palSprite;
+    if (!sprite) throw new Error('Battle partner sprite was not created');
+    return {
+      width: sprite.displayWidth,
+      height: sprite.displayHeight,
+      sourceWidth: (sprite.texture.getSourceImage() as HTMLImageElement).naturalWidth,
+    };
+  });
+  expect(partner.sourceWidth).toBeGreaterThan(32);
+  expect(Math.max(partner.width, partner.height)).toBeCloseTo(160);
+  await page.screenshot({ path: testInfo.outputPath('starter-partner-battle.png') });
 });

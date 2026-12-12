@@ -2,7 +2,9 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'preact/test-utils';
+import { askById, MasteryStore, QuestionBank } from '../../src/questions/engine';
 import type { QuestionBase, QuestionRenderer, RendererContext } from '../../src/questions/contracts';
+import { requireRenderer } from '../../src/questions/renderers/registry';
 import { choiceRenderer } from '../../src/questions/renderers/choice';
 import { experimentRenderer } from '../../src/questions/renderers/experiment';
 import { kanjiTraceRenderer } from '../../src/questions/renderers/kanji-trace';
@@ -102,6 +104,7 @@ const cases: { name: string; renderer: QuestionRenderer; payload: unknown }[] = 
     },
   },
 ];
+const rendererCase = (name: string) => cases.find((testCase) => testCase.name === name)!;
 
 function context(
   type: string,
@@ -129,8 +132,48 @@ function context(
 }
 
 describe('question renderer cancellation', () => {
+  it('回答を取り消しても習熟度と学習履歴を更新しない', async () => {
+    const host = document.createElement('div');
+    const controller = new AbortController();
+    const ctx = context('choice', rendererCase('choice').payload, host, controller.signal);
+    const bank = new QuestionBank();
+    bank.add(ctx.question);
+    const mastery = new MasteryStore({ [ctx.question.unit]: { value: 0.8, n: 3, lastAt: 100 } });
+    const recent: string[] = [];
+    const mistakes: string[] = [];
+    const onResult = vi.fn();
+    vi.spyOn(requireRenderer('choice'), 'mount').mockImplementation(choiceRenderer.mount);
+
+    const result = askById(
+      {
+        host,
+        bank,
+        mastery,
+        rng: { next: () => 0 },
+        assets: ctx.assets,
+        speak: ctx.speak,
+        playerGrade: 3,
+        timeLimitSecByGrade: {},
+        recentWindow: 10,
+        weakUnitRatio: 0.5,
+        recent,
+        mistakes,
+        onResult,
+      },
+      ctx.question.id,
+      controller.signal,
+    );
+    controller.abort();
+
+    await expect(result).resolves.toMatchObject({ score: 0, timedOut: true });
+    expect(mastery.toJSON()[ctx.question.unit]).toEqual({ value: 0.8, n: 3, lastAt: 100 });
+    expect(recent).toEqual([]);
+    expect(mistakes).toEqual([]);
+    expect(onResult).not.toHaveBeenCalled();
+    expect(host.childElementCount).toBe(0);
+  });
+
   beforeEach(() => {
-    // jsdom は canvas を 描けない（kanji-trace は 描けない ときも 動く つくり）
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     setDictionary({
       question: {
@@ -139,6 +182,8 @@ describe('question renderer cancellation', () => {
         answerNumber: 'こたえ {n}',
         answerSubmit: 'こたえる',
         textInputEnterHint: 'で つぎの らんへ／ぜんぶ いれたら こたえる',
+        textInputNumberPad: 'すうじボタン',
+        textInputClear: 'ぜんぶ けす',
         numberBuildClear: 'けす',
         numberBuildCurrent: 'いまの すうじ {n}',
         numberBuildAnswer: 'こたえる',
@@ -146,8 +191,16 @@ describe('question renderer cancellation', () => {
         pictureAlt: 'もんだいの え',
         experimentPredict: 'よそう',
         experimentTry: 'ためす',
+        pairMatchBack: 'ふせてある カード',
+        pairMatchRetry: 'やりなおす',
         sortMoveEarlier: '{name}を まえへ',
         sortMoveLater: '{name}を うしろへ',
+        kanjiTracePrompt: 'なぞろう',
+        kanjiTraceStrokes: '（{n}かく）',
+        kanjiTraceCanvas: '{kanji}',
+        kanjiTraceClear: 'けす',
+        kanjiTraceDone: 'できた',
+        kanjiWriting: { guide: '{count}かく' },
       },
     });
   });
@@ -192,7 +245,7 @@ describe('question renderer cancellation', () => {
     const container = document.createElement('div');
     document.body.append(container);
     const controller = new AbortController();
-    const testCase = cases[0]!;
+    const testCase = rendererCase('choice');
 
     let resultPromise!: Promise<unknown>;
     act(() => {
@@ -229,7 +282,7 @@ describe('question renderer cancellation', () => {
     const container = document.createElement('div');
     document.body.append(container);
     const controller = new AbortController();
-    const testCase = cases[3]!;
+    const testCase = rendererCase('picture-word');
 
     let resultPromise!: Promise<unknown>;
     act(() => {
@@ -261,12 +314,38 @@ describe('question renderer cancellation', () => {
     expect(container.contains(nextQuestion)).toBe(true);
   });
 
+  it('sort-order は回答後の再描画を経ても採点結果を返す', async () => {
+    vi.useFakeTimers();
+    const container = document.createElement('div');
+    document.body.append(container);
+    const controller = new AbortController();
+    const payload = {
+      prompt: 'ならべよう',
+      cards: [
+        { id: 'b', text: 'B' },
+        { id: 'a', text: 'A' },
+      ],
+      answer: ['a', 'b'],
+    };
+    let result!: ReturnType<QuestionRenderer['mount']>;
+    act(() => {
+      result = sortOrderRenderer.mount(context('sort-order', payload, container, controller.signal));
+    });
+    act(() => container.querySelectorAll<HTMLButtonElement>('.nq-sort-card button')[1]!.click());
+    act(() => container.querySelector<HTMLButtonElement>('.nq-sort-submit')!.click());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1_000);
+    });
+    expect(container.querySelector('.nq-sort-submit')).toBeNull();
+    await expect(result).resolves.toMatchObject({ score: 1, timedOut: false, detail: { order: ['a', 'b'] } });
+  });
+
   it('experiment は結果演出中でも中断を即時完了する', async () => {
     vi.useFakeTimers();
     const container = document.createElement('div');
     document.body.append(container);
     const controller = new AbortController();
-    const testCase = cases.find(({ name }) => name === 'experiment')!;
+    const testCase = rendererCase('experiment');
 
     let resultPromise!: Promise<unknown>;
     act(() => {

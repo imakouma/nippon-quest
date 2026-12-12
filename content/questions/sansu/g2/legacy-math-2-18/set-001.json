@@ -1,0 +1,509 @@
+[
+  {
+    "id": "legacy.sansu.g2.math-2-18.011a0f7b244a",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-18",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_18",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "はこの形[かたち]を つくる 赤[あか]く ぬられた ところを なんというでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "面[めん]"
+        },
+        {
+          "id": "c2",
+          "text": "へん"
+        },
+        {
+          "id": "c3",
+          "text": "ちょう点[てん]"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/e01092184ac521a3.png"
+    },
+    "explanation": "はこの平[たい]らな部分[ぶぶん]を面[めん]といいます。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-18.0b5521f885aa",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-18",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_18",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "はこの形[かたち]を つくる 赤[あか]い ぶぶんを なんというでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "面[めん]"
+        },
+        {
+          "id": "c2",
+          "text": "へん"
+        },
+        {
+          "id": "c3",
+          "text": "ちょう点[てん]"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/legacy/8fb1d13af78f16b5.png"
+    },
+    "explanation": "二[ふた]つの面[めん]が出会[であ]う、まっすぐな線[せん]の部分[ぶぶん]を辺[へん]といいます。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-18.10ca147cab6a",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-18",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_18",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "つぎの ずは、はこの形[かたち]を きって ひらいた ものです。赤[あか]いろの 面[めん]は、何[なに]という 形[かたち]に なっているでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "長方形[ちょうほうけい]"
+        },
+        {
+          "id": "c2",
+          "text": "正方形[せいほうけい]"
+        },
+        {
+          "id": "c3",
+          "text": "三角形[さんかくけい]"
+        },
+        {
+          "id": "c4",
+          "text": "直角三角形[ちょっかくさんかくけい]"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/legacy/9e2ff05e5b6071d1.png"
+    },
+    "explanation": "正方形[せいほうけい]は、角[かく]が ぜんぶ 直角[ちょっかく]で、へんの 長[なが]さが ぜんぶ おなじ 四角形[しかくけい]。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-18.11185d7c3d8f",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-18",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_18",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "①の はこの形[かたち]を きって ひらくと、アとイ、どちらの 形[かたち]に なるでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "ア"
+        },
+        {
+          "id": "c2",
+          "text": "イ"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/legacy/15e7c657c809ba53.png"
+    },
+    "explanation": "①のはこを辺[へん]にそって切[き]り開[ひら]くと、六[むっ]つの面[めん]がつながったイの形[かたち]になります。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-18.15345bd2561f",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-18",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_18",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "はこの形[かたち]を つくる 赤[あか]い ぶぶんを なんというでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "面[めん]"
+        },
+        {
+          "id": "c2",
+          "text": "へん"
+        },
+        {
+          "id": "c3",
+          "text": "ちょう点[てん]"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/legacy/8aa379c7e771015f.png"
+    },
+    "explanation": "辺[へん]が集[あつ]まる角[かど]の点[てん]を、頂点[ちょうてん]といいます。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-18.4fb31424dc0e",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-18",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_18",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "①の はこの形[かたち]には ぜんぶで いくつ 面[めん]が あるでしょう。",
+      "answers": [
+        "6"
+      ],
+      "template": "{{INPUT}} つ",
+      "suffix": "つ",
+      "promptImage": "questions/legacy/3d971ed8d56ec052.png"
+    },
+    "explanation": "上[うえ]と下[した]、前[まえ]とうしろ、左[ひだり]と右[みぎ]に 2まいずつ 面[めん]があります。2＋2＋2＝6まいです。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-18.539c693eed81",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-18",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_18",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "③の 面[めん]と、形[かたち]と 大[おお]きさが おなじ 面[めん]は どれでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "①"
+        },
+        {
+          "id": "c2",
+          "text": "④"
+        },
+        {
+          "id": "c3",
+          "text": "⑤"
+        },
+        {
+          "id": "c4",
+          "text": "⑥"
+        }
+      ],
+      "answer": "c4",
+      "shuffle": true,
+      "promptImage": "questions/legacy/4b8eb3687dafbe36.png"
+    },
+    "explanation": "はこの形[かたち]の ちょうど はんたいがわの 面[めん]が、おなじ 形[かたち]と 大[おお]きさです。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-18.70d5488d88e8",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-18",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_18",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "②の はこの形[かたち]を きって ひらくと、アとイ、どちらの 形[かたち]に なるでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "ア"
+        },
+        {
+          "id": "c2",
+          "text": "イ"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/15e7c657c809ba53.png"
+    },
+    "explanation": "②のはこを辺[へん]にそって切[き]り開[ひら]くと、六[むっ]つの面[めん]がつながったアの形[かたち]になります。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-18.7155a7b84537",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-18",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_18",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "つぎの ような はこの形[かたち]が あります。",
+      "answers": [
+        "12"
+      ],
+      "template": "7cmの へんは ぜんぶで いくつ ありますか。 {{INPUT}} 本",
+      "suffix": "本",
+      "promptImage": "questions/legacy/5081e4e93998b1b0.png"
+    },
+    "explanation": "はこの形[かたち]は すべて 7cmの へんで できています。へんの かずは ぜんぶで 12本[ほん]です。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-18.74030fce384c",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-18",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_18",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "①や ②の はこの形[かたち]には、へんは ぜんぶで いくつ ありますか。",
+      "answers": [
+        "12"
+      ],
+      "template": "{{INPUT}} つ",
+      "suffix": "つ",
+      "promptImage": "questions/legacy/3d971ed8d56ec052.png"
+    },
+    "explanation": "上[うえ]の 面[めん]の まわりに 4本[ほん]、下[した]に 4本[ほん]、上[うえ]と下[した]を つなぐ 4本[ほん]。4＋4＋4＝12本[ほん]です。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-18.8f916963f3dd",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-18",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_18",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "②の 面[めん]と、形[かたち]と 大[おお]きさが おなじ 面[めん]は どれでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "③"
+        },
+        {
+          "id": "c2",
+          "text": "④"
+        },
+        {
+          "id": "c3",
+          "text": "⑤"
+        },
+        {
+          "id": "c4",
+          "text": "⑥"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/legacy/4b8eb3687dafbe36.png"
+    },
+    "explanation": "はこの形[かたち]の ちょうど はんたいがわの 面[めん]が、おなじ 形[かたち]と 大[おお]きさです。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-18.9a9bffdf1e95",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-18",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_18",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "①の 面[めん]と、形[かたち]と 大[おお]きさが おなじ 面[めん]は どれでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "②"
+        },
+        {
+          "id": "c2",
+          "text": "③"
+        },
+        {
+          "id": "c3",
+          "text": "⑤"
+        },
+        {
+          "id": "c4",
+          "text": "⑥"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/legacy/4b8eb3687dafbe36.png"
+    },
+    "explanation": "はこの形[かたち]の ちょうど はんたいがわの 面[めん]が、おなじ 形[かたち]と 大[おお]きさです。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-18.a5ca028cf20c",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-18",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_18",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "①や ②の はこの形[かたち]には、ちょう点[てん]は ぜんぶで いくつ ありますか。",
+      "answers": [
+        "8"
+      ],
+      "template": "{{INPUT}} つ",
+      "suffix": "つ",
+      "promptImage": "questions/legacy/3d971ed8d56ec052.png"
+    },
+    "explanation": "上[うえ]の 面[めん]に 4つ、下[した]の 面[めん]に 4つの ちょう点[てん]があります。4＋4＝8つです。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-18.a7cfa10c870e",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-18",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_18",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "つぎの ずは、はこの形[かたち]を きって ひらいた ものです。赤[あか]いろの 面[めん]は、何[なに]という 形[かたち]に なっているでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "長方形[ちょうほうけい]"
+        },
+        {
+          "id": "c2",
+          "text": "正方形[せいほうけい]"
+        },
+        {
+          "id": "c3",
+          "text": "三角形[さんかくけい]"
+        },
+        {
+          "id": "c4",
+          "text": "直角三角形[ちょっかくさんかくけい]"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/2274b006b972fbec.png"
+    },
+    "explanation": "長方形[ちょうほうけい]は、角[かく]が ぜんぶ 直角[ちょっかく]の 四角形[しかくけい]。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-18.e03b30288c24",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-18",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_18",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "②の はこの形[かたち]には ぜんぶで いくつ 面[めん]が あるでしょう。",
+      "answers": [
+        "6"
+      ],
+      "template": "{{INPUT}} つ",
+      "suffix": "つ",
+      "promptImage": "questions/legacy/3d971ed8d56ec052.png"
+    },
+    "explanation": "上[うえ]と下[した]、前[まえ]とうしろ、左[ひだり]と右[みぎ]に 2まいずつ 面[めん]があります。2＋2＋2＝6まいです。"
+  },
+  {
+    "id": "legacy.sansu.g2.math-2-18.fc0d2e4c9380",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-18",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_2_18",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "つぎの ような はこの形[かたち]が あります。",
+      "answers": [
+        "4"
+      ],
+      "template": "10cmの へんは ぜんぶで いくつ ありますか。 {{INPUT}} つ",
+      "suffix": "つ",
+      "promptImage": "questions/legacy/3dcdc1a8b39dc9d1.png"
+    },
+    "explanation": "10cmの 辺[へん]は 同[おな]じ 向[む]きの 4本[ほん]です。上[うえ]に 2本[ほん]、下[した]に 2本[ほん]あるので、2＋2＝4本[ほん]です。"
+  },
+  {
+    "id": "sansu.g2.curriculum.make-box",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 2,
+    "unit": "sansu.g2.legacy-math-2-18",
+    "tags": [
+      "source:original",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "はこを つくるために、面[めん]を 図[ず]のように 用意[ようい]しました。面[めん]は 何[なん]まい ありますか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "6まい"
+        },
+        {
+          "id": "c2",
+          "text": "4まい"
+        },
+        {
+          "id": "c3",
+          "text": "8まい"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g2/curriculum/make-box.svg",
+      "promptSpeech": "長方形[ちょうほうけい]のカードが上[うえ]に4まい、下[した]に2まいあります。"
+    },
+    "explanation": "上[うえ]に 4まい、下[した]に 2まいなので、4＋2＝6まいです。はこには 上[うえ]と下[した]、前[まえ]とうしろ、左[ひだり]と右[みぎ]の 6つの 面[めん]があります。"
+  }
+]

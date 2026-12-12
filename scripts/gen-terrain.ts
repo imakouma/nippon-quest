@@ -39,6 +39,7 @@ import {
   type Ring,
 } from './terrain/raster.js';
 import { ATTRIBUTION, loadBiwa, loadDem, loadPrefectures } from './terrain/sources.js';
+import { deriveLandBorderLinks } from './terrain/prefectureBorders.js';
 
 const OUT = fileURLToPath(new URL('./data/terrain.json', import.meta.url));
 
@@ -152,6 +153,29 @@ function fitScale(bboxes: BBox[], maxW: number, maxH: number): number {
   );
 }
 
+/** 元の離島マップの座標を維持して、新しい島を右側に並べる。 */
+function enclaveGrid(bboxes: BBox[], originalCount: number): Grid {
+  const { margin, maxW, maxH } = ENCLAVE;
+  const original = bboxes.slice(0, originalCount);
+  const grid = layoutPanels(original, fitScale(original, maxW, maxH), margin);
+  if (originalCount === bboxes.length) return grid;
+  for (const bbox of bboxes.slice(originalCount)) {
+    const [kmW, kmH] = sizeKm(bbox);
+    const scale = Math.max(kmW / 36, kmH / (grid.height - margin * 2));
+    const width = Math.ceil(kmW / scale);
+    const height = Math.ceil(kmH / scale);
+    const x = grid.width + GAP;
+    const y = grid.height - margin - height;
+    grid.panels.push({
+      bbox,
+      proj: projFor(bbox, scale, x, y),
+      rect: [x - 1, y - 1, x + width + 1, y + height + 1],
+    });
+    grid.width = x + width + margin;
+  }
+  return grid;
+}
+
 function rectBBox(p: Panel): BBox {
   const [x0, y0, x1, y1] = p.rect;
   const [w, n] = unproject(p.proj, x0, y0);
@@ -178,6 +202,9 @@ function autoBBox(list: Poly[]): BBox {
 async function main(): Promise<void> {
   console.log('元データを読み込み中…');
   const raw = await loadPrefectures();
+  const interPrefectureBorders = deriveLandBorderLinks(raw, PREFECTURES);
+  if (interPrefectureBorders.length !== 86)
+    throw new Error(`陸上県境が86組ではありません (${interPrefectureBorders.length}組)`);
   const polys = new Map<string, Poly[]>();
   for (const p of PREFECTURES) {
     const list = raw.get(Number(p.code));
@@ -308,7 +335,7 @@ async function main(): Promise<void> {
       return '.';
     });
     lakeLayer(grid, cells, (c) => c === '#' || c === 'x');
-    // 県境にかかる湖（十和田湖など）は、県の外の陸（x ＝ 海の色でかく）や海とつながって湖に見えないので、
+    // 県境にかかる湖（十和田湖など）は、県の外の陸（x）や海とつながって湖に見えないので、
     // 湖のまわり 2 マスの x・海を陸にして、湖を陸でかこむ（1 マスだと細い土手に見えて湖らしくない）
     const SHORE = 2;
     const shore: number[] = [];
@@ -449,7 +476,7 @@ async function main(): Promise<void> {
   for (const enc of ENCLAVES) {
     const geo = ENCLAVE_GEO[enc.enclaveId];
     if (!geo) throw new Error(`${enc.enclaveId} の範囲が geo.ts にありません`);
-    const grid = layoutPanels(geo.panels, fitScale(geo.panels, ENCLAVE.maxW, ENCLAVE.maxH), ENCLAVE.margin);
+    const grid = enclaveGrid(geo.panels, geo.originalPanelCount ?? geo.panels.length);
     const m = buildOwn('enclave', enc.prefId, grid);
     maps[enc.enclaveId] = m;
     report(enc.enclaveId, m);
@@ -470,6 +497,7 @@ async function main(): Promise<void> {
     about:
       'pnpm gen:terrain が実在の地理から作ったマップの地形（手で編集しない）。記号の意味は scripts/gen-terrain.ts の先頭コメント',
     sources: ATTRIBUTION,
+    interPrefectureBorders,
     maps,
   };
   const options = (await resolveConfig(OUT)) ?? {};

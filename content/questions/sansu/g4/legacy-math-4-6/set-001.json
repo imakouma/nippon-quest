@@ -1,0 +1,530 @@
+[
+  {
+    "id": "legacy.sansu.g4.math-4-6.059ff8d0c43f",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_6", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 9.12-3.45 =",
+      "answers": ["5.67"]
+    },
+    "explanation": "小数点[しょうすうてん]をそろえ、同[おな]じ位[くらい]どうしを引[ひ]きます。9.12-3.45=5.67。位[くらい]がない所[ところ]には0を補[おぎな]うと、整数[せいすう]と同[おな]じように計算[けいさん]できます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-6.2518118feb30",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_6", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "小数で、点の１つ後ろにある位をなんといいますか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "小数第三位"
+        },
+        {
+          "id": "c2",
+          "text": "小数第二位"
+        },
+        {
+          "id": "c3",
+          "text": "小数第一位"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g4/visuals/decimal-name-1.svg",
+      "promptSpeech": "小数で、点の１つ後ろにある位をなんといいますか。 例の小数2.345の、小数点から1つ後ろの数字を枠で囲んでいる。位の名前は空欄。"
+    },
+    "explanation": "小数で、点の１つ後にある位（10分の1の位）を、小数第一位という。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-6.3408e780b66c",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_6", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "0.049 を 10 でわると、いくらになるでしょう。",
+      "answers": ["0.0049"],
+      "promptImage": "questions/sansu/g4/visuals/decimal-place-3408e780b66c.svg",
+      "promptImageAlt": "0.049を位ごとに並べた表。小数点を固定し、10でわると右へ1つ位を移す。答えの数字は書いていません。"
+    },
+    "explanation": "10 でわると 位が１つ小さくなるので、小数点の位置が、左へ１つ動く。 0.049÷10=0.0049"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-6.34420d03af34",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_6", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 6.78-5.89 =",
+      "answers": ["0.89"]
+    },
+    "explanation": "小数点[しょうすうてん]をそろえ、同[おな]じ位[くらい]どうしを引[ひ]きます。6.78-5.89=0.89。位[くらい]がない所[ところ]には0を補[おぎな]うと、整数[せいすう]と同[おな]じように計算[けいさん]できます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-6.40cecff1bfbf",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_6", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "小数で、点の２つ後ろにある位は、何の位になりますか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "100分の1の位"
+        },
+        {
+          "id": "c2",
+          "text": "れいの位"
+        },
+        {
+          "id": "c3",
+          "text": "10分の1の位"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g4/visuals/decimal-name-2.svg",
+      "promptSpeech": "小数で、点の２つ後ろにある位は、何の位になりますか。 例の小数2.345の、小数点から2つ後ろの数字を枠で囲んでいる。位の名前は空欄。"
+    },
+    "explanation": "小数で、点の２つ後にある位は、100分の1の位になる。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-6.47904d8843c4",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_6", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次の数を単位を変えて、表しましょう。",
+      "answers": ["703"],
+      "template": "70.3cm= {{INPUT}}mm",
+      "suffix": "mm",
+      "promptImage": "questions/sansu/g4/visuals/length-unit-47904d8843c4.svg",
+      "promptImageAlt": "70.3cmを mmに直す。1cmは1mmが10こ。図の1区切りは1mm。"
+    },
+    "explanation": "1cm は 10mmなので、cm を mm に直す時は 10倍すればいい。 10倍すると 位が１つ大きくなるので、小数点の位置が、右へ１つ動くよ。 70.3cm × 10 = 703mm"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-6.4871c609ca04",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_6", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "0.15 を 10 でわると、いくらになるでしょう。",
+      "answers": ["0.015"],
+      "promptImage": "questions/sansu/g4/visuals/decimal-place-4871c609ca04.svg",
+      "promptImageAlt": "0.15を位ごとに並べた表。小数点を固定し、10でわると右へ1つ位を移す。答えの数字は書いていません。"
+    },
+    "explanation": "10 でわると 位が１つ小さくなるので、小数点の位置が、左へ１つ動く。 0.15÷10=0.015"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-6.4f9df88d0397",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_6", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次の数を単位を変えて、表しましょう。",
+      "answers": ["1.76"],
+      "template": "176cm= {{INPUT}}m",
+      "suffix": "m",
+      "promptImage": "questions/sansu/g4/visuals/length-unit-4f9df88d0397.svg",
+      "promptImageAlt": "176cmを mに直す。1mは1cmが100こ。図の1区切りは10cm。"
+    },
+    "explanation": "100cm は 1mなので、cm を m に直す時は 100でわればいい。100 でわると 位が２つ小さくなるので、1.76mだ。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-6.598b088b4ac6",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_6", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次の数を単位を変えて、表しましょう。",
+      "answers": ["42195"],
+      "template": "42.195 km= {{INPUT}}m",
+      "suffix": "m",
+      "promptImage": "questions/sansu/g4/visuals/length-unit-598b088b4ac6.svg",
+      "promptImageAlt": "42.195kmを mに直す。1kmは1mが1000こ。図の1区切りは100m。"
+    },
+    "explanation": "1km は 1000mなので、km を m に直す時は 1000倍すればいい。1000倍すると 位が３つ大きくなるので、小数点の位置が、右へ３つ動くよ。 42.195km × 1000 = 42195m"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-6.73c60670f5dd",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_6", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "小数で、点の１つ後ろにある位は、何の位になりますか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "100分の1の位"
+        },
+        {
+          "id": "c2",
+          "text": "れいの位"
+        },
+        {
+          "id": "c3",
+          "text": "10分の1の位"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g4/visuals/decimal-name-1.svg",
+      "promptSpeech": "小数で、点の１つ後ろにある位は、何の位になりますか。 例の小数2.345の、小数点から1つ後ろの数字を枠で囲んでいる。位の名前は空欄。"
+    },
+    "explanation": "小数で、点の１つ後にある位は、10分の1の位になる。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-6.784da3c5fb64",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_6", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "0.15 を 10倍 すると、いくらになるでしょう。",
+      "answers": ["1.5"],
+      "promptImage": "questions/sansu/g4/visuals/decimal-place-784da3c5fb64.svg",
+      "promptImageAlt": "0.15を位ごとに並べた表。小数点を固定し、10倍では左へ1つ位を移す。答えの数字は書いていません。"
+    },
+    "explanation": "10倍 すると 位が１つ大きくなるので、小数点の位置が、右へ１つ動く。 0.15×10=1.5"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-6.97f934139c68",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_6", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 6.19-5.4 =",
+      "answers": ["0.79"]
+    },
+    "explanation": "小数点[しょうすうてん]をそろえ、同[おな]じ位[くらい]どうしを引[ひ]きます。6.19-5.4=0.79。位[くらい]がない所[ところ]には0を補[おぎな]うと、整数[せいすう]と同[おな]じように計算[けいさん]できます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-6.ad7ef93a129b",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_6", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 9+3.37 =",
+      "answers": ["12.37"]
+    },
+    "explanation": "小数点[しょうすうてん]をそろえ、同[おな]じ位[くらい]どうしを足[た]します。9+3.37=12.37。位[くらい]がない所[ところ]には0を補[おぎな]うと、整数[せいすう]と同[おな]じように計算[けいさん]できます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-6.be6570b03137",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_6", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 3.14+6.52 =",
+      "answers": ["9.66"]
+    },
+    "explanation": "小数点[しょうすうてん]をそろえ、同[おな]じ位[くらい]どうしを足[た]します。3.14+6.52=9.66。位[くらい]がない所[ところ]には0を補[おぎな]うと、整数[せいすう]と同[おな]じように計算[けいさん]できます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-6.bfcff36b65cc",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_6", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "小数で、点の２つ後ろにある位をなんといいますか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "小数第三位"
+        },
+        {
+          "id": "c2",
+          "text": "小数第二位"
+        },
+        {
+          "id": "c3",
+          "text": "小数第一位"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g4/visuals/decimal-name-2.svg",
+      "promptSpeech": "小数で、点の２つ後ろにある位をなんといいますか。 例の小数2.345の、小数点から2つ後ろの数字を枠で囲んでいる。位の名前は空欄。"
+    },
+    "explanation": "小数で、点の２つ後にある位（100分の1の位）を、小数第二位という。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-6.cfef99982c64",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_6", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "3 を 10 でわると、いくらになるでしょう。",
+      "answers": ["0.3"],
+      "promptImage": "questions/sansu/g4/visuals/decimal-place-cfef99982c64.svg",
+      "promptImageAlt": "3を位ごとに並べた表。小数点を固定し、10でわると右へ1つ位を移す。答えの数字は書いていません。"
+    },
+    "explanation": "10 でわると 位がひとつ小さくなる。一の位より １つ小さい位は １０分の１の位だ。 3÷10=0.3"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-6.d2cc68ee4889",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_6", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 6.63+3.37 =",
+      "answers": ["10"]
+    },
+    "explanation": "小数点[しょうすうてん]をそろえ、同[おな]じ位[くらい]どうしを足[た]します。6.63+3.37=10。位[くらい]がない所[ところ]には0を補[おぎな]うと、整数[せいすう]と同[おな]じように計算[けいさん]できます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-6.d6b383b5325d",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_6", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次の数を単位を変えて、表しましょう。",
+      "answers": ["1.259"],
+      "template": "1259mL= {{INPUT}}L",
+      "suffix": "L",
+      "promptImage": "questions/sansu/g4/visuals/water-1259.svg",
+      "promptImageAlt": "1259mLの水をLで表す。1Lの容器に1000mL、別の容器に259mL。"
+    },
+    "explanation": "1000mL は 1Lなので、mL を L に直す時は 1000でわればいい。1000でわると 位が３つ小さくなるので、 1.259L になる。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-6.d744981eae2e",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_6", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "3 を 10倍 すると、いくらになるでしょう。",
+      "answers": ["30"],
+      "promptImage": "questions/sansu/g4/visuals/decimal-place-d744981eae2e.svg",
+      "promptImageAlt": "3を位ごとに並べた表。小数点を固定し、10倍では左へ1つ位を移す。答えの数字は書いていません。"
+    },
+    "explanation": "10倍 すると 位がひとつ大きくなる。 3×10=30"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-6.df621fab9ccd",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_6", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 2.03+6.4 =",
+      "answers": ["8.43"]
+    },
+    "explanation": "小数点[しょうすうてん]をそろえ、同[おな]じ位[くらい]どうしを足[た]します。2.03+6.4=8.43。位[くらい]がない所[ところ]には0を補[おぎな]うと、整数[せいすう]と同[おな]じように計算[けいさん]できます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-6.e33026a3f514",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_6", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "0.049 を 10倍 すると、いくらになるでしょう。",
+      "answers": ["0.49"],
+      "promptImage": "questions/sansu/g4/visuals/decimal-place-e33026a3f514.svg",
+      "promptImageAlt": "0.049を位ごとに並べた表。小数点を固定し、10倍では左へ1つ位を移す。答えの数字は書いていません。"
+    },
+    "explanation": "10倍 すると 位が１つ大きくなるので、小数点の位置が、右へ１つ動く。 0.049×10=0.49"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-6.e6873c1e723d",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_6", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 4.56+7.89 =",
+      "answers": ["12.45"]
+    },
+    "explanation": "小数点[しょうすうてん]をそろえ、同[おな]じ位[くらい]どうしを足[た]します。4.56+7.89=12.45。位[くらい]がない所[ところ]には0を補[おぎな]うと、整数[せいすう]と同[おな]じように計算[けいさん]できます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-6.e732b039008e",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_6", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 6-3.54 =",
+      "answers": ["2.46"]
+    },
+    "explanation": "小数点[しょうすうてん]をそろえ、同[おな]じ位[くらい]どうしを引[ひ]きます。6-3.54=2.46。位[くらい]がない所[ところ]には0を補[おぎな]うと、整数[せいすう]と同[おな]じように計算[けいさん]できます。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-6.e985fd756d98",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_6", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 3-1.72 =",
+      "answers": ["1.28"]
+    },
+    "explanation": "小数点[しょうすうてん]をそろえ、同[おな]じ位[くらい]どうしを引[ひ]きます。3-1.72=1.28。位[くらい]がない所[ところ]には0を補[おぎな]うと、整数[せいすう]と同[おな]じように計算[けいさん]できます。"
+  },
+  {
+    "id": "sansu.g4.legacy-math-4-6.soroban-read-236",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:original-curriculum-review"],
+    "payload": {
+      "prompt": "そろばんが表[あらわ]す数[かず]はどれですか。",
+      "choices": [
+        {
+          "id": "a",
+          "text": "2.36"
+        },
+        {
+          "id": "b",
+          "text": "23.6"
+        },
+        {
+          "id": "c",
+          "text": "2.81"
+        }
+      ],
+      "answer": "a",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g4/review/abacus-236.svg",
+      "promptSpeech": "そろばんが表[あらわ]す数[かず]はどれですか。 一[いち]の位[くらい]は2、十分[じゅうぶん]の一[いち]の位[くらい]は3、百分[ひゃくぶん]の一[いち]の位[くらい]は6。"
+    },
+    "explanation": "梁[はり]によせた珠[たま]を読[よ]みます。2+0.3+0.06=2.36。上[うえ]の珠[たま]1つは、その位[くらい]の5つ分[ぶん]です。"
+  },
+  {
+    "id": "sansu.g4.legacy-math-4-6.soroban-add",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:original-curriculum-review"],
+    "payload": {
+      "prompt": "このそろばんの数[かず]に0.02を足[た]すといくつですか。",
+      "choices": [
+        {
+          "id": "a",
+          "text": "2.56"
+        },
+        {
+          "id": "b",
+          "text": "2.38"
+        },
+        {
+          "id": "c",
+          "text": "4.36"
+        }
+      ],
+      "answer": "b",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g4/review/abacus-236.svg",
+      "promptSpeech": "このそろばんの数[かず]に0.02を足[た]すといくつですか。 一[いち]の位[くらい]は2、十分[じゅうぶん]の一[いち]の位[くらい]は3、百分[ひゃくぶん]の一[いち]の位[くらい]は6。"
+    },
+    "explanation": "0.02は百分[ひゃくぶん]の一[いち]が2つ分[ぶん]です。その位[くらい]の下[した]の珠[たま]を2つ足[た]し、2.36+0.02=2.38になります。"
+  },
+  {
+    "id": "sansu.g4.legacy-math-4-6.soroban-read-520",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:original-curriculum-review"],
+    "payload": {
+      "prompt": "そろばんが表[あらわ]す数[かず]はどれですか。",
+      "choices": [
+        {
+          "id": "a",
+          "text": "52"
+        },
+        {
+          "id": "b",
+          "text": "5.2"
+        },
+        {
+          "id": "c",
+          "text": "0.52"
+        }
+      ],
+      "answer": "b",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g4/review/abacus-520.svg",
+      "promptSpeech": "そろばんが表[あらわ]す数[かず]はどれですか。 一[いち]の位[くらい]は5、十分[じゅうぶん]の一[いち]の位[くらい]は2、百分[ひゃくぶん]の一[いち]の位[くらい]は0。"
+    },
+    "explanation": "一[いち]の位[くらい]の上[うえ]の珠[たま]が5、十分[じゅうぶん]の一[いち]の下[した]の珠[たま]2つが0.2です。合[あ]わせて5.2です。"
+  },
+  {
+    "id": "sansu.g4.legacy-math-4-6.soroban-subtract",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-6",
+    "tags": ["source:original-curriculum-review"],
+    "payload": {
+      "prompt": "このそろばんの数[かず]から0.1を引[ひ]くといくつですか。",
+      "choices": [
+        {
+          "id": "a",
+          "text": "4.2"
+        },
+        {
+          "id": "b",
+          "text": "5.19"
+        },
+        {
+          "id": "c",
+          "text": "5.1"
+        }
+      ],
+      "answer": "c",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g4/review/abacus-520.svg",
+      "promptSpeech": "このそろばんの数[かず]から0.1を引[ひ]くといくつですか。 一[いち]の位[くらい]は5、十分[じゅうぶん]の一[いち]の位[くらい]は2、百分[ひゃくぶん]の一[いち]の位[くらい]は0。"
+    },
+    "explanation": "十分[じゅうぶん]の一[いち]の位[くらい]の珠[たま]を1つ引[ひ]きます。5.2−0.1=5.1です。一[いち]の位[くらい]は変[か]わりません。"
+  }
+]

@@ -4,11 +4,14 @@
  * - 問題（questions）の payload スキーマはここではなく各レンダラーが所有する（docs/01 §3.3）。
  */
 import { z } from 'zod/v3';
-import { normalizeLegacyStats } from './legacyStats';
-
+import { createAreaEventSchemas } from './areaEventSchemas';
+import { elementSchema } from './elementSchema';
+import { skillEffectFields } from './skillEffectSchemas';
+import { gradeRangeSchema, gradeSchema } from './gradeSchemas';
+export { elementSchema } from './elementSchema';
+export { gradeRangeSchema, gradeSchema } from './gradeSchemas';
 export const safeNonnegativeIntegerSchema = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 export const safePositiveIntegerSchema = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
-
 export const idSchema = z
   .string()
   .regex(/^[a-z0-9][a-z0-9.-]*$/, 'id は小文字英数字・ドット・ハイフンのみ')
@@ -18,18 +21,6 @@ export const idSchema = z
 export const rubyTextSchema = z.string().describe('RubyText: "漢字[かんじ]" 形式');
 
 export const subjectSchema = z.enum(['kokugo', 'sansu', 'rika', 'shakai', 'seikatsu', 'eigo']);
-export const gradeSchema = z.union([
-  z.literal(1),
-  z.literal(2),
-  z.literal(3),
-  z.literal(4),
-  z.literal(5),
-  z.literal(6),
-]);
-export const gradeRangeSchema = z
-  .tuple([gradeSchema, gradeSchema])
-  .refine(([a, b]) => a <= b, 'gradeRange は [小, 大]');
-export const elementSchema = z.enum(['hino', 'mizu', 'mori', 'tsuchi', 'kaze', 'hikari', 'yami', 'none']);
 
 const academicStatsObjectSchema = z.object({
   // 成長曲線との整合のため、基礎値は小数を許可する。実際の戦闘値は
@@ -43,6 +34,18 @@ const academicStatsObjectSchema = z.object({
   spd: z.number().nonnegative(),
   wis: z.number().nonnegative(),
 });
+
+const normalizeLegacyStats = (value: unknown): unknown => {
+  if (!value || typeof value !== 'object') return value;
+  const stats = value as Record<string, unknown>;
+  return {
+    ...stats,
+    scienceAtk: stats.scienceAtk ?? stats.atk,
+    humanitiesAtk: stats.humanitiesAtk ?? stats.atk,
+    scienceDef: stats.scienceDef ?? stats.def,
+    humanitiesDef: stats.humanitiesDef ?? stats.def,
+  };
+};
 
 /** 旧JSONは読込時だけ文理へ複製し、ランタイムでは8能力に統一する。 */
 export const statsSchema = z.preprocess(normalizeLegacyStats, academicStatsObjectSchema);
@@ -153,22 +156,21 @@ export const questionRequestSchema = z.object({
   tags: z.array(z.string()).optional(),
   type: z.string().optional().describe('省略時はエンジンが選ぶ'),
 });
-
-export const areaEventSchema = z.object({
+export const {
+  legacyAreaEventSchema,
+  eventConditionSchema,
+  fieldEventCommandSchema,
+  scriptedAreaEventSchema,
+  areaEventSchema,
+} = createAreaEventSchemas({
   id: idSchema,
-  motifId: idSchema,
-  trigger: z.object({ map: z.string(), objectName: z.string() }),
-  once: z.boolean().default(true),
-  cutinImageKey: z.string().optional(),
-  dialogue: z.array(dialogueLineSchema).min(1),
-  question: questionRequestSchema,
-  rewardByScore: z
-    .array(z.object({ min: z.number().min(0).max(1), reward: rewardSchema }))
-    .min(1)
-    .refine((r) => r.some((x) => x.min === 0), 'score 0 でも報酬があること（GDD §7）'),
-  afterDialogue: z.array(dialogueLineSchema).optional(),
+  rubyText: rubyTextSchema,
+  dialogueLine: dialogueLineSchema,
+  questionRequest: questionRequestSchema,
+  reward: rewardSchema,
+  safeNonnegativeInteger: safeNonnegativeIntegerSchema,
+  safePositiveInteger: safePositiveIntegerSchema,
 });
-
 export const shopEntrySchema = z.object({ itemId: idSchema, price: safePositiveIntegerSchema });
 
 export const missionConditionSchema = z
@@ -376,6 +378,7 @@ export const skillSchema = z.object({
   gradeRange: gradeRangeSchema,
   unitHint: z.array(z.string()).optional(),
   power: z.number().nonnegative().describe('いりょく（100 = 1 ばい）'),
+  ...skillEffectFields,
   element: elementSchema,
   mp: safeNonnegativeIntegerSchema.describe('敵が使うときの MP（味方の必殺技は 教科ゲージを使う）'),
   gauge: z
@@ -393,13 +396,6 @@ export const skillSchema = z.object({
     .describe(
       '打つのに使う 教科ゲージ（subject の ゲージ）の量。0 は 基本わざ（いつでも打てて、こたえると ゲージが たまる）。上限は settings.subjectGauge.max',
     ),
-  selfLockTurns: z
-    .number()
-    .int()
-    .min(2)
-    .max(5)
-    .optional()
-    .describe('使ったターンを含め、この技だけを使えるターン数。2回目以降はゲージを使わない'),
   targetType: z
     .enum(['singleEnemy', 'allEnemies', 'self', 'party'])
     .optional()
@@ -622,6 +618,8 @@ export type Recipe = z.infer<typeof recipeSchema>;
 export type Skill = z.infer<typeof skillSchema>;
 export type Mission = z.infer<typeof missionSchema>;
 export type AreaEvent = z.infer<typeof areaEventSchema>;
+export type LegacyAreaEvent = z.infer<typeof legacyAreaEventSchema>;
+export type ScriptedAreaEvent = z.infer<typeof scriptedAreaEventSchema>;
 export type Npc = z.infer<typeof npcSchema>;
 export type Reward = z.infer<typeof rewardSchema>;
 export type XpTable = z.infer<typeof xpTableSchema>;

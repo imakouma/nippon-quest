@@ -8,6 +8,7 @@
  *  - 草原・すなはま・みずべ：場所で きまる 2〜3 しゅるいを まぜて、同じ 絵が マス目に ならばないように
  * 純粋関数（Phaser を 使わない）。知らない 番号は -1（background の 絵を そのまま 見せる）
  */
+import { CLIFF_TILE, PREFECTURE_BORDER_TILE, STAIRS_TILE } from '../../core/world/ground';
 
 /** 見た目の タイルの 番号（テクスチャ 'overworld-view' の 中。0 から） */
 export const VIEW = {
@@ -49,8 +50,21 @@ export const VIEW = {
   WATER_FLOW_2: 71,
   /** + 道の しるし（となりが 道の がわ。北 1・東 2・南 4・西 8） */
   ROAD: 72,
+  /** 門のない県境を示す石垣 */
+  PREFECTURE_BORDER: 88,
+  ORCHARD_ALT: 89,
+  ORCHARD_PEACH_ALT: 90,
+  CLIFF: 91,
+  GRASS_ROAD: 92,
 } as const;
-export const VIEW_COUNT = 88;
+export const GRASS_ROAD_VARIANTS = 3;
+export const AOMORI_EXTRA_GRASS = VIEW.GRASS_ROAD + 16 * GRASS_ROAD_VARIANTS;
+export const AOMORI_GRASS_VARIANTS = 9;
+export const VIEW_COUNT = AOMORI_EXTRA_GRASS + AOMORI_GRASS_VARIANTS - 3;
+
+export function aomoriGrassTile(variant: number): number {
+  return variant < 3 ? VIEW.GRASS + variant : AOMORI_EXTRA_GRASS + variant - 3;
+}
 
 /** background の 番号（fieldArt.ts・core/world/ground.ts） */
 const WATER = 3;
@@ -62,7 +76,14 @@ const ORCHARD = new Set([157, 158]);
 const hash = (x: number, y: number) => (Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) >>> 0;
 
 /** 1 マスの 見た目。bg は 横 w・縦 h の background の 番号（行ごと） */
-export function viewTileAt(bg: readonly number[], w: number, h: number, i: number): number {
+export function viewTileAt(
+  bg: readonly number[],
+  w: number,
+  h: number,
+  i: number,
+  grassRoad = false,
+  detailedGrass = false,
+): number {
   const t = bg[i]!;
   const x = i % w;
   const y = Math.floor(i / w);
@@ -83,10 +104,14 @@ export function viewTileAt(bg: readonly number[], w: number, h: number, i: numbe
     const m = mask((n) => FOREST.has(n));
     return m === 15 && t === 150 ? VIEW.FOREST_PINE : VIEW.FOREST + m;
   }
-  if (ORCHARD.has(t)) return t === 158 ? VIEW.ORCHARD_PEACH : VIEW.ORCHARD;
+  if (ORCHARD.has(t)) {
+    if (t === 158) return r % 5 < 2 ? VIEW.ORCHARD_PEACH_ALT : VIEW.ORCHARD_PEACH;
+    return r % 5 < 2 ? VIEW.ORCHARD_ALT : VIEW.ORCHARD;
+  }
   if (MOUNTAIN.has(t)) return t === 12 ? VIEW.PEAK_SNOW : r % 3 === 0 ? VIEW.PEAK2 : VIEW.PEAK;
   switch (t) {
     case 159:
+    case PREFECTURE_BORDER_TILE:
       return r % 3 === 0 ? VIEW.RIDGE2 : VIEW.RIDGE;
     case 160:
       return VIEW.SAKURA;
@@ -95,10 +120,19 @@ export function viewTileAt(bg: readonly number[], w: number, h: number, i: numbe
     case 162:
       return VIEW.STEAM;
     case 163:
-      return VIEW.ROAD + mask((n) => n === 163);
+    case STAIRS_TILE: {
+      const joins = mask((n) => n === 163 || n === STAIRS_TILE);
+      if (grassRoad && t === 163 && mask((n) => n === STAIRS_TILE) === 0) {
+        return VIEW.GRASS_ROAD + (r % GRASS_ROAD_VARIANTS) * 16 + joins;
+      }
+      return VIEW.ROAD + joins;
+    }
+    case CLIFF_TILE:
+      return VIEW.CLIFF;
     case 1:
     case 13:
     case 14:
+      if (detailedGrass) return aomoriGrassTile(r % AOMORI_GRASS_VARIANTS);
       return r % 23 === 0 ? VIEW.GRASS_FLOWER : r % 3 === 0 ? VIEW.GRASS_TUFT : VIEW.GRASS;
     case 147:
     case 148: {
@@ -118,5 +152,10 @@ export function viewTileAt(bg: readonly number[], w: number, h: number, i: numbe
 }
 
 /** マップ ぜんぶの 見た目（-1 は その マスは 描かない） */
-export const overworldView = (bg: readonly number[], w: number, h: number): number[] =>
-  bg.map((_, i) => viewTileAt(bg, w, h, i));
+export const overworldView = (
+  bg: readonly number[],
+  w: number,
+  h: number,
+  grassRoad = false,
+  detailedGrass = false,
+): number[] => bg.map((_, i) => viewTileAt(bg, w, h, i, grassRoad, detailedGrass));

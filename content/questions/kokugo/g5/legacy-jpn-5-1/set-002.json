@@ -1,0 +1,482 @@
+[
+  {
+    "id": "legacy.kokugo.g5.jpn-5-1.bc9cff397782",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_5_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「眼科」の「眼」のよみかたはどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "がん"
+        },
+        {
+          "id": "c2",
+          "text": "げん"
+        },
+        {
+          "id": "c3",
+          "text": "め"
+        },
+        {
+          "id": "c4",
+          "text": "かん"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「眼科[がんか]」は「がんか」とよみます。このことばの「眼[がん]」は「がん」です。"
+  },
+  {
+    "id": "legacy.kokugo.g5.jpn-5-1.c50eadc8ce61",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_5_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「技術」の「技」のよみかたはどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "ぎ"
+        },
+        {
+          "id": "c2",
+          "text": "き"
+        },
+        {
+          "id": "c3",
+          "text": "わざ"
+        },
+        {
+          "id": "c4",
+          "text": "し"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「技術[ぎじゅつ]」は「ぎじゅつ」とよみます。このことばの「技[ぎ]」は「ぎ」です。"
+  },
+  {
+    "id": "legacy.kokugo.g5.jpn-5-1.d96c7074b76e",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_5_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "「ほうふ」を正しく漢字で書いたものはどれですか？",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "豊布"
+        },
+        {
+          "id": "c2",
+          "text": "豊富"
+        },
+        {
+          "id": "c3",
+          "text": "豊普"
+        },
+        {
+          "id": "c4",
+          "text": "豊風"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true
+    },
+    "explanation": "「ほうふ」は「豊富」と書きます。"
+  },
+  {
+    "id": "legacy.kokugo.g5.jpn-5-1.d9e8b49b01d8",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_5_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「移動」の「移」のよみかたはどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "い"
+        },
+        {
+          "id": "c2",
+          "text": "た"
+        },
+        {
+          "id": "c3",
+          "text": "し"
+        },
+        {
+          "id": "c4",
+          "text": "えい"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「移動[いどう]」は「いどう」とよみます。このことばの「移[い]」は「い」です。"
+  },
+  {
+    "id": "legacy.kokugo.g5.jpn-5-1.df5a76b8f9e6",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_5_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「可能」の「可」のよみかたはどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "か"
+        },
+        {
+          "id": "c2",
+          "text": "こう"
+        },
+        {
+          "id": "c3",
+          "text": "が"
+        },
+        {
+          "id": "c4",
+          "text": "き"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「可能[かのう]」は「かのう」とよみます。このことばの「可[か]」は「か」です。"
+  },
+  {
+    "id": "legacy.kokugo.g5.jpn-5-1.e408fbdfcdaa",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_5_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「易」の読み方として正しいものは？",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "やさ"
+        },
+        {
+          "id": "c2",
+          "text": "おも"
+        },
+        {
+          "id": "c3",
+          "text": "きゅう"
+        },
+        {
+          "id": "c4",
+          "text": "こと"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「易」は「やさ」と読みます。"
+  },
+  {
+    "id": "legacy.kokugo.g5.jpn-5-1.e48b2c5c7b30",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_5_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「液」の読み方として正しいものは？",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "えき"
+        },
+        {
+          "id": "c2",
+          "text": "こと"
+        },
+        {
+          "id": "c3",
+          "text": "に"
+        },
+        {
+          "id": "c4",
+          "text": "ひと"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「液」は「えき」と読みます。"
+  },
+  {
+    "id": "legacy.kokugo.g5.jpn-5-1.e4d851deae2a",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_5_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「応援」の「応」のよみかたはどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "おう"
+        },
+        {
+          "id": "c2",
+          "text": "えい"
+        },
+        {
+          "id": "c3",
+          "text": "よう"
+        },
+        {
+          "id": "c4",
+          "text": "のう"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「応援[おうえん]」は「おうえん」とよみます。このことばの「応[おう]」は「おう」です。"
+  },
+  {
+    "id": "legacy.kokugo.g5.jpn-5-1.e64ccdbd2d13",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_5_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「世紀」の「紀」のよみかたはどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "き"
+        },
+        {
+          "id": "c2",
+          "text": "ぎ"
+        },
+        {
+          "id": "c3",
+          "text": "こう"
+        },
+        {
+          "id": "c4",
+          "text": "し"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「世紀[せいき]」は「せいき」とよみます。このことばの「紀[き]」は「き」です。"
+  },
+  {
+    "id": "legacy.kokugo.g5.jpn-5-1.e7375b743b5b",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_5_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「過去」の「過」のよみかたはどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "か"
+        },
+        {
+          "id": "c2",
+          "text": "が"
+        },
+        {
+          "id": "c3",
+          "text": "こう"
+        },
+        {
+          "id": "c4",
+          "text": "き"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「過去[かこ]」は「かこ」とよみます。このことばの「過[か]」は「か」です。"
+  },
+  {
+    "id": "legacy.kokugo.g5.jpn-5-1.f0340df0df0c",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_5_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「快晴」の「快」のよみかたはどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "かい"
+        },
+        {
+          "id": "c2",
+          "text": "けつ"
+        },
+        {
+          "id": "c3",
+          "text": "がい"
+        },
+        {
+          "id": "c4",
+          "text": "こう"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「快晴[かいせい]」は「かいせい」とよみます。このことばの「快[かい]」は「かい」です。"
+  },
+  {
+    "id": "legacy.kokugo.g5.jpn-5-1.f3f40353a86e",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_5_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「圧力」の「圧」のよみかたはどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "あつ"
+        },
+        {
+          "id": "c2",
+          "text": "おう"
+        },
+        {
+          "id": "c3",
+          "text": "こう"
+        },
+        {
+          "id": "c4",
+          "text": "あっ"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「圧力[あつりょく]」は「あつりょく」とよみます。このことばの「圧[あつ]」は「あつ」です。"
+  },
+  {
+    "id": "legacy.kokugo.g5.jpn-5-1.fe3e55e2864d",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_5_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「確」の読み方として正しいものは？",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "たし"
+        },
+        {
+          "id": "c2",
+          "text": "さん"
+        },
+        {
+          "id": "c3",
+          "text": "うえ"
+        },
+        {
+          "id": "c4",
+          "text": "した"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「確」は「たし」と読みます。"
+  }
+]

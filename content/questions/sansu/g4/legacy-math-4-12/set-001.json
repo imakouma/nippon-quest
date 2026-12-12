@@ -1,0 +1,262 @@
+[
+  {
+    "id": "legacy.sansu.g4.math-4-12.0d3c0799e490",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-12",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_12", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 0.4×2 =",
+      "answers": ["0.8"]
+    },
+    "explanation": "0.4を10倍[ばい]した4.0で計算[けいさん]すると、4.0×2=8.0。積[せき]を10でわって元[もと]の大[おお]きさに戻[もど]すので、答[こた]えは0.8です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-12.1929d02c2e89",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-12",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_12", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 8.19×20 =",
+      "answers": ["163.8"]
+    },
+    "explanation": "8.19を100倍[ばい]した819.00で計算[けいさん]すると、819.00×20=16380.00。積[せき]を100でわって元[もと]の大[おお]きさに戻[もど]すので、答[こた]えは163.8です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-12.3067e6e62169",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-12",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_12", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 6.74×29 =",
+      "answers": ["195.46"]
+    },
+    "explanation": "6.74を100倍[ばい]した674.00で計算[けいさん]すると、674.00×29=19546.00。積[せき]を100でわって元[もと]の大[おお]きさに戻[もど]すので、答[こた]えは195.46です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-12.366664afb0e7",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-12",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_12", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 9.5×16 =",
+      "answers": ["152"]
+    },
+    "explanation": "9.5を10倍[ばい]した95.0で計算[けいさん]すると、95.0×16=1520.0。積[せき]を10でわって元[もと]の大[おお]きさに戻[もど]すので、答[こた]えは152です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-12.42ff569b1f50",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-12",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_12", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 0.08×5 =",
+      "answers": ["0.4"]
+    },
+    "explanation": "0.08を100倍[ばい]した8.00で計算[けいさん]すると、8.00×5=40.00。積[せき]を100でわって元[もと]の大[おお]きさに戻[もど]すので、答[こた]えは0.4です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-12.62e7aa9321e0",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-12",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_12", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 0.44×50 =",
+      "answers": ["22"]
+    },
+    "explanation": "0.44を100倍[ばい]した44.00で計算[けいさん]すると、44.00×50=2200.00。積[せき]を100でわって元[もと]の大[おお]きさに戻[もど]すので、答[こた]えは22です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-12.668c4d3ea686",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-12",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_12", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 2.7×4 =",
+      "answers": ["10.8"]
+    },
+    "explanation": "2.7を10倍[ばい]した27.0で計算[けいさん]すると、27.0×4=108.0。積[せき]を10でわって元[もと]の大[おお]きさに戻[もど]すので、答[こた]えは10.8です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-12.6fd01e5a66ff",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-12",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_12", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 3.1×12 =",
+      "answers": ["37.2"]
+    },
+    "explanation": "3.1を10倍[ばい]した31.0で計算[けいさん]すると、31.0×12=372.0。積[せき]を10でわって元[もと]の大[おお]きさに戻[もど]すので、答[こた]えは37.2です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-12.7031dd2c7974",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-12",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_12", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 1.63×5 =",
+      "answers": ["8.15"]
+    },
+    "explanation": "1.63を100倍[ばい]した163.00で計算[けいさん]すると、163.00×5=815.00。積[せき]を100でわって元[もと]の大[おお]きさに戻[もど]すので、答[こた]えは8.15です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-12.7d4a74afa762",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-12",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_12", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 9.5×2 =",
+      "answers": ["19"]
+    },
+    "explanation": "9.5を10倍[ばい]した95.0で計算[けいさん]すると、95.0×2=190.0。積[せき]を10でわって元[もと]の大[おお]きさに戻[もど]すので、答[こた]えは19です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-12.8655ab63183a",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-12",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_12", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 0.5×3 =",
+      "answers": ["1.5"]
+    },
+    "explanation": "0.5を10倍[ばい]した5.0で計算[けいさん]すると、5.0×3=15.0。積[せき]を10でわって元[もと]の大[おお]きさに戻[もど]すので、答[こた]えは1.5です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-12.9c70cc33124b",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-12",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_12", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 0.77×3 =",
+      "answers": ["2.31"]
+    },
+    "explanation": "0.77を100倍[ばい]した77.00で計算[けいさん]すると、77.00×3=231.00。積[せき]を100でわって元[もと]の大[おお]きさに戻[もど]すので、答[こた]えは2.31です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-12.bd87a722c377",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-12",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_12", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 1.5×3 =",
+      "answers": ["4.5"]
+    },
+    "explanation": "1.5を10倍[ばい]した15.0で計算[けいさん]すると、15.0×3=45.0。積[せき]を10でわって元[もと]の大[おお]きさに戻[もど]すので、答[こた]えは4.5です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-12.d100c1b961fd",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-12",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_12", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 2.7×7 =",
+      "answers": ["18.9"]
+    },
+    "explanation": "2.7を10倍[ばい]した27.0で計算[けいさん]すると、27.0×7=189.0。積[せき]を10でわって元[もと]の大[おお]きさに戻[もど]すので、答[こた]えは18.9です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-12.d3f4be035f3d",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-12",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_12", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 7.5×6 =",
+      "answers": ["45"]
+    },
+    "explanation": "7.5を10倍[ばい]した75.0で計算[けいさん]すると、75.0×6=450.0。積[せき]を10でわって元[もと]の大[おお]きさに戻[もど]すので、答[こた]えは45です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-12.d934ae8c8af6",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-12",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_12", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 0.88×52 =",
+      "answers": ["45.76"]
+    },
+    "explanation": "0.88を100倍[ばい]した88.00で計算[けいさん]すると、88.00×52=4576.00。積[せき]を100でわって元[もと]の大[おお]きさに戻[もど]すので、答[こた]えは45.76です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-12.d9fe87fe66d6",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-12",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_12", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 0.9×3 =",
+      "answers": ["2.7"]
+    },
+    "explanation": "0.9を10倍[ばい]した9.0で計算[けいさん]すると、9.0×3=27.0。積[せき]を10でわって元[もと]の大[おお]きさに戻[もど]すので、答[こた]えは2.7です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-12.e9220ddf1a19",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-12",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_12", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 0.07×8 =",
+      "answers": ["0.56"]
+    },
+    "explanation": "0.07を100倍[ばい]した7.00で計算[けいさん]すると、7.00×8=56.00。積[せき]を100でわって元[もと]の大[おお]きさに戻[もど]すので、答[こた]えは0.56です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-12.eaf625b77990",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-12",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_12", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 0.15×9 =",
+      "answers": ["1.35"]
+    },
+    "explanation": "0.15を100倍[ばい]した15.00で計算[けいさん]すると、15.00×9=135.00。積[せき]を100でわって元[もと]の大[おお]きさに戻[もど]すので、答[こた]えは1.35です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-12.eb64b0695448",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-12",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_12", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 0.5×6 =",
+      "answers": ["3"]
+    },
+    "explanation": "0.5を10倍[ばい]した5.0で計算[けいさん]すると、5.0×6=30.0。積[せき]を10でわって元[もと]の大[おお]きさに戻[もど]すので、答[こた]えは3です。"
+  }
+]

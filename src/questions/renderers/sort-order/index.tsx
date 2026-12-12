@@ -15,9 +15,16 @@ function View({
 }: {
   payload: SortOrderPayload;
   ctx: Parameters<QuestionRenderer['mount']>[0];
-  finish: (score: number, timedOut: boolean, order: string[]) => void;
+  finish: (score: number, timedOut: boolean, order: string[], endedAt: number) => void;
 }) {
-  const [order, setOrder] = useState(() => payload.cards.map(({ id }) => id));
+  const [order, setOrder] = useState(() => {
+    const initial = payload.cards.map(({ id }) => id);
+    if (initial.every((id, index) => id === payload.answer[index])) {
+      [initial[0], initial[1]] = [initial[1]!, initial[0]!];
+    }
+    return initial;
+  });
+  const latestOrder = useRef(order);
   const [done, setDone] = useState(false);
   const [score, setScore] = useState(0);
   const ended = useRef(false);
@@ -25,12 +32,13 @@ function View({
   const complete = (timedOut: boolean) => {
     if (ended.current) return;
     ended.current = true;
+    const endedAt = performance.now();
     const next = timedOut ? 0 : sortOrderScore(order, payload.answer);
     setScore(next);
     setDone(true);
     timer.current = window.setTimeout(() => {
       timer.current = null;
-      finish(next, timedOut, order);
+      finish(next, timedOut, order, endedAt);
     }, 900);
   };
   useEffect(() => {
@@ -39,7 +47,7 @@ function View({
       else if (ended.current) return;
       ended.current = true;
       timer.current = null;
-      finish(0, true, order);
+      finish(0, true, latestOrder.current, performance.now());
     };
     ctx.signal?.addEventListener('abort', abort);
     if (ctx.signal?.aborted) abort();
@@ -47,7 +55,7 @@ function View({
       ctx.signal?.removeEventListener('abort', abort);
       if (timer.current !== null) window.clearTimeout(timer.current);
     };
-  });
+  }, []);
   const move = (index: number, delta: number) => {
     const target = index + delta;
     if (done || target < 0 || target >= order.length) return;
@@ -55,6 +63,7 @@ function View({
     const current = next[index]!;
     next[index] = next[target]!;
     next[target] = current;
+    latestOrder.current = next;
     setOrder(next);
   };
   return (
@@ -121,14 +130,14 @@ export const sortOrderRenderer: QuestionRenderer = {
         <View
           payload={payload}
           ctx={ctx}
-          finish={(score, timedOut, order) => {
+          finish={(score, timedOut, order, endedAt) => {
             render(null, ctx.container);
             resolve({
               questionId: ctx.question.id,
               score,
               timedOut,
               attempts: timedOut ? 0 : 1,
-              timeMs: Math.round(performance.now() - started),
+              timeMs: Math.round(endedAt - started),
               detail: { order },
             });
           }}

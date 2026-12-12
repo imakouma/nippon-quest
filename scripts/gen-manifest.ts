@@ -7,6 +7,10 @@ import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { contentKinds, type ContentKind } from '../src/core/content/schemas';
+import { questionBaseSchema, type QuestionBase } from '../src/questions/contracts';
+import { buildQuestionCatalog, type QuestionSourceFile } from './question-layout';
+import { buildQuestionReviewIndex } from './question-review-index';
+import { setDictionary, type I18nDict } from '../src/ui/i18n';
 
 const ROOT = fileURLToPath(new URL('../content/', import.meta.url));
 
@@ -19,6 +23,8 @@ function walk(dir: string, out: string[] = []): string[] {
       name !== 'manifest.json' &&
       name !== 'content-bundle.json' &&
       name !== 'questions-bundle.json' &&
+      name !== 'question-review-index.json' &&
+      name !== 'question-review-first-page.json' &&
       !/^questions-g[1-6]-bundle\.json$/.test(name)
     )
       out.push(relative(ROOT, p).split(sep).join('/'));
@@ -42,6 +48,7 @@ const questionIndex: Record<string, string> = {};
 const questionFilesByGrade: Record<string, string[]> = {};
 const isGameQuestionForGrade = (item: { grade?: unknown; subject?: unknown }, playerGrade: number) =>
   typeof item.grade === 'number' && item.grade <= playerGrade && !(item.subject === 'eigo' && item.grade < 3);
+const questionSources: QuestionSourceFile[] = [];
 for (const file of questions) {
   const raw = JSON.parse(readFileSync(join(ROOT, file), 'utf8')) as unknown;
   if (!Array.isArray(raw)) continue;
@@ -52,6 +59,9 @@ for (const file of questions) {
   for (let playerGrade = 1; playerGrade <= 6; playerGrade += 1)
     if (raw.some((item) => isGameQuestionForGrade(item, playerGrade)))
       (questionFilesByGrade[String(playerGrade)] ??= []).push(file);
+  if (!file.startsWith('questions/_samples/')) {
+    questionSources.push({ file, questions: questionBaseSchema.array().parse(raw) as QuestionBase[] });
+  }
 }
 
 const manifest = {
@@ -60,14 +70,20 @@ const manifest = {
   questions,
   questionIndex,
   questionFilesByGrade,
+  questionCatalog: buildQuestionCatalog(questionSources),
 };
 writeFileSync(join(ROOT, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 const readEntries = (paths: string[]) =>
   Object.fromEntries(paths.map((file) => [file, JSON.parse(readFileSync(join(ROOT, file), 'utf8'))]));
-const bundle = readEntries(['manifest.json', ...all.filter((file) => !file.startsWith('questions/'))]);
+// Boot only consumes manifest.files; other JSON is loaded by its owning feature.
+const bundle = readEntries(['manifest.json', ...new Set(Object.values(files).flat())]);
 const questionBundle = readEntries(questions);
 writeFileSync(join(ROOT, 'content-bundle.json'), JSON.stringify(bundle));
 writeFileSync(join(ROOT, 'questions-bundle.json'), JSON.stringify(questionBundle));
+setDictionary(JSON.parse(readFileSync(join(ROOT, 'i18n/ja.json'), 'utf8')) as I18nDict);
+const review = buildQuestionReviewIndex(manifest.generatedAt, questionBundle);
+writeFileSync(join(ROOT, 'question-review-index.json'), JSON.stringify(review.index));
+writeFileSync(join(ROOT, 'question-review-first-page.json'), JSON.stringify(review.firstPage));
 for (let grade = 1; grade <= 6; grade += 1) {
   const gradeBundle = Object.fromEntries(
     Object.entries(questionBundle)

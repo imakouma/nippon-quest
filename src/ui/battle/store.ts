@@ -5,9 +5,16 @@
  */
 import { useEffect, useState } from 'preact/hooks';
 import type { Element } from '../../core/content/schemas';
+import type { BattleCommandBlockReason } from '../../core/battle/commandEvaluation';
 
 export type CommandKind = 'attack' | 'skill' | 'item' | 'swap' | 'flee' | 'recruit';
 export type MenuKind = 'none' | 'commands' | 'skills' | 'items' | 'swap';
+
+export interface StatusEffectView {
+  kind: 'attack' | 'defense' | 'stopped';
+  direction: 'up' | 'down' | 'neutral';
+  turns: number;
+}
 
 export interface EnemyView {
   name: string;
@@ -19,6 +26,7 @@ export interface EnemyView {
   weaknessRevealed: boolean;
   isBoss: boolean;
   defMult: number;
+  effects: StatusEffectView[];
 }
 
 export interface AllyView {
@@ -32,18 +40,19 @@ export interface AllyView {
   /** 次のレベルまでの進み具合 0〜1（主人公だけ） */
   xpRatio?: number;
   defMult: number;
+  effects: StatusEffectView[];
   /** 前に 立って いる（敵に ねらわれる） */
   front: boolean;
   /** オトモの パッシブ（この 教科の ゲージが たまりやすい） */
   passive?: string;
 }
 
-/** 教科ゲージ（右の 窓）。こたえると たまり、必殺技で つかう */
+/** 教科ゲージ（チャージボタンの枠）。こたえると たまり、必殺技で つかう */
 export interface SubjectGaugeView {
   subject: string;
   value: number;
   max: number;
-  /** この 教科の 必殺技に 要る 量（ゲージの 目もり） */
+  /** この教科の編成済みチャージ技に要る量（最大量の技も含む） */
   marks: number[];
   /** オトモの 教科（たまりやすい） */
   boosted: boolean;
@@ -54,6 +63,7 @@ export interface SubjectGaugeView {
 export interface CommandOption {
   kind: CommandKind;
   disabled: boolean;
+  blockReason?: BattleCommandBlockReason;
   /** 「なかまにさそう」が使えるようになったときなどに光らせる */
   glow?: boolean;
 }
@@ -73,12 +83,26 @@ export interface SkillOption {
   /** つよさ（★1〜★3） */
   stars: number;
   /** 使う 教科ゲージ（0 は 基本わざ＝こたえると たまる） */
-  cost: number;
+  readonly cost: number;
+  mp?: number;
+  maxMp?: number;
   /** いまの その教科の ゲージ */
   have: number;
+  /** 回答評価による獲得量の範囲。オトモ補正込み、ゲージ上限適用前。 */
+  chargeGain: [number, number];
   effect: 'damage' | 'heal' | 'buff' | 'debuff' | 'scan' | 'status';
   flavor?: string;
+  power?: number;
+  accuracy?: number;
+  additionalEffect?: {
+    stat: 'atk' | 'def';
+    target: 'self' | 'target';
+    multiplier: number;
+    chance: number;
+    turns: number;
+  };
   disabled: boolean;
+  blockReason?: BattleCommandBlockReason;
   /** 使えない理由（問題じゅんびちゅう）。ゲージ不足は ゲージの 絵で 見せる */
   reason?: string;
 }
@@ -91,6 +115,7 @@ export interface ItemOption {
   /** どうぐの アイコン（data URL） */
   icon: string;
   disabled: boolean;
+  blockReason?: BattleCommandBlockReason;
   reason?: string;
 }
 
@@ -104,6 +129,7 @@ export interface SwapOption {
   /** オトモに したときの パッシブの 教科 */
   passive?: string;
   disabled: boolean;
+  blockReason?: BattleCommandBlockReason;
   active: boolean;
 }
 
@@ -117,7 +143,7 @@ export interface MessageView {
   mode: 'auto' | 'wait' | 'prompt' | 'log';
 }
 
-export type BannerKind = 'perfect' | 'good' | 'weak' | 'miss' | 'combo' | 'skill' | 'phase';
+export type BannerKind = 'perfect' | 'good' | 'weak' | 'miss' | 'combo' | 'skill' | 'phase' | 'dex';
 
 export interface BannerView {
   id: number;
@@ -125,6 +151,12 @@ export interface BannerView {
   text: string;
   sub?: string;
   subject?: string;
+  dex?: {
+    before: number;
+    after: number;
+    total: number;
+    slots: { number: number; known: boolean; target: boolean; art?: string }[];
+  };
 }
 
 export interface PopupView {
@@ -156,6 +188,13 @@ export interface ResultView {
   gold: number;
   /** てに いれた もの（icon は どうぐの アイコン） */
   drops: { name: string; count: number; icon?: string }[];
+  level?: number;
+  /** バトル前のレベル（レベルアップ時に「Lv.前 → Lv.後」を出すため） */
+  levelFrom?: number;
+  /** このバトルでレベルが上がったか */
+  leveledUp?: boolean;
+  levelXp?: number;
+  levelXpNeeded?: number;
   xpFrom: number;
   xpTo: number;
   needNext: number;
@@ -163,6 +202,7 @@ export interface ResultView {
   recruitName?: string;
   recruitArt?: string;
   recruitPhase?: boolean;
+  capturedTalisman?: { id: string; name: string; icon: string; monsterName: string; monsterArt: string };
   goldLost: number;
   /** れんぞく せいかいの ボーナス（けいけんち・おかねの 倍率）と いちばん 長かった コンボ */
   bonus: number;
@@ -181,10 +221,13 @@ export interface HudState {
   menu: MenuKind;
   cursor: number;
   commands: CommandOption[];
-  skills: SkillOption[];
+  skills: readonly SkillOption[];
+  chargeSkills: boolean;
+  skillDetails: boolean;
   items: ItemOption[];
   swaps: SwapOption[];
   gauges: SubjectGaugeView[];
+  gaugeLayout: 'frame' | 'bars';
   /** いまの れんぞく せいかい と いりょくの 上乗せ（%） */
   combo: { count: number; percent: number };
   banner: BannerView | null;
@@ -217,9 +260,12 @@ export const initialHudState = (): HudState => ({
   cursor: 0,
   commands: [],
   skills: [],
+  chargeSkills: false,
+  skillDetails: false,
   items: [],
   swaps: [],
   gauges: [],
+  gaugeLayout: 'frame',
   combo: { count: 0, percent: 0 },
   banner: null,
   popups: [],
@@ -242,12 +288,31 @@ export class HudStore {
   set(patch: Partial<HudState> | ((s: HudState) => Partial<HudState>)): void {
     const p = typeof patch === 'function' ? patch(this.state) : patch;
     this.state = { ...this.state, ...p };
+    if (p.menu && p.menu !== 'skills') {
+      this.state.chargeSkills = false;
+      this.state.skillDetails = false;
+    }
+    if (p.chargeSkills !== undefined) this.state.skillDetails = false;
     for (const fn of this.subs) fn();
   }
 
   subscribe(fn: () => void): () => void {
     this.subs.add(fn);
     return () => this.subs.delete(fn);
+  }
+
+  subscribeSelector<T>(
+    select: (state: HudState) => T,
+    listener: (value: T) => void,
+    equal: (previous: T, next: T) => boolean = Object.is,
+  ): () => void {
+    let selected = select(this.state);
+    return this.subscribe(() => {
+      const next = select(this.state);
+      if (equal(selected, next)) return;
+      selected = next;
+      listener(next);
+    });
   }
 
   dispatch(a: UiAction): void {
@@ -262,4 +327,31 @@ export function useHud(store: HudStore): HudState {
     return store.subscribe(() => setS(store.get()));
   }, [store]);
   return s;
+}
+
+export function useHudSelector<T>(
+  store: HudStore,
+  select: (state: HudState) => T,
+  equal: (previous: T, next: T) => boolean = Object.is,
+): T {
+  const [selected, setSelected] = useState(() => select(store.get()));
+  useEffect(() => {
+    setSelected(select(store.get()));
+    return store.subscribeSelector(select, setSelected, equal);
+  }, [equal, select, store]);
+  return selected;
+}
+
+const skillGroups = new WeakMap<readonly SkillOption[], { normal: SkillOption[]; charge: SkillOption[] }>();
+
+/** 描画とキーボードで同じ技一覧を使う。仲間の技も消費ゲージで分ける。 */
+export function visibleBattleSkills(state: HudState): readonly SkillOption[] {
+  const { skills, chargeSkills } = state;
+  let grouped = skillGroups.get(skills);
+  if (!grouped) {
+    grouped = { normal: [], charge: [] };
+    for (const skill of skills) grouped[skill.cost > 0 ? 'charge' : 'normal'].push(skill);
+    skillGroups.set(skills, grouped);
+  }
+  return chargeSkills ? grouped.charge : grouped.normal;
 }

@@ -1,3 +1,4 @@
+import { HERO_DETAIL, HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet } from '../rendering/heroHighDetail';
 /**
  * タイトル画面（RPG のタイトルらしく）。
  *  - 背景：夜明けの海に、地方ごとに分かれた島々と富士山。手前のがけで主人公（うしろ姿）が海を見ている
@@ -7,8 +8,17 @@
  */
 import Phaser from 'phaser';
 import { h, render } from 'preact';
+import { accountSession, signIn } from '../core/state/accountSession';
+import { mountAccountPanel } from './title/accountPanel';
 import { createRng } from '../core/rng';
-import { remove, SLOTS, summaries, type SlotId, type SlotSummary } from '../core/state/save';
+import {
+  initializeSaveAccount,
+  removeGuestSlot,
+  SLOTS,
+  summaries,
+  type SlotId,
+  type SlotSummary,
+} from '../core/state/save';
 import { shouldResetLocalSaves } from '../core/localDevelopment';
 import type { GameState } from '../core/state/schema';
 import { PIXEL_FONT, PIXEL_FONT_NAME } from '../ui/fonts';
@@ -19,7 +29,7 @@ import { TitleMenu } from '../ui/title/TitleMenu';
 import { NewGameSetup } from '../ui/title/NewGameSetup';
 import { SaveSlotSelect } from '../ui/title/SaveSlotSelect';
 import type { NewGameOptions } from '../core/state/newGame';
-import { HERO_H, HERO_W, heroKey, heroLook, walkFrame, walkSheet } from '../rendering/characters';
+import { heroKey, heroLook, walkFrame } from '../rendering/characters';
 import { NQ } from '../rendering/palette';
 import { addImage, addSheet } from '../rendering/sheet';
 import {
@@ -38,15 +48,26 @@ import {
 const S = 4;
 const LOGO_SCALE = 8;
 const LOGO_Y = 124;
+/** セーブ確認の上限時間。保存先が応答しない場合でもタイトルを操作できる状態へ戻すため */
+const SAVE_CHECK_TIMEOUT_MS = 15_000;
+
+/** Promise が時間内に終わったかを返す（応答のない処理を待ち続けないため） */
+function settlesWithin(promise: Promise<SlotSummary[] | null>, ms: number): Promise<SlotSummary[] | null> {
+  return Promise.race([promise, new Promise<null>((resolve) => setTimeout(() => resolve(null), ms))]);
+}
 
 export class TitleScene extends Phaser.Scene {
   private menuRoot: HTMLDivElement | null = null;
   private starting = false;
   private saveChecked = false;
+  private saveCheckFailed = false;
+  private saveCheckSequence = 0;
   private hasSave = false;
   private slots: SlotSummary[] = SLOTS.map((slot) => ({ slot, exists: false }));
   private selectedSlot: SlotId = 1;
-  private menuView: 'main' | 'slots' | 'setup' = 'main';
+  private openingGoogle = false;
+  private menuView: 'main' | 'slots' | 'setup' | 'account' = 'main';
+  private closeAccount: (() => void) | null = null;
 
   constructor() {
     super('Title');
@@ -64,6 +85,7 @@ export class TitleScene extends Phaser.Scene {
     this.addPetals();
     this.addLogo();
     this.mountMenu();
+    this.game.events.emit('title:ready');
     void this.checkSave();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.unmountMenu());
     this.cameras.main.fadeIn(700, 0, 0, 0);
@@ -150,12 +172,12 @@ export class TitleScene extends Phaser.Scene {
     const ap = player?.appearance ?? { hair: 0, skin: 0, cloth: 0 };
     const eq = player?.equipment ?? {};
     const key = heroKey(ap, eq);
-    addSheet(this.textures, key, walkSheet(heroLook(ap, eq), true), HERO_W, HERO_H);
+    addSheet(this.textures, key, heroDetailSheet(heroLook(ap, eq)), HERO_DETAIL_W, HERO_DETAIL_H);
     const y = CLIFF_TOP * S + S;
     const hero = this.add
       .image(HERO_SPOT * S, y, key, walkFrame('up', 1))
       .setOrigin(0.5, 1)
-      .setScale(S)
+      .setScale(S / HERO_DETAIL)
       .setDepth(5);
     this.tweens.add({
       targets: hero,
@@ -255,9 +277,19 @@ export class TitleScene extends Phaser.Scene {
     }
     render(
       h(TitleMenu, {
-        items: [{ label: t('ui.newGame') }, { label: t('ui.continue'), disabled: !this.hasSave }],
-        hint: t('ui.titleHint'),
-        disabledNote: this.saveChecked ? null : t('ui.saveChecking'),
+        items: [
+          { label: t('ui.newGame'), disabled: !this.saveChecked || accountSession().blocked },
+          {
+            label: t('ui.continue'),
+            disabled: !this.saveChecked || !this.hasSave || accountSession().blocked,
+          },
+        ],
+        googleLabel: t('account.google'),
+        googleDisabled: !this.saveChecked,
+        onGoogle: () => void this.openGoogle(),
+        disabledNote: this.saveChecked
+          ? null
+          : t(this.saveCheckFailed ? 'ui.saveCheckFailed' : 'ui.saveChecking'),
         credit: t('ui.credits'),
         onSelect: (index: number) => {
           if (index === 0) this.mountSlotPicker('new');
@@ -269,11 +301,44 @@ export class TitleScene extends Phaser.Scene {
   }
 
   private async checkSave(): Promise<void> {
+    const firstCheck = !this.saveChecked;
+    const sequence = ++this.saveCheckSequence;
+    this.saveChecked = false;
+    this.saveCheckFailed = false;
+    if (this.scene.isActive() && this.menuView === 'main') this.mountMenu();
+    const loading = this.loadSaveState();
+    const finished = await settlesWithin(loading, SAVE_CHECK_TIMEOUT_MS);
+    if (sequence !== this.saveCheckSequence) return;
+    this.saveChecked = finished !== null;
+    this.saveCheckFailed = finished === null;
+    if (finished) {
+      this.slots = finished;
+      this.hasSave = finished.some((slot) => slot.exists);
+    }
+    if (!finished) console.error('[title] セーブデータを確認できませんでした');
+    if (this.scene.isActive() && !this.starting && this.menuView === 'main') {
+      this.mountMenu();
+      if ((firstCheck && accountSession().blocked) || new URLSearchParams(location.search).has('account'))
+        this.mountAccount();
+    }
+    if (!finished) {
+      void loading.then((slots) => {
+        if (!slots || sequence !== this.saveCheckSequence) return;
+        this.slots = slots;
+        this.hasSave = slots.some((slot) => slot.exists);
+        this.saveChecked = true;
+        this.saveCheckFailed = false;
+        if (this.scene.isActive() && !this.starting && this.menuView === 'main') this.mountMenu();
+      });
+    }
+  }
+
+  private async loadSaveState(): Promise<SlotSummary[] | null> {
     try {
       const url = new URL(location.href);
       const params = url.searchParams;
       if (shouldResetLocalSaves(url, import.meta.env.DEV)) {
-        await Promise.all(SLOTS.map((slot) => remove(slot)));
+        await Promise.all(SLOTS.map((slot) => removeGuestSlot(slot)));
         params.delete('resetSaves');
         history.replaceState(
           null,
@@ -281,28 +346,36 @@ export class TitleScene extends Phaser.Scene {
           `${location.pathname}${params.size ? `?${params}` : ''}${location.hash}`,
         );
       }
-      this.slots = await summaries();
-      this.hasSave = this.slots.some((slot) => slot.exists);
+      await initializeSaveAccount();
+      return await summaries();
     } catch (error) {
       console.error('[title] セーブデータを確認できません', error);
-      this.hasSave = false;
+      return null;
     }
-    this.saveChecked = true;
-    // セーブ確認が遅れて完了しても、ユーザーが開いたスロット選択や設定画面を上書きしない。
-    if (this.scene.isActive() && !this.starting && this.menuView === 'main') this.mountMenu();
+  }
+
+  refreshSaveMenu(): void {
+    this.starting = false;
+    this.menuView = 'main';
+    void this.checkSave();
   }
 
   private continueGame(slot: SlotId): void {
     // UI 側の disabled だけに任せず、セーブのないスロットからは続行しない。
     // 非同期のセーブ確認中や、古い UI イベントが残った場合にも新規ゲーム扱いで
     // 読み込み処理へ進ませないための最後のガード。
-    if (this.starting || !this.slots.some((summary) => summary.slot === slot && summary.exists)) return;
+    if (
+      !this.saveChecked ||
+      this.starting ||
+      !this.slots.some((summary) => summary.slot === slot && summary.exists)
+    )
+      return;
     this.starting = true;
     this.game.events.emit('title:continue', slot);
   }
 
   private mountSlotPicker(mode: 'new' | 'continue'): void {
-    if (!this.menuRoot) return;
+    if (!this.menuRoot || !this.saveChecked) return;
     if (mode === 'continue' && !this.hasSave) {
       this.mountMenu();
       return;
@@ -328,14 +401,53 @@ export class TitleScene extends Phaser.Scene {
     this.menuView = 'setup';
     render(
       h(NewGameSetup, {
-        onCancel: () => this.mountMenu(),
+        onCancel: () => {
+          if (!this.starting) this.mountMenu();
+        },
         onStart: (options: NewGameOptions) => this.start(options),
       }),
       this.menuRoot,
     );
   }
 
+  private async openGoogle(): Promise<void> {
+    if (this.openingGoogle) return;
+    const session = accountSession();
+    if (session.saves || session.blocked || !session.available || !session.providers.includes('google')) {
+      this.mountAccount();
+      return;
+    }
+
+    this.openingGoogle = true;
+    try {
+      const url = await signIn('google');
+      if (this.menuRoot && this.menuView === 'main' && !this.starting) location.assign(url);
+    } catch {
+      if (this.menuView === 'main') this.mountAccount(true);
+    } finally {
+      this.openingGoogle = false;
+    }
+  }
+
+  private mountAccount(loginFailed = false): void {
+    if (!this.menuRoot) return;
+    this.menuView = 'account';
+    this.closeAccount?.();
+    this.closeAccount = mountAccountPanel(
+      this.menuRoot,
+      () => {
+        this.closeAccount?.();
+        this.closeAccount = null;
+        this.mountMenu();
+        void this.checkSave();
+      },
+      loginFailed,
+    );
+  }
+
   private unmountMenu(): void {
+    this.closeAccount?.();
+    this.closeAccount = null;
     if (!this.menuRoot) return;
     render(null, this.menuRoot);
     this.menuRoot.remove();
@@ -343,9 +455,11 @@ export class TitleScene extends Phaser.Scene {
   }
 
   /** はじめから：白く光って暗転してから、フィールドへ */
-  private start(options?: NewGameOptions): void {
+  private start(options: NewGameOptions): void {
     if (this.starting) return;
     this.starting = true;
+    const slot = this.selectedSlot;
+    this.game.events.emit('title:prepare-start', options.grade);
     const cam = this.cameras.main;
     this.time.delayedCall(350, () => cam.flash(200, 255, 255, 255));
     this.time.delayedCall(550, () => cam.fadeOut(450, 0, 0, 0));
@@ -355,7 +469,7 @@ export class TitleScene extends Phaser.Scene {
     const go = () => {
       if (started) return;
       started = true;
-      this.game.events.emit('title:start', options, this.selectedSlot);
+      this.game.events.emit('title:start', options, slot);
     };
     this.time.delayedCall(1050, go);
     window.setTimeout(go, 1400);

@@ -15,10 +15,12 @@ export interface StoryCompanionOption {
 
 export function StoryCompanionChoice({
   options,
+  reunion = false,
   onChoose,
   onCancel,
 }: {
   options: StoryCompanionOption[];
+  reunion?: boolean;
   onChoose: (id: StoryCompanionId) => void;
   onCancel: () => void;
 }) {
@@ -50,7 +52,7 @@ export function StoryCompanionChoice({
           <RubyLabel text={t('field.musubiTitle')} />
         </h2>
         <p>
-          <RubyLabel text={t('field.musubiHint')} />
+          <RubyLabel text={t(reunion ? 'field.aomoriRoute.plazaChoiceHint' : 'field.musubiHint')} />
         </p>
         <div class="nq-musubi-list" role="group" aria-label={displayText(t('field.musubiList'))}>
           {options.map((option) => (
@@ -73,7 +75,13 @@ export function StoryCompanionChoice({
           ))}
         </div>
         <div class="nq-musubi-detail" aria-live="polite">
-          <RubyLabel text={current ? current.description : t('field.musubiSelectHint')} />
+          <RubyLabel
+            text={
+              current
+                ? current.description
+                : t(reunion ? 'field.aomoriRoute.plazaChoicePreview' : 'field.musubiSelectHint')
+            }
+          />
         </div>
         <div class="nq-story-choice-actions">
           <button type="button" onClick={onCancel}>

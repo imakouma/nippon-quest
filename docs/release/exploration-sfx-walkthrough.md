@@ -14,7 +14,7 @@
 - `pnpm check:architecture`: 成功。巨大Sceneには接続点だけ追加。
 - `pnpm validate:content`（build前処理）・`pnpm build`・TypeScript: 成功。
 - 変更したソース・テスト・証跡のESLint/Prettierと `git diff --check`: 成功。
-- `pnpm lint`: 今回未変更の既存8ファイルのPrettier違反で失敗。`scripts/audit-battle-balance.ts`、`scripts/gen-manifest.ts`、`SPEC-academic-battle-stats.md`、`src/core/battle/factory.ts`、`tasks/academic-battle-stats-plan.md`、`tests/e2e/startup-retry.spec.ts`、`tests/unit/battle.test.ts`、`tests/unit/meisan.test.ts`。これらの差分は0で、無関係な整形は混ぜていない。
+- `pnpm lint`: 今回未変更の既存8ファイルのPrettier違反で失敗。`scripts/audit-battle-balance.ts`、`scripts/gen-manifest.ts`、`docs/specs/SPEC-academic-battle-stats.md`、`src/core/battle/factory.ts`、`tasks/academic-battle-stats-plan.md`、`tests/e2e/startup-retry.spec.ts`、`tests/unit/battle.test.ts`、`tests/unit/meisan.test.ts`。これらの差分は0で、無関係な整形は混ぜていない。
 - Chromium E2E: 実MP3の取得/デコードとWeb Audioの再生を監視し、4地面の足音、停止、壁、音量0、入口、初回/開封済み宝箱を確認。6回の取得だけで再利用されることも検査。BGMの全場面・勝敗・探索復帰の回帰検査も成功。
 - アプリ内ブラウザ: 4175の新ビルドで戦闘から逃走し、探索へ戻って歩行操作を確認。
 - Graphify: コードのみのローカル解析を実施。外部LLM不使用。

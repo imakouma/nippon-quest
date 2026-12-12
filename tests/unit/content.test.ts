@@ -5,10 +5,12 @@ import {
   bundledFetchReader,
   findBrokenReferences,
   loadContent as loadContentFromFiles,
+  parseContentManifest,
   type ContentIndex,
   type FileReader,
 } from '../../src/core/content/loader';
 import {
+  areaEventSchema,
   itemSchema,
   missionConditionSchema,
   monsterSchema,
@@ -35,6 +37,118 @@ function loadContent(reader: FileReader, opts?: Parameters<typeof loadContentFro
 afterEach(() => vi.unstubAllGlobals());
 
 describe('content loader', () => {
+  it('起動用bundleだけで全コンテンツを読み込め、制作データを重複配信しない', async () => {
+    const bundle = (await read('content-bundle.json')) as Record<string, unknown>;
+    const manifest = parseContentManifest(bundle['manifest.json']);
+    expect(Object.keys(bundle).sort()).toEqual(
+      ['manifest.json', ...Object.values(manifest.files).flat()].sort(),
+    );
+    const content = await loadContentFromFiles(async (path) => {
+      expect(Object.hasOwn(bundle, path)).toBe(true);
+      return bundle[path];
+    });
+    expect(content.areas.size).toBeGreaterThan(0);
+    expect(findBrokenReferences(content)).toEqual([]);
+  });
+
+  it('問題カタログを後方互換に検証する', () => {
+    const base = { generatedAt: '2026-10-29T00:00:00.000Z', files: {}, questions: [] };
+    expect(parseContentManifest(base).questionCatalog).toBeUndefined();
+
+    const manifest = parseContentManifest({
+      ...base,
+      questionCatalog: {
+        version: 1,
+        maxQuestionsPerSet: 30,
+        totalQuestions: 1,
+        subjects: [
+          {
+            subject: 'sansu',
+            count: 1,
+            grades: [
+              {
+                grade: 1,
+                count: 1,
+                units: [
+                  {
+                    unit: 'sansu.g1.tashizan',
+                    slug: 'tashizan',
+                    count: 1,
+                    sets: [
+                      {
+                        file: 'questions/sansu/g1/tashizan/set-001.json',
+                        count: 1,
+                        types: ['choice'],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    });
+
+    expect(manifest.questionCatalog?.totalQuestions).toBe(1);
+    expect(() =>
+      parseContentManifest({
+        ...base,
+        questionCatalog: { ...manifest.questionCatalog, maxQuestionsPerSet: 31 },
+      }),
+    ).toThrow('manifest.json');
+
+    const oversizedSetCatalog = structuredClone(manifest.questionCatalog!);
+    oversizedSetCatalog.subjects[0]!.grades[0]!.units[0]!.sets[0]!.count = 31;
+    expect(() =>
+      parseContentManifest({
+        ...base,
+        questionCatalog: oversizedSetCatalog,
+      }),
+    ).toThrow('manifest.json');
+  });
+
+  it('legacy と scripted のイベント形式を検証する', () => {
+    const scripted = {
+      id: 'aomori-ev-scripted-proof',
+      motifId: 'ringo',
+      trigger: { map: 'aomori-field', objectName: 'ev_scripted_proof' },
+      once: true,
+      steps: [
+        { type: 'dialogue', lines: [{ text: 'りんごを 数[かぞ]えよう。' }] },
+        {
+          type: 'choice',
+          key: 'challenge',
+          lines: [{ text: 'ちょうせん する？' }],
+          choices: ['はい', 'いいえ'],
+        },
+        {
+          type: 'branch',
+          condition: { type: 'choice', key: 'challenge', equals: 0 },
+          then: [
+            {
+              type: 'question',
+              key: 'score',
+              request: { subject: 'sansu', gradeRange: [1, 2], tags: ['theme:apple'] },
+            },
+            {
+              type: 'reward',
+              scoreKey: 'score',
+              table: [{ min: 0, reward: { xp: 5 } }],
+            },
+            { type: 'set-flag', flag: 'aomori-ev-scripted-proof' },
+          ],
+          else: [{ type: 'dialogue', lines: [{ text: 'また あとでね。' }] }],
+        },
+      ],
+    };
+
+    expect(areaEventSchema.safeParse(scripted).success).toBe(true);
+    expect(areaEventSchema.safeParse({ ...scripted, steps: [{ type: 'unknown-command' }] }).success).toBe(
+      false,
+    );
+  });
+
   it('47都道府県と10島を読み込める', async () => {
     const c = await loadContent(read);
     expect(c.areas.size).toBe(47);
@@ -493,7 +607,8 @@ describe('content loader', () => {
     const c = await loadContent(read);
     const areas = new Map(c.areas);
     const aomori = structuredClone(areas.get('aomori')!);
-    const event = aomori.events.find((entry) => entry.rewardByScore.length >= 2)!;
+    const event = aomori.events.find((entry) => 'rewardByScore' in entry && entry.rewardByScore.length >= 2);
+    if (!event || !('rewardByScore' in event)) throw new Error('段階報酬イベントがありません');
     event.rewardByScore = event.rewardByScore.filter((tier) => tier.min !== 0);
     event.rewardByScore[1]!.min = event.rewardByScore[0]!.min;
     areas.set(aomori.id, aomori);
@@ -509,9 +624,11 @@ describe('content loader', () => {
     const c = await loadContent(read);
     const areas = new Map(c.areas);
     const aomori = structuredClone(areas.get('aomori')!);
-    const event = aomori.events.find((entry) =>
-      entry.rewardByScore.some((tier) => (tier.reward.items?.length ?? 0) > 0),
+    const event = aomori.events.find(
+      (entry) =>
+        'rewardByScore' in entry && entry.rewardByScore.some((tier) => (tier.reward.items?.length ?? 0) > 0),
     )!;
+    if (!('rewardByScore' in event)) throw new Error('アイテム報酬イベントがありません');
     const tier = event.rewardByScore.find((entry) => (entry.reward.items?.length ?? 0) > 0)!;
     const item = structuredClone(tier.reward.items![0]!);
     tier.reward.items!.push(item);
@@ -578,11 +695,15 @@ describe('content loader', () => {
     expect(aomori.boss).toBe('aomori-boss-tsugaru-no-nushi');
     expect(aomori.events.length).toBeGreaterThanOrEqual(4);
     expect(aomori.town?.npcs.length).toBeGreaterThanOrEqual(5);
+    expect(aomori.events.filter((event) => 'steps' in event).map((event) => event.id)).toEqual([
+      'aomori-ev-ringoen',
+    ]);
   });
 
   it('恐山イベント後は成績にかかわらずイタコドリが出現する', async () => {
     const c = await loadContent(read);
     const event = c.areas.get('aomori')!.events.find((entry) => entry.id === 'aomori-ev-osorezan')!;
+    if (!('rewardByScore' in event)) throw new Error('恐山イベントが段階報酬ではありません');
 
     for (const tier of event.rewardByScore)
       expect(tier.reward.unlockMonsters, `score ${tier.min}`).toContain('aomori-itakodori');
@@ -617,7 +738,8 @@ describe('content loader', () => {
   it('イベント報酬は score 0 でも必ずある（GDD §7）', async () => {
     const c = await loadContent(read);
     for (const a of c.areas.values())
-      for (const e of a.events) expect(e.rewardByScore.some((r) => r.min === 0)).toBe(true);
+      for (const e of a.events)
+        if ('rewardByScore' in e) expect(e.rewardByScore.some((r) => r.min === 0)).toBe(true);
   });
 
   it('報酬・価格・制作個数は安全整数の範囲だけを受け入れる', () => {
@@ -745,6 +867,7 @@ describe('content loader', () => {
     vi.stubGlobal('fetch', fetchMock);
     const bundledRead = bundledFetchReader('/content');
 
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     await expect(bundledRead('a.json')).resolves.toEqual({ id: 'a' });
     await expect(bundledRead('b.json')).resolves.toEqual({ id: 'b' });
     expect(fetchMock).toHaveBeenCalledTimes(1);

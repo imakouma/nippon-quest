@@ -4,8 +4,9 @@
   "name": "イガニン",
   "area": "mie",
   "motifId": "iga-ninja",
-  "element": "yami",
-  "weakness": "hikari",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 26.4,
     "mp": 7.2,

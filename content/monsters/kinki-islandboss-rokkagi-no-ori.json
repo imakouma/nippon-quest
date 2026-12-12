@@ -4,8 +4,9 @@
   "name": "ロッカギノオリ",
   "area": "kinki",
   "motifId": "six-archives",
-  "element": "hikari",
-  "weakness": "yami",
+  "element": "hino",
+  "subjectAffinity": "kokugo",
+  "weakness": "mizu",
   "baseStats": {
     "hp": 714,
     "mp": 97.2,
@@ -74,7 +75,7 @@
     },
     {
       "hpBelow": 0.25,
-      "element": "yami",
+      "element": "esper",
       "skills": [
         "sk-yami-no-uta",
         "sk-shiraberu",

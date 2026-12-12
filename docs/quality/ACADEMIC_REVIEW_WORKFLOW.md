@@ -25,7 +25,7 @@ pnpm audit:academic-review
 
 ## 2. 人間が内容を確認する
 
-1. `pnpm dev:hmr` で Question Playground を起動する。
+1. `pnpm dev:hmr` で問題レビューを起動する。
 2. キューの `questionIds` を1件ずつ開き、設問、正解、解説、学年、単元、選択肢、画像・地図の対応を確認する。
 3. 学習指導要領との対応だけでなく、個々の事実を支える一次資料を確認する。
 4. 人口、生産量、順位、制度、現在の地名など変化し得る事実は、確認日現在の行政機関・公的統計・公式資料を使う。
@@ -37,7 +37,7 @@ pnpm audit:academic-review
 
 ```bash
 pnpm academic-review:record -- \
-  --file questions/rika/g6/combustion-quality.json \
+  --file questions/rika/g6/combustion-quality/set-001.json \
   --reviewer "確認者名" \
   --date 2026-10-22 \
   --source mext-elementary-curriculum-2017 \
@@ -52,7 +52,7 @@ pnpm academic-review:record -- \
 
 ```bash
 pnpm academic-review:record -- \
-  --file questions/rika/g6/combustion-quality.json \
+  --file questions/rika/g6/combustion-quality/set-001.json \
   --reviewer "確認者名" \
   --date 2026-10-22 \
   --source mext-elementary-curriculum-2017 \

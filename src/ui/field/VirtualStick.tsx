@@ -49,8 +49,10 @@ export function VirtualStick({
       class={`nq-virtual-stick ${active ? 'is-active' : ''}`}
       role="group"
       aria-label={label}
+      // Phaser also listens for window touchstart; the stick owns this gesture.
+      onTouchStart={(event) => event.stopPropagation()}
       onPointerDown={(event) => {
-        if (pointerId.current !== null) return;
+        if (event.button !== 0 || pointerId.current !== null) return;
         event.preventDefault();
         pointerId.current = event.pointerId;
         event.currentTarget.setPointerCapture(event.pointerId);
@@ -68,7 +70,7 @@ export function VirtualStick({
       <span
         class="nq-virtual-stick-knob"
         aria-hidden="true"
-        style={{ transform: `translate(calc(-50% + ${offset.x * 40}px), calc(-50% + ${offset.y * 40}px))` }}
+        style={{ transform: `translate(calc(-50% + ${offset.x * 76}%), calc(-50% + ${offset.y * 76}%))` }}
       />
     </div>
   );

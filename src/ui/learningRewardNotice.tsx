@@ -4,6 +4,7 @@ import { t } from './i18n';
 import { RubyLabel } from './RubyLabel';
 
 export interface LearningRewardNotice {
+  skills?: { name: string; level: number; learned: boolean }[];
   earned: number;
   reasons: LearningRewardReason[];
 }
@@ -22,7 +23,13 @@ export function showLearningRewardNotice(layer: HTMLElement, reward: LearningRew
   }
   const lines = [
     ...reward.reasons.map((reason) => t(`field.learningRewardReason.${reason}`)),
-    t('field.learningRewardGained', { n: reward.earned }),
+    ...(reward.earned ? [t('field.learningRewardGained', { n: reward.earned })] : []),
+    ...(reward.skills ?? []).map((skill) =>
+      t(skill.learned ? 'field.roadmapLearnedSkill' : 'field.roadmapSkillGrew', {
+        name: skill.name,
+        level: skill.level,
+      }),
+    ),
   ];
   render(<RubyLabel text={lines.join('\n')} as="p" />, host);
   window.clearTimeout(clearTimer);

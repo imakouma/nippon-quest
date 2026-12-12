@@ -17,6 +17,8 @@ export interface BattleSummary {
   enemyLevel: number;
   heroHp: number;
   heroMp: number;
+  heroSkillMp?: Record<string, number>;
+  monsterSkillMp?: Record<string, Record<string, number>>;
   heroMaxHp: number;
   heroMaxMp: number;
   xp: number;
@@ -42,6 +44,24 @@ const bump = (rec: Record<string, number>, key: string, n = 1) => {
   rec[key] = addProgressValue(rec[key] ?? 0, n);
 };
 
+export function awardedBattleDrops(
+  inventory: GameState['inventory'],
+  summary: Pick<BattleSummary, 'items' | 'drops'>,
+): string[] {
+  const awarded = new Map<string, number>();
+  return summary.drops.filter((id) => {
+    const before = summary.items[id] ?? inventory[id] ?? 0;
+    const count = awarded.get(id) ?? 0;
+    if (addProgressValue(before, count + 1) - before <= count) return false;
+    awarded.set(id, count + 1);
+    return true;
+  });
+}
+
+export function battleDefeatGoldLoss(gold: number, rate: number): number {
+  return Math.floor(gold * rate);
+}
+
 export function applyBattleResult(
   prev: GameState,
   r: BattleSummary,
@@ -58,13 +78,20 @@ export function applyBattleResult(
     bump(gs.progress.counters, `perfect:${subject}`, n);
 
   if (r.outcome === 'defeat') {
-    goldLost = Math.floor(gs.player.gold * settings.defeatGoldLossRate);
+    goldLost = battleDefeatGoldLoss(gs.player.gold, settings.defeatGoldLossRate);
     gs.player.gold -= goldLost;
     gs.player.hp = r.heroMaxHp;
     gs.player.mp = r.heroMaxMp;
+    gs.player.skillMp = {};
+    for (const monster of gs.party.owned) monster.skillMp = {};
   } else {
     gs.player.hp = Math.max(1, Math.min(r.heroMaxHp, r.heroHp));
     gs.player.mp = Math.max(0, Math.min(r.heroMaxMp, r.heroMp));
+    if (r.heroSkillMp) gs.player.skillMp = { ...r.heroSkillMp };
+    for (const monster of gs.party.owned) {
+      const mp = r.monsterSkillMp?.[monster.uid];
+      if (mp) monster.skillMp = { ...mp };
+    }
   }
 
   if (r.outcome === 'victory') {
@@ -117,9 +144,15 @@ export function xpToNextLevel(
 
 /** けいけんち から きまる レベル（xp.json の 表で、xp が とどいている いちばん 上の レベル） */
 export function levelForXp(table: readonly number[], xp: number, levelCap = table.length): number {
-  let lv = 1;
-  while (lv < levelCap && table[lv] !== undefined && xp >= table[lv]!) lv++;
-  return lv;
+  let level = 1;
+  let upper = Math.min(Math.ceil(levelCap), table.length);
+  while (level < upper) {
+    const mid = Math.ceil((level + upper) / 2);
+    const threshold = table[mid - 1];
+    if (threshold !== undefined && xp >= threshold) level = mid;
+    else upper = mid - 1;
+  }
+  return level;
 }
 
 /**

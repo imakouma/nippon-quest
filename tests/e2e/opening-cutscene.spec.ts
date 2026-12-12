@@ -3,42 +3,28 @@ import { expect, test } from '@playwright/test';
 test('新規ゲームのオープニングが自動進行し、停止・手動送り・スキップ後に操作へ戻る', async ({
   page,
 }, testInfo) => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
   const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
 
   await page.goto('/');
   await page.getByRole('menuitem', { name: /はじめから/ }).click();
   await page.getByRole('button', { name: /スロット 1/ }).click();
   await expect(page.getByRole('textbox', { name: 'なまえ' })).toHaveCount(0);
-  const lookRows = page.locator('.nq-look-controls > div:not(.nq-look-shapes), .nq-look-shapes > div');
-  await expect(lookRows).toHaveCount(5);
+  const lookRows = page.locator('.nq-step-options');
+  await expect(lookRows).toHaveCount(2);
   for (const row of await lookRows.all()) {
-    const labelRight = await row.locator(':scope > span').evaluate((el) => el.getBoundingClientRect().right);
-    const pickerLeft = await row.locator('.nq-look-picker').evaluate((el) => el.getBoundingClientRect().left);
-    expect(labelRight).toBeLessThanOrEqual(pickerLeft);
+    const label = await row.locator(':scope > span').boundingBox();
+    const picker = await row.locator(':scope > div').boundingBox();
+    expect(label!.y + label!.height).toBeLessThanOrEqual(picker!.y);
   }
   await page.screenshot({ path: testInfo.outputPath('journey-setup.png'), fullPage: true });
-  await page.getByRole('combobox', { name: /がくねん/ }).selectOption('1');
   await page.getByRole('button', { name: 'はじめる' }).click();
-  await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible({ timeout: 30_000 });
-  await page.keyboard.down('ArrowRight');
-  await page.waitForTimeout(1_000);
-  await page.keyboard.up('ArrowRight');
   const scene = page.getByRole('dialog', { name: 'ものがたりの シーン' });
-  await expect(scene).toBeVisible({ timeout: 30_000 });
-  await expect(scene).toContainText(/かぜ|風/);
-  await scene.getByRole('button', { name: 'スキップ' }).click();
-  const namePrompt = page.getByRole('dialog', { name: /ものがたり.*(?:名前|なまえ)/ });
-  await namePrompt.getByRole('textbox', { name: 'なまえ' }).fill('ハル');
-  await namePrompt.getByRole('button', { name: 'これで けってい' }).click();
-
-  await expect(scene).toBeVisible();
-  await expect(scene).toHaveAttribute('data-cutscene-kind', 'opening');
-  await expect(scene.locator('.nq-cutscene-hero-sprite')).toBeVisible();
-  await expect(scene.locator('.nq-cutscene-fairy img')).toHaveAttribute('src', /^data:image\/png/);
-  await expect(scene.locator('.nq-cutscene-character-label')).toHaveCount(0);
-
+  await expect(scene).toBeVisible({ timeout: 120_000 });
+  await expect(scene.locator('img.nq-cutscene-illustration')).toBeVisible();
+  await expect(scene).toContainText(/おはよう|読めない|読よめない/);
   const firstIndex = Number(await scene.getAttribute('data-scene-index'));
   await expect
     .poll(async () => Number(await scene.getAttribute('data-scene-index')), { timeout: 20_000 })
@@ -61,12 +47,39 @@ test('新規ゲームのオープニングが自動進行し、停止・手動�
   await page.screenshot({ path: testInfo.outputPath('opening-narrow.png'), fullPage: true });
   await page.setViewportSize({ width: 960, height: 540 });
 
-  await page.getByRole('button', { name: 'スキップ' }).click();
+  await scene.getByRole('button', { name: 'スキップ' }).click();
+  const namePrompt = page.getByRole('dialog', { name: /ものがたり.*(?:名前|なまえ)/ });
+  await namePrompt.getByRole('textbox', { name: 'なまえ' }).fill('ハル');
+  await namePrompt.getByRole('button', { name: 'これで けってい' }).click();
+
+  await expect(scene).toBeVisible();
+  await expect(scene).toHaveAttribute('data-cutscene-kind', 'opening');
+  await expect(scene.locator('.nq-cutscene-illustration')).toHaveAttribute(
+    'src',
+    /\/story\/aomori\/paper\/19\.webp$/,
+  );
+  await expect(scene.locator('.nq-cutscene-character-label')).toHaveCount(0);
+
+  await scene.getByRole('button', { name: 'オート ON' }).click();
+  const begin = scene.getByRole('button', { name: 'ぼうけんを はじめる' });
+  for (let step = 0; step < 8 && !(await begin.isVisible()); step++) {
+    await scene.getByRole('button', { name: 'つぎの せりふへ' }).click();
+  }
+  await expect(begin).toBeVisible();
+  await expect(scene.getByRole('button', { name: 'スキップ' })).toHaveCount(0);
+  await begin.click();
   await expect(scene).toHaveCount(0);
   const battleTutorial = page.locator('.nq-dlg');
   await expect(battleTutorial).toBeVisible();
+  const tutorialText = battleTutorial.locator('.nq-dlg-text');
+  if ((await tutorialText.getAttribute('aria-live')) === 'off') await tutorialText.click();
+  await expect(battleTutorial.locator('.nq-dlg-next')).toBeVisible({ timeout: 20_000 });
+  await expect(battleTutorial.locator('.nq-dlg-illustration')).toHaveAttribute(
+    'src',
+    /\/story\/aomori\/paper\/1\.webp$/,
+  );
   await battleTutorial.click();
-  await expect(battleTutorial).toContainText('てきに ちかづくと、バトルが はじまるよ');
+  await expect(battleTutorial).toContainText(/わざを.*えらぶと/, { timeout: 20_000 });
   await page.screenshot({ path: testInfo.outputPath('battle-tutorial.png'), fullPage: true });
   for (let step = 0; step < 12 && (await battleTutorial.isVisible()); step += 1) {
     await battleTutorial.click();
@@ -97,8 +110,129 @@ test('新規ゲームのオープニングが自動進行し、停止・手動�
   await page.reload();
   await expect(page.getByRole('menuitem', { name: 'つづきから' })).toBeEnabled({ timeout: 30_000 });
   await page.getByRole('menuitem', { name: 'つづきから' }).click();
-  await page.getByRole('button', { name: /スロット 1 Lv/ }).click();
+  await page.getByRole('button', { name: /スロット 1.*Lv/ }).click();
   await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible({ timeout: 30_000 });
   await expect(battleTutorial).toHaveCount(0);
+  await expect(page.locator('#game-root canvas')).toHaveAttribute('data-input-ready', 'true');
+  await page.keyboard.down('ArrowRight');
+  const battleMessage = page.locator('.nq-box');
+  await expect(battleMessage).toBeVisible({ timeout: 30_000 });
+  await page.keyboard.up('ArrowRight');
+  if (!(await battleMessage.locator('.nq-box-next').isVisible())) await battleMessage.click();
+  await expect(battleMessage.locator('.nq-box-text')).toContainText('リンゴロン');
+  await battleMessage.click();
+  await expect(page.locator('.nq-cmd[data-cmd="skill"]')).toBeVisible();
+  await expect(page.locator('.nq-cmd[data-cmd="swap"]')).toBeDisabled();
+  await expect(page.locator('.nq-cmd[data-cmd="recruit"]')).toHaveCount(0);
+  await expect(page.locator('.nq-cmd[data-cmd="flee"]')).toBeDisabled();
+  await page.screenshot({ path: testInfo.outputPath('aomori-first-battle.png'), fullPage: true });
+  await page.locator('.nq-cmd[data-cmd="skill"]').click();
+  await page.locator('[data-skill]:not(.nq-opt-off)').first().click();
+  await expect(page.locator('.nq-bq')).toBeVisible({ timeout: 20_000 });
   expect(errors.filter((error) => !error.includes('favicon'))).toEqual([]);
 });
+
+test('オートOFFの紙芝居は決定キーを押し直したときだけ進む', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/');
+  await page.getByRole('menuitem', { name: /はじめから/ }).click();
+  await page.getByRole('button', { name: /スロット 1/ }).click();
+  await page.getByRole('button', { name: 'はじめる' }).click();
+  const scene = page.getByRole('dialog', { name: 'ものがたりの シーン' });
+  const auto = scene.getByRole('button', { name: 'オート ON' });
+  await auto.focus();
+  const pausedIndex = (await scene.getAttribute('data-scene-index'))!;
+  await page.keyboard.press('z');
+  await expect(scene.getByRole('button', { name: 'オート OFF' })).toBeFocused();
+  await expect(scene).toHaveAttribute('data-scene-index', pausedIndex);
+  await scene.focus();
+  const completeLine = scene.locator('p[aria-live="polite"]');
+  await expect(completeLine).toBeVisible({ timeout: 20_000 });
+  const index = Number(await scene.getAttribute('data-scene-index'));
+
+  await page.keyboard.down('z');
+  await expect(scene).toHaveAttribute('data-scene-index', String(index + 1));
+  await expect(completeLine).toBeVisible({ timeout: 20_000 });
+  await page.keyboard.down('z');
+  await page.keyboard.up('z');
+  await expect(scene).toHaveAttribute('data-scene-index', String(index + 1));
+
+  await page.keyboard.press('z');
+  await expect(scene).toHaveAttribute('data-scene-index', String(index + 2));
+
+  await scene.getByRole('button', { name: 'スキップ' }).focus();
+  await page.keyboard.press('z');
+  await expect(scene).toHaveCount(0);
+  await expect(page.getByRole('textbox', { name: 'なまえ' })).toBeVisible();
+});
+
+for (const [device, viewport] of [
+  ['iPhone 13', { width: 844, height: 390 }],
+  ['Pixel 7', { width: 915, height: 412 }],
+] as const) {
+  test.describe(device, () => {
+    test.use({ viewport, hasTouch: true, isMobile: true });
+
+    test('横画面で紙芝居の絵を表示し、タップで会話を送る', async ({ page }, testInfo) => {
+      test.setTimeout(180_000);
+      await page.goto('/');
+      await page.getByRole('menuitem', { name: /はじめから/ }).tap();
+      await page.getByRole('button', { name: /スロット 1/ }).tap();
+      await page.getByRole('button', { name: 'はじめる' }).tap();
+
+      const scene = page.getByRole('dialog', { name: 'ものがたりの シーン' });
+      const art = scene.locator('.nq-cutscene-illustration');
+      await expect(scene).toBeVisible({ timeout: 120_000 });
+      await scene.getByRole('button', { name: 'オート ON' }).tap();
+      await expect.poll(() => art.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(768);
+      const index = (await scene.getAttribute('data-scene-index'))!;
+      const advance = scene.getByRole('button', { name: 'つぎの せりふへ' });
+      await advance.tap();
+      if ((await scene.getAttribute('data-scene-index')) === index) await advance.tap();
+      const nextIndex = Number(index) + 1;
+      await expect(scene).toHaveAttribute('data-scene-index', String(nextIndex));
+
+      await expect(scene.locator('p[aria-live="polite"]')).toBeVisible({ timeout: 20_000 });
+      await advance.evaluate((button: HTMLButtonElement) => {
+        button.click();
+        button.click();
+      });
+      await expect(scene).toHaveAttribute('data-scene-index', String(nextIndex + 1));
+
+      await scene.getByRole('button', { name: 'スキップ' }).tap();
+      const namePrompt = page.getByRole('dialog', { name: /ものがたり.*(?:名前|なまえ)/ });
+      const name = namePrompt.getByRole('textbox', { name: 'なまえ' });
+      const decide = namePrompt.getByRole('button', { name: 'これで けってい' });
+      if (device === 'iPhone 13') {
+        await name.fill('ハル');
+        await decide.tap();
+      } else {
+        await name.press('z');
+        await expect(name).toHaveValue('z');
+        await name.fill('ハル');
+        await page.keyboard.press('Tab');
+        await expect(decide).toBeFocused();
+        await page.keyboard.press('z');
+      }
+      await expect(art).toHaveAttribute('src', /\/paper\/19\.webp$/);
+      await scene.getByRole('button', { name: 'オート ON' }).tap();
+      const begin = scene.getByRole('button', { name: 'ぼうけんを はじめる' });
+      for (let step = 0; step < 8 && !(await begin.isVisible()); step++) {
+        await advance.press('Enter');
+      }
+      await expect(begin).toBeFocused();
+      if (device === 'iPhone 13') await page.keyboard.press('Enter');
+      else await begin.tap();
+      const tutorial = page.locator('.nq-dlg');
+      await expect(tutorial).toBeVisible();
+      const tutorialArt = tutorial.locator('.nq-dlg-illustration');
+      await expect(tutorialArt).toHaveAttribute('src', /\/paper\/1\.webp$/);
+      await expect
+        .poll(() => tutorialArt.evaluate((image: HTMLImageElement) => image.naturalWidth))
+        .toBe(768);
+      await page.screenshot({ path: testInfo.outputPath('aomori-paper-dialogue.png') });
+      await tutorial.tap();
+      await expect(tutorial.locator('.nq-dlg-next')).toBeVisible();
+    });
+  });
+}

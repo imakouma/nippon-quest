@@ -57,7 +57,8 @@
             "properties": {
               "prompt": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "description": "問題文（RubyText）"
               },
               "pairs": {
                 "type": "array",
@@ -69,11 +70,13 @@
                       "properties": {
                         "text": {
                           "type": "string",
-                          "minLength": 1
+                          "minLength": 1,
+                          "description": "RubyText"
                         },
                         "image": {
                           "type": "string",
-                          "minLength": 1
+                          "minLength": 1,
+                          "description": "assets/ からの相対パス"
                         }
                       },
                       "additionalProperties": false
@@ -83,11 +86,13 @@
                       "properties": {
                         "text": {
                           "type": "string",
-                          "minLength": 1
+                          "minLength": 1,
+                          "description": "RubyText"
                         },
                         "image": {
                           "type": "string",
-                          "minLength": 1
+                          "minLength": 1,
+                          "description": "assets/ からの相対パス"
                         }
                       },
                       "additionalProperties": false

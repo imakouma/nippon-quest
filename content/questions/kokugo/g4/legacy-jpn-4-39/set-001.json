@@ -1,0 +1,91 @@
+[
+  {
+    "id": "kokugo.g4.supplemental.story-b.0001",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-39",
+    "tags": ["source:codex-supplemental", "reviewed:source-aligned-v1"],
+    "payload": {
+      "prompt": "「ミカは発表[はっぴょう]の前[まえ]は手[て]が震[ふる]えていた。発表[はっぴょう]の後[あと]、笑顔[えがお]で席[せき]に戻[もど]った。」気持[きも]ちはどう変[か]わった？",
+      "choices": [
+        {
+          "id": "a",
+          "text": "不安[ふあん]から安心[あんしん]へ"
+        },
+        {
+          "id": "b",
+          "text": "安心[あんしん]から怒[いか]りへ"
+        },
+        {
+          "id": "c",
+          "text": "喜[よろこ]びから悲[かな]しみへ"
+        }
+      ],
+      "answer": "a",
+      "shuffle": true
+    },
+    "explanation": "手[て]の震[ふる]えと笑顔[えがお]を根拠[こんきょ]に気持[きも]ちの変化[へんか]を考[かんが]える。"
+  },
+  {
+    "id": "kokugo.g4.supplemental.story-b.0002",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-39",
+    "tags": ["source:codex-supplemental", "reviewed:source-aligned-v1"],
+    "payload": {
+      "prompt": "「ケンは失敗[しっぱい]して下[した]を向[む]いた。友[とも]だちの言葉[ことば]を聞[き]くと、もう一度[いちど]やってみようと立[た]ち上[あ]がった。」ケンの変化[へんか]はどれ？",
+      "choices": [
+        {
+          "id": "a",
+          "text": "落[お]ち込[こ]んだ気持[きも]ちから意欲[いよく]へ"
+        },
+        {
+          "id": "b",
+          "text": "喜[よろこ]びから退屈[たいくつ]へ"
+        },
+        {
+          "id": "c",
+          "text": "驚[おどろ]きから怒[いか]りへ"
+        }
+      ],
+      "answer": "a",
+      "shuffle": true
+    },
+    "explanation": "人物[じんぶつ]の行動[こうどう]の変化[へんか]を比[くら]べて気持[きも]ちを捉[とら]える。"
+  },
+  {
+    "id": "legacy.kokugo.g4.jpn-4-39.6d99d371877a",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-39",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:jpn_4_39", "reviewed:structural-v1"],
+    "timeLimitSec": 90,
+    "payload": {
+      "prompt": "練習用[れんしゅうよう]の短文[たんぶん]\n\n牛[うし]のモモがえさを食[た]べず、ケンは心配[しんぱい]でねむれなかった。翌朝[よくあさ]、少[すこ]し食[た]べたのを見[み]て、ほっとした。元気[げんき]に歩[ある]く姿[すがた]を見[み]ると、「やったあ！」と飛[と]び上[あ]がった。\n\nケンの気持[きも]ちの変化[へんか]はどれ？",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "不安[ふあん]→安心[あんしん]→大[おお]きな喜[よろこ]び"
+        },
+        {
+          "id": "c2",
+          "text": "喜[よろこ]び→悲[かな]しみ→怒[いか]り"
+        },
+        {
+          "id": "c3",
+          "text": "驚[おどろ]き→怒[いか]り→あきれ"
+        },
+        {
+          "id": "c4",
+          "text": "初[はじ]めから終[お]わりまで心配[しんぱい]"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "ねむれない、ほっとする、喜[よろこ]んで飛[と]び上[あ]がるという三[みっ]つの様子[ようす]を順[じゅん]に読[よ]み取[と]ります。"
+  }
+]

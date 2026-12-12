@@ -1,44 +1,116 @@
+import type { GameState } from '../../core/state/schema';
 /**
  * フィールドの DOM 部品：地図ボタン（HUD）、移動したときの場所の名前、名所のカットイン。
  * ロジックは持たない。Overworld シーンが props を渡して render する。
  */
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { michiruCanvas } from '../../rendering/overworld/fieldArt';
 import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
+import { ContextActionButton, type ContextActionView } from './ContextActionButton';
 import { RegionMiniMap, type RegionMiniView } from './RegionMiniMap';
 import { VirtualStick, type VirtualStickDirection } from './VirtualStick';
+import { DirectionPad } from './DirectionPad';
 import './field.css';
 
 export interface FieldHudProps {
   /** 左上の小さな地図（いまいる地方。行ったことのある県だけ はっきり）。タップで県の大きな地図 */
   map: RegionMiniView | null;
   mapName: string;
+  mapAreaName?: string;
   mapLabel: string;
   onAreaMap: () => void;
+  onJournal: (label: string) => void;
   /** メニュー（ずかん・どうぐ・そうび）を ひらく */
   menuLabel: string;
   onMenu: () => void;
-  onMove: (direction: VirtualStickDirection | null) => void;
-  /** 開発者モード（ぜんぶの 場所へ ワープ）。開発サーバーか ?dev のときだけ ボタンを出す */
+  onMove: (direction: VirtualStickDirection | null, singleStep?: boolean) => void;
+  movementControl?: 'stick' | 'dpad';
+  touchLayout?: GameState['settings']['touchLayout'];
+  /** Scene が一度だけ解決した、キーボード操作と共通のアクション。 */
+  action?: ContextActionView | null;
+  guidance?: {
+    direction:
+      'up' | 'upRight' | 'right' | 'downRight' | 'down' | 'downLeft' | 'left' | 'upLeft' | 'map' | 'none';
+    label: string;
+    marker?: { x: number; y: number; angle: number };
+  } | null;
+  showDirection?: boolean;
+  /** 開発者モード（ぜんぶの 場所へ ワープ）。ローカル開発環境だけボタンを出す */
   dev?: { label: string; on: boolean; onToggle: () => void };
 }
 
 export function FieldHud({
   map,
   mapName,
+  mapAreaName,
   mapLabel,
   onAreaMap,
+  onJournal,
   menuLabel,
   onMenu,
   onMove,
+  movementControl = 'stick',
+  touchLayout,
+  action = null,
+  guidance = null,
+  showDirection = false,
   dev,
 }: FieldHudProps) {
+  const michiruArt = useMemo(() => michiruCanvas().toDataURL(), []);
   return (
-    <div class="nq-fhud">
-      <VirtualStick label={t('field.moveStick')} onDirection={onMove} />
-      {map && <RegionMiniMap region={map} label={mapLabel} displayLabel={mapName} onOpen={onAreaMap} />}
+    <div
+      class="nq-fhud"
+      onKeyDown={(event) => {
+        const button = event.target;
+        if (event.key.toLowerCase() !== 'z' || !(button instanceof HTMLButtonElement)) return;
+        if (!button.matches('button[aria-keyshortcuts~="Z"]')) return;
+        event.preventDefault();
+        if (!event.repeat) button.click();
+      }}
+      style={
+        touchLayout
+          ? {
+              '--touch-x': `${touchLayout.x}%`,
+              '--touch-y': `${touchLayout.y}%`,
+              '--touch-size': `${(144 * touchLayout.size) / 100}px`,
+              '--touch-opacity': touchLayout.opacity / 100,
+            }
+          : undefined
+      }
+    >
+      {movementControl === 'dpad' ? (
+        <DirectionPad onDirection={onMove} onStep={(direction) => onMove(direction, true)} />
+      ) : (
+        <VirtualStick label={t('field.moveStick')} onDirection={onMove} />
+      )}
+      {map && (
+        <div class="nq-fhud-map">
+          <RegionMiniMap
+            region={map}
+            label={mapLabel}
+            displayLabel={mapName}
+            areaName={mapAreaName}
+            onOpen={onAreaMap}
+          />
+          {guidance && (
+            <button
+              type="button"
+              class="nq-quest-objective"
+              aria-keyshortcuts="Z"
+              onClick={() => onJournal(guidance.label)}
+              aria-label={displayText(t('field.journalOpenGoal', { goal: guidance.label }))}
+            >
+              <img class="nq-objective-face" src={michiruArt} alt="" />
+              <span class="nq-objective-text">
+                <RubyLabel text={guidance.label} />
+              </span>
+            </button>
+          )}
+        </div>
+      )}
       <div class="nq-fhud-right">
         {dev && (
           <button
@@ -51,12 +123,31 @@ export function FieldHud({
             {dev.label}
           </button>
         )}
-        <button type="button" class="nq-win nq-fhud-btn" aria-keyshortcuts="I" onClick={onMenu}>
+        <button type="button" class="nq-win nq-fhud-btn" aria-keyshortcuts="I Z" onClick={onMenu}>
           <PixelIcon name="role-shop" scale={3} />
           {menuLabel}
         </button>
         {/* にほんちずは 左上の地図（ひらいた地図の「にほんちず」ボタン）から */}
       </div>
+      {guidance && showDirection && guidance.direction !== 'none' && (
+        <div
+          class={`nq-quest-direction nq-quest-direction-${guidance.direction}`}
+          aria-hidden="true"
+          style={
+            guidance.marker ? { left: `${guidance.marker.x}px`, top: `${guidance.marker.y}px` } : undefined
+          }
+        >
+          <img class="nq-quest-face" src={michiruArt} alt="" />
+          <svg
+            class="nq-quest-arrow"
+            viewBox="0 0 24 36"
+            style={{ transform: `rotate(${guidance.marker?.angle ?? -90}deg)` }}
+          >
+            <path d="M12 2 22 14H16V34H8V14H2Z" />
+          </svg>
+        </div>
+      )}
+      <ContextActionButton action={action} />
     </div>
   );
 }
@@ -107,17 +198,23 @@ export interface LandmarkCutinProps {
 
 /** 名所・特産品・宝箱の中身を見つけたときのカットイン（タップで早送り） */
 export function LandmarkCutin({ title, name, kind, kindLabel, image, icon, onDone }: LandmarkCutinProps) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const [imgOk, setImgOk] = useState(!!image);
   const done = useOnce(onDone);
   const announcement = [title, name, kindLabel].map(displayText).join(' ');
   useEffect(() => {
+    buttonRef.current?.focus({ preventScroll: true });
     const id = setTimeout(done, 2200);
     return () => clearTimeout(id);
   }, []);
   return (
     <button
+      ref={buttonRef}
       type="button"
       class="nq-cutin"
+      onKeyDown={(event) => {
+        if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault();
+      }}
       aria-label={`${announcement} ${t('ui.dismissCutin')}`}
       aria-live="polite"
       aria-atomic="true"

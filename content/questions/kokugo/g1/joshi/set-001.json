@@ -1,0 +1,324 @@
+[
+  {
+    "id": "kokugo.g1.joshi.0001",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.joshi",
+    "payload": {
+      "prompt": "「学校[がっこう]___行[い]く。」の空欄[くうらん]に入[はい]る正[ただ]しいことばはどれ？",
+      "choices": [
+        {
+          "id": "a",
+          "text": "を"
+        },
+        {
+          "id": "b",
+          "text": "が"
+        },
+        {
+          "id": "c",
+          "text": "へ"
+        },
+        {
+          "id": "d",
+          "text": "は"
+        }
+      ],
+      "answer": "c",
+      "shuffle": true,
+      "promptImage": "questions/kokugo/visuals/g1-school-direction.svg",
+      "promptSpeech": "「学校[がっこう]___行[い]く。」の空欄[くうらん]に入[はい]る正[ただ]しいことばはどれ？ 子どもから がっこうの たてものに むかう やじるし。"
+    },
+    "explanation": "向[む]かう方向[ほうこう]を表[あらわ]すときは「へ（え）」を使[つか]います。"
+  },
+  {
+    "id": "kokugo.g1.joshi.0002",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.joshi",
+    "payload": {
+      "prompt": "「わたし___しょうがくせいです。」の空欄[くうらん]に入[はい]る文字[もじ]はどれ？",
+      "choices": [
+        {
+          "id": "a",
+          "text": "わ"
+        },
+        {
+          "id": "b",
+          "text": "は"
+        },
+        {
+          "id": "c",
+          "text": "あ"
+        },
+        {
+          "id": "d",
+          "text": "や"
+        }
+      ],
+      "answer": "b",
+      "shuffle": true
+    },
+    "explanation": "「わたしは」の「は」は「わ」と読[よ]みますが、「は」と書[か]きます。",
+    "tags": [
+      "speech:disabled"
+    ]
+  },
+  {
+    "id": "kokugo.g1.joshi.0003",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.joshi",
+    "payload": {
+      "prompt": "「ぼく___いぬが好[す]きだ。」の空欄[くうらん]に入[はい]ることばはどれ？",
+      "choices": [
+        {
+          "id": "a",
+          "text": "を"
+        },
+        {
+          "id": "b",
+          "text": "へ"
+        },
+        {
+          "id": "c",
+          "text": "は"
+        },
+        {
+          "id": "d",
+          "text": "に"
+        }
+      ],
+      "answer": "c",
+      "shuffle": true
+    },
+    "explanation": "「ぼくについて話[はな]します」というときは、「ぼくは」と書[か]きます。「いぬが」の「が」と役割[やくわり]を分[わ]けて考[かんが]えましょう。"
+  },
+  {
+    "id": "kokugo.g1.joshi.0004",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.joshi",
+    "payload": {
+      "prompt": "「えんぴつ___消[け]しゴムを買[か]う。」の空欄[くうらん]に入[はい]ることばはどれ？",
+      "choices": [
+        {
+          "id": "a",
+          "text": "は"
+        },
+        {
+          "id": "b",
+          "text": "と"
+        },
+        {
+          "id": "c",
+          "text": "が"
+        },
+        {
+          "id": "d",
+          "text": "を"
+        }
+      ],
+      "answer": "b",
+      "shuffle": true,
+      "promptImage": "questions/kokugo/visuals/g1-stationery.svg",
+      "promptSpeech": "「えんぴつ___消[け]しゴムを買[か]う。」の空欄[くうらん]に入[はい]ることばはどれ？ えんぴつ 1本、けしゴム 1こ。左右に ならぶ 文ぼうぐ。"
+    },
+    "explanation": "物[もの]を並[なら]べるときは「と」を使[つか]います。"
+  },
+  {
+    "id": "kokugo.g1.joshi.0005",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.joshi",
+    "payload": {
+      "prompt": "「おとうと___走[はし]る。」の空欄[くうらん]に入[はい]ることばはどれ？",
+      "choices": [
+        {
+          "id": "a",
+          "text": "を"
+        },
+        {
+          "id": "b",
+          "text": "に"
+        },
+        {
+          "id": "c",
+          "text": "が"
+        },
+        {
+          "id": "d",
+          "text": "へ"
+        }
+      ],
+      "answer": "c",
+      "shuffle": true
+    },
+    "explanation": "「〜が走[はし]る」のように「が」を使[つか]います。"
+  },
+  {
+    "id": "kokugo.g1.joshi.0006",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.joshi",
+    "payload": {
+      "prompt": "「こうえん___あそぶ。」の空欄[くうらん]に入[はい]ることばはどれ？",
+      "choices": [
+        {
+          "id": "a",
+          "text": "で"
+        },
+        {
+          "id": "b",
+          "text": "を"
+        },
+        {
+          "id": "c",
+          "text": "は"
+        },
+        {
+          "id": "d",
+          "text": "へ"
+        }
+      ],
+      "answer": "a",
+      "shuffle": true
+    },
+    "explanation": "うごきをする場所[ばしょ]には「で」を使[つか]います。"
+  },
+  {
+    "id": "kokugo.g1.joshi.0007",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.joshi",
+    "payload": {
+      "prompt": "「ともだち___会[あ]う。」の空欄[くうらん]に入[はい]ることばはどれ？",
+      "choices": [
+        {
+          "id": "a",
+          "text": "を"
+        },
+        {
+          "id": "b",
+          "text": "へ"
+        },
+        {
+          "id": "c",
+          "text": "に"
+        },
+        {
+          "id": "d",
+          "text": "で"
+        }
+      ],
+      "answer": "c",
+      "shuffle": true
+    },
+    "explanation": "会[あ]うあいてには「に」を使[つか]います。"
+  },
+  {
+    "id": "kokugo.g1.joshi.0008",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.joshi",
+    "payload": {
+      "prompt": "「あさ7じ___おきる。」の空欄[くうらん]に入[はい]ることばはどれ？",
+      "choices": [
+        {
+          "id": "a",
+          "text": "に"
+        },
+        {
+          "id": "b",
+          "text": "を"
+        },
+        {
+          "id": "c",
+          "text": "が"
+        },
+        {
+          "id": "d",
+          "text": "へ"
+        }
+      ],
+      "answer": "a",
+      "shuffle": true
+    },
+    "explanation": "「〜じに」のように、時刻[じこく]には「に」を使[つか]います。"
+  },
+  {
+    "id": "kokugo.g1.joshi.0009",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.joshi",
+    "payload": {
+      "prompt": "「がっこう___いく。」の空欄[くうらん]に入[はい]る文字[もじ]はどれ？",
+      "choices": [
+        {
+          "id": "a",
+          "text": "へ"
+        },
+        {
+          "id": "b",
+          "text": "え"
+        },
+        {
+          "id": "c",
+          "text": "べ"
+        },
+        {
+          "id": "d",
+          "text": "ぺ"
+        }
+      ],
+      "answer": "a",
+      "shuffle": true
+    },
+    "explanation": "「がっこうへ」の「へ」は「え」と読[よ]みますが、「へ」と書[か]きます。",
+    "tags": [
+      "speech:disabled"
+    ]
+  },
+  {
+    "id": "kokugo.g1.joshi.0010",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 1,
+    "unit": "kokugo.g1.joshi",
+    "payload": {
+      "prompt": "「あめ___ふる。」の空欄[くうらん]に入[はい]ることばはどれ？",
+      "choices": [
+        {
+          "id": "a",
+          "text": "を"
+        },
+        {
+          "id": "b",
+          "text": "が"
+        },
+        {
+          "id": "c",
+          "text": "に"
+        },
+        {
+          "id": "d",
+          "text": "へ"
+        }
+      ],
+      "answer": "b",
+      "shuffle": true,
+      "promptImage": "questions/kokugo/visuals/g1-rain.svg",
+      "promptSpeech": "「あめ___ふる。」の空欄[くうらん]に入[はい]ることばはどれ？ くも、あまつぶ。そらから したに のびる あめの せん。"
+    },
+    "explanation": "「あめがふる」のように「が」を使[つか]います。"
+  }
+]

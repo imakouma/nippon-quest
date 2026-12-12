@@ -4,8 +4,9 @@
   "name": "ハッチョン",
   "area": "aichi",
   "motifId": "hatcho-miso",
-  "element": "tsuchi",
-  "weakness": "kaze",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 33,
     "mp": 5.4,

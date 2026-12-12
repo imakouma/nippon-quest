@@ -4,7 +4,8 @@
   "name": "ウミニャン",
   "area": "aomori",
   "motifId": "tsugaru-kaikyo",
-  "element": "kaze",
+  "element": "denki",
+  "subjectAffinity": "rika",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 18,

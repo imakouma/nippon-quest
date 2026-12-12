@@ -31,5 +31,25 @@
       ],
       "faceDown": false
     }
+  },
+  {
+    "$schema": "../../../schemas/questions/pair-match.schema.json",
+    "id": "sample.pair-match.0003",
+    "type": "pair-match",
+    "subject": "eigo",
+    "grade": 3,
+    "unit": "eigo.g3.sea",
+    "payload": {
+      "prompt": "海[うみ]の 生[い]きものを あわせよう",
+      "pairs": [
+        { "a": { "text": "crab" }, "b": { "text": "かに" } },
+        { "a": { "text": "fish" }, "b": { "text": "さかな" } },
+        { "a": { "text": "octopus" }, "b": { "text": "たこ" } },
+        { "a": { "text": "dolphin" }, "b": { "text": "いるか" } },
+        { "a": { "text": "whale" }, "b": { "text": "くじら" } },
+        { "a": { "text": "shark" }, "b": { "text": "さめ" } }
+      ],
+      "faceDown": true
+    }
   }
 ]

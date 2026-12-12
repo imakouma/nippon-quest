@@ -1,0 +1,572 @@
+[
+  {
+    "id": "kokugo.g3.kanji-onyomi.0031",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "こんちゅうを けん究する",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "きゅう"
+      ]
+    },
+    "explanation": "「こんちゅうを けん究する」の「究」は「きゅう」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0032",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "急こうでんしゃに のる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "きゅう"
+      ]
+    },
+    "explanation": "「急こうでんしゃに のる」の「急」は「きゅう」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0033",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "がっ級で はなしあう",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "きゅう"
+      ]
+    },
+    "explanation": "「がっ級で はなしあう」の「級」は「きゅう」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0034",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "宮でんを けんがくする",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "きゅう"
+      ]
+    },
+    "explanation": "「宮でんを けんがくする」の「宮」は「きゅう」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0035",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "や球を する",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "きゅう"
+      ]
+    },
+    "explanation": "「や球を する」の「球」は「きゅう」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0036",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "か去の できごとを しらべる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "きょ"
+      ]
+    },
+    "explanation": "「か去の できごとを しらべる」の「去」は「きょ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0037",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ほどう橋を わたる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "きょう"
+      ]
+    },
+    "explanation": "「ほどう橋を わたる」の「橋」は「きょう」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0038",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "じゅ業を うける",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "ぎょう"
+      ]
+    },
+    "explanation": "「じゅ業を うける」の「業」は「ぎょう」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0039",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "すきな 曲を きく",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "きょく"
+      ]
+    },
+    "explanation": "「すきな 曲を きく」の「曲」は「きょく」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0040",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ゆうびん局へ いく",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "きょく"
+      ]
+    },
+    "explanation": "「ゆうびん局へ いく」の「局」は「きょく」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0041",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "銀いろの メダル",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "ぎん"
+      ]
+    },
+    "explanation": "「銀いろの メダル」の「銀」は「ぎん」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0042",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ち区の おまつりに でる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "く"
+      ]
+    },
+    "explanation": "「ち区の おまつりに でる」の「区」は「く」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0043",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "苦ろうして かんせいさせる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "く"
+      ]
+    },
+    "explanation": "「苦ろうして かんせいさせる」の「苦」は「く」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0044",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "どう具を たいせつに する",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "ぐ"
+      ]
+    },
+    "explanation": "「どう具を たいせつに する」の「具」は「ぐ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0045",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "たろう君と あそぶ",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "くん"
+      ]
+    },
+    "explanation": "「たろう君と あそぶ」の「君」は「くん」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0046",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ふたりの かん係を しらべる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "けい"
+      ]
+    },
+    "explanation": "「ふたりの かん係を しらべる」の「係」は「けい」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0047",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "軽しょくを とる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "けい"
+      ]
+    },
+    "explanation": "「軽しょくを とる」の「軽」は「けい」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0048",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "血えきの はたらきを まなぶ",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "けつ"
+      ]
+    },
+    "explanation": "「血えきの はたらきを まなぶ」の「血」は「けつ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0049",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "よていを 決ていする",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "けつ"
+      ]
+    },
+    "explanation": "「よていを 決ていする」の「決」は「けつ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0050",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "研きゅうを すすめる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "けん"
+      ]
+    },
+    "explanation": "「研きゅうを すすめる」の「研」は「けん」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0051",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "となりの 県へ いく",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "けん"
+      ]
+    },
+    "explanation": "「となりの 県へ いく」の「県」は「けん」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0052",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "そう庫に にもつを しまう",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "こ"
+      ]
+    },
+    "explanation": "「そう庫に にもつを しまう」の「庫」は「こ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0053",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "湖めんに やまが うつる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "こ"
+      ]
+    },
+    "explanation": "「湖めんに やまが うつる」の「湖」は「こ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0054",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ほう向を かえる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "こう"
+      ]
+    },
+    "explanation": "「ほう向を かえる」の「向」は「こう」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0055",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "幸ふくな くらし",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "こう"
+      ]
+    },
+    "explanation": "「幸ふくな くらし」の「幸」は「こう」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0056",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "くう港へ むかう",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "こう"
+      ]
+    },
+    "explanation": "「くう港へ むかう」の「港」は「こう」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0057",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "しん号を まもる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "ごう"
+      ]
+    },
+    "explanation": "「しん号を まもる」の「号」は「ごう」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0058",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "だい根を そだてる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "こん"
+      ]
+    },
+    "explanation": "「だい根を そだてる」の「根」は「こん」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0059",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ぶんか祭を ひらく",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "さい"
+      ]
+    },
+    "explanation": "「ぶんか祭を ひらく」の「祭」は「さい」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g3.kanji-onyomi.0060",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 3,
+    "unit": "kokugo.g3.legacy-jpn-3-1",
+    "tags": [
+      "kanji:reading:on",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "仕ごとを てつだう",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "し"
+      ]
+    },
+    "explanation": "「仕ごとを てつだう」の「仕」は「し」と 読[よ]みます。"
+  }
+]

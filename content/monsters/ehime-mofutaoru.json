@@ -4,8 +4,9 @@
   "name": "モフタオル",
   "area": "ehime",
   "motifId": "imabari-towel",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 28.2,
     "mp": 7.2,

@@ -1,0 +1,652 @@
+[
+  {
+    "id": "legacy.sansu.g3.math-3-7.0aa8b2b89c0c",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "クラスで、好[す]きなきゅう食[しょく]のメニューを しらべて、表[ひょう]とグラフにしました。 グラフの （あ） にあてはまる メニューは、何[なに]でしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "ハンバーグ"
+        },
+        {
+          "id": "c2",
+          "text": "シチュー"
+        },
+        {
+          "id": "c3",
+          "text": "スパゲティ"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/833477e3f65a5199.png"
+    },
+    "explanation": "（あ）は、７人[にん]になっている。表[ひょう]では、「ハンバーグ」が７人[にん]になっているので、（あ）は ハンバーグだ。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-7.1cd7f8bfcedd",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "クラスで、好[す]きなスポーツを しらべて、グラフにしました。 グラフの （あ） にあてはまる スポーツは、何[なに]でしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "バスケットボール"
+        },
+        {
+          "id": "c2",
+          "text": "水泳[すいえい]"
+        },
+        {
+          "id": "c3",
+          "text": "サッカー"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/dc26e9869c640125.png"
+    },
+    "explanation": "（あ）は、５人[にん]になっている。表[ひょう]では、「バスケットボール」が５人[にん]なっているので、（あ）はバスケットボールだ。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-7.26ca95d65503",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]の ぼうグラフは、５年生[ねんせい]と６年生[ねんせい]が図書館[としょかん]でかりた本[ほん]の数[かず]を、まとめたものです。 ６年生[ねんせい]が、一[いち]ばん多[おお]く本[ほん]をかりたのは、何曜日[なんようび]でしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "月曜日[げつようび]"
+        },
+        {
+          "id": "c2",
+          "text": "火曜日[かようび]"
+        },
+        {
+          "id": "c3",
+          "text": "水曜日[すいようび]"
+        },
+        {
+          "id": "c4",
+          "text": "金曜日[きんようび]"
+        }
+      ],
+      "answer": "c4",
+      "shuffle": true,
+      "promptImage": "questions/legacy/5cd8223a82ce63bf.png"
+    },
+    "explanation": "「一[いち]ばん多[おお]く本[ほん]をかりた」なので、６年生[ねんせい]のグラフで一番長[いちばんなが]い金曜日[きんようび]になるね。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-7.36b02dd14c1e",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "クラスで、好[す]きなスポーツを しらべて、グラフにしました。 野球[やきゅう]が好[す]きな人[ひと]は、何人[なんにん]いますか。",
+      "answers": ["6"],
+      "template": "{{INPUT}}人[ひと]",
+      "suffix": "人[にん]",
+      "promptImage": "questions/legacy/1b339a48dde2b367.png"
+    },
+    "explanation": "グラフで、「野球[やきゅう]」のところを見[み]ると、6人[にん]になっているね。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-7.3d7aa17aae7e",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "「正[せい]」の字[じ]をつかって、クラスで、好[す]きなきゅう食[しょく]のメニューを しらべました。 「シチュー」と答[こた]えた人[ひと]は、何人[なんにん]でしたか。",
+      "answers": ["3"],
+      "template": "{{INPUT}}人[ひと]",
+      "suffix": "人[にん]",
+      "promptImage": "questions/legacy/b92bc99c6ae378d4.png"
+    },
+    "explanation": "「正[せい]」の字[じ]のとちゅう、３画[かく]でおわっているので、３人[にん]だね。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-7.4417b6636d1c",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "クラスで、好[す]きなきゅう食[しょく]のメニューを しらべて表[ひょう]にしました。 「カレー」が好[す]きな人[ひと]と 「ハンバーグ」が好[す]きな人[ひと]を合[あ]わせると、何人[なんにん]になりますか。",
+      "answers": ["16"],
+      "template": "{{INPUT}}人[ひと]",
+      "suffix": "人[にん]",
+      "promptImage": "questions/legacy/b56d54d067d872fc.png"
+    },
+    "explanation": "表[ひょう]の数[かず]を 足[た]し算[ざん]しよう。 9+7=16 人[にん]だね。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-7.460dd091d166",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "クラスで、好[す]きなきゅう食[しょく]のメニューを しらべて、グラフにしました。 カレーが好[す]きな人[ひと]は、何人[なんにん]いますか。",
+      "answers": ["8"],
+      "template": "{{INPUT}}人[ひと]",
+      "suffix": "人[にん]",
+      "promptImage": "questions/legacy/3dadc9fccf7caaa6.png"
+    },
+    "explanation": "グラフで、「カレー」のところを見[み]ると、8人[にん]になっているね。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-7.4b419f9738e4",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "つぎのグラフは、１年生[ねんせい]から３年生[ねんせい]が 休[やす]み時間[じかん]にしたいことについて、まとめたものです。 なわとびをしたい人[ひと]が 一番多[いちばんおお]いのは、何年生[なんねんせい]でしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "１年生[ねんせい]"
+        },
+        {
+          "id": "c2",
+          "text": "２年生[ねんせい]"
+        },
+        {
+          "id": "c3",
+          "text": "３年生[ねんせい]"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/legacy/fe2ec07cf82f79bb.png"
+    },
+    "explanation": "なわとびのグラフを見[み]てみよう。黄色[きいろ]が一番高[いちばんたか]さがあるので、２年生[ねんせい]が一番多[いちばんおお]くなっている。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-7.4e7675ba28b0",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]の ぼうグラフは、５年生[ねんせい]と６年生[ねんせい]が図書館[としょかん]でかりた本[ほん]の数[かず]を、まとめたものです。 ５年生[ねんせい]と６年生[ねんせい]で、一番[いちばん]かりている本[ほん]が少[すく]ないのは、何曜日[なんようび]でしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "火曜日[かようび]"
+        },
+        {
+          "id": "c2",
+          "text": "水曜日[すいようび]"
+        },
+        {
+          "id": "c3",
+          "text": "木曜日[もくようび]"
+        },
+        {
+          "id": "c4",
+          "text": "月曜日[げつようび]"
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/legacy/5cd8223a82ce63bf.png"
+    },
+    "explanation": "「一番[いちばん]かりている本[ほん]が少[すく]ない」なので、りょうほうのグラフで、一番[いちばん]みじかい木曜日[もくようび]になる。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-7.54bfe42d11e7",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "休[やす]み時間[じかん]に したいことを まとめた表[ひょう]です。□に 入[はい]る 人数[にんずう]を 答[こた]えよう。",
+      "answers": ["9"],
+      "suffix": "人[にん]",
+      "promptImage": "questions/sansu/g3/recess-table-1.svg",
+      "promptImageAlt": "列は1年生、2年生、3年生、ごうけいの順。おりがみは3、4、2、空らん。どくしょは4、5、6、15。おにごっこは9、4、6、19。ボールあそびは11、5、8、24。なわとびは3、10、5、18。そのほかは7、8、10、25。ごうけいは37、36、37、110。"
+    },
+    "explanation": "3＋4＋2＝9 なので、9人[にん]です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-7.54bfe42d11e7.2",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "休[やす]み時間[じかん]に したいことを まとめた表[ひょう]です。□に 入[はい]る 人数[にんずう]を 答[こた]えよう。",
+      "answers": ["4"],
+      "suffix": "人[にん]",
+      "promptImage": "questions/sansu/g3/recess-table-2.svg",
+      "promptImageAlt": "列は1年生、2年生、3年生、ごうけいの順。おりがみは3、4、2、9。どくしょは4、5、6、15。おにごっこは9、空らん、6、19。ボールあそびは11、5、8、24。なわとびは3、10、5、18。そのほかは7、8、10、25。ごうけいは37、36、37、110。"
+    },
+    "explanation": "19−9−6＝4 なので、4人[にん]です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-7.54bfe42d11e7.3",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "休[やす]み時間[じかん]に したいことを まとめた表[ひょう]です。□に 入[はい]る 人数[にんずう]を 答[こた]えよう。",
+      "answers": ["5"],
+      "suffix": "人[にん]",
+      "promptImage": "questions/sansu/g3/recess-table-3.svg",
+      "promptImageAlt": "列は1年生、2年生、3年生、ごうけいの順。おりがみは3、4、2、9。どくしょは4、5、6、15。おにごっこは9、4、6、19。ボールあそびは11、5、8、24。なわとびは3、10、空らん、18。そのほかは7、8、10、25。ごうけいは37、36、37、110。"
+    },
+    "explanation": "18−3−10＝5 なので、5人[にん]です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-7.54bfe42d11e7.4",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "休[やす]み時間[じかん]に したいことを まとめた表[ひょう]です。□に 入[はい]る 人数[にんずう]を 答[こた]えよう。",
+      "answers": ["37"],
+      "suffix": "人[にん]",
+      "promptImage": "questions/sansu/g3/recess-table-4.svg",
+      "promptImageAlt": "列は1年生、2年生、3年生、ごうけいの順。おりがみは3、4、2、9。どくしょは4、5、6、15。おにごっこは9、4、6、19。ボールあそびは11、5、8、24。なわとびは3、10、5、18。そのほかは7、8、10、25。ごうけいは空らん、36、37、110。"
+    },
+    "explanation": "3＋4＋9＋11＋3＋7＝37 なので、37人[にん]です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-7.54bfe42d11e7.5",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "休[やす]み時間[じかん]に したいことを まとめた表[ひょう]です。□に 入[はい]る 人数[にんずう]を 答[こた]えよう。",
+      "answers": ["110"],
+      "suffix": "人[にん]",
+      "promptImage": "questions/sansu/g3/recess-table-5.svg",
+      "promptImageAlt": "列は1年生、2年生、3年生、ごうけいの順。おりがみは3、4、2、9。どくしょは4、5、6、15。おにごっこは9、4、6、19。ボールあそびは11、5、8、24。なわとびは3、10、5、18。そのほかは7、8、10、25。ごうけいは37、36、37、空らん。"
+    },
+    "explanation": "37＋36＋37＝110 なので、110人[にん]です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-7.87f01978e443",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "「正[せい]」の字[じ]をつかって、クラスで、好[す]きなスポーツを しらべて表[ひょう]にしました。 「正[せい]」の字[じ]と、表[ひょう]の人数[にんずう]があっていないものがあります。どれでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "野球[やきゅう]"
+        },
+        {
+          "id": "c2",
+          "text": "サッカー"
+        },
+        {
+          "id": "c3",
+          "text": "バスケットボール"
+        },
+        {
+          "id": "c4",
+          "text": "水泳[すいえい]"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/legacy/2956533e0bc63647.png"
+    },
+    "explanation": "「正[せい]」の字[じ]をかぞえて、表[ひょう]の数字[すうじ]がまちがっているものを さがそう。サッカーは、「正[せい]」では９人[にん]になっているね。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-7.8c3eb9fc08c3",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "「正[せい]」の字[じ]をつかって、クラスで、好[す]きなきゅう食[しょく]のメニューを しらべました。 「好[す]きな きゅう食[しょく]のメニュー」について、表[ひょう]をつくったとき、表[ひょう]の③にあてはまる数[かず]は、いくらになるでしょう。",
+      "answers": ["23"],
+      "promptImage": "questions/legacy/b45112514923da56.png",
+      "suffix": "人[にん]"
+    },
+    "explanation": "「合計[ごうけい]」には、全部[ぜんぶ]の人数[にんずう]を合[あ]わせたものが入[はい]る。 9+7+4+3=23 人[にん]だね。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-7.aff91fcdceec",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "「正[せい]」の字[じ]をつかって、クラスで、好[す]きなきゅう食[しょく]のメニューを しらべました。 「好[す]きな きゅう食[しょく]のメニュー」について、表[ひょう]をつくったとき、表[ひょう]の②にあてはまる数[かず]は、いくらになるでしょう。",
+      "answers": ["4"],
+      "promptImage": "questions/legacy/b45112514923da56.png",
+      "suffix": "人[にん]"
+    },
+    "explanation": "「スパゲティ」と答[こた]えた人[ひと]は、「正[せい]」の字[じ]４画分[かくぶん]で ４人[にん]だね。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-7.b44a5a417d96",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "「正[せい]」の字[じ]をつかって、クラスで、好[す]きなきゅう食[しょく]のメニューを しらべました。 「カレー」と答[こた]えた人[ひと]は、何人[なんにん]でしたか。",
+      "answers": ["9"],
+      "template": "{{INPUT}}人[ひと]",
+      "suffix": "人[にん]",
+      "promptImage": "questions/legacy/b92bc99c6ae378d4.png"
+    },
+    "explanation": "「正[せい]」の字[じ]ひとつで、５画[かく]あるので ５人分[にんぶん]。それにあと、４画[かく]かかれているので、あわせて答[こた]えは ９人[にん]になる。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-7.bb7096bfb3c7",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]の図[ず]のようなグラフを、何[なん]グラフというでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "ぼうグラフ"
+        },
+        {
+          "id": "c2",
+          "text": "おれ線[せん]グラフ"
+        },
+        {
+          "id": "c3",
+          "text": "円[えん]グラフ"
+        },
+        {
+          "id": "c4",
+          "text": "おびグラフ"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/1af15bc435a1828b.png"
+    },
+    "explanation": "数[かず]を表[あらわ]す長方形[ちょうほうけい]の棒[ぼう]の長[なが]さで、量[りょう]の大小[だいしょう]を比[くら]べるグラフを棒[ぼう]グラフといいます。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-7.c17411b5b4be",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]の ぼうグラフは、５年生[ねんせい]と６年生[ねんせい]が図書館[としょかん]でかりた本[ほん]の数[かず]を、まとめたものです。 この１週間[しゅうかん]で、５年生[ねんせい]と６年生[ねんせい]、どちらが多[おお]く本[ほん]をかりたでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "5年生[ねんせい]"
+        },
+        {
+          "id": "c2",
+          "text": "6年生[ねんせい]"
+        },
+        {
+          "id": "c3",
+          "text": "同[おな]じ"
+        },
+        {
+          "id": "c4",
+          "text": "このグラフからは 分[わ]からない"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/5cd8223a82ce63bf.png"
+    },
+    "explanation": "１週間[しゅうかん]にかりた本[ほん]の数[かず]は、それぞれの曜日[ようび]の合計[ごうけい]になる。５年生[ねんせい]の方[ほう]が合計[ごうけい]が多[おお]いね。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-7.d36f01d4ae2f",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "クラスで、好[す]きなきゅう食[しょく]のメニューを しらべて、表[ひょう]とグラフにします。 たてのじく には、どんな数[かず]があてはまりますか。図[ず]の赤[あか]い□に あてはまることばを、えらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "人[ひと]"
+        },
+        {
+          "id": "c2",
+          "text": "こ"
+        },
+        {
+          "id": "c3",
+          "text": "曜日[ようび]"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/3ec316dad09c12b5.png"
+    },
+    "explanation": "左[ひだり]の表[ひょう]の数[かず]は、「それぞれのメニューが好[す]きな人[ひと]の数[かず]」を表[あらわ]している。これをグラフにしたので、グラフのたてのじくは、「人[にん]」になるね。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-7.d6689c19d0c0",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "「正[せい]」の字[じ]をつかって、クラスで、好[す]きなきゅう食[しょく]のメニューを しらべました。 「好[す]きな きゅう食[しょく]のメニュー」について、表[ひょう]をつくったとき、表[ひょう]の①にあてはまる数[かず]は、いくらになるでしょう。",
+      "answers": ["7"],
+      "promptImage": "questions/legacy/b45112514923da56.png",
+      "suffix": "人[にん]"
+    },
+    "explanation": "「ハンバーグ」と答[こた]えた人[ひと]は、「正[せい]」の字[じ]ひとつと ２画分[かくぶん]で ７人[にん]だね。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-7.dad5b0950b2f",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]の ぼうグラフは、１組[くみ]で学校[がっこう]を休[やす]んだ人[ひと]の数[かず]を まとめたものです。 休[やす]んだ人[ひと]がいなかったのは、何曜日[なんようび]でしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "火曜日[かようび]"
+        },
+        {
+          "id": "c2",
+          "text": "水曜日[すいようび]"
+        },
+        {
+          "id": "c3",
+          "text": "木曜日[もくようび]"
+        },
+        {
+          "id": "c4",
+          "text": "金曜日[きんようび]"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/legacy/2a21649d608d61ea.png"
+    },
+    "explanation": "「休[やす]んだ人[ひと]がいなかった」なので、ぼうグラフがかかれていない 水曜日[すいようび]になる。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-7.edf8af3900f7",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "つぎのグラフは、１年生[ねんせい]から３年生[ねんせい]が 休[やす]み時間[じかん]にしたいことについて、まとめたものです。 つぎのうち、１年生[ねんせい]から３年生全体[ねんせいぜんたい]で したい人[ひと]が一番多[いちばんおお]いものは、どれでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "ボールあそび"
+        },
+        {
+          "id": "c2",
+          "text": "おにごっこ"
+        },
+        {
+          "id": "c3",
+          "text": "なわとび"
+        },
+        {
+          "id": "c4",
+          "text": "読書[どくしょ]"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/fe2ec07cf82f79bb.png"
+    },
+    "explanation": "１年生[ねんせい]から３年生全体[ねんせいぜんたい]なので、３つの色[いろ]のグラフをあわせた大[おお]きさを くらべてみよう。ボールあそび、おにごっこ、なわとび、読書[どくしょ]の中[なか]で、一番多[いちばんおお]いのは、ボールあそびだね。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-7.f518193dc9d0",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]の ぼうグラフは、１組[くみ]で学校[がっこう]を休[やす]んだ人[ひと]の数[かず]を まとめたものです。 休[やす]んだ人[ひと]が一番多[いちばんおお]かったのは、何曜日[なんようび]でしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "火曜日[かようび]"
+        },
+        {
+          "id": "c2",
+          "text": "水曜日[すいようび]"
+        },
+        {
+          "id": "c3",
+          "text": "木曜日[もくようび]"
+        },
+        {
+          "id": "c4",
+          "text": "金曜日[きんようび]"
+        }
+      ],
+      "answer": "c4",
+      "shuffle": true,
+      "promptImage": "questions/legacy/2a21649d608d61ea.png"
+    },
+    "explanation": "「休[やす]んだ人[ひと]が一番多[いちばんおお]かった」なので、ぼうグラフが一番長[いちばんなが]い 金曜日[きんようび]になる。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-7.f988cdae4e6a",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]の ぼうグラフは、５年生[ねんせい]と６年生[ねんせい]が図書館[としょかん]でかりた本[ほん]の数[かず]を、まとめたものです。 ５年生[ねんせい]が、一[いち]ばん多[おお]く本[ほん]をかりたのは、何曜日[なんようび]でしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "月曜日[げつようび]"
+        },
+        {
+          "id": "c2",
+          "text": "火曜日[かようび]"
+        },
+        {
+          "id": "c3",
+          "text": "水曜日[すいようび]"
+        },
+        {
+          "id": "c4",
+          "text": "金曜日[きんようび]"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/5cd8223a82ce63bf.png"
+    },
+    "explanation": "「一[いち]ばん多[おお]く本[ほん]をかりた」なので、５年生[ねんせい]のグラフで一番長[いちばんなが]い月曜日[げつようび]になるね。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-7.fa25628382c6",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-7",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "数[かず]をかぞえるときに、よく使[つか]われる漢字[かんじ]はどれでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "正[せい]"
+        },
+        {
+          "id": "c2",
+          "text": "五[ご]"
+        },
+        {
+          "id": "c3",
+          "text": "十[じゅう]"
+        },
+        {
+          "id": "c4",
+          "text": "三[さん]"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "数[かず]をかぞえるときには、「正[せい]」の字[じ]をつかって ５ずつ数[かぞ]えることが多[おお]い。５ずつだと、２つで１０になるので、見[み]やすくなるんだ。"
+  }
+]

@@ -87,29 +87,14 @@ export function monsterCost(monsterId: string, monsters: ReadonlyMap<string, Mon
 const monKey = (uid: string) => `mon:${uid}`;
 const equipKey = (kind: string) => `eq:${kind}`;
 
-const EQUIP_OFFSET: Readonly<Record<(typeof EQUIP_SLOTS)[number], readonly [number, number]>> = {
-  head: [0, -1],
-  weapon: [1, 0],
-  chest: [-1, 0],
-  legs: [-1, 1],
-  feet: [1, 1],
-};
-
-export function equipPosition(gs: GameState, kind: (typeof EQUIP_SLOTS)[number]): BagPos {
-  const hero = gs.party.bagPlacements.hero ?? { x: 1, y: 1 };
-  const [dx, dy] = EQUIP_OFFSET[kind];
-  return { x: hero.x + dx, y: hero.y + dy, rotated: false };
-}
-
-/** 解放済みで、決められた隣接マスに置かれている装備だけを能力と見た目へ反映する。 */
+/** バッグ内にある解放済み装備は、配置場所によらず基本効果を発揮する。 */
 export function activeEquipment(gs: GameState): GameState['player']['equipment'] {
   const result: GameState['player']['equipment'] = {};
   for (const kind of EQUIP_SLOTS) {
     const id = gs.player.equipment[kind];
     if (!equipmentUnlocked(gs) && id !== STARTER_EQUIPMENT_ID) continue;
     const at = gs.party.bagPlacements[equipKey(kind)];
-    const expected = equipPosition(gs, kind);
-    if (id && at?.x === expected.x && at.y === expected.y) result[kind] = id;
+    if (id && at) result[kind] = id;
   }
   return result;
 }
@@ -150,37 +135,49 @@ function cellsAt(pos: BagPos, size: BagSize): string[] {
   ).flat();
 }
 
-export function canPlace(gs: GameState, key: string, pos: BagPos, ctx: BagContext): boolean {
-  if (!Number.isSafeInteger(pos.x) || !Number.isSafeInteger(pos.y)) return false;
+function placeableSize(gs: GameState, key: string, ctx: BagContext): BagSize | null {
   const size = thingSize(gs, key, ctx);
-  if (!size) return false;
+  if (!size) return null;
   if (key.startsWith('eq:')) {
     const kind = key.slice(3) as (typeof EQUIP_SLOTS)[number];
     const starter = gs.player.equipment[kind] === STARTER_EQUIPMENT_ID;
-    if ((!equipmentUnlocked(gs) && !starter) || !EQUIP_SLOTS.includes(kind)) return false;
+    if (!equipmentUnlocked(gs) && !starter) return null;
   }
-  const mine = cellsAt(pos, size);
-  if (
-    mine.some((c) => {
-      const [x, y] = c.split(',').map(Number);
-      return x! < 0 || y! < 0 || x! >= ctx.cols || y! >= ctx.rows;
-    })
-  )
-    return false;
+  return size;
+}
+
+function occupiedCells(gs: GameState, key: string, ctx: BagContext): ReadonlySet<string> {
   const occupied = new Set<string>();
   for (const [other, at] of Object.entries(gs.party.bagPlacements)) {
     if (other === key) continue;
-    const os = thingSize(gs, other, ctx);
-    if (os) for (const c of cellsAt(at, os)) occupied.add(c);
+    const size = thingSize(gs, other, ctx);
+    if (size) for (const cell of cellsAt(at, size)) occupied.add(cell);
   }
-  return mine.every((c) => !occupied.has(c));
+  return occupied;
+}
+
+export function canPlace(gs: GameState, key: string, pos: BagPos, ctx: BagContext): boolean {
+  const size = placeableSize(gs, key, ctx);
+  return size !== null && fitsAt(gs, key, pos, ctx, size);
+}
+
+function fitsAt(gs: GameState, key: string, pos: BagPos, ctx: BagContext, size: BagSize): boolean {
+  if (!Number.isSafeInteger(pos.x) || !Number.isSafeInteger(pos.y)) return false;
+  const width = pos.rotated ? size.h : size.w;
+  const height = pos.rotated ? size.w : size.h;
+  if (pos.x < 0 || pos.y < 0 || pos.x + width > ctx.cols || pos.y + height > ctx.rows) return false;
+  const occupied = occupiedCells(gs, key, ctx);
+  return cellsAt(pos, size).every((cell) => !occupied.has(cell));
 }
 
 export function firstFreePosition(gs: GameState, key: string, ctx: BagContext): BagPos | null {
-  for (let y = 0; y < ctx.rows; y++)
-    for (let x = 0; x < ctx.cols; x++) {
-      const p = { x, y, rotated: false };
-      if (canPlace(gs, key, p, ctx)) return p;
+  const size = placeableSize(gs, key, ctx);
+  if (!size || size.w > ctx.cols || size.h > ctx.rows) return null;
+  const occupied = occupiedCells(gs, key, ctx);
+  for (let y = 0; y <= ctx.rows - size.h; y++)
+    for (let x = 0; x <= ctx.cols - size.w; x++) {
+      const pos = { x, y, rotated: false };
+      if (cellsAt(pos, size).every((cell) => !occupied.has(cell))) return pos;
     }
   return null;
 }
@@ -240,6 +237,7 @@ export function toggleBagMonster(
   uid: string,
   ctx: BagContext,
   now = Date.now(),
+  position?: BagPos,
 ): { state: GameState; result: BagMove } {
   if (!prev.party.owned.some((x) => x.uid === uid)) return { state: prev, result: 'none' };
   const key = monKey(uid);
@@ -255,7 +253,9 @@ export function toggleBagMonster(
   }
   const roster = battleRosterUids(prev);
   if (!roster.includes(uid) && roster.length >= MAX_COMPANIONS) return { state: prev, result: 'roster-full' };
-  const at = firstFreePosition(prev, key, ctx);
+  // A requested drop is atomic: never silently auto-place or bench on failure.
+  if (position && !canPlace(prev, key, position, ctx)) return { state: prev, result: 'full' };
+  const at = position ?? firstFreePosition(prev, key, ctx);
   if (!at) {
     if (!roster.includes(uid)) {
       gs.party.reserve.push(uid);
@@ -306,6 +306,7 @@ export function putEquip(
   it: Item,
   ctx: BagContext,
   now = Date.now(),
+  position?: BagPos,
 ): { state: GameState; result: BagMove; old?: string } {
   if (
     (!equipmentUnlocked(prev) && it.id !== STARTER_EQUIPMENT_ID) ||
@@ -315,10 +316,10 @@ export function putEquip(
     return { state: prev, result: 'none' };
   const old = prev.player.equipment[it.kind];
   const key = equipKey(it.kind);
-  const at = equipPosition(prev, it.kind);
   const next = equipItem(prev, it, now);
   if (!next) return { state: prev, result: 'none' };
-  if (!canPlace(next, key, at, ctx)) return { state: prev, result: 'full' };
+  const at = position ?? prev.party.bagPlacements[key] ?? firstFreePosition(next, key, ctx);
+  if (!at || !canPlace(next, key, at, ctx)) return { state: prev, result: 'full' };
   next.party.bagPlacements[key] = { ...at, rotated: !!at.rotated };
   return old ? { state: next, result: 'swapped', old } : { state: next, result: 'added' };
 }
@@ -331,9 +332,7 @@ export function evolveRoom(gs: GameState, uid: string, ctx: BagContext): { extra
   const key = monKey(uid);
   const at = gs.party.bagPlacements[key];
   if (!at) return { extra, ok: true };
-  const evolved = structuredClone(gs);
-  evolved.party.owned.find((monster) => monster.uid === uid)!.monsterId = nextId;
-  return { extra, ok: canPlace(evolved, key, at, ctx) };
+  return { extra, ok: fitsAt(gs, key, at, ctx, monsterSize(nextId, ctx.monsters)) };
 }
 
 export function stowNewMonster(
@@ -360,13 +359,13 @@ export function stowNewMonster(
 
 export interface AdjacencyBonus {
   stats: Partial<Stats>;
-  labels: string[];
+  labels: { name: string; stat: keyof Stats }[];
 }
 /** 主人公に上下左右で隣接した仲間が、属性ごとに5%の支援効果を与える。 */
 export function adjacencyBonus(gs: GameState, ctx: BagContext, base: Stats): AdjacencyBonus {
   const hero = gs.party.bagPlacements.hero ?? { x: 1, y: 1 };
   const stats: Partial<Stats> = {};
-  const labels: string[] = [];
+  const labels: AdjacencyBonus['labels'] = [];
   const map: Record<string, keyof Stats> = {
     hino: 'scienceAtk',
     mizu: 'scienceDef',
@@ -389,7 +388,7 @@ export function adjacencyBonus(gs: GameState, ctx: BagContext, base: Stats): Adj
     if (!adjacent) continue;
     const stat = map[def.element]!;
     stats[stat] = (stats[stat] ?? 0) + Math.max(1, Math.round(base[stat] * 0.05));
-    labels.push(`${def.name} → ${stat.toUpperCase()} +5%`);
+    labels.push({ name: def.name, stat });
   }
   return { stats, labels };
 }

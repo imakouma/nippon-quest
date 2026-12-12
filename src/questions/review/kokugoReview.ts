@@ -115,8 +115,13 @@ export function reviewFingerprint(question: QuestionBase): string {
     .update(
       JSON.stringify({
         id: question.id,
-        prompt: reviewPrompt(question),
-        choices: reviewChoices(question),
+        type: question.type,
+        subject: question.subject,
+        grade: question.grade,
+        unit: question.unit,
+        tags: question.tags,
+        timeLimitSec: question.timeLimitSec,
+        payload: question.payload,
         explanation: question.explanation ?? '',
       }),
     )

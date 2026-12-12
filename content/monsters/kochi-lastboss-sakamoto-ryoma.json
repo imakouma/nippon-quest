@@ -4,7 +4,8 @@
   "name": "坂本龍馬[さかもとりょうま]",
   "area": "kochi",
   "motifId": "katsurahama",
-  "element": "kaze",
+  "element": "denki",
+  "subjectAffinity": "rika",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 262.2,
@@ -72,7 +73,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "hikari",
+      "element": "denki",
       "skills": [
         "sk-hikari-no-hane",
         "sk-hikari-no-ya"

@@ -7,6 +7,7 @@ import {
   storyCompanionId,
 } from '../../src/core/progression/storyCompanion';
 import { createNewGame } from '../../src/core/state/newGame';
+import { bagContext, bagUsage, battleRosterUids, MAX_COMPANIONS } from '../../src/core/progression/bag';
 import { content } from './helpers';
 
 describe('物語の相棒選択', () => {
@@ -65,6 +66,43 @@ describe('物語の相棒選択', () => {
       'iwate-izumiko',
     ]);
     expect(chosen.progress.eventsDone).toContain(STORY_COMPANION_EVENT);
+  });
+
+  it('編成が満員なら末尾の控えを所有一覧に残し、物語の相棒を編成に入れる', () => {
+    const game = createNewGame({ name: 'ハル', grade: 1 }, 100);
+    for (let i = 0; i < MAX_COMPANIONS; i += 1) {
+      const uid = `recruit-${i}`;
+      game.party.owned.push({ uid, monsterId: 'aomori-ringoron', level: 1, levelCap: 10, xp: 0 });
+      game.party.reserve.push(uid);
+    }
+    const previous = battleRosterUids(game);
+    const chosen = chooseStoryCompanion(game, 'iwate-kagurabi', 200);
+    const last = previous.at(-1);
+
+    expect(chosen.party.owned.map(({ uid }) => uid)).toEqual([...previous, 'story-companion']);
+    expect(chosen.party.reserve).not.toContain(last);
+    expect(chosen.party.team.length + chosen.party.reserve.length).toBe(MAX_COMPANIONS);
+    expect(battleRosterUids(chosen)).toEqual(['story-companion', ...previous.slice(0, -1)]);
+  });
+
+  it('複数マスの仲間がいる旧セーブでは空きマスに相棒を配置する', async () => {
+    const c = await content();
+    const game = createNewGame({ name: 'ハル', grade: 1 }, 100);
+    game.party.owned.push({
+      uid: 'legacy-pal',
+      monsterId: 'aomori-nebuta-musha',
+      level: 2,
+      levelCap: 10,
+      xp: 0,
+    });
+    game.party.team.push('legacy-pal');
+    game.party.bagPlacements['mon:legacy-pal'] = { x: 0, y: 0, rotated: false };
+
+    const chosen = chooseStoryCompanion(game, 'iwate-izumiko', 200, 10, c.monsters);
+
+    expect(chosen.party.bagPlacements['mon:legacy-pal']).toEqual(game.party.bagPlacements['mon:legacy-pal']);
+    expect(chosen.party.bagPlacements['mon:story-companion']).toBeDefined();
+    expect(bagUsage(chosen, bagContext(chosen, c)).over).toBe(false);
   });
 
   it('旧セーブに同名UIDがあっても、既存の仲間を上書きせず一意なUIDで加入する', () => {

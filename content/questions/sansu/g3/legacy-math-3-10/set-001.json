@@ -1,0 +1,412 @@
+[
+  {
+    "id": "legacy.sansu.g3.math-3-10.1377a7de6c7b",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-10",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_10", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "9このりんごが あります、 3人[にん]で同[おな]じ数[かず]ずつ 分[わ]けると、どうなりますか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "１人[ひとり] 3つ"
+        },
+        {
+          "id": "c2",
+          "text": "１人[ひとり] 2つで、3こあまる"
+        },
+        {
+          "id": "c3",
+          "text": "１人[ひとり] 4つで、3こあまる"
+        },
+        {
+          "id": "c4",
+          "text": "１人[ひとり] 2つ"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g3/visuals/apples-9-share.svg",
+      "promptSpeech": "9このりんごが あります、 3人[にん]で分[わ]けると、どうなりますか。 りんご9こ。3にんに同じ数ずつ分ける。1にんぶんはまだ空らん。"
+    },
+    "explanation": "9この りんごを、3人[にん]で分[わ]けるので、わり算[ざん]でかんがえられる。 9÷3=3"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-10.1735bdbae846",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-10",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_10", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしよう。",
+      "answers": ["6", "3"],
+      "template": "39÷6 = {{INPUT}}あまり{{INPUT}}"
+    },
+    "explanation": "九九[くく]の６のだんをおもいだしてみよう。6×6=36で、こたえは 6、あまりは 3 になる。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-10.29dbb56e4ebe",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-10",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_10", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしよう。",
+      "answers": ["9", "1"],
+      "template": "73÷8 = {{INPUT}}あまり{{INPUT}}"
+    },
+    "explanation": "九九[くく]の８のだんをおもいだしてみよう。8×9=72で、こたえは 9、あまりは 1 になる。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-10.2d849d3416cb",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-10",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_10", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "10このりんごが あります、 3人[にん]で同[おな]じ数[かず]ずつ 分[わ]けると、どうなりますか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "１人[ひとり] 3つ"
+        },
+        {
+          "id": "c2",
+          "text": "１人[ひとり] 3つで、1こ あまる"
+        },
+        {
+          "id": "c3",
+          "text": "１人[ひとり] 4つで、2こあまる"
+        },
+        {
+          "id": "c4",
+          "text": "１人[ひとり] 4つ"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g3/visuals/apples-10-share.svg",
+      "promptSpeech": "10このりんごが あります、 3人[にん]で分[わ]けると、どうなりますか。 りんご10こ。3にんに同じ数ずつ分ける。1にんぶんはまだ空らん。"
+    },
+    "explanation": "10この りんごを、3人[にん]で分[わ]けるので、わり算[ざん]でかんがえられる。9こだと、9÷3=3 でぴったり分[わ]けられるけど、10こあるので、1つあまってしまうね。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-10.427cf9a37b61",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-10",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_10", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしよう。",
+      "answers": ["8", "3"],
+      "template": "43÷5 = {{INPUT}}あまり{{INPUT}}"
+    },
+    "explanation": "九九[くく]の５のだんをおもいだしてみよう。5×8=40で、こたえは 8、あまりは 3 になる。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-10.603a2d3a2702",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-10",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_10", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしよう。",
+      "answers": ["6", "1"],
+      "template": "19÷3 = {{INPUT}}あまり{{INPUT}}"
+    },
+    "explanation": "九九[くく]の３のだんをおもいだしてみよう。3×6=18で、こたえは 6、あまりは 1 になる。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-10.725dcba1fca9",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-10",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_10", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしよう。",
+      "answers": ["5", "2"],
+      "template": "22÷4 = {{INPUT}}あまり{{INPUT}}"
+    },
+    "explanation": "九九[くく]の４のだんをおもいだしてみよう。4×5=20で、こたえは 5、あまりは 2 になる。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-10.734c949646ba",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-10",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_10", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]のわり算[ざん]の問題[もんだい]を ときました。 69÷9 =7 あまり 6 このわり算[ざん]の 答[こた]えのたしかめ として、正[ただ]しい式[しき]をえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "9×7+6"
+        },
+        {
+          "id": "c2",
+          "text": "9×7-6"
+        },
+        {
+          "id": "c3",
+          "text": "7-6×9"
+        },
+        {
+          "id": "c4",
+          "text": "9×7"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g3/visuals/remainder-9-7-6.svg",
+      "promptSpeech": "次[つぎ]のわり算[ざん]の問題[もんだい]を ときました。 69÷9 =7 あまり 6 このわり算[ざん]の 答[こた]えのたしかめ として、正[ただ]しい式[しき]をえらぼう。 りんごが9こずつ7組、あまり6こ。問題のたしかめ方を考える図。"
+    },
+    "explanation": "わる数[すう] × こたえ + あまり = わられる数[かず] この式[しき]ができて、あまりが わる数[すう]より 小[ちい]さいとき、答[こた]えは せいかいだ。ここでは、次[つぎ]の式[しき]になる。 9×7+6 = 69"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-10.952d52fd8a94",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-10",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_10", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "あめが 20こ あります。１日[にち] 3 こずつ食[た]べると、何日[なんにち]でなくなりますか。",
+      "answers": ["7"],
+      "template": "{{INPUT}}日[にち]",
+      "suffix": "日",
+      "promptImage": "questions/sansu/g3/visuals/candy-days.svg",
+      "promptImageAlt": "あめ20。1にちに3ずつ使う。全部を図示し、答えは示していません。"
+    },
+    "explanation": "わり算[ざん]の式[しき]を 考[かんが]えよう。 20÷3 = 6 あまり 2 あまった 2このあめを食[た]べるのに、あと1日[にち]かかるので、答[こた]えは 7日[にち]になる。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-10.a85b3fc8bcb4",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-10",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_10", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]のわり算[ざん]の問題[もんだい]を ときました。 22÷4 =5 あまり 2 このわり算[ざん]の 答[こた]えのたしかめ として、正[ただ]しい式[しき]をえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "4×5+2"
+        },
+        {
+          "id": "c2",
+          "text": "4×5-2"
+        },
+        {
+          "id": "c3",
+          "text": "5-2×4"
+        },
+        {
+          "id": "c4",
+          "text": "4×5"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g3/visuals/remainder-4-5-2.svg",
+      "promptSpeech": "次[つぎ]のわり算[ざん]の問題[もんだい]を ときました。 22÷4 =5 あまり 2 このわり算[ざん]の 答[こた]えのたしかめ として、正[ただ]しい式[しき]をえらぼう。 りんごが4こずつ5組、あまり2こ。問題のたしかめ方を考える図。"
+    },
+    "explanation": "わる数[すう] × こたえ + あまり = わられる数[かず] この式[しき]ができて、あまりが わる数[すう]より 小[ちい]さいとき、答[こた]えは せいかいだ。ここでは、次[つぎ]の式[しき]になる。 4×5+2 = 22"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-10.bc0e41ccdf25",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-10",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_10", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしよう。",
+      "answers": ["3", "1"],
+      "template": "10÷3 = {{INPUT}}あまり{{INPUT}}",
+      "promptImage": "questions/sansu/g3/visuals/divide-10-by-3.svg",
+      "promptImageAlt": "りんご10こ。3こずつのまとまりがいくつできるか考える図。"
+    },
+    "explanation": "9÷3 = 3 になる。10 をわってるから、1 あまりがでるね。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-10.c3f8bba4aa6a",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-10",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_10", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしよう。",
+      "answers": ["3", "7"],
+      "template": "31÷8 = {{INPUT}}あまり{{INPUT}}"
+    },
+    "explanation": "九九[くく]の８のだんをおもいだしてみよう。8×3=24で、こたえは 3、あまりは 7 になる。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-10.ca17fd9f6bd8",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-10",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_10", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]のわり算[ざん]の問題[もんだい]を ときました。 19÷3 =6 あまり 1 このわり算[ざん]の 答[こた]えのたしかめ として、正[ただ]しい式[しき]をえらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "3×6+1"
+        },
+        {
+          "id": "c2",
+          "text": "3×6-1"
+        },
+        {
+          "id": "c3",
+          "text": "6-1×3"
+        },
+        {
+          "id": "c4",
+          "text": "3×6"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g3/visuals/remainder-3-6-1.svg",
+      "promptSpeech": "次[つぎ]のわり算[ざん]の問題[もんだい]を ときました。 19÷3 =6 あまり 1 このわり算[ざん]の 答[こた]えのたしかめ として、正[ただ]しい式[しき]をえらぼう。 りんごが3こずつ6組、あまり1こ。問題のたしかめ方を考える図。"
+    },
+    "explanation": "わる数[すう] × こたえ + あまり = わられる数[かず] この式[しき]ができて、あまりが わる数[すう]より 小[ちい]さいとき、答[こた]えは せいかいだ。ここでは、次[つぎ]の式[しき]になる。 3×6+1 = 19"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-10.cb8a02e7b9ff",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-10",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_10", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "バナナが30本[ほん]あります。1ふくろに4本[ほん]ずつ入[い]れて売[う]ります。4本[ほん]入[い]りのふくろは、いくつ作[つく]れますか。",
+      "answers": ["7"],
+      "template": "{{INPUT}}ふくろ",
+      "suffix": "ふくろ",
+      "promptImage": "questions/sansu/g3/visuals/banana-bags.svg",
+      "promptImageAlt": "バナナ30。1ふくろ4本ずつに入れる。全部を図示し、答えは示していません。",
+      "promptSpeech": "バナナが30本あります。1ふくろに4本ずつ入れて売ります。4本入りのふくろは、いくつ作れますか。図はバナナ30本と、1ふくろ4本の見本です。"
+    },
+    "explanation": "わり算[ざん]の式[しき]を 考[かんが]えよう。 30÷4 = 7 あまり 2 あまった 2本[ほん]は、ふくろに入[い]れて売[う]れないので、答[こた]えは 7ふくろになる。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-10.d13eab95ad13",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-10",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_10", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしよう。",
+      "answers": ["3"],
+      "template": "9÷3 = {{INPUT}}",
+      "promptImage": "questions/sansu/g3/visuals/divide-9-by-3.svg",
+      "promptImageAlt": "りんご9こ。3こずつのまとまりがいくつできるか考える図。"
+    },
+    "explanation": "9は3が3こ分[ぶん]なので、9÷3=3です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-10.d1d606b8be15",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-10",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_10", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "１日[にち]6ページ、夏休[なつやす]みの宿題[しゅくだい]をすすめます。50ページあるとき、何日[なんにち]で終[お]わりますか。",
+      "answers": ["9"],
+      "template": "{{INPUT}}日[にち]",
+      "suffix": "日",
+      "promptImage": "questions/sansu/g3/visuals/homework-days.svg",
+      "promptImageAlt": "ページ50。1にちに6ずつ使う。全部を図示し、答えは示していません。"
+    },
+    "explanation": "わり算[ざん]の式[しき]を 考[かんが]えよう。 50÷6 = 8 あまり 2 あまった 2ページをやるのにあと1日[にち]かかるので、答[こた]えは 9日[にち]になる。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-10.d4cb33066946",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-10",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_10", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしよう。",
+      "answers": ["7", "6"],
+      "template": "69÷9 = {{INPUT}}あまり{{INPUT}}"
+    },
+    "explanation": "九九[くく]の９のだんをおもいだしてみよう。9×7=63で、こたえは 7、あまりは 6 になる。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-10.d61fc318c812",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-10",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_10", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしよう。",
+      "answers": ["7", "5"],
+      "template": "54÷7 = {{INPUT}}あまり{{INPUT}}"
+    },
+    "explanation": "九九[くく]の７のだんをおもいだしてみよう。7×7=49で、こたえは 7、あまりは 5 になる。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-10.eb1294fb2b9b",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-10",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_10", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしよう。",
+      "answers": ["3", "2"],
+      "template": "11÷3 = {{INPUT}}あまり{{INPUT}}",
+      "promptImage": "questions/sansu/g3/visuals/divide-11-by-3.svg",
+      "promptImageAlt": "りんご11こ。3こずつのまとまりがいくつできるか考える図。"
+    },
+    "explanation": "9÷3 = 3 になる。11 をわってるから、2 あまりがでるね。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-10.fca7cd97e581",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-10",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_10", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "あまりのある わり算[ざん]について、正[ただ]しいことを えらぼう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "あまりは、わる数[すう]より小[ちい]さくなる。"
+        },
+        {
+          "id": "c2",
+          "text": "あまりは、こたえより小[ちい]さくなる。"
+        },
+        {
+          "id": "c3",
+          "text": "あまりは、わられる数[すう]より小[ちい]さくなる。"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "あまりのあるわり算[ざん]を おもいうかべてみよう。あまりは、「わる数[すう]」より かならず小[ちい]さくなるんだ。"
+  }
+]

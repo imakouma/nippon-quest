@@ -4,9 +4,10 @@ import { BootScene } from './scenes/entries/boot';
 import { TitleScene } from './scenes/entries/title';
 import { ensureGameplayScenes } from './scenes/gameplayLoader';
 import { attachOverlay, STAGE_H, STAGE_W } from './ui/overlay';
-import { createNewGame, type NewGameOptions } from './core/state/newGame';
+import { createNewGame, INITIAL_FIELD_MAP, type NewGameOptions } from './core/state/newGame';
 import {
   clearStaleChunkReloadChance,
+  initializeSaveAccount,
   load,
   save,
   storeStartupRetryAction,
@@ -15,18 +16,28 @@ import {
   type SlotId,
   type StartupRetryAction,
 } from './core/state/save';
+import { accountSession } from './core/state/accountSession';
 import { AutosaveCoordinator } from './core/state/autosave';
 import { GROUNDS } from './core/world/ground';
 import { setSfxVolume } from './ui/sfx';
-import { bundledFetchReader, type ContentIndex } from './core/content/loader';
-import { QuestionBank } from './questions/engine/bank';
+import { music } from './ui/bgm';
+import { bundledFetchReader, loadContent, type ContentIndex } from './core/content/loader';
+import type { QuestionBank } from './questions/engine/bank';
 import { isLocalDevelopmentUrl } from './core/localDevelopment';
 import { setDictionary, t } from './ui/i18n';
-import { recordPlayDuration } from './core/state/playTime';
+import { recordPlayInterval } from './core/state/playTime';
 import { normalizeLevelCaps } from './core/state/levelCaps';
 import { BOOTSTRAP_JA } from './ui/bootstrapI18n';
 import { enableMobileFullscreen, registerAppServiceWorker } from './ui/mobileAppShell';
 import { showLearningRewardNotice, type LearningRewardNotice } from './ui/learningRewardNotice';
+import { ENCLAVES } from '../scripts/data/prefectures';
+import { prepareResumeGame } from './scenes/overworld/fieldMapCatalog';
+import { prepareStartupMaps } from './scenes/overworld/startupMaps';
+import { GAME_PERSISTENCE_PORT_KEY, type GamePersistencePort } from './core/state/persistence';
+
+performance.mark('nq:module-ready');
+if (performance.getEntriesByName('nq:boot-start', 'mark').length)
+  performance.measure('nq:module-load', 'nq:boot-start', 'nq:module-ready');
 
 // 通常辞書を読み込めない起動失敗でも、再試行画面だけは日本語で表示する。
 setDictionary(BOOTSTRAP_JA);
@@ -35,13 +46,6 @@ registerAppServiceWorker();
 
 /** デバッグ起動で初期設定画面を通らない場合の既定値。 */
 const DEV_NEW_GAME = { name: 'ハル', grade: 1 } as const;
-const TILE_SIZE = 16;
-const PLAY_DATE_FORMATTER = new Intl.DateTimeFormat('sv-SE', {
-  timeZone: 'Asia/Tokyo',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-});
 
 /**
  * ?debug=battle[&enemy=<monsterId>][&lv=<n>][&zone=dungeon][&ground=beach][&battleView=side]
@@ -164,6 +168,7 @@ const game = new Phaser.Game({
 });
 
 attachOverlay(gameRoot, uiLayer);
+document.getElementById('nq-startup')?.remove();
 
 game.events.on('boot:progress', (v: number) => {
   const bar = loading.querySelector<HTMLDivElement>('.nq-loading-bar > div');
@@ -181,8 +186,14 @@ game.events.on('boot:done', () => {
     if (!action) return;
     // BootScene がこのイベントの直後に TitleScene を開始するため、次のタスクで再開する。
     setTimeout(() => {
-      if (action.type === 'start') game.events.emit('title:start', action.options, action.slot);
-      else if (action.type === 'continue') game.events.emit('title:continue', action.slot);
+      void initializeSaveAccount()
+        .then(() => {
+          const session = accountSession();
+          if (session.blocked || (action.owner ?? null) !== (session.saves?.owner ?? null)) return;
+          if (action.type === 'start') game.events.emit('title:start', action.options, action.slot);
+          else if (action.type === 'continue') game.events.emit('title:continue', action.slot);
+        })
+        .catch(() => undefined);
     });
   } catch (error) {
     console.warn('[startup] 再試行情報を復元できませんでした', error);
@@ -194,38 +205,107 @@ game.events.on('boot:error', (e: unknown) => {
 });
 let activeSlot: SlotId = 1;
 const autosave = new AutosaveCoordinator(save);
-function reportSaveFailure(
-  context: string,
-  error: unknown,
-  slot: SlotId,
-  state: Parameters<typeof save>[1],
-): void {
+let explicitGameCommit = false;
+const gamePersistence: GamePersistencePort = {
+  async commit(state) {
+    explicitGameCommit = true;
+    try {
+      game.registry.set('game', state);
+    } finally {
+      explicitGameCommit = false;
+    }
+    await persistGameState('戦闘状態の保存', activeSlot, state);
+  },
+};
+game.registry.set(GAME_PERSISTENCE_PORT_KEY, gamePersistence);
+function reportSaveFailure(context: string, error: unknown, slot: SlotId): void {
   console.error(`[save] ${context}に失敗しました`, error);
   showError(t('ui.saveError'), () => {
-    void autosave
-      .request(slot, state)
-      .catch((nextError) => reportSaveFailure(context, nextError, slot, state));
+    void autosave.retryFailed(slot).catch((nextError) => reportSaveFailure(context, nextError, slot));
   });
 }
+
+/** Sceneの安全境界は保存成功まで先へ進めず、同じstateを利用者の操作で再試行する。 */
+async function persistGameState(
+  context: string,
+  slot: SlotId,
+  state: Parameters<typeof save>[1],
+): Promise<void> {
+  try {
+    await autosave.request(slot, state);
+  } catch (error) {
+    console.error(`[save] ${context}に失敗しました`, error);
+    await new Promise<void>((resolve) => {
+      showError(t('ui.saveError'), () => {
+        const latest = (game.registry.get('game') as Parameters<typeof save>[1] | undefined) ?? state;
+        void persistGameState(context, slot, latest).then(resolve);
+      });
+    });
+  }
+}
+let contentPromise: Promise<ContentIndex> | undefined;
+function ensureContent(): Promise<ContentIndex> {
+  const loaded = game.registry.get('content') as ContentIndex | undefined;
+  if (loaded) return Promise.resolve(loaded);
+  if (contentPromise) return contentPromise;
+  performance.mark('nq:content-load-start');
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const read = bundledFetchReader(`${base}/content`);
+  const pending = loadContent(read)
+    .then((content) => {
+      game.registry.set('content', content);
+      game.registry.set('questionFiles', content.questionFiles);
+      game.registry.set('questionFilesByGrade', content.questionFilesByGrade);
+      performance.mark('nq:content-ready');
+      performance.measure('nq:content-load', 'nq:content-load-start', 'nq:content-ready');
+      return content;
+    })
+    .catch((error) => {
+      if (contentPromise === pending) contentPromise = undefined;
+      throw error;
+    });
+  contentPromise = pending;
+  return pending;
+}
 let bankPromise: { grade: NewGameOptions['grade']; promise: Promise<QuestionBank> } | undefined;
+function readGradeQuestions(grade: NewGameOptions['grade']) {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return bundledFetchReader(`${base}/content`, `questions-g${grade}-bundle.json`);
+}
+
+let preparedGrade:
+  { grade: NewGameOptions['grade']; read: ReturnType<typeof readGradeQuestions> } | undefined;
+game.events.on('title:prepare-start', (grade: NewGameOptions['grade']) => {
+  // The grade is final, so its bundle can load during the title transition.
+  preparedGrade = { grade, read: readGradeQuestions(grade) };
+  prepareStartupMaps(import.meta.env.BASE_URL.replace(/\/$/, ''), INITIAL_FIELD_MAP);
+});
+
+async function loadQuestionBank(
+  grade: NewGameOptions['grade'],
+  read = readGradeQuestions(grade),
+): Promise<QuestionBank> {
+  const [content, { QuestionBank }] = await Promise.all([ensureContent(), import('./questions/engine/bank')]);
+  const files = content.questionFilesByGrade?.[String(grade)] ?? [];
+  const { bank, report } = await QuestionBank.load(files, read);
+  if (report.skipped.length) console.warn('[questions] 読み込めなかった問題:', report.skipped);
+  if (report.omitted)
+    console.warn(`[questions] 表示材料が足りない旧問題を ${report.omitted} 件 除外しました`);
+  return bank;
+}
+
 function ensureQuestionBank(grade: NewGameOptions['grade']): Promise<QuestionBank> {
   const loadedGrade = game.registry.get('bankGrade') as NewGameOptions['grade'] | undefined;
   if (loadedGrade === grade && game.registry.get('bank'))
     return Promise.resolve(game.registry.get('bank') as QuestionBank);
   if (bankPromise?.grade === grade) return bankPromise.promise;
-  const promise = (async () => {
-    const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-    const read = bundledFetchReader(`${base}/content`, `questions-g${grade}-bundle.json`);
-    const filesByGrade = game.registry.get('questionFilesByGrade') as Record<string, string[]>;
-    const files = filesByGrade[String(grade)] ?? [];
-    const { bank, report } = await QuestionBank.load(files, read);
-    if (report.skipped.length) console.warn('[questions] 読み込めなかった問題:', report.skipped);
-    if (report.omitted)
-      console.warn(`[questions] 表示材料が足りない旧問題を ${report.omitted} 件 除外しました`);
+  const read = preparedGrade?.grade === grade ? preparedGrade.read : readGradeQuestions(grade);
+  preparedGrade = undefined;
+  const promise = loadQuestionBank(grade, read).then((bank) => {
     game.registry.set('bank', bank);
     game.registry.set('bankGrade', grade);
     return bank;
-  })();
+  });
   bankPromise = { grade, promise };
   return promise.catch((error) => {
     if (bankPromise?.promise === promise) bankPromise = undefined;
@@ -233,13 +313,39 @@ function ensureQuestionBank(grade: NewGameOptions['grade']): Promise<QuestionBan
   });
 }
 
+game.registry.set('ensureQuestionBank', ensureQuestionBank);
+
+let advancedPracticeBank: Promise<QuestionBank> | undefined;
+game.registry.set('loadAdvancedPracticeBank', () => {
+  if (game.registry.get('bankGrade') === 6) return Promise.resolve(game.registry.get('bank') as QuestionBank);
+  advancedPracticeBank ??= loadQuestionBank(6).catch((error) => {
+    advancedPracticeBank = undefined;
+    throw error;
+  });
+  return advancedPracticeBank;
+});
+
+game.events.on('title:ready', () => {
+  performance.mark('nq:title-ready');
+  performance.measure('nq:title-ready-time', 'nq:boot-start', 'nq:title-ready');
+  // 本番は設定画面の操作中に背景読込する。開発時は開始時に最新の bundle を取得する。
+  if (import.meta.env.PROD) setTimeout(() => void ensureContent().catch(() => undefined), 0);
+});
+
 let titleAction: Promise<void> | null = null;
 
 function runTitleAction(label: string, action: () => Promise<void>, retry: () => void): void {
   if (titleAction) return;
   clearError();
   showLoading(label);
-  titleAction = action()
+  titleAction = initializeSaveAccount()
+    .then(async () => {
+      if (accountSession().blocked) {
+        hideLoading();
+        return;
+      }
+      await action();
+    })
     .then(clearStaleChunkReloadChance)
     .catch((error) => {
       if (!reloadStaleChunkOnce(error, retry)) {
@@ -252,26 +358,29 @@ function runTitleAction(label: string, action: () => Promise<void>, retry: () =>
     });
 }
 
+game.events.on('title:prepare-start', () => {
+  prepareStartupMaps(import.meta.env.BASE_URL.replace(/\/$/, ''), INITIAL_FIELD_MAP);
+});
+
 game.events.on('title:start', async (options?: NewGameOptions, slot: SlotId = 1) => {
   const selectedOptions = options ?? { ...DEV_NEW_GAME, grade };
   const retry = () => reloadForRetry({ type: 'start', options: selectedOptions, slot });
   runTitleAction(
     'もんだいを よみこんでいるよ…',
     async () => {
-      await Promise.all([ensureGameplayScenes(game), ensureQuestionBank(selectedOptions.grade)]);
+      const [content] = await Promise.all([
+        ensureContent(),
+        ensureGameplayScenes(game),
+        ensureQuestionBank(selectedOptions.grade),
+      ]);
       activeSlot = slot;
-      const content = game.registry.get('content') as ContentIndex;
       const next = createNewGame(selectedOptions, Date.now(), content.settings.levelCaps.heroInitial);
       setSfxVolume(next.settings.seVolume);
+      game.registry.remove('adventureGoal');
       game.registry.set('game', next);
-      try {
-        // 新規開始直後にブラウザを再読み込みしても「つづきから」を失わないよう、
-        // フィールドへ遷移する前に最初のセーブを完了させる。
-        await autosave.request(activeSlot, next);
-      } catch (error) {
-        reportSaveFailure('はじめのセーブ', error, activeSlot, next);
-        return;
-      }
+      // 新規開始直後に再読み込みしても続きから遊べるよう、初回保存の成功を待つ。
+      await persistGameState('はじめのセーブ', slot, next);
+      performance.mark('nq:gameplay-ready');
       hideLoading();
       game.scene.stop('Title');
       game.scene.start('Overworld', {
@@ -292,27 +401,32 @@ game.events.on('title:continue', async (slot: SlotId = 1) => {
       const loaded = await load(slot);
       if (!loaded) {
         hideLoading();
+        const title = game.scene.getScene('Title');
+        if (title instanceof TitleScene && title.scene.isActive()) title.refreshSaveMenu();
         return;
       }
-      await Promise.all([ensureGameplayScenes(game), ensureQuestionBank(loaded.learning.grade)]);
-      const content = game.registry.get('content') as ContentIndex;
-      const saved = normalizeLevelCaps(loaded, content.monsters, content.settings.levelCaps.heroInitial);
+      const [content] = await Promise.all([
+        ensureContent(),
+        ensureGameplayScenes(game),
+        ensureQuestionBank(loaded.learning.grade),
+      ]);
+      const normalized = normalizeLevelCaps(loaded, content.monsters, content.settings.levelCaps.heroInitial);
+      const resume = prepareResumeGame(normalized, content.areas, ENCLAVES);
+      const saved = resume.game;
       activeSlot = slot;
       setSfxVolume(saved.settings.seVolume);
+      game.registry.remove('adventureGoal');
       game.registry.set('game', saved);
-      void autosave
-        .request(activeSlot, saved)
-        .catch((error) => reportSaveFailure('移行後のセーブ', error, activeSlot, saved));
+      void autosave.request(slot, saved).catch((error) => reportSaveFailure('移行後のセーブ', error, slot));
+      performance.mark('nq:gameplay-ready');
       hideLoading();
       game.scene.stop('Title');
       game.scene.start('Overworld', {
-        mapKey: saved.progress.currentMap,
-        spawnName: 'spawn',
-        spawnTile: [
-          Math.floor(saved.progress.position.x / TILE_SIZE),
-          Math.floor(saved.progress.position.y / TILE_SIZE),
-        ],
-        exactSpawn: true,
+        transitionRequest: {
+          targetMap: resume.mapKey,
+          ...(resume.usedFallback ? { spawnName: 'spawn' } : {}),
+          reason: 'script',
+        },
       });
     },
     retry,
@@ -323,18 +437,17 @@ game.events.on('title:continue', async (slot: SlotId = 1) => {
 game.registry.events.on('changedata-game', (_parent: unknown, value: unknown) => {
   const state = value as Parameters<typeof save>[1];
   setSfxVolume(state.settings.seVolume);
-  void autosave
-    .request(activeSlot, state)
-    .catch((error) => reportSaveFailure('オートセーブ', error, activeSlot, state));
+  if (explicitGameCommit) return;
+  const slot = activeSlot;
+  void autosave.request(slot, state).catch((error) => reportSaveFailure('オートセーブ', error, slot));
 });
 
 // 問題への解答は戦闘・イベントの完了を待たず、その場で保存する。
 // タブ終了や例外が直後に起きても、学習履歴を失わないための専用経路。
 window.addEventListener('nq:learning-changed', (event) => {
   const state = (event as CustomEvent<Parameters<typeof save>[1]>).detail;
-  void autosave
-    .request(activeSlot, state)
-    .catch((error) => reportSaveFailure('学習履歴の保存', error, activeSlot, state));
+  const slot = activeSlot;
+  void autosave.request(slot, state).catch((error) => reportSaveFailure('学習履歴の保存', error, slot));
 });
 window.addEventListener('nq:learning-reward', (event) => {
   showLearningRewardNotice(uiLayer, (event as CustomEvent<LearningRewardNotice>).detail);
@@ -348,22 +461,70 @@ game.registry.events.on('setdata', (_parent: unknown, key: string) => {
 const flushVisiblePlayTime = () => {
   if (visiblePlayStartedAt === null) return;
   const now = Date.now();
-  const seconds = Math.floor((now - visiblePlayStartedAt) / 1_000);
+  const startedAt = visiblePlayStartedAt;
+  const seconds = Math.floor((now - startedAt) / 1_000);
   if (seconds <= 0) return;
   visiblePlayStartedAt += seconds * 1_000;
   const current = game.registry.get('game') as Parameters<typeof save>[1] | undefined;
   if (!current) return;
-  const date = PLAY_DATE_FORMATTER.format(new Date(now));
-  game.registry.set('game', recordPlayDuration(current, date, seconds, now));
+  game.registry.set('game', recordPlayInterval(current, startedAt, seconds, now));
 };
 setInterval(flushVisiblePlayTime, 60_000);
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') visiblePlayStartedAt = Date.now();
-  else {
-    flushVisiblePlayTime();
-    visiblePlayStartedAt = null;
-  }
+let inBackground = false;
+let windowFocused = document.hasFocus();
+let anotherPagePlaying = false;
+const musicChannel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('nq:bgm');
+const syncMusicFocus = () => music.setSuspended(inBackground || !windowFocused || anotherPagePlaying);
+const claimMusicFocus = () => {
+  if (document.visibilityState !== 'visible' || inBackground) return;
+  windowFocused = true;
+  anotherPagePlaying = false;
+  musicChannel?.postMessage('claim');
+  syncMusicFocus();
+};
+musicChannel?.addEventListener('message', ({ data }) => {
+  if (data !== 'claim') return;
+  anotherPagePlaying = true;
+  syncMusicFocus();
 });
+window.addEventListener('blur', () => {
+  windowFocused = false;
+  syncMusicFocus();
+});
+window.addEventListener('focus', claimMusicFocus);
+window.addEventListener('pointerdown', claimMusicFocus, { capture: true });
+window.addEventListener('keydown', claimMusicFocus, { capture: true });
+const enterBackground = () => {
+  if (inBackground) return;
+  inBackground = true;
+  syncMusicFocus();
+  game.pause();
+  flushVisiblePlayTime();
+  visiblePlayStartedAt = null;
+  const state = game.registry.get('game') as Parameters<typeof save>[1] | undefined;
+  if (!state) return;
+  const slot = activeSlot;
+  void autosave
+    .request(slot, state)
+    .catch((error) => reportSaveFailure('バックグラウンド移行時のセーブ', error, slot));
+};
+const syncPageVisibility = () => {
+  if (document.visibilityState !== 'visible') {
+    enterBackground();
+  } else if (inBackground) {
+    inBackground = false;
+    visiblePlayStartedAt = game.registry.get('game') ? Date.now() : null;
+    game.resume();
+    if (document.hasFocus()) claimMusicFocus();
+    else syncMusicFocus();
+  }
+};
+document.addEventListener('visibilitychange', syncPageVisibility);
+window.addEventListener('pagehide', enterBackground);
+window.addEventListener('pageshow', syncPageVisibility);
+syncPageVisibility();
+if (windowFocused) claimMusicFocus();
+else syncMusicFocus();
 
 // 開発サーバーとローカル preview だけ、コンソールや E2E からゲーム内部を確認できるようにする。
 // 公開サイトでは本番ビルドかどうかにかかわらず露出させない。

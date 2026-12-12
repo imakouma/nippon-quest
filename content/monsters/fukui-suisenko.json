@@ -4,8 +4,9 @@
   "name": "スイセンコ",
   "area": "fukui",
   "motifId": "echizen-suisen",
-  "element": "mori",
-  "weakness": "hino",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 22.8,
     "mp": 6.6,

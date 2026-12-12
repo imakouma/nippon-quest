@@ -1,0 +1,905 @@
+[
+  {
+    "id": "sk-kokugo-1-readkanji",
+    "name": "かんじよみぎり",
+    "subject": "kokugo",
+    "gradeRange": [
+      1,
+      1
+    ],
+    "power": 40,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "漢字[かんじ]の 読[よ]みを 見[み]きわめて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 100,
+    "questionTags": [
+      "assigned:sk-kokugo-1-readkanji"
+    ]
+  },
+  {
+    "id": "sk-kanji-giri",
+    "name": "かんじのふで",
+    "subject": "kokugo",
+    "gradeRange": [
+      1,
+      1
+    ],
+    "power": 40,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "漢字[かんじ]の 形[かたち]を 見[み]きわめて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 95,
+    "questionTags": [
+      "assigned:sk-kanji-giri"
+    ]
+  },
+  {
+    "id": "sk-kokugo-1-words",
+    "name": "ことばのひばな",
+    "subject": "kokugo",
+    "gradeRange": [
+      1,
+      1
+    ],
+    "power": 35,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "ことばの 意味[いみ]や 使[つか]い方[かた]で こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 98,
+    "questionTags": [
+      "assigned:sk-kokugo-1-words"
+    ]
+  },
+  {
+    "id": "sk-bun-no-tsubasa",
+    "name": "ぶんのつばさ",
+    "subject": "kokugo",
+    "gradeRange": [
+      1,
+      1
+    ],
+    "power": 45,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "文[ぶん]の しくみを 見[み]つけて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 94,
+    "questionTags": [
+      "assigned:sk-bun-no-tsubasa"
+    ]
+  },
+  {
+    "id": "sk-kokugo-1-reading",
+    "name": "よみときのや",
+    "subject": "kokugo",
+    "gradeRange": [
+      1,
+      1
+    ],
+    "power": 40,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "文章[ぶんしょう]を 読[よ]みといて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 92,
+    "questionTags": [
+      "assigned:sk-kokugo-1-reading"
+    ]
+  },
+  {
+    "id": "sk-kokugo-1-express",
+    "name": "こえのひびき",
+    "subject": "kokugo",
+    "gradeRange": [
+      1,
+      1
+    ],
+    "power": 40,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "考[かんが]えを 伝[つた]え合[あ]う 力[ちから]で こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 96,
+    "questionTags": [
+      "assigned:sk-kokugo-1-express"
+    ]
+  },
+  {
+    "id": "sk-kokugo-1-kana",
+    "name": "かなのきらめき",
+    "subject": "kokugo",
+    "gradeRange": [
+      1,
+      1
+    ],
+    "power": 35,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "かなの 形[かたち]や 音[おと]を 見[み]わけて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 100,
+    "questionTags": [
+      "assigned:sk-kokugo-1-kana"
+    ]
+  },
+  {
+    "id": "sk-kokugo-2-readkanji",
+    "name": "よみわけフラッシュ",
+    "subject": "kokugo",
+    "gradeRange": [
+      2,
+      2
+    ],
+    "power": 80,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "漢字[かんじ]の 読[よ]みを 見[み]きわめて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 100,
+    "questionTags": [
+      "assigned:sk-kokugo-2-readkanji"
+    ]
+  },
+  {
+    "id": "sk-kokugo-2-kanji-parts",
+    "name": "かんじパズル",
+    "subject": "kokugo",
+    "gradeRange": [
+      2,
+      2
+    ],
+    "power": 80,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "漢字[かんじ]の つくりを 見[み]きわめて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 100,
+    "questionTags": [
+      "assigned:sk-kokugo-2-kanji-parts"
+    ]
+  },
+  {
+    "id": "sk-kokugo-2-writekanji",
+    "name": "ひっかくスタンプ",
+    "subject": "kokugo",
+    "gradeRange": [
+      2,
+      2
+    ],
+    "power": 85,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "漢字[かんじ]の 形[かたち]を 見[み]きわめて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 95,
+    "questionTags": [
+      "assigned:sk-kokugo-2-writekanji"
+    ]
+  },
+  {
+    "id": "sk-kokugo-2-words",
+    "name": "にたことばスパーク",
+    "subject": "kokugo",
+    "gradeRange": [
+      2,
+      2
+    ],
+    "power": 90,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "ことばの 意味[いみ]や 使[つか]い方[かた]で こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 98,
+    "questionTags": [
+      "assigned:sk-kokugo-2-words"
+    ]
+  },
+  {
+    "id": "sk-kokugo-2-sentence",
+    "name": "つなぎことばのわ",
+    "subject": "kokugo",
+    "gradeRange": [
+      2,
+      2
+    ],
+    "power": 95,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "文[ぶん]の しくみを 見[み]つけて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 94,
+    "questionTags": [
+      "assigned:sk-kokugo-2-sentence"
+    ]
+  },
+  {
+    "id": "sk-kokugo-2-reading",
+    "name": "ものがたりアロー",
+    "subject": "kokugo",
+    "gradeRange": [
+      2,
+      2
+    ],
+    "power": 65,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "文章[ぶんしょう]を 読[よ]みといて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 92,
+    "questionTags": [
+      "assigned:sk-kokugo-2-reading"
+    ]
+  },
+  {
+    "id": "sk-kokugo-2-express",
+    "name": "はなしあいビート",
+    "subject": "kokugo",
+    "gradeRange": [
+      2,
+      2
+    ],
+    "power": 65,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "考[かんが]えを 伝[つた]え合[あ]う 力[ちから]で こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 96,
+    "questionTags": [
+      "assigned:sk-kokugo-2-express"
+    ]
+  },
+  {
+    "id": "sk-kokugo-3-readkanji",
+    "name": "おんくんスラッシュ",
+    "subject": "kokugo",
+    "gradeRange": [
+      3,
+      3
+    ],
+    "power": 100,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "漢字[かんじ]の 読[よ]みを 見[み]きわめて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 100,
+    "questionTags": [
+      "assigned:sk-kokugo-3-readkanji"
+    ]
+  },
+  {
+    "id": "sk-kokugo-3-kanji-parts",
+    "name": "ぶしゅあわせ",
+    "subject": "kokugo",
+    "gradeRange": [
+      3,
+      3
+    ],
+    "power": 120,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "漢字[かんじ]の つくりを 見[み]きわめて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 100,
+    "questionTags": [
+      "assigned:sk-kokugo-3-kanji-parts"
+    ]
+  },
+  {
+    "id": "sk-kokugo-3-writekanji",
+    "name": "かんじのれんだ",
+    "subject": "kokugo",
+    "gradeRange": [
+      3,
+      3
+    ],
+    "power": 115,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "漢字[かんじ]の 形[かたち]を 見[み]きわめて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 95,
+    "questionTags": [
+      "assigned:sk-kokugo-3-writekanji"
+    ]
+  },
+  {
+    "id": "sk-kokugo-3-words",
+    "name": "ことばのわけぎり",
+    "subject": "kokugo",
+    "gradeRange": [
+      3,
+      3
+    ],
+    "power": 130,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "ことばの 意味[いみ]や 使[つか]い方[かた]で こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 98,
+    "questionTags": [
+      "assigned:sk-kokugo-3-words"
+    ]
+  },
+  {
+    "id": "sk-kokugo-3-sentence",
+    "name": "ぶんのくみたて",
+    "subject": "kokugo",
+    "gradeRange": [
+      3,
+      3
+    ],
+    "power": 120,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "文[ぶん]の しくみを 見[み]つけて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 94,
+    "questionTags": [
+      "assigned:sk-kokugo-3-sentence"
+    ]
+  },
+  {
+    "id": "sk-kokugo-3-reading",
+    "name": "だんらくのや",
+    "subject": "kokugo",
+    "gradeRange": [
+      3,
+      3
+    ],
+    "power": 130,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "文章[ぶんしょう]を 読[よ]みといて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 92,
+    "questionTags": [
+      "assigned:sk-kokugo-3-reading"
+    ]
+  },
+  {
+    "id": "sk-kokugo-3-express",
+    "name": "つたえるラッパ",
+    "subject": "kokugo",
+    "gradeRange": [
+      3,
+      3
+    ],
+    "power": 105,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "考[かんが]えを 伝[つた]え合[あ]う 力[ちから]で こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 96,
+    "questionTags": [
+      "assigned:sk-kokugo-3-express"
+    ]
+  },
+  {
+    "id": "sk-kokugo-3-kana",
+    "name": "かなあわせ",
+    "subject": "kokugo",
+    "gradeRange": [
+      3,
+      3
+    ],
+    "power": 100,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "かなの 形[かたち]や 音[おと]を 見[み]わけて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 100,
+    "questionTags": [
+      "assigned:sk-kokugo-3-kana"
+    ]
+  },
+  {
+    "id": "sk-kokugo-3-roman",
+    "name": "ローマじウィンド",
+    "subject": "kokugo",
+    "gradeRange": [
+      3,
+      3
+    ],
+    "power": 130,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "ローマ字[じ]の 音[おと]を 組[く]み合[あ]わせて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 96,
+    "questionTags": [
+      "assigned:sk-kokugo-3-roman"
+    ]
+  },
+  {
+    "id": "sk-kokugo-4-readkanji",
+    "name": "よみかえのかがみ",
+    "subject": "kokugo",
+    "gradeRange": [
+      4,
+      4
+    ],
+    "power": 150,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "漢字[かんじ]の 読[よ]みを 見[み]きわめて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 100,
+    "questionTags": [
+      "assigned:sk-kokugo-4-readkanji"
+    ]
+  },
+  {
+    "id": "sk-kokugo-4-writekanji",
+    "name": "ふでのひとふり",
+    "subject": "kokugo",
+    "gradeRange": [
+      4,
+      4
+    ],
+    "power": 165,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "漢字[かんじ]の 形[かたち]を 見[み]きわめて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 95,
+    "questionTags": [
+      "assigned:sk-kokugo-4-writekanji"
+    ]
+  },
+  {
+    "id": "sk-kokugo-4-words",
+    "name": "じゅくごスパーク",
+    "subject": "kokugo",
+    "gradeRange": [
+      4,
+      4
+    ],
+    "power": 180,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "ことばの 意味[いみ]や 使[つか]い方[かた]で こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 98,
+    "questionTags": [
+      "assigned:sk-kokugo-4-words"
+    ]
+  },
+  {
+    "id": "sk-kokugo-4-sentence",
+    "name": "ぶんのかけはし",
+    "subject": "kokugo",
+    "gradeRange": [
+      4,
+      4
+    ],
+    "power": 175,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "文[ぶん]の しくみを 見[み]つけて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 94,
+    "questionTags": [
+      "assigned:sk-kokugo-4-sentence"
+    ]
+  },
+  {
+    "id": "sk-kokugo-4-reading",
+    "name": "ようてんスナイプ",
+    "subject": "kokugo",
+    "gradeRange": [
+      4,
+      4
+    ],
+    "power": 200,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "文章[ぶんしょう]を 読[よ]みといて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 92,
+    "questionTags": [
+      "assigned:sk-kokugo-4-reading"
+    ]
+  },
+  {
+    "id": "sk-kokugo-4-express",
+    "name": "せつめいラッシュ",
+    "subject": "kokugo",
+    "gradeRange": [
+      4,
+      4
+    ],
+    "power": 160,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "考[かんが]えを 伝[つた]え合[あ]う 力[ちから]で こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 96,
+    "questionTags": [
+      "assigned:sk-kokugo-4-express"
+    ]
+  },
+  {
+    "id": "sk-kokugo-5-readkanji",
+    "name": "かんじのひらめき",
+    "subject": "kokugo",
+    "gradeRange": [
+      5,
+      5
+    ],
+    "power": 215,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "漢字[かんじ]の 読[よ]みを 見[み]きわめて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 100,
+    "questionTags": [
+      "assigned:sk-kokugo-5-readkanji"
+    ]
+  },
+  {
+    "id": "sk-kokugo-5-writekanji",
+    "name": "ふでのれんげき",
+    "subject": "kokugo",
+    "gradeRange": [
+      5,
+      5
+    ],
+    "power": 220,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "漢字[かんじ]の 形[かたち]を 見[み]きわめて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 95,
+    "questionTags": [
+      "assigned:sk-kokugo-5-writekanji"
+    ]
+  },
+  {
+    "id": "sk-kokugo-5-words",
+    "name": "ことばのたとえ",
+    "subject": "kokugo",
+    "gradeRange": [
+      5,
+      5
+    ],
+    "power": 240,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "ことばの 意味[いみ]や 使[つか]い方[かた]で こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 98,
+    "questionTags": [
+      "assigned:sk-kokugo-5-words"
+    ]
+  },
+  {
+    "id": "sk-kokugo-5-sentence",
+    "name": "ぶんのれんけい",
+    "subject": "kokugo",
+    "gradeRange": [
+      5,
+      5
+    ],
+    "power": 230,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "文[ぶん]の しくみを 見[み]つけて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 94,
+    "questionTags": [
+      "assigned:sk-kokugo-5-sentence"
+    ]
+  },
+  {
+    "id": "sk-kokugo-5-reading",
+    "name": "こんきょのや",
+    "subject": "kokugo",
+    "gradeRange": [
+      5,
+      5
+    ],
+    "power": 230,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "文章[ぶんしょう]を 読[よ]みといて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 92,
+    "questionTags": [
+      "assigned:sk-kokugo-5-reading"
+    ]
+  },
+  {
+    "id": "sk-kokugo-5-express",
+    "name": "はっぴょうビート",
+    "subject": "kokugo",
+    "gradeRange": [
+      5,
+      5
+    ],
+    "power": 270,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "考[かんが]えを 伝[つた]え合[あ]う 力[ちから]で こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 96,
+    "questionTags": [
+      "assigned:sk-kokugo-5-express"
+    ]
+  },
+  {
+    "id": "sk-kokugo-5-kana",
+    "name": "かなのつづりぎり",
+    "subject": "kokugo",
+    "gradeRange": [
+      5,
+      5
+    ],
+    "power": 245,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "かなの 形[かたち]や 音[おと]を 見[み]わけて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 100,
+    "questionTags": [
+      "assigned:sk-kokugo-5-kana"
+    ]
+  },
+  {
+    "id": "sk-kokugo-6-readkanji",
+    "name": "かんじのよみとき",
+    "subject": "kokugo",
+    "gradeRange": [
+      6,
+      6
+    ],
+    "power": 290,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "漢字[かんじ]の 読[よ]みを 見[み]きわめて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 100,
+    "questionTags": [
+      "assigned:sk-kokugo-6-readkanji"
+    ]
+  },
+  {
+    "id": "sk-kokugo-6-writekanji",
+    "name": "かんじふであらし",
+    "subject": "kokugo",
+    "gradeRange": [
+      6,
+      6
+    ],
+    "power": 295,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "漢字[かんじ]の 形[かたち]を 見[み]きわめて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 95,
+    "questionTags": [
+      "assigned:sk-kokugo-6-writekanji"
+    ]
+  },
+  {
+    "id": "sk-kokugo-6-words",
+    "name": "ことばのなみ",
+    "subject": "kokugo",
+    "gradeRange": [
+      6,
+      6
+    ],
+    "power": 305,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "ことばの 意味[いみ]や 使[つか]い方[かた]で こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 98,
+    "questionTags": [
+      "assigned:sk-kokugo-6-words"
+    ]
+  },
+  {
+    "id": "sk-kokugo-6-sentence",
+    "name": "ぶんのらせん",
+    "subject": "kokugo",
+    "gradeRange": [
+      6,
+      6
+    ],
+    "power": 315,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "文[ぶん]の しくみを 見[み]つけて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 94,
+    "questionTags": [
+      "assigned:sk-kokugo-6-sentence"
+    ]
+  },
+  {
+    "id": "sk-kokugo-6-reading",
+    "name": "しゅちょうピアス",
+    "subject": "kokugo",
+    "gradeRange": [
+      6,
+      6
+    ],
+    "power": 320,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "文章[ぶんしょう]を 読[よ]みといて こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 92,
+    "questionTags": [
+      "assigned:sk-kokugo-6-reading"
+    ]
+  },
+  {
+    "id": "sk-kokugo-6-express",
+    "name": "そうだんハーモニー",
+    "subject": "kokugo",
+    "gradeRange": [
+      6,
+      6
+    ],
+    "power": 345,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "考[かんが]えを 伝[つた]え合[あ]う 力[ちから]で こうげき。",
+    "attackClass": "humanities",
+    "accuracy": 96,
+    "questionTags": [
+      "assigned:sk-kokugo-6-express"
+    ]
+  },
+  {
+    "id": "sk-kokugo-4-kana",
+    "name": "けんめいスタンプ",
+    "subject": "kokugo",
+    "gradeRange": [
+      4,
+      4
+    ],
+    "power": 150,
+    "element": "hino",
+    "mp": 0,
+    "gauge": 1,
+    "costGauge": 0,
+    "effect": "damage",
+    "flavor": "日本[にほん]の 都道府県[とどうふけん]の 数[かず]を たしかめる。",
+    "attackClass": "humanities",
+    "accuracy": 100,
+    "questionTags": [
+      "assigned:sk-kokugo-4-kana"
+    ]
+  }
+]

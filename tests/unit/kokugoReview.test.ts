@@ -63,4 +63,13 @@ describe('国語問題確認表', () => {
       ],
     });
   });
+
+  it('書き出し後に正解を含む元データが変わったら適用を拒否する', () => {
+    const value = question();
+    const row = makeKokugoReviewRow(value, 'content/questions/kokugo/g1/test.json', 0, grades);
+    row['修正後（問題文）'] = 'つぎの ぶんを よもう。';
+    (value.payload as { answer: string }).answer = 'b';
+
+    expect(() => applyKokugoReviewRow(value, row)).toThrow(/元データが変わっています/);
+  });
 });

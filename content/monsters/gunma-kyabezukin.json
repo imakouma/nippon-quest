@@ -5,6 +5,7 @@
   "area": "gunma",
   "motifId": "tsumagoi-kyabetsu",
   "element": "mori",
+  "subjectAffinity": "seikatsu",
   "weakness": "hino",
   "baseStats": {
     "hp": 25.8,

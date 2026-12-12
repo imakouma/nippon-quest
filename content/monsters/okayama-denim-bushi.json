@@ -4,8 +4,9 @@
   "name": "デニムブシ",
   "area": "okayama",
   "motifId": "okayama-denim",
-  "element": "mizu",
-  "weakness": "mori",
+  "element": "esper",
+  "subjectAffinity": "eigo",
+  "weakness": "denki",
   "baseStats": {
     "hp": 40.2,
     "mp": 10.2,

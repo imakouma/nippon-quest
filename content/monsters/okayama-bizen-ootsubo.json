@@ -4,8 +4,9 @@
   "name": "ビゼンオオツボ",
   "area": "okayama",
   "motifId": "bizenyaki",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 39,
     "mp": 10.2,

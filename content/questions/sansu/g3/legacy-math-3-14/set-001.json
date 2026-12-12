@@ -1,0 +1,448 @@
+[
+  {
+    "id": "legacy.sansu.g3.math-3-14.08d029c598af",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-14",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_14", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 5/8 - 2/8 =",
+      "answers": ["3", "8"],
+      "promptImage": "questions/sansu/g3/visuals/fraction-08d029c598af.svg",
+      "promptImageAlt": "同じ長さを1とした5/8と2/8の図。この2つを引く。",
+      "template": "{{INPUT}} / {{INPUT}}"
+    },
+    "explanation": "1/8を 1つ分[ぶん]として 考[かんが]えます。5こ分[ぶん]から2こ分[ぶん]を 取[と]るので、5-2=3こ分[ぶん]です。答[こた]えは 3/8です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-14.1ed3374f6fe6",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-14",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_14", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。10分[ぶん]の いくつかで 答[こた]えましょう。 1/10 + 3/10 =",
+      "answers": ["4", "10"],
+      "promptImage": "questions/sansu/g3/visuals/fraction-1ed3374f6fe6.svg",
+      "promptImageAlt": "同じ長さを1とした1/10と3/10の図。この2つを足す。",
+      "template": "{{INPUT}} / {{INPUT}}"
+    },
+    "explanation": "1/10を 1つ分[ぶん]として 考[かんが]えます。1こ分[ぶん]と3こ分[ぶん]を 合[あ]わせるので、1+3=4こ分[ぶん]です。答[こた]えは 4/10です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-14.28b9d4da9499",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-14",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_14", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の分数[ぶんすう]の大[おお]きさをくらべて、□に入[はい]る ＝ や 不等号[ふとうごう]をえらぼう。 \\dfrac{4}{5} □ \\dfrac{2}{5}",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "<"
+        },
+        {
+          "id": "c2",
+          "text": ">"
+        },
+        {
+          "id": "c3",
+          "text": "="
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g3/visuals/compare-28b9d4da9499.svg",
+      "promptSpeech": "次[つぎ]の分数[ぶんすう]の大[おお]きさをくらべて、□に入[はい]る ＝ や 不等号[ふとうごう]をえらぼう。 \\dfrac{4}{5} □ \\dfrac{2}{5} 同じ長さを1とした図。上は4/5、下は2/5。どちらも5等分。"
+    },
+    "explanation": "分母[ぶんぼ]が同[おな]じときは、分子[ぶんし]が大[おお]きい方[ほう]が、数[かず]は大[おお]きくなるので、 4/5 > 2/5"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-14.455b0e61dc70",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-14",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_14", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 5/5 - 2/5 =",
+      "answers": ["3", "5"],
+      "promptImage": "questions/sansu/g3/visuals/fraction-455b0e61dc70.svg",
+      "promptImageAlt": "同じ長さを1とした5/5と2/5の図。この2つを引く。",
+      "template": "{{INPUT}} / {{INPUT}}"
+    },
+    "explanation": "1/5を 1つ分[ぶん]として 考[かんが]えます。5こ分[ぶん]から2こ分[ぶん]を 取[と]るので、5-2=3こ分[ぶん]です。答[こた]えは 3/5です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-14.6c8060081e8d",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-14",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_3_14",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "次[つぎ]の分数[ぶんすう]の正[ただ]しい読[よ]み方[かた]は、どれでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "4分[ぶん]の3"
+        },
+        {
+          "id": "c2",
+          "text": "3分[ぶん]の4"
+        },
+        {
+          "id": "c3",
+          "text": "4分[ふん]と3"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/f455391daa028f22.png"
+    },
+    "explanation": "分数[ぶんすう]を読[よ]むときは、下[した]の数[かず]「分母[ぶんぼ]」から読[よ]む。「4分[ぶん]の3」が正[ただ]しいね。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-14.789bdc68efb8",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-14",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_14", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]の数直線[すうちょくせん]で、アは分数[ぶんすう]であらわすと、いくらになるでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "\\dfrac{3}{4}"
+        },
+        {
+          "id": "c2",
+          "text": "\\dfrac{4}{3}"
+        },
+        {
+          "id": "c3",
+          "text": "\\dfrac{2}{4}"
+        },
+        {
+          "id": "c4",
+          "text": "\\dfrac{1}{4}"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/2b555d48c3d96335.png"
+    },
+    "explanation": "0から1までを 同[おな]じ長[なが]さに4つに 分[わ]けると、1区間[くかん]は1/4です。0から3区間[くかん] 進[すす]んだアは、3/4を 表[あらわ]します。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-14.7f541118ffea",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-14",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_14", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 4/7 + 3/7 =",
+      "answers": ["1"],
+      "template": "{{INPUT}}",
+      "promptImage": "questions/sansu/g3/visuals/fraction-7f541118ffea.svg",
+      "promptImageAlt": "同じ長さを1とした4/7と3/7の図。この2つを足す。"
+    },
+    "explanation": "1/7を 1つ分[ぶん]として 考[かんが]えます。4こ分[ぶん]と3こ分[ぶん]を 合[あ]わせるので、4+3=7こ分[ぶん]です。7/7=1になります。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-14.88b1229bd099",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-14",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_14", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]の数直線[すうちょくせん]で、\\dfrac{4}{7} をあらわしたのは、ア～ウのうち、どれでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "ア"
+        },
+        {
+          "id": "c2",
+          "text": "イ"
+        },
+        {
+          "id": "c3",
+          "text": "ウ"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/legacy/7e865f61dd280a8f.png"
+    },
+    "explanation": "0から1までを 同[おな]じ長[なが]さに7つに 分[わ]けると、1区間[くかん]は1/7です。0から4区間[くかん] 進[すす]んだイは、4/7を 表[あらわ]します。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-14.a3f6a26fa12e",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-14",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_14", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]のうち、1 と同[おな]じ大[おお]きさの分数[ぶんすう]は、どれでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "\\dfrac{5}{5}",
+          "image": "questions/sansu/g3/visuals/fraction-choice-1.svg"
+        },
+        {
+          "id": "c2",
+          "text": "\\dfrac{1}{2}",
+          "image": "questions/sansu/g3/visuals/fraction-choice-2.svg"
+        },
+        {
+          "id": "c3",
+          "text": "\\dfrac{3}{4}",
+          "image": "questions/sansu/g3/visuals/fraction-choice-3.svg"
+        },
+        {
+          "id": "c4",
+          "text": "\\dfrac{8}{9}",
+          "image": "questions/sansu/g3/visuals/fraction-choice-4.svg"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "分数[ぶんすう]では、分母[ぶんぼ]と分子[ぶんし]が同[おな]じ数[かず]のとき、1 と同[おな]じ大[おお]きさになるので、5/5 が答[こた]えだ。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-14.a829d365b3ec",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-14",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_14", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の分数[ぶんすう]の大[おお]きさをくらべて、□に入[はい]る ＝ や 不等号[ふとうごう]をえらぼう。 1 □ \\dfrac{10}{10}",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "<"
+        },
+        {
+          "id": "c2",
+          "text": ">"
+        },
+        {
+          "id": "c3",
+          "text": "="
+        }
+      ],
+      "answer": "c3",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g3/visuals/compare-a829d365b3ec.svg",
+      "promptSpeech": "次[つぎ]の分数[ぶんすう]の大[おお]きさをくらべて、□に入[はい]る ＝ や 不等号[ふとうごう]をえらぼう。 1 □ \\dfrac{10}{10} 同じ長さを1とした図。上は1、下は10/10。どちらも10等分。"
+    },
+    "explanation": "分数[ぶんすう]では、分母[ぶんぼ]と分子[ぶんし]が同[おな]じ数[かず]のとき、1 と同[おな]じ大[おお]きさになるので、1=10/10 になる。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-14.b7adf66adfaa",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-14",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_14", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 1/4 + 2/4 =",
+      "answers": ["3", "4"],
+      "promptImage": "questions/sansu/g3/visuals/fraction-b7adf66adfaa.svg",
+      "promptImageAlt": "同じ長さを1とした1/4と2/4の図。この2つを足す。",
+      "template": "{{INPUT}} / {{INPUT}}"
+    },
+    "explanation": "1/4を 1つ分[ぶん]として 考[かんが]えます。1こ分[ぶん]と2こ分[ぶん]を 合[あ]わせるので、1+2=3こ分[ぶん]です。答[こた]えは 3/4です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-14.c0ecdc288090",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-14",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_14", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "色[いろ]をつけたぶぶんを、分数[ぶんすう]であらわすと いくらになるでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "\\dfrac{1}{3}"
+        },
+        {
+          "id": "c2",
+          "text": "\\dfrac{3}{1}"
+        },
+        {
+          "id": "c3",
+          "text": "\\dfrac{3}{3}"
+        },
+        {
+          "id": "c4",
+          "text": "\\dfrac{1}{1}"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/7e878689ffdebcba.png"
+    },
+    "explanation": "全体[ぜんたい]を 同[おな]じ大[おお]きさに3つに 分[わ]けています。色[いろ]のついた所[ところ]は その1つ分[ぶん]なので、1/3です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-14.c4e3701f2227",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-14",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_14", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "色[いろ]をつけたぶぶんを、分数[ぶんすう]であらわすと いくらになるでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "\\dfrac{1}{2}"
+        },
+        {
+          "id": "c2",
+          "text": "\\dfrac{2}{1}"
+        },
+        {
+          "id": "c3",
+          "text": "\\dfrac{2}{2}"
+        },
+        {
+          "id": "c4",
+          "text": "\\dfrac{1}{1}"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/b3b4ed7280b42d6d.png"
+    },
+    "explanation": "全体[ぜんたい]を 同[おな]じ大[おお]きさに2つに 分[わ]けています。色[いろ]のついた所[ところ]は その1つ分[ぶん]なので、1/2です。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-14.c5242466e2d9",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-14",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_14", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]の数直線[すうちょくせん]で、\\dfrac{3}{5} をあらわしたのは、ア～ウのうち、どれでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "ア"
+        },
+        {
+          "id": "c2",
+          "text": "イ"
+        },
+        {
+          "id": "c3",
+          "text": "ウ"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true,
+      "promptImage": "questions/legacy/7339a7bf1f5d0eb1.png"
+    },
+    "explanation": "0から1までを 同[おな]じ長[なが]さに5つに 分[わ]けると、1区間[くかん]は1/5です。0から3区間[くかん] 進[すす]んだイは、3/5を 表[あらわ]します。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-14.dd43c2ed9692",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-14",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_14", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の分数[ぶんすう]の大[おお]きさをくらべて、□に入[はい]る ＝ や 不等号[ふとうごう]をえらぼう。 \\dfrac{1}{3} □ \\dfrac{2}{3}",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "<"
+        },
+        {
+          "id": "c2",
+          "text": ">"
+        },
+        {
+          "id": "c3",
+          "text": "="
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/sansu/g3/visuals/compare-dd43c2ed9692.svg",
+      "promptSpeech": "次[つぎ]の分数[ぶんすう]の大[おお]きさをくらべて、□に入[はい]る ＝ や 不等号[ふとうごう]をえらぼう。 \\dfrac{1}{3} □ \\dfrac{2}{3} 同じ長さを1とした図。上は1/3、下は2/3。どちらも3等分。"
+    },
+    "explanation": "分母[ぶんぼ]が同[おな]じときは、分子[ぶんし]が大[おお]きい方[ほう]が、数[かず]は大[おお]きくなるので、 1/3 < 2/3"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-14.e70428ea176a",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-14",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_14", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "下[した]の数直線[すうちょくせん]で、アは分数[ぶんすう]であらわすと、いくらになるでしょう。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "\\dfrac{1}{3}"
+        },
+        {
+          "id": "c2",
+          "text": "\\dfrac{3}{1}"
+        },
+        {
+          "id": "c3",
+          "text": "\\dfrac{2}{3}"
+        },
+        {
+          "id": "c4",
+          "text": "\\dfrac{3}{2}"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true,
+      "promptImage": "questions/legacy/033355c748bf3d98.png"
+    },
+    "explanation": "0から1までを 同[おな]じ長[なが]さに3つに 分[わ]けると、1区間[くかん]は1/3です。0から1区間[くかん] 進[すす]んだアは、1/3を 表[あらわ]します。"
+  },
+  {
+    "id": "legacy.sansu.g3.math-3-14.f75a7758496a",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 3,
+    "unit": "sansu.g3.legacy-math-3-14",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_14", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 4/5 - 1/5 =",
+      "answers": ["3", "5"],
+      "promptImage": "questions/sansu/g3/visuals/fraction-f75a7758496a.svg",
+      "promptImageAlt": "同じ長さを1とした4/5と1/5の図。この2つを引く。",
+      "template": "{{INPUT}} / {{INPUT}}"
+    },
+    "explanation": "1/5を 1つ分[ぶん]として 考[かんが]えます。4こ分[ぶん]から1こ分[ぶん]を 取[と]るので、4-1=3こ分[ぶん]です。答[こた]えは 3/5です。"
+  }
+]

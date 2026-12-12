@@ -9,6 +9,9 @@ const NODE_W = 96;
 const NODE_H = 92;
 const MIN_ZOOM = 0.2;
 const MAX_ZOOM = 1.6;
+const VIEWPORT_MARGIN = 24;
+
+let hasDismissedRoadmapGestureHint = false;
 
 type Point = { x: number; y: number };
 
@@ -23,26 +26,21 @@ function marker(node: RoadmapNode): string {
 
 const clampZoom = (value: number) => Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, value));
 
-function questState(node: RoadmapNode): string {
-  if (node.state === 'locked') return t('field.roadmapQuestLocked');
-  if (node.state === 'current') return t('field.roadmapQuestCurrent');
-  if (node.state === 'review') return t('field.roadmapQuestReview');
-  if (node.state === 'cleared') return t('field.roadmapQuestCleared');
-  return t('field.roadmapQuestOpen');
-}
-
 export function RoadmapGraph({
   nodes,
   onSelect,
+  initialSelectedId,
 }: {
   nodes: RoadmapNode[];
   onSelect: (unitId: string) => void;
+  initialSelectedId?: string;
 }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const focusRef = useRef<HTMLButtonElement>(null);
   const selectedNodeRef = useRef<HTMLButtonElement>(null);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState<Point>({ x: 0, y: 0 });
+  const [showGestureHint, setShowGestureHint] = useState(!hasDismissedRoadmapGestureHint);
   const view = useRef({ zoom, pan });
   view.current = { zoom, pan };
   const drag = useRef({ pointerId: -1, x: 0, y: 0, panX: 0, panY: 0, moved: false });
@@ -62,12 +60,16 @@ export function RoadmapGraph({
   const position = (node: RoadmapNode) => ({ x: node.x - offsetX, y: node.y - offsetY });
   const width = Math.max(720, ...nodes.map((node) => position(node).x + NODE_W + 40));
   const height = Math.max(460, ...nodes.map((node) => position(node).y + NODE_H + 40));
-  const edges = nodes.flatMap((target) =>
-    target.prerequisiteIds.flatMap((sourceId) => {
+  const edges = nodes.flatMap((target) => [
+    ...target.prerequisiteIds.flatMap((sourceId) => {
       const source = byId.get(sourceId);
-      return source ? [{ source, target }] : [];
+      return source ? [{ source, target, kind: undefined }] : [];
     }),
-  );
+    ...(target.supportingLinks ?? []).flatMap(({ sourceId, kind }) => {
+      const source = byId.get(sourceId);
+      return source ? [{ source, target, kind }] : [];
+    }),
+  ]);
   const focusNode =
     nodes.find((node) => node.state === 'current') ??
     nodes.find((node) => node.visibility === 'revealed' && node.state === 'open') ??
@@ -76,7 +78,10 @@ export function RoadmapGraph({
     focusNode?.visibility === 'revealed' && focusNode.state !== 'locked'
       ? focusNode
       : nodes.find((node) => node.visibility === 'revealed' && node.state !== 'locked');
-  const [selectedId, setSelectedId] = useState(selectableFocusNode?.id ?? '');
+  const initialSelectedNode = initialSelectedId
+    ? nodes.find((node) => node.id === initialSelectedId && node.visibility !== 'hidden')
+    : undefined;
+  const [selectedId, setSelectedId] = useState(initialSelectedNode?.id ?? selectableFocusNode?.id ?? '');
   const selectedNode = selectedId
     ? nodes.find((node) => node.id === selectedId && node.visibility !== 'hidden')
     : undefined;
@@ -88,6 +93,7 @@ export function RoadmapGraph({
   const completedPrerequisites = selectedPrerequisites.filter(
     (node) => node.state === 'cleared' || node.state === 'review',
   ).length;
+  const selectedMastery = Math.round((selectedNode?.mastery ?? 0) * 100);
 
   const clampPan = (next: Point, atZoom: number): Point => {
     const viewport = viewportRef.current;
@@ -132,16 +138,42 @@ export function RoadmapGraph({
     });
   };
 
-  const centerOnFocus = (nextZoom: number) => {
-    if (focusNode) centerOnNode(focusNode, nextZoom);
+  const ensureNodeVisible = (node: RoadmapNode, nextZoom: number) => {
+    const viewport = viewportRef.current;
+    if (!viewport?.clientWidth || !viewport.clientHeight) return;
+    const target = position(node);
+    const nodeElement = node.id === selectedNode?.id ? selectedNodeRef.current : null;
+    const nodeWidth = nodeElement?.offsetWidth || NODE_W;
+    const nodeHeight = nodeElement?.offsetHeight || NODE_H;
+    const current = view.current;
+    const left = target.x * nextZoom + current.pan.x;
+    const top = target.y * nextZoom + current.pan.y;
+    const right = left + nodeWidth * nextZoom;
+    const bottom = top + nodeHeight * nextZoom;
+    let dx = 0;
+    let dy = 0;
+    if (left < VIEWPORT_MARGIN) dx = VIEWPORT_MARGIN - left;
+    else if (right > viewport.clientWidth - VIEWPORT_MARGIN)
+      dx = viewport.clientWidth - VIEWPORT_MARGIN - right;
+    if (top < VIEWPORT_MARGIN) dy = VIEWPORT_MARGIN - top;
+    else if (bottom > viewport.clientHeight - VIEWPORT_MARGIN)
+      dy = viewport.clientHeight - VIEWPORT_MARGIN - bottom;
+    if (dx || dy) updateView(nextZoom, { x: current.pan.x + dx, y: current.pan.y + dy });
+  };
+
+  const dismissGestureHint = () => {
+    if (!showGestureHint) return;
+    hasDismissedRoadmapGestureHint = true;
+    setShowGestureHint(false);
   };
 
   useEffect(() => {
-    centerOnFocus(1);
-  }, [focusNode?.id, offsetX, offsetY, width, height]);
+    const target = initialSelectedNode ?? focusNode;
+    if (target) centerOnNode(target, 1);
+  }, [initialSelectedNode?.id, focusNode?.id, offsetX, offsetY, width, height]);
 
   useEffect(() => {
-    if (selectedNode) centerOnNode(selectedNode, view.current.zoom);
+    if (selectedNode) ensureNodeVisible(selectedNode, view.current.zoom);
   }, [selectedNode?.id]);
 
   useEffect(() => {
@@ -172,22 +204,29 @@ export function RoadmapGraph({
     });
   };
 
+  const startPinch = (viewport: HTMLElement) => {
+    const [a, b] = gesture.current.pointers.values();
+    if (!a || !b) return;
+    const center = localPoint(viewport, (a.x + b.x) / 2, (a.y + b.y) / 2);
+    const { zoom, pan } = view.current;
+    gesture.current.distance = Math.hypot(a.x - b.x, a.y - b.y);
+    gesture.current.zoom = zoom;
+    gesture.current.worldX = (center.x - pan.x) / zoom;
+    gesture.current.worldY = (center.y - pan.y) / zoom;
+    drag.current.moved = true;
+  };
+
   const onPointerDown = (event: PointerEvent) => {
     if (event.button !== 0) return;
+    dismissGestureHint();
     const viewport = event.currentTarget as HTMLElement;
     const points = gesture.current.pointers;
     points.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    drag.current.moved = false;
-    if (points.size === 2) {
-      const [a, b] = [...points.values()];
-      if (!a || !b) return;
-      const center = localPoint(viewport, (a.x + b.x) / 2, (a.y + b.y) / 2);
-      gesture.current.distance = Math.hypot(a.x - b.x, a.y - b.y);
-      gesture.current.zoom = view.current.zoom;
-      gesture.current.worldX = (center.x - view.current.pan.x) / view.current.zoom;
-      gesture.current.worldY = (center.y - view.current.pan.y) / view.current.zoom;
-      for (const pointerId of points.keys()) viewport.setPointerCapture?.(pointerId);
-      drag.current.moved = true;
+    if (points.size > 1) {
+      if (points.size === 2) {
+        startPinch(viewport);
+        for (const pointerId of points.keys()) viewport.setPointerCapture?.(pointerId);
+      }
       return;
     }
     drag.current = {
@@ -206,7 +245,7 @@ export function RoadmapGraph({
     points.set(event.pointerId, { x: event.clientX, y: event.clientY });
     const viewport = event.currentTarget as HTMLElement;
     if (points.size >= 2) {
-      const [a, b] = [...points.values()];
+      const [a, b] = points.values();
       if (!a || !b || gesture.current.distance <= 0) return;
       const center = localPoint(viewport, (a.x + b.x) / 2, (a.y + b.y) / 2);
       const level = clampZoom(
@@ -235,7 +274,11 @@ export function RoadmapGraph({
 
   const onPointerUp = (event: PointerEvent) => {
     const points = gesture.current.pointers;
-    points.delete(event.pointerId);
+    if (!points.delete(event.pointerId)) return;
+    if (points.size >= 2) {
+      startPinch(event.currentTarget as HTMLElement);
+      return;
+    }
     if (points.size === 1) {
       const [pointerId, point] = [...points.entries()][0] ?? [];
       if (pointerId !== undefined && point) {
@@ -255,6 +298,7 @@ export function RoadmapGraph({
 
   const onWheel = (event: WheelEvent) => {
     event.preventDefault();
+    dismissGestureHint();
     const viewport = event.currentTarget as HTMLElement;
     const box = viewport.getBoundingClientRect();
     const scaleX = box.width ? viewport.clientWidth / box.width : 1;
@@ -298,12 +342,17 @@ export function RoadmapGraph({
           setSelectedId('');
         }}
       >
+        {showGestureHint && (
+          <div class="nq-roadmap-gesture-hint" role="status">
+            <RubyLabel text={t('field.roadmapGestureHint')} />
+          </div>
+        )}
         <div
           class="nq-roadmap-canvas"
           style={{ width, height, transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}
         >
           <svg class="nq-roadmap-edges" width={width} height={height} aria-hidden="true">
-            {edges.map(({ source, target }) => {
+            {edges.map(({ source, target, kind }) => {
               const from = position(source);
               const to = position(target);
               const x1 = from.x + NODE_W / 2;
@@ -316,8 +365,8 @@ export function RoadmapGraph({
               const muted = Boolean(selectedNode) && !active;
               return (
                 <path
-                  key={`${source.id}->${target.id}`}
-                  class={`nq-roadmap-edge${hidden ? ' nq-roadmap-edge-hidden' : frontier ? ' nq-roadmap-edge-frontier' : ''}${active ? ' nq-roadmap-edge-active' : ''}${muted ? ' nq-roadmap-edge-muted' : ''}`}
+                  key={`${source.id}->${target.id}:${kind ?? 'prerequisite'}`}
+                  class={`nq-roadmap-edge${kind ? ` nq-roadmap-edge-supporting nq-roadmap-edge-${kind}` : ''}${hidden ? ' nq-roadmap-edge-hidden' : frontier ? ' nq-roadmap-edge-frontier' : ''}${active ? ' nq-roadmap-edge-active' : ''}${muted ? ' nq-roadmap-edge-muted' : ''}`}
                   d={`M ${x1} ${y1} L ${x2} ${y2}`}
                 />
               );
@@ -353,8 +402,8 @@ export function RoadmapGraph({
                       done: nodeCompletedPrerequisites,
                       total: nodePrerequisites.length,
                     }),
-                  )}`
-                : displayText(label);
+                  )}${selected ? ` ${displayText(t('field.roadmapSelected'))}` : ''}`
+                : `${displayText(label)}${selected ? ` ${displayText(t('field.roadmapSelected'))}` : ''}`;
             return (
               <button
                 key={node.id}
@@ -364,7 +413,6 @@ export function RoadmapGraph({
                 style={{ left: pos.x, top: pos.y }}
                 aria-label={accessibleLabel}
                 aria-current={node.state === 'current' ? 'step' : undefined}
-                aria-pressed={selected}
                 onClick={() => {
                   playSfx('select');
                   setSelectedId(node.id);
@@ -408,20 +456,59 @@ export function RoadmapGraph({
           class={`nq-roadmap-selection nq-roadmap-selection-${selectedNode.state}`}
           aria-label={displayText(t('field.roadmapSelection'))}
         >
-          <span class="nq-roadmap-selection-marker" aria-hidden="true">
-            {marker(selectedNode)}
-          </span>
           <span class="nq-roadmap-selection-copy">
-            <RubyLabel text={questState(selectedNode)} class="nq-roadmap-selection-state" />
-            <RubyLabel text={selectedNode.name} class="nq-roadmap-selection-name" />
+            <RubyLabel
+              text={selectedNode.visibility === 'frontier' ? t('field.roadmapFog') : selectedNode.name}
+              class="nq-roadmap-selection-name"
+            />
             <span class="nq-roadmap-selection-meta">
               <RubyLabel text={t('field.roadmapGradeName', { n: selectedNode.grade })} />
-              <RubyLabel
-                text={t('field.roadmapQuestMastery', {
-                  percent: Math.round(selectedNode.mastery * 100),
-                })}
-              />
+              <span
+                class="nq-roadmap-selection-meter"
+                role="progressbar"
+                aria-label={displayText(
+                  t('field.roadmapQuestMastery', {
+                    percent: selectedMastery,
+                  }),
+                )}
+                aria-valuemin={0}
+                aria-valuenow={selectedMastery}
+                aria-valuemax={100}
+              >
+                <span class="nq-roadmap-selection-meter-fill" style={{ width: `${selectedMastery}%` }} />
+              </span>
             </span>
+            {selectedNode.unitSkills?.map((skill) => (
+              <span key={skill.id} class="nq-roadmap-skill">
+                <strong>
+                  <RubyLabel text={skill.name} />
+                </strong>
+                {skill.learned && <RubyLabel text={t('field.unitSkillKnown', { n: skill.level })} />}
+                {skill.growthLevel && (
+                  <RubyLabel text={t('field.unitSkillGrows', { n: skill.growthLevel })} />
+                )}
+                {skill.needs.length > 0 && (
+                  <>
+                    <RubyLabel
+                      text={
+                        skill.learned
+                          ? t('field.unitSkillNext', { n: skill.nextLevel! })
+                          : t('field.unitSkillNeeds')
+                      }
+                    />
+                    {skill.needs.map((n) => (
+                      <RubyLabel
+                        key={n.unit}
+                        text={
+                          `${n.left ? '○' : '✓'} ${n.name} ` +
+                          t('field.unitSkillProgress', { done: n.total - n.left, total: n.total })
+                        }
+                      />
+                    ))}
+                  </>
+                )}
+              </span>
+            ))}
             {selectedPrerequisites.length > 0 && (
               <span class="nq-roadmap-prerequisites">
                 <RubyLabel
@@ -435,11 +522,19 @@ export function RoadmapGraph({
                   {selectedPrerequisites.map((prerequisite) => {
                     const done = prerequisite.state === 'cleared' || prerequisite.state === 'review';
                     return (
-                      <span
+                      <button
                         key={prerequisite.id}
+                        type="button"
                         class={`nq-roadmap-prerequisite ${
                           done ? 'nq-roadmap-prerequisite-done' : 'nq-roadmap-prerequisite-missing'
                         }`}
+                        aria-label={displayText(
+                          t('field.roadmapGoToPrerequisite', { name: prerequisite.name }),
+                        )}
+                        onClick={() => {
+                          playSfx('move');
+                          setSelectedId(prerequisite.id);
+                        }}
                       >
                         <span aria-hidden="true">{done ? '✓' : '○'}</span>
                         <RubyLabel text={prerequisite.name} />
@@ -449,7 +544,7 @@ export function RoadmapGraph({
                           )}
                           class="nq-roadmap-prerequisite-status"
                         />
-                      </span>
+                      </button>
                     );
                   })}
                 </span>

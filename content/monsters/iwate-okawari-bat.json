@@ -4,8 +4,9 @@
   "name": "オカワリバット",
   "area": "iwate",
   "motifId": "wanko",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 25.2,
     "mp": 7.2,

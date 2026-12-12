@@ -1,0 +1,192 @@
+[
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0151",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "せんせいに おりかたを 教わる",
+      "template": "よみかた：{{INPUT}}わる",
+      "answers": [
+        "おそ"
+      ]
+    },
+    "explanation": "「せんせいに おりかたを 教わる」の「教」は「おそ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0152",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "形ぬきで クッキーを つくる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "かた"
+      ]
+    },
+    "explanation": "「形ぬきで クッキーを つくる」の「形」は「かた」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0153",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ごはんの 後に はを みがく",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "あと"
+      ]
+    },
+    "explanation": "「ごはんの 後に はを みがく」の「後」は「あと」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0154",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ちずを 広げる",
+      "template": "よみかた：{{INPUT}}げる",
+      "answers": [
+        "ひろ"
+      ]
+    },
+    "explanation": "「ちずを 広げる」の「広」は「ひろ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0155",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "たいようの 光を あびる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "ひかり"
+      ]
+    },
+    "explanation": "「たいようの 光を あびる」の「光」は「ひかり」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0156",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "うんどうかいを 行う",
+      "template": "よみかた：{{INPUT}}う",
+      "answers": [
+        "おこな"
+      ]
+    },
+    "explanation": "「うんどうかいを 行う」の「行」は「おこな」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0157",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "てを 合わせる",
+      "template": "よみかた：{{INPUT}}わせる",
+      "answers": [
+        "あ"
+      ]
+    },
+    "explanation": "「てを 合わせる」の「合」は「あ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0158",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "黒い くつを はく",
+      "template": "よみかた：{{INPUT}}い",
+      "answers": [
+        "くろ"
+      ]
+    },
+    "explanation": "「黒い くつを はく」の「黒」は「くろ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0159",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "じてんしゃを 止める",
+      "template": "よみかた：{{INPUT}}める",
+      "answers": [
+        "と"
+      ]
+    },
+    "explanation": "「じてんしゃを 止める」の「止」は「と」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g2.kanji-kunyomi.0160",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 2,
+    "unit": "kokugo.g2.kanji",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "りんごを 数える",
+      "template": "よみかた：{{INPUT}}える",
+      "answers": [
+        "かぞ"
+      ]
+    },
+    "explanation": "「りんごを 数える」の「数」は「かぞ」と 読[よ]みます。"
+  }
+]

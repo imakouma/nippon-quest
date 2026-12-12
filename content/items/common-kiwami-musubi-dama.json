@@ -1,0 +1,10 @@
+{
+  "$schema": "../../schemas/items.schema.json",
+  "id": "common-kiwami-musubi-dama",
+  "name": "きわみのふだ",
+  "kind": "consumable",
+  "use": { "recruit": true },
+  "price": 200,
+  "iconKey": "item.common-kiwami-musubi-dama",
+  "blurb": "教科[きょうか]を 問[と]わず、知識[ちしき]のふだの 2.5倍[ばい] 仲間[なかま]に なりやすい。"
+}

@@ -15,14 +15,14 @@
 | 問題UIのフレームワーク | **Preact**（React 互換・軽量） | UI担当が React 経験者でも入りやすい。必要なら素の DOM でも可 |
 | マップ | **Tiled**（`.tmj` JSON 形式） | Phaser ネイティブ対応。マップ編集を非エンジニアにも渡せる |
 | 状態管理 | 自前の `GameState`（プレーンオブジェクト）＋ Zod でバリデーション | セーブデータ＝GameState の JSON |
-| 保存 | `localStorage`（設定）＋ `IndexedDB`（セーブスロット・図鑑）。`localforage` 使用可 | ログイン不要要件 |
+| 保存 | `localStorage`（設定）＋ `IndexedDB`（セーブスロット・図鑑）。`localforage` 使用可 | ゲスト利用とオフライン保存 |
 | テスト | **Vitest**（ロジック）＋ **Playwright**（E2E スモーク） | バトル計算・ドロップ抽選・スキーマ検証はユニットテスト必須 |
 | バリデーション | **Zod**（実行時）＋ `zod-to-json-schema` で JSON Schema を書き出し | 問題作成者のエディタ補完（VS Code の `$schema`）と CI の両方に効く |
 | Lint/Format | ESLint + Prettier | AIの出力を揃える |
 | 音 | Phaser 標準（Web Audio） | — |
 | 読み上げ | Web Speech API（`speechSynthesis`, `ja-JP`） | 音声ファイルを作らずに済む。英単語は事前録音 mp3 を優先 |
 
-Node 20 以上。パッケージマネージャは **pnpm**。
+Node 22.10 以上。パッケージマネージャは **pnpm**。
 
 ---
 
@@ -46,9 +46,9 @@ nihonquest/
 │   ├── recipes.json              ← 合成レシピ
 │   ├── skills.json               ← わざ（教科・学年帯・威力・属性）
 │   ├── questions/                ★★ 問題作成者の主戦場
-│   │   ├── sansu/g1/*.json
-│   │   ├── kokugo/g2/*.json
-│   │   ├── rika/g4/*.json
+│   │   ├── sansu/g1/<unit>/set-*.json
+│   │   ├── kokugo/g2/<unit>/set-*.json
+│   │   ├── rika/g4/<unit>/set-*.json
 │   │   └── ...
 │   ├── balance/                  ← 経験値テーブル、エンカウント率、ドロップ率補正
 │   └── i18n/ja.json              ← システムUIの文言（ボタン名など）
@@ -87,7 +87,7 @@ nihonquest/
 │   │   │   └── pair-match/
 │   │   └── contracts.ts          ← 両チームの契約（型定義）。変更はレビュー必須
 │   ├── ui/                       ← 共通UI（ふりがな表示、ダイアログ、メニュー）
-│   └── tools/                    ← 開発用ツール（後述の Question Playground など）
+│   └── tools/                    ← 開発用ツール（後述の問題レビューなど）
 ├── tests/
 ├── scripts/                      ← スキーマ生成、コンテンツ検証、画像後処理
 └── package.json
@@ -96,6 +96,14 @@ nihonquest/
 ---
 
 ## 3. 三分割の契約（最重要）
+
+### 描画素材の解像度と表示サイズ
+
+モンスターの完成PNGは `assets/sprites/monsters/<id>.png` に置き、メニューでは
+`monsterMenuArtUrl`、戦闘では `BattleScene.preload` から同じ画像を使う。
+戦闘の表示サイズは素材の実寸ではなく `monsterImageScale` で決め、縦横比を維持する。
+未制作・読み込み失敗時は既存の生成ドット絵へフォールバックする。
+御三家第一形態の限定アート規格は `06_ART_BIBLE.md` §0 を参照。
 
 ### 3.1 登場人物
 
@@ -135,8 +143,8 @@ export type RubyText = string;
 // ── レンダラーがゲーム本体に返すもの ───────────────────────
 export interface QuestionResult {
   questionId: string;
-  score: number;      // 0.0〜1.0。バトルはこれしか見ない
-  timeMs: number;
+  score: number;      // 0.0〜1.0。戦闘の採点・コンボ・ゲージに使用
+  timeMs: number;     // 回答確定まで。戦闘では出題時の制限時間と合わせて満点攻撃の倍率に使用
   attempts: number;
   detail?: Record<string, unknown>;  // 分析用（保護者メニューの習熟度など）
 }
@@ -164,6 +172,7 @@ export interface QuestionQuery {
   subject: Subject;
   gradeRange: [Grade, Grade];
   tags?: string[];             // 県イベントなどで指定
+  units?: string[];            // 技ごとの対象単元を指定
   excludeIds?: string[];       // 直近出題の除外
   preferUnits?: string[];      // 習熟度の低い単元
 }
@@ -176,12 +185,16 @@ export interface QuestionQuery {
 3. **`schema` はレンダラーが所有する。** `scripts/gen-schemas.ts` が全レンダラーの `schema` から `schemas/questions/*.schema.json` を生成し、問題作成者はそれで補完・検証する。
 4. **問題JSONが増えてもビルド不要。** `content/` は Vite の `import.meta.glob` で読むか、`public/content` に置いて fetch する。MVPでは後者（問題作成者がファイルを置くだけでリロードで反映）。
 5. 新タイプ追加の手順（UI担当）：`renderers/<type>/` を作る → `index.ts` で `QuestionRenderer` を export → `renderers/registry.ts` に1行追加 → `content/questions/_samples/<type>.json` にサンプル問題を3問 → `pnpm gen:schemas`。**これ以外のファイルを触らずに済むこと。**
+6. 本番問題は `questions/<subject>/g<grade>/<unit-slug>/set-<NNN>.json` に置く。1セットは同じ単元の1〜30問とし、`unit-slug` は単元IDの末尾と一致させる。
+7. `pnpm gen:manifest` は、実行時の平坦な索引に加えて `questionCatalog`（教科→学年→単元→セット）を生成する。カタログとbundleは生成物であり、手編集しない。
+
+バトル開始時とコマンド表示時は、出題用乱数のコピーで技ごとの次の問題を予測し、画像を裏で先読みする。出題時は読み込み中・読み込み済みの画像を再利用し、写真の表示準備が整ってから解答タイマーを始める。
 
 ### 3.5 教材の学術レビュー
 
 - 自動検査は構造・参照・正解形式を保証するが、設問内容の学術的正確性を承認しない。
 - 公式出典と承認記録は `content/quality/academic-reviews.json` に集約する。
-- 人間が問題ファイルを確認したら、担当者・確認日・出典ID・ファイルの SHA-256 を `reviews` に記録する。
+- 人間が30問以下の問題セットを確認したら、担当者・確認日・出典ID・ファイルの SHA-256 を `reviews` に記録する。
 - 有効な承認は、対象ファイルが現存し、SHA-256 が一致し、レビュー日・出典確認日が未来日でも期限切れでもなく、参照する全出典が台帳に存在して対象ファイルの全教科を扱うものだけ。同一ファイルの重複記録も無効とする。
 - 記録は `pnpm academic-review:record -- ...` でプレビューし、人間が内容と根拠を確認したあと `--apply` を付ける。詳細は `docs/quality/ACADEMIC_REVIEW_WORKFLOW.md`。
 - 承認済みファイルの内容が変わると `pnpm validate:content` が失敗する。変更内容を再確認してからハッシュと確認日を更新する。
@@ -192,11 +205,21 @@ export interface QuestionQuery {
 - `imageKey` / `spriteKey` に対応する外部 PNG は任意の差し替え素材である。ゲーム内生成絵のない対象は
   描画テストでエラーにし、外部 PNG がないこと自体は欠損警告にしない。
 
-### 3.4 Question Playground（両チームの共通デバッグ画面）
+### 3.4 問題レビュー（両チームの共通デバッグ画面）
 
-`/playground.html` — ゲームを起動せずに、任意の問題JSONを貼り付け／ファイル選択して、そのタイプのレンダラーで即表示・採点確認できる画面。**MVPの最初の週に作る**（問題作成者とUI担当がゲーム本体の完成を待たずに並行作業できるようになる）。
+`/playground.html` — AI で編集した問題を「探す → 実際に解く → 結果を確認する」ための開発用レビューワークスペース。左に問題ライブラリ、右に問題プレビューと人間向けの採点結果を置く。821px 以上は左右配置を維持し、820px 以下では縦に並べる。
 
-ステージの下は **問題いちらん**（開発用。`src/tools/QuestionList.tsx`）：`content/questions` の問題を全部 表で出し（id・教科・学年・単元・タイプ・問題文・選択肢と正解・解説）、教科・学年・タイプ・単元・ことばで しぼりこめる。行を押すと その問題を上のステージで出し、URL が `?q=<問題 id>` になる（リロード・共有しても同じ問題が開く）。スキーマに合わない問題・未登録タイプ・id の重複は赤く出る。「↻ よみなおす」で JSON を置き直したあとも読み直せる。左の学年を選ぶと、ゲームと同じく まだ習っていない漢字のことばは ひらがなで出る。いちらんは問題タイプで分岐しない（`prompt`・`choices`/`words`/`cards`・`answer` という よくある形から拾う）。
+**問題ライブラリ**（`src/tools/QuestionList.tsx`）は、生成済み `questionCatalog` を正とする教科 → 学年 → 単元 → セットのフォルダを主導線にし、初期状態で開いた折りたたみ領域として広く表示する。検索・絞り込みは初期状態で閉じる。最大200件の問題要約は同じナビゲーション内に表示する。カタログがない旧 manifest ではフォルダだけを隠し、一覧と検索は維持する。問題を選ぶとプレビューし、URL を `?q=<問題 id>` へ更新する。 選択した標準フォルダは対応する問題ファイルを先に取得して表示する。全件の検索・重複判定・フォルダ管理に使う残りのファイルは、初回のフォルダ表示後または初期画面で4秒経過後に取得する。検索パネルと全件が必要なフォルダは全体の読み込みを開始する。
+
+算数以外の単元内表示順は `content/review/*-order.json` の基礎・標準・応用の明示順を使う。フォルダ・検索の絞り込み後、200件制限前に適用し、複数単元が混ざる場合も元の単元の表示位置を保つ。未登録問題と不正データはその位置に残す。算数の「学ぶ順」は既存の算数用定義を使う。
+
+開発用のフォルダ整理はカタログとは別の表示上の構成として管理し、問題ファイルや単元 ID は変更しない。教科・学年は固定し、その下のフォルダを作成・削除できる。削除したフォルダの問題は未整理に移す。構成と復元ポイントは作業環境の `.nq-folder-state.json` に保存し、Git や公開ビルドには含めない。保存時には版を照合し、別画面の変更を上書きしない。
+
+プレビューは問題文・教科・学年・タイプを先に示し、採点後は正答度・所要時間・回答回数を生 JSON なしで確認できる。実問題プレビューを右側の先頭に置き、その下に編集フォームを表示する。問題 ID と単元コードは確認専用とし、基本情報は幅に応じて横並びにする。旧来のファイル選択、生 JSON 編集、生の `QuestionResult` 表示は置かない。スキーマ不適合・未登録タイプ・ID 重複の監査と再読込、学年別漢字表示は維持する。一覧は問題タイプで分岐せず、共通的な payload だけから要約を作る。
+
+`playground.html` は通常のゲーム用 `pnpm build` には含めず、`VITE_NQ_DEV_TOOLS=1` のレビュー用ビルド（`pnpm dev` / `pnpm nrd` / GitHub Pages 配信）だけがこの入力を生成する。GitHub Pages では問題確認用の静的ページとして公開し、保存 API は提供しない。ゲーム内ではローカル URL かつ開発者モード ON のときだけ、メニューに「問題一覧」「問題編集」を表示し、どちらも同じ統合済み問題レビューを開く。公開ホストでは `?dev` を付けても開発者モードを開放しない。
+
+開発者モードでは、Tiled に配置された地方ボスを討伐状態にかかわらずフィールドと県地図に表示する。フィールドでは表示専用とし、通行や戦闘の判定には登録しない。
 
 ---
 
@@ -240,6 +263,8 @@ interface Item {
 interface Skill {
   id: string; name: RubyText; subject: Subject; gradeRange: [Grade, Grade];
   power: number; element: Element; mp: number; questionTags?: string[];
+  accuracy?: number; // 命中率 0〜100。省略時は100
+  additionalEffect?: { stat: 'atk'|'def'; target: 'self'|'target'; multiplier: number; chance: number; turns: number };
   effect?: 'damage'|'heal'|'buff'|'debuff';
 }
 ```
@@ -253,6 +278,7 @@ interface Skill {
 - **バトルエンジンは Phaser 非依存の純粋関数群**（`src/core/battle`）。リアルタイム・コマンドゲージバトル（GDD §4）：`tick(state, dtMs)` で 時間を すすめ（敵・オトモの タイマー、コマンドゲージ）、`act(state, command)` で プレイヤーの コマンド → 新状態＋演出イベント列（`BattleEvent[]`）。Scene は `settings.realtime.tickMs` ごとに tick を よび、イベント列を再生するだけ。同じ 乱数シード＋同じ「時刻つき コマンド列」（`replay`）なら 同じ 結果 → ユニットテスト可能、対戦のリプレイ可能。
 - **乱数は必ず `rng.ts`（seedrandom 等）経由。** `Math.random` 禁止（ESLint ルールで弾く）。
 - **Scene 構成**：`Boot`（アセット）→ `Title` → `Overworld`（島マップ、エリア内マップを切替）→ `Battle` → `Menu`（装備・図鑑・仲間）→ `Arena`（対戦）→ `Parent`（保護者メニュー）。`Battle` と各種メニューは `Overworld` を pause して上に重ねる。
+- **Scene の表示処理**：戦闘でモチーフを描くテクスチャは [monsterStage.ts](../src/scenes/battle/monsterStage.ts)、日本地図に表示するフィールド内の相対位置は [mapModels.ts](../src/scenes/overworld/mapModels.ts) が担当する。
 - **GameState**（セーブデータ）は1つの Zod スキーマ。`schemaVersion` を持ち、マイグレーション関数を用意（子どものセーブを壊さない）。
 - **ふりがな**：`RubyText`（`"漢字[かんじ]"`）を `<ruby>` に変換する共通コンポーネント `RubyLabel`。学年設定が漢字配当学年未満なら、漢字を消してかなだけにする（配当表は `content/i18n/kanji-grades.json`）。Phaser 側（Canvas）の文字は BitmapText でルビ描画するのが面倒なので、**会話・メニューなど文章はすべて DOM オーバーレイ側で描画** する方針。
 - **アセット読み込み**：Phaser の `pixelArt: true`、`roundPixels: true`、`zoom` は整数。CSS 側も `image-rendering: pixelated`。
@@ -266,4 +292,15 @@ interface Skill {
 - コミットは小さく。1ステップ＝1PR 相当。
 # 文理戦闘契約（v10）
 
+主人公の習得済み技と戦闘用の技編成は別々に保存する。通常技4枠・チャージ技2枠の検証は `src/core/progression/heroSkillLoadout.ts`、戦闘用の適用は `src/core/battle/setup.ts`、編成画面はメニューの5番目から開く `src/ui/field/HeroSkillScreen.tsx` と `HeroSkillEditor.tsx` に分離する。旧セーブはv15へ移行し、中断中の戦闘は保存済みの戦闘状態を保持する。
+
 能力値の正は `src/core/content/schemas.ts` の8能力契約、成長は `{ base, every5, every10 }` です。文理ペア選択とポケモン型基礎式は `src/core/battle/damage.ts`、行動順は `src/core/battle/initiative.ts` に分離します。Sceneは計算せず、BattleEventをエンジンが返した順に再生します。旧セーブの6能力は `src/core/state/migrations.ts` で一度だけv10へ変換します。
+
+### ランダム算数の出題
+
+`random-calculation` は整数四則の演算・学習段階・数の範囲・繰り上がり／繰り下がり・余り・回答形式をpayloadに保存する。小1は加減、小2は加減乗、小3は加減乗除を許可し、保存と読み込み・出題時に学年と単元の整合性を検証する。4桁の全組合せは列挙せず、桁ごとの候補数から有限回で抽選する。余りありは商と余りの2欄、または組合せ4択に変換する。stageのない旧足し算は1桁の条件として読む。出題時にシード付き乱数で1問を生成し、登録前のchoice/text-inputレンダラーへ渡す。共通viewportはregistryで1回だけ適用する。生成した式・正解・シードをQuestionResult.detail.generatedへ残し、解答中やリサイズで再生成しない。問題IDはルールIDなので、間違いノートからの再出題も同条件の新しい式になる。
+
+
+## 任意ログインとクラウド保存
+
+Google OAuth は `server/auth.ts` の Better Auth、セッションとセーブは PostgreSQL。`server/http.ts` が API とゲームのビルド成果物を同一 origin で配信する。`src/core/state/save.ts` を保存入口として維持し、ログイン時だけ `AccountSaves` に振り分ける。ゲストとアカウント別の IndexedDB 領域、サーバーの所有者照合と revision、削除マーカーによりデータの混入・古い端末の上書きを防ぐ。設定と実アカウント検証は `docs/ACCOUNT_SETUP.md` を参照。

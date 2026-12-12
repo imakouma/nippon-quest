@@ -13,7 +13,8 @@ import type {
 import { requireRenderer } from '../renderers/registry';
 import type { QuestionBank } from './bank';
 import type { MasteryStore } from './mastery';
-import { pickQuestion, type PickRng } from './pick';
+import { pickQuestion, type BattleQuestionStatus, type PickRng } from './pick';
+import { questionTimeLimitMs } from './timeLimit';
 
 export interface AskEnv {
   bank: QuestionBank;
@@ -25,8 +26,13 @@ export interface AskEnv {
   speak: (text: string) => void;
   playerGrade: Grade;
   timeLimitSecByGrade: Record<string, number>;
+  timeLimitScale?: number;
+  battleTiming?: boolean;
+  unlimitedTime?: boolean;
   recentWindow: number;
   weakUnitRatio: number;
+  /** 通常バトルの問題優先順位に使う各問の到達状況。 */
+  battleQuestionStatus?: (questionId: string) => BattleQuestionStatus;
   /** 直近出題 id（GameState に保存） */
   recent: string[];
   /** まちがいノート（score < 1 の問題 id） */
@@ -36,6 +42,7 @@ export interface AskEnv {
 }
 
 export interface AskResult extends QuestionResult {
+  timeLimitMs: number;
   /** 出題した問題の単元（習熟度表示・ミッション判定用） */
   unit: string;
   subject: string;
@@ -48,15 +55,11 @@ export class NoQuestionError extends Error {
 }
 
 export async function ask(env: AskEnv, query: QuestionQuery, signal?: AbortSignal): Promise<AskResult> {
-  const q = pickQuestion(
-    env.bank,
-    { ...query, excludeIds: [...(query.excludeIds ?? []), ...env.recent] },
-    env.mastery,
-    env.rng,
-    {
-      weakUnitRatio: env.weakUnitRatio,
-    },
-  );
+  const q = pickQuestion(env.bank, query, env.mastery, env.rng, {
+    weakUnitRatio: env.weakUnitRatio,
+    battleQuestionStatus: env.battleQuestionStatus,
+    recentIds: env.recent,
+  });
   if (!q) throw new NoQuestionError(query);
 
   return runQuestion(env, q, signal);
@@ -72,7 +75,7 @@ export async function askById(env: AskEnv, id: string, signal?: AbortSignal): Pr
 async function runQuestion(env: AskEnv, q: QuestionBase, signal?: AbortSignal): Promise<AskResult> {
   const presentedAt = Date.now();
   const renderer = requireRenderer(q.type);
-  const timeLimitSec = q.timeLimitSec ?? env.timeLimitSecByGrade[String(q.grade)] ?? 20;
+  const defaultSeconds = env.timeLimitSecByGrade[String(q.grade)] ?? 20;
 
   const container = document.createElement('div');
   container.className = 'nq-question-root';
@@ -85,7 +88,13 @@ async function runQuestion(env: AskEnv, q: QuestionBase, signal?: AbortSignal): 
     grade: env.playerGrade,
     assets: env.assets,
     speak: env.speak,
-    timeLimitMs: timeLimitSec * 1000,
+    timeLimitMs: questionTimeLimitMs(
+      q,
+      defaultSeconds,
+      env.battleTiming ?? false,
+      env.unlimitedTime ?? false,
+      env.timeLimitScale,
+    ),
     signal,
   };
 
@@ -99,11 +108,13 @@ async function runQuestion(env: AskEnv, q: QuestionBase, signal?: AbortSignal): 
   // score を 0〜1 に丸める（レンダラーのバグで範囲外が来てもゲームが壊れないように）
   result.score = Math.min(1, Math.max(0, Number.isFinite(result.score) ? result.score : 0));
 
-  env.mastery.record(q.unit, result);
-  env.recent.push(q.id);
-  while (env.recent.length > env.recentWindow) env.recent.shift();
-  if (result.score < 1 && !env.mistakes.includes(q.id)) env.mistakes.push(q.id);
-  env.onResult?.(q, result, presentedAt);
+  if (!signal?.aborted) {
+    env.mastery.record(q.unit, result);
+    env.recent.push(q.id);
+    while (env.recent.length > env.recentWindow) env.recent.shift();
+    if (result.score < 1 && !env.mistakes.includes(q.id)) env.mistakes.push(q.id);
+    env.onResult?.(q, result, presentedAt);
+  }
 
-  return { ...result, unit: q.unit, subject: q.subject };
+  return { ...result, unit: q.unit, subject: q.subject, timeLimitMs: ctx.timeLimitMs };
 }

@@ -4,8 +4,9 @@
   "name": "源頼朝[みなもとのよりとも]",
   "area": "kanagawa",
   "motifId": "enoshima",
-  "element": "hikari",
-  "weakness": "yami",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 201.6,
     "mp": 27,

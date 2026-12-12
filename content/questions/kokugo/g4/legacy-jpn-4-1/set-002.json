@@ -1,0 +1,371 @@
+[
+  {
+    "id": "legacy.kokugo.g4.jpn-4-1.b7dacc0f6a8e",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_4_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「課題」の「課」のよみかたはどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "か"
+        },
+        {
+          "id": "c2",
+          "text": "が"
+        },
+        {
+          "id": "c3",
+          "text": "こう"
+        },
+        {
+          "id": "c4",
+          "text": "はた"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「課題[かだい]」は「かだい」とよみます。このことばの「課[か]」は「か」です。"
+  },
+  {
+    "id": "legacy.kokugo.g4.jpn-4-1.c9ec03beb0d8",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_4_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「被害」の「害」のよみかたはどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "がい"
+        },
+        {
+          "id": "c2",
+          "text": "かい"
+        },
+        {
+          "id": "c3",
+          "text": "こう"
+        },
+        {
+          "id": "c4",
+          "text": "げん"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「被害[ひがい]」は「ひがい」とよみます。このことばの「害[がい]」は「がい」です。"
+  },
+  {
+    "id": "legacy.kokugo.g4.jpn-4-1.cf7d86bd3181",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_4_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「警官」の「官」のよみかたはどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "かん"
+        },
+        {
+          "id": "c2",
+          "text": "がん"
+        },
+        {
+          "id": "c3",
+          "text": "こう"
+        },
+        {
+          "id": "c4",
+          "text": "けん"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「警官[けいかん]」は「けいかん」とよみます。このことばの「官[かん]」は「かん」です。"
+  },
+  {
+    "id": "legacy.kokugo.g4.jpn-4-1.e0f557145ded",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_4_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「願書」の「願」のよみかたはどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "がん"
+        },
+        {
+          "id": "c2",
+          "text": "げん"
+        },
+        {
+          "id": "c3",
+          "text": "かん"
+        },
+        {
+          "id": "c4",
+          "text": "こう"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「願書[がんしょ]」は「がんしょ」とよみます。このことばの「願[がん]」は「がん」です。"
+  },
+  {
+    "id": "legacy.kokugo.g4.jpn-4-1.e10f9166fe9b",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_4_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「一億」の「億」のよみかたはどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "おく"
+        },
+        {
+          "id": "c2",
+          "text": "おう"
+        },
+        {
+          "id": "c3",
+          "text": "いく"
+        },
+        {
+          "id": "c4",
+          "text": "おき"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「一億[いちおく]」は「いちおく」とよみます。このことばの「億[おく]」は「おく」です。"
+  },
+  {
+    "id": "legacy.kokugo.g4.jpn-4-1.e524d2683313",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_4_1",
+      "reviewed:structural-v1"
+    ],
+    "payload": {
+      "prompt": "「しんじる」を正しく漢字で書いたものはどれですか？",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "心じる"
+        },
+        {
+          "id": "c2",
+          "text": "信じる"
+        },
+        {
+          "id": "c3",
+          "text": "真じる"
+        },
+        {
+          "id": "c4",
+          "text": "神じる"
+        }
+      ],
+      "answer": "c2",
+      "shuffle": true
+    },
+    "explanation": "「しんじる」は「信じる」と書きます。"
+  },
+  {
+    "id": "legacy.kokugo.g4.jpn-4-1.ef54d1e58659",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_4_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「街道」の「街」のよみかたはどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "かい"
+        },
+        {
+          "id": "c2",
+          "text": "がい"
+        },
+        {
+          "id": "c3",
+          "text": "まち"
+        },
+        {
+          "id": "c4",
+          "text": "こう"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「街道[かいどう]」は「かいどう」とよみます。このことばの「街[かい]」は「かい」です。"
+  },
+  {
+    "id": "legacy.kokugo.g4.jpn-4-1.f1d00f27733d",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_4_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「愛」の音読みはどれですか？",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "あい"
+        },
+        {
+          "id": "c2",
+          "text": "いと"
+        },
+        {
+          "id": "c3",
+          "text": "かな"
+        },
+        {
+          "id": "c4",
+          "text": "まな"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「愛」の音読みは「あい」です。"
+  },
+  {
+    "id": "legacy.kokugo.g4.jpn-4-1.f5fed2a3899b",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_4_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「愛情」の「愛」のよみかたはどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "あい"
+        },
+        {
+          "id": "c2",
+          "text": "えい"
+        },
+        {
+          "id": "c3",
+          "text": "あん"
+        },
+        {
+          "id": "c4",
+          "text": "い"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「愛情[あいじょう]」は「あいじょう」とよみます。このことばの「愛[あい]」は「あい」です。"
+  },
+  {
+    "id": "legacy.kokugo.g4.jpn-4-1.fd191c3136ed",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 4,
+    "unit": "kokugo.g4.legacy-jpn-4-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:jpn_4_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "「印刷」の「印」のよみかたはどれですか。",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "いん"
+        },
+        {
+          "id": "c2",
+          "text": "しるし"
+        },
+        {
+          "id": "c3",
+          "text": "おん"
+        },
+        {
+          "id": "c4",
+          "text": "えん"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "「印刷[いんさつ]」は「いんさつ」とよみます。このことばの「印[いん]」は「いん」です。"
+  }
+]

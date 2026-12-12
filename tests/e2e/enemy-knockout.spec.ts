@@ -6,8 +6,10 @@ import type { Skill } from '../../src/core/content/schemas';
 
 type Combat = Phaser.Scene & {
   state: BattleState;
+  gs: { progress: { counters: Record<string, number> } };
   enemySprite: Phaser.GameObjects.Image;
   content: ContentIndex;
+  deps: { heroSkill(skill: Skill): Skill };
   askSkill(): Promise<{ score: number; timeMs: number; attempts: number }>;
   runIntent(intent: { kind: 'skill'; entry: { actorId: string; skill: Skill } }): Promise<void>;
   animate(event: BattleEvent, next?: BattleEvent): Promise<void>;
@@ -36,18 +38,14 @@ for (const viewport of [
     await page.evaluate(() => {
       const battle = window.__nq.scene.getScene('Battle') as Combat;
       const enemy = battle.enemySprite;
-      const image = enemy.texture.getSourceImage() as HTMLCanvasElement;
-      const canvas = document.createElement('canvas');
-      canvas.width = image.width;
-      canvas.height = image.height;
-      const ctx = canvas.getContext('2d')!;
-      ctx.drawImage(image, 0, 0);
-      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-      let first = canvas.height,
+      const width = enemy.width;
+      const height = enemy.height;
+      const frame = enemy.frame.name;
+      let first = height,
         last = -1;
-      for (let y = 0; y < canvas.height; y++)
-        for (let x = 0; x < canvas.width; x++)
-          if (pixels[(y * canvas.width + x) * 4 + 3]! > 0) {
+      for (let y = 0; y < height; y++)
+        for (let x = 0; x < width; x++)
+          if ((battle.textures.getPixelAlpha(x, y, enemy.texture.key, frame) ?? 0) > 0) {
             first = Math.min(first, y);
             last = Math.max(last, y);
           }
@@ -100,10 +98,15 @@ for (const viewport of [
       battle.state.enemy.hp = 1;
       battle.askSkill = async () => ({ score: 0.6, timeMs: 1000, attempts: 1 });
       const skill = battle.content.skills.get(battle.state.ally.hero.skills[0]!)!;
+      // This test measures KO rendering; max both roadmap and legacy training for a guaranteed hit.
+      skill.accuracy = 100;
+      battle.gs.progress.counters[`math-level:${skill.id}`] = 4;
+      battle.gs.progress.counters[`math-training:${skill.id}`] = 8;
+      if (battle.deps.heroSkill(skill).accuracy !== 100) throw new Error('KO test attack must always hit');
       window.__koRun = battle
         .runIntent({ kind: 'skill', entry: { actorId: battle.state.ally.hero.id, skill } })
         .then(() => ({
-          texture: { width: canvas.width, height: canvas.height, first, last },
+          texture: { width, height, frame, first, last },
           initial,
           before,
           frames,
@@ -133,7 +136,7 @@ for (const viewport of [
     expect(result.before.foot).toBe(result.initial.foot);
     expect(result.before.alpha).toBe(1);
     expect(result.events.filter(({ event }) => event.t === 'ko').map(({ event }) => event)).toEqual([
-      { t: 'ko', side: 'enemy', targetId: 'enemy' },
+      { t: 'ko', actionId: 'turn:1:action:0', side: 'enemy', targetId: 'enemy' },
     ]);
     expect(
       Math.max(...visible.map((frame) => Math.abs(frame.foot - result.before.foot))),

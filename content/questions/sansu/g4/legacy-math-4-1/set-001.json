@@ -1,0 +1,410 @@
+[
+  {
+    "id": "legacy.sansu.g4.math-4-1.013789521194",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_4_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "次の数をよみましょう。 126573000",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "一億二千六百五十七万三千"
+        },
+        {
+          "id": "c2",
+          "text": "十二億六千五百七十三万"
+        },
+        {
+          "id": "c3",
+          "text": "一億二万六千五百七十三万"
+        },
+        {
+          "id": "c4",
+          "text": "十二億六百五十七万三千"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "位を数えていくと、億のくらいまで、あることがわかる。万のまとまり（数字４つ）ずつ くぎって読めばいいので 1億2657万3000 → 一億二千六百五十七万三千になる。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-1.075af8e46f90",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-1",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_1", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次の数を数字でかきましょう。 １億を28こ、100万を6こ 集めた数",
+      "answers": ["2806000000"]
+    },
+    "explanation": "１億を28こ集めると、十億の位になる。28億 と 600万なので、2806000000 になるね。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-1.16d89a8b484c",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-1",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_1", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次の数を 10でわった数は、いくつでしょう。 3億3000万",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "3300万"
+        },
+        {
+          "id": "c2",
+          "text": "3000万"
+        },
+        {
+          "id": "c3",
+          "text": "33000万"
+        },
+        {
+          "id": "c4",
+          "text": "3億300万"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "10でわると、１つくらいが下がる。億の位の１つ下は、千万の位だね。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-1.2b9e14a26b41",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-1",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_1", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次の数を10倍した数は、いくつでしょう。 2000万",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "2億"
+        },
+        {
+          "id": "c2",
+          "text": "2000万"
+        },
+        {
+          "id": "c3",
+          "text": "200万"
+        },
+        {
+          "id": "c4",
+          "text": "1億2000万"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "10倍すると、１つくらいが上がる。千万の位の１つ上は、億の位だね。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-1.3fb16c7f41ee",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-1",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_1", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次の数を10でわった数は、いくつでしょう。 12兆",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "1兆2000億"
+        },
+        {
+          "id": "c2",
+          "text": "120兆"
+        },
+        {
+          "id": "c3",
+          "text": "1200億"
+        },
+        {
+          "id": "c4",
+          "text": "12億"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "10でわると、１つくらいが下がる。兆の位の１つ下は、千億の位だね。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-1.643593ec8d4a",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-1",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_1", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 912×105 =",
+      "answers": ["95760"]
+    },
+    "explanation": "105を5と100に分[わ]けます。912×5=4560、912×100=91200。これらを足[た]すと95760です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-1.686f389e26ff",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_4_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "次の数をよみましょう。 1376049397",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "十三億七千六百四万九千三百九十七"
+        },
+        {
+          "id": "c2",
+          "text": "百三十七億六千四十九万三百九十七"
+        },
+        {
+          "id": "c3",
+          "text": "一億三千七百六十四万九千三百九十七"
+        },
+        {
+          "id": "c4",
+          "text": "十三億七百六十万四万九千三百九十七"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "位を数えていくと、億のくらいまで、あることがわかる。万のまとまり（数字４つ）ずつ くぎって読めばいいので 13億7604万9397 → 十三億七千六百四万九千三百九十七になる。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-1.831b4da3c036",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-1",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_1", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 456×789 =",
+      "answers": ["359784"]
+    },
+    "explanation": "789を9と80と700に分[わ]けます。456×9=4104、456×80=36480、456×700=319200。これらを足[た]すと359784です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-1.84e1a52edf99",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-1",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_1", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 123×456 =",
+      "answers": ["56088"]
+    },
+    "explanation": "456を6と50と400に分[わ]けます。123×6=738、123×50=6150、123×400=49200。これらを足[た]すと56088です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-1.8f927b44cdfb",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-1",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_1", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 378×291 =",
+      "answers": ["109998"]
+    },
+    "explanation": "291を1と90と200に分[わ]けます。378×1=378、378×90=34020、378×200=75600。これらを足[た]すと109998です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-1.94241bc795ef",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-1",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_1", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 756×207 =",
+      "answers": ["156492"]
+    },
+    "explanation": "207を7と200に分[わ]けます。756×7=5292、756×200=151200。これらを足[た]すと156492です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-1.9a9fb0b9455b",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-1",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_1", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次の数を 数字でかきましょう。 1000億を16こ 集めた数",
+      "answers": ["1600000000000"]
+    },
+    "explanation": "1000億を 16こ集めると、一兆の位になる。1兆 と 6000億なので、1600000000000 になるね。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-1.b82b1ba984aa",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-1",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_1", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 403×365 =",
+      "answers": ["147095"]
+    },
+    "explanation": "365を5と60と300に分[わ]けます。403×5=2015、403×60=24180、403×300=120900。これらを足[た]すと147095です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-1.be58f162448b",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-1",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_1", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次の数を 数字でかきましょう。 十三億千百五万千百十",
+      "answers": ["1311051110"]
+    },
+    "explanation": "億、万で数字をくぎって、書いていこう。 十三億千百五万千百十 → 十三億 / 千百五万 / 千百十 「億」までを数字にすると 13、 「万」までを数字にすると 1105、のこりが 1110 これをあわせて、1311051110 になる。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-1.cc5c9901b385",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-1",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_1", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次の数を10倍した数は、いくつでしょう。 9800億",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "9兆8000億"
+        },
+        {
+          "id": "c2",
+          "text": "980億"
+        },
+        {
+          "id": "c3",
+          "text": "9兆800億"
+        },
+        {
+          "id": "c4",
+          "text": "98兆"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "10倍すると、１つくらいが上がる。千億の位の１つ上は、兆の位だね。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-1.dbcca102b5a8",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-1",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_1", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 408×371 =",
+      "answers": ["151368"]
+    },
+    "explanation": "371を1と70と300に分[わ]けます。408×1=408、408×70=28560、408×300=122400。これらを足[た]すと151368です。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-1.dd01d9cf17b5",
+    "type": "choice",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-1",
+    "tags": [
+      "source:legacy-autonomy-game",
+      "legacy-node:math_4_1",
+      "reviewed:structural-v1",
+      "speech:disabled"
+    ],
+    "payload": {
+      "prompt": "次の数をよみましょう。 321774009",
+      "choices": [
+        {
+          "id": "c1",
+          "text": "三億二千百七十七万四千九"
+        },
+        {
+          "id": "c2",
+          "text": "三十二億千七百七十四万九"
+        },
+        {
+          "id": "c3",
+          "text": "三億二万千七百七十四万九"
+        },
+        {
+          "id": "c4",
+          "text": "三億二千百七十七万九千"
+        }
+      ],
+      "answer": "c1",
+      "shuffle": true
+    },
+    "explanation": "位を数えていくと、億のくらいまで、あることがわかる。万のまとまり（数字４つ）ずつ くぎって読めばいいので 3億2177万4009 → 三億二千百七十七万四千九になる。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-1.ec4fe986ab09",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-1",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_1", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次の数を 数字でかきましょう。 二億五千七百五十六万九十八",
+      "answers": ["257560098"]
+    },
+    "explanation": "億、万で数字をくぎって、書いていこう。 二億五千七百五十六万九十八 → 二億 / 五千七百五十六万 / 九十八 「億」までを数字にすると 2、 「万」までを数字にすると 5756、のこりが 0098 これをあわせて、257560098 になる。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-1.f09ab683a3cb",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-1",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_1", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次の数を 数字でかきましょう。 二億七百八十四万八千五百十二",
+      "answers": ["207848512"]
+    },
+    "explanation": "億、万で数字をくぎって、書いていこう。 二億七百八十四万八千五百十二 → 二億 / 七百八十四万 / 八千五百十二 「億」までを数字にすると 2、 「万」までを数字にすると 0784、のこりが 8512 これをあわせて、207848512 になる。"
+  },
+  {
+    "id": "legacy.sansu.g4.math-4-1.fe1bc5c8b7b8",
+    "type": "text-input",
+    "subject": "sansu",
+    "grade": 4,
+    "unit": "sansu.g4.legacy-math-4-1",
+    "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_1", "reviewed:structural-v1"],
+    "payload": {
+      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 45×662 =",
+      "answers": ["29790"]
+    },
+    "explanation": "662を2と60と600に分[わ]けます。45×2=90、45×60=2700、45×600=27000。これらを足[た]すと29790です。"
+  }
+]

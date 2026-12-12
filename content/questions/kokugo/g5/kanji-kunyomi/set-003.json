@@ -1,0 +1,572 @@
+[
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0061",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "しょうじょうを 授ける",
+      "template": "よみかた：{{INPUT}}ける",
+      "answers": [
+        "さず"
+      ]
+    },
+    "explanation": "「しょうじょうを 授ける」の「授」は「さず」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0062",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "がくもんを 修める",
+      "template": "よみかた：{{INPUT}}める",
+      "answers": [
+        "おさ"
+      ]
+    },
+    "explanation": "「がくもんを 修める」の「修」は「おさ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0063",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "かんそうを 述べる",
+      "template": "よみかた：{{INPUT}}べる",
+      "answers": [
+        "の"
+      ]
+    },
+    "explanation": "「かんそうを 述べる」の「述」は「の」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0064",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ともだちを いえに 招く",
+      "template": "よみかた：{{INPUT}}く",
+      "answers": [
+        "まね"
+      ]
+    },
+    "explanation": "「ともだちを いえに 招く」の「招」は「まね」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0065",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "常に じゅんびして おく",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "つね"
+      ]
+    },
+    "explanation": "「常に じゅんびして おく」の「常」は「つね」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0066",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "こまった ひとに 情けを かける",
+      "template": "よみかた：{{INPUT}}け",
+      "answers": [
+        "なさ"
+      ]
+    },
+    "explanation": "「こまった ひとに 情けを かける」の「情」は「なさ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0067",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ぬのを 織る",
+      "template": "よみかた：{{INPUT}}る",
+      "answers": [
+        "お"
+      ]
+    },
+    "explanation": "「ぬのを 織る」の「織」は「お」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0068",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "むかしの 政を しらべる",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "まつりごと"
+      ]
+    },
+    "explanation": "「むかしの 政を しらべる」の「政」は「まつりごと」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0069",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "みずが 勢いよく ながれる",
+      "template": "よみかた：{{INPUT}}い",
+      "answers": [
+        "いきお"
+      ]
+    },
+    "explanation": "「みずが 勢いよく ながれる」の「勢」は「いきお」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0070",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "しっぱいを 責める",
+      "template": "よみかた：{{INPUT}}める",
+      "answers": [
+        "せ"
+      ]
+    },
+    "explanation": "「しっぱいを 責める」の「責」は「せ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0071",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "きの えだを 接ぐ",
+      "template": "よみかた：{{INPUT}}ぐ",
+      "answers": [
+        "つ"
+      ]
+    },
+    "explanation": "「きの えだを 接ぐ」の「接」は「つ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0072",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "はなしあいの ばを 設ける",
+      "template": "よみかた：{{INPUT}}ける",
+      "answers": [
+        "もう"
+      ]
+    },
+    "explanation": "「はなしあいの ばを 設ける」の「設」は「もう」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0073",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "あめが ふって ひとどおりが 絶える",
+      "template": "よみかた：{{INPUT}}える",
+      "answers": [
+        "た"
+      ]
+    },
+    "explanation": "「あめが ふって ひとどおりが 絶える」の「絶」は「た」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0074",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ふねを 造る",
+      "template": "よみかた：{{INPUT}}る",
+      "answers": [
+        "つく"
+      ]
+    },
+    "explanation": "「ふねを 造る」の「造」は「つく」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0075",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ほんの かずが 増える",
+      "template": "よみかた：{{INPUT}}える",
+      "answers": [
+        "ふ"
+      ]
+    },
+    "explanation": "「ほんの かずが 増える」の「増」は「ふ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0076",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "みちの ながさを 測る",
+      "template": "よみかた：{{INPUT}}る",
+      "answers": [
+        "はか"
+      ]
+    },
+    "explanation": "「みちの ながさを 測る」の「測」は「はか」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0077",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "チームを 率いる",
+      "template": "よみかた：{{INPUT}}いる",
+      "answers": [
+        "ひき"
+      ]
+    },
+    "explanation": "「チームを 率いる」の「率」は「ひき」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0078",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "けんこうを 損なう",
+      "template": "よみかた：{{INPUT}}なう",
+      "answers": [
+        "そこ"
+      ]
+    },
+    "explanation": "「けんこうを 損なう」の「損」は「そこ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0079",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ほんを 貸す",
+      "template": "よみかた：{{INPUT}}す",
+      "answers": [
+        "か"
+      ]
+    },
+    "explanation": "「ほんを 貸す」の「貸」は「か」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0080",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "むりな たのみを 断る",
+      "template": "よみかた：{{INPUT}}る",
+      "answers": [
+        "ことわ"
+      ]
+    },
+    "explanation": "「むりな たのみを 断る」の「断」は「ことわ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0081",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "しんらいを 築く",
+      "template": "よみかた：{{INPUT}}く",
+      "answers": [
+        "きず"
+      ]
+    },
+    "explanation": "「しんらいを 築く」の「築」は「きず」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0082",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "テントを 張る",
+      "template": "よみかた：{{INPUT}}る",
+      "answers": [
+        "は"
+      ]
+    },
+    "explanation": "「テントを 張る」の「張」は「は」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0083",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "かばんを 提げる",
+      "template": "よみかた：{{INPUT}}げる",
+      "answers": [
+        "さ"
+      ]
+    },
+    "explanation": "「かばんを 提げる」の「提」は「さ」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0084",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "おもう 程には むずかしくない",
+      "template": "よみかた：{{INPUT}}",
+      "answers": [
+        "ほど"
+      ]
+    },
+    "explanation": "「おもう 程には むずかしくない」の「程」は「ほど」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0085",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "くにを 統べる",
+      "template": "よみかた：{{INPUT}}べる",
+      "answers": [
+        "す"
+      ]
+    },
+    "explanation": "「くにを 統べる」の「統」は「す」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0086",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "あんないにんが ひとを 導く",
+      "template": "よみかた：{{INPUT}}く",
+      "answers": [
+        "みちび"
+      ]
+    },
+    "explanation": "「あんないにんが ひとを 導く」の「導」は「みちび」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0087",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "ちしきを 得る",
+      "template": "よみかた：{{INPUT}}る",
+      "answers": [
+        "え"
+      ]
+    },
+    "explanation": "「ちしきを 得る」の「得」は「え」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0088",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "独りで かんがえる",
+      "template": "よみかた：{{INPUT}}り",
+      "answers": [
+        "ひと"
+      ]
+    },
+    "explanation": "「独りで かんがえる」の「独」は「ひと」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0089",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "しごとを 任せる",
+      "template": "よみかた：{{INPUT}}せる",
+      "answers": [
+        "まか"
+      ]
+    },
+    "explanation": "「しごとを 任せる」の「任」は「まか」と 読[よ]みます。"
+  },
+  {
+    "id": "kokugo.g5.kanji-kunyomi.0090",
+    "type": "text-input",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.legacy-jpn-5-1",
+    "tags": [
+      "kanji:reading:kun",
+      "kanji:canonical"
+    ],
+    "payload": {
+      "prompt": "きが 燃える",
+      "template": "よみかた：{{INPUT}}える",
+      "answers": [
+        "も"
+      ]
+    },
+    "explanation": "「きが 燃える」の「燃」は「も」と 読[よ]みます。"
+  }
+]

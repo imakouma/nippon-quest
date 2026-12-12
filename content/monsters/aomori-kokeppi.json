@@ -4,8 +4,9 @@
   "name": "コケッピ",
   "area": "aomori",
   "motifId": "oirase",
-  "element": "mori",
-  "weakness": "hino",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 19.2,
     "mp": 4.2,

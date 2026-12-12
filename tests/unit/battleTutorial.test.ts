@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { createNewGame } from '../../src/core/state/newGame';
+import { createNewGame, UNNAMED_HERO } from '../../src/core/state/newGame';
 import {
   BATTLE_TUTORIAL_EVENT,
   BATTLE_TUTORIAL_PENDING_COUNTER,
   completeBattleTutorial,
+  completeAomoriFirstWild,
+  isAomoriFirstWildPending,
   queueBattleTutorial,
   shouldShowBattleTutorial,
 } from '../../src/core/progression/battleTutorial';
@@ -14,6 +16,7 @@ import {
   queueOpeningBattleTutorial,
   runPendingBattleTutorial,
 } from '../../src/scenes/overworld/storyFlow';
+import { resolveBattleLaunchRuleset } from '../../src/scenes/battle/rulesetSetup';
 import { setDictionary, type I18nDict } from '../../src/ui/i18n';
 
 describe('初回バトルチュートリアル', () => {
@@ -23,6 +26,30 @@ describe('初回バトルチュートリアル', () => {
     setDictionary(
       JSON.parse(readFileSync(new URL('../../content/i18n/ja.json', import.meta.url), 'utf8')) as I18nDict,
     );
+  });
+
+  it('新規開始だけに初野生戦を予約し、完了後は再発生させない', () => {
+    const opening = createNewGame({ name: UNNAMED_HERO, grade: 1 });
+    expect(isAomoriFirstWildPending(newGame())).toBe(false);
+    expect(isAomoriFirstWildPending(opening)).toBe(true);
+    const completed = completeAomoriFirstWild(opening, 300);
+    expect(isAomoriFirstWildPending(completed)).toBe(false);
+    expect(isAomoriFirstWildPending(opening)).toBe(true);
+    expect(completed.updatedAt).toBe(300);
+    expect(completed.party.owned).toEqual([]);
+  });
+
+  it('初野生戦は通常の技と報酬を使い、捕獲と逃走を閉じる', () => {
+    const rules = resolveBattleLaunchRuleset({ encounterSource: { type: 'aomori-first-wild' } });
+    expect(rules).toMatchObject({
+      id: 'normal',
+      flee: { mode: 'blocked' },
+      recruitment: { mode: 'disabled' },
+      questions: { mode: 'skill-driven' },
+      rewards: { mode: 'standard' },
+    });
+    const wild = resolveBattleLaunchRuleset({ encounterSource: { type: 'random' } });
+    expect(wild.recruitment.mode).toBe('standard');
   });
 
   it('既存セーブには突然表示せず、pending の青森フィールドだけで表示する', () => {
