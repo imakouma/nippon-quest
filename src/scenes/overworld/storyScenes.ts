@@ -2,6 +2,7 @@ import type { GameState } from '../../core/state/schema';
 import type { StoryCompanionId } from '../../core/progression/storyCompanion';
 import type { DialogueLine } from '../../ui/dialogue';
 import { t } from '../../ui/i18n';
+import { aomoriPaper, aomoriPaperImage } from './aomoriPaper';
 
 /** 紙芝居の三場面を、目覚めより前の出来事として並べる。 */
 export function knowledgeLossPrelude() {
@@ -17,7 +18,7 @@ export function knowledgeLossPrelude() {
     ['harbor', null, 'notebook'],
   ] as const;
   return scenes.map(([scene, speaker, line]) => ({
-    image: `${import.meta.env.BASE_URL}story/aomori/${scene}.webp`,
+    image: aomoriPaperImage({ town: 16, orchard: 17, harbor: 18 }[scene]),
     ...(speaker ? { speaker: t(`field.aomoriOpening.${speaker}`) } : { speaker: undefined }),
     text: t(`field.aomoriOpening.${line}`),
   }));
@@ -25,19 +26,19 @@ export function knowledgeLossPrelude() {
 
 /** 名前を聞く前に、主人公が目覚めてミチルと出会う導入。 */
 export function prologuePreludeLines(): DialogueLine[] {
-  return [
+  return aomoriPaper(19, [
     { speaker: t('field.prologueNarrator'), text: t('field.prologueWake') },
     { speaker: t('field.prologueFairy'), text: t('field.prologueFairyArrives') },
     { speaker: t('field.prologueFairy'), text: t('field.prologueFairyName') },
-  ];
+  ]);
 }
 
 /** 名前を決めたあと、その名前で会話を続けるプロローグ本編。 */
 export function prologueLines(game: GameState): DialogueLine[] {
-  return [
+  return aomoriPaper(19, [
     { speaker: game.player.name, text: t('field.prologueLost') },
     { speaker: t('field.prologueFairy'), text: t('field.prologueKnowledge') },
-  ];
+  ]);
 }
 
 /** プロローグ直後に、ミチルが最初のバトルで必要なことだけを短く伝える。 */

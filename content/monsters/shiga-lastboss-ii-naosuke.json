@@ -4,8 +4,9 @@
   "name": "井伊直弼[いいなおすけ]",
   "area": "shiga",
   "motifId": "hikone-jo",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 283.8,
     "mp": 35.4,

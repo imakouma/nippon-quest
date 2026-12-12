@@ -130,6 +130,9 @@ for (const [renderer, payload] of [
   });
   it(`${renderer.type}: other subjects follow their review policy`, async () => {
     const { container, result, answer, submit } = mount('kokugo', 4);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(350);
+    });
     answer();
     submit();
     if (renderer.type === 'text-input')
@@ -138,6 +141,6 @@ for (const [renderer, payload] of [
       await act(async () => {
         await vi.advanceTimersByTimeAsync(900);
       });
-    expect(await result).toMatchObject({ score: 1 });
+    expect(await result).toMatchObject({ score: 1, timeMs: 350 });
   });
 }

@@ -4,8 +4,9 @@
   "name": "メガネン",
   "area": "fukui",
   "motifId": "sabae-megane",
-  "element": "hikari",
-  "weakness": "yami",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 21,
     "mp": 7.2,

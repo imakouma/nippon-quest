@@ -5,7 +5,8 @@
   "area": "ishikawa",
   "motifId": "kutaniyaki",
   "element": "tsuchi",
-  "weakness": "kaze",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 28.2,
     "mp": 4.8,

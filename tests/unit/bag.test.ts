@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { ContentIndex } from '../../src/core/content/loader';
 import { partyFromGameState } from '../../src/core/battle/setup';
 import {
@@ -10,7 +10,9 @@ import {
   bagMonsterUids,
   bagUsage,
   battleRosterUids,
+  canPlace,
   evolveRoom,
+  firstFreePosition,
   MAX_COMPANIONS,
   monsterSize,
   moveBagThing,
@@ -44,6 +46,36 @@ const own = (s: GameState, uid: string, monsterId = 'aomori-ringoron') => {
   s.party.owned.push({ uid, monsterId, level: 1, levelCap: 10, xp: 0 });
   return s;
 };
+
+it('自動配置では候補マス間で占有マスの走査を共有する', () => {
+  const game = createNewGame({ name: 'テスト', grade: 1 });
+  const positions = Array.from({ length: 9 }, (_, index) => ({
+    x: index % 3,
+    y: Math.floor(index / 3),
+    rotated: false,
+  }));
+  game.party.bagPlacements = { hero: positions[0]! };
+  for (let index = 1; index < 8; index++) {
+    const uid = `resident-${index}`;
+    own(game, uid);
+    game.party.bagPlacements[`mon:${uid}`] = positions[index]!;
+  }
+  own(game, 'candidate');
+  let scans = 0;
+  game.party.bagPlacements = new Proxy(game.party.bagPlacements, {
+    ownKeys(target) {
+      scans += 1;
+      return Reflect.ownKeys(target);
+    },
+  });
+  const context = bagContext(game, c);
+  const key = 'mon:candidate';
+  expect(positions.find((pos) => canPlace(game, key, pos, context))).toEqual(positions[8]);
+  expect(scans).toBe(9);
+  scans = 0;
+  expect(firstFreePosition(game, key, context)).toEqual(positions[8]);
+  expect(scans).toBe(1);
+});
 
 describe('バッグのレベル上限表示と育成', () => {
   it('現在上限・最終上限・次の解放・素材・保留XPをまとめて表示する', () => {
@@ -156,9 +188,20 @@ describe('2Dバッグ', () => {
     s.party.team.push('evolving');
     s.party.bagPlacements['mon:evolving'] = { x: 2, y: 2, rotated: false };
 
-    expect(evolveRoom(s, 'evolving', bagContext(s, c))).toEqual({ extra: 1, ok: false });
+    const clone = vi.spyOn(globalThis, 'structuredClone');
+    try {
+      expect(evolveRoom(s, 'evolving', bagContext(s, c))).toEqual({ extra: 1, ok: false });
+      expect(clone).not.toHaveBeenCalled();
+    } finally {
+      clone.mockRestore();
+    }
     s.party.bagPlacements['mon:evolving'] = { x: 0, y: 2, rotated: false };
     expect(evolveRoom(s, 'evolving', bagContext(s, c))).toEqual({ extra: 1, ok: true });
+    s.party.bagPlacements['mon:evolving'] = { x: 0, y: 1, rotated: false };
+    expect(evolveRoom(s, 'evolving', bagContext(s, c))).toEqual({ extra: 1, ok: false });
+    s.party.bagPlacements['mon:evolving'] = { x: 0, y: 1, rotated: true };
+    expect(evolveRoom(s, 'evolving', bagContext(s, c))).toEqual({ extra: 1, ok: true });
+    expect(s.party.owned.find((monster) => monster.uid === 'evolving')?.monsterId).toBe('aomori-nebutan');
   });
 
   it('合計マス数が容量内でも、重なりや枠外配置を不正として検出する', () => {

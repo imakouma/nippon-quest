@@ -858,10 +858,1467 @@
           "height": 16
         }
       ]
+    },
+    {
+      "id": 4,
+      "name": "real-world-landmarks",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 35,
+          "name": "kumamoto-city-01",
+          "type": "",
+          "x": 728,
+          "y": 447,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "city"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 36,
+          "name": "kumamoto-city-02",
+          "type": "",
+          "x": 680,
+          "y": 447,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "city"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 37,
+          "name": "kumamoto-city-03",
+          "type": "",
+          "x": 720,
+          "y": 463,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "city"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 38,
+          "name": "kumamoto-city-04",
+          "type": "",
+          "x": 728,
+          "y": 575,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "city"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 39,
+          "name": "kumamoto-city-05",
+          "type": "",
+          "x": 664,
+          "y": 479,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "city"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 40,
+          "name": "kumamoto-city-06",
+          "type": "",
+          "x": 776,
+          "y": 527,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "city"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 41,
+          "name": "kumamoto-city-07",
+          "type": "",
+          "x": 728,
+          "y": 511,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "city"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 42,
+          "name": "kumamoto-city-08",
+          "type": "",
+          "x": 728,
+          "y": 527,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "city"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 43,
+          "name": "kumamoto-city-09",
+          "type": "",
+          "x": 776,
+          "y": 431,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "city"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 44,
+          "name": "kumamoto-central-01",
+          "type": "",
+          "x": 1020,
+          "y": 623,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 45,
+          "name": "kumamoto-central-02",
+          "type": "",
+          "x": 888,
+          "y": 671,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 46,
+          "name": "kumamoto-central-03",
+          "type": "",
+          "x": 848,
+          "y": 715,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 47,
+          "name": "kumamoto-central-04",
+          "type": "",
+          "x": 936,
+          "y": 623,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 48,
+          "name": "kumamoto-central-05",
+          "type": "",
+          "x": 776,
+          "y": 639,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 49,
+          "name": "kumamoto-central-06",
+          "type": "",
+          "x": 784,
+          "y": 575,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 50,
+          "name": "kumamoto-central-09",
+          "type": "",
+          "x": 868,
+          "y": 579,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 51,
+          "name": "kumamoto-central-10",
+          "type": "",
+          "x": 888,
+          "y": 623,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 52,
+          "name": "kumamoto-north-03",
+          "type": "",
+          "x": 712,
+          "y": 223,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 53,
+          "name": "kumamoto-north-04",
+          "type": "",
+          "x": 712,
+          "y": 271,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 54,
+          "name": "kumamoto-north-06",
+          "type": "",
+          "x": 560,
+          "y": 303,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 55,
+          "name": "kumamoto-north-07",
+          "type": "",
+          "x": 776,
+          "y": 287,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 56,
+          "name": "kumamoto-aso-01",
+          "type": "",
+          "x": 1128,
+          "y": 391,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "aso"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 57,
+          "name": "kumamoto-aso-02",
+          "type": "",
+          "x": 1016,
+          "y": 415,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "aso"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 58,
+          "name": "kumamoto-aso-03",
+          "type": "",
+          "x": 936,
+          "y": 367,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "aso"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 59,
+          "name": "kumamoto-aso-05",
+          "type": "",
+          "x": 1096,
+          "y": 319,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "aso"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 60,
+          "name": "kumamoto-aso-06",
+          "type": "",
+          "x": 1128,
+          "y": 351,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "aso"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 61,
+          "name": "kumamoto-aso-07",
+          "type": "",
+          "x": 1016,
+          "y": 127,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "aso"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 62,
+          "name": "kumamoto-aso-08",
+          "type": "",
+          "x": 1064,
+          "y": 463,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "aso"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 63,
+          "name": "kumamoto-aso-09",
+          "type": "",
+          "x": 1112,
+          "y": 431,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "aso"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 64,
+          "name": "kumamoto-aso-10",
+          "type": "",
+          "x": 1096,
+          "y": 159,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "aso"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 65,
+          "name": "kumamoto-south-01",
+          "type": "",
+          "x": 760,
+          "y": 1103,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 66,
+          "name": "kumamoto-south-02",
+          "type": "",
+          "x": 760,
+          "y": 1135,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 67,
+          "name": "kumamoto-south-05",
+          "type": "",
+          "x": 792,
+          "y": 1135,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 68,
+          "name": "kumamoto-south-06",
+          "type": "",
+          "x": 792,
+          "y": 1167,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 69,
+          "name": "kumamoto-south-07",
+          "type": "",
+          "x": 680,
+          "y": 783,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 70,
+          "name": "kumamoto-south-08",
+          "type": "",
+          "x": 648,
+          "y": 879,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 71,
+          "name": "kumamoto-south-10",
+          "type": "",
+          "x": 424,
+          "y": 1149,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 72,
+          "name": "kumamoto-amakusa-01",
+          "type": "",
+          "x": 542,
+          "y": 639,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "amakusa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 73,
+          "name": "kumamoto-amakusa-02",
+          "type": "",
+          "x": 472,
+          "y": 783,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "amakusa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 74,
+          "name": "kumamoto-amakusa-09",
+          "type": "",
+          "x": 158,
+          "y": 1007,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "amakusa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 75,
+          "name": "kumamoto-amakusa-10",
+          "type": "",
+          "x": 94,
+          "y": 975,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "amakusa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 76,
+          "name": "kumamoto-city-10",
+          "type": "",
+          "x": 712,
+          "y": 527,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "city"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 77,
+          "name": "kumamoto-central-07",
+          "type": "",
+          "x": 840,
+          "y": 639,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 78,
+          "name": "kumamoto-central-08",
+          "type": "",
+          "x": 824,
+          "y": 639,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 79,
+          "name": "kumamoto-north-01",
+          "type": "",
+          "x": 664,
+          "y": 271,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 80,
+          "name": "kumamoto-north-02",
+          "type": "",
+          "x": 712,
+          "y": 303,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 81,
+          "name": "kumamoto-north-05",
+          "type": "",
+          "x": 680,
+          "y": 303,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 82,
+          "name": "kumamoto-north-08",
+          "type": "",
+          "x": 744,
+          "y": 255,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 83,
+          "name": "kumamoto-north-09",
+          "type": "",
+          "x": 744,
+          "y": 271,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 84,
+          "name": "kumamoto-north-10",
+          "type": "",
+          "x": 744,
+          "y": 303,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 85,
+          "name": "kumamoto-aso-04",
+          "type": "",
+          "x": 1032,
+          "y": 319,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "aso"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 86,
+          "name": "kumamoto-south-03",
+          "type": "",
+          "x": 728,
+          "y": 1135,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 87,
+          "name": "kumamoto-south-04",
+          "type": "",
+          "x": 808,
+          "y": 1103,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 88,
+          "name": "kumamoto-south-09",
+          "type": "",
+          "x": 712,
+          "y": 1103,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 89,
+          "name": "kumamoto-amakusa-03",
+          "type": "",
+          "x": 312,
+          "y": 879,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "amakusa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 90,
+          "name": "kumamoto-amakusa-04",
+          "type": "",
+          "x": 256,
+          "y": 911,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "amakusa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 91,
+          "name": "kumamoto-amakusa-05",
+          "type": "",
+          "x": 302,
+          "y": 909,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "amakusa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 92,
+          "name": "kumamoto-amakusa-06",
+          "type": "",
+          "x": 360,
+          "y": 879,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "amakusa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 93,
+          "name": "kumamoto-amakusa-07",
+          "type": "",
+          "x": 264,
+          "y": 879,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "amakusa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 94,
+          "name": "kumamoto-amakusa-08",
+          "type": "",
+          "x": 360,
+          "y": 895,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "amakusa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        }
+      ]
     }
   ],
-  "nextlayerid": 4,
-  "nextobjectid": 35,
+  "nextlayerid": 5,
+  "nextobjectid": 95,
   "tilesets": [
     {
       "firstgid": 1,

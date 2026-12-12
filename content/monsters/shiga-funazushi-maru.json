@@ -4,8 +4,9 @@
   "name": "フナズシマル",
   "area": "shiga",
   "motifId": "funazushi",
-  "element": "mizu",
-  "weakness": "mori",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 37.8,
     "mp": 10.8,

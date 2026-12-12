@@ -148,6 +148,7 @@ export function applyAomoriBattleTutorial(
   if (!state.ally.monsters.some(({ id }) => id === support.uid)) {
     const guest = makeMonster(def, support.level, support.uid);
     guest.name = support.nickname ?? guest.name;
+    guest.skillMp = { ...support.skillMp };
     state.ally.monsters.push(guest);
   }
   state.scriptedSupportId = support.uid;

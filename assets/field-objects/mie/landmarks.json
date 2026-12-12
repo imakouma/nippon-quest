@@ -1,0 +1,1084 @@
+{
+  "frames": {
+    "mie-chunansei-01": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 36,
+        "h": 46
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 46
+      }
+    },
+    "mie-chunansei-02": {
+      "frame": {
+        "x": 112,
+        "y": 0,
+        "w": 26,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 20
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 20
+      }
+    },
+    "mie-chunansei-03": {
+      "frame": {
+        "x": 224,
+        "y": 0,
+        "w": 48,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 27
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 27
+      }
+    },
+    "mie-chunansei-04": {
+      "frame": {
+        "x": 336,
+        "y": 0,
+        "w": 26,
+        "h": 13
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 13
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 13
+      }
+    },
+    "mie-chunansei-05": {
+      "frame": {
+        "x": 448,
+        "y": 0,
+        "w": 19,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 19,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 19,
+        "h": 16
+      }
+    },
+    "mie-chunansei-06": {
+      "frame": {
+        "x": 560,
+        "y": 0,
+        "w": 36,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 36,
+        "h": 25
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 25
+      }
+    },
+    "mie-chunansei-07": {
+      "frame": {
+        "x": 672,
+        "y": 0,
+        "w": 64,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 56
+      }
+    },
+    "mie-chunansei-08": {
+      "frame": {
+        "x": 784,
+        "y": 0,
+        "w": 13,
+        "h": 11
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 11
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 11
+      }
+    },
+    "mie-chunansei-09": {
+      "frame": {
+        "x": 0,
+        "y": 112,
+        "w": 64,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 38
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 38
+      }
+    },
+    "mie-chunansei-10": {
+      "frame": {
+        "x": 112,
+        "y": 112,
+        "w": 35,
+        "h": 23
+      },
+      "sourceSize": {
+        "w": 35,
+        "h": 23
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 35,
+        "h": 23
+      }
+    },
+    "mie-chunansei-11": {
+      "frame": {
+        "x": 224,
+        "y": 112,
+        "w": 13,
+        "h": 11
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 11
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 11
+      }
+    },
+    "mie-chunansei-12": {
+      "frame": {
+        "x": 336,
+        "y": 112,
+        "w": 48,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 43
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 43
+      }
+    },
+    "mie-hokusei-01": {
+      "frame": {
+        "x": 448,
+        "y": 112,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      }
+    },
+    "mie-hokusei-02": {
+      "frame": {
+        "x": 560,
+        "y": 112,
+        "w": 36,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 36,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 28
+      }
+    },
+    "mie-hokusei-03": {
+      "frame": {
+        "x": 672,
+        "y": 112,
+        "w": 48,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 64
+      }
+    },
+    "mie-hokusei-04": {
+      "frame": {
+        "x": 784,
+        "y": 112,
+        "w": 48,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 34
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 34
+      }
+    },
+    "mie-hokusei-05": {
+      "frame": {
+        "x": 0,
+        "y": 224,
+        "w": 13,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 14
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 14
+      }
+    },
+    "mie-hokusei-06": {
+      "frame": {
+        "x": 112,
+        "y": 224,
+        "w": 48,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 22
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 22
+      }
+    },
+    "mie-hokusei-07": {
+      "frame": {
+        "x": 224,
+        "y": 224,
+        "w": 26,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 14
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 14
+      }
+    },
+    "mie-hokusei-08": {
+      "frame": {
+        "x": 336,
+        "y": 224,
+        "w": 13,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 16
+      }
+    },
+    "mie-hokusei-09": {
+      "frame": {
+        "x": 448,
+        "y": 224,
+        "w": 13,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 15
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 15
+      }
+    },
+    "mie-iga-01": {
+      "frame": {
+        "x": 560,
+        "y": 224,
+        "w": 48,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 62
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 62
+      }
+    },
+    "mie-iga-02": {
+      "frame": {
+        "x": 672,
+        "y": 224,
+        "w": 48,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 46
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 46
+      }
+    },
+    "mie-iga-03": {
+      "frame": {
+        "x": 784,
+        "y": 224,
+        "w": 35,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 35,
+        "h": 25
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 35,
+        "h": 25
+      }
+    },
+    "mie-iga-04": {
+      "frame": {
+        "x": 0,
+        "y": 336,
+        "w": 48,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 33
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 33
+      }
+    },
+    "mie-iga-06": {
+      "frame": {
+        "x": 112,
+        "y": 336,
+        "w": 13,
+        "h": 9
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 9
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 9
+      }
+    },
+    "mie-iga-08": {
+      "frame": {
+        "x": 224,
+        "y": 336,
+        "w": 18,
+        "h": 13
+      },
+      "sourceSize": {
+        "w": 18,
+        "h": 13
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 18,
+        "h": 13
+      }
+    },
+    "mie-iga-09": {
+      "frame": {
+        "x": 336,
+        "y": 336,
+        "w": 13,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 15
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 15
+      }
+    },
+    "mie-iga-10": {
+      "frame": {
+        "x": 448,
+        "y": 336,
+        "w": 18,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 18,
+        "h": 12
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 18,
+        "h": 12
+      }
+    },
+    "mie-iga-12": {
+      "frame": {
+        "x": 560,
+        "y": 336,
+        "w": 48,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 42
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 42
+      }
+    },
+    "mie-iseshima-01": {
+      "frame": {
+        "x": 672,
+        "y": 336,
+        "w": 48,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 35
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 35
+      }
+    },
+    "mie-iseshima-02": {
+      "frame": {
+        "x": 784,
+        "y": 336,
+        "w": 26,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 30
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 30
+      }
+    },
+    "mie-iseshima-03": {
+      "frame": {
+        "x": 0,
+        "y": 448,
+        "w": 35,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 35,
+        "h": 24
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 35,
+        "h": 24
+      }
+    },
+    "mie-iseshima-04": {
+      "frame": {
+        "x": 112,
+        "y": 448,
+        "w": 48,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 35
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 35
+      }
+    },
+    "mie-iseshima-05": {
+      "frame": {
+        "x": 224,
+        "y": 448,
+        "w": 26,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 25
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 25
+      }
+    },
+    "mie-iseshima-06": {
+      "frame": {
+        "x": 336,
+        "y": 448,
+        "w": 64,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 37
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 37
+      }
+    },
+    "mie-iseshima-07": {
+      "frame": {
+        "x": 448,
+        "y": 448,
+        "w": 13,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 12
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 12
+      }
+    },
+    "mie-iseshima-08": {
+      "frame": {
+        "x": 560,
+        "y": 448,
+        "w": 48,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 30
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 30
+      }
+    },
+    "mie-iseshima-09": {
+      "frame": {
+        "x": 672,
+        "y": 448,
+        "w": 26,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 14
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 14
+      }
+    },
+    "mie-higashikishu-01": {
+      "frame": {
+        "x": 784,
+        "y": 448,
+        "w": 64,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 38
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 38
+      }
+    },
+    "mie-higashikishu-02": {
+      "frame": {
+        "x": 0,
+        "y": 560,
+        "w": 26,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 15
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 15
+      }
+    },
+    "mie-higashikishu-03": {
+      "frame": {
+        "x": 112,
+        "y": 560,
+        "w": 64,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 43
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 43
+      }
+    },
+    "mie-higashikishu-04": {
+      "frame": {
+        "x": 224,
+        "y": 560,
+        "w": 48,
+        "h": 29
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 29
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 29
+      }
+    },
+    "mie-higashikishu-06": {
+      "frame": {
+        "x": 336,
+        "y": 560,
+        "w": 26,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 20
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 20
+      }
+    },
+    "mie-higashikishu-07": {
+      "frame": {
+        "x": 448,
+        "y": 560,
+        "w": 26,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 16
+      }
+    },
+    "mie-higashikishu-08": {
+      "frame": {
+        "x": 560,
+        "y": 560,
+        "w": 48,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 26
+      }
+    },
+    "mie-higashikishu-09": {
+      "frame": {
+        "x": 672,
+        "y": 560,
+        "w": 48,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 35
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 35
+      }
+    },
+    "mie-higashikishu-10": {
+      "frame": {
+        "x": 784,
+        "y": 560,
+        "w": 48,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 35
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 35
+      }
+    },
+    "mie-higashikishu-11": {
+      "frame": {
+        "x": 0,
+        "y": 672,
+        "w": 64,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 50
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 50
+      }
+    },
+    "mie-higashikishu-12": {
+      "frame": {
+        "x": 112,
+        "y": 672,
+        "w": 13,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 12
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 12
+      }
+    },
+    "mie-hokusei-10": {
+      "frame": {
+        "x": 224,
+        "y": 672,
+        "w": 18,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 18,
+        "h": 14
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 18,
+        "h": 14
+      }
+    },
+    "mie-hokusei-11": {
+      "frame": {
+        "x": 336,
+        "y": 672,
+        "w": 13,
+        "h": 10
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 10
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 10
+      }
+    },
+    "mie-hokusei-12": {
+      "frame": {
+        "x": 448,
+        "y": 672,
+        "w": 13,
+        "h": 9
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 9
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 9
+      }
+    },
+    "mie-iga-05": {
+      "frame": {
+        "x": 560,
+        "y": 672,
+        "w": 26,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 14
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 14
+      }
+    },
+    "mie-iga-07": {
+      "frame": {
+        "x": 672,
+        "y": 672,
+        "w": 13,
+        "h": 13
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 13
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 13
+      }
+    },
+    "mie-iga-11": {
+      "frame": {
+        "x": 784,
+        "y": 672,
+        "w": 19,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 19,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 19,
+        "h": 16
+      }
+    },
+    "mie-iseshima-10": {
+      "frame": {
+        "x": 0,
+        "y": 784,
+        "w": 36,
+        "h": 31
+      },
+      "sourceSize": {
+        "w": 36,
+        "h": 31
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 31
+      }
+    },
+    "mie-iseshima-11": {
+      "frame": {
+        "x": 112,
+        "y": 784,
+        "w": 13,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 14
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 14
+      }
+    },
+    "mie-iseshima-12": {
+      "frame": {
+        "x": 224,
+        "y": 784,
+        "w": 26,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 14
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 14
+      }
+    },
+    "mie-higashikishu-05": {
+      "frame": {
+        "x": 336,
+        "y": 784,
+        "w": 48,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 34
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 34
+      }
+    }
+  }
+}

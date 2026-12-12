@@ -5,7 +5,7 @@
  * 操作：←→ 地方 / ↑↓ 県 / Z・Enter 行く / X・Esc 閉じる。地図の県をタップしても選べる。
  * ロジックは持たない（進みぐあいは Overworld が計算して渡す）。見つけていない名所の名前は出さない。
  */
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { NQ } from '../../rendering/palette';
 import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
@@ -148,7 +148,7 @@ function RegionWorldMapOverlay({
   onClose,
   initialRegion,
   onBack,
-}: WorldMapOverlayProps & { initialRegion: number; onBack: () => void }) {
+}: WorldMapOverlayProps & { initialRegion: number; onBack: (regionIndex: number) => void }) {
   const home = Math.max(0, initialRegion);
   const [ri, setRi] = useState(home);
   const [ai, setAi] = useState(() =>
@@ -172,29 +172,37 @@ function RegionWorldMapOverlay({
   const pickRegion = (d: number) => {
     const n = regions.length;
     if (n < 2) return;
-    const next = (ri + d + n) % n;
+    const next = (live.current.ri + d + n) % n;
+    const nextAreas = regions[next]!.areas;
+    const nextArea = Math.max(
+      0,
+      nextAreas.findIndex((area) => area.id === here?.areaId),
+    );
+    live.current.ri = next;
+    live.current.ai = nextArea;
+    live.current.n = nextAreas.length;
     playSfx('move');
     setRi(next);
-    setAi(
-      Math.max(
-        0,
-        regions[next]!.areas.findIndex((a) => a.id === here?.areaId),
-      ),
-    );
+    setAi(nextArea);
   };
   const pickArea = (k: number) => {
-    if (k === ai || !region?.areas[k]) return;
+    const selection = live.current;
+    if (k === selection.ai || !regions[selection.ri]?.areas[k]) return;
+    selection.ai = k;
     playSfx('move');
     setAi(k);
   };
   const go = () => {
+    const { ri, ai } = live.current;
+    const destination = regions[ri];
+    const selected = destination?.areas[ai];
     // 行ったことのない県へは ワープできない（中ボスを倒して ワープホールから行く）
-    if (region?.status !== 'playable' || !area?.visited) {
+    if (destination?.status !== 'playable' || !selected?.visited) {
       playSfx('miss');
       return;
     }
     playSfx('select');
-    onGo(area.id);
+    onGo(selected.id);
   };
   const challengeIslandBoss = () => {
     if (!region || region.islandBoss.state !== 'ready') {
@@ -204,19 +212,24 @@ function RegionWorldMapOverlay({
     playSfx('select');
     onChallengeIslandBoss(region.id);
   };
-  const activate = () => {
-    if (region?.islandBoss.state === 'ready') challengeIslandBoss();
-    else go();
-  };
-
-  const live = useRef({ pickRegion, pickArea, activate, onBack, ai, n: 0 });
-  live.current = { pickRegion, pickArea, activate, onBack, ai, n: region?.areas.length ?? 0 };
+  const goBack = () => onBack(live.current.ri);
+  const live = useRef({ pickRegion, pickArea, go, goBack, ri, ai, n: 0 });
+  live.current = { pickRegion, pickArea, go, goBack, ri, ai, n: region?.areas.length ?? 0 };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      const confirmZ = e.key === 'z' || e.key === 'Z';
+      if (e.repeat && (confirmZ || ['Escape', 'x', 'X'].includes(e.key))) return;
       const inControl =
         e.target instanceof HTMLElement &&
         e.target.closest('button, input, select, textarea, [contenteditable="true"]');
       if (inControl && (e.key === 'Enter' || e.key === ' ')) return;
+      if (confirmZ && inControl && dialogRef.current?.contains(inControl)) {
+        if (inControl instanceof HTMLButtonElement) {
+          inControl.click();
+          e.preventDefault();
+        }
+        return;
+      }
       const L = live.current;
       switch (e.key) {
         case 'ArrowLeft':
@@ -235,16 +248,17 @@ function RegionWorldMapOverlay({
         case ' ':
         case 'z':
         case 'Z':
-          L.activate();
+          L.go();
           break;
         case 'Escape':
         case 'x':
         case 'X':
-          L.onBack();
+          L.goBack();
           break;
         default:
           return;
       }
+      if (e.key.startsWith('Arrow')) dialogRef.current?.focus();
       e.preventDefault();
     };
     window.addEventListener('keydown', onKey);
@@ -260,12 +274,21 @@ function RegionWorldMapOverlay({
     if (region) pickArea(areaAt(region, x, y));
   };
 
-  const hereK = region ? region.areas.findIndex((a) => a.id === here?.areaId) : -1;
+  const heroLocation = useMemo(() => {
+    const index = region?.areas.findIndex((entry) => entry.id === here?.areaId) ?? -1;
+    return region && index >= 0 ? heroCell(region, index, here?.at) : null;
+  }, [region, here?.areaId, here?.at]);
+  const bossLocation = useMemo(
+    () =>
+      region?.status === 'playable' && region.islandBoss.state !== 'locked' ? islandBossCell(region) : null,
+    [region],
+  );
   const found = area ? area.stamps.filter((s) => s.name !== null).length : 0;
 
   return (
     <div
       ref={dialogRef}
+      tabIndex={-1}
       class="nq-wmap"
       role="dialog"
       aria-modal="true"
@@ -310,11 +333,11 @@ function RegionWorldMapOverlay({
                       </span>
                     ),
                 )}
-                {region.status === 'playable' && region.islandBoss.state !== 'locked' && (
+                {bossLocation && (
                   <button
                     type="button"
                     class={`nq-wmap-castle nq-wmap-castle-${region.islandBoss.state}`}
-                    style={pinAt(islandBossCell(region), cell)}
+                    style={pinAt(bossLocation, cell)}
                     disabled={region.islandBoss.state !== 'ready'}
                     aria-label={displayText(
                       t(
@@ -334,11 +357,8 @@ function RegionWorldMapOverlay({
                     <PixelIcon name="dungeon" scale={3} />
                   </button>
                 )}
-                {hereK >= 0 && (
-                  <span
-                    class="nq-wmap-pin nq-wmap-hero"
-                    style={pinAt(heroCell(region, hereK, here?.at), cell)}
-                  >
+                {heroLocation && (
+                  <span class="nq-wmap-pin nq-wmap-hero" style={pinAt(heroLocation, cell)}>
                     <PixelIcon name="hero" scale={2} />
                   </span>
                 )}
@@ -349,7 +369,7 @@ function RegionWorldMapOverlay({
 
         <div class="nq-wmap-right">
           <div class="nq-wmap-head">
-            <button type="button" class="nq-back nq-wmap-national-back" onClick={onBack}>
+            <button type="button" class="nq-back nq-wmap-national-back" onClick={goBack}>
               ← {t('field.mapNationBack')}
             </button>
             <span class="nq-wmap-title">
@@ -429,22 +449,15 @@ function RegionWorldMapOverlay({
             <p class="nq-wmap-info">{t('field.mapMissing')}</p>
           )}
           <div class="nq-wmap-foot">
-            {region?.islandBoss.state === 'ready' ? (
-              <button type="button" class="nq-opt nq-wmap-go" onClick={challengeIslandBoss}>
-                <PixelIcon name="dungeon" scale={3} />
-                <RubyLabel text={t('field.mapIslandBossChallenge')} />
-              </button>
-            ) : (
-              <button
-                type="button"
-                class="nq-opt nq-wmap-go"
-                disabled={region?.status !== 'playable' || !area?.visited}
-                onClick={go}
-              >
-                <PixelIcon name="warp" scale={3} />
-                {t('field.mapGo')}
-              </button>
-            )}
+            <button
+              type="button"
+              class="nq-opt nq-wmap-go"
+              disabled={region?.status !== 'playable' || !area?.visited}
+              onClick={go}
+            >
+              <PixelIcon name="warp" scale={3} />
+              {t('field.mapGo')}
+            </button>
             <span class="nq-wmap-keys">{t('field.mapKeys')}</span>
           </div>
         </div>
@@ -471,6 +484,7 @@ export function WorldMapOverlay(props: WorldMapOverlayProps) {
         regions={props.regions}
         hereAreaId={props.here?.areaId}
         selectedGroup={selectedGroup}
+        preferredRegion={props.regions[selectedRegion]}
         onSelectGroup={setSelectedGroup}
         onOpen={(regionIndex) => {
           setSelectedRegion(regionIndex);
@@ -479,5 +493,19 @@ export function WorldMapOverlay(props: WorldMapOverlayProps) {
         onClose={props.onClose}
       />
     );
-  return <RegionWorldMapOverlay {...props} initialRegion={selectedRegion} onBack={() => setOverview(true)} />;
+  return (
+    <RegionWorldMapOverlay
+      {...props}
+      initialRegion={selectedRegion}
+      onBack={(index) => {
+        const regionId = props.regions[index]?.id;
+        const groupIndex = JAPAN_GENERAL_REGIONS.findIndex((group) =>
+          group.sourceIds.some((id) => id === regionId),
+        );
+        if (groupIndex >= 0) setSelectedGroup(groupIndex);
+        setSelectedRegion(index);
+        setOverview(true);
+      }}
+    />
+  );
 }

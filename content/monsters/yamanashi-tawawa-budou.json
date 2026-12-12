@@ -5,6 +5,7 @@
   "area": "yamanashi",
   "motifId": "budou",
   "element": "mori",
+  "subjectAffinity": "seikatsu",
   "weakness": "hino",
   "baseStats": {
     "hp": 36,

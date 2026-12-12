@@ -1,0 +1,1084 @@
+{
+  "frames": {
+    "tokushima-east-01": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 47
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 47
+      }
+    },
+    "tokushima-east-02": {
+      "frame": {
+        "x": 112,
+        "y": 0,
+        "w": 13,
+        "h": 13
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 13
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 13
+      }
+    },
+    "tokushima-east-04": {
+      "frame": {
+        "x": 224,
+        "y": 0,
+        "w": 48,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 26
+      }
+    },
+    "tokushima-east-05": {
+      "frame": {
+        "x": 336,
+        "y": 0,
+        "w": 64,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 51
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 51
+      }
+    },
+    "tokushima-east-07": {
+      "frame": {
+        "x": 448,
+        "y": 0,
+        "w": 48,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 30
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 30
+      }
+    },
+    "tokushima-east-08": {
+      "frame": {
+        "x": 560,
+        "y": 0,
+        "w": 48,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 30
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 30
+      }
+    },
+    "tokushima-east-09": {
+      "frame": {
+        "x": 672,
+        "y": 0,
+        "w": 48,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 28
+      }
+    },
+    "tokushima-east-10": {
+      "frame": {
+        "x": 784,
+        "y": 0,
+        "w": 26,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 24
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 24
+      }
+    },
+    "tokushima-east-11": {
+      "frame": {
+        "x": 0,
+        "y": 112,
+        "w": 48,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 28
+      }
+    },
+    "tokushima-east-12": {
+      "frame": {
+        "x": 112,
+        "y": 112,
+        "w": 36,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 36,
+        "h": 38
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 38
+      }
+    },
+    "tokushima-east-13": {
+      "frame": {
+        "x": 224,
+        "y": 112,
+        "w": 26,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 15
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 15
+      }
+    },
+    "tokushima-east-15": {
+      "frame": {
+        "x": 336,
+        "y": 112,
+        "w": 13,
+        "h": 17
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 17
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 17
+      }
+    },
+    "tokushima-east-16": {
+      "frame": {
+        "x": 448,
+        "y": 112,
+        "w": 13,
+        "h": 11
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 11
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 11
+      }
+    },
+    "tokushima-east-17": {
+      "frame": {
+        "x": 560,
+        "y": 112,
+        "w": 48,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 28
+      }
+    },
+    "tokushima-east-18": {
+      "frame": {
+        "x": 672,
+        "y": 112,
+        "w": 13,
+        "h": 11
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 11
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 11
+      }
+    },
+    "tokushima-east-19": {
+      "frame": {
+        "x": 784,
+        "y": 112,
+        "w": 48,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 27
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 27
+      }
+    },
+    "tokushima-east-20": {
+      "frame": {
+        "x": 0,
+        "y": 224,
+        "w": 64,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 37
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 37
+      }
+    },
+    "tokushima-west-01": {
+      "frame": {
+        "x": 112,
+        "y": 224,
+        "w": 64,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 47
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 47
+      }
+    },
+    "tokushima-west-05": {
+      "frame": {
+        "x": 224,
+        "y": 224,
+        "w": 48,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 34
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 34
+      }
+    },
+    "tokushima-west-06": {
+      "frame": {
+        "x": 336,
+        "y": 224,
+        "w": 48,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 30
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 30
+      }
+    },
+    "tokushima-west-07": {
+      "frame": {
+        "x": 448,
+        "y": 224,
+        "w": 48,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 33
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 33
+      }
+    },
+    "tokushima-west-08": {
+      "frame": {
+        "x": 560,
+        "y": 224,
+        "w": 48,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 38
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 38
+      }
+    },
+    "tokushima-west-09": {
+      "frame": {
+        "x": 672,
+        "y": 224,
+        "w": 36,
+        "h": 31
+      },
+      "sourceSize": {
+        "w": 36,
+        "h": 31
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 31
+      }
+    },
+    "tokushima-west-10": {
+      "frame": {
+        "x": 784,
+        "y": 224,
+        "w": 48,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 37
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 37
+      }
+    },
+    "tokushima-west-11": {
+      "frame": {
+        "x": 0,
+        "y": 336,
+        "w": 48,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 40
+      }
+    },
+    "tokushima-west-13": {
+      "frame": {
+        "x": 112,
+        "y": 336,
+        "w": 48,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 35
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 35
+      }
+    },
+    "tokushima-west-14": {
+      "frame": {
+        "x": 224,
+        "y": 336,
+        "w": 64,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 42
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 42
+      }
+    },
+    "tokushima-west-15": {
+      "frame": {
+        "x": 336,
+        "y": 336,
+        "w": 48,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 44
+      }
+    },
+    "tokushima-west-16": {
+      "frame": {
+        "x": 448,
+        "y": 336,
+        "w": 36,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 36,
+        "h": 43
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 43
+      }
+    },
+    "tokushima-west-17": {
+      "frame": {
+        "x": 560,
+        "y": 336,
+        "w": 64,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 32
+      }
+    },
+    "tokushima-west-18": {
+      "frame": {
+        "x": 672,
+        "y": 336,
+        "w": 48,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 28
+      }
+    },
+    "tokushima-west-20": {
+      "frame": {
+        "x": 784,
+        "y": 336,
+        "w": 64,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 46
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 46
+      }
+    },
+    "tokushima-south-04": {
+      "frame": {
+        "x": 0,
+        "y": 448,
+        "w": 48,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 42
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 42
+      }
+    },
+    "tokushima-south-05": {
+      "frame": {
+        "x": 112,
+        "y": 448,
+        "w": 26,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 15
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 15
+      }
+    },
+    "tokushima-south-06": {
+      "frame": {
+        "x": 224,
+        "y": 448,
+        "w": 64,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 33
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 33
+      }
+    },
+    "tokushima-south-08": {
+      "frame": {
+        "x": 336,
+        "y": 448,
+        "w": 48,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 36
+      }
+    },
+    "tokushima-south-09": {
+      "frame": {
+        "x": 448,
+        "y": 448,
+        "w": 13,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 22
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 22
+      }
+    },
+    "tokushima-south-12": {
+      "frame": {
+        "x": 560,
+        "y": 448,
+        "w": 64,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 32
+      }
+    },
+    "tokushima-south-18": {
+      "frame": {
+        "x": 672,
+        "y": 448,
+        "w": 48,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 38
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 38
+      }
+    },
+    "tokushima-south-19": {
+      "frame": {
+        "x": 784,
+        "y": 448,
+        "w": 48,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 46
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 46
+      }
+    },
+    "tokushima-south-20": {
+      "frame": {
+        "x": 0,
+        "y": 560,
+        "w": 64,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 52
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 52
+      }
+    },
+    "tokushima-east-03": {
+      "frame": {
+        "x": 112,
+        "y": 560,
+        "w": 13,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 14
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 14
+      }
+    },
+    "tokushima-east-06": {
+      "frame": {
+        "x": 224,
+        "y": 560,
+        "w": 18,
+        "h": 11
+      },
+      "sourceSize": {
+        "w": 18,
+        "h": 11
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 18,
+        "h": 11
+      }
+    },
+    "tokushima-east-14": {
+      "frame": {
+        "x": 336,
+        "y": 560,
+        "w": 13,
+        "h": 11
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 11
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 11
+      }
+    },
+    "tokushima-west-02": {
+      "frame": {
+        "x": 448,
+        "y": 560,
+        "w": 48,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 41
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 41
+      }
+    },
+    "tokushima-west-03": {
+      "frame": {
+        "x": 560,
+        "y": 560,
+        "w": 32,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 35
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 35
+      }
+    },
+    "tokushima-west-04": {
+      "frame": {
+        "x": 672,
+        "y": 560,
+        "w": 48,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 49
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 49
+      }
+    },
+    "tokushima-west-12": {
+      "frame": {
+        "x": 784,
+        "y": 560,
+        "w": 48,
+        "h": 31
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 31
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 31
+      }
+    },
+    "tokushima-west-19": {
+      "frame": {
+        "x": 0,
+        "y": 672,
+        "w": 48,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 39
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 39
+      }
+    },
+    "tokushima-south-01": {
+      "frame": {
+        "x": 112,
+        "y": 672,
+        "w": 48,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 28
+      }
+    },
+    "tokushima-south-02": {
+      "frame": {
+        "x": 224,
+        "y": 672,
+        "w": 48,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 32
+      }
+    },
+    "tokushima-south-03": {
+      "frame": {
+        "x": 336,
+        "y": 672,
+        "w": 48,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 28
+      }
+    },
+    "tokushima-south-07": {
+      "frame": {
+        "x": 448,
+        "y": 672,
+        "w": 13,
+        "h": 11
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 11
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 11
+      }
+    },
+    "tokushima-south-10": {
+      "frame": {
+        "x": 560,
+        "y": 672,
+        "w": 13,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 12
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 12
+      }
+    },
+    "tokushima-south-11": {
+      "frame": {
+        "x": 672,
+        "y": 672,
+        "w": 36,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 36,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 28
+      }
+    },
+    "tokushima-south-13": {
+      "frame": {
+        "x": 784,
+        "y": 672,
+        "w": 13,
+        "h": 11
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 11
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 11
+      }
+    },
+    "tokushima-south-14": {
+      "frame": {
+        "x": 0,
+        "y": 784,
+        "w": 48,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 43
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 43
+      }
+    },
+    "tokushima-south-15": {
+      "frame": {
+        "x": 112,
+        "y": 784,
+        "w": 48,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 49
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 49
+      }
+    },
+    "tokushima-south-16": {
+      "frame": {
+        "x": 224,
+        "y": 784,
+        "w": 48,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 38
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 38
+      }
+    },
+    "tokushima-south-17": {
+      "frame": {
+        "x": 336,
+        "y": 784,
+        "w": 48,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 32
+      }
+    }
+  }
+}

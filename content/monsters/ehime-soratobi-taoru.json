@@ -4,8 +4,9 @@
   "name": "ソラトビタオル",
   "area": "ehime",
   "motifId": "imabari-towel",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 39,
     "mp": 10.8,

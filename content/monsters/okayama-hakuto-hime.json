@@ -5,6 +5,7 @@
   "area": "okayama",
   "motifId": "okayama-hakuto",
   "element": "mori",
+  "subjectAffinity": "seikatsu",
   "weakness": "hino",
   "baseStats": {
     "hp": 42.6,

@@ -7,6 +7,10 @@ export default defineConfig({
   testMatch: [
     'question-mobile.spec.ts',
     'game-mobile.spec.ts',
+    'iwate-landmarks.spec.ts',
+    'miyagi-landmarks.spec.ts',
+    'akita-landmarks.spec.ts',
+    'tohoku-field-landmarks.spec.ts',
     'abacus-trial.mobile.ts',
     'learning-entry.mobile.ts',
   ],

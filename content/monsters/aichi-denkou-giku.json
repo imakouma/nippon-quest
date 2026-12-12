@@ -4,8 +4,9 @@
   "name": "デンコウギク",
   "area": "aichi",
   "motifId": "denshogiku",
-  "element": "hikari",
-  "weakness": "yami",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 36,
     "mp": 10.8,

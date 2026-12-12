@@ -4,8 +4,9 @@
   "name": "タンヤッキー",
   "area": "miyagi",
   "motifId": "gyutan",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 21.6,
     "mp": 4.8,

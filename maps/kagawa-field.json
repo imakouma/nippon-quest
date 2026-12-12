@@ -900,10 +900,1467 @@
           "height": 16
         }
       ]
+    },
+    {
+      "id": 4,
+      "name": "real-world-landmarks",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 30,
+          "name": "kagawa-chusan-09",
+          "type": "",
+          "x": 584,
+          "y": 495,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chusan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 31,
+          "name": "kagawa-chusan-10",
+          "type": "",
+          "x": 590,
+          "y": 527,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chusan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 32,
+          "name": "kagawa-takamatsu-01",
+          "type": "",
+          "x": 864,
+          "y": 511,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "takamatsu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 33,
+          "name": "kagawa-takamatsu-02",
+          "type": "",
+          "x": 936,
+          "y": 591,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "takamatsu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 34,
+          "name": "kagawa-takamatsu-03",
+          "type": "",
+          "x": 984,
+          "y": 575,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "takamatsu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 35,
+          "name": "kagawa-takamatsu-04",
+          "type": "",
+          "x": 1114,
+          "y": 454,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "takamatsu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 36,
+          "name": "kagawa-takamatsu-05",
+          "type": "",
+          "x": 976,
+          "y": 527,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "takamatsu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 37,
+          "name": "kagawa-takamatsu-06",
+          "type": "",
+          "x": 1000,
+          "y": 495,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "takamatsu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 38,
+          "name": "kagawa-takamatsu-07",
+          "type": "",
+          "x": 1064,
+          "y": 543,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "takamatsu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 39,
+          "name": "kagawa-takamatsu-08",
+          "type": "",
+          "x": 1096,
+          "y": 479,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "takamatsu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 40,
+          "name": "kagawa-takamatsu-09",
+          "type": "",
+          "x": 1112,
+          "y": 511,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "takamatsu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 41,
+          "name": "kagawa-takamatsu-10",
+          "type": "",
+          "x": 840,
+          "y": 255,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "takamatsu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 42,
+          "name": "kagawa-takamatsu-11",
+          "type": "",
+          "x": 816,
+          "y": 474,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "takamatsu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 43,
+          "name": "kagawa-takamatsu-12",
+          "type": "",
+          "x": 880,
+          "y": 302,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "takamatsu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 44,
+          "name": "kagawa-tosan-02",
+          "type": "",
+          "x": 1592,
+          "y": 783,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tosan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 45,
+          "name": "kagawa-tosan-04",
+          "type": "",
+          "x": 1528,
+          "y": 751,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tosan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 46,
+          "name": "kagawa-tosan-05",
+          "type": "",
+          "x": 1424,
+          "y": 703,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tosan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 47,
+          "name": "kagawa-tosan-07",
+          "type": "",
+          "x": 1304,
+          "y": 554,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tosan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 48,
+          "name": "kagawa-tosan-08",
+          "type": "",
+          "x": 1568,
+          "y": 879,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tosan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 49,
+          "name": "kagawa-tosan-11",
+          "type": "",
+          "x": 1624,
+          "y": 843,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tosan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 50,
+          "name": "kagawa-tosan-12",
+          "type": "",
+          "x": 1352,
+          "y": 671,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tosan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 51,
+          "name": "kagawa-chusan-01",
+          "type": "",
+          "x": 536,
+          "y": 671,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chusan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 52,
+          "name": "kagawa-chusan-02",
+          "type": "",
+          "x": 568,
+          "y": 671,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chusan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 53,
+          "name": "kagawa-chusan-03",
+          "type": "",
+          "x": 520,
+          "y": 783,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chusan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 54,
+          "name": "kagawa-chusan-04",
+          "type": "",
+          "x": 520,
+          "y": 735,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chusan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 55,
+          "name": "kagawa-chusan-05",
+          "type": "",
+          "x": 472,
+          "y": 767,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chusan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 56,
+          "name": "kagawa-chusan-06",
+          "type": "",
+          "x": 592,
+          "y": 863,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chusan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 57,
+          "name": "kagawa-chusan-07",
+          "type": "",
+          "x": 568,
+          "y": 895,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chusan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 58,
+          "name": "kagawa-chusan-08",
+          "type": "",
+          "x": 584,
+          "y": 815,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chusan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 59,
+          "name": "kagawa-chusan-11",
+          "type": "",
+          "x": 600,
+          "y": 623,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chusan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 60,
+          "name": "kagawa-chusan-12",
+          "type": "",
+          "x": 696,
+          "y": 911,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chusan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 61,
+          "name": "kagawa-seisan-02",
+          "type": "",
+          "x": 296,
+          "y": 991,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "seisan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 62,
+          "name": "kagawa-seisan-03",
+          "type": "",
+          "x": 312,
+          "y": 911,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "seisan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 63,
+          "name": "kagawa-seisan-04",
+          "type": "",
+          "x": 312,
+          "y": 959,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "seisan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 64,
+          "name": "kagawa-seisan-05",
+          "type": "",
+          "x": 296,
+          "y": 1023,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "seisan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 65,
+          "name": "kagawa-seisan-08",
+          "type": "",
+          "x": 328,
+          "y": 1167,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "seisan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 66,
+          "name": "kagawa-seisan-09",
+          "type": "",
+          "x": 248,
+          "y": 831,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "seisan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 67,
+          "name": "kagawa-seisan-10",
+          "type": "",
+          "x": 304,
+          "y": 778,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "seisan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 68,
+          "name": "kagawa-seisan-11",
+          "type": "",
+          "x": 216,
+          "y": 703,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "seisan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 69,
+          "name": "kagawa-seisan-12",
+          "type": "",
+          "x": 232,
+          "y": 751,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "seisan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 70,
+          "name": "kagawa-shodoshima-01",
+          "type": "",
+          "x": 1224,
+          "y": 223,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "shodoshima"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 71,
+          "name": "kagawa-shodoshima-02",
+          "type": "",
+          "x": 1192,
+          "y": 239,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "shodoshima"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 72,
+          "name": "kagawa-shodoshima-03",
+          "type": "",
+          "x": 1224,
+          "y": 175,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "shodoshima"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 73,
+          "name": "kagawa-shodoshima-04",
+          "type": "",
+          "x": 1344,
+          "y": 255,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "shodoshima"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 74,
+          "name": "kagawa-shodoshima-05",
+          "type": "",
+          "x": 1448,
+          "y": 271,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "shodoshima"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 75,
+          "name": "kagawa-shodoshima-06",
+          "type": "",
+          "x": 1384,
+          "y": 303,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "shodoshima"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 76,
+          "name": "kagawa-shodoshima-08",
+          "type": "",
+          "x": 1448,
+          "y": 239,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "shodoshima"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 77,
+          "name": "kagawa-shodoshima-09",
+          "type": "",
+          "x": 1416,
+          "y": 159,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "shodoshima"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 78,
+          "name": "kagawa-shodoshima-10",
+          "type": "",
+          "x": 1416,
+          "y": 191,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "shodoshima"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 79,
+          "name": "kagawa-shodoshima-11",
+          "type": "",
+          "x": 1304,
+          "y": 191,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "shodoshima"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 80,
+          "name": "kagawa-shodoshima-12",
+          "type": "",
+          "x": 1000,
+          "y": 237,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "shodoshima"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 81,
+          "name": "kagawa-tosan-01",
+          "type": "",
+          "x": 1528,
+          "y": 783,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tosan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 82,
+          "name": "kagawa-tosan-03",
+          "type": "",
+          "x": 1480,
+          "y": 735,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tosan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 83,
+          "name": "kagawa-tosan-06",
+          "type": "",
+          "x": 1576,
+          "y": 810,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tosan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 84,
+          "name": "kagawa-tosan-09",
+          "type": "",
+          "x": 1480,
+          "y": 767,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tosan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 85,
+          "name": "kagawa-tosan-10",
+          "type": "",
+          "x": 1528,
+          "y": 799,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tosan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 86,
+          "name": "kagawa-seisan-01",
+          "type": "",
+          "x": 312,
+          "y": 863,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "seisan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 87,
+          "name": "kagawa-seisan-06",
+          "type": "",
+          "x": 328,
+          "y": 975,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "seisan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 88,
+          "name": "kagawa-seisan-07",
+          "type": "",
+          "x": 360,
+          "y": 911,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "seisan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 89,
+          "name": "kagawa-shodoshima-07",
+          "type": "",
+          "x": 1368,
+          "y": 207,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "shodoshima"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        }
+      ]
     }
   ],
-  "nextlayerid": 4,
-  "nextobjectid": 30,
+  "nextlayerid": 5,
+  "nextobjectid": 90,
   "tilesets": [
     {
       "firstgid": 1,

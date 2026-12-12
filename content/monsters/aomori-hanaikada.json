@@ -4,7 +4,8 @@
   "name": "ハナイカダ",
   "area": "aomori",
   "motifId": "hirosaki-jo",
-  "element": "kaze",
+  "element": "denki",
+  "subjectAffinity": "rika",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 24,

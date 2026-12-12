@@ -5,6 +5,7 @@
   "area": "tokyo",
   "motifId": "edo-kiriko",
   "element": "mizu",
+  "subjectAffinity": "sansu",
   "weakness": "mori",
   "baseStats": {
     "hp": 188.4,

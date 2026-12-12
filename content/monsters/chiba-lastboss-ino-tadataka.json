@@ -5,7 +5,8 @@
   "area": "chiba",
   "motifId": "sawara",
   "element": "tsuchi",
-  "weakness": "kaze",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 195,
     "mp": 27,
@@ -72,7 +73,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "hikari",
+      "element": "denki",
       "skills": [
         "sk-hikari-no-ya",
         "sk-hikari-no-hane"

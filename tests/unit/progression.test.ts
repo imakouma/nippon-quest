@@ -73,7 +73,7 @@ describe('闘技場と訪問記録', () => {
     expect(arenaVictoryXp(10)).toBe(40);
   });
 
-  it('たおした ライバルは 勝利フラグで わかり、フラグは 重ならない', () => {
+  it('たおしたライバルの結果を再処理しても勝利報酬は重ならない', () => {
     const gs = newGame();
     expect(isArenaRivalDefeated(gs, 'rival-mio')).toBe(false);
 
@@ -84,14 +84,18 @@ describe('闘技場と訪問記録', () => {
     expect(once.player.xp).toBe(gs.player.xp + 24);
 
     const twice = applyArenaVictory(once, { id: 'rival-mio', heroLevel: 6 }, 20);
-    expect(twice.progress.eventsDone.filter((flag) => flag === 'arena.rival-mio')).toHaveLength(1);
+    expect(twice).toBe(once);
   });
 
   it('初回訪問だけを記録し、更新時刻を進める', () => {
     const gs = newGame();
+    gs.progress.counters['visit:aomori-field'] = 1;
     const visited = markMapVisited(gs, 'aomori-town', 10);
 
     expect(visited.progress.counters['visit:aomori-town']).toBe(1);
+    expect(visited.progress.counters['visit:aomori-field']).toBe(1);
+    expect(visited.learning).toBe(gs.learning);
+    expect(visited.party).toBe(gs.party);
     expect(visited.updatedAt).toBe(10);
     expect(gs.progress.counters['visit:aomori-town']).toBeUndefined();
     expect(markMapVisited(visited, 'aomori-town', 20)).toBe(visited);
@@ -176,7 +180,24 @@ describe('地方ボスと島クリア', () => {
     const c = await content();
     const gs = newGame();
     gs.progress.areaSigns = [...c.world.islands.find((island) => island.id === 'kanto')!.areas];
-    expect(canChallengeIslandBoss(c.world, 'kanto', gs.progress)).toBe(false);
+    let statusReads = 0;
+    const world = {
+      ...c.world,
+      islands: c.world.islands.map((island) => ({
+        ...island,
+        get status() {
+          statusReads++;
+          return island.status;
+        },
+      })),
+    };
+    expect(canChallengeIslandBoss(world, 'kanto', gs.progress)).toBe(false);
+    expect(statusReads).toBe(2);
+
+    statusReads = 0;
+    gs.progress.islandsCleared = ['kanto'];
+    expect(canChallengeIslandBoss(world, 'kanto', gs.progress)).toBe(false);
+    expect(statusReads).toBe(1);
     gs.progress.islandsCleared = ['tohoku', 'hokkaido'];
     expect(canChallengeIslandBoss(c.world, 'kanto', gs.progress)).toBe(true);
   });
@@ -317,6 +338,24 @@ describe('名所イベントの報酬（GDD §7）', () => {
     expect(pickReward(tiers, 0)).toEqual({ xp: 5 });
   });
 
+  it('報酬表を一巡し、同じ閾値でも従来の順序で報酬を選ぶ', () => {
+    let reads = 0;
+    const thresholds = [0.5, 1, 0.5, 0.75];
+    const ordered = thresholds.map((min, index) => ({
+      get min() {
+        reads++;
+        return min;
+      },
+      reward: { xp: index + 1 },
+    }));
+    expect(pickReward(ordered, 0.5)).toEqual({ xp: 1 });
+    expect(reads).toBe(4);
+    expect(pickReward(ordered, 0)).toEqual({ xp: 3 });
+    expect(reads).toBe(8);
+    expect(ordered.map(({ reward }) => reward.xp)).toEqual([1, 2, 3, 4]);
+    expect(pickReward([], 1)).toEqual({});
+  });
+
   it('経験値・おかね・どうぐ・わざ・レシピ・モンスター解放を反映し、元の GameState は書き換えない', () => {
     const gs = newGame();
     const { state, lines } = applyReward(
@@ -359,18 +398,22 @@ describe('名所イベントの報酬（GDD §7）', () => {
   it('イベント報酬が安全整数を超えてセーブ不能にならない', () => {
     const gs = newGame();
     gs.player.xp = Number.MAX_SAFE_INTEGER;
-    gs.player.gold = Number.MAX_SAFE_INTEGER;
-    gs.inventory['aomori-ringo'] = Number.MAX_SAFE_INTEGER;
+    gs.player.gold = Number.MAX_SAFE_INTEGER - 1;
+    gs.inventory['aomori-ringo'] = Number.MAX_SAFE_INTEGER - 1;
 
-    const { state } = applyReward(gs, {
+    const { state, lines } = applyReward(gs, {
       xp: 1,
-      gold: 1,
-      items: [{ itemId: 'aomori-ringo', n: 1 }],
+      gold: 5,
+      items: [{ itemId: 'aomori-ringo', n: 3 }],
     });
 
     expect(state.player.xp).toBe(Number.MAX_SAFE_INTEGER);
     expect(state.player.gold).toBe(Number.MAX_SAFE_INTEGER);
     expect(state.inventory['aomori-ringo']).toBe(Number.MAX_SAFE_INTEGER);
+    expect(lines).toEqual([
+      { kind: 'gold', n: 1 },
+      { kind: 'item', id: 'aomori-ringo', n: 1 },
+    ]);
   });
 
   it('イベント・スタンプ・しるしは何回つけても 1 つだけ', () => {

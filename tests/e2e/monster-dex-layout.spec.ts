@@ -28,7 +28,7 @@ for (const tab of ['マナビモノ', 'おたから']) {
       const viewport = page.getByRole('region', { name: 'おたからの ページ' });
       await expect(viewport.getByRole('button', { name: /つぎの けん|まえの けん/ })).toHaveCount(0);
       await expect(page.locator('.nq-dex-region-select')).toHaveCount(0);
-      const treasure = page.locator('.nq-treasure-dex');
+      const treasure = viewport.locator('.nq-treasure-page .nq-treasure-dex');
       await expect(treasure.locator('.nq-treasure-heading')).toContainText('25％');
       await expect(treasure.locator('.nq-treasure-crest img')).toHaveJSProperty('complete', true);
       await expect(treasure).toContainText('1.25');
@@ -41,7 +41,12 @@ for (const tab of ['マナビモノ', 'おたから']) {
         .first()
         .click();
       await expect(treasure.locator('.nq-treasure-detail')).toContainText('まだ みつけていない');
+      const track = viewport.locator('.nq-treasure-track');
+      const settle = () => track.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+      const nextArt = viewport.locator('[data-position="1"] .nq-treasure-crest img');
+      if (await nextArt.count()) await expect(nextArt).toHaveJSProperty('complete', true);
       const drag = async (direction: -1 | 1) => {
+        await settle();
         const crest = treasure.locator('.nq-treasure-crest');
         const bounds = (await crest.boundingBox())!;
         const x = bounds.x + bounds.width / 2;
@@ -49,6 +54,11 @@ for (const tab of ['マナビモノ', 'おたから']) {
         await page.mouse.move(x, y);
         await page.mouse.down();
         await page.mouse.move(x + 150 * direction, y, { steps: 8 });
+        const active = (await viewport.locator('[data-position="0"]').boundingBox())!;
+        const adjacent = (await viewport.locator(`[data-position="${-direction}"]`).boundingBox())!;
+        const [left, right] = direction === -1 ? [active, adjacent] : [adjacent, active];
+        expect(Math.abs(left.x + left.width - right.x)).toBeLessThan(1);
+        expect(Math.abs(active.x - bounds.x)).toBeGreaterThan(35);
         await page.mouse.up();
       };
       await drag(-1);
@@ -57,6 +67,7 @@ for (const tab of ['マナビモノ', 'おたから']) {
       await expect(treasure).toContainText('0％');
       await drag(1);
       await expect(page.locator('.nq-treasure-page')).toHaveAttribute('data-direction', '-1');
+      await settle();
       const panel = (await treasure.locator('.nq-treasure-set').boundingBox())!;
       const y = panel.y + panel.height / 2;
       await page.mouse.click(panel.x + panel.width * 0.75, y);
@@ -68,12 +79,61 @@ for (const tab of ['マナビモノ', 'おたから']) {
         .locator('.nq-treasure-effect')
         .evaluate((el) => el.scrollHeight > el.clientHeight);
       expect(clipped).toBe(false);
+      for (const [viewportSize, secondaryEnd] of [
+        [{ width: 844, height: 390 }, 'pointerup'],
+        [{ width: 851, height: 393 }, 'pointercancel'],
+      ] as const) {
+        await page.setViewportSize(viewportSize);
+        const swipe = (cancelPrimary: boolean) =>
+          viewport.evaluate(
+            (target, options) => {
+              const pointer = (type: string, pointerId: number, clientX: number) =>
+                target.dispatchEvent(
+                  new PointerEvent(type, {
+                    bubbles: true,
+                    pointerType: 'touch',
+                    pointerId,
+                    isPrimary: pointerId === 1,
+                    clientX,
+                  }),
+                );
+              pointer('pointerdown', 1, 150);
+              pointer('pointerdown', 2, 160);
+              pointer(options.secondaryEnd, 2, 160);
+              if (options.cancelPrimary) pointer('pointercancel', 1, 150);
+              pointer('pointerup', 1, 60);
+            },
+            { cancelPrimary, secondaryEnd },
+          );
+        await swipe(true);
+        await expect(treasure.locator('.nq-treasure-heading')).toContainText('みのり');
+        await swipe(false);
+        await expect(treasure.locator('.nq-treasure-heading')).toContainText('ぬくもり');
+        await viewport.press('PageUp');
+        await expect(treasure.locator('.nq-treasure-heading')).toContainText('みのり');
+      }
       await page.screenshot({ path: info.outputPath('treasure-dex.png') });
       return;
     }
 
     const regions = page.locator('.nq-dex-region summary');
     const regionOptions = page.locator('.nq-dex-region-options');
+    const picker = page.locator('details.nq-dex-region');
+    await regions.focus();
+    await page.keyboard.press('Enter');
+    await expect(picker).toHaveAttribute('open', '');
+    await page.keyboard.press('Tab');
+    await expect(regionOptions.getByRole('button').first()).toBeFocused();
+    await expect(picker).toHaveAttribute('open', '');
+    await regionOptions.getByRole('button').last().focus();
+    await page.keyboard.press('Tab');
+    await expect(picker).not.toHaveAttribute('open', '');
+    await expect(page.locator('.nq-menu-back')).toBeFocused();
+    await regions.click();
+    await regionOptions.getByRole('button').first().focus();
+    await page.keyboard.press('Escape');
+    await expect(picker).not.toHaveAttribute('open', '');
+    await expect(regions).toBeFocused();
     await regions.click();
     await regionOptions.getByRole('button', { name: /東北|とうほく/ }).click();
     const grid = page.locator('.nq-dex-numbered');
@@ -86,8 +146,17 @@ for (const tab of ['マナビモノ', 'おたから']) {
     await expect(grid.locator('.nq-party-tag')).toHaveCount(0);
     const detail = page.locator('.nq-dex-info');
     await expect(detail).toHaveCount(0);
-    await owned.click();
+    await owned.focus();
+    await page.keyboard.down('z');
+    await expect(detail).toBeVisible();
+    await page.keyboard.down('z');
+    await expect(detail).toBeVisible();
+    await page.keyboard.up('z');
     await expect(detail.locator('.nq-dex-travel-name')).not.toHaveText('？？？');
+    const size = detail.locator('.nq-dex-travel-size');
+    await expect(size.locator('dd')).toHaveText('');
+    await expect(size.getByLabel('1マス つかう')).toBeVisible();
+    await expect(size.locator('.nq-dex-bag-cells i')).toHaveCount(1);
     const panelBox = await detail.boundingBox();
     const gridBox = await grid.boundingBox();
     expect(panelBox!.x).toBeGreaterThanOrEqual(gridBox!.x + gridBox!.width);
@@ -143,5 +212,19 @@ for (const tab of ['マナビモノ', 'おたから']) {
     await expect(owned.locator('.nq-dex-card-number')).toHaveText(ownedNumber!);
     const numbers = await cards.locator('.nq-dex-card-number').allTextContents();
     expect(new Set(numbers).size).toBe(numbers.length);
+    await cards.first().focus();
+    await page.keyboard.press('Tab');
+    const second = cards.nth(1);
+    await expect(second).toBeFocused();
+    await expect(second).toHaveAttribute('aria-current', 'true');
+    await page.keyboard.press('z');
+    await expect(second).toHaveAttribute('aria-expanded', 'true');
+    await expect(detail).toBeVisible();
+
+    const back = page.locator('button.nq-menu-back');
+    await back.focus();
+    await page.keyboard.press('z');
+    await expect(page.locator('.nq-menu-home')).toBeVisible();
+    await expect(detail).toHaveCount(0);
   });
 }

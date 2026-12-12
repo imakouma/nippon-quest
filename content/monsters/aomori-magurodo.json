@@ -4,9 +4,9 @@
   "name": "マグロード",
   "area": "aomori",
   "motifId": "oma-maguro",
-  "element": "mizu",
+  "element": "hino",
   "subjectAffinity": "kokugo",
-  "weakness": "mori",
+  "weakness": "mizu",
   "baseStats": {
     "hp": 20.4,
     "mp": 3.6,

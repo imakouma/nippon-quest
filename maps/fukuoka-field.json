@@ -872,10 +872,1462 @@
           "height": 16
         }
       ]
+    },
+    {
+      "id": 4,
+      "name": "real-world-landmarks",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 32,
+          "name": "fukuoka-fukuoka-01",
+          "type": "",
+          "x": 384,
+          "y": 607,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukuoka"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 33,
+          "name": "fukuoka-fukuoka-02",
+          "type": "",
+          "x": 392,
+          "y": 623,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukuoka"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 34,
+          "name": "fukuoka-fukuoka-03",
+          "type": "",
+          "x": 440,
+          "y": 607,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukuoka"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 35,
+          "name": "fukuoka-fukuoka-04",
+          "type": "",
+          "x": 336,
+          "y": 621,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukuoka"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 36,
+          "name": "fukuoka-fukuoka-06",
+          "type": "",
+          "x": 472,
+          "y": 559,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukuoka"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 37,
+          "name": "fukuoka-fukuoka-07",
+          "type": "",
+          "x": 520,
+          "y": 575,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukuoka"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 38,
+          "name": "fukuoka-fukuoka-08",
+          "type": "",
+          "x": 504,
+          "y": 591,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukuoka"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 39,
+          "name": "fukuoka-fukuoka-09",
+          "type": "",
+          "x": 648,
+          "y": 719,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukuoka"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 40,
+          "name": "fukuoka-fukuoka-10",
+          "type": "",
+          "x": 648,
+          "y": 687,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukuoka"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 41,
+          "name": "fukuoka-fukuoka-12",
+          "type": "",
+          "x": 224,
+          "y": 559,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukuoka"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 42,
+          "name": "fukuoka-fukuoka-13",
+          "type": "",
+          "x": 392,
+          "y": 719,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukuoka"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 43,
+          "name": "fukuoka-fukuoka-14",
+          "type": "",
+          "x": 584,
+          "y": 303,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukuoka"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 44,
+          "name": "fukuoka-fukuoka-15",
+          "type": "",
+          "x": 536,
+          "y": 735,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukuoka"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 45,
+          "name": "fukuoka-kitakyushu-01",
+          "type": "",
+          "x": 968,
+          "y": 223,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "kitakyushu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 46,
+          "name": "fukuoka-kitakyushu-02",
+          "type": "",
+          "x": 998,
+          "y": 284,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "kitakyushu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 47,
+          "name": "fukuoka-kitakyushu-03",
+          "type": "",
+          "x": 1088,
+          "y": 127,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "kitakyushu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 48,
+          "name": "fukuoka-kitakyushu-04",
+          "type": "",
+          "x": 1096,
+          "y": 191,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "kitakyushu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 49,
+          "name": "fukuoka-kitakyushu-05",
+          "type": "",
+          "x": 1048,
+          "y": 207,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "kitakyushu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 50,
+          "name": "fukuoka-kitakyushu-06",
+          "type": "",
+          "x": 1016,
+          "y": 207,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "kitakyushu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 51,
+          "name": "fukuoka-kitakyushu-07",
+          "type": "",
+          "x": 904,
+          "y": 207,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "kitakyushu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 52,
+          "name": "fukuoka-kitakyushu-09",
+          "type": "",
+          "x": 872,
+          "y": 287,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "kitakyushu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 53,
+          "name": "fukuoka-kitakyushu-11",
+          "type": "",
+          "x": 1032,
+          "y": 399,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "kitakyushu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 54,
+          "name": "fukuoka-kitakyushu-12",
+          "type": "",
+          "x": 904,
+          "y": 223,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "kitakyushu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 55,
+          "name": "fukuoka-kitakyushu-14",
+          "type": "",
+          "x": 1112,
+          "y": 687,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "kitakyushu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 56,
+          "name": "fukuoka-chikuho-01",
+          "type": "",
+          "x": 744,
+          "y": 587,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikuho"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 57,
+          "name": "fukuoka-chikuho-02",
+          "type": "",
+          "x": 768,
+          "y": 495,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikuho"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 58,
+          "name": "fukuoka-chikuho-04",
+          "type": "",
+          "x": 792,
+          "y": 447,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikuho"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 59,
+          "name": "fukuoka-chikuho-05",
+          "type": "",
+          "x": 872,
+          "y": 559,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikuho"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 60,
+          "name": "fukuoka-chikuho-06",
+          "type": "",
+          "x": 952,
+          "y": 559,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikuho"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 61,
+          "name": "fukuoka-chikuho-07",
+          "type": "",
+          "x": 888,
+          "y": 575,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikuho"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 62,
+          "name": "fukuoka-chikuho-08",
+          "type": "",
+          "x": 808,
+          "y": 399,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikuho"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 63,
+          "name": "fukuoka-chikuho-09",
+          "type": "",
+          "x": 840,
+          "y": 415,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikuho"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 64,
+          "name": "fukuoka-chikuho-10",
+          "type": "",
+          "x": 1008,
+          "y": 751,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikuho"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 65,
+          "name": "fukuoka-chikuho-11",
+          "type": "",
+          "x": 984,
+          "y": 783,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikuho"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 66,
+          "name": "fukuoka-chikuho-12",
+          "type": "",
+          "x": 472,
+          "y": 671,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikuho"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 67,
+          "name": "fukuoka-chikuho-14",
+          "type": "",
+          "x": 1000,
+          "y": 591,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikuho"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 68,
+          "name": "fukuoka-chikugo-02",
+          "type": "",
+          "x": 440,
+          "y": 1199,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikugo"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 69,
+          "name": "fukuoka-chikugo-13",
+          "type": "",
+          "x": 488,
+          "y": 1359,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikugo"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 70,
+          "name": "fukuoka-chikugo-15",
+          "type": "",
+          "x": 616,
+          "y": 1023,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikugo"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 71,
+          "name": "fukuoka-fukuoka-05",
+          "type": "",
+          "x": 488,
+          "y": 639,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukuoka"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 72,
+          "name": "fukuoka-fukuoka-11",
+          "type": "",
+          "x": 520,
+          "y": 591,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukuoka"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 73,
+          "name": "fukuoka-kitakyushu-08",
+          "type": "",
+          "x": 1032,
+          "y": 223,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "kitakyushu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 74,
+          "name": "fukuoka-kitakyushu-10",
+          "type": "",
+          "x": 1064,
+          "y": 255,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "kitakyushu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 75,
+          "name": "fukuoka-kitakyushu-13",
+          "type": "",
+          "x": 1096,
+          "y": 223,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "kitakyushu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 76,
+          "name": "fukuoka-kitakyushu-15",
+          "type": "",
+          "x": 1032,
+          "y": 255,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "kitakyushu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 77,
+          "name": "fukuoka-chikuho-03",
+          "type": "",
+          "x": 824,
+          "y": 559,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikuho"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 78,
+          "name": "fukuoka-chikuho-13",
+          "type": "",
+          "x": 856,
+          "y": 591,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikuho"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 79,
+          "name": "fukuoka-chikuho-15",
+          "type": "",
+          "x": 824,
+          "y": 575,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikuho"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 80,
+          "name": "fukuoka-chikugo-01",
+          "type": "",
+          "x": 504,
+          "y": 1183,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikugo"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 81,
+          "name": "fukuoka-chikugo-03",
+          "type": "",
+          "x": 488,
+          "y": 1215,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikugo"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 82,
+          "name": "fukuoka-chikugo-04",
+          "type": "",
+          "x": 472,
+          "y": 1183,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikugo"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 83,
+          "name": "fukuoka-chikugo-05",
+          "type": "",
+          "x": 504,
+          "y": 1135,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikugo"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 84,
+          "name": "fukuoka-chikugo-06",
+          "type": "",
+          "x": 472,
+          "y": 1261,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikugo"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 85,
+          "name": "fukuoka-chikugo-07",
+          "type": "",
+          "x": 488,
+          "y": 1231,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikugo"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 86,
+          "name": "fukuoka-chikugo-08",
+          "type": "",
+          "x": 536,
+          "y": 1213,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikugo"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 87,
+          "name": "fukuoka-chikugo-09",
+          "type": "",
+          "x": 424,
+          "y": 1119,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikugo"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 88,
+          "name": "fukuoka-chikugo-10",
+          "type": "",
+          "x": 416,
+          "y": 1151,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikugo"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 89,
+          "name": "fukuoka-chikugo-11",
+          "type": "",
+          "x": 552,
+          "y": 1183,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikugo"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 90,
+          "name": "fukuoka-chikugo-12",
+          "type": "",
+          "x": 412,
+          "y": 1183,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikugo"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 91,
+          "name": "fukuoka-chikugo-14",
+          "type": "",
+          "x": 520,
+          "y": 1215,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chikugo"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        }
+      ]
     }
   ],
-  "nextlayerid": 4,
-  "nextobjectid": 32,
+  "nextlayerid": 5,
+  "nextobjectid": 92,
   "tilesets": [
     {
       "firstgid": 1,

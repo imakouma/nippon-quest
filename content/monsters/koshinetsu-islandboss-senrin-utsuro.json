@@ -4,8 +4,9 @@
   "name": "センリンウツロ",
   "area": "koshinetsu",
   "motifId": "mountain-survey",
-  "element": "kaze",
-  "weakness": "hikari",
+  "element": "mizu",
+  "subjectAffinity": "sansu",
+  "weakness": "mori",
   "baseStats": {
     "hp": 588,
     "mp": 81.6,
@@ -74,7 +75,7 @@
     },
     {
       "hpBelow": 0.25,
-      "element": "yami",
+      "element": "esper",
       "skills": [
         "sk-yami-no-uta",
         "sk-shiraberu",

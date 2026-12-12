@@ -4,8 +4,9 @@
   "name": "イブキッコ",
   "area": "shiga",
   "motifId": "ibukiyama",
-  "element": "mori",
-  "weakness": "hino",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 31.2,
     "mp": 6.6,

@@ -4,8 +4,9 @@
   "name": "マッチャアラシ",
   "area": "nara",
   "motifId": "takayama-chasen",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 36.6,
     "mp": 10.2,

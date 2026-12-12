@@ -4,8 +4,9 @@
   "name": "マモリトウダイ",
   "area": "wakayama",
   "motifId": "shionomisaki",
-  "element": "hikari",
-  "weakness": "yami",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 39,
     "mp": 11.4,

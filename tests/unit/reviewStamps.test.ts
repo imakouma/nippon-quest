@@ -3,6 +3,7 @@ import { createNewGame } from '../../src/core/state/newGame';
 import { gameStateSchema } from '../../src/core/state/schema';
 import {
   availableReviewCards,
+  nextPendingReviewStamp,
   exchangeReviewCard,
   reviewCardExchangeRewards,
   pressReviewStamp,
@@ -10,6 +11,29 @@ import {
 } from '../../src/core/progression/reviewStamps';
 
 describe('review stamps', () => {
+  it('keeps the pending order and stops reading old stamps once no candidate remains', () => {
+    const { learning } = createNewGame({ name: 'test', grade: 3 }, 100);
+    learning.pendingReviewStamps = ['q1', 'q1', 'q2', 'q3'];
+    expect(nextPendingReviewStamp(learning)).toBe('q1');
+    let tailReads = 0;
+    const stamp = { questionId: 'q1', at: 100, x: 0, y: 0, seed: 0 };
+    learning.reviewStamps = [
+      stamp,
+      {
+        ...stamp,
+        get questionId() {
+          tailReads++;
+          return 'old';
+        },
+      },
+    ];
+    expect(nextPendingReviewStamp(learning)).toBe('q2');
+    expect(tailReads).toBe(1);
+    learning.pendingReviewStamps = ['q1'];
+    expect(nextPendingReviewStamp(learning)).toBeUndefined();
+    expect(tailReads).toBe(1);
+  });
+
   it('persists the stamp and milestone reward once and starts a second card', () => {
     let game = createNewGame({ name: 'test', grade: 3 }, 100);
     expect(gameStateSchema.parse(game).learning.reviewStamps).toBeUndefined();

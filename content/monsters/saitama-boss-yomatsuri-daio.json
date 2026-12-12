@@ -4,8 +4,9 @@
   "name": "ヨマツリダイオウ",
   "area": "saitama",
   "motifId": "chichibu-yomatsuri",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 178.2,
     "mp": 24,

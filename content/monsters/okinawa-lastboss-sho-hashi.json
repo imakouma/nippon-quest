@@ -4,8 +4,9 @@
   "name": "尚巴志[しょうはし]",
   "area": "okinawa",
   "motifId": "shurijo",
-  "element": "hikari",
-  "weakness": "yami",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 332.4,
     "mp": 42.6,

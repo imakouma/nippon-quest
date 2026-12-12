@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useMemo, useRef, useState } from 'preact/hooks';
 import { isCompletedRoadmapProgress } from '../../core/learning/subjectUnlocks';
 import type { RoadmapNode } from '../../shared/menuModel';
 import { RubyLabel } from '../RubyLabel';
@@ -11,13 +11,19 @@ import sansuCover from './roadmap-sansu-cover.webp';
 import seikatsuCover from './roadmap-seikatsu-cover.webp';
 import shakaiCover from './roadmap-shakai-cover.webp';
 
+const gradeCovers = import.meta.glob<string>('./roadmap-covers/*.webp', {
+  eager: true,
+  import: 'default',
+  query: '?url',
+});
+
 const SUBJECTS = [
-  ['kokugo', '#e76b64', 1, kokugoGradeOneCover],
-  ['sansu', '#72ace7', 1, sansuCover],
-  ['seikatsu', '#417d5a', 1, seikatsuCover],
-  ['rika', '#8acb72', 3, rikaCover],
-  ['shakai', '#f3d365', 3, shakaiCover],
-  ['eigo', '#ec97b6', 3, eigoCover],
+  ['kokugo', '#e76b64', 1, 6, kokugoGradeOneCover],
+  ['sansu', '#72ace7', 1, 6, sansuCover],
+  ['seikatsu', '#417d5a', 1, 2, seikatsuCover],
+  ['rika', '#8acb72', 3, 6, rikaCover],
+  ['shakai', '#f3d365', 3, 6, shakaiCover],
+  ['eigo', '#ec97b6', 3, 6, eigoCover],
 ] as const;
 
 type Props = {
@@ -37,27 +43,41 @@ export function RoadmapEntryTitle() {
 
 export function RoadmapEntry({ nodes, available, onOpen }: Props) {
   const [selected, setSelected] = useState<Record<string, number>>({});
+  const pendingCoverFocus = useRef<{ subject: string; grade: number } | null>(null);
+  const progressBySubject = useMemo(() => {
+    const subjects = new Map<string, Map<number, { total: number; done: number; unlocked: boolean }>>();
+    for (const node of nodes) {
+      if (node.courseKind === 'supplementary') continue;
+      const { subject, grade } = node;
+      let grades = subjects.get(subject);
+      if (!grades) {
+        grades = new Map();
+        subjects.set(subject, grades);
+      }
+      const progress = grades.get(grade) ?? { total: 0, done: 0, unlocked: false };
+      progress.total++;
+      if (isCompletedRoadmapProgress(node)) progress.done++;
+      if (node.state !== 'locked') progress.unlocked = true;
+      grades.set(grade, progress);
+    }
+    return subjects;
+  }, [nodes]);
 
   return (
     <section class="nq-learning-entry" aria-label={displayText(t('field.learningEntryTitle'))}>
       <div class="nq-learning-books">
-        {SUBJECTS.map(([subject, color, illustratedGrade, cover]) => {
-          const items = nodes.filter(
-            (node) => node.subject === subject && node.courseKind !== 'supplementary',
-          );
-          const grades = [...new Set(items.map((node) => node.grade))].sort((a, b) => a - b);
+        {SUBJECTS.map(([subject, color, firstGrade, lastGrade, firstCover]) => {
+          const progress = progressBySubject.get(subject);
+          const grades = Array.from({ length: lastGrade - firstGrade + 1 }, (_, index) => firstGrade + index);
           const open = available.has(subject);
-          const unlocked = grades.filter(
-            (grade) => open && items.some((node) => node.grade === grade && node.state !== 'locked'),
-          );
-          const books = unlocked.length ? unlocked : grades.slice(0, 1);
+          const unlocked = open ? grades.filter((grade) => progress?.get(grade)?.unlocked) : [];
+          const defaultGrade = unlocked.at(-1) ?? firstGrade;
           const selection = selected[subject];
-          const grade =
-            selection !== undefined && books.includes(selection) ? selection : (books.at(-1) ?? 1);
-          const units = items.filter((node) => node.grade === grade);
-          const done = units.filter(isCompletedRoadmapProgress).length;
-          const total = units.length;
-          const enabled = open && total > 0;
+          const grade = selection ?? defaultGrade;
+          const cover =
+            grade === firstGrade ? firstCover : gradeCovers[`./roadmap-covers/${subject}-${grade}.webp`];
+          const { done = 0, total = 0 } = progress?.get(grade) ?? {};
+          const enabled = open && total > 0 && (grade === defaultGrade || unlocked.includes(grade));
           const title = t(`field.roadmapSubjectLong.${subject}`);
           const spine = stripRuby(title);
           const year = (n: number) => t('field.learningBookGrade', { n });
@@ -68,7 +88,7 @@ export function RoadmapEntry({ nodes, available, onOpen }: Props) {
               style={{ '--cover': color }}
             >
               <div class="nq-learning-spines">
-                {books
+                {grades
                   .filter((n) => n !== grade)
                   .map((n) => (
                     <button
@@ -76,7 +96,12 @@ export function RoadmapEntry({ nodes, available, onOpen }: Props) {
                       key={n}
                       class="nq-learning-stacked-spine"
                       aria-label={`${displayText(title)} ${displayText(year(n))}`}
-                      onClick={() => setSelected((previous) => ({ ...previous, [subject]: n }))}
+                      onClick={(event) => {
+                        if (event.detail === 0 && document.activeElement === event.currentTarget) {
+                          pendingCoverFocus.current = { subject, grade: n };
+                        }
+                        setSelected((previous) => ({ ...previous, [subject]: n }));
+                      }}
                     >
                       <span aria-hidden="true">{spine}</span>
                       <span aria-hidden="true">{displayText(year(n))}</span>
@@ -85,16 +110,25 @@ export function RoadmapEntry({ nodes, available, onOpen }: Props) {
               </div>
               <button
                 key={grade}
+                ref={(button) => {
+                  const pending = pendingCoverFocus.current;
+                  if (button && pending?.subject === subject && pending.grade === grade) {
+                    pendingCoverFocus.current = null;
+                    button.focus({ preventScroll: true });
+                  }
+                }}
                 type="button"
                 class={`nq-learning-book nq-learning-book-${subject}${selection === grade ? ' nq-learning-book-lift' : ''}`}
-                disabled={!enabled}
-                onClick={() => onOpen(subject, grade)}
+                aria-disabled={!enabled}
+                onClick={() => {
+                  if (enabled) onOpen(subject, grade);
+                }}
               >
                 <span class="nq-learning-spine" aria-hidden="true">
                   <span>{spine}</span>
                   <span>{displayText(year(grade))}</span>
                 </span>
-                {grade === illustratedGrade ? (
+                {cover ? (
                   <img
                     class="nq-learning-cover-art"
                     src={cover}

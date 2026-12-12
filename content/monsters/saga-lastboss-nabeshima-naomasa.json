@@ -4,8 +4,9 @@
   "name": "鍋島直正[なべしまなおまさ]",
   "area": "saga",
   "motifId": "okawachiyama",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 332.4,
     "mp": 44.4,
@@ -72,7 +73,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "hikari",
+      "element": "denki",
       "skills": [
         "sk-konjiki-no-kiba",
         "sk-hikari-no-ya",

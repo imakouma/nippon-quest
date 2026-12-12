@@ -4,8 +4,9 @@
   "name": "ロクフユノオウ",
   "area": "tohoku",
   "motifId": "rokufuyu",
-  "element": "mizu",
-  "weakness": "hino",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 302.4,
     "mp": 43.2,

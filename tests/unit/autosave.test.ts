@@ -62,4 +62,52 @@ describe('AutosaveCoordinator', () => {
     await expect(autosave.request(3, state(10))).rejects.toThrow('disk');
     await expect(autosave.request(3, state(20))).resolves.toBeUndefined();
   });
+
+  it('後続の保存が成功していれば古い失敗を再試行しない', async () => {
+    const persist = vi.fn().mockRejectedValueOnce(new Error('disk')).mockResolvedValue(undefined);
+    const autosave = new AutosaveCoordinator(persist);
+    await expect(autosave.request(1, state(10))).rejects.toThrow('disk');
+    await autosave.request(1, state(20));
+    await autosave.retryFailed(1);
+    expect(persist.mock.calls.map(([slot, saved]) => [slot, saved.player.gold])).toEqual([
+      [1, 10],
+      [1, 20],
+    ]);
+  });
+
+  it('新しい保存を待っている間は失敗した状態を再投入しない', async () => {
+    let fail = () => {};
+    const gate = new Promise<void>((_resolve, reject) => {
+      fail = () => reject(new Error('disk'));
+    });
+    const persist = vi.fn().mockReturnValueOnce(gate).mockResolvedValue(undefined);
+    const autosave = new AutosaveCoordinator(persist);
+    const first = expect(autosave.request(1, state(10))).rejects.toThrow('disk');
+    await vi.waitFor(() => expect(persist).toHaveBeenCalledTimes(1));
+    const later = autosave.request(1, state(20));
+    fail();
+    await first;
+    await autosave.retryFailed(1);
+    await later;
+    expect(persist.mock.calls.map(([, saved]) => saved.player.gold)).toEqual([10, 20]);
+  });
+
+  it('後続も失敗した場合は同じスロットの最新状態だけを再試行する', async () => {
+    const persist = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('disk'))
+      .mockRejectedValueOnce(new Error('disk'))
+      .mockResolvedValue(undefined);
+    const autosave = new AutosaveCoordinator(persist);
+    await expect(autosave.request(1, state(10))).rejects.toThrow('disk');
+    await expect(autosave.request(1, state(20))).rejects.toThrow('disk');
+    await autosave.request(2, state(99));
+    await autosave.retryFailed(1);
+    expect(persist.mock.calls.map(([slot, saved]) => [slot, saved.player.gold])).toEqual([
+      [1, 10],
+      [1, 20],
+      [2, 99],
+      [1, 20],
+    ]);
+  });
 });

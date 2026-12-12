@@ -4,8 +4,9 @@
   "name": "平賀源内[ひらがげんない]",
   "area": "kagawa",
   "motifId": "yashima",
-  "element": "hikari",
-  "weakness": "yami",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 303.6,
     "mp": 39.6,

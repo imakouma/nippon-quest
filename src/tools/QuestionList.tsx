@@ -146,7 +146,12 @@ export function QuestionList({
   const [scopeCategory, setScopeCategory] = useState<KanjiCategory | undefined>();
   const folderTools = useFolderState();
   const activeFolderTools = { ...folderTools, busy: folderTools.busy || !allQuestionsReady };
-  const search = useMemo(() => new Map(entries.map((e) => [e.key, haystack(e)])), [entries]);
+  const needle = text.trim().toLowerCase();
+  const searching = needle.length > 0;
+  const search = useMemo(
+    () => (searching ? new Map(entries.map((e) => [e.key, haystack(e)])) : undefined),
+    [entries, searching],
+  );
 
   const unitFiles = new Set(filesForUnit(catalog, scopeUnit, scopeCategory));
   const learningScope = scopeUnit?.startsWith('math-review:') ?? false;
@@ -175,23 +180,48 @@ export function QuestionList({
                   (!e.q || !Object.hasOwn(folderTools.state?.layout.assignments ?? {}, e.q.id)))) &&
       (!scopeCategory || kanjiCategory(e.q) === scopeCategory),
   );
-  const valueOf = (e: QuestionEntry, k: Facet) => (e.q ? String(e.q[k]) : '');
-  const needle = text.trim().toLowerCase();
-  const filtering = !!needle || samples || onlyBad || FACETS.some((key) => !!f[key]);
-  /** skip の しぼりこみ だけ 外して あてはまるか（えらぶ ところの 件数に つかう） */
-  const match = (e: QuestionEntry, skip?: Facet) =>
-    (!onlyBad || !!e.problem) &&
-    FACETS.every((k) => k === skip || !f[k] || valueOf(e, k) === f[k]) &&
-    (!needle || (search.get(e.key) ?? '').includes(needle));
+  const activeFacets = FACETS.filter((key) => f[key]);
+  const filtering = searching || samples || onlyBad || activeFacets.length > 0;
   const awaitingFolder = !!catalog && scopeUnit === undefined && !filtering;
   const awaitingAll =
     !allQuestionsReady && (!catalog || filtering || (scopeUnit !== undefined && unitFiles.size === 0));
-  const filtered = awaitingFolder || awaitingAll ? [] : pool.filter((e) => match(e));
+  const filtered: QuestionEntry[] = [];
+  const counts: Record<Facet, Map<string, number>> = {
+    subject: new Map(),
+    grade: new Map(),
+    type: new Map(),
+    unit: new Map(),
+  };
+  let bad = 0;
+  for (const entry of pool) {
+    if (entry.problem) bad += 1;
+    if ((onlyBad && !entry.problem) || (search && !search.get(entry.key)?.includes(needle))) continue;
+    const { q } = entry;
+    let mismatch: Facet | undefined;
+    let matchesOtherFacets = true;
+    for (const key of activeFacets) {
+      if (q && String(q[key]) === f[key]) continue;
+      if (mismatch) {
+        matchesOtherFacets = false;
+        break;
+      }
+      mismatch = key;
+    }
+    if (!matchesOtherFacets) continue;
+    if (!mismatch && !awaitingFolder && !awaitingAll) filtered.push(entry);
+    if (!q) continue;
+    // Each option count ignores the current selection in its own dropdown.
+    for (const key of FACETS) {
+      if (mismatch && mismatch !== key) continue;
+      const value = String(q[key]);
+      const count = counts[key];
+      count.set(value, (count.get(value) ?? 0) + 1);
+    }
+  }
   const shown = learningScope ? filtered : orderUnitQuestions(filtered);
   if (learningScope) shown.sort((a, b) => mathReviewRank(a.q) - mathReviewRank(b.q));
   const visible = shown.slice(0, 200);
   const initialPage = awaitingAll && scopeUnit === null && !filtering ? firstPage : undefined;
-  const bad = pool.filter((e) => e.problem).length;
 
   const facet = (
     k: Facet,
@@ -199,8 +229,7 @@ export function QuestionList({
     label: (v: string) => string,
     order: (a: string, b: string) => number,
   ) => {
-    const n = new Map<string, number>();
-    for (const e of pool) if (e.q && match(e, k)) n.set(valueOf(e, k), (n.get(valueOf(e, k)) ?? 0) + 1);
+    const n = counts[k];
     // えらんで いる ものは 0 件でも 出す（外せなく ならないように）
     if (f[k] && !n.has(f[k])) n.set(f[k], 0);
     return (

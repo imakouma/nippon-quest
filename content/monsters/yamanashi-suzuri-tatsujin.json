@@ -4,8 +4,9 @@
   "name": "スズリタツジン",
   "area": "yamanashi",
   "motifId": "amahata-suzuri",
-  "element": "tsuchi",
-  "weakness": "kaze",
+  "element": "hino",
+  "subjectAffinity": "kokugo",
+  "weakness": "mizu",
   "baseStats": {
     "hp": 38.4,
     "mp": 7.2,

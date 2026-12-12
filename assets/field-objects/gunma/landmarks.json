@@ -1,0 +1,1084 @@
+{
+  "frames": {
+    "gunma-central-01": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 53
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 53
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 53
+      }
+    },
+    "gunma-central-02": {
+      "frame": {
+        "x": 112,
+        "y": 0,
+        "w": 64,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 51
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 51
+      }
+    },
+    "gunma-central-03": {
+      "frame": {
+        "x": 224,
+        "y": 0,
+        "w": 13,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 14
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 14
+      }
+    },
+    "gunma-central-04": {
+      "frame": {
+        "x": 336,
+        "y": 0,
+        "w": 26,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 14
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 14
+      }
+    },
+    "gunma-central-05": {
+      "frame": {
+        "x": 448,
+        "y": 0,
+        "w": 19,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 19,
+        "h": 14
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 19,
+        "h": 14
+      }
+    },
+    "gunma-central-06": {
+      "frame": {
+        "x": 560,
+        "y": 0,
+        "w": 64,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 35
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 35
+      }
+    },
+    "gunma-central-07": {
+      "frame": {
+        "x": 672,
+        "y": 0,
+        "w": 64,
+        "h": 45
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 45
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 45
+      }
+    },
+    "gunma-central-08": {
+      "frame": {
+        "x": 784,
+        "y": 0,
+        "w": 35,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 35,
+        "h": 25
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 35,
+        "h": 25
+      }
+    },
+    "gunma-central-10": {
+      "frame": {
+        "x": 0,
+        "y": 112,
+        "w": 64,
+        "h": 45
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 45
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 45
+      }
+    },
+    "gunma-central-11": {
+      "frame": {
+        "x": 112,
+        "y": 112,
+        "w": 48,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 34
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 34
+      }
+    },
+    "gunma-central-12": {
+      "frame": {
+        "x": 224,
+        "y": 112,
+        "w": 48,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 34
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 34
+      }
+    },
+    "gunma-west-01": {
+      "frame": {
+        "x": 336,
+        "y": 112,
+        "w": 48,
+        "h": 31
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 31
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 31
+      }
+    },
+    "gunma-west-02": {
+      "frame": {
+        "x": 448,
+        "y": 112,
+        "w": 48,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 46
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 46
+      }
+    },
+    "gunma-west-03": {
+      "frame": {
+        "x": 560,
+        "y": 112,
+        "w": 64,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 34
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 34
+      }
+    },
+    "gunma-west-04": {
+      "frame": {
+        "x": 672,
+        "y": 112,
+        "w": 48,
+        "h": 31
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 31
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 31
+      }
+    },
+    "gunma-west-06": {
+      "frame": {
+        "x": 784,
+        "y": 112,
+        "w": 64,
+        "h": 45
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 45
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 45
+      }
+    },
+    "gunma-west-08": {
+      "frame": {
+        "x": 0,
+        "y": 224,
+        "w": 32,
+        "h": 45
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 45
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 45
+      }
+    },
+    "gunma-west-09": {
+      "frame": {
+        "x": 112,
+        "y": 224,
+        "w": 35,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 35,
+        "h": 24
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 35,
+        "h": 24
+      }
+    },
+    "gunma-west-10": {
+      "frame": {
+        "x": 224,
+        "y": 224,
+        "w": 48,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 44
+      }
+    },
+    "gunma-agatsuma-01": {
+      "frame": {
+        "x": 336,
+        "y": 224,
+        "w": 48,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 24
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 24
+      }
+    },
+    "gunma-agatsuma-02": {
+      "frame": {
+        "x": 448,
+        "y": 224,
+        "w": 48,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 41
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 41
+      }
+    },
+    "gunma-agatsuma-03": {
+      "frame": {
+        "x": 560,
+        "y": 224,
+        "w": 48,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 32
+      }
+    },
+    "gunma-agatsuma-04": {
+      "frame": {
+        "x": 672,
+        "y": 224,
+        "w": 48,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 30
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 30
+      }
+    },
+    "gunma-agatsuma-05": {
+      "frame": {
+        "x": 784,
+        "y": 224,
+        "w": 48,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 32
+      }
+    },
+    "gunma-agatsuma-06": {
+      "frame": {
+        "x": 0,
+        "y": 336,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      }
+    },
+    "gunma-agatsuma-07": {
+      "frame": {
+        "x": 112,
+        "y": 336,
+        "w": 36,
+        "h": 29
+      },
+      "sourceSize": {
+        "w": 36,
+        "h": 29
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 29
+      }
+    },
+    "gunma-agatsuma-08": {
+      "frame": {
+        "x": 224,
+        "y": 336,
+        "w": 48,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 37
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 37
+      }
+    },
+    "gunma-agatsuma-11": {
+      "frame": {
+        "x": 336,
+        "y": 336,
+        "w": 48,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 33
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 33
+      }
+    },
+    "gunma-agatsuma-12": {
+      "frame": {
+        "x": 448,
+        "y": 336,
+        "w": 48,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 33
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 33
+      }
+    },
+    "gunma-tone-numata-02": {
+      "frame": {
+        "x": 560,
+        "y": 336,
+        "w": 48,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 25
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 25
+      }
+    },
+    "gunma-tone-numata-03": {
+      "frame": {
+        "x": 672,
+        "y": 336,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      }
+    },
+    "gunma-tone-numata-06": {
+      "frame": {
+        "x": 784,
+        "y": 336,
+        "w": 48,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 39
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 39
+      }
+    },
+    "gunma-tone-numata-07": {
+      "frame": {
+        "x": 0,
+        "y": 448,
+        "w": 48,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 32
+      }
+    },
+    "gunma-tone-numata-08": {
+      "frame": {
+        "x": 112,
+        "y": 448,
+        "w": 26,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 15
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 15
+      }
+    },
+    "gunma-tone-numata-09": {
+      "frame": {
+        "x": 224,
+        "y": 448,
+        "w": 48,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 56
+      }
+    },
+    "gunma-east-02": {
+      "frame": {
+        "x": 336,
+        "y": 448,
+        "w": 48,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 33
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 33
+      }
+    },
+    "gunma-east-03": {
+      "frame": {
+        "x": 448,
+        "y": 448,
+        "w": 48,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 39
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 39
+      }
+    },
+    "gunma-east-06": {
+      "frame": {
+        "x": 560,
+        "y": 448,
+        "w": 48,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 49
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 49
+      }
+    },
+    "gunma-east-07": {
+      "frame": {
+        "x": 672,
+        "y": 448,
+        "w": 48,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 47
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 47
+      }
+    },
+    "gunma-east-08": {
+      "frame": {
+        "x": 784,
+        "y": 448,
+        "w": 64,
+        "h": 45
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 45
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 45
+      }
+    },
+    "gunma-east-09": {
+      "frame": {
+        "x": 0,
+        "y": 560,
+        "w": 48,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 44
+      }
+    },
+    "gunma-east-10": {
+      "frame": {
+        "x": 112,
+        "y": 560,
+        "w": 48,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 33
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 33
+      }
+    },
+    "gunma-east-12": {
+      "frame": {
+        "x": 224,
+        "y": 560,
+        "w": 48,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 25
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 25
+      }
+    },
+    "gunma-central-09": {
+      "frame": {
+        "x": 336,
+        "y": 560,
+        "w": 13,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 12
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 12
+      }
+    },
+    "gunma-west-05": {
+      "frame": {
+        "x": 448,
+        "y": 560,
+        "w": 48,
+        "h": 29
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 29
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 29
+      }
+    },
+    "gunma-west-07": {
+      "frame": {
+        "x": 560,
+        "y": 560,
+        "w": 48,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 42
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 42
+      }
+    },
+    "gunma-west-11": {
+      "frame": {
+        "x": 672,
+        "y": 560,
+        "w": 13,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 16
+      }
+    },
+    "gunma-west-12": {
+      "frame": {
+        "x": 784,
+        "y": 560,
+        "w": 13,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 14
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 14
+      }
+    },
+    "gunma-agatsuma-09": {
+      "frame": {
+        "x": 0,
+        "y": 672,
+        "w": 35,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 35,
+        "h": 24
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 35,
+        "h": 24
+      }
+    },
+    "gunma-agatsuma-10": {
+      "frame": {
+        "x": 112,
+        "y": 672,
+        "w": 48,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 26
+      }
+    },
+    "gunma-tone-numata-01": {
+      "frame": {
+        "x": 224,
+        "y": 672,
+        "w": 64,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 54
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 54
+      }
+    },
+    "gunma-tone-numata-04": {
+      "frame": {
+        "x": 336,
+        "y": 672,
+        "w": 48,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 26
+      }
+    },
+    "gunma-tone-numata-05": {
+      "frame": {
+        "x": 448,
+        "y": 672,
+        "w": 48,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 28
+      }
+    },
+    "gunma-tone-numata-10": {
+      "frame": {
+        "x": 560,
+        "y": 672,
+        "w": 26,
+        "h": 23
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 23
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 23
+      }
+    },
+    "gunma-tone-numata-11": {
+      "frame": {
+        "x": 672,
+        "y": 672,
+        "w": 48,
+        "h": 29
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 29
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 29
+      }
+    },
+    "gunma-tone-numata-12": {
+      "frame": {
+        "x": 784,
+        "y": 672,
+        "w": 26,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 16
+      }
+    },
+    "gunma-east-01": {
+      "frame": {
+        "x": 0,
+        "y": 784,
+        "w": 64,
+        "h": 45
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 45
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 45
+      }
+    },
+    "gunma-east-04": {
+      "frame": {
+        "x": 112,
+        "y": 784,
+        "w": 26,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 15
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 15
+      }
+    },
+    "gunma-east-05": {
+      "frame": {
+        "x": 224,
+        "y": 784,
+        "w": 26,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 15
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 15
+      }
+    },
+    "gunma-east-11": {
+      "frame": {
+        "x": 336,
+        "y": 784,
+        "w": 13,
+        "h": 9
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 9
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 9
+      }
+    }
+  }
+}

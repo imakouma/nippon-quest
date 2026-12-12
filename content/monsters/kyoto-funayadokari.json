@@ -4,8 +4,9 @@
   "name": "フナヤドカリ",
   "area": "kyoto",
   "motifId": "ine-funaya",
-  "element": "mizu",
-  "weakness": "mori",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 29.4,
     "mp": 6.6,

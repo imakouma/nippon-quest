@@ -5,7 +5,8 @@
   "area": "gifu",
   "motifId": "minoyaki",
   "element": "tsuchi",
-  "weakness": "kaze",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 31.2,
     "mp": 5.4,

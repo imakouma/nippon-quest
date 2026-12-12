@@ -4,8 +4,9 @@
   "name": "クロシオクジラ",
   "area": "kochi",
   "motifId": "murotomisaki",
-  "element": "mizu",
-  "weakness": "mori",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 231,
     "mp": 31.8,

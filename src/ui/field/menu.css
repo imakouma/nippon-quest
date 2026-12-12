@@ -1463,18 +1463,18 @@
   gap: 3px;
 }
 .nq-dex-bag-1x1 .nq-dex-bag-cells {
-  grid-template-columns: 18px;
+  grid-template-columns: var(--dex-bag-cell-size, 18px);
 }
 .nq-dex-bag-2x1 .nq-dex-bag-cells,
 .nq-dex-bag-2x2 .nq-dex-bag-cells {
-  grid-template-columns: repeat(2, 18px);
+  grid-template-columns: repeat(2, var(--dex-bag-cell-size, 18px));
 }
 .nq-dex-bag-3x1 .nq-dex-bag-cells {
-  grid-template-columns: repeat(3, 18px);
+  grid-template-columns: repeat(3, var(--dex-bag-cell-size, 18px));
 }
 .nq-dex-bag-cells i {
-  width: 18px;
-  height: 18px;
+  width: var(--dex-bag-cell-size, 18px);
+  height: var(--dex-bag-cell-size, 18px);
   border: 2px solid #000;
   background: var(--nq-yellow);
 }
@@ -2142,6 +2142,20 @@
 }
 .nq-dex-travel-facts dd {
   white-space: nowrap;
+}
+
+.nq-dex-travel-facts > .nq-dex-travel-size {
+  grid-column: 1 / -1;
+  min-height: clamp(38px, 12cqw, 52px);
+  padding-block: 4px;
+  --dex-bag-cell-size: clamp(24px, 8cqw, 34px);
+}
+.nq-dex-travel-size dd {
+  display: flex;
+  align-items: center;
+}
+.nq-dex-travel-size .nq-dex-bag-size {
+  margin-top: 0;
 }
 
 #ui-layer .nq-dex-travel-record ruby rt {

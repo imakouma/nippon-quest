@@ -4,8 +4,9 @@
   "name": "イツツノカタリベ",
   "area": "chugoku",
   "motifId": "five-testimonies",
-  "element": "kaze",
-  "weakness": "hikari",
+  "element": "hino",
+  "subjectAffinity": "kokugo",
+  "weakness": "mizu",
   "baseStats": {
     "hp": 768,
     "mp": 104.4,
@@ -64,7 +65,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.66,
-      "element": "yami",
+      "element": "esper",
       "skills": [
         "sk-yami-no-uta",
         "sk-kanji-barrier",
@@ -74,7 +75,7 @@
     },
     {
       "hpBelow": 0.25,
-      "element": "kaze",
+      "element": "esper",
       "skills": [
         "sk-kaikyo-no-kaze",
         "sk-shiraberu",

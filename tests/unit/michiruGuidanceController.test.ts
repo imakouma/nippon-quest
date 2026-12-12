@@ -1,5 +1,6 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
+import * as michiruRoute from '../../src/scenes/overworld/michiruRoute';
 import {
   MichiruGuidanceController,
   targetInView,
@@ -143,4 +144,38 @@ it('矢印は段差を回り、道が閉じると次に歩けるマスを更新�
   expect(controller.arrowTarget([0, 1], [4, 1])).toEqual([0, 2]);
   blocked.add('0,2');
   expect(controller.arrowTarget([0, 1], [4, 1])).toBeNull();
+});
+
+it('斜めの矢印は角を安全に通れるときに表示し、道が閉じたら向きを更新する', () => {
+  const blocked = new Set<string>();
+  const controller = new MichiruGuidanceController(
+    5,
+    5,
+    (x, y) => !blocked.has(`${x},${y}`),
+    () => 0,
+  );
+  expect(controller.arrowTarget([0, 0], [4, 4])).toEqual([1, 1]);
+  blocked.add('1,0');
+  expect(controller.arrowTarget([0, 0], [4, 4])).toEqual([0, 1]);
+});
+
+it('案内経路の終点に着くと経路を探し直さずに目標を示す', () => {
+  const findRoute = vi.spyOn(michiruRoute, 'findMichiruRoute');
+  try {
+    const controller = new MichiruGuidanceController(
+      5,
+      3,
+      () => true,
+      () => 0,
+    );
+    expect(controller.arrowTarget([0, 1], [4, 1])).toEqual([1, 1]);
+    expect(findRoute).toHaveBeenCalledTimes(1);
+    expect(controller.arrowTarget([3, 1], [4, 1])).toEqual([4, 1]);
+    expect(controller.arrowTarget([3, 1], [4, 1])).toEqual([4, 1]);
+    expect(findRoute).toHaveBeenCalledTimes(1);
+    expect(controller.arrowTarget([3, 1], [0, 1])).toEqual([2, 1]);
+    expect(findRoute).toHaveBeenCalledTimes(2);
+  } finally {
+    findRoute.mockRestore();
+  }
 });

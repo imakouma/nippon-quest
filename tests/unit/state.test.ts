@@ -1,3 +1,4 @@
+import { availableReviewCards } from '../../src/core/progression/reviewStamps';
 import { initialRoadmapSkills } from '../../src/core/progression/subjectRoadmap';
 import { describe, expect, it } from 'vitest';
 import { createNewGame } from '../../src/core/state/newGame';
@@ -24,6 +25,22 @@ type LegacyV9State = {
 };
 
 describe('GameState', () => {
+  it('セーブ復帰時に同じ問題のスタンプをカードへ二重に数えない', () => {
+    const game = fresh();
+    const stamps = Array.from({ length: 11 }, (_, i) => ({
+      questionId: `review-${i}`,
+      at: i + 1,
+      x: 0,
+      y: 0,
+      seed: i,
+    }));
+    game.learning.reviewStamps = [...stamps, { ...stamps[0]!, at: 100 }];
+    const restored = migrate(game).state;
+    expect(restored.learning.reviewStamps).toEqual(stamps);
+    expect(availableReviewCards(restored.learning)).toBe(0);
+    expect(game.learning.reviewStamps).toHaveLength(12);
+  });
+
   it('プレイ時間を加算し、変更日時を更新する', () => {
     const state = fresh();
     state.learning.playSecondsByDate['2026-10-08'] = 120;

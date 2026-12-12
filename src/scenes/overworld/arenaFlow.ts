@@ -40,5 +40,5 @@ export async function chooseArenaRival(
       t('ui.cancel'),
     ],
   );
-  return rivals[choice];
+  return rivals[choice] ?? null;
 }

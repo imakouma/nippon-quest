@@ -6,6 +6,7 @@ import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
+import { BagFootprint } from './BagFootprint';
 
 function ReferencePortrait({ src }: { src: string }) {
   return (
@@ -167,6 +168,10 @@ export function DexTravelRecord({
                 <RubyLabel as="dd" text={entry.known ? value : unknown} />
               </div>
             ))}
+            <div class="nq-dex-travel-size">
+              <RubyLabel as="dt" text={t('field.dexBagSizeLabel')} />
+              <dd>{entry.known && entry.bagSize ? <BagFootprint size={entry.bagSize} /> : unknown}</dd>
+            </div>
           </dl>
           <section class="nq-dex-travel-memo">
             <RubyLabel as="h3" text={t('field.dexObservationLabel')} />

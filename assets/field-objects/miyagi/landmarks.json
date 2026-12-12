@@ -1,0 +1,1084 @@
+{
+  "frames": {
+    "miyagi-date-statue": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 55
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 55
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 55
+      }
+    },
+    "miyagi-zuihoden": {
+      "frame": {
+        "x": 80,
+        "y": 0,
+        "w": 48,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 49
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 49
+      }
+    },
+    "miyagi-sendai-museum": {
+      "frame": {
+        "x": 160,
+        "y": 0,
+        "w": 64,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 40
+      }
+    },
+    "miyagi-jozenji": {
+      "frame": {
+        "x": 240,
+        "y": 0,
+        "w": 64,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 43
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 43
+      }
+    },
+    "miyagi-mediatheque": {
+      "frame": {
+        "x": 320,
+        "y": 0,
+        "w": 64,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 51
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 51
+      }
+    },
+    "miyagi-akiu-falls": {
+      "frame": {
+        "x": 400,
+        "y": 0,
+        "w": 64,
+        "h": 57
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 57
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 57
+      }
+    },
+    "miyagi-rairaikyo": {
+      "frame": {
+        "x": 480,
+        "y": 0,
+        "w": 48,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 41
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 41
+      }
+    },
+    "miyagi-jogi-pagoda": {
+      "frame": {
+        "x": 560,
+        "y": 0,
+        "w": 64,
+        "h": 77
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 77
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 77
+      }
+    },
+    "miyagi-zuiganji": {
+      "frame": {
+        "x": 0,
+        "y": 80,
+        "w": 64,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 44
+      }
+    },
+    "miyagi-godaido": {
+      "frame": {
+        "x": 80,
+        "y": 80,
+        "w": 48,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 42
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 42
+      }
+    },
+    "miyagi-fukuura": {
+      "frame": {
+        "x": 160,
+        "y": 80,
+        "w": 64,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 34
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 34
+      }
+    },
+    "miyagi-matsushima-islets": {
+      "frame": {
+        "x": 240,
+        "y": 80,
+        "w": 64,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 36
+      }
+    },
+    "miyagi-matsushima-boat": {
+      "frame": {
+        "x": 320,
+        "y": 80,
+        "w": 64,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 40
+      }
+    },
+    "miyagi-shiogama": {
+      "frame": {
+        "x": 400,
+        "y": 80,
+        "w": 64,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 51
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 51
+      }
+    },
+    "miyagi-tagajo": {
+      "frame": {
+        "x": 480,
+        "y": 80,
+        "w": 64,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 54
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 54
+      }
+    },
+    "miyagi-mangattan": {
+      "frame": {
+        "x": 560,
+        "y": 80,
+        "w": 48,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 39
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 39
+      }
+    },
+    "miyagi-hiyoriyama": {
+      "frame": {
+        "x": 0,
+        "y": 160,
+        "w": 64,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 37
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 37
+      }
+    },
+    "miyagi-tashiro": {
+      "frame": {
+        "x": 80,
+        "y": 160,
+        "w": 32,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 35
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 35
+      }
+    },
+    "miyagi-kinkasan": {
+      "frame": {
+        "x": 160,
+        "y": 160,
+        "w": 64,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 43
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 43
+      }
+    },
+    "miyagi-koganeyama": {
+      "frame": {
+        "x": 240,
+        "y": 160,
+        "w": 64,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 50
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 50
+      }
+    },
+    "miyagi-onagawa-station": {
+      "frame": {
+        "x": 320,
+        "y": 160,
+        "w": 64,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 48
+      }
+    },
+    "miyagi-onagawa-brick": {
+      "frame": {
+        "x": 400,
+        "y": 160,
+        "w": 48,
+        "h": 29
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 29
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 29
+      }
+    },
+    "miyagi-ogatsu": {
+      "frame": {
+        "x": 480,
+        "y": 160,
+        "w": 64,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 37
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 37
+      }
+    },
+    "miyagi-osezaki": {
+      "frame": {
+        "x": 560,
+        "y": 160,
+        "w": 48,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 41
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 41
+      }
+    },
+    "miyagi-ogama": {
+      "frame": {
+        "x": 0,
+        "y": 240,
+        "w": 32,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 54
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 54
+      }
+    },
+    "miyagi-kesennuma-ship": {
+      "frame": {
+        "x": 80,
+        "y": 240,
+        "w": 64,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 47
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 47
+      }
+    },
+    "miyagi-osima-bridge": {
+      "frame": {
+        "x": 160,
+        "y": 240,
+        "w": 64,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 44
+      }
+    },
+    "miyagi-ukimido": {
+      "frame": {
+        "x": 240,
+        "y": 240,
+        "w": 64,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 37
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 37
+      }
+    },
+    "miyagi-sansan": {
+      "frame": {
+        "x": 320,
+        "y": 240,
+        "w": 64,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 39
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 39
+      }
+    },
+    "miyagi-nakabashi": {
+      "frame": {
+        "x": 400,
+        "y": 240,
+        "w": 64,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 35
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 35
+      }
+    },
+    "miyagi-naruko-gorge": {
+      "frame": {
+        "x": 480,
+        "y": 240,
+        "w": 64,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 49
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 49
+      }
+    },
+    "miyagi-ofukazawa": {
+      "frame": {
+        "x": 560,
+        "y": 240,
+        "w": 64,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 47
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 47
+      }
+    },
+    "miyagi-yubikan": {
+      "frame": {
+        "x": 0,
+        "y": 320,
+        "w": 64,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 43
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 43
+      }
+    },
+    "miyagi-kokeshi-museum": {
+      "frame": {
+        "x": 80,
+        "y": 320,
+        "w": 48,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 40
+      }
+    },
+    "miyagi-oniko": {
+      "frame": {
+        "x": 160,
+        "y": 320,
+        "w": 32,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 47
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 47
+      }
+    },
+    "miyagi-yakurai": {
+      "frame": {
+        "x": 240,
+        "y": 320,
+        "w": 64,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 44
+      }
+    },
+    "miyagi-izunuma": {
+      "frame": {
+        "x": 320,
+        "y": 320,
+        "w": 64,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 34
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 34
+      }
+    },
+    "miyagi-uchinuma": {
+      "frame": {
+        "x": 400,
+        "y": 320,
+        "w": 48,
+        "h": 29
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 29
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 29
+      }
+    },
+    "miyagi-kabukuri": {
+      "frame": {
+        "x": 480,
+        "y": 320,
+        "w": 64,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 35
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 35
+      }
+    },
+    "miyagi-naganuma": {
+      "frame": {
+        "x": 560,
+        "y": 320,
+        "w": 48,
+        "h": 57
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 57
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 57
+      }
+    },
+    "miyagi-tome-school": {
+      "frame": {
+        "x": 0,
+        "y": 400,
+        "w": 64,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 49
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 49
+      }
+    },
+    "miyagi-tome-police": {
+      "frame": {
+        "x": 80,
+        "y": 400,
+        "w": 48,
+        "h": 45
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 45
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 45
+      }
+    },
+    "miyagi-toyoma-nogaku": {
+      "frame": {
+        "x": 160,
+        "y": 400,
+        "w": 48,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 41
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 41
+      }
+    },
+    "miyagi-hosokura": {
+      "frame": {
+        "x": 240,
+        "y": 400,
+        "w": 48,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 42
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 42
+      }
+    },
+    "miyagi-kurikoma-m": {
+      "frame": {
+        "x": 320,
+        "y": 400,
+        "w": 64,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 47
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 47
+      }
+    },
+    "miyagi-shiroishi-castle": {
+      "frame": {
+        "x": 400,
+        "y": 400,
+        "w": 48,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 66
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 66
+      }
+    },
+    "miyagi-shiroishi-buki": {
+      "frame": {
+        "x": 480,
+        "y": 400,
+        "w": 48,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 43
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 43
+      }
+    },
+    "miyagi-zao-okama": {
+      "frame": {
+        "x": 560,
+        "y": 400,
+        "w": 64,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 41
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 41
+      }
+    },
+    "miyagi-zao-juhyo": {
+      "frame": {
+        "x": 0,
+        "y": 480,
+        "w": 64,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 47
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 47
+      }
+    },
+    "miyagi-toogatta": {
+      "frame": {
+        "x": 80,
+        "y": 480,
+        "w": 64,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 38
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 38
+      }
+    },
+    "miyagi-zaokokeshi": {
+      "frame": {
+        "x": 160,
+        "y": 480,
+        "w": 48,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 36
+      }
+    },
+    "miyagi-sumikawa": {
+      "frame": {
+        "x": 240,
+        "y": 480,
+        "w": 64,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 48
+      }
+    },
+    "miyagi-shichikashuku-dam": {
+      "frame": {
+        "x": 320,
+        "y": 480,
+        "w": 64,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 35
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 35
+      }
+    },
+    "miyagi-yamabiko": {
+      "frame": {
+        "x": 400,
+        "y": 480,
+        "w": 64,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 46
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 46
+      }
+    },
+    "miyagi-nametsu": {
+      "frame": {
+        "x": 480,
+        "y": 480,
+        "w": 64,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 33
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 33
+      }
+    },
+    "miyagi-hitome": {
+      "frame": {
+        "x": 560,
+        "y": 480,
+        "w": 64,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 37
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 37
+      }
+    },
+    "miyagi-funaoka": {
+      "frame": {
+        "x": 0,
+        "y": 560,
+        "w": 64,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 40
+      }
+    },
+    "miyagi-murata": {
+      "frame": {
+        "x": 80,
+        "y": 560,
+        "w": 48,
+        "h": 45
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 45
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 45
+      }
+    },
+    "miyagi-kakuda": {
+      "frame": {
+        "x": 160,
+        "y": 560,
+        "w": 32,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 62
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 62
+      }
+    },
+    "miyagi-sairi": {
+      "frame": {
+        "x": 240,
+        "y": 560,
+        "w": 64,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 46
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 46
+      }
+    }
+  }
+}

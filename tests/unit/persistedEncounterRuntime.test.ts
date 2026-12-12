@@ -46,7 +46,7 @@ async function fixture() {
     start: vi.fn(async () => true),
     startInFlow: vi.fn(async () => null),
     resumeResult: vi.fn(async () => true),
-    finish: vi.fn(async () => undefined),
+    finish: vi.fn(async () => true),
     cancel: vi.fn(),
   };
   const commits: GameState[] = [];
@@ -126,12 +126,26 @@ describe('PersistedEncounterRuntime', () => {
     expect(f.commits).toHaveLength(1);
   });
 
+  it('戦闘直後の結果処理に失敗した場合は保存結果を残す', async () => {
+    const f = await fixture();
+    const snapshot = settled(f.snapshot);
+    Object.assign(f.getGame().battle, { active: snapshot, finalizedThrough: snapshot.sequence });
+    f.lifecycle.finish = vi.fn(async () => false);
+
+    await f.runtime.finish({ encounterId: 'field:1', result: { outcome: 'victory', goldLost: 0 } });
+
+    expect(f.getGame().battle.active).toEqual(snapshot);
+    expect(f.commits).toHaveLength(0);
+    await expect(f.runtime.resume(snapshot)).resolves.toBe('resumed');
+    expect(f.getGame().battle.active).toBeNull();
+  });
+
   it('重複battle:endは同じfield完了を待ち、先にsnapshotを解放しない', async () => {
     const f = await fixture();
     const snapshot = settled(f.snapshot);
     Object.assign(f.getGame().battle, { active: snapshot, finalizedThrough: snapshot.sequence });
-    let completeField!: () => void;
-    const field = new Promise<void>((resolve) => {
+    let completeField!: (applied: boolean) => void;
+    const field = new Promise<boolean>((resolve) => {
       completeField = resolve;
     });
     f.lifecycle.finish = vi.fn(async () => field);
@@ -142,7 +156,7 @@ describe('PersistedEncounterRuntime', () => {
     expect(duplicate).toBe(first);
     expect(f.commits).toHaveLength(0);
 
-    completeField();
+    completeField(true);
     await Promise.all([first, duplicate]);
     expect(f.lifecycle.finish).toHaveBeenCalledOnce();
     expect(f.commits).toHaveLength(1);
@@ -153,10 +167,10 @@ describe('PersistedEncounterRuntime', () => {
     const f = await fixture();
     const snapshot = settled(f.snapshot);
     Object.assign(f.getGame().battle, { active: snapshot, finalizedThrough: snapshot.sequence });
-    let completeField!: () => void;
+    let completeField!: (applied: boolean) => void;
     f.lifecycle.finish = vi.fn(
       () =>
-        new Promise<void>((resolve) => {
+        new Promise<boolean>((resolve) => {
           completeField = resolve;
         }),
     );
@@ -168,7 +182,7 @@ describe('PersistedEncounterRuntime', () => {
       start: vi.fn(async () => true),
       startInFlow: vi.fn(async () => null),
       resumeResult: vi.fn(async () => true),
-      finish: vi.fn(async () => undefined),
+      finish: vi.fn(async () => true),
       cancel: vi.fn(),
     };
     const resumed = f.runtimeFor(restartedLifecycle).resume(snapshot);
@@ -176,7 +190,7 @@ describe('PersistedEncounterRuntime', () => {
 
     expect(restartedLifecycle.start).not.toHaveBeenCalled();
     expect(restartedLifecycle.resumeResult).not.toHaveBeenCalled();
-    completeField();
+    completeField(true);
     await expect(finishing).resolves.toBeUndefined();
     await expect(resumed).resolves.toBe('resumed');
     expect(f.getGame().battle.active).toBeNull();

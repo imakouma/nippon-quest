@@ -120,9 +120,17 @@ describe('michiruGuideKey', () => {
     state.progress.eventsDone.push(midBossFlag('aomori'));
     state.progress.islandsCleared.push('tohoku');
 
-    expect(
-      currentMichiruGuideKeyFromLinks([state, 'field', 'aomori', c.world, [storyLink, chapterLink]]),
-    ).toBe('rail');
+    for (const islands of [c.world.islands, [...c.world.islands].reverse()]) {
+      expect(
+        currentMichiruGuideKeyFromLinks([
+          state,
+          'field',
+          'aomori',
+          { ...c.world, islands },
+          [storyLink, chapterLink],
+        ]),
+      ).toBe('rail');
+    }
   });
 
   it('章間リンクが閉じている間は、開いている通常の県間リンクを案内する', async () => {
@@ -131,9 +139,19 @@ describe('michiruGuideKey', () => {
     state.progress.counters['story.prologue'] = 1;
     state.progress.eventsDone.push(midBossFlag('aomori'));
 
-    expect(
-      currentMichiruGuideKeyFromLinks([state, 'field', 'aomori', c.world, [chapterLink, storyLink]]),
-    ).toBe('gate');
+    let searches = 0;
+    const links = {
+      *[Symbol.iterator]() {
+        searches++;
+        yield chapterLink;
+        yield storyLink;
+      },
+    };
+    expect(currentMichiruGuideKeyFromLinks([state, 'town', 'aomori', c.world, links])).toBe('town');
+    expect(currentMichiruGuideKeyFromLinks([state, 'secret', 'aomori', c.world, links])).toBe('secret');
+    expect(searches).toBe(0);
+    expect(currentMichiruGuideKeyFromLinks([state, 'field', 'aomori', c.world, links])).toBe('gate');
+    expect(searches).toBe(1);
   });
 
   it('四国クリア後は完了済みの愛媛に戻らず、広島から山口へ案内する', async () => {

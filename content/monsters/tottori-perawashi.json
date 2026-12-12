@@ -4,8 +4,9 @@
   "name": "ペラワシ",
   "area": "tottori",
   "motifId": "inshu-washi",
-  "element": "kaze",
-  "weakness": "hino",
+  "element": "hino",
+  "subjectAffinity": "kokugo",
+  "weakness": "mizu",
   "baseStats": {
     "hp": 25.8,
     "mp": 7.8,

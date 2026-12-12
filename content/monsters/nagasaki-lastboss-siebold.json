@@ -4,8 +4,9 @@
   "name": "シーボルト先生[せんせい]",
   "area": "nagasaki",
   "motifId": "meganebashi",
-  "element": "mori",
-  "weakness": "hino",
+  "element": "mizu",
+  "subjectAffinity": "sansu",
+  "weakness": "mori",
   "baseStats": {
     "hp": 310.2,
     "mp": 49.2,

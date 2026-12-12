@@ -4,8 +4,9 @@
   "name": "アイゾメン",
   "area": "okayama",
   "motifId": "okayama-denim",
-  "element": "mizu",
-  "weakness": "mori",
+  "element": "esper",
+  "subjectAffinity": "eigo",
+  "weakness": "denki",
   "baseStats": {
     "hp": 30,
     "mp": 7.2,

@@ -4,8 +4,9 @@
   "name": "カゼキリダコ",
   "area": "shizuoka",
   "motifId": "hamamatsu-tako",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 34.2,
     "mp": 9.6,

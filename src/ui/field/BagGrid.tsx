@@ -6,6 +6,31 @@ import type { BagCell } from './bagLayout';
 
 type Position = { x: number; y: number };
 /** Preview the same footprint the board renders; the core validates the final placement. */
+function placementCheck(thing: BagThing, cells: BagCell[], cols: number, rows: number) {
+  if (thing.blockedReason) return () => thing.blockedReason;
+  if (thing.kind === 'hero') return () => t('field.bagPlaceBlocked');
+  if (thing.kind === 'item') return () => (thing.action === 'pack' ? null : t('field.bagStorageOnly'));
+  const current = cells.find((cell) => cell.kind === 'item' && cell.key === thing.key);
+  const size = current?.kind === 'item' ? current : (thing.size ?? { w: Math.max(1, thing.cost), h: 1 });
+  return (pos: Position) => {
+    if (pos.x < 0 || pos.y < 0 || pos.x + size.w > cols || pos.y + size.h > rows)
+      return t('field.bagPlaceBlocked');
+    if (
+      cells.some(
+        (cell) =>
+          cell.kind === 'item' &&
+          cell.key !== thing.key &&
+          pos.x < cell.x + cell.w &&
+          pos.x + size.w > cell.x &&
+          pos.y < cell.y + cell.h &&
+          pos.y + size.h > cell.y,
+      )
+    )
+      return t('field.bagPlaceBlocked');
+    return null;
+  };
+}
+
 export function dropProblem(
   thing: BagThing,
   pos: Position,
@@ -13,26 +38,7 @@ export function dropProblem(
   cols: number,
   rows: number,
 ): string | null {
-  if (thing.blockedReason) return thing.blockedReason;
-  if (thing.kind === 'hero') return t('field.bagPlaceBlocked');
-  if (thing.kind === 'item') return thing.action === 'pack' ? null : t('field.bagStorageOnly');
-  const current = cells.find((c) => c.kind === 'item' && c.key === thing.key);
-  const size = current?.kind === 'item' ? current : (thing.size ?? { w: Math.max(1, thing.cost), h: 1 });
-  if (pos.x < 0 || pos.y < 0 || pos.x + size.w > cols || pos.y + size.h > rows)
-    return t('field.bagPlaceBlocked');
-  if (
-    cells.some(
-      (c) =>
-        c.kind === 'item' &&
-        c.key !== thing.key &&
-        pos.x < c.x + c.w &&
-        pos.x + size.w > c.x &&
-        pos.y < c.y + c.h &&
-        pos.y + size.h > c.y,
-    )
-  )
-    return t('field.bagPlaceBlocked');
-  return null;
+  return placementCheck(thing, cells, cols, rows)(pos) ?? null;
 }
 
 type Props = Pick<BagOverlayProps, 'cells' | 'cols' | 'rows'> & {
@@ -57,6 +63,7 @@ export function BagGrid({
   pack,
 }: Props) {
   const candidate = dragged ?? selected;
+  const check = placementCheck(candidate, cells, cols, rows);
   return (
     <div
       class="nq-bag-grid"
@@ -78,7 +85,7 @@ export function BagGrid({
     >
       {cells.map((c, i) => {
         const thing = c.kind === 'item' ? byKey.get(c.key) : undefined;
-        const possible = candidate.kind !== 'item' && !dropProblem(candidate, c, cells, cols, rows);
+        const possible = candidate.kind !== 'item' && !check(c);
         return (
           <button
             key={c.kind === 'item' ? c.key : `e${i}`}

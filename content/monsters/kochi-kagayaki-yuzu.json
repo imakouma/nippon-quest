@@ -4,8 +4,9 @@
   "name": "カガヤキユズ",
   "area": "kochi",
   "motifId": "kochi-yuzu",
-  "element": "hikari",
-  "weakness": "yami",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 42.6,
     "mp": 12.6,

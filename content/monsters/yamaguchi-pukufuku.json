@@ -4,8 +4,9 @@
   "name": "プクフク",
   "area": "yamaguchi",
   "motifId": "shimonoseki-fugu",
-  "element": "mizu",
-  "weakness": "mori",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 30.6,
     "mp": 7.8,

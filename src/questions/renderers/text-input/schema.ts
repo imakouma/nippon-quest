@@ -17,7 +17,7 @@ export function normalizeInput(value: string): string {
 
 function normalizeAnswer(value: string): string {
   const normalized = normalizeInput(value);
-  const match = /^([+-]?)(\d+)(?:\.(\d+))?$/.exec(normalized);
+  const match = /^([+-]?)(?=\d|\.\d)(\d*)(?:\.(\d+))?$/.exec(normalized);
   if (!match) return normalized;
   const integer = match[2]!.replace(/^0+/, '') || '0';
   const fraction = (match[3] ?? '').replace(/0+$/, '');

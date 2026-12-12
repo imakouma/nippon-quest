@@ -1,3 +1,6 @@
+import type { Item } from '../../core/content/schemas';
+import { meisanEarned } from '../../core/progression/meisan';
+import type { GameState } from '../../core/state/schema';
 import type {
   FieldInteractionCandidate,
   FieldInteractionIntent,
@@ -79,23 +82,25 @@ export function collectOverworldFieldInteractionCandidates(
   const counterPosition = { x: front.x + (front.x - player.x), y: front.y + (front.y - player.y) };
   const counterTile = indexOf(counterPosition);
   const nearby: Array<OverworldFieldInteractionSnapshot['nearby'][number]> = [];
-  for (let dy = -1; dy <= 1; dy++)
-    for (let dx = -1; dx <= 1; dx++) {
-      const position = { x: player.x + dx, y: player.y + dy };
-      if (
-        (position.x === player.x && position.y === player.y) ||
-        (position.x === front.x && position.y === front.y)
-      )
-        continue;
-      const tile = indexOf(position);
-      nearby.push({
-        tile,
-        position,
-        npc: source.npcs.has(tile),
-        chest: source.chests.has(tile),
-        sign: source.signs.has(tile),
-      });
-    }
+  if (intent === 'interact') {
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const position = { x: player.x + dx, y: player.y + dy };
+        if (
+          (position.x === player.x && position.y === player.y) ||
+          (position.x === front.x && position.y === front.y)
+        )
+          continue;
+        const tile = indexOf(position);
+        nearby.push({
+          tile,
+          position,
+          npc: source.npcs.has(tile),
+          chest: source.chests.has(tile),
+          sign: source.signs.has(tile),
+        });
+      }
+  }
   const transition = source.transitions.get(playerTile);
   const trigger = source.triggers.get(playerTile);
   const triggerActive = !!trigger && trigger.id !== source.insideTrigger && trigger.auto();
@@ -330,4 +335,48 @@ export function dispatchOverworldFieldInteraction(
     case 'map-transition':
       break;
   }
+}
+
+export function chestIsOpened(
+  state: GameState | undefined,
+  chest: { key: string; specialty?: { stamp: string } },
+): boolean {
+  if (chest.specialty) return state?.dex.motifs.includes(chest.specialty.stamp) ?? false;
+  return state?.progress.chestsOpened.includes(chest.key) ?? false;
+}
+
+export function createContextChestFilter(
+  getGame: () => GameState | undefined,
+  getItems: () => ReadonlyMap<string, Item> | undefined,
+  stampsOf: (areaId: string) => readonly string[],
+): (chest: { key: string; specialty?: { stamp: string; area: { id: string } } }) => boolean {
+  let lastState: GameState | undefined;
+  let lastItems: ReadonlyMap<string, Item> | undefined;
+  let rewardAreas = new Set<string | undefined>();
+  return (chest) => {
+    const game = getGame();
+    if (!chestIsOpened(game, chest)) return false;
+    if (!chest.specialty || !game) return true;
+    const items = getItems();
+    if (game !== lastState || items !== lastItems) {
+      lastState = game;
+      lastItems = items;
+      rewardAreas = new Set(
+        meisanEarned(game, items?.values() ?? [], stampsOf).map((item) => item.areaOrigin),
+      );
+    }
+    return !rewardAreas.has(chest.specialty.area.id);
+  };
+}
+
+export function availableChests<T>(
+  chests: ReadonlyMap<number, T>,
+  unavailable: (chest: T) => boolean,
+): TileLookup {
+  return {
+    has: (tile) => {
+      const chest = chests.get(tile);
+      return chest !== undefined && !unavailable(chest);
+    },
+  };
 }

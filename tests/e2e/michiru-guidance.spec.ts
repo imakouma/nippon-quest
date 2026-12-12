@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-test('画面外の目的地には矢印を出し、画面内ではミチルが近くで待つ', async ({ page }) => {
+test('画面外の目的地には矢印を出し、画面内ではミチルが近くで待つ', async ({ page, hasTouch }) => {
   test.setTimeout(120_000);
   const viewport = page.viewportSize();
   if (viewport && viewport.width < viewport.height)
@@ -82,4 +82,29 @@ test('画面外の目的地には矢印を出し、画面内ではミチルが�
     return scene.michiruGuide.tile;
   });
   expect(Math.abs(tile[0] - 56) + Math.abs(tile[1] - 65)).toBeLessThanOrEqual(1);
+
+  const michiruPosition = await page.evaluate(() => {
+    const game = window.__nq;
+    const scene = game.scene.getScene('Overworld');
+    const { michiru } = scene as unknown as { michiru: { x: number; y: number } };
+    const camera = scene.cameras.main;
+    const point = camera.matrix.transformPoint(michiru.x - camera.scrollX, michiru.y - camera.scrollY);
+    const canvas = game.canvas.getBoundingClientRect();
+    return {
+      x: canvas.left + (point.x * canvas.width) / game.canvas.width,
+      y: canvas.top + (point.y * canvas.height) / game.canvas.height,
+    };
+  });
+  const guide = page.getByRole('dialog', { name: 'かいわ' });
+  if (hasTouch) {
+    await page.touchscreen.tap(michiruPosition.x, michiruPosition.y);
+  } else {
+    await page.mouse.click(michiruPosition.x, michiruPosition.y, { button: 'right' });
+    await expect(guide).toHaveCount(0);
+    await page.mouse.click(michiruPosition.x, michiruPosition.y, { button: 'middle' });
+    await expect(guide).toHaveCount(0);
+    await page.mouse.click(michiruPosition.x, michiruPosition.y);
+  }
+  await expect(guide).toBeVisible();
+  await expect(guide.locator('.nq-dlg-text')).toContainText(/列車|れっしゃ/);
 });

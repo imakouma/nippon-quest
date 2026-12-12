@@ -52,6 +52,28 @@ describe('enemy tactics policy', () => {
     expect(calls).toEqual(expected.kind === 'skill' ? ['next', 'pick'] : ['next']);
   });
 
+  it.each([
+    [0.5, 'attack'],
+    [0.95, 'defend'],
+  ] as const)('高HPで %s を引いた場合、技MPを読まずに %s を選ぶ', (roll, kind) => {
+    const calls: string[] = [];
+    let reads = 0;
+    const skillMp = new Proxy(
+      { damage: 1, heal: 1 },
+      {
+        get(target, key, receiver) {
+          reads += 1;
+          return Reflect.get(target, key, receiver);
+        },
+      },
+    );
+    expect(selectEnemyIntent(context({ skillMp }), STANDARD_ENEMY_TACTICS, fakeRng(roll, calls))).toEqual({
+      kind,
+    });
+    expect(reads).toBe(0);
+    expect(calls).toEqual(['next']);
+  });
+
   it('HP 30%以下では最初の抽選を消費してから使用可能な回復技を優先する', () => {
     const calls: string[] = [];
 

@@ -5,6 +5,7 @@
   "area": "hokkaido",
   "motifId": "yubari-melon",
   "element": "mori",
+  "subjectAffinity": "seikatsu",
   "weakness": "hino",
   "baseStats": {
     "hp": 24,

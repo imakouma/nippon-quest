@@ -4,8 +4,9 @@
   "name": "タコヤキセンチョウ",
   "area": "osaka",
   "motifId": "takoyaki",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 37.8,
     "mp": 9.6,

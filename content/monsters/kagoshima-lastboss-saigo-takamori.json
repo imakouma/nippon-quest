@@ -4,8 +4,9 @@
   "name": "西郷隆盛[さいごうたかもり]",
   "area": "kagoshima",
   "motifId": "kaimondake",
-  "element": "tsuchi",
-  "weakness": "kaze",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 343.2,
     "mp": 42.6,

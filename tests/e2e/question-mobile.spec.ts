@@ -123,6 +123,37 @@ test('スマホで入力中に高さが変わっても答えられる', async ({
   await expect(page.getByRole('region', { name: 'テスト結果' }).locator('dd').first()).toHaveText('100%');
 });
 
+test('スマホのテンキーで入力した .5 を 0.5 と同じ答えとして採点する', async ({ page }) => {
+  await page.goto('/playground.html?q=legacy.sansu.g4.math-4-13.da067a39be9f');
+  const pad = page.locator('.nq-input-number-pad');
+  await pad.getByRole('button', { name: '.', exact: true }).tap();
+  await pad.getByRole('button', { name: '5', exact: true }).tap();
+  const answer = page.getByRole('textbox', { name: /こたえ/ });
+  await expect(answer).toHaveValue('.5');
+  await answer.evaluate((node: HTMLInputElement) => node.setSelectionRange(0, 0));
+  await pad.getByRole('button', { name: '1', exact: true }).tap();
+  await expect(answer).toHaveValue('1.5');
+  await answer.evaluate((node: HTMLInputElement) => node.setSelectionRange(0, 2));
+  await pad.getByRole('button', { name: '.', exact: true }).tap();
+  await expect(answer).toHaveValue('.5');
+  await page.locator('.nq-input-submit').tap();
+  await page.getByRole('button', { name: 'つぎへ', exact: true }).tap();
+  await expect(page.getByRole('region', { name: 'テスト結果' }).locator('dd').first()).toHaveText('100%');
+});
+
+test('スマホで正答順の教材を出題するとカードの並べ替えが必要になる', async ({ page }) => {
+  await page.goto('/playground.html?q=kokugo.g1.tsutaeru.0002');
+  const cards = page.locator('.nq-sort-card');
+  await expect(cards.first()).toContainText('みずを あげる');
+  await cards
+    .first()
+    .getByRole('button', { name: /うしろへ/ })
+    .tap();
+  await expect(cards.first()).toContainText('たねを まく');
+  await page.locator('.nq-sort-submit').tap();
+  await expect(page.getByRole('region', { name: 'テスト結果' }).locator('dd').first()).toHaveText('100%');
+});
+
 test('広い画面でも一覧幅と周辺UIの文字を画面に比例して拡大しない', async ({ page }) => {
   await page.goto('/playground.html?q=sansu.g1.tokei.0002');
   await expect(page.locator('.nq-q-prompt-img')).toBeVisible();
@@ -250,8 +281,9 @@ for (const [hash, x, y] of [
     await expect(map).toBeVisible();
     await map.locator('img').evaluate((img: HTMLImageElement) => img.decode());
     await expect.poll(() => page.locator('.pg-stage').evaluate(inspectQuestion)).toEqual([]);
-    const box = (await map.boundingBox())!;
-    await map.tap({ position: { x: (box.width * x) / 100, y: (box.height * y) / 100 } });
+    await map.scrollIntoViewIfNeeded();
+    const box = (await map.locator('.nq-map-marker-area').boundingBox())!;
+    await page.touchscreen.tap(box.x + (box.width * x) / 100, box.y + (box.height * y) / 100);
     await expect(page.getByRole('region', { name: 'テスト結果' }).locator('dd').first()).toHaveText('100%');
   });
 }

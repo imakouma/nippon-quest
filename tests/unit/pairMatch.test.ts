@@ -141,7 +141,7 @@ describe('pair-match renderer', () => {
     expect(cards[0]!.textContent).not.toBe('？');
   });
 
-  it('やりなおすと揃えたカードと採点を初期化する', async () => {
+  it('やりなおすと揃えたカード、採点、回答時間を初期化する', async () => {
     vi.useFakeTimers();
     const container = document.createElement('div');
     document.body.append(container);
@@ -193,6 +193,7 @@ describe('pair-match renderer', () => {
     await expect(result).resolves.toMatchObject({
       score: 1,
       attempts: 2,
+      timeMs: 31_000,
       timedOut: false,
       detail: { misses: 0 },
     });

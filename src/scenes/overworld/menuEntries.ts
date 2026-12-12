@@ -244,7 +244,7 @@ export interface MenuViewInput {
   content: ContentIndex;
   game: GameState;
   tab: MenuTab;
-  stats: HeroStats;
+  getStats: () => HeroStats;
   revealAll: boolean;
   bank?: QuestionBank;
   heroArt: (look: HeroLook) => string;
@@ -284,7 +284,7 @@ export function barberRows(
 
 /** Scene状態を参照せず、フィールドメニューの表示モデルを組み立てる。 */
 export function buildMenuView(input: MenuViewInput): MenuView {
-  const { content, game, tab, stats } = input;
+  const { content, game, tab } = input;
   const unknown = t('field.dexUnknown');
   const areaName = (id: string) => content.areas.get(id)?.name ?? unknown;
 
@@ -390,6 +390,7 @@ export function buildMenuView(input: MenuViewInput): MenuView {
     return { entries, empty: t('field.dexEmpty') };
   }
 
+  const stats = input.getStats();
   if (tab === 'bag') return bagMenu(content, game, stats, itemStatText, itemKindLabel);
 
   return equipmentMenu(content, game, stats, itemStatText);

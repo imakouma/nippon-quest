@@ -4,8 +4,9 @@
   "name": "カミワシ",
   "area": "kochi",
   "motifId": "tosa-washi",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "hino",
+  "subjectAffinity": "kokugo",
+  "weakness": "mizu",
   "baseStats": {
     "hp": 26.4,
     "mp": 7.2,

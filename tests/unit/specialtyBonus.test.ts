@@ -1,13 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { partyFromGameState } from '../../src/core/battle/setup';
 import {
   SPECIALTY_AREA_BONUS_RATE,
+  specialtyIndex,
   specialtyTreasureBonus,
   specialtyTreasureGain,
 } from '../../src/core/progression/specialty';
 import { motifStamp } from '../../src/core/progression/route';
 import { createNewGame } from '../../src/core/state/newGame';
 import { content } from './helpers';
+import { specialtyRewardViews } from '../../src/scenes/battle/specialtyRewards';
 
 const fresh = () => createNewGame({ name: 'テスト', grade: 3 }, 1000);
 
@@ -62,7 +64,14 @@ describe('特産品の お宝ボーナス', () => {
   it('初めて手に入れる特産品だけ、今回増える永久ボーナスを返す', async () => {
     const c = await content();
     const gs = fresh();
-    const gain = specialtyTreasureGain(gs, 'aomori-ringo', c.areas, c.items);
+    const items = new Map(c.items);
+    const get = vi.spyOn(items, 'get');
+    const before = specialtyTreasureBonus(gs, c.areas, items);
+    const fullScan = get.mock.calls.length;
+    get.mockClear();
+    const gain = specialtyTreasureGain(gs, 'aomori-ringo', c.areas, items);
+    expect(get).toHaveBeenCalledTimes(fullScan);
+    expect(gain!.totalRate).toBeCloseTo(before.rate + gain!.gainRate);
 
     expect(gain).toMatchObject({ areaId: 'aomori', found: 1, complete: false });
     expect(gain!.gainRate).toBeCloseTo(SPECIALTY_AREA_BONUS_RATE / gain!.total);
@@ -88,4 +97,43 @@ describe('特産品の お宝ボーナス', () => {
       complete: true,
     });
   });
+});
+
+it('戦利品がなければ特産品の照会をしない', async () => {
+  const c = await content();
+  const items = new Map(c.items);
+  const get = vi.spyOn(items, 'get');
+  expect(specialtyRewardViews(fresh(), [], { areas: c.areas, items })).toEqual([]);
+  expect(get).not.toHaveBeenCalled();
+});
+
+it('同じ県の特産品を順番に案内し、最後だけ達成表示を出す', async () => {
+  const c = await content();
+  const game = fresh();
+  const drops = [...specialtyIndex(c.areas, c.items).keys()].filter((id) => id.startsWith('aomori-'));
+  expect(drops.length).toBeGreaterThan(1);
+  const rewards = specialtyRewardViews(game, [...drops, drops[0]!], c);
+  expect(rewards.map(({ name }) => name)).toEqual(drops.map((id) => c.items.get(id)!.name));
+  expect(rewards.every(({ powerText }) => Boolean(powerText))).toBe(true);
+  expect(rewards.slice(0, -1).every(({ completeText }) => completeText === undefined)).toBe(true);
+  expect(rewards.at(-1)?.completeText).toBeTruthy();
+  expect(game.dex.items).toEqual([]);
+});
+
+it('通常の戦利品だけの連戦では特産品の定義を読み直さない', async () => {
+  const c = await content();
+  const items = new Map(c.items);
+  const get = vi.spyOn(items, 'get');
+  const game = fresh();
+  const definitions = { areas: c.areas, items };
+
+  expect(specialtyRewardViews(game, ['common-musubi-dama'], definitions)).toEqual([]);
+  const initialReads = get.mock.calls.length;
+  expect(initialReads).toBeGreaterThan(0);
+  get.mockClear();
+
+  expect(specialtyRewardViews(game, ['common-musubi-dama'], definitions)).toEqual([]);
+  expect(get).not.toHaveBeenCalled();
+  expect(specialtyRewardViews(game, ['common-musubi-dama'], { ...definitions })).toEqual([]);
+  expect(get).toHaveBeenCalledTimes(initialReads);
 });

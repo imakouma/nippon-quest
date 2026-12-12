@@ -4,8 +4,9 @@
   "name": "ツルガジョウノヌシ",
   "area": "fukushima",
   "motifId": "tsurugajo",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 201.6,
     "mp": 30,
@@ -83,7 +84,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "hikari",
+      "element": "denki",
       "skills": [
         "sk-habataki",
         "sk-hikari-no-hane",

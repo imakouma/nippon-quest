@@ -42,16 +42,19 @@ export function selectEnemyIntent(
 ): EnemyIntent {
   // 標準戦術のリプレイ互換のため、低HP回復を選ぶ場合も先に1回消費する。
   const roll = rng.next();
-  const usable = context.skills.filter((skill) => remainingSkillMp(context.skillMp, skill.id) > 0);
-  const heal = usable.find((skill) => skill.effect === 'heal');
   const hpRatio = context.hp / Math.max(1, context.maxHp);
-  if (policy.lowHp.action === 'prefer-heal' && hpRatio <= policy.lowHp.threshold && heal) {
-    return { kind: 'heal', skillId: heal.id };
+  if (policy.lowHp.action === 'prefer-heal' && hpRatio <= policy.lowHp.threshold) {
+    const heal = context.skills.find(
+      (skill) => skill.effect === 'heal' && remainingSkillMp(context.skillMp, skill.id) > 0,
+    );
+    if (heal) return { kind: 'heal', skillId: heal.id };
   }
 
-  const damage = usable.filter((skill) => skill.effect === 'damage');
-  if (roll < policy.weights.skill && damage.length > 0) {
-    return { kind: 'skill', skillId: rng.pick(damage).id };
+  if (roll < policy.weights.skill) {
+    const damage = context.skills.filter(
+      (skill) => skill.effect === 'damage' && remainingSkillMp(context.skillMp, skill.id) > 0,
+    );
+    if (damage.length > 0) return { kind: 'skill', skillId: rng.pick(damage).id };
   }
   if (roll < policy.weights.skill + policy.weights.attack) {
     return { kind: 'attack' };

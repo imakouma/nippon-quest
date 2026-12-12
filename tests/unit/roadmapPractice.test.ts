@@ -344,6 +344,27 @@ describe('runRoadmapPractice', () => {
     vi.useRealTimers();
   });
 
+  it('上の学年への挑戦が有効な練習だけ追加の問題バンクを使う', async () => {
+    const item = question('runtime-question', 'sansu.g2.actual', 2, 'sansu');
+    const fixture = runtimeFixture(item);
+    fixture.game.learning.grade = 1;
+    const standard = bankWith(question('lower-question', 'sansu.g1.actual', 1, 'sansu'));
+    const loadAdvanced = vi.fn(async () => fixture.bank);
+    fixture.host.registry.get = (key) => (key === 'bank' ? standard : loadAdvanced);
+    vi.spyOn(learningPlanProvider, 'buildLearningPlan').mockImplementation(({ questionBank }) =>
+      questionBank.get(item.id) ? [incompletePlanItem(item, 'unseen-question')] : [],
+    );
+
+    expect(await runRoadmapPracticeByQuestionId(fixture.host, item.id)).toBeNull();
+    expect(loadAdvanced).not.toHaveBeenCalled();
+    fixture.game.learning.challengeHigher = true;
+    expect(await runRoadmapPracticeByQuestionId(fixture.host, item.id)).toMatchObject({
+      questionId: item.id,
+    });
+    expect(loadAdvanced).toHaveBeenCalledOnce();
+    expect(fixture.host.registry.get('bank')).toBe(standard);
+  });
+
   it.each([
     ['due-review', 'review'],
     ['weak-prerequisite', 'diagnosis'],

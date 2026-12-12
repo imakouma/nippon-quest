@@ -436,8 +436,16 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "between", "type": "string", "value": "hokushin-nagano,toshin-suwa" },
-            { "name": "openedBy", "type": "string", "value": "hokushin-nagano" }
+            {
+              "name": "between",
+              "type": "string",
+              "value": "hokushin-nagano,toshin-suwa"
+            },
+            {
+              "name": "openedBy",
+              "type": "string",
+              "value": "hokushin-nagano"
+            }
           ]
         },
         {
@@ -449,13 +457,45 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "between", "type": "string", "value": "toshin-suwa,matsumoto-kiso" },
-            { "name": "openedBy", "type": "string", "value": "toshin-suwa" }
+            {
+              "name": "between",
+              "type": "string",
+              "value": "toshin-suwa,matsumoto-kiso"
+            },
+            {
+              "name": "openedBy",
+              "type": "string",
+              "value": "toshin-suwa"
+            }
           ]
         },
-        { "id": 3, "name": "spawn", "type": "spawn", "x": 560, "y": 352, "width": 16, "height": 16 },
-        { "id": 4, "name": "from_town", "type": "spawn", "x": 560, "y": 336, "width": 16, "height": 16 },
-        { "id": 5, "name": "from_dungeon", "type": "spawn", "x": 224, "y": 640, "width": 16, "height": 16 },
+        {
+          "id": 3,
+          "name": "spawn",
+          "type": "spawn",
+          "x": 560,
+          "y": 352,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "id": 4,
+          "name": "from_town",
+          "type": "spawn",
+          "x": 560,
+          "y": 336,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "id": 5,
+          "name": "from_dungeon",
+          "type": "spawn",
+          "x": 224,
+          "y": 640,
+          "width": 16,
+          "height": 16
+        },
         {
           "id": 6,
           "name": "to_town",
@@ -465,8 +505,16 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "targetMap", "type": "string", "value": "nagano-town" },
-            { "name": "targetSpawn", "type": "string", "value": "from_field" }
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "nagano-town"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_field"
+            }
           ]
         },
         {
@@ -478,9 +526,21 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "targetMap", "type": "string", "value": "nagano-dungeon" },
-            { "name": "targetSpawn", "type": "string", "value": "from_field" },
-            { "name": "lock", "type": "string", "value": "regionBosses" }
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "nagano-dungeon"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_field"
+            },
+            {
+              "name": "lock",
+              "type": "string",
+              "value": "regionBosses"
+            }
           ]
         },
         {
@@ -492,9 +552,21 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "itemId", "type": "string", "value": "nagano-togakushi-soba" },
-            { "name": "itemName", "type": "string", "value": "戸隠[とがくし]そば" },
-            { "name": "count", "type": "int", "value": 1 }
+            {
+              "name": "itemId",
+              "type": "string",
+              "value": "nagano-togakushi-soba"
+            },
+            {
+              "name": "itemName",
+              "type": "string",
+              "value": "戸隠[とがくし]そば"
+            },
+            {
+              "name": "count",
+              "type": "int",
+              "value": 1
+            }
           ]
         },
         {
@@ -523,7 +595,13 @@
           "y": 320,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "zenkoji" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "zenkoji"
+            }
+          ]
         },
         {
           "id": 12,
@@ -533,7 +611,13 @@
           "y": 640,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "matsumoto-jo" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "matsumoto-jo"
+            }
+          ]
         },
         {
           "id": 13,
@@ -543,7 +627,13 @@
           "y": 624,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "kamikochi" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "kamikochi"
+            }
+          ]
         },
         {
           "id": 14,
@@ -553,7 +643,13 @@
           "y": 256,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "onsen-zaru" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "onsen-zaru"
+            }
+          ]
         },
         {
           "id": 15,
@@ -563,7 +659,13 @@
           "y": 560,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "karuizawa" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "karuizawa"
+            }
+          ]
         },
         {
           "id": 16,
@@ -573,7 +675,13 @@
           "y": 1136,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "tsumago" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "tsumago"
+            }
+          ]
         },
         {
           "id": 17,
@@ -583,7 +691,13 @@
           "y": 256,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "togakushi-soba" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "togakushi-soba"
+            }
+          ]
         },
         {
           "id": 18,
@@ -593,7 +707,13 @@
           "y": 128,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "nozawana" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "nozawana"
+            }
+          ]
         },
         {
           "id": 19,
@@ -603,7 +723,13 @@
           "y": 864,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "kawakami-retasu" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "kawakami-retasu"
+            }
+          ]
         },
         {
           "id": 20,
@@ -613,7 +739,13 @@
           "y": 832,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "kiso-shikki" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "kiso-shikki"
+            }
+          ]
         },
         {
           "id": 21,
@@ -623,7 +755,13 @@
           "y": 1184,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "shinshu-ringo" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "shinshu-ringo"
+            }
+          ]
         },
         {
           "id": 22,
@@ -634,12 +772,32 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "targetMap", "type": "string", "value": "nagano-secret" },
-            { "name": "targetSpawn", "type": "string", "value": "from_field" },
-            { "name": "lock", "type": "string", "value": "areaSign" }
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "nagano-secret"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_field"
+            },
+            {
+              "name": "lock",
+              "type": "string",
+              "value": "areaSign"
+            }
           ]
         },
-        { "id": 23, "name": "from_secret", "type": "spawn", "x": 592, "y": 528, "width": 16, "height": 16 },
+        {
+          "id": 23,
+          "name": "from_secret",
+          "type": "spawn",
+          "x": 592,
+          "y": 528,
+          "width": 16,
+          "height": 16
+        },
         {
           "id": 24,
           "name": "regionboss_hokushin-nagano",
@@ -648,7 +806,13 @@
           "y": 128,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "region", "type": "string", "value": "hokushin-nagano" }]
+          "properties": [
+            {
+              "name": "region",
+              "type": "string",
+              "value": "hokushin-nagano"
+            }
+          ]
         },
         {
           "id": 25,
@@ -658,7 +822,13 @@
           "y": 544,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "region", "type": "string", "value": "toshin-suwa" }]
+          "properties": [
+            {
+              "name": "region",
+              "type": "string",
+              "value": "toshin-suwa"
+            }
+          ]
         },
         {
           "id": 26,
@@ -668,7 +838,13 @@
           "y": 624,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "region", "type": "string", "value": "matsumoto-kiso" }]
+          "properties": [
+            {
+              "name": "region",
+              "type": "string",
+              "value": "matsumoto-kiso"
+            }
+          ]
         },
         {
           "id": 27,
@@ -679,13 +855,41 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "land-gunma-nagano" },
-            { "name": "targetArea", "type": "string", "value": "gunma" },
-            { "name": "targetMap", "type": "string", "value": "gunma-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_land-gunma-nagano" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "landBorder" },
-            { "name": "travelMode", "type": "string", "value": "walk" }
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "land-gunma-nagano"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "gunma"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "gunma-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_land-gunma-nagano"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "landBorder"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "walk"
+            }
           ]
         },
         {
@@ -706,13 +910,41 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "land-saitama-nagano" },
-            { "name": "targetArea", "type": "string", "value": "saitama" },
-            { "name": "targetMap", "type": "string", "value": "saitama-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_land-saitama-nagano" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "landBorder" },
-            { "name": "travelMode", "type": "string", "value": "walk" }
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "land-saitama-nagano"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "saitama"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "saitama-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_land-saitama-nagano"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "landBorder"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "walk"
+            }
           ]
         },
         {
@@ -733,13 +965,41 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "land-niigata-nagano" },
-            { "name": "targetArea", "type": "string", "value": "niigata" },
-            { "name": "targetMap", "type": "string", "value": "niigata-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_land-niigata-nagano" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "landBorder" },
-            { "name": "travelMode", "type": "string", "value": "walk" }
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "land-niigata-nagano"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "niigata"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "niigata-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_land-niigata-nagano"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "landBorder"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "walk"
+            }
           ]
         },
         {
@@ -760,13 +1020,41 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "land-toyama-nagano" },
-            { "name": "targetArea", "type": "string", "value": "toyama" },
-            { "name": "targetMap", "type": "string", "value": "toyama-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_land-toyama-nagano" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "landBorder" },
-            { "name": "travelMode", "type": "string", "value": "walk" }
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "land-toyama-nagano"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "toyama"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "toyama-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_land-toyama-nagano"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "landBorder"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "walk"
+            }
           ]
         },
         {
@@ -787,13 +1075,41 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "land-yamanashi-nagano" },
-            { "name": "targetArea", "type": "string", "value": "yamanashi" },
-            { "name": "targetMap", "type": "string", "value": "yamanashi-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_land-yamanashi-nagano" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "landBorder" },
-            { "name": "travelMode", "type": "string", "value": "walk" }
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "land-yamanashi-nagano"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "yamanashi"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "yamanashi-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_land-yamanashi-nagano"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "landBorder"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "walk"
+            }
           ]
         },
         {
@@ -814,13 +1130,41 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "land-nagano-gifu" },
-            { "name": "targetArea", "type": "string", "value": "gifu" },
-            { "name": "targetMap", "type": "string", "value": "gifu-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_land-nagano-gifu" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "landBorder" },
-            { "name": "travelMode", "type": "string", "value": "walk" }
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "land-nagano-gifu"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "gifu"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "gifu-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_land-nagano-gifu"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "landBorder"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "walk"
+            }
           ]
         },
         {
@@ -841,13 +1185,41 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "land-nagano-shizuoka" },
-            { "name": "targetArea", "type": "string", "value": "shizuoka" },
-            { "name": "targetMap", "type": "string", "value": "shizuoka-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_land-nagano-shizuoka" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "landBorder" },
-            { "name": "travelMode", "type": "string", "value": "walk" }
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "land-nagano-shizuoka"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "shizuoka"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "shizuoka-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_land-nagano-shizuoka"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "landBorder"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "walk"
+            }
           ]
         },
         {
@@ -868,13 +1240,41 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "land-nagano-aichi" },
-            { "name": "targetArea", "type": "string", "value": "aichi" },
-            { "name": "targetMap", "type": "string", "value": "aichi-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_land-nagano-aichi" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "landBorder" },
-            { "name": "travelMode", "type": "string", "value": "walk" }
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "land-nagano-aichi"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "aichi"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "aichi-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_land-nagano-aichi"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "landBorder"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "walk"
+            }
           ]
         },
         {
@@ -887,10 +1287,1462 @@
           "height": 16
         }
       ]
+    },
+    {
+      "id": 4,
+      "name": "real-world-landmarks",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 43,
+          "name": "nagano-hokushin-01",
+          "type": "",
+          "x": 608,
+          "y": 279,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "hokushin"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 44,
+          "name": "nagano-hokushin-02",
+          "type": "",
+          "x": 600,
+          "y": 383,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "hokushin"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 45,
+          "name": "nagano-hokushin-03",
+          "type": "",
+          "x": 536,
+          "y": 383,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "hokushin"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 46,
+          "name": "nagano-hokushin-04",
+          "type": "",
+          "x": 440,
+          "y": 255,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "hokushin"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 47,
+          "name": "nagano-hokushin-05",
+          "type": "",
+          "x": 552,
+          "y": 271,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "hokushin"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 48,
+          "name": "nagano-hokushin-06",
+          "type": "",
+          "x": 472,
+          "y": 287,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "hokushin"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 49,
+          "name": "nagano-hokushin-07",
+          "type": "",
+          "x": 664,
+          "y": 319,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "hokushin"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 50,
+          "name": "nagano-hokushin-08",
+          "type": "",
+          "x": 568,
+          "y": 415,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "hokushin"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 51,
+          "name": "nagano-hokushin-09",
+          "type": "",
+          "x": 792,
+          "y": 287,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "hokushin"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 52,
+          "name": "nagano-hokushin-10",
+          "type": "",
+          "x": 776,
+          "y": 255,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "hokushin"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 53,
+          "name": "nagano-alps-01",
+          "type": "",
+          "x": 480,
+          "y": 655,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "alps"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 54,
+          "name": "nagano-alps-02",
+          "type": "",
+          "x": 352,
+          "y": 575,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "alps"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 55,
+          "name": "nagano-alps-03",
+          "type": "",
+          "x": 524,
+          "y": 655,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "alps"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 56,
+          "name": "nagano-alps-04",
+          "type": "",
+          "x": 392,
+          "y": 671,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "alps"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 57,
+          "name": "nagano-alps-05",
+          "type": "",
+          "x": 392,
+          "y": 703,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "alps"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 58,
+          "name": "nagano-alps-08",
+          "type": "",
+          "x": 408,
+          "y": 575,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "alps"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 59,
+          "name": "nagano-alps-09",
+          "type": "",
+          "x": 376,
+          "y": 607,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "alps"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 60,
+          "name": "nagano-alps-10",
+          "type": "",
+          "x": 376,
+          "y": 383,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "alps"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 61,
+          "name": "nagano-toshin-01",
+          "type": "",
+          "x": 776,
+          "y": 575,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "toshin"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 62,
+          "name": "nagano-toshin-02",
+          "type": "",
+          "x": 776,
+          "y": 599,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "toshin"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 63,
+          "name": "nagano-toshin-03",
+          "type": "",
+          "x": 848,
+          "y": 559,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "toshin"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 64,
+          "name": "nagano-toshin-04",
+          "type": "",
+          "x": 840,
+          "y": 591,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "toshin"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 65,
+          "name": "nagano-toshin-05",
+          "type": "",
+          "x": 764,
+          "y": 627,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "toshin"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 66,
+          "name": "nagano-toshin-06",
+          "type": "",
+          "x": 712,
+          "y": 591,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "toshin"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 67,
+          "name": "nagano-toshin-07",
+          "type": "",
+          "x": 728,
+          "y": 623,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "toshin"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 68,
+          "name": "nagano-toshin-08",
+          "type": "",
+          "x": 568,
+          "y": 527,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "toshin"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 69,
+          "name": "nagano-toshin-09",
+          "type": "",
+          "x": 496,
+          "y": 587,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "toshin"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 70,
+          "name": "nagano-toshin-10",
+          "type": "",
+          "x": 540,
+          "y": 615,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "toshin"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 71,
+          "name": "nagano-suwa-01",
+          "type": "",
+          "x": 540,
+          "y": 875,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "suwa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 72,
+          "name": "nagano-suwa-02",
+          "type": "",
+          "x": 568,
+          "y": 831,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "suwa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 73,
+          "name": "nagano-suwa-03",
+          "type": "",
+          "x": 552,
+          "y": 735,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "suwa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 74,
+          "name": "nagano-suwa-04",
+          "type": "",
+          "x": 520,
+          "y": 831,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "suwa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 75,
+          "name": "nagano-suwa-05",
+          "type": "",
+          "x": 584,
+          "y": 783,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "suwa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 76,
+          "name": "nagano-suwa-06",
+          "type": "",
+          "x": 584,
+          "y": 767,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "suwa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 77,
+          "name": "nagano-suwa-07",
+          "type": "",
+          "x": 540,
+          "y": 787,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "suwa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 78,
+          "name": "nagano-suwa-09",
+          "type": "",
+          "x": 600,
+          "y": 735,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "suwa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 79,
+          "name": "nagano-suwa-10",
+          "type": "",
+          "x": 632,
+          "y": 767,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "suwa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 80,
+          "name": "nagano-kiso-01",
+          "type": "",
+          "x": 328,
+          "y": 863,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "kiso"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 81,
+          "name": "nagano-kiso-02",
+          "type": "",
+          "x": 376,
+          "y": 879,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "kiso"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 82,
+          "name": "nagano-kiso-03",
+          "type": "",
+          "x": 200,
+          "y": 1135,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "kiso"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 83,
+          "name": "nagano-kiso-04",
+          "type": "",
+          "x": 270,
+          "y": 1167,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "kiso"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 84,
+          "name": "nagano-kiso-05",
+          "type": "",
+          "x": 168,
+          "y": 1119,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "kiso"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 85,
+          "name": "nagano-kiso-06",
+          "type": "",
+          "x": 280,
+          "y": 943,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "kiso"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 86,
+          "name": "nagano-kiso-07",
+          "type": "",
+          "x": 280,
+          "y": 975,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "kiso"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 87,
+          "name": "nagano-kiso-09",
+          "type": "",
+          "x": 200,
+          "y": 1087,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "kiso"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 88,
+          "name": "nagano-kiso-10",
+          "type": "",
+          "x": 144,
+          "y": 943,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "kiso"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 89,
+          "name": "nagano-ina-01",
+          "type": "",
+          "x": 360,
+          "y": 1007,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "ina"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 90,
+          "name": "nagano-ina-02",
+          "type": "",
+          "x": 344,
+          "y": 959,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "ina"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 91,
+          "name": "nagano-ina-03",
+          "type": "",
+          "x": 360,
+          "y": 1039,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "ina"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 92,
+          "name": "nagano-ina-04",
+          "type": "",
+          "x": 472,
+          "y": 975,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "ina"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 93,
+          "name": "nagano-ina-05",
+          "type": "",
+          "x": 528,
+          "y": 927,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "ina"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 94,
+          "name": "nagano-ina-06",
+          "type": "",
+          "x": 296,
+          "y": 1247,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "ina"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 95,
+          "name": "nagano-ina-07",
+          "type": "",
+          "x": 392,
+          "y": 1263,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "ina"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 96,
+          "name": "nagano-ina-08",
+          "type": "",
+          "x": 392,
+          "y": 1231,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "ina"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 97,
+          "name": "nagano-ina-09",
+          "type": "",
+          "x": 392,
+          "y": 1183,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "ina"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 98,
+          "name": "nagano-alps-06",
+          "type": "",
+          "x": 376,
+          "y": 639,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "alps"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 99,
+          "name": "nagano-alps-07",
+          "type": "",
+          "x": 344,
+          "y": 671,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "alps"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 100,
+          "name": "nagano-suwa-08",
+          "type": "",
+          "x": 488,
+          "y": 847,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "suwa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 101,
+          "name": "nagano-kiso-08",
+          "type": "",
+          "x": 200,
+          "y": 943,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "kiso"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 102,
+          "name": "nagano-ina-10",
+          "type": "",
+          "x": 312,
+          "y": 1039,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "ina"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        }
+      ]
     }
   ],
-  "nextlayerid": 4,
-  "nextobjectid": 43,
+  "nextlayerid": 5,
+  "nextobjectid": 103,
   "tilesets": [
     {
       "firstgid": 1,

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { queueAomoriOrchardArt } from '../../rendering/overworld/aomoriOrchardArt';
+import { preloadRealWorldLandmarks } from './realWorldLandmarks';
 
 export const WORLD_MAP_KEY = 'worldmap';
 
@@ -43,6 +44,7 @@ export function takeStartupMaps(mapKey: string) {
 
 export function queueFieldMaps(scene: Phaser.Scene, mapKey: string, baseKey: string): void {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  preloadRealWorldLandmarks(scene, mapKey);
   queueAomoriOrchardArt(scene, mapKey);
   const prepared = takeStartupMaps(mapKey);
   if (prepared.tilemap) {

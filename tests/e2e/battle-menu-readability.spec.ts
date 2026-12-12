@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type Phaser from 'phaser';
-import type { BattleState } from '../../src/core/battle/types';
+import type { BattleEvent, BattleState } from '../../src/core/battle/types';
 import type { ContentIndex } from '../../src/core/content/loader';
 
 type MenuBattle = Phaser.Scene & {
@@ -17,6 +17,67 @@ async function start(page: Page) {
   await expect(page.locator('[data-cmd="skill"]')).toBeVisible();
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
 }
+
+test('同じターンの手動交代と自動交代でそれぞれの仲間を表示する', async ({ page }) => {
+  test.setTimeout(90_000);
+  await start(page);
+  const observed = await page.evaluate(async () => {
+    const battle = window.__nq.scene.getScene('Battle') as MenuBattle & {
+      animator: { play(event: BattleEvent): Promise<void> };
+      palSprite: Phaser.GameObjects.Image;
+      hud: { get(): { allies: { id: string; hp: number }[]; enemy: { hp: number } } };
+    };
+    const ally = battle.state.ally;
+    ally.monsters = ['aomori-ringoron', 'aomori-bunakko'].map((refId, index) => ({
+      ...ally.hero,
+      id: `partner-${index}`,
+      refId,
+      name: battle.content.monsters.get(refId)!.name,
+      isHero: false,
+      hp: index === 0 ? 0 : 10,
+    }));
+    ally.activeMonsterIndex = 1;
+    const previous = battle.hud.get();
+    ally.hero.hp = 0;
+    battle.state.enemy.hp = 0;
+    await battle.animator.play({ t: 'swap', from: 'previous', to: 'partner-0', toHp: 1 });
+    const incoming = { key: battle.palSprite.texture.key, alpha: battle.palSprite.alpha };
+    const afterSwap = battle.hud.get();
+    await battle.animator.play({
+      t: 'damage',
+      side: 'ally',
+      targetId: 'partner-0',
+      amount: 1,
+      critical: false,
+      elementMult: 1,
+      weakness: false,
+      scoreBand: null,
+      comboMult: 1,
+    });
+    const afterHit = battle.hud.get();
+    await battle.animator.play({ t: 'ko', side: 'ally', targetId: 'partner-0' });
+    const knockedOut = battle.palSprite.alpha;
+    await battle.animator.play({ t: 'swap', from: 'partner-0', to: 'partner-1', toHp: 10, auto: true });
+    return {
+      incoming,
+      knockedOut,
+      replacement: battle.palSprite.texture.key,
+      allyHp: [afterSwap, afterHit, battle.hud.get()].map((hud) => hud.allies[1]),
+      unchanged:
+        afterSwap.allies[0]?.hp === previous.allies[0]?.hp && afterSwap.enemy.hp === previous.enemy.hp,
+    };
+  });
+  expect(observed.incoming.key).toContain('aomori-ringoron');
+  expect(observed.incoming.alpha).toBe(1);
+  expect(observed.knockedOut).toBe(0);
+  expect(observed.replacement).toContain('aomori-bunakko');
+  expect(observed.allyHp).toMatchObject([
+    { id: 'partner-0', hp: 1 },
+    { id: 'partner-0', hp: 0 },
+    { id: 'partner-1', hp: 10 },
+  ]);
+  expect(observed.unchanged).toBe(true);
+});
 
 test('縦並びのバトルコマンドは下矢印で次の行を選ぶ', async ({ page }) => {
   test.setTimeout(90_000);
@@ -44,6 +105,26 @@ test('Tabで移ったコマンドと技を選択表示・矢印・Zキーも追�
   await page.keyboard.press('z');
   await expect(page.locator('.nq-menu-skill')).toHaveCount(0);
   await expect(item).toBeFocused();
+  const queryBuilds = await page.evaluate(() => {
+    const battle = window.__nq.scene.getScene('Battle') as unknown as {
+      queryFor(skill: { id: string }): unknown;
+      skillOptions(): unknown[];
+    };
+    const original = battle.queryFor;
+    const counts = new Map<string, number>();
+    battle.queryFor = (skill) => {
+      counts.set(skill.id, (counts.get(skill.id) ?? 0) + 1);
+      return original.call(battle, skill);
+    };
+    try {
+      battle.skillOptions();
+      return [...counts.values()];
+    } finally {
+      battle.queryFor = original;
+    }
+  });
+  expect(queryBuilds.length).toBeGreaterThan(1);
+  expect(queryBuilds).toEqual(queryBuilds.map(() => 1));
   await skill.click();
   const options = page.locator('[data-skill]');
   await expect(options.first()).toBeFocused();
@@ -85,7 +166,14 @@ test('道具の説明欄では決定キーで道具を使わずスクロール�
     battle.syncViews();
     battle.showCommands();
   });
-  await page.locator('[data-cmd="item"]').click();
+  const firstCommand = page.locator('[data-cmd="skill"]');
+  await expect(firstCommand).toBeFocused();
+  await firstCommand.evaluate((button) => {
+    button.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    const focused = document.activeElement;
+    if (focused instanceof HTMLButtonElement && focused.dispatchEvent(enter)) focused.click();
+  });
   const option = page.locator('[data-item]');
   await expect(option).toBeFocused();
   await page.keyboard.press('Tab');
@@ -143,6 +231,32 @@ for (const viewport of [
       battle.syncViews();
       battle.showCommands();
     });
+    const searches = await page.evaluate(() => {
+      const battle = window.__nq.scene.getScene('Battle') as unknown as {
+        hasQuestion(skill: unknown): boolean;
+        commandEvaluationContext(): unknown;
+        itemOptions(): unknown;
+        swapOptions(): unknown;
+      };
+      const original = battle.hasQuestion;
+      let calls = 0;
+      battle.hasQuestion = (skill) => {
+        calls += 1;
+        return original.call(battle, skill);
+      };
+      try {
+        battle.commandEvaluationContext();
+        const baseline = calls;
+        battle.itemOptions();
+        const item = calls - baseline;
+        battle.swapOptions();
+        return { baseline, item, swap: calls - baseline - item };
+      } finally {
+        battle.hasQuestion = original;
+      }
+    });
+    expect(searches.baseline).toBeGreaterThan(0);
+    expect(searches).toMatchObject({ item: 0, swap: 0 });
     for (const menu of ['item', 'swap']) {
       await page.locator(`[data-cmd="${menu}"]`).click();
       const options = page.locator('.nq-menu .nq-opt');
@@ -215,8 +329,16 @@ for (const viewport of [
         }
         await page.setViewportSize(viewport);
       }
-      await page.getByRole('button', { name: /もどる/ }).click();
+      const battleSnapshot = () =>
+        page.evaluate(() => {
+          const { state } = window.__nq.scene.getScene('Battle') as MenuBattle;
+          return { turn: state.turn, items: state.ally.items, active: state.ally.activeMonsterIndex };
+        });
+      const beforeBack = await battleSnapshot();
+      await page.getByRole('button', { name: /もどる/ }).focus();
+      await page.keyboard.press('z');
       await expect(page.locator('[data-cmd="skill"]')).toBeVisible();
+      expect(await battleSnapshot()).toEqual(beforeBack);
     }
     expect(errors).toEqual([]);
   });

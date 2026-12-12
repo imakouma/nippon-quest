@@ -4,8 +4,9 @@
   "name": "シナノガワノヌシ",
   "area": "niigata",
   "motifId": "shinanogawa",
-  "element": "mizu",
-  "weakness": "mori",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 208.8,
     "mp": 28.2,

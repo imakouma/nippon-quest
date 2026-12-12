@@ -4,8 +4,9 @@
   "name": "シラトリン",
   "area": "miyagi",
   "motifId": "izunuma",
-  "element": "mizu",
-  "weakness": "mori",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 20.4,
     "mp": 6,

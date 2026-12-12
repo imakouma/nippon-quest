@@ -4,8 +4,9 @@
   "name": "ヒメマッス",
   "area": "aomori",
   "motifId": "towada-ko",
-  "element": "mizu",
-  "weakness": "mori",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 18,
     "mp": 4.2,

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NIHON QUEST｜属性相性図</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #111827;
+      color: #f7ede0;
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 1040px;
+      margin: auto;
+      padding: clamp(14px, 4vw, 36px);
+    }
+    h1 {
+      margin: 0 0 4px;
+    }
+    p {
+      color: #c0c6d3;
+      margin: 0 0 14px;
+    }
+    .triangles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    section {
+      border: 1px solid #3b465b;
+      border-radius: 14px;
+      background: #1b2537;
+      padding: 14px;
+      text-align: center;
+    }
+    h2 {
+      margin: 0 0 2px;
+      font-size: 18px;
+    }
+    .diagram {
+      display: block;
+      width: 100%;
+      max-width: 340px;
+      margin: auto;
+      overflow: visible;
+    }
+    .wide .diagram {
+      max-width: 690px;
+    }
+    .diagram-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 20px;
+      margin: 6px 0 14px;
+    }
+    .diagram-legend b {
+      font-weight: 650;
+    }
+    .major {
+      color: #91dbc2;
+    }
+    .minor {
+      color: #b7a7f0;
+    }
+    a {
+      display: inline-block;
+      margin-top: 14px;
+      color: #f3cb78;
+    }
+    .node-label {
+      fill: #f7ede0;
+      font-size: 14px;
+      font-weight: 750;
+      text-anchor: middle;
+    }
+    .node-subject {
+      fill: #c0c6d3;
+      font-size: 10px;
+      text-anchor: middle;
+    }
+    .node-symbol {
+      font-size: 25px;
+      font-weight: 800;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+    @media (max-width: 580px) {
+      .triangles {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <main>
+    <h1>属性相性図</h1>
+    <p>矢印は「攻撃する属性 → 弱点を突かれる属性」。逆向きに攻撃すると不利です。</p>
+    <section class="wide">
+      <div class="diagram-legend">
+        <b class="major">緑 → 2倍 ／ 逆向き 0.5倍</b>
+        <b class="minor">紫 → 1.5倍 ／ 逆向き 0.75倍</b>
+      </div>
+      <div id="cross"></div>
+    </section>
+    <a href="./">倍率つきの相性表を見る</a>
+    <p><a href="../index.html">ローカル確認ツール</a></p>
+  </main>
+  <script type="module" src="./arrows.js"></script>
+</html>

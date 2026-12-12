@@ -4,8 +4,9 @@
   "name": "デンパオー",
   "area": "tokyo",
   "motifId": "tokyo-tower",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 67.2,
     "mp": 10.8,
@@ -63,7 +64,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "hikari",
+      "element": "denki",
       "skills": [
         "sk-hikari-no-ya"
       ],

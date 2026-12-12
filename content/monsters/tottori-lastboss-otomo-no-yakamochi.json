@@ -4,8 +4,9 @@
   "name": "大伴家持[おおとものやかもち]",
   "area": "tottori",
   "motifId": "inshu-washi",
-  "element": "mizu",
-  "weakness": "mori",
+  "element": "hino",
+  "subjectAffinity": "kokugo",
+  "weakness": "mizu",
   "baseStats": {
     "hp": 296.4,
     "mp": 37.8,
@@ -72,7 +73,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "hikari",
+      "element": "denki",
       "skills": [
         "sk-konjiki-no-kiba",
         "sk-uzushio"

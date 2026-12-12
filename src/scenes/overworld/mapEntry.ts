@@ -1,3 +1,4 @@
+import { overlapsUnsafeObject } from './importedLocation';
 import type { MapTransitionRequest } from './mapTransitionPipeline';
 
 export type MapEntryFacing = 'down' | 'left' | 'right' | 'up';
@@ -16,6 +17,8 @@ export interface MapEntryObject {
   type: string;
   x?: number;
   y?: number;
+  width?: number;
+  height?: number;
 }
 
 export interface MapEntryMap {
@@ -84,7 +87,7 @@ export function resolveMapEntry({ request, map, saved }: ResolveMapEntryInput): 
     if (named) return named;
   }
 
-  if (saved?.mapKey === map.key) {
+  if (saved?.mapKey === map.key && !overlapsUnsafeObject(map.objects, saved.x, saved.y, 'transition')) {
     const restored = entry(saved.x, saved.y, saved.facing ?? DEFAULT_FACING, 'saved-position');
     if (restored) return restored;
   }

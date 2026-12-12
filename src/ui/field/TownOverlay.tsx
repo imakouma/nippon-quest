@@ -44,7 +44,8 @@ export interface TownOverlayProps {
   empty: string;
   message: string | null;
   focusKey?: string;
-  keys: string;
+  keys?: string;
+  purchase?: boolean;
   onAct: (key: string) => void;
   onClose: () => void;
 }
@@ -59,15 +60,17 @@ export function TownOverlay({
   message,
   focusKey,
   keys,
+  purchase,
   onAct,
   onClose,
 }: TownOverlayProps) {
-  const [sel, setSel] = useState(() =>
+  const [selectedIndex, setSel] = useState(() =>
     Math.max(
       0,
       rows.findIndex((r) => r.key === focusKey),
     ),
   );
+  const sel = Math.min(selectedIndex, Math.max(0, rows.length - 1));
   const row = rows[sel];
   const dialogRef = useRef<HTMLDivElement>(null);
   const selectedControl = icon === 'role-barber' ? '.nq-barber-choice.nq-focus' : '.nq-town-list .nq-focus';
@@ -75,41 +78,62 @@ export function TownOverlay({
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      dialogRef.current?.querySelector<HTMLElement>(selectedControl)?.focus();
+      dialogRef.current?.querySelector<HTMLElement>(row ? selectedControl : '.nq-back')?.focus();
     });
     return () => cancelAnimationFrame(frame);
-  }, [sel, selectedControl]);
+  }, [row?.key, selectedControl]);
 
-  const pick = (k: number) => {
-    if (k === sel || !rows[k]) return;
+  const pick = (k: number, fromKeyboard = false) => {
+    if (k === live.current.sel || !rows[k]) return;
     playSfx('move');
+    live.current.sel = k;
     setSel(k);
+    if (!fromKeyboard) return;
+    if (icon === 'role-barber') {
+      dialogRef.current
+        ?.querySelector<HTMLButtonElement>(`.nq-barber-choice[data-row-index="${k}"]`)
+        ?.focus();
+    } else {
+      dialogRef.current?.querySelectorAll<HTMLButtonElement>('.nq-town-list button')[k]?.focus();
+    }
   };
   const act = () => {
-    if (!row?.action?.ok) {
+    const selected = rows[live.current.sel];
+    if (!selected?.action?.ok) {
       playSfx('miss');
       return;
     }
-    onAct(row.key);
+    onAct(selected.key);
   };
 
   const live = useRef({ pick, act, onClose, sel, n: rows.length });
   live.current = { pick, act, onClose, sel, n: rows.length };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.repeat && ['Enter', ' ', 'z', 'Z'].includes(e.key)) {
+        e.preventDefault();
+        return;
+      }
       const inControl =
         e.target instanceof HTMLElement &&
         e.target.closest('button, input, select, textarea, [contenteditable="true"]');
       if (inControl && (e.key === 'Enter' || e.key === ' ')) return;
+      if (inControl && dialogRef.current?.contains(inControl) && (e.key === 'z' || e.key === 'Z')) {
+        if (inControl instanceof HTMLButtonElement) {
+          inControl.click();
+          e.preventDefault();
+        }
+        return;
+      }
       const L = live.current;
       switch (e.key) {
         case 'ArrowUp':
         case 'ArrowLeft':
-          if (L.n) L.pick((L.sel - 1 + L.n) % L.n);
+          if (L.n) L.pick((L.sel - 1 + L.n) % L.n, true);
           break;
         case 'ArrowDown':
         case 'ArrowRight':
-          if (L.n) L.pick((L.sel + 1) % L.n);
+          if (L.n) L.pick((L.sel + 1) % L.n, true);
           break;
         case 'Enter':
         case ' ':
@@ -179,6 +203,7 @@ export function TownOverlay({
                           key={option.key}
                           type="button"
                           class={`nq-barber-choice ${index === sel ? 'nq-focus' : ''}`}
+                          data-row-index={index}
                           aria-label={displayText(option.name)}
                           aria-pressed={!!option.tag}
                           aria-current={index === sel ? 'true' : undefined}
@@ -197,7 +222,7 @@ export function TownOverlay({
           </div>
           <footer class="nq-barber-foot">
             {message && <RubyLabel text={message} class="nq-party-msg" />}
-            <RubyLabel class="nq-wmap-keys" text={keys} />
+            {keys && <RubyLabel class="nq-wmap-keys" text={keys} />}
             {row?.action && (
               <button
                 type="button"
@@ -240,8 +265,10 @@ export function TownOverlay({
                     type="button"
                     class={`nq-opt ${k === sel ? 'nq-focus' : ''} ${x.dim ? 'nq-town-dim' : ''}`}
                     aria-current={k === sel ? 'true' : undefined}
-                    onPointerEnter={() => pick(k)}
-                    onClick={() => (k === sel ? act() : pick(k))}
+                    onPointerEnter={(event) => {
+                      if (event.pointerType === 'mouse') pick(k);
+                    }}
+                    onClick={() => (k === live.current.sel ? act() : pick(k))}
                   >
                     <span class="nq-amap-cur">{k === sel && <span class="nq-heart">♥</span>}</span>
                     {x.icon && <img class="nq-item-icon nq-town-icon" src={x.icon} alt="" />}
@@ -274,7 +301,9 @@ export function TownOverlay({
                 )}
                 <div class="nq-party-who">
                   <RubyLabel text={row.name} class="nq-party-name" />
-                  {(row.sub ?? row.right) && <span class="nq-party-sub">{row.sub ?? row.right}</span>}
+                  {!purchase && (row.sub ?? row.right) && (
+                    <span class="nq-party-sub">{row.sub ?? row.right}</span>
+                  )}
                 </div>
               </div>
               <ul class="nq-town-lines">
@@ -291,7 +320,7 @@ export function TownOverlay({
             <div class="nq-wmap-foot nq-party-foot">
               <button
                 type="button"
-                class={`nq-opt nq-wmap-go ${row.action.ok ? 'nq-party-evolve-ok' : ''}`}
+                class={`nq-opt nq-wmap-go ${purchase ? 'nq-town-buy' : ''} ${row.action.ok ? 'nq-party-evolve-ok' : ''}`}
                 disabled={!row.action.ok}
                 onClick={act}
               >
@@ -300,7 +329,7 @@ export function TownOverlay({
               </button>
             </div>
           )}
-          <RubyLabel class="nq-wmap-keys" text={keys} />
+          {keys && <RubyLabel class="nq-wmap-keys" text={keys} />}
         </div>
       </div>
     </div>

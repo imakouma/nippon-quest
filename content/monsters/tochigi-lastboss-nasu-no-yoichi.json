@@ -4,7 +4,8 @@
   "name": "那須与一[なすのよいち]",
   "area": "tochigi",
   "motifId": "nasu-kogen",
-  "element": "kaze",
+  "element": "denki",
+  "subjectAffinity": "rika",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 188.4,

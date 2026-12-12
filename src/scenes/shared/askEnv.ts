@@ -76,22 +76,24 @@ export function recordLearningResult(
   return event;
 }
 
+export function questionImageUrl(path: string): string {
+  return `${import.meta.env.BASE_URL.replace(/\/$/, '')}/assets/${path}`;
+}
+
 export function buildAskEnv(o: AskEnvOptions): AskEnv {
   if (typeof o.getGame !== 'function') throw new TypeError('buildAskEnv requires getGame');
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   const st = o.content.settings;
-  const scale = o.gs.settings.timeLimitScale ?? 1;
   return {
     bank: o.bank,
     mastery: o.mastery,
     rng: o.rng,
     host: o.host,
-    assets: { image: (p) => `${base}/assets/${p}`, audio: (p) => `${base}/assets/${p}` },
+    assets: { image: questionImageUrl, audio: (p) => `${base}/assets/${p}` },
     speak: o.speak,
     playerGrade: o.gs.learning.grade,
-    timeLimitSecByGrade: Object.fromEntries(
-      Object.entries(st.timeLimitSecByGrade).map(([g, sec]) => [g, sec * scale]),
-    ),
+    timeLimitSecByGrade: st.timeLimitSecByGrade,
+    timeLimitScale: o.gs.settings.timeLimitScale,
     battleTiming: o.reason === 'battle',
     unlimitedTime: o.practice === true && o.gs.settings.practiceUnlimitedTime === true,
     recentWindow: st.recentQuestionWindow,
@@ -173,7 +175,13 @@ export function buildAskEnv(o: AskEnvOptions): AskEnv {
  */
 export function relaxedQueries(q: QuestionQuery): QuestionQuery[] {
   const plain: QuestionQuery = { subject: q.subject, gradeRange: q.gradeRange };
-  return [q, { ...plain, tags: q.tags }, plain, { ...plain, gradeRange: [1, 6] }];
+  const queries = [q];
+  if (q.type || q.units?.length || q.excludeIds?.length || q.preferUnits !== undefined) {
+    queries.push({ ...plain, tags: q.tags });
+  }
+  if (q.tags?.length) queries.push(plain);
+  if (q.gradeRange[0] !== 1 || q.gradeRange[1] !== 6) queries.push({ ...plain, gradeRange: [1, 6] });
+  return queries;
 }
 
 /** 出せる問題が見つかるまで順に試して score を返す。どれも無ければ null */

@@ -4,8 +4,9 @@
   "name": "ナナツカゲノミコト",
   "area": "kanto",
   "motifId": "information-network",
-  "element": "yami",
-  "weakness": "hikari",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 456,
     "mp": 64.8,
@@ -64,7 +65,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.66,
-      "element": "kaze",
+      "element": "esper",
       "skills": [
         "sk-habataki",
         "sk-yami-no-uta",
@@ -74,7 +75,7 @@
     },
     {
       "hpBelow": 0.25,
-      "element": "hikari",
+      "element": "denki",
       "skills": [
         "sk-hikari-no-ya",
         "sk-shiraberu",

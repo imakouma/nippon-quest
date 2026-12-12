@@ -16,9 +16,10 @@ export function preloadRegionBossVisuals(
   content: ContentIndex | undefined,
   areaId: string,
   game: GameState | undefined,
+  revealAll = false,
 ): void {
   for (const region of content?.areas.get(areaId)?.regions ?? []) {
-    if (region.boss && !regionBossDefeated(game?.progress, areaId, region.id))
+    if (region.boss && (revealAll || !regionBossDefeated(game?.progress, areaId, region.id)))
       preloadMonsterVisual(scene, content, region.boss.monsterId);
   }
 }

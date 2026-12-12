@@ -11,7 +11,7 @@
       "eigo.g3.alphabet-small"
     ],
     "power": 100,
-    "element": "kaze",
+    "element": "esper",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -32,7 +32,7 @@
       "eigo.g3.greetings-preferences"
     ],
     "power": 150,
-    "element": "kaze",
+    "element": "esper",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -53,7 +53,7 @@
       "eigo.g3.greetings-preferences"
     ],
     "power": 150,
-    "element": "kaze",
+    "element": "esper",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -74,7 +74,7 @@
       "eigo.g3.sea"
     ],
     "power": 100,
-    "element": "kaze",
+    "element": "esper",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -95,7 +95,7 @@
       "eigo.g4.actions"
     ],
     "power": 150,
-    "element": "kaze",
+    "element": "esper",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -116,7 +116,7 @@
       "eigo.g4.days-time-routines"
     ],
     "power": 180,
-    "element": "kaze",
+    "element": "esper",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -137,7 +137,7 @@
       "eigo.g4.days-time-routines"
     ],
     "power": 180,
-    "element": "kaze",
+    "element": "esper",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -158,7 +158,7 @@
       "eigo.g4.directions-requests"
     ],
     "power": 265,
-    "element": "kaze",
+    "element": "esper",
     "mp": 0,
     "gauge": 2,
     "costGauge": 50,
@@ -179,7 +179,7 @@
       "eigo.g4.directions-requests"
     ],
     "power": 265,
-    "element": "kaze",
+    "element": "esper",
     "mp": 0,
     "gauge": 2,
     "costGauge": 50,
@@ -201,7 +201,7 @@
       "eigo.g5.town-abilities-writing"
     ],
     "power": 220,
-    "element": "kaze",
+    "element": "esper",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -222,7 +222,7 @@
       "eigo.g5.alphabet-self-introduction"
     ],
     "power": 210,
-    "element": "kaze",
+    "element": "esper",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -243,7 +243,7 @@
       "eigo.g5.daily-life-shopping"
     ],
     "power": 245,
-    "element": "kaze",
+    "element": "esper",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -264,7 +264,7 @@
       "eigo.g5.town-abilities-writing"
     ],
     "power": 355,
-    "element": "kaze",
+    "element": "esper",
     "mp": 0,
     "gauge": 2,
     "costGauge": 50,
@@ -285,7 +285,7 @@
       "eigo.g6.school-life-past"
     ],
     "power": 280,
-    "element": "kaze",
+    "element": "esper",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -306,7 +306,7 @@
       "eigo.g6.culture-travel-reading"
     ],
     "power": 320,
-    "element": "kaze",
+    "element": "esper",
     "mp": 0,
     "gauge": 1,
     "costGauge": 0,
@@ -327,7 +327,7 @@
       "eigo.g6.dreams-global-writing"
     ],
     "power": 455,
-    "element": "kaze",
+    "element": "esper",
     "mp": 0,
     "gauge": 2,
     "costGauge": 50,

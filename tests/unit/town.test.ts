@@ -1,16 +1,19 @@
+import { KNOWLEDGE_TALISMAN_IDS, knowledgeTalismanSubject } from '../../src/shared/musubiDama';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import ja from '../../content/i18n/ja.json';
+import { setDictionary } from '../../src/ui/i18n';
 import type { ContentIndex } from '../../src/core/content/loader';
 import {
   acceptMission,
   buyItem,
   canCraft,
-  claimDexReward,
   completeMission,
   craft,
-  dexProgress,
+  evaluateDexClerk,
   INN_PRICE,
   innRest,
   knownRecipes,
+  missionProgress,
   missionStatus,
   missionsFor,
   MP_DRINK_ITEM_IDS,
@@ -23,6 +26,8 @@ import {
   developerVisitQuarantined,
   normalizeUnavailableDeveloperTravel,
 } from '../../src/core/progression/developerTravel';
+import { evolve } from '../../src/core/progression/evolution';
+import { chooseStoryCompanion } from '../../src/core/progression/storyCompanion';
 import { useItem } from '../../src/core/progression/inventory';
 import { createNewGame } from '../../src/core/state/newGame';
 import type { GameState } from '../../src/core/state/schema';
@@ -40,6 +45,7 @@ const titles = {
 
 beforeAll(async () => {
   c = await content();
+  setDictionary(ja);
 });
 
 const fresh = (): GameState => createNewGame({ name: 'テスト', grade: 3 }, 1000);
@@ -48,13 +54,33 @@ describe('おみせ・やどや・かじや', () => {
   it('選んだ売買の品だけを表示する', () => {
     const game = { ...fresh(), inventory: { 'aomori-ringo': 1 } };
     const stock = shopStock(c.areas.get('aomori')!, c.items);
-    const buy = shopRows(stock, c.items, game, 'buy');
-    const sell = shopRows(stock, c.items, game, 'sell');
+    const items = new Map(c.items);
+    const get = vi.spyOn(items, 'get');
+    const buy = shopRows(stock, items, game, 'buy');
+    expect(get.mock.calls.map(([id]) => id)).toEqual(stock.map((entry) => entry.itemId));
+    get.mockClear();
+    const sell = shopRows(stock, items, game, 'sell');
+    expect(get.mock.calls.map(([id]) => id)).toEqual(['aomori-ringo']);
     expect(buy.length).toBeGreaterThan(0);
     expect(buy.every((row) => !row.key.startsWith('sell:'))).toBe(true);
     expect(sell.map((row) => row.key)).toEqual(['sell:aomori-ringo']);
     expect(shopRows(stock, c.items, { ...game, inventory: {} }, 'sell')).toEqual([]);
   });
+  it('おかねが足りても所持数が上限の品は買えないと表示する', () => {
+    const game = fresh();
+    const entry = { itemId: 'aomori-ringo', price: 1 };
+    game.inventory[entry.itemId] = Number.MAX_SAFE_INTEGER;
+    const row = shopRows([entry], c.items, game, 'buy')[0]!;
+    expect(row.action?.ok).toBe(false);
+    expect(row.lines).toContain('この どうぐは これいじょう もてないよ。');
+    expect(row.lines).not.toContain('おかねが たりないよ…');
+    expect(buyItem(game, entry)).toBeNull();
+
+    game.inventory[entry.itemId]--;
+    expect(shopRows([entry], c.items, game, 'buy')[0]?.action?.ok).toBe(true);
+    expect(buyItem(game, entry)?.inventory[entry.itemId]).toBe(Number.MAX_SAFE_INTEGER);
+  });
+
   it('青森の おみせは content の品ぞろえ、無い県は その県の どうぐ', () => {
     expect(shopStock(c.areas.get('aomori')!, c.items).map((s) => s.itemId)).toContain('aomori-ringo');
     const akita = shopStock(c.areas.get('akita')!, c.items);
@@ -66,10 +92,41 @@ describe('おみせ・やどや・かじや', () => {
           ['common-musubi-dama', 'common-kizuna-musubi-dama', 'common-kiwami-musubi-dama'].includes(
             s.itemId,
           ) ||
-          (MP_DRINK_ITEM_IDS as readonly string[]).includes(s.itemId),
+          (MP_DRINK_ITEM_IDS as readonly string[]).includes(s.itemId) ||
+          knowledgeTalismanSubject(s.itemId) !== undefined,
       ),
     ).toBe(true);
     expect(akita.every((s) => s.price > 0)).toBe(true);
+  });
+
+  it('青森の店では6教科すべての知識のふだを買える', () => {
+    const stock = shopStock(c.areas.get('aomori')!, c.items);
+    for (const itemId of Object.values(KNOWLEDGE_TALISMAN_IDS)) {
+      const entry = stock.find((row) => row.itemId === itemId);
+      expect(entry?.price).toBe(30);
+      expect(buyItem(fresh(), entry!)?.inventory[itemId]).toBe(1);
+      expect(c.items.get(itemId)?.use?.recruit).toBe(true);
+    }
+  });
+
+  it('自動の品ぞろえは特産品が6個見つかったら残りを読まない', () => {
+    const area = c.areas.get('hokkaido')!;
+    expect(area.shop).toHaveLength(0);
+    const items = new Map(c.items);
+    const entries = [...items.values()];
+    const local = entries.filter(
+      (item) => item.areaOrigin === area.id && item.price && ['consumable', 'material'].includes(item.kind),
+    );
+    expect(local.length).toBeGreaterThan(6);
+    const values = items.values();
+    const next = vi.spyOn(values, 'next');
+    vi.spyOn(items, 'values').mockReturnValueOnce(values);
+    const stock = shopStock(area, items);
+
+    expect(stock.slice(0, 6).map(({ itemId }) => itemId)).toEqual(local.slice(0, 6).map(({ id }) => id));
+    expect(stock.map(({ itemId }) => itemId)).not.toContain(local[6]!.id);
+    expect(stock.map(({ itemId }) => itemId)).toContain('common-musubi-dama');
+    expect(next).toHaveBeenCalledTimes(entries.indexOf(local[5]!) + 1);
   });
 
   it('むすび玉は全ての町で、30Gの商品と1枠だけ並ぶ', () => {
@@ -171,6 +228,21 @@ describe('おみせ・やどや・かじや', () => {
     expect(sellItem(gs, keyItem)).toBeNull();
   });
 
+  it('持ち込み中の道具を売り切ると配置が外れ、買い直しても自動では入らない', () => {
+    const game = fresh();
+    const apple = c.items.get('aomori-ringo')!;
+    game.inventory[apple.id] = 2;
+    game.party.bagItems = [apple.id, 'common-musubi-dama'];
+    const partial = sellItem(game, apple)!;
+    expect(partial.party.bagItems).toEqual(game.party.bagItems);
+    const soldOut = sellItem(partial, apple)!;
+    expect(soldOut.party.bagItems).toEqual(['common-musubi-dama']);
+    expect(buyItem(soldOut, { itemId: apple.id, price: apple.price! })?.party.bagItems).toEqual([
+      'common-musubi-dama',
+    ]);
+    expect(game.party.bagItems).toContain(apple.id);
+  });
+
   it('やどやの ねだんは 100G で、おかねが あれば 100G はらって とまる', () => {
     expect(INN_PRICE).toBe(100);
     gs = fresh();
@@ -256,6 +328,26 @@ describe('おみせ・やどや・かじや', () => {
     expect(gs.inventory['aomori-ringo']).toBe(2);
   });
 
+  it.each([3, Number.MAX_SAFE_INTEGER])(
+    '素材と完成品が同じとき、消費後の在庫に加算する（作成前 %s 個）',
+    (initial) => {
+      gs = fresh();
+      const itemId = 'aomori-ringo';
+      gs.inventory[itemId] = initial;
+      const recipe = {
+        id: 'same-result-material-test',
+        result: { itemId, n: 1 },
+        materials: [{ itemId, n: 2 }],
+        gold: 0,
+        unlockedByDefault: true,
+      };
+
+      expect(canCraft(gs, recipe)).toBe(true);
+      expect(craft(gs, recipe)?.inventory[itemId]).toBe(initial - 1);
+      expect(gs.inventory[itemId]).toBe(initial);
+    },
+  );
+
   it('完成品の所持数が安全整数を超える場合は制作しない', () => {
     gs = fresh();
     const recipe = knownRecipes(c.recipes.values(), gs).find((r) => r.id === 'rc-nebuta-no-kabuto')!;
@@ -269,12 +361,47 @@ describe('おみせ・やどや・かじや', () => {
 });
 
 describe('けいじばん', () => {
+  it('仲間にしたネブタンは報告前に進化しても依頼を達成できる', () => {
+    const mission = missionsFor(c.areas.get('aomori')!, c.monsters, c.items, titles).find(
+      (entry) => entry.id === 'aomori-ms-04',
+    )!;
+    const game = acceptMission(chooseStoryCompanion(fresh(), 'iwate-kagurabi'), mission);
+    const owned = game.party.owned[0]!;
+    owned.monsterId = 'aomori-nebutan';
+    expect(missionStatus(game, mission)).toBe('ready');
+
+    game.progress.counters['recruit:aomori-nebutan'] = 1;
+    game.inventory['aomori-nebuta-no-omamori'] = 1;
+    const evolved = evolve(game, owned.uid, c.monsters, c.xp.monster)!;
+    expect(evolved.party.owned[0]?.monsterId).toBe('aomori-nebuta-musha');
+    expect(missionStatus(evolved, mission)).toBe('ready');
+    expect(completeMission(evolved, mission)?.state.progress.missions[mission.id]?.status).toBe('done');
+  });
+
   it('たのみごとの無い県にも 自動で用意される', () => {
     const ms = missionsFor(c.areas.get('akita')!, c.monsters, c.items, titles);
     expect(ms.length).toBeGreaterThanOrEqual(2);
     expect(
       ms.every((m) => c.monsters.has(m.condition.split(':')[1]!) || c.items.has(m.condition.split(':')[1]!)),
     ).toBe(true);
+  });
+
+  it('自動依頼は対象の食べ物が見つかった時点でアイテム走査を止める', () => {
+    const area = c.areas.get('akita')!;
+    const items = new Map(c.items);
+    const expected = missionsFor(area, c.monsters, items, titles);
+    const foodId = expected
+      .find(({ condition }) => condition.startsWith('collect:'))!
+      .condition.split(':')[1];
+    const throughFood = [...items.values()].findIndex(({ id }) => id === foodId) + 1;
+    expect(throughFood).toBeGreaterThan(0);
+    expect(throughFood).toBeLessThan(items.size);
+    const iterator = items.values();
+    const next = vi.spyOn(iterator, 'next');
+    vi.spyOn(items, 'values').mockReturnValue(iterator);
+
+    expect(missionsFor(area, c.monsters, items, titles)).toEqual(expected);
+    expect(next).toHaveBeenCalledTimes(throughFood);
   });
 
   it('たおす たのみごとは うけてから かぞえる → ほうこくで ごほうび', () => {
@@ -295,6 +422,19 @@ describe('けいじばん', () => {
     s = done.state;
     expect(completeMission(s, m)).toBeNull();
   });
+  it('りんごを渡した後も達成済み依頼の進捗は10/10になる', () => {
+    const mission = missionsFor(c.areas.get('aomori')!, c.monsters, c.items, titles).find(
+      (entry) => entry.id === 'aomori-ms-03',
+    )!;
+    const accepted = acceptMission(fresh(), mission);
+    expect(missionProgress(accepted, mission)).toEqual({ have: 0, need: 10 });
+    accepted.inventory['aomori-ringo'] = 10;
+    const done = completeMission(accepted, mission)!;
+
+    expect(done.state.inventory['aomori-ringo']).toBe(0);
+    expect(missionStatus(done.state, mission)).toBe('done');
+    expect(missionProgress(done.state, mission)).toEqual({ have: 10, need: 10 });
+  });
 });
 
 describe('まちの ひと・ずかんがかり', () => {
@@ -308,13 +448,50 @@ describe('まちの ひと・ずかんがかり', () => {
     }
   });
 
+  it('まつり・れきしの贈り物では代わりのおやつを探さない', () => {
+    const area = c.areas.get('aomori')!;
+    const motif = area.motifs[0]!;
+    const items = new Map(c.items);
+    const get = vi.spyOn(items, 'get');
+    const first = { ...area, motifs: [{ ...motif, kind: 'festival' as const }] };
+    const second = { ...area, motifs: [{ ...motif, kind: 'history' as const }] };
+    expect(villagerGift(first, 'npc_talk_1', items)).toEqual({ gold: 30 });
+    expect(villagerGift(second, 'npc_talk_1', items)).toEqual({ xp: 30 });
+    expect(get).not.toHaveBeenCalled();
+  });
+
+  it('県の発見数を数えるとき長い発見履歴は一度だけ読む', () => {
+    const area = c.areas.get('aomori')!;
+    const game = fresh();
+    const stamp = `aomori.${area.motifs[0]!.id}`;
+    const history = [...Array.from({ length: 500 }, (_, index) => `outside.${index}`), stamp, stamp];
+    let reads = 0;
+    game.dex.motifs = new Proxy(history, {
+      get(target, key, receiver) {
+        if (typeof key === 'string' && /^\d+$/.test(key)) reads++;
+        return Reflect.get(target, key, receiver);
+      },
+    });
+    expect(evaluateDexClerk(game, area).progress.found).toBe(1);
+    expect(reads).toBe(history.length);
+  });
+
   it('めいしょを 3 こ 見つけるごとに 1 だん。もらうのは 1 回だけ', () => {
     const area = c.areas.get('aomori')!;
     gs = fresh();
     gs.dex.motifs = area.motifs.slice(0, 3).map((m) => `aomori.${m.id}`);
-    expect(dexProgress(gs, area).tiers).toBe(1);
-    const got = claimDexReward(gs, area)!;
-    expect(got.state.player.gold).toBe(gs.player.gold + 30);
-    expect(claimDexReward(got.state, area)).toBeNull();
+    const scan = vi.spyOn(area.motifs, 'filter');
+    try {
+      const { progress, reward } = evaluateDexClerk(gs, area);
+      expect(scan).toHaveBeenCalledTimes(1);
+      expect(progress).toMatchObject({ found: 3, tiers: 1, claimed: 0 });
+      expect(reward!.state.player.gold).toBe(gs.player.gold + 30);
+      expect(evaluateDexClerk(reward!.state, area)).toMatchObject({
+        progress: { found: 3, tiers: 1, claimed: 1 },
+        reward: null,
+      });
+    } finally {
+      scan.mockRestore();
+    }
   });
 });

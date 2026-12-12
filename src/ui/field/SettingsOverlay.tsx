@@ -25,19 +25,28 @@ export function SettingsOverlay({
   onClose: () => void;
 }) {
   const [page, setPage] = useState<'controls' | 'sound'>();
+  const lastPage = useRef<'controls' | 'sound'>('controls');
   const [playing, setPlaying] = useState(false);
   const direction = useRef<VirtualStickDirection | null>(null);
+  const stepDirection = useRef<VirtualStickDirection | null>(null);
   const setDirection = (next: VirtualStickDirection | null) => {
     direction.current = next;
   };
   const pointer = useRef<number>();
-  const dialogRef = useRef<HTMLElement>(null);
-  useModalFocus(dialogRef, page ? '.nq-settings-back' : '.nq-settings-card');
-  const back = () => {
+  const resetPracticeInput = () => {
+    pointer.current = undefined;
     direction.current = null;
+    stepDirection.current = null;
+  };
+  const dialogRef = useRef<HTMLElement>(null);
+  useModalFocus(dialogRef, page ? '.nq-settings-back' : `[data-settings-page="${lastPage.current}"]`);
+  const back = () => {
+    resetPracticeInput();
     setPlaying(false);
-    if (page) setPage(undefined);
-    else onClose();
+    if (page) {
+      lastPage.current = page;
+      setPage(undefined);
+    } else onClose();
   };
   const control = game.settings.movementControl ?? 'stick';
   const defaults = { ...idleLayout, opacity: control === 'stick' ? 42 : 100 };
@@ -50,13 +59,10 @@ export function SettingsOverlay({
     const bounds = event.currentTarget.getBoundingClientRect();
     const percent = (offset: number, length: number) =>
       Math.round(Math.min(1, Math.max(0, offset / length)) * 100);
-    onChange({
-      touchLayout: {
-        ...layout,
-        x: percent(event.clientX - bounds.left, bounds.width),
-        y: percent(event.clientY - bounds.top, bounds.height),
-      },
-    });
+    const x = percent(event.clientX - bounds.left, bounds.width);
+    const y = percent(event.clientY - bounds.top, bounds.height);
+    if (x === layout.x && y === layout.y) return;
+    onChange({ touchLayout: { ...layout, x, y } });
   };
   return (
     <div class="nq-wmap">
@@ -67,9 +73,17 @@ export function SettingsOverlay({
         aria-modal="true"
         aria-label={displayText(t('field.settingsMenu'))}
         onKeyDown={(event) => {
-          if (event.key !== 'Escape') return;
+          if (event.key === 'Escape') {
+            event.stopPropagation();
+            if (!event.repeat) back();
+            return;
+          }
+          if (event.key !== 'z' && event.key !== 'Z') return;
+          const button = event.target;
+          if (!(button instanceof HTMLButtonElement) || button.disabled) return;
+          event.preventDefault();
           event.stopPropagation();
-          back();
+          if (!event.repeat) button.click();
         }}
       >
         <header class="nq-menu-head">
@@ -90,7 +104,12 @@ export function SettingsOverlay({
         </header>
         {!page && (
           <div class="nq-menu-home nq-settings-cards">
-            <button type="button" class="nq-menu-card nq-settings-card" onClick={() => setPage('controls')}>
+            <button
+              type="button"
+              class="nq-menu-card nq-settings-card"
+              data-settings-page="controls"
+              onClick={() => setPage('controls')}
+            >
               <span class="nq-menu-card-icon">
                 <span class="nq-settings-cross" aria-hidden="true" />
               </span>
@@ -101,6 +120,7 @@ export function SettingsOverlay({
             <button
               type="button"
               class="nq-menu-card nq-settings-card nq-menu-card-monsters"
+              data-settings-page="sound"
               onClick={() => setPage('sound')}
             >
               <span class="nq-menu-card-icon">
@@ -142,13 +162,13 @@ export function SettingsOverlay({
               <div
                 class="nq-settings-preview"
                 onPointerDown={(event) => {
-                  if (playing || !event.isPrimary) return;
+                  if (playing || !event.isPrimary || event.button !== 0) return;
                   pointer.current = event.pointerId;
                   event.currentTarget.setPointerCapture(event.pointerId);
                   movePad(event);
                 }}
                 onPointerMove={(event) => {
-                  if (event.pointerId === pointer.current) movePad(event);
+                  if (!playing && event.pointerId === pointer.current) movePad(event);
                 }}
                 onLostPointerCapture={() => {
                   pointer.current = undefined;
@@ -160,12 +180,21 @@ export function SettingsOverlay({
                   '--touch-opacity': layout.opacity / 100,
                 }}
               >
-                <SettingsPracticeField appearance={game.player.appearance} direction={direction} />
+                <SettingsPracticeField
+                  appearance={game.player.appearance}
+                  direction={direction}
+                  stepDirection={stepDirection}
+                />
                 <div inert={!playing}>
                   {control === 'stick' ? (
                     <VirtualStick label={t('field.moveStick')} onDirection={setDirection} />
                   ) : (
-                    <DirectionPad onDirection={setDirection} />
+                    <DirectionPad
+                      onDirection={setDirection}
+                      onStep={(next) => {
+                        stepDirection.current = next;
+                      }}
+                    />
                   )}
                 </div>
               </div>
@@ -174,7 +203,7 @@ export function SettingsOverlay({
                 class="nq-back"
                 aria-pressed={playing}
                 onClick={() => {
-                  direction.current = null;
+                  resetPracticeInput();
                   setPlaying(!playing);
                 }}
               >
@@ -190,7 +219,7 @@ export function SettingsOverlay({
                     key={mode}
                     aria-pressed={control === mode}
                     onClick={() => {
-                      direction.current = null;
+                      resetPracticeInput();
                       onChange({ movementControl: mode });
                     }}
                   >

@@ -4,8 +4,9 @@
   "name": "藤堂高虎[とうどうたかとら]",
   "area": "mie",
   "motifId": "iga-ninja",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 266.4,
     "mp": 34.2,

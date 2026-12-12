@@ -4,8 +4,9 @@
   "name": "ショウギコマンダー",
   "area": "yamagata",
   "motifId": "shogi-koma",
-  "element": "tsuchi",
-  "weakness": "kaze",
+  "element": "hino",
+  "subjectAffinity": "kokugo",
+  "weakness": "mizu",
   "baseStats": {
     "hp": 25.2,
     "mp": 4.8,

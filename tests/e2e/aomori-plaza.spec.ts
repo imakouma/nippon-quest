@@ -63,6 +63,9 @@ for (const [hero, shiori, riku, variant, challenge] of [
     await expectArt('23.webp');
     await page.screenshot({ path: testInfo.outputPath('reunion.png') });
     for (let i = 0; i < 4; i++) await nextLine();
+    await readLine();
+    await expect(text).toContainText(/どの 子/);
+    await nextLine();
 
     const picker = page.locator('.nq-story-choice');
     await expect(picker.locator('p')).toContainText('いっしょに');

@@ -55,7 +55,9 @@ export class FieldPartner {
   private story?: Phaser.GameObjects.Image;
   private sprite?: Phaser.GameObjects.Image;
   private trail?: Trail;
+  private renderedProgress?: number;
   private monsterId?: string;
+  private partnerIndex = -1;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -94,16 +96,17 @@ export class FieldPartner {
       });
     } else this.clearStory();
 
-    const activePartner =
-      (kind === 'field' || kind === 'enclave') &&
-      !this.story &&
-      game?.party.owned.find(({ uid }) => uid === game.party.activeUid);
-    this.present(
-      activePartner ? content?.monsters.get(activePartner.monsterId) : undefined,
-      this.locomotion.tile(),
-      facing,
-      stepProgress,
-    );
+    const party = game?.party;
+    let definition: Monster | undefined;
+    if ((kind === 'field' || kind === 'enclave') && !this.story && party) {
+      const { activeUid, owned } = party;
+      if (owned[this.partnerIndex]?.uid !== activeUid) {
+        this.partnerIndex = owned.findIndex(({ uid }) => uid === activeUid);
+      }
+      const activePartner = owned[this.partnerIndex];
+      if (activePartner) definition = content?.monsters.get(activePartner.monsterId);
+    }
+    this.present(definition, this.locomotion.tile(), facing, stepProgress);
   }
 
   private present(definition: Monster | undefined, hero: Tile, facing: Dir, progress: number): void {
@@ -119,11 +122,13 @@ export class FieldPartner {
       else this.sprite = this.scene.add.image(0, 0, key).setOrigin(0.5, 1);
       this.sprite.setScale(24 / Math.max(this.sprite.width, this.sprite.height));
       this.monsterId = definition.id;
+      this.renderedProgress = undefined;
     }
 
-    const trail = (this.trail = companionTrail(this.trail, hero, facing, (x, y) =>
-      this.terrain.passable(x, y, ...hero),
-    ));
+    const trail = companionTrail(this.trail, hero, facing, (x, y) => this.terrain.passable(x, y, ...hero));
+    if (trail === this.trail && progress === this.renderedProgress) return;
+    this.trail = trail;
+    this.renderedProgress = progress;
     const [tx, ty] = trail.partner;
     const [hx, hy] = hero;
     const elevation = interpolateElevation(

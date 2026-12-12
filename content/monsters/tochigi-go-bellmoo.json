@@ -4,8 +4,9 @@
   "name": "ゴウベルモー",
   "area": "tochigi",
   "motifId": "nasu-kogen",
-  "element": "tsuchi",
-  "weakness": "kaze",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 37.8,
     "mp": 6.6,

@@ -4,6 +4,7 @@
  *  - 風の 刃・光の 柱・属性の かけら（火の粉・あわ・葉・風・きらめき・やみの ほのお）：輪郭なし（光って 見えるように）
  *  - 光の わ・星・こうげきの 形（ひっかき・かみつき・つき・ななめ切り・×・回転切り・地ひびき）：白。Phaser 側で 属性の色を つける
  */
+import type { Element } from '../../core/content/schemas';
 import { makeGrid, outline, paint, put, toCanvas, type Grid } from '../grid';
 import { NQ } from '../palette';
 
@@ -32,6 +33,20 @@ export type FxKind =
   | 'gust'
   | 'twinkle'
   | 'wisp';
+
+/** 属性ごとの 小さな かけら（当たると ちる・必殺技の ためで あつまる） */
+export const ELEMENT_PARTICLES: Record<Element, FxKind> = {
+  hino: 'ember',
+  mizu: 'bubble',
+  mori: 'leafbit',
+  tsuchi: 'pebble',
+  denki: 'twinkle',
+  esper: 'wisp',
+  kaze: 'gust',
+  hikari: 'twinkle',
+  yami: 'wisp',
+  none: 'twinkle',
+};
 
 export const FX_KINDS: readonly FxKind[] = [
   'fireball',

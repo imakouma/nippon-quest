@@ -4,8 +4,9 @@
   "name": "ホムラギツネ",
   "area": "hokkaido",
   "motifId": "shiretoko",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 28.2,
     "mp": 7.8,

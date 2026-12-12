@@ -4,8 +4,9 @@
   "name": "キラリコ",
   "area": "tokyo",
   "motifId": "edo-kiriko",
-  "element": "hikari",
-  "weakness": "yami",
+  "element": "mizu",
+  "subjectAffinity": "sansu",
+  "weakness": "mori",
   "baseStats": {
     "hp": 22.8,
     "mp": 6.6,

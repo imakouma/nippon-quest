@@ -129,6 +129,21 @@ export function BattleResultPanel({ r, cursor, store }: { r: ResultView; cursor:
           {title}
           {r.kind === 'victory' && <PixelIcon name="star" scale={4} />}
         </h2>
+        {r.capturedTalisman && (
+          <figure class="nq-captured-talisman" data-talisman={r.capturedTalisman.id}>
+            <div class="nq-captured-talisman-art">
+              <img src={r.capturedTalisman.icon} alt={displayText(r.capturedTalisman.name)} />
+              <img
+                class="nq-captured-talisman-monster"
+                src={r.capturedTalisman.monsterArt}
+                alt={displayText(r.capturedTalisman.monsterName)}
+              />
+            </div>
+            <figcaption>
+              <RubyLabel text={t('battle.talismanCaptured', { name: r.capturedTalisman.monsterName })} />
+            </figcaption>
+          </figure>
+        )}
         {r.kind === 'victory' && (
           <dl class="nq-result-list">
             <dt>
@@ -179,7 +194,7 @@ export function BattleResultPanel({ r, cursor, store }: { r: ResultView; cursor:
               aria-labelledby="nq-result-drops-heading"
               tabIndex={0}
               onKeyDown={(event) => {
-                if (event.key !== 'Tab') event.stopPropagation();
+                if (!['Tab', 'Enter', 'z', 'Z'].includes(event.key)) event.stopPropagation();
               }}
             >
               {r.drops.length === 0

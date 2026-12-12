@@ -4,9 +4,9 @@
  *  - 大きな地図：県のフィールドの全体（入口・★ 看板・中ボスは「？」）と、「いったことの ある ばしょ」
  *    （町・ダンジョン・島・見つけた名所）。えらんでワープできる
  * ロジックは持たない（何を描くか・どこへ行けるかは Overworld が計算して渡す）。
- * 操作：↑↓ えらぶ / Z・Enter ワープ / X・Esc・M とじる。地図のしるしをタップしても選べる。
+ * 操作：↑↓ えらぶ / Z・Enter けってい / X・Esc・M とじる。地図のしるしをタップしても選べる。
  */
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
 import { RubyLabel } from '../RubyLabel';
@@ -87,7 +87,7 @@ export function AreaMapOverlay({
   const detailScale = terrainDetailScale(zoom);
   const ref = useTerrain(map, detailScale, mode === 'goals');
   const [pan, setPan] = useState({ x: 0, y: 0 });
-  const regionLabels = journalRegionLabels(map);
+  const regionLabels = useMemo(() => (mode === 'goals' ? journalRegionLabels(map) : []), [map, mode]);
   const mapCanvasRef = useJournalLabelLayout(mode === 'goals', regionLabels, cell, mapWidth, mapHeight);
   const place = places[sel];
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -118,14 +118,10 @@ export function AreaMapOverlay({
     const level = Math.max(1, Math.min(3, next));
     if (level === current.zoom) return;
     const ratio = level / current.zoom;
-    const focused = {
-      x: x - AREA_VIEW / 2,
-      y: y - AREA_VIEW / 2,
-    };
     const nextPan = clampPan(
       {
-        x: focused.x - (focused.x - current.pan.x) * ratio,
-        y: focused.y - (focused.y - current.pan.y) * ratio,
+        x: x - (x - current.pan.x) * ratio,
+        y: y - (y - current.pan.y) * ratio,
       },
       level,
     );
@@ -163,25 +159,48 @@ export function AreaMapOverlay({
   }, [sel]);
 
   const pick = (k: number) => {
-    if (k === sel || !places[k]) return;
+    if (k === live.current.sel || !places[k]) return;
+    live.current.sel = k;
     playSfx('move');
     setSel(k);
   };
   const go = () => {
-    if (!place) return;
+    const destination = places[live.current.sel];
+    if (!destination) return;
     playSfx('select');
-    onGo(place.id);
+    onGo(destination.id);
   };
 
-  const live = useRef({ pick, go, onClose, sel, n: places.length, mode });
-  live.current = { pick, go, onClose, sel, n: places.length, mode };
+  const live = useRef({ pick, go, onClose, sel, renderedSel: sel, n: places.length, mode });
+  live.current = { pick, go, onClose, sel, renderedSel: sel, n: places.length, mode };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const inControl =
         e.target instanceof HTMLElement &&
         e.target.closest('button, input, select, textarea, [contenteditable="true"]');
-      if (inControl && (e.key === 'Enter' || e.key === ' ')) return;
       const L = live.current;
+      const confirmZ = e.key === 'z' || e.key === 'Z';
+      const nativeConfirm = e.key === 'Enter' || e.key === ' ';
+      if (
+        (confirmZ || nativeConfirm) &&
+        L.sel !== L.renderedSel &&
+        inControl &&
+        dialogRef.current?.contains(inControl) &&
+        inControl.closest('.nq-amap-list')
+      ) {
+        e.preventDefault();
+        if (!e.repeat) L.go();
+        return;
+      }
+      if (inControl && nativeConfirm) return;
+      if (confirmZ && e.repeat) return;
+      if (confirmZ && inControl && dialogRef.current?.contains(inControl)) {
+        if (inControl instanceof HTMLButtonElement) {
+          inControl.click();
+          e.preventDefault();
+        }
+        return;
+      }
       if (
         L.mode === 'goals' &&
         e.key !== 'Escape' &&
@@ -263,24 +282,27 @@ export function AreaMapOverlay({
     if (best >= 0) pick(best);
   };
 
+  const startPinch = () => {
+    const current = gesture.current;
+    const [a, b] = current.pointers.values();
+    if (!a || !b) return;
+    current.distance = Math.hypot(a.x - b.x, a.y - b.y);
+    current.zoom = view.current.zoom;
+    current.centerX = (a.x + b.x) / 2;
+    current.centerY = (a.y + b.y) / 2;
+    current.panX = view.current.pan.x;
+    current.panY = view.current.pan.y;
+    drag.current.moved = true;
+  };
+
   const onMapPointerDown = (e: PointerEvent) => {
     if (e.button !== 0) return;
     const el = e.currentTarget as HTMLElement;
     el.setPointerCapture(e.pointerId);
     const points = gesture.current.pointers;
     points.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (points.size === 2) {
-      const [a, b] = [...points.values()];
-      if (!a || !b) return;
-      gesture.current.distance = Math.hypot(a.x - b.x, a.y - b.y);
-      gesture.current.zoom = view.current.zoom;
-      gesture.current.centerX = (a.x + b.x) / 2;
-      gesture.current.centerY = (a.y + b.y) / 2;
-      gesture.current.panX = view.current.pan.x;
-      gesture.current.panY = view.current.pan.y;
-      drag.current.moved = true;
-      return;
-    }
+    if (points.size === 2) startPinch();
+    if (points.size > 1) return;
     drag.current = {
       pointerId: e.pointerId,
       x: e.clientX,
@@ -295,7 +317,7 @@ export function AreaMapOverlay({
     if (!points.has(e.pointerId)) return;
     points.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (points.size >= 2) {
-      const [a, b] = [...points.values()];
+      const [a, b] = points.values();
       if (!a || !b || gesture.current.distance <= 0) return;
       const el = e.currentTarget as HTMLElement;
       const box = el.getBoundingClientRect();
@@ -307,10 +329,14 @@ export function AreaMapOverlay({
         1,
         Math.min(3, gesture.current.zoom * (Math.hypot(a.x - b.x, a.y - b.y) / gesture.current.distance)),
       );
+      const start = gesture.current;
+      const ratio = level / start.zoom;
+      const anchorX = (start.centerX - box.left - box.width / 2) * scaleX;
+      const anchorY = (start.centerY - box.top - box.height / 2) * scaleY;
       const nextPan = clampPan(
         {
-          x: gesture.current.panX + (centerX - gesture.current.centerX) * scaleX,
-          y: gesture.current.panY + (centerY - gesture.current.centerY) * scaleY,
+          x: start.panX + (centerX - start.centerX) * scaleX + (start.panX - anchorX) * (ratio - 1),
+          y: start.panY + (centerY - start.centerY) * scaleY + (start.panY - anchorY) * (ratio - 1),
         },
         level,
       );
@@ -333,7 +359,11 @@ export function AreaMapOverlay({
   };
   const onMapPointerUp = (e: PointerEvent) => {
     const points = gesture.current.pointers;
-    points.delete(e.pointerId);
+    if (!points.delete(e.pointerId)) return;
+    if (points.size >= 2) {
+      startPinch();
+      return;
+    }
     if (points.size === 1) {
       const [pointerId, point] = [...points.entries()][0] ?? [];
       if (pointerId !== undefined && point) {
@@ -360,7 +390,11 @@ export function AreaMapOverlay({
     const isMouseWheel = !isPinch && Math.abs(e.deltaX) < 1 && Math.abs(e.deltaY) >= 50;
     if (isPinch || isMouseWheel) {
       const amount = isPinch ? -e.deltaY * 0.005 : e.deltaY < 0 ? 0.5 : -0.5;
-      zoomAt(view.current.zoom + amount, (e.clientX - box.left) * scaleX, (e.clientY - box.top) * scaleY);
+      zoomAt(
+        view.current.zoom + amount,
+        (e.clientX - box.left - box.width / 2) * scaleX,
+        (e.clientY - box.top - box.height / 2) * scaleY,
+      );
       return;
     }
     const nextPan = clampPan({
@@ -533,7 +567,9 @@ export function AreaMapOverlay({
                       type="button"
                       class={`nq-opt ${k === sel ? 'nq-focus' : ''}`}
                       aria-pressed={k === sel}
-                      onPointerEnter={() => pick(k)}
+                      onPointerEnter={(event) => {
+                        if (event.pointerType === 'mouse') pick(k);
+                      }}
                       onClick={() => (k === sel ? go() : pick(k))}
                     >
                       <span class="nq-amap-cur">{k === sel && <span class="nq-heart">♥</span>}</span>

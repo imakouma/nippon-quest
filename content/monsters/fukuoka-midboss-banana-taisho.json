@@ -4,8 +4,9 @@
   "name": "バナナタイショウ",
   "area": "fukuoka",
   "motifId": "mojiko",
-  "element": "mori",
-  "weakness": "hino",
+  "element": "esper",
+  "subjectAffinity": "eigo",
+  "weakness": "denki",
   "baseStats": {
     "hp": 100.8,
     "mp": 17.4,

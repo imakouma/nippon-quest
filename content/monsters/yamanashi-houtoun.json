@@ -4,8 +4,9 @@
   "name": "ホウトウン",
   "area": "yamanashi",
   "motifId": "houtou",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 28.2,
     "mp": 6,

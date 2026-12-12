@@ -5,7 +5,8 @@
   "area": "miyagi",
   "motifId": "naruko-kokeshi",
   "element": "tsuchi",
-  "weakness": "kaze",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 31.2,
     "mp": 6,

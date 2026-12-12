@@ -36,6 +36,10 @@ export function DexRegionPicker({
     <details
       class="nq-dex-region"
       ref={details}
+      onBlurCapture={(event) => {
+        const picker = event.currentTarget;
+        if (event.relatedTarget instanceof Node && !picker.contains(event.relatedTarget)) picker.open = false;
+      }}
       onKeyDown={(event) => {
         if (event.key !== 'Escape' || !event.currentTarget.open) return;
         event.stopPropagation();

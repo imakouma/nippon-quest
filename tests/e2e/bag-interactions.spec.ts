@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { completeNewGameSetup } from './newGame';
+import { createNewGame } from '../../src/core/state/newGame';
+import { completeNewGameSetup, seedFirstSaveSlot } from './newGame';
 
 const pageErrors = new WeakMap<Page, string[]>();
 test.beforeEach(({ page }) => {
@@ -124,6 +125,8 @@ test('A案の詳細を保ち、装備をクリックとドラッグで追加・�
   await storedWeapon.press('Space');
   await expect(bag.locator('.nq-party-info')).toContainText('れんしゅうの ぼう');
   await expect(bag.getByRole('status')).toHaveCount(0);
+  await expect(bag.locator('.nq-bag-grid [data-bag-key="hero"]')).not.toHaveClass(/nq-bag-drop-ok/);
+  await expect(bag.locator('.nq-bag-empty[data-cell-x="0"][data-cell-y="2"]')).toHaveClass(/nq-bag-drop-ok/);
   await storedWeapon.dragTo(bag.locator('.nq-bag-grid [data-bag-key="hero"]'));
   await expect(bag.getByRole('status')).toContainText('そこには おけない');
   await expect(storedWeapon).toBeVisible();
@@ -235,6 +238,28 @@ test('どうぐが増えても詳細と操作を保ち、クリック追加・�
   await expect(tiles.nth(0)).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('ArrowRight');
   await expect(tiles.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await bag.locator('[data-bag-key="hero"]').focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(tiles.last()).toBeFocused();
+  await expect(tiles.last()).toHaveAttribute('aria-pressed', 'true');
+  const filters = bag.locator('.nq-bag-filters');
+  await filters.getByRole('button', { name: 'なかま' }).click();
+  await expect(tiles).toHaveCount(2);
+  await tiles.first().click();
+  await page.keyboard.press('ArrowRight');
+  await expect(tiles.last()).toBeFocused();
+  await expect(tiles.last()).toHaveAttribute('aria-pressed', 'true');
+  const toolFilter = filters.getByRole('button', { name: 'どうぐ' });
+  await toolFilter.press('Enter');
+  await expect(toolFilter).toHaveAttribute('aria-pressed', 'true');
+  await expect(bag.locator('[data-bag-key="hero"]')).toHaveClass(/nq-focus/);
+  await page.evaluate(
+    () => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
+  );
+  await expect(toolFilter).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(filters.getByRole('button', { name: 'そうび' })).toBeFocused();
+  await filters.getByRole('button', { name: 'ぜんぶ' }).click();
   await expect(apple).toHaveAccessibleName('りんご');
   await expect(bag.locator('.nq-bag-reserve-name')).toHaveCount(0);
   await apple.click();
@@ -275,13 +300,23 @@ test('どうぐが増えても詳細と操作を保ち、クリック追加・�
   }
   await page.setViewportSize({ width: 960, height: 540 });
   await bag.locator('.nq-bag-toggle').click();
-  await expect(bag.locator('.nq-bag-packed [data-bag-key="item:aomori-ringo"]')).toBeVisible();
+  const packedApple = bag.locator('.nq-bag-packed [data-bag-key="item:aomori-ringo"]');
+  await expect(packedApple).toBeVisible();
+  await packedApple.focus();
+  await page.keyboard.down('z');
+  await expect(packedApple).toHaveCount(0);
+  await apple.focus();
+  await page.keyboard.down('z');
+  await expect(packedApple).toHaveCount(0);
+  await page.keyboard.up('z');
+  await page.keyboard.press('z');
+  await expect(packedApple).toBeVisible();
   await expect(bag.locator('.nq-party-info')).toContainText('りんご');
   await apple.dragTo(bag.locator('.nq-bag-empty').first());
   await expect(bag.locator('.nq-bag-packed [data-bag-key="item:aomori-ringo"]')).toHaveCount(1);
   await expect(bag.getByRole('status')).toContainText('どうぐは マスを');
   await bag.getByRole('button', { name: /(?:前|まえ)の どうぐを/ }).click();
-  await bag.getByRole('button', { name: /(?:次|つぎ)の どうぐを/ }).click();
+  await bag.getByRole('button', { name: /(?:次|つぎ)の どうぐを/ }).press('z');
   expect(await bag.locator('.nq-bag-packed').evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
   await page.screenshot({ path: testInfo.outputPath('bag-a-many-items.png') });
   await bag.locator('[data-bag-key="inv:aomori-ringo-no-yoroi"]').click();
@@ -374,3 +409,51 @@ test.describe('レベル上限のタッチ操作', () => {
     await page.screenshot({ path: testInfo.outputPath('dex-level-caps-hidden.png'), fullPage: true });
   });
 });
+
+for (const [device, viewport] of [
+  ['iPhone 13', { width: 844, height: 390 }],
+  ['Pixel 7', { width: 915, height: 412 }],
+] as const) {
+  test.describe(device, () => {
+    test.use({ viewport, hasTouch: true, isMobile: true });
+
+    test('控えが先頭のとき、バッグ内の仲間を先頭に指定できる', async ({ page }, info) => {
+      await page.goto('/');
+      const game = createNewGame({ name: 'ハル', grade: 1 });
+      game.progress.position = { x: 656, y: 1392 };
+      Object.assign(game.progress.counters, {
+        'story.prologue': 1,
+        'story.hero-identity': 1,
+        'story.aomori.first-wild': 2,
+        'visit:aomori-field': 1,
+      });
+      game.progress.eventsDone.push('tutorial.battle-basics');
+      game.party.owned = [
+        { uid: 'lead-reserve', monsterId: 'iwate-kagurabi', level: 1, levelCap: 10, xp: 0 },
+        { uid: 'lead-bag', monsterId: 'iwate-kagurabi', level: 1, levelCap: 10, xp: 0 },
+      ];
+      game.party.team = ['lead-bag'];
+      game.party.reserve = ['lead-reserve'];
+      game.party.activeUid = 'lead-reserve';
+      game.party.bagPlacements['mon:lead-bag'] = { x: 2, y: 2 };
+      await seedFirstSaveSlot(page, game);
+      await page.getByRole('menuitem', { name: 'つづきから' }).tap();
+      await page.getByRole('button', { name: /スロット 1/ }).tap();
+      await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
+      await page.getByRole('button', { name: /もちもの・へんせい/ }).tap();
+      const bag = page.getByRole('dialog', { name: /もちもの・へんせい/ });
+      const companion = bag.locator('.nq-bag-grid [data-bag-key="mon:lead-bag"]');
+      await companion.tap();
+      const setLead = bag.getByRole('button', { name: 'せんとうに' });
+      await setLead.tap({ timeout: 5000 });
+      await expect(companion.locator('.nq-bag-lead')).toHaveText('せんとう');
+      await expect(setLead).toHaveCount(0);
+      const lead = await page.evaluate(() => window.__nq.registry.get('game').party.activeUid);
+      expect(lead).toBe('lead-bag');
+      await page.screenshot({ path: info.outputPath('bag-lead.png') });
+      await bag.getByRole('button', { name: /とじる/ }).press('z');
+      await expect(bag).toHaveCount(0);
+      await expect(page.getByRole('dialog', { name: 'メニュー', exact: true })).toBeVisible();
+    });
+  });
+}

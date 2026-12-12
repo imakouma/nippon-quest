@@ -83,7 +83,7 @@ export interface SkillOption {
   /** つよさ（★1〜★3） */
   stars: number;
   /** 使う 教科ゲージ（0 は 基本わざ＝こたえると たまる） */
-  cost: number;
+  readonly cost: number;
   mp?: number;
   maxMp?: number;
   /** いまの その教科の ゲージ */
@@ -202,6 +202,7 @@ export interface ResultView {
   recruitName?: string;
   recruitArt?: string;
   recruitPhase?: boolean;
+  capturedTalisman?: { id: string; name: string; icon: string; monsterName: string; monsterArt: string };
   goldLost: number;
   /** れんぞく せいかいの ボーナス（けいけんち・おかねの 倍率）と いちばん 長かった コンボ */
   bonus: number;
@@ -220,7 +221,7 @@ export interface HudState {
   menu: MenuKind;
   cursor: number;
   commands: CommandOption[];
-  skills: SkillOption[];
+  skills: readonly SkillOption[];
   chargeSkills: boolean;
   skillDetails: boolean;
   items: ItemOption[];
@@ -341,7 +342,16 @@ export function useHudSelector<T>(
   return selected;
 }
 
+const skillGroups = new WeakMap<readonly SkillOption[], { normal: SkillOption[]; charge: SkillOption[] }>();
+
 /** 描画とキーボードで同じ技一覧を使う。仲間の技も消費ゲージで分ける。 */
-export function visibleBattleSkills(state: HudState): SkillOption[] {
-  return state.skills.filter((skill) => skill.cost > 0 === state.chargeSkills);
+export function visibleBattleSkills(state: HudState): readonly SkillOption[] {
+  const { skills, chargeSkills } = state;
+  let grouped = skillGroups.get(skills);
+  if (!grouped) {
+    grouped = { normal: [], charge: [] };
+    for (const skill of skills) grouped[skill.cost > 0 ? 'charge' : 'normal'].push(skill);
+    skillGroups.set(skills, grouped);
+  }
+  return chargeSkills ? grouped.charge : grouped.normal;
 }

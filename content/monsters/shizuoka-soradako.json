@@ -4,8 +4,9 @@
   "name": "ソラダコ",
   "area": "shizuoka",
   "motifId": "hamamatsu-tako",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 25.2,
     "mp": 6,

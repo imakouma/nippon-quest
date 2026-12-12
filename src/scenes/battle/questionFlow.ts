@@ -1,10 +1,18 @@
+import { createRng, type Rng } from '../../core/rng';
+import { preloadQuestionImage, questionImagePaths } from '../../questions/questionImages';
 import type { ContentIndex } from '../../core/content/loader';
 import type { GameState } from '../../core/state/schema';
 import type { ActionResult } from '../../core/battle/types';
 import type { QuestionRule } from '../../core/battle/ruleset';
 import type { QuestionQuery } from '../../questions/contracts';
-import { ask, NoQuestionError, type MasteryStore, type QuestionBank } from '../../questions/engine';
-import { buildAskEnv } from '../shared/askEnv';
+import {
+  ask,
+  NoQuestionError,
+  pickQuestion,
+  type MasteryStore,
+  type QuestionBank,
+} from '../../questions/engine';
+import { buildAskEnv, questionImageUrl } from '../shared/askEnv';
 import { battleQuestionStatus } from './questionQueries';
 
 /** バトル中に問題を表示するための Scene/UI 接続口。 */
@@ -54,11 +62,41 @@ export async function runBattleQuestion(input: {
     if (input.questionRule.mode === 'skill-driven')
       env.battleQuestionStatus = battleQuestionStatus(game, input.query.subject);
     const result = await ask(env, input.query, abort.signal);
-    return { score: result.score, timeMs: result.timeMs, attempts: 1 };
+    return { score: result.score, timeMs: result.timeMs, timeLimitMs: result.timeLimitMs, attempts: 1 };
   } catch (error) {
     if (error instanceof NoQuestionError) return { score: 0, timeMs: 0, attempts: 0 };
     throw error;
   } finally {
     input.port.hide();
+  }
+}
+
+/** Predict each command from the same RNG state without advancing the real battle. */
+export function preloadBattleQuestionImages(input: {
+  queries: readonly QuestionQuery[];
+  questionRule: QuestionRule;
+  game: GameState;
+  content: ContentIndex;
+  bank: QuestionBank;
+  mastery: MasteryStore;
+  rng: Rng;
+}): void {
+  const { bank, mastery, game, content, questionRule, rng } = input;
+  const rngState = rng.state();
+  const seen = new Set<string>();
+  for (const query of input.queries) {
+    const key = JSON.stringify(query);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const question = pickQuestion(bank, query, mastery, createRng(0, rngState), {
+      recentIds: game.learning.recent,
+      weakUnitRatio: content.settings.adaptiveWeakUnitRatio,
+      battleQuestionStatus:
+        questionRule.mode === 'skill-driven' ? battleQuestionStatus(game, query.subject) : undefined,
+    });
+    if (!question) continue;
+    for (const path of questionImagePaths(question.payload)) {
+      preloadQuestionImage(questionImageUrl(path));
+    }
   }
 }
