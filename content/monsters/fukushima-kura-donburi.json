@@ -4,8 +4,9 @@
   "name": "クラドンブリ",
   "area": "fukushima",
   "motifId": "kitakata-ramen",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 31.2,
     "mp": 7.8,

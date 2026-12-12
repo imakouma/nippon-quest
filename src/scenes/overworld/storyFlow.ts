@@ -1,3 +1,5 @@
+import { aomoriKagurabiPhase } from '../../core/progression/aomoriKagurabi';
+import { aomoriPaper, aomoriTownPaper, hasSeenAomoriTownPaper, recordAomoriTownPaper } from './aomoriPaper';
 import { h, render } from 'preact';
 import type { ContentIndex } from '../../core/content/loader';
 import {
@@ -5,6 +7,7 @@ import {
   hasStoryCompanion,
   IWATE_ARRIVAL_COUNTER,
   STORY_COMPANION_IDS,
+  storyCompanionId,
 } from '../../core/progression/storyCompanion';
 import type { GameState } from '../../core/state/schema';
 import {
@@ -15,14 +18,15 @@ import {
   shouldShowBattleTutorial,
 } from '../../core/progression/battleTutorial';
 import {
+  completeMusubiDamaOnboarding,
   guideMusubiDamaPurchase,
+  hasPendingMusubiDamaInstructions,
   shouldGuideMusubiDamaPurchase,
 } from '../../core/progression/musubiDamaOnboarding';
 import { UNNAMED_HERO } from '../../core/state/newGame';
 import type { DialogueLine } from '../../ui/dialogue';
 import type { CutsceneKind } from '../../ui/cutscene/CutsceneOverlay';
 import { StoryCompanionChoice } from '../../ui/field/StoryCompanionChoice';
-import { aomoriPlazaPartnerArt } from './aomoriPlazaArt';
 import { HeroIdentitySetup, type HeroIdentity } from '../../ui/title/HeroIdentitySetup';
 import { t } from '../../ui/i18n';
 import { playSfx } from '../../ui/sfx';
@@ -43,6 +47,7 @@ import {
   iwateArrivalLines,
   kantoChapterArrivalLines,
   prologueLines,
+  musubiDamaPurchaseLines,
   musubiDamaShopGuideLines,
   tohokuTownArrivalLines,
   type StoryTownArea,
@@ -134,10 +139,10 @@ export async function runPendingBattleTutorial(options: PendingBattleTutorialOpt
   if (!shouldShowBattleTutorial(options.mapKey, options.game)) return false;
   await options.talk(
     isAomoriFirstWildPending(options.game)
-      ? [
+      ? aomoriPaper(1, [
           { speaker: t('field.prologueFairy'), text: t('field.aomoriOpening.grass') },
           { speaker: t('field.prologueFairy'), text: t('field.aomoriOpening.skill') },
-        ]
+        ])
       : battleTutorialLines(),
   );
   options.save(completeBattleTutorial(options.getGame()));
@@ -160,7 +165,6 @@ export async function runOpeningSequence(options: OpeningSequenceOptions): Promi
   if (named !== options.game) options.setGame(named);
   const story = mapArrivalStory(options.mapKey, named);
   if (story) {
-    if (story.presentation !== 'opening') options.setGame(story.state);
     await presentCutscene({
       root: options.root,
       lines: story.lines,
@@ -170,21 +174,36 @@ export async function runOpeningSequence(options: OpeningSequenceOptions): Promi
       fairyName: t('field.prologueFairy'),
       afterClose: options.afterCutscene,
     });
-    if (story.presentation === 'opening') {
-      const latest = options.getGame();
-      options.setGame(
-        queueOpeningBattleTutorial({
-          ...story,
-          state: {
-            ...latest,
-            progress: {
-              ...latest.progress,
-              counters: { ...latest.progress.counters, [PROLOGUE_COUNTER]: 1 },
-            },
+    const latest = options.getGame();
+    const completed =
+      story.presentation === 'opening'
+        ? { [PROLOGUE_COUNTER]: 1 }
+        : Object.fromEntries(
+            Object.entries(story.state.progress.counters).filter(
+              ([key, value]) => named.progress.counters[key] !== value,
+            ),
+          );
+    options.setGame(
+      queueOpeningBattleTutorial({
+        ...story,
+        state: {
+          ...latest,
+          progress: {
+            ...latest.progress,
+            counters: { ...latest.progress.counters, ...completed },
           },
-        }),
-      );
-    }
+        },
+      }),
+    );
+  }
+  const townGame = options.getGame();
+  if (
+    options.mapKey === 'aomori-town' &&
+    aomoriKagurabiPhase(townGame) === 'following' &&
+    !hasSeenAomoriTownPaper(townGame)
+  ) {
+    await options.talk(aomoriTownPaper());
+    options.setGame(recordAomoriTownPaper(options.getGame()));
   }
   await runPendingBattleTutorial({
     mapKey: options.mapKey,
@@ -399,7 +418,7 @@ export interface CompanionRiteOptions {
 /** むすびの社で、説明から「むすび玉」による相棒加入までを進める。 */
 export async function runCompanionRite(options: CompanionRiteOptions): Promise<void> {
   const { game, content, root, talk, save, afterOverlay } = options;
-  if (hasStoryCompanion(game)) return;
+  if (options.aomoriPlaza ? storyCompanionId(game) : hasStoryCompanion(game)) return;
   if (!options.aomoriPlaza) await talk(companionChoiceLines());
   const choices = STORY_COMPANION_IDS.flatMap((id) => {
     const monster = content.monsters.get(id);
@@ -445,11 +464,23 @@ export async function runCompanionRite(options: CompanionRiteOptions): Promise<v
       content.monsters,
     ),
   );
-  const name = content.monsters.get(monsterId)?.name ?? monsterId;
   playSfx('recruit');
-  await talk(
-    options.aomoriPlaza
-      ? [{ text: t('field.aomoriRoute.joined', { name }), illustration: aomoriPlazaPartnerArt(monsterId) }]
-      : companionJoinedLines(monsterId, name),
-  );
+  if (!options.aomoriPlaza) {
+    const name = content.monsters.get(monsterId)?.name ?? monsterId;
+    await talk(companionJoinedLines(monsterId, name));
+  }
+}
+
+export async function runPendingMusubiDamaInstructions(
+  getGame: () => GameState | undefined,
+  setGame: (game: GameState) => void,
+  talk: (lines: DialogueLine[]) => Promise<void>,
+): Promise<void> {
+  const game = getGame();
+  if (!game || !hasPendingMusubiDamaInstructions(game)) return;
+  await talk(musubiDamaPurchaseLines());
+  const current = getGame();
+  if (current && hasPendingMusubiDamaInstructions(current)) {
+    setGame(completeMusubiDamaOnboarding(current));
+  }
 }

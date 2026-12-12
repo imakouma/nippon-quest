@@ -5,7 +5,8 @@
   "area": "kumamoto",
   "motifId": "kumamoto-jo",
   "element": "tsuchi",
-  "weakness": "kaze",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 294,
     "mp": 39.6,

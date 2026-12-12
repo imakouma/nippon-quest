@@ -5,6 +5,7 @@
   "area": "hyogo",
   "motifId": "tanba-kuromame",
   "element": "mori",
+  "subjectAffinity": "seikatsu",
   "weakness": "hino",
   "baseStats": {
     "hp": 26.4,

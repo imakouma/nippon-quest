@@ -5,6 +5,7 @@
   "area": "chiba",
   "motifId": "chiba-nashi",
   "element": "mori",
+  "subjectAffinity": "seikatsu",
   "weakness": "hino",
   "baseStats": {
     "hp": 24,

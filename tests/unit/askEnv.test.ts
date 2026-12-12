@@ -1,10 +1,16 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createNewGame } from '../../src/core/state/newGame';
 import { MAX_ATTEMPT_HISTORY } from '../../src/core/learning';
 import { exportGameJson, MAX_GAME_IMPORT_CHARS } from '../../src/core/state/serialization';
-import { buildAskEnv, recordLearningResult, type AskEnvOptions } from '../../src/scenes/shared/askEnv';
-import type { QuestionBase, QuestionResult } from '../../src/questions/contracts';
+import {
+  askFirst,
+  buildAskEnv,
+  recordLearningResult,
+  relaxedQueries,
+  type AskEnvOptions,
+} from '../../src/scenes/shared/askEnv';
+import type { QuestionBase, QuestionQuery, QuestionResult } from '../../src/questions/contracts';
 import type { ContentIndex } from '../../src/core/content/loader';
 import { MasteryStore, QuestionBank } from '../../src/questions/engine';
 import { LEARNING_FRAGMENT_ID } from '../../src/core/progression/learningRewards';
@@ -235,5 +241,38 @@ describe('問題結果の学習状態への記録', () => {
     expect(latest.learning.masteredRewardUnits).toEqual([question.unit]);
     expect(latest.learning.correctedRewardQuestionIds).toHaveLength(3);
     expect(notices).toEqual([{ earned: 2, reasons: ['mastery', 'correction'] }]);
+  });
+});
+
+describe('イベントでの出題条件の緩和', () => {
+  it('候補がないときは指定学年と全学年だけを検索し、乱数を消費しない', async () => {
+    const game = createNewGame({ name: 'ハル', grade: 1 }, 100);
+    const bank = new QuestionBank();
+    const subject = vi.spyOn(bank, 'subject');
+    const next = vi.fn(() => 0);
+    const env = buildAskEnv({
+      host: document.createElement('div'),
+      gs: game,
+      getGame: () => game,
+      content: {
+        settings: { timeLimitSecByGrade: { '1': 20 }, recentQuestionWindow: 10, adaptiveWeakUnitRatio: 0.5 },
+      } as unknown as ContentIndex,
+      bank,
+      mastery: new MasteryStore(game.learning.mastery),
+      rng: { next },
+      speak: () => {},
+    });
+    expect(await askFirst(env, relaxedQueries({ subject: 'sansu', gradeRange: [1, 1] }))).toBeNull();
+    expect(subject).toHaveBeenCalledTimes(4);
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('単元やタイプ、タグ、学年は元の順で外す', () => {
+    const plain: QuestionQuery = { subject: 'sansu', gradeRange: [3, 3] };
+    const withTags = { ...plain, tags: ['assigned:skill'] };
+    const specific = { ...withTags, type: 'choice', units: ['unit'] };
+    expect(relaxedQueries(specific)).toEqual([specific, withTags, plain, { ...plain, gradeRange: [1, 6] }]);
+    const full: QuestionQuery = { subject: 'sansu', gradeRange: [1, 6], tags: [] };
+    expect(relaxedQueries(full)).toEqual([full]);
   });
 });

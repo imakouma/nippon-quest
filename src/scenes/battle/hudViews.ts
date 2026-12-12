@@ -2,6 +2,7 @@ import { remainingSkillMp, skillMpLimit } from '../../core/battle/skillMp';
 import { battleSkills, frontAlly, makeCompanion, SUBJECTS, type BattleDeps } from '../../core/battle/engine';
 import {
   evaluateBattleCommand,
+  evaluateBattleSkillsForSelection,
   type BattleCommandEvaluationContext,
 } from '../../core/battle/commandEvaluation';
 import type { BattleState, Combatant } from '../../core/battle/types';
@@ -14,6 +15,7 @@ import type {
   AllyView,
   CommandOption,
   EnemyView,
+  HudStore,
   ItemOption,
   SkillOption,
   SubjectGaugeView,
@@ -63,28 +65,43 @@ export function buildEnemyView(state: BattleState, hp = state.enemy.hp): EnemyVi
   };
 }
 
+const allyView = (combatant: Combatant, front: boolean, extra: Partial<AllyView>): AllyView => ({
+  id: combatant.id,
+  name: combatant.name,
+  level: combatant.level,
+  hp: combatant.hp,
+  maxHp: combatant.stats.hp,
+  element: combatant.element,
+  isHero: combatant.isHero,
+  defMult: combatant.buffs.def?.mult ?? 1,
+  effects: buildStatusEffects(combatant),
+  front,
+  ...extra,
+});
+
 export function buildAllyViews(state: BattleState, game: GameState, content: ContentIndex): AllyView[] {
   const table = content.xp.hero;
   const { ratio } = xpToNextLevel(table, heroLevel(game, table), game.player.xp, game.player.levelCap);
   const front = frontAlly(state);
-  const view = (combatant: Combatant, extra: Partial<AllyView>): AllyView => ({
-    id: combatant.id,
-    name: combatant.name,
-    level: combatant.level,
-    hp: combatant.hp,
-    maxHp: combatant.stats.hp,
-    element: combatant.element,
-    isHero: combatant.isHero,
-    defMult: combatant.buffs.def?.mult ?? 1,
-    effects: buildStatusEffects(combatant),
-    front: combatant.id === front.id,
-    ...extra,
-  });
-  const hero = view(state.ally.hero, { xpRatio: ratio });
+  const hero = allyView(state.ally.hero, state.ally.hero.id === front.id, { xpRatio: ratio });
   const partner = state.ally.monsters[state.ally.activeMonsterIndex];
   if (!partner) return [hero];
   const companion = state.companion?.id === partner.id ? state.companion : null;
-  return [hero, view(partner, { passive: companion?.passiveSkill?.subject })];
+  return [hero, allyView(partner, partner.id === front.id, { passive: companion?.passiveSkill?.subject })];
+}
+
+export function swapPartnerView(
+  allies: AllyView[],
+  state: BattleState,
+  deps: BattleDeps,
+  id: string,
+  hp: number,
+): AllyView[] {
+  const hero = allies.find((ally) => ally.isHero);
+  const partner = state.ally.monsters.find((monster) => monster.id === id);
+  if (!hero || !partner) return allies;
+  const passive = makeCompanion({ ...partner, hp }, deps)?.passiveSkill?.subject;
+  return [{ ...hero, front: false }, allyView(partner, true, { hp, passive })];
 }
 
 export function buildGaugeViews(
@@ -95,25 +112,27 @@ export function buildGaugeViews(
   grade: number,
 ): SubjectGaugeView[] {
   const max = content.settings.subjectGauge.max;
-  const skills = battleSkills(state, deps);
+  const marksBySubject = new Map<Subject, Set<number>>();
+  for (const {
+    skill: { subject, costGauge },
+  } of battleSkills(state, deps)) {
+    let marks = marksBySubject.get(subject);
+    if (!marks) {
+      marks = new Set();
+      marksBySubject.set(subject, marks);
+    }
+    if (costGauge > 0) marks.add(costGauge);
+  }
   const boost = state.companion?.passiveSkill?.subject;
   const subjects: readonly Subject[] =
     grade <= 2
       ? ['kokugo', 'sansu', 'seikatsu']
-      : SUBJECTS.filter(
-          (subject) => subject !== 'seikatsu' || skills.some((entry) => entry.skill.subject === subject),
-        );
+      : SUBJECTS.filter((subject) => subject !== 'seikatsu' || marksBySubject.has(subject));
   return subjects.map((subject) => ({
     subject,
     value: state.player.subjectGauges[subject],
     max,
-    marks: [
-      ...new Set(
-        skills
-          .filter((entry) => entry.skill.subject === subject && entry.skill.costGauge > 0)
-          .map((entry) => entry.skill.costGauge),
-      ),
-    ],
+    marks: [...(marksBySubject.get(subject) ?? [])],
     boosted: boost === subject,
     gain: previous.find((gauge) => gauge.subject === subject)?.gain,
   }));
@@ -175,28 +194,35 @@ export function buildSwapOptions(
 export function buildSkillOptions(input: {
   state: BattleState;
   deps: BattleDeps;
-  context: BattleCommandEvaluationContext;
+  context: (queryFor: (skill: Skill, actorId: string) => QuestionQuery) => BattleCommandEvaluationContext;
   queryFor: (skill: Skill) => QuestionQuery;
   nameOf: (id: string) => string;
   preparingLabel: string;
 }): SkillOption[] {
   const { state, deps } = input;
-  return battleSkills(state, deps).map(({ skill, actorId }) => {
-    const evaluation = evaluateBattleCommand(
-      state,
-      { kind: 'skill', skillId: skill.id, actorId },
-      deps,
-      selectionContext(input.context),
-    );
-    const actor =
-      actorId === state.ally.hero.id
-        ? state.ally.hero
-        : state.ally.monsters.find((monster) => monster.id === actorId);
-    const passive = state.companion?.passiveSkill;
+  const queries = new Map<string, QuestionQuery>();
+  const queryFor = (skill: Skill, actorId: string) => {
+    const key = `${actorId}:${skill.id}`;
+    const cached = queries.get(key);
+    if (cached) return cached;
+    const query = input.queryFor(skill);
+    queries.set(key, query);
+    return query;
+  };
+  const entries = evaluateBattleSkillsForSelection(state, deps, input.context(queryFor));
+  const gains = Object.values(deps.settings.subjectGauge.charge);
+  const minGain = Math.min(...gains);
+  const maxGain = Math.max(...gains);
+  const passive = state.companion?.passiveSkill;
+  const hero = state.ally.hero;
+  const companionId = state.companion?.id;
+  const companion = companionId
+    ? state.ally.monsters.find((monster) => monster.id === companionId)
+    : undefined;
+  return entries.map(({ entry, evaluation }) => {
+    const { skill, actorId } = entry;
+    const actor = actorId === hero.id ? hero : companion;
     const boost = passive?.subject === skill.subject ? passive.mult : 1;
-    const gains = Object.values(deps.settings.subjectGauge.charge).map((amount) =>
-      Math.round(amount * boost),
-    );
     return {
       key: `${actorId}:${skill.id}`,
       id: skill.id,
@@ -204,14 +230,14 @@ export function buildSkillOptions(input: {
       by: actorId === state.ally.hero.id ? undefined : input.nameOf(actorId),
       name: skill.name,
       subject: skill.subject,
-      gradeRange: input.queryFor(skill).gradeRange,
+      gradeRange: queryFor(skill, actorId).gradeRange,
       element: skill.element,
       stars: skill.gauge,
       cost: skill.costGauge,
       mp: remainingSkillMp(actor?.skillMp, skill.id),
       maxMp: skillMpLimit(skill.id),
       have: state.player.subjectGauges[skill.subject],
-      chargeGain: [Math.min(...gains), Math.max(...gains)],
+      chargeGain: [Math.round(minGain * boost), Math.round(maxGain * boost)],
       effect: skill.effect,
       flavor: skill.flavor,
       power: skill.effect === 'damage' ? skill.power : undefined,
@@ -231,39 +257,31 @@ export function buildCommandOptions(input: {
 }): CommandOption[] {
   const { state, deps } = input;
   const context = selectionContext(input.context);
-  const skills = battleSkills(state, deps).map((entry) => ({
-    entry,
-    evaluation: evaluateBattleCommand(
+  const skills = evaluateBattleSkillsForSelection(state, deps, context);
+  let firstItemEvaluation: ReturnType<typeof evaluateBattleCommand> | undefined;
+  const itemAllowed = Object.entries(state.ally.items).some(([itemId, count]) => {
+    if (!(count > 0)) return false;
+    const evaluation = evaluateBattleCommand(
       state,
-      { kind: 'skill', skillId: entry.skill.id, actorId: entry.actorId },
+      { kind: 'item', itemId, hasActionResult: false },
       deps,
       context,
-    ),
-  }));
-  const items = Object.entries(state.ally.items)
-    .filter(([, count]) => count > 0)
-    .map(([itemId]) =>
-      evaluateBattleCommand(state, { kind: 'item', itemId, hasActionResult: false }, deps, context),
     );
-  const swaps = state.ally.monsters.map((_, monsterIndex) =>
-    evaluateBattleCommand(state, { kind: 'swap', monsterIndex }, deps, context),
-  );
-  const recruitItem = deps.monsters.get(state.enemy.refId)?.recruitItem;
-  const recruit = evaluateBattleCommand(
-    state,
-    {
-      kind: 'recruit',
-      itemId: recruitItem && (state.ally.items[recruitItem] ?? 0) > 0 ? recruitItem : undefined,
-    },
-    deps,
-    context,
-  );
+    firstItemEvaluation ??= evaluation;
+    return evaluation.allowed;
+  });
+  let firstSwapEvaluation: ReturnType<typeof evaluateBattleCommand> | undefined;
+  const swapAllowed = state.ally.monsters.some((_, monsterIndex) => {
+    const evaluation = evaluateBattleCommand(state, { kind: 'swap', monsterIndex }, deps, context);
+    firstSwapEvaluation ??= evaluation;
+    return evaluation.allowed;
+  });
+  const recruit = evaluateBattleCommand(state, { kind: 'recruit', useOwnedGift: true }, deps, context);
   const flee = evaluateBattleCommand(state, { kind: 'flee' }, deps, context);
   const skillAllowed = skills.some(({ evaluation }) => evaluation.allowed);
-  const itemAllowed = items.some((evaluation) => evaluation.allowed);
-  const swapAllowed = swaps.some((evaluation) => evaluation.allowed);
   const special = skills.some(({ entry, evaluation }) => entry.skill.costGauge > 0 && evaluation.allowed);
   const exhausted =
+    !skillAllowed &&
     skills.length > 0 &&
     skills.every(({ entry }) => {
       const actor =
@@ -273,6 +291,7 @@ export function buildCommandOptions(input: {
       return remainingSkillMp(actor?.skillMp, entry.skill.id) === 0;
     });
   const resourceLocked =
+    !skillAllowed &&
     !itemAllowed &&
     !swapAllowed &&
     !recruit.allowed &&
@@ -296,12 +315,12 @@ export function buildCommandOptions(input: {
     {
       kind: 'item',
       disabled: !itemAllowed,
-      ...(!itemAllowed && items[0]?.reason ? { blockReason: items[0].reason } : {}),
+      ...(!itemAllowed && firstItemEvaluation?.reason ? { blockReason: firstItemEvaluation.reason } : {}),
     },
     {
       kind: 'swap',
       disabled: !swapAllowed,
-      ...(!swapAllowed && swaps[0]?.reason ? { blockReason: swaps[0].reason } : {}),
+      ...(!swapAllowed && firstSwapEvaluation?.reason ? { blockReason: firstSwapEvaluation.reason } : {}),
     },
     recruit.allowed
       ? { kind: 'recruit', disabled: false, glow: true }
@@ -312,4 +331,25 @@ export function buildCommandOptions(input: {
         },
   ];
   return list;
+}
+
+/** Update the open menu and keep its cursor within the available options. */
+export function refreshBattleMenu(
+  hud: HudStore,
+  skillOptions: () => SkillOption[],
+  itemOptions: () => ItemOption[],
+  swapOptions: () => SwapOption[],
+): void {
+  const current = hud.get();
+  const clampCursor = (count: number) => Math.max(0, Math.min(current.cursor, count - 1));
+  if (current.menu === 'skills') {
+    const skills = skillOptions();
+    hud.set({ skills, cursor: clampCursor(skills.length) });
+  } else if (current.menu === 'items') {
+    const items = itemOptions();
+    hud.set({ items, cursor: clampCursor(items.length) });
+  } else if (current.menu === 'swap') {
+    const swaps = swapOptions();
+    hud.set({ swaps, cursor: clampCursor(swaps.length) });
+  }
 }

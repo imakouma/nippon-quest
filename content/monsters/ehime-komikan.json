@@ -5,6 +5,7 @@
   "area": "ehime",
   "motifId": "ehime-mikan",
   "element": "mori",
+  "subjectAffinity": "seikatsu",
   "weakness": "hino",
   "baseStats": {
     "hp": 30,

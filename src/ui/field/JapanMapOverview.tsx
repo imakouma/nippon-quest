@@ -99,22 +99,23 @@ function drawJapanHighlight(
   const ctx = canvas.getContext('2d')!;
   ctx.clearRect(0, 0, RENDER_SIZE, RENDER_SIZE);
   const highlight = buildNationalMapHighlight(raster, selectedSourceIds);
-  for (let distance = 4; distance >= 1; distance--)
-    for (let index = 0; index < highlight.glowDistance.length; index++) {
-      if (highlight.glowDistance[index] !== distance) continue;
-      const x = index % raster.width;
-      const y = Math.floor(index / raster.width);
-      if (distance === 4 && (x + y) % 3 !== 0) continue;
-      if (distance === 3 && (x + y) % 2 !== 0) continue;
-      ctx.fillStyle = distance === 1 ? NQ.yellow : distance === 2 ? NQ.gold : NQ.ochre;
-      ctx.fillRect(x * DOT, y * DOT, DOT, DOT);
-    }
+  for (let index = 0; index < highlight.glowDistance.length; index++) {
+    const distance = highlight.glowDistance[index]!;
+    if (distance < 1 || distance > 4) continue;
+    const x = index % raster.width;
+    const y = Math.floor(index / raster.width);
+    if (distance === 4 && (x + y) % 3 !== 0) continue;
+    if (distance === 3 && (x + y) % 2 !== 0) continue;
+    ctx.fillStyle = distance === 1 ? NQ.yellow : distance === 2 ? NQ.gold : NQ.ochre;
+    ctx.fillRect(x * DOT, y * DOT, DOT, DOT);
+  }
 }
 
 export interface JapanMapOverviewProps {
   regions: MapRegionInfo[];
   hereAreaId?: string;
   selectedGroup: number;
+  preferredRegion?: MapRegionInfo;
   onSelectGroup: (index: number) => void;
   onOpen: (sourceRegionIndex: number) => void;
   onClose: () => void;
@@ -124,6 +125,7 @@ export function JapanMapOverview({
   regions,
   hereAreaId,
   selectedGroup,
+  preferredRegion,
   onSelectGroup,
   onOpen,
   onClose,
@@ -161,6 +163,7 @@ export function JapanMapOverview({
   };
   const openDefault = () => {
     const source =
+      sourceRegions?.find((region) => region === preferredRegion) ??
       sourceRegions?.find((region) => region.areas.some((area) => area.id === hereAreaId)) ??
       sourceRegions?.[0];
     const index = source ? regions.indexOf(source) : -1;
@@ -176,6 +179,7 @@ export function JapanMapOverview({
   live.current = { selected: selectedGroup, count: JAPAN_GENERAL_REGIONS.length, pick, openDefault, onClose };
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (event.repeat && ['Escape', 'x', 'X', 'z', 'Z'].includes(event.key)) return;
       const inControl =
         event.target instanceof HTMLElement &&
         event.target.closest('button, input, select, textarea, [contenteditable="true"]');
@@ -185,8 +189,11 @@ export function JapanMapOverview({
         state.pick((state.selected - 1 + state.count) % state.count);
       else if (event.key === 'ArrowRight' || event.key === 'ArrowDown')
         state.pick((state.selected + 1) % state.count);
-      else if (['Enter', ' ', 'z', 'Z'].includes(event.key)) state.openDefault();
-      else if (['Escape', 'x', 'X'].includes(event.key)) state.onClose();
+      else if (['Enter', ' ', 'z', 'Z'].includes(event.key)) {
+        if (inControl instanceof HTMLButtonElement && dialogRef.current?.contains(inControl))
+          inControl.click();
+        else state.openDefault();
+      } else if (['Escape', 'x', 'X'].includes(event.key)) state.onClose();
       else return;
       event.preventDefault();
     };

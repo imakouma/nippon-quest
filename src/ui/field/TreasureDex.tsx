@@ -1,5 +1,5 @@
 import type { ComponentChildren, RefObject } from 'preact';
-import { useRef, useState } from 'preact/hooks';
+import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { MenuEntry } from '../../shared/menuModel';
 import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
@@ -11,16 +11,46 @@ interface TreasurePagerProps {
   areas: [string, string][];
   area: string;
   onChange: (id: string) => void;
-  children: ComponentChildren;
+  renderPage: (id: string, active: boolean) => ComponentChildren;
 }
 
-export function TreasurePager({ areas, area, onChange, children }: TreasurePagerProps) {
+export function TreasurePager({ areas, area, onChange, renderPage }: TreasurePagerProps) {
   const [direction, setDirection] = useState(0);
-  const start = useRef<{ x: number; y: number; id: number } | null>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const animation = useRef<Animation>();
+  const start = useRef<{ x: number; y: number; id: number; width: number } | null>(null);
+  const offset = useRef(0);
+  const transitionFrom = useRef(0);
   const index = areas.findIndex(([id]) => id === area);
+  const firstIndex = Math.max(0, index - 1);
+  const pages: [string, string][] = index < 0 ? [[area, '']] : areas.slice(firstIndex, index + 2);
+
+  function settle(from: number) {
+    const element = track.current;
+    if (!element) return;
+    animation.current?.cancel();
+    element.style.transform = '';
+    offset.current = 0;
+    if (from && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      animation.current = element.animate(
+        [{ transform: `translateX(${from}%)` }, { transform: 'translateX(0)' }],
+        { duration: 340, easing: 'cubic-bezier(.2,.75,.25,1)' },
+      );
+    }
+  }
+
+  useLayoutEffect(() => {
+    settle(transitionFrom.current);
+    transitionFrom.current = 0;
+  }, [area]);
+
   const move = (delta: number) => {
     const next = areas[index + delta];
-    if (!next) return;
+    if (!next) {
+      settle(offset.current);
+      return;
+    }
+    transitionFrom.current = delta * 100 + offset.current;
     setDirection(delta);
     onChange(next[0]);
   };
@@ -51,15 +81,36 @@ export function TreasurePager({ areas, area, onChange, children }: TreasurePager
           event.preventDefault();
           event.currentTarget.setPointerCapture(event.pointerId);
         }
-        start.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
+        settle(0);
+        start.current = {
+          x: event.clientX,
+          y: event.clientY,
+          id: event.pointerId,
+          width: event.currentTarget.getBoundingClientRect().width,
+        };
       }}
-      onPointerCancel={() => {
+      onPointerMove={(event) => {
+        const origin = start.current;
+        const element = track.current;
+        if (!element || origin?.id !== event.pointerId) return;
+        const dx = event.clientX - origin.x;
+        const dy = event.clientY - origin.y;
+        if (Math.abs(dx) <= Math.abs(dy) * 1.25 || Math.abs(dx) < 6) return;
+        const delta = dx < 0 ? 1 : -1;
+        const limit = areas[index + delta] ? 100 : 0;
+        const travel = (dx / origin.width) * 100;
+        offset.current = Math.max(-limit, Math.min(limit, travel));
+        element.style.transform = `translateX(${offset.current}%)`;
+      }}
+      onPointerCancel={(event) => {
+        if (start.current?.id !== event.pointerId) return;
         start.current = null;
+        settle(offset.current);
       }}
       onPointerUp={(event) => {
         const origin = start.current;
-        start.current = null;
         if (origin?.id !== event.pointerId) return;
+        start.current = null;
         const dx = event.clientX - origin.x;
         const dy = event.clientY - origin.y;
         if (Math.abs(dx) >= 35 && Math.abs(dx) > Math.abs(dy) * 1.25) {
@@ -67,11 +118,28 @@ export function TreasurePager({ areas, area, onChange, children }: TreasurePager
         } else if (event.pointerType === 'mouse' && Math.hypot(dx, dy) <= 6) {
           const bounds = event.currentTarget.getBoundingClientRect();
           move(origin.x < bounds.left + bounds.width / 2 ? -1 : 1);
+        } else {
+          settle(offset.current);
         }
       }}
     >
-      <div key={area} class="nq-treasure-page" data-direction={direction || undefined}>
-        {children}
+      <div ref={track} class="nq-treasure-track">
+        {pages.map(([id], position) => {
+          const relative = position + firstIndex - Math.max(0, index);
+          const active = relative === 0;
+          return (
+            <div
+              key={id}
+              class={`nq-treasure-panel${active ? ' nq-treasure-page' : ''}`}
+              data-position={relative}
+              data-direction={active ? direction || undefined : undefined}
+              inert={!active}
+              aria-hidden={active ? undefined : true}
+            >
+              {renderPage(id, active)}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -81,7 +149,7 @@ interface TreasureDexProps {
   entries: MenuEntry[];
   selected: number;
   onSelect: (index: number) => void;
-  listRef: RefObject<HTMLUListElement>;
+  listRef?: RefObject<HTMLUListElement>;
   empty: string;
 }
 
@@ -97,14 +165,15 @@ function TreasureArt({ entry }: { entry: MenuEntry }) {
 }
 
 export function TreasureDex({ entries, selected, onSelect, listRef, empty }: TreasureDexProps) {
+  const titleId = useId();
   const entry = entries[selected];
   const set = entry?.treasureSet;
   if (!entry || !set) return <RubyLabel text={empty} as="p" />;
   return (
     <div class="nq-treasure-dex">
-      <section class="nq-treasure-set" aria-labelledby="nq-treasure-title">
+      <section class="nq-treasure-set" aria-labelledby={titleId}>
         <div class="nq-treasure-heading">
-          <h2 id="nq-treasure-title">
+          <h2 id={titleId}>
             <RubyLabel text={set.title} />
           </h2>
           <RubyLabel text={set.activation} />

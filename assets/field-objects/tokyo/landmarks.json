@@ -1,0 +1,1084 @@
+{
+  "frames": {
+    "tokyo-islands-01": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 47
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 47
+      }
+    },
+    "tokyo-islands-02": {
+      "frame": {
+        "x": 112,
+        "y": 0,
+        "w": 48,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 32
+      }
+    },
+    "tokyo-islands-03": {
+      "frame": {
+        "x": 224,
+        "y": 0,
+        "w": 13,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 20
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 20
+      }
+    },
+    "tokyo-islands-04": {
+      "frame": {
+        "x": 336,
+        "y": 0,
+        "w": 48,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 34
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 34
+      }
+    },
+    "tokyo-islands-05": {
+      "frame": {
+        "x": 448,
+        "y": 0,
+        "w": 48,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 43
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 43
+      }
+    },
+    "tokyo-islands-06": {
+      "frame": {
+        "x": 560,
+        "y": 0,
+        "w": 64,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 35
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 35
+      }
+    },
+    "tokyo-islands-07": {
+      "frame": {
+        "x": 672,
+        "y": 0,
+        "w": 64,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 52
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 52
+      }
+    },
+    "tokyo-islands-08": {
+      "frame": {
+        "x": 784,
+        "y": 0,
+        "w": 48,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 42
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 42
+      }
+    },
+    "tokyo-islands-09": {
+      "frame": {
+        "x": 0,
+        "y": 112,
+        "w": 64,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 40
+      }
+    },
+    "tokyo-islands-10": {
+      "frame": {
+        "x": 112,
+        "y": 112,
+        "w": 64,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 37
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 37
+      }
+    },
+    "tokyo-central-01": {
+      "frame": {
+        "x": 224,
+        "y": 112,
+        "w": 26,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 27
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 27
+      }
+    },
+    "tokyo-central-02": {
+      "frame": {
+        "x": 336,
+        "y": 112,
+        "w": 64,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 36
+      }
+    },
+    "tokyo-central-04": {
+      "frame": {
+        "x": 448,
+        "y": 112,
+        "w": 35,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 35,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 35,
+        "h": 26
+      }
+    },
+    "tokyo-central-05": {
+      "frame": {
+        "x": 560,
+        "y": 112,
+        "w": 13,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 20
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 20
+      }
+    },
+    "tokyo-central-06": {
+      "frame": {
+        "x": 672,
+        "y": 112,
+        "w": 26,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 14
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 14
+      }
+    },
+    "tokyo-central-07": {
+      "frame": {
+        "x": 784,
+        "y": 112,
+        "w": 13,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 14
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 14
+      }
+    },
+    "tokyo-central-08": {
+      "frame": {
+        "x": 0,
+        "y": 224,
+        "w": 36,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 36,
+        "h": 38
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 38
+      }
+    },
+    "tokyo-central-09": {
+      "frame": {
+        "x": 112,
+        "y": 224,
+        "w": 13,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 15
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 15
+      }
+    },
+    "tokyo-central-10": {
+      "frame": {
+        "x": 224,
+        "y": 224,
+        "w": 26,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 20
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 20
+      }
+    },
+    "tokyo-east-01": {
+      "frame": {
+        "x": 336,
+        "y": 224,
+        "w": 32,
+        "h": 72
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 72
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 72
+      }
+    },
+    "tokyo-east-02": {
+      "frame": {
+        "x": 448,
+        "y": 224,
+        "w": 26,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 25
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 25
+      }
+    },
+    "tokyo-east-03": {
+      "frame": {
+        "x": 560,
+        "y": 224,
+        "w": 35,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 35,
+        "h": 25
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 35,
+        "h": 25
+      }
+    },
+    "tokyo-east-04": {
+      "frame": {
+        "x": 672,
+        "y": 224,
+        "w": 26,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 41
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 41
+      }
+    },
+    "tokyo-east-05": {
+      "frame": {
+        "x": 784,
+        "y": 224,
+        "w": 13,
+        "h": 13
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 13
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 13
+      }
+    },
+    "tokyo-east-06": {
+      "frame": {
+        "x": 0,
+        "y": 336,
+        "w": 48,
+        "h": 55
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 55
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 55
+      }
+    },
+    "tokyo-east-07": {
+      "frame": {
+        "x": 112,
+        "y": 336,
+        "w": 13,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 12
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 12
+      }
+    },
+    "tokyo-east-08": {
+      "frame": {
+        "x": 224,
+        "y": 336,
+        "w": 13,
+        "h": 13
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 13
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 13
+      }
+    },
+    "tokyo-east-09": {
+      "frame": {
+        "x": 336,
+        "y": 336,
+        "w": 18,
+        "h": 13
+      },
+      "sourceSize": {
+        "w": 18,
+        "h": 13
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 18,
+        "h": 13
+      }
+    },
+    "tokyo-east-10": {
+      "frame": {
+        "x": 448,
+        "y": 336,
+        "w": 48,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 40
+      }
+    },
+    "tokyo-west-north-01": {
+      "frame": {
+        "x": 560,
+        "y": 336,
+        "w": 13,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 25
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 25
+      }
+    },
+    "tokyo-west-north-02": {
+      "frame": {
+        "x": 672,
+        "y": 336,
+        "w": 48,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 35
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 35
+      }
+    },
+    "tokyo-west-north-03": {
+      "frame": {
+        "x": 784,
+        "y": 336,
+        "w": 13,
+        "h": 13
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 13
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 13
+      }
+    },
+    "tokyo-west-north-04": {
+      "frame": {
+        "x": 0,
+        "y": 448,
+        "w": 48,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 28
+      }
+    },
+    "tokyo-west-north-05": {
+      "frame": {
+        "x": 112,
+        "y": 448,
+        "w": 48,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 28
+      }
+    },
+    "tokyo-west-north-06": {
+      "frame": {
+        "x": 224,
+        "y": 448,
+        "w": 26,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 25
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 25
+      }
+    },
+    "tokyo-west-north-07": {
+      "frame": {
+        "x": 336,
+        "y": 448,
+        "w": 32,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 59
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 59
+      }
+    },
+    "tokyo-west-north-08": {
+      "frame": {
+        "x": 448,
+        "y": 448,
+        "w": 64,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 47
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 47
+      }
+    },
+    "tokyo-west-north-09": {
+      "frame": {
+        "x": 560,
+        "y": 448,
+        "w": 48,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 38
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 38
+      }
+    },
+    "tokyo-west-north-10": {
+      "frame": {
+        "x": 672,
+        "y": 448,
+        "w": 48,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 43
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 43
+      }
+    },
+    "tokyo-bay-02": {
+      "frame": {
+        "x": 784,
+        "y": 448,
+        "w": 64,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 41
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 41
+      }
+    },
+    "tokyo-bay-03": {
+      "frame": {
+        "x": 0,
+        "y": 560,
+        "w": 35,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 35,
+        "h": 24
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 35,
+        "h": 24
+      }
+    },
+    "tokyo-bay-04": {
+      "frame": {
+        "x": 112,
+        "y": 560,
+        "w": 48,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 42
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 42
+      }
+    },
+    "tokyo-bay-05": {
+      "frame": {
+        "x": 224,
+        "y": 560,
+        "w": 19,
+        "h": 13
+      },
+      "sourceSize": {
+        "w": 19,
+        "h": 13
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 19,
+        "h": 13
+      }
+    },
+    "tokyo-bay-06": {
+      "frame": {
+        "x": 336,
+        "y": 560,
+        "w": 36,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 36,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 28
+      }
+    },
+    "tokyo-bay-07": {
+      "frame": {
+        "x": 448,
+        "y": 560,
+        "w": 18,
+        "h": 13
+      },
+      "sourceSize": {
+        "w": 18,
+        "h": 13
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 18,
+        "h": 13
+      }
+    },
+    "tokyo-bay-08": {
+      "frame": {
+        "x": 560,
+        "y": 560,
+        "w": 48,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 30
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 30
+      }
+    },
+    "tokyo-bay-09": {
+      "frame": {
+        "x": 672,
+        "y": 560,
+        "w": 48,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 46
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 46
+      }
+    },
+    "tokyo-bay-10": {
+      "frame": {
+        "x": 784,
+        "y": 560,
+        "w": 64,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 34
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 34
+      }
+    },
+    "tokyo-tama-01": {
+      "frame": {
+        "x": 0,
+        "y": 672,
+        "w": 48,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 40
+      }
+    },
+    "tokyo-tama-02": {
+      "frame": {
+        "x": 112,
+        "y": 672,
+        "w": 35,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 35,
+        "h": 25
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 35,
+        "h": 25
+      }
+    },
+    "tokyo-tama-03": {
+      "frame": {
+        "x": 224,
+        "y": 672,
+        "w": 48,
+        "h": 31
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 31
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 31
+      }
+    },
+    "tokyo-tama-04": {
+      "frame": {
+        "x": 336,
+        "y": 672,
+        "w": 48,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 37
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 37
+      }
+    },
+    "tokyo-tama-05": {
+      "frame": {
+        "x": 448,
+        "y": 672,
+        "w": 64,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 39
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 39
+      }
+    },
+    "tokyo-tama-06": {
+      "frame": {
+        "x": 560,
+        "y": 672,
+        "w": 48,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 44
+      }
+    },
+    "tokyo-tama-07": {
+      "frame": {
+        "x": 672,
+        "y": 672,
+        "w": 48,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 30
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 30
+      }
+    },
+    "tokyo-tama-08": {
+      "frame": {
+        "x": 784,
+        "y": 672,
+        "w": 48,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 32
+      }
+    },
+    "tokyo-tama-09": {
+      "frame": {
+        "x": 0,
+        "y": 784,
+        "w": 48,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 35
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 35
+      }
+    },
+    "tokyo-tama-10": {
+      "frame": {
+        "x": 112,
+        "y": 784,
+        "w": 48,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 27
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 27
+      }
+    },
+    "tokyo-central-03": {
+      "frame": {
+        "x": 224,
+        "y": 784,
+        "w": 13,
+        "h": 18
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 18
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 18
+      }
+    },
+    "tokyo-bay-01": {
+      "frame": {
+        "x": 336,
+        "y": 784,
+        "w": 19,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 19,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 19,
+        "h": 16
+      }
+    }
+  }
+}

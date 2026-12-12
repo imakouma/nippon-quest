@@ -4,8 +4,9 @@
   "name": "小村寿太郎[こむらじゅたろう]",
   "area": "miyazaki",
   "motifId": "obi",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 316.2,
     "mp": 42.6,

@@ -190,18 +190,38 @@ test('text-input：数字を記入する問題は教科と学年によらずテ�
   await expect(page.locator('.nq-feedback-wrong')).toHaveText('おしい！');
 });
 
-test('experiment：予想・操作・結果の状態を読み上げ用に持つ', async ({ page }) => {
+test('text-input：回答のEnterを押し続けても採点結果が残る', async ({ page }) => {
+  await page.goto('/playground.html?q=legacy.rika.g5.sci-5-8.143d35c53ce7');
+  await page.getByRole('textbox', { name: 'こたえ 1' }).fill('1');
+  await page.keyboard.down('Enter');
+  const next = page.getByRole('button', { name: 'つぎへ', exact: true });
+  await expect(next).toBeFocused();
+  await page.keyboard.down('Enter');
+  await expect(next).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'けっか' })).toBeVisible();
+  await page.keyboard.up('Enter');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('region', { name: 'テスト結果' })).toBeVisible();
+});
+
+test('experiment：予想・操作・結果の状態を読み上げ用に持つ', async ({ page }, info) => {
   await page.goto('/playground.html?q=sample.experiment.water.0001');
   const choice = page.locator('.nq-exp-choices button').first();
   await expect(choice).toHaveAttribute('aria-describedby', 'nq-exp-predict-prompt');
-  await choice.click();
-  await page.getByRole('button', { name: 'ためしてみる' }).click();
+  if (info.project.use.hasTouch) await choice.tap();
+  else await choice.click();
+  await page.getByRole('button', { name: 'ためしてみる' }).press('Enter');
   const slider = page.getByRole('slider').first();
+  await expect(slider).toBeFocused();
+  const original = await slider.inputValue();
+  await page.keyboard.press('ArrowRight');
+  await expect(slider).not.toHaveValue(original);
   await expect(slider).toHaveAttribute('aria-describedby', 'nq-question-prompt');
   await expect.poll(() => page.locator('.pg-stage').evaluate(inspectQuestion)).toEqual([]);
   await expect(page.locator('.nq-exp-control output').first()).toHaveAttribute('aria-live', 'polite');
-  await page.getByRole('button', { name: 'じっけんする' }).click();
+  await page.getByRole('button', { name: 'じっけんする' }).press('Enter');
   await expect(page.locator('.nq-exp-outcome')).toHaveAttribute('role', 'status');
+  await expect(page.getByRole('button', { name: /もういちど/ })).toBeFocused();
   await expect.poll(() => page.locator('.pg-stage').evaluate(inspectQuestion)).toEqual([]);
 });
 
@@ -232,10 +252,13 @@ test('旧版の地図問題：正しい地点をクリックして採点でき�
   await page.goto('/playground.html?q=legacy.shakai.g3.cur-1403-01.6d0e031ce36a');
   const map = page.locator('.nq-map-tap');
   await expect(map).toBeVisible({ timeout: 20_000 });
+  await map.scrollIntoViewIfNeeded();
   const box = await map.boundingBox();
   expect(box).not.toBeNull();
   expect(box!.height).toBeGreaterThanOrEqual(48);
-  await map.click({ position: { x: box!.width * 0.45, y: box!.height * 0.7 } });
+  await map.locator('img').evaluate((img: HTMLImageElement) => img.decode());
+  const picture = (await map.locator('.nq-map-marker-area').boundingBox())!;
+  await page.mouse.click(picture.x + picture.width * 0.45, picture.y + picture.height * 0.7);
   await expectScore(page, '100%');
 });
 

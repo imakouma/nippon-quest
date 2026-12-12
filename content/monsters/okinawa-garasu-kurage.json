@@ -5,6 +5,7 @@
   "area": "okinawa",
   "motifId": "ryukyu-glass",
   "element": "mizu",
+  "subjectAffinity": "sansu",
   "weakness": "mori",
   "baseStats": {
     "hp": 27.6,

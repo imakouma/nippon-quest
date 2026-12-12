@@ -40,7 +40,15 @@ export function ReviewFeedback({
               {t('question.showExplanation')}
             </button>
           )}
-          <button ref={next} type="button" class="nq-btn nq-review-next" onClick={onNext}>
+          <button
+            ref={next}
+            type="button"
+            class="nq-btn nq-review-next"
+            onKeyDown={(event) => {
+              if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault();
+            }}
+            onClick={onNext}
+          >
             {t('question.next')}
           </button>
         </div>

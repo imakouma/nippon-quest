@@ -18,14 +18,11 @@ const question: QuestionBase = {
 describe('question timing', () => {
   it('算数のバトルで文章量と入力数に応じて時間を増やす', () => {
     const short = questionTimeLimitMs(question, 20, true, false);
-    const long = questionTimeLimitMs(
-      { ...question, payload: { prompt: '長い問題'.repeat(30), answers: ['1', '2'] } },
-      20,
-      true,
-      false,
-    );
+    const longQuestion = { ...question, payload: { prompt: '長い問題'.repeat(30), answers: ['1', '2'] } };
+    const long = questionTimeLimitMs(longQuestion, 20, true, false);
     expect(short).toBeGreaterThanOrEqual(20_000);
     expect(long).toBeGreaterThan(short);
+    expect(questionTimeLimitMs(longQuestion, 20, true, false, 2)).toBe(2 * long);
   });
   it('ルビ記法・空白・入力欄記号は読みの長さだけで数え、問題文とテンプレートを重複させない', () => {
     const timed = (prompt: string, template?: string) =>
@@ -36,6 +33,9 @@ describe('question timing', () => {
     expect(timed(` {{INPUT}} ${ruby} `)).toBe(timed(reading));
   });
   it('明示時間と対象外の問題を維持し、練習の無制限を選べる', () => {
+    expect(questionTimeLimitMs({ ...question, timeLimitSec: 12 }, 20, true, false, 2)).toBe(24_000);
+    expect(questionTimeLimitMs(question, 20, false, false, 2)).toBe(40_000);
+    expect(questionTimeLimitMs({ ...question, timeLimitSec: 12 }, 20, false, true, 2)).toBe(0);
     expect(questionTimeLimitMs({ ...question, timeLimitSec: 12 }, 20, true, false)).toBe(12_000);
     expect(questionTimeLimitMs({ ...question, subject: 'kokugo' }, 20, true, false)).toBe(20_000);
     expect(questionTimeLimitMs({ ...question, grade: 4 }, 20, true, false)).toBe(20_000);

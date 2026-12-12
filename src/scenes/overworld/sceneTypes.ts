@@ -20,6 +20,7 @@ export interface BaseMap extends MapBase {
   height: number;
   tiles: readonly number[];
   objects: TiledObject[];
+  indoorEntrance: [number, number] | null;
 }
 export type RootName = 'hud' | 'title' | 'fx' | 'dialogue' | 'travel';
 

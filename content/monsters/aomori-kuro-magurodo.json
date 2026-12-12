@@ -4,8 +4,9 @@
   "name": "クロマグロード",
   "area": "aomori",
   "motifId": "oma-maguro",
-  "element": "mizu",
-  "weakness": "mori",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 27.6,
     "mp": 6,

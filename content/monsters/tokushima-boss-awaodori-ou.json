@@ -4,8 +4,9 @@
   "name": "アワオドリオウ",
   "area": "tokushima",
   "motifId": "awa-odori",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 267,
     "mp": 35.4,
@@ -84,7 +85,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "kaze",
+      "element": "esper",
       "skills": [
         "sk-habataki",
         "sk-kuku-rush",

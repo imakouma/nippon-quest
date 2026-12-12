@@ -1,5 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { AOMORI_FIRST_WILD_COUNTER } from '../../src/core/progression/battleTutorial';
+import { createBattle } from '../../src/core/battle/engine';
+import { makeHero, makeMonster, makeParty } from '../../src/core/battle/factory';
+import { elementTableSchema, monsterSchema, settingsSchema } from '../../src/core/content/schemas';
+import { beginBattleResume } from '../../src/core/state/battleResume';
+import { read } from '../unit/helpers';
 import { createNewGame } from '../../src/core/state/newGame';
 import { completeNewGameSetup, seedFirstSaveSlot } from './newGame';
 
@@ -225,6 +230,7 @@ test('雪山に向けて入力し続けても主人公とカメラが揺れな�
   const state = createNewGame({ name: 'ハル', grade: 1 });
   state.progress.currentMap = 'aomori-field';
   state.progress.position = { x: 44 * 16, y: 46 * 16 };
+  state.progress.fieldSnapshot.facing = 'left';
   state.progress.counters['story.prologue'] = 1;
   state.progress.counters[AOMORI_FIRST_WILD_COUNTER] = 2;
   await seedFirstSaveSlot(page, state);
@@ -235,6 +241,9 @@ test('雪山に向けて入力し続けても主人公とカメラが揺れな�
   await expect(canvas).toHaveAttribute('data-input-ready', 'true', { timeout: 15_000 });
   await page.keyboard.down('ArrowDown');
   await expect(canvas).toHaveAttribute('data-last-movement', 'blocked');
+  await expect
+    .poll(async () => (await savedState(page)).progress, { timeout: 10_000 })
+    .toMatchObject({ position: { x: 44 * 16, y: 46 * 16 }, fieldSnapshot: { facing: 'down' } });
   const sample = page.evaluate(async () => {
     const scene = window.__nq.scene.getScene('Overworld') as Phaser.Scene & {
       player: Phaser.GameObjects.Sprite;
@@ -545,19 +554,55 @@ test('にほんちずで移動した後に入力が戻る', async ({ page }) => 
   await expect(atlas.getByRole('heading', { name: '学習ロードマップ' })).toBeVisible();
 });
 
-test('名所はキーとタップを重ねても一度だけ始まり、閉じた後に移動できる', async ({ page }) => {
+test('エリアの名前を切り替えると表示時間を最初から数える', async ({ page }) => {
+  test.setTimeout(90_000);
+  await startField(page);
+  const title = page.locator('.nq-atitle');
+  await expect(title).toBeHidden();
+  await page.clock.install();
+  const enter = (region: string) =>
+    page.evaluate((next) => {
+      const field = window.__nq.scene.getScene('Overworld') as unknown as {
+        currentRegion: string | null;
+        regionAt(x: number, y: number): string | null;
+        enterRegion(x: number, y: number): void;
+      };
+      const regionAt = field.regionAt;
+      field.currentRegion = next === 'nebuta' ? 'sannai' : 'nebuta';
+      field.regionAt = () => next;
+      try {
+        field.enterRegion(0, 0);
+      } finally {
+        field.regionAt = regionAt;
+      }
+    }, region);
+
+  await enter('nebuta');
+  await expect(title).toContainText('ねぶた');
+  await page.clock.runFor(2_400);
+  await enter('sannai');
+  await expect(title).toContainText(/三内|さんない/);
+  await page.clock.runFor(300);
+  await expect(title).toContainText(/三内|さんない/);
+  await page.clock.runFor(2_600);
+  await expect(title).toBeHidden();
+});
+
+test('名所のカットインをEnterで閉じた後に移動できる', async ({ page }) => {
   test.setTimeout(180_000);
   await startField(page);
   await teleport(page, [68, 65]);
 
-  await interactByKeyAndTap(page);
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press('Enter');
   await expect(page.locator('.nq-cutin')).toHaveCount(1);
   await expect(page.locator('.nq-cutin')).toContainText('ねぶた');
 
   await page.keyboard.down('ArrowRight');
   await page.waitForTimeout(350);
   await page.keyboard.up('ArrowRight');
-  await page.locator('.nq-cutin').click();
+  await expect(page.locator('.nq-cutin')).toBeFocused();
+  await page.keyboard.press('Enter');
   await expect(page.locator('.nq-dlg')).toBeVisible();
   await finishDialogue(page);
 
@@ -601,6 +646,27 @@ test('宝箱はキーとタップを重ねても報酬を一度だけ与え、�
   expect((await savedState(page)).inventory['aomori-ringo']).toBe(1);
 });
 
+test('所持上限の宝箱は入手できなかったことを表示する', async ({ page }) => {
+  test.setTimeout(90_000);
+  await startField(page);
+  await teleport(page, [122, 99]);
+  await page.evaluate(() => {
+    window.__nq.registry.get('game').inventory['aomori-ringo'] = Number.MAX_SAFE_INTEGER;
+  });
+  await page.keyboard.press('ArrowRight');
+  await interactByKeyAndTap(page);
+  await page.locator('.nq-cutin').click();
+  const dialogue = page.locator('.nq-dlg');
+  await expect(dialogue).toBeVisible();
+  const message = dialogue.getByText(/てに はいらなかった/);
+  for (let i = 0; i < 3 && !(await message.isVisible()); i++) {
+    await dialogue.click({ position: { x: 420, y: 410 } });
+  }
+  await expect(message).toBeVisible();
+  await finishDialogue(page);
+  expect((await savedState(page)).inventory['aomori-ringo']).toBe(Number.MAX_SAFE_INTEGER);
+});
+
 test('通常イベントはキーとタップを重ねても選択肢を一度だけ出し、見送った後に再開できる', async ({ page }) => {
   test.setTimeout(180_000);
   await startField(page);
@@ -618,7 +684,12 @@ test('通常イベントはキーとタップを重ねても選択肢を一度�
   } finally {
     await page.keyboard.up('z');
   }
-  await page.getByRole('menuitem', { name: 'いいえ' }).click();
+  for (const key of ['Escape', 'x']) {
+    await page.locator('.nq-dlg').dispatchEvent('keydown', { key, repeat: true, bubbles: true });
+    await expect(page.getByRole('menuitem', { name: 'いいえ' })).toBeVisible();
+  }
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.nq-dlg-choices')).toHaveCount(0);
   await finishDialogue(page);
   expect((await savedState(page)).progress.eventsDone).not.toContain('aomori-ev-ringoen');
 
@@ -888,6 +959,165 @@ test('開発者モードのメニューに問題一覧と問題編集を表示�
   await expect(menu.getByRole('link', { name: /もんだいいちらん|もんだいへんしゅう/ })).toHaveCount(0);
 });
 
+for (const viewport of [
+  { width: 844, height: 390 },
+  { width: 851, height: 393 },
+]) {
+  test(`形態変化したボスの立ち絵を戦闘再開時に復元する ${viewport.width}×${viewport.height}`, async ({
+    page,
+  }, testInfo) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    const state = createNewGame({ name: 'ハル', grade: 1 });
+    state.progress.counters['story.prologue'] = 1;
+    state.progress.counters['story.hero-identity'] = 1;
+    const settings = settingsSchema.parse(await read('balance/settings.json'));
+    const elements = elementTableSchema.parse(await read('balance/elements.json'));
+    const enemy = monsterSchema.parse(await read('monsters/tohoku-boss-rokufuyu.json'));
+    const hero = makeHero(
+      {
+        name: state.player.name,
+        level: 1,
+        baseStats: state.player.baseStats,
+        growth: settings.heroGrowth,
+        skills: [],
+        equipment: {},
+      },
+      new Map(),
+      new Map(),
+    );
+    const battleState = createBattle(
+      { ally: makeParty(hero, []), enemy: makeMonster(enemy, 8, 'enemy'), seed: 'tohoku-phase' },
+      { settings, elements, skills: new Map(), items: new Map(), monsters: new Map([[enemy.id, enemy]]) },
+    );
+    battleState.enemy.phaseIndex = 0;
+    battleState.enemy.element = 'hino';
+    battleState.enemy.hp = Math.floor(battleState.enemy.hp / 2);
+    const { state: saved } = beginBattleResume(state, {
+      launch: {
+        enemyId: enemy.id,
+        level: 8,
+        zone: 'field',
+        encounterId: 'tohoku-phase-resume',
+        encounterSource: { type: 'area-boss' },
+      },
+      battleState,
+      questionSeed: 'question-seed',
+      questionRngState: null,
+      perfectBySubject: {},
+    });
+    await seedFirstSaveSlot(page, saved);
+    await page.getByRole('menuitem', { name: 'つづきから' }).click();
+    await page.getByRole('button', { name: /スロット 1/ }).click();
+    await page.waitForFunction(() => window.__nq?.scene.isActive('Battle'));
+    const texture = await page.evaluate(() => {
+      const scene = window.__nq.scene.getScene('Battle') as unknown as {
+        enemySprite: { texture: { key: string } };
+      };
+      return scene.enemySprite.texture.key;
+    });
+    expect(texture).toBe('mon.tohoku-boss-rokufuyu.p0');
+    await page.screenshot({ path: testInfo.outputPath('resumed-boss.png') });
+  });
+}
+
+test('撃破済みの中ボスは再開時に勝利後の会話を続け、核を重複付与しない', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/');
+  const state = createNewGame({ name: 'ハル', grade: 1 });
+  state.progress.currentArea = 'iwate';
+  state.progress.currentMap = 'iwate-field';
+  state.progress.counters['story.prologue'] = 1;
+  state.progress.counters['story.hero-identity'] = 1;
+  state.progress.counters['visit:iwate-field'] = 1;
+  state.progress.eventsDone = ['midboss.aomori', 'midboss.iwate'];
+  state.inventory['trial-core'] = 1;
+  const settings = settingsSchema.parse(await read('balance/settings.json'));
+  const elements = elementTableSchema.parse(await read('balance/elements.json'));
+  const enemy = monsterSchema.parse(await read('monsters/iwate-midboss-tetsubin-game.json'));
+  const hero = makeHero(
+    {
+      name: state.player.name,
+      level: 1,
+      baseStats: state.player.baseStats,
+      growth: settings.heroGrowth,
+      skills: [],
+      equipment: {},
+    },
+    new Map(),
+    new Map(),
+  );
+  const battleState = createBattle(
+    { ally: makeParty(hero, []), enemy: makeMonster(enemy, 8, 'enemy'), seed: 'iwate-victory' },
+    { settings, elements, skills: new Map(), items: new Map(), monsters: new Map([[enemy.id, enemy]]) },
+  );
+  const { state: saved, snapshot } = beginBattleResume(state, {
+    launch: {
+      enemyId: enemy.id,
+      level: 8,
+      zone: 'field',
+      encounterId: 'iwate-midboss-victory',
+      encounterSource: { type: 'mid-boss' },
+    },
+    battleState: { ...battleState, outcome: 'victory' },
+    questionSeed: 'question-seed',
+    questionRngState: null,
+    perfectBySubject: {},
+  });
+  saved.battle.active = {
+    ...snapshot,
+    phase: { kind: 'settled', result: { outcome: 'victory', goldLost: 0 } },
+  };
+  saved.battle.finalizedThrough = snapshot.sequence;
+  await seedFirstSaveSlot(page, saved);
+
+  const continueGame = async () => {
+    await page.getByRole('menuitem', { name: 'つづきから' }).click();
+    await page.getByRole('button', { name: /スロット 1/ }).click();
+    await expect(page.locator('.nq-dlg-text')).toContainText(/ひとつだけ/);
+  };
+  await continueGame();
+  await page.reload();
+  await continueGame();
+  await finishDialogue(page);
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const game = window.__nq.registry.get('game');
+        return { active: game.battle.active, cores: game.inventory['trial-core'] };
+      }),
+    )
+    .toEqual({ active: null, cores: 1 });
+});
+
+test('小1でも宿屋で小2の誤答を復習できる', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/');
+  const game = createNewGame({ name: 'ハル', grade: 1 });
+  game.progress.currentMap = 'aomori-town';
+  game.progress.position = { x: 6 * 16, y: 19 * 16 };
+  game.progress.fieldSnapshot.facing = 'up';
+  Object.assign(game.progress.counters, {
+    'story.prologue': 1,
+    'story.hero-identity': 1,
+    'story.aomori.first-wild': 2,
+    'story.town.aomori': 1,
+    'visit:aomori-town': 1,
+  });
+  game.learning.mistakes = ['sansu.g2.kasa.legacy-0001'];
+  await seedFirstSaveSlot(page, game);
+  await page.getByRole('menuitem', { name: 'つづきから' }).click();
+  await page.getByRole('button', { name: /スロット 1/ }).click();
+  await expect(page.locator('canvas[data-player-tile]')).toHaveAttribute('data-player-tile', '6,19');
+  await page.getByRole('button', { name: 'はなす', exact: true }).click();
+  await reachChoices(page);
+  await page.getByRole('menuitem', { name: 'ふくしゅうして とまる' }).click();
+  await finishDialogue(page);
+  await expect(page.locator('.nq-bq-slot')).toContainText('1リットルは');
+  expect(await page.evaluate(() => window.__nq.registry.get('bankGrade'))).toBe(1);
+});
+
 test('開発者モードでも町の人と話し、店を利用できる', async ({ page }) => {
   test.setTimeout(120_000);
   await startField(page);
@@ -928,8 +1158,11 @@ test('開発者モードでも町の人と話し、店を利用できる', async
     const game = window.__nq.registry.get('game');
     return { gold: game.player.gold as number, inventory: game.inventory as Record<string, number> };
   });
-  await shop.locator('.nq-wmap-go').click();
+  await page.keyboard.down('z');
   await expect(shop.locator('.nq-party-msg')).toContainText('かった');
+  await page.keyboard.down('z');
+  await page.keyboard.down('z');
+  await page.keyboard.up('z');
   const after = await page.evaluate(() => {
     const game = window.__nq.registry.get('game');
     return { gold: game.player.gold as number, inventory: game.inventory as Record<string, number> };
@@ -938,6 +1171,14 @@ test('開発者モードでも町の人と話し、店を利用できる', async
   expect(
     Object.entries(after.inventory).some(([id, count]) => count === (before.inventory[id] ?? 0) + 1),
   ).toBe(true);
+  expect(Object.values(after.inventory).reduce((sum, count) => sum + count, 0)).toBe(
+    Object.values(before.inventory).reduce((sum, count) => sum + count, 0) + 1,
+  );
+
+  await shop.locator('.nq-wmap-go').click();
+  await expect
+    .poll(() => page.evaluate(() => window.__nq.registry.get('game').player.gold as number))
+    .toBeLessThan(after.gold);
 });
 
 test('フィールドでは右ボタンを長押ししても移動せず、左ボタンで移動する', async ({ page }) => {
@@ -1022,4 +1263,105 @@ test('Iキーを押し直したときだけフィールドメニューを開閉�
       await page.keyboard.up('i');
     }
   }
+});
+
+test('三内丸山の救出戦後に枝選びを再開し、試練の核を重複付与しない', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/');
+  const state = createNewGame({ name: 'ハル', grade: 1 });
+  state.progress.position = { x: 46 * 16, y: 69 * 16 };
+  Object.assign(state.progress.counters, {
+    'story.prologue': 1,
+    'story.hero-identity': 1,
+    [AOMORI_FIRST_WILD_COUNTER]: 2,
+    'story.aomori.kodamaru': 1,
+    'story.aomori.kagurabi': 2,
+  });
+  state.progress.eventsDone = ['regionboss.aomori.nebuta', 'regionboss.aomori.sannai'];
+  state.inventory['trial-core'] = 1;
+  const settings = settingsSchema.parse(await read('balance/settings.json'));
+  const elements = elementTableSchema.parse(await read('balance/elements.json'));
+  const enemy = monsterSchema.parse(await read('monsters/aomori-ringoron.json'));
+  const hero = makeHero(
+    {
+      name: state.player.name,
+      level: 1,
+      baseStats: state.player.baseStats,
+      growth: settings.heroGrowth,
+      skills: [],
+      equipment: {},
+    },
+    new Map(),
+    new Map(),
+  );
+  const battleState = createBattle(
+    { ally: makeParty(hero, []), enemy: makeMonster(enemy, 4, 'enemy'), seed: 'sannai-victory' },
+    { settings, elements, skills: new Map(), items: new Map(), monsters: new Map([[enemy.id, enemy]]) },
+  );
+  const { state: saved, snapshot } = beginBattleResume(state, {
+    launch: {
+      enemyId: enemy.id,
+      level: 4,
+      zone: 'field',
+      encounterId: 'sannai-rescue-victory',
+      encounterSource: { type: 'region-boss', regionId: 'sannai' },
+    },
+    battleState: { ...battleState, outcome: 'victory' },
+    questionSeed: 'question-seed',
+    questionRngState: null,
+    perfectBySubject: {},
+  });
+  saved.battle.active = {
+    ...snapshot,
+    phase: { kind: 'settled', result: { outcome: 'victory', goldLost: 0 } },
+  };
+  saved.battle.finalizedThrough = snapshot.sequence;
+  await seedFirstSaveSlot(page, saved);
+
+  const continueToChoice = async () => {
+    await page.getByRole('menuitem', { name: 'つづきから' }).click();
+    await page.getByRole('button', { name: /スロット 1/ }).click();
+    await expect(page.locator('.nq-dlg-text')).toBeVisible();
+    await reachChoices(page);
+  };
+  await continueToChoice();
+  await page.reload();
+  await continueToChoice();
+  const branches = page.locator('.nq-dlg-choices').getByRole('menuitem');
+  await expect(branches.first()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(branches.last()).toBeFocused();
+  await page.keyboard.press('z');
+  await expect(page.locator('.nq-dlg-text')).toContainText('させそうだね');
+  await reachChoices(page);
+  await expect(branches.first()).toBeFocused();
+  for (const key of ['z', 'Enter']) {
+    await branches.first().evaluate((button, confirm) => {
+      button.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }),
+      );
+      const event = new KeyboardEvent('keydown', { key: confirm, bubbles: true, cancelable: true });
+      const focused = document.activeElement;
+      if (focused instanceof HTMLButtonElement && focused.dispatchEvent(event) && confirm === 'Enter') {
+        focused.click();
+      }
+    }, key);
+    await expect(page.locator('.nq-dlg-text')).toContainText('させそうだね');
+    await reachChoices(page);
+    await expect(branches.first()).toBeFocused();
+  }
+  await page.keyboard.press('ArrowDown');
+  await expect(branches.last()).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(branches.first()).toBeFocused();
+  await page.keyboard.press('z');
+  await finishDialogue(page);
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const game = window.__nq.registry.get('game');
+        return { active: game.battle.active, cores: game.inventory['trial-core'] };
+      }),
+    )
+    .toEqual({ active: null, cores: 1 });
 });

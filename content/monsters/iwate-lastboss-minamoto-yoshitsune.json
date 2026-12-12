@@ -4,8 +4,9 @@
   "name": "源義経[みなもとのよしつね]",
   "area": "iwate",
   "motifId": "chusonji",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 201.6,
     "mp": 28.8,
@@ -72,7 +73,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "hikari",
+      "element": "denki",
       "skills": [
         "sk-konjiki-no-kiba",
         "sk-kaikyo-no-kaze",

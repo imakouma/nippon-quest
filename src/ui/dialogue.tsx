@@ -32,6 +32,11 @@ const speak = createSpeaker();
 export function DialogueOverlay({ lines, choices, onComplete }: DialogueProps) {
   const [index, setIndex] = useState(0);
   const [cursor, setCursor] = useState(0);
+  const activeChoice = useRef(0);
+  const selectChoice = (choice: number) => {
+    activeChoice.current = choice;
+    setCursor(choice);
+  };
   const line = lines[Math.min(index, lines.length - 1)];
   const tw = useTypewriter(line ? index : null, line?.text ?? '');
   const last = index >= lines.length - 1;
@@ -67,32 +72,41 @@ export function DialogueOverlay({ lines, choices, onComplete }: DialogueProps) {
     finish(i);
   };
 
-  const live = useRef({ advance, pick, asking, cursor });
-  live.current = { advance, pick, asking, cursor };
+  const live = useRef({ advance, pick, asking });
+  live.current = { advance, pick, asking };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const r = live.current;
       const k = e.key;
       const ok = k === 'Enter' || k === ' ' || k === 'z' || k === 'Z';
-      if (ok && e.repeat) {
+      const back = k === 'Escape' || k === 'x' || k === 'X';
+      if ((ok || back) && e.repeat) {
         e.preventDefault();
         return;
       }
-      const back = k === 'Escape' || k === 'x' || k === 'X';
+      if ((k === 'z' || k === 'Z') && e.target instanceof HTMLElement) {
+        const button = e.target.closest<HTMLButtonElement>('button.nq-dlg-speak');
+        if (button && dialogRef.current?.contains(button)) {
+          e.preventDefault();
+          button.click();
+          return;
+        }
+      }
       if (
         (k === 'Enter' || k === ' ') &&
         e.target instanceof HTMLElement &&
-        e.target.closest('button, input, select, textarea, [contenteditable="true"]')
+        e.target.closest('button, input, select, textarea, [contenteditable="true"]') &&
+        !(r.asking && e.target.closest('[data-dialogue-choice]'))
       )
         return;
       if (r.asking && choices?.length) {
         if (k === 'ArrowUp' || k === 'ArrowLeft') {
           playSfx('move');
-          setCursor((c) => Math.max(0, c - 1));
+          selectChoice(Math.max(0, activeChoice.current - 1));
         } else if (k === 'ArrowDown' || k === 'ArrowRight') {
           playSfx('move');
-          setCursor((c) => Math.min(choices.length - 1, c + 1));
-        } else if (ok) r.pick(r.cursor);
+          selectChoice(Math.min(choices.length - 1, activeChoice.current + 1));
+        } else if (ok) r.pick(activeChoice.current);
         else if (back) r.pick(choices.length - 1);
         else return;
       } else if (ok || back) r.advance();
@@ -141,7 +155,8 @@ export function DialogueOverlay({ lines, choices, onComplete }: DialogueProps) {
               role="menuitem"
               class={`nq-dlg-choice ${cursor === i ? 'nq-focus' : ''}`}
               aria-current={cursor === i ? 'true' : undefined}
-              onPointerEnter={() => setCursor(i)}
+              onPointerEnter={() => selectChoice(i)}
+              onFocus={() => selectChoice(i)}
               onClick={() => pick(i)}
             >
               <span class="nq-cur">{cursor === i ? <span class="nq-heart">♥</span> : null}</span>
@@ -162,7 +177,7 @@ export function DialogueOverlay({ lines, choices, onComplete }: DialogueProps) {
               ＊
             </span>
           )}
-          <TypedText text={line.text} n={tw.n} />
+          <TypedText segments={tw.segments} n={tw.n} />
         </p>
         <button
           type="button"

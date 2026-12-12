@@ -4,8 +4,9 @@
   "name": "タジマモウギュウ",
   "area": "hyogo",
   "motifId": "tajimaushi",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 93.6,
     "mp": 14.4,

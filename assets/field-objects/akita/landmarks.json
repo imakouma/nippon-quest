@@ -1,0 +1,1444 @@
+{
+  "frames": {
+    "akita-kosaka-office": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 55
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 55
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 55
+      }
+    },
+    "akita-korakukan": {
+      "frame": {
+        "x": 80,
+        "y": 0,
+        "w": 64,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 47
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 47
+      }
+    },
+    "akita-kosaka-station": {
+      "frame": {
+        "x": 160,
+        "y": 0,
+        "w": 64,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 37
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 37
+      }
+    },
+    "akita-akebono": {
+      "frame": {
+        "x": 240,
+        "y": 0,
+        "w": 64,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 34
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 34
+      }
+    },
+    "akita-towada-hotel": {
+      "frame": {
+        "x": 320,
+        "y": 0,
+        "w": 64,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 56
+      }
+    },
+    "akita-nanataki": {
+      "frame": {
+        "x": 400,
+        "y": 0,
+        "w": 48,
+        "h": 57
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 57
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 57
+      }
+    },
+    "akita-hakka-view": {
+      "frame": {
+        "x": 480,
+        "y": 0,
+        "w": 64,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 37
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 37
+      }
+    },
+    "akita-oyu-circles": {
+      "frame": {
+        "x": 560,
+        "y": 0,
+        "w": 64,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 35
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 35
+      }
+    },
+    "akita-osarizawa-tunnel": {
+      "frame": {
+        "x": 0,
+        "y": 80,
+        "w": 48,
+        "h": 45
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 45
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 45
+      }
+    },
+    "akita-sekizen": {
+      "frame": {
+        "x": 80,
+        "y": 80,
+        "w": 64,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 47
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 47
+      }
+    },
+    "akita-tonose-wisteria": {
+      "frame": {
+        "x": 160,
+        "y": 80,
+        "w": 48,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 35
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 35
+      }
+    },
+    "akita-wappa-building": {
+      "frame": {
+        "x": 240,
+        "y": 80,
+        "w": 64,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 38
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 38
+      }
+    },
+    "akita-hikage-onsen": {
+      "frame": {
+        "x": 320,
+        "y": 80,
+        "w": 64,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 43
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 43
+      }
+    },
+    "akita-akitainu-no-sato": {
+      "frame": {
+        "x": 400,
+        "y": 80,
+        "w": 64,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 47
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 47
+      }
+    },
+    "akita-akitainu-kaikan": {
+      "frame": {
+        "x": 480,
+        "y": 80,
+        "w": 64,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 47
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 47
+      }
+    },
+    "akita-ani-gondola": {
+      "frame": {
+        "x": 560,
+        "y": 80,
+        "w": 48,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 44
+      }
+    },
+    "akita-moriyoshi-juhyo": {
+      "frame": {
+        "x": 0,
+        "y": 160,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      }
+    },
+    "akita-odate-railbike": {
+      "frame": {
+        "x": 80,
+        "y": 160,
+        "w": 48,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 32
+      }
+    },
+    "akita-isedotai-stones": {
+      "frame": {
+        "x": 160,
+        "y": 160,
+        "w": 64,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 33
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 33
+      }
+    },
+    "akita-oriyamake": {
+      "frame": {
+        "x": 240,
+        "y": 160,
+        "w": 48,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 37
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 37
+      }
+    },
+    "akita-unshoji-hydrangeas": {
+      "frame": {
+        "x": 320,
+        "y": 160,
+        "w": 48,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 28
+      }
+    },
+    "akita-shirakami-beech": {
+      "frame": {
+        "x": 400,
+        "y": 160,
+        "w": 64,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 47
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 47
+      }
+    },
+    "akita-resort-shirakami": {
+      "frame": {
+        "x": 480,
+        "y": 160,
+        "w": 64,
+        "h": 31
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 31
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 31
+      }
+    },
+    "akita-shinzan-denshokan": {
+      "frame": {
+        "x": 560,
+        "y": 160,
+        "w": 48,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 41
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 41
+      }
+    },
+    "akita-namahage-kan": {
+      "frame": {
+        "x": 0,
+        "y": 240,
+        "w": 64,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 39
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 39
+      }
+    },
+    "akita-oga-gao": {
+      "frame": {
+        "x": 80,
+        "y": 240,
+        "w": 64,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 42
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 42
+      }
+    },
+    "akita-kanpuzan-observatory": {
+      "frame": {
+        "x": 160,
+        "y": 240,
+        "w": 48,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 41
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 41
+      }
+    },
+    "akita-nyudo-lighthouse": {
+      "frame": {
+        "x": 240,
+        "y": 240,
+        "w": 48,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 54
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 54
+      }
+    },
+    "akita-nyudo-latitude": {
+      "frame": {
+        "x": 320,
+        "y": 240,
+        "w": 48,
+        "h": 31
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 31
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 31
+      }
+    },
+    "akita-godzilla-rock": {
+      "frame": {
+        "x": 400,
+        "y": 240,
+        "w": 48,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 40
+      }
+    },
+    "akita-kanto": {
+      "frame": {
+        "x": 480,
+        "y": 240,
+        "w": 48,
+        "h": 61
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 61
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 61
+      }
+    },
+    "akita-akita-museum-art": {
+      "frame": {
+        "x": 560,
+        "y": 240,
+        "w": 64,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 42
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 42
+      }
+    },
+    "akita-nekobari": {
+      "frame": {
+        "x": 0,
+        "y": 320,
+        "w": 48,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 46
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 46
+      }
+    },
+    "akita-funoshi-falls": {
+      "frame": {
+        "x": 80,
+        "y": 320,
+        "w": 64,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 38
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 38
+      }
+    },
+    "akita-akita-red-brick": {
+      "frame": {
+        "x": 160,
+        "y": 320,
+        "w": 64,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 51
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 51
+      }
+    },
+    "akita-kodama-brewery": {
+      "frame": {
+        "x": 240,
+        "y": 320,
+        "w": 64,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 39
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 39
+      }
+    },
+    "akita-kubota-yagura": {
+      "frame": {
+        "x": 320,
+        "y": 320,
+        "w": 48,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 59
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 59
+      }
+    },
+    "akita-kaneko-house": {
+      "frame": {
+        "x": 400,
+        "y": 320,
+        "w": 64,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 40
+      }
+    },
+    "akita-selion": {
+      "frame": {
+        "x": 480,
+        "y": 320,
+        "w": 32,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 62
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 62
+      }
+    },
+    "akita-senshu-lotus": {
+      "frame": {
+        "x": 560,
+        "y": 320,
+        "w": 64,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 27
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 27
+      }
+    },
+    "akita-mototaki": {
+      "frame": {
+        "x": 0,
+        "y": 400,
+        "w": 64,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 39
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 39
+      }
+    },
+    "akita-chokai": {
+      "frame": {
+        "x": 80,
+        "y": 400,
+        "w": 64,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 47
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 47
+      }
+    },
+    "akita-naso-falls": {
+      "frame": {
+        "x": 160,
+        "y": 400,
+        "w": 48,
+        "h": 59
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 59
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 59
+      }
+    },
+    "akita-kisakata-islands": {
+      "frame": {
+        "x": 240,
+        "y": 400,
+        "w": 64,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 34
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 34
+      }
+    },
+    "akita-shirase-museum": {
+      "frame": {
+        "x": 320,
+        "y": 400,
+        "w": 64,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 40
+      }
+    },
+    "akita-ayukawa-school": {
+      "frame": {
+        "x": 400,
+        "y": 400,
+        "w": 64,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 43
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 43
+      }
+    },
+    "akita-yuri-rail": {
+      "frame": {
+        "x": 480,
+        "y": 400,
+        "w": 64,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 32
+      }
+    },
+    "akita-saiya-brewery": {
+      "frame": {
+        "x": 560,
+        "y": 400,
+        "w": 64,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 44
+      }
+    },
+    "akita-shishigahana": {
+      "frame": {
+        "x": 0,
+        "y": 480,
+        "w": 64,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 38
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 38
+      }
+    },
+    "akita-hanadate": {
+      "frame": {
+        "x": 80,
+        "y": 480,
+        "w": 64,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 39
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 39
+      }
+    },
+    "akita-tatsuko": {
+      "frame": {
+        "x": 160,
+        "y": 480,
+        "w": 32,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 44
+      }
+    },
+    "akita-gozaishi-torii": {
+      "frame": {
+        "x": 240,
+        "y": 480,
+        "w": 48,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 42
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 42
+      }
+    },
+    "akita-aoyagi": {
+      "frame": {
+        "x": 320,
+        "y": 480,
+        "w": 64,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 43
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 43
+      }
+    },
+    "akita-ishiguro": {
+      "frame": {
+        "x": 400,
+        "y": 480,
+        "w": 64,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 44
+      }
+    },
+    "akita-ando-brewery": {
+      "frame": {
+        "x": 480,
+        "y": 480,
+        "w": 64,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 46
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 46
+      }
+    },
+    "akita-tsurunoyu": {
+      "frame": {
+        "x": 560,
+        "y": 480,
+        "w": 64,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 48
+      }
+    },
+    "akita-kuroyu": {
+      "frame": {
+        "x": 0,
+        "y": 560,
+        "w": 64,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 44
+      }
+    },
+    "akita-dakigaeri": {
+      "frame": {
+        "x": 80,
+        "y": 560,
+        "w": 64,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 43
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 43
+      }
+    },
+    "akita-shusen-lake": {
+      "frame": {
+        "x": 160,
+        "y": 560,
+        "w": 64,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 35
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 35
+      }
+    },
+    "akita-omagari-firework": {
+      "frame": {
+        "x": 240,
+        "y": 560,
+        "w": 48,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 51
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 51
+      }
+    },
+    "akita-yokote-kamakura": {
+      "frame": {
+        "x": 320,
+        "y": 560,
+        "w": 48,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 39
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 39
+      }
+    },
+    "akita-yokote-castle": {
+      "frame": {
+        "x": 400,
+        "y": 560,
+        "w": 48,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 60
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 60
+      }
+    },
+    "akita-janosaki": {
+      "frame": {
+        "x": 480,
+        "y": 560,
+        "w": 64,
+        "h": 31
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 31
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 31
+      }
+    },
+    "akita-masuda-manga": {
+      "frame": {
+        "x": 560,
+        "y": 560,
+        "w": 64,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 42
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 42
+      }
+    },
+    "akita-akita-furusato": {
+      "frame": {
+        "x": 0,
+        "y": 640,
+        "w": 64,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 43
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 43
+      }
+    },
+    "akita-yokote-modern-art": {
+      "frame": {
+        "x": 80,
+        "y": 640,
+        "w": 64,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 44
+      }
+    },
+    "akita-kura-station": {
+      "frame": {
+        "x": 160,
+        "y": 640,
+        "w": 64,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 44
+      }
+    },
+    "akita-sato-mataroku": {
+      "frame": {
+        "x": 240,
+        "y": 640,
+        "w": 48,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 44
+      }
+    },
+    "akita-ishida-rikichi": {
+      "frame": {
+        "x": 320,
+        "y": 640,
+        "w": 64,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 44
+      }
+    },
+    "akita-hinomaru-kura": {
+      "frame": {
+        "x": 400,
+        "y": 640,
+        "w": 48,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 42
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 42
+      }
+    },
+    "akita-kurikoma": {
+      "frame": {
+        "x": 480,
+        "y": 640,
+        "w": 64,
+        "h": 45
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 45
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 45
+      }
+    },
+    "akita-oyasu": {
+      "frame": {
+        "x": 560,
+        "y": 640,
+        "w": 64,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 44
+      }
+    },
+    "akita-kawarage-jigoku": {
+      "frame": {
+        "x": 0,
+        "y": 720,
+        "w": 64,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 39
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 39
+      }
+    },
+    "akita-kawarage-falls": {
+      "frame": {
+        "x": 80,
+        "y": 720,
+        "w": 48,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 54
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 54
+      }
+    },
+    "akita-sanzugawa": {
+      "frame": {
+        "x": 160,
+        "y": 720,
+        "w": 64,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 48
+      }
+    },
+    "akita-kawatsura": {
+      "frame": {
+        "x": 240,
+        "y": 720,
+        "w": 48,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 28
+      }
+    },
+    "akita-inaniwa": {
+      "frame": {
+        "x": 320,
+        "y": 720,
+        "w": 48,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 38
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 38
+      }
+    },
+    "akita-ishimago": {
+      "frame": {
+        "x": 400,
+        "y": 720,
+        "w": 64,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 44
+      }
+    },
+    "akita-nishimonai": {
+      "frame": {
+        "x": 480,
+        "y": 720,
+        "w": 32,
+        "h": 29
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 29
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 29
+      }
+    },
+    "akita-inukko": {
+      "frame": {
+        "x": 560,
+        "y": 720,
+        "w": 48,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 36
+      }
+    }
+  }
+}

@@ -7,6 +7,20 @@ import { stripRuby } from '../../../ui/ruby';
 import { Feedback } from '../shared/Feedback';
 import { TimerBar } from '../shared/TimerBar';
 import { mapTapPayloadSchema, mapTapScore, type MapTapPayload } from './schema';
+function drawnMapRect(image: HTMLImageElement) {
+  const { left, top, width, height } = image.getBoundingClientRect();
+  if (!image.naturalWidth || !image.naturalHeight || !width || !height) return null;
+  const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
+  const drawnWidth = image.naturalWidth * scale;
+  const drawnHeight = image.naturalHeight * scale;
+  return {
+    left: left + (width - drawnWidth) / 2,
+    top: top + (height - drawnHeight) / 2,
+    width: drawnWidth,
+    height: drawnHeight,
+  };
+}
+
 function View({
   ctx,
   p,
@@ -14,19 +28,46 @@ function View({
 }: {
   ctx: RendererContext;
   p: MapTapPayload;
-  onDone: (x: number, y: number, t: boolean) => void;
+  onDone: (x: number, y: number, t: boolean, answeredAt?: number) => void;
 }) {
   const [pick, setPick] = useState<{ x: number; y: number } | null>(null);
   const [cursor, setCursor] = useState({ x: 50, y: 50 });
+  const imageRef = useRef<HTMLImageElement>(null);
+  const [mapArea, setMapArea] = useState({ left: 0, top: 0, width: '100%', height: '100%' });
+  const updateMapArea = () => {
+    const image = imageRef.current;
+    const button = image?.parentElement;
+    const rect = image && drawnMapRect(image);
+    if (!rect || !button?.offsetWidth || !button.offsetHeight) return;
+    const frame = button.getBoundingClientRect();
+    const scaleX = frame.width / button.offsetWidth;
+    const scaleY = frame.height / button.offsetHeight;
+    if (!scaleX || !scaleY) return;
+    setMapArea({
+      left: (rect.left - frame.left) / scaleX - button.clientLeft,
+      top: (rect.top - frame.top) / scaleY - button.clientTop,
+      width: `${rect.width / scaleX}px`,
+      height: `${rect.height / scaleY}px`,
+    });
+  };
+  useEffect(() => {
+    const image = imageRef.current;
+    if (!image || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(updateMapArea);
+    observer.observe(image);
+    if (image.parentElement) observer.observe(image.parentElement);
+    return () => observer.disconnect();
+  }, []);
   const once = useRef(false);
   const timer = useRef<number | null>(null);
   const finish = (x: number, y: number, t = false) => {
     if (once.current) return;
     once.current = true;
     setPick({ x, y });
+    const answeredAt = performance.now();
     timer.current = window.setTimeout(() => {
       timer.current = null;
-      onDone(x, y, t);
+      onDone(x, y, t, answeredAt);
     }, 900);
   };
   useEffect(() => {
@@ -64,11 +105,13 @@ function View({
             finish(cursor.x, cursor.y);
             return;
           }
-          const r = e.currentTarget.getBoundingClientRect();
+          const r = imageRef.current && drawnMapRect(imageRef.current);
+          if (!r) return;
           const next = {
             x: ((e.clientX - r.left) / r.width) * 100,
             y: ((e.clientY - r.top) / r.height) * 100,
           };
+          if (next.x < 0 || next.x > 100 || next.y < 0 || next.y > 100) return;
           setCursor(next);
           finish(next.x, next.y);
         }}
@@ -98,17 +141,19 @@ function View({
           }
         }}
       >
-        <img src={ctx.assets.image(p.image)} alt="" />
-        {!pick && (
-          <span
-            class="nq-map-cursor"
-            aria-hidden="true"
-            style={{ left: `${cursor.x}%`, top: `${cursor.y}%` }}
-          />
-        )}
-        {pick && (
-          <span class="nq-map-pick" aria-hidden="true" style={{ left: `${pick.x}%`, top: `${pick.y}%` }} />
-        )}
+        <img ref={imageRef} src={ctx.assets.image(p.image)} alt="" onLoad={updateMapArea} />
+        <span class="nq-map-marker-area" aria-hidden="true" style={mapArea}>
+          {!pick && (
+            <span
+              class="nq-map-cursor"
+              aria-hidden="true"
+              style={{ left: `${cursor.x}%`, top: `${cursor.y}%` }}
+            />
+          )}
+          {pick && (
+            <span class="nq-map-pick" aria-hidden="true" style={{ left: `${pick.x}%`, top: `${pick.y}%` }} />
+          )}
+        </span>
       </button>
       <span id="nq-map-tap-instruction" class="nq-visually-hidden">
         {t('question.mapTapInstruction')}
@@ -137,12 +182,12 @@ export const mapTapRenderer: QuestionRenderer = {
         h(View, {
           ctx,
           p,
-          onDone: (x, y, t) => {
+          onDone: (x, y, t, answeredAt) => {
             render(null, ctx.container);
             resolve({
               questionId: ctx.question.id,
               score: t ? 0 : mapTapScore(p, x, y),
-              timeMs: Math.round(performance.now() - start),
+              timeMs: Math.round((answeredAt ?? performance.now()) - start),
               attempts: t ? 0 : 1,
               timedOut: t,
               detail: { x, y },

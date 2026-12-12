@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/items.schema.json",
+  "id": "common-knowledge-talisman-sansu",
+  "name": "知識[ちしき]のふだ（算数[さんすう]）",
+  "kind": "consumable",
+  "use": {
+    "recruit": true
+  },
+  "price": 30,
+  "iconKey": "item.common-knowledge-talisman-sansu",
+  "blurb": "そろばんの 印[しるし]が ついた ふだ。算数[さんすう]が 得意[とくい]な 相手[あいて]には、つかまえやすさが 1.5倍[ばい]。"
+}

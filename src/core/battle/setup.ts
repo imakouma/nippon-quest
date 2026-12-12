@@ -3,7 +3,7 @@
  * Scene はここで作った Party を createBattle() に渡すだけ。
  */
 import type { ContentIndex } from '../content/loader';
-import type { Area } from '../content/schemas';
+import type { Area, Monster } from '../content/schemas';
 import {
   encounterCandidates,
   selectEncounterTable,
@@ -30,11 +30,12 @@ export {
   type EncounterZone,
 } from '../encounter/contentAdapter';
 
-export function partyFromGameState(
+export function heroFromGameState(
   gs: GameState,
   c: Pick<ContentIndex, 'areas' | 'items' | 'sets' | 'monsters' | 'xp' | 'settings' | 'skills'>,
-): Party {
+): Party['hero'] {
   const p = gs.player;
+  const equipment = activeEquipment(gs);
   const hero = makeHero(
     {
       name: p.name,
@@ -42,14 +43,13 @@ export function partyFromGameState(
       baseStats: p.baseStats,
       growth: c.settings.heroGrowth,
       skills: p.skills,
-      equipment: activeEquipment(gs),
+      equipment,
       bonusWis: p.bonusWis,
       post100GrowthRate: c.settings.levelCaps.heroPost100GrowthRate,
     },
     c.items,
     c.sets,
   );
-  const equipment = activeEquipment(gs);
   const granted = Object.values(equipment).flatMap((id) =>
     id ? (c.items.get(id)?.grantsSkill ? [c.items.get(id)!.grantsSkill!] : []) : [],
   );
@@ -70,17 +70,41 @@ export function partyFromGameState(
   hero.hp = Math.max(1, Math.min(hero.stats.hp, p.hp));
   hero.mp = Math.max(0, Math.min(hero.stats.mp, p.mp));
   hero.skillMp = { ...p.skillMp };
+  return hero;
+}
 
-  // バトルに出るのは バッグに 入れた 仲間だけ（何体でも）。あずけている 仲間は 入れかえにも出ない
-  const owned = battleRosterUids(gs)
-    .map((uid) => gs.party.owned.find((o) => o.uid === uid))
-    .filter((o): o is NonNullable<typeof o> => !!o && c.monsters.has(o.monsterId));
-  const monsters = owned.map((o) => {
-    const m = makeMonster(c.monsters.get(o.monsterId)!, o.level, o.uid);
-    if (o.nickname) m.name = o.nickname;
-    m.skillMp = { ...o.skillMp };
-    return m;
+export function battleCompanionDefinitions(
+  gs: GameState,
+  definitions: ReadonlyMap<string, Monster>,
+  roster: readonly string[],
+) {
+  const remaining = new Set(roster);
+  const owned = new Map<string, GameState['party']['owned'][number]>();
+  for (const companion of gs.party.owned) {
+    if (!remaining.size) break;
+    const uid = companion.uid;
+    if (remaining.delete(uid)) owned.set(uid, companion);
+  }
+  return roster.flatMap((uid) => {
+    const companion = owned.get(uid);
+    const definition = companion && definitions.get(companion.monsterId);
+    return companion && definition ? [{ companion, definition }] : [];
   });
+}
+
+export function partyFromGameState(
+  gs: GameState,
+  c: Pick<ContentIndex, 'areas' | 'items' | 'sets' | 'monsters' | 'xp' | 'settings' | 'skills'>,
+): Party {
+  const hero = heroFromGameState(gs, c);
+  const monsters = battleCompanionDefinitions(gs, c.monsters, battleRosterUids(gs)).map(
+    ({ companion, definition }) => {
+      const member = makeMonster(definition, companion.level, companion.uid);
+      if (companion.nickname) member.name = companion.nickname;
+      member.skillMp = { ...companion.skillMp };
+      return member;
+    },
+  );
   // content に 無い どうぐ（なくした やくそう など、前の セーブに のこっている もの）は もちこまない
   const items = Object.fromEntries(
     gs.party.bagItems.flatMap((id) => {
@@ -90,7 +114,7 @@ export function partyFromGameState(
     }),
   );
   const party = makeParty(hero, monsters, items);
-  const active = owned.findIndex((o) => o.uid === gs.party.activeUid);
+  const active = monsters.findIndex((member) => member.id === gs.party.activeUid);
   party.activeMonsterIndex = Math.max(0, active);
   return party;
 }

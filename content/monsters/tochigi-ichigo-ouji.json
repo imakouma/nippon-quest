@@ -5,6 +5,7 @@
   "area": "tochigi",
   "motifId": "tochigi-ichigo",
   "element": "mori",
+  "subjectAffinity": "seikatsu",
   "weakness": "hino",
   "baseStats": {
     "hp": 31.2,

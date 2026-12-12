@@ -1,0 +1,1084 @@
+{
+  "frames": {
+    "aomori-aspam": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 52
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 52
+      }
+    },
+    "aomori-wa-rasse": {
+      "frame": {
+        "x": 64,
+        "y": 0,
+        "w": 64,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 37
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 37
+      }
+    },
+    "aomori-hakkodamaru": {
+      "frame": {
+        "x": 128,
+        "y": 0,
+        "w": 64,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 38
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 38
+      }
+    },
+    "aomori-bay-bridge": {
+      "frame": {
+        "x": 192,
+        "y": 0,
+        "w": 64,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 43
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 43
+      }
+    },
+    "aomori-sannai-pillars": {
+      "frame": {
+        "x": 256,
+        "y": 0,
+        "w": 48,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 62
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 62
+      }
+    },
+    "aomori-route339-stairs": {
+      "frame": {
+        "x": 320,
+        "y": 0,
+        "w": 48,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 43
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 43
+      }
+    },
+    "aomori-tappi-light": {
+      "frame": {
+        "x": 384,
+        "y": 0,
+        "w": 48,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 43
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 43
+      }
+    },
+    "aomori-pref-museum": {
+      "frame": {
+        "x": 448,
+        "y": 0,
+        "w": 64,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 46
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 46
+      }
+    },
+    "aomori-hakkoda": {
+      "frame": {
+        "x": 0,
+        "y": 80,
+        "w": 64,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 49
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 49
+      }
+    },
+    "aomori-nebuta": {
+      "frame": {
+        "x": 64,
+        "y": 80,
+        "w": 48,
+        "h": 55
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 55
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 55
+      }
+    },
+    "aomori-hirosaki-keep": {
+      "frame": {
+        "x": 128,
+        "y": 80,
+        "w": 48,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 62
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 62
+      }
+    },
+    "aomori-ote-mon": {
+      "frame": {
+        "x": 192,
+        "y": 80,
+        "w": 64,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 50
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 50
+      }
+    },
+    "aomori-fujita-villa": {
+      "frame": {
+        "x": 256,
+        "y": 80,
+        "w": 64,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 48
+      }
+    },
+    "aomori-kuroishi-komise": {
+      "frame": {
+        "x": 320,
+        "y": 80,
+        "w": 64,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 38
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 38
+      }
+    },
+    "aomori-seibien": {
+      "frame": {
+        "x": 384,
+        "y": 80,
+        "w": 64,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 49
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 49
+      }
+    },
+    "aomori-iwaki-romon": {
+      "frame": {
+        "x": 448,
+        "y": 80,
+        "w": 64,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 52
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 52
+      }
+    },
+    "aomori-tsugaru-jumbo-kokeshi": {
+      "frame": {
+        "x": 0,
+        "y": 160,
+        "w": 32,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 47
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 47
+      }
+    },
+    "aomori-hirosaki-neputa": {
+      "frame": {
+        "x": 64,
+        "y": 160,
+        "w": 48,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 54
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 54
+      }
+    },
+    "aomori-iwaki": {
+      "frame": {
+        "x": 128,
+        "y": 160,
+        "w": 64,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 52
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 52
+      }
+    },
+    "aomori-hirosaki-orchard": {
+      "frame": {
+        "x": 192,
+        "y": 160,
+        "w": 64,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 42
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 42
+      }
+    },
+    "aomori-kabushima": {
+      "frame": {
+        "x": 256,
+        "y": 160,
+        "w": 64,
+        "h": 56
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 56
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 56
+      }
+    },
+    "aomori-ashigezaki": {
+      "frame": {
+        "x": 320,
+        "y": 160,
+        "w": 48,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 35
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 35
+      }
+    },
+    "aomori-tanesashi": {
+      "frame": {
+        "x": 384,
+        "y": 160,
+        "w": 64,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 36
+      }
+    },
+    "aomori-gassho-dogu": {
+      "frame": {
+        "x": 448,
+        "y": 160,
+        "w": 32,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 35
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 35
+      }
+    },
+    "aomori-kushihiki": {
+      "frame": {
+        "x": 0,
+        "y": 240,
+        "w": 48,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 42
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 42
+      }
+    },
+    "aomori-hacchi": {
+      "frame": {
+        "x": 64,
+        "y": 240,
+        "w": 64,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 54
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 54
+      }
+    },
+    "aomori-sansha-dashi": {
+      "frame": {
+        "x": 128,
+        "y": 240,
+        "w": 64,
+        "h": 55
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 55
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 55
+      }
+    },
+    "aomori-enburi": {
+      "frame": {
+        "x": 192,
+        "y": 240,
+        "w": 32,
+        "h": 45
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 45
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 45
+      }
+    },
+    "aomori-kabushima-rock": {
+      "frame": {
+        "x": 256,
+        "y": 240,
+        "w": 48,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 36
+      }
+    },
+    "aomori-osuka": {
+      "frame": {
+        "x": 320,
+        "y": 240,
+        "w": 64,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 36
+      }
+    },
+    "aomori-tachineputa-hall": {
+      "frame": {
+        "x": 384,
+        "y": 240,
+        "w": 48,
+        "h": 61
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 61
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 61
+      }
+    },
+    "aomori-tsuru-bridge": {
+      "frame": {
+        "x": 448,
+        "y": 240,
+        "w": 64,
+        "h": 31
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 31
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 31
+      }
+    },
+    "aomori-takayama-inari": {
+      "frame": {
+        "x": 0,
+        "y": 320,
+        "w": 64,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 48
+      }
+    },
+    "aomori-aoike": {
+      "frame": {
+        "x": 64,
+        "y": 320,
+        "w": 64,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 35
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 35
+      }
+    },
+    "aomori-stove-train": {
+      "frame": {
+        "x": 128,
+        "y": 320,
+        "w": 64,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 35
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 35
+      }
+    },
+    "aomori-shayokan": {
+      "frame": {
+        "x": 192,
+        "y": 320,
+        "w": 64,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 49
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 49
+      }
+    },
+    "aomori-senjojiki": {
+      "frame": {
+        "x": 256,
+        "y": 320,
+        "w": 64,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 33
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 33
+      }
+    },
+    "aomori-tachineputa": {
+      "frame": {
+        "x": 320,
+        "y": 320,
+        "w": 48,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 64
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 64
+      }
+    },
+    "aomori-kamegaoka": {
+      "frame": {
+        "x": 384,
+        "y": 320,
+        "w": 32,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 43
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 43
+      }
+    },
+    "aomori-ashinoko": {
+      "frame": {
+        "x": 448,
+        "y": 320,
+        "w": 64,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 38
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 38
+      }
+    },
+    "aomori-towada-statue": {
+      "frame": {
+        "x": 0,
+        "y": 400,
+        "w": 32,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 42
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 42
+      }
+    },
+    "aomori-choshi-falls": {
+      "frame": {
+        "x": 64,
+        "y": 400,
+        "w": 64,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 40
+      }
+    },
+    "aomori-towada-lake": {
+      "frame": {
+        "x": 128,
+        "y": 400,
+        "w": 64,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 34
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 34
+      }
+    },
+    "aomori-towada-art-center": {
+      "frame": {
+        "x": 192,
+        "y": 400,
+        "w": 64,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 40
+      }
+    },
+    "aomori-oirase-stream": {
+      "frame": {
+        "x": 256,
+        "y": 400,
+        "w": 64,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 37
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 37
+      }
+    },
+    "aomori-kumoi-falls": {
+      "frame": {
+        "x": 320,
+        "y": 400,
+        "w": 48,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 58
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 58
+      }
+    },
+    "aomori-towada-cruise": {
+      "frame": {
+        "x": 384,
+        "y": 400,
+        "w": 64,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 35
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 35
+      }
+    },
+    "aomori-oirase-ashura": {
+      "frame": {
+        "x": 448,
+        "y": 400,
+        "w": 64,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 42
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 42
+      }
+    },
+    "aomori-nenokuchi": {
+      "frame": {
+        "x": 0,
+        "y": 480,
+        "w": 48,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 37
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 37
+      }
+    },
+    "aomori-oirase-museum": {
+      "frame": {
+        "x": 64,
+        "y": 480,
+        "w": 64,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 38
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 38
+      }
+    },
+    "aomori-osorezan-gate": {
+      "frame": {
+        "x": 128,
+        "y": 480,
+        "w": 64,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 46
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 46
+      }
+    },
+    "aomori-oma-tuna": {
+      "frame": {
+        "x": 192,
+        "y": 480,
+        "w": 64,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 38
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 38
+      }
+    },
+    "aomori-shiriyazaki": {
+      "frame": {
+        "x": 256,
+        "y": 480,
+        "w": 32,
+        "h": 58
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 58
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 58
+      }
+    },
+    "aomori-hotokegaura": {
+      "frame": {
+        "x": 320,
+        "y": 480,
+        "w": 64,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 51
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 51
+      }
+    },
+    "aomori-kamafuse": {
+      "frame": {
+        "x": 384,
+        "y": 480,
+        "w": 64,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 49
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 49
+      }
+    },
+    "aomori-oma-lighthouse": {
+      "frame": {
+        "x": 448,
+        "y": 480,
+        "w": 48,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 52
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 52
+      }
+    },
+    "aomori-osore-taikobashi": {
+      "frame": {
+        "x": 0,
+        "y": 560,
+        "w": 64,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 33
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 33
+      }
+    },
+    "aomori-usoriko": {
+      "frame": {
+        "x": 64,
+        "y": 560,
+        "w": 64,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 40
+      }
+    },
+    "aomori-osore-hot-shed": {
+      "frame": {
+        "x": 128,
+        "y": 560,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      }
+    },
+    "aomori-benten-shrine": {
+      "frame": {
+        "x": 192,
+        "y": 560,
+        "w": 32,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 35
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 35
+      }
+    }
+  }
+}

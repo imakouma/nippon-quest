@@ -75,8 +75,23 @@ export function useBattleHudInput(store: HudStore, advance: () => void): void {
       const state = store.get();
       if (state.question) return;
       const key = event.key;
-      const ok = key === 'Enter' || key === 'z' || key === 'Z' || key === ' ';
+      const confirmZ = key === 'z' || key === 'Z';
+      const ok = key === 'Enter' || confirmZ || key === ' ';
       const back = key === 'Escape' || key === 'x' || key === 'X' || key === 'Backspace';
+      if ((ok || back) && event.repeat) {
+        event.preventDefault();
+        return;
+      }
+      if (confirmZ && state.menu !== 'none' && !state.result && event.target instanceof Element) {
+        const button = event.target.closest<HTMLButtonElement>(
+          'button.nq-skill-details-toggle, button[data-charge-toggle], button[data-battle-menu-back]',
+        );
+        if (button) {
+          event.preventDefault();
+          button.click();
+          return;
+        }
+      }
       const direction = KEY_DIR[key];
       if (state.menu === 'skills' && (key === 'q' || key === 'Q')) {
         event.preventDefault();
@@ -92,7 +107,14 @@ export function useBattleHudInput(store: HudStore, advance: () => void): void {
       if (
         (key === 'Enter' || key === ' ') &&
         event.target instanceof HTMLElement &&
-        event.target.closest('button, input, select, textarea, [contenteditable="true"]')
+        event.target.closest('button, input, select, textarea, [contenteditable="true"]') &&
+        !(state.result?.recruitPhase && event.target.closest('.nq-recruit-scene button')) &&
+        !(
+          state.menu !== 'none' &&
+          event.target.closest(
+            'button[data-cmd], button[data-skill], button[data-item], .nq-menu-swap button.nq-opt',
+          )
+        )
       )
         return;
       event.preventDefault();

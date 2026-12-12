@@ -305,10 +305,262 @@
           "properties": [{ "name": "motifId", "type": "string", "value": "sado-toki" }]
         }
       ]
+    },
+    {
+      "id": 4,
+      "name": "real-world-landmarks",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 9,
+          "name": "niigata-sado-doyu",
+          "type": "",
+          "x": 194,
+          "y": 632,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "sado"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "niigata-sado-sodayu",
+          "type": "",
+          "x": 168,
+          "y": 591,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "sado"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "niigata-kitazawa",
+          "type": "",
+          "x": 152,
+          "y": 655,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "sado"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "niigata-sado-tarai",
+          "type": "",
+          "x": 184,
+          "y": 1007,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "sado"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "niigata-shukunegi",
+          "type": "",
+          "x": 136,
+          "y": 1039,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "sado"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "niigata-senkakuwan",
+          "type": "",
+          "x": 152,
+          "y": 543,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "sado"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "niigata-futatsugame",
+          "type": "",
+          "x": 488,
+          "y": 164,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "sado"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "niigata-onogame",
+          "type": "",
+          "x": 462,
+          "y": 127,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "sado"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "niigata-tokinomori",
+          "type": "",
+          "x": 392,
+          "y": 623,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "sado"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "name": "niigata-sado-nogaku",
+          "type": "",
+          "x": 328,
+          "y": 751,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "sado"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        }
+      ]
     }
   ],
-  "nextlayerid": 4,
-  "nextobjectid": 9,
+  "nextlayerid": 5,
+  "nextobjectid": 19,
   "tilesets": [
     {
       "firstgid": 1,

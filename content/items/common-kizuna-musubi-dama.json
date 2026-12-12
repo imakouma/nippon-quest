@@ -1,10 +1,10 @@
 {
   "$schema": "../../schemas/items.schema.json",
   "id": "common-kizuna-musubi-dama",
-  "name": "きずなむすび玉[だま]",
+  "name": "きずなのふだ",
   "kind": "consumable",
   "use": { "recruit": true },
   "price": 100,
   "iconKey": "item.common-kizuna-musubi-dama",
-  "blurb": "ふつうの むすび玉[だま]より 1.5倍[ばい]、仲間[なかま]に なりやすい。"
+  "blurb": "教科[きょうか]を 問[と]わず、知識[ちしき]のふだの 1.5倍[ばい] 仲間[なかま]に なりやすい。"
 }

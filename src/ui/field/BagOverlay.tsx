@@ -50,7 +50,14 @@ export function BagOverlay({
   const [filter, setFilter] = useState('all');
   const [dragKey, setDragKey] = useState<string | null>(null);
   const category = (x: BagThing) => (x.kind === 'item' ? (x.action === 'pack' ? 'tool' : 'storage') : x.kind);
-  const shown = outside.filter((x) => filter === 'all' || category(x) === filter);
+  const firstReserveIndex = 1 + inBag.length;
+  const shown: BagThing[] = [];
+  const reserveIndexes: number[] = [];
+  outside.forEach((thing, index) => {
+    if (filter !== 'all' && category(thing) !== filter) return;
+    shown.push(thing);
+    reserveIndexes.push(firstReserveIndex + index);
+  });
   const sig = order.map((x) => x.key).join(',');
   useEffect(() => setSel(indexOf(focusKey)), [focusKey, sig]);
   useEffect(() => setShowMessage(true), [message, focusKey, sig]);
@@ -60,25 +67,31 @@ export function BagOverlay({
   }, [m.key, filter, sig]);
   const boxRef = useRef<HTMLDivElement>(null);
   const pouchRef = useRef<HTMLUListElement>(null);
+  const focusSelection = useRef(true);
   useModalFocus(boxRef, '[data-bag-key].nq-focus');
 
   useEffect(() => {
+    const shouldFocus = focusSelection.current;
+    focusSelection.current = true;
+    if (!shouldFocus) return;
     const frame = requestAnimationFrame(() => {
       boxRef.current?.querySelector<HTMLElement>('[data-bag-key].nq-focus')?.focus();
     });
     return () => cancelAnimationFrame(frame);
   }, [m.key]);
 
-  const pick = (k: number) => {
+  const pick = (k: number, moveFocus = true) => {
     if (!order[k]) return;
     if (k === sel) {
       boxRef.current?.querySelector<HTMLElement>(`[data-bag-key="${CSS.escape(order[k]!.key)}"]`)?.focus();
       return;
     }
     playSfx('move');
+    focusSelection.current = moveFocus;
     setSel(k);
     setNotice(null);
     setShowMessage(false);
+    if (!moveFocus) return;
     const el = boxRef.current?.querySelector(`[data-bag-key="${CSS.escape(order[k]!.key)}"]`);
     el?.scrollIntoView({ block: 'nearest' });
   };
@@ -119,9 +132,10 @@ export function BagOverlay({
     onEvolve(m.key);
   };
 
-  const visibleKeys = new Set([hero, ...inBag, ...shown].map((x) => x.key));
-  const visibleIndexes = order.flatMap((x, i) => (visibleKeys.has(x.key) ? [i] : []));
-  const reserveIndexes = shown.map((x) => indexOf(x.key));
+  const visibleIndexes = [
+    ...Array.from({ length: firstReserveIndex }, (_, index) => index),
+    ...reserveIndexes,
+  ];
   const orderKeys = order.map((x) => x.key);
   const live = useRef({ pick, toggle, onClose, sel, visibleIndexes, reserveIndexes, orderKeys });
   live.current = { pick, toggle, onClose, sel, visibleIndexes, reserveIndexes, orderKeys };
@@ -129,11 +143,24 @@ export function BagOverlay({
     const onKey = (e: KeyboardEvent) => {
       const isConfirm = e.key === 'Enter' || e.key === ' ';
       const isZ = e.key === 'z' || e.key === 'Z';
+      if (e.repeat && (isConfirm || isZ)) {
+        e.preventDefault();
+        return;
+      }
       const selectedItem =
         e.target instanceof HTMLElement ? e.target.closest<HTMLElement>('[data-bag-key]') : null;
       if (isConfirm && selectedItem) {
         e.preventDefault();
         selectedItem.click();
+        return;
+      }
+      const focusedButton =
+        isZ && !selectedItem && e.target instanceof Element
+          ? e.target.closest<HTMLButtonElement>('button')
+          : null;
+      if (focusedButton && boxRef.current?.contains(focusedButton)) {
+        e.preventDefault();
+        focusedButton.click();
         return;
       }
       if (
@@ -173,14 +200,14 @@ export function BagOverlay({
         case 'ArrowUp':
         case 'ArrowLeft':
           if (L.visibleIndexes.length) {
-            const i = L.visibleIndexes.indexOf(L.sel);
+            const i = L.visibleIndexes.indexOf(focusedIndex);
             L.pick(L.visibleIndexes[(i - 1 + L.visibleIndexes.length) % L.visibleIndexes.length]!);
           }
           break;
         case 'ArrowDown':
         case 'ArrowRight':
           if (L.visibleIndexes.length) {
-            const i = L.visibleIndexes.indexOf(L.sel);
+            const i = L.visibleIndexes.indexOf(focusedIndex);
             L.pick(L.visibleIndexes[(i + 1) % L.visibleIndexes.length]!);
           }
           break;
@@ -308,8 +335,10 @@ export function BagOverlay({
                   type="button"
                   key={key}
                   aria-pressed={filter === key}
-                  onClick={() => {
-                    if (outside.includes(m) && key !== 'all' && category(m) !== key) pick(0);
+                  onClick={(event) => {
+                    if (outside.includes(m) && key !== 'all' && category(m) !== key) {
+                      pick(0, document.activeElement !== event.currentTarget);
+                    }
                     setFilter(key);
                   }}
                 >

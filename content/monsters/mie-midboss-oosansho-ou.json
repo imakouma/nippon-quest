@@ -4,8 +4,9 @@
   "name": "オオサンショウオウ",
   "area": "mie",
   "motifId": "akame-48taki",
-  "element": "tsuchi",
-  "weakness": "kaze",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 93,
     "mp": 14.4,

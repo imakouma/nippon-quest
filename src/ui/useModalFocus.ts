@@ -39,10 +39,16 @@ export function useModalFocus(root: RefObject<HTMLElement>, initialSelector?: st
       }
       const first = controls[0];
       const last = controls.at(-1);
-      if (event.shiftKey && (document.activeElement === first || document.activeElement === root.current)) {
+      const active = document.activeElement;
+      const beforeFirst =
+        active &&
+        first &&
+        root.current.contains(active) &&
+        (active.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+      if (event.shiftKey && (active === first || beforeFirst)) {
         event.preventDefault();
         last?.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
+      } else if (!event.shiftKey && active === last) {
         event.preventDefault();
         first?.focus();
       }

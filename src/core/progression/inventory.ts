@@ -20,7 +20,10 @@ export function equipSetProgress(
   equipment: GameState['player']['equipment'],
 ): { have: number; total: number; complete: boolean } {
   const worn = Object.values(equipment);
-  const have = set.pieces.filter((id) => worn.includes(id)).length;
+  let have = 0;
+  for (const id of set.pieces) {
+    if (worn.includes(id)) have++;
+  }
   return { have, total: set.pieces.length, complete: have === set.pieces.length };
 }
 
@@ -51,15 +54,15 @@ export function useItem(
   const healed = hp - gs.player.hp;
   gs.player.hp = hp;
   const mp = Math.min(max.mp, gs.player.mp + (it.use?.mp ?? 0));
-  const legacyMpRestored = mp - gs.player.mp;
+  let mpRestored = mp - gs.player.mp;
   const skillMp = gs.player.skillMp;
-  const spent = Object.keys(skillMp ?? {});
-  const before = spent.map((id) => remainingSkillMp(skillMp, id));
-  if (it.use?.mp) restoreSkillMp(skillMp, it.use.mp);
-  const mpRestored = Math.max(
-    legacyMpRestored,
-    ...spent.map((id, i) => remainingSkillMp(skillMp, id) - before[i]!),
-  );
+  if (it.use?.mp) {
+    restoreSkillMp(skillMp, it.use.mp);
+    for (const id of Object.keys(skillMp ?? {})) {
+      const restored = remainingSkillMp(skillMp, id) - remainingSkillMp(prev.player.skillMp, id);
+      mpRestored = Math.max(mpRestored, restored);
+    }
+  }
   gs.player.mp = mp;
   gs.inventory[it.id] = (gs.inventory[it.id] ?? 0) - 1;
   gs.updatedAt = now;

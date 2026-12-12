@@ -1,0 +1,1084 @@
+{
+  "frames": {
+    "kumamoto-city-01": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 57
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 57
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 57
+      }
+    },
+    "kumamoto-city-02": {
+      "frame": {
+        "x": 112,
+        "y": 0,
+        "w": 48,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 44
+      }
+    },
+    "kumamoto-city-03": {
+      "frame": {
+        "x": 224,
+        "y": 0,
+        "w": 13,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 15
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 15
+      }
+    },
+    "kumamoto-city-04": {
+      "frame": {
+        "x": 336,
+        "y": 0,
+        "w": 48,
+        "h": 45
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 45
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 45
+      }
+    },
+    "kumamoto-city-05": {
+      "frame": {
+        "x": 448,
+        "y": 0,
+        "w": 36,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 36,
+        "h": 27
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 27
+      }
+    },
+    "kumamoto-city-06": {
+      "frame": {
+        "x": 560,
+        "y": 0,
+        "w": 48,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 25
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 25
+      }
+    },
+    "kumamoto-city-07": {
+      "frame": {
+        "x": 672,
+        "y": 0,
+        "w": 13,
+        "h": 10
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 10
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 10
+      }
+    },
+    "kumamoto-city-08": {
+      "frame": {
+        "x": 784,
+        "y": 0,
+        "w": 18,
+        "h": 13
+      },
+      "sourceSize": {
+        "w": 18,
+        "h": 13
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 18,
+        "h": 13
+      }
+    },
+    "kumamoto-city-09": {
+      "frame": {
+        "x": 0,
+        "y": 112,
+        "w": 48,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 39
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 39
+      }
+    },
+    "kumamoto-central-01": {
+      "frame": {
+        "x": 112,
+        "y": 112,
+        "w": 48,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 34
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 34
+      }
+    },
+    "kumamoto-central-02": {
+      "frame": {
+        "x": 224,
+        "y": 112,
+        "w": 64,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 39
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 39
+      }
+    },
+    "kumamoto-central-03": {
+      "frame": {
+        "x": 336,
+        "y": 112,
+        "w": 64,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 44
+      }
+    },
+    "kumamoto-central-04": {
+      "frame": {
+        "x": 448,
+        "y": 112,
+        "w": 48,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 36
+      }
+    },
+    "kumamoto-central-05": {
+      "frame": {
+        "x": 560,
+        "y": 112,
+        "w": 48,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 47
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 47
+      }
+    },
+    "kumamoto-central-06": {
+      "frame": {
+        "x": 672,
+        "y": 112,
+        "w": 64,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 36
+      }
+    },
+    "kumamoto-central-09": {
+      "frame": {
+        "x": 784,
+        "y": 112,
+        "w": 36,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 36,
+        "h": 38
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 38
+      }
+    },
+    "kumamoto-central-10": {
+      "frame": {
+        "x": 0,
+        "y": 224,
+        "w": 48,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 44
+      }
+    },
+    "kumamoto-north-03": {
+      "frame": {
+        "x": 112,
+        "y": 224,
+        "w": 48,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 40
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 40
+      }
+    },
+    "kumamoto-north-04": {
+      "frame": {
+        "x": 224,
+        "y": 224,
+        "w": 48,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 30
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 30
+      }
+    },
+    "kumamoto-north-06": {
+      "frame": {
+        "x": 336,
+        "y": 224,
+        "w": 64,
+        "h": 71
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 71
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 71
+      }
+    },
+    "kumamoto-north-07": {
+      "frame": {
+        "x": 448,
+        "y": 224,
+        "w": 48,
+        "h": 45
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 45
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 45
+      }
+    },
+    "kumamoto-aso-01": {
+      "frame": {
+        "x": 560,
+        "y": 224,
+        "w": 48,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 38
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 38
+      }
+    },
+    "kumamoto-aso-02": {
+      "frame": {
+        "x": 672,
+        "y": 224,
+        "w": 48,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 28
+      }
+    },
+    "kumamoto-aso-03": {
+      "frame": {
+        "x": 784,
+        "y": 224,
+        "w": 48,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 39
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 39
+      }
+    },
+    "kumamoto-aso-05": {
+      "frame": {
+        "x": 0,
+        "y": 336,
+        "w": 64,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 39
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 39
+      }
+    },
+    "kumamoto-aso-06": {
+      "frame": {
+        "x": 112,
+        "y": 336,
+        "w": 35,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 35,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 35,
+        "h": 26
+      }
+    },
+    "kumamoto-aso-07": {
+      "frame": {
+        "x": 224,
+        "y": 336,
+        "w": 48,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 54
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 54
+      }
+    },
+    "kumamoto-aso-08": {
+      "frame": {
+        "x": 336,
+        "y": 336,
+        "w": 64,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 36
+      }
+    },
+    "kumamoto-aso-09": {
+      "frame": {
+        "x": 448,
+        "y": 336,
+        "w": 26,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 25
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 25
+      }
+    },
+    "kumamoto-aso-10": {
+      "frame": {
+        "x": 560,
+        "y": 336,
+        "w": 48,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 34
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 34
+      }
+    },
+    "kumamoto-south-01": {
+      "frame": {
+        "x": 672,
+        "y": 336,
+        "w": 64,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 49
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 49
+      }
+    },
+    "kumamoto-south-02": {
+      "frame": {
+        "x": 784,
+        "y": 336,
+        "w": 36,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 36,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 28
+      }
+    },
+    "kumamoto-south-05": {
+      "frame": {
+        "x": 0,
+        "y": 448,
+        "w": 26,
+        "h": 21
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 21
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 21
+      }
+    },
+    "kumamoto-south-06": {
+      "frame": {
+        "x": 112,
+        "y": 448,
+        "w": 48,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 28
+      }
+    },
+    "kumamoto-south-07": {
+      "frame": {
+        "x": 224,
+        "y": 448,
+        "w": 48,
+        "h": 65
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 65
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 65
+      }
+    },
+    "kumamoto-south-08": {
+      "frame": {
+        "x": 336,
+        "y": 448,
+        "w": 48,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 24
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 24
+      }
+    },
+    "kumamoto-south-10": {
+      "frame": {
+        "x": 448,
+        "y": 448,
+        "w": 48,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 30
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 30
+      }
+    },
+    "kumamoto-amakusa-01": {
+      "frame": {
+        "x": 560,
+        "y": 448,
+        "w": 64,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 34
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 34
+      }
+    },
+    "kumamoto-amakusa-02": {
+      "frame": {
+        "x": 672,
+        "y": 448,
+        "w": 64,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 39
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 39
+      }
+    },
+    "kumamoto-amakusa-09": {
+      "frame": {
+        "x": 784,
+        "y": 448,
+        "w": 64,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 36
+      }
+    },
+    "kumamoto-amakusa-10": {
+      "frame": {
+        "x": 0,
+        "y": 560,
+        "w": 64,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 43
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 43
+      }
+    },
+    "kumamoto-city-10": {
+      "frame": {
+        "x": 112,
+        "y": 560,
+        "w": 13,
+        "h": 13
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 13
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 13
+      }
+    },
+    "kumamoto-central-07": {
+      "frame": {
+        "x": 224,
+        "y": 560,
+        "w": 19,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 19,
+        "h": 14
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 19,
+        "h": 14
+      }
+    },
+    "kumamoto-central-08": {
+      "frame": {
+        "x": 336,
+        "y": 560,
+        "w": 13,
+        "h": 11
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 11
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 11
+      }
+    },
+    "kumamoto-north-01": {
+      "frame": {
+        "x": 448,
+        "y": 560,
+        "w": 32,
+        "h": 62
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 62
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 62
+      }
+    },
+    "kumamoto-north-02": {
+      "frame": {
+        "x": 560,
+        "y": 560,
+        "w": 26,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 30
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 30
+      }
+    },
+    "kumamoto-north-05": {
+      "frame": {
+        "x": 672,
+        "y": 560,
+        "w": 26,
+        "h": 31
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 31
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 31
+      }
+    },
+    "kumamoto-north-08": {
+      "frame": {
+        "x": 784,
+        "y": 560,
+        "w": 13,
+        "h": 11
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 11
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 11
+      }
+    },
+    "kumamoto-north-09": {
+      "frame": {
+        "x": 0,
+        "y": 672,
+        "w": 13,
+        "h": 10
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 10
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 10
+      }
+    },
+    "kumamoto-north-10": {
+      "frame": {
+        "x": 112,
+        "y": 672,
+        "w": 18,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 18,
+        "h": 15
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 18,
+        "h": 15
+      }
+    },
+    "kumamoto-aso-04": {
+      "frame": {
+        "x": 224,
+        "y": 672,
+        "w": 64,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 48
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 48
+      }
+    },
+    "kumamoto-south-03": {
+      "frame": {
+        "x": 336,
+        "y": 672,
+        "w": 26,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 26
+      }
+    },
+    "kumamoto-south-04": {
+      "frame": {
+        "x": 448,
+        "y": 672,
+        "w": 26,
+        "h": 21
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 21
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 21
+      }
+    },
+    "kumamoto-south-09": {
+      "frame": {
+        "x": 560,
+        "y": 672,
+        "w": 26,
+        "h": 19
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 19
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 19
+      }
+    },
+    "kumamoto-amakusa-03": {
+      "frame": {
+        "x": 672,
+        "y": 672,
+        "w": 64,
+        "h": 76
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 76
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 76
+      }
+    },
+    "kumamoto-amakusa-04": {
+      "frame": {
+        "x": 784,
+        "y": 672,
+        "w": 36,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 36,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 26
+      }
+    },
+    "kumamoto-amakusa-05": {
+      "frame": {
+        "x": 0,
+        "y": 784,
+        "w": 18,
+        "h": 14
+      },
+      "sourceSize": {
+        "w": 18,
+        "h": 14
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 18,
+        "h": 14
+      }
+    },
+    "kumamoto-amakusa-06": {
+      "frame": {
+        "x": 112,
+        "y": 784,
+        "w": 26,
+        "h": 20
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 20
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 20
+      }
+    },
+    "kumamoto-amakusa-07": {
+      "frame": {
+        "x": 224,
+        "y": 784,
+        "w": 26,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 16
+      }
+    },
+    "kumamoto-amakusa-08": {
+      "frame": {
+        "x": 336,
+        "y": 784,
+        "w": 26,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 15
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 15
+      }
+    }
+  }
+}

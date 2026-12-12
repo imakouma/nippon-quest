@@ -26,6 +26,9 @@ const SUBJECT_BY_ELEMENT: Partial<Record<Element, Subject>> = {
   hino: 'kokugo',
   mizu: 'sansu',
   mori: 'seikatsu',
+  tsuchi: 'shakai',
+  denki: 'rika',
+  esper: 'eigo',
 };
 
 /** 敵が ねらう 相手：前に 立つ オトモ。いなければ 主人公 */
@@ -71,7 +74,7 @@ function checkBossPhase(
     enemy.phaseIndex = index;
     if (phase.skills) enemy.skills = phase.skills;
     if (phase.element) enemy.element = phase.element;
-    events.push({ t: 'bossPhase', ...action, phaseIndex: index, line: phase.line });
+    events.push({ t: 'bossPhase', ...action, phaseIndex: index, element: enemy.element, line: phase.line });
   }
 }
 
@@ -90,12 +93,14 @@ function allyDown(
     return;
   }
   state.ally.activeMonsterIndex = next;
-  state.companion = makeCompanion(state.ally.monsters[next], def);
+  const replacement = state.ally.monsters[next]!;
+  state.companion = makeCompanion(replacement, def);
   events.push({
     t: 'swap',
     ...action,
     from: combatant.id,
-    to: state.ally.monsters[next]!.id,
+    to: replacement.id,
+    toHp: replacement.hp,
     auto: true,
   });
 }
@@ -139,6 +144,7 @@ export function resolveHit(
     side: Side;
     skill: Skill | null;
     score: number | null;
+    attackMultiplier?: number;
   },
 ): void {
   const byAlly = input.side === 'enemy';
@@ -155,6 +161,7 @@ export function resolveHit(
         ? { ...input.skill, power: 100 }
         : input.skill,
     score: input.score,
+    attackMultiplier: input.attackMultiplier,
     combo: byAlly ? state.player.comboCount : 0,
     canCrit: byAlly,
     allyMonster: byAlly && !input.attacker.isHero,
@@ -230,11 +237,21 @@ export function resolveEnemyTurn(
 
   const aimed = aimedBossAttack(state);
   const target = aimed ? state.ally.hero : frontAlly(state);
-  const skills = enemy.skills.map((id) => def.skills.get(id)).filter((skill): skill is Skill => !!skill);
+  let skills: Skill[] | undefined;
   const intent = aimed
     ? { kind: 'attack' as const }
     : selectEnemyIntent(
-        { hp: enemy.hp, maxHp: enemy.stats.hp, mp: enemy.mp, skillMp: enemy.skillMp, skills },
+        {
+          hp: enemy.hp,
+          maxHp: enemy.stats.hp,
+          mp: enemy.mp,
+          skillMp: enemy.skillMp,
+          get skills() {
+            return (skills ??= enemy.skills
+              .map((id) => def.skills.get(id))
+              .filter((skill): skill is Skill => !!skill));
+          },
+        },
         state.ruleset.enemyTactics,
         rng,
       );
@@ -332,19 +349,18 @@ export function resolveCompanionAction(
 ): void {
   const monster = state.ally.monsters.find((candidate) => candidate.id === companionId);
   if (!monster || monster.hp <= 0) return;
-  const skill = monster.skills
-    .map((id) => def.skills.get(id))
-    .filter(
-      (candidate): candidate is Skill =>
-        !!candidate &&
-        candidate.effect === 'damage' &&
-        candidate.costGauge === 0 &&
-        remainingSkillMp(monster.skillMp, candidate.id) > 0,
-    )
-    .reduce<Skill | null>(
-      (best, candidate) => (!best || candidate.power > best.power ? candidate : best),
-      null,
-    );
+  let skill: Skill | null = null;
+  for (const id of monster.skills) {
+    const candidate = def.skills.get(id);
+    if (
+      candidate?.effect === 'damage' &&
+      candidate.costGauge === 0 &&
+      remainingSkillMp(monster.skillMp, candidate.id) > 0 &&
+      (!skill || candidate.power > skill.power)
+    ) {
+      skill = candidate;
+    }
+  }
   if (skill) consumeSkillMp((monster.skillMp ??= {}), skill.id);
   events.push({
     t: 'act',

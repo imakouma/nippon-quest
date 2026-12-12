@@ -27,3 +27,31 @@ it('完成済みの Canvas を読み戻さず登録し、通常の追加イベ�
   addImage(manager, 'sheet', canvas);
   expect(manager.create).toHaveBeenCalledTimes(1);
 });
+
+it('未登録の画像とシートだけを生成する', () => {
+  const keys = new Set(['existing-image', 'existing-sheet']);
+  const canvas = { width: 64, height: 32 } as HTMLCanvasElement;
+  const source = vi.fn(() => canvas);
+  const create = vi.fn((key: string) => {
+    keys.add(key);
+    return { add: vi.fn() };
+  });
+  const manager = {
+    exists: (key: string) => keys.has(key),
+    create,
+    emit: vi.fn(),
+  } as unknown as Phaser.Textures.TextureManager;
+
+  addImage(manager, 'existing-image', source);
+  addSheet(manager, 'existing-sheet', source, 32, 32);
+  expect(source).not.toHaveBeenCalled();
+  addImage(manager, 'new-image', source);
+  addSheet(manager, 'new-sheet', source, 32, 32);
+  addImage(manager, 'new-image', source);
+  addSheet(manager, 'new-sheet', source, 32, 32);
+  expect(source).toHaveBeenCalledTimes(2);
+  expect(create.mock.calls).toEqual([
+    ['new-image', canvas],
+    ['new-sheet', canvas],
+  ]);
+});

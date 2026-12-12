@@ -26,6 +26,7 @@ export interface AskEnv {
   speak: (text: string) => void;
   playerGrade: Grade;
   timeLimitSecByGrade: Record<string, number>;
+  timeLimitScale?: number;
   battleTiming?: boolean;
   unlimitedTime?: boolean;
   recentWindow: number;
@@ -41,6 +42,7 @@ export interface AskEnv {
 }
 
 export interface AskResult extends QuestionResult {
+  timeLimitMs: number;
   /** 出題した問題の単元（習熟度表示・ミッション判定用） */
   unit: string;
   subject: string;
@@ -90,6 +92,7 @@ async function runQuestion(env: AskEnv, q: QuestionBase, signal?: AbortSignal): 
       defaultSeconds,
       env.battleTiming ?? false,
       env.unlimitedTime ?? false,
+      env.timeLimitScale,
     ),
     signal,
   };
@@ -112,5 +115,5 @@ async function runQuestion(env: AskEnv, q: QuestionBase, signal?: AbortSignal): 
     env.onResult?.(q, result, presentedAt);
   }
 
-  return { ...result, unit: q.unit, subject: q.subject };
+  return { ...result, unit: q.unit, subject: q.subject, timeLimitMs: ctx.timeLimitMs };
 }

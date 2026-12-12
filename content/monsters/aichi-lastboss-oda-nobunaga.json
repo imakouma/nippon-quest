@@ -4,8 +4,9 @@
   "name": "織田信長[おだのぶなが]",
   "area": "aichi",
   "motifId": "nagoya-jo",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 280.8,
     "mp": 34.2,

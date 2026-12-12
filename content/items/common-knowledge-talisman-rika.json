@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/items.schema.json",
+  "id": "common-knowledge-talisman-rika",
+  "name": "知識[ちしき]のふだ（理科[りか]）",
+  "kind": "consumable",
+  "use": {
+    "recruit": true
+  },
+  "price": 30,
+  "iconKey": "item.common-knowledge-talisman-rika",
+  "blurb": "フラスコの 印[しるし]が ついた ふだ。理科[りか]が 得意[とくい]な 相手[あいて]には、つかまえやすさが 1.5倍[ばい]。"
+}

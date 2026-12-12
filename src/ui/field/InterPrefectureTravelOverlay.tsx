@@ -60,11 +60,22 @@ export function InterPrefectureTravelOverlay({
     if (phase === 'confirm') return;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const delay = reduced ? REDUCED_PHASE_MS : phase === 'moving' ? Math.max(0, durationMs) : ARRIVAL_HOLD_MS;
-    const timer = window.setTimeout(() => {
-      if (phase === 'moving') setPhase('arrived');
-      else live.current.finish('complete');
-    }, delay);
-    return () => window.clearTimeout(timer);
+    let timer: number | undefined;
+    const syncPhaseTimer = () => {
+      window.clearTimeout(timer);
+      if (document.visibilityState !== 'visible' || doneRef.current) return;
+      timer = window.setTimeout(() => {
+        if (document.visibilityState !== 'visible' || doneRef.current || live.current.phase !== phase) return;
+        if (phase === 'moving') setPhase('arrived');
+        else live.current.finish('complete');
+      }, delay);
+    };
+    document.addEventListener('visibilitychange', syncPhaseTimer);
+    syncPhaseTimer();
+    return () => {
+      document.removeEventListener('visibilitychange', syncPhaseTimer);
+      window.clearTimeout(timer);
+    };
   }, [durationMs, phase]);
 
   useEffect(() => {
@@ -75,8 +86,22 @@ export function InterPrefectureTravelOverlay({
         event.target.closest('button, input, select, textarea, [contenteditable="true"]');
       const decide = event.key === 'Enter' || event.key === ' ' || event.key === 'z' || event.key === 'Z';
       const back = event.key === 'Escape' || event.key === 'x' || event.key === 'X';
+      if (event.repeat && (decide || back)) {
+        event.preventDefault();
+        return;
+      }
       if (nativeControl && (event.key === 'Enter' || event.key === ' ')) return;
       if (!decide && !back) return;
+      if (
+        state.phase === 'confirm' &&
+        decide &&
+        nativeControl instanceof HTMLButtonElement &&
+        dialogRef.current?.contains(nativeControl)
+      ) {
+        nativeControl.click();
+        event.preventDefault();
+        return;
+      }
 
       if (state.phase === 'confirm') {
         if (back) state.finish('cancel');

@@ -4,8 +4,9 @@
   "name": "スミリュウ",
   "area": "nara",
   "motifId": "nara-zumi",
-  "element": "yami",
-  "weakness": "hikari",
+  "element": "hino",
+  "subjectAffinity": "kokugo",
+  "weakness": "mizu",
   "baseStats": {
     "hp": 36,
     "mp": 11.4,

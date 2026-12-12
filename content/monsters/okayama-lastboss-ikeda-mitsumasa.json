@@ -4,8 +4,9 @@
   "name": "池田光政[いけだみつまさ]",
   "area": "okayama",
   "motifId": "korakuen",
-  "element": "hikari",
-  "weakness": "yami",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 306.6,
     "mp": 37.8,

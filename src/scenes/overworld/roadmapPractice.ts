@@ -74,9 +74,21 @@ async function runRoadmapPracticeSelection(
   targetUnitId?: string,
 ): Promise<RoadmapPracticeSelection | null> {
   const content = hostScene.content();
-  const bank = hostScene.registry.get('bank') as QuestionBank | undefined;
+  let bank = hostScene.registry.get('bank') as QuestionBank | undefined;
   const game = hostScene.gs();
   if (!content || !bank || !game) return null;
+  if (game.learning.challengeHigher && game.learning.grade < 6) {
+    const load = hostScene.registry.get('loadAdvancedPracticeBank') as
+      (() => Promise<QuestionBank>) | undefined;
+    if (load) {
+      try {
+        bank = await load();
+      } catch {
+        await hostScene.talk([{ text: t('field.roadmapQuestionLoadError') }]);
+        return null;
+      }
+    }
+  }
   const selection = selectRoadmapPracticeQuestion(
     {
       graph: curriculumGraph,

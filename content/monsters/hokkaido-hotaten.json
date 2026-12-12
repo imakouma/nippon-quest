@@ -4,8 +4,9 @@
   "name": "ホタテン",
   "area": "hokkaido",
   "motifId": "sarufutsu-hotate",
-  "element": "mizu",
-  "weakness": "mori",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 21.6,
     "mp": 4.8,

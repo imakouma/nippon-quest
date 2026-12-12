@@ -4,8 +4,9 @@
   "name": "キンタイシロヘビ",
   "area": "yamaguchi",
   "motifId": "kintaikyo",
-  "element": "hikari",
-  "weakness": "yami",
+  "element": "mizu",
+  "subjectAffinity": "sansu",
+  "weakness": "mori",
   "baseStats": {
     "hp": 93,
     "mp": 15.6,

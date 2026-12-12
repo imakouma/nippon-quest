@@ -4,8 +4,9 @@
   "name": "ナガレタエノミコト",
   "area": "tokai",
   "motifId": "watershed",
-  "element": "mizu",
-  "weakness": "kaze",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 648,
     "mp": 88.8,
@@ -74,7 +75,7 @@
     },
     {
       "hpBelow": 0.25,
-      "element": "yami",
+      "element": "esper",
       "skills": [
         "sk-yami-no-uta",
         "sk-shiraberu",

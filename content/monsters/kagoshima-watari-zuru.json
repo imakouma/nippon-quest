@@ -4,7 +4,8 @@
   "name": "ワタリヅル",
   "area": "kagoshima",
   "motifId": "izumi-tsuru",
-  "element": "kaze",
+  "element": "denki",
+  "subjectAffinity": "rika",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 39,

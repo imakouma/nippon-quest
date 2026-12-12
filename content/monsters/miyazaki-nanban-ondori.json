@@ -4,8 +4,9 @@
   "name": "ナンバンオンドリ",
   "area": "miyazaki",
   "motifId": "chicken-nanban",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 40.8,
     "mp": 10.8,

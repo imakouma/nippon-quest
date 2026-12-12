@@ -5,6 +5,7 @@
   "area": "akita",
   "motifId": "namahage",
   "element": "hino",
+  "subjectAffinity": "kokugo",
   "weakness": "mizu",
   "baseStats": {
     "hp": 172.8,

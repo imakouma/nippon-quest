@@ -7,7 +7,7 @@
  *  - EnemyUnit       … BattleState.enemy（element・weakness・skipTurns）
  *  - Companion       … BattleState.companion（出撃中の仲間モンスター＝オトモ）
  *  - SkillDefinition … content の Skill（subject・costGauge・power・targetType・effect = effectType・flavor = description）
- *  - ActionResult    … 問題の成績。ロジックは score だけを使う（docs/01 §3.3）
+ *  - ActionResult    … 問題の成績。正解時の攻撃倍率には回答時間と制限時間も使う
  */
 import type { Element, Skill, Stats, Subject } from '../content/schemas';
 import type { BattleRuleset } from './ruleset';
@@ -88,6 +88,8 @@ export type TargetType = NonNullable<Skill['targetType']>;
 export interface ActionResult {
   score: number;
   timeMs: number;
+  /** 実際に出題した制限時間。0 は無制限、省略は旧セーブなど。 */
+  timeLimitMs?: number;
   attempts: number;
 }
 
@@ -182,11 +184,11 @@ type BattleActionEvent =
   | { t: 'itemUsed'; itemId: string; targetId: string; side?: Side }
   | { t: 'recruitGift'; itemId: string; targetId: string }
   /** auto = オトモが たおれて、次の 仲間が 自動で 前に 出た */
-  | { t: 'swap'; from: string; to: string; auto?: boolean }
+  | { t: 'swap'; from: string; to: string; toHp: number; auto?: boolean }
   | { t: 'recruitAttempt'; targetId: string; success: boolean; chance: number; shakes?: number }
   | { t: 'fleeAttempt'; success: boolean; chance: number }
   | { t: 'ko'; side: Side; targetId: string }
-  | { t: 'bossPhase'; phaseIndex: number; line?: string }
+  | { t: 'bossPhase'; phaseIndex: number; element: Element; line?: string }
   /** xp・gold は コンボ ボーナス（bonus 倍）込み */
   | {
       t: 'victory';

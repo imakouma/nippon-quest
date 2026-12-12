@@ -18,7 +18,7 @@ export function applyChestReward(
   chest: Pick<ChestModel, 'key' | 'count' | 'specialty'>,
   item: Item | undefined,
   now = Date.now(),
-): GameState {
+): { state: GameState; received: number } {
   const state = item
     ? applyReward(prev, { items: [{ itemId: item.id, n: chest.count }] }, now).state
     : structuredClone(prev);
@@ -26,7 +26,8 @@ export function applyChestReward(
   const stamp = chest.specialty?.stamp;
   if (stamp && !state.dex.motifs.includes(stamp)) state.dex.motifs.push(stamp);
   state.updatedAt = now;
-  return state;
+  const received = item ? (state.inventory[item.id] ?? 0) - (prev.inventory[item.id] ?? 0) : 0;
+  return { state, received };
 }
 
 /** 通常宝箱の内容と開封済み状態を決める。 */

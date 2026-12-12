@@ -1,0 +1,95 @@
+.nq-bridge-puzzle {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  background: #080a14d9;
+}
+
+.nq-bridge-panel {
+  width: min(540px, 100%);
+  max-height: 100%;
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 12px;
+  text-align: center;
+}
+
+.nq-bridge-panel h2,
+.nq-bridge-panel p {
+  margin: 0 0 6px;
+}
+
+.nq-bridge-panel button {
+  min-height: 44px;
+  padding: 4px 8px;
+  font: inherit;
+  color: inherit;
+  background: #253047;
+  border: 2px solid #a8b9d1;
+}
+
+.nq-bridge-panel button:focus-visible,
+.nq-bridge-panel button[aria-pressed='true'] {
+  outline: 3px solid #ffdc66;
+  outline-offset: 1px;
+}
+
+.nq-bridge-panel button:disabled {
+  opacity: 0.72;
+}
+
+.nq-bridge-pieces,
+.nq-bridge-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.nq-bridge-deck {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 7px 0;
+  background: #185166;
+  border-block: 4px solid #82654c;
+  padding: 4px;
+}
+
+.nq-bridge-board,
+.nq-bridge-slot {
+  display: block;
+  height: 15px;
+  margin: 2px auto;
+  box-sizing: border-box;
+}
+
+.nq-bridge-short {
+  width: 36px;
+}
+
+.nq-bridge-long {
+  width: 68px;
+}
+
+.nq-bridge-board {
+  background: #d49b57;
+  border-block: 3px solid #a9703e;
+}
+
+.nq-bridge-slot {
+  border: 1px dashed #d3eaf1;
+  position: relative;
+}
+
+.nq-bridge-slot .nq-bridge-board {
+  position: absolute;
+  inset: -1px;
+  margin: 0;
+}
+
+.nq-bridge-status {
+  min-height: 1.4em;
+}

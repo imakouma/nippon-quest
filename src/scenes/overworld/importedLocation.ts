@@ -60,9 +60,15 @@ const UNSAFE_EXACT_SPAWN_OBJECT_TYPES = new Set([
   'specialty',
 ]);
 
-function overlapsUnsafeObject(objects: readonly SpawnObject[], x: number, y: number): boolean {
+export function overlapsUnsafeObject(
+  objects: readonly SpawnObject[],
+  x: number,
+  y: number,
+  onlyType?: string,
+): boolean {
   return objects.some((object) => {
-    if (!object.type || !UNSAFE_EXACT_SPAWN_OBJECT_TYPES.has(object.type)) return false;
+    if (!object.type || (onlyType !== undefined && object.type !== onlyType)) return false;
+    if (!UNSAFE_EXACT_SPAWN_OBJECT_TYPES.has(object.type)) return false;
     const objectX = object.x ?? 0;
     const objectY = object.y ?? 0;
     const width = object.width && object.width > 0 ? object.width : 16;

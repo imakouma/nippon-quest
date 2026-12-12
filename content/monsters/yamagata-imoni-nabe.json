@@ -4,8 +4,9 @@
   "name": "イモニナベ",
   "area": "yamagata",
   "motifId": "imoni",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 24,
     "mp": 6,

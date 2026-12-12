@@ -4,8 +4,9 @@
   "name": "ウンゼンリュウ",
   "area": "nagasaki",
   "motifId": "unzen",
-  "element": "mizu",
-  "weakness": "mori",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 299.4,
     "mp": 42.6,

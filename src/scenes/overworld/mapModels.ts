@@ -1,3 +1,4 @@
+import type Phaser from 'phaser';
 import type { ContentIndex } from '../../core/content/loader';
 import type { Area } from '../../core/content/schemas';
 import { developerVisitQuarantined } from '../../core/progression/developerTravel';
@@ -13,6 +14,24 @@ import { isSpecialtyMotif } from './catalogs';
 import { parseInterPrefectureLinkObject, type InterPrefectureLink } from './interPrefectureLink';
 
 const TILE = 16;
+
+type WorldMapArea = WorldMapData['regions'][number]['areas'][number];
+const worldAreasByData = new WeakMap<WorldMapData, Map<string, WorldMapArea>>();
+
+export function worldMapArea(data: WorldMapData | undefined, id: string): WorldMapArea | undefined {
+  if (!data) return undefined;
+  let areas = worldAreasByData.get(data);
+  if (!areas) {
+    areas = new Map();
+    for (const region of data.regions) {
+      for (const area of region.areas) {
+        if (!areas.has(area.id)) areas.set(area.id, area);
+      }
+    }
+    worldAreasByData.set(data, areas);
+  }
+  return areas.get(id);
+}
 
 /** Phaser に依存しない、Tiled objects レイヤーのうち地図表示に必要な形。 */
 export interface MapObject {
@@ -130,10 +149,16 @@ function visibleRegionTiles(
     const id = idAt(x, y);
     if (id) return !open.has(id);
     if (!grid.rows[y]?.[x]) return false;
-    for (let dy = -1; dy <= 1; dy++)
-      for (let dx = -1; dx <= 1; dx++) if (open.has(idAt(x + dx, y + dy) ?? '')) return false;
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (idAt(x + dx, y + dy)) return true;
-    return false;
+    let touchesLockedRegion = false;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const nearbyId = idAt(x + dx, y + dy);
+        if (!nearbyId) continue;
+        if (open.has(nearbyId)) return false;
+        touchesLockedRegion = true;
+      }
+    }
+    return touchesLockedRegion;
   };
   const result = {
     tiles: base.tiles.map((tile, index) =>
@@ -168,6 +193,14 @@ const objectTile = (object: MapObject): [number, number] => [
   Math.floor((object.x ?? 0) / TILE),
   Math.floor((object.y ?? 0) / TILE),
 ];
+
+export function mapEntranceTile(base: MapBase, targetMap: string): [number, number] | null {
+  if (base.key === targetMap) return null;
+  const gate = base.objects.find(
+    (object) => object.type === 'transition' && objectProp(object, 'targetMap') === targetMap,
+  );
+  return gate ? objectTile(gate) : null;
+}
 
 function signFor(object: MapObject, mapKey: string, area: Area, game: GameState | undefined): Sign | null {
   const event =
@@ -224,12 +257,17 @@ export function areaMapView(input: {
     if (visible.hidden(x, y)) continue;
     if (object.type === 'transition') {
       const target = String(objectProp(object, 'targetMap') ?? '');
-      const kind = target.endsWith('-town') ? 'town' : target.endsWith('-dungeon') ? 'dungeon' : 'ship';
+      const secret = area?.secret && target === `${area.id}-secret`;
+      const kind = target.endsWith('-town')
+        ? 'town'
+        : target.endsWith('-dungeon') || secret
+          ? 'dungeon'
+          : 'ship';
       marks.push({ x, y, kind });
       if (!onBase && target === currentMapKey) hero = [x, y];
     } else if (object.type === 'regionBoss' && area) {
       const regionId = String(objectProp(object, 'region') ?? '');
-      if (regionId && !regionBossDefeated(game?.progress, area.id, regionId))
+      if (regionId && (revealAll || !regionBossDefeated(game?.progress, area.id, regionId)))
         marks.push({ x, y, kind: 'boss', regionId });
     } else if (object.type === 'midboss' && area?.midBoss) {
       const beaten = game?.progress.eventsDone.includes(midBossFlag(area.id)) ?? false;
@@ -298,6 +336,7 @@ export function mapPlaces(input: {
       if (target === base.key || !been(target) || maps.some((place) => place.map === target)) continue;
       const enclave = enclaves.find((candidate) => candidate.enclaveId === target);
       const town = target.endsWith('-town');
+      const secret = target === `${area.id}-secret` ? area.secret : undefined;
       const dungeon = target.endsWith('-dungeon');
       maps.push({
         id: `map:${target}`,
@@ -305,8 +344,8 @@ export function mapPlaces(input: {
           ? (area.town?.name ?? labels.town)
           : dungeon
             ? labels.dungeon
-            : (enclave?.name ?? area.name),
-        icon: town ? 'town' : dungeon ? 'dungeon' : enclave ? 'ship' : 'field',
+            : (secret?.name ?? enclave?.name ?? area.name),
+        icon: town ? 'town' : dungeon || secret ? 'dungeon' : enclave ? 'ship' : 'field',
         at,
         map: target,
         spawn: 'spawn',
@@ -365,14 +404,40 @@ export function visitedAreaIds(
   return visited;
 }
 
+type RegionFocus = NonNullable<RegionMiniView['focus']>;
+const regionFocusByRows = new WeakMap<readonly string[], Map<string, RegionFocus>>();
+
+function regionFocus(rows: readonly string[], letter: string): RegionFocus | null {
+  let byLetter = regionFocusByRows.get(rows);
+  if (!byLetter) {
+    const boundsByLetter = new Map<string, RegionFocus>();
+    rows.forEach((row, y) =>
+      [...row].forEach((cell, x) => {
+        if (cell === '.') return;
+        const bounds = boundsByLetter.get(cell);
+        if (bounds) {
+          bounds[0] = Math.min(bounds[0], x);
+          bounds[2] = Math.max(bounds[2], x);
+          bounds[3] = y;
+        } else {
+          boundsByLetter.set(cell, [x, y, x, y]);
+        }
+      }),
+    );
+    byLetter = boundsByLetter;
+    regionFocusByRows.set(rows, byLetter);
+  }
+  const focus = byLetter.get(letter);
+  return focus ? [...focus] : null;
+}
+
 /** 左上の地方ミニマップ。現在県の詳細地形と主人公位置だけを重ねる。 */
 export function regionMiniMapView(input: {
   data: WorldMapData | undefined;
   areaId: string;
-  visited: Set<string>;
   base: MapBaseDetail | null;
   heroOnBase: [number, number] | null;
-  fallbackAt?: [number, number];
+  fallbackAt?: () => [number, number] | undefined;
   area?: Area;
   game?: GameState;
   revealAll?: boolean;
@@ -383,15 +448,7 @@ export function regionMiniMapView(input: {
   if (!region) return null;
   const here = region.areas.findIndex((area) => area.id === input.areaId);
   const letter = String.fromCharCode(97 + here);
-  let focus: [number, number, number, number] | null = null;
-  region.rows.forEach((row, y) =>
-    [...row].forEach((cell, x) => {
-      if (cell !== letter) return;
-      focus = focus
-        ? [Math.min(focus[0], x), Math.min(focus[1], y), Math.max(focus[2], x), Math.max(focus[3], y)]
-        : [x, y, x, y];
-    }),
-  );
+  const focus = regionFocus(region.rows, letter);
   const land = input.base?.land ?? null;
   const visible = input.base
     ? visibleRegionTiles(input.base, input.area, input.game, input.revealAll ?? false)
@@ -402,7 +459,7 @@ export function regionMiniMapView(input: {
           (input.heroOnBase[0] - land[0] + 0.5) / (land[2] - land[0] + 1),
           (input.heroOnBase[1] - land[1] + 0.5) / (land[3] - land[1] + 1),
         ]
-      : input.fallbackAt;
+      : input.fallbackAt?.();
   const capital = here >= 0 ? region.areas[here]!.capital : null;
   const hero: [number, number] | null =
     focus && at
@@ -416,7 +473,6 @@ export function regionMiniMapView(input: {
     height: region.height,
     rows: region.rows,
     areas: region.areas,
-    visited: region.areas.map((area) => input.visited.has(area.id)),
     here,
     hero,
     focus,
@@ -433,6 +489,28 @@ export function regionMiniMapView(input: {
 }
 
 /** にほんちずの地方・県ごとの解放状況、スタンプ、中ボス進行を組み立てる。 */
+/** フィールド上の現在地を、陸地の外接矩形の中で正規化する。 */
+export function worldMapFieldPosition(
+  collision: Pick<Phaser.Tilemaps.TilemapLayer, 'forEachTile'>,
+  blockedTile: number,
+  playerTile: () => [number, number],
+): [number, number] | undefined {
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  collision.forEachTile((tile) => {
+    if (tile.index === blockedTile) return;
+    x0 = Math.min(x0, tile.x);
+    y0 = Math.min(y0, tile.y);
+    x1 = Math.max(x1, tile.x);
+    y1 = Math.max(y1, tile.y);
+  });
+  if (x1 < x0) return undefined;
+  const [px, py] = playerTile();
+  return [(px - x0 + 0.5) / (x1 - x0 + 1), (py - y0 + 0.5) / (y1 - y0 + 1)];
+}
+
 export function worldMapRegionViews(input: {
   data: WorldMapData | undefined;
   content: ContentIndex | undefined;
@@ -442,6 +520,8 @@ export function worldMapRegionViews(input: {
 }): MapRegionInfo[] {
   const { data, content, game, visited, kana } = input;
   if (!data || !content) return [];
+  const foundMotifs = new Set(game?.dex.motifs);
+  const areaSigns = new Set(game?.progress.areaSigns);
   const islands = new Map(content.world.islands.map((island) => [island.id, island]));
   const boss = (area: Area | undefined): MapAreaInfo['boss'] => {
     if (!area?.midBoss) return 'none';
@@ -452,7 +532,7 @@ export function worldMapRegionViews(input: {
     .sort((a, b) => islands.get(a.id)!.order - islands.get(b.id)!.order)
     .map((region) => {
       const island = islands.get(region.id)!;
-      const foundSigns = island.areas.filter((id) => game?.progress.areaSigns.includes(id)).length;
+      const foundSigns = island.areas.filter((id) => areaSigns.has(id)).length;
       const cleared = game?.progress.islandsCleared.includes(island.id) ?? false;
       const ready = !!game && canChallengeIslandBoss(content.world, island.id, game.progress);
       return {
@@ -475,9 +555,7 @@ export function worldMapRegionViews(input: {
             const motif = area?.motifs.find((candidate) => candidate.id === id);
             if (!motif) return [];
             const box = isSpecialtyMotif(motif) && !area?.events.some((event) => event.motifId === id);
-            return [
-              { name: game?.dex.motifs.includes(motifStamp(entry.id, id)) ? kana(motif.name) : null, box },
-            ];
+            return [{ name: foundMotifs.has(motifStamp(entry.id, id)) ? kana(motif.name) : null, box }];
           });
           return {
             id: entry.id,

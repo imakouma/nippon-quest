@@ -4,8 +4,9 @@
   "name": "スイショウリュウ",
   "area": "yamanashi",
   "motifId": "shosenkyo",
-  "element": "hikari",
-  "weakness": "yami",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 219.6,
     "mp": 30,

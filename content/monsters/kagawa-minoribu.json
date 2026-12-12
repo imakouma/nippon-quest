@@ -5,6 +5,7 @@
   "area": "kagawa",
   "motifId": "shodoshima-olive",
   "element": "mori",
+  "subjectAffinity": "seikatsu",
   "weakness": "hino",
   "baseStats": {
     "hp": 42.6,

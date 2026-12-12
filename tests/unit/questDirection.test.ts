@@ -62,6 +62,33 @@ describe('nextRegionGate', () => {
   it('uses the first open gate on a route to an unfinished boss', () => {
     expect(nextRegionGate('a', ['c'], gates)).toBe(10);
   });
+  it('checks each gate only once on a route through nine gates', () => {
+    let openChecks = 0;
+    const route = Array.from({ length: 9 }, (_, index) => ({
+      tile: index + 10,
+      between: [String(index), String(index + 1)] as const,
+      get open() {
+        openChecks++;
+        return true;
+      },
+    }));
+    expect(nextRegionGate('0', ['9'], route)).toBe(10);
+    expect(openChecks).toBe(9);
+  });
+  it('keeps gate order when two open routes have the same length', () => {
+    expect(
+      nextRegionGate(
+        'a',
+        ['c'],
+        [
+          gates[0]!,
+          { tile: 40, between: ['a', 'd'], open: true },
+          { tile: 50, between: ['d', 'c'], open: true },
+          gates[1]!,
+        ],
+      ),
+    ).toBe(10);
+  });
   it('does not direct the player through a closed gate', () => {
     expect(nextRegionGate('a', ['c'], [gates[2]!])).toBeNull();
   });

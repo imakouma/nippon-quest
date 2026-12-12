@@ -4,8 +4,9 @@
   "name": "クロガネブー",
   "area": "kagoshima",
   "motifId": "kurobuta",
-  "element": "tsuchi",
-  "weakness": "kaze",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 48,
     "mp": 10.2,

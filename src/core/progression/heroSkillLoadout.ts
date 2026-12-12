@@ -12,9 +12,22 @@ export function defaultSkillLoadout(
   skills: ReadonlyMap<string, SkillData>,
   bursts: Partial<Record<Skill['subject'], string>>,
 ): HeroSkillLoadout {
-  const normal = [...new Set(learned)].filter((id) => skills.get(id)?.costGauge === 0).slice(0, 4);
-  if (!normal.length && skills.get(STARTER_SKILL_IDS[0])?.costGauge === 0) normal.push(STARTER_SKILL_IDS[0]);
-  const subjects = new Set([...learned, ...normal].flatMap((id) => skills.get(id)?.subject ?? []));
+  const normal: string[] = [];
+  const subjects = new Set<Skill['subject']>();
+  for (const id of new Set(learned)) {
+    const skill = skills.get(id);
+    if (!skill) continue;
+    subjects.add(skill.subject);
+    if (normal.length < 4 && skill.costGauge === 0) normal.push(id);
+  }
+  if (!normal.length) {
+    const starterId = STARTER_SKILL_IDS[0];
+    const starter = skills.get(starterId);
+    if (starter?.costGauge === 0) {
+      normal.push(starterId);
+      subjects.add(starter.subject);
+    }
+  }
   const charge = [
     ...new Set(
       Object.entries(bursts).flatMap(([subject, id]) =>

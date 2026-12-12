@@ -4,8 +4,9 @@
   "name": "松尾芭蕉[まつおばしょう]",
   "area": "yamagata",
   "motifId": "yamadera",
-  "element": "mori",
-  "weakness": "hino",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 194.4,
     "mp": 31.8,
@@ -72,7 +73,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "hikari",
+      "element": "denki",
       "skills": [
         "sk-hikari-no-hane",
         "sk-happa-arashi",

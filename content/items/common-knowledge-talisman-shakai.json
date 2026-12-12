@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/items.schema.json",
+  "id": "common-knowledge-talisman-shakai",
+  "name": "知識[ちしき]のふだ（社会[しゃかい]）",
+  "kind": "consumable",
+  "use": {
+    "recruit": true
+  },
+  "price": 30,
+  "iconKey": "item.common-knowledge-talisman-shakai",
+  "blurb": "地図[ちず]の 印[しるし]が ついた ふだ。社会[しゃかい]が 得意[とくい]な 相手[あいて]には、つかまえやすさが 1.5倍[ばい]。"
+}

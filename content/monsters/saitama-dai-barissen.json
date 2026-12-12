@@ -4,8 +4,9 @@
   "name": "ダイバリッセン",
   "area": "saitama",
   "motifId": "soka-senbei",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 33.6,
     "mp": 7.8,

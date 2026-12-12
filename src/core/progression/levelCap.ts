@@ -47,5 +47,6 @@ export function previewLevelCapUnlock(
   }
 
   const step = target.kind === 'hero' && target.levelCap >= 100 ? rules.heroPost100Step : rules.standardStep;
-  return { ok: true, nextCap: Math.min(maximum, target.levelCap + step), cost };
+  const phaseMaximum = target.levelCap < 100 ? Math.min(maximum, 100) : maximum;
+  return { ok: true, nextCap: Math.min(phaseMaximum, target.levelCap + step), cost };
 }

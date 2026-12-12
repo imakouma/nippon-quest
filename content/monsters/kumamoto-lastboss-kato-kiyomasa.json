@@ -4,8 +4,9 @@
   "name": "加藤清正[かとうきよまさ]",
   "area": "kumamoto",
   "motifId": "tsujunkyo",
-  "element": "mizu",
-  "weakness": "mori",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 332.4,
     "mp": 44.4,

@@ -38,6 +38,21 @@ describe('バッグ・そうび', () => {
     expect(r.state.inventory['common-mana-mizu']).toBe(1);
   });
 
+  it('技MPの記録が多いセーブでもマナのしずくで回復できる', async () => {
+    const drink = (await content()).items.get('common-mana-shizuku')!;
+    const gs = fresh();
+    gs.inventory[drink.id] = 1;
+    const skillMp: Record<string, number> = {};
+    for (let i = 0; i < 150_000; i++) skillMp[`sk-${i.toString(36)}`] = 0;
+    gs.player.skillMp = skillMp;
+
+    const result = useItem(gs, drink, { hp: gs.player.hp, mp: gs.player.mp })!;
+    expect(result.mpRestored).toBe(10);
+    expect(result.state.player.skillMp?.['sk-0']).toBe(10);
+    expect(result.state.inventory[drink.id]).toBe(0);
+    expect(skillMp['sk-0']).toBe(0);
+  });
+
   it('マナエリクサーは MP が ぜんぶ かいふくする', async () => {
     const c = await content();
     const elixir = c.items.get('common-mana-elixir')!;

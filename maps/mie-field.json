@@ -404,8 +404,16 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "between", "type": "string", "value": "tsu-hokusei,iga-nabari" },
-            { "name": "openedBy", "type": "string", "value": "tsu-hokusei" }
+            {
+              "name": "between",
+              "type": "string",
+              "value": "tsu-hokusei,iga-nabari"
+            },
+            {
+              "name": "openedBy",
+              "type": "string",
+              "value": "tsu-hokusei"
+            }
           ]
         },
         {
@@ -417,13 +425,45 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "between", "type": "string", "value": "iga-nabari,ise-shima-kumano" },
-            { "name": "openedBy", "type": "string", "value": "iga-nabari" }
+            {
+              "name": "between",
+              "type": "string",
+              "value": "iga-nabari,ise-shima-kumano"
+            },
+            {
+              "name": "openedBy",
+              "type": "string",
+              "value": "iga-nabari"
+            }
           ]
         },
-        { "id": 3, "name": "spawn", "type": "spawn", "x": 528, "y": 544, "width": 16, "height": 16 },
-        { "id": 4, "name": "from_town", "type": "spawn", "x": 528, "y": 528, "width": 16, "height": 16 },
-        { "id": 5, "name": "from_dungeon", "type": "spawn", "x": 240, "y": 656, "width": 16, "height": 16 },
+        {
+          "id": 3,
+          "name": "spawn",
+          "type": "spawn",
+          "x": 528,
+          "y": 544,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "id": 4,
+          "name": "from_town",
+          "type": "spawn",
+          "x": 528,
+          "y": 528,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "id": 5,
+          "name": "from_dungeon",
+          "type": "spawn",
+          "x": 240,
+          "y": 656,
+          "width": 16,
+          "height": 16
+        },
         {
           "id": 6,
           "name": "to_town",
@@ -433,8 +473,16 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "targetMap", "type": "string", "value": "mie-town" },
-            { "name": "targetSpawn", "type": "string", "value": "from_field" }
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "mie-town"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_field"
+            }
           ]
         },
         {
@@ -446,9 +494,21 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "targetMap", "type": "string", "value": "mie-dungeon" },
-            { "name": "targetSpawn", "type": "string", "value": "from_field" },
-            { "name": "lock", "type": "string", "value": "regionBosses" }
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "mie-dungeon"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_field"
+            },
+            {
+              "name": "lock",
+              "type": "string",
+              "value": "regionBosses"
+            }
           ]
         },
         {
@@ -460,12 +520,32 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "itemId", "type": "string", "value": "mie-iseebi" },
-            { "name": "itemName", "type": "string", "value": "伊勢[いせ]えび" },
-            { "name": "count", "type": "int", "value": 1 }
+            {
+              "name": "itemId",
+              "type": "string",
+              "value": "mie-iseebi"
+            },
+            {
+              "name": "itemName",
+              "type": "string",
+              "value": "伊勢[いせ]えび"
+            },
+            {
+              "name": "count",
+              "type": "int",
+              "value": 1
+            }
           ]
         },
-        { "id": 9, "name": "midboss_mie", "type": "midboss", "x": 368, "y": 672, "width": 16, "height": 16 },
+        {
+          "id": 9,
+          "name": "midboss_mie",
+          "type": "midboss",
+          "x": 368,
+          "y": 672,
+          "width": 16,
+          "height": 16
+        },
         {
           "id": 10,
           "name": "event_mie_iga-ninja",
@@ -483,7 +563,13 @@
           "y": 752,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "ise-jingu" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "ise-jingu"
+            }
+          ]
         },
         {
           "id": 12,
@@ -493,7 +579,13 @@
           "y": 1264,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "onigajo" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "onigajo"
+            }
+          ]
         },
         {
           "id": 13,
@@ -503,7 +595,13 @@
           "y": 640,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "akame-48taki" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "akame-48taki"
+            }
+          ]
         },
         {
           "id": 14,
@@ -513,7 +611,13 @@
           "y": 256,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "gozaishodake" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "gozaishodake"
+            }
+          ]
         },
         {
           "id": 15,
@@ -523,7 +627,13 @@
           "y": 912,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "ago-shinju" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "ago-shinju"
+            }
+          ]
         },
         {
           "id": 16,
@@ -533,7 +643,13 @@
           "y": 736,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "iseebi" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "iseebi"
+            }
+          ]
         },
         {
           "id": 17,
@@ -543,7 +659,13 @@
           "y": 640,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "matsusakaushi" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "matsusakaushi"
+            }
+          ]
         },
         {
           "id": 18,
@@ -553,7 +675,13 @@
           "y": 304,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "bankoyaki" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "bankoyaki"
+            }
+          ]
         },
         {
           "id": 19,
@@ -563,7 +691,13 @@
           "y": 208,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "kuwana-hamaguri" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "kuwana-hamaguri"
+            }
+          ]
         },
         {
           "id": 20,
@@ -574,12 +708,32 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "targetMap", "type": "string", "value": "mie-secret" },
-            { "name": "targetSpawn", "type": "string", "value": "from_field" },
-            { "name": "lock", "type": "string", "value": "areaSign" }
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "mie-secret"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_field"
+            },
+            {
+              "name": "lock",
+              "type": "string",
+              "value": "areaSign"
+            }
           ]
         },
-        { "id": 21, "name": "from_secret", "type": "spawn", "x": 240, "y": 448, "width": 16, "height": 16 },
+        {
+          "id": 21,
+          "name": "from_secret",
+          "type": "spawn",
+          "x": 240,
+          "y": 448,
+          "width": 16,
+          "height": 16
+        },
         {
           "id": 22,
           "name": "regionboss_tsu-hokusei",
@@ -588,7 +742,13 @@
           "y": 192,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "region", "type": "string", "value": "tsu-hokusei" }]
+          "properties": [
+            {
+              "name": "region",
+              "type": "string",
+              "value": "tsu-hokusei"
+            }
+          ]
         },
         {
           "id": 23,
@@ -598,7 +758,13 @@
           "y": 464,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "region", "type": "string", "value": "iga-nabari" }]
+          "properties": [
+            {
+              "name": "region",
+              "type": "string",
+              "value": "iga-nabari"
+            }
+          ]
         },
         {
           "id": 24,
@@ -608,7 +774,13 @@
           "y": 736,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "region", "type": "string", "value": "ise-shima-kumano" }]
+          "properties": [
+            {
+              "name": "region",
+              "type": "string",
+              "value": "ise-shima-kumano"
+            }
+          ]
         },
         {
           "id": 25,
@@ -619,13 +791,41 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "land-gifu-mie" },
-            { "name": "targetArea", "type": "string", "value": "gifu" },
-            { "name": "targetMap", "type": "string", "value": "gifu-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_land-gifu-mie" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "landBorder" },
-            { "name": "travelMode", "type": "string", "value": "walk" }
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "land-gifu-mie"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "gifu"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "gifu-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_land-gifu-mie"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "landBorder"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "walk"
+            }
           ]
         },
         {
@@ -646,13 +846,41 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "land-aichi-mie" },
-            { "name": "targetArea", "type": "string", "value": "aichi" },
-            { "name": "targetMap", "type": "string", "value": "aichi-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_land-aichi-mie" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "landBorder" },
-            { "name": "travelMode", "type": "string", "value": "walk" }
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "land-aichi-mie"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "aichi"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "aichi-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_land-aichi-mie"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "landBorder"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "walk"
+            }
           ]
         },
         {
@@ -673,13 +901,41 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "land-mie-shiga" },
-            { "name": "targetArea", "type": "string", "value": "shiga" },
-            { "name": "targetMap", "type": "string", "value": "shiga-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_land-mie-shiga" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "landBorder" },
-            { "name": "travelMode", "type": "string", "value": "walk" }
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "land-mie-shiga"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "shiga"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "shiga-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_land-mie-shiga"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "landBorder"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "walk"
+            }
           ]
         },
         {
@@ -700,13 +956,41 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "land-mie-kyoto" },
-            { "name": "targetArea", "type": "string", "value": "kyoto" },
-            { "name": "targetMap", "type": "string", "value": "kyoto-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_land-mie-kyoto" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "landBorder" },
-            { "name": "travelMode", "type": "string", "value": "walk" }
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "land-mie-kyoto"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "kyoto"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "kyoto-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_land-mie-kyoto"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "landBorder"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "walk"
+            }
           ]
         },
         {
@@ -727,13 +1011,41 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "land-mie-nara" },
-            { "name": "targetArea", "type": "string", "value": "nara" },
-            { "name": "targetMap", "type": "string", "value": "nara-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_land-mie-nara" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "landBorder" },
-            { "name": "travelMode", "type": "string", "value": "walk" }
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "land-mie-nara"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "nara"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "nara-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_land-mie-nara"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "landBorder"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "walk"
+            }
           ]
         },
         {
@@ -754,13 +1066,41 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "land-mie-wakayama" },
-            { "name": "targetArea", "type": "string", "value": "wakayama" },
-            { "name": "targetMap", "type": "string", "value": "wakayama-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_land-mie-wakayama" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "landBorder" },
-            { "name": "travelMode", "type": "string", "value": "walk" }
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "land-mie-wakayama"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "wakayama"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "wakayama-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_land-mie-wakayama"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "landBorder"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "walk"
+            }
           ]
         },
         {
@@ -773,10 +1113,1472 @@
           "height": 16
         }
       ]
+    },
+    {
+      "id": 4,
+      "name": "real-world-landmarks",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 37,
+          "name": "mie-chunansei-01",
+          "type": "",
+          "x": 552,
+          "y": 703,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chunansei"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 38,
+          "name": "mie-chunansei-02",
+          "type": "",
+          "x": 584,
+          "y": 671,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chunansei"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 39,
+          "name": "mie-chunansei-03",
+          "type": "",
+          "x": 520,
+          "y": 655,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chunansei"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 40,
+          "name": "mie-chunansei-04",
+          "type": "",
+          "x": 520,
+          "y": 671,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chunansei"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 41,
+          "name": "mie-chunansei-05",
+          "type": "",
+          "x": 584,
+          "y": 687,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chunansei"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 42,
+          "name": "mie-chunansei-06",
+          "type": "",
+          "x": 488,
+          "y": 687,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chunansei"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 43,
+          "name": "mie-chunansei-07",
+          "type": "",
+          "x": 600,
+          "y": 399,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chunansei"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 44,
+          "name": "mie-chunansei-08",
+          "type": "",
+          "x": 512,
+          "y": 515,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chunansei"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 45,
+          "name": "mie-chunansei-09",
+          "type": "",
+          "x": 536,
+          "y": 447,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chunansei"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 46,
+          "name": "mie-chunansei-10",
+          "type": "",
+          "x": 504,
+          "y": 575,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chunansei"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 47,
+          "name": "mie-chunansei-11",
+          "type": "",
+          "x": 504,
+          "y": 527,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chunansei"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 48,
+          "name": "mie-chunansei-12",
+          "type": "",
+          "x": 344,
+          "y": 655,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "chunansei"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 49,
+          "name": "mie-hokusei-01",
+          "type": "",
+          "x": 504,
+          "y": 267,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "hokusei"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 50,
+          "name": "mie-hokusei-02",
+          "type": "",
+          "x": 628,
+          "y": 207,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "hokusei"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 51,
+          "name": "mie-hokusei-03",
+          "type": "",
+          "x": 536,
+          "y": 175,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "hokusei"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 52,
+          "name": "mie-hokusei-04",
+          "type": "",
+          "x": 632,
+          "y": 255,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "hokusei"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 53,
+          "name": "mie-hokusei-05",
+          "type": "",
+          "x": 712,
+          "y": 239,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "hokusei"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 54,
+          "name": "mie-hokusei-06",
+          "type": "",
+          "x": 584,
+          "y": 255,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "hokusei"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 55,
+          "name": "mie-hokusei-07",
+          "type": "",
+          "x": 616,
+          "y": 271,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "hokusei"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 56,
+          "name": "mie-hokusei-08",
+          "type": "",
+          "x": 632,
+          "y": 287,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "hokusei"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 57,
+          "name": "mie-hokusei-09",
+          "type": "",
+          "x": 712,
+          "y": 255,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "hokusei"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 58,
+          "name": "mie-iga-01",
+          "type": "",
+          "x": 324,
+          "y": 591,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "iga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 59,
+          "name": "mie-iga-02",
+          "type": "",
+          "x": 264,
+          "y": 431,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "iga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 60,
+          "name": "mie-iga-03",
+          "type": "",
+          "x": 280,
+          "y": 543,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "iga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 61,
+          "name": "mie-iga-04",
+          "type": "",
+          "x": 312,
+          "y": 479,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "iga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 62,
+          "name": "mie-iga-06",
+          "type": "",
+          "x": 296,
+          "y": 511,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "iga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 63,
+          "name": "mie-iga-08",
+          "type": "",
+          "x": 312,
+          "y": 511,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "iga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 64,
+          "name": "mie-iga-09",
+          "type": "",
+          "x": 232,
+          "y": 671,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "iga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 65,
+          "name": "mie-iga-10",
+          "type": "",
+          "x": 252,
+          "y": 623,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "iga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 66,
+          "name": "mie-iga-12",
+          "type": "",
+          "x": 296,
+          "y": 655,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "iga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 67,
+          "name": "mie-iseshima-01",
+          "type": "",
+          "x": 736,
+          "y": 723,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "iseshima"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 68,
+          "name": "mie-iseshima-02",
+          "type": "",
+          "x": 696,
+          "y": 815,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "iseshima"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 69,
+          "name": "mie-iseshima-03",
+          "type": "",
+          "x": 728,
+          "y": 815,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "iseshima"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 70,
+          "name": "mie-iseshima-04",
+          "type": "",
+          "x": 680,
+          "y": 703,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "iseshima"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 71,
+          "name": "mie-iseshima-05",
+          "type": "",
+          "x": 664,
+          "y": 815,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "iseshima"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 72,
+          "name": "mie-iseshima-06",
+          "type": "",
+          "x": 744,
+          "y": 764,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "iseshima"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            },
+            {
+              "name": "placementScale",
+              "type": "float",
+              "value": 0.75
+            }
+          ]
+        },
+        {
+          "id": 73,
+          "name": "mie-iseshima-07",
+          "type": "",
+          "x": 760,
+          "y": 735,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "iseshima"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 74,
+          "name": "mie-iseshima-08",
+          "type": "",
+          "x": 824,
+          "y": 797,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "iseshima"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 75,
+          "name": "mie-iseshima-09",
+          "type": "",
+          "x": 824,
+          "y": 735,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "iseshima"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 76,
+          "name": "mie-higashikishu-01",
+          "type": "",
+          "x": 312,
+          "y": 1183,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "higashikishu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 77,
+          "name": "mie-higashikishu-02",
+          "type": "",
+          "x": 296,
+          "y": 1247,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "higashikishu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 78,
+          "name": "mie-higashikishu-03",
+          "type": "",
+          "x": 248,
+          "y": 1263,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "higashikishu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 79,
+          "name": "mie-higashikishu-04",
+          "type": "",
+          "x": 192,
+          "y": 1311,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "higashikishu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 80,
+          "name": "mie-higashikishu-06",
+          "type": "",
+          "x": 200,
+          "y": 1263,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "higashikishu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 81,
+          "name": "mie-higashikishu-07",
+          "type": "",
+          "x": 200,
+          "y": 1327,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "higashikishu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 82,
+          "name": "mie-higashikishu-08",
+          "type": "",
+          "x": 88,
+          "y": 1331,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "higashikishu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 83,
+          "name": "mie-higashikishu-09",
+          "type": "",
+          "x": 304,
+          "y": 1229,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "higashikishu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 84,
+          "name": "mie-higashikishu-10",
+          "type": "",
+          "x": 328,
+          "y": 1021,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "higashikishu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 85,
+          "name": "mie-higashikishu-11",
+          "type": "",
+          "x": 344,
+          "y": 1071,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "higashikishu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 86,
+          "name": "mie-higashikishu-12",
+          "type": "",
+          "x": 296,
+          "y": 1119,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "higashikishu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 87,
+          "name": "mie-hokusei-10",
+          "type": "",
+          "x": 600,
+          "y": 287,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "hokusei"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 88,
+          "name": "mie-hokusei-11",
+          "type": "",
+          "x": 600,
+          "y": 223,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "hokusei"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 89,
+          "name": "mie-hokusei-12",
+          "type": "",
+          "x": 600,
+          "y": 175,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "hokusei"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 90,
+          "name": "mie-iga-05",
+          "type": "",
+          "x": 312,
+          "y": 527,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "iga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 91,
+          "name": "mie-iga-07",
+          "type": "",
+          "x": 216,
+          "y": 527,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "iga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 92,
+          "name": "mie-iga-11",
+          "type": "",
+          "x": 280,
+          "y": 559,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "iga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 93,
+          "name": "mie-iseshima-10",
+          "type": "",
+          "x": 648,
+          "y": 767,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "iseshima"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 94,
+          "name": "mie-iseshima-11",
+          "type": "",
+          "x": 696,
+          "y": 831,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "iseshima"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 95,
+          "name": "mie-iseshima-12",
+          "type": "",
+          "x": 728,
+          "y": 831,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "iseshima"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 96,
+          "name": "mie-higashikishu-05",
+          "type": "",
+          "x": 248,
+          "y": 1215,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "higashikishu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        }
+      ]
     }
   ],
-  "nextlayerid": 4,
-  "nextobjectid": 37,
+  "nextlayerid": 5,
+  "nextobjectid": 97,
   "tilesets": [
     {
       "firstgid": 1,

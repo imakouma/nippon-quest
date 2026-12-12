@@ -40,6 +40,13 @@ export function StoryNamePrompt({
       )}
       <form
         class="nq-win nq-story-name-box"
+        onKeyDown={(event) => {
+          if (event.key !== 'z' && event.key !== 'Z') return;
+          const button = event.target;
+          if (!(button instanceof HTMLButtonElement) || button.disabled) return;
+          event.preventDefault();
+          if (!event.repeat) button.click();
+        }}
         onSubmit={(event) => {
           event.preventDefault();
           if (clean) onDecide(clean);
@@ -64,6 +71,10 @@ export function StoryNamePrompt({
           maxlength={companion ? 8 : 6}
           value={name}
           placeholder={companion ?? t('newGame.namePlaceholder')}
+          onKeyDown={(event) => {
+            // フィールドの移動キーを捕捉するPhaserより先に、文字入力とカーソル操作を確保する。
+            if (/^(?:Key[WASD]|Arrow(?:Up|Down|Left|Right))$/.test(event.code)) event.stopPropagation();
+          }}
           onInput={(event) => setName((event.target as HTMLInputElement).value)}
         />
         {!companion && !clean && (

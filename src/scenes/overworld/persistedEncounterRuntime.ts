@@ -63,7 +63,7 @@ export class PersistedEncounterRuntime {
   }
 
   private async finishOnce(event: BattleEndEvent): Promise<void> {
-    await this.lifecycle.finish(event.encounterId, event.result);
+    if (!(await this.lifecycle.finish(event.encounterId, event.result))) return;
     const active = this.getGame()?.battle.active;
     if (active?.launch.encounterId === event.encounterId && active.phase.kind === 'settled') {
       await this.acknowledge(active.battleId);

@@ -4,8 +4,9 @@
   "name": "パリッセン",
   "area": "saitama",
   "motifId": "soka-senbei",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 25.8,
     "mp": 5.4,

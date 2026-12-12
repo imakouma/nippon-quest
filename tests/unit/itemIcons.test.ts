@@ -50,6 +50,15 @@ describe('アイテムのアイコン', () => {
     for (const [id, s] of Object.entries(want)) if (c.items.has(id)) expect(shape(id), id).toBe(s);
   });
 
+  it('MP回復アイテムは輪郭だけでも区別できる', async () => {
+    const c = await content();
+    const ids = ['shizuku', 'mizu', 'drink', 'elixir'];
+    const silhouettes = ids.map((id) =>
+      JSON.stringify(itemIconGrid(c.items.get(`common-mana-${id}`)!).map((row) => row.map(Boolean))),
+    );
+    expect(new Set(silhouettes).size).toBe(ids.length);
+  });
+
   it('ほとんどの どうぐは、名前に合った かたち（種類だけの かたちに ならない）', async () => {
     const c = await content();
     const all = [...c.items.values()];

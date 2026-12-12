@@ -5,6 +5,7 @@
   "area": "kumamoto",
   "motifId": "kumamoto-suika",
   "element": "mori",
+  "subjectAffinity": "seikatsu",
   "weakness": "hino",
   "baseStats": {
     "hp": 33,

@@ -4,8 +4,9 @@
   "name": "ミカヅキショウグン",
   "area": "miyagi",
   "motifId": "sendai-jo",
-  "element": "yami",
-  "weakness": "hikari",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 158.4,
     "mp": 25.8,
@@ -87,7 +88,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "hikari",
+      "element": "denki",
       "skills": [
         "sk-mikazuki-giri",
         "sk-yami-no-uta",

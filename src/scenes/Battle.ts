@@ -12,20 +12,18 @@ import type { BattleCommandEvaluationContext } from '../core/battle/commandEvalu
 import { shouldPersistBattleResult } from '../core/battle/ruleset';
 import { partyFromGameState, resolveBattleParty } from '../core/battle/setup';
 import type { ActionResult, BattleEvent, BattleState, Command } from '../core/battle/types';
-import { applyBattleResult } from '../core/progression/battleResult';
+import { awardedBattleDrops, battleDefeatGoldLoss } from '../core/progression/battleResult';
 import { evolutionStage } from '../core/progression/bag';
 import type { BattleSettlement } from '../core/progression/battleSettlement';
-import { withSpecialtyDrops } from '../core/progression/specialty';
 import { createRng, freshSeed, type Rng } from '../core/rng';
 import type { ActiveBattleResume, BattleResumePhase } from '../core/state/battleResume';
 import { GAME_PERSISTENCE_PORT_KEY, type GamePersistencePort } from '../core/state/persistence';
 import type { GameState } from '../core/state/schema';
 import { scoreBand, type QuestionQuery } from '../questions/contracts';
-import { filterCandidates, MasteryStore, type QuestionBank } from '../questions/engine';
+import { filterCandidates, hasCandidate, MasteryStore, type QuestionBank } from '../questions/engine';
 import { BattleHud } from '../ui/battle/BattleHud';
 import {
   HudStore,
-  type AllyView,
   type BannerKind,
   type CommandOption,
   type EnemyView,
@@ -41,16 +39,14 @@ import { t, tOpt } from '../ui/i18n';
 import { createSpeaker } from '../ui/overlay';
 import { playSfx, prepareBattleSfx } from '../ui/sfx';
 import { BATTLE_POSE, heroKey, heroLook } from '../rendering/characters';
-import { itemIconGrid, itemIconUrl } from '../rendering/itemIcons';
+import { itemIconUrl } from '../rendering/itemIcons';
 import { addImage, addSheet } from '../rendering/sheet';
 import { Motions, type EnemyStyle, type MotifFx, type SwingKind } from './battle/motions';
-import { toCanvas } from '../rendering/grid';
-import { motifArtGrid } from '../rendering/motifArt';
 import { skillLook } from '../rendering/battle/skillLook';
 import { normalizeEvents } from './battle/narrate';
 import { buildNarrateContext } from './battle/narrateContext';
 import { BattlePresentationRuntime } from './battle/presentationRuntime';
-import { specialtyRewardViews } from './battle/specialtyRewards';
+import { battleMonstersWithSpecialtyDrops, specialtyRewardViews } from './battle/specialtyRewards';
 import {
   ELEMENT_FX,
   MONSTER_SIZE,
@@ -62,16 +58,18 @@ import {
 } from '../rendering/battle/pixelArt';
 import {
   buildAllyViews,
+  swapPartnerView,
   buildCommandOptions,
   buildEnemyView,
   buildGaugeViews,
   buildItemOptions,
   buildSkillOptions,
   buildSwapOptions,
+  refreshBattleMenu,
 } from './battle/hudViews';
 import type { BattleEndEvent, BattleEndPayload, BattleLaunchData } from './battle/contracts';
 export type { BattleEndEvent, BattleEndPayload, BattleLaunchData, BattleSceneData } from './battle/contracts';
-import { battleSummary, defeatResultView, victoryResultView } from './battle/resultView';
+import { battleSummary, capturedTalismanId, defeatResultView, victoryResultView } from './battle/resultView';
 import {
   questionQueryForSkill,
   recruitQuestionQuery,
@@ -79,7 +77,7 @@ import {
 } from './battle/questionQueries';
 import { prepareMusubiDamaCommand } from './battle/musubiDamaFlow';
 import { recruitGiftId } from './battle/recruitFlow';
-import { runBattleQuestion } from './battle/questionFlow';
+import { preloadBattleQuestionImages, runBattleQuestion } from './battle/questionFlow';
 import { BattleHudFlow } from './battle/hudFlow';
 import { hasStoryCompanion } from '../core/progression/storyCompanion';
 import { resolveCharacterBodySize } from '../core/content/characterBodySizes';
@@ -100,6 +98,7 @@ import { createBattleClouds, createBattleWinds, moveBattleClouds, moveBattleWind
 import { attachBattleBgm, finishBattleBgm, withBattleMusicDucked } from './battle/bgm';
 import {
   BAND_TEXT,
+  skillAnswerMultiplierText,
   battleSkillStillUsable,
   combatantName,
   type Intent,
@@ -110,11 +109,13 @@ import { BattleEventAnimator } from './battle/eventAnimator';
 import { resolveBattleLaunchRuleset } from './battle/rulesetSetup';
 import { BattleResumeRuntime, resumeLaunch, runCheckpointedBattleCommand } from './battle/resumeRuntime';
 import {
+  createStageEnemy,
   ensureMonsterTexture,
   monsterBodyGroundY,
   monsterBodyTargetHeight,
   monsterFrameVisibleBounds,
   monsterStageSize,
+  monsterMotifFx,
 } from './battle/monsterStage';
 type Sprite = Phaser.GameObjects.Image;
 export class BattleScene extends Phaser.Scene {
@@ -289,7 +290,7 @@ export class BattleScene extends Phaser.Scene {
         ),
       items: c.items,
       // モンスターは その県の特産品も落とす（合わせて settings.specialtyDropRate の確率）
-      monsters: withSpecialtyDrops(c.monsters, c.areas, c.items, c.settings.specialtyDropRate),
+      monsters: battleMonstersWithSpecialtyDrops(c),
     };
     this.resumeRuntime = new BattleResumeRuntime(() => this.syncGame(), persistence);
     this.mastery = new MasteryStore(this.gs.learning.mastery);
@@ -358,7 +359,8 @@ export class BattleScene extends Phaser.Scene {
     // 足もとのかげは、走ったり跳んだりしても地面にとどまる
     for (const [sp, sh] of this.shadows) {
       sh.x = sp.x;
-      sh.setVisible(sp.active && sp.alpha > 0.05);
+      const visible = sp.active && sp.alpha > 0.05;
+      if (sh.visible !== visible) sh.setVisible(visible);
     }
     moveBattleClouds(this.clouds, this.scale.width, delta);
     moveBattleWinds(this.winds, this.scale.width, delta);
@@ -376,13 +378,13 @@ export class BattleScene extends Phaser.Scene {
           ? ground
           : 'field';
     const bgKey = `bt.bg.${kind}`;
-    addImage(this.textures, bgKey, backdropArt(kind));
+    addImage(this.textures, bgKey, () => backdropArt(kind));
     this.add.image(0, 0, bgKey).setOrigin(0).setScale(S).setDepth(0);
     this.clouds = createBattleClouds(this, kind);
     this.winds = createBattleWinds(this, kind);
-    for (const p of ['px', 'star', 'heart'] as const) addImage(this.textures, `bt.fx.${p}`, particleArt(p));
-    addSheet(this.textures, 'bt.fx.slash', slashSheet(), 32, 32);
-
+    for (const p of ['px', 'star', 'heart'] as const)
+      addImage(this.textures, `bt.fx.${p}`, () => particleArt(p));
+    addSheet(this.textures, 'bt.fx.slash', slashSheet, 32, 32);
     const def = this.enemyDef;
     this.enemySize = monsterStageSize(def, this.content, isBoss);
     const bodySize = resolveCharacterBodySize(def.id);
@@ -390,10 +392,8 @@ export class BattleScene extends Phaser.Scene {
     const targetBodyHeight = monsterBodyTargetHeight(bodySize.heightCm, this.layout);
     const enemyGroundY = monsterBodyGroundY(targetBodyHeight, this.layout);
     this.enemyScale = targetBodyHeight / this.enemySize;
-    const eKey = ensureMonsterTexture(this.textures, def, this.state.enemy.element, this.enemySize, isBoss);
-    this.enemySprite = createMonsterSprite(this, def.id, this.layout.enemy.x, enemyGroundY, eKey).setDepth(
-      10,
-    );
+    const { x } = this.layout.enemy;
+    this.enemySprite = createStageEnemy(this, def, this.state.enemy, this.enemySize, isBoss, x, enemyGroundY);
     const bodyBounds = monsterFrameVisibleBounds(
       this.textures,
       this.enemySprite.texture.key,
@@ -426,8 +426,10 @@ export class BattleScene extends Phaser.Scene {
     this.addShadow(this.heroSprite, this.layout.hero.y, 12);
     this.palSprite = this.makePartnerSprite(this.layout.partner.x);
   }
-  private makePartnerSprite(x: number): Sprite | null {
-    const m = this.state.ally.monsters[this.state.ally.activeMonsterIndex];
+  private makePartnerSprite(x: number, enteringId?: string): Sprite | null {
+    const { monsters, activeMonsterIndex } = this.state.ally;
+    const m =
+      enteringId === undefined ? monsters[activeMonsterIndex] : monsters.find((m) => m.id === enteringId);
     const def = m && this.content.monsters.get(m.refId);
     if (!m || !def) return null;
     const sp = createMonsterSprite(
@@ -436,13 +438,13 @@ export class BattleScene extends Phaser.Scene {
       x,
       this.layout.partner.y,
       ensureMonsterTexture(this.textures, def, def.element, MONSTER_SIZE.normal, false),
-      m.hp,
+      enteringId === undefined ? m.hp : undefined,
     )
       .setOrigin(0.5, 1)
       .setDepth(11);
     sp.setScale(monsterImageScale(sp.width, sp.height, MONSTER_SIZE.normal, this.layout.partner.scale));
     if (sp.getData('monsterIdle')) sp.setFlipX(true);
-    if (m.hp <= 0) stopMonsterAnimation(sp);
+    if (enteringId === undefined && m.hp <= 0) stopMonsterAnimation(sp);
     this.addShadow(sp, this.layout.partner.y, 22);
     return sp;
   }
@@ -559,10 +561,6 @@ export class BattleScene extends Phaser.Scene {
     return buildEnemyView(this.state, hp);
   }
 
-  private allyViews(): AllyView[] {
-    return buildAllyViews(this.state, this.gs, this.content);
-  }
-
   /** 教科ゲージ：低学年は3教科、高学年は増えた教科も表示する。 */
   private gaugeViews(): SubjectGaugeView[] {
     return buildGaugeViews(
@@ -591,7 +589,7 @@ export class BattleScene extends Phaser.Scene {
     this.hud.set({
       enemy: this.enemyView(),
       turn: s.outcome === 'ongoing' ? s.turn : null,
-      allies: this.allyViews(),
+      allies: buildAllyViews(s, this.gs, this.content),
       gauges: this.gaugeViews(),
       gaugeLayout: this.gs.learning.grade <= 2 ? 'frame' : 'bars',
       combo: { count: c, percent: Math.round((comboBonus(c, this.content.settings) - 1) * 100) },
@@ -612,30 +610,31 @@ export class BattleScene extends Phaser.Scene {
 
   /** 問題の 問い合わせ。教科の 固有スキルは プレイヤーの 学年（と ひとつ下）から。無ければ だんだん ひろげる */
   private queryFor(sk: Skill): QuestionQuery {
-    const skillDriven = questionQueryForSkill({
-      skill: sk,
-      grade: this.gs.learning.grade,
-      uniqueSkillIds: Object.values(this.content.settings.subjectGauge.uniqueSkills),
-      hasCandidate: (query) => filterCandidates(this.bank, query).length > 0,
-    });
     return selectBattleQuestionQuery(
       this.state.ruleset.questions,
-      skillDriven,
+      () =>
+        questionQueryForSkill({
+          skill: sk,
+          grade: this.gs.learning.grade,
+          uniqueSkillIds: Object.values(this.content.settings.subjectGauge.uniqueSkills),
+          hasCandidate: (query) => hasCandidate(this.bank, query),
+        }),
       this.opts.scriptedQuestions,
       this.scriptedQuestionIndex,
     );
   }
 
-  private hasQuestion(sk: Skill): boolean {
-    return filterCandidates(this.bank, this.queryFor(sk)).length > 0;
+  private hasQuestion(sk: Skill, query = this.queryFor(sk)): boolean {
+    return hasCandidate(this.bank, query);
   }
 
   private commandEvaluationContext(
     phase: BattleCommandEvaluationContext['phase'] = 'selection',
+    queryFor?: (skill: Skill, actorId: string) => QuestionQuery,
   ): BattleCommandEvaluationContext {
     const questionSkillKeys = new Set(
       battleSkills(this.state, this.deps)
-        .filter(({ skill }) => this.hasQuestion(skill))
+        .filter(({ actorId, skill }) => this.hasQuestion(skill, queryFor?.(skill, actorId)))
         .map(({ actorId, skill }) => `${actorId}:${skill.id}`),
     );
     return {
@@ -646,19 +645,18 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private itemOptions(): ItemOption[] {
-    return buildItemOptions(this.state, this.content, this.commandEvaluationContext());
+    return buildItemOptions(this.state, this.content);
   }
 
   private swapOptions(): SwapOption[] {
-    return buildSwapOptions(this.state, this.deps, this.commandEvaluationContext());
+    return buildSwapOptions(this.state, this.deps);
   }
 
-  /** 必殺技の一覧（主人公・オトモの わざ・教科の 固有スキル）。教科ゲージが たりない 必殺技は 打てない */
   private skillOptions(): SkillOption[] {
     return buildSkillOptions({
       state: this.state,
       deps: this.deps,
-      context: this.commandEvaluationContext(),
+      context: (queryFor) => this.commandEvaluationContext('selection', queryFor),
       queryFor: (skill) => this.queryFor(skill),
       nameOf: (id) => combatantName(this.state, id),
       preparingLabel: t('battle.preparing'),
@@ -680,6 +678,7 @@ export class BattleScene extends Phaser.Scene {
   // ───────────────────────── 進行 ─────────────────────────
 
   private async run(): Promise<void> {
+    this.time.delayedCall(0, () => this.preloadCommandQuestions());
     await this.intro();
     if (this.state.turn === 1)
       await opening.guard(this, this.opts, this.gs, this.layout.partner, this.say.bind(this));
@@ -744,25 +743,14 @@ export class BattleScene extends Phaser.Scene {
     if (this.phase === 'command' && !this.busy) {
       if (this.hud.get().menu === 'none') this.showCommands();
       else {
-        this.refreshMenu();
+        refreshBattleMenu(
+          this.hud,
+          () => this.skillOptions(),
+          () => this.itemOptions(),
+          () => this.swapOptions(),
+        );
         this.refreshPrompt();
       }
-    }
-  }
-
-  /** ひらいて いる 窓の 中身を 今の 状態に（オトモが 入れかわった・さそえるように なった など） */
-  private refreshMenu(): void {
-    const cur = this.hud.get();
-    const clampCursor = (n: number) => Math.max(0, Math.min(cur.cursor, n - 1));
-    if (cur.menu === 'skills') {
-      const skills = this.skillOptions();
-      this.hud.set({ skills, cursor: clampCursor(skills.length) });
-    } else if (cur.menu === 'items') {
-      const items = this.itemOptions();
-      this.hud.set({ items, cursor: clampCursor(items.length) });
-    } else if (cur.menu === 'swap') {
-      const swaps = this.swapOptions();
-      this.hud.set({ swaps, cursor: clampCursor(swaps.length) });
     }
   }
 
@@ -788,7 +776,19 @@ export class BattleScene extends Phaser.Scene {
     );
   }
 
-  /** コマンドの 窓を 出す（主人公の 行動の あと・もどる） */
+  private preloadCommandQuestions(): void {
+    const queries = battleSkills(this.state, this.deps).map(({ skill }) => this.queryFor(skill));
+    preloadBattleQuestionImages({
+      queries,
+      questionRule: this.state.ruleset.questions,
+      game: this.syncGame(),
+      content: this.content,
+      bank: this.bank,
+      mastery: this.mastery,
+      rng: this.qRng,
+    });
+  }
+
   private showCommands(): void {
     if (this.state.outcome !== 'ongoing' || this.phase !== 'command') return;
     // 主人公が たおれて いる ターンは えらべないので、オトモ → てき だけ すすめる
@@ -796,6 +796,7 @@ export class BattleScene extends Phaser.Scene {
       void this.waitTurn();
       return;
     }
+    this.time.delayedCall(0, () => this.preloadCommandQuestions());
     this.hud.set({ menu: 'commands', cursor: this.cmdCursor, commands: this.commandOptions() });
     this.refreshPrompt();
   }
@@ -929,7 +930,7 @@ export class BattleScene extends Phaser.Scene {
           this.enemyDef.area,
           this.gs.settings.timeLimitScale,
           t('battle.musubiQuestionHint'),
-          (query) => filterCandidates(this.bank, query).length > 0,
+          (query) => filterCandidates(this.bank, query),
           (query, title, subject, hint) => this.runQuestion(query, title, subject, hint),
         );
         if (!prepared || this.state.outcome !== 'ongoing') return;
@@ -965,9 +966,11 @@ export class BattleScene extends Phaser.Scene {
           await this.wait(900);
           return;
         }
+        cmd = { kind: 'skill', skillId: sk.id, result, actorId };
+        await this.checkpoint({ kind: 'resolved-command', command: cmd });
         const band = scoreBand(result.score);
         playSfx(band === 'perfect' ? 'combo' : band === 'miss' ? 'miss' : 'select');
-        const m = this.content.settings.scoreMultipliers[band].toFixed(1);
+        const m = skillAnswerMultiplierText(sk.effect, result, this.content.settings);
         await this.showBanner(
           band,
           t(BAND_TEXT[band]),
@@ -975,13 +978,11 @@ export class BattleScene extends Phaser.Scene {
           undefined,
           900,
         );
-        cmd = { kind: 'skill', skillId: sk.id, result, actorId };
-        break;
+        return this.executeCommand(cmd, false);
       }
     }
     await this.executeCommand(cmd);
   }
-
   /** act/Tween中はresolved-commandを維持し、演出完了後だけ次の安全境界へ進める。 */
   private async executeCommand(cmd: Command, persistResolved = true): Promise<void> {
     this.state = await runCheckpointedBattleCommand({
@@ -1023,7 +1024,7 @@ export class BattleScene extends Phaser.Scene {
   // ───────────────────────── 問題 ─────────────────────────
 
   /**
-   * 問題を出して 成績を返す。ロジックに 使うのは score だけ（docs/01 §3.3）。かかった 時間は シーンが はかる。
+   * 問題を出して 成績を返す。回答時点のスコアと時間を返す。
    * 出せる問題が無ければ score 0（行動は必ず成立する）。問題の あいだも 時間は すすむ
    */
   private async runQuestion(
@@ -1115,7 +1116,7 @@ export class BattleScene extends Phaser.Scene {
       allyElement: (id) => this.allyElement(id),
       monsterDefinition: (id) => this.monsterDefOf(id),
       tier: (definition) => this.tierOf(definition),
-      motif: (definition) => this.motifFx(definition),
+      motif: (definition) => monsterMotifFx(this.textures, this.content, definition),
       lastEnemyStyle: () => this.lastEnemyStyle,
       setLastElement: (element) => (this.lastElement = element),
       lastElement: () => this.lastElement,
@@ -1128,7 +1129,7 @@ export class BattleScene extends Phaser.Scene {
         setPartner: (sprite) => (this.palSprite = sprite),
         of: (id) => this.spriteOf(id),
         anchor: (id) => this.anchorOf(id),
-        makePartner: (x) => this.makePartnerSprite(x),
+        makePartner: (x, id) => this.makePartnerSprite(x, id),
         destroy: (sprite) => this.destroySprite(sprite),
         walk: (sprite, x, ms) => this.walk(sprite, x, ms),
         stopBob: (sprite, baseY) => this.stopBob(sprite, baseY),
@@ -1142,15 +1143,8 @@ export class BattleScene extends Phaser.Scene {
           stopMonsterAnimation(sprite);
           this.tweens.killTweensOf(sprite);
         },
-        monsterTexture: (definition, boss, suffix) =>
-          ensureMonsterTexture(
-            this.textures,
-            definition,
-            this.state.enemy.element,
-            this.enemySize,
-            boss,
-            suffix,
-          ),
+        monsterTexture: (definition, element, suffix) =>
+          ensureMonsterTexture(this.textures, definition, element, this.enemySize, true, suffix),
       },
       motion: {
         effects: () => this.fx,
@@ -1162,7 +1156,7 @@ export class BattleScene extends Phaser.Scene {
       },
       hud: {
         popup: (x, y, text, kind) => this.popup(x, y, text, kind),
-        currentEnemyHp: () => this.hud.get().enemy?.hp ?? 0,
+        currentEnemy: () => this.hud.get().enemy,
         patchEnemy: (patch) => this.patchEnemy(patch),
         patchAllyHp: (id, delta) => this.patchAllyHp(id, delta),
         patchGauge: (subject, value, gain) => this.patchGauge(subject, value, gain),
@@ -1175,7 +1169,8 @@ export class BattleScene extends Phaser.Scene {
             undefined,
             800,
           ),
-        sync: () => this.syncViews(),
+        swapPartner: (id, hp) =>
+          this.hud.set((s) => ({ allies: swapPartnerView(s.allies, this.state, this.deps, id, hp) })),
       },
       effects: {
         burst: (x, y, tint, texture, count, gravityY) => this.burst(x, y, tint, texture, count, gravityY),
@@ -1330,23 +1325,6 @@ export class BattleScene extends Phaser.Scene {
     const stage = evolutionStage(def.id, this.content.monsters);
     if (stage >= 2 && !def.evolution) return 3;
     return Math.min(3, stage);
-  }
-
-  /** モンスターの モチーフの 絵：名産の どうぐの アイコン（16）と 名所の 絵（32）。どちらかが あれば つかう */
-  private motifFx(def: Monster): MotifFx | null {
-    const motif = this.content.areas.get(def.area)?.motifs.find((m) => m.id === def.motifId);
-    if (!motif) return null;
-    const tag = `${def.area}-${def.motifId}`;
-    const item = this.content.items.get(tag);
-    const iconKey = `bt.motif.icon.${tag}`;
-    const bigKey = `bt.motif.big.${tag}`;
-    if (item) addImage(this.textures, iconKey, toCanvas(itemIconGrid(item)));
-    const scene = motifArtGrid(def.area, motif);
-    if (scene) addImage(this.textures, bigKey, toCanvas(scene));
-    const icon = item ? iconKey : scene ? bigKey : null;
-    const big = scene ? bigKey : icon;
-    if (!icon || !big) return null;
-    return { icon, big, iconScale: item ? 1 : 0.5, bigScale: scene ? 1 : 2 };
   }
 
   /**
@@ -1622,11 +1600,12 @@ export class BattleScene extends Phaser.Scene {
     if (savedRecruitDecision !== undefined) summary.recruitAccepted = savedRecruitDecision;
     const outcome = summary.outcome;
     finishBattleBgm(outcome);
-
     if (outcome === 'victory') {
       await this.victoryPose();
       // 特産品を落としたら、名前の帯 → 「とくさんひん『〇〇』を てに いれた！」→ 特産品の説明（宝箱の特産品と同じ説明）
-      for (const reward of specialtyRewardViews(this.syncGame(), summary.drops, this.content)) {
+      const game = this.syncGame();
+      const drops = awardedBattleDrops(game.inventory, summary);
+      for (const reward of specialtyRewardViews(game, drops, this.content)) {
         playSfx('discover');
         await this.showBanner('skill', reward.name, t('field.specialtyFound'), undefined, 1300);
         await this.say(t('battle.specialtyGet', { item: reward.name }), 'wait');
@@ -1641,19 +1620,19 @@ export class BattleScene extends Phaser.Scene {
         this.syncGame(),
         this.content,
         itemIconUrl,
-        monsterMenuArtUrl(this.enemyDef),
         forceRecruitOffer,
       );
       this.hud.set({
         menu: 'none',
         message: null,
         cursor: 0,
-        result: { ...result, recruitName: undefined, recruitArt: undefined },
+        result: { ...result, recruitName: undefined },
       });
       await this.waitFor((x) => x.t === 'resultClose');
       if (result.recruitName && savedRecruitDecision === undefined) {
         playSfx('discover');
-        this.hud.set({ cursor: 0, result: { ...result, recruitPhase: true } });
+        const recruitArt = monsterMenuArtUrl(this.enemyDef);
+        this.hud.set({ cursor: 0, result: { ...result, recruitArt, recruitPhase: true } });
         const a = await this.waitFor((x) => x.t === 'recruitAnswer');
         summary.recruitAccepted = a.t === 'recruitAnswer' && a.yes;
         await this.checkpoint({
@@ -1669,7 +1648,7 @@ export class BattleScene extends Phaser.Scene {
       }
     } else if (outcome === 'defeat') {
       const goldLost = persist
-        ? applyBattleResult(this.syncGame(), summary, this.content.settings).goldLost
+        ? battleDefeatGoldLoss(this.syncGame().player.gold, this.content.settings.defeatGoldLossRate)
         : 0;
       this.hud.set({
         menu: 'none',
@@ -1701,6 +1680,28 @@ export class BattleScene extends Phaser.Scene {
     if (!decision.result) throw new Error('戦闘結果を確定できませんでした');
     this.gs = decision.state;
     this.resumeSnapshot = decision.state.battle.active;
+    const talismanId = capturedTalismanId(s);
+    const talisman = talismanId ? this.content.items.get(talismanId) : undefined;
+    if (decision.settlement && talisman) {
+      this.hud.set({
+        menu: 'none',
+        message: null,
+        cursor: 0,
+        result: {
+          ...defeatResultView(0),
+          kind: 'recruited',
+          capturedTalisman: {
+            id: talisman.id,
+            name: talisman.name,
+            icon: itemIconUrl(talisman),
+            monsterName: s.enemy.name,
+            monsterArt: monsterMenuArtUrl(this.enemyDef),
+          },
+        },
+      });
+      await this.waitFor((intent) => intent.t === 'resultClose');
+      this.hud.set({ result: null });
+    }
     if (decision.settlement && dexPage && decision.state.dex.monsters.includes(summary.enemyRefId)) {
       playSfx('discover');
       await this.hudFlow.showDex(s.enemy.name, t('battle.dexRegistered'), dexPage);
@@ -1723,7 +1724,7 @@ export class BattleScene extends Phaser.Scene {
     for (const levelUp of settled.monsterLevelUps) {
       const owned = settled.state.party.owned.find((monster) => monster.uid === levelUp.uid);
       const name = owned
-        ? (this.content.monsters.get(owned.monsterId)?.name ?? owned.monsterId)
+        ? owned.nickname || this.content.monsters.get(owned.monsterId)?.name || owned.monsterId
         : levelUp.uid;
       await say(t('battle.monsterLevelUp', { name, lv: levelUp.after }));
     }

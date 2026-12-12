@@ -1,7 +1,6 @@
 import type { AssetResolver } from '../../contracts';
 
 const IMAGE_KEYS = new Set(['image', 'promptImage', 'guideImage']);
-const IMAGE_WAIT_MS = 10_000;
 
 export function questionImagePaths(payload: unknown): string[] {
   const paths = new Set<string>();
@@ -16,11 +15,29 @@ export function questionImagePaths(payload: unknown): string[] {
   return [...paths];
 }
 
-async function decodeImage(url: string): Promise<void> {
+const preloadedImages = new Map<string, Promise<HTMLImageElement>>();
+const maxPreloadedImages = 24;
+
+async function decodeImage(url: string): Promise<HTMLImageElement> {
   const image = new Image();
   image.fetchPriority = 'high';
   image.src = url;
   await image.decode();
+  return image;
+}
+
+/** Reuse the same decoded image when the predicted question is opened. */
+export function preloadQuestionImage(url: string): void {
+  if (preloadedImages.has(url)) return;
+  const pending = decodeImage(url);
+  preloadedImages.set(url, pending);
+  if (preloadedImages.size > maxPreloadedImages) {
+    const oldest = preloadedImages.keys().next().value;
+    if (oldest !== undefined) preloadedImages.delete(oldest);
+  }
+  void pending.catch(() => {
+    if (preloadedImages.get(url) === pending) preloadedImages.delete(url);
+  });
 }
 
 /** Wait for diagrams before the clock starts. Retry an unsuccessful transfer with a fresh URL. */
@@ -29,40 +46,40 @@ export async function prepareQuestionImages(
   assets: AssetResolver,
   signal?: AbortSignal,
 ): Promise<AssetResolver> {
-  const retries = new Map<string, string>();
-  let timeout = 0;
-  let stop: () => void = () => {};
-  const deadline = new Promise<void>((resolve) => {
-    stop = resolve;
-    timeout = window.setTimeout(resolve, IMAGE_WAIT_MS);
-    signal?.addEventListener('abort', stop, { once: true });
-  });
-  try {
-    if (signal?.aborted) return assets;
-    await Promise.race([
-      deadline,
-      Promise.all(
-        paths.map(async (path) => {
-          const original = assets.image(path);
-          try {
-            await decodeImage(original);
-          } catch {
-            if (signal?.aborted) return;
-            const retry = new URL(original, document.baseURI);
-            retry.searchParams.set('nq-image-retry', String(Date.now()));
-            try {
-              await decodeImage(retry.href);
-              retries.set(path, retry.href);
-            } catch {
-              // The renderer can still show the image's alternate text or its own fallback.
-            }
-          }
-        }),
-      ),
-    ]);
-    return { ...assets, image: (path) => retries.get(path) ?? assets.image(path) };
-  } finally {
-    window.clearTimeout(timeout);
-    signal?.removeEventListener('abort', stop);
+  const decoded = new Map<string, HTMLImageElement>();
+  const prepare = async (path: string) => {
+    const original = assets.image(path);
+    try {
+      decoded.set(path, await (preloadedImages.get(original) ?? decodeImage(original)));
+    } catch {
+      if (signal?.aborted) return;
+      const retry = new URL(original, document.baseURI);
+      retry.searchParams.set('nq-image-retry', String(Date.now()));
+      try {
+        decoded.set(path, await decodeImage(retry.href));
+      } catch {
+        // A failed transfer can still use the renderer's alternate text or fallback.
+      }
+    }
+  };
+
+  if (signal?.aborted) return assets;
+  const ready = Promise.all(paths.map(prepare));
+  if (signal) {
+    let stop: () => void = () => {};
+    const aborted = new Promise<void>((resolve) => {
+      stop = resolve;
+      signal.addEventListener('abort', stop, { once: true });
+    });
+    try {
+      if (!signal.aborted) await Promise.race([ready, aborted]);
+    } finally {
+      signal.removeEventListener('abort', stop);
+    }
+  } else {
+    await ready;
   }
+
+  // Hold the decoded images until the renderer has used them. Keep the actual URLs for renderer CSS.
+  return { ...assets, image: (path) => decoded.get(path)?.src ?? assets.image(path) };
 }

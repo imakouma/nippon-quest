@@ -4,7 +4,8 @@
   "name": "アオゾラヒメ",
   "area": "ibaraki",
   "motifId": "nemophila",
-  "element": "kaze",
+  "element": "denki",
+  "subjectAffinity": "rika",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 30,

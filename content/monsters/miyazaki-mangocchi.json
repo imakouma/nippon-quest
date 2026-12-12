@@ -4,8 +4,9 @@
   "name": "マンゴッチ",
   "area": "miyazaki",
   "motifId": "miyazaki-mango",
-  "element": "hikari",
-  "weakness": "yami",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 31.2,
     "mp": 9,

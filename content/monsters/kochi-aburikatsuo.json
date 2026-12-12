@@ -4,8 +4,9 @@
   "name": "アブリカツオ",
   "area": "kochi",
   "motifId": "katsuo-tataki",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 30,
     "mp": 7.2,

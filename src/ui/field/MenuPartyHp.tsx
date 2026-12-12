@@ -12,6 +12,9 @@ export function MenuPartyHp({ members }: { members: readonly MenuPartyMember[] }
       class="nq-menu-party-hp nq-win"
       aria-label={t('field.menuPartyHp')}
       tabIndex={members.length > MINIMUM_SLOTS ? 0 : undefined}
+      onKeyDown={(event) => {
+        if (event.key === 'ArrowUp' || event.key === 'ArrowDown') event.stopPropagation();
+      }}
     >
       {members.map(({ id, name, art, hp, maxHp }) => (
         <li key={id} class="nq-menu-party-member">

@@ -4,8 +4,9 @@
   "name": "カヤブキモンバン",
   "area": "kyoto",
   "motifId": "miyama-kayabuki",
-  "element": "mori",
-  "weakness": "hino",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 93.6,
     "mp": 14.4,

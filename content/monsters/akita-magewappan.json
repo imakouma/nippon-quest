@@ -5,6 +5,7 @@
   "area": "akita",
   "motifId": "magewappa",
   "element": "mori",
+  "subjectAffinity": "seikatsu",
   "weakness": "hino",
   "baseStats": {
     "hp": 22.8,

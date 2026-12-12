@@ -4,8 +4,9 @@
   "name": "テッパンダブル",
   "area": "hiroshima",
   "motifId": "okonomiyaki",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 39,
     "mp": 10.2,

@@ -4,8 +4,9 @@
   "name": "ユモンドウジ",
   "area": "saga",
   "motifId": "takeo-onsen",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 42,
     "mp": 9.6,

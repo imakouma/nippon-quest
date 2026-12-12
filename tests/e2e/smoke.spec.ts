@@ -77,6 +77,32 @@ test('問題レビュー内の編集フォームに主要入力と選択肢操�
   await expect(page.getByRole('button', { name: '選択肢 1を削除' })).toBeVisible();
 });
 
+test('タイトル画面でタブを切り替えても待機時間をプレイ時間に含めない', async ({ page }) => {
+  const start = new Date('2026-10-08T00:00:00Z').getTime();
+  await page.clock.setFixedTime(start);
+  await page.goto('/');
+  const newGame = page.getByRole('menuitem', { name: /はじめから/ });
+  await expect(newGame).toBeVisible({ timeout: 30_000 });
+  const visibility = (state: 'hidden' | 'visible') =>
+    page.evaluate((value) => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, state);
+
+  await visibility('hidden');
+  await visibility('visible');
+  await page.clock.setFixedTime(start + 20_000);
+  await newGame.click();
+  await page.getByRole('button', { name: /スロット 1/ }).click();
+  await completeNewGameSetup(page, 'テスト');
+  await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible({ timeout: 30_000 });
+  await page.clock.setFixedTime(start + 23_000);
+  await visibility('hidden');
+  expect(await page.evaluate(() => window.__nq.registry.get('game').learning.playSecondsByDate)).toEqual({
+    '2026-10-08': 3,
+  });
+});
+
 test('問題データはタイトルでは取得せず、開始時に選択学年だけ取得する', async ({ page }) => {
   test.setTimeout(60_000);
   const requests: string[] = [];
@@ -137,6 +163,22 @@ test('保護者メニューで概念別学習状態と診断欄を確認でき�
   await expect(page.getByRole('heading', { name: /^つまずきの(?:候補|こうほ)$/ })).toBeVisible();
   await expect(page.getByText(/^しんだんできる (?:不正解|ふせいかい)は まだ ありません$/)).toBeVisible();
 
+  const gradeSelect = page.getByRole('combobox', { name: /出題|しゅつだい/ });
+  await expect(gradeSelect).toHaveValue('1');
+  const gradeBundle = page.waitForResponse('**/content/questions-g6-bundle.json');
+  await gradeSelect.selectOption('6');
+  expect((await gradeBundle).ok()).toBe(true);
+  await expect
+    .poll(() =>
+      page.evaluate(() => ({
+        grade: window.__nq.registry.get('game').learning.grade,
+        bankGrade: window.__nq.registry.get('bankGrade'),
+        hasQuestions: window.__nq.registry.get('bank').size > 0,
+      })),
+    )
+    .toMatchObject({ grade: 6, bankGrade: 6, hasQuestions: true });
+  await expect(gradeSelect).toHaveValue('6');
+
   const exportButton = page.getByRole('button', { name: /^JSONを(?:表示|ひょうじ)$/ });
   const importButton = page.getByRole('button', { name: /^JSONを(?:読|よ)みこむ$/ });
   const importError = page.getByText(/^JSONを(?:読|よ)みこめませんでした$/);
@@ -145,18 +187,21 @@ test('保護者メニューで概念別学習状態と診断欄を確認でき�
   const state = JSON.parse(await jsonBox.inputValue()) as {
     progress: { currentMap: string; lastInn: { map: string; x: number; y: number } | null };
     learning: {
+      grade: number;
       attempts: Record<string, unknown>[];
       conceptStates: Record<string, Record<string, unknown>>;
     };
   };
   const currentMap = state.progress.currentMap;
   state.progress.currentMap = 'missing-map';
+  state.learning.grade = 1;
   await jsonBox.fill(JSON.stringify(state));
   await importButton.click();
   await expect(page.locator('.nq-parent-content')).toHaveCount(0, { timeout: 10_000 });
   await expect
     .poll(() => page.evaluate(() => window.__nq.registry.get('game').progress.currentMap))
     .toBe('aomori-field');
+  expect(await page.evaluate(() => window.__nq.registry.get('bankGrade'))).toBe(1);
 
   state.progress.currentMap = currentMap;
   const menuButton = page.getByRole('button', { name: 'メニュー' });
@@ -209,6 +254,15 @@ test('保護者メニューで概念別学習状態と診断欄を確認でき�
     timedOut: false,
     reason: 'battle',
     appVersion: 'e2e',
+  });
+  state.learning.attempts.push({
+    ...state.learning.attempts.at(-1)!,
+    id: 'e2e-unlinked-attempt',
+    questionId: 'sansu.g3.balance.notebooks-cost',
+    presentedAt: now + 1000,
+    answeredAt: now + 2000,
+    firstAnswer: 'c',
+    finalAnswer: 'c',
   });
   await reopenedJsonBox.fill(JSON.stringify(state));
   await page.getByRole('button', { name: /^JSONを(?:読|よ)みこむ$/ }).click();

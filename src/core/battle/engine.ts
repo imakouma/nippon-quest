@@ -1,5 +1,6 @@
-import { consumeSkillMp, restoreSkillMp } from './skillMp';
+import { consumeSkillMp, remainingSkillMp, restoreSkillMp } from './skillMp';
 import { aimedBossAttack } from './bossTargeting';
+import { addProgressValue } from '../../shared/safeInteger';
 /**
  * バトルエンジン本体（ターン制。GDD §4）。純粋関数だけ。Phaser も DOM も知らない。
  *  - act(state, command) … 1 ターンを 解決する。主人公 → オトモ（前に 立つ 仲間）→ てき の じゅんで 1 回ずつ 動く。
@@ -11,6 +12,7 @@ import { aimedBossAttack } from './bossTargeting';
 import type { Skill } from '../content/schemas';
 import { createRng, type Rng } from '../rng';
 import {
+  actorById,
   battleCommandRef,
   battleSkills,
   evaluateBattleCommand,
@@ -28,7 +30,14 @@ import {
   resolveHit,
   applyAdditionalEffect,
 } from './actionResolver';
-import { comboBonus, fleeChance, recruitChance, scoreBand, scoreMultiplier } from './damage';
+import {
+  answeredAttackMultiplier,
+  comboBonus,
+  fleeChance,
+  recruitChance,
+  scoreBand,
+  scoreMultiplier,
+} from './damage';
 import { skillHits } from './skillEffects';
 import type { BattleDeps } from './dependencies';
 import { commandPriority, initiativeOrder } from './initiative';
@@ -156,9 +165,12 @@ function chargeGauge(
   if (after === before) return;
   p.subjectGauges[sk.subject] = after;
   const unlocked = battleSkills(s, def)
-    .map((b) => b.skill)
-    .filter((x) => x.subject === sk.subject && x.costGauge > before && x.costGauge <= after)
-    .map((x) => x.id);
+    .filter(({ skill, actorId }) => {
+      if (skill.subject !== sk.subject || skill.costGauge <= before || skill.costGauge > after) return false;
+      const actor = actorById(s, actorId);
+      return !!actor && actor.hp > 0 && remainingSkillMp(actor.skillMp, skill.id) > 0;
+    })
+    .map(({ skill }) => skill.id);
   ev.push({
     t: 'gaugeCharge',
     ...action,
@@ -207,7 +219,7 @@ function useSkill(
   const mult = scoreMultiplier(score, st);
   // コンボ（Streak）：GREAT 以上なら +1、GOOD・MISS なら 0 に もどる
   if (band === 'perfect' || band === 'good') {
-    p.comboCount += 1;
+    p.comboCount = addProgressValue(p.comboCount, 1);
     p.maxCombo = Math.max(p.maxCombo, p.comboCount);
     if (p.comboCount >= 2)
       ev.push({ t: 'combo', ...action, count: p.comboCount, bonus: comboBonus(p.comboCount, st) });
@@ -241,6 +253,7 @@ function useSkill(
         side: 'enemy',
         skill: sk,
         score,
+        attackMultiplier: answeredAttackMultiplier({ ...command.result, score }, st),
       });
       break;
     case 'heal':
@@ -356,7 +369,7 @@ function heroCommand(
       const from = s.ally.monsters[s.ally.activeMonsterIndex];
       s.ally.activeMonsterIndex = target.monsterIndex!;
       s.companion = makeCompanion(to, def);
-      ev.push({ t: 'swap', ...action, from: from?.id ?? '', to: to.id });
+      ev.push({ t: 'swap', ...action, from: from?.id ?? '', to: to.id, toHp: to.hp });
       return;
     }
     case 'recruit': {

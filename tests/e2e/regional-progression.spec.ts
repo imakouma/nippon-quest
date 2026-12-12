@@ -116,7 +116,9 @@ interface BrowserField {
   rng: { chance: (probability: number) => boolean };
   gateOpen(gate: BrowserGate): boolean;
   isLocked(tile: number): boolean;
-  checkRandomEncounter(): void;
+  checkRandomEncounter(suppressed?: boolean): void;
+  heroLevel(): number;
+  map: { getTileAt(...args: unknown[]): { index: number } | null };
   toggleDev(): void;
   events: {
     once(event: 'create', listener: () => void): void;
@@ -939,6 +941,32 @@ test('地域ボス撃破を保存し、開いた関所から次地域の出現�
   await expect
     .poll(() => fieldSnapshot(page, layout.gate.openedBy).then((snapshot) => snapshot.currentRegion))
     .toBe(layout.nextRegion);
+  const encounterReads = await page.evaluate(() => {
+    const game = (window as unknown as { __nq: BrowserGame }).__nq;
+    const field = game.scene.getScene('Overworld') as BrowserField;
+    const getTileAt = field.map.getTileAt;
+    const heroLevel = field.heroLevel;
+    const state = field.encounterPolicyState;
+    let tileReads = 0;
+    let levelReads = 0;
+    field.heroLevel = () => {
+      levelReads++;
+      return heroLevel.call(field);
+    };
+    field.map.getTileAt = function (...args) {
+      if (args[3] === 'background') tileReads++;
+      return getTileAt.apply(this, args);
+    };
+    try {
+      field.checkRandomEncounter(true);
+      return { tileReads, levelReads };
+    } finally {
+      field.heroLevel = heroLevel;
+      field.map.getTileAt = getTileAt;
+      field.encounterPolicyState = state;
+    }
+  });
+  expect(encounterReads).toEqual({ tileReads: 1, levelReads: 0 });
   await page.evaluate((steps) => {
     const game = (window as unknown as { __nq: BrowserGame }).__nq;
     const field = game.scene.getScene('Overworld') as BrowserField;

@@ -56,6 +56,18 @@ test('バックグラウンドでセーブとBGMの一時停止を行い、復�
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.evaluate(() => window.__nq.events.emit('title:start', { name: 'ハル', grade: 1 }, 2));
   await expectTrack(page, 'field');
+  await page.evaluate(() => {
+    const registry = window.__nq.registry;
+    const state = registry.get('game');
+    registry.set('game', { ...state, settings: { ...state.settings, bgmVolume: 0.25 } });
+  });
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => window.__musicAudio.find((audio) => audio.src.endsWith('/field-theme.mp3'))!.volume,
+      ),
+    )
+    .toBeCloseTo(0.25);
   const cutscene = page.getByRole('dialog', { name: 'ものがたりの シーン' });
   await expect(cutscene.locator('[aria-live="polite"]')).toBeVisible();
   const sceneIndex = await cutscene.getAttribute('data-scene-index');
@@ -243,11 +255,16 @@ test('タイトル・各マップ・通常戦・ボス戦・勝敗で音源を�
   });
   await expectTrack(page, 'victory');
   await expect(page.locator('.nq-result')).toBeVisible({ timeout: 15_000 });
-  await page.evaluate(() => {
-    const audio = window.__musicAudio.find((a) => a.src.endsWith('/victory-theme.mp3'))!;
-    audio.currentTime = audio.duration - 0.15;
-  });
-  await expect.poll(() => page.evaluate(() => window.__musicAudio.every((a) => a.paused))).toBe(true);
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const audio = window.__musicAudio.find((a) => a.src.endsWith('/victory-theme.mp3'));
+          return Boolean(audio?.ended && window.__musicAudio.every((a) => a.paused));
+        }),
+      { timeout: 15_000 },
+    )
+    .toBe(true);
   await page.locator('.nq-result button').first().click();
   await expectTrack(page, 'field');
 

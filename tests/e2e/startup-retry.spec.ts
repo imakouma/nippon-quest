@@ -10,6 +10,30 @@ test('タイトル画面で問題バンクを先読みしない', async ({ page 
   expect(requests.filter((path) => /questions-(?:g\d-)?bundle\.json$/.test(path))).toEqual([]);
 });
 
+test('開始確定後の暗転中に選んだ学年の問題を一度だけ取得する', async ({ page }) => {
+  await page.goto('/?resetSaves=1');
+  await page.getByRole('menuitem', { name: /はじめから/ }).click();
+  await page.getByRole('button', { name: /スロット 1/ }).click();
+  await page.evaluate(() => {
+    const game = (window as unknown as { __nq: Phaser.Game }).__nq;
+    game.events.once('title:start', () => performance.mark('test:title-start'));
+  });
+
+  await page.getByRole('button', { name: 'はじめる' }).click();
+  await expect(page.getByRole('dialog', { name: 'ものがたりの シーン' })).toBeVisible({
+    timeout: 30_000,
+  });
+  const timing = await page.evaluate(() => ({
+    starts: performance
+      .getEntriesByType('resource')
+      .filter((entry) => entry.name.endsWith('/questions-g1-bundle.json'))
+      .map((entry) => entry.startTime),
+    transitionEnd: performance.getEntriesByName('test:title-start')[0]?.startTime ?? 0,
+  }));
+  expect(timing.starts).toHaveLength(1);
+  expect(timing.starts[0]).toBeLessThan(timing.transitionEnd);
+});
+
 for (const failPrefetch of [false, true]) {
   test(`新規開始は青森マップの先読みを${failPrefetch ? '失敗時に再取得する' : '再利用する'}`, async ({
     page,
@@ -70,6 +94,89 @@ test('ゲームコンテンツの読込に失敗しても、開始操作から�
 
   await expect(page.getByRole('dialog', { name: 'ものがたりの シーン' })).toBeVisible({ timeout: 30_000 });
   await expect(retry).toHaveCount(0);
+});
+
+test('初回セーブに失敗しても再試行で保存とゲーム開始を完了する', async ({ page }) => {
+  await page.addInitScript(() => {
+    const put = IDBObjectStore.prototype.put;
+    let failed = false;
+    IDBObjectStore.prototype.put = function (value, key) {
+      const request = put.call(this, value, key);
+      if (!failed && this.name === 'saves' && key === 'save:2') {
+        failed = true;
+        this.transaction.abort();
+      }
+      return request;
+    };
+  });
+  await page.goto('/');
+  await page.getByRole('menuitem', { name: /はじめから/ }).click();
+  await page.getByRole('button', { name: /スロット 2/ }).click();
+  await page.getByRole('button', { name: 'はじめる' }).click();
+
+  const retry = page.getByRole('button', { name: 'もういちど' });
+  await expect(retry).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('.nq-error')).toContainText('セーブに しっぱいしました');
+  await expect(page.getByRole('dialog', { name: 'ものがたりの シーン' })).toHaveCount(0);
+  await retry.click();
+  await expect(page.getByRole('dialog', { name: 'ものがたりの シーン' })).toBeVisible({ timeout: 30_000 });
+  await expect(retry).toHaveCount(0);
+
+  await page.reload();
+  await page.getByRole('menuitem', { name: /つづきから/ }).click();
+  await expect(page.getByRole('button', { name: /スロット 2.*Lv/ })).toBeEnabled();
+});
+
+test('古いオートセーブ失敗の再試行で新しい保存を上書きしない', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('menuitem', { name: /はじめから/ }).click();
+  await page.getByRole('button', { name: /スロット 2/ }).click();
+  await completeNewGameSetup(page, 'リトライ');
+  await expect(page.getByRole('button', { name: /の ちずを ひらく/ })).toBeVisible({ timeout: 30_000 });
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    let failed = false;
+    IDBObjectStore.prototype.put = function (value, key) {
+      const request = put.call(this, value, key);
+      if (this.name === 'saves' && key === 'save:2' && value.player.gold === 111 && !failed) {
+        failed = true;
+        this.transaction.abort();
+      }
+      return request;
+    };
+  });
+  const setGold = (gold: number) =>
+    page.evaluate((value) => {
+      const registry = window.__nq.registry;
+      const game = registry.get('game');
+      registry.set('game', { ...game, player: { ...game.player, gold: value } });
+    }, gold);
+  const savedGold = () =>
+    page.evaluate(async () => {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('nihonquest');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      try {
+        return await new Promise<number>((resolve, reject) => {
+          const request = db.transaction('saves').objectStore('saves').get('save:2');
+          request.onsuccess = () => resolve(request.result.player.gold);
+          request.onerror = () => reject(request.error);
+        });
+      } finally {
+        db.close();
+      }
+    });
+
+  await setGold(111);
+  const retry = page.getByRole('button', { name: 'もういちど' });
+  await expect(retry).toBeVisible();
+  await setGold(222);
+  await expect.poll(savedGold).toBe(222);
+  await retry.click();
+  await expect(retry).toHaveCount(0);
+  await expect.poll(savedGold).toBe(222);
 });
 
 test('再ビルドで古いゲームSceneが消えても、続きからを保って自動復帰できる', async ({ page }) => {

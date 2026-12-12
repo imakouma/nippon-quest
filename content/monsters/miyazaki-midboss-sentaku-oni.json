@@ -4,8 +4,9 @@
   "name": "センタクオニ",
   "area": "miyazaki",
   "motifId": "aoshima",
-  "element": "tsuchi",
-  "weakness": "kaze",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 104.4,
     "mp": 17.4,

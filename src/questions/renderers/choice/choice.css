@@ -1,6 +1,7 @@
 /* 図のある選択問題は、問題文 → 図 → 選択肢の順で見比べられるようにする。 */
 .nq-q-choice .nq-q-prompt:has(.nq-q-prompt-img) {
   display: grid;
+  flex-shrink: 0;
   grid-template-columns: minmax(0, 1fr) auto;
 }
 .nq-q-choice .nq-q-prompt:has(.nq-q-prompt-img) p {

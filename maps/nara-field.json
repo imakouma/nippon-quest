@@ -433,8 +433,16 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "between", "type": "string", "value": "nara-ikoma,ikaruga-asuka" },
-            { "name": "openedBy", "type": "string", "value": "nara-ikoma" }
+            {
+              "name": "between",
+              "type": "string",
+              "value": "nara-ikoma,ikaruga-asuka"
+            },
+            {
+              "name": "openedBy",
+              "type": "string",
+              "value": "nara-ikoma"
+            }
           ]
         },
         {
@@ -446,13 +454,45 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "between", "type": "string", "value": "ikaruga-asuka,yoshino-odai" },
-            { "name": "openedBy", "type": "string", "value": "ikaruga-asuka" }
+            {
+              "name": "between",
+              "type": "string",
+              "value": "ikaruga-asuka,yoshino-odai"
+            },
+            {
+              "name": "openedBy",
+              "type": "string",
+              "value": "ikaruga-asuka"
+            }
           ]
         },
-        { "id": 3, "name": "spawn", "type": "spawn", "x": 400, "y": 208, "width": 16, "height": 16 },
-        { "id": 4, "name": "from_town", "type": "spawn", "x": 400, "y": 192, "width": 16, "height": 16 },
-        { "id": 5, "name": "from_dungeon", "type": "spawn", "x": 464, "y": 848, "width": 16, "height": 16 },
+        {
+          "id": 3,
+          "name": "spawn",
+          "type": "spawn",
+          "x": 400,
+          "y": 208,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "id": 4,
+          "name": "from_town",
+          "type": "spawn",
+          "x": 400,
+          "y": 192,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "id": 5,
+          "name": "from_dungeon",
+          "type": "spawn",
+          "x": 464,
+          "y": 848,
+          "width": 16,
+          "height": 16
+        },
         {
           "id": 6,
           "name": "to_town",
@@ -462,8 +502,16 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "targetMap", "type": "string", "value": "nara-town" },
-            { "name": "targetSpawn", "type": "string", "value": "from_field" }
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "nara-town"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_field"
+            }
           ]
         },
         {
@@ -475,9 +523,21 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "targetMap", "type": "string", "value": "nara-dungeon" },
-            { "name": "targetSpawn", "type": "string", "value": "from_field" },
-            { "name": "lock", "type": "string", "value": "regionBosses" }
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "nara-dungeon"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_field"
+            },
+            {
+              "name": "lock",
+              "type": "string",
+              "value": "regionBosses"
+            }
           ]
         },
         {
@@ -489,12 +549,32 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "itemId", "type": "string", "value": "nara-kakinohazushi" },
-            { "name": "itemName", "type": "string", "value": "柿[かき]の 葉[は]ずし" },
-            { "name": "count", "type": "int", "value": 1 }
+            {
+              "name": "itemId",
+              "type": "string",
+              "value": "nara-kakinohazushi"
+            },
+            {
+              "name": "itemName",
+              "type": "string",
+              "value": "柿[かき]の 葉[は]ずし"
+            },
+            {
+              "name": "count",
+              "type": "int",
+              "value": 1
+            }
           ]
         },
-        { "id": 9, "name": "midboss_nara", "type": "midboss", "x": 432, "y": 608, "width": 16, "height": 16 },
+        {
+          "id": 9,
+          "name": "midboss_nara",
+          "type": "midboss",
+          "x": 432,
+          "y": 608,
+          "width": 16,
+          "height": 16
+        },
         {
           "id": 10,
           "name": "event_nara_ishibutai",
@@ -512,7 +592,13 @@
           "y": 176,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "todaiji-daibutsu" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "todaiji-daibutsu"
+            }
+          ]
         },
         {
           "id": 12,
@@ -522,7 +608,13 @@
           "y": 224,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "nara-shika" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "nara-shika"
+            }
+          ]
         },
         {
           "id": 13,
@@ -532,7 +624,13 @@
           "y": 288,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "horyuji" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "horyuji"
+            }
+          ]
         },
         {
           "id": 14,
@@ -542,7 +640,13 @@
           "y": 672,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "yoshinoyama" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "yoshinoyama"
+            }
+          ]
         },
         {
           "id": 15,
@@ -552,7 +656,13 @@
           "y": 944,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "odaigahara" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "odaigahara"
+            }
+          ]
         },
         {
           "id": 16,
@@ -562,7 +672,13 @@
           "y": 192,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "nara-zumi" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "nara-zumi"
+            }
+          ]
         },
         {
           "id": 17,
@@ -572,7 +688,13 @@
           "y": 96,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "takayama-chasen" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "takayama-chasen"
+            }
+          ]
         },
         {
           "id": 18,
@@ -582,7 +704,13 @@
           "y": 672,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "kakinohazushi" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "kakinohazushi"
+            }
+          ]
         },
         {
           "id": 19,
@@ -592,7 +720,13 @@
           "y": 416,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "miwa-somen" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "miwa-somen"
+            }
+          ]
         },
         {
           "id": 20,
@@ -603,12 +737,32 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "targetMap", "type": "string", "value": "nara-secret" },
-            { "name": "targetSpawn", "type": "string", "value": "from_field" },
-            { "name": "lock", "type": "string", "value": "areaSign" }
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "nara-secret"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_field"
+            },
+            {
+              "name": "lock",
+              "type": "string",
+              "value": "areaSign"
+            }
           ]
         },
-        { "id": 21, "name": "from_secret", "type": "spawn", "x": 240, "y": 304, "width": 16, "height": 16 },
+        {
+          "id": 21,
+          "name": "from_secret",
+          "type": "spawn",
+          "x": 240,
+          "y": 304,
+          "width": 16,
+          "height": 16
+        },
         {
           "id": 22,
           "name": "regionboss_nara-ikoma",
@@ -617,7 +771,13 @@
           "y": 208,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "region", "type": "string", "value": "nara-ikoma" }]
+          "properties": [
+            {
+              "name": "region",
+              "type": "string",
+              "value": "nara-ikoma"
+            }
+          ]
         },
         {
           "id": 23,
@@ -627,7 +787,13 @@
           "y": 272,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "region", "type": "string", "value": "ikaruga-asuka" }]
+          "properties": [
+            {
+              "name": "region",
+              "type": "string",
+              "value": "ikaruga-asuka"
+            }
+          ]
         },
         {
           "id": 24,
@@ -637,7 +803,13 @@
           "y": 656,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "region", "type": "string", "value": "yoshino-odai" }]
+          "properties": [
+            {
+              "name": "region",
+              "type": "string",
+              "value": "yoshino-odai"
+            }
+          ]
         },
         {
           "id": 25,
@@ -648,13 +820,41 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "land-mie-nara" },
-            { "name": "targetArea", "type": "string", "value": "mie" },
-            { "name": "targetMap", "type": "string", "value": "mie-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_land-mie-nara" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "landBorder" },
-            { "name": "travelMode", "type": "string", "value": "walk" }
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "land-mie-nara"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "mie"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "mie-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_land-mie-nara"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "landBorder"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "walk"
+            }
           ]
         },
         {
@@ -675,13 +875,41 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "land-kyoto-nara" },
-            { "name": "targetArea", "type": "string", "value": "kyoto" },
-            { "name": "targetMap", "type": "string", "value": "kyoto-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_land-kyoto-nara" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "landBorder" },
-            { "name": "travelMode", "type": "string", "value": "walk" }
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "land-kyoto-nara"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "kyoto"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "kyoto-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_land-kyoto-nara"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "landBorder"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "walk"
+            }
           ]
         },
         {
@@ -702,13 +930,41 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "land-osaka-nara" },
-            { "name": "targetArea", "type": "string", "value": "osaka" },
-            { "name": "targetMap", "type": "string", "value": "osaka-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_land-osaka-nara" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "landBorder" },
-            { "name": "travelMode", "type": "string", "value": "walk" }
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "land-osaka-nara"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "osaka"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "osaka-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_land-osaka-nara"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "landBorder"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "walk"
+            }
           ]
         },
         {
@@ -729,13 +985,41 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "land-nara-wakayama" },
-            { "name": "targetArea", "type": "string", "value": "wakayama" },
-            { "name": "targetMap", "type": "string", "value": "wakayama-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_land-nara-wakayama" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "landBorder" },
-            { "name": "travelMode", "type": "string", "value": "walk" }
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "land-nara-wakayama"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "wakayama"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "wakayama-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_land-nara-wakayama"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "landBorder"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "walk"
+            }
           ]
         },
         {
@@ -748,10 +1032,1462 @@
           "height": 16
         }
       ]
+    },
+    {
+      "id": 4,
+      "name": "real-world-landmarks",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 33,
+          "name": "nara-ikaruga-01",
+          "type": "",
+          "x": 296,
+          "y": 351,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "ikaruga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 34,
+          "name": "nara-ikaruga-02",
+          "type": "",
+          "x": 328,
+          "y": 335,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "ikaruga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 35,
+          "name": "nara-ikaruga-03",
+          "type": "",
+          "x": 328,
+          "y": 367,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "ikaruga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 36,
+          "name": "nara-ikaruga-04",
+          "type": "",
+          "x": 296,
+          "y": 367,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "ikaruga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 37,
+          "name": "nara-ikaruga-05",
+          "type": "",
+          "x": 360,
+          "y": 319,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "ikaruga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 38,
+          "name": "nara-ikaruga-06",
+          "type": "",
+          "x": 332,
+          "y": 195,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "ikaruga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 39,
+          "name": "nara-ikaruga-07",
+          "type": "",
+          "x": 544,
+          "y": 191,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "ikaruga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 40,
+          "name": "nara-ikaruga-08",
+          "type": "",
+          "x": 256,
+          "y": 239,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "ikaruga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 41,
+          "name": "nara-ikaruga-09",
+          "type": "",
+          "x": 240,
+          "y": 423,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "ikaruga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 42,
+          "name": "nara-ikaruga-10",
+          "type": "",
+          "x": 216,
+          "y": 295,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "ikaruga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 43,
+          "name": "nara-ikaruga-11",
+          "type": "",
+          "x": 248,
+          "y": 207,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "ikaruga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 44,
+          "name": "nara-ikaruga-12",
+          "type": "",
+          "x": 304,
+          "y": 399,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "ikaruga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 45,
+          "name": "nara-ikaruga-13",
+          "type": "",
+          "x": 270,
+          "y": 463,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "ikaruga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 46,
+          "name": "nara-ikaruga-14",
+          "type": "",
+          "x": 248,
+          "y": 495,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "ikaruga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 47,
+          "name": "nara-ikaruga-15",
+          "type": "",
+          "x": 264,
+          "y": 559,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "ikaruga"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 48,
+          "name": "nara-nara-city-01",
+          "type": "",
+          "x": 368,
+          "y": 187,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "nara-city"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 49,
+          "name": "nara-nara-city-02",
+          "type": "",
+          "x": 432,
+          "y": 179,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "nara-city"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 50,
+          "name": "nara-nara-city-03",
+          "type": "",
+          "x": 440,
+          "y": 191,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "nara-city"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 51,
+          "name": "nara-nara-city-04",
+          "type": "",
+          "x": 472,
+          "y": 239,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "nara-city"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 52,
+          "name": "nara-nara-city-05",
+          "type": "",
+          "x": 448,
+          "y": 311,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "nara-city"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 53,
+          "name": "nara-nara-city-06",
+          "type": "",
+          "x": 456,
+          "y": 279,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "nara-city"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 54,
+          "name": "nara-nara-city-07",
+          "type": "",
+          "x": 440,
+          "y": 239,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "nara-city"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 55,
+          "name": "nara-nara-city-08",
+          "type": "",
+          "x": 360,
+          "y": 239,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "nara-city"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 56,
+          "name": "nara-nara-city-09",
+          "type": "",
+          "x": 360,
+          "y": 335,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "nara-city"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 57,
+          "name": "nara-nara-city-10",
+          "type": "",
+          "x": 344,
+          "y": 207,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "nara-city"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 58,
+          "name": "nara-nara-city-11",
+          "type": "",
+          "x": 408,
+          "y": 239,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "nara-city"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 59,
+          "name": "nara-nara-city-12",
+          "type": "",
+          "x": 376,
+          "y": 239,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "nara-city"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 60,
+          "name": "nara-nara-city-13",
+          "type": "",
+          "x": 504,
+          "y": 223,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "nara-city"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 61,
+          "name": "nara-nara-city-15",
+          "type": "",
+          "x": 600,
+          "y": 191,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "nara-city"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 62,
+          "name": "nara-asuka-uda-01",
+          "type": "",
+          "x": 456,
+          "y": 431,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "asuka-uda"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 63,
+          "name": "nara-asuka-uda-02",
+          "type": "",
+          "x": 472,
+          "y": 463,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "asuka-uda"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 64,
+          "name": "nara-asuka-uda-03",
+          "type": "",
+          "x": 520,
+          "y": 447,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "asuka-uda"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 65,
+          "name": "nara-asuka-uda-04",
+          "type": "",
+          "x": 472,
+          "y": 527,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "asuka-uda"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 66,
+          "name": "nara-asuka-uda-05",
+          "type": "",
+          "x": 336,
+          "y": 555,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "asuka-uda"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 67,
+          "name": "nara-asuka-uda-07",
+          "type": "",
+          "x": 376,
+          "y": 543,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "asuka-uda"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 68,
+          "name": "nara-asuka-uda-08",
+          "type": "",
+          "x": 408,
+          "y": 543,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "asuka-uda"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 69,
+          "name": "nara-asuka-uda-10",
+          "type": "",
+          "x": 344,
+          "y": 495,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "asuka-uda"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 70,
+          "name": "nara-asuka-uda-11",
+          "type": "",
+          "x": 360,
+          "y": 463,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "asuka-uda"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 71,
+          "name": "nara-asuka-uda-12",
+          "type": "",
+          "x": 344,
+          "y": 511,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "asuka-uda"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 72,
+          "name": "nara-asuka-uda-14",
+          "type": "",
+          "x": 664,
+          "y": 427,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "asuka-uda"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 73,
+          "name": "nara-asuka-uda-15",
+          "type": "",
+          "x": 680,
+          "y": 487,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "asuka-uda"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 74,
+          "name": "nara-yoshino-01",
+          "type": "",
+          "x": 480,
+          "y": 671,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "yoshino"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 75,
+          "name": "nara-yoshino-02",
+          "type": "",
+          "x": 476,
+          "y": 703,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "yoshino"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 76,
+          "name": "nara-yoshino-03",
+          "type": "",
+          "x": 568,
+          "y": 735,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "yoshino"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 77,
+          "name": "nara-yoshino-04",
+          "type": "",
+          "x": 456,
+          "y": 735,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "yoshino"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 78,
+          "name": "nara-yoshino-05",
+          "type": "",
+          "x": 392,
+          "y": 687,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "yoshino"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 79,
+          "name": "nara-yoshino-06",
+          "type": "",
+          "x": 472,
+          "y": 831,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "yoshino"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 80,
+          "name": "nara-yoshino-07",
+          "type": "",
+          "x": 472,
+          "y": 783,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "yoshino"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 81,
+          "name": "nara-yoshino-08",
+          "type": "",
+          "x": 440,
+          "y": 863,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "yoshino"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 82,
+          "name": "nara-yoshino-09",
+          "type": "",
+          "x": 440,
+          "y": 895,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "yoshino"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 83,
+          "name": "nara-yoshino-10",
+          "type": "",
+          "x": 520,
+          "y": 879,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "yoshino"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 84,
+          "name": "nara-yoshino-11",
+          "type": "",
+          "x": 328,
+          "y": 1071,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "yoshino"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 85,
+          "name": "nara-yoshino-12",
+          "type": "",
+          "x": 408,
+          "y": 1343,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "yoshino"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 86,
+          "name": "nara-yoshino-13",
+          "type": "",
+          "x": 568,
+          "y": 511,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "yoshino"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 87,
+          "name": "nara-yoshino-15",
+          "type": "",
+          "x": 552,
+          "y": 687,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "yoshino"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 88,
+          "name": "nara-nara-city-14",
+          "type": "",
+          "x": 472,
+          "y": 191,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "nara-city"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 89,
+          "name": "nara-asuka-uda-06",
+          "type": "",
+          "x": 408,
+          "y": 463,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "asuka-uda"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 90,
+          "name": "nara-asuka-uda-09",
+          "type": "",
+          "x": 472,
+          "y": 495,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "asuka-uda"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 91,
+          "name": "nara-asuka-uda-13",
+          "type": "",
+          "x": 472,
+          "y": 543,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "asuka-uda"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 92,
+          "name": "nara-yoshino-14",
+          "type": "",
+          "x": 424,
+          "y": 783,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "yoshino"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        }
+      ]
     }
   ],
-  "nextlayerid": 4,
-  "nextobjectid": 33,
+  "nextlayerid": 5,
+  "nextobjectid": 93,
   "tilesets": [
     {
       "firstgid": 1,

@@ -589,9 +589,15 @@ describe('buildRoadmapNodes', () => {
 
 describe('buildRoadmapViewModel', () => {
   it('空の今日プランを含む表示モデルを返し、既存ノード契約を保つ', () => {
+    let masteryReads = 0;
     const input = {
       units,
-      mastery: { 'sansu.g1.tashizan': { value: 0.9, n: 3, lastAt: 1 } },
+      mastery: {
+        get 'sansu.g1.tashizan'() {
+          masteryReads++;
+          return { value: 0.9, n: 3, lastAt: 1 };
+        },
+      },
       curriculum,
       conceptStates: {},
       grandfatheredUnitIds: [],
@@ -606,7 +612,9 @@ describe('buildRoadmapViewModel', () => {
         includeLower: true,
       },
     };
-    expect(buildRoadmapViewModel(input)).toEqual({
+    const model = buildRoadmapViewModel(input);
+    expect(masteryReads).toBe(1);
+    expect(model).toEqual({
       nodes: buildRoadmapNodes(input),
       todayPlan: { items: [], allComplete: false },
     });

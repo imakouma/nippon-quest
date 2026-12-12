@@ -4,8 +4,9 @@
   "name": "カミフブキ",
   "area": "fukui",
   "motifId": "echizen-washi",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "hino",
+  "subjectAffinity": "kokugo",
+  "weakness": "mizu",
   "baseStats": {
     "hp": 30.6,
     "mp": 9,

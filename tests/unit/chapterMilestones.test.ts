@@ -66,6 +66,14 @@ describe('東北編の攻略節目', () => {
     expect(lines.at(-1)?.text).toContain('第一章');
   });
 
+  it('東北終幕でマグロドの種族IDに対応した専用台詞を選ぶ', () => {
+    const lines = tohokuIslandEpilogueLines({
+      playerName: 'コウ',
+      companion: { id: 'aomori-magurodo', name: 'マグロド' },
+    });
+    expect(lines.find((line) => line.speaker === 'マグロド')?.text).toContain('王[おう]の ことば');
+  });
+
   it('北海道の各攻略段階にも固有の節目会話がある', () => {
     expect(midBossStoryLines('hokkaido', game, companion)).toHaveLength(4);
     expect(areaBossStoryLines('hokkaido', game, companion)).toHaveLength(4);

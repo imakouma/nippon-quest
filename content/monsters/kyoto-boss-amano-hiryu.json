@@ -4,8 +4,9 @@
   "name": "アマノヒリュウ",
   "area": "kyoto",
   "motifId": "amanohashidate",
-  "element": "mizu",
-  "weakness": "mori",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 255,
     "mp": 34.2,
@@ -84,7 +85,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "kaze",
+      "element": "esper",
       "skills": [
         "sk-habataki",
         "sk-uzushio",

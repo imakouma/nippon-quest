@@ -1,4 +1,4 @@
-import { hasSpentSkillMp, remainingSkillMp } from './skillMp';
+import { hasSpentSkillMp, remainingSkillMp, skillMpLimit } from './skillMp';
 import { aimedBossAttack } from './bossTargeting';
 import type { Item, Monster, Settings, Skill, Subject } from '../content/schemas';
 import { canUseMusubiDama } from './musubiDama';
@@ -25,7 +25,7 @@ export type BattleCommandRef =
   | { kind: 'skill'; skillId: string; actorId?: string }
   | { kind: 'item'; itemId: string; hasActionResult?: boolean }
   | { kind: 'swap'; monsterIndex: number }
-  | { kind: 'recruit'; itemId?: string };
+  | { kind: 'recruit'; itemId?: string; useOwnedGift?: boolean };
 
 export type BattleCommandBlockReason =
   | 'battle-over'
@@ -115,19 +115,25 @@ export function weakestAlly(state: BattleState): BattleCommandTarget {
     return {
       side: 'ally',
       combatantId: front.id,
-      monsterIndex: state.ally.monsters.findIndex((monster) => monster.id === front.id),
+      monsterIndex: state.ally.activeMonsterIndex,
     };
   }
   return { side: 'ally', combatantId: state.ally.hero.id };
 }
 
+function needsBattleMp(state: BattleState, target: Combatant): boolean {
+  if (target.mp < target.stats.mp) return true;
+  // 主人公の旧方式では、編成外にも教科ゲージ技が自動で加わる。
+  if (target === state.ally.hero && !target.skillLoadoutActive) return hasSpentSkillMp(target.skillMp);
+  return target.skills.some((id) => remainingSkillMp(target.skillMp, id) < skillMpLimit(id));
+}
+
 function battleItemTarget(state: BattleState, item: Item): BattleCommandTarget {
   const hero = state.ally.hero;
   if (item.use?.mp && !item.use.heal) {
-    if (hasSpentSkillMp(hero.skillMp) || hero.mp < hero.stats.mp)
-      return { side: 'ally', combatantId: hero.id };
+    if (needsBattleMp(state, hero)) return { side: 'ally', combatantId: hero.id };
     const front = frontAlly(state);
-    if (front !== hero && (hasSpentSkillMp(front.skillMp) || front.mp < front.stats.mp))
+    if (front !== hero && needsBattleMp(state, front))
       return { side: 'ally', combatantId: front.id, monsterIndex: state.ally.activeMonsterIndex };
   }
   if (item.use?.heal && hero.hp < hero.stats.hp && aimedBossAttack(state)) {
@@ -136,14 +142,17 @@ function battleItemTarget(state: BattleState, item: Item): BattleCommandTarget {
   return weakestAlly(state);
 }
 
+function usefulBattleItemTarget(state: BattleState, item: Item): BattleCommandTarget | null {
+  const selected = battleItemTarget(state, item);
+  const target = combatantForTarget(state, selected);
+  const takesEffect =
+    (!!item.use?.heal && target.hp < target.stats.hp) || (!!item.use?.mp && needsBattleMp(state, target));
+  return takesEffect ? selected : null;
+}
+
 export function canUseBattleItem(state: BattleState, item: Item): boolean {
   if (item.kind !== 'consumable' || !item.use) return false;
-  if (item.use.recruit) return true;
-  const target = combatantForTarget(state, battleItemTarget(state, item));
-  return (
-    (!!item.use.heal && target.hp < target.stats.hp) ||
-    (!!item.use.mp && (target.mp < target.stats.mp || hasSpentSkillMp(target.skillMp)))
-  );
+  return !!item.use.recruit || usefulBattleItemTarget(state, item) !== null;
 }
 
 export function battleSkills(
@@ -206,7 +215,7 @@ function combatantForTarget(state: BattleState, target: BattleCommandTarget): Co
   return state.ally.monsters[target.monsterIndex ?? -1]!;
 }
 
-function actorById(state: BattleState, actorId: string): Combatant | undefined {
+export function actorById(state: BattleState, actorId: string): Combatant | undefined {
   if (actorId === state.ally.hero.id) return state.ally.hero;
   return state.ally.monsters.find((monster) => monster.id === actorId);
 }
@@ -220,14 +229,17 @@ export function resolveBattleSkillTargets(
   if (target === 'singleEnemy' || target === 'allEnemies') {
     return [{ side: 'enemy', combatantId: state.enemy.id }];
   }
-  const actorTarget: BattleCommandTarget = {
-    side: 'ally',
-    combatantId: actor.id,
-    ...(actor.isHero
-      ? {}
-      : { monsterIndex: state.ally.monsters.findIndex((monster) => monster.id === actor.id) }),
-  };
-  if (target === 'self') return [actorTarget];
+  if (target === 'self') {
+    return [
+      {
+        side: 'ally',
+        combatantId: actor.id,
+        ...(actor.isHero
+          ? {}
+          : { monsterIndex: state.ally.monsters.findIndex((monster) => monster.id === actor.id) }),
+      },
+    ];
+  }
   const front = frontAlly(state);
   return front.id === state.ally.hero.id
     ? [{ side: 'ally', combatantId: state.ally.hero.id }]
@@ -236,7 +248,7 @@ export function resolveBattleSkillTargets(
         {
           side: 'ally',
           combatantId: front.id,
-          monsterIndex: state.ally.monsters.findIndex((monster) => monster.id === front.id),
+          monsterIndex: state.ally.activeMonsterIndex,
         },
       ];
 }
@@ -246,6 +258,35 @@ export function evaluateBattleCommand(
   ref: BattleCommandRef,
   deps: BattleCommandDeps,
   context: BattleCommandEvaluationContext = {},
+): BattleCommandEvaluation {
+  return evaluateCommand(state, ref, deps, context);
+}
+
+export function evaluateBattleSkillsForSelection(
+  state: BattleState,
+  deps: BattleCommandDeps,
+  context: BattleCommandEvaluationContext = {},
+) {
+  const entries = battleSkills(state, deps);
+  const selection = { ...context, phase: 'selection' as const };
+  return entries.map((entry) => ({
+    entry,
+    evaluation: evaluateCommand(
+      state,
+      { kind: 'skill', skillId: entry.skill.id, actorId: entry.actorId },
+      deps,
+      selection,
+      entries,
+    ),
+  }));
+}
+
+function evaluateCommand(
+  state: BattleState,
+  ref: BattleCommandRef,
+  deps: BattleCommandDeps,
+  context: BattleCommandEvaluationContext,
+  skillEntries?: readonly BattleSkill[],
 ): BattleCommandEvaluation {
   if (state.outcome !== 'ongoing') return denied('battle-over');
   if (state.ally.hero.hp <= 0 && ref.kind !== 'wait') return denied('hero-unavailable');
@@ -261,7 +302,7 @@ export function evaluateBattleCommand(
       const actorId = ref.actorId ?? state.ally.hero.id;
       const actor = actorById(state, actorId);
       if (!actor || actor.hp <= 0) return denied('actor-unavailable');
-      const entry = battleSkills(state, deps).find(
+      const entry = (skillEntries ?? battleSkills(state, deps)).find(
         (candidate) => candidate.skill.id === ref.skillId && candidate.actorId === actorId,
       );
       if (!entry) return denied('skill-unavailable');
@@ -304,12 +345,9 @@ export function evaluateBattleCommand(
           [{ kind: 'item', itemId: item.id, amount: 1 }],
         );
       }
-      if (!canUseBattleItem(state, item)) return denied('item-no-effect');
-      return allowed(
-        state.ally.hero.id,
-        [battleItemTarget(state, item)],
-        [{ kind: 'item', itemId: item.id, amount: 1 }],
-      );
+      const target = usefulBattleItemTarget(state, item);
+      if (!target) return denied('item-no-effect');
+      return allowed(state.ally.hero.id, [target], [{ kind: 'item', itemId: item.id, amount: 1 }]);
     }
     case 'swap': {
       const target = state.ally.monsters[ref.monsterIndex];
@@ -331,8 +369,13 @@ export function evaluateBattleCommand(
       if (!monster || monster.recruitRate <= 0) return denied('enemy-not-recruitable');
       if (state.enemy.hp <= 0) return denied('enemy-unavailable');
       const gift = monster.recruitItem;
-      if (ref.itemId !== undefined) {
-        if (!gift || ref.itemId !== gift) return denied('invalid-recruit-gift');
+      const itemId =
+        ref.itemId ??
+        (context.phase === 'selection' && ref.useOwnedGift && gift && (state.ally.items[gift] ?? 0) > 0
+          ? gift
+          : undefined);
+      if (itemId !== undefined) {
+        if (!gift || itemId !== gift) return denied('invalid-recruit-gift');
         if ((state.ally.items[gift] ?? 0) <= 0) return denied('item-not-owned');
         return allowed(
           state.ally.hero.id,

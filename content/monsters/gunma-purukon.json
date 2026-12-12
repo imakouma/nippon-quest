@@ -4,8 +4,9 @@
   "name": "プルコン",
   "area": "gunma",
   "motifId": "konnyaku",
-  "element": "tsuchi",
-  "weakness": "kaze",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 28.2,
     "mp": 4.8,

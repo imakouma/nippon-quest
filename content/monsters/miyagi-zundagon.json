@@ -5,6 +5,7 @@
   "area": "miyagi",
   "motifId": "zunda",
   "element": "mori",
+  "subjectAffinity": "seikatsu",
   "weakness": "hino",
   "baseStats": {
     "hp": 26.4,

@@ -25,7 +25,7 @@ import { itemIconUrl } from '../../rendering/itemIcons';
 import type { BagThing } from '../../ui/field/BagOverlay';
 import { t } from '../../ui/i18n';
 import { itemStatRows, itemUseEffectLines } from './menuEntries';
-import { partyFromGameState } from '../../core/battle/setup';
+import { heroFromGameState } from '../../core/battle/setup';
 import { playSfx } from '../../ui/sfx';
 
 export interface LevelCapBagTarget extends LevelCapTarget {
@@ -133,7 +133,7 @@ export function evolveBagThing(
   const uid = key.slice('mon:'.length);
   if (!evolveRoom(gs, uid, bagContext(gs, content)).ok) return null;
   const before = content.monsters.get(gs.party.owned.find((monster) => monster.uid === uid)?.monsterId ?? '');
-  const state = evolve(gs, uid, content.monsters);
+  const state = evolve(gs, uid, content.monsters, content.xp.monster);
   const owned = state?.party.owned.find((monster) => monster.uid === uid);
   const after = content.monsters.get(owned?.monsterId ?? '');
   if (!state || !owned || !after) return null;
@@ -192,22 +192,32 @@ export function levelProgressLine(
   return progress.need > 0 ? t('battle.nextLevel', { n: progress.need }) : t('battle.maxLevel');
 }
 
-function equipmentSetLines(gs: GameState, content: ContentIndex, item: Item): string[] {
-  const set = item.setId ? content.sets.get(item.setId) : undefined;
-  if (!set) return [];
-  const { have, total, complete } = equipSetProgress(set, gs.player.equipment);
-  return complete
-    ? [t('field.equipSetDone', { name: set.name }), set.bonus.description]
-    : [t('field.equipSetProgress', { name: set.name, have, total })];
+function equipmentSetLines(gs: GameState, content: ContentIndex): (item: Item) => string[] {
+  const bySetId = new Map<string, string[]>();
+  return (item) => {
+    if (!item.setId) return [];
+    const cached = bySetId.get(item.setId);
+    if (cached) return cached;
+    const set = content.sets.get(item.setId);
+    const lines: string[] = [];
+    if (set) {
+      const { have, total, complete } = equipSetProgress(set, gs.player.equipment);
+      if (complete) lines.push(t('field.equipSetDone', { name: set.name }), set.bonus.description);
+      else lines.push(t('field.equipSetProgress', { name: set.name, have, total }));
+    }
+    bySetId.set(item.setId, lines);
+    return lines;
+  };
 }
 
 function equipmentThing(it: Item, key: string, count?: number, setLines: string[] = []): BagThing {
+  const icon = itemIconUrl(it);
   return {
     key,
     kind: 'equip',
     name: it.name,
-    icon: itemIconUrl(it),
-    art: itemIconUrl(it),
+    icon,
+    art: icon,
     cost: 1,
     size: { w: 1, h: 1 },
     inBag: key.startsWith('eq:'),
@@ -220,29 +230,37 @@ function equipmentThing(it: Item, key: string, count?: number, setLines: string[
 }
 
 export function equippedBagThings(gs: GameState, content: ContentIndex): BagThing[] {
+  const setLines = equipmentSetLines(gs, content);
   return EQUIP_SLOTS.flatMap((slot) => {
     const item = content.items.get(gs.player.equipment[slot] ?? '');
     return item && (equipmentUnlocked(gs) || item.id === STARTER_EQUIPMENT_ID)
-      ? [equipmentThing(item, `eq:${slot}`, undefined, equipmentSetLines(gs, content, item))]
+      ? [equipmentThing(item, `eq:${slot}`, undefined, setLines(item))]
       : [];
   });
 }
 
-export function storedBagThings(gs: GameState, content: ContentIndex): BagThing[] {
+export function storedBagThings(
+  gs: GameState,
+  content: ContentIndex,
+  max?: { hp: number; mp: number },
+): BagThing[] {
+  const setLines = equipmentSetLines(gs, content);
   const rank = (item: Item) => (EQUIP_SLOTS as readonly string[]).indexOf(item.kind);
   const rows = Object.entries(gs.inventory).flatMap(([id, count]): { item: Item; count: number }[] => {
+    if (!(count > 0)) return [];
     const item = content.items.get(id);
-    return item && count > 0 ? [{ item, count }] : [];
+    return item ? [{ item, count }] : [];
   });
   const tools = rows.flatMap(({ item, count }): BagThing[] => {
     if (isEquip(item)) return [];
+    const icon = itemIconUrl(item);
     return [
       {
         key: `item:${item.id}`,
         kind: 'item',
         name: item.name,
-        icon: itemIconUrl(item),
-        art: itemIconUrl(item),
+        icon,
+        art: icon,
         cost: 0,
         inBag: gs.party.bagItems.includes(item.id),
         count,
@@ -256,6 +274,7 @@ export function storedBagThings(gs: GameState, content: ContentIndex): BagThing[
         effects: itemUseEffectLines(item).map((label) => ({ label })),
         blurb: item.blurb,
         action: item.kind === 'consumable' && !!item.use ? 'pack' : undefined,
+        ...(max ? { usable: canUse(gs, item, max) } : {}),
       },
     ];
   });
@@ -265,7 +284,7 @@ export function storedBagThings(gs: GameState, content: ContentIndex): BagThing[
       .filter(({ item }) => isEquip(item))
       .sort((a, b) => rank(a.item) - rank(b.item))
       .map(({ item, count }) => ({
-        ...equipmentThing(item, `inv:${item.id}`, count, equipmentSetLines(gs, content, item)),
+        ...equipmentThing(item, `inv:${item.id}`, count, setLines(item)),
         blockedReason:
           !equipmentUnlocked(gs) && item.id !== STARTER_EQUIPMENT_ID ? t('field.equipLocked') : undefined,
       })),
@@ -282,10 +301,7 @@ export function usableStoredBagThings(
   content: ContentIndex,
   max: { hp: number; mp: number },
 ): BagThing[] {
-  return storedBagThings(game, content).map((thing) => {
-    const item = thing.kind === 'item' ? content.items.get(thing.key.slice('item:'.length)) : undefined;
-    return item ? { ...thing, usable: canUse(game, item, max) } : thing;
-  });
+  return storedBagThings(game, content, max);
 }
 
 export function useBagItem(
@@ -297,7 +313,7 @@ export function useBagItem(
   const game = scene.gs();
   const item = content.items.get(key.slice('item:'.length));
   if (!game || !item) return;
-  const max = partyFromGameState(game, content).hero.stats;
+  const max = heroFromGameState(game, content).stats;
   const used = useItem(game, item, max);
   const mpOnly = !!item.use?.mp && !item.use?.heal;
   if (!used) {
@@ -316,7 +332,15 @@ export function useBagItem(
 }
 
 export function heroStats(game: GameState, content: ContentIndex) {
-  return partyFromGameState(game, content).hero.stats;
+  return heroFromGameState(game, content).stats;
+}
+
+export function clampBagVitals(game: GameState, content: ContentIndex): GameState {
+  const max = heroStats(game, content);
+  const hp = Math.min(game.player.hp, max.hp);
+  const mp = Math.min(game.player.mp, max.mp);
+  if (hp === game.player.hp && mp === game.player.mp) return game;
+  return { ...game, player: { ...game.player, hp, mp } };
 }
 
 /** Keep placement outcomes and their messages together, outside the Scene coordinator. */

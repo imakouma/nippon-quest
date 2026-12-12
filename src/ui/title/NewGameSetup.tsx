@@ -118,7 +118,7 @@ export function NewGameSetup({
   }, [onCancel]);
 
   const choose = (part: LookPart, value: number) =>
-    setAppearance((current) => ({ ...current, [part]: value }));
+    setAppearance((current) => ((current[part] ?? 0) === value ? current : { ...current, [part]: value }));
 
   const submit = (event: Event) => {
     event.preventDefault();
@@ -133,6 +133,13 @@ export function NewGameSetup({
       aria-modal="true"
       aria-labelledby="nq-new-game-title"
       onSubmit={submit}
+      onKeyDown={(event) => {
+        if (event.key !== 'z' && event.key !== 'Z') return;
+        const button = event.target;
+        if (!(button instanceof HTMLButtonElement) || button.disabled) return;
+        event.preventDefault();
+        if (!event.repeat) button.click();
+      }}
     >
       <h2 id="nq-new-game-title">{t('newGame.title')}</h2>
       <section class="nq-new-game-look">

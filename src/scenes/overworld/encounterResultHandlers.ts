@@ -16,7 +16,7 @@ interface EncounterResultHandlerPorts {
   completeAreaBoss(): Promise<void> | void;
   completeLastBoss(): Promise<void> | void;
   completeRegionBoss(regionId: string): Promise<void> | void;
-  completeIslandBoss(islandId: string): Promise<void> | void;
+  completeIslandBoss(islandId: string, flow: EncounterFlowContext): Promise<void> | void;
 }
 
 /** Battle result policies are mapped to field actions without leaking Scene details into the lifecycle. */

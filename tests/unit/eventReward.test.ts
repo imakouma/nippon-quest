@@ -6,7 +6,7 @@ import {
   TRIAL_CORE_ID,
 } from '../../src/core/progression/eventReward';
 import { areaBossFlag } from '../../src/core/progression/route';
-import { completeIsland } from '../../src/core/progression/island';
+import { completeIsland, rewardIslandBoss } from '../../src/core/progression/island';
 import { createNewGame } from '../../src/core/state/newGame';
 import { content } from './helpers';
 
@@ -42,6 +42,19 @@ describe('強敵の初回しれん報酬', () => {
     expect(first.state.progress.counters['visit:hokkaido-field']).toBeUndefined();
     expect(first.state.inventory[TRIAL_CORE_ID]).toBe(4);
     expect(repeated).toEqual({ state: first.state, awarded: 0 });
+  });
+
+  it.each([0, 1])('地方ボス撃破を記録し、残り容量 %s に収まった核だけを獲得とする', async (room) => {
+    const c = await content();
+    const game = createNewGame({ name: 'ハル', grade: 1 });
+    game.progress.areaSigns = [...c.world.islands.find((island) => island.id === 'tohoku')!.areas];
+    game.inventory[TRIAL_CORE_ID] = Number.MAX_SAFE_INTEGER - room;
+
+    const reward = rewardIslandBoss(game, c.world, 'tohoku');
+    expect(reward.state.progress.islandsCleared).toEqual(['tohoku']);
+    expect(reward.state.inventory[TRIAL_CORE_ID]).toBe(Number.MAX_SAFE_INTEGER);
+    expect(reward.awarded).toBe(room);
+    expect(rewardIslandBoss(reward.state, c.world, 'tohoku')).toEqual({ state: reward.state, awarded: 0 });
   });
 
   it('古い不整合セーブの県しるしを直しても、撃破済みなら核は再付与しない', () => {
