@@ -69,7 +69,44 @@
       }
     }
   ],
-  "relations": [],
+  "relations": [
+    {
+      "from": "seikatsu.g1.hokkaido-shizen.legacy-practice",
+      "to": "seikatsu.g1.nature.observe-seasons",
+      "kind": "related",
+      "strength": 0.8,
+      "rationale": "北海道の雪や草木の変化を、季節の観察につなげる。",
+      "sourceIds": ["nihonquest-legacy-seikatsu"],
+      "reviewStatus": "draft"
+    },
+    {
+      "from": "seikatsu.g1.kanto-shizen.legacy-practice",
+      "to": "seikatsu.g1.nature.observe-seasons",
+      "kind": "related",
+      "strength": 0.8,
+      "rationale": "関東の海や山などの自然の特徴を観察する。",
+      "sourceIds": ["nihonquest-legacy-seikatsu"],
+      "reviewStatus": "draft"
+    },
+    {
+      "from": "seikatsu.g2.hokkaido-kurashi.legacy-practice",
+      "to": "seikatsu.g2.community.people-places",
+      "kind": "related",
+      "strength": 0.8,
+      "rationale": "北海道の産物や雪の中での暮らしを、地域の特色として学ぶ。",
+      "sourceIds": ["nihonquest-legacy-seikatsu"],
+      "reviewStatus": "draft"
+    },
+    {
+      "from": "seikatsu.g2.kanto-machi.legacy-practice",
+      "to": "seikatsu.g2.community.public-use",
+      "kind": "related",
+      "strength": 0.8,
+      "rationale": "関東の身近な施設や交通の使い方を学ぶ。",
+      "sourceIds": ["nihonquest-legacy-seikatsu"],
+      "reviewStatus": "draft"
+    }
+  ],
   "questionLinks": [
     {
       "questionId": "seikatsu.g1.hokkaido-shizen.0001",

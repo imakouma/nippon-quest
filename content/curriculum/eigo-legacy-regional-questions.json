@@ -125,7 +125,80 @@
       }
     }
   ],
-  "relations": [],
+  "relations": [
+    {
+      "from": "eigo.g3.greetings.legacy-practice",
+      "to": "eigo.g3.interaction.greetings-preferences",
+      "kind": "related",
+      "strength": 0.8,
+      "rationale": "あいさつと自己紹介の短いやり取りを練習する。",
+      "sourceIds": ["nihonquest-legacy-eigo"],
+      "reviewStatus": "draft"
+    },
+    {
+      "from": "eigo.g3.likes-things.legacy-practice",
+      "to": "eigo.g3.interaction.greetings-preferences",
+      "kind": "related",
+      "strength": 0.8,
+      "rationale": "好みや身近な物を伝える表現を練習する。",
+      "sourceIds": ["nihonquest-legacy-eigo"],
+      "reviewStatus": "draft"
+    },
+    {
+      "from": "eigo.g3.numbers.legacy-practice",
+      "to": "eigo.g3.listen.familiar-words",
+      "kind": "related",
+      "strength": 0.8,
+      "rationale": "身近な英語の語彙として数を表す語を練習する。",
+      "sourceIds": ["nihonquest-legacy-eigo"],
+      "reviewStatus": "draft"
+    },
+    {
+      "from": "eigo.g4.alphabet-weather.legacy-practice",
+      "to": "eigo.g4.interaction.actions",
+      "kind": "related",
+      "strength": 0.8,
+      "rationale": "日常の場面で使う身近な語句や短い表現を練習する。",
+      "sourceIds": ["nihonquest-legacy-eigo"],
+      "reviewStatus": "draft"
+    },
+    {
+      "from": "eigo.g4.days-time.legacy-practice",
+      "to": "eigo.g4.interaction.days-time-routines",
+      "kind": "related",
+      "strength": 0.8,
+      "rationale": "曜日や時刻を聞いて答える言い方を練習する。",
+      "sourceIds": ["nihonquest-legacy-eigo"],
+      "reviewStatus": "draft"
+    },
+    {
+      "from": "eigo.g4.school-life.legacy-practice",
+      "to": "eigo.g4.interaction.directions-requests",
+      "kind": "related",
+      "strength": 0.8,
+      "rationale": "学校の物や場所について尋ねたり、道順を伝えたりする。",
+      "sourceIds": ["nihonquest-legacy-eigo"],
+      "reviewStatus": "draft"
+    },
+    {
+      "from": "eigo.g5.communication.legacy-practice",
+      "to": "eigo.g5.communication.town-abilities-writing",
+      "kind": "related",
+      "strength": 0.8,
+      "rationale": "自分のことや町の場所について尋ねて伝える。",
+      "sourceIds": ["nihonquest-legacy-eigo"],
+      "reviewStatus": "draft"
+    },
+    {
+      "from": "eigo.g6.memories-dreams.legacy-practice",
+      "to": "eigo.g6.communication.dreams-global-writing",
+      "kind": "related",
+      "strength": 0.8,
+      "rationale": "思い出や将来の夢を伝える表現を練習する。",
+      "sourceIds": ["nihonquest-legacy-eigo"],
+      "reviewStatus": "draft"
+    }
+  ],
   "questionLinks": [
     {
       "questionId": "eigo.g3.greetings.0001",
