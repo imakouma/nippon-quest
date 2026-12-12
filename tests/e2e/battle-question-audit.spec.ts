@@ -160,7 +160,8 @@ test('図付き文章題は入力テンプレートに問題文を二重に表�
   await expect(page.locator('.nq-q-input .nq-q-prompt')).toHaveCount(1);
   await expect(page.locator('.nq-input-illustration img')).toBeVisible();
   await expect(page.locator('.nq-input-template')).not.toContainText('パン');
-  await expect(page.locator('.nq-q-input .nq-input-suffix')).toHaveCount(0);
+  await expect(page.locator('.nq-q-input .nq-input-suffix')).toHaveText('こ');
+  await expect(page.locator('.nq-input-template')).toHaveText('');
   await expect(page.locator('.nq-q-input input')).toHaveAttribute('aria-describedby', 'nq-question-prompt');
   await expect(page.locator('[data-audit-status="complete"]')).toBeVisible();
   await expect(page.locator('[data-audit-failure-count]')).toHaveAttribute('data-audit-failure-count', '0');
