@@ -202,7 +202,13 @@ export async function visitAomoriStoryPlace(
       if (festival) await (field.night ?? field.talk)(beats([festival]));
       if (morning) await field.talk(beats([morning]));
       const current = field.gs();
-      if (current) field.setGame(rewardAreaBoss(current, 'aomori').state);
+      if (current) {
+        const { state, awarded } = rewardAreaBoss(current, 'aomori');
+        field.setGame(state);
+        const lines = [{ text: t('field.aomoriRoute.borderNowOpen') }];
+        if (awarded > 0) lines.push({ text: t('field.trialCoreReward', { n: awarded }) });
+        await field.talk(lines);
+      }
       return;
     }
   }

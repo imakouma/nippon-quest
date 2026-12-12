@@ -1,6 +1,8 @@
+import ja from '../../content/i18n/ja.json';
+import { setDictionary } from '../../src/ui/i18n';
 import { settleRegionStoryBattle } from '../../src/scenes/overworld/regionStoryBattle';
 import { gameStateSchema } from '../../src/core/state/schema';
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import script from '../../content/story/aomori-field-story.json';
 import paper from '../../docs/story/PAPER_THEATER_V77.json';
 import fieldMap from '../../maps/aomori-field.json';
@@ -28,6 +30,9 @@ import {
   visitAomoriStoryPlace,
 } from '../../src/scenes/overworld/aomoriChapter';
 import type { GameState } from '../../src/core/state/schema';
+
+beforeAll(() => setDictionary(ja));
+afterAll(() => setDictionary({}));
 
 function start() {
   const game = createNewGame({ name: 'ハル', grade: 1 });

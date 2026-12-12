@@ -21,12 +21,14 @@ export function applyFirstBossReward(
 ): { state: GameState; awarded: number } {
   const completed = complete(prev);
   if (completed === prev) return { state: prev, awarded: 0 };
+  const before = completed.inventory[TRIAL_CORE_ID] ?? 0;
+  const after = addProgressValue(before, count);
   return {
     state: {
       ...completed,
       inventory: {
         ...completed.inventory,
-        [TRIAL_CORE_ID]: addProgressValue(completed.inventory[TRIAL_CORE_ID] ?? 0, count),
+        [TRIAL_CORE_ID]: after,
       },
       dex: {
         ...completed.dex,
@@ -35,7 +37,7 @@ export function applyFirstBossReward(
           : [...completed.dex.items, TRIAL_CORE_ID],
       },
     },
-    awarded: count,
+    awarded: after - before,
   };
 }
 
