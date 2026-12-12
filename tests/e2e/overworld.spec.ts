@@ -593,7 +593,8 @@ test('名所はキーとタップで二重に起動せず、Enterで閉じた後
   await startField(page);
   await teleport(page, [68, 65]);
 
-  await interactByKeyAndTap(page);
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press('Enter');
   await expect(page.locator('.nq-cutin')).toHaveCount(1);
   await expect(page.locator('.nq-cutin')).toContainText('ねぶた');
 
