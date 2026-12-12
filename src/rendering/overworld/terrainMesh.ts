@@ -625,6 +625,9 @@ export function addTerrainMesh(
   };
 
   const prepareRender = () => {
+    // Keep the terrain and its billboards on the same fractional projection.
+    // Phaser otherwise rounds camera scroll after this pass and snaps sprites separately.
+    scene.cameras.main.setRoundPixels(false);
     update();
     const hero = projectBillboards();
     for (const prop of props) {
