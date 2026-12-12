@@ -7,27 +7,6 @@
   },
   "groups": [
     {
-      "id": "aomori-orchard-field-materials",
-      "paths": [
-        "assets/tilesets/aomori-orchard-ground.webp",
-        "assets/tilesets/aomori-orchard-tree.webp"
-      ],
-      "status": "hold",
-      "origin": "青森の果樹園フィールド用に追加された地面・木のイラスト素材",
-      "author": "個別制作者と権利帰属は未確認",
-      "source": "Git 0b88d2a32d0d6dd99ab7b1dcc4fa589588f991a3 の初回登録",
-      "license": "素材の利用許諾、改変・再配布・クレジット条件は未確認",
-      "licenseEvidence": null,
-      "modificationAllowed": null,
-      "redistributionAllowed": null,
-      "creditRequired": null,
-      "sha256": {
-        "assets/tilesets/aomori-orchard-ground.webp": "90f2f2ff28a89a442b2d2fecc2becf86736b48c772e93abb7557ea1e16a805d8",
-        "assets/tilesets/aomori-orchard-tree.webp": "cf9fd7dfcf26affe74ac4af0d42e96947d1c18e43828c9f4c60bc2fd605ac127"
-      },
-      "releaseAction": "制作元とゲーム同梱・公開配布の許諾を確認するまで公開保留。"
-    },
-    {
       "id": "field-landmark-atlases",
       "paths": [
         "assets/field-objects/aichi/landmarks.png",
