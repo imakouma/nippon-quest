@@ -48,7 +48,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "写真を見て、季節に合った食べ物を売っている場所はどれでしょう。",
+      "prompt": "写真を見て、季節に合った\n食べ物を売っている場所は\nどれでしょう。",
       "choices": [
         {
           "id": "c1",

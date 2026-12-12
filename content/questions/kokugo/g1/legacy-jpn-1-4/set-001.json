@@ -155,7 +155,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "「ことりが なく。」という文で、「だれが」にあたる言葉はどれ？",
+      "prompt": "「ことりが なく。」\nという文で、「だれが」\nにあたる言葉はどれ？",
       "choices": [
         {
           "id": "c1",

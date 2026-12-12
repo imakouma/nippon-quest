@@ -2,6 +2,95 @@ import { writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
+test('時計の図は問題枠の下側に大きく表示される', async ({ page }) => {
+  await page.goto('/battle-question-audit.html?q=legacy.sansu.g3.math-3-5.55fdb3828b3b');
+  const image = page.locator('.nq-input-illustration img');
+  await expect(image).toBeVisible();
+  await expect(image).toHaveJSProperty('naturalWidth', 540);
+  await expect(page.locator('#nq-question-prompt > p')).toHaveCSS('text-align', 'center');
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const size = await image.evaluate((element) => {
+    const panel = element.closest('#nq-question-prompt')!;
+    const paragraph = panel.querySelector('p')!;
+    const imageBounds = element.getBoundingClientRect();
+    const promptBounds = paragraph.getBoundingClientRect();
+    const panelBounds = panel.getBoundingClientRect();
+    return {
+      heightShare: imageBounds.height / panelBounds.height,
+      overlaps: promptBounds.bottom > imageBounds.top + 1,
+      centerOffset: Math.abs(
+        promptBounds.top + promptBounds.height / 2 - (panelBounds.top + imageBounds.top) / 2,
+      ),
+    };
+  });
+  expect(size.heightShare).toBeGreaterThan(0.6);
+  expect(size.overlaps).toBe(false);
+  expect(size.centerOffset).toBeLessThan(1);
+});
+
+test('画像のない問題文は横画面の左枠の中央に収まる', async ({ page }) => {
+  await page.goto('/battle-question-audit.html?q=kokugo.g1.bun-no-kimari.0001');
+  const prompt = page.locator('#nq-question-prompt > p');
+  await expect(prompt).toBeVisible();
+  await expect(prompt).toHaveCSS('text-align', 'center');
+  const centerOffset = await prompt.evaluate((text) => {
+    const bounds = text.getBoundingClientRect();
+    const panel = text.parentElement!.getBoundingClientRect();
+    return Math.abs(bounds.top + bounds.height / 2 - (panel.top + panel.height / 2));
+  });
+  expect(centerOffset).toBeLessThan(1);
+});
+
+test('図付き選択問題の左枠は問題文と図に3対7で高さを配分する', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/battle-question-audit.html?q=legacy.rika.g4.cur-1504-02.3133ae0d9f80', {
+    waitUntil: 'domcontentloaded',
+  });
+  const prompt = page.locator('#nq-question-prompt');
+  await expect(prompt.locator('img')).toBeVisible({ timeout: 30_000 });
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const layout = await prompt.evaluate((element) => {
+    const [textRow, imageRow] = getComputedStyle(element).gridTemplateRows.split(' ').map(parseFloat);
+    const text = element.querySelector('p')!;
+    const image = element.querySelector('img')!;
+    return {
+      textShare: textRow! / (textRow! + imageRow!),
+      overlaps: text.getBoundingClientRect().bottom > image.getBoundingClientRect().top + 1,
+      imageHeight: image.offsetHeight,
+      imageRow,
+    };
+  });
+  expect(layout.textShare).toBeCloseTo(0.3, 2);
+  expect(layout.overlaps).toBe(false);
+  expect(layout.imageHeight).toBeCloseTo(layout.imageRow!, 0);
+});
+
+test('バナナの順番問題は画像の上で読みやすい2行に収まる', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/battle-question-audit.html?q=legacy.sansu.g1.math-1-1.35ffbbb8abf8', {
+    waitUntil: 'domcontentloaded',
+  });
+  const prompt = page.locator('#nq-question-prompt p');
+  await expect(prompt).toContainText('ばなな', { timeout: 30_000 });
+  expect((await prompt.innerText()).trim().split('\n')).toEqual([
+    'ばなな は、ひだりから',
+    'なんばんめ でしょう。',
+  ]);
+  await expect(page.locator('.nq-q-prompt-img')).toHaveJSProperty('complete', true);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const layout = await prompt.evaluate((paragraph) => {
+    const range = document.createRange();
+    range.selectNodeContents(paragraph.querySelector('span')!);
+    const lines = new Set(Array.from(range.getClientRects(), (rect) => rect.top));
+    const image = paragraph.parentElement!.querySelector('img')!;
+    return {
+      lines: lines.size,
+      overlapsImage: paragraph.getBoundingClientRect().bottom > image.getBoundingClientRect().top,
+    };
+  });
+  expect(layout).toEqual({ lines: 2, overlapsImage: false });
+});
+
 test('長い選択肢の文字は番号と重ならず、枠からはみ出さない', async ({ page }) => {
   await page.goto('/battle-question-audit.html?q=legacy.rika.g5.sci-5-5.abadeb364b15');
   const choices = page.locator('.nq-q-choice .nq-choice');
@@ -71,7 +160,8 @@ test('図付き文章題は入力テンプレートに問題文を二重に表�
   await expect(page.locator('.nq-q-input .nq-q-prompt')).toHaveCount(1);
   await expect(page.locator('.nq-input-illustration img')).toBeVisible();
   await expect(page.locator('.nq-input-template')).not.toContainText('パン');
-  await expect(page.locator('.nq-q-input .nq-input-suffix')).toHaveCount(0);
+  await expect(page.locator('.nq-q-input .nq-input-suffix')).toHaveText('こ');
+  await expect(page.locator('.nq-input-template')).toHaveText('');
   await expect(page.locator('.nq-q-input input')).toHaveAttribute('aria-describedby', 'nq-question-prompt');
   await expect(page.locator('[data-audit-status="complete"]')).toBeVisible();
   await expect(page.locator('[data-audit-failure-count]')).toHaveAttribute('data-audit-failure-count', '0');

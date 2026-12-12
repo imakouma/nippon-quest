@@ -467,15 +467,20 @@ for (const [hash, unit, hand] of [
   ['3ffe6c69cd6b', 'びょう', 'びょうしん'],
   ['55fdb3828b3b', 'ふん', 'ながい はり'],
 ] as const) {
-  draw(
+  const description = `${hand}が1周する図。小さな1目盛りが1${unit}。`;
+  attach(
     legacy(5, hash),
-    `clock-turn-${unit}`,
-    `${hand}が1周する図。小さな1目盛りが1${unit}。`,
-    clock(12, 0, 200) +
-      `<path d="M200 17A103 103 0 1 1 183 19M176 10L185 19L173 27" fill="none" stroke="#c2405a" stroke-width="4"/>` +
-      text(`${hand}が 1しゅう`, 350, 95, 25) +
-      text(`1めもりが 1${unit}`, 350, 145, 25) +
-      text('いくつ あるかな？', 350, 195, 24),
+    asset(
+      `clock-turn-${unit}`,
+      description,
+      `<g transform="translate(-75 15)">${clock(12, 0, 200)}<path d="M200 17A103 103 0 1 1 183 19M176 10L185 19L173 27" fill="none" stroke="#c2405a" stroke-width="4"/></g>` +
+        text(`${hand}が 1しゅう`, 248, 91, 24) +
+        text(`1めもりが 1${unit}`, 248, 143, 24) +
+        text('いくつ あるかな？', 248, 195, 24),
+      540,
+      260,
+    ),
+    description,
   );
 }
 const thunder = get(legacy(5, '98489571fd39')).payload;

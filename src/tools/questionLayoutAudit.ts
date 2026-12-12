@@ -21,8 +21,13 @@ export function inspectQuestion(host: HTMLElement): string[] {
     if (!visible(element)) continue;
     const name = element.classList[0] || element.tagName.toLowerCase();
     if (!inside(element.getBoundingClientRect())) errors.add(`${name} が問題枠からはみ出しています`);
-    if (element instanceof HTMLImageElement && (!element.complete || element.naturalWidth === 0))
-      errors.add(`${name} の画像を読み込めません`);
+    if (element instanceof HTMLImageElement) {
+      if (!element.complete || element.naturalWidth === 0) errors.add(`${name} の画像を読み込めません`);
+      else {
+        const size = element.getBoundingClientRect();
+        if (size.width <= 0 || size.height <= 0) errors.add(`${name} の画像の表示サイズが0です`);
+      }
+    }
     const style = getComputedStyle(element);
     if (!['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName)) {
       if (style.overflowX !== 'visible' && element.scrollWidth > element.clientWidth + 2)

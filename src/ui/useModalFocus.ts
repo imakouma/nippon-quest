@@ -11,8 +11,9 @@ const FOCUSABLE = [
 ].join(',');
 
 /** モーダル内へフォーカスを移し、Tab を中に閉じ込め、閉じたら元へ戻す。 */
-export function useModalFocus(root: RefObject<HTMLElement>, initialSelector?: string) {
+export function useModalFocus(root: RefObject<HTMLElement>, initialSelector?: string, enabled = true) {
   useEffect(() => {
+    if (!enabled) return;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const frame = requestAnimationFrame(() => {
       const target =
@@ -52,5 +53,5 @@ export function useModalFocus(root: RefObject<HTMLElement>, initialSelector?: st
       document.removeEventListener('keydown', onKeyDown);
       if (previous?.isConnected) previous.focus();
     };
-  }, [initialSelector, root]);
+  }, [enabled, initialSelector, root]);
 }
