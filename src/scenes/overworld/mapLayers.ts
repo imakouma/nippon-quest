@@ -26,7 +26,10 @@ export function createMapLayers(
   }
 
   const background = map.createLayer('background', tileset, 0, 0);
-  if ((kind === 'field' || kind === 'enclave') && addOverworldViewLayer(scene, map, tileSize, elevation))
+  if (
+    (kind === 'field' || kind === 'enclave') &&
+    addOverworldViewLayer(scene, map, tileSize, elevation, mapKey === 'aomori-field')
+  )
     background?.setVisible(false);
   if (kind === 'town') addTownViewLayer(scene, map, tileSize);
   if (map.getLayer('decor') && !(kind === 'town' && addTownDecor(scene, map, tileSize)))

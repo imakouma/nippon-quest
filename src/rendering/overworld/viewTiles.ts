@@ -10,7 +10,7 @@
 import type Phaser from 'phaser';
 import { NQ } from '../palette';
 import { addImage } from '../sheet';
-import { VIEW, VIEW_COUNT } from './overworldView';
+import { GRASS_ROAD_VARIANTS, VIEW, VIEW_COUNT } from './overworldView';
 
 export const VIEW_COLS = 8;
 
@@ -23,6 +23,49 @@ const grassAt = (x: number, y: number, v: number): string => {
   if (k === 0) return NQ.green;
   return NQ.leaf;
 };
+// Uneven patches of exposed soil on short grass. Open edges join the next road tile.
+const soilPatches = [
+  [
+    [4, 5, 3, 2],
+    [11, 11, 3, 3],
+  ],
+  [
+    [9, 4, 4, 2],
+    [5, 11, 2, 3],
+  ],
+  [
+    [10, 8, 3, 4],
+    [4, 12, 2, 2],
+  ],
+] as const;
+
+function drawGrassRoad(p: Px, mask: number, variant: number): void {
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 16; x++) {
+      const edge = Math.min(
+        mask & 1 ? 16 : y,
+        mask & 2 ? 16 : 15 - x,
+        mask & 4 ? 16 : 15 - y,
+        mask & 8 ? 16 : x,
+      );
+      const grain = (x * 11 + y * 7 + x * y * 3 + variant * 13) % 23;
+      if (edge === 0) {
+        p(x, y, grain < 5 ? NQ.green : grassAt(x, y, 0));
+      } else if (edge === 1 || (edge === 2 && grain < 11)) {
+        p(x, y, grain < 6 ? NQ.green : NQ.leaf);
+      } else if (
+        edge > 3 &&
+        soilPatches[variant]!.some(
+          ([cx, cy, rx, ry]) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < (grain < 6 ? 0.66 : 1),
+        )
+      ) {
+        p(x, y, grain < 5 ? NQ.sand : NQ.tan);
+      } else {
+        p(x, y, grain < (edge < 4 ? 10 : 5) ? NQ.leaf : NQ.lime);
+      }
+    }
+  }
+}
 const waterAt = (x: number, y: number, glint: boolean, flow = 0): string => {
   const upperY = 4 + flow;
   const upperX = 2 + flow * 2;
@@ -268,6 +311,9 @@ function drawView(px: (n: number) => Px): void {
         p(x, y, d === 1 && (x + y) % 3 === 0 ? NQ.tan : (x * 5 + y * 3) % 11 === 0 ? NQ.beige : NQ.sand);
       }
   }
+  for (let variant = 0; variant < GRASS_ROAD_VARIANTS; variant++)
+    for (let mask = 0; mask < 16; mask++)
+      drawGrassRoad(px(VIEW.GRASS_ROAD + variant * 16 + mask), mask, variant);
   // 名所エリアの さかいの 山なみ：くらい 岩の 山に 雪。マスの はばいっぱいで すきま なく ならぶ（歩ける 茶色の 山と 見わけ）
   drawRidge(px(VIEW.RIDGE), 0);
   drawRidge(px(VIEW.RIDGE2), 1);

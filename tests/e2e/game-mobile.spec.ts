@@ -934,3 +934,40 @@ test('広場でカグラビを相棒に選ぶと、イズミコを連れたリ�
   for (let step = 0; step < 10 && (await dialogue.isVisible()); step++) await dialogue.tap();
   await expect(page.locator('.nq-box-text')).toContainText('イズミコ', { timeout: 20_000 });
 });
+
+test('愛知のとこやの会話をタップで進めて髪型メニューを開く', async ({ page }, info) => {
+  test.setTimeout(120_000);
+  const screen = page.viewportSize()!;
+  await page.setViewportSize({ width: screen.height, height: screen.width });
+  await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
+    times: 1,
+  });
+  await page.goto('/');
+  const state = createNewGame({ name: 'ハル', grade: 1 });
+  state.progress.counters['story.prologue'] = 1;
+  state.progress.counters['story.hero-identity'] = 1;
+  state.progress.counters['visit:aichi-town'] = 1;
+  state.progress.counters['dev:all'] = 1;
+  state.progress.counters['story.town.aichi'] = 1;
+  state.progress.currentIsland = 'tokai';
+  state.progress.fieldSnapshot.facing = 'up';
+  state.progress.currentArea = 'aichi';
+  state.progress.currentMap = 'aichi-town';
+  state.progress.position = { x: 39 * 16, y: 19 * 16 };
+  await seedFirstSaveSlot(page, state);
+  await page.getByRole('menuitem', { name: /つづきから/ }).tap();
+  await page.getByRole('button', { name: /スロット 1/ }).tap();
+  await expect(page.locator('canvas[data-player-tile]')).toHaveAttribute('data-player-tile', '39,19');
+  await page.getByRole('button', { name: 'はなす', exact: true }).tap();
+
+  const dialogue = page.getByRole('dialog', { name: 'かいわ' });
+  const line = dialogue.locator('.nq-dlg-text');
+  for (const expected of [/かみがた.*竹島/, /うかぶ.*(?:島|しま)/, /どんな かみがた/]) {
+    if ((await line.getAttribute('aria-live')) === 'off') await line.tap();
+    await expect(line).toContainText(expected);
+    if (expected.source.includes('竹島'))
+      await page.screenshot({ path: info.outputPath('aichi-barber.png') });
+    await line.tap();
+  }
+  await expect(page.locator('.nq-barber')).toBeVisible();
+});

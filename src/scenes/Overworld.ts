@@ -234,7 +234,7 @@ import {
 } from './overworld/chapterMilestones';
 import { presentDialogue } from './overworld/dialogueFlow';
 import { currentMichiruGuideKey, type MichiruGuideKey } from './overworld/michiruGuide';
-import { resolveQuestGuidance } from './overworld/questGuidance';
+import { aomoriGuidePoints, resolveQuestGuidance } from './overworld/questGuidance';
 import { directionToTile, guidanceMarker } from './overworld/questDirection';
 import { journalMapProps, journalOpenProps } from './overworld/adventureJournal';
 import type { FieldPartner } from './overworld/fieldPartner';
@@ -1707,10 +1707,9 @@ export class OverworldScene extends Phaser.Scene {
       talk: this.talk.bind(this),
       chooseCompanion: () => this.chooseStoryCompanion(true),
       companionName: (id: string) => this.content()?.monsters.get(id)?.name ?? id,
-      nickname: (_uid: string, id: string) =>
-        aomoriNickname(
-          this.root('travel'),
-          this.content()?.monsters.get(id)?.name ?? t('field.aomoriRoute.newAlly'),
+      nickname: (id: string, art: string) =>
+        aomoriNickname(this.root('travel'), this.content()?.monsters.get(id)?.name, art, () =>
+          this.renderHud(),
         ),
       startRival: (data: BattleSceneData) => this.startBattle(data, { type: 'aomori-rival' }),
       refresh: () => {
@@ -2562,6 +2561,8 @@ export class OverworldScene extends Phaser.Scene {
       links: this.interPrefecture.entries(),
       player: this.player?.active ? this.playerTile() : [0, 0],
       width: this.map.width,
+      aomoriNaming: Boolean(this.roots.get('travel')?.querySelector('.nq-story-name')),
+      ...aomoriGuidePoints(this.mapKey, this.map),
       tracked: this.registry.get('adventureGoal') as
         { areaId: string; id: string; regionId?: string } | undefined,
     });

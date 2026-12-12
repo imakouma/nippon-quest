@@ -67,6 +67,9 @@
 .nq-question-canvas[data-layout='portrait'] .nq-nb-block-controls {
   gap: 8px;
 }
+.nq-question-canvas[data-layout='portrait'] .nq-q-sort-order > .nq-q-prompt {
+  display: block;
+}
 .nq-question-canvas[data-layout='portrait'] .nq-sort-cards:not(.nq-sort-vertical) {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -74,6 +77,8 @@
 .nq-question-canvas[data-layout='portrait'] .nq-sort-card {
   min-width: 0;
   padding: 8px;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
 }
 .nq-question-canvas[data-layout='portrait'] .nq-exp-control {
   grid-template-columns: minmax(0, 1fr) auto;

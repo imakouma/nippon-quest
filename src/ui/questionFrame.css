@@ -1,0 +1,35 @@
+/* ───── 問題の枠（バトルのわざ・名所イベント共通） ───── */
+.nq-bq {
+  position: absolute;
+  inset: 12px;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  background: #0b0d1c;
+  animation: nq-pop-in 0.22s steps(4);
+}
+.nq-bq-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 4px solid var(--nq-white);
+  font-size: 24px;
+}
+.nq-bq-head:not(:has(> :not(:empty))),
+.nq-bq-speech:empty {
+  display: none;
+}
+.nq-bq-timer {
+  flex: 1;
+  min-width: 0;
+}
+.nq-bq-host {
+  position: relative;
+  flex: 1;
+}
+/* ask() に渡す DOM。レンダラーの .nq-q（inset:0）がこの中いっぱいに広がる */
+.nq-bq-slot {
+  position: absolute;
+  inset: 0;
+}

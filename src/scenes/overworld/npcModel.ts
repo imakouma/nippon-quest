@@ -65,12 +65,20 @@ export function npcModel(input: {
     };
   }
   const motif = villagerMotif(area, objectName);
+  const hasJobDialogue = role === 'barber' || role === 'board' || role === 'inn' || role === 'smith';
+  const motifLines = motif
+    ? [
+        {
+          text: text(hasJobDialogue ? `field.townNpcDialogue.${role}.hello` : 'field.villagerTip', {
+            name: motif.name,
+          }),
+        },
+        { text: motif.blurb },
+      ]
+    : [{ text: text('field.villagerHello', { town: area?.town?.name ?? area?.name ?? '' }) }];
+  if (motif && hasJobDialogue) motifLines.push({ text: text(`field.townNpcDialogue.${role}.next`) });
   const fallbackLines =
-    role === 'review-exchange'
-      ? [{ text: text('field.reviewExchangeHello') }]
-      : motif
-        ? [{ text: text('field.villagerTip', { name: motif.name }) }, { text: motif.blurb }]
-        : [{ text: text('field.villagerHello', { town: area?.town?.name ?? area?.name ?? '' }) }];
+    role === 'review-exchange' ? [{ text: text('field.reviewExchangeHello') }] : motifLines;
   return {
     role: resolvedRole,
     name:

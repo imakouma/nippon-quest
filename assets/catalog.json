@@ -1,7 +1,7 @@
 {
   "source": "assets/",
-  "fileCount": 3196,
-  "totalBytes": 224046065,
+  "fileCount": 3201,
+  "totalBytes": 224177095,
   "categories": {
     "audio": { "fileCount": 25, "extensions": ["json", "md", "mp3"], "subdirectories": ["bgm", "se"] },
     "palette": { "fileCount": 2, "extensions": ["gpl", "hex"], "subdirectories": [] },
@@ -16,7 +16,7 @@
       "extensions": ["json", "png"],
       "subdirectories": ["animations", "characters", "monsters"]
     },
-    "tilesets": { "fileCount": 2, "extensions": ["md", "png"], "subdirectories": [] },
+    "tilesets": { "fileCount": 7, "extensions": ["md", "png", "webp"], "subdirectories": [] },
     "treasures": { "fileCount": 47, "extensions": ["webp"], "subdirectories": [] }
   },
   "files": [
@@ -3168,6 +3168,11 @@
     "sprites/monsters/iwate-kagurabi.png",
     "sprites/monsters/iwate-kodamaru.png",
     "tilesets/PROVENANCE.md",
+    "tilesets/aomori-orchard-ground.webp",
+    "tilesets/aomori-orchard-tree-variants.webp",
+    "tilesets/aomori-orchard-tree.webp",
+    "tilesets/aomori-sakura-tree.webp",
+    "tilesets/aomori-woodland-ridges.webp",
     "tilesets/ocean-wave.png",
     "treasures/aichi.webp",
     "treasures/akita.webp",

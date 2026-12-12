@@ -8,6 +8,7 @@ import {
 import { NQ } from '../palette';
 import { addImage, addSheet } from '../sheet';
 import {
+  aomoriFacePixels,
   CLIFF_FACE_BANDS,
   CLIFF_FACE_HEIGHT,
   CLIFF_FACE_SIDES,
@@ -16,22 +17,31 @@ import {
   cliffFaceTextureWidth,
   cliffFaceUvs,
 } from './terrainFaceMaterial';
-import { createField3dCamera, projectField3dPoint, type Field3dPoint } from './field3dProjection';
 import {
+  createField3dCamera,
+  fieldOcclusionY,
+  projectField3dPoint,
+  type Field3dPoint,
+} from './field3dProjection';
+import {
+  appleTreeFrame,
   buildTerrainGeometry,
+  ENEMY_BILLBOARD_DATA_KEY,
   fieldPointForBillboard,
   isCliffFaceVisible,
   PLAYER_BILLBOARD_DATA_KEY,
   orchardTreeDepth,
   shouldRenderTerrainProp,
   terrainBrightnessBand,
+  treeObscuresBillboard,
   TERRAIN_BRIGHTNESS_STEPS,
   type TerrainBounds,
   type TerrainFaceTriangle,
   type TerrainGeometry,
 } from './terrainMeshGeometry';
-import { VIEW } from './overworldView';
+import { AOMORI_EXTRA_GRASS, VIEW } from './overworldView';
 import { isOceanTile, oceanTextureTile, startOceanMotion } from './oceanMotion';
+import { AOMORI_APPLE_TREE, AOMORI_SAKURA_TREE, AOMORI_WOODLAND } from './aomoriOrchardArt';
 import { drawRidge, VIEW_COLS } from './viewTiles';
 
 const TOP_TEXTURE = 'overworld-3d-ground';
@@ -53,8 +63,8 @@ const ORCHARD_TILES = new Set<number>([
 ]);
 
 /** Keep the original tiles on the first band and brighten the higher bands toward white. */
-function buildTerrainTopTexture(scene: Phaser.Scene, source: HTMLCanvasElement): void {
-  if (scene.textures.exists(TOP_TEXTURE)) return;
+function buildTerrainTopTexture(scene: Phaser.Scene, source: HTMLCanvasElement, key: string): void {
+  if (scene.textures.exists(key)) return;
   const atlas = document.createElement('canvas');
   atlas.width = source.width;
   atlas.height = source.height * (TERRAIN_BRIGHTNESS_STEPS + 1);
@@ -71,27 +81,31 @@ function buildTerrainTopTexture(scene: Phaser.Scene, source: HTMLCanvasElement):
     context.fillRect(0, band * source.height, source.width, source.height);
   }
   context.restore();
-  addImage(scene.textures, TOP_TEXTURE, atlas);
+  addImage(scene.textures, key, atlas);
 }
 
-function buildCliffFaceTexture(scene: Phaser.Scene): void {
-  if (scene.textures.exists(FACE_TEXTURE)) return;
+function buildCliffFaceTexture(scene: Phaser.Scene, key: string, aomori: boolean): void {
+  if (scene.textures.exists(key)) return;
   const canvas = document.createElement('canvas');
   canvas.width = cliffFaceTextureWidth();
   canvas.height = CLIFF_FACE_HEIGHT;
   const context = canvas.getContext('2d')!;
+  const draw = (colors: string[], offsetX: number) => {
+    colors.forEach((color, index) => {
+      context.fillStyle = color;
+      context.fillRect(offsetX + (index % CLIFF_FACE_WIDTH), Math.floor(index / CLIFF_FACE_WIDTH), 1, 1);
+    });
+  };
   for (const side of CLIFF_FACE_SIDES) {
     for (const band of CLIFF_FACE_BANDS) {
       const sideIndex = CLIFF_FACE_SIDES.indexOf(side);
       const bandIndex = CLIFF_FACE_BANDS.indexOf(band);
       const offsetX = (sideIndex * CLIFF_FACE_BANDS.length + bandIndex) * CLIFF_FACE_WIDTH;
-      cliffFacePixels(side, band).forEach((color, index) => {
-        context.fillStyle = color;
-        context.fillRect(offsetX + (index % CLIFF_FACE_WIDTH), Math.floor(index / CLIFF_FACE_WIDTH), 1, 1);
-      });
+      draw(aomori ? aomoriFacePixels(side, band) : cliffFacePixels(side, band), offsetX);
     }
   }
-  addImage(scene.textures, FACE_TEXTURE, canvas);
+  if (aomori) draw(aomoriFacePixels('south', 'bottom'), canvas.width - CLIFF_FACE_WIDTH);
+  addImage(scene.textures, key, canvas);
 }
 
 function buildOrchardPropTexture(scene: Phaser.Scene): void {
@@ -127,9 +141,22 @@ function buildOrchardPropTexture(scene: Phaser.Scene): void {
   addSheet(scene.textures, PROP_TEXTURE, canvas, 16, 24);
 }
 
-function buildRidgePropTexture(scene: Phaser.Scene): void {
-  if (scene.textures.exists(RIDGE_TEXTURE)) return;
+function buildRidgePropTexture(scene: Phaser.Scene, key: string, woodland: boolean): void {
+  if (scene.textures.exists(key)) return;
   const canvas = document.createElement('canvas');
+  if (woodland) {
+    const source = scene.textures.get(AOMORI_WOODLAND).getSourceImage() as HTMLCanvasElement;
+    const frame = source.height;
+    canvas.width = 64;
+    canvas.height = 32;
+    const context = canvas.getContext('2d')!;
+    context.drawImage(source, frame * 3, 0, frame, frame, 0, 0, 32, 32);
+    context.translate(64, 0);
+    context.scale(-1, 1);
+    context.drawImage(source, frame * 3, 0, frame, frame, 0, 0, 32, 32);
+    addSheet(scene.textures, key, canvas, 32, 32);
+    return;
+  }
   canvas.width = 32;
   canvas.height = 16;
   const context = canvas.getContext('2d')!;
@@ -143,7 +170,7 @@ function buildRidgePropTexture(scene: Phaser.Scene): void {
       false,
     );
   }
-  addSheet(scene.textures, RIDGE_TEXTURE, canvas, 16, 16);
+  addSheet(scene.textures, key, canvas, 16, 16);
 }
 
 function visibleBounds(
@@ -213,14 +240,15 @@ function topUvs(
   secondTriangle: boolean,
   textureWidth: number,
   textureHeight: number,
+  tilePixels: number,
 ): number[] {
   const col = tileId % VIEW_COLS;
   const row = Math.floor(tileId / VIEW_COLS);
   const inset = 0.25;
-  const u0 = (col * 16 + inset) / textureWidth;
-  const u1 = ((col + 1) * 16 - inset) / textureWidth;
-  const v0 = (row * 16 + inset) / textureHeight;
-  const v1 = ((row + 1) * 16 - inset) / textureHeight;
+  const u0 = (col * tilePixels + inset) / textureWidth;
+  const u1 = ((col + 1) * tilePixels - inset) / textureWidth;
+  const v0 = (row * tilePixels + inset) / textureHeight;
+  const v1 = ((row + 1) * tilePixels - inset) / textureHeight;
   return secondTriangle ? [u1, v0, u0, v1, u1, v1] : [u0, v0, u0, v1, u1, v0];
 }
 
@@ -245,24 +273,35 @@ export function addTerrainMesh(
   elevation: TerrainElevation,
   tileSize: number,
   blockedTiles: readonly boolean[] = [],
+  groundKey = 'overworld-view',
+  aomoriOrchard = false,
 ): boolean {
   if (scene.game.renderer.type !== Phaser.WEBGL) return false;
-  buildCliffFaceTexture(scene);
+  const detailedGround = groundKey !== 'overworld-view';
+  const faceKey = detailedGround ? `${FACE_TEXTURE}-aomori` : FACE_TEXTURE;
+  buildCliffFaceTexture(scene, faceKey, detailedGround);
   buildOrchardPropTexture(scene);
-  if (tileIds.some(isRidge)) buildRidgePropTexture(scene);
-  const groundTexture = scene.textures.get('overworld-view').getSourceImage() as HTMLCanvasElement;
-  buildTerrainTopTexture(scene, groundTexture);
-  const bandTileCount = (groundTexture.height / 16) * VIEW_COLS;
+  const woodland = aomoriOrchard && scene.textures.exists(AOMORI_WOODLAND);
+  const ridgeKey = woodland ? `${RIDGE_TEXTURE}-aomori` : RIDGE_TEXTURE;
+  if (tileIds.some(isRidge)) buildRidgePropTexture(scene, ridgeKey, woodland);
+  const groundTexture = scene.textures.get(groundKey).getSourceImage() as HTMLCanvasElement;
+  const tilePixels = groundTexture.width / VIEW_COLS;
+  const topKey = groundKey === 'overworld-view' ? TOP_TEXTURE : `${TOP_TEXTURE}-aomori`;
+  buildTerrainTopTexture(scene, groundTexture, topKey);
+  const bandTileCount = (groundTexture.height / tilePixels) * VIEW_COLS;
   const atlasHeight = groundTexture.height * (TERRAIN_BRIGHTNESS_STEPS + 1);
   let visibleOcean = false;
-  if (tileIds.some(isOceanTile)) startOceanMotion(scene, () => visibleOcean, TOP_TEXTURE);
-  const topMesh = scene.add.mesh(0, 0, TOP_TEXTURE).setDepth(-1000);
-  const faceMesh = scene.add.mesh(0, 0, FACE_TEXTURE).setDepth(-999);
+  if (tileIds.some(isOceanTile)) startOceanMotion(scene, () => visibleOcean, topKey, tilePixels);
+  const topMesh = scene.add.mesh(0, 0, topKey).setDepth(-1000);
+  const faceMesh = scene.add.mesh(0, 0, faceKey).setDepth(-999);
   const rimGraphics = scene.add.graphics().setDepth(-998);
   const rimColor = Phaser.Display.Color.HexStringToColor(NQ.forest).color;
   scene.sys.updateList.remove(topMesh);
   scene.sys.updateList.remove(faceMesh);
-  const groundTiles = tileIds.map((tile) => (ORCHARD_TILES.has(tile) || isRidge(tile) ? VIEW.GRASS : tile));
+  const hasSakura = aomoriOrchard && scene.textures.exists(AOMORI_SAKURA_TREE);
+  const groundTiles = tileIds.map((tile) =>
+    ORCHARD_TILES.has(tile) || isRidge(tile) || (hasSakura && tile === VIEW.SAKURA) ? VIEW.GRASS : tile,
+  );
   for (const mesh of [topMesh, faceMesh]) {
     mesh.hideCCW = false;
     mesh.ignoreDirtyCache = true;
@@ -303,13 +342,17 @@ export function addTerrainMesh(
       } else {
         tileId += terrainBrightnessBand(a.height / ELEVATION_UNIT_PX) * bandTileCount;
       }
-      return topUvs(tileId, index % 2 === 1, groundTexture.width, atlasHeight);
+      return topUvs(tileId, index % 2 === 1, groundTexture.width, atlasHeight, tilePixels);
     });
     addMeshVertices(topMesh, topPoints, topUv);
 
     cliffFaces = geometry.faces;
     facePoints = cliffFaces.flatMap((triangle) => triangle.vertices);
-    const faceUv = geometry.faces.flatMap((triangle, index) => cliffFaceUvs(triangle, index % 2 === 1));
+    const faceUv = geometry.faces.flatMap((triangle, index) => {
+      const tile = triangle.tileId ?? -1;
+      const road = detailedGround && tile >= VIEW.GRASS_ROAD && tile < AOMORI_EXTRA_GRASS;
+      return cliffFaceUvs(triangle, index % 2 === 1, road);
+    });
     addMeshVertices(faceMesh, facePoints, faceUv);
     // Phaser reorders its face list by depth after each projection.
     cliffMeshFaces = [...faceMesh.faces];
@@ -331,8 +374,10 @@ export function addTerrainMesh(
       for (let x = bounds.x; x < endX; x++) {
         const tile = tileIds[y * elevation.width + x] ?? -1;
         const ridge = isRidge(tile);
+        const sakura = hasSakura && tile === VIEW.SAKURA;
         if (
           !ridge &&
+          !sakura &&
           (!ORCHARD_TILES.has(tile) ||
             !shouldRenderTerrainProp(x, y, blockedTiles[y * elevation.width + x] ?? false))
         )
@@ -343,12 +388,26 @@ export function addTerrainMesh(
           z: (y + 1) * tileSize,
         };
         const peach = tile === VIEW.ORCHARD_PEACH || tile === VIEW.ORCHARD_PEACH_ALT;
+        const tree = !sakura && aomoriOrchard && !peach && scene.textures.exists(AOMORI_APPLE_TREE);
+        const texture = ridge
+          ? ridgeKey
+          : sakura
+            ? AOMORI_SAKURA_TREE
+            : tree
+              ? AOMORI_APPLE_TREE
+              : PROP_TEXTURE;
         const image = scene.add
           .image(
             point.x,
             point.z,
-            ridge ? RIDGE_TEXTURE : PROP_TEXTURE,
-            ridge ? Number(tile === VIEW.RIDGE2) : Number(peach),
+            texture,
+            ridge
+              ? Number(tile === VIEW.RIDGE2)
+              : sakura
+                ? undefined
+                : tree
+                  ? appleTreeFrame(x, y)
+                  : Number(peach),
           )
           .setOrigin(0.5, 1)
           .setDepth(point.z);
@@ -415,8 +474,11 @@ export function addTerrainMesh(
     }
     for (const prop of props) {
       const projected = projectField3dPoint(prop.point, fieldCamera);
-      const ridge = prop.image.texture.key === RIDGE_TEXTURE;
-      const scale = projected.scale * (ridge ? 1 : 0.85);
+      const ridge = prop.image.texture.key === ridgeKey;
+      const detailed =
+        prop.image.texture.key === AOMORI_APPLE_TREE || prop.image.texture.key === AOMORI_SAKURA_TREE;
+      const scale =
+        projected.scale * (detailed ? 21 / prop.image.width : ridge ? 16 / prop.image.width : 0.85);
       prop.image
         .setPosition(centerX + projected.x, centerZ + projected.y)
         .setScale(scale, ridge ? scale * 1.5 : scale);
@@ -477,7 +539,11 @@ export function addTerrainMesh(
     else if (entry && building.mask === entry.mask) building.clearMask();
   };
 
+  const buildingBounds: { depth: number; bounds: Phaser.Geom.Rectangle }[] = [];
+  const enemyBounds: typeof buildingBounds = [];
   const projectBillboards = () => {
+    buildingBounds.length = 0;
+    enemyBounds.length = 0;
     if (!playerSprite?.active)
       playerSprite = scene.children.list.find(
         (child): child is Phaser.GameObjects.Sprite =>
@@ -501,7 +567,9 @@ export function addTerrainMesh(
       if (
         !child.visible ||
         child.texture.key === PROP_TEXTURE ||
-        child.texture.key === RIDGE_TEXTURE ||
+        child.texture.key === AOMORI_APPLE_TREE ||
+        child.texture.key === AOMORI_SAKURA_TREE ||
+        child.texture.key === ridgeKey ||
         child.scrollFactorX !== 1 ||
         child.scrollFactorY !== 1
       )
@@ -514,6 +582,19 @@ export function addTerrainMesh(
         child.y,
         typeof storedElevation === 'number' ? storedElevation : undefined,
       );
+      const key = child.texture.key;
+      const building =
+        child instanceof Phaser.GameObjects.Image &&
+        (key.startsWith('field.landmarks.') ||
+          key.startsWith('fld.struct.') ||
+          key.startsWith('fld.station.') ||
+          key === 'fld.icon.town');
+      const enemy = aomoriOrchard && child.getData(ENEMY_BILLBOARD_DATA_KEY) === true;
+      if (building || enemy) {
+        const fixedBounds = child.getBounds();
+        fixedBounds.y += fieldOcclusionY(point) - child.y;
+        (building ? buildingBounds : enemyBounds).push({ depth: child.depth, bounds: fixedBounds });
+      }
       if (point.x < left || point.x > right || point.z < top || point.z > bottom) continue;
       projectedBillboards.push({
         object: child,
@@ -547,10 +628,21 @@ export function addTerrainMesh(
     update();
     const hero = projectBillboards();
     for (const prop of props) {
-      const depth =
-        prop.image.texture.key === RIDGE_TEXTURE
-          ? prop.point.z
-          : orchardTreeDepth(prop.point.z, prop.image.getBounds(treeBounds), hero);
+      if (prop.image.texture.key === ridgeKey) continue;
+      const bounds = prop.image.getBounds(treeBounds);
+      const depth = orchardTreeDepth(prop.point.z, bounds, hero);
+      const apple = prop.image.texture.key === AOMORI_APPLE_TREE;
+      const halfWidth =
+        apple || prop.image.texture.key === AOMORI_SAKURA_TREE ? 10.5 : prop.image.width * 0.425;
+      const bottom = fieldOcclusionY(prop.point);
+      const fixedBounds = {
+        left: prop.point.x - halfWidth,
+        right: prop.point.x + halfWidth,
+        top: bottom - (2 * halfWidth * prop.image.height) / prop.image.width,
+        bottom,
+      };
+      const hidesEnemy = apple && treeObscuresBillboard(prop.point.z, fixedBounds, enemyBounds);
+      prop.image.setVisible(!hidesEnemy && !treeObscuresBillboard(prop.point.z, fixedBounds, buildingBounds));
       if (prop.image.depth !== depth) prop.image.setDepth(depth);
     }
     // Phaser sorts before PRE_RENDER, so apply any new tree depths before drawing.

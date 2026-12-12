@@ -86,8 +86,12 @@ export function TextInputView({
   const compact = (value: string) => stripRuby(value).replaceAll('{{INPUT}}', '').replace(/\s+/g, '');
   const promptRepeated =
     !!payload.template && !payload.promptImage && compact(template) === compact(payload.prompt);
-  const promptId = promptRepeated ? 'nq-question-template' : 'nq-question-prompt';
+  const equationOnLeft = numberPad && promptRepeated && payload.answers.length === 1;
+  const promptId = promptRepeated && !equationOnLeft ? 'nq-question-template' : 'nq-question-prompt';
   const suffixRepeated = !!payload.suffix && template.trimEnd().endsWith(payload.suffix);
+  const standaloneNumber =
+    numberPad && payload.answers.length === 1 && (equationOnLeft || !pieces[0]?.trim());
+  const numericUnit = equationOnLeft ? payload.suffix : pieces[1]?.trim() || payload.suffix;
   // shortcut: 32文字を超える単一回答は独立行にする。複数欄の長文が必要になったらレイアウトモデルへ分ける。
   const answerOnOwnRow = payload.answers.length === 1 && compact(pieces[0] ?? '').length > 32;
   const inputAt = (index: number) => (
@@ -145,8 +149,20 @@ export function TextInputView({
         }}
       />
     );
+  const submitButton = (
+    <button
+      type="button"
+      class="nq-btn nq-input-submit"
+      disabled={done || values.some((v) => !v.trim())}
+      aria-keyshortcuts="Enter"
+      onClick={() => finish(false)}
+    >
+      {t('question.answerSubmit')}
+    </button>
+  );
+
   return (
-    <div class={`nq-q nq-q-input${reading ? ' nq-q-reading' : ''}`}>
+    <div class={`nq-q nq-q-input${reading ? ' nq-q-reading' : ''}${numberPad ? ' nq-q-split' : ''}`}>
       <TimerBar ms={ctx.timeLimitMs} running={!done} onTimeout={() => finish(true)} />
       {canSpeakPrompt(ctx.question) && (
         <QuestionHeaderPortal slot="speech">
@@ -160,7 +176,7 @@ export function TextInputView({
           </button>
         </QuestionHeaderPortal>
       )}
-      {!promptRepeated && (
+      {(!promptRepeated || equationOnLeft) && (
         <div
           id="nq-question-prompt"
           class={payload.promptImageAlt ? 'nq-q-prompt nq-input-illustrated-prompt' : 'nq-q-prompt'}
@@ -180,81 +196,78 @@ export function TextInputView({
           )}
         </div>
       )}
-      <div
-        id={promptRepeated ? 'nq-question-template' : undefined}
-        class={`nq-input-template${answerOnOwnRow ? ' nq-input-template-stacked' : ''}`}
-      >
-        {answerOnOwnRow ? (
-          <>
-            <RubyLabel text={pieces[0] ?? ''} grade={ctx.grade} class="nq-input-question-text" />
-            <span class="nq-input-answer-row">
-              {inputAt(0)}
-              <RubyLabel text={pieces[1] ?? ''} grade={ctx.grade} />
-            </span>
-          </>
-        ) : (
-          pieces.map((piece, index) => (
-            <span key={index}>
-              <RubyLabel text={piece} grade={ctx.grade} />
-              {index < payload.answers.length && inputAt(index)}
-            </span>
-          ))
+      <div class="nq-input-answer">
+        <div class={`nq-input-entry${standaloneNumber ? ' nq-input-entry-centered' : ''}`}>
+          <div
+            id={promptRepeated && !equationOnLeft ? 'nq-question-template' : undefined}
+            class={`nq-input-template${answerOnOwnRow ? ' nq-input-template-stacked' : ''}`}
+          >
+            {standaloneNumber ? (
+              inputAt(0)
+            ) : answerOnOwnRow ? (
+              <>
+                <RubyLabel text={pieces[0] ?? ''} grade={ctx.grade} class="nq-input-question-text" />
+                <span class="nq-input-answer-row">
+                  {inputAt(0)}
+                  <RubyLabel text={pieces[1] ?? ''} grade={ctx.grade} />
+                </span>
+              </>
+            ) : (
+              pieces.map((piece, index) => (
+                <span key={index}>
+                  <RubyLabel text={piece} grade={ctx.grade} />
+                  {index < payload.answers.length && inputAt(index)}
+                </span>
+              ))
+            )}
+          </div>
+          {standaloneNumber
+            ? numericUnit && <RubyLabel text={numericUnit} class="nq-input-suffix" />
+            : payload.suffix &&
+              !suffixRepeated && <RubyLabel text={payload.suffix} class="nq-input-suffix" />}
+        </div>
+        {numberPad && (
+          <div class="nq-input-number-pad" role="group" aria-label={t('question.textInputNumberPad')}>
+            {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map((digit) => (
+              <button
+                key={digit}
+                type="button"
+                class="nq-btn"
+                disabled={done}
+                onClick={() => typeOnPad(digit)}
+              >
+                {digit}
+              </button>
+            ))}
+            <button
+              type="button"
+              class="nq-btn nq-input-pad-action"
+              aria-label={t('question.textInputClear')}
+              disabled={done}
+              onClick={() => typeOnPad('clear')}
+            >
+              ❌
+            </button>
+            {submitButton}
+            {decimalKey && (
+              <button type="button" class="nq-btn" disabled={done} onClick={() => typeOnPad('.')}>
+                .
+              </button>
+            )}
+            {negativeKey && (
+              <button type="button" class="nq-btn" disabled={done} onClick={() => typeOnPad('-')}>
+                −
+              </button>
+            )}
+          </div>
         )}
       </div>
-      {payload.suffix && !suffixRepeated && <RubyLabel text={payload.suffix} class="nq-input-suffix" />}
-      {numberPad && (
-        <div class="nq-input-number-pad" role="group" aria-label={t('question.textInputNumberPad')}>
-          {['1', '2', '3'].map((digit) => (
-            <button key={digit} type="button" class="nq-btn" disabled={done} onClick={() => typeOnPad(digit)}>
-              {digit}
-            </button>
-          ))}
-          <span class="nq-input-pad-spacer" aria-hidden="true" />
-          {['4', '5', '6'].map((digit) => (
-            <button key={digit} type="button" class="nq-btn" disabled={done} onClick={() => typeOnPad(digit)}>
-              {digit}
-            </button>
-          ))}
-          <button
-            type="button"
-            class="nq-btn nq-input-pad-action"
-            aria-label={t('question.textInputClear')}
-            disabled={done}
-            onClick={() => typeOnPad('clear')}
-          >
-            ❌
-          </button>
-          {['7', '8', '9', '0'].map((digit) => (
-            <button key={digit} type="button" class="nq-btn" disabled={done} onClick={() => typeOnPad(digit)}>
-              {digit}
-            </button>
-          ))}
-          {decimalKey && (
-            <button type="button" class="nq-btn" disabled={done} onClick={() => typeOnPad('.')}>
-              .
-            </button>
-          )}
-          {negativeKey && (
-            <button type="button" class="nq-btn" disabled={done} onClick={() => typeOnPad('-')}>
-              −
-            </button>
-          )}
-        </div>
-      )}
       {reading && (
         <div id="nq-reading-error" class="nq-reading-error" role="alert" aria-atomic="true">
           {invalidIndex >= 0 && !done ? t('question.hiraganaOnly') : ''}
         </div>
       )}
-      <button
-        type="button"
-        class="nq-btn nq-input-submit"
-        disabled={done || values.some((v) => !v.trim())}
-        aria-keyshortcuts="Enter"
-        onClick={() => finish(false)}
-      >
-        {t('question.answerSubmit')}
-      </button>
+      {!numberPad && submitButton}
     </div>
   );
 }

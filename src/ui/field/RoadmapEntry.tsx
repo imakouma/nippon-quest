@@ -24,7 +24,6 @@ type Props = {
   nodes: RoadmapNode[];
   available: Set<string>;
   onOpen: (subject: string, grade: number) => void;
-  onContinue: (unitId: string) => void;
 };
 
 export function RoadmapEntryTitle() {
@@ -36,17 +35,8 @@ export function RoadmapEntryTitle() {
   );
 }
 
-export function RoadmapEntry({ nodes, available, onOpen, onContinue }: Props) {
+export function RoadmapEntry({ nodes, available, onOpen }: Props) {
   const [selected, setSelected] = useState<Record<string, number>>({});
-  const recent = nodes
-    .filter(
-      (node) =>
-        node.lastStudiedAt &&
-        available.has(node.subject) &&
-        node.visibility === 'revealed' &&
-        node.state !== 'locked',
-    )
-    .sort((a, b) => (b.lastStudiedAt ?? 0) - (a.lastStudiedAt ?? 0))[0];
 
   return (
     <section class="nq-learning-entry" aria-label={displayText(t('field.learningEntryTitle'))}>
@@ -143,11 +133,6 @@ export function RoadmapEntry({ nodes, available, onOpen, onContinue }: Props) {
           </span>
         ))}
       </div>
-      {recent && (
-        <button type="button" class="nq-learning-continue" onClick={() => onContinue(recent.id)}>
-          <RubyLabel text={t('field.learningContinue')} /> › <RubyLabel text={recent.name} />
-        </button>
-      )}
     </section>
   );
 }
