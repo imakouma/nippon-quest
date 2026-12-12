@@ -1,0 +1,543 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "nihonquest-legacy-seikatsu",
+      "title": "NIHON QUEST 旧教材[きゅうきょうざい]",
+      "publisher": "NIHON QUEST",
+      "url": "https://github.com/imakouma/nippon-quest",
+      "published": "旧版",
+      "checkedAt": "2026-12-12",
+      "locator": "統合前の main に含まれる旧問題"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "seikatsu.g1.hokkaido-shizen.legacy-practice",
+      "subject": "seikatsu",
+      "grade": 1,
+      "unit": "seikatsu.g1.hokkaido-shizen",
+      "name": "北海道[ほっかいどう]のしぜんときせつ",
+      "description": "北海道[ほっかいどう]のしぜんときせつの 練習[れんしゅう]問題[もんだい]。",
+      "kind": "concept",
+      "memoryType": "mixed",
+      "sourceIds": ["nihonquest-legacy-seikatsu"],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "seikatsu.g1.kanto-shizen.legacy-practice",
+      "subject": "seikatsu",
+      "grade": 1,
+      "unit": "seikatsu.g1.kanto-shizen",
+      "name": "関東[かんとう]のしぜんとあそび",
+      "description": "関東[かんとう]のしぜんとあそびの 練習[れんしゅう]問題[もんだい]。",
+      "kind": "concept",
+      "memoryType": "mixed",
+      "sourceIds": ["nihonquest-legacy-seikatsu"],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "seikatsu.g2.hokkaido-kurashi.legacy-practice",
+      "subject": "seikatsu",
+      "grade": 2,
+      "unit": "seikatsu.g2.hokkaido-kurashi",
+      "name": "北海道[ほっかいどう]のくらしと生[い]きもの",
+      "description": "北海道[ほっかいどう]のくらしと生[い]きものの 練習[れんしゅう]問題[もんだい]。",
+      "kind": "concept",
+      "memoryType": "mixed",
+      "sourceIds": ["nihonquest-legacy-seikatsu"],
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "seikatsu.g2.kanto-machi.legacy-practice",
+      "subject": "seikatsu",
+      "grade": 2,
+      "unit": "seikatsu.g2.kanto-machi",
+      "name": "関東[かんとう]のまちとくらし",
+      "description": "関東[かんとう]のまちとくらしの 練習[れんしゅう]問題[もんだい]。",
+      "kind": "concept",
+      "memoryType": "mixed",
+      "sourceIds": ["nihonquest-legacy-seikatsu"],
+      "review": {
+        "status": "draft"
+      }
+    }
+  ],
+  "relations": [],
+  "questionLinks": [
+    {
+      "questionId": "seikatsu.g1.hokkaido-shizen.0001",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g1.hokkaido-shizen.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g1.hokkaido-shizen.0002",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g1.hokkaido-shizen.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g1.hokkaido-shizen.0003",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g1.hokkaido-shizen.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g1.hokkaido-shizen.0004",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g1.hokkaido-shizen.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g1.hokkaido-shizen.0005",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g1.hokkaido-shizen.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g1.hokkaido-shizen.0006",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g1.hokkaido-shizen.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g1.hokkaido-shizen.0007",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g1.hokkaido-shizen.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g1.hokkaido-shizen.0008",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g1.hokkaido-shizen.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g1.hokkaido-shizen.0009",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g1.hokkaido-shizen.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g1.hokkaido-shizen.0010",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g1.hokkaido-shizen.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g1.kanto-shizen.0001",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g1.kanto-shizen.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g1.kanto-shizen.0002",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g1.kanto-shizen.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g1.kanto-shizen.0003",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g1.kanto-shizen.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g1.kanto-shizen.0004",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g1.kanto-shizen.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g1.kanto-shizen.0005",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g1.kanto-shizen.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g1.kanto-shizen.0006",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g1.kanto-shizen.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g1.kanto-shizen.0007",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g1.kanto-shizen.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g2.hokkaido-kurashi.0001",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g2.hokkaido-kurashi.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g2.hokkaido-kurashi.0002",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g2.hokkaido-kurashi.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g2.hokkaido-kurashi.0003",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g2.hokkaido-kurashi.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g2.hokkaido-kurashi.0004",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g2.hokkaido-kurashi.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g2.hokkaido-kurashi.0005",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g2.hokkaido-kurashi.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g2.hokkaido-kurashi.0006",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g2.hokkaido-kurashi.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g2.hokkaido-kurashi.0007",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g2.hokkaido-kurashi.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g2.hokkaido-kurashi.0008",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g2.hokkaido-kurashi.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g2.hokkaido-kurashi.0009",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g2.hokkaido-kurashi.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g2.hokkaido-kurashi.0010",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g2.hokkaido-kurashi.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g2.kanto-machi.0001",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g2.kanto-machi.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g2.kanto-machi.0002",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g2.kanto-machi.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g2.kanto-machi.0003",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g2.kanto-machi.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g2.kanto-machi.0004",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g2.kanto-machi.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g2.kanto-machi.0005",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g2.kanto-machi.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g2.kanto-machi.0006",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g2.kanto-machi.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g2.kanto-machi.0007",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g2.kanto-machi.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g2.kanto-machi.0008",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g2.kanto-machi.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "seikatsu.g2.kanto-machi.0009",
+      "concepts": [
+        {
+          "conceptId": "seikatsu.g2.kanto-machi.legacy-practice",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.5,
+      "reviewStatus": "draft",
+      "misconceptionSignals": []
+    }
+  ]
+}
