@@ -9,6 +9,7 @@ import { oceanTextureTile, startOceanMotion } from './oceanMotion';
 import { addTerrainMesh } from './terrainMesh';
 import { buildViewTexture, VIEW_COLS } from './viewTiles';
 import { aomoriGroundAtlas } from './aomoriOrchardArt';
+import { aomoriFacePixels } from './terrainFaceMaterial';
 
 /** Tiledのbackgroundを保ったまま、フィールド用の見た目レイヤーをSceneへ重ねる。 */
 const FACE_TEXTURE = 'overworld-elevation-cliff';
@@ -19,19 +20,21 @@ function faceColor(x: number, y: number, height: number): string {
   return (x + Math.floor(y / 3) * 5) % 7 === 0 ? NQ.brown : NQ.tan;
 }
 
-function buildFaceTexture(scene: Phaser.Scene): void {
-  const key = FACE_TEXTURE;
+function buildFaceTexture(scene: Phaser.Scene, key: string, detailed: boolean): void {
   if (scene.textures.exists(key)) return;
   const canvas = document.createElement('canvas');
   canvas.width = 64;
   canvas.height = 16;
   const context = canvas.getContext('2d')!;
+  const surface = aomoriFacePixels('south', 'single');
   for (let frame = 0; frame < 4; frame++) {
     const height = (frame + 1) * 4;
     const left = frame * 16;
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < 16; x++) {
-        context.fillStyle = faceColor(x, y, height);
+        context.fillStyle = detailed
+          ? surface[Math.floor((y * 4) / height) * 16 + x]!
+          : faceColor(x, y, height);
         context.fillRect(left + x, y, 1, 1);
       }
     }
@@ -56,19 +59,21 @@ export function addOverworldViewLayer(
   if (!background) return false;
   const blockedTiles =
     map.getLayer('collision')?.data.flatMap((row) => row.map((tile) => tile.index > 0)) ?? [];
+  const base = 'overworld-view';
+  const webgl = scene.game.renderer.type === Phaser.WEBGL;
+  const ground = grassRoad ? aomoriGroundAtlas(scene, base, VIEW_COLS, webgl ? 32 : 16) : base;
   const ids = overworldView(
     background.data.flatMap((row) => row.map((tile) => tile.index)),
     map.width,
     map.height,
     grassRoad,
+    ground !== base,
   );
-  const base = 'overworld-view';
-  const webgl = scene.game.renderer.type === Phaser.WEBGL;
-  const ground = grassRoad ? aomoriGroundAtlas(scene, base, VIEW_COLS, webgl ? 32 : 16) : base;
   if (addTerrainMesh(scene, ids, elevation, tileSize, blockedTiles, ground, grassRoad)) return true;
   if (ids.some((tile) => tile >= VIEW.WATER && tile <= VIEW.WATER_GLINT))
     startOceanMotion(scene, undefined, ground);
-  buildFaceTexture(scene);
+  const faceKey = ground !== base ? `${FACE_TEXTURE}-aomori` : FACE_TEXTURE;
+  buildFaceTexture(scene, faceKey, ground !== base);
   const viewMap = scene.make.tilemap({
     tileWidth: tileSize,
     tileHeight: tileSize,
@@ -94,7 +99,7 @@ export function addOverworldViewLayer(
   }
   for (const face of view.faces)
     scene.add
-      .image(face.x, face.y, FACE_TEXTURE, face.height / 4 - 1)
+      .image(face.x, face.y, faceKey, face.height / 4 - 1)
       .setOrigin(0, 0)
       .setDepth(0);
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => viewMap.destroy());

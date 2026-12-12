@@ -6,6 +6,7 @@ export const CLIFF_FACE_HEIGHT = 4;
 
 const SIDES: readonly TerrainFaceTriangle['side'][] = ['south', 'east', 'west'];
 const BANDS: readonly TerrainFaceTriangle['band'][] = ['single', 'top', 'middle', 'bottom'];
+const ROAD_FACE = SIDES.length * BANDS.length;
 
 const fillRow = (pixels: string[], y: number, color: string): void => {
   pixels.fill(color, y * CLIFF_FACE_WIDTH, (y + 1) * CLIFF_FACE_WIDTH);
@@ -57,18 +58,37 @@ export function cliffFacePixels(
   return pixels;
 }
 
-export const cliffFaceTextureWidth = (): number => SIDES.length * BANDS.length * CLIFF_FACE_WIDTH;
+export const cliffFaceTextureWidth = (): number => (ROAD_FACE + 1) * CLIFF_FACE_WIDTH;
+
+export function aomoriFacePixels(
+  side: TerrainFaceTriangle['side'],
+  band: TerrainFaceTriangle['band'],
+): string[] {
+  const light = side === 'south';
+  return Array.from({ length: CLIFF_FACE_WIDTH * CLIFF_FACE_HEIGHT }, (_, i) => {
+    const x = i % CLIFF_FACE_WIDTH;
+    const y = Math.floor(i / CLIFF_FACE_WIDTH);
+    const grain = (x * 7 + y * 11 + x * y) % 13;
+    if (y === 0 && (band === 'single' || band === 'top')) return grain < 3 ? '#5e783e' : '#486335';
+    if (y === 3 && (band === 'single' || band === 'bottom')) return grain < 4 ? '#755d45' : '#5c4c3d';
+    if (grain < 3) return light ? '#b59d7e' : '#94816a';
+    if (grain < 6) return light ? '#82664d' : '#705a46';
+    return light ? '#9e7f61' : '#886d54';
+  });
+}
 
 export function cliffFaceUvs(
   face: Pick<TerrainFaceTriangle, 'side' | 'band'>,
   secondTriangle: boolean,
+  road = false,
 ): number[] {
-  const frame = SIDES.indexOf(face.side) * BANDS.length + BANDS.indexOf(face.band);
+  const frame = road ? ROAD_FACE : SIDES.indexOf(face.side) * BANDS.length + BANDS.indexOf(face.band);
   const textureWidth = cliffFaceTextureWidth();
   const inset = 0.01;
   const u0 = (frame * CLIFF_FACE_WIDTH + inset) / textureWidth;
   const u1 = ((frame + 1) * CLIFF_FACE_WIDTH - inset) / textureWidth;
-  return secondTriangle ? [u1, 0, u0, 1, u1, 1] : [u0, 0, u0, 1, u1, 0];
+  // Geometry submits [top-left, top-right, bottom-left], then [bottom-left, top-right, bottom-right].
+  return secondTriangle ? [u0, 1, u1, 0, u1, 1] : [u0, 0, u1, 0, u0, 1];
 }
 
 export const CLIFF_FACE_SIDES = SIDES;

@@ -58,7 +58,14 @@ export const VIEW = {
   GRASS_ROAD: 92,
 } as const;
 export const GRASS_ROAD_VARIANTS = 3;
-export const VIEW_COUNT = VIEW.GRASS_ROAD + 16 * GRASS_ROAD_VARIANTS;
+export const AOMORI_EXTRA_GRASS = VIEW.GRASS_ROAD + 16 * GRASS_ROAD_VARIANTS;
+export const AOMORI_GRASS_VARIANTS = 9;
+export const AOMORI_WET_SAND = AOMORI_EXTRA_GRASS + AOMORI_GRASS_VARIANTS - 3;
+export const VIEW_COUNT = AOMORI_WET_SAND + 32;
+
+export function aomoriGrassTile(variant: number): number {
+  return variant < 3 ? VIEW.GRASS + variant : AOMORI_EXTRA_GRASS + variant - 3;
+}
 
 /** background の 番号（fieldArt.ts・core/world/ground.ts） */
 const WATER = 3;
@@ -76,6 +83,7 @@ export function viewTileAt(
   h: number,
   i: number,
   grassRoad = false,
+  detailedGrass = false,
 ): number {
   const t = bg[i]!;
   const x = i % w;
@@ -115,7 +123,7 @@ export function viewTileAt(
     case 163:
     case STAIRS_TILE: {
       const joins = mask((n) => n === 163 || n === STAIRS_TILE);
-      if (grassRoad && t === 163 && mask((n) => n === STAIRS_TILE) === 0) {
+      if (grassRoad && (detailedGrass || (t === 163 && mask((n) => n === STAIRS_TILE) === 0))) {
         return VIEW.GRASS_ROAD + (r % GRASS_ROAD_VARIANTS) * 16 + joins;
       }
       return VIEW.ROAD + joins;
@@ -125,10 +133,19 @@ export function viewTileAt(
     case 1:
     case 13:
     case 14:
+      if (detailedGrass) return aomoriGrassTile(r % AOMORI_GRASS_VARIANTS);
       return r % 23 === 0 ? VIEW.GRASS_FLOWER : r % 3 === 0 ? VIEW.GRASS_TUFT : VIEW.GRASS;
     case 147:
     case 148: {
       const m = mask((n) => n === 147 || n === 148 || n === WATER);
+      const water = detailedGrass ? mask((n) => n === WATER) : 0;
+      if (water) {
+        const direction = 31 - Math.clz32(water & -water);
+        const bit = 1 << direction;
+        const grass = 15 ^ m;
+        const edges = (grass & (bit - 1)) | ((grass >>> 1) & ~(bit - 1));
+        return AOMORI_WET_SAND + direction * 8 + edges;
+      }
       return m !== 15 ? VIEW.SAND_EDGE + m : r % 4 === 0 ? VIEW.SAND2 : VIEW.SAND;
     }
     case 153:
@@ -144,5 +161,10 @@ export function viewTileAt(
 }
 
 /** マップ ぜんぶの 見た目（-1 は その マスは 描かない） */
-export const overworldView = (bg: readonly number[], w: number, h: number, grassRoad = false): number[] =>
-  bg.map((_, i) => viewTileAt(bg, w, h, i, grassRoad));
+export const overworldView = (
+  bg: readonly number[],
+  w: number,
+  h: number,
+  grassRoad = false,
+  detailedGrass = false,
+): number[] => bg.map((_, i) => viewTileAt(bg, w, h, i, grassRoad, detailedGrass));
