@@ -30,8 +30,19 @@ export class MichiruGuidanceController {
     const index = cached.findIndex(([x, y]) => x === player[0] && y === player[1]);
     if (index >= 0 && index === cached.length - 1) return target;
     const next = index >= 0 ? cached[index + 1] : undefined;
-    if (next && this.canMove(...next, ...player)) return next;
-    const path = findMichiruRoute(player, target, this.width, this.height, this.canMove);
+    if (next) {
+      const [x, y] = player;
+      const [nx, ny] = next;
+      const open =
+        x === nx || y === ny
+          ? this.canMove(nx, ny, x, y)
+          : this.canMove(nx, y, x, y) &&
+            this.canMove(x, ny, x, y) &&
+            this.canMove(nx, ny, nx, y) &&
+            this.canMove(nx, ny, x, ny);
+      if (open) return next;
+    }
+    const path = findMichiruRoute(player, target, this.width, this.height, this.canMove, true);
     this.arrowRoute = path ? { target: key, path: [player, ...path] } : undefined;
     return path ? (path[0] ?? target) : null;
   }

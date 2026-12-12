@@ -1,3 +1,4 @@
+import type Phaser from 'phaser';
 import type { ContentIndex } from '../../core/content/loader';
 import type { Area } from '../../core/content/schemas';
 import { developerVisitQuarantined } from '../../core/progression/developerTravel';
@@ -266,7 +267,7 @@ export function areaMapView(input: {
       if (!onBase && target === currentMapKey) hero = [x, y];
     } else if (object.type === 'regionBoss' && area) {
       const regionId = String(objectProp(object, 'region') ?? '');
-      if (regionId && !regionBossDefeated(game?.progress, area.id, regionId))
+      if (regionId && (revealAll || !regionBossDefeated(game?.progress, area.id, regionId)))
         marks.push({ x, y, kind: 'boss', regionId });
     } else if (object.type === 'midboss' && area?.midBoss) {
       const beaten = game?.progress.eventsDone.includes(midBossFlag(area.id)) ?? false;
@@ -488,6 +489,28 @@ export function regionMiniMapView(input: {
 }
 
 /** にほんちずの地方・県ごとの解放状況、スタンプ、中ボス進行を組み立てる。 */
+/** フィールド上の現在地を、陸地の外接矩形の中で正規化する。 */
+export function worldMapFieldPosition(
+  collision: Pick<Phaser.Tilemaps.TilemapLayer, 'forEachTile'>,
+  blockedTile: number,
+  playerTile: () => [number, number],
+): [number, number] | undefined {
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  collision.forEachTile((tile) => {
+    if (tile.index === blockedTile) return;
+    x0 = Math.min(x0, tile.x);
+    y0 = Math.min(y0, tile.y);
+    x1 = Math.max(x1, tile.x);
+    y1 = Math.max(y1, tile.y);
+  });
+  if (x1 < x0) return undefined;
+  const [px, py] = playerTile();
+  return [(px - x0 + 0.5) / (x1 - x0 + 1), (py - y0 + 0.5) / (y1 - y0 + 1)];
+}
+
 export function worldMapRegionViews(input: {
   data: WorldMapData | undefined;
   content: ContentIndex | undefined;

@@ -163,6 +163,7 @@ import {
   visitedAreaIds,
   worldMapArea,
   worldMapRegionViews,
+  worldMapFieldPosition,
   type MapPlace,
   type TiledMapSource,
 } from './overworld/mapModels';
@@ -414,7 +415,8 @@ export class OverworldScene extends Phaser.Scene {
     buildFieldTextures(this);
     const game = this.gs();
     preloadAomoriRescueVisuals(this, this.content(), this.mapKey);
-    if (this.kind() === 'field') preloadRegionBossVisuals(this, this.content(), this.areaId(), game);
+    if (this.kind() === 'field')
+      preloadRegionBossVisuals(this, this.content(), this.areaId(), game, this.devAll());
     queueFieldMaps(this, this.mapKey, this.baseKey());
     queueTownNpcSprites(this, this.kind() === 'town');
   }
@@ -1196,7 +1198,12 @@ export class OverworldScene extends Phaser.Scene {
     const region = area?.regions.find((r) => r.id === regionId);
     const rescue = area && aomoriRescueAt(this.gs(), area.id, regionId);
     const def = region?.boss && this.content()?.monsters.get(rescue?.enemy ?? region.boss.monsterId);
-    if (!area || !region || !def || this.devAll()) return;
+    if (!area || !region || !def) return;
+    if (this.devAll()) {
+      const marker = createBossMarker(this, tx * TILE + 8, ty * TILE + 8, this.rng, def);
+      for (const part of marker.parts) part.setName(`region-boss:${regionId}`);
+      return;
+    }
     if (regionBossDefeated(this.gs()?.progress, area.id, regionId)) return;
     const boss = this.bossMarker(tx, ty, def, true);
     this.regionBosses.set(boss.tile, { regionId, region, boss });
@@ -3368,20 +3375,8 @@ export class OverworldScene extends Phaser.Scene {
     if (!this.content()?.areas.has(areaId)) return null;
     const col = this.colLayer;
     if (this.kind() !== 'field' || !col) return { areaId };
-    let x0 = Infinity;
-    let y0 = Infinity;
-    let x1 = -Infinity;
-    let y1 = -Infinity;
-    col.forEachTile((tile) => {
-      if (tile.index === BLOCK_TILE) return;
-      x0 = Math.min(x0, tile.x);
-      y0 = Math.min(y0, tile.y);
-      x1 = Math.max(x1, tile.x);
-      y1 = Math.max(y1, tile.y);
-    });
-    if (x1 < x0) return { areaId };
-    const [px, py] = this.playerTile();
-    return { areaId, at: [(px - x0 + 0.5) / (x1 - x0 + 1), (py - y0 + 0.5) / (y1 - y0 + 1)] };
+    const at = worldMapFieldPosition(col, BLOCK_TILE, () => this.playerTile());
+    return at ? { areaId, at } : { areaId };
   }
 
   switchMap(request: MapTransitionRequest, checkpoint = true): void {

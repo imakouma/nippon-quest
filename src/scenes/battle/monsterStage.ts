@@ -2,11 +2,16 @@ import type Phaser from 'phaser';
 import type { ContentIndex } from '../../core/content/loader';
 import type { Element, Monster } from '../../core/content/schemas';
 import { MONSTER_SIZE, monsterArt } from '../../rendering/battle/pixelArt';
+import { toCanvas } from '../../rendering/grid';
+import { itemIconGrid } from '../../rendering/itemIcons';
+import { motifArtGrid } from '../../rendering/motifArt';
+import { addImage } from '../../rendering/sheet';
 import { monsterDisplaySize } from '../../rendering/menuArt';
 import { visiblePixelBounds, type PixelBounds } from '../../rendering/monsterImageScale';
 import { designedMonsterArt } from '../../rendering/monsters';
 import type { BattleLayout } from './layout';
 import { createMonsterSprite } from './monsterAnimation';
+import type { MotifFx } from './motions';
 
 /** 地方ボス 56 / 中ボス 40 / 県ボス 48 / 通常 32。 */
 export function monsterStageSize(def: Monster, content: ContentIndex, isBoss: boolean): number {
@@ -109,4 +114,25 @@ export function createStageEnemy(
   // The original animation sheet would override the saved phase texture.
   const sprite = phaseSuffix ? scene.add.image(x, y, key) : createMonsterSprite(scene, def.id, x, y, key);
   return sprite.setDepth(10);
+}
+
+/** モンスターの名産・名所を、必殺技の投射と着弾に使う。 */
+export function monsterMotifFx(
+  textures: Phaser.Textures.TextureManager,
+  content: ContentIndex,
+  def: Monster,
+): MotifFx | null {
+  const motif = content.areas.get(def.area)?.motifs.find((m) => m.id === def.motifId);
+  if (!motif) return null;
+  const tag = `${def.area}-${def.motifId}`;
+  const item = content.items.get(tag);
+  const iconKey = `bt.motif.icon.${tag}`;
+  const bigKey = `bt.motif.big.${tag}`;
+  if (item) addImage(textures, iconKey, toCanvas(itemIconGrid(item)));
+  const scene = motifArtGrid(def.area, motif);
+  if (scene) addImage(textures, bigKey, toCanvas(scene));
+  const icon = item ? iconKey : scene ? bigKey : null;
+  const big = scene ? bigKey : icon;
+  if (!icon || !big) return null;
+  return { icon, big, iconScale: item ? 1 : 0.5, bigScale: scene ? 1 : 2 };
 }
