@@ -248,7 +248,7 @@ import {
   midBossStoryLines,
 } from './overworld/chapterMilestones';
 import { presentDialogue } from './overworld/dialogueFlow';
-import { currentMichiruGuideKey, type MichiruGuideKey } from './overworld/michiruGuide';
+import { currentMichiruGuideKeyFromLinks } from './overworld/michiruGuide';
 import { aomoriGuidePoints, resolveQuestGuidance } from './overworld/questGuidance';
 import { directionToTile, guidanceMarker } from './overworld/questDirection';
 import { journalMapProps, journalOpenProps } from './overworld/adventureJournal';
@@ -639,11 +639,7 @@ export class OverworldScene extends Phaser.Scene {
       },
       (x, y) => elevationAt(this.terrainElevation, x, y),
     );
-    this.michiru = createMichiruFollower(this, this.player, () => {
-      void this.openMichiruGuide(
-        currentMichiruGuideKey([this.gs(), this.kind(), this.currentArea()?.id, this.content()?.world]),
-      );
-    });
+    this.michiru = createMichiruFollower(this, this.player, () => void this.openMichiruGuide());
   }
 
   /**
@@ -2650,8 +2646,12 @@ export class OverworldScene extends Phaser.Scene {
     });
   }
 
-  private async openMichiruGuide(key: MichiruGuideKey): Promise<void> {
+  private async openMichiruGuide(): Promise<void> {
     if (this.busy || this.inBattle || this.moving) return;
+    const areaId = this.currentArea()?.id;
+    const world = this.content()?.world;
+    const links = this.interPrefecture.values();
+    const key = currentMichiruGuideKeyFromLinks([this.gs(), this.kind(), areaId, world, links]);
     this.busy = true;
     this.standStill();
     await this.talk([{ speaker: t('field.prologueFairy'), text: t(`field.michiruGuide.${key}.text`) }]);

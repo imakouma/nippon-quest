@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createNewGame } from '../../src/core/state/newGame';
+import { AOMORI_FINAL_BATTLE } from '../../src/scenes/overworld/aomoriChapter';
 import { resolveQuestGuidance } from '../../src/scenes/overworld/questGuidance';
 import { setDictionary } from '../../src/ui/i18n';
 import { content } from './helpers';
@@ -69,6 +70,19 @@ it('えらんだ ぬしの位置へ案内し、場所のない依頼は方向を
     target: [3, 2],
   });
   expect(resolveQuestGuidance(dungeonTracking)).toMatchObject({ target: [0, 2] });
+  const exits = new Map([
+    [20, { map: area.mapKeys!.dungeon! }],
+    [0, { map: area.mapKeys!.dungeon! }],
+    [30, { map: area.mapKeys!.dungeon! }],
+  ]);
+  const entries = exits[Symbol.iterator]();
+  const readEntry = vi.spyOn(entries, 'next');
+  vi.spyOn(exits, Symbol.iterator).mockReturnValueOnce(entries);
+  expect(
+    resolveQuestGuidance({ ...dungeonTracking, transitions: exits, locked: (tile) => tile === 20 }),
+  ).toMatchObject({ target: [0, 0] });
+  expect(readEntry).toHaveBeenCalledTimes(2);
+
   const multipleBosses = new Map([
     [23, { regionId: 'nebuta', boss: { tile: 23 } }],
     [20, { regionId: 'nebuta', boss: { tile: 20 } }],
@@ -140,6 +154,18 @@ it('えらんだ ぬしの位置へ案内し、場所のない依頼は方向を
   expect(resolveQuestGuidance({ ...input, tracked, transitions })).toMatchObject({
     direction: 'right',
     label: 'ぬしへ',
+  });
+
+  const town = { ...input, kind: 'town' as const };
+  game.progress.counters['story.aomori.izumiko'] = 1;
+  game.progress.eventsDone.push(AOMORI_FINAL_BATTLE);
+  setDictionary({ field: { aomoriRoute: { guideSquare: '広場へ' } } });
+  expect(resolveQuestGuidance({ ...town, tracked })).toMatchObject({ label: '広場へ' });
+  game.progress.missions[area.missions[0]!.id]!.status = 'accepted';
+  delete game.progress.counters['defeat:aomori-ringoron'];
+  expect(resolveQuestGuidance({ ...town, tracked })).toMatchObject({ label: area.missions[0]!.title });
+  expect(resolveQuestGuidance({ ...town, tracked: { ...tracked, areaId: 'iwate' } })).toMatchObject({
+    label: '広場へ',
   });
 });
 
