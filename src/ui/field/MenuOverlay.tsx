@@ -21,7 +21,6 @@ import { BagFootprint } from './BagFootprint';
 import { DexToolbar, dexAreaGroups } from './DexToolbar';
 import { DexTravelRecord } from './DexTravelRecord';
 import { MenuPartyHp } from './MenuPartyHp';
-import { MenuFooter } from './MenuFooter';
 import { MenuCategoryIcon } from './MenuCategoryIcon';
 import { MenuListRow, type MenuPick } from './MenuListRow';
 import { RoadmapView } from './RoadmapView';
@@ -34,7 +33,6 @@ import './menu.css';
 import './roadmap-entry.css';
 
 export type { MenuEntry, MenuTab, RoadmapNode } from '../../shared/menuModel';
-
 export interface MenuOverlayProps {
   tab: MenuTab;
   /** group があると、その なかまの さいしょの タブの 前に 小さな 見出し（「ずかん」）を出す */
@@ -402,9 +400,7 @@ export function MenuOverlay({
         ? 'nq-learning-entry-window'
         : '';
   const showMonsterDexTitle = !home && tab === 'monsters';
-  const dexToolbar = tab === 'monsters' && (
-    <DexToolbar groups={groups} activeGroup={activeGroup} onSelectArea={selectDexGroup} />
-  );
+  const tabIcon = tabs[tabIdx]?.icon ?? 'star';
   return (
     <div
       class={home ? 'nq-wmap nq-menu-drawer-layer' : 'nq-wmap'}
@@ -435,21 +431,20 @@ export function MenuOverlay({
             ) : (
               <>
                 <span class="nq-menu-title">
-                  <PixelIcon
-                    name={showMonsterDexTitle ? (tabs[tabIdx]?.icon ?? 'star') : 'cmd-item'}
-                    scale={2}
-                  />
-                  {showMonsterDexTitle ? <RubyLabel text={t('field.monsterDexTitle')} /> : t('field.menu')}
+                  <PixelIcon name={showMonsterDexTitle ? tabIcon : 'cmd-item'} scale={2} />
+                  <RubyLabel text={t(showMonsterDexTitle ? 'field.monsterDexTitle' : 'field.menu')} />
                 </span>
                 {!home && !showMonsterDexTitle && (
                   <span class="nq-menu-section-title">
-                    <PixelIcon name={tabs[tabIdx]?.icon ?? 'star'} scale={1} />
+                    <PixelIcon name={tabIcon} scale={1} />
                     <RubyLabel text={tabs[tabIdx]?.label ?? ''} />
                   </span>
                 )}
               </>
             )}
-            {!home && dexToolbar}
+            {showMonsterDexTitle && (
+              <DexToolbar groups={groups} activeGroup={activeGroup} onSelectArea={selectDexGroup} />
+            )}
             {home ? (
               <button type="button" class="nq-back nq-menu-close" onClick={onClose}>
                 × {t('ui.close')}
@@ -490,7 +485,19 @@ export function MenuOverlay({
                 </button>
               ))}
             </div>
-            <MenuFooter onSave={onSave} onSettings={onSettings} />
+            <div class="nq-menu-footer">
+              <button type="button" class="nq-opt nq-menu-save" onClick={() => void onSave()}>
+                <MenuCategoryIcon name="save" /> {t('menu.save')}
+              </button>
+              <button
+                type="button"
+                class="nq-opt nq-menu-settings"
+                aria-label={displayText(t('field.settingsMenu'))}
+                onClick={onSettings}
+              >
+                <MenuCategoryIcon name="settings" />
+              </button>
+            </div>
           </>
         ) : showLearningEntry ? (
           <RoadmapEntry
