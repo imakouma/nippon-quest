@@ -287,8 +287,24 @@ test('field terrain and billboards stay projected across camera movement', async
   });
   for (const key of ['ArrowUp', 'ArrowDown', 'ArrowUp', 'ArrowDown']) {
     await page.keyboard.down(key);
-    await page.waitForTimeout(360);
-    await page.keyboard.up(key);
+    try {
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) => {
+            const events = window.__nq.events;
+            let remaining = 11;
+            const onFrame = () => {
+              remaining -= 1;
+              if (remaining > 0) return;
+              events.off('postrender', onFrame);
+              resolve();
+            };
+            events.on('postrender', onFrame);
+          }),
+      );
+    } finally {
+      await page.keyboard.up(key);
+    }
   }
   const frameTiming = await page.evaluate(() =>
     (

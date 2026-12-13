@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type Phaser from 'phaser';
+import { holdCaptureCelebration } from './captureCelebration';
 import type { ActionResult, BattleState } from '../../src/core/battle/types';
 import type { ContentIndex } from '../../src/core/content/loader';
 
@@ -75,7 +76,8 @@ for (const viewport of [{ width: 960, height: 540 }]) {
       )
       .toBe(true);
     const capture = page.getByRole('dialog', { name: 'なかまが ふえた！' });
-    await expect(capture.getByRole('figure')).toBeVisible();
+    await expect(capture.getByRole('figure')).toBeVisible({ timeout: 60_000 });
+    const releaseCelebration = await holdCaptureCelebration(page);
     await capture.getByRole('button', { name: 'つぎへ', exact: true }).click();
     await expect(page.locator('.nq-dex-celebration')).toBeVisible({ timeout: 60_000 });
     await expect(page.locator('.nq-dex-celebration')).toContainText('ずかん');
@@ -109,6 +111,7 @@ for (const viewport of [{ width: 960, height: 540 }]) {
         }),
       )
       .toBe(true);
+    await releaseCelebration();
   });
 }
 

@@ -126,8 +126,13 @@ test('実ゲームの海面が動き続ける', async ({ page }) => {
     page.evaluate(() => {
       const scene = window.__nq.scene.getScene('Overworld');
       // The terrain mesh animates its own atlas, while the tilemap fallback uses the base atlas.
-      const texture = scene.textures.exists('overworld-3d-ground') ? 'overworld-3d-ground' : 'overworld-view';
-      const canvas = scene.textures.get(texture).getSourceImage() as HTMLCanvasElement;
+      const ground = scene.children.list.find(
+        (child): child is Phaser.GameObjects.Mesh =>
+          child.type === 'Mesh' &&
+          (child as Phaser.GameObjects.Mesh).texture.key.startsWith('overworld-3d-ground'),
+      );
+      const texture = ground?.texture ?? scene.textures.get('overworld-view');
+      const canvas = texture.getSourceImage() as HTMLCanvasElement;
       return Array.from(canvas.getContext('2d')!.getImageData(0, 0, 16 * 8, 16).data);
     });
   const first = await getFrame();
