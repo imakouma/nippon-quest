@@ -33,7 +33,6 @@ import './menu.css';
 import './roadmap-entry.css';
 
 export type { MenuEntry, MenuTab, RoadmapNode } from '../../shared/menuModel';
-
 export interface MenuOverlayProps {
   tab: MenuTab;
   /** group があると、その なかまの さいしょの タブの 前に 小さな 見出し（「ずかん」）を出す */
@@ -401,9 +400,7 @@ export function MenuOverlay({
         ? 'nq-learning-entry-window'
         : '';
   const showMonsterDexTitle = !home && tab === 'monsters';
-  const dexToolbar = tab === 'monsters' && (
-    <DexToolbar groups={groups} activeGroup={activeGroup} onSelectArea={selectDexGroup} />
-  );
+  const tabIcon = tabs[tabIdx]?.icon ?? 'star';
   return (
     <div
       class={home ? 'nq-wmap nq-menu-drawer-layer' : 'nq-wmap'}
@@ -431,26 +428,23 @@ export function MenuOverlay({
           <div class="nq-menu-head">
             {showLearningEntry ? (
               <RoadmapEntryTitle />
-            ) : showMonsterDexTitle ? (
-              <span class="nq-menu-title">
-                <PixelIcon name={tabs[tabIdx]?.icon ?? 'star'} scale={2} />
-                <RubyLabel text={t('field.monsterDexTitle')} />
-              </span>
             ) : (
               <>
                 <span class="nq-menu-title">
-                  <PixelIcon name="cmd-item" scale={2} />
-                  {t('field.menu')}
+                  <PixelIcon name={showMonsterDexTitle ? tabIcon : 'cmd-item'} scale={2} />
+                  <RubyLabel text={t(showMonsterDexTitle ? 'field.monsterDexTitle' : 'field.menu')} />
                 </span>
-                {!home && (
+                {!home && !showMonsterDexTitle && (
                   <span class="nq-menu-section-title">
-                    <PixelIcon name={tabs[tabIdx]?.icon ?? 'star'} scale={1} />
+                    <PixelIcon name={tabIcon} scale={1} />
                     <RubyLabel text={tabs[tabIdx]?.label ?? ''} />
                   </span>
                 )}
               </>
             )}
-            {!home && dexToolbar}
+            {showMonsterDexTitle && (
+              <DexToolbar groups={groups} activeGroup={activeGroup} onSelectArea={selectDexGroup} />
+            )}
             {home ? (
               <button type="button" class="nq-back nq-menu-close" onClick={onClose}>
                 × {t('ui.close')}
