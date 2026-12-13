@@ -48,8 +48,12 @@ function serveRootDirs(dirs: string[]): Plugin {
     '.tmj': 'application/json',
     '.tsj': 'application/json',
   };
+  let output: string;
   return {
     name: 'nihonquest:serve-root-dirs',
+    configResolved(config) {
+      output = resolve(root, config.build.outDir);
+    },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         // JSON module imports need Vite's transform, not the raw content response.
@@ -57,6 +61,8 @@ function serveRootDirs(dirs: string[]): Plugin {
         const url = (req.url ?? '').split('?')[0] ?? '';
         const dir = dirs.find((d) => url.startsWith(`/${d}/`));
         if (!dir) return next();
+        // Vite handles audio byte ranges for playback and seeking.
+        if (dir === 'assets' && /^\/assets\/audio\/.*\.(?:mp3|ogg)$/i.test(url)) return next();
         const file = resolve(root, decodeURIComponent(url.slice(1)));
         if (!file.startsWith(resolve(root, dir)) || !existsSync(file) || !statSync(file).isFile())
           return next();
@@ -70,7 +76,7 @@ function serveRootDirs(dirs: string[]): Plugin {
       for (const d of dirs) {
         const src = resolve(root, d);
         if (existsSync(src))
-          cpSync(src, resolve(root, 'dist', d), {
+          cpSync(src, resolve(output, d), {
             recursive: true,
             filter: (source) => {
               const path = relative(root, source);
@@ -117,6 +123,7 @@ function questionSave(): Plugin {
         server.middlewares.use(questionSaveMiddleware(root));
         server.middlewares.use(folderSaveMiddleware(root));
         server.middlewares.use((req, res, next) => {
+          if (res.getHeader('X-NQ-Rebuilding')) return next();
           const path = (req.url ?? '').split('?')[0] ?? '';
           if (
             !/^\/content\/questions\/(kokugo|sansu|rika|shakai|seikatsu|eigo)\/g[1-6]\/(?:[a-z0-9-]+\/set-\d{3}|kanji-trace)\.json$/.test(
@@ -153,6 +160,7 @@ export default defineConfig({
   },
   resolve: { alias: { '@': resolve(root, 'src') } },
   build: {
+    outDir: process.env.NQ_PREVIEW_BUILD_DIR ?? 'dist',
     target: 'es2022',
     manifest: true,
     // Phaser は専用vendorチャンクへ分離済み（約1.48MB）。ゲーム側チャンクの肥大化とは区別する。
@@ -167,6 +175,10 @@ export default defineConfig({
         ...(includeDeveloperTools
           ? {
               playground: resolve(root, 'playground.html'),
+              localTools: resolve(root, 'local-tools/index.html'),
+              captureSimulator: resolve(root, 'local-tools/capture-simulator/index.html'),
+              elementMatchups: resolve(root, 'local-tools/element-matchups/index.html'),
+              elementArrows: resolve(root, 'local-tools/element-matchups/arrows.html'),
             }
           : {}),
       },

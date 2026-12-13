@@ -1,10 +1,16 @@
 import type Phaser from 'phaser';
 import { terrainElevationFromObjects, type TerrainElevation } from '../../core/world/terrainElevation';
 import { addOverworldViewLayer } from '../../rendering/overworld/viewLayer';
+import { addRealWorldLandmarks, type RegisterLandmarks } from './realWorldLandmarks';
 import type { MapKind } from './geography';
 import { addTownDecor, addTownViewLayer } from './townPresentation';
 
-type PresentedMap = [Phaser.Tilemaps.Tilemap, TerrainElevation, Phaser.Tilemaps.TilemapLayer | null];
+type PresentedMap = [
+  Phaser.Tilemaps.Tilemap,
+  TerrainElevation,
+  Phaser.Tilemaps.TilemapLayer | null,
+  RegisterLandmarks,
+];
 
 export function createMapLayers(
   scene: Phaser.Scene,
@@ -26,7 +32,10 @@ export function createMapLayers(
   }
 
   const background = map.createLayer('background', tileset, 0, 0);
-  if ((kind === 'field' || kind === 'enclave') && addOverworldViewLayer(scene, map, tileSize, elevation))
+  if (
+    (kind === 'field' || kind === 'enclave') &&
+    addOverworldViewLayer(scene, map, tileSize, elevation, mapKey === 'aomori-field')
+  )
     background?.setVisible(false);
   if (kind === 'town') addTownViewLayer(scene, map, tileSize);
   if (map.getLayer('decor') && !(kind === 'town' && addTownDecor(scene, map, tileSize)))
@@ -34,5 +43,10 @@ export function createMapLayers(
 
   const collision = map.createLayer('collision', tileset, 0, 0);
   collision?.setVisible(map.getLayer('collision')?.visible ?? true);
-  return [map, elevation, collision];
+  return [
+    map,
+    elevation,
+    collision,
+    (...ports) => addRealWorldLandmarks(scene, map, mapKey, elevation, collision, ...ports),
+  ];
 }

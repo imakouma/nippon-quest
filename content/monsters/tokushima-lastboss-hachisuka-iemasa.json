@@ -4,8 +4,9 @@
   "name": "蜂須賀家政[はちすかいえまさ]",
   "area": "tokushima",
   "motifId": "awa-odori",
-  "element": "mizu",
-  "weakness": "mori",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 314.4,
     "mp": 39.6,
@@ -72,7 +73,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "kaze",
+      "element": "esper",
       "skills": [
         "sk-kaikyo-no-kaze",
         "sk-habataki",

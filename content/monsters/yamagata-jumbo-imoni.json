@@ -4,8 +4,9 @@
   "name": "ジャンボイモニ",
   "area": "yamagata",
   "motifId": "imoni",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 31.2,
     "mp": 8.4,

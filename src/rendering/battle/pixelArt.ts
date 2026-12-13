@@ -25,6 +25,8 @@ export const ELEMENT_PALETTE: Record<Element, Palette> = {
   mizu: { base: NQ.azure, light: NQ.sky, dark: NQ.blue, accent: NQ.ice },
   mori: { base: NQ.leaf, light: NQ.lime, dark: NQ.green, accent: NQ.sprout },
   tsuchi: { base: NQ.tan, light: NQ.sand, dark: NQ.brown, accent: NQ.beige },
+  denki: { base: NQ.yellow, light: NQ.cream, dark: NQ.ochre, accent: NQ.white },
+  esper: { base: NQ.violet, light: NQ.lavender, dark: NQ.indigo, accent: NQ.gold },
   kaze: { base: NQ.aqua, light: NQ.mint, dark: NQ.teal, accent: NQ.white },
   hikari: { base: NQ.yellow, light: NQ.cream, dark: NQ.ochre, accent: NQ.white },
   yami: { base: NQ.violet, light: NQ.lavender, dark: NQ.indigo, accent: NQ.gold },
@@ -37,6 +39,8 @@ export const ELEMENT_FX: Record<Element, number> = {
   mizu: 0x80c6ff,
   mori: 0x8fe36f,
   tsuchi: 0xe2b27a,
+  denki: 0xffdf62,
+  esper: 0xd38cf2,
   kaze: 0xa4f0e2,
   hikari: 0xfff3a3,
   yami: 0xa28be6,
@@ -55,6 +59,8 @@ const SHAPE: Record<Element, Shape> = {
   hikari: 'round',
   none: 'round',
   tsuchi: 'block',
+  denki: 'tall',
+  esper: 'round',
   kaze: 'bird',
 };
 

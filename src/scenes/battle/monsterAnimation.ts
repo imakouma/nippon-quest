@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import { existingAssetUrl } from '../../rendering/assetCatalog';
+import { monsterRearArt } from '../../rendering/monsterRearArt';
 import { monsterAnimationSpec } from '../../rendering/monsterAnimation';
 
 type BattleImage = Phaser.GameObjects.Image;
@@ -64,6 +65,26 @@ export function createMonsterSprite(
   return sprite;
 }
 
+export function createRearMonsterSprite(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  sourceKey: string,
+  hp?: number,
+): BattleImage {
+  const key = `${sourceKey}.battle-rear`;
+  if (!scene.textures.exists(key)) {
+    const frame = scene.textures.getFrame(sourceKey);
+    const image = frame?.source.image;
+    if (frame && (image instanceof HTMLImageElement || image instanceof HTMLCanvasElement)) {
+      scene.textures.addCanvas(key, monsterRearArt(image, frame.width, frame.height));
+    }
+  }
+  return scene.add
+    .image(x, y, scene.textures.exists(key) ? key : sourceKey)
+    .setAlpha(monsterHpAlpha(hp ?? 1));
+}
+
 export function playMonsterIdle(sprite: BattleImage): boolean {
   const key = sprite.getData('monsterIdle') as string | undefined;
   if (!key || !('anims' in sprite)) return false;
@@ -91,4 +112,10 @@ export function playMonsterAttack(sprite: BattleImage): void {
 
 export function stopMonsterAnimation(sprite: BattleImage): void {
   if ('anims' in sprite) (sprite as Phaser.GameObjects.Sprite).anims.stop();
+}
+
+export function useStaticMonsterTexture(sprite: BattleImage, key: string): void {
+  stopMonsterAnimation(sprite);
+  sprite.data?.remove(['monsterIdle', 'monsterAttack']);
+  sprite.setTexture(key);
 }

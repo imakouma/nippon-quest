@@ -4,8 +4,9 @@
   "name": "ウズマキソウメン",
   "area": "nara",
   "motifId": "miwa-somen",
-  "element": "mizu",
-  "weakness": "mori",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 34.2,
     "mp": 10.8,

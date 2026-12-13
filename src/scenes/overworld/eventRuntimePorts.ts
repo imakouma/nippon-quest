@@ -129,11 +129,11 @@ export function createEventRuntimePorts(
     async reward(table, score) {
       const game = options.getGame();
       if (!game) throw new Error('event reward requires an active game state');
-      const applied = applyReward(game, pickReward(mutableRewardTable(table), score));
-      const rewarded = options.completeOnReward
-        ? markDone(applied.state, { eventId: options.eventId, stamp: options.stamp })
-        : applied.state;
-      options.setGame(rewarded);
+      const completion = options.completeOnReward
+        ? { eventId: options.eventId, stamp: options.stamp }
+        : undefined;
+      const applied = applyReward(game, pickReward(mutableRewardTable(table), score), undefined, completion);
+      options.setGame(applied.state);
       await options.showReward(applied.lines);
     },
     setFlag(flag) {

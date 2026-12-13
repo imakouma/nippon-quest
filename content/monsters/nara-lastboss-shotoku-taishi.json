@@ -4,8 +4,9 @@
   "name": "聖徳太子[しょうとくたいし]",
   "area": "nara",
   "motifId": "ishibutai",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "hino",
+  "subjectAffinity": "kokugo",
+  "weakness": "mizu",
   "baseStats": {
     "hp": 274.2,
     "mp": 35.4,
@@ -71,7 +72,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "hikari",
+      "element": "denki",
       "skills": [
         "sk-konjiki-no-kiba",
         "sk-habataki"

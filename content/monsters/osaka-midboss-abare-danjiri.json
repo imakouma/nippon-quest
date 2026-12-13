@@ -4,8 +4,9 @@
   "name": "アバレダンジリ",
   "area": "osaka",
   "motifId": "kishiwada-danjiri",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 98.4,
     "mp": 14.4,
@@ -62,7 +63,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "kaze",
+      "element": "esper",
       "skills": [
         "sk-habataki",
         "sk-yamadashi-tosshin"

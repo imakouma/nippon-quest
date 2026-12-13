@@ -4,8 +4,9 @@
   "name": "ロッパクブー",
   "area": "kagoshima",
   "motifId": "kurobuta",
-  "element": "tsuchi",
-  "weakness": "kaze",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 37.2,
     "mp": 6.6,

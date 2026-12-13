@@ -174,8 +174,10 @@ function tint(data: ImageData, look: Look): void {
   }
 }
 
-export function heroDetailSheet(look: Look, battle = false): HTMLCanvasElement {
+export function heroDetailSheet(look: Look, battle: boolean | 'rear' = false): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
+  const rear = battle === 'rear';
+  const rearPoses = [10, 9, 11, 9, 10, 11];
   const cols = battle ? 6 : 3;
   canvas.width = cols * HERO_DETAIL_W;
   canvas.height = (battle ? 1 : 4) * HERO_DETAIL_H;
@@ -187,14 +189,19 @@ export function heroDetailSheet(look: Look, battle = false): HTMLCanvasElement {
   const frameCtx = frameCanvas.getContext('2d', { willReadFrequently: true })!;
   frameCtx.imageSmoothingEnabled = false;
 
-  const getFrames = (appearance: Look) => (battle ? battleFrames(appearance) : walkFrames(appearance, true));
+  const getFrames = (appearance: Look) => {
+    if (!rear) return battle ? battleFrames(appearance) : walkFrames(appearance, true);
+    const walk = walkFrames(appearance, true);
+    return rearPoses.map((pose) => walk[pose]!);
+  };
   const selected = getFrames(look);
   const unequipped = look.costumes?.length ? getFrames({ ...look, costumes: [] }) : selected;
   const frontFrames =
     !battle && sources && look.eyes ? getFrames({ ...look, costumes: [], eyes: 0 }) : undefined;
   const styleIndex = (look.hairStyle ?? 0) - 1;
   const styleSource = walkStyles[styleIndex];
-  const battleSource = battle ? (styleIndex < 0 ? defaultBattleStyle : battleStyles[styleIndex]) : undefined;
+  const battleSource =
+    battle && !rear ? (styleIndex < 0 ? defaultBattleStyle : battleStyles[styleIndex]) : undefined;
   const base = getFrames({ ...look, costumes: [], hairStyle: styleSource ? look.hairStyle : 0, eyes: 0 });
   const regularBase =
     styleSource && battle ? getFrames({ ...look, costumes: [], hairStyle: 0, eyes: 0 }) : base;
@@ -203,7 +210,7 @@ export function heroDetailSheet(look: Look, battle = false): HTMLCanvasElement {
     if (sources) {
       if (battleSource && i >= 3) {
         frameCtx.drawImage(battleSource, (i - 3) * 96, 0, 96, 96, 0, 30, 96, 96);
-      } else if (battle && i >= 3) {
+      } else if (battle && !rear && i >= 3) {
         const pose = [6, 7, 0][i - 3]!;
         frameCtx.drawImage(
           sources[1],
@@ -217,7 +224,7 @@ export function heroDetailSheet(look: Look, battle = false): HTMLCanvasElement {
           pose >= 4 ? 101 : 104,
         );
       } else {
-        const pose = battle ? [4, 3, 5][i]! : i;
+        const pose = rear ? rearPoses[i]! : battle ? [4, 3, 5][i]! : i;
         frameCtx.drawImage(
           styleSource ?? sources[0],
           (pose % 3) * 96,
@@ -243,7 +250,8 @@ export function heroDetailSheet(look: Look, battle = false): HTMLCanvasElement {
     const appearanceGrid = sources ? ((i < 3 ? frontFrames?.[i] : undefined) ?? unequipped[i]!) : grid;
     appearanceGrid.forEach((row, y) =>
       row.forEach((color, x) => {
-        if (sources && color === (battle && i >= 3 && !battleSource ? regularBase : base)[i]![y]![x]) return;
+        if (sources && color === (battle && !rear && i >= 3 && !battleSource ? regularBase : base)[i]![y]![x])
+          return;
         if (color) {
           frameCtx.fillStyle = color;
           frameCtx.fillRect(x * HERO_DETAIL, y * HERO_DETAIL, HERO_DETAIL, HERO_DETAIL);

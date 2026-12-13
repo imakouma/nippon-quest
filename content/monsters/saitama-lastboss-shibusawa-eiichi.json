@@ -5,6 +5,7 @@
   "area": "saitama",
   "motifId": "fukaya-negi",
   "element": "mori",
+  "subjectAffinity": "seikatsu",
   "weakness": "hino",
   "baseStats": {
     "hp": 184.8,
@@ -72,7 +73,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "hikari",
+      "element": "denki",
       "skills": [
         "sk-hikari-no-ya",
         "sk-happa-arashi"

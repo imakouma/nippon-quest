@@ -4,8 +4,9 @@
   "name": "サンシャクドン",
   "area": "niigata",
   "motifId": "nagaoka-hanabi",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 79.2,
     "mp": 12.6,

@@ -1,4 +1,10 @@
 import type Phaser from 'phaser';
+import {
+  aomoriBranchIllustration,
+  aomoriPaperAddition,
+  illustratedAomoriLines,
+  aomoriRegionalPaper,
+} from './aomoriPaper';
 import { t } from '../../ui/i18n';
 import script from '../../../content/story/aomori-field-story.json';
 import { rewardAreaBoss, markDone } from '../../core/progression/eventReward';
@@ -12,16 +18,22 @@ type Beat = { id: number; place: string; summary: string; dialogue: DialogueLine
 type Activity = { id: number; place: string; scenes: Beat[]; prompt: string; answer: string; other: string };
 type Chapter = { arrival: Beat[]; activities: Activity[]; before: Beat[]; after: Beat[] };
 const chapters: Readonly<Record<string, Chapter>> = script;
+const festivalBeat = script.final.activities.find(({ id }) => id === 87)!.scenes[0]!;
+const tsugaruBeat = script.final.before[0]!;
 const prefix = 'story.aomori.';
 const done = (game: GameState, id: number) => game.progress.eventsDone.includes(prefix + id);
-const beats = (pages: Beat[]): DialogueLine[] =>
-  pages.flatMap(({ place, summary, dialogue }) => [{ speaker: place, text: summary }, ...dialogue]);
+const beats = (pages: Beat[], game?: GameState): DialogueLine[] =>
+  pages.flatMap(({ id, place, summary, dialogue }) => {
+    const lines = [{ speaker: place, text: summary }, ...dialogue];
+    return aomoriRegionalPaper(id, lines, game);
+  });
 
 export interface AomoriStoryField {
   gs(): GameState | undefined;
   setGame(game: GameState): void;
   talk(lines: DialogueLine[]): Promise<void>;
   choose(lines: DialogueLine[], choices: string[]): Promise<number>;
+  repairHirosakiBridge?(): Promise<boolean>;
   night?(lines: DialogueLine[]): Promise<void>;
 }
 
@@ -73,14 +85,21 @@ export async function aomoriChapterBefore(field: AomoriStoryField, id: string): 
   if (id === 'final') {
     return (
       (await field.choose(
-        [{ speaker: t('field.aomoriRoute.tsugaruBoss'), text: t('field.aomoriRoute.shoreChallenge') }],
+        aomoriRegionalPaper(
+          tsugaruBeat.id,
+          [
+            ...tsugaruBeat.dialogue.slice(0, 2),
+            { speaker: t('field.aomoriRoute.tsugaruBoss'), text: t('field.aomoriRoute.shoreChallenge') },
+          ],
+          game,
+        ),
         [t('field.aomoriRoute.challenge'), t('field.aomoriRoute.retryLater')],
       )) === 0
     );
   }
 
   return (
-    (await field.choose(beats(chapter.before), [
+    (await field.choose(beats(chapter.before, game), [
       t('field.aomoriRoute.challenge'),
       t('field.aomoriRoute.retryLater'),
     ])) === 0
@@ -89,21 +108,43 @@ export async function aomoriChapterBefore(field: AomoriStoryField, id: string): 
 
 export function aomoriChapterAfter(game: GameState, id: string): DialogueLine[] | undefined {
   if (!aomoriStoryActive(game) || !chapters[id]) return undefined;
-  return beats(chapters[id].after);
+  return beats(chapters[id].after, game);
 }
 
 async function chapterArrival(field: AomoriStoryField, chapter: Chapter, game: GameState): Promise<void> {
   const first = chapter.arrival[0]!;
   if (done(game, first.id) || chapter.activities.some((activity) => activity.id === first.id)) return;
-  await field.talk(beats(chapter.arrival));
+  await field.talk([
+    ...beats(chapter.arrival, game),
+    ...(chapter === chapters.final ? aomoriPaperAddition(183, game) : []),
+  ]);
   record(field, first.id);
 }
 
 async function runActivity(field: AomoriStoryField, next: Activity): Promise<void> {
-  const reading = beats(next.scenes);
+  if (next === script.hirosaki.activities.find(({ id }) => id === 11) && field.repairHirosakiBridge) {
+    const game = field.gs();
+    await field.talk(aomoriRegionalPaper(27, [next.scenes[0]!.dialogue[0]!], game));
+    if (!(await field.repairHirosakiBridge())) return;
+    await field.talk(
+      aomoriRegionalPaper(
+        11,
+        [{ speaker: t('field.hirosakiBridge.keeper'), text: t('field.hirosakiBridge.bridgeAfter') }],
+        game,
+      ),
+    );
+    record(field, next.id);
+    return;
+  }
+  const reading = beats(next.scenes, field.gs());
   const answerFirst = next.id % 2 === 0;
   const picked = await field.choose(
-    [{ speaker: next.place, text: next.prompt }],
+    [
+      {
+        speaker: next.place,
+        text: next === script.hirosaki.activities[0] ? t('field.hirosakiBridge.waterPrompt') : next.prompt,
+      },
+    ],
     answerFirst
       ? [next.answer, next.other, t('field.aomoriRoute.thinkLater')]
       : [next.other, next.answer, t('field.aomoriRoute.thinkLater')],
@@ -113,7 +154,29 @@ async function runActivity(field: AomoriStoryField, next: Activity): Promise<voi
     await field.talk([{ text: t('field.aomoriRoute.activityHint') }]);
     return;
   }
-  await field.talk(reading);
+  if (next === script.hirosaki.activities[0]) {
+    const game = field.gs();
+    const repaired = game && done(game, 11);
+    await field.talk([
+      ...aomoriRegionalPaper(
+        9,
+        [{ speaker: t('field.hirosakiBridge.grower'), text: t('field.hirosakiBridge.orchardSuccess') }],
+        game,
+      ),
+      ...aomoriRegionalPaper(
+        10,
+        [
+          {
+            speaker: t('field.hirosakiBridge.grower'),
+            text: t(repaired ? 'field.hirosakiBridge.alreadyRepaired' : 'field.hirosakiBridge.bridgeNext'),
+          },
+        ],
+        game,
+      ),
+    ]);
+  } else {
+    await field.talk(reading);
+  }
   record(field, next.id);
 }
 
@@ -164,21 +227,15 @@ export function registerAomoriStorySign(
 export function aomoriFestivalResult(field: AomoriStoryField, outcome: string): Promise<void> {
   if (outcome === 'victory') {
     record(field, 87);
-    return field.talk([
-      { speaker: t('field.aomoriRoute.nebutaTaisho'), text: t('field.aomoriRoute.festivalVictory') },
-      {
-        speaker: t('field.aomoriRoute.kanae'),
-        text: t('field.aomoriRoute.sendToTsugaruBoss'),
-      },
-    ]);
+    return field.talk(aomoriRegionalPaper(festivalBeat.id, festivalBeat.dialogue.slice(3), field.gs()));
   }
   return field.talk([
     { speaker: t('field.aomoriRoute.nebutaTaisho'), text: t('field.aomoriRoute.festivalRetry') },
   ]);
 }
 
-export function aomoriFinalBattleLines(): DialogueLine[] {
-  return beats(chapters.final!.before);
+export function aomoriFinalBattleLines(game: GameState): DialogueLine[] {
+  return aomoriRegionalPaper(tsugaruBeat.id, tsugaruBeat.dialogue.slice(2), game);
 }
 
 export async function visitAomoriStoryPlace(
@@ -199,10 +256,21 @@ export async function visitAomoriStoryPlace(
       )
         return;
       const [festival, morning] = chapter.after;
-      if (festival) await (field.night ?? field.talk)(beats([festival]));
-      if (morning) await field.talk(beats([morning]));
+      const morningImage = aomoriBranchIllustration(90, game);
+      if (festival)
+        await (field.night ?? field.talk)([
+          ...illustratedAomoriLines(aomoriBranchIllustration(184, game), aomoriPaperAddition(184)),
+          ...illustratedAomoriLines(aomoriBranchIllustration(89, game), beats([festival])),
+        ]);
+      if (morning) await field.talk(illustratedAomoriLines(morningImage, beats([morning])));
       const current = field.gs();
-      if (current) field.setGame(rewardAreaBoss(current, 'aomori').state);
+      if (current) {
+        const { state, awarded } = rewardAreaBoss(current, 'aomori');
+        field.setGame(state);
+        const lines = [{ text: t('field.aomoriRoute.borderNowOpen') }];
+        if (awarded > 0) lines.push({ text: t('field.trialCoreReward', { n: awarded }) });
+        await field.talk(illustratedAomoriLines(morningImage, lines));
+      }
       return;
     }
   }
@@ -210,6 +278,12 @@ export async function visitAomoriStoryPlace(
   if (!activity || done(game, activity.id) || game.progress.eventsDone.includes(areaBossFlag('aomori')))
     return;
   await chapterArrival(field, chapter, game);
+  if (region === 'final' && activity.id === 86 && !done(game, 85)) {
+    await field.talk([
+      { speaker: t('field.aomoriRoute.nebutaTaisho'), text: t('field.aomoriRoute.festivalMakeCardsFirst') },
+    ]);
+    return;
+  }
   if (region === 'final' && activity.id === 87) {
     if (![85, 86].every((id) => done(game, id))) {
       await field.talk([
@@ -218,12 +292,32 @@ export async function visitAomoriStoryPlace(
       return;
     }
     const practice = await field.choose(
-      [{ speaker: t('field.aomoriRoute.nebutaTaisho'), text: t('field.aomoriRoute.drumPractice') }],
+      aomoriRegionalPaper(
+        festivalBeat.id,
+        [
+          ...festivalBeat.dialogue.slice(0, 3),
+          { speaker: t('field.aomoriRoute.nebutaTaisho'), text: t('field.aomoriRoute.drumPractice') },
+        ],
+        game,
+      ),
       [t('field.aomoriRoute.drumOnce'), t('field.aomoriRoute.drumRepeat'), t('field.aomoriRoute.retryLater')],
     );
+    if (practice === 1) {
+      await field.talk(
+        aomoriRegionalPaper(
+          festivalBeat.id,
+          [{ speaker: t('field.aomoriRoute.nebutaTaisho'), text: t('field.aomoriRoute.drumPracticeHint') }],
+          game,
+        ),
+      );
+    }
     if (practice !== 0) return;
     const challenge = await field.choose(
-      [{ speaker: t('field.aomoriRoute.nebutaTaisho'), text: t('field.aomoriRoute.festivalChallenge') }],
+      aomoriRegionalPaper(
+        festivalBeat.id,
+        [{ speaker: t('field.aomoriRoute.nebutaTaisho'), text: t('field.aomoriRoute.festivalChallenge') }],
+        game,
+      ),
       [t('field.aomoriRoute.challenge'), t('field.aomoriRoute.retryLater')],
     );
     return challenge === 0 ? 'festival' : undefined;

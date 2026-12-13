@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 vi.mock('../../src/rendering/itemIcons', () => ({ itemIconUrl: () => 'data:image/png;base64,' }));
 import {
   battleCommandRef,
+  battleSkills,
   evaluateBattleCommand,
   type BattleCommandEvaluationContext,
 } from '../../src/core/battle/commandEvaluation';
@@ -141,6 +142,21 @@ describe('evaluateBattleCommand', () => {
     ).toMatchObject({ allowed: false, reason: 'skill-unavailable' });
   });
 
+  it('使えるどうぐが見つかった後は残りの所持品を評価しない', async () => {
+    const state = await setup();
+    state.ally.hero.hp = 1;
+    const getItem = vi.fn((id: string) => D.items.get(id));
+    const options = buildCommandOptions({
+      state,
+      deps: { ...D, items: { ...D.items, get: getItem } },
+      context: context(),
+    });
+
+    expect(options.find(({ kind }) => kind === 'item')).toEqual({ kind: 'item', disabled: false });
+    expect(getItem).toHaveBeenCalledWith('aomori-ringo');
+    expect(getItem).not.toHaveBeenCalledWith('common-musubi-dama');
+  });
+
   it('回復どうぐの最弱対象と所持数消費を解決する', async () => {
     const state = await setup();
     state.ally.monsters[0]!.hp = 1;
@@ -250,6 +266,27 @@ describe('evaluateBattleCommand', () => {
     });
   });
 
+  it('所持中の贈り物による勧誘可否は敵の定義を一度だけ取得する', async () => {
+    const state = await setup();
+    state.ally.items = { 'aomori-ringo': 1 };
+    const monsters = new Map(D.monsters);
+    const get = vi.spyOn(monsters, 'get');
+    const commands = (over: Partial<BattleCommandEvaluationContext> = {}) =>
+      buildCommandOptions({ state, deps: { ...D, monsters }, context: context(over) });
+
+    expect(commands()).toContainEqual({ kind: 'recruit', disabled: false, glow: true });
+    expect(get).toHaveBeenCalledExactlyOnceWith(state.enemy.refId);
+
+    delete state.ally.items['aomori-ringo'];
+    get.mockClear();
+    expect(commands().some(({ kind }) => kind === 'recruit')).toBe(false);
+    expect(get).toHaveBeenCalledExactlyOnceWith(state.enemy.refId);
+
+    get.mockClear();
+    expect(commands({ storyCompanionUnlocked: false }).some(({ kind }) => kind === 'recruit')).toBe(false);
+    expect(get).not.toHaveBeenCalled();
+  });
+
   it('ボス・仲間化不可・撃破済みの敵をそれぞれ拒否する', async () => {
     const boss = await setup();
     boss.isBossBattle = true;
@@ -304,7 +341,7 @@ describe('HUD と engine の評価共有', () => {
     const options = buildSkillOptions({
       state,
       deps: D,
-      context: ctx,
+      context: () => ctx,
       queryFor: (skill) => ({ subject: skill.subject, gradeRange: skill.gradeRange }),
       nameOf: (id) => id,
       preparingLabel: 'じゅんびちゅう',
@@ -319,6 +356,68 @@ describe('HUD と engine の評価共有', () => {
 
     expect(option).toMatchObject({ disabled: true, blockReason: 'insufficient-gauge' });
     expect(execution.evaluation.reason).toBe(option?.blockReason);
+  });
+
+  it('技一覧の表示用にオトモを一度だけ検索し、各自の残りMPを使う', async () => {
+    const state = await setup();
+    const companion = state.ally.monsters[0]!;
+    const shared = 'sk-tashizan-giri';
+    companion.skills = [shared, 'sk-hinoko'];
+    companion.skillMp = { [shared]: 1, 'sk-hinoko': 2 };
+    state.ally.hero.skillMp = { [shared]: 3 };
+    const find = vi.spyOn(state.ally.monsters, 'find');
+
+    const options = buildSkillOptions({
+      state,
+      deps: D,
+      context: () => context(),
+      queryFor: (skill) => ({ subject: skill.subject, gradeRange: skill.gradeRange }),
+      nameOf: (id) => id,
+      preparingLabel: '',
+    });
+
+    expect(options.filter(({ id }) => id === shared).map(({ mp }) => mp)).toEqual([3, 1]);
+    expect(options.find(({ id }) => id === 'sk-hinoko')?.mp).toBe(2);
+    // 技の列挙で1回、オトモの2技の使用可否で各1回、表示用で1回。
+    expect(find).toHaveBeenCalledTimes(4);
+  });
+
+  it('一覧ごとに技補正を一巡だけ行い、一覧表示後に外した技は実行できない', async () => {
+    const state = await setup(false);
+    const heroSkill = vi.fn((skill) => skill);
+    const deps = { ...D, heroSkill };
+    const ctx = context();
+    const entries = battleSkills(state, deps);
+    const expectedCalls = heroSkill.mock.calls.length;
+    heroSkill.mockClear();
+
+    buildCommandOptions({ state, deps, context: ctx });
+    expect(heroSkill).toHaveBeenCalledTimes(expectedCalls);
+    heroSkill.mockClear();
+
+    const options = buildSkillOptions({
+      state,
+      deps,
+      context: () => ctx,
+      queryFor: (skill) => ({ subject: skill.subject, gradeRange: skill.gradeRange }),
+      nameOf: (id) => id,
+      preparingLabel: '',
+    });
+    expect(options).toHaveLength(entries.length);
+    expect(heroSkill).toHaveBeenCalledTimes(expectedCalls);
+    const skillId = 'sk-tashizan-giri';
+    expect(options.find((option) => option.id === skillId)?.disabled).toBe(false);
+
+    state.ally.hero.skills = state.ally.hero.skills.filter((id) => id !== skillId);
+    const input = structuredClone(state);
+    const actual = act(
+      state,
+      { kind: 'skill', skillId, result: { score: 1, timeMs: 1, attempts: 1 } },
+      deps,
+      ctx,
+    );
+    expect(actual.evaluation.reason).toBe('skill-unavailable');
+    expect(actual.state).toEqual(input);
   });
 
   it('1・2年は国算生活の3教科、3年以降は理社英のゲージも表示する', async () => {
@@ -345,28 +444,103 @@ describe('HUD と engine の評価共有', () => {
     expect(upperWithLife.find((gauge) => gauge.subject === 'seikatsu')?.value).toBe(45);
   });
 
+  it('教科ゲージの目盛りを技の一走査で作り、必要量の初出順を保つ', async () => {
+    const state = await setup(false);
+    const c = await content();
+    const subjectReads = vi.fn();
+    const skills = new Map(D.skills);
+    const base = D.skills.get('sk-kuku-rush')!;
+    const entries = [
+      ['sansu', 50],
+      ['sansu', 25],
+      ['sansu', 50],
+      ['kokugo', 0],
+      ['kokugo', 25],
+      ['seikatsu', 0],
+    ] as const;
+    state.ally.hero.skillLoadoutActive = true;
+    state.ally.hero.skills = entries.map(([subject, costGauge], index) => {
+      const id = `gauge-test-${index}`;
+      skills.set(id, {
+        ...base,
+        id,
+        costGauge,
+        get subject() {
+          subjectReads();
+          return subject;
+        },
+      });
+      return id;
+    });
+    const battleDeps = { ...D, skills };
+    battleSkills(state, battleDeps);
+    const setupReads = subjectReads.mock.calls.length;
+    subjectReads.mockClear();
+
+    const gauges = buildGaugeViews(state, battleDeps, c, [], 1);
+    expect(subjectReads.mock.calls.length - setupReads).toBe(entries.length);
+    expect(gauges.map(({ marks }) => marks)).toEqual([[25], [50, 25], []]);
+    const upper = buildGaugeViews(state, battleDeps, c, [], 3);
+    expect(upper.find(({ subject }) => subject === 'seikatsu')?.marks).toEqual([]);
+  });
+
   it('通常技のチャージ表示が回答評価の範囲とオトモ補正を反映する', async () => {
     const state = await setup();
+    let chargeReads = 0;
+    const deps = {
+      ...D,
+      settings: {
+        ...D.settings,
+        subjectGauge: {
+          ...D.settings.subjectGauge,
+          get charge() {
+            chargeReads++;
+            return { perfect: 33, good: 17, weak: 9, miss: 17 };
+          },
+        },
+      },
+    };
     const options = () =>
       buildSkillOptions({
         state,
-        deps: D,
-        context: context(),
+        deps,
+        context: () => context(),
         queryFor: (skill) => ({ subject: skill.subject, gradeRange: skill.gradeRange }),
         nameOf: (id) => id,
         preparingLabel: 'じゅんびちゅう',
       });
     state.companion = null;
-    expect(options().find((skill) => skill.id === 'sk-tashizan-giri')?.chargeGain).toEqual([10, 40]);
+    expect(options().find((skill) => skill.id === 'sk-tashizan-giri')?.chargeGain).toEqual([9, 33]);
+    expect(chargeReads).toBe(1);
     state.companion = {
       id: 'pal',
       name: 'オトモ',
       activeSkill: null,
       passiveSkill: { kind: 'gaugeBoost', subject: 'sansu', mult: 1.5 },
     };
-    expect(options().find((skill) => skill.id === 'sk-tashizan-giri')?.chargeGain).toEqual([15, 60]);
+    expect(options().find((skill) => skill.id === 'sk-tashizan-giri')?.chargeGain).toEqual([14, 50]);
     state.companion.passiveSkill!.subject = 'kokugo';
-    expect(options().find((skill) => skill.id === 'sk-tashizan-giri')?.chargeGain).toEqual([10, 40]);
+    expect(options().find((skill) => skill.id === 'sk-tashizan-giri')?.chargeGain).toEqual([9, 33]);
+  });
+
+  it('交代できる仲間が見つかった後は残りの控えを評価しない', async () => {
+    const state = await setup();
+    const active = state.ally.monsters[0]!;
+    const reserve = { ...active, id: 'reserve' };
+    const last = { ...active, id: 'last' };
+    const readHp = vi.fn(() => 0);
+    Object.defineProperty(last, 'hp', { get: readHp });
+    state.ally.monsters.push(reserve, last);
+    state.ally.activeMonsterIndex = 0;
+    const command = () =>
+      buildCommandOptions({ state, deps: D, context: context() }).find(({ kind }) => kind === 'swap');
+
+    expect(command()).toEqual({ kind: 'swap', disabled: false });
+    expect(readHp).not.toHaveBeenCalled();
+
+    reserve.hp = 0;
+    expect(command()).toEqual({ kind: 'swap', disabled: true, blockReason: 'already-active' });
+    expect(readHp).toHaveBeenCalledOnce();
   });
 
   it('item・swap・親 command も evaluator の理由を保持する', async () => {
@@ -408,6 +582,45 @@ it('技のMPを使用者ごとに1ずつ消費し、0なら行動せず拒否す
   expect(second.state.turn).toBe(first.state.turn);
 });
 
+it('MP回復の対象を一度だけ選び、選んだ対象を評価結果に使う', async () => {
+  const state = await setup(false);
+  const hero = state.ally.hero;
+  hero.skills = ['sk-tashizan-giri'];
+  hero.skillLoadoutActive = true;
+  hero.skillMp = { 'sk-tashizan-giri': 0 };
+  hero.mp = hero.stats.mp;
+  state.ally.items['common-mana-shizuku'] = 1;
+  const scan = vi.spyOn(hero.skills, 'some');
+
+  const evaluated = evaluateBattleCommand(state, { kind: 'item', itemId: 'common-mana-shizuku' }, D);
+
+  expect(evaluated.allowed).toBe(true);
+  expect(evaluated.resolvedTargets).toEqual([{ side: 'ally', combatantId: hero.id }]);
+  expect(scan).toHaveBeenCalledTimes(2);
+});
+
+it('戦闘で使えない技のMP残量より、オトモの編成中の技を優先して回復する', async () => {
+  const state = await setup();
+  const hero = state.ally.hero;
+  const companion = state.ally.monsters[0]!;
+  hero.skills = ['sk-kuku-rush'];
+  hero.skillLoadoutActive = true;
+  hero.skillMp = { 'sk-tashizan-giri': 0 };
+  state.ally.items['common-mana-shizuku'] = 1;
+  const command = { kind: 'item', itemId: 'common-mana-shizuku' } as const;
+
+  expect(evaluateBattleCommand(state, command, D, context()).reason).toBe('item-no-effect');
+
+  companion.skillMp = { 'sk-hinoko': 0 };
+  const result = act(state, command, D, context());
+  expect(result.evaluation.resolvedTargets).toEqual([
+    { side: 'ally', combatantId: companion.id, monsterIndex: 0 },
+  ]);
+  expect(result.state.ally.hero.skillMp?.['sk-tashizan-giri']).toBe(0);
+  expect(result.state.ally.monsters[0]?.skillMp?.['sk-hinoko']).toBeGreaterThan(0);
+  expect(result.state.ally.items['common-mana-shizuku']).toBe(0);
+});
+
 it('全ての技のMPがなくても基本攻撃で戦闘を続けられる', async () => {
   const state = await setup(false);
   state.ally.hero.skills = ['sk-tashizan-giri'];
@@ -415,6 +628,20 @@ it('全ての技のMPがなくても基本攻撃で戦闘を続けられる', as
   state.ally.hero.skillMp = { 'sk-tashizan-giri': 0 };
   const options = buildCommandOptions({ state, deps: D, context: context() });
   expect(options[0]).toMatchObject({ kind: 'attack', disabled: false });
+});
+
+it('使用可能な技が見つかると通常攻撃への切り替え用にMPを再取得しない', async () => {
+  const state = await setup(false);
+  const hero = state.ally.hero;
+  hero.skills = ['sk-tashizan-giri', 'sk-kuku-rush'];
+  hero.skillLoadoutActive = true;
+  state.player.subjectGauges.sansu = 100;
+  const readMp = vi.fn(() => ({ 'sk-tashizan-giri': 0, 'sk-kuku-rush': 1 }));
+  Object.defineProperty(hero, 'skillMp', { get: readMp });
+  const command = buildCommandOptions({ state, deps: D, context: context() })[0];
+
+  expect(command).toMatchObject({ kind: 'skill', disabled: false });
+  expect(readMp).toHaveBeenCalledTimes(2);
 });
 
 it('ボス戦で技のMPとゲージが足りず他の行動もない場合は通常攻撃できる', async () => {
@@ -492,4 +719,38 @@ it('敵に先に倒されたオトモの技は発動せず、MPも消費しな�
   expect(result.state.ally.monsters[0]!.skillMp?.['sk-tashizan-giri']).toBe(1);
   expect(result.events.some((event) => event.t === 'act' && event.actorId === monster.id)).toBe(false);
   expect(result.state.turn).toBe(state.turn + 1);
+});
+
+it.each(['pal', 'hero'])('オトモが先に倒れたターンに %s のチャージ技を正しく解決する', async (actorId) => {
+  const state = await setup();
+  const skillId = 'sk-kuku-rush';
+  const monster = state.ally.monsters[0]!;
+  monster.hp = 1;
+  monster.skills = [skillId];
+  monster.skillMp = { [skillId]: 2 };
+  state.ally.hero.skillMp = { [skillId]: 2 };
+  state.ally.monsters.push(makeMonster((await content()).monsters.get('aomori-ringoron')!, 3, 'reserve'));
+  state.player.subjectGauges.sansu = D.skills.get(skillId)!.costGauge;
+  state.enemy.hp = state.enemy.stats.hp = 9999;
+  state.enemy.stats.spd = 999;
+  state.enemy.skills = [];
+  const result = act(
+    state,
+    { kind: 'skill', skillId, actorId, result: { score: 1, timeMs: 1, attempts: 1 } },
+    D,
+    context(),
+  );
+
+  expect(result.evaluation.allowed).toBe(true);
+  expect(result.state.ally.monsters[0]!.hp).toBe(0);
+  expect(result.state.companion?.id).toBe('reserve');
+  expect(result.state.ally.monsters[0]!.skillMp?.[skillId]).toBe(2);
+  expect(result.events.filter((event) => event.t === 'act' && event.side === 'ally')).toEqual(
+    actorId === 'hero' ? [expect.objectContaining({ actorId, skillId })] : [],
+  );
+  expect(result.events.filter((event) => event.t === 'gaugeUse')).toHaveLength(actorId === 'hero' ? 1 : 0);
+  if (actorId === 'pal') {
+    expect(result.state.player.subjectGauges.sansu).toBe(state.player.subjectGauges.sansu);
+    expect(result.state.enemy.hp).toBe(state.enemy.hp);
+  }
 });

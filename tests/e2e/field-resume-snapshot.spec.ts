@@ -69,6 +69,7 @@ test('歩行位置・向き・歩き回る町人の位置/向き/表示を保存
           key: string;
           persistState: boolean;
           tile: number;
+          targetTile?: number;
           home: [number, number];
           facing: 'down' | 'left' | 'right' | 'up';
           sprite: Phaser.GameObjects.Sprite;
@@ -79,7 +80,9 @@ test('歩行位置・向き・歩き回る町人の位置/向き/表示を保存
       face(direction: 'right'): void;
       idx(x: number, y: number): number;
       isBlocked(x: number, y: number): boolean;
+      movementDecisionAt(from: [number, number], delta: [number, number]): { kind: string };
       checkpointField(): void;
+      fieldResume: { objects: { definition: { persistState: boolean }; read(): unknown }[] };
     };
     const npc = [...field.npcs.values()].find((candidate) => candidate.persistState);
     if (!npc) throw new Error('persistState: true の NPC was not registered');
@@ -92,6 +95,16 @@ test('歩行位置・向き・歩き回る町人の位置/向き/表示を保存
           break;
         }
     if (!target) throw new Error('safe NPC restore tile was not found');
+    const from: [number, number] = [target[0] - 1, target[1]];
+    const previousTarget = npc.targetTile;
+    npc.targetTile = undefined;
+    const beforeReservation = field.movementDecisionAt(from, [1, 0]).kind;
+    npc.targetTile = field.idx(...target);
+    const whileReserved = field.movementDecisionAt(from, [1, 0]).kind;
+    npc.targetTile = previousTarget;
+    if (beforeReservation !== 'move' || whileReserved !== 'blocked') {
+      throw new Error(`NPC reservation should block the hero: ${beforeReservation} -> ${whileReserved}`);
+    }
     field.npcs.delete(npc.tile);
     field.blocked.delete(npc.tile);
     npc.tile = field.idx(...target);
@@ -102,9 +115,35 @@ test('歩行位置・向き・歩き回る町人の位置/向き/表示を保存
       .setVisible(false);
     npc.shadow.setPosition(target[0] * 16 + 8, target[1] * 16 + 14).setVisible(false);
     field.face('right');
-    field.checkpointField();
-    return { name: npc.key, tileX: target[0], tileY: target[1] };
+    const objects = field.fieldResume.objects;
+    let reads = 0;
+    const restore = objects.map((object) => {
+      const original = object.read;
+      object.read = () => {
+        reads += 1;
+        return original.call(object);
+      };
+      return () => {
+        object.read = original;
+      };
+    });
+    try {
+      field.checkpointField();
+    } finally {
+      restore.forEach((reset) => reset());
+    }
+    return {
+      name: npc.key,
+      tileX: target[0],
+      tileY: target[1],
+      reads,
+      totalObjects: objects.length,
+      persistentObjects: objects.filter(({ definition }) => definition.persistState).length,
+    };
   });
+
+  expect(expected.totalObjects).toBeGreaterThan(expected.persistentObjects);
+  expect(expected.reads).toBe(expected.persistentObjects);
 
   await expect
     .poll(async () => savedProgress(page), { timeout: 10_000 })

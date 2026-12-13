@@ -742,10 +742,1462 @@
           "height": 16
         }
       ]
+    },
+    {
+      "id": 4,
+      "name": "real-world-landmarks",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 31,
+          "name": "miyazaki-north-01",
+          "type": "",
+          "x": 536,
+          "y": 159,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 32,
+          "name": "miyazaki-north-02",
+          "type": "",
+          "x": 472,
+          "y": 299,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 33,
+          "name": "miyazaki-north-03",
+          "type": "",
+          "x": 568,
+          "y": 223,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 34,
+          "name": "miyazaki-north-04",
+          "type": "",
+          "x": 568,
+          "y": 175,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 35,
+          "name": "miyazaki-north-05",
+          "type": "",
+          "x": 488,
+          "y": 239,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 36,
+          "name": "miyazaki-north-06",
+          "type": "",
+          "x": 600,
+          "y": 159,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 37,
+          "name": "miyazaki-north-07",
+          "type": "",
+          "x": 616,
+          "y": 111,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 38,
+          "name": "miyazaki-north-08",
+          "type": "",
+          "x": 522,
+          "y": 116,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 39,
+          "name": "miyazaki-north-09",
+          "type": "",
+          "x": 536,
+          "y": 239,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 40,
+          "name": "miyazaki-north-10",
+          "type": "",
+          "x": 536,
+          "y": 223,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 41,
+          "name": "miyazaki-north-11",
+          "type": "",
+          "x": 824,
+          "y": 287,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 42,
+          "name": "miyazaki-north-13",
+          "type": "",
+          "x": 728,
+          "y": 447,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 43,
+          "name": "miyazaki-north-14",
+          "type": "",
+          "x": 824,
+          "y": 383,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 44,
+          "name": "miyazaki-north-15",
+          "type": "",
+          "x": 728,
+          "y": 511,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 45,
+          "name": "miyazaki-central-02",
+          "type": "",
+          "x": 600,
+          "y": 1023,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 46,
+          "name": "miyazaki-central-03",
+          "type": "",
+          "x": 664,
+          "y": 1039,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 47,
+          "name": "miyazaki-central-04",
+          "type": "",
+          "x": 600,
+          "y": 1055,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 48,
+          "name": "miyazaki-central-05",
+          "type": "",
+          "x": 648,
+          "y": 767,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 49,
+          "name": "miyazaki-central-06",
+          "type": "",
+          "x": 576,
+          "y": 935,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 50,
+          "name": "miyazaki-central-07",
+          "type": "",
+          "x": 632,
+          "y": 879,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 51,
+          "name": "miyazaki-central-08",
+          "type": "",
+          "x": 532,
+          "y": 927,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 52,
+          "name": "miyazaki-central-09",
+          "type": "",
+          "x": 632,
+          "y": 847,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 53,
+          "name": "miyazaki-central-10",
+          "type": "",
+          "x": 584,
+          "y": 975,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 54,
+          "name": "miyazaki-central-12",
+          "type": "",
+          "x": 600,
+          "y": 719,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 55,
+          "name": "miyazaki-central-13",
+          "type": "",
+          "x": 440,
+          "y": 815,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 56,
+          "name": "miyazaki-west-02",
+          "type": "",
+          "x": 672,
+          "y": 159,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 57,
+          "name": "miyazaki-west-04",
+          "type": "",
+          "x": 360,
+          "y": 1103,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 58,
+          "name": "miyazaki-west-05",
+          "type": "",
+          "x": 344,
+          "y": 1071,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 59,
+          "name": "miyazaki-west-06",
+          "type": "",
+          "x": 344,
+          "y": 991,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 60,
+          "name": "miyazaki-west-07",
+          "type": "",
+          "x": 344,
+          "y": 1023,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 61,
+          "name": "miyazaki-west-08",
+          "type": "",
+          "x": 264,
+          "y": 943,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 62,
+          "name": "miyazaki-west-09",
+          "type": "",
+          "x": 264,
+          "y": 975,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 63,
+          "name": "miyazaki-west-10",
+          "type": "",
+          "x": 312,
+          "y": 911,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 64,
+          "name": "miyazaki-west-11",
+          "type": "",
+          "x": 168,
+          "y": 847,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 65,
+          "name": "miyazaki-west-12",
+          "type": "",
+          "x": 216,
+          "y": 879,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 66,
+          "name": "miyazaki-west-13",
+          "type": "",
+          "x": 152,
+          "y": 799,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 67,
+          "name": "miyazaki-south-01",
+          "type": "",
+          "x": 600,
+          "y": 1183,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 68,
+          "name": "miyazaki-south-02",
+          "type": "",
+          "x": 616,
+          "y": 1199,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 69,
+          "name": "miyazaki-south-03",
+          "type": "",
+          "x": 600,
+          "y": 1215,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 70,
+          "name": "miyazaki-south-04",
+          "type": "",
+          "x": 592,
+          "y": 1071,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 71,
+          "name": "miyazaki-south-05",
+          "type": "",
+          "x": 556,
+          "y": 1103,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 72,
+          "name": "miyazaki-south-06",
+          "type": "",
+          "x": 592,
+          "y": 1231,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 73,
+          "name": "miyazaki-south-07",
+          "type": "",
+          "x": 592,
+          "y": 1199,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 74,
+          "name": "miyazaki-south-08",
+          "type": "",
+          "x": 568,
+          "y": 1199,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 75,
+          "name": "miyazaki-south-09",
+          "type": "",
+          "x": 616,
+          "y": 975,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 76,
+          "name": "miyazaki-south-12",
+          "type": "",
+          "x": 456,
+          "y": 1352,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 77,
+          "name": "miyazaki-south-13",
+          "type": "",
+          "x": 568,
+          "y": 1375,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 78,
+          "name": "miyazaki-south-14",
+          "type": "",
+          "x": 504,
+          "y": 1375,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 79,
+          "name": "miyazaki-north-12",
+          "type": "",
+          "x": 568,
+          "y": 239,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "north"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 80,
+          "name": "miyazaki-central-01",
+          "type": "",
+          "x": 568,
+          "y": 895,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 81,
+          "name": "miyazaki-central-11",
+          "type": "",
+          "x": 584,
+          "y": 847,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 82,
+          "name": "miyazaki-central-14",
+          "type": "",
+          "x": 568,
+          "y": 863,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 83,
+          "name": "miyazaki-central-15",
+          "type": "",
+          "x": 584,
+          "y": 863,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 84,
+          "name": "miyazaki-west-01",
+          "type": "",
+          "x": 312,
+          "y": 943,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 85,
+          "name": "miyazaki-west-03",
+          "type": "",
+          "x": 296,
+          "y": 959,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 86,
+          "name": "miyazaki-west-14",
+          "type": "",
+          "x": 296,
+          "y": 991,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 87,
+          "name": "miyazaki-west-15",
+          "type": "",
+          "x": 360,
+          "y": 943,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "west"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 88,
+          "name": "miyazaki-south-10",
+          "type": "",
+          "x": 584,
+          "y": 1135,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 89,
+          "name": "miyazaki-south-11",
+          "type": "",
+          "x": 584,
+          "y": 1247,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 90,
+          "name": "miyazaki-south-15",
+          "type": "",
+          "x": 568,
+          "y": 1167,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        }
+      ]
     }
   ],
-  "nextlayerid": 4,
-  "nextobjectid": 31,
+  "nextlayerid": 5,
+  "nextobjectid": 91,
   "tilesets": [
     {
       "firstgid": 1,

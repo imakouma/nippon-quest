@@ -369,6 +369,10 @@
   height: 100%;
   object-fit: contain;
 }
+.nq-map-marker-area {
+  position: absolute;
+  pointer-events: none;
+}
 .nq-map-pick {
   position: absolute;
   width: 32px;

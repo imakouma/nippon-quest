@@ -999,10 +999,1472 @@
           "height": 16
         }
       ]
+    },
+    {
+      "id": 4,
+      "name": "real-world-landmarks",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 33,
+          "name": "fukui-fukui-sakai-03",
+          "type": "",
+          "x": 840,
+          "y": 127,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukui-sakai"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 34,
+          "name": "fukui-fukui-sakai-05",
+          "type": "",
+          "x": 1032,
+          "y": 271,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukui-sakai"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 35,
+          "name": "fukui-fukui-sakai-07",
+          "type": "",
+          "x": 888,
+          "y": 175,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukui-sakai"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 36,
+          "name": "fukui-fukui-sakai-08",
+          "type": "",
+          "x": 904,
+          "y": 127,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukui-sakai"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 37,
+          "name": "fukui-fukui-sakai-10",
+          "type": "",
+          "x": 896,
+          "y": 383,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukui-sakai"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 38,
+          "name": "fukui-fukui-sakai-11",
+          "type": "",
+          "x": 952,
+          "y": 427,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukui-sakai"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 39,
+          "name": "fukui-fukui-sakai-12",
+          "type": "",
+          "x": 984,
+          "y": 351,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukui-sakai"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 40,
+          "name": "fukui-fukui-sakai-13",
+          "type": "",
+          "x": 984,
+          "y": 431,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukui-sakai"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 41,
+          "name": "fukui-fukui-sakai-14",
+          "type": "",
+          "x": 1032,
+          "y": 463,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukui-sakai"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 42,
+          "name": "fukui-fukui-sakai-15",
+          "type": "",
+          "x": 1032,
+          "y": 495,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukui-sakai"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 43,
+          "name": "fukui-eichoji-01",
+          "type": "",
+          "x": 1096,
+          "y": 431,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "eichoji"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 44,
+          "name": "fukui-eichoji-02",
+          "type": "",
+          "x": 1128,
+          "y": 415,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "eichoji"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 45,
+          "name": "fukui-eichoji-03",
+          "type": "",
+          "x": 1064,
+          "y": 399,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "eichoji"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 46,
+          "name": "fukui-eichoji-04",
+          "type": "",
+          "x": 1288,
+          "y": 335,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "eichoji"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 47,
+          "name": "fukui-eichoji-06",
+          "type": "",
+          "x": 1320,
+          "y": 415,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "eichoji"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 48,
+          "name": "fukui-eichoji-07",
+          "type": "",
+          "x": 1304,
+          "y": 447,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "eichoji"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 49,
+          "name": "fukui-eichoji-08",
+          "type": "",
+          "x": 1224,
+          "y": 495,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "eichoji"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 50,
+          "name": "fukui-eichoji-10",
+          "type": "",
+          "x": 1224,
+          "y": 527,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "eichoji"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 51,
+          "name": "fukui-eichoji-12",
+          "type": "",
+          "x": 1448,
+          "y": 623,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "eichoji"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 52,
+          "name": "fukui-eichoji-13",
+          "type": "",
+          "x": 1496,
+          "y": 639,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "eichoji"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 53,
+          "name": "fukui-eichoji-15",
+          "type": "",
+          "x": 1384,
+          "y": 575,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "eichoji"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 54,
+          "name": "fukui-tannan-01",
+          "type": "",
+          "x": 936,
+          "y": 559,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tannan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 55,
+          "name": "fukui-tannan-02",
+          "type": "",
+          "x": 872,
+          "y": 527,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tannan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 56,
+          "name": "fukui-tannan-03",
+          "type": "",
+          "x": 904,
+          "y": 591,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tannan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 57,
+          "name": "fukui-tannan-05",
+          "type": "",
+          "x": 1000,
+          "y": 587,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tannan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 58,
+          "name": "fukui-tannan-06",
+          "type": "",
+          "x": 992,
+          "y": 623,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tannan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 59,
+          "name": "fukui-tannan-07",
+          "type": "",
+          "x": 984,
+          "y": 651,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tannan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 60,
+          "name": "fukui-tannan-09",
+          "type": "",
+          "x": 856,
+          "y": 607,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tannan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 61,
+          "name": "fukui-tannan-10",
+          "type": "",
+          "x": 872,
+          "y": 655,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tannan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 62,
+          "name": "fukui-tannan-11",
+          "type": "",
+          "x": 872,
+          "y": 687,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tannan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 63,
+          "name": "fukui-tannan-13",
+          "type": "",
+          "x": 664,
+          "y": 511,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tannan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 64,
+          "name": "fukui-wakasa-01",
+          "type": "",
+          "x": 776,
+          "y": 1035,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "wakasa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 65,
+          "name": "fukui-wakasa-02",
+          "type": "",
+          "x": 824,
+          "y": 1060,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "wakasa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 66,
+          "name": "fukui-wakasa-03",
+          "type": "",
+          "x": 720,
+          "y": 895,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "wakasa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 67,
+          "name": "fukui-wakasa-04",
+          "type": "",
+          "x": 776,
+          "y": 1007,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "wakasa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 68,
+          "name": "fukui-wakasa-06",
+          "type": "",
+          "x": 584,
+          "y": 1133,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "wakasa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 69,
+          "name": "fukui-wakasa-08",
+          "type": "",
+          "x": 574,
+          "y": 1055,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "wakasa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 70,
+          "name": "fukui-wakasa-09",
+          "type": "",
+          "x": 664,
+          "y": 941,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "wakasa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 71,
+          "name": "fukui-wakasa-10",
+          "type": "",
+          "x": 360,
+          "y": 1244,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "wakasa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 72,
+          "name": "fukui-wakasa-13",
+          "type": "",
+          "x": 472,
+          "y": 1263,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "wakasa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 73,
+          "name": "fukui-wakasa-14",
+          "type": "",
+          "x": 472,
+          "y": 1215,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "wakasa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 74,
+          "name": "fukui-wakasa-15",
+          "type": "",
+          "x": 544,
+          "y": 1279,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "wakasa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 75,
+          "name": "fukui-fukui-sakai-01",
+          "type": "",
+          "x": 968,
+          "y": 383,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukui-sakai"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 76,
+          "name": "fukui-fukui-sakai-02",
+          "type": "",
+          "x": 952,
+          "y": 447,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukui-sakai"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 77,
+          "name": "fukui-fukui-sakai-04",
+          "type": "",
+          "x": 968,
+          "y": 399,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukui-sakai"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 78,
+          "name": "fukui-fukui-sakai-06",
+          "type": "",
+          "x": 904,
+          "y": 319,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukui-sakai"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 79,
+          "name": "fukui-fukui-sakai-09",
+          "type": "",
+          "x": 920,
+          "y": 415,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "fukui-sakai"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 80,
+          "name": "fukui-eichoji-05",
+          "type": "",
+          "x": 1224,
+          "y": 415,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "eichoji"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 81,
+          "name": "fukui-eichoji-09",
+          "type": "",
+          "x": 1224,
+          "y": 447,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "eichoji"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 82,
+          "name": "fukui-eichoji-11",
+          "type": "",
+          "x": 1304,
+          "y": 463,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "eichoji"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 83,
+          "name": "fukui-eichoji-14",
+          "type": "",
+          "x": 1336,
+          "y": 447,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "eichoji"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 84,
+          "name": "fukui-tannan-04",
+          "type": "",
+          "x": 904,
+          "y": 607,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tannan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 85,
+          "name": "fukui-tannan-08",
+          "type": "",
+          "x": 856,
+          "y": 575,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tannan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 86,
+          "name": "fukui-tannan-12",
+          "type": "",
+          "x": 920,
+          "y": 523,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tannan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 87,
+          "name": "fukui-tannan-14",
+          "type": "",
+          "x": 920,
+          "y": 607,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tannan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 88,
+          "name": "fukui-tannan-15",
+          "type": "",
+          "x": 920,
+          "y": 655,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "tannan"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 89,
+          "name": "fukui-wakasa-05",
+          "type": "",
+          "x": 616,
+          "y": 1055,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "wakasa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 90,
+          "name": "fukui-wakasa-07",
+          "type": "",
+          "x": 616,
+          "y": 1087,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "wakasa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 91,
+          "name": "fukui-wakasa-11",
+          "type": "",
+          "x": 568,
+          "y": 1007,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "wakasa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 92,
+          "name": "fukui-wakasa-12",
+          "type": "",
+          "x": 536,
+          "y": 1039,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "wakasa"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        }
+      ]
     }
   ],
-  "nextlayerid": 4,
-  "nextobjectid": 33,
+  "nextlayerid": 5,
+  "nextobjectid": 93,
   "tilesets": [
     {
       "firstgid": 1,

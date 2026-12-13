@@ -4,8 +4,9 @@
   "name": "新田義貞[にったよしさだ]",
   "area": "gunma",
   "motifId": "tomioka-seishijo",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 191.4,
     "mp": 27,

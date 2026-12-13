@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Area } from '../../src/core/content/schemas';
 import {
   adaptEncounterStep,
@@ -197,17 +197,20 @@ describe('encounter lifecycle adapter', () => {
       encounter: { enemyId: 'forest-a', zone: 'field' as const, ground: 'forest' as const },
       forcedByPity: false,
     };
-    expect(battleFromEncounterDecision(decision, 5, createRng('level'))).toEqual(
-      battleFromEncounterDecision(decision, 5, createRng('level')),
-    );
-    expect(battleFromEncounterDecision(decision, 5, createRng('level'))).toMatchObject({
+    const heroLevel = vi.fn(() => 5);
+    const battle = battleFromEncounterDecision(decision, heroLevel, createRng('level'));
+    expect(heroLevel).toHaveBeenCalledTimes(1);
+    expect(battle).toEqual(battleFromEncounterDecision(decision, () => 5, createRng('level')));
+    expect(battle).toMatchObject({
       enemyId: 'forest-a',
       zone: 'field',
       ground: 'forest',
     });
+    heroLevel.mockClear();
     expect(
-      battleFromEncounterDecision({ kind: 'none', reason: 'interval' }, 5, createRng('level')),
+      battleFromEncounterDecision({ kind: 'none', reason: 'interval' }, heroLevel, createRng('level')),
     ).toBeNull();
+    expect(heroLevel).not.toHaveBeenCalled();
   });
 });
 
@@ -251,6 +254,28 @@ describe('encounter content adapter', () => {
       },
     ],
   } as Pick<Area, 'encounters'>;
+
+  it('最初の地域 field 表で確定し、不要な後続の表を読み取らない', () => {
+    const first = area.encounters[2]!;
+    let inspected = 0;
+    const encounters = area.encounters.map((table) => ({
+      ...table,
+      get region() {
+        inspected += 1;
+        return table.region;
+      },
+    }));
+    expect(selectEncounterTable({ encounters }, 'field', 'grass', 'north')?.table).toBe(first.table);
+    expect(inspected).toBe(3);
+    expect(
+      selectEncounterTable(
+        { encounters: [area.encounters[0]!, area.encounters[3]!] },
+        'field',
+        'grass',
+        'north',
+      ),
+    ).toBeNull();
+  });
 
   it('対象 map zone だけを認める', () => {
     expect(zoneForMap('aomori-field')).toBe('field');
@@ -353,21 +378,41 @@ describe('encounter content adapter', () => {
     ).toBe(false);
   });
 
-  it('イベント床では歩数だけ進め、判定間隔と遭遇を進めない', () => {
-    const result = decideContentEncounterStep(
-      createEncounterPolicyState(),
-      {
-        mapKey: 'aomori-field',
-        area,
-        backgroundTile: 1,
-        ground: 'grass',
-        region: null,
+  it('イベント床では歩数だけ進め、出現表・乱数・遭遇間隔には触れない', () => {
+    let tableReads = 0;
+    const eventArea = {
+      get encounters() {
+        tableReads++;
+        return area.encounters;
       },
-      createRng('suppressed-event-tile'),
-      true,
-    );
+    };
+    const rng = createRng('suppressed-event-tile');
+    const rngBefore = rng.state();
+    const state = {
+      ...createEncounterPolicyState(),
+      traversedSteps: 7,
+      eligibleStepsSinceCheck: 2,
+      cooldownStepsRemaining: 3,
+      missedChecks: 1,
+    };
+    const context = {
+      mapKey: 'aomori-field',
+      area: eventArea,
+      backgroundTile: 1,
+      ground: 'grass' as const,
+      region: null,
+    };
+    const result = decideContentEncounterStep(state, context, rng, true);
 
     expect(result.decision).toEqual({ kind: 'none', reason: 'ineligible' });
-    expect(result.state).toMatchObject({ traversedSteps: 1, eligibleStepsSinceCheck: 0 });
+    expect(result.state).toEqual({ ...state, traversedSteps: 8 });
+    expect(rng.state()).toEqual(rngBefore);
+    expect(tableReads).toBe(0);
+
+    expect(decideContentEncounterStep(result.state, context, rng).decision).toEqual({
+      kind: 'none',
+      reason: 'cooldown',
+    });
+    expect(tableReads).toBe(1);
   });
 });

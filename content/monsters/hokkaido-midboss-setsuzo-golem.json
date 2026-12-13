@@ -4,8 +4,9 @@
   "name": "セツゾウゴーレム",
   "area": "hokkaido",
   "motifId": "yuki-matsuri",
-  "element": "mizu",
-  "weakness": "hino",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 73.2,
     "mp": 12,

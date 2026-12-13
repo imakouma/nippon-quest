@@ -4,8 +4,9 @@
   "name": "ネブタイショウ",
   "area": "aomori",
   "motifId": "nebuta",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 34.8,
     "mp": 9.6,

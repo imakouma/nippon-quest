@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { content, deps } from './helpers';
 import {
   act,
@@ -11,6 +11,7 @@ import {
 } from '../../src/core/battle/engine';
 import { makeHero, makeMonster, makeParty, statsAtLevel } from '../../src/core/battle/factory';
 import {
+  answeredAttackMultiplier,
   comboBonus,
   computeDamage,
   critChance,
@@ -19,7 +20,8 @@ import {
   scoreMultiplier,
 } from '../../src/core/battle/damage';
 import { createRng } from '../../src/core/rng';
-import { resolveHit } from '../../src/core/battle/actionResolver';
+import { resolveBattleSkillTargets, weakestAlly } from '../../src/core/battle/commandEvaluation';
+import { resolveCompanionAction, resolveEnemyTurn, resolveHit } from '../../src/core/battle/actionResolver';
 import { resolveBattleRuleset } from '../../src/core/battle/ruleset';
 import type { Skill } from '../../src/core/content/schemas';
 import type { ActionResult, BattleEvent, BattleState, Combatant, Command } from '../../src/core/battle/types';
@@ -28,6 +30,27 @@ import { battleItemAvailability, buildItemOptions } from '../../src/scenes/battl
 let D: BattleDeps;
 beforeAll(async () => {
   D = await deps();
+});
+
+it.each([
+  [1, 6000, 2],
+  [1, 6001, 1.5],
+  [1, 10000, 1.5],
+  [1, 10001, 1.2],
+  [1, 14000, 1.2],
+  [1, 14001, 1],
+  [1, 18000, 1],
+  [1, 19999, 1],
+  [0, 10, 0.55],
+  [0, 20000, 0.55],
+  [0.5, 19000, 1.2],
+])('残り時間による攻撃倍率: score=%s time=%s → %s', (score, timeMs, multiplier) => {
+  expect(answeredAttackMultiplier({ score, timeMs, timeLimitMs: 20000 }, D.settings)).toBe(multiplier);
+});
+
+it('制限なしと旧セーブの攻撃倍率は正解スコアから決まる', () => {
+  expect(answeredAttackMultiplier({ score: 1, timeMs: 19000 }, D.settings)).toBe(2);
+  expect(answeredAttackMultiplier({ score: 1, timeMs: 19000, timeLimitMs: 0 }, D.settings)).toBe(2);
 });
 
 const R = (score: number): ActionResult => ({ score, timeMs: 3000, attempts: 1 });
@@ -198,6 +221,27 @@ describe('ダメージ計算（BaseDamage × ScoreMultiplier × ComboBonus × El
       expect(scoreBand(score)).toBe(band);
       expect(scoreMultiplier(score, D.settings)).toBe(mult);
     }
+  });
+
+  it('実戦の攻撃に回答時間を適用し、チャージ技の消費と回収は同じにする', async () => {
+    const initial = tough((await setup({ skills: ['sk-kuku-rush'] })).state);
+    initial.player.subjectGauges.sansu = 100;
+    const attack = (timeMs: number) =>
+      act(
+        initial,
+        {
+          kind: 'skill',
+          skillId: 'sk-kuku-rush',
+          result: { ...R(1), timeMs, timeLimitMs: 20000 },
+        },
+        D,
+      );
+    const fast = attack(2000);
+    const slow = attack(19000);
+    expect(fast.state.enemy.hp).toBeLessThan(slow.state.enemy.hp);
+    expect(fast.state.player.subjectGauges.sansu).toBe(slow.state.player.subjectGauges.sansu);
+    expect(fast.state.ally.hero.skillMp).toEqual(slow.state.ally.hero.skillMp);
+    expect(fast.state.player.comboCount).toBe(slow.state.player.comboCount);
   });
 
   it('ポケモン型基礎式へ教材倍率と乱数を掛け、かしこさも必殺技へ反映する', async () => {
@@ -376,6 +420,22 @@ describe('ターンの すすみかた（優先度 → すばやさ → 同速�
     expect(r.events.filter((e) => e.t === 'act' && e.side === 'enemy')).toHaveLength(1);
   });
 
+  it('同じ攻撃で複数のボス形態に入ると、それぞれの属性をイベントへ記録する', async () => {
+    const { state } = await setup({ level: 40, enemyId: 'tohoku-boss-rokufuyu', enemyLevel: 5 });
+    const battle = tough(state);
+    battle.ally.hero.stats.scienceAtk = 1;
+    battle.ally.hero.stats.humanitiesAtk = 1;
+    battle.ally.hero.stats.spd = 999;
+    battle.enemy = toughen(battle.enemy);
+    battle.enemy.hp = Math.floor(battle.enemy.stats.hp * 0.2);
+    expect(
+      act(battle, { kind: 'attack' }, D).events.filter((event) => event.t === 'bossPhase'),
+    ).toMatchObject([
+      { phaseIndex: 0, element: 'hino' },
+      { phaseIndex: 1, element: 'none' },
+    ]);
+  });
+
   it('ボスを倒した一撃では、撃破後のフェーズ移行を発生させない', async () => {
     const { state } = await setup({ level: 40, enemyId: 'iwate-boss-konjiki-no-tora', enemyLevel: 5 });
     const almostDown: BattleState = { ...state, enemy: { ...state.enemy, hp: 1 } };
@@ -463,6 +523,30 @@ describe('教科ゲージ（Subject Gauge）', () => {
     expect(ch && ch.t === 'gaugeCharge' && ch.unlocked).toEqual(['sk-kuku-rush']);
   });
 
+  it.each([
+    { companionHp: 0, companionMp: 1, expected: [] },
+    { companionHp: 99, companionMp: 0, expected: [] },
+    { companionHp: 99, companionMp: 1, expected: ['sk-kuku-rush'] },
+  ])(
+    '技MPがない使い手のゲージ解放を案内しない (仲間HP=$companionHp、MP=$companionMp)',
+    async ({ companionHp, companionMp, expected }) => {
+      const { state } = await setup({ withMonster: true, skills: ['sk-tashizan-giri', 'sk-kuku-rush'] });
+      const s = tough(state);
+      s.player.subjectGauges.sansu = 20;
+      s.ally.hero.skillMp = { 'sk-kuku-rush': 0 };
+      const companion = s.ally.monsters[0]!;
+      companion.skills.push('sk-kuku-rush');
+      companion.hp = companionHp;
+      companion.skillMp = { 'sk-kuku-rush': companionMp };
+
+      const result = act(s, { kind: 'skill', skillId: 'sk-tashizan-giri', result: R(1) }, D);
+      expect(result.events.find((event) => event.t === 'gaugeCharge')).toMatchObject({
+        value: 20 + D.settings.subjectGauge.charge.perfect,
+        unlocked: expected,
+      });
+    },
+  );
+
   it('ゲージは 上限で 止まる', async () => {
     const { state } = await setup();
     const max = D.settings.subjectGauge.max;
@@ -495,6 +579,16 @@ describe('コンボ＆ストリーク', () => {
     }
     expect(counts).toEqual([1, 2, 0, 1, 0]);
     expect(s.player.maxCombo).toBe(2);
+  });
+
+  it('再開した戦闘で正解してもコンボ数が保存可能な上限を超えない', async () => {
+    const { state } = await setup();
+    const cap = Number.MAX_SAFE_INTEGER;
+    const s = { ...tough(state), player: { ...state.player, comboCount: cap, maxCombo: cap } };
+    const result = act(s, { kind: 'skill', skillId: 'sk-tashizan-giri', result: R(1) }, D);
+
+    expect(result.state.player).toMatchObject({ comboCount: cap, maxCombo: cap });
+    expect(result.events).toContainEqual(expect.objectContaining({ t: 'combo', count: cap }));
   });
 
   it('2 コンボ いじょうで combo イベント（ボーナスの 倍率つき）', async () => {
@@ -544,6 +638,9 @@ describe('オトモ（Companion）', () => {
       ['hino', 'kokugo'],
       ['mizu', 'sansu'],
       ['mori', 'seikatsu'],
+      ['tsuchi', 'shakai'],
+      ['denki', 'rika'],
+      ['esper', 'eigo'],
     ] as const) {
       expect(makeCompanion({ ...monster, element, subjectAffinity: 'eigo' }, D)?.passiveSkill?.subject).toBe(
         subject,
@@ -555,7 +652,7 @@ describe('オトモ（Companion）', () => {
     const taisho = makeMonster(c.monsters.get('aomori-nebuta-taisho')!, 10, 'p');
     const comp = makeCompanion(taisho, D)!;
     expect(comp.activeSkill).toBe('sk-hono-no-mai');
-    expect(comp.passiveSkill?.subject).toBe('kokugo');
+    expect(comp.passiveSkill?.subject).toBe('shakai');
   });
 
   it('オトモは 主人公の あとに 1 回 自動で こうげきする（問題なし）', async () => {
@@ -565,6 +662,31 @@ describe('オトモ（Companion）', () => {
       true,
     );
     expect(r.state.enemy.hp).toBeLessThan(9999);
+  });
+
+  it('オトモの追撃は一度の走査で同威力の先頭技を選び、MPが尽きたら通常攻撃する', async () => {
+    const { state } = await setup({ withMonster: true });
+    const battle = tough(state);
+    const partner = battle.ally.monsters[0]!;
+    const first = testSkill({ id: 'first' });
+    const second = testSkill({ id: 'second' });
+    const charged = testSkill({ id: 'charged', power: 200, costGauge: 5 });
+    partner.skills = ['missing', charged.id, first.id, second.id];
+    partner.skillMp = { first: 1, second: 1, charged: 1 };
+    const buildArray = vi.spyOn(partner.skills, 'map');
+    const defs = withSkills([first, second, charged]);
+    const rng = createRng('companion');
+    const actOnce = () => {
+      const events: BattleEvent[] = [];
+      resolveCompanionAction(battle, defs, rng, events, { actionId: 'turn:1:action:0' }, partner.id);
+      return events.find((event) => event.t === 'act');
+    };
+
+    expect(actOnce()).toMatchObject({ command: 'skill', skillId: first.id });
+    expect(actOnce()).toMatchObject({ command: 'skill', skillId: second.id });
+    expect(actOnce()).toMatchObject({ command: 'attack' });
+    expect(partner.skillMp).toEqual({ first: 0, second: 0, charged: 1 });
+    expect(buildArray).not.toHaveBeenCalled();
   });
 
   it('自動交代で出たオトモは倒れた仲間の行動を引き継がない', async () => {
@@ -767,6 +889,24 @@ describe('必殺技の 効果', () => {
 });
 
 describe('コマンド', () => {
+  it('回復と味方全体の対象は末尾の前衛を再検索せず決める', async () => {
+    const { state } = await setup({ withMonster: true });
+    const { ally } = state;
+    const front = { ...ally.monsters[0]!, id: 'front', hp: 1 };
+    ally.monsters.push(front);
+    ally.activeMonsterIndex = 1;
+    const search = vi.spyOn(ally.monsters, 'findIndex');
+    const frontTarget = { side: 'ally', combatantId: 'front', monsterIndex: 1 };
+    const heroTarget = { side: 'ally', combatantId: ally.hero.id };
+    const skill: Skill = { ...D.skills.get('sk-kanji-barrier')!, targetType: 'party' };
+    expect(weakestAlly(state)).toEqual(frontTarget);
+    expect(resolveBattleSkillTargets(state, skill, front)).toEqual([heroTarget, frontTarget]);
+    front.hp = 0;
+    expect(weakestAlly(state)).toEqual(heroTarget);
+    expect(resolveBattleSkillTargets(state, skill, ally.hero)).toEqual([heroTarget]);
+    expect(search).not.toHaveBeenCalled();
+  });
+
   it.each([
     ['通常敵', 'aomori-ringoron'],
     ['中ボス', 'aomori-midboss-nebuta-taisho'],
@@ -867,7 +1007,7 @@ describe('コマンド', () => {
       expect(result.state.companion?.id).toBe(replacement.id);
       expect(result.events.slice(0, 2)).toMatchObject([
         { t: 'turnStart' },
-        { t: 'swap', to: replacement.id },
+        { t: 'swap', to: replacement.id, toHp: replacement.hp },
       ]);
       expect(result.events.flatMap((event) => (event.t === 'act' ? [event.actorId] : []))).toEqual([
         first,
@@ -927,11 +1067,42 @@ describe('仲間化（GDD §4.6）', () => {
     expect(result.events.some((event) => event.t === 'recruitAttempt')).toBe(true);
   });
 
+  it('札で解答を間違えても、1こ消費して得点係数0.25で判定する', async () => {
+    const { state } = await setup();
+    const itemId = 'common-musubi-dama';
+    state.ally.items[itemId] = 1;
+    const result = act(state, { kind: 'item', itemId, result: R(0) }, D);
+    expect(result.state.ally.items[itemId]).toBe(0);
+    const fullScore = act(state, { kind: 'item', itemId, result: R(1) }, D);
+    const fullChance = fullScore.events.find((event) => event.t === 'recruitAttempt')!.chance;
+    const chance = result.events.find((event) => event.t === 'recruitAttempt')!.chance;
+    expect(chance).toBeCloseTo(fullChance * 0.25);
+    expect(chance).toBeLessThan(0.25);
+  });
+
+  it('リンゴロンには生活のふだだけが捕獲率を上げる', async () => {
+    const { state } = await setup();
+    state.enemy.hp = 1;
+    const regular = 'common-musubi-dama';
+    const matched = 'common-knowledge-talisman-seikatsu';
+    const unmatched = 'common-knowledge-talisman-eigo';
+    for (const itemId of [regular, matched, unmatched]) state.ally.items[itemId] = 1;
+    const attempt = (itemId: string) => {
+      const result = act(state, { kind: 'item', itemId, result: R(1), timeLimitScale: 1 }, D);
+      expect(result.state.ally.items[itemId]).toBe(0);
+      return result.events.find((event) => event.t === 'recruitAttempt')!.chance;
+    };
+    const base = attempt(regular);
+    expect(base).toBeGreaterThan(0);
+    expect(attempt(matched)).toBeCloseTo(base * 1.5);
+    expect(attempt(unmatched)).toBeCloseTo(base);
+  });
+
   it('きずなむすび玉は通常より成功率が高く、1個だけ消費する', async () => {
     const { state } = await setup({ seed: 'kizuna-musubi-dama' });
     state.ally.items['common-musubi-dama'] = 1;
     state.ally.items['common-kizuna-musubi-dama'] = 1;
-    state.enemy.hp = state.enemy.stats.hp;
+    state.enemy.hp = 1;
     const normal = act(
       state,
       { kind: 'item', itemId: 'common-musubi-dama', result: R(1), timeLimitScale: 1 },
@@ -1086,8 +1257,12 @@ describe('装備とセットボーナス', () => {
       skills: [],
       equipment: {},
     };
-    const bare = makeHero(spec, c.items, c.sets);
-    const armed = makeHero({ ...spec, equipment: { chest: 'aomori-ringo-no-yoroi' } }, c.items, c.sets);
+    const sets = new Map(c.sets);
+    const setScan = vi.spyOn(sets, 'values');
+    const bare = makeHero(spec, c.items, sets);
+    expect(setScan).not.toHaveBeenCalled();
+    const armed = makeHero({ ...spec, equipment: { chest: 'aomori-ringo-no-yoroi' } }, c.items, sets);
+    expect(setScan).toHaveBeenCalledTimes(1);
     expect(armed.stats.scienceDef).toBeGreaterThan(bare.stats.scienceDef);
   });
 
@@ -1321,17 +1496,39 @@ describe('技の命中と追加効果', () => {
   });
 });
 
+it.each([
+  [0.4, 'attack'],
+  [0.95, 'defend'],
+] as const)('敵が高HPで %s を引いて %s するとき技定義を取得しない', async (roll, command) => {
+  const { state } = await setup();
+  state.enemy.skills = ['sk-tashizan-giri'];
+  const def = { ...D, skills: new Map(D.skills) };
+  const skillGet = vi.spyOn(def.skills, 'get');
+  const rng = createRng('enemy-intent');
+  vi.spyOn(rng, 'next').mockReturnValueOnce(roll);
+  const events: BattleEvent[] = [];
+  resolveEnemyTurn(state, def, rng, events, { actionId: 'turn:1:action:0' });
+  expect(events[0]).toMatchObject({ t: 'act', side: 'enemy', command });
+  expect(skillGet).not.toHaveBeenCalled();
+});
+
 it('ネブタイショウは前衛を攻撃し、予告の次のターンだけ主人公を狙う', async () => {
   const { state } = await setup({ enemyId: 'aomori-midboss-nebuta-taisho', withMonster: true });
   const battle = { ...tough(state), isBossBattle: true, turn: 2 };
-  const before = act(battle, { kind: 'attack' }, D);
+  const def = withSkills([]);
+  const skillGet = vi.spyOn(def.skills, 'get');
+  const enemySkillLookups = () => skillGet.mock.calls.filter(([id]) => battle.enemy.skills.includes(id));
+  const before = act(battle, { kind: 'attack' }, def);
+  expect(enemySkillLookups().length).toBeGreaterThan(0);
   expect(before.events.at(-1)?.t).toBe('bossTargetWarning');
   expect(
     before.events.some(
       (event) => event.t === 'act' && event.side === 'enemy' && event.targetIds.includes('hero'),
     ),
   ).toBe(false);
-  const after = act(before.state, { kind: 'attack' }, D);
+  skillGet.mockClear();
+  const after = act(before.state, { kind: 'attack' }, def);
+  expect(enemySkillLookups()).toHaveLength(0);
   expect(after.events).toContainEqual(
     expect.objectContaining({ t: 'damage', side: 'ally', targetId: 'hero' }),
   );

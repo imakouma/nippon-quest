@@ -88,6 +88,10 @@ export function setKanjiLevel(next: KanjiLevel | null): void {
   level = next;
 }
 
+export function getKanjiLevel(): KanjiLevel | null {
+  return level;
+}
+
 /** 画面に出すときの形：いまの漢字表示レベルで、まだ習っていない漢字の ことばを ひらがなに開く */
 export function displayRuby(text: string): RubySegment[] {
   const segs = parseRuby(text);

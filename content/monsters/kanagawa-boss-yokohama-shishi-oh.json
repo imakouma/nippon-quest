@@ -4,8 +4,9 @@
   "name": "ヨコハマシシオウ",
   "area": "kanagawa",
   "motifId": "yokohama-chukagai",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 181.2,
     "mp": 25.8,

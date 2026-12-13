@@ -5,6 +5,7 @@
   "area": "nagano",
   "motifId": "kawakami-retasu",
   "element": "mori",
+  "subjectAffinity": "seikatsu",
   "weakness": "hino",
   "baseStats": {
     "hp": 37.2,

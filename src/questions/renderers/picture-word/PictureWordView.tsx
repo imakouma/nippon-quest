@@ -14,7 +14,13 @@ export interface PictureWordViewProps {
   payload: PictureWordPayload;
   /** カードの並び順（レンダラー側で決定論的にシャッフル済み） */
   order: string[];
-  onDone: (r: { score: number; attempts: number; timedOut: boolean; picks: string[] }) => void;
+  onDone: (r: {
+    score: number;
+    attempts: number;
+    timedOut: boolean;
+    picks: string[];
+    answeredAt?: number;
+  }) => void;
 }
 
 type Phase = 'answering' | 'miss' | 'done';
@@ -51,9 +57,10 @@ export function PictureWordView({ ctx, payload, order, onDone }: PictureWordView
     setPhase('done');
     setEnding(kind);
     const all = picksRef.current;
+    const answeredAt = performance.now();
     // 正解の 単語を 見て・聞いてから 閉じる
     later(
-      () => onDone({ score, attempts: all.length, timedOut, picks: all }),
+      () => onDone({ score, attempts: all.length, timedOut, picks: all, answeredAt }),
       kind === 'correct' ? 1200 : 1600,
     );
   };

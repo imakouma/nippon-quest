@@ -4,8 +4,9 @@
   "name": "セキアジロー",
   "area": "oita",
   "motifId": "seki-aji",
-  "element": "mizu",
-  "weakness": "mori",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 29.4,
     "mp": 7.2,

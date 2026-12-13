@@ -4,8 +4,9 @@
   "name": "ウショウドリ",
   "area": "gifu",
   "motifId": "nagaragawa-ukai",
-  "element": "mizu",
-  "weakness": "mori",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 36,
     "mp": 10.2,

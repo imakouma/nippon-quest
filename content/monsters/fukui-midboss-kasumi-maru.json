@@ -5,7 +5,8 @@
   "area": "fukui",
   "motifId": "maruoka-jo",
   "element": "tsuchi",
-  "weakness": "kaze",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 83.4,
     "mp": 12,

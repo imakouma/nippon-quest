@@ -15,11 +15,14 @@ interface MasteryTotal {
 
 export function aggregateUnitMastery(
   mastery: Readonly<Record<string, Readonly<UnitMasteryRecord>>>,
+  onlyUnitId?: string,
 ): Readonly<Record<string, UnitMasteryRecord>> {
   const totals = new Map<string, MasteryTotal>();
+  const targetId = onlyUnitId === undefined ? undefined : canonicalUnitId(onlyUnitId);
 
   for (const [unitId, record] of Object.entries(mastery)) {
     const canonicalId = canonicalUnitId(unitId);
+    if (targetId !== undefined && canonicalId !== targetId) continue;
     const recordWeight = Math.max(1, record.n);
     const total = totals.get(canonicalId) ?? {
       weightedValue: 0,

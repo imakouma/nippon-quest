@@ -5,7 +5,8 @@
   "area": "saitama",
   "motifId": "sakitama-kofun",
   "element": "tsuchi",
-  "weakness": "kaze",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 36,
     "mp": 7.2,

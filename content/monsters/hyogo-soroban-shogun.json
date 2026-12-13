@@ -4,8 +4,9 @@
   "name": "ソロバンショウグン",
   "area": "hyogo",
   "motifId": "banshu-soroban",
-  "element": "tsuchi",
-  "weakness": "kaze",
+  "element": "mizu",
+  "subjectAffinity": "sansu",
+  "weakness": "mori",
   "baseStats": {
     "hp": 42.6,
     "mp": 9,

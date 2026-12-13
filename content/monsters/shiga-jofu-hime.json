@@ -4,8 +4,9 @@
   "name": "ジョウフヒメ",
   "area": "shiga",
   "motifId": "omi-jofu",
-  "element": "hikari",
-  "weakness": "yami",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 36,
     "mp": 8.4,

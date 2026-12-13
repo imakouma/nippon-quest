@@ -218,17 +218,10 @@ const gamePersistence: GamePersistencePort = {
   },
 };
 game.registry.set(GAME_PERSISTENCE_PORT_KEY, gamePersistence);
-function reportSaveFailure(
-  context: string,
-  error: unknown,
-  slot: SlotId,
-  state: Parameters<typeof save>[1],
-): void {
+function reportSaveFailure(context: string, error: unknown, slot: SlotId): void {
   console.error(`[save] ${context}に失敗しました`, error);
   showError(t('ui.saveError'), () => {
-    void autosave
-      .request(slot, state)
-      .catch((nextError) => reportSaveFailure(context, nextError, slot, state));
+    void autosave.retryFailed(slot).catch((nextError) => reportSaveFailure(context, nextError, slot));
   });
 }
 
@@ -275,34 +268,62 @@ function ensureContent(): Promise<ContentIndex> {
   return pending;
 }
 let bankPromise: { grade: NewGameOptions['grade']; promise: Promise<QuestionBank> } | undefined;
+function readGradeQuestions(grade: NewGameOptions['grade']) {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return bundledFetchReader(`${base}/content`, `questions-g${grade}-bundle.json`);
+}
+
+let preparedGrade:
+  { grade: NewGameOptions['grade']; read: ReturnType<typeof readGradeQuestions> } | undefined;
+game.events.on('title:prepare-start', (grade: NewGameOptions['grade']) => {
+  // The grade is final, so its bundle can load during the title transition.
+  preparedGrade = { grade, read: readGradeQuestions(grade) };
+  prepareStartupMaps(import.meta.env.BASE_URL.replace(/\/$/, ''), INITIAL_FIELD_MAP);
+});
+
+async function loadQuestionBank(
+  grade: NewGameOptions['grade'],
+  read = readGradeQuestions(grade),
+): Promise<QuestionBank> {
+  const [content, { QuestionBank }] = await Promise.all([ensureContent(), import('./questions/engine/bank')]);
+  const files = content.questionFilesByGrade?.[String(grade)] ?? [];
+  const { bank, report } = await QuestionBank.load(files, read);
+  if (report.skipped.length) console.warn('[questions] 読み込めなかった問題:', report.skipped);
+  if (report.omitted)
+    console.warn(`[questions] 表示材料が足りない旧問題を ${report.omitted} 件 除外しました`);
+  return bank;
+}
+
 function ensureQuestionBank(grade: NewGameOptions['grade']): Promise<QuestionBank> {
   const loadedGrade = game.registry.get('bankGrade') as NewGameOptions['grade'] | undefined;
   if (loadedGrade === grade && game.registry.get('bank'))
     return Promise.resolve(game.registry.get('bank') as QuestionBank);
   if (bankPromise?.grade === grade) return bankPromise.promise;
-  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-  const read = bundledFetchReader(`${base}/content`, `questions-g${grade}-bundle.json`);
-  const promise = (async () => {
-    const [content, { QuestionBank }] = await Promise.all([
-      ensureContent(),
-      import('./questions/engine/bank'),
-    ]);
-    const filesByGrade = content.questionFilesByGrade ?? {};
-    const files = filesByGrade[String(grade)] ?? [];
-    const { bank, report } = await QuestionBank.load(files, read);
-    if (report.skipped.length) console.warn('[questions] 読み込めなかった問題:', report.skipped);
-    if (report.omitted)
-      console.warn(`[questions] 表示材料が足りない旧問題を ${report.omitted} 件 除外しました`);
+  const read = preparedGrade?.grade === grade ? preparedGrade.read : readGradeQuestions(grade);
+  preparedGrade = undefined;
+  const promise = loadQuestionBank(grade, read).then((bank) => {
     game.registry.set('bank', bank);
     game.registry.set('bankGrade', grade);
     return bank;
-  })();
+  });
   bankPromise = { grade, promise };
   return promise.catch((error) => {
     if (bankPromise?.promise === promise) bankPromise = undefined;
     throw error;
   });
 }
+
+game.registry.set('ensureQuestionBank', ensureQuestionBank);
+
+let advancedPracticeBank: Promise<QuestionBank> | undefined;
+game.registry.set('loadAdvancedPracticeBank', () => {
+  if (game.registry.get('bankGrade') === 6) return Promise.resolve(game.registry.get('bank') as QuestionBank);
+  advancedPracticeBank ??= loadQuestionBank(6).catch((error) => {
+    advancedPracticeBank = undefined;
+    throw error;
+  });
+  return advancedPracticeBank;
+});
 
 game.events.on('title:ready', () => {
   performance.mark('nq:title-ready');
@@ -357,14 +378,8 @@ game.events.on('title:start', async (options?: NewGameOptions, slot: SlotId = 1)
       setSfxVolume(next.settings.seVolume);
       game.registry.remove('adventureGoal');
       game.registry.set('game', next);
-      try {
-        // 新規開始直後にブラウザを再読み込みしても「つづきから」を失わないよう、
-        // フィールドへ遷移する前に最初のセーブを完了させる。
-        await autosave.request(activeSlot, next);
-      } catch (error) {
-        reportSaveFailure('はじめのセーブ', error, activeSlot, next);
-        return;
-      }
+      // 新規開始直後に再読み込みしても続きから遊べるよう、初回保存の成功を待つ。
+      await persistGameState('はじめのセーブ', slot, next);
       performance.mark('nq:gameplay-ready');
       hideLoading();
       game.scene.stop('Title');
@@ -402,9 +417,7 @@ game.events.on('title:continue', async (slot: SlotId = 1) => {
       setSfxVolume(saved.settings.seVolume);
       game.registry.remove('adventureGoal');
       game.registry.set('game', saved);
-      void autosave
-        .request(activeSlot, saved)
-        .catch((error) => reportSaveFailure('移行後のセーブ', error, activeSlot, saved));
+      void autosave.request(slot, saved).catch((error) => reportSaveFailure('移行後のセーブ', error, slot));
       performance.mark('nq:gameplay-ready');
       hideLoading();
       game.scene.stop('Title');
@@ -425,18 +438,16 @@ game.registry.events.on('changedata-game', (_parent: unknown, value: unknown) =>
   const state = value as Parameters<typeof save>[1];
   setSfxVolume(state.settings.seVolume);
   if (explicitGameCommit) return;
-  void autosave
-    .request(activeSlot, state)
-    .catch((error) => reportSaveFailure('オートセーブ', error, activeSlot, state));
+  const slot = activeSlot;
+  void autosave.request(slot, state).catch((error) => reportSaveFailure('オートセーブ', error, slot));
 });
 
 // 問題への解答は戦闘・イベントの完了を待たず、その場で保存する。
 // タブ終了や例外が直後に起きても、学習履歴を失わないための専用経路。
 window.addEventListener('nq:learning-changed', (event) => {
   const state = (event as CustomEvent<Parameters<typeof save>[1]>).detail;
-  void autosave
-    .request(activeSlot, state)
-    .catch((error) => reportSaveFailure('学習履歴の保存', error, activeSlot, state));
+  const slot = activeSlot;
+  void autosave.request(slot, state).catch((error) => reportSaveFailure('学習履歴の保存', error, slot));
 });
 window.addEventListener('nq:learning-reward', (event) => {
   showLearningRewardNotice(uiLayer, (event as CustomEvent<LearningRewardNotice>).detail);
@@ -495,14 +506,14 @@ const enterBackground = () => {
   const slot = activeSlot;
   void autosave
     .request(slot, state)
-    .catch((error) => reportSaveFailure('バックグラウンド移行時のセーブ', error, slot, state));
+    .catch((error) => reportSaveFailure('バックグラウンド移行時のセーブ', error, slot));
 };
 const syncPageVisibility = () => {
   if (document.visibilityState !== 'visible') {
     enterBackground();
   } else if (inBackground) {
     inBackground = false;
-    visiblePlayStartedAt = Date.now();
+    visiblePlayStartedAt = game.registry.get('game') ? Date.now() : null;
     game.resume();
     if (document.hasFocus()) claimMusicFocus();
     else syncMusicFocus();

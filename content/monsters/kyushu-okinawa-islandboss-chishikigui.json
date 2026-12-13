@@ -4,8 +4,9 @@
   "name": "チシキグイノマオウ",
   "area": "kyushu-okinawa",
   "motifId": "knowledge-vessel",
-  "element": "yami",
-  "weakness": "hikari",
+  "element": "hino",
+  "subjectAffinity": "kokugo",
+  "weakness": "mizu",
   "baseStats": {
     "hp": 1056,
     "mp": 144,
@@ -64,7 +65,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.7,
-      "element": "hikari",
+      "element": "denki",
       "skills": [
         "sk-hikari-no-ya",
         "sk-kanji-barrier",
@@ -74,7 +75,7 @@
     },
     {
       "hpBelow": 0.35,
-      "element": "yami",
+      "element": "esper",
       "skills": [
         "sk-yami-no-uta",
         "sk-shiraberu",

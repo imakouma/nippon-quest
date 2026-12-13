@@ -1,0 +1,1084 @@
+{
+  "frames": {
+    "hokkaido-sapporo-clock": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 52
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 52
+      }
+    },
+    "hokkaido-red-brick": {
+      "frame": {
+        "x": 112,
+        "y": 0,
+        "w": 48,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 41
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 41
+      }
+    },
+    "hokkaido-tv-tower": {
+      "frame": {
+        "x": 224,
+        "y": 0,
+        "w": 13,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 26
+      }
+    },
+    "hokkaido-odori": {
+      "frame": {
+        "x": 336,
+        "y": 0,
+        "w": 48,
+        "h": 23
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 23
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 23
+      }
+    },
+    "hokkaido-otaru-canal": {
+      "frame": {
+        "x": 448,
+        "y": 0,
+        "w": 64,
+        "h": 43
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 43
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 43
+      }
+    },
+    "hokkaido-otaru-kura": {
+      "frame": {
+        "x": 560,
+        "y": 0,
+        "w": 36,
+        "h": 29
+      },
+      "sourceSize": {
+        "w": 36,
+        "h": 29
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 29
+      }
+    },
+    "hokkaido-shikotsu": {
+      "frame": {
+        "x": 672,
+        "y": 0,
+        "w": 48,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 27
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 27
+      }
+    },
+    "hokkaido-toya": {
+      "frame": {
+        "x": 784,
+        "y": 0,
+        "w": 48,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 26
+      }
+    },
+    "hokkaido-noboribetsu": {
+      "frame": {
+        "x": 0,
+        "y": 112,
+        "w": 48,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 32
+      }
+    },
+    "hokkaido-cape-chikyu": {
+      "frame": {
+        "x": 112,
+        "y": 112,
+        "w": 18,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 18,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 18,
+        "h": 28
+      }
+    },
+    "hokkaido-hakodate-yama": {
+      "frame": {
+        "x": 224,
+        "y": 112,
+        "w": 48,
+        "h": 31
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 31
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 31
+      }
+    },
+    "hokkaido-goryokaku": {
+      "frame": {
+        "x": 336,
+        "y": 112,
+        "w": 48,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 36
+      }
+    },
+    "hokkaido-goryokaku-tower": {
+      "frame": {
+        "x": 448,
+        "y": 112,
+        "w": 32,
+        "h": 63
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 63
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 63
+      }
+    },
+    "hokkaido-kanemori": {
+      "frame": {
+        "x": 560,
+        "y": 112,
+        "w": 26,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 16
+      }
+    },
+    "hokkaido-hakodate-hall": {
+      "frame": {
+        "x": 672,
+        "y": 112,
+        "w": 48,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 38
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 38
+      }
+    },
+    "hokkaido-orthodox": {
+      "frame": {
+        "x": 784,
+        "y": 112,
+        "w": 13,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 15
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 15
+      }
+    },
+    "hokkaido-matsumae-castle": {
+      "frame": {
+        "x": 0,
+        "y": 224,
+        "w": 48,
+        "h": 63
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 63
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 63
+      }
+    },
+    "hokkaido-esashi-kaiyo": {
+      "frame": {
+        "x": 112,
+        "y": 224,
+        "w": 64,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 52
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 52
+      }
+    },
+    "hokkaido-onuma": {
+      "frame": {
+        "x": 224,
+        "y": 224,
+        "w": 26,
+        "h": 13
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 13
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 13
+      }
+    },
+    "hokkaido-nabetsuru": {
+      "frame": {
+        "x": 336,
+        "y": 224,
+        "w": 48,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 42
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 42
+      }
+    },
+    "hokkaido-soya": {
+      "frame": {
+        "x": 448,
+        "y": 224,
+        "w": 13,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 15
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 15
+      }
+    },
+    "hokkaido-wakkanaidome": {
+      "frame": {
+        "x": 560,
+        "y": 224,
+        "w": 64,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 44
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 44
+      }
+    },
+    "hokkaido-rishiri": {
+      "frame": {
+        "x": 672,
+        "y": 224,
+        "w": 64,
+        "h": 55
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 55
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 55
+      }
+    },
+    "hokkaido-rebun": {
+      "frame": {
+        "x": 784,
+        "y": 224,
+        "w": 64,
+        "h": 37
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 37
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 37
+      }
+    },
+    "hokkaido-shiroimichi": {
+      "frame": {
+        "x": 0,
+        "y": 336,
+        "w": 48,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 28
+      }
+    },
+    "hokkaido-asahiyama": {
+      "frame": {
+        "x": 112,
+        "y": 336,
+        "w": 48,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 38
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 38
+      }
+    },
+    "hokkaido-sounkyo": {
+      "frame": {
+        "x": 224,
+        "y": 336,
+        "w": 64,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 49
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 49
+      }
+    },
+    "hokkaido-blue-pond": {
+      "frame": {
+        "x": 336,
+        "y": 336,
+        "w": 64,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 39
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 39
+      }
+    },
+    "hokkaido-tomita": {
+      "frame": {
+        "x": 448,
+        "y": 336,
+        "w": 64,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 36
+      }
+    },
+    "hokkaido-oshinkoshin": {
+      "frame": {
+        "x": 560,
+        "y": 336,
+        "w": 48,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 39
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 39
+      }
+    },
+    "hokkaido-shiretoko-cape": {
+      "frame": {
+        "x": 672,
+        "y": 336,
+        "w": 48,
+        "h": 31
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 31
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 31
+      }
+    },
+    "hokkaido-abashiri-prison": {
+      "frame": {
+        "x": 784,
+        "y": 336,
+        "w": 64,
+        "h": 45
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 45
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 45
+      }
+    },
+    "hokkaido-tento": {
+      "frame": {
+        "x": 0,
+        "y": 448,
+        "w": 48,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 36
+      }
+    },
+    "hokkaido-notoro-light": {
+      "frame": {
+        "x": 112,
+        "y": 448,
+        "w": 32,
+        "h": 54
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 54
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 54
+      }
+    },
+    "hokkaido-saroma": {
+      "frame": {
+        "x": 224,
+        "y": 448,
+        "w": 64,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 36
+      }
+    },
+    "hokkaido-wakka": {
+      "frame": {
+        "x": 336,
+        "y": 448,
+        "w": 64,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 34
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 34
+      }
+    },
+    "hokkaido-garinko": {
+      "frame": {
+        "x": 448,
+        "y": 448,
+        "w": 64,
+        "h": 45
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 45
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 45
+      }
+    },
+    "hokkaido-amemiya": {
+      "frame": {
+        "x": 560,
+        "y": 448,
+        "w": 48,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 39
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 39
+      }
+    },
+    "hokkaido-kushiro-marsh": {
+      "frame": {
+        "x": 672,
+        "y": 448,
+        "w": 48,
+        "h": 26
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 26
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 26
+      }
+    },
+    "hokkaido-nusamai": {
+      "frame": {
+        "x": 784,
+        "y": 448,
+        "w": 26,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 15
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 15
+      }
+    },
+    "hokkaido-akan": {
+      "frame": {
+        "x": 0,
+        "y": 560,
+        "w": 64,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 38
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 38
+      }
+    },
+    "hokkaido-ainukotan": {
+      "frame": {
+        "x": 112,
+        "y": 560,
+        "w": 48,
+        "h": 46
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 46
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 46
+      }
+    },
+    "hokkaido-kussharo": {
+      "frame": {
+        "x": 224,
+        "y": 560,
+        "w": 48,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 24
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 24
+      }
+    },
+    "hokkaido-iozan": {
+      "frame": {
+        "x": 336,
+        "y": 560,
+        "w": 36,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 36,
+        "h": 30
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 30
+      }
+    },
+    "hokkaido-nosappu": {
+      "frame": {
+        "x": 448,
+        "y": 560,
+        "w": 32,
+        "h": 49
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 49
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 49
+      }
+    },
+    "hokkaido-todowara": {
+      "frame": {
+        "x": 560,
+        "y": 560,
+        "w": 48,
+        "h": 31
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 31
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 31
+      }
+    },
+    "hokkaido-kofuku": {
+      "frame": {
+        "x": 672,
+        "y": 560,
+        "w": 48,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 36
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 36
+      }
+    },
+    "hokkaido-naitai": {
+      "frame": {
+        "x": 784,
+        "y": 560,
+        "w": 48,
+        "h": 27
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 27
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 27
+      }
+    },
+    "hokkaido-naitai-terrace": {
+      "frame": {
+        "x": 0,
+        "y": 672,
+        "w": 64,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 39
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 39
+      }
+    },
+    "hokkaido-taushubetsu": {
+      "frame": {
+        "x": 112,
+        "y": 672,
+        "w": 64,
+        "h": 38
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 38
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 38
+      }
+    },
+    "hokkaido-tokachigawa": {
+      "frame": {
+        "x": 224,
+        "y": 672,
+        "w": 48,
+        "h": 25
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 25
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 25
+      }
+    },
+    "hokkaido-tokachi-racecourse": {
+      "frame": {
+        "x": 336,
+        "y": 672,
+        "w": 26,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 15
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 15
+      }
+    },
+    "hokkaido-rikubetsu-station": {
+      "frame": {
+        "x": 448,
+        "y": 672,
+        "w": 64,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 34
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 34
+      }
+    },
+    "hokkaido-kunimare": {
+      "frame": {
+        "x": 560,
+        "y": 672,
+        "w": 48,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 32
+      }
+    },
+    "hokkaido-shiretoko-lakes": {
+      "frame": {
+        "x": 672,
+        "y": 672,
+        "w": 48,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 30
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 30
+      }
+    },
+    "hokkaido-mashu": {
+      "frame": {
+        "x": 784,
+        "y": 672,
+        "w": 48,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 32
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 32
+      }
+    },
+    "hokkaido-tawadaira": {
+      "frame": {
+        "x": 0,
+        "y": 784,
+        "w": 26,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 16
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 16
+      }
+    },
+    "hokkaido-kofuku-car": {
+      "frame": {
+        "x": 112,
+        "y": 784,
+        "w": 48,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 28
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 28
+      }
+    },
+    "hokkaido-nukabira": {
+      "frame": {
+        "x": 224,
+        "y": 784,
+        "w": 26,
+        "h": 15
+      },
+      "sourceSize": {
+        "w": 26,
+        "h": 15
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 26,
+        "h": 15
+      }
+    },
+    "hokkaido-shikaribetsu": {
+      "frame": {
+        "x": 336,
+        "y": 784,
+        "w": 13,
+        "h": 10
+      },
+      "sourceSize": {
+        "w": 13,
+        "h": 10
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 13,
+        "h": 10
+      }
+    }
+  }
+}

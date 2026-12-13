@@ -4,8 +4,9 @@
   "name": "コケコッコーチン",
   "area": "aichi",
   "motifId": "tebasaki",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 34.2,
     "mp": 9.6,

@@ -59,6 +59,14 @@ export const ICONS: Readonly<Record<string, IconDef>> = {
       S: NQ.brown,
     },
   ),
+  'el-denki': icon(
+    ['...YY...', '..YY....', '..Y.....', '.YYYYY..', '...YY...', '..YY....', '..Y.....', '.Y......'],
+    { Y: NQ.yellow },
+  ),
+  'el-esper': icon(
+    ['..VVVV..', '.V....V.', 'V..LL..V', 'V.LWWL.V', 'V.LWWL.V', 'V..LL..V', '.V....V.', '..VVVV..'],
+    { V: NQ.violet, L: NQ.lavender, W: NQ.white },
+  ),
   'el-kaze': icon(
     ['........', '.oooo...', 'oMMMMoo.', '.ooooMo.', 'ooooooMo', 'oMMMMMo.', '.ooooo..', '........'],
     {

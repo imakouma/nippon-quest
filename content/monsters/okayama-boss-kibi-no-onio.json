@@ -4,8 +4,9 @@
   "name": "キビノオニオウ",
   "area": "okayama",
   "motifId": "okayama-hakuto",
-  "element": "yami",
-  "weakness": "hikari",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 276,
     "mp": 35.4,

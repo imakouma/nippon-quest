@@ -23,21 +23,32 @@ export interface PickOptions {
   masteryThreshold?: number; // 既定 0.7
 }
 
-export function filterCandidates(bank: QuestionBank, q: QuestionQuery): QuestionBase[] {
+function requiredAssignment(q: QuestionQuery): string | undefined {
+  return q.tags?.find((tag) => tag.startsWith('assigned:'))?.slice(9);
+}
+
+function candidateMatches(q: QuestionQuery, assigned: string | undefined): (x: QuestionBase) => boolean {
   const [lo, hi] = q.gradeRange;
-  const exclude = new Set(q.excludeIds ?? []);
-  let list = bank.subject(q.subject).filter((x) => x.grade >= lo && x.grade <= hi && !exclude.has(x.id));
-  if (q.units?.length) {
-    const units = new Set(q.units);
-    list = list.filter((x) => units.has(x.unit));
-  }
-  if (q.type) list = list.filter((x) => x.type === q.type);
-  const assigned = q.tags?.find((tag) => tag.startsWith('assigned:'));
-  if (assigned) {
-    return list.filter(
-      (question) => assignedSkillForQuestion(question.subject, question.id) === assigned.slice(9),
-    );
-  }
+  const exclude = new Set(q.excludeIds);
+  const units = q.units?.length ? new Set(q.units) : undefined;
+  return ({ grade, id, unit, type, subject }) =>
+    grade >= lo &&
+    grade <= hi &&
+    !exclude.has(id) &&
+    (!units || units.has(unit)) &&
+    (!q.type || type === q.type) &&
+    (assigned === undefined || assignedSkillForQuestion(subject, id) === assigned);
+}
+
+/** 通常のタグは候補の優先順位だけに使う。 */
+export function hasCandidate(bank: QuestionBank, q: QuestionQuery): boolean {
+  return bank.subject(q.subject).some(candidateMatches(q, requiredAssignment(q)));
+}
+
+export function filterCandidates(bank: QuestionBank, q: QuestionQuery): QuestionBase[] {
+  const assigned = requiredAssignment(q);
+  let list = bank.subject(q.subject).filter(candidateMatches(q, assigned));
+  if (assigned !== undefined) return list;
   if (q.tags?.length) {
     const tagged = list.filter((x) => q.tags!.every((t) => x.tags?.includes(t)));
     // タグ完全一致があればそれを優先。無ければ部分一致 → それも無ければタグ無視（出題ゼロを避ける）
@@ -95,8 +106,12 @@ export function pickQuestion(
   }
   if (opts.battleQuestionStatus)
     candidates = battleQuestionPool(candidates, opts.battleQuestionStatus, recentIds);
-  const units = [...new Set(candidates.map((c) => c.unit))];
-  const preferred = new Set(q.preferUnits ?? mastery.weakUnits(units, threshold));
+  const preferred = new Set(
+    q.preferUnits ??
+      [...new Set(candidates.map((candidate) => candidate.unit))].filter(
+        (unit) => mastery.get(unit) < threshold,
+      ),
+  );
   const weak = candidates.filter((c) => preferred.has(c.unit));
   const review = candidates.filter((c) => !preferred.has(c.unit));
   const pool =

@@ -1,6 +1,6 @@
 import type { GameState } from '../state/schema';
 import type { Monster } from '../content/schemas';
-import { bagContext, canPlace, firstFreePosition, MAX_COMPANIONS } from './bag';
+import { bagContext, battleRosterUids, canPlace, firstFreePosition, MAX_COMPANIONS } from './bag';
 
 export const STORY_COMPANION_EVENT = 'story.companion-chosen';
 export const IWATE_ARRIVAL_COUNTER = 'story.iwate-arrival';
@@ -31,9 +31,16 @@ export function chooseStoryCompanion(
   initialLevelCap = 10,
   monsters: Map<string, Monster> = new Map(),
 ): GameState {
-  if (hasStoryCompanion(prev)) return prev;
+  if (storyCompanionId(prev)) return prev;
 
   const next = structuredClone(prev);
+  const roster = battleRosterUids(prev);
+  if (roster.length === MAX_COMPANIONS) {
+    const last = roster[MAX_COMPANIONS - 1]!;
+    next.party.team = next.party.team.filter((candidate) => candidate !== last);
+    next.party.reserve = next.party.reserve.filter((candidate) => candidate !== last);
+    delete next.party.bagPlacements[`mon:${last}`];
+  }
   const baseUid = 'story-companion';
   let uid = baseUid;
   let suffix = 2;
@@ -50,7 +57,9 @@ export function chooseStoryCompanion(
   } else {
     next.party.reserve = [uid, ...next.party.reserve.filter((candidate) => candidate !== uid)];
   }
-  next.progress.eventsDone.push(STORY_COMPANION_EVENT);
+  if (!next.progress.eventsDone.includes(STORY_COMPANION_EVENT)) {
+    next.progress.eventsDone.push(STORY_COMPANION_EVENT);
+  }
   if (!next.dex.monsters.includes(monsterId)) next.dex.monsters.push(monsterId);
   next.updatedAt = now;
   return next;

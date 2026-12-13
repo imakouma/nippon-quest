@@ -381,6 +381,22 @@
   grid-template-columns: 1fr;
   gap: 14px;
 }
+.nq-story-name-illustrated:has(.nq-story-name-illustration:not([hidden])) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.nq-story-name-illustration {
+  width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.nq-story-name-illustrated .nq-story-name-box {
+  width: 100%;
+  box-sizing: border-box;
+}
+.nq-story-name-illustrated input {
+  min-width: 0;
+}
 .nq-story-name-speaker,
 .nq-story-name-question {
   grid-column: 1 / -1;

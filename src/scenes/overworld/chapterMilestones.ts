@@ -1,3 +1,4 @@
+import type { ContentIndex } from '../../core/content/loader';
 import type { GameState } from '../../core/state/schema';
 import type { DialogueLine } from '../../ui/dialogue';
 import { t, tOpt } from '../../ui/i18n';
@@ -408,4 +409,27 @@ export function islandEpilogueLines(islandId: string, options: IslandEpilogueOpt
   if (islandId === 'shikoku') return shikokuIslandEpilogueLines(options);
   if (islandId === 'kyushu-okinawa') return kyushuOkinawaIslandEpilogueLines(options);
   return [];
+}
+
+export function islandBossVictoryLines(
+  islandId: string,
+  gs: GameState,
+  content: ContentIndex,
+  awarded: number,
+): DialogueLine[] {
+  const island = content.world.islands.find((candidate) => candidate.id === islandId);
+  const bossName = content.monsters.get(island?.bossId ?? '')?.name;
+  const starter = gs.party.owned.find((monster) => monster.uid === gs.party.activeUid);
+  const starterDef = content.monsters.get(starter?.monsterId ?? '');
+  return [
+    ...islandEpilogueLines(islandId, {
+      bossName,
+      playerName: gs.player.name,
+      companion:
+        starterDef && starter
+          ? { id: starter.monsterId, name: starter.nickname ?? starterDef.name }
+          : undefined,
+    }),
+    ...(awarded > 0 ? [{ text: t('field.trialCoreReward', { n: awarded }) }] : []),
+  ];
 }

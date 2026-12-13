@@ -5,7 +5,8 @@
   "area": "kagoshima",
   "motifId": "satsumayaki",
   "element": "tsuchi",
-  "weakness": "kaze",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 108.6,
     "mp": 17.4,

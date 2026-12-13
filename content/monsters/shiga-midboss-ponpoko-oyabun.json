@@ -5,7 +5,8 @@
   "area": "shiga",
   "motifId": "shigarakiyaki",
   "element": "tsuchi",
-  "weakness": "kaze",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 88.8,
     "mp": 14.4,

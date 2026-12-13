@@ -4,8 +4,9 @@
   "name": "ゴーンヤグラ",
   "area": "saitama",
   "motifId": "kawagoe",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 63.6,
     "mp": 10.8,

@@ -61,7 +61,7 @@ export function ChoiceView({ ctx, payload, order, onDone }: ChoiceViewProps) {
       attempts: 1,
       timedOut,
       chosen: id,
-      ...(review ? { answeredAt: performance.now() } : {}),
+      answeredAt: performance.now(),
     };
     if (!review)
       completionTimer.current = window.setTimeout(() => {

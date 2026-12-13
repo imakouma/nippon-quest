@@ -4,8 +4,9 @@
   "name": "オウゴンパイン",
   "area": "okinawa",
   "motifId": "okinawa-pineapple",
-  "element": "hikari",
-  "weakness": "yami",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 42.6,
     "mp": 13.2,

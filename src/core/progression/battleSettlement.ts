@@ -1,6 +1,6 @@
 /** バトル結果をバッグ編成まで反映する純粋な後処理。Scene は通知の表示だけを担当する。 */
 import type { ContentIndex } from '../content/loader';
-import { partyFromGameState } from '../battle/setup';
+import { heroFromGameState } from '../battle/setup';
 import {
   applyBattleResult,
   heroLevel,
@@ -36,11 +36,11 @@ export interface BattleSettlementDecision {
 const scaledResource = (current: number, oldMaximum: number, newMaximum: number, minimum: number) =>
   Math.max(minimum, Math.min(newMaximum, Math.round((current / Math.max(1, oldMaximum)) * newMaximum)));
 
-export function syncCappedLevels(
+export function syncHeroCappedLevel(
   previous: GameState,
   next: GameState,
   content: ContentIndex,
-): CappedLevelSync {
+): Pick<CappedLevelSync, 'state' | 'level'> {
   const before = heroLevel(previous, content.xp.hero);
   const after = heroLevel(next, content.xp.hero);
   let state = next;
@@ -48,8 +48,8 @@ export function syncCappedLevels(
     state = { ...state, player: { ...state.player, level: after } };
   }
   if (after > before) {
-    const oldStats = partyFromGameState(previous, content).hero.stats;
-    const newStats = partyFromGameState(state, content).hero.stats;
+    const oldStats = heroFromGameState(previous, content).stats;
+    const newStats = heroFromGameState(state, content).stats;
     state = {
       ...state,
       player: {
@@ -60,6 +60,16 @@ export function syncCappedLevels(
     };
   }
 
+  return { state, level: { before, after } };
+}
+
+export function syncCappedLevels(
+  previous: GameState,
+  next: GameState,
+  content: ContentIndex,
+): CappedLevelSync {
+  const { state: heroState, level } = syncHeroCappedLevel(previous, next, content);
+  let state = heroState;
   const previousLevels = new Map(previous.party.owned.map((monster) => [monster.uid, monster.level]));
   const monsterLevelUps: CappedLevelSync['monsterLevelUps'] = [];
   const owned = state.party.owned.map((monster) => {
@@ -71,7 +81,7 @@ export function syncCappedLevels(
   if (owned.some((monster, index) => monster !== state.party.owned[index])) {
     state = { ...state, party: { ...state.party, owned } };
   }
-  return { state, level: { before, after }, monsterLevelUps };
+  return { state, level, monsterLevelUps };
 }
 
 export function settleBattleBag(
@@ -155,7 +165,8 @@ export function settleBattleOnce(
     input.summary.outcome === 'victory'
       ? input.summary.drops.filter((id) => {
           const item = content.items.get(id);
-          return item?.kind === 'consumable' && !!item.use && (applied.state.inventory[id] ?? 0) > 0;
+          const beforeDrop = input.summary.items[id] ?? previous.inventory[id] ?? 0;
+          return item?.kind === 'consumable' && !!item.use && (applied.state.inventory[id] ?? 0) > beforeDrop;
         })
       : [];
   if (dropItems.length) {

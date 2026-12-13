@@ -8,9 +8,11 @@ import './cutscene.css';
 export function StoryNamePrompt({
   onDecide,
   companion,
+  illustration,
 }: {
   onDecide: (name: string) => void;
   companion?: string;
+  illustration?: string;
 }) {
   const [name, setName] = useState('');
   const promptRef = useRef<HTMLElement>(null);
@@ -19,14 +21,32 @@ export function StoryNamePrompt({
   return (
     <section
       ref={promptRef}
-      class="nq-story-name"
+      class={illustration ? 'nq-story-name nq-story-name-illustrated' : 'nq-story-name'}
       role="dialog"
       aria-modal="true"
       aria-label={displayText(t(companion ? 'field.aomoriRoute.nicknameTitle' : 'field.prologueNameTitle'))}
       tabIndex={-1}
     >
+      {illustration && (
+        <img
+          class="nq-story-name-illustration"
+          src={illustration}
+          alt=""
+          draggable={false}
+          onError={(event) => {
+            event.currentTarget.hidden = true;
+          }}
+        />
+      )}
       <form
         class="nq-win nq-story-name-box"
+        onKeyDown={(event) => {
+          if (event.key !== 'z' && event.key !== 'Z') return;
+          const button = event.target;
+          if (!(button instanceof HTMLButtonElement) || button.disabled) return;
+          event.preventDefault();
+          if (!event.repeat) button.click();
+        }}
         onSubmit={(event) => {
           event.preventDefault();
           if (clean) onDecide(clean);
@@ -51,6 +71,10 @@ export function StoryNamePrompt({
           maxlength={companion ? 8 : 6}
           value={name}
           placeholder={companion ?? t('newGame.namePlaceholder')}
+          onKeyDown={(event) => {
+            // フィールドの移動キーを捕捉するPhaserより先に、文字入力とカーソル操作を確保する。
+            if (/^(?:Key[WASD]|Arrow(?:Up|Down|Left|Right))$/.test(event.code)) event.stopPropagation();
+          }}
           onInput={(event) => setName((event.target as HTMLInputElement).value)}
         />
         {!companion && !clean && (

@@ -4,8 +4,9 @@
   "name": "カラスジョウ",
   "area": "nagano",
   "motifId": "matsumoto-jo",
-  "element": "yami",
-  "weakness": "hikari",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 91.8,
     "mp": 13.2,

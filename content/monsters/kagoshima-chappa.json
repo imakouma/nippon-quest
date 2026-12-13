@@ -4,8 +4,9 @@
   "name": "チャッパ",
   "area": "kagoshima",
   "motifId": "kagoshima-cha",
-  "element": "mizu",
-  "weakness": "mori",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 33,
     "mp": 9,

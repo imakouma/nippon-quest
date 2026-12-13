@@ -4,8 +4,9 @@
   "name": "ラッキョムシャ",
   "area": "tottori",
   "motifId": "rakkyo",
-  "element": "tsuchi",
-  "weakness": "mizu",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 38.4,
     "mp": 10.2,

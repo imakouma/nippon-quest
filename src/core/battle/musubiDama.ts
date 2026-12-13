@@ -1,4 +1,10 @@
-import { KIZUNA_MUSUBI_DAMA_ID, KIWAMI_MUSUBI_DAMA_ID } from '../../shared/musubiDama';
+import {
+  KIZUNA_MUSUBI_DAMA_ID,
+  KIWAMI_MUSUBI_DAMA_ID,
+  knowledgeTalismanSubject,
+} from '../../shared/musubiDama';
+const MIN_TALISMAN_SCORE_FACTOR = 0.25;
+const STANDARD_CAPTURE_RATE_BONUS = 0.15;
 const SPEED_BONUS_MAX = 0.4;
 const SPEED_BONUS_WINDOW_MS = 15_000;
 
@@ -31,22 +37,31 @@ export function canUseMusubiDama(input: { isBoss: boolean; hp: number; recruitRa
   return !input.isBoss && input.hp > 0 && input.recruitRate > 0;
 }
 
-export function musubiDamaMultiplier(itemId: string): number {
-  return itemId === KIWAMI_MUSUBI_DAMA_ID ? 2 : itemId === KIZUNA_MUSUBI_DAMA_ID ? 1.5 : 1;
+export function musubiDamaMultiplier(itemId: string, enemySubject?: Monster['subjectAffinity']): number {
+  if (enemySubject && knowledgeTalismanSubject(itemId) === enemySubject) return 1.5;
+  return itemId === KIWAMI_MUSUBI_DAMA_ID ? 2.5 : itemId === KIZUNA_MUSUBI_DAMA_ID ? 1.5 : 1;
+}
+
+/** 通常のマナビモノに札を使うときの基礎捕獲率。 */
+export function talismanBaseRate(recruitRate: number, isBoss = false): number {
+  if (recruitRate <= 0 || isBoss) return recruitRate;
+  return Math.min(1, recruitRate + STANDARD_CAPTURE_RATE_BONUS);
+}
+
+/** 札の捕獲計算に掛ける得点の係数。 */
+export function talismanScoreFactor(score: number): number {
+  return Math.max(MIN_TALISMAN_SCORE_FACTOR, clamp01(score));
 }
 
 /** 弱らせ方・正解度・速さのすべてが報われる、むすび玉専用の成功率。 */
 export function musubiDamaChance(input: MusubiDamaAttempt): number {
-  const score = clamp01(input.score);
+  const score = talismanScoreFactor(input.score);
   if (input.baseRate <= 0) return 0;
   const hpChance = (clamp01(input.baseRate) * (3 - 2 * clamp01(input.hpRatio))) / 3;
   const timeScale = Number.isFinite(input.timeLimitScale) ? Math.max(0.1, input.timeLimitScale) : 1;
   const elapsed = Math.max(0, Number.isFinite(input.timeMs) ? input.timeMs : SPEED_BONUS_WINDOW_MS);
   const speedRatio = 1 - Math.min(1, elapsed / (SPEED_BONUS_WINDOW_MS * timeScale));
-  return Math.min(
-    0.9,
-    clamp01(hpChance * score * (1 + SPEED_BONUS_MAX * speedRatio) * (input.multiplier ?? 1)),
-  );
+  return Math.min(0.9, hpChance * score * (1 + SPEED_BONUS_MAX * speedRatio) * (input.multiplier ?? 1));
 }
 import type { Item, Monster } from '../content/schemas';
 import type { Rng } from '../rng';
@@ -79,12 +94,12 @@ export function useMusubiDama(
   const chance = state.guaranteedMusubi
     ? 1
     : musubiDamaChance({
-        baseRate: monster.recruitRate,
+        baseRate: talismanBaseRate(monster.recruitRate, monster.isBoss),
         hpRatio: state.enemy.hp / Math.max(1, state.enemy.stats.hp),
         score: command.result.score,
         timeMs: command.result.timeMs,
         timeLimitScale: command.timeLimitScale ?? 1,
-        multiplier: musubiDamaMultiplier(item.id),
+        multiplier: musubiDamaMultiplier(item.id, monster.subjectAffinity),
       });
   const { success, shakes } = rollMusubiDama(chance, rng);
   events.push({ t: 'recruitAttempt', ...action, targetId: state.enemy.id, success, chance, shakes });

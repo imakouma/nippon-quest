@@ -477,8 +477,16 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "between", "type": "string", "value": "naha-nanbu,chubu-yanbaru" },
-            { "name": "openedBy", "type": "string", "value": "naha-nanbu" }
+            {
+              "name": "between",
+              "type": "string",
+              "value": "naha-nanbu,chubu-yanbaru"
+            },
+            {
+              "name": "openedBy",
+              "type": "string",
+              "value": "naha-nanbu"
+            }
           ]
         },
         {
@@ -490,13 +498,45 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "between", "type": "string", "value": "chubu-yanbaru,nago-yaeyama" },
-            { "name": "openedBy", "type": "string", "value": "chubu-yanbaru" }
+            {
+              "name": "between",
+              "type": "string",
+              "value": "chubu-yanbaru,nago-yaeyama"
+            },
+            {
+              "name": "openedBy",
+              "type": "string",
+              "value": "chubu-yanbaru"
+            }
           ]
         },
-        { "id": 3, "name": "spawn", "type": "spawn", "x": 160, "y": 1184, "width": 16, "height": 16 },
-        { "id": 4, "name": "from_town", "type": "spawn", "x": 160, "y": 1168, "width": 16, "height": 16 },
-        { "id": 5, "name": "from_dungeon", "type": "spawn", "x": 256, "y": 1280, "width": 16, "height": 16 },
+        {
+          "id": 3,
+          "name": "spawn",
+          "type": "spawn",
+          "x": 160,
+          "y": 1184,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "id": 4,
+          "name": "from_town",
+          "type": "spawn",
+          "x": 160,
+          "y": 1168,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "id": 5,
+          "name": "from_dungeon",
+          "type": "spawn",
+          "x": 256,
+          "y": 1280,
+          "width": 16,
+          "height": 16
+        },
         {
           "id": 6,
           "name": "to_town",
@@ -506,8 +546,16 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "targetMap", "type": "string", "value": "okinawa-town" },
-            { "name": "targetSpawn", "type": "string", "value": "from_field" }
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "okinawa-town"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_field"
+            }
           ]
         },
         {
@@ -519,9 +567,21 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "targetMap", "type": "string", "value": "okinawa-dungeon" },
-            { "name": "targetSpawn", "type": "string", "value": "from_field" },
-            { "name": "lock", "type": "string", "value": "regionBosses" }
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "okinawa-dungeon"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_field"
+            },
+            {
+              "name": "lock",
+              "type": "string",
+              "value": "regionBosses"
+            }
           ]
         },
         {
@@ -533,9 +593,21 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "itemId", "type": "string", "value": "okinawa-goya" },
-            { "name": "itemName", "type": "string", "value": "ゴーヤー" },
-            { "name": "count", "type": "int", "value": 1 }
+            {
+              "name": "itemId",
+              "type": "string",
+              "value": "okinawa-goya"
+            },
+            {
+              "name": "itemName",
+              "type": "string",
+              "value": "ゴーヤー"
+            },
+            {
+              "name": "count",
+              "type": "int",
+              "value": 1
+            }
           ]
         },
         {
@@ -556,8 +628,16 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "targetMap", "type": "string", "value": "okinawa-enclave" },
-            { "name": "targetSpawn", "type": "string", "value": "from_field" }
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "okinawa-enclave"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_field"
+            }
           ]
         },
         {
@@ -586,7 +666,13 @@
           "y": 1152,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "shurijo" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "shurijo"
+            }
+          ]
         },
         {
           "id": 14,
@@ -596,7 +682,13 @@
           "y": 688,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "manzamo" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "manzamo"
+            }
+          ]
         },
         {
           "id": 15,
@@ -606,7 +698,13 @@
           "y": 384,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "kourijima" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "kourijima"
+            }
+          ]
         },
         {
           "id": 16,
@@ -616,7 +714,13 @@
           "y": 1216,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "sefa-utaki" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "sefa-utaki"
+            }
+          ]
         },
         {
           "id": 17,
@@ -626,7 +730,13 @@
           "y": 960,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "eisa" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "eisa"
+            }
+          ]
         },
         {
           "id": 18,
@@ -636,7 +746,13 @@
           "y": 544,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "goya" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "goya"
+            }
+          ]
         },
         {
           "id": 19,
@@ -646,7 +762,13 @@
           "y": 480,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "okinawa-pineapple" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "okinawa-pineapple"
+            }
+          ]
         },
         {
           "id": 20,
@@ -656,7 +778,13 @@
           "y": 1104,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "bingata" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "bingata"
+            }
+          ]
         },
         {
           "id": 21,
@@ -666,7 +794,13 @@
           "y": 848,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "motifId", "type": "string", "value": "ryukyu-glass" }]
+          "properties": [
+            {
+              "name": "motifId",
+              "type": "string",
+              "value": "ryukyu-glass"
+            }
+          ]
         },
         {
           "id": 22,
@@ -677,12 +811,32 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "targetMap", "type": "string", "value": "okinawa-secret" },
-            { "name": "targetSpawn", "type": "string", "value": "from_field" },
-            { "name": "lock", "type": "string", "value": "areaSign" }
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "okinawa-secret"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_field"
+            },
+            {
+              "name": "lock",
+              "type": "string",
+              "value": "areaSign"
+            }
           ]
         },
-        { "id": 23, "name": "from_secret", "type": "spawn", "x": 240, "y": 1120, "width": 16, "height": 16 },
+        {
+          "id": 23,
+          "name": "from_secret",
+          "type": "spawn",
+          "x": 240,
+          "y": 1120,
+          "width": 16,
+          "height": 16
+        },
         {
           "id": 24,
           "name": "regionboss_naha-nanbu",
@@ -691,7 +845,13 @@
           "y": 1216,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "region", "type": "string", "value": "naha-nanbu" }]
+          "properties": [
+            {
+              "name": "region",
+              "type": "string",
+              "value": "naha-nanbu"
+            }
+          ]
         },
         {
           "id": 25,
@@ -701,7 +861,13 @@
           "y": 688,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "region", "type": "string", "value": "chubu-yanbaru" }]
+          "properties": [
+            {
+              "name": "region",
+              "type": "string",
+              "value": "chubu-yanbaru"
+            }
+          ]
         },
         {
           "id": 26,
@@ -711,7 +877,13 @@
           "y": 528,
           "width": 16,
           "height": 16,
-          "properties": [{ "name": "region", "type": "string", "value": "nago-yaeyama" }]
+          "properties": [
+            {
+              "name": "region",
+              "type": "string",
+              "value": "nago-yaeyama"
+            }
+          ]
         },
         {
           "id": 27,
@@ -722,20 +894,56 @@
           "width": 16,
           "height": 16,
           "properties": [
-            { "name": "linkId", "type": "string", "value": "kagoshima-okinawa-ferry" },
-            { "name": "targetArea", "type": "string", "value": "kagoshima" },
-            { "name": "targetMap", "type": "string", "value": "kagoshima-field" },
-            { "name": "targetSpawn", "type": "string", "value": "from_kagoshima-okinawa-ferry" },
-            { "name": "firstTargetSpawn", "type": "string", "value": "spawn" },
-            { "name": "infrastructure", "type": "string", "value": "seaRoute" },
-            { "name": "travelMode", "type": "string", "value": "ferry" },
-            { "name": "unlockRole", "type": "string", "value": "story" },
+            {
+              "name": "linkId",
+              "type": "string",
+              "value": "kagoshima-okinawa-ferry"
+            },
+            {
+              "name": "targetArea",
+              "type": "string",
+              "value": "kagoshima"
+            },
+            {
+              "name": "targetMap",
+              "type": "string",
+              "value": "kagoshima-field"
+            },
+            {
+              "name": "targetSpawn",
+              "type": "string",
+              "value": "from_kagoshima-okinawa-ferry"
+            },
+            {
+              "name": "firstTargetSpawn",
+              "type": "string",
+              "value": "spawn"
+            },
+            {
+              "name": "infrastructure",
+              "type": "string",
+              "value": "seaRoute"
+            },
+            {
+              "name": "travelMode",
+              "type": "string",
+              "value": "ferry"
+            },
+            {
+              "name": "unlockRole",
+              "type": "string",
+              "value": "story"
+            },
             {
               "name": "labelKey",
               "type": "string",
               "value": "field.interPrefecture.links.kagoshima-okinawa-ferry.label"
             },
-            { "name": "placeId", "type": "string", "value": "naha-shinko-a-line-terminal" },
+            {
+              "name": "placeId",
+              "type": "string",
+              "value": "naha-shinko-a-line-terminal"
+            },
             {
               "name": "endpointNameKey",
               "type": "string",
@@ -753,10 +961,1560 @@
           "height": 16
         }
       ]
+    },
+    {
+      "id": 4,
+      "name": "real-world-landmarks",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "x": 0,
+      "y": 0,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 29,
+          "name": "okinawa-outlying-islands-05",
+          "type": "",
+          "x": 328,
+          "y": 351,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "outlying-islands"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            }
+          ]
+        },
+        {
+          "id": 30,
+          "name": "okinawa-outlying-islands-06",
+          "type": "",
+          "x": 486,
+          "y": 442,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "outlying-islands"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "reference"
+            },
+            {
+              "name": "placementScale",
+              "type": "float",
+              "value": 0.875
+            }
+          ]
+        },
+        {
+          "id": 31,
+          "name": "okinawa-yanbaru-01",
+          "type": "",
+          "x": 1008,
+          "y": 173,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "yanbaru"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 32,
+          "name": "okinawa-yanbaru-02",
+          "type": "",
+          "x": 1016,
+          "y": 205,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "yanbaru"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 33,
+          "name": "okinawa-yanbaru-03",
+          "type": "",
+          "x": 1048,
+          "y": 159,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "yanbaru"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 34,
+          "name": "okinawa-yanbaru-04",
+          "type": "",
+          "x": 904,
+          "y": 367,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "yanbaru"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 35,
+          "name": "okinawa-yanbaru-05",
+          "type": "",
+          "x": 904,
+          "y": 399,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "yanbaru"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 36,
+          "name": "okinawa-yanbaru-06",
+          "type": "",
+          "x": 880,
+          "y": 319,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "yanbaru"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 37,
+          "name": "okinawa-yanbaru-07",
+          "type": "",
+          "x": 840,
+          "y": 543,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "yanbaru"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 38,
+          "name": "okinawa-yanbaru-08",
+          "type": "",
+          "x": 792,
+          "y": 511,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "yanbaru"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 39,
+          "name": "okinawa-yanbaru-10",
+          "type": "",
+          "x": 888,
+          "y": 447,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "yanbaru"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 40,
+          "name": "okinawa-nago-motobu-01",
+          "type": "",
+          "x": 494,
+          "y": 511,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "nago-motobu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 41,
+          "name": "okinawa-nago-motobu-02",
+          "type": "",
+          "x": 466,
+          "y": 392,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "nago-motobu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 42,
+          "name": "okinawa-nago-motobu-03",
+          "type": "",
+          "x": 504,
+          "y": 383,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "nago-motobu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 43,
+          "name": "okinawa-nago-motobu-05",
+          "type": "",
+          "x": 552,
+          "y": 415,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "nago-motobu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 44,
+          "name": "okinawa-nago-motobu-06",
+          "type": "",
+          "x": 536,
+          "y": 447,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "nago-motobu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 45,
+          "name": "okinawa-nago-motobu-07",
+          "type": "",
+          "x": 664,
+          "y": 447,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "nago-motobu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 46,
+          "name": "okinawa-nago-motobu-08",
+          "type": "",
+          "x": 664,
+          "y": 367,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "nago-motobu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 47,
+          "name": "okinawa-nago-motobu-09",
+          "type": "",
+          "x": 648,
+          "y": 510,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "nago-motobu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 48,
+          "name": "okinawa-nago-motobu-10",
+          "type": "",
+          "x": 664,
+          "y": 575,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "nago-motobu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 49,
+          "name": "okinawa-west-east-coast-02",
+          "type": "",
+          "x": 320,
+          "y": 900,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "west-east-coast"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            },
+            {
+              "name": "placementScale",
+              "type": "float",
+              "value": 0.875
+            }
+          ]
+        },
+        {
+          "id": 50,
+          "name": "okinawa-west-east-coast-03",
+          "type": "",
+          "x": 360,
+          "y": 799,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "west-east-coast"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 51,
+          "name": "okinawa-west-east-coast-04",
+          "type": "",
+          "x": 552,
+          "y": 631,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "west-east-coast"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 52,
+          "name": "okinawa-west-east-coast-06",
+          "type": "",
+          "x": 344,
+          "y": 831,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "west-east-coast"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 53,
+          "name": "okinawa-west-east-coast-07",
+          "type": "",
+          "x": 520,
+          "y": 799,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "west-east-coast"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 54,
+          "name": "okinawa-west-east-coast-08",
+          "type": "",
+          "x": 504,
+          "y": 751,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "west-east-coast"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 55,
+          "name": "okinawa-west-east-coast-10",
+          "type": "",
+          "x": 464,
+          "y": 702,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "west-east-coast"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            },
+            {
+              "name": "placementScale",
+              "type": "float",
+              "value": 0.875
+            }
+          ]
+        },
+        {
+          "id": 56,
+          "name": "okinawa-central-01",
+          "type": "",
+          "x": 420,
+          "y": 975,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 57,
+          "name": "okinawa-central-02",
+          "type": "",
+          "x": 288,
+          "y": 982,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 58,
+          "name": "okinawa-central-03",
+          "type": "",
+          "x": 248,
+          "y": 847,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 59,
+          "name": "okinawa-central-04",
+          "type": "",
+          "x": 328,
+          "y": 1007,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 60,
+          "name": "okinawa-central-05",
+          "type": "",
+          "x": 296,
+          "y": 847,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 61,
+          "name": "okinawa-central-06",
+          "type": "",
+          "x": 424,
+          "y": 927,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 62,
+          "name": "okinawa-central-07",
+          "type": "",
+          "x": 552,
+          "y": 959,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 63,
+          "name": "okinawa-central-08",
+          "type": "",
+          "x": 568,
+          "y": 991,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 64,
+          "name": "okinawa-central-09",
+          "type": "",
+          "x": 216,
+          "y": 815,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 65,
+          "name": "okinawa-central-10",
+          "type": "",
+          "x": 344,
+          "y": 959,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "central"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 66,
+          "name": "okinawa-naha-01",
+          "type": "",
+          "x": 232,
+          "y": 1215,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "naha"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 67,
+          "name": "okinawa-naha-02",
+          "type": "",
+          "x": 236,
+          "y": 1151,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "naha"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 68,
+          "name": "okinawa-naha-03",
+          "type": "",
+          "x": 200,
+          "y": 1215,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "naha"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 69,
+          "name": "okinawa-naha-04",
+          "type": "",
+          "x": 232,
+          "y": 1167,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "naha"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 70,
+          "name": "okinawa-naha-05",
+          "type": "",
+          "x": 216,
+          "y": 1103,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "naha"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 71,
+          "name": "okinawa-naha-06",
+          "type": "",
+          "x": 198,
+          "y": 1246,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "naha"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 72,
+          "name": "okinawa-naha-07",
+          "type": "",
+          "x": 136,
+          "y": 1199,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "naha"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 73,
+          "name": "okinawa-naha-08",
+          "type": "",
+          "x": 136,
+          "y": 1215,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "naha"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 74,
+          "name": "okinawa-naha-09",
+          "type": "",
+          "x": 328,
+          "y": 975,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "naha"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 75,
+          "name": "okinawa-naha-10",
+          "type": "",
+          "x": 142,
+          "y": 1263,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "naha"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 76,
+          "name": "okinawa-south-01",
+          "type": "",
+          "x": 266,
+          "y": 922,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 77,
+          "name": "okinawa-south-02",
+          "type": "",
+          "x": 310,
+          "y": 1294,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            },
+            {
+              "name": "placementScale",
+              "type": "float",
+              "value": 0.75
+            }
+          ]
+        },
+        {
+          "id": 78,
+          "name": "okinawa-south-03",
+          "type": "",
+          "x": 232,
+          "y": 1295,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 79,
+          "name": "okinawa-south-04",
+          "type": "",
+          "x": 344,
+          "y": 1263,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 80,
+          "name": "okinawa-south-05",
+          "type": "",
+          "x": 334,
+          "y": 1231,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 81,
+          "name": "okinawa-south-06",
+          "type": "",
+          "x": 280,
+          "y": 1311,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 82,
+          "name": "okinawa-south-07",
+          "type": "",
+          "x": 224,
+          "y": 1358,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            },
+            {
+              "name": "placementScale",
+              "type": "float",
+              "value": 0.75
+            }
+          ]
+        },
+        {
+          "id": 83,
+          "name": "okinawa-south-09",
+          "type": "",
+          "x": 184,
+          "y": 1375,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 84,
+          "name": "okinawa-south-10",
+          "type": "",
+          "x": 174,
+          "y": 1327,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "osm"
+            }
+          ]
+        },
+        {
+          "id": 85,
+          "name": "okinawa-yanbaru-09",
+          "type": "",
+          "x": 952,
+          "y": 367,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "yanbaru"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 86,
+          "name": "okinawa-nago-motobu-04",
+          "type": "",
+          "x": 504,
+          "y": 399,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "nago-motobu"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 87,
+          "name": "okinawa-west-east-coast-01",
+          "type": "",
+          "x": 488,
+          "y": 783,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "west-east-coast"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 88,
+          "name": "okinawa-west-east-coast-05",
+          "type": "",
+          "x": 512,
+          "y": 703,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "west-east-coast"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 89,
+          "name": "okinawa-west-east-coast-09",
+          "type": "",
+          "x": 584,
+          "y": 751,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "west-east-coast"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        },
+        {
+          "id": 90,
+          "name": "okinawa-south-08",
+          "type": "",
+          "x": 280,
+          "y": 1295,
+          "width": 0,
+          "height": 0,
+          "point": true,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "sourceArea",
+              "type": "string",
+              "value": "south"
+            },
+            {
+              "name": "placementPrecision",
+              "type": "string",
+              "value": "regional"
+            }
+          ]
+        }
+      ]
     }
   ],
-  "nextlayerid": 4,
-  "nextobjectid": 29,
+  "nextlayerid": 5,
+  "nextobjectid": 91,
   "tilesets": [
     {
       "firstgid": 1,

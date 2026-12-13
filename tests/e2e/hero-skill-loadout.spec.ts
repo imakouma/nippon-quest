@@ -49,6 +49,14 @@ test('5番目の技メニューで編成し、再読み込み後も保持する'
     .getByRole('button', { name: /げんきステップ/ })
     .click();
   await expect(editor.locator('aside')).toContainText('げんきステップ');
+  await sortModes.getByRole('button', { name: 'とくしゅ', exact: true }).click();
+  const list = editor.locator('.nq-hero-skill-list');
+  await expect(list.getByRole('button', { name: /げんきステップ/ })).toHaveCount(0);
+  await expect(editor.locator('aside')).not.toContainText('げんきステップ');
+  await expect(list.getByRole('button')).toHaveCount(0);
+  await expect(editor.locator('aside button')).toHaveCount(0);
+  await sortModes.getByRole('button', { name: 'いりょく', exact: true }).click();
+  await expect(editor.locator('aside')).toContainText('げんきステップ');
   await editor.getByRole('button', { name: /この.*(?:枠|わく).*セット/ }).click();
   await expect(slots.nth(3)).toContainText('げんきステップ');
   await page.screenshot({ path: testInfo.outputPath('hero-skill-loadout.png') });

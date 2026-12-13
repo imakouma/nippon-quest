@@ -141,6 +141,7 @@ export const battleStateResumeSchema = z.object({
 const actionResultSchema = z.object({
   score: z.number().finite().min(0).max(1),
   timeMs: safeNonnegativeIntegerSchema,
+  timeLimitMs: z.number().finite().nonnegative().optional(),
   attempts: safeNonnegativeIntegerSchema,
 });
 
@@ -372,11 +373,7 @@ export const emptyBattleResumeState = (): BattleResumeState => ({
 });
 
 function normalizedBattleState(state: BattleState): BattleState {
-  return battleStateResumeSchema.parse({
-    ...structuredClone(state),
-    rngState: state.rngState ?? null,
-    log: [],
-  });
+  return { ...state, rngState: state.rngState ?? null, log: [] };
 }
 
 function normalizedQuestionRngState(state: unknown): JsonValue {

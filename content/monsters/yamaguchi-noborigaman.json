@@ -5,7 +5,8 @@
   "area": "yamaguchi",
   "motifId": "hagiyaki",
   "element": "tsuchi",
-  "weakness": "kaze",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 44.4,
     "mp": 9.6,

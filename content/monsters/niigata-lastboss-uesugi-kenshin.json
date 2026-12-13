@@ -4,8 +4,9 @@
   "name": "上杉謙信[うえすぎけんしん]",
   "area": "niigata",
   "motifId": "takada-yozakura",
-  "element": "hikari",
-  "weakness": "yami",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 250.8,
     "mp": 31.8,

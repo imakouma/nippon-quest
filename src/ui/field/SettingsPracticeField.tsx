@@ -28,9 +28,11 @@ const collision = town.layers.find((layer) => layer.name === 'collision')?.data;
 export function SettingsPracticeField({
   appearance,
   direction,
+  stepDirection,
 }: {
   appearance: HeroAppearance;
   direction: { current: Dir | null };
+  stepDirection: { current: Dir | null };
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -71,10 +73,15 @@ export function SettingsPracticeField({
     let previous = performance.now();
     let stride = 0;
     let frame = 0;
+    let drawnSprite = -1;
+    let drawnX = -1;
+    let drawnY = -1;
     const paint = (now: number) => {
-      const step = Math.min(now - previous, 32) * 0.065;
+      const keyStep = stepDirection.current;
+      stepDirection.current = null;
+      const step = keyStep ? tileSize : Math.min(now - previous, 32) * 0.065;
       previous = now;
-      const input = direction.current;
+      const input = keyStep ?? direction.current;
       if (input) {
         facing = input;
         const [dx, dy] = movement[input];
@@ -90,22 +97,29 @@ export function SettingsPracticeField({
       }
       const pose = input ? (([0, 1, 2, 1] as const)[Math.floor(stride / 6) % 4] ?? 1) : 1;
       const sprite = walkFrame(facing, pose);
-      ctx.drawImage(background, 0, 0);
-      ctx.drawImage(
-        hero,
-        (sprite % 3) * HERO_W,
-        Math.floor(sprite / 3) * HERO_H,
-        HERO_W,
-        HERO_H,
-        Math.round(x - HERO_W / 2),
-        Math.round(y - HERO_H * HERO_FEET_ORIGIN_Y),
-        HERO_W,
-        HERO_H,
-      );
+      const spriteX = Math.round(x - HERO_W / 2);
+      const spriteY = Math.round(y - HERO_H * HERO_FEET_ORIGIN_Y);
+      if (sprite !== drawnSprite || spriteX !== drawnX || spriteY !== drawnY) {
+        ctx.drawImage(background, 0, 0);
+        ctx.drawImage(
+          hero,
+          (sprite % 3) * HERO_W,
+          Math.floor(sprite / 3) * HERO_H,
+          HERO_W,
+          HERO_H,
+          spriteX,
+          spriteY,
+          HERO_W,
+          HERO_H,
+        );
+        drawnSprite = sprite;
+        drawnX = spriteX;
+        drawnY = spriteY;
+      }
       frame = requestAnimationFrame(paint);
     };
     frame = requestAnimationFrame(paint);
     return () => cancelAnimationFrame(frame);
-  }, [appearance, direction]);
+  }, [appearance, direction, stepDirection]);
   return <canvas ref={canvas} width={width} height={height} aria-hidden="true" />;
 }

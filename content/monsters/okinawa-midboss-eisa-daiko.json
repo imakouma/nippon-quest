@@ -4,8 +4,9 @@
   "name": "エイサーダイコ",
   "area": "okinawa",
   "motifId": "eisa",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 106.2,
     "mp": 17.4,

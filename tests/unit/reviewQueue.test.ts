@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { curriculumGraph } from '../../src/core/learning';
 import { createNewGame } from '../../src/core/state/newGame';
 import { innRest } from '../../src/core/progression/town';
@@ -53,15 +53,27 @@ describe('宿屋の復習キュー', () => {
       appVersion: 'test',
     });
 
+    const failure = game.learning.attempts[0]!;
+    const history = Array.from({ length: 5_000 }, (_, i) => ({ ...failure, id: String(i) }));
+    history[4_999]!.questionId = 'no-diagnosis-link';
+    const historyReads: number[] = [];
+    game.learning.attempts = new Proxy(history, {
+      get(target, key, receiver) {
+        if (typeof key === 'string' && /^\d+$/.test(key)) historyReads.push(Number(key));
+        return Reflect.get(target, key, receiver);
+      },
+    });
     const queue = buildReviewQueue(game, bank, 2);
+    expect(historyReads).toEqual([4_999, 4_998]);
     expect(queue[0]).toBe('sansu.g1.tashizan.0002');
     expect(queue[1]).toBeTruthy();
     expect(queue[1]).not.toBe(queue[0]);
-    const availableBank = {
-      get: (id: string) => (id === queue[1] ? undefined : bank.get(id)),
-    } as unknown as QuestionBank;
-    const availableQueue = buildReviewQueue(game, availableBank, 2);
+    const get = vi.fn((id: string) => (id === queue[1] ? undefined : bank.get(id)));
+    const availableQueue = buildReviewQueue(game, { ...bank, get }, 2);
     expect(availableQueue).toEqual([queue[0], 'sansu.g1.tashizan.0006']);
+    const unrelated = curriculumGraph.questionLinks.find(({ questionId }) => questionId.startsWith('eigo.'))!;
+    expect(get).not.toHaveBeenCalledWith(unrelated.questionId);
+    expect(get.mock.calls.length).toBeLessThan(curriculumGraph.questionLinks.length);
   });
 
   it('復習済みの誤答そのものを診断問題として出さない', () => {
@@ -89,6 +101,35 @@ describe('宿屋の復習キュー', () => {
     } as unknown as QuestionBank;
 
     expect(buildReviewQueue(reviewed, availableBank, 3)).toEqual([other]);
+  });
+
+  it('誤答で3枠が埋まる場合だけ期限候補の計算を省く', () => {
+    const game = createNewGame({ name: 'テスト', grade: 1 });
+    const ids = [...knownIds].slice(0, 3);
+    let reads = 0;
+    game.learning.conceptStates = new Proxy(game.learning.conceptStates, {
+      get(target, key, receiver) {
+        reads += 1;
+        return Reflect.get(target, key, receiver);
+      },
+    });
+    game.learning.mistakes = [ids[0]!, ids[0]!, ...ids.slice(1)];
+    expect(buildReviewQueue(game, bank, 2)).toEqual(ids);
+    expect(reads).toBe(0);
+
+    game.learning.mistakes = ids.slice(0, 2);
+    expect(buildReviewQueue(game, bank, 2)).toEqual(ids.slice(0, 2));
+    expect(reads).toBeGreaterThan(0);
+  });
+
+  it('候補に加えられる誤答は問題バンクを一度だけ参照する', () => {
+    const game = createNewGame({ name: 'テスト', grade: 1 });
+    const ids = [...knownIds].slice(0, 3);
+    game.learning.mistakes = ['missing', ...ids];
+    const get = vi.fn((id: string) => bank.get(id));
+    const countedBank = { get } as unknown as QuestionBank;
+    expect(buildReviewQueue(game, countedBank, 2)).toEqual(ids);
+    expect(get.mock.calls).toEqual(game.learning.mistakes.map((id) => [id]));
   });
 
   it('問題バンクに無い候補を出さない', () => {

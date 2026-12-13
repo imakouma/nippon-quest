@@ -4,8 +4,9 @@
   "name": "伊達政宗[だてまさむね]",
   "area": "miyagi",
   "motifId": "sendai-jo",
-  "element": "yami",
-  "weakness": "hikari",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 216,
     "mp": 28.8,
@@ -72,7 +73,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "hikari",
+      "element": "denki",
       "skills": [
         "sk-hikari-no-ya",
         "sk-mikazuki-giri",

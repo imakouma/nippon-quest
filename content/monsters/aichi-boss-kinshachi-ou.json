@@ -4,8 +4,9 @@
   "name": "キンシャチオウ",
   "area": "aichi",
   "motifId": "nagoya-jo",
-  "element": "mizu",
-  "weakness": "mori",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 243.6,
     "mp": 32.4,
@@ -84,7 +85,7 @@
   "bossPhases": [
     {
       "hpBelow": 0.5,
-      "element": "hikari",
+      "element": "denki",
       "skills": [
         "sk-konjiki-no-kiba",
         "sk-hikari-no-ya",

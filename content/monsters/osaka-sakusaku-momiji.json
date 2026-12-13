@@ -4,7 +4,8 @@
   "name": "サクサクモミジ",
   "area": "osaka",
   "motifId": "minoo-no-taki",
-  "element": "kaze",
+  "element": "denki",
+  "subjectAffinity": "rika",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 24.6,

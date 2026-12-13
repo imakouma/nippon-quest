@@ -4,7 +4,8 @@
   "name": "ヤンバルカケル",
   "area": "okinawa",
   "motifId": "yanbaru",
-  "element": "kaze",
+  "element": "denki",
+  "subjectAffinity": "rika",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 43.2,

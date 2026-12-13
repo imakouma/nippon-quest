@@ -4,8 +4,9 @@
   "name": "ワシガミン",
   "area": "gifu",
   "motifId": "mino-washi",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "hino",
+  "subjectAffinity": "kokugo",
+  "weakness": "mizu",
   "baseStats": {
     "hp": 27,
     "mp": 5.4,

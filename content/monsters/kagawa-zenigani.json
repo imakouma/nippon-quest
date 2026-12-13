@@ -4,8 +4,9 @@
   "name": "ゼニガニ",
   "area": "kagawa",
   "motifId": "zenigata",
-  "element": "tsuchi",
-  "weakness": "kaze",
+  "element": "mizu",
+  "subjectAffinity": "sansu",
+  "weakness": "mori",
   "baseStats": {
     "hp": 33.6,
     "mp": 5.4,

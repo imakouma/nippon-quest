@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { NQ, NQ48 } from '../../src/rendering/palette';
-import { cliffFacePixels } from '../../src/rendering/overworld/terrainFaceMaterial';
+import { cliffFacePixels, cliffFaceUvs } from '../../src/rendering/overworld/terrainFaceMaterial';
 
 describe('terrain cliff face material', () => {
+  it('maps the lip to both top vertices and joins the two triangles without twisting it', () => {
+    const face = { side: 'south', band: 'single' } as const;
+    const first = cliffFaceUvs(face, false);
+    const second = cliffFaceUvs(face, true);
+    expect([first[1], first[3], first[5]]).toEqual([0, 0, 1]);
+    expect(second.slice(0, 2)).toEqual(first.slice(4));
+    expect(second.slice(2, 4)).toEqual(first.slice(2, 4));
+  });
   it('keeps the grass lip on the exposed top edge only', () => {
     const top = cliffFacePixels('south', 'top');
     const single = cliffFacePixels('south', 'single');

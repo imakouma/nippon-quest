@@ -4,8 +4,9 @@
   "name": "マスカットン",
   "area": "okayama",
   "motifId": "okayama-muscat",
-  "element": "hikari",
-  "weakness": "yami",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 28.8,
     "mp": 8.4,

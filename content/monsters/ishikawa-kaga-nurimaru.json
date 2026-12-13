@@ -4,8 +4,9 @@
   "name": "カガヌリマル",
   "area": "ishikawa",
   "motifId": "wajimanuri",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 34.2,
     "mp": 8.4,

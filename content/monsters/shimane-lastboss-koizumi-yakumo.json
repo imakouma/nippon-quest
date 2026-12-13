@@ -4,8 +4,9 @@
   "name": "小泉八雲[こいずみやくも]",
   "area": "shimane",
   "motifId": "matsue-jo",
-  "element": "yami",
-  "weakness": "hikari",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 286.8,
     "mp": 37.8,

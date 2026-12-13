@@ -4,8 +4,9 @@
   "name": "オオダマネギ",
   "area": "hyogo",
   "motifId": "awaji-tamanegi",
-  "element": "hikari",
-  "weakness": "yami",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 39.6,
     "mp": 9.6,

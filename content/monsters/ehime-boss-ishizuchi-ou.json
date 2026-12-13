@@ -4,8 +4,9 @@
   "name": "イシヅチオウ",
   "area": "ehime",
   "motifId": "ishizuchisan",
-  "element": "tsuchi",
-  "weakness": "mizu",
+  "element": "denki",
+  "subjectAffinity": "rika",
+  "weakness": "tsuchi",
   "baseStats": {
     "hp": 226.2,
     "mp": 30,

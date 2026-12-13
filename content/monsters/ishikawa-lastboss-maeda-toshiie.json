@@ -4,8 +4,9 @@
   "name": "前田利家[まえだとしいえ]",
   "area": "ishikawa",
   "motifId": "kenrokuen",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 255,
     "mp": 31.8,

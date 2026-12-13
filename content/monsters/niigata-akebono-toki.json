@@ -4,7 +4,8 @@
   "name": "アケボノトキ",
   "area": "niigata",
   "motifId": "sado-toki",
-  "element": "kaze",
+  "element": "denki",
+  "subjectAffinity": "rika",
   "weakness": "tsuchi",
   "baseStats": {
     "hp": 30,

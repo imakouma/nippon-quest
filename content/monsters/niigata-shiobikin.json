@@ -4,8 +4,9 @@
   "name": "シオビキン",
   "area": "niigata",
   "motifId": "shiobiki-zake",
-  "element": "mizu",
-  "weakness": "mori",
+  "element": "mori",
+  "subjectAffinity": "seikatsu",
+  "weakness": "hino",
   "baseStats": {
     "hp": 24.6,
     "mp": 5.4,

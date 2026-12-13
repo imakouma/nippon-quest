@@ -4,8 +4,9 @@
   "name": "カグラオロチ",
   "area": "shimane",
   "motifId": "iwami-kagura",
-  "element": "hino",
-  "weakness": "mizu",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 265.8,
     "mp": 35.4,

@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import type { TerrainElevation } from '../../src/core/world/terrainElevation';
 import { createField3dCamera } from '../../src/rendering/overworld/field3dProjection';
 import {
+  appleTreeFrame,
   buildTerrainGeometry,
   fieldPointForBillboard,
   isCliffFaceVisible,
   shouldRenderTerrainProp,
   orchardTreeDepth,
   terrainBrightnessBand,
+  treeObscuresBillboard,
 } from '../../src/rendering/overworld/terrainMeshGeometry';
 
 const elevation = (width: number, height: number, tiles: number[]): TerrainElevation => ({
@@ -25,6 +27,24 @@ describe('terrain mesh geometry', () => {
     expect(shouldRenderTerrainProp(1, 0, false)).toBe(false);
     expect(shouldRenderTerrainProp(1, 0, true)).toBe(true);
     expect(shouldRenderTerrainProp(2, 0, false)).toBe(true);
+  });
+
+  it('uses all four apple tree frames on the orchard checkerboard', () => {
+    const frames = new Set<number>();
+    for (let y = 0; y < 8; y++)
+      for (let x = 0; x < 8; x++) if (shouldRenderTerrainProp(x, y, false)) frames.add(appleTreeFrame(x, y));
+    expect([...frames].sort()).toEqual([0, 1, 2, 3]);
+  });
+
+  it('hides overlapping foreground trees and keeps nearby or background trees', () => {
+    const tree = { left: 40, right: 56, top: 20, bottom: 44 };
+    const building = { depth: 80, bounds: { left: 37, right: 59, top: 12, bottom: 39 } };
+
+    expect(treeObscuresBillboard(88, tree, [building])).toBe(true);
+    expect(treeObscuresBillboard(72, tree, [building])).toBe(false);
+    expect(treeObscuresBillboard(88, tree, [{ ...building, bounds: { ...building.bounds, left: 56 } }])).toBe(
+      false,
+    );
   });
 
   it('draws a tree behind the hero when its trunk overlaps the projected head', () => {

@@ -1,5 +1,14 @@
 import { execFileSync, spawn } from 'node:child_process';
-import { readFileSync, writeFileSync, realpathSync, statSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+  realpathSync,
+  statSync,
+} from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import type { Plugin } from 'vite';
 
@@ -43,64 +52,113 @@ export function integrationHeadReader(root: string): () => string {
   };
 }
 
-export function integratedPreview(): Plugin {
+function compilePreview(root: string, outDir: string): Promise<void> {
+  return new Promise((accept, reject) => {
+    const child = spawn('pnpm', ['build'], {
+      cwd: root,
+      env: { ...process.env, VITE_NQ_DEV_TOOLS: '1', NQ_PREVIEW_BUILD_DIR: outDir },
+      stdio: 'inherit',
+    });
+    child.on('error', reject);
+    child.on('exit', (code) => (code === 0 ? accept() : reject(new Error('統合版のビルドに失敗しました。'))));
+  });
+}
+
+export function integratedPreview(compile = compilePreview): Plugin {
   let root: string;
-  let stamp: string;
-  let index: string;
+  let assetPrefix: string;
+  let output: string;
+  let cache: string;
   let building: Promise<string> | undefined;
   let currentHead: () => string;
+  let failedHead: string | undefined;
 
-  async function ensureCurrent() {
-    if (building) return building;
-    building = (async () => {
-      const head = currentHead();
-      let saved: { head?: string; root?: string; modified?: number } = {};
-      try {
-        saved = JSON.parse(readFileSync(stamp, 'utf8'));
-        if (
-          saved.head === head &&
-          saved.root === realpathSync(root) &&
-          saved.modified === statSync(index).mtimeMs
-        )
-          return head;
-      } catch {
-        /* Missing build files or an invalid stamp require a fresh build. */
-      }
-      if (git(root, 'status', '--porcelain', '--untracked-files=no'))
-        throw new Error('統合フォルダに未コミット変更があります。コミット・検査後に再読み込みしてください。');
-      console.log(`統合版 ${head.slice(0, 8)} をビルドしています…`);
-      await new Promise<void>((accept, reject) => {
-        const child = spawn('pnpm', ['build'], {
-          cwd: root,
-          env: { ...process.env, VITE_NQ_DEV_TOOLS: '1' },
-          stdio: 'inherit',
-        });
-        child.on('error', reject);
-        child.on('exit', (code) =>
-          code === 0 ? accept() : reject(new Error('統合版のビルドが失敗しました。')),
-        );
-      });
-      if (currentHead() !== head)
-        throw new Error('ビルド中に統合コミットが更新されました。再読み込みしてください。');
-      writeFileSync(
-        stamp,
-        JSON.stringify({ head, root: realpathSync(root), modified: statSync(index).mtimeMs }),
-      );
-      return head;
-    })();
+  function publishedHead(): string | undefined {
     try {
-      return await building;
-    } finally {
-      building = undefined;
+      const saved = JSON.parse(readFileSync(resolve(output, stampName), 'utf8'));
+      if (
+        saved.root === root &&
+        typeof saved.head === 'string' &&
+        saved.modified === statSync(resolve(output, 'index.html')).mtimeMs
+      )
+        return saved.head;
+    } catch {
+      // There is no verified build to serve yet.
     }
+  }
+
+  async function buildAndPublish(head: string) {
+    if (git(root, 'status', '--porcelain', '--untracked-files=no'))
+      throw new Error('統合フォルダに未コミット変更があります。');
+    mkdirSync(cache, { recursive: true });
+    const staging = mkdtempSync(resolve(cache, 'build-'));
+    const next = resolve(staging, 'next');
+    const previous = resolve(staging, 'previous');
+    console.log(`統合版 ${head.slice(0, 8)} をビルドしています…`);
+    let preserveBackup = false;
+    try {
+      await compile(root, next);
+      if (currentHead() !== head || git(root, 'status', '--porcelain', '--untracked-files=no'))
+        throw new Error('ビルド中に統合版が更新されました。再読み込みしてください。');
+      writeFileSync(
+        resolve(next, stampName),
+        JSON.stringify({
+          head,
+          root,
+          modified: statSync(resolve(next, 'index.html')).mtimeMs,
+        }),
+      );
+      let movedPrevious = false;
+      try {
+        renameSync(output, previous);
+        movedPrevious = true;
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+      }
+      try {
+        renameSync(next, output);
+      } catch (error) {
+        if (movedPrevious) {
+          preserveBackup = true;
+          renameSync(previous, output);
+          preserveBackup = false;
+        }
+        throw error;
+      }
+      return head;
+    } finally {
+      // A failed rollback leaves the previous build recoverable in the staging directory.
+      if (!preserveBackup) void rm(staging, { recursive: true, force: true }).catch(console.error);
+    }
+  }
+
+  function ensureCurrent(head: string, published: string | undefined): Promise<string> {
+    if (published === head) return Promise.resolve(head);
+    if (!building) {
+      building = buildAndPublish(head)
+        .then((publishedHead) => {
+          failedHead = undefined;
+          return publishedHead;
+        })
+        .catch((error: unknown) => {
+          failedHead = head;
+          throw error;
+        })
+        .finally(() => {
+          building = undefined;
+        });
+      void building.catch((error) => console.error('[integrated-preview]', error));
+    }
+    return building;
   }
 
   return {
     name: 'nihonquest:integrated-preview',
     configResolved(config) {
-      root = config.root;
-      stamp = resolve(root, config.build.outDir, stampName);
-      index = resolve(root, config.build.outDir, 'index.html');
+      root = realpathSync(config.root);
+      assetPrefix = `${config.base}assets/`;
+      output = resolve(root, config.build.outDir);
+      cache = resolve(root, '.cache', 'integrated-preview');
     },
     configureServer(server) {
       if (server.config.server.port === 4174)
@@ -110,22 +168,33 @@ export function integratedPreview(): Plugin {
       if (server.config.preview.port !== 4174) return;
       assertIntegrationRoot(root);
       currentHead = integrationHeadReader(root);
-      // Bind the port before building so concurrent launchers reuse this server.
       server.middlewares.use((req, res, next) => {
-        void ensureCurrent()
-          .then((head) => {
-            res.setHeader('Cache-Control', 'no-store');
-            res.setHeader('X-NQ-Commit', head);
-            if (req.url === '/__integrated-preview') {
-              res.setHeader('Content-Type', 'application/json');
-              res.end(JSON.stringify({ root: realpathSync(root), head }));
-            } else next();
-          })
-          .catch((error: Error) => {
-            res.statusCode = 503;
-            res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-            res.end(error.message);
-          });
+        void (async () => {
+          const requestedHead = currentHead();
+          const published = publishedHead();
+          const metadata = req.url === '/__integrated-preview';
+          const ready =
+            !metadata && published && requestedHead === failedHead
+              ? Promise.resolve(published)
+              : ensureCurrent(requestedHead, published);
+          let head: string;
+          if (published && !metadata) {
+            head = published;
+            if (published !== requestedHead) res.setHeader('X-NQ-Rebuilding', '1');
+          } else {
+            head = await ready;
+          }
+          res.setHeader('Cache-Control', req.url?.startsWith(assetPrefix) ? 'no-cache' : 'no-store');
+          res.setHeader('X-NQ-Commit', head);
+          if (metadata) {
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify({ root, head }));
+          } else next();
+        })().catch((error: Error) => {
+          res.statusCode = 503;
+          res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+          res.end(error.message);
+        });
       });
     },
   };

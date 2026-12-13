@@ -5,6 +5,7 @@
   "area": "shizuoka",
   "motifId": "shizuoka-cha",
   "element": "mori",
+  "subjectAffinity": "seikatsu",
   "weakness": "hino",
   "baseStats": {
     "hp": 29.4,

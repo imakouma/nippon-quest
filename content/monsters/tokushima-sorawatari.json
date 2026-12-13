@@ -4,8 +4,9 @@
   "name": "ソラワタリ",
   "area": "tokushima",
   "motifId": "iya-kazurabashi",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 40.2,
     "mp": 10.8,

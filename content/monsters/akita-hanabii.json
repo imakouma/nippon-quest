@@ -4,8 +4,9 @@
   "name": "ハナビィ",
   "area": "akita",
   "motifId": "omagari-hanabi",
-  "element": "kaze",
-  "weakness": "tsuchi",
+  "element": "tsuchi",
+  "subjectAffinity": "shakai",
+  "weakness": "esper",
   "baseStats": {
     "hp": 19.2,
     "mp": 5.4,
