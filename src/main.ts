@@ -1,3 +1,4 @@
+import { preloadRoadmapCovers } from './ui/field/roadmapCoverArt';
 import Phaser from 'phaser';
 import './questions/renderers/shared/questions.css';
 import { BootScene } from './scenes/entries/boot';
@@ -326,6 +327,7 @@ game.registry.set('loadAdvancedPracticeBank', () => {
 });
 
 game.events.on('title:ready', () => {
+  void preloadRoadmapCovers();
   performance.mark('nq:title-ready');
   performance.measure('nq:title-ready-time', 'nq:boot-start', 'nq:title-ready');
   // 本番は設定画面の操作中に背景読込する。開発時は開始時に最新の bundle を取得する。
@@ -367,6 +369,7 @@ game.events.on('title:start', async (options?: NewGameOptions, slot: SlotId = 1)
       const [content] = await Promise.all([
         ensureContent(),
         ensureGameplayScenes(game),
+        preloadRoadmapCovers(),
         ensureQuestionBank(selectedOptions.grade),
       ]);
       activeSlot = slot;
@@ -404,6 +407,7 @@ game.events.on('title:continue', async (slot: SlotId = 1) => {
       const [content] = await Promise.all([
         ensureContent(),
         ensureGameplayScenes(game),
+        preloadRoadmapCovers(),
         ensureQuestionBank(loaded.learning.grade),
       ]);
       const normalized = normalizeLevelCaps(loaded, content.monsters, content.settings.levelCaps.heroInitial);
