@@ -10,7 +10,8 @@ export function QuestionReviewFrame({ host, title }: { host: HTMLElement; title:
       const { clientWidth, clientHeight } = stage;
       const portrait = clientHeight > clientWidth;
       const width = portrait ? 400 : 960;
-      const height = portrait ? 640 : 540;
+      // Keep the portrait question's 640px canvas below the shared header.
+      const height = portrait ? 720 : 540;
       const scale = Math.min(clientWidth / width, clientHeight / height);
       element.style.width = `${width}px`;
       element.style.height = `${height}px`;
