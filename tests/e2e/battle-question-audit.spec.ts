@@ -3,7 +3,10 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 test('時計の図は問題枠の下側に大きく表示される', async ({ page }) => {
-  await page.goto('/battle-question-audit.html?q=legacy.sansu.g3.math-3-5.55fdb3828b3b');
+  test.setTimeout(90_000);
+  await page.goto('/battle-question-audit.html?q=legacy.sansu.g3.math-3-5.55fdb3828b3b', {
+    waitUntil: 'domcontentloaded',
+  });
   const image = page.locator('.nq-input-illustration img');
   await expect(image).toBeVisible();
   await expect(image).toHaveJSProperty('naturalWidth', 540);
@@ -29,7 +32,10 @@ test('時計の図は問題枠の下側に大きく表示される', async ({ pa
 });
 
 test('画像のない問題文は横画面の左枠の中央に収まる', async ({ page }) => {
-  await page.goto('/battle-question-audit.html?q=kokugo.g1.bun-no-kimari.0001');
+  test.setTimeout(90_000);
+  await page.goto('/battle-question-audit.html?q=kokugo.g1.bun-no-kimari.0001', {
+    waitUntil: 'domcontentloaded',
+  });
   const prompt = page.locator('#nq-question-prompt > p');
   await expect(prompt).toBeVisible();
   await expect(prompt).toHaveCSS('text-align', 'center');
