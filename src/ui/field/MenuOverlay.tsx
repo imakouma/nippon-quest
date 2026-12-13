@@ -21,6 +21,7 @@ import { BagFootprint } from './BagFootprint';
 import { DexToolbar, dexAreaGroups } from './DexToolbar';
 import { DexTravelRecord } from './DexTravelRecord';
 import { MenuPartyHp } from './MenuPartyHp';
+import { MenuFooter } from './MenuFooter';
 import { MenuCategoryIcon } from './MenuCategoryIcon';
 import { MenuListRow, type MenuPick } from './MenuListRow';
 import { RoadmapView } from './RoadmapView';
@@ -431,18 +432,16 @@ export function MenuOverlay({
           <div class="nq-menu-head">
             {showLearningEntry ? (
               <RoadmapEntryTitle />
-            ) : showMonsterDexTitle ? (
-              <span class="nq-menu-title">
-                <PixelIcon name={tabs[tabIdx]?.icon ?? 'star'} scale={2} />
-                <RubyLabel text={t('field.monsterDexTitle')} />
-              </span>
             ) : (
               <>
                 <span class="nq-menu-title">
-                  <PixelIcon name="cmd-item" scale={2} />
-                  {t('field.menu')}
+                  <PixelIcon
+                    name={showMonsterDexTitle ? (tabs[tabIdx]?.icon ?? 'star') : 'cmd-item'}
+                    scale={2}
+                  />
+                  {showMonsterDexTitle ? <RubyLabel text={t('field.monsterDexTitle')} /> : t('field.menu')}
                 </span>
-                {!home && (
+                {!home && !showMonsterDexTitle && (
                   <span class="nq-menu-section-title">
                     <PixelIcon name={tabs[tabIdx]?.icon ?? 'star'} scale={1} />
                     <RubyLabel text={tabs[tabIdx]?.label ?? ''} />
@@ -491,19 +490,7 @@ export function MenuOverlay({
                 </button>
               ))}
             </div>
-            <div class="nq-menu-footer">
-              <button type="button" class="nq-opt nq-menu-save" onClick={() => void onSave()}>
-                <MenuCategoryIcon name="save" /> {t('menu.save')}
-              </button>
-              <button
-                type="button"
-                class="nq-opt nq-menu-settings"
-                aria-label={displayText(t('field.settingsMenu'))}
-                onClick={onSettings}
-              >
-                <MenuCategoryIcon name="settings" />
-              </button>
-            </div>
+            <MenuFooter onSave={onSave} onSettings={onSettings} />
           </>
         ) : showLearningEntry ? (
           <RoadmapEntry
