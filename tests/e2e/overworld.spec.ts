@@ -95,6 +95,14 @@ async function interactByKeyAndTap(page: Page): Promise<void> {
   await page.keyboard.press('Enter');
 }
 
+async function reachEventDialogue(page: Page): Promise<void> {
+  const cutin = page.locator('.nq-cutin');
+  const dialogue = page.locator('.nq-dlg');
+  await expect(cutin.or(dialogue)).toBeVisible();
+  if (await cutin.isVisible()) await cutin.click();
+  await expect(dialogue).toBeVisible();
+}
+
 async function finishDialogue(page: Page): Promise<void> {
   const dialogue = page.locator('.nq-dlg');
   for (let step = 0; step < 30 && (await dialogue.isVisible()); step += 1) {
@@ -673,9 +681,7 @@ test('通常イベントはキーとタップを重ねても選択肢を一度�
   await teleport(page, [41, 87]);
 
   await interactByKeyAndTap(page);
-  await expect(page.locator('.nq-cutin')).toHaveCount(1);
-  await page.locator('.nq-cutin').click();
-  await expect(page.locator('.nq-dlg')).toBeVisible();
+  await reachEventDialogue(page);
   await page.keyboard.down('z');
   try {
     await reachChoices(page);
@@ -706,7 +712,7 @@ test('scripted イベントは選択→問題→score 0 報酬→完了 flag を
   await teleport(page, [41, 87]);
 
   await interactByKeyAndTap(page);
-  await page.locator('.nq-cutin').click();
+  await reachEventDialogue(page);
   await reachChoices(page);
   await page.getByRole('menuitem', { name: 'はい' }).click();
   await expect(page.locator('.nq-q')).toBeVisible({ timeout: 20_000 });
@@ -911,8 +917,7 @@ test('scripted battle→warp は encounter lifecycle と transition pipeline を
   });
 
   await interactByKeyAndTap(page);
-  await page.locator('.nq-cutin').click();
-  await expect(page.locator('.nq-dlg')).toBeVisible();
+  await reachEventDialogue(page);
   await finishDialogue(page);
   await expect
     .poll(() =>

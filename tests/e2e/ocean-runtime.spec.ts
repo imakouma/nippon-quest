@@ -121,7 +121,7 @@ async function walkOneTile(
 test('実ゲームの海面が動き続ける', async ({ page }) => {
   test.setTimeout(120_000);
   await startField(page);
-  await teleport(page, [70, 12], { area: 'aomori', map: 'aomori-field', devAll: true });
+  await teleport(page, [69, 14], { area: 'aomori', map: 'aomori-field', devAll: true });
   const getFrame = () =>
     page.evaluate(() => {
       const scene = window.__nq.scene.getScene('Overworld');
@@ -133,7 +133,7 @@ test('実ゲームの海面が動き続ける', async ({ page }) => {
   const first = await getFrame();
   await expect.poll(getFrame).not.toEqual(first);
   await page.locator('canvas[data-player-tile]').click({ position: { x: 400, y: 200 } });
-  await walkOneTile(page, 'ArrowRight', [71, 12]);
+  await walkOneTile(page, 'ArrowRight', [70, 14]);
   const second = await getFrame();
   await expect.poll(getFrame).not.toEqual(second);
 
@@ -149,7 +149,7 @@ test('実ゲームの海面が動き続ける', async ({ page }) => {
   await page.waitForTimeout(500);
   expect(await getFrame()).toEqual(inland);
 
-  await teleport(page, [70, 12], { area: 'aomori', map: 'aomori-field', devAll: true });
+  await teleport(page, [69, 14], { area: 'aomori', map: 'aomori-field', devAll: true });
   const coast = await getFrame();
   await expect.poll(getFrame).not.toEqual(coast);
 });
