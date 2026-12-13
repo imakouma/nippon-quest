@@ -7,7 +7,7 @@
     "unit": "sansu.g3.legacy-math-3-16",
     "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_16", "reviewed:structural-v1"],
     "payload": {
-      "prompt": "正三角形[せいさんかくけい] とは、どんな三角形[さんかくけい]ですか。正[ただ]しいものを えらぼう。",
+      "prompt": "正三角形[せいさんかくけい] とは、\nどんな三角形[さんかくけい]ですか。\n正[ただ]しいものを えらぼう。",
       "choices": [
         {
           "id": "c1",
