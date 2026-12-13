@@ -27,7 +27,9 @@ test('field terrain and billboards stay projected across camera movement', async
         orchardProps: scene.children.list.filter(
           (child) =>
             'texture' in child &&
-            (child as Phaser.GameObjects.Image).texture?.key === 'overworld-3d-orchard-props',
+            ['overworld-3d-orchard-props', 'aomori-orchard-tree'].includes(
+              (child as Phaser.GameObjects.Image).texture?.key,
+            ),
         ).length,
         meshes: scene.children.list
           .filter((child): child is Phaser.GameObjects.Mesh => child.type === 'Mesh')

@@ -32,8 +32,7 @@ for (const viewport of [
       battle.state.enemy.isBoss = false;
       battle.state.enemy.hp = 1;
       // 登録演出を確実に検証できる捕獲成功シード。
-      battle.state.seed = 'visual-23002';
-      battle.state.rngState = undefined;
+      battle.state.guaranteedMusubi = true;
       battle.state.ally.hero.stats.spd = 9999;
       battle.state.enemy.stats.spd = 1;
       const game = battle.registry.get('game');

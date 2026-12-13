@@ -1125,7 +1125,7 @@ button:disabled {
     padding: 4px;
   }
   .pg-stage {
-    aspect-ratio: 5 / 9;
+    aspect-ratio: 10 / 19;
     min-height: 560px;
   }
 }
