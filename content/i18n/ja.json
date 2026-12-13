@@ -3010,6 +3010,18 @@
       "eigo": "A B C Hello! Wow!"
     },
     "unit": {
+      "eigo_g3_greetings": "HELLO! BYE!",
+      "eigo_g3_numbers": "ELEVEN TWELVE TWENTY",
+      "eigo_g3_likes-things": "LIKE GREEN BANANA",
+      "eigo_g4_alphabet-weather": "R r SUNNY RAINY",
+      "eigo_g4_days-time": "TUESDAY SATURDAY 5:20",
+      "eigo_g4_school-life": "PENCIL GYM GO",
+      "eigo_g5_communication": "NAME SCIENCE CAN",
+      "eigo_g6_memories-dreams": "WENT VET DREAM",
+      "seikatsu_g1_hokkaido-shizen": "雪[ゆき] 氷[こおり] 花[はな]",
+      "seikatsu_g1_kanto-shizen": "海[うみ] 山[やま] 波[なみ]",
+      "seikatsu_g2_hokkaido-kurashi": "雪[ゆき] 牛[うし] 貝[かい]",
+      "seikatsu_g2_kanto-machi": "町[まち] 駅[えき] 道[みち]",
       "sansu_g1_tashizan": "＋ ＋ 1 2 3 4 5 3＋4＝7 5＋4＝9 2＋6＝8",
       "sansu_g1_hikizan": "－ － 9 7 5 3 9－4＝5 8－6＝2 7－3＝4",
       "sansu_g1_kazu-100": "10 20 50 90 100 50＋50＝100",

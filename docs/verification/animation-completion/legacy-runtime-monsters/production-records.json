@@ -22,5 +22,17 @@
   {
     "id": "akita-kometsubun",
     "prompt": "Animate the original small pale rice kernel monster. Preserve its dark rice clusters, green sprout and tiny face. In the attack draw a compressed body, stressed face and changing sprout before recovering. Eight equal 4×2 pixel-art cells on transparent alpha; no new anatomy, props, scenery or background ornament."
+  },
+  {
+    "id": "akita-ruri-iro-masu",
+    "prompt": "Animate the original pixel-art blue fish, small fins and pale belly with exact identity. Four idle and four attack frames on true alpha, all in a 4 by 2 grid with stable baseline. On attack fold and flare the existing fins. No extra limbs, props, text or scenery; maintain shape and palette."
+  },
+  {
+    "id": "akita-tatsuko-hime",
+    "prompt": "Animate the original pixel-art dark teal body, yellow tips and original front limbs with exact identity. Four idle and four attack frames on true alpha, all in a 4 by 2 grid with stable baseline. On attack reshape the forelimbs and eyes at contact. No extra limbs, props, text or scenery; maintain shape and palette."
+  },
+  {
+    "id": "akita-inaho-kakashi",
+    "prompt": "Animate the original pixel-art straw hat, square blue clothes and empty hands with exact identity. Four idle and four attack frames on true alpha, all in a 4 by 2 grid with stable baseline. On attack change the existing hat and eyes and draw a compact crouch. No extra limbs, props, text or scenery; maintain shape and palette."
   }
 ]

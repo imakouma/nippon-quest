@@ -136,5 +136,74 @@
       7,
       0
     ]
+  },
+  {
+    "id": "akita-ruri-iro-masu",
+    "key": "mon.animation.akita-ruri-iro-masu.v1",
+    "path": "sprites/animations/batch-07/akita-ruri-iro-masu-v1.png",
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "idle": [
+      0,
+      1,
+      0,
+      3,
+      0,
+      2,
+      0
+    ],
+    "attack": [
+      4,
+      5,
+      6,
+      7,
+      0
+    ]
+  },
+  {
+    "id": "akita-tatsuko-hime",
+    "key": "mon.animation.akita-tatsuko-hime.v1",
+    "path": "sprites/animations/batch-07/akita-tatsuko-hime-v1.png",
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "idle": [
+      0,
+      1,
+      0,
+      3,
+      0,
+      2,
+      0
+    ],
+    "attack": [
+      4,
+      5,
+      6,
+      7,
+      0
+    ]
+  },
+  {
+    "id": "akita-inaho-kakashi",
+    "key": "mon.animation.akita-inaho-kakashi.v1",
+    "path": "sprites/animations/batch-07/akita-inaho-kakashi-v1.png",
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "idle": [
+      0,
+      1,
+      0,
+      3,
+      0,
+      2,
+      0
+    ],
+    "attack": [
+      4,
+      5,
+      6,
+      7,
+      0
+    ]
   }
 ]

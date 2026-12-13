@@ -53,7 +53,25 @@
     },
     {
       "id": "akita-inaho-kakashi",
-      "state": "pending"
+      "state": "accepted",
+      "prompt": "Animate the original pixel-art straw hat, square blue clothes and empty hands with exact identity. Four idle and four attack frames on true alpha, all in a 4 by 2 grid with stable baseline. On attack change the existing hat and eyes and draw a compact crouch. No extra limbs, props, text or scenery; maintain shape and palette.",
+      "pixelReference": {
+        "path": "docs/verification/animation-completion/legacy-runtime-monsters/references/akita-inaho-kakashi-reference.png",
+        "sha256": "f0afeed299b78db8aa9412dc8d32498dc6390a230f888cd2efb8f7f18d83d667"
+      },
+      "generatedSource": {
+        "path": "docs/verification/animation-completion/legacy-runtime-monsters/akita-inaho-kakashi-generated-source.png",
+        "sha256": "393d8d9b1f25ce6699e480d70941dee22707549f6d12ac21199adf28e4c87286"
+      },
+      "runtimeOutput": {
+        "path": "assets/sprites/animations/batch-07/akita-inaho-kakashi-v1.png",
+        "sha256": "fc2666d822c4346eab2947e8baff60251683ca286103022b8ec2e16c927348aa"
+      },
+      "visualReview": {
+        "fullSize": true,
+        "isolatedCells": true,
+        "reviewedAt": "2026-12-13"
+      }
     },
     {
       "id": "akita-inaniwan",
@@ -145,11 +163,47 @@
     },
     {
       "id": "akita-ruri-iro-masu",
-      "state": "pending"
+      "state": "accepted",
+      "prompt": "Animate the original pixel-art blue fish, small fins and pale belly with exact identity. Four idle and four attack frames on true alpha, all in a 4 by 2 grid with stable baseline. On attack fold and flare the existing fins. No extra limbs, props, text or scenery; maintain shape and palette.",
+      "pixelReference": {
+        "path": "docs/verification/animation-completion/legacy-runtime-monsters/references/akita-ruri-iro-masu-reference.png",
+        "sha256": "96e68f03d015a6a7e855dc293bee525919496fb90e9cf54b689cd42a570823db"
+      },
+      "generatedSource": {
+        "path": "docs/verification/animation-completion/legacy-runtime-monsters/akita-ruri-iro-masu-generated-source.png",
+        "sha256": "d87759c2a0a5bd9d1ef754755ca84789bc5bf19b4cc5386788fa5efe70de874c"
+      },
+      "runtimeOutput": {
+        "path": "assets/sprites/animations/batch-07/akita-ruri-iro-masu-v1.png",
+        "sha256": "f707ca467f9f2525dacc326dadf5a87497fa230a0de78bdee7ac291ddd5aab27"
+      },
+      "visualReview": {
+        "fullSize": true,
+        "isolatedCells": true,
+        "reviewedAt": "2026-12-13"
+      }
     },
     {
       "id": "akita-tatsuko-hime",
-      "state": "pending"
+      "state": "accepted",
+      "prompt": "Animate the original pixel-art dark teal body, yellow tips and original front limbs with exact identity. Four idle and four attack frames on true alpha, all in a 4 by 2 grid with stable baseline. On attack reshape the forelimbs and eyes at contact. No extra limbs, props, text or scenery; maintain shape and palette.",
+      "pixelReference": {
+        "path": "docs/verification/animation-completion/legacy-runtime-monsters/references/akita-tatsuko-hime-reference.png",
+        "sha256": "dd105f9edf4755517cc4ce213e95868e669ab42fbb13dce9fb2e7009383fc01b"
+      },
+      "generatedSource": {
+        "path": "docs/verification/animation-completion/legacy-runtime-monsters/akita-tatsuko-hime-generated-source.png",
+        "sha256": "9b1e7c7a312c20ef25d5178876743eeedf5db993c5e8ca80c58ad79e099c6139"
+      },
+      "runtimeOutput": {
+        "path": "assets/sprites/animations/batch-07/akita-tatsuko-hime-v1.png",
+        "sha256": "9187e408fee59aa02582c06b8fbf2ff8d23ebf90cb178fa8bc154edaa5763dd6"
+      },
+      "visualReview": {
+        "fullSize": true,
+        "isolatedCells": true,
+        "reviewedAt": "2026-12-13"
+      }
     },
     {
       "id": "fukushima-hakutou-oh",
