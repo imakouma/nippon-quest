@@ -1,8 +1,7 @@
 /*
  * バトル画面（960×540 の DOM オーバーレイ）。サイドビューの SFC 風 RPG（リアルタイム・コマンドゲージバトル）：
  *  上に「てき」「なかま」の窓（HP ゲージ。味方は その下に 時間の ゲージ）、敵の 足もとに こうげきタイマー、
- *  右に 教科ゲージの 窓、下にメッセージ窓、コマンドは下の左に 3 列の窓（上の 段に コマンドゲージ。♥ カーソル。
- *  出ているあいだはメッセージ窓が右へよける）。
+ *  右に 教科ゲージの 窓、下の左にメッセージ窓とコマンド窓を交互に表示する。
  * 窓の見た目（.nq-win）・札（.nq-chip）・問題の枠（.nq-bq）は app.css の共通部品。
  * 文字は 12 / 24 / 36 / 48px だけ（PixelMplus12 のマス目の倍数）。
  */
@@ -20,32 +19,27 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* ───── 右上：メッセージ窓（味方ステータスと位置を入れかえ） ───── */
+/* ───── 下：バトルの進行メッセージ ───── */
 .nq-box {
   position: absolute;
-  left: 368px;
-  right: 12px;
-  top: 12px;
+  left: 12px;
+  right: calc(var(--nq-status-width) + 28px);
+  bottom: 12px;
+  z-index: 6;
   box-sizing: border-box;
-  height: 120px;
-  padding: 8px 16px;
+  min-height: 128px;
+  padding: 8px 44px 8px 16px;
   cursor: pointer;
   animation: nq-fade-in 0.1s steps(2);
 }
-.nq-box-boss {
-  left: 480px;
-}
-.nq-box-cmd .nq-box-text {
-  line-height: 32px;
+.nq-box-intro {
+  right: 12px;
 }
 .nq-box-text {
   margin: 0;
   font-size: 24px;
-  line-height: 40px;
+  line-height: 36px;
   white-space: pre-wrap;
-}
-.nq-box-star {
-  margin-right: 12px;
 }
 .nq-box-next {
   position: absolute;
