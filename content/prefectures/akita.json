@@ -226,11 +226,11 @@
       "table": [
         {
           "monsterId": "akita-kiritanpon",
-          "weight": 50
+          "weight": 53
         },
         {
           "monsterId": "akita-hanabii",
-          "weight": 45
+          "weight": 47
         }
       ],
       "stepsPerCheck": 12,
