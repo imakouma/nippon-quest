@@ -1063,8 +1063,13 @@
   grid-area: 1 / 1;
   min-width: 0;
   align-self: center;
-  padding-block: 10px;
+  padding-block: 6px;
   line-height: 1.22;
+}
+
+.nq-question-canvas[data-layout='landscape'] .nq-q-split > .nq-q-prompt rt {
+  font-size: min(12px, 0.58em);
+  line-height: 1;
 }
 
 .nq-question-canvas[data-layout='landscape'] .nq-q-split > .nq-q-prompt:not(:has(img)) {
