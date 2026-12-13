@@ -919,17 +919,7 @@ test('scripted battle→warp は encounter lifecycle と transition pipeline を
   await interactByKeyAndTap(page);
   await reachEventDialogue(page);
   await finishDialogue(page);
-  await expect
-    .poll(() =>
-      page.evaluate(() => {
-        const game = (window as unknown as { __nq: Phaser.Game }).__nq;
-        const scene = game.scene.getScene('Overworld') as Phaser.Scene & {
-          encounters: { active: { id: string } | null };
-        };
-        return scene.encounters.active?.id ?? null;
-      }),
-    )
-    .not.toBeNull();
+  await page.waitForFunction(() => window.__nq.scene.isActive('Battle'));
   await page.evaluate(() => {
     const game = (window as unknown as { __nq: Phaser.Game }).__nq;
     const scene = game.scene.getScene('Overworld') as Phaser.Scene & {
