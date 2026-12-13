@@ -1227,51 +1227,7 @@ const minoriOh: MonsterDesign = {
   ],
 };
 
-/** チョウカイッコ：鳥海山の 小さな 山の せい。てっぺんに 夏でも のこる 雪、すそには みどりと 白い 花（ツチ） */
-const chokaikko: MonsterDesign = {
-  size: 32,
-  colors: { W: NQ.white, T: NQ.tan, G: NQ.leaf, p: NQ.blush, B: NQ.brown, F: NQ.paper },
-  rim: { [NQ.white]: NQ.cloud, [NQ.tan]: NQ.brown, [NQ.leaf]: NQ.green },
-  layers: [
-    {
-      mirror: true,
-      rows: [
-        '................',
-        '................',
-        '................',
-        '................',
-        '................',
-        '................',
-        '.............WWW',
-        '............WWWW',
-        '...........WWWWW',
-        '..........WWWWWW',
-        '.........WTWWWTW',
-        '........TTTWTTTT',
-        '.......TTTTTTTTT',
-        '.......TTTTTTTTT',
-        '......TTTTWWTTTT',
-        '......TTTTWoTTTT',
-        '.....TTTTTWoTTTT',
-        '.....TTTppTTTTTT',
-        '....TTTTTTTTTToo',
-        '....TTTTTTTTTTTT',
-        '...TTTTTTTTTTTTT',
-        '...TTTTTTTTTTTTT',
-        '..GGTTTTTTTTTTTT',
-        '..GGGGTTTTTTTTTT',
-        '.GGGGGGGGTTTTTTT',
-        '.GGGFGGGGGGGGGGG',
-        '.GGGGGGGGGFGGGGG',
-        '..GGGGGGGGGGGGGG',
-        '...........BBB..',
-        '..........BBBB..',
-      ],
-    },
-  ],
-};
-
-/** デワフジマル：チョウカイッコが しんかした すがた。雪を かぶった 岩の あたま、森の むね、雲の おび、岩の こぶし（ツチ） */
+/** デワフジマル：鳥海山を モチーフにした すがた。雪を かぶった 岩の あたま、森の むね、雲の おび、岩の こぶし（ツチ） */
 const dewaFujiMaru: MonsterDesign = {
   size: 32,
   colors: {
@@ -1427,7 +1383,6 @@ export const AKITA: Readonly<Record<string, MonsterDesign>> = {
   'akita-kometsubun': kometsubun,
   'akita-inaho-kakashi': inahoKakashi,
   'akita-minori-oh': minoriOh,
-  'akita-chokaikko': chokaikko,
   'akita-dewa-fuji-maru': dewaFujiMaru,
   'akita-inaniwan': inaniwan,
   'akita-hagoromo-udon': hagoromoUdon,

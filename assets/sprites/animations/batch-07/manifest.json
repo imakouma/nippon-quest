@@ -1,28 +1,5 @@
 [
   {
-    "id": "akita-chokaikko",
-    "key": "mon.animation.akita-chokaikko.v1",
-    "path": "sprites/animations/batch-07/akita-chokaikko-v1.png",
-    "frameWidth": 128,
-    "frameHeight": 128,
-    "idle": [
-      0,
-      1,
-      0,
-      3,
-      0,
-      2,
-      0
-    ],
-    "attack": [
-      4,
-      5,
-      6,
-      7,
-      0
-    ]
-  },
-  {
     "id": "akita-hagoromo-udon",
     "key": "mon.animation.akita-hagoromo-udon.v1",
     "path": "sprites/animations/batch-07/akita-hagoromo-udon-v1.png",

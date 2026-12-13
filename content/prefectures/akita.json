@@ -154,10 +154,6 @@
         {
           "monsterId": "akita-akitainu",
           "weight": 35
-        },
-        {
-          "monsterId": "akita-chokaikko",
-          "weight": 15
         }
       ],
       "stepsPerCheck": 12,
@@ -173,10 +169,6 @@
         {
           "monsterId": "akita-magewappan",
           "weight": 45
-        },
-        {
-          "monsterId": "akita-chokaikko",
-          "weight": 40
         }
       ],
       "stepsPerCheck": 12,
@@ -221,10 +213,6 @@
           "weight": 12
         },
         {
-          "monsterId": "akita-chokaikko",
-          "weight": 15
-        },
-        {
           "monsterId": "akita-inaniwan",
           "weight": 10
         }
@@ -243,10 +231,6 @@
         {
           "monsterId": "akita-hanabii",
           "weight": 45
-        },
-        {
-          "monsterId": "akita-chokaikko",
-          "weight": 5
         }
       ],
       "stepsPerCheck": 12,

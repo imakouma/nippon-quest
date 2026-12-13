@@ -4,28 +4,6 @@
   "baselineRuntimeIds": [],
   "entries": [
     {
-      "id": "akita-chokaikko",
-      "state": "accepted",
-      "prompt": "Edit the original 32×32 NIHON QUEST mountain sprite into eight animation frames on true alpha. Preserve the pointed snow cap, compact face, square pixel clusters, and flat grass base. No flowers, feet, limbs, scenery or particles. Draw a subtle blink, wind-up, lean and recovery within the original silhouette.",
-      "pixelReference": {
-        "path": "docs/verification/animation-completion/legacy-runtime-monsters/references/akita-chokaikko-reference.png",
-        "sha256": "b41231dc81fe2fb0fd2927cdb73f095d3f23a5bf2f61371ce6203aac8f28d8b4"
-      },
-      "generatedSource": {
-        "path": "docs/verification/animation-completion/legacy-runtime-monsters/akita-chokaikko-generated-source.png",
-        "sha256": "d3223a1909be9a15dcbfe236646684c927005e5815729a5421cdba4f501d47ed"
-      },
-      "runtimeOutput": {
-        "path": "assets/sprites/animations/batch-07/akita-chokaikko-v1.png",
-        "sha256": "1748cf593329a769b8752966d14f25d97fd8c2b380e08d6bafe26df2f2a708ae"
-      },
-      "visualReview": {
-        "fullSize": true,
-        "isolatedCells": true,
-        "reviewedAt": "2026-12-13"
-      }
-    },
-    {
       "id": "akita-dewa-fuji-maru",
       "state": "pending"
     },

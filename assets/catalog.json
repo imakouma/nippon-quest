@@ -1,7 +1,7 @@
 {
   "source": "assets/",
-  "fileCount": 3314,
-  "totalBytes": 227022948,
+  "fileCount": 3313,
+  "totalBytes": 226962504,
   "categories": {
     "audio": { "fileCount": 25, "extensions": ["json", "md", "mp3"], "subdirectories": ["bgm", "se"] },
     "field-objects": {
@@ -66,7 +66,7 @@
     },
     "rights": { "fileCount": 1, "extensions": ["json"], "subdirectories": [] },
     "sprites": {
-      "fileCount": 601,
+      "fileCount": 600,
       "extensions": ["json", "png"],
       "subdirectories": ["animations", "characters", "monsters"]
     },
@@ -3292,7 +3292,6 @@
     "sprites/animations/batch-06/yamaguchi-noborigaman-v1.png",
     "sprites/animations/batch-06/yamanashi-budoon-v1.png",
     "sprites/animations/batch-06/yamanashi-momorin-v1.png",
-    "sprites/animations/batch-07/akita-chokaikko-v1.png",
     "sprites/animations/batch-07/akita-hagoromo-udon-v1.png",
     "sprites/animations/batch-07/akita-inaho-kakashi-v1.png",
     "sprites/animations/batch-07/akita-inaniwan-v1.png",
