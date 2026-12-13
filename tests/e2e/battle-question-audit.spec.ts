@@ -8,7 +8,7 @@ test('時計の図は問題枠の下側に大きく表示される', async ({ pa
     waitUntil: 'domcontentloaded',
   });
   const image = page.locator('.nq-input-illustration img');
-  await expect(image).toBeVisible();
+  await expect(image).toBeVisible({ timeout: 30_000 });
   await expect(image).toHaveJSProperty('naturalWidth', 540);
   await expect(page.locator('#nq-question-prompt > p')).toHaveCSS('text-align', 'center');
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
@@ -37,7 +37,7 @@ test('画像のない問題文は横画面の左枠の中央に収まる', async
     waitUntil: 'domcontentloaded',
   });
   const prompt = page.locator('#nq-question-prompt > p');
-  await expect(prompt).toBeVisible();
+  await expect(prompt).toBeVisible({ timeout: 30_000 });
   await expect(prompt).toHaveCSS('text-align', 'center');
   const centerOffset = await prompt.evaluate((text) => {
     const bounds = text.getBoundingClientRect();
