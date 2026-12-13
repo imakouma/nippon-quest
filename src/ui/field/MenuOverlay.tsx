@@ -400,6 +400,7 @@ export function MenuOverlay({
         ? 'nq-learning-entry-window'
         : '';
   const showMonsterDexTitle = !home && tab === 'monsters';
+  const tabIcon = tabs[tabIdx]?.icon ?? 'star';
   return (
     <div
       class={home ? 'nq-wmap nq-menu-drawer-layer' : 'nq-wmap'}
@@ -430,15 +431,12 @@ export function MenuOverlay({
             ) : (
               <>
                 <span class="nq-menu-title">
-                  <PixelIcon
-                    name={showMonsterDexTitle ? (tabs[tabIdx]?.icon ?? 'star') : 'cmd-item'}
-                    scale={2}
-                  />
+                  <PixelIcon name={showMonsterDexTitle ? tabIcon : 'cmd-item'} scale={2} />
                   <RubyLabel text={t(showMonsterDexTitle ? 'field.monsterDexTitle' : 'field.menu')} />
                 </span>
                 {!home && !showMonsterDexTitle && (
                   <span class="nq-menu-section-title">
-                    <PixelIcon name={tabs[tabIdx]?.icon ?? 'star'} scale={1} />
+                    <PixelIcon name={tabIcon} scale={1} />
                     <RubyLabel text={tabs[tabIdx]?.label ?? ''} />
                   </span>
                 )}
