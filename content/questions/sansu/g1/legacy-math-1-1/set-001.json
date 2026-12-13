@@ -110,7 +110,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "きいろい ばす は、みぎから なんばんめ でしょう。",
+      "prompt": "きいろい ばす は、みぎから\nなんばんめ でしょう。",
       "choices": [
         {
           "id": "c1",
@@ -147,7 +147,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "あかい くるま は、ひだりから なんばんめ でしょう。",
+      "prompt": "あかい くるま は、ひだりから\nなんばんめ でしょう。",
       "choices": [
         {
           "id": "c1",
@@ -184,7 +184,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "ばなな は、ひだりから なんばんめ でしょう。",
+      "prompt": "ばなな は、ひだりから\nなんばんめ でしょう。",
       "choices": [
         {
           "id": "c1",
@@ -305,7 +305,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "りんご は、みぎから なんばんめ でしょう。",
+      "prompt": "りんご は、みぎから\nなんばんめ でしょう。",
       "choices": [
         {
           "id": "c1",
@@ -365,7 +365,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "きいろい ばす は、ひだりから なんばんめ でしょう。",
+      "prompt": "きいろい ばす は、ひだりから\nなんばんめ でしょう。",
       "choices": [
         {
           "id": "c1",
@@ -402,7 +402,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "ばなな は、みぎから なんばんめ でしょう。",
+      "prompt": "ばなな は、みぎから\nなんばんめ でしょう。",
       "choices": [
         {
           "id": "c1",
@@ -439,7 +439,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "りんご は、ひだりから なんばんめ でしょう。",
+      "prompt": "りんご は、ひだりから\nなんばんめ でしょう。",
       "choices": [
         {
           "id": "c1",
@@ -476,7 +476,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "あかい くるま は、みぎから なんばんめ でしょう。",
+      "prompt": "あかい くるま は、みぎから\nなんばんめ でしょう。",
       "choices": [
         {
           "id": "c1",

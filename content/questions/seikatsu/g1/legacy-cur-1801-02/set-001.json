@@ -48,7 +48,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "写真を見て、バランスのよい食事に使われるものはどれでしょう。",
+      "prompt": "写真を見て、バランスのよい\n食事に使われるものは\nどれでしょう。",
       "choices": [
         {
           "id": "c1",
