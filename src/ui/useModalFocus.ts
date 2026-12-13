@@ -16,6 +16,8 @@ export function useModalFocus(root: RefObject<HTMLElement>, initialSelector?: st
     if (!enabled) return;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const frame = requestAnimationFrame(() => {
+      const active = document.activeElement;
+      if (active !== root.current && root.current?.contains(active)) return;
       const target =
         (initialSelector === ':scope'
           ? root.current

@@ -2,7 +2,7 @@
  * メニュー：大きなカテゴリーボタンから、学習・図鑑・道具などの画面へ進む。
  * 操作：矢印で選択 / Z・Enter 決定 / X・Esc ひとつ戻る。
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type {
   MenuEntry,
   MenuHomeKey,
@@ -134,7 +134,7 @@ export function MenuOverlay({
   const dialogRef = useRef<HTMLDivElement>(null);
   useModalFocus(dialogRef, '.nq-menu-card');
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (home) homeButtonRef.current?.focus();
   }, [home]);
 
