@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import { existingAssetUrl } from '../../rendering/assetCatalog';
+import { monsterRearArt } from '../../rendering/monsterRearArt';
 import { monsterAnimationSpec } from '../../rendering/monsterAnimation';
 
 type BattleImage = Phaser.GameObjects.Image;
@@ -62,6 +63,26 @@ export function createMonsterSprite(
   sprite.play(idle);
   if (hp !== undefined) sprite.setAlpha(monsterHpAlpha(hp));
   return sprite;
+}
+
+export function createRearMonsterSprite(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  sourceKey: string,
+  hp?: number,
+): BattleImage {
+  const key = `${sourceKey}.battle-rear`;
+  if (!scene.textures.exists(key)) {
+    const frame = scene.textures.getFrame(sourceKey);
+    const image = frame?.source.image;
+    if (frame && (image instanceof HTMLImageElement || image instanceof HTMLCanvasElement)) {
+      scene.textures.addCanvas(key, monsterRearArt(image, frame.width, frame.height));
+    }
+  }
+  return scene.add
+    .image(x, y, scene.textures.exists(key) ? key : sourceKey)
+    .setAlpha(monsterHpAlpha(hp ?? 1));
 }
 
 export function playMonsterIdle(sprite: BattleImage): boolean {

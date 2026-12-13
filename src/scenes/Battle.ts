@@ -87,7 +87,7 @@ import { monsterBodyImageScale, monsterBodyOrigin, monsterImageScale } from '../
 import { preloadMonsterImages } from './battle/preloadMonsterImages';
 import * as opening from './battle/aomoriOpeningEncounter';
 import {
-  createMonsterSprite,
+  createRearMonsterSprite,
   playMonsterAttack,
   startMonsterIdle,
   stopMonsterAnimation,
@@ -418,8 +418,8 @@ export class BattleScene extends Phaser.Scene {
 
     const ap = this.gs.player.appearance;
     const eq = this.gs.player.equipment;
-    const hk = heroKey(ap, eq, true);
-    addSheet(this.textures, hk, heroDetailSheet(heroLook(ap, eq), true), HERO_DETAIL_W, HERO_DETAIL_H);
+    const hk = heroKey(ap, eq, true) + '.rear';
+    addSheet(this.textures, hk, heroDetailSheet(heroLook(ap, eq), 'rear'), HERO_DETAIL_W, HERO_DETAIL_H);
     this.heroSprite = createHeroBattleSprite(this, this.layout.hero.x, this.layout.hero.y, hk)
       .setOrigin(0.5, 1)
       .setScale(this.layout.hero.scale / HERO_DETAIL)
@@ -433,9 +433,8 @@ export class BattleScene extends Phaser.Scene {
       enteringId === undefined ? monsters[activeMonsterIndex] : monsters.find((m) => m.id === enteringId);
     const def = m && this.content.monsters.get(m.refId);
     if (!m || !def) return null;
-    const sp = createMonsterSprite(
+    const sp = createRearMonsterSprite(
       this,
-      def.id,
       x,
       this.layout.partner.y,
       ensureMonsterTexture(this.textures, def, def.element, MONSTER_SIZE.normal, false),
@@ -444,8 +443,6 @@ export class BattleScene extends Phaser.Scene {
       .setOrigin(0.5, 1)
       .setDepth(11);
     sp.setScale(monsterImageScale(sp.width, sp.height, MONSTER_SIZE.normal, this.layout.partner.scale));
-    if (sp.getData('monsterIdle')) sp.setFlipX(true);
-    if (enteringId === undefined && m.hp <= 0) stopMonsterAnimation(sp);
     this.addShadow(sp, this.layout.partner.y, 22);
     return sp;
   }
