@@ -2516,6 +2516,7 @@
     "movementWasd": "WASD",
     "menuKeys": "メニューを タップして えらぶ",
     "dexGroup": "ずかん",
+    "monsterDexTitle": "図鑑[ずかん]",
     "dexAllRegions": "全地方[ぜんちほう]",
     "dexRegions": "地方[ちほう]ごとの ずかん",
     "tabRoadmap": "がくしゅう",

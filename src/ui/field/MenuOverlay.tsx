@@ -400,6 +400,7 @@ export function MenuOverlay({
       : showLearningEntry
         ? 'nq-learning-entry-window'
         : '';
+  const showMonsterDexTitle = !home && tab === 'monsters';
   const dexToolbar = tab === 'monsters' && (
     <DexToolbar groups={groups} activeGroup={activeGroup} onSelectArea={selectDexGroup} />
   );
@@ -430,6 +431,11 @@ export function MenuOverlay({
           <div class="nq-menu-head">
             {showLearningEntry ? (
               <RoadmapEntryTitle />
+            ) : showMonsterDexTitle ? (
+              <span class="nq-menu-title">
+                <PixelIcon name={tabs[tabIdx]?.icon ?? 'star'} scale={2} />
+                <RubyLabel text={t('field.monsterDexTitle')} />
+              </span>
             ) : (
               <>
                 <span class="nq-menu-title">

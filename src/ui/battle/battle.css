@@ -59,8 +59,9 @@
   display: flex;
 }
 .nq-panel-boss {
-  left: 130px;
-  width: 340px;
+  left: 36px;
+  width: 528px;
+  min-height: 100px;
 }
 .nq-foe {
   box-sizing: border-box;
@@ -129,11 +130,14 @@
   color: var(--nq-cream);
   text-align: right;
 }
-/* 枠線8pxと左右余白16pxを除き、ボス戦でも味方と同じゲージ幅にする。 */
 .nq-foe .nq-bar {
-  flex: none;
-  width: calc(var(--nq-status-width) - 24px);
-  max-width: 100%;
+  min-width: 0;
+}
+.nq-panel-boss .nq-bar-hp {
+  height: 26px;
+}
+.nq-panel-boss .nq-foe-hp {
+  min-height: 34px;
 }
 .nq-foe-hp {
   display: flex;
