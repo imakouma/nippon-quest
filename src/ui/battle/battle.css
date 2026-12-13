@@ -33,7 +33,7 @@
   animation: nq-fade-in 0.1s steps(2);
 }
 .nq-box-boss {
-  left: 552px;
+  left: 576px;
 }
 .nq-box-cmd .nq-box-text {
   line-height: 32px;
@@ -65,6 +65,7 @@
   display: flex;
 }
 .nq-panel-boss {
+  left: 36px;
   width: 528px;
   min-height: 100px;
 }

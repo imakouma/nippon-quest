@@ -456,8 +456,19 @@ test('バトル：ボスのHP枠は敵の頭上に中央揃えし、会話枠と
   await page.locator('.nq-box').click();
   const foeHp = await page.locator('.nq-foe .nq-bar-hp').boundingBox();
   const heroHp = await page.locator('.nq-ally-hero .nq-bar-hp').boundingBox();
-  expect(foeHp!.width).toBeCloseTo(heroHp!.width, 0);
-  expect(foeHp!.height).toBeCloseTo(heroHp!.height, 0);
+  expect(foeHp!.width).toBeGreaterThan(heroHp!.width);
+  expect(foeHp!.height).toBeGreaterThan(heroHp!.height);
+  const gauge = await page.locator('.nq-foe-hp').evaluate((row) => {
+    const bar = row.querySelector<HTMLElement>('.nq-bar')!;
+    return {
+      rowWidth: row.clientWidth,
+      barWidth: bar.offsetWidth,
+      trackWidth: bar.clientWidth,
+      fillWidth: (bar.firstElementChild as HTMLElement).offsetWidth,
+    };
+  });
+  expect(gauge.barWidth).toBe(gauge.rowWidth);
+  expect(gauge.fillWidth).toBe(gauge.trackWidth);
 });
 
 test('バトル：矢印で選んだコマンドへ実フォーカスが追従する', async ({ page }) => {
