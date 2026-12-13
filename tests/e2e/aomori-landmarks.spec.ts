@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { AOMORI_FIRST_WILD_COUNTER } from '../../src/core/progression/battleTutorial';
 import { createNewGame } from '../../src/core/state/newGame';
 import { seedFirstSaveSlot } from './newGame';
+import { walkOneTile } from './fieldMovement';
 
 test('青森のワ・ラッセを陸に表示し、横の道を往復して説明を読める', async ({ page }, testInfo) => {
   test.setTimeout(120_000);
@@ -42,22 +43,8 @@ test('青森のワ・ラッセを陸に表示し、横の道を往復して説�
 
   const canvas = page.locator('#game-root canvas');
   await expect(canvas).toHaveAttribute('data-player-tile', '70,64');
-  for (const [key, destination] of [
-    ['ArrowRight', '71,64'],
-    ['ArrowLeft', '70,64'],
-  ] as const) {
-    await page.keyboard.down(key);
-    try {
-      await page.waitForFunction(
-        (tile) => document.querySelector('#game-root canvas')?.getAttribute('data-player-tile') === tile,
-        destination,
-        { timeout: 5_000 },
-      );
-    } finally {
-      await page.keyboard.up(key);
-    }
-    await expect(canvas).toHaveAttribute('data-player-tile', destination);
-  }
+  await walkOneTile(page, 'ArrowRight', [71, 64]);
+  await walkOneTile(page, 'ArrowLeft', [70, 64]);
   await page.keyboard.down('ArrowUp');
   try {
     await expect(canvas).toHaveAttribute('data-last-movement', 'blocked');
