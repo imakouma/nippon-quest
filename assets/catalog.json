@@ -1,7 +1,7 @@
 {
   "source": "assets/",
-  "fileCount": 3304,
-  "totalBytes": 226306756,
+  "fileCount": 3307,
+  "totalBytes": 226551184,
   "categories": {
     "audio": { "fileCount": 25, "extensions": ["json", "md", "mp3"], "subdirectories": ["bgm", "se"] },
     "field-objects": {
@@ -66,8 +66,8 @@
     },
     "rights": { "fileCount": 1, "extensions": ["json"], "subdirectories": [] },
     "sprites": {
-      "fileCount": 591,
-      "extensions": ["json", "png"],
+      "fileCount": 594,
+      "extensions": ["json", "png", "webp"],
       "subdirectories": ["animations", "characters", "monsters"]
     },
     "tilesets": { "fileCount": 7, "extensions": ["md", "png", "webp"], "subdirectories": [] },
@@ -3322,8 +3322,11 @@
     "sprites/characters/town-npcs/19.png",
     "sprites/characters/town-npcs/20.png",
     "sprites/monsters/iwate-izumiko.png",
+    "sprites/monsters/iwate-izumiko.webp",
     "sprites/monsters/iwate-kagurabi.png",
+    "sprites/monsters/iwate-kagurabi.webp",
     "sprites/monsters/iwate-kodamaru.png",
+    "sprites/monsters/iwate-kodamaru.webp",
     "tilesets/PROVENANCE.md",
     "tilesets/aomori-orchard-ground.webp",
     "tilesets/aomori-orchard-tree-variants.webp",

@@ -21,23 +21,19 @@ export async function loadHeroDetail(base: string): Promise<void> {
       image.src = `${base}/${path}`;
     });
   try {
-    const [walk, battle, ...styles] = await Promise.all([
+    const optional = (path: string) => load(path).catch(() => undefined);
+    const styles = [1, 2, 3];
+    const [walk, battle, walks, battles, defaultStyle] = await Promise.all([
       load(WALK),
       load(BATTLE),
-      ...[1, 2, 3].map((style) =>
-        load(WALK.replace('-hd.png', `-style-${style}.png`)).catch(() => undefined),
-      ),
+      Promise.all(styles.map((style) => optional(WALK.replace('-hd.png', `-style-${style}.png`)))),
+      Promise.all(styles.map((style) => optional(WALK.replace('walk-hd.png', `battle-style-${style}.png`)))),
+      optional('assets/sprites/characters/protagonist-battle-style-0.png'),
     ]);
-    battleStyles = await Promise.all(
-      [1, 2, 3].map((style) =>
-        load(WALK.replace('walk-hd.png', `battle-style-${style}.png`)).catch(() => undefined),
-      ),
-    );
-    defaultBattleStyle = await load('assets/sprites/characters/protagonist-battle-style-0.png').catch(
-      () => undefined,
-    );
     sources = [walk, battle];
-    walkStyles = styles;
+    walkStyles = walks;
+    battleStyles = battles;
+    defaultBattleStyle = defaultStyle;
   } catch {
     // Keep the existing renderer available if a deployment is missing either image.
   }

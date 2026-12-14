@@ -236,7 +236,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   preload(): void {
-    preloadMonsterImages(this, this.opts.enemyId);
+    preloadMonsterImages(this, this.opts.enemyId, this.opts.party);
     opening.preloadOpeningGuest(this, this.opts);
   }
 
@@ -418,7 +418,13 @@ export class BattleScene extends Phaser.Scene {
     const ap = this.gs.player.appearance;
     const eq = this.gs.player.equipment;
     const hk = heroKey(ap, eq, true) + '.rear';
-    addSheet(this.textures, hk, heroDetailSheet(heroLook(ap, eq), 'rear'), HERO_DETAIL_W, HERO_DETAIL_H);
+    addSheet(
+      this.textures,
+      hk,
+      () => heroDetailSheet(heroLook(ap, eq), 'rear'),
+      HERO_DETAIL_W,
+      HERO_DETAIL_H,
+    );
     this.heroSprite = createHeroBattleSprite(this, this.layout.hero.x, this.layout.hero.y, hk)
       .setOrigin(0.5, 1)
       .setScale(this.layout.hero.scale / HERO_DETAIL)
@@ -448,7 +454,7 @@ export class BattleScene extends Phaser.Scene {
 
   private addShadow(sp: Sprite, y: number, w: number): void {
     const key = `bt.shadow.${w}`;
-    addImage(this.textures, key, shadowArt(w));
+    addImage(this.textures, key, () => shadowArt(w));
     this.shadows.set(sp, this.add.image(sp.x, y, key).setScale(S).setAlpha(0.3).setDepth(5));
   }
 

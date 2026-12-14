@@ -3,7 +3,7 @@ import type { AomoriStoryField } from './aomoriChapter';
 import { t } from '../../ui/i18n';
 import type Phaser from 'phaser';
 import type { ContentIndex } from '../../core/content/loader';
-import { preloadMonsterVisual } from '../battle/preloadMonsterImages';
+import { preloadMonsterPortrait } from '../battle/preloadMonsterImages';
 import { storyCompanionId } from '../../core/progression/storyCompanion';
 import { aomoriKagurabiPhase, setAomoriKagurabiPhase } from '../../core/progression/aomoriKagurabi';
 import {
@@ -92,6 +92,6 @@ export function preloadAomoriRescueVisuals(
   map: string,
 ): void {
   if (!map.startsWith('aomori-')) return;
-  for (const id of [KAGURABI_ID, KODAMARU_ID, IZUMIKO_ID, SANNAI_RESCUE_ENEMY, TSUGARU_RESCUE_ENEMY])
-    preloadMonsterVisual(scene, content, id);
+  // 同じマップ内で同行・救出・仲間選択へ進めるので、3人の静止画を共用する。
+  for (const id of [KAGURABI_ID, KODAMARU_ID, IZUMIKO_ID]) preloadMonsterPortrait(scene, content, id);
 }

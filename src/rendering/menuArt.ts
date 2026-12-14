@@ -2,7 +2,7 @@ import type { ContentIndex } from '../core/content/loader';
 import type { Monster } from '../core/content/schemas';
 import { designedMonsterArt } from './monsters';
 import { MONSTER_SIZE, monsterArt } from './battle/pixelArt';
-import { existingAssetUrl } from './assetCatalog';
+import { monsterPortraitUrl } from './assetCatalog';
 
 const monsterUrls = new Map<string, string>();
 const midBossIdsByAreas = new WeakMap<ContentIndex['areas'], Set<string>>();
@@ -28,7 +28,7 @@ export function monsterDisplaySize(def: Monster, content: Pick<ContentIndex, 'ar
 
 /** メニューで共有するモンスター画像。Boot と Overworld のどちらから呼んでも同じキャッシュを使う。 */
 export function monsterMenuArtUrl(def: Monster): string {
-  const asset = existingAssetUrl(`sprites/monsters/${def.id}.png`);
+  const asset = monsterPortraitUrl(def.id);
   if (asset) return asset;
   const hit = monsterUrls.get(def.id);
   if (hit) return hit;

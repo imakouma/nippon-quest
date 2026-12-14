@@ -89,6 +89,35 @@ test('field terrain and billboards stay projected across camera movement', async
   expect(before.meshes[0]?.faces).toBeGreaterThan(0);
   expect(before.meshes[0]!.minX).toBeLessThan(-before.camera.width / 2);
   expect(before.meshes[0]!.maxX).toBeGreaterThan(before.camera.width / 2);
+  const quietFrames = await page.evaluate(async () => {
+    const game = (window as unknown as { __nq: Phaser.Game }).__nq;
+    const scene = game.scene.getScene('Overworld');
+    const mesh = scene.children.list.find((child) => child.type === 'Mesh') as unknown as {
+      preUpdate(time: number, delta: number): void;
+    };
+    const camera = scene.cameras.main;
+    const project = mesh.preUpdate;
+    let calls = 0;
+    mesh.preUpdate = function (time, delta) {
+      calls++;
+      project.call(this, time, delta);
+    };
+    let quiet = 0;
+    let previous = '';
+    try {
+      for (let i = 0; i < 12; i++) {
+        await new Promise<void>((resolve) => game.events.once('postrender', () => resolve()));
+        const view = [camera.scrollX, camera.scrollY, camera.width, camera.height, camera.zoom].join(',');
+        if (view === previous && calls === 0) quiet++;
+        calls = 0;
+        previous = view;
+      }
+    } finally {
+      mesh.preUpdate = project;
+    }
+    return quiet;
+  });
+  expect(quietFrames).toBeGreaterThan(0);
   const pixel = await rightCenterPixel();
   expect(pixel.red + pixel.green + pixel.blue).toBeGreaterThan(40);
   expect(await projectedTownMarker()).toEqual({ moved: true, scaled: true });
