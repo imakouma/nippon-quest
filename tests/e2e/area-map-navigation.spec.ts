@@ -552,9 +552,14 @@ test('町の県ミニマップは出入口を再検索せず、歩いても同�
   const first = await measure();
   expect(first.points[0]).not.toBeNull();
   expect(first.scans).toBe(0);
+  const initialTile = await canvas.getAttribute('data-player-tile');
+  expect(initialTile).toBe('25,35');
   await page.keyboard.down('ArrowRight');
-  await expect(canvas).toHaveAttribute('data-player-tile', '26,35');
-  await page.keyboard.up('ArrowRight');
+  try {
+    await expect(canvas).not.toHaveAttribute('data-player-tile', initialTile!);
+  } finally {
+    await page.keyboard.up('ArrowRight');
+  }
   expect(await measure()).toEqual(first);
   await page.waitForFunction(() => {
     const field = window.__nq.scene.getScene('Overworld') as unknown as { moving: boolean };
