@@ -986,6 +986,13 @@ test('スマホのフィールドでメニューをタップして開ける', as
   await swipe(1);
   await expect(dialog.getByRole('heading', { name: /青森/ })).toBeVisible();
   await dialog.getByRole('button', { name: /もどる/ }).tap();
+});
+
+test('スマホの横画面で保護者画面を閉じると設定に戻る', async ({ page }) => {
+  test.setTimeout(120_000);
+  const menu = await openLandscapeFieldWithNebutan(page);
+  await menu.tap();
+  const dialog = page.getByRole('dialog', { name: 'メニュー' });
   await dialog.getByRole('button', { name: 'せってい', exact: true }).tap();
   const settings = page.getByRole('dialog', { name: 'せってい' });
   await settings.getByRole('button', { name: /ほごしゃ/ }).tap();

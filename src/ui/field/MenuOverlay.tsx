@@ -446,11 +446,11 @@ export function MenuOverlay({
               <DexToolbar groups={groups} activeGroup={activeGroup} onSelectArea={selectDexGroup} />
             )}
             {home ? (
-              <button type="button" class="nq-back nq-menu-close" onClick={onClose}>
+              <button key="close" type="button" class="nq-back nq-menu-close" onClick={onClose}>
                 × {t('ui.close')}
               </button>
             ) : (
-              <button type="button" class="nq-back nq-menu-back" onClick={backToHome}>
+              <button key="back" type="button" class="nq-back nq-menu-back" onClick={backToHome}>
                 ← {t('ui.back')}
               </button>
             )}
