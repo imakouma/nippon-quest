@@ -10,8 +10,8 @@ export function QuestionReviewFrame({ host, title }: { host: HTMLElement; title:
       const { clientWidth, clientHeight } = stage;
       const portrait = clientHeight > clientWidth;
       const width = portrait ? 400 : 960;
-      // Taller illustrated questions need room below the shared header.
-      const height = portrait ? 800 : 540;
+      // Allow the shared header and tall diagram prompts to fit at the same scale.
+      const height = portrait ? 840 : 540;
       const scale = Math.min(clientWidth / width, clientHeight / height);
       element.style.width = `${width}px`;
       element.style.height = `${height}px`;

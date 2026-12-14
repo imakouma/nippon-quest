@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type Phaser from 'phaser';
 import { completeNewGameSetup } from './newGame';
+import { walkOneTile } from './fieldMovement';
 
 test('field terrain and billboards stay projected across camera movement', async ({ page }) => {
   test.setTimeout(60_000);
@@ -26,7 +27,10 @@ test('field terrain and billboards stay projected across camera movement', async
         },
         orchardProps: scene.children.list.filter(
           (child) =>
-            'texture' in child && (child as Phaser.GameObjects.Image).texture?.key === 'aomori-orchard-tree',
+            'texture' in child &&
+            ['overworld-3d-orchard-props', 'aomori-orchard-tree'].includes(
+              (child as Phaser.GameObjects.Image).texture?.key,
+            ),
         ).length,
         meshes: scene.children.list
           .filter((child): child is Phaser.GameObjects.Mesh => child.type === 'Mesh')
@@ -115,15 +119,16 @@ test('field terrain and billboards stay projected across camera movement', async
       });
     };
     game.events.on('postrender', sample);
-    (
-      window as unknown as {
-        __stopFieldLuminanceSampling: () => {
-          frames: number;
-          maxDarkFraction: number;
-          maxRelativeDrop: number;
-        };
-      }
-    ).__stopFieldLuminanceSampling = () => {
+    const sampling = window as unknown as {
+      __fieldLuminanceFrameCount: () => number;
+      __stopFieldLuminanceSampling: () => {
+        frames: number;
+        maxDarkFraction: number;
+        maxRelativeDrop: number;
+      };
+    };
+    sampling.__fieldLuminanceFrameCount = () => frames.length;
+    sampling.__stopFieldLuminanceSampling = () => {
       game.events.off('postrender', sample);
       let maxRelativeDrop = 0;
       for (let index = 1; index < frames.length; index += 1) {
@@ -173,9 +178,7 @@ test('field terrain and billboards stay projected across camera movement', async
       return { maxShift: Math.max(0, ...samples), offscreenFrames, samples: samples.length };
     };
   });
-  await page.keyboard.down('ArrowDown');
-  await page.waitForTimeout(250);
-  await page.keyboard.up('ArrowDown');
+  await walkOneTile(page, 'ArrowDown');
   const renderSync = await page.evaluate(() =>
     (
       window as unknown as {
@@ -190,7 +193,13 @@ test('field terrain and billboards stay projected across camera movement', async
   expect(renderSync.samples).toBeGreaterThan(0);
   expect(renderSync.maxShift).toBeLessThanOrEqual(0.01);
   expect(renderSync.offscreenFrames).toBe(0);
-  await page.waitForTimeout(500);
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        (window as unknown as { __fieldLuminanceFrameCount: () => number }).__fieldLuminanceFrameCount(),
+      ),
+    )
+    .toBeGreaterThan(10);
   const luminance = await page.evaluate(() =>
     (
       window as unknown as {
@@ -275,10 +284,22 @@ test('field terrain and billboards stay projected across camera movement', async
       };
     };
   });
-  for (const key of ['ArrowUp', 'ArrowDown', 'ArrowUp', 'ArrowDown']) {
-    await page.keyboard.down(key);
-    await page.waitForTimeout(360);
-    await page.keyboard.up(key);
+  for (const key of ['ArrowUp', 'ArrowDown', 'ArrowUp', 'ArrowDown'] as const) {
+    await walkOneTile(page, key);
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          const events = window.__nq.events;
+          let remaining = 11;
+          const onFrame = () => {
+            remaining -= 1;
+            if (remaining > 0) return;
+            events.off('postrender', onFrame);
+            resolve();
+          };
+          events.on('postrender', onFrame);
+        }),
+    );
   }
   const frameTiming = await page.evaluate(() =>
     (

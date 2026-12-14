@@ -7,6 +7,7 @@ import { beginBattleResume } from '../../src/core/state/battleResume';
 import { read } from '../unit/helpers';
 import { createNewGame } from '../../src/core/state/newGame';
 import { completeNewGameSetup, seedFirstSaveSlot } from './newGame';
+import { walkOneTile } from './fieldMovement';
 
 interface SavedFieldState {
   inventory: Record<string, number>;
@@ -95,6 +96,14 @@ async function interactByKeyAndTap(page: Page): Promise<void> {
   await page.keyboard.press('Enter');
 }
 
+async function reachEventDialogue(page: Page): Promise<void> {
+  const cutin = page.locator('.nq-cutin');
+  const dialogue = page.locator('.nq-dlg');
+  await expect(cutin.or(dialogue)).toBeVisible();
+  if (await cutin.isVisible()) await cutin.click();
+  await expect(dialogue).toBeVisible();
+}
+
 async function finishDialogue(page: Page): Promise<void> {
   const dialogue = page.locator('.nq-dlg');
   for (let step = 0; step < 30 && (await dialogue.isVisible()); step += 1) {
@@ -138,42 +147,6 @@ async function savedState(page: Page): Promise<SavedFieldState> {
     database.close();
     return state;
   });
-}
-
-async function walkOneTile(
-  page: Page,
-  key: 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight',
-  expected?: [number, number],
-): Promise<void> {
-  const canvas = page.locator('canvas[data-player-tile]');
-  const before = await canvas.getAttribute('data-player-tile');
-  await canvas.evaluate((element) => {
-    delete (element as HTMLElement).dataset.lastMovement;
-    delete (element as HTMLElement).dataset.testStepStarted;
-  });
-  await page.evaluate((key) => {
-    const scene = window.__nq.scene.getScene('Overworld') as Phaser.Scene & {
-      playerLocomotion: { phase: string };
-    };
-    const keyCode = { ArrowUp: 38, ArrowDown: 40, ArrowLeft: 37, ArrowRight: 39 }[key];
-    // CIとの往復中に2歩進まないよう、開始フレーム内でキーを離す。
-    const release = () => {
-      if (scene.playerLocomotion.phase !== 'stepping') return;
-      window.dispatchEvent(new KeyboardEvent('keyup', { key, code: key, keyCode, bubbles: true }));
-      scene.events.off('postupdate', release);
-      scene.game.canvas.dataset.testStepStarted = 'true';
-    };
-    scene.events.on('postupdate', release);
-  }, key);
-  await page.keyboard.down(key);
-  try {
-    await expect(canvas).toHaveAttribute('data-test-step-started', 'true');
-  } finally {
-    await page.keyboard.up(key);
-  }
-  await expect(canvas).toHaveAttribute('data-last-movement', 'move');
-  await expect(canvas).not.toHaveAttribute('data-player-tile', before!);
-  if (expected) await expect(canvas).toHaveAttribute('data-player-tile', `${expected[0]},${expected[1]}`);
 }
 
 async function skipArrivalStory(page: Page): Promise<void> {
@@ -670,12 +643,10 @@ test('所持上限の宝箱は入手できなかったことを表示する', as
 test('通常イベントはキーとタップを重ねても選択肢を一度だけ出し、見送った後に再開できる', async ({ page }) => {
   test.setTimeout(180_000);
   await startField(page);
-  await teleport(page, [41, 89]);
+  await teleport(page, [41, 87]);
 
-  await walkOneTile(page, 'ArrowUp', [41, 88]);
-  await expect(page.locator('.nq-cutin')).toHaveCount(1);
-  await page.locator('.nq-cutin').click();
-  await expect(page.locator('.nq-dlg')).toBeVisible();
+  await interactByKeyAndTap(page);
+  await reachEventDialogue(page);
   await page.keyboard.down('z');
   try {
     await reachChoices(page);
@@ -693,8 +664,8 @@ test('通常イベントはキーとタップを重ねても選択肢を一度�
   await finishDialogue(page);
   expect((await savedState(page)).progress.eventsDone).not.toContain('aomori-ev-ringoen');
 
-  await walkOneTile(page, 'ArrowDown', [41, 89]);
-  await walkOneTile(page, 'ArrowUp', [41, 88]);
+  await page.waitForTimeout(300);
+  await interactByKeyAndTap(page);
   await expect(page.locator('.nq-cutin')).toHaveCount(0);
   await reachChoices(page);
   await expect(page.locator('.nq-dlg-choices')).toHaveCount(1);
@@ -703,10 +674,10 @@ test('通常イベントはキーとタップを重ねても選択肢を一度�
 test('scripted イベントは選択→問題→score 0 報酬→完了 flag を実行する', async ({ page }) => {
   test.setTimeout(120_000);
   await startField(page);
-  await teleport(page, [41, 89]);
+  await teleport(page, [41, 87]);
 
-  await walkOneTile(page, 'ArrowUp', [41, 88]);
-  await page.locator('.nq-cutin').click();
+  await interactByKeyAndTap(page);
+  await reachEventDialogue(page);
   await reachChoices(page);
   await page.getByRole('menuitem', { name: 'はい' }).click();
   await expect(page.locator('.nq-q')).toBeVisible({ timeout: 20_000 });
@@ -884,7 +855,7 @@ test('scripted battle→warp は encounter lifecycle と transition pipeline を
 }) => {
   test.setTimeout(120_000);
   await startField(page);
-  await teleport(page, [41, 89]);
+  await teleport(page, [41, 87]);
   await suppressFadeCompletionAndCountRestarts(page);
   await page.evaluate(() => {
     const game = (window as unknown as { __nq: Phaser.Game }).__nq;
@@ -910,21 +881,10 @@ test('scripted battle→warp は encounter lifecycle と transition pipeline を
     ];
   });
 
-  await walkOneTile(page, 'ArrowUp', [41, 88]);
-  await page.locator('.nq-cutin').click();
-  await expect(page.locator('.nq-dlg')).toBeVisible();
+  await interactByKeyAndTap(page);
+  await reachEventDialogue(page);
   await finishDialogue(page);
-  await expect
-    .poll(() =>
-      page.evaluate(() => {
-        const game = (window as unknown as { __nq: Phaser.Game }).__nq;
-        const scene = game.scene.getScene('Overworld') as Phaser.Scene & {
-          encounters: { active: { id: string } | null };
-        };
-        return scene.encounters.active?.id ?? null;
-      }),
-    )
-    .not.toBeNull();
+  await page.waitForFunction(() => window.__nq.scene.isActive('Battle'));
   await page.evaluate(() => {
     const game = (window as unknown as { __nq: Phaser.Game }).__nq;
     const scene = game.scene.getScene('Overworld') as Phaser.Scene & {

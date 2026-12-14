@@ -121,19 +121,18 @@ async function walkOneTile(
 test('実ゲームの海面が動き続ける', async ({ page }) => {
   test.setTimeout(120_000);
   await startField(page);
-  // 大間埼灯台の当たり判定を避け、同じ海岸の南側から始める。
   await teleport(page, [69, 14], { area: 'aomori', map: 'aomori-field', devAll: true });
   const getFrame = () =>
     page.evaluate(() => {
       const scene = window.__nq.scene.getScene('Overworld');
       // The terrain mesh animates its own atlas, while the tilemap fallback uses the base atlas.
-      const terrain = scene.children.list.find(
+      const ground = scene.children.list.find(
         (child): child is Phaser.GameObjects.Mesh =>
           child.type === 'Mesh' &&
           (child as Phaser.GameObjects.Mesh).texture.key.startsWith('overworld-3d-ground'),
       );
-      const texture = terrain?.texture.key ?? 'overworld-view';
-      const canvas = scene.textures.get(texture).getSourceImage() as HTMLCanvasElement;
+      const texture = ground?.texture ?? scene.textures.get('overworld-view');
+      const canvas = texture.getSourceImage() as HTMLCanvasElement;
       return Array.from(canvas.getContext('2d')!.getImageData(0, 0, 16 * 8, 16).data);
     });
   const first = await getFrame();
