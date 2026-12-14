@@ -130,7 +130,7 @@ export function MenuOverlay({
   const listRef = useRef<HTMLUListElement>(null);
   const homeButtonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
-  useModalFocus(dialogRef, '.nq-menu-card');
+  useModalFocus(dialogRef, '.nq-menu-card', true, { preserveFocusedChild: true });
 
   useLayoutEffect(() => {
     if (home) homeButtonRef.current?.focus();
