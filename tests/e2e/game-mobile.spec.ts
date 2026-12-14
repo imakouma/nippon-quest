@@ -870,8 +870,7 @@ test('フィールドのHP欄は控えを含めず上下キーでスクロール
   await expect(cards.nth(1)).toBeFocused();
 });
 
-test('スマホのフィールドでメニューをタップして開ける', async ({ page, browserName }, testInfo) => {
-  test.setTimeout(120_000);
+async function openLandscapeFieldWithNebutan(page: Page) {
   const size = page.viewportSize()!;
   await page.setViewportSize({ width: size.height, height: size.width });
   await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
@@ -892,6 +891,12 @@ test('スマホのフィールドでメニューをタップして開ける', as
   await page.getByRole('button', { name: /スロット 1/ }).tap();
   const menu = page.getByRole('button', { name: 'メニュー', exact: true });
   await expect(menu).toBeVisible({ timeout: 30_000 });
+  return menu;
+}
+
+test('スマホのフィールドでメニューをタップして開ける', async ({ page, browserName }, testInfo) => {
+  test.setTimeout(120_000);
+  const menu = await openLandscapeFieldWithNebutan(page);
   await page.screenshot({ path: testInfo.outputPath('field-landscape.png') });
   await menu.focus();
   await menu.tap();
@@ -981,18 +986,31 @@ test('スマホのフィールドでメニューをタップして開ける', as
   await swipe(1);
   await expect(dialog.getByRole('heading', { name: /青森/ })).toBeVisible();
   await dialog.getByRole('button', { name: /もどる/ }).tap();
+  await dialog.getByRole('button', { name: 'せってい', exact: true }).tap();
+  const settings = page.getByRole('dialog', { name: 'せってい' });
+  await settings.getByRole('button', { name: /ほごしゃ/ }).tap();
+  const parent = page.getByRole('dialog', { name: /ほごしゃ/ });
+  await expect(parent).toBeVisible();
+  await parent.press('Escape');
+  await expect(settings).toBeVisible();
+});
+
+test('スマホの横画面で図鑑の詳細をタップで閉じ、地方を切り替えられる', async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
+  const menu = await openLandscapeFieldWithNebutan(page);
+  await menu.tap();
+  const dialog = page.getByRole('dialog', { name: 'メニュー' });
   await dialog.getByRole('button', { name: 'ずかん', exact: true }).tap();
-  await expect(partyHp).toHaveCount(0);
+  await expect(dialog.getByRole('list', { name: 'てもちの HP' })).toHaveCount(0);
   await dialog.getByRole('button', { name: /ネブタン/ }).tap();
   const footprint = dialog.locator('.nq-dex-travel-size');
   await expect(footprint.locator('dd')).toHaveText('');
   await expect(footprint.getByLabel('1マス つかう')).toBeVisible();
   await expect(footprint.locator('.nq-dex-bag-cells i')).toHaveCount(1);
   await page.screenshot({ path: testInfo.outputPath('dex-party-size-landscape.png') });
-  await dialog
-    .locator('.nq-dex-record-head')
-    .getByRole('button', { name: /とじる/ })
-    .tap();
+  const record = dialog.locator('.nq-dex-travel-record');
+  await record.getByRole('button', { name: /とじる/ }).tap({ timeout: 5_000 });
+  await expect(record).toBeHidden();
   const regions = dialog.locator('.nq-dex-region summary');
   const options = dialog.locator('.nq-dex-region-options');
   const allRegions = /全地方|ぜんちほう/;
@@ -1028,13 +1046,6 @@ test('スマホのフィールドでメニューをタップして開ける', as
   await options.getByRole('button', { name: allRegions }).tap();
   await expect(cards).toHaveCount(allCount);
   await dialog.getByRole('button', { name: /もどる/ }).tap();
-  await dialog.getByRole('button', { name: 'せってい', exact: true }).tap();
-  const settings = page.getByRole('dialog', { name: 'せってい' });
-  await settings.getByRole('button', { name: /ほごしゃ/ }).tap();
-  const parent = page.getByRole('dialog', { name: /ほごしゃ/ });
-  await expect(parent).toBeVisible();
-  await parent.press('Escape');
-  await expect(settings).toBeVisible();
 });
 
 test('新規青森の紙芝居をタップで送り、リンゴロン戦で技を選べる', async ({ page }, info) => {
