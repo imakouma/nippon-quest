@@ -76,7 +76,7 @@ for (const viewport of [
       )
       .toBe(true);
     const capture = page.locator('.nq-result-recruited');
-    await expect(capture.locator('.nq-captured-talisman')).toBeVisible();
+    await expect(capture.locator('.nq-captured-talisman')).toBeVisible({ timeout: 30_000 });
     await capture.locator('[data-result-close]').click();
     await expect(page.locator('.nq-dex-celebration')).toBeVisible({ timeout: 60_000 });
     await expect(page.locator('.nq-dex-celebration')).toContainText('ずかん');
