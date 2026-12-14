@@ -26,8 +26,7 @@ test('field terrain and billboards stay projected across camera movement', async
         },
         orchardProps: scene.children.list.filter(
           (child) =>
-            'texture' in child &&
-            (child as Phaser.GameObjects.Image).texture?.key === 'aomori-orchard-tree',
+            'texture' in child && (child as Phaser.GameObjects.Image).texture?.key === 'aomori-orchard-tree',
         ).length,
         meshes: scene.children.list
           .filter((child): child is Phaser.GameObjects.Mesh => child.type === 'Mesh')
