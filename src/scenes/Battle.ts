@@ -83,15 +83,10 @@ import { BattleHudFlow } from './battle/hudFlow';
 import { hasStoryCompanion } from '../core/progression/storyCompanion';
 import { resolveCharacterBodySize } from '../core/content/characterBodySizes';
 import { monsterMenuArtUrl } from '../rendering/menuArt';
-import { monsterBodyImageScale, monsterBodyOrigin, monsterImageScale } from '../rendering/monsterImageScale';
+import { monsterBodyImageScale, monsterBodyOrigin } from '../rendering/monsterImageScale';
 import { preloadMonsterImages } from './battle/preloadMonsterImages';
 import * as opening from './battle/aomoriOpeningEncounter';
-import {
-  createRearMonsterSprite,
-  playMonsterAttack,
-  startMonsterIdle,
-  stopMonsterAnimation,
-} from './battle/monsterAnimation';
+import { playMonsterAttack, startMonsterIdle, stopMonsterAnimation } from './battle/monsterAnimation';
 import { BattleIdleMotion } from './battle/idleMotion';
 import { createHeroBattleSprite, playHeroBattleAnimation } from './battle/heroAnimation';
 import { BATTLE_SCALE as S, battleLayout, type BattleLayout, OFF_RIGHT, READY_STEP } from './battle/layout';
@@ -114,6 +109,7 @@ import {
   ensureMonsterTexture,
   monsterBodyGroundY,
   monsterBodyTargetHeight,
+  createStageCompanion,
   monsterFrameVisibleBounds,
   monsterStageSize,
   monsterMotifFx,
@@ -433,18 +429,15 @@ export class BattleScene extends Phaser.Scene {
       enteringId === undefined ? monsters[activeMonsterIndex] : monsters.find((m) => m.id === enteringId);
     const def = m && this.content.monsters.get(m.refId);
     if (!m || !def) return null;
-    const sp = createRearMonsterSprite(
+    const { sprite, bodyWidth } = createStageCompanion(
       this,
+      def,
+      this.layout,
       x,
-      this.layout.partner.y,
-      ensureMonsterTexture(this.textures, def, def.element, MONSTER_SIZE.normal, false),
       enteringId === undefined ? m.hp : undefined,
-    )
-      .setOrigin(0.5, 1)
-      .setDepth(11);
-    sp.setScale(monsterImageScale(sp.width, sp.height, MONSTER_SIZE.normal, this.layout.partner.scale));
-    this.addShadow(sp, this.layout.partner.y, 22);
-    return sp;
+    );
+    this.addShadow(sprite, this.layout.partner.y, Math.max(4, Math.round((bodyWidth * 0.7) / S)));
+    return sprite;
   }
 
   private addShadow(sp: Sprite, y: number, w: number): void {

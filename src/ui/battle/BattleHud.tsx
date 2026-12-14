@@ -380,12 +380,9 @@ export function BattleHud({ store }: { store: HudStore }) {
 
   return (
     <div ref={battleRef} class="nq-battle" onClick={onStageClick}>
-      {s.message && s.menu !== 'commands' && (
-        <div class={`nq-win nq-box ${bossBattle ? 'nq-box-boss' : ''}`} onClick={() => !bigMenu && advance()}>
+      {s.message && s.menu !== 'commands' && s.menu !== 'skills' && (
+        <div class={`nq-win nq-box ${s.intro ? 'nq-box-intro' : ''}`} onClick={() => !bigMenu && advance()}>
           <p class="nq-box-text">
-            <span class="nq-box-star" aria-hidden="true">
-              ＊
-            </span>
             <TypedText segments={tw.segments} n={tw.n} />
           </p>
           {tw.done && waits(s.message) && (
