@@ -4,27 +4,13 @@ import type { RoadmapNode } from '../../shared/menuModel';
 import { RubyLabel } from '../RubyLabel';
 import { t } from '../i18n';
 import { displayText, stripRuby } from '../ruby';
-import eigoCover from './roadmap-eigo-cover.webp';
-import kokugoGradeOneCover from './roadmap-kokugo-grade-one.webp';
-import rikaCover from './roadmap-rika-cover.webp';
-import sansuCover from './roadmap-sansu-cover.webp';
-import seikatsuCover from './roadmap-seikatsu-cover.webp';
-import shakaiCover from './roadmap-shakai-cover.webp';
+import { ROADMAP_SUBJECTS } from './roadmapCoverArt';
 
 const gradeCovers = import.meta.glob<string>('./roadmap-covers/*.webp', {
   eager: true,
   import: 'default',
   query: '?url',
 });
-
-const SUBJECTS = [
-  ['kokugo', '#e76b64', 1, 6, kokugoGradeOneCover],
-  ['sansu', '#72ace7', 1, 6, sansuCover],
-  ['seikatsu', '#417d5a', 1, 2, seikatsuCover],
-  ['rika', '#8acb72', 3, 6, rikaCover],
-  ['shakai', '#f3d365', 3, 6, shakaiCover],
-  ['eigo', '#ec97b6', 3, 6, eigoCover],
-] as const;
 
 type Props = {
   nodes: RoadmapNode[];
@@ -66,7 +52,7 @@ export function RoadmapEntry({ nodes, available, onOpen }: Props) {
   return (
     <section class="nq-learning-entry" aria-label={displayText(t('field.learningEntryTitle'))}>
       <div class="nq-learning-books">
-        {SUBJECTS.map(([subject, color, firstGrade, lastGrade, firstCover]) => {
+        {ROADMAP_SUBJECTS.map(([subject, color, firstGrade, lastGrade, firstCover]) => {
           const progress = progressBySubject.get(subject);
           const grades = Array.from({ length: lastGrade - firstGrade + 1 }, (_, index) => firstGrade + index);
           const open = available.has(subject);
