@@ -19,9 +19,14 @@ test('商人の会話から売買を選び直す', async ({ page }) => {
       party: { ...state.party, bagItems: ['aomori-ringo', 'common-musubi-dama'] },
     });
     const field = game.scene.getScene('Overworld') as Phaser.Scene & {
+      busy: boolean;
       openShop(speaker: string): Promise<void>;
     };
-    void field.openShop('おみせ');
+    // NPCとの会話を通さず店を開く場合も、会話中と同じようにフィールド操作を止める。
+    field.busy = true;
+    void field.openShop('おみせ').finally(() => {
+      field.busy = false;
+    });
   });
   await expect(page.getByRole('menuitem', { name: /かう/ })).toBeVisible();
   await page.getByRole('menuitem', { name: /かう/ }).click();
