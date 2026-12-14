@@ -9,6 +9,7 @@ import { ENEMY_BILLBOARD_DATA_KEY } from '../../rendering/overworld/terrainMeshG
 import { monsterBodyOrigin, monsterImageScale } from '../../rendering/monsterImageScale';
 import { createMonsterSprite } from '../battle/monsterAnimation';
 import { ensureMonsterTexture, monsterFrameVisibleBounds } from '../battle/monsterStage';
+import { aomoriRescueAt } from './aomoriRescueRoute';
 import { preloadMonsterVisual } from '../battle/preloadMonsterImages';
 
 export function preloadRegionBossVisuals(
@@ -20,7 +21,11 @@ export function preloadRegionBossVisuals(
 ): void {
   for (const region of content?.areas.get(areaId)?.regions ?? []) {
     if (region.boss && (revealAll || !regionBossDefeated(game?.progress, areaId, region.id)))
-      preloadMonsterVisual(scene, content, region.boss.monsterId);
+      preloadMonsterVisual(
+        scene,
+        content,
+        aomoriRescueAt(game, areaId, region.id)?.enemy ?? region.boss.monsterId,
+      );
   }
 }
 
