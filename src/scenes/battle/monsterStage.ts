@@ -41,7 +41,7 @@ export function companionBodyTargetHeight(
 ): number {
   const { scale } = layout.partner;
   const height = 18 * scale * (heightCm / 100) ** BODY_HEIGHT_COMPRESSION_EXPONENT;
-  return Math.min(Math.max(6 * scale, height), 28 * scale, (28 * scale * bounds.height) / bounds.width);
+  return Math.min(Math.max(14 * scale, height), 28 * scale, (28 * scale * bounds.height) / bounds.width);
 }
 
 /** 大型の敵だけ足元を下げ、身体上端がHUDの安全ラインを越えないようにする。 */
