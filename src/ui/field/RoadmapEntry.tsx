@@ -22,7 +22,7 @@ export function RoadmapEntryTitle() {
   return (
     <h2 class="nq-learning-entry-title">
       <RubyLabel text={t('field.learningEntryTitle')} />
-      <img src={import.meta.env.BASE_URL + 'assets/sprites/monsters/iwate-kodamaru.png'} alt="" />
+      <img src={import.meta.env.BASE_URL + 'assets/sprites/monsters/iwate-kodamaru.webp'} alt="" />
     </h2>
   );
 }

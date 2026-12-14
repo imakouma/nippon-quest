@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
+import { buildFieldTextures } from '../../src/rendering/overworld/fieldArt';
 import { addImage, addSheet } from '../../src/rendering/sheet';
 
 it('完成済みの Canvas を読み戻さず登録し、通常の追加イベントを送る', () => {
@@ -54,4 +55,17 @@ it('未登録の画像とシートだけを生成する', () => {
     ['new-image', canvas],
     ['new-sheet', canvas],
   ]);
+});
+
+it('共通のフィールド素材が揃っていれば再入場時の Canvas を生成しない', () => {
+  const createElement = vi.fn(() => {
+    throw new Error('unexpected canvas creation');
+  });
+  vi.stubGlobal('document', { createElement });
+  try {
+    buildFieldTextures({ textures: { exists: () => true } } as unknown as Phaser.Scene);
+    expect(createElement).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

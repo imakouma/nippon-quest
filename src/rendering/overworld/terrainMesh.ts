@@ -39,6 +39,7 @@ import {
   type TerrainFaceTriangle,
   type TerrainGeometry,
 } from './terrainMeshGeometry';
+import { terrainOcclusionGroups } from './terrainOcclusion';
 import { AOMORI_EXTRA_GRASS, VIEW } from './overworldView';
 import { isOceanTile, oceanTextureTile, startOceanMotion } from './oceanMotion';
 import { AOMORI_APPLE_TREE, AOMORI_SAKURA_TREE, AOMORI_WOODLAND } from './aomoriOrchardArt';
@@ -309,7 +310,11 @@ export function addTerrainMesh(
 
   let currentBounds = '';
   let terrainBounds: TerrainBounds | null = null;
-  let projectionSize = '';
+  let lastCenterX = NaN;
+  let lastCenterZ = NaN;
+  let projectedWidth = NaN;
+  let projectedHeight = NaN;
+  let occluders: ReturnType<typeof terrainOcclusionGroups<Phaser.Geom.Mesh.Face>> = [];
   let topPoints: Field3dPoint[] = [];
   let facePoints: Field3dPoint[] = [];
   let cliffFaces: TerrainFaceTriangle[] = [];
@@ -356,6 +361,13 @@ export function addTerrainMesh(
     addMeshVertices(faceMesh, facePoints, faceUv);
     // Phaser reorders its face list by depth after each projection.
     cliffMeshFaces = [...faceMesh.faces];
+    occluders = terrainOcclusionGroups(
+      [
+        { triangles: geometry.tops, faces: topMesh.faces },
+        { triangles: geometry.faces, faces: cliffMeshFaces },
+      ],
+      tileSize,
+    );
 
     for (const prop of props) {
       const entry = terrainMasks.get(prop.image);
@@ -421,6 +433,11 @@ export function addTerrainMesh(
     const height = camera.height / camera.zoom;
     const centerX = camera.scrollX + camera.width / 2;
     const centerZ = camera.scrollY + camera.height / 2;
+    const resized = width !== projectedWidth || height !== projectedHeight;
+    // Animated actors are still projected in prepareRender. Terrain geometry depends only on this view.
+    if (!resized && centerX === lastCenterX && centerZ === lastCenterZ) return;
+    lastCenterX = centerX;
+    lastCenterZ = centerZ;
     if (
       !terrainBounds ||
       !boundsCoverCamera(terrainBounds, camera, tileSize, elevation.width, elevation.height)
@@ -443,8 +460,7 @@ export function addTerrainMesh(
       [faceMesh, facePoints],
     ] as const) {
       mesh.setPosition(centerX, centerZ);
-      const size = `${width}:${height}`;
-      if (size !== projectionSize) {
+      if (resized) {
         mesh.setSize(width, height);
         mesh.setOrtho(width, height, -2000, 2000);
       }
@@ -464,7 +480,9 @@ export function addTerrainMesh(
         }
       ).preUpdate(scene.time.now, scene.game.loop.delta);
     }
-    projectionSize = `${width}:${height}`;
+    projectedWidth = width;
+    projectedHeight = height;
+    for (const group of occluders) group.project(fieldCamera);
     rimGraphics.clear().setPosition(centerX, centerZ);
     rimGraphics.lineStyle(0.65, rimColor, 0.8);
     for (const [start, end] of rims) {
@@ -525,15 +543,18 @@ export function addTerrainMesh(
       entry.graphics.fillTriangle(a.x, -a.y, b.x, -b.y, c.x, -c.y);
       hasOccluder = true;
     };
-    for (let index = 0; index < topPoints.length; index += 3) {
-      if (topPoints[index]!.height <= point.height) continue;
-      const vertices = topMesh.vertices;
-      addTriangle(vertices[index]!, vertices[index + 1]!, vertices[index + 2]!);
-    }
-    for (let index = 0; index < cliffFaces.length; index++) {
-      const face = cliffMeshFaces[index]!;
-      if (cliffFaces[index]!.vertices[0].height <= point.height || face.alpha === 0) continue;
-      addTriangle(face.vertex1, face.vertex2, face.vertex3);
+    for (const group of occluders) {
+      if (
+        group.maxHeight <= point.height ||
+        group.right < bounds.left - centerX ||
+        group.left > bounds.right - centerX ||
+        group.bottom < bounds.top - centerZ ||
+        group.top > bounds.bottom - centerZ
+      )
+        continue;
+      for (const { face, height } of group.triangles) {
+        if (height > point.height && face.alpha > 0) addTriangle(face.vertex1, face.vertex2, face.vertex3);
+      }
     }
     if (hasOccluder && entry) building.setMask(entry.mask);
     else if (entry && building.mask === entry.mask) building.clearMask();

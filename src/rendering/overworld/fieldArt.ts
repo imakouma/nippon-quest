@@ -1085,26 +1085,27 @@ function michiruFlightSheet(): HTMLCanvasElement {
 /** フィールドで使うテクスチャをまとめて用意する（何度呼んでもよい） */
 export function buildFieldTextures(scene: Phaser.Scene): void {
   const tx = scene.textures;
-  addImage(tx, 'overworld-tiles', overworldTilesetCanvas());
+  addImage(tx, 'overworld-tiles', overworldTilesetCanvas);
   for (const name of Object.keys(ICONS)) {
+    if (tx.exists(`ico.${name}`)) continue;
     const c = iconCanvas(name);
     if (c) addImage(tx, `ico.${name}`, c);
   }
-  addImage(tx, 'fld.sign', gridCanvas(SIGN, { B: NQ.brown, Y: NQ.silver, T: NQ.tan }));
-  addImage(tx, 'fld.sign.todo', gridCanvas(SIGN, { B: NQ.brown, Y: NQ.white, T: NQ.tan }));
-  addImage(tx, 'fld.sign.done', gridCanvas(SIGN, { B: NQ.brown, Y: NQ.gold, T: NQ.tan }));
-  addImage(tx, 'fld.sign.mark', gridCanvas(ALERT, { W: NQ.white, R: NQ.orange }));
-  addImage(tx, 'fld.chest', gridCanvas(CHEST, { A: NQ.amber, G: NQ.orange, Y: NQ.gold }));
-  addImage(tx, 'fld.chest.open', gridCanvas(CHEST_OPEN, { A: NQ.amber, G: NQ.orange, K: NQ.night }));
-  addImage(tx, 'fld.gate', gridCanvas(GATE, { V: NQ.violet, L: NQ.lavender, W: NQ.white }));
-  addSheet(tx, 'fld.warp', warpSheet(), WARP_SIZE, WARP_SIZE);
-  addImage(tx, 'fld.boss.aura', auraCanvas());
-  addImage(tx, 'fld.boss.halo', haloCanvas());
-  addImage(tx, 'fld.boss.glow', glowCanvas());
-  addImage(tx, 'fld.boss.spark', gridCanvas(SPARK, { W: NQ.white, L: NQ.lavender }));
-  addImage(tx, 'fld.alert', gridCanvas(ALERT, { W: NQ.white, R: NQ.red }));
-  addSheet(tx, 'fld.michiru', michiruFlightSheet(), MICHIRU_FRAME_SIZE, MICHIRU_FRAME_SIZE);
-  addImage(tx, 'fld.boss.q', gridCanvas(BOSS_Q, { V: NQ.violet, W: NQ.white }));
-  addImage(tx, 'fld.shadow', gridCanvas(SHADOW, {}));
-  addImage(tx, 'fld.plate', gridCanvas(PLATE, { B: NQ.sand }));
+  addImage(tx, 'fld.sign', () => gridCanvas(SIGN, { B: NQ.brown, Y: NQ.silver, T: NQ.tan }));
+  addImage(tx, 'fld.sign.todo', () => gridCanvas(SIGN, { B: NQ.brown, Y: NQ.white, T: NQ.tan }));
+  addImage(tx, 'fld.sign.done', () => gridCanvas(SIGN, { B: NQ.brown, Y: NQ.gold, T: NQ.tan }));
+  addImage(tx, 'fld.sign.mark', () => gridCanvas(ALERT, { W: NQ.white, R: NQ.orange }));
+  addImage(tx, 'fld.chest', () => gridCanvas(CHEST, { A: NQ.amber, G: NQ.orange, Y: NQ.gold }));
+  addImage(tx, 'fld.chest.open', () => gridCanvas(CHEST_OPEN, { A: NQ.amber, G: NQ.orange, K: NQ.night }));
+  addImage(tx, 'fld.gate', () => gridCanvas(GATE, { V: NQ.violet, L: NQ.lavender, W: NQ.white }));
+  addSheet(tx, 'fld.warp', warpSheet, WARP_SIZE, WARP_SIZE);
+  addImage(tx, 'fld.boss.aura', auraCanvas);
+  addImage(tx, 'fld.boss.halo', haloCanvas);
+  addImage(tx, 'fld.boss.glow', glowCanvas);
+  addImage(tx, 'fld.boss.spark', () => gridCanvas(SPARK, { W: NQ.white, L: NQ.lavender }));
+  addImage(tx, 'fld.alert', () => gridCanvas(ALERT, { W: NQ.white, R: NQ.red }));
+  addSheet(tx, 'fld.michiru', michiruFlightSheet, MICHIRU_FRAME_SIZE, MICHIRU_FRAME_SIZE);
+  addImage(tx, 'fld.boss.q', () => gridCanvas(BOSS_Q, { V: NQ.violet, W: NQ.white }));
+  addImage(tx, 'fld.shadow', () => gridCanvas(SHADOW, {}));
+  addImage(tx, 'fld.plate', () => gridCanvas(PLATE, { B: NQ.sand }));
 }

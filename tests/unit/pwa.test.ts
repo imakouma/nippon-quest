@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { runInNewContext } from 'node:vm';
+import { describe, expect, it, vi } from 'vitest';
 
 const root = new URL('../../', import.meta.url);
 const indexHtml = readFileSync(new URL('index.html', root), 'utf8');
@@ -38,8 +39,80 @@ describe('PWA package', () => {
     expect(serviceWorker).toContain('cache.addAll(APP_SHELL)');
     expect(serviceWorker).toContain("fetch(APP_ROOT, { cache: 'reload' })");
     expect(serviceWorker).toContain('extractShellUrls');
-    expect(serviceWorker).toContain('fetchAndCache(request)');
     expect(serviceWorker).toContain("request.mode === 'navigate'");
     expect(serviceWorker).toContain('caches.match(APP_ROOT)');
+  });
+});
+
+function workerFetch(fetch: typeof globalThis.fetch, caches: Pick<CacheStorage, 'open' | 'match'>) {
+  let onFetch!: (event: unknown) => void;
+  runInNewContext(serviceWorker, {
+    URL,
+    Response,
+    fetch,
+    caches,
+    self: {
+      location: { origin: 'https://game.example' },
+      registration: { scope: 'https://game.example/play/' },
+      addEventListener(name: string, handler: typeof onFetch) {
+        if (name === 'fetch') onFetch = handler;
+      },
+    },
+  });
+  return (request: { url: string; mode: string }) => {
+    const respondWith = vi.fn<(response: Promise<Response>) => void>();
+    const waitUntil = vi.fn<(task: Promise<void>) => void>();
+    onFetch({ request: { ...request, method: 'GET', headers: new Headers() }, respondWith, waitUntil });
+    return { response: respondWith.mock.calls[0]![0], lifetime: waitUntil.mock.calls[0]?.[0] };
+  };
+}
+
+describe('service worker fetch responses', () => {
+  it.each([false, true])(
+    'serves a network image while its cache write is pending (failure=%s)',
+    async (fail) => {
+      let finish!: () => void;
+      const pending = new Promise<void>((resolve, reject) => {
+        finish = () => (fail ? reject(new Error('quota exceeded')) : resolve());
+      });
+      const put = vi.fn((_request: Request, _copy: Response) => pending);
+      const image = Object.defineProperty(new Response('pixels'), 'type', { value: 'basic' });
+      const match = vi.fn();
+      const dispatch = workerFetch(vi.fn().mockResolvedValue(image), {
+        open: vi.fn().mockResolvedValue({ put }),
+        match,
+      });
+      const result = dispatch({ url: 'https://game.example/play/hero.webp', mode: 'cors' });
+      const delivered = vi.fn();
+      void result.response.then(delivered);
+      try {
+        await new Promise<void>((resolve) => setImmediate(resolve));
+        expect(put).toHaveBeenCalledTimes(1);
+        expect(delivered).toHaveBeenCalledWith(image);
+        expect(await image.text()).toBe('pixels');
+        expect(await put.mock.calls[0]![1].text()).toBe('pixels');
+        expect(result.lifetime).toBeDefined();
+      } finally {
+        finish();
+      }
+      await result.lifetime;
+      expect(match).not.toHaveBeenCalled();
+    },
+  );
+
+  it('uses a cached image and the cached shell for offline navigation', async () => {
+    const image = new Response('image');
+    const shell = new Response('shell');
+    const match = vi
+      .fn()
+      .mockResolvedValueOnce(image)
+      .mockResolvedValueOnce(undefined)
+      .mockResolvedValueOnce(shell);
+    const open = vi.fn();
+    const dispatch = workerFetch(vi.fn().mockRejectedValue(new Error('offline')), { open, match });
+    expect(await dispatch({ url: 'https://game.example/play/hero.webp', mode: 'cors' }).response).toBe(image);
+    expect(await dispatch({ url: 'https://game.example/play/field', mode: 'navigate' }).response).toBe(shell);
+    expect(match).toHaveBeenLastCalledWith('https://game.example/play/');
+    expect(open).not.toHaveBeenCalled();
   });
 });

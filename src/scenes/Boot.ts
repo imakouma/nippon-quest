@@ -47,7 +47,8 @@ export class BootScene extends Phaser.Scene {
     // main.ts が単一Promiseで背景読込し、開始・続行時に同じ結果を再利用する。
     const read = fetchReader(`${base}/content`);
     try {
-      const [dict, grades, proper, assets]: [unknown, unknown, unknown, AssetCatalog] = await Promise.all([
+      const visuals = Promise.all([waitForFont(), loadHeroDetail(base), loadMichiruDetail(base)]);
+      const [dict, grades, proper, assets] = await Promise.all([
         read('i18n/ja.json'),
         read('i18n/kanji-grades.json'),
         read('i18n/proper-nouns.json'),
@@ -62,7 +63,7 @@ export class BootScene extends Phaser.Scene {
         new Set((proper as { names: string[] }).names),
       );
       this.game.events.emit('boot:stage', 'もうすぐ はじまるよ…');
-      await Promise.all([waitForFont(), loadHeroDetail(base), loadMichiruDetail(base)]);
+      await visuals;
       this.game.events.emit('boot:progress', 1);
       this.game.events.emit('boot:done');
       this.scene.start('Title');

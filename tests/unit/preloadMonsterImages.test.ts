@@ -1,28 +1,62 @@
+import { EventEmitter } from 'node:events';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
+import { createBattle } from '../../src/core/battle/engine';
+import { makeMonster } from '../../src/core/battle/factory';
+import { partyFromGameState } from '../../src/core/battle/setup';
+import { beginBattleResume } from '../../src/core/state/battleResume';
+import { migrate } from '../../src/core/state/migrations';
+import { content as loadContent, deps } from './helpers';
+import { preloadOpeningGuest } from '../../src/scenes/battle/aomoriOpeningEncounter';
+import { createNewGame } from '../../src/core/state/newGame';
+import { AOMORI_FIRST_WILD_COUNTER } from '../../src/core/progression/battleTutorial';
+import { preloadRegionBossVisuals } from '../../src/scenes/overworld/bossMarker';
+import type { ContentIndex } from '../../src/core/content/loader';
+import { preloadAomoriRescueVisuals } from '../../src/scenes/overworld/aomoriRescueRoute';
 import { setAssetCatalog } from '../../src/rendering/assetCatalog';
-import { preloadMonsterImages } from '../../src/scenes/battle/preloadMonsterImages';
+import { preloadMonsterImages, prepareEncounterImages } from '../../src/scenes/battle/preloadMonsterImages';
 
 describe('戦闘の完成モンスター画像', () => {
   beforeEach(() => setAssetCatalog({ files: ['sprites/monsters/iwate-kagurabi.png'] }, '/game'));
 
+  function owned(monsterId: string) {
+    return { uid: monsterId + '#1', monsterId, level: 1, levelCap: 10, xp: 0 };
+  }
+
   function scene(cached = false) {
     const load = vi.fn();
+    const game = createNewGame({ grade: 1, name: 'ハル' }, 1);
+    const lead = owned('iwate-kagurabi');
+    game.party.owned.push(lead);
+    game.party.team.push(lead.uid);
+    game.party.bagPlacements['mon:' + lead.uid] = { x: 1, y: 0, rotated: false };
     const values: Record<string, unknown> = {
       content: {
         monsters: new Map([
           ['iwate-kagurabi', { spriteKey: 'mon.iwate-kagurabi' }],
+          ['iwate-izumiko', { spriteKey: 'mon.iwate-izumiko' }],
+          ['iwate-kodamaru', { spriteKey: 'mon.iwate-kodamaru' }],
           ['aomori-ringoron', { spriteKey: 'mon.aomori-ringoron' }],
         ]),
       },
-      game: { party: { owned: [{ monsterId: 'iwate-kagurabi' }] } },
+      game,
     };
+    const spritesheet = vi.fn();
+    const events = new EventEmitter();
+    const loader = Object.assign(new EventEmitter(), {
+      list: { size: cached ? 0 : 1 },
+      isLoading: () => false,
+      image: load,
+      spritesheet,
+      start: vi.fn(),
+    });
     const stub = {
       registry: { get: (key: string) => values[key] },
       textures: { exists: () => cached },
-      load: { image: load },
+      load: loader,
+      events,
     };
-    return { stub: stub as unknown as Phaser.Scene, load };
+    return { stub: stub as unknown as Phaser.Scene, load, loader, events, spritesheet, game, values };
   }
 
   it('仲間と敵で同じIDがあっても完成PNGは1回だけ読み込む', () => {
@@ -37,6 +71,148 @@ describe('戦闘の完成モンスター画像', () => {
     const { stub, load } = scene();
     preloadMonsterImages(stub, 'aomori-ringoron');
     expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it('敵の前面アニメと味方の背面用静止画を読み込む', () => {
+    setAssetCatalog({
+      files: [
+        'sprites/monsters/iwate-kagurabi.png',
+        'sprites/animations/aomori-ringoron-v1.png',
+        'sprites/animations/batch-01/iwate-kagurabi-v1.png',
+      ],
+    });
+    const { stub, spritesheet, load } = scene();
+    preloadMonsterImages(stub, 'aomori-ringoron');
+    expect(spritesheet.mock.calls.map(([, url]) => url)).toEqual([
+      '/assets/sprites/animations/aomori-ringoron-v1.png',
+    ]);
+    expect(load.mock.calls.map(([, url]) => url)).toEqual(['/assets/sprites/monsters/iwate-kagurabi.png']);
+  });
+
+  it('交代できる控えの画像を用意し、編成外の仲間の画像は読まない', () => {
+    setAssetCatalog({
+      files: ['iwate-kagurabi', 'iwate-izumiko', 'iwate-kodamaru'].map((id) => `sprites/monsters/${id}.webp`),
+    });
+    const { stub, load, game } = scene();
+    const reserve = owned('iwate-izumiko');
+    game.party.owned.push(reserve, owned('iwate-kodamaru'));
+    game.party.reserve.push(reserve.uid);
+    preloadMonsterImages(stub, 'aomori-ringoron');
+    expect(load.mock.calls.map(([key]) => key)).toEqual(['mon.iwate-kagurabi', 'mon.iwate-izumiko']);
+  });
+
+  it('旧バッグを移行したセーブでは、移行済みの編成を使う', () => {
+    setAssetCatalog({
+      files: ['sprites/monsters/iwate-kagurabi.webp', 'sprites/monsters/iwate-kodamaru.webp'],
+    });
+    const { stub, load, game, values } = scene();
+    game.party.owned.push(owned('iwate-kodamaru'));
+    values.game = migrate({
+      ...game,
+      schemaVersion: 1,
+      party: {
+        ...game.party,
+        bagPlacements: undefined,
+        reserve: undefined,
+      },
+    }).state;
+    preloadMonsterImages(stub, 'aomori-ringoron');
+    expect(load.mock.calls.map(([key]) => key)).toEqual(['mon.iwate-kagurabi']);
+  });
+
+  it('指定パーティーと戦闘再開時は実際の味方を読む', async () => {
+    setAssetCatalog({
+      files: ['iwate-kagurabi', 'iwate-izumiko', 'iwate-kodamaru'].map((id) => `sprites/monsters/${id}.webp`),
+    });
+    const { stub, load, game, values } = scene();
+    const content = await loadContent();
+    const party = partyFromGameState(game, content);
+    party.monsters = [makeMonster(content.monsters.get('iwate-izumiko')!, 2, 'guest')];
+    preloadMonsterImages(stub, 'aomori-ringoron', party);
+    expect(load.mock.calls.map(([key]) => key)).toEqual(['mon.iwate-izumiko']);
+
+    const enemy = makeMonster(content.monsters.get('aomori-ringoron')!, 2, 'enemy');
+    const battle = createBattle({ ally: party, enemy, seed: 'preload' }, await deps());
+    battle.ally.monsters = [makeMonster(content.monsters.get('iwate-kodamaru')!, 2, 'saved-guest')];
+    const { state } = beginBattleResume(game, {
+      launch: {
+        enemyId: enemy.refId,
+        level: 2,
+        zone: 'field',
+        encounterId: 'resume',
+        encounterSource: { type: 'random' },
+      },
+      battleState: battle,
+      questionSeed: 'preload',
+      questionRngState: 1,
+      perfectBySubject: {},
+    });
+    values.game = migrate({ ...state, schemaVersion: 17 }).state;
+    load.mockClear();
+    preloadMonsterImages(stub, enemy.refId, party);
+    expect(load.mock.calls.map(([key]) => key)).toEqual(['mon.iwate-kodamaru']);
+  });
+
+  it('リク再戦の助っ人は編成外でも画像を用意する', () => {
+    setAssetCatalog({ files: ['sprites/monsters/iwate-kodamaru.webp'] });
+    const { stub, load, game } = scene();
+    game.party.owned.push(owned('iwate-kodamaru'));
+    game.progress.counters['story.aomori.riku'] = 1;
+    game.progress.eventsDone.push('story.aomori.musubi.iwate-kodamaru.1');
+    preloadOpeningGuest(stub, {
+      enemyId: 'aomori-ringoron',
+      encounterSource: { type: 'aomori-rival' },
+      encounterId: 'riku',
+      zone: 'field',
+      level: 4,
+    });
+    expect(load.mock.calls.map(([key]) => key)).toEqual(['mon.iwate-kodamaru']);
+  });
+
+  it.each(['complete', 'shutdown'])('フィールドで画像取得を開始し %s で待機を終了する', async (event) => {
+    const { stub, loader, events } = scene();
+    const pending = prepareEncounterImages(stub, 'aomori-ringoron');
+    expect(loader.start).toHaveBeenCalledOnce();
+    (event === 'complete' ? loader : events).emit(event);
+    await pending;
+    expect(loader.listenerCount('complete')).toBe(0);
+    expect(events.listenerCount('shutdown')).toBe(0);
+  });
+
+  it('青森に入った段階では同行用の静止画を読み、救出マーカーは進行に合わせる', () => {
+    const { stub, loader } = scene();
+    const content = {
+      monsters: new Map([['iwate-kagurabi', { spriteKey: 'mon.iwate-kagurabi' }]]),
+      areas: new Map([['aomori', { regions: [{ id: 'nebuta', boss: { monsterId: 'aomori-ringoron' } }] }]]),
+    } as unknown as ContentIndex;
+    setAssetCatalog({
+      files: [
+        'sprites/monsters/iwate-kagurabi.webp',
+        'sprites/animations/batch-01/iwate-kagurabi-v1.png',
+        'sprites/animations/batch-01/aomori-nebuta-musha-v1.png',
+        'sprites/animations/aomori-ringoron-v1.png',
+      ],
+    });
+    preloadAomoriRescueVisuals(stub, content, 'aomori-field');
+    expect(loader.image.mock.calls.map(([, url]) => url)).toEqual([
+      '/assets/sprites/monsters/iwate-kagurabi.webp',
+    ]);
+    expect(loader.spritesheet).not.toHaveBeenCalled();
+
+    const game = createNewGame({ grade: 1, name: 'ハル' }, 1);
+    preloadRegionBossVisuals(stub, content, 'aomori', game);
+    game.progress.counters[AOMORI_FIRST_WILD_COUNTER] = 2;
+    preloadRegionBossVisuals(stub, content, 'aomori', game);
+    expect(loader.spritesheet.mock.calls.map(([, url]) => url)).toEqual([
+      '/assets/sprites/animations/aomori-ringoron-v1.png',
+      '/assets/sprites/animations/batch-01/aomori-nebuta-musha-v1.png',
+    ]);
+  });
+
+  it('画像が揃っている戦闘ではローダーを起動しない', async () => {
+    const { stub, loader } = scene(true);
+    await prepareEncounterImages(stub, 'aomori-ringoron');
+    expect(loader.start).not.toHaveBeenCalled();
   });
 
   it('読み込み済みの画像を再リクエストしない', () => {
