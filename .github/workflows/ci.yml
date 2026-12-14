@@ -130,6 +130,10 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
+      - name: Install animation production tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm check:architecture
@@ -181,6 +185,10 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
+      - name: Install animation production tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
       - run: pnpm install --frozen-lockfile
       - name: Run the full release gate
         run: BASE_PATH=/${{ github.event.repository.name }}/ pnpm check:full
