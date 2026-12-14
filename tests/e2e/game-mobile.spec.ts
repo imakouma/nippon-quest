@@ -893,6 +893,7 @@ test('スマホのフィールドでメニューをタップして開ける', as
   const menu = page.getByRole('button', { name: 'メニュー', exact: true });
   await expect(menu).toBeVisible({ timeout: 30_000 });
   await page.screenshot({ path: testInfo.outputPath('field-landscape.png') });
+  await menu.focus();
   await menu.tap();
   const dialog = page.getByRole('dialog', { name: 'メニュー' });
   await expect(dialog).toBeVisible();
@@ -900,6 +901,7 @@ test('スマホのフィールドでメニューをタップして開ける', as
   await close.focus();
   await page.keyboard.press('z');
   await expect(dialog).toBeHidden();
+  await expect(menu).toBeFocused();
   await menu.tap();
   const save = dialog.getByRole('button', { name: 'セーブ', exact: true });
   await expect(async () => {
@@ -910,6 +912,7 @@ test('スマホのフィールドでメニューをタップして開ける', as
   await expect(page.getByText(/セーブしたよ/)).toBeVisible();
   const stay = page.getByRole('menuitem', { name: 'いいえ', exact: true });
   if (!(await stay.isVisible())) await page.locator('.nq-dlg-text').tap();
+  await expect(page.getByRole('menuitem', { name: 'はい', exact: true })).toBeFocused();
   await page.evaluate(() => {
     Object.defineProperty(window, 'speechSynthesis', {
       configurable: true,

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type Phaser from 'phaser';
 import { completeNewGameSetup } from './newGame';
+import { walkOneTile } from './fieldMovement';
 
 test('field terrain and billboards stay projected across camera movement', async ({ page }) => {
   test.setTimeout(60_000);
@@ -177,9 +178,7 @@ test('field terrain and billboards stay projected across camera movement', async
       return { maxShift: Math.max(0, ...samples), offscreenFrames, samples: samples.length };
     };
   });
-  await page.keyboard.down('ArrowDown');
-  await page.waitForTimeout(250);
-  await page.keyboard.up('ArrowDown');
+  await walkOneTile(page, 'ArrowDown');
   const renderSync = await page.evaluate(() =>
     (
       window as unknown as {
@@ -285,26 +284,22 @@ test('field terrain and billboards stay projected across camera movement', async
       };
     };
   });
-  for (const key of ['ArrowUp', 'ArrowDown', 'ArrowUp', 'ArrowDown']) {
-    await page.keyboard.down(key);
-    try {
-      await page.evaluate(
-        () =>
-          new Promise<void>((resolve) => {
-            const events = window.__nq.events;
-            let remaining = 11;
-            const onFrame = () => {
-              remaining -= 1;
-              if (remaining > 0) return;
-              events.off('postrender', onFrame);
-              resolve();
-            };
-            events.on('postrender', onFrame);
-          }),
-      );
-    } finally {
-      await page.keyboard.up(key);
-    }
+  for (const key of ['ArrowUp', 'ArrowDown', 'ArrowUp', 'ArrowDown'] as const) {
+    await walkOneTile(page, key);
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          const events = window.__nq.events;
+          let remaining = 11;
+          const onFrame = () => {
+            remaining -= 1;
+            if (remaining > 0) return;
+            events.off('postrender', onFrame);
+            resolve();
+          };
+          events.on('postrender', onFrame);
+        }),
+    );
   }
   const frameTiming = await page.evaluate(() =>
     (
