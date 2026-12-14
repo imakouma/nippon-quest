@@ -46,6 +46,18 @@ test('青森のワ・ラッセを陸に表示し、横の道を往復して説�
     ['ArrowRight', '71,64'],
     ['ArrowLeft', '70,64'],
   ] as const) {
+    await page.evaluate((key) => {
+      const scene = window.__nq.scene.getScene('Overworld') as Phaser.Scene & {
+        playerLocomotion: { phase: string };
+      };
+      const release = () => {
+        if (scene.playerLocomotion.phase !== 'stepping') return;
+        const keyCode = key === 'ArrowRight' ? 39 : 37;
+        window.dispatchEvent(new KeyboardEvent('keyup', { key, code: key, keyCode, bubbles: true }));
+        scene.events.off('postupdate', release);
+      };
+      scene.events.on('postupdate', release);
+    }, key);
     await page.keyboard.down(key);
     try {
       await page.waitForFunction(

@@ -360,10 +360,6 @@ function runTitleAction(label: string, action: () => Promise<void>, retry: () =>
     });
 }
 
-game.events.on('title:prepare-start', () => {
-  prepareStartupMaps(import.meta.env.BASE_URL.replace(/\/$/, ''), INITIAL_FIELD_MAP);
-});
-
 game.events.on('title:start', async (options?: NewGameOptions, slot: SlotId = 1) => {
   const selectedOptions = options ?? { ...DEV_NEW_GAME, grade };
   const retry = () => reloadForRetry({ type: 'start', options: selectedOptions, slot });
