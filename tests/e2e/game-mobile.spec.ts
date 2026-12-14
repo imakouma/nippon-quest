@@ -898,6 +898,7 @@ test('スマホのフィールドでメニューをタップして開ける', as
   test.setTimeout(120_000);
   const menu = await openLandscapeFieldWithNebutan(page);
   await page.screenshot({ path: testInfo.outputPath('field-landscape.png') });
+  await menu.focus();
   await menu.tap();
   const dialog = page.getByRole('dialog', { name: 'メニュー' });
   await expect(dialog).toBeVisible();
@@ -905,6 +906,7 @@ test('スマホのフィールドでメニューをタップして開ける', as
   await close.focus();
   await page.keyboard.press('z');
   await expect(dialog).toBeHidden();
+  await expect(menu).toBeFocused();
   await menu.tap();
   const save = dialog.getByRole('button', { name: 'セーブ', exact: true });
   await expect(async () => {
@@ -915,6 +917,7 @@ test('スマホのフィールドでメニューをタップして開ける', as
   await expect(page.getByText(/セーブしたよ/)).toBeVisible();
   const stay = page.getByRole('menuitem', { name: 'いいえ', exact: true });
   if (!(await stay.isVisible())) await page.locator('.nq-dlg-text').tap();
+  await expect(page.getByRole('menuitem', { name: /はい$/ })).toBeFocused();
   await page.evaluate(() => {
     Object.defineProperty(window, 'speechSynthesis', {
       configurable: true,
@@ -983,6 +986,13 @@ test('スマホのフィールドでメニューをタップして開ける', as
   await swipe(1);
   await expect(dialog.getByRole('heading', { name: /青森/ })).toBeVisible();
   await dialog.getByRole('button', { name: /もどる/ }).tap();
+});
+
+test('スマホの横画面で保護者画面を閉じると設定に戻る', async ({ page }) => {
+  test.setTimeout(120_000);
+  const menu = await openLandscapeFieldWithNebutan(page);
+  await menu.tap();
+  const dialog = page.getByRole('dialog', { name: 'メニュー' });
   await dialog.getByRole('button', { name: 'せってい', exact: true }).tap();
   const settings = page.getByRole('dialog', { name: 'せってい' });
   await settings.getByRole('button', { name: /ほごしゃ/ }).tap();

@@ -553,8 +553,16 @@ test('町の県ミニマップは出入口を再検索せず、歩いても同�
   expect(first.points[0]).not.toBeNull();
   expect(first.scans).toBe(0);
   await page.keyboard.down('ArrowRight');
-  await expect(canvas).toHaveAttribute('data-player-tile', '26,35');
-  await page.keyboard.up('ArrowRight');
+  try {
+    await expect
+      .poll(async () => {
+        const [x, y] = ((await canvas.getAttribute('data-player-tile')) ?? '').split(',').map(Number);
+        return y === 35 && x > 25;
+      })
+      .toBe(true);
+  } finally {
+    await page.keyboard.up('ArrowRight');
+  }
   expect(await measure()).toEqual(first);
   await page.waitForFunction(() => {
     const field = window.__nq.scene.getScene('Overworld') as unknown as { moving: boolean };

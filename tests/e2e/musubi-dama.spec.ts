@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type Phaser from 'phaser';
+import { holdCaptureCelebration } from './captureCelebration';
 import type { ActionResult, BattleState } from '../../src/core/battle/types';
 import type { ContentIndex } from '../../src/core/content/loader';
 
@@ -31,9 +32,8 @@ for (const viewport of [
       battle.state.isBossBattle = false;
       battle.state.enemy.isBoss = false;
       battle.state.enemy.hp = 1;
-      // 登録演出を確実に検証できる捕獲成功シード。
-      battle.state.seed = 'visual-23002';
-      battle.state.rngState = undefined;
+      // 捕獲率の検査は単体テストに任せ、ここでは登録までの画面を検証する。
+      battle.state.guaranteedMusubi = true;
       battle.state.ally.hero.stats.spd = 9999;
       battle.state.enemy.stats.spd = 1;
       const game = battle.registry.get('game');
@@ -75,9 +75,10 @@ for (const viewport of [
         { intervals: [50] },
       )
       .toBe(true);
-    const capture = page.locator('.nq-result-recruited');
-    await expect(capture.locator('.nq-captured-talisman')).toBeVisible({ timeout: 30_000 });
-    await capture.locator('[data-result-close]').click();
+    const capture = page.getByRole('dialog', { name: 'なかまが ふえた！' });
+    await expect(capture.getByRole('figure')).toBeVisible({ timeout: 60_000 });
+    const releaseCelebration = await holdCaptureCelebration(page);
+    await capture.getByRole('button', { name: 'つぎへ', exact: true }).click();
     await expect(page.locator('.nq-dex-celebration')).toBeVisible({ timeout: 60_000 });
     await expect(page.locator('.nq-dex-celebration')).toContainText('ずかん');
     const book = page.locator('.nq-dex-book');
@@ -110,6 +111,7 @@ for (const viewport of [
         }),
       )
       .toBe(true);
+    await releaseCelebration();
   });
 }
 

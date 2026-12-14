@@ -130,10 +130,10 @@ export function MenuOverlay({
   const listRef = useRef<HTMLUListElement>(null);
   const homeButtonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
-  useModalFocus(dialogRef, '.nq-menu-card');
+  useModalFocus(dialogRef, '.nq-menu-card', true, { preserveFocusedChild: true });
 
   useEffect(() => {
-    if (home) homeButtonRef.current?.focus();
+    if (home && !dialogRef.current?.contains(document.activeElement)) homeButtonRef.current?.focus();
   }, [home]);
 
   // 一覧を矢印で動かした時も、見た目の選択と実際のフォーカスを一致させる。
@@ -446,11 +446,11 @@ export function MenuOverlay({
               <DexToolbar groups={groups} activeGroup={activeGroup} onSelectArea={selectDexGroup} />
             )}
             {home ? (
-              <button type="button" class="nq-back nq-menu-close" onClick={onClose}>
+              <button key="close" type="button" class="nq-back nq-menu-close" onClick={onClose}>
                 × {t('ui.close')}
               </button>
             ) : (
-              <button type="button" class="nq-back nq-menu-back" onClick={backToHome}>
+              <button key="back" type="button" class="nq-back nq-menu-back" onClick={backToHome}>
                 ← {t('ui.back')}
               </button>
             )}
