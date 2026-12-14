@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { resolveCharacterBodySize } from '../../core/content/characterBodySizes';
 import type { ContentIndex } from '../../core/content/loader';
 import type { Element, Monster } from '../../core/content/schemas';
 import { MONSTER_SIZE, monsterArt } from '../../rendering/battle/pixelArt';
@@ -7,10 +8,15 @@ import { itemIconGrid } from '../../rendering/itemIcons';
 import { motifArtGrid } from '../../rendering/motifArt';
 import { addImage } from '../../rendering/sheet';
 import { monsterDisplaySize } from '../../rendering/menuArt';
-import { visiblePixelBounds, type PixelBounds } from '../../rendering/monsterImageScale';
+import {
+  monsterBodyImageScale,
+  monsterBodyOrigin,
+  visiblePixelBounds,
+  type PixelBounds,
+} from '../../rendering/monsterImageScale';
 import { designedMonsterArt } from '../../rendering/monsters';
 import type { BattleLayout } from './layout';
-import { createMonsterSprite } from './monsterAnimation';
+import { createMonsterSprite, createRearMonsterSprite } from './monsterAnimation';
 import type { MotifFx } from './motions';
 
 /** 地方ボス 56 / 中ボス 40 / 県ボス 48 / 通常 32。 */
@@ -25,6 +31,17 @@ const BODY_HEIGHT_COMPRESSION_EXPONENT = 0.55;
 export function monsterBodyTargetHeight(heightCm: number, layout: BattleLayout): number {
   const compressed = layout.enemy.referenceBodyHeight * (heightCm / 100) ** BODY_HEIGHT_COMPRESSION_EXPONENT;
   return Math.max(layout.enemy.minBodyHeight, Math.min(layout.enemy.maxBodyHeight, compressed));
+}
+
+/** Small companions stay legible and wide companions fit beside the hero. */
+export function companionBodyTargetHeight(
+  heightCm: number,
+  layout: BattleLayout,
+  bounds: PixelBounds,
+): number {
+  const { scale } = layout.partner;
+  const height = 18 * scale * (heightCm / 100) ** BODY_HEIGHT_COMPRESSION_EXPONENT;
+  return Math.min(Math.max(6 * scale, height), 28 * scale, (28 * scale * bounds.height) / bounds.width);
 }
 
 /** 大型の敵だけ足元を下げ、身体上端がHUDの安全ラインを越えないようにする。 */
@@ -114,6 +131,29 @@ export function createStageEnemy(
   // The original animation sheet would override the saved phase texture.
   const sprite = phaseSuffix ? scene.add.image(x, y, key) : createMonsterSprite(scene, def.id, x, y, key);
   return sprite.setDepth(10);
+}
+
+export function createStageCompanion(
+  scene: Phaser.Scene,
+  def: Monster,
+  layout: BattleLayout,
+  x: number,
+  hp?: number,
+): { sprite: Phaser.GameObjects.Image; bodyWidth: number } {
+  const key = ensureMonsterTexture(scene.textures, def, def.element, MONSTER_SIZE.normal, false);
+  const sprite = createRearMonsterSprite(scene, x, layout.partner.y, key, hp).setDepth(11);
+  const bounds = monsterFrameVisibleBounds(
+    scene.textures,
+    sprite.texture.key,
+    sprite.frame.name,
+    sprite.width,
+    sprite.height,
+  );
+  const height = companionBodyTargetHeight(resolveCharacterBodySize(def.id)?.heightCm ?? 100, layout, bounds);
+  const origin = monsterBodyOrigin(bounds, sprite.width, sprite.height);
+  const scale = monsterBodyImageScale(bounds, height);
+  sprite.setOrigin(origin.x, origin.y).setScale(scale);
+  return { sprite, bodyWidth: bounds.width * scale };
 }
 
 /** モンスターの名産・名所を、必殺技の投射と着弾に使う。 */
