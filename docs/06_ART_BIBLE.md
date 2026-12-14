@@ -297,6 +297,8 @@ Solid flat #FF00FF (magenta) background everywhere outside the subject. No groun
 
 ### 5.2 SIZE（寸法の書き方。**必ず「実寸 × 描画倍率」**）
 
+バトルで出場中の仲間は、キャラクターの設定体高を基に表示する。小型も見分けられる高さを確保し、大型・幅広の仲間は主人公の隣に収まるように縮める。透明余白を除いた身体と足元を基準にする。 奥行きビューでは、仲間の足元と影がステータス枠に隠れない位置に置く。モンスターの背面は顔周辺を陰影で覆い、外側の輪郭や模様を残す。
+
 ```
 SIZE: the sprite is exactly {W}x{H} pixels, drawn at {N}x scale,
 so the final image is {W*N}x{H*N} and every pixel is a solid {N}x{N} square block.
