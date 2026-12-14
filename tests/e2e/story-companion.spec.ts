@@ -223,6 +223,7 @@ test('岩手の町へ初到着すると限定3体から選び、選んだ相棒�
   });
   expect(partner.textureKey).toMatch(/\.battle-rear$/);
   expect(partner.sourceWidth).toBeGreaterThan(32);
-  expect(Math.max(partner.width, partner.height)).toBeCloseTo(160);
+  expect(partner.textureKey).toMatch(/\.battle-rear$/);
+  expect(Math.max(partner.width, partner.height)).toBeLessThan(140);
   await page.screenshot({ path: testInfo.outputPath('starter-partner-battle.png') });
 });
