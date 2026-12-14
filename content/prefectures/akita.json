@@ -108,18 +108,6 @@
         {
           "monsterId": "akita-hanabii",
           "weight": 12
-        },
-        {
-          "monsterId": "akita-kometsubun",
-          "weight": 15
-        },
-        {
-          "monsterId": "akita-inaniwan",
-          "weight": 15
-        },
-        {
-          "monsterId": "akita-kunikko",
-          "weight": 10
         }
       ],
       "stepsPerCheck": 12,
@@ -134,10 +122,6 @@
         },
         {
           "monsterId": "akita-akitainu",
-          "weight": 35
-        },
-        {
-          "monsterId": "akita-kometsubun",
           "weight": 35
         }
       ],
@@ -178,16 +162,12 @@
       "zone": "shore",
       "table": [
         {
-          "monsterId": "akita-kunikko",
-          "weight": 60
-        },
-        {
           "monsterId": "akita-hanabii",
-          "weight": 20
+          "weight": 50
         },
         {
           "monsterId": "akita-kiritanpon",
-          "weight": 20
+          "weight": 50
         }
       ],
       "stepsPerCheck": 12,
@@ -211,10 +191,6 @@
         {
           "monsterId": "akita-hanabii",
           "weight": 12
-        },
-        {
-          "monsterId": "akita-inaniwan",
-          "weight": 10
         }
       ],
       "stepsPerCheck": 8,
@@ -242,22 +218,18 @@
       "table": [
         {
           "monsterId": "akita-akitainu",
-          "weight": 40
+          "weight": 42
         },
         {
           "monsterId": "akita-magewappan",
-          "weight": 35
+          "weight": 37
         },
         {
           "monsterId": "akita-kiritanpon",
-          "weight": 15
+          "weight": 16
         },
         {
           "monsterId": "akita-hanabii",
-          "weight": 5
-        },
-        {
-          "monsterId": "akita-inaniwan",
           "weight": 5
         }
       ],
@@ -270,23 +242,19 @@
       "table": [
         {
           "monsterId": "akita-magewappan",
-          "weight": 40
+          "weight": 42
         },
         {
           "monsterId": "akita-akitainu",
-          "weight": 25
+          "weight": 26
         },
         {
           "monsterId": "akita-kiritanpon",
-          "weight": 20
+          "weight": 21
         },
         {
           "monsterId": "akita-hanabii",
-          "weight": 10
-        },
-        {
-          "monsterId": "akita-kometsubun",
-          "weight": 5
+          "weight": 11
         }
       ],
       "stepsPerCheck": 12,
@@ -298,23 +266,19 @@
       "table": [
         {
           "monsterId": "akita-hanabii",
-          "weight": 45
+          "weight": 47
         },
         {
           "monsterId": "akita-magewappan",
-          "weight": 20
+          "weight": 21
         },
         {
           "monsterId": "akita-kiritanpon",
-          "weight": 15
+          "weight": 16
         },
         {
           "monsterId": "akita-akitainu",
-          "weight": 15
-        },
-        {
-          "monsterId": "akita-kunikko",
-          "weight": 5
+          "weight": 16
         }
       ],
       "stepsPerCheck": 12,

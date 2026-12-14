@@ -1,7 +1,7 @@
 {
   "source": "assets/",
-  "fileCount": 3313,
-  "totalBytes": 226962504,
+  "fileCount": 3304,
+  "totalBytes": 226306756,
   "categories": {
     "audio": { "fileCount": 25, "extensions": ["json", "md", "mp3"], "subdirectories": ["bgm", "se"] },
     "field-objects": {
@@ -66,7 +66,7 @@
     },
     "rights": { "fileCount": 1, "extensions": ["json"], "subdirectories": [] },
     "sprites": {
-      "fileCount": 600,
+      "fileCount": 591,
       "extensions": ["json", "png"],
       "subdirectories": ["animations", "characters", "monsters"]
     },
@@ -3292,15 +3292,6 @@
     "sprites/animations/batch-06/yamaguchi-noborigaman-v1.png",
     "sprites/animations/batch-06/yamanashi-budoon-v1.png",
     "sprites/animations/batch-06/yamanashi-momorin-v1.png",
-    "sprites/animations/batch-07/akita-hagoromo-udon-v1.png",
-    "sprites/animations/batch-07/akita-inaho-kakashi-v1.png",
-    "sprites/animations/batch-07/akita-inaniwan-v1.png",
-    "sprites/animations/batch-07/akita-kometsubun-v1.png",
-    "sprites/animations/batch-07/akita-kunikko-v1.png",
-    "sprites/animations/batch-07/akita-minori-oh-v1.png",
-    "sprites/animations/batch-07/akita-ruri-iro-masu-v1.png",
-    "sprites/animations/batch-07/akita-tatsuko-hime-v1.png",
-    "sprites/animations/batch-07/manifest.json",
     "sprites/characters/michiru-flight-hd.png",
     "sprites/characters/protagonist-battle-style-0.png",
     "sprites/characters/protagonist-battle-style-1.png",

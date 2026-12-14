@@ -108,10 +108,6 @@
         {
           "monsterId": "miyagi-tanyakki",
           "weight": 12
-        },
-        {
-          "monsterId": "miyagi-momippi",
-          "weight": 15
         }
       ],
       "stepsPerCheck": 12,
@@ -150,10 +146,6 @@
         {
           "monsterId": "miyagi-zundamaru",
           "weight": 45
-        },
-        {
-          "monsterId": "miyagi-momippi",
-          "weight": 25
         }
       ],
       "stepsPerCheck": 12,
@@ -169,14 +161,6 @@
         {
           "monsterId": "miyagi-zundamaru",
           "weight": 30
-        },
-        {
-          "monsterId": "miyagi-momippi",
-          "weight": 25
-        },
-        {
-          "monsterId": "miyagi-matsukojima",
-          "weight": 10
         }
       ],
       "stepsPerCheck": 12,
@@ -192,18 +176,6 @@
         {
           "monsterId": "miyagi-shiratorin",
           "weight": 25
-        },
-        {
-          "monsterId": "miyagi-samecchi",
-          "weight": 20
-        },
-        {
-          "monsterId": "miyagi-matsukojima",
-          "weight": 15
-        },
-        {
-          "monsterId": "miyagi-kakikko",
-          "weight": 10
         }
       ],
       "stepsPerCheck": 12,
@@ -219,18 +191,6 @@
         {
           "monsterId": "miyagi-sasakama-uo",
           "weight": 25
-        },
-        {
-          "monsterId": "miyagi-matsukojima",
-          "weight": 20
-        },
-        {
-          "monsterId": "miyagi-kakikko",
-          "weight": 20
-        },
-        {
-          "monsterId": "miyagi-samecchi",
-          "weight": 10
         }
       ],
       "stepsPerCheck": 12,
@@ -250,14 +210,6 @@
         {
           "monsterId": "miyagi-zundamaru",
           "weight": 20
-        },
-        {
-          "monsterId": "miyagi-momippi",
-          "weight": 15
-        },
-        {
-          "monsterId": "miyagi-samecchi",
-          "weight": 10
         }
       ],
       "stepsPerCheck": 8,
@@ -269,15 +221,11 @@
       "table": [
         {
           "monsterId": "miyagi-zundamaru",
-          "weight": 50
+          "weight": 53
         },
         {
           "monsterId": "miyagi-tanyakki",
-          "weight": 45
-        },
-        {
-          "monsterId": "miyagi-kakikko",
-          "weight": 5
+          "weight": 47
         }
       ],
       "stepsPerCheck": 12,
@@ -289,19 +237,15 @@
       "table": [
         {
           "monsterId": "miyagi-sasakama-uo",
-          "weight": 50
+          "weight": 53
         },
         {
           "monsterId": "miyagi-zundamaru",
-          "weight": 25
+          "weight": 26
         },
         {
           "monsterId": "miyagi-tanyakki",
-          "weight": 20
-        },
-        {
-          "monsterId": "miyagi-matsukojima",
-          "weight": 5
+          "weight": 21
         }
       ],
       "stepsPerCheck": 12,
@@ -313,23 +257,19 @@
       "table": [
         {
           "monsterId": "miyagi-shiratorin",
-          "weight": 45
+          "weight": 47
         },
         {
           "monsterId": "miyagi-sasakama-uo",
-          "weight": 25
+          "weight": 26
         },
         {
           "monsterId": "miyagi-zundamaru",
-          "weight": 15
+          "weight": 16
         },
         {
           "monsterId": "miyagi-tanyakki",
-          "weight": 10
-        },
-        {
-          "monsterId": "miyagi-momippi",
-          "weight": 5
+          "weight": 11
         }
       ],
       "stepsPerCheck": 12,
@@ -341,26 +281,22 @@
       "table": [
         {
           "monsterId": "miyagi-kokeshina",
-          "weight": 45
+          "weight": 47
         },
         {
           "monsterId": "miyagi-shiratorin",
-          "weight": 20
+          "weight": 21
         },
         {
           "monsterId": "miyagi-sasakama-uo",
-          "weight": 15
+          "weight": 16
         },
         {
           "monsterId": "miyagi-zundamaru",
-          "weight": 10
+          "weight": 11
         },
         {
           "monsterId": "miyagi-tanyakki",
-          "weight": 5
-        },
-        {
-          "monsterId": "miyagi-samecchi",
           "weight": 5
         }
       ],

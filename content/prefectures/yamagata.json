@@ -104,18 +104,6 @@
         {
           "monsterId": "yamagata-shogi-commander",
           "weight": 20
-        },
-        {
-          "monsterId": "yamagata-sasabunen",
-          "weight": 20
-        },
-        {
-          "monsterId": "yamagata-tawarappi",
-          "weight": 15
-        },
-        {
-          "monsterId": "yamagata-yonegyun",
-          "weight": 15
         }
       ],
       "stepsPerCheck": 12,
@@ -131,18 +119,6 @@
         {
           "monsterId": "yamagata-imoni-nabe",
           "weight": 35
-        },
-        {
-          "monsterId": "yamagata-tawarappi",
-          "weight": 25
-        },
-        {
-          "monsterId": "yamagata-sasabunen",
-          "weight": 15
-        },
-        {
-          "monsterId": "yamagata-yonegyun",
-          "weight": 10
         }
       ],
       "stepsPerCheck": 12,
@@ -158,14 +134,6 @@
         {
           "monsterId": "yamagata-shogi-commander",
           "weight": 45
-        },
-        {
-          "monsterId": "yamagata-horakko",
-          "weight": 20
-        },
-        {
-          "monsterId": "yamagata-yonegyun",
-          "weight": 10
         }
       ],
       "stepsPerCheck": 12,
@@ -185,14 +153,6 @@
         {
           "monsterId": "yamagata-yukemurin",
           "weight": 14
-        },
-        {
-          "monsterId": "yamagata-horakko",
-          "weight": 25
-        },
-        {
-          "monsterId": "yamagata-yonegyun",
-          "weight": 15
         }
       ],
       "stepsPerCheck": 12,
@@ -216,14 +176,6 @@
         {
           "monsterId": "yamagata-yukemurin",
           "weight": 13
-        },
-        {
-          "monsterId": "yamagata-horakko",
-          "weight": 12
-        },
-        {
-          "monsterId": "yamagata-sasabunen",
-          "weight": 10
         }
       ],
       "stepsPerCheck": 8,
@@ -235,15 +187,11 @@
       "table": [
         {
           "monsterId": "yamagata-shogi-commander",
-          "weight": 50
+          "weight": 53
         },
         {
           "monsterId": "yamagata-sakuranboy",
-          "weight": 45
-        },
-        {
-          "monsterId": "yamagata-horakko",
-          "weight": 5
+          "weight": 47
         }
       ],
       "stepsPerCheck": 12,
@@ -255,19 +203,15 @@
       "table": [
         {
           "monsterId": "yamagata-yukemurin",
-          "weight": 50
+          "weight": 53
         },
         {
           "monsterId": "yamagata-shogi-commander",
-          "weight": 25
+          "weight": 26
         },
         {
           "monsterId": "yamagata-sakuranboy",
-          "weight": 20
-        },
-        {
-          "monsterId": "yamagata-sasabunen",
-          "weight": 5
+          "weight": 21
         }
       ],
       "stepsPerCheck": 12,
@@ -279,23 +223,19 @@
       "table": [
         {
           "monsterId": "yamagata-imoni-nabe",
-          "weight": 45
+          "weight": 47
         },
         {
           "monsterId": "yamagata-yukemurin",
-          "weight": 25
+          "weight": 26
         },
         {
           "monsterId": "yamagata-sakuranboy",
-          "weight": 15
+          "weight": 16
         },
         {
           "monsterId": "yamagata-shogi-commander",
-          "weight": 10
-        },
-        {
-          "monsterId": "yamagata-tawarappi",
-          "weight": 5
+          "weight": 11
         }
       ],
       "stepsPerCheck": 12,
@@ -307,23 +247,19 @@
       "table": [
         {
           "monsterId": "yamagata-sakuranboy",
-          "weight": 35
+          "weight": 37
         },
         {
           "monsterId": "yamagata-shogi-commander",
-          "weight": 25
+          "weight": 26
         },
         {
           "monsterId": "yamagata-imoni-nabe",
-          "weight": 20
+          "weight": 21
         },
         {
           "monsterId": "yamagata-yukemurin",
-          "weight": 15
-        },
-        {
-          "monsterId": "yamagata-yonegyun",
-          "weight": 5
+          "weight": 16
         }
       ],
       "stepsPerCheck": 12,

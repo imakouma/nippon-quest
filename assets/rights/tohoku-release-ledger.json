@@ -534,20 +534,6 @@
       "pathPrefix": "assets/sprites/animations/batch-06/"
     },
     {
-      "id": "animation-batch-07",
-      "status": "hold",
-      "origin": "旧版から引き継いだモンスターの既存ドット絵を参照し、内蔵ImageGenで待機・攻撃を制作",
-      "author": "NIHON QUEST project（AI-assisted generation）",
-      "source": "docs/verification/animation-completion/legacy-runtime-monsters/production-ledger.json",
-      "license": "公開配布条件の確認記録待ち",
-      "licenseEvidence": null,
-      "modificationAllowed": null,
-      "redistributionAllowed": null,
-      "creditRequired": null,
-      "releaseAction": "生成サービスと参照素材の公開条件を確認して台帳に記録する",
-      "pathPrefix": "assets/sprites/animations/batch-07/"
-    },
-    {
       "id": "ringoron-animation-pilot",
       "paths": [
         "assets/sprites/animations/aomori-ringoron-v1.png"
