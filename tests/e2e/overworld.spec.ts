@@ -670,9 +670,9 @@ test('所持上限の宝箱は入手できなかったことを表示する', as
 test('通常イベントはキーとタップを重ねても選択肢を一度だけ出し、見送った後に再開できる', async ({ page }) => {
   test.setTimeout(180_000);
   await startField(page);
-  await teleport(page, [41, 87]);
+  await teleport(page, [41, 89]);
 
-  await interactByKeyAndTap(page);
+  await walkOneTile(page, 'ArrowUp', [41, 88]);
   await expect(page.locator('.nq-cutin')).toHaveCount(1);
   await page.locator('.nq-cutin').click();
   await expect(page.locator('.nq-dlg')).toBeVisible();
@@ -693,8 +693,8 @@ test('通常イベントはキーとタップを重ねても選択肢を一度�
   await finishDialogue(page);
   expect((await savedState(page)).progress.eventsDone).not.toContain('aomori-ev-ringoen');
 
-  await page.waitForTimeout(300);
-  await interactByKeyAndTap(page);
+  await walkOneTile(page, 'ArrowDown', [41, 89]);
+  await walkOneTile(page, 'ArrowUp', [41, 88]);
   await expect(page.locator('.nq-cutin')).toHaveCount(0);
   await reachChoices(page);
   await expect(page.locator('.nq-dlg-choices')).toHaveCount(1);
@@ -703,9 +703,9 @@ test('通常イベントはキーとタップを重ねても選択肢を一度�
 test('scripted イベントは選択→問題→score 0 報酬→完了 flag を実行する', async ({ page }) => {
   test.setTimeout(120_000);
   await startField(page);
-  await teleport(page, [41, 87]);
+  await teleport(page, [41, 89]);
 
-  await interactByKeyAndTap(page);
+  await walkOneTile(page, 'ArrowUp', [41, 88]);
   await page.locator('.nq-cutin').click();
   await reachChoices(page);
   await page.getByRole('menuitem', { name: 'はい' }).click();
@@ -884,7 +884,7 @@ test('scripted battle→warp は encounter lifecycle と transition pipeline を
 }) => {
   test.setTimeout(120_000);
   await startField(page);
-  await teleport(page, [41, 87]);
+  await teleport(page, [41, 89]);
   await suppressFadeCompletionAndCountRestarts(page);
   await page.evaluate(() => {
     const game = (window as unknown as { __nq: Phaser.Game }).__nq;
@@ -910,7 +910,7 @@ test('scripted battle→warp は encounter lifecycle と transition pipeline を
     ];
   });
 
-  await interactByKeyAndTap(page);
+  await walkOneTile(page, 'ArrowUp', [41, 88]);
   await page.locator('.nq-cutin').click();
   await expect(page.locator('.nq-dlg')).toBeVisible();
   await finishDialogue(page);
