@@ -40,7 +40,7 @@ export function QuestionFrame({ host, title, aside, embedded = false, class: cls
     <div
       ref={dialogRef}
       class={`nq-win nq-bq ${cls ?? ''}`}
-      role={embedded ? 'region' : 'dialog'}
+      role={embedded ? 'group' : 'dialog'}
       aria-modal={embedded ? undefined : true}
       aria-label={displayText(title)}
       tabindex={-1}

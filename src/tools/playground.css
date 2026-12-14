@@ -1126,7 +1126,7 @@ button:disabled {
   }
   .pg-stage {
     aspect-ratio: 5 / 9;
-    min-height: 560px;
+    min-height: 640px;
   }
 }
 .pg-skill-assignment {
