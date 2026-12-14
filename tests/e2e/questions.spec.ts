@@ -12,13 +12,10 @@ test('choice：旧版の横長画像を正方形へ潰さず表示する', async
   const image = page.locator('.nq-q-prompt-img');
   await expect(image).toBeVisible({ timeout: 20_000 });
 
-  const size = await image.evaluate((element: HTMLImageElement) => ({
-    naturalRatio: element.naturalWidth / element.naturalHeight,
-    objectFit: getComputedStyle(element).objectFit,
-  }));
-  expect(size.naturalRatio).toBeGreaterThan(4);
-  // The element fills the allocated illustration area. The image itself fits inside it.
-  expect(size.objectFit).toBe('contain');
+  await expect(image).toHaveCSS('object-fit', 'contain');
+  await expect
+    .poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth / element.naturalHeight))
+    .toBeGreaterThan(4);
 });
 
 /** Playground で picture-word のサンプル（1 問目：りんごの絵）を出す */
