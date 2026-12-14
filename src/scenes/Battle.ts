@@ -418,13 +418,8 @@ export class BattleScene extends Phaser.Scene {
     const ap = this.gs.player.appearance;
     const eq = this.gs.player.equipment;
     const hk = heroKey(ap, eq, true) + '.rear';
-    addSheet(
-      this.textures,
-      hk,
-      () => heroDetailSheet(heroLook(ap, eq), 'rear'),
-      HERO_DETAIL_W,
-      HERO_DETAIL_H,
-    );
+    const rearSheet = () => heroDetailSheet(heroLook(ap, eq), 'rear');
+    addSheet(this.textures, hk, rearSheet, HERO_DETAIL_W, HERO_DETAIL_H);
     this.heroSprite = createHeroBattleSprite(this, this.layout.hero.x, this.layout.hero.y, hk)
       .setOrigin(0.5, 1)
       .setScale(this.layout.hero.scale / HERO_DETAIL)
