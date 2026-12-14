@@ -146,7 +146,7 @@ async function readSlot(
   };
 }
 
-async function recoverState(primary: unknown, backup: unknown): Promise<RecoveredState | null> {
+export async function recoverState(primary: unknown, backup: unknown): Promise<RecoveredState | null> {
   const current = await parsedState(primary);
   if (current) return { state: current, recovered: false };
   const fallback = await parsedState(backup);
