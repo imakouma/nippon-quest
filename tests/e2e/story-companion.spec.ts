@@ -221,6 +221,7 @@ test('岩手の町へ初到着すると限定3体から選び、選んだ相棒�
       textureKey: sprite.texture.key,
     };
   });
+  expect(partner.textureKey).toMatch(/\.battle-rear$/);
   expect(partner.sourceWidth).toBeGreaterThan(32);
   expect(partner.textureKey).toMatch(/\.battle-rear$/);
   expect(Math.max(partner.width, partner.height)).toBeLessThan(140);

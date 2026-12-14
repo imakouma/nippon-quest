@@ -224,11 +224,11 @@
       "table": [
         {
           "monsterId": "iwate-iwa-kamoshika",
-          "weight": 53
+          "weight": 55
         },
         {
           "monsterId": "iwate-wankosobat",
-          "weight": 47
+          "weight": 45
         }
       ],
       "stepsPerCheck": 12,
@@ -240,15 +240,15 @@
       "table": [
         {
           "monsterId": "iwate-ryusen-uo",
-          "weight": 53
+          "weight": 55
         },
         {
           "monsterId": "iwate-iwa-kamoshika",
-          "weight": 26
+          "weight": 25
         },
         {
           "monsterId": "iwate-wankosobat",
-          "weight": 21
+          "weight": 20
         }
       ],
       "stepsPerCheck": 12,
@@ -260,19 +260,19 @@
       "table": [
         {
           "monsterId": "iwate-tono-kappa",
-          "weight": 47
+          "weight": 50
         },
         {
           "monsterId": "iwate-ryusen-uo",
-          "weight": 26
+          "weight": 25
         },
         {
           "monsterId": "iwate-iwa-kamoshika",
-          "weight": 16
+          "weight": 15
         },
         {
           "monsterId": "iwate-wankosobat",
-          "weight": 11
+          "weight": 10
         }
       ],
       "stepsPerCheck": 12,
@@ -284,19 +284,19 @@
       "table": [
         {
           "monsterId": "iwate-wakamekko",
-          "weight": 47
+          "weight": 50
         },
         {
           "monsterId": "iwate-tono-kappa",
-          "weight": 21
+          "weight": 20
         },
         {
           "monsterId": "iwate-ryusen-uo",
-          "weight": 16
+          "weight": 15
         },
         {
           "monsterId": "iwate-iwa-kamoshika",
-          "weight": 11
+          "weight": 10
         },
         {
           "monsterId": "iwate-wankosobat",

@@ -221,11 +221,11 @@
       "table": [
         {
           "monsterId": "miyagi-zundamaru",
-          "weight": 53
+          "weight": 55
         },
         {
           "monsterId": "miyagi-tanyakki",
-          "weight": 47
+          "weight": 45
         }
       ],
       "stepsPerCheck": 12,
@@ -237,15 +237,15 @@
       "table": [
         {
           "monsterId": "miyagi-sasakama-uo",
-          "weight": 53
+          "weight": 55
         },
         {
           "monsterId": "miyagi-zundamaru",
-          "weight": 26
+          "weight": 25
         },
         {
           "monsterId": "miyagi-tanyakki",
-          "weight": 21
+          "weight": 20
         }
       ],
       "stepsPerCheck": 12,
@@ -257,19 +257,19 @@
       "table": [
         {
           "monsterId": "miyagi-shiratorin",
-          "weight": 47
+          "weight": 50
         },
         {
           "monsterId": "miyagi-sasakama-uo",
-          "weight": 26
+          "weight": 25
         },
         {
           "monsterId": "miyagi-zundamaru",
-          "weight": 16
+          "weight": 15
         },
         {
           "monsterId": "miyagi-tanyakki",
-          "weight": 11
+          "weight": 10
         }
       ],
       "stepsPerCheck": 12,
@@ -281,19 +281,19 @@
       "table": [
         {
           "monsterId": "miyagi-kokeshina",
-          "weight": 47
+          "weight": 50
         },
         {
           "monsterId": "miyagi-shiratorin",
-          "weight": 21
+          "weight": 20
         },
         {
           "monsterId": "miyagi-sasakama-uo",
-          "weight": 16
+          "weight": 15
         },
         {
           "monsterId": "miyagi-zundamaru",
-          "weight": 11
+          "weight": 10
         },
         {
           "monsterId": "miyagi-tanyakki",

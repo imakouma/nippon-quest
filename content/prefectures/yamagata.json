@@ -187,11 +187,11 @@
       "table": [
         {
           "monsterId": "yamagata-shogi-commander",
-          "weight": 53
+          "weight": 55
         },
         {
           "monsterId": "yamagata-sakuranboy",
-          "weight": 47
+          "weight": 45
         }
       ],
       "stepsPerCheck": 12,
@@ -203,15 +203,15 @@
       "table": [
         {
           "monsterId": "yamagata-yukemurin",
-          "weight": 53
+          "weight": 55
         },
         {
           "monsterId": "yamagata-shogi-commander",
-          "weight": 26
+          "weight": 25
         },
         {
           "monsterId": "yamagata-sakuranboy",
-          "weight": 21
+          "weight": 20
         }
       ],
       "stepsPerCheck": 12,
@@ -223,19 +223,19 @@
       "table": [
         {
           "monsterId": "yamagata-imoni-nabe",
-          "weight": 47
+          "weight": 50
         },
         {
           "monsterId": "yamagata-yukemurin",
-          "weight": 26
+          "weight": 25
         },
         {
           "monsterId": "yamagata-sakuranboy",
-          "weight": 16
+          "weight": 15
         },
         {
           "monsterId": "yamagata-shogi-commander",
-          "weight": 11
+          "weight": 10
         }
       ],
       "stepsPerCheck": 12,
@@ -247,19 +247,19 @@
       "table": [
         {
           "monsterId": "yamagata-sakuranboy",
-          "weight": 37
+          "weight": 40
         },
         {
           "monsterId": "yamagata-shogi-commander",
-          "weight": 26
+          "weight": 25
         },
         {
           "monsterId": "yamagata-imoni-nabe",
-          "weight": 21
+          "weight": 20
         },
         {
           "monsterId": "yamagata-yukemurin",
-          "weight": 16
+          "weight": 15
         }
       ],
       "stepsPerCheck": 12,

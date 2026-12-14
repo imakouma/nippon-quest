@@ -216,11 +216,11 @@
       "table": [
         {
           "monsterId": "fukushima-momorin",
-          "weight": 58
+          "weight": 60
         },
         {
           "monsterId": "fukushima-koboshi",
-          "weight": 42
+          "weight": 40
         }
       ],
       "stepsPerCheck": 12,
@@ -232,15 +232,15 @@
       "table": [
         {
           "monsterId": "fukushima-akabekon",
-          "weight": 48
+          "weight": 50
         },
         {
           "monsterId": "fukushima-momorin",
-          "weight": 26
+          "weight": 25
         },
         {
           "monsterId": "fukushima-koboshi",
-          "weight": 26
+          "weight": 25
         }
       ],
       "stepsPerCheck": 12,
@@ -252,15 +252,15 @@
       "table": [
         {
           "monsterId": "fukushima-chijiremen",
-          "weight": 42
+          "weight": 45
         },
         {
           "monsterId": "fukushima-akabekon",
-          "weight": 32
+          "weight": 30
         },
         {
           "monsterId": "fukushima-koboshi",
-          "weight": 16
+          "weight": 15
         },
         {
           "monsterId": "fukushima-momorin",
@@ -276,19 +276,19 @@
       "table": [
         {
           "monsterId": "fukushima-koboshi",
-          "weight": 37
+          "weight": 40
         },
         {
           "monsterId": "fukushima-momorin",
-          "weight": 26
+          "weight": 25
         },
         {
           "monsterId": "fukushima-akabekon",
-          "weight": 21
+          "weight": 20
         },
         {
           "monsterId": "fukushima-chijiremen",
-          "weight": 16
+          "weight": 15
         }
       ],
       "stepsPerCheck": 12,

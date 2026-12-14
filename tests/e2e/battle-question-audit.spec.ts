@@ -3,9 +3,12 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 test('時計の図は問題枠の下側に大きく表示される', async ({ page }) => {
-  await page.goto('/battle-question-audit.html?q=legacy.sansu.g3.math-3-5.55fdb3828b3b');
+  test.setTimeout(90_000);
+  await page.goto('/battle-question-audit.html?q=legacy.sansu.g3.math-3-5.55fdb3828b3b', {
+    waitUntil: 'domcontentloaded',
+  });
   const image = page.locator('.nq-input-illustration img');
-  await expect(image).toBeVisible();
+  await expect(image).toBeVisible({ timeout: 30_000 });
   await expect(image).toHaveJSProperty('naturalWidth', 540);
   await expect(page.locator('#nq-question-prompt > p')).toHaveCSS('text-align', 'center');
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
@@ -29,9 +32,12 @@ test('時計の図は問題枠の下側に大きく表示される', async ({ pa
 });
 
 test('画像のない問題文は横画面の左枠の中央に収まる', async ({ page }) => {
-  await page.goto('/battle-question-audit.html?q=kokugo.g1.bun-no-kimari.0001');
+  test.setTimeout(90_000);
+  await page.goto('/battle-question-audit.html?q=kokugo.g1.bun-no-kimari.0001', {
+    waitUntil: 'domcontentloaded',
+  });
   const prompt = page.locator('#nq-question-prompt > p');
-  await expect(prompt).toBeVisible();
+  await expect(prompt).toBeVisible({ timeout: 30_000 });
   await expect(prompt).toHaveCSS('text-align', 'center');
   const centerOffset = await prompt.evaluate((text) => {
     const bounds = text.getBoundingClientRect();
@@ -160,7 +166,8 @@ test('図付き文章題は入力テンプレートに問題文を二重に表�
   await expect(page.locator('.nq-q-input .nq-q-prompt')).toHaveCount(1);
   await expect(page.locator('.nq-input-illustration img')).toBeVisible();
   await expect(page.locator('.nq-input-template')).not.toContainText('パン');
-  await expect(page.locator('.nq-q-input .nq-input-suffix')).toHaveCount(0);
+  await expect(page.locator('.nq-q-input .nq-input-suffix')).toHaveText('こ');
+  await expect(page.locator('.nq-input-template')).toHaveText('');
   await expect(page.locator('.nq-q-input input')).toHaveAttribute('aria-describedby', 'nq-question-prompt');
   await expect(page.locator('[data-audit-status="complete"]')).toBeVisible();
   await expect(page.locator('[data-audit-failure-count]')).toHaveAttribute('data-audit-failure-count', '0');

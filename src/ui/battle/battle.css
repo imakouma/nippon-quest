@@ -35,6 +35,12 @@
 .nq-box-intro {
   right: 12px;
 }
+.nq-box-boss {
+  left: 576px;
+}
+.nq-box-cmd .nq-box-text {
+  line-height: 32px;
+}
 .nq-box-text {
   margin: 0;
   font-size: 24px;

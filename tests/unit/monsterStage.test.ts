@@ -131,7 +131,7 @@ describe('キャラ固有身長の戦闘表示高', () => {
 });
 
 it('仲間の体高差を保ち、極端に幅広い仲間も横の枠へ収める', () => {
-  const layout = battleLayout();
+  const layout = battleLayout('side');
   const square = { x: 0, y: 0, width: 32, height: 32 };
   expect(companionBodyTargetHeight(32, layout, square)).toBeCloseTo(48.1, 1);
   expect(companionBodyTargetHeight(100, layout, square)).toBe(90);

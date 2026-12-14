@@ -487,7 +487,7 @@
     "unit": "eigo.g4.school-life",
     "tags": ["source:yasuoka-pdf", "review:pending-human"],
     "payload": {
-      "prompt": "「右[みぎ]に曲[きょく]がってください。」を表[あらわ]す英語[えいご]はどれ？",
+      "prompt": "「右[みぎ]に曲[ま]がってください。」を表[あらわ]す英語[えいご]はどれ？",
       "choices": [
         {
           "id": "a",
@@ -509,7 +509,7 @@
       "answer": "c",
       "shuffle": true
     },
-    "explanation": "right は「右[みぎ]」、Turn right. は「右[みぎ]に曲[きょく]がってください」です。"
+    "explanation": "right は「右[みぎ]」、Turn right. は「右[みぎ]に曲[ま]がってください」です。"
   },
   {
     "id": "eigo.g4.school-life.0007",
