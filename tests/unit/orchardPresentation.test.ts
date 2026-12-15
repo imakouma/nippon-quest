@@ -69,6 +69,15 @@ it('keeps the full party in sync on swaps, knockouts and restart without zooming
     // Trainer, three distinct companions, and the opponent.
     const opening = models();
     expect(opening).toHaveLength(5);
+    // HP labels follow the world positions of the trainer, lead, reserves and opponent.
+    for (const slot of ['player', 'ally', 'left', 'right', 'enemy']) {
+      for (const axis of ['x', 'y']) {
+        expect(hud.style.setProperty).toHaveBeenCalledWith(
+          '--' + slot + '-' + axis,
+          expect.stringMatching(/px$/),
+        );
+      }
+    }
     expect(new Set(opening.map((object) => object.mesh)).size).toBe(5);
     for (const [width, height] of [
       [390, 664],
@@ -85,10 +94,15 @@ it('keeps the full party in sync on swaps, knockouts and restart without zooming
       expect(right![1]).toBeGreaterThan(lead![1]);
       if (width < height) expect(Math.max(left![1], right![1])).toBeLessThan(0.65);
     }
-    const swap = field.swap(1);
+    const onSwap = vi.fn(() => field.reserves.slice());
+    const swap = field.swap(1, false, onSwap);
+    now += 355;
+    frame(now);
+    expect(onSwap).toHaveReturnedWith([0, 2]);
     now += 700;
     frame(now);
     await swap;
+    expect(onSwap).toHaveBeenCalledTimes(1);
     expect(models()[1]!.mesh).toBe(opening[2]!.mesh);
     expect(new Set(models().map((object) => object.mesh))).toEqual(
       new Set(opening.map((object) => object.mesh)),

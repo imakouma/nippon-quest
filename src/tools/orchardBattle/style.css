@@ -41,64 +41,111 @@ canvas:active {
 }
 
 .topline,
-.enemy,
 .dock {
   position: absolute;
 }
 button,
-.status,
 .caption {
   box-shadow:
     0 0.18rem 0.5rem #10293c2b,
     inset 0 0 0 1px #ffffff39;
 }
 
+/* Floating nameplates share the enemy's typography, meter and position marker.
+   Keep the lead between the two outer labels as the camera rotates. */
+#hud {
+  --rail: 10.25rem;
+  --charge: 9.6rem;
+  --plate: min(9.2rem, 31vw);
+  --edge: calc(var(--plate) / 2 + max(5px, env(safe-area-inset-left), env(safe-area-inset-right)));
+  --space: calc(var(--plate) + 0.2rem);
+  --front: clamp(
+    calc(var(--edge) + var(--space)),
+    var(--ally-x, 45vw),
+    calc(100% - var(--edge) - var(--space))
+  );
+}
 .status {
   display: flex;
   align-items: center;
   gap: 0.58rem;
-  padding: 0.36rem 0.68rem;
   min-width: 0;
-  border-radius: 0.56rem;
-  background: var(--glass);
   font-variant-numeric: tabular-nums;
 }
-.enemy {
-  left: clamp(5rem, var(--enemy-x, 65vw), calc(100% - 5rem));
-  top: clamp(calc(env(safe-area-inset-top) + 3.72rem), var(--enemy-y, 32vh), 60vh);
+.status:not(.reserve) {
+  position: absolute;
+  top: clamp(calc(env(safe-area-inset-top) + 3.72rem), var(--anchor), 78vh);
   transform: translate(-50%, -100%);
-  font-size: 0.91rem;
-  width: 9.2rem;
-  padding: 0.13rem 0.34rem 0.3rem;
-  background: none;
-  border-radius: 0;
-  box-shadow: none;
-  clip-path: none;
+  font-size: min(0.91rem, 3.6vw);
+  width: var(--plate);
+  padding: 0.13rem 0.17rem 0.4rem;
+  white-space: nowrap;
   text-shadow:
     0 1.5px 2px #102433,
     1px 0 3px #102433,
     -1px 0 3px #102433;
 }
-.enemy strong {
-  font-size: 1em;
+.player {
+  left: clamp(var(--edge), var(--player-x, 20vw), calc(var(--front) - var(--space)));
+  --anchor: var(--player-y, 38vh);
 }
-.enemy .level {
+.ally {
+  --tip: #ffdf63;
+  left: var(--front);
+  --anchor: var(--ally-y, 44vh);
+}
+.enemy {
+  left: clamp(calc(var(--front) + var(--space)), var(--enemy-x, 70vw), calc(100% - var(--edge)));
+  --anchor: var(--enemy-y, 32vh);
+}
+.status:not(.reserve) .row {
+  gap: 0.14rem;
+}
+.status:not(.reserve) .level {
   color: white;
-  font-size: 0.76em;
+  font-size: max(10px, 0.76em);
   background: #11283bc9;
-  padding: 0.14em 0.55em;
+  padding: 0.14em 0.39em;
   border-radius: 1.3em;
 }
-.enemy .badge {
-  display: none;
-}
-.enemy:after {
+.status:not(.reserve)::after {
   content: '';
   position: absolute;
-  bottom: -0.24rem;
-  left: calc(50% - 0.23rem);
-  border: 0.23rem solid transparent;
-  border-top-color: #fff;
+  bottom: -0.17rem;
+  left: calc(50% - 0.26rem);
+  border: 0.26rem solid transparent;
+  border-top-color: var(--tip, white);
+  filter: drop-shadow(0 1px 1px #13283e);
+}
+.bench {
+  --plate: min(7.5rem, 28vw);
+  --start: calc(max(var(--gutter), env(safe-area-inset-left)) + var(--rail) + var(--half));
+  --end: calc(max(var(--gutter), env(safe-area-inset-right)) + var(--charge) + var(--half));
+  --half: calc(var(--plate) / 2 + 0.15rem);
+  --middle: clamp(
+    calc(var(--start) + var(--half)),
+    (var(--left-x) + var(--right-x)) / 2,
+    calc(100% - var(--end) - var(--half))
+  );
+}
+.bench .status {
+  transform: translate(-50%, 0);
+  padding: 0.68rem 0.2rem 0;
+  font-size: min(0.8rem, 3.4vw);
+}
+.bench .status::after {
+  top: 0;
+  bottom: auto;
+  border-top-color: transparent;
+  border-bottom-color: white;
+}
+.left {
+  left: clamp(var(--start), var(--left-x), calc(var(--middle) - var(--half)));
+  --anchor: var(--left-y, 63vh);
+}
+.right {
+  left: clamp(calc(var(--middle) + var(--half)), var(--right-x), calc(100% - var(--end)));
+  --anchor: var(--right-y, 63vh);
 }
 .stats {
   flex: 1;
@@ -247,9 +294,6 @@ button:disabled {
   background: #ffda50;
 }
 
-.hero {
-  background: linear-gradient(155deg, #84cfff, #3e62af);
-}
 .badge.skill,
 .badge.attack {
   background: linear-gradient(150deg, #ff893d, #de3d1b);
@@ -266,8 +310,11 @@ button:disabled {
 .badge.recruit {
   background: linear-gradient(150deg, #ffadba, #ef4c86);
 }
-.dock {
+.dock,
+.bench {
   --gap: 0.42rem;
+}
+.dock {
   --row: max(48px, 3.56rem);
   --block: calc(2 * var(--row) + var(--gap));
   bottom: var(--bottom);
@@ -275,21 +322,16 @@ button:disabled {
   right: max(var(--gutter), env(safe-area-inset-right));
   display: grid;
   gap: var(--gap);
-  grid-template-columns: minmax(0, 1fr) 9.6rem min(28%, 14.6rem);
+  grid-template-columns: minmax(0, 1fr) 9.6rem;
   grid-template-rows: var(--block);
-  grid-template-areas: 'commands tools status';
+  grid-template-areas: 'commands tools';
 }
-.team,
 .actions,
 .tools {
   display: grid;
   gap: var(--gap);
   grid-template-rows: repeat(2, var(--row));
   grid-template-columns: minmax(0, 1fr);
-}
-.team {
-  grid-area: status;
-  position: relative;
 }
 .tools {
   grid-area: tools;
@@ -606,16 +648,20 @@ button:disabled {
     --unit: 14px;
     --gutter: clamp(9px, 3vmin, 15px);
   }
+  .dock,
+  .bench {
+    --gap: 5px;
+  }
   .dock {
     --row: 46px;
-    --gap: 5px;
-    grid-template-columns: minmax(0, 1fr) 9rem 25%;
+    grid-template-columns: minmax(0, 1fr) 9rem;
   }
-  .status {
-    padding: 0.27rem 0.46rem;
-    gap: 0.33rem;
+  #hud {
+    --plate: min(8rem, 20vw);
   }
-  .status .badge,
+  .bench {
+    --plate: 6.9rem;
+  }
   .actions .badge {
     width: 1.7rem;
     height: 1.7rem;
@@ -628,16 +674,13 @@ button:disabled {
   .actions .move-info strong {
     font-size: 0.94rem;
   }
-  .team .level {
-    font-size: 0.7rem;
-  }
 }
 @media (max-width: 730px) and (min-aspect-ratio: 5/4) {
-  .team .badge {
+  .camera span {
     display: none;
   }
   .dock {
-    grid-template-columns: minmax(0, 1fr) 8.5rem 22%;
+    grid-template-columns: minmax(0, 1fr) 8.5rem;
   }
   .actions small {
     font-size: 10px;
@@ -663,13 +706,9 @@ button:disabled {
   }
   .dock {
     --row: max(46px, 3.27rem);
-    grid-template-areas: 'status tools' 'commands commands';
+    grid-template-areas: '. tools' 'commands commands';
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
     grid-template-rows: repeat(2, var(--block));
-  }
-  .team .status {
-    gap: 0.45rem;
-    padding: 0.32rem 0.57rem;
   }
   .actions,
   .actions.commands {
@@ -712,9 +751,6 @@ button:disabled {
   .actions small {
     font-size: 10px;
   }
-  .team .badge {
-    display: none;
-  }
   .gauge .subject {
     font-size: 10.5px;
   }
@@ -733,21 +769,15 @@ button:disabled {
   flex: none;
   filter: drop-shadow(0 2px 1px #07142070);
 }
-.lead {
-  display: none;
-  color: #ffe388;
-  font-size: 0.61rem;
-}
-.lineup {
+.lineup,
+.bench {
   --command-height: max(44px, 2.95rem);
   --lineup-height: calc(4 * var(--command-height) + 3 * var(--gap));
-  grid-template-columns: minmax(0, 1fr) 9.6rem min(31%, 15.2rem);
+}
+.lineup {
+  grid-template-columns: minmax(0, 1fr) var(--charge);
   grid-template-rows: var(--lineup-height);
   align-items: end;
-}
-.lineup .team {
-  height: var(--lineup-height);
-  grid-template-rows: 1fr 1fr 0.85fr;
 }
 .lineup .tools {
   height: var(--block);
@@ -755,81 +785,39 @@ button:disabled {
 .lineup .actions.commands {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: repeat(4, var(--command-height));
-  width: min(10.25rem, 100%);
+  width: min(var(--rail), 100%);
 }
-.lineup .lead {
-  display: block;
-  margin-right: auto;
-}
-.lineup .ally {
-  box-shadow:
-    inset 0.18rem 0 #ffe06a,
-    inset 0 0 0 1px #ffffff4d;
-}
-.bench {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gap);
-}
-.waiting {
-  gap: 0.22rem;
-  padding: 0.27rem 0.4rem;
-  font-size: max(11px, 0.76rem);
-  background: #113248e8;
-}
-.waiting .portrait {
-  width: 1.85rem;
-  height: 1.85rem;
-}
-.waiting .level {
-  display: none;
-}
-.waiting .bar {
-  height: max(14px, 0.92rem);
-}
-.waiting .bar span {
-  font-size: max(11px, 0.68rem);
-}
-.waiting:has(.bar[aria-valuenow='0']) {
-  filter: grayscale(1);
-}
-
 @media (min-aspect-ratio: 5/4) and (max-height: 510px), (min-width: 731px) and (max-width: 850px) {
-  .lineup {
-    grid-template-columns: minmax(0, 1fr) 8.8rem min(34%, 15.2rem);
-    --command-height: 44px;
+  #hud {
+    --rail: clamp(108px, 16.7vw, 9.6rem);
+    --charge: 8.8rem;
   }
-  .lineup .actions.commands {
-    width: clamp(108px, 16.7vw, 9.6rem);
+  .lineup {
+    --command-height: 44px;
   }
   .lineup .actions.commands button {
     padding: 0.28rem 0.5rem;
     gap: 0.42rem;
     font-size: 1rem;
   }
-  .lineup .team {
-    height: calc(3 * var(--row) + 2 * var(--gap));
-  }
-  .lineup .waiting {
-    padding: 0.22rem 0.3rem;
-    gap: 0.18rem;
-  }
-  .waiting .portrait {
-    width: 1.6rem;
-    height: 1.6rem;
-  }
 }
 @media (max-aspect-ratio: 4/5), (max-width: 730px) and (max-aspect-ratio: 5/4) {
-  .lineup {
-    --block: max(50px, 3.64rem);
-    --command-height: max(46px, 3.24rem);
-    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
-    grid-template-areas: 'commands status' 'commands tools';
-    grid-template-rows: calc(var(--lineup-height) - var(--block) - var(--gap)) var(--block);
+  /* Portrait controls sit below both labels, leaving the full width free. */
+  .bench {
+    --rail: 0px;
+    --charge: 0px;
   }
-  .lineup .team {
-    height: 100%;
-    grid-template-rows: repeat(3, minmax(0, 1fr));
+  .bench .status {
+    top: min(var(--anchor), calc(100% - var(--bottom) - var(--lineup-height) - 3.5rem));
+  }
+  .lineup,
+  .bench {
+    --command-height: max(46px, 3rem);
+  }
+  .lineup {
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
+    grid-template-areas: 'commands tools';
+    grid-template-rows: var(--lineup-height);
   }
   .lineup .actions.commands {
     width: 100%;
@@ -838,78 +826,23 @@ button:disabled {
     padding: 0.26rem 0.65rem;
     gap: 0.48rem;
   }
-  .lineup .team .status {
-    padding: 0.21rem 0.48rem;
-    gap: 0.42rem;
-  }
-  .lineup .team .waiting {
-    padding: 0.15rem 0.27rem;
-    gap: 0.19rem;
-  }
-  .lineup .team .row {
-    font-size: 0.9rem;
-  }
-  .lineup .team .waiting .row {
-    font-size: max(10px, 0.74rem);
-  }
-  .lineup .team .waiting .portrait {
-    width: 1.55rem;
-    height: 1.55rem;
-  }
-  .lineup .team .player .badge,
-  .lineup .team .ally .portrait {
-    width: 1.87rem;
-    height: 1.87rem;
-  }
-  .lineup .team .bar {
-    margin-top: 0.15rem;
-  }
-  .lineup .tools {
-    display: block;
-  }
-  .lineup .gauge {
-    width: 100%;
-    height: 100%;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: 1.12fr 1fr 1fr;
-    gap: 0.08rem 0.44rem;
-    padding: 0.22rem 0.52rem;
-  }
-  .lineup .gauge strong {
-    grid-column: span 2;
-    justify-content: center;
-    font-size: max(11px, 0.75rem);
-  }
-  .lineup .subject {
-    font-size: max(10px, 0.66rem);
-    grid-template-columns: 4.5em minmax(0, 1fr) 2em;
-    gap: 0.07rem;
-  }
-  .lineup .track {
-    height: 0.32rem;
-  }
   .lineup .caption {
     font-size: 0.9rem;
     padding: 0.6rem 0.4rem;
   }
 }
 @media (max-width: 365px) {
-  .lineup {
+  .lineup,
+  .bench {
     --command-height: 44px;
     --gap: 4px;
+  }
+  .lineup {
     grid-template-columns: minmax(0, 0.65fr) minmax(0, 1fr);
   }
   .lineup .actions.commands button {
     padding: 0.28rem 0.35rem;
     gap: 0.29rem;
-  }
-  .lineup .lead {
-    display: none;
-  }
-  .lineup .team .waiting .portrait {
-    height: 1.22rem;
-    width: 1.22rem;
   }
   .lineup .gauge {
     padding: 0.18rem 0.25rem;

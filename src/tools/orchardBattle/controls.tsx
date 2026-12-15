@@ -17,7 +17,6 @@ const portraits: Record<string, string> = {
 };
 
 const icons = {
-  hero: 'M12 3a5 5 0 1 1 0 10a5 5 0 1 1 0-10M3 22a9 8 0 0 1 18 0Z',
   item: 'M3 10Q3 7 6 7H18Q21 7 21 10V19Q21 21 19 21H5Q3 21 3 19ZM8 7V5Q8 3 10 3H14Q16 3 16 5V7M3 12Q12 16 21 12M12 13V16',
   flee: 'M11 3H5Q3 3 3 5V19Q3 21 5 21H11M10 12H22M17 7L22 12L17 17',
   recruit: 'M12 21C9 18 1 13 1 7C1 1 9 0 12 6C15 0 23 1 23 7C23 13 15 18 12 21Z',
@@ -73,22 +72,20 @@ function Health({ actor }: { actor: Combatant }) {
   );
 }
 
-export function Status({ actor, side }: { actor: Combatant; side: string }) {
+type Slot = 'enemy' | 'player' | 'ally' | 'left' | 'right' | 'reserve';
+
+export function Status({ actor, side }: { actor: Combatant; side: Slot }) {
   const portrait = portraits[actor.refId];
-  const icon = actor.isHero ? 'hero' : actor.element;
   return (
-    <section class={'status ' + side} aria-label={actor.name}>
-      {portrait ? (
-        <img class="portrait" alt="" src={portrait} />
-      ) : (
-        <div class={'badge ' + icon}>
-          <Icon kind={icon} />
-        </div>
-      )}
+    <section
+      class={'status ' + side}
+      aria-label={actor.name}
+      aria-description={side === 'ally' ? ja.lead : undefined}
+    >
+      {side === 'reserve' && portrait && <img class="portrait" alt="" src={portrait} />}
       <div class="stats">
         <div class="row">
           <strong>{actor.name}</strong>
-          {side === 'ally' && <small class="lead">{ja.lead}</small>}
           <span class="level">
             {ja.level}
             {actor.level}

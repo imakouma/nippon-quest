@@ -60,8 +60,7 @@ function App() {
         if (event.t === 'swap') {
           showing = party.findIndex((m) => m.id === event.to);
           say(party[showing]!.name + '！');
-          await field.swap(showing, event.auto);
-          update();
+          await field.swap(showing, event.auto, update);
         }
         if (event.t === 'itemUsed') {
           const entry = orchardItems(state).find((o) => o.item.id === event.itemId);
@@ -139,19 +138,19 @@ function App() {
         )}
       </div>
       {!over && <Status actor={state.enemy} side="enemy" />}
+      <div class="team">
+        <Status actor={state.ally.hero} side="player" />
+        {state.companion && <Status actor={active} side="ally" />}
+        {lineup && state.companion && (
+          <div class="bench" role="group" aria-label={ja.bench}>
+            {field.reserves.map((i, slot) => {
+              const m = state.ally.monsters[i]!;
+              return m.hp > 0 && <Status key={m.id} actor={m} side={slot === 0 ? 'left' : 'right'} />;
+            })}
+          </div>
+        )}
+      </div>
       <div class={lineup ? 'dock lineup' : 'dock'}>
-        <div class="team">
-          <Status actor={state.ally.hero} side="player" />
-          {state.companion && <Status actor={active} side="ally" />}
-          {lineup && state.companion && (
-            <div class="bench" role="group" aria-label={ja.bench}>
-              {field.reserves.map((i) => {
-                const m = state.ally.monsters[i]!;
-                return <Status key={m.id} actor={m} side="waiting" />;
-              })}
-            </div>
-          )}
-        </div>
         <div class="caption" role="status">
           {state.outcome === 'ongoing' ? caption : endings[state.outcome]}
         </div>

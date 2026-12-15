@@ -281,9 +281,11 @@ export function renderer(canvas: HTMLCanvasElement) {
         gl!.drawElements(gl!.TRIANGLES, mesh.count, gl!.UNSIGNED_INT, 0);
       }
     }
+    // Read the CSS size once, before any projected labels update the DOM.
+    const { clientWidth, clientHeight } = canvas;
     return (point: Vec) => {
       const [x, y] = projectPoint(view, point, ratio);
-      return [x * canvas.clientWidth, y * canvas.clientHeight] as const;
+      return [x * clientWidth, y * clientHeight] as const;
     };
   }
   return { upload, draw };

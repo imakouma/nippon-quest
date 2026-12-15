@@ -10,6 +10,10 @@ import { near, far, trainer, actionPose, battleView, blend, clamp, ease, mix } f
 
 const { sin, cos, PI } = Math;
 const heading = Math.atan2(far[0] - near[0], far[2] - near[2]);
+const seats: Vec[] = [
+  [-2.96, 0, 4.32],
+  [0.86, 0, 4.16],
+];
 const heroHeading = Math.atan2(far[0] - trainer[0], far[2] - trainer[2]);
 const patterns: Record<string, 'spiral' | 'fan' | 'jet' | 'flash'> = {
   'sk-hono-no-mai': 'spiral',
@@ -144,12 +148,12 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
         if (knockedOut.has(id)) return;
         const phase = t * 2.2 + id;
         const hover = id === 2 ? 0.27 + sin(phase) * 0.09 : 0;
-        const spot: Vec = slot === 0 ? [-2.96, hover, 4.32] : [0.86, hover, 4.16];
+        const [x, , z] = seats[slot]!;
         const size = (id === 2 ? 0.7 : 0.75) * (slot === changingSlot ? a : 1);
         objects.push({
           mesh: pals[id]!,
-          origin: spot,
-          yaw: Math.atan2(far[0] - spot[0], far[2] - spot[2]) + sin(phase * 0.61) * 0.052,
+          origin: [x, hover, z],
+          yaw: Math.atan2(far[0] - x, far[2] - z) + sin(phase * 0.61) * 0.052,
           scale: [size, size * (1 + 0.017 * sin(phase)), size],
           material: 2,
         });
@@ -219,9 +223,18 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
       owner,
       t,
     );
-    const [ex, ey] = project([fruit[0], fruit[1] + 2.28, fruit[2]]);
-    hud.style.setProperty('--enemy-x', ex + 'px');
-    hud.style.setProperty('--enemy-y', ey + 'px');
+    // Pin labels to the same camera projection as the models. A contact dash
+    // leaves its label at takeoff so the target's HP stays readable at impact.
+    function pin(slot: string, [x, y, z]: Vec, offset: number) {
+      const [px, py] = project([x, y + offset, z]);
+      hud.style.setProperty('--' + slot + '-x', px + 'px');
+      hud.style.setProperty('--' + slot + '-y', py + 'px');
+    }
+    pin('enemy', contact && fromEnemy ? far : fruit, 2.28);
+    pin('player', owner, 3.4);
+    pin('ally', contact && !fromEnemy ? near : paw, [2.28, 1.95, 1.74][index]!);
+    pin('left', seats[0]!, 0);
+    pin('right', seats[1]!, 0);
     if (!number.hidden) {
       const [x, y] = project([
         end[0],
@@ -229,8 +242,8 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
         end[2],
       ]);
       number.style.left = x + 'px';
-      // Keep the hit value clear of the enemy's floating name and HP.
-      number.style.top = fromEnemy ? Math.max(32, y) + 'px' : 'max(1.4rem, calc(' + y + 'px - 4.25rem))';
+      // Leave room for the target's name and HP on both sides.
+      number.style.top = 'max(1.4rem, calc(' + y + 'px - 4.25rem))';
     }
   }
   requestAnimationFrame(frame);
@@ -256,7 +269,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
       drag = tilt = 0;
       return camera;
     },
-    async swap(to: number, afterKnockout = false) {
+    async swap(to: number, afterKnockout = false, onChange?: () => void) {
       const previous = index;
       changingSlot = waiting.indexOf(to);
       await animate(reduced.matches ? 100 : 650, (p) => {
@@ -264,6 +277,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
           if (afterKnockout) knockedOut.add(previous);
           waiting[changingSlot] = previous;
           index = to;
+          onChange?.();
         }
         swapScale = reduced.matches ? 1 : 0.015 + 0.985 * ease(Math.abs(2 * p - 1));
       });

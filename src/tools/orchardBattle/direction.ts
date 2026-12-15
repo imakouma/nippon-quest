@@ -23,6 +23,8 @@ export function battleView(
   const narrow = clamp((1.54 - ratio) / 0.99);
   // Short landscape screens need a little more space for the two HUD columns.
   const compact = clamp((540 - viewportHeight) / 210) * clamp((ratio - 1.04) * 4);
+  // Leave room under the reserves for HP on short portrait displays.
+  const lift = clamp((ratio - 0.48) / 0.08) * clamp((1 - ratio) / 0.19);
   const yaw = (0.12 + angle + 0.078 * Math.sin(seconds * 0.32)) * (1 - 0.57 * narrow) - 0.19 * narrow;
   const radius = 12.94 + narrow * 0.79 + Math.max(angle, 0) * 1.53;
   return {
@@ -31,7 +33,11 @@ export function battleView(
       3.51 + height + 3.59 * narrow + 0.15 * Math.sin(seconds * 0.44),
       Math.cos(yaw) * radius,
     ],
-    focus: [-0.62 - 0.87 * narrow - 0.24 * compact, 0.94 - 0.9 * narrow - 0.64 * compact, -0.44],
+    focus: [
+      -0.62 - 0.87 * narrow - 0.24 * compact,
+      0.94 - 0.9 * narrow - 0.64 * compact - 1.95 * lift,
+      -0.44,
+    ],
     lens: Math.min(2.1, ratio * (1.39 + 0.86 * narrow)) * (1 - 0.16 * compact),
   };
 }
