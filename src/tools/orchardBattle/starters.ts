@@ -19,6 +19,7 @@ export function kodamaru() {
       );
     }
     m.ell('#79722d', s * 0.13, 0.34, -0.41, 0.128, 0.093, 0.27, -0.32, -s * 0.26);
+    m.part(5);
     // Two ranks of leaf-shaped flight feathers fan out from the shoulders.
     m.ell('#a59335', s * 0.67, 0.716, -0.06, 0.39, 0.28, 0.135, 0, 0.22 * s, 0.42 * s);
     for (let i = 0; i < 6; i++) {
@@ -56,6 +57,7 @@ export function kodamaru() {
       }
     }
     m.ell('#996038', s * 0.636, 0.852, 0.058, 0.31, 0.079, 0.097, 0, 0.2 * s, 0.82 * s);
+    m.part(0);
   }
   m.ell('#9c542b', 0, 1.02, 0, 0.586, 0.449, 0.492, 0, 0, 0, 24);
   m.ell('#753b23', 0, 1.183, -0.018, 0.585, 0.329, 0.507, 0, 0, 0, 24);
@@ -140,6 +142,7 @@ export function izumiko() {
   m.ell('#b5f8ff', 0, 0.831, 0.07, 0.416, 0.215, 0.402);
   m.ell('#fff8da', 0, 0.923, 0.255, 0.43, 0.226, 0.268, 0, 0, 0, 20);
   for (const s of [-1, 1]) {
+    m.part(6);
     // A swept-up silhouette and a turquoise edge running down both faces of each fin.
     m.ell('#237cde', s * 0.71, 1.081, -0.053, 0.536, 0.22, 0.338, 0, s * 0.22, s * 0.262, 20);
     m.ell('#35bbf0', s * 0.746, 1.028, -0.07, 0.56, 0.185, 0.32, 0, s * 0.22, s * 0.337, 20);
@@ -164,6 +167,7 @@ export function izumiko() {
         10,
       );
     }
+    m.part(0);
     m.ell('#194c9a', s * 0.244, 1.144, 0.401, 0.14, 0.158, 0.066, 0, s * 0.36);
     m.ell('#fffced', s * 0.243, 1.13, 0.417, 0.133, 0.143, 0.068, 0, s * 0.36);
     m.ell('#0879a3', s * 0.217, 1.129, 0.477, 0.091, 0.119, 0.043, 0, s * 0.37);

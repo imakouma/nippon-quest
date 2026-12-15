@@ -2,52 +2,91 @@ import { createRng } from '../../core/rng';
 import { model, type Vec, type Model } from './geometry';
 
 const { sin, cos, PI } = Math;
+
+const slope = (x: number, z: number) => {
+  const d = Math.hypot(x, z);
+  const t = Math.min(1, Math.max(0, (d - 6) / 12));
+  return (
+    t *
+      t *
+      (3 - 2 * t) *
+      (1.68 + 1.26 * sin(0.21 * x + 0.11 * z) + 0.72 * cos(0.32 * z) + 0.56 * sin(0.38 * x - 0.21 * z)) +
+    Math.max(0, d - 23) * 0.036
+  );
+};
+const lane = (z: number) => 7.8 + 2.6 * sin(z * 0.257) + Math.min(0, z + 6) * 0.98;
 export function meadow() {
   const m = model();
-  m.face('#ffffff', [-70, 0, -70], [-70, 0, 70], [70, 0, 70], [70, 0, -70]);
+  // One continuous surface under the battle, lane, trees and distant farm.
+  const point = (x: number, z: number): Vec => [x, slope(x, z), z];
+  for (let x = -40; x < 40; x++)
+    for (let z = -40; z < 40; z++)
+      m.face('#ffffff', point(x, z), point(x, z + 1), point(x + 1, z + 1), point(x + 1, z));
   return m;
 }
-
-// Distant scenery falls away into a cooler palette over the orchard ridge.
+export function sky() {
+  const m = model();
+  m.ell('#ffffff', 0, 0, 0, 83, 83, 83, 0, 0, 0, 36);
+  return m;
+}
 export function horizon() {
   const m = model(),
-    rng = createRng('iwaki');
-  for (let i = 0; i < 33; i++) {
-    const a = (i * 2 * PI) / 33,
-      r = 30 + 6 * rng.next(),
-      h = 2.5 + 3.7 * rng.next();
-    m.ell('#559692', sin(a) * r, -2, cos(a) * r, 8, h + 2, 6, 0, a, 0, 12);
-    m.ell('#86bb52', sin(a) * 18, -2, cos(a) * 18, 6, 3 + rng.next() * 2.5, 5, 0, a, 0, 10);
-    if (i % 3 === 0) {
-      for (let j = -3; j <= 3; j++) {
-        const t = a + j * 0.054;
-        m.ell(
-          '#ffffff',
-          sin(t) * 41,
-          6.5 + sin(a * 4) * 2.5,
-          cos(t) * 41,
-          3,
-          2.8 - j * j * 0.21,
-          2,
-          0,
-          t,
-          0,
-          10,
-        );
+    rng = createRng('mount-iwaki');
+  // Irregular ridge lines and a split volcanic summit behind the orchard.
+  for (let layer = 0; layer < 3; layer++) {
+    const radius = 32 + layer * 10;
+    const ridge = (i: number, h: number): Vec => {
+      const a = (i * 2 * PI) / 480;
+      const folds = sin(a * 19 + layer) * 0.53 + cos(a * 53) * 0.24 + sin(a * 85) * 0.16;
+      const summit = Math.exp(-(((a - 3.13) / 0.235) ** 2)) * (1 + 0.11 * sin(a * 41));
+      const peak =
+        3.4 +
+        2.2 * layer +
+        2.21 * sin(a * 5 + layer) +
+        1.8 * cos(a * 9 - layer) +
+        folds +
+        (layer === 2 ? 8.3 * summit : 0);
+      const r = radius + (h - 1) * (layer === 2 ? 18 : 6) + folds * 1.7;
+      return [sin(a) * r, -1 + (peak + 1) * h, cos(a) * r];
+    };
+    for (let i = 0; i < 480; i++)
+      for (let j = 0; j < 8; j++) {
+        const a = ridge(i, j / 8),
+          b = ridge(i + 1, j / 8),
+          c = ridge(i + 1, (j + 1) / 8),
+          d = ridge(i, (j + 1) / 8);
+        const color = ['#47845c', '#346973', '#506d91'][layer]!;
+        m.face(color, a, b, c, d);
       }
-    }
-    for (let j = 0; j < 4; j++) {
-      const t = a + j * 0.053,
-        b = sin(t) * 16,
-        z = cos(t) * 16;
-      const top = 1.78 + rng.next() * 1.78;
-      m.ell('#437551', b, top * 0.39, z, 1.16, top * 0.6, 1.07, 0, t, 0, 8);
-      m.ell('#47824e', b, top * 0.78, z, 0.83, 0.47 * top, 0.79, 0, t, 0, 8);
+  }
+  for (let i = 0; i < 390; i++) {
+    const a = rng.next() * PI * 2,
+      r = 19 + rng.next() * 11,
+      x = sin(a) * r,
+      z = cos(a) * r,
+      y = slope(x, z);
+    const height = 1.28 + rng.next() * 2.28;
+    const crown = rng.pick(['#236749', '#387e4a', '#43783a', '#488b4b']);
+    m.ell(crown, x, y + 0.48, z, height * 0.41, height * 0.54, height * 0.41, 0, a, 0, 8);
+    for (let j = 0; j < 3; j++) {
+      const offset = a + j * 2.1;
+      m.ell(
+        crown,
+        x + cos(offset) * height * 0.27,
+        y + height * (0.36 + 0.32 * rng.next()),
+        z + sin(offset) * height * 0.27,
+        height * 0.255,
+        height * 0.283,
+        height * 0.251,
+        0,
+        offset,
+        0,
+        6,
+      );
     }
   }
   return m;
 }
-
 function house(m: Model, x: number, z: number) {
   const wall = '#ffe7b6',
     trim = '#984d35',
@@ -98,144 +137,143 @@ export function orchard() {
     r = createRng('fuji-orchard'),
     rand = r.next;
   function tree(x: number, z: number, s: number) {
-    const y = 3.02 * s;
-    const bark = '#8e5129';
-    m.rod(bark, [x, -0.05, z], [x - 0.14, y, z], 0.31 * s, 0.15 * s, 9);
-    for (let i = 0; i < 6; i++) {
-      const a = (i * PI) / 3,
-        b = x + 1.08 * s * cos(a),
-        d = z + 1.08 * s * sin(a),
-        h = y + rand() * 0.38;
-      m.rod('#99562c', [x - 0.06, y * 0.37, z], [b, h, d], 0.16 * s, 0.076 * s, 7);
-      m.rod('#764024', [x, 0.32, z], [x + 0.58 * cos(a), -0.025, z + 0.58 * sin(a)], 0.17, 0.077, 6);
-      m.ell(i % 2 ? '#579939' : '#478239', b, h, d, 1.04 * s, 0.98 * s, 1.07 * s, 0, a, 0, 10);
-      for (let j = 0; j < 4; j++) {
-        const t = a + j * 1.57;
-        m.ell(
-          r.pick(['#68aa32', '#83bd38', '#98c93e', '#3f8b3a']),
-          b + 0.61 * s * sin(t),
-          h + (0.24 + rand() * 0.57) * s,
-          d + 0.59 * s * cos(t),
-          0.76 * s,
-          0.67 * s,
-          0.72 * s,
-          0,
-          t,
-          0,
-          8,
-        );
-      }
-      for (let j = 0; j < 4; j++) {
-        const t = a + (j - 1.5) * 0.48,
-          u = b + cos(t) * s,
-          v = d + sin(t) * s,
-          w = h + (rand() - 0.7) * s;
-        m.ell(j % 2 ? '#ef3820' : '#fc5124', u, w, v, 0.153 * s, 0.162 * s, 0.153 * s, 0, 0, 0, 9);
-        m.ell('#a9cb38', u + 0.063 * s, w + 0.17 * s, v, 0.122 * s, 0.037 * s, 0.063 * s, 0, t, 0.41, 6);
+    const ground = slope(x, z);
+    const y = 3.5 * s + ground;
+    m.rod('#70402b', [x, ground - 0.2, z], [x - 0.14, y, z], 0.32 * s, 0.145 * s, 9);
+    for (let i = 0; i < 7; i++) {
+      const a = (i * PI * 2) / 7 + sin(x),
+        reach = (0.84 + rand() * 0.8) * s;
+      const b = x + reach * cos(a),
+        d = z + reach * sin(a),
+        h = y + rand() * 0.97 * s;
+      m.rod('#65402b', [x - 0.06, ground + 1.12 * s, z], [b, h, d], 0.155 * s, 0.056 * s, 7);
+      for (let j = 0; j < 6; j++) {
+        const t = a + j * 1.1,
+          q = rand() * 0.42 + 0.64;
+        const u = b + cos(t) * s * 0.75,
+          v = d + sin(t) * s * 0.75,
+          w = h + (rand() - 0.41) * s;
+        const col = r.pick(['#518b30', '#589b3d', '#85ad2e', '#367d35', '#6aa73d']);
+        m.ell(col, u, w, v, s * q, s * q * 0.76, s * q, 0, t, 0, 8);
+        // Small leaf sprays break up the smooth crown's outline.
+        for (let k = 0; k < 24; k++) {
+          const ang = k * 2.4,
+            dy = rand() * 2 - 1,
+            wid = Math.sqrt(1 - dy * dy) * s * q;
+          const px = u + wid * cos(ang),
+            pz = v + wid * sin(ang),
+            py = w + dy * s * q * 0.73;
+          const l = s * (0.1 + 0.16 * rand());
+          const shade = dy < -0.3 ? '#2f7536' : r.pick(['#99c64a', '#79b142', '#528e37', '#69a438']);
+          m.face(
+            shade,
+            [px - l, py, pz],
+            [px, py - l * 0.5, pz + l * 0.8],
+            [px + l, py + l * 0.35, pz],
+            [px, py + l * 0.63, pz - l * 0.4],
+          );
+        }
+        if (j < 4) {
+          const f = w - 0.83 * q * s;
+          m.ell('#e83722', u, f, v, 0.16 * s, 0.169 * s, 0.16 * s, 0, t, 0, 9);
+          m.ell('#76af31', u + 0.062 * s, f + 0.16 * s, v, 0.113 * s, 0.037 * s, 0.065 * s, 0, t, 0.42, 6);
+        }
       }
     }
-    m.ell('#8fc23a', x, y + 1.03 * s, z, 1.44 * s, 1.14 * s, 1.29 * s, 0, 0, 0, 12);
+    m.ell('#609b33', x, y + 0.72 * s, z, 1.49 * s, 1.2 * s, 1.51 * s, 0, 0, 0, 10);
   }
-  house(m, -2.6, -12.2);
+  // Keep the fruit trees on the flanks. Leave the view down the valley open.
   for (const [x, z, s] of [
-    [-6.5, -5.4, 1.15],
-    [6, -6.8, 1],
-    [-7.5, 1.7, 1.25],
-    [7.6, 0.1, 1.17],
-    [-8.3, 7, 1],
-    [5.9, 7.5, 1.22],
-    [-10.8, -10.4, 1],
-    [2.7, -12, 0.8],
-    [11, -10, 1.3],
-    [-1, 12, 0.9],
+    [-8.5, -4.8, 1.4],
+    [-12, 1.4, 1.2],
+    [-14, -8, 1.1],
+    [-18, -6, 1.05],
+    [9, -10, 1.36],
+    [14, -12.5, 1.15],
+    [11, -2, 0.96],
+    [-14, 8, 1.17],
+    [-5.8, -19, 0.84],
+    [17, -18, 0.84],
   ] as Vec[])
     tree(x, z, s);
-  // Staggered fence with an opening on the lane to the cottage.
-  for (let i = 0; i < 42; i++) {
-    if (i === 19 || i === 20 || i === 21 || i === 22) continue;
-    const a = (i * 2 * PI) / 42,
-      x = sin(a) * 9.25,
-      z = cos(a) * 8.38;
-    const b = a + (2 * PI) / 42;
-    m.rod('#ba7539', [x, 0, z], [x, 1.05, z], 0.104, 0.098, 5);
-    m.ell('#e6ac64', x, 1.045, z, 0.115, 0.047, 0.115, 0, 0, 0, 6);
-    if (i !== 18)
-      for (const h of [0.38, 0.79])
-        m.rod('#d69248', [x, h, z], [sin(b) * 9.25, h, cos(b) * 8.38], 0.071, 0.071, 6);
+  for (let i = 0; i < 14; i++) {
+    const x = -7.7 - 0.56 * i,
+      z = 3.5 - i * 1.8,
+      y = slope(x, z);
+    m.rod('#9b6239', [x, y - 0.03, z], [x, y + 1.06, z], 0.096, 0.08, 6);
+    for (const h of [0.42, 0.84])
+      m.rod('#c88a4a', [x, y + h, z], [x - 0.56, slope(x - 0.56, z - 1.8) + h, z - 1.8], 0.079, 0.079, 6);
   }
-  for (let i = 0; i < 135; i++) {
-    const a = rand() * PI * 2,
-      d = 8.7 + rand() * 5.3;
-    m.ell(
-      r.pick(['#3c813a', '#468d41', '#79b138']),
-      cos(a) * d,
-      0.31,
-      sin(a) * d,
-      1.1,
-      rand() * 0.68 + 0.35,
-      0.91,
-      0,
-      0,
-      0,
-      7,
+  const home = model();
+  house(home, 0, 0);
+  const start = m.vertices.length / 9;
+  for (let i = 0; i < home.vertices.length; i += 9) {
+    m.vertices.push(
+      home.vertices[i]! - 11.3,
+      home.vertices[i + 1]! + slope(-11.3, -21) - 0.21,
+      home.vertices[i + 2]! - 21,
+      ...home.vertices.slice(i + 3, i + 9),
     );
   }
-  // Individually placed clumps leave the centre readable at all camera angles.
-  for (let i = 0; i < 2550; i++) {
-    const a = rand() * PI * 2,
-      d = 4.08 + rand() * 6.8;
-    const x = cos(a) * d,
-      z = sin(a) * d * 0.94;
-    const h = (0.07 + rand() * 0.19) * Math.min(1, (d - 3.8) * 0.85);
+  for (const i of home.indices) m.indices.push(start + i);
+  for (let i = 0; i < 108; i++) {
+    const x = rand() * 44 - 22,
+      z = rand() * 33 - 24;
+    if (Math.hypot(x, z) < 10 || Math.abs(x - lane(z)) < 1.9) continue;
+    const size = 0.38 + rand() ** 2 * 1.33;
+    const leaf = r.pick(['#468232', '#397d32', '#669a36']);
+    for (let j = 0; j < 7; j++) {
+      const u = x + 0.55 * size * cos(j * 2.4),
+        v = z + 0.51 * size * sin(j * 2.4),
+        w = size * (0.36 + rand() * 0.32);
+      m.ell(j % 3 ? leaf : '#639e41', u, slope(u, v) + w * 0.16, v, w, w * 0.91, w, 0, j, 0, 8);
+    }
+  }
+  return m;
+}
+export function grasses() {
+  const m = model(),
+    r = createRng('breeze'),
+    rand = r.next;
+  for (let i = 0; i < 13600; i++) {
+    const x = rand() * 35 - 17.5,
+      z = rand() * 29 - 19;
+    const patch = 0.55 * sin(x * 0.94 + z * 0.42) + 0.3 * cos(z * 1.25) + 0.21 * sin(2.85 * x - z);
+    const pathDistance = Math.abs(x - lane(z));
+    if (pathDistance < 0.94 + rand() * 0.42 || (patch < -0.57 && rand() < 0.58)) continue;
+    const d = Math.min(
+      Math.hypot(x + 1.8, z - 2.28),
+      Math.hypot(x - 2.82, z + 4.2),
+      Math.hypot(x + 4.52, z - 3.45),
+    );
+    const h = (0.08 + rand() * 0.11 + Math.max(0, patch) * 0.25) * Math.min(1, 0.17 + d * 0.45);
+    const y = slope(x, z) - 0.024;
+    const hue = r.pick(['#7eba43', '#93c94b', '#70ae3d', '#6cba52', '#6fb74d', '#9cca44']);
     for (let j = -1; j <= 1; j++) {
-      const t = j * 0.069;
+      const u = x + j * 0.051,
+        width = (0.038 + rand() * 0.023) * (0.6 + h * 1.7);
       m.face(
-        r.pick(['#97cc45', '#6ca62c', '#4c932d', '#b4d345']),
-        [x + t - 0.038, 0, z],
-        [x + t + 0.038, 0, z],
-        [x + t * 1.76 + 0.028, h * (j ? 0.73 : 1), z - 0.062],
+        hue,
+        [u - width, y, z],
+        [u + width, y, z],
+        [u + 0.04 + j * 0.054, y + h * (j ? 0.75 : 1), z - 0.07],
       );
     }
-    if (i % 12 === 0) {
-      const y = h + 0.1;
-      m.rod('#6a962d', [x, 0, z], [x, y, z], 0.014, 0.012, 4);
-      const c = r.pick(['#fffde8', '#ffdb3a', '#fffdf0', '#ff907a', '#fffdf0']);
+    if (i % 32 === 0 && d > 1.14 && patch > -0.48) {
+      const c = r.pick(['#fffdeb', '#ffd137', '#fffcef', '#ffe06c', '#ffb0a7']);
+      const top = y + h + 0.057;
       for (let j = 0; j < 5; j++) {
         const t = j * PI * 0.4;
-        m.ell(
+        m.face(
           c,
-          x + 0.064 * cos(t),
-          y + 0.045 * sin(t),
-          z + 0.047 * sin(t),
-          0.059,
-          0.038,
-          0.056,
-          -0.65,
-          0,
-          0,
-          5,
+          [x, top, z],
+          [x + 0.085 * cos(t - 0.61), top + 0.031, z + 0.085 * sin(t - 0.61)],
+          [x + 0.109 * cos(t), top + 0.041, z + 0.109 * sin(t)],
+          [x + 0.085 * cos(t + 0.61), top + 0.031, z + 0.085 * sin(t + 0.61)],
         );
       }
-      m.ell('#ffa82a', x, y + 0.018, z + 0.024, 0.048, 0.047, 0.048, 0, 0, 0, 6);
+      m.ell('#ffbf28', x, top + 0.025, z, 0.034, 0.026, 0.034, 0, 0, 0, 5);
     }
-  }
-  for (let i = 0; i < 228; i++) {
-    const a = rand() * PI * 2,
-      d = rand() * 4.68;
-    const s = 0.013 + rand() ** 3 * 0.057;
-    m.ell(
-      r.pick(['#e4ad64', '#f9d78c', '#c79654']),
-      cos(a) * d,
-      0.001,
-      sin(a) * d,
-      s,
-      0.33 * s,
-      s * 0.65,
-      0,
-      a,
-      0,
-      5,
-    );
   }
   return m;
 }

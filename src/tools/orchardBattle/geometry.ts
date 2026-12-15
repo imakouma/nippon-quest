@@ -98,6 +98,28 @@ export function model() {
       if (j > 0 && j < sides - 1) indices.push(base, next, i, base + 1, i + 1, next + 1);
     }
   }
-  return { vertices, indices, ell, rod, face };
+  const parts: { start: number; id: number }[] = [];
+  function part(id: number) {
+    parts.push({ start: vertices.length / 9, id });
+  }
+  return { vertices, indices, ell, rod, face, parts, part };
 }
 export type Model = ReturnType<typeof model>;
+
+export interface View {
+  eye: Vec;
+  focus: Vec;
+  lens: number;
+}
+export function viewAxes({ eye, focus }: View) {
+  const forward = unit(sub(focus, eye)),
+    right = unit(cross(forward, [0, 1, 0]));
+  return { forward, right, up: cross(right, forward) };
+}
+export function projectPoint(view: View, point: Vec, ratio: number) {
+  const { forward, right, up } = viewAxes(view),
+    v = sub(point, view.eye);
+  const dot = ([x, y, z]: Vec) => x * v[0] + y * v[1] + z * v[2];
+  const factor = (0.5 * view.lens) / dot(forward);
+  return [0.5 + (factor * dot(right)) / ratio, 0.5 - factor * dot(up)] as const;
+}

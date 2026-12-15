@@ -48,6 +48,7 @@ export function kagurabi() {
     }
   }
 
+  m.part(1);
   // Fluffy collar and small charcoal locks under the ears.
   m.ell(cream, 0, 0.916, 0.54, 0.555, 0.322, 0.515);
   for (const s of [-1, 1]) {
@@ -67,8 +68,10 @@ export function kagurabi() {
   m.ell(cream, 0, 1.758, 0.616, 0.105, 0.096, 0.18, 0.36);
   for (const s of [-1, 1]) {
     m.ell(vermilion, s * 0.415, 1.602, 0.453, 0.189, 0.132, 0.216, 0.26, 0, -s * 0.35);
+    m.part(2);
     m.ell(coat, s * 0.553, 1.449, 0.328, 0.159, 0.31, 0.217, 0.71, -s * 0.08, s * 0.49);
     m.ell(vermilion, s * 0.611, 1.324, 0.194, 0.161, 0.164, 0.2, 0.58);
+    m.part(1);
     curl(s * 0.221, 1.571, 0.941, 0.113, s * 0.396, s);
     m.ell(milk, s * 0.119, 1.622, 0.954, 0.076, 0.082, 0.067);
     m.ell(ink, s * 0.264, 1.338, 1.006, 0.109, 0.145, 0.044, 0, s * 0.5);
@@ -87,6 +90,7 @@ export function kagurabi() {
   m.ell(ink, 0, 1.222, 1.217, 0.105, 0.069, 0.069);
   m.ell('#bb8980', -0.027, 1.253, 1.271, 0.032, 0.013, 0.011);
 
+  m.part(3);
   // Tail unfurls into two golden locks with an asymmetric flame above.
   m.ell(vermilion, 0, 0.948, -0.797, 0.169, 0.36, 0.181, -0.603);
   m.ell(coat, 0, 1.126, -0.944, 0.235, 0.244, 0.228);
@@ -94,6 +98,7 @@ export function kagurabi() {
     curl(s * 0.161, 1.232, -0.976, 0.225, s * 2.161, s);
   }
   curl(0, 1.208, -1.136, 0.159, Math.PI);
+  m.part(4);
   m.ell('#ff681b', 0, 1.561, -0.969, 0.26, 0.275, 0.237);
   m.ell('#ff8120', -0.042, 1.721, -0.965, 0.168, 0.25, 0.155, 0.16, 0, -0.26);
   m.rod('#ff8e24', [-0.058, 1.809, -0.946], [0.117, 2.035, -0.886], 0.128, 0.005);

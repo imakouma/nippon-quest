@@ -1,7 +1,7 @@
 import { render } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Combatant } from '../../core/battle/types';
-import { remainingSkillMp } from '../../core/battle/skillMp';
+import { remainingSkillMp, skillMpLimit } from '../../core/battle/skillMp';
 import ja from '../../../content/i18n/orchard-battle.json';
 import { startOrchard, nextTurn, skills } from './trial';
 import { stage } from './stage';
@@ -128,14 +128,14 @@ function App() {
             (skill?.name ?? (event.command === 'defend' ? ja.defend : ja.attack)) +
             '！',
         );
-        await field!.attack(opponent, amount, skill?.element ?? '', () => {
+        await field!.attack(opponent, amount, skill?.element ?? '', event.command === 'defend', () => {
           const victim = opponent ? party[showing]! : enemy;
           victim.hp = Math.max(0, victim.hp - amount);
           update();
         });
       }
+      await field!.finish(result.state.outcome === 'victory');
       set(result.state);
-      field!.finish(result.state.outcome === 'victory');
     } finally {
       lock(false);
       say('');
@@ -145,7 +145,8 @@ function App() {
     <>
       <button
         type="button"
-        class="camera"
+        class={busy ? 'camera busy' : 'camera'}
+        disabled={busy}
         aria-label={ja.view}
         title={ja.drag}
         onClick={() => setView(field.camera())}
@@ -158,7 +159,7 @@ function App() {
           ))}
         </i>
       </button>
-      <Status actor={state.enemy} side="enemy" />
+      {state.outcome === 'ongoing' && <Status actor={state.enemy} side="enemy" />}
       <Status actor={active} side="ally" />
       <div class="caption" role="status">
         {over ? (state.outcome === 'victory' ? ja.won : ja.lost) : caption}
@@ -207,7 +208,12 @@ function App() {
                   <span class={'badge ' + (move?.element ?? '')}>
                     <Icon kind={move?.element ?? 'hit'} />
                   </span>
-                  {move?.name ?? ja.attack}
+                  <span>{move?.name ?? ja.attack}</span>
+                  {move && (
+                    <small class="points" aria-hidden="true">
+                      {ja.mp} {remainingSkillMp(active.skillMp, move.id)}/{skillMpLimit(move.id)}
+                    </small>
+                  )}
                 </button>
                 <button onClick={() => show(true)}>
                   <Icon kind="swap" />
