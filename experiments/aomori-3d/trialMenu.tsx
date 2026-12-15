@@ -88,7 +88,8 @@ function FieldPlan({ tile }: { tile: Point }) {
     <>
       {bossBattle && (
         <a class="nq-opt trial-boss-link" href={bossBattle} target="_blank" rel="noopener">
-          <RubyLabel text={`${labels.regionalBoss} ${boss.name}`} />
+          <RubyLabel text={labels.regionalBoss} />
+          <RubyLabel text={boss.name} />
         </a>
       )}
       <div class="field-plan">

@@ -137,7 +137,14 @@
   aspect-ratio: 1;
 }
 
-.trial-boss-link {
+.trial-panel .trial-boss-link {
+  flex: none;
+  flex-wrap: wrap;
+  font-size: clamp(15px, 4cqw, 22px);
+  padding: 7px 10px;
   text-align: center;
   text-decoration: none;
+}
+.trial-boss-link > span {
+  white-space: nowrap;
 }
