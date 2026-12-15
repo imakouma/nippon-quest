@@ -670,6 +670,7 @@ export class BattleScene extends Phaser.Scene {
   private async run(): Promise<void> {
     this.time.delayedCall(0, () => this.preloadCommandQuestions());
     await this.intro();
+    if (this.stopped) return;
     if (this.state.turn === 1)
       await opening.guard(this, this.opts, this.gs, this.layout.partner, this.say.bind(this));
     this.hud.set({ intro: false });
@@ -694,8 +695,12 @@ export class BattleScene extends Phaser.Scene {
   /** 暗転からあける → 敵がちらちら光って現れ、味方は右から歩いて入ってくる */
   private async intro(): Promise<void> {
     // まえの フェードが のこって いる ことが ある（タブを ほかに して いた とき）ので、まず 消す
+    const fadeDuration = 350;
+    await this.orchard?.reveal(fadeDuration);
+    if (this.stopped) return;
     this.cameras.main.resetFX();
-    this.cameras.main.fadeIn(350, 0, 0, 0);
+    // The DOM curtain already fades over both renderers for an orchard encounter.
+    if (!this.orchard) this.cameras.main.fadeIn(fadeDuration, 0, 0, 0);
     const allies: [Sprite, number][] = [[this.heroSprite, this.layout.hero.x]];
     if (this.palSprite) allies.push([this.palSprite, this.layout.partner.x]);
     allies.forEach(([sp], i) => (sp.x = OFF_RIGHT + i * 120));
