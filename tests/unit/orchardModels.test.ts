@@ -57,3 +57,19 @@ it('supplies complete triangles and finite positions, normals and colours for ea
     );
   }
 });
+
+it('keeps the traveller’s hands below the shoulders and his face above the hood', () => {
+  const { vertices } = hero();
+  const skin = [];
+  for (let i = 0; i < vertices.length; i += 9) {
+    const y = vertices[i + 1]!,
+      r = vertices[i + 6]!,
+      g = vertices[i + 7]!,
+      b = vertices[i + 8]!;
+    if (r > 0.95 && g > 0.61 && g < 0.84 && b > 0.42 && b < 0.67) skin.push(y);
+  }
+  expect(skin.some((y) => y > 0.48 && y < 0.6)).toBe(true);
+  expect(skin.some((y) => y > 0.78 && y < 1.13)).toBe(true);
+  expect(skin.some((y) => y > 1.3 && y < 1.5)).toBe(false);
+  expect(skin.some((y) => y > 1.72 && y < 1.8)).toBe(true);
+});

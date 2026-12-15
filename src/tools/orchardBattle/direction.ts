@@ -27,21 +27,7 @@ export function battleView(ratio: number, angle: number, height: number, seconds
     lens: Math.min(2.1, ratio * (1.39 + 0.86 * narrow)),
   };
 }
-export function moveView(a: View, b: View, t: number): View {
-  return { eye: blend(a.eye, b.eye, t), focus: blend(a.focus, b.focus, t), lens: mix(a.lens, b.lens, t) };
-}
 
-// Shoulder-height tracking shot. Keep left/right geography through both actors' turns.
-export function actionView(ratio: number, enemy: boolean, p: number, guard = false): View {
-  const narrow = clamp((1.4 - ratio) / 0.82);
-  const track = guard ? 0 : ease((p - 0.24) / (0.5 - 0.068 * narrow));
-  const inset = 0.14 - 0.053 * narrow;
-  const focus = blend(enemy ? far : near, enemy ? near : far, mix(inset, 1 - inset, track));
-  focus[1] = 1.02;
-  const eye = blend([3.38, 1.78, 8.3], [6.24, 2.43, 6.8], enemy ? 1 - track : track);
-  eye[2] += narrow * 2.1;
-  return { eye, focus, lens: Math.min(2.53 + track * 0.28, ratio * 4.29) };
-}
 // Preserve the distance between the bodies at impact when changing their starting positions.
 const contactAdvance = 1 - 2.11 / Math.hypot(far[0] - near[0], far[2] - near[2]);
 

@@ -1,24 +1,12 @@
 import type { Skill } from '../../core/content/schemas';
-import { model, type Vec, type View } from './geometry';
+import { model, type Vec } from './geometry';
 import { renderer, type Object3D } from './renderer';
 import { horizon, meadow, orchard, grasses, sky } from './scenery';
 import { ringoron } from './ringoron';
 import { kagurabi } from './kagurabi';
 import { izumiko, kodamaru } from './starters';
 import { hero } from './hero';
-import {
-  near,
-  far,
-  trainer,
-  actionPose,
-  actionView,
-  battleView,
-  blend,
-  clamp,
-  ease,
-  mix,
-  moveView,
-} from './direction';
+import { near, far, trainer, actionPose, battleView, blend, clamp, ease, mix } from './direction';
 
 const { sin, cos, PI } = Math;
 const heading = Math.atan2(far[0] - near[0], far[2] - near[2]);
@@ -67,9 +55,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
     contact = false,
     guard = false,
     hit = false;
-  let cut: View | undefined, previous: View | undefined;
-  let returning = 0,
-    visible = true,
+  let visible = true,
     exit = 0;
   let tracking: { x: number; y: number; angle: number; tilt: number } | undefined;
   canvas.onpointerdown = (e) => {
@@ -107,12 +93,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
     const turn = firstFrame || reduced.matches ? 1 : 1 - Math.exp(-dt / 345);
     angle = mix(angle, Math.max(-0.4, Math.min(0.94, [0, 0.64, -0.235][camera]! + drag)), turn);
     height = mix(height, [0, 1.75, -1.6][camera]! + tilt, turn);
-    const wide = battleView(ratio, angle, height, t);
-    if (launch >= 0 && !reduced.matches) {
-      const target = actionView(ratio, fromEnemy, launch, guard);
-      cut = moveView(previous ?? wide, target, ease(launch / 0.28));
-    }
-    const view = cut ? moveView(cut, wide, returning) : wide;
+    const view = battleView(ratio, angle, height, t);
     const { jump, windup, advance, impact, travel } = actionPose(launch, hit, guard, contact);
     const paw = blend(near, far, fromEnemy ? -impact * 0.047 : advance);
     const fruit = blend(far, near, fromEnemy ? advance : -impact * 0.049);
@@ -128,10 +109,10 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
       {
         mesh: boy,
         origin: trainer,
-        yaw: heading - 0.17,
+        yaw: Math.atan2(far[0] - trainer[0], far[2] - trainer[2]),
         scale: [1.15, 1.15 + 0.008 * sin(t * 2.84), 1.15],
         material: 2,
-        stance: 0.08 * sin(t * 2.84) + 0.87 * jump,
+        stance: 0.033 * sin(t * 2.84) + (fromEnemy ? -0.17 : 0.93) * jump,
       },
       {
         mesh: pals[index]!,
@@ -244,7 +225,6 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
       guard = defending;
       contact = !skill && !defending;
       hit = amount > 0;
-      previous = cut;
       let struck = false;
       pattern = skill && patterns[skill.id];
       const move = skill?.element;
@@ -267,12 +247,6 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
           exit = ease(p);
         });
       visible = !won;
-      if (cut)
-        await animate(630, (p) => {
-          returning = ease(p);
-        });
-      cut = previous = undefined;
-      returning = 0;
     },
     reset() {
       index = camera = tilt = drag = exit = 0;

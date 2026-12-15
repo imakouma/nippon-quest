@@ -47,6 +47,17 @@ void main(){
       p.xy=flutter*(p.xy-vec2(0.,1.535))+vec2(0.,1.535);n.xy=flutter*n.xy;
     }
     if(part==8.)p.y=.944+(p.y-.944)*(.08+.92*smoothstep(.0,.096,abs(mod(clock,4.86)-2.2)));
+    // Right sleeve and hand move together around the shoulder when giving a command.
+    if(part==9.){
+      mat2 signal=turn(-.92*stance);
+      p.yz=signal*(p.yz-vec2(1.53,.2))+vec2(1.53,.2);
+      n.yz=signal*n.yz;
+    }
+    if(part==10.){
+      mat2 flick=turn(.046*sin(clock*3.3)+.12*stance);
+      p.yz=flick*(p.yz-vec2(2.57,.09))+vec2(2.57,.09);
+      n.yz=flick*n.yz;
+    }
     p.z+=stance*.13*smoothstep(.05,.85,p.y);
   }
   world=origin+rot*(p*scale);

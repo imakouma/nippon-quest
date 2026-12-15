@@ -5,12 +5,8 @@ it('plays the companion turn with the real enemy, swaps, and restarts independen
   const initial = startOrchard();
   const { state, events } = nextTurn(initial);
   expect(state.enemy.hp).toBeLessThan(initial.enemy.hp);
-  expect(
-    events
-      .filter((e) => e.t === 'act')
-      .map((e) => e.side)
-      .sort(),
-  ).toEqual(['ally', 'enemy']);
+  const actors = events.flatMap((event) => (event.t === 'act' ? [event.side] : []));
+  expect(actors.sort()).toEqual(['ally', 'enemy']);
   expect(nextTurn(state, 1).state.ally.activeMonsterIndex).toBe(1);
   expect(initial.ally.activeMonsterIndex).toBe(0);
   expect(startOrchard().enemy.hp).toBe(initial.enemy.stats.hp);
