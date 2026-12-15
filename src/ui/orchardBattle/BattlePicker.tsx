@@ -3,16 +3,28 @@ import type { BackdropKind } from '../../rendering/battle/pixelArt';
 import { displayText } from '../ruby';
 import { playSfx } from '../sfx';
 import ja from '../../../content/i18n/orchard-battle.json';
+import aomoriSheet from './cast.webp';
 import './picker.css';
 
 const labels = ja.picker;
+const sheets = import.meta.glob<string>('./west/*.webp', { eager: true, import: 'default', query: '?url' });
 interface Opponent {
   id: string;
   name: string;
   isBoss: boolean;
+  form: number;
+}
+interface CastPage {
+  area: string;
+  region: string;
+  name: string;
+  columns: number;
+  rows: number;
+  opponents: readonly Opponent[];
 }
 interface PickerProps {
-  opponents: readonly Opponent[];
+  pages: readonly CastPage[];
+  initialArea: number;
   grounds: readonly BackdropKind[];
   initialEnemy: string;
   initialGround: BackdropKind;
@@ -30,6 +42,18 @@ function cell(index: number, columns: number, rows: number) {
       '%',
   };
 }
+function portrait(index: number, page: CastPage, transformed = false) {
+  const columns = transformed ? 6 : page.columns;
+  const rows = transformed ? 5 : page.rows;
+  const file =
+    page.area === 'aomori' ? aomoriSheet : sheets['./west/' + (transformed ? 'forms' : page.area) + '.webp'];
+  return {
+    ...cell(index, columns, rows),
+    backgroundImage: file ? 'url(' + file + ')' : undefined,
+    backgroundSize: columns * 100 + '% ' + rows * 100 + '%',
+  };
+}
+
 function Crown() {
   return (
     <svg class="orchard-crown" viewBox="0 0 24 24" aria-hidden="true">
@@ -96,7 +120,8 @@ export function BattlePicker(props: PickerProps) {
 }
 
 function Choices({
-  opponents,
+  pages,
+  initialArea,
   grounds,
   initialEnemy,
   initialGround,
@@ -104,10 +129,26 @@ function Choices({
   close,
   onStart,
 }: PickerProps & { close(): void }) {
+  const [area, setArea] = useState(initialArea);
+  const page = pages[area]!;
+  const { opponents } = page;
+  const [transformed, setTransformed] = useState(false);
   const [who, setWho] = useState(() => opponents.findIndex((m) => m.id === initialEnemy));
   const [place, setPlace] = useState(() => grounds.indexOf(initialGround));
   const [starting, setStarting] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
+  function chooseArea(index: number) {
+    playSfx('move');
+    const next = (index + pages.length) % pages.length;
+    setArea(next);
+    setWho(
+      Math.max(
+        0,
+        pages[next]!.opponents.findIndex((m) => m.id === initialEnemy),
+      ),
+    );
+    setTransformed(false);
+  }
   const selected = opponents[who]!;
   const arena = grounds[place]!;
   const name = displayText(selected.name);
@@ -123,7 +164,7 @@ function Choices({
         if (!finished) close();
       }
       if (e.key === 'Tab') {
-        const buttons = dialog.querySelectorAll('button');
+        const buttons = dialog.querySelectorAll<HTMLElement>('button,select');
         const first = buttons[0]!,
           last = buttons[buttons.length - 1]!;
         if (document.activeElement === (e.shiftKey ? first : last)) {
@@ -136,9 +177,42 @@ function Choices({
     return () => window.removeEventListener('keydown', key, true);
   }, [close, finished]);
   return (
-    <div ref={panel} class="orchard-selection" role="dialog" aria-modal="true" aria-label={labels.title}>
+    <div
+      ref={panel}
+      class="orchard-selection"
+      role="dialog"
+      aria-modal="true"
+      aria-label={area === 0 ? labels.title : displayText(page.name) + labels.battle}
+    >
       <header>
-        <h2>{labels.title}</h2>
+        <div class="picker-navigation">
+          <button type="button" aria-label={labels.previous} onClick={() => chooseArea(area - 1)}>
+            ‹
+          </button>
+          <label>
+            <select
+              aria-label={labels.area}
+              value={page.area}
+              onChange={(e) => chooseArea(pages.findIndex((p) => p.area === e.currentTarget.value))}
+            >
+              {[...new Set(pages.map((p) => p.region))].map((region) => (
+                <optgroup label={displayText(region)} key={region}>
+                  {pages
+                    .filter((p) => p.region === region)
+                    .map((p) => (
+                      <option value={p.area} key={p.area}>
+                        {displayText(p.name)}
+                      </option>
+                    ))}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+          <button type="button" aria-label={labels.next} onClick={() => chooseArea(area + 1)}>
+            ›
+          </button>
+        </div>
+        <h2>{area === 0 ? labels.title : labels.opponents}</h2>
         {!finished && (
           <button class="picker-back" type="button" onClick={close}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -155,7 +229,16 @@ function Choices({
           </button>
         )}
       </header>
-      <div class="picker-cast" role="group" aria-label={labels.opponents}>
+      <div
+        class="picker-cast"
+        data-area={page.area}
+        style={{
+          gridTemplateColumns: 'repeat(' + page.columns + ',1fr)',
+          gridTemplateRows: 'repeat(' + page.rows + ',1fr)',
+        }}
+        role="group"
+        aria-label={labels.opponents}
+      >
         {opponents.map((m, i) => {
           const title = displayText(m.name) + (m.isBoss ? '（' + labels.boss + '）' : '');
           return (
@@ -169,17 +252,42 @@ function Choices({
               onClick={() => {
                 playSfx('move');
                 setWho(i);
+                setTransformed(false);
               }}
             >
-              <span class="picker-portrait" style={cell(i, 6, 5)} />
+              <span class="picker-portrait" style={portrait(i, page)} />
+              {area !== 0 && (
+                <span
+                  class="picker-actor-name"
+                  style={{ fontSize: Math.min(16, 96 / displayText(m.name).length) + 'px' }}
+                >
+                  {displayText(m.name)}
+                </span>
+              )}
               {m.isBoss && <Crown />}
             </button>
           );
         })}
       </div>
       <div class="picker-places">
-        <div class="picker-picture" aria-hidden="true" style={cell(place, 4, 2)}>
-          <span class="picker-portrait" style={cell(who, 6, 5)} />
+        <div class="picker-picture" style={cell(place, 4, 2)}>
+          <span
+            class="picker-portrait"
+            style={portrait(transformed ? selected.form : who, page, transformed)}
+          />
+          {selected.form >= 0 && (
+            <button
+              type="button"
+              class="picker-form"
+              aria-pressed={transformed}
+              onClick={() => {
+                playSfx('select');
+                setTransformed(!transformed);
+              }}
+            >
+              {transformed ? labels.base : labels.form}
+            </button>
+          )}
         </div>
         <div class="picker-maps" role="group" aria-label={labels.places}>
           {grounds.map((kind, i) => (
@@ -201,7 +309,7 @@ function Choices({
       </div>
       <div class="picker-summary" aria-live="polite" aria-atomic="true">
         {selected.isBoss && <span>{labels.boss}</span>}
-        <strong>{name}</strong>
+        <strong style={{ fontSize: Math.min(23, 247 / name.length) + 'px' }}>{name}</strong>
         <Pin />
         {placeName}
       </div>
