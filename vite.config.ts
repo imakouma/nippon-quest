@@ -119,7 +119,11 @@ function questionSave(): Plugin {
       server.middlewares.use(folderSaveMiddleware(root));
     },
     configurePreviewServer(server) {
-      if (includeDeveloperTools || existsSync(resolve(root, 'dist/playground.html'))) {
+      if (
+        includeDeveloperTools ||
+        server.config.preview.port === 4174 ||
+        existsSync(resolve(root, server.config.build.outDir, 'playground.html'))
+      ) {
         server.middlewares.use(questionSaveMiddleware(root));
         server.middlewares.use(folderSaveMiddleware(root));
         server.middlewares.use((req, res, next) => {
@@ -160,7 +164,7 @@ export default defineConfig({
   },
   resolve: { alias: { '@': resolve(root, 'src') } },
   build: {
-    outDir: process.env.NQ_PREVIEW_BUILD_DIR ?? 'dist',
+    outDir: process.env.NQ_PREVIEW_BUILD_DIR,
     target: 'es2022',
     manifest: true,
     // Phaser は専用vendorチャンクへ分離済み（約1.48MB）。ゲーム側チャンクの肥大化とは区別する。

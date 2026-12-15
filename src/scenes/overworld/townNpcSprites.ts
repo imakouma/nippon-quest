@@ -31,7 +31,11 @@ export function townNpcSpriteId(role: string, placementKey: string): number {
   return residentSprites[(hash >>> 0) % residentSprites.length]!;
 }
 
-export function queueTownNpcSprites(scene: Phaser.Scene, town: boolean): void {
+export function queueTownNpcSprites(
+  scene: Phaser.Scene,
+  town: boolean,
+  xhrSettings?: Phaser.Types.Loader.XHRSettingsObject,
+): void {
   const ids = town ? [...roleSprites.values(), ...residentSprites] : [townNpcSpriteId('ferry', '')];
   for (const id of ids) {
     const key = townNpcTexture(id);
@@ -44,6 +48,7 @@ export function queueTownNpcSprites(scene: Phaser.Scene, town: boolean): void {
         frameWidth: TOWN_NPC_FRAME,
         frameHeight: TOWN_NPC_FRAME,
       },
+      xhrSettings,
     );
   }
 }

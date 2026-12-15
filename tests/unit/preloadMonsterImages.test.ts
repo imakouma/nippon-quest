@@ -14,7 +14,13 @@ import { preloadRegionBossVisuals } from '../../src/scenes/overworld/bossMarker'
 import type { ContentIndex } from '../../src/core/content/loader';
 import { preloadAomoriRescueVisuals } from '../../src/scenes/overworld/aomoriRescueRoute';
 import { setAssetCatalog } from '../../src/rendering/assetCatalog';
-import { preloadMonsterImages, prepareEncounterImages } from '../../src/scenes/battle/preloadMonsterImages';
+import {
+  preloadMapEncounterImages,
+  preloadMonsterImages,
+  prepareEncounterImages,
+} from '../../src/scenes/battle/preloadMonsterImages';
+
+vi.mock('../../src/scenes/battle/heroAnimation', () => ({ prepareHeroBattleTexture: vi.fn() }));
 
 describe('戦闘の完成モンスター画像', () => {
   beforeEach(() => setAssetCatalog({ files: ['sprites/monsters/iwate-kagurabi.png'] }, '/game'));
@@ -58,6 +64,40 @@ describe('戦闘の完成モンスター画像', () => {
     };
     return { stub: stub as unknown as Phaser.Scene, load, loader, events, spritesheet, game, values };
   }
+
+  it('フィールドの読込中に確定した初戦の敵を準備し、同じシートを戦闘直前に再取得しない', async () => {
+    const { stub, spritesheet, loader } = scene();
+    setAssetCatalog({ files: ['sprites/animations/aomori-ringoron-v1.png'] });
+    preloadMapEncounterImages(stub, 'aomori-field', undefined, 'aomori-ringoron');
+    expect(spritesheet).toHaveBeenCalledOnce();
+    expect(loader.start).not.toHaveBeenCalled();
+    vi.spyOn(stub.textures, 'exists').mockReturnValue(true);
+    loader.list.size = 0;
+    await prepareEncounterImages(stub, 'aomori-ringoron');
+    expect(spritesheet).toHaveBeenCalledOnce();
+    expect(loader.start).not.toHaveBeenCalled();
+  });
+
+  it('通常の初戦では最初のマップの出現表から解放済みの敵だけを準備する', async () => {
+    const { stub, values, spritesheet } = scene();
+    const content = await loadContent();
+    const area = content.areas.get('aomori')!;
+    values.content = { ...content, unlockableMonsters: new Set(['aomori-nebutan']) };
+    setAssetCatalog({
+      files: [
+        'sprites/animations/aomori-ringoron-v1.png',
+        'sprites/animations/batch-01/aomori-nebutan-v1.png',
+      ],
+    });
+    preloadMapEncounterImages(stub, 'aomori-town', area);
+    expect(spritesheet).not.toHaveBeenCalled();
+    preloadMapEncounterImages(stub, 'aomori-field', area);
+    expect(spritesheet.mock.calls.map(([, url]) => url)).toEqual([
+      '/assets/sprites/animations/aomori-ringoron-v1.png',
+    ]);
+    preloadMapEncounterImages(stub, 'aomori-field', area);
+    expect(spritesheet).toHaveBeenCalledOnce();
+  });
 
   it('仲間と敵で同じIDがあっても完成PNGは1回だけ読み込む', () => {
     const { stub, load } = scene();

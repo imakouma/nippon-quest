@@ -89,7 +89,9 @@ export function MenuOverlay({
     );
   const [sel, setSel] = useState(find);
   const [home, setHome] = useState(initialHome);
-  const [atlasBook, setAtlasBook] = useState<{ subject: string; grade: number } | null>(null);
+  const [atlasBook, setAtlasBook] = useState<{ subject?: string; grade?: number; focusKey?: string } | null>(
+    !initialHome && tab === 'roadmap' && focusKey ? { focusKey } : null,
+  );
   const [dexEntry, setDexEntry] = useState<string | null>(null);
   const dexScroll = useRef(0);
   const [dexGroup, setDexGroup] = useState('');
@@ -385,8 +387,7 @@ export function MenuOverlay({
 
   const pic = e?.art ?? e?.icon ?? e?.getIcon?.();
   const source = !home && tab === 'roadmap' ? roadmapSource : undefined;
-  const showLearningEntry =
-    (typeof source === 'function' || Boolean(source?.atlas)) && !atlasBook && !focusKey && !developerMode;
+  const showLearningEntry = (typeof source === 'function' || Boolean(source?.atlas)) && !atlasBook;
   const roadmapView = useMemo(
     () => (typeof source === 'function' ? source(showLearningEntry) : source),
     [source, showLearningEntry],
@@ -510,13 +511,10 @@ export function MenuOverlay({
             nodes={roadmapView?.nodes ?? roadmap}
             progress={atlasProgress}
             developerMode={developerMode}
-            focusKey={focusKey}
+            focusKey={atlasBook?.focusKey}
             selectedSubject={atlasBook?.subject}
             initialGrade={atlasBook?.grade}
-            onClose={() => {
-              setAtlasBook(null);
-              if (focusKey || developerMode) backToHome();
-            }}
+            onClose={() => setAtlasBook(null)}
             onUnit={(node) => onRoadmapSelect(node.id)}
           />
         ) : tab === 'roadmap' ? (
