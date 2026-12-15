@@ -38,11 +38,13 @@ export function placeLandmark(object: (typeof landmarks)[number]) {
 
 export function buildLandmarks(world: Scenery) {
   const occupied = new Set<number>();
+  const bounds: T.Box3[] = [];
   for (const object of landmarks) {
     const placed = placeLandmark(object);
     if (!placed) continue;
     const { model, center, front, width, depth } = placed;
     world.model(model);
+    bounds.push(new T.Box3().setFromObject(model));
     // Hide orchard trunks and rice shoots directly under the model. This
     // rendering mask has no effect on the map's collision and inspection tiles.
     for (let z = Math.ceil(front - depth + 0.28); z <= front + 0.35; z++) {
@@ -50,5 +52,5 @@ export function buildLandmarks(world: Scenery) {
         occupied.add(z * fieldWidth + x);
     }
   }
-  return occupied;
+  return { occupied, bounds };
 }

@@ -60,6 +60,20 @@ export class Scenery {
           this.place(shape, color, new T.Matrix4().multiplyMatrices(transform, matrix));
   }
 
+  intersects(bounds: readonly T.Box3[]): boolean {
+    const partBounds = new T.Box3();
+    for (const sector of this.batches.values()) {
+      for (const [shape, parts] of sector) {
+        if (!shape.boundingBox) shape.computeBoundingBox();
+        for (const { matrix } of parts) {
+          partBounds.copy(shape.boundingBox!).applyMatrix4(matrix);
+          if (bounds.some((landmark) => landmark.intersectsBox(partBounds))) return true;
+        }
+      }
+    }
+    return false;
+  }
+
   finish(material = paint) {
     const group = new T.Group();
     for (const sector of this.batches.values())
@@ -252,17 +266,23 @@ function blossomTree(tree: Scenery, x: number, y: number, z: number) {
   }
 }
 
-export function buildVegetation(occupied: ReadonlySet<number>) {
+export function buildVegetation(occupied: ReadonlySet<number>, landmarkBounds: readonly T.Box3[]) {
   const plants = new Scenery();
   const apples = [0, 1, 2, 3].map(orchardTree);
   const pen = new T.Object3D();
   const rng = createRng('aomori:woodland');
+  const identity = new T.Matrix4();
   for (const [i, id] of background.entries()) {
     const x = i % fieldWidth,
       z = Math.floor(i / fieldWidth),
       y = height(x, z);
     const tree = treeAt(x, z);
     if (structureTiles.has(i) || occupied.has(i)) continue;
+    // Nearby crowns and rocks can enter a landmark from outside its occupied tiles.
+    const nearby = landmarkBounds.filter(
+      ({ min, max }) => min.x < x + 2 && max.x > x - 2 && min.z < z + 2 && max.z > z - 2,
+    );
+    const tilePlants = nearby.length ? new Scenery() : plants;
     // As in the original orchard, Haru can stand in a tree tile. Set the trunk
     // against the back of its own cell to leave foot space at the centre.
     if (tree?.kind === 'apple') {
@@ -272,26 +292,26 @@ export function buildVegetation(occupied: ReadonlySet<number>) {
       pen.position.set(x, y, z - 0.425);
       pen.rotation.y = (rng.next() - 0.5) * 0.8;
       pen.updateMatrix();
-      plants.stamp(apples[n]!, pen.matrix);
+      tilePlants.stamp(apples[n]!, pen.matrix);
     } else if (tree?.kind === 'sakura') {
-      blossomTree(plants, x, y, z - 0.32);
+      blossomTree(tilePlants, x, y, z - 0.32);
     } else if (id === RIDGE_TILE) {
       const h = 0.79 + ((x * 7 + z * 3) % 5) * 0.055;
-      plants.put(rock, 0x687053, x, y + 0.06, z, 1.08, 0.46, 1.03, 0, i);
-      plants.put(crag, 0x797572, x - 0.07, y + h * 0.46, z - 0.09, 0.91, h, 0.85, -0.14, i);
-      plants.put(crag, 0xa39d8f, x + 0.22, y + 0.25, z + 0.09, 0.53, 0.59, 0.61, 0.17, -i);
-      plants.put(rock, 0xb4ad99, x - 0.24, y + 0.14, z + 0.24, 0.4, 0.37, 0.33, 0, x);
+      tilePlants.put(rock, 0x687053, x, y + 0.06, z, 1.08, 0.46, 1.03, 0, i);
+      tilePlants.put(crag, 0x797572, x - 0.07, y + h * 0.46, z - 0.09, 0.91, h, 0.85, -0.14, i);
+      tilePlants.put(crag, 0xa39d8f, x + 0.22, y + 0.25, z + 0.09, 0.53, 0.59, 0.61, 0.17, -i);
+      tilePlants.put(rock, 0xb4ad99, x - 0.24, y + 0.14, z + 0.24, 0.4, 0.37, 0.33, 0, x);
     } else if (id === PREFECTURE_BORDER_TILE) {
-      plants.put(stone, 0x6b6660, x, y + 0.15, z, 0.98, 0.3, 0.98);
-      plants.put(stone, 0x92887a, x, y + 0.45, z, 0.94, 0.28, 0.94);
-      plants.put(stone, 0xb8af98, x, y + 0.65, z, 0.99, 0.14, 0.99);
+      tilePlants.put(stone, 0x6b6660, x, y + 0.15, z, 0.98, 0.3, 0.98);
+      tilePlants.put(stone, 0x92887a, x, y + 0.45, z, 0.94, 0.28, 0.94);
+      tilePlants.put(stone, 0xb8af98, x, y + 0.65, z, 0.99, 0.14, 0.99);
     } else if (tree?.kind === 'forest') {
       const h = rng.next() * 0.28 + 0.62;
-      plants.put(branch, 0x713820, x, y + 0.2, z - 0.24, 0.17, 0.48, 0.17);
+      tilePlants.put(branch, 0x713820, x, y + 0.2, z - 0.24, 0.17, 0.48, 0.17);
       const tone = tree.variant === 0 ? [0x287447, 0x549f3a, 0x88ba37] : [0x14614a, 0x2d904f, 0x63b747];
       for (let k = 0; k < 3; k++) {
         const w = 1 - k * 0.16;
-        plants.put(
+        tilePlants.put(
           tree.variant === 0 ? canopy : firBough,
           tone[k]!,
           x,
@@ -306,9 +326,21 @@ export function buildVegetation(occupied: ReadonlySet<number>) {
       }
     } else if (id === 151 || id === 152 || id === 162) {
       const h = id === 152 ? 0.85 : 0.61;
-      plants.put(rock, 0x746e60, x, y + 0.09, z - 0.21, 0.96, h, 0.83, 0.3, i);
-      plants.put(rock, id === 162 ? 0xc1aea2 : 0xb2a37a, x + 0.17, y + 0.23, z - 0.3, 0.6, h, 0.62, -0.31, i);
+      tilePlants.put(rock, 0x746e60, x, y + 0.09, z - 0.21, 0.96, h, 0.83, 0.3, i);
+      tilePlants.put(
+        rock,
+        id === 162 ? 0xc1aea2 : 0xb2a37a,
+        x + 0.17,
+        y + 0.23,
+        z - 0.3,
+        0.6,
+        h,
+        0.62,
+        -0.31,
+        i,
+      );
     }
+    if (nearby.length && !tilePlants.intersects(nearby)) plants.stamp(tilePlants, identity);
   }
   return plants.finish(treePaint);
 }

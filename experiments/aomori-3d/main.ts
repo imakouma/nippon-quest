@@ -83,11 +83,11 @@ function play(context: WebGL2RenderingContext) {
   scene.add(sun, sun.target, sky);
   const terrainPaint = new T.MeshLambertMaterial();
   const ground = new Scenery();
-  const occupied = buildLandmarks(ground);
+  const { occupied, bounds } = buildLandmarks(ground);
 
   const { grass, guide } = buildGround(ground, occupied);
   buildBuildings(ground);
-  const vegetation = buildVegetation(occupied);
+  const vegetation = buildVegetation(occupied, bounds);
   const river = buildRiver();
   const haru = createHaru();
   // Only terrain and buildings use the cutaway. Trees stay opaque.
