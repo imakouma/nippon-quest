@@ -184,7 +184,7 @@ it('serves the verified commit and refuses requests after switching away from th
     'production',
     true,
   );
-  const dist = join(root, config.environments.client.build.outDir);
+  const dist = join(root, config.build.outDir);
   mkdirSync(dist, { recursive: true });
   const index = join(dist, 'index.html');
   writeFileSync(index, 'test');
