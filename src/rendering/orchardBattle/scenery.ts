@@ -4,7 +4,7 @@ import { model, type Vec, type Model } from './geometry';
 
 const { sin, cos, PI } = Math;
 
-const slope = (x: number, z: number) => {
+export const slope = (x: number, z: number) => {
   const d = Math.hypot(x, z);
   const t = Math.min(1, Math.max(0, (d - 6) / 12));
   return (
@@ -16,13 +16,13 @@ const slope = (x: number, z: number) => {
   );
 };
 const lane = (z: number) => 7.8 + 2.6 * sin(z * 0.257) + Math.min(0, z + 6) * 0.98;
-export function meadow() {
+export function meadow(tint = '#ffffff') {
   const m = model();
   // One continuous surface under the battle, lane, trees and distant farm.
   const point = (x: number, z: number): Vec => [x, slope(x, z), z];
   for (let x = -40; x < 40; x++)
     for (let z = -40; z < 40; z++)
-      m.face('#ffffff', point(x, z), point(x, z + 1), point(x + 1, z + 1), point(x + 1, z));
+      m.face(tint, point(x, z), point(x, z + 1), point(x + 1, z + 1), point(x + 1, z));
   return m;
 }
 export function sky() {
@@ -232,7 +232,7 @@ export function orchard() {
   }
   return m;
 }
-export function grasses() {
+export function grasses(lakeshore = false) {
   const m = model(),
     r = createRng('breeze'),
     rand = r.next;
@@ -240,7 +240,8 @@ export function grasses() {
     const x = rand() * 35 - 17.5,
       z = rand() * 29 - 19;
     const patch = 0.55 * sin(x * 0.94 + z * 0.42) + 0.3 * cos(z * 1.25) + 0.21 * sin(2.85 * x - z);
-    const pathDistance = Math.abs(x - lane(z));
+    if (lakeshore && z < -6.4) continue;
+    const pathDistance = lakeshore ? Infinity : Math.abs(x - lane(z));
     if (pathDistance < 0.94 + rand() * 0.42 || (patch < -0.57 && rand() < 0.58)) continue;
     const d = Math.min(
       Math.hypot(x - near[0], z - near[2]),
@@ -248,7 +249,7 @@ export function grasses() {
       Math.hypot(x - trainer[0], z - trainer[2]),
     );
     const h = (0.08 + rand() * 0.11 + Math.max(0, patch) * 0.25) * Math.min(1, 0.17 + d * 0.45);
-    const y = slope(x, z) - 0.024;
+    const y = (lakeshore ? 0 : slope(x, z)) - 0.024;
     const hue = r.pick(['#7eba43', '#93c94b', '#70ae3d', '#6cba52', '#6fb74d', '#9cca44']);
     for (let j = -1; j <= 1; j++) {
       const u = x + j * 0.051,

@@ -1,8 +1,8 @@
 import { expect, it, vi } from 'vitest';
-import * as gpu from '../../src/tools/orchardBattle/renderer';
-import { stage } from '../../src/tools/orchardBattle/stage';
-import { actionPose, battleView, near, far, trainer } from '../../src/tools/orchardBattle/direction';
-import { projectPoint } from '../../src/tools/orchardBattle/geometry';
+import * as gpu from '../../src/rendering/orchardBattle/renderer';
+import { stage } from '../../src/rendering/orchardBattle/stage';
+import { actionPose, battleView, near, far, trainer } from '../../src/rendering/orchardBattle/direction';
+import { projectPoint } from '../../src/rendering/orchardBattle/geometry';
 
 it('keeps trainer, active companion and enemy in the opening shot on landscape, desktop and portrait', () => {
   for (const ratio of [2.16, 16 / 9, 950 / 850, 0.59, 0.46]) {
@@ -63,7 +63,6 @@ it('keeps the full party in sync on swaps, knockouts and restart without zooming
   try {
     const canvas = { clientWidth: 960, clientHeight: 540 } as HTMLCanvasElement;
     const field = stage(canvas, { style: {}, hidden: true } as HTMLElement)!;
-    field.camera();
     frame(now);
     const models = () => draw.mock.lastCall![0].filter((object) => object.material === 2);
     // Trainer, three distinct companions, and the opponent.
@@ -122,7 +121,7 @@ it('keeps the full party in sync on swaps, knockouts and restart without zooming
       for (let i = 0; i < 4; i++) {
         now += 400;
         frame(now);
-        expect(draw.mock.lastCall![1]).toEqual(battleView(16 / 9, 0.64, 1.75, now * 0.001));
+        expect(draw.mock.lastCall![1]).toEqual(battleView(16 / 9, 0, 0, now * 0.001));
       }
       await action;
     }

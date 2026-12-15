@@ -5,6 +5,7 @@ import { t } from '../i18n';
 import { RubyLabel } from '../RubyLabel';
 import { playSfx } from '../sfx';
 import { PixelIcon } from '../PixelIcon';
+import { OrchardCommandIcon, OrchardGauges } from './OrchardHud';
 
 /** 技選択に隣接するチャージ切替と教科ゲージ。切替だけではターンを消費しない。 */
 export function ChargeControl({ s, store }: { s: HudState; store: HudStore }) {
@@ -40,7 +41,9 @@ export function ChargeControl({ s, store }: { s: HudState; store: HudStore }) {
             ))}
           </span>
         )}
+        <OrchardCommandIcon kind="skill" />
         <RubyLabel text={t('battle.chargeSkills')} class="nq-charge-label" />
+        <OrchardGauges gauges={s.gauges} />
       </button>
       <span id="nq-charge-gauge-status" class="nq-charge-status">
         {s.gauges.map((g) => `${t(`subjects.${g.subject}`)} ${g.value}/${g.max}`).join('、')}

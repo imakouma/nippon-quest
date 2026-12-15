@@ -3,11 +3,12 @@ import { useState } from 'preact/hooks';
 import type { Command } from '../../core/battle/types';
 import { stripRuby } from '../../ui/ruby';
 import { STAGE_H, STAGE_W } from '../../ui/overlay';
-import { ui } from '../../../content/i18n/ja.json';
+import { battle, ui } from '../../../content/i18n/ja.json';
 import ja from '../../../content/i18n/orchard-battle.json';
 import { startOrchard, nextTurn, orchardItems, skills } from './trial';
-import { Icon, Status, Controls, Quiz, type Challenge, type Menu } from './controls';
-import { stage } from './stage';
+import { Status } from '../../ui/orchardBattle/Status';
+import { Icon, Controls, Quiz, type Challenge, type Menu } from './controls';
+import { stage } from '../../rendering/orchardBattle/stage';
 import './style.css';
 
 document.documentElement.style.setProperty('--aspect', String(STAGE_W / STAGE_H));
@@ -25,7 +26,6 @@ function App() {
   const [menu, open] = useState<Menu>('commands');
   const [challenge, ask] = useState<Challenge>();
   const [caption, say] = useState('');
-  const [view, setView] = useState(0);
   if (!field) return <p role="alert">{ja.unavailable}</p>;
   const active = state.ally.monsters[state.ally.activeMonsterIndex]!;
   const over = state.outcome !== 'ongoing';
@@ -90,13 +90,13 @@ function App() {
         const targetId = damage?.t === 'damage' ? damage.targetId : event.targetIds[0];
         const skill = skills.get(event.skillId ?? '');
         const actor = actors.get(event.actorId)!;
-        say(
+        const move =
           actor.name +
-            ja.go +
-            ' ' +
-            (skill?.name ?? (event.command === 'defend' ? ja.defend : ja.attack)) +
-            '！',
-        );
+          ja.go +
+          ' ' +
+          (skill?.name ?? (event.command === 'defend' ? ja.defend : ja.attack)) +
+          '！';
+        say(move);
         await field.attack(
           event.side === 'enemy',
           amount,
@@ -104,11 +104,18 @@ function App() {
           event.command === 'defend',
           () => {
             const victim = targetId && actors.get(targetId);
-            if (victim) victim.hp = Math.max(0, victim.hp - amount);
+            if (victim && damage?.t === 'damage') {
+              victim.hp = Math.max(0, victim.hp - amount);
+              const line = damage.side === 'enemy' ? battle.damageToEnemy : battle.damageToAlly;
+              say(line.replace('{name}', victim.name).replace('{n}', String(amount)));
+            } else if (result.events.some((e) => e.t === 'miss' && e.actionId === event.actionId)) {
+              say(battle.skillMiss);
+            }
             update();
           },
           actor.isHero || targetId === hero.id,
         );
+        await pause(740);
       }
       await field.finish(result.state.outcome === 'victory');
       set(result.state);
@@ -120,21 +127,6 @@ function App() {
   return (
     <>
       <div class="topline">
-        <button
-          class="camera"
-          disabled={busy || !!challenge}
-          aria-label={ja.view}
-          title={ja.drag}
-          onClick={() => setView(field.camera())}
-        >
-          <Icon kind="camera" />
-          <span>{ja.camera}</span>
-          <i>
-            {[0, 1, 2].map((j) => (
-              <b key={j} class={view === j ? 'on' : ''} />
-            ))}
-          </i>
-        </button>
         {state.player.comboCount >= 2 && (
           <span class="combo">
             {state.player.comboCount} {ja.combo}
@@ -163,7 +155,6 @@ function App() {
             class="retry"
             onClick={() => {
               field.reset();
-              setView(0);
               set(startOrchard());
             }}
           >
@@ -180,4 +171,6 @@ function App() {
     </>
   );
 }
-render(<App />, document.querySelector('#hud')!);
+const hud = document.querySelector('#hud')!;
+hud.classList.add('orchard-plates');
+render(<App />, hud);

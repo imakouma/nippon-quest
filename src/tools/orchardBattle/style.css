@@ -84,106 +84,6 @@ button,
     inset 0 0 0 1px #ffffff39;
 }
 
-/* Floating nameplates share the enemy's typography, meter and position marker.
-   Keep the lead between the two outer labels as the camera rotates. */
-#hud {
-  --rail: 10.25rem;
-  --charge: 9.6rem;
-  --plate: min(9.2rem, 31cqw);
-  --edge: calc(var(--plate) / 2 + 5px);
-  --space: calc(var(--plate) + 0.2rem);
-  --front: clamp(
-    calc(var(--edge) + var(--space)),
-    var(--ally-x, 45cqw),
-    calc(100% - var(--edge) - var(--space))
-  );
-}
-.status {
-  display: flex;
-  align-items: center;
-  gap: 0.58rem;
-  min-width: 0;
-  font-variant-numeric: tabular-nums;
-}
-.status:not(.reserve) {
-  position: absolute;
-  top: clamp(3.72rem, var(--anchor), 78cqh);
-  transform: translate(-50%, -100%);
-  font-size: min(0.91rem, 3.6cqw);
-  width: var(--plate);
-  padding: 0.13rem 0.17rem 0.4rem;
-  white-space: nowrap;
-  text-shadow:
-    0 1.5px 2px #102433,
-    1px 0 3px #102433,
-    -1px 0 3px #102433;
-}
-.player {
-  left: clamp(var(--edge), var(--player-x, 20cqw), calc(var(--front) - var(--space)));
-  --anchor: var(--player-y, 38cqh);
-}
-.ally {
-  --tip: #ffdf63;
-  left: var(--front);
-  --anchor: var(--ally-y, 44cqh);
-}
-.enemy {
-  left: clamp(calc(var(--front) + var(--space)), var(--enemy-x, 70cqw), calc(100% - var(--edge)));
-  --anchor: var(--enemy-y, 32cqh);
-}
-.status:not(.reserve) .row {
-  gap: 0.14rem;
-}
-.status:not(.reserve) .level {
-  color: white;
-  font-size: max(10px, 0.76em);
-  background: #11283bc9;
-  padding: 0.14em 0.39em;
-  border-radius: 1.3em;
-}
-.status:not(.reserve)::after {
-  content: '';
-  position: absolute;
-  bottom: -0.17rem;
-  left: calc(50% - 0.26rem);
-  border: 0.26rem solid transparent;
-  border-top-color: var(--tip, white);
-  filter: drop-shadow(0 1px 1px #13283e);
-}
-.bench {
-  --plate: min(7.5rem, 28cqw);
-  --start: calc(var(--gutter) + var(--rail) + var(--half));
-  --end: calc(var(--gutter) + var(--charge) + var(--half));
-  --half: calc(var(--plate) / 2 + 0.15rem);
-  --middle: clamp(
-    calc(var(--start) + var(--half)),
-    (var(--left-x) + var(--right-x)) / 2,
-    calc(100% - var(--end) - var(--half))
-  );
-}
-.bench .status {
-  transform: translate(-50%, 0);
-  padding: 0.68rem 0.2rem 0;
-  font-size: min(0.8rem, 3.4cqw);
-}
-.bench .status::after {
-  top: 0;
-  bottom: auto;
-  border-top-color: transparent;
-  border-bottom-color: white;
-}
-.left {
-  left: clamp(var(--start), var(--left-x), calc(var(--middle) - var(--half)));
-  --anchor: var(--left-y, 63cqh);
-}
-.right {
-  left: clamp(calc(var(--middle) + var(--half)), var(--right-x), calc(100% - var(--end)));
-  --anchor: var(--right-y, 63cqh);
-}
-.stats {
-  flex: 1;
-  line-height: 1.15;
-}
 .row {
   display: flex;
   align-items: baseline;
@@ -193,41 +93,6 @@ button,
 strong {
   font-weight: 900;
   letter-spacing: 0.025em;
-}
-.level {
-  font-size: 0.77rem;
-  color: #ffe49a;
-}
-
-.bar {
-  position: relative;
-  background: #112138;
-  height: max(16px, 1.04rem);
-  border-radius: 1rem;
-  margin-top: 0.22rem;
-  overflow: hidden;
-  box-shadow: 0 0 0 1.5px #071d2a;
-}
-.bar div {
-  height: 100%;
-  transition: width 0.36s ease-out;
-  box-shadow:
-    inset 0 0.13rem #ffffff59,
-    inset 0 -0.13rem #03424228;
-}
-.bar span {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: white;
-  font:
-    900 max(12px, 0.77rem)/1 system-ui,
-    sans-serif;
-  font-variant-numeric: tabular-nums;
-  -webkit-text-stroke: 0.2em #102638;
-  paint-order: stroke fill;
-  text-shadow: 0 1px 2px #112638;
 }
 svg {
   display: block;
@@ -300,33 +165,6 @@ button:disabled {
   left: var(--gutter);
   top: var(--gutter);
 }
-.camera {
-  color: #fff;
-  background: var(--glass);
-  border-radius: 0.45rem;
-  font-size: 0.76rem;
-  padding: 0.63rem 0.97rem;
-  gap: 0.42rem;
-}
-.camera svg {
-  height: 1.38em;
-  width: 1.38em;
-}
-.camera i {
-  display: flex;
-  gap: 0.17rem;
-  margin-left: 0.2em;
-}
-.camera b {
-  width: 0.26rem;
-  height: 0.26rem;
-  background: #ffffff6e;
-  border-radius: 50%;
-}
-.camera .on {
-  background: #ffda50;
-}
-
 .badge.skill,
 .badge.attack {
   background: linear-gradient(150deg, #ff893d, #de3d1b);
@@ -575,10 +413,16 @@ button:disabled {
   align-items: center;
 }
 .caption {
-  grid-area: commands;
-  align-self: end;
-  justify-self: start;
-  padding: 0.8rem 1rem;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 2 * max(var(--charge), var(--rail)) - 1rem);
+  box-sizing: border-box;
+  padding: 0.52rem 0.6rem;
+  font-size: clamp(13px, 2.28cqw, 1.06rem);
+  line-height: 1.36;
+  text-wrap: balance;
   background: var(--glass);
   border-radius: 0.48rem;
   text-align: center;
@@ -702,9 +546,6 @@ button:disabled {
   }
 }
 @container (max-width: 730px) {
-  .camera span {
-    display: none;
-  }
   .dock {
     grid-template-columns: minmax(0, 1fr) 8.5rem;
   }

@@ -36,3 +36,54 @@ test('りんご園も本編と同じ比率で中央に収まり、縦持ちで�
     await expect(field).toBeHidden();
   }
 });
+
+test('カメラボタンを使わず、下中央の帯で技と結果を読める', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/orchard-battle.html');
+  await page.locator('.commands.actions > button').first().click();
+  await expect(page.locator('.camera')).toHaveCount(0);
+  await page.locator('.actions.skill > button').first().click();
+  await page.locator('.answers button').first().click();
+  const caption = page.locator('.caption');
+  await expect(caption).toHaveText(/ダメージ|はずれた/, { timeout: 15000 });
+  const rect = (await caption.boundingBox())!;
+  const field = (await page.locator('#field').boundingBox())!;
+  expect(rect.y).toBeGreaterThan(field.y + field.height * 0.77);
+  expect(rect.y + rect.height).toBeLessThanOrEqual(field.y + field.height);
+  expect(rect.x + rect.width / 2).toBeCloseTo(field.x + field.width / 2, 0);
+  expect(rect.x + rect.width).toBeLessThan((await page.locator('.gauge').boundingBox())!.x);
+});
+
+test('本編の青森戦で回転と仲間交代を行い、描画を失ってもコマンドに戻れる', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/?debug=battle&battleView=3d&party=aomori&enemy=aomori-sakurapon&ground=mountain&lv=4');
+  const field = page.locator('.nq-orchard-field');
+  await expect(field).toBeAttached({ timeout: 60_000 });
+  await expect(field).toHaveAttribute('data-ground', 'mountain');
+  for (const [width, height] of [
+    [844, 390],
+    [390, 664],
+    [844, 390],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const fit = Math.min(width, (height * STAGE_W) / STAGE_H);
+    await expect.poll(async () => Math.abs((await field.boundingBox())!.width - fit)).toBeLessThan(1);
+  }
+  await expect(page.locator('.nq-box-next')).toBeVisible();
+  await page.locator('.nq-box').click();
+  await expect(field.getByRole('meter')).toHaveCount(5);
+  const swap = page.locator('.nq-cmd[data-cmd="swap"]');
+  await swap.click();
+  const choice = page.locator('.nq-menu .nq-opt:not(.nq-opt-off)').filter({ hasText: 'ブナッコ' }).first();
+  await choice.click();
+  await expect(swap).toBeVisible({ timeout: 50_000 });
+  await expect(field.locator('.ally')).toContainText('ブナッコ');
+  await field
+    .locator('canvas')
+    .evaluate((canvas: HTMLCanvasElement) =>
+      canvas.getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext(),
+    );
+  await expect(field).not.toBeAttached();
+  await expect(swap).toBeVisible();
+});

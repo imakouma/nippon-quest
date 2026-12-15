@@ -1,5 +1,6 @@
+import { Status } from '../../ui/orchardBattle/Status';
 import { useState } from 'preact/hooks';
-import type { ActionResult, BattleState, Combatant, Command } from '../../core/battle/types';
+import type { ActionResult, BattleState, Command } from '../../core/battle/types';
 import type { Subject } from '../../core/content/schemas';
 import { stripRuby } from '../../ui/ruby';
 import { cmd, subjects } from '../../../content/i18n/ja.json';
@@ -26,13 +27,11 @@ const icons = {
   mori: 'M3 17Q0 3 22 2Q22 23 7 20L17 7L3 21L1 20L13 9Z',
   mizu: 'M12 1Q21 11 20 16A8 8 0 1 1 4 16Q3 11 12 1M7 13Q6 18 11 19L11 17Q8 17 9 13Z',
   swap: 'M2 8H20M15 3L20 8L15 13M22 16H4M9 11L4 16L9 21',
-  camera:
-    'M3 6.5H7L9 3.5H15L17 6.5H21Q22 6.5 22 8V19Q22 20 21 20H3Q2 20 2 19V8Q2 6.5 3 6.5M16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13',
   back: 'M20 12H4L11 5M4 12L11 19',
   hit: 'M12 0L15 8L23 5L19 13L24 18L15 17L12 24L9 17L0 19L5 12L0 5L9 8Z',
 };
 export function Icon({ kind }: { kind: string }) {
-  const line = ['swap', 'camera', 'back', 'item', 'flee'].includes(kind);
+  const line = ['swap', 'back', 'item', 'flee'].includes(kind);
   return (
     <svg
       viewBox="0 0 24 24"
@@ -45,55 +44,6 @@ export function Icon({ kind }: { kind: string }) {
     >
       <path fill-rule="evenodd" d={icons[kind as keyof typeof icons] ?? icons.hit} />
     </svg>
-  );
-}
-
-function Health({ actor }: { actor: Combatant }) {
-  const fraction = actor.hp / actor.stats.hp;
-  return (
-    <div
-      class="bar"
-      role="meter"
-      aria-label={actor.name + ' ' + ja.hp}
-      aria-valuemin={0}
-      aria-valuemax={actor.stats.hp}
-      aria-valuenow={actor.hp}
-    >
-      <div
-        style={{
-          width: fraction * 100 + '%',
-          backgroundColor: fraction <= 0.2 ? '#ff6852' : fraction <= 0.5 ? '#ffca4d' : '#4be5a1',
-        }}
-      />
-      <span>
-        {actor.hp} / {actor.stats.hp}
-      </span>
-    </div>
-  );
-}
-
-type Slot = 'enemy' | 'player' | 'ally' | 'left' | 'right' | 'reserve';
-
-export function Status({ actor, side }: { actor: Combatant; side: Slot }) {
-  const portrait = portraits[actor.refId];
-  return (
-    <section
-      class={'status ' + side}
-      aria-label={actor.name}
-      aria-description={side === 'ally' ? ja.lead : undefined}
-    >
-      {side === 'reserve' && portrait && <img class="portrait" alt="" src={portrait} />}
-      <div class="stats">
-        <div class="row">
-          <strong>{actor.name}</strong>
-          <span class="level">
-            {ja.level}
-            {actor.level}
-          </span>
-        </div>
-        <Health actor={actor} />
-      </div>
-    </section>
   );
 }
 
@@ -308,7 +258,7 @@ export function Controls({
                     disabled={!m.hp}
                     onClick={() => play({ kind: 'swap', monsterIndex: i })}
                   >
-                    <Status actor={m} side="reserve" />
+                    <Status actor={m} side="reserve" portrait={portraits[m.refId]} />
                   </button>
                 ),
             )}

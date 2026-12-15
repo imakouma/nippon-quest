@@ -1,3 +1,4 @@
+import { terrainShader } from './terrainShader';
 import { projectPoint, viewAxes, type View, type Model, type Vec } from './geometry';
 
 const vertex = `#version 300 es
@@ -104,6 +105,7 @@ vec3 turf(vec2 p){
   vec3 soil=mix(vec3(.66,.44,.24),vec3(1.,.83,.53),patchy)+.074*grain;
   return mix(grass,soil,path);
 }
+${terrainShader}
 vec3 cloudscape(vec3 dir){
   vec2 p=dir.xz/max(dir.y+.075,.01)*1.1;
   p.x+=clock*.007;
@@ -126,7 +128,7 @@ void main(){
   vec3 n=normalize(N), l=vec3(-.36,.80,.48), v=normalize(eye-world);
   float ndl=dot(n,l);
   float shade=material==3||material==4?1.:shadow();
-  vec3 base=material==1?turf(world.xz):rgb;
+  vec3 base=material==1?turf(world.xz):material==7?groundColor(world.xz,rgb):material==8?waterColor(world.xz,rgb):rgb;
   float ambient=.73+.16*n.y;
   float direct=smoothstep(-.18,.95,ndl)*(.30+.70*shade);
   vec3 light=vec3(.91,.955,1.03)*ambient+vec3(.44,.375,.255)*direct;
@@ -137,7 +139,7 @@ void main(){
     col*=.78+.42*leaf;
   }
   if(material==6)col=mix(rgb*vec3(.96,1.014,.96),rgb*vec3(.5,.74,.88),1.-shade);
-  if(material==1) {
+  if(material==1 || material==7) {
     vec2 p=world.xz;
     float contact=max(exp(-2.*dot(p-paw,p-paw)),exp(-2.3*dot(p-fruit,p-fruit)));
     contact=max(contact,exp(-2.25*dot(p-companionOwner,p-companionOwner)));

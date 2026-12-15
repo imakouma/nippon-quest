@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
-import { ringoron } from '../../src/tools/orchardBattle/ringoron';
-import { kagurabi } from '../../src/tools/orchardBattle/kagurabi';
-import { hero } from '../../src/tools/orchardBattle/hero';
+import { ringoron } from '../../src/rendering/orchardBattle/ringoron';
+import { kagurabi } from '../../src/rendering/orchardBattle/kagurabi';
+import { hero } from '../../src/rendering/orchardBattle/hero';
 
 const apple = ringoron();
 const points = Array.from({ length: apple.vertices.length / 9 }, (_, i) => {

@@ -1,8 +1,9 @@
 import type { Skill } from '../../core/content/schemas';
 import { model, type Vec } from './geometry';
 import { renderer, type Object3D } from './renderer';
-import { horizon, meadow, orchard, grasses, sky } from './scenery';
-import { ringoron } from './ringoron';
+import type { BackdropKind } from '../battle/pixelArt';
+import { grounds } from './grounds';
+import { aomoriModel } from './aomoriCast';
 import { kagurabi } from './kagurabi';
 import { izumiko, kodamaru } from './starters';
 import { hero } from './hero';
@@ -24,32 +25,51 @@ const patterns: Record<string, 'spiral' | 'fan' | 'jet' | 'flash'> = {
   'sk-shiraberu': 'flash',
 };
 
-export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
+const starters = ['iwate-kagurabi', 'iwate-kodamaru', 'iwate-izumiko'];
+function actorModel(id: string) {
+  if (id === starters[0]) return kagurabi();
+  if (id === starters[1]) return kodamaru();
+  if (id === starters[2]) return izumiko();
+  return aomoriModel(id);
+}
+interface Cast {
+  hud: HTMLElement;
+  kind: BackdropKind;
+  enemy: string;
+  party: string[];
+  active: number;
+  fainted: number[];
+}
+export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined, cast?: Cast) {
+  const hud = cast?.hud ?? document.querySelector<HTMLElement>('#hud')!;
+  const party = cast?.party ?? starters;
+  const enemyId = cast?.enemy ?? 'aomori-ringoron';
+  const enemy = actorModel(enemyId);
+  const models = party.map(actorModel);
+  if (!enemy || models.some((m) => !m)) return;
   const gpu = renderer(canvas);
   if (!gpu) return;
-  const hud = document.querySelector<HTMLElement>('#hud')!;
-  const fixed: Object3D[] = [
-    { mesh: gpu.upload(meadow()), origin: [0, 0, 0], material: 1 },
-    { mesh: gpu.upload(horizon()), origin: [0, 0, 0], material: 3 },
-    { mesh: gpu.upload(orchard()), origin: [0, 0, 0] },
-    { mesh: gpu.upload(grasses()), origin: [0, 0, 0], material: 6 },
-    { mesh: gpu.upload(sky()), origin: [0, 0, 0], material: 5 },
-  ];
-  const pals = [kagurabi, kodamaru, izumiko].map((build) => gpu.upload(build()));
-  // Only the lead acts. The two waiting companions keep their own places during swaps.
-  const waiting = [1, 2];
-  const knockedOut = new Set<number>();
+  const fixed = grounds(cast?.kind ?? 'farm', gpu);
+  const pals = models.map((m) => gpu.upload(m!));
+  // Up to two reserves stand on the field. The full party is available for swaps.
+  const active = cast?.active ?? 0;
+  const knockedOut = new Set(cast?.fainted);
+  const substitutes = (lead: number) =>
+    party
+      .map((_, i) => i)
+      .filter((i) => i !== lead && !knockedOut.has(i))
+      .slice(0, seats.length);
+  const waiting = substitutes(active);
   let changingSlot = -1;
-  const apple = gpu.upload(ringoron()),
-    boy = gpu.upload(hero());
+  let opponent = gpu.upload(enemy);
+  const boy = gpu.upload(hero());
   const sparks = ['#ff7821', '#89d748', '#35caff', '#fff4ae', '#ffcc15'].map((c, i) => {
     const m = model();
     m.ell(c, 0, 0, 0, 1, i === 1 ? 0.31 : 1, i === 1 ? 1.72 : 1, 0, 0, 0, 9);
     return gpu.upload(m);
   });
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let index = 0,
-    camera = 0,
+  let index = active,
     angle = 0,
     height = 0,
     drag = 0,
@@ -66,7 +86,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
     guard = false,
     hit = false;
   let visible = true,
-    partnerVisible = true,
+    partnerVisible = !!pals[index] && !knockedOut.has(index),
     exit = 0;
   let tracking: { x: number; y: number; angle: number; tilt: number } | undefined;
   canvas.onpointerdown = (e) => {
@@ -77,15 +97,23 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
     if (!tracking) return;
     drag = Math.min(
       0.62,
-      Math.max(-0.39, tracking.angle + ((tracking.x - e.clientX) / canvas.clientWidth) * 2.4),
+      Math.max(
+        -0.39,
+        tracking.angle + ((tracking.x - e.clientX) / canvas.getBoundingClientRect().width) * 2.4,
+      ),
     );
     tilt = Math.min(2.5, Math.max(-1.3, tracking.tilt + (e.clientY - tracking.y) * 0.012));
   };
   canvas.onlostpointercapture = () => {
     tracking = undefined;
   };
+  let frameId: number;
+  let disposed = false;
+  let cancelAnimation: (() => void) | undefined;
+  const anchors = new Map<string, { x: number; y: number }>();
   function frame(ms: number) {
-    requestAnimationFrame(frame);
+    if (disposed) return;
+    frameId = requestAnimationFrame(frame);
     if (ms - last < (tween ? 15 : 32)) return;
     const firstFrame = !last,
       dt = Math.min(70, ms - last);
@@ -102,8 +130,8 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
       canvas.height = Math.round(h * dpr);
     }
     const turn = firstFrame || reduced.matches ? 1 : 1 - Math.exp(-dt / 345);
-    angle = mix(angle, Math.max(-0.4, Math.min(0.94, [0, 0.64, -0.235][camera]! + drag)), turn);
-    height = mix(height, [0, 1.75, -1.6][camera]! + tilt, turn);
+    angle = mix(angle, drag, turn);
+    height = mix(height, tilt, turn);
     const view = battleView(ratio, angle, height, t, h);
     const { jump, windup, advance, impact, travel } = actionPose(launch, hit, guard, contact);
     const ally = usesHero ? trainer : near;
@@ -114,7 +142,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
     const fruit = blend(far, ally, fromEnemy ? advance : -impact * 0.049);
     paw[1] =
       (usesHero ? 0 : fromEnemy ? impact * 0.22 : jump * 0.28) +
-      (index === 2 ? 0.19 + sin(t * 2.2) * 0.126 : 0);
+      (party[index] === 'iwate-izumiko' ? 0.19 + sin(t * 2.2) * 0.126 : 0);
     fruit[1] = (fromEnemy ? jump * 0.38 : impact * 0.23) + exit * 0.68;
     const lunge = jump - 0.78 * windup;
     const lean = usesHero ? 0 : fromEnemy ? -impact : lunge;
@@ -147,9 +175,9 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
       waiting.forEach((id, slot) => {
         if (knockedOut.has(id)) return;
         const phase = t * 2.2 + id;
-        const hover = id === 2 ? 0.27 + sin(phase) * 0.09 : 0;
+        const hover = party[id] === 'iwate-izumiko' ? 0.27 + sin(phase) * 0.09 : 0;
         const [x, , z] = seats[slot]!;
-        const size = (id === 2 ? 0.7 : 0.75) * (slot === changingSlot ? a : 1);
+        const size = (party[id] === 'iwate-izumiko' ? 0.7 : 0.75) * (slot === changingSlot ? a : 1);
         objects.push({
           mesh: pals[id]!,
           origin: [x, hover, z],
@@ -161,7 +189,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
     }
     if (visible && b > 0)
       objects.push({
-        mesh: apple,
+        mesh: opponent,
         origin: fruit,
         yaw: mix(heading, facing, ease(launch * 5) * ease((1 - launch) * 5)) - PI + 0.02 * sin(t * 2.3),
         scale: [b, b * (1 + 0.024 * sin(t * 3.88) + 0.13 * brace), b],
@@ -227,15 +255,20 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
     // leaves its label at takeoff so the target's HP stays readable at impact.
     function pin(slot: string, [x, y, z]: Vec, offset: number) {
       const [px, py] = project([x, y + offset, z]);
+      anchors.set(slot, { x: px, y: py });
       hud.style.setProperty('--' + slot + '-x', px + 'px');
       hud.style.setProperty('--' + slot + '-y', py + 'px');
     }
     pin('enemy', contact && fromEnemy ? far : fruit, 2.28);
     pin('player', owner, 3.4);
-    pin('ally', contact && !fromEnemy ? near : paw, [2.28, 1.95, 1.74][index]!);
+    pin(
+      'ally',
+      contact && !fromEnemy ? near : paw,
+      party[index] === 'iwate-izumiko' ? 1.74 : party[index] === 'iwate-kodamaru' ? 1.95 : 2.28,
+    );
     pin('left', seats[0]!, 0);
     pin('right', seats[1]!, 0);
-    if (!number.hidden) {
+    if (number && !number.hidden) {
       const [x, y] = project([
         end[0],
         (end === owner ? 3.36 : 2.25) + clamp((launch - 0.62) * 3) * 0.62,
@@ -246,15 +279,17 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
       number.style.top = 'max(1.4rem, calc(' + y + 'px - 4.25rem))';
     }
   }
-  requestAnimationFrame(frame);
+  frameId = requestAnimationFrame(frame);
   function animate(duration: number, run: (p: number) => void) {
+    if (disposed) return Promise.resolve();
     return new Promise<void>((res) => {
+      cancelAnimation = res;
       const start = performance.now();
       tween = (ms) => {
         const p = clamp((ms - start) / duration);
         run(p);
         if (p >= 1) {
-          tween = undefined;
+          tween = cancelAnimation = undefined;
           res();
         }
       };
@@ -264,18 +299,32 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
     get reserves(): readonly number[] {
       return waiting;
     },
-    camera() {
-      camera = (camera + 1) % 3;
-      drag = tilt = 0;
-      return camera;
+    anchor(slot: 'player' | 'ally' | 'enemy') {
+      return anchors.get(slot);
+    },
+    phase(id: string) {
+      const mesh = actorModel(id);
+      if (mesh) opponent = gpu.upload(mesh);
+    },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      cancelAnimationFrame(frameId);
+      cancelAnimation?.();
+      tween = cancelAnimation = undefined;
+      canvas.onpointerdown = canvas.onpointermove = canvas.onlostpointercapture = null;
+      canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
     },
     async swap(to: number, afterKnockout = false, onChange?: () => void) {
+      if (!pals[to] || to === index) return;
       const previous = index;
       changingSlot = waiting.indexOf(to);
       await animate(reduced.matches ? 100 : 650, (p) => {
         if (p >= 0.5 && index !== to) {
           if (afterKnockout) knockedOut.add(previous);
-          waiting[changingSlot] = previous;
+          if (changingSlot < 0 || afterKnockout) waiting.splice(0, waiting.length, ...substitutes(to));
+          else waiting[changingSlot] = previous;
+          partnerVisible = true;
           index = to;
           onChange?.();
         }
@@ -291,7 +340,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
       amount: number,
       skill: Skill | undefined,
       defending: boolean,
-      apply: () => void,
+      apply: (() => void) | undefined,
       heroAction = false,
     ) {
       fromEnemy = enemy;
@@ -300,19 +349,30 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
       contact = !skill && !defending && (!heroAction || enemy);
       hit = amount > 0;
       let struck = false;
-      pattern = skill ? patterns[skill.id] : heroAction && !enemy ? 'flash' : undefined;
+      pattern = skill
+        ? (patterns[skill.id] ??
+          (skill.element === 'mizu'
+            ? 'jet'
+            : skill.element === 'hino'
+              ? 'spiral'
+              : skill.element === 'mori'
+                ? 'fan'
+                : 'flash'))
+        : heroAction && !enemy
+          ? 'flash'
+          : undefined;
       const move = skill?.element;
       tone = move === 'mori' ? 1 : move === 'mizu' ? 2 : move === 'hino' ? 0 : move === 'denki' ? 4 : 3;
-      number.textContent = amount ? '−' + amount : '';
+      if (number) number.textContent = amount ? '−' + amount : '';
       await animate(reduced.matches ? 520 : guard ? 940 : 1540, (p) => {
         launch = reduced.matches ? -1 : p;
         if (p >= 0.625 && !struck) {
-          apply();
+          apply?.();
           struck = true;
         }
-        number.hidden = p < 0.625 || !amount;
+        if (number) number.hidden = p < 0.625 || !amount;
       });
-      number.hidden = true;
+      if (number) number.hidden = true;
       launch = -1;
     },
     async finish(won: boolean) {
@@ -323,11 +383,13 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
       visible = !won;
     },
     reset() {
-      index = camera = tilt = drag = exit = 0;
-      visible = partnerVisible = true;
-      waiting[0] = 1;
-      waiting[1] = 2;
+      index = active;
+      tilt = drag = exit = 0;
+      visible = true;
       knockedOut.clear();
+      cast?.fainted.forEach((i) => knockedOut.add(i));
+      partnerVisible = !!pals[index] && !knockedOut.has(index);
+      waiting.splice(0, waiting.length, ...substitutes(index));
       usesHero = false;
     },
   };
