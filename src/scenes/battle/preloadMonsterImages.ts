@@ -10,6 +10,7 @@ import type { GameState } from '../../core/state/schema';
 import { monsterPortraitUrl } from '../../rendering/assetCatalog';
 import { preloadMonsterAnimation } from './monsterAnimation';
 
+const fieldWarmupXhr: Phaser.Types.Loader.XHRSettingsObject = { responseType: 'blob', timeout: 12_000 };
 const warmedEncounterTables = new WeakSet<Phaser.Textures.TextureManager>();
 
 /** フィールドのロード中に確定した敵、または最初の出現表だけを展開する。 */
@@ -26,7 +27,7 @@ export function preloadMapEncounterImages(
   if (!zone && !enemy) return;
   prepareHeroBattleTexture(scene.textures, game.player);
   if (enemy) {
-    preloadMonsterImages(scene, enemy);
+    queueEncounterVisuals(scene, [enemy], fieldWarmupXhr);
     return;
   }
   if (!area || !zone || warmedEncounterTables.has(scene.textures)) return;
@@ -42,19 +43,25 @@ export function preloadMapEncounterImages(
   queueEncounterVisuals(
     scene,
     candidates.map(({ monsterId }) => monsterId),
+    fieldWarmupXhr,
   );
 }
 
 /** メニューと同じ画像を、今回の敵・交代可能な仲間のぶんだけ先読みする。 */
 export function preloadMonsterImages(scene: Phaser.Scene, enemyId: string, providedParty?: Party): void {
-  queueEncounterVisuals(scene, [enemyId], providedParty);
+  queueEncounterVisuals(scene, [enemyId], undefined, providedParty);
 }
 
-function queueEncounterVisuals(scene: Phaser.Scene, enemyIds: string[], providedParty?: Party): void {
+function queueEncounterVisuals(
+  scene: Phaser.Scene,
+  enemyIds: string[],
+  xhrSettings?: Phaser.Types.Loader.XHRSettingsObject,
+  providedParty?: Party,
+): void {
   const content = scene.registry.get('content') as ContentIndex | undefined;
   const game = scene.registry.get('game') as GameState | undefined;
   const ids = new Set(enemyIds);
-  for (const enemyId of ids) preloadMonsterAnimation(scene, enemyId);
+  for (const enemyId of ids) preloadMonsterAnimation(scene, enemyId, xhrSettings);
   const ally = game?.battle.active?.battleState.ally ?? providedParty;
   if (ally) {
     for (const member of ally.monsters) ids.add(member.refId);
@@ -62,7 +69,7 @@ function queueEncounterVisuals(scene: Phaser.Scene, enemyIds: string[], provided
     for (const { companion } of battleCompanionDefinitions(game, content.monsters, battleRosterUids(game)))
       ids.add(companion.monsterId);
   }
-  for (const id of ids) preloadMonsterPortrait(scene, content, id);
+  for (const id of ids) preloadMonsterPortrait(scene, content, id, xhrSettings);
 }
 
 export function preloadMonsterVisual(
@@ -78,10 +85,12 @@ export function preloadMonsterPortrait(
   scene: Phaser.Scene,
   content: ContentIndex | undefined,
   id: string,
+  xhrSettings?: Phaser.Types.Loader.XHRSettingsObject,
 ): void {
   const monster = content?.monsters.get(id);
   const url = monsterPortraitUrl(id);
-  if (monster && url && !scene.textures.exists(monster.spriteKey)) scene.load.image(monster.spriteKey, url);
+  if (monster && url && !scene.textures.exists(monster.spriteKey))
+    scene.load.image(monster.spriteKey, url, xhrSettings);
 }
 
 /** フィールド演出中に読み込み、Battle の自動プリロードと同じ TextureManager を共有する。 */

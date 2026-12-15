@@ -13,14 +13,23 @@ export function monsterHpAlpha(hp: number): number {
   return hp > 0 ? 1 : FAINTED_MONSTER_ALPHA;
 }
 
-export function preloadMonsterAnimation(scene: Phaser.Scene, id: string): void {
+export function preloadMonsterAnimation(
+  scene: Phaser.Scene,
+  id: string,
+  xhrSettings?: Phaser.Types.Loader.XHRSettingsObject,
+): void {
   const spec = monsterAnimationSpec(id);
   const url = spec && existingAssetUrl(spec.path);
   if (spec && url && !scene.textures.exists(spec.key))
-    scene.load.spritesheet(spec.key, url, {
-      frameWidth: spec.frameWidth,
-      frameHeight: spec.frameHeight,
-    });
+    scene.load.spritesheet(
+      spec.key,
+      url,
+      {
+        frameWidth: spec.frameWidth,
+        frameHeight: spec.frameHeight,
+      },
+      xhrSettings,
+    );
 }
 
 /** Imageと同じ描画面を持つSpriteへ、制作済みのキャラだけ切り替える。hp を渡すと その HP の見た目（たおれた仲間は見えない）で作る。 */

@@ -416,15 +416,12 @@ export class OverworldScene extends Phaser.Scene {
   preload(): void {
     buildFieldTextures(this);
     const game = this.gs();
+    const enemy = this.pendingDebugBattle?.enemyId ?? (game && aomoriFirstWild(this.mapKey, game)?.enemyId);
+    preloadMapEncounterImages(this, this.mapKey, this.currentArea(), enemy);
     preloadAomoriRescueVisuals(this, this.content(), this.mapKey);
     if (this.kind() === 'field')
       preloadRegionBossVisuals(this, this.content(), this.areaId(), game, this.devAll());
-    const area = this.currentArea();
-    queueFieldMaps(this, this.mapKey, this.baseKey(), area?.mapKeys);
-    if (game) {
-      const enemyId = this.pendingDebugBattle?.enemyId ?? aomoriFirstWild(this.mapKey, game)?.enemyId;
-      preloadMapEncounterImages(this, this.mapKey, area, enemyId);
-    }
+    queueFieldMaps(this, this.mapKey, this.baseKey(), this.currentArea()?.mapKeys);
   }
 
   create(): void {

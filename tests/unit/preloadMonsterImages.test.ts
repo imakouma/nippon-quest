@@ -78,6 +78,23 @@ describe('戦闘の完成モンスター画像', () => {
     expect(loader.start).not.toHaveBeenCalled();
   });
 
+  it('先読みのシートと立ち絵には期限を設け、欠けた画像は本来の戦闘ロードで再試行する', () => {
+    const { stub, spritesheet, load } = scene();
+    setAssetCatalog({
+      files: ['sprites/animations/aomori-ringoron-v1.png', 'sprites/monsters/aomori-ringoron.png'],
+    });
+    preloadMapEncounterImages(stub, 'aomori-field', undefined, 'aomori-ringoron');
+    const optional = { responseType: 'blob', timeout: 12_000 };
+    expect(spritesheet.mock.calls[0]?.[3]).toEqual(optional);
+    expect(load.mock.calls[0]?.[2]).toEqual(optional);
+
+    preloadMonsterImages(stub, 'aomori-ringoron');
+    expect(spritesheet).toHaveBeenCalledTimes(2);
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(spritesheet.mock.calls[1]?.[3]).toBeUndefined();
+    expect(load.mock.calls[1]?.[2]).toBeUndefined();
+  });
+
   it('通常の初戦では最初のマップの出現表から解放済みの敵だけを準備する', async () => {
     const { stub, values, spritesheet } = scene();
     const content = await loadContent();
@@ -95,6 +112,7 @@ describe('戦闘の完成モンスター画像', () => {
     expect(spritesheet.mock.calls.map(([, url]) => url)).toEqual([
       '/assets/sprites/animations/aomori-ringoron-v1.png',
     ]);
+    expect(spritesheet.mock.calls[0]?.[3]).toEqual({ responseType: 'blob', timeout: 12_000 });
     preloadMapEncounterImages(stub, 'aomori-field', area);
     expect(spritesheet).toHaveBeenCalledOnce();
   });
@@ -102,7 +120,7 @@ describe('戦闘の完成モンスター画像', () => {
   it('仲間と敵で同じIDがあっても完成PNGは1回だけ読み込む', () => {
     const { stub, load } = scene();
     preloadMonsterImages(stub, 'iwate-kagurabi');
-    expect(load.mock.calls).toEqual([
+    expect(load.mock.calls.map(([key, url]) => [key, url])).toEqual([
       ['mon.iwate-kagurabi', '/game/assets/sprites/monsters/iwate-kagurabi.png'],
     ]);
   });
