@@ -3,7 +3,7 @@ import type { QuestionRenderer } from '../../contracts';
 import { t } from '../../../ui/i18n';
 import { RubyLabel } from '../../../ui/RubyLabel';
 import { fitSplitQuestionText } from './fitSplitQuestionText';
-import { prepareQuestionImages, questionImagePaths } from './questionImages';
+import { prepareQuestionImages, questionImagePaths } from '../../questionImages';
 
 const DESIGN_WIDTH = 960;
 const DESIGN_HEIGHT = 540;
@@ -38,6 +38,7 @@ export function fitQuestionViewport(viewport: HTMLElement, canvas: HTMLElement):
   canvas.style.height = fitBody ? `${minHeight}px` : '';
   if (fitBody) fitSplitQuestionText(fitBody, minHeight);
   else if (question) {
+    question.querySelector<HTMLElement>(':scope > .nq-q-prompt')?.style.removeProperty('grid-template-rows');
     for (const label of question.querySelectorAll<HTMLElement>('.nq-q-prompt p, .nq-choice-content')) {
       label.style.removeProperty('font-size');
       label.style.removeProperty('transform');

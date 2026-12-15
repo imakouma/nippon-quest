@@ -435,7 +435,7 @@ for (const [device, viewport] of [
       game.party.team = ['lead-bag'];
       game.party.reserve = ['lead-reserve'];
       game.party.activeUid = 'lead-reserve';
-      game.party.bagPlacements['mon:lead-bag'] = { x: 2, y: 2 };
+      game.party.bagPlacements['mon:lead-bag'] = { x: 2, y: 2, rotated: false };
       await seedFirstSaveSlot(page, game);
       await page.getByRole('menuitem', { name: 'つづきから' }).tap();
       await page.getByRole('button', { name: /スロット 1/ }).tap();

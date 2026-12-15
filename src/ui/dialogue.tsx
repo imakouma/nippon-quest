@@ -43,7 +43,7 @@ export function DialogueOverlay({ lines, choices, onComplete }: DialogueProps) {
   const asking = last && !!choices?.length && tw.done;
   const doneRef = useRef(false);
   const dialogRef = useRef<HTMLDivElement>(null);
-  useModalFocus(dialogRef, ':scope');
+  useModalFocus(dialogRef, ':scope', true, { preserveFocusedChild: true });
 
   // はい／いいえの仮想カーソルを実ボタンのフォーカスにも反映する。
   useEffect(() => {

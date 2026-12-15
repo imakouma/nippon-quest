@@ -24,6 +24,7 @@ import {
 } from './schemas';
 import { contentManifestSchema, type ContentManifest, type QuestionCatalog } from './manifest';
 import { checkRewardReferences } from './rewardValidation';
+import { checkWorldReferences } from './worldReferenceValidation';
 
 export type { ContentManifest, QuestionCatalog } from './manifest';
 
@@ -225,10 +226,6 @@ export function findBrokenReferences(c: ContentIndex): string[] {
     }
     return seen;
   };
-  const islandIds = new Set<string>();
-  const islandOrders = new Set<number>();
-  const areaOwners = new Map<string, string[]>();
-
   checkUnique(c.elements.elements, 'elements: element');
   for (const attack of elementSchema.options) {
     if (!c.elements.elements.includes(attack)) errs.push(`elements: element "${attack}" がありません`);
@@ -241,36 +238,7 @@ export function findBrokenReferences(c: ContentIndex): string[] {
       if (row[defend] === undefined) errs.push(`elements: multipliers."${attack}"."${defend}" がありません`);
   }
 
-  for (const island of c.world.islands) {
-    if (islandIds.has(island.id)) errs.push(`world: island id "${island.id}" が重複しています`);
-    islandIds.add(island.id);
-    if (islandOrders.has(island.order)) errs.push(`world: island order ${island.order} が重複しています`);
-    islandOrders.add(island.order);
-    const ownAreas = new Set<string>();
-    for (const a of island.areas)
-      if (!c.areas.has(a)) errs.push(`world: island "${island.id}" の area "${a}" が存在しません`);
-      else {
-        if (ownAreas.has(a)) errs.push(`world: island "${island.id}" の area "${a}" が重複しています`);
-        else {
-          ownAreas.add(a);
-          areaOwners.set(a, [...(areaOwners.get(a) ?? []), island.id]);
-        }
-      }
-    if (island.status === 'playable') {
-      const boss = c.monsters.get(island.bossId);
-      if (!boss) errs.push(`world: island "${island.id}" の bossId "${island.bossId}" が存在しません`);
-      else {
-        if (!boss.isBoss)
-          errs.push(`world: island "${island.id}" の bossId "${island.bossId}" は isBoss: true が必要です`);
-        if (boss.area !== island.id)
-          errs.push(
-            `world: island "${island.id}" の bossId "${island.bossId}" の area が "${boss.area}" です`,
-          );
-      }
-    }
-  }
-  for (const [areaId, owners] of areaOwners)
-    if (owners.length > 1) errs.push(`world: area "${areaId}" が複数の島にあります: ${owners.join(', ')}`);
+  const areaOwners = checkWorldReferences(c, errs);
   for (const a of c.areas.values()) {
     if (!c.world.islands.some((i) => i.id === a.island))
       errs.push(`area "${a.id}": island "${a.island}" が world にありません`);

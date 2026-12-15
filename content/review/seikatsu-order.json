@@ -2,6 +2,78 @@
   "subject": "seikatsu",
   "groups": [
     {
+      "unit": "seikatsu.g1.hokkaido-shizen",
+      "grade": 1,
+      "basic": [
+        "seikatsu.g1.hokkaido-shizen.0001",
+        "seikatsu.g1.hokkaido-shizen.0002",
+        "seikatsu.g1.hokkaido-shizen.0003",
+        "seikatsu.g1.hokkaido-shizen.0004",
+        "seikatsu.g1.hokkaido-shizen.0005",
+        "seikatsu.g1.hokkaido-shizen.0006",
+        "seikatsu.g1.hokkaido-shizen.0007",
+        "seikatsu.g1.hokkaido-shizen.0008",
+        "seikatsu.g1.hokkaido-shizen.0009",
+        "seikatsu.g1.hokkaido-shizen.0010"
+      ],
+      "standard": [],
+      "applied": [],
+      "rationale": "旧教材の語句や事実を選択肢で確認する問題を、単元内の問題ID順に並べる。"
+    },
+    {
+      "unit": "seikatsu.g1.kanto-shizen",
+      "grade": 1,
+      "basic": [
+        "seikatsu.g1.kanto-shizen.0001",
+        "seikatsu.g1.kanto-shizen.0002",
+        "seikatsu.g1.kanto-shizen.0003",
+        "seikatsu.g1.kanto-shizen.0004",
+        "seikatsu.g1.kanto-shizen.0005",
+        "seikatsu.g1.kanto-shizen.0006",
+        "seikatsu.g1.kanto-shizen.0007"
+      ],
+      "standard": [],
+      "applied": [],
+      "rationale": "旧教材の語句や事実を選択肢で確認する問題を、単元内の問題ID順に並べる。"
+    },
+    {
+      "unit": "seikatsu.g2.hokkaido-kurashi",
+      "grade": 2,
+      "basic": [
+        "seikatsu.g2.hokkaido-kurashi.0001",
+        "seikatsu.g2.hokkaido-kurashi.0002",
+        "seikatsu.g2.hokkaido-kurashi.0003",
+        "seikatsu.g2.hokkaido-kurashi.0004",
+        "seikatsu.g2.hokkaido-kurashi.0005",
+        "seikatsu.g2.hokkaido-kurashi.0006",
+        "seikatsu.g2.hokkaido-kurashi.0007",
+        "seikatsu.g2.hokkaido-kurashi.0008",
+        "seikatsu.g2.hokkaido-kurashi.0009",
+        "seikatsu.g2.hokkaido-kurashi.0010"
+      ],
+      "standard": [],
+      "applied": [],
+      "rationale": "旧教材の語句や事実を選択肢で確認する問題を、単元内の問題ID順に並べる。"
+    },
+    {
+      "unit": "seikatsu.g2.kanto-machi",
+      "grade": 2,
+      "basic": [
+        "seikatsu.g2.kanto-machi.0001",
+        "seikatsu.g2.kanto-machi.0002",
+        "seikatsu.g2.kanto-machi.0003",
+        "seikatsu.g2.kanto-machi.0004",
+        "seikatsu.g2.kanto-machi.0005",
+        "seikatsu.g2.kanto-machi.0006",
+        "seikatsu.g2.kanto-machi.0007",
+        "seikatsu.g2.kanto-machi.0008",
+        "seikatsu.g2.kanto-machi.0009"
+      ],
+      "standard": [],
+      "applied": [],
+      "rationale": "旧教材の語句や事実を選択肢で確認する問題を、単元内の問題ID順に並べる。"
+    },
+    {
       "unit": "seikatsu.g1.home-life",
       "grade": 1,
       "basic": ["seikatsu.g1.home-life.0002", "seikatsu.g1.home-life.0006"],

@@ -174,7 +174,9 @@ describe('地図表示モデル', () => {
     expect(view).toMatchObject({ id: 'tohoku', here: 0 });
     expect(view?.hero).toEqual([0.875, 0.75]);
     expect(fallbackCalls).toBe(0);
-    expect(regionMiniMapView({ data, areaId: 'aomori', fallbackAt })?.hero).toEqual([0.25, 0.5]);
+    expect(
+      regionMiniMapView({ data, areaId: 'aomori', base: null, heroOnBase: null, fallbackAt })?.hero,
+    ).toEqual([0.25, 0.5]);
     expect(fallbackCalls).toBe(1);
   });
 
@@ -225,10 +227,10 @@ describe('地図表示モデル', () => {
         area,
         base: {
           key: 'aomori-field',
-          width: rows[0].length,
+          width: rows[0]!.length,
           height: 1,
-          tiles: Array(rows[0].length).fill(1),
-          land: [0, 0, rows[0].length - 1, 0],
+          tiles: Array(rows[0]!.length).fill(1),
+          land: [0, 0, rows[0]!.length - 1, 0],
           regions: { ids, rows },
         },
         heroOnBase: [0, 0],

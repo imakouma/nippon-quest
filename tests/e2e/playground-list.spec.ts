@@ -208,7 +208,9 @@ test('Playground は問題を探して試すレビュー画面として表示す
   await filters.locator('summary').click();
   await expect(page.locator('input#pg-f-text')).toBeVisible();
   await expect(page.getByRole('button', { name: /再読込/ })).toBeVisible();
-  await expect(page.getByRole('region', { name: '問題プレビュー' })).toBeVisible();
+  await expect(
+    page.locator('section.pg-preview').and(page.getByRole('region', { name: '問題プレビュー' })),
+  ).toBeVisible();
   await expect(page.getByRole('region', { name: 'テスト結果' })).toContainText(
     /まだ結果はありません|回答中です/,
   );

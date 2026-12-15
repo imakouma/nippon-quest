@@ -915,6 +915,8 @@ const oodamaHanabi: MonsterDesign = {
   ],
 };
 
+// ───────────────────────── 2026-10 に ふやした モンスター（田沢湖・大潟村の お米・鳥海山・稲庭うどん） ─────────────────────────
+
 export const AKITA: Readonly<Record<string, MonsterDesign>> = {
   'akita-lastboss-satake-yoshinobu': LAST_BOSSES['akita-lastboss-satake-yoshinobu']!,
   'akita-hanabii': hanabii,

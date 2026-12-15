@@ -243,25 +243,28 @@ test('開いた一覧からセーブが消えても別のスロットで続行�
   await page.goto('/');
   await seedFirstSaveSlot(page, createNewGame({ name: 'ハル', grade: 1 }));
   const updateSaves = (saved: ReturnType<typeof createNewGame> | null) =>
-    page.evaluate(async (state) => {
-      const db = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open('nihonquest');
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
-      });
-      await new Promise<void>((resolve, reject) => {
-        const tx = db.transaction('saves', 'readwrite');
-        const slots = tx.objectStore('saves');
-        if (state) slots.put(state, 'save:2');
-        else {
-          slots.delete('save:1');
-          slots.delete('backup:1');
-        }
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-      db.close();
-    }, saved);
+    page.evaluate(
+      async (serialized: string | null) => {
+        const db = await new Promise<IDBDatabase>((resolve, reject) => {
+          const request = indexedDB.open('nihonquest');
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+        await new Promise<void>((resolve, reject) => {
+          const tx = db.transaction('saves', 'readwrite');
+          const slots = tx.objectStore('saves');
+          if (serialized) slots.put(JSON.parse(serialized), 'save:2');
+          else {
+            slots.delete('save:1');
+            slots.delete('backup:1');
+          }
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+      },
+      saved ? JSON.stringify(saved) : null,
+    );
   await updateSaves(createNewGame({ name: 'アキ', grade: 1 }));
   await page.reload();
 

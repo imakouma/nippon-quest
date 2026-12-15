@@ -66,6 +66,7 @@ export type SubjectGauges = Record<Subject, number>;
 export interface PlayerState {
   subjectGauges: SubjectGauges;
   /** いまの 連続成功数（Streak） */
+  skillLock?: { skillId: string; turns: number };
   comboCount: number;
   /** この バトルで いちばん 長かった 連続成功数（けいけんち・おかねの ボーナス） */
   maxCombo: number;
@@ -181,6 +182,7 @@ type BattleActionEvent =
       unlocked: string[];
     }
   | { t: 'gaugeUse'; subject: Subject; amount: number; value: number }
+  | { t: 'skillLock'; skillId: string; remain: number }
   | { t: 'itemUsed'; itemId: string; targetId: string; side?: Side }
   | { t: 'recruitGift'; itemId: string; targetId: string }
   /** auto = オトモが たおれて、次の 仲間が 自動で 前に 出た */

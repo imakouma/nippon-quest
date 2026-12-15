@@ -6945,5 +6945,77 @@
     "name": "ランダム計算[けいさん]",
     "subject": "sansu",
     "grade": 3
+  },
+  {
+    "id": "seikatsu.g1.hokkaido-shizen",
+    "name": "北海道[ほっかいどう]のしぜんときせつ",
+    "subject": "seikatsu",
+    "grade": 1
+  },
+  {
+    "id": "seikatsu.g2.hokkaido-kurashi",
+    "name": "北海道[ほっかいどう]のくらしと生[い]きもの",
+    "subject": "seikatsu",
+    "grade": 2
+  },
+  {
+    "id": "seikatsu.g1.kanto-shizen",
+    "name": "関東[かんとう]のしぜんとあそび",
+    "subject": "seikatsu",
+    "grade": 1
+  },
+  {
+    "id": "seikatsu.g2.kanto-machi",
+    "name": "関東[かんとう]のまちとくらし",
+    "subject": "seikatsu",
+    "grade": 2
+  },
+  {
+    "id": "eigo.g4.alphabet-weather",
+    "name": "アルファベットと天気[てんき]",
+    "subject": "eigo",
+    "grade": 4
+  },
+  {
+    "id": "eigo.g4.days-time",
+    "name": "曜日[ようび]と時[じ]こく",
+    "subject": "eigo",
+    "grade": 4
+  },
+  {
+    "id": "eigo.g4.school-life",
+    "name": "学校[がっこう]と一日[いちにち]の生活[せいかつ]",
+    "subject": "eigo",
+    "grade": 4
+  },
+  {
+    "id": "eigo.g5.communication",
+    "name": "身近[みぢか]なことを伝[つた]えよう",
+    "subject": "eigo",
+    "grade": 5
+  },
+  {
+    "id": "eigo.g6.memories-dreams",
+    "name": "思[おも]い出[で]と将来[しょうらい]の夢[ゆめ]",
+    "subject": "eigo",
+    "grade": 6
+  },
+  {
+    "id": "eigo.g3.greetings",
+    "name": "あいさつ",
+    "subject": "eigo",
+    "grade": 3
+  },
+  {
+    "id": "eigo.g3.numbers",
+    "name": "11から20までの数[かず]",
+    "subject": "eigo",
+    "grade": 3
+  },
+  {
+    "id": "eigo.g3.likes-things",
+    "name": "好[す]きなものと身近[みぢか]なもの",
+    "subject": "eigo",
+    "grade": 3
   }
 ]

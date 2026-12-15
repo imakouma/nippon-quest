@@ -1579,3 +1579,25 @@ it.each([
     expect.objectContaining({ t: 'damage', side: 'ally', targetId: 'hero' }),
   );
 });
+
+it('カタカナしばりは最初の1回だけゲージとMPを使い、3回で解除する', async () => {
+  const skill = D.skills.get('sk-katakana-shibari')!;
+  const { state } = await setup({ skills: [skill.id] });
+  let current = tough(state);
+  current.player.subjectGauges.kokugo = skill.costGauge;
+  current.ally.hero.skillMp = { [skill.id]: 1 };
+  const command = { kind: 'skill', skillId: skill.id, result: R(1) } as const;
+  for (const remain of [2, 1, 0]) {
+    const result = act(current, command, D);
+    expect(result.events).toContainEqual(expect.objectContaining({ t: 'skillLock', remain }));
+    expect(result.events.some(({ t }) => t === 'gaugeUse')).toBe(remain === 2);
+    expect(result.state.ally.hero.skillMp?.[skill.id]).toBe(0);
+    current = result.state;
+    if (remain > 0) {
+      expect(current.player.skillLock).toEqual({ skillId: skill.id, turns: remain });
+      expect(act(current, { kind: 'attack' }, D).state.turn).toBe(current.turn);
+    }
+  }
+  expect(current.player.skillLock).toBeUndefined();
+  expect(act(current, { kind: 'attack' }, D).state.turn).toBeGreaterThan(current.turn);
+});

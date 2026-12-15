@@ -77,7 +77,7 @@
 ## 品質
 - TypeScript strict。any を使うなら理由をコメント。
 - 純粋ロジック（battle, progression, questions/engine, content loader）には Vitest のテストを必ず書く。
-- 各ステップ完了時に pnpm lint && pnpm test && pnpm validate:content && pnpm build を通す。
+- 各ステップ完了時は `pnpm check:fast` を基本とする。全件監査と全E2Eはnightlyまたはリリース前に実行する。
 - 依存を追加するときは Plan に理由を書く。軽量な選択を優先。
 
 ## 進め方
@@ -178,7 +178,7 @@ docs/00_GAME_DESIGN.md §5.2 と docs/04_CONTENT_TEMPLATES.md §3.{{n}} を読�
 - **sort-order**：「カードを縦または横に並べ替え（ドラッグ／矢印ボタン）。確定で位置ごとに○を表示。score = 正しい位置にあるカード数 / 総数。」
 - **map-tap**：「payload.mapImage（例: 東北の白地図）を表示し、タップ位置と payload.target(x,y,radius) の距離で採点。ヒントとして2回目以降は範囲がぼんやり光る。」
 - **experiment**：「3ステップUI: ①予想（選択肢）→②操作（payload.controls に従うスライダー/トグル。例: 水の量・熱する時間）→③結果アニメ（payload.outcomeRule を評価して結果の絵と数値を表示）。予想が当たれば1.0、外れても③まで到達すれば0.5。outcomeRule は簡単な式（"temp = 20 + heatSec * 2 - water * 0.5" のような算術式）を安全に評価する小さなパーサを書く（eval 禁止）。」
-- **kanji-trace**：「Canvas に薄いお手本の漢字を表示し、指/マウスでなぞる。採点はお手本のピクセル領域と描画領域の IoU（0.35以上で1.0、線形に減点）。書き順は判定しない（表示だけ）。payload.mode='reading' なら読みをひらがな選択肢で答える。」
+- **kanji-trace**：「Canvas に薄いお手本の漢字を表示し、指/マウスでなぞる。採点はお手本と描画を 48×48 のます目にして、少し広げた上で「書いた線がお手本の近くにある割合」と「お手本をなぞれた割合」の小さいほう（0.7以上で1.0、0.3以下で0、あいだは線形）。IoU だと線の太さの差で満点が出にくいため（実装：renderers/kanji-trace/schema.ts）。書き順は判定しない（表示だけ）。payload.mode='reading' なら読みをひらがな選択肢で答える。」
 - **pair-match**：「4〜8枚のカードを裏向きに並べ、2枚めくってペア判定（絵↔単語、県↔特産品）。全ペア完成で終了。score = max(0, 1 - ミス回数×0.15)。」
 
 ---

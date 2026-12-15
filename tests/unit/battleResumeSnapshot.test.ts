@@ -41,6 +41,29 @@ async function battleFixture() {
 }
 
 describe('battle resume snapshot', () => {
+  it('カタカナしばりの残り回数を中断戦闘から復元する', async () => {
+    const { game, battle, questionRngState } = await battleFixture();
+    const skillLock = { skillId: 'sk-katakana-shibari', turns: 2 };
+    battle.ally.hero.skills.push(skillLock.skillId);
+    battle.player.skillLock = skillLock;
+    const { state } = beginBattleResume(game, {
+      launch: {
+        enemyId: 'aomori-nebutan',
+        level: 2,
+        zone: 'field',
+        encounterId: 'katakana-lock',
+        encounterSource: { type: 'random' },
+      },
+      battleState: battle,
+      questionSeed: 'question-seed',
+      questionRngState,
+      perfectBySubject: {},
+    });
+    expect(
+      migrate(JSON.parse(JSON.stringify(state))).state.battle.active?.battleState.player.skillLock,
+    ).toEqual(skillLock);
+  });
+
   it('旧かけざんハンマーを選んだ直後の戦闘を、統合した技で再開する', async () => {
     const { game, battle, questionRngState } = await battleFixture();
     const oldId = 'sk-math-4-multiply',

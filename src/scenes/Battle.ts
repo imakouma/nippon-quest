@@ -59,6 +59,7 @@ import {
 import {
   buildAllyViews,
   swapPartnerView,
+  battleCommandPrompt,
   buildCommandOptions,
   buildEnemyView,
   buildGaugeViews,
@@ -414,13 +415,8 @@ export class BattleScene extends Phaser.Scene {
     const ap = this.gs.player.appearance;
     const eq = this.gs.player.equipment;
     const hk = heroKey(ap, eq, true) + '.rear';
-    addSheet(
-      this.textures,
-      hk,
-      () => heroDetailSheet(heroLook(ap, eq), 'rear'),
-      HERO_DETAIL_W,
-      HERO_DETAIL_H,
-    );
+    const rearSheet = () => heroDetailSheet(heroLook(ap, eq), 'rear');
+    addSheet(this.textures, hk, rearSheet, HERO_DETAIL_W, HERO_DETAIL_H);
     this.heroSprite = createHeroBattleSprite(this, this.layout.hero.x, this.layout.hero.y, hk)
       .setOrigin(0.5, 1)
       .setScale(this.layout.hero.scale / HERO_DETAIL)
@@ -656,6 +652,7 @@ export class BattleScene extends Phaser.Scene {
       queryFor: (skill) => this.queryFor(skill),
       nameOf: (id) => combatantName(this.state, id),
       preparingLabel: t('battle.preparing'),
+      lockedLabel: t('battle.skillLockedOther'),
     });
   }
 
@@ -823,16 +820,7 @@ export class BattleScene extends Phaser.Scene {
     this.setStep(ready);
     this.hud.set({ actorId: ready ? hero.id : null, commands });
     if (this.presentation.activeTaskCount > 0) return;
-    const giftId = recruitGiftId(this.state, this.enemyDef);
-    const recruitHint = giftId
-      ? t('battle.recruitGiftHint', { item: this.content.items.get(giftId)?.name ?? giftId })
-      : t('battle.recruitHint');
-    const text = ready
-      ? t('battle.whatWillDo', { name: hero.name }) +
-        (commands.some((command) => command.kind === 'recruit' && !command.disabled)
-          ? `\n${recruitHint}`
-          : '')
-      : null;
+    const text = ready ? battleCommandPrompt(s, commands, this.content, this.enemyDef) : null;
     const cur = this.hud.get().message;
     if (text && !(cur?.mode === 'prompt' && cur.text === text)) this.hudFlow.prompt(text);
   }

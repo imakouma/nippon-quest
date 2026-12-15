@@ -843,6 +843,8 @@ const kuraDonburi: MonsterDesign = {
   ],
 };
 
+// ───────────────────────── 2026-10 に ふやした モンスター（猪苗代湖・相馬野馬追・塩屋埼灯台・大内宿） ─────────────────────────
+
 export const FUKUSHIMA: Readonly<Record<string, MonsterDesign>> = {
   'fukushima-lastboss-gamo-ujisato': LAST_BOSSES['fukushima-lastboss-gamo-ujisato']!,
   'fukushima-chijiremen': chijiremen,

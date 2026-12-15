@@ -1,8 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import {
-  preloadQuestionImage,
-  prepareQuestionImages,
-} from '../../src/questions/renderers/shared/questionImages';
+import { preloadQuestionImage, prepareQuestionImages } from '../../src/questions/questionImages';
 
 const assets = { image: (path: string) => '/assets/' + path, audio: (path: string) => '/assets/' + path };
 

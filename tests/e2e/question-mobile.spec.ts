@@ -299,9 +299,9 @@ test('社会で更新した全図版の本文がスマホ縦画面で読める',
   for (const { id } of rows.filter((r) => r.decision === 'illustrated')) {
     await page.goto(`/playground.html?q=${id}`);
     await expect(page.locator('.nq-q')).toBeVisible();
-    await page
-      .locator('.nq-q img')
-      .evaluateAll((images: HTMLImageElement[]) => Promise.all(images.map((i) => i.decode())));
+    const image = page.locator('.nq-q img').first();
+    await expect(image, id).toBeVisible();
+    await image.evaluate((element: HTMLImageElement) => element.decode());
     await page.evaluate(
       () =>
         new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),

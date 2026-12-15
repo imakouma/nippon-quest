@@ -95,6 +95,33 @@ describe('registry', () => {
 });
 
 describe('QuestionBank', () => {
+  it('小1の国語教材と提供教材を現行の単元・問題IDで読み込める', async () => {
+    const manifest = (await read('manifest.json')) as { questions: string[] };
+    const files = manifest.questions.filter((file) => file.startsWith('questions/kokugo/'));
+    const { bank } = await QuestionBank.load(files, read);
+    for (const [slug, id] of [
+      ['hiragana', '0002'],
+      ['katakana', '0001'],
+      ['dokkai', '0001'],
+      ['hanasu-kiku', '0001'],
+      ['tsutaeru', '0001'],
+    ]) {
+      const unit = `kokugo.g1.${slug}`;
+      expect(bank.get(`${unit}.${id}`)).toMatchObject({ subject: 'kokugo', grade: 1, unit });
+    }
+    for (const [grade, minimum, id] of [
+      [2, 24, 'source.kokugo.g2.jpn-2-1.ff21add4f410'],
+      [4, 5, 'source.kokugo.g4.jpn-4-2.f1bd103fc101'],
+      [5, 255, 'source.kokugo.g5.jpn-5-1.ff233b523375'],
+      [6, 180, 'source.kokugo.g6.jpn-6-1.0b6878ef363b'],
+    ] as const) {
+      expect(bank.get(id)).toMatchObject({ subject: 'kokugo', grade });
+      expect(
+        bank.all().filter((q) => q.grade === grade && q.id.startsWith('source.kokugo.')).length,
+      ).toBeGreaterThanOrEqual(minimum);
+    }
+  });
+
   it('実際の content/questions を読み込める', async () => {
     const manifest = (await read('manifest.json')) as { questions: string[] };
     const { bank, report } = await QuestionBank.load(manifest.questions, read);

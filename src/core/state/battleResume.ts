@@ -124,6 +124,7 @@ export const battleStateResumeSchema = z.object({
   enemy: enemySchema,
   player: z.object({
     subjectGauges: subjectGaugesSchema,
+    skillLock: z.object({ skillId: z.string().min(1), turns: z.number().int().min(1).max(4) }).optional(),
     comboCount: safeNonnegativeIntegerSchema,
     maxCombo: safeNonnegativeIntegerSchema,
   }),

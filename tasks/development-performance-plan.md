@@ -88,6 +88,41 @@
 - [ ] Task 13: production previewを計測し、before/afterを記録する
 - [ ] Task 14: コードレビュー、Graphify更新、Walkthroughを完了する
 
+## 差分検査の導入記録
+
+以下は導入時の計画とチェックポイントです。現在の検査手順は [開発速度・起動性能の運用](../docs/DEVELOPMENT_PERFORMANCE.md) を参照してください。
+
+### Phase 6: Automatic changed-test routing
+
+- [x] Task 15: Git差分を関連Vitest・data監査・全件検査へ安全側に自動ルーティングする
+- [x] Task 16: `check:fast` へ差分テストを組み込み、運用文書と計測値を更新する
+
+### Checkpoint 6
+
+- [x] 差分ルーティングのunit testと完全Vitestが成功する
+- [x] ソース差分の実測が全件より明確に短く、CIと`check:full`の完全検査が維持される
+
+### Phase 7: Non-blocking full regression
+
+- [x] Task 17: PR CIをfast gateとaffected unitへ縮小する
+- [x] Task 18: 全件監査と全E2Eをnightly・手動実行へ移す
+- [x] Task 19: 開発規約と正規ドキュメントを新しい棲み分けへ統一する
+
+### Checkpoint 7
+
+- [x] GitHub Actions YAMLが構文検証を通る
+- [x] fast CIとnightlyの双方に必要な品質ゲートが残る
+
+### Phase 8: Parallel affected E2E
+
+- [x] Task 20: Git差分を既存E2E機能グループへ安全側にルーティングする
+- [x] Task 21: fast checkとaffected E2Eを並列化し、`check`へ結果を集約する
+
+### Checkpoint 8
+
+- [x] 差分E2Eルーティングのunit testが成功する
+- [x] GitHub Actions YAMLが構文検証を通り、全E2Eがnightlyに残る
+
 ## Risks and Mitigations
 
 | Risk                                  | Impact | Mitigation                                                |

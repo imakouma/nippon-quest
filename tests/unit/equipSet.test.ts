@@ -1,5 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { content } from './helpers';
+import { bagContext, putEquip } from '../../src/core/progression/bag';
+import { partyFromGameState } from '../../src/core/battle/setup';
 import { equipSetProgress, type EquipSlot } from '../../src/core/progression/inventory';
 import { createNewGame } from '../../src/core/state/newGame';
 import { equippedBagThings, storedBagThings } from '../../src/scenes/overworld/bagItems';
@@ -81,5 +83,26 @@ describe('セット そうび', () => {
     const currentBagEntry = equippedBagThings(gs, c).find((entry) => entry.key === 'eq:head')!;
     expect(currentBagEntry.lines).toContain(t('field.equipSetDone', { name: set.name }));
     expect(currentBagEntry.lines).toContain(set.bonus.description);
+  });
+
+  it('そろうと たたかいで かしこさと 属性の いりょくが あがる', async () => {
+    const c = await content();
+    const set = c.sets.get('set-aomori')!;
+    let gs = fresh();
+    gs.progress.islandsCleared = ['tohoku'];
+    const equip = (id: string) => {
+      gs.inventory[id] = 1;
+      const equipped = putEquip(gs, c.items.get(id)!, bagContext(gs, c));
+      expect(['added', 'swapped']).toContain(equipped.result);
+      gs = equipped.state;
+    };
+    for (const id of set.pieces.slice(1)) equip(id);
+    const four = partyFromGameState(gs, c).hero;
+    equip(set.pieces[0]!);
+    const five = partyFromGameState(gs, c).hero;
+    const weaponWis = c.items.get(set.pieces[0]!)!.stats?.wis ?? 0;
+    expect(five.stats.wis - four.stats.wis).toBe(weaponWis + 2);
+    expect(five.elementBoost).toMatchObject({ mizu: 1.2, mori: 1.2 });
+    expect(four.elementBoost).toEqual({});
   });
 });

@@ -96,13 +96,15 @@ function AuditApp() {
           table: kanjiGradeTable((grades as { byGrade: Record<string, string> }).byGrade),
           names: new Set((names as { names: string[] }).names),
         });
-        const all = parseQuestions(
-          await Promise.all(manifest.questions.map(async (file) => ({ file, raw: await read(file) }))),
-        );
-        await document.fonts.ready;
         const params = new URLSearchParams(location.search);
         const requested = params.get('q');
         const subject = params.get('subject');
+        const requestedFile = requested ? manifest.questionIndex?.[requested] : undefined;
+        const files = requestedFile ? [requestedFile] : manifest.questions;
+        const all = parseQuestions(
+          await Promise.all(files.map(async (file) => ({ file, raw: await read(file) }))),
+        );
+        await document.fonts.ready;
         const questions = all.filter(
           (question) =>
             (!requested || question.id === requested) && (!subject || question.subject === subject),
@@ -142,6 +144,15 @@ function AuditApp() {
             })
             .catch((error: unknown) => console.error('question mount failed', question.id, error));
           await waitForContent(host.current);
+          // The renderer moves its timer into the frame header after the initial render.
+          const timerSelector = '.nq-bq-head [role="progressbar"]';
+          const timerDeadline = performance.now() + 1_000;
+          while (
+            !disposed &&
+            !stage.current?.querySelector(timerSelector) &&
+            performance.now() < timerDeadline
+          )
+            await nextFrame();
           if (!disposed) {
             for (const [width, height] of auditSizes) {
               stage.current!.style.width = `${width}px`;
@@ -156,7 +167,7 @@ function AuditApp() {
                 await nextFrame();
               }
               const issues = inspectQuestion(host.current);
-              const timer = stage.current!.querySelector('.nq-bq-head [role="progressbar"]');
+              const timer = stage.current!.querySelector(timerSelector);
               const timerBounds = timer?.getBoundingClientRect();
               if (!timerBounds?.width || !timerBounds.height)
                 issues.push('ヘッダーの残り時間バーが表示されていません');
@@ -199,7 +210,7 @@ function AuditApp() {
       </p>
       <code>{title}</code>
       <div class="nq-audit-stage" ref={stage}>
-        {progress.total > 0 && <QuestionFrame host={host.current} title="もんだい" />}
+        <QuestionFrame host={host.current} title="もんだい" />
       </div>
       <p class={`nq-audit-result nq-audit-result-${status}`} data-audit-failure-count={failures.length}>
         {status === 'complete'

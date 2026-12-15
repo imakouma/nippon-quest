@@ -166,6 +166,28 @@
       "rate": 0.25
     },
     {
+      "zone": "beach",
+      "table": [
+        {
+          "monsterId": "fukushima-chijiremen",
+          "weight": 100
+        }
+      ],
+      "stepsPerCheck": 12,
+      "rate": 0.25
+    },
+    {
+      "zone": "shore",
+      "table": [
+        {
+          "monsterId": "fukushima-akabekon",
+          "weight": 100
+        }
+      ],
+      "stepsPerCheck": 12,
+      "rate": 0.25
+    },
+    {
       "zone": "dungeon",
       "table": [
         {

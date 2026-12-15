@@ -76,7 +76,7 @@ describe('おみせ・やどや・かじや', () => {
     expect(row.lines).not.toContain('おかねが たりないよ…');
     expect(buyItem(game, entry)).toBeNull();
 
-    game.inventory[entry.itemId]--;
+    game.inventory[entry.itemId] = Number.MAX_SAFE_INTEGER - 1;
     expect(shopRows([entry], c.items, game, 'buy')[0]?.action?.ok).toBe(true);
     expect(buyItem(game, entry)?.inventory[entry.itemId]).toBe(Number.MAX_SAFE_INTEGER);
   });

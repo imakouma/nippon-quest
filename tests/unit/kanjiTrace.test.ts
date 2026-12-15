@@ -308,6 +308,29 @@ describe('kanji-trace renderer', () => {
     await expect(result).resolves.toMatchObject({ score: 0, attempts: 0, timedOut: true });
   });
 
+  it.each([
+    ['いし', 1],
+    ['いわ', 0],
+  ])('scores the selected reading %s as %i', async (chosen, score) => {
+    const { container, result } = mount({
+      mode: 'reading',
+      kanji: '石',
+      reading: 'いし',
+      choices: ['いし', 'いわ'],
+      answer: 'いし',
+    });
+    expect(container.querySelector('.nq-kt-big')?.textContent).toBe('石');
+    const choice = [...container.querySelectorAll<HTMLButtonElement>('.nq-choice')].find(
+      (button) => button.querySelector('.nq-choice-content')?.textContent === chosen,
+    );
+    expect(choice).toBeDefined();
+    act(() => choice!.click());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1_000);
+    });
+    await expect(result).resolves.toMatchObject({ score, detail: { chosen }, timedOut: false });
+  });
+
   it('resolves an already-aborted signal without waiting for feedback', async () => {
     const controller = new AbortController();
     controller.abort();

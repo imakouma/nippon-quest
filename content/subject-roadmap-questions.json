@@ -492,6 +492,18 @@
     "kokugo.g1.tsutaeru.0005",
     "kokugo.g1.tsutaeru.0006"
   ],
+  "seikatsu.g1.hokkaido-shizen": [
+    "seikatsu.g1.hokkaido-shizen.0001",
+    "seikatsu.g1.hokkaido-shizen.0002",
+    "seikatsu.g1.hokkaido-shizen.0003",
+    "seikatsu.g1.hokkaido-shizen.0004",
+    "seikatsu.g1.hokkaido-shizen.0005",
+    "seikatsu.g1.hokkaido-shizen.0006",
+    "seikatsu.g1.hokkaido-shizen.0007",
+    "seikatsu.g1.hokkaido-shizen.0008",
+    "seikatsu.g1.hokkaido-shizen.0009",
+    "seikatsu.g1.hokkaido-shizen.0010"
+  ],
   "seikatsu.g1.home-life": [
     "seikatsu.g1.home-life.0001",
     "seikatsu.g1.home-life.0002",
@@ -511,6 +523,15 @@
     "legacy.seikatsu.g1.cur-1801-02.cfb3a1193492",
     "legacy.seikatsu.g1.cur-1801-02.dbdc311e318b",
     "legacy.seikatsu.g1.cur-1801-02.f600e928beaa"
+  ],
+  "seikatsu.g1.kanto-shizen": [
+    "seikatsu.g1.kanto-shizen.0001",
+    "seikatsu.g1.kanto-shizen.0002",
+    "seikatsu.g1.kanto-shizen.0003",
+    "seikatsu.g1.kanto-shizen.0004",
+    "seikatsu.g1.kanto-shizen.0005",
+    "seikatsu.g1.kanto-shizen.0006",
+    "seikatsu.g1.kanto-shizen.0007"
   ],
   "seikatsu.g1.kisetsu": [
     "seikatsu.g1.kisetsu.0001",
@@ -1224,6 +1245,29 @@
     "source.kokugo.g2.jpn-2-3.bcb219cc198a",
     "source.kokugo.g2.jpn-2-3.728079410870"
   ],
+  "seikatsu.g2.hokkaido-kurashi": [
+    "seikatsu.g2.hokkaido-kurashi.0001",
+    "seikatsu.g2.hokkaido-kurashi.0002",
+    "seikatsu.g2.hokkaido-kurashi.0003",
+    "seikatsu.g2.hokkaido-kurashi.0004",
+    "seikatsu.g2.hokkaido-kurashi.0005",
+    "seikatsu.g2.hokkaido-kurashi.0006",
+    "seikatsu.g2.hokkaido-kurashi.0007",
+    "seikatsu.g2.hokkaido-kurashi.0008",
+    "seikatsu.g2.hokkaido-kurashi.0009",
+    "seikatsu.g2.hokkaido-kurashi.0010"
+  ],
+  "seikatsu.g2.kanto-machi": [
+    "seikatsu.g2.kanto-machi.0001",
+    "seikatsu.g2.kanto-machi.0002",
+    "seikatsu.g2.kanto-machi.0003",
+    "seikatsu.g2.kanto-machi.0004",
+    "seikatsu.g2.kanto-machi.0005",
+    "seikatsu.g2.kanto-machi.0006",
+    "seikatsu.g2.kanto-machi.0007",
+    "seikatsu.g2.kanto-machi.0008",
+    "seikatsu.g2.kanto-machi.0009"
+  ],
   "seikatsu.g2.town-exploration": [
     "legacy.seikatsu.g2.cur-1802-01.00cef7a07d4f",
     "legacy.seikatsu.g2.cur-1802-01.1fc7a568adc8",
@@ -1377,6 +1421,30 @@
     "eigo.g3.sea.0011",
     "eigo.g3.sea.0012",
     "eigo.g3.sea.0013"
+  ],
+  "eigo.g3.greetings": [
+    "eigo.g3.greetings.0001",
+    "eigo.g3.greetings.0002",
+    "eigo.g3.greetings.0003",
+    "eigo.g3.greetings.0004",
+    "eigo.g3.greetings.0005",
+    "eigo.g3.greetings.0006"
+  ],
+  "eigo.g3.numbers": [
+    "eigo.g3.numbers.0001",
+    "eigo.g3.numbers.0002",
+    "eigo.g3.numbers.0003",
+    "eigo.g3.numbers.0004",
+    "eigo.g3.numbers.0005",
+    "eigo.g3.numbers.0006"
+  ],
+  "eigo.g3.likes-things": [
+    "eigo.g3.likes-things.0001",
+    "eigo.g3.likes-things.0002",
+    "eigo.g3.likes-things.0003",
+    "eigo.g3.likes-things.0004",
+    "eigo.g3.likes-things.0005",
+    "eigo.g3.likes-things.0006"
   ],
   "kokugo.g3.legacy-jpn-3-1": [
     "kokugo.g3.kanji-kunyomi.0001",
@@ -2686,6 +2754,30 @@
     "eigo.g4.directions-requests.0018",
     "eigo.g4.directions-requests.0019"
   ],
+  "eigo.g4.alphabet-weather": [
+    "eigo.g4.alphabet-weather.0001",
+    "eigo.g4.alphabet-weather.0002",
+    "eigo.g4.alphabet-weather.0003",
+    "eigo.g4.alphabet-weather.0004",
+    "eigo.g4.alphabet-weather.0005"
+  ],
+  "eigo.g4.days-time": [
+    "eigo.g4.days-time.0001",
+    "eigo.g4.days-time.0002",
+    "eigo.g4.days-time.0003",
+    "eigo.g4.days-time.0004",
+    "eigo.g4.days-time.0005"
+  ],
+  "eigo.g4.school-life": [
+    "eigo.g4.school-life.0001",
+    "eigo.g4.school-life.0002",
+    "eigo.g4.school-life.0003",
+    "eigo.g4.school-life.0004",
+    "eigo.g4.school-life.0005",
+    "eigo.g4.school-life.0006",
+    "eigo.g4.school-life.0007",
+    "eigo.g4.school-life.0008"
+  ],
   "kokugo.g4.legacy-jpn-4-1": [
     "kokugo.g4.kanji-kunyomi.0001",
     "kokugo.g4.kanji-kunyomi.0002",
@@ -3895,6 +3987,16 @@
     "eigo.g5.daily-life-shopping.0012",
     "eigo.g5.daily-life-shopping.0013",
     "eigo.g5.daily-life-shopping.0014"
+  ],
+  "eigo.g5.communication": [
+    "eigo.g5.communication.0001",
+    "eigo.g5.communication.0002",
+    "eigo.g5.communication.0003",
+    "eigo.g5.communication.0004",
+    "eigo.g5.communication.0005",
+    "eigo.g5.communication.0006",
+    "eigo.g5.communication.0007",
+    "eigo.g5.communication.0008"
   ],
   "eigo.g5.town-abilities-writing": [
     "eigo.g5.town-abilities-writing.0001",
@@ -5287,6 +5389,14 @@
     "eigo.g6.school-life-past.0012",
     "eigo.g6.school-life-past.0013",
     "eigo.g6.school-life-past.0014"
+  ],
+  "eigo.g6.memories-dreams": [
+    "eigo.g6.memories-dreams.0001",
+    "eigo.g6.memories-dreams.0002",
+    "eigo.g6.memories-dreams.0003",
+    "eigo.g6.memories-dreams.0004",
+    "eigo.g6.memories-dreams.0005",
+    "eigo.g6.memories-dreams.0006"
   ],
   "kokugo.g6.discussion-consensus": [
     "kokugo.g6.discussion-consensus.0001",

@@ -336,15 +336,15 @@ describe('学習の本棚', () => {
     await act(async () => container.querySelector<HTMLButtonElement>('.nq-learning-book-sansu')!.click());
     const frame = container.querySelector<HTMLIFrameElement>('.nq-roadmap-atlas')!;
     expect(frame.getAttribute('src')).toContain('subject=sansu');
-    await act(async () =>
+    await act(async () => {
       window.dispatchEvent(
         new MessageEvent('message', {
           origin: location.origin,
           source: frame.contentWindow,
           data: { type: 'nq-atlas-close' },
         }),
-      ),
-    );
+      );
+    });
     expect(container.querySelector('.nq-learning-entry')).not.toBeNull();
   });
 });

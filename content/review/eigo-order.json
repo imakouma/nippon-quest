@@ -2,6 +2,128 @@
   "subject": "eigo",
   "groups": [
     {
+      "unit": "eigo.g3.greetings",
+      "grade": 3,
+      "basic": [
+        "eigo.g3.greetings.0001",
+        "eigo.g3.greetings.0002",
+        "eigo.g3.greetings.0003",
+        "eigo.g3.greetings.0004",
+        "eigo.g3.greetings.0005",
+        "eigo.g3.greetings.0006"
+      ],
+      "standard": [],
+      "applied": [],
+      "rationale": "旧教材の語句や事実を選択肢で確認する問題を、単元内の問題ID順に並べる。"
+    },
+    {
+      "unit": "eigo.g3.likes-things",
+      "grade": 3,
+      "basic": [
+        "eigo.g3.likes-things.0001",
+        "eigo.g3.likes-things.0002",
+        "eigo.g3.likes-things.0003",
+        "eigo.g3.likes-things.0004",
+        "eigo.g3.likes-things.0005",
+        "eigo.g3.likes-things.0006"
+      ],
+      "standard": [],
+      "applied": [],
+      "rationale": "旧教材の語句や事実を選択肢で確認する問題を、単元内の問題ID順に並べる。"
+    },
+    {
+      "unit": "eigo.g3.numbers",
+      "grade": 3,
+      "basic": [
+        "eigo.g3.numbers.0001",
+        "eigo.g3.numbers.0002",
+        "eigo.g3.numbers.0003",
+        "eigo.g3.numbers.0004",
+        "eigo.g3.numbers.0005",
+        "eigo.g3.numbers.0006"
+      ],
+      "standard": [],
+      "applied": [],
+      "rationale": "旧教材の語句や事実を選択肢で確認する問題を、単元内の問題ID順に並べる。"
+    },
+    {
+      "unit": "eigo.g4.alphabet-weather",
+      "grade": 4,
+      "basic": [
+        "eigo.g4.alphabet-weather.0001",
+        "eigo.g4.alphabet-weather.0002",
+        "eigo.g4.alphabet-weather.0003",
+        "eigo.g4.alphabet-weather.0004",
+        "eigo.g4.alphabet-weather.0005"
+      ],
+      "standard": [],
+      "applied": [],
+      "rationale": "旧教材の語句や事実を選択肢で確認する問題を、単元内の問題ID順に並べる。"
+    },
+    {
+      "unit": "eigo.g4.days-time",
+      "grade": 4,
+      "basic": [
+        "eigo.g4.days-time.0001",
+        "eigo.g4.days-time.0002",
+        "eigo.g4.days-time.0003",
+        "eigo.g4.days-time.0004",
+        "eigo.g4.days-time.0005"
+      ],
+      "standard": [],
+      "applied": [],
+      "rationale": "旧教材の語句や事実を選択肢で確認する問題を、単元内の問題ID順に並べる。"
+    },
+    {
+      "unit": "eigo.g4.school-life",
+      "grade": 4,
+      "basic": [
+        "eigo.g4.school-life.0001",
+        "eigo.g4.school-life.0002",
+        "eigo.g4.school-life.0003",
+        "eigo.g4.school-life.0004",
+        "eigo.g4.school-life.0005",
+        "eigo.g4.school-life.0006",
+        "eigo.g4.school-life.0007",
+        "eigo.g4.school-life.0008"
+      ],
+      "standard": [],
+      "applied": [],
+      "rationale": "旧教材の語句や事実を選択肢で確認する問題を、単元内の問題ID順に並べる。"
+    },
+    {
+      "unit": "eigo.g5.communication",
+      "grade": 5,
+      "basic": [
+        "eigo.g5.communication.0001",
+        "eigo.g5.communication.0002",
+        "eigo.g5.communication.0003",
+        "eigo.g5.communication.0004",
+        "eigo.g5.communication.0005",
+        "eigo.g5.communication.0006",
+        "eigo.g5.communication.0007",
+        "eigo.g5.communication.0008"
+      ],
+      "standard": [],
+      "applied": [],
+      "rationale": "旧教材の語句や事実を選択肢で確認する問題を、単元内の問題ID順に並べる。"
+    },
+    {
+      "unit": "eigo.g6.memories-dreams",
+      "grade": 6,
+      "basic": [
+        "eigo.g6.memories-dreams.0001",
+        "eigo.g6.memories-dreams.0002",
+        "eigo.g6.memories-dreams.0003",
+        "eigo.g6.memories-dreams.0004",
+        "eigo.g6.memories-dreams.0005",
+        "eigo.g6.memories-dreams.0006"
+      ],
+      "standard": [],
+      "applied": [],
+      "rationale": "旧教材の語句や事実を選択肢で確認する問題を、単元内の問題ID順に並べる。"
+    },
+    {
       "unit": "eigo.g3.alphabet-small",
       "grade": 3,
       "basic": [
