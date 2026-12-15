@@ -168,7 +168,9 @@ const game = new Phaser.Game({
   scene: [BootScene, TitleScene],
 });
 
-attachOverlay(gameRoot, uiLayer);
+attachOverlay(gameRoot, uiLayer, (width, height) => {
+  if (game.isBooted) game.scale.setParentSize(width, height);
+});
 document.getElementById('nq-startup')?.remove();
 
 game.events.on('boot:progress', (v: number) => {

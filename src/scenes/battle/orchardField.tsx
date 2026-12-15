@@ -1,0 +1,113 @@
+import { render } from 'preact';
+import type { BattleEvent, BattleState } from '../../core/battle/types';
+import type { ContentIndex } from '../../core/content/loader';
+import type { BackdropKind } from '../../rendering/battle/pixelArt';
+import { stage } from '../../rendering/orchardBattle/stage';
+import type { HudStore } from '../../ui/battle/store';
+import { Status } from '../../ui/orchardBattle/Status';
+import ja from '../../../content/i18n/orchard-battle.json';
+import './orchardField.css';
+
+export function mountField(
+  root: HTMLElement,
+  hud: HudStore,
+  state: () => BattleState,
+  content: ContentIndex,
+  kind: BackdropKind,
+  lost: () => void,
+) {
+  const { enemy, ally } = state();
+  const layer = document.createElement('div');
+  layer.className = 'nq-orchard-field';
+  layer.dataset.ground = kind;
+  layer.dataset.enemy = enemy.refId;
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-label', ja.drag);
+  const plates = document.createElement('div');
+  plates.className = 'orchard-plates';
+  layer.append(canvas, plates);
+  // The battle HUD owns damage popups and health changes. Here only the movement is animated.
+  const field = stage(canvas, undefined, {
+    hud: plates,
+    kind,
+    enemy: enemy.refId,
+    party: ally.monsters.map((m) => m.refId),
+    active: ally.activeMonsterIndex,
+    fainted: ally.monsters.flatMap((m, i) => (m.hp <= 0 ? [i] : [])),
+  });
+  if (!field) return;
+  function showPhase(index: number) {
+    if (index >= 0) field?.phase(enemy.refId + '.p' + index);
+  }
+  showPhase(enemy.phaseIndex);
+  const draw = () => {
+    const { enemy, allies, menu, result, question, intro } = hud.get();
+    const [player, lead] = allies;
+    const lineup = !intro && (menu === 'commands' || menu === 'none');
+    const party = state().ally.monsters;
+    render(
+      !result && !question ? (
+        <>
+          {enemy && enemy.hp > 0 && <Status actor={enemy} side="enemy" />}
+          {!intro && player && <Status actor={player} side="player" />}
+          {!intro && lead && lead.hp > 0 && <Status actor={lead} side="ally" />}
+          {lineup && (
+            <div class="bench" role="group" aria-label={ja.bench}>
+              {field.reserves.map((i, j) => {
+                const m = party[i];
+                return m && m.hp > 0 && <Status key={m.id} actor={m} side={j === 0 ? 'left' : 'right'} />;
+              })}
+            </div>
+          )}
+        </>
+      ) : null,
+      plates,
+    );
+  };
+  root.prepend(layer);
+  root.classList.add('nq-orchard');
+  canvas.addEventListener('webglcontextlost', lost);
+  const unsubscribe = hud.subscribe(draw);
+  draw();
+  return {
+    dispose() {
+      unsubscribe();
+      canvas.removeEventListener('webglcontextlost', lost);
+      field.dispose();
+      render(null, plates);
+      layer.remove();
+      root.classList.remove('nq-orchard');
+    },
+    anchor(id: string) {
+      const slot = id === enemy.id ? 'enemy' : id === ally.hero.id ? 'player' : 'ally';
+      const point = field.anchor(slot);
+      return point && { x: point.x, y: Math.max(72, point.y - 64) };
+    },
+    async play(e: BattleEvent) {
+      if (e.t === 'act') {
+        const skill = e.skillId ? content.skills.get(e.skillId) : undefined;
+        const hero = e.actorId === ally.hero.id || e.targetIds.includes(ally.hero.id);
+        const hit = state().log.find((item) => item.t === 'damage' && item.actionId === e.actionId);
+        await field.attack(
+          e.side === 'enemy',
+          hit?.t === 'damage' ? hit.amount : 0,
+          skill,
+          e.command === 'defend',
+          undefined,
+          hero,
+        );
+      }
+      if (e.t === 'swap')
+        await field.swap(
+          ally.monsters.findIndex((m) => m.id === e.to),
+          e.auto,
+          draw,
+        );
+      if (e.t === 'bossPhase') showPhase(e.phaseIndex);
+      if (e.t === 'ko') {
+        if (e.side === 'enemy') await field.finish(true);
+        else if (e.targetId !== ally.hero.id && !state().companion) field.hidePartner();
+      }
+    },
+  };
+}

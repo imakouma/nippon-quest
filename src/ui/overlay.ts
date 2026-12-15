@@ -5,10 +5,18 @@
 export const STAGE_W = 960;
 export const STAGE_H = 540;
 
-export function attachOverlay(gameRoot: HTMLElement, layer: HTMLElement): () => void {
+export function attachOverlay(
+  gameRoot: HTMLElement,
+  layer: HTMLElement,
+  fitCanvas?: (width: number, height: number) => void,
+): () => void {
   let canvas: HTMLCanvasElement | null = null;
   const sync = (): boolean => {
-    canvas ??= gameRoot.querySelector('canvas');
+    // Phaser may resize the canvas a frame after the viewport rotates.
+    if (!canvas) {
+      canvas = gameRoot.querySelector('canvas');
+      if (canvas) ro.observe(canvas);
+    }
     if (!canvas) return false;
     const r = canvas.getBoundingClientRect();
     const scale = r.width / STAGE_W;
@@ -17,7 +25,17 @@ export function attachOverlay(gameRoot: HTMLElement, layer: HTMLElement): () => 
     layer.style.transform = `scale(${scale})`;
     return true;
   };
-  const ro = new ResizeObserver(sync);
+  const ro = new ResizeObserver((entries) => {
+    const bounds = entries.find((entry) => entry.target === gameRoot)?.contentRect;
+    if (bounds?.width && bounds.height && canvas) {
+      // On iOS the orientation event can precede layout. Phaser then centers
+      // the previous canvas size inside the new viewport until another resize.
+      const width = Math.min(bounds.width, (bounds.height * STAGE_W) / STAGE_H);
+      if (Math.abs(canvas.getBoundingClientRect().width - width) > 1)
+        fitCanvas?.(bounds.width, bounds.height);
+    }
+    sync();
+  });
   ro.observe(gameRoot);
   window.addEventListener('resize', sync);
   window.addEventListener('orientationchange', sync);

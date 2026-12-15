@@ -1,0 +1,37 @@
+.nq-orchard-field,
+.nq-orchard-field canvas,
+.nq-orchard-field .orchard-plates {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.nq-orchard-field {
+  z-index: 29;
+  container-type: size;
+  overflow: hidden;
+  background: #b3e9ff;
+}
+.nq-orchard-field canvas {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+.nq-orchard-field canvas:active {
+  cursor: grabbing;
+}
+.nq-orchard-field .orchard-plates {
+  --unit: 18px;
+  --gutter: 18px;
+  --rail: 148px;
+  --charge: 150px;
+  pointer-events: none;
+  font:
+    800 var(--unit)/1.2 'Hiragino Maru Gothic ProN',
+    'Hiragino Kaku Gothic ProN',
+    'Yu Gothic',
+    system-ui,
+    sans-serif;
+  font-synthesis: weight;
+  -webkit-font-smoothing: antialiased;
+}
