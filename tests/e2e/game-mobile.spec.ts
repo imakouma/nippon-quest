@@ -757,6 +757,13 @@ test('スマホでチャージ技を選んだ仲間が先に倒れてもMPとゲ
     state.player.subjectGauges.sansu = 50;
     state.enemy.stats.spd = 999;
     state.enemy.skills = [];
+    state.ruleset = {
+      ...state.ruleset,
+      enemyTactics: {
+        ...state.ruleset.enemyTactics,
+        weights: { attack: 1, skill: 0, defend: 0 },
+      },
+    };
     battle.askSkill = async () => ({ score: 1, timeMs: 1, attempts: 1 });
     battle.syncViews();
     battle.showCommands();
@@ -1299,10 +1306,12 @@ test('愛知のとこやの会話をタップで進めて髪型メニューを�
     const key = scene.heroSheet();
     const createElement = document.createElement;
     let canvases = 0;
-    document.createElement = function (tagName, options) {
-      if (tagName === 'canvas') canvases++;
-      return createElement.call(this, tagName, options);
-    };
+    document.createElement = new Proxy(createElement, {
+      apply(target, receiver, args) {
+        if (args[0] === 'canvas') canvases++;
+        return Reflect.apply(target, receiver, args);
+      },
+    });
     try {
       const cachedKey = scene.heroSheet();
       return { sameKey: cachedKey === key, canvases };

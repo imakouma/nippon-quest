@@ -394,7 +394,11 @@ describe('メッセージ（narrate）', () => {
       },
       ctx,
     );
-    expect(lines).toEqual(['リンゴロンに 14の ダメージ！', 'じゃくてんを ついた！', 'よく きいている！']);
+    expect(lines).toEqual([
+      'リンゴロンに 14の ダメージを あたえた！',
+      'じゃくてんを ついた！',
+      'よく きいている！',
+    ]);
   });
 
   it('かいしんの いちげき は ダメージの 前に 言う', () => {
@@ -413,7 +417,7 @@ describe('メッセージ（narrate）', () => {
       },
       ctx,
     );
-    expect(lines).toEqual(['かいしんの いちげき！', 'リンゴロンに 21の ダメージ！']);
+    expect(lines).toEqual(['かいしんの いちげき！', 'リンゴロンに 21の ダメージを あたえた！']);
   });
 
   it('コンボ・ゲージ・コマンドゲージの 文（いつも 出る ゲージの チャージは 文に しない）', () => {
@@ -578,8 +582,9 @@ describe('主人公の技編成', () => {
     const learned = [...gs.player.skills];
     const hero = partyFromGameState(gs, c).hero;
     expect(gs.player.skills).toEqual(learned);
-    expect(learned).toHaveLength(17);
-    expect(hero.skills).toEqual([...gs.player.skills.slice(0, 4), 'sk-burst-kokugo', 'sk-burst-sansu']);
+    expect(learned).toContain('sk-katakana-shibari');
+    const normal = learned.filter((id) => c.skills.get(id)?.costGauge === 0).slice(0, 4);
+    expect(hero.skills).toEqual([...normal, 'sk-burst-kokugo', 'sk-burst-sansu']);
     expect(hero.skillLoadoutActive).toBe(true);
   });
 });

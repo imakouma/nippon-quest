@@ -8,17 +8,18 @@ import elements from '../../content/balance/elements.json';
 import { ICONS } from '../../src/rendering/icons';
 
 describe('教科と属性の対応', () => {
+  const expected = { sansu: 'mizu', kokugo: 'hino', seikatsu: 'mori' } as Record<string, string>;
+  const expectedElement = (skill: { id: string; subject: string }) =>
+    skill.id === 'sk-katakana-shibari' ? 'hikari' : expected[skill.subject];
   it('３教科の技は算数＝水、国語＝火、生活科＝木', () => {
-    const expected: Record<string, string> = { sansu: 'mizu', kokugo: 'hino', seikatsu: 'mori' };
     for (const skill of [...skills, ...mathSkills, ...kokugoSkills, ...seikatsuSkills]) {
-      if (expected[skill.subject]) expect(skill.element, skill.id).toBe(expected[skill.subject]);
+      if (expectedElement(skill)) expect(skill.element, skill.id).toBe(expectedElement(skill));
     }
   });
   it('問題に割り当てた技も実際に使う教科の属性を保つ', async () => {
     const c = await content();
-    const expected: Record<string, string> = { sansu: 'mizu', kokugo: 'hino', seikatsu: 'mori' };
     for (const skill of c.skills.values()) {
-      if (expected[skill.subject]) expect(skill.element, skill.id).toBe(expected[skill.subject]);
+      if (expectedElement(skill)) expect(skill.element, skill.id).toBe(expectedElement(skill));
     }
   });
   it('水は火に強く、火は木に強く、木は水に強い', () => {

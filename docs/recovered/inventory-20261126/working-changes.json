@@ -1,0 +1,1000 @@
+[
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": " D",
+    "path": "content/curriculum/eigo-g1-supplementary.json"
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": " D",
+    "path": "content/curriculum/eigo-g2-supplementary.json"
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": " M",
+    "path": "content/i18n/ja.json",
+    "size_bytes": 219325,
+    "sha256": "dcb72864b97758f266e38c93d14beed1ec55234f65f22cc85fdb956604859bee",
+    "base_blob": "573011d8c2af9a2313ff24cf0323489f9b0bd27b",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": " M",
+    "path": "content/questions/_samples/choice.json",
+    "size_bytes": 1860,
+    "sha256": "83cd789ccd3c16dac8b71d7401308b3ba349400d963725dabe31f57e11a0b1b7",
+    "base_blob": "a68046ba11bed7260a1075d2874fc63959d27db7",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": " M",
+    "path": "content/questions/_samples/picture-word.json",
+    "size_bytes": 1917,
+    "sha256": "0801fa2729dff811db81793ad63f05aab712f772253f8cc2643b970f809b7438",
+    "base_blob": "cf5051bf5d46044fdfa3edfc170167c2c4768811",
+    "matches_base": true
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": " D",
+    "path": "content/questions/eigo/g1/alphabet.json"
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": " D",
+    "path": "content/questions/eigo/g1/fruits.json"
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": " D",
+    "path": "content/questions/eigo/g2/alphabet-order.json"
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": " D",
+    "path": "content/questions/eigo/g2/animals.json"
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": " M",
+    "path": "content/skills.json",
+    "size_bytes": 13990,
+    "sha256": "6a07a5a5dfe72b9355edeb5ffb623b21694976960a1b021f6d514d59b11628c8",
+    "base_blob": "2410d49adf0a8efb7c2088f0993d67856eeb525f",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": " M",
+    "path": "content/units.json",
+    "size_bytes": 251030,
+    "sha256": "df9510209bc8b7b22cc266706860c61a712eae73d9cc8f3096904562253efffd",
+    "base_blob": "e1c98054e07b492b7a33f1e8b40569c7b495ac15",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": " M",
+    "path": "docs/00_GAME_DESIGN.md",
+    "size_bytes": 58669,
+    "sha256": "c591ae2112b19cfd3ffae84b938322a72a77d23a20e5315b5abe93121e5bb99f",
+    "base_blob": "56c33667008c751630dba58e457a8b8eea7dd7e4",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": " M",
+    "path": "docs/README.md",
+    "size_bytes": 10012,
+    "sha256": "003275f7086510bb6cc6854a91f699ca101f61d41bf9bdd1434e5aa61dbb1507",
+    "base_blob": "19a8bf2d963bc5c65a60daa38bb66ab8515dfbe4",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": " M",
+    "path": "imports/academic-review-queue.json",
+    "size_bytes": 369676,
+    "sha256": "32ee4a9d266864247bf8708a781bb8262699016567381a0ae96659e27ff5333c",
+    "base_blob": "3087c9a1560c8b32f524405f807cd253b0661162",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": " M",
+    "path": "src/core/learning/validation.ts",
+    "size_bytes": 2559,
+    "sha256": "882fe78c77a572cb5637d5e2fc6adb42274798af24f3dd12d71492c2338881da",
+    "base_blob": "8a2ed5cbfd9c61d3a9ace8ce1d0e14a877cb7cef",
+    "matches_base": true
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": " M",
+    "path": "src/tools/editorSamples.ts",
+    "size_bytes": 2126,
+    "sha256": "4969044b88f599bc7bfc6f4811286c9197e89466a70ff3b64cbb52a8ffd4024c",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": " M",
+    "path": "src/ui/field/FieldUi.tsx",
+    "size_bytes": 5854,
+    "sha256": "ce83eb0f6b1efb597180be8a1881e1545ca49dafb7c77b9d764cfe05330c3863",
+    "base_blob": "50fbd9f716f256c767752b762fb7b4bb1860a290",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": " M",
+    "path": "src/ui/field/field.css",
+    "size_bytes": 28483,
+    "sha256": "e02c9040fbbaff63b79e90bb6646f9f2c65f1d733ddd97ccf3aea6ecffa48c87",
+    "base_blob": "93f7f86daa0da3e764b9a3f4477ce9542ec6a7f6",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": " M",
+    "path": "tasks/character-turnarounds-plan.md",
+    "size_bytes": 18954,
+    "sha256": "fa8f303baf7299a38128844ed45d2751cc8be75e92d26365cae509d6809b7b97",
+    "base_blob": "6d68898e4dab4fb4537d727fcd76c0162363cb34",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": " M",
+    "path": "tests/e2e/playground-list.spec.ts",
+    "size_bytes": 2329,
+    "sha256": "92ba0e69f5ad7ca109a3065d0b80415bc752476b735e1fddd0aa2f5da2b9ef9d",
+    "base_blob": "52cb79e21e6b39ddedcef3afd16b8926b8e3d253",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": " M",
+    "path": "tests/unit/curriculumModel.test.ts",
+    "size_bytes": 11879,
+    "sha256": "b7173ac7cc34da4d7964af7695685e5caabc233859b8346b9b0c6c09118be9b8",
+    "base_blob": "49d4a7c48f761c6fa6773914769dc0ded29b0072",
+    "matches_base": true
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": " M",
+    "path": "tests/unit/g1Term3SubjectBoundaries.test.ts",
+    "size_bytes": 717,
+    "sha256": "4697d65ca5557e49a1c79da607aa01f3822e712638e9edcae5c8cd5ee1d1cc37",
+    "base_blob": "f32393c26e432b86eddf1176ee4b04c92067baf5",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": " M",
+    "path": "tests/unit/questions.test.ts",
+    "size_bytes": 15450,
+    "sha256": "3d0ccfec8e6586c7cb55e34280037455831230bad01c3307cbf03c13ebcd5808",
+    "base_blob": "529fc30983d3b31428587f127e35e19222b4a15a",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": " M",
+    "path": "tests/unit/roadmapMenu.test.ts",
+    "size_bytes": 5481,
+    "sha256": "95ed184ae9aac6e8bf6f481d3015f19f2c63c9a8435dff408933356bc2902537",
+    "base_blob": "fcc49571ae93da820f712ebb17203bbe16631e19",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": ".pnpm-store/v10/projects/6927c0739ed577445a7c6474a20da11f"
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "CAPABILITY_MAP-field-locomotion.md",
+    "size_bytes": 2567,
+    "sha256": "71524b4d71fcd3c00c7bd87f1ffcbb682ac382e3f0f82bcaebeed403b25dd0ca",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "SPEC-context-action-ui.md",
+    "size_bytes": 3543,
+    "sha256": "0cce218675c4c5de0e5b6965205813c2a47c046d3504d349e91798ba59860270",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "SPEC-field-camera-controller.md",
+    "size_bytes": 3077,
+    "sha256": "f79a226bcafdb1fd02cc885edab322fe5773db0b10b5edc0041af4e78fca2f55",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "SPEC-player-locomotion-runtime.md",
+    "size_bytes": 3367,
+    "sha256": "f4a3b8513bef8078926609cc09a1a34db11b2d9196d0577a55285ff30b494486",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "SPEC-player-motion-rendering.md",
+    "size_bytes": 3117,
+    "sha256": "31e1e642ca1614c60499fab334c1b79382e893ec532782b0abe7f0c0b66e4ae1",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "SPEC-terrain-contact-effects.md",
+    "size_bytes": 2983,
+    "sha256": "2fda22c16da6d5a57eed7b670dd032bea173675091e07e6672cba4b82a841193",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/CHARACTER_VISUAL_AUDIT_20261023.json",
+    "size_bytes": 299301,
+    "sha256": "b4b5a2054ee0c76f06d18c66f56f0b72517d52f1d9d7f8f34fb5d70f3b6f8c4e",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/CHARACTER_VISUAL_AUDIT_20261023.md",
+    "size_bytes": 7038,
+    "sha256": "41337eca770fd3025c271ba614d721e28f7ce01d139a851ea9fb28bd101c3feb",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/CHARACTER_VISUAL_REPAIRS_20261023.json",
+    "size_bytes": 8345,
+    "sha256": "49cd78af3063eaa202a086701f0786f782b90085f7badd85ce7aa4d8fe18462c",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/CURRENT_CHARACTER_PIXEL_COMPLIANCE_20261023.md",
+    "size_bytes": 2127,
+    "sha256": "b85871ac38ec5d3b3cffb86b834f2f155f17dc1897fcb1a0b13f698ae7484002",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/MAIN_CHARACTER_PIXEL_CONCEPTS_20261023.json",
+    "size_bytes": 2888,
+    "sha256": "c88640d96f999f460ccf4309196b2a09e06065fab4531fe537aad72b8e693b68",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/MICHIRU_PIXEL_REVISION_20261023.json",
+    "size_bytes": 1346,
+    "sha256": "a9df8af6de33de27411c5b72ee2f9dd59954699e533374ea4bd213fc45062212",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/STARTER_NATIVE_PIXEL_E2E_V3.md",
+    "size_bytes": 2982,
+    "sha256": "273d5bd6328c1345bd47c9d11931cc40d7fa8db0cb92c70c765a60a4fdc78f07",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/akita-size-lineup-v1.png",
+    "size_bytes": 1899273,
+    "sha256": "3ac321c1f3db513db0ffbd3dd5bae01753e0beea045d57d6228633313c50c3d9",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/aomori-size-lineup-v1.png",
+    "size_bytes": 5216154,
+    "sha256": "959cee78971727a15a86935d9505d58419710503b4544df622ac828557ca69a1",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-body-size-v1.png",
+    "size_bytes": 70383,
+    "sha256": "1af212af83d67101bf20b95601e9116338bc3061f0c2be85ca06416385d24e0c",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-body-sizes-545.png",
+    "size_bytes": 81581,
+    "sha256": "112b2daaa11192f9f3a7a7312afc168cbc06aca4c4fba8e2fbda654805654674",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-body-sizes-75.png",
+    "size_bytes": 89200,
+    "sha256": "4018b17a0838e1076dfc90dc7add7cc881f4ade94d1bcb0adb33849d0fc8bf6e",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-current-pixels-v1.png",
+    "size_bytes": 68367,
+    "sha256": "5dfd9da391758525be2509ce3155526bf42504ca844d0469b49aa39c09af6400",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-human-pixels.png",
+    "size_bytes": 73528,
+    "sha256": "995c707cbbd808a1b13d372ec469e1d50f5e5299385f6373831d4dea06e07372",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-ibaraki-lineup-v1.png",
+    "size_bytes": 42373,
+    "sha256": "3baefc9bb02247345434a838f3a93b3fd7f9a0ea66676a1c4fe7f9a162e7b488",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-main-characters-v3.png",
+    "size_bytes": 75662,
+    "sha256": "cd51e6c78d8382b28489489c2659da844645cb06b5ea75548ac71058ff264731",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-michiru-pixel-v2.png",
+    "size_bytes": 78120,
+    "sha256": "8f1b1f7bb5f67d3c23883c40f95503a3ac9225e38a1f97153f8421651e812df1",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-miyagi-lineup-v1.png",
+    "size_bytes": 74518,
+    "sha256": "ae697deb0c8f4172c313b23281c9d67fae3eb84a9d5d56780d1d6483d0ce9488",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-miyagi-lineup-v2.png",
+    "size_bytes": 83238,
+    "sha256": "90c4ca25bafba5413e8a5b5a4ba3593e769917a0ea51ee48e0e6054d1621ee75",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-miyagi-scroll-v3.png",
+    "size_bytes": 64617,
+    "sha256": "1a1019c65fe472477d8e5df12f70c7e21362370f5c68f1333a31ab809673942b",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-national-lineups-v1.png",
+    "size_bytes": 64242,
+    "sha256": "30d9ef2403978400cfa7eed7cb319ac17a095a612ac91da0c8afce5ea02ec14c",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-native-final-v3.png",
+    "size_bytes": 64285,
+    "sha256": "2b7b58cb315b45b657ae767a223e40545f0e00158738d7fc09a791c773d77d17",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-native-mobile-v3.png",
+    "size_bytes": 42399,
+    "sha256": "74ca1af27744d30c0bd9db7bedb14d3c38f45e2d256861755646362f572ea6d3",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-native-published-mobile-v3.png",
+    "size_bytes": 39684,
+    "sha256": "65621285ed09d5209aafb1562e97000324bd2a043e77276185d712d55e7c3360",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-native-published-stage-1-v3.png",
+    "size_bytes": 273494,
+    "sha256": "0f42cf9ffdac7d17f061c9baf6fc2a2f0dc827f061229609e0ea3f68341eab03",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-native-published-stage-2-v3.png",
+    "size_bytes": 260026,
+    "sha256": "84b92e0459b5994422ba2df1cdd2d2994a11481fb2f256ed505703243f60e5f0",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-native-published-stage-3-v3.png",
+    "size_bytes": 293456,
+    "sha256": "a2d096bfaac821d4ef2cdee6653c9e2377793bf420756bcdf6e1be97908df4f6",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-native-stage-1-v3.png",
+    "size_bytes": 272924,
+    "sha256": "8de1751c0519bb579d1a7466875c5cb84ab9ddcf3b62771e325162895f893a38",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-native-stage-2-v3.png",
+    "size_bytes": 259725,
+    "sha256": "7743f9856c2b51bdce98a6b1d8f7b4b1b057774f5a8889ff2c1067e7ffd06fda",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-native-stage-3-v3.png",
+    "size_bytes": 293279,
+    "sha256": "e3087785f5b60e56a4c877f7f371dbb5c30877c76948251b14ec6e335525f646",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-navigation-desktop.png",
+    "size_bytes": 74199,
+    "sha256": "37d8a4c7d9941e0e726d12d8eff82166f52e59088680584b6466c0cad004db31",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-navigation-mobile.png",
+    "size_bytes": 38147,
+    "sha256": "4ca2a4c941d50491129c0593c29590b7fef01cf637957228f55253db2b6c826b",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-prefecture-order-v2.png",
+    "size_bytes": 69804,
+    "sha256": "e2aef6446fdd71a05aa7f6ddc0966285c0a06bc6778cb9353bd3f9e87e4aa6a8",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-short-labels.png",
+    "size_bytes": 73114,
+    "sha256": "3347b86c20144ace85f100ed54f44c344f24a4137cd58b09721197025effff96",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-starter-evolution-detail-v2.png",
+    "size_bytes": 54331,
+    "sha256": "854e9a739c681dbc610c0fe7e0eabeead30787f809e9b8682d8308b830d8ddc6",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-starter-evolutions-v2.png",
+    "size_bytes": 295387,
+    "sha256": "124392f86369ecde50dfa85d7682e370fa047c6a59e734440b1c576eadbae75d",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/art-library-starters-v1.png",
+    "size_bytes": 51023,
+    "sha256": "adb29a43bc1a877d94a15af5f37977a7c79b7665e9402a5de42792e8d63c7c73",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/dev-art-library-button.png",
+    "size_bytes": 117608,
+    "sha256": "a7a26488327feedfa66e77d430b7d17935d4c404d222f630d491138a286f9144",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/hokkaido-size-lineup-v1.png",
+    "size_bytes": 3691565,
+    "sha256": "7702f7217a4a800e0ed3b09ced7bbfcf0965512af6dc807cb5682a8090086c84",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/iwate-size-lineup-v1.png",
+    "size_bytes": 1647319,
+    "sha256": "b2a6b0c68eb7917b94909b91feb2d93fdee1eadf0ccdc996e7427f023a168d2e",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/miyagi-size-lineup-v1.png",
+    "size_bytes": 1759947,
+    "sha256": "7e27314f39851ba1fb8e3b38bb6fa90594460bdb2755a2b00bbea08e6f36ca10",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/miyagi-size-lineup-v2.png",
+    "size_bytes": 1832290,
+    "sha256": "606d474f502e28e88a63f6d229b0738076a72af819cf693daf6ca801393c60a4",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/okinawa-size-lineup-v1.png",
+    "size_bytes": 2290515,
+    "sha256": "d8cd944a538bddccf5e34ca8bf54fbb0165dc6aae9025dbf2a5b053ebc2de889",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/shizuoka-size-lineup-v1.png",
+    "size_bytes": 3537958,
+    "sha256": "7a16460928328f9ace92e16ef0c8b58fcda6f38132bc362319fdb1983912b3c6",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/starter-native-contact-v3.png",
+    "size_bytes": 23610,
+    "sha256": "b921e1d848a88e9f6808c73e39a23ce63d909cad354d9c8f01555cf3291bc061",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/toyama-size-lineup-v1.png",
+    "size_bytes": 3890761,
+    "sha256": "b6f861255dd2ed6d863aaaaa21654b36da1f62dfcf8bef5fa5c0d6c722c234a5",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/visual-audit-20261023/batch-001.jpg",
+    "size_bytes": 632336,
+    "sha256": "b8ecaf78fd6ed60e9cb80a5267d2986e0d5147586efab99e4684a0c1077d7c42",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/visual-audit-20261023/batch-002.jpg",
+    "size_bytes": 742500,
+    "sha256": "181d2065ac995179c9b4b7ba297f5a044c804709800c970f17a3ca9f87c30a34",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/visual-audit-20261023/batch-003.jpg",
+    "size_bytes": 489985,
+    "sha256": "c9c7cf19581fd98a959a52a7c951ea4bed0c21b906a68f7bf26d887e97b9e2d3",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/cinematics/visual-audit-20261023/priority-examples.jpg",
+    "size_bytes": 171179,
+    "sha256": "2bac94c0a9694c8e3f4d874a619a3a85f644bf20932c987f08276cfd824f9d5c",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "docs/intent/NIHON_QUEST_INTENT.md",
+    "size_bytes": 10006,
+    "sha256": "d1de1d5dfb1f509fe9903aa5bc19ca4bc4e7a89fda1bc684ed466061cfa55cbb",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "scripts/current-character-pixels.mjs",
+    "size_bytes": 3231,
+    "sha256": "8f6c0099fcbabc1cf75684921c5edb47c740457e9a9b5150f2bc86ed6b783453",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "scripts/data/current-character-pixels.json",
+    "size_bytes": 2411,
+    "sha256": "32a1f549d1438b0957689b82f9cd9632b1c88a60687682b69ad2485cceaf19d0",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "tasks/art-library-main-characters-walkthrough.md",
+    "size_bytes": 1204,
+    "sha256": "332ee7b7be85a355031285331a34ff6982721bcd4f7f3db4a06906213ea66269",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "tasks/art-library-navigation-walkthrough.md",
+    "size_bytes": 3460,
+    "sha256": "6468ee87fd3da0c3e3a66ec37c1cca997e04976eafae6d45cab99b5328c553b7",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "tasks/art-library-prefecture-order-walkthrough.md",
+    "size_bytes": 1185,
+    "sha256": "c6eb716129104493d36e41becd5dd6808128c98bc2be4335d5826ba8bec1e840",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "tasks/character-body-size-plan.md",
+    "size_bytes": 6195,
+    "sha256": "fc5f3722339227b4db593dac5261b61f7c1f93ab2215038781cbb34ae54a8ea0",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "tasks/character-body-size-spec.md",
+    "size_bytes": 5675,
+    "sha256": "208044ecf2876b2a8fa7290e1ab3028a05353867216b9c696ff58d8412666cab",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "tasks/current-character-runtime-spec.md",
+    "size_bytes": 5982,
+    "sha256": "dd976bf4724639e6db2cd4ec320f1a2b155796fcd1c7cde8e141244e82aec369",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "tasks/dev-art-library-link-walkthrough.md",
+    "size_bytes": 1376,
+    "sha256": "1f390aea6cf9d4741f8e95f5a5ea0cc234ec04596f0a5baa5cb11d3ceb9c32ee",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "tasks/future-visual-animation-upgrade-plan.md",
+    "size_bytes": 17873,
+    "sha256": "3e027ba48cb184422fca75eae220a20f8d1da1a2327996bdef3d1e05600703f0",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "tasks/nihon-quest-intent-gdd-plan.md",
+    "size_bytes": 854,
+    "sha256": "f04459276177a303b9ea283fee840a05de596acec4733f2fa49254878b05d7f9",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "tasks/nihon-quest-intent-gdd-todo.md",
+    "size_bytes": 1187,
+    "sha256": "fa158b19320eaf225b9e0901bc22e62b21fadbb5e9933ac1fd25f6a6e4069201",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "tasks/prefecture-character-size-lineup-spec.md",
+    "size_bytes": 18694,
+    "sha256": "d2838c9a9c86546fa2b5d671f45670a9261f0a70b585ad6126a5c75460cb5d46",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/Documents/ChatGPT/education-2d-RPG",
+    "status": "??",
+    "path": "tests/unit/fieldArtLibrary.test.ts",
+    "size_bytes": 1240,
+    "sha256": "b122b71b2adea908b6efd64e38168540e83c72f5d66717ade661feb60af31558",
+    "base_blob": null
+  },
+  {
+    "worktree": "/private/tmp/nq-merchant-trade-production-20261125",
+    "status": " M",
+    "path": "assets/catalog.json",
+    "size_bytes": 156017,
+    "sha256": "90dfc8736674b7bb69d0d586def605b69e28035449465075667224ce8d8a53a6",
+    "base_blob": "01ef4b2b85762ab4868e3a5f5fdaa534df5176d0",
+    "matches_base": false
+  },
+  {
+    "worktree": "/private/tmp/nq-pages-menu-test-fix-20261125",
+    "status": " M",
+    "path": "assets/catalog.json",
+    "size_bytes": 156017,
+    "sha256": "90dfc8736674b7bb69d0d586def605b69e28035449465075667224ce8d8a53a6",
+    "base_blob": "01ef4b2b85762ab4868e3a5f5fdaa534df5176d0",
+    "matches_base": false
+  },
+  {
+    "worktree": "/private/tmp/nq-question-answer-production-20261125",
+    "status": " M",
+    "path": "assets/catalog.json",
+    "size_bytes": 156017,
+    "sha256": "90dfc8736674b7bb69d0d586def605b69e28035449465075667224ce8d8a53a6",
+    "base_blob": "01ef4b2b85762ab4868e3a5f5fdaa534df5176d0",
+    "matches_base": false
+  },
+  {
+    "worktree": "/private/tmp/nq-remaining-answer-release-20261125",
+    "status": " M",
+    "path": "assets/catalog.json",
+    "size_bytes": 156017,
+    "sha256": "90dfc8736674b7bb69d0d586def605b69e28035449465075667224ce8d8a53a6",
+    "base_blob": "01ef4b2b85762ab4868e3a5f5fdaa534df5176d0",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/.codex/worktrees/read-aloud-main-release/nq-integrate-open-prs-20261114",
+    "status": "??",
+    "path": "tasks/nonmath-release-followup-20261126.md",
+    "size_bytes": 643,
+    "sha256": "0e538052e881f877ec50f2e3936b008acbccf634d18b1d45966bf09b26461ce4",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/.codex/worktrees/sansu-g2-review/nq-integrate-open-prs-20261114",
+    "status": " M",
+    "path": "assets/catalog.json",
+    "size_bytes": 153672,
+    "sha256": "9d2f36c079c3ebb6c0114d1431d88090d11aa732bc7c6a52d74b6151ce98d60e",
+    "base_blob": "01ef4b2b85762ab4868e3a5f5fdaa534df5176d0",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/.codex/worktrees/sansu-g3-review/nq-integrate-open-prs-20261114",
+    "status": " M",
+    "path": "assets/catalog.json",
+    "size_bytes": 153670,
+    "sha256": "3a257d8b029642e1a670086377a5b6cb415dff4c77a5540519f4239f8fdf19ee",
+    "base_blob": "01ef4b2b85762ab4868e3a5f5fdaa534df5176d0",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/.codex/worktrees/skill-balance/nq-integrate-open-prs-20261114",
+    "status": " M",
+    "path": "content/i18n/ja.json",
+    "size_bytes": 240672,
+    "sha256": "a168f1d1ac18def3638ee4754fcd9667f2a35dc892b94467fbad7c53f849a4f1",
+    "base_blob": "573011d8c2af9a2313ff24cf0323489f9b0bd27b",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/.codex/worktrees/skill-balance/nq-integrate-open-prs-20261114",
+    "status": " M",
+    "path": "content/skills.json",
+    "size_bytes": 38738,
+    "sha256": "f2d825278e17359c10116820584f7b2c731315ead8f871302d75456498ce399b",
+    "base_blob": "2410d49adf0a8efb7c2088f0993d67856eeb525f",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/.codex/worktrees/skill-balance/nq-integrate-open-prs-20261114",
+    "status": " M",
+    "path": "src/core/battle/commandEvaluation.ts",
+    "size_bytes": 11821,
+    "sha256": "c515a0872b70d00c6aa22ddc2e5717392aa91e286a07ab2f2e4818c856d4e57b",
+    "base_blob": "a40ca5cf58e4474da440ada27b8fc91092dfc612",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/.codex/worktrees/skill-balance/nq-integrate-open-prs-20261114",
+    "status": " M",
+    "path": "src/core/battle/dependencies.ts",
+    "size_bytes": 410,
+    "sha256": "865a0707bb362f5f2601f6f2576976396cd84daa98b93dc68b7c5278c280756e",
+    "base_blob": "8476e111c399fbd5047c67abc71db2b5462d625b",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/.codex/worktrees/skill-balance/nq-integrate-open-prs-20261114",
+    "status": " M",
+    "path": "src/core/battle/engine.ts",
+    "size_bytes": 17358,
+    "sha256": "b2190a347902f6e92197500babe9394d035260573da47e08038e001fc1d839f4",
+    "base_blob": "4cdd2d5622d4b7c49c858630604ddf528aeaa4f2",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/.codex/worktrees/skill-balance/nq-integrate-open-prs-20261114",
+    "status": " M",
+    "path": "src/questions/engine/pick.ts",
+    "size_bytes": 2842,
+    "sha256": "0a4e29d0d43fb2609c932dc463174215fd0d4f9ac848ecb97a24baddb0ed3e22",
+    "base_blob": "2939fd1afe6275493e8b1694eec77b9282ad9fa1",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/.codex/worktrees/skill-balance/nq-integrate-open-prs-20261114",
+    "status": " M",
+    "path": "src/scenes/Battle.ts",
+    "size_bytes": 68230,
+    "sha256": "1b5186e06bf5246c7ee14fd2a88d72d14a480c923c1c5fbcbf0986f3b167c419",
+    "base_blob": "e85b4e85955db787d224971a7e27dd6669c4e4bb",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/.codex/worktrees/skill-balance/nq-integrate-open-prs-20261114",
+    "status": " M",
+    "path": "src/scenes/overworld/heroSkillEditor.ts",
+    "size_bytes": 3267,
+    "sha256": "bb75269581edce92e96ae423a9b9a7aeb5d1f3fda0a1a575dcc6e34c4d1a5020",
+    "base_blob": "e9196934826e4b0e25f6d66db49a307dc272fa35",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/.codex/worktrees/skill-balance/nq-integrate-open-prs-20261114",
+    "status": " M",
+    "path": "src/scenes/shared/askEnv.ts",
+    "size_bytes": 6449,
+    "sha256": "2f3225174887b8de08be34c876f3b36b1cd699ae96e855e78a88a100421cb6a6",
+    "base_blob": "cba80d6329ef2f75ee23ecd170b0384a7c0bfe2b",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/.codex/worktrees/skill-balance/nq-integrate-open-prs-20261114",
+    "status": " M",
+    "path": "src/ui/field/HeroSkillEditor.tsx",
+    "size_bytes": 6854,
+    "sha256": "1ca2bcea47d18291153630283654619fe1bc5d5a539306dc5305eee6e0f2bfc4",
+    "base_blob": "84fdc159858aa5fe607861eb8fdfc9ea4b762c15",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/.codex/worktrees/skill-balance/nq-integrate-open-prs-20261114",
+    "status": " M",
+    "path": "src/ui/field/bag.css",
+    "size_bytes": 9119,
+    "sha256": "367562a5e76b0f37d414e06a57479ce7747bb48a6aa2819db79e4ddab222990e",
+    "base_blob": "021d2cc4b45ebd6d232129e6a024b1a7b2585e83",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/.codex/worktrees/skill-balance/nq-integrate-open-prs-20261114",
+    "status": " M",
+    "path": "tests/e2e/hero-skill-loadout.spec.ts",
+    "size_bytes": 3160,
+    "sha256": "fe702b66d150c850df6160c5329c1cf3188addb5241204b14aaff53e4b8667eb",
+    "base_blob": "853e6a741dd0af85bc84722372f9028ef3c90aca",
+    "matches_base": false
+  },
+  {
+    "worktree": "/Users/imamurakouma/.codex/worktrees/skill-balance/nq-integrate-open-prs-20261114",
+    "status": "??",
+    "path": "PLAN-math-skills.md",
+    "size_bytes": 9722,
+    "sha256": "f134c4ca6ada9c519b3bb2093bccfecc430d4a1a909b7d39ccb45837d82b1bc5",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/.codex/worktrees/skill-balance/nq-integrate-open-prs-20261114",
+    "status": "??",
+    "path": "SPEC-grade1-addition-skill.md",
+    "size_bytes": 3219,
+    "sha256": "a5f8ddb8930bef4af7b295df7c48043f128383200a9839b708c031124c244488",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/.codex/worktrees/skill-balance/nq-integrate-open-prs-20261114",
+    "status": "??",
+    "path": "content/math-skill-assignments.json",
+    "size_bytes": 113810,
+    "sha256": "b46c5f7071270b808a704940405c10b1a93fd004aba6bccd573111421ba6e3d0",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/.codex/worktrees/skill-balance/nq-integrate-open-prs-20261114",
+    "status": "??",
+    "path": "src/core/progression/mathSkillLevel.ts",
+    "size_bytes": 603,
+    "sha256": "f0f2ff839be2f450c42317a11269d89c0d1aa43e84859aefbcb77bf81018f604",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/.codex/worktrees/skill-balance/nq-integrate-open-prs-20261114",
+    "status": "??",
+    "path": "tests/unit/mathSkillLevel.test.ts",
+    "size_bytes": 865,
+    "sha256": "c4686486cb5b30958ae46c4d35b7ab56f017552f50ecf039c492e82d76af4452",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/.codex/worktrees/skill-balance/nq-integrate-open-prs-20261114",
+    "status": "??",
+    "path": "算数問題_技割り当て案.csv",
+    "size_bytes": 1405256,
+    "sha256": "a50c52d12fad50229e6ab141ba840a02fe9aa6055adf266341426bfa8d27339a",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/.codex/worktrees/skill-balance/nq-integrate-open-prs-20261114",
+    "status": "??",
+    "path": "算数問題レビュー一覧.csv",
+    "size_bytes": 1465694,
+    "sha256": "e4320d5a272b09829d8bbaa6edcaac49086964bf171dc07e1bfd4789d8336ab9",
+    "base_blob": null
+  },
+  {
+    "worktree": "/Users/imamurakouma/.codex/worktrees/skill-balance/nq-integrate-open-prs-20261114",
+    "status": "??",
+    "path": "算数技一覧.csv",
+    "size_bytes": 3701,
+    "sha256": "4105083b313cfc4a0d85f07b2ea258d59a9f7b62e7ec02cbe8cef43ac10e7e81",
+    "base_blob": null
+  }
+]

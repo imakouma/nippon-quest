@@ -11,7 +11,7 @@ import {
   gameStateSchema,
   type GameState,
 } from './schema';
-import { STARTER_EQUIPMENT_ID, STARTER_SKILL_IDS } from './starter';
+import { KATAKANA_SHIBARI_ID, STARTER_EQUIPMENT_ID, STARTER_SKILL_IDS } from './starter';
 import { addProgressValue } from '../../shared/safeInteger';
 import { provisionalLevelCap } from '../progression/levelCap';
 import { ensureRoadmapMasterySnapshot } from './roadmapSnapshot';
@@ -250,6 +250,7 @@ const migrations: Record<number, Migration> = {
   },
   16: (s) => ({ ...s, schemaVersion: 17 }),
   17: (s) => ({ ...s, schemaVersion: 18 }),
+  18: (s) => ({ ...s, schemaVersion: 19 }),
 };
 
 export interface MigrateResult {
@@ -268,12 +269,21 @@ export function migrate(raw: unknown): MigrateResult {
     if (!m) throw new Error(`v${v} → v${v + 1} のマイグレーションがありません`);
     cur = m(cur);
   }
+  if (from < 13) {
+    const player = cur.player as GameState['player'];
+    if (player.levelCap === undefined) {
+      cur = { ...cur, player: { ...player, levelCap: provisionalLevelCap(player.level, 200) } };
+    }
+  }
   const parsed = gameStateSchema.safeParse(cur);
   if (!parsed.success)
     throw new Error(
       `セーブデータが壊れています: ${parsed.error.issues.map((i) => i.path.join('.')).join(', ')}`,
     );
   if (from < 18) migrateMathSkillStages(parsed.data);
+  if (from < 19 && !parsed.data.player.skills.includes(KATAKANA_SHIBARI_ID)) {
+    parsed.data.player.skills.push(KATAKANA_SHIBARI_ID);
+  }
   const learning = parsed.data.learning;
   if (learning.reviewStamps) {
     const stamped = new Set<string>();
