@@ -823,7 +823,10 @@ test('開封済みの特産品箱から名産装備をタップで回収でき�
   expect(await reward()).toBe(1);
   await cutin.tap();
   await expect(dialogue).toBeVisible();
-  for (let i = 0; i < 8 && (await dialogue.isVisible()); i++) await dialogue.press('Enter');
+  for (let i = 0; i < 8 && (await dialogue.isVisible()); i++) {
+    await expect(dialogue.locator('.nq-dlg-text')).toHaveAttribute('aria-live', 'polite');
+    await dialogue.locator('.nq-dlg-box').tap();
+  }
   await expect(dialogue).toBeHidden();
   await expect(open).toBeHidden();
   expect(await reward()).toBe(1);
