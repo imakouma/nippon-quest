@@ -86,13 +86,12 @@ export function parseRegionPartition(raw: unknown): RegionPartition | null {
   }
 }
 
-/** Tiled JSON から地図表示の基礎データと陸地の範囲を作る。 */
-export function mapBaseFromTiled<T extends MapObject>(
-  key: string,
-  source: TiledMapSource<T> | undefined,
-): (Omit<MapBase, 'objects'> & { objects: T[] }) | null {
-  const background = source?.layers.find((layer) => layer.name === 'background')?.data;
-  if (!source || !background) return null;
+const terrainBySource = new WeakMap<TiledMapSource, Omit<MapBaseDetail, 'key'>>();
+
+/** The same field supplies the town, dungeon and outdoor minimaps. */
+function minimapTerrain(source: TiledMapSource, background: number[]): Omit<MapBaseDetail, 'key'> {
+  const cached = terrainBySource.get(source);
+  if (cached) return cached;
   const collision = source.layers.find((layer) => layer.name === 'collision')?.data;
   // フィールド本体では県外の陸も草原（1）として見せる。一方、県地図の詳細には
   // 現在県だけを重ねたいので、「草原だが通れない」県外マスを透明な水面相当に戻す。
@@ -109,20 +108,39 @@ export function mapBaseFromTiled<T extends MapObject>(
       ? [Math.min(land[0], x), Math.min(land[1], y), Math.max(land[2], x), Math.max(land[3], y)]
       : [x, y, x, y];
   }
-  return {
-    key,
+  const result = {
     width: source.width,
     height: source.height,
     tiles,
-    objects: [...(source.layers.find((layer) => layer.name === 'objects')?.objects ?? [])],
     land,
     regions: parseRegionPartition(source.properties?.find((property) => property.name === 'regions')?.value),
+  };
+  terrainBySource.set(source, result);
+  return result;
+}
+
+export function mapBaseFromTiled<T extends MapObject>(
+  key: string,
+  source: TiledMapSource<T> | undefined,
+): (Omit<MapBase, 'objects'> & { objects: T[] }) | null {
+  const background = source?.layers.find((layer) => layer.name === 'background')?.data;
+  if (!source || !background) return null;
+  return {
+    ...minimapTerrain(source, background),
+    key,
+    objects: [...(source.layers.find((layer) => layer.name === 'objects')?.objects ?? [])],
   };
 }
 
 const visibleRegionCache = new WeakMap<
-  MapBaseDetail,
-  { tiles: readonly number[]; signature: string; hidden: (x: number, y: number) => boolean }
+  RegionPartition,
+  {
+    source: readonly number[];
+    width: number;
+    tiles: readonly number[];
+    signature: string;
+    hidden: (x: number, y: number) => boolean;
+  }
 >();
 
 function visibleRegionTiles(
@@ -139,8 +157,9 @@ function visibleRegionTiles(
       if (regionBossDefeated(game?.progress, area.id, gate.openedBy))
         gate.between.forEach((id) => open.add(id));
   const signature = [...open].sort().join(',');
-  const cached = visibleRegionCache.get(base);
-  if (cached?.signature === signature) return cached;
+  const cached = visibleRegionCache.get(grid);
+  if (cached?.signature === signature && cached.source === base.tiles && cached.width === base.width)
+    return cached;
   const idAt = (x: number, y: number) => {
     const cell = grid.rows[y]?.[x];
     return cell && cell !== '.' ? (grid.ids[cell.charCodeAt(0) - 97] ?? null) : null;
@@ -161,13 +180,15 @@ function visibleRegionTiles(
     return touchesLockedRegion;
   };
   const result = {
+    source: base.tiles,
+    width: base.width,
     tiles: base.tiles.map((tile, index) =>
       regionMapTile(tile, hidden(index % base.width, Math.floor(index / base.width))),
     ),
     signature,
     hidden,
   };
-  visibleRegionCache.set(base, result);
+  visibleRegionCache.set(grid, result);
   return result;
 }
 

@@ -109,11 +109,11 @@ export function ensureMonsterTexture(
   suffix = '',
 ): string {
   const key = `${def.spriteKey}${suffix}`;
-  if (!textures.exists(key))
-    textures.addCanvas(
-      key,
-      designedMonsterArt(def.id, suffix) ?? monsterArt(`${def.id}${suffix}`, { element, size, boss }),
-    );
+  addImage(
+    textures,
+    key,
+    () => designedMonsterArt(def.id, suffix) ?? monsterArt(`${def.id}${suffix}`, { element, size, boss }),
+  );
   return key;
 }
 
@@ -127,9 +127,11 @@ export function createStageEnemy(
   y: number,
 ): Phaser.GameObjects.Image {
   const phaseSuffix = phaseIndex < 0 ? '' : `.p${phaseIndex}`;
-  const key = ensureMonsterTexture(scene.textures, def, element, size, isBoss, phaseSuffix);
+  const staticTexture = () => ensureMonsterTexture(scene.textures, def, element, size, isBoss, phaseSuffix);
   // The original animation sheet would override the saved phase texture.
-  const sprite = phaseSuffix ? scene.add.image(x, y, key) : createMonsterSprite(scene, def.id, x, y, key);
+  const sprite = phaseSuffix
+    ? scene.add.image(x, y, staticTexture())
+    : createMonsterSprite(scene, def.id, x, y, staticTexture);
   return sprite.setDepth(10);
 }
 

@@ -321,16 +321,16 @@ export function iconCanvas(name: string): HTMLCanvasElement | null {
   if (!d) return null;
   const g = makeGrid(ICON_SIZE, ICON_SIZE);
   paint(g, d.rows, { o: NQ.ink, ...d.colors });
-  return toCanvas(g);
+  return toCanvas(g, { willReadFrequently: true });
 }
 
 const urls = new Map<string, string>();
 
 /** DOM で使う data URL（<img> を image-rendering: pixelated で拡大する） */
-export function iconUrl(name: string): string | null {
+export function iconUrl(name: string, canvas?: HTMLCanvasElement): string | null {
   const hit = urls.get(name);
   if (hit) return hit;
-  const c = iconCanvas(name);
+  const c = canvas ?? iconCanvas(name);
   if (!c) return null;
   const u = c.toDataURL();
   urls.set(name, u);
