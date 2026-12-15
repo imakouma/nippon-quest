@@ -1,0 +1,39 @@
+import type { BackdropKind } from '../../rendering/battle/pixelArt';
+
+// The order is shared with the contact sheet produced by render-orchard-picker.mjs.
+export const previewGrounds = [
+  'field',
+  'farm',
+  'forest',
+  'mountain',
+  'shore',
+  'beach',
+  'dungeon',
+  'boss',
+] as const satisfies readonly BackdropKind[];
+
+export function isOrchardPreview(url: URL) {
+  return url.searchParams.get('debug') === 'battle' && url.searchParams.get('battleView') === '3d';
+}
+
+export function arenaForPreview(url: URL) {
+  if (!isOrchardPreview(url)) return;
+  return previewGrounds.find((kind) => kind === url.searchParams.get('arena'));
+}
+
+/** A clean debug launch keeps the party, level and grade, never one-shot startup actions. */
+export function previewBattleUrl(current: URL, opponent: string, arena: BackdropKind) {
+  const url = new URL(current.pathname, current.origin);
+  const params = url.searchParams;
+  params.set('debug', 'battle');
+  params.set('battleView', '3d');
+  for (const key of ['party', 'lv', 'grade']) {
+    const value = current.searchParams.get(key);
+    if (value) params.set(key, value);
+  }
+  params.set('enemy', opponent);
+  params.set('arena', arena);
+  if (arena === 'dungeon') params.set('zone', 'dungeon');
+  else if (arena !== 'boss') params.set('ground', arena === 'field' ? 'grass' : arena);
+  return url;
+}

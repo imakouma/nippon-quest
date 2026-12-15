@@ -19,6 +19,7 @@ import {
 } from './core/state/save';
 import { accountSession } from './core/state/accountSession';
 import { AutosaveCoordinator } from './core/state/autosave';
+import { isOrchardPreview } from './scenes/battle/orchardSelection';
 import { GROUNDS } from './core/world/ground';
 import { setSfxVolume } from './ui/sfx';
 import { music } from './ui/bgm';
@@ -72,6 +73,9 @@ const debugBattle =
         presentation: params.get('battleView') === 'side' ? ('side' as const) : undefined,
       }
     : null;
+
+// The 3D practice battle uses the real battle scene without replacing the player's save.
+const orchardPreview = isOrchardPreview(new URL(location.href));
 
 const gameRoot = document.getElementById('game-root')!;
 const uiLayer = document.getElementById('ui-layer')!;
@@ -207,7 +211,7 @@ game.events.on('boot:error', (e: unknown) => {
   showError(t('ui.loadError'), () => location.reload());
 });
 let activeSlot: SlotId = 1;
-const autosave = new AutosaveCoordinator(save);
+const autosave = new AutosaveCoordinator(orchardPreview ? () => Promise.resolve() : save);
 let explicitGameCommit = false;
 const gamePersistence: GamePersistencePort = {
   async commit(state) {
@@ -388,7 +392,14 @@ game.events.on('title:start', async (options?: NewGameOptions, slot: SlotId = 1)
       ]);
       firstMapPreparation = undefined;
       activeSlot = slot;
-      const next = createNewGame(selectedOptions, Date.now(), content.settings.levelCaps.heroInitial);
+      let next = createNewGame(selectedOptions, Date.now(), content.settings.levelCaps.heroInitial);
+      if (orchardPreview && debugBattle) {
+        const { previewParty } = await import('./scenes/battle/orchardPreview');
+        if (params.get('party') === 'aomori') next = previewParty(next, content);
+        const { mountOrchardPicker } = await import('./scenes/battle/orchardPicker');
+        const afterBattle = mountOrchardPicker(uiLayer, content, debugBattle);
+        if (afterBattle) game.events.once('battle:end', afterBattle);
+      }
       setSfxVolume(next.settings.seVolume);
       game.registry.remove('adventureGoal');
       game.registry.set('game', next);

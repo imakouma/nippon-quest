@@ -42,6 +42,9 @@ const cast = new Map<string, () => Model>([
   ['aomori-lastboss-tsugaru-tamenobu', () => armor(false)],
 ]);
 
+// In-battle transformations have no separate encounter or monster definition.
+export const aomoriOpponents = [...cast.keys()].filter((id) => !id.includes('.p'));
+
 export function aomoriModel(id: string): Model | undefined {
   const build = cast.get(id);
   if (!build) return;
