@@ -1,6 +1,15 @@
-import { afterEach, expect, it } from 'vitest';
-import { build, resolveConfig } from 'vite';
-import { readFileSync, mkdirSync, mkdtempSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { afterEach, expect, it, vi } from 'vitest';
+import { build, loadConfigFromFile, resolveConfig } from 'vite';
+import {
+  existsSync,
+  readFileSync,
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -8,8 +17,29 @@ import { assertIntegrationRoot, integrationBranch, integrationRoot } from '../..
 
 const folders: string[] = [];
 afterEach(() => {
+  vi.unstubAllEnvs();
   for (const path of folders.splice(0)) rmSync(path, { recursive: true, force: true });
 });
+
+it(
+  'keeps the Aomori walk and its link exclusive to a prepared integrated preview',
+  { timeout: 30000 },
+  async () => {
+    const check = async (tools: boolean, preview: boolean, enabled: boolean) => {
+      vi.stubEnv('VITE_NQ_DEV_TOOLS', tools ? '1' : undefined);
+      vi.stubEnv('NQ_PREVIEW_BUILD_DIR', preview ? '.cache/integrated-preview/test' : undefined);
+      const result = await loadConfigFromFile({ command: 'build', mode: 'production' }, 'vite.config.ts');
+      const config = result!.config;
+      const inputs = Object.values(config.build!.rollupOptions!.input!);
+      expect(inputs.some((file) => file.endsWith('experiments/aomori-3d/index.html'))).toBe(enabled);
+      expect(config.define!['import.meta.env.NQ_AOMORI_3D']).toBe(enabled);
+    };
+    await check(false, false, false);
+    await check(true, false, false);
+    await check(false, true, false);
+    await check(true, true, existsSync('experiments/aomori-3d/node_modules/three/package.json'));
+  },
+);
 
 it('routes a task worktree to the integrated checkout and rejects serving the task on 4174', () => {
   const base = mkdtempSync(join(tmpdir(), 'nq-preview-test-'));

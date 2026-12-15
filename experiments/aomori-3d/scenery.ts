@@ -1,0 +1,346 @@
+import * as T from 'three';
+import { createRng, type Rng } from '../../src/core/rng';
+import { RIDGE_TILE, PREFECTURE_BORDER_TILE } from '../../src/core/world/ground';
+import { background, fieldWidth, height, structureTiles, treeAt } from './field';
+
+const rock = new T.DodecahedronGeometry(0.5);
+const crag = new T.CylinderGeometry(0.09, 0.5, 1, 6).toNonIndexed();
+crag.computeVertexNormals();
+const stone = new T.BoxGeometry();
+const paint = new T.MeshLambertMaterial();
+
+// Batch repeated plants, fruit, rocks and planks by shape, retaining their individual tints.
+export class Scenery {
+  private readonly batches = new Map<
+    number,
+    Map<T.BufferGeometry, { matrix: T.Matrix4; color: T.Color }[]>
+  >();
+  private readonly pen = new T.Object3D();
+
+  put(
+    shape: T.BufferGeometry,
+    tint: number,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    roll = 0,
+    yaw = 0,
+    pitch = 0,
+  ) {
+    this.pen.position.set(x, y, z);
+    this.pen.scale.set(w, h, d);
+    this.pen.rotation.set(pitch, yaw, roll);
+    this.pen.updateMatrix();
+    this.place(shape, new T.Color(tint), this.pen.matrix.clone());
+  }
+
+  private place(shape: T.BufferGeometry, color: T.Color, matrix: T.Matrix4) {
+    // Split by neighbourhood so the GPU never draws the whole prefecture for one step.
+    const sector = Math.floor(matrix.elements[12]! / 10) + 32 * Math.floor(matrix.elements[14]! / 10);
+    let batches = this.batches.get(sector);
+    if (!batches) this.batches.set(sector, (batches = new Map()));
+    if (!batches.has(shape)) batches.set(shape, []);
+    batches.get(shape)!.push({ matrix, color });
+  }
+
+  model(model: T.Object3D) {
+    model.updateMatrixWorld(true);
+    model.traverse((part) => {
+      if (part instanceof T.Mesh) this.place(part.geometry, part.material.color, part.matrixWorld);
+    });
+  }
+
+  stamp(model: Scenery, transform: T.Matrix4) {
+    for (const sector of model.batches.values())
+      for (const [shape, parts] of sector)
+        for (const { matrix, color } of parts)
+          this.place(shape, color, new T.Matrix4().multiplyMatrices(transform, matrix));
+  }
+
+  intersects(bounds: readonly T.Box3[]): boolean {
+    const partBounds = new T.Box3();
+    for (const sector of this.batches.values()) {
+      for (const [shape, parts] of sector) {
+        if (!shape.boundingBox) shape.computeBoundingBox();
+        for (const { matrix } of parts) {
+          partBounds.copy(shape.boundingBox!).applyMatrix4(matrix);
+          if (bounds.some((landmark) => landmark.intersectsBox(partBounds))) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  finish(material = paint) {
+    const group = new T.Group();
+    for (const sector of this.batches.values())
+      for (const [geometry, parts] of sector) {
+        const mesh = new T.InstancedMesh(geometry, material, parts.length);
+        parts.forEach(({ matrix, color }, i) => {
+          mesh.setMatrixAt(i, matrix);
+          mesh.setColorAt(i, color);
+        });
+        mesh.castShadow = mesh.receiveShadow = true;
+        group.add(mesh);
+      }
+    return group;
+  }
+}
+
+// Widen and scallop the lower silhouette, then shade each clump from within.
+function foliage(conifer: boolean) {
+  const shape = new T.SphereGeometry(0.5, 12, 7);
+  const points = shape.getAttribute('position');
+  const colors = [];
+  for (let i = 0; i < points.count; i++) {
+    const x = points.getX(i),
+      y = points.getY(i),
+      z = points.getZ(i);
+    const angle = Math.atan2(z, x);
+    const wave = Math.sin(5 * angle + 3 * y) * Math.cos(y * Math.PI);
+    const radius = (1 + 0.11 * wave) * (conifer ? 0.75 - 1.35 * y : 1 - 0.21 * y);
+    points.setXYZ(i, x * radius, y + wave * 0.035, z * radius);
+    const sun = y + 0.5;
+    colors.push(0.28 + 0.72 * sun, 0.42 + 0.58 * sun, 0.59 + 0.41 * sun);
+  }
+  shape.computeVertexNormals();
+  shape.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+  return shape;
+}
+
+const canopy = foliage(false);
+const firBough = foliage(true);
+const branch = new T.CylinderGeometry(0.25, 0.5, 1, 8);
+const leaf = new T.OctahedronGeometry(0.5, 0);
+const apple = new T.LatheGeometry(
+  [
+    [0, -0.39],
+    [0.22, -0.45],
+    [0.39, -0.32],
+    [0.5, 0.06],
+    [0.46, 0.29],
+    [0.29, 0.44],
+    [0.15, 0.42],
+    [0, 0.32],
+  ].map(([radius, y]) => new T.Vector2(radius, y)),
+  8,
+);
+
+// A neutral vertex color lets bark and fruit share the shaded foliage material.
+const treePaint = new T.MeshLambertMaterial({ vertexColors: true });
+for (const geometry of [branch, leaf, apple, rock, crag, stone]) {
+  const colors = new Float32Array(geometry.getAttribute('position').count * 3).fill(1);
+  geometry.setAttribute('color', new T.BufferAttribute(colors, 3));
+}
+
+function addApple(tree: Scenery, x: number, y: number, z: number, size: number, rng: Rng, golden: boolean) {
+  tree.put(
+    apple,
+    golden ? rng.pick([0xffbf15, 0xffda31, 0xffe137]) : rng.pick([0xe52622, 0xf6381a, 0xff5025]),
+    x,
+    y,
+    z,
+    size,
+    size,
+    size,
+  );
+  tree.put(branch, 0x63391d, x + 0.017, y + size * 0.48, z, 0.041, 0.129, 0.041, -0.24);
+  tree.put(leaf, 0xb6df3b, x + 0.107, y + size * 0.62, z, 0.22, 0.087, 0.14, 0.43);
+  tree.put(leaf, 0xffddad, x - size * 0.29, y + size * 0.25, z + size * 0.36, 0.057, 0.075, 0.051, -0.35);
+}
+
+function appleTree(tree: Scenery, rng: Rng, variant: number) {
+  const leaves = rng.pick([
+    [0x348142, 0x5cb137, 0x8bc832, 0xd3e75b],
+    [0x257655, 0x369e4c, 0x73be38, 0xbce753],
+    [0x45882e, 0x7bb636, 0x9dd436, 0xe4ef70],
+  ] as const);
+  tree.put(canopy, leaves[0], 0, 1.74, 0, 1.85, 1.38, 1.79);
+  const turn = rng.next() * Math.PI * 2;
+  const tiers = [5, 3, 1];
+  tiers.forEach((count, tier) => {
+    for (let i = 0; i < count; i++) {
+      const angle = turn + (Math.PI * 2 * i) / count + tier * 0.81 + rng.next() * 0.34;
+      const reach = 0.63 - tier * 0.28 + rng.next() * 0.115;
+      const x = Math.cos(angle) * reach,
+        z = Math.sin(angle) * reach;
+      const y = 1.52 + tier * 0.47 + rng.next() * 0.28;
+      const width = 0.95 + rng.next() * 0.33;
+      if (!tier) tree.put(branch, 0x955031, x * 0.48, 1.03, z * 0.48, 0.24, 1.05, 0.24, -0.79, -angle);
+      tree.put(canopy, leaves[tier + 1]!, x, y, z, width, width * 0.9, width, 0, angle);
+      // Paired leaf tips hug the sunlit arc of their own lobe.
+      for (let tip = 0; tip < 2; tip++) {
+        const a = angle + tip * 1.78;
+        const dx = x + Math.cos(a) * width * 0.34,
+          dz = z + Math.sin(a) * width * 0.34;
+        for (const side of [-1, 1]) {
+          const lean = a + side * 0.68;
+          tree.put(
+            leaf,
+            leaves[3],
+            dx + Math.cos(lean) * 0.068,
+            y + width * 0.33,
+            dz + Math.sin(lean) * 0.068,
+            0.24,
+            0.084,
+            0.14,
+            0.36,
+            -lean,
+          );
+        }
+      }
+      if (tier === 2) continue;
+      const fruitAngle = angle + 0.22;
+      const offset = width * 0.49;
+      addApple(
+        tree,
+        x + Math.cos(fruitAngle) * offset,
+        y + width * 0.14,
+        z + Math.sin(fruitAngle) * offset,
+        0.33 + rng.next() * 0.055,
+        rng,
+        variant === 2,
+      );
+      if (!tier && rng.chance(0.42)) {
+        addApple(
+          tree,
+          x + Math.cos(angle - 0.49) * offset,
+          y - 0.048,
+          z + Math.sin(angle - 0.49) * offset,
+          0.29,
+          rng,
+          variant === 2,
+        );
+      }
+    }
+  });
+}
+
+function orchardTree(variant: number) {
+  const rng = createRng('aomori:apple:' + variant);
+  const tree = new Scenery();
+  const lean = variant === 1 ? 0.31 : variant === 3 ? -0.18 : 0.07;
+  tree.put(branch, 0x8a4829, -lean * 0.5, 0.81, 0, 0.41, 1.75, 0.41, -lean);
+  for (let i = 0; i < 5; i++) {
+    const a = (2 * Math.PI * i) / 5;
+    tree.put(
+      branch,
+      0x98502c,
+      Math.cos(a) * 0.18 - lean,
+      0.16,
+      Math.sin(a) * 0.18,
+      0.2,
+      0.52,
+      0.21,
+      0.71,
+      -a,
+    );
+  }
+  appleTree(tree, rng, variant);
+  return tree;
+}
+
+function blossomTree(tree: Scenery, x: number, y: number, z: number) {
+  tree.put(branch, 0x723c31, x, y + 0.52, z, 0.22, 1.1, 0.22, 0.12);
+  for (let i = 0; i < 6; i++) {
+    const a = i * 2.4;
+    const dx = Math.sin(a) * (i === 5 ? 0 : 0.34),
+      dz = Math.cos(a) * (i === 5 ? 0 : 0.34);
+    tree.put(branch, 0x894735, x + dx * 0.5, y + 0.79, z + dz * 0.5, 0.12, 0.58, 0.12, -0.7, a - Math.PI / 2);
+    tree.put(
+      canopy,
+      i === 5 ? 0xffcedd : i % 2 ? 0xfc91b2 : 0xffadc8,
+      x + dx,
+      y + (i === 5 ? 1.42 : 1.1) + i * 0.017,
+      z + dz,
+      0.79,
+      0.65,
+      0.78,
+      0,
+      a,
+    );
+    tree.put(leaf, 0xfff0ef, x + dx * 1.56, y + 1.35, z + dz * 1.56, 0.16, 0.12, 0.16, 0, a);
+  }
+}
+
+export function buildVegetation(occupied: ReadonlySet<number>, landmarkBounds: readonly T.Box3[]) {
+  const plants = new Scenery();
+  const apples = [0, 1, 2, 3].map(orchardTree);
+  const pen = new T.Object3D();
+  const rng = createRng('aomori:woodland');
+  const identity = new T.Matrix4();
+  for (const [i, id] of background.entries()) {
+    const x = i % fieldWidth,
+      z = Math.floor(i / fieldWidth),
+      y = height(x, z);
+    const tree = treeAt(x, z);
+    if (structureTiles.has(i) || occupied.has(i)) continue;
+    // Nearby crowns and rocks can enter a landmark from outside its occupied tiles.
+    const nearby = landmarkBounds.filter(
+      ({ min, max }) => min.x < x + 2 && max.x > x - 2 && min.z < z + 2 && max.z > z - 2,
+    );
+    const tilePlants = nearby.length ? new Scenery() : plants;
+    // As in the original orchard, Haru can stand in a tree tile. Set the trunk
+    // against the back of its own cell to leave foot space at the centre.
+    if (tree?.kind === 'apple') {
+      const n = tree.variant;
+      const w = [0.48, 0.465, 0.39, 0.47][n]!;
+      pen.scale.set(w, [0.48, 0.42, 0.47, 0.485][n]!, w * 0.73);
+      pen.position.set(x, y, z - 0.425);
+      pen.rotation.y = (rng.next() - 0.5) * 0.8;
+      pen.updateMatrix();
+      tilePlants.stamp(apples[n]!, pen.matrix);
+    } else if (tree?.kind === 'sakura') {
+      blossomTree(tilePlants, x, y, z - 0.32);
+    } else if (id === RIDGE_TILE) {
+      const h = 0.79 + ((x * 7 + z * 3) % 5) * 0.055;
+      tilePlants.put(rock, 0x687053, x, y + 0.06, z, 1.08, 0.46, 1.03, 0, i);
+      tilePlants.put(crag, 0x797572, x - 0.07, y + h * 0.46, z - 0.09, 0.91, h, 0.85, -0.14, i);
+      tilePlants.put(crag, 0xa39d8f, x + 0.22, y + 0.25, z + 0.09, 0.53, 0.59, 0.61, 0.17, -i);
+      tilePlants.put(rock, 0xb4ad99, x - 0.24, y + 0.14, z + 0.24, 0.4, 0.37, 0.33, 0, x);
+    } else if (id === PREFECTURE_BORDER_TILE) {
+      tilePlants.put(stone, 0x6b6660, x, y + 0.15, z, 0.98, 0.3, 0.98);
+      tilePlants.put(stone, 0x92887a, x, y + 0.45, z, 0.94, 0.28, 0.94);
+      tilePlants.put(stone, 0xb8af98, x, y + 0.65, z, 0.99, 0.14, 0.99);
+    } else if (tree?.kind === 'forest') {
+      const h = rng.next() * 0.28 + 0.62;
+      tilePlants.put(branch, 0x713820, x, y + 0.2, z - 0.24, 0.17, 0.48, 0.17);
+      const tone = tree.variant === 0 ? [0x287447, 0x549f3a, 0x88ba37] : [0x14614a, 0x2d904f, 0x63b747];
+      for (let k = 0; k < 3; k++) {
+        const w = 1 - k * 0.16;
+        tilePlants.put(
+          tree.variant === 0 ? canopy : firBough,
+          tone[k]!,
+          x,
+          y + (0.49 + k * 0.28) * h,
+          z - 0.24,
+          w,
+          0.75 * h,
+          w,
+          0,
+          rng.next() * Math.PI,
+        );
+      }
+    } else if (id === 151 || id === 152 || id === 162) {
+      const h = id === 152 ? 0.85 : 0.61;
+      tilePlants.put(rock, 0x746e60, x, y + 0.09, z - 0.21, 0.96, h, 0.83, 0.3, i);
+      tilePlants.put(
+        rock,
+        id === 162 ? 0xc1aea2 : 0xb2a37a,
+        x + 0.17,
+        y + 0.23,
+        z - 0.3,
+        0.6,
+        h,
+        0.62,
+        -0.31,
+        i,
+      );
+    }
+    if (nearby.length && !tilePlants.intersects(nearby)) plants.stamp(tilePlants, identity);
+  }
+  return plants.finish(treePaint);
+}

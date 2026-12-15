@@ -92,6 +92,11 @@ function serveRootDirs(dirs: string[]): Plugin {
 }
 
 const includeDeveloperTools = process.env.VITE_NQ_DEV_TOOLS === '1';
+// The walk has its own optional dependencies. Only the local 4174 builder sets both flags.
+const includeAomori3D =
+  includeDeveloperTools &&
+  Boolean(process.env.NQ_PREVIEW_BUILD_DIR) &&
+  existsSync(resolve(root, 'experiments/aomori-3d/node_modules/three/package.json'));
 const reviewIndexPath = resolve(root, 'content/question-review-index.json');
 const packReviewIndex =
   includeDeveloperTools && typeof zlib.zstdCompressSync === 'function' && existsSync(reviewIndexPath);
@@ -148,7 +153,10 @@ function questionSave(): Plugin {
 
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
-  define: { 'import.meta.env.NQ_PACKED_REVIEW_INDEX': JSON.stringify(packReviewIndex) },
+  define: {
+    'import.meta.env.NQ_PACKED_REVIEW_INDEX': JSON.stringify(packReviewIndex),
+    'import.meta.env.NQ_AOMORI_3D': includeAomori3D,
+  },
   esbuild: { sourcemap: false },
   plugins: [
     preact(),
@@ -176,6 +184,7 @@ export default defineConfig({
         sorobanTrial: resolve(root, 'soroban-trial.html'),
         battleQuestionAudit: resolve(root, 'battle-question-audit.html'),
         contextActionAudit: resolve(root, 'context-action-audit.html'),
+        ...(includeAomori3D ? { aomori3D: resolve(root, 'experiments/aomori-3d/index.html') } : {}),
         ...(includeDeveloperTools
           ? {
               editor: resolve(root, 'editor.html'),
