@@ -45,6 +45,7 @@ interface GuidanceInput {
   aomoriWoodshop?: number;
   aomoriLantern?: number;
   aomoriForest?: number;
+  gateExit?: (region: string) => number | undefined;
   tracked?: { areaId: string; id: string; regionId?: string } | null;
 }
 
@@ -250,6 +251,25 @@ export function resolveQuestGuidance(input: GuidanceInput): {
         } else if (input.region === 'shirakami') {
           tile = [...input.bosses.values()].find(({ regionId }) => regionId === 'shirakami')?.boss.tile;
           label = t('field.shirakamiForest.bossGuide');
+        }
+      }
+      if (
+        !revisitTown &&
+        (input.region === 'shirakami' || input.region === 'hirosaki') &&
+        regionBossDefeated(game.progress, area.id, 'shirakami') &&
+        !regionBossDefeated(game.progress, area.id, 'towada')
+      ) {
+        const both = regionBossDefeated(game.progress, area.id, 'hirosaki');
+        const inForest = input.region === 'shirakami';
+        if (both || inForest) {
+          const destination = inForest ? 'shirakami' : 'towada';
+          tile = [...input.gates.values()].find(
+            ({ between }) => between.includes('hirosaki') && between.includes(destination),
+          )?.tile;
+          if (tile === input.player[1] * input.width + input.player[0])
+            tile = input.gateExit?.(inForest ? 'hirosaki' : 'towada') ?? tile;
+          label = t(`field.aomoriTowada.${inForest ? (both ? 'viaHirosaki' : 'hirosaki') : 'gate'}`);
+          signLabel = label;
         }
       }
       if (tile !== undefined) {

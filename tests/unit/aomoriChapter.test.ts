@@ -90,6 +90,25 @@ it('shows town story signs only while the associated finale activity is availabl
   expect(visible()).toEqual([]);
 });
 
+it.each([
+  ['hirosaki', false, 'つぎは 白神', '弘前側の関所'],
+  ['shirakami', false, 'つぎは 弘前', '弘前側の関所'],
+  ['hirosaki', true, '弘前側の関所', 'つぎは 白神'],
+  ['shirakami', true, '弘前側の関所', 'つぎは 弘前'],
+])('青森の合流案内は勝利済みの地域に合わせる (%s, %s)', (region, both, wanted, unwanted) => {
+  const game = completeAomoriIzumiko(start());
+  game.progress.eventsDone.push(regionBossFlag('aomori', region));
+  if (both)
+    game.progress.eventsDone.push(regionBossFlag('aomori', region === 'hirosaki' ? 'shirakami' : 'hirosaki'));
+  const lines =
+    aomoriChapterAfter(game, region)
+      ?.map(({ text }) => text)
+      .join(' ')
+      .replace(/\[[^\]]*\]/g, '') ?? '';
+  expect(lines).toContain(wanted);
+  expect(lines).not.toContain(unwanted);
+});
+
 describe('青森編の進行', () => {
   it('津軽で一時同行し、相棒に有利なリクの組み合わせを確定する', () => {
     const game = start();

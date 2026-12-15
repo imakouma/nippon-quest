@@ -182,6 +182,11 @@ it('リク戦後の目標を草むら、命名、再戦、りんご園、岩木�
       hirosakiBridge: { guide: '小橋へ', sign: '看板をしらべる' },
       nishimeya: { guideWood: '木工小屋へ', woodSign: '小屋を調べる', guideLantern: '灯りの台へ' },
       shirakamiForest: { guide: 'ブナ林へ', sign: 'ブナ林の看板', bossGuide: 'ブナタイジュへ' },
+      aomoriTowada: {
+        viaHirosaki: '弘前を通って十和田湖へ',
+        gate: '十和田湖への関所へ',
+        hirosaki: '高い道から弘前へ',
+      },
       hirosakiSakura: { guide: '桜守へ', sign: '模型台をしらべる' },
       aomoriRoute: {
         guideGrass: '草むら',
@@ -259,4 +264,30 @@ it('リク戦後の目標を草むら、命名、再戦、りんご園、岩木�
       bosses: new Map([[94, { regionId: 'shirakami', boss: { tile: 94 } }]]),
     }),
   ).toMatchObject({ label: 'ブナタイジュへ', target: [4, 9] });
+  const towadaGate = { tile: 55, between: ['hirosaki', 'towada'] as [string, string] };
+  const gates = new Map([
+    [72, westGate],
+    [55, towadaGate],
+  ]);
+  game.progress.eventsDone.push('regionboss.aomori.shirakami');
+  expect(resolveQuestGuidance({ ...nishimeya, gates })).toMatchObject({
+    label: '弘前を通って十和田湖へ',
+    target: [2, 7],
+    forceArrow: true,
+  });
+  expect(resolveQuestGuidance({ ...nishimeya, gates, player: [2, 7], gateExit: () => 73 })).toMatchObject({
+    label: '弘前を通って十和田湖へ',
+    target: [3, 7],
+    forceArrow: true,
+  });
+  expect(resolveQuestGuidance({ ...nishimeya, gates, region: 'hirosaki' })).toMatchObject({
+    label: '十和田湖への関所へ',
+    target: [5, 5],
+    forceArrow: true,
+  });
+  game.progress.eventsDone = game.progress.eventsDone.filter((id) => id !== 'regionboss.aomori.hirosaki');
+  expect(resolveQuestGuidance({ ...nishimeya, gates })).toMatchObject({
+    label: '高い道から弘前へ',
+    target: [2, 7],
+  });
 });

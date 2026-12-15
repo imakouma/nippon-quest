@@ -88,7 +88,7 @@ export function settleRegionStoryBattle(
         ? izumikoAfter()
         : rescue === 'sannai'
           ? []
-          : ((area === 'aomori' ? aomoriChapterAfter(game, rb.regionId) : undefined) ??
+          : ((area === 'aomori' ? aomoriChapterAfter(state, rb.regionId) : undefined) ??
             regionBossStoryLines(area, rb.regionId, rb.boss.def.name))),
   ];
   return { state, rescue, lines };

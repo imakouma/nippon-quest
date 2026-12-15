@@ -19,6 +19,7 @@ type Beat = { id: number; place: string; summary: string; dialogue: StoryLine[] 
 type Activity = { id: number; place: string; scenes: Beat[]; prompt: string; answer: string; other: string };
 type Chapter = { arrival: Beat[]; activities: Activity[]; before: Beat[]; after: Beat[] };
 const chapters: Readonly<Record<string, Chapter>> = script;
+const towadaDeparture = script.shirakami.after.find(({ id }) => id === 38)!;
 const festivalBeat = script.final.activities.find(({ id }) => id === 87)!.scenes[0]!;
 const tsugaruBeat = script.final.before[0]!;
 const prefix = 'story.aomori.';
@@ -134,7 +135,19 @@ export async function aomoriRegionalDefeat(field: AomoriStoryField, region: stri
 
 export function aomoriChapterAfter(game: GameState, id: string): DialogueLine[] | undefined {
   if (!aomoriStoryActive(game) || !chapters[id]) return undefined;
-  return beats(chapters[id].after, game);
+  if (id !== 'hirosaki' && id !== 'shirakami') return beats(chapters[id].after, game);
+  const other = id === 'hirosaki' ? 'shirakami' : 'hirosaki';
+  const ending = chapters[id].after.filter(({ id: page }) => page !== towadaDeparture.id);
+  if (regionBossDefeated(game.progress, 'aomori', other)) return beats([...ending, towadaDeparture], game);
+  const last = ending.at(-1)!;
+  ending[ending.length - 1] = {
+    ...last,
+    dialogue: [
+      ...last.dialogue,
+      { speaker: t('field.prologueFairy'), text: t(`field.aomoriTowada.next.${other}`) },
+    ],
+  };
+  return beats(ending, game);
 }
 
 async function chapterArrival(field: AomoriStoryField, chapter: Chapter, game: GameState): Promise<void> {
