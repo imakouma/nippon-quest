@@ -1,0 +1,355 @@
+import * as T from 'three';
+import { ParametricGeometry } from 'three/addons/geometries/ParametricGeometry.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+type XYZ = [number, number, number];
+const skin = 0xffbc8d;
+const jacket = 0x456877;
+const fleece = 0xfff2de;
+const linen = 0xd9bea0;
+const leather = 0x5e443c;
+const gold = 0xe3a34c;
+const hipHeight = 162;
+const tau = Math.PI * 2;
+const fabric = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.87 });
+
+// Work in the front view's pixel coordinates, measured up from the soles.
+// Bake each rigid set of surfaces to one draw call, keeping the pivots free to move.
+function part() {
+  const pieces: T.BufferGeometry[] = [];
+  function add(shape: T.BufferGeometry, color: number, at: XYZ, roll = 0, yaw = 0) {
+    const g = shape.index ? shape.toNonIndexed() : shape;
+    g.rotateZ(roll)
+      .rotateY(yaw)
+      .translate(...at);
+    const tint = new T.Color(color);
+    const rgb = new Float32Array(g.getAttribute('position').count * 3);
+    for (let i = 0; i < rgb.length; i += 3) tint.toArray(rgb, i);
+    g.setAttribute('color', new T.BufferAttribute(rgb, 3));
+    pieces.push(g);
+  }
+  function oval(color: number, at: XYZ, radii: XYZ, roll = 0, yaw = 0) {
+    add(new T.SphereGeometry(1, 16, 10).scale(...radii), color, at, roll, yaw);
+  }
+  function box(color: number, at: XYZ, size: XYZ, r: number, roll = 0, yaw = 0) {
+    add(new RoundedBoxGeometry(...size, 2, r), color, at, roll, yaw);
+  }
+  function finish(parent: T.Group, pivot: XYZ) {
+    const mesh = new T.Mesh(mergeGeometries(pieces), fabric);
+    mesh.receiveShadow = true;
+    mesh.position.set(...pivot);
+    parent.add(mesh);
+    return mesh;
+  }
+  return { add, oval, box, finish };
+}
+
+// Revolve a radius/height profile. The folded edges turn back in toward the body.
+function turned(profile: [number, number][], depth = 1) {
+  return new T.LatheGeometry(
+    profile.map(([r, y]) => new T.Vector2(r, y)),
+    24,
+  ).scale(1, 1, depth);
+}
+
+function openCoat(lining = false) {
+  return new ParametricGeometry(
+    (u, v, p) => {
+      const gap = lining ? 0.54 - 0.19 * v : 0.06 + 0.39 * (1 - v);
+      const a = gap + (tau - gap * 2) * u;
+      const r = lining ? 92 - 14 * v : 56 + 32 * (1 - v) ** 1.6;
+      const depth = lining ? 60 - 7 * v : 42 + 17 * (1 - v);
+      const y = lining ? 185 + 37 * v : 207 + 133 * v;
+      p.set(Math.sin(a) * r, y - 6 * Math.cos(a) * (1 - v), depth * Math.cos(a));
+    },
+    44,
+    12,
+  );
+}
+
+function collar() {
+  // The collar rises behind the neck, folding down to a V at the clasp.
+  return new ParametricGeometry(
+    (u, v, p) => {
+      const a = u * tau;
+      const b = v * tau;
+      const fold = Math.max(0, Math.cos(a)) ** 4;
+      const thickness = 0.29 + 0.71 * Math.min(1, Math.sin(a / 2) * 3.5);
+      const radial = (20 * Math.cos(b) + 7 * Math.sin(b)) * thickness;
+      const y = 350 - 25 * fold + (20 * Math.sin(b) - 9 * Math.cos(b)) * thickness;
+      p.set((49 + radial) * Math.sin(a), y, (41 + radial + 9 * fold) * Math.cos(a));
+    },
+    44,
+    16,
+  );
+}
+
+function strap() {
+  const path = new T.CatmullRomCurve3(
+    [
+      [42, 250, 49],
+      [20, 276, 49],
+      [-5, 316, 47],
+      [-27, 342, 29],
+      [-33, 342, -22],
+      [-28, 319, -40],
+      [11, 281, -49],
+      [56, 249, -36],
+      [74, 249, -7],
+      [63, 249, 34],
+    ].map(([x, y, z]) => new T.Vector3(x, y, z)),
+  );
+  return new ParametricGeometry(
+    (u, v, p) => {
+      const center = path.getPoint(u);
+      const tangent = path.getTangent(u);
+      const normal = new T.Vector3(center.x * 0.5, 0, center.z).normalize();
+      const across = tangent.clone().cross(normal).normalize();
+      p.copy(center)
+        .addScaledVector(across, 8.3 * Math.cos(v * tau))
+        .addScaledVector(normal, 2.8 * Math.sin(v * tau));
+    },
+    48,
+    10,
+  );
+}
+
+function makeTorso(torso: T.Group) {
+  const body = part();
+  body.add(
+    turned(
+      [
+        [15, 0],
+        [15, 42],
+        [22, 55],
+        [18, 70],
+      ],
+      0.91,
+    ),
+    skin,
+    [0, 329, 0],
+  );
+  body.oval(skin, [0, 341, 0], [33, 18, 35]);
+  body.oval(fleece, [0, 331, 28], [22, 13, 20]);
+  body.oval(linen, [0, 204, 0], [65, 25, 42]);
+  body.add(
+    turned(
+      [
+        [0, 0],
+        [62, 0],
+        [64, 4],
+        [61, 9],
+        [59, 21],
+        [53, 102],
+        [39, 118],
+        [0, 121],
+      ],
+      0.79,
+    ),
+    fleece,
+    [0, 222, 0],
+  );
+  body.add(openCoat(true), fleece, [0, 0, 0]);
+  body.add(openCoat(), jacket, [0, 0, 0]);
+  body.add(collar(), fleece, [0, 0, 0]);
+  body.add(strap(), leather, [0, 0, 0]);
+  body.oval(0x8a5831, [0, 319, 53], [17, 17, 9]);
+  body.add(new T.TorusGeometry(16, 4.7, 10, 28), 0x966137, [0, 319, 60]);
+  body.add(new T.TorusGeometry(16, 3.4, 10, 28), gold, [0, 320, 63]);
+  body.oval(0xffe4b1, [0, 319, 61], [15, 15, 3]);
+  body.oval(0x3467a1, [0, 320, 65], [10.7, 10.7, 8.6]);
+  body.oval(0xd1efff, [-3.2, 324, 72.4], [2, 2, 1.4]);
+  body.oval(0x3c5661, [-62, 241, 39], [14, 3.3, 3], 0.73, -0.46);
+  body.finish(torso, [0, 0, 0]);
+
+  const pouch = part();
+  pouch.box(0x49352f, [0, -32, 0], [58, 64, 27], 11, 0.08);
+  pouch.box(leather, [0, -30, 8], [54, 55, 29], 10, 0.08);
+  const flap = new RoundedBoxGeometry(53, 34, 24, 3, 11).scale(1, 1, 0.45);
+  pouch.add(flap, 0x755647, [-1, -17, 20], 0.08);
+  pouch.oval(0x483029, [0, -30, 26], [7.4, 8.4, 3.8]);
+  pouch.oval(gold, [0, -30, 28], [6, 7, 4]);
+  const bag = pouch.finish(torso, [47, 264, 54]);
+  bag.rotation.y = 0.42;
+  return bag;
+}
+
+function makeArm(torso: T.Group, side: number) {
+  const arm = part();
+  arm.add(
+    turned([
+      [0, -119],
+      [21, -119],
+      [22, -116],
+      [25, -74],
+      [21, -3],
+      [17, 10],
+      [10, 15],
+      [0, 17],
+    ]),
+    jacket,
+    [0, 0, 0],
+  );
+  arm.add(
+    turned([
+      [20, -111],
+      [28, -111],
+      [31, -108],
+      [31, -79],
+      [29, -76],
+      [23, -76],
+    ]),
+    fleece,
+    [0, 0, 0],
+  );
+  arm.oval(skin, [0, -127, 1], [12, 19, 13]);
+  for (let i = 0; i < 4; i++) {
+    const t = i - 1.5;
+    arm.oval(skin, [t * 3.1, -141 + t * t, 4 + t * 5.6], [4.3, 12 - t * t, 4.4], t * 0.1);
+  }
+  arm.oval(skin, [-side * 10, -132, 9], [6, 12, 6], -side * 0.24);
+  const limb = arm.finish(torso, [side * 46, 316, 0]);
+  limb.rotation.z = side * 0.62;
+  return limb;
+}
+
+function bootCuff() {
+  const cuff = turned([
+    [24, 62],
+    [30, 60],
+    [33, 62],
+    [34, 67],
+    [32, 80],
+    [34, 91],
+    [33, 95],
+    [30, 97],
+    [23, 96],
+    [21, 89],
+    [22, 71],
+    [0, 70],
+  ]);
+  // Two rounded folds meet in a notch over the instep.
+  const pos = cuff.getAttribute('position');
+  for (let i = 0; i < pos.count; i++) {
+    if (pos.getZ(i) < 12) continue;
+    const fold = Math.max(0, 1 - Math.abs(pos.getX(i)) / 16) ** 2;
+    pos.setY(i, pos.getY(i) + fold * (90 - pos.getY(i)) * 0.42);
+    pos.setZ(i, pos.getZ(i) - fold * 3.5);
+  }
+  cuff.computeVertexNormals();
+  return cuff;
+}
+
+function makeLeg(root: T.Group, side: number) {
+  const leg = part();
+  leg.oval(skin, [side * 8, -71, 0], [18, 32, 18], side * 0.096);
+  leg.add(
+    turned(
+      [
+        [0, -56],
+        [32, -56],
+        [32, -7],
+        [28, 13],
+        [0, 15],
+      ],
+      1.2,
+    ),
+    linen,
+    [0, 0, 0],
+    side * 0.09,
+  );
+  leg.add(
+    turned(
+      [
+        [28, -11],
+        [34, -11],
+        [36, -9],
+        [36, 7],
+        [33, 10],
+        [28, 10],
+      ],
+      1.16,
+    ),
+    0xe6cbae,
+    [side * 4, -49, 0],
+    side * 0.09,
+  );
+  // Brown ankle boots with a soft flared cuff and the pale rounded toe and sole.
+  const x = side * 11;
+  leg.add(
+    turned(
+      [
+        [0, 0],
+        [27, 0],
+        [30, 2],
+        [30, 10],
+        [29, 13],
+        [0, 13],
+      ],
+      1.7,
+    ),
+    0xf6debc,
+    [x, -hipHeight, 19],
+  );
+  leg.add(
+    turned(
+      [
+        [0, 10],
+        [30, 10],
+        [30, 22],
+        [27, 32],
+        [20, 43],
+        [0, 47],
+      ],
+      1.49,
+    ),
+    leather,
+    [x, -hipHeight, 13],
+  );
+  leg.add(new T.SphereGeometry(1, 20, 10, 0, tau, 0, Math.PI / 2).scale(27, 24, 26), 0xffedcf, [
+    x,
+    10 - hipHeight,
+    44,
+  ]);
+  leg.add(
+    turned(
+      [
+        [27, 19],
+        [28, 32],
+        [27, 49],
+        [25, 64],
+        [0, 64],
+      ],
+      1.11,
+    ),
+    leather,
+    [x, -hipHeight, -2],
+  );
+  leg.add(bootCuff(), 0x654b44, [x, -hipHeight - 16, 0]);
+  const limb = leg.finish(root, [side * 33, hipHeight, 0]);
+  limb.rotation.order = 'YXZ';
+  limb.rotation.y = side * 0.12;
+  return limb;
+}
+
+export function createOutfit(root: T.Group) {
+  const torso = new T.Group();
+  root.add(torso);
+  const bag = makeTorso(torso);
+  const limbs = [-1, 1].map((side) => ({ side, arm: makeArm(torso, side), leg: makeLeg(root, side) }));
+  function animate(stride: number, bob: number) {
+    // The upper body is drawn around the model sheet's original hip at 206.
+    torso.position.y = hipHeight - 206 + bob;
+    bag.rotation.x = stride * 0.14;
+    for (const { side, arm, leg } of limbs) {
+      arm.rotation.x = side * stride * 0.61 - 0.035;
+      const swing = -side * stride * 0.52;
+      leg.rotation.x = swing;
+      // Pivot the supporting boot on its toe or heel as the leg swings.
+      const soleZ = swing > 0 ? 67 : -27;
+      leg.position.y = hipHeight * Math.cos(swing) + soleZ * Math.sin(swing) + Math.max(0, side * stride) * 8;
+    }
+  }
+  return { torso, animate };
+}

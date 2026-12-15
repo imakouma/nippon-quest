@@ -1,0 +1,163 @@
+#field,
+#ui-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#field {
+  touch-action: none;
+  background: #92cf52;
+}
+#app > [role='alert'] {
+  position: absolute;
+  max-width: 80%;
+  font: 24px var(--nq-font);
+  padding: 16px;
+}
+/* The integrated build may load app.css and its fixed 2D stage dimensions last. */
+#app > #ui-layer {
+  inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  width: auto;
+  height: auto;
+}
+#ui-layer > .field-controls {
+  pointer-events: none;
+}
+.field-controls .nq-virtual-stick {
+  display: block;
+  cursor: grab;
+}
+.field-controls .nq-virtual-stick.is-active {
+  cursor: grabbing;
+}
+.field-controls .nq-fhud {
+  top: clamp(12px, 2.5vmin, 24px);
+  left: clamp(12px, 2.5vmin, 24px);
+  right: clamp(12px, 2.5vmin, 24px);
+}
+@media (max-width: 520px), (max-height: 460px) {
+  .field-controls .nq-mini,
+  .field-controls .nq-fhud-map {
+    width: clamp(110px, 34vw, 140px);
+  }
+  .field-controls .nq-mini {
+    height: clamp(88px, 25vmin, 106px);
+  }
+  #ui-layer .nq-fhud-btn {
+    font-size: 20px;
+    min-height: 44px;
+  }
+  .field-controls .nq-virtual-stick {
+    left: max(16px, env(safe-area-inset-left));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    --pad-size: min(136px, 40vmin);
+  }
+}
+/* Keep the main game's 960 × 540 layout for its full-size submenus. */
+#ui-layer > .nq-wmap:not(.nq-menu-drawer-layer, .trial-layer) {
+  inset: 0;
+}
+#ui-layer > .nq-wmap:not(.nq-menu-drawer-layer, .trial-layer) > [role='dialog'] {
+  position: absolute;
+  transform: scale(var(--fit));
+  animation: none;
+}
+#ui-layer .nq-menu-drawer-layer {
+  --drawer-scale: clamp(0.57, var(--fit), 1.35);
+  transform-origin: top left;
+  transform: scale(var(--drawer-scale));
+  height: calc(100% / var(--drawer-scale));
+  width: calc(100% / var(--drawer-scale));
+  inset: 0 auto auto 0;
+}
+#ui-layer .nq-menu-drawer {
+  max-height: 650px;
+}
+#ui-layer .nq-menu-drawer .nq-menu-party-hp {
+  right: auto;
+  width: min(510px, calc(100% - 424px));
+}
+@media (max-aspect-ratio: 7/6) {
+  #ui-layer .nq-menu-drawer-layer {
+    --drawer-scale: 1;
+    align-items: start;
+    padding: 12px;
+  }
+  #ui-layer .nq-menu-drawer {
+    width: min(380px, 100%);
+    height: min(570px, calc(100% - 146px));
+    min-height: min(462px, 100%);
+    padding: 8px;
+  }
+  #ui-layer .nq-menu-drawer .nq-menu-party-hp {
+    right: 12px;
+    left: auto;
+    width: min(380px, calc(100% - 24px));
+    max-height: min(140px, calc(100% - 480px));
+  }
+  #ui-layer .nq-menu-party-member {
+    padding: 3px 5px;
+    min-height: 48px;
+  }
+}
+@media (max-aspect-ratio: 7/6) and (max-height: 595px) {
+  #ui-layer .nq-menu-drawer .nq-menu-party-hp {
+    display: none;
+  }
+  #ui-layer .nq-menu-drawer {
+    height: 100%;
+  }
+}
+.trial-layer {
+  padding: 14px;
+}
+.trial-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(478px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  color: var(--nq-white);
+  padding: 12px 16px 18px;
+  gap: 12px;
+  line-height: 1.55;
+  font-size: clamp(16px, 3.6vmin, 24px);
+  background: #151e31;
+  border-color: #bca16f;
+}
+.trial-panel .nq-menu-head {
+  flex-shrink: 0;
+}
+.trial-panel .nq-menu-title {
+  font-size: inherit;
+}
+.trial-panel .nq-opt {
+  justify-content: center;
+  background: #23314b;
+}
+.trial-panel .nq-opt:is(:hover, [aria-pressed='true']) {
+  color: var(--nq-yellow);
+  border-color: var(--nq-yellow);
+}
+.trial-views {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.field-plan {
+  position: relative;
+  align-self: center;
+  width: min(100%, 72dvh, max(190px, calc((100dvh - 185px) * 128 / 124)));
+}
+.field-plan canvas {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+}
+.field-plan .nq-mini-hero {
+  width: max(7px, 2.5%);
+  height: auto;
+  aspect-ratio: 1;
+}

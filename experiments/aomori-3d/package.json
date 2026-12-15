@@ -1,0 +1,10 @@
+{
+  "name": "nq-aomori-walk",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "../../node_modules/.bin/vite --host 127.0.0.1 --strictPort",
+    "build": "../../node_modules/.bin/tsc --noEmit && ../../node_modules/.bin/vite build",
+    "test": "../../node_modules/.bin/vitest run --config vite.config.ts"
+  }
+}
