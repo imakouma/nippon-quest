@@ -10,6 +10,7 @@ import { near, far, trainer, actionPose, battleView, blend, clamp, ease, mix } f
 
 const { sin, cos, PI } = Math;
 const heading = Math.atan2(far[0] - near[0], far[2] - near[2]);
+const heroHeading = Math.atan2(far[0] - trainer[0], far[2] - trainer[2]);
 const patterns: Record<string, 'spiral' | 'fan' | 'jet' | 'flash'> = {
   'sk-hono-no-mai': 'spiral',
   'sk-kazoe-giri': 'fan',
@@ -49,6 +50,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
   let pattern: (typeof patterns)[string] | undefined;
   let last = 0,
     fromEnemy = false,
+    usesHero = false,
     launch = -1,
     swapScale = 1,
     tone = 0,
@@ -56,6 +58,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
     guard = false,
     hit = false;
   let visible = true,
+    partnerVisible = true,
     exit = 0;
   let tracking: { x: number; y: number; angle: number; tilt: number } | undefined;
   canvas.onpointerdown = (e) => {
@@ -95,12 +98,18 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
     height = mix(height, [0, 1.75, -1.6][camera]! + tilt, turn);
     const view = battleView(ratio, angle, height, t);
     const { jump, windup, advance, impact, travel } = actionPose(launch, hit, guard, contact);
-    const paw = blend(near, far, fromEnemy ? -impact * 0.047 : advance);
-    const fruit = blend(far, near, fromEnemy ? advance : -impact * 0.049);
-    paw[1] = (fromEnemy ? impact * 0.22 : jump * 0.28) + (index === 2 ? 0.19 + sin(t * 2.2) * 0.126 : 0);
+    const ally = usesHero ? trainer : near;
+    const facing = usesHero ? heroHeading : heading;
+    const heroHit = usesHero && fromEnemy ? impact : 0;
+    const owner = blend(trainer, far, -0.023 * heroHit);
+    const paw = blend(near, far, usesHero ? 0 : fromEnemy ? -impact * 0.047 : advance);
+    const fruit = blend(far, ally, fromEnemy ? advance : -impact * 0.049);
+    paw[1] =
+      (usesHero ? 0 : fromEnemy ? impact * 0.22 : jump * 0.28) +
+      (index === 2 ? 0.19 + sin(t * 2.2) * 0.126 : 0);
     fruit[1] = (fromEnemy ? jump * 0.38 : impact * 0.23) + exit * 0.68;
     const lunge = jump - 0.78 * windup;
-    const lean = fromEnemy ? -impact : lunge;
+    const lean = usesHero ? 0 : fromEnemy ? -impact : lunge;
     const brace = fromEnemy ? lunge : -impact;
     const a = swapScale,
       b = 1.09 * (1 - exit);
@@ -108,27 +117,29 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
       ...fixed,
       {
         mesh: boy,
-        origin: trainer,
-        yaw: Math.atan2(far[0] - trainer[0], far[2] - trainer[2]),
+        origin: owner,
+        yaw: heroHeading,
         scale: [1.15, 1.15 + 0.008 * sin(t * 2.84), 1.15],
         material: 2,
-        stance: 0.033 * sin(t * 2.84) + (fromEnemy ? -0.17 : 0.93) * jump,
+        stance: 0.033 * sin(t * 2.84) + (fromEnemy ? -0.17 : 0.93) * jump - 0.69 * heroHit,
+        glint: heroHit * 0.63,
       },
-      {
+    ];
+    if (partnerVisible)
+      objects.push({
         mesh: pals[index]!,
         origin: paw,
         yaw: heading - 0.087 + 0.025 * sin(t * 1.82),
         scale: [a, a * (1 + 0.015 * sin(t * 3.3) + 0.093 * lean), a],
         material: 2,
         stance: lean,
-        glint: fromEnemy ? impact * 0.61 : 0,
-      },
-    ];
+        glint: fromEnemy && !usesHero ? impact * 0.61 : 0,
+      });
     if (visible && b > 0)
       objects.push({
         mesh: apple,
         origin: fruit,
-        yaw: heading - PI + 0.02 * sin(t * 2.3),
+        yaw: mix(heading, facing, ease(launch * 5) * ease((1 - launch) * 5)) - PI + 0.02 * sin(t * 2.3),
         scale: [b, b * (1 + 0.024 * sin(t * 3.88) + 0.13 * brace), b],
         material: 2,
         stance: brace,
@@ -137,8 +148,9 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
     function spark(pos: Vec, s: number, i: number, long = 1, yaw = 0) {
       objects.push({ mesh: sparks[i]!, origin: pos, scale: [s, s * long, s], material: 4, yaw });
     }
-    const start = fromEnemy ? fruit : paw,
-      end = fromEnemy ? paw : fruit;
+    const source = usesHero ? owner : paw;
+    const start = fromEnemy ? fruit : source,
+      end = fromEnemy ? source : fruit;
     if (travel >= 0) {
       const count = pattern === 'jet' || pattern === 'flash' ? 34 : 15;
       const trails = pattern === 'fan' || pattern === 'spiral' ? 3 : 1;
@@ -147,13 +159,13 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
         if (p < 0 || p > 1) continue;
         const arc = sin(p * PI);
         for (let k = 0; k < trails; k++) {
-          const xyz = blend(start, end, 0.135 + p * 0.81);
+          const xyz = blend(start, end, usesHero ? 0.06 + p * 0.89 : 0.135 + p * 0.81);
           const twist = p * 3 * PI + (k * 2 * PI) / 3;
           const offset = pattern === 'spiral' ? 0.67 * sin(twist) : k - 1;
           const spread = trails > 1 ? arc * offset : 0;
-          xyz[0] += spread * cos(heading);
-          xyz[2] -= spread * sin(heading);
-          xyz[1] += 1.11;
+          xyz[0] += spread * cos(facing);
+          xyz[2] -= spread * sin(facing);
+          xyz[1] += 1.11 + (usesHero ? 0.54 * (fromEnemy ? p : 1 - p) : 0);
           if (pattern === 'flash') xyz[1] += arc * 0.25 * sin(39 * p);
           else if (pattern === 'spiral') xyz[1] += arc * (0.44 + 0.67 * cos(twist));
           else if (pattern !== 'jet') xyz[1] += arc * 0.55 + j * 0.016 * sin(21 * p + j);
@@ -169,8 +181,9 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
           d = (0.79 + (j % 4) * 0.27) * ease(p * 1.7);
         if (!p || p >= 1) continue;
         const center = exit > 0 ? fruit : guard ? start : end;
+        const centerY = center === owner ? 1.65 : 1.12;
         spark(
-          [center[0] + d * cos(angle), 1.12 + d * sin(angle) + 0.68 * p, center[2] + 0.7 * cos(j) * d],
+          [center[0] + d * cos(angle), centerY + d * sin(angle) + 0.68 * p, center[2] + 0.7 * cos(j) * d],
           0.113 * (1 - p),
           j % 2 || exit || guard ? 3 : tone,
           1.7,
@@ -178,14 +191,26 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
         );
       }
     }
-    const project = gpu!.draw(objects, view, paw, visible ? fruit : undefined, trainer, t);
+    const project = gpu!.draw(
+      objects,
+      view,
+      partnerVisible ? paw : owner,
+      visible ? fruit : undefined,
+      owner,
+      t,
+    );
     const [ex, ey] = project([fruit[0], fruit[1] + 2.28, fruit[2]]);
     hud.style.setProperty('--enemy-x', ex + 'px');
     hud.style.setProperty('--enemy-y', ey + 'px');
     if (!number.hidden) {
-      const [x, y] = project([end[0], 2.25 + clamp((launch - 0.62) * 3) * 0.62, end[2]]);
+      const [x, y] = project([
+        end[0],
+        (end === owner ? 3.36 : 2.25) + clamp((launch - 0.62) * 3) * 0.62,
+        end[2],
+      ]);
       number.style.left = x + 'px';
-      number.style.top = Math.max(32, y) + 'px';
+      // Keep the hit value clear of the enemy's floating name and HP.
+      number.style.top = fromEnemy ? Math.max(32, y) + 'px' : 'max(1.4rem, calc(' + y + 'px - 4.25rem))';
     }
   }
   requestAnimationFrame(frame);
@@ -214,19 +239,24 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
         swapScale = reduced.matches ? 1 : 0.015 + 0.985 * ease(Math.abs(2 * p - 1));
       });
     },
+    hidePartner() {
+      partnerVisible = false;
+    },
     async attack(
       enemy: boolean,
       amount: number,
       skill: Skill | undefined,
       defending: boolean,
       apply: () => void,
+      heroAction = false,
     ) {
       fromEnemy = enemy;
+      usesHero = heroAction;
       guard = defending;
-      contact = !skill && !defending;
+      contact = !skill && !defending && (!heroAction || enemy);
       hit = amount > 0;
       let struck = false;
-      pattern = skill && patterns[skill.id];
+      pattern = skill ? patterns[skill.id] : heroAction && !enemy ? 'flash' : undefined;
       const move = skill?.element;
       tone = move === 'mori' ? 1 : move === 'mizu' ? 2 : move === 'hino' ? 0 : move === 'denki' ? 4 : 3;
       number.textContent = amount ? '−' + amount : '';
@@ -250,7 +280,8 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
     },
     reset() {
       index = camera = tilt = drag = exit = 0;
-      visible = true;
+      visible = partnerVisible = true;
+      usesHero = false;
     },
   };
 }
