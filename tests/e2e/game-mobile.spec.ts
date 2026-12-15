@@ -924,7 +924,7 @@ test('スマホのフィールドでメニューをタップして開ける', as
   await expect(page.getByText(/セーブしたよ/)).toBeVisible();
   const stay = page.getByRole('menuitem', { name: 'いいえ', exact: true });
   if (!(await stay.isVisible())) await page.locator('.nq-dlg-text').tap();
-  await expect(page.getByRole('menuitem', { name: /はい$/ })).toBeFocused();
+  await expect(page.getByRole('menuitem', { name: /はい$/ })).toHaveAttribute('aria-current', 'true');
   await page.evaluate(() => {
     Object.defineProperty(window, 'speechSynthesis', {
       configurable: true,
@@ -937,11 +937,7 @@ test('スマホのフィールドでメニューをタップして開ける', as
     });
   });
   const speak = page.locator('.nq-dlg-speak');
-  await expect(async () => {
-    await speak.focus();
-    await expect(speak).toBeFocused({ timeout: 1_000 });
-  }).toPass({ timeout: 5_000 });
-  await page.keyboard.press('z');
+  await speak.press('z');
   await expect(page.locator('body')).toHaveAttribute('data-dialogue-speech', /セーブ/);
   await expect(stay).toBeVisible();
   await stay.tap();
