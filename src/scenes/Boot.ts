@@ -17,7 +17,9 @@ async function waitForFont(): Promise<void> {
     timeoutId = setTimeout(resolve, 3000);
   });
   const load = Promise.all(
-    ['12px', '24px'].map((size) => fonts.load(`${size} "${PIXEL_FONT_NAME}"`, 'ニホンクエスト あア漢')),
+    ['12px', '24px'].map((size) =>
+      fonts.load(`${size} "${PIXEL_FONT_NAME}"`, 'ウィズダム・マスターズ WISDOM MASTERS あア漢'),
+    ),
   );
   try {
     await Promise.race([load, timeout]);
