@@ -424,9 +424,47 @@
     "chargeBuild": "ためよう",
     "noChargeSkills": "チャージわざを セットしよう",
     "roadmapAttack": "{element}で こうげき。",
-    "roadmapAttackAdvantage": "{element}の あいてには ダメージが{n}倍[ばい]。"
+    "roadmapAttackAdvantage": "{element}の あいてには ダメージが{n}倍[ばい]。",
+    "skillLockedOther": "カタカナしばり中[ちゅう]",
+    "skillLockBanner": "カタカナしばり！",
+    "skillLockRemain": "あと {n}ターン",
+    "skillLockEnd": "しばりが とけた！",
+    "skillLockMessage": "{skill}！ あと {n}ターン、この技[わざ]だけ！",
+    "skillLockEndMessage": "カタカナしばりが とけた！"
   },
   "field": {
+    "island": {
+      "tohoku": {
+        "islandBossAsk": "6つの 県[けん]の しるしが ひびきあい、お城[しろ]への 道[みち]が ひらいた。地方[ちほう]ボスに いどみますか？",
+        "islandBossIntroFairy": "これで 東北[とうほく]の 知識[ちしき]は ひとつに まとまる……。さあ、あの 王[おう]を 浄化[じょうか]して。",
+        "islandBossRoar": "六[むっ]つの 冬[ふゆ]は わたさぬ。知識[ちしき]を あつめる 者[もの]よ、ここから 立[た]ち去[さ]れ！",
+        "islandBossCleared": "東北[とうほく]を おおっていた 結界[けっかい]が きえた！",
+        "islandFairyDeflect": "……冬[ふゆ]の 王[おう]の ことばに まどわされないで。いまは 東北[とうほく]に もどった 知識[ちしき]を よろこぼう。",
+        "islandChapterEnd": "第一章[だいいっしょう]　東北[とうほく]の 知識[ちしき]　完[かん]",
+        "islandFairyNext": "北[きた]の 海[うみ]に 航路[こうろ]が ひらいた！ にほんちずから 北海道[ほっかいどう]へ わたろう。"
+      },
+      "hokkaido": {
+        "islandBossAsk": "北海道[ほっかいどう]の しるしが かがやき、流氷[りゅうひょう]の お城[しろ]への 道[みち]が ひらいた。地方[ちほう]ボスに いどみますか？",
+        "islandBossIntroFairy": "北[きた]の 大地[だいち]の 知識[ちしき]が、あの 大[おお]わしに とじこめられている……。さあ、浄化[じょうか]して。",
+        "islandBossRoar": "こおりの 海[うみ]は だれにも わたさぬ。南[みなみ]から 来[き]た 者[もの]よ、こごえて 立[た]ち去[さ]れ！",
+        "islandBossCleared": "北海道[ほっかいどう]を おおっていた 結界[けっかい]が きえた！",
+        "islandBossSecret": "その 光[ひかり]……。東北[とうほく]の 王[おう]も 見[み]たはずだ。おまえは、いつから そこに いる……？",
+        "islandFairyDeflect": "……こおりの ぬしは ねぼけていたみたい。さあ、北海道[ほっかいどう]に 春[はる]が もどったよ。",
+        "islandChapterEnd": "第二章[だいにしょう]　北海道[ほっかいどう]の 知識[ちしき]　完[かん]",
+        "arrive": "ここが 北海道[ほっかいどう]。広[ひろ]い 大地[だいち]の 知識[ちしき]も、だれかに うばわれているみたい……。",
+        "islandFairyNext": "南[みなみ]の 海[うみ]に 航路[こうろ]が ひらいた！ にほんちずから 関東[かんとう]へ わたろう。"
+      },
+      "kanto": {
+        "islandBossAsk": "7つの 都県[とけん]の しるしが ひびきあい、お城[しろ]への 道[みち]が ひらいた。地方[ちほう]ボスに いどみますか？",
+        "islandBossIntroFairy": "町[まち]を まく 大[おお]きな へびが、関東[かんとう]の 知識[ちしき]を ためこんでいる……。さあ、浄化[じょうか]して。",
+        "islandBossRoar": "この 町[まち]の 知識[ちしき]は ぜんぶ わしの もの。ぐるりと まいて、にがさぬぞ！",
+        "islandBossCleared": "関東[かんとう]を おおっていた 結界[けっかい]が きえた！",
+        "islandBossSecret": "その 光[ひかり]……。北[きた]の 大[おお]わしも おまえを 見[み]ていた。おまえは、なにを あつめている……？",
+        "islandFairyDeflect": "……町[まち]の さわがしさで、ぬしも つかれていたんだね。さあ、関東[かんとう]に 知識[ちしき]が もどったよ。",
+        "islandChapterEnd": "第三章[だいさんしょう]　関東[かんとう]の 知識[ちしき]　完[かん]",
+        "arrive": "ここが 関東[かんとう]。たくさんの 人[ひと]が くらす 町[まち]の 知識[ちしき]も、うばわれているみたい……。"
+      }
+    },
     "notebook": {
       "loadingQuestions": "問題[もんだい]を 読[よ]みこんでいます…",
       "questionLoadError": "一部[いちぶ]の 問題[もんだい]を 読[よ]みこめませんでした。ノートを 開[ひら]きなおしてね。",
@@ -2803,6 +2841,7 @@
     "namePlaceholder": "なまえを いれてね",
     "grade": "がくねん",
     "gradeValue": "しょうがく {n}ねん",
+    "subject": "さいしょの きょうか",
     "look": "みため",
     "lookPreview": "しゅじんこうの みため",
     "hair": "かみ",
@@ -2819,7 +2858,12 @@
     "eyeColor": "めの いろ",
     "option": "{part} {n}",
     "previous": "{part}を ひとつ もどす",
-    "next": "{part}を ひとつ すすめる"
+    "next": "{part}を ひとつ すすめる",
+    "identityTitle": "ようせいとの であい",
+    "identityAsk": "なまえと すがたを おしえてね",
+    "identityConfirm": "これが わたし",
+    "starter": "いっしょに たびする なかま",
+    "region": "さいしょに いく ちほう"
   },
   "tools": {
     "playground": {
@@ -2963,11 +3007,24 @@
       "eigo": "A B C Hello! Wow!"
     },
     "unit": {
+      "eigo_g3_greetings": "HELLO! BYE!",
+      "eigo_g3_numbers": "ELEVEN TWELVE TWENTY",
+      "eigo_g3_likes-things": "LIKE GREEN BANANA",
+      "eigo_g4_alphabet-weather": "R r SUNNY RAINY",
+      "eigo_g4_days-time": "TUESDAY SATURDAY 5:20",
+      "eigo_g4_school-life": "PENCIL GYM GO",
+      "eigo_g5_communication": "NAME SCIENCE CAN",
+      "eigo_g6_memories-dreams": "WENT VET DREAM",
+      "seikatsu_g1_hokkaido-shizen": "雪[ゆき] 氷[こおり] 花[はな]",
+      "seikatsu_g1_kanto-shizen": "海[うみ] 山[やま] 波[なみ]",
+      "seikatsu_g2_hokkaido-kurashi": "雪[ゆき] 牛[うし] 貝[かい]",
+      "seikatsu_g2_kanto-machi": "町[まち] 駅[えき] 道[みち]",
       "sansu_g1_tashizan": "＋ ＋ 1 2 3 4 5 3＋4＝7 5＋4＝9 2＋6＝8",
       "sansu_g1_hikizan": "－ － 9 7 5 3 9－4＝5 8－6＝2 7－3＝4",
       "sansu_g1_kazu-100": "10 20 50 90 100 50＋50＝100",
       "sansu_g2_kuku": "× × 2 4 6 8 3×4＝12 7×8＝56 9×9＝81",
       "kokugo_g1_hiragana": "あ い う え お か き く あいうえお",
+      "kokugo_g1_katakana": "ア イ ウ エ オ カ キ ク カタカナ",
       "kokugo_g1_kanji": "山 川 木 日 月 火 水 一 二 三 大",
       "kokugo_g1_joshi": "は が を に へ で と も わたしは",
       "kokugo_g1_bun-no-kimari": "。 、 「 」 ！ ？ まる。",

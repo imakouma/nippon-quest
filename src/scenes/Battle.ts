@@ -1,4 +1,4 @@
-import { HERO_DETAIL, HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet } from '../rendering/heroHighDetail';
+import { HERO_DETAIL } from '../rendering/heroHighDetail';
 import { prepareNewDexCelebration } from './battle/newDexCelebration';
 import { subjectBurstForGrade, trainedAssignedSkill } from '../core/progression/assignedSkillTraining';
 /** ターン制バトルの Scene。計算は core、文字と操作は DOM、Scene は演出と進行を担当する。 */
@@ -38,7 +38,7 @@ import {
 import { t, tOpt } from '../ui/i18n';
 import { createSpeaker } from '../ui/overlay';
 import { playSfx, prepareBattleSfx } from '../ui/sfx';
-import { BATTLE_POSE, heroKey, heroLook } from '../rendering/characters';
+import { BATTLE_POSE } from '../rendering/characters';
 import { itemIconUrl } from '../rendering/itemIcons';
 import { addImage, addSheet } from '../rendering/sheet';
 import { Motions, type EnemyStyle, type MotifFx, type SwingKind } from './battle/motions';
@@ -59,6 +59,7 @@ import {
 import {
   buildAllyViews,
   swapPartnerView,
+  battleCommandPrompt,
   buildCommandOptions,
   buildEnemyView,
   buildGaugeViews,
@@ -87,7 +88,11 @@ import { preloadMonsterImages } from './battle/preloadMonsterImages';
 import * as opening from './battle/aomoriOpeningEncounter';
 import { playMonsterAttack, startMonsterIdle, stopMonsterAnimation } from './battle/monsterAnimation';
 import { BattleIdleMotion } from './battle/idleMotion';
-import { createHeroBattleSprite, playHeroBattleAnimation } from './battle/heroAnimation';
+import {
+  createHeroBattleSprite,
+  playHeroBattleAnimation,
+  prepareHeroBattleTexture,
+} from './battle/heroAnimation';
 import { BATTLE_SCALE as S, battleLayout, type BattleLayout, OFF_RIGHT, READY_STEP } from './battle/layout';
 import { createBattleClouds, createBattleWinds, moveBattleClouds, moveBattleWinds } from './battle/clouds';
 import { attachBattleBgm, finishBattleBgm, withBattleMusicDucked } from './battle/bgm';
@@ -411,11 +416,7 @@ export class BattleScene extends Phaser.Scene {
       Math.max(8, Math.round((bodyBounds.width * imageScale * 0.7) / S)),
     );
 
-    const ap = this.gs.player.appearance;
-    const eq = this.gs.player.equipment;
-    const hk = heroKey(ap, eq, true) + '.rear';
-    const rearSheet = () => heroDetailSheet(heroLook(ap, eq), 'rear');
-    addSheet(this.textures, hk, rearSheet, HERO_DETAIL_W, HERO_DETAIL_H);
+    const hk = prepareHeroBattleTexture(this.textures, this.gs.player);
     this.heroSprite = createHeroBattleSprite(this, this.layout.hero.x, this.layout.hero.y, hk)
       .setOrigin(0.5, 1)
       .setScale(this.layout.hero.scale / HERO_DETAIL)
@@ -651,6 +652,7 @@ export class BattleScene extends Phaser.Scene {
       queryFor: (skill) => this.queryFor(skill),
       nameOf: (id) => combatantName(this.state, id),
       preparingLabel: t('battle.preparing'),
+      lockedLabel: t('battle.skillLockedOther'),
     });
   }
 
@@ -818,16 +820,7 @@ export class BattleScene extends Phaser.Scene {
     this.setStep(ready);
     this.hud.set({ actorId: ready ? hero.id : null, commands });
     if (this.presentation.activeTaskCount > 0) return;
-    const giftId = recruitGiftId(this.state, this.enemyDef);
-    const recruitHint = giftId
-      ? t('battle.recruitGiftHint', { item: this.content.items.get(giftId)?.name ?? giftId })
-      : t('battle.recruitHint');
-    const text = ready
-      ? t('battle.whatWillDo', { name: hero.name }) +
-        (commands.some((command) => command.kind === 'recruit' && !command.disabled)
-          ? `\n${recruitHint}`
-          : '')
-      : null;
+    const text = ready ? battleCommandPrompt(s, commands, this.content, this.enemyDef) : null;
     const cur = this.hud.get().message;
     if (text && !(cur?.mode === 'prompt' && cur.text === text)) this.hudFlow.prompt(text);
   }

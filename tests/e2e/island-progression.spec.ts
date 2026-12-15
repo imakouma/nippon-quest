@@ -53,21 +53,27 @@ async function seedTohokuBossReady(page: Page): Promise<void> {
 }
 
 async function savedTohokuClear(page: Page): Promise<boolean> {
+  return (await savedProgress(page))?.islandsCleared?.includes('tohoku') ?? false;
+}
+
+async function savedProgress(
+  page: Page,
+): Promise<{ islandsCleared?: string[]; eventsDone?: string[] } | undefined> {
   return page.evaluate(async () => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open('nihonquest');
       request.onerror = () => reject(request.error);
       request.onsuccess = () => resolve(request.result);
     });
-    const state = await new Promise<{ progress?: { islandsCleared?: string[] } } | undefined>(
-      (resolve, reject) => {
-        const request = database.transaction('saves').objectStore('saves').get('save:3');
-        request.onerror = () => reject(request.error);
-        request.onsuccess = () => resolve(request.result);
-      },
-    );
+    const state = await new Promise<
+      { progress?: { islandsCleared?: string[]; eventsDone?: string[] } } | undefined
+    >((resolve, reject) => {
+      const request = database.transaction('saves').objectStore('saves').get('save:3');
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => resolve(request.result);
+    });
     database.close();
-    return state?.progress?.islandsCleared?.includes('tohoku') ?? false;
+    return state?.progress;
   });
 }
 
@@ -137,7 +143,7 @@ test('東北の城が開いたあとも訪問済みの県へ高速移動でき�
 });
 
 test('タップだけで東北地方ボスを倒し、再読込後もバッグ拡張と北海道解放が残る', async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(300_000);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(String(error)));
 
@@ -150,7 +156,6 @@ test('タップだけで東北地方ボスを倒し、再読込後もバッグ�
   await page.getByRole('button', { name: /スロット 3/ }).click();
   await completeNewGameSetup(page);
   await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible({ timeout: 30_000 });
-  await clickThroughDialogue(page);
 
   // ゲーム画面を終了してオートセーブの発生源を止めてから、E2E用の進行状態を直接注入する。
   // プレイ中に注入すると、先に作られた古いスナップショットが後着して上書きし得る。
@@ -194,7 +199,8 @@ test('タップだけで東北地方ボスを倒し、再読込後もバッグ�
     Object.assign(battle, { bank: fixture });
   });
   const skill = page.locator('.nq-cmd[data-cmd="skill"]');
-  const battleDeadline = Date.now() + 90_000;
+  // 遅いCIランナーでは ボス戦だけで 90秒を こえることがあるため、余裕を もたせる。
+  const battleDeadline = Date.now() + 150_000;
   while (Date.now() < battleDeadline && !(await page.locator('.nq-result').isVisible())) {
     if (
       (await skill.isVisible()) ||

@@ -95,7 +95,13 @@ describe('GameState', () => {
     expect(state.inventory['common-renshu-no-bou']).toBe(1);
     expect(state.player.levelCap).toBe(10);
     expect(state.player.skills).toEqual([
-      ...new Set(['sk-kazoe-giri', 'sk-hono-no-mai', 'sk-kotoba-asobi', ...initialRoadmapSkills]),
+      ...new Set([
+        'sk-kazoe-giri',
+        'sk-hono-no-mai',
+        'sk-kotoba-asobi',
+        'sk-katakana-shibari',
+        ...initialRoadmapSkills,
+      ]),
     ]);
     expect(state.player.skills).not.toContain('sk-kanji-giri');
     expect(state.player.skills).not.toContain('sk-bun-no-tsubasa');
@@ -169,6 +175,7 @@ describe('GameState', () => {
         'sk-kanji-giri',
         'sk-bun-no-tsubasa',
         'sk-kotoba-asobi',
+        'sk-katakana-shibari',
         ...initialRoadmapSkills,
       ]),
     );
@@ -357,9 +364,10 @@ describe('GameState', () => {
     expect(migrated.learning).toEqual(preserved.learning);
     expect(migrate(migrated).state).toEqual(migrated);
   });
-  it('v10 の進行を保ったまま個体上限と学習報酬履歴を追加する', () => {
+  it('v10 の進行を保ったまま個体上限・学習報酬履歴・国語技を追加する', () => {
     const legacy = structuredClone(fresh()) as ReturnType<typeof fresh> & { schemaVersion: number };
     legacy.schemaVersion = 10;
+    legacy.player.skills = ['sk-tashizan-giri'];
     legacy.player.level = 37;
     legacy.player.xp = 12_345;
     legacy.player.equipment.weapon = 'common-renshu-no-bou';
@@ -386,6 +394,16 @@ describe('GameState', () => {
     expect(migrated.migratedFrom).toBe(10);
     expect(migrated.state.schemaVersion).toBe(SCHEMA_VERSION);
     expect(migrated.state.player).toMatchObject({ level: 37, xp: 12_345, levelCap: 40 });
+    expect(migrated.state.player.skills).toEqual(
+      expect.arrayContaining([
+        'sk-tashizan-giri',
+        'sk-hono-no-mai',
+        'sk-kanji-giri',
+        'sk-bun-no-tsubasa',
+        'sk-kotoba-asobi',
+        'sk-katakana-shibari',
+      ]),
+    );
     expect(migrated.state.party.owned).toEqual([
       {
         uid: 'same-uid',
@@ -403,6 +421,26 @@ describe('GameState', () => {
     expect(migrated.state.learning.masteredRewardUnits).toEqual([]);
     expect(migrated.state.learning.correctedRewardQuestionIds).toEqual([]);
     expect(migrate(migrated.state)).toEqual({ state: migrated.state, migratedFrom: null });
+  });
+  it.each([11, 12])('v%d のセーブにも分けた国語技と個体上限を追加する', (schemaVersion) => {
+    const legacy = structuredClone(fresh()) as ReturnType<typeof fresh> & { schemaVersion: number };
+    legacy.schemaVersion = schemaVersion;
+    legacy.player.skills = ['sk-tashizan-giri', 'sk-hono-no-mai'];
+    delete (legacy.player as Partial<typeof legacy.player>).levelCap;
+
+    const migrated = migrate(legacy).state;
+
+    expect(migrated.player.levelCap).toBe(10);
+    expect(migrated.player.skills).toEqual(
+      expect.arrayContaining([
+        'sk-tashizan-giri',
+        'sk-hono-no-mai',
+        'sk-kanji-giri',
+        'sk-bun-no-tsubasa',
+        'sk-kotoba-asobi',
+        'sk-katakana-shibari',
+      ]),
+    );
   });
   it('読込後の上限を現在レベルと種族初期上限の大きい方へ一度だけ正規化する', () => {
     const state = fresh();
@@ -443,6 +481,15 @@ describe('GameState', () => {
     expect(migrated.migratedFrom).toBe(2);
     expect(migrated.state.learning.attempts).toEqual([]);
     expect(migrated.state.learning.conceptStates).toEqual({});
+    expect(migrated.state.player.skills).toContain('sk-katakana-shibari');
+  });
+  it('v3 の既存セーブへ主人公専用のカタカナしばりを追加する', () => {
+    const legacy = structuredClone(fresh()) as ReturnType<typeof fresh> & { schemaVersion: number };
+    legacy.schemaVersion = 3;
+    legacy.player.skills = legacy.player.skills.filter((id) => id !== 'sk-katakana-shibari');
+    const migrated = migrate(legacy);
+    expect(migrated.state.schemaVersion).toBe(SCHEMA_VERSION);
+    expect(migrated.state.player.skills).toContain('sk-katakana-shibari');
   });
   it('v3 の序盤セーブは主人公を3x3中央へ移し、未解放の装備を所持品へ戻す', () => {
     const legacy = structuredClone(fresh()) as ReturnType<typeof fresh> & { schemaVersion: number };
@@ -522,4 +569,14 @@ describe('主人公の技編成の保存移行', () => {
     expect(migrated.player.skillLoadout).toBeNull();
     expect(migrated.battle).toEqual(state.battle);
   });
+});
+
+it('v18の習得技にカタカナしばりを一度だけ追加し、編成を維持する', () => {
+  const state = fresh();
+  state.player.skills = ['sk-kazoe-giri'];
+  state.player.skillLoadout = { normal: ['sk-kazoe-giri'], charge: [] };
+  const migrated = migrate({ ...state, schemaVersion: 18 }).state;
+  expect(migrated.player.skills.filter((id) => id === 'sk-katakana-shibari')).toHaveLength(1);
+  expect(migrated.player.skillLoadout).toEqual(state.player.skillLoadout);
+  expect(migrate(migrated).state.player.skills).toEqual(migrated.player.skills);
 });

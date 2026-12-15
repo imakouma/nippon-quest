@@ -56,9 +56,9 @@ function serveRootDirs(dirs: string[]): Plugin {
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        // JSON module imports need Vite's transform, not the raw content response.
-        if (new URLSearchParams((req.url ?? '').split('?')[1]).has('import')) return next();
-        const url = (req.url ?? '').split('?')[0] ?? '';
+        const [url = '', query = ''] = (req.url ?? '').split('?');
+        // import.meta.glob などの JSON import（?import / ?raw / ?url）は Vite に JS へ変換させる
+        if (/(^|&)(import|raw|url|inline|worker)(=|&|$)/.test(query)) return next();
         const dir = dirs.find((d) => url.startsWith(`/${d}/`));
         if (!dir) return next();
         // Vite handles audio byte ranges for playback and seeking.
@@ -119,7 +119,11 @@ function questionSave(): Plugin {
       server.middlewares.use(folderSaveMiddleware(root));
     },
     configurePreviewServer(server) {
-      if (includeDeveloperTools || existsSync(resolve(root, 'dist/playground.html'))) {
+      if (
+        includeDeveloperTools ||
+        server.config.preview.port === 4174 ||
+        existsSync(resolve(root, server.config.build.outDir, 'playground.html'))
+      ) {
         server.middlewares.use(questionSaveMiddleware(root));
         server.middlewares.use(folderSaveMiddleware(root));
         server.middlewares.use((req, res, next) => {
@@ -160,7 +164,7 @@ export default defineConfig({
   },
   resolve: { alias: { '@': resolve(root, 'src') } },
   build: {
-    outDir: process.env.NQ_PREVIEW_BUILD_DIR ?? 'dist',
+    outDir: process.env.NQ_PREVIEW_BUILD_DIR,
     target: 'es2022',
     manifest: true,
     // Phaser は専用vendorチャンクへ分離済み（約1.48MB）。ゲーム側チャンクの肥大化とは区別する。
@@ -174,6 +178,8 @@ export default defineConfig({
         contextActionAudit: resolve(root, 'context-action-audit.html'),
         ...(includeDeveloperTools
           ? {
+              editor: resolve(root, 'editor.html'),
+              characters: resolve(root, 'characters.html'),
               playground: resolve(root, 'playground.html'),
               localTools: resolve(root, 'local-tools/index.html'),
               captureSimulator: resolve(root, 'local-tools/capture-simulator/index.html'),

@@ -32,6 +32,9 @@
   cursor: pointer;
   animation: nq-fade-in 0.1s steps(2);
 }
+.nq-box-boss {
+  left: 576px;
+}
 .nq-box-text {
   margin: 0;
   font-size: 24px;
@@ -107,6 +110,17 @@
   gap: 8px;
   min-width: 0;
   padding-right: 64px;
+}
+.nq-boss-tag {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px 0 4px;
+  font-size: 16px;
+  line-height: 20px;
+  background: #a8341f;
+  border: 2px solid var(--nq-yellow);
 }
 .nq-foe-element {
   display: inline-flex;

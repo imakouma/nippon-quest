@@ -1346,6 +1346,8 @@ const wakameRyu: MonsterDesign = {
   ],
 };
 
+// ───────────────────────── 2026-10 に ふやした モンスター（八幡平・浄土ヶ浜・猊鼻渓・盛岡冷麺） ─────────────────────────
+
 export const IWATE: Readonly<Record<string, MonsterDesign>> = {
   'iwate-lastboss-minamoto-yoshitsune': LAST_BOSSES['iwate-lastboss-minamoto-yoshitsune']!,
   'iwate-wakamekko': wakamekko,

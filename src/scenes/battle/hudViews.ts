@@ -9,7 +9,7 @@ import type { BattleState, Combatant } from '../../core/battle/types';
 import type { ContentIndex } from '../../core/content/loader';
 import { heroLevel, xpToNextLevel } from '../../core/progression/battleResult';
 import type { GameState } from '../../core/state/schema';
-import type { Item, Skill, Subject } from '../../core/content/schemas';
+import type { Item, Monster, Skill, Subject } from '../../core/content/schemas';
 import type { QuestionQuery } from '../../questions/contracts';
 import type {
   AllyView,
@@ -23,6 +23,7 @@ import type {
 } from '../../ui/battle/store';
 import { itemIconUrl } from '../../rendering/itemIcons';
 import { t } from '../../ui/i18n';
+import { recruitGiftId } from './recruitFlow';
 import { buildStatusEffects } from './statusEffectViews';
 
 const selectionContext = (context: BattleCommandEvaluationContext = {}): BattleCommandEvaluationContext => ({
@@ -198,6 +199,7 @@ export function buildSkillOptions(input: {
   queryFor: (skill: Skill) => QuestionQuery;
   nameOf: (id: string) => string;
   preparingLabel: string;
+  lockedLabel?: string;
 }): SkillOption[] {
   const { state, deps } = input;
   const queries = new Map<string, QuestionQuery>();
@@ -223,6 +225,7 @@ export function buildSkillOptions(input: {
     const { skill, actorId } = entry;
     const actor = actorId === hero.id ? hero : companion;
     const boost = passive?.subject === skill.subject ? passive.mult : 1;
+    const continuing = actorId === hero.id && state.player.skillLock?.skillId === skill.id;
     return {
       key: `${actorId}:${skill.id}`,
       id: skill.id,
@@ -233,7 +236,7 @@ export function buildSkillOptions(input: {
       gradeRange: queryFor(skill, actorId).gradeRange,
       element: skill.element,
       stars: skill.gauge,
-      cost: skill.costGauge,
+      cost: continuing ? 0 : skill.costGauge,
       mp: remainingSkillMp(actor?.skillMp, skill.id),
       maxMp: skillMpLimit(skill.id),
       have: state.player.subjectGauges[skill.subject],
@@ -245,7 +248,12 @@ export function buildSkillOptions(input: {
       additionalEffect: skill.additionalEffect,
       disabled: !evaluation.allowed,
       ...(evaluation.reason ? { blockReason: evaluation.reason } : {}),
-      reason: evaluation.reason === 'question-unavailable' ? input.preparingLabel : undefined,
+      reason:
+        evaluation.reason === 'skill-locked'
+          ? input.lockedLabel
+          : evaluation.reason === 'question-unavailable'
+            ? input.preparingLabel
+            : undefined,
     };
   });
 }
@@ -352,4 +360,23 @@ export function refreshBattleMenu(
     const swaps = swapOptions();
     hud.set({ swaps, cursor: clampCursor(swaps.length) });
   }
+}
+
+export function battleCommandPrompt(
+  state: BattleState,
+  commands: readonly CommandOption[],
+  content: ContentIndex,
+  enemy: Monster,
+): string {
+  const lines = [t('battle.whatWillDo', { name: state.ally.hero.name })];
+  if (state.player.skillLock) lines.push(t('battle.skillLockRemain', { n: state.player.skillLock.turns }));
+  if (commands.some((command) => command.kind === 'recruit' && !command.disabled)) {
+    const gift = recruitGiftId(state, enemy);
+    lines.push(
+      gift
+        ? t('battle.recruitGiftHint', { item: content.items.get(gift)?.name ?? gift })
+        : t('battle.recruitHint'),
+    );
+  }
+  return lines.join('\n');
 }
