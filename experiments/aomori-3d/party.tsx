@@ -19,11 +19,12 @@ import { bagCells } from '../../src/ui/field/bagLayout';
 import { HeroSkillScreen } from '../../src/ui/field/HeroSkillScreen';
 import { t } from '../../src/ui/i18n';
 
-const { player } = createNewGame({
+export const trialGame = createNewGame({
   name,
   grade: 1,
   appearance: { hair: 1, hairStyle: 1, skin: 1, cloth: 5 },
 });
+const { player } = trialGame;
 const look = heroLook(player.appearance);
 const art = toCanvas(walkFrames(look, true)[walkFrame('down', 1)]!).toDataURL();
 export const party: MenuPartyMember[] = [
