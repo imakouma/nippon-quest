@@ -1,79 +1,131 @@
+import type Phaser from 'phaser';
 import { describe, expect, it, vi } from 'vitest';
+import { TOWN_FARM_TILE } from '../../src/rendering/overworld/townView';
+import {
+  prepareNearbyTown,
+  presentTownLayers,
+  takeTownLayers,
+} from '../../src/scenes/overworld/townPresentation';
 
-vi.mock('phaser', () => ({ default: { Scenes: { Events: { SHUTDOWN: 'shutdown' } } } }));
 vi.mock('../../src/rendering/overworld/townTreeArt', () => ({ buildTownTreeTexture: vi.fn() }));
 vi.mock('../../src/rendering/overworld/townViewArt', () => ({
   buildTownViewTexture: vi.fn(),
   TOWN_VIEW_TEXTURE: 'town-view',
 }));
 
-import { TOWN_FARM_TILE } from '../../src/rendering/overworld/townView';
-import { addTownDecor, addTownViewLayer } from '../../src/scenes/overworld/townPresentation';
-
-describe('町の decor 表示', () => {
-  it('背景とdecorを読み取り果樹の地面だけを表示写像に渡す', () => {
-    const putTilesAt = vi.fn();
-    const copy = { addTilesetImage: () => ({}), createBlankLayer: () => ({ putTilesAt }), destroy: vi.fn() };
-    const scene = { make: { tilemap: () => copy }, events: { once: vi.fn() } };
-    const layers = { background: { data: [[{ index: 1 }]] }, decor: { data: [[{ index: 31 }]] } };
-    const map = { width: 1, height: 1, getLayer: (name: keyof typeof layers) => layers[name] };
-    addTownViewLayer(scene as never, map as never, 16);
-    expect(putTilesAt).toHaveBeenCalledWith([[TOWN_FARM_TILE]], 0, 0);
-    expect(layers.background.data[0]![0]!.index).toBe(1);
-    expect(layers.decor.data[0]![0]!.index).toBe(31);
-  });
-
-  it('コピーから木だけを除外し、接地点・depth・破棄を保つ', () => {
-    const data = [[{ index: 32 }, { index: 34 }]];
-    const original = structuredClone(data);
-    const putTilesAt = vi.fn();
+function fixture(decor: number[], canAttach = true) {
+  const background = decor.map(() => 1);
+  const layer = (data: number[]) => ({ data: [data.map((index) => ({ index }))] });
+  const raw = { background: layer(background), decor: layer(decor) };
+  const base = {
+    width: decor.length,
+    height: 1,
+    tileWidth: 16,
+    tileHeight: 16,
+    getLayer: (name: keyof typeof raw) => raw[name],
+  };
+  const copies: {
+    data: number[][];
+    layers: { name: string }[];
+    addTilesetImage: ReturnType<typeof vi.fn>;
+    createLayer: ReturnType<typeof vi.fn>;
+    destroy: ReturnType<typeof vi.fn>;
+  }[] = [];
+  const tilemap = vi.fn(({ key, data }: { key?: string; data: number[][] }) => {
+    if (key) return base;
     const copy = {
-      addTilesetImage: vi.fn(() => ({})),
-      createBlankLayer: vi.fn(() => ({ putTilesAt })),
+      tileWidth: 16,
+      tileHeight: 16,
+      data,
+      layers: [{ name: '' }],
+      addTilesetImage: vi.fn(() => (canAttach ? {} : null)),
+      createLayer: vi.fn(() => ({})),
       destroy: vi.fn(),
     };
-    const image = { setOrigin: vi.fn(), setDepth: vi.fn(), destroy: vi.fn() };
-    image.setOrigin.mockReturnValue(image);
-    image.setDepth.mockReturnValue(image);
-    const shadow = { setDepth: vi.fn(), fillStyle: vi.fn(), fillEllipse: vi.fn(), destroy: vi.fn() };
-    shadow.setDepth.mockReturnValue(shadow);
-    shadow.fillStyle.mockReturnValue(shadow);
-    const once = vi.fn();
-    const addImage = vi.fn(() => image);
-    const scene = {
-      make: { tilemap: () => copy },
-      add: { graphics: () => shadow, image: addImage },
-      events: { once },
-    };
-    const map = { width: 2, height: 1, getLayer: () => ({ data }) };
+    copies.push(copy);
+    return copy;
+  });
+  const get = vi.fn<(key: string) => unknown>(() => raw);
+  const image = { setOrigin: vi.fn().mockReturnThis(), setDepth: vi.fn() };
+  const shadows = {
+    setDepth: vi.fn().mockReturnThis(),
+    fillStyle: vi.fn().mockReturnThis(),
+    fillEllipse: vi.fn(),
+  };
+  const add = { image: vi.fn(() => image), graphics: () => shadows };
+  const once = vi.fn();
+  const scene = {
+    cache: { tilemap: { get } },
+    make: { tilemap },
+    add,
+    events: { once },
+  } as unknown as Phaser.Scene;
+  return { scene, raw, copies, tilemap, get, add, once, image, shadows };
+}
 
-    expect(addTownDecor(scene as never, map as never, 16)).toBe(true);
-    expect(data).toEqual(original);
-    expect(putTilesAt).toHaveBeenCalledWith([[-1, 34]], 0, 0);
-    expect(addImage).toHaveBeenCalledWith(8, 15, 'town-tree-round');
+describe('町の表示準備', () => {
+  it('町に入る前に表示用地図を一度準備し、入口で描画物だけを追加する', () => {
+    const { scene, copies, tilemap, add, image, shadows, raw, once } = fixture([32, 31]);
+    prepareNearbyTown(scene, 'aomori-town');
+    prepareNearbyTown(scene, 'aomori-town');
+    expect(tilemap).toHaveBeenCalledTimes(3);
+    expect(copies.map((copy) => copy.layers[0]!.name)).toEqual(['town-view', 'town-decor']);
+    expect(copies[0]!.data[0]![1]).toBe(TOWN_FARM_TILE);
+    expect(copies[1]!.data).toEqual([[-1, 31]]);
+    expect(raw.decor.data[0]![0]!.index).toBe(32);
+    expect(copies[0]!.createLayer).not.toHaveBeenCalled();
+    expect(add.image).not.toHaveBeenCalled();
+    const town = takeTownLayers(scene, 'aomori-town');
+    expect(tilemap).toHaveBeenCalledTimes(3);
+    expect(presentTownLayers(scene, town)).toBe(true);
+    expect(copies[0]!.createLayer).toHaveBeenCalledWith(0, {}, 0, 0);
+    expect(copies[1]!.createLayer).toHaveBeenCalledWith(0, {}, 0, 0);
+    expect(add.image).toHaveBeenCalledWith(8, 15, 'town-tree-round');
     expect(image.setOrigin).toHaveBeenCalledWith(0.5, 1);
     expect(image.setDepth).toHaveBeenCalledWith(8);
-    expect(shadow.fillEllipse).toHaveBeenCalledWith(8, 15, 8, 2);
-    expect(once).toHaveBeenCalledWith('shutdown', expect.any(Function));
-    once.mock.calls[0]![1]();
-    expect(copy.destroy).toHaveBeenCalledOnce();
-    expect(shadow.destroy).toHaveBeenCalledOnce();
-    expect(image.destroy).toHaveBeenCalledOnce();
+    expect(shadows.fillEllipse).toHaveBeenCalledWith(8, 15, 8, 2);
+    for (const [name, close] of once.mock.calls) {
+      expect(name).toBe('shutdown');
+      close();
+    }
+    expect(copies.every((copy) => copy.destroy.mock.calls.length === 1)).toBe(true);
+    takeTownLayers(scene, 'aomori-town');
+    expect(tilemap).toHaveBeenCalledTimes(6);
   });
 
-  it('表示コピーを作れない場合は元decorへ戻す', () => {
-    const copy = { addTilesetImage: () => null, createBlankLayer: vi.fn(), destroy: vi.fn() };
-    const scene = { make: { tilemap: () => copy } };
-    const map = { width: 1, height: 1, getLayer: () => ({ data: [[{ index: 32 }]] }) };
-    expect(addTownDecor(scene as never, map as never, 16)).toBe(false);
-    expect(copy.destroy).toHaveBeenCalledOnce();
+  it('町で再開する場合はその場で準備し、木のない町や描画できない装飾は元のレイヤーを使う', () => {
+    for (const { scene, copies, add } of [fixture([31]), fixture([32], false)]) {
+      expect(presentTownLayers(scene, takeTownLayers(scene, 'aomori-town'))).toBe(false);
+      expect(add.image).not.toHaveBeenCalled();
+      if (copies.length === 2) expect(copies[1]!.destroy).toHaveBeenCalledOnce();
+    }
   });
 
-  it('対象の木がない場合はコピーや描画物を作らず元decorへ戻す', () => {
-    const tilemap = vi.fn();
-    const scene = { make: { tilemap } };
-    const map = { width: 2, height: 1, getLayer: () => ({ data: [[{ index: 31 }, { index: 34 }]] }) };
-    expect(addTownDecor(scene as never, map as never, 16)).toBe(false);
+  it('先読みに失敗してもフィールドを開始でき、町の入口で再試行する', () => {
+    const { scene, tilemap } = fixture([32]);
+    tilemap.mockImplementationOnce(() => {
+      throw new Error('invalid town data');
+    });
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      prepareNearbyTown(scene, 'aomori-town');
+      expect(warning).toHaveBeenCalledOnce();
+      expect(presentTownLayers(scene, takeTownLayers(scene, 'aomori-town'))).toBe(true);
+    } finally {
+      warning.mockRestore();
+    }
+  });
+
+  it('未読込・別の町・更新された地図には以前の先読みを適用しない', () => {
+    const { scene, get, tilemap } = fixture([32]);
+    get.mockReturnValueOnce(undefined);
+    prepareNearbyTown(scene, 'aomori-town');
     expect(tilemap).not.toHaveBeenCalled();
+    prepareNearbyTown(scene, 'aomori-town');
+    takeTownLayers(scene, 'iwate-town');
+    expect(tilemap).toHaveBeenCalledWith({ key: 'iwate-town' });
+    get.mockReturnValue({});
+    takeTownLayers(scene, 'aomori-town');
+    expect(tilemap.mock.calls.filter(([args]) => args.key === 'aomori-town')).toHaveLength(2);
   });
 });

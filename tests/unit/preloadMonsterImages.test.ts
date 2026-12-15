@@ -13,6 +13,7 @@ import { AOMORI_FIRST_WILD_COUNTER } from '../../src/core/progression/battleTuto
 import { preloadRegionBossVisuals } from '../../src/scenes/overworld/bossMarker';
 import type { ContentIndex } from '../../src/core/content/loader';
 import { preloadAomoriRescueVisuals } from '../../src/scenes/overworld/aomoriRescueRoute';
+import * as monsterStage from '../../src/scenes/battle/monsterStage';
 import { setAssetCatalog } from '../../src/rendering/assetCatalog';
 import {
   preloadMapEncounterImages,
@@ -76,6 +77,28 @@ describe('戦闘の完成モンスター画像', () => {
     await prepareEncounterImages(stub, 'aomori-ringoron');
     expect(spritesheet).toHaveBeenCalledOnce();
     expect(loader.start).not.toHaveBeenCalled();
+  });
+
+  it('ロード終了時に使えるアニメの最初の身体枠だけを先に調べる', () => {
+    const bounds = vi.spyOn(monsterStage, 'monsterFrameVisibleBounds').mockReturnValue({
+      x: 0,
+      y: 0,
+      width: 64,
+      height: 64,
+    });
+    try {
+      const { stub, loader } = scene(true);
+      preloadMapEncounterImages(stub, 'aomori-field', undefined, 'aomori-ringoron');
+      expect(bounds).not.toHaveBeenCalled();
+      loader.emit('postprocess');
+      expect(bounds).toHaveBeenCalledWith(stub.textures, 'mon.animation.aomori-ringoron.v1', 0, 128, 128);
+      vi.spyOn(stub.textures, 'exists').mockReturnValue(false);
+      preloadMapEncounterImages(stub, 'aomori-field', undefined, 'aomori-ringoron');
+      loader.emit('postprocess');
+      expect(bounds).toHaveBeenCalledOnce();
+    } finally {
+      bounds.mockRestore();
+    }
   });
 
   it('先読みのシートと立ち絵には期限を設け、欠けた画像は本来の戦闘ロードで再試行する', () => {
