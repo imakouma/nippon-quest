@@ -2,10 +2,12 @@ import * as T from 'three';
 import { createFace } from './face';
 import { createOutfit } from './outfit';
 
+export const HARU_HEIGHT = 1.8; // tiles
+
 // Model-sheet coordinates: soles at 0, eyes at 429, top of the tuft at 594.
 export function createHaru() {
   const root = new T.Group();
-  root.scale.setScalar(2.16 / 594);
+  root.scale.setScalar(HARU_HEIGHT / 594);
   const outfit = createOutfit(root);
   const { face, blink } = createFace();
   face.position.set(0, 429, 0);
