@@ -3,97 +3,17 @@ import { createHaru } from './haru';
 import { buildGround } from './land';
 import { buildRiver } from './river';
 import { buildVillage, Scenery } from './scenery';
-import { Orbit, Walk, worldDirection, type Direction } from './walk';
+import { Orbit, Walk } from './walk';
+import { mountFieldUi } from './fieldUi';
+import './style.css';
 import labels from './content/ja.json';
 
-const canvas = document.querySelector('canvas')!;
-const grid = document.querySelector<HTMLButtonElement>('#grid')!;
+const canvas = document.querySelector<HTMLCanvasElement>('#field')!;
+
 const walk = new Walk();
 const orbit = new Orbit();
-const compass = document.querySelector<HTMLElement>('#homeView span')!;
-const angles = { north: Math.PI, south: 0, west: -Math.PI / 2, east: Math.PI / 2 };
-const keys = new Map<string, Direction>([
-  ['ArrowUp', 'north'],
-  ['ArrowDown', 'south'],
-  ['ArrowLeft', 'west'],
-  ['ArrowRight', 'east'],
-  ['KeyW', 'north'],
-  ['KeyS', 'south'],
-  ['KeyA', 'west'],
-  ['KeyD', 'east'],
-]);
 
-function controls() {
-  const held = new Map<string, Direction>();
-  let queued: Direction | undefined;
-  function press(id: string, direction: Direction) {
-    held.set(id, direction);
-    queued = direction;
-  }
-  const views = {
-    leftView: () => orbit.turn(-1),
-    rightView: () => orbit.turn(1),
-    homeView: () => orbit.home(),
-  };
-  for (const id of ['leftView', 'rightView', 'homeView'] as const) {
-    const button = document.getElementById(id)!;
-    button.ariaLabel = button.title = labels[id];
-    button.onclick = views[id];
-  }
-  document.addEventListener('keydown', (e) => {
-    if (e.metaKey || e.altKey || e.ctrlKey || e.repeat) return;
-    if (e.code === 'KeyQ') views.leftView();
-    if (e.code === 'KeyE') views.rightView();
-    if (e.code === 'KeyR') views.homeView();
-    const direction = keys.get(e.code);
-    if (!direction) return;
-    e.preventDefault();
-    press(e.code, direction);
-  });
-  document.addEventListener('keyup', (e) => held.delete(e.code));
-  const pad = document.querySelectorAll<HTMLButtonElement>('[data-dir]');
-  const cross = document.querySelector('nav')!;
-  pad.forEach((button) => {
-    const direction = button.dataset.dir as Direction;
-    button.ariaLabel = labels[direction];
-    button.onpointerdown = (e) => {
-      if (e.button !== 0) return;
-      button.setPointerCapture(e.pointerId);
-      press(String(e.pointerId), direction);
-    };
-    button.onpointermove = (e) => {
-      const id = String(e.pointerId);
-      if (!button.hasPointerCapture(e.pointerId)) return;
-      const bounds = cross.getBoundingClientRect();
-      const dx = e.clientX - bounds.left - bounds.width / 2;
-      const dy = e.clientY - bounds.top - bounds.height / 2;
-      const distance = Math.hypot(dx, dy);
-      if (distance < bounds.width * 0.12 || distance > bounds.width * 0.85) {
-        held.delete(id);
-        return;
-      }
-      const next = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'east' : 'west') : dy > 0 ? 'south' : 'north';
-      if (held.get(id) !== next) press(id, next);
-    };
-    const release = (e: PointerEvent) => held.delete(String(e.pointerId));
-    button.onpointerup = button.onpointercancel = button.onlostpointercapture = release;
-    button.onclick = (e) => {
-      if (e.detail === 0) queued = direction;
-    };
-  });
-  function reset() {
-    held.clear();
-    queued = undefined;
-  }
-  window.addEventListener('blur', reset);
-  document.addEventListener('visibilitychange', reset);
-  return () => {
-    if (orbit.turning) return;
-    const direction = queued ?? Array.from(held.values()).at(-1);
-    queued = undefined;
-    return direction && worldDirection(direction, orbit.turns);
-  };
-}
+const angles = { north: Math.PI, south: 0, west: -Math.PI / 2, east: Math.PI / 2 };
 
 // Orthographic view-space distances are in tile units, even while the camera turns.
 // Reveal just the part of an obstruction that covers Haru. Keep the ground underfoot.
@@ -161,11 +81,7 @@ function play(context: WebGL2RenderingContext) {
   );
   contact.rotation.x = -Math.PI / 2;
   scene.add(contact);
-  const direction = controls();
-  grid.onclick = () => {
-    guide.visible = !guide.visible;
-    grid.setAttribute('aria-pressed', String(guide.visible));
-  };
+  const ui = mountFieldUi(canvas, walk, orbit, guide);
   function resize() {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
@@ -181,7 +97,6 @@ function play(context: WebGL2RenderingContext) {
   }
   resize();
   window.addEventListener('resize', resize);
-  const pad = document.querySelectorAll<HTMLButtonElement>('[data-dir]');
   let last = performance.now();
   const target = new T.Vector3(0, 0.88, 0);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -193,17 +108,16 @@ function play(context: WebGL2RenderingContext) {
     orbit.advance(reduced.matches ? 500 : delta);
     const view = orbit.turning ? 'turning' : String(((orbit.turns % 4) + 4) % 4);
     if (orbit.turning || view !== lastView) {
-      compass.style.setProperty('--north', orbit.angle + 'rad');
       canvas.dataset.view = view;
       lastView = view;
     }
-    walk.advance(delta, direction);
+    walk.advance(delta, ui.next);
     const { x, y, z } = walk.position();
     const tile = walk.tile.x + ',' + walk.tile.z;
-    if (canvas.dataset.playerTile !== tile) canvas.dataset.playerTile = tile;
-    const screenFacing = worldDirection(walk.facing, -orbit.turns);
-    for (const button of pad)
-      button.classList.toggle('pressed', walk.moving && button.dataset.dir === screenFacing);
+    if (canvas.dataset.playerTile !== tile) {
+      canvas.dataset.playerTile = tile;
+      ui.update();
+    }
     haru.root.position.set(x, y, z);
     const yaw = angles[walk.facing] - haru.root.rotation.y;
     haru.root.rotation.y += Math.atan2(Math.sin(yaw), Math.cos(yaw)) * (1 - Math.exp(-delta * 0.025));
@@ -225,11 +139,7 @@ function play(context: WebGL2RenderingContext) {
 }
 
 document.title = labels.title;
-document.querySelector('small')!.textContent = labels.area;
-document.querySelector('h1')!.textContent = labels.location;
-document.querySelector('nav')!.ariaLabel = labels.move;
 canvas.ariaLabel = labels.title;
-grid.ariaLabel = grid.title = labels.grid;
 const context = canvas.getContext('webgl2', { alpha: false, antialias: true });
 if (context) play(context);
 else {
