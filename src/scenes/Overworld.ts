@@ -1247,22 +1247,16 @@ export class OverworldScene extends Phaser.Scene {
     const gs = this.gs();
     if (!area || !gs) return;
     this.busy = true;
-    const towadaGate =
-      area.id === 'aomori'
-        ? [...this.regionGates.values()].find(
-            (g) =>
-              g.between.includes('towada') &&
-              g.between.includes('hirosaki') &&
-              aomoriGateOverride(gs, g.between) === false,
-          )
-        : undefined;
     const { state, rescue, lines } = settleRegionStoryBattle(gs, area.id, rb);
     this.setGame(state);
     if (rescue) this.checkpointField();
     this.regionBosses.delete(rb.boss.tile);
     this.dismissBoss(rb.boss);
     const opened = [...this.regionGates.values()].filter(
-      (g) => g !== towadaGate && g.openedBy === rb.regionId && this.gateOpen(g),
+      (g) =>
+        g.openedBy === rb.regionId &&
+        this.gateOpen(g) &&
+        (area.id !== 'aomori' || aomoriGateOverride(gs, g.between) !== false),
     );
     for (const g of this.regionGates.values()) this.syncGate(g);
     const dungeonOpened = this.syncLockedTransitions();
@@ -1273,7 +1267,6 @@ export class OverworldScene extends Phaser.Scene {
       const to = this.regionDef(g.between.find((id) => id !== rb.regionId) ?? g.between[1]);
       lines.push({ text: t('field.gateOpened', { to: to?.name ?? '' }) });
     }
-    if (towadaGate && this.gateOpen(towadaGate)) lines.push({ text: t('field.aomoriTowada.opened') });
     if (dungeonOpened) lines.push({ text: t('field.dungeonOpened') });
     await finishRegionStoryBattle(this.plazaField(), rescue, lines);
   }
@@ -2606,22 +2599,8 @@ export class OverworldScene extends Phaser.Scene {
       links: this.interPrefecture.entries(),
       player: this.player?.active ? this.playerTile() : [0, 0],
       ...aomoriGuidePoints(this.mapKey, this.map, this.roots.get('travel')),
-      gateExit: (destination) => {
-        const from = this.playerTile();
-        for (const delta of [
-          [0, -1],
-          [1, 0],
-          [0, 1],
-          [-1, 0],
-        ] as const) {
-          const [x, y] = [from[0] + delta[0], from[1] + delta[1]];
-          if (
-            this.regionAt(x, y) === destination &&
-            this.movementDecisionAt(from, [...delta]).kind === 'move'
-          )
-            return this.idx(x, y);
-        }
-      },
+      regionAt: (x, y) => this.regionAt(x, y),
+      passable: (from, delta) => this.movementDecisionAt(from, delta).kind === 'move',
       tracked: this.registry.get('adventureGoal') as
         { areaId: string; id: string; regionId?: string } | undefined,
     });

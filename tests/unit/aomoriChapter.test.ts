@@ -97,14 +97,19 @@ it.each([
   ['shirakami', true, '弘前側の関所', 'つぎは 弘前'],
 ])('青森の合流案内は勝利済みの地域に合わせる (%s, %s)', (region, both, wanted, unwanted) => {
   const game = completeAomoriIzumiko(start());
-  game.progress.eventsDone.push(regionBossFlag('aomori', region));
   if (both)
     game.progress.eventsDone.push(regionBossFlag('aomori', region === 'hirosaki' ? 'shirakami' : 'hirosaki'));
-  const lines =
-    aomoriChapterAfter(game, region)
-      ?.map(({ text }) => text)
-      .join(' ')
-      .replace(/\[[^\]]*\]/g, '') ?? '';
+  const boss = {
+    regionId: region,
+    region: { name: region },
+    boss: { def: { name: 'ぬし' } },
+  } as Parameters<typeof settleRegionStoryBattle>[2];
+  const result = settleRegionStoryBattle(game, 'aomori', boss);
+  const lines = result.lines
+    .map(({ text }) => text)
+    .join(' ')
+    .replace(/\[[^\]]*\]/g, '');
+  expect(result.lines.some(({ text }) => text === ja.field.aomoriTowada.opened)).toBe(both);
   expect(lines).toContain(wanted);
   expect(lines).not.toContain(unwanted);
 });

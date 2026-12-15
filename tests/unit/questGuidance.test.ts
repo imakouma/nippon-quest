@@ -275,7 +275,15 @@ it('リク戦後の目標を草むら、命名、再戦、りんご園、岩木�
     target: [2, 7],
     forceArrow: true,
   });
-  expect(resolveQuestGuidance({ ...nishimeya, gates, player: [2, 7], gateExit: () => 73 })).toMatchObject({
+  expect(
+    resolveQuestGuidance({
+      ...nishimeya,
+      gates,
+      player: [2, 7],
+      regionAt: (x, y) => (x === 3 && y === 7 ? 'hirosaki' : null),
+      passable: () => true,
+    }),
+  ).toMatchObject({
     label: '弘前を通って十和田湖へ',
     target: [3, 7],
     forceArrow: true,

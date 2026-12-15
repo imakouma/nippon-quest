@@ -45,8 +45,24 @@ interface GuidanceInput {
   aomoriWoodshop?: number;
   aomoriLantern?: number;
   aomoriForest?: number;
-  gateExit?: (region: string) => number | undefined;
+  regionAt?(x: number, y: number): string | null;
+  passable?(from: [number, number], delta: [number, number]): boolean;
   tracked?: { areaId: string; id: string; regionId?: string } | null;
+}
+
+function gateExit(input: GuidanceInput, destination: string): number | undefined {
+  const [fromX, fromY] = input.player;
+  const directions: [number, number][] = [
+    [0, -1],
+    [1, 0],
+    [0, 1],
+    [-1, 0],
+  ];
+  for (const delta of directions) {
+    const [x, y] = [fromX + delta[0], fromY + delta[1]];
+    if (input.regionAt?.(x, y) === destination && input.passable?.(input.player, delta))
+      return y * input.width + x;
+  }
 }
 
 /** Guide destinations use the same authored Tiled points as the field. */
@@ -267,7 +283,7 @@ export function resolveQuestGuidance(input: GuidanceInput): {
             ({ between }) => between.includes('hirosaki') && between.includes(destination),
           )?.tile;
           if (tile === input.player[1] * input.width + input.player[0])
-            tile = input.gateExit?.(inForest ? 'hirosaki' : 'towada') ?? tile;
+            tile = gateExit(input, inForest ? 'hirosaki' : 'towada') ?? tile;
           label = t(`field.aomoriTowada.${inForest ? (both ? 'viaHirosaki' : 'hirosaki') : 'gate'}`);
           signLabel = label;
         }
