@@ -1,5 +1,6 @@
 import { execFileSync, spawn } from 'node:child_process';
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -64,6 +65,20 @@ function compilePreview(root: string, outDir: string): Promise<void> {
   });
 }
 
+function publishedHead(root: string, output: string): string | undefined {
+  try {
+    const saved = JSON.parse(readFileSync(resolve(output, stampName), 'utf8'));
+    if (
+      saved.root === root &&
+      typeof saved.head === 'string' &&
+      saved.modified === statSync(resolve(output, 'index.html')).mtimeMs
+    )
+      return saved.head;
+  } catch {
+    // There is no verified build to serve yet.
+  }
+}
+
 export function integratedPreview(compile = compilePreview): Plugin {
   let root: string;
   let assetPrefix: string;
@@ -72,20 +87,6 @@ export function integratedPreview(compile = compilePreview): Plugin {
   let building: Promise<string> | undefined;
   let currentHead: () => string;
   let failedHead: string | undefined;
-
-  function publishedHead(): string | undefined {
-    try {
-      const saved = JSON.parse(readFileSync(resolve(output, stampName), 'utf8'));
-      if (
-        saved.root === root &&
-        typeof saved.head === 'string' &&
-        saved.modified === statSync(resolve(output, 'index.html')).mtimeMs
-      )
-        return saved.head;
-    } catch {
-      // There is no verified build to serve yet.
-    }
-  }
 
   async function buildAndPublish(head: string) {
     if (git(root, 'status', '--porcelain', '--untracked-files=no'))
@@ -154,6 +155,19 @@ export function integratedPreview(compile = compilePreview): Plugin {
 
   return {
     name: 'nihonquest:integrated-preview',
+    config(config, { command, isPreview }) {
+      // An ordinary build empties dist. Keep the live preview and its verification stamp together.
+      if (isPreview && config.preview?.port === 4174)
+        return { build: { outDir: '.cache/integrated-preview/published' } };
+
+      // Older running previews still serve dist. Route default builds away from their live files.
+      if (config.build?.outDir || (command !== 'build' && !isPreview)) return;
+      const project = realpathSync(config.root ?? process.cwd());
+      if (!publishedHead(project, resolve(project, 'dist'))) return;
+      const standalone = '.cache/standalone-build';
+      if (!isPreview || existsSync(resolve(project, standalone, 'index.html')))
+        return { build: { outDir: standalone } };
+    },
     configResolved(config) {
       root = realpathSync(config.root);
       assetPrefix = `${config.base}assets/`;
@@ -171,7 +185,7 @@ export function integratedPreview(compile = compilePreview): Plugin {
       server.middlewares.use((req, res, next) => {
         void (async () => {
           const requestedHead = currentHead();
-          const published = publishedHead();
+          const published = publishedHead(root, output);
           const metadata = req.url === '/__integrated-preview';
           const ready =
             !metadata && published && requestedHead === failedHead

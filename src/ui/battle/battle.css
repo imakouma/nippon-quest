@@ -32,9 +32,6 @@
   cursor: pointer;
   animation: nq-fade-in 0.1s steps(2);
 }
-.nq-box-boss {
-  left: 576px;
-}
 .nq-box-text {
   margin: 0;
   font-size: 24px;

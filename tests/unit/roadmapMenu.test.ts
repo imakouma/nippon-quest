@@ -324,16 +324,44 @@ function termButton(container: HTMLElement, term: string): HTMLButtonElement {
 }
 
 describe('学習の本棚', () => {
-  it('選んだ教科の地図を開き、地図を閉じると本棚に戻る', async () => {
-    const mapped = nodes.map((node) => ({ ...node, atlasUnit: node.id }));
-    const container = await showRoadmap(vi.fn(), true, false, {
+  it.each([false, true])(
+    '開発者モード=%s で学習から本棚を開き、教科の地図から本棚に戻る',
+    async (developer) => {
+      const mapped = nodes.map((node) => ({ ...node, atlasUnit: node.id }));
+      const container = await showRoadmap(vi.fn(), true, developer, {
+        roadmapView: {
+          nodes: mapped,
+          todayPlan: { items: [], allComplete: false },
+          atlas: { solved: {}, owned: {} },
+        },
+      });
+      expect(container.querySelectorAll('.nq-learning-book')).toHaveLength(6);
+      await act(async () => container.querySelector<HTMLButtonElement>('.nq-learning-book-sansu')!.click());
+      const frame = container.querySelector<HTMLIFrameElement>('.nq-roadmap-atlas')!;
+      expect(frame.getAttribute('src')).toContain('subject=sansu');
+      await act(async () => {
+        window.dispatchEvent(
+          new MessageEvent('message', {
+            origin: location.origin,
+            source: frame.contentWindow,
+            data: { type: 'nq-atlas-close' },
+          }),
+        );
+      });
+      expect(container.querySelector('.nq-learning-entry')).not.toBeNull();
+    },
+  );
+
+  it('教材から戻ると同じ地図を開き、その地図を閉じると本棚に戻る', async () => {
+    const focusKey = 'sansu.g1.kazu-10';
+    const container = await showRoadmap(vi.fn(), false, false, {
+      focusKey,
       roadmapView: {
-        nodes: mapped,
+        nodes: nodes.map((node) => ({ ...node, atlasUnit: node.id })),
         todayPlan: { items: [], allComplete: false },
         atlas: { solved: {}, owned: {} },
       },
     });
-    await act(async () => container.querySelector<HTMLButtonElement>('.nq-learning-book-sansu')!.click());
     const frame = container.querySelector<HTMLIFrameElement>('.nq-roadmap-atlas')!;
     expect(frame.getAttribute('src')).toContain('subject=sansu');
     await act(async () => {
@@ -345,7 +373,7 @@ describe('学習の本棚', () => {
         }),
       );
     });
-    expect(container.querySelector('.nq-learning-entry')).not.toBeNull();
+    expect(container.querySelectorAll('.nq-learning-book')).toHaveLength(6);
   });
 });
 
