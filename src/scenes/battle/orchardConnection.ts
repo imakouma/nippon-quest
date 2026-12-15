@@ -38,6 +38,17 @@ export function usesOrchard(
   );
 }
 
+const loadOrchardField = () => import('./orchardField');
+
+export function preloadOrchardBattle(
+  launch: Pick<BattleLaunchData, 'enemyId' | 'encounterSource' | 'presentation'>,
+) {
+  if (usesOrchard(new URL(window.location.href), launch, import.meta.env.DEV))
+    void loadOrchardField().catch(() => {
+      // The battle connection handles load errors and leaves the 2D stage in place.
+    });
+}
+
 export function connectOrchard(
   root: HTMLElement,
   launch: BattleLaunchData,
@@ -58,7 +69,7 @@ export function connectOrchard(
     field?.dispose();
     field = undefined;
   };
-  const ready = import('./orchardField')
+  const ready = loadOrchardField()
     .then(({ mountField }) => {
       if (!disposed && root.isConnected) {
         field = mountField(root, hud, state, content, battleGround(launch, state().isBossBattle), dropField);
