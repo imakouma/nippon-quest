@@ -59,7 +59,7 @@ Build order:
 
 設計観察の対象は `ctrl-cheeb-del/pokeheartgold` のコミット `5e595ff9dcc9d86150c8d119cb07edd4ad4b95c3` に固定する。
 
-| General pattern reviewed                         | Reference location            | WISDOM MASTERS interpretation                                 |
+| General pattern reviewed                         | Reference location            | WISDOM MASTERS interpretation                              |
 | ------------------------------------------------ | ----------------------------- | ---------------------------------------------------------- |
 | 親処理から子処理を呼び、完了後に親へ戻る         | `src/task.c`                  | JavaScript の `await` と排他フロー境界で独自実装する       |
 | フィールド停止から戦闘後復元までの明示的状態遷移 | `src/encounter.c`             | Phaser Scene の pause/resume と結果契約に合わせる          |
