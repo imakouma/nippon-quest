@@ -67,7 +67,8 @@ function CommandWindow({ s, store }: { s: HudState; store: HudStore }) {
             data-cmd={c.kind}
             onFocus={() => s.cursor !== i && store.set({ cursor: i })}
             onPointerMove={() => s.cursor !== i && store.set({ cursor: i })}
-            onClick={() =>
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true });
               pickBattleHudOption({
                 key: c.kind,
                 disabled: c.disabled,
@@ -76,8 +77,8 @@ function CommandWindow({ s, store }: { s: HudState; store: HudStore }) {
                   c.kind === 'item' || c.kind === 'swap'
                     ? () => store.dispatch({ t: 'command', kind: c.kind })
                     : undefined,
-              })
-            }
+              });
+            }}
           >
             <Cursor on={focused} />
             <PixelIcon name={`cmd-${c.kind}`} scale={2} />
@@ -406,6 +407,9 @@ export function BattleHud({ store }: { store: HudStore }) {
           {s.menu === 'commands' && (
             <div class="nq-bottom-command-slot">
               <CommandWindow s={s} store={store} />
+              <div class="nq-command-notice" role="status">
+                {s.commandNotice && <RubyLabel text={s.commandNotice} class="nq-win" />}
+              </div>
             </div>
           )}
           {s.menu !== 'commands' && <div class="nq-bottom-command-spacer" aria-hidden="true" />}

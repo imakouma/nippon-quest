@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type CDPSession, type Page } from '@playwright/test';
 import { createNewGame } from '../../src/core/state/newGame';
 import { completeNewGameSetup, seedFirstSaveSlot } from './newGame';
 
@@ -208,28 +208,152 @@ test('図鑑では戻るキーを押し直すまでメニューを閉じない',
   }
 });
 
-test('十字パッドをEnterとSpaceで起動すると一マスずつ移動する', async ({ page }) => {
-  test.setTimeout(60_000);
+async function openFieldWithDirectionPad(page: Page, map = 'aomori-town', tile: [number, number] = [25, 35]) {
   if (page.viewportSize()!.width > 915) await page.setViewportSize({ width: 844, height: 390 });
+  await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
+    times: 1,
+  });
   await page.goto('/');
   const game = createNewGame({ name: 'ハル', grade: 1 });
   game.settings.movementControl = 'dpad';
-  game.progress.currentMap = 'aomori-town';
-  game.progress.position = { x: 400, y: 560 };
+  game.progress.currentMap = map;
+  game.progress.position = { x: tile[0] * 16, y: tile[1] * 16 };
   Object.assign(game.progress.counters, {
     'story.prologue': 1,
     'story.hero-identity': 1,
     'story.aomori.first-wild': 2,
-    'visit:aomori-town': 1,
+    'story.town.aomori': 1,
+    [`visit:${map}`]: 1,
   });
   game.progress.eventsDone.push('tutorial.battle-basics');
   await seedFirstSaveSlot(page, game);
   await page.getByRole('menuitem', { name: 'つづきから' }).tap();
   await page.getByRole('button', { name: /スロット 1/ }).tap();
-  await page.getByRole('button', { name: 'スキップ' }).tap();
   const canvas = page.locator('canvas[data-player-tile]');
-  await expect(canvas).toHaveAttribute('data-player-tile', '25,35');
+  await expect(canvas).toHaveAttribute('data-player-tile', tile.join(','), { timeout: 30_000 });
   await expect(canvas).toHaveAttribute('data-input-ready', 'true');
+  return canvas;
+}
+
+function rotateField(session: CDPSession, portrait: boolean) {
+  return session.send('Emulation.setDeviceMetricsOverride', {
+    width: portrait ? 390 : 844,
+    height: portrait ? 844 : 390,
+    deviceScaleFactor: 1,
+    mobile: true,
+    screenOrientation: {
+      type: portrait ? 'portraitPrimary' : 'landscapePrimary',
+      angle: portrait ? 0 : 90,
+    },
+  });
+}
+
+test('縦向き案内中に調べる・メニュー・県地図のキーを押しても、背後の操作を始めない', async ({ page }) => {
+  test.setTimeout(60_000);
+  await openFieldWithDirectionPad(page, 'aomori-field', [41, 86]);
+  const inspect = page.getByRole('button', { name: 'しらべる', exact: true });
+  await expect(inspect).toBeVisible();
+  const session = await page.context().newCDPSession(page);
+  const notice = page.locator('#nq-orientation-notice');
+  const menu = page.getByRole('dialog', { name: 'メニュー' });
+  const inspection = page.locator('.nq-dlg, .nq-cutin');
+  try {
+    await rotateField(session, true);
+    await expect(notice).toBeVisible();
+    await page.keyboard.press('i');
+    await expect(menu).toHaveCount(0);
+    await page.keyboard.press('m');
+    await expect(page.locator('.nq-amap-view')).toHaveCount(0);
+    await page.keyboard.down('z');
+    await expect(inspection).toHaveCount(0);
+    await rotateField(session, false);
+    await page.keyboard.up('z');
+    await expect(notice).toBeHidden();
+    await expect(inspection).toHaveCount(0);
+    await inspect.tap();
+    await expect(inspection.first()).toBeVisible();
+  } finally {
+    await session.detach();
+  }
+});
+
+test('Mを同じフレームで押し直すと県地図が一度だけ閉じる', async ({ page }) => {
+  test.setTimeout(60_000);
+  await openFieldWithDirectionPad(page);
+  const states = await page.evaluate(() => {
+    const opened = () => !!document.querySelector('.nq-amap-view');
+    const key = (type: 'keydown' | 'keyup', repeat = false) =>
+      window.dispatchEvent(
+        new KeyboardEvent(type, {
+          key: 'm',
+          code: 'KeyM',
+          keyCode: 77,
+          bubbles: true,
+          cancelable: true,
+          repeat,
+        }),
+      );
+    key('keydown');
+    const firstPress = opened();
+    key('keyup');
+    key('keydown');
+    const secondPress = opened();
+    key('keydown', true);
+    const held = opened();
+    key('keyup');
+    return { firstPress, secondPress, held };
+  });
+  expect(states).toEqual({ firstPress: true, secondPress: false, held: false });
+  await page.keyboard.press('m');
+  await expect(page.locator('.nq-amap-view')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.nq-amap-view')).toHaveCount(0);
+});
+
+test('縦向き案内をまたいだ長押しは、新しく押すまで歩行を再開しない', async ({ page }) => {
+  test.setTimeout(60_000);
+  const canvas = await openFieldWithDirectionPad(page);
+  const up = page.locator('.nq-fhud .nq-direction-pad-up');
+  const touch = await page.context().newCDPSession(page);
+  const press = async () => {
+    const box = (await up.boundingBox())!;
+    const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    expect(
+      await up.evaluate((button, p) => button.contains(document.elementFromPoint(p.x, p.y)), point),
+    ).toBe(true);
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+  };
+  const lift = () => touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  const notice = page.locator('#nq-orientation-notice');
+  try {
+    await rotateField(touch, false);
+    await press();
+    await expect(canvas).not.toHaveAttribute('data-player-tile', '25,35');
+    await rotateField(touch, true);
+    await expect(notice).toBeVisible();
+    // Let the step already in progress land, then hold across several possible steps.
+    await page.waitForTimeout(350);
+    const stopped = (await canvas.getAttribute('data-player-tile'))!;
+    await page.waitForTimeout(650);
+    expect(await canvas.getAttribute('data-player-tile')).toBe(stopped);
+    await rotateField(touch, false);
+    await expect(notice).toBeHidden();
+    await page.waitForTimeout(500);
+    expect(await canvas.getAttribute('data-player-tile')).toBe(stopped);
+    await lift();
+    await page.waitForTimeout(350);
+    expect(await canvas.getAttribute('data-player-tile')).toBe(stopped);
+    await press();
+    await expect(canvas).not.toHaveAttribute('data-player-tile', stopped);
+  } finally {
+    await lift();
+    await touch.detach();
+  }
+});
+
+test('十字パッドをEnterとSpaceで起動すると一マスずつ移動する', async ({ page }) => {
+  test.setTimeout(60_000);
+  const canvas = await openFieldWithDirectionPad(page);
   const pad = page.getByRole('group', { name: 'いどうの じゅうじキー' });
   await pad.getByRole('button', { name: 'みぎ' }).press('Enter');
   await expect(canvas).toHaveAttribute('data-player-tile', '26,35');
@@ -257,6 +381,10 @@ test('十字パッドをEnterとSpaceで起動すると一マスずつ移動す�
   } finally {
     await page.keyboard.up('a');
   }
+  await page.waitForFunction(() => {
+    const field = window.__nq.scene.getScene('Overworld') as Phaser.Scene & { moving: boolean };
+    return !field.moving;
+  });
 
   await page.evaluate(() => {
     const prototype = CanvasRenderingContext2D.prototype;
