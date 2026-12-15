@@ -1617,5 +1617,21 @@
     "accuracy": 100,
     "attackClass": "science",
     "questionTags": ["assigned:sk-math-6-10"]
+  },
+  {
+    "id": "sk-katakana-shibari",
+    "name": "カタカナしばり",
+    "subject": "kokugo",
+    "gradeRange": [1, 1],
+    "unitHint": ["kokugo.g1.katakana"],
+    "questionTags": ["skill:katakana-shibari"],
+    "power": 135,
+    "element": "hikari",
+    "mp": 0,
+    "gauge": 3,
+    "costGauge": 100,
+    "selfLockTurns": 3,
+    "effect": "damage",
+    "flavor": "つよい ことばの 光[ひかり]。3ターン、カタカナの問題[もんだい]と この技[わざ]だけになる"
   }
 ]

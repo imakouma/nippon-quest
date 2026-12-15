@@ -155,7 +155,7 @@ it('serves the verified commit and refuses requests after switching away from th
     true,
   );
   const client = config.environments.client;
-  if (!client) throw new Error('Expected the integrated preview client environment');
+  if (!client) throw new Error('Vite did not resolve the client environment');
   const dist = join(root, client.build.outDir);
   mkdirSync(dist, { recursive: true });
   const index = join(dist, 'index.html');

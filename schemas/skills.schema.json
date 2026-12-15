@@ -74,6 +74,11 @@
             "minimum": 0,
             "description": "いりょく（100 = 1 ばい）"
           },
+          "selfLockTurns": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 5
+          },
           "accuracy": {
             "type": "number",
             "minimum": 0,

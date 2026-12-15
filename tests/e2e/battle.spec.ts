@@ -356,7 +356,17 @@ test('バトル：ターン表示を出さず、こちらが動くと次のコ�
   await expect(page.getByRole('meter', { name: /ハル HP/ })).toBeVisible();
   await useFirstAvailableSkill(page);
   // 敵は攻撃だけでなく防御も選ぶため、次のコマンド選択へ戻ることを確認する。
-  await expect(page.locator('.nq-cmd[data-cmd="skill"]')).toBeVisible({ timeout: 30_000 });
+  const command = page.locator('.nq-cmd[data-cmd="skill"]');
+  const deadline = Date.now() + 30_000;
+  while (Date.now() < deadline && !(await command.isVisible())) {
+    if (await page.locator('.nq-box-next').isVisible())
+      await page
+        .locator('.nq-box')
+        .click({ timeout: 1_000 })
+        .catch(() => undefined);
+    await page.waitForTimeout(100);
+  }
+  await expect(command).toBeVisible();
 });
 
 test('バトル：コマンドと主人公情報はポケモン風の独立したコンパクトな枠に収まる', async ({ page }) => {

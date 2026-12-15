@@ -45,12 +45,15 @@ export function DialogueOverlay({ lines, choices, onComplete }: DialogueProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   useModalFocus(dialogRef, ':scope', true, { preserveFocusedChild: true });
 
-  // はい／いいえの仮想カーソルを実ボタンのフォーカスにも反映する。
-  useEffect(() => {
-    if (!asking) return;
+  const focusChoice = () => {
     dialogRef.current
       ?.querySelector<HTMLButtonElement>('[data-dialogue-choice].nq-focus')
       ?.focus({ preventScroll: true });
+  };
+
+  // はい／いいえの仮想カーソルを実ボタンのフォーカスにも反映する。
+  useEffect(() => {
+    if (asking) focusChoice();
   }, [asking, cursor]);
 
   const finish = (c: number) => {
@@ -63,7 +66,10 @@ export function DialogueOverlay({ lines, choices, onComplete }: DialogueProps) {
       tw.complete();
       return;
     }
-    if (asking) return;
+    if (asking) {
+      focusChoice();
+      return;
+    }
     if (!last) setIndex(index + 1);
     else finish(-1);
   };

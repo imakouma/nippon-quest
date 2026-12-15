@@ -36,6 +36,7 @@ export type BattleCommandBlockReason =
   | 'question-unavailable'
   | 'insufficient-gauge'
   | 'insufficient-skill-mp'
+  | 'skill-locked'
   | 'unknown-item'
   | 'item-not-owned'
   | 'item-unusable'
@@ -290,6 +291,12 @@ function evaluateCommand(
 ): BattleCommandEvaluation {
   if (state.outcome !== 'ongoing') return denied('battle-over');
   if (state.ally.hero.hp <= 0 && ref.kind !== 'wait') return denied('hero-unavailable');
+  const lock = state.player.skillLock;
+  const continuesLock =
+    ref.kind === 'skill' &&
+    ref.skillId === lock?.skillId &&
+    (ref.actorId ?? state.ally.hero.id) === state.ally.hero.id;
+  if (lock && ref.kind !== 'wait' && !continuesLock) return denied('skill-locked');
 
   switch (ref.kind) {
     case 'wait':
@@ -309,12 +316,15 @@ function evaluateCommand(
       if (context.questionSkillKeys && !context.questionSkillKeys.has(`${actorId}:${ref.skillId}`)) {
         return denied('question-unavailable');
       }
-      if (remainingSkillMp(actor.skillMp, skill.id) === 0) return denied('insufficient-skill-mp');
-      if (!canAfford(state, skill)) return denied('insufficient-gauge');
+      if (!continuesLock && remainingSkillMp(actor.skillMp, skill.id) === 0)
+        return denied('insufficient-skill-mp');
+      if (!continuesLock && !canAfford(state, skill)) return denied('insufficient-gauge');
       return allowed(
         actorId,
         resolveBattleSkillTargets(state, skill, actor),
-        skill.costGauge > 0 ? [{ kind: 'gauge', subject: skill.subject, amount: skill.costGauge }] : [],
+        !continuesLock && skill.costGauge > 0
+          ? [{ kind: 'gauge', subject: skill.subject, amount: skill.costGauge }]
+          : [],
       );
     }
     case 'item': {

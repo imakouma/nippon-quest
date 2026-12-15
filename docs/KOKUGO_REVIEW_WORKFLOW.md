@@ -21,6 +21,16 @@ pnpm kokugo:review:apply -- /path/to/review.csv
 # 事前確認が成功した場合だけ反映する
 pnpm kokugo:review:apply -- /path/to/review.csv --write
 
+```
+
+Windows（PowerShell）ではCSVのパスを次の形式で指定します。
+
+```powershell
+pnpm kokugo:review:apply -- C:\path\to\review.csv
+
+# 事前確認が成功した場合だけ反映する
+pnpm kokugo:review:apply -- C:\path\to\review.csv --write
+
 # 反映後の教材検査
 pnpm validate:content
 ```
