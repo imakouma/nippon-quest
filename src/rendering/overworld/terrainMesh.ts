@@ -33,7 +33,7 @@ import {
   orchardTreeDepth,
   shouldRenderTerrainProp,
   terrainBrightnessBand,
-  treeObscuresBillboard,
+  terrainPropObscuresBillboard,
   TERRAIN_BRIGHTNESS_STEPS,
   type TerrainBounds,
   type TerrainFaceTriangle,
@@ -49,6 +49,8 @@ const TOP_TEXTURE = 'overworld-3d-ground';
 const FACE_TEXTURE = 'overworld-3d-stone-face';
 const PROP_TEXTURE = 'overworld-3d-orchard-props';
 const RIDGE_TEXTURE = 'overworld-3d-ridge-props';
+const RIDGE_PROP_WIDTH = 16;
+const RIDGE_PROP_VERTICAL_SCALE = 1.5;
 const isRidge = (tile: number) => tile === VIEW.RIDGE || tile === VIEW.RIDGE2;
 const CAMERA_HORIZONTAL_MARGIN_TILES = 4;
 const CAMERA_VERTICAL_MARGIN_TILES = 4;
@@ -496,10 +498,11 @@ export function addTerrainMesh(
       const detailed =
         prop.image.texture.key === AOMORI_APPLE_TREE || prop.image.texture.key === AOMORI_SAKURA_TREE;
       const scale =
-        projected.scale * (detailed ? 21 / prop.image.width : ridge ? 16 / prop.image.width : 0.85);
+        projected.scale *
+        (detailed ? 21 / prop.image.width : ridge ? RIDGE_PROP_WIDTH / prop.image.width : 0.85);
       prop.image
         .setPosition(centerX + projected.x, centerZ + projected.y)
-        .setScale(scale, ridge ? scale * 1.5 : scale);
+        .setScale(scale, ridge ? scale * RIDGE_PROP_VERTICAL_SCALE : scale);
       if (ridge) maskImageBehindTerrain(prop.image, prop.point, projected.depth, centerX, centerZ);
     }
   };
@@ -652,21 +655,24 @@ export function addTerrainMesh(
     update();
     const hero = projectBillboards();
     for (const prop of props) {
-      if (prop.image.texture.key === ridgeKey) continue;
-      const bounds = prop.image.getBounds(treeBounds);
-      const depth = orchardTreeDepth(prop.point.z, bounds, hero);
+      const ridge = prop.image.texture.key === ridgeKey;
       const apple = prop.image.texture.key === AOMORI_APPLE_TREE;
-      const halfWidth =
-        apple || prop.image.texture.key === AOMORI_SAKURA_TREE ? 10.5 : prop.image.width * 0.425;
+      const detailed = apple || prop.image.texture.key === AOMORI_SAKURA_TREE;
+      const width = ridge ? RIDGE_PROP_WIDTH : detailed ? 21 : prop.image.width * 0.85;
+      const height = (width * prop.image.height * (ridge ? RIDGE_PROP_VERTICAL_SCALE : 1)) / prop.image.width;
       const bottom = fieldOcclusionY(prop.point);
       const fixedBounds = {
-        left: prop.point.x - halfWidth,
-        right: prop.point.x + halfWidth,
-        top: bottom - (2 * halfWidth * prop.image.height) / prop.image.width,
+        left: prop.point.x - width / 2,
+        right: prop.point.x + width / 2,
+        top: bottom - height,
         bottom,
       };
-      const hidesEnemy = apple && treeObscuresBillboard(prop.point.z, fixedBounds, enemyBounds);
-      prop.image.setVisible(!hidesEnemy && !treeObscuresBillboard(prop.point.z, fixedBounds, buildingBounds));
+      const hidesEnemy = apple && terrainPropObscuresBillboard(prop.point.z, fixedBounds, enemyBounds);
+      prop.image.setVisible(
+        !hidesEnemy && !terrainPropObscuresBillboard(prop.point.z, fixedBounds, buildingBounds),
+      );
+      if (ridge) continue;
+      const depth = orchardTreeDepth(prop.point.z, prop.image.getBounds(treeBounds), hero);
       if (prop.image.depth !== depth) prop.image.setDepth(depth);
     }
     // Phaser sorts before PRE_RENDER, so apply any new tree depths before drawing.

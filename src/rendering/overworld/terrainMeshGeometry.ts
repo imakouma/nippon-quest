@@ -61,13 +61,13 @@ function overlapsProjectedBounds(left: ProjectedBounds, right: ProjectedBounds):
   );
 }
 
-export function treeObscuresBillboard(
+export function terrainPropObscuresBillboard(
   depth: number,
-  tree: ProjectedBounds,
+  prop: ProjectedBounds,
   billboards: readonly { depth: number; bounds: ProjectedBounds }[],
 ): boolean {
   return billboards.some(
-    (billboard) => depth >= billboard.depth && overlapsProjectedBounds(tree, billboard.bounds),
+    (billboard) => depth >= billboard.depth && overlapsProjectedBounds(prop, billboard.bounds),
   );
 }
 
