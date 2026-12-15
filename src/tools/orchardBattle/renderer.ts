@@ -24,8 +24,8 @@ void main(){
   }
   if(material==2){
     if(part==2.) {
-      mat2 ear=turn(.16*sin(clock*4.4)-.24*stance);
-      p.yz=ear*(p.yz-vec2(1.6,.41))+vec2(1.6,.41);
+      mat2 ear=turn(.11*sin(clock*4.4)-.17*stance);
+      p.yz=ear*(p.yz-vec2(1.76,.41))+vec2(1.76,.41);
       n.yz=ear*n.yz;
     }
     if(part==1.||part==2.){
@@ -43,10 +43,10 @@ void main(){
       p.xy=flap*(p.xy-pivot)+pivot;n.xy=flap*n.xy;
     }
     if(part==7.){
-      mat2 flutter=turn(.17*sin(clock*3.1)+.12*stance);
-      p.xy=flutter*(p.xy-vec2(0.,1.74))+vec2(0.,1.74);n.xy=flutter*n.xy;
+      mat2 flutter=turn(.088*sin(clock*3.1)+.1*stance);
+      p.xy=flutter*(p.xy-vec2(0.,1.535))+vec2(0.,1.535);n.xy=flutter*n.xy;
     }
-    if(part==8.)p.y=1.02+(p.y-1.02)*(.08+.92*smoothstep(.0,.096,abs(mod(clock,4.86)-2.2)));
+    if(part==8.)p.y=.944+(p.y-.944)*(.08+.92*smoothstep(.0,.096,abs(mod(clock,4.86)-2.2)));
     p.z+=stance*.13*smoothstep(.05,.85,p.y);
   }
   world=origin+rot*(p*scale);
@@ -133,8 +133,11 @@ void main(){
     col*=mix(vec3(.54,.68,.87),vec3(.94,.973,.99),shade)*(1.-.52*contact);
   }
   if(material==2){
-    col=base*(vec3(.72,.745,.86)+smoothstep(-.26,-.09,ndl)*vec3(.255,.22,.125)*(.55+.45*shade)+.096*max(0.,ndl))+rim*.15;
-    col+=.08*pow(max(0.,dot(n,normalize(l+v))),25.)*shade;
+    // Broad skylight and soft highlights keep the silhouettes of the sculpted locks.
+    vec3 skyFill=vec3(.685,.697,.755)+.084*n.y;
+    float sun=smoothstep(-.62,1.,ndl)*(.42+.58*shade);
+    col=base*(skyFill+sun*vec3(.393,.35,.26))+vec3(1.,.82,.61)*rim*.17;
+    col+=vec3(1.,.89,.71)*.098*pow(max(0.,dot(n,normalize(l+v))),29.)*shade;
     col=mix(col,vec3(1.,.92,.69),glint);
   }
   if(material==3){

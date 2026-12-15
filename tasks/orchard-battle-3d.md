@@ -33,3 +33,13 @@
 - [iPhone 13 相当の縦画面](../docs/verification/orchard-battle-3d/v2-iphone-portrait.png)と[Pixel 5 相当の横画面](../docs/verification/orchard-battle-3d/v2-pixel-landscape.png)。WebKit と Chromium の双方で、縦画面から交代をタップしてコダマルを選択し、横向きにしてカメラ切替、イズミコへの交代、しずく、HP減少まで確認した。実機の性能は未確認。
 - 第2案も比較用の独立ページ。主人公の参戦、問題、セーブ、本編への反映、正式アートへの採用は含まない。UIとカメラの試作記録は本計画書で管理し、物語・キャラクター設定・技データ・資料室の案内は変更しない。
 - `pnpm check:fast` は既存の `.vercel/output/` の生成済み JavaScript を ESLint が検査して停止。ESLint 実行時だけこのディレクトリを除き、ESLint、Prettier、依存方向の検査、アプリとサーバーの型検査、変更テストはすべて成功した。リリース向け全件検査は未実施。
+
+## 第3案　設定画と照合したキャラクターの修正
+
+[同じ照明と角度での比較（左が第2案、右が第3案）](../docs/verification/orchard-battle-3d/v3-changes.png)と[試作モデルの4方向](../docs/verification/orchard-battle-3d/v3-turns.png)。比較画像はゲームと同じモデルと描画処理で出力した。背景は比較用に無地にした。
+
+- リンゴロンは紙芝居25ページの笑顔と、[顔の修正記録](../docs/cinematics/RINGORON_FACE_REVISION_V2.json)と[4方向の基準](character-turnarounds-plan.md)で目・口と足の数が異なる。バトルには顔v2の設定画、4方向図と戦闘ドットの特徴を適用した。白目を細い角丸の縦長に変え、黒目を内側の下寄りに置いた。小さなU字の口、短い2本の足、軸のくぼみと曲がった枝、折れ目のある1枚の葉を立体化した。
+- カグラビは初期形態の3面図を基準に、付け根で折れて垂れる耳、額・頬と尾の太い巻き毛、目の光、濃い足先と曲がった炎を修正した。主人公は承認済みモデルシートに合わせ、頭頂のはねと後頭部の毛束、生成りの袖口と靴先、青い留め石、右肩から左腰へ下がる革の鞄を修正した。立ち姿は戦闘用の構えを維持した。
+- 照合した制作原本は制作元の assets/cinematics/ 以下の monsters/tohoku-roster-v1/aomori-ringoron/{concept-v2-face,turnaround-v1}.png、characters/starters/kagurabi/model-sheets/stage-01-v1.png、characters/protagonist/model-sheet-v1-approved.png。既存の設定画やイベント絵、資料室の掲載内容は変更しない。今回の3D表現は手元の試作だけで、本編への採用は未決。
+- 3体の頂点・面、リンゴロンの目と口・くぼみ・足、構図と戦闘を含む関連テスト10件が成功。単独ビルドでPCの3視点、ひのこと反撃を確認。[iPhone 13 相当のWebKit](../docs/verification/orchard-battle-3d/v3-iphone.png)・[Pixel 5 相当のChromium](../docs/verification/orchard-battle-3d/v3-pixel.png)は両方で縦画面からコダマルへ交代、横向きでカメラ切替、イズミコへの交代としずく、HP減少をタップ確認。実機と本編の全件検査は未実施。
+- 第2案と同じく `pnpm check:fast` は既存の `.vercel/output/` のみでESLintが失敗した。ESLintの対象からその生成物を除外した再検査で、整形、依存方向、アプリ・サーバーの型、変更テストまで成功した。
