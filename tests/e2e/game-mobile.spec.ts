@@ -76,7 +76,7 @@ test('横画面で暗証番号を入力して保護者設定を開ける', async
   await expect(bgm.locator('..')).toContainText('45%');
   await expect(volumes.nth(1)).toHaveValue('0.55');
   await expect(volumes.nth(1).locator('..')).toContainText('55%');
-  await bgm.press('ArrowRight');
+  await bgm.tap();
   await expect(bgm).toHaveValue('0.5');
   await expect(bgm.locator('..')).toContainText('50%');
   expect(await page.evaluate(() => window.__nq.registry.get('game').settings.bgmVolume)).toBe(0.5);
@@ -915,12 +915,7 @@ test('スマホのフィールドでメニューをタップして開ける', as
   await expect(dialog).toBeHidden();
   await expect(menu).toBeFocused();
   await menu.tap();
-  const save = dialog.getByRole('button', { name: 'セーブ', exact: true });
-  await expect(async () => {
-    await save.focus();
-    await expect(save).toBeFocused({ timeout: 1_000 });
-  }).toPass({ timeout: 5_000 });
-  await page.keyboard.press('z');
+  await dialog.getByRole('button', { name: 'セーブ', exact: true }).tap();
   await expect(page.getByText(/セーブしたよ/)).toBeVisible();
   const stay = page.getByRole('menuitem', { name: 'いいえ', exact: true });
   if (!(await stay.isVisible())) await page.locator('.nq-dlg-text').tap();

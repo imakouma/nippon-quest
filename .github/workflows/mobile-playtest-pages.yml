@@ -1,26 +1,18 @@
-name: Mobile Playtest Pages
+name: Mobile Playtest Build
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: mobile-playtest-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -28,12 +20,15 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      - name: Install animation production tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
       - run: pnpm validate:content
       - run: BASE_PATH=/${{ github.event.repository.name }}/ pnpm build
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-artifact@v4
         with:
+          name: mobile-playtest-build
           path: dist
-      - id: deployment
-        uses: actions/deploy-pages@v4

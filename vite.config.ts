@@ -82,7 +82,7 @@ function serveRootDirs(dirs: string[]): Plugin {
               const path = relative(root, source);
               return (
                 isGameAssetPath(path) &&
-                (includeDeveloperTools || !/^content\/question-review-(index|first-page)\.json$/.test(path))
+                (includeProblemReview || !/^content\/question-review-(index|first-page)\.json$/.test(path))
               );
             },
           });
@@ -92,9 +92,10 @@ function serveRootDirs(dirs: string[]): Plugin {
 }
 
 const includeDeveloperTools = process.env.VITE_NQ_DEV_TOOLS === '1';
+const includeProblemReview = includeDeveloperTools || process.env.VITE_NQ_PROBLEM_REVIEW === '1';
 const reviewIndexPath = resolve(root, 'content/question-review-index.json');
 const packReviewIndex =
-  includeDeveloperTools && typeof zlib.zstdCompressSync === 'function' && existsSync(reviewIndexPath);
+  includeProblemReview && typeof zlib.zstdCompressSync === 'function' && existsSync(reviewIndexPath);
 
 function compressedReviewIndex(): Plugin {
   return {
@@ -176,11 +177,11 @@ export default defineConfig({
         sorobanTrial: resolve(root, 'soroban-trial.html'),
         battleQuestionAudit: resolve(root, 'battle-question-audit.html'),
         contextActionAudit: resolve(root, 'context-action-audit.html'),
+        ...(includeProblemReview ? { playground: resolve(root, 'playground.html') } : {}),
         ...(includeDeveloperTools
           ? {
               editor: resolve(root, 'editor.html'),
               characters: resolve(root, 'characters.html'),
-              playground: resolve(root, 'playground.html'),
               localTools: resolve(root, 'local-tools/index.html'),
               captureSimulator: resolve(root, 'local-tools/capture-simulator/index.html'),
               elementMatchups: resolve(root, 'local-tools/element-matchups/index.html'),
