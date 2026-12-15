@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import * as gpu from '../../src/rendering/orchardBattle/renderer';
+import * as scenery from '../../src/rendering/orchardBattle/grounds';
 import { stage } from '../../src/rendering/orchardBattle/stage';
 import { actionPose, battleView, near, far, trainer } from '../../src/rendering/orchardBattle/direction';
 import { projectPoint } from '../../src/rendering/orchardBattle/geometry';
@@ -47,6 +48,55 @@ it('moves a tackling actor into contact at the hit cue and back without a projec
 it('leaves room between the trainer, companion and opponent on the field', () => {
   expect(Math.hypot(near[0] - trainer[0], near[2] - trainer[2])).toBeGreaterThan(3.3);
   expect(Math.hypot(far[0] - near[0], far[2] - near[2])).toBeGreaterThan(9);
+});
+
+it('keeps the first camera drag active when a second finger moves and lifts', () => {
+  let frame!: FrameRequestCallback;
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  vi.stubGlobal('devicePixelRatio', 1);
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => (frame = callback));
+  const draw = vi.fn<NonNullable<ReturnType<typeof gpu.renderer>>['draw']>(() => () => [0, 0] as const);
+  vi.spyOn(gpu, 'renderer').mockReturnValue({ upload: () => ({ vao: {}, count: 0 }), draw });
+  vi.spyOn(scenery, 'grounds').mockReturnValue([]);
+  try {
+    const canvas = {
+      clientWidth: 960,
+      clientHeight: 540,
+      getBoundingClientRect: () => ({ width: 960 }),
+      setPointerCapture: vi.fn(),
+    } as unknown as HTMLCanvasElement;
+    const hud = { style: { setProperty: vi.fn() } } as unknown as HTMLElement;
+    stage(canvas, undefined, {
+      hud,
+      kind: 'farm',
+      enemy: 'aomori-ringoron',
+      party: [],
+      active: 0,
+      fainted: [],
+    });
+    const touch = (pointerId: number, clientX: number) =>
+      ({ pointerId, clientX, clientY: 150, button: 0 }) as PointerEvent;
+    canvas.onpointerdown!(touch(1, 100));
+    canvas.onpointermove!(touch(1, 150));
+    frame(100);
+    const firstView = draw.mock.lastCall![1];
+    canvas.onpointerdown!(touch(2, 350));
+    canvas.onpointermove!(touch(2, 420));
+    frame(200);
+    expect(draw.mock.lastCall![1]).toEqual(firstView);
+    canvas.onlostpointercapture!(touch(2, 420));
+    canvas.onpointermove!(touch(1, 180));
+    frame(300);
+    const continuedView = draw.mock.lastCall![1];
+    expect(continuedView).not.toEqual(firstView);
+    canvas.onlostpointercapture!(touch(1, 180));
+    canvas.onpointermove!(touch(1, 210));
+    frame(400);
+    expect(draw.mock.lastCall![1]).toEqual(continuedView);
+  } finally {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  }
 });
 
 it('keeps the full party in sync on swaps, knockouts and restart without zooming on attacks', async () => {

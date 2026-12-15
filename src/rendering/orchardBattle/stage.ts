@@ -88,13 +88,14 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
   let visible = true,
     partnerVisible = !!pals[index] && !knockedOut.has(index),
     exit = 0;
-  let tracking: { x: number; y: number; angle: number; tilt: number } | undefined;
+  let tracking: { pointerId: number; x: number; y: number; angle: number; tilt: number } | undefined;
   canvas.onpointerdown = (e) => {
+    if (tracking) return;
     canvas.setPointerCapture(e.pointerId);
-    tracking = { x: e.clientX, y: e.clientY, angle: drag, tilt };
+    tracking = { pointerId: e.pointerId, x: e.clientX, y: e.clientY, angle: drag, tilt };
   };
   canvas.onpointermove = (e) => {
-    if (!tracking) return;
+    if (!tracking || e.pointerId !== tracking.pointerId) return;
     drag = Math.min(
       0.62,
       Math.max(
@@ -104,8 +105,8 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
     );
     tilt = Math.min(2.5, Math.max(-1.3, tracking.tilt + (e.clientY - tracking.y) * 0.012));
   };
-  canvas.onlostpointercapture = () => {
-    tracking = undefined;
+  canvas.onlostpointercapture = (e) => {
+    if (tracking?.pointerId === e.pointerId) tracking = undefined;
   };
   let frameId: number;
   let disposed = false;
