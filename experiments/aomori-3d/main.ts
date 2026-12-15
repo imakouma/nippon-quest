@@ -146,18 +146,14 @@ function play(context: WebGL2RenderingContext) {
   const crowns = buildVillage(world);
   const river = buildRiver();
   const haru = createHaru();
-  // Railings and fences should stay intact even when they cross Haru's shoes.
+  // Only the terrain and cottage can hide a whole stretch of path. Trees stay opaque.
   const village = world.finish();
-  const landscape = ground.finish(new T.MeshLambertMaterial());
+  const terrainPaint = new T.MeshLambertMaterial();
+  const landscape = ground.finish(terrainPaint);
   scene.add(grass, guide, river.group, landscape, village, haru.root, ...crowns);
   const focus = new T.Vector3();
-  const foreground = new Set([grass.material]);
-  for (const group of [landscape, ...crowns]) {
-    group.traverse((part) => {
-      if (part instanceof T.Mesh) foreground.add(part.material);
-    });
-  }
-  for (const material of foreground) cutAwayForeground(material, focus);
+  cutAwayForeground(grass.material, focus);
+  cutAwayForeground(terrainPaint, focus);
 
   const contact = new T.Mesh(
     new T.CircleGeometry(0.36, 28),
