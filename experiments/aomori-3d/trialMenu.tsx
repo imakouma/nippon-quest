@@ -9,6 +9,9 @@ import { displayText } from '../../src/ui/ruby';
 import { t } from '../../src/ui/i18n';
 import { useModalFocus } from '../../src/ui/useModalFocus';
 import units from '../../content/units.json';
+import world from '../../content/world/japan.json';
+import area from '../../content/prefectures/aomori.json';
+import boss from '../../content/monsters/tohoku-boss-rokufuyu.json';
 import labels from './content/ja.json';
 import { base, nearbyPlace, regionName } from './field';
 import { party, TrialBag, TrialSkills } from './party';
@@ -71,6 +74,10 @@ function Panel({
   );
 }
 
+const regionalBoss = world.islands.find((region) => region.id === area.island)?.bossId;
+const bossBattle =
+  regionalBoss === boss.id ? `/?${new URLSearchParams({ debug: 'battle', enemy: boss.id })}` : undefined;
+
 function FieldPlan({ tile }: { tile: Point }) {
   const { width, tiles, key } = base;
   const height = tiles.length / width;
@@ -79,6 +86,11 @@ function FieldPlan({ tile }: { tile: Point }) {
   const top = (100 * (tile.z + 0.5)) / height;
   return (
     <>
+      {bossBattle && (
+        <a class="nq-opt trial-boss-link" href={bossBattle} target="_blank" rel="noopener">
+          <RubyLabel text={`${labels.regionalBoss} ${boss.name}`} />
+        </a>
+      )}
       <div class="field-plan">
         <canvas ref={ref} aria-label={labels.location} />
         <span class="nq-mini-hero" style={{ left: left + '%', top: top + '%' }} />
