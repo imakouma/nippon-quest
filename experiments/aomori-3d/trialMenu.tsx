@@ -1,8 +1,13 @@
 import type { ComponentChildren } from 'preact';
-import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { MenuOverlay, type MenuTab, type RoadmapNode } from '../../src/ui/field/MenuOverlay';
-import { layoutRoadmapNodes } from '../../src/scenes/overworld/roadmapLayout';
-import { menuTabs } from '../../src/scenes/overworld/menuEntries';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { MenuOverlay, type MenuTab } from '../../src/ui/field/MenuOverlay';
+import { buildRuntimeRoadmapViewModel } from '../../src/scenes/overworld/roadmap';
+import { buildMenuView, menuTabs } from '../../src/scenes/overworld/menuEntries';
+import { bundledFetchReader, loadContent, type ContentIndex } from '../../src/core/content/loader';
+import { unitSchema } from '../../src/core/content/schemas';
+import { monsterMenuArtUrl } from '../../src/rendering/menuArt';
+import { MistakeNotebook } from '../../src/ui/field/MistakeNotebook';
+import { QuestionBank } from '../../src/questions/engine/bank';
 import { useTerrain } from '../../src/ui/field/journalMapTerrain';
 import { RubyLabel } from '../../src/ui/RubyLabel';
 import { displayText } from '../../src/ui/ruby';
@@ -11,7 +16,7 @@ import { useModalFocus } from '../../src/ui/useModalFocus';
 import units from '../../content/units.json';
 import labels from './content/ja.json';
 import { base, nearbyPlace, regionName } from './field';
-import { party, TrialBag, TrialSkills } from './party';
+import { party, trialGame, TrialBag, TrialSkills } from './party';
 import type { Orbit, Point } from './walk';
 
 export type Screen = 'field' | 'menu' | 'map' | 'sign' | 'settings' | 'save' | 'bag' | 'skills' | 'unit';
@@ -88,31 +93,73 @@ function FieldPlan({ tile }: { tile: Point }) {
   );
 }
 
-function trialUnits(): RoadmapNode[] {
-  const nodes: RoadmapNode[] = units
-    .filter((u) => u.grade === 1 && u.courseKind !== 'supplementary')
-    .map(({ id, name, subject, grade }) => ({
-      id,
-      name,
-      subject,
-      grade,
-      subjectLabel: t('subjects.' + subject),
-      mastery: 0,
-      attempts: 0,
-      retention: 0,
-      prerequisiteIds: [],
-      x: 0,
-      y: 0,
-      visibility: 'revealed',
-      state: 'open',
-    }));
-  layoutRoadmapNodes(nodes);
-  return nodes;
+const roadmapUnits = new Map(
+  units.map((source) => {
+    const unit = unitSchema.parse(source);
+    return [unit.id, unit] as const;
+  }),
+);
+
+function trialRoadmap(bookshelfOnly: boolean) {
+  return buildRuntimeRoadmapViewModel({
+    content: { units: roadmapUnits },
+    game: trialGame,
+    bookshelfOnly,
+    revealAll: false,
+    now: Date.now(),
+    subjectLabel: (subject) => t(`subjects.${subject}`),
+  });
+}
+
+const trialQuestionBank = new QuestionBank();
+let contentRequest: Promise<ContentIndex> | undefined;
+function loadTrialContent() {
+  return (contentRequest ??= loadContent(bundledFetchReader(import.meta.env.BASE_URL + 'content')).catch(
+    (error: unknown) => {
+      contentRequest = undefined;
+      throw error;
+    },
+  ));
 }
 
 export function TrialMenu({ screen, show, tile, orbit, grid, toggleGrid, remember, restore }: Props) {
-  const roadmap = useMemo(trialUnits, []);
+  const [catalog, setCatalog] = useState<ContentIndex>();
+  const [catalogFailed, setCatalogFailed] = useState(false);
+  const [focusUnit, setFocusUnit] = useState<string>();
   const [tab, setTab] = useState<MenuTab>('roadmap');
+  const wantsCatalog = screen === 'menu' && (tab === 'monsters' || tab === 'specialties');
+  const needsContent = wantsCatalog || (screen === 'menu' && tab === 'mistakes');
+  useEffect(() => {
+    if (!needsContent || catalog) return;
+    let current = true;
+    setCatalogFailed(false);
+    void loadTrialContent().then(
+      (content) => {
+        if (current) setCatalog(content);
+      },
+      () => {
+        if (current) setCatalogFailed(true);
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [needsContent, catalog]);
+  const catalogView = useMemo(
+    () =>
+      catalog && wantsCatalog
+        ? buildMenuView({
+            content: catalog,
+            game: trialGame,
+            tab,
+            getStats: () => trialGame.player.baseStats,
+            revealAll: false,
+            heroArt: () => party[0]!.art ?? '',
+            monsterArt: monsterMenuArtUrl,
+          })
+        : undefined,
+    [catalog, tab, wantsCatalog],
+  );
   const [saved, setSaved] = useState(false);
   const [unit, setUnit] = useState('');
   const close = () => show('field');
@@ -188,21 +235,47 @@ export function TrialMenu({ screen, show, tile, orbit, grid, toggleGrid, remembe
       </Panel>
     );
   }
-  const empty = tab === 'mistakes' ? t('field.mistakeEmpty') : t('field.dexEmpty');
+  if (tab === 'mistakes') {
+    const returnToMenu = () => setTab('roadmap');
+    return catalog ? (
+      <MistakeNotebook
+        content={catalog}
+        bank={trialQuestionBank}
+        getGame={() => trialGame}
+        onBack={returnToMenu}
+        onClose={close}
+        onReview={async () => false}
+        onStamp={() => {}}
+      />
+    ) : (
+      <Panel title={t('field.tabMistakes')} close={returnToMenu} back>
+        <RubyLabel text={catalogFailed ? labels.catalogError : labels.catalogLoading} />
+      </Panel>
+    );
+  }
+  const empty = wantsCatalog
+    ? (catalogView?.empty ?? (catalogFailed ? labels.catalogError : labels.catalogLoading))
+    : t('field.dexEmpty');
   return (
     <MenuOverlay
       tab={tab}
       tabs={menuTabs(0)}
       party={party}
-      entries={[]}
+      entries={catalogView?.entries ?? []}
       empty={empty}
       message={null}
-      roadmap={roadmap}
+      roadmapView={trialRoadmap}
+      focusKey={focusUnit}
+      initialHome={!focusUnit}
       onRoadmapSelect={(id) => {
-        setUnit(roadmap.find((u) => u.id === id)?.name ?? t('field.tabRoadmap'));
+        setFocusUnit(id);
+        setUnit(roadmapUnits.get(id)?.name ?? t('field.tabRoadmap'));
         show('unit');
       }}
-      onTab={setTab}
+      onTab={(next) => {
+        setFocusUnit(undefined);
+        setTab(next);
+      }}
       onAct={() => {}}
       onClose={close}
       onSkills={() => show('skills')}
