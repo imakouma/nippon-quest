@@ -1,4 +1,4 @@
-# ニホンクエスト（仮）— Antigravity 制作キット
+# ウィズダム・マスターズ（仮）— Antigravity 制作キット
 
 小学生向け「ゲームが主体・勉強が要素」のドット絵 RPG を、Antigravity（Gemini / Claude）＋ ChatGPT（画像編集）で作るためのドキュメント一式です。
 

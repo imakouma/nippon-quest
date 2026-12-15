@@ -1,4 +1,4 @@
-# NIHON QUEST repository guide
+# WISDOM MASTERS repository guide
 
 このファイルは、リポジトリを扱う AI と開発者向けの最短の入口です。
 作業前に `.agent/rules/nihonquest.md` を読み、仕様判断が必要なら
@@ -63,7 +63,7 @@
   作業前に `docs/references/POKEHEARTGOLD.md` を読む。
 - 参考は責務分割・状態遷移・処理順序に限定し、キャラクター、名称、文言、画像、
   音楽、マップ、数値データ、ROM、原文コードのまとまった複製を取り込まない。
-- 外部リポジトリは読み取り専用とし、NIHON QUEST の submodule や symlink にしない。
+- 外部リポジトリは読み取り専用とし、WISDOM MASTERS の submodule や symlink にしない。
 - ゲーム完成時は、同文書の「完成時の削除手順」を必ず実行し、完成版と公開物から
   参考の形跡を除去する。ただし必要なライセンス表示や出典は隠さない。Git 履歴まで
   除去する場合は、破壊的操作のため別途明示承認を得る。
@@ -81,9 +81,9 @@
 - 正規プレビューは必ず `pnpm nrd` で起動する。どのworktreeから実行しても `codex/publish-problem-review-20261116` のcheckoutを参照し、統合コミット更新後のリクエストでは再ビルドする。既存の正規サーバーをkillして作業版へ置き換えることは禁止。`/__integrated-preview` のroot/headで配信元を確認する。作業版は4175以降を使う。統合ブランチ名を変更する場合は `scripts/integrated-preview.ts` も更新する。
 - マージ前の変更は他の worktree へ自動共有されない。別チャットの成果が必要な場合は、統合済みコミットを取り込んでから実装・プレビューを続ける。
 
-## NIHON QUEST の休止チャット・旧ブランチ再開時
+## WISDOM MASTERS の休止チャット・旧ブランチ再開時
 
-対象は NIHON QUEST（education-2d-RPG / nippon-quest）とその全worktree。この規則は古いcheckout内の起動手順より優先する。
+対象は WISDOM MASTERS（education-2d-RPG / nippon-quest）とその全worktree。この規則は古いcheckout内の起動手順より優先する。
 
 - 休止・完了したチャットの再開時、および別ブランチへ切り替えた直後は、編集・検証・プレビュー起動の前に現行ブランチ、HEAD、git statusを確認する。
 - 未コミット変更（未追跡ファイルを含む）を復元可能な形で保護し、その時点の統合ブランチ `codex/publish-problem-review-20261116` のHEADを取得して、専用作業ブランチへ通常mergeする。古い固定コミットとの比較だけで済ませない。`reset --hard`・変更破棄・共有checkoutの直接編集は禁止。
@@ -139,4 +139,4 @@ pnpm build
 
 ## 資料室と会話内容の同期
 
-NIHON QUEST に関する会話で決定・修正・検討案や制作／実装状況が変わった場合は、ユーザーから毎回依頼されなくても、該当する計画書とストーリー・アート・技・ポータルの各資料室を照合し、関連するものを同じターンで更新・確認する。決定／案／未決／現行実装を区別する。具体的な対象、公開手順、例外や報告は `docs/REFERENCE_ROOM_SYNC.md` に従う。更新できない対象は未反映と理由を報告する。
+WISDOM MASTERS に関する会話で決定・修正・検討案や制作／実装状況が変わった場合は、ユーザーから毎回依頼されなくても、該当する計画書とストーリー・アート・技・ポータルの各資料室を照合し、関連するものを同じターンで更新・確認する。決定／案／未決／現行実装を区別する。具体的な対象、公開手順、例外や報告は `docs/REFERENCE_ROOM_SYNC.md` に従う。更新できない対象は未反映と理由を報告する。
