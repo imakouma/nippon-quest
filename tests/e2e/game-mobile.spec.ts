@@ -757,6 +757,13 @@ test('スマホでチャージ技を選んだ仲間が先に倒れてもMPとゲ
     state.player.subjectGauges.sansu = 50;
     state.enemy.stats.spd = 999;
     state.enemy.skills = [];
+    state.ruleset = {
+      ...state.ruleset,
+      enemyTactics: {
+        ...state.ruleset.enemyTactics,
+        weights: { attack: 1, skill: 0, defend: 0 },
+      },
+    };
     battle.askSkill = async () => ({ score: 1, timeMs: 1, attempts: 1 });
     battle.syncViews();
     battle.showCommands();
