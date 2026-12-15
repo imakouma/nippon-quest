@@ -272,7 +272,10 @@ for (const viewport of [
     expect(searches.baseline).toBeGreaterThan(0);
     expect(searches).toMatchObject({ item: 0, swap: 0 });
     for (const menu of ['item', 'swap']) {
-      await page.locator(`[data-cmd="${menu}"]`).click();
+      const command = page.locator(`[data-cmd="${menu}"]`);
+      // A touch activation can reach click without first focusing the command (WebKit).
+      if (viewport.width === 640) await command.evaluate((button: HTMLButtonElement) => button.click());
+      else await command.click();
       const options = page.locator('.nq-menu .nq-opt');
       await expect(options.first()).toBeVisible();
       await expect(options.first()).toBeFocused();
@@ -351,7 +354,8 @@ for (const viewport of [
       const beforeBack = await battleSnapshot();
       await page.getByRole('button', { name: /もどる/ }).focus();
       await page.keyboard.press('z');
-      await expect(page.locator('[data-cmd="skill"]')).toBeVisible();
+      await expect(command).toBeFocused();
+      await expect(command).toHaveAttribute('aria-current', 'true');
       expect(await battleSnapshot()).toEqual(beforeBack);
     }
     expect(errors).toEqual([]);
