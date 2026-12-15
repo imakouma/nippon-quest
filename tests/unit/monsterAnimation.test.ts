@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import type Phaser from 'phaser';
+import { createMonsterSprite } from '../../src/scenes/battle/monsterAnimation';
 import { monsterAnimationSpec } from '../../src/rendering/monsterAnimation';
 
 describe('モンスターのコマ差分', () => {
@@ -15,4 +17,24 @@ describe('モンスターのコマ差分', () => {
     expect(monsterAnimationSpec('not-in-game-character')).toBeUndefined();
     expect(monsterAnimationSpec('unreleased-form-id')).toBeUndefined();
   });
+});
+
+it('登録済みのアニメでは静止画を生成せず、シートが欠けたときだけ静止画を使う', () => {
+  const sprite = { setData: vi.fn(), on: vi.fn(), play: vi.fn() };
+  const exists = vi.fn(() => true);
+  const image = vi.fn().mockReturnValue({});
+  const scene = {
+    textures: { exists },
+    anims: { exists: () => true },
+    add: { sprite: () => sprite, image },
+  } as unknown as Phaser.Scene;
+  const staticTexture = vi.fn(() => 'mon.aomori-ringoron');
+
+  expect(createMonsterSprite(scene, 'aomori-ringoron', 10, 20, staticTexture)).toBe(sprite);
+  expect(staticTexture).not.toHaveBeenCalled();
+
+  exists.mockReturnValue(false);
+  createMonsterSprite(scene, 'aomori-ringoron', 10, 20, staticTexture);
+  expect(staticTexture).toHaveBeenCalledOnce();
+  expect(image).toHaveBeenCalledWith(10, 20, 'mon.aomori-ringoron');
 });
