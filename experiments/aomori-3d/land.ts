@@ -3,7 +3,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { createRng } from '../../src/core/rng';
 import { STAIRS_TILE } from '../../src/core/world/ground';
 import { cardinal, crops, paintGround, path, sand } from './groundTexture';
-import { background, fieldWidth, fieldHeight, height, tileAt, walkable } from './field';
+import { regionId, background, fieldWidth, fieldHeight, height, tileAt, walkable } from './field';
 import type { Scenery } from './scenery';
 
 const cube = new T.BoxGeometry();
@@ -19,8 +19,8 @@ const seams = [
 ];
 
 export function buildGround(world: Scenery, occupied: ReadonlySet<number>) {
-  const rng = createRng('aomori:blossoms');
-  const soil = createRng('aomori:earth');
+  const rng = createRng(regionId + ':blossoms');
+  const soil = createRng(regionId + ':earth');
   const positions: number[] = [],
     uvs: number[] = [],
     indices: number[] = [],
@@ -45,7 +45,10 @@ export function buildGround(world: Scenery, occupied: ReadonlySet<number>) {
     }
   }
   function blossoms(x: number, y: number, z: number) {
-    const tint = rng.pick([0xfffbda, 0xffbc18, 0xff7350, 0xff93ac, 0xc498ff]);
+    const tint =
+      regionId === 'hokkaido'
+        ? rng.pick([0xbd94ff, 0x9976ef, 0xfffbda, 0xffbc18])
+        : rng.pick([0xfffbda, 0xffbc18, 0xff7350, 0xff93ac, 0xc498ff]);
     for (let i = 0; i < 3; i++) {
       const a = x + rng.next() * 0.6 - 0.3,
         b = z + rng.next() * 0.5 - 0.25,

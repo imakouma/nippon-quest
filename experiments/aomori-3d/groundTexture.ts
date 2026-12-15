@@ -2,7 +2,16 @@ import * as T from 'three';
 import { createRng } from '../../src/core/rng';
 import { ROAD_TILE, STAIRS_TILE } from '../../src/core/world/ground';
 import { viewTileAt, VIEW } from '../../src/rendering/overworld/overworldView';
-import { background, fieldWidth, fieldHeight, height, tileAt, treeAt, structureTiles } from './field';
+import {
+  regionId,
+  background,
+  fieldWidth,
+  fieldHeight,
+  height,
+  tileAt,
+  treeAt,
+  structureTiles,
+} from './field';
 
 export const cardinal = [
   [0, -1],
@@ -15,6 +24,7 @@ export const sand = (id: number) => id === 147 || id === 148;
 export const crops = (id: number) => id === 155 || id === 156;
 
 const patches: Record<number, string> = {
+  12: '#82955c',
   149: '#63ae40',
   150: '#53a53d',
   151: '#8db050',
@@ -23,6 +33,7 @@ const patches: Record<number, string> = {
   154: '#78c58e',
   155: '#86c249',
   156: '#d5c347',
+  158: '#98cb51',
   159: '#8cb053',
   161: '#cbbeaa',
   162: '#d6cbb8',
@@ -36,8 +47,17 @@ function meadow(ctx: CanvasRenderingContext2D) {
   tint.width = fieldWidth;
   tint.height = fieldHeight;
   const pen = tint.getContext('2d')!;
+  const grass = {
+    hokkaido: '#8ed774',
+    aomori: '#9cdb4e',
+    iwate: '#8bcd59',
+    akita: '#a8d453',
+    miyagi: '#89d66b',
+    yamagata: '#abd850',
+    fukushima: '#96d85e',
+  }[regionId];
   for (let i = 0; i < background.length; i++) {
-    pen.fillStyle = patches[background[i]!] ?? '#9cdb4e';
+    pen.fillStyle = patches[background[i]!] ?? grass;
     pen.fillRect(i % fieldWidth, Math.floor(i / fieldWidth), 1, 1);
   }
   ctx.drawImage(tint, -0.5, -0.5, fieldWidth, fieldHeight);
@@ -64,7 +84,7 @@ export function paintGround(occupied: ReadonlySet<number>) {
   canvas.width = fieldWidth * unit;
   canvas.height = fieldHeight * unit;
   const ctx = canvas.getContext('2d')!;
-  const rng = createRng('aomori:turf');
+  const rng = createRng(regionId + ':turf');
   ctx.scale(unit, unit);
   ctx.translate(0.5, 0.5);
   meadow(ctx);

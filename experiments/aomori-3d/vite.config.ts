@@ -11,9 +11,9 @@ export default defineConfig({
       allow: [
         '.',
         source('src'),
-        source('maps/aomori-field.json'),
+        source('maps'),
         source('public/worldmap.json'),
-        source('assets/field-objects/aomori'),
+        source('assets/field-objects'),
         source('content'),
         source('assets/sprites'),
         source('node_modules'),

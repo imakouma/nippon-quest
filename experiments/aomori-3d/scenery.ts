@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { createRng, type Rng } from '../../src/core/rng';
 import { RIDGE_TILE, PREFECTURE_BORDER_TILE } from '../../src/core/world/ground';
-import { background, fieldWidth, height, structureTiles, treeAt } from './field';
+import { regionId, background, fieldWidth, height, structureTiles, treeAt } from './field';
 
 const rock = new T.DodecahedronGeometry(0.5);
 const crag = new T.CylinderGeometry(0.09, 0.5, 1, 6).toNonIndexed();
@@ -137,16 +137,40 @@ for (const geometry of [branch, leaf, apple, rock, crag, stone]) {
 }
 
 function addApple(tree: Scenery, x: number, y: number, z: number, size: number, rng: Rng, golden: boolean) {
-  tree.put(
-    apple,
-    golden ? rng.pick([0xffbf15, 0xffda31, 0xffe137]) : rng.pick([0xe52622, 0xf6381a, 0xff5025]),
-    x,
-    y,
-    z,
-    size,
-    size,
-    size,
-  );
+  if (regionId === 'yamagata') {
+    // Two stems meet above each pair of smaller cherries.
+    for (const side of [-1, 1]) {
+      tree.put(
+        branch,
+        0x684533,
+        x + side * size * 0.13,
+        y + size * 0.26,
+        z,
+        0.028,
+        size * 0.56,
+        0.028,
+        side * 0.52,
+      );
+      tree.put(
+        apple,
+        side > 0 ? 0xe11d36 : 0xff4431,
+        x + side * size * 0.29,
+        y,
+        z,
+        size * 0.6,
+        size * 0.61,
+        size * 0.58,
+      );
+    }
+    return;
+  }
+  const tint =
+    regionId === 'fukushima'
+      ? rng.pick([0xff847b, 0xffaa82, 0xffb88a])
+      : golden
+        ? rng.pick([0xffbf15, 0xffda31, 0xffe137])
+        : rng.pick([0xe52622, 0xf6381a, 0xff5025]);
+  tree.put(apple, tint, x, y, z, size, size, size);
   tree.put(branch, 0x63391d, x + 0.017, y + size * 0.48, z, 0.041, 0.129, 0.041, -0.24);
   tree.put(leaf, 0xb6df3b, x + 0.107, y + size * 0.62, z, 0.22, 0.087, 0.14, 0.43);
   tree.put(leaf, 0xffddad, x - size * 0.29, y + size * 0.25, z + size * 0.36, 0.057, 0.075, 0.051, -0.35);
@@ -270,7 +294,7 @@ export function buildVegetation(occupied: ReadonlySet<number>, landmarkBounds: r
   const plants = new Scenery();
   const apples = [0, 1, 2, 3].map(orchardTree);
   const pen = new T.Object3D();
-  const rng = createRng('aomori:woodland');
+  const rng = createRng(regionId + ':woodland');
   const identity = new T.Matrix4();
   for (const [i, id] of background.entries()) {
     const x = i % fieldWidth,
@@ -306,9 +330,14 @@ export function buildVegetation(occupied: ReadonlySet<number>, landmarkBounds: r
       tilePlants.put(stone, 0x92887a, x, y + 0.45, z, 0.94, 0.28, 0.94);
       tilePlants.put(stone, 0xb8af98, x, y + 0.65, z, 0.99, 0.14, 0.99);
     } else if (tree?.kind === 'forest') {
-      const h = rng.next() * 0.28 + 0.62;
+      const spruce = regionId === 'hokkaido' && tree.variant === 1;
+      const h = rng.next() * 0.28 + (spruce ? 0.94 : 0.62);
       tilePlants.put(branch, 0x713820, x, y + 0.2, z - 0.24, 0.17, 0.48, 0.17);
-      const tone = tree.variant === 0 ? [0x287447, 0x549f3a, 0x88ba37] : [0x14614a, 0x2d904f, 0x63b747];
+      const tone = spruce
+        ? [0x175947, 0x217b5c, 0x51a477]
+        : tree.variant === 0
+          ? [0x287447, 0x549f3a, 0x88ba37]
+          : [0x14614a, 0x2d904f, 0x63b747];
       for (let k = 0; k < 3; k++) {
         const w = 1 - k * 0.16;
         tilePlants.put(
@@ -324,7 +353,7 @@ export function buildVegetation(occupied: ReadonlySet<number>, landmarkBounds: r
           rng.next() * Math.PI,
         );
       }
-    } else if (id === 151 || id === 152 || id === 162) {
+    } else if (id === 12 || id === 151 || id === 152 || id === 162) {
       const h = id === 152 ? 0.85 : 0.61;
       tilePlants.put(rock, 0x746e60, x, y + 0.09, z - 0.21, 0.96, h, 0.83, 0.3, i);
       tilePlants.put(

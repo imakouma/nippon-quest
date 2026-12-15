@@ -1,3 +1,7 @@
+import { hokkaidoModel } from './hokkaido';
+import { ouNorthModel } from './ouNorth';
+import { ouSouthModel } from './ouSouth';
+import type { RegionId } from './regions';
 import { peaks } from './peaks';
 import { exhibit } from './exhibits';
 import { waterside } from './waterside';
@@ -141,7 +145,10 @@ function railcar() {
   return m;
 }
 
-export function modelFor(id: string) {
+export function modelFor(id: string, region: RegionId = 'aomori') {
+  if (region === 'hokkaido') return hokkaidoModel(id);
+  if (region === 'iwate' || region === 'akita') return ouNorthModel(id);
+  if (region !== 'aomori') return ouSouthModel(id);
   switch (id) {
     case 'aomori-sannai-pillars':
       return pillars();

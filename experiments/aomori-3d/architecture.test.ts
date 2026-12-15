@@ -1,5 +1,7 @@
 import { Box3, BoxGeometry, InstancedMesh, Mesh, Vector3 } from 'three';
 import { expect, test } from 'vitest';
+import { createField } from './fieldModel';
+import { regionIds } from './regions';
 import { landmarks, tileSize } from './field';
 import { buildLandmarks, placeLandmark } from './landmarks';
 import { buildVegetation, Scenery } from './scenery';
@@ -49,3 +51,23 @@ test('背景パーツの幅・奥行き・高さを比較する', () => {
   expect(prop.intersects([new Box3(new Vector3(0.4, 0.5, 0.4), new Vector3(2, 2, 2))])).toBe(true);
   expect(prop.intersects([new Box3(new Vector3(0.4, 2.1, 0.4), new Vector3(2, 3, 2))])).toBe(false);
 });
+
+test.each(regionIds.filter((id) => id !== 'aomori'))(
+  '%s の全名所が原図と同じ接地点・幅・向きに収まる',
+  (id) => {
+    const region = createField(id);
+    for (const object of region.landmarks) {
+      const placed = placeLandmark(object, region);
+      expect(placed, object.name).toBeDefined();
+      const { model, width, ground } = placed!;
+      const bounds = new Box3().setFromObject(model);
+      const size = bounds.getSize(new Vector3());
+      expect(size.x, object.name).toBeCloseTo(width);
+      expect(size.y, object.name).toBeGreaterThan(0);
+      expect(size.z, object.name).toBeGreaterThan(0);
+      expect(bounds.min.y, object.name).toBeCloseTo(ground);
+      expect(bounds.max.z, object.name).toBeCloseTo(object.y / region.tileSize - 0.5);
+      expect((bounds.min.x + bounds.max.x) / 2, object.name).toBeCloseTo(object.x / region.tileSize - 0.5);
+    }
+  },
+);
