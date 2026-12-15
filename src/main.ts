@@ -73,6 +73,12 @@ const debugBattle =
       }
     : null;
 
+// The local 3D showcase uses the real battle scene without replacing the player's save.
+const orchardPreview =
+  !!debugBattle &&
+  params.get('battleView') === '3d' &&
+  isLocalDevelopmentUrl(new URL(location.href), import.meta.env.DEV);
+
 const gameRoot = document.getElementById('game-root')!;
 const uiLayer = document.getElementById('ui-layer')!;
 function reloadForRetry(action: StartupRetryAction): void {
@@ -168,7 +174,9 @@ const game = new Phaser.Game({
   scene: [BootScene, TitleScene],
 });
 
-attachOverlay(gameRoot, uiLayer);
+attachOverlay(gameRoot, uiLayer, (width, height) => {
+  if (game.isBooted) game.scale.setParentSize(width, height);
+});
 document.getElementById('nq-startup')?.remove();
 
 game.events.on('boot:progress', (v: number) => {
@@ -205,7 +213,7 @@ game.events.on('boot:error', (e: unknown) => {
   showError(t('ui.loadError'), () => location.reload());
 });
 let activeSlot: SlotId = 1;
-const autosave = new AutosaveCoordinator(save);
+const autosave = new AutosaveCoordinator(orchardPreview ? () => Promise.resolve() : save);
 let explicitGameCommit = false;
 const gamePersistence: GamePersistencePort = {
   async commit(state) {
@@ -386,7 +394,11 @@ game.events.on('title:start', async (options?: NewGameOptions, slot: SlotId = 1)
       ]);
       firstMapPreparation = undefined;
       activeSlot = slot;
-      const next = createNewGame(selectedOptions, Date.now(), content.settings.levelCaps.heroInitial);
+      let next = createNewGame(selectedOptions, Date.now(), content.settings.levelCaps.heroInitial);
+      if (orchardPreview && params.get('party') === 'aomori') {
+        const { previewParty } = await import('./scenes/battle/orchardPreview');
+        next = previewParty(next, content);
+      }
       setSfxVolume(next.settings.seVolume);
       game.registry.remove('adventureGoal');
       game.registry.set('game', next);
