@@ -5,7 +5,11 @@ import { createNewGame } from '../../src/core/state/newGame';
 import { migrate } from '../../src/core/state/migrations';
 import { SCHEMA_VERSION, gameStateSchema } from '../../src/core/state/schema';
 import { normalizeLevelCaps } from '../../src/core/state/levelCaps';
-import { exportJson, importJson, summarizeSlot } from '../../src/core/state/save';
+import { summarizeSlot } from '../../src/core/state/save';
+import {
+  exportGameJson as exportJson,
+  importGameJson as importJson,
+} from '../../src/core/state/serialization';
 import { recordPlayDuration, recordPlayInterval, recordPlayMinute } from '../../src/core/state/playTime';
 import {
   ROADMAP_GRANDFATHERED_PREFIX,
@@ -493,16 +497,16 @@ describe('GameState', () => {
     delete s.progress;
     expect(() => migrate(s)).toThrow(/壊れています/);
   });
-  it('スロット一覧では壊れたセーブを続行可能にしない', () => {
+  it('スロット一覧では壊れたセーブを続行可能にしない', async () => {
     const broken = { ...fresh(), progress: undefined };
-    expect(summarizeSlot(2, broken)).toEqual({ slot: 2, exists: false, corrupted: true });
+    expect(await summarizeSlot(2, broken)).toEqual({ slot: 2, exists: false, corrupted: true });
   });
-  it('旧バージョンのスロット概要も移行後の値から作る', () => {
+  it('旧バージョンのスロット概要も移行後の値から作る', async () => {
     const legacy = structuredClone(fresh()) as ReturnType<typeof fresh> & { schemaVersion: number };
     legacy.schemaVersion = 2;
     delete (legacy.learning as Partial<typeof legacy.learning>).attempts;
     delete (legacy.learning as Partial<typeof legacy.learning>).conceptStates;
-    expect(summarizeSlot(1, legacy)).toMatchObject({ slot: 1, exists: true, name: 'ハル' });
+    expect(await summarizeSlot(1, legacy)).toMatchObject({ slot: 1, exists: true, name: 'ハル' });
   });
 });
 

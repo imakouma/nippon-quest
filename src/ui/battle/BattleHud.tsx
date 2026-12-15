@@ -375,20 +375,17 @@ export function BattleHud({ store }: { store: HudStore }) {
     if (!menuOpen && !s.result && !s.question) advance();
   };
 
-  const bigMenu = s.menu === 'skills' || s.menu === 'items' || s.menu === 'swap';
+  const visibleMessage = menuOpen || s.question || s.result ? null : s.message;
   const bossBattle = !!s.enemy?.isBoss;
 
   return (
     <div ref={battleRef} class="nq-battle" onClick={onStageClick}>
-      {s.message && s.menu !== 'commands' && (
-        <div class={`nq-win nq-box ${bossBattle ? 'nq-box-boss' : ''}`} onClick={() => !bigMenu && advance()}>
+      {visibleMessage && (
+        <div class="nq-win nq-box" onClick={advance}>
           <p class="nq-box-text">
-            <span class="nq-box-star" aria-hidden="true">
-              ＊
-            </span>
             <TypedText segments={tw.segments} n={tw.n} />
           </p>
-          {tw.done && waits(s.message) && (
+          {tw.done && waits(visibleMessage) && (
             <span class="nq-box-next" aria-label={t('battle.tapToAdvance')}>
               ▼
             </span>
@@ -404,7 +401,7 @@ export function BattleHud({ store }: { store: HudStore }) {
       <div class={`nq-panel ${bossBattle ? 'nq-panel-boss' : ''}`}>
         {s.enemy && <EnemyWindow e={s.enemy} />}
       </div>
-      {!s.intro && !s.result && (
+      {!s.intro && !s.result && !visibleMessage && (
         <div class="nq-bottom-rail">
           {s.menu === 'commands' && (
             <div class="nq-bottom-command-slot">

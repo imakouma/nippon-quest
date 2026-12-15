@@ -544,6 +544,62 @@
           "text": "『何[なに]もない』を 消[け]して、『目[め]に 見[み]えない つながりを 守[まも]る 湿原[しつげん]』と 書[か]きなおしたよ。"
         }
       ]
+    },
+    {
+      "id": "ev-hokkaido-yuki-matsuri",
+      "motifId": "yuki-matsuri",
+      "trigger": {
+        "map": "hokkaido-field",
+        "objectName": "event_hokkaido_yuki-matsuri"
+      },
+      "once": true,
+      "cutinImageKey": "motif.hokkaido.yuki-matsuri",
+      "dialogue": [
+        {
+          "speaker": "雪[ゆき]まつりの 係[かかり]の 人[ひと]",
+          "text": "雪[ゆき]で 作[つく]った 大[おお]きな 像[ぞう]が ならんでいるよ。冬[ふゆ]の あそびの もんだいだ！"
+        }
+      ],
+      "question": {
+        "subject": "seikatsu",
+        "gradeRange": [
+          1,
+          2
+        ],
+        "tags": [
+          "prefecture:hokkaido",
+          "event:yuki-matsuri"
+        ]
+      },
+      "rewardByScore": [
+        {
+          "min": 1,
+          "reward": {
+            "xp": 40,
+            "gold": 100
+          }
+        },
+        {
+          "min": 0.5,
+          "reward": {
+            "xp": 20,
+            "gold": 50
+          }
+        },
+        {
+          "min": 0,
+          "reward": {
+            "xp": 10,
+            "gold": 10
+          }
+        }
+      ],
+      "afterDialogue": [
+        {
+          "speaker": "雪[ゆき]まつりの 係[かかり]の 人[ひと]",
+          "text": "せいかい！ さむい 冬[ふゆ]も、みんなで あそべば たのしいね。"
+        }
+      ]
     }
   ],
   "shop": [],

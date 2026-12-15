@@ -1,5 +1,5 @@
 import { z } from 'zod/v3';
-import { AccountSaves, type AccountDisk } from './accountSaves';
+import type { AccountSaves, AccountDisk } from './accountSaves';
 import { cloudSlotSchema } from './cloudProtocol';
 import type { LoginProvider } from '../../shared/account';
 
@@ -52,6 +52,7 @@ export function initializeAccount(disk: AccountDisk): Promise<void> {
       available = true;
       providers = session.providers;
       if (session.userId) {
+        const { AccountSaves } = await import('./accountSaves');
         const owner = session.userId;
         const locks = globalThis.navigator?.locks;
         const acquired = locks
