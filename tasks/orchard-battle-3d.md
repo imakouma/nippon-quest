@@ -109,3 +109,14 @@
 - 左右のボタンの幅と縦画面のコマンドの高さを参照して、カメラが動いても控えの表示がコマンドに重ならないようにした。Chromiumでコマンド・技・道具・交代・チャージの各画面を21サイズで再検査し、105通りで表示領域と重なりの検査を通過。
 - 試作のVite単独ビルド、試作テスト21件、関連テスト6件が成功。標準の `pnpm check:fast` は既存の `.vercel/output/` 内の生成物で停止。生成物を除いたESLintと整形、依存方向の検査は成功。実機、本編用の全件検査、リリース検査は対象外。4174・本番は未変更。
 - [iPhone 13相当のWebKit・縦](../docs/verification/orchard-battle-3d/v8-iphone.png)と[Pixel 5相当のChromium・横](../docs/verification/orchard-battle-3d/v8-pixel.png)。両方の縦横で3視点、主人公と仲間3体と敵のHP、縦4コマンド、技選択、チャージ取消、コダマルとイズミコへの交代、逃走、再戦を確認。再戦時は編成とHPが初期状態へ戻った。
+
+## 第9案　本編のスマホ版と同じ画面比率
+
+- 本編の `src/ui/overlay.ts` と `src/main.ts` の960×540、中央配置、`src/ui/app.css` のセーフエリアと縦持ち案内を基準にする。第8案の端末いっぱいに縦横比を変える方式を終了する。横持ちでは16:9の同じ枠にフィールド・HP・ダメージ・操作・問題を収め、縦持ちでは本編と同じ文言で回転を案内する。
+- 対象はりんご園のローカル試作。3体編成、縦4コマンド、HP表示と戦闘ルールを維持する。ストーリー・アート・技資料室とポータルの掲載内容への変更はない。
+
+### 第9案の実装と確認結果
+
+- 本編の `STAGE_W` と `STAGE_H` から画面比率を取り、セーフエリア内に収まる最大の枠を中央に置く。カメラの投影、HP、ダメージ、コマンドと問題が同じ枠を使う。iPhone相当のWebKitで再回転後に案内だけ残るケースがあったため、表示領域の実寸で向きを判定するように変更した。
+- [縦持ちの案内](../docs/verification/orchard-battle-3d/v9-portrait.png)と横持ちの[iPhone 13相当](../docs/verification/orchard-battle-3d/v9-iphone.png)・[Pixel 5相当](../docs/verification/orchard-battle-3d/v9-pixel.png)をブラウザで確認。WebKitでは664×390と844×390、Chromiumでは727×393と851×393で、回転案内からの復帰、3視点、技一覧、チャージ取消、交代、逃走・再戦をタップ確認。端末の再回転でもHPと編成を維持。5画面×21サイズで枠と操作領域の重なり・見切れを検査した。
+- 開発用の回帰検査は `E2E_USE_DEV_SERVER=1 pnpm exec playwright test tests/e2e/orchard-battle.spec.ts`。試作単独のビルド、画面比率の回帰検査、試作のテスト21件、整形、依存方向、アプリ・サーバーの型検査が成功。`pnpm check:fast` は既存の `.vercel/output/` で停止し、同フォルダを除いたESLintは成功。`pnpm typecheck:tests` は既存の `tests/unit/integratedPreview.test.ts` 157行目で停止。実機・本編の共通E2E・リリース検査は未実施。4174と本番は未変更。

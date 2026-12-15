@@ -4,11 +4,9 @@
   font-family: 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
   --ink: #122f46;
   --glass: linear-gradient(115deg, #0b283eea, #17384edd);
-  --gutter: clamp(13px, 4vmin, 38px);
-  --bottom: max(var(--gutter), env(safe-area-inset-bottom));
-  --unit: clamp(15px, min(2.46vmin, 1.94vw), 23px);
+  --unit: clamp(14px, min(2.46dvh, 2.46vw / var(--aspect)), 23px);
   color: #fff;
-  background: #6abdff;
+  background: #0b0d16;
   font-weight: 800;
   font-size: var(--unit);
   user-select: none;
@@ -18,12 +16,46 @@
 * {
   box-sizing: border-box;
 }
+/* Fit the same stage as the main game inside the phone's safe area. */
 body {
+  position: fixed;
+  inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
   margin: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
   overflow: hidden;
 }
+#battle {
+  position: relative;
+  width: min(100cqw, 100cqh * var(--aspect));
+  aspect-ratio: var(--aspect);
+  container-type: size;
+  overflow: hidden;
+}
+#nq-orientation-notice {
+  display: none;
+  text-align: center;
+  font-size: clamp(22px, 6vw, 36px);
+}
+#nq-orientation-notice span {
+  color: #ffd447;
+  font-size: 48px;
+}
+#nq-orientation-notice p {
+  margin: 24px 0 0;
+}
+@container (orientation: portrait) {
+  #nq-orientation-notice {
+    display: block;
+  }
+  #battle {
+    display: none;
+  }
+}
 canvas {
-  position: fixed;
+  position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -35,7 +67,8 @@ canvas:active {
   cursor: grabbing;
 }
 #hud {
-  position: fixed;
+  --gutter: clamp(9px, 4cqh, 38px);
+  position: absolute;
   inset: 0;
   pointer-events: none;
 }
@@ -56,12 +89,12 @@ button,
 #hud {
   --rail: 10.25rem;
   --charge: 9.6rem;
-  --plate: min(9.2rem, 31vw);
-  --edge: calc(var(--plate) / 2 + max(5px, env(safe-area-inset-left), env(safe-area-inset-right)));
+  --plate: min(9.2rem, 31cqw);
+  --edge: calc(var(--plate) / 2 + 5px);
   --space: calc(var(--plate) + 0.2rem);
   --front: clamp(
     calc(var(--edge) + var(--space)),
-    var(--ally-x, 45vw),
+    var(--ally-x, 45cqw),
     calc(100% - var(--edge) - var(--space))
   );
 }
@@ -74,9 +107,9 @@ button,
 }
 .status:not(.reserve) {
   position: absolute;
-  top: clamp(calc(env(safe-area-inset-top) + 3.72rem), var(--anchor), 78vh);
+  top: clamp(3.72rem, var(--anchor), 78cqh);
   transform: translate(-50%, -100%);
-  font-size: min(0.91rem, 3.6vw);
+  font-size: min(0.91rem, 3.6cqw);
   width: var(--plate);
   padding: 0.13rem 0.17rem 0.4rem;
   white-space: nowrap;
@@ -86,17 +119,17 @@ button,
     -1px 0 3px #102433;
 }
 .player {
-  left: clamp(var(--edge), var(--player-x, 20vw), calc(var(--front) - var(--space)));
-  --anchor: var(--player-y, 38vh);
+  left: clamp(var(--edge), var(--player-x, 20cqw), calc(var(--front) - var(--space)));
+  --anchor: var(--player-y, 38cqh);
 }
 .ally {
   --tip: #ffdf63;
   left: var(--front);
-  --anchor: var(--ally-y, 44vh);
+  --anchor: var(--ally-y, 44cqh);
 }
 .enemy {
-  left: clamp(calc(var(--front) + var(--space)), var(--enemy-x, 70vw), calc(100% - var(--edge)));
-  --anchor: var(--enemy-y, 32vh);
+  left: clamp(calc(var(--front) + var(--space)), var(--enemy-x, 70cqw), calc(100% - var(--edge)));
+  --anchor: var(--enemy-y, 32cqh);
 }
 .status:not(.reserve) .row {
   gap: 0.14rem;
@@ -118,9 +151,9 @@ button,
   filter: drop-shadow(0 1px 1px #13283e);
 }
 .bench {
-  --plate: min(7.5rem, 28vw);
-  --start: calc(max(var(--gutter), env(safe-area-inset-left)) + var(--rail) + var(--half));
-  --end: calc(max(var(--gutter), env(safe-area-inset-right)) + var(--charge) + var(--half));
+  --plate: min(7.5rem, 28cqw);
+  --start: calc(var(--gutter) + var(--rail) + var(--half));
+  --end: calc(var(--gutter) + var(--charge) + var(--half));
   --half: calc(var(--plate) / 2 + 0.15rem);
   --middle: clamp(
     calc(var(--start) + var(--half)),
@@ -131,7 +164,7 @@ button,
 .bench .status {
   transform: translate(-50%, 0);
   padding: 0.68rem 0.2rem 0;
-  font-size: min(0.8rem, 3.4vw);
+  font-size: min(0.8rem, 3.4cqw);
 }
 .bench .status::after {
   top: 0;
@@ -141,11 +174,11 @@ button,
 }
 .left {
   left: clamp(var(--start), var(--left-x), calc(var(--middle) - var(--half)));
-  --anchor: var(--left-y, 63vh);
+  --anchor: var(--left-y, 63cqh);
 }
 .right {
   left: clamp(calc(var(--middle) + var(--half)), var(--right-x), calc(100% - var(--end)));
-  --anchor: var(--right-y, 63vh);
+  --anchor: var(--right-y, 63cqh);
 }
 .stats {
   flex: 1;
@@ -264,8 +297,8 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  left: max(var(--gutter), env(safe-area-inset-left));
-  top: max(var(--gutter), env(safe-area-inset-top));
+  left: var(--gutter);
+  top: var(--gutter);
 }
 .camera {
   color: #fff;
@@ -310,16 +343,13 @@ button:disabled {
 .badge.recruit {
   background: linear-gradient(150deg, #ffadba, #ef4c86);
 }
-.dock,
-.bench {
-  --gap: 0.42rem;
-}
 .dock {
+  --gap: 0.42rem;
   --row: max(48px, 3.56rem);
   --block: calc(2 * var(--row) + var(--gap));
-  bottom: var(--bottom);
-  left: max(var(--gutter), env(safe-area-inset-left));
-  right: max(var(--gutter), env(safe-area-inset-right));
+  bottom: var(--gutter);
+  left: var(--gutter);
+  right: var(--gutter);
   display: grid;
   gap: var(--gap);
   grid-template-columns: minmax(0, 1fr) 9.6rem;
@@ -624,7 +654,7 @@ button:disabled {
 }
 
 #damage {
-  position: fixed;
+  position: absolute;
   pointer-events: none;
   font-size: 2.4rem;
   line-height: 1;
@@ -637,27 +667,23 @@ button:disabled {
   paint-order: stroke fill;
 }
 [role='alert'] {
-  margin: 15vh auto;
+  margin: 15cqh auto;
   padding: 1rem;
   max-width: 22rem;
   background: var(--ink);
 }
 
-@media (orientation: landscape) and (max-height: 510px), (min-width: 651px) and (max-width: 850px) {
-  :root {
-    --unit: 14px;
-    --gutter: clamp(9px, 3vmin, 15px);
-  }
-  .dock,
-  .bench {
-    --gap: 5px;
+@container (max-height: 510px) {
+  #hud {
+    --gutter: clamp(9px, 3cqh, 15px);
   }
   .dock {
+    --gap: 5px;
     --row: 46px;
     grid-template-columns: minmax(0, 1fr) 9rem;
   }
   #hud {
-    --plate: min(8rem, 20vw);
+    --plate: min(8rem, 20cqw);
   }
   .bench {
     --plate: 6.9rem;
@@ -675,7 +701,7 @@ button:disabled {
     font-size: 0.94rem;
   }
 }
-@media (max-width: 730px) and (min-aspect-ratio: 5/4) {
+@container (max-width: 730px) {
   .camera span {
     display: none;
   }
@@ -696,45 +722,7 @@ button:disabled {
     font-size: 10.5px;
   }
 }
-@media (max-aspect-ratio: 4/5), (max-width: 730px) and (max-aspect-ratio: 5/4) {
-  :root {
-    --unit: clamp(14px, min(3.88vw, 2.4vh), 20px);
-    --gutter: clamp(10px, 3.65vmin, 25px);
-  }
-  .camera span {
-    display: none;
-  }
-  .dock {
-    --row: max(46px, 3.27rem);
-    grid-template-areas: '. tools' 'commands commands';
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    grid-template-rows: repeat(2, var(--block));
-  }
-  .actions,
-  .actions.commands {
-    width: 100%;
-  }
-  .actions button {
-    padding: 0.3rem 0.54rem;
-    gap: 0.38rem;
-  }
-  .actions .badge {
-    width: 1.72rem;
-    height: 1.72rem;
-    font-size: 0.81rem;
-  }
-  .dock .gauge {
-    padding: 0.29rem 0.54rem;
-  }
-  .caption {
-    align-self: center;
-    justify-self: stretch;
-  }
-  .retry {
-    align-self: center;
-  }
-}
-@media (max-width: 365px), (max-width: 600px) and (min-aspect-ratio: 5/4) {
+@container (max-width: 600px) {
   .actions button {
     padding: 0.25rem 0.35rem;
     gap: 0.25rem;
@@ -769,12 +757,9 @@ button:disabled {
   flex: none;
   filter: drop-shadow(0 2px 1px #07142070);
 }
-.lineup,
-.bench {
+.lineup {
   --command-height: max(44px, 2.95rem);
   --lineup-height: calc(4 * var(--command-height) + 3 * var(--gap));
-}
-.lineup {
   grid-template-columns: minmax(0, 1fr) var(--charge);
   grid-template-rows: var(--lineup-height);
   align-items: end;
@@ -787,9 +772,9 @@ button:disabled {
   grid-template-rows: repeat(4, var(--command-height));
   width: min(var(--rail), 100%);
 }
-@media (min-aspect-ratio: 5/4) and (max-height: 510px), (min-width: 731px) and (max-width: 850px) {
+@container (max-height: 510px) {
   #hud {
-    --rail: clamp(108px, 16.7vw, 9.6rem);
+    --rail: clamp(108px, 16.7cqw, 9.6rem);
     --charge: 8.8rem;
   }
   .lineup {
@@ -801,54 +786,6 @@ button:disabled {
     font-size: 1rem;
   }
 }
-@media (max-aspect-ratio: 4/5), (max-width: 730px) and (max-aspect-ratio: 5/4) {
-  /* Portrait controls sit below both labels, leaving the full width free. */
-  .bench {
-    --rail: 0px;
-    --charge: 0px;
-  }
-  .bench .status {
-    top: min(var(--anchor), calc(100% - var(--bottom) - var(--lineup-height) - 3.5rem));
-  }
-  .lineup,
-  .bench {
-    --command-height: max(46px, 3rem);
-  }
-  .lineup {
-    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
-    grid-template-areas: 'commands tools';
-    grid-template-rows: var(--lineup-height);
-  }
-  .lineup .actions.commands {
-    width: 100%;
-  }
-  .lineup .actions.commands button {
-    padding: 0.26rem 0.65rem;
-    gap: 0.48rem;
-  }
-  .lineup .caption {
-    font-size: 0.9rem;
-    padding: 0.6rem 0.4rem;
-  }
-}
-@media (max-width: 365px) {
-  .lineup,
-  .bench {
-    --command-height: 44px;
-    --gap: 4px;
-  }
-  .lineup {
-    grid-template-columns: minmax(0, 0.65fr) minmax(0, 1fr);
-  }
-  .lineup .actions.commands button {
-    padding: 0.28rem 0.35rem;
-    gap: 0.29rem;
-  }
-  .lineup .gauge {
-    padding: 0.18rem 0.25rem;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

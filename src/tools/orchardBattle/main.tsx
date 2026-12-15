@@ -2,12 +2,16 @@ import { render } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Command } from '../../core/battle/types';
 import { stripRuby } from '../../ui/ruby';
+import { STAGE_H, STAGE_W } from '../../ui/overlay';
+import { ui } from '../../../content/i18n/ja.json';
 import ja from '../../../content/i18n/orchard-battle.json';
 import { startOrchard, nextTurn, orchardItems, skills } from './trial';
 import { Icon, Status, Controls, Quiz, type Challenge, type Menu } from './controls';
 import { stage } from './stage';
 import './style.css';
 
+document.documentElement.style.setProperty('--aspect', String(STAGE_W / STAGE_H));
+document.querySelector('#nq-orientation-notice p')!.textContent = ui.turnScreen;
 const canvas = document.querySelector('canvas')!;
 canvas.setAttribute('aria-label', ja.drag);
 document.title = ja.title;
