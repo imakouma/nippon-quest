@@ -557,7 +557,7 @@ test('町の県ミニマップは出入口を再検索せず、歩いても同�
     await expect
       .poll(async () => {
         const [x, y] = ((await canvas.getAttribute('data-player-tile')) ?? '').split(',').map(Number);
-        return y === 35 && x > 25;
+        return x !== undefined && y === 35 && x > 25;
       })
       .toBe(true);
   } finally {

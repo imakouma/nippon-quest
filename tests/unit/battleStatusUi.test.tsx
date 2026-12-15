@@ -52,7 +52,12 @@ describe('EnemyWindow', () => {
     expect(normalHost.querySelector('[role=img]')?.getAttribute('aria-label')).toBe('ヒノ');
     render(h(EnemyWindow, { e: enemy(false) }), normalHost);
     expect(normalHost.textContent).toContain('155/155');
-    expect(bossHost.innerHTML).toBe(normalHost.innerHTML);
+    expect(bossHost.querySelector('.nq-foe-heading')?.innerHTML).toBe(
+      normalHost.querySelector('.nq-foe-heading')?.innerHTML,
+    );
+    expect(bossHost.querySelector('[role=meter]')?.getAttribute('aria-valuenow')).toBe('155');
+    expect(bossHost.querySelector('.nq-boss-tag')).not.toBeNull();
+    expect(normalHost.querySelector('.nq-boss-tag')).toBeNull();
   });
 });
 

@@ -378,7 +378,7 @@ describe('runRoadmapPractice', () => {
       expect(fixture.root.querySelector('[data-roadmap-question]')).not.toBeNull();
       const result: QuestionResult = { questionId, score: 0.5, timeMs: 100, attempts: 1 };
       env.onResult?.(item, result, DAY_START);
-      return { ...result, unit: item.unit, subject: item.subject };
+      return { ...result, timeLimitMs: 10_000, unit: item.unit, subject: item.subject };
     });
 
     const result = await runRoadmapPractice(fixture.host, 'sansu.g1.selected');

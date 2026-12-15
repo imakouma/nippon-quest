@@ -88,7 +88,10 @@ test('画面外の目的地には矢印を出し、画面内ではミチルが�
     const scene = game.scene.getScene('Overworld');
     const { michiru } = scene as unknown as { michiru: { x: number; y: number } };
     const camera = scene.cameras.main;
-    const point = camera.matrix.transformPoint(michiru.x - camera.scrollX, michiru.y - camera.scrollY);
+    const { matrix } = camera as typeof camera & {
+      matrix: { transformPoint(x: number, y: number): { x: number; y: number } };
+    };
+    const point = matrix.transformPoint(michiru.x - camera.scrollX, michiru.y - camera.scrollY);
     const canvas = game.canvas.getBoundingClientRect();
     return {
       x: canvas.left + (point.x * canvas.width) / game.canvas.width,

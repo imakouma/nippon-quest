@@ -578,8 +578,9 @@ describe('主人公の技編成', () => {
     const learned = [...gs.player.skills];
     const hero = partyFromGameState(gs, c).hero;
     expect(gs.player.skills).toEqual(learned);
-    expect(learned).toHaveLength(17);
-    expect(hero.skills).toEqual([...gs.player.skills.slice(0, 4), 'sk-burst-kokugo', 'sk-burst-sansu']);
+    expect(learned).toContain('sk-katakana-shibari');
+    const normal = learned.filter((id) => c.skills.get(id)?.costGauge === 0).slice(0, 4);
+    expect(hero.skills).toEqual([...normal, 'sk-burst-kokugo', 'sk-burst-sansu']);
     expect(hero.skillLoadoutActive).toBe(true);
   });
 });

@@ -66,6 +66,7 @@ it('keeps spent skill MP when an unrostered companion joins the Riku rematch', a
     monsterId: 'aomori-ringoron',
     level: 1,
     xp: 0,
+    levelCap: game.player.levelCap,
     skillMp: { 'sk-happa-tobashi': 0 },
   };
   game.party.owned.push(support);

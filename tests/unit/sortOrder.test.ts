@@ -61,7 +61,9 @@ it.each([false, true])('初期順を採点し、提出までの時間を記録�
     }
     vi.advanceTimersByTime(350);
     await act(async () => container.querySelector<HTMLButtonElement>('.nq-sort-submit')!.click());
-    await act(async () => vi.advanceTimersByTime(900));
+    await act(async () => {
+      await vi.advanceTimersByTime(900);
+    });
     await expect(result).resolves.toMatchObject({ score: reordered ? 1 : 0, timedOut: false, timeMs: 350 });
   } finally {
     await act(async () => controller.abort());
