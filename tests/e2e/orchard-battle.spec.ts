@@ -120,6 +120,7 @@ test('青森の相手と背景を選び直し、海辺のボス戦で技を出�
 
 test('西日本の府県と地方ボスを切り替え、変身を見比べて戦える', async ({ page }) => {
   test.setTimeout(180000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 844, height: 390 });
   await page.goto(
     '/?debug=battle&battleView=3d&party=aomori&enemy=osaka-hafuhafu-yaki&ground=farm&lv=5&pick=1',
@@ -128,6 +129,12 @@ test('西日本の府県と地方ボスを切り替え、変身を見比べて�
   const areas = dialog.getByRole('combobox');
   await expect(areas).toHaveValue('osaka', { timeout: 90000 });
   await expect(dialog.locator('[data-opponent]')).toHaveCount(11);
+  const model = dialog.locator('.picker-model');
+  const spin = dialog.getByRole('button', { name: 'まわす' });
+  await expect(spin).toBeVisible({ timeout: 30000 });
+  const front = await model.screenshot();
+  await spin.click();
+  await expect.poll(async () => !(await model.screenshot()).equals(front)).toBe(true);
   await areas.selectOption('guardians');
   await expect(dialog.locator('[data-opponent]')).toHaveCount(6);
   await expect(dialog.locator('[data-opponent="kyushu-okinawa-islandboss-chishikigui"]')).toBeVisible();

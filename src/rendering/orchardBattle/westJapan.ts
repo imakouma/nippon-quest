@@ -1,8 +1,13 @@
 import { westHeritage } from './westHeritage';
 import { westCoast } from './westCoast';
-import { MONSTER_DESIGNS } from '../monsters';
-import { designGrid } from '../monsters/design';
-import { paintedVolume } from './paintedVolume';
+import { centralParts } from './centralParts';
+import { inlandParts } from './inlandParts';
+import { islandParts } from './islandParts';
+import { westernLeader } from './westBosses/leaders';
+import { beasts } from './westBosses/beasts';
+import { landmarks } from './westBosses/landmarks';
+import { spirits } from './westBosses/spirits';
+import { tides } from './westBosses/tides';
 import { hasWestJapanModel } from './westRoster';
 import { westKinki } from './westKinki';
 import { westInland } from './westInland';
@@ -11,9 +16,8 @@ import { westCentral } from './westCentral';
 import { westGuardians } from './westGuardians';
 
 export function westJapanModel(id: string) {
-  const design = MONSTER_DESIGNS[id];
   // No separate drawing means keep the existing mesh when a boss changes strategy.
-  if (!design || !hasWestJapanModel(id.replace(/\.p\d+$/, ''))) return;
+  if (!hasWestJapanModel(id.replace(/\.p0$/, ''))) return;
   const mesh =
     westKinki(id) ??
     westInland(id) ??
@@ -22,7 +26,15 @@ export function westJapanModel(id: string) {
     westGuardians(id) ??
     westHeritage(id) ??
     westCoast(id) ??
-    paintedVolume(designGrid(design));
+    centralParts(id) ??
+    inlandParts(id) ??
+    islandParts(id) ??
+    westernLeader(id) ??
+    beasts(id) ??
+    landmarks(id) ??
+    spirits(id) ??
+    tides(id);
+  if (!mesh) return;
   const v = mesh.vertices;
   let low = Infinity,
     high = -Infinity,

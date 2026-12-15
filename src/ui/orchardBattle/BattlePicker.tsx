@@ -1,3 +1,4 @@
+import { ModelViewer } from './ModelViewer';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { BackdropKind } from '../../rendering/battle/pixelArt';
 import { displayText } from '../ruby';
@@ -275,6 +276,7 @@ function Choices({
             class="picker-portrait"
             style={portrait(transformed ? selected.form : who, page, transformed)}
           />
+          <ModelViewer id={selected.id + (transformed ? '.p0' : '')} name={name} />
           {selected.form >= 0 && (
             <button
               type="button"

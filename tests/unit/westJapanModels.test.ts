@@ -1,10 +1,18 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { MONSTER_DESIGNS } from '../../src/rendering/monsters';
 import { westPages, westForms, hasWestJapanModel } from '../../src/rendering/orchardBattle/westRoster';
 import { westJapanModel } from '../../src/rendering/orchardBattle/westJapan';
 import { usesOrchard } from '../../src/scenes/battle/orchardConnection';
 import { PREFECTURES } from '../../scripts/data/prefectures';
+
+// Loading a menu or battle model must never rasterize and extrude the old sprite.
+vi.mock('../../src/rendering/monsters/design', async (original) => ({
+  ...(await original<Record<string, unknown>>()),
+  designGrid: () => {
+    throw new Error('A western model still depends on painting the 2D sprite');
+  },
+}));
 
 const regions = ['hokuriku', 'tokai', 'kinki', 'chugoku', 'shikoku', 'kyushu-okinawa'];
 const areas = new Set([
