@@ -628,15 +628,16 @@ test('スマホのタイトルでセーブ枠をタップして戻れる', async
   await next.tap();
   expect(await navigationPosition()).toEqual(initialPosition);
   const skin = setup.getByRole('button', { name: 'はだ 2', exact: true });
+  const before = await avatar.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
   await skin.tap();
   await expect(skin).toHaveAttribute('aria-pressed', 'true');
-  const faces = setup.locator('.nq-step-shapes button');
-  await expect(faces).toHaveCount(3);
-  const before = await avatar.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
-  await faces.nth(1).tap();
   await expect
     .poll(() => avatar.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL()))
     .not.toBe(before);
+  const faces = setup.locator('.nq-step-shapes button');
+  await expect(faces).toHaveCount(3);
+  await faces.nth(1).tap();
+  await expect(faces.nth(1)).toHaveAttribute('aria-pressed', 'true');
   const fits = await setup.evaluate((element) => element.scrollHeight <= element.clientHeight + 1);
   expect(fits).toBe(true);
   await expect(setup.getByRole('button', { name: 'はじめる' })).toBeInViewport();
@@ -918,12 +919,7 @@ test('スマホのフィールドでメニューをタップして開ける', as
   await expect(dialog).toBeHidden();
   await expect(menu).toBeFocused();
   await menu.tap();
-  const save = dialog.getByRole('button', { name: 'セーブ', exact: true });
-  await expect(async () => {
-    await save.focus();
-    await expect(save).toBeFocused({ timeout: 1_000 });
-  }).toPass({ timeout: 5_000 });
-  await page.keyboard.press('z');
+  await dialog.getByRole('button', { name: 'セーブ', exact: true }).tap();
   await expect(page.getByText(/セーブしたよ/)).toBeVisible();
   const stay = page.getByRole('menuitem', { name: 'いいえ', exact: true });
   if (!(await stay.isVisible())) await page.locator('.nq-dlg-text').tap();
