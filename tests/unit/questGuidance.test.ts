@@ -180,6 +180,7 @@ it('リク戦後の目標を草むら、命名、再戦、りんご園、岩木�
   setDictionary({
     field: {
       hirosakiBridge: { guide: '小橋へ', sign: '看板をしらべる' },
+      nishimeya: { guideWood: '木工小屋へ', woodSign: '小屋を調べる', guideLantern: '灯りの台へ' },
       hirosakiSakura: { guide: '桜守へ', sign: '模型台をしらべる' },
       aomoriRoute: {
         guideGrass: '草むら',
@@ -229,4 +230,18 @@ it('リク戦後の目標を草むら、命名、再戦、りんご園、岩木�
   expect(resolveQuestGuidance(input)).toMatchObject({ label: '桜守へ', target: [4, 4], forceArrow: true });
   game.progress.eventsDone.push('story.aomori.32');
   expect(resolveQuestGuidance(input)?.label).not.toBe('桜守へ');
+  game.progress.eventsDone.push('regionboss.aomori.hirosaki');
+  const westGate = { tile: 72, between: ['hirosaki', 'shirakami'] as [string, string] };
+  const nishimeya = {
+    ...input,
+    region: 'hirosaki',
+    gates: new Map([[72, westGate]]),
+    aomoriWoodshop: 83,
+    aomoriLantern: 95,
+  };
+  expect(resolveQuestGuidance(nishimeya)).toMatchObject({ label: '木工小屋へ', target: [2, 7] });
+  nishimeya.region = 'shirakami';
+  expect(resolveQuestGuidance(nishimeya)).toMatchObject({ label: '木工小屋へ', target: [3, 8] });
+  game.progress.eventsDone.push('story.aomori.28');
+  expect(resolveQuestGuidance(nishimeya)).toMatchObject({ label: '灯りの台へ', target: [5, 9] });
 });

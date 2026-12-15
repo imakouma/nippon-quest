@@ -28,7 +28,10 @@ const beats = (pages: Beat[], game?: GameState): DialogueLine[] =>
     const orchardDone = Boolean(game && done(game, 9));
     const lines = [
       { speaker: place, text: summary },
-      ...dialogue.filter(({ when }) => !when || (when === 'orchardDone') === orchardDone),
+      ...dialogue.filter(({ when }) => {
+        if (when === 'hasHirosakiApple') return (game?.inventory['aomori-ringo'] ?? 0) > 0;
+        return !when || (when === 'orchardDone') === orchardDone;
+      }),
     ];
     return aomoriRegionalPaper(id, lines, game);
   });
@@ -156,8 +159,14 @@ async function runActivity(field: AomoriStoryField, next: Activity): Promise<voi
   const { scenes } = next;
   const game = field.gs();
   const sakura = next.id === 32 && next === chapters.hirosaki?.activities.find(({ id }) => id === 32);
-  if (sakura) await field.talk(beats(scenes.slice(0, 1), game));
-  const reading = beats(sakura ? scenes.slice(1) : scenes, game);
+  const lantern = next.id === 13 && scenes[0]?.id === 13;
+  if (lantern && game && !done(game, 28)) {
+    await field.talk([{ text: t('field.nishimeya.woodFirst') }]);
+    return;
+  }
+  const staged = sakura || lantern;
+  if (staged) await field.talk(beats(scenes.slice(0, 1), game));
+  const reading = beats(staged ? scenes.slice(1) : scenes, game);
   const answerFirst = next.id % 2 === 0;
   const picked = await field.choose(
     [
@@ -298,7 +307,7 @@ export async function visitAomoriStoryPlace(
   const activity = chapter.activities.find(({ id }) => String(id) === page);
   if (!activity || done(game, activity.id) || game.progress.eventsDone.includes(areaBossFlag('aomori')))
     return;
-  await chapterArrival(field, chapter, game);
+  if (region !== 'shirakami' || activity.id !== 13) await chapterArrival(field, chapter, game);
   if (region === 'final' && activity.id === 86 && !done(game, 85)) {
     await field.talk([
       { speaker: t('field.aomoriRoute.nebutaTaisho'), text: t('field.aomoriRoute.festivalMakeCardsFirst') },

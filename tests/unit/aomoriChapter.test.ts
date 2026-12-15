@@ -212,6 +212,25 @@ describe('青森編の進行', () => {
     ]);
   });
 
+  it.each([0, 1])('西目屋の木工小屋ではりんごの所持に応じて台詞を出す (%s)', async (appleCount) => {
+    let game = completeAomoriIzumiko(start());
+    game.inventory['aomori-ringo'] = appleCount;
+    const field = {
+      gs: () => game,
+      setGame: (state: GameState) => {
+        game = state;
+      },
+      talk: vi.fn<(lines: DialogueLine[]) => Promise<void>>().mockResolvedValue(undefined),
+      choose: vi.fn(async () => 0),
+    };
+    await visitAomoriStoryPlace(field, 'story.shirakami.28');
+    const lines = field.talk.mock.calls.flatMap(([lines]) => lines);
+    expect(lines.some(({ text }) => text.includes('りんごを 持ってきた'))).toBe(appleCount > 0);
+    expect(game.progress.eventsDone).toContain('story.aomori.28');
+    expect(game.progress.eventsDone).not.toContain('story.aomori.13');
+    expect(lines.some(({ text }) => text.includes('横の小窓'))).toBe(false);
+  });
+
   it.each([true, false])('桜守の会話を正解の前後とりんご園の訪問状態で切り替える (%s)', async (visited) => {
     const game = completeAomoriIzumiko(start());
     if (visited) game.progress.eventsDone.push('story.aomori.9');
@@ -252,7 +271,9 @@ describe('青森編の進行', () => {
         expect(game.progress.eventsDone).not.toContain('story.aomori.86');
         expect(field.talk.mock.lastCall?.[0][0]?.text).toContain('作業小屋');
       }
-      for (const { id } of region === 'final' ? chapter.activities : [...chapter.activities].reverse()) {
+      for (const { id } of ['final', 'shirakami'].includes(region)
+        ? chapter.activities
+        : [...chapter.activities].reverse()) {
         if (region === 'final' && id === 87) continue;
         field.choose.mockResolvedValueOnce(id % 2 === 0 ? 1 : 0);
         await visitAomoriStoryPlace(field, `story.${region}.${id}`);

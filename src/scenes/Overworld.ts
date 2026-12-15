@@ -2602,7 +2602,7 @@ export class OverworldScene extends Phaser.Scene {
     const target = guidance?.target;
     const targetVisible =
       this.michiruGuide?.setViewTarget(target, this.playerTile(), this.cameras.main.worldView) ?? false;
-    if (guidance && target && this.michiruGuide && !targetVisible) {
+    if (guidance && target && this.michiruGuide && (guidance.forceArrow || !targetVisible)) {
       const player = this.playerTile();
       const waypoint = this.michiruGuide.arrowTarget(player, target);
       guidance = {

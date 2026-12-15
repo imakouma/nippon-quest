@@ -42,6 +42,8 @@ interface GuidanceInput {
   aomoriOrchard?: number;
   aomoriBridge?: number;
   aomoriSakura?: number;
+  aomoriWoodshop?: number;
+  aomoriLantern?: number;
   tracked?: { areaId: string; id: string; regionId?: string } | null;
 }
 
@@ -62,6 +64,8 @@ export function aomoriGuidePoints(mapKey: string, map: Phaser.Tilemaps.Tilemap, 
     aomoriOrchard: tileFor('story.hirosaki.9'),
     aomoriBridge: tileFor('story.hirosaki.11'),
     aomoriSakura: tileFor('story.hirosaki.32'),
+    aomoriWoodshop: tileFor('story.shirakami.28'),
+    aomoriLantern: tileFor('story.shirakami.13'),
   };
 }
 
@@ -206,6 +210,30 @@ export function resolveQuestGuidance(input: GuidanceInput): {
         tile = input.aomoriSakura;
         label = t('field.hirosakiSakura.guide');
         signLabel = t('field.hirosakiSakura.sign');
+      }
+      if (
+        !label &&
+        regionBossDefeated(game.progress, area.id, 'hirosaki') &&
+        !regionBossDefeated(game.progress, area.id, 'shirakami') &&
+        !flags.includes('story.aomori.13')
+      ) {
+        const hasShade = flags.includes('story.aomori.28');
+        label = t(hasShade ? 'field.nishimeya.guideLantern' : 'field.nishimeya.guideWood');
+        const nextGate =
+          input.region && input.region !== 'shirakami'
+            ? nextRegionGate(
+                input.region,
+                ['shirakami'],
+                [...input.gates.values()].map(({ tile, between }) => ({
+                  tile,
+                  between,
+                  open: !input.blocked.has(tile),
+                })),
+              )
+            : null;
+        tile = nextGate ?? (hasShade ? input.aomoriLantern : input.aomoriWoodshop);
+        signLabel =
+          nextGate == null ? t(hasShade ? 'field.nishimeya.lanternSign' : 'field.nishimeya.woodSign') : label;
       }
       if (tile !== undefined) {
         const target: [number, number] = [tile % input.width, Math.floor(tile / input.width)];
