@@ -73,13 +73,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 20px;
 }
 .orchard-selection h2 {
   display: flex;
   gap: 16px;
   align-items: center;
   margin: 0;
-  font-size: 27px;
+  flex: 1;
+  font-size: 24px;
   letter-spacing: 0.035em;
   text-shadow: 0 2px 3px #0a2449;
 }
@@ -126,7 +128,7 @@
     inset 0 0 0 2px #fffae6;
   z-index: 1;
 }
-.orchard-selection button[aria-pressed='true']::after {
+.orchard-selection :is([data-opponent], [data-arena])[aria-pressed='true']::after {
   content: '';
   position: absolute;
   z-index: 2;
@@ -144,8 +146,7 @@
   position: absolute;
   width: 94%;
   aspect-ratio: 1;
-  background: url('./cast.webp') no-repeat;
-  background-size: 600% 500%;
+  background-repeat: no-repeat;
   filter: drop-shadow(0 3px 1.5px #12273b45);
 }
 .orchard-selection .orchard-crown {
@@ -254,4 +255,82 @@
 }
 .orchard-chooser button:active {
   transform: translateY(2px);
+}
+.picker-navigation {
+  display: grid;
+  grid-template-columns: 58px 1fr 58px;
+  width: 466px;
+  gap: 7px;
+  height: 48px;
+}
+#ui-layer .picker-navigation button,
+.picker-navigation label {
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font-size: 34px;
+  background: #2b5571;
+  box-shadow: inset 0 0 0 1.5px #bfedff52;
+}
+.picker-navigation label {
+  position: relative;
+  background: #11334c;
+}
+.picker-navigation label::after {
+  content: '';
+  border: solid #ffdd6b;
+  border-width: 0 3px 3px 0;
+  width: 10px;
+  height: 10px;
+  position: absolute;
+  right: 22px;
+  top: 15px;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.picker-navigation select {
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  text-align-last: center;
+  padding: 0 32px 0 14px;
+  color: white;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+  border: none;
+  font:
+    800 23px/1.2 'Hiragino Kaku Gothic ProN',
+    'Yu Gothic',
+    sans-serif;
+}
+.picker-navigation option,
+.picker-navigation optgroup {
+  background: #11334c;
+}
+.picker-cast:not([data-area='aomori']) .picker-portrait {
+  width: auto;
+  height: 81%;
+  top: 0;
+}
+.picker-actor-name {
+  position: absolute;
+  bottom: 7px;
+  white-space: nowrap;
+  color: #13344b;
+}
+#ui-layer .orchard-selection button.picker-form {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  line-height: 42px;
+  padding: 0 12px;
+  color: white;
+  background: #0b293fe8;
+  font-size: 15px;
+  box-shadow: inset 0 0 0 1px #fff8;
+}
+.picker-navigation select:focus-visible {
+  outline: 3px solid #ffdd6b;
+  border-radius: 12px;
 }
