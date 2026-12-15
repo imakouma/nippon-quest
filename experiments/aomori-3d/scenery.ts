@@ -1,17 +1,20 @@
 import * as T from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { createRng, type Rng } from '../../src/core/rng';
-import { createCottage } from './cottage';
-import { cottage, fences, height, rocks, sign, trees, terrain } from './walk';
+import { RIDGE_TILE, PREFECTURE_BORDER_TILE } from '../../src/core/world/ground';
+import { background, fieldWidth, height, structureTiles, treeAt } from './field';
 
-const cube = new T.BoxGeometry();
-const bevel = new RoundedBoxGeometry(1, 1, 1, 1, 0.12);
-const ball = new T.SphereGeometry(0.5, 10, 7);
+const rock = new T.DodecahedronGeometry(0.5);
+const crag = new T.CylinderGeometry(0.09, 0.5, 1, 6).toNonIndexed();
+crag.computeVertexNormals();
+const stone = new T.BoxGeometry();
 const paint = new T.MeshLambertMaterial();
 
 // Batch repeated plants, fruit, rocks and planks by shape, retaining their individual tints.
 export class Scenery {
-  private readonly batches = new Map<T.BufferGeometry, { matrix: T.Matrix4; color: T.Color }[]>();
+  private readonly batches = new Map<
+    number,
+    Map<T.BufferGeometry, { matrix: T.Matrix4; color: T.Color }[]>
+  >();
   private readonly pen = new T.Object3D();
 
   put(
@@ -35,37 +38,47 @@ export class Scenery {
   }
 
   private place(shape: T.BufferGeometry, color: T.Color, matrix: T.Matrix4) {
-    if (!this.batches.has(shape)) this.batches.set(shape, []);
-    this.batches.get(shape)!.push({ matrix, color });
+    // Split by neighbourhood so the GPU never draws the whole prefecture for one step.
+    const sector = Math.floor(matrix.elements[12]! / 10) + 32 * Math.floor(matrix.elements[14]! / 10);
+    let batches = this.batches.get(sector);
+    if (!batches) this.batches.set(sector, (batches = new Map()));
+    if (!batches.has(shape)) batches.set(shape, []);
+    batches.get(shape)!.push({ matrix, color });
   }
 
-  house() {
-    const house = createCottage();
-    house.position.set(cottage.x, 0, cottage.z);
-    house.updateMatrixWorld(true);
-    house.traverse((part) => {
+  model(model: T.Object3D) {
+    model.updateMatrixWorld(true);
+    model.traverse((part) => {
       if (part instanceof T.Mesh) this.place(part.geometry, part.material.color, part.matrixWorld);
     });
   }
 
+  stamp(model: Scenery, transform: T.Matrix4) {
+    for (const sector of model.batches.values())
+      for (const [shape, parts] of sector)
+        for (const { matrix, color } of parts)
+          this.place(shape, color, new T.Matrix4().multiplyMatrices(transform, matrix));
+  }
+
   finish(material = paint) {
     const group = new T.Group();
-    for (const [geometry, parts] of this.batches) {
-      const mesh = new T.InstancedMesh(geometry, material, parts.length);
-      parts.forEach(({ matrix, color }, i) => {
-        mesh.setMatrixAt(i, matrix);
-        mesh.setColorAt(i, color);
-      });
-      mesh.castShadow = mesh.receiveShadow = true;
-      group.add(mesh);
-    }
+    for (const sector of this.batches.values())
+      for (const [geometry, parts] of sector) {
+        const mesh = new T.InstancedMesh(geometry, material, parts.length);
+        parts.forEach(({ matrix, color }, i) => {
+          mesh.setMatrixAt(i, matrix);
+          mesh.setColorAt(i, color);
+        });
+        mesh.castShadow = mesh.receiveShadow = true;
+        group.add(mesh);
+      }
     return group;
   }
 }
 
 // Widen and scallop the lower silhouette, then shade each clump from within.
 function foliage(conifer: boolean) {
-  const shape = new T.SphereGeometry(0.5, 16, 9);
+  const shape = new T.SphereGeometry(0.5, 12, 7);
   const points = shape.getAttribute('position');
   const colors = [];
   for (let i = 0; i < points.count; i++) {
@@ -99,24 +112,33 @@ const apple = new T.LatheGeometry(
     [0.15, 0.42],
     [0, 0.32],
   ].map(([radius, y]) => new T.Vector2(radius, y)),
-  12,
+  8,
 );
 
 // A neutral vertex color lets bark and fruit share the shaded foliage material.
 const treePaint = new T.MeshLambertMaterial({ vertexColors: true });
-for (const geometry of [branch, leaf, apple]) {
+for (const geometry of [branch, leaf, apple, rock, crag, stone]) {
   const colors = new Float32Array(geometry.getAttribute('position').count * 3).fill(1);
   geometry.setAttribute('color', new T.BufferAttribute(colors, 3));
 }
 
-function addApple(tree: Scenery, x: number, y: number, z: number, size: number, rng: Rng) {
-  tree.put(apple, rng.pick([0xe52622, 0xf6381a, 0xff5025]), x, y, z, size, size, size);
+function addApple(tree: Scenery, x: number, y: number, z: number, size: number, rng: Rng, golden: boolean) {
+  tree.put(
+    apple,
+    golden ? rng.pick([0xffbf15, 0xffda31, 0xffe137]) : rng.pick([0xe52622, 0xf6381a, 0xff5025]),
+    x,
+    y,
+    z,
+    size,
+    size,
+    size,
+  );
   tree.put(branch, 0x63391d, x + 0.017, y + size * 0.48, z, 0.041, 0.129, 0.041, -0.24);
   tree.put(leaf, 0xb6df3b, x + 0.107, y + size * 0.62, z, 0.22, 0.087, 0.14, 0.43);
   tree.put(leaf, 0xffddad, x - size * 0.29, y + size * 0.25, z + size * 0.36, 0.057, 0.075, 0.051, -0.35);
 }
 
-function appleTree(tree: Scenery, rng: Rng) {
+function appleTree(tree: Scenery, rng: Rng, variant: number) {
   const leaves = rng.pick([
     [0x348142, 0x5cb137, 0x8bc832, 0xd3e75b],
     [0x257655, 0x369e4c, 0x73be38, 0xbce753],
@@ -136,7 +158,7 @@ function appleTree(tree: Scenery, rng: Rng) {
       if (!tier) tree.put(branch, 0x955031, x * 0.48, 1.03, z * 0.48, 0.24, 1.05, 0.24, -0.79, -angle);
       tree.put(canopy, leaves[tier + 1]!, x, y, z, width, width * 0.9, width, 0, angle);
       // Paired leaf tips hug the sunlit arc of their own lobe.
-      for (let tip = 0; tip < 3; tip++) {
+      for (let tip = 0; tip < 2; tip++) {
         const a = angle + tip * 1.78;
         const dx = x + Math.cos(a) * width * 0.34,
           dz = z + Math.sin(a) * width * 0.34;
@@ -164,8 +186,9 @@ function appleTree(tree: Scenery, rng: Rng) {
         x + Math.cos(fruitAngle) * offset,
         y + width * 0.14,
         z + Math.sin(fruitAngle) * offset,
-        0.32 + rng.next() * 0.065,
+        0.33 + rng.next() * 0.055,
         rng,
+        variant === 2,
       );
       if (!tier && rng.chance(0.42)) {
         addApple(
@@ -173,94 +196,119 @@ function appleTree(tree: Scenery, rng: Rng) {
           x + Math.cos(angle - 0.49) * offset,
           y - 0.048,
           z + Math.sin(angle - 0.49) * offset,
-          0.28,
+          0.29,
           rng,
+          variant === 2,
         );
       }
     }
   });
 }
 
-function orchardTree(x: number, z: number, fir: boolean, scale: number) {
-  const rng = createRng('orchard-tree:' + x + ',' + z);
+function orchardTree(variant: number) {
+  const rng = createRng('aomori:apple:' + variant);
   const tree = new Scenery();
-  const bark = rng.pick([0x955331, 0x87482a, 0x9a6035]);
-  tree.put(branch, bark, 0, 0.81, 0, 0.47, 1.71, 0.47, 0.07);
+  const lean = variant === 1 ? 0.31 : variant === 3 ? -0.18 : 0.07;
+  tree.put(branch, 0x8a4829, -lean * 0.5, 0.81, 0, 0.41, 1.75, 0.41, -lean);
   for (let i = 0; i < 5; i++) {
-    const a = (i * Math.PI * 2) / 5;
-    tree.put(branch, bark, Math.cos(a) * 0.18, 0.15, Math.sin(a) * 0.18, 0.23, 0.51, 0.23, 0.69, -a);
-    tree.put(leaf, 0x76b72e, Math.cos(a) * 0.31, 0.084, Math.sin(a) * 0.31, 0.12, 0.31, 0.115, -0.69, -a);
+    const a = (2 * Math.PI * i) / 5;
+    tree.put(
+      branch,
+      0x98502c,
+      Math.cos(a) * 0.18 - lean,
+      0.16,
+      Math.sin(a) * 0.18,
+      0.2,
+      0.52,
+      0.21,
+      0.71,
+      -a,
+    );
   }
-  if (fir) {
-    const tiers = [0x156446, 0x1b8564, 0x35a16d, 0x71c154];
-    tiers.forEach((tint, index) => {
-      const width = 2.22 - index * 0.38;
-      tree.put(firBough, tint, 0, 1.34 + index * 0.48, 0, width, 1.45, width, 0, index * 0.52);
-    });
-  } else appleTree(tree, rng);
-  const crown = tree.finish(treePaint);
-  crown.scale.setScalar(scale);
-  crown.position.set(x, height(x, z), z);
-  return crown;
+  appleTree(tree, rng, variant);
+  return tree;
 }
 
-export function buildVillage(world: Scenery) {
-  const rng = createRng('hirosaki:orchard');
-  const put = world.put.bind(world);
-  const treeGroups = [];
-  for (const [x, z] of trees) {
-    if (terrain(x, z) === 'water') continue;
-    const fir = (x + z) % 3 === 0 && x !== 1;
-    treeGroups.push(orchardTree(x, z, fir, 0.83 + rng.next() * 0.22));
+function blossomTree(tree: Scenery, x: number, y: number, z: number) {
+  tree.put(branch, 0x723c31, x, y + 0.52, z, 0.22, 1.1, 0.22, 0.12);
+  for (let i = 0; i < 6; i++) {
+    const a = i * 2.4;
+    const dx = Math.sin(a) * (i === 5 ? 0 : 0.34),
+      dz = Math.cos(a) * (i === 5 ? 0 : 0.34);
+    tree.put(branch, 0x894735, x + dx * 0.5, y + 0.79, z + dz * 0.5, 0.12, 0.58, 0.12, -0.7, a - Math.PI / 2);
+    tree.put(
+      canopy,
+      i === 5 ? 0xffcedd : i % 2 ? 0xfc91b2 : 0xffadc8,
+      x + dx,
+      y + (i === 5 ? 1.42 : 1.1) + i * 0.017,
+      z + dz,
+      0.79,
+      0.65,
+      0.78,
+      0,
+      a,
+    );
+    tree.put(leaf, 0xfff0ef, x + dx * 1.56, y + 1.35, z + dz * 1.56, 0.16, 0.12, 0.16, 0, a);
   }
-  // Tapering evergreens behind the orchard frame the waterfall.
-  for (let x = -15; x <= 16; x += 2) {
-    if (Math.abs(x - 4) > 1) treeGroups.push(orchardTree(x, -11, true, 0.91 + rng.next() * 0.42));
-  }
-  for (const [x, z] of rocks) {
-    const y = height(x, z);
-    put(ball, 0x9c9e81, x, y + 0.18, z, 0.91, 0.78, 0.78, 0.32, 0.3);
-    put(ball, 0x818572, x + 0.32, y + 0.08, z + 0.22, 0.44, 0.37, 0.42);
-    put(ball, 0xa2c54a, x - 0.08, y + 0.46, z, 0.6, 0.21, 0.55, 0.22);
-  }
-  for (const [x, z] of fences) {
-    const y = height(x, z);
-    for (const side of [-1, 1]) {
-      put(bevel, 0xae6637, x + side * 0.47, y + 0.4, z, 0.15, 0.81, 0.16);
-      put(bevel, 0xffcf85, x + side * 0.47, y + 0.82, z, 0.16, 0.06, 0.17);
-      put(bevel, 0xe6994c, x, y + 0.46 + side * 0.16, z, 1.06, 0.14, 0.109);
-    }
-  }
-  put(bevel, 0x8c5128, sign.x, 0.48, sign.z, 0.14, 0.96, 0.14);
-  put(bevel, 0x93481d, sign.x, 0.85, sign.z, 0.94, 0.5, 0.14);
-  put(bevel, 0xe3974a, sign.x, 0.87, sign.z + 0.05, 0.9, 0.43, 0.12);
-  put(cube, 0xffefb9, sign.x, 0.87, sign.z + 0.12, 0.49, 0.068, 0.02);
-  for (const side of [-1, 1])
-    put(cube, 0xffefb9, sign.x + 0.17, 0.87 + side * 0.062, sign.z + 0.12, 0.22, 0.064, 0.025, -side * 0.68);
+}
 
-  // Slightly cambered footbridge, one tile wide at the railings.
-  for (let i = 0; i <= 12; i++) {
-    const x = 2.29 + i * 0.285;
-    const y = 0.25 - 0.082 * (x - 4) ** 2;
-    const tilt = -0.164 * (x - 4);
-    put(bevel, rng.pick([0xd48a47, 0xeaac62, 0xf2b86f]), x, y - 0.058, 0, 0.285, 0.135, 1.55, tilt);
-    for (const side of [-1, 1]) {
-      const z = side * 0.713;
-      if (i % 3 === 0) {
-        put(bevel, 0xa32d1c, x, y + 0.135, z, 0.17, 0.99, 0.17);
-        put(bevel, 0x4b3730, x, y + 0.653, z, 0.186, 0.108, 0.186);
-        put(ball, 0xffbc4c, x, y + 0.735, z, 0.144, 0.126, 0.144);
+export function buildVegetation() {
+  const plants = new Scenery();
+  const apples = [0, 1, 2, 3].map(orchardTree);
+  const pen = new T.Object3D();
+  const rng = createRng('aomori:woodland');
+  for (const [i, id] of background.entries()) {
+    const x = i % fieldWidth,
+      z = Math.floor(i / fieldWidth),
+      y = height(x, z);
+    const tree = treeAt(x, z);
+    if (structureTiles.has(i)) continue;
+    // As in the original orchard, Haru can stand in a tree tile. Set the trunk
+    // against the back of its own cell to leave foot space at the centre.
+    if (tree?.kind === 'apple') {
+      const n = tree.variant;
+      const w = [0.48, 0.465, 0.39, 0.47][n]!;
+      pen.scale.set(w, [0.48, 0.42, 0.47, 0.485][n]!, w * 0.73);
+      pen.position.set(x, y, z - 0.425);
+      pen.rotation.y = (rng.next() - 0.5) * 0.8;
+      pen.updateMatrix();
+      plants.stamp(apples[n]!, pen.matrix);
+    } else if (tree?.kind === 'sakura') {
+      blossomTree(plants, x, y, z - 0.32);
+    } else if (id === RIDGE_TILE) {
+      const h = 0.79 + ((x * 7 + z * 3) % 5) * 0.055;
+      plants.put(rock, 0x687053, x, y + 0.06, z, 1.08, 0.46, 1.03, 0, i);
+      plants.put(crag, 0x797572, x - 0.07, y + h * 0.46, z - 0.09, 0.91, h, 0.85, -0.14, i);
+      plants.put(crag, 0xa39d8f, x + 0.22, y + 0.25, z + 0.09, 0.53, 0.59, 0.61, 0.17, -i);
+      plants.put(rock, 0xb4ad99, x - 0.24, y + 0.14, z + 0.24, 0.4, 0.37, 0.33, 0, x);
+    } else if (id === PREFECTURE_BORDER_TILE) {
+      plants.put(stone, 0x6b6660, x, y + 0.15, z, 0.98, 0.3, 0.98);
+      plants.put(stone, 0x92887a, x, y + 0.45, z, 0.94, 0.28, 0.94);
+      plants.put(stone, 0xb8af98, x, y + 0.65, z, 0.99, 0.14, 0.99);
+    } else if (tree?.kind === 'forest') {
+      const h = rng.next() * 0.28 + 0.62;
+      plants.put(branch, 0x713820, x, y + 0.2, z - 0.24, 0.17, 0.48, 0.17);
+      const tone = tree.variant === 0 ? [0x287447, 0x549f3a, 0x88ba37] : [0x14614a, 0x2d904f, 0x63b747];
+      for (let k = 0; k < 3; k++) {
+        const w = 1 - k * 0.16;
+        plants.put(
+          tree.variant === 0 ? canopy : firBough,
+          tone[k]!,
+          x,
+          y + (0.49 + k * 0.28) * h,
+          z - 0.24,
+          w,
+          0.75 * h,
+          w,
+          0,
+          rng.next() * Math.PI,
+        );
       }
-      put(cube, 0xec4925, x, y + 0.51, z, 0.303, 0.104, 0.142, tilt);
-      put(cube, 0xc73318, x, y + 0.21, z, 0.303, 0.063, 0.09, tilt);
-      put(cube, 0x7f331e, x, y - 0.18, z, 0.31, 0.16, 0.14, tilt);
+    } else if (id === 151 || id === 152 || id === 162) {
+      const h = id === 152 ? 0.85 : 0.61;
+      plants.put(rock, 0x746e60, x, y + 0.09, z - 0.21, 0.96, h, 0.83, 0.3, i);
+      plants.put(rock, id === 162 ? 0xc1aea2 : 0xb2a37a, x + 0.17, y + 0.23, z - 0.3, 0.6, h, 0.62, -0.31, i);
     }
   }
-  for (let i = 0; i < 12; i++) {
-    const top = ((i + 1) * 1.84) / 12,
-      z = -3.5 - (i + 0.5) / 4;
-    put(bevel, i % 2 ? 0xb9a083 : 0xd1b895, -1, top / 2, z, 1.03, top, 0.291);
-    put(bevel, 0xf3d5a5, -1, top, z, 1.055, 0.063, 0.29);
-  }
-  return treeGroups;
+  return plants.finish(treePaint);
 }

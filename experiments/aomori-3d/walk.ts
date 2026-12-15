@@ -1,6 +1,10 @@
 import { canTraverseElevation, interpolateElevation } from '../../src/core/world/terrainElevation';
 import { STEP_DURATION_MS } from '../../src/core/world/playerLocomotion';
 
+import { height, level, start, walkable, type Point } from './field';
+export type { Point } from './field';
+export { start } from './field';
+
 export const directions = {
   north: { x: 0, z: -1 },
   south: { x: 0, z: 1 },
@@ -8,8 +12,6 @@ export const directions = {
   west: { x: -1, z: 0 },
 } as const;
 export type Direction = keyof typeof directions;
-export type Point = { x: number; z: number };
-export const start: Point = { x: 0, z: 0 };
 const clockwise: Direction[] = ['north', 'east', 'south', 'west'];
 
 export function worldDirection(input: Direction, turns: number) {
@@ -46,94 +48,13 @@ export class Orbit {
   }
 }
 
-export const trees = [
-  [-7, -2],
-  [-8, 2],
-  [-5, 4],
-  [-3, 6],
-  [1, 5],
-  [8, -3],
-  [10, 2],
-  [8, 5],
-  [-7, -7],
-  [-4, -8],
-  [1, -7],
-  [7, -7],
-  [10, -8],
-  [-9, -4],
-  [-11, 5],
-  [11, -4],
-  [12, 6],
-  [-9, 7],
-  [5, 8],
-] as const;
-export const fences = [
-  [-3, 2],
-  [-2, 2],
-  [7, 2],
-  [8, 2],
-  [-4, -5],
-  [-3, -5],
-  [0, -5],
-  [1, -5],
-] as const;
-export const sign = { x: 2, z: -1 };
-export const rocks = [
-  [-6, 1],
-  [6, -2],
-  [1, 3],
-  [7, -4],
-  [-8, -6],
-  [9, 4],
-  [-7, 6],
-] as const;
-export const cottage = { x: -4.5, z: -3 };
-export const obstacles = [sign, ...[...trees, ...fences, ...rocks].map(([x, z]) => ({ x, z }))];
-for (let x = -6; x <= -3; x++) {
-  for (let z = -4; z <= -2; z++) obstacles.push({ x, z });
-}
-
-export function riverCenter(z: number) {
-  if (z >= 6) return 2;
-  return z >= 4 ? 3 : 4;
-}
-
-export function terrain(x: number, z: number) {
-  if (Math.abs(x - riverCenter(z)) <= 1) return z === 0 ? 'bridge' : 'water';
-  if (x === -1 && z <= -4 && z >= -6) return 'stairs';
-  if (z <= -5 || (Math.abs(x) >= 8 && z <= -4)) return 'hill';
-  return 'meadow';
-}
-
-export function level(x: number, z: number) {
-  const tile = terrain(x, z);
-  if (tile === 'stairs') return -3 - z;
-  return tile === 'hill' || (tile === 'water' && z <= -5) ? 4 : 0;
-}
-
-export function height(x: number, z: number) {
-  return level(x, z) * 0.46 + (terrain(x, z) === 'bridge' ? 0.14 + 0.12 * (1 - (x - 4) ** 2) : 0);
-}
-
 export function nextTile(from: Point, direction: Direction) {
   const delta = directions[direction];
   return { x: from.x + delta.x, z: from.z + delta.z };
 }
 
-export function walkable({ x, z }: Point) {
-  return (
-    x >= -9 &&
-    x <= 10 &&
-    z >= -8 &&
-    z <= 6 &&
-    terrain(x, z) !== 'water' &&
-    !obstacles.some((point) => point.x === x && point.z === z)
-  );
-}
-
 export function canStep(from: Point, to: Point) {
   if (Math.abs(from.x - to.x) + Math.abs(from.z - to.z) !== 1 || !walkable(to)) return false;
-  if (from.x !== to.x && [from, to].some((p) => terrain(p.x, p.z) === 'stairs')) return false;
   return canTraverseElevation(level(from.x, from.z), level(to.x, to.z));
 }
 

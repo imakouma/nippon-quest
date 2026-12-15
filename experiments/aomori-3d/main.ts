@@ -2,7 +2,10 @@ import * as T from 'three';
 import { createHaru } from './haru';
 import { buildGround } from './land';
 import { buildRiver } from './river';
-import { buildVillage, Scenery } from './scenery';
+import { buildVegetation, Scenery } from './scenery';
+import { buildBuildings } from './buildings';
+import { buildLandmarks } from './landmarks';
+import { start, height } from './field';
 import { Orbit, Walk } from './walk';
 import { mountFieldUi } from './fieldUi';
 import './style.css';
@@ -26,7 +29,7 @@ function cutAwayForeground(material: T.MeshLambertMaterial, focus: T.Vector3) {
         '#include <clipping_planes_fragment>',
         `#include <clipping_planes_fragment>
        vec3 delta = -vViewPosition - haruView;
-       vec2 tilt = normalize(vec2(17., 14.));
+       vec2 tilt = normalize(vec2(17., 18.));
        float front = dot(delta.zy, tilt * vec2(1., -1.));
        if (front > 0.40 && dot(delta.yz, tilt) > -0.72) {
          float radius = length(delta.xy * vec2(1.13, 0.90));
@@ -37,10 +40,10 @@ function cutAwayForeground(material: T.MeshLambertMaterial, focus: T.Vector3) {
   };
 }
 
-function play(context: WebGL2RenderingContext) {
+async function play(context: WebGL2RenderingContext) {
   const renderer = new T.WebGLRenderer({ canvas, context, antialias: true, alpha: false });
   renderer.shadowMap.enabled = true;
-  // The sun and scenery are fixed. Only the soft contact shadow follows Haru.
+  // Keep the shadow texels fixed during a step. Follow in whole neighbourhoods.
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -49,7 +52,7 @@ function play(context: WebGL2RenderingContext) {
   const camera = new T.OrthographicCamera(-8, 8, 5, -5, 0.1, 85);
   const sky = new T.HemisphereLight(0xfff8ed, 0xffd8ba, 1.86);
   const sun = new T.DirectionalLight(0xfff3d3, 2.02);
-  sun.position.set(-9, 15, 7);
+  const lightOffset = new T.Vector3(-9, 15, 7);
   sun.castShadow = true;
   const shadowSize = matchMedia('(pointer: coarse)').matches ? 1024 : 2048;
   sun.shadow.mapSize.set(shadowSize, shadowSize);
@@ -57,20 +60,19 @@ function play(context: WebGL2RenderingContext) {
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.normalBias = 0.023;
   sun.shadow.bias = -0.00022;
-  scene.add(sun, sky);
+  scene.add(sun, sun.target, sky);
+  const terrainPaint = new T.MeshLambertMaterial();
+  const landmarks = await buildLandmarks(terrainPaint);
 
   const ground = new Scenery();
   const { grass, guide } = buildGround(ground);
-  ground.house();
-  const world = new Scenery();
-  const crowns = buildVillage(world);
+  buildBuildings(ground);
+  const vegetation = buildVegetation();
   const river = buildRiver();
   const haru = createHaru();
-  // Only the terrain and cottage can hide a whole stretch of path. Trees stay opaque.
-  const village = world.finish();
-  const terrainPaint = new T.MeshLambertMaterial();
+  // Only terrain and buildings use the cutaway. Trees stay opaque.
   const landscape = ground.finish(terrainPaint);
-  scene.add(grass, guide, river.group, landscape, village, haru.root, ...crowns);
+  scene.add(grass, guide, river.group, landscape, landmarks, vegetation, haru.root);
   const focus = new T.Vector3();
   cutAwayForeground(grass.material, focus);
   cutAwayForeground(terrainPaint, focus);
@@ -86,7 +88,7 @@ function play(context: WebGL2RenderingContext) {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     const ratio = w / h;
-    const span = T.MathUtils.clamp(15.6 / ratio, 8.4, 12);
+    const span = T.MathUtils.clamp(17.6 / ratio, 9.4, 12.4);
     camera.top = span / 2;
     camera.bottom = -span / 2;
     camera.right = (span * ratio) / 2;
@@ -98,7 +100,7 @@ function play(context: WebGL2RenderingContext) {
   resize();
   window.addEventListener('resize', resize);
   let last = performance.now();
-  const target = new T.Vector3(0, 0.88, 0);
+  const target = new T.Vector3(start.x, height(start.x, start.z) + 1.15, start.z);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let lastView = '';
   function frame(now: number) {
@@ -118,6 +120,11 @@ function play(context: WebGL2RenderingContext) {
       canvas.dataset.playerTile = tile;
       ui.update();
     }
+    if (Math.abs(x - sun.target.position.x) > 4 || Math.abs(z - sun.target.position.z) > 4) {
+      sun.target.position.set(Math.round(x), 0, Math.round(z));
+      sun.position.copy(sun.target.position).add(lightOffset);
+      renderer.shadowMap.needsUpdate = true;
+    }
     haru.root.position.set(x, y, z);
     const yaw = angles[walk.facing] - haru.root.rotation.y;
     haru.root.rotation.y += Math.atan2(Math.sin(yaw), Math.cos(yaw)) * (1 - Math.exp(-delta * 0.025));
@@ -128,8 +135,8 @@ function play(context: WebGL2RenderingContext) {
     const follow = reduced.matches ? 1 : 1 - Math.exp(-delta * 0.014);
     target.x += (x - target.x) * follow;
     target.z += (z - target.z) * follow;
-    target.y = T.MathUtils.damp(target.y, y + 0.88, 9, delta / 1000);
-    camera.position.set(17 * Math.sin(orbit.angle), 14, 17 * Math.cos(orbit.angle)).add(target);
+    target.y = T.MathUtils.damp(target.y, y + 1.15, 9, delta / 1000);
+    camera.position.set(17 * Math.sin(orbit.angle), 18, 17 * Math.cos(orbit.angle)).add(target);
     camera.lookAt(target);
     camera.updateMatrixWorld();
     focus.set(x, y + 0.94, z).applyMatrix4(camera.matrixWorldInverse);
@@ -141,9 +148,15 @@ function play(context: WebGL2RenderingContext) {
 document.title = labels.title;
 canvas.ariaLabel = labels.title;
 const context = canvas.getContext('webgl2', { alpha: false, antialias: true });
-if (context) play(context);
-else {
+function showError() {
   const alert = document.querySelector('p')!;
   alert.textContent = labels.noGraphics;
   alert.hidden = false;
 }
+
+if (context)
+  void play(context).catch((error: unknown) => {
+    console.error(error);
+    showError();
+  });
+else showError();

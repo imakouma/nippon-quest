@@ -8,7 +8,16 @@ export default defineConfig({
   build: { outDir: '../../.cache/aomori-3d', emptyOutDir: true, assetsInlineLimit: 512 * 1024 },
   server: {
     fs: {
-      allow: ['.', source('src'), source('content'), source('assets/sprites'), source('node_modules')],
+      allow: [
+        '.',
+        source('src'),
+        source('maps/aomori-field.json'),
+        source('public/worldmap.json'),
+        source('assets/field-objects/aomori'),
+        source('content'),
+        source('assets/sprites'),
+        source('node_modules'),
+      ],
     },
   },
 });

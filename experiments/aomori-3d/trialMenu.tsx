@@ -10,7 +10,7 @@ import { t } from '../../src/ui/i18n';
 import { useModalFocus } from '../../src/ui/useModalFocus';
 import units from '../../content/units.json';
 import labels from './content/ja.json';
-import { orchardMap } from './miniMap';
+import { base, nearbyPlace, regionName } from './field';
 import { party, TrialBag, TrialSkills } from './party';
 import type { Orbit, Point } from './walk';
 
@@ -70,16 +70,15 @@ function Panel({
   );
 }
 
-function OrchardPlan({ tile }: { tile: Point }) {
-  const { detail, hero, focus } = orchardMap(tile);
-  const { width, tiles, key } = detail!;
+function FieldPlan({ tile }: { tile: Point }) {
+  const { width, tiles, key } = base;
   const height = tiles.length / width;
   const ref = useTerrain({ width, height, tiles, key, hero: null, region: null, marks: [] }, 1);
-  const left = (100 * (hero![0] - focus![0])) / width;
-  const top = (100 * (hero![1] - focus![1])) / height;
+  const left = (100 * (tile.x + 0.5)) / width;
+  const top = (100 * (tile.z + 0.5)) / height;
   return (
     <>
-      <div class="orchard-plan">
+      <div class="field-plan">
         <canvas ref={ref} aria-label={labels.location} />
         <span class="nq-mini-hero" style={{ left: left + '%', top: top + '%' }} />
       </div>
@@ -119,16 +118,18 @@ export function TrialMenu({ screen, show, tile, orbit, grid, toggleGrid, remembe
   const back = () => show('menu');
   if (screen === 'skills') return <TrialSkills onClose={back} />;
   if (screen === 'bag') return <TrialBag onClose={back} />;
-  if (screen === 'sign')
+  if (screen === 'sign') {
+    const place = nearbyPlace(tile);
     return (
-      <Panel title={labels.location} close={close}>
-        <RubyLabel text={labels.sign} />
+      <Panel title={place?.name ?? labels.area} close={close}>
+        <RubyLabel text={place?.detail ?? regionName(tile)} />
       </Panel>
     );
+  }
   if (screen === 'map')
     return (
       <Panel title={labels.location} close={close}>
-        <OrchardPlan tile={tile} />
+        <FieldPlan tile={tile} />
       </Panel>
     );
   if (screen === 'unit')

@@ -1,36 +1,24 @@
 import { expect, test } from 'vitest';
-import { areaMapTerrainColor } from '../../src/ui/field/areaMapTerrain';
-import { NQ } from '../../src/rendering/palette';
-import { orchardMap } from './miniMap';
-import { start } from './walk';
+import { fieldMap } from './miniMap';
+import { start, base } from './field';
 
-test('北を上にして現在地だけを動かし、端でも陸の下地を残す', () => {
-  const map = orchardMap(start);
-  const [x, y] = map.hero!;
-  expect([x - map.focus![0], y - map.focus![1]]).toEqual([11.5, 10.5]);
-  const edge = orchardMap({ x: 10, z: -7 });
-  expect(edge.hero).toEqual([x + 10, y - 7]);
-  expect(edge.detail).toBe(map.detail);
-  expect(edge.rows).toBe(map.rows);
-  expect(map.rows[0]).toHaveLength(map.width);
-  expect(map.rows[0]).toMatch(/^a+\.\.\.a+$/);
-  expect(map.rows).toHaveLength(map.height);
-  expect(map.width - edge.hero![0]).toBeGreaterThan(13);
+test('本編の東北地方図で青森を示し、歩くと地形はそのまま現在地だけが動く', () => {
+  const map = fieldMap(start);
+  const moved = fieldMap({ x: 62, z: 69 });
+  expect(map.id).toBe('tohoku');
+  expect(map.detail?.width).toBe(128);
+  expect(moved.hero![0]).toBeGreaterThan(map.hero![0]);
+  expect(moved.hero![1]).toBe(map.hero![1]);
+  expect(moved.detail!.tiles).toBe(map.detail!.tiles);
+  expect(map.detail?.tiles).toEqual(base.tiles);
 });
 
-test('道、川の曲がりと橋、階段、家、木や柵を本編の地図色で区別する', () => {
-  const map = orchardMap(start);
-  const { tiles, width } = map.detail!;
-  const color = (x: number, z: number) => areaMapTerrainColor(tiles[(z + 10) * width + x + 11]!);
-  expect(color(0, 0)).toBe(NQ.sand);
-  expect(color(-1, -5)).toBe(NQ.tan);
-  for (const x of [3, 4, 5]) {
-    expect(color(x, 0)).toBe(NQ.vermilion);
-    expect(color(x, -1)).toBe(NQ.aqua);
-  }
-  expect(color(1, 6)).toBe(NQ.aqua);
-  expect(color(-5, -3)).toBe(NQ.brown);
-  expect(color(-3, 6)).toBe(NQ.forest);
-  expect(color(-2, 2)).toBe(NQ.bark);
-  expect(color(-6, 1)).toBe(NQ.slate);
+test('果樹園、町への道、陸奥湾、段丘の階段を本編の地図と同じ座標で示す', () => {
+  const { width, tiles } = fieldMap(start).detail!;
+  expect([
+    tiles[69 * width + 61],
+    tiles[68 * width + 61],
+    tiles[65 * width + 61],
+    tiles[75 * width + 65],
+  ]).toEqual([157, 163, 3, 306]);
 });

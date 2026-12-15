@@ -38,11 +38,11 @@ for (const [name, engine, profile] of [
           last = now;
         }
       });
-      await at('1,0');
+      await at('62,69');
     }
 
     await page.goto(url, { timeout: 60000 });
-    await at('0,0');
+    await at('61,69');
     await view('0');
     await expect(page.locator('#homeView, #grid, [data-dir], .nq-direction-pad')).toHaveCount(0);
     await expect(stick).toBeVisible();
@@ -50,7 +50,7 @@ for (const [name, engine, profile] of [
     const pad = await stick.boundingBox();
     const right = { x: pad.width * 0.78, y: pad.height / 2 };
     await press(stick, right);
-    await at('1,0');
+    await at('62,69');
     await press(stick);
     await stayedPut();
 
@@ -87,7 +87,7 @@ for (const [name, engine, profile] of [
     await page.mouse.move(rect.x + rect.width * 0.3, y, { steps: 6 });
     await page.mouse.up();
     await view('1');
-    await at('1,0');
+    await at('62,69');
     await capture('turned');
     await press(page.locator('.nq-fhud-btn:not(.nq-fhud-dev)'));
     await expect(drawer).toBeVisible();
@@ -100,6 +100,40 @@ for (const [name, engine, profile] of [
     await expect(drawer).toBeHidden();
     await page.keyboard.press('r');
     await view('0');
+    await page.keyboard.press('ArrowLeft');
+    await at('61,69');
+    await page.keyboard.press('ArrowUp');
+    await at('61,68');
+    await press(page.locator('.nq-context-action'));
+    await expect(page.getByRole('dialog')).toContainText('りんご');
+    await page.keyboard.press('Escape');
+    if (!profile.hasTouch) {
+      // Keep both edges of a single tap in one frame on the long route. A slow
+      // browser driver can otherwise hold a key down across several tiles.
+      const step = async (direction, tile) => {
+        await page.evaluate((code) => {
+          for (const type of ['keydown', 'keyup']) {
+            window.dispatchEvent(new KeyboardEvent(type, { code, key: code, cancelable: true }));
+          }
+        }, 'Arrow' + direction);
+        await at(tile);
+      };
+      for (let x = 60; x >= 56; x--) await step('Left', x + ',68');
+      await step('Up', '56,67');
+      await step('Up', '56,66');
+      for (let x = 55; x >= 50; x--) await step('Left', x + ',66');
+      await capture('sannai');
+      for (let x = 51; x <= 56; x++) await step('Right', x + ',66');
+      await step('Down', '56,67');
+      await step('Down', '56,68');
+      for (let x = 57; x <= 65; x++) await step('Right', x + ',68');
+      for (let z = 69; z <= 77; z++) await step('Down', '65,' + z);
+      await capture('stairs');
+      for (let z = 76; z >= 68; z--) await step('Up', '65,' + z);
+      for (let x = 66; x <= 71; x++) await step('Right', x + ',68');
+      for (let z = 67; z >= 63; z--) await step('Up', '71,' + z);
+      await capture('harbour');
+    }
     expect(errors, name).toEqual([]);
     console.log(`${name}: stick, menu, map and rotation OK`);
   } finally {

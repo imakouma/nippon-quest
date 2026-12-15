@@ -5,9 +5,10 @@ import { setDictionary, t } from '../../src/ui/i18n';
 import dictionary from '../../content/i18n/ja.json';
 import labels from './content/ja.json';
 import { FieldInput, swipeTurn } from './input';
-import { orchardMap } from './miniMap';
+import { fieldMap } from './miniMap';
+import { nearbyPlace, regionName } from './field';
 import { TrialMenu, type Screen } from './trialMenu';
-import { type Orbit, sign, type Walk } from './walk';
+import { type Orbit, type Walk } from './walk';
 
 export function mountFieldUi(
   canvas: HTMLCanvasElement,
@@ -22,7 +23,7 @@ export function mountFieldUi(
   let swipe: { id: number; x: number; y: number } | undefined;
   let checkpoint: Walk['tile'] | undefined;
   let opener: HTMLButtonElement | null = null;
-  const nearSign = () => Math.abs(walk.tile.x - sign.x) + Math.abs(walk.tile.z - sign.z) === 1;
+  const nearSign = () => nearbyPlace(walk.tile);
 
   function show(next: Screen) {
     if (screen === 'field') {
@@ -42,10 +43,10 @@ export function mountFieldUi(
       <>
         <div class="field-controls" hidden={screen !== 'field'}>
           <FieldHud
-            map={orchardMap(walk.tile)}
+            map={fieldMap(walk.tile)}
             mapName={labels.area}
-            mapAreaName={labels.location}
-            mapLabel={t('field.areaMapOpenFor', { area: labels.location })}
+            mapAreaName={regionName(walk.tile)}
+            mapLabel={t('field.areaMapOpenFor', { area: regionName(walk.tile) })}
             menuLabel={t('field.menu')}
             onMenu={() => show('menu')}
             onMove={input.stick}

@@ -7,19 +7,13 @@ try {
   await page.goto(process.argv[2] ?? 'http://127.0.0.1:4213/');
   const field = page.locator('#field');
   const at = (tile) => expect(field).toHaveAttribute('data-player-tile', tile, { timeout: 20000 });
-  await at('0,0');
-  for (let z = 1; z <= 5; z++) {
-    await page.keyboard.press('ArrowDown');
-    await at('0,' + z);
-  }
-  for (let x = -1; x >= -3; x--) {
-    await page.keyboard.press('ArrowLeft');
-    await at(x + ',5');
-  }
+  await at('61,69');
+  await page.keyboard.press('ArrowUp');
+  await at('61,68');
 
   // Sample the rendered frame, not the WebGL back buffer, which may already be cleared.
-  async function firCoverage() {
-    const png = await page.screenshot({ clip: { x: 624, y: 344, width: 32, height: 32 } });
+  async function treeCoverage() {
+    const png = await page.screenshot({ clip: { x: 630, y: 389, width: 20, height: 20 } });
     return page.evaluate(async (base64) => {
       const image = new Image();
       image.src = 'data:image/png;base64,' + base64;
@@ -30,20 +24,20 @@ try {
       let green = 0;
       for (let i = 0; i < data.length; i += 4) {
         const [r, g, b] = data.subarray(i, i + 3);
-        if (g > 1.6 * r && g > b) green++;
+        if (g > 1.06 * r && g > 1.35 * b) green++;
       }
       return green / (image.width * image.height);
     }, png.toString('base64'));
   }
 
-  // The fir at (-3, 6) hides Haru from the south. From the east Haru is visible again.
-  const behind = await firCoverage();
+  // The apple canopy on the spawn tile covers Haru's coat until we turn east.
+  const behind = await treeCoverage();
   await page.keyboard.press('e');
   await expect(field).toHaveAttribute('data-view', '1');
-  await at('-3,5');
-  const side = await firCoverage();
+  await at('61,68');
+  const side = await treeCoverage();
   console.log({ behind, side });
-  expect(behind, '手前の針葉樹が透けている').toBeGreaterThan(0.95);
+  expect(behind, '手前のりんごの木が透けている').toBeGreaterThan(0.9);
   expect(side, '視点を回しても木が主人公を隠している').toBeLessThan(0.25);
 } finally {
   await browser.close();

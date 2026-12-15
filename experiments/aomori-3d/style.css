@@ -145,18 +145,18 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
-.orchard-plan {
+.field-plan {
   position: relative;
   align-self: center;
-  width: min(100%, 72dvh, max(190px, calc((100dvh - 185px) * 24 / 19)));
+  width: min(100%, 72dvh, max(190px, calc((100dvh - 185px) * 128 / 124)));
 }
-.orchard-plan canvas {
+.field-plan canvas {
   display: block;
   width: 100%;
   image-rendering: pixelated;
 }
-.orchard-plan .nq-mini-hero {
-  width: 3.8%;
+.field-plan .nq-mini-hero {
+  width: max(7px, 2.5%);
   height: auto;
   aspect-ratio: 1;
 }

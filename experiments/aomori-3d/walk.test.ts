@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
+import { height, level } from './field';
 import { STEP_DURATION_MS } from '../../src/core/world/playerLocomotion';
-import { Walk, canStep, start, nextTile, terrain, obstacles, worldDirection, Orbit } from './walk';
+import { Walk, canStep, start, nextTile, worldDirection, Orbit } from './walk';
 
 test('視点を回しても十字キーは画面基準で、4回で元に戻る', () => {
   expect([0, 1, 2, 3, 4].map((turns) => worldDirection('north', turns))).toEqual([
@@ -49,10 +50,10 @@ test('連続歩行はフレームをまたいでも余った時間を次のマ�
   const walk = new Walk();
   walk.begin('east');
   walk.advance(STEP_DURATION_MS + 40, () => 'east');
-  expect(walk.tile.x).toBe(1);
-  expect(walk.position().x).toBeCloseTo(1.25);
+  expect(walk.tile.x).toBe(start.x + 1);
+  expect(walk.position().x).toBeCloseTo(start.x + 1.25);
   walk.advance(STEP_DURATION_MS - 40);
-  expect(walk.position().x).toBe(2);
+  expect(walk.position().x).toBe(start.x + 2);
   expect(walk.moving).toBe(false);
 });
 
@@ -62,20 +63,8 @@ test('上下左右どの入力も一度に一マス進む', () => {
     expect(Math.abs(target.x - start.x) + Math.abs(target.z - start.z)).toBe(1);
     expect(canStep(start, target)).toBe(true);
   }
-  expect(canStep(start, { x: 1, z: 1 })).toBe(false);
-  expect(canStep(start, { x: 2, z: 0 })).toBe(false);
-});
-
-test('川は橋でだけ渡れる。崖と障害物は通れない', () => {
-  expect(terrain(4, 0)).toBe('bridge');
-  expect(terrain(4, 2)).toBe('water');
-  expect(canStep({ x: 2, z: 2 }, { x: 3, z: 2 })).toBe(false);
-  expect(canStep({ x: 4, z: 0 }, { x: 4, z: 1 })).toBe(false);
-  expect(canStep({ x: 2, z: -4 }, { x: 2, z: -5 })).toBe(false);
-  for (const point of obstacles) {
-    expect(canStep({ x: point.x, z: point.z + 1 }, point)).toBe(false);
-  }
-  for (let x = 2; x < 8; x++) expect(canStep({ x, z: 0 }, { x: x + 1, z: 0 })).toBe(true);
+  expect(canStep(start, { x: start.x + 1, z: start.z + 1 })).toBe(false);
+  expect(canStep(start, { x: start.x + 2, z: start.z })).toBe(false);
 });
 
 test('歩いている間に別の方向を押しても角を斜めに抜けない', () => {
@@ -83,20 +72,26 @@ test('歩いている間に別の方向を押しても角を斜めに抜けな�
   walk.begin('west');
   walk.advance(STEP_DURATION_MS / 2);
   walk.begin('north');
-  expect(walk.position()).toEqual({ x: -0.5, y: 0, z: 0 });
+  expect(walk.position()).toEqual({ x: start.x - 0.5, y: height(start.x, start.z), z: start.z });
   walk.advance(STEP_DURATION_MS / 2);
-  expect(walk.tile).toEqual({ x: -1, z: 0 });
+  expect(walk.tile).toEqual({ x: start.x - 1, z: start.z });
   expect(walk.moving).toBe(false);
 });
 
-test('階段で高台まで往復し、途中から横には抜けられない', () => {
-  for (let z = -3; z > -7; z--) {
-    const a = { x: -1, z };
-    const b = nextTile(a, 'north');
-    expect(canStep(a, b)).toBe(true);
-    expect(canStep(b, a)).toBe(true);
-  }
-  expect(canStep({ x: -1, z: -4 }, { x: 0, z: -4 })).toBe(false);
-  expect(canStep({ x: -1, z: -6 }, { x: 0, z: -6 })).toBe(false);
-  expect(canStep({ x: 10, z: 0 }, { x: 11, z: 0 })).toBe(false);
+test('南の3列の階段と東西の坂は往復でき、隣の段差は飛び降りられない', () => {
+  for (const x of [64, 65, 66])
+    for (let z = 73; z < 77; z++) {
+      const a = { x, z },
+        b = { x, z: z + 1 };
+      expect(level(x, z)).toBe(77 - z);
+      expect(canStep(a, b) && canStep(b, a)).toBe(true);
+    }
+  for (const z of [67, 68])
+    for (let x = 56; x < 71; x++) {
+      const a = { x, z },
+        b = { x: x + 1, z };
+      expect(canStep(a, b) && canStep(b, a)).toBe(true);
+    }
+  expect(canStep({ x: 63, z: 73 }, { x: 63, z: 74 })).toBe(false);
+  expect(canStep({ x: 61, z: 66 }, { x: 61, z: 65 })).toBe(false);
 });
