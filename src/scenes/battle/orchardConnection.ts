@@ -41,7 +41,7 @@ export function connectOrchard(
     field?.dispose();
     field = undefined;
   };
-  const ready = import('./orchardField')
+  void import('./orchardField')
     .then(({ mountField }) => {
       if (!disposed && root.isConnected) {
         field = mountField(root, hud, state, content, battleGround(launch, state().isBossBattle), dispose);
@@ -52,7 +52,6 @@ export function connectOrchard(
       console.warn('3D battle unavailable', err);
     });
   return {
-    ready,
     dispose,
     anchor(id: string) {
       return field?.anchor(id);

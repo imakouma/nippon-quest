@@ -179,7 +179,12 @@ export interface Object3D {
   stance?: number;
 }
 export function renderer(canvas: HTMLCanvasElement) {
-  const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: false });
+  const gl = canvas.getContext('webgl2', {
+    alpha: true,
+    antialias: true,
+    premultipliedAlpha: false,
+    failIfMajorPerformanceCaveat: true,
+  });
   if (!gl) return;
   function shader(type: number, code: string) {
     const s = gl!.createShader(type)!;

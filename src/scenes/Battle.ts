@@ -669,8 +669,6 @@ export class BattleScene extends Phaser.Scene {
 
   private async run(): Promise<void> {
     this.time.delayedCall(0, () => this.preloadCommandQuestions());
-    await this.orchard?.ready;
-    if (this.stopped) return;
     await this.intro();
     if (this.state.turn === 1)
       await opening.guard(this, this.opts, this.gs, this.layout.partner, this.say.bind(this));
