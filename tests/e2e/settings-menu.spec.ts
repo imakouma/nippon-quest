@@ -313,13 +313,20 @@ test('Mを同じフレームで押し直すと県地図が一度だけ閉じる'
 test('縦向き案内をまたいだ長押しは、新しく押すまで歩行を再開しない', async ({ page }) => {
   test.setTimeout(60_000);
   const canvas = await openFieldWithDirectionPad(page);
-  const up = await page.locator('.nq-fhud .nq-direction-pad-up').boundingBox();
-  const point = { x: up!.x + up!.width / 2, y: up!.y + up!.height / 2 };
+  const up = page.locator('.nq-fhud .nq-direction-pad-up');
   const touch = await page.context().newCDPSession(page);
-  const press = () => touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+  const press = async () => {
+    const box = (await up.boundingBox())!;
+    const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    expect(
+      await up.evaluate((button, p) => button.contains(document.elementFromPoint(p.x, p.y)), point),
+    ).toBe(true);
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+  };
   const lift = () => touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   const notice = page.locator('#nq-orientation-notice');
   try {
+    await rotateField(touch, false);
     await press();
     await expect(canvas).not.toHaveAttribute('data-player-tile', '25,35');
     await rotateField(touch, true);
