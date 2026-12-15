@@ -186,6 +186,13 @@ export function renderer(canvas: HTMLCanvasElement) {
     failIfMajorPerformanceCaveat: true,
   });
   if (!gl) return;
+  // Chromium can still return a software context when software WebGL is forced.
+  const debug = gl.getExtension('WEBGL_debug_renderer_info');
+  if (debug) {
+    const adapter = gl.getParameter(debug.UNMASKED_RENDERER_WEBGL);
+    if (typeof adapter === 'string' && /swiftshader|llvmpipe|softpipe|software rasterizer/i.test(adapter))
+      return;
+  }
   function shader(type: number, code: string) {
     const s = gl!.createShader(type)!;
     gl!.shaderSource(s, code);
