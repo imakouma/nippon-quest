@@ -274,12 +274,14 @@ function readGradeQuestions(grade: NewGameOptions['grade']) {
   return bundledFetchReader(`${base}/content`, `questions-g${grade}-bundle.json`);
 }
 
+let firstMapPreparation: Promise<void> | undefined;
 let preparedGrade:
   { grade: NewGameOptions['grade']; read: ReturnType<typeof readGradeQuestions> } | undefined;
 game.events.on('title:prepare-start', (grade: NewGameOptions['grade']) => {
   // The grade is final, so its bundle can load during the title transition.
   preparedGrade = { grade, read: readGradeQuestions(grade) };
-  prepareStartupMaps(import.meta.env.BASE_URL.replace(/\/$/, ''), INITIAL_FIELD_MAP);
+  firstMapPreparation ??= prepareStartupMaps(game.cache, INITIAL_FIELD_MAP);
+  void ensureGameplayScenes(game).catch(() => undefined);
 });
 
 async function loadQuestionBank(
@@ -327,7 +329,7 @@ game.registry.set('loadAdvancedPracticeBank', () => {
 });
 
 game.events.on('title:ready', () => {
-  void preloadRoadmapCovers();
+  preloadRoadmapCovers();
   performance.mark('nq:title-ready');
   performance.measure('nq:title-ready-time', 'nq:boot-start', 'nq:title-ready');
   // 本番は設定画面の操作中に背景読込する。開発時は開始時に最新の bundle を取得する。
@@ -360,6 +362,16 @@ function runTitleAction(label: string, action: () => Promise<void>, retry: () =>
     });
 }
 
+function startField(data: object): void {
+  const field = game.scene.getScene('Overworld');
+  field.sys.events.once(Phaser.Scenes.Events.CREATE, () => {
+    performance.mark('nq:gameplay-ready');
+    hideLoading();
+  });
+  game.scene.stop('Title');
+  game.scene.start('Overworld', data);
+}
+
 game.events.on('title:start', async (options?: NewGameOptions, slot: SlotId = 1) => {
   const selectedOptions = options ?? { ...DEV_NEW_GAME, grade };
   const retry = () => reloadForRetry({ type: 'start', options: selectedOptions, slot });
@@ -369,9 +381,10 @@ game.events.on('title:start', async (options?: NewGameOptions, slot: SlotId = 1)
       const [content] = await Promise.all([
         ensureContent(),
         ensureGameplayScenes(game),
-        preloadRoadmapCovers(),
+        firstMapPreparation ?? prepareStartupMaps(game.cache, INITIAL_FIELD_MAP),
         ensureQuestionBank(selectedOptions.grade),
       ]);
+      firstMapPreparation = undefined;
       activeSlot = slot;
       const next = createNewGame(selectedOptions, Date.now(), content.settings.levelCaps.heroInitial);
       setSfxVolume(next.settings.seVolume);
@@ -379,10 +392,7 @@ game.events.on('title:start', async (options?: NewGameOptions, slot: SlotId = 1)
       game.registry.set('game', next);
       // 新規開始直後に再読み込みしても続きから遊べるよう、初回保存の成功を待つ。
       await persistGameState('はじめのセーブ', slot, next);
-      performance.mark('nq:gameplay-ready');
-      hideLoading();
-      game.scene.stop('Title');
-      game.scene.start('Overworld', {
+      startField({
         mapKey: next.progress.currentMap,
         spawnName: 'spawn',
         debugBattle,
@@ -404,24 +414,27 @@ game.events.on('title:continue', async (slot: SlotId = 1) => {
         if (title instanceof TitleScene && title.scene.isActive()) title.refreshSaveMenu();
         return;
       }
-      const [content] = await Promise.all([
-        ensureContent(),
+      const [resume] = await Promise.all([
+        ensureContent().then(async (content) => {
+          const normalized = normalizeLevelCaps(
+            loaded,
+            content.monsters,
+            content.settings.levelCaps.heroInitial,
+          );
+          const resume = prepareResumeGame(normalized, content.areas, ENCLAVES);
+          await prepareStartupMaps(game.cache, resume.mapKey);
+          return resume;
+        }),
         ensureGameplayScenes(game),
-        preloadRoadmapCovers(),
         ensureQuestionBank(loaded.learning.grade),
       ]);
-      const normalized = normalizeLevelCaps(loaded, content.monsters, content.settings.levelCaps.heroInitial);
-      const resume = prepareResumeGame(normalized, content.areas, ENCLAVES);
       const saved = resume.game;
       activeSlot = slot;
       setSfxVolume(saved.settings.seVolume);
       game.registry.remove('adventureGoal');
       game.registry.set('game', saved);
       void autosave.request(slot, saved).catch((error) => reportSaveFailure('移行後のセーブ', error, slot));
-      performance.mark('nq:gameplay-ready');
-      hideLoading();
-      game.scene.stop('Title');
-      game.scene.start('Overworld', {
+      startField({
         transitionRequest: {
           targetMap: resume.mapKey,
           ...(resume.usedFallback ? { spawnName: 'spawn' } : {}),

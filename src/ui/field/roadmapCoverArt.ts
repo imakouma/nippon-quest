@@ -14,27 +14,15 @@ export const ROADMAP_SUBJECTS = [
   ['eigo', '#ec97b6', 3, 6, eigoCover],
 ] as const;
 
-let pending: Promise<void> | undefined;
+let prepared = false;
 
-export function preloadRoadmapCovers(): Promise<void> {
-  pending ??= (async () => {
-    const decoded = ROADMAP_SUBJECTS.map(([, , , , cover]) => {
-      const image = new Image();
-      image.src = cover;
-      return image.decode().catch(() => undefined);
-    });
-    // Decorative art must never prevent starting the game on a slow connection.
-    let timeout: ReturnType<typeof setTimeout> | undefined;
-    try {
-      await Promise.race([
-        Promise.all(decoded),
-        new Promise<void>((resolve) => {
-          timeout = setTimeout(resolve, 3000);
-        }),
-      ]);
-    } finally {
-      clearTimeout(timeout);
-    }
-  })();
-  return pending;
+export function preloadRoadmapCovers(): void {
+  if (prepared) return;
+  prepared = true;
+  for (const [, , , , cover] of ROADMAP_SUBJECTS) {
+    const image = new Image();
+    image.fetchPriority = 'low';
+    image.src = cover;
+    void image.decode().catch(() => undefined);
+  }
 }

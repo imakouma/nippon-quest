@@ -149,6 +149,7 @@ import { motifArtUrl } from '../rendering/motifArt';
 import { monsterMenuArtUrl } from '../rendering/menuArt';
 import { addSheet } from '../rendering/sheet';
 import type { BattleEndEvent, BattleLaunchData, BattleSceneData } from './battle/contracts';
+import { prepareEncounterImages } from './battle/preloadMonsterImages';
 import { buildFieldTextures } from '../rendering/overworld/fieldArt';
 import {
   attachPlayerContactEffects,
@@ -202,7 +203,7 @@ import { FieldInputController } from './overworld/fieldInput';
 import { attachFieldCamera, type FieldCameraController } from './overworld/fieldCameraController';
 import { FieldContextActions } from './overworld/fieldContextActions';
 import { createMapLayers } from './overworld/mapLayers';
-import { queueFieldMaps, WORLD_MAP_KEY } from './overworld/startupMaps';
+import { queueFieldMaps, WORLD_MAP_KEY } from './overworld/fieldMaps';
 import { addTransitionMarker } from './overworld/transitionMarker';
 import { buildStructureArt, structureKey, type StructureKind } from '../rendering/overworld/structureArt';
 import { fieldRewardDialogue } from './overworld/eventRewardText';
@@ -2447,8 +2448,7 @@ export class OverworldScene extends Phaser.Scene {
     void this.encounters.start({ id, battle: data, source });
   }
 
-  /** フィールドを止め、白い点滅から暗転までの演出を完了する。 */
-  private async prepareEncounter(_context: EncounterContext): Promise<void> {
+  private async prepareEncounter({ battle }: EncounterContext): Promise<void> {
     this.inBattle = true;
     this.standStill();
     render(null, this.root('dialogue'));
@@ -2458,7 +2458,7 @@ export class OverworldScene extends Phaser.Scene {
     cam.flash(90, 255, 255, 255);
     this.time.delayedCall(180, () => cam.flash(90, 255, 255, 255));
     this.time.delayedCall(360, () => cam.fade(360, 0, 0, 0));
-    await this.wait(760);
+    await Promise.all([this.wait(760), prepareEncounterImages(this, battle.enemyId, battle.party)]);
   }
   /** encounter id/source を Battle に渡し、Overworld を下層で停止する。 */
   private launchEncounter(context: EncounterContext): void {

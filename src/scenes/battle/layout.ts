@@ -43,7 +43,7 @@ const DEPTH_LAYOUT: BattleLayout = {
     minBodyTop: 140,
   },
   hero: { x: 676, y: 432, scale: BATTLE_SCALE + 1 },
-  partner: { x: 828, y: 404, scale: BATTLE_SCALE + 1 },
+  partner: { x: 828, y: 374, scale: BATTLE_SCALE + 1 },
 };
 
 export function battleLayout(presentation: BattlePresentation = 'depth'): BattleLayout {
