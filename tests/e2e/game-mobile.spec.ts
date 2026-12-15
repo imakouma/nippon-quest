@@ -628,15 +628,16 @@ test('スマホのタイトルでセーブ枠をタップして戻れる', async
   await next.tap();
   expect(await navigationPosition()).toEqual(initialPosition);
   const skin = setup.getByRole('button', { name: 'はだ 2', exact: true });
+  const before = await avatar.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
   await skin.tap();
   await expect(skin).toHaveAttribute('aria-pressed', 'true');
-  const faces = setup.locator('.nq-step-shapes button');
-  await expect(faces).toHaveCount(3);
-  const before = await avatar.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
-  await faces.nth(1).tap();
   await expect
     .poll(() => avatar.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL()))
     .not.toBe(before);
+  const faces = setup.locator('.nq-step-shapes button');
+  await expect(faces).toHaveCount(3);
+  await faces.nth(1).tap();
+  await expect(faces.nth(1)).toHaveAttribute('aria-pressed', 'true');
   const fits = await setup.evaluate((element) => element.scrollHeight <= element.clientHeight + 1);
   expect(fits).toBe(true);
   await expect(setup.getByRole('button', { name: 'はじめる' })).toBeInViewport();
@@ -823,7 +824,10 @@ test('開封済みの特産品箱から名産装備をタップで回収でき�
   expect(await reward()).toBe(1);
   await cutin.tap();
   await expect(dialogue).toBeVisible();
-  for (let i = 0; i < 8 && (await dialogue.isVisible()); i++) await dialogue.press('Enter');
+  for (let i = 0; i < 8 && (await dialogue.isVisible()); i++) {
+    await expect(dialogue.locator('.nq-dlg-text')).toHaveAttribute('aria-live', 'polite');
+    await dialogue.locator('.nq-dlg-box').tap();
+  }
   await expect(dialogue).toBeHidden();
   await expect(open).toBeHidden();
   expect(await reward()).toBe(1);
