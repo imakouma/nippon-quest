@@ -180,6 +180,7 @@ it('リク戦後の目標を草むら、命名、再戦、りんご園、岩木�
   setDictionary({
     field: {
       hirosakiBridge: { guide: '小橋へ', sign: '看板をしらべる' },
+      hirosakiSakura: { guide: '桜守へ', sign: '模型台をしらべる' },
       aomoriRoute: {
         guideGrass: '草むら',
         guideName: '命名',
@@ -207,6 +208,7 @@ it('リク戦後の目標を草むら、命名、再戦、りんご園、岩木�
     aomoriMusubiGrass: 13,
     aomoriOrchard: 42,
     aomoriBridge: 33,
+    aomoriSakura: 44,
   };
   expect(resolveQuestGuidance(input)).toMatchObject({ label: '草むら', target: [3, 1] });
   expect(resolveQuestGuidance({ ...input, aomoriNaming: true })).toEqual({
@@ -224,5 +226,7 @@ it('リク戦後の目標を草むら、命名、再戦、りんご園、岩木�
     direction: 'none',
   });
   game.progress.eventsDone.push('story.aomori.11');
-  expect(resolveQuestGuidance(input)?.label).not.toBe('小橋へ');
+  expect(resolveQuestGuidance(input)).toMatchObject({ label: '桜守へ', target: [4, 4], forceArrow: true });
+  game.progress.eventsDone.push('story.aomori.32');
+  expect(resolveQuestGuidance(input)?.label).not.toBe('桜守へ');
 });

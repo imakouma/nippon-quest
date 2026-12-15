@@ -41,6 +41,7 @@ interface GuidanceInput {
   aomoriMusubiGrass?: number;
   aomoriOrchard?: number;
   aomoriBridge?: number;
+  aomoriSakura?: number;
   tracked?: { areaId: string; id: string; regionId?: string } | null;
 }
 
@@ -60,6 +61,7 @@ export function aomoriGuidePoints(mapKey: string, map: Phaser.Tilemaps.Tilemap, 
     aomoriMusubiGrass: tileFor('guide.aomori.musubi-grass'),
     aomoriOrchard: tileFor('story.hirosaki.9'),
     aomoriBridge: tileFor('story.hirosaki.11'),
+    aomoriSakura: tileFor('story.hirosaki.32'),
   };
 }
 
@@ -168,7 +170,7 @@ export function resolveQuestGuidance(input: GuidanceInput): {
       const rival = game.progress.counters['story.aomori.riku'];
       let tile: number | undefined;
       let label = '';
-      let forceArrow = false;
+      let signLabel: string | undefined;
       if (revisitTown) {
         tile = [...input.transitions].find(([, entry]) => entry.map === 'aomori-town')?.[0];
         label = t('field.aomoriRoute.guideReturn');
@@ -194,16 +196,24 @@ export function resolveQuestGuidance(input: GuidanceInput): {
         !regionBossDefeated(game.progress, area.id, 'hirosaki')
       ) {
         tile = input.aomoriBridge;
-        forceArrow = true;
         label = t('field.hirosakiBridge.guide');
+        signLabel = t('field.hirosakiBridge.sign');
+      } else if (
+        rival === 2 &&
+        !flags.includes('story.aomori.32') &&
+        !regionBossDefeated(game.progress, area.id, 'hirosaki')
+      ) {
+        tile = input.aomoriSakura;
+        label = t('field.hirosakiSakura.guide');
+        signLabel = t('field.hirosakiSakura.sign');
       }
       if (tile !== undefined) {
         const target: [number, number] = [tile % input.width, Math.floor(tile / input.width)];
         const direction = directionToTile(input.player, target);
         const marker = guidanceMarker(input.player, target);
         return direction && marker
-          ? { direction, label, marker, target, ...(forceArrow ? { forceArrow } : {}) }
-          : { direction: 'none', label: forceArrow ? t('field.hirosakiBridge.sign') : label, target };
+          ? { direction, label, marker, target, ...(signLabel ? { forceArrow: true } : {}) }
+          : { direction: 'none', label: signLabel ?? label, target };
       }
       if (label) return { direction: 'none', label };
     }

@@ -59,6 +59,7 @@ import {
   aomoriFinalBattleLines,
   aomoriFestivalResult,
   aomoriGateOverride,
+  hirosakiDefeat,
   AOMORI_FINAL_BATTLE,
   isAomoriFinalSignAvailable,
   visitAomoriStoryPlace,
@@ -209,6 +210,28 @@ describe('青森編の進行', () => {
       ja.field.hirosakiBridge.orchardSuccess,
       ja.field.hirosakiBridge.alreadyRepaired,
     ]);
+  });
+
+  it.each([true, false])('桜守の会話を正解の前後とりんご園の訪問状態で切り替える (%s)', async (visited) => {
+    const game = completeAomoriIzumiko(start());
+    if (visited) game.progress.eventsDone.push('story.aomori.9');
+    const field = {
+      gs: () => game,
+      setGame: vi.fn(),
+      talk: vi.fn<(lines: DialogueLine[]) => Promise<void>>().mockResolvedValue(undefined),
+      choose: vi.fn(async (_lines: DialogueLine[], _choices: string[]) => 0),
+    };
+    await visitAomoriStoryPlace(field, 'story.hirosaki.32');
+    expect(field.talk.mock.invocationCallOrder[0]).toBeLessThan(field.choose.mock.invocationCallOrder[0]!);
+    const after = field.talk.mock.lastCall![0].map(({ text }) => text).join(' ');
+    expect(after.includes('園で 見た')).toBe(visited);
+    expect(after.includes('りんご園でも')).toBe(!visited);
+
+    game.progress.eventsDone.push('story.aomori.9', 'story.aomori.11', 'story.aomori.32');
+    await aomoriChapterBefore(field, 'hirosaki');
+    expect(field.choose.mock.lastCall![0].map(({ text }) => text).join(' ')).not.toContain('ひと休');
+    await hirosakiDefeat(field);
+    expect(field.talk.mock.lastCall![0][0]?.text).toBe(ja.field.hirosakiSakura.defeat);
   });
 
   it.each(STORY_COMPANION_IDS)('%s で各地域の看板を解き、見送り後に県をクリアする', async (partner) => {

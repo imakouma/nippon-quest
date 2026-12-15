@@ -14,7 +14,8 @@ import type { GameState } from '../../core/state/schema';
 import type { BattleSceneData } from '../battle/contracts';
 import type { DialogueLine } from '../../ui/dialogue';
 
-type Beat = { id: number; place: string; summary: string; dialogue: DialogueLine[] };
+type StoryLine = DialogueLine & { when?: string };
+type Beat = { id: number; place: string; summary: string; dialogue: StoryLine[] };
 type Activity = { id: number; place: string; scenes: Beat[]; prompt: string; answer: string; other: string };
 type Chapter = { arrival: Beat[]; activities: Activity[]; before: Beat[]; after: Beat[] };
 const chapters: Readonly<Record<string, Chapter>> = script;
@@ -24,7 +25,11 @@ const prefix = 'story.aomori.';
 const done = (game: GameState, id: number) => game.progress.eventsDone.includes(prefix + id);
 const beats = (pages: Beat[], game?: GameState): DialogueLine[] =>
   pages.flatMap(({ id, place, summary, dialogue }) => {
-    const lines = [{ speaker: place, text: summary }, ...dialogue];
+    const orchardDone = Boolean(game && done(game, 9));
+    const lines = [
+      { speaker: place, text: summary },
+      ...dialogue.filter(({ when }) => !when || (when === 'orchardDone') === orchardDone),
+    ];
     return aomoriRegionalPaper(id, lines, game);
   });
 
@@ -106,6 +111,18 @@ export async function aomoriChapterBefore(field: AomoriStoryField, id: string): 
   );
 }
 
+export async function hirosakiDefeat(field: AomoriStoryField): Promise<void> {
+  const game = field.gs();
+  if (!aomoriStoryActive(game)) return;
+  await field.talk(
+    aomoriRegionalPaper(
+      33,
+      [{ speaker: t('field.hirosakiSakura.boss'), text: t('field.hirosakiSakura.defeat') }],
+      game,
+    ),
+  );
+}
+
 export function aomoriChapterAfter(game: GameState, id: string): DialogueLine[] | undefined {
   if (!aomoriStoryActive(game) || !chapters[id]) return undefined;
   return beats(chapters[id].after, game);
@@ -136,7 +153,11 @@ async function runActivity(field: AomoriStoryField, next: Activity): Promise<voi
     record(field, next.id);
     return;
   }
-  const reading = beats(next.scenes, field.gs());
+  const { scenes } = next;
+  const game = field.gs();
+  const sakura = next.id === 32 && next === chapters.hirosaki?.activities.find(({ id }) => id === 32);
+  if (sakura) await field.talk(beats(scenes.slice(0, 1), game));
+  const reading = beats(sakura ? scenes.slice(1) : scenes, game);
   const answerFirst = next.id % 2 === 0;
   const picked = await field.choose(
     [
