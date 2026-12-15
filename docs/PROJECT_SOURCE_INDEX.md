@@ -5,6 +5,7 @@
 | 探す内容 | 最初に開く資料 | 確認先 |
 | --- | --- | --- |
 | ゲーム全体の仕様・技術 | [ゲーム設計](00_GAME_DESIGN.md)・[技術構成](01_ARCHITECTURE.md) | 共有統合ブランチの実装と検査 |
+| 青森と西日本の3D戦闘 | [表示条件と体験バトル](specs/battle-presentation-runtime-spec.md) | [モデル一覧](../src/rendering/orchardBattle/westRoster.ts)・[キャラと背景の選択](../src/scenes/battle/orchardPicker.tsx)・[操作の検査](../tests/e2e/orchard-west.spec.ts) |
 | 世界観・章の流れ | [物語仕様](09_STORY.md)・[東北の場面別台本](10_TOHOKU_SCENARIO.md) | [章別シナリオの目次](README.md)・[イベント台帳](cinematics/EVENT_PRODUCTION_INVENTORY.md) |
 | 青森が始まる前の導入 | [V00「日本から知識が消えた日」](cinematics/VIDEO_SCRIPT_00_KNOWLEDGE_LOSS.md) | [台詞原本](cinematics/V00_DIALOGUE_BOARD_REVISION_V1.json)・[絵コンテ](cinematics/V00_STORYBOARD_REVIEW.md)・[仮動画の記録](cinematics/V00_ANIMATIC_REVIEW.md) |
 | 青森での目覚め・ミチル | [V01映像台本](cinematics/VIDEO_SCRIPTS_01_OPENING_COMPANIONS.md#v01-風の中の目覚め)・[ミチルの映像設計](cinematics/PROLOGUE_MICHIRU_TREATMENT.md) | ゲームの台詞とイベントは次の行 |

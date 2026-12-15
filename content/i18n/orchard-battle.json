@@ -34,5 +34,31 @@
   "boost": "たまりやすい",
   "recruitItem": "なかまに さそう",
   "wait": "おまかせ",
-  "chargeHint": "こたえて 100まで ためよう！"
+  "chargeHint": "こたえて 100まで ためよう！",
+  "picker": {
+    "title": "あおもりの バトル",
+    "open": "あいて・ばしょ",
+    "opponents": "あいてを えらぶ",
+    "places": "ばしょを えらぶ",
+    "start": "バトルする",
+    "boss": "ボス",
+    "placesById": {
+      "field": "さくらの丘[おか]",
+      "farm": "りんご園[えん]",
+      "forest": "ブナの森[もり]",
+      "mountain": "山道[やまみち]",
+      "shore": "みずうみ",
+      "beach": "すなはま",
+      "dungeon": "どうくつ",
+      "boss": "夜[よる]まつり"
+    },
+    "area": "ちいきを えらぶ",
+    "previous": "まえの ちいき",
+    "next": "つぎの ちいき",
+    "guardians": "ちほうボス",
+    "turn": "まわす",
+    "form": "へんしんをみる",
+    "base": "もとのすがた",
+    "battle": "バトル"
+  }
 }

@@ -1,0 +1,370 @@
+/* Use the same logical 960x540 surface as the battle HUD and orientation notice. */
+#ui-layer .orchard-chooser {
+  font:
+    800 19px/1.2 'Hiragino Maru Gothic ProN',
+    'Hiragino Kaku Gothic ProN',
+    'Yu Gothic',
+    system-ui,
+    sans-serif;
+  font-synthesis: weight;
+  -webkit-font-smoothing: antialiased;
+  color: white;
+}
+#ui-layer .orchard-chooser button {
+  cursor: pointer;
+  pointer-events: auto;
+  appearance: none;
+  padding: 0;
+  color: inherit;
+  border: 0;
+  font-weight: inherit;
+  line-height: inherit;
+  border-radius: 12px;
+  background: none;
+}
+.orchard-chooser svg {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+#ui-layer button.orchard-toggle {
+  position: absolute;
+  z-index: 44;
+  display: none;
+  top: 14px;
+  left: 18px;
+  height: 50px;
+  gap: 8px;
+  align-items: center;
+  padding: 0 15px;
+  font-size: 18px;
+  color: white;
+  background: #0b283ee8;
+  box-shadow:
+    inset 0 0 0 1.5px #dfedff70,
+    0 3px 8px #102e4652;
+}
+#ui-layer:has(.nq-battle :is(.nq-cmdwin, .nq-box-next)) button.orchard-toggle:not([hidden]) {
+  display: flex;
+}
+.orchard-toggle svg {
+  color: #ffdb61;
+}
+#ui-layer:has(.orchard-chooser) .nq-orchard .nq-party {
+  top: 72px;
+}
+.orchard-selection {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  pointer-events: auto;
+  display: grid;
+  padding: 10px 24px 16px;
+  grid-template-columns: 466px 424px;
+  grid-template-rows: 50px 388px 54px;
+  align-content: space-between;
+  justify-content: space-between;
+  background:
+    radial-gradient(ellipse at 5% -20%, #266685, transparent 68%),
+    linear-gradient(117deg, #133a55, #0a253c 67%, #102f4a);
+}
+.orchard-selection header {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.orchard-selection h2 {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin: 0;
+  flex: 1;
+  font-size: 24px;
+  letter-spacing: 0.035em;
+  text-shadow: 0 2px 3px #0a2449;
+}
+.orchard-selection h2::before {
+  content: '';
+  margin-left: 5px;
+  width: 9px;
+  height: 25px;
+  transform: skew(-22deg);
+  background: #ffda52;
+  box-shadow: 6px 0 #ffda5266;
+}
+#ui-layer .orchard-selection .picker-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 122px;
+  height: 48px;
+  background: #244a67;
+  box-shadow: inset 0 0 0 1.5px #bfedff52;
+}
+.picker-cast,
+.picker-maps {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  gap: 7px;
+}
+#ui-layer .orchard-selection :is([data-opponent], [data-arena]) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(165deg, #e9f6ff, #aed5ed);
+  box-shadow:
+    inset 0 0 0 2px #f1fcffa6,
+    0 3px 0 #051d307a;
+}
+#ui-layer .orchard-selection button[aria-pressed='true'] {
+  background: linear-gradient(160deg, #fff4ad, #ffca43);
+  box-shadow:
+    0 0 0 2px #ffdb57,
+    0 0 0 4px #112f49,
+    inset 0 0 0 2px #fffae6;
+  z-index: 1;
+}
+.orchard-selection :is([data-opponent], [data-arena])[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  right: -3px;
+  top: -3px;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: #ffdc50
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12 4.2 4.2L18 8' fill='none' stroke='%23102e46' stroke-width='3.3' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E")
+    center/100%;
+  box-shadow: 0 1px 2px #1c243544;
+}
+.picker-portrait {
+  position: absolute;
+  width: 94%;
+  aspect-ratio: 1;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 3px 1.5px #12273b45);
+}
+.orchard-selection .orchard-crown {
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  filter: drop-shadow(0 1px 1px #10284275);
+}
+.picker-places {
+  display: grid;
+  grid-template-rows: 238.5px 1fr;
+  gap: 12px;
+}
+.picker-picture,
+.picker-maps button span {
+  background: url('./maps.webp') no-repeat;
+  background-size: 400% 200%;
+}
+.picker-picture {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 17px;
+  box-shadow:
+    inset 0 0 0 2px #effaff69,
+    0 3px 0 #061d3180;
+}
+.picker-picture::before {
+  content: '';
+  position: absolute;
+  bottom: 9%;
+  width: 40%;
+  height: 14%;
+  background: radial-gradient(ellipse, #18203ac2, #1c2d415e 45%, transparent 70%);
+}
+.picker-picture .picker-portrait {
+  width: 188px;
+  bottom: 7%;
+  filter: drop-shadow(1px 4px 2px #132b412b);
+}
+.picker-maps {
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: 1fr 1fr;
+  gap: 8px;
+}
+.picker-maps button span {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+}
+.picker-maps button b {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  line-height: 24px;
+  padding: 12px 0 2px;
+  border-radius: 0 0 10px 10px;
+  background: linear-gradient(transparent, #052035c9 46%, #092239f5);
+  text-shadow: 0 1px 2px #062133;
+  font-size: 16px;
+}
+.picker-summary {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  color: #c5e9fc;
+  font-size: 20px;
+}
+.picker-summary strong {
+  font-size: 23px;
+  color: white;
+}
+.picker-summary svg {
+  margin: 0 5px 0 20px;
+  color: #6adbd9;
+}
+.picker-summary span {
+  font-size: 16px;
+  background: #ffda5a;
+  color: #17344c;
+  padding: 4px 7px;
+  border-radius: 6px;
+  margin-right: 10px;
+}
+#ui-layer .orchard-selection .picker-start {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  font-size: 24px;
+  color: #112f46;
+  background: linear-gradient(105deg, #fff2a7, #ffd452 80%);
+  box-shadow:
+    inset 0 0 0 2px #fff4b9,
+    0 4px 0 #bd8427;
+}
+#ui-layer .orchard-chooser button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .orchard-chooser button:hover {
+    filter: brightness(1.1);
+  }
+}
+.orchard-chooser button:active {
+  transform: translateY(2px);
+}
+.picker-navigation {
+  display: grid;
+  grid-template-columns: 58px 1fr 58px;
+  width: 466px;
+  gap: 7px;
+  height: 48px;
+}
+#ui-layer .picker-navigation button,
+.picker-navigation label {
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font-size: 34px;
+  background: #2b5571;
+  box-shadow: inset 0 0 0 1.5px #bfedff52;
+}
+.picker-navigation label {
+  position: relative;
+  background: #11334c;
+}
+.picker-navigation label::after {
+  content: '';
+  border: solid #ffdd6b;
+  border-width: 0 3px 3px 0;
+  width: 10px;
+  height: 10px;
+  position: absolute;
+  right: 22px;
+  top: 15px;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.picker-navigation select {
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  text-align-last: center;
+  padding: 0 32px 0 14px;
+  color: white;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+  border: none;
+  font:
+    800 23px/1.2 'Hiragino Kaku Gothic ProN',
+    'Yu Gothic',
+    sans-serif;
+}
+.picker-navigation option,
+.picker-navigation optgroup {
+  background: #11334c;
+}
+.picker-cast:not([data-area='aomori']) .picker-portrait {
+  width: auto;
+  height: 81%;
+  top: 0;
+}
+.picker-actor-name {
+  position: absolute;
+  bottom: 7px;
+  white-space: nowrap;
+  color: #13344b;
+}
+#ui-layer .orchard-selection button.picker-form {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  line-height: 42px;
+  padding: 0 12px;
+  color: white;
+  background: #0b293fe8;
+  font-size: 15px;
+  box-shadow: inset 0 0 0 1px #fff8;
+}
+.picker-navigation select:focus-visible {
+  outline: 3px solid #ffdd6b;
+  border-radius: 12px;
+}
+
+.picker-picture:has(.picker-model:not([hidden])) .picker-portrait {
+  visibility: hidden;
+}
+#ui-layer .picker-picture .picker-model {
+  position: absolute;
+  bottom: 6%;
+  width: 313px;
+  height: 206px;
+  touch-action: none;
+  pointer-events: auto;
+  cursor: grab;
+  filter: drop-shadow(1px 4px 2px #132b412b);
+}
+#ui-layer .picker-picture .picker-model:active {
+  cursor: grabbing;
+}
+#ui-layer .orchard-selection button.picker-spin {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 12px;
+  background: #0b293fe8;
+  box-shadow: inset 0 0 0 1px #fff8;
+  color: white;
+  font-size: 16px;
+}
+.picker-spin svg {
+  color: #ffdb57;
+}

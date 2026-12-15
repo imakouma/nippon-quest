@@ -1,3 +1,4 @@
+import { westJapanModel } from './westJapan';
 import type { Skill } from '../../core/content/schemas';
 import { model, type Vec } from './geometry';
 import { renderer, type Object3D } from './renderer';
@@ -30,7 +31,7 @@ function actorModel(id: string) {
   if (id === starters[0]) return kagurabi();
   if (id === starters[1]) return kodamaru();
   if (id === starters[2]) return izumiko();
-  return aomoriModel(id);
+  return aomoriModel(id) ?? westJapanModel(id);
 }
 interface Cast {
   hud: HTMLElement;
