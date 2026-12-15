@@ -1889,7 +1889,7 @@
         {"id": 84, "type": "event", "name": "story.hirosaki.32", "x": 720, "y": 1296, "point": true},
         {"id": 85, "type": "event", "name": "story.shirakami.28", "x": 368, "y": 1488, "point": true},
         {"id": 164, "type": "event", "name": "story.shirakami.13", "x": 384, "y": 1520, "point": true},
-        {"id": 86, "type": "event", "name": "story.shirakami.30", "x": 368, "y": 1552, "point": true},
+        {"id": 86, "type": "event", "name": "story.shirakami.30", "x": 384, "y": 1552, "point": true},
         {"id": 87, "type": "event", "name": "story.hirosaki.11", "x": 688, "y": 1312, "point": true},
         {"id": 88, "type": "event", "name": "story.towada.40", "x": 1168, "y": 1616, "point": true},
         {"id": 89, "type": "event", "name": "story.towada.41", "x": 1184, "y": 1616, "point": true},
