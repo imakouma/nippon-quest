@@ -157,14 +157,15 @@ test('新規ゲームから学習ロードマップを直接開き、セーブ�
     await expect(menuHome).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout: 15_000, intervals: [500, 1_000] });
   await menuHome.getByRole('button', { name: /がくしゅう/ }).click();
+  await expect(page.locator('.nq-learning-book')).toHaveCount(6);
+  await page.locator('.nq-learning-book-rika').click();
   await expect(atlas.getByRole('heading', { name: '学習ロードマップ' })).toBeVisible();
-  await expect(atlas.locator('main')).toHaveAttribute(
-    'data-subject',
-    /^(sansu|kokugo|rika|shakai|seikatsu|eigo)$/,
-  );
+  await expect(atlas.locator('main')).toHaveAttribute('data-subject', 'rika');
   await expect(atlas.getByRole('combobox', { name: '教科' })).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath('learning-roadmap-developer-mode.png') });
   await atlas.getByRole('button', { name: 'もどる', exact: true }).click();
+  await expect(page.locator('.nq-learning-book-rika')).toBeVisible();
+  await page.locator('.nq-menu-back').click();
   await expect(menuHome).toBeVisible();
   await page.locator('.nq-menu-close').click();
 

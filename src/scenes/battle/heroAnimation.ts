@@ -1,7 +1,31 @@
 import type Phaser from 'phaser';
-import { HERO_BATTLE_SEQUENCES, type HeroBattleAnimation } from '../../rendering/characters';
+import type { GameState } from '../../core/state/schema';
+import { addSheet } from '../../rendering/sheet';
+import { HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet } from '../../rendering/heroHighDetail';
+import {
+  HERO_BATTLE_SEQUENCES,
+  heroKey,
+  heroLook,
+  type HeroBattleAnimation,
+} from '../../rendering/characters';
 
 type BattleImage = Phaser.GameObjects.Image;
+
+export function prepareHeroBattleTexture(
+  textures: Phaser.Textures.TextureManager,
+  player: GameState['player'],
+): string {
+  const { appearance, equipment } = player;
+  const key = heroKey(appearance, equipment, true) + '.rear';
+  addSheet(
+    textures,
+    key,
+    () => heroDetailSheet(heroLook(appearance, equipment), 'rear'),
+    HERO_DETAIL_W,
+    HERO_DETAIL_H,
+  );
+  return key;
+}
 
 const HERO_TEXTURE_DATA = 'heroBattleTexture';
 const FRAME_RATE: Record<HeroBattleAnimation, number> = {

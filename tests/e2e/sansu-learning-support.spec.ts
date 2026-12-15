@@ -61,4 +61,9 @@ test('保護者設定で練習を時間制限なしにしてロードマップ�
   await expect(frame).toHaveCount(0);
   await expect(atlas.locator('main')).toHaveAttribute('data-subject', 'sansu');
   await expect(atlas.getByRole('button', { name: 'この単元へ' })).toBeVisible();
+  await atlas.getByRole('button', { name: 'もどる', exact: true }).click();
+  await expect(page.locator('.nq-learning-book')).toHaveCount(6);
+  await page.locator('.nq-menu-back').click();
+  await page.getByRole('button', { name: 'がくしゅう', exact: true }).click();
+  await expect(page.locator('.nq-learning-book-sansu')).toBeVisible();
 });
