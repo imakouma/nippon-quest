@@ -17,6 +17,8 @@
 | 旧ブランチ・未統合資料 | [回収資料の入口](recovered/README.md)・[前回の全体目録](recovered/inventory-20261126/README.md) | 下記の確認結果 |
 | 捕獲率シミュレーター・属性相性表・相性図・札の一覧 | [ローカル確認ツールの入口](../local-tools/index.html) | 統合ブランチを取り込んだ作業ツリーのVite、または正規ローカルの `/local-tools/index.html` で開く。捕獲・属性の値はゲームと共通。[旧試作の保存版](recovered/capture-tools-20261208.zip) |
 
+旧版から引き継いだ英語50問・生活科36問の技は、教科別の `*-skill-assignments.json` で管理する。学習ロードマップへの接続は `content/curriculum/*-legacy-regional-questions.json` に記録し、教材のレビュー状態は下書きとする。
+
 ## 機能別の調べ方
 
 | 機能 | 仕様・作業の入口 | 編集元と実装 | 検査・見分け方 |

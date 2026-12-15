@@ -728,6 +728,8 @@ const yunohanaRyu: MonsterDesign = {
   ],
 };
 
+// ───────────────────────── 2026-10 に ふやした モンスター（羽黒山の 五重塔・最上川・山居倉庫・米沢牛） ─────────────────────────
+
 export const YAMAGATA: Readonly<Record<string, MonsterDesign>> = {
   'yamagata-lastboss-matsuo-basho': LAST_BOSSES['yamagata-lastboss-matsuo-basho']!,
   'yamagata-yukemurin': yukemurin,

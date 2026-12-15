@@ -92,6 +92,12 @@ export function EnemyWindow({ e }: { e: EnemyView }) {
           showValue
         />
       </div>
+      {e.isBoss && (
+        <span class="nq-boss-tag">
+          <PixelIcon name="boss" scale={2} />
+          <RubyLabel text={t('battle.boss')} />
+        </span>
+      )}
       <StatusEffects effects={e.effects} />
     </div>
   );

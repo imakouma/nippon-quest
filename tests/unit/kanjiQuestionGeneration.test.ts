@@ -133,23 +133,26 @@ describe('漢字問題生成', () => {
   });
 
   it('2〜6年の入力問題も正規読み・学年・送り仮名を独立監査する', () => {
-    for (const grade of [2, 3, 4, 5, 6]) {
-      for (const category of ['onyomi', 'kunyomi']) {
-        for (const [patch, expected] of [
-          [{ answers: ['でたらめ'] }, '正規データ'],
-          [{ prompt: '一ばんの パン' }, '配当学年'],
-          [{ template: 'よみかた：{{INPUT}}るるる' }, '送り仮名'],
-        ] as const) {
-          const sources = structuredClone([...preservedSources, ...generatedSources]);
-          const id = `kokugo.g${grade}.kanji-${category}.0001`;
-          const question = sources.flatMap((source) => source.questions).find((q) => q.id === id)!;
-          question.payload = { ...(question.payload as object), ...patch };
-          expect(
-            auditKanjiQuestionCoverage(records, sources).some(
-              (error) => error.startsWith(id) && error.includes(expected),
-            ),
-          ).toBe(true);
-        }
+    const ids = [2, 3, 4, 5, 6].flatMap((grade) =>
+      ['onyomi', 'kunyomi'].map((category) => `kokugo.g${grade}.kanji-${category}.0001`),
+    );
+    for (const [patch, expected] of [
+      [{ answers: ['でたらめ'] }, '正規データ'],
+      [{ prompt: '一ばんの パン' }, '配当学年'],
+      [{ template: 'よみかた：{{INPUT}}るるる' }, '送り仮名'],
+    ] as const) {
+      const sources = structuredClone([...preservedSources, ...generatedSources]);
+      const questions = new Map(sources.flatMap((source) => source.questions).map((q) => [q.id, q]));
+      for (const id of ids) {
+        const question = questions.get(id)!;
+        question.payload = { ...(question.payload as object), ...patch };
+      }
+      const errors = auditKanjiQuestionCoverage(records, sources);
+      for (const id of ids) {
+        expect(
+          errors.some((error) => error.startsWith(id) && error.includes(expected)),
+          id,
+        ).toBe(true);
       }
     }
   });

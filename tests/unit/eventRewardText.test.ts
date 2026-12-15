@@ -35,9 +35,7 @@ describe('fieldRewardText', () => {
   it('preserves fallback ids and fixed reward messages', () => {
     expect(fieldRewardText({ kind: 'item', id: 'missing', n: 1 }, content)).toContain('missing');
     expect(fieldRewardText({ kind: 'title', id: 'ものしり' }, content)).toContain('ものしり');
-    expect(fieldRewardText({ kind: 'monster' }, content)).toBe(
-      'どこかで あたらしい マナビモノが めを さました…！',
-    );
+    expect(fieldRewardText({ kind: 'monster' }, content)).toBe(ja.field.rewardMonster);
   });
 
   it('builds dialogue lines with the shared reward speaker', () => {

@@ -46,7 +46,7 @@ describe('町の人の歩行候補', () => {
         set targetTile(value) {
           targetTile = value;
         },
-      } as WanderingNpc;
+      } as unknown as WanderingNpc;
     };
     const first = makeNpc(1);
     const second = makeNpc(3);

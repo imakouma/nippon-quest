@@ -123,7 +123,15 @@ export function FieldHud({
             {dev.label}
           </button>
         )}
-        <button type="button" class="nq-win nq-fhud-btn" aria-keyshortcuts="I Z" onClick={onMenu}>
+        <button
+          type="button"
+          class="nq-win nq-fhud-btn"
+          aria-keyshortcuts="I Z"
+          onClick={(event) => {
+            event.currentTarget.focus({ preventScroll: true });
+            onMenu();
+          }}
+        >
           <PixelIcon name="role-shop" scale={3} />
           {menuLabel}
         </button>
