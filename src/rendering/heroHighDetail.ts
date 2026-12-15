@@ -1,5 +1,15 @@
 import { paintCostumeDetail } from './heroCostumeDetail';
-import { battleFrames, HERO_H, HERO_W, walkFrames, type Look } from './characters';
+import {
+  battleFrames,
+  heroKey,
+  heroLook,
+  HERO_H,
+  HERO_W,
+  walkFrames,
+  type HeroAppearance,
+  type HeroEquipment,
+  type Look,
+} from './characters';
 
 export const HERO_DETAIL = 4;
 export const HERO_DETAIL_W = HERO_W * HERO_DETAIL;
@@ -11,6 +21,23 @@ let defaultBattleStyle: HTMLImageElement | undefined;
 let battleStyles: (HTMLImageElement | undefined)[] = [];
 let walkStyles: (HTMLImageElement | undefined)[] = [];
 let sources: [HTMLImageElement, HTMLImageElement] | undefined;
+
+let portrait: { key: string; url: string } | undefined;
+
+/** Reuse the active walking sheet so an arrival never has to repaint the hero's twelve poses. */
+export function heroWalkArtUrl(
+  appearance: HeroAppearance,
+  equipment: HeroEquipment,
+  sheet?: unknown,
+): string {
+  const key = heroKey(appearance, equipment);
+  if (portrait?.key === key) return portrait.url;
+  const canvas =
+    sheet instanceof HTMLCanvasElement ? sheet : heroDetailSheet(heroLook(appearance, equipment));
+  const url = canvas.toDataURL();
+  portrait = { key, url };
+  return url;
+}
 
 export async function loadHeroDetail(base: string): Promise<void> {
   const load = (path: string) =>
@@ -31,6 +58,7 @@ export async function loadHeroDetail(base: string): Promise<void> {
       optional('assets/sprites/characters/protagonist-battle-style-0.png'),
     ]);
     sources = [walk, battle];
+    portrait = undefined;
     walkStyles = walks;
     battleStyles = battles;
     defaultBattleStyle = defaultStyle;

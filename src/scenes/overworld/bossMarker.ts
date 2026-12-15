@@ -32,11 +32,7 @@ export function preloadRegionBossVisuals(
 /** フィールドのボスを、敵の姿かオーラ付きのマークで表示する。 */
 export function createBossMarker(scene: Phaser.Scene, x: number, y: number, rng: Rng, monster?: Monster) {
   if (monster) {
-    const sprite = createMonsterSprite(
-      scene,
-      monster.id,
-      x,
-      y - 1,
+    const sprite = createMonsterSprite(scene, monster.id, x, y - 1, () =>
       ensureMonsterTexture(scene.textures, monster, monster.element, MONSTER_SIZE.boss, true),
     );
     const bounds = monsterFrameVisibleBounds(
