@@ -149,6 +149,7 @@ import { motifArtUrl } from '../rendering/motifArt';
 import { monsterMenuArtUrl } from '../rendering/menuArt';
 import { addSheet } from '../rendering/sheet';
 import type { BattleEndEvent, BattleLaunchData, BattleSceneData } from './battle/contracts';
+import { preloadOrchardBattle } from './battle/orchardConnection';
 import { preloadMapEncounterImages, prepareEncounterImages } from './battle/preloadMonsterImages';
 import { buildFieldTextures } from '../rendering/overworld/fieldArt';
 import {
@@ -2451,7 +2452,8 @@ export class OverworldScene extends Phaser.Scene {
     void this.encounters.start({ id, battle: data, source });
   }
 
-  private async prepareEncounter({ battle }: EncounterContext): Promise<void> {
+  private async prepareEncounter({ battle, source }: EncounterContext): Promise<void> {
+    preloadOrchardBattle({ ...battle, encounterSource: source });
     this.inBattle = true;
     this.standStill();
     render(null, this.root('dialogue'));
