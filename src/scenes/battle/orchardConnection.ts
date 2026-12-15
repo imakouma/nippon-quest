@@ -45,9 +45,14 @@ export function connectOrchard(
 ) {
   const url = new URL(window.location.href);
   if (!usesOrchard(url, launch, import.meta.env.DEV)) return;
+  const curtain = document.createElement('div');
+  curtain.className = 'nq-orchard-entrance';
+  curtain.setAttribute('aria-hidden', 'true');
+  root.append(curtain);
+
   let field: ReturnType<typeof mountField>;
   let disposed = false;
-  const dispose = () => {
+  const dropField = () => {
     disposed = true;
     field?.dispose();
     field = undefined;
@@ -56,16 +61,34 @@ export function connectOrchard(
     .then(({ mountField }) => {
       if (!disposed && root.isConnected) {
         const kind = battleGround(launch, state().isBossBattle, url);
-        field = mountField(root, hud, state, content, kind, dispose);
+        field = mountField(root, hud, state, content, kind, dropField);
       }
     })
     .catch((err: unknown) => {
-      dispose();
+      dropField();
       console.warn('3D battle unavailable', err);
     });
   return {
-    ready,
-    dispose,
+    async reveal(duration: number) {
+      // A late module must not replace the stage once the entrance has begun.
+      let timeout: ReturnType<typeof setTimeout> | undefined;
+      try {
+        await Promise.race([ready, new Promise<void>((resolve) => (timeout = setTimeout(resolve, 450)))]);
+      } finally {
+        clearTimeout(timeout);
+      }
+      if (!field) dropField();
+      if (!curtain.isConnected) return;
+      const fade = curtain.animate([{ opacity: 1 }, { opacity: 0 }], duration);
+      void fade.finished.then(
+        () => curtain.remove(),
+        () => curtain.remove(),
+      );
+    },
+    dispose() {
+      dropField();
+      curtain.remove();
+    },
     anchor(id: string) {
       return field?.anchor(id);
     },
@@ -73,7 +96,7 @@ export function connectOrchard(
       try {
         await field?.play(event);
       } catch (err) {
-        dispose();
+        dropField();
         console.warn('3D battle interrupted', err);
       }
     },

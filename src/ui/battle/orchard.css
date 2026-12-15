@@ -1,3 +1,11 @@
+.nq-orchard-entrance {
+  position: absolute;
+  inset: 0;
+  z-index: 31;
+  background: #000;
+  pointer-events: none;
+}
+
 /* WebGLの初期化前やコンテキスト喪失時も、同じボタンと入力待ちを使い続ける。 */
 .nq-orchard-icon,
 .nq-orchard-gauges {
