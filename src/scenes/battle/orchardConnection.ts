@@ -1,3 +1,4 @@
+import { arenaForPreview } from './orchardSelection';
 import { isLocalDevelopmentUrl } from '../../core/localDevelopment';
 import type { BattleEvent, BattleState } from '../../core/battle/types';
 import type { ContentIndex } from '../../core/content/loader';
@@ -6,7 +7,13 @@ import type { HudStore } from '../../ui/battle/store';
 import type { BattleLaunchData } from './contracts';
 import type { mountField } from './orchardField';
 
-export function battleGround(opts: Pick<BattleLaunchData, 'zone' | 'ground'>, boss: boolean): BackdropKind {
+export function battleGround(
+  opts: Pick<BattleLaunchData, 'zone' | 'ground'>,
+  boss: boolean,
+  url?: URL,
+): BackdropKind {
+  const selected = url && arenaForPreview(url, import.meta.env.DEV);
+  if (selected) return selected;
   if (boss) return 'boss';
   if (opts.zone === 'dungeon') return 'dungeon';
   return opts.ground && opts.ground !== 'grass' ? opts.ground : 'field';
@@ -31,7 +38,8 @@ export function connectOrchard(
   state: () => BattleState,
   content: ContentIndex,
 ) {
-  if (!usesOrchard(new URL(window.location.href), launch, import.meta.env.DEV)) return;
+  const url = new URL(window.location.href);
+  if (!usesOrchard(url, launch, import.meta.env.DEV)) return;
   let field: ReturnType<typeof mountField>;
   let disposed = false;
   const dispose = () => {
@@ -42,7 +50,8 @@ export function connectOrchard(
   const ready = import('./orchardField')
     .then(({ mountField }) => {
       if (!disposed && root.isConnected) {
-        field = mountField(root, hud, state, content, battleGround(launch, state().isBossBattle), dispose);
+        const kind = battleGround(launch, state().isBossBattle, url);
+        field = mountField(root, hud, state, content, kind, dispose);
       }
     })
     .catch((err: unknown) => {
