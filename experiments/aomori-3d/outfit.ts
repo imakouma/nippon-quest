@@ -10,6 +10,7 @@ const fleece = 0xfff2de;
 const linen = 0xd9bea0;
 const leather = 0x5e443c;
 const gold = 0xe3a34c;
+const hipHeight = 162;
 const tau = Math.PI * 2;
 const fabric = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.87 });
 
@@ -242,7 +243,7 @@ function bootCuff() {
 
 function makeLeg(root: T.Group, side: number) {
   const leg = part();
-  leg.oval(skin, [side * 6, -83, 0], [18, 56, 18], side * 0.096);
+  leg.oval(skin, [side * 8, -71, 0], [18, 32, 18], side * 0.096);
   leg.add(
     turned(
       [
@@ -289,7 +290,7 @@ function makeLeg(root: T.Group, side: number) {
       1.7,
     ),
     0xf6debc,
-    [x, -206, 19],
+    [x, -hipHeight, 19],
   );
   leg.add(
     turned(
@@ -304,25 +305,30 @@ function makeLeg(root: T.Group, side: number) {
       1.49,
     ),
     leather,
-    [x, -206, 13],
+    [x, -hipHeight, 13],
   );
-  leg.add(new T.SphereGeometry(1, 20, 10, 0, tau, 0, Math.PI / 2).scale(27, 24, 26), 0xffedcf, [x, -196, 44]);
+  leg.add(new T.SphereGeometry(1, 20, 10, 0, tau, 0, Math.PI / 2).scale(27, 24, 26), 0xffedcf, [
+    x,
+    10 - hipHeight,
+    44,
+  ]);
   leg.add(
     turned(
       [
         [27, 19],
-        [28, 37],
-        [27, 65],
-        [25, 80],
-        [0, 80],
+        [28, 32],
+        [27, 49],
+        [25, 64],
+        [0, 64],
       ],
       1.11,
     ),
     leather,
-    [x, -206, -2],
+    [x, -hipHeight, -2],
   );
-  leg.add(bootCuff(), 0x654b44, [x, -206, 0]);
-  const limb = leg.finish(root, [side * 33, 206, 0]);
+  leg.add(bootCuff(), 0x654b44, [x, -hipHeight - 16, 0]);
+  const limb = leg.finish(root, [side * 33, hipHeight, 0]);
+  limb.rotation.order = 'YXZ';
   limb.rotation.y = side * 0.12;
   return limb;
 }
@@ -332,12 +338,17 @@ export function createOutfit(root: T.Group) {
   root.add(torso);
   const bag = makeTorso(torso);
   const limbs = [-1, 1].map((side) => ({ side, arm: makeArm(torso, side), leg: makeLeg(root, side) }));
-  function animate(stride: number) {
+  function animate(stride: number, bob: number) {
+    // The upper body is drawn around the model sheet's original hip at 206.
+    torso.position.y = hipHeight - 206 + bob;
     bag.rotation.x = stride * 0.14;
     for (const { side, arm, leg } of limbs) {
       arm.rotation.x = side * stride * 0.61 - 0.035;
-      leg.rotation.x = -side * stride * 0.52;
-      leg.position.y = 206 + Math.max(0, side * stride) * 8;
+      const swing = -side * stride * 0.52;
+      leg.rotation.x = swing;
+      // Pivot the supporting boot on its toe or heel as the leg swings.
+      const soleZ = swing > 0 ? 67 : -27;
+      leg.position.y = hipHeight * Math.cos(swing) + soleZ * Math.sin(swing) + Math.max(0, side * stride) * 8;
     }
   }
   return { torso, animate };

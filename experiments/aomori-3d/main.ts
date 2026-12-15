@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { createHaru, HARU_HEIGHT } from './haru';
+import { createHaru } from './haru';
 import { buildGround } from './land';
 import { buildRiver } from './river';
 import { buildVillage, Scenery } from './scenery';
@@ -156,7 +156,7 @@ function play(context: WebGL2RenderingContext) {
   cutAwayForeground(terrainPaint, focus);
 
   const contact = new T.Mesh(
-    new T.CircleGeometry(HARU_HEIGHT / 6, 28),
+    new T.CircleGeometry(0.36, 28),
     new T.MeshBasicMaterial({ color: 0x3c1709, transparent: true, opacity: 0.22, depthWrite: false }),
   );
   contact.rotation.x = -Math.PI / 2;
