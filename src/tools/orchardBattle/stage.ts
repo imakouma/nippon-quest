@@ -1,3 +1,4 @@
+import type { Skill } from '../../core/content/schemas';
 import { model, type Vec, type View } from './geometry';
 import { renderer, type Object3D } from './renderer';
 import { horizon, meadow, orchard, grasses, sky } from './scenery';
@@ -21,6 +22,14 @@ import {
 
 const { sin, cos, PI } = Math;
 const heading = Math.atan2(far[0] - near[0], far[2] - near[2]);
+const patterns: Record<string, 'spiral' | 'fan' | 'jet' | 'flash'> = {
+  'sk-hono-no-mai': 'spiral',
+  'sk-kazoe-giri': 'fan',
+  'sk-happa-cutter': 'fan',
+  'sk-bun-no-tsubasa': 'fan',
+  'sk-mizu-teppo': 'jet',
+  'sk-shiraberu': 'flash',
+};
 
 export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
   const gpu = renderer(canvas);
@@ -36,7 +45,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
   const pals = [kagurabi, kodamaru, izumiko].map((build) => gpu.upload(build()));
   const apple = gpu.upload(ringoron()),
     boy = gpu.upload(hero());
-  const sparks = ['#ff7821', '#89d748', '#35caff', '#fff4ae'].map((c, i) => {
+  const sparks = ['#ff7821', '#89d748', '#35caff', '#fff4ae', '#ffcc15'].map((c, i) => {
     const m = model();
     m.ell(c, 0, 0, 0, 1, i === 1 ? 0.31 : 1, i === 1 ? 1.72 : 1, 0, 0, 0, 9);
     return gpu.upload(m);
@@ -49,6 +58,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
     drag = 0,
     tilt = 0;
   let tween: ((time: number) => void) | undefined;
+  let pattern: (typeof patterns)[string] | undefined;
   let last = 0,
     fromEnemy = false,
     launch = -1,
@@ -149,13 +159,26 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
     const start = fromEnemy ? fruit : paw,
       end = fromEnemy ? paw : fruit;
     if (travel >= 0) {
-      for (let j = 0; j < 15; j++) {
+      const count = pattern === 'jet' || pattern === 'flash' ? 34 : 15;
+      const trails = pattern === 'fan' || pattern === 'spiral' ? 3 : 1;
+      for (let j = 0; j < count; j++) {
         const p = travel - j * 0.019;
         if (p < 0 || p > 1) continue;
-        const xyz = blend(start, end, 0.135 + p * 0.81);
-        xyz[1] += 1.11 + 0.55 * sin(p * PI) + j * 0.016 * sin(21 * p + j);
-        xyz[0] += 0.096 * sin(21 * p + j);
-        spark(xyz, (15 - j) * 0.018, j % 3 === 1 ? 3 : tone, 1, 9 * p);
+        const arc = sin(p * PI);
+        for (let k = 0; k < trails; k++) {
+          const xyz = blend(start, end, 0.135 + p * 0.81);
+          const twist = p * 3 * PI + (k * 2 * PI) / 3;
+          const offset = pattern === 'spiral' ? 0.67 * sin(twist) : k - 1;
+          const spread = trails > 1 ? arc * offset : 0;
+          xyz[0] += spread * cos(heading);
+          xyz[2] -= spread * sin(heading);
+          xyz[1] += 1.11;
+          if (pattern === 'flash') xyz[1] += arc * 0.25 * sin(39 * p);
+          else if (pattern === 'spiral') xyz[1] += arc * (0.44 + 0.67 * cos(twist));
+          else if (pattern !== 'jet') xyz[1] += arc * 0.55 + j * 0.016 * sin(21 * p + j);
+          const size = pattern === 'jet' || pattern === 'flash' ? 0.15 : trails > 1 ? 0.2 : 0.27;
+          spark(xyz, size * (1 - j / count), j % 3 === 1 ? 3 : tone, 1, 9 * p);
+        }
       }
     }
     if ((launch >= 0 && (hit || guard)) || exit > 0) {
@@ -210,14 +233,22 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
         swapScale = reduced.matches ? 1 : 0.015 + 0.985 * ease(Math.abs(2 * p - 1));
       });
     },
-    async attack(enemy: boolean, amount: number, move: string, defending: boolean, apply: () => void) {
+    async attack(
+      enemy: boolean,
+      amount: number,
+      skill: Skill | undefined,
+      defending: boolean,
+      apply: () => void,
+    ) {
       fromEnemy = enemy;
       guard = defending;
-      contact = !move && !defending;
+      contact = !skill && !defending;
       hit = amount > 0;
       previous = cut;
       let struck = false;
-      tone = move === 'mori' ? 1 : move === 'mizu' ? 2 : move === 'hino' ? 0 : 3;
+      pattern = skill && patterns[skill.id];
+      const move = skill?.element;
+      tone = move === 'mori' ? 1 : move === 'mizu' ? 2 : move === 'hino' ? 0 : move === 'denki' ? 4 : 3;
       number.textContent = amount ? '−' + amount : '';
       await animate(reduced.matches ? 520 : guard ? 940 : 1540, (p) => {
         launch = reduced.matches ? -1 : p;

@@ -1,4 +1,5 @@
 import { createRng } from '../../core/rng';
+import { near, far, trainer } from './direction';
 import { model, type Vec, type Model } from './geometry';
 
 const { sin, cos, PI } = Math;
@@ -242,9 +243,9 @@ export function grasses() {
     const pathDistance = Math.abs(x - lane(z));
     if (pathDistance < 0.94 + rand() * 0.42 || (patch < -0.57 && rand() < 0.58)) continue;
     const d = Math.min(
-      Math.hypot(x + 1.8, z - 2.28),
-      Math.hypot(x - 2.82, z + 4.2),
-      Math.hypot(x + 4.52, z - 3.45),
+      Math.hypot(x - near[0], z - near[2]),
+      Math.hypot(x - far[0], z - far[2]),
+      Math.hypot(x - trainer[0], z - trainer[2]),
     );
     const h = (0.08 + rand() * 0.11 + Math.max(0, patch) * 0.25) * Math.min(1, 0.17 + d * 0.45);
     const y = slope(x, z) - 0.024;

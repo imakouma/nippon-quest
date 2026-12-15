@@ -1,9 +1,8 @@
 import { render } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Combatant } from '../../core/battle/types';
-import { remainingSkillMp, skillMpLimit } from '../../core/battle/skillMp';
 import ja from '../../../content/i18n/orchard-battle.json';
-import { startOrchard, nextTurn, skills } from './trial';
+import { startOrchard, nextTurn, orchardMoves, skills } from './trial';
 import { stage } from './stage';
 import './style.css';
 
@@ -81,6 +80,32 @@ function Status({ actor, side }: { actor: Combatant; side: string }) {
   );
 }
 
+function MoveButton({ move, onPlay }: { move: ReturnType<typeof orchardMoves>[number]; onPlay: () => void }) {
+  const { skill, mp, limit, multiplier } = move;
+  const name = skill?.name ?? ja.attack;
+  const points = mp === null ? ja.free : `${ja.mp} ${mp}/${limit}`;
+  const match = multiplier > 1 ? 'strong' : multiplier < 1 ? 'weak' : 'normal';
+  return (
+    <button
+      disabled={mp === 0}
+      onClick={onPlay}
+      aria-label={name}
+      aria-description={points + ' ' + ja[match]}
+    >
+      <span class={'badge ' + (skill?.element ?? '')}>
+        <Icon kind={skill?.element ?? 'hit'} />
+      </span>
+      <span class="move-info">
+        <strong>{name}</strong>
+        <small>
+          <span>{points}</span>
+          <span class={match}>{ja[match]}</span>
+        </small>
+      </span>
+    </button>
+  );
+}
+
 function App() {
   const [state, set] = useState(startOrchard);
   const [busy, lock] = useState(false);
@@ -89,15 +114,13 @@ function App() {
   const [view, setView] = useState(0);
   if (!field) return <p role="alert">{ja.unavailable}</p>;
   const active = state.ally.monsters[state.ally.activeMonsterIndex]!;
-  const key = state.companion?.activeSkill;
-  const move = key && remainingSkillMp(active.skillMp, key) > 0 ? skills.get(key) : undefined;
   const over = state.outcome !== 'ongoing' || !state.companion;
-  async function play(i?: number) {
+  async function play(choice: number | string) {
     if (busy || over) return;
     lock(true);
     show(false);
     try {
-      const result = nextTurn(state, i);
+      const result = nextTurn(state, choice);
       let showing = state.ally.activeMonsterIndex;
       const party = state.ally.monsters.map((m) => ({ ...m }));
       const enemy = { ...state.enemy };
@@ -128,7 +151,7 @@ function App() {
             (skill?.name ?? (event.command === 'defend' ? ja.defend : ja.attack)) +
             '！',
         );
-        await field!.attack(opponent, amount, skill?.element ?? '', event.command === 'defend', () => {
+        await field!.attack(opponent, amount, skill, event.command === 'defend', () => {
           const victim = opponent ? party[showing]! : enemy;
           victim.hp = Math.max(0, victim.hp - amount);
           update();
@@ -160,7 +183,15 @@ function App() {
         </i>
       </button>
       {state.outcome === 'ongoing' && <Status actor={state.enemy} side="enemy" />}
-      <Status actor={active} side="ally" />
+      <div class="team">
+        <Status actor={active} side="ally" />
+        {!busy && !over && (
+          <button class="swap" onClick={() => show(!party)} aria-expanded={party}>
+            <Icon kind={party ? 'back' : 'swap'} />
+            {party ? ja.close : ja.swap}
+          </button>
+        )}
+      </div>
       <div class="caption" role="status">
         {over ? (state.outcome === 'victory' ? ja.won : ja.lost) : caption}
       </div>
@@ -180,7 +211,11 @@ function App() {
         </div>
       ) : (
         !busy && (
-          <div class={'actions' + (party ? ' roster' : '')}>
+          <div
+            class={'actions ' + (party ? 'roster' : 'moves')}
+            role="group"
+            aria-label={party ? ja.swap : ja.moves}
+          >
             {party ? (
               <>
                 {state.ally.monsters.map(
@@ -197,29 +232,11 @@ function App() {
                       </button>
                     ),
                 )}
-                <button onClick={() => show(false)}>
-                  <Icon kind="back" />
-                  {ja.close}
-                </button>
               </>
             ) : (
-              <>
-                <button class="primary" onClick={() => void play()}>
-                  <span class={'badge ' + (move?.element ?? '')}>
-                    <Icon kind={move?.element ?? 'hit'} />
-                  </span>
-                  <span>{move?.name ?? ja.attack}</span>
-                  {move && (
-                    <small class="points" aria-hidden="true">
-                      {ja.mp} {remainingSkillMp(active.skillMp, move.id)}/{skillMpLimit(move.id)}
-                    </small>
-                  )}
-                </button>
-                <button onClick={() => show(true)}>
-                  <Icon kind="swap" />
-                  {ja.swap}
-                </button>
-              </>
+              orchardMoves(state).map((move) => (
+                <MoveButton key={move.id} move={move} onPlay={() => void play(move.id)} />
+              ))
             )}
           </div>
         )

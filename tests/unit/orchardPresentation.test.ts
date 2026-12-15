@@ -1,5 +1,12 @@
 import { expect, it } from 'vitest';
-import { actionPose, battleView, near, far, trainer } from '../../src/tools/orchardBattle/direction';
+import {
+  actionPose,
+  actionView,
+  battleView,
+  near,
+  far,
+  trainer,
+} from '../../src/tools/orchardBattle/direction';
 import { projectPoint } from '../../src/tools/orchardBattle/geometry';
 
 it('keeps all three characters in the opening shot on landscape, desktop and portrait', () => {
@@ -10,7 +17,7 @@ it('keeps all three characters in the opening shot on landscape, desktop and por
     for (const [x, y] of points) {
       expect(x).toBeGreaterThan(0.045);
       expect(x).toBeLessThan(0.93);
-      expect(y).toBeLessThan(0.83);
+      expect(y).toBeLessThan(0.68);
     }
     expect(boy![0]).toBeLessThan(pal![0] - 0.11);
     expect(pal![0]).toBeLessThan(rival![0] - 0.17);
@@ -35,8 +42,28 @@ it('keeps the left edge of the trainer in view as the standby camera sways', () 
   }
 });
 it('moves a tackling actor into contact at the hit cue and back without a projectile', () => {
-  expect(actionPose(0.625, true, false, true).advance).toBeCloseTo(0.734);
+  const span = Math.hypot(far[0] - near[0], far[2] - near[2]);
+  expect(span * (1 - actionPose(0.625, true, false, true).advance)).toBeCloseTo(2.11);
   expect(actionPose(0.5, true, false, true).travel).toBe(-1);
   expect(actionPose(1, true, false, true).advance).toBe(0);
   expect(actionPose(0.625, true, false, false).advance).toBeLessThan(0.15);
+});
+
+it('leaves room between the trainer, companion and opponent on the field', () => {
+  expect(Math.hypot(near[0] - trainer[0], near[2] - trainer[2])).toBeGreaterThan(3.3);
+  expect(Math.hypot(far[0] - near[0], far[2] - near[2])).toBeGreaterThan(9);
+});
+
+it('keeps the target in frame from contact through the damage cue on either turn', () => {
+  for (const ratio of [0.46, 0.59, 1.12, 16 / 9]) {
+    for (const enemy of [true, false]) {
+      const receiver = enemy ? near : far;
+      for (const p of [0.625, 0.74, 0.86]) {
+        const view = actionView(ratio, enemy, p);
+        const [x] = projectPoint(view, [receiver[0], 1, receiver[2]], ratio);
+        expect(x).toBeGreaterThan(0.2);
+        expect(x).toBeLessThan(0.8);
+      }
+    }
+  }
 });

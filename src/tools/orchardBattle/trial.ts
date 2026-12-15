@@ -1,4 +1,6 @@
 import { act, createBattle } from '../../core/battle/engine';
+import { elementMultiplier } from '../../core/battle/damage';
+import { remainingSkillMp, skillMpLimit } from '../../core/battle/skillMp';
 import { makeHero, makeMonster, makeParty } from '../../core/battle/factory';
 import { makeEncounterEnemy } from '../../core/battle/setup';
 import type { BattleState } from '../../core/battle/types';
@@ -16,9 +18,16 @@ const settings = settingsSchema.parse(rawSettings);
 const starters = [dog, owl, ray].map((m) => monsterSchema.parse(m));
 const opponent = monsterSchema.parse(apple);
 const roster = [...starters, opponent];
+// Loan moves for this exhibition only. Keep the real starter kits for automatic turns on swap.
+const loanMoves = new Map([
+  [dog.id, ['sk-hono-no-mai', 'sk-kazoe-giri']],
+  [owl.id, ['sk-happa-cutter', 'sk-bun-no-tsubasa']],
+  [ray.id, ['sk-mizu-teppo', 'sk-shiraberu']],
+]);
+const moveIds = new Set([...roster.flatMap((m) => m.skills), ...Array.from(loanMoves.values()).flat()]);
 export const skills = new Map(
   rawSkills
-    .filter((s) => roster.some((m) => m.skills.includes(s.id)))
+    .filter((s) => moveIds.has(s.id) && s.effect === 'damage' && s.costGauge === 0)
     .map((s) => [s.id, skillSchema.parse(s)]),
 );
 const deps = {
@@ -53,7 +62,35 @@ export function startOrchard() {
     deps,
   );
 }
-// Let the core resolve only the companion and enemy turns. No hero skill or saved game.
-export function nextTurn(battle: BattleState, monsterIndex?: number) {
-  return act(battle, monsterIndex === undefined ? { kind: 'wait' } : { kind: 'swap', monsterIndex }, deps);
+export function orchardMoves(battle: BattleState) {
+  const active = battle.ally.monsters[battle.ally.activeMonsterIndex]!;
+  const ids = [...active.skills, ...(loanMoves.get(active.refId) ?? []), 'attack'];
+  return ids.map((id) => {
+    const skill = skills.get(id);
+    return {
+      id,
+      skill,
+      mp: skill ? remainingSkillMp(active.skillMp, id) : null,
+      limit: skill ? skillMpLimit(id) : null,
+      multiplier: elementMultiplier(skill?.element ?? active.element, battle.enemy.element, deps.elements),
+    };
+  });
+}
+
+export function nextTurn(battle: BattleState, choice?: number | string) {
+  if (typeof choice === 'number') return act(battle, { kind: 'swap', monsterIndex: choice }, deps);
+  if (choice === undefined) return act(battle, { kind: 'wait' }, deps);
+  const move = orchardMoves(battle).find((m) => m.id === choice);
+  if (!move || move.mp === 0 || (!move.skill && choice !== 'attack')) return { state: battle, events: [] };
+
+  // The companion already acts once on wait. Limit that slot to the chosen move
+  // for this turn only, so the hero doesn't cast a second attack.
+  const { ally } = battle;
+  const index = ally.activeMonsterIndex;
+  const monsters = [...ally.monsters];
+  const actor = monsters[index]!;
+  monsters[index] = { ...actor, skills: move.skill ? [move.id] : [] };
+  const result = act({ ...battle, ally: { ...ally, monsters } }, { kind: 'wait' }, deps);
+  result.state.ally.monsters[index]!.skills = [...actor.skills];
+  return result;
 }
