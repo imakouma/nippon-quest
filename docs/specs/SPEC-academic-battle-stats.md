@@ -24,11 +24,11 @@ Implementation planning and code changes must not begin until this specification
 - 行動優先度が同じなら素早さの高い順に行動する。
 - 同速判定やダメージ乱数はシード付き乱数で決定し、リプレイ可能性を維持する。
 
-ニホンクエスト固有の学習要素として、問題スコア、コンボ、教科ゲージ、学習による賢さ成長は維持する。
+ウィズダム・マスターズ固有の学習要素として、問題スコア、コンボ、教科ゲージ、学習による賢さ成長は維持する。
 
 ## Research Basis
 
-本仕様は、ゲーム内で公開されていない詳細を含むため、任天堂・株式会社ポケモンの公式仕様書ではなく、長年の検証結果を集約した Bulbapedia と、対戦挙動を再現するオープンソース実装 Pokémon Showdown を参照する。完全な複製ではなく、確認可能な計算構造をニホンクエストへ適合させる。
+本仕様は、ゲーム内で公開されていない詳細を含むため、任天堂・株式会社ポケモンの公式仕様書ではなく、長年の検証結果を集約した Bulbapedia と、対戦挙動を再現するオープンソース実装 Pokémon Showdown を参照する。完全な複製ではなく、確認可能な計算構造をウィズダム・マスターズへ適合させる。
 
 ### Ability calculation
 
@@ -36,7 +36,7 @@ Implementation planning and code changes must not begin until this specification
 
 - https://bulbapedia.bulbagarden.net/wiki/Statistic#Generation_III_onward
 
-ニホンクエストでは個体値・努力値・性格を導入しない。児童に見えない恒久差を増やさず、コンテンツ基礎値、レベル、節目ボーナス、装備、学習ボーナスだけを使う。
+ウィズダム・マスターズでは個体値・努力値・性格を導入しない。児童に見えない恒久差を増やさず、コンテンツ基礎値、レベル、節目ボーナス、装備、学習ボーナスだけを使う。
 
 ### Damage calculation
 
@@ -58,7 +58,7 @@ floor(
 
 ### Physical/special pairing
 
-ポケモンでは技カテゴリに応じて Attack 対 Defense または Special Attack 対 Special Defense を使う。ニホンクエストではこれを、理系攻撃 対 理系防御、文系攻撃 対 文系防御へ対応させる。
+ポケモンでは技カテゴリに応じて Attack 対 Defense または Special Attack 対 Special Defense を使う。ウィズダム・マスターズではこれを、理系攻撃 対 理系防御、文系攻撃 対 文系防御へ対応させる。
 
 ### Speed and priority
 
@@ -74,7 +74,7 @@ floor(
 - https://bulbapedia.bulbagarden.net/wiki/Critical_hit
 - https://bulbapedia.bulbagarden.net/wiki/Same-type_attack_bonus
 
-ニホンクエストの会心1.5倍と属性相性0.5・1・2倍は既に近いため維持する。主人公自身に固定教科タイプを設けないため、タイプ一致に相当する追加倍率は導入しない。
+ウィズダム・マスターズの会心1.5倍と属性相性0.5・1・2倍は既に近いため維持する。主人公自身に固定教科タイプを設けないため、タイプ一致に相当する追加倍率は導入しない。
 
 ## Required Capabilities
 
@@ -148,7 +148,7 @@ Stat(L) =
 - HP・MPと4攻防・素早さ・賢さは異なる成長係数を持てる。
 - レベルアップ結果画面では、上がった能力だけでなく「5レベルの節目」「10レベルの大きな節目」を明示する。
 
-ポケモンの能力値式にある「基礎値×レベルを切り捨てるため、毎レベルの上昇量が一定ではない」という性質を採り入れつつ、明確な節目成長はニホンクエスト独自仕様として追加する。
+ポケモンの能力値式にある「基礎値×レベルを切り捨てるため、毎レベルの上昇量が一定ではない」という性質を採り入れつつ、明確な節目成長はウィズダム・マスターズ独自仕様として追加する。
 
 #### Equipment and bonuses
 
@@ -229,7 +229,7 @@ baseDamage
 
 各主要段階で整数へ切り捨て、最終ダメージは最低1とする。
 
-#### NIHON QUEST adaptations
+#### WISDOM MASTERS adaptations
 
 - 問題スコア倍率はゲームの核なので維持するが、現行 `2.0 / 1.2 / 0.8 / 0.5` は新式で再シミュレーションする。
 - コンボ倍率は維持するが、上限を含め再シミュレーションする。

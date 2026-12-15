@@ -19,6 +19,7 @@ import {
 } from './core/state/save';
 import { accountSession } from './core/state/accountSession';
 import { AutosaveCoordinator } from './core/state/autosave';
+import { isOrchardPreview } from './scenes/battle/orchardSelection';
 import { GROUNDS } from './core/world/ground';
 import { setSfxVolume } from './ui/sfx';
 import { music } from './ui/bgm';
@@ -74,10 +75,7 @@ const debugBattle =
     : null;
 
 // The local 3D showcase uses the real battle scene without replacing the player's save.
-const orchardPreview =
-  !!debugBattle &&
-  params.get('battleView') === '3d' &&
-  isLocalDevelopmentUrl(new URL(location.href), import.meta.env.DEV);
+const orchardPreview = isOrchardPreview(new URL(location.href), import.meta.env.DEV);
 
 const gameRoot = document.getElementById('game-root')!;
 const uiLayer = document.getElementById('ui-layer')!;
@@ -395,9 +393,12 @@ game.events.on('title:start', async (options?: NewGameOptions, slot: SlotId = 1)
       firstMapPreparation = undefined;
       activeSlot = slot;
       let next = createNewGame(selectedOptions, Date.now(), content.settings.levelCaps.heroInitial);
-      if (orchardPreview && params.get('party') === 'aomori') {
+      if (orchardPreview && debugBattle) {
         const { previewParty } = await import('./scenes/battle/orchardPreview');
-        next = previewParty(next, content);
+        if (params.get('party') === 'aomori') next = previewParty(next, content);
+        const { mountOrchardPicker } = await import('./scenes/battle/orchardPicker');
+        const afterBattle = mountOrchardPicker(uiLayer, content, debugBattle);
+        if (afterBattle) game.events.once('battle:end', afterBattle);
       }
       setSfxVolume(next.settings.seVolume);
       game.registry.remove('adventureGoal');

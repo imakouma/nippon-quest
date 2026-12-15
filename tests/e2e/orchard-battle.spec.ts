@@ -87,3 +87,33 @@ test('本編の青森戦で回転と仲間交代を行い、描画を失って�
   await expect(field).not.toBeAttached();
   await expect(swap).toBeVisible();
 });
+
+test('青森の相手と背景を選び直し、海辺のボス戦で技を出せる', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/?debug=battle&battleView=3d&party=aomori&enemy=aomori-nebutan&ground=farm&lv=5');
+  const open = page.getByRole('button', { name: 'あいて・ばしょ' });
+  await open.click({ timeout: 60_000 });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.locator('[data-opponent]')).toHaveCount(30);
+  await expect(dialog.locator('[data-arena]')).toHaveCount(8);
+  await dialog.locator('[data-opponent="aomori-ringoron"]').click();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('.nq-orchard-field')).toHaveAttribute('data-enemy', 'aomori-nebutan');
+  await open.click();
+  await expect(dialog.locator('[data-opponent="aomori-nebutan"]')).toHaveAttribute('aria-pressed', 'true');
+  await dialog.locator('[data-opponent="aomori-boss-tsugaru-no-nushi"]').click();
+  await dialog.locator('[data-arena="beach"]').click();
+  await dialog.getByRole('button', { name: 'バトルする' }).click();
+  const battle = page.locator(
+    '.nq-orchard-field[data-enemy="aomori-boss-tsugaru-no-nushi"][data-ground="beach"]',
+  );
+  await expect(battle).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 20_000 });
+  await page.locator('.nq-box').click();
+  await page.locator('.nq-cmd[data-cmd="skill"]').click();
+  await page.locator('[data-skill]:not(.nq-opt-off)').first().click();
+  await expect(page.locator('.nq-bq')).toBeVisible({ timeout: 15_000 });
+  await expect(open).toBeHidden();
+});

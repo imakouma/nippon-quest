@@ -371,7 +371,7 @@ export class BattleScene extends Phaser.Scene {
   // ───────────────────────── 舞台づくり ─────────────────────────
 
   private buildStage(isBoss: boolean): void {
-    const kind = battleGround(this.opts, isBoss);
+    const kind = battleGround(this.opts, isBoss, new URL(window.location.href));
     const bgKey = `bt.bg.${kind}`;
     addImage(this.textures, bgKey, () => backdropArt(kind));
     this.add.image(0, 0, bgKey).setOrigin(0).setScale(S).setDepth(0);
