@@ -25,6 +25,7 @@ function App() {
   if (!field) return <p role="alert">{ja.unavailable}</p>;
   const active = state.ally.monsters[state.ally.activeMonsterIndex]!;
   const over = state.outcome !== 'ongoing';
+  const lineup = menu === 'commands' && !over;
   async function play(command: Command) {
     if (busy || over || !field) return;
     ask(undefined);
@@ -59,7 +60,7 @@ function App() {
         if (event.t === 'swap') {
           showing = party.findIndex((m) => m.id === event.to);
           say(party[showing]!.name + '！');
-          await field.swap(showing);
+          await field.swap(showing, event.auto);
           update();
         }
         if (event.t === 'itemUsed') {
@@ -138,10 +139,18 @@ function App() {
         )}
       </div>
       {!over && <Status actor={state.enemy} side="enemy" />}
-      <div class="dock">
+      <div class={lineup ? 'dock lineup' : 'dock'}>
         <div class="team">
           <Status actor={state.ally.hero} side="player" />
           {state.companion && <Status actor={active} side="ally" />}
+          {lineup && state.companion && (
+            <div class="bench" role="group" aria-label={ja.bench}>
+              {field.reserves.map((i) => {
+                const m = state.ally.monsters[i]!;
+                return <Status key={m.id} actor={m} side="waiting" />;
+              })}
+            </div>
+          )}
         </div>
         <div class="caption" role="status">
           {state.outcome === 'ongoing' ? caption : endings[state.outcome]}

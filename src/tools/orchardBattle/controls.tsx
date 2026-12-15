@@ -6,6 +6,15 @@ import { cmd, subjects } from '../../../content/i18n/ja.json';
 import ja from '../../../content/i18n/orchard-battle.json';
 import { orchardMoves, orchardCommands, orchardCharges, orchardItems } from './trial';
 import { orchardQuestion } from './questions';
+import kagurabi from '../../../assets/sprites/monsters/iwate-kagurabi.webp?inline';
+import kodamaru from '../../../assets/sprites/monsters/iwate-kodamaru.webp?inline';
+import izumiko from '../../../assets/sprites/monsters/iwate-izumiko.webp?inline';
+
+const portraits: Record<string, string> = {
+  'iwate-kagurabi': kagurabi,
+  'iwate-kodamaru': kodamaru,
+  'iwate-izumiko': izumiko,
+};
 
 const icons = {
   hero: 'M12 3a5 5 0 1 1 0 10a5 5 0 1 1 0-10M3 22a9 8 0 0 1 18 0Z',
@@ -65,15 +74,21 @@ function Health({ actor }: { actor: Combatant }) {
 }
 
 export function Status({ actor, side }: { actor: Combatant; side: string }) {
+  const portrait = portraits[actor.refId];
   const icon = actor.isHero ? 'hero' : actor.element;
   return (
     <section class={'status ' + side} aria-label={actor.name}>
-      <div class={'badge ' + icon}>
-        <Icon kind={icon} />
-      </div>
+      {portrait ? (
+        <img class="portrait" alt="" src={portrait} />
+      ) : (
+        <div class={'badge ' + icon}>
+          <Icon kind={icon} />
+        </div>
+      )}
       <div class="stats">
         <div class="row">
           <strong>{actor.name}</strong>
+          {side === 'ally' && <small class="lead">{ja.lead}</small>}
           <span class="level">
             {ja.level}
             {actor.level}

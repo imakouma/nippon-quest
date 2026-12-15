@@ -32,6 +32,10 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
     { mesh: gpu.upload(sky()), origin: [0, 0, 0], material: 5 },
   ];
   const pals = [kagurabi, kodamaru, izumiko].map((build) => gpu.upload(build()));
+  // Only the lead acts. The two waiting companions keep their own places during swaps.
+  const waiting = [1, 2];
+  const knockedOut = new Set<number>();
+  let changingSlot = -1;
   const apple = gpu.upload(ringoron()),
     boy = gpu.upload(hero());
   const sparks = ['#ff7821', '#89d748', '#35caff', '#fff4ae', '#ffcc15'].map((c, i) => {
@@ -96,7 +100,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
     const turn = firstFrame || reduced.matches ? 1 : 1 - Math.exp(-dt / 345);
     angle = mix(angle, Math.max(-0.4, Math.min(0.94, [0, 0.64, -0.235][camera]! + drag)), turn);
     height = mix(height, [0, 1.75, -1.6][camera]! + tilt, turn);
-    const view = battleView(ratio, angle, height, t);
+    const view = battleView(ratio, angle, height, t, h);
     const { jump, windup, advance, impact, travel } = actionPose(launch, hit, guard, contact);
     const ally = usesHero ? trainer : near;
     const facing = usesHero ? heroHeading : heading;
@@ -135,6 +139,22 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
         stance: lean,
         glint: fromEnemy && !usesHero ? impact * 0.61 : 0,
       });
+    if (partnerVisible) {
+      waiting.forEach((id, slot) => {
+        if (knockedOut.has(id)) return;
+        const phase = t * 2.2 + id;
+        const hover = id === 2 ? 0.27 + sin(phase) * 0.09 : 0;
+        const spot: Vec = slot === 0 ? [-2.96, hover, 4.32] : [0.86, hover, 4.16];
+        const size = (id === 2 ? 0.7 : 0.75) * (slot === changingSlot ? a : 1);
+        objects.push({
+          mesh: pals[id]!,
+          origin: spot,
+          yaw: Math.atan2(far[0] - spot[0], far[2] - spot[2]) + sin(phase * 0.61) * 0.052,
+          scale: [size, size * (1 + 0.017 * sin(phase)), size],
+          material: 2,
+        });
+      });
+    }
     if (visible && b > 0)
       objects.push({
         mesh: apple,
@@ -228,16 +248,26 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
     });
   }
   return {
+    get reserves(): readonly number[] {
+      return waiting;
+    },
     camera() {
       camera = (camera + 1) % 3;
       drag = tilt = 0;
       return camera;
     },
-    async swap(to: number) {
+    async swap(to: number, afterKnockout = false) {
+      const previous = index;
+      changingSlot = waiting.indexOf(to);
       await animate(reduced.matches ? 100 : 650, (p) => {
-        if (p >= 0.5) index = to;
+        if (p >= 0.5 && index !== to) {
+          if (afterKnockout) knockedOut.add(previous);
+          waiting[changingSlot] = previous;
+          index = to;
+        }
         swapScale = reduced.matches ? 1 : 0.015 + 0.985 * ease(Math.abs(2 * p - 1));
       });
+      changingSlot = -1;
     },
     hidePartner() {
       partnerVisible = false;
@@ -281,6 +311,9 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement) {
     reset() {
       index = camera = tilt = drag = exit = 0;
       visible = partnerVisible = true;
+      waiting[0] = 1;
+      waiting[1] = 2;
+      knockedOut.clear();
       usesHero = false;
     },
   };

@@ -4,7 +4,7 @@ import { stage } from '../../src/tools/orchardBattle/stage';
 import { actionPose, battleView, near, far, trainer } from '../../src/tools/orchardBattle/direction';
 import { projectPoint } from '../../src/tools/orchardBattle/geometry';
 
-it('keeps all three characters in the opening shot on landscape, desktop and portrait', () => {
+it('keeps trainer, active companion and enemy in the opening shot on landscape, desktop and portrait', () => {
   for (const ratio of [2.16, 16 / 9, 950 / 850, 0.59, 0.46]) {
     const view = battleView(ratio, 0, 0, 0);
     const points = [trainer, near, far].map((p) => projectPoint(view, p, ratio));
@@ -49,7 +49,7 @@ it('leaves room between the trainer, companion and opponent on the field', () =>
   expect(Math.hypot(far[0] - near[0], far[2] - near[2])).toBeGreaterThan(9);
 });
 
-it('keeps the selected wide camera through attacks, counterattacks and guards', async () => {
+it('keeps the full party in sync on swaps, knockouts and restart without zooming on attacks', async () => {
   let frame!: FrameRequestCallback;
   let now = 100;
   const hud = { style: { setProperty: vi.fn() } };
@@ -65,6 +65,40 @@ it('keeps the selected wide camera through attacks, counterattacks and guards', 
     const field = stage(canvas, { style: {}, hidden: true } as HTMLElement)!;
     field.camera();
     frame(now);
+    const models = () => draw.mock.lastCall![0].filter((object) => object.material === 2);
+    // Trainer, three distinct companions, and the opponent.
+    const opening = models();
+    expect(opening).toHaveLength(5);
+    expect(new Set(opening.map((object) => object.mesh)).size).toBe(5);
+    for (const [width, height] of [
+      [390, 664],
+      [320, 568],
+      [664, 390],
+      [1280, 720],
+    ] as const) {
+      const ratio = width / height;
+      const view = battleView(ratio, 0, 0, 0, height);
+      const [trainerSpot, lead, left, right, enemy] = opening.map((o) => projectPoint(view, o.origin, ratio));
+      expect(left![0]).toBeGreaterThan(trainerSpot![0]);
+      expect(right![0]).toBeLessThan(enemy![0]);
+      expect(left![1]).toBeGreaterThan(lead![1]);
+      expect(right![1]).toBeGreaterThan(lead![1]);
+      if (width < height) expect(Math.max(left![1], right![1])).toBeLessThan(0.65);
+    }
+    const swap = field.swap(1);
+    now += 700;
+    frame(now);
+    await swap;
+    expect(models()[1]!.mesh).toBe(opening[2]!.mesh);
+    expect(new Set(models().map((object) => object.mesh))).toEqual(
+      new Set(opening.map((object) => object.mesh)),
+    );
+    const replacement = field.swap(2, true);
+    now += 700;
+    frame(now);
+    await replacement;
+    expect(models()).toHaveLength(4);
+    expect(models().map((object) => object.mesh)).not.toContain(opening[2]!.mesh);
     for (const [enemy, guard] of [
       [false, false],
       [true, false],
@@ -78,6 +112,10 @@ it('keeps the selected wide camera through attacks, counterattacks and guards', 
       }
       await action;
     }
+    field.reset();
+    now += 100;
+    frame(now);
+    expect(models()).toHaveLength(5);
   } finally {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
