@@ -198,7 +198,7 @@ test('フォルダ未選択では問題を表示せず、選択すると表示�
 test('Playground は問題を探して試すレビュー画面として表示する', async ({ page }) => {
   await page.goto('/playground.html?q=eigo.g3.alphabet-small.0002');
 
-  await expect(page).toHaveTitle('問題レビュー — ニホンクエスト');
+  await expect(page).toHaveTitle('問題レビュー — ウィズダム・マスターズ');
   await expect(page.getByRole('heading', { name: '問題レビュー' })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole('navigation', { name: '問題を探す' })).toBeVisible();
   const filters = page.locator('details.pg-filter-details');

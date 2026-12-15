@@ -104,7 +104,7 @@ server.requestTimeout = 15_000;
 server.headersTimeout = 10_000;
 server.listen(port, process.env.HOST ?? '127.0.0.1', () =>
   console.info(
-    `NIHON QUEST server listening on port ${port}; auth ${configured ? 'configured' : 'unconfigured'}`,
+    `WISDOM MASTERS server listening on port ${port}; auth ${configured ? 'configured' : 'unconfigured'}`,
   ),
 );
 for (const signal of ['SIGTERM', 'SIGINT'] as const)

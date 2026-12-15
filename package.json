@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "ニホンクエスト — 小学生向け・ゲーム主体の学習RPG（Phaser 3 + TypeScript）",
+  "description": "ウィズダム・マスターズ — 小学生向け・ゲーム主体の学習RPG（Phaser 3 + TypeScript）",
   "engines": {
     "node": ">=22.10"
   },

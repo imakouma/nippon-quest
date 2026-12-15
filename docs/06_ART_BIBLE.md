@@ -75,7 +75,7 @@
 
 ### 2.3 「ビット数」＝ 1 枚あたりの色数
 
-スーパーファミコンのスプライトは 4bpp（1 パレット 16 色、うち 1 色が透明）でした。ニホンクエストもこれを目安にし、**1 素材の色数に上限** を決めます（透明はふくまない。輪郭の ink はふくむ）。
+スーパーファミコンのスプライトは 4bpp（1 パレット 16 色、うち 1 色が透明）でした。ウィズダム・マスターズもこれを目安にし、**1 素材の色数に上限** を決めます（透明はふくまない。輪郭の ink はふくむ）。
 
 | 素材 | 色数の上限 | 目安 |
 |---|---|---|
@@ -284,7 +284,7 @@ hairBrown → bark   hairBlack → ink     hairBlond → amber
 ### 5.1 STYLE ANCHOR
 
 ```
-STYLE ANCHOR — NIHON QUEST v1
+STYLE ANCHOR — WISDOM MASTERS v1
 16-bit SNES / Super Famicom era Japanese RPG pixel art.
 Exact pixel grid: 1 pixel = 1 dot. Every dot is a perfectly square, solid block of the same size, aligned to the grid.
 Hard edges only: no anti-aliasing, no blur, no gradients, no glow, no semi-transparent pixels.
@@ -854,7 +854,7 @@ SIZE: a 3x3 grid of 9 equal cells, each cell exactly 12x12 pixels, drawn at 24x 
 Tiny flat RPG UI icons, one per cell, readable at 24 px on screen, max 6 colors each:
 1 fire flame, 2 water drop, 3 green leaf, 4 brown rock, 5 teal wind swirl, 6 yellow shining star,
 7 purple crescent moon, 8 grey circle (no element), 9 empty.
-Colors per icon = the element ramp of NIHON QUEST: fire #a8341f #f0603c #ff9e5e #ffd23f, water #1f4fa3 #3d8ef0 #80c6ff #c8f4ff,
+Colors per icon = the element ramp of WISDOM MASTERS: fire #a8341f #f0603c #ff9e5e #ffd23f, water #1f4fa3 #3d8ef0 #80c6ff #c8f4ff,
 grass #2a7a36 #4cbf4c #8fe36f #e8f7a0, earth #7a5230 #c08a55 #e2b27a #f4dfb3, wind #2c8b80 #58d0bd #a4f0e2 #ffffff,
 light #c79a1a #ffd447 #fff3a3 #ffffff, dark #3a2672 #6e4fc4 #a28be6 #ffd23f, none #4a5063 #a3aabb #d2d7e2 #ffffff, outline #1a1428.
 [NEGATIVE]

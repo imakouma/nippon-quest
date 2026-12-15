@@ -46,7 +46,7 @@ docker compose -f compose.account-local.yaml exec db createdb -U postgres --owne
 
 ### サーバー起動手順
 
-1. PostgreSQL に NIHON QUEST 専用 DB とユーザーを作成します。
+1. PostgreSQL に WISDOM MASTERS 専用 DB とユーザーを作成します。
 2. `.env.example` を `.env` にコピーし、DB 接続先と秘密鍵を設定します。`.env` は Git 対象外です。秘密鍵をチャットへ貼り付けないでください。
 3. `BETTER_AUTH_SECRET` は十分なランダム値にします。例: `openssl rand -hex 32`。サーバー再起動ごとに変更しないでください。
 4. `NQ_ORIGIN` は実際にブラウザで開く origin と一致させます。作業用の例は `http://127.0.0.1:4177`、API の `PORT` は `8789` です。既存の4174は変更しません。

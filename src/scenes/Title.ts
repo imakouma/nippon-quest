@@ -219,12 +219,13 @@ export class TitleScene extends Phaser.Scene {
     addImage(
       this.textures,
       'title.logo.en',
-      textLogo('NIHON QUEST', PIXEL_FONT_NAME, [NQ.white, NQ.cloud], NQ.indigo),
+      textLogo('WISDOM MASTERS', PIXEL_FONT_NAME, [NQ.white, NQ.cloud], NQ.indigo),
     );
     addImage(this.textures, 'title.orn', ornamentArt());
     const cx = STAGE_W / 2;
     const en = this.add.image(cx, 40, 'title.logo.en').setScale(S).setDepth(20).setAlpha(0);
-    const logo = this.add.image(cx, -90, 'title.logo').setScale(LOGO_SCALE).setDepth(21);
+    const logo = this.add.image(cx, -90, 'title.logo').setDepth(21);
+    logo.setScale(Math.min(LOGO_SCALE, Math.floor((STAGE_W - 64) / logo.width)));
     const orn = this.add.image(cx, 196, 'title.orn').setScale(S).setDepth(20).setAlpha(0);
     const tag = this.add
       .text(cx, 232, t('ui.tagline'), {
