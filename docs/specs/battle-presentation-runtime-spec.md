@@ -1,5 +1,9 @@
 # Spec: Battle presentation runtime
 
+## 青森の3D戦闘
+
+通常の青森のマナビモノ戦と青森のライバル戦では、WebGL 2 が利用できる環境で3Dの戦闘を表示する。描画に失敗した場合は従来の戦闘画面で続行する。技・問題・報酬・フィールド復帰は通常の戦闘処理を使う。比較用のURL指定はローカル開発環境でのみ有効。
+
 ## Objective
 
 `src/core/battle` が生成した `BattleEvent[]` を、戦闘結果を変更せず、順序保証された表示コマンドへ変換して再生する runtime を `src/scenes/battle/` に置く。Phaser Scene は core の状態と入力を調停し、runtime は表示バッチの直列化、キャンセル、cleanup、skip/fast-forward の範囲だけを担当する。

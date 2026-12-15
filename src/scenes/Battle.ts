@@ -1,3 +1,4 @@
+import { battleGround, connectOrchard } from './battle/orchardConnection';
 import { HERO_DETAIL } from '../rendering/heroHighDetail';
 import { prepareNewDexCelebration } from './battle/newDexCelebration';
 import { subjectBurstForGrade, trainedAssignedSkill } from '../core/progression/assignedSkillTraining';
@@ -54,7 +55,6 @@ import {
   particleArt,
   shadowArt,
   slashSheet,
-  type BackdropKind,
 } from '../rendering/battle/pixelArt';
 import {
   buildAllyViews,
@@ -135,6 +135,7 @@ export class BattleScene extends Phaser.Scene {
   // ↓ シーンのインスタンスは使い回されるので、1 戦ごとに init() で作り直す
   private hud = new HudStore();
   private hudFlow!: BattleHudFlow;
+  private orchard: ReturnType<typeof connectOrchard>;
   private hudRoot: HTMLDivElement | null = null;
   private enemySprite!: Sprite;
   private heroSprite!: Sprite;
@@ -370,14 +371,7 @@ export class BattleScene extends Phaser.Scene {
   // ───────────────────────── 舞台づくり ─────────────────────────
 
   private buildStage(isBoss: boolean): void {
-    const ground = this.opts.ground;
-    const kind: BackdropKind = isBoss
-      ? 'boss'
-      : this.opts.zone === 'dungeon'
-        ? 'dungeon'
-        : ground && ground !== 'grass'
-          ? ground
-          : 'field';
+    const kind = battleGround(this.opts, isBoss);
     const bgKey = `bt.bg.${kind}`;
     addImage(this.textures, bgKey, () => backdropArt(kind));
     this.add.image(0, 0, bgKey).setOrigin(0).setScale(S).setDepth(0);
@@ -478,6 +472,7 @@ export class BattleScene extends Phaser.Scene {
     layer.appendChild(this.hudRoot);
     this.hud.onAction = (a) => this.onUi(a);
     render(h(BattleHud, { store: this.hud }), this.hudRoot);
+    this.orchard = connectOrchard(this.hudRoot, this.opts, this.hud, () => this.state, this.content);
   }
 
   private teardown(): void {
@@ -487,6 +482,8 @@ export class BattleScene extends Phaser.Scene {
     window.removeEventListener('focus', this.onVisible);
     this.abort?.abort();
     this.hud.onAction = null;
+    this.orchard?.dispose();
+    this.orchard = undefined;
     this.hudFlow.dispose();
     this.overResolve = null;
     if (this.hudRoot) {
@@ -672,6 +669,8 @@ export class BattleScene extends Phaser.Scene {
 
   private async run(): Promise<void> {
     this.time.delayedCall(0, () => this.preloadCommandQuestions());
+    await this.orchard?.ready;
+    if (this.stopped) return;
     await this.intro();
     if (this.state.turn === 1)
       await opening.guard(this, this.opts, this.gs, this.layout.partner, this.say.bind(this));
@@ -1088,6 +1087,8 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private anchorOf(id: string): { x: number; y: number } {
+    const projected = this.orchard?.anchor(id);
+    if (projected) return projected;
     const sp = this.spriteOf(id) ?? this.heroSprite;
     return { x: sp.x, y: sp.y - sp.displayHeight * 0.6 };
   }
@@ -1176,8 +1177,8 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
-  private animate(event: BattleEvent): Promise<void> {
-    return this.animator.play(event);
+  private async animate(event: BattleEvent): Promise<void> {
+    await Promise.all([this.animator.play(event), this.orchard?.play(event)]);
   }
   private async heroSlash(): Promise<void> {
     const sp = this.heroSprite;

@@ -23,8 +23,10 @@ import { BattleResultPanel } from './BattleResultPanel';
 import { AllyRow, Bar, ComboBadge, EnemyWindow } from './BattleStatus';
 import { pickBattleHudOption, useBattleHudInput } from './useBattleHudInput';
 import { ChargeControl } from './ChargeControl';
+import { OrchardCommandIcon } from './OrchardHud';
 import { SkillList } from './SkillList';
 import './battle.css';
+import './orchard.css';
 
 /** auto メッセージを読み終えてから次へ進むまで */
 const AUTO_ADVANCE_MS = 1100;
@@ -82,6 +84,7 @@ function CommandWindow({ s, store }: { s: HudState; store: HudStore }) {
           >
             <Cursor on={focused} />
             <PixelIcon name={`cmd-${c.kind}`} scale={2} />
+            <OrchardCommandIcon kind={c.kind} />
             <RubyLabel text={t(`cmd.${c.kind}`)} class={`nq-cmd-name ${c.disabled ? 'nq-off' : ''}`} />
           </button>
         );

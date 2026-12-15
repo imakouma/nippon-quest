@@ -1,0 +1,321 @@
+/* WebGLの初期化前やコンテキスト喪失時も、同じボタンと入力待ちを使い続ける。 */
+.nq-orchard-icon,
+.nq-orchard-gauges {
+  display: none;
+}
+
+.nq-battle-root.nq-orchard .nq-battle {
+  --orchard-glass: linear-gradient(115deg, #0b283ef5, #17384ef0);
+  --orchard-edge: inset 0 0 0 1px #e7f9ff5e, 0 3px 8px #0c2a404d;
+  --orchard-font:
+    'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
+  pointer-events: none;
+}
+.nq-orchard
+  .nq-battle
+  :is(.nq-cmd, .nq-charge-toggle, .nq-box, .nq-menu, .nq-menu-dismiss, .nq-bq, .nq-result-wrap) {
+  pointer-events: auto;
+}
+.nq-orchard .nq-battle :is(.nq-cmdwin, .nq-box, .nq-banner, .nq-charge-dock, .nq-menu) {
+  font-family: var(--orchard-font);
+  font-weight: 800;
+  font-synthesis: weight;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* HPとレベルはモデルに追従。状態変化とボスの印だけを上辺に残す。 */
+.nq-orchard .nq-bottom-rail {
+  inset: 0;
+  display: block;
+}
+.nq-orchard :is(.nq-bottom-command-spacer, .nq-ally-hp, .nq-foe-hp, .nq-foe-level, .nq-ally-lv, .nq-ally-cur),
+.nq-orchard .nq-ally:not(:has(.nq-effects)),
+.nq-orchard .nq-foe:not(:has(.nq-effects, .nq-boss-tag)) {
+  display: none;
+}
+.nq-orchard :is(.nq-panel, .nq-party) {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  width: auto;
+  min-height: 0;
+  max-width: 390px;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: none;
+}
+.nq-orchard .nq-panel {
+  left: auto;
+  right: 16px;
+}
+.nq-orchard :is(.nq-foe, .nq-ally) {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  width: fit-content;
+  min-height: 0;
+  padding: 3px 8px;
+  gap: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--orchard-glass);
+  box-shadow: var(--orchard-edge);
+}
+.nq-orchard :is(.nq-foe-heading, .nq-ally .nq-ally-heading, .nq-ally > .nq-effects) {
+  align-items: center;
+  height: auto;
+  padding: 0;
+}
+.nq-orchard :is(.nq-foe-name, .nq-ally-name) {
+  font-size: 16px;
+  line-height: 24px;
+}
+.nq-orchard .nq-combo {
+  top: 14px;
+  right: 50%;
+  translate: 50% 0;
+}
+
+/* 左下のコマンド。攻撃と勧誘への切替も本編の選択状態に従う。 */
+.nq-orchard .nq-bottom-command-slot {
+  position: absolute;
+  left: 18px;
+  bottom: 14px;
+  width: 148px;
+  height: 218px;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.nq-orchard .nq-cmdwin {
+  height: 100%;
+  padding: 0;
+  gap: 6px;
+}
+.nq-orchard .nq-cmdwin :is(.nq-cur, .nq-picon),
+.nq-orchard .nq-charge-toggle :is(.nq-charge-frame, .nq-charge-subjects, .nq-charge-bars) {
+  display: none;
+}
+#ui-layer .nq-orchard .nq-cmdwin .nq-cmd {
+  padding: 0 9px;
+  gap: 10px;
+  background: var(--orchard-glass);
+  border-radius: 9px;
+  box-shadow: var(--orchard-edge);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+#ui-layer .nq-orchard .nq-cmdwin .nq-cmd.nq-focus {
+  color: #122f46;
+  background: linear-gradient(105deg, #fff2a7, #ffd452 80%);
+  box-shadow:
+    inset 0 0 0 1.5px #fff4b9,
+    0 3px 7px #593f1d61;
+}
+.nq-orchard .nq-cmdwin .nq-cmd[aria-disabled='true'] .nq-off {
+  color: #bfced9;
+}
+.nq-orchard .nq-cmdwin .nq-cmd.nq-focus .nq-off {
+  color: #4a5560;
+}
+.nq-orchard .nq-orchard-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: white;
+  background: linear-gradient(150deg, #ff893d, #de3d1b);
+  box-shadow:
+    inset 0 -2px #0001,
+    inset 0 0 0 1.5px #ffffff42;
+}
+.nq-orchard .nq-orchard-icon svg {
+  width: 17px;
+  height: 17px;
+}
+.nq-orchard [data-cmd='item'] .nq-orchard-icon {
+  background: linear-gradient(150deg, #60c8ff, #2c70d9);
+}
+.nq-orchard [data-cmd='swap'] .nq-orchard-icon {
+  background: linear-gradient(150deg, #6de2bd, #0b977e);
+}
+.nq-orchard [data-cmd='flee'] .nq-orchard-icon {
+  background: linear-gradient(150deg, #aca1f9, #6c5db6);
+}
+.nq-orchard [data-cmd='recruit'] .nq-orchard-icon {
+  background: linear-gradient(150deg, #ffadba, #ef4c86);
+}
+
+/* 右下は低学年の3教科から高学年の全教科まで、量と数値を同時に表示。 */
+.nq-orchard .nq-charge-dock {
+  right: 18px;
+  bottom: 14px;
+}
+#ui-layer .nq-orchard .nq-charge-toggle {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  align-content: center;
+  gap: 4px;
+  width: 150px;
+  height: auto;
+  padding: 9px;
+  border-radius: 9px;
+  background: var(--orchard-glass);
+  color: #ffdf71;
+  box-shadow: var(--orchard-edge);
+}
+#ui-layer .nq-orchard .nq-charge-toggle:is(.nq-charge-ready, [aria-pressed='true']) {
+  box-shadow:
+    inset 0 0 0 2px #ffda67,
+    0 0 10px #ffda677a;
+}
+.nq-orchard .nq-charge-toggle .nq-orchard-icon {
+  justify-self: end;
+  width: auto;
+  height: auto;
+  color: inherit;
+  background: none;
+  box-shadow: none;
+}
+.nq-orchard .nq-charge-label {
+  justify-self: start;
+  font-size: 15px;
+}
+.nq-orchard .nq-orchard-gauges {
+  display: grid;
+  grid-column: 1 / -1;
+  width: 132px;
+  gap: 2px;
+}
+.nq-orchard .nq-orchard-gauge {
+  display: grid;
+  grid-template-columns: 5em 1fr 2em;
+  align-items: center;
+  text-align: left;
+  gap: 3px;
+  font-size: 13px;
+  line-height: 17px;
+  color: #ff9267;
+}
+.nq-orchard-gauge[data-subject='sansu'] {
+  color: #6aceff;
+}
+.nq-orchard-gauge[data-subject='seikatsu'] {
+  color: #91e576;
+}
+.nq-orchard-gauge[data-subject='rika'] {
+  color: #f3cd5f;
+}
+.nq-orchard-gauge[data-subject='shakai'] {
+  color: #6ae4d7;
+}
+.nq-orchard-gauge[data-subject='eigo'] {
+  color: #ccadff;
+}
+.nq-orchard-gauge b {
+  color: white;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.nq-orchard-track {
+  height: 7px;
+  border-radius: 7px;
+  background: #061827;
+  box-shadow: 0 1px #ffffff45;
+}
+.nq-orchard-track i {
+  display: block;
+  height: 100%;
+  background: currentColor;
+  border-radius: inherit;
+}
+
+/* 選択・回答・報酬は元の操作を保ち、技とその結果は同じ下中央の行に出す。 */
+.nq-orchard .nq-battle :is(.nq-menu, .nq-menu-foot-skill, .nq-box, .nq-banner) {
+  border: 0;
+  background: var(--orchard-glass);
+  border-radius: 12px;
+  box-shadow: var(--orchard-edge);
+}
+.nq-orchard .nq-battle .nq-menu {
+  left: 18px;
+  bottom: 14px;
+  font-size: 18px;
+  padding: 10px;
+}
+.nq-orchard .nq-menu .nq-opt {
+  background: #10283f;
+  border-width: 2px;
+  border-radius: 7px;
+}
+.nq-orchard .nq-menu-skill .nq-menu-foot-skill {
+  bottom: 0;
+}
+#ui-layer .nq-orchard .nq-skill-details-toggle {
+  min-height: 40px;
+  padding: 6px 12px;
+  font-size: 15px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--orchard-glass);
+  box-shadow: var(--orchard-edge);
+}
+.nq-orchard .nq-menu-skill [data-skill] .nq-opt-mp {
+  font-size: 14px;
+}
+.nq-orchard .nq-battle :is(.nq-box, .nq-banner) {
+  inset: auto 166px 14px;
+  min-height: 62px;
+  padding: 12px 30px;
+  text-align: center;
+  font-size: 20px;
+  line-height: 30px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex-direction: row;
+}
+.nq-orchard .nq-box-text {
+  font-size: inherit;
+  line-height: inherit;
+}
+.nq-orchard .nq-box-next {
+  right: 10px;
+  bottom: 8px;
+  font-size: 15px;
+  line-height: 22px;
+}
+.nq-orchard .nq-battle .nq-banner:has(.nq-banner-box) {
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 18px;
+}
+.nq-orchard .nq-banner-box {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+.nq-orchard :is(.nq-banner-name, .nq-band-text) {
+  font-size: 22px;
+  line-height: 32px;
+  text-shadow: none;
+}
+.nq-orchard .nq-banner-sub {
+  font-size: 17px;
+  line-height: 24px;
+  text-shadow: none;
+}
+.nq-orchard .nq-battle:has(.nq-banner) .nq-box {
+  visibility: hidden;
+}
