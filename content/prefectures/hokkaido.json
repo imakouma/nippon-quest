@@ -667,50 +667,126 @@
       },
       "once": true,
       "cutinImageKey": "motif.hokkaido.yuki-matsuri",
-      "dialogue": [
+      "steps": [
         {
-          "speaker": "雪[ゆき]まつりの 係[かかり]の 人[ひと]",
-          "text": "雪[ゆき]で 作[つく]った 大[おお]きな 像[ぞう]が ならんでいるよ。冬[ふゆ]の あそびの もんだいだ！"
-        }
-      ],
-      "question": {
-        "subject": "seikatsu",
-        "gradeRange": [
-          1,
-          2
-        ],
-        "tags": [
-          "prefecture:hokkaido",
-          "event:yuki-matsuri"
-        ]
-      },
-      "rewardByScore": [
-        {
-          "min": 1,
-          "reward": {
-            "xp": 40,
-            "gold": 100
-          }
+          "type": "dialogue",
+          "lines": [
+            {
+              "speaker": "雪[ゆき]まつりの 係[かかり]の 人[ひと]",
+              "text": "雪[ゆき]で 作[つく]った 大[おお]きな 像[ぞう]が ならんでいるよ。冬[ふゆ]の あそびの もんだいだ！"
+            }
+          ]
         },
         {
-          "min": 0.5,
-          "reward": {
-            "xp": 20,
-            "gold": 50
-          }
+          "type": "choice",
+          "key": "challenge",
+          "lines": [
+            {
+              "speaker": "雪[ゆき]まつりの 係[かかり]の 人[ひと]",
+              "text": "ちょうせん する？"
+            }
+          ],
+          "choices": [
+            "はい",
+            "いいえ"
+          ]
         },
         {
-          "min": 0,
-          "reward": {
-            "xp": 10,
-            "gold": 10
-          }
-        }
-      ],
-      "afterDialogue": [
-        {
-          "speaker": "雪[ゆき]まつりの 係[かかり]の 人[ひと]",
-          "text": "せいかい！ さむい 冬[ふゆ]も、みんなで あそべば たのしいね。"
+          "type": "branch",
+          "condition": {
+            "type": "choice",
+            "key": "challenge",
+            "equals": 0
+          },
+          "then": [
+            {
+              "type": "question",
+              "key": "score",
+              "request": {
+                "subject": "seikatsu",
+                "gradeRange": [
+                  1,
+                  2
+                ],
+                "tags": [
+                  "prefecture:hokkaido",
+                  "event:yuki-matsuri"
+                ]
+              }
+            },
+            {
+              "type": "set-flag",
+              "flag": "ev-hokkaido-yuki-matsuri"
+            },
+            {
+              "type": "reward",
+              "scoreKey": "score",
+              "table": [
+                {
+                  "min": 1,
+                  "reward": {
+                    "xp": 40,
+                    "gold": 100
+                  }
+                },
+                {
+                  "min": 0.5,
+                  "reward": {
+                    "xp": 20,
+                    "gold": 50
+                  }
+                },
+                {
+                  "min": 0,
+                  "reward": {
+                    "xp": 10,
+                    "gold": 10
+                  }
+                }
+              ]
+            },
+            {
+              "type": "branch",
+              "condition": {
+                "type": "score",
+                "key": "score",
+                "min": 1
+              },
+              "then": [
+                {
+                  "type": "dialogue",
+                  "lines": [
+                    {
+                      "speaker": "雪[ゆき]まつりの 係[かかり]の 人[ひと]",
+                      "text": "せいかい！ さむい 冬[ふゆ]も、みんなで あそべば たのしいね。"
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "dialogue",
+                  "lines": [
+                    {
+                      "speaker": "雪[ゆき]まつりの 係[かかり]の 人[ひと]",
+                      "text": "おしい！ 雪[ゆき]が つもる 冬[ふゆ]には、雪像[せつぞう]や 雪[ゆき]だるまを 作[つく]れるよ。"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "dialogue",
+              "lines": [
+                {
+                  "speaker": "雪[ゆき]まつりの 係[かかり]の 人[ひと]",
+                  "text": "また きてね！"
+                }
+              ]
+            }
+          ]
         }
       ]
     }
