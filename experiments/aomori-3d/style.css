@@ -70,6 +70,9 @@
   transform: scale(var(--fit));
   animation: none;
 }
+#ui-layer .nq-learning-entry-title {
+  color: #412c1d;
+}
 #ui-layer .nq-menu-drawer-layer {
   --drawer-scale: min(var(--fit), 1.35);
   transform-origin: top left;
