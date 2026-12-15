@@ -101,14 +101,18 @@ describe('地図表示モデル', () => {
   });
 
   it('県地図では陸表示の県外マスを現在県の詳細地形に含めない', () => {
-    const base = mapBaseFromTiled('sample-field', {
+    const source = {
       width: 3,
       height: 1,
       layers: [
         { name: 'background', data: [1, 1, 3] },
         { name: 'collision', data: [0, 3, 3] },
       ],
-    });
+    };
+    const base = mapBaseFromTiled('sample-field', source);
+    expect(mapBaseFromTiled('sample-field', source)?.tiles).toBe(base?.tiles);
+    const changed = { ...source, layers: [{ name: 'background', data: [1, 1, 1] }] };
+    expect(mapBaseFromTiled('sample-field', changed)?.tiles).toEqual([1, 1, 1]);
     expect(base?.tiles).toEqual([1, 3, 3]);
     expect(base?.land).toEqual([0, 0, 0, 0]);
   });
@@ -204,6 +208,10 @@ describe('地図表示モデル', () => {
     };
     const first = regionMiniMapView(input)!;
     const moved = regionMiniMapView({ ...input, heroOnBase: [1, 0] })!;
+    const indoors = regionMiniMapView({ ...input, base: { ...base } })!;
+    expect(indoors.detail?.tiles).toBe(first.detail?.tiles);
+    const replacement = regionMiniMapView({ ...input, base: { ...base, tiles: [3, 1] } })!;
+    expect(replacement.detail?.tiles).not.toBe(first.detail?.tiles);
     expect(moved.detail?.tiles).toBe(first.detail?.tiles);
     expect(moved.hero).not.toEqual(first.hero);
     const revealed = regionMiniMapView({ ...input, revealAll: true })!;

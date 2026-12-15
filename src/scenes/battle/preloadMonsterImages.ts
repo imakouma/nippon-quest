@@ -7,6 +7,8 @@ import { encounterCandidates, selectEncounterTable, zoneForMap } from '../../cor
 import { prepareHeroBattleTexture } from './heroAnimation';
 import type { ContentIndex } from '../../core/content/loader';
 import type { GameState } from '../../core/state/schema';
+import { monsterFrameVisibleBounds } from './monsterStage';
+import { monsterAnimationSpec } from '../../rendering/monsterAnimation';
 import { monsterPortraitUrl } from '../../rendering/assetCatalog';
 import { preloadMonsterAnimation } from './monsterAnimation';
 
@@ -62,6 +64,21 @@ function queueEncounterVisuals(
   const game = scene.registry.get('game') as GameState | undefined;
   const ids = new Set(enemyIds);
   for (const enemyId of ids) preloadMonsterAnimation(scene, enemyId, xhrSettings);
+  if (xhrSettings) {
+    scene.load.once('postprocess', () => {
+      for (const id of enemyIds) {
+        const spec = monsterAnimationSpec(id);
+        if (spec && scene.textures.exists(spec.key))
+          monsterFrameVisibleBounds(
+            scene.textures,
+            spec.key,
+            spec.idle[0]!,
+            spec.frameWidth,
+            spec.frameHeight,
+          );
+      }
+    });
+  }
   const ally = game?.battle.active?.battleState.ally ?? providedParty;
   if (ally) {
     for (const member of ally.monsters) ids.add(member.refId);

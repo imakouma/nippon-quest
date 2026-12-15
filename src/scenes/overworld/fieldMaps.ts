@@ -5,6 +5,7 @@ import { buildTownViewTexture } from '../../rendering/overworld/townViewArt';
 import { mapKind } from './geography';
 import { preloadRealWorldLandmarks } from './realWorldLandmarks';
 import { WORLD_MAP_KEY } from './startupMaps';
+import { prepareNearbyTown } from './townPresentation';
 import { queueTownNpcSprites } from './townNpcSprites';
 export { WORLD_MAP_KEY } from './startupMaps';
 
@@ -34,6 +35,7 @@ export function queueFieldMaps(
         responseType: 'text',
         timeout: nearbyTownTimeout,
       });
+    scene.load.once('complete', () => prepareNearbyTown(scene, nearbyTown));
     buildTownViewTexture(scene);
     buildTownTreeTexture(scene);
   }

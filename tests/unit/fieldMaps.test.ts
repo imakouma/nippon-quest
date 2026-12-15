@@ -2,15 +2,17 @@ import type Phaser from 'phaser';
 import { describe, expect, it, vi } from 'vitest';
 import { buildTownTreeTexture } from '../../src/rendering/overworld/townTreeArt';
 import { buildTownViewTexture } from '../../src/rendering/overworld/townViewArt';
+import { prepareNearbyTown } from '../../src/scenes/overworld/townPresentation';
 import { queueFieldMaps } from '../../src/scenes/overworld/fieldMaps';
 
+vi.mock('../../src/scenes/overworld/townPresentation', () => ({ prepareNearbyTown: vi.fn() }));
 vi.mock('../../src/scenes/overworld/startupMaps', () => ({ WORLD_MAP_KEY: 'worldmap' }));
 vi.mock('../../src/rendering/overworld/townTreeArt', () => ({ buildTownTreeTexture: vi.fn() }));
 vi.mock('../../src/rendering/overworld/townViewArt', () => ({ buildTownViewTexture: vi.fn() }));
 
 const maps = { field: 'iwate-field', town: 'iwate-town' };
 const art = (mapsInCache: string[], townSpritesReady = false) => {
-  const load = { tilemapTiledJSON: vi.fn(), spritesheet: vi.fn(), atlas: vi.fn() };
+  const load = { tilemapTiledJSON: vi.fn(), spritesheet: vi.fn(), atlas: vi.fn(), once: vi.fn() };
   const scene = {
     load,
     cache: {
@@ -27,6 +29,9 @@ describe('field and town loading', () => {
     const { scene, load } = art([maps.field]);
     queueFieldMaps(scene, maps.field, maps.field, maps);
     expect(load.tilemapTiledJSON.mock.calls.map(([key]) => key)).toEqual([maps.town]);
+    expect(load.once).toHaveBeenCalledWith('complete', expect.any(Function));
+    load.once.mock.calls[0]![1]();
+    expect(prepareNearbyTown).toHaveBeenCalledWith(scene, maps.town);
     expect(load.spritesheet).toHaveBeenCalledTimes(20);
     expect(buildTownTreeTexture).toHaveBeenCalledWith(scene);
     expect(buildTownViewTexture).toHaveBeenCalledWith(scene);
