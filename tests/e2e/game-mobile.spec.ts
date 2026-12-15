@@ -76,7 +76,7 @@ test('横画面で暗証番号を入力して保護者設定を開ける', async
   await expect(bgm.locator('..')).toContainText('45%');
   await expect(volumes.nth(1)).toHaveValue('0.55');
   await expect(volumes.nth(1).locator('..')).toContainText('55%');
-  await bgm.press('ArrowRight');
+  await bgm.tap();
   await expect(bgm).toHaveValue('0.5');
   await expect(bgm.locator('..')).toContainText('50%');
   expect(await page.evaluate(() => window.__nq.registry.get('game').settings.bgmVolume)).toBe(0.5);
@@ -923,7 +923,7 @@ test('スマホのフィールドでメニューをタップして開ける', as
   await expect(page.getByText(/セーブしたよ/)).toBeVisible();
   const stay = page.getByRole('menuitem', { name: 'いいえ', exact: true });
   if (!(await stay.isVisible())) await page.locator('.nq-dlg-text').tap();
-  await expect(page.getByRole('menuitem', { name: /はい$/ })).toBeFocused();
+  await expect(page.getByRole('menuitem', { name: /はい$/ })).toHaveAttribute('aria-current', 'true');
   await page.evaluate(() => {
     Object.defineProperty(window, 'speechSynthesis', {
       configurable: true,
@@ -936,11 +936,7 @@ test('スマホのフィールドでメニューをタップして開ける', as
     });
   });
   const speak = page.locator('.nq-dlg-speak');
-  await expect(async () => {
-    await speak.focus();
-    await expect(speak).toBeFocused({ timeout: 1_000 });
-  }).toPass({ timeout: 5_000 });
-  await page.keyboard.press('z');
+  await speak.press('z');
   await expect(page.locator('body')).toHaveAttribute('data-dialogue-speech', /セーブ/);
   await expect(stay).toBeVisible();
   await stay.tap();

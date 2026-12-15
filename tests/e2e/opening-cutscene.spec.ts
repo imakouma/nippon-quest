@@ -118,7 +118,7 @@ test('新規ゲームのオープニングが自動進行し、停止・手動�
   const battleMessage = page.locator('.nq-box');
   await expect(battleMessage).toBeVisible({ timeout: 30_000 });
   await page.keyboard.up('ArrowRight');
-  if (!(await battleMessage.locator('.nq-box-next').isVisible())) await battleMessage.click();
+  await expect(battleMessage.locator('.nq-box-next')).toBeVisible({ timeout: 30_000 });
   await expect(battleMessage.locator('.nq-box-text')).toContainText('リンゴロン');
   await battleMessage.click();
   await expect(page.locator('.nq-cmd[data-cmd="skill"]')).toBeVisible();

@@ -2,6 +2,10 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const workflow = readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8');
+const mobilePlaytestWorkflow = readFileSync(
+  new URL('../../.github/workflows/mobile-playtest-pages.yml', import.meta.url),
+  'utf8',
+);
 const prebuiltConfig = readFileSync(new URL('../e2e/playwright.prebuilt.config.ts', import.meta.url), 'utf8');
 const packageJson = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
   scripts: Record<string, string>;
@@ -54,10 +58,14 @@ describe('CI workflow', () => {
     expect(workflow).toContain('needs: [check, fast, affected-e2e, e2e, developer-tools, mobile-layout]');
   });
 
-  it('publishes the checked game build as the Pages landing page', () => {
+  it('deploys the checked game and problem review together on Pages', () => {
     const deployment = workflow.split('  deploy-pages:')[1]!;
     expect(deployment).toContain('pnpm check:full');
-    expect(deployment).toContain('with: { path: dist }');
+    expect(deployment).toContain("VITE_NQ_PROBLEM_REVIEW: '1'");
+    expect(deployment).toContain('test -s dist/playground.html');
+    expect(deployment).toContain('dist/__deployment.txt');
+    expect(deployment).toContain('path: dist');
     expect(deployment).not.toContain('cp legacy-pages/');
+    expect(mobilePlaytestWorkflow).not.toContain('actions/deploy-pages');
   });
 });
