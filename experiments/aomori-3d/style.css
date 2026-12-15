@@ -64,6 +64,32 @@
   transform: scale(var(--fit));
   animation: none;
 }
+/* Always fit the full bookshelf, including after the drawer changes into a dialog. */
+#field-stage #ui-layer > .nq-wmap:has(> .nq-learning-entry-window) {
+  padding: 0;
+  place-items: center;
+  transform: none;
+}
+#field-stage #ui-layer .nq-learning-entry-window {
+  inset: 50% auto auto 50%;
+  width: 912px;
+  height: 516px;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  gap: 0;
+  border-color: #815738;
+  background: #ce9860 url('../../src/ui/field/roadmap-wood.webp') center top / 525px auto;
+  color: #412c1d;
+  transform: translate(-50%, -50%) scale(var(--fit));
+}
+#field-stage #ui-layer .nq-learning-entry-window .nq-menu-head {
+  padding: 0 24px;
+  background: #fff1cf;
+}
+#field-stage #ui-layer .nq-learning-entry-title {
+  color: #412c1d;
+}
 #ui-layer .nq-menu-drawer-layer {
   --drawer-scale: clamp(0.57, var(--fit), 1.35);
   transform-origin: top left;
