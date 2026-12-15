@@ -10,6 +10,41 @@ export const directions = {
 export type Direction = keyof typeof directions;
 export type Point = { x: number; z: number };
 export const start: Point = { x: 0, z: 0 };
+const clockwise: Direction[] = ['north', 'east', 'south', 'west'];
+
+export function worldDirection(input: Direction, turns: number) {
+  return clockwise[(clockwise.indexOf(input) - (turns % 4) + 4) % 4]!;
+}
+
+// Keep the angle unwrapped across north. Reversing mid-turn starts at the visible angle.
+export class Orbit {
+  turns = 0;
+  angle = 0;
+  private from = 0;
+  private progress = 1;
+
+  get turning() {
+    return this.progress < 1;
+  }
+
+  turn(amount: number) {
+    this.from = this.angle;
+    this.turns += amount;
+    this.progress = Math.abs(this.from - (this.turns * Math.PI) / 2) < 1e-8 ? 1 : 0;
+  }
+
+  home() {
+    this.turn(Math.round(this.angle / (2 * Math.PI)) * 4 - this.turns);
+  }
+
+  advance(delta: number) {
+    if (!this.turning) return;
+    this.progress = Math.min(1, this.progress + delta / 440);
+    const t = this.progress;
+    const eased = t * t * (3 - 2 * t);
+    this.angle = this.from + ((this.turns * Math.PI) / 2 - this.from) * eased;
+  }
+}
 
 export const trees = [
   [-7, -2],
@@ -124,14 +159,21 @@ export class Walk {
     if (canStep(this.tile, to)) this.destination = to;
   }
 
-  advance(delta: number) {
-    if (!this.destination) return;
+  advance(delta: number, next?: () => Direction | undefined) {
+    if (!this.destination) {
+      const input = next?.();
+      if (input) this.begin(input);
+      return;
+    }
     this.elapsed += delta;
-    if (this.elapsed >= STEP_DURATION_MS) {
+    while (this.destination && this.elapsed >= STEP_DURATION_MS) {
       this.tile = this.destination;
       this.destination = undefined;
       this.steps++;
-      this.elapsed = 0;
+      this.elapsed -= STEP_DURATION_MS;
+      const input = next?.();
+      if (input) this.begin(input);
+      if (!this.destination) this.elapsed = 0;
     }
   }
 

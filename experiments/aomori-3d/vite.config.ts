@@ -8,6 +8,7 @@ export default defineConfig({
       allow: [
         '.',
         fileURLToPath(new URL('../../src/core', import.meta.url)),
+        '../../src/rendering/palette.ts',
         '../../src/ui/fonts',
         '../../node_modules',
       ],

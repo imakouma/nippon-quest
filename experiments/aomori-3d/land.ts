@@ -1,6 +1,7 @@
 import * as T from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { createRng } from '../../src/core/rng';
-import { height, obstacles, terrain, walkable, trees, riverCenter } from './walk';
+import { directions, height, obstacles, terrain, walkable, trees, riverCenter } from './walk';
 import type { Scenery } from './scenery';
 
 const range = 21;
@@ -10,7 +11,7 @@ const center = diameter / 2;
 const cube = new T.BoxGeometry();
 const leaf = new T.SphereGeometry(0.5, 6, 4);
 const tuft = new T.ConeGeometry(0.5, 1, 4);
-const soil = [0x905131, 0xb86639, 0xda8953, 0xffc679, 0xe69353, 0x9ac337];
+const cobble = new RoundedBoxGeometry(1, 1, 1, 1, 0.22);
 
 function onPath(x: number, z: number) {
   return (
@@ -30,12 +31,12 @@ function paintGround() {
   const rng = createRng('orchard:turf');
   ctx.scale(unit, unit);
   ctx.translate(center, center);
-  ctx.fillStyle = '#98d644';
+  ctx.fillStyle = '#9ada50';
   ctx.fillRect(-center, -center, diameter, diameter);
   const spot = (x: number, z: number, radius: number, color: string) => {
     const grad = ctx.createRadialGradient(x, z, 0, x, z, radius);
     grad.addColorStop(0, color);
-    grad.addColorStop(1, 'transparent');
+    grad.addColorStop(1, color.slice(0, 7) + '00');
     ctx.fillStyle = grad;
     ctx.fillRect(x - radius, z - radius, radius * 2, radius * 2);
   };
@@ -44,7 +45,7 @@ function paintGround() {
       rng.next() * diameter - center,
       rng.next() * diameter - center,
       rng.next() * 1.9 + 0.35,
-      rng.pick(['#348f3988', '#bedf434f', '#e6f6656a']),
+      rng.pick(['#23833f99', '#86ca4899', '#dded516a']),
     );
   }
   for (let i = 0; i < 12500; i++) {
@@ -72,6 +73,36 @@ function paintGround() {
     ctx.lineTo(u, v);
     ctx.stroke();
   }
+  // Warm, worn pavers break up the dirt near the crossings. Elsewhere the path stays sandy.
+  for (let x = -range; x <= range; x++)
+    for (let z = -range; z <= range; z++) {
+      const tint = ctx.createLinearGradient(x - 0.5, z - 0.5, x + 0.5, z + 0.5);
+      tint.addColorStop(0, rng.pick(['#ffe79d20', '#fff9bc29', '#2e902614', '#ffffe010']));
+      tint.addColorStop(1, onPath(x, z) ? '#a0591720' : rng.pick(['#06734620', '#48882c20', '#83dd270c']));
+      ctx.fillStyle = tint;
+      ctx.fillRect(x - 0.5, z - 0.5, 1, 1);
+      const crossing = z === 0 && (Math.abs(x - 4) <= 3 || Math.abs(x + 4.5) < 1.6);
+      const stairs = x === -1 && z >= -3 && z < 0;
+      if (!crossing && !stairs) continue;
+      for (let i = 0; i < 2; i++) {
+        ctx.save();
+        const offset = i * 0.48 - 0.24,
+          drift = rng.next() * 0.22 - 0.11;
+        ctx.translate(x + (stairs ? drift : offset), z + (stairs ? offset : drift));
+        ctx.rotate((stairs ? 0 : Math.PI / 2) + rng.next() * 0.14 - 0.07);
+        const w = 0.54 + rng.next() * 0.38;
+        for (const [dy, fill] of [
+          [0.046, '#b8733e'],
+          [0, rng.pick(['#f3cd8e', '#ecc281', '#ffe0a1'])],
+        ] as const) {
+          ctx.fillStyle = fill;
+          ctx.beginPath();
+          ctx.roundRect(-w / 2, -0.174 + dy, w, 0.355, [0.12, 0.07, 0.11, 0.1]);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
   for (let i = 0; i < 21000; i++) {
     const x = rng.next() * diameter - center,
       z = rng.next() * diameter - center;
@@ -99,6 +130,7 @@ function paintGround() {
 
 export function buildGround(world: Scenery) {
   const rng = createRng('orchard:blossoms');
+  const soilRng = createRng('orchard:earth');
   const positions: number[] = [],
     uvs: number[] = [];
   const grid: number[] = [];
@@ -152,36 +184,89 @@ export function buildGround(world: Scenery) {
         positions.push(a, y, b);
         uvs.push(0.5 + a / diameter, 0.5 - b / diameter);
       }
-      const exposed = [
-        [1, 0],
-        [-1, 0],
-        [0, 1],
-        [0, -1],
-      ].some(([dx, dz]) => {
-        const other = terrain(x + dx!, z + dz!);
-        return other === 'stairs' || other === 'water' || other === 'bridge' || height(x + dx!, z + dz!) < y;
+      const faces = Object.values(directions).filter(({ x: dx, z: dz }) => {
+        const other = terrain(x + dx, z + dz);
+        return other === 'stairs' || other === 'water' || other === 'bridge' || height(x + dx, z + dz) < y;
       });
-      if (exposed) {
-        const total = y + 0.54;
-        const bands = y > 0 ? soil : [0xa3552a, 0xd68448, 0x91c831];
-        let base = -0.54;
-        bands.forEach((color, i) => {
-          const h = i === bands.length - 1 ? 0.16 : (total - 0.16) / (bands.length - 1);
-          put(cube, color, x, base + h / 2 - 0.004, z, 1, h, 1);
-          base += h;
-        });
-        if (y > 0 && terrain(x, z + 1) === 'meadow') {
-          for (let j = 0; j < 7; j++) {
+      if (faces.length) {
+        const turf = onPath(x, z) ? 0xc68c49 : soilRng.pick([0x71bb32, 0x94cd3b, 0x63ac30]);
+        put(cube, 0x955032, x, (y - 0.56) / 2, z, 1, y + 0.54, 1);
+        put(cobble, turf, x, y - 0.087, z, 1.026, 0.166, 1.026);
+        for (const { x: dx, z: dz } of faces) {
+          const yaw = Math.atan2(dx, dz);
+          const place = (
+            shape: T.BufferGeometry,
+            color: number,
+            along: number,
+            depth: number,
+            w: number,
+            h: number,
+            d: number,
+            angle = 0,
+          ) => {
             put(
-              leaf,
-              0xf6b96c,
-              x + rng.next() - 0.5,
-              y - 0.24 - rng.next() * 0.2,
-              z + 0.502,
-              0.036 + rng.next() * 0.11,
-              0.049,
-              0.013,
+              shape,
+              color,
+              x + dx * 0.5 + dz * along,
+              y - depth,
+              z + dz * 0.5 - dx * along,
+              w,
+              h,
+              d,
+              angle,
+              yaw,
             );
+          };
+          // Stone at the shoreline, sandy seams and exposed clay below the turf.
+          const layers = [
+            [0xbb693a, 0xc77844, 0xca7640],
+            [0xe69e59, 0xd78c54, 0xebac66],
+            [0xd8894f, 0xe19557, 0xc67c43],
+            [0x93583c, 0xa35f3c, 0x9f603f],
+          ];
+          let depth = 0.14;
+          for (const tints of layers) {
+            const h = 0.37 + soilRng.next() * 0.15;
+            place(cobble, soilRng.pick(tints), 0, depth + h / 2, 0.996, h + 0.035, 0.075);
+            depth += h;
+            if (depth > y + 0.24) break;
+          }
+          if (Math.abs(x) > 13 || Math.abs(z) > 11) continue;
+          for (let j = 0; j < (y > 0 ? 14 : 3); j++) {
+            const size = 0.05 + soilRng.next() ** 2 * 0.16;
+            place(
+              leaf,
+              soilRng.pick([0xffcc83, 0xad693c, 0xffdaa0, 0x875130]),
+              soilRng.next() * 0.86 - 0.43,
+              0.18 + soilRng.next() * y * 0.83,
+              size,
+              size * 0.53,
+              0.11,
+              soilRng.next() - 0.5,
+            );
+          }
+          if (!onPath(x, z)) {
+            for (let i = -2; i <= 2; i++) {
+              const drop = 0.1 + soilRng.next() ** 2 * 0.24;
+              place(leaf, soilRng.pick([turf, 0x80bc2d, 0x70ad32]), i * 0.19, drop / 2, 0.28, drop, 0.14);
+            }
+            if (y > 0 && soilRng.chance(0.42)) {
+              const length = soilRng.int(4, 9);
+              const start = soilRng.next() * 0.54 - 0.27;
+              for (let k = 0; k < length; k++) {
+                const side = k % 2 === 0 ? 1 : -1;
+                place(
+                  leaf,
+                  soilRng.pick([0x598b28, 0x73ab25, 0x98cd38]),
+                  start + side * 0.047,
+                  0.1 + k * 0.083,
+                  0.129,
+                  0.208,
+                  0.14,
+                  side * 0.72,
+                );
+              }
+            }
           }
         }
       }

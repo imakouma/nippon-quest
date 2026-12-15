@@ -8,5 +8,8 @@
   "east": "みぎ",
   "west": "ひだり",
   "grid": "あるける マスを みる",
+  "leftView": "ひだりに まわす（Q）",
+  "rightView": "みぎに まわす（E）",
+  "homeView": "むきを もどす（R）",
   "noGraphics": "3Dを ひょうじできません。WebGL 2が つかえる ブラウザで ひらいてね。"
 }

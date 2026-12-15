@@ -132,6 +132,83 @@ button:focus-visible {
   background: #326746;
   color: var(--paper);
 }
+.view {
+  position: absolute;
+  right: max(var(--edge), env(safe-area-inset-right));
+  bottom: max(var(--edge), env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  background: #fffae8ef;
+  border-radius: 44px;
+  border: 2px solid white;
+  box-shadow: var(--shade);
+}
+.view button {
+  position: relative;
+  width: var(--pad);
+  height: var(--pad);
+  border-radius: 50%;
+  background: transparent;
+}
+.view button:active {
+  background: #ffe480;
+}
+.view button:hover {
+  color: #133919;
+}
+#leftView span,
+#rightView span {
+  width: 26px;
+  height: 19px;
+  border-radius: 50%;
+  border: 3px solid;
+  border-left-color: transparent;
+  transform: rotate(-18deg);
+}
+#leftView span::before,
+#rightView span::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: -6px;
+  border-right: 10px solid;
+  border-block: 6px solid transparent;
+  transform: rotate(-14deg);
+}
+#rightView span {
+  transform: scaleX(-1) rotate(-18deg);
+}
+#homeView span {
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 1px 2px #46371453,
+    0 1px 0 #fff;
+  background: #e3ecd8;
+  border: 2px solid #b2bb95;
+  transform: rotate(var(--north, 0deg));
+}
+#homeView span::before {
+  content: '';
+  position: absolute;
+  inset: 3px 10px;
+  background: linear-gradient(#d0432c 50%, #396440 50%);
+  clip-path: polygon(50% 0, 96% 50%, 50% 100%, 4% 50%);
+}
+#homeView span::after {
+  content: '';
+  position: absolute;
+  inset: 15px;
+  border-radius: 50%;
+  background: #fffbe6;
+}
+@media (max-width: 350px) {
+  .view {
+    flex-direction: column;
+  }
+}
 nav {
   left: max(var(--edge), env(safe-area-inset-left));
   bottom: max(var(--edge), env(safe-area-inset-bottom));
