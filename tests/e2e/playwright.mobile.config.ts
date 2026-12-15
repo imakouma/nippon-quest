@@ -10,6 +10,7 @@ export default defineConfig({
     'iwate-landmarks.spec.ts',
     'miyagi-landmarks.spec.ts',
     'akita-landmarks.spec.ts',
+    'landmark-background-overlap.spec.ts',
     'tohoku-field-landmarks.spec.ts',
     'abacus-trial.mobile.ts',
     'learning-entry.mobile.ts',
