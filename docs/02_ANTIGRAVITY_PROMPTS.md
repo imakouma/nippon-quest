@@ -56,7 +56,7 @@
 3. ルールファイルを置く。Antigravity はワークスペース直下の **`.agent/rules/`** 配下の Markdown を常時ルールとして読み込みます（バージョンによって場所や有効化方法が変わる場合は、Antigravity の設定 → Rules で確認してください）。以下を `.agent/rules/nihonquest.md` として保存：
 
 ```markdown
-# NIHON QUEST — プロジェクトルール（常時適用）
+# WISDOM MASTERS — プロジェクトルール（常時適用）
 
 ## 必ず先に読むもの
 - docs/00_GAME_DESIGN.md（仕様の正）
@@ -99,7 +99,7 @@ docs/00_GAME_DESIGN.md と docs/01_ARCHITECTURE.md を読んで、その構成�
 やること:
 1. pnpm でプロジェクト作成。依存: phaser, preact, zod, zod-to-json-schema, localforage, seedrandom（型含む）。dev: typescript, vite, vitest, @playwright/test, eslint, prettier, tsx。
 2. docs/01_ARCHITECTURE.md §2 のディレクトリを空フォルダ＋ .gitkeep で全部作る。
-3. Phaser の最小構成: 960x540、pixelArt: true、roundPixels: true、整数 zoom で親要素にフィット。Boot → Title の2シーンだけ。Title には仮タイトル「ニホンクエスト」とスタートボタン。
+3. Phaser の最小構成: 960x540、pixelArt: true、roundPixels: true、整数 zoom で親要素にフィット。Boot → Title の2シーンだけ。Title には仮タイトル「ウィズダム・マスターズ」とスタートボタン。
 4. Canvas の上に DOM オーバーレイ用の <div id="ui-layer"> を重ねる仕組み（CSS で同じ矩形にスケール追従）。Preact をそこにマウントできる最小の例（"Hello" を出すだけ）。
 5. ESLint に no-restricted-globals で Math.random を禁止するルール。src/core/rng.ts に seedrandom ラッパー（createRng(seed) → { next(), int(min,max), pick(arr), chance(p) }）とテスト。
 6. package.json scripts: dev / build / preview / lint / test / test:e2e / gen:schemas（後で実装、今は placeholder）/ validate:content（同）。

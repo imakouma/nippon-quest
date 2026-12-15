@@ -1,8 +1,8 @@
-# Spec: NIHON QUEST 場面別BGMシステム
+# Spec: WISDOM MASTERS 場面別BGMシステム
 
 ## Objective
 
-NIHON QUEST の主要なプレイ場面へ、場面の感情と役割に合うオリジナル音楽を配置する。曲数は多さではなく、プレイヤーが「場所・危険度・結果の変化」を音だけでも理解できる最小構成にする。
+WISDOM MASTERS の主要なプレイ場面へ、場面の感情と役割に合うオリジナル音楽を配置する。曲数は多さではなく、プレイヤーが「場所・危険度・結果の変化」を音だけでも理解できる最小構成にする。
 
 音源は Stable Audio 3 Small Music の公式MLX実装をApple Silicon上でローカル生成する。外部有料API、OmniRoute、第三者の既存楽曲・音声サンプルは使用しない。
 
