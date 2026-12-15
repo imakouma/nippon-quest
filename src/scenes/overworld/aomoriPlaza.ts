@@ -1,7 +1,7 @@
 import { aomoriBranchIllustration, illustratedAomoriLines, hasSeenAomoriTownPaper } from './aomoriPaper';
 import { t } from '../../ui/i18n';
 import { finishAomoriFirstWild } from './aomoriOpeningBattle';
-import { aomoriFestivalResult, hirosakiDefeat } from './aomoriChapter';
+import { aomoriFestivalResult, aomoriRegionalDefeat } from './aomoriChapter';
 import { h, render } from 'preact';
 import { StoryNamePrompt } from '../../ui/cutscene/StoryNamePrompt';
 import { markDone } from '../../core/progression/eventReward';
@@ -251,8 +251,8 @@ export async function applyAomoriEncounter(
       field.refresh();
       return true;
     case 'region-boss':
-      if (area === 'aomori' && context.source.regionId === 'hirosaki' && outcome === 'defeat')
-        await hirosakiDefeat(field);
+      if (area === 'aomori' && outcome === 'defeat')
+        await aomoriRegionalDefeat(field, context.source.regionId);
       return false;
     default:
       await applyAomoriMusubiResult(field, area, context, outcome);

@@ -29,6 +29,9 @@ const beats = (pages: Beat[], game?: GameState): DialogueLine[] =>
     const lines = [
       { speaker: place, text: summary },
       ...dialogue.filter(({ when }) => {
+        if (when === 'forestDone' || when === 'forestPending')
+          return Boolean(game && done(game, 30)) === (when === 'forestDone');
+        if (when === 'lanternDone') return Boolean(game && done(game, 13));
         if (when === 'hasHirosakiApple') return (game?.inventory['aomori-ringo'] ?? 0) > 0;
         return !when || (when === 'orchardDone') === orchardDone;
       }),
@@ -114,13 +117,16 @@ export async function aomoriChapterBefore(field: AomoriStoryField, id: string): 
   );
 }
 
-export async function hirosakiDefeat(field: AomoriStoryField): Promise<void> {
+export async function aomoriRegionalDefeat(field: AomoriStoryField, region: string): Promise<void> {
   const game = field.gs();
   if (!aomoriStoryActive(game)) return;
+  if (region !== 'hirosaki' && region !== 'shirakami') return;
+  const hirosaki = region === 'hirosaki';
+  const copy = hirosaki ? 'field.hirosakiSakura' : 'field.shirakamiForest';
   await field.talk(
     aomoriRegionalPaper(
-      33,
-      [{ speaker: t('field.hirosakiSakura.boss'), text: t('field.hirosakiSakura.defeat') }],
+      hirosaki ? 33 : 36,
+      [{ speaker: t(`${copy}.boss`), text: t(`${copy}.defeat`) }],
       game,
     ),
   );
@@ -164,7 +170,8 @@ async function runActivity(field: AomoriStoryField, next: Activity): Promise<voi
     await field.talk([{ text: t('field.nishimeya.woodFirst') }]);
     return;
   }
-  const staged = sakura || lantern;
+  const forest = next.id === 30 && scenes[0]?.id === 29;
+  const staged = sakura || lantern || forest;
   if (staged) await field.talk(beats(scenes.slice(0, 1), game));
   const reading = beats(staged ? scenes.slice(1) : scenes, game);
   const answerFirst = next.id % 2 === 0;

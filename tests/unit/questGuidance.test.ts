@@ -181,6 +181,7 @@ it('リク戦後の目標を草むら、命名、再戦、りんご園、岩木�
     field: {
       hirosakiBridge: { guide: '小橋へ', sign: '看板をしらべる' },
       nishimeya: { guideWood: '木工小屋へ', woodSign: '小屋を調べる', guideLantern: '灯りの台へ' },
+      shirakamiForest: { guide: 'ブナ林へ', sign: 'ブナ林の看板', bossGuide: 'ブナタイジュへ' },
       hirosakiSakura: { guide: '桜守へ', sign: '模型台をしらべる' },
       aomoriRoute: {
         guideGrass: '草むら',
@@ -238,10 +239,24 @@ it('リク戦後の目標を草むら、命名、再戦、りんご園、岩木�
     gates: new Map([[72, westGate]]),
     aomoriWoodshop: 83,
     aomoriLantern: 95,
+    aomoriForest: 96,
   };
   expect(resolveQuestGuidance(nishimeya)).toMatchObject({ label: '木工小屋へ', target: [2, 7] });
   nishimeya.region = 'shirakami';
   expect(resolveQuestGuidance(nishimeya)).toMatchObject({ label: '木工小屋へ', target: [3, 8] });
   game.progress.eventsDone.push('story.aomori.28');
   expect(resolveQuestGuidance(nishimeya)).toMatchObject({ label: '灯りの台へ', target: [5, 9] });
+  game.progress.eventsDone.push('story.aomori.13');
+  expect(resolveQuestGuidance(nishimeya)).toMatchObject({
+    label: 'ブナ林へ',
+    target: [6, 9],
+    forceArrow: true,
+  });
+  game.progress.eventsDone.push('story.aomori.30');
+  expect(
+    resolveQuestGuidance({
+      ...nishimeya,
+      bosses: new Map([[94, { regionId: 'shirakami', boss: { tile: 94 } }]]),
+    }),
+  ).toMatchObject({ label: 'ブナタイジュへ', target: [4, 9] });
 });

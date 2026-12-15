@@ -44,6 +44,7 @@ interface GuidanceInput {
   aomoriSakura?: number;
   aomoriWoodshop?: number;
   aomoriLantern?: number;
+  aomoriForest?: number;
   tracked?: { areaId: string; id: string; regionId?: string } | null;
 }
 
@@ -66,6 +67,7 @@ export function aomoriGuidePoints(mapKey: string, map: Phaser.Tilemaps.Tilemap, 
     aomoriSakura: tileFor('story.hirosaki.32'),
     aomoriWoodshop: tileFor('story.shirakami.28'),
     aomoriLantern: tileFor('story.shirakami.13'),
+    aomoriForest: tileFor('story.shirakami.30'),
   };
 }
 
@@ -234,6 +236,21 @@ export function resolveQuestGuidance(input: GuidanceInput): {
         tile = nextGate ?? (hasShade ? input.aomoriLantern : input.aomoriWoodshop);
         signLabel =
           nextGate == null ? t(hasShade ? 'field.nishimeya.lanternSign' : 'field.nishimeya.woodSign') : label;
+      }
+      if (
+        !label &&
+        flags.includes('story.aomori.13') &&
+        regionBossDefeated(game.progress, area.id, 'hirosaki') &&
+        !regionBossDefeated(game.progress, area.id, 'shirakami')
+      ) {
+        if (!flags.includes('story.aomori.30')) {
+          tile = input.aomoriForest;
+          label = t('field.shirakamiForest.guide');
+          signLabel = t('field.shirakamiForest.sign');
+        } else if (input.region === 'shirakami') {
+          tile = [...input.bosses.values()].find(({ regionId }) => regionId === 'shirakami')?.boss.tile;
+          label = t('field.shirakamiForest.bossGuide');
+        }
       }
       if (tile !== undefined) {
         const target: [number, number] = [tile % input.width, Math.floor(tile / input.width)];

@@ -59,7 +59,7 @@ import {
   aomoriFinalBattleLines,
   aomoriFestivalResult,
   aomoriGateOverride,
-  hirosakiDefeat,
+  aomoriRegionalDefeat,
   AOMORI_FINAL_BATTLE,
   isAomoriFinalSignAvailable,
   visitAomoriStoryPlace,
@@ -212,6 +212,27 @@ describe('青森編の進行', () => {
     ]);
   });
 
+  it.each([true, false])('案内台では暗門の完了状態に合う台詞だけを出す (%s)', async (forestDone) => {
+    let game = completeAomoriIzumiko(start());
+    game.progress.eventsDone.push('story.aomori.28');
+    if (forestDone) game.progress.eventsDone.push('story.aomori.30');
+    const field = {
+      gs: () => game,
+      setGame: (state: GameState) => {
+        game = state;
+      },
+      talk: vi.fn<(lines: DialogueLine[]) => Promise<void>>().mockResolvedValue(undefined),
+      choose: vi.fn(async () => 1),
+    };
+    await visitAomoriStoryPlace(field, 'story.shirakami.13');
+    const lines = field.talk.mock.calls.flatMap(([lines]) => lines);
+    expect(lines.some(({ text }) => text.includes('暗門からも、灯りが 見えた'))).toBe(forestDone);
+    expect(lines.some(({ text }) => text.includes('暗門の ほうは まだ 暗い'))).toBe(!forestDone);
+    expect(game.progress.eventsDone).toContain('story.aomori.13');
+    await aomoriRegionalDefeat(field, 'shirakami');
+    expect(field.talk.mock.lastCall?.[0][0]?.text).toBe(ja.field.shirakamiForest.defeat);
+  });
+
   it.each([0, 1])('西目屋の木工小屋ではりんごの所持に応じて台詞を出す (%s)', async (appleCount) => {
     let game = completeAomoriIzumiko(start());
     game.inventory['aomori-ringo'] = appleCount;
@@ -249,7 +270,7 @@ describe('青森編の進行', () => {
     game.progress.eventsDone.push('story.aomori.9', 'story.aomori.11', 'story.aomori.32');
     await aomoriChapterBefore(field, 'hirosaki');
     expect(field.choose.mock.lastCall![0].map(({ text }) => text).join(' ')).not.toContain('ひと休');
-    await hirosakiDefeat(field);
+    await aomoriRegionalDefeat(field, 'hirosaki');
     expect(field.talk.mock.lastCall![0][0]?.text).toBe(ja.field.hirosakiSakura.defeat);
   });
 
