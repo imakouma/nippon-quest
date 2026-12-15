@@ -1,75 +1,86 @@
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 import { townView } from '../../rendering/overworld/townView';
 import { buildTownViewTexture, TOWN_VIEW_TEXTURE } from '../../rendering/overworld/townViewArt';
 import { townTrees } from '../../rendering/overworld/townTrees';
 import { buildTownTreeTexture } from '../../rendering/overworld/townTreeArt';
 
-/** Add the visual layer after background and before decor, for town maps only. */
-export function addTownViewLayer(scene: Phaser.Scene, map: Phaser.Tilemaps.Tilemap, tileSize: number): void {
-  const background = map.getLayer('background');
-  if (!background) return;
-  buildTownViewTexture(scene);
-  const viewMap = scene.make.tilemap({
-    tileWidth: tileSize,
-    tileHeight: tileSize,
-    width: map.width,
-    height: map.height,
-  });
-  const tiles = viewMap.addTilesetImage(TOWN_VIEW_TEXTURE, TOWN_VIEW_TEXTURE, tileSize, tileSize, 0, 0, 0);
-  const layer = tiles ? viewMap.createBlankLayer('town-view', tiles, 0, 0) : null;
-  if (!layer) {
-    viewMap.destroy();
-    return;
-  }
-  const ids = townView(
-    background.data.flatMap((row) => row.map((tile) => tile.index)),
-    map.width,
-    map.height,
-    map.getLayer('decor')?.data.flatMap((row) => row.map((tile) => tile.index)),
-  );
-  layer.putTilesAt(
-    Array.from({ length: map.height }, (_, y) => ids.slice(y * map.width, (y + 1) * map.width)),
-    0,
-    0,
-  );
-  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => viewMap.destroy());
+type Tilemap = Phaser.Tilemaps.Tilemap;
+interface TownLayers {
+  map: Tilemap;
+  view?: Tilemap;
+  decor?: Tilemap;
+  trees: ReturnType<typeof townTrees>;
 }
 
-/** Draw a decor copy with depth-sorted trees; false lets the caller retain original decor. */
-export function addTownDecor(scene: Phaser.Scene, map: Phaser.Tilemaps.Tilemap, tileSize: number): boolean {
-  const decor = map.getLayer('decor');
-  if (!decor) return false;
-  const ids = decor.data.flatMap((row) => row.map((tile) => tile.index));
-  const trees = townTrees(ids, map.width);
-  if (!trees.length) return false;
-  const copy = scene.make.tilemap({
-    tileWidth: tileSize,
-    tileHeight: tileSize,
-    width: map.width,
-    height: map.height,
-  });
-  const tiles = copy.addTilesetImage('overworld-tiles', 'overworld-tiles', tileSize, tileSize, 0, 0, 1);
-  const layer = tiles ? copy.createBlankLayer('town-decor', tiles, 0, 0) : null;
-  if (!layer) {
-    copy.destroy();
+// Retain one town for this scene. Its display objects are attached on entry.
+const upcoming = new WeakMap<Phaser.Scene, { source: unknown; key: string; layers: TownLayers }>();
+
+function displayMap(scene: Phaser.Scene, base: Tilemap, name: string, indices: number[]): Tilemap {
+  const data = Array.from({ length: base.height }, (_, y) =>
+    indices.slice(y * base.width, (y + 1) * base.width),
+  );
+  const map = scene.make.tilemap({ data, tileWidth: base.tileWidth, tileHeight: base.tileHeight });
+  map.layers[0]!.name = name;
+  return map;
+}
+
+function prepareTown(scene: Phaser.Scene, key: string): TownLayers {
+  const map = scene.make.tilemap({ key });
+  const ids = (name: string) => map.getLayer(name)?.data.flatMap((row) => row.map((tile) => tile.index));
+  const decor = ids('decor');
+  const background = ids('background');
+  const view = background && townView(background, map.width, map.height, decor);
+  const trees = decor ? townTrees(decor, map.width) : [];
+  if (decor) for (const tree of trees) decor[tree.index] = -1;
+  return {
+    map,
+    view: view && displayMap(scene, map, 'town-view', view),
+    decor: decor && trees.length ? displayMap(scene, map, 'town-decor', decor) : undefined,
+    trees,
+  };
+}
+
+export function prepareNearbyTown(scene: Phaser.Scene, key: string): void {
+  const source = scene.cache.tilemap.get(key);
+  const next = upcoming.get(scene);
+  if (!source || (next?.key === key && next.source === source)) return;
+  try {
+    upcoming.set(scene, { source, key, layers: prepareTown(scene, key) });
+  } catch (error) {
+    // The field can still start; normal town entry will try the map again.
+    console.warn('[Overworld] Could not prepare nearby town', key, error);
+  }
+}
+
+export function takeTownLayers(scene: Phaser.Scene, key: string): TownLayers {
+  const next = upcoming.get(scene);
+  if (next?.key !== key || next.source !== scene.cache.tilemap.get(key)) return prepareTown(scene, key);
+  upcoming.delete(scene);
+  return next.layers;
+}
+
+function attachLayer(scene: Phaser.Scene, map: Tilemap, texture: string, firstId: number): boolean {
+  const tiles = map.addTilesetImage(texture, texture, map.tileWidth, map.tileHeight, 0, 0, firstId);
+  if (!tiles || !map.createLayer(0, tiles, 0, 0)) {
+    map.destroy();
     return false;
   }
-  for (const tree of trees) ids[tree.index] = -1;
-  layer.putTilesAt(
-    Array.from({ length: map.height }, (_, y) => ids.slice(y * map.width, (y + 1) * map.width)),
-    0,
-    0,
-  );
+  scene.events.once('shutdown', () => map.destroy());
+  return true;
+}
+
+/** Attach background detail, then depth-sorted decor. False retains the original decor layer. */
+export function presentTownLayers(scene: Phaser.Scene, { view, decor, trees }: TownLayers): boolean {
+  if (view) {
+    buildTownViewTexture(scene);
+    attachLayer(scene, view, TOWN_VIEW_TEXTURE, 0);
+  }
+  if (!decor || !attachLayer(scene, decor, 'overworld-tiles', 1)) return false;
   buildTownTreeTexture(scene);
   const shadows = scene.add.graphics().setDepth(1).fillStyle(0x1f5a2e, 0.3);
-  const images = trees.map((tree) => {
+  for (const tree of trees) {
     shadows.fillEllipse(tree.x, tree.y, 8, 2);
-    return scene.add.image(tree.x, tree.y, tree.texture).setOrigin(0.5, 1).setDepth(tree.depth);
-  });
-  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-    copy.destroy();
-    shadows.destroy();
-    for (const image of images) image.destroy();
-  });
+    scene.add.image(tree.x, tree.y, tree.texture).setOrigin(0.5, 1).setDepth(tree.depth);
+  }
   return true;
 }

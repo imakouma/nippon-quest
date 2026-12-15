@@ -44,7 +44,7 @@ import type {
   RegionBoss,
   Sign,
 } from './overworld/sceneTypes';
-import { HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet } from '../rendering/heroHighDetail';
+import { HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet, heroWalkArtUrl } from '../rendering/heroHighDetail';
 import { createBossMarker, preloadRegionBossVisuals } from './overworld/bossMarker';
 /** フィールド・町・ダンジョン・離島をマス移動で調停する Scene。 */
 import Phaser from 'phaser';
@@ -657,9 +657,8 @@ export class OverworldScene extends Phaser.Scene {
     const look = ap ?? gs?.player.appearance ?? { hair: 0, skin: 0, cloth: 0 };
     const eq = gs ? activeEquipment(gs) : {};
     const key = heroKey(look, eq);
-    if (!this.textures.exists(key)) {
-      addSheet(this.textures, key, heroDetailSheet(heroLook(look, eq)), HERO_DETAIL_W, HERO_DETAIL_H);
-    }
+    addSheet(this.textures, key, () => heroDetailSheet(heroLook(look, eq)), HERO_DETAIL_W, HERO_DETAIL_H);
+    if (!ap) heroWalkArtUrl(look, eq, this.textures.get(key).getSourceImage());
     return key;
   }
 

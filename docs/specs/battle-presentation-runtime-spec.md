@@ -45,6 +45,7 @@ await task;
 
 ## Runtime Contract
 
+- 必殺技の発動は「{name}は {skill}を くりだした！」、敵へのダメージは「{name}に {n}の ダメージを あたえた！」と表示する。文言の正本は `content/i18n/ja.json`。
 - バッチは enqueue 順に直列再生する。後続イベントは前イベントの blocking command がすべて完了するまで開始しない。
 - `TALK_FIRST` のイベントだけ、同一イベント内の text と visual を並列にする。次イベントへの順序は維持する。
 - `activeTaskCount` は待機中と実行中のバッチ数。各バッチは成功・失敗・キャンセルのいずれでも一度だけ完了する。

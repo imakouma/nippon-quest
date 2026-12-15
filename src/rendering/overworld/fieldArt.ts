@@ -1,4 +1,4 @@
-import { MICHIRU_FRAME_SIZE, michiruDetailSheet } from '../michiruDetail';
+import { MICHIRU_FRAME_SIZE, michiruDetailSheet, michiruPortraitUrl } from '../michiruDetail';
 /**
  * フィールドの仮素材（タイル・看板・宝箱・入口・ワープホール・中ボスのオーラ など）。NQ-48 の色だけで描く。
  * 本番の PNG を同じキーで先に読み込んでおけば、そちらが優先される（addImage / addSheet は既存キーを上書きしない）。
@@ -6,7 +6,7 @@ import { MICHIRU_FRAME_SIZE, michiruDetailSheet } from '../michiruDetail';
  */
 import type Phaser from 'phaser';
 import { makeGrid, outline, paint, put, sheetCanvas, toCanvas, type Grid } from '../grid';
-import { ICONS, iconCanvas } from '../icons';
+import { ICONS, iconCanvas, iconUrl } from '../icons';
 import { NQ } from '../palette';
 import { addImage, addSheet } from '../sheet';
 import { drawDungeonTiles } from './dungeonTiles';
@@ -1069,13 +1069,8 @@ export function michiruFrames(): Grid[] {
 }
 
 /** UI のイベントシーンでもフィールドと同じミチルを使う。 */
-export function michiruCanvas(): HTMLCanvasElement {
-  const canvas = document.createElement('canvas');
-  canvas.width = MICHIRU_FRAME_SIZE;
-  canvas.height = MICHIRU_FRAME_SIZE;
-  const size = MICHIRU_FRAME_SIZE;
-  canvas.getContext('2d')!.drawImage(michiruFlightSheet(), 0, 0, size, size, 0, 0, size, size);
-  return canvas;
+export function michiruArtUrl(): string {
+  return michiruPortraitUrl(michiruFlightSheet);
 }
 
 function michiruFlightSheet(): HTMLCanvasElement {
@@ -1089,7 +1084,10 @@ export function buildFieldTextures(scene: Phaser.Scene): void {
   for (const name of Object.keys(ICONS)) {
     if (tx.exists(`ico.${name}`)) continue;
     const c = iconCanvas(name);
-    if (c) addImage(tx, `ico.${name}`, c);
+    if (c) {
+      iconUrl(name, c);
+      addImage(tx, `ico.${name}`, c);
+    }
   }
   addImage(tx, 'fld.sign', () => gridCanvas(SIGN, { B: NQ.brown, Y: NQ.silver, T: NQ.tan }));
   addImage(tx, 'fld.sign.todo', () => gridCanvas(SIGN, { B: NQ.brown, Y: NQ.white, T: NQ.tan }));
@@ -1104,7 +1102,17 @@ export function buildFieldTextures(scene: Phaser.Scene): void {
   addImage(tx, 'fld.boss.glow', glowCanvas);
   addImage(tx, 'fld.boss.spark', () => gridCanvas(SPARK, { W: NQ.white, L: NQ.lavender }));
   addImage(tx, 'fld.alert', () => gridCanvas(ALERT, { W: NQ.white, R: NQ.red }));
-  addSheet(tx, 'fld.michiru', michiruFlightSheet, MICHIRU_FRAME_SIZE, MICHIRU_FRAME_SIZE);
+  addSheet(
+    tx,
+    'fld.michiru',
+    () => {
+      const sheet = michiruFlightSheet();
+      michiruPortraitUrl(() => sheet);
+      return sheet;
+    },
+    MICHIRU_FRAME_SIZE,
+    MICHIRU_FRAME_SIZE,
+  );
   addImage(tx, 'fld.boss.q', () => gridCanvas(BOSS_Q, { V: NQ.violet, W: NQ.white }));
   addImage(tx, 'fld.shadow', () => gridCanvas(SHADOW, {}));
   addImage(tx, 'fld.plate', () => gridCanvas(PLATE, { B: NQ.sand }));
