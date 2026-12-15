@@ -833,6 +833,7 @@
           "height": 16,
           "properties": [{ "name": "motifId", "type": "string", "value": "goryokaku" }]
         },
+        {"id": 101, "name": "event_hokkaido_yuki-matsuri", "type": "event", "x": 544, "y": 880, "width": 16, "height": 16},
         {
           "id": 20,
           "name": "lm_yuki-matsuri",
@@ -2552,7 +2553,7 @@
     }
   ],
   "nextlayerid": 5,
-  "nextobjectid": 101,
+  "nextobjectid": 102,
   "tilesets": [
     {
       "firstgid": 1,

@@ -29,7 +29,9 @@
       3
     ],
     "unitHint": [
-      "eigo.g3.greetings-preferences"
+      "eigo.g3.greetings-preferences",
+      "eigo.g3.greetings",
+      "eigo.g3.numbers"
     ],
     "power": 150,
     "element": "esper",
@@ -50,7 +52,8 @@
       3
     ],
     "unitHint": [
-      "eigo.g3.greetings-preferences"
+      "eigo.g3.greetings-preferences",
+      "eigo.g3.likes-things"
     ],
     "power": 150,
     "element": "esper",
@@ -71,7 +74,8 @@
       3
     ],
     "unitHint": [
-      "eigo.g3.sea"
+      "eigo.g3.sea",
+      "eigo.g3.likes-things"
     ],
     "power": 100,
     "element": "esper",
@@ -92,7 +96,8 @@
       4
     ],
     "unitHint": [
-      "eigo.g4.actions"
+      "eigo.g4.actions",
+      "eigo.g4.alphabet-weather"
     ],
     "power": 150,
     "element": "esper",
@@ -113,7 +118,8 @@
       4
     ],
     "unitHint": [
-      "eigo.g4.days-time-routines"
+      "eigo.g4.days-time-routines",
+      "eigo.g4.days-time"
     ],
     "power": 180,
     "element": "esper",
@@ -134,7 +140,8 @@
       4
     ],
     "unitHint": [
-      "eigo.g4.days-time-routines"
+      "eigo.g4.days-time-routines",
+      "eigo.g4.school-life"
     ],
     "power": 180,
     "element": "esper",
@@ -155,7 +162,8 @@
       4
     ],
     "unitHint": [
-      "eigo.g4.directions-requests"
+      "eigo.g4.directions-requests",
+      "eigo.g4.school-life"
     ],
     "power": 265,
     "element": "esper",
@@ -176,7 +184,8 @@
       4
     ],
     "unitHint": [
-      "eigo.g4.directions-requests"
+      "eigo.g4.directions-requests",
+      "eigo.g4.school-life"
     ],
     "power": 265,
     "element": "esper",
@@ -198,7 +207,8 @@
     ],
     "unitHint": [
       "eigo.g5.alphabet-self-introduction",
-      "eigo.g5.town-abilities-writing"
+      "eigo.g5.town-abilities-writing",
+      "eigo.g5.communication"
     ],
     "power": 220,
     "element": "esper",
@@ -219,7 +229,8 @@
       5
     ],
     "unitHint": [
-      "eigo.g5.alphabet-self-introduction"
+      "eigo.g5.alphabet-self-introduction",
+      "eigo.g5.communication"
     ],
     "power": 210,
     "element": "esper",
@@ -240,7 +251,8 @@
       5
     ],
     "unitHint": [
-      "eigo.g5.daily-life-shopping"
+      "eigo.g5.daily-life-shopping",
+      "eigo.g5.communication"
     ],
     "power": 245,
     "element": "esper",
@@ -261,7 +273,8 @@
       5
     ],
     "unitHint": [
-      "eigo.g5.town-abilities-writing"
+      "eigo.g5.town-abilities-writing",
+      "eigo.g5.communication"
     ],
     "power": 355,
     "element": "esper",
@@ -282,7 +295,8 @@
       6
     ],
     "unitHint": [
-      "eigo.g6.school-life-past"
+      "eigo.g6.school-life-past",
+      "eigo.g6.memories-dreams"
     ],
     "power": 280,
     "element": "esper",
@@ -303,7 +317,8 @@
       6
     ],
     "unitHint": [
-      "eigo.g6.culture-travel-reading"
+      "eigo.g6.culture-travel-reading",
+      "eigo.g6.memories-dreams"
     ],
     "power": 320,
     "element": "esper",
@@ -324,7 +339,8 @@
       6
     ],
     "unitHint": [
-      "eigo.g6.dreams-global-writing"
+      "eigo.g6.dreams-global-writing",
+      "eigo.g6.memories-dreams"
     ],
     "power": 455,
     "element": "esper",
