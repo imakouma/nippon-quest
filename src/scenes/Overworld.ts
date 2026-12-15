@@ -149,7 +149,7 @@ import { motifArtUrl } from '../rendering/motifArt';
 import { monsterMenuArtUrl } from '../rendering/menuArt';
 import { addSheet } from '../rendering/sheet';
 import type { BattleEndEvent, BattleLaunchData, BattleSceneData } from './battle/contracts';
-import { prepareEncounterImages } from './battle/preloadMonsterImages';
+import { preloadMapEncounterImages, prepareEncounterImages } from './battle/preloadMonsterImages';
 import { buildFieldTextures } from '../rendering/overworld/fieldArt';
 import {
   attachPlayerContactEffects,
@@ -265,7 +265,6 @@ import type { WanderingNpc as Npc } from './overworld/npcWander';
 import { FieldResumeRuntime } from './overworld/fieldResumeRuntime';
 import { createPhaserHarbor } from './overworld/phaserHarbor';
 import { addNpcRoleSign, createPhaserNpc } from './overworld/phaserNpc';
-import { queueTownNpcSprites } from './overworld/townNpcSprites';
 import { createPersistedEncounterRuntime } from './overworld/persistedEncounterRuntime';
 
 const TILE = 16;
@@ -417,11 +416,12 @@ export class OverworldScene extends Phaser.Scene {
   preload(): void {
     buildFieldTextures(this);
     const game = this.gs();
+    const enemy = this.pendingDebugBattle?.enemyId ?? (game && aomoriFirstWild(this.mapKey, game)?.enemyId);
+    preloadMapEncounterImages(this, this.mapKey, this.currentArea(), enemy);
     preloadAomoriRescueVisuals(this, this.content(), this.mapKey);
     if (this.kind() === 'field')
       preloadRegionBossVisuals(this, this.content(), this.areaId(), game, this.devAll());
-    queueFieldMaps(this, this.mapKey, this.baseKey());
-    queueTownNpcSprites(this, this.kind() === 'town');
+    queueFieldMaps(this, this.mapKey, this.baseKey(), this.currentArea()?.mapKeys);
   }
 
   create(): void {
