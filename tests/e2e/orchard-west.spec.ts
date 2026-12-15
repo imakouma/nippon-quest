@@ -49,13 +49,22 @@ test('西日本の府県と地方ボスを切り替え、変身を見比べて�
   await page.locator('.nq-cmd[data-cmd="skill"]').click();
   await page.locator('[data-skill]:not(.nq-opt-off)').first().click();
   await expect(page.locator('.nq-bq')).toBeVisible({ timeout: 15000 });
-  const storage = await page.context().storageState({ indexedDB: true });
-  for (const origin of storage.origins) {
-    for (const database of origin.indexedDB ?? []) {
-      if (database.name !== 'nihonquest') continue;
-      for (const store of database.stores) {
-        if (store.name === 'saves') expect(store.records).toHaveLength(0);
-      }
+  const saveCount = await page.evaluate(async () => {
+    // Opening an absent database would create it during the check.
+    if (!(await indexedDB.databases()).some((db) => db.name === 'nihonquest')) return 0;
+    function read<T>(request: IDBRequest<T>) {
+      return new Promise<T>((resolve, reject) => {
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
     }
-  }
+    const db = await read(indexedDB.open('nihonquest'));
+    try {
+      if (!db.objectStoreNames.contains('saves')) return 0;
+      return await read(db.transaction('saves', 'readonly').objectStore('saves').count());
+    } finally {
+      db.close();
+    }
+  });
+  expect(saveCount).toBe(0);
 });
