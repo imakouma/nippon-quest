@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { createRng } from '../../src/core/rng';
 import { createHaru } from './haru';
 import { buildGround } from './land';
 import { buildRiver } from './river';
@@ -18,16 +19,35 @@ const orbit = new Orbit();
 
 const angles = { north: Math.PI, south: 0, west: -Math.PI / 2, east: Math.PI / 2 };
 
-// Orthographic view-space distances are in tile units, even while the camera turns.
+// View-space distances are in tile units, even while the camera turns.
 // Reveal just the part of an obstruction that covers Haru. Keep the ground underfoot.
-function cutAwayForeground(material: T.MeshLambertMaterial, focus: T.Vector3) {
+function surfaceDetail(material: T.MeshLambertMaterial, focus: T.Vector3, grain: T.Texture) {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.haruView = { value: focus };
+    shader.uniforms.grainMap = { value: grain };
+    // Project from world space so the grain stays still as the camera rotates,
+    // including on the vertical side of the cut banks and instanced roof tiles.
+    shader.vertexShader =
+      'varying vec2 surfaceUV;\n' +
+      shader.vertexShader.replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+      vec3 site = (viewMatrix[3].xyz - mvPosition.xyz) * mat3(viewMatrix);
+      surfaceUV = site.xz + site.y * vec2(0.49,0.82);`,
+      );
     shader.fragmentShader =
-      'uniform vec3 haruView;\n' +
-      shader.fragmentShader.replace(
-        '#include <clipping_planes_fragment>',
-        `#include <clipping_planes_fragment>
+      'uniform vec3 haruView; uniform sampler2D grainMap; varying vec2 surfaceUV;\n' +
+      shader.fragmentShader
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+        float fleck = texture2D(grainMap, surfaceUV * .37).r - .5;
+        float wash = texture2D(grainMap, surfaceUV * .047).r - .5;
+        diffuseColor.rgb *= 1. + .25 * fleck + .13 * wash;`,
+        )
+        .replace(
+          '#include <clipping_planes_fragment>',
+          `#include <clipping_planes_fragment>
        vec3 delta = -vViewPosition - haruView;
        vec2 tilt = normalize(vec2(17., 18.));
        float front = dot(delta.zy, tilt * vec2(1., -1.));
@@ -36,11 +56,11 @@ function cutAwayForeground(material: T.MeshLambertMaterial, focus: T.Vector3) {
          float grain = fract(dot(floor(gl_FragCoord.xy), vec2(0.75488, 0.56984)));
          if (smoothstep(0.71, 1.13, radius) < grain) discard;
        }`,
-      );
+        );
   };
 }
 
-async function play(context: WebGL2RenderingContext) {
+function play(context: WebGL2RenderingContext) {
   const renderer = new T.WebGLRenderer({ canvas, context, antialias: true, alpha: false });
   renderer.shadowMap.enabled = true;
   // Keep the shadow texels fixed during a step. Follow in whole neighbourhoods.
@@ -49,9 +69,9 @@ async function play(context: WebGL2RenderingContext) {
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene();
   scene.background = new T.Color(0x97d452);
-  const camera = new T.OrthographicCamera(-8, 8, 5, -5, 0.1, 85);
-  const sky = new T.HemisphereLight(0xfff8ed, 0xffd8ba, 1.86);
-  const sun = new T.DirectionalLight(0xfff3d3, 2.02);
+  const camera = new T.PerspectiveCamera(24, 1, 0.1, 85);
+  const sky = new T.HemisphereLight(0xfff8ed, 0xc1b093, 1.48);
+  const sun = new T.DirectionalLight(0xfff0d5, 2.43);
   const lightOffset = new T.Vector3(-9, 15, 7);
   sun.castShadow = true;
   const shadowSize = matchMedia('(pointer: coarse)').matches ? 1024 : 2048;
@@ -62,20 +82,31 @@ async function play(context: WebGL2RenderingContext) {
   sun.shadow.bias = -0.00022;
   scene.add(sun, sun.target, sky);
   const terrainPaint = new T.MeshLambertMaterial();
-  const landmarks = await buildLandmarks(terrainPaint);
-
   const ground = new Scenery();
-  const { grass, guide } = buildGround(ground);
+  const occupied = buildLandmarks(ground);
+
+  const { grass, guide } = buildGround(ground, occupied);
   buildBuildings(ground);
-  const vegetation = buildVegetation();
+  const vegetation = buildVegetation(occupied);
   const river = buildRiver();
   const haru = createHaru();
   // Only terrain and buildings use the cutaway. Trees stay opaque.
   const landscape = ground.finish(terrainPaint);
-  scene.add(grass, guide, river.group, landscape, landmarks, vegetation, haru.root);
+  scene.add(grass, guide, river.group, landscape, vegetation, haru.root);
   const focus = new T.Vector3();
-  cutAwayForeground(grass.material, focus);
-  cutAwayForeground(terrainPaint, focus);
+  const noise = createRng('aomori:surface');
+  const grain = new T.DataTexture(
+    Uint8Array.from({ length: 128 * 128 }, () => noise.next() * 256),
+    128,
+    128,
+    T.RedFormat,
+  );
+  grain.wrapS = grain.wrapT = T.RepeatWrapping;
+  grain.magFilter = T.LinearFilter;
+  grain.minFilter = T.LinearMipmapLinearFilter;
+  grain.generateMipmaps = grain.needsUpdate = true;
+  surfaceDetail(grass.material, focus, grain);
+  surfaceDetail(terrainPaint, focus, grain);
 
   const contact = new T.Mesh(
     new T.CircleGeometry(0.36, 28),
@@ -89,10 +120,10 @@ async function play(context: WebGL2RenderingContext) {
       h = canvas.clientHeight;
     const ratio = w / h;
     const span = T.MathUtils.clamp(17.6 / ratio, 9.4, 12.4);
-    camera.top = span / 2;
-    camera.bottom = -span / 2;
-    camera.right = (span * ratio) / 2;
-    camera.left = -camera.right;
+    // Preserve the original framing at Haru's position while showing the sides
+    // of buildings near the edges. The camera still follows the four grid axes.
+    camera.aspect = ratio;
+    camera.fov = T.MathUtils.radToDeg(2 * Math.atan(span / (2 * Math.hypot(17, 18))));
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(1.5, devicePixelRatio, Math.sqrt(1600000 / (w * h))));
     renderer.setSize(w, h, false);
@@ -154,9 +185,11 @@ function showError() {
   alert.hidden = false;
 }
 
-if (context)
-  void play(context).catch((error: unknown) => {
+if (context) {
+  try {
+    play(context);
+  } catch (error) {
     console.error(error);
     showError();
-  });
-else showError();
+  }
+} else showError();

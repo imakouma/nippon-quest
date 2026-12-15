@@ -107,7 +107,19 @@ for (const [name, engine, profile] of [
     await press(page.locator('.nq-context-action'));
     await expect(page.getByRole('dialog')).toContainText('りんご');
     await page.keyboard.press('Escape');
-    if (!profile.hasTouch) {
+    await expect(page.getByRole('dialog')).toBeHidden();
+    // An immediate dismissal must work even before the next WebGL frame.
+    await page.locator('.nq-context-action').evaluate((button) => {
+      button.click();
+      if (!document.querySelector('[role="dialog"]')) throw new Error('Town did not open');
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', cancelable: true }));
+    });
+    await expect(page.getByRole('dialog')).toBeHidden();
+    if (profile.hasTouch) {
+      const currentPad = await stick.boundingBox();
+      await press(stick, { x: currentPad.width * 0.22, y: currentPad.height / 2 });
+      await at('60,68');
+    } else {
       // Keep both edges of a single tap in one frame on the long route. A slow
       // browser driver can otherwise hold a key down across several tiles.
       const step = async (direction, tile) => {

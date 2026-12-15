@@ -6,6 +6,7 @@ import { createCottage } from './cottage';
 import { height, objects, tileAt, tileSize } from './field';
 import type { Scenery } from './scenery';
 import { addStructure } from './structures';
+import { station } from './station';
 
 const box = new T.BoxGeometry();
 const soft = new RoundedBoxGeometry(1, 1, 1, 1, 0.12);
@@ -24,36 +25,13 @@ const starProfile = new T.Shape(
 const star = new T.ExtrudeGeometry(starProfile, { depth: 0.19, bevelEnabled: false });
 star.translate(0, 0, -0.095);
 
-// The station's three-tile façade follows the field's 64 px marker at 0.75 scale.
-function station(s: Scenery, x: number, y: number, z: number) {
-  s.put(soft, 0x9ba8ae, x, y + 0.07, z - 0.28, 2.98, 0.14, 1.1);
-  s.put(box, 0xfff9e7, x, y + 0.54, z - 0.38, 2.72, 0.92, 0.76);
-  for (const side of [-1, 1]) {
-    const pane = x + 0.83 * side;
-    s.put(box, blue, pane, y + 0.56, z, 0.8, 0.52, 0.06);
-    s.put(box, 0x61bed8, pane, y + 0.56, z + 0.035, 0.7, 0.42, 0.04);
-    s.put(box, 0xdce6e6, pane, y + 0.56, z + 0.06, 0.033, 0.44, 0.03);
-    s.put(box, blue, x + side * 0.155, y + 0.47, z + 0.01, 0.31, 0.71, 0.08);
-    s.put(box, 0x4293bc, x + side * 0.14, y + 0.45, z + 0.06, 0.226, 0.63, 0.04);
-  }
-  s.put(soft, blue, x, y + 1, z - 0.32, 2.9, 0.16, 1.02);
-  s.put(box, 0xf9d97f, x, y + 0.96, z + 0.2, 0.99, 0.14, 0.05);
-  for (let i = -2; i <= 2; i++) s.put(box, blue, x + i * 0.16, y + 0.96, z + 0.23, 0.08, 0.07, 0.02);
-  // Shinkansen on the elevated line. The curved cab points east.
-  s.put(soft, 0xf3fbff, x - 0.25, y + 1.26, z - 0.38, 1.87, 0.35, 0.49);
-  s.put(oval, 0xf3fbff, x + 0.7, y + 1.21, z - 0.38, 1.16, 0.28, 0.49);
-  s.put(soft, blue, x + 0.67, y + 1.32, z - 0.38, 0.31, 0.11, 0.46, -0.3);
-  s.put(soft, 0x179376, x - 0.03, y + 1.13, z - 0.38, 2.21, 0.074, 0.505);
-  for (let i = 0; i < 6; i++) s.put(soft, blue, x - 1 + i * 0.251, y + 1.3, z - 0.131, 0.14, 0.11, 0.036);
-}
-
 function entrance(s: Scenery, x: number, y: number, z: number, target: string) {
   if (target.endsWith('-town')) {
     const town = createCottage();
     const span = entranceIconScale(target);
-    town.scale.set(span / 5.18, span / 3.72, span / 4.72);
+    town.scale.set(span * 0.28, span * 0.34, span * 0.245);
     // Align the doorstep with the marker and leave the player in front of it on entry.
-    town.position.set(x, y, z - 1.24 * town.scale.z);
+    town.position.set(x, y, z - 1.45 * town.scale.z);
     s.model(town);
   } else if (target.endsWith('-dungeon')) {
     s.put(stone, 0x9b6f54, x, y + 0.38, z - 0.29, 1.35, 1.34, 1.04);
@@ -98,7 +76,8 @@ export function buildBuildings(s: Scenery) {
     } else if (object.type === 'transition') {
       entrance(s, x, y, z, String(prop('targetMap')));
     } else if (object.type === 'interPrefectureLink' && prop('placeId') === 'shin-aomori-station') {
-      station(s, x, y, z);
+      // The link tile is the platform entrance. Keep the concourse behind it.
+      station(s, x, y, z - 0.65);
     } else if (object.type === 'regionGate' || object.type === 'interPrefectureLink') {
       // Orient the open gate across the road so its posts don't block an east-west crossing.
       const across =

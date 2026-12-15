@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { MenuOverlay, type MenuTab, type RoadmapNode } from '../../src/ui/field/MenuOverlay';
 import { layoutRoadmapNodes } from '../../src/scenes/overworld/roadmapLayout';
 import { menuTabs } from '../../src/scenes/overworld/menuEntries';
@@ -39,7 +39,8 @@ function Panel({
 }) {
   const dialog = useRef<HTMLDivElement>(null);
   useModalFocus(dialog);
-  useEffect(() => {
+  // Accept a quick dismissal as soon as the panel exists, even on a slow frame.
+  useLayoutEffect(() => {
     function key(e: KeyboardEvent) {
       if (e.repeat || !['Escape', 'KeyX', 'KeyI', 'KeyM'].includes(e.code)) return;
       e.preventDefault();

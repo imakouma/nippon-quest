@@ -252,7 +252,7 @@ function blossomTree(tree: Scenery, x: number, y: number, z: number) {
   }
 }
 
-export function buildVegetation() {
+export function buildVegetation(occupied: ReadonlySet<number>) {
   const plants = new Scenery();
   const apples = [0, 1, 2, 3].map(orchardTree);
   const pen = new T.Object3D();
@@ -262,7 +262,7 @@ export function buildVegetation() {
       z = Math.floor(i / fieldWidth),
       y = height(x, z);
     const tree = treeAt(x, z);
-    if (structureTiles.has(i)) continue;
+    if (structureTiles.has(i) || occupied.has(i)) continue;
     // As in the original orchard, Haru can stand in a tree tile. Set the trunk
     // against the back of its own cell to leave foot space at the centre.
     if (tree?.kind === 'apple') {
