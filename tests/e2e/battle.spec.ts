@@ -18,6 +18,39 @@ async function start(page: Page, lv: number, forceRecruit = false): Promise<void
   await expect(page.locator('.nq-bottom-command-slot')).toBeVisible();
 }
 
+test('使えない道具と交代の理由を、コマンドを閉じずに読める', async ({ page }) => {
+  test.setTimeout(90_000);
+  await start(page, 1);
+  await page.evaluate(() => {
+    const battle = window.__nq.scene.getScene('Battle') as unknown as {
+      state: { ally: { items: Record<string, number> } };
+      showCommands(): void;
+    };
+    battle.state.ally.items = {};
+    battle.showCommands();
+  });
+  const commands = page.locator('.nq-cmdwin');
+  const status = page
+    .getByRole('status')
+    .filter({ hasText: /どうぐが ないよ|いれかえられる なかまが いないよ/ });
+  await expect(status).toHaveCount(0);
+  for (const [command, reason] of [
+    ['item', 'どうぐが ないよ'],
+    ['swap', 'いれかえられる なかまが いないよ'],
+  ] as const) {
+    const button = commands.locator(`[data-cmd="${command}"]`);
+    await expect(button).toHaveAttribute('aria-disabled', 'true');
+    await button.focus();
+    await page.keyboard.press('z');
+    await expect(status).toHaveText(reason);
+    await expect(button).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(status).toHaveCount(0);
+  }
+  await commands.locator('[data-cmd="skill"]').click();
+  await expect(page.locator('.nq-menu-skill')).toBeVisible();
+});
+
 test('戦闘メッセージの自動送りはタブの復帰まで待つ', async ({ page }) => {
   await page.clock.install();
   await start(page, 1);

@@ -6,7 +6,7 @@
  * ロジックは持たない（何を描くか・どこへ行けるかは Overworld が計算して渡す）。
  * 操作：↑↓ えらぶ / Z・Enter けってい / X・Esc・M とじる。地図のしるしをタップしても選べる。
  */
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
 import { RubyLabel } from '../RubyLabel';
@@ -173,7 +173,7 @@ export function AreaMapOverlay({
 
   const live = useRef({ pick, go, onClose, sel, renderedSel: sel, n: places.length, mode });
   live.current = { pick, go, onClose, sel, renderedSel: sel, n: places.length, mode };
-  useEffect(() => {
+  useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const inControl =
         e.target instanceof HTMLElement &&

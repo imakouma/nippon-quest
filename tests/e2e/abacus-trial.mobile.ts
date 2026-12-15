@@ -45,6 +45,36 @@ async function advanceDialogue(trial: FrameLocator, finished: () => Promise<bool
     .toBe(true);
 }
 
+test('そろばん体験は小3教材で欠けた前提問題と戦闘問題を補って起動できる', async ({ page, browserName }) => {
+  test.setTimeout(200_000);
+  const landscape = devices[browserName === 'webkit' ? 'iPhone 13 landscape' : 'Pixel 5 landscape']!;
+  await page.setViewportSize(landscape.viewport);
+  const prerequisite = 'questions/sansu/g2/legacy-math-2-7/set-001.json';
+  const basics = 'questions/sansu/g1/legacy-math-1-1/set-001.json';
+  await page.route('**/content/questions-g3-bundle.json', async (route) => {
+    const response = await route.fetch();
+    const bundle = await response.json();
+    for (const file of [prerequisite, basics]) bundle[file] = bundle[file].slice(1);
+    await route.fulfill({ response, json: bundle });
+  });
+  const recoveryFiles = ['questions-g2-bundle.json', basics];
+  const recovery: string[] = [];
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    const file = recoveryFiles.find((name) => path.endsWith('/content/' + name));
+    if (file) recovery.push(file);
+  });
+  await page.goto('/soroban-trial.html');
+  await page.getByRole('button', { name: 'そろばんはじきをためす' }).tap();
+  const trial = page.getByRole('dialog').locator('iframe').contentFrame();
+  await trial.getByRole('button', { name: 'さいごの1もんへ' }).tap();
+  await answerAbacus(trial, 6);
+  await trial.getByRole('button', { name: 'バトルでつかう' }).tap();
+  const commands = trial.locator('[data-cmd="skill"]');
+  await advanceDialogue(trial, () => commands.isVisible());
+  expect(recovery).toEqual(recoveryFiles);
+});
+
 test('そろばんの最後の1問でLv.2に育て、横画面の本編戦闘で同じ技がゲージ50を使う', async ({
   page,
   browserName,
@@ -54,6 +84,11 @@ test('そろばんの最後の1問でLv.2に育て、横画面の本編戦闘で
   await page.setViewportSize(landscape.viewport);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  const gradeBundles: string[] = [];
+  page.on('request', (request) => {
+    const grade = /\/questions-g(\d+)-bundle\.json$/.exec(new URL(request.url()).pathname)?.[1];
+    if (grade) gradeBundles.push(grade);
+  });
   await page.goto('/soroban-trial.html');
   const panel = page.locator('aside');
   const heading = panel.getByRole('heading', { level: 2, name: 'そろばんはじき Lv.1', exact: true });
@@ -92,6 +127,7 @@ test('そろばんの最後の1問でLv.2に育て、横画面の本編戦闘で
   await expect(preview).toHaveAttribute('aria-pressed', 'true');
   await openTrial.tap();
   await expect(lesson).toContainText(/そろばんはじき Lv\.1.*8\s*\/\s*9問/, { timeout: 45_000 });
+  expect(gradeBundles).toEqual(['3']);
   await lastQuestion.tap();
   await expect(trial.locator('.nq-choice').first()).toBeVisible();
 
@@ -108,6 +144,11 @@ test('そろばんの最後の1問でLv.2に育て、横画面の本編戦闘で
   await expect(lesson).toContainText(/そろばんはじき Lv\.1\s*→\s*Lv\.2/);
   await expect(lesson).toContainText(/いりょく 121\s*めいちゅう 92%/);
   await page.screenshot({ path: info.outputPath('soroban-level-2.png') });
+  const battleQuestionFiles: string[] = [];
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.includes('/content/questions/')) battleQuestionFiles.push(path);
+  });
   await battle.tap();
 
   const toggle = trial.locator('[data-charge-toggle]');
@@ -116,6 +157,7 @@ test('そろばんの最後の1問でLv.2に育て、横画面の本編戦闘で
   const enemyHp = trial.getByRole('meter', { name: 'リンゴロン HP' });
   const hpBefore = Number(await enemyHp.getAttribute('aria-valuenow'));
   expect(hpBefore).toBeGreaterThan(0);
+  expect(battleQuestionFiles).toEqual([]);
   await toggle.tap();
   const abacus = trial.locator('[data-skill="' + skillId + '"]');
   await expect(abacus).toBeInViewport();

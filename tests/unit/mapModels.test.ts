@@ -117,6 +117,23 @@ describe('地図表示モデル', () => {
     expect(base?.land).toEqual([0, 0, 0, 0]);
   });
 
+  it('陸が残らないと範囲はなく、寸法の合わない衝突レイヤーでは元の地形を使う', () => {
+    const background = [3, 1];
+    const field = (collision: number[]) =>
+      mapBaseFromTiled('sample-field', {
+        width: 2,
+        height: 1,
+        layers: [
+          { name: 'background', data: background },
+          { name: 'collision', data: collision },
+        ],
+      });
+    expect(field([0, 3])).toMatchObject({ tiles: [3, 3], land: null });
+    const unmasked = field([3]);
+    expect(unmasked?.tiles).toBe(background);
+    expect(unmasked?.land).toEqual([1, 0, 1, 0]);
+  });
+
   it('県のスタンプを調べるとき同じ全国地図の県一覧を再走査しない', () => {
     const data = JSON.parse(
       readFileSync(new URL('../../public/worldmap.json', import.meta.url), 'utf8'),

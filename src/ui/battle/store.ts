@@ -220,6 +220,7 @@ export interface HudState {
   message: MessageView | null;
   menu: MenuKind;
   cursor: number;
+  commandNotice?: string;
   commands: CommandOption[];
   skills: readonly SkillOption[];
   chargeSkills: boolean;
@@ -287,7 +288,11 @@ export class HudStore {
 
   set(patch: Partial<HudState> | ((s: HudState) => Partial<HudState>)): void {
     const p = typeof patch === 'function' ? patch(this.state) : patch;
-    this.state = { ...this.state, ...p };
+    const previous = this.state;
+    this.state = { ...previous, ...p };
+    if (this.state.menu !== previous.menu || this.state.cursor !== previous.cursor) {
+      this.state.commandNotice = undefined;
+    }
     if (p.menu && p.menu !== 'skills') {
       this.state.chargeSkills = false;
       this.state.skillDetails = false;
