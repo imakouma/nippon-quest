@@ -25,6 +25,16 @@ for (const [name, engine, profile] of [
       profile.hasTouch ? target.tap({ position }) : target.click({ position });
     const field = page.locator('#field');
     const stick = page.locator('.nq-virtual-stick');
+    const menu = page.locator('.nq-fhud-btn:not(.nq-fhud-dev)');
+    async function checkHud() {
+      // The shared 2D stylesheet sets a fixed 960 × 540 stage. The 3D HUD follows the viewport.
+      await expect(menu).toBeInViewport({ ratio: 1, timeout: 30000 });
+      await expect(stick).toBeInViewport({ ratio: 1, timeout: 30000 });
+      const { width, height } = page.viewportSize();
+      const layer = await page.locator('#ui-layer').boundingBox();
+      expect(layer.width).toBeCloseTo(width);
+      expect(layer.height).toBeCloseTo(height);
+    }
     const at = (tile) => expect(field).toHaveAttribute('data-player-tile', tile, { timeout: 20000 });
     const view = (turn) => expect(field).toHaveAttribute('data-view', turn, { timeout: 10000 });
     // A movement command is queued until the next frame. Observe at least one whole 160 ms step.
@@ -45,7 +55,7 @@ for (const [name, engine, profile] of [
     await at('61,69');
     await view('0');
     await expect(page.locator('#homeView, #grid, [data-dir], .nq-direction-pad')).toHaveCount(0);
-    await expect(stick).toBeVisible();
+    await checkHud();
     await capture('field');
     const pad = await stick.boundingBox();
     const right = { x: pad.width * 0.78, y: pad.height / 2 };
@@ -54,7 +64,7 @@ for (const [name, engine, profile] of [
     await press(stick);
     await stayedPut();
 
-    await press(page.locator('.nq-fhud-btn:not(.nq-fhud-dev)'));
+    await press(menu);
     const drawer = page.locator('.nq-menu-drawer');
     await expect(drawer).toBeVisible();
     await expect(drawer.locator('.nq-menu-card')).toHaveCount(6);
@@ -88,8 +98,9 @@ for (const [name, engine, profile] of [
     await page.mouse.up();
     await view('1');
     await at('62,69');
+    await checkHud();
     await capture('turned');
-    await press(page.locator('.nq-fhud-btn:not(.nq-fhud-dev)'));
+    await press(menu);
     await expect(drawer).toBeVisible();
     await capture('wide-menu');
     await press(drawer.locator('.nq-menu-card-skills'));

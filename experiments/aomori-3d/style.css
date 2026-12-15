@@ -15,7 +15,8 @@
   font: 24px var(--nq-font);
   padding: 16px;
 }
-#ui-layer {
+/* The integrated build may load app.css and its fixed 2D stage dimensions last. */
+#app > #ui-layer {
   inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
   width: auto;
