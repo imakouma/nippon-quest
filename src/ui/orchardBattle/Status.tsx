@@ -38,6 +38,7 @@ type Slot = 'enemy' | 'player' | 'ally' | 'left' | 'right' | 'reserve';
 
 export function Status({ actor, side, portrait }: { actor: PlateActor; side: Slot; portrait?: string }) {
   const name = displayText(actor.name);
+  const nameLimit = side === 'left' || side === 'right' || side === 'reserve' ? 4.5 : 6;
   return (
     <section
       class={'status ' + side}
@@ -54,7 +55,13 @@ export function Status({ actor, side, portrait }: { actor: PlateActor; side: Slo
               <PixelIcon name={`el-${actor.element}`} scale={2} />
             </span>
           )}
-          <strong style={name.length > 7 ? { fontSize: Math.max(0.75, 7 / name.length) + 'em' } : undefined}>
+          <strong
+            style={
+              name.length > nameLimit
+                ? { fontSize: Math.max(0.75, nameLimit / name.length) + 'em' }
+                : undefined
+            }
+          >
             {name}
           </strong>
           <span class="level">
