@@ -106,6 +106,18 @@
     justify-content: space-between;
     gap: calc(0.24 * var(--unit));
   }
+  .status-element,
+  .row > .nq-picon {
+    flex: none;
+    align-self: center;
+  }
+  .status-element {
+    display: flex;
+  }
+  .row > strong {
+    flex: 1;
+    min-width: 0;
+  }
   strong {
     overflow: hidden;
     white-space: nowrap;
