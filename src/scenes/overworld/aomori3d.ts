@@ -96,7 +96,7 @@ export function mountAomori3d(
       sprite.scale.set(actor.displayWidth / tileSize, actor.displayHeight / tileSize, 1);
     }
     const { x, y, elevation } = locomotion.fieldPosition;
-    canvas.dataset.playerTile = locomotion.tile().join(',');
+    canvas.dataset.fieldTile = locomotion.tile().join(',');
     view.frame(now, {
       x,
       z: y,
