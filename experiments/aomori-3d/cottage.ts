@@ -1,8 +1,17 @@
+import type { RegionId } from './regions';
 import { Model } from './model';
 import * as T from 'three';
 
-/** A timber shop with an apple crest over the entrance to Ringo-no-machi. */
-export function createCottage(): T.Group {
+// The tiled shopfront is shared. Keep Ringo-no-machi's apple crest in Aomori.
+const shop = {
+  aomori: [0xbf4930, 0xd65a37, 0xe56844, 0xd05232, 0xe5754e],
+  iwate: [0x36546b, 0x42627d, 0x4f6881, 0x486179],
+  akita: [0x83522a, 0x975a33, 0xb16d3b, 0xa06334],
+  miyagi: [0x21574f, 0x326455, 0x367468, 0x2e665e],
+  yamagata: [0x514e5c, 0x63616c, 0x615867, 0x525361],
+  fukushima: [0x923843, 0xb14e54, 0xa84041, 0xb75549],
+};
+export function createCottage(region: Exclude<RegionId, 'hokkaido'> = 'aomori'): T.Group {
   const cottage = new Model();
   const oak = 0x925335;
   const cedar = 0x663c2b;
@@ -74,9 +83,10 @@ export function createCottage(): T.Group {
   const tile = new T.ExtrudeGeometry(profile, { depth: 0.36, curveSegments: 3, bevelEnabled: false });
   tile.translate(0, 0, -0.18);
   const pitch = Math.atan2(1.1, 1.52);
-  const colors = [0xbf4930, 0xd65a37, 0xe56844, 0xd05232, 0xe5754e];
+  const colors = shop[region];
   for (const face of [-1, 1]) {
-    plank(0x903523, 0, 2.48, face * 0.76, 5.27, 0.14, 1.89).rotation.x = face * pitch;
+    plank(region === 'aomori' ? 0x903523 : slate, 0, 2.48, face * 0.76, 5.27, 0.14, 1.89).rotation.x =
+      face * pitch;
     for (let row = 0; row < 6; row++) {
       const t = (row + 0.5) / 6;
       for (let col = -8; col <= 8; col++) {
@@ -85,7 +95,15 @@ export function createCottage(): T.Group {
       }
     }
     for (const side of [-1, 1]) {
-      plank(0x873925, side * 2.58, 2.554, face * 0.768, 0.128, 0.156, 1.966).rotation.x = face * pitch;
+      plank(
+        region === 'aomori' ? 0x873925 : cedar,
+        side * 2.58,
+        2.554,
+        face * 0.768,
+        0.128,
+        0.156,
+        1.966,
+      ).rotation.x = face * pitch;
       plank(0xf1c89d, side * 2.642, 2.474, face * 0.768, 0.029, 0.064, 1.966).rotation.x = face * pitch;
     }
     part(rod, slate, face * 2.58, 3.14, 0, 0.37, 0.21, 0.37).rotation.z = Math.PI / 2;
@@ -123,8 +141,10 @@ export function createCottage(): T.Group {
     part(ball, brass, side * 0.102, 0.882, 1.252, 0.075, 0.15, 0.066);
     plank(0x214960, side * 0.31, 1.451, 1.386, 0.593, 0.61, 0.046);
     plank(0x82a5a4, side * 0.31, 1.18, 1.412, 0.59, 0.036, 0.018);
-    part(ball, 0xffdc88, side * 0.31, 1.42, 1.418, 0.208, 0.197, 0.061);
-    part(ball, 0xffdc88, side * 0.31 + 0.065, 1.56, 1.418, 0.104, 0.044, 0.047).rotation.z = 0.56;
+    if (region === 'aomori') {
+      part(ball, 0xffdc88, side * 0.31, 1.42, 1.418, 0.208, 0.197, 0.061);
+      part(ball, 0xffdc88, side * 0.31 + 0.065, 1.56, 1.418, 0.104, 0.044, 0.047).rotation.z = 0.56;
+    } else plank(brass, side * 0.31, 1.454, 1.42, 0.156, 0.156, 0.03).rotation.z = Math.PI / 4;
     // Flower boxes, brackets and lanterns frame the doorway without obstructing it.
     const x = side * 1.48;
     for (const face of [-1, 1]) {

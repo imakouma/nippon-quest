@@ -1,0 +1,189 @@
+import inspections from '../../content/field-landmark-inspections.json';
+import { elevationAt, terrainElevationFromObjects } from '../../src/core/world/terrainElevation';
+import { ROAD_TILE, STAIRS_TILE } from '../../src/core/world/ground';
+import {
+  landmarkBaseTiles,
+  landmarkPlacementScale,
+  nearestLandmarkApproach,
+} from '../../src/core/world/landmarkFootprint';
+import { shouldRenderTerrainProp, appleTreeFrame } from '../../src/rendering/overworld/terrainMeshGeometry';
+import { mapBaseFromTiled } from '../../src/scenes/overworld/mapModels';
+import labels from './content/ja.json';
+import { areas, isRegion, type RegionId } from './regions';
+
+export type Point = { x: number; z: number };
+interface MapObject {
+  name: string;
+  type: string;
+  x: number;
+  y: number;
+  visible?: boolean;
+  width?: number;
+  height?: number;
+  properties?: { name: string; value: unknown }[];
+}
+interface Place {
+  name: string;
+  detail: string;
+  travel?: { region: RegionId; spawn: string; labelKey?: string };
+}
+
+export function createField(id: RegionId, requestedSpawn?: string | null) {
+  const { area, map, atlas } = areas[id];
+  const frames: Record<string, { sourceSize: { w: number }; frame: { w: number; h: number } }> = atlas.frames;
+  const { width: fieldWidth, height: fieldHeight, tilewidth: tileSize } = map;
+  const layer = (name: string) => map.layers.find((l) => l.name === name)!;
+  const background = layer('background').data!;
+  const collision = layer('collision').data!;
+  const objects: MapObject[] = layer('objects').objects!;
+  const landmarks: MapObject[] = layer('real-world-landmarks').objects!;
+  const elevation = terrainElevationFromObjects(
+    fieldWidth,
+    fieldHeight,
+    tileSize,
+    layer('elevation')?.objects,
+  );
+  const base = mapBaseFromTiled<MapObject>(id + '-field', map)!;
+
+  const index = (x: number, z: number) => z * fieldWidth + x;
+  const inside = (x: number, z: number) => x >= 0 && x < fieldWidth && z >= 0 && z < fieldHeight;
+  const tileAt = (x: number, z: number) => (inside(x, z) ? background[index(x, z)]! : 3);
+  const level = (x: number, z: number) => elevationAt(elevation, x, z);
+  const height = (x: number, z: number) => level(x, z) * 0.35;
+  function regionName({ x, z }: Point) {
+    const partition = base.regions;
+    const code = partition?.rows[z]?.charCodeAt(x);
+    const id = code && partition?.ids[code - 97];
+    return area.regions.find((r) => r.id === id)?.name ?? area.name;
+  }
+
+  // Orchard props are sparser than orchard tiles. Keep the same four varieties as the field renderer.
+  function treeAt(x: number, z: number) {
+    const id = tileAt(x, z);
+    if ((id === 157 || id === 158) && shouldRenderTerrainProp(x, z, !!collision[index(x, z)]))
+      return { kind: 'apple', variant: appleTreeFrame(x, z) } as const;
+    if (id === 160) return { kind: 'sakura', variant: 0 } as const;
+    if (id === 149 || id === 150) return { kind: 'forest', variant: id - 149 } as const;
+  }
+
+  const places = new Map<number, Place>();
+  const blocked = new Set<number>();
+  // The field can paint an orchard underneath an opaque structure. Its roof must win in 3D too.
+  const structureTiles = new Set<number>();
+  const reserved = new Set<number>();
+  const arrivals = new Set<string>();
+  const gates = new Map<number, Place>();
+  for (const o of objects) {
+    const x = o.x / tileSize,
+      z = o.y / tileSize;
+    const i = index(x, z);
+    reserved.add(i);
+    if (o.type === 'interPrefectureLink') {
+      const prop = (key: string) => o.properties?.find((p) => p.name === key)?.value;
+      const region = prop('targetArea'),
+        spawn = prop('targetSpawn'),
+        labelKey = prop('labelKey');
+      if (isRegion(region) && typeof spawn === 'string') {
+        gates.set(i, {
+          name: areas[region].area.name,
+          detail: labels.crossing,
+          travel: { region, spawn, labelKey: typeof labelKey === 'string' ? labelKey : undefined },
+        });
+        arrivals.add('from_' + String(prop('linkId')));
+      }
+    }
+    if (o.type === 'structure') {
+      const rows = Number(o.properties?.find((p) => p.name === 'h')?.value ?? 1);
+      for (let dz = 0; dz < rows; dz++)
+        for (let dx = 0; dx < (o.width ?? tileSize) / tileSize; dx++)
+          structureTiles.add(index(x + dx, z + dz));
+    }
+    if (o.type === 'chest' || o.type === 'specialty') blocked.add(i);
+    if (o.name === 'to_town') places.set(i, { name: area.town.name, detail: labels.entrance });
+    const motifId =
+      o.properties?.find((p) => p.name === 'motifId')?.value ??
+      area.events.find((e) => e.trigger.objectName === o.name)?.motifId;
+    const motif = area.motifs.find((m) => m.id === motifId);
+    if (motif) places.set(i, { name: motif.name, detail: motif.blurb });
+  }
+
+  // A building's anchor is its projected bottom centre, not the tile at the top left.
+  const descriptions: Record<string, Place | { name: string; area: string } | undefined> = inspections;
+  const approaches: { footprint: number[]; place: Place }[] = [];
+  for (const o of landmarks) {
+    const frame = frames[o.name];
+    if (!frame || o.visible === false) continue;
+    const footprint = landmarkBaseTiles(
+      o.x,
+      o.y,
+      frame.sourceSize.w * landmarkPlacementScale(o.properties),
+      tileSize,
+      elevation,
+    );
+    const info = descriptions[o.name];
+    const place = info && 'detail' in info ? info : undefined;
+    for (const i of footprint) {
+      if (background[i] === ROAD_TILE || background[i] === STAIRS_TILE) continue;
+      blocked.add(i);
+      if (place && !places.has(i)) places.set(i, place);
+    }
+    if (place) approaches.push({ footprint, place });
+  }
+  for (const { footprint, place } of approaches) {
+    const approach = nearestLandmarkApproach(
+      footprint,
+      fieldWidth,
+      fieldHeight,
+      (i) => !reserved.has(i) && !blocked.has(i) && !places.has(i) && !collision[i],
+    );
+    if (approach && approach.distance > 1) places.set(approach.tile, place);
+  }
+  function walkable({ x, z }: Point) {
+    const i = index(x, z);
+    return inside(x, z) && collision[i] === 0 && !blocked.has(i);
+  }
+
+  function nearbyPlace({ x, z }: Point) {
+    for (const options of [gates, places])
+      for (const [dx, dz] of [
+        [0, 0],
+        [0, -1],
+        [1, 0],
+        [0, 1],
+        [-1, 0],
+      ] as const) {
+        if (!inside(x + dx, z + dz)) continue;
+        const place = options.get(index(x + dx, z + dz));
+        if (place) return place;
+      }
+  }
+
+  const point = (name: string) => {
+    const obj = objects.find((o) => o.type === 'spawn' && o.name === name);
+    return obj && { x: obj.x / tileSize, z: obj.y / tileSize };
+  };
+  const arrival = requestedSpawn && arrivals.has(requestedSpawn) ? point(requestedSpawn) : undefined;
+  const start = arrival && walkable(arrival) ? arrival : point('spawn')!;
+  return {
+    id,
+    area,
+    frames,
+    fieldWidth,
+    fieldHeight,
+    tileSize,
+    background,
+    objects,
+    landmarks,
+    elevation,
+    base,
+    start,
+    tileAt,
+    level,
+    height,
+    regionName,
+    treeAt,
+    structureTiles,
+    walkable,
+    nearbyPlace,
+  };
+}

@@ -3,7 +3,8 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { ROAD_TILE } from '../../src/core/world/ground';
 import { entranceIconScale } from '../../src/rendering/overworld/entranceIcons';
 import { createCottage } from './cottage';
-import { height, objects, tileAt, tileSize } from './field';
+import { sapporoLodge } from './sapporo';
+import { regionId, height, objects, tileAt, tileSize } from './field';
 import type { Scenery } from './scenery';
 import { addStructure } from './structures';
 import { station } from './station';
@@ -27,9 +28,10 @@ star.translate(0, 0, -0.095);
 
 function entrance(s: Scenery, x: number, y: number, z: number, target: string) {
   if (target.endsWith('-town')) {
-    const town = createCottage();
+    const town = regionId === 'hokkaido' ? sapporoLodge() : createCottage(regionId);
     const span = entranceIconScale(target);
-    town.scale.set(span * 0.28, span * 0.34, span * 0.245);
+    const heightScale = regionId === 'aomori' ? 0.34 : 0.29;
+    town.scale.set(span * 0.28, span * heightScale, span * 0.245);
     // Align the doorstep with the marker and leave the player in front of it on entry.
     town.position.set(x, y, z - 1.45 * town.scale.z);
     s.model(town);
@@ -50,6 +52,17 @@ function entrance(s: Scenery, x: number, y: number, z: number, target: string) {
         angle,
       );
     }
+  } else if (target === 'hokkaido-secret') {
+    // The secret entrance is one tile south of the spawn. Keep the gate
+    // inside that cell and below Haru's feet in the opening view.
+    for (const side of [-1, 1]) {
+      s.put(soft, 0x8d8983, x + side * 0.349, y + 0.239, z + 0.23, 0.229, 0.479, 0.414);
+      s.put(soft, 0xeee3cb, x + side * 0.349, y + 0.518, z + 0.23, 0.286, 0.118, 0.449);
+      s.put(soft, 0x36605a, x + side * 0.349, y + 0.609, z + 0.23, 0.323, 0.092, 0.487);
+    }
+    s.put(box, 0x684233, x, y + 0.196, z + 0.26, 0.476, 0.391, 0.214);
+    s.put(soft, 0xcebb93, x, y + 0.436, z + 0.25, 0.471, 0.088, 0.249);
+    s.put(box, brass, x, y + 0.24, z + 0.371, 0.132, 0.134, 0.037);
   } else if (target.endsWith('-secret')) {
     for (const side of [-1, 1]) {
       const cx = x + side * 0.43;
@@ -75,7 +88,11 @@ export function buildBuildings(s: Scenery) {
       addStructure(s, String(prop('kind')), x + (w - 1) / 2, y, z + (d - 1) / 2, w, d);
     } else if (object.type === 'transition') {
       entrance(s, x, y, z, String(prop('targetMap')));
-    } else if (object.type === 'interPrefectureLink' && prop('placeId') === 'shin-aomori-station') {
+    } else if (
+      object.type === 'interPrefectureLink' &&
+      prop('infrastructure') === 'tunnel' &&
+      prop('travelMode') === 'rail'
+    ) {
       // The link tile is the platform entrance. Keep the concourse behind it.
       station(s, x, y, z - 0.65);
     } else if (object.type === 'regionGate' || object.type === 'interPrefectureLink') {

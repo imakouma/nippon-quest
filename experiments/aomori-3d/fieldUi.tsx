@@ -6,7 +6,7 @@ import dictionary from '../../content/i18n/ja.json';
 import labels from './content/ja.json';
 import { FieldInput, swipeTurn } from './input';
 import { fieldMap } from './miniMap';
-import { nearbyPlace, regionName } from './field';
+import { area, nearbyPlace, regionName } from './field';
 import { TrialMenu, type Screen } from './trialMenu';
 import { type Orbit, type Walk } from './walk';
 
@@ -44,7 +44,7 @@ export function mountFieldUi(
         <div class="field-controls" hidden={screen !== 'field'}>
           <FieldHud
             map={fieldMap(walk.tile)}
-            mapName={labels.area}
+            mapName={area.name}
             mapAreaName={regionName(walk.tile)}
             mapLabel={t('field.areaMapOpenFor', { area: regionName(walk.tile) })}
             menuLabel={t('field.menu')}
