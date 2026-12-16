@@ -1,4 +1,5 @@
 import { applyImportedGame, loadQuestionGrade } from './overworld/parentSave';
+import { attachAomoriView } from './overworld/attachAomoriView';
 import { aomoriKagurabiPhase } from '../core/progression/aomoriKagurabi';
 import {
   aomoriChapterAfter,
@@ -490,6 +491,8 @@ export class OverworldScene extends Phaser.Scene {
     const [sx, sy] = this.findSpawn(objects);
     this.createHero(sx, sy);
     this.createMichiru();
+    if (this.mapKey === 'aomori-field' && !this.pendingDebugBattle)
+      attachAomoriView(this, this.playerLocomotion, TILE, () => this.inBattle);
     this.contactEffects = attachPlayerContactEffects(this);
     this.fieldActions = new FieldContextActions<Npc, Chest, RegionBoss>({
       playerTile: () => this.playerTile(),

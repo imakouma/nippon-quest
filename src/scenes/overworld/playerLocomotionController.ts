@@ -20,6 +20,7 @@ import { presentPlayerMotion } from './playerMotionPresenter';
 export class PlayerLocomotionController {
   /** Foot position before sprite-only animation offsets. */
   readonly cameraTarget = { x: 0, y: 0 };
+  readonly fieldPosition = { x: 0, y: 0, elevation: 0 };
   private state: LocomotionState;
   private logicalTile: TilePoint;
 
@@ -86,6 +87,7 @@ export class PlayerLocomotionController {
             this.state.progress,
           )
         : this.elevationAtTile(this.logicalTile.x, this.logicalTile.y);
+    Object.assign(this.fieldPosition, { x: tileX, y: tileY, elevation });
     const anchorY = projectedWorldY(tileY * this.tileSize + this.tileSize / 2, elevation);
     this.cameraTarget.x = anchorX;
     this.cameraTarget.y = anchorY;
