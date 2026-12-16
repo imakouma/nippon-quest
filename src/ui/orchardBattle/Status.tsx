@@ -2,10 +2,13 @@ import type { Combatant } from '../../core/battle/types';
 import type { EnemyView } from '../battle/store';
 import ja from '../../../content/i18n/orchard-battle.json';
 import { displayText } from '../ruby';
+import { PixelIcon } from '../PixelIcon';
+import { t } from '../i18n';
 import './plates.css';
 
 type PlateActor =
-  Pick<Combatant, 'name' | 'level' | 'hp' | 'stats'> | Pick<EnemyView, 'name' | 'level' | 'hp' | 'maxHp'>;
+  | Pick<Combatant, 'name' | 'level' | 'hp' | 'stats' | 'element'>
+  | Pick<EnemyView, 'name' | 'level' | 'hp' | 'maxHp' | 'element'>;
 function Health({ actor }: { actor: PlateActor }) {
   const maxHp = 'maxHp' in actor ? actor.maxHp : actor.stats.hp;
   const fraction = actor.hp / maxHp;
@@ -44,6 +47,13 @@ export function Status({ actor, side, portrait }: { actor: PlateActor; side: Slo
       {side === 'reserve' && portrait && <img class="portrait" alt="" src={portrait} />}
       <div class="stats">
         <div class="row">
+          {side === 'player' ? (
+            <PixelIcon name="hero" scale={2} />
+          ) : (
+            <span class="status-element" role="img" aria-label={t('elements.' + actor.element)}>
+              <PixelIcon name={`el-${actor.element}`} scale={2} />
+            </span>
+          )}
           <strong style={name.length > 7 ? { fontSize: Math.max(0.75, 7 / name.length) + 'em' } : undefined}>
             {name}
           </strong>
