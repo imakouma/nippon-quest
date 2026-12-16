@@ -18,7 +18,11 @@ export function mountAomori3d(
   canvas.id = 'aomori-field-3d';
   canvas.setAttribute('aria-hidden', 'true');
   Object.assign(canvas.style, { position: 'fixed', pointerEvents: 'none', imageRendering: 'auto' });
-  const context = canvas.getContext('webgl2', { alpha: false, antialias: true });
+  const context = canvas.getContext('webgl2', {
+    alpha: false,
+    antialias: true,
+    failIfMajorPerformanceCaveat: true,
+  });
   if (!context) return;
   gameCanvas.parentElement?.after(canvas);
   let view: ReturnType<typeof createFieldRenderer>;
