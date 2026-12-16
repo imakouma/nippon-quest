@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import settings from '../../content/balance/settings.json';
 import xp from '../../content/balance/xp.json';
-import { hero as name } from './content/ja.json';
+import { hero as name } from '../../content/i18n/orchard-battle.json';
 import skillData from '../../content/skills.json';
 import { skillMpLimit } from '../../src/core/battle/skillMp';
 import { skillSchema } from '../../src/core/content/schemas';

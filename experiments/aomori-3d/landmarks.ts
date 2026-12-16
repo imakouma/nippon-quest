@@ -1,17 +1,17 @@
 import * as T from 'three';
-import atlas from '../../assets/field-objects/aomori/landmarks.json';
 import { landmarkPlacementScale } from '../../src/core/world/landmarkFootprint';
-import { fieldWidth, height, landmarks, tileAt, tileSize } from './field';
+import { field, fieldWidth, landmarks } from './field';
 import { modelFor } from './architecture';
 import type { Scenery } from './scenery';
 
 // Use only the original marker's dimensions and anchor, never the sprite pixels.
 // Models extend away from their south-facing entrance, leaving the approach open.
-export function placeLandmark(object: (typeof landmarks)[number]) {
+export function placeLandmark(object: (typeof landmarks)[number], source = field) {
+  const { frames, height, tileAt, tileSize } = source;
   const { name, x, y } = object;
-  const artwork = atlas.frames[name as keyof typeof atlas.frames];
+  const artwork = frames[name];
   if (!artwork || object.visible === false) return;
-  const model = modelFor(name);
+  const model = modelFor(name, source.id);
   if (!model) return;
   const col = Math.floor(x / tileSize),
     row = Math.floor(y / tileSize);

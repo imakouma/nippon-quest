@@ -6,7 +6,8 @@ import { buildRiver } from './river';
 import { buildVegetation, Scenery } from './scenery';
 import { buildBuildings } from './buildings';
 import { buildLandmarks } from './landmarks';
-import { start, height } from './field';
+import { displayText } from '../../src/ui/ruby';
+import { start, height, area, regionId } from './field';
 import { Orbit, Walk } from './walk';
 import { mountFieldUi } from './fieldUi';
 import './style.css';
@@ -176,8 +177,9 @@ function play(context: WebGL2RenderingContext) {
   renderer.setAnimationLoop(frame);
 }
 
-document.title = labels.title;
-canvas.ariaLabel = labels.title;
+document.title = displayText(labels.title.replace('{area}', area.name));
+canvas.ariaLabel = document.title;
+canvas.dataset.region = regionId;
 const context = canvas.getContext('webgl2', { alpha: false, antialias: true });
 function showError() {
   const alert = document.querySelector('p')!;

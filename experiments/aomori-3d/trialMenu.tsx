@@ -14,8 +14,11 @@ import { displayText } from '../../src/ui/ruby';
 import { t } from '../../src/ui/i18n';
 import { useModalFocus } from '../../src/ui/useModalFocus';
 import units from '../../content/units.json';
+import world from '../../content/world/japan.json';
+import { areas, regionIds, routeFor } from './regions';
+import boss from '../../content/monsters/tohoku-boss-rokufuyu.json';
 import labels from './content/ja.json';
-import { base, nearbyPlace, regionName } from './field';
+import { area, regionId, base, nearbyPlace, regionName } from './field';
 import { party, trialGame, TrialBag, TrialSkills } from './party';
 import type { Orbit, Point } from './walk';
 
@@ -76,6 +79,12 @@ function Panel({
   );
 }
 
+const regionalBoss = world.islands.find((region) => region.id === area.island)?.bossId;
+const bossBattle =
+  regionalBoss === boss.id ? `/?${new URLSearchParams({ debug: 'battle', enemy: boss.id })}` : undefined;
+
+const mapTitle = labels.location.replace('{area}', area.name);
+
 function FieldPlan({ tile }: { tile: Point }) {
   const { width, tiles, key } = base;
   const height = tiles.length / width;
@@ -83,13 +92,38 @@ function FieldPlan({ tile }: { tile: Point }) {
   const left = (100 * (tile.x + 0.5)) / width;
   const top = (100 * (tile.z + 0.5)) / height;
   return (
-    <>
-      <div class="field-plan">
-        <canvas ref={ref} aria-label={labels.location} />
-        <span class="nq-mini-hero" style={{ left: left + '%', top: top + '%' }} />
+    <div class="travel-layout">
+      <div class="travel-chart">
+        <div
+          class="field-plan"
+          style={{ aspectRatio: width + '/' + height, maxWidth: 'calc(51cqh * ' + width / height + ')' }}
+        >
+          <canvas ref={ref} aria-label={displayText(mapTitle)} />
+          <span class="nq-mini-hero" style={{ left: left + '%', top: top + '%' }} />
+        </div>
+        <RubyLabel text={labels.mapHint} />
       </div>
-      <RubyLabel text={labels.mapHint} />
-    </>
+      <nav class="travel-routes" aria-label={displayText(labels.destinations)}>
+        <RubyLabel class="travel-heading" text={labels.destinations} />
+        {regionIds.map((id) =>
+          id === regionId ? (
+            <span class="nq-opt" key={id} aria-current="location">
+              <RubyLabel text={areas[id].area.name} />
+            </span>
+          ) : (
+            <a key={id} class="nq-opt" href={routeFor(id)}>
+              <RubyLabel text={areas[id].area.name} />
+            </a>
+          ),
+        )}
+        {bossBattle && (
+          <a class="nq-opt trial-boss-link" href={bossBattle} target="_blank" rel="noopener">
+            <RubyLabel text={labels.regionalBoss} />
+            <RubyLabel text={boss.name} />
+          </a>
+        )}
+      </nav>
+    </div>
   );
 }
 
@@ -169,14 +203,20 @@ export function TrialMenu({ screen, show, tile, orbit, grid, toggleGrid, remembe
   if (screen === 'sign') {
     const place = nearbyPlace(tile);
     return (
-      <Panel title={place?.name ?? labels.area} close={close}>
+      <Panel title={place?.name ?? area.name} close={close}>
+        {place?.travel?.labelKey && <RubyLabel text={t(place.travel.labelKey)} />}
         <RubyLabel text={place?.detail ?? regionName(tile)} />
+        {place?.travel && (
+          <a class="nq-opt trial-crossing" href={routeFor(place.travel.region, place.travel.spawn)}>
+            <RubyLabel text={labels.travel.replace('{area}', place.name)} />
+          </a>
+        )}
       </Panel>
     );
   }
   if (screen === 'map')
     return (
-      <Panel title={labels.location} close={close}>
+      <Panel title={mapTitle} close={close}>
         <FieldPlan tile={tile} />
       </Panel>
     );
