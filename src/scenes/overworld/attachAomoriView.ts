@@ -22,6 +22,7 @@ export function attachAomoriView(
   tileSize: number,
   hidden: () => boolean,
   appearance: () => HeroAppearance | undefined,
+  town = false,
 ) {
   const { POST_UPDATE, PAUSE, SLEEP, SHUTDOWN } = Phaser.Scenes.Events;
   let closed = false;
@@ -35,7 +36,7 @@ export function attachAomoriView(
     void import('./aomori3d')
       .then(({ mountAomori3d }) => {
         if (closed) return;
-        const view = mountAomori3d(scene.game.canvas, locomotion, tileSize, appearance());
+        const view = mountAomori3d(scene.game.canvas, locomotion, tileSize, appearance(), town);
         if (!view) return;
         const update = () =>
           view.update(performance.now(), hidden(), scene.children.list.filter(isFieldActor));

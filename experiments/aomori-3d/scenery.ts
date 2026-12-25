@@ -256,7 +256,7 @@ function appleTree(tree: Scenery, rng: Rng, variant: number) {
   });
 }
 
-function orchardTree(variant: number) {
+export function orchardTree(variant: number) {
   const rng = createRng('aomori:apple:' + variant);
   const tree = new Scenery();
   const lean = variant === 1 ? 0.31 : variant === 3 ? -0.18 : 0.07;

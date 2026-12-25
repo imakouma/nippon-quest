@@ -16,10 +16,11 @@ export function mountAomori3d(
   locomotion: PlayerLocomotionController,
   tileSize: number,
   appearance?: HeroAppearance,
+  town = false,
 ) {
   const canvas = document.createElement('canvas');
   canvas.dataset.region = 'aomori';
-  canvas.id = 'aomori-field-3d';
+  canvas.id = town ? 'aomori-town-3d' : 'aomori-field-3d';
   canvas.setAttribute('aria-hidden', 'true');
   Object.assign(canvas.style, { position: 'fixed', pointerEvents: 'none', imageRendering: 'auto' });
   const context = createAcceleratedContext(canvas, {
@@ -30,7 +31,7 @@ export function mountAomori3d(
   gameCanvas.parentElement?.after(canvas);
   let view: ReturnType<typeof createFieldRenderer>;
   try {
-    view = createFieldRenderer(canvas, context, new Orbit(), appearance);
+    view = createFieldRenderer(canvas, context, new Orbit(), appearance, town);
   } catch (error) {
     canvas.remove();
     context.getExtension('WEBGL_lose_context')?.loseContext();
