@@ -2,6 +2,10 @@
 
 2026-12-15 に[青森の独立版](https://nippon-quest-bay.vercel.app/experiments/aomori-3d/index.html)を [PR #306](https://github.com/imakouma/nippon-quest/pull/306) で公開した。本編の入口は2Dのまま。通常のセーブデータを読み書きしない。
 
+## 本編のりんごの町（ローカル）
+
+[町の原図](../maps/aomori-town.json)の地面・屋根・装飾を[3Dの町並み](../experiments/aomori-3d/appleTown.ts)に対応付ける。青森フィールドと同じカメラ、主人公・ミチル、瓦屋根、果樹のモデルを使う。通行、住人との会話、買い物、出入口は本編の原図と処理を使う。WebGL 2 のハードウェア描画が利用できない場合は既存の町画面を表示する。
+
 ## ローカルだけで試せる範囲
 
 [愛知から歩く](http://127.0.0.1:4174/experiments/aomori-3d/index.html?region=aichi)・[東京から歩く](http://127.0.0.1:4174/experiments/aomori-3d/index.html?region=tokyo)か、[北海道から歩く](http://127.0.0.1:4174/experiments/aomori-3d/index.html?region=hokkaido)か、[確認ツール](http://127.0.0.1:4174/local-tools/index.html)の「北海道・東北・関東・中部の3Dマップを歩く」から青森を開く。左上の地図（Mキー）で「北海道・東北」「関東」「中部」を切り替え、24都道県と東京の島しょ部・佐渡島から出発点を選べる。県境の門や青函トンネルの駅、港で「しらべる」を選ぶと、その経路に対応する相手側の到着マスへ移る。地域切り替えはページを読み直すため、一時記録はその地域を離れるまで。
