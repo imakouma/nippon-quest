@@ -1,3 +1,4 @@
+import { createMichiru } from '../../rendering/aomoriAvatar/michiru';
 import type { HeroAppearance } from '../../rendering/characters';
 import type Phaser from 'phaser';
 import * as Three from 'three';
@@ -40,6 +41,9 @@ export function mountAomori3d(
     contextLost = true;
     canvas.style.display = 'none';
   });
+  const michiru = createMichiru();
+  view.scene.add(michiru.root);
+  michiru.root.visible = false;
   const actors = new Map<Actor, Three.Sprite>();
   const materials = new Map<Phaser.Textures.Frame, Three.SpriteMaterial>();
 
@@ -83,8 +87,23 @@ export function mountAomori3d(
       height: rect.height + 'px',
     });
     for (const sprite of actors.values()) sprite.visible = false;
+    michiru.root.visible = false;
     for (const actor of visibleActors) {
       if (!actor.active || !actor.visible || !actor.frame) continue;
+      if (actor.texture.key === 'fld.michiru') {
+        const elevation = Number(actor.getData(FIELD_ELEVATION_DATA_KEY) ?? 0);
+        michiru.root.visible = true;
+        michiru.root.position.set(
+          actor.x / tileSize - 0.5,
+          elevation * 0.35 + 0.53 + Math.sin(now / 180) * 0.082,
+          (actor.y + elevation * ELEVATION_UNIT_PX + 14) / tileSize - 0.5,
+        );
+        michiru.root.rotation.y = { up: Math.PI, down: 0, left: -Math.PI / 2, right: Math.PI / 2 }[
+          locomotion.facing
+        ];
+        michiru.animate(now / 1000);
+        continue;
+      }
       let sprite = actors.get(actor);
       if (!sprite) {
         sprite = new Three.Sprite();
