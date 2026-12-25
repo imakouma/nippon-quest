@@ -106,6 +106,28 @@ export function model() {
 }
 export type Model = ReturnType<typeof model>;
 
+/** Fit the battle ground plane and HP anchor while preserving the sculpt's proportions. */
+export function fitBattleModel(mesh: Model) {
+  const v = mesh.vertices;
+  let low = Infinity,
+    high = -Infinity,
+    left = Infinity,
+    right = -Infinity;
+  for (let i = 0; i < v.length; i += 9) {
+    left = Math.min(left, v[i]!);
+    right = Math.max(right, v[i]!);
+    low = Math.min(low, v[i + 1]!);
+    high = Math.max(high, v[i + 1]!);
+  }
+  const scale = 1.9 / (high - low);
+  for (let i = 0; i < v.length; i += 9) {
+    v[i] = (v[i]! - (left + right) / 2) * scale;
+    v[i + 1] = (v[i + 1]! - low) * scale;
+    v[i + 2] = v[i + 2]! * scale;
+  }
+  return mesh;
+}
+
 export interface View {
   eye: Vec;
   focus: Vec;

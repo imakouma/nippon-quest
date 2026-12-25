@@ -1,4 +1,5 @@
 import { hasWestJapanModel } from '../../rendering/orchardBattle/westRoster';
+import { hasEastJapanModel } from '../../rendering/orchardBattle/eastRoster';
 import { arenaForPreview } from './orchardSelection';
 import { isLocalDevelopmentUrl } from '../../core/localDevelopment';
 import type { BattleEvent, BattleState } from '../../core/battle/types';
@@ -31,6 +32,7 @@ export function usesOrchard(
   if (mode === 'depth' || (url.searchParams.get('debug') === 'battle' && mode !== '3d')) return false;
   return (
     hasWestJapanModel(launch.enemyId) ||
+    hasEastJapanModel(launch.enemyId) ||
     launch.enemyId.startsWith('aomori-') ||
     launch.encounterSource.type === 'aomori-rival'
   );

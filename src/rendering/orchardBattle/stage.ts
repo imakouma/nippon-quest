@@ -1,12 +1,10 @@
-import { westJapanModel } from './westJapan';
+import { battleModel } from './battleModel';
+import { starters } from './eastRoster';
 import type { Skill } from '../../core/content/schemas';
 import { model, type Vec } from './geometry';
 import { renderer, type Object3D } from './renderer';
 import type { BackdropKind } from '../battle/pixelArt';
 import { grounds } from './grounds';
-import { aomoriModel } from './aomoriCast';
-import { kagurabi } from './kagurabi';
-import { izumiko, kodamaru } from './starters';
 import { hero } from './hero';
 import { near, far, trainer, actionPose, battleView, blend, clamp, ease, mix } from './direction';
 
@@ -26,13 +24,6 @@ const patterns: Record<string, 'spiral' | 'fan' | 'jet' | 'flash'> = {
   'sk-shiraberu': 'flash',
 };
 
-const starters = ['iwate-kagurabi', 'iwate-kodamaru', 'iwate-izumiko'];
-function actorModel(id: string) {
-  if (id === starters[0]) return kagurabi();
-  if (id === starters[1]) return kodamaru();
-  if (id === starters[2]) return izumiko();
-  return aomoriModel(id) ?? westJapanModel(id);
-}
 interface Cast {
   hud: HTMLElement;
   kind: BackdropKind;
@@ -45,8 +36,8 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
   const hud = cast?.hud ?? document.querySelector<HTMLElement>('#hud')!;
   const party = cast?.party ?? starters;
   const enemyId = cast?.enemy ?? 'aomori-ringoron';
-  const enemy = actorModel(enemyId);
-  const models = party.map(actorModel);
+  const enemy = battleModel(enemyId);
+  const models = party.map(battleModel);
   if (!enemy || models.some((m) => !m)) return;
   const gpu = renderer(canvas);
   if (!gpu) return;
@@ -305,7 +296,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
       return anchors.get(slot);
     },
     phase(id: string) {
-      const mesh = actorModel(id);
+      const mesh = battleModel(id);
       if (mesh) opponent = gpu.upload(mesh);
     },
     dispose() {

@@ -5,8 +5,10 @@ import { chromium } from '@playwright/test';
 
 const port = Number(process.argv[2]);
 if (!Number.isInteger(port) || port < 4175 || port > 65535) throw Error('Pass the Vite development port');
-const west = process.argv[3] === '--west';
-if (west) await mkdir(new URL('../src/ui/orchardBattle/west/', import.meta.url), { recursive: true });
+const region = process.argv[3]?.slice(2);
+if (region && region !== 'east' && region !== 'west') throw Error('Use --east or --west');
+if (region)
+  await mkdir(new URL('../src/ui/orchardBattle/' + region + '/', import.meta.url), { recursive: true });
 // The software renderer is especially slow for hundreds of shadow passes on macOS.
 const browser = await chromium.launch(
   process.platform === 'darwin'
@@ -19,7 +21,7 @@ try {
     route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }),
   );
   await page.goto('http://127.0.0.1:' + port + '/picker-render');
-  const sheets = await page.evaluate(async (west) => {
+  const sheets = await page.evaluate(async (region) => {
     const { aomoriModel, aomoriOpponents } = await import('/src/rendering/orchardBattle/aomoriCast.ts');
     const { renderer } = await import('/src/rendering/orchardBattle/renderer.ts');
     const { grounds } = await import('/src/rendering/orchardBattle/grounds.ts');
@@ -55,14 +57,18 @@ try {
         { eye: [0, 1.89, 6.75], focus: [0, 0.96, 0], lens: Math.min(5.22, 5.65 / radius) },
       ];
     }
-    if (west) {
-      const { westJapanModel } = await import('/src/rendering/orchardBattle/westJapan.ts');
+    if (region) {
+      const { battleModel } = await import('/src/rendering/orchardBattle/battleModel.ts');
+      const { eastPages, eastPortraitForms } = await import('/src/rendering/orchardBattle/eastRoster.ts');
       const { westPages, westForms } = await import('/src/rendering/orchardBattle/westRoster.ts');
-      const pages = [...westPages, { area: 'forms', ids: westForms.map((id) => id + '.p0'), columns: 6 }];
+      const pages =
+        region === 'east'
+          ? [...eastPages, { area: 'forms', ids: eastPortraitForms, columns: 6 }]
+          : [...westPages, { area: 'forms', ids: westForms.map((id) => id + '.p0'), columns: 6 }];
       return Object.fromEntries(
         pages.map(({ area, ids, columns }) => [
-          'west/' + area,
-          sheet(ids, columns, 176, 176, (id) => framing(westJapanModel(id))),
+          region + '/' + area,
+          sheet(ids, columns, 176, 176, (id) => framing(battleModel(id))),
         ]),
       );
     }
@@ -72,7 +78,7 @@ try {
       battleView(16 / 9, 0, 0, 0),
     ]);
     return { cast, maps };
-  }, west);
+  }, region);
   for (const [name, data] of Object.entries(sheets)) {
     await writeFile(
       new URL('../src/ui/orchardBattle/' + name + '.webp', import.meta.url),

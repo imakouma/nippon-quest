@@ -310,7 +310,7 @@
 }
 .picker-cast:not([data-area='aomori']) .picker-portrait {
   width: auto;
-  height: 81%;
+  height: min(80%, calc(100% - 24px));
   top: 0;
 }
 .picker-actor-name {

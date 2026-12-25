@@ -8,15 +8,20 @@ import aomoriSheet from './cast.webp';
 import './picker.css';
 
 const labels = ja.picker;
-const sheets = import.meta.glob<string>('./west/*.webp', { eager: true, import: 'default', query: '?url' });
+const sheets = import.meta.glob<string>(['./west/*.webp', './east/*.webp'], {
+  eager: true,
+  import: 'default',
+  query: '?url',
+});
 interface Opponent {
   id: string;
   name: string;
   isBoss: boolean;
-  form: number;
+  forms: readonly { id: string; index: number }[];
 }
 interface CastPage {
   area: string;
+  sheet: 'east' | 'west';
   region: string;
   name: string;
   columns: number;
@@ -45,9 +50,11 @@ function cell(index: number, columns: number, rows: number) {
 }
 function portrait(index: number, page: CastPage, transformed = false) {
   const columns = transformed ? 6 : page.columns;
-  const rows = transformed ? 5 : page.rows;
+  const rows = transformed ? (page.sheet === 'east' ? 4 : 5) : page.rows;
   const file =
-    page.area === 'aomori' ? aomoriSheet : sheets['./west/' + (transformed ? 'forms' : page.area) + '.webp'];
+    page.area === 'aomori' && !transformed
+      ? aomoriSheet
+      : sheets['./' + page.sheet + '/' + (transformed ? 'forms' : page.area) + '.webp'];
   return {
     ...cell(index, columns, rows),
     backgroundImage: file ? 'url(' + file + ')' : undefined,
@@ -133,7 +140,7 @@ function Choices({
   const [area, setArea] = useState(initialArea);
   const page = pages[area]!;
   const { opponents } = page;
-  const [transformed, setTransformed] = useState(false);
+  const [phase, setPhase] = useState(0);
   const [who, setWho] = useState(() => opponents.findIndex((m) => m.id === initialEnemy));
   const [place, setPlace] = useState(() => grounds.indexOf(initialGround));
   const [starting, setStarting] = useState(false);
@@ -148,9 +155,10 @@ function Choices({
         pages[next]!.opponents.findIndex((m) => m.id === initialEnemy),
       ),
     );
-    setTransformed(false);
+    setPhase(0);
   }
   const selected = opponents[who]!;
+  const form = selected.forms[phase - 1];
   const arena = grounds[place]!;
   const name = displayText(selected.name);
   const placeName = displayText(labels.placesById[arena]);
@@ -253,14 +261,17 @@ function Choices({
               onClick={() => {
                 playSfx('move');
                 setWho(i);
-                setTransformed(false);
+                setPhase(0);
               }}
             >
               <span class="picker-portrait" style={portrait(i, page)} />
               {area !== 0 && (
                 <span
                   class="picker-actor-name"
-                  style={{ fontSize: Math.min(16, 96 / displayText(m.name).length) + 'px' }}
+                  style={{
+                    fontSize:
+                      Math.min(16, (page.columns === 3 ? 138 : 99) / displayText(m.name).length) + 'px',
+                  }}
                 >
                   {displayText(m.name)}
                 </span>
@@ -272,22 +283,19 @@ function Choices({
       </div>
       <div class="picker-places">
         <div class="picker-picture" style={cell(place, 4, 2)}>
-          <span
-            class="picker-portrait"
-            style={portrait(transformed ? selected.form : who, page, transformed)}
-          />
-          <ModelViewer id={selected.id + (transformed ? '.p0' : '')} name={name} />
-          {selected.form >= 0 && (
+          <span class="picker-portrait" style={portrait(form?.index ?? who, page, !!form)} />
+          <ModelViewer id={form?.id ?? selected.id} name={name} />
+          {selected.forms.length > 0 && (
             <button
               type="button"
               class="picker-form"
-              aria-pressed={transformed}
+              aria-pressed={!!form}
               onClick={() => {
                 playSfx('select');
-                setTransformed(!transformed);
+                setPhase((phase + 1) % (selected.forms.length + 1));
               }}
             >
-              {transformed ? labels.base : labels.form}
+              {phase === 0 ? labels.form : phase === selected.forms.length ? labels.base : labels.nextForm}
             </button>
           )}
         </div>

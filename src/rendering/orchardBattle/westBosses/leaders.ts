@@ -25,7 +25,7 @@ const uniforms = {
 } as const;
 type Crest = (typeof uniforms)[keyof typeof uniforms][3];
 
-function helmet(m: Model, crest: Crest, base: string, trim: string) {
+function helmet(m: Model, crest: Crest | 'plain', base: string, trim: string) {
   const metal = crest === 'rabbit' ? p.brick : base;
   const cone = crest === 'cap' || crest === 'spire';
   lathe(
@@ -60,6 +60,7 @@ function helmet(m: Model, crest: Crest, base: string, trim: string) {
       m.ell(p.gold, x, y, 0.26, 0.021, 0.021, 0.016);
     }
   }
+  if (crest === 'plain') return;
   if (crest === 'bowl') {
     lathe(
       m,
@@ -191,7 +192,7 @@ function helmet(m: Model, crest: Crest, base: string, trim: string) {
     }
   }
 }
-function captain(armor: string, dark: string, trim: string, crest: Crest) {
+export function captain(armor: string, dark: string, trim: string, crest: Crest | 'plain' | 'hood') {
   const m = model();
   const skin = body(m, p.skinLight, [0, 1.532, 0.011], [0.325, 0.31, 0.299], 0.8);
   face(m, skin, 1.536, 0.13, 0.59, 'stern');
@@ -200,7 +201,7 @@ function captain(armor: string, dark: string, trim: string, crest: Crest) {
     for (const s of sides) m.ell(p.hairBrown, s * 0.069, 1.466, 0.304, 0.091, 0.027, 0.023, 0, 0, -s * 0.21);
     m.ell(p.hairBrown, 0, 1.317, 0.259, 0.064, 0.079, 0.035);
   }
-  helmet(m, crest, dark, trim);
+  if (crest !== 'hood') helmet(m, crest, dark, trim);
   tile(m, dark, 0, 0.934, 0, 0.326, 0.381, 0.227, 0.54);
   for (let j = 0; j < 3; j++) {
     const y = 0.852 + j * 0.153;
