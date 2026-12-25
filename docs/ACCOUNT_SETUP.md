@@ -91,6 +91,12 @@ node scripts/import-google-oauth.mjs "/ダウンロードしたGoogle設定JSON�
 - 運用バックアップは保持期間を設定し、アカウント削除後も復元で削除済みアカウントを再公開しない手順を定めてください。公開前にプライバシー案内へ保存先・保持期間を記載します。
 - Better Auth の期限切れ session／verification／rateLimit 行は、利用する DB の定期保守で削除します。保存データは本人によるアカウント削除で user の外部キーから cascade 削除します。
 
+### 予備サイトのゲスト利用
+
+Vercel の本番環境で [予備サイト](https://nippon-quest-95uf.vercel.app/) の `DATABASE_URL` と `BETTER_AUTH_SECRET` が両方とも未設定のときは、`GET /api/account/session` だけがキャッシュ不可のゲスト応答（`userId: null`、`providers: []`、`guestOnly: true`）を返します。ログインとクラウド保存の API は 503 のままです。片方だけの設定漏れや他の本番サイトの設定エラーも 503 のままです。両方が設定済みなら通常の認証処理を使います。
+
+予備サイトではアカウント画面の「公式サイトを開く」から [公式サイトのアカウント画面](https://nippon-quest-bay.vercel.app/?account=1) に移動できます。端末内のセーブはサイトごとに分かれます。予備サイトの冒険を続けるには、同じ端末・ブラウザで予備サイトを開いてください。公式サイトに移動しても、予備サイトのデータは転送・削除されません。
+
 ## 同期と復元
 
 - 既存3スロットをアカウントごとに維持します。ゲストのデータは確認後に選択したスロットをコピーし、元のゲストデータは残します。
@@ -104,7 +110,7 @@ node scripts/import-google-oauth.mjs "/ダウンロードしたGoogle設定JSON�
 ## 検証
 
 ```bash
-pnpm exec vitest run tests/unit/accountApi.test.ts tests/unit/accountAuth.test.ts tests/unit/accountCloudSave.test.ts tests/unit/accountRepository.test.ts tests/unit/accountClientIp.test.ts
+pnpm exec vitest run tests/unit/accountApi.test.ts tests/unit/accountAuth.test.ts tests/unit/accountCloudSave.test.ts tests/unit/accountRepository.test.ts tests/unit/accountClientIp.test.ts tests/unit/vercelGuestSession.test.ts
 pnpm check:fast
 ```
 

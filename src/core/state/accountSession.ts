@@ -6,9 +6,11 @@ import type { LoginProvider } from '../../shared/account';
 const sessionSchema = z.object({
   userId: z.string().min(1).nullable(),
   providers: z.array(z.literal('google')),
+  guestOnly: z.boolean().optional(),
 });
 let active: AccountSaves | null = null;
 let available = false;
+let guestOnly = false;
 let blocked = false;
 let releaseTab: (() => void) | undefined;
 let providers: LoginProvider[] = [];
@@ -17,7 +19,7 @@ const listeners = new Set<() => void>();
 const changed = () => {
   for (const listener of listeners) listener();
 };
-export const accountSession = () => ({ saves: active, available, providers, blocked });
+export const accountSession = () => ({ saves: active, available, providers, blocked, guestOnly });
 export function useGuestWhileBlocked() {
   if (!blocked) return;
   blocked = false;
@@ -51,6 +53,7 @@ export function initializeAccount(disk: AccountDisk): Promise<void> {
       const session = sessionSchema.parse(await accountRequest('/api/account/session'));
       available = true;
       providers = session.providers;
+      guestOnly = session.guestOnly === true && session.userId === null && !providers.length;
       if (session.userId) {
         const { AccountSaves } = await import('./accountSaves');
         const owner = session.userId;
