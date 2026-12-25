@@ -1,4 +1,5 @@
-import { execFileSync, spawn } from 'node:child_process';
+import { execFile, execFileSync, spawn } from 'node:child_process';
+import { promisify } from 'node:util';
 import {
   existsSync,
   mkdirSync,
@@ -14,6 +15,8 @@ import { resolve } from 'node:path';
 import type { Plugin } from 'vite';
 
 export const integrationBranch = 'codex/publish-problem-review-20261116';
+const walkDir = 'experiments/aomori-3d';
+export const walkEntry = `${walkDir}/index.html`;
 const stampName = '.integrated-preview.json';
 const git = (root: string, ...args: string[]) =>
   execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
@@ -53,7 +56,15 @@ export function integrationHeadReader(root: string): () => string {
   };
 }
 
-function compilePreview(root: string, outDir: string): Promise<void> {
+async function compilePreview(root: string, outDir: string): Promise<void> {
+  // A fresh worktree has the main game's dependencies but not the walk's separate installation.
+  if (!existsSync(resolve(root, walkDir, 'node_modules/three/package.json'))) {
+    await promisify(execFile)(
+      'pnpm',
+      ['--dir', walkDir, 'install', '--frozen-lockfile', '--prefer-offline', '--ignore-scripts'],
+      { cwd: root },
+    );
+  }
   return new Promise((accept, reject) => {
     const child = spawn('pnpm', ['build'], {
       cwd: root,
@@ -99,6 +110,8 @@ export function integratedPreview(compile = compilePreview): Plugin {
     let preserveBackup = false;
     try {
       await compile(root, next);
+      if (!existsSync(resolve(next, walkEntry)))
+        throw new Error('統合版に北海道・東北の3D散策ページがありません。');
       if (currentHead() !== head || git(root, 'status', '--porcelain', '--untracked-files=no'))
         throw new Error('ビルド中に統合版が更新されました。再読み込みしてください。');
       writeFileSync(
@@ -185,8 +198,11 @@ export function integratedPreview(compile = compilePreview): Plugin {
       server.middlewares.use((req, res, next) => {
         void (async () => {
           const requestedHead = currentHead();
-          const published = publishedHead(root, output);
           const metadata = req.url === '/__integrated-preview';
+          // Old builds can have a valid stamp but no walk. Never let Vite fall back to the 2D game.
+          const checkWalk = metadata || req.url?.split('?', 1)[0] === `/${walkEntry}`;
+          const published =
+            checkWalk && !existsSync(resolve(output, walkEntry)) ? undefined : publishedHead(root, output);
           const ready =
             !metadata && published && requestedHead === failedHead
               ? Promise.resolve(published)

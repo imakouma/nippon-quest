@@ -1,15 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { build, loadConfigFromFile, resolveConfig } from 'vite';
-import {
-  existsSync,
-  readFileSync,
-  mkdirSync,
-  mkdtempSync,
-  realpathSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from 'node:fs';
+import { readFileSync, mkdirSync, mkdtempSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -22,7 +13,7 @@ afterEach(() => {
 });
 
 it(
-  'keeps the Aomori walk and its link exclusive to a prepared integrated preview',
+  'always includes the 3D walk and its link in the integrated preview only',
   { timeout: 30000 },
   async () => {
     const check = async (tools: boolean, preview: boolean, enabled: boolean) => {
@@ -37,7 +28,7 @@ it(
     await check(false, false, false);
     await check(true, false, false);
     await check(false, true, false);
-    await check(true, true, existsSync('experiments/aomori-3d/node_modules/three/package.json'));
+    await check(true, true, true);
   },
 );
 
@@ -171,10 +162,17 @@ it('serves the verified commit and refuses requests after switching away from th
     release = resolve;
   });
   let builds = 0;
+  const walk = 'experiments/aomori-3d/index.html';
+  const writeWalk = (dir: string) => {
+    mkdirSync(join(dir, 'experiments/aomori-3d'), { recursive: true });
+    writeFileSync(join(dir, walk), '<canvas id="field"></canvas>');
+  };
+  let includeWalk = true;
   const plugin = integratedPreview(async (_root, target) => {
     builds++;
     mkdirSync(target);
     writeFileSync(join(target, 'index.html'), 'replacement');
+    if (includeWalk) writeWalk(target);
     await unfinishedBuild;
   });
   const config = await resolveConfig(
@@ -188,6 +186,7 @@ it('serves the verified commit and refuses requests after switching away from th
   mkdirSync(dist, { recursive: true });
   const index = join(dist, 'index.html');
   writeFileSync(index, 'test');
+  writeWalk(dist);
   writeFileSync(
     join(dist, '.integrated-preview.json'),
     JSON.stringify({ root: realpathSync(root), head, modified: statSync(index).mtimeMs }),
@@ -255,6 +254,21 @@ it('serves the verified commit and refuses requests after switching away from th
   expect(JSON.parse((await request()).body).head).toBe(nextHead);
   expect(builds).toBe(2);
   expect(readFileSync(join(standardOutput, 'index.html'), 'utf8')).toBe('ordinary build');
+
+  // A matching commit stamp can belong to a build that silently omitted the walk.
+  rmSync(join(dist, walk));
+  const hokkaido = '/' + walk + '?region=hokkaido';
+  expect((await request(hokkaido)).body).toBe('next');
+  expect(builds).toBe(3);
+  expect(readFileSync(join(dist, walk), 'utf8')).toContain('id="field"');
+  rmSync(join(dist, walk));
+  includeWalk = false;
+  expect((await request()).status).toBe(503);
+  expect((await request(hokkaido)).status).toBe(503);
+  expect(readFileSync(index, 'utf8')).toBe('replacement');
+  includeWalk = true;
+  expect((await request()).status).toBe(200);
+  expect(readFileSync(join(dist, walk), 'utf8')).toContain('id="field"');
 
   git('switch', '--detach');
   expect((await request()).status).toBe(503);
