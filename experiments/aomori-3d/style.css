@@ -132,7 +132,16 @@
   flex-shrink: 0;
 }
 .trial-panel .nq-menu-title {
+  display: block;
+  min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
   font-size: inherit;
+}
+.trial-panel .nq-menu-head .nq-back {
+  flex: none;
+  white-space: nowrap;
 }
 .trial-panel .nq-opt {
   justify-content: center;
@@ -197,13 +206,26 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
-.travel-heading,
-.travel-routes > :nth-child(2),
+.travel-routes[data-group='chubu'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.travel-routes[data-group='chubu'] > :last-child {
+  grid-column: span 2;
+}
+.travel-groups,
+.travel-routes[data-group='north'] > :nth-child(2),
 .travel-routes .trial-boss-link {
   grid-column: 1 / -1;
 }
-.travel-heading {
-  text-align: center;
+.travel-groups {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.travel-groups .nq-opt[aria-pressed='true'] {
+  background: #44361b;
+  border-color: var(--nq-yellow);
   color: var(--nq-yellow);
 }
 .travel-routes .nq-opt,

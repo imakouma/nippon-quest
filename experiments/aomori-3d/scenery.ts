@@ -60,18 +60,31 @@ export class Scenery {
           this.place(shape, color, new T.Matrix4().multiplyMatrices(transform, matrix));
   }
 
-  intersects(bounds: readonly T.Box3[]): boolean {
+  private visitBounds(visit: (bounds: T.Box3) => boolean): boolean {
     const partBounds = new T.Box3();
     for (const sector of this.batches.values()) {
       for (const [shape, parts] of sector) {
         if (!shape.boundingBox) shape.computeBoundingBox();
         for (const { matrix } of parts) {
           partBounds.copy(shape.boundingBox!).applyMatrix4(matrix);
-          if (bounds.some((landmark) => landmark.intersectsBox(partBounds))) return true;
+          if (visit(partBounds)) return true;
         }
       }
     }
     return false;
+  }
+
+  intersects(bounds: readonly T.Box3[]): boolean {
+    return this.visitBounds((part) => bounds.some((obstacle) => obstacle.intersectsBox(part)));
+  }
+
+  bounds(): T.Box3 {
+    const bounds = new T.Box3();
+    this.visitBounds((part) => {
+      bounds.union(part);
+      return false;
+    });
+    return bounds;
   }
 
   finish(material = paint) {
@@ -165,7 +178,7 @@ function addApple(tree: Scenery, x: number, y: number, z: number, size: number, 
     return;
   }
   const tint =
-    regionId === 'fukushima'
+    regionId === 'fukushima' || regionId === 'yamanashi'
       ? rng.pick([0xff847b, 0xffaa82, 0xffb88a])
       : golden
         ? rng.pick([0xffbf15, 0xffda31, 0xffe137])
@@ -290,8 +303,9 @@ function blossomTree(tree: Scenery, x: number, y: number, z: number) {
   }
 }
 
-export function buildVegetation(occupied: ReadonlySet<number>, landmarkBounds: readonly T.Box3[]) {
+export function buildVegetation(occupied: ReadonlySet<number>, obstacleBounds: readonly T.Box3[]) {
   const plants = new Scenery();
+  const alpine = ['toyama', 'nagano', 'gifu', 'yamanashi', 'niigata', 'shizuoka'].includes(regionId);
   const apples = [0, 1, 2, 3].map(orchardTree);
   const pen = new T.Object3D();
   const rng = createRng(regionId + ':woodland');
@@ -302,8 +316,8 @@ export function buildVegetation(occupied: ReadonlySet<number>, landmarkBounds: r
       y = height(x, z);
     const tree = treeAt(x, z);
     if (structureTiles.has(i) || occupied.has(i)) continue;
-    // Nearby crowns and rocks can enter a landmark from outside its occupied tiles.
-    const nearby = landmarkBounds.filter(
+    // Nearby crowns and rocks can enter a model from outside its occupied tiles.
+    const nearby = obstacleBounds.filter(
       ({ min, max }) => min.x < x + 2 && max.x > x - 2 && min.z < z + 2 && max.z > z - 2,
     );
     const tilePlants = nearby.length ? new Scenery() : plants;
@@ -330,7 +344,7 @@ export function buildVegetation(occupied: ReadonlySet<number>, landmarkBounds: r
       tilePlants.put(stone, 0x92887a, x, y + 0.45, z, 0.94, 0.28, 0.94);
       tilePlants.put(stone, 0xb8af98, x, y + 0.65, z, 0.99, 0.14, 0.99);
     } else if (tree?.kind === 'forest') {
-      const spruce = regionId === 'hokkaido' && tree.variant === 1;
+      const spruce = (regionId === 'hokkaido' || alpine) && tree.variant === 1;
       const h = rng.next() * 0.28 + (spruce ? 0.94 : 0.62);
       tilePlants.put(branch, 0x713820, x, y + 0.2, z - 0.24, 0.17, 0.48, 0.17);
       const tone = spruce
@@ -353,6 +367,14 @@ export function buildVegetation(occupied: ReadonlySet<number>, landmarkBounds: r
           rng.next() * Math.PI,
         );
       }
+    } else if (alpine && id === 12) {
+      // The upland tile is still walkable. Keep the little summit at its north edge.
+      const h = 0.46 + 0.23 * (1 + Math.sin(x * 0.76 + z * 0.49));
+      tilePlants.put(rock, 0x6f7a6e, x, y + 0.088, z - 0.25, 1.01, 0.49, 0.77, 0.04, i);
+      tilePlants.put(crag, 0x717883, x - 0.08, y + h / 2, z - 0.31, 0.88, h, 0.535, -0.115, i);
+      tilePlants.put(crag, 0xafac9f, x + 0.229, y + 0.241, z - 0.21, 0.52, 0.541, 0.43, 0.216, -i);
+      if (h > 0.725)
+        tilePlants.put(crag, 0xf2f8f9, x - 0.046, y + h * 0.866, z - 0.31, 0.405, h * 0.32, 0.251, -0.115, i);
     } else if (id === 12 || id === 151 || id === 152 || id === 162) {
       const h = id === 152 ? 0.85 : 0.61;
       tilePlants.put(rock, 0x746e60, x, y + 0.09, z - 0.21, 0.96, h, 0.83, 0.3, i);

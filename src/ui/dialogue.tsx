@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from './i18n';
 import { createSpeaker } from './overlay';
+import { MichiruPortrait } from './MichiruPortrait';
 import { PixelIcon } from './PixelIcon';
 import { RubyLabel } from './RubyLabel';
 import { stripRuby } from './ruby';
@@ -146,6 +147,7 @@ export function DialogueOverlay({ lines, choices, onComplete }: DialogueProps) {
           }}
         />
       )}
+      {line.speaker === t('field.prologueFairy') && <MichiruPortrait className="nq-dlg-speaking-portrait" />}
       {asking && choices && (
         <div
           class="nq-win nq-dlg-choices"

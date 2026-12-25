@@ -1,12 +1,30 @@
 import data from '../../public/worldmap.json';
 import { regionMiniMapView } from '../../src/scenes/overworld/mapModels';
+import type { RegionMiniView } from '../../src/ui/field/RegionMiniMap';
 import type { WorldMapData } from '../../src/ui/field/worldMapModel';
-import { regionId, base, type Point } from './field';
+import { field, type Point } from './field';
 
-export function fieldMap({ x, z }: Point) {
+export function fieldMap({ x, z }: Point, source = field): RegionMiniView {
+  const { area, base } = source;
+  if (source.id.endsWith('-enclave')) {
+    // The inset is its own chart. Its coordinates cannot be projected onto the mainland.
+    const { key, tiles, width, height } = base;
+    const land: [number, number, number, number] = [0, 0, width - 1, height - 1];
+    return {
+      id: key,
+      width,
+      height,
+      rows: [],
+      areas: [],
+      here: 0,
+      hero: [x + 0.5, z + 0.5],
+      focus: land,
+      detail: { key, width, tiles, land },
+    };
+  }
   return regionMiniMapView({
     data: data as WorldMapData,
-    areaId: regionId,
+    areaId: area.id,
     base,
     heroOnBase: [x, z],
     revealAll: true,

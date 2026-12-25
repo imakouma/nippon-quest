@@ -2,10 +2,13 @@ import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { ROAD_TILE } from '../../src/core/world/ground';
 import { entranceIconScale } from '../../src/rendering/overworld/entranceIcons';
+import { chubuTown, isChubuTown } from './chubuTown';
+import { outdoorTarget } from './regions';
 import { createCottage } from './cottage';
 import { sapporoLodge } from './sapporo';
+import { ferryPier, kantoTown } from './kantoTown';
 import { regionId, height, objects, tileAt, tileSize } from './field';
-import type { Scenery } from './scenery';
+import { Scenery } from './scenery';
 import { addStructure } from './structures';
 import { station } from './station';
 
@@ -28,6 +31,25 @@ star.translate(0, 0, -0.095);
 
 function entrance(s: Scenery, x: number, y: number, z: number, target: string) {
   if (target.endsWith('-town')) {
+    if (
+      regionId === 'tokyo' ||
+      regionId === 'kanagawa' ||
+      regionId === 'chiba' ||
+      regionId === 'tochigi' ||
+      regionId === 'gunma'
+    ) {
+      const town = kantoTown(regionId);
+      town.position.set(x, y, z - 0.86);
+      s.model(town);
+      return;
+    }
+    if (isChubuTown(regionId)) {
+      const town = chubuTown(regionId);
+      town.position.set(x, y, z - 0.79);
+      s.model(town);
+      return;
+    }
+    if (regionId === 'tokyo-enclave' || regionId === 'niigata-enclave') return;
     const town = regionId === 'hokkaido' ? sapporoLodge() : createCottage(regionId);
     const span = entranceIconScale(target);
     const heightScale = regionId === 'aomori' ? 0.34 : 0.29;
@@ -76,8 +98,11 @@ function entrance(s: Scenery, x: number, y: number, z: number, target: string) {
   }
 }
 
-export function buildBuildings(s: Scenery) {
+export function buildBuildings(scene: Scenery) {
+  const bounds: T.Box3[] = [];
+  const identity = new T.Matrix4();
   for (const object of objects) {
+    const s = new Scenery();
     const x = object.x / tileSize;
     const z = object.y / tileSize;
     const y = height(x, z);
@@ -86,6 +111,13 @@ export function buildBuildings(s: Scenery) {
       const w = (object.width ?? tileSize) / tileSize;
       const d = Number(prop('h') ?? 1);
       addStructure(s, String(prop('kind')), x + (w - 1) / 2, y, z + (d - 1) / 2, w, d);
+    } else if (
+      (object.type === 'transition' && outdoorTarget(prop('targetMap'))) ||
+      (object.type === 'interPrefectureLink' && prop('travelMode') === 'ferry')
+    ) {
+      const dock = ferryPier(tileAt(x + 1, z) === 3);
+      dock.position.set(x, y, z);
+      s.model(dock);
     } else if (object.type === 'transition') {
       entrance(s, x, y, z, String(prop('targetMap')));
     } else if (
@@ -123,5 +155,11 @@ export function buildBuildings(s: Scenery) {
       s.put(soft, 0xa86738, x, y + 0.79, z - 0.19, 0.8, 0.53, 0.16);
       s.put(star, 0xcbd2dd, x, y + 0.79, z - 0.19, 1, 1, 1);
     }
+    const footprint = s.bounds();
+    if (!footprint.isEmpty()) {
+      bounds.push(footprint);
+      scene.stamp(s, identity);
+    }
   }
+  return bounds;
 }

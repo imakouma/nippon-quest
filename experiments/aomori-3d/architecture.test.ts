@@ -1,8 +1,9 @@
-import { Box3, BoxGeometry, InstancedMesh, Mesh, Vector3 } from 'three';
+import { Box3, BoxGeometry, InstancedMesh, Matrix4, Mesh, Vector3 } from 'three';
 import { expect, test } from 'vitest';
 import { createField } from './fieldModel';
 import { regionIds } from './regions';
 import { landmarks, tileSize } from './field';
+import { buildBuildings } from './buildings';
 import { buildLandmarks, placeLandmark } from './landmarks';
 import { buildVegetation, Scenery } from './scenery';
 
@@ -43,6 +44,34 @@ test('名所の立体範囲に入る背景パーツを除き、周囲の背景�
   expect(bounds).toHaveLength(60);
   expect(after).toBeGreaterThan(0);
   expect(after).toBeLessThan(before);
+});
+
+test('弘前の看板を含む全模型に木や岩がめり込まない', () => {
+  const scene = new Scenery();
+  const { occupied, bounds } = buildLandmarks(scene);
+  const buildings = buildBuildings(scene);
+  const obstacles = [...bounds, ...buildings];
+  const signs = [new Vector3(41, 0.79, 87 - 0.19), new Vector3(44, 0.79, 86 - 0.19)];
+  const signBounds = buildings.filter((bound) =>
+    signs.some(({ x, z }) => x >= bound.min.x && x <= bound.max.x && z >= bound.min.z && z <= bound.max.z),
+  );
+  expect(signBounds.length).toBeGreaterThanOrEqual(2);
+  const matrix = new Matrix4();
+  const part = new Box3();
+  function overlaps(group: ReturnType<typeof buildVegetation>, targets: readonly Box3[]) {
+    for (const mesh of group.children) {
+      if (!(mesh instanceof InstancedMesh)) continue;
+      mesh.geometry.computeBoundingBox();
+      for (let i = 0; i < mesh.count; i++) {
+        mesh.getMatrixAt(i, matrix);
+        part.copy(mesh.geometry.boundingBox!).applyMatrix4(matrix);
+        if (targets.some((bound) => bound.intersectsBox(part))) return true;
+      }
+    }
+    return false;
+  }
+  expect(overlaps(buildVegetation(occupied, bounds), signBounds)).toBe(true);
+  expect(overlaps(buildVegetation(occupied, obstacles), obstacles)).toBe(false);
 });
 
 test('背景パーツの幅・奥行き・高さを比較する', () => {

@@ -110,8 +110,7 @@ export function integratedPreview(compile = compilePreview): Plugin {
     let preserveBackup = false;
     try {
       await compile(root, next);
-      if (!existsSync(resolve(next, walkEntry)))
-        throw new Error('統合版に北海道・東北の3D散策ページがありません。');
+      if (!existsSync(resolve(next, walkEntry))) throw new Error('統合版に3D散策ページがありません。');
       if (currentHead() !== head || git(root, 'status', '--porcelain', '--untracked-files=no'))
         throw new Error('ビルド中に統合版が更新されました。再読み込みしてください。');
       writeFileSync(

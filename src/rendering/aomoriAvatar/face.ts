@@ -2,8 +2,6 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createHair } from './hair';
 
-const skin = 0xffbc8d;
-const skinTint = new T.Color(skin);
 const blush = new T.Color(0xf78a65);
 const shadow = new T.Color(0xcd7d58);
 type Point = [number, number, number];
@@ -33,11 +31,13 @@ function oval(color: number, at: Point, radii: Point) {
   return paint(new T.SphereGeometry(1, 24, 18).scale(...radii).translate(...at), color);
 }
 
-function cheeks() {
+function cheeks(skin: number, custom: boolean) {
+  const skinTint = new T.Color(skin);
   const head = paint(new T.SphereGeometry(1, 68, 48).scale(78, 75, 75).translate(0, 18, 5), skin);
   const vertices = head.getAttribute('position'),
     colors = head.getAttribute('color');
   const tint = new T.Color();
+  const shade = custom ? skinTint.clone().multiplyScalar(0.54) : shadow;
   for (let i = 0; i < vertices.count; i++) {
     const y = vertices.getY(i),
       z = vertices.getZ(i);
@@ -46,8 +46,8 @@ function cheeks() {
     const flush = Math.exp(-(((Math.abs(x) - 46) / 18) ** 2 + ((y + 22) / 10) ** 2));
     tint
       .copy(skinTint)
-      .lerp(blush, flush * 0.55)
-      .lerp(shadow, 0.4 * T.MathUtils.smoothstep(y, 18, 54));
+      .lerp(blush, flush * (custom ? 0.18 : 0.55))
+      .lerp(shade, 0.4 * T.MathUtils.smoothstep(y, 18, 54));
     colors.setXYZ(i, tint.r, tint.g, tint.b);
   }
   head.computeVertexNormals();
@@ -93,11 +93,24 @@ function curve(color: number, points: [number, number][], radius: number, lift: 
   return paint(new T.TubeGeometry(path, 18, radius, 8, false), color);
 }
 
-export function createFace() {
+interface FaceLook {
+  skin: string;
+  hair: string;
+  cap?: string;
+  hairStyle: number;
+  eyes: number;
+  iris: string;
+  jaw: number;
+}
+
+export function createFace(look?: FaceLook) {
+  const skin = look ? new T.Color(look.skin).getHex() : 0xffbc8d;
+  const iris = look ? new T.Color(look.iris) : undefined;
+
   const material = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.87 });
   const face = new T.Group();
   const features = [
-    cheeks(),
+    cheeks(skin, !!look),
     oval(skin, [0, -19, 74], [4.2, 4.2, 5.8]),
     curve(
       0x9b482a,
@@ -116,7 +129,11 @@ export function createFace() {
   for (const side of [-1, 1]) {
     features.push(
       oval(skin, [side * 74, -14, 1], [17.5, 20, 12]),
-      oval(0xdd895f, [side * 79, -13, 9], [9.6, 11.8, 5]),
+      oval(
+        look ? new T.Color(skin).multiplyScalar(0.65).getHex() : 0xdd895f,
+        [side * 79, -13, 9],
+        [9.6, 11.8, 5],
+      ),
       curve(
         0x463438,
         [
@@ -132,7 +149,15 @@ export function createFace() {
     eyes.push(
       disc(side * 33, -3, 16.2, 16.7, 0.75, 0xe3c9b7, 0xfff9ee),
       disc(side * 31.8, -3, 11.9, 15.6, 1.35, 0x2d1d1e, 0x4c2c20),
-      disc(side * 31.8, -3, 10.7, 14.3, 1.86, 0x261619, 0x9f6240),
+      disc(
+        side * 31.8,
+        -3,
+        10.7,
+        14.3,
+        1.86,
+        iris?.clone().multiplyScalar(0.34).getHex() ?? 0x261619,
+        iris?.getHex() ?? 0x9f6240,
+      ),
       disc(side * 31.6, -2, 5.4, 8.6, 2.39, 0x26191b),
       disc(side * 31.8 + 3.7, 4.7, 2.35, 2.75, 2.92, 0xffffff),
       curve(
@@ -153,9 +178,26 @@ export function createFace() {
   const head = new T.Mesh(mergeGeometries(features), material);
   const gaze = new T.Mesh(mergeGeometries(eyes), material);
   head.receiveShadow = gaze.receiveShadow = true;
-  face.add(head, gaze, createHair(material));
+  face.add(head, gaze, createHair(material, look?.hair, look?.hairStyle, look?.cap));
+  if (look?.jaw) {
+    const vertices = head.geometry.getAttribute('position');
+    for (let i = 0; i < vertices.count; i++) {
+      const jaw = 1 - T.MathUtils.smoothstep(vertices.getY(i), -46, -14);
+      vertices.setX(i, vertices.getX(i) * (1 + jaw * (look.jaw === 1 ? 0.19 : -0.18)));
+    }
+    head.geometry.computeVertexNormals();
+  }
   // The closed eyelid follows the surface even as the eyes narrow.
   const positions = gaze.geometry.getAttribute('position');
+  if (look?.eyes) {
+    for (let i = 0; i < positions.count; i++) {
+      const x = positions.getX(i);
+      const y = positions.getY(i);
+      const py = -3 + (y + 3) * 0.77 + (look.eyes === 1 ? 3 : -3);
+      positions.setXYZ(i, x, py, positions.getZ(i) + depth(x, py) - depth(x, y));
+    }
+    gaze.geometry.computeVertexNormals();
+  }
   const closed = positions.clone();
   for (let i = 0; i < positions.count; i++) {
     const x = positions.getX(i),
