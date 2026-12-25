@@ -6,6 +6,7 @@ import { buildGround } from './land';
 import { buildRiver } from './river';
 import { buildVegetation, Scenery } from './scenery';
 import { buildBuildings } from './buildings';
+import { buildAppleTown } from './appleTown';
 import { buildLandmarks } from './landmarks';
 
 import { start, height } from './field';
@@ -68,6 +69,7 @@ export function createFieldRenderer(
   context: WebGL2RenderingContext,
   orbit: Orbit,
   appearance?: HeroAppearance,
+  town = false,
 ) {
   const renderer = new T.WebGLRenderer({ canvas, context, antialias: true, alpha: false });
   renderer.shadowMap.enabled = true;
@@ -91,16 +93,28 @@ export function createFieldRenderer(
   scene.add(sun, sun.target, sky);
   const terrainPaint = new T.MeshLambertMaterial();
   const ground = new Scenery();
-  const { occupied, bounds } = buildLandmarks(ground);
-
-  const { grass, guide } = buildGround(ground, occupied);
-  const buildingBounds = buildBuildings(ground);
-  const vegetation = buildVegetation(occupied, [...bounds, ...buildingBounds]);
-  const river = buildRiver();
+  const guide = new T.Group();
+  guide.visible = false;
+  let groundMaterial: T.MeshLambertMaterial;
+  let updateWater: ((now: number) => void) | undefined;
+  if (town) {
+    const layout = buildAppleTown(ground);
+    groundMaterial = layout.material;
+    scene.add(layout.ground);
+  } else {
+    const { occupied, bounds } = buildLandmarks(ground);
+    const { grass, guide: fieldGuide } = buildGround(ground, occupied);
+    const buildingBounds = buildBuildings(ground);
+    const vegetation = buildVegetation(occupied, [...bounds, ...buildingBounds]);
+    const river = buildRiver();
+    groundMaterial = grass.material;
+    updateWater = (now) => river.animate(now);
+    fieldGuide.visible = true;
+    guide.add(fieldGuide);
+    scene.add(grass, river.group, vegetation);
+  }
   const haru = createHaru(appearance);
-  // Only terrain and buildings use the cutaway. Trees stay opaque.
-  const landscape = ground.finish(terrainPaint);
-  scene.add(grass, guide, river.group, landscape, vegetation, haru.root);
+  scene.add(guide, ground.finish(terrainPaint), haru.root);
   const focus = new T.Vector3();
   const noise = createRng('aomori:surface');
   const grain = new T.DataTexture(
@@ -113,7 +127,7 @@ export function createFieldRenderer(
   grain.magFilter = T.LinearFilter;
   grain.minFilter = T.LinearMipmapLinearFilter;
   grain.generateMipmaps = grain.needsUpdate = true;
-  surfaceDetail(grass.material, focus, grain);
+  surfaceDetail(groundMaterial, focus, grain);
   surfaceDetail(terrainPaint, focus, grain);
 
   const contact = new T.Mesh(
@@ -139,6 +153,7 @@ export function createFieldRenderer(
   let viewportHeight = 0;
   let last = performance.now();
   const target = new T.Vector3(start.x, height(start.x, start.z) + 1.15, start.z);
+  let firstTownFrame = town;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let lastView = '';
   function frame(now: number, pose: FieldPose, advance?: (delta: number) => FieldPose) {
@@ -167,8 +182,12 @@ export function createFieldRenderer(
     haru.root.rotation.y += Math.atan2(Math.sin(yaw), Math.cos(yaw)) * (1 - Math.exp(-delta * 0.025));
     contact.position.set(x, y + 0.025, z);
     haru.animate(now / 1000, phase, moving);
-    river.animate(now / 1000);
+    updateWater?.(now / 1000);
 
+    if (firstTownFrame) {
+      target.set(x, y + 1.15, z);
+      firstTownFrame = false;
+    }
     const follow = reduced.matches ? 1 : 1 - Math.exp(-delta * 0.014);
     target.x += (x - target.x) * follow;
     target.z += (z - target.z) * follow;
