@@ -60,18 +60,31 @@ export class Scenery {
           this.place(shape, color, new T.Matrix4().multiplyMatrices(transform, matrix));
   }
 
-  intersects(bounds: readonly T.Box3[]): boolean {
+  private visitBounds(visit: (bounds: T.Box3) => boolean): boolean {
     const partBounds = new T.Box3();
     for (const sector of this.batches.values()) {
       for (const [shape, parts] of sector) {
         if (!shape.boundingBox) shape.computeBoundingBox();
         for (const { matrix } of parts) {
           partBounds.copy(shape.boundingBox!).applyMatrix4(matrix);
-          if (bounds.some((landmark) => landmark.intersectsBox(partBounds))) return true;
+          if (visit(partBounds)) return true;
         }
       }
     }
     return false;
+  }
+
+  intersects(bounds: readonly T.Box3[]): boolean {
+    return this.visitBounds((part) => bounds.some((obstacle) => obstacle.intersectsBox(part)));
+  }
+
+  bounds(): T.Box3 {
+    const bounds = new T.Box3();
+    this.visitBounds((part) => {
+      bounds.union(part);
+      return false;
+    });
+    return bounds;
   }
 
   finish(material = paint) {
@@ -290,7 +303,7 @@ function blossomTree(tree: Scenery, x: number, y: number, z: number) {
   }
 }
 
-export function buildVegetation(occupied: ReadonlySet<number>, landmarkBounds: readonly T.Box3[]) {
+export function buildVegetation(occupied: ReadonlySet<number>, obstacleBounds: readonly T.Box3[]) {
   const plants = new Scenery();
   const apples = [0, 1, 2, 3].map(orchardTree);
   const pen = new T.Object3D();
@@ -302,8 +315,8 @@ export function buildVegetation(occupied: ReadonlySet<number>, landmarkBounds: r
       y = height(x, z);
     const tree = treeAt(x, z);
     if (structureTiles.has(i) || occupied.has(i)) continue;
-    // Nearby crowns and rocks can enter a landmark from outside its occupied tiles.
-    const nearby = landmarkBounds.filter(
+    // Nearby crowns and rocks can enter a model from outside its occupied tiles.
+    const nearby = obstacleBounds.filter(
       ({ min, max }) => min.x < x + 2 && max.x > x - 2 && min.z < z + 2 && max.z > z - 2,
     );
     const tilePlants = nearby.length ? new Scenery() : plants;
