@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { createRng } from '../../src/core/rng';
 import type { HeroAppearance } from '../../src/rendering/characters';
-import { createHaru } from './haru';
+import { createHaru } from '../../src/rendering/aomoriAvatar/haru';
 import { buildGround } from './land';
 import { buildRiver } from './river';
 import { buildVegetation, Scenery } from './scenery';

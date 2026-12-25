@@ -1,6 +1,6 @@
 import * as T from 'three';
-import { heroLook, type HeroAppearance } from '../../src/rendering/characters';
-import { HERO_IRIS_COLORS } from '../../src/rendering/heroHighDetail';
+import { heroLook, type HeroAppearance } from '../characters';
+import { HERO_IRIS_COLORS } from '../heroHighDetail';
 import { createFace } from './face';
 import { createOutfit } from './outfit';
 
