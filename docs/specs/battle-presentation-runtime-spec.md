@@ -1,10 +1,10 @@
 # Spec: Battle presentation runtime
 
-## 青森と西日本の3D戦闘
+## 全国の3D戦闘
 
-青森のマナビモノ戦とライバル戦、西日本29府県と地方ボス6体を含む321体の戦闘では、敵と味方のモデルがそろい、ハードウェアで WebGL 2 が利用できるときに3Dの戦闘を表示する。西日本の変身後の姿は29種類ある。描画に失敗した場合は従来の戦闘画面で続行する。技・問題・報酬・フィールド復帰は通常の戦闘処理を使う。通常の冒険ではセーブと出現場所に応じた背景を維持する。
+青森30体、岩手の御三家と地方ボスを含む東日本の残り191体、西日本321体の計542体と、青森のライバル戦に対応する。敵と味方のモデルがそろい、ハードウェアで WebGL 2 が利用できるときに3Dの戦闘を表示する。描画に失敗した場合は従来の戦闘画面で続行する。技・問題・報酬・フィールド復帰は通常の戦闘処理を使う。通常の冒険ではセーブと出現場所に応じた背景を維持する。
 
-[体験バトル](https://nippon-quest-bay.vercel.app/?debug=battle&battleView=3d&party=aomori&enemy=osaka-juwanasu-zamurai&arena=farm&lv=5&pick=1)はセーブを更新しない。相手と8種類の背景を選べる。変身ボタンは姿の比較用で、戦闘では通常の変身条件に従う。3D表示ができない場合、一覧では静止画で姿を確認できる。
+[北海道から始める体験バトル](https://nippon-quest-bay.vercel.app/?debug=battle&battleView=3d&party=aomori&enemy=hokkaido-kitakon&arena=forest&lv=5&pick=1)と[大阪から始める体験バトル](https://nippon-quest-bay.vercel.app/?debug=battle&battleView=3d&party=aomori&enemy=osaka-juwanasu-zamurai&arena=farm&lv=5&pick=1)はセーブを更新しない。相手と8種類の背景を選べる。変身後の姿は青森1種類、東日本の残り22種類、西日本29種類。ロクフユノオウは2段階の変身を順に見比べられる。戦闘では通常の変身条件に従う。3D表示ができない場合、一覧では静止画で姿を確認できる。
 
 ## Objective
 
