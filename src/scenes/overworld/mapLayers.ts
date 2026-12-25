@@ -1,6 +1,5 @@
 import type Phaser from 'phaser';
 import { terrainElevationFromObjects, type TerrainElevation } from '../../core/world/terrainElevation';
-import { addAppleTown3d } from '../../rendering/overworld/appleTown3d';
 import { addOverworldViewLayer } from '../../rendering/overworld/viewLayer';
 import { addRealWorldLandmarks, type RegisterLandmarks } from './realWorldLandmarks';
 import type { MapKind } from './geography';
@@ -34,14 +33,12 @@ export function createMapLayers(
   }
 
   const background = map.createLayer('background', tileset, 0, 0);
-  const town3d = mapKey === 'aomori-town' && addAppleTown3d(scene, map, elevation);
   if (
-    town3d ||
-    ((kind === 'field' || kind === 'enclave') &&
-      addOverworldViewLayer(scene, map, tileSize, elevation, mapKey === 'aomori-field'))
+    (kind === 'field' || kind === 'enclave') &&
+    addOverworldViewLayer(scene, map, tileSize, elevation, mapKey === 'aomori-field')
   )
     background?.setVisible(false);
-  const hasTownDecor = town3d || (town && presentTownLayers(scene, town));
+  const hasTownDecor = town && presentTownLayers(scene, town);
   if (map.getLayer('decor') && !hasTownDecor) map.createLayer('decor', tileset, 0, 0);
 
   const collision = map.createLayer('collision', tileset, 0, 0);
