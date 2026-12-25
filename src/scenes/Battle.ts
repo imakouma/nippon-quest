@@ -1188,7 +1188,15 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private async animate(event: BattleEvent): Promise<void> {
-    await Promise.all([this.animator.play(event), this.orchard?.play(event)]);
+    const stageHandlesSkill =
+      this.orchard?.mounted() &&
+      event.t === 'act' &&
+      event.command === 'skill' &&
+      this.state.log.some(
+        (item) => item.t === 'damage' && item.actionId === event.actionId && item.amount > 0,
+      );
+    if (stageHandlesSkill && event.side === 'enemy') this.lastEnemyStyle = 'skill';
+    await Promise.all([this.animator.play(event, stageHandlesSkill), this.orchard?.play(event)]);
   }
   private async heroSlash(): Promise<void> {
     const sp = this.heroSprite;

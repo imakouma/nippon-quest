@@ -360,7 +360,8 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
       const move = skill?.element;
       tone = move === 'mori' ? 1 : move === 'mizu' ? 2 : move === 'hino' ? 0 : move === 'denki' ? 4 : 3;
       if (number) number.textContent = amount ? '−' + amount : '';
-      await animate(reduced.matches ? 520 : guard ? 940 : 1540, (p) => {
+      const duration = guard ? 940 : skill && hit ? 1050 : 1540;
+      await animate(reduced.matches ? 520 : duration, (p) => {
         launch = reduced.matches ? -1 : p;
         if (p >= 0.625 && !struck) {
           apply?.();
