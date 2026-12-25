@@ -92,7 +92,11 @@ export function connectOrchard(
       console.warn('3D battle unavailable', err);
     });
   return {
-    mounted: () => field !== undefined,
+    handlesSkill: (event: BattleEvent) =>
+      field !== undefined &&
+      event.t === 'act' &&
+      event.command === 'skill' &&
+      state().log.some((item) => item.t === 'damage' && item.actionId === event.actionId && item.amount > 0),
     async reveal(duration: number) {
       // A late module must not replace the stage once the entrance has begun.
       let timeout: ReturnType<typeof setTimeout> | undefined;

@@ -10,7 +10,12 @@ import type { GameState } from '../../core/state/schema';
 import type { DialogueLine } from '../../ui/dialogue';
 import { t } from '../../ui/i18n';
 import type { BattleSceneData } from '../battle/contracts';
-import { aomoriChapterAfter, aomoriChapterBefore, type AomoriStoryField } from './aomoriChapter';
+import {
+  aomoriChapterAfter,
+  aomoriChapterBefore,
+  aomoriGateOverride,
+  type AomoriStoryField,
+} from './aomoriChapter';
 import {
   completeKodamaruStory,
   kagurabiRescueLines,
@@ -79,6 +84,11 @@ export function settleRegionStoryBattle(
         : rescue === 'nebuta'
           ? setAomoriKagurabiPhase(reward, 'following')
           : reward;
+  const towadaGate = ['hirosaki', 'towada'] as const;
+  const towadaOpened =
+    area === 'aomori' &&
+    aomoriGateOverride(game, towadaGate) === false &&
+    aomoriGateOverride(state, towadaGate) === true;
   const lines = [
     { text: t('field.regionBossDown', { region: rb.region.name }) },
     ...(awarded > 0 ? [{ text: t('field.trialCoreReward', { n: awarded }) }] : []),
@@ -88,9 +98,10 @@ export function settleRegionStoryBattle(
         ? izumikoAfter()
         : rescue === 'sannai'
           ? []
-          : ((area === 'aomori' ? aomoriChapterAfter(game, rb.regionId) : undefined) ??
+          : ((area === 'aomori' ? aomoriChapterAfter(state, rb.regionId) : undefined) ??
             regionBossStoryLines(area, rb.regionId, rb.boss.def.name))),
   ];
+  if (towadaOpened) lines.push({ text: t('field.aomoriTowada.opened') });
   return { state, rescue, lines };
 }
 

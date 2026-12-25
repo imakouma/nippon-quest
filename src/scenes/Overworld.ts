@@ -1261,14 +1261,13 @@ export class OverworldScene extends Phaser.Scene {
     await this.wait(650);
     playSfx('victory');
     for (const g of opened) {
+      if (area.id === 'aomori' && aomoriGateOverride(gs, g.between) === false) continue;
       const to = this.regionDef(g.between.find((id) => id !== rb.regionId) ?? g.between[1]);
       lines.push({ text: t('field.gateOpened', { to: to?.name ?? '' }) });
     }
     if (dungeonOpened) lines.push({ text: t('field.dungeonOpened') });
     await finishRegionStoryBattle(this.plazaField(), rescue, lines);
   }
-
-  /** エリアに 入った：名前を 出す（おなじ エリアの 中では 出さない） */
   private enterRegion(x: number, y: number): void {
     const id = this.regionAt(x, y);
     if (!id || id === this.currentRegion) return;
@@ -2596,13 +2595,15 @@ export class OverworldScene extends Phaser.Scene {
       links: this.interPrefecture.entries(),
       player: this.player?.active ? this.playerTile() : [0, 0],
       ...aomoriGuidePoints(this.mapKey, this.map, this.roots.get('travel')),
+      regionAt: (x, y) => this.regionAt(x, y),
+      passable: (from, delta) => this.movementDecisionAt(from, delta).kind === 'move',
       tracked: this.registry.get('adventureGoal') as
         { areaId: string; id: string; regionId?: string } | undefined,
     });
     const target = guidance?.target;
     const targetVisible =
       this.michiruGuide?.setViewTarget(target, this.playerTile(), this.cameras.main.worldView) ?? false;
-    if (guidance && target && this.michiruGuide && !targetVisible) {
+    if (guidance && target && this.michiruGuide && (guidance.forceArrow || !targetVisible)) {
       const player = this.playerTile();
       const waypoint = this.michiruGuide.arrowTarget(player, target);
       guidance = {
