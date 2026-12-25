@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { DialogueLine } from '../dialogue';
 import { t } from '../i18n';
+import { MichiruPortrait } from '../MichiruPortrait';
 import { RubyLabel } from '../RubyLabel';
 import { TypedText, useTypewriter } from '../typewriter';
 import { useModalFocus } from '../useModalFocus';
@@ -155,7 +156,7 @@ export function CutsceneOverlay({
           </span>
           <span class={`nq-cutscene-character nq-cutscene-fairy ${fairyActive ? 'is-speaking' : ''}`}>
             <span class="nq-cutscene-character-light" />
-            <img src={fairyArt} alt="" draggable={false} />
+            <MichiruPortrait className="nq-cutscene-fairy-model" fallback={fairyArt} />
           </span>
           <span class="nq-cutscene-ground" />
           <span class="nq-cutscene-vignette" />
@@ -192,6 +193,9 @@ export function CutsceneOverlay({
           aria-label={t('cutscene.advance')}
           onClick={advance}
         />
+      )}
+      {fairyActive && illustration && illustration !== failedIllustration && (
+        <MichiruPortrait className="nq-cutscene-speaking-portrait" />
       )}
       <div id="nq-cutscene-dialogue" class={`nq-cutscene-dialogue ${!line.speaker ? 'is-narration' : ''}`}>
         {line.speaker && (

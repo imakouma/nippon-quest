@@ -358,6 +358,19 @@ body {
   background: var(--nq-night);
   pointer-events: none;
 }
+.nq-dlg-speaking-portrait {
+  position: absolute;
+  right: 34px;
+  bottom: 166px;
+  width: 164px;
+  height: 164px;
+  pointer-events: none;
+}
+.nq-dlg-speaking-portrait canvas {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 3px 5px #101421);
+}
 .nq-dlg-box {
   position: absolute;
   left: 24px;
