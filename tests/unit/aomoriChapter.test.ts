@@ -59,6 +59,7 @@ import {
   aomoriFinalBattleLines,
   aomoriFestivalResult,
   aomoriGateOverride,
+  aomoriRegionalDefeat,
   AOMORI_FINAL_BATTLE,
   isAomoriFinalSignAvailable,
   visitAomoriStoryPlace,
@@ -87,6 +88,30 @@ it('shows town story signs only while the associated finale activity is availabl
   expect(visible()).toEqual(['ending']);
   game.progress.areaSigns.push('aomori');
   expect(visible()).toEqual([]);
+});
+
+it.each([
+  ['hirosaki', false, 'つぎは 白神', '弘前側の関所'],
+  ['shirakami', false, 'つぎは 弘前', '弘前側の関所'],
+  ['hirosaki', true, '弘前側の関所', 'つぎは 白神'],
+  ['shirakami', true, '弘前側の関所', 'つぎは 弘前'],
+])('青森の合流案内は勝利済みの地域に合わせる (%s, %s)', (region, both, wanted, unwanted) => {
+  const game = completeAomoriIzumiko(start());
+  if (both)
+    game.progress.eventsDone.push(regionBossFlag('aomori', region === 'hirosaki' ? 'shirakami' : 'hirosaki'));
+  const boss = {
+    regionId: region,
+    region: { name: region },
+    boss: { def: { name: 'ぬし' } },
+  } as Parameters<typeof settleRegionStoryBattle>[2];
+  const result = settleRegionStoryBattle(game, 'aomori', boss);
+  const lines = result.lines
+    .map(({ text }) => text)
+    .join(' ')
+    .replace(/\[[^\]]*\]/g, '');
+  expect(result.lines.some(({ text }) => text === ja.field.aomoriTowada.opened)).toBe(both);
+  expect(lines).toContain(wanted);
+  expect(lines).not.toContain(unwanted);
 });
 
 describe('青森編の進行', () => {
@@ -211,6 +236,68 @@ describe('青森編の進行', () => {
     ]);
   });
 
+  it.each([true, false])('案内台では暗門の完了状態に合う台詞だけを出す (%s)', async (forestDone) => {
+    let game = completeAomoriIzumiko(start());
+    game.progress.eventsDone.push('story.aomori.28');
+    if (forestDone) game.progress.eventsDone.push('story.aomori.30');
+    const field = {
+      gs: () => game,
+      setGame: (state: GameState) => {
+        game = state;
+      },
+      talk: vi.fn<(lines: DialogueLine[]) => Promise<void>>().mockResolvedValue(undefined),
+      choose: vi.fn(async () => 1),
+    };
+    await visitAomoriStoryPlace(field, 'story.shirakami.13');
+    const lines = field.talk.mock.calls.flatMap(([lines]) => lines);
+    expect(lines.some(({ text }) => text.includes('暗門からも、灯りが 見えた'))).toBe(forestDone);
+    expect(lines.some(({ text }) => text.includes('暗門の ほうは まだ 暗い'))).toBe(!forestDone);
+    expect(game.progress.eventsDone).toContain('story.aomori.13');
+    await aomoriRegionalDefeat(field, 'shirakami');
+    expect(field.talk.mock.lastCall?.[0][0]?.text).toBe(ja.field.shirakamiForest.defeat);
+  });
+
+  it.each([0, 1])('西目屋の木工小屋ではりんごの所持に応じて台詞を出す (%s)', async (appleCount) => {
+    let game = completeAomoriIzumiko(start());
+    game.inventory['aomori-ringo'] = appleCount;
+    const field = {
+      gs: () => game,
+      setGame: (state: GameState) => {
+        game = state;
+      },
+      talk: vi.fn<(lines: DialogueLine[]) => Promise<void>>().mockResolvedValue(undefined),
+      choose: vi.fn(async () => 0),
+    };
+    await visitAomoriStoryPlace(field, 'story.shirakami.28');
+    const lines = field.talk.mock.calls.flatMap(([lines]) => lines);
+    expect(lines.some(({ text }) => text.includes('りんごを 持ってきた'))).toBe(appleCount > 0);
+    expect(game.progress.eventsDone).toContain('story.aomori.28');
+    expect(game.progress.eventsDone).not.toContain('story.aomori.13');
+    expect(lines.some(({ text }) => text.includes('横の小窓'))).toBe(false);
+  });
+
+  it.each([true, false])('桜守の会話を正解の前後とりんご園の訪問状態で切り替える (%s)', async (visited) => {
+    const game = completeAomoriIzumiko(start());
+    if (visited) game.progress.eventsDone.push('story.aomori.9');
+    const field = {
+      gs: () => game,
+      setGame: vi.fn(),
+      talk: vi.fn<(lines: DialogueLine[]) => Promise<void>>().mockResolvedValue(undefined),
+      choose: vi.fn(async (_lines: DialogueLine[], _choices: string[]) => 0),
+    };
+    await visitAomoriStoryPlace(field, 'story.hirosaki.32');
+    expect(field.talk.mock.invocationCallOrder[0]).toBeLessThan(field.choose.mock.invocationCallOrder[0]!);
+    const after = field.talk.mock.lastCall![0].map(({ text }) => text).join(' ');
+    expect(after.includes('園で 見た')).toBe(visited);
+    expect(after.includes('りんご園でも')).toBe(!visited);
+
+    game.progress.eventsDone.push('story.aomori.9', 'story.aomori.11', 'story.aomori.32');
+    await aomoriChapterBefore(field, 'hirosaki');
+    expect(field.choose.mock.lastCall![0].map(({ text }) => text).join(' ')).not.toContain('ひと休');
+    await aomoriRegionalDefeat(field, 'hirosaki');
+    expect(field.talk.mock.lastCall![0][0]?.text).toBe(ja.field.hirosakiSakura.defeat);
+  });
+
   it.each(STORY_COMPANION_IDS)('%s で各地域の看板を解き、見送り後に県をクリアする', async (partner) => {
     let game = setAomoriRikuResult(chooseStoryCompanion(completeAomoriIzumiko(start()), partner), true);
     const field = {
@@ -229,7 +316,9 @@ describe('青森編の進行', () => {
         expect(game.progress.eventsDone).not.toContain('story.aomori.86');
         expect(field.talk.mock.lastCall?.[0][0]?.text).toContain('作業小屋');
       }
-      for (const { id } of region === 'final' ? chapter.activities : [...chapter.activities].reverse()) {
+      for (const { id } of ['final', 'shirakami'].includes(region)
+        ? chapter.activities
+        : [...chapter.activities].reverse()) {
         if (region === 'final' && id === 87) continue;
         field.choose.mockResolvedValueOnce(id % 2 === 0 ? 1 : 0);
         await visitAomoriStoryPlace(field, `story.${region}.${id}`);

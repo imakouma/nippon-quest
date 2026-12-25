@@ -41,7 +41,28 @@ interface GuidanceInput {
   aomoriMusubiGrass?: number;
   aomoriOrchard?: number;
   aomoriBridge?: number;
+  aomoriSakura?: number;
+  aomoriWoodshop?: number;
+  aomoriLantern?: number;
+  aomoriForest?: number;
+  regionAt?(x: number, y: number): string | null;
+  passable?(from: [number, number], delta: [number, number]): boolean;
   tracked?: { areaId: string; id: string; regionId?: string } | null;
+}
+
+function gateExit(input: GuidanceInput, destination: string): number | undefined {
+  const [fromX, fromY] = input.player;
+  const directions: [number, number][] = [
+    [0, -1],
+    [1, 0],
+    [0, 1],
+    [-1, 0],
+  ];
+  for (const delta of directions) {
+    const [x, y] = [fromX + delta[0], fromY + delta[1]];
+    if (input.regionAt?.(x, y) === destination && input.passable?.(input.player, delta))
+      return y * input.width + x;
+  }
 }
 
 /** Guide destinations use the same authored Tiled points as the field. */
@@ -60,6 +81,10 @@ export function aomoriGuidePoints(mapKey: string, map: Phaser.Tilemaps.Tilemap, 
     aomoriMusubiGrass: tileFor('guide.aomori.musubi-grass'),
     aomoriOrchard: tileFor('story.hirosaki.9'),
     aomoriBridge: tileFor('story.hirosaki.11'),
+    aomoriSakura: tileFor('story.hirosaki.32'),
+    aomoriWoodshop: tileFor('story.shirakami.28'),
+    aomoriLantern: tileFor('story.shirakami.13'),
+    aomoriForest: tileFor('story.shirakami.30'),
   };
 }
 
@@ -168,7 +193,7 @@ export function resolveQuestGuidance(input: GuidanceInput): {
       const rival = game.progress.counters['story.aomori.riku'];
       let tile: number | undefined;
       let label = '';
-      let forceArrow = false;
+      let signLabel: string | undefined;
       if (revisitTown) {
         tile = [...input.transitions].find(([, entry]) => entry.map === 'aomori-town')?.[0];
         label = t('field.aomoriRoute.guideReturn');
@@ -194,16 +219,82 @@ export function resolveQuestGuidance(input: GuidanceInput): {
         !regionBossDefeated(game.progress, area.id, 'hirosaki')
       ) {
         tile = input.aomoriBridge;
-        forceArrow = true;
         label = t('field.hirosakiBridge.guide');
+        signLabel = t('field.hirosakiBridge.sign');
+      } else if (
+        rival === 2 &&
+        !flags.includes('story.aomori.32') &&
+        !regionBossDefeated(game.progress, area.id, 'hirosaki')
+      ) {
+        tile = input.aomoriSakura;
+        label = t('field.hirosakiSakura.guide');
+        signLabel = t('field.hirosakiSakura.sign');
+      }
+      if (
+        !label &&
+        regionBossDefeated(game.progress, area.id, 'hirosaki') &&
+        !regionBossDefeated(game.progress, area.id, 'shirakami') &&
+        !flags.includes('story.aomori.13')
+      ) {
+        const hasShade = flags.includes('story.aomori.28');
+        label = t(hasShade ? 'field.nishimeya.guideLantern' : 'field.nishimeya.guideWood');
+        const nextGate =
+          input.region && input.region !== 'shirakami'
+            ? nextRegionGate(
+                input.region,
+                ['shirakami'],
+                [...input.gates.values()].map(({ tile, between }) => ({
+                  tile,
+                  between,
+                  open: !input.blocked.has(tile),
+                })),
+              )
+            : null;
+        tile = nextGate ?? (hasShade ? input.aomoriLantern : input.aomoriWoodshop);
+        signLabel =
+          nextGate == null ? t(hasShade ? 'field.nishimeya.lanternSign' : 'field.nishimeya.woodSign') : label;
+      }
+      if (
+        !label &&
+        flags.includes('story.aomori.13') &&
+        regionBossDefeated(game.progress, area.id, 'hirosaki') &&
+        !regionBossDefeated(game.progress, area.id, 'shirakami')
+      ) {
+        if (!flags.includes('story.aomori.30')) {
+          tile = input.aomoriForest;
+          label = t('field.shirakamiForest.guide');
+          signLabel = t('field.shirakamiForest.sign');
+        } else if (input.region === 'shirakami') {
+          tile = [...input.bosses.values()].find(({ regionId }) => regionId === 'shirakami')?.boss.tile;
+          label = t('field.shirakamiForest.bossGuide');
+        }
+      }
+      if (
+        !revisitTown &&
+        (input.region === 'shirakami' || input.region === 'hirosaki') &&
+        regionBossDefeated(game.progress, area.id, 'shirakami') &&
+        !regionBossDefeated(game.progress, area.id, 'towada')
+      ) {
+        const both = regionBossDefeated(game.progress, area.id, 'hirosaki');
+        const inForest = input.region === 'shirakami';
+        if (both || inForest) {
+          const destination = inForest ? 'shirakami' : 'towada';
+          tile = [...input.gates.values()].find(
+            ({ between }) => between.includes('hirosaki') && between.includes(destination),
+          )?.tile;
+          if (tile === input.player[1] * input.width + input.player[0])
+            tile = gateExit(input, inForest ? 'hirosaki' : 'towada') ?? tile;
+          label = t(`field.aomoriTowada.${inForest ? (both ? 'viaHirosaki' : 'hirosaki') : 'gate'}`);
+          signLabel = label;
+        }
       }
       if (tile !== undefined) {
         const target: [number, number] = [tile % input.width, Math.floor(tile / input.width)];
         const direction = directionToTile(input.player, target);
         const marker = guidanceMarker(input.player, target);
         return direction && marker
-          ? { direction, label, marker, target, ...(forceArrow ? { forceArrow } : {}) }
-          : { direction: 'none', label: forceArrow ? t('field.hirosakiBridge.sign') : label, target };
+          ? { direction, label, marker, target, ...(signLabel ? { forceArrow: true } : {}) }
+          : { direction: 'none', label: signLabel ?? label, target };
       }
       if (label) return { direction: 'none', label };
     }
