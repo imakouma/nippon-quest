@@ -662,6 +662,76 @@ test('スマホの戦闘画面でメッセージと技をタップできる', as
   await expect(page.locator('[data-skill]:not(.nq-opt-off)').first()).toBeVisible();
 });
 
+test('東日本の相手を選び、二段階の変身を見てから別の相手と戦える', async ({ page }, info) => {
+  test.setTimeout(150_000);
+  const size = page.viewportSize()!;
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(
+    '/?debug=battle&battleView=3d&party=aomori&enemy=hokkaido-kitakon&arena=forest&lv=5&pick=1',
+  );
+  await expect(page.locator('#nq-orientation-notice')).toBeVisible();
+  await page.setViewportSize({ width: size.height, height: size.width });
+  await expect(page.locator('#nq-orientation-notice')).toBeHidden();
+  const dialog = page.locator('.orchard-selection');
+  const areas = dialog.getByRole('combobox');
+  await expect(areas).toHaveValue('hokkaido', { timeout: 60_000 });
+  await expect(dialog.locator('[data-opponent]')).toHaveCount(15);
+  expect(
+    await dialog.locator('.picker-actor-name').evaluateAll((names) =>
+      names.every((name) => {
+        const card = name.parentElement!.getBoundingClientRect();
+        const label = name.getBoundingClientRect();
+        return label.left >= card.left && label.right <= card.right;
+      }),
+    ),
+  ).toBe(true);
+  // A software WebGL context is available on some devices where the game uses the 2D fallback.
+  await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 30_000 });
+  const accelerated = await page.locator('.nq-orchard-field').isVisible();
+  const preview = dialog.locator('.picker-picture .picker-portrait');
+  const model = dialog.locator('.picker-model');
+  await expect(accelerated ? model : preview).toBeVisible();
+  await page.screenshot({ path: info.outputPath('east-cast.png') });
+  if (accelerated) {
+    const before = await model.screenshot();
+    await dialog.getByRole('button', { name: 'まわす' }).tap();
+    await expect.poll(async () => !(await model.screenshot()).equals(before)).toBe(true);
+  }
+  await areas.selectOption('east-guardians');
+  await dialog.locator('[data-opponent="tohoku-boss-rokufuyu"]').tap();
+  const form = dialog.locator('.picker-form');
+  const initial = await preview.getAttribute('style');
+  await form.tap();
+  await expect(form).toHaveText('つぎのすがた');
+  const middle = await preview.getAttribute('style');
+  expect(middle).not.toEqual(initial);
+  await form.tap();
+  await expect(form).toHaveText('もとのすがた');
+  await expect(preview).not.toHaveAttribute('style', middle!);
+  await page.screenshot({ path: info.outputPath('east-boss.png') });
+  await form.tap();
+  await expect(preview).toHaveAttribute('style', initial!);
+  await areas.selectOption('tokyo');
+  await dialog.locator('[data-opponent="tokyo-musasabyun"]').tap();
+  await expect(form).toHaveCount(0);
+  await dialog.locator('[data-arena="mountain"]').tap();
+  await dialog.locator('.picker-start').tap();
+  await expect(page).toHaveURL(/enemy=tokyo-musasabyun&arena=mountain/);
+  if (accelerated) {
+    await expect(
+      page.locator('.nq-orchard-field[data-enemy="tokyo-musasabyun"][data-ground="mountain"]'),
+    ).toBeVisible({ timeout: 60_000 });
+  }
+  await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
+  await page.locator('.nq-box').tap();
+  const skill = page.locator('.nq-cmd[data-cmd="skill"]');
+  await expect(skill).toBeVisible();
+  await page.screenshot({ path: info.outputPath('east-battle.png') });
+  await skill.tap();
+  await page.locator('[data-skill]:not(.nq-opt-off)').first().tap();
+  await expect(page.locator('.nq-bq')).toBeVisible();
+});
+
 test('戦闘で画像の読み込み後に回答へフォーカスする', async ({ page }) => {
   const { width, height } = page.viewportSize()!;
   await page.setViewportSize({ width: height, height: width });

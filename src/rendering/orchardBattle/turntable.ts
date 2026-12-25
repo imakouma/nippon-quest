@@ -1,6 +1,5 @@
 import { renderer, type Mesh } from './renderer';
-import { westJapanModel } from './westJapan';
-import { aomoriModel } from './aomoriCast';
+import { battleModel } from './battleModel';
 import type { Vec } from './geometry';
 
 // Use the battle geometry, light and shadows. Nothing is redrawn while the view is at rest.
@@ -34,7 +33,7 @@ export function turntable(canvas: HTMLCanvasElement) {
   };
   return {
     select(id: string) {
-      const model = westJapanModel(id) ?? aomoriModel(id);
+      const model = battleModel(id);
       if (!model || gl.isContextLost()) return false;
       release();
       // Hold the scale constant while turning. Check the entire orbit for wings and long tails.

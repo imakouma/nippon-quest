@@ -14,6 +14,7 @@ import { westInland } from './westInland';
 import { westIslands } from './westIslands';
 import { westCentral } from './westCentral';
 import { westGuardians } from './westGuardians';
+import { fitBattleModel } from './geometry';
 
 export function westJapanModel(id: string) {
   // No separate drawing means keep the existing mesh when a boss changes strategy.
@@ -34,23 +35,5 @@ export function westJapanModel(id: string) {
     landmarks(id) ??
     spirits(id) ??
     tides(id);
-  if (!mesh) return;
-  const v = mesh.vertices;
-  let low = Infinity,
-    high = -Infinity,
-    left = Infinity,
-    right = -Infinity;
-  for (let i = 0; i < v.length; i += 9) {
-    left = Math.min(left, v[i]!);
-    right = Math.max(right, v[i]!);
-    low = Math.min(low, v[i + 1]!);
-    high = Math.max(high, v[i + 1]!);
-  }
-  const scale = 1.9 / (high - low);
-  for (let i = 0; i < v.length; i += 9) {
-    v[i] = (v[i]! - (left + right) / 2) * scale;
-    v[i + 1] = (v[i + 1]! - low) * scale;
-    v[i + 2] = v[i + 2]! * scale;
-  }
-  return mesh;
+  return mesh && fitBattleModel(mesh);
 }
