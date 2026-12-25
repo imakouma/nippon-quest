@@ -2,13 +2,6 @@
 
 2026-12-15 に[青森の独立版](https://nippon-quest-bay.vercel.app/experiments/aomori-3d/index.html)を [PR #306](https://github.com/imakouma/nippon-quest/pull/306) で公開した。本編の入口は2Dのまま。通常のセーブデータを読み書きしない。
 
-## 本編「りんごの町」の3D化（作業版）
-
-- 対象は本編の `maps/aomori-town.json`。広場、建物、屋台、木、花壇を立体化する。
-- 既存マップを正とし、歩ける場所、住人や店の位置、会話や買い物、フィールドへの出入口を引き継ぐ。
-- 本編フィールドと同じ透視投影を使い、屋根や外壁、屋台、木、花壇、ちょうちんを立体で描画する。主人公と住人は既存のドット絵を投影する。WebGLが利用できない端末には既存の町画面を表示する。
-- 作業版の確認用セーブから町に入り、店員まで歩いて会話し、ショップでりんごを購入した。デスクトップ、Android 相当の Chromium、iPhone 相当の WebKit の横画面で確認済み。再検査は `pnpm exec playwright test --config tests/e2e/playwright.apple-town.config.ts`。
-
 ## ローカルだけで試せる範囲
 
 [愛知から歩く](http://127.0.0.1:4174/experiments/aomori-3d/index.html?region=aichi)・[東京から歩く](http://127.0.0.1:4174/experiments/aomori-3d/index.html?region=tokyo)か、[北海道から歩く](http://127.0.0.1:4174/experiments/aomori-3d/index.html?region=hokkaido)か、[確認ツール](http://127.0.0.1:4174/local-tools/index.html)の「北海道・東北・関東・中部の3Dマップを歩く」から青森を開く。左上の地図（Mキー）で「北海道・東北」「関東」「中部」を切り替え、24都道県と東京の島しょ部・佐渡島から出発点を選べる。県境の門や青函トンネルの駅、港で「しらべる」を選ぶと、その経路に対応する相手側の到着マスへ移る。地域切り替えはページを読み直すため、一時記録はその地域を離れるまで。
