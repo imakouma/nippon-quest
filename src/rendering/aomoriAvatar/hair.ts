@@ -6,6 +6,19 @@ const baseInk = 0x3f3b4b;
 const baseSlate = 0x514e60;
 const baseEdge = 0x575468;
 
+const capFit = { band: 58, depth: -10, width: 106, height: 67, length: 102 };
+
+function tuckHairUnderCap(x: number, y: number, z: number): Point {
+  const { band, depth, width, height, length } = capFit;
+  const fittedY = y > band ? band + (y - band) * 0.42 : y;
+  if (fittedY < band) return [x * 0.83, fittedY, z * 0.9];
+  const fittedZ = z * 0.9 - depth;
+  const radius = Math.hypot((x * 0.83) / width, fittedZ / length);
+  const clearance = Math.sqrt(0.92 ** 2 - ((fittedY - band) / height) ** 2);
+  const scale = Math.min(1, clearance / Math.max(radius, 0.01));
+  return [x * 0.83 * scale, fittedY, depth + fittedZ * scale];
+}
+
 // The sheet has broad, ridged clumps and a single curved tuft. Follow the flow
 // of each lock with a flattened cross-section, tapering only near the end.
 function lock(path: Point[], normal: Point, width: number, thickness: number, tint: number) {
@@ -284,7 +297,7 @@ export function createHair(material: T.Material, color?: string, style?: number,
       const x = vertices.getX(i);
       const y = vertices.getY(i);
       const z = vertices.getZ(i);
-      if (style === 0) vertices.setXYZ(i, x * 0.83, Math.min(96, y), z * 0.9);
+      if (style === 0) vertices.setXYZ(i, ...tuckHairUnderCap(x, y, z));
       else if (style === 2) vertices.setY(i, y + Math.max(0, y - 35) * (0.12 + 0.24 * Math.cos(x / 15)));
       else vertices.setY(i, y - Math.max(0, 48 - y) * 0.38);
     }
@@ -294,11 +307,11 @@ export function createHair(material: T.Material, color?: string, style?: number,
   if (hat) {
     const hatMaterial = new T.MeshStandardMaterial({ color: hat, roughness: 0.85 });
     const crown = new T.Mesh(new T.SphereGeometry(1, 28, 16, 0, 2 * Math.PI, 0, Math.PI / 2), hatMaterial);
-    crown.scale.set(95, 54, 92);
-    crown.position.set(0, 55, -10);
+    crown.scale.set(capFit.width, capFit.height, capFit.length);
+    crown.position.set(0, capFit.band, capFit.depth);
     const brim = new T.Mesh(new T.SphereGeometry(1, 24, 12), hatMaterial);
     brim.scale.set(76, 7, 56);
-    brim.position.set(0, 55, 52);
+    brim.position.set(0, capFit.band - 3, 65);
     hair.add(crown, brim);
   }
   hair.receiveShadow = true;
