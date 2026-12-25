@@ -44,11 +44,19 @@ export function buildGround(world: Scenery, occupied: ReadonlySet<number>) {
       );
     }
   }
+  const flowers: Record<string, number[]> = {
+    hokkaido: [0xbd94ff, 0x9976ef, 0xfffbda, 0xffbc18],
+    toyama: [0xff4260, 0xffe49b, 0xfd893d, 0xfaf2ec],
+    nagano: [0xb1adff, 0xffeef4, 0x82bbff, 0xf6d754],
+    ishikawa: [0xff4c64, 0xffb2c0, 0xfff6f3],
+    niigata: [0x97adff, 0xe5edff, 0xbe91df],
+    'niigata-enclave': [0xffd054, 0xffeff9, 0xf7947f],
+    shizuoka: [0xfffbe3, 0xf4a1cd, 0x9fcfff],
+    mie: [0xfafaf7, 0xf05b47, 0xfc99ae],
+  };
+  const palette = flowers[regionId] ?? [0xfffbda, 0xffbc18, 0xff7350, 0xff93ac, 0xc498ff];
   function blossoms(x: number, y: number, z: number) {
-    const tint =
-      regionId === 'hokkaido'
-        ? rng.pick([0xbd94ff, 0x9976ef, 0xfffbda, 0xffbc18])
-        : rng.pick([0xfffbda, 0xffbc18, 0xff7350, 0xff93ac, 0xc498ff]);
+    const tint = rng.pick(palette);
     for (let i = 0; i < 3; i++) {
       const a = x + rng.next() * 0.6 - 0.3,
         b = z + rng.next() * 0.5 - 0.25,

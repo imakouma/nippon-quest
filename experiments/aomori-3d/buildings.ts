@@ -2,6 +2,8 @@ import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { ROAD_TILE } from '../../src/core/world/ground';
 import { entranceIconScale } from '../../src/rendering/overworld/entranceIcons';
+import { chubuTown, isChubuTown } from './chubuTown';
+import { outdoorTarget } from './regions';
 import { createCottage } from './cottage';
 import { sapporoLodge } from './sapporo';
 import { ferryPier, kantoTown } from './kantoTown';
@@ -41,7 +43,13 @@ function entrance(s: Scenery, x: number, y: number, z: number, target: string) {
       s.model(town);
       return;
     }
-    if (regionId === 'tokyo-enclave') return;
+    if (isChubuTown(regionId)) {
+      const town = chubuTown(regionId);
+      town.position.set(x, y, z - 0.79);
+      s.model(town);
+      return;
+    }
+    if (regionId === 'tokyo-enclave' || regionId === 'niigata-enclave') return;
     const town = regionId === 'hokkaido' ? sapporoLodge() : createCottage(regionId);
     const span = entranceIconScale(target);
     const heightScale = regionId === 'aomori' ? 0.34 : 0.29;
@@ -104,8 +112,7 @@ export function buildBuildings(scene: Scenery) {
       const d = Number(prop('h') ?? 1);
       addStructure(s, String(prop('kind')), x + (w - 1) / 2, y, z + (d - 1) / 2, w, d);
     } else if (
-      (object.type === 'transition' &&
-        (prop('targetMap') === 'tokyo-enclave' || regionId === 'tokyo-enclave')) ||
+      (object.type === 'transition' && outdoorTarget(prop('targetMap'))) ||
       (object.type === 'interPrefectureLink' && prop('travelMode') === 'ferry')
     ) {
       const dock = ferryPier(tileAt(x + 1, z) === 3);

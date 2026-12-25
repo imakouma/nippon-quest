@@ -6,8 +6,8 @@ import { field, type Point } from './field';
 
 export function fieldMap({ x, z }: Point, source = field): RegionMiniView {
   const { area, base } = source;
-  if (source.id === 'tokyo-enclave') {
-    // The inset is its own chart. Its coordinates cannot be projected onto mainland Tokyo.
+  if (source.id.endsWith('-enclave')) {
+    // The inset is its own chart. Its coordinates cannot be projected onto the mainland.
     const { key, tiles, width, height } = base;
     const land: [number, number, number, number] = [0, 0, width - 1, height - 1];
     return {
