@@ -46,6 +46,10 @@ export class PlayerLocomotionController {
     return this.state.phase === 'stepping' ? this.state.progress : 0;
   }
 
+  get walkPhase(): number {
+    return Math.PI * ((this.state.leadFoot === 'b' ? 1 : 0) + this.stepProgress);
+  }
+
   get facing(): Dir {
     return this.state.facing;
   }

@@ -9,6 +9,9 @@ const linen = 0xd9bea0;
 const leather = 0x5e443c;
 const gold = 0xe3a34c;
 const hipHeight = 162;
+const thighLength = 70;
+const ankleHeight = 32;
+const shinLength = hipHeight - thighLength - ankleHeight;
 const tau = Math.PI * 2;
 const fabric = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.87 });
 
@@ -33,7 +36,7 @@ function part() {
   function box(color: number, at: XYZ, size: XYZ, r: number, roll = 0, yaw = 0) {
     add(new RoundedBoxGeometry(...size, 2, r), color, at, roll, yaw);
   }
-  function finish(parent: T.Group, pivot: XYZ) {
+  function finish(parent: T.Object3D, pivot: XYZ) {
     const mesh = new T.Mesh(mergeGeometries(pieces), fabric);
     mesh.receiveShadow = true;
     mesh.position.set(...pivot);
@@ -174,6 +177,22 @@ function makeTorso(torso: T.Group, skin: number, jacket: number) {
 }
 
 function makeArm(torso: T.Group, side: number, skin: number, jacket: number) {
+  const sleeve = part();
+  sleeve.add(
+    turned([
+      [0, -85],
+      [18, -81],
+      [25, -74],
+      [21, -3],
+      [17, 10],
+      [10, 15],
+      [0, 17],
+    ]),
+    jacket,
+    [0, 0, 0],
+  );
+  const shoulder = sleeve.finish(torso, [side * 46, 316, 0]);
+  shoulder.rotation.z = side * 0.62;
   const arm = part();
   arm.add(
     turned([
@@ -181,10 +200,8 @@ function makeArm(torso: T.Group, side: number, skin: number, jacket: number) {
       [21, -119],
       [22, -116],
       [25, -74],
-      [21, -3],
-      [17, 10],
-      [10, 15],
-      [0, 17],
+      [23, -67],
+      [0, -67],
     ]),
     jacket,
     [0, 0, 0],
@@ -207,9 +224,9 @@ function makeArm(torso: T.Group, side: number, skin: number, jacket: number) {
     arm.oval(skin, [t * 3.1, -141 + t * t, 4 + t * 5.6], [4.3, 12 - t * t, 4.4], t * 0.1);
   }
   arm.oval(skin, [-side * 10, -132, 9], [6, 12, 6], -side * 0.24);
-  const limb = arm.finish(torso, [side * 46, 316, 0]);
-  limb.rotation.z = side * 0.62;
-  return limb;
+  const elbow = arm.finish(shoulder, [0, -72, 0]);
+  elbow.geometry.translate(0, 72, 0);
+  return { shoulder, elbow };
 }
 
 function bootCuff() {
@@ -241,7 +258,7 @@ function bootCuff() {
 
 function makeLeg(root: T.Group, side: number, skin: number) {
   const leg = part();
-  leg.oval(skin, [side * 8, -71, 0], [18, 32, 18], side * 0.096);
+  leg.oval(skin, [side * 8, -66, 0], [18, 22, 18], side * 0.096);
   leg.add(
     turned(
       [
@@ -273,9 +290,34 @@ function makeLeg(root: T.Group, side: number, skin: number) {
     [side * 4, -49, 0],
     side * 0.09,
   );
-  // Brown ankle boots with a soft flared cuff and the pale rounded toe and sole.
+  const hip = leg.finish(root, [side * 33, hipHeight, 0]);
+  hip.rotation.order = 'YXZ';
+  hip.rotation.y = side * 0.12;
+  const shin = part();
   const x = side * 11;
-  leg.add(
+  shin.oval(skin, [side * 8, -83, 0], [17, 21, 17]);
+  shin.add(
+    turned(
+      [
+        [0, 19],
+        [22, 19],
+        [27, 25],
+        [28, 32],
+        [27, 49],
+        [25, 64],
+        [0, 64],
+      ],
+      1.11,
+    ),
+    leather,
+    [x, -hipHeight, -2],
+  );
+  shin.add(bootCuff(), 0x654b44, [x, -hipHeight - 16, 0]);
+  const knee = shin.finish(hip, [0, -thighLength, 0]);
+  knee.geometry.translate(0, thighLength, 0);
+
+  const boot = part();
+  boot.add(
     turned(
       [
         [0, 0],
@@ -288,9 +330,9 @@ function makeLeg(root: T.Group, side: number, skin: number) {
       1.7,
     ),
     0xf6debc,
-    [x, -hipHeight, 19],
+    [x, -ankleHeight, 19],
   );
-  leg.add(
+  boot.add(
     turned(
       [
         [0, 10],
@@ -303,32 +345,49 @@ function makeLeg(root: T.Group, side: number, skin: number) {
       1.49,
     ),
     leather,
-    [x, -hipHeight, 13],
+    [x, -ankleHeight, 13],
   );
-  leg.add(new T.SphereGeometry(1, 20, 10, 0, tau, 0, Math.PI / 2).scale(27, 24, 26), 0xffedcf, [
+  boot.add(new T.SphereGeometry(1, 20, 10, 0, tau, 0, Math.PI / 2).scale(27, 24, 26), 0xffedcf, [
     x,
-    10 - hipHeight,
+    10 - ankleHeight,
     44,
   ]);
-  leg.add(
-    turned(
-      [
-        [27, 19],
-        [28, 32],
-        [27, 49],
-        [25, 64],
-        [0, 64],
-      ],
-      1.11,
-    ),
-    leather,
-    [x, -hipHeight, -2],
-  );
-  leg.add(bootCuff(), 0x654b44, [x, -hipHeight - 16, 0]);
-  const limb = leg.finish(root, [side * 33, hipHeight, 0]);
-  limb.rotation.order = 'YXZ';
-  limb.rotation.y = side * 0.12;
-  return limb;
+  const ankle = boot.finish(knee, [0, -shinLength, 0]);
+  return { hip, knee, ankle };
+}
+
+// Solve the two leg segments for the boot's target, with the knee pointing forward.
+function poseLeg(
+  { hip, knee, ankle }: ReturnType<typeof makeLeg>,
+  height: number,
+  stride: number,
+  passing: number,
+  weight: number,
+) {
+  const lift = Math.max(0, passing) ** 2;
+  const toeDown = 0.43 * Math.max(0, -stride) ** 3 - 0.26 * Math.max(0, stride) ** 3;
+  const pitch = weight * (toeDown + lift * (0.25 - 0.33 * stride));
+  const sin = Math.sin(pitch);
+  const cos = Math.cos(pitch);
+  // The two bottom rings of the rounded sole roll from heel to toe.
+  const sole =
+    19 * sin +
+    Math.max(
+      ankleHeight * cos + 27 * 1.7 * Math.abs(sin),
+      (ankleHeight - 2) * cos + 30 * 1.7 * Math.abs(sin),
+    );
+  const down = height - sole - 20 * lift * weight;
+  // Near mid-stance the foot travels backwards at one tile per half-cycle.
+  const forward = weight * ((73 + 14 * passing ** 2) * stride - 7 * stride ** 2 - 9 * lift);
+  const cosine =
+    (forward ** 2 + down ** 2 - thighLength ** 2 - shinLength ** 2) / (2 * thighLength * shinLength);
+  const bend = Math.acos(T.MathUtils.clamp(cosine, -1, 1));
+  hip.position.y = height;
+  hip.rotation.x =
+    -Math.atan2(forward, down) -
+    Math.atan2(shinLength * Math.sin(bend), thighLength + shinLength * Math.cos(bend));
+  knee.rotation.x = bend;
+  ankle.rotation.x = pitch - hip.rotation.x - bend;
 }
 
 export function createOutfit(
@@ -338,25 +397,33 @@ export function createOutfit(
 ) {
   const skin = new T.Color(skinColor).getHex();
   const jacket = new T.Color(clothColor).getHex();
+  const waist = new T.Group();
   const torso = new T.Group();
-  root.add(torso);
+  torso.position.y = -206;
+  root.add(waist);
+  waist.add(torso);
   const bag = makeTorso(torso, skin, jacket);
-  const limbs = [-1, 1].map((side) => ({
-    side,
-    arm: makeArm(torso, side, skin, jacket),
-    leg: makeLeg(root, side, skin),
-  }));
-  function animate(stride: number, bob: number) {
-    // The upper body is drawn around the model sheet's original hip at 206.
-    torso.position.y = hipHeight - 206 + bob;
-    bag.rotation.x = stride * 0.14;
+  const limbs = [-1, 1].map((side) => {
+    const arm = makeArm(torso, side, skin, jacket);
+    const leg = makeLeg(root, side, skin);
+    const name = side > 0 ? 'left' : 'right';
+    arm.elbow.name = name + 'Elbow';
+    leg.knee.name = name + 'Knee';
+    leg.ankle.name = name + 'Ankle';
+    return { side, arm, leg };
+  });
+  function animate(phase: number, weight: number, breath: number) {
+    const stride = Math.sin(phase);
+    const passing = Math.cos(phase);
+    const height = hipHeight - weight * (3 + 14 * stride ** 2);
+    waist.position.set(-4 * passing * weight, height + 2 * breath, 0);
+    waist.rotation.set(0.067 * weight, 0.095 * stride * weight, 0.03 * passing * weight);
+    bag.rotation.x = (0.105 * stride - 0.055 * passing) * weight;
     for (const { side, arm, leg } of limbs) {
-      arm.rotation.x = side * stride * 0.61 - 0.035;
-      const swing = -side * stride * 0.52;
-      leg.rotation.x = swing;
-      // Pivot the supporting boot on its toe or heel as the leg swings.
-      const soleZ = swing > 0 ? 67 : -27;
-      leg.position.y = hipHeight * Math.cos(swing) + soleZ * Math.sin(swing) + Math.max(0, side * stride) * 8;
+      const swing = side * stride;
+      arm.shoulder.rotation.x = -0.035 + weight * (0.13 + 0.43 * swing);
+      arm.elbow.rotation.x = -weight * (0.39 - 0.19 * swing + 0.05 * side * passing);
+      poseLeg(leg, height, swing, side * passing, weight);
     }
   }
   return { torso, animate };
