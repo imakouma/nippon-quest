@@ -29,6 +29,13 @@ const fields = [
   ['toyama', 34, 30],
   ['niigata', 55, 35],
   ['niigata-enclave', 25, 34],
+  ['osaka', 41, 45],
+  ['shiga', 10, 68],
+  ['kyoto', 62, 65],
+  ['nara', 25, 13],
+  ['wakayama', 14, 18],
+  ['hyogo', 47, 60],
+  ['hyogo-enclave', 38, 7],
   ['aomori', 61, 69],
 ];
 for (const [name, engine, profile] of [
@@ -75,8 +82,17 @@ for (const [name, engine, profile] of [
     };
     await page.goto(new URL('?region=hokkaido', url).href, { timeout: 60000 });
     let current = 'north';
-    const groups = { tokyo: 'kanto', aichi: 'chubu', aomori: 'north' };
-    const otherMaps = { north: 6, kanto: 7, chubu: 10 };
+    const groups = { tokyo: 'kanto', aichi: 'chubu', osaka: 'kinki', aomori: 'north' };
+    const otherMaps = { north: 6, kanto: 7, chubu: 10, kinki: 6 };
+    const checkGroupButtons = async () => {
+      const tabs = page.locator('.travel-groups button');
+      await expect(tabs).toHaveCount(4);
+      expect(
+        await tabs.evaluateAll((buttons) =>
+          buttons.every((button) => button.scrollWidth <= button.clientWidth + 1),
+        ),
+      ).toBe(true);
+    };
     for (const [i, [id, x, z]] of fields.entries()) {
       if (groups[id]) {
         current = groups[id];
@@ -85,7 +101,7 @@ for (const [name, engine, profile] of [
         await expect(group).toHaveAttribute('aria-pressed', 'true');
       }
       if (i > 0) await press(page.locator('.travel-routes a[href="?region=' + id + '"]'));
-      if ((id === 'tokyo' || id === 'aichi') && profile.hasTouch)
+      if ((id === 'tokyo' || id === 'aichi' || id === 'osaka') && profile.hasTouch)
         await page.setViewportSize(profile.viewport);
       await at(id, x, z);
       await capture(id);
@@ -111,14 +127,34 @@ for (const [name, engine, profile] of [
         await at(id, x, z);
       }
       // Buildings occupy the next tile east in these original fields.
-      const north = ['aichi', 'mie', 'shizuoka', 'toyama'].includes(id);
+      const north = ['aichi', 'mie', 'shizuoka', 'toyama', 'kyoto', 'hyogo-enclave'].includes(id);
       const step = [id, x + (north ? 0 : 1), z - (north ? 1 : 0)];
       await press(stick, { x: rect.width * (north ? 0.5 : 0.78), y: rect.height * (north ? 0.22 : 0.5) });
       await at(...step);
-      if ((i === 0 || id === 'tokyo' || id === 'aichi') && profile.hasTouch) {
+      if (id === 'osaka' || id === 'nara') {
+        await press(page.locator('.nq-context-action'));
+        const panel = page.locator('.trial-panel');
+        await expect(panel).toContainText(id === 'osaka' ? '道頓堀' : 'シカ');
+        await capture(id + '-sign');
+        await press(panel.locator('.nq-back'));
+      }
+      if ((i === 0 || id === 'tokyo' || id === 'aichi' || id === 'osaka') && profile.hasTouch) {
         await press(page.locator('.nq-mini'));
         await mapReady();
+        await checkGroupButtons();
         await capture(id + '-portrait-map');
+        if (id === 'osaka') {
+          for (const [width, height] of [
+            [320, 568],
+            [568, 320],
+          ]) {
+            await page.setViewportSize({ width, height });
+            await checkGroupButtons();
+            await expect(page.locator('.travel-routes .nq-opt').last()).toBeInViewport({ ratio: 1 });
+            await capture('osaka-map-' + width);
+          }
+          await page.setViewportSize(profile.viewport);
+        }
         await press(page.locator('.trial-panel .nq-back'));
         const { width, height } = profile.viewport;
         await page.setViewportSize({ width: height, height: width });
@@ -130,9 +166,10 @@ for (const [name, engine, profile] of [
       const list = page.locator('.travel-routes');
       await expect(list.locator('a[href^="?region="]')).toHaveCount(otherMaps[current]);
       await expect(list.locator('[aria-current]')).toHaveCount(1);
-      if (current === 'chubu') {
+      if (current === 'chubu' || current === 'kinki') {
+        await checkGroupButtons();
         await expect(list.locator('.nq-opt').last()).toBeInViewport({ ratio: 1 });
-        await expect(list.locator('button[aria-pressed="true"]')).toHaveAttribute('data-group', 'chubu');
+        await expect(list.locator('button[aria-pressed="true"]')).toHaveAttribute('data-group', current);
       }
       if (
         i === 0 ||
@@ -140,7 +177,9 @@ for (const [name, engine, profile] of [
         id === 'tokyo' ||
         id === 'tokyo-enclave' ||
         id === 'aichi' ||
-        id === 'niigata-enclave'
+        id === 'niigata-enclave' ||
+        id === 'osaka' ||
+        id === 'hyogo-enclave'
       )
         await capture(id + '-map');
       await expect(list.locator('.trial-boss-link')).toHaveCount(
@@ -158,6 +197,22 @@ for (const [name, engine, profile] of [
       ['from_land-tokyo-yamanashi', ['tokyo', 11, 21], ['yamanashi', 61, 24]],
       ['from_land-nagano-aichi', ['nagano', 15, 87], ['aichi', 69, 18]],
       ['from_niigata-enclave', ['niigata', 44, 50], ['niigata-enclave', 25, 34]],
+      ['from_land-fukui-shiga', ['fukui', 45, 69], ['shiga', 23, 20]],
+      ['from_land-fukui-kyoto', ['fukui', 11, 82], ['kyoto', 49, 36]],
+      ['from_land-gifu-shiga', ['gifu', 10, 60], ['shiga', 50, 26]],
+      ['from_land-mie-shiga', ['mie', 22, 26], ['shiga', 41, 76]],
+      ['from_land-mie-kyoto', ['mie', 12, 30], ['kyoto', 78, 84]],
+      ['from_land-mie-nara', ['mie', 15, 53], ['nara', 44, 43]],
+      ['from_land-mie-wakayama', ['mie', 6, 80], ['wakayama', 60, 44]],
+      ['from_land-shiga-kyoto', ['shiga', 8, 63], ['kyoto', 65, 63]],
+      ['from_land-kyoto-osaka', ['kyoto', 48, 70], ['osaka', 47, 15]],
+      ['from_land-kyoto-hyogo', ['kyoto', 19, 42], ['hyogo', 43, 28]],
+      ['from_land-kyoto-nara', ['kyoto', 69, 87], ['nara', 31, 8]],
+      ['from_land-osaka-hyogo', ['osaka', 34, 18], ['hyogo', 57, 47]],
+      ['from_land-osaka-nara', ['osaka', 54, 54], ['nara', 14, 22]],
+      ['from_land-osaka-wakayama', ['osaka', 26, 80], ['wakayama', 27, 8]],
+      ['from_land-nara-wakayama', ['nara', 10, 75], ['wakayama', 46, 36]],
+      ['from_hyogo-enclave', ['hyogo', 40, 63], ['hyogo-enclave', 38, 7]],
       ['ferry_return_3', ['tokyo-enclave', 40, 20], ['tokyo-enclave', 138, 39]],
     ]) {
       await page.goto(new URL('?region=' + origin[0] + '&spawn=' + spawn, url).href, { timeout: 60000 });

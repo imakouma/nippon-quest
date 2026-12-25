@@ -74,6 +74,13 @@ function meadow(ctx: CanvasRenderingContext2D) {
     aichi: '#a4d662',
     gifu: '#82cd68',
     mie: '#90d559',
+    shiga: '#86d16a',
+    kyoto: '#8fc757',
+    hyogo: '#93d465',
+    osaka: '#a0d465',
+    nara: '#a1d75a',
+    wakayama: '#7ccd5c',
+    'hyogo-enclave': '#8bd972',
   }[regionId];
   for (let i = 0; i < background.length; i++) {
     pen.fillStyle = patches[background[i]!] ?? grass;

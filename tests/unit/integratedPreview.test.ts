@@ -226,7 +226,7 @@ it('serves the verified commit and refuses requests after switching away from th
   expect((await request('/assets/phaser.js')).headers['Cache-Control']).toBe('no-cache');
   expect((await request('/api/session')).headers['Cache-Control']).toBe('no-store');
   expect(first.headers['X-NQ-Commit']).toBe(head);
-  expect(JSON.parse(first.body)).toEqual({ root: realpathSync(root), head });
+  expect(JSON.parse(first.body)).toEqual({ root: realpathSync(root), head, targetHead: head });
   git(
     '-c',
     'user.name=Test',
@@ -238,20 +238,30 @@ it('serves the verified commit and refuses requests after switching away from th
     'next',
   );
   const nextHead = git('rev-parse', 'HEAD');
-  const waitingForBuild = request();
+  const metadataDuringBuild = await request();
+  expect(metadataDuringBuild.status).toBe(200);
+  expect(metadataDuringBuild.headers['X-NQ-Rebuilding']).toBe('1');
+  expect(JSON.parse(metadataDuringBuild.body)).toMatchObject({ head, targetHead: nextHead });
   const duringBuild = await request('/');
   expect(duringBuild.headers['X-NQ-Commit']).toBe(head);
   expect(duringBuild.headers['X-NQ-Rebuilding']).toBe('1');
   expect(readFileSync(index, 'utf8')).toBe('test');
   expect(builds).toBe(1);
   release();
-  expect(JSON.parse((await waitingForBuild).body)).toEqual({ root: realpathSync(root), head: nextHead });
+  await vi.waitFor(async () => {
+    expect(JSON.parse((await request()).body).head).toBe(nextHead);
+  });
   expect((await request('/')).headers['X-NQ-Commit']).toBe(nextHead);
   expect(readFileSync(index, 'utf8')).toBe('replacement');
 
   // First launch with only a regular dist present builds a fresh verified copy.
   rmSync(dist, { recursive: true });
-  expect(JSON.parse((await request()).body).head).toBe(nextHead);
+  const cold = await request();
+  expect(cold.status).toBe(202);
+  expect(cold.headers['X-NQ-Commit']).toBeUndefined();
+  expect(cold.headers['X-NQ-Rebuilding']).toBe('1');
+  expect(JSON.parse(cold.body)).toEqual({ root: realpathSync(root), head: null, targetHead: nextHead });
+  expect((await request('/')).headers['X-NQ-Commit']).toBe(nextHead);
   expect(builds).toBe(2);
   expect(readFileSync(join(standardOutput, 'index.html'), 'utf8')).toBe('ordinary build');
 
@@ -263,10 +273,11 @@ it('serves the verified commit and refuses requests after switching away from th
   expect(readFileSync(join(dist, walk), 'utf8')).toContain('id="field"');
   rmSync(join(dist, walk));
   includeWalk = false;
-  expect((await request()).status).toBe(503);
+  expect((await request()).status).toBe(202);
   expect((await request(hokkaido)).status).toBe(503);
   expect(readFileSync(index, 'utf8')).toBe('replacement');
   includeWalk = true;
+  expect((await request(hokkaido)).status).toBe(200);
   expect((await request()).status).toBe(200);
   expect(readFileSync(join(dist, walk), 'utf8')).toContain('id="field"');
 

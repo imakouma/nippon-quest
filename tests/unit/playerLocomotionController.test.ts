@@ -71,6 +71,30 @@ describe('PlayerLocomotionController', () => {
     expect(controller.tile()).toEqual([3, 3]);
   });
 
+  it('alternates the 3D walk phase across tile boundaries, even with an idle frame', () => {
+    const controller = new PlayerLocomotionController(
+      sprite() as never,
+      shadow() as never,
+      16,
+      'right',
+      { x: 2, y: 3 },
+      'hero',
+    );
+    for (let step = 0; step < 2; step++) {
+      controller.dispatch({
+        type: 'step',
+        direction: 'right',
+        from: { x: 2 + step, y: 3 },
+        to: { x: 3 + step, y: 3 },
+      });
+      controller.advance(80);
+      expect(controller.stepProgress).toBe(0.5);
+      expect(Math.sin(controller.walkPhase)).toBeCloseTo(step === 0 ? 1 : -1);
+      controller.advance(80);
+      expect(Math.cos(controller.walkPhase)).toBeCloseTo(step === 0 ? -1 : 1);
+    }
+  });
+
   it('keeps the tracked foot position still during repeated wall bumps but follows real steps', () => {
     const player = sprite();
     const controller = new PlayerLocomotionController(

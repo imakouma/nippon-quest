@@ -2,6 +2,7 @@ import * as T from 'three';
 import { createRng, type Rng } from '../../src/core/rng';
 import { RIDGE_TILE, PREFECTURE_BORDER_TILE } from '../../src/core/world/ground';
 import { regionId, background, fieldWidth, height, structureTiles, treeAt } from './field';
+import { travelGroup } from './regions';
 
 const rock = new T.DodecahedronGeometry(0.5);
 const crag = new T.CylinderGeometry(0.09, 0.5, 1, 6).toNonIndexed();
@@ -303,8 +304,27 @@ function blossomTree(tree: Scenery, x: number, y: number, z: number) {
   }
 }
 
+function bambooGrove(plants: Scenery, x: number, y: number, z: number) {
+  for (const stalk of [-1, 0, 1]) {
+    const px = x + 0.225 * stalk;
+    const pz = z - (stalk ? 0.18 : 0.36);
+    const h = 1.53 + Math.sin(3 * x + 7 * z + 4 * stalk) * 0.33;
+    plants.put(branch, stalk ? 0x598738 : 0x7a9d35, px, y + h / 2, pz, 0.085, h, 0.085);
+    for (let node = 1; node <= 4; node++) {
+      const py = y + (h * node) / 5;
+      plants.put(branch, 0xb3c559, px, py, pz, 0.099, 0.038, 0.099);
+      if (node < 3) continue;
+      const side = node === 3 ? -1 : 1;
+      plants.put(leaf, 0x33773b, px + side * 0.104, py + 0.076, pz, 0.075, 0.363, 0.138, -side * 0.94);
+      plants.put(leaf, 0x83af3b, px - side * 0.071, py + 0.093, pz + 0.068, 0.067, 0.32, 0.155, side * 0.68);
+    }
+  }
+}
+
 export function buildVegetation(occupied: ReadonlySet<number>, obstacleBounds: readonly T.Box3[]) {
   const plants = new Scenery();
+  const kinki = travelGroup(regionId) === 'kinki';
+  const cedar = regionId === 'nara' || regionId === 'wakayama';
   const alpine = ['toyama', 'nagano', 'gifu', 'yamanashi', 'niigata', 'shizuoka'].includes(regionId);
   const apples = [0, 1, 2, 3].map(orchardTree);
   const pen = new T.Object3D();
@@ -342,10 +362,29 @@ export function buildVegetation(occupied: ReadonlySet<number>, obstacleBounds: r
     } else if (id === PREFECTURE_BORDER_TILE) {
       tilePlants.put(stone, 0x6b6660, x, y + 0.15, z, 0.98, 0.3, 0.98);
       tilePlants.put(stone, 0x92887a, x, y + 0.45, z, 0.94, 0.28, 0.94);
-      tilePlants.put(stone, 0xb8af98, x, y + 0.65, z, 0.99, 0.14, 0.99);
+      if (kinki) {
+        // Split each capstone along the local wall. Keep both halves on the blocked cell.
+        const alongX = background[i - 1] === id || background[i + 1] === id;
+        for (const s of [-1, 1]) {
+          tilePlants.put(
+            stone,
+            (x + z + s * 2) % 3 ? 0xb7b3a1 : 0x9b9a8b,
+            x + (alongX ? s * 0.245 : 0),
+            y + 0.667,
+            z + (alongX ? 0 : s * 0.245),
+            alongX ? 0.468 : 0.985,
+            0.147,
+            alongX ? 0.985 : 0.468,
+          );
+        }
+        if ((x * 5 + z) % 3 === 0)
+          tilePlants.put(rock, 0x73913e, x + 0.155, y + 0.738, z - 0.14, 0.482, 0.089, 0.254, 0, i);
+      } else tilePlants.put(stone, 0xb8af98, x, y + 0.65, z, 0.99, 0.14, 0.99);
+    } else if (regionId === 'kyoto' && tree?.kind === 'forest' && tree.variant === 1) {
+      bambooGrove(tilePlants, x, y, z);
     } else if (tree?.kind === 'forest') {
-      const spruce = (regionId === 'hokkaido' || alpine) && tree.variant === 1;
-      const h = rng.next() * 0.28 + (spruce ? 0.94 : 0.62);
+      const spruce = (regionId === 'hokkaido' || alpine || cedar) && tree.variant === 1;
+      const h = rng.next() * 0.28 + (spruce ? (cedar ? 1.11 : 0.94) : 0.62);
       tilePlants.put(branch, 0x713820, x, y + 0.2, z - 0.24, 0.17, 0.48, 0.17);
       const tone = spruce
         ? [0x175947, 0x217b5c, 0x51a477]
