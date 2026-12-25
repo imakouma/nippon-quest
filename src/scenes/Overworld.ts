@@ -1253,10 +1253,7 @@ export class OverworldScene extends Phaser.Scene {
     this.regionBosses.delete(rb.boss.tile);
     this.dismissBoss(rb.boss);
     const opened = [...this.regionGates.values()].filter(
-      (g) =>
-        g.openedBy === rb.regionId &&
-        this.gateOpen(g) &&
-        (area.id !== 'aomori' || aomoriGateOverride(gs, g.between) !== false),
+      (g) => g.openedBy === rb.regionId && this.gateOpen(g),
     );
     for (const g of this.regionGates.values()) this.syncGate(g);
     const dungeonOpened = this.syncLockedTransitions();
@@ -1264,14 +1261,13 @@ export class OverworldScene extends Phaser.Scene {
     await this.wait(650);
     playSfx('victory');
     for (const g of opened) {
+      if (area.id === 'aomori' && aomoriGateOverride(gs, g.between) === false) continue;
       const to = this.regionDef(g.between.find((id) => id !== rb.regionId) ?? g.between[1]);
       lines.push({ text: t('field.gateOpened', { to: to?.name ?? '' }) });
     }
     if (dungeonOpened) lines.push({ text: t('field.dungeonOpened') });
     await finishRegionStoryBattle(this.plazaField(), rescue, lines);
   }
-
-  /** エリアに 入った：名前を 出す（おなじ エリアの 中では 出さない） */
   private enterRegion(x: number, y: number): void {
     const id = this.regionAt(x, y);
     if (!id || id === this.currentRegion) return;
