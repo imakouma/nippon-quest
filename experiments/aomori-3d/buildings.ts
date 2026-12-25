@@ -5,7 +5,7 @@ import { entranceIconScale } from '../../src/rendering/overworld/entranceIcons';
 import { createCottage } from './cottage';
 import { sapporoLodge } from './sapporo';
 import { regionId, height, objects, tileAt, tileSize } from './field';
-import type { Scenery } from './scenery';
+import { Scenery } from './scenery';
 import { addStructure } from './structures';
 import { station } from './station';
 
@@ -76,8 +76,11 @@ function entrance(s: Scenery, x: number, y: number, z: number, target: string) {
   }
 }
 
-export function buildBuildings(s: Scenery) {
+export function buildBuildings(scene: Scenery) {
+  const bounds: T.Box3[] = [];
+  const identity = new T.Matrix4();
   for (const object of objects) {
+    const s = new Scenery();
     const x = object.x / tileSize;
     const z = object.y / tileSize;
     const y = height(x, z);
@@ -123,5 +126,11 @@ export function buildBuildings(s: Scenery) {
       s.put(soft, 0xa86738, x, y + 0.79, z - 0.19, 0.8, 0.53, 0.16);
       s.put(star, 0xcbd2dd, x, y + 0.79, z - 0.19, 1, 1, 1);
     }
+    const footprint = s.bounds();
+    if (!footprint.isEmpty()) {
+      bounds.push(footprint);
+      scene.stamp(s, identity);
+    }
   }
+  return bounds;
 }
