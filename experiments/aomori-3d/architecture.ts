@@ -1,6 +1,9 @@
 import { hokkaidoModel } from './hokkaido';
 import { ouNorthModel } from './ouNorth';
 import { ouSouthModel } from './ouSouth';
+import { tokyoBayModel } from './tokyoBay';
+import { kantoEastModel } from './kantoEast';
+import { kantoNorthModel } from './kantoNorth';
 import type { RegionId } from './regions';
 import { peaks } from './peaks';
 import { exhibit } from './exhibits';
@@ -148,6 +151,9 @@ function railcar() {
 export function modelFor(id: string, region: RegionId = 'aomori') {
   if (region === 'hokkaido') return hokkaidoModel(id);
   if (region === 'iwate' || region === 'akita') return ouNorthModel(id);
+  if (region === 'tokyo' || region === 'tokyo-enclave' || region === 'kanagawa') return tokyoBayModel(id);
+  if (region === 'chiba' || region === 'saitama') return kantoEastModel(id);
+  if (region === 'ibaraki' || region === 'tochigi' || region === 'gunma') return kantoNorthModel(id);
   if (region !== 'aomori') return ouSouthModel(id);
   switch (id) {
     case 'aomori-sannai-pillars':

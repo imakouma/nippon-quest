@@ -43,7 +43,7 @@ export function createField(id: RegionId, requestedSpawn?: string | null) {
     tileSize,
     layer('elevation')?.objects,
   );
-  const base = mapBaseFromTiled<MapObject>(id + '-field', map)!;
+  const base = mapBaseFromTiled<MapObject>(id === 'tokyo-enclave' ? id : area.mapKeys.field, map)!;
 
   const index = (x: number, z: number) => z * fieldWidth + x;
   const inside = (x: number, z: number) => x >= 0 && x < fieldWidth && z >= 0 && z < fieldHeight;
@@ -78,8 +78,8 @@ export function createField(id: RegionId, requestedSpawn?: string | null) {
       z = o.y / tileSize;
     const i = index(x, z);
     reserved.add(i);
+    const prop = (key: string) => o.properties?.find((p) => p.name === key)?.value;
     if (o.type === 'interPrefectureLink') {
-      const prop = (key: string) => o.properties?.find((p) => p.name === key)?.value;
       const region = prop('targetArea'),
         spawn = prop('targetSpawn'),
         labelKey = prop('labelKey');
@@ -92,6 +92,25 @@ export function createField(id: RegionId, requestedSpawn?: string | null) {
         arrivals.add('from_' + String(prop('linkId')));
       }
     }
+    if (o.type === 'transition' && area.id === 'tokyo') {
+      const target = prop('targetMap');
+      const region = target === 'tokyo-field' ? 'tokyo' : target === 'tokyo-enclave' ? target : undefined;
+      const spawn = prop('targetSpawn');
+      const label = prop('label');
+      if (region && typeof spawn === 'string') {
+        gates.set(i, {
+          name: typeof label === 'string' ? label : areas[region].area.name,
+          detail: labels.sailing,
+          travel: { region, spawn },
+        });
+      }
+    }
+    if (
+      o.type === 'spawn' &&
+      ((id === 'tokyo' && o.name === 'from_tokyo-enclave') ||
+        (id === 'tokyo-enclave' && (o.name === 'from_field' || /^ferry_(arrive|return)_\d+$/.test(o.name))))
+    )
+      arrivals.add(o.name);
     if (o.type === 'structure') {
       const rows = Number(o.properties?.find((p) => p.name === 'h')?.value ?? 1);
       for (let dz = 0; dz < rows; dz++)
@@ -121,7 +140,12 @@ export function createField(id: RegionId, requestedSpawn?: string | null) {
       elevation,
     );
     const info = descriptions[o.name];
-    const place = info && 'detail' in info ? info : undefined;
+    const place =
+      info && 'detail' in info
+        ? info
+        : info && area.island === 'kanto'
+          ? { name: info.name, detail: info.area }
+          : undefined;
     for (const i of footprint) {
       if (background[i] === ROAD_TILE || background[i] === STAIRS_TILE) continue;
       blocked.add(i);

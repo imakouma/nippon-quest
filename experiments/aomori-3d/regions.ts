@@ -20,8 +20,31 @@ import fukushima from '../../content/prefectures/fukushima.json';
 import fukushimaMap from '../../maps/fukushima-field.json';
 import fukushimaAtlas from '../../assets/field-objects/fukushima/landmarks.json';
 
-// This entry is only built by the local walk preview. Keep the permitted destinations
-// explicit so a link drawn at the edge of Tohoku cannot open an unfinished field.
+import ibaraki from '../../content/prefectures/ibaraki.json';
+import ibarakiMap from '../../maps/ibaraki-field.json';
+import ibarakiAtlas from '../../assets/field-objects/ibaraki/landmarks.json';
+import tochigi from '../../content/prefectures/tochigi.json';
+import tochigiMap from '../../maps/tochigi-field.json';
+import tochigiAtlas from '../../assets/field-objects/tochigi/landmarks.json';
+import gunma from '../../content/prefectures/gunma.json';
+import gunmaMap from '../../maps/gunma-field.json';
+import gunmaAtlas from '../../assets/field-objects/gunma/landmarks.json';
+import saitama from '../../content/prefectures/saitama.json';
+import saitamaMap from '../../maps/saitama-field.json';
+import saitamaAtlas from '../../assets/field-objects/saitama/landmarks.json';
+import chiba from '../../content/prefectures/chiba.json';
+import chibaMap from '../../maps/chiba-field.json';
+import chibaAtlas from '../../assets/field-objects/chiba/landmarks.json';
+import tokyo from '../../content/prefectures/tokyo.json';
+import tokyoMap from '../../maps/tokyo-field.json';
+import tokyoAtlas from '../../assets/field-objects/tokyo/landmarks.json';
+import kanagawa from '../../content/prefectures/kanagawa.json';
+import kanagawaMap from '../../maps/kanagawa-field.json';
+import kanagawaAtlas from '../../assets/field-objects/kanagawa/landmarks.json';
+import islandMap from '../../maps/tokyo-enclave.json';
+import labels from './content/ja.json';
+
+// Only allow travel to the outdoor maps included in this preview.
 export const areas = {
   hokkaido: { area: hokkaido, map: hokkaidoMap, atlas: hokkaidoAtlas },
   aomori: { area: aomori, map: aomoriMap, atlas: aomoriAtlas },
@@ -30,6 +53,14 @@ export const areas = {
   miyagi: { area: miyagi, map: miyagiMap, atlas: miyagiAtlas },
   yamagata: { area: yamagata, map: yamagataMap, atlas: yamagataAtlas },
   fukushima: { area: fukushima, map: fukushimaMap, atlas: fukushimaAtlas },
+  ibaraki: { area: ibaraki, map: ibarakiMap, atlas: ibarakiAtlas },
+  tochigi: { area: tochigi, map: tochigiMap, atlas: tochigiAtlas },
+  gunma: { area: gunma, map: gunmaMap, atlas: gunmaAtlas },
+  saitama: { area: saitama, map: saitamaMap, atlas: saitamaAtlas },
+  chiba: { area: chiba, map: chibaMap, atlas: chibaAtlas },
+  tokyo: { area: tokyo, map: tokyoMap, atlas: tokyoAtlas },
+  kanagawa: { area: kanagawa, map: kanagawaMap, atlas: kanagawaAtlas },
+  'tokyo-enclave': { area: { ...tokyo, name: labels.islands }, map: islandMap, atlas: tokyoAtlas },
 };
 export type RegionId = keyof typeof areas;
 export const regionIds = Object.keys(areas) as RegionId[];

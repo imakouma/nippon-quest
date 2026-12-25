@@ -10,6 +10,14 @@ const fields = [
   ['miyagi', 34, 54],
   ['yamagata', 40, 61],
   ['fukushima', 53, 16],
+  ['tokyo', 79, 31],
+  ['kanagawa', 72, 31],
+  ['chiba', 25, 40],
+  ['saitama', 73, 44],
+  ['ibaraki', 46, 48],
+  ['tochigi', 35, 47],
+  ['gunma', 41, 52],
+  ['tokyo-enclave', 25, 15],
   ['aomori', 61, 69],
 ];
 for (const [name, engine, profile] of [
@@ -55,15 +63,23 @@ for (const [name, engine, profile] of [
       if (output) await page.screenshot({ scale: 'css', path: join(output, name + '-' + state + '.png') });
     };
     await page.goto(new URL('?region=hokkaido', url).href, { timeout: 60000 });
+    let kanto = false;
     for (const [i, [id, x, z]] of fields.entries()) {
+      if (id === 'tokyo' || id === 'aomori') {
+        kanto = id === 'tokyo';
+        const group = page.locator('.travel-groups button[data-group="' + (kanto ? 'kanto' : 'north') + '"]');
+        await press(group);
+        await expect(group).toHaveAttribute('aria-pressed', 'true');
+      }
       if (i > 0) await press(page.locator('.travel-routes a[href="?region=' + id + '"]'));
+      if (id === 'tokyo' && profile.hasTouch) await page.setViewportSize(profile.viewport);
       await at(id, x, z);
       await capture(id);
       const stick = page.locator('.nq-virtual-stick');
       const rect = await stick.boundingBox();
       await press(stick, { x: rect.width * 0.78, y: rect.height * 0.5 });
       await at(id, x + 1, z);
-      if (i === 0 && profile.hasTouch) {
+      if ((i === 0 || id === 'tokyo') && profile.hasTouch) {
         await press(page.locator('.nq-mini'));
         await mapReady();
         await capture(id + '-portrait-map');
@@ -76,29 +92,32 @@ for (const [name, engine, profile] of [
       await press(page.locator('.nq-mini'));
       await mapReady();
       const list = page.locator('.travel-routes');
-      await expect(list.locator('a[href^="?region="]')).toHaveCount(6);
+      await expect(list.locator('a[href^="?region="]')).toHaveCount(kanto ? 7 : 6);
       await expect(list.locator('[aria-current]')).toHaveCount(1);
-      if (i === 0 || id === 'aomori') await capture(id + '-map');
-      await expect(list.locator('.trial-boss-link')).toHaveCount(id === 'hokkaido' ? 0 : 1);
+      if (i === 0 || id === 'aomori' || id === 'tokyo' || id === 'tokyo-enclave') await capture(id + '-map');
+      await expect(list.locator('.trial-boss-link')).toHaveCount(kanto || id === 'hokkaido' ? 0 : 1);
       console.log(name, id, 'OK');
     }
-    // Follow both directions of the actual rail connection without playing the story.
-    await page.goto(new URL('?region=aomori&spawn=from_aomori-hokkaido-seikan', url).href, {
-      timeout: 60000,
-    });
-    for (const [id, x, z] of [
-      ['aomori', 56, 66],
-      ['hokkaido', 22, 77],
+    // Start at the original arrivals, then use the on-screen action in each direction.
+    for (const [spawn, origin, destination] of [
+      ['from_aomori-hokkaido-seikan', ['aomori', 56, 66], ['hokkaido', 22, 77]],
+      ['from_land-fukushima-ibaraki', ['fukushima', 57, 55], ['ibaraki', 53, 10]],
+      ['from_hokkaido-ibaraki-ferry', ['hokkaido', 35, 62], ['ibaraki', 52, 48]],
+      ['from_tokyo-enclave', ['tokyo', 89, 48], ['tokyo-enclave', 25, 15]],
+      ['ferry_return_3', ['tokyo-enclave', 40, 20], ['tokyo-enclave', 138, 39]],
     ]) {
-      await at(id, x, z);
-      await press(page.locator('.nq-context-action'));
-      await expect(page.locator('.trial-crossing')).toBeVisible();
-      await capture(id + '-station');
-      await press(page.locator('.trial-crossing'));
+      await page.goto(new URL('?region=' + origin[0] + '&spawn=' + spawn, url).href, { timeout: 60000 });
+      for (const point of [origin, destination]) {
+        await at(...point);
+        await press(page.locator('.nq-context-action'));
+        await expect(page.locator('.trial-crossing')).toBeVisible();
+        await capture(spawn + '-' + point[1]);
+        await press(page.locator('.trial-crossing'));
+      }
+      await at(...origin);
+      console.log(name, spawn, 'return OK');
     }
-    await at('aomori', 56, 66);
     expect(errors, name).toEqual([]);
-    console.log(name, 'rail return OK');
   } finally {
     await browser.close();
   }

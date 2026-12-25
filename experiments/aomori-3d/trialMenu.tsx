@@ -86,6 +86,8 @@ const bossBattle =
 const mapTitle = labels.location.replace('{area}', area.name);
 
 function FieldPlan({ tile }: { tile: Point }) {
+  const [group, setGroup] = useState<'north' | 'kanto'>(area.island === 'kanto' ? 'kanto' : 'north');
+  const destinations = regionIds.filter((id) => (areas[id].area.island === 'kanto') === (group === 'kanto'));
   const { width, tiles, key } = base;
   const height = tiles.length / width;
   const ref = useTerrain({ width, height, tiles, key, hero: null, region: null, marks: [] }, 1);
@@ -103,9 +105,22 @@ function FieldPlan({ tile }: { tile: Point }) {
         </div>
         <RubyLabel text={labels.mapHint} />
       </div>
-      <nav class="travel-routes" aria-label={displayText(labels.destinations)}>
-        <RubyLabel class="travel-heading" text={labels.destinations} />
-        {regionIds.map((id) =>
+      <nav class="travel-routes" data-group={group} aria-label={displayText(labels.destinations)}>
+        <div class="travel-groups">
+          {(['north', 'kanto'] as const).map((key) => (
+            <button
+              type="button"
+              key={key}
+              class="nq-opt"
+              data-group={key}
+              aria-pressed={group === key}
+              onClick={() => setGroup(key)}
+            >
+              <RubyLabel text={labels[key]} />
+            </button>
+          ))}
+        </div>
+        {destinations.map((id) =>
           id === regionId ? (
             <span class="nq-opt" key={id} aria-current="location">
               <RubyLabel text={areas[id].area.name} />
@@ -116,7 +131,7 @@ function FieldPlan({ tile }: { tile: Point }) {
             </a>
           ),
         )}
-        {bossBattle && (
+        {bossBattle && group === 'north' && (
           <a class="nq-opt trial-boss-link" href={bossBattle} target="_blank" rel="noopener">
             <RubyLabel text={labels.regionalBoss} />
             <RubyLabel text={boss.name} />

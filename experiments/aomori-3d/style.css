@@ -197,13 +197,20 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
-.travel-heading,
-.travel-routes > :nth-child(2),
+.travel-groups,
+.travel-routes[data-group='north'] > :nth-child(2),
 .travel-routes .trial-boss-link {
   grid-column: 1 / -1;
 }
-.travel-heading {
-  text-align: center;
+.travel-groups {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.travel-groups .nq-opt[aria-pressed='true'] {
+  background: #44361b;
+  border-color: var(--nq-yellow);
   color: var(--nq-yellow);
 }
 .travel-routes .nq-opt,

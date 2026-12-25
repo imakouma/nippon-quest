@@ -1,4 +1,3 @@
-import type { RegionId } from './regions';
 import { Model } from './model';
 import * as T from 'three';
 
@@ -10,8 +9,10 @@ const shop = {
   miyagi: [0x21574f, 0x326455, 0x367468, 0x2e665e],
   yamagata: [0x514e5c, 0x63616c, 0x615867, 0x525361],
   fukushima: [0x923843, 0xb14e54, 0xa84041, 0xb75549],
+  ibaraki: [0x334453, 0x465767, 0x536574, 0x394d5b],
+  saitama: [0x39393e, 0x41434b, 0x54555c, 0x4b4951],
 };
-export function createCottage(region: Exclude<RegionId, 'hokkaido'> = 'aomori'): T.Group {
+export function createCottage(region: keyof typeof shop = 'aomori'): T.Group {
   const cottage = new Model();
   const oak = 0x925335;
   const cedar = 0x663c2b;
