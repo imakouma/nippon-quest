@@ -53,6 +53,13 @@ export function buildGround(world: Scenery, occupied: ReadonlySet<number>) {
     'niigata-enclave': [0xffd054, 0xffeff9, 0xf7947f],
     shizuoka: [0xfffbe3, 0xf4a1cd, 0x9fcfff],
     mie: [0xfafaf7, 0xf05b47, 0xfc99ae],
+    shiga: [0xa497f0, 0x6b94ec, 0xfcfbea],
+    kyoto: [0xf48c9a, 0xffcede, 0xfff7d8],
+    hyogo: [0xd5acfd, 0xffedef, 0xff7183],
+    osaka: [0xff868e, 0xffb4c5, 0xfff4e7],
+    nara: [0xa189ef, 0xfff7ef, 0xfbafcc],
+    wakayama: [0xffb83f, 0xfffaf1, 0xff8790],
+    'hyogo-enclave': [0xffd94d, 0xfff2ca, 0xfc99ae, 0x9b85ea],
   };
   const palette = flowers[regionId] ?? [0xfffbda, 0xffbc18, 0xff7350, 0xff93ac, 0xc498ff];
   function blossoms(x: number, y: number, z: number) {
@@ -275,6 +282,14 @@ export function buildGround(world: Scenery, occupied: ReadonlySet<number>) {
     } else if (id === 153 || id === 154) {
       sprouts(x - 0.13, y, z - 0.14, 0x5b943c, 0.42);
       sprouts(x + 0.18, y, z + 0.17, 0xa6bf3f, 0.25);
+      if (regionId === 'shiga' && (x + z) % 3 === 0) {
+        // Reeds in the wet bank tiles around Lake Biwa, clear of the walking line.
+        for (let j = -1; j <= 1; j++) {
+          const reed = 0.38 + 0.072 * (j + 1);
+          put(cube, 0x78943b, x + j * 0.097, y + reed / 2, z - 0.24, 0.019, reed, 0.019);
+          put(leaf, 0xb07839, x + j * 0.097, y + reed, z - 0.24, 0.059, 0.174, 0.06);
+        }
+      }
     } else if (visible && [1, 13, 14, 157, 160].includes(id)) {
       if (rng.chance(0.164)) blossoms(x, y, z);
       for (let j = 0; j < 2; j++)

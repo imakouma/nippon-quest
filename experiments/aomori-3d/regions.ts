@@ -74,6 +74,26 @@ import mie from '../../content/prefectures/mie.json';
 import mieMap from '../../maps/mie-field.json';
 import mieAtlas from '../../assets/field-objects/mie/landmarks.json';
 import sadoMap from '../../maps/niigata-enclave.json';
+
+import shiga from '../../content/prefectures/shiga.json';
+import shigaMap from '../../maps/shiga-field.json';
+import shigaAtlas from '../../assets/field-objects/shiga/landmarks.json';
+import kyoto from '../../content/prefectures/kyoto.json';
+import kyotoMap from '../../maps/kyoto-field.json';
+import kyotoAtlas from '../../assets/field-objects/kyoto/landmarks.json';
+import hyogo from '../../content/prefectures/hyogo.json';
+import hyogoMap from '../../maps/hyogo-field.json';
+import hyogoAtlas from '../../assets/field-objects/hyogo/landmarks.json';
+import osaka from '../../content/prefectures/osaka.json';
+import osakaMap from '../../maps/osaka-field.json';
+import osakaAtlas from '../../assets/field-objects/osaka/landmarks.json';
+import nara from '../../content/prefectures/nara.json';
+import naraMap from '../../maps/nara-field.json';
+import naraAtlas from '../../assets/field-objects/nara/landmarks.json';
+import wakayama from '../../content/prefectures/wakayama.json';
+import wakayamaMap from '../../maps/wakayama-field.json';
+import wakayamaAtlas from '../../assets/field-objects/wakayama/landmarks.json';
+import awajiMap from '../../maps/hyogo-enclave.json';
 import labels from './content/ja.json';
 
 // Only allow travel to the outdoor maps included in this preview.
@@ -104,16 +124,23 @@ export const areas = {
   gifu: { area: gifu, map: gifuMap, atlas: gifuAtlas },
   mie: { area: mie, map: mieMap, atlas: mieAtlas },
   'niigata-enclave': { area: { ...niigata, name: labels.sado }, map: sadoMap, atlas: niigataAtlas },
+  shiga: { area: shiga, map: shigaMap, atlas: shigaAtlas },
+  kyoto: { area: kyoto, map: kyotoMap, atlas: kyotoAtlas },
+  hyogo: { area: hyogo, map: hyogoMap, atlas: hyogoAtlas },
+  osaka: { area: osaka, map: osakaMap, atlas: osakaAtlas },
+  nara: { area: nara, map: naraMap, atlas: naraAtlas },
+  wakayama: { area: wakayama, map: wakayamaMap, atlas: wakayamaAtlas },
+  'hyogo-enclave': { area: { ...hyogo, name: labels.awaji }, map: awajiMap, atlas: hyogoAtlas },
 };
 export type RegionId = keyof typeof areas;
 export const regionIds = Object.keys(areas) as RegionId[];
 export const isRegion = (id: unknown): id is RegionId => typeof id === 'string' && Object.hasOwn(areas, id);
 export const selectRegion = (id: string | null): RegionId => (isRegion(id) ? id : 'aomori');
 
-export const travelGroups = ['north', 'kanto', 'chubu'] as const;
+export const travelGroups = ['north', 'kanto', 'chubu', 'kinki'] as const;
 export function travelGroup(id: RegionId) {
   const island = areas[id].area.island;
-  if (island === 'kanto') return 'kanto';
+  if (island === 'kanto' || island === 'kinki') return island;
   if (island === 'hokuriku' || island === 'koshinetsu' || island === 'tokai') return 'chubu';
   return 'north';
 }

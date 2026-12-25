@@ -4,6 +4,9 @@ import { ouSouthModel } from './ouSouth';
 import { hokurikuModel } from './hokuriku';
 import { fujiModel } from './fuji';
 import { tokaiModel } from './tokai';
+import { keijiModel } from './keiji';
+import { hanshinModel } from './hanshin';
+import { kiiModel } from './kii';
 import { tokyoBayModel } from './tokyoBay';
 import { kantoEastModel } from './kantoEast';
 import { kantoNorthModel } from './kantoNorth';
@@ -167,6 +170,9 @@ export function modelFor(id: string, region: RegionId = 'aomori') {
     return hokurikuModel(id);
   if (region === 'yamanashi' || region === 'nagano' || region === 'shizuoka') return fujiModel(id);
   if (region === 'aichi' || region === 'gifu' || region === 'mie') return tokaiModel(id);
+  if (region === 'kyoto' || region === 'shiga') return keijiModel(id);
+  if (region === 'hyogo' || region === 'hyogo-enclave' || region === 'osaka') return hanshinModel(id);
+  if (region === 'nara' || region === 'wakayama') return kiiModel(id);
   if (region !== 'aomori') return ouSouthModel(id);
   switch (id) {
     case 'aomori-sannai-pillars':

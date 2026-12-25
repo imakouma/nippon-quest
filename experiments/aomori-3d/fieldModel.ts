@@ -36,7 +36,8 @@ export function createField(id: RegionId, requestedSpawn?: string | null) {
   const background = layer('background').data!;
   const collision = layer('collision').data!;
   const objects: MapObject[] = layer('objects').objects!;
-  const landmarks: MapObject[] = layer('real-world-landmarks').objects!;
+  // The Awaji inset has only ordinary map objects. Its atlas markers belong to Hyogo's field.
+  const landmarks: MapObject[] = layer('real-world-landmarks')?.objects ?? [];
   const elevation = terrainElevationFromObjects(
     fieldWidth,
     fieldHeight,
