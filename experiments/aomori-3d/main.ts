@@ -87,8 +87,8 @@ function play(context: WebGL2RenderingContext) {
   const { occupied, bounds } = buildLandmarks(ground);
 
   const { grass, guide } = buildGround(ground, occupied);
-  buildBuildings(ground);
-  const vegetation = buildVegetation(occupied, bounds);
+  const buildingBounds = buildBuildings(ground);
+  const vegetation = buildVegetation(occupied, [...bounds, ...buildingBounds]);
   const river = buildRiver();
   const haru = createHaru();
   // Only terrain and buildings use the cutaway. Trees stay opaque.
