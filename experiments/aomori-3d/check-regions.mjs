@@ -77,6 +77,25 @@ for (const [name, engine, profile] of [
       await capture(id);
       const stick = page.locator('.nq-virtual-stick');
       const rect = await stick.boundingBox();
+      if (id === 'tokyo') {
+        await press(stick, { x: rect.width * 0.5, y: rect.height * 0.78 });
+        await at(id, x, z + 1);
+        await press(page.locator('.nq-context-action'));
+        const sign = page.locator('.trial-panel');
+        await expect(sign).toContainText('国立代々木競技場');
+        const close = sign.locator('.nq-back');
+        await expect(close).toBeInViewport({ ratio: 1 });
+        const lines = await close.evaluate((button) => {
+          const text = document.createRange();
+          text.selectNodeContents(button);
+          return new Set(Array.from(text.getClientRects(), (rect) => rect.top)).size;
+        });
+        expect(lines).toBe(1);
+        await capture('yoyogi');
+        await press(close);
+        await press(stick, { x: rect.width * 0.5, y: rect.height * 0.22 });
+        await at(id, x, z);
+      }
       await press(stick, { x: rect.width * 0.78, y: rect.height * 0.5 });
       await at(id, x + 1, z);
       if ((i === 0 || id === 'tokyo') && profile.hasTouch) {

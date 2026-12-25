@@ -132,7 +132,16 @@
   flex-shrink: 0;
 }
 .trial-panel .nq-menu-title {
+  display: block;
+  min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
   font-size: inherit;
+}
+.trial-panel .nq-menu-head .nq-back {
+  flex: none;
+  white-space: nowrap;
 }
 .trial-panel .nq-opt {
   justify-content: center;
