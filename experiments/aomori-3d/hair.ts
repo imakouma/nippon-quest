@@ -2,9 +2,9 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 type Point = [number, number, number];
-const ink = 0x3f3b4b;
-const slate = 0x514e60;
-const edge = 0x575468;
+const baseInk = 0x3f3b4b;
+const baseSlate = 0x514e60;
+const baseEdge = 0x575468;
 
 // The sheet has broad, ridged clumps and a single curved tuft. Follow the flow
 // of each lock with a flattened cross-section, tapering only near the end.
@@ -50,7 +50,14 @@ function lock(path: Point[], normal: Point, width: number, thickness: number, ti
   return geometry;
 }
 
-export function createHair(material: T.Material) {
+export function createHair(material: T.Material, color?: string, style?: number, hat?: string) {
+  const selected = color && new T.Color(color);
+  const shade = (fallback: number, amount: number) =>
+    selected ? selected.clone().multiplyScalar(amount).getHex() : fallback;
+  const ink = shade(baseInk, 0.7);
+  const slate = shade(baseSlate, 0.88);
+  const edge = shade(baseEdge, 1);
+
   const cap = new T.SphereGeometry(1, 36, 22).scale(94, 85, 83).translate(0, 32, -17);
   cap.deleteAttribute('uv');
   const colors = new Float32Array(cap.getAttribute('position').count * 3);
@@ -270,7 +277,30 @@ export function createHair(material: T.Material) {
       edge,
     ),
   );
-  const hair = new T.Mesh(mergeGeometries(pieces), material);
+  const geometry = mergeGeometries(pieces);
+  if (style === 0 || style === 2 || style === 3) {
+    const vertices = geometry.getAttribute('position');
+    for (let i = 0; i < vertices.count; i++) {
+      const x = vertices.getX(i);
+      const y = vertices.getY(i);
+      const z = vertices.getZ(i);
+      if (style === 0) vertices.setXYZ(i, x * 0.83, Math.min(96, y), z * 0.9);
+      else if (style === 2) vertices.setY(i, y + Math.max(0, y - 35) * (0.12 + 0.24 * Math.cos(x / 15)));
+      else vertices.setY(i, y - Math.max(0, 48 - y) * 0.38);
+    }
+    geometry.computeVertexNormals();
+  }
+  const hair = new T.Mesh(geometry, material);
+  if (hat) {
+    const hatMaterial = new T.MeshStandardMaterial({ color: hat, roughness: 0.85 });
+    const crown = new T.Mesh(new T.SphereGeometry(1, 28, 16, 0, 2 * Math.PI, 0, Math.PI / 2), hatMaterial);
+    crown.scale.set(95, 54, 92);
+    crown.position.set(0, 55, -10);
+    const brim = new T.Mesh(new T.SphereGeometry(1, 24, 12), hatMaterial);
+    brim.scale.set(76, 7, 56);
+    brim.position.set(0, 55, 52);
+    hair.add(crown, brim);
+  }
   hair.receiveShadow = true;
   return hair;
 }

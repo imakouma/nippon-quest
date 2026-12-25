@@ -4,8 +4,6 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 type XYZ = [number, number, number];
-const skin = 0xffbc8d;
-const jacket = 0x456877;
 const fleece = 0xfff2de;
 const linen = 0xd9bea0;
 const leather = 0x5e443c;
@@ -115,7 +113,7 @@ function strap() {
   );
 }
 
-function makeTorso(torso: T.Group) {
+function makeTorso(torso: T.Group, skin: number, jacket: number) {
   const body = part();
   body.add(
     turned(
@@ -175,7 +173,7 @@ function makeTorso(torso: T.Group) {
   return bag;
 }
 
-function makeArm(torso: T.Group, side: number) {
+function makeArm(torso: T.Group, side: number, skin: number, jacket: number) {
   const arm = part();
   arm.add(
     turned([
@@ -241,7 +239,7 @@ function bootCuff() {
   return cuff;
 }
 
-function makeLeg(root: T.Group, side: number) {
+function makeLeg(root: T.Group, side: number, skin: number) {
   const leg = part();
   leg.oval(skin, [side * 8, -71, 0], [18, 32, 18], side * 0.096);
   leg.add(
@@ -333,11 +331,21 @@ function makeLeg(root: T.Group, side: number) {
   return limb;
 }
 
-export function createOutfit(root: T.Group) {
+export function createOutfit(
+  root: T.Group,
+  skinColor: T.ColorRepresentation = 0xffbc8d,
+  clothColor: T.ColorRepresentation = 0x456877,
+) {
+  const skin = new T.Color(skinColor).getHex();
+  const jacket = new T.Color(clothColor).getHex();
   const torso = new T.Group();
   root.add(torso);
-  const bag = makeTorso(torso);
-  const limbs = [-1, 1].map((side) => ({ side, arm: makeArm(torso, side), leg: makeLeg(root, side) }));
+  const bag = makeTorso(torso, skin, jacket);
+  const limbs = [-1, 1].map((side) => ({
+    side,
+    arm: makeArm(torso, side, skin, jacket),
+    leg: makeLeg(root, side, skin),
+  }));
   function animate(stride: number, bob: number) {
     // The upper body is drawn around the model sheet's original hip at 206.
     torso.position.y = hipHeight - 206 + bob;

@@ -1,13 +1,26 @@
 import * as T from 'three';
+import { heroLook, type HeroAppearance } from '../../src/rendering/characters';
+import { HERO_IRIS_COLORS } from '../../src/rendering/heroHighDetail';
 import { createFace } from './face';
 import { createOutfit } from './outfit';
 
 // Retain the sheet's original scale (275 units per tile) for the head and coat.
-export function createHaru() {
+export function createHaru(appearance?: HeroAppearance) {
   const root = new T.Group();
   root.scale.setScalar(1 / 275);
-  const outfit = createOutfit(root);
-  const { face, blink } = createFace();
+  const look = appearance && heroLook(appearance);
+  const outfit = createOutfit(root, look?.skin, look?.top);
+  const { face, blink } = createFace(
+    look && {
+      skin: look.skin,
+      hair: look.hair,
+      cap: look.cap ?? undefined,
+      hairStyle: look.hairStyle ?? 0,
+      eyes: look.eyes ?? 0,
+      iris: HERO_IRIS_COLORS[look.eyeColor ?? 0] ?? HERO_IRIS_COLORS[0],
+      jaw: look.faceShape ?? 0,
+    },
+  );
   face.position.set(0, 429, 0);
   outfit.torso.add(face);
   function animate(elapsedSeconds: number, walkPhase: number, moving: boolean) {
