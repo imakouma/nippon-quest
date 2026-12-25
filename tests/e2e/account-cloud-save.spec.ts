@@ -45,6 +45,28 @@ test('保存ロックが使えない場合も、クラウドを変更せず端�
   await expect(page.getByText(/セーブ/).first()).toBeVisible();
   expect(account.slots[0]?.state?.player.name).toBe('クラウド');
 });
+test('予備サイトの端末保存を案内し、選んだときだけ公式サイトのアカウントを開く', async ({
+  page,
+}, testInfo) => {
+  const official = 'https://nippon-quest-bay.vercel.app/?account=1';
+  await page.route('**/api/account/session', (route) =>
+    route.fulfill({ json: { userId: null, providers: [], guestOnly: true, url: 'https://other.invalid/' } }),
+  );
+  await page.route('https://nippon-quest-bay.vercel.app/**', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<title>Official</title>' }),
+  );
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/?account=1&redirect=https://other.invalid/');
+  const dialog = page.getByRole('dialog', { name: 'アカウント' });
+  await expect(dialog).toBeVisible({ timeout: 30_000 });
+  await expect(dialog.locator('.nq-account-note')).toContainText(/(端末|たんまつ).*(保存|ほぞん).*(別|べつ)/);
+  await expect(dialog.getByRole('button', { name: 'Googleでログイン' })).toHaveCount(0);
+  const open = dialog.getByRole('button', { name: /こうしき.*サイト|公式.*サイト/ });
+  await expect(open).toBeInViewport();
+  await page.screenshot({ path: testInfo.outputPath('account-backup.png') });
+  await open.click();
+  await expect(page).toHaveURL(official);
+});
 test('未設定のログインを成功扱いにせず、ゲストプレイを維持する', async ({ page }, testInfo) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));

@@ -33,10 +33,18 @@ const accountApi =
     : null;
 const allowedAuth = /^\/api\/auth\/(sign-in\/social|sign-out|callback\/google)$/;
 export async function api(request: Request): Promise<Response> {
-  const path = new URL(request.url).pathname;
+  const { pathname: path, origin: requestOrigin } = new URL(request.url);
   if (!auth || !accountApi) {
-    if (process.env.VERCEL_ENV === 'preview' && request.method === 'GET' && path === '/api/account/session')
-      return json({ userId: null, providers: [] });
+    if (request.method === 'GET' && path === '/api/account/session') {
+      if (process.env.VERCEL_ENV === 'preview') return json({ userId: null, providers: [] });
+      if (
+        process.env.VERCEL_ENV === 'production' &&
+        requestOrigin === 'https://nippon-quest-95uf.vercel.app' &&
+        !process.env.DATABASE_URL &&
+        !process.env.BETTER_AUTH_SECRET
+      )
+        return json({ userId: null, providers: [], guestOnly: true });
+    }
     return json({ error: 'unconfigured' }, 503);
   }
   if (path.startsWith('/api/account/')) return accountApi(request);

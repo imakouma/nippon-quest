@@ -66,6 +66,9 @@ export function mountAccountPanel(
       h(AccountPanel, {
         view,
         loginFailed,
+        onOpenOfficialSite: session.guestOnly
+          ? () => location.assign('https://nippon-quest-bay.vercel.app/?account=1')
+          : undefined,
         onClose: close,
         onReload: () => {
           const retryUrl = new URL(location.href);

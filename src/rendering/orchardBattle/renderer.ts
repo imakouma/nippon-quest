@@ -1,3 +1,4 @@
+import { createAcceleratedContext } from '../acceleratedCanvas';
 import { terrainShader } from './terrainShader';
 import { projectPoint, viewAxes, type View, type Model, type Vec } from './geometry';
 
@@ -179,20 +180,12 @@ export interface Object3D {
   stance?: number;
 }
 export function renderer(canvas: HTMLCanvasElement) {
-  const gl = canvas.getContext('webgl2', {
+  const gl = createAcceleratedContext(canvas, {
     alpha: true,
     antialias: true,
     premultipliedAlpha: false,
-    failIfMajorPerformanceCaveat: true,
   });
   if (!gl) return;
-  // Chromium can still return a software context when software WebGL is forced.
-  const debug = gl.getExtension('WEBGL_debug_renderer_info');
-  if (debug) {
-    const adapter = gl.getParameter(debug.UNMASKED_RENDERER_WEBGL);
-    if (typeof adapter === 'string' && /swiftshader|llvmpipe|softpipe|software rasterizer/i.test(adapter))
-      return;
-  }
   function shader(type: number, code: string) {
     const s = gl!.createShader(type)!;
     gl!.shaderSource(s, code);

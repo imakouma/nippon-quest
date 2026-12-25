@@ -1,3 +1,4 @@
+import { createAcceleratedContext } from '../../rendering/acceleratedCanvas';
 import { createMichiru } from '../../rendering/aomoriAvatar/michiru';
 import type { HeroAppearance } from '../../rendering/characters';
 import type Phaser from 'phaser';
@@ -21,10 +22,9 @@ export function mountAomori3d(
   canvas.id = 'aomori-field-3d';
   canvas.setAttribute('aria-hidden', 'true');
   Object.assign(canvas.style, { position: 'fixed', pointerEvents: 'none', imageRendering: 'auto' });
-  const context = canvas.getContext('webgl2', {
+  const context = createAcceleratedContext(canvas, {
     alpha: false,
     antialias: true,
-    failIfMajorPerformanceCaveat: true,
   });
   if (!context) return;
   gameCanvas.parentElement?.after(canvas);

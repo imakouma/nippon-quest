@@ -142,6 +142,7 @@ export function AccountPanel(props: AccountPanelProps) {
               </button>
             )}
             {!confirmation &&
+              !props.onOpenOfficialSite &&
               (view.blocked || !view.available || (!view.userId && !view.providers.includes('google'))) && (
                 <button type="button" disabled={busy} onClick={props.onReload}>
                   <RubyLabel text={t('account.reload')} />
@@ -202,6 +203,18 @@ export function AccountPanel(props: AccountPanelProps) {
                 <RubyLabel text={t('account.guestBlockedAction')} />
               </button>
             </>
+          ) : props.onOpenOfficialSite ? (
+            <section class="nq-account-signin" aria-labelledby="nq-account-guest-title">
+              <h3 id="nq-account-guest-title">
+                <RubyLabel text={t('account.backupTitle')} />
+              </h3>
+              <p class="nq-account-note">
+                <RubyLabel text={t('account.backupNote')} />
+              </p>
+              <button type="button" class="nq-account-primary" onClick={props.onOpenOfficialSite}>
+                <RubyLabel text={t('account.openOfficialSite')} />
+              </button>
+            </section>
           ) : !view.userId ? (
             <>
               <section class="nq-account-signin" aria-labelledby="nq-account-signin-title">
