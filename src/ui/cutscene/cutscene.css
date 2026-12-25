@@ -160,11 +160,10 @@
 }
 .nq-cutscene-speaking-portrait {
   position: absolute;
-  right: 64px;
-  bottom: 178px;
-  z-index: 25;
-  width: 164px;
-  height: 164px;
+  right: 46px;
+  bottom: 15px;
+  width: 116px;
+  height: 116px;
   pointer-events: none;
 }
 .nq-cutscene-speaking-portrait canvas {
@@ -296,6 +295,9 @@
     0 0 0 5px #050713,
     10px 10px 0 rgba(0, 0, 0, 0.42);
   pointer-events: none;
+}
+.nq-cutscene-dialogue.has-speaker-portrait:has(canvas[data-rendered='true']:not([hidden])) {
+  padding-right: 174px;
 }
 .nq-cutscene-dialogue.is-narration {
   left: 138px;

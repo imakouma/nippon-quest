@@ -194,10 +194,13 @@ export function CutsceneOverlay({
           onClick={advance}
         />
       )}
-      {fairyActive && illustration && illustration !== failedIllustration && (
-        <MichiruPortrait className="nq-cutscene-speaking-portrait" />
-      )}
-      <div id="nq-cutscene-dialogue" class={`nq-cutscene-dialogue ${!line.speaker ? 'is-narration' : ''}`}>
+      <div
+        id="nq-cutscene-dialogue"
+        class={`nq-cutscene-dialogue ${!line.speaker ? 'is-narration' : ''} ${fairyActive && illustration && illustration !== failedIllustration ? 'has-speaker-portrait' : ''}`}
+      >
+        {fairyActive && illustration && illustration !== failedIllustration && (
+          <MichiruPortrait className="nq-cutscene-speaking-portrait" />
+        )}
         {line.speaker && (
           <div class="nq-cutscene-name">
             <RubyLabel text={line.speaker} />
