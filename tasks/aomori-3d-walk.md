@@ -12,6 +12,8 @@
 
 本編のフィールドと3D戦闘は[ハルの共通モデル](../src/rendering/aomoriAvatar/haru.ts)を使う。青森のフィールドで追従するミチルは[正式な造形基準](../docs/cinematics/CHARACTER_VISUAL_BIBLE.md#ミチル)に合わせた[羽ばたく3Dモデル](../src/rendering/aomoriAvatar/michiru.ts)で表示する。案内先の選択と追従の経路は本編の処理を使う。
 
+ミチルが話すときは、導入の紙芝居と通常の会話枠にフィールドと同じ立体モデルを表示する。話者の切り替えに合わせて表示し、紙芝居の背景絵や会話の進行は共通の演出を使う。
+
 ## 配置と確認経路
 
 - 入口は本編の [新規ゲーム](../src/core/state/newGame.ts) と同じ `aomori-field`。[青森フィールド](../maps/aomori-field.json) の128列×124行を [field.ts](../experiments/aomori-3d/field.ts) が読み込む。マスの中心を整数座標とし、東へ x、南へ z が増える。別の配置表は持たない。
