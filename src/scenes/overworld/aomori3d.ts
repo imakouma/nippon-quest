@@ -1,3 +1,4 @@
+import type { HeroAppearance } from '../../rendering/characters';
 import type Phaser from 'phaser';
 import * as Three from 'three';
 import { createFieldRenderer } from '../../../experiments/aomori-3d/renderer';
@@ -12,6 +13,7 @@ export function mountAomori3d(
   gameCanvas: HTMLCanvasElement,
   locomotion: PlayerLocomotionController,
   tileSize: number,
+  appearance?: HeroAppearance,
 ) {
   const canvas = document.createElement('canvas');
   canvas.dataset.region = 'aomori';
@@ -27,7 +29,7 @@ export function mountAomori3d(
   gameCanvas.parentElement?.after(canvas);
   let view: ReturnType<typeof createFieldRenderer>;
   try {
-    view = createFieldRenderer(canvas, context, new Orbit());
+    view = createFieldRenderer(canvas, context, new Orbit(), appearance);
   } catch (error) {
     canvas.remove();
     context.getExtension('WEBGL_lose_context')?.loseContext();

@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { createRng } from '../../src/core/rng';
+import type { HeroAppearance } from '../../src/rendering/characters';
 import { createHaru } from './haru';
 import { buildGround } from './land';
 import { buildRiver } from './river';
@@ -66,6 +67,7 @@ export function createFieldRenderer(
   canvas: HTMLCanvasElement,
   context: WebGL2RenderingContext,
   orbit: Orbit,
+  appearance?: HeroAppearance,
 ) {
   const renderer = new T.WebGLRenderer({ canvas, context, antialias: true, alpha: false });
   renderer.shadowMap.enabled = true;
@@ -95,7 +97,7 @@ export function createFieldRenderer(
   buildBuildings(ground);
   const vegetation = buildVegetation(occupied, bounds);
   const river = buildRiver();
-  const haru = createHaru();
+  const haru = createHaru(appearance);
   // Only terrain and buildings use the cutaway. Trees stay opaque.
   const landscape = ground.finish(terrainPaint);
   scene.add(grass, guide, river.group, landscape, vegetation, haru.root);

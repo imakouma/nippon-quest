@@ -492,7 +492,13 @@ export class OverworldScene extends Phaser.Scene {
     this.createHero(sx, sy);
     this.createMichiru();
     if (this.mapKey === 'aomori-field' && !this.pendingDebugBattle)
-      attachAomoriView(this, this.playerLocomotion, TILE, () => this.inBattle);
+      attachAomoriView(
+        this,
+        this.playerLocomotion,
+        TILE,
+        () => this.inBattle,
+        () => this.gs()?.player.appearance,
+      );
     this.contactEffects = attachPlayerContactEffects(this);
     this.fieldActions = new FieldContextActions<Npc, Chest, RegionBoss>({
       playerTile: () => this.playerTile(),

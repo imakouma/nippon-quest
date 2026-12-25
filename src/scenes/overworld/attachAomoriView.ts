@@ -1,3 +1,4 @@
+import type { HeroAppearance } from '../../rendering/characters';
 import Phaser from 'phaser';
 import { ENEMY_BILLBOARD_DATA_KEY } from '../../rendering/overworld/terrainMeshGeometry';
 import type { PlayerLocomotionController } from './playerLocomotionController';
@@ -20,6 +21,7 @@ export function attachAomoriView(
   locomotion: PlayerLocomotionController,
   tileSize: number,
   hidden: () => boolean,
+  appearance: () => HeroAppearance | undefined,
 ) {
   const { POST_UPDATE, PAUSE, SLEEP, SHUTDOWN } = Phaser.Scenes.Events;
   let closed = false;
@@ -33,7 +35,7 @@ export function attachAomoriView(
     void import('./aomori3d')
       .then(({ mountAomori3d }) => {
         if (closed) return;
-        const view = mountAomori3d(scene.game.canvas, locomotion, tileSize);
+        const view = mountAomori3d(scene.game.canvas, locomotion, tileSize, appearance());
         if (!view) return;
         const update = () =>
           view.update(performance.now(), hidden(), scene.children.list.filter(isFieldActor));
