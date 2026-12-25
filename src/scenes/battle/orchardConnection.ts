@@ -1,3 +1,4 @@
+import type { HeroAppearance } from '../../rendering/characters';
 import { hasWestJapanModel } from '../../rendering/orchardBattle/westRoster';
 import { hasEastJapanModel } from '../../rendering/orchardBattle/eastRoster';
 import { arenaForPreview } from './orchardSelection';
@@ -57,6 +58,7 @@ export function connectOrchard(
   hud: HudStore,
   state: () => BattleState,
   content: ContentIndex,
+  appearance: HeroAppearance,
 ) {
   if (!usesOrchard(new URL(window.location.href), launch, import.meta.env.DEV)) return;
   const curtain = document.createElement('div');
@@ -74,7 +76,15 @@ export function connectOrchard(
   const ready = loadOrchardField()
     .then(({ mountField }) => {
       if (!disposed && root.isConnected) {
-        field = mountField(root, hud, state, content, battleGround(launch, state().isBossBattle), dropField);
+        field = mountField(
+          root,
+          hud,
+          state,
+          content,
+          battleGround(launch, state().isBossBattle),
+          dropField,
+          appearance,
+        );
       }
     })
     .catch((err: unknown) => {

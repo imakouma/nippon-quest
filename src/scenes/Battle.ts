@@ -472,7 +472,14 @@ export class BattleScene extends Phaser.Scene {
     layer.appendChild(this.hudRoot);
     this.hud.onAction = (a) => this.onUi(a);
     render(h(BattleHud, { store: this.hud }), this.hudRoot);
-    this.orchard = connectOrchard(this.hudRoot, this.opts, this.hud, () => this.state, this.content);
+    this.orchard = connectOrchard(
+      this.hudRoot,
+      this.opts,
+      this.hud,
+      () => this.state,
+      this.content,
+      this.gs.player.appearance,
+    );
   }
 
   private teardown(): void {

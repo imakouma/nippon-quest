@@ -1,3 +1,4 @@
+import type { HeroAppearance } from '../../rendering/characters';
 import { render } from 'preact';
 import type { BattleEvent, BattleState } from '../../core/battle/types';
 import type { ContentIndex } from '../../core/content/loader';
@@ -15,6 +16,7 @@ export function mountField(
   content: ContentIndex,
   kind: BackdropKind,
   lost: () => void,
+  appearance: HeroAppearance,
 ) {
   const { enemy, ally } = state();
   const layer = document.createElement('div');
@@ -29,6 +31,7 @@ export function mountField(
   // The battle HUD owns damage popups and health changes. Here only the movement is animated.
   const field = stage(canvas, undefined, {
     hud: plates,
+    appearance,
     kind,
     enemy: enemy.refId,
     party: ally.monsters.map((m) => m.refId),

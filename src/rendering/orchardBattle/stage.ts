@@ -1,3 +1,4 @@
+import type { HeroAppearance } from '../characters';
 import { battleModel } from './battleModel';
 import { starters } from './eastRoster';
 import type { Skill } from '../../core/content/schemas';
@@ -6,6 +7,7 @@ import { renderer, type Object3D } from './renderer';
 import type { BackdropKind } from '../battle/pixelArt';
 import { grounds } from './grounds';
 import { hero } from './hero';
+import { customHero } from './customHero';
 import { near, far, trainer, actionPose, battleView, blend, clamp, ease, mix } from './direction';
 
 const { sin, cos, PI } = Math;
@@ -31,6 +33,7 @@ interface Cast {
   party: string[];
   active: number;
   fainted: number[];
+  appearance?: HeroAppearance;
 }
 export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined, cast?: Cast) {
   const hud = cast?.hud ?? document.querySelector<HTMLElement>('#hud')!;
@@ -54,7 +57,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
   const waiting = substitutes(active);
   let changingSlot = -1;
   let opponent = gpu.upload(enemy);
-  const boy = gpu.upload(hero());
+  const boy = gpu.upload(cast?.appearance ? customHero(cast.appearance) : hero());
   const sparks = ['#ff7821', '#89d748', '#35caff', '#fff4ae', '#ffcc15'].map((c, i) => {
     const m = model();
     m.ell(c, 0, 0, 0, 1, i === 1 ? 0.31 : 1, i === 1 ? 1.72 : 1, 0, 0, 0, 9);

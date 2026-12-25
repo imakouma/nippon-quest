@@ -10,6 +10,8 @@
 
 本編の3Dモデルは、新規設定やセーブにある髪型・髪色・目の形と色・顔の輪郭・肌色・服色を使う。散策ページではモデルシート準拠の外見を使用する。
 
+本編のフィールドと3D戦闘は[ハルの共通モデル](../src/rendering/aomoriAvatar/haru.ts)を使う。青森のフィールドで追従するミチルは[正式な造形基準](../docs/cinematics/CHARACTER_VISUAL_BIBLE.md#ミチル)に合わせた[羽ばたく3Dモデル](../src/rendering/aomoriAvatar/michiru.ts)で表示する。案内先の選択と追従の経路は本編の処理を使う。
+
 ## 配置と確認経路
 
 - 入口は本編の [新規ゲーム](../src/core/state/newGame.ts) と同じ `aomori-field`。[青森フィールド](../maps/aomori-field.json) の128列×124行を [field.ts](../experiments/aomori-3d/field.ts) が読み込む。マスの中心を整数座標とし、東へ x、南へ z が増える。別の配置表は持たない。
