@@ -111,7 +111,7 @@ it('名所問題の回答をプレイ時間更新後の状態に記録する', a
       result,
       0,
     );
-    return result;
+    return { ...result, timeLimitMs: 10_000, unit: 'sansu.g1.tashizan', subject: 'sansu' };
   });
 
   try {

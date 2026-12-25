@@ -1,5 +1,7 @@
-import { execFileSync, spawn } from 'node:child_process';
+import { execFile, execFileSync, spawn } from 'node:child_process';
+import { promisify } from 'node:util';
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -13,6 +15,8 @@ import { resolve } from 'node:path';
 import type { Plugin } from 'vite';
 
 export const integrationBranch = 'codex/publish-problem-review-20261116';
+const walkDir = 'experiments/aomori-3d';
+export const walkEntry = `${walkDir}/index.html`;
 const stampName = '.integrated-preview.json';
 const git = (root: string, ...args: string[]) =>
   execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
@@ -52,7 +56,15 @@ export function integrationHeadReader(root: string): () => string {
   };
 }
 
-function compilePreview(root: string, outDir: string): Promise<void> {
+async function compilePreview(root: string, outDir: string): Promise<void> {
+  // A fresh worktree has the main game's dependencies but not the walk's separate installation.
+  if (!existsSync(resolve(root, walkDir, 'node_modules/three/package.json'))) {
+    await promisify(execFile)(
+      'pnpm',
+      ['--dir', walkDir, 'install', '--frozen-lockfile', '--prefer-offline', '--ignore-scripts'],
+      { cwd: root },
+    );
+  }
   return new Promise((accept, reject) => {
     const child = spawn('pnpm', ['build'], {
       cwd: root,
@@ -64,6 +76,20 @@ function compilePreview(root: string, outDir: string): Promise<void> {
   });
 }
 
+function publishedHead(root: string, output: string): string | undefined {
+  try {
+    const saved = JSON.parse(readFileSync(resolve(output, stampName), 'utf8'));
+    if (
+      saved.root === root &&
+      typeof saved.head === 'string' &&
+      saved.modified === statSync(resolve(output, 'index.html')).mtimeMs
+    )
+      return saved.head;
+  } catch {
+    // There is no verified build to serve yet.
+  }
+}
+
 export function integratedPreview(compile = compilePreview): Plugin {
   let root: string;
   let assetPrefix: string;
@@ -72,20 +98,6 @@ export function integratedPreview(compile = compilePreview): Plugin {
   let building: Promise<string> | undefined;
   let currentHead: () => string;
   let failedHead: string | undefined;
-
-  function publishedHead(): string | undefined {
-    try {
-      const saved = JSON.parse(readFileSync(resolve(output, stampName), 'utf8'));
-      if (
-        saved.root === root &&
-        typeof saved.head === 'string' &&
-        saved.modified === statSync(resolve(output, 'index.html')).mtimeMs
-      )
-        return saved.head;
-    } catch {
-      // There is no verified build to serve yet.
-    }
-  }
 
   async function buildAndPublish(head: string) {
     if (git(root, 'status', '--porcelain', '--untracked-files=no'))
@@ -98,6 +110,7 @@ export function integratedPreview(compile = compilePreview): Plugin {
     let preserveBackup = false;
     try {
       await compile(root, next);
+      if (!existsSync(resolve(next, walkEntry))) throw new Error('統合版に3D散策ページがありません。');
       if (currentHead() !== head || git(root, 'status', '--porcelain', '--untracked-files=no'))
         throw new Error('ビルド中に統合版が更新されました。再読み込みしてください。');
       writeFileSync(
@@ -154,6 +167,19 @@ export function integratedPreview(compile = compilePreview): Plugin {
 
   return {
     name: 'nihonquest:integrated-preview',
+    config(config, { command, isPreview }) {
+      // An ordinary build empties dist. Keep the live preview and its verification stamp together.
+      if (isPreview && config.preview?.port === 4174)
+        return { build: { outDir: '.cache/integrated-preview/published' } };
+
+      // Older running previews still serve dist. Route default builds away from their live files.
+      if (config.build?.outDir || (command !== 'build' && !isPreview)) return;
+      const project = realpathSync(config.root ?? process.cwd());
+      if (!publishedHead(project, resolve(project, 'dist'))) return;
+      const standalone = '.cache/standalone-build';
+      if (!isPreview || existsSync(resolve(project, standalone, 'index.html')))
+        return { build: { outDir: standalone } };
+    },
     configResolved(config) {
       root = realpathSync(config.root);
       assetPrefix = `${config.base}assets/`;
@@ -171,8 +197,11 @@ export function integratedPreview(compile = compilePreview): Plugin {
       server.middlewares.use((req, res, next) => {
         void (async () => {
           const requestedHead = currentHead();
-          const published = publishedHead();
           const metadata = req.url === '/__integrated-preview';
+          // Old builds can have a valid stamp but no walk. Never let Vite fall back to the 2D game.
+          const checkWalk = metadata || req.url?.split('?', 1)[0] === `/${walkEntry}`;
+          const published =
+            checkWalk && !existsSync(resolve(output, walkEntry)) ? undefined : publishedHead(root, output);
           const ready =
             !metadata && published && requestedHead === failedHead
               ? Promise.resolve(published)

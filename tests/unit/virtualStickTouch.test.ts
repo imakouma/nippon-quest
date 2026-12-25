@@ -35,7 +35,9 @@ it('does not capture or move on a secondary pointer button', () => {
     stick.setPointerCapture = vi.fn();
     const event = new MouseEvent('pointerdown', { button: 2, bubbles: true, cancelable: true });
     Object.defineProperty(event, 'pointerId', { value: 1 });
-    act(() => stick.dispatchEvent(event));
+    act(() => {
+      stick.dispatchEvent(event);
+    });
     expect(stick.setPointerCapture).not.toHaveBeenCalled();
     expect(onDirection).not.toHaveBeenCalled();
   } finally {

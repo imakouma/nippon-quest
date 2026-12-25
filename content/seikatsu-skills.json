@@ -21,7 +21,13 @@
     "name": "げんきステップ",
     "subject": "seikatsu",
     "gradeRange": [1, 1],
-    "unitHint": ["seikatsu.g1.home-life", "seikatsu.g1.kisetsu", "seikatsu.g1.legacy-cur-1801-02"],
+    "unitHint": [
+      "seikatsu.g1.home-life",
+      "seikatsu.g1.kisetsu",
+      "seikatsu.g1.legacy-cur-1801-02",
+      "seikatsu.g1.hokkaido-shizen",
+      "seikatsu.g1.kanto-shizen"
+    ],
     "power": 45,
     "element": "mori",
     "mp": 0,
@@ -38,7 +44,11 @@
     "name": "はっぱとばし",
     "subject": "seikatsu",
     "gradeRange": [1, 1],
-    "unitHint": ["seikatsu.g1.kisetsu", "seikatsu.g1.legacy-cur-1801-04"],
+    "unitHint": [
+      "seikatsu.g1.kisetsu",
+      "seikatsu.g1.legacy-cur-1801-04",
+      "seikatsu.g1.hokkaido-shizen"
+    ],
     "power": 40,
     "element": "mori",
     "mp": 0,
@@ -72,7 +82,12 @@
     "name": "いきものセンサー",
     "subject": "seikatsu",
     "gradeRange": [1, 1],
-    "unitHint": ["seikatsu.g1.legacy-cur-1801-03", "seikatsu.g1.living-things"],
+    "unitHint": [
+      "seikatsu.g1.legacy-cur-1801-03",
+      "seikatsu.g1.living-things",
+      "seikatsu.g1.hokkaido-shizen",
+      "seikatsu.g1.kanto-shizen"
+    ],
     "power": 30,
     "element": "mori",
     "mp": 0,
@@ -89,7 +104,12 @@
     "name": "はっぱカッター",
     "subject": "seikatsu",
     "gradeRange": [1, 1],
-    "unitHint": ["seikatsu.g1.kisetsu", "seikatsu.g1.legacy-cur-1801-04"],
+    "unitHint": [
+      "seikatsu.g1.kisetsu",
+      "seikatsu.g1.legacy-cur-1801-04",
+      "seikatsu.g1.hokkaido-shizen",
+      "seikatsu.g1.kanto-shizen"
+    ],
     "power": 40,
     "element": "mori",
     "mp": 0,
@@ -123,7 +143,12 @@
     "name": "まちめぐりジャンプ",
     "subject": "seikatsu",
     "gradeRange": [2, 2],
-    "unitHint": ["seikatsu.g2.legacy-cur-1802-01", "seikatsu.g2.spring"],
+    "unitHint": [
+      "seikatsu.g2.legacy-cur-1802-01",
+      "seikatsu.g2.spring",
+      "seikatsu.g2.hokkaido-kurashi",
+      "seikatsu.g2.kanto-machi"
+    ],
     "power": 60,
     "element": "mori",
     "mp": 0,
@@ -140,7 +165,11 @@
     "name": "みんなの まもり",
     "subject": "seikatsu",
     "gradeRange": [2, 2],
-    "unitHint": ["seikatsu.g2.legacy-cur-1802-02"],
+    "unitHint": [
+      "seikatsu.g2.legacy-cur-1802-02",
+      "seikatsu.g2.hokkaido-kurashi",
+      "seikatsu.g2.kanto-machi"
+    ],
     "power": 80,
     "element": "mori",
     "mp": 0,
@@ -232,7 +261,10 @@
     "name": "やさいのめぶき",
     "subject": "seikatsu",
     "gradeRange": [2, 2],
-    "unitHint": ["seikatsu.g2.vegetables"],
+    "unitHint": [
+      "seikatsu.g2.vegetables",
+      "seikatsu.g2.hokkaido-kurashi"
+    ],
     "power": 60,
     "element": "mori",
     "mp": 0,

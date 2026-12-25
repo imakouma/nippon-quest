@@ -7,13 +7,13 @@ type Battle = Phaser.Scene & {
 };
 
 for (const id of ['iwate-kagurabi', 'iwate-izumiko', 'iwate-kodamaru']) {
-  test(`${id}: 採用PNGを戦闘で表示し、設定身長の大きさを保つ`, async ({ page }, testInfo) => {
+  test(`${id}: 配信用の画像を戦闘で表示し、設定身長の大きさを保つ`, async ({ page }, testInfo) => {
     test.setTimeout(90_000);
     const errors: string[] = [];
     const loaded: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('response', (response) => {
-      if (response.url().endsWith(`/assets/sprites/monsters/${id}.png`) && response.ok())
+      if (response.url().endsWith(`/assets/sprites/monsters/${id}.webp`) && response.ok())
         loaded.push(response.url());
       if (response.url().includes('/assets/sprites/monsters/') && !response.ok())
         errors.push(`${response.status()} ${response.url()}`);

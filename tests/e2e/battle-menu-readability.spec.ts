@@ -40,11 +40,18 @@ test('同じターンの手動交代と自動交代でそれぞれの仲間を�
     const previous = battle.hud.get();
     ally.hero.hp = 0;
     battle.state.enemy.hp = 0;
-    await battle.animator.play({ t: 'swap', from: 'previous', to: 'partner-0', toHp: 1 });
+    await battle.animator.play({
+      t: 'swap',
+      actionId: 'turn:1:action:1',
+      from: 'previous',
+      to: 'partner-0',
+      toHp: 1,
+    });
     const incoming = { key: battle.palSprite.texture.key, alpha: battle.palSprite.alpha };
     const afterSwap = battle.hud.get();
     await battle.animator.play({
       t: 'damage',
+      actionId: 'turn:1:action:2',
       side: 'ally',
       targetId: 'partner-0',
       amount: 1,
@@ -55,9 +62,16 @@ test('同じターンの手動交代と自動交代でそれぞれの仲間を�
       comboMult: 1,
     });
     const afterHit = battle.hud.get();
-    await battle.animator.play({ t: 'ko', side: 'ally', targetId: 'partner-0' });
+    await battle.animator.play({ t: 'ko', actionId: 'turn:1:action:2', side: 'ally', targetId: 'partner-0' });
     const knockedOut = battle.palSprite.alpha;
-    await battle.animator.play({ t: 'swap', from: 'partner-0', to: 'partner-1', toHp: 10, auto: true });
+    await battle.animator.play({
+      t: 'swap',
+      actionId: 'turn:1:action:2',
+      from: 'partner-0',
+      to: 'partner-1',
+      toHp: 10,
+      auto: true,
+    });
     return {
       incoming,
       knockedOut,

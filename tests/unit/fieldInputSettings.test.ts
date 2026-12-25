@@ -14,14 +14,14 @@ describe('移動キー設定', () => {
       touchDirection: null,
       scene: { input: { activePointer: { isDown: false } } },
     });
-    expect(controller.readDirection()).toBe('left');
+    expect(controller.readDirection('down', false)).toBe('left');
     mode = 'arrows';
-    expect(controller.readDirection()).toBe('left');
+    expect(controller.readDirection('down', false)).toBe('left');
     mode = 'wasd';
-    expect(controller.readDirection()).toBe('right');
+    expect(controller.readDirection('down', false)).toBe('right');
     controller.setTouchDirection('up');
     Object.assign(controller, { wasd: { A: key(), D: key(), W: key(), S: key() } });
-    expect(controller.readDirection()).toBe('up');
+    expect(controller.readDirection('down', false)).toBe('up');
   });
 });
 
@@ -42,6 +42,9 @@ it.each(['SPACE', 'ENTER', 'Z'])('操作キー %s のリピートでは会話な
     onMenu: vi.fn(),
     onAreaMap: vi.fn(),
     canInteract: () => true,
+    player: () => {
+      throw new Error('keyboard interaction does not need a player sprite');
+    },
     movementKeys: () => 'both',
   });
   const press = handlers.get(`keydown-${key}`)!;

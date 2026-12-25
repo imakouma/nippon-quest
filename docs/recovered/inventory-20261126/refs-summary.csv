@@ -1,0 +1,353 @@
+head,refs,relation,base_only_patch_count,branch_only_patch_count,file_diff_count,added,modified,deleted
+6954ae6ff854751e42c0cb16d37c1d344267fc77,refs/heads/codex/account-cliff-release,diverged_or_ahead,17,40,267,99,123,45
+abbb31b064484e086292215d59806d309ec89a5d,refs/heads/codex/account-cloud-save-20261124,diverged_or_ahead,8,29,91,50,33,8
+36a37fb711172c65a6a4cbfd50f43447878c0286,refs/heads/codex/account-start-production | refs/remotes/imakouma/codex/account-start-production,diverged_or_ahead,17,61,285,103,137,45
+a55d6f1e356497dfc449a93b0ac0ad49e2cb0f4f,refs/heads/codex/account-start-recovery,diverged_or_ahead,8,16,84,48,28,8
+261ac02d2205b2f2510bb94ebeadd8d0887a2f4a,refs/heads/codex/adaptive-roadmap-practice-spec,ancestor,,,0,0,0,0
+d12f39bc0e0d96cd7386a5788520dce343ebb3c6,refs/heads/codex/align-boss-hp-over-enemy,diverged_or_ahead,630,0,3275,90,307,2878
+cb3a9da10fb11d477079fbb988d2fed5962c9930,refs/heads/codex/animate-sea,ancestor,,,0,0,0,0
+f45e1c4ef741683f82b0785b8c905559532adfdf,refs/heads/codex/animate-water-lines,ancestor,,,0,0,0,0
+63d6e9d36fd67c899144c5707557013a12d54c8f,refs/heads/codex/animation-batch-01 | refs/remotes/imakouma/codex/animation-batch-01,diverged_or_ahead,714,0,3849,90,326,3433
+732f827bb07483bcf7932e16eb660a67346c3004,refs/heads/codex/animation-batch-02,diverged_or_ahead,715,0,3698,90,323,3285
+c2ee2d385c18d59d8776460544bc3b3237e6a1d2,refs/heads/codex/animation-batch-03,diverged_or_ahead,715,0,3692,90,323,3279
+cfbd45925bbb6faa91b36f07d4f7edda0384768e,refs/heads/codex/animation-batch-04 | refs/remotes/imakouma/codex/animation-batch-04,ancestor,,,0,0,0,0
+42660796d482d5ad4d69bc32611c9a554ac6ff54,refs/heads/codex/animation-batch-04-integration | refs/remotes/imakouma/codex/animation-batch-04-integration,ancestor,,,0,0,0,0
+9874510c5afc9a4ba95dfe5412791386cbb10c6d,refs/heads/codex/animation-batch-05 | refs/remotes/imakouma/codex/animation-batch-05,ancestor,,,0,0,0,0
+4133564c2aadf75cb6f11a3d1ee71bc9f8d7a2ef,refs/heads/codex/animation-completion,diverged_or_ahead,708,7,3643,90,328,3225
+dfebe8720add55c63757ac44cee0b2c3dc211021,refs/heads/codex/animation-production-20261029 | refs/remotes/imakouma/codex/animation-production-20261029,ancestor,,,0,0,0,0
+bb11e19974ac36d63dd893fa5de9df4fdc71b3c8,refs/heads/codex/bag-drag-only,diverged_or_ahead,363,61,2008,119,415,1474
+70e0451bf56084d0282391beece0700fc165f1fb,refs/heads/codex/barber-confirmation-production,diverged_or_ahead,17,91,326,116,165,45
+2a68f77b280846a4cdb73516f18047e7ffa62c7f,refs/heads/codex/barber-preview-payment,diverged_or_ahead,8,37,109,50,51,8
+7dbaace948019de1fd2490ce3d924c604f573d74,refs/heads/codex/battle-action-causality,diverged_or_ahead,726,0,3937,90,311,3536
+9459a7643c6cb81b74679739a7a6325c8f760884,refs/heads/codex/battle-ai-ruleset,diverged_or_ahead,729,3,3934,90,311,3533
+160c14dae356383860e5f39a52df737f2dd13897,refs/heads/codex/battle-balance-design | refs/remotes/origin/codex/battle-balance-design,diverged_or_ahead,1078,10,5567,330,947,4290
+98ba949f4dc28f5c378a32bb01c20b0b1cb67f32,refs/heads/codex/battle-charge-button,diverged_or_ahead,8,7,40,7,25,8
+2e051aa96a74de96c8b6e001eff8183564b31079,refs/heads/codex/battle-command-evaluation,diverged_or_ahead,726,1,3940,90,314,3536
+2aca41addedcf58fb9f5d5abb58e744932e3ed17,refs/heads/codex/battle-enemy-size-250-merged,ancestor,,,0,0,0,0
+0b7723d7566a0a4bc988f70f36bf0b768495a6e9,refs/heads/codex/battle-enemy-size-250-production | refs/remotes/imakouma/codex/battle-enemy-size-250-production,ancestor,,,0,0,0,0
+b9455d539fa186118a46ef4dfc6cc188deda6b2c,refs/heads/codex/battle-enemy-size-scaling,diverged_or_ahead,652,0,3295,95,305,2895
+27c3ce90ecb8aa23759ac7f5095d4710b9623136,refs/heads/codex/battle-improvements-integration-20261027 | refs/heads/codex/pwa-install-support | refs/remotes/imakouma/codex/pwa-install-support,ancestor,,,0,0,0,0
+f7c56f6386f240d49976bcebe4d44e08ef9a665d,refs/heads/codex/battle-party-presentation-20261030 | refs/remotes/imakouma/codex/battle-party-presentation-20261030,ancestor,,,0,0,0,0
+703a537f005a6096fb2d0d86c3a9d2ac6c090c51,refs/heads/codex/battle-presentation-runtime,ancestor,,,0,0,0,0
+806b22eaebc807f6d365f7ab879a9e22cf76fa0c,refs/heads/codex/battle-resume-settlement,diverged_or_ahead,726,1,3937,90,316,3531
+68309a85204983cb6dfccf43ba0bf44c1890d4f9,refs/heads/codex/battle-sfx | refs/remotes/imakouma/codex/battle-sfx,diverged_or_ahead,989,5,4952,63,927,3962
+ce6f8ad87864659b4b3bc5c18fcb92f78b3e5cab,refs/heads/codex/battle-status-history,diverged_or_ahead,729,2,3947,95,314,3538
+de4f8817b4b49248d19b524c80a1690902de1d4e,refs/heads/codex/boss-status-display,diverged_or_ahead,633,0,3284,95,307,2882
+021b4e0a59c09c67cb8a50ac27361c58cec87d6e,refs/heads/codex/canonical-game-url | refs/remotes/imakouma/codex/canonical-game-url,diverged_or_ahead,17,46,274,102,127,45
+e741a650ecec5b7bffa17fd9b628eaa51239d52e,refs/heads/codex/choice-text-production | refs/remotes/imakouma/codex/choice-text-production,diverged_or_ahead,391,0,1924,6,428,1490
+0b2bbbc14f3194b8d132e0a8d2580f4421ccb800,refs/heads/codex/ci-fast-pipeline,ancestor,,,0,0,0,0
+201d42f86be63a6b02fd68795ebfdf64d1f5d6d4,refs/heads/codex/context-action-ui,diverged_or_ahead,917,0,4124,91,333,3700
+bdc2e9e521c8b41eaa4529298f66dc682cbb2b29,refs/heads/codex/continuous-question-layout,ancestor,,,0,0,0,0
+80926a36093f642833969936d300bc8d2b90eef5,refs/heads/codex/curriculum-concept-connectivity,ancestor,,,0,0,0,0
+164fe47db65975f392a15acc35fa550a97e27f5c,refs/heads/codex/curriculum-seikatsu-g2,diverged_or_ahead,988,96,5089,209,951,3929
+6f6031fd410cc6b011da3ab1089390a57ad238c5,refs/heads/codex/defeat-prologue-production | refs/remotes/imakouma/codex/defeat-prologue-production,ancestor,,,0,0,0,0
+5575dacc79e9a8f4420b2fc80f2c11688020e717,refs/heads/codex/eight-choice-limit,ancestor,,,0,0,0,0
+f69ea360425c5334adb1d161766ec43287f2e893,refs/heads/codex/encounter-lifecycle,diverged_or_ahead,1051,18,5657,426,960,4271
+2392bf31f3c189fd07593ecbafd44736509065ab,refs/heads/codex/encounter-policy-engine,diverged_or_ahead,831,1,4088,92,327,3669
+512fec7c0d3ee43156a4d98f0fb76f9217091bdb,refs/heads/codex/enemy-knockout-position,diverged_or_ahead,989,6,4950,63,928,3959
+3eede164a85880c324c7d481bb1cbd24142cdeb2,refs/heads/codex/english-grade3-release,ancestor,,,0,0,0,0
+1a8ce7f2b65ff1cbaea6ad15324562ac50b61789,refs/heads/codex/enlarge-all-town-markers,ancestor,,,0,0,0,0
+71b0fee60afb875d1cc6de8312e8f17e44f6f35e,refs/heads/codex/event-command-runtime,diverged_or_ahead,1043,27,5655,426,971,4258
+59dab37bd4e5ca0003b5afdc8d4c6d6e9d4bdf95,refs/heads/codex/event-command-runtime-release,ancestor,,,0,0,0,0
+76cb10121b7592c3f3292c9cdac42f66f99e993e,refs/heads/codex/event-command-runtime-release-pre-final-sync,diverged_or_ahead,809,1,4084,91,329,3664
+f2a2e6ead82963d7b4d98ab9dcd2aeaead108ea2,refs/heads/codex/event-command-runtime-release-pre-sync,diverged_or_ahead,823,11,4085,91,329,3665
+997536079056bd3088738cf0afadec3efe4ec5f6,refs/heads/codex/exploration-sfx | refs/remotes/imakouma/codex/exploration-sfx,diverged_or_ahead,989,3,4965,63,931,3971
+f6d2a4755825f403015f06b27cc29c87c24311ac,refs/heads/codex/field-camera-controller,diverged_or_ahead,917,0,4131,91,334,3706
+25b735460b5c49f97a440a56c1f4f4a36445b67f,refs/heads/codex/field-effect-scope,ancestor,,,0,0,0,0
+858d942bab88cc7efbdd02ec16ad2b6a8cfe8d8d,refs/heads/codex/field-flow-runtime,diverged_or_ahead,1052,14,5657,426,957,4274
+01a1a7e62be197af6ba50e272e7796911d1d9316,refs/heads/codex/field-flow-runtime-release,diverged_or_ahead,841,1,4091,91,318,3682
+d5cc01f5bb6020b0a82c7dbe0f7c38cda2297da7,refs/heads/codex/field-interaction-router,diverged_or_ahead,829,1,4087,92,337,3658
+f53bce577a649297bd2822cb04563fc9c2cec30e,refs/heads/codex/field-locomotion-integration,ancestor,,,0,0,0,0
+1f3076f13baa5c71906976aa0149b931b512615b,refs/heads/codex/field-movement-release | refs/remotes/imakouma/codex/field-movement-release,diverged_or_ahead,20,23,256,51,139,66
+1667aaffeb5b531c09fe306e7422bb1e2ae70530,refs/heads/codex/field-release-deploy-preflight,diverged_or_ahead,370,61,2010,119,416,1475
+cd0a59141a2aa4245a1a4327d876391960472f12,refs/heads/codex/field-release-full-tests,diverged_or_ahead,370,74,2013,120,418,1475
+f80cacbcaa447ae226a367c49158ceee78979102,refs/heads/codex/field-release-performance,diverged_or_ahead,370,59,2037,146,416,1475
+0bafa28b43b5b7caec7eb29542c1e7091985f31a,refs/heads/codex/field-resume-integration-v12 | refs/heads/codex/learning-skill-tree-latest | refs/heads/codex/map-marker-zoom-sizing-20261026 | refs/heads/codex/map-player-scale-20261026 | refs/heads/codex/release-e2e-fix | refs/heads/codex/roadmap-subject-unlocks | refs/heads/codex/runtime-integration-20261026,ancestor,,,0,0,0,0
+6293ffe82caeb3115c589a269a8ef963ae11d477,refs/heads/codex/field-resume-snapshot,diverged_or_ahead,1048,22,5657,427,964,4266
+f7c8834d889869960d5ae86fef0eb9237a5eee06,refs/heads/codex/field-visual-depth,diverged_or_ahead,364,95,2017,149,405,1463
+4c4494846bcfa8f171dccd0182496ebaca716e6a,refs/heads/codex/field-visual-outdoor,diverged_or_ahead,435,18,1961,36,417,1508
+feacd6a81852b4dcc1b986a6572147a83815e1a7,refs/heads/codex/field-visual-qa,diverged_or_ahead,424,46,2041,124,413,1504
+9112c889c3babcba5ac33831a19e5c8884a2e2fe,refs/heads/codex/field-visual-town,diverged_or_ahead,370,48,1947,56,416,1475
+08a341584936c6be7b486467b283cce0ac008b01,refs/heads/codex/final-question-view-integration | refs/heads/codex/integrate-question-view-completed | refs/remotes/imakouma/codex/final-question-view-integration | refs/remotes/imakouma/codex/rika-visual-readability,ancestor,,,0,0,0,0
+04ead801f82068e790229f834a7d1e47e8185b13,refs/heads/codex/fix-battle-dialogue-flake | refs/remotes/imakouma/codex/fix-battle-dialogue-flake,ancestor,,,0,0,0,0
+4c582cd3d28a9f15f1c1590dcfbadee08eaeb75f,refs/heads/codex/fix-battle-e2e-flake | refs/remotes/origin/codex/fix-battle-e2e-flake,diverged_or_ahead,1056,1,5556,324,953,4279
+4da00ef1d749c3d3dd5303b428be0bfde9ea2cc3,refs/heads/codex/fix-map-tap-min-size-20261030,ancestor,,,0,0,0,0
+2fd183222b03c5a7373c04e634f69c0c2f7755ef,refs/heads/codex/fix-mobile-layout-ci-wait | refs/remotes/imakouma/codex/fix-mobile-layout-ci-wait,ancestor,,,0,0,0,0
+efddb60f9e7a08f488b61720154704ec0da8acd1,refs/heads/codex/folder-label-layout,ancestor,,,0,0,0,0
+9c795efdf81a4ae4144e2d4305e41d689902b854,refs/heads/codex/folder-state-static-warning,diverged_or_ahead,61,3,417,0,237,180
+0dd538dfe70ed1b7d0bcc5900ff29169574d2594,refs/heads/codex/folder-warning-main-release | refs/remotes/imakouma/codex/folder-warning-main-release,diverged_or_ahead,72,1,541,0,255,286
+70c8380684ee3c59b462687ae51c9d688f86dbbb,refs/heads/codex/full-integration-20261026 | refs/remotes/imakouma/codex/full-integration-20261026,diverged_or_ahead,708,8,3643,90,328,3225
+4de65d9512ba75ceb6e5fb56ea2ac7520690ef47,refs/heads/codex/g1-kunyomi-text-input,ancestor,,,0,0,0,0
+d729ec6835137c6e41a8ed875b2c7113653a56b2,refs/heads/codex/g1-math-ui-audit | refs/remotes/origin/HEAD | refs/remotes/origin/main,diverged_or_ahead,845,55,4231,204,364,3663
+fe21e790bf4539a96341b9800dea960bfbbe7d8e,refs/heads/codex/g1-math-ui-audit-current,diverged_or_ahead,308,2,1789,6,486,1297
+aea7c9fd6bcfd9cd9e1054c79d44ecc52bb9efce,refs/heads/codex/g1-onyomi-text-input,diverged_or_ahead,278,2,1517,0,475,1042
+23a0f581d86963cdafd239017b4bd6903d3ae34a,refs/heads/codex/g1g2-regional-mvp | refs/remotes/origin/codex/g1g2-regional-mvp,ancestor,,,0,0,0,0
+b02ab170f301a569d0622634f4a1d2b2b764e884,refs/heads/codex/g2-g4-kanji-text-input | refs/heads/codex/g6-source-repairs-release,ancestor,,,0,0,0,0
+a8b1f079d5eb9bdb0e59ac5715bc153c08628b97,refs/heads/codex/g5-g6-kanji-text-input,ancestor,,,0,0,0,0
+9432086d21117b7d698a1e41ba37cb1c7320b7d0,refs/heads/codex/game-music | refs/remotes/imakouma/codex/game-music,diverged_or_ahead,989,1,4975,63,927,3985
+bc6925779ccfad7872a68592928d54d5c52633cd,refs/heads/codex/heartgold-runtime-plans,diverged_or_ahead,1056,11,5658,426,953,4279
+4db5d6abb0ba7f746374c94aeeaeada6d929bc84,refs/heads/codex/imamura-integration-20261003,ancestor,,,0,0,0,0
+a58fda8d6792a039e5289aa4c3acd42b64e5e900,refs/heads/codex/improve-hero-customization-ui | refs/remotes/imakouma/codex/improve-hero-customization-ui,ancestor,,,0,0,0,0
+78f6338f9b727e685d0c1b5ec3fbd56d917ff951,refs/heads/codex/improve-victory-result-ui | refs/remotes/imakouma/codex/improve-victory-result-ui,ancestor,,,0,0,0,0
+b4e223d812f01f9d4d7a5276ec08001dbfb08a85,refs/heads/codex/integrate-field-visuals-20261115 | refs/remotes/imakouma/codex/integrate-field-visuals-20261115,ancestor,,,0,0,0,0
+af1616435670eba51ce6ad5023466c1228381104,refs/heads/codex/integrate-g1-onyomi-input,ancestor,,,0,0,0,0
+ef61604790ebfe7c27c97ab06d8b32f762ce3c8d,refs/heads/codex/integrate-kanji-trace-renderer | refs/remotes/imakouma/codex/integrate-kanji-trace-renderer,ancestor,,,0,0,0,0
+b0301df51bd29fc83d346358fab0a0db8f641a26,refs/heads/codex/integrate-math-g4-g6-20261116 | refs/remotes/imakouma/codex/integrate-math-g4-g6-20261116,ancestor,,,0,0,0,0
+b82ed71236b18faf18aa0f499c2fbf0999e71c7e,refs/heads/codex/integrate-missed-medium-low-20261029,ancestor,,,0,0,0,0
+c96a75dcf99f4ddd360bbfe0116fb0583e1e71d6,refs/heads/codex/integrate-missed-work-20261115 | refs/remotes/imakouma/codex/integrate-missed-work-20261115,ancestor,,,0,0,0,0
+0edc9823226755f5ada60e45d79def1265392613,refs/heads/codex/integrate-open-prs-20261114 | refs/remotes/imakouma/codex/english-grade3-release,ancestor,,,0,0,0,0
+ce46177f0d34fabc3cbd593d15f447031fb27a7a,refs/heads/codex/integrate-pair-match-renderer,diverged_or_ahead,652,0,3291,95,311,2885
+ab3434f5a270e54de507ce6ab5914b9954fb93f8,refs/heads/codex/integrate-prefecture-border-travel,ancestor,,,0,0,0,0
+3c6724dab82eecc4ed57fbe908db2aeec98fca07,refs/heads/codex/integrate-skill-unit-question-scope | refs/remotes/imakouma/codex/integrate-skill-unit-question-scope,ancestor,,,0,0,0,0
+5f0670152e8a99e8a8ae87f64c830727bd31aeb0,refs/heads/codex/integrate-skill-unit-question-scope-v2,diverged_or_ahead,653,1,3301,97,309,2895
+a3906f584d92be05b5741deab38a136d565091bf,refs/heads/codex/island-progression | refs/remotes/imakouma/codex/island-progression,ancestor,,,0,0,0,0
+2cf07e52281a509adf6e892162db294097e27320,refs/heads/codex/island-progression-clean | refs/remotes/origin/codex/island-progression,diverged_or_ahead,1128,7,5574,323,911,4340
+258c7667202b4e5b1bb4eb14976cf968322acb43,refs/heads/codex/island-progression-worker | refs/remotes/origin/codex/island-progression-worker,diverged_or_ahead,1129,3,5572,323,909,4340
+e9712155cfd548ca09ac29d549b3e3f2a6970744,refs/heads/codex/kanji-grade1-assessment | refs/remotes/imakouma/codex/kanji-grade1-assessment,ancestor,,,0,0,0,0
+6bec298bb5025be626bc5ccd59d9501477390575,refs/heads/codex/kanji-number-context | refs/heads/codex/math-balance-integration-20261117 | refs/remotes/imakouma/codex/publish-problem-review-20261116,ancestor,,,0,0,0,0
+6b0e1ad1b8e8b492e7736ba00824930bf3e9d279,refs/heads/codex/kanji-question-list-labels | refs/remotes/imakouma/codex/kanji-question-list-labels,ancestor,,,0,0,0,0
+059ff9b380537d7ed78b2d6d31306e90494d1951,refs/heads/codex/kanji-reading-full-review,diverged_or_ahead,101,3,774,0,325,449
+c3af50859e99985802b84a12e5ad36ecc67d94d0,refs/heads/codex/kanji-writing-categories,ancestor,,,0,0,0,0
+80ec2acd54da36ae5b66e4afe26ad8efd31a88bb,refs/heads/codex/kokugo-g1-g2-visuals,diverged_or_ahead,22,7,209,20,123,66
+cdffe16de28ba8eaad84e17723fe49ce033b8180,refs/heads/codex/kokugo-g4-completion-production,diverged_or_ahead,20,18,245,49,130,66
+e806af1a07c94cea879d40dbd06ee07b64b30511,refs/heads/codex/kokugo-passage-production | refs/remotes/imakouma/codex/kokugo-passage-production,diverged_or_ahead,20,14,242,47,129,66
+c09cb29eafcfa287c500e027358c26d9a206311a,refs/heads/codex/kokugo-passage-recovery,diverged_or_ahead,11,35,155,49,77,29
+887655c4e6303d85a96d731c2152dad8b1eef0aa,refs/heads/codex/kokugo-production-release,diverged_or_ahead,20,11,239,44,129,66
+648404338230c257134cdbcece6fd31ccb7a9733,refs/heads/codex/kokugo-upper-visuals,diverged_or_ahead,22,6,203,21,116,66
+ed7affa755cd89e5605f1b9c57201fc1b7732f5d,refs/heads/codex/kokugo-visual-readability,diverged_or_ahead,15,27,230,44,132,54
+dc7b3eb3f7d401dd22bbc207055f1c839438512b,refs/heads/codex/landscape-reading-layout | refs/remotes/imakouma/codex/landscape-reading-layout,diverged_or_ahead,154,0,985,0,385,600
+ec690e9dae0f3049d9b077303383aceb5ac63af5,refs/heads/codex/larger-question-inputs,ancestor,,,0,0,0,0
+8f356f511a94a248cbe44a28d25caca01a2342b9,refs/heads/codex/learning-g1-g6,diverged_or_ahead,1079,1,5564,326,947,4291
+5b19961fb7fa4dbba670c522e5949316b6340254,refs/heads/codex/learning-goal-card-readability | refs/remotes/imakouma/codex/learning-goal-card-readability,ancestor,,,0,0,0,0
+2c8a99b2a3e9060c7e7eca759a11787c976918ff,refs/heads/codex/learning-roadmap-curriculum-v2,ancestor,,,0,0,0,0
+038cdb1e15107d7aa90756e096323d7fb89539cd,refs/heads/codex/learning-skill-tree,ancestor,,,0,0,0,0
+2ddc07ceef2e23bf02aed27abfba4c22a08af7ed,refs/heads/codex/level-cap-progression | refs/remotes/imakouma/codex/level-cap-progression,ancestor,,,0,0,0,0
+57089d0079d398136f4a92c2b5d019f1ba54463b,refs/heads/codex/lever-diagram-release-20261126 | refs/remotes/imakouma/codex/lever-diagram-release-20261126,diverged_or_ahead,12,135,306,118,165,23
+46ba07f91ba25dbdc304db80b8b125e2dfc8233b,refs/heads/codex/lr-v2-recommendation-policy,ancestor,,,0,0,0,0
+b30808a4b431c1caf69f3bc1373427e865016542,refs/heads/codex/lr-v2-relations,diverged_or_ahead,652,1,3299,95,311,2893
+10e865e4ea8702dcbb4215efef7d262800b3b61f,refs/heads/codex/lr-v2-relations-spec,ancestor,,,0,0,0,0
+30fa32831acde0a81e562ad31ea075a574887c11,refs/heads/codex/lr-v2-ui,diverged_or_ahead,592,0,3267,95,310,2862
+62ff90e24a12d82d60aa518e25dba6d139a510e5,refs/heads/codex/lr-v2-unit-progress,ancestor,,,0,0,0,0
+1072bf072354b91232cda3cf07c246718c81352c,refs/heads/codex/lr-v2-view-model,ancestor,,,0,0,0,0
+1bf1bd707786acc630ecbc05262de0fff0107b43,refs/heads/codex/main-battle-audio | refs/heads/codex/safe-integration-20261015,ancestor,,,0,0,0,0
+cd9d8bcba4031f81d46506a24e5b456c9d52adfc,refs/heads/codex/map-detail-zoom-20261026 | refs/remotes/imakouma/codex/map-detail-zoom-20261026,diverged_or_ahead,778,1,4019,90,323,3606
+b98e6fd50c9409cad33db1c6728bf7e3ba44e932,refs/heads/codex/map-object-movement-runtime,ancestor,,,0,0,0,0
+b702ba0fa44706daca6a3c9639d70fbd85695f83,refs/heads/codex/map-outline-highlight,ancestor,,,0,0,0,0
+878fee1a4a0198cb71d97f6281934f3b14eec08b,refs/heads/codex/map-transition-pipeline,diverged_or_ahead,1048,19,5656,426,960,4270
+031a5f5960fb6f3ae792ff21f176da2b5a689a4f,refs/heads/codex/map-transition-production,ancestor,,,0,0,0,0
+3421efcdc3e471234f04fa51a27ad8f945040223,refs/heads/codex/math-fruit-pictogram | refs/remotes/imakouma/codex/math-fruit-pictogram,ancestor,,,0,0,0,0
+53429c9fa7e812c2e0a878c6383490e49cf9e336,refs/heads/codex/math-learning-content-pilot-impl-8738 | refs/heads/codex/math-learning-content-pilot-spec,ancestor,,,0,0,0,0
+6b47e4a4535028e997016e59f6a98195b0925da7,refs/heads/codex/math-learning-order-20261117,ancestor,,,0,0,0,0
+dbe99e8c2fd7e8732ab76f6c29607057b9a29062,refs/heads/codex/math-reaudit-integration-20261117 | refs/remotes/imakouma/codex/math-reaudit-integration-20261117,ancestor,,,0,0,0,0
+1733c651c7aa7c6654c7ba7df64f45dbedc8f8f0,refs/heads/codex/menu-grid-ci-20261125,diverged_or_ahead,12,145,309,118,166,25
+dc5796008c95f799f021f72810ff7504e99e47cd,refs/heads/codex/menu-grid-test-fix-20261125,diverged_or_ahead,14,114,351,117,194,40
+5006db4046387ff66e1f5d37c21ee41dd590c1a6,refs/heads/codex/merchant-trade-choice-20261125,diverged_or_ahead,2,1,8,0,6,2
+f4ff8374a1cac16aa1a3dfca261e9369a2d511d8,refs/heads/codex/merchant-trade-production-20261125 | refs/remotes/imakouma/codex/merchant-trade-production-20261125,diverged_or_ahead,14,116,354,118,196,40
+d033883256645c87f56302701ad4876ba077a4ad,refs/heads/codex/mobile-question-readability,ancestor,,,0,0,0,0
+c7354f70ec0c17fbd3e259638a2525dcc1592c5f,refs/heads/codex/mobile-question-resize,ancestor,,,0,0,0,0
+8ed35f1aff737935c17cbd182179d867740f2686,refs/heads/codex/mobile-stick-input,diverged_or_ahead,978,1,4863,92,940,3831
+9d2f2ea270fb76614cbfed860fe5a5c3109b41a2,refs/heads/codex/movement-flicker-fix-20261124,diverged_or_ahead,11,6,84,2,53,29
+abd4e9bcbbe8fb5bd2378ff421b834b090a1adcd,refs/heads/codex/musubi-integration-20261015,diverged_or_ahead,974,7,4847,91,936,3820
+5ad6fb2c1203f7d446f948688f3f4a9ca2647a10,refs/heads/codex/narrow-answer-inputs,ancestor,,,0,0,0,0
+7c7dfea022d2adc75b83497d355a01d8f63f6f2c,refs/heads/codex/new-game-ui | refs/remotes/imakouma/codex/new-game-ui,diverged_or_ahead,1008,3,5198,54,1005,4139
+1b9c405f4096df77efcabda637d7815cf9294d77,refs/heads/codex/nonmath-review-release-20261125 | refs/remotes/imakouma/codex/nonmath-review-release-20261125,diverged_or_ahead,12,131,300,118,157,25
+45f71bcd8c493550a4511487da06c151c1bdc4ab,refs/heads/codex/pages-ci-fix | refs/remotes/imakouma/codex/pages-ci-fix,diverged_or_ahead,17,44,271,100,126,45
+fd92c558936ed92c45faa5ab6fc3430dc101abb2,refs/heads/codex/pages-limited-preview | refs/remotes/imakouma/codex/pages-limited-preview,ancestor,,,0,0,0,0
+7af108a9eacd5280fb33b6e75ba97021c9ac15bd,refs/heads/codex/pages-menu-test-fix-20261125 | refs/remotes/imakouma/codex/pages-menu-test-fix-20261125,diverged_or_ahead,14,113,351,117,194,40
+47b45b68413fc647ec0b97c26311541734c2dfd6,refs/heads/codex/pair-match-retry | refs/remotes/imakouma/codex/pair-match-retry,ancestor,,,0,0,0,0
+ac7450e5bbf912a14162e2965117455481a97201,refs/heads/codex/pending-defeat-prologue-replay-fix,diverged_or_ahead,592,1,3269,96,311,2862
+c890fec1d4679ef065e5a777316e6600ea683731,refs/heads/codex/player-locomotion-runtime,diverged_or_ahead,917,0,4127,91,334,3702
+d1d0dd84b68af94f8afeb58cc356d20730a19726,refs/heads/codex/player-motion-rendering,diverged_or_ahead,917,0,4129,91,334,3704
+ad99b74bb52153af4b2818a88e63891a537af786,refs/heads/codex/playground-ai-first-ui,diverged_or_ahead,392,8,1967,47,430,1490
+5fc36fed1c9db396cc72b6ff9afaa0d37eb34de1,refs/heads/codex/portrait-only-single-column,ancestor,,,0,0,0,0
+95c75a86ecf6c7101b7987478db0e06e4aa0d245,refs/heads/codex/pr23-ci-fix,diverged_or_ahead,924,0,4173,91,359,3723
+a16b02677405d95f8198bd289da4d14df42571c1,refs/heads/codex/pr23-ci-fix-final | refs/remotes/imakouma/codex/workspace-integration-20261022,ancestor,,,0,0,0,0
+8cfa3f9f6065c22bfadaa2d39a30b89fef59e5d8,refs/heads/codex/prefecture-land-borders,diverged_or_ahead,960,12,4742,94,876,3772
+51e241b63f3a17d531ddb5cbd3ef97b8e3621759,refs/heads/codex/production-encounter-lifecycle | refs/remotes/origin/codex/production-encounter-lifecycle,diverged_or_ahead,963,45,4931,201,942,3788
+e5273366df4d4a411534b54519b2a1328673fff0,refs/heads/codex/publish-kanji-number-context | refs/remotes/imakouma/codex/publish-kanji-number-context,ancestor,,,0,0,0,0
+36eb6a3d5a822f34e3cb267b11d0f79fc7ba8f7a,refs/heads/codex/publish-missed-changes,diverged_or_ahead,1028,1,5556,324,960,4272
+e39e0ab131ab41f787d96791c224c073f3665f31,refs/heads/codex/publish-missed-v2,ancestor,,,0,0,0,0
+5161a5431db28b81a7b92ecfbb5d7d2a1457c3f0,refs/heads/codex/publish-problem-review-20261116 | refs/heads/codex/victory-exp-integration-20261125,ancestor,,,0,0,0,0
+39853749162c6f672fd59330986f8d9afb2eee2d,refs/heads/codex/publish-story-first-hero | refs/remotes/imakouma/codex/publish-story-first-hero,ancestor,,,0,0,0,0
+d8d8ca35e6b978119102f658ffcc7ea9a22a84c1,refs/heads/codex/quality-release-gate | refs/remotes/origin/codex/quality-release-gate,diverged_or_ahead,1128,9,5601,352,908,4341
+56cb7e22867771ba8c73827a8f630742d1ba07e6,refs/heads/codex/question-answer-audit-20261125,diverged_or_ahead,2,5,63,1,60,2
+143c382e3195c1bd93cf829df6393daaa0602966,refs/heads/codex/question-answer-production-20261125 | refs/remotes/imakouma/codex/question-answer-production-20261125,diverged_or_ahead,17,95,333,116,172,45
+18413027531320647b110350a6e4b5c5607abd79,refs/heads/codex/question-browser-load-limit | refs/remotes/imakouma/codex/question-browser-load-limit,ancestor,,,0,0,0,0
+b5d85e3b61c1bf502e816d41b1306d925009115b,refs/heads/codex/question-browser-tree | refs/remotes/imakouma/codex/question-browser-tree,ancestor,,,0,0,0,0
+a447f19d9f7c0cd75750612547d899d28a5814ca,refs/heads/codex/question-content-hierarchy,ancestor,,,0,0,0,0
+92c72b919371231a26e681c8f9368173b631014e,refs/heads/codex/question-hint-ci-fixes,ancestor,,,0,0,0,0
+586559c2e1882ef1349728f61c0f9426754a4367,refs/heads/codex/question-proportional-layout,ancestor,,,0,0,0,0
+2f21bc975646b7762782c85ac88ccabc1c00ff3f,refs/heads/codex/question-view-final-followup,ancestor,,,0,0,0,0
+c83c71556d5e924245f3eed445b5e267a02f2d38,refs/heads/codex/random-addition-spec,ancestor,,,0,0,0,0
+0ff3cc7ece7906e14c7237d091f25c20164c4ee7,refs/heads/codex/random-arithmetic-grades,ancestor,,,0,0,0,0
+e8efc9317f96322d7bfd2de278582fd140ceda0e,refs/heads/codex/read-aloud-integration-20261116 | refs/remotes/imakouma/codex/read-aloud-integration-20261116,ancestor,,,0,0,0,0
+9955018b16cf209419053e47cf6bf9474b898bae,refs/heads/codex/read-aloud-main-release-20261117 | refs/remotes/imakouma/codex/read-aloud-main-release-20261117,ancestor,,,0,0,0,0
+4d4a1c307dbecfe24b6819f3111b9863b59a159c,refs/heads/codex/reading-input-ui,ancestor,,,0,0,0,0
+db5de586793bb407dd67eb1027118fce0cf91d0c,refs/heads/codex/reference-index-20261027,ancestor,,,0,0,0,0
+02a653045d1bc24c1b91e227739c52695d8b213c,refs/heads/codex/regional-encounter-rates,ancestor,,,0,0,0,0
+27c014b3f22c2d3f98367bce9dd8fdf921d264f4,refs/heads/codex/release-boss-ui-20261029,diverged_or_ahead,649,0,3288,90,308,2890
+149d7ab9054090735cf98f0f058b47e00885e7f4,refs/heads/codex/release-boss-ui-20261029-v2 | refs/remotes/imakouma/codex/release-boss-ui-20261029-v2,ancestor,,,0,0,0,0
+12493c9479c6aa23bc03d8ee3605cd4f63ff7d63,refs/heads/codex/release-pair-match-20261030 | refs/remotes/imakouma/codex/release-pair-match-20261030,ancestor,,,0,0,0,0
+f156b2f83b00dadc7d5576c2487ff4d5a5d045a3,refs/heads/codex/release-roadmap-20261024 | refs/remotes/imakouma/codex/release-roadmap-20261024,ancestor,,,0,0,0,0
+3934909322a1ac8736e93915482fda5d98364fab,refs/heads/codex/remaining-answer-reveal-release-20261125 | refs/remotes/imakouma/codex/remaining-answer-reveal-release-20261125,diverged_or_ahead,15,105,360,117,199,44
+8e5fce2a4d679af1e13c15b583a57bb66ba69363,refs/heads/codex/remaining-character-animations-20261030 | refs/remotes/imakouma/codex/remaining-character-animations-20261030,ancestor,,,0,0,0,0
+71b496fdb0536758b83e0ee4ef9a3d61895d93ee,refs/heads/codex/remote-aomori-bosses,ancestor,,,0,0,0,0
+71bc67e39ec9cae4abb04d314d57748148e0dd20,refs/heads/codex/remove-aomori-float | refs/remotes/imakouma/codex/remove-aomori-float,ancestor,,,0,0,0,0
+e2d29aa1264b6028e9627d15be825bd7b5a49e9a,refs/heads/codex/remove-battle-history,diverged_or_ahead,632,0,3275,90,307,2878
+fb2af8c9067b38e2486e475a9bbeb892c77fe44b,refs/heads/codex/remove-map-reset-button | refs/remotes/imakouma/codex/remove-map-reset-button,ancestor,,,0,0,0,0
+cf28547dbeb92f0579d0a842a6a1377bcb844f05,refs/heads/codex/remove-map-zoom-buttons,ancestor,,,0,0,0,0
+9df9b862cb6c103f099fc30d6985666d029faf4c,refs/heads/codex/remove-map-zoom-percentage,ancestor,,,0,0,0,0
+72e88921a4f580bdbff3d669d9e187b7dec9cdfd,refs/heads/codex/remove-nebuta-collision,ancestor,,,0,0,0,0
+a00f433c3b82b2598efc294d5322d6027ae67d32,refs/heads/codex/remove-nebuta-enlarge-morioka,ancestor,,,0,0,0,0
+19b8965eab9a0a9c08e4730fbce1cf18ba042fac,refs/heads/codex/remove-roadmap-toolbar-production,diverged_or_ahead,856,1,4095,91,317,3687
+63f22599b722b2ef18de6a502c8880aa61d1c6bc,refs/heads/codex/remove-roadmap-zoom-controls | refs/remotes/imakouma/codex/remove-roadmap-zoom-controls,ancestor,,,0,0,0,0
+e4dd8452dd2bfeb5b015efcd1593f9a2615f60bb,refs/heads/codex/remove-title-question-list | refs/remotes/imakouma/codex/remove-title-question-list,ancestor,,,0,0,0,0
+454564fc48e28323e5fc253f309ad4d7f8fd2850,refs/heads/codex/restore-review-layout,ancestor,,,0,0,0,0
+85bc53579f1933bbda951e4d7d5554714c079ad0,refs/heads/codex/restore-title-production | refs/remotes/imakouma/codex/restore-title-production,diverged_or_ahead,17,86,322,115,162,45
+b1dccb80a2f65355320d3a55d3654382988f8e2a,refs/heads/codex/rika-visual-readability,ancestor,,,0,0,0,0
+1847824f1cc9674e1a39723acd5680470694b0e3,refs/heads/codex/ringoron-animation,ancestor,,,0,0,0,0
+36c0f96f7597d8f390780926d5a4658587e55832,refs/heads/codex/roadmap-all-kokugo,diverged_or_ahead,896,0,4121,91,335,3695
+bcb72c400288f15b0d8c1def0202d120e6c8a99e,refs/heads/codex/roadmap-all-other,diverged_or_ahead,896,0,4124,91,338,3695
+eaf22b317f433ba99727e20b0460b407cfcf6089,refs/heads/codex/roadmap-all-sansu,diverged_or_ahead,896,0,4125,91,340,3694
+3d1fdef85993b08f050fca89fde21df0e5e32607,refs/heads/codex/roadmap-game-ui-experiment,diverged_or_ahead,884,0,4112,91,329,3692
+fb2583e1b343e2effe6ee0df615660d2dcec930b,refs/heads/codex/roadmap-japanese-data,diverged_or_ahead,905,0,4129,91,338,3700
+dcfb70c3ad91386aff2df30e4bd481da547b9671,refs/heads/codex/roadmap-math-data,diverged_or_ahead,905,0,4130,91,340,3699
+02cb98d3fe1b5247f5c9bdebd1a2b2f12c733a8f,refs/heads/codex/roadmap-other-data,diverged_or_ahead,905,0,4133,94,340,3699
+c6d9c1c9b5daf4db7256a25a4991fcbeca405926,refs/heads/codex/roadmap-relations-production,ancestor,,,0,0,0,0
+493556ce52024e40472126e1a22c286ec2562a8b,refs/heads/codex/roadmap-relations-production-v2,ancestor,,,0,0,0,0
+e19d8d68ef87f0e39935d20379673d82ac192d58,refs/heads/codex/roadmap-subject-colors,ancestor,,,0,0,0,0
+4f605eace6bdd503f8e4ec9c1d1c65b72c7f971b,refs/heads/codex/roadmap-usability-all-seven,ancestor,,,0,0,0,0
+b49be5c19b553931494e3367561ebcc1afb8ae96,refs/heads/codex/roadmap-zoom-pan-fix,ancestor,,,0,0,0,0
+2542bb1a31bfce24e8e12dd47f4d677cb42ea732,refs/heads/codex/sansu-answer-context,diverged_or_ahead,368,0,1867,6,499,1362
+fe4da6b85ad1b81572ad06ca8ec6bfeaa1a9a9ba,refs/heads/codex/sansu-battle-answer-time,diverged_or_ahead,355,0,1833,6,488,1339
+4e2b45caa576d9c9a61f39b46f83b42dab7020a9,refs/heads/codex/sansu-battle-review-e2e,diverged_or_ahead,352,0,1828,6,491,1331
+c79992c159ec3efb7712a55a7caaf4034a93b315,refs/heads/codex/sansu-clock-illustrations,diverged_or_ahead,358,0,1845,6,497,1342
+90de7149093daac149baed69b8ac54c1857dda75,refs/heads/codex/sansu-fraction-display,diverged_or_ahead,368,0,1866,6,500,1360
+0031c052898aaef5ae16ae6e1333dc1be305c22d,refs/heads/codex/sansu-g1-g3-five-fixes,ancestor,,,0,0,0,0
+66d1716fdcd062442b5fb3c1b7bae67c464a4738,refs/heads/codex/sansu-g1-g3-learning-support,ancestor,,,0,0,0,0
+b5b83266cbe37fd6225bbaeab3d0c383f2963db3,refs/heads/codex/sansu-g1-learning-order,diverged_or_ahead,0,0,0,0,0,0
+4ea8dd9d2518a29e57cef1a116d745ecdbabd2c2,refs/heads/codex/sansu-g2-review-20261116,diverged_or_ahead,37,4,281,0,156,125
+4fbdb0475057baf70112946af1ddc97fed283d63,refs/heads/codex/sansu-g3-review-20261116,diverged_or_ahead,37,5,283,0,166,117
+d7c8d3af09147aa7a25477c24ea4dc5845a1a302,refs/heads/codex/sansu-g4-review-20261116,diverged_or_ahead,38,6,286,0,169,117
+0cfc2dde6b855ec756189ed4b687690ee9f611af,refs/heads/codex/sansu-g5-review-20261116,diverged_or_ahead,38,6,281,0,158,123
+95caa064690ef19b28fef90238b58c3adc105570,refs/heads/codex/sansu-g6-review-20261116,diverged_or_ahead,38,5,290,0,164,126
+b7f8d2c449d4d0e4e31a709ddf5fabe2f7f5bbed,refs/heads/codex/sansu-larger-clocks,ancestor,,,0,0,0,0
+69e829419f1b36fa010d3a16e1037b6b1dce4c70,refs/heads/codex/sansu-numeric-grading,diverged_or_ahead,367,0,1868,6,499,1363
+3841ac2940e4a2949f7328a40c392d37634e1b17,refs/heads/codex/sansu-question-timing,diverged_or_ahead,359,0,1845,6,491,1348
+c5c219a8c36de7a49f4d3429cc51a35691b686be,refs/heads/codex/sansu-reading-support,diverged_or_ahead,359,0,1853,6,498,1349
+6437172db3f53726a3011eb3dd9ee2efde5114ca,refs/heads/codex/sansu-remainder-rule,diverged_or_ahead,368,0,1867,6,499,1362
+97166306a7fc1adfc4f551df9e5713894d5ba23e,refs/heads/codex/sansu-table-question,diverged_or_ahead,367,0,1861,6,499,1356
+96f0168a3bd7f0bfbe3755fe2438898444ed9c39,refs/heads/codex/sansu-timing-ruby,diverged_or_ahead,357,0,1837,6,489,1342
+16a546265586c8d96d48adef5a00fb4f8026ce06,refs/heads/codex/settings-menu-20261125 | refs/heads/codex/subject-shakai-20261125,ancestor,,,0,0,0,0
+54a2eec676e5eec0c4ce9ad95e1ab18413935bb1,refs/heads/codex/settings-menu-production-20261125 | refs/remotes/imakouma/codex/settings-menu-production-20261125,diverged_or_ahead,14,111,351,117,194,40
+df23fcd0d47c3d28af0fa119fc4922c4fa63c732,refs/heads/codex/shakai-visual-readability | refs/remotes/imakouma/codex/shakai-visual-readability,diverged_or_ahead,62,3,419,0,238,181
+d40236e396a0380440b979abe6d1f7fe332a93e4,refs/heads/codex/share-latest-20261012 | refs/remotes/imakouma/codex/share-latest-20261012,ancestor,,,0,0,0,0
+a90592fa0d7f6c35abf1f19c82c2bb574f12b89f,refs/heads/codex/ship-affected-ci-20261030 | refs/remotes/origin/codex/ship-affected-ci-20261030,diverged_or_ahead,844,60,4221,209,367,3645
+48d0b0d55bbe389f4ee095e409281847093b6fdd,refs/heads/codex/show-locked-aomori-shadow,ancestor,,,0,0,0,0
+ab44c78e70863960b7cc6fe1c3b80ccc601a7cee,refs/heads/codex/skill-balance-20261125,diverged_or_ahead,8,1,28,1,19,8
+26197f6fd946d0bc164f7fae0c720554689d02dd,refs/heads/codex/skill-battle-system | refs/heads/codex/subject-kokugo-20261125 | refs/heads/codex/subject-rika-20261125 | refs/heads/codex/subject-seikatsu-20261125 | refs/heads/codex/taisei-gameplay-release,ancestor,,,0,0,0,0
+7356740c91d7a20ebcf1e1644018c30c0fd59f9e,refs/heads/codex/skill-gauge-cost,diverged_or_ahead,989,7,4949,63,929,3957
+7cfb58f15362afa5c1eafb7216893bfd6a32a513,refs/heads/codex/skill-production-release | refs/remotes/imakouma/codex/skill-production-release,diverged_or_ahead,17,19,198,49,104,45
+564b0ee889a899f162550062b2ca698da98f2206,refs/heads/codex/smaller-unit-labels,ancestor,,,0,0,0,0
+946a598b0fed7f6ececc035d88f27fc0ff4105be,refs/heads/codex/smaller-unit-metadata,ancestor,,,0,0,0,0
+10642987dbfcdbb600f062b42da19d90e73094a0,refs/heads/codex/spec-inventory-20261126,diverged_or_ahead,0,1,31,29,2,0
+6488752c55d749ba16aeb07cdd66687132eb44cc,refs/heads/codex/split-e2e-six-shards-20261030,ancestor,,,0,0,0,0
+8d43c0e76018d53ecc0a28fbcf5b8e9293a4fc69,refs/heads/codex/stabilize-import-e2e,ancestor,,,0,0,0,0
+2e5de1411e7f9a257abfdcf47e646ca8a26505ab,refs/heads/codex/starter-approved-pixels-runtime,ancestor,,,0,0,0,0
+b1c16c5e01080d2a09fb7d47340045785ab6c087,refs/heads/codex/story-first-hero-setup | refs/remotes/origin/codex/story-first-hero-setup,diverged_or_ahead,1057,0,5556,324,953,4279
+939f0810887fe0947991e6cc1255197da9d70b3c,refs/heads/codex/subject-eigo-20261125,diverged_or_ahead,2,1,7,3,2,2
+d5ad0b38fbd6478bae5fa85c3d9d0600985be4a4,refs/heads/codex/taisei-production-release | refs/remotes/imakouma/codex/taisei-production-release,diverged_or_ahead,17,66,295,105,145,45
+f62498d08a8918c23007e696283db587e863f87b,refs/heads/codex/terrain-contact-effects,diverged_or_ahead,917,0,4130,91,333,3706
+82261daa4a6935964870ef48f587b1b2c5b00df8,refs/heads/codex/three-answer-reveal-release-20261125 | refs/remotes/imakouma/codex/three-answer-reveal-release-20261125,diverged_or_ahead,14,124,361,118,203,40
+2ffe0873649cc270ff935286c430d1ba3cc8f57d,refs/heads/codex/tohoku-academic-review | refs/remotes/origin/codex/tohoku-academic-review,diverged_or_ahead,1090,3,5570,329,934,4307
+7a758f2d5cd2e6f52bb73f0b2806b3ca46186700,refs/heads/codex/tohoku-academic-review-safe | refs/remotes/origin/codex/tohoku-academic-review-safe,diverged_or_ahead,1089,0,5563,322,937,4304
+634dd134e3349e0d184f9e5867af8f0172890714,refs/heads/codex/tohoku-assets-rights | refs/remotes/origin/codex/tohoku-assets-rights,diverged_or_ahead,1088,4,5658,416,939,4303
+968603f5ec261dd340ba5942d91e20d73263d760,refs/heads/codex/tohoku-content-progression,diverged_or_ahead,1089,1,5565,324,935,4306
+51332b694a699c72dc3e1336fb5b1321ad2136f4,refs/heads/codex/tohoku-qa-release,diverged_or_ahead,1089,7,5578,336,936,4306
+70d62a8f4711b8d1ee6fbcc0610bdacbeca75edc,refs/heads/codex/tohoku-qa-release-safe,diverged_or_ahead,1088,0,5562,322,937,4303
+27d3b0e6b3587e2453d9f3204b6d73f9bcfb4883,refs/heads/codex/tohoku-release-integration | refs/remotes/imakouma/codex/tohoku-release-integration,ancestor,,,0,0,0,0
+cb581b8438eb426537fce18438a2bbe51a3b6326,refs/heads/codex/tohoku-ui-performance,diverged_or_ahead,1089,1,5562,322,936,4304
+76a02bcd1dffce9cec1ef6a08ae64ccf63549cd6,refs/heads/codex/ui-art-polish | refs/remotes/origin/codex/ui-art-polish,diverged_or_ahead,1089,7,5564,323,935,4306
+162c97094cf327f12fbf5840b69e4cbdd5af05a4,refs/heads/codex/ui-learning-backpack | refs/remotes/origin/codex/ui-learning-backpack,diverged_or_ahead,1129,1,5572,323,912,4337
+aad70cc798e51684e86cb810af657439b62fe36a,refs/heads/codex/ui-polish-next,diverged_or_ahead,917,6,4122,97,334,3691
+ac8a2d78fcc697c97dfb250763d39e9c2a89a14e,refs/heads/codex/unified-production,diverged_or_ahead,8,15,84,48,28,8
+e187bfa6ec5998968883dd72b1db88774903e631,refs/heads/codex/unit-card-metadata,ancestor,,,0,0,0,0
+ac7eac3d87dcc41661014d9ab627b07879d9a09a,refs/heads/codex/unit-delete-icon-order,ancestor,,,0,0,0,0
+5c39fe8a872fe21aa2351b5807b16219d4e70a10,refs/heads/codex/unit-single-row,ancestor,,,0,0,0,0
+ee99edd989879793ccaf85f895daad52b5eec691,refs/heads/codex/verified-ui-polish,ancestor,,,0,0,0,0
+05fc05dff8247b31404430bd9990a919a8486a4d,refs/heads/codex/victory-exp-main-combined-20261125,diverged_or_ahead,15,104,329,116,169,44
+8ea8a092f22a712b998a42ac28240565ae1a324b,refs/heads/codex/victory-exp-main-release-20261125 | refs/remotes/imakouma/codex/victory-exp-main-release-20261125,diverged_or_ahead,15,98,322,116,162,44
+9eb022bf7840ad0719310741bb518b113e1205d1,refs/heads/codex/widen-boss-hp-gauge,diverged_or_ahead,631,0,3275,90,307,2878
+480b13f89a88b92a042629c239e31b06e2e7d6aa,refs/heads/codex/workspace-integration-20261022,ancestor,,,0,0,0,0
+c2a1edd34dfcbaf8777b68683de6d26530513dbd,refs/heads/codex/workspace-integration-merge-20261022-local,diverged_or_ahead,935,2,4190,91,367,3732
+fa2772ad0022149522fbccd7fa32252c710c31dd,refs/heads/codex/workspace-source-snapshot-20261022-local,diverged_or_ahead,986,1,4809,91,944,3774
+9ab858e44c21f00b8e9e9ed087bcc7441a0b0003,refs/heads/main,ancestor,,,0,0,0,0
+9650d81f6ce804e9f1d9f86751f77941204c75a2,refs/remotes/imakouma/HEAD | refs/remotes/imakouma/main,diverged_or_ahead,12,134,309,118,166,25
+8e803eee8e142e276368d0a2e07b55649587fce2,refs/remotes/imakouma/codex/barber-confirmation-production,diverged_or_ahead,17,90,326,116,165,45
+8a9756844cee85f393dad83a06833d0a7edb2855,refs/remotes/imakouma/codex/battle-enemy-size-scaling,ancestor,,,0,0,0,0
+6ac11d7873df0305cc8068ad5d176d4bfd4e1aba,refs/remotes/imakouma/codex/ci-fast-pipeline,ancestor,,,0,0,0,0
+cc8dcf63c6e0eb0e69b0a65603e76087f9295c5d,refs/remotes/imakouma/codex/continuous-question-layout,ancestor,,,0,0,0,0
+884ad0684fd36e4e6ee2e64d47b1754e4dc5c6e7,refs/remotes/imakouma/codex/eight-choice-limit,ancestor,,,0,0,0,0
+31c6ee58adf9bd258d5f193296f0adda8fc5a4d5,refs/remotes/imakouma/codex/fix-map-tap-min-size-20261030,ancestor,,,0,0,0,0
+4bd178c7efc1fe89b2c40225f82f2df7dfd5f1e9,refs/remotes/imakouma/codex/folder-label-layout,ancestor,,,0,0,0,0
+c94537ef5a1f90c8801faf9fd32fdd744e1f4f5f,refs/remotes/imakouma/codex/g1-kunyomi-text-input,ancestor,,,0,0,0,0
+c0aa6bce9365684d7ae4d9572ac41d319ccf1a4c,refs/remotes/imakouma/codex/g1g2-regional-mvp,ancestor,,,0,0,0,0
+a52bfa6aa5222e468786ff7553f4e12cf9a6f540,refs/remotes/imakouma/codex/g2-g4-kanji-text-input,ancestor,,,0,0,0,0
+4fa2e396d509f06b8eefcb4b00b4bddc81d58d23,refs/remotes/imakouma/codex/g5-g6-kanji-text-input,ancestor,,,0,0,0,0
+861adca78c956c1f2983be8364b208917a4b90c7,refs/remotes/imakouma/codex/g6-source-repairs-release,ancestor,,,0,0,0,0
+ce5eb930666de0be914a40f38fe7091dab2efeee,refs/remotes/imakouma/codex/integrate-g1-onyomi-input,ancestor,,,0,0,0,0
+51bee07c2fed3d19602908b7ccf291802ec7c3b8,refs/remotes/imakouma/codex/integrate-missed-medium-low-20261029,ancestor,,,0,0,0,0
+1e27e7ab8c4c7d74d96a56f7984cd401f2503764,refs/remotes/imakouma/codex/integrate-prefecture-border-travel,ancestor,,,0,0,0,0
+68a7256210096139cac1811330d5344aa10797b0,refs/remotes/imakouma/codex/integrate-question-view-completed,ancestor,,,0,0,0,0
+15a2e4086c606b3d723f48b1880797c2abc02136,refs/remotes/imakouma/codex/kokugo-g4-completion-production,diverged_or_ahead,20,17,245,49,130,66
+df21ed72387b5ab23361745f020cef43375405d7,refs/remotes/imakouma/codex/kokugo-production-release,diverged_or_ahead,20,10,239,44,129,66
+3bc8ec7532c5741dec633d40fdd2453bff3fd6c4,refs/remotes/imakouma/codex/larger-question-inputs,ancestor,,,0,0,0,0
+adc843390137c70b5db262660d00df8865a38759,refs/remotes/imakouma/codex/learning-skill-tree-latest,ancestor,,,0,0,0,0
+af7015a3fea3e9f9000d8d567affa07cdc093742,refs/remotes/imakouma/codex/map-marker-zoom-sizing-20261026,ancestor,,,0,0,0,0
+83c33c189026b353d9d053ca5ee66992737995f6,refs/remotes/imakouma/codex/map-player-scale-20261026,ancestor,,,0,0,0,0
+dbc1fd76dfa6c9d93fab62af782ebb3ca2adcc61,refs/remotes/imakouma/codex/math-balance-integration-20261117,ancestor,,,0,0,0,0
+07646cf9c7108095dfe39de17002bad5b5853463,refs/remotes/imakouma/codex/menu-grid-ci-20261125,diverged_or_ahead,14,116,351,117,194,40
+63721efe9388304b5c7b3c77d46c096739a511ab,refs/remotes/imakouma/codex/mobile-question-readability,ancestor,,,0,0,0,0
+ee8a82e8df0c49abf89efedf6a664adb39b74f66,refs/remotes/imakouma/codex/mobile-question-resize,ancestor,,,0,0,0,0
+35dd7e7ec14fac0e57f68c21ecfac1da9b32c104,refs/remotes/imakouma/codex/narrow-answer-inputs,ancestor,,,0,0,0,0
+cc1bae102cf288a55a613459ab980240605542c2,refs/remotes/imakouma/codex/playground-ai-first-ui,ancestor,,,0,0,0,0
+d0e070d2465e9f9524e805e72314b8a0d18d1272,refs/remotes/imakouma/codex/portrait-only-single-column,ancestor,,,0,0,0,0
+5549c1312d2d17ebdb9aeb6c0f6e96524a0c27a0,refs/remotes/imakouma/codex/prefecture-land-borders,diverged_or_ahead,960,13,4765,92,896,3777
+e1a072494f049f284e40ae3e406da71e90912508,refs/remotes/imakouma/codex/question-hint-ci-fixes,ancestor,,,0,0,0,0
+277cf380765ac5259b559ee895497c1ddbaa41d0,refs/remotes/imakouma/codex/question-proportional-layout,ancestor,,,0,0,0,0
+743c5e2eee215a94feb287b309459d3a39399456,refs/remotes/imakouma/codex/question-view-final-followup,ancestor,,,0,0,0,0
+0c92d5c17a8c1b45d1eb2fc012f5b0b83eda3bcd,refs/remotes/imakouma/codex/random-addition-spec,ancestor,,,0,0,0,0
+5bd0f44ed99d7d10eb49eb9476c672daa67b329c,refs/remotes/imakouma/codex/random-arithmetic-grades,ancestor,,,0,0,0,0
+bd27463381ad0803fbcad188dfd47669773c271e,refs/remotes/imakouma/codex/reading-input-ui,ancestor,,,0,0,0,0
+5aef2e13dc64aed6c56d71867ff11175227e3c22,refs/remotes/imakouma/codex/restore-review-layout,ancestor,,,0,0,0,0
+5b60bec276ccadc438dd6a9eca32f7f0ee8f0db1,refs/remotes/imakouma/codex/runtime-integration-20261026,ancestor,,,0,0,0,0
+a09c83c4f9db88e2093a5a22f2a578932dfddf15,refs/remotes/imakouma/codex/sansu-g1-g3-five-fixes,ancestor,,,0,0,0,0
+d3f783b67ae9ad12b5b7f56a7d909e285788e544,refs/remotes/imakouma/codex/sansu-g1-g3-learning-support,ancestor,,,0,0,0,0
+c7b9954903fd0e9e1d8f9220261a0f96702bc951,refs/remotes/imakouma/codex/sansu-larger-clocks,ancestor,,,0,0,0,0
+1a300a3830156767d8086472efacb15e5f0b1fc7,refs/remotes/imakouma/codex/smaller-unit-labels,ancestor,,,0,0,0,0
+131c1bd187f2abce4080673ca29afc7e944f8ed2,refs/remotes/imakouma/codex/smaller-unit-metadata,ancestor,,,0,0,0,0
+d3570f30e67fdbfc910679f9c9786b731f31d9ef,refs/remotes/imakouma/codex/ui-polish-next,ancestor,,,0,0,0,0
+a67f11c3c1be97e7c2a24c96c8c78b898893c195,refs/remotes/imakouma/codex/unit-card-metadata,ancestor,,,0,0,0,0
+f1dd8ddae3e48894513d124effa648e12688851b,refs/remotes/imakouma/codex/unit-delete-icon-order,ancestor,,,0,0,0,0
+73e78d8a5fbd9e8ad3f7b31616003253b1f8c753,refs/remotes/imakouma/codex/unit-single-row,ancestor,,,0,0,0,0
+aae043e795e37d9c961aa3448b48b3d0e4be2dda,refs/remotes/origin/claude/daily-fix-20261013-1,diverged_or_ahead,1056,15,5645,413,953,4279
+c84127afbd4befece98d8d9203b5267f8a4c5dfb,refs/remotes/origin/claude/daily-fix-20261014-1,diverged_or_ahead,1056,14,5645,414,963,4268
+f96ed7cbd706b0f0b603be44af4ed73accb9c9e5,refs/remotes/origin/claude/daily-fix-20261021-1,diverged_or_ahead,968,30,4921,192,934,3795
+716ba4338c85ac506a97d67ae646b6a983fe64c5,refs/remotes/origin/claude/daily-fix-20261028-1,diverged_or_ahead,845,55,4231,204,364,3663
+87a47f9b67982d2530a61337aea4c13ec571ee76,refs/remotes/origin/claude/hokkaido-chapter,diverged_or_ahead,1056,17,5651,419,964,4268
+b817946e49bb67044a726ec41bf724eb1d062fd7,refs/remotes/origin/claude/kanto-chapter,diverged_or_ahead,1056,17,5655,423,965,4267
+1a89ba69897b258d10fea34ed7d42592a2b2aa34,refs/remotes/origin/claude/merge-codex-20261019,diverged_or_ahead,960,35,4863,179,919,3765
+fe8d9bccad7ee182d84ebbe7fca39e868f0cb50a,refs/remotes/origin/claude/pair-match-renderer,diverged_or_ahead,1056,13,5645,413,958,4274
+d40707667dbca1bd3688bb0f6d4a918a2694634f,refs/remotes/origin/claude/readme-progress,diverged_or_ahead,1056,13,5645,413,953,4279
+b3e2c9b57a9023434d8a18c91c31ff895e9dfabe,refs/remotes/origin/claude/set-bonus,diverged_or_ahead,1056,14,5645,413,959,4273
+43aa56d88ad9ce538f49893137fe12d94b12fc18,refs/remotes/origin/codex/imamura-integration-20261003,ancestor,,,0,0,0,0
+aa6f7fadf9df8950726db9e7e8d125fa7f778c8a,refs/remotes/origin/codex/imamura-integration-review-20261005,ancestor,,,0,0,0,0
+9a8d0c699c6fd2c2f18d2188f21792dd31c0a00e,refs/remotes/origin/codex/katakana-shibari,diverged_or_ahead,1056,3,5558,326,953,4279
+6f6c090312315e86ba67a7ebaab4b16651a04a23,refs/remotes/origin/codex/kokugo-review-low-grade-fixes-20261117,diverged_or_ahead,20,18,254,47,141,66
+bdf006ce83d6fca0b052c234cbeed93c71b00d2b,refs/remotes/origin/codex/merge-taisei-main-20261021 | refs/remotes/origin/こういち,diverged_or_ahead,845,54,4229,202,364,3663
+beac9ab456dfabfea463b62d6bd7d26665de352c,refs/remotes/origin/codex/remaining-character-animations-20261030,ancestor,,,0,0,0,0
+f161c29baf1ad43848a69e290bb88afc2df35be2,refs/remotes/origin/codex/sync-20261012,diverged_or_ahead,985,2,4924,91,997,3836
+b0bb71d455f1cb318b9c433c649fb20901afabec,refs/remotes/origin/codex/taisei-current-20261021,diverged_or_ahead,968,7,4793,91,895,3807
+6b4a5147b705864dfbb598be8221915eb2088769,refs/remotes/origin/fix/battle-scene-budget,diverged_or_ahead,1056,12,5645,413,953,4279
+e60d4c3729953b23043fccf610997bf0f30171d0,refs/remotes/origin/takatomo,diverged_or_ahead,968,29,4917,188,934,3795
+26d124015e0191f874841d4286de4b77251f5dfd,refs/remotes/origin/本田皓一,diverged_or_ahead,1157,2,7220,285,918,6017

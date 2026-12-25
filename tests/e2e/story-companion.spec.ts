@@ -130,7 +130,7 @@ test('岩手の町へ初到着すると限定3体から選び、選んだ相棒�
   await expect(kagurabi).toBeVisible();
   const starterImages = page.locator('.nq-musubi-card img');
   for (const [index, id] of ['iwate-kagurabi', 'iwate-izumiko', 'iwate-kodamaru'].entries()) {
-    await expect(starterImages.nth(index)).toHaveAttribute('src', `/assets/sprites/monsters/${id}.png`);
+    await expect(starterImages.nth(index)).toHaveAttribute('src', `/assets/sprites/monsters/${id}.webp`);
     await expect
       .poll(() => starterImages.nth(index).evaluate((img) => (img as HTMLImageElement).naturalWidth))
       .toBeGreaterThan(32);
@@ -170,11 +170,11 @@ test('岩手の町へ初到着すると限定3体から選び、選んだ相棒�
   await expect(
     page
       .getByRole('dialog', { name: 'もちもの・へんせい' })
-      .locator('img[src="/assets/sprites/monsters/iwate-kagurabi.png"]')
+      .locator('img[src="/assets/sprites/monsters/iwate-kagurabi.webp"]')
       .first(),
   ).toBeVisible();
 
-  // 加入済みの同じセーブ状態を戦闘へ渡し、味方側も完成PNGで描画されることを確認。
+  // 加入済みの同じセーブ状態を戦闘へ渡し、味方側も完成画像で描画されることを確認。
   await page
     .getByRole('dialog', { name: 'もちもの・へんせい' })
     .getByRole('button', { name: /とじる/ })

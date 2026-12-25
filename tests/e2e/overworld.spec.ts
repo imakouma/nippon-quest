@@ -561,7 +561,7 @@ test('エリアの名前を切り替えると表示時間を最初から数え�
   await expect(title).toBeHidden();
 });
 
-test('名所のカットインをEnterで閉じた後に移動できる', async ({ page }) => {
+test('名所はキーとタップで二重に起動せず、Enterで閉じた後に移動できる', async ({ page }) => {
   test.setTimeout(180_000);
   await startField(page);
   await teleport(page, [68, 65]);

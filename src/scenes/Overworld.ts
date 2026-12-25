@@ -44,7 +44,7 @@ import type {
   RegionBoss,
   Sign,
 } from './overworld/sceneTypes';
-import { HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet } from '../rendering/heroHighDetail';
+import { HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet, heroWalkArtUrl } from '../rendering/heroHighDetail';
 import { createBossMarker, preloadRegionBossVisuals } from './overworld/bossMarker';
 /** フィールド・町・ダンジョン・離島をマス移動で調停する Scene。 */
 import Phaser from 'phaser';
@@ -149,6 +149,8 @@ import { motifArtUrl } from '../rendering/motifArt';
 import { monsterMenuArtUrl } from '../rendering/menuArt';
 import { addSheet } from '../rendering/sheet';
 import type { BattleEndEvent, BattleLaunchData, BattleSceneData } from './battle/contracts';
+import { preloadOrchardBattle } from './battle/orchardConnection';
+import { preloadMapEncounterImages, prepareEncounterImages } from './battle/preloadMonsterImages';
 import { buildFieldTextures } from '../rendering/overworld/fieldArt';
 import {
   attachPlayerContactEffects,
@@ -202,7 +204,7 @@ import { FieldInputController } from './overworld/fieldInput';
 import { attachFieldCamera, type FieldCameraController } from './overworld/fieldCameraController';
 import { FieldContextActions } from './overworld/fieldContextActions';
 import { createMapLayers } from './overworld/mapLayers';
-import { queueFieldMaps, WORLD_MAP_KEY } from './overworld/startupMaps';
+import { queueFieldMaps, WORLD_MAP_KEY } from './overworld/fieldMaps';
 import { addTransitionMarker } from './overworld/transitionMarker';
 import { buildStructureArt, structureKey, type StructureKind } from '../rendering/overworld/structureArt';
 import { fieldRewardDialogue } from './overworld/eventRewardText';
@@ -264,7 +266,6 @@ import type { WanderingNpc as Npc } from './overworld/npcWander';
 import { FieldResumeRuntime } from './overworld/fieldResumeRuntime';
 import { createPhaserHarbor } from './overworld/phaserHarbor';
 import { addNpcRoleSign, createPhaserNpc } from './overworld/phaserNpc';
-import { queueTownNpcSprites } from './overworld/townNpcSprites';
 import { createPersistedEncounterRuntime } from './overworld/persistedEncounterRuntime';
 
 const TILE = 16;
@@ -416,11 +417,12 @@ export class OverworldScene extends Phaser.Scene {
   preload(): void {
     buildFieldTextures(this);
     const game = this.gs();
+    const enemy = this.pendingDebugBattle?.enemyId ?? (game && aomoriFirstWild(this.mapKey, game)?.enemyId);
+    preloadMapEncounterImages(this, this.mapKey, this.currentArea(), enemy);
     preloadAomoriRescueVisuals(this, this.content(), this.mapKey);
     if (this.kind() === 'field')
       preloadRegionBossVisuals(this, this.content(), this.areaId(), game, this.devAll());
-    queueFieldMaps(this, this.mapKey, this.baseKey());
-    queueTownNpcSprites(this, this.kind() === 'town');
+    queueFieldMaps(this, this.mapKey, this.baseKey(), this.currentArea()?.mapKeys);
   }
 
   create(): void {
@@ -656,9 +658,8 @@ export class OverworldScene extends Phaser.Scene {
     const look = ap ?? gs?.player.appearance ?? { hair: 0, skin: 0, cloth: 0 };
     const eq = gs ? activeEquipment(gs) : {};
     const key = heroKey(look, eq);
-    if (!this.textures.exists(key)) {
-      addSheet(this.textures, key, heroDetailSheet(heroLook(look, eq)), HERO_DETAIL_W, HERO_DETAIL_H);
-    }
+    addSheet(this.textures, key, () => heroDetailSheet(heroLook(look, eq)), HERO_DETAIL_W, HERO_DETAIL_H);
+    if (!ap) heroWalkArtUrl(look, eq, this.textures.get(key).getSourceImage());
     return key;
   }
 
@@ -2447,8 +2448,8 @@ export class OverworldScene extends Phaser.Scene {
     void this.encounters.start({ id, battle: data, source });
   }
 
-  /** フィールドを止め、白い点滅から暗転までの演出を完了する。 */
-  private async prepareEncounter(_context: EncounterContext): Promise<void> {
+  private async prepareEncounter({ battle, source }: EncounterContext): Promise<void> {
+    preloadOrchardBattle({ ...battle, encounterSource: source });
     this.inBattle = true;
     this.standStill();
     render(null, this.root('dialogue'));
@@ -2458,7 +2459,7 @@ export class OverworldScene extends Phaser.Scene {
     cam.flash(90, 255, 255, 255);
     this.time.delayedCall(180, () => cam.flash(90, 255, 255, 255));
     this.time.delayedCall(360, () => cam.fade(360, 0, 0, 0));
-    await this.wait(760);
+    await Promise.all([this.wait(760), prepareEncounterImages(this, battle.enemyId, battle.party)]);
   }
   /** encounter id/source を Battle に渡し、Overworld を下層で停止する。 */
   private launchEncounter(context: EncounterContext): void {

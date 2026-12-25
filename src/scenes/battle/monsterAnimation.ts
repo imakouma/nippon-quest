@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import { existingAssetUrl } from '../../rendering/assetCatalog';
+import { addImage } from '../../rendering/sheet';
 import { monsterRearArt } from '../../rendering/monsterRearArt';
 import { monsterAnimationSpec } from '../../rendering/monsterAnimation';
 
@@ -13,14 +14,23 @@ export function monsterHpAlpha(hp: number): number {
   return hp > 0 ? 1 : FAINTED_MONSTER_ALPHA;
 }
 
-export function preloadMonsterAnimation(scene: Phaser.Scene, id: string): void {
+export function preloadMonsterAnimation(
+  scene: Phaser.Scene,
+  id: string,
+  xhrSettings?: Phaser.Types.Loader.XHRSettingsObject,
+): void {
   const spec = monsterAnimationSpec(id);
   const url = spec && existingAssetUrl(spec.path);
   if (spec && url && !scene.textures.exists(spec.key))
-    scene.load.spritesheet(spec.key, url, {
-      frameWidth: spec.frameWidth,
-      frameHeight: spec.frameHeight,
-    });
+    scene.load.spritesheet(
+      spec.key,
+      url,
+      {
+        frameWidth: spec.frameWidth,
+        frameHeight: spec.frameHeight,
+      },
+      xhrSettings,
+    );
 }
 
 /** Imageと同じ描画面を持つSpriteへ、制作済みのキャラだけ切り替える。hp を渡すと その HP の見た目（たおれた仲間は見えない）で作る。 */
@@ -29,12 +39,12 @@ export function createMonsterSprite(
   id: string,
   x: number,
   y: number,
-  fallbackKey: string,
+  staticTexture: () => string,
   hp?: number,
 ): BattleImage {
   const spec = monsterAnimationSpec(id);
   if (!spec || !scene.textures.exists(spec.key)) {
-    const image = scene.add.image(x, y, fallbackKey);
+    const image = scene.add.image(x, y, staticTexture());
     if (hp !== undefined) image.setAlpha(monsterHpAlpha(hp));
     return image;
   }
@@ -77,7 +87,7 @@ export function createRearMonsterSprite(
     const frame = scene.textures.getFrame(sourceKey);
     const image = frame?.source.image;
     if (frame && (image instanceof HTMLImageElement || image instanceof HTMLCanvasElement)) {
-      scene.textures.addCanvas(key, monsterRearArt(image, frame.width, frame.height));
+      addImage(scene.textures, key, () => monsterRearArt(image, frame.width, frame.height));
     }
   }
   return scene.add

@@ -10,6 +10,7 @@ export default defineConfig({
     'iwate-landmarks.spec.ts',
     'miyagi-landmarks.spec.ts',
     'akita-landmarks.spec.ts',
+    'landmark-background-overlap.spec.ts',
     'tohoku-field-landmarks.spec.ts',
     'abacus-trial.mobile.ts',
     'learning-entry.mobile.ts',
@@ -20,6 +21,16 @@ export default defineConfig({
   use: { ...base.use, launchOptions: {} },
   projects: [
     { name: 'iphone-webkit', use: { ...devices['iPhone 13'], browserName: 'webkit' } },
-    { name: 'android-chromium', use: { ...devices['Pixel 5'], browserName: 'chromium' } },
+    {
+      name: 'android-chromium',
+      use: {
+        ...devices['Pixel 5'],
+        browserName: 'chromium',
+        // On macOS, the default headless shell can fail to create WebGL 2.
+        ...(process.platform === 'darwin'
+          ? { channel: 'chromium', launchOptions: { args: ['--enable-gpu', '--use-angle=metal'] } }
+          : {}),
+      },
+    },
   ],
 });

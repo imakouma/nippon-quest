@@ -27,13 +27,21 @@ async function precacheAppShell() {
   await cache.addAll([...new Set(extractShellUrls(html))]);
 }
 
-async function fetchAndCache(request) {
-  const response = await fetch(request);
-  if (response.ok && response.type === 'basic') {
-    const cache = await caches.open(APP_CACHE);
-    await cache.put(request, response.clone());
-  }
-  return response;
+function fetchAndCache(event) {
+  const { request } = event;
+  const network = fetch(request);
+  // Register the cache task during dispatch and clone before the browser consumes the response.
+  event.waitUntil(
+    network
+      .then(async (response) => {
+        if (!response.ok || response.type !== 'basic') return;
+        const copy = response.clone();
+        const cache = await caches.open(APP_CACHE);
+        await cache.put(request, copy);
+      })
+      .catch(() => {}),
+  );
+  return network;
 }
 
 self.addEventListener('install', (event) => {
@@ -64,7 +72,7 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetchAndCache(request).catch(async () => {
+      fetchAndCache(event).catch(async () => {
         return (await caches.match(request)) ?? (await caches.match(APP_ROOT)) ?? Response.error();
       }),
     );
@@ -72,6 +80,6 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    fetchAndCache(request).catch(async () => (await caches.match(request)) ?? Response.error()),
+    fetchAndCache(event).catch(async () => (await caches.match(request)) ?? Response.error()),
   );
 });

@@ -198,8 +198,11 @@ function useSkill(
   const sk = actorId === s.ally.hero.id ? (def.heroSkill?.(base) ?? base) : base;
   const actor = actorId === s.ally.hero.id ? s.ally.hero : s.ally.monsters.find((m) => m.id === actorId)!;
   if (actor.hp <= 0) return;
-  if (!consumeSkillMp((actor.skillMp ??= {}), sk.id)) return;
   const p = s.player;
+  const heroCast = actorId === s.ally.hero.id;
+  const lock = p.skillLock;
+  const continuesLock = heroCast && lock?.skillId === sk.id;
+  if (!continuesLock && !consumeSkillMp((actor.skillMp ??= {}), sk.id)) return;
   const st = def.settings;
 
   const gaugeCost = evaluation.costs.find((cost) => cost.kind === 'gauge');
@@ -238,6 +241,13 @@ function useSkill(
     command: 'skill',
     skillId: sk.id,
   });
+  const lockTurns = continuesLock ? lock.turns : sk.selfLockTurns;
+  if (heroCast && lockTurns !== undefined) {
+    const remain = lockTurns - 1;
+    if (remain > 0) p.skillLock = { skillId: sk.id, turns: remain };
+    else delete p.skillLock;
+    ev.push({ t: 'skillLock', ...action, skillId: sk.id, remain });
+  }
   if (sk.effect !== 'damage' && !skillHits(sk.accuracy ?? 100, rng)) {
     for (const { ref: target } of resolvedTargets) {
       ev.push({ t: 'miss', ...action, side: target.side, targetId: target.combatantId });

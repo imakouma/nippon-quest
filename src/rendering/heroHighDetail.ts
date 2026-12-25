@@ -1,5 +1,15 @@
 import { paintCostumeDetail } from './heroCostumeDetail';
-import { battleFrames, HERO_H, HERO_W, walkFrames, type Look } from './characters';
+import {
+  battleFrames,
+  heroKey,
+  heroLook,
+  HERO_H,
+  HERO_W,
+  walkFrames,
+  type HeroAppearance,
+  type HeroEquipment,
+  type Look,
+} from './characters';
 
 export const HERO_DETAIL = 4;
 export const HERO_DETAIL_W = HERO_W * HERO_DETAIL;
@@ -12,6 +22,23 @@ let battleStyles: (HTMLImageElement | undefined)[] = [];
 let walkStyles: (HTMLImageElement | undefined)[] = [];
 let sources: [HTMLImageElement, HTMLImageElement] | undefined;
 
+let portrait: { key: string; url: string } | undefined;
+
+/** Reuse the active walking sheet so an arrival never has to repaint the hero's twelve poses. */
+export function heroWalkArtUrl(
+  appearance: HeroAppearance,
+  equipment: HeroEquipment,
+  sheet?: unknown,
+): string {
+  const key = heroKey(appearance, equipment);
+  if (portrait?.key === key) return portrait.url;
+  const canvas =
+    sheet instanceof HTMLCanvasElement ? sheet : heroDetailSheet(heroLook(appearance, equipment));
+  const url = canvas.toDataURL();
+  portrait = { key, url };
+  return url;
+}
+
 export async function loadHeroDetail(base: string): Promise<void> {
   const load = (path: string) =>
     new Promise<HTMLImageElement>((resolve, reject) => {
@@ -21,23 +48,20 @@ export async function loadHeroDetail(base: string): Promise<void> {
       image.src = `${base}/${path}`;
     });
   try {
-    const [walk, battle, ...styles] = await Promise.all([
+    const optional = (path: string) => load(path).catch(() => undefined);
+    const styles = [1, 2, 3];
+    const [walk, battle, walks, battles, defaultStyle] = await Promise.all([
       load(WALK),
       load(BATTLE),
-      ...[1, 2, 3].map((style) =>
-        load(WALK.replace('-hd.png', `-style-${style}.png`)).catch(() => undefined),
-      ),
+      Promise.all(styles.map((style) => optional(WALK.replace('-hd.png', `-style-${style}.png`)))),
+      Promise.all(styles.map((style) => optional(WALK.replace('walk-hd.png', `battle-style-${style}.png`)))),
+      optional('assets/sprites/characters/protagonist-battle-style-0.png'),
     ]);
-    battleStyles = await Promise.all(
-      [1, 2, 3].map((style) =>
-        load(WALK.replace('walk-hd.png', `battle-style-${style}.png`)).catch(() => undefined),
-      ),
-    );
-    defaultBattleStyle = await load('assets/sprites/characters/protagonist-battle-style-0.png').catch(
-      () => undefined,
-    );
     sources = [walk, battle];
-    walkStyles = styles;
+    portrait = undefined;
+    walkStyles = walks;
+    battleStyles = battles;
+    defaultBattleStyle = defaultStyle;
   } catch {
     // Keep the existing renderer available if a deployment is missing either image.
   }

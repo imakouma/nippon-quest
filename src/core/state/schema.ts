@@ -14,7 +14,7 @@ import {
 import { attemptEventSchema, conceptStateSchema } from '../learning/state';
 import { battleResumeStateSchema } from './battleResume';
 
-export const SCHEMA_VERSION = 18;
+export const SCHEMA_VERSION = 19;
 
 export const fieldFacingSchema = z.enum(['down', 'left', 'right', 'up']);
 

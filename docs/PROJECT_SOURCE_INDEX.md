@@ -1,10 +1,11 @@
-# NIHON QUEST の資料・データの入口
+# WISDOM MASTERS の資料・データの入口
 
 作業開始時に、探している情報の行から資料を開く。採否やゲーム内への反映は、台本・計画・実装を照合して判断する。
 
 | 探す内容 | 最初に開く資料 | 確認先 |
 | --- | --- | --- |
 | ゲーム全体の仕様・技術 | [ゲーム設計](00_GAME_DESIGN.md)・[技術構成](01_ARCHITECTURE.md) | 共有統合ブランチの実装と検査 |
+| 3D散策（公開は青森。北海道・東北・関東の全域はローカル限定） | [本番の青森](https://nippon-quest-bay.vercel.app/experiments/aomori-3d/index.html)・[4174の東京](http://127.0.0.1:4174/experiments/aomori-3d/index.html?region=tokyo)・[4174の北海道](http://127.0.0.1:4174/experiments/aomori-3d/index.html?region=hokkaido)・[4174の青森](http://127.0.0.1:4174/experiments/aomori-3d/index.html)・[試作範囲と動かし方](../tasks/aomori-3d-walk.md) | [本編の開始マップ](../maps/aomori-field.json)・[地域一覧](../experiments/aomori-3d/regions.ts)・[3Dの配置と通行判定](../experiments/aomori-3d/fieldModel.ts)・[地域切替と県境の検査](../experiments/aomori-3d/check-regions.mjs)・[名所の模型](../experiments/aomori-3d/architecture.ts)・[地面](../experiments/aomori-3d/groundTexture.ts)・[専用の入口](../experiments/aomori-3d/index.html)・[移動判定](../experiments/aomori-3d/walk.ts)・[操作とメニューの検査](../experiments/aomori-3d/check-controls.mjs) |
 | 世界観・章の流れ | [物語仕様](09_STORY.md)・[東北の場面別台本](10_TOHOKU_SCENARIO.md) | [章別シナリオの目次](README.md)・[イベント台帳](cinematics/EVENT_PRODUCTION_INVENTORY.md) |
 | 青森が始まる前の導入 | [V00「日本から知識が消えた日」](cinematics/VIDEO_SCRIPT_00_KNOWLEDGE_LOSS.md) | [台詞原本](cinematics/V00_DIALOGUE_BOARD_REVISION_V1.json)・[絵コンテ](cinematics/V00_STORYBOARD_REVIEW.md)・[仮動画の記録](cinematics/V00_ANIMATIC_REVIEW.md) |
 | 青森での目覚め・ミチル | [V01映像台本](cinematics/VIDEO_SCRIPTS_01_OPENING_COMPANIONS.md#v01-風の中の目覚め)・[ミチルの映像設計](cinematics/PROLOGUE_MICHIRU_TREATMENT.md) | ゲームの台詞とイベントは次の行 |
@@ -17,13 +18,15 @@
 | 旧ブランチ・未統合資料 | [回収資料の入口](recovered/README.md)・[前回の全体目録](recovered/inventory-20261126/README.md) | 下記の確認結果 |
 | 捕獲率シミュレーター・属性相性表・相性図・札の一覧 | [ローカル確認ツールの入口](../local-tools/index.html) | 統合ブランチを取り込んだ作業ツリーのVite、または正規ローカルの `/local-tools/index.html` で開く。捕獲・属性の値はゲームと共通。[旧試作の保存版](recovered/capture-tools-20261208.zip) |
 
+旧版から引き継いだ英語50問・生活科36問の技は、教科別の `*-skill-assignments.json` で管理する。学習ロードマップへの接続は `content/curriculum/*-legacy-regional-questions.json` に記録し、教材のレビュー状態は下書きとする。
+
 ## 機能別の調べ方
 
 | 機能 | 仕様・作業の入口 | 編集元と実装 | 検査・見分け方 |
 | --- | --- | --- | --- |
 | 問題・問題レビュー | [教材の書き方](04_CONTENT_TEMPLATES.md)・[統合レビュー仕様](specs/question-workspace-unification-spec.md)・[国語のレビュー手順](KOKUGO_REVIEW_WORKFLOW.md) | [問題JSON](../content/questions/)・[契約](../src/questions/contracts.ts)・[表示](../src/questions/renderers/)・[レビュー画面](../src/tools/playground.tsx)・[保存](../src/tools/questionSave.ts) | 統合プレビューの /playground.html にある「問題レビュー」。pnpm validate:content。battle-question-audit.html は本番問題枠の監査 |
 | カリキュラム・学習記録・ロードマップ | [学習設計](10_LEARNING_ENGINE.md)・[カリキュラム契約](specs/SPEC-curriculum-model.md)・[ロードマップ表示モデル](specs/SPEC-roadmap-view-model.md) | [カリキュラムJSON](../content/curriculum/)・[学習ロジック](../src/core/learning/)・[ロードマップ表示](../src/scenes/overworld/roadmap.ts) | pnpm validate:curriculum-graph、pnpm audit:roadmap-graph --strict |
-| 戦闘・技・相性 | [ゲーム設計](00_GAME_DESIGN.md)・[能力値仕様](specs/SPEC-academic-battle-stats.md)・[戦闘演出仕様](specs/battle-presentation-runtime-spec.md) | [技データ](../content/skills.json)・[相性](../content/balance/elements.json)・[戦闘計算](../src/core/battle/)・[画面と演出](../src/scenes/battle/) | pnpm audit:battle-balance、pnpm test:e2e:battle。教科別の技・対応表は content/ の *-skills.json と *-skill-assignments.json |
+| 戦闘・技・相性 | [ゲーム設計](00_GAME_DESIGN.md)・[能力値仕様](specs/SPEC-academic-battle-stats.md)・[戦闘演出仕様](specs/battle-presentation-runtime-spec.md)・[全国のローカル3Dバトル](../tasks/orchard-battle-3d.md)・[東日本の台帳](../src/rendering/orchardBattle/eastRoster.ts)・[戦闘と回転表示の共通モデル](../src/rendering/orchardBattle/battleModel.ts)・[西日本のキャラ造形](../src/rendering/orchardBattle/westJapan.ts)・[立体の回転確認](../src/rendering/orchardBattle/turntable.ts)・[対戦相手と背景の選択](../src/scenes/battle/orchardPicker.tsx)・[本編接続](../src/scenes/battle/orchardConnection.ts)・[モデルと地形](../src/rendering/orchardBattle/)（単独試作は開発用 /orchard-battle.html）・[試作の画面比率と回転案内の検査](../tests/e2e/orchard-battle.spec.ts) | [技データ](../content/skills.json)・[相性](../content/balance/elements.json)・[戦闘計算](../src/core/battle/)・[画面と演出](../src/scenes/battle/) | pnpm audit:battle-balance、pnpm test:e2e:battle。教科別の技・対応表は content/ の *-skills.json と *-skill-assignments.json |
 | 地図・町・進行 | [東北の素材・名所](05_TOHOKU_SEED.md)・[現行設計](00_GAME_DESIGN.md)・[目的の方向表示](specs/quest-direction-guidance.md)・[ぼうけんのてちょう（試作）](specs/adventure-journal.md) | [Tiledマップ](../maps/)・[地理生成元](../scripts/data/geo.ts)・[全国の構造](../content/world/japan.json)・[県の定義](../content/prefectures/)・[移動と解放](../src/core/progression/) | pnpm audit:worldmap、pnpm test:e2e:progression。public/worldmap.json は生成地図 |
 | 岩手のフィールド装飾 | [東北の素材・名所](05_TOHOKU_SEED.md#21-岩手県iwate) | [配置](../maps/iwate-field.json)・[描画素材](../assets/field-objects/iwate/landmarks.json) | [岩手の名所描画テスト](../tests/e2e/iwate-landmarks.spec.ts)・[青森・岩手の道路回避検査](../tests/unit/landmarkRoadClearance.test.ts) |
 | 宮城のフィールド装飾 | [東北の素材・名所](05_TOHOKU_SEED.md#22-宮城県miyagi) | [配置](../maps/miyagi-field.json)・[描画素材](../assets/field-objects/miyagi/landmarks.json) | [宮城の名所描画テスト](../tests/e2e/miyagi-landmarks.spec.ts)・[道路回避検査](../tests/unit/landmarkRoadClearance.test.ts) |

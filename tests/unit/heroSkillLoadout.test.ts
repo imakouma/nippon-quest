@@ -28,7 +28,7 @@ describe('主人公の技編成', () => {
 
   it('通常技がないときはスターターの教科と習得済みチャージ技の教科を使う', () => {
     const starter = STARTER_SKILL_IDS[0];
-    const definitions = new Map([
+    const definitions = new Map<string, { id: string; subject: 'kokugo' | 'sansu'; costGauge: number }>([
       ...skills,
       [starter, { id: starter, subject: 'kokugo', costGauge: 0 }] as const,
     ]);

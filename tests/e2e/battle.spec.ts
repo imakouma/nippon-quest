@@ -31,6 +31,13 @@ test('戦闘メッセージの自動送りはタブの復帰まで待つ', async
   });
   const message = page.locator('.nq-box-text');
   await expect(message).toContainText('じどうで すすむ');
+  await expect(page.locator('.nq-party')).toHaveCount(0);
+  const [stage, box] = await Promise.all([
+    page.locator('.nq-battle').boundingBox(),
+    page.locator('.nq-box').boundingBox(),
+  ]);
+  expect(box!.x - stage!.x).toBeCloseTo(stage!.x + stage!.width - box!.x - box!.width, 0);
+  expect(box!.width / stage!.width).toBeGreaterThan(0.96);
   const visibility = (state: 'hidden' | 'visible') =>
     page.evaluate((value) => {
       Object.defineProperty(document, 'visibilityState', { configurable: true, value });
@@ -349,7 +356,17 @@ test('バトル：ターン表示を出さず、こちらが動くと次のコ�
   await expect(page.getByRole('meter', { name: /ハル HP/ })).toBeVisible();
   await useFirstAvailableSkill(page);
   // 敵は攻撃だけでなく防御も選ぶため、次のコマンド選択へ戻ることを確認する。
-  await expect(page.locator('.nq-cmd[data-cmd="skill"]')).toBeVisible({ timeout: 30_000 });
+  const command = page.locator('.nq-cmd[data-cmd="skill"]');
+  const deadline = Date.now() + 30_000;
+  while (Date.now() < deadline && !(await command.isVisible())) {
+    if (await page.locator('.nq-box-next').isVisible())
+      await page
+        .locator('.nq-box')
+        .click({ timeout: 1_000 })
+        .catch(() => undefined);
+    await page.waitForTimeout(100);
+  }
+  await expect(command).toBeVisible();
 });
 
 test('バトル：コマンドと主人公情報はポケモン風の独立したコンパクトな枠に収まる', async ({ page }) => {
@@ -441,7 +458,7 @@ test('バトル：ボスのHP枠は敵の頭上に中央揃えし、会話枠と
   expect(panel).not.toBeNull();
   expect(message).not.toBeNull();
   expect(panel!.x + panel!.width / 2).toBeCloseTo(300, 0);
-  expect(message!.x - (panel!.x + panel!.width)).toBeGreaterThanOrEqual(8);
+  expect(message!.y - (panel!.y + panel!.height)).toBeGreaterThanOrEqual(8);
   await expect(page.locator('.nq-box-next')).toBeVisible();
   await page.locator('.nq-box').click();
   const foeHp = await page.locator('.nq-foe .nq-bar-hp').boundingBox();

@@ -54,13 +54,13 @@ export function paint(
 /** 文字の地図を左右反転する（左向き → 右向き） */
 export const mirrorRows = (rows: readonly string[]): string[] => rows.map((r) => [...r].reverse().join(''));
 
-export function toCanvas(g: Grid): HTMLCanvasElement {
+export function toCanvas(g: Grid, settings?: CanvasRenderingContext2DSettings): HTMLCanvasElement {
   const h = g.length;
   const w = g[0]?.length ?? 0;
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
-  const ctx = c.getContext('2d')!;
+  const ctx = c.getContext('2d', settings)!;
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const col = g[y]![x];

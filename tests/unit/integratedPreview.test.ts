@@ -1,4 +1,5 @@
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
+import { build, loadConfigFromFile, resolveConfig } from 'vite';
 import { readFileSync, mkdirSync, mkdtempSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -7,8 +8,29 @@ import { assertIntegrationRoot, integrationBranch, integrationRoot } from '../..
 
 const folders: string[] = [];
 afterEach(() => {
+  vi.unstubAllEnvs();
   for (const path of folders.splice(0)) rmSync(path, { recursive: true, force: true });
 });
+
+it(
+  'always includes the 3D walk and its link in the integrated preview only',
+  { timeout: 30000 },
+  async () => {
+    const check = async (tools: boolean, preview: boolean, enabled: boolean) => {
+      vi.stubEnv('VITE_NQ_DEV_TOOLS', tools ? '1' : undefined);
+      vi.stubEnv('NQ_PREVIEW_BUILD_DIR', preview ? '.cache/integrated-preview/test' : undefined);
+      const result = await loadConfigFromFile({ command: 'build', mode: 'production' }, 'vite.config.ts');
+      const config = result!.config;
+      const inputs = Object.values(config.build!.rollupOptions!.input!);
+      expect(inputs.some((file) => file.endsWith('experiments/aomori-3d/index.html'))).toBe(enabled);
+      expect(config.define!['import.meta.env.NQ_AOMORI_3D']).toBe(enabled);
+    };
+    await check(false, false, false);
+    await check(true, false, false);
+    await check(false, true, false);
+    await check(true, true, true);
+  },
+);
 
 it('routes a task worktree to the integrated checkout and rejects serving the task on 4174', () => {
   const base = mkdtempSync(join(tmpdir(), 'nq-preview-test-'));
@@ -56,6 +78,40 @@ it('keeps automated browser servers separate from the canonical preview', async 
   );
 });
 
+it('keeps a running legacy preview live during an ordinary Vite build and uses that build on a test port', async () => {
+  const { integratedPreview } = await import('../../scripts/integrated-preview');
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'nq-legacy-preview-')));
+  folders.push(root);
+  const options = {
+    root,
+    configFile: false as const,
+    logLevel: 'silent' as const,
+    plugins: [integratedPreview()],
+  };
+  const legacy = join(root, 'dist');
+  const index = join(legacy, 'index.html');
+  mkdirSync(legacy);
+  writeFileSync(index, 'live game');
+  writeFileSync(
+    join(legacy, '.integrated-preview.json'),
+    JSON.stringify({ root, head: 'a'.repeat(40), modified: statSync(index).mtimeMs }),
+  );
+  writeFileSync(join(root, 'index.html'), '<title>independent game</title>');
+  const previewConfig = () =>
+    resolveConfig({ ...options, preview: { port: 4175 } }, 'serve', 'production', 'production', true);
+  expect((await previewConfig()).build.outDir).toBe('dist');
+
+  await build(options);
+  expect(readFileSync(index, 'utf8')).toBe('live game');
+  const testOutput = (await previewConfig()).build.outDir;
+  expect(readFileSync(join(root, testOutput, 'index.html'), 'utf8')).toContain('independent game');
+  const explicit = await resolveConfig({ ...options, build: { outDir: 'explicit-build' } }, 'build');
+  expect(explicit.build.outDir).toBe('explicit-build');
+
+  writeFileSync(join(legacy, '.integrated-preview.json'), '{}');
+  expect((await resolveConfig(options, 'build')).build.outDir).toBe('dist');
+});
+
 it('reads the latest integration commit without invoking git for each request', async () => {
   const { integrationHeadReader } = await import('../../scripts/integrated-preview');
   const base = mkdtempSync(join(tmpdir(), 'nq-preview-head-'));
@@ -101,26 +157,40 @@ it('serves the verified commit and refuses requests after switching away from th
     'initial',
   );
   const head = git('rev-parse', 'HEAD');
-  const dist = join(root, 'dist');
-  mkdirSync(dist);
-  const index = join(dist, 'index.html');
-  writeFileSync(index, 'test');
-  writeFileSync(
-    join(dist, '.integrated-preview.json'),
-    JSON.stringify({ root: realpathSync(root), head, modified: statSync(index).mtimeMs }),
-  );
   let release!: () => void;
   const unfinishedBuild = new Promise<void>((resolve) => {
     release = resolve;
   });
   let builds = 0;
+  const walk = 'experiments/aomori-3d/index.html';
+  const writeWalk = (dir: string) => {
+    mkdirSync(join(dir, 'experiments/aomori-3d'), { recursive: true });
+    writeFileSync(join(dir, walk), '<canvas id="field"></canvas>');
+  };
+  let includeWalk = true;
   const plugin = integratedPreview(async (_root, target) => {
     builds++;
     mkdirSync(target);
     writeFileSync(join(target, 'index.html'), 'replacement');
+    if (includeWalk) writeWalk(target);
     await unfinishedBuild;
   });
-  (plugin.configResolved as (config: unknown) => void)({ root, base: '/', build: { outDir: 'dist' } });
+  const config = await resolveConfig(
+    { configFile: false, root, plugins: [plugin], preview: { port: 4174 } },
+    'serve',
+    'production',
+    'production',
+    true,
+  );
+  const dist = join(root, config.build.outDir);
+  mkdirSync(dist, { recursive: true });
+  const index = join(dist, 'index.html');
+  writeFileSync(index, 'test');
+  writeWalk(dist);
+  writeFileSync(
+    join(dist, '.integrated-preview.json'),
+    JSON.stringify({ root: realpathSync(root), head, modified: statSync(index).mtimeMs }),
+  );
   let handler!: (req: { url: string }, res: unknown, next: () => void) => void;
   (plugin.configurePreviewServer as (server: unknown) => void)({
     config: { preview: { port: 4174 } },
@@ -143,7 +213,14 @@ it('serves the verified commit and refuses requests after switching away from th
       };
       handler({ url }, response, () => response.end('next'));
     });
+  const standardOutput = join(root, 'dist');
+  // A simultaneous vite build empties its configured output before emitting the new files.
+  rmSync(standardOutput, { recursive: true, force: true });
+  mkdirSync(standardOutput);
+  writeFileSync(join(standardOutput, 'index.html'), 'ordinary build');
+  expect(readFileSync(index, 'utf8')).toBe('test');
   const first = await request();
+  expect(builds).toBe(0);
   expect(first.status).toBe(200);
   expect(first.headers['Cache-Control']).toBe('no-store');
   expect((await request('/assets/phaser.js')).headers['Cache-Control']).toBe('no-cache');
@@ -171,6 +248,27 @@ it('serves the verified commit and refuses requests after switching away from th
   expect(JSON.parse((await waitingForBuild).body)).toEqual({ root: realpathSync(root), head: nextHead });
   expect((await request('/')).headers['X-NQ-Commit']).toBe(nextHead);
   expect(readFileSync(index, 'utf8')).toBe('replacement');
+
+  // First launch with only a regular dist present builds a fresh verified copy.
+  rmSync(dist, { recursive: true });
+  expect(JSON.parse((await request()).body).head).toBe(nextHead);
+  expect(builds).toBe(2);
+  expect(readFileSync(join(standardOutput, 'index.html'), 'utf8')).toBe('ordinary build');
+
+  // A matching commit stamp can belong to a build that silently omitted the walk.
+  rmSync(join(dist, walk));
+  const hokkaido = '/' + walk + '?region=hokkaido';
+  expect((await request(hokkaido)).body).toBe('next');
+  expect(builds).toBe(3);
+  expect(readFileSync(join(dist, walk), 'utf8')).toContain('id="field"');
+  rmSync(join(dist, walk));
+  includeWalk = false;
+  expect((await request()).status).toBe(503);
+  expect((await request(hokkaido)).status).toBe(503);
+  expect(readFileSync(index, 'utf8')).toBe('replacement');
+  includeWalk = true;
+  expect((await request()).status).toBe(200);
+  expect(readFileSync(join(dist, walk), 'utf8')).toContain('id="field"');
 
   git('switch', '--detach');
   expect((await request()).status).toBe(503);

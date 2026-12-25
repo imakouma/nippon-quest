@@ -4,7 +4,7 @@ import type { BattleEvent, BattleState } from '../../core/battle/types';
 import { t } from '../../ui/i18n';
 import { aomoriKodamaruPhase, KODAMARU_ID, SANNAI_RESCUE_ENEMY } from '../../core/progression/aomoriKodamaru';
 import type Phaser from 'phaser';
-import { preloadMonsterVisual } from './preloadMonsterImages';
+import { preloadMonsterPortrait } from './preloadMonsterImages';
 import { makeMonster } from '../../core/battle/factory';
 import type { BattleRulesetId } from '../../core/battle/ruleset';
 import { makeEncounterEnemy } from '../../core/battle/setup';
@@ -66,13 +66,23 @@ export function isKodamaruRescue(launch: BattleLaunchData, game: GameState): boo
   );
 }
 
+function rivalRematchSupport(launch: BattleLaunchData, game: GameState) {
+  if (launch.encounterSource.type !== 'aomori-rival' || game.progress.counters['story.aomori.riku'] !== 1)
+    return;
+  return game.party.owned.find(({ uid }) =>
+    game.progress.eventsDone.includes('story.aomori.musubi.' + uid.replace('#', '.')),
+  );
+}
+
 export function preloadOpeningGuest(scene: Phaser.Scene, launch: BattleLaunchData): void {
   const game = scene.registry.get('game') as GameState | undefined;
   if (!game) return;
   const content = scene.registry.get('content') as ContentIndex | undefined;
   const rescue = openingRescue(launch, game);
-  if (rescue) preloadMonsterVisual(scene, content, rescue.guest);
-  if (isKodamaruRescue(launch, game)) preloadMonsterVisual(scene, content, KODAMARU_ID);
+  if (rescue) preloadMonsterPortrait(scene, content, rescue.guest);
+  if (isKodamaruRescue(launch, game)) preloadMonsterPortrait(scene, content, KODAMARU_ID);
+  const support = rivalRematchSupport(launch, game);
+  if (support) preloadMonsterPortrait(scene, content, support.monsterId);
 }
 
 export async function guard(
@@ -137,11 +147,7 @@ export function applyAomoriBattleTutorial(
     state.ally.items[item] = game.inventory[item] ?? 0;
     state.guaranteedMusubi = true;
   }
-  if (launch.encounterSource.type !== 'aomori-rival' || game.progress.counters['story.aomori.riku'] !== 1)
-    return;
-  const support = game.party.owned.find(({ uid }) =>
-    game.progress.eventsDone.includes('story.aomori.musubi.' + uid.replace('#', '.')),
-  );
+  const support = rivalRematchSupport(launch, game);
   if (!support) return;
   const def = content.monsters.get(support.monsterId);
   if (!def) return;

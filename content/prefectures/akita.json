@@ -159,6 +159,21 @@
       "rate": 0.25
     },
     {
+      "zone": "shore",
+      "table": [
+        {
+          "monsterId": "akita-hanabii",
+          "weight": 50
+        },
+        {
+          "monsterId": "akita-kiritanpon",
+          "weight": 50
+        }
+      ],
+      "stepsPerCheck": 12,
+      "rate": 0.25
+    },
+    {
       "zone": "dungeon",
       "table": [
         {

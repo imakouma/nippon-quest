@@ -1,0 +1,135 @@
+import { expect, test } from 'vitest';
+import { canTraverseElevation } from '../../src/core/world/terrainElevation';
+import { createField } from './fieldModel';
+import { areas, routeFor, selectRegion } from './regions';
+
+const expected = [
+  ['hokkaido', 33, 55, 60],
+  ['aomori', 61, 69, 60],
+  ['iwate', 20, 39, 60],
+  ['akita', 19, 46, 80],
+  ['miyagi', 34, 54, 60],
+  ['yamagata', 40, 61, 60],
+  ['fukushima', 53, 16, 70],
+  ['ibaraki', 46, 48, 60],
+  ['tochigi', 35, 47, 60],
+  ['gunma', 41, 52, 60],
+  ['saitama', 73, 44, 62],
+  ['chiba', 25, 40, 60],
+  ['tokyo', 79, 31, 50],
+  ['kanagawa', 72, 31, 70],
+  ['tokyo-enclave', 25, 15, 10],
+] as const;
+
+test.each(expected)('%s の原図・通行判定・出発点と県境のつながり', (id, x, z, count) => {
+  const source = areas[id];
+  const world = createField(id);
+  expect(world.base.key).toBe(id === 'tokyo-enclave' ? id : id + '-field');
+  expect(world.start).toEqual({ x, z });
+  expect(world.walkable(world.start)).toBe(true);
+  expect(world.landmarks).toHaveLength(count);
+  expect(world.background).toEqual(source.map.layers.find((l) => l.name === 'background')!.data);
+  const blocked = source.map.layers.find((l) => l.name === 'collision')!.data!;
+  expect(
+    blocked.some(
+      (value, i) => value && world.walkable({ x: i % world.fieldWidth, z: Math.floor(i / world.fieldWidth) }),
+    ),
+  ).toBe(false);
+  expect(world.walkable({ x: -1, z })).toBe(false);
+  expect(world.regionName(world.start)).toBeTruthy();
+  // A valid spawn on each side is insufficient if the gate is cut off behind a model.
+  const queue = [world.start];
+  const index = (x: number, z: number) => z * world.fieldWidth + x;
+  const seen = new Set([index(x, z)]);
+  for (const from of queue) {
+    for (const [dx, dz] of [
+      [0, -1],
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+    ] as const) {
+      const to = { x: from.x + dx, z: from.z + dz };
+      if (seen.has(index(to.x, to.z)) || !world.walkable(to)) continue;
+      if (!canTraverseElevation(world.level(from.x, from.z), world.level(to.x, to.z))) continue;
+      queue.push(to);
+      seen.add(index(to.x, to.z));
+    }
+  }
+  const gates = world.objects.filter((o) => o.type === 'interPrefectureLink');
+  for (const gate of gates) {
+    const target = gate.properties!.find((p) => p.name === 'targetArea')!.value as string;
+    const tile = { x: gate.x / world.tileSize, z: gate.y / world.tileSize };
+    const travel = world.nearbyPlace(tile)?.travel;
+    if (!Object.hasOwn(areas, target)) {
+      expect(travel).toBeUndefined();
+      continue;
+    }
+    expect(seen.has(index(tile.x, tile.z)), gate.name).toBe(true);
+    expect(travel?.region).toBe(target);
+    const arrival = createField(travel!.region, travel!.spawn);
+    expect(arrival.walkable(arrival.start)).toBe(true);
+    const spawn = arrival.objects.find((o) => o.name === travel!.spawn && o.type === 'spawn')!;
+    expect(arrival.start).toEqual({ x: spawn.x / arrival.tileSize, z: spawn.y / arrival.tileSize });
+    expect(arrival.nearbyPlace(arrival.start)?.travel?.region).toBe(id);
+  }
+});
+test('対象外の地域や不正な到着地点を指定しても通常の開始地点で開く', () => {
+  expect(selectRegion('toString')).toBe('aomori');
+  expect(selectRegion('tokyo')).toBe('tokyo');
+  expect(selectRegion('nagano')).toBe('aomori');
+  expect(selectRegion(null)).toBe('aomori');
+  expect(createField('hokkaido', 'from_town').start).toEqual({ x: 33, z: 55 });
+  expect(routeFor('hokkaido')).toBe('?region=hokkaido');
+});
+
+test('東京港と島しょ部の全航路は原図の乗り場で調べて相手側の指定位置に着く', () => {
+  const islands = createField('tokyo-enclave');
+  const tokyo = createField('tokyo');
+  for (const field of [tokyo, islands]) {
+    const docks = field.objects.filter(
+      (o) =>
+        o.type === 'transition' &&
+        o.properties?.some(
+          (p) => p.name === 'targetMap' && ['tokyo-enclave', 'tokyo-field'].includes(String(p.value)),
+        ),
+    );
+    expect(docks).toHaveLength(field === tokyo ? 1 : 9);
+    for (const dock of docks) {
+      const tile = { x: dock.x / field.tileSize, z: dock.y / field.tileSize };
+      const destination = field.nearbyPlace(tile)?.travel;
+      expect(destination, dock.name).toBeDefined();
+      const { region, spawn } = destination!;
+      const arrival = createField(region, spawn);
+      const original = arrival.objects.find((o) => o.type === 'spawn' && o.name === spawn)!;
+      expect(spawn).toBe(dock.properties!.find((p) => p.name === 'targetSpawn')!.value);
+      expect(arrival.start).toEqual({ x: original.x / arrival.tileSize, z: original.y / arrival.tileSize });
+      expect(arrival.walkable(arrival.start)).toBe(true);
+      // Several return berths on Oshima are diagonally inland from the pier.
+      const { x, z } = arrival.start;
+      const approach = [arrival.start, { x, z: z - 1 }, { x: x + 1, z }, { x, z: z + 1 }, { x: x - 1, z }];
+      expect(
+        approach.some((p) => arrival.walkable(p) && arrival.nearbyPlace(p)?.travel?.region === field.id),
+        dock.name,
+      ).toBe(true);
+    }
+  }
+});
+
+test('島のミニ地図には東京本土の輪郭を重ねず、実際の島の位置を使う', async () => {
+  const { fieldMap } = await import('./miniMap');
+  const island = createField('tokyo-enclave', 'ferry_arrive_3');
+  const chart = fieldMap(island.start, island);
+  expect(chart.id).toBe('tokyo-enclave');
+  expect(chart.hero).toEqual([138.5, 39.5]);
+  expect(chart.detail?.tiles).toBe(island.base.tiles);
+  expect(chart.width).toBe(island.fieldWidth);
+  expect(chart.height).toBe(island.fieldHeight);
+});
+
+test('解説が未収録の関東の名所も、本編にある名称と地域を調べられる', () => {
+  const field = createField('tokyo');
+  expect(field.nearbyPlace({ x: 79, z: 32 })).toMatchObject({
+    name: '国立代々木競技場 第一体育館',
+    detail: '西部・北部',
+  });
+});

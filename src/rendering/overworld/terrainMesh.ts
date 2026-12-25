@@ -33,12 +33,13 @@ import {
   orchardTreeDepth,
   shouldRenderTerrainProp,
   terrainBrightnessBand,
-  treeObscuresBillboard,
+  terrainPropObscuresBillboard,
   TERRAIN_BRIGHTNESS_STEPS,
   type TerrainBounds,
   type TerrainFaceTriangle,
   type TerrainGeometry,
 } from './terrainMeshGeometry';
+import { terrainOcclusionGroups } from './terrainOcclusion';
 import { AOMORI_EXTRA_GRASS, VIEW } from './overworldView';
 import { isOceanTile, oceanTextureTile, startOceanMotion } from './oceanMotion';
 import { AOMORI_APPLE_TREE, AOMORI_SAKURA_TREE, AOMORI_WOODLAND } from './aomoriOrchardArt';
@@ -48,6 +49,8 @@ const TOP_TEXTURE = 'overworld-3d-ground';
 const FACE_TEXTURE = 'overworld-3d-stone-face';
 const PROP_TEXTURE = 'overworld-3d-orchard-props';
 const RIDGE_TEXTURE = 'overworld-3d-ridge-props';
+const RIDGE_PROP_WIDTH = 16;
+const RIDGE_PROP_VERTICAL_SCALE = 1.5;
 const isRidge = (tile: number) => tile === VIEW.RIDGE || tile === VIEW.RIDGE2;
 const CAMERA_HORIZONTAL_MARGIN_TILES = 4;
 const CAMERA_VERTICAL_MARGIN_TILES = 4;
@@ -309,7 +312,11 @@ export function addTerrainMesh(
 
   let currentBounds = '';
   let terrainBounds: TerrainBounds | null = null;
-  let projectionSize = '';
+  let lastCenterX = NaN;
+  let lastCenterZ = NaN;
+  let projectedWidth = NaN;
+  let projectedHeight = NaN;
+  let occluders: ReturnType<typeof terrainOcclusionGroups<Phaser.Geom.Mesh.Face>> = [];
   let topPoints: Field3dPoint[] = [];
   let facePoints: Field3dPoint[] = [];
   let cliffFaces: TerrainFaceTriangle[] = [];
@@ -356,6 +363,13 @@ export function addTerrainMesh(
     addMeshVertices(faceMesh, facePoints, faceUv);
     // Phaser reorders its face list by depth after each projection.
     cliffMeshFaces = [...faceMesh.faces];
+    occluders = terrainOcclusionGroups(
+      [
+        { triangles: geometry.tops, faces: topMesh.faces },
+        { triangles: geometry.faces, faces: cliffMeshFaces },
+      ],
+      tileSize,
+    );
 
     for (const prop of props) {
       const entry = terrainMasks.get(prop.image);
@@ -421,6 +435,11 @@ export function addTerrainMesh(
     const height = camera.height / camera.zoom;
     const centerX = camera.scrollX + camera.width / 2;
     const centerZ = camera.scrollY + camera.height / 2;
+    const resized = width !== projectedWidth || height !== projectedHeight;
+    // Animated actors are still projected in prepareRender. Terrain geometry depends only on this view.
+    if (!resized && centerX === lastCenterX && centerZ === lastCenterZ) return;
+    lastCenterX = centerX;
+    lastCenterZ = centerZ;
     if (
       !terrainBounds ||
       !boundsCoverCamera(terrainBounds, camera, tileSize, elevation.width, elevation.height)
@@ -443,8 +462,7 @@ export function addTerrainMesh(
       [faceMesh, facePoints],
     ] as const) {
       mesh.setPosition(centerX, centerZ);
-      const size = `${width}:${height}`;
-      if (size !== projectionSize) {
+      if (resized) {
         mesh.setSize(width, height);
         mesh.setOrtho(width, height, -2000, 2000);
       }
@@ -464,7 +482,9 @@ export function addTerrainMesh(
         }
       ).preUpdate(scene.time.now, scene.game.loop.delta);
     }
-    projectionSize = `${width}:${height}`;
+    projectedWidth = width;
+    projectedHeight = height;
+    for (const group of occluders) group.project(fieldCamera);
     rimGraphics.clear().setPosition(centerX, centerZ);
     rimGraphics.lineStyle(0.65, rimColor, 0.8);
     for (const [start, end] of rims) {
@@ -478,10 +498,11 @@ export function addTerrainMesh(
       const detailed =
         prop.image.texture.key === AOMORI_APPLE_TREE || prop.image.texture.key === AOMORI_SAKURA_TREE;
       const scale =
-        projected.scale * (detailed ? 21 / prop.image.width : ridge ? 16 / prop.image.width : 0.85);
+        projected.scale *
+        (detailed ? 21 / prop.image.width : ridge ? RIDGE_PROP_WIDTH / prop.image.width : 0.85);
       prop.image
         .setPosition(centerX + projected.x, centerZ + projected.y)
-        .setScale(scale, ridge ? scale * 1.5 : scale);
+        .setScale(scale, ridge ? scale * RIDGE_PROP_VERTICAL_SCALE : scale);
       if (ridge) maskImageBehindTerrain(prop.image, prop.point, projected.depth, centerX, centerZ);
     }
   };
@@ -525,15 +546,18 @@ export function addTerrainMesh(
       entry.graphics.fillTriangle(a.x, -a.y, b.x, -b.y, c.x, -c.y);
       hasOccluder = true;
     };
-    for (let index = 0; index < topPoints.length; index += 3) {
-      if (topPoints[index]!.height <= point.height) continue;
-      const vertices = topMesh.vertices;
-      addTriangle(vertices[index]!, vertices[index + 1]!, vertices[index + 2]!);
-    }
-    for (let index = 0; index < cliffFaces.length; index++) {
-      const face = cliffMeshFaces[index]!;
-      if (cliffFaces[index]!.vertices[0].height <= point.height || face.alpha === 0) continue;
-      addTriangle(face.vertex1, face.vertex2, face.vertex3);
+    for (const group of occluders) {
+      if (
+        group.maxHeight <= point.height ||
+        group.right < bounds.left - centerX ||
+        group.left > bounds.right - centerX ||
+        group.bottom < bounds.top - centerZ ||
+        group.top > bounds.bottom - centerZ
+      )
+        continue;
+      for (const { face, height } of group.triangles) {
+        if (height > point.height && face.alpha > 0) addTriangle(face.vertex1, face.vertex2, face.vertex3);
+      }
     }
     if (hasOccluder && entry) building.setMask(entry.mask);
     else if (entry && building.mask === entry.mask) building.clearMask();
@@ -631,21 +655,24 @@ export function addTerrainMesh(
     update();
     const hero = projectBillboards();
     for (const prop of props) {
-      if (prop.image.texture.key === ridgeKey) continue;
-      const bounds = prop.image.getBounds(treeBounds);
-      const depth = orchardTreeDepth(prop.point.z, bounds, hero);
+      const ridge = prop.image.texture.key === ridgeKey;
       const apple = prop.image.texture.key === AOMORI_APPLE_TREE;
-      const halfWidth =
-        apple || prop.image.texture.key === AOMORI_SAKURA_TREE ? 10.5 : prop.image.width * 0.425;
+      const detailed = apple || prop.image.texture.key === AOMORI_SAKURA_TREE;
+      const width = ridge ? RIDGE_PROP_WIDTH : detailed ? 21 : prop.image.width * 0.85;
+      const height = (width * prop.image.height * (ridge ? RIDGE_PROP_VERTICAL_SCALE : 1)) / prop.image.width;
       const bottom = fieldOcclusionY(prop.point);
       const fixedBounds = {
-        left: prop.point.x - halfWidth,
-        right: prop.point.x + halfWidth,
-        top: bottom - (2 * halfWidth * prop.image.height) / prop.image.width,
+        left: prop.point.x - width / 2,
+        right: prop.point.x + width / 2,
+        top: bottom - height,
         bottom,
       };
-      const hidesEnemy = apple && treeObscuresBillboard(prop.point.z, fixedBounds, enemyBounds);
-      prop.image.setVisible(!hidesEnemy && !treeObscuresBillboard(prop.point.z, fixedBounds, buildingBounds));
+      const hidesEnemy = apple && terrainPropObscuresBillboard(prop.point.z, fixedBounds, enemyBounds);
+      prop.image.setVisible(
+        !hidesEnemy && !terrainPropObscuresBillboard(prop.point.z, fixedBounds, buildingBounds),
+      );
+      if (ridge) continue;
+      const depth = orchardTreeDepth(prop.point.z, prop.image.getBounds(treeBounds), hero);
       if (prop.image.depth !== depth) prop.image.setDepth(depth);
     }
     // Phaser sorts before PRE_RENDER, so apply any new tree depths before drawing.

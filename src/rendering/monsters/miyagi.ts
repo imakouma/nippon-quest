@@ -1188,6 +1188,8 @@ const ooSumibitan: MonsterDesign = {
   ],
 };
 
+// ───────────────────────── 2026-10 に ふやした モンスター（気仙沼の 港・鳴子峡・松島・宮城の かき） ─────────────────────────
+
 export const MIYAGI: Readonly<Record<string, MonsterDesign>> = {
   'miyagi-lastboss-date-masamune': LAST_BOSSES['miyagi-lastboss-date-masamune']!,
   'miyagi-tanyakki': tanyakki,

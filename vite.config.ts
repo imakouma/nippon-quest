@@ -7,7 +7,7 @@ import * as zlib from 'node:zlib';
 import { isGameAssetPath } from './scripts/game-asset-policy';
 import { questionSaveMiddleware } from './scripts/question-save-server';
 import { folderSaveMiddleware } from './scripts/folder-save-server';
-import { integratedPreview } from './scripts/integrated-preview';
+import { integratedPreview, walkEntry } from './scripts/integrated-preview';
 import { readDevContentBundle } from './scripts/dev-content-bundle';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -56,9 +56,9 @@ function serveRootDirs(dirs: string[]): Plugin {
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        // JSON module imports need Vite's transform, not the raw content response.
-        if (new URLSearchParams((req.url ?? '').split('?')[1]).has('import')) return next();
-        const url = (req.url ?? '').split('?')[0] ?? '';
+        const [url = '', query = ''] = (req.url ?? '').split('?');
+        // import.meta.glob などの JSON import（?import / ?raw / ?url）は Vite に JS へ変換させる
+        if (/(^|&)(import|raw|url|inline|worker)(=|&|$)/.test(query)) return next();
         const dir = dirs.find((d) => url.startsWith(`/${d}/`));
         if (!dir) return next();
         // Vite handles audio byte ranges for playback and seeking.
@@ -92,6 +92,8 @@ function serveRootDirs(dirs: string[]): Plugin {
 }
 
 const includeDeveloperTools = process.env.VITE_NQ_DEV_TOOLS === '1';
+// The 4174 builder prepares Three.js. A missing dependency must fail the build, not drop the page.
+const includeAomori3D = includeDeveloperTools && Boolean(process.env.NQ_PREVIEW_BUILD_DIR);
 const reviewIndexPath = resolve(root, 'content/question-review-index.json');
 const packReviewIndex =
   includeDeveloperTools && typeof zlib.zstdCompressSync === 'function' && existsSync(reviewIndexPath);
@@ -119,7 +121,11 @@ function questionSave(): Plugin {
       server.middlewares.use(folderSaveMiddleware(root));
     },
     configurePreviewServer(server) {
-      if (includeDeveloperTools || existsSync(resolve(root, 'dist/playground.html'))) {
+      if (
+        includeDeveloperTools ||
+        server.config.preview.port === 4174 ||
+        existsSync(resolve(root, server.config.build.outDir, 'playground.html'))
+      ) {
         server.middlewares.use(questionSaveMiddleware(root));
         server.middlewares.use(folderSaveMiddleware(root));
         server.middlewares.use((req, res, next) => {
@@ -144,7 +150,10 @@ function questionSave(): Plugin {
 
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
-  define: { 'import.meta.env.NQ_PACKED_REVIEW_INDEX': JSON.stringify(packReviewIndex) },
+  define: {
+    'import.meta.env.NQ_PACKED_REVIEW_INDEX': JSON.stringify(packReviewIndex),
+    'import.meta.env.NQ_AOMORI_3D': includeAomori3D,
+  },
   esbuild: { sourcemap: false },
   plugins: [
     preact(),
@@ -160,7 +169,7 @@ export default defineConfig({
   },
   resolve: { alias: { '@': resolve(root, 'src') } },
   build: {
-    outDir: process.env.NQ_PREVIEW_BUILD_DIR ?? 'dist',
+    outDir: process.env.NQ_PREVIEW_BUILD_DIR,
     target: 'es2022',
     manifest: true,
     // Phaser は専用vendorチャンクへ分離済み（約1.48MB）。ゲーム側チャンクの肥大化とは区別する。
@@ -172,8 +181,11 @@ export default defineConfig({
         sorobanTrial: resolve(root, 'soroban-trial.html'),
         battleQuestionAudit: resolve(root, 'battle-question-audit.html'),
         contextActionAudit: resolve(root, 'context-action-audit.html'),
+        ...(includeAomori3D ? { aomori3D: resolve(root, walkEntry) } : {}),
         ...(includeDeveloperTools
           ? {
+              editor: resolve(root, 'editor.html'),
+              characters: resolve(root, 'characters.html'),
               playground: resolve(root, 'playground.html'),
               localTools: resolve(root, 'local-tools/index.html'),
               captureSimulator: resolve(root, 'local-tools/capture-simulator/index.html'),

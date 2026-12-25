@@ -1,4 +1,5 @@
-import { HERO_DETAIL, HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet } from '../rendering/heroHighDetail';
+import { battleGround, connectOrchard } from './battle/orchardConnection';
+import { HERO_DETAIL } from '../rendering/heroHighDetail';
 import { prepareNewDexCelebration } from './battle/newDexCelebration';
 import { subjectBurstForGrade, trainedAssignedSkill } from '../core/progression/assignedSkillTraining';
 /** ターン制バトルの Scene。計算は core、文字と操作は DOM、Scene は演出と進行を担当する。 */
@@ -38,7 +39,7 @@ import {
 import { t, tOpt } from '../ui/i18n';
 import { createSpeaker } from '../ui/overlay';
 import { playSfx, prepareBattleSfx } from '../ui/sfx';
-import { BATTLE_POSE, heroKey, heroLook } from '../rendering/characters';
+import { BATTLE_POSE } from '../rendering/characters';
 import { itemIconUrl } from '../rendering/itemIcons';
 import { addImage, addSheet } from '../rendering/sheet';
 import { Motions, type EnemyStyle, type MotifFx, type SwingKind } from './battle/motions';
@@ -54,11 +55,11 @@ import {
   particleArt,
   shadowArt,
   slashSheet,
-  type BackdropKind,
 } from '../rendering/battle/pixelArt';
 import {
   buildAllyViews,
   swapPartnerView,
+  battleCommandPrompt,
   buildCommandOptions,
   buildEnemyView,
   buildGaugeViews,
@@ -87,7 +88,11 @@ import { preloadMonsterImages } from './battle/preloadMonsterImages';
 import * as opening from './battle/aomoriOpeningEncounter';
 import { playMonsterAttack, startMonsterIdle, stopMonsterAnimation } from './battle/monsterAnimation';
 import { BattleIdleMotion } from './battle/idleMotion';
-import { createHeroBattleSprite, playHeroBattleAnimation } from './battle/heroAnimation';
+import {
+  createHeroBattleSprite,
+  playHeroBattleAnimation,
+  prepareHeroBattleTexture,
+} from './battle/heroAnimation';
 import { BATTLE_SCALE as S, battleLayout, type BattleLayout, OFF_RIGHT, READY_STEP } from './battle/layout';
 import { createBattleClouds, createBattleWinds, moveBattleClouds, moveBattleWinds } from './battle/clouds';
 import { attachBattleBgm, finishBattleBgm, withBattleMusicDucked } from './battle/bgm';
@@ -130,6 +135,7 @@ export class BattleScene extends Phaser.Scene {
   // ↓ シーンのインスタンスは使い回されるので、1 戦ごとに init() で作り直す
   private hud = new HudStore();
   private hudFlow!: BattleHudFlow;
+  private orchard: ReturnType<typeof connectOrchard>;
   private hudRoot: HTMLDivElement | null = null;
   private enemySprite!: Sprite;
   private heroSprite!: Sprite;
@@ -232,7 +238,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   preload(): void {
-    preloadMonsterImages(this, this.opts.enemyId);
+    preloadMonsterImages(this, this.opts.enemyId, this.opts.party);
     opening.preloadOpeningGuest(this, this.opts);
   }
 
@@ -365,14 +371,7 @@ export class BattleScene extends Phaser.Scene {
   // ───────────────────────── 舞台づくり ─────────────────────────
 
   private buildStage(isBoss: boolean): void {
-    const ground = this.opts.ground;
-    const kind: BackdropKind = isBoss
-      ? 'boss'
-      : this.opts.zone === 'dungeon'
-        ? 'dungeon'
-        : ground && ground !== 'grass'
-          ? ground
-          : 'field';
+    const kind = battleGround(this.opts, isBoss, new URL(window.location.href));
     const bgKey = `bt.bg.${kind}`;
     addImage(this.textures, bgKey, () => backdropArt(kind));
     this.add.image(0, 0, bgKey).setOrigin(0).setScale(S).setDepth(0);
@@ -411,10 +410,7 @@ export class BattleScene extends Phaser.Scene {
       Math.max(8, Math.round((bodyBounds.width * imageScale * 0.7) / S)),
     );
 
-    const ap = this.gs.player.appearance;
-    const eq = this.gs.player.equipment;
-    const hk = heroKey(ap, eq, true) + '.rear';
-    addSheet(this.textures, hk, heroDetailSheet(heroLook(ap, eq), 'rear'), HERO_DETAIL_W, HERO_DETAIL_H);
+    const hk = prepareHeroBattleTexture(this.textures, this.gs.player);
     this.heroSprite = createHeroBattleSprite(this, this.layout.hero.x, this.layout.hero.y, hk)
       .setOrigin(0.5, 1)
       .setScale(this.layout.hero.scale / HERO_DETAIL)
@@ -441,7 +437,7 @@ export class BattleScene extends Phaser.Scene {
 
   private addShadow(sp: Sprite, y: number, w: number): void {
     const key = `bt.shadow.${w}`;
-    addImage(this.textures, key, shadowArt(w));
+    addImage(this.textures, key, () => shadowArt(w));
     this.shadows.set(sp, this.add.image(sp.x, y, key).setScale(S).setAlpha(0.3).setDepth(5));
   }
 
@@ -476,6 +472,7 @@ export class BattleScene extends Phaser.Scene {
     layer.appendChild(this.hudRoot);
     this.hud.onAction = (a) => this.onUi(a);
     render(h(BattleHud, { store: this.hud }), this.hudRoot);
+    this.orchard = connectOrchard(this.hudRoot, this.opts, this.hud, () => this.state, this.content);
   }
 
   private teardown(): void {
@@ -485,6 +482,8 @@ export class BattleScene extends Phaser.Scene {
     window.removeEventListener('focus', this.onVisible);
     this.abort?.abort();
     this.hud.onAction = null;
+    this.orchard?.dispose();
+    this.orchard = undefined;
     this.hudFlow.dispose();
     this.overResolve = null;
     if (this.hudRoot) {
@@ -650,6 +649,7 @@ export class BattleScene extends Phaser.Scene {
       queryFor: (skill) => this.queryFor(skill),
       nameOf: (id) => combatantName(this.state, id),
       preparingLabel: t('battle.preparing'),
+      lockedLabel: t('battle.skillLockedOther'),
     });
   }
 
@@ -670,6 +670,7 @@ export class BattleScene extends Phaser.Scene {
   private async run(): Promise<void> {
     this.time.delayedCall(0, () => this.preloadCommandQuestions());
     await this.intro();
+    if (this.stopped) return;
     if (this.state.turn === 1)
       await opening.guard(this, this.opts, this.gs, this.layout.partner, this.say.bind(this));
     this.hud.set({ intro: false });
@@ -694,8 +695,12 @@ export class BattleScene extends Phaser.Scene {
   /** 暗転からあける → 敵がちらちら光って現れ、味方は右から歩いて入ってくる */
   private async intro(): Promise<void> {
     // まえの フェードが のこって いる ことが ある（タブを ほかに して いた とき）ので、まず 消す
+    const fadeDuration = 350;
+    await this.orchard?.reveal(fadeDuration);
+    if (this.stopped) return;
     this.cameras.main.resetFX();
-    this.cameras.main.fadeIn(350, 0, 0, 0);
+    // The DOM curtain already fades over both renderers for an orchard encounter.
+    if (!this.orchard) this.cameras.main.fadeIn(fadeDuration, 0, 0, 0);
     const allies: [Sprite, number][] = [[this.heroSprite, this.layout.hero.x]];
     if (this.palSprite) allies.push([this.palSprite, this.layout.partner.x]);
     allies.forEach(([sp], i) => (sp.x = OFF_RIGHT + i * 120));
@@ -817,16 +822,7 @@ export class BattleScene extends Phaser.Scene {
     this.setStep(ready);
     this.hud.set({ actorId: ready ? hero.id : null, commands });
     if (this.presentation.activeTaskCount > 0) return;
-    const giftId = recruitGiftId(this.state, this.enemyDef);
-    const recruitHint = giftId
-      ? t('battle.recruitGiftHint', { item: this.content.items.get(giftId)?.name ?? giftId })
-      : t('battle.recruitHint');
-    const text = ready
-      ? t('battle.whatWillDo', { name: hero.name }) +
-        (commands.some((command) => command.kind === 'recruit' && !command.disabled)
-          ? `\n${recruitHint}`
-          : '')
-      : null;
+    const text = ready ? battleCommandPrompt(s, commands, this.content, this.enemyDef) : null;
     const cur = this.hud.get().message;
     if (text && !(cur?.mode === 'prompt' && cur.text === text)) this.hudFlow.prompt(text);
   }
@@ -1093,6 +1089,8 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private anchorOf(id: string): { x: number; y: number } {
+    const projected = this.orchard?.anchor(id);
+    if (projected) return projected;
     const sp = this.spriteOf(id) ?? this.heroSprite;
     return { x: sp.x, y: sp.y - sp.displayHeight * 0.6 };
   }
@@ -1181,8 +1179,8 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
-  private animate(event: BattleEvent): Promise<void> {
-    return this.animator.play(event);
+  private async animate(event: BattleEvent): Promise<void> {
+    await Promise.all([this.animator.play(event), this.orchard?.play(event)]);
   }
   private async heroSlash(): Promise<void> {
     const sp = this.heroSprite;

@@ -135,18 +135,21 @@ test('text-input：小1算数は画面内の数字ボタンだけで答えられ
   await expect(page.locator('.nq-input-template')).not.toContainText('□');
   const numberPad = page.getByRole('group', { name: 'すうじボタン' });
   const buttons = numberPad.getByRole('button');
-  await expect(buttons).toHaveCount(11);
-  await expect(buttons).toHaveText(['1', '2', '3', '4', '5', '6', '❌', '7', '8', '9', '0']);
+  await expect(buttons).toHaveCount(12);
+  await expect(buttons).toHaveText(['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '❌', 'こたえる']);
+  await expect(numberPad.getByRole('button', { name: 'こたえる', exact: true })).toBeDisabled();
   await expect(numberPad.getByRole('button', { name: '1もじ もどす' })).toHaveCount(0);
   await expect(numberPad.getByRole('button', { name: 'ぜんぶ けす' })).toHaveText('❌');
-  expect(
-    await buttons.evaluateAll((elements) =>
-      elements.map((element) => {
-        const style = getComputedStyle(element);
-        return [style.width, style.height];
-      }),
-    ),
-  ).toEqual(Array.from({ length: 11 }, () => ['96px', '56px']));
+  const digitSizes = await numberPad
+    .locator('button:not(.nq-input-submit)')
+    .evaluateAll((elements) =>
+      elements.map((element) => [
+        (element as HTMLElement).offsetWidth,
+        (element as HTMLElement).offsetHeight,
+      ]),
+    );
+  expect(digitSizes.every(([width, height]) => width! >= 44 && height! >= 44)).toBe(true);
+  expect(new Set(digitSizes.map((size) => size.join('x'))).size).toBe(1);
   await expect(page.getByRole('textbox', { name: 'こたえ 1' })).toHaveAttribute('inputmode', 'none');
   await expect(page.getByRole('textbox', { name: 'こたえ 1' })).toHaveCSS('outline-style', 'none');
   await expect(page.locator('.nq-input-key-hint')).toHaveCount(0);
@@ -174,7 +177,7 @@ test('text-input：数字を記入する問題は教科と学年によらずテ�
   await page.goto('/playground.html?q=legacy.rika.g5.sci-5-8.143d35c53ce7');
   const answerRow = page.locator('.nq-input-template');
   await expect(answerRow.locator('input')).toHaveCount(1);
-  await expect(answerRow).toContainText('g');
+  await expect(page.locator('.nq-input-entry .nq-input-suffix')).toHaveText('g');
   const numberPad = page.getByRole('group', { name: 'すうじボタン' });
   await expect(numberPad).toBeVisible();
   await numberPad.getByRole('button', { name: '1', exact: true }).click();
