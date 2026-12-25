@@ -8,7 +8,6 @@ export interface AccountPanelProps {
   onResolve(slot: 1 | 2 | 3, choice: 'local' | 'cloud'): Promise<void>;
   onClose(): void;
   onReload(): void;
-  onOpenOfficialSite?: () => void;
   onUseGuest(): void;
   loginFailed?: boolean;
 }

@@ -45,27 +45,47 @@ test('保存ロックが使えない場合も、クラウドを変更せず端�
   await expect(page.getByText(/セーブ/).first()).toBeVisible();
   expect(account.slots[0]?.state?.player.name).toBe('クラウド');
 });
-test('予備サイトの端末保存を案内し、選んだときだけ公式サイトのアカウントを開く', async ({
+test('予備サイトでもGoogleでログインし、元のサイトで共有の冒険を開ける', async ({
   page,
+  context,
 }, testInfo) => {
-  const official = 'https://nippon-quest-bay.vercel.app/?account=1';
-  await page.route('**/api/account/session', (route) =>
-    route.fulfill({ json: { userId: null, providers: [], guestOnly: true, url: 'https://other.invalid/' } }),
-  );
-  await page.route('https://nippon-quest-bay.vercel.app/**', (route) =>
-    route.fulfill({ contentType: 'text/html', body: '<title>Official</title>' }),
-  );
+  test.setTimeout(90_000);
+  const state = createNewGame({ name: 'ハル', grade: 3 });
+  const account = {
+    owner: null as string | null,
+    slots: [{ slot: 2 as const, revision: 1, mutation: crypto.randomUUID(), state }],
+  };
+  await mockAccount(context, account);
+  const google = 'https://accounts.google.com/o/oauth2/v2/auth?prompt=select_account';
+  await page.route('**/api/auth/sign-in/social', (route) => route.fulfill({ json: { url: google } }));
+  const officialRequests: string[] = [];
+  await page.route('https://nippon-quest-bay.vercel.app/**', (route) => {
+    officialRequests.push(route.request().url());
+    return route.abort();
+  });
   await page.setViewportSize({ width: 844, height: 390 });
-  await page.goto('/?account=1&redirect=https://other.invalid/');
+  await page.goto('/?account=1');
   const dialog = page.getByRole('dialog', { name: 'アカウント' });
   await expect(dialog).toBeVisible({ timeout: 30_000 });
-  await expect(dialog.locator('.nq-account-note')).toContainText(/(端末|たんまつ).*(保存|ほぞん).*(別|べつ)/);
-  await expect(dialog.getByRole('button', { name: 'Googleでログイン' })).toHaveCount(0);
-  const open = dialog.getByRole('button', { name: /こうしき.*サイト|公式.*サイト/ });
-  await expect(open).toBeInViewport();
+  await expect(dialog.locator('.nq-account-signin')).toContainText(/Google.*(公式|こうしき).*(予備|よび)/);
+  await expect(dialog.locator('.nq-account-note')).toContainText(/(端末|たんまつ).*サイト.*だけ/);
+  const login = dialog.getByRole('button', { name: 'Googleでログイン' });
+  await expect(login).toBeInViewport();
+  await expect(login).toBeEnabled();
   await page.screenshot({ path: testInfo.outputPath('account-backup.png') });
-  await open.click();
-  await expect(page).toHaveURL(official);
+  const origin = new URL(page.url()).origin;
+  const callbackURL = origin + '/?account=1';
+  await page.route(google, (route) => {
+    account.owner = 'alice';
+    return route.fulfill({ status: 302, headers: { location: callbackURL } });
+  });
+  const request = page.waitForRequest(origin + '/api/auth/sign-in/social');
+  await login.click();
+  expect((await request).postDataJSON()).toMatchObject({ provider: 'google', callbackURL });
+  await expect(dialog.locator('.nq-account-slot')).toHaveCount(3, { timeout: 30_000 });
+  await expect(dialog.locator('.nq-account-slot').nth(1)).toContainText('ハル');
+  expect(new URL(page.url()).origin).toBe(origin);
+  expect(officialRequests).toEqual([]);
 });
 test('未設定のログインを成功扱いにせず、ゲストプレイを維持する', async ({ page }, testInfo) => {
   const errors: string[] = [];
@@ -78,6 +98,7 @@ test('未設定のログインを成功扱いにせず、ゲストプレイを�
   await expect(dialog).toBeVisible({ timeout: 30_000 });
   await expect(dialog.getByRole('button', { name: 'LINEでログイン' })).toHaveCount(0);
   await expect(dialog.getByRole('button', { name: 'Googleでログイン' })).toBeDisabled();
+  await expect(dialog).toContainText(/(接続|せつぞく).*できません.*(端末|たんまつ)/);
   await page.screenshot({ path: testInfo.outputPath('account-unconfigured.png') });
   await page.keyboard.press('Escape');
   await expect(page.getByRole('menuitem', { name: 'はじめから' })).toBeEnabled();
