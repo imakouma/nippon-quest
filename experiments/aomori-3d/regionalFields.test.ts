@@ -19,12 +19,23 @@ const expected = [
   ['tokyo', 79, 31, 50],
   ['kanagawa', 72, 31, 70],
   ['tokyo-enclave', 25, 15, 10],
+  ['niigata', 55, 35, 60],
+  ['niigata-enclave', 25, 34, 10],
+  ['toyama', 34, 30, 60],
+  ['ishikawa', 21, 60, 60],
+  ['fukui', 58, 25, 60],
+  ['nagano', 35, 22, 60],
+  ['yamanashi', 30, 31, 60],
+  ['shizuoka', 51, 48, 60],
+  ['aichi', 18, 24, 70],
+  ['gifu', 23, 64, 60],
+  ['mie', 33, 34, 60],
 ] as const;
 
 test.each(expected)('%s の原図・通行判定・出発点と県境のつながり', (id, x, z, count) => {
   const source = areas[id];
   const world = createField(id);
-  expect(world.base.key).toBe(id === 'tokyo-enclave' ? id : id + '-field');
+  expect(world.base.key).toBe(id.endsWith('-enclave') ? id : id + '-field');
   expect(world.start).toEqual({ x, z });
   expect(world.walkable(world.start)).toBe(true);
   expect(world.landmarks).toHaveLength(count);
@@ -76,7 +87,8 @@ test.each(expected)('%s の原図・通行判定・出発点と県境のつな�
 test('対象外の地域や不正な到着地点を指定しても通常の開始地点で開く', () => {
   expect(selectRegion('toString')).toBe('aomori');
   expect(selectRegion('tokyo')).toBe('tokyo');
-  expect(selectRegion('nagano')).toBe('aomori');
+  expect(selectRegion('nagano')).toBe('nagano');
+  expect(selectRegion('kyoto')).toBe('aomori');
   expect(selectRegion(null)).toBe('aomori');
   expect(createField('hokkaido', 'from_town').start).toEqual({ x: 33, z: 55 });
   expect(routeFor('hokkaido')).toBe('?region=hokkaido');
@@ -132,4 +144,32 @@ test('解説が未収録の関東の名所も、本編にある名称と地域�
     name: '国立代々木競技場 第一体育館',
     detail: '西部・北部',
   });
+});
+
+test('新潟港から佐渡へ、島の船着き場から本土へ原図と同じ位置で往復する', async () => {
+  const { fieldMap } = await import('./miniMap');
+  const port = createField('niigata', 'from_niigata-enclave');
+  expect(port.start).toEqual({ x: 44, z: 50 });
+  expect(port.nearbyPlace(port.start)?.travel).toEqual({ region: 'niigata-enclave', spawn: 'from_field' });
+  const sado = createField('niigata-enclave', 'from_field');
+  expect(sado.start).toEqual({ x: 25, z: 34 });
+  expect(sado.nearbyPlace(sado.start)?.travel).toEqual({ region: 'niigata', spawn: 'from_niigata-enclave' });
+  expect(fieldMap(sado.start, sado)).toMatchObject({
+    id: 'niigata-enclave',
+    width: 43,
+    height: 70,
+    hero: [25.5, 34.5],
+  });
+  expect(createField('niigata', 'from_town').start).toEqual({ x: 55, z: 35 });
+});
+
+test('中部には本編の北陸・甲信・東海と佐渡を過不足なく表示する', async () => {
+  const { regionIds, travelGroup } = await import('./regions');
+  const { default: japan } = await import('../../content/world/japan.json');
+  const mainland = japan.islands
+    .filter((i) => ['hokuriku', 'koshinetsu', 'tokai'].includes(i.id))
+    .flatMap((i) => i.areas);
+  expect(regionIds.filter((id) => travelGroup(id) === 'chubu').sort()).toEqual(
+    [...mainland, 'niigata-enclave'].sort(),
+  );
 });

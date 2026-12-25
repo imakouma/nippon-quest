@@ -9,7 +9,7 @@ import {
 import { shouldRenderTerrainProp, appleTreeFrame } from '../../src/rendering/overworld/terrainMeshGeometry';
 import { mapBaseFromTiled } from '../../src/scenes/overworld/mapModels';
 import labels from './content/ja.json';
-import { areas, isRegion, type RegionId } from './regions';
+import { areas, isRegion, mapKey, outdoorTarget, travelGroup, type RegionId } from './regions';
 
 export type Point = { x: number; z: number };
 interface MapObject {
@@ -43,7 +43,7 @@ export function createField(id: RegionId, requestedSpawn?: string | null) {
     tileSize,
     layer('elevation')?.objects,
   );
-  const base = mapBaseFromTiled<MapObject>(id === 'tokyo-enclave' ? id : area.mapKeys.field, map)!;
+  const base = mapBaseFromTiled<MapObject>(mapKey(id), map)!;
 
   const index = (x: number, z: number) => z * fieldWidth + x;
   const inside = (x: number, z: number) => x >= 0 && x < fieldWidth && z >= 0 && z < fieldHeight;
@@ -92,9 +92,8 @@ export function createField(id: RegionId, requestedSpawn?: string | null) {
         arrivals.add('from_' + String(prop('linkId')));
       }
     }
-    if (o.type === 'transition' && area.id === 'tokyo') {
-      const target = prop('targetMap');
-      const region = target === 'tokyo-field' ? 'tokyo' : target === 'tokyo-enclave' ? target : undefined;
+    if (o.type === 'transition') {
+      const region = outdoorTarget(prop('targetMap'));
       const spawn = prop('targetSpawn');
       const label = prop('label');
       if (region && typeof spawn === 'string') {
@@ -107,8 +106,8 @@ export function createField(id: RegionId, requestedSpawn?: string | null) {
     }
     if (
       o.type === 'spawn' &&
-      ((id === 'tokyo' && o.name === 'from_tokyo-enclave') ||
-        (id === 'tokyo-enclave' && (o.name === 'from_field' || /^ferry_(arrive|return)_\d+$/.test(o.name))))
+      ((isRegion(id + '-enclave') && o.name === 'from_' + id + '-enclave') ||
+        (id.endsWith('-enclave') && (o.name === 'from_field' || /^ferry_(arrive|return)_\d+$/.test(o.name))))
     )
       arrivals.add(o.name);
     if (o.type === 'structure') {
@@ -143,7 +142,7 @@ export function createField(id: RegionId, requestedSpawn?: string | null) {
     const place =
       info && 'detail' in info
         ? info
-        : info && area.island === 'kanto'
+        : info && travelGroup(id) !== 'north'
           ? { name: info.name, detail: info.area }
           : undefined;
     for (const i of footprint) {

@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { createRng } from '../../src/core/rng';
-import { createHaru } from './haru';
+import { createHaru } from '../../src/rendering/aomoriAvatar/haru';
 import { buildGround } from './land';
 import { buildRiver } from './river';
 import { buildVegetation, Scenery } from './scenery';
@@ -87,8 +87,8 @@ function play(context: WebGL2RenderingContext) {
   const { occupied, bounds } = buildLandmarks(ground);
 
   const { grass, guide } = buildGround(ground, occupied);
-  buildBuildings(ground);
-  const vegetation = buildVegetation(occupied, bounds);
+  const buildingBounds = buildBuildings(ground);
+  const vegetation = buildVegetation(occupied, [...bounds, ...buildingBounds]);
   const river = buildRiver();
   const haru = createHaru();
   // Only terrain and buildings use the cutaway. Trees stay opaque.

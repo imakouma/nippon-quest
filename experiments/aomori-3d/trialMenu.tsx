@@ -15,7 +15,7 @@ import { t } from '../../src/ui/i18n';
 import { useModalFocus } from '../../src/ui/useModalFocus';
 import units from '../../content/units.json';
 import world from '../../content/world/japan.json';
-import { areas, regionIds, routeFor } from './regions';
+import { areas, regionIds, routeFor, travelGroup, travelGroups } from './regions';
 import boss from '../../content/monsters/tohoku-boss-rokufuyu.json';
 import labels from './content/ja.json';
 import { area, regionId, base, nearbyPlace, regionName } from './field';
@@ -86,8 +86,8 @@ const bossBattle =
 const mapTitle = labels.location.replace('{area}', area.name);
 
 function FieldPlan({ tile }: { tile: Point }) {
-  const [group, setGroup] = useState<'north' | 'kanto'>(area.island === 'kanto' ? 'kanto' : 'north');
-  const destinations = regionIds.filter((id) => (areas[id].area.island === 'kanto') === (group === 'kanto'));
+  const [group, setGroup] = useState(travelGroup(regionId));
+  const destinations = regionIds.filter((id) => travelGroup(id) === group);
   const { width, tiles, key } = base;
   const height = tiles.length / width;
   const ref = useTerrain({ width, height, tiles, key, hero: null, region: null, marks: [] }, 1);
@@ -107,7 +107,7 @@ function FieldPlan({ tile }: { tile: Point }) {
       </div>
       <nav class="travel-routes" data-group={group} aria-label={displayText(labels.destinations)}>
         <div class="travel-groups">
-          {(['north', 'kanto'] as const).map((key) => (
+          {travelGroups.map((key) => (
             <button
               type="button"
               key={key}

@@ -42,6 +42,38 @@ import kanagawa from '../../content/prefectures/kanagawa.json';
 import kanagawaMap from '../../maps/kanagawa-field.json';
 import kanagawaAtlas from '../../assets/field-objects/kanagawa/landmarks.json';
 import islandMap from '../../maps/tokyo-enclave.json';
+
+import niigata from '../../content/prefectures/niigata.json';
+import niigataMap from '../../maps/niigata-field.json';
+import niigataAtlas from '../../assets/field-objects/niigata/landmarks.json';
+import toyama from '../../content/prefectures/toyama.json';
+import toyamaMap from '../../maps/toyama-field.json';
+import toyamaAtlas from '../../assets/field-objects/toyama/landmarks.json';
+import ishikawa from '../../content/prefectures/ishikawa.json';
+import ishikawaMap from '../../maps/ishikawa-field.json';
+import ishikawaAtlas from '../../assets/field-objects/ishikawa/landmarks.json';
+import fukui from '../../content/prefectures/fukui.json';
+import fukuiMap from '../../maps/fukui-field.json';
+import fukuiAtlas from '../../assets/field-objects/fukui/landmarks.json';
+import nagano from '../../content/prefectures/nagano.json';
+import naganoMap from '../../maps/nagano-field.json';
+import naganoAtlas from '../../assets/field-objects/nagano/landmarks.json';
+import yamanashi from '../../content/prefectures/yamanashi.json';
+import yamanashiMap from '../../maps/yamanashi-field.json';
+import yamanashiAtlas from '../../assets/field-objects/yamanashi/landmarks.json';
+import shizuoka from '../../content/prefectures/shizuoka.json';
+import shizuokaMap from '../../maps/shizuoka-field.json';
+import shizuokaAtlas from '../../assets/field-objects/shizuoka/landmarks.json';
+import aichi from '../../content/prefectures/aichi.json';
+import aichiMap from '../../maps/aichi-field.json';
+import aichiAtlas from '../../assets/field-objects/aichi/landmarks.json';
+import gifu from '../../content/prefectures/gifu.json';
+import gifuMap from '../../maps/gifu-field.json';
+import gifuAtlas from '../../assets/field-objects/gifu/landmarks.json';
+import mie from '../../content/prefectures/mie.json';
+import mieMap from '../../maps/mie-field.json';
+import mieAtlas from '../../assets/field-objects/mie/landmarks.json';
+import sadoMap from '../../maps/niigata-enclave.json';
 import labels from './content/ja.json';
 
 // Only allow travel to the outdoor maps included in this preview.
@@ -61,11 +93,35 @@ export const areas = {
   tokyo: { area: tokyo, map: tokyoMap, atlas: tokyoAtlas },
   kanagawa: { area: kanagawa, map: kanagawaMap, atlas: kanagawaAtlas },
   'tokyo-enclave': { area: { ...tokyo, name: labels.islands }, map: islandMap, atlas: tokyoAtlas },
+  niigata: { area: niigata, map: niigataMap, atlas: niigataAtlas },
+  toyama: { area: toyama, map: toyamaMap, atlas: toyamaAtlas },
+  ishikawa: { area: ishikawa, map: ishikawaMap, atlas: ishikawaAtlas },
+  fukui: { area: fukui, map: fukuiMap, atlas: fukuiAtlas },
+  nagano: { area: nagano, map: naganoMap, atlas: naganoAtlas },
+  yamanashi: { area: yamanashi, map: yamanashiMap, atlas: yamanashiAtlas },
+  shizuoka: { area: shizuoka, map: shizuokaMap, atlas: shizuokaAtlas },
+  aichi: { area: aichi, map: aichiMap, atlas: aichiAtlas },
+  gifu: { area: gifu, map: gifuMap, atlas: gifuAtlas },
+  mie: { area: mie, map: mieMap, atlas: mieAtlas },
+  'niigata-enclave': { area: { ...niigata, name: labels.sado }, map: sadoMap, atlas: niigataAtlas },
 };
 export type RegionId = keyof typeof areas;
 export const regionIds = Object.keys(areas) as RegionId[];
 export const isRegion = (id: unknown): id is RegionId => typeof id === 'string' && Object.hasOwn(areas, id);
 export const selectRegion = (id: string | null): RegionId => (isRegion(id) ? id : 'aomori');
+
+export const travelGroups = ['north', 'kanto', 'chubu'] as const;
+export function travelGroup(id: RegionId) {
+  const island = areas[id].area.island;
+  if (island === 'kanto') return 'kanto';
+  if (island === 'hokuriku' || island === 'koshinetsu' || island === 'tokai') return 'chubu';
+  return 'north';
+}
+export const mapKey = (id: RegionId) => (id.endsWith('-enclave') ? id : areas[id].area.mapKeys.field);
+const byMap = new Map(regionIds.map((id) => [mapKey(id), id] as const));
+export function outdoorTarget(target: unknown) {
+  return typeof target === 'string' ? byMap.get(target) : undefined;
+}
 
 export function routeFor(region: RegionId, spawn?: string) {
   const params = new URLSearchParams({ region });

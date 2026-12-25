@@ -4,7 +4,9 @@ export type { Point } from './fieldModel';
 
 // A full page transition releases the previous world's GPU resources.
 // Select the field once before any geometry or input handlers are created.
-const query = new URLSearchParams(globalThis.location?.search);
+const query = new URLSearchParams(
+  globalThis.document?.querySelector('#field-stage > #field') ? globalThis.location.search : '',
+);
 export const field = createField(selectRegion(query.get('region')), query.get('spawn'));
 export const {
   id: regionId,

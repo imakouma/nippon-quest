@@ -206,6 +206,12 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
+.travel-routes[data-group='chubu'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.travel-routes[data-group='chubu'] > :last-child {
+  grid-column: span 2;
+}
 .travel-groups,
 .travel-routes[data-group='north'] > :nth-child(2),
 .travel-routes .trial-boss-link {
@@ -213,7 +219,7 @@
 }
 .travel-groups {
   display: grid;
-  grid-template-columns: 3fr 2fr;
+  grid-template-columns: 2fr 1fr 1fr;
   gap: 6px;
   margin-bottom: 4px;
 }

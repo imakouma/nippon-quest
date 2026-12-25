@@ -1,6 +1,6 @@
 import { Box3 } from 'three';
 import { expect, test } from 'vitest';
-import { createHaru } from './haru';
+import { createHaru } from '../../src/rendering/aomoriAvatar/haru';
 
 test('ハルは幅約1マスのまま高さ2マスに収まり、歩行中も靴底が地面に接する', () => {
   const { root, animate } = createHaru();
