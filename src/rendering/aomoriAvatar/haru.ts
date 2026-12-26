@@ -23,13 +23,26 @@ export function createHaru(appearance?: HeroAppearance) {
   );
   face.position.set(0, 429, 0);
   outfit.torso.add(face);
+  let lastTime = 0;
+  let wasMoving = false;
+  let strength = 0;
   function animate(elapsedSeconds: number, walkPhase: number, moving: boolean) {
-    const stride = moving ? Math.sin(walkPhase) : 0;
-    const breath = Math.sin(elapsedSeconds * 2.7);
-    outfit.animate(stride, moving ? 9 * stride ** 2 : 2 * breath);
-    outfit.torso.rotation.y = 0.07 * stride;
-    face.rotation.x = -0.46 + (moving ? 0.04 * stride ** 2 : 0.016 * breath);
-    face.rotation.z = 0.036 * stride;
+    const dt = Math.max(0, elapsedSeconds - lastTime);
+    lastTime = elapsedSeconds;
+    // The field can report idle for one frame between consecutive tiles.
+    if (moving) {
+      strength = Math.min(1, strength + dt / 0.075);
+    } else if (!wasMoving) {
+      strength = Math.max(0, strength - dt / 0.11);
+    }
+    wasMoving = moving;
+    const weight = T.MathUtils.smoothstep(strength, 0, 1);
+    const breath = Math.sin(elapsedSeconds * 2.7) * (1 - weight);
+    outfit.animate(walkPhase, weight, breath);
+    // Keep the gaze steady as the shoulders turn around the spine.
+    face.rotation.x = -0.46 + 0.016 * breath - weight * (0.043 + 0.012 * Math.cos(2 * walkPhase));
+    face.rotation.y = -weight * 0.067 * Math.sin(walkPhase);
+    face.rotation.z = -weight * 0.021 * Math.cos(walkPhase);
     blink(Math.max(0, 1 - Math.abs((elapsedSeconds % 3.9) - 3.65) * 13));
   }
   animate(0, 0, false);
