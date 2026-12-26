@@ -456,8 +456,7 @@ export class OverworldScene extends Phaser.Scene {
 
     const onBattleEnd = (event: BattleEndEvent) => void persistedEncounters.finish(event);
     this.game.events.on('battle:end', onBattleEnd);
-    // タブが うしろに あると Phaser の カメラの フェードも 時間も 止まり、黒い まくが かかった ままに なる。
-    // 画面に もどってきたら 消す（Phaser の タイマーは 止まるので、DOM の イベントで 受ける）
+    // 非表示のタブでは Phaser のタイマーも止まるため、DOM の復帰イベントでカメラに残った暗転を解消する。
     const onVisible = () => this.clearStuckFade();
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('focus', onVisible);

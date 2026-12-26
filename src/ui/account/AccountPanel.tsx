@@ -105,6 +105,7 @@ export function AccountPanel(props: AccountPanelProps) {
     </button>
   );
   const view = props.view;
+  const canLogin = view.available && view.providers.includes('google');
   const unsettled = view.slots.some((slot) => slot.status !== 'synced');
   return (
     <div class="nq-account-backdrop">
@@ -141,13 +142,11 @@ export function AccountPanel(props: AccountPanelProps) {
                 <RubyLabel text={t('account.logout')} />
               </button>
             )}
-            {!confirmation &&
-              !props.onOpenOfficialSite &&
-              (view.blocked || !view.available || (!view.userId && !view.providers.includes('google'))) && (
-                <button type="button" disabled={busy} onClick={props.onReload}>
-                  <RubyLabel text={t('account.reload')} />
-                </button>
-              )}
+            {!confirmation && (view.blocked || !view.available || (!view.userId && !canLogin)) && (
+              <button type="button" disabled={busy} onClick={props.onReload}>
+                <RubyLabel text={t('account.reload')} />
+              </button>
+            )}
             <button
               type="button"
               disabled={busy}
@@ -203,31 +202,15 @@ export function AccountPanel(props: AccountPanelProps) {
                 <RubyLabel text={t('account.guestBlockedAction')} />
               </button>
             </>
-          ) : props.onOpenOfficialSite ? (
-            <section class="nq-account-signin" aria-labelledby="nq-account-guest-title">
-              <h3 id="nq-account-guest-title">
-                <RubyLabel text={t('account.backupTitle')} />
-              </h3>
-              <p class="nq-account-note">
-                <RubyLabel text={t('account.backupNote')} />
-              </p>
-              <button type="button" class="nq-account-primary" onClick={props.onOpenOfficialSite}>
-                <RubyLabel text={t('account.openOfficialSite')} />
-              </button>
-            </section>
           ) : !view.userId ? (
             <>
               <section class="nq-account-signin" aria-labelledby="nq-account-signin-title">
                 <h3 id="nq-account-signin-title">
-                  <RubyLabel text={t('account.intro')} />
+                  <RubyLabel text={t(canLogin ? 'account.intro' : 'account.unavailable')} />
                 </h3>
-                {button(
-                  'login',
-                  () => props.onLogin('google'),
-                  !view.available || !view.providers.includes('google'),
-                )}
+                {button('login', () => props.onLogin('google'), !canLogin)}
               </section>
-              {view.available && view.providers.includes('google') && (
+              {canLogin && (
                 <p class="nq-account-note">
                   <RubyLabel text={t('account.guest')} />
                 </p>
