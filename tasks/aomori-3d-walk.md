@@ -2,9 +2,15 @@
 
 2026-12-15 に[青森の独立版](https://nippon-quest-bay.vercel.app/experiments/aomori-3d/index.html)を [PR #306](https://github.com/imakouma/nippon-quest/pull/306) で公開した。本編の入口は2Dのまま。通常のセーブデータを読み書きしない。
 
-## 本編のりんごの町（ローカル）
+## 本編のりんごの町
 
 [町の原図](../maps/aomori-town.json)の地面・屋根・装飾を[3Dの町並み](../experiments/aomori-3d/appleTown.ts)に対応付ける。青森フィールドと同じカメラ、主人公・ミチル、瓦屋根、果樹のモデルを使う。通行、住人との会話、買い物、出入口は本編の原図と処理を使う。WebGL 2 のハードウェア描画が利用できない場合は既存の町画面を表示する。
+
+町の3D表示は [PR #323](https://github.com/imakouma/nippon-quest/pull/323) で公開。以下の景観の調整はローカル版のみ。
+
+- [地面と水際](../experiments/aomori-3d/appleTownGround.ts)は原図の道路を石畳にし、広場の中心にりんごの象嵌を置く。東西の路地には飛び石を敷き、南の出口からは森の中へ道を延ばす。
+- [町の外周](../experiments/aomori-3d/appleTownScenery.ts)は西の川と河原、北の砂浜と小舟、東の果樹園、南の林に分ける。柵の外は背景専用で、移動可能な範囲は変えない。
+- [地形の回帰検査](../tests/unit/appleTownLandscape.test.ts)では道の連続性、原図と歩行面の一致、町の四辺を覆う地形を検査する。実画面では北西の通り (2, 9)、北の桟橋 (12, 1)、中央広場 (25, 17)、東端 (49, 19)、南の入口 (25, 35) を見比べる。
 
 ## ローカルだけで試せる範囲
 
