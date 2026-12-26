@@ -1411,3 +1411,50 @@ test('愛知のとこやの会話をタップで進めて髪型メニューを�
   await choices.first().tap();
   await expect(choices.first()).toHaveAttribute('aria-current', 'true');
 });
+
+for (const control of ['stick', 'dpad'] as const) {
+  test(`りんごの町で ${control} の短いタップは旋回後も1歩ずつ進む`, async ({ page }, info) => {
+    const size = page.viewportSize()!;
+    await page.setViewportSize({ width: size.height, height: size.width });
+    const state = createNewGame({ name: 'ハル', grade: 1 });
+    state.settings.movementControl = control;
+    state.progress.currentMap = 'aomori-town';
+    state.progress.position = { x: 13 * 16, y: 20 * 16 };
+    state.progress.fieldSnapshot.facing = 'up';
+    state.progress.eventsDone.push('regionboss.aomori.nebuta', 'tutorial.battle-basics');
+    Object.assign(state.progress.counters, {
+      'story.prologue': 1,
+      'story.hero-identity': 1,
+      'story.aomori.first-wild': 2,
+      'story.town.aomori': 1,
+      'story.musubi-dama.guide': 1,
+      'story.musubi-dama.complete': 1,
+      'visit:aomori-town': 1,
+    });
+    await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
+      times: 1,
+    });
+    await page.goto('/');
+    await seedFirstSaveSlot(page, state);
+    await page.getByRole('menuitem', { name: /つづきから/ }).tap();
+    await page.getByRole('button', { name: /スロット 1/ }).tap();
+    const field = page.locator('canvas[data-player-tile]');
+    await expect(field).toHaveAttribute('data-player-tile', '13,20');
+    await expect(field).toHaveAttribute('data-input-ready', 'true');
+    const tap = async (dir: 'up' | 'right') => {
+      if (control === 'dpad') return page.locator('.nq-direction-pad-' + dir).tap();
+      const stick = page.locator('.nq-fhud .nq-virtual-stick');
+      await expect(stick).toBeVisible();
+      const box = (await stick.boundingBox())!;
+      await page.touchscreen.tap(
+        box.x + box.width * (dir === 'right' ? 0.8 : 0.5),
+        box.y + box.height * (dir === 'up' ? 0.2 : 0.5),
+      );
+    };
+    await tap('up');
+    await expect(field).toHaveAttribute('data-player-tile', '13,19');
+    await tap('right');
+    await expect(field).toHaveAttribute('data-player-tile', '14,19');
+    await page.screenshot({ path: info.outputPath(`apple-town-${control}-tap.png`) });
+  });
+}
