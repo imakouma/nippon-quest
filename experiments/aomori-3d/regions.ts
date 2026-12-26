@@ -94,9 +94,65 @@ import wakayama from '../../content/prefectures/wakayama.json';
 import wakayamaMap from '../../maps/wakayama-field.json';
 import wakayamaAtlas from '../../assets/field-objects/wakayama/landmarks.json';
 import awajiMap from '../../maps/hyogo-enclave.json';
+import tottori from '../../content/prefectures/tottori.json';
+import tottoriMap from '../../maps/tottori-field.json';
+import tottoriAtlas from '../../assets/field-objects/tottori/landmarks.json';
+import shimane from '../../content/prefectures/shimane.json';
+import shimaneMap from '../../maps/shimane-field.json';
+import shimaneAtlas from '../../assets/field-objects/shimane/landmarks.json';
+import okayama from '../../content/prefectures/okayama.json';
+import okayamaMap from '../../maps/okayama-field.json';
+import okayamaAtlas from '../../assets/field-objects/okayama/landmarks.json';
+import hiroshima from '../../content/prefectures/hiroshima.json';
+import hiroshimaMap from '../../maps/hiroshima-field.json';
+import hiroshimaAtlas from '../../assets/field-objects/hiroshima/landmarks.json';
+import yamaguchi from '../../content/prefectures/yamaguchi.json';
+import yamaguchiMap from '../../maps/yamaguchi-field.json';
+import yamaguchiAtlas from '../../assets/field-objects/yamaguchi/landmarks.json';
+import tokushima from '../../content/prefectures/tokushima.json';
+import tokushimaMap from '../../maps/tokushima-field.json';
+import tokushimaAtlas from '../../assets/field-objects/tokushima/landmarks.json';
+import kagawa from '../../content/prefectures/kagawa.json';
+import kagawaMap from '../../maps/kagawa-field.json';
+import kagawaAtlas from '../../assets/field-objects/kagawa/landmarks.json';
+import ehime from '../../content/prefectures/ehime.json';
+import ehimeMap from '../../maps/ehime-field.json';
+import ehimeAtlas from '../../assets/field-objects/ehime/landmarks.json';
+import kochi from '../../content/prefectures/kochi.json';
+import kochiMap from '../../maps/kochi-field.json';
+import kochiAtlas from '../../assets/field-objects/kochi/landmarks.json';
+import fukuoka from '../../content/prefectures/fukuoka.json';
+import fukuokaMap from '../../maps/fukuoka-field.json';
+import fukuokaAtlas from '../../assets/field-objects/fukuoka/landmarks.json';
+import saga from '../../content/prefectures/saga.json';
+import sagaMap from '../../maps/saga-field.json';
+import sagaAtlas from '../../assets/field-objects/saga/landmarks.json';
+import nagasaki from '../../content/prefectures/nagasaki.json';
+import nagasakiMap from '../../maps/nagasaki-field.json';
+import nagasakiAtlas from '../../assets/field-objects/nagasaki/landmarks.json';
+import kumamoto from '../../content/prefectures/kumamoto.json';
+import kumamotoMap from '../../maps/kumamoto-field.json';
+import kumamotoAtlas from '../../assets/field-objects/kumamoto/landmarks.json';
+import oita from '../../content/prefectures/oita.json';
+import oitaMap from '../../maps/oita-field.json';
+import oitaAtlas from '../../assets/field-objects/oita/landmarks.json';
+import miyazaki from '../../content/prefectures/miyazaki.json';
+import miyazakiMap from '../../maps/miyazaki-field.json';
+import miyazakiAtlas from '../../assets/field-objects/miyazaki/landmarks.json';
+import kagoshima from '../../content/prefectures/kagoshima.json';
+import kagoshimaMap from '../../maps/kagoshima-field.json';
+import kagoshimaAtlas from '../../assets/field-objects/kagoshima/landmarks.json';
+import okinawa from '../../content/prefectures/okinawa.json';
+import okinawaMap from '../../maps/okinawa-field.json';
+import okinawaAtlas from '../../assets/field-objects/okinawa/landmarks.json';
+import okiMap from '../../maps/shimane-enclave.json';
+import nagasakiIslandsMap from '../../maps/nagasaki-enclave.json';
+import amakusaMap from '../../maps/kumamoto-enclave.json';
+import kagoshimaIslandsMap from '../../maps/kagoshima-enclave.json';
+import okinawaIslandsMap from '../../maps/okinawa-enclave.json';
 import labels from './content/ja.json';
 
-// Only allow travel to the outdoor maps included in this preview.
+// Main fields and insets share the prefecture atlas, but each has its own terrain and arrival points.
 export const areas = {
   hokkaido: { area: hokkaido, map: hokkaidoMap, atlas: hokkaidoAtlas },
   aomori: { area: aomori, map: aomoriMap, atlas: aomoriAtlas },
@@ -131,20 +187,57 @@ export const areas = {
   nara: { area: nara, map: naraMap, atlas: naraAtlas },
   wakayama: { area: wakayama, map: wakayamaMap, atlas: wakayamaAtlas },
   'hyogo-enclave': { area: { ...hyogo, name: labels.awaji }, map: awajiMap, atlas: hyogoAtlas },
+  tottori: { area: tottori, map: tottoriMap, atlas: tottoriAtlas },
+  shimane: { area: shimane, map: shimaneMap, atlas: shimaneAtlas },
+  okayama: { area: okayama, map: okayamaMap, atlas: okayamaAtlas },
+  hiroshima: { area: hiroshima, map: hiroshimaMap, atlas: hiroshimaAtlas },
+  yamaguchi: { area: yamaguchi, map: yamaguchiMap, atlas: yamaguchiAtlas },
+  'shimane-enclave': { area: { ...shimane, name: labels.oki }, map: okiMap, atlas: shimaneAtlas },
+  tokushima: { area: tokushima, map: tokushimaMap, atlas: tokushimaAtlas },
+  kagawa: { area: kagawa, map: kagawaMap, atlas: kagawaAtlas },
+  ehime: { area: ehime, map: ehimeMap, atlas: ehimeAtlas },
+  kochi: { area: kochi, map: kochiMap, atlas: kochiAtlas },
+  fukuoka: { area: fukuoka, map: fukuokaMap, atlas: fukuokaAtlas },
+  saga: { area: saga, map: sagaMap, atlas: sagaAtlas },
+  nagasaki: { area: nagasaki, map: nagasakiMap, atlas: nagasakiAtlas },
+  kumamoto: { area: kumamoto, map: kumamotoMap, atlas: kumamotoAtlas },
+  oita: { area: oita, map: oitaMap, atlas: oitaAtlas },
+  miyazaki: { area: miyazaki, map: miyazakiMap, atlas: miyazakiAtlas },
+  kagoshima: { area: kagoshima, map: kagoshimaMap, atlas: kagoshimaAtlas },
+  okinawa: { area: okinawa, map: okinawaMap, atlas: okinawaAtlas },
+  'nagasaki-enclave': {
+    area: { ...nagasaki, name: labels.nagasakiIslands },
+    map: nagasakiIslandsMap,
+    atlas: nagasakiAtlas,
+  },
+  'kumamoto-enclave': { area: { ...kumamoto, name: labels.amakusa }, map: amakusaMap, atlas: kumamotoAtlas },
+  'kagoshima-enclave': {
+    area: { ...kagoshima, name: labels.kagoshimaIslands },
+    map: kagoshimaIslandsMap,
+    atlas: kagoshimaAtlas,
+  },
+  'okinawa-enclave': {
+    area: { ...okinawa, name: labels.okinawaIslands },
+    map: okinawaIslandsMap,
+    atlas: okinawaAtlas,
+  },
 };
 export type RegionId = keyof typeof areas;
 export const regionIds = Object.keys(areas) as RegionId[];
 export const isRegion = (id: unknown): id is RegionId => typeof id === 'string' && Object.hasOwn(areas, id);
 export const selectRegion = (id: string | null): RegionId => (isRegion(id) ? id : 'aomori');
 
-export const travelGroups = ['north', 'kanto', 'chubu', 'kinki'] as const;
+export const travelGroups = ['north', 'kanto', 'chubu', 'kinki', 'chugoku', 'shikoku', 'kyushu'] as const;
 export function travelGroup(id: RegionId) {
   const island = areas[id].area.island;
-  if (island === 'kanto' || island === 'kinki') return island;
+  if (island === 'kyushu-okinawa') return 'kyushu';
+  if (island === 'kanto' || island === 'kinki' || island === 'chugoku' || island === 'shikoku') return island;
   if (island === 'hokuriku' || island === 'koshinetsu' || island === 'tokai') return 'chubu';
   return 'north';
 }
-export const mapKey = (id: RegionId) => (id.endsWith('-enclave') ? id : areas[id].area.mapKeys.field);
+export const isInset = (id: RegionId): id is Extract<RegionId, `${string}-enclave`> =>
+  id.endsWith('-enclave');
+export const mapKey = (id: RegionId) => (isInset(id) ? id : areas[id].area.mapKeys.field);
 const byMap = new Map(regionIds.map((id) => [mapKey(id), id] as const));
 export function outdoorTarget(target: unknown) {
   return typeof target === 'string' ? byMap.get(target) : undefined;

@@ -40,7 +40,7 @@ export class Scenery {
 
   private place(shape: T.BufferGeometry, color: T.Color, matrix: T.Matrix4) {
     // Split by neighbourhood so the GPU never draws the whole prefecture for one step.
-    const sector = Math.floor(matrix.elements[12]! / 10) + 32 * Math.floor(matrix.elements[14]! / 10);
+    const sector = Math.floor(matrix.elements[12]! / 10) + 128 * Math.floor(matrix.elements[14]! / 10);
     let batches = this.batches.get(sector);
     if (!batches) this.batches.set(sector, (batches = new Map()));
     if (!batches.has(shape)) batches.set(shape, []);
@@ -321,10 +321,54 @@ function bambooGrove(plants: Scenery, x: number, y: number, z: number) {
   }
 }
 
+// Layered fronds, a slightly leaning trunk and hanging nuts on southern sand tiles.
+function shorePalm(plants: Scenery, x: number, y: number, z: number, phase: number) {
+  const lean = 0.13 * Math.cos(phase);
+  const top = 0.87 + 0.12 * Math.sin(phase);
+  plants.put(branch, 0x926339, x + lean / 2, y + top / 2, z, 0.135, top + 0.045, 0.135, -lean);
+  for (let j = 0; j < 7; j++) {
+    const a = phase + (j * 2 * Math.PI) / 7;
+    const dx = Math.cos(a),
+      dz = Math.sin(a);
+    const tint = [0x388c4a, 0x6eb53f, 0x26844a][j % 3]!;
+    plants.put(
+      leaf,
+      tint,
+      x + lean + dx * 0.204,
+      y + top + 0.067,
+      z + dz * 0.204,
+      0.52,
+      0.105,
+      0.208,
+      0.27,
+      -a,
+    );
+    plants.put(
+      leaf,
+      tint,
+      x + lean + dx * 0.506,
+      y + top + 0.026,
+      z + dz * 0.506,
+      0.39,
+      0.091,
+      0.155,
+      -0.63,
+      -a,
+    );
+  }
+  for (const side of [-1, 1])
+    plants.put(rock, 0xdd9b40, x + lean + side * 0.065, y + top - 0.047, z + 0.051, 0.116, 0.152, 0.123);
+}
+
 export function buildVegetation(occupied: ReadonlySet<number>, obstacleBounds: readonly T.Box3[]) {
   const plants = new Scenery();
-  const kinki = travelGroup(regionId) === 'kinki';
-  const cedar = regionId === 'nara' || regionId === 'wakayama';
+  const stoneWall = ['kinki', 'chugoku', 'shikoku', 'kyushu'].includes(travelGroup(regionId));
+  const coastal =
+    regionId === 'miyazaki' || regionId.startsWith('okinawa') || regionId.startsWith('kagoshima');
+  const volcanic = regionId === 'kumamoto' || regionId.startsWith('kagoshima');
+  const cedar = ['nara', 'wakayama', 'kochi', 'tokushima', 'miyazaki', 'kagoshima-enclave'].includes(
+    regionId,
+  );
   const alpine = ['toyama', 'nagano', 'gifu', 'yamanashi', 'niigata', 'shizuoka'].includes(regionId);
   const apples = [0, 1, 2, 3].map(orchardTree);
   const pen = new T.Object3D();
@@ -335,7 +379,7 @@ export function buildVegetation(occupied: ReadonlySet<number>, obstacleBounds: r
       z = Math.floor(i / fieldWidth),
       y = height(x, z);
     const tree = treeAt(x, z);
-    if (structureTiles.has(i) || occupied.has(i)) continue;
+    if (id === 3 || structureTiles.has(i) || occupied.has(i)) continue;
     // Nearby crowns and rocks can enter a model from outside its occupied tiles.
     const nearby = obstacleBounds.filter(
       ({ min, max }) => min.x < x + 2 && max.x > x - 2 && min.z < z + 2 && max.z > z - 2,
@@ -343,7 +387,9 @@ export function buildVegetation(occupied: ReadonlySet<number>, obstacleBounds: r
     const tilePlants = nearby.length ? new Scenery() : plants;
     // As in the original orchard, Haru can stand in a tree tile. Set the trunk
     // against the back of its own cell to leave foot space at the centre.
-    if (tree?.kind === 'apple') {
+    if (coastal && id === 148 && (x * 3 + z * 7) % 6 === 0) {
+      shorePalm(tilePlants, x, y, z - 0.33, i * 1.32);
+    } else if (tree?.kind === 'apple') {
       const n = tree.variant;
       const w = [0.48, 0.465, 0.39, 0.47][n]!;
       pen.scale.set(w, [0.48, 0.42, 0.47, 0.485][n]!, w * 0.73);
@@ -362,7 +408,7 @@ export function buildVegetation(occupied: ReadonlySet<number>, obstacleBounds: r
     } else if (id === PREFECTURE_BORDER_TILE) {
       tilePlants.put(stone, 0x6b6660, x, y + 0.15, z, 0.98, 0.3, 0.98);
       tilePlants.put(stone, 0x92887a, x, y + 0.45, z, 0.94, 0.28, 0.94);
-      if (kinki) {
+      if (stoneWall) {
         // Split each capstone along the local wall. Keep both halves on the blocked cell.
         const alongX = background[i - 1] === id || background[i + 1] === id;
         for (const s of [-1, 1]) {
@@ -416,10 +462,10 @@ export function buildVegetation(occupied: ReadonlySet<number>, obstacleBounds: r
         tilePlants.put(crag, 0xf2f8f9, x - 0.046, y + h * 0.866, z - 0.31, 0.405, h * 0.32, 0.251, -0.115, i);
     } else if (id === 12 || id === 151 || id === 152 || id === 162) {
       const h = id === 152 ? 0.85 : 0.61;
-      tilePlants.put(rock, 0x746e60, x, y + 0.09, z - 0.21, 0.96, h, 0.83, 0.3, i);
+      tilePlants.put(rock, volcanic ? 0x4e4648 : 0x746e60, x, y + 0.09, z - 0.21, 0.96, h, 0.83, 0.3, i);
       tilePlants.put(
         rock,
-        id === 162 ? 0xc1aea2 : 0xb2a37a,
+        volcanic ? 0x887263 : id === 162 ? 0xc1aea2 : 0xb2a37a,
         x + 0.17,
         y + 0.23,
         z - 0.3,
