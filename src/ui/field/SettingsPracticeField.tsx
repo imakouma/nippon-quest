@@ -77,7 +77,7 @@ export function SettingsPracticeField({
     let drawnX = -1;
     let drawnY = -1;
     const paint = (now: number) => {
-      const keyStep = stepDirection.current;
+      const keyStep = direction.current ? null : stepDirection.current;
       stepDirection.current = null;
       const step = keyStep ? tileSize : Math.min(now - previous, 32) * 0.065;
       previous = now;
