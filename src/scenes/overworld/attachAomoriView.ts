@@ -20,10 +20,18 @@ export function attachAomoriView(
   scene: Phaser.Scene,
   locomotion: PlayerLocomotionController,
   tileSize: number,
-  hidden: () => boolean,
-  appearance: () => HeroAppearance | undefined,
-  town = false,
+  {
+    mapKey,
+    hidden,
+    appearance,
+  }: {
+    mapKey: string;
+    hidden: () => boolean;
+    appearance: () => HeroAppearance | undefined;
+  },
 ) {
+  if (mapKey !== 'aomori-field' && mapKey !== 'aomori-town') return;
+  const town = mapKey === 'aomori-town';
   const { POST_UPDATE, PAUSE, SLEEP, SHUTDOWN } = Phaser.Scenes.Events;
   let closed = false;
   scene.events.once(SHUTDOWN, () => {

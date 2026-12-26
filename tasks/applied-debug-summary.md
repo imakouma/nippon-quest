@@ -4,11 +4,11 @@
 
 ## 2026-12-26 JST · 第364回と3D戦の公開確認
 
-| 修正回 | 公開内容 | 公開PRとコミット |
-| --- | --- | --- |
-| 第364回 | 青森3D戦でドラッグを開始した指だけがカメラを操作する。 | [#305](https://github.com/imakouma/nippon-quest/pull/305) · `e7d532da4` |
+| 修正回     | 公開内容                                                   | 公開PRとコミット                                                        |
+| ---------- | ---------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 第364回    | 青森3D戦でドラッグを開始した指だけがカメラを操作する。     | [#305](https://github.com/imakouma/nippon-quest/pull/305) · `e7d532da4` |
 | 定期回なし | 東日本の戦闘キャラとボスの変身を、本編と体験バトルに追加。 | [#318](https://github.com/imakouma/nippon-quest/pull/318) · `04ee02883` |
-| 定期回なし | 会話中のミチルをフィールドと同じ3Dモデルで表示。 | [#319](https://github.com/imakouma/nippon-quest/pull/319) · `b80045f6` |
+| 定期回なし | 会話中のミチルをフィールドと同じ3Dモデルで表示。           | [#319](https://github.com/imakouma/nippon-quest/pull/319) · `b80045f6`  |
 
 - 2026-12-26 JSTに本番コミット `1c460f171` を照合。Vercelの本番2件とGitHub Pagesのデプロイはいずれも成功。公開ゲームと問題レビューはHTTP 200を返した。 [Vercel本番](https://nippon-quest-pjnx2q4it-imamuras-projects-6f7b2e1e.vercel.app) · [Vercel予備本番](https://nippon-quest-95uf-q29em2r8c-imamuras-projects-6f7b2e1e.vercel.app) · [Pages公開CI](https://github.com/imakouma/nippon-quest/actions/runs/51834576295/job/160268954057) · [問題レビュー](https://imakouma.github.io/nippon-quest/playground.html)
 
@@ -22,13 +22,13 @@
 
 [元のドラフト #289](https://github.com/imakouma/nippon-quest/pull/289) に含まれる第321〜363回の公開履歴は、下の第45〜363回の各記録にある。定期デバッグの修正は [#279](https://github.com/imakouma/nippon-quest/pull/279) で公開済み。次の表は、その後に入った変更の公開先を示す。
 
-| 修正回 | 公開内容 | 取り込んだPR・本番コミット |
-| --- | --- | --- |
-| 定期回なし | 札幌の雪まつり、英語・生活科の教材、セーブ移行の遅延読み込み、戦闘メッセージ枠を公開。 | [#293](https://github.com/imakouma/nippon-quest/pull/293) · `89161a8e` |
-| 第332回の関連検査、型修正は定期回なし | 現行のテンキーのボタン配置・サイズ・単位の表示を検査。ゲーム・ブラウザーのテスト用データの型を揃え、マップ座標が取れない場合の検査を追加。 | [#294](https://github.com/imakouma/nippon-quest/pull/294) · `a853c945` |
-| 定期回なし | モバイルの仲間KO、アバター、名産品の会話、セーブ操作、ボスの登場、宝箱の効果音のテスト条件を修正。 | [#297](https://github.com/imakouma/nippon-quest/pull/297) · `fa378b25` |
+| 修正回                                           | 公開内容                                                                                                                                                 | 取り込んだPR・本番コミット                                             |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| 定期回なし                                       | 札幌の雪まつり、英語・生活科の教材、セーブ移行の遅延読み込み、戦闘メッセージ枠を公開。                                                                   | [#293](https://github.com/imakouma/nippon-quest/pull/293) · `89161a8e` |
+| 第332回の関連検査、型修正は定期回なし            | 現行のテンキーのボタン配置・サイズ・単位の表示を検査。ゲーム・ブラウザーのテスト用データの型を揃え、マップ座標が取れない場合の検査を追加。               | [#294](https://github.com/imakouma/nippon-quest/pull/294) · `a853c945` |
+| 定期回なし                                       | モバイルの仲間KO、アバター、名産品の会話、セーブ操作、ボスの登場、宝箱の効果音のテスト条件を修正。                                                       | [#297](https://github.com/imakouma/nippon-quest/pull/297) · `fa378b25` |
 | 第321回・第331回の関連検査、公開設定は定期回なし | 序盤の紙芝居から初戦へ進むテストで戦闘メッセージの完了を待つ。モバイルの保護者設定とセーブ後の読み上げ操作を安定させ、問題レビューをGitHub Pagesに復旧。 | [#296](https://github.com/imakouma/nippon-quest/pull/296) · `0f377754` |
-| 定期回なし | 必殺技を「くりだした！」、敵へのダメージを「ダメージを あたえた！」と表示。発動、弱点、会心に対応するテストも公開。 | [#299](https://github.com/imakouma/nippon-quest/pull/299) · `0ebf2ff8` |
+| 定期回なし                                       | 必殺技を「くりだした！」、敵へのダメージを「ダメージを あたえた！」と表示。発動、弱点、会心に対応するテストも公開。                                      | [#299](https://github.com/imakouma/nippon-quest/pull/299) · `0ebf2ff8` |
 
 - 第321回（紙芝居の最後のフォーカス）、第331回（会話の読み上げ）、第332回（テンキーのカーソル位置）の機能修正と、今回の追加テストはそれぞれの公開PRを記録した。
 - #296はローカルの全検査3,507件と、PR・マージ後のCI各20ジョブを通過。Pagesの配信コミット `0f377754` と、ブラウザーで8,213問の問題フォルダが表示されることを確認。 [PR CI](https://github.com/imakouma/nippon-quest/actions/runs/49452407949) · [公開CI](https://github.com/imakouma/nippon-quest/actions/runs/49455903394) · [問題レビュー](https://imakouma.github.io/nippon-quest/playground.html)
