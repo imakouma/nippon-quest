@@ -15,7 +15,7 @@ import { t } from '../../src/ui/i18n';
 import { useModalFocus } from '../../src/ui/useModalFocus';
 import units from '../../content/units.json';
 import world from '../../content/world/japan.json';
-import { areas, regionIds, routeFor } from './regions';
+import { areas, regionIds, routeFor, travelGroup, travelGroups } from './regions';
 import boss from '../../content/monsters/tohoku-boss-rokufuyu.json';
 import labels from './content/ja.json';
 import { area, regionId, base, nearbyPlace, regionName } from './field';
@@ -86,26 +86,57 @@ const bossBattle =
 const mapTitle = labels.location.replace('{area}', area.name);
 
 function FieldPlan({ tile }: { tile: Point }) {
+  const [group, setGroup] = useState(travelGroup(regionId));
+  const destinations = regionIds.filter((id) => travelGroup(id) === group);
   const { width, tiles, key } = base;
   const height = tiles.length / width;
   const ref = useTerrain({ width, height, tiles, key, hero: null, region: null, marks: [] }, 1);
-  const left = (100 * (tile.x + 0.5)) / width;
+  // Keep individual islands legible on long charts. The strip below shows the entire chain.
+  const span = width > height * 2.5 ? Math.round(height * 1.5) : width;
+  const start = Math.min(width - span, Math.max(0, Math.round(tile.x - span / 2)));
+  const overview = useTerrain({ width, height, tiles, key, hero: null, region: null, marks: [] }, 1);
+  const left = (100 * (tile.x - start + 0.5)) / span;
   const top = (100 * (tile.z + 0.5)) / height;
   return (
     <div class="travel-layout">
       <div class="travel-chart">
-        <div
-          class="field-plan"
-          style={{ aspectRatio: width + '/' + height, maxWidth: 'calc(51cqh * ' + width / height + ')' }}
-        >
-          <canvas ref={ref} aria-label={displayText(mapTitle)} />
-          <span class="nq-mini-hero" style={{ left: left + '%', top: top + '%' }} />
+        <div class="travel-plans">
+          <div
+            class="field-plan"
+            style={{ aspectRatio: span + '/' + height, maxWidth: 'calc(51cqh * ' + span / height + ')' }}
+          >
+            <canvas
+              ref={ref}
+              aria-label={displayText(mapTitle)}
+              style={{ width: (100 * width) / span + '%', marginLeft: (-100 * start) / span + '%' }}
+            />
+            <span class="nq-mini-hero" style={{ left: left + '%', top: top + '%' }} />
+          </div>
+          {span < width && (
+            <div class="island-strip" aria-hidden="true">
+              <canvas ref={overview} />
+              <span style={{ left: (100 * start) / width + '%', width: (100 * span) / width + '%' }} />
+            </div>
+          )}
         </div>
         <RubyLabel text={labels.mapHint} />
       </div>
-      <nav class="travel-routes" aria-label={displayText(labels.destinations)}>
-        <RubyLabel class="travel-heading" text={labels.destinations} />
-        {regionIds.map((id) =>
+      <nav class="travel-routes" data-group={group} aria-label={displayText(labels.destinations)}>
+        <div class="travel-groups">
+          {travelGroups.map((key) => (
+            <button
+              type="button"
+              key={key}
+              class="nq-opt"
+              data-group={key}
+              aria-pressed={group === key}
+              onClick={() => setGroup(key)}
+            >
+              <RubyLabel text={labels[key]} />
+            </button>
+          ))}
+        </div>
+        {destinations.map((id) =>
           id === regionId ? (
             <span class="nq-opt" key={id} aria-current="location">
               <RubyLabel text={areas[id].area.name} />
@@ -116,7 +147,7 @@ function FieldPlan({ tile }: { tile: Point }) {
             </a>
           ),
         )}
-        {bossBattle && (
+        {bossBattle && group === 'north' && (
           <a class="nq-opt trial-boss-link" href={bossBattle} target="_blank" rel="noopener">
             <RubyLabel text={labels.regionalBoss} />
             <RubyLabel text={boss.name} />

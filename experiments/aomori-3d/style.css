@@ -132,7 +132,16 @@
   flex-shrink: 0;
 }
 .trial-panel .nq-menu-title {
+  display: block;
+  min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
   font-size: inherit;
+}
+.trial-panel .nq-menu-head .nq-back {
+  flex: none;
+  white-space: nowrap;
 }
 .trial-panel .nq-opt {
   justify-content: center;
@@ -147,12 +156,28 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
-.field-plan {
-  position: relative;
-  align-self: center;
+.travel-plans {
   width: min(100%, 68cqh, 380px);
+  min-width: 0;
 }
-.field-plan canvas {
+.field-plan,
+.island-strip {
+  position: relative;
+  margin-inline: auto;
+  overflow: hidden;
+}
+.island-strip {
+  margin-top: 6px;
+  background: #273954;
+}
+.island-strip > span {
+  position: absolute;
+  inset-block: 0;
+  border: 2px solid var(--nq-yellow);
+  background: #ffde6924;
+}
+.field-plan canvas,
+.island-strip canvas {
   display: block;
   width: 100%;
   image-rendering: pixelated;
@@ -193,17 +218,56 @@
   font-size: 0.86em;
 }
 .travel-routes {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
-.travel-heading,
-.travel-routes > :nth-child(2),
+.travel-routes[data-group='chubu'],
+.travel-routes[data-group='kyushu'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.travel-routes[data-group='chubu'] > :last-child {
+  grid-column: span 2;
+}
+.travel-groups,
+.travel-routes[data-group='north'] > :nth-child(2),
+.travel-routes[data-group='kinki'] > :last-child,
 .travel-routes .trial-boss-link {
   grid-column: 1 / -1;
 }
-.travel-heading {
-  text-align: center;
+.travel-groups {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.travel-routes .nq-opt:not(.trial-boss-link) {
+  white-space: nowrap;
+  padding-inline: 1px;
+  line-height: 1.12;
+}
+.travel-routes[data-group='kyushu'] > .nq-opt {
+  font-size: min(1em, 20px);
+}
+.travel-groups .nq-opt {
+  grid-column: span 2;
+}
+#ui-layer .travel-routes .travel-groups .nq-opt {
+  font-size: min(1em, 21px);
+}
+.travel-groups [data-group='north'],
+.travel-groups [data-group='kyushu'] {
+  grid-column: span 4;
+}
+.travel-groups [data-group='chugoku'],
+.travel-groups [data-group='shikoku'] {
+  grid-column: span 3;
+}
+.travel-groups .nq-opt[aria-pressed='true'] {
+  background: #44361b;
+  border-color: var(--nq-yellow);
   color: var(--nq-yellow);
 }
 .travel-routes .nq-opt,
@@ -224,7 +288,7 @@
   color: var(--nq-yellow);
   background: #373024;
 }
-@container (max-width: 600px) {
+@container (max-width: 540px) {
   .travel-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
@@ -238,6 +302,19 @@
     gap: 6px;
   }
 }
+@container (max-width: 410px) {
+  .travel-routes,
+  .travel-groups {
+    gap: 3px;
+  }
+  .travel-routes .nq-opt,
+  #ui-layer .travel-routes .travel-groups .nq-opt {
+    font-size: clamp(13px, 4cqw, 15px);
+  }
+  .travel-routes[data-group='kyushu'] > .nq-opt {
+    font-size: clamp(12px, 4cqw, 16px);
+  }
+}
 
 /* On narrow portrait phones the letterbox leaves room for the whole route list. */
 @media (orientation: portrait) {
@@ -247,7 +324,7 @@
     padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
   }
 }
-@container (min-width: 601px) and (max-height: 510px) {
+@container (min-width: 541px) and (max-height: 510px) {
   .trial-layer:has(.travel-layout) {
     padding: 5px;
   }
@@ -256,18 +333,50 @@
     padding: 5px 10px 8px;
   }
   .travel-layout {
-    grid-template-columns: minmax(0, 0.85fr) minmax(305px, 1.15fr);
+    grid-template-columns: minmax(0, 0.85fr) minmax(335px, 1.15fr);
     gap: 12px;
   }
   .travel-routes {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px;
   }
-  .travel-routes .nq-opt {
-    padding: 2px;
-    font-size: 16px;
+  .travel-routes .nq-opt,
+  #ui-layer .travel-routes .travel-groups .nq-opt,
+  .travel-routes[data-group='kyushu'] > .nq-opt {
+    padding: 0;
+    height: clamp(35px, 11.2cqh, 46px);
+    min-height: 0;
+    font-size: 15px;
+  }
+  .travel-groups {
+    gap: 4px;
+    margin-bottom: 2px;
   }
   .travel-chart {
     gap: 3px;
+  }
+}
+
+@container (min-width: 541px) and (max-height: 390px) {
+  .trial-panel:has(.travel-layout) .nq-back {
+    min-height: 36px;
+    font-size: 16px;
+  }
+  .travel-routes .nq-opt {
+    border-width: 3px;
+  }
+  .travel-routes,
+  .travel-groups {
+    row-gap: 3px;
+  }
+}
+
+#ui-layer .travel-routes ruby > rt {
+  font-size: min(0.59em, 12px);
+  line-height: 1;
+}
+@container (max-width: 359px) {
+  #ui-layer .travel-groups .nq-opt {
+    border-width: 3px;
   }
 }

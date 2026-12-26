@@ -55,6 +55,54 @@ function meadow(ctx: CanvasRenderingContext2D) {
     miyagi: '#89d66b',
     yamagata: '#abd850',
     fukushima: '#96d85e',
+    ibaraki: '#9ad863',
+    tochigi: '#8dcc64',
+    gunma: '#93c665',
+    saitama: '#a7d65d',
+    chiba: '#a5d759',
+    tokyo: '#8cd16b',
+    kanagawa: '#8cd660',
+    'tokyo-enclave': '#74cf72',
+    niigata: '#9bd661',
+    'niigata-enclave': '#87d272',
+    toyama: '#85cb72',
+    ishikawa: '#85ce65',
+    fukui: '#98d756',
+    nagano: '#84c979',
+    yamanashi: '#9ad36a',
+    shizuoka: '#8dd347',
+    aichi: '#a4d662',
+    gifu: '#82cd68',
+    mie: '#90d559',
+    shiga: '#86d16a',
+    kyoto: '#8fc757',
+    hyogo: '#93d465',
+    osaka: '#a0d465',
+    nara: '#a1d75a',
+    wakayama: '#7ccd5c',
+    'hyogo-enclave': '#8bd972',
+    tottori: '#a7d74f',
+    shimane: '#7cc958',
+    okayama: '#91d65a',
+    hiroshima: '#96d757',
+    yamaguchi: '#91d859',
+    'shimane-enclave': '#72cd77',
+    tokushima: '#8ecc52',
+    kagawa: '#a2d35b',
+    ehime: '#95d84f',
+    kochi: '#6fca60',
+    fukuoka: '#98d751',
+    saga: '#a2d558',
+    nagasaki: '#88d45e',
+    kumamoto: '#8fd15b',
+    oita: '#8bd460',
+    miyazaki: '#8cda54',
+    kagoshima: '#90d852',
+    okinawa: '#78de73',
+    'nagasaki-enclave': '#88db77',
+    'kumamoto-enclave': '#91d553',
+    'kagoshima-enclave': '#79d974',
+    'okinawa-enclave': '#77df86',
   }[regionId];
   for (let i = 0; i < background.length; i++) {
     pen.fillStyle = patches[background[i]!] ?? grass;
@@ -80,7 +128,11 @@ function track(x: number, z: number) {
 
 export function paintGround(occupied: ReadonlySet<number>) {
   const canvas = document.createElement('canvas');
-  const unit = matchMedia('(pointer: coarse)').matches ? 24 : 32;
+  // The widest island chart spans 746 tiles. Keep the canvas within a 4096px texture on phones.
+  const unit = Math.min(
+    matchMedia('(pointer: coarse)').matches ? 24 : 32,
+    Math.floor(4096 / Math.max(fieldWidth, fieldHeight)),
+  );
   canvas.width = fieldWidth * unit;
   canvas.height = fieldHeight * unit;
   const ctx = canvas.getContext('2d')!;
@@ -162,7 +214,13 @@ export function paintGround(occupied: ReadonlySet<number>) {
         return joined ? 0.505 : 0.32 + rng.next() * 0.054;
       });
       const [n, e, s, w] = borders as [number, number, number, number];
-      const color = road ? '#edb569' : '#f8db9c';
+      const color = road
+        ? '#edb569'
+        : regionId.startsWith('okinawa')
+          ? '#fff0ca'
+          : regionId === 'tottori'
+            ? '#f5ce84'
+            : '#f8db9c';
       ctx.fillStyle = color;
       ctx.beginPath();
       ctx.roundRect(

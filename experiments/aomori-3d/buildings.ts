@@ -2,8 +2,14 @@ import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { ROAD_TILE } from '../../src/core/world/ground';
 import { entranceIconScale } from '../../src/rendering/overworld/entranceIcons';
+import { chubuTown, isChubuTown } from './chubuTown';
+import { awajiStage, isKinkiTown, kinkiTown } from './kinkiTown';
+import { isWestTown, westTown } from './westTown';
+import { kyushuNorthModel } from './kyushuNorth';
+import { isInset, outdoorTarget } from './regions';
 import { createCottage } from './cottage';
 import { sapporoLodge } from './sapporo';
+import { ferryPier, kantoTown } from './kantoTown';
 import { regionId, height, objects, tileAt, tileSize } from './field';
 import { Scenery } from './scenery';
 import { addStructure } from './structures';
@@ -28,6 +34,29 @@ star.translate(0, 0, -0.095);
 
 function entrance(s: Scenery, x: number, y: number, z: number, target: string) {
   if (target.endsWith('-town')) {
+    if (
+      regionId === 'tokyo' ||
+      regionId === 'kanagawa' ||
+      regionId === 'chiba' ||
+      regionId === 'tochigi' ||
+      regionId === 'gunma'
+    ) {
+      const town = kantoTown(regionId);
+      town.position.set(x, y, z - 0.86);
+      s.model(town);
+      return;
+    }
+    if (isWestTown(regionId) || isKinkiTown(regionId) || isChubuTown(regionId)) {
+      const town = isWestTown(regionId)
+        ? westTown(regionId)
+        : isKinkiTown(regionId)
+          ? kinkiTown(regionId)
+          : chubuTown(regionId);
+      town.position.set(x, y, z - 0.79);
+      s.model(town);
+      return;
+    }
+    if (isInset(regionId)) return;
     const town = regionId === 'hokkaido' ? sapporoLodge() : createCottage(regionId);
     const span = entranceIconScale(target);
     const heightScale = regionId === 'aomori' ? 0.34 : 0.29;
@@ -89,6 +118,13 @@ export function buildBuildings(scene: Scenery) {
       const w = (object.width ?? tileSize) / tileSize;
       const d = Number(prop('h') ?? 1);
       addStructure(s, String(prop('kind')), x + (w - 1) / 2, y, z + (d - 1) / 2, w, d);
+    } else if (
+      (object.type === 'transition' && outdoorTarget(prop('targetMap'))) ||
+      (object.type === 'interPrefectureLink' && prop('travelMode') === 'ferry')
+    ) {
+      const dock = ferryPier(tileAt(x + 1, z) === 3);
+      dock.position.set(x, y, z);
+      s.model(dock);
     } else if (object.type === 'transition') {
       entrance(s, x, y, z, String(prop('targetMap')));
     } else if (
@@ -120,6 +156,25 @@ export function buildBuildings(scene: Scenery) {
       s.put(soft, 0xd94831, x, y + 0.44, z, 0.71, 0.22, 0.56);
       for (const side of [-1, 1]) s.put(soft, brass, x + side * 0.245, y + 0.28, z, 0.07, 0.57, 0.58);
       s.put(box, brass, x, y + 0.33, z + 0.28, 0.14, 0.14, 0.04);
+    } else if (
+      regionId === 'kumamoto-enclave' &&
+      (object.name === 'lm_sakitsu' || object.name === 'lm_amakusa-iruka')
+    ) {
+      // Amakusa has two ordinary markers instead of an atlas layer. Keep each inside its own cell.
+      const mark = kyushuNorthModel(
+        object.name === 'lm_sakitsu' ? 'kumamoto-amakusa-03' : 'kumamoto-amakusa-07',
+      )!;
+      const bounds = new T.Box3().setFromObject(mark);
+      const size = bounds.getSize(new T.Vector3());
+      const center = bounds.getCenter(new T.Vector3());
+      const scale = 0.93 / Math.max(size.x, size.z);
+      mark.scale.setScalar(scale);
+      mark.position.set(x - center.x * scale, y - bounds.min.y * scale, z - center.z * scale);
+      s.model(mark);
+    } else if (object.name === 'lm_awaji-ningyo') {
+      const stage = awajiStage();
+      stage.position.set(x, y, z - 0.12);
+      s.model(stage);
     } else if (object.type === 'landmark' || (object.type === 'event' && object.name.startsWith('ev_'))) {
       s.put(box, timber, x, y + 0.41, z - 0.19, 0.145, 0.82, 0.145);
       s.put(soft, 0x643621, x, y + 0.79, z - 0.19, 0.88, 0.62, 0.14);

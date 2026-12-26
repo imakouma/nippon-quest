@@ -1,7 +1,21 @@
+import { chugokuModel } from './chugoku';
+import { shikokuModel } from './shikoku';
+import { kyushuNorthModel } from './kyushuNorth';
+import { kyushuSouthModel } from './kyushuSouth';
+import { okinawaModel } from './okinawa';
 import { hokkaidoModel } from './hokkaido';
 import { ouNorthModel } from './ouNorth';
 import { ouSouthModel } from './ouSouth';
-import type { RegionId } from './regions';
+import { hokurikuModel } from './hokuriku';
+import { fujiModel } from './fuji';
+import { tokaiModel } from './tokai';
+import { keijiModel } from './keiji';
+import { hanshinModel } from './hanshin';
+import { kiiModel } from './kii';
+import { tokyoBayModel } from './tokyoBay';
+import { kantoEastModel } from './kantoEast';
+import { kantoNorthModel } from './kantoNorth';
+import { travelGroup, type RegionId } from './regions';
 import { peaks } from './peaks';
 import { exhibit } from './exhibits';
 import { waterside } from './waterside';
@@ -148,6 +162,31 @@ function railcar() {
 export function modelFor(id: string, region: RegionId = 'aomori') {
   if (region === 'hokkaido') return hokkaidoModel(id);
   if (region === 'iwate' || region === 'akita') return ouNorthModel(id);
+  if (region === 'tokyo' || region === 'tokyo-enclave' || region === 'kanagawa') return tokyoBayModel(id);
+  if (region === 'chiba' || region === 'saitama') return kantoEastModel(id);
+  if (region === 'ibaraki' || region === 'tochigi' || region === 'gunma') return kantoNorthModel(id);
+  if (
+    region === 'niigata' ||
+    region === 'niigata-enclave' ||
+    region === 'toyama' ||
+    region === 'ishikawa' ||
+    region === 'fukui'
+  )
+    return hokurikuModel(id);
+  if (region === 'yamanashi' || region === 'nagano' || region === 'shizuoka') return fujiModel(id);
+  if (region === 'aichi' || region === 'gifu' || region === 'mie') return tokaiModel(id);
+  if (region === 'kyoto' || region === 'shiga') return keijiModel(id);
+  if (region === 'hyogo' || region === 'hyogo-enclave' || region === 'osaka') return hanshinModel(id);
+  if (region === 'nara' || region === 'wakayama') return kiiModel(id);
+  const group = travelGroup(region);
+  if (group === 'chugoku') return chugokuModel(id);
+  if (group === 'shikoku') return shikokuModel(id);
+  if (group === 'kyushu') {
+    if (region === 'okinawa' || region === 'okinawa-enclave') return okinawaModel(id);
+    if (region === 'kagoshima' || region === 'kagoshima-enclave' || region === 'miyazaki')
+      return kyushuSouthModel(id);
+    return kyushuNorthModel(id);
+  }
   if (region !== 'aomori') return ouSouthModel(id);
   switch (id) {
     case 'aomori-sannai-pillars':
