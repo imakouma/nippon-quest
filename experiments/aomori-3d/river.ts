@@ -1,10 +1,10 @@
 import * as T from 'three';
-import { fieldHeight, fieldWidth, tileAt } from './field';
+import { fieldHeight, fieldWidth, regionId, tileAt } from './field';
 
 // A four-tile falloff around the actual coastline, including small inlets and islands.
 // Each texel measures the distance to the nearest land square, not its centre.
 function coastMap() {
-  const density = 6;
+  const density = Math.min(6, Math.floor(4096 / Math.max(fieldWidth, fieldHeight)));
   const width = fieldWidth * density;
   const depth = fieldHeight * density;
   const distances = new Uint8Array(width * depth).fill(255);
@@ -36,10 +36,12 @@ export function buildRiver() {
   const time = { value: 0 };
   const coast = coastMap();
   const water = new T.MeshLambertMaterial();
+  const reef = regionId.startsWith('okinawa') || regionId === 'kagoshima-enclave';
   // The waves drift in world space. Only their highlights move, so the map's
   // underwater boundary stays fixed while the camera turns or the player walks.
   water.onBeforeCompile = (shader) => {
     shader.uniforms.tide = time;
+    shader.uniforms.reef = { value: reef ? 1 : 0 };
     shader.uniforms.coast = { value: coast };
     shader.uniforms.fieldSize = { value: new T.Vector2(fieldWidth, fieldHeight) };
     shader.vertexShader =
@@ -53,6 +55,7 @@ export function buildRiver() {
       `
       varying vec2 sea;
       uniform float tide;
+      uniform float reef;
       uniform sampler2D coast;
       uniform vec2 fieldSize;
     ` +
@@ -69,6 +72,11 @@ export function buildRiver() {
       float swell = sin(p.x * 4. + p.y * 1.6 + tide + 1.6 * sin(p.y * 2.3 - tide * 0.7));
       vec3 shallows = vec3(0.078,0.82,0.64);
       vec3 ocean = mix(vec3(0.018,0.46,0.59), vec3(0.009,0.22,0.43), smoothstep(1.,4.,d+drift+heave*0.23));
+      // Clear shallows around the Ryukyu islands. The reef stays fixed below the moving surf.
+      float coral = sin(p.x * 1.4 + sin(p.y * 3.)) * cos(p.y * 1.73 + p.x * 0.6);
+      float lagoon = reef * smoothstep(0.35,1.,d) * (1. - smoothstep(2.6,4.,d));
+      ocean = mix(ocean, vec3(0.006,0.61,0.63), lagoon * (0.70 + 0.24 * coral));
+      shallows = mix(shallows,vec3(0.27,0.94,0.82),reef);
       vec3 color = mix(shallows,ocean,smoothstep(0.1,1.6,d+drift));
       color += vec3(0.002,0.013,0.010) * (wave + swell + heave);
       float ripple = 1. - smoothstep(0.012,0.055,abs(d - 0.32 + drift - 0.10 * sin(tide * 2.)));

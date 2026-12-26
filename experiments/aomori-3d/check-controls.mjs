@@ -27,13 +27,17 @@ for (const [name, engine, profile] of [
     const stick = page.locator('.nq-virtual-stick');
     const menu = page.locator('.nq-fhud-btn:not(.nq-fhud-dev)');
     async function checkHud() {
-      // The shared 2D stylesheet sets a fixed 960 × 540 stage. The 3D HUD follows the viewport.
+      // Both layers share the 16:9 stage and stay within the viewport.
       await expect(menu).toBeInViewport({ ratio: 1, timeout: 30000 });
       await expect(stick).toBeInViewport({ ratio: 1, timeout: 30000 });
       const { width, height } = page.viewportSize();
       const layer = await page.locator('#ui-layer').boundingBox();
-      expect(layer.width).toBeCloseTo(width);
-      expect(layer.height).toBeCloseTo(height);
+      const canvas = await field.boundingBox();
+      expect(layer.width).toBeCloseTo(canvas.width);
+      expect(layer.height).toBeCloseTo(canvas.height);
+      expect(canvas.width / canvas.height).toBeCloseTo(16 / 9);
+      expect(canvas.width).toBeLessThanOrEqual(width);
+      expect(canvas.height).toBeLessThanOrEqual(height);
     }
     const at = (tile) => expect(field).toHaveAttribute('data-player-tile', tile, { timeout: 20000 });
     const view = (turn) => expect(field).toHaveAttribute('data-view', turn, { timeout: 10000 });
@@ -84,6 +88,10 @@ for (const [name, engine, profile] of [
     await press(page.locator('.nq-mini'));
     const map = page.getByRole('dialog');
     await expect(map).toBeVisible();
+    await expect(map.getByRole('link', { name: /ロクフユノオウ/ })).toHaveAttribute(
+      'href',
+      '/?debug=battle&enemy=tohoku-boss-rokufuyu',
+    );
     await capture('map');
     await page.keyboard.press('Escape');
     await expect(map).toBeHidden();

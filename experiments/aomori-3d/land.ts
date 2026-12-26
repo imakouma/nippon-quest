@@ -44,11 +44,45 @@ export function buildGround(world: Scenery, occupied: ReadonlySet<number>) {
       );
     }
   }
+  const flowers: Record<string, number[]> = {
+    hokkaido: [0xbd94ff, 0x9976ef, 0xfffbda, 0xffbc18],
+    toyama: [0xff4260, 0xffe49b, 0xfd893d, 0xfaf2ec],
+    nagano: [0xb1adff, 0xffeef4, 0x82bbff, 0xf6d754],
+    ishikawa: [0xff4c64, 0xffb2c0, 0xfff6f3],
+    niigata: [0x97adff, 0xe5edff, 0xbe91df],
+    'niigata-enclave': [0xffd054, 0xffeff9, 0xf7947f],
+    shizuoka: [0xfffbe3, 0xf4a1cd, 0x9fcfff],
+    mie: [0xfafaf7, 0xf05b47, 0xfc99ae],
+    shiga: [0xa497f0, 0x6b94ec, 0xfcfbea],
+    kyoto: [0xf48c9a, 0xffcede, 0xfff7d8],
+    hyogo: [0xd5acfd, 0xffedef, 0xff7183],
+    osaka: [0xff868e, 0xffb4c5, 0xfff4e7],
+    nara: [0xa189ef, 0xfff7ef, 0xfbafcc],
+    wakayama: [0xffb83f, 0xfffaf1, 0xff8790],
+    'hyogo-enclave': [0xffd94d, 0xfff2ca, 0xfc99ae, 0x9b85ea],
+    tottori: [0xffeb82, 0xfffaf2, 0xf7b7cd],
+    shimane: [0xd49dfe, 0x8671be, 0xf8e3fa],
+    okayama: [0xff8c94, 0xffc4e4, 0xfffaf0],
+    hiroshima: [0xd85943, 0xff8a4a, 0xffd671],
+    yamaguchi: [0xf4dc68, 0xf9e8d0, 0xe68a53],
+    tokushima: [0x847bee, 0xaad2ff, 0xffffff],
+    kagawa: [0xfad354, 0xfee0ad, 0xfff6df],
+    ehime: [0xff9d40, 0xffbd33, 0xfff9da],
+    kochi: [0xee6946, 0xff96a8, 0xffc557],
+    fukuoka: [0xfc8db6, 0xffbdbf, 0xffeeea],
+    saga: [0xf597b7, 0xf5dd77, 0xffedda],
+    nagasaki: [0x99b9fa, 0xb4a0ff, 0xf0c7ef],
+    kumamoto: [0xf75950, 0xffd1cb, 0xfff2cf],
+    oita: [0xe07bef, 0xb487e3, 0xfbedfc],
+    miyazaki: [0xfe9825, 0xffdb42, 0xfff8cb],
+    kagoshima: [0xeb4262, 0xff9da3, 0xfeefc3],
+    okinawa: [0xfa4043, 0xff7820, 0xffda42],
+    'okinawa-enclave': [0xfa4043, 0xff9b30, 0xffdb64],
+    'kagoshima-enclave': [0xed5446, 0xfe8872, 0xffdf56],
+  };
+  const palette = flowers[regionId] ?? [0xfffbda, 0xffbc18, 0xff7350, 0xff93ac, 0xc498ff];
   function blossoms(x: number, y: number, z: number) {
-    const tint =
-      regionId === 'hokkaido'
-        ? rng.pick([0xbd94ff, 0x9976ef, 0xfffbda, 0xffbc18])
-        : rng.pick([0xfffbda, 0xffbc18, 0xff7350, 0xff93ac, 0xc498ff]);
+    const tint = rng.pick(palette);
     for (let i = 0; i < 3; i++) {
       const a = x + rng.next() * 0.6 - 0.3,
         b = z + rng.next() * 0.5 - 0.25,
@@ -267,6 +301,14 @@ export function buildGround(world: Scenery, occupied: ReadonlySet<number>) {
     } else if (id === 153 || id === 154) {
       sprouts(x - 0.13, y, z - 0.14, 0x5b943c, 0.42);
       sprouts(x + 0.18, y, z + 0.17, 0xa6bf3f, 0.25);
+      if (regionId === 'shiga' && (x + z) % 3 === 0) {
+        // Reeds in the wet bank tiles around Lake Biwa, clear of the walking line.
+        for (let j = -1; j <= 1; j++) {
+          const reed = 0.38 + 0.072 * (j + 1);
+          put(cube, 0x78943b, x + j * 0.097, y + reed / 2, z - 0.24, 0.019, reed, 0.019);
+          put(leaf, 0xb07839, x + j * 0.097, y + reed, z - 0.24, 0.059, 0.174, 0.06);
+        }
+      }
     } else if (visible && [1, 13, 14, 157, 160].includes(id)) {
       if (rng.chance(0.164)) blossoms(x, y, z);
       for (let j = 0; j < 2; j++)

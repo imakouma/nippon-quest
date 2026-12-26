@@ -9,7 +9,7 @@ import {
 import { shouldRenderTerrainProp, appleTreeFrame } from '../../src/rendering/overworld/terrainMeshGeometry';
 import { mapBaseFromTiled } from '../../src/scenes/overworld/mapModels';
 import labels from './content/ja.json';
-import { areas, isRegion, type RegionId } from './regions';
+import { areas, isRegion, mapKey, outdoorTarget, travelGroup, type RegionId } from './regions';
 
 export type Point = { x: number; z: number };
 interface MapObject {
@@ -36,14 +36,15 @@ export function createField(id: RegionId, requestedSpawn?: string | null) {
   const background = layer('background').data!;
   const collision = layer('collision').data!;
   const objects: MapObject[] = layer('objects').objects!;
-  const landmarks: MapObject[] = layer('real-world-landmarks').objects!;
+  // Awaji and Amakusa only contain ordinary objects. Their atlas markers are on the main field.
+  const landmarks: MapObject[] = layer('real-world-landmarks')?.objects ?? [];
   const elevation = terrainElevationFromObjects(
     fieldWidth,
     fieldHeight,
     tileSize,
     layer('elevation')?.objects,
   );
-  const base = mapBaseFromTiled<MapObject>(id + '-field', map)!;
+  const base = mapBaseFromTiled<MapObject>(mapKey(id), map)!;
 
   const index = (x: number, z: number) => z * fieldWidth + x;
   const inside = (x: number, z: number) => x >= 0 && x < fieldWidth && z >= 0 && z < fieldHeight;
@@ -78,8 +79,8 @@ export function createField(id: RegionId, requestedSpawn?: string | null) {
       z = o.y / tileSize;
     const i = index(x, z);
     reserved.add(i);
+    const prop = (key: string) => o.properties?.find((p) => p.name === key)?.value;
     if (o.type === 'interPrefectureLink') {
-      const prop = (key: string) => o.properties?.find((p) => p.name === key)?.value;
       const region = prop('targetArea'),
         spawn = prop('targetSpawn'),
         labelKey = prop('labelKey');
@@ -92,6 +93,24 @@ export function createField(id: RegionId, requestedSpawn?: string | null) {
         arrivals.add('from_' + String(prop('linkId')));
       }
     }
+    if (o.type === 'transition') {
+      const region = outdoorTarget(prop('targetMap'));
+      const spawn = prop('targetSpawn');
+      const label = prop('label');
+      if (region && typeof spawn === 'string') {
+        gates.set(i, {
+          name: typeof label === 'string' ? label : areas[region].area.name,
+          detail: labels.sailing,
+          travel: { region, spawn },
+        });
+      }
+    }
+    if (
+      o.type === 'spawn' &&
+      ((isRegion(id + '-enclave') && o.name === 'from_' + id + '-enclave') ||
+        (id.endsWith('-enclave') && (o.name === 'from_field' || /^ferry_(arrive|return)_\d+$/.test(o.name))))
+    )
+      arrivals.add(o.name);
     if (o.type === 'structure') {
       const rows = Number(o.properties?.find((p) => p.name === 'h')?.value ?? 1);
       for (let dz = 0; dz < rows; dz++)
@@ -121,7 +140,12 @@ export function createField(id: RegionId, requestedSpawn?: string | null) {
       elevation,
     );
     const info = descriptions[o.name];
-    const place = info && 'detail' in info ? info : undefined;
+    const place =
+      info && 'detail' in info
+        ? info
+        : info && travelGroup(id) !== 'north'
+          ? { name: info.name, detail: info.area }
+          : undefined;
     for (const i of footprint) {
       if (background[i] === ROAD_TILE || background[i] === STAIRS_TILE) continue;
       blocked.add(i);
