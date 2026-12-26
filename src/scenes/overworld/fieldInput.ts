@@ -90,8 +90,8 @@ export class FieldInputController {
     if (c?.right.isDown || k?.D.isDown) return 'right';
     if (c?.up.isDown || k?.W.isDown) return 'up';
     if (c?.down.isDown || k?.S.isDown) return 'down';
-    if (this.touchDirection) return this.touchDirection;
-    const step = this.pendingStep;
+    // 長押しの最初の歩行で予約も消費し、指を離した後の余分な移動を防ぐ。
+    const step = this.touchDirection ?? this.pendingStep;
     if (step) {
       // 向きを変える入力は、旋回が終わった次の更新で1マス歩く。
       if (step === facing) this.clearPendingStep();

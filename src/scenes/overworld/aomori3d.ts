@@ -128,7 +128,7 @@ export function mountAomori3d(
       z: y,
       y: elevation * 0.35,
       facing: facing[locomotion.facing],
-      phase: locomotion.stepProgress * Math.PI,
+      phase: locomotion.walkPhase,
       moving: locomotion.phase === 'stepping',
     });
   }

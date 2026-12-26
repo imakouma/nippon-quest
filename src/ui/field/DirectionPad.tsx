@@ -14,10 +14,15 @@ export function DirectionPad({
   onStep,
 }: {
   onDirection: (direction: VirtualStickDirection | null) => void;
-  onStep?: (direction: VirtualStickDirection) => void;
+  onStep?: (direction: VirtualStickDirection | null) => void;
 }) {
   const pointer = useRef<number | null>(null);
-  useEffect(() => () => onDirection(null), []);
+  const cancel = () => {
+    pointer.current = null;
+    onDirection(null);
+    onStep?.(null);
+  };
+  useEffect(() => cancel, []);
   return (
     <div
       class="nq-direction-pad"
@@ -43,7 +48,9 @@ export function DirectionPad({
             event.stopPropagation();
             pointer.current = event.pointerId;
             event.currentTarget.setPointerCapture(event.pointerId);
+            // 更新の合間に指が離れても、最初の1歩は旋回が終わるまで保持する。
             onDirection(direction);
+            onStep?.(direction);
           }}
           onPointerUp={(event) => {
             if (pointer.current !== event.pointerId) return;
@@ -51,14 +58,10 @@ export function DirectionPad({
             onDirection(null);
           }}
           onPointerCancel={(event) => {
-            if (pointer.current !== event.pointerId) return;
-            pointer.current = null;
-            onDirection(null);
+            if (pointer.current === event.pointerId) cancel();
           }}
           onLostPointerCapture={(event) => {
-            if (pointer.current !== event.pointerId) return;
-            pointer.current = null;
-            onDirection(null);
+            if (pointer.current === event.pointerId) cancel();
           }}
         >
           <span class="nq-direction-pad-arrow" aria-hidden="true" />
