@@ -123,14 +123,10 @@ export async function aomoriRegionalDefeat(field: AomoriStoryField, region: stri
   if (!aomoriStoryActive(game)) return;
   if (region !== 'hirosaki' && region !== 'shirakami') return;
   const hirosaki = region === 'hirosaki';
-  const copy = hirosaki ? 'field.hirosakiSakura' : 'field.shirakamiForest';
-  await field.talk(
-    aomoriRegionalPaper(
-      hirosaki ? 33 : 36,
-      [{ speaker: t(`${copy}.boss`), text: t(`${copy}.defeat`) }],
-      game,
-    ),
-  );
+  const line = hirosaki
+    ? { speaker: t('field.hirosakiSakura.boss'), text: t('field.hirosakiSakura.defeat') }
+    : { speaker: t('field.shirakamiForest.boss'), text: t('field.shirakamiForest.defeat') };
+  await field.talk(aomoriRegionalPaper(hirosaki ? 33 : 36, [line], game));
 }
 
 export function aomoriChapterAfter(game: GameState, id: string): DialogueLine[] | undefined {
