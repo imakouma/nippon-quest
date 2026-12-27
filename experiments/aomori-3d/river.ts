@@ -31,19 +31,19 @@ function coastMap() {
   return map;
 }
 
-export function buildRiver() {
+export function buildRiver(coast = coastMap(), width = fieldWidth, depth = fieldHeight, margin = 0) {
   const group = new T.Group();
   const time = { value: 0 };
-  const coast = coastMap();
   const water = new T.MeshLambertMaterial();
   const reef = regionId.startsWith('okinawa') || regionId === 'kagoshima-enclave';
+  water.addEventListener('dispose', () => coast.dispose());
   // The waves drift in world space. Only their highlights move, so the map's
   // underwater boundary stays fixed while the camera turns or the player walks.
   water.onBeforeCompile = (shader) => {
     shader.uniforms.tide = time;
     shader.uniforms.reef = { value: reef ? 1 : 0 };
     shader.uniforms.coast = { value: coast };
-    shader.uniforms.fieldSize = { value: new T.Vector2(fieldWidth, fieldHeight) };
+    shader.uniforms.fieldSize = { value: new T.Vector3(width, depth, margin) };
     shader.vertexShader =
       'varying vec2 sea;\n' +
       shader.vertexShader.replace(
@@ -57,14 +57,14 @@ export function buildRiver() {
       uniform float tide;
       uniform float reef;
       uniform sampler2D coast;
-      uniform vec2 fieldSize;
+      uniform vec3 fieldSize;
     ` +
       shader.fragmentShader.replace(
         '#include <color_fragment>',
         `
       #include <color_fragment>
       vec2 p = sea;
-      float d = texture2D(coast, p / fieldSize).r * 4.;
+      float d = texture2D(coast, (p + fieldSize.z) / fieldSize.xy).r * 4.;
       float drift = sin(p.x * 3.1 + p.y * 2.8 + tide * 1.4) * 0.059
                   + sin(p.y * 5.9 - p.x * 3.4 - tide) * 0.033;
       float heave = sin(p.x * 1.4 + p.y * 2.3 - tide * 0.62);
@@ -87,9 +87,9 @@ export function buildRiver() {
     `,
       );
   };
-  const surface = new T.Mesh(new T.PlaneGeometry(fieldWidth + 64, fieldHeight + 64), water);
+  const surface = new T.Mesh(new T.PlaneGeometry(width + 64, depth + 64), water);
   surface.rotation.x = -Math.PI / 2;
-  surface.position.set((fieldWidth - 1) / 2, -0.13, (fieldHeight - 1) / 2);
+  surface.position.set((width - 1) / 2 - margin, -0.13, (depth - 1) / 2 - margin);
   surface.receiveShadow = true;
   group.add(surface);
   return {
