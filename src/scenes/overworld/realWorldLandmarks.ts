@@ -7,17 +7,13 @@ import {
   nearestLandmarkApproach,
 } from '../../core/world/landmarkFootprint';
 import type { TerrainElevation } from '../../core/world/terrainElevation';
+import { createLandmarkAtlas } from '../../rendering/overworld/landmarkAtlas';
 import type { DialogueLine } from '../../ui/dialogue';
 import { t } from '../../ui/i18n';
 
 const inspections: Record<string, ({ name: string } & ({ detail: string } | { area: string })) | undefined> =
   inscriptions;
 
-const atlasImages = import.meta.glob<string>('../../../assets/field-objects/*/landmarks.png', {
-  eager: true,
-  import: 'default',
-  query: '?url',
-});
 const atlasData = import.meta.glob<string>('../../../assets/field-objects/*/landmarks.json', {
   eager: true,
   import: 'default',
@@ -28,16 +24,15 @@ function landmarkAtlas(mapKey: string) {
   const prefecture = /^([a-z]+)-(?:field|enclave)$/.exec(mapKey)?.[1];
   if (!prefecture) return undefined;
   const path = `../../../assets/field-objects/${prefecture}/landmarks`;
-  const image = atlasImages[`${path}.png`];
   const data = atlasData[`${path}.json`];
-  if (!image || !data) return undefined;
-  return { key: `field.landmarks.${prefecture}`, image, data };
+  if (!data) return undefined;
+  return { key: `field.landmarks.${prefecture}`, data };
 }
 
 export function preloadRealWorldLandmarks(scene: Phaser.Scene, mapKey: string): void {
   const atlas = landmarkAtlas(mapKey);
-  if (atlas && !scene.textures.exists(atlas.key)) {
-    scene.load.atlas(atlas.key, atlas.image, atlas.data);
+  if (atlas && !scene.cache.json.exists(atlas.key)) {
+    scene.load.json(atlas.key, atlas.data);
   }
 }
 
@@ -57,7 +52,12 @@ export function addRealWorldLandmarks(
 ): void {
   const atlasConfig = landmarkAtlas(mapKey);
   const layer = map.getObjectLayer('real-world-landmarks');
-  if (!layer || !atlasConfig || !scene.textures.exists(atlasConfig.key)) return;
+  if (!layer || !atlasConfig) return;
+  if (!scene.textures.exists(atlasConfig.key)) {
+    const layout = scene.cache.json.get(atlasConfig.key);
+    if (!layout) return;
+    createLandmarkAtlas(scene.textures, atlasConfig.key, layout.frames, inspections);
+  }
 
   const atlas = scene.textures.get(atlasConfig.key);
   const approaches: { base: number[]; inspect: () => Promise<void> }[] = [];

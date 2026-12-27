@@ -4,6 +4,7 @@ import { createMichiru } from '../../rendering/aomoriAvatar/michiru';
 import type { HeroAppearance } from '../../rendering/characters';
 import type Phaser from 'phaser';
 import * as Three from 'three';
+import { bindSignStars } from '../../../experiments/aomori-3d/buildings';
 import { createFieldRenderer } from '../../../experiments/aomori-3d/renderer';
 import { Orbit } from '../../../experiments/aomori-3d/walk';
 import { ELEVATION_UNIT_PX, FIELD_ELEVATION_DATA_KEY } from '../../core/world/terrainElevation';
@@ -43,6 +44,7 @@ export function mountAomori3d(
     contextLost = true;
     canvas.style.display = 'none';
   });
+  const updateSign = bindSignStars(view.scene);
   const michiru = createMichiru();
   view.scene.add(michiru.root);
   michiru.root.visible = false;
@@ -123,6 +125,10 @@ export function mountAomori3d(
         resident.animate(now / 1000, now / 105, frame % 3 !== 1, heading);
         continue;
       }
+      const elevation = Number(actor.getData(FIELD_ELEVATION_DATA_KEY) ?? 0);
+      const x = actor.x / tileSize - 0.5;
+      const z = (actor.y + elevation * ELEVATION_UNIT_PX) / tileSize - 0.5;
+      if (updateSign(x, z, actor.texture.key)) continue;
       let sprite = actors.get(actor);
       if (!sprite) {
         sprite = new Three.Sprite();
@@ -131,12 +137,7 @@ export function mountAomori3d(
       }
       sprite.material = material(actor.frame);
       sprite.visible = true;
-      const elevation = Number(actor.getData(FIELD_ELEVATION_DATA_KEY) ?? 0);
-      sprite.position.set(
-        actor.x / tileSize - 0.5,
-        elevation * 0.35 + ((actor.originY - 0.5) * actor.displayHeight) / tileSize,
-        (actor.y + elevation * ELEVATION_UNIT_PX) / tileSize - 0.5,
-      );
+      sprite.position.set(x, elevation * 0.35 + ((actor.originY - 0.5) * actor.displayHeight) / tileSize, z);
       sprite.scale.set(actor.displayWidth / tileSize, actor.displayHeight / tileSize, 1);
     }
     const { x, y, elevation } = locomotion.fieldPosition;
