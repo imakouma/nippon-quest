@@ -100,7 +100,8 @@ export function createFieldRenderer(
   if (town) {
     const layout = buildAppleTown(ground);
     groundMaterial = layout.material;
-    scene.add(layout.ground);
+    scene.add(layout.ground, layout.river.group);
+    updateWater = layout.river.animate;
   } else {
     const { occupied, bounds } = buildLandmarks(ground);
     const { grass, guide: fieldGuide } = buildGround(ground, occupied);
@@ -172,7 +173,11 @@ export function createFieldRenderer(
       lastView = view;
     }
     const { x, y, z, facing, phase, moving } = advance?.(delta) ?? pose;
-    if (Math.abs(x - sun.target.position.x) > 4 || Math.abs(z - sun.target.position.z) > 4) {
+    if (
+      firstTownFrame ||
+      Math.abs(x - sun.target.position.x) > 4 ||
+      Math.abs(z - sun.target.position.z) > 4
+    ) {
       sun.target.position.set(Math.round(x), 0, Math.round(z));
       sun.position.copy(sun.target.position).add(lightOffset);
       renderer.shadowMap.needsUpdate = true;
