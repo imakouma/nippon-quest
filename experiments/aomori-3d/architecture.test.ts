@@ -56,6 +56,9 @@ test('弘前の看板を含む全模型に木や岩がめり込まない', () =>
     signs.some(({ x, z }) => x >= bound.min.x && x <= bound.max.x && z >= bound.min.z && z <= bound.max.z),
   );
   expect(signBounds.length).toBeGreaterThanOrEqual(2);
+  // A tree on the next row used to hide the star from the normal camera.
+  const nebuta = buildings.find(({ min, max }) => min.x < 68 && max.x > 68 && min.z < 63.81 && max.z > 63.81);
+  expect(nebuta?.max.z).toBeGreaterThanOrEqual(64.7);
   const matrix = new Matrix4();
   const part = new Box3();
   function overlaps(group: ReturnType<typeof buildVegetation>, targets: readonly Box3[]) {

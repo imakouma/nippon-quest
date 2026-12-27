@@ -4,6 +4,7 @@ import { NQ as c, type NqColor } from '../palette';
 // Keep the IDs, dimensions and labels separate from the retired bitmap artwork.
 export function landmarkShape(label: string) {
   const name = label.replace(/（[^）]*）|\[[^\]]*\]/gu, '');
+  if (/赤(?:レンガ|れんが|煉瓦)|煉瓦(?:倉庫|蔵)/.test(name)) return 'brickHall';
   if (/ワ・ラッセ/.test(name)) return 'nebutaHall';
   if (/アスパム/.test(name)) return 'pyramid';
   if (/掘立柱/.test(name)) return 'pillars';
@@ -127,6 +128,50 @@ export function landmarkPixels(id: string, label: string, w: number, h: number) 
         for (const x of [4, 15, 26]) rect(x, y - 1, 2, 5, c.brown);
       }
       break;
+    case 'brickHall': {
+      const bank = id === 'iwate-bank';
+      const warehouse = /倉庫|煉瓦蔵/.test(label);
+      const entrance = bank ? 7 : 16;
+      const eaves = warehouse ? 14 : 11;
+      rect(1, eaves, 30, 30 - eaves, c.brick);
+      for (let y = eaves + 1; y < 28; y += 3) {
+        for (let x = 2 + (y % 2) * 2; x < 28; x += 5) rect(x, y, 3, 1, c.vermilion);
+      }
+      roof(0, warehouse ? 5 : 6, 32, warehouse ? 9 : 5, c.slate);
+      if (bank) {
+        // A round corner turret, with a narrow finial and a lit rim on its left.
+        rect(2, 8, 10, 20, c.brick);
+        oval(7, 9, 6, 6, c.night);
+        oval(6, 9, 5, 6, c.slate);
+        rect(3, 6, 1, 4, c.gray);
+        rect(4, 5, 1, 2, c.silver);
+        rect(6, 0, 2, 4, c.slate);
+        rect(5, 3, 4, 1, c.silver);
+        rect(1, 10, 12, 1, c.night);
+        rect(2, 11, 10, 6, c.brick);
+        rect(11, 12, 1, 16, c.bark);
+      }
+      rect(1, eaves, 30, 1, c.paper);
+      rect(1, 19, 30, 1, c.paper);
+      rect(1, 27, 30, 1, c.paper);
+      for (const x of [4, 9, 14, 19, 24, 29]) {
+        for (const y of [eaves + 2, 22]) {
+          if (y === 22 && Math.abs(x - entrance) < 5) continue;
+          if (warehouse && y === 22) continue;
+          rect(x - 2, y, 3, warehouse ? 2 : 5, c.night);
+          rect(x - 2, y, 2, warehouse ? 1 : 4, c.denim);
+          rect(x - 2, y, 2, 1, c.ice);
+          if (!warehouse) rect(x - 1, y - 1, 1, 1, c.paper);
+        }
+      }
+      stone();
+      oval(entrance, 25, 5, 4, c.paper);
+      rect(entrance - 5, 25, 10, 5, c.paper);
+      oval(entrance, 25, 3, 3, c.bark);
+      doorway(entrance, 25);
+      rect(entrance, 25, 1, 6, c.brown);
+      break;
+    }
     case 'nebutaHall':
       rect(0, 4, 32, 27, c.brick);
       rect(0, 8, 32, 20, c.bark);

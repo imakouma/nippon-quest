@@ -62,3 +62,27 @@ it('renders the red louvers of Wa Rasse deterministically', () => {
   expect(render()).toContain(NQ.red);
   expect(render()).toContain(NQ.brick);
 });
+
+it('gives the Iwate bank red brickwork, horizontal stone bands and a corner dome', () => {
+  const width = 64;
+  const pixels = landmarkPixels('iwate-bank', inspections['iwate-bank'].name, width, 56);
+  const rows = Array.from({ length: 56 }, (_, i) => pixels.slice(i * width, (i + 1) * width));
+  const brick = pixels.filter((color) => color === NQ.brick || color === NQ.vermilion);
+  expect(brick.length).toBeGreaterThan(width * 5);
+  expect(
+    rows.filter((row) => row.filter((color) => color === NQ.paper).length > width * 0.7).length,
+  ).toBeGreaterThanOrEqual(2);
+  // The dome widens from a finial at the left corner, above the rest of the roof.
+  expect(rows[8]!.filter(Boolean).length).toBeGreaterThan(rows[4]!.filter(Boolean).length);
+  expect(rows[8]!.slice(0, width / 2)).toContain(NQ.slate);
+  expect(rows[8]!.slice(width / 2).some(Boolean)).toBe(false);
+});
+
+it('recognizes other brick halls and warehouses without treating them as domed banks', () => {
+  for (const name of ['赤れんが郷土館（秋田市）', '金森赤レンガ倉庫', '旧本庄商業銀行煉瓦倉庫']) {
+    const pixels = landmarkPixels('brick-example', name, 48, 40);
+    expect(pixels).toContain(NQ.brick);
+    expect(pixels).toContain(NQ.vermilion);
+    expect(pixels.slice(0, 48 * 3).some(Boolean)).toBe(false);
+  }
+});

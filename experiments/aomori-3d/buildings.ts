@@ -113,6 +113,7 @@ export function buildBuildings(scene: Scenery) {
     const x = object.x / tileSize;
     const z = object.y / tileSize;
     const y = height(x, z);
+    const isSign = object.type === 'landmark' || (object.type === 'event' && object.name.startsWith('ev_'));
     const prop = (key: string) => object.properties?.find((p) => p.name === key)?.value;
     if (object.type === 'structure') {
       const w = (object.width ?? tileSize) / tileSize;
@@ -175,7 +176,7 @@ export function buildBuildings(scene: Scenery) {
       const stage = awajiStage();
       stage.position.set(x, y, z - 0.12);
       s.model(stage);
-    } else if (object.type === 'landmark' || (object.type === 'event' && object.name.startsWith('ev_'))) {
+    } else if (isSign) {
       s.put(box, timber, x, y + 0.41, z - 0.19, 0.145, 0.82, 0.145);
       s.put(soft, 0x643621, x, y + 0.79, z - 0.19, 0.88, 0.62, 0.14);
       s.put(soft, 0xa86738, x, y + 0.79, z - 0.19, 0.8, 0.53, 0.16);
@@ -183,6 +184,9 @@ export function buildBuildings(scene: Scenery) {
     }
     const footprint = s.bounds();
     if (!footprint.isEmpty()) {
+      // A crown one row in front can cover the sign without touching the board.
+      // Only vegetation uses this space. Walking and interaction tiles stay unchanged.
+      if (isSign) footprint.max.z = z + 0.75;
       bounds.push(footprint);
       scene.stamp(s, identity);
     }
