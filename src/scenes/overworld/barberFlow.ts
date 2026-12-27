@@ -44,7 +44,7 @@ export async function openBarberFlow(options: {
         !Number.isInteger(index) ||
         index < 0 ||
         index >= optionCount ||
-        game.player.appearance[lookPart.part] === index ||
+        (game.player.appearance[lookPart.part] ?? 0) === index ||
         game.player.gold < BARBER_PRICE
       ) {
         playSfx('miss');

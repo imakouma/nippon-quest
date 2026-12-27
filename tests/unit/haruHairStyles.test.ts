@@ -38,3 +38,22 @@ it('4種類は髪色が同じでもシルエットが異なり、ショートは
   expect(bounds[3]!.min.y).toBeLessThan(bounds[1]!.min.y);
   expect(bounds[2]!.min.y).toBeGreaterThan(bounds[1]!.min.y);
 });
+
+it('目と輪郭を試したあと、元の顔と選んだ髪型に正確に戻せる', () => {
+  const actor = createHaru({ hair: 6, skin: 3, cloth: 8, hairStyle: 3, eyes: 1, faceShape: 2, eyeColor: 5 });
+  const [head, gaze, hair] = actor.root.getObjectByName('head')!.children as Mesh[];
+  const points = (mesh: Mesh) => mesh.geometry.getAttribute('position').array.slice();
+  const original = [points(head!), points(gaze!), points(hair!)];
+  actor.setEyes(2);
+  const sharp = points(gaze!);
+  actor.setEyes(0);
+  expect(points(gaze!)).not.toEqual(sharp);
+  expect(points(gaze!)).not.toEqual(original[1]);
+  actor.setFaceShape(1);
+  expect(points(head!)).not.toEqual(original[0]);
+  actor.setFaceShape(0);
+  actor.setEyes(1);
+  actor.setFaceShape(2);
+  expect([points(head!), points(gaze!), points(hair!)]).toEqual(original);
+  actor.dispose();
+});

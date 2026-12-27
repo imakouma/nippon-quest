@@ -9,10 +9,12 @@ interface PreviewProps {
   appearance: HeroAppearance;
   children: ComponentChildren;
   onCuts?: (images: string[]) => void;
+  onEyes?: (images: string[]) => void;
+  onFaces?: (images: string[]) => void;
 }
 
 /** Keep the sprite usable during loading and on devices without accelerated 3D. */
-export function HaruPreview({ appearance, children, onCuts }: PreviewProps) {
+export function HaruPreview({ appearance, children, onCuts, onEyes, onFaces }: PreviewProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const portrait = useRef<ReturnType<typeof createPortrait>>(undefined);
   const [ready, setReady] = useState(false);
@@ -38,7 +40,7 @@ export function HaruPreview({ appearance, children, onCuts }: PreviewProps) {
   useLayoutEffect(() => {
     if (!ready || !portrait.current) return;
     try {
-      portrait.current.set(appearance, onCuts);
+      portrait.current.set(appearance, { hairStyle: onCuts, eyes: onEyes, faceShape: onFaces });
       setShown(true);
     } catch {
       portrait.current.dispose();
@@ -46,8 +48,10 @@ export function HaruPreview({ appearance, children, onCuts }: PreviewProps) {
       setShown(false);
       setReady(false);
       onCuts?.([]);
+      onEyes?.([]);
+      onFaces?.([]);
     }
-  }, [ready, appearance, onCuts]);
+  }, [ready, appearance, onCuts, onEyes, onFaces]);
 
   return (
     <div class="nq-haru-preview">
@@ -60,6 +64,8 @@ export function HaruPreview({ appearance, children, onCuts }: PreviewProps) {
         role="img"
         aria-label={t('newGame.lookPreview')}
         data-hair-style={appearance.hairStyle ?? 0}
+        data-eyes={appearance.eyes ?? 0}
+        data-face-shape={appearance.faceShape ?? 0}
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(event.pointerId);
           drag.current = event.clientX;

@@ -313,10 +313,15 @@ describe('フィールドメニューの表示モデル', () => {
     });
   });
 
-  it('床屋を5部位の有料選択肢へ変換する', () => {
+  it('床屋の7項目に新規開始と同じ選択肢があり、現在値は各1件だけ', () => {
     const rows = barberRows(game(), (look) => `${look.hair}-${look.skin}-${look.cloth}`, 30);
-    expect(rows).toHaveLength(32);
-    expect(rows.filter((entry) => entry.tag)).toHaveLength(5);
+    const counts = { hair: 8, hairStyle: 4, eyes: 3, eyeColor: 8, faceShape: 3, skin: 7, cloth: 10 };
+    expect(rows).toHaveLength(43);
+    for (const [part, count] of Object.entries(counts)) {
+      const options = rows.filter((entry) => entry.key.startsWith(`look:${part}:`));
+      expect(options).toHaveLength(count);
+      expect(options.filter((entry) => entry.tag)).toHaveLength(1);
+    }
     expect(rows.filter((entry) => entry.action?.ok).length).toBeGreaterThan(0);
   });
 });

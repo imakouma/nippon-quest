@@ -181,25 +181,41 @@ export function createFace(look?: FaceLook) {
   let cut = look?.hairStyle ?? 0;
   let hair = createHair(material, look?.hair, cut, look?.isMichiru);
   face.add(head, gaze, hair);
-  if (look?.jaw) {
-    const vertices = head.geometry.getAttribute('position');
-    for (let i = 0; i < vertices.count; i++) {
-      const jaw = 1 - T.MathUtils.smoothstep(vertices.getY(i), -46, -14);
-      vertices.setX(i, vertices.getX(i) * (1 + jaw * (look.jaw === 1 ? 0.19 : -0.18)));
+  // Work from the undeformed mesh every time so comparing options never accumulates rounding errors.
+  const cheeksPosition = head.geometry.getAttribute('position');
+  const positions = gaze.geometry.getAttribute('position');
+  let originalHead: Float32Array | undefined;
+  let originalEyes: Float32Array | undefined;
+  let jaw = 0;
+  let eyesStyle = 0;
+  function setFaceShape(next: number) {
+    if (next === jaw) return;
+    jaw = next;
+    originalHead ??= new Float32Array(cheeksPosition.array);
+    for (let i = 0; i < cheeksPosition.count; i++) {
+      const weight = 1 - T.MathUtils.smoothstep(cheeksPosition.getY(i), -46, -14);
+      const width = next === 1 ? 0.19 : next === 2 ? -0.18 : 0;
+      cheeksPosition.setX(i, originalHead[3 * i]! * (1 + weight * width));
     }
+    cheeksPosition.needsUpdate = true;
     head.geometry.computeVertexNormals();
   }
-  // The closed eyelid follows the surface even as the eyes narrow.
-  const positions = gaze.geometry.getAttribute('position');
-  if (look?.eyes) {
-    for (let i = 0; i < positions.count; i++) {
+  function setEyes(next: number) {
+    if (next === eyesStyle) return;
+    eyesStyle = next;
+    originalEyes ??= new Float32Array(positions.array);
+    positions.array.set(originalEyes);
+    for (let i = 0; next && i < positions.count; i++) {
       const x = positions.getX(i);
       const y = positions.getY(i);
-      const py = -3 + (y + 3) * 0.77 + (look.eyes === 1 ? 3 : -3);
+      const outer = (Math.abs(x) - 33) / 16;
+      const py = -3 + (y + 3) * 0.77 + (next === 1 ? 3 - 3 * outer : -3 + 4 * outer);
       positions.setXYZ(i, x, py, positions.getZ(i) + depth(x, py) - depth(x, y));
     }
+    positions.needsUpdate = true;
     gaze.geometry.computeVertexNormals();
   }
+  // A blink ends at the same closed eyelid for all three eye shapes.
   const closed = positions.clone();
   for (let i = 0; i < positions.count; i++) {
     const x = positions.getX(i),
@@ -209,9 +225,13 @@ export function createFace(look?: FaceLook) {
   }
   gaze.geometry.morphAttributes.position = [closed];
   gaze.updateMorphTargets();
+  setFaceShape(look?.jaw ?? 0);
+  setEyes(look?.eyes ?? 0);
   return {
     face,
     material,
+    setEyes,
+    setFaceShape,
     setHairStyle(next: number) {
       if (next === cut) return;
       const replacement = createHair(material, look?.hair, next, look?.isMichiru);

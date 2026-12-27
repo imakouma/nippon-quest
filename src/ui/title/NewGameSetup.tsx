@@ -1,23 +1,15 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { NewGameOptions } from '../../core/state/newGame';
 import { UNNAMED_HERO } from '../../core/state/newGame';
-import {
-  HERO_CLOTH,
-  HERO_HAIR,
-  HERO_HAIR_STYLES,
-  HERO_EYE_STYLES,
-  HERO_SKIN,
-  heroLook,
-  walkFrame,
-} from '../../rendering/characters';
+import { HERO_HAIR_STYLES, HERO_EYE_STYLES, heroLook, walkFrame } from '../../rendering/characters';
 import {
   HERO_DETAIL_H,
   HERO_DETAIL_W,
   HERO_FACE_SHAPES,
-  HERO_IRIS_COLORS,
   heroDetailSheet,
 } from '../../rendering/heroHighDetail';
 import { HARU_APPEARANCE } from '../../shared/haruAppearance';
+import { PALETTES, STEPS } from '../appearanceOptions';
 import { HaruPreview } from '../HaruPreview';
 import { t } from '../i18n';
 import { useModalFocus } from '../useModalFocus';
@@ -27,19 +19,11 @@ type Appearance = NonNullable<NewGameOptions['appearance']>;
 type LookPart = keyof Appearance;
 type ShapePart = 'hairStyle' | 'eyes' | 'faceShape';
 
-const PALETTES = { hair: HERO_HAIR, skin: HERO_SKIN, cloth: HERO_CLOTH, eyeColor: HERO_IRIS_COLORS };
 const SHAPES = {
   hairStyle: { count: HERO_HAIR_STYLES, crop: [16, 36, 64, 43] },
   eyes: { count: HERO_EYE_STYLES, crop: [32, 65, 34, 17] },
   faceShape: { count: HERO_FACE_SHAPES, crop: [23, 55, 52, 34] },
 } as const;
-const STEPS = [
-  { label: 'hair', parts: ['hairStyle', 'hair'] },
-  { label: 'eyes', parts: ['eyes', 'eyeColor'] },
-  { label: 'face', parts: ['faceShape', 'skin'] },
-  { label: 'cloth', parts: ['cloth'] },
-] as const;
-
 // The walking sheet reserves headroom above the sprite that the setup portrait can omit.
 const PORTRAIT_TOP = 28;
 
@@ -93,7 +77,11 @@ export function NewGameSetup({
 }) {
   const [appearance, setAppearance] = useState<Appearance>(HARU_APPEARANCE);
   const [cuts, setCuts] = useState<string[]>([]);
+  const [eyes, setEyes] = useState<string[]>([]);
+  const [faces, setFaces] = useState<string[]>([]);
+  const thumbnails = { hairStyle: cuts, eyes, faceShape: faces };
   const [step, setStep] = useState(0);
+  const active = STEPS[step]!;
   const headingRef = useRef<HTMLHeadingElement>(null);
   const move = (offset: number) => {
     setStep(step + offset);
@@ -139,7 +127,12 @@ export function NewGameSetup({
       <h2 id="nq-new-game-title">{t('newGame.title')}</h2>
       <section class="nq-new-game-look">
         <div class="nq-look-preview">
-          <HaruPreview appearance={appearance} onCuts={setCuts}>
+          <HaruPreview
+            appearance={appearance}
+            onCuts={active.label === 'hair' ? setCuts : undefined}
+            onEyes={active.label === 'eyes' ? setEyes : undefined}
+            onFaces={active.label === 'face' ? setFaces : undefined}
+          >
             <AvatarPreview appearance={appearance} />
           </HaruPreview>
         </div>
@@ -148,10 +141,10 @@ export function NewGameSetup({
             {t('newGame.step', {
               current: step + 1,
               total: STEPS.length,
-              label: t(`newGame.${STEPS[step]!.label}`),
+              label: t(`newGame.${active.label}`),
             })}
           </h3>
-          {STEPS[step]!.parts.map((part) => {
+          {active.parts.map((part) => {
             const label = t(`newGame.${part === 'eyes' ? 'eyeShape' : part}`);
             const colors = part in PALETTES ? PALETTES[part as keyof typeof PALETTES] : undefined;
             const shape = colors ? undefined : (part as ShapePart);
@@ -168,8 +161,8 @@ export function NewGameSetup({
                       aria-pressed={(appearance[part] ?? 0) === value}
                       onClick={() => choose(part, value)}
                     >
-                      {shape === 'hairStyle' && cuts[value] ? (
-                        <img src={cuts[value]} alt="" />
+                      {shape && thumbnails[shape][value] ? (
+                        <img src={thumbnails[shape][value]} alt="" />
                       ) : (
                         shape && <AvatarPreview appearance={{ ...appearance, [part]: value }} part={shape} />
                       )}

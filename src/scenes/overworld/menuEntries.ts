@@ -102,10 +102,12 @@ function setLines(content: ContentIndex, gs: GameState, item: Item): string[] {
 
 export const LOOK_PARTS: readonly { part: keyof HeroLook; key: string }[] = [
   { part: 'hair', key: 'lookHair' },
-  { part: 'skin', key: 'lookSkin' },
-  { part: 'cloth', key: 'lookCloth' },
   { part: 'hairStyle', key: 'lookHairStyle' },
   { part: 'eyes', key: 'lookEyes' },
+  { part: 'eyeColor', key: 'lookEyeColor' },
+  { part: 'faceShape', key: 'lookFaceShape' },
+  { part: 'skin', key: 'lookSkin' },
+  { part: 'cloth', key: 'lookCloth' },
 ];
 
 export function menuTabs(mistakeCount: number): {
@@ -261,19 +263,19 @@ export function barberRows(game: GameState, heroArt: (look: HeroLook) => string,
       .split(',')
       .map((name, index): BarberRow => {
         const look = { ...appearance, [part]: index };
-        const selected = appearance[part] === index;
+        const selected = (appearance[part] ?? 0) === index;
         const affordable = game.player.gold >= price;
-        const art = heroArt(look);
+        // 色見本は画像不要。試着や2Dの見本に必要な分だけ歩行シートを作る。
+        let art: string | undefined;
         return {
           key: `look:${part}:${index}`,
           appearance: look,
           name: t('field.lookName', { part: t(`field.${key}`), name }),
-          icon: art,
-          art,
+          getIcon: () => (art ??= heroArt(look)),
           known: true,
           tag: selected ? t('field.lookNow') : undefined,
           right: selected ? undefined : t('field.townPrice', { n: price }),
-          sub: t('field.lookSub', { part: t(`field.${key}`) }),
+          sub: t(`field.${key}`),
           lines: selected ? [t('field.barberCurrent')] : [t('field.barberPrice', { n: price })],
           action: selected ? null : { label: t('field.barberChange', { n: price }), ok: affordable },
         };

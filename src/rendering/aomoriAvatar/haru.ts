@@ -14,7 +14,7 @@ export function createHaru(appearance?: HeroAppearance) {
   const skin = appearance?.skin === HARU_APPEARANCE.skin ? undefined : look?.skin;
   const jacket = appearance?.cloth === HARU_APPEARANCE.cloth ? undefined : look?.top;
   const outfit = createOutfit(root, skin, jacket);
-  const { face, blink, material, setHairStyle } = createFace(
+  const { face, blink, material, setHairStyle, setEyes, setFaceShape } = createFace(
     look && {
       skin,
       hair: appearance?.hair === HARU_APPEARANCE.hair ? undefined : look.hair,
@@ -68,5 +68,5 @@ export function createHaru(appearance?: HeroAppearance) {
     // The face owns its material. The outfit's fabric is shared across actors.
     material.dispose();
   }
-  return { root, animate, setHairStyle, dispose };
+  return { root, animate, setHairStyle, setEyes, setFaceShape, dispose };
 }

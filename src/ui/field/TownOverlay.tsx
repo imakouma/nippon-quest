@@ -3,8 +3,9 @@
  * ロジックは持たない（中身は Overworld が GameState と content から作って渡す）。
  * 操作：↑↓ えらぶ / Z・Enter きめる（かう・つくる・うける）/ X・Esc とじる。
  */
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { HeroAppearance } from '../../rendering/characters';
+import { PALETTES } from '../appearanceOptions';
 import { HaruPreview } from '../HaruPreview';
 import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
@@ -21,6 +22,7 @@ export interface TownRow {
   name: string;
   /** どうぐの アイコン（data URL） */
   icon?: string;
+  getIcon?: () => string;
   /** リストの 右はしの ひとこと（ねだん） */
   right?: string;
   /** 右の せつめいの 名前の下の ひとこと（無ければ right） */
@@ -68,6 +70,8 @@ export function TownOverlay({
   onClose,
 }: TownOverlayProps) {
   const [cuts, setCuts] = useState<string[]>([]);
+  const [eyes, setEyes] = useState<string[]>([]);
+  const [faces, setFaces] = useState<string[]>([]);
   const [selectedIndex, setSel] = useState(() =>
     Math.max(
       0,
@@ -76,6 +80,16 @@ export function TownOverlay({
   );
   const sel = Math.min(selectedIndex, Math.max(0, rows.length - 1));
   const row = rows[sel];
+  const groups = useMemo(() => {
+    const parts: Record<string, TownRow[]> = {};
+    if (icon === 'role-barber') {
+      for (const option of rows) {
+        const part = option.key.split(':')[1] ?? option.key;
+        (parts[part] ??= []).push(option);
+      }
+    }
+    return Object.entries(parts);
+  }, [icon, rows]);
   const dialogRef = useRef<HTMLDivElement>(null);
   const selectedControl = icon === 'role-barber' ? '.nq-barber-choice.nq-focus' : '.nq-town-list .nq-focus';
   useModalFocus(dialogRef, selectedControl);
@@ -130,6 +144,19 @@ export function TownOverlay({
         return;
       }
       const L = live.current;
+      if (groups.length && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        const current = rows[L.sel]!;
+        const group = groups.findIndex(([, options]) => options.includes(current));
+        const step = e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 1;
+        const vertical = e.key === 'ArrowUp' || e.key === 'ArrowDown';
+        const [, options] = groups[vertical ? (group + step + groups.length) % groups.length : group]!;
+        const next = vertical
+          ? (options.find((option) => option.tag) ?? options[0]!)
+          : options[(options.indexOf(current) + step + options.length) % options.length]!;
+        L.pick(rows.indexOf(next), true);
+        e.preventDefault();
+        return;
+      }
       switch (e.key) {
         case 'ArrowUp':
         case 'ArrowLeft':
@@ -157,16 +184,10 @@ export function TownOverlay({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [icon]);
+  }, [icon, groups, rows]);
 
   if (icon === 'role-barber') {
-    const groups = Object.values(
-      rows.reduce<Record<string, TownRow[]>>((all, option) => {
-        const part = option.key.split(':')[1] ?? option.key;
-        (all[part] ??= []).push(option);
-        return all;
-      }, {}),
-    );
+    const thumbnails: Record<string, string[]> = { hairStyle: cuts, eyes, faceShape: faces };
     return (
       <div
         ref={dialogRef}
@@ -190,8 +211,8 @@ export function TownOverlay({
           <div class="nq-barber-main">
             <div class="nq-barber-preview">
               {row?.appearance ? (
-                <HaruPreview appearance={row.appearance} onCuts={setCuts}>
-                  <img src={row.icon} alt={t('newGame.lookPreview')} />
+                <HaruPreview appearance={row.appearance} onCuts={setCuts} onEyes={setEyes} onFaces={setFaces}>
+                  <img src={row.getIcon?.() ?? row.icon} alt={t('newGame.lookPreview')} />
                 </HaruPreview>
               ) : (
                 row?.icon && <img src={row.icon} alt={t('newGame.lookPreview')} />
@@ -202,39 +223,47 @@ export function TownOverlay({
               ))}
             </div>
             <div class="nq-barber-controls">
-              {groups.map((options) => (
-                <fieldset key={options[0]!.key.split(':')[1]}>
-                  <legend>{options[0]!.name.split('：')[0]}</legend>
-                  <div class="nq-barber-options">
-                    {options.map((option) => {
-                      const index = rows.indexOf(option);
-                      const cut =
-                        option.key.startsWith('look:hairStyle:') && cuts[option.appearance?.hairStyle ?? 0];
-                      return (
-                        <button
-                          key={option.key}
-                          type="button"
-                          class={`nq-barber-choice ${index === sel ? 'nq-focus' : ''}`}
-                          data-row-index={index}
-                          aria-label={displayText(option.name)}
-                          aria-pressed={!!option.tag}
-                          aria-current={index === sel ? 'true' : undefined}
-                          onFocus={() => pick(index)}
-                          onPointerEnter={() => pick(index)}
-                          onClick={() => pick(index)}
-                        >
-                          {cut ? (
-                            <img class="nq-haru-cut" src={cut} alt="" />
-                          ) : (
-                            option.icon && <img src={option.icon} alt="" />
-                          )}
-                          {option.tag && <span>✓</span>}
-                        </button>
-                      );
-                    })}
+              {groups.map(([part, options]) => {
+                const label = options[0]!.sub ?? options[0]!.name.split('：')[0];
+                const colors = PALETTES[part as keyof typeof PALETTES];
+                return (
+                  <div key={part} class="nq-barber-group" role="group" aria-label={label}>
+                    <span>{label}</span>
+                    <div class={`nq-barber-options ${colors ? '' : 'nq-barber-shapes'}`}>
+                      {options.map((option, value) => {
+                        const index = rows.indexOf(option);
+                        const thumbnail = thumbnails[part]?.[value];
+                        return (
+                          <button
+                            key={option.key}
+                            type="button"
+                            class={`nq-barber-choice ${index === sel ? 'nq-focus' : ''}`}
+                            style={colors ? { backgroundColor: colors[value] } : undefined}
+                            data-row-index={index}
+                            aria-label={displayText(option.name)}
+                            aria-pressed={!!option.tag}
+                            aria-current={index === sel ? 'true' : undefined}
+                            onFocus={() => pick(index)}
+                            onClick={() => pick(index)}
+                          >
+                            {!colors && (
+                              <>
+                                <img
+                                  class={thumbnail ? 'nq-haru-cut' : undefined}
+                                  src={thumbnail || option.getIcon?.() || option.icon}
+                                  alt=""
+                                />
+                                <span class="nq-barber-shape-name">{option.name.split('：')[1]}</span>
+                              </>
+                            )}
+                            {option.tag && <span class="nq-barber-mark">✓</span>}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </fieldset>
-              ))}
+                );
+              })}
             </div>
           </div>
           <footer class="nq-barber-foot">
