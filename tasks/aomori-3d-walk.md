@@ -8,7 +8,7 @@
 
 [町の原図](../maps/aomori-town.json)の地面・屋根・装飾を[3Dの町並み](../experiments/aomori-3d/appleTown.ts)に対応付ける。青森フィールドと同じカメラ、主人公・ミチル、瓦屋根、果樹のモデルを使う。通行、住人との会話、買い物、出入口は本編の原図と処理を使う。WebGL 2 のハードウェア描画が利用できない場合は既存の町画面を表示する。
 
-町の3D表示は [PR #323](https://github.com/imakouma/nippon-quest/pull/323) で公開。道と町外れの景観は [PR #330](https://github.com/imakouma/nippon-quest/pull/330) で公開。正規ローカルでは住人12人を立体モデルで表示し、移動と向きに歩行を連動させる。
+町の3D表示は [PR #323](https://github.com/imakouma/nippon-quest/pull/323) で公開。道と町外れの景観は [PR #330](https://github.com/imakouma/nippon-quest/pull/330) で公開。正規ローカルでは[住人12人](../experiments/aomori-3d/townResident.ts)を立体モデルで表示し、移動と向きに歩行を連動させる。頭巾をかぶる3人は前髪の上から襟足の結び目まで布のふちを通す。[頭巾の検査](../tests/unit/townResident.test.ts)で前髪の分け目に布が出ず、頭頂部から髪が突き出ないことを確認する。
 
 - [地面と水際](../experiments/aomori-3d/appleTownGround.ts)は原図の道路を石畳にし、広場の中心にりんごの象嵌を置く。東西の路地には飛び石を敷き、南の出口からは森の中へ道を延ばす。
 - [町の外周](../experiments/aomori-3d/appleTownScenery.ts)は西の川と河原、北の砂浜と小舟、東の果樹園、南の林に分ける。柵の外は背景専用で、移動可能な範囲は変えない。

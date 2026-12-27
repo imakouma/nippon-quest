@@ -81,6 +81,25 @@ const ball = new T.SphereGeometry(1, 12, 8);
 const detail = new T.SphereGeometry(1, 8, 5);
 const hoop = new T.TorusGeometry(9, 1.2, 5, 20);
 const box = new T.BoxGeometry();
+// A folded hem rises over the fringe and slopes down to the knot at the nape.
+// A full ellipsoid here would show through the parting and cover the forehead.
+const kerchief = new T.LatheGeometry(
+  [
+    new T.Vector2(0, 0),
+    new T.Vector2(35, 0),
+    new T.Vector2(38, 1),
+    new T.Vector2(39, 3),
+    new T.Vector2(38, 5),
+    new T.Vector2(36, 6),
+    new T.Vector2(36, 10),
+    new T.Vector2(33, 17),
+    new T.Vector2(27, 23),
+    new T.Vector2(19, 28),
+    new T.Vector2(10, 31),
+    new T.Vector2(0, 32),
+  ],
+  24,
+).rotateX(-0.29);
 
 // Batch by joint, so buttons, hair locks and facial features add no draw calls.
 function joint(parent: T.Object3D, cloth: T.Material, pivot: Triple) {
@@ -126,7 +145,8 @@ function makeHead(torso: T.Mesh<T.BufferGeometry, T.Material>, look: Look, skin:
     add(0xeb9478, [s * 17, -10, 21.4], [3.8, 1.7, 1.5]);
     add(hair, [s * 11, 6, 26.3], [6.8, 1.4, 1.4], s * 0.11);
     add(hair, [s * 27, 11, 7], [6, 17, 12], s * 0.25);
-    if (style !== 'band') add(hairLight, [s * 15, 19, 20], [10, 21, 9], s * 0.89);
+    if (style === 'kerchief') add(hairLight, [s * 13, 17, 20], [9, 19, 9], s * 0.89);
+    else if (style !== 'band') add(hairLight, [s * 15, 19, 20], [10, 21, 9], s * 0.89);
     if (style === 'bob' || style === 'brim' || style === 'kerchief') {
       add(hair, [s * 24, -7, -13], [12, 18, 16], s * 0.28);
       add(hairLight, [s * 30, -8, -10], [7, 13, 14], s * 0.58);
@@ -151,9 +171,9 @@ function makeHead(torso: T.Mesh<T.BufferGeometry, T.Material>, look: Look, skin:
     add(hairLight, [0, 37, -17], [18, 16, 17]);
     add(trim, [10, 35, -2], [12, 4, 5], 0.24);
   } else if (style === 'kerchief') {
-    add(trim, [0, 19, -8], [36, 25, 36]);
-    add(trim, [0, 2, -36], [9, 8, 8]);
-    for (const s of [-1, 1]) add(trim, [s * 10, -4, -38], [12, 5, 4], -s * 0.6);
+    add(trim, [0, 14, -4], [1, 1, 1], 0, kerchief);
+    add(trim, [0, 4, -40], [9, 8, 8]);
+    for (const s of [-1, 1]) add(trim, [s * 10, -2, -40], [12, 5, 4], -s * 0.6);
   } else if (style === 'band') {
     taper(trim, 17, 36, 36, 11, 1.07);
     add(trim, [30, 18, -17], [14, 5, 6], 0.45);
