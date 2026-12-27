@@ -16,5 +16,11 @@
 
 - [公開対象の差分 #335](https://github.com/imakouma/nippon-quest/pull/335) は北海道・東北のみ。全国版は[東京の工房](http://127.0.0.1:4174/experiments/aomori-3d/index.html?town=tokyo&room=smith)から「そとへ」→「町の ちず」→上の町名で移動できる。
 - 40町には市場・工房・宿・床屋が計160軒、民家が480軒ある。各町の店、工房、住まい、壁の飾りを用意した。神戸では本編の帰着位置から一歩も動かずに入り直せる。歩行は上下左右のまま。
-- 3D版の検査493件と本編の住人・小物50件が通過。東京と沖縄の市場と工房でPCの入退室、会話と町の往復を確認。iPhone 13相当のWebKitとPixel 5相当のChromiumでも縦横でタップ、会話、扉への復帰を確認。実機検証はしていない。
+- 統合後の3D版494件と本編の関連59件が通過。東京と沖縄の市場と工房でPCの入退室、会話と町の往復を確認。iPhone 13相当のWebKitとPixel 5相当のChromiumでも縦横でタップ、会話、扉への復帰を確認。実機検証はしていない。
 - 再確認には `pnpm --dir experiments/aomori-3d test` と `node experiments/aomori-3d/check-northern-interiors.mjs http://127.0.0.1:4174/experiments/aomori-3d/index.html .cache/towns all sample tokyo,okinawa` を使用する。町ごとの全戸巡回は `pc added` を指定する。
+
+## 公開と統合の結果
+
+- [PR #335](https://github.com/imakouma/nippon-quest/pull/335) は20項目の検査後に本番へ反映（7bbb83f81）。本番URLで7町の代表の店と地図の計106軒を確認。札幌の全8軒で入退室し、フィールドから町に戻れることを確認。東京の工房は公開対象外であることも確認した。
+- 全国版の実装は cad4f3aa3、ローカル統合は d209169ec。4174のPCブラウザで47町の全746軒に入り、元の扉の前に戻れることを確認した。本編はPC、iPhone 13相当、Pixel 5相当で入退室・会話の12件に合格。全件検査は3,625件が通り、教材検証・ビルド・性能検査も合格。
+- 共通スマホ検査の通し実行では187件合格。iPhone相当の64件目、小4理科の問題 600963ece2ca でページ読み込みが60秒を超えた。単独で2回合格。iPhone相当の教材51件とゲーム等43件を別々に実行すると全件合格し、Android相当は全94件が通った。

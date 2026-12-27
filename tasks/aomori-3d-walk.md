@@ -4,7 +4,7 @@
 
 ## 町と室内の対応範囲
 
-2026-12-28 に[全国47町・746軒](all-town-interiors.md)をローカル版に追加した。北海道・東北の7町106軒を[本番反映の対象](https://github.com/imakouma/nippon-quest/pull/335)とし、残る40町640軒はローカルのみ。下記は青森での開発経緯。
+2026-12-28 に[全国47町・746軒](all-town-interiors.md)をローカル版に追加した。北海道・東北の7町106軒を[PR #335](https://github.com/imakouma/nippon-quest/pull/335)で公開し、残る40町640軒はローカルのみ。下記は青森での開発経緯。
 
 ## 本編のりんごの町
 
