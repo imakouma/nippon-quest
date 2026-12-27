@@ -10,7 +10,13 @@ const sides = [-1, 1];
 
 // Hair, sleeves, apron or waistcoat, and accent follow the town sprite sheets
 // picked by townNpcSpriteId. The apple seller has silver hair under her kerchief.
-const costumes: Record<Service, [number, number, number, number]> = {
+type Costume = Service | 'guide' | 'elder' | 'traveller' | 'baker' | 'student';
+const costumes: Record<Costume, [number, number, number, number]> = {
+  guide: [0x34263c, ivory, 0xb9702c, 0xffdfb8],
+  elder: [0xafa1b8, 0x778061, 0x4c473e, ivory],
+  traveller: [0x552732, 0xd06427, 0xaa4023, 0xe7b577],
+  baker: [0x6f3936, 0xf9dcb7, 0xd38a46, 0xffdebb],
+  student: [0x382431, 0x285348, 0x254337, ivory],
   shop: [0x8e8391, ivory, navy, crimson],
   inn: [0x6a5067, 0x78314c, 0xefbe92, ivory],
   smith: [0x3c2531, 0xe7ae78, 0x7a4029, crimson],
@@ -59,7 +65,7 @@ function uniformCap(a: RoomArt, captain: boolean) {
   }
 }
 
-export function shopkeeper(a: RoomArt, role: Service) {
+export function shopkeeper(a: RoomArt, role: Costume) {
   const [hair, coat, apron, accent] = costumes[role];
   const skin = role === 'smith' || role === 'arena' ? 0xe69961 : 0xffce98;
   const uniform = role === 'arena' || role === 'review-exchange';
@@ -95,9 +101,25 @@ export function shopkeeper(a: RoomArt, role: Service) {
       a.oval(hair, s * 0.079, 1.052, 0.375, 0.185, 0.08, 0.072, s * 0.26, s * 0.083);
     }
   }
-  if (role === 'shop' || role === 'dex') glasses(a);
+  if (role === 'shop' || role === 'dex' || role === 'student') glasses(a);
   if (uniform) return uniformCap(a, role === 'arena');
-  if (role === 'smith') {
+  if (role === 'traveller') {
+    a.cylinder(accent, 0, 1.45, 0, 0.479, 0.056);
+    a.cylinder(accent, 0, 1.55, 0, 0.374, 0.19, 0.325);
+    a.cylinder(0x83503a, 0, 1.51, 0, 0.377, 0.068, 0.366);
+    a.box(gold, 0.13, 1.51, 0.353, 0.082, 0.067, 0.026);
+  } else if (role === 'guide') {
+    a.cylinder(ivory, 0, 1.455, -0.018, 0.39, 0.068, 0.364);
+    for (const s of sides) a.oval(ivory, 0.245 + 0.072 * s, 1.54, 0.228, 0.135, 0.222, 0.124, 0, -s * 0.67);
+  } else if (role === 'baker') {
+    a.oval(accent, 0, 1.45, -0.093, 0.878, 0.475, 0.78);
+    for (const s of sides)
+      for (let i = 0; i < 3; i++) a.oval(hair, s * 0.322, 0.993 - i * 0.107, 0.102, 0.147, 0.146, 0.139);
+  } else if (role === 'student') {
+    a.oval(hair, 0.016, 1.59, -0.05, 0.098, 0.178, 0.11, 0, 0.7);
+  } else if (role === 'elder') {
+    for (const s of sides) a.oval(hair, s * 0.319, 1.17, -0.133, 0.283, 0.429, 0.399);
+  } else if (role === 'smith') {
     for (let i = -2; i <= 2; i++)
       a.oval(hair, i * 0.129, 1.514 - Math.abs(i) * 0.053, -0.053, 0.221, 0.383, 0.303, 0, -0.52);
     a.cylinder(crimson, 0, 1.403, 0, 0.416, 0.131, 0.401);

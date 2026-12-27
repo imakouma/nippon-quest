@@ -1,10 +1,12 @@
 import { Scenery } from './scenery';
 import { drawPiece } from './interior/models';
-import { townStart, nearField } from './interior/plan';
+import { residentModels } from './interior/residents';
 import { expect, test } from 'vitest';
 import town from '../../maps/aomori-town.json';
 import {
   homes,
+  townStart,
+  nearField,
   roomLayout,
   availableDoor,
   walkTown,
@@ -104,4 +106,19 @@ test('家具と店員の立体モデルが通路にはみ出さない', () => {
       expect(Math.abs(min.y), tag).toBeLessThan(0.055);
       expect(max.y, tag).toBeGreaterThan(0.15);
     }
+});
+
+test('散策版の町で通行を塞ぐ全員に実際のモデルがある', () => {
+  const expected = town.layers.flatMap((l) => l.objects ?? []).filter((o) => o.type === 'npc');
+  expect(expected).toHaveLength(12);
+  const drawn = new Set<string>();
+  for (const { x, z, model } of residentModels()) {
+    const { min, max } = model.bounds();
+    expect(max.y - min.y).toBeGreaterThan(1);
+    expect(walkTown({ x, z })).toBe(false);
+    expect(Math.abs((min.x + max.x) / 2 - x)).toBeLessThan(0.15);
+    expect(Math.abs((min.z + max.z) / 2 - z)).toBeLessThan(0.15);
+    drawn.add(x + ',' + z);
+  }
+  expect(drawn).toEqual(new Set(expected.map((o) => o.x / town.tilewidth + ',' + o.y / town.tileheight)));
 });

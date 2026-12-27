@@ -29,7 +29,12 @@ export type House = {
   approach: Point;
   family: number;
 };
-const occupied = new Set(npcs.map((o) => (o.y / town.tileheight) * town.width + o.x / town.tilewidth));
+export const townPeople = npcs.map((o) => ({
+  ...at(o),
+  name: o.name || String(o.id),
+  role: String(o.properties?.find((p) => p.name === 'role')?.value ?? 'talk'),
+}));
+const occupied = new Set(townPeople.map(({ x, z }) => z * town.width + x));
 export function walkTown({ x, z }: Point) {
   const i = z * town.width + x;
   return x >= 0 && x < town.width && z >= 0 && z < town.height && collision[i] === 0 && !occupied.has(i);
@@ -39,9 +44,8 @@ export const homes: House[] = bg.flatMap((tile, i) => {
   if (tile !== 21) return [];
   const x = i % town.width,
     z = Math.floor(i / town.width);
-  const keeper = npcs.find((o) => at(o).x === x && at(o).z === z + 1);
-  const kind = keeper?.properties?.find((p) => p.name === 'role')?.value;
-  const role = services.find((r) => r === kind) ?? 'home';
+  const keeper = townPeople.find((p) => p.x === x && p.z === z + 1);
+  const role = services.find((r) => r === keeper?.role) ?? 'home';
   return [
     {
       id: role === 'home' ? 'house-' + x + '-' + z : role,

@@ -7,8 +7,8 @@ import { FieldInput, swipeTurn } from '../input';
 import { Walk, Orbit } from '../walk';
 import { Scenery } from '../scenery';
 import labels from '../content/appleTown.json';
-import { RoomArt } from './art';
-import { shopkeeper } from './keeper';
+import { Matrix4 } from 'three';
+import { residentModels } from './residents';
 import { homes, availableDoor, nearField, walkTown, townStart, type House } from './plan';
 import { visitRoom } from './room';
 
@@ -39,9 +39,8 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
   const input = new FieldInput(orbit);
   const view = createFieldRenderer(canvas, context, orbit, undefined, true);
   const people = new Scenery();
-  for (const h of homes) {
-    if (h.role !== 'home') shopkeeper(new RoomArt(people, h.x, h.z + 1), h.role);
-  }
+  const identity = new Matrix4();
+  for (const { model } of residentModels()) people.stamp(model, identity);
   view.scene.add(people.finish());
   let inside = false,
     map = false;
