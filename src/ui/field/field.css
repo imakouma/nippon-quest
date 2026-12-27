@@ -36,6 +36,12 @@
 .nq-virtual-stick.is-active {
   opacity: 0.68;
 }
+/* WebKitで指の下へ動いたつまみにタッチ対象が移り、押下が取り消されるのを防ぐ。 */
+.nq-virtual-stick-cross,
+.nq-virtual-stick-cross::before,
+.nq-virtual-stick-knob {
+  pointer-events: none;
+}
 .nq-virtual-stick-cross,
 .nq-virtual-stick-cross::before {
   position: absolute;
