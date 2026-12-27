@@ -212,9 +212,40 @@ const interiors: Record<Service, Furnishing[]> = {
     item('till', 9, 2),
   ],
 };
-function northernLayout(h: House): Furnishing[] {
-  const dining = h.town === 'iwate' || h.town === 'akita' || h.town === 'miyagi';
-  const winter = h.town === 'hokkaido' || h.town === 'akita';
+const diningRooms = new Set<TownId>([
+  'iwate',
+  'akita',
+  'miyagi',
+  'tochigi',
+  'gunma',
+  'tokyo',
+  'kanagawa',
+  'toyama',
+  'fukui',
+  'nagano',
+  'shizuoka',
+  'aichi',
+  'mie',
+  'kyoto',
+  'hyogo',
+  'osaka',
+  'nara',
+  'shimane',
+  'yamaguchi',
+  'hiroshima',
+  'kagawa',
+  'fukuoka',
+  'nagasaki',
+  'kumamoto',
+  'miyazaki',
+  'kagoshima',
+]);
+const metalShops = new Set<TownId>(['iwate', 'niigata', 'toyama', 'gifu', 'hyogo', 'osaka']);
+export const snowTowns = new Set<TownId>(['hokkaido', 'akita', 'niigata', 'toyama', 'fukui', 'nagano']);
+
+function townLayout(h: House): Furnishing[] {
+  const dining = diningRooms.has(h.town);
+  const winter = snowTowns.has(h.town);
   if (h.role === 'home') {
     const pieces = residential[h.family]!.map((f) =>
       f.kind === 'appleBasket' ? item('keepsake', f.x, f.z) : f,
@@ -248,7 +279,7 @@ function northernLayout(h: House): Furnishing[] {
   }
   if (h.role === 'smith')
     return [
-      ...(h.town === 'iwate' ? [item('forge', 0, 0)] : [item('bookcase', 0, 0), item('keepsake', 2, 0)]),
+      ...(metalShops.has(h.town) ? [item('forge', 0, 0)] : [item('bookcase', 0, 0), item('keepsake', 2, 0)]),
       item('toolRack', 3, 0),
       item('toolRack', 10, 0),
       item('keepsake', 3, 4),
@@ -256,7 +287,7 @@ function northernLayout(h: House): Furnishing[] {
       item('stool', 10, 5),
       item('workbench', 9, 3),
       item('dresser', 7, 0),
-      ...(h.town === 'iwate' ? [item('anvil', 1, 5)] : [item('desk', 1, 5)]),
+      ...(metalShops.has(h.town) ? [item('anvil', 1, 5)] : [item('desk', 1, 5)]),
     ];
   if (h.role === 'inn')
     return [
@@ -275,7 +306,7 @@ function northernLayout(h: House): Furnishing[] {
 export function roomLayout(house: House): Furnishing[] {
   const pieces =
     house.town !== 'aomori'
-      ? northernLayout(house)
+      ? townLayout(house)
       : house.role === 'home'
         ? [...residential[house.family]!]
         : [...interiors[house.role]];

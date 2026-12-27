@@ -3,10 +3,16 @@ import { createRng } from '../../src/core/rng';
 import { townMaps } from './interior/towns';
 import { RoomArt } from './interior/art';
 import { harbour } from './appleTownScenery';
-import { type NorthTown, isCity } from './northernTownGround';
+import { type NorthTown, isCity, hasPort } from './northernTownGround';
 import { clockHouse } from './hokkaidoCity';
-import { hall, civic } from './ouSouthSites';
-import { ouNorthModel } from './ouNorth';
+import { civic } from './ouSouthSites';
+import { broadcast, marunouchi } from './tokyoBaySkyline';
+import { coast } from './coast';
+import { itsukushimaGate } from './chugokuHeritage';
+import { dinosaur } from './hokurikuCity';
+import { float } from './kantoNorthCity';
+import { grove, townCrop, plazaAnimal } from './townGarden';
+import { fountain, hotSpringTile, plazaCastle, plazaShrine, plazaPagoda } from './townPlaza';
 import { kanto } from './ouNorthCity';
 import { train } from './ouNorthScenery';
 import type { Scenery } from './scenery';
@@ -24,6 +30,7 @@ function plant(world: Scenery, x: number, z: number, tile: number, h: number) {
   const evergreen = tile === 69 || tile === 70;
   const snow = tile === 70;
   const tree = new RoomArt(world, x, z);
+  if (tile === 71 || tile === 73) return grove(tree, tile, h);
   tree.cylinder(wood, 0, h * 0.25, 0, h * 0.077, h * 0.5, h * 0.045);
   if (evergreen) {
     for (let i = 0; i < 3; i++) {
@@ -56,12 +63,12 @@ function plant(world: Scenery, x: number, z: number, tile: number, h: number) {
       a,
     );
   }
-  if (tile === 31 || tile === 75)
+  if (tile === 31 || (tile >= 74 && tile <= 76))
     for (let n = 0; n < 6; n++) {
       const a = (n * Math.PI) / 3;
       world.put(
         fruit,
-        tile === 75 ? 0xff9e82 : 0xde403a,
+        tile === 75 ? 0xff9e82 : tile === 74 ? 0xff9b20 : tile === 76 ? 0xf4da75 : 0xde403a,
         x + 0.32 * h * Math.sin(a),
         h * (0.52 + 0.047 * (n % 3)),
         z + 0.321 * h * Math.cos(a),
@@ -163,8 +170,29 @@ function streetFixture(art: RoomArt, tile: number) {
         );
       box(slate, 0, 0.232, 0.272, 0.419, 0.128, 0.036);
     }
-  } else if (tile === 175 || tile === 177 || tile === 178) {
-    const c = tile === 178 ? 0x269674 : 0x236c9d;
+  } else if (tile === 175) {
+    // Recessed subway stairs, with a blue lintel visible from either pavement.
+    box(0x273442, 0, 0.025, 0, 0.94, 0.05, 0.96);
+    for (let i = 0; i < 5; i++)
+      box(
+        [0x394754, 0x4c616f, 0x6c8291, 0x93a8b3, 0xb5c2c6][i]!,
+        0,
+        0.054 + 0.041 * i,
+        (i - 2) * 0.18,
+        0.79,
+        0.08,
+        0.18,
+      );
+    for (const side of sides) {
+      box(0xb4c4ce, side * 0.42, 0.21, 0, 0.102, 0.42, 0.96);
+      box(0x28648d, side * 0.42, 0.442, 0, 0.123, 0.065, 0.984);
+      box(slate, side * 0.42, 0.81, -0.4, 0.071, 0.83, 0.076);
+    }
+    box(0x1f71a9, 0, 1.189, -0.4, 0.974, 0.278, 0.119);
+    box(cream, 0, 1.215, -0.332, 0.394, 0.11, 0.027);
+    for (const side of sides) box(cream, side * 0.112, 1.128, -0.331, 0.051, 0.077, 0.029);
+  } else if (tile >= 176 && tile <= 178) {
+    const c = tile === 178 ? 0x269674 : tile === 176 ? 0xd13436 : 0x236c9d;
     box(slate, 0, 0.596, 0, 0.111, 1.19, 0.142);
     box(c, 0, 1.162, 0, 0.815, 0.463, 0.117);
     for (const i of [-1, 0, 1]) box(cream, i * 0.181, 1.155, 0.068, 0.124, 0.126, 0.028, 0, Math.PI / 4);
@@ -207,6 +235,8 @@ export function northernTownScenery(world: Scenery, id: NorthTown, fixtures: Sce
   };
   bg.forEach((tile, i) => {
     if (tile === 94) harbour(world, 94, i % width, Math.floor(i / width));
+    if (tile === 112) place(itsukushimaGate(), i % width, Math.floor(i / width), 1.63, 1.43, 0.861, -0.218);
+    if (tile === 95) hotSpringTile(new RoomArt(world, i % width, Math.floor(i / width)), bg, width, i);
     if (tile === 183) platform(new RoomArt(world, i % width, Math.floor(i / width)));
   });
   decor.forEach((tile, i) => {
@@ -215,14 +245,25 @@ export function northernTownScenery(world: Scenery, id: NorthTown, fixtures: Sce
       z = Math.floor(i / width);
     const art = new RoomArt(world, x, z);
     // Keep the stepped shape of the castle and the full five-row pagoda footprint.
-    if ((tile >= 98 && tile <= 100) || (tile >= 137 && tile <= 146)) {
+    if (
+      (tile >= 97 && tile <= 101) ||
+      tile === 65 ||
+      tile === 66 ||
+      (tile >= 105 && tile <= 111) ||
+      (tile >= 113 && tile <= 146)
+    ) {
       art.box(0x665f59, 0, 0.09, 0, 1, 0.18, 1);
       art.box((x + z) % 2 ? 0xa39784 : 0xb2a895, 0, 0.215, 0, 0.978, 0.07, 0.978);
     }
     if (tile === 22 || tile === 93) harbour(world, tile, x, z);
     else if (tile === 33) world.put(leaf, 0x538c43, x, 0.351, z, 0.997, 0.767, 0.943);
-    else if ([31, 32, 69, 70, 72, 75, 171].includes(tile)) {
-      const h = tile === 171 ? 1.13 : tile === 75 || tile === 31 ? 1.4 : 1.54 + rng.next() * 0.69;
+    else if (tile >= 24 && tile <= 27) {
+      if (tile === 24) fountain(new RoomArt(fixtures, x + 0.5, z + 0.5));
+    } else if (tile === 91 || tile === 92)
+      plazaAnimal(new RoomArt(fixtures, x, z), tile === 91, x < width / 2 ? 1 : -1);
+    else if ([31, 32, 69, 70, 71, 72, 73, 74, 75, 76, 171].includes(tile)) {
+      const h =
+        tile === 171 ? 1.13 : (tile >= 74 && tile <= 76) || tile === 31 ? 1.4 : 1.54 + rng.next() * 0.69;
       plant(world, x, z, tile, h);
     } else if (tile === 78) {
       for (let k = -1; k <= 1; k++)
@@ -240,6 +281,8 @@ export function northernTownScenery(world: Scenery, id: NorthTown, fixtures: Sce
           );
           world.put(pine, 0x929c36, x + 0.285 * k, 0.157, z + s * 0.205, 0.212, 0.356, 0.231);
         }
+    } else if (tile === 77 || (tile >= 79 && tile <= 87)) {
+      townCrop(new RoomArt(fixtures, x, z), x, z, tile);
     } else if (tile === 96) {
       for (let j = 0; j < 4; j++)
         art.oval(
@@ -262,20 +305,42 @@ export function northernTownScenery(world: Scenery, id: NorthTown, fixtures: Sce
           0.186,
           0.116,
         );
-    } else if (tile === 123) place(clockHouse(), x + 0.5, z + 1, 2.28, 2.9, 2.56);
-    else if (tile === 129) place(kanto(), x + 0.5, z + 0.5, 1.984, 3.4, 1.786);
-    else if (tile === 137) place(hall('pagoda'), x + 0.5, z + 2, 2.053, 4.52, 2.75, plinthHeight);
+    } else if (tile === 109)
+      place(
+        coast(id === 'chiba' ? 'aomori-shiriyazaki' : 'aomori-oma-lighthouse')!,
+        x,
+        z + 1,
+        1.21,
+        3.05,
+        2.13,
+        plinthHeight,
+      );
+    else if (tile === 113) place(broadcast(false), x + 0.5, z + 2, 2.024, 5.544, 2.247, plinthHeight);
+    else if (tile === 133) place(dinosaur(false), x + 0.5, z + 0.5, 2.066, 1.83, 1.968, plinthHeight);
+    else if (tile === 123) place(clockHouse(), x + 0.5, z + 1, 2.28, 2.9, 2.56, plinthHeight);
+    else if (tile === 129)
+      place(
+        id === 'akita' ? kanto() : float(),
+        x + 0.5,
+        z + 0.5,
+        1.984,
+        id === 'akita' ? 3.4 : 2.58,
+        1.786,
+        plinthHeight,
+      );
+    else if (tile === 137) place(plazaPagoda(id), x + 0.5, z + 2, 2.053, 4.52, 2.75, plinthHeight);
     else if (tile === 65 && decor[i - 1] !== 65 && decor[i - width] !== 65)
-      place(ouNorthModel('chuson-hondo')!, x + 1.5, z + 1, 3.88, 2.672, 2.83);
+      place(plazaShrine(id), x + 1.5, z + 1, 3.88, 2.672, 2.83, plinthHeight);
     else if (tile === 105) {
       for (const s of sides) art.cylinder(red, 0.5 + s * 0.65, 0.862, 0.49, 0.094, 1.724, 0.077);
       art.box(red, 0.5, 1.31, 0.49, 1.81, 0.114, 0.151);
       art.box(red, 0.5, 1.68, 0.49, 1.959, 0.146, 0.15);
       art.box(slate, 0.5, 1.794, 0.49, 2.056, 0.106, 0.174);
-    } else if (tile === 98 && decor[i - 1] !== 98 && decor[i + width] === 98) {
-      const model = hall('castle');
+    } else if ((tile === 98 || tile === 66) && decor[i - 1] !== tile && decor[i + width] === tile) {
+      const model = plazaCastle(id);
       place(model, x + 0.5, z + 2.165, 4.26, 3.71, 3.95, plinthHeight);
-    } else if (tile === 208) place(civic('station'), x + 1, z + 0.5, 2.98, 1.992, 2.03);
+    } else if (tile === 208)
+      place(id === 'tokyo' ? marunouchi() : civic('station'), x + 1, z + 0.5, 2.98, 1.992, 2.03);
     else if (tile === 214)
       place(train(id === 'miyagi' ? 'express' : 'local'), x + 0.5, z, 2.025, 0.832, 0.845);
     else if ((tile < 96 && tile !== 65) || (tile >= 170 && tile <= 180))
@@ -283,8 +348,9 @@ export function northernTownScenery(world: Scenery, id: NorthTown, fixtures: Sce
   });
   // The original solid outer ring ends behind the player camera. Fill the visible horizon, keeping the south exit open.
   if (!isCity(id)) {
-    const tree = id === 'akita' ? 70 : id === 'iwate' ? 69 : id === 'yamagata' ? 72 : 32;
-    for (let z = id === 'akita' ? 2 : -9; z < height + 11; z += 1.58)
+    const tree = decor.find((t) => t === 32 || (t >= 69 && t <= 73)) ?? 32;
+    const seaside = hasPort(id);
+    for (let z = seaside ? 2 : -9; z < height + 11; z += 1.58)
       for (let x = -11; x < width + 11; x += 1.59) {
         if (
           (x > -1.66 && x < width + 0.75 && z > -1.61 && z < height + 0.55) ||
@@ -292,7 +358,7 @@ export function northernTownScenery(world: Scenery, id: NorthTown, fixtures: Sce
           rng.chance(0.17)
         )
           continue;
-        if (id === 'akita' && x < 0) continue;
+        if (seaside && x < 0) continue;
         plant(world, x + rng.next() * 0.59, z + rng.next() * 0.51, tree, 1.68 + rng.next() * 1.68);
       }
   }
