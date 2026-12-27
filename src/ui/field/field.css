@@ -871,8 +871,8 @@
 .nq-barber-main {
   display: grid;
   min-height: 0;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: 238px minmax(0, 1fr);
+  gap: 12px;
 }
 .nq-barber-preview {
   display: flex;
@@ -899,7 +899,7 @@
 }
 .nq-barber-name {
   color: var(--nq-yellow);
-  font-size: 24px;
+  font-size: 21px;
   line-height: 28px;
   text-align: center;
 }
@@ -915,7 +915,7 @@
   min-height: 54px;
   margin: 0;
   padding: 4px 8px;
-  grid-template-columns: 84px minmax(0, 1fr);
+  grid-template-columns: 104px minmax(0, 1fr);
   align-items: center;
   border: 3px solid var(--nq-slate);
 }

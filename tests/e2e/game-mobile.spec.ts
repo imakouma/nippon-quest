@@ -592,7 +592,7 @@ test('スマホのタイトルでセーブ枠をタップして戻れる', async
   const setup = page.getByRole('dialog', { name: 'たびの じゅんび' });
   await expect(setup.getByRole('combobox')).toHaveCount(0);
   const avatar = setup.getByRole('img', { name: 'しゅじんこうの みため' });
-  await expect(avatar).toHaveAttribute('height', '100');
+  await expect(avatar).toHaveAttribute('height', /^(100|500)$/);
   await expect
     .poll(() =>
       avatar.evaluate((canvas: HTMLCanvasElement) => {
@@ -601,11 +601,30 @@ test('スマホのタイトルでセーブ枠をタップして戻れる', async
         const rows = Array.from({ length: height }, (_, y) =>
           data.subarray(y * width * 4, (y + 1) * width * 4).some((alpha, i) => i % 4 === 3 && alpha >= 128),
         );
-        return rows.indexOf(true) > 0 && rows.indexOf(true) <= 12 && rows.lastIndexOf(true) >= height - 10;
+        return (
+          rows.indexOf(true) > 0 &&
+          rows.indexOf(true) <= height * 0.12 &&
+          rows.lastIndexOf(true) >= height * 0.9
+        );
       }),
     )
     .toBe(true);
-  for (const label of ['かみ 2', 'かみがた 2']) {
+  const cuts = setup.locator('.nq-step-shapes button');
+  await expect(cuts).toHaveCount(4);
+  const seen = new Set<string>();
+  for (let style = 0; style < 4; style++) {
+    await cuts.nth(style).tap();
+    await expect(cuts.nth(style)).toHaveAttribute('aria-pressed', 'true');
+    await expect
+      .poll(async () => {
+        const current = await avatar.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+        seen.add(current);
+        return seen.size;
+      })
+      .toBe(style + 1);
+  }
+  await page.screenshot({ path: testInfo.outputPath('haircuts-landscape.png') });
+  for (const label of ['かみ 3', 'かみがた 2']) {
     const option = setup.getByRole('button', { name: label, exact: true });
     await option.tap();
     await expect(option).toHaveAttribute('aria-pressed', 'true');
@@ -1414,6 +1433,21 @@ test('愛知のとこやの会話をタップで進めて髪型メニューを�
   await expect(barber.locator('.nq-town-gold')).toHaveText(balance);
   await choices.first().tap();
   await expect(choices.first()).toHaveAttribute('aria-current', 'true');
+  const long = barber.getByRole('button', { name: 'かみがた：ロング' });
+  await long.tap();
+  await expect(long).toHaveAttribute('aria-current', 'true');
+  await expect(long).toHaveAttribute('aria-pressed', 'false');
+  await expect(barber.locator('.nq-town-gold')).toHaveText(balance);
+  const preview = barber.locator('.nq-haru-preview canvas[data-hair-style]');
+  await expect(preview).toHaveAttribute('data-hair-style', '3');
+  await expect(barber.getByRole('img', { name: 'しゅじんこうの みため' })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('barber-long.png') });
+  await barber.locator('.nq-barber-apply').tap();
+  await expect(long).toHaveAttribute('aria-pressed', 'true');
+  await expect(barber.locator('.nq-town-gold')).not.toHaveText(balance);
+  const player = await page.evaluate(() => window.__nq.registry.get('game').player);
+  expect(player.appearance).toEqual({ ...state.player.appearance, hairStyle: 3 });
+  expect(player.gold).toBe(state.player.gold - 30);
 });
 
 for (const control of ['stick', 'dpad'] as const) {

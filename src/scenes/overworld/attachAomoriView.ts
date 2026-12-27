@@ -52,10 +52,13 @@ export function attachAomoriView(
           if (hidden() || inside()) hide();
           else view.update(performance.now(), false, scene.children.list.filter(isFieldActor));
         };
+        const syncHero = () => view.setAppearance(appearance());
+        scene.registry.events.on('changedata-game', syncHero);
         scene.events.on(POST_UPDATE, update);
         scene.events.on(PAUSE, hide);
         scene.events.on(SLEEP, hide);
         scene.events.once(SHUTDOWN, () => {
+          scene.registry.events.off('changedata-game', syncHero);
           scene.events.off(POST_UPDATE, update);
           scene.events.off(PAUSE, hide);
           scene.events.off(SLEEP, hide);

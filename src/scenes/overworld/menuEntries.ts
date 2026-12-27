@@ -251,23 +251,22 @@ export interface MenuViewInput {
   monsterArt: (monster: Monster) => string;
 }
 
+type BarberRow = MenuEntry & { appearance: HeroLook; action: { label: string; ok: boolean } | null };
+
 /** 床屋で選べる見た目。選択中は無料表示、変更候補は料金と所持金で可否を示す。 */
-export function barberRows(
-  game: GameState,
-  heroArt: (look: HeroLook) => string,
-  price: number,
-): Array<MenuEntry & { action: { label: string; ok: boolean } | null }> {
+export function barberRows(game: GameState, heroArt: (look: HeroLook) => string, price: number): BarberRow[] {
   const appearance = game.player.appearance;
   return LOOK_PARTS.flatMap(({ part, key }) =>
     t(`field.${key}Names`)
       .split(',')
-      .map((name, index): MenuEntry & { action: { label: string; ok: boolean } | null } => {
+      .map((name, index): BarberRow => {
         const look = { ...appearance, [part]: index };
         const selected = appearance[part] === index;
         const affordable = game.player.gold >= price;
         const art = heroArt(look);
         return {
           key: `look:${part}:${index}`,
+          appearance: look,
           name: t('field.lookName', { part: t(`field.${key}`), name }),
           icon: art,
           art,

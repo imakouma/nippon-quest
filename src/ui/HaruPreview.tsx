@@ -1,0 +1,76 @@
+import type { ComponentChildren } from 'preact';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import type { HeroAppearance } from '../rendering/characters';
+import type { createPortrait } from '../rendering/aomoriAvatar/portrait';
+import { t } from './i18n';
+import './haruPreview.css';
+
+interface PreviewProps {
+  appearance: HeroAppearance;
+  children: ComponentChildren;
+  onCuts?: (images: string[]) => void;
+}
+
+/** Keep the sprite usable during loading and on devices without accelerated 3D. */
+export function HaruPreview({ appearance, children, onCuts }: PreviewProps) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const portrait = useRef<ReturnType<typeof createPortrait>>(undefined);
+  const [ready, setReady] = useState(false);
+  const [shown, setShown] = useState(false);
+  const drag = useRef<number>();
+  useEffect(() => {
+    let closed = false;
+    const view = canvas.current!;
+    if (!window.WebGL2RenderingContext) return;
+    void import('../rendering/aomoriAvatar/portrait')
+      .then(({ createPortrait }) => {
+        if (closed) return;
+        portrait.current = createPortrait(view);
+        if (portrait.current) setReady(true);
+      })
+      .catch(() => setReady(false));
+    return () => {
+      closed = true;
+      portrait.current?.dispose();
+      portrait.current = undefined;
+    };
+  }, []);
+  useLayoutEffect(() => {
+    if (!ready || !portrait.current) return;
+    try {
+      portrait.current.set(appearance, onCuts);
+      setShown(true);
+    } catch {
+      portrait.current.dispose();
+      portrait.current = undefined;
+      setShown(false);
+      setReady(false);
+      onCuts?.([]);
+    }
+  }, [ready, appearance, onCuts]);
+
+  return (
+    <div class="nq-haru-preview">
+      {!shown && children}
+      <canvas
+        ref={canvas}
+        hidden={!shown}
+        width={480}
+        height={500}
+        role="img"
+        aria-label={t('newGame.lookPreview')}
+        data-hair-style={appearance.hairStyle ?? 0}
+        onPointerDown={(event) => {
+          event.currentTarget.setPointerCapture(event.pointerId);
+          drag.current = event.clientX;
+        }}
+        onPointerMove={(event) => {
+          if (drag.current === undefined) return;
+          portrait.current?.rotate((event.clientX - drag.current) * 0.022);
+          drag.current = event.clientX;
+        }}
+        onLostPointerCapture={() => (drag.current = undefined)}
+      />
+    </div>
+  );
+}

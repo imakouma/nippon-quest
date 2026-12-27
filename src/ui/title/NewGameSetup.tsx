@@ -17,6 +17,8 @@ import {
   HERO_IRIS_COLORS,
   heroDetailSheet,
 } from '../../rendering/heroHighDetail';
+import { HARU_APPEARANCE } from '../../shared/haruAppearance';
+import { HaruPreview } from '../HaruPreview';
 import { t } from '../i18n';
 import { useModalFocus } from '../useModalFocus';
 import './title.css';
@@ -89,15 +91,8 @@ export function NewGameSetup({
   onCancel: () => void;
   onStart: (options: NewGameOptions) => void;
 }) {
-  const [appearance, setAppearance] = useState<Appearance>({
-    hair: 0,
-    skin: 0,
-    cloth: 0,
-    hairStyle: 0,
-    eyes: 0,
-    eyeColor: 0,
-    faceShape: 0,
-  });
+  const [appearance, setAppearance] = useState<Appearance>(HARU_APPEARANCE);
+  const [cuts, setCuts] = useState<string[]>([]);
   const [step, setStep] = useState(0);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const move = (offset: number) => {
@@ -144,7 +139,9 @@ export function NewGameSetup({
       <h2 id="nq-new-game-title">{t('newGame.title')}</h2>
       <section class="nq-new-game-look">
         <div class="nq-look-preview">
-          <AvatarPreview appearance={appearance} />
+          <HaruPreview appearance={appearance} onCuts={setCuts}>
+            <AvatarPreview appearance={appearance} />
+          </HaruPreview>
         </div>
         <div class="nq-look-controls">
           <h3 ref={headingRef} tabIndex={-1}>
@@ -171,7 +168,11 @@ export function NewGameSetup({
                       aria-pressed={(appearance[part] ?? 0) === value}
                       onClick={() => choose(part, value)}
                     >
-                      {shape && <AvatarPreview appearance={{ ...appearance, [part]: value }} part={shape} />}
+                      {shape === 'hairStyle' && cuts[value] ? (
+                        <img src={cuts[value]} alt="" />
+                      ) : (
+                        shape && <AvatarPreview appearance={{ ...appearance, [part]: value }} part={shape} />
+                      )}
                     </button>
                   ))}
                 </div>

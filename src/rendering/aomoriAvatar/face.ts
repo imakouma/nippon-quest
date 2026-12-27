@@ -94,23 +94,23 @@ function curve(color: number, points: [number, number][], radius: number, lift: 
 }
 
 interface FaceLook {
-  skin: string;
-  hair: string;
-  cap?: string;
+  skin?: string;
+  hair?: string;
+  isMichiru?: boolean;
   hairStyle: number;
   eyes: number;
-  iris: string;
+  iris?: string;
   jaw: number;
 }
 
 export function createFace(look?: FaceLook) {
-  const skin = look ? new T.Color(look.skin).getHex() : 0xffbc8d;
-  const iris = look ? new T.Color(look.iris) : undefined;
+  const skin = look?.skin ? new T.Color(look.skin).getHex() : 0xffbc8d;
+  const iris = look?.iris ? new T.Color(look.iris) : undefined;
 
   const material = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.87 });
   const face = new T.Group();
   const features = [
-    cheeks(skin, !!look),
+    cheeks(skin, !!look?.skin),
     oval(skin, [0, -19, 74], [4.2, 4.2, 5.8]),
     curve(
       0x9b482a,
@@ -130,7 +130,7 @@ export function createFace(look?: FaceLook) {
     features.push(
       oval(skin, [side * 74, -14, 1], [17.5, 20, 12]),
       oval(
-        look ? new T.Color(skin).multiplyScalar(0.65).getHex() : 0xdd895f,
+        look?.skin ? new T.Color(skin).multiplyScalar(0.65).getHex() : 0xdd895f,
         [side * 79, -13, 9],
         [9.6, 11.8, 5],
       ),
@@ -178,7 +178,9 @@ export function createFace(look?: FaceLook) {
   const head = new T.Mesh(mergeGeometries(features), material);
   const gaze = new T.Mesh(mergeGeometries(eyes), material);
   head.receiveShadow = gaze.receiveShadow = true;
-  face.add(head, gaze, createHair(material, look?.hair, look?.hairStyle, look?.cap));
+  let cut = look?.hairStyle ?? 0;
+  let hair = createHair(material, look?.hair, cut, look?.isMichiru);
+  face.add(head, gaze, hair);
   if (look?.jaw) {
     const vertices = head.geometry.getAttribute('position');
     for (let i = 0; i < vertices.count; i++) {
@@ -209,6 +211,16 @@ export function createFace(look?: FaceLook) {
   gaze.updateMorphTargets();
   return {
     face,
+    material,
+    setHairStyle(next: number) {
+      if (next === cut) return;
+      const replacement = createHair(material, look?.hair, next, look?.isMichiru);
+      face.remove(hair);
+      hair.geometry.dispose();
+      hair = replacement;
+      cut = next;
+      face.add(hair);
+    },
     blink(closure: number) {
       gaze.morphTargetInfluences![0] = closure;
     },

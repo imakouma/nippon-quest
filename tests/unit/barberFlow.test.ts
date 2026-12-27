@@ -24,12 +24,12 @@ describe('町の床屋', () => {
       heroArt: (look) => `hair:${look.hair}`,
       townMenu: async (make, act) => {
         expect(make().rows).toHaveLength(32);
-        expect(act('look:hair:1')).toContain('かえました');
+        expect(act('look:hair:0')).toContain('かえました');
         expect(act('look:hair:2')).toContain('おかね');
       },
       talk: async () => undefined,
     });
-    expect(game.player.appearance.hair).toBe(1);
+    expect(game.player.appearance.hair).toBe(0);
     expect(game.player.gold).toBe(0);
     expect(game.updatedAt).toBe(2_000);
   });
@@ -64,7 +64,7 @@ describe('町の床屋', () => {
       setGame: (next) => (game = next),
       heroArt: (look) => `hair:${look.hair}`,
       townMenu: async (_make, act) => {
-        act('look:hair:0');
+        act('look:hair:1');
       },
       talk: async () => undefined,
     });

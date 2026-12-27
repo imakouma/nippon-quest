@@ -4,6 +4,8 @@
  * 操作：↑↓ えらぶ / Z・Enter きめる（かう・つくる・うける）/ X・Esc とじる。
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
+import type { HeroAppearance } from '../../rendering/characters';
+import { HaruPreview } from '../HaruPreview';
 import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
 import { RubyLabel } from '../RubyLabel';
@@ -13,6 +15,7 @@ import { useModalFocus } from '../useModalFocus';
 import './field.css';
 
 export interface TownRow {
+  appearance?: HeroAppearance;
   key: string;
   /** 名前（RubyText） */
   name: string;
@@ -64,10 +67,11 @@ export function TownOverlay({
   onAct,
   onClose,
 }: TownOverlayProps) {
+  const [cuts, setCuts] = useState<string[]>([]);
   const [selectedIndex, setSel] = useState(() =>
     Math.max(
       0,
-      rows.findIndex((r) => r.key === focusKey),
+      rows.findIndex((r) => (focusKey ? r.key === focusKey : icon === 'role-barber' && !!r.tag)),
     ),
   );
   const sel = Math.min(selectedIndex, Math.max(0, rows.length - 1));
@@ -185,7 +189,13 @@ export function TownOverlay({
           </header>
           <div class="nq-barber-main">
             <div class="nq-barber-preview">
-              {row?.icon && <img src={row.icon} alt={t('newGame.lookPreview')} />}
+              {row?.appearance ? (
+                <HaruPreview appearance={row.appearance} onCuts={setCuts}>
+                  <img src={row.icon} alt={t('newGame.lookPreview')} />
+                </HaruPreview>
+              ) : (
+                row?.icon && <img src={row.icon} alt={t('newGame.lookPreview')} />
+              )}
               {row && <RubyLabel text={row.name} class="nq-barber-name" />}
               {row?.lines.map((line, index) => (
                 <RubyLabel key={index} text={line} as="p" />
@@ -198,6 +208,8 @@ export function TownOverlay({
                   <div class="nq-barber-options">
                     {options.map((option) => {
                       const index = rows.indexOf(option);
+                      const cut =
+                        option.key.startsWith('look:hairStyle:') && cuts[option.appearance?.hairStyle ?? 0];
                       return (
                         <button
                           key={option.key}
@@ -207,10 +219,15 @@ export function TownOverlay({
                           aria-label={displayText(option.name)}
                           aria-pressed={!!option.tag}
                           aria-current={index === sel ? 'true' : undefined}
+                          onFocus={() => pick(index)}
                           onPointerEnter={() => pick(index)}
                           onClick={() => pick(index)}
                         >
-                          {option.icon && <img src={option.icon} alt="" />}
+                          {cut ? (
+                            <img class="nq-haru-cut" src={cut} alt="" />
+                          ) : (
+                            option.icon && <img src={option.icon} alt="" />
+                          )}
                           {option.tag && <span>✓</span>}
                         </button>
                       );

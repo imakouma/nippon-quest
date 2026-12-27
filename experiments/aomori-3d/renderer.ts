@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { createRng } from '../../src/core/rng';
 import type { HeroAppearance } from '../../src/rendering/characters';
-import { createHaru } from '../../src/rendering/aomoriAvatar/haru';
+import { addFieldHero } from './fieldHero';
 import { buildGround } from './land';
 import { buildRiver } from './river';
 import { buildVegetation, Scenery } from './scenery';
@@ -114,8 +114,8 @@ export function createFieldRenderer(
     guide.add(fieldGuide);
     scene.add(grass, river.group, vegetation);
   }
-  const haru = createHaru(appearance);
-  scene.add(guide, ground.finish(terrainPaint), haru.root);
+  scene.add(guide, ground.finish(terrainPaint));
+  const hero = addFieldHero(scene, appearance);
   const focus = new T.Vector3();
   const noise = createRng('aomori:surface');
   const grain = new T.DataTexture(
@@ -182,6 +182,7 @@ export function createFieldRenderer(
       sun.position.copy(sun.target.position).add(lightOffset);
       renderer.shadowMap.needsUpdate = true;
     }
+    const haru = hero.current;
     haru.root.position.set(x, y, z);
     contact.position.set(x, y + 0.025, z);
     haru.animate(now / 1000, phase, moving, angles[facing]);
@@ -202,6 +203,7 @@ export function createFieldRenderer(
     renderer.render(scene, camera);
   }
   function dispose() {
+    hero.dispose();
     scene.traverse((object) => {
       if (object instanceof T.Mesh) {
         object.geometry.dispose();
@@ -216,5 +218,12 @@ export function createFieldRenderer(
     renderer.dispose();
     renderer.forceContextLoss();
   }
-  return { frame, guide, scene, dispose, animate: renderer.setAnimationLoop.bind(renderer) };
+  return {
+    frame,
+    guide,
+    scene,
+    dispose,
+    setAppearance: hero.setAppearance,
+    animate: renderer.setAnimationLoop.bind(renderer),
+  };
 }
