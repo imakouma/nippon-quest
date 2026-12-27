@@ -1,3 +1,4 @@
+import { localPiece } from './regionalArt';
 import { Scenery } from '../scenery';
 import { RoomArt } from './art';
 import { furnishHome } from './home';
@@ -9,8 +10,12 @@ import { buildShell } from './shell';
 export function drawPiece(stage: Scenery, house: House, { kind, x, z, w, d }: Furnishing) {
   const a = new RoomArt(stage, x + (w - 1) / 2, z + (d - 1) / 2);
   switch (kind) {
+    case 'specialty':
+    case 'workbench':
+    case 'keepsake':
+      return localPiece(a, house.town, kind);
     case 'keeper':
-      if (house.role !== 'home') shopkeeper(a, house.role);
+      if (house.role !== 'home') shopkeeper(a, house.role, house.town);
       return;
     case 'bed':
     case 'table':
@@ -23,7 +28,7 @@ export function drawPiece(stage: Scenery, house: House, { kind, x, z, w, d }: Fu
     case 'appleBasket':
     case 'desk':
     case 'sofa':
-      return furnishHome(a, kind, w, d);
+      return furnishHome(a, kind, w, d, house.town);
     default:
       return furnishTrade(a, kind, w, d);
   }

@@ -1,3 +1,5 @@
+import { isWalkTown, townRoute } from '../../src/shared/walkTowns';
+import northernRooms from './content/northernRooms.json';
 import townLabels from './content/appleTown.json';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -149,8 +151,14 @@ function FieldPlan({ tile }: { tile: Point }) {
           ),
         )}
         {group === 'north' && (
-          <a class="nq-opt" href="?town=apple">
-            <RubyLabel text={townLabels.visit} />
+          <a class="nq-opt" href={townRoute(isWalkTown(regionId) ? regionId : 'aomori')}>
+            <RubyLabel
+              text={
+                isWalkTown(regionId) && regionId !== 'aomori'
+                  ? northernRooms.to.replace('{place}', area.town.name)
+                  : townLabels.visit
+              }
+            />
           </a>
         )}
         {bossBattle && group === 'north' && (
@@ -243,9 +251,9 @@ export function TrialMenu({ screen, show, tile, orbit, grid, toggleGrid, remembe
       <Panel title={place?.name ?? area.name} close={close}>
         {place?.travel?.labelKey && <RubyLabel text={t(place.travel.labelKey)} />}
         <RubyLabel text={place?.detail ?? regionName(tile)} />
-        {place?.appleTown && (
-          <a class="nq-opt" href="?town=apple">
-            <RubyLabel text={townLabels.visit} />
+        {place?.town && (
+          <a class="nq-opt" href={townRoute(place.town)}>
+            <RubyLabel text={northernRooms.to.replace('{place}', place.name)} />
           </a>
         )}
         {place?.travel && (

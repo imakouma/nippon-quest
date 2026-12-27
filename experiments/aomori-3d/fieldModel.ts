@@ -1,3 +1,4 @@
+import { isWalkTown, type TownId } from '../../src/shared/walkTowns';
 import inspections from '../../content/field-landmark-inspections.json';
 import { elevationAt, terrainElevationFromObjects } from '../../src/core/world/terrainElevation';
 import { ROAD_TILE, STAIRS_TILE } from '../../src/core/world/ground';
@@ -23,7 +24,7 @@ interface MapObject {
   properties?: { name: string; value: unknown }[];
 }
 interface Place {
-  appleTown?: boolean;
+  town?: TownId;
   name: string;
   detail: string;
   travel?: { region: RegionId; spawn: string; labelKey?: string };
@@ -119,9 +120,9 @@ export function createField(id: RegionId, requestedSpawn?: string | null) {
           structureTiles.add(index(x + dx, z + dz));
     }
     if (o.type === 'chest' || o.type === 'specialty') blocked.add(i);
-    if (id === 'aomori' && o.name === 'from_town') arrivals.add(o.name);
+    if (isWalkTown(id) && o.name === 'from_town') arrivals.add(o.name);
     if (o.name === 'to_town')
-      places.set(i, { name: area.town.name, detail: labels.entrance, appleTown: id === 'aomori' });
+      places.set(i, { name: area.town.name, detail: labels.entrance, town: isWalkTown(id) ? id : undefined });
     const motifId =
       o.properties?.find((p) => p.name === 'motifId')?.value ??
       area.events.find((e) => e.trigger.objectName === o.name)?.motifId;

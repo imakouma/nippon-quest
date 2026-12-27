@@ -120,7 +120,8 @@ test('対象外の地域や不正な到着地点を指定しても通常の開�
   expect(selectRegion('kyoto')).toBe('kyoto');
   expect(selectRegion('unknown-region')).toBe('aomori');
   expect(selectRegion(null)).toBe('aomori');
-  expect(createField('hokkaido', 'from_town').start).toEqual({ x: 33, z: 55 });
+  expect(createField('hokkaido', 'missing-entrance').start).toEqual({ x: 33, z: 55 });
+  expect(createField('hokkaido', 'from_town').start).toEqual({ x: 33, z: 54 });
   expect(routeFor('hokkaido')).toBe('?region=hokkaido');
 });
 

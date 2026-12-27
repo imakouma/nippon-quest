@@ -246,7 +246,7 @@ body > .apple-enter {
     height: min(100dvh, 132vw);
     aspect-ratio: auto;
   }
-  #app > #field-stage:has([data-town='apple']) {
+  #app > #field-stage:has([data-town]) {
     aspect-ratio: 4/5;
   }
   .apple-room .apple-controls {
@@ -296,5 +296,28 @@ body > .apple-enter {
   }
   .apple-plan button {
     border-width: 1px;
+  }
+}
+
+.apple-directory header a {
+  display: grid;
+  place-items: center;
+  min-width: 2em;
+  min-height: 1.6em;
+  color: #ffda6f;
+  text-decoration: none;
+}
+.apple-directory header a:is(:focus-visible, :hover) {
+  color: #fff;
+  background: #47392f;
+}
+@container (max-width:560px) {
+  .apple-directory header {
+    font-size: clamp(12px, 3.4cqw, 16px);
+    gap: 0.24em;
+  }
+  .apple-directory header a {
+    min-height: 38px;
+    min-width: 38px;
   }
 }

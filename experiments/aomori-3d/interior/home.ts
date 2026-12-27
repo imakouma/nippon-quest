@@ -1,3 +1,5 @@
+import type { TownId } from './towns';
+import { textiles } from './regionalArt';
 import type { RoomArt } from './art';
 
 export type HomePiece =
@@ -134,7 +136,7 @@ function cabinet(art: RoomArt, w: number, kitchen: boolean) {
   art.box(brass, 0.91, 1.317, -0.162, 0.081, 0.073, 0.31);
 }
 
-export function furnishHome(art: RoomArt, kind: HomePiece, w: number, d: number) {
+export function furnishHome(art: RoomArt, kind: HomePiece, w: number, d: number, town: TownId = 'aomori') {
   const legs = (height: number, inset: number) => {
     for (const sx of sides)
       for (const sz of sides)
@@ -149,13 +151,17 @@ export function furnishHome(art: RoomArt, kind: HomePiece, w: number, d: number)
       art.box(linen, 0, 0.46, 0.039, w - 0.23, 0.211, d - 0.41);
       art.oval(0xfff6e4, 0, 0.608, -0.904, 1.376, 0.293, 0.615);
       art.box(indigo, 0, 0.528, 0.454, w - 0.136, 0.217, 1.892);
-      art.box(0x4278a1, 0, 0.634, 0.456, w - 0.17, 0.062, 1.725);
+      art.box(town === 'aomori' ? 0x4278a1 : textiles[town], 0, 0.634, 0.456, w - 0.17, 0.062, 1.725);
       art.box(linen, 0, 0.675, -0.391, w - 0.127, 0.114, 0.264);
       for (const x of sides) {
         art.box(brass, x * 0.72, 0.669, 0.475, 0.044, 0.012, 1.489);
-        art.oval(red, x * 0.127, 0.668, 0.426, 0.43, 0.02, 0.54);
+        if (town === 'aomori') art.oval(red, x * 0.127, 0.668, 0.426, 0.43, 0.02, 0.54);
       }
-      art.oval(0xaac952, 0.102, 0.67, 0.088, 0.266, 0.02, 0.136, 0.42);
+      if (town !== 'aomori') {
+        for (const side of [-1, 1])
+          for (const k of [-1, 1])
+            art.box(linen, 0.129 * side, 0.67, 0.468 + 0.13 * k, 0.15, 0.015, 0.15, Math.PI / 4);
+      } else art.oval(0xaac952, 0.102, 0.67, 0.088, 0.266, 0.02, 0.136, 0.42);
       for (let i = -2; i <= 2; i++) art.box(linen, i * 0.259, 0.67, 1.009, 0.107, 0.013, 0.107, Math.PI / 4);
       break;
     }

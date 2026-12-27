@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 const source = (path: string) => fileURLToPath(new URL('../../' + path, import.meta.url));
 export default defineConfig({
   esbuild: { jsx: 'automatic', jsxImportSource: 'preact' },
-  resolve: { alias: { '@': source('src') }, dedupe: ['preact'] },
+  resolve: { alias: { '@': source('src') }, dedupe: ['preact', 'three'] },
   build: { outDir: '../../.cache/aomori-3d', emptyOutDir: true, assetsInlineLimit: 512 * 1024 },
   server: {
     fs: {

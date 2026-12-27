@@ -1,3 +1,4 @@
+import { roomName, roomText } from './roomText';
 import { render } from 'preact';
 import { VirtualStick } from '../../../src/ui/field/VirtualStick';
 import { RubyLabel } from '../../../src/ui/RubyLabel';
@@ -25,11 +26,12 @@ export function visitRoom(
     (_, p) => roomStep(room, p),
     () => 0,
   );
-  const title = labels.names[house.role];
+  const title = roomName(house);
   const dialog = document.createElement('dialog');
   dialog.className = 'apple-room';
   dialog.setAttribute('aria-label', displayText(title));
   const canvas = document.createElement('canvas');
+  canvas.dataset.town = house.town;
   canvas.dataset.room = house.id;
   canvas.dataset.roomTile = entry.x + ',' + entry.z;
   canvas.ariaLabel = displayText(title);
@@ -82,13 +84,11 @@ export function visitRoom(
       else {
         const piece = nearby()?.kind;
         if (!piece || walk.moving) return;
-        if (piece === 'keeper' || piece === 'counter') {
-          if (options.service) {
-            close('talk');
-            return;
-          }
-          note = labels.signs[house.role];
-        } else note = labels.inspectText[piece];
+        if ((piece === 'keeper' || piece === 'counter') && options.service) {
+          close('talk');
+          return;
+        }
+        note = roomText(house, piece);
       }
       update();
     }
@@ -96,7 +96,7 @@ export function visitRoom(
       render(
         <>
           <div class="apple-caption">
-            <span class="apple-fruit" aria-hidden="true" />
+            <span class={house.town === 'aomori' ? 'apple-fruit' : 'apple-roof'} aria-hidden="true" />
             <RubyLabel text={title} />
           </div>
           <button class="apple-btn apple-leave" onClick={cancel}>

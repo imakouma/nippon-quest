@@ -49,7 +49,7 @@ export function townGroundGeometry() {
   return geo;
 }
 
-function townWater() {
+export function townWater() {
   const scale = 6;
   const distances = new Uint8Array(span * depth * scale * scale);
   for (let j = 0; j < depth * scale; j++) {
