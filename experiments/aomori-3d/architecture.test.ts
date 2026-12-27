@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import { createField } from './fieldModel';
 import { regionIds } from './regions';
 import { landmarks, tileSize } from './field';
-import { buildBuildings } from './buildings';
+import { buildBuildings, bindSignStars } from './buildings';
 import { buildLandmarks, placeLandmark } from './landmarks';
 import { buildVegetation, Scenery } from './scenery';
 
@@ -56,6 +56,9 @@ test('弘前の看板を含む全模型に木や岩がめり込まない', () =>
     signs.some(({ x, z }) => x >= bound.min.x && x <= bound.max.x && z >= bound.min.z && z <= bound.max.z),
   );
   expect(signBounds.length).toBeGreaterThanOrEqual(2);
+  // The apple tree two rows ahead of the Nebuta sign stands on a raised ledge.
+  const nebuta = buildings.find(({ min, max }) => min.x < 68 && max.x > 68 && min.z < 63.81 && max.z > 63.81);
+  expect(nebuta?.containsPoint(new Vector3(68, 1.7, 65.575))).toBe(true);
   const matrix = new Matrix4();
   const part = new Box3();
   function overlaps(group: ReturnType<typeof buildVegetation>, targets: readonly Box3[]) {
@@ -100,3 +103,24 @@ test.each(regionIds.filter((id) => id !== 'aomori'))(
     }
   },
 );
+
+test('立体看板のあるマスだけ星の色を同期し、未挑戦の！は残す', () => {
+  const ground = new Scenery();
+  buildBuildings(ground);
+  const group = ground.finish();
+  const sync = bindSignStars(group);
+  expect(sync(41, 87, 'fld.sign')).toBe(true);
+  expect(sync(41, 87, 'fld.sign.mark')).toBe(false);
+  expect(sync(-1, -1, 'fld.sign')).toBe(false);
+  const versions = () =>
+    group.children
+      .filter((c) => c instanceof InstancedMesh)
+      .map((c) => c.instanceColor?.version ?? 0)
+      .reduce((a, b) => a + b, 0);
+  const before = versions();
+  expect(sync(41, 87, 'fld.sign.todo')).toBe(true);
+  expect(sync(41, 87, 'fld.sign.todo')).toBe(true);
+  expect(versions()).toBe(before + 1);
+  expect(sync(41, 87, 'fld.sign.done')).toBe(true);
+  expect(versions()).toBe(before + 2);
+});
