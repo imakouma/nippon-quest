@@ -163,7 +163,7 @@ export default defineConfig({
     strictPort: true,
     proxy: process.env.NQ_API_ORIGIN ? { '/api': { target: process.env.NQ_API_ORIGIN } } : undefined,
   },
-  resolve: { alias: { '@': resolve(root, 'src') } },
+  resolve: { dedupe: ['three'], alias: { '@': resolve(root, 'src') } },
   build: {
     outDir: process.env.NQ_PREVIEW_BUILD_DIR,
     target: 'es2022',

@@ -1,3 +1,4 @@
+import { townFromQuery } from '../../src/shared/walkTowns';
 import { createField } from './fieldModel';
 import { selectRegion } from './regions';
 export type { Point } from './fieldModel';
@@ -7,7 +8,10 @@ export type { Point } from './fieldModel';
 const query = new URLSearchParams(
   globalThis.document?.querySelector('#field-stage > #field') ? globalThis.location.search : '',
 );
-export const field = createField(selectRegion(query.get('region')), query.get('spawn'));
+export const field = createField(
+  townFromQuery(query) ?? selectRegion(query.get('region')),
+  query.get('spawn'),
+);
 export const {
   id: regionId,
   area,

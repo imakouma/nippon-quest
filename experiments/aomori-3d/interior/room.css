@@ -1,0 +1,323 @@
+dialog.apple-room {
+  position: fixed;
+  inset: 0;
+  width: min(100vw, 177.7778dvh);
+  height: auto;
+  max-width: none;
+  max-height: none;
+  aspect-ratio: 16/9;
+  background:
+    radial-gradient(ellipse 51vw 5vw at 50% min(88%, calc(50% + 22vw)), #080e19 23%, transparent 82%),
+    radial-gradient(ellipse at 50% 39%, #47615c, #213840 64%, #111f30 99%);
+  padding: 0;
+  margin: auto;
+  border: 0;
+  overflow: hidden;
+  container-type: size;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+.apple-room::backdrop {
+  background: #0b0d16;
+}
+.apple-room canvas,
+.apple-controls,
+#ui-layer > .apple-controls {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.apple-controls,
+#ui-layer > .apple-controls {
+  --inset: clamp(8px, 1.8cqw, 26px);
+  font: clamp(15px, 2cqw, 27px)/1.32 var(--nq-font);
+  pointer-events: none;
+}
+.apple-controls .nq-virtual-stick {
+  display: block;
+  position: absolute;
+  bottom: var(--inset);
+  left: var(--inset);
+  --pad-size: clamp(62px, 11.3cqw, 150px);
+  cursor: grab;
+  opacity: 0.65;
+}
+.apple-controls .nq-virtual-stick.is-active {
+  opacity: 0.92;
+}
+.apple-caption,
+.apple-btn,
+.apple-message,
+.apple-directory {
+  box-sizing: border-box;
+  font: inherit;
+  color: #fffef5;
+  border: clamp(2px, 0.28cqw, 4px) solid #fffef7;
+  box-shadow:
+    0 0 0 3px #10111d,
+    0 5px 0 2px #08091066;
+  background: #111324;
+}
+.apple-btn,
+.apple-caption,
+.apple-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42em;
+  min-height: clamp(42px, 5.25cqw, 70px);
+  padding: 0.28em 0.66em;
+  position: absolute;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.apple-btn,
+.apple-message,
+.apple-directory {
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.apple-btn[hidden] {
+  display: none;
+}
+.apple-btn,
+.apple-message,
+.apple-directory button {
+  cursor: pointer;
+}
+.apple-btn:is(:hover, :focus-visible, :active),
+.apple-directory button:is(:hover, :focus-visible, :active) {
+  color: #ffdf71;
+  border-color: #ffdf71;
+  outline: none;
+}
+.apple-btn:active,
+.apple-message:active {
+  background: #39355b;
+}
+.apple-caption,
+.apple-map {
+  top: var(--inset);
+  left: var(--inset);
+}
+.apple-leave {
+  top: var(--inset);
+  right: var(--inset);
+}
+.apple-leave span,
+.apple-message span:last-child {
+  color: #ffcf58;
+}
+.apple-action {
+  bottom: var(--inset);
+  right: var(--inset);
+  min-width: 5em;
+  border-color: #ffdf71;
+  color: #ffdf71;
+}
+body > .apple-enter {
+  position: fixed;
+  left: 50%;
+  bottom: max(5dvh, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 40;
+  font: clamp(18px, 2.6vw, 30px)/1.25 var(--nq-font);
+  color: #ffdf71;
+  border-color: #ffdf71;
+}
+.apple-fruit {
+  position: relative;
+  width: 0.86em;
+  height: 0.77em;
+  background: #e7493e;
+  border-radius: 35% 35% 45% 45%;
+  box-shadow: inset -0.12em -0.12em #ae262d;
+  margin-top: 0.13em;
+}
+.apple-fruit::before,
+.apple-fruit::after {
+  content: '';
+  position: absolute;
+}
+.apple-fruit::before {
+  background: #9ad562;
+  top: -0.26em;
+  left: 45%;
+  width: 47%;
+  height: 30%;
+  border-radius: 100% 0;
+  transform: rotate(-9deg);
+}
+.apple-fruit::after {
+  background: #ffe9ac;
+  left: 19%;
+  top: 17%;
+  width: 19%;
+  height: 20%;
+}
+.apple-message {
+  left: 12%;
+  right: 12%;
+  bottom: var(--inset);
+  width: 76%;
+  white-space: normal;
+  min-height: 17%;
+  text-align: left;
+  justify-content: space-between;
+  padding: 0.55em 0.95em;
+  line-height: 1.6;
+}
+.apple-controls ruby rt,
+#ui-layer .apple-controls ruby rt {
+  font-size: 0.5em;
+  line-height: 1;
+}
+.apple-directory {
+  position: absolute;
+  inset: 3% 5%;
+  padding: 1.4%;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 2%;
+}
+.apple-directory header {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+}
+.apple-directory header button {
+  margin-left: auto;
+  color: #ffdf71;
+  background: none;
+  border: 0;
+  font: inherit;
+  padding: 0 0.6em;
+}
+.apple-plan {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, transparent 47%, #edd494 47% 53%, transparent 53%),
+    linear-gradient(
+      #80b75d 19%,
+      #f1d6a2 19% 24%,
+      #87bd68 24% 46%,
+      #edce96 46% 55%,
+      #83b960 55% 74%,
+      #ebd093 74% 78%,
+      #89c06a 78% 95%,
+      #e9cd99 95%
+    );
+  border: 3px solid #567846;
+}
+.apple-plan button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 19%;
+  height: 22%;
+  padding: 0;
+  background: #3c2926;
+  box-shadow: 0 2px #55332299;
+  color: #fff5c6;
+  border: 2px solid #fff1be;
+  white-space: nowrap;
+  line-height: 1.2;
+  font: inherit;
+}
+#ui-layer .apple-plan button {
+  font-size: clamp(10px, 1.68cqw, 23px);
+}
+.apple-plan button[data-home='true'] {
+  width: 12%;
+  height: 17%;
+  color: #fff4d9;
+  background: #6c3932;
+  line-height: 1;
+}
+.apple-plan button:is(:hover, :focus-visible, [aria-current]) {
+  background: #ab3724;
+  color: white;
+  outline: 2px solid #ffc43a;
+}
+@media (max-aspect-ratio: 1/1) {
+  dialog.apple-room {
+    height: min(100dvh, 132vw);
+    aspect-ratio: auto;
+  }
+  #app > #field-stage:has([data-town]) {
+    aspect-ratio: 4/5;
+  }
+  .apple-room .apple-controls {
+    --inset: 4cqw;
+    font-size: clamp(16px, 4cqw, 24px);
+  }
+  .apple-room .nq-virtual-stick {
+    --pad-size: 23cqw;
+  }
+  .apple-message {
+    left: 4%;
+    width: 92%;
+  }
+}
+
+.apple-plan button[data-home='true'] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.36em;
+}
+.apple-roof {
+  display: inline-block;
+  width: 1.14em;
+  height: 1.08em;
+  background:
+    linear-gradient(#55372a, #55372a) center bottom / 24% 46% no-repeat,
+    linear-gradient(#ef8250 0 50%, #ffe8bc 50%);
+  clip-path: polygon(50% 0, 100% 50%, 88% 50%, 88% 100%, 12% 100%, 12% 50%, 0 50%);
+}
+@container (max-width:560px) {
+  #ui-layer .apple-plan button {
+    font-size: clamp(9px, 2.7cqw, 14px);
+  }
+  #ui-layer .apple-plan button[data-home='true'] {
+    font-size: clamp(12px, 3.5cqw, 18px);
+  }
+  .apple-directory {
+    inset: 3%;
+  }
+  .apple-directory header {
+    padding: 0.5em;
+  }
+  .apple-plan button:not([data-home='true']) {
+    white-space: normal;
+    line-height: 1.55;
+  }
+  .apple-plan button {
+    border-width: 1px;
+  }
+}
+
+.apple-directory header a {
+  display: grid;
+  place-items: center;
+  min-width: 2em;
+  min-height: 1.6em;
+  color: #ffda6f;
+  text-decoration: none;
+}
+.apple-directory header a:is(:focus-visible, :hover) {
+  color: #fff;
+  background: #47392f;
+}
+@container (max-width:560px) {
+  .apple-directory header {
+    font-size: clamp(12px, 3.4cqw, 16px);
+    gap: 0.24em;
+  }
+  .apple-directory header a {
+    min-height: 38px;
+    min-width: 38px;
+  }
+}

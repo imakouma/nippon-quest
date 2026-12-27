@@ -16,7 +16,7 @@ const roofIds = new Set<number>(TOWN_ROOFS);
 const walls = new Set([19, 20, 21]);
 
 /** Decorate the original walkable map in the field renderer's tile coordinates. */
-export function buildAppleTown(world: Scenery) {
+export function buildAppleTown(world: Scenery, fixtures: Scenery) {
   const tiles = town.layers.find((layer) => layer.name === 'background')?.data ?? [];
   const decorations = town.layers.find((layer) => layer.name === 'decor')?.data ?? [];
   const { width, height } = town;
@@ -49,7 +49,7 @@ export function buildAppleTown(world: Scenery) {
     const x = i % width;
     const z = Math.floor(i / width);
     const put = (color: number, dx: number, y: number, dz: number, w: number, h: number, d: number) =>
-      world.put(box, color, x + dx, y, z + dz, w, h, d);
+      fixtures.put(box, color, x + dx, y, z + dz, w, h, d);
     if (id === 31 || id === 32 || id === 33) return;
     if (id === 22 || id === 93) {
       harbour(world, id, x, z);
@@ -63,7 +63,7 @@ export function buildAppleTown(world: Scenery) {
       put(plank, 0, 1.09, 0, 0.87, 0.07, 0.08);
       for (const side of [-1, 1]) {
         const dx = side * 0.31;
-        world.put(leaf, 0xe64627, x + dx, 0.86, z, 0.154, 0.208, 0.154);
+        fixtures.put(leaf, 0xe64627, x + dx, 0.86, z, 0.154, 0.208, 0.154);
         for (const h of [0.675, 1.035]) put(0x573b2e, dx, h, 0, 0.16, 0.06, 0.16);
         put(0xffce65, dx, 0.86, 0.143, 0.069, 0.13, 0.018);
       }
@@ -81,16 +81,16 @@ export function buildAppleTown(world: Scenery) {
       put(cream, -0.15, 0.73, 0.06, 0.32, 0.38, 0.025);
       put(0xffc268, 0.19, 0.78, 0.06, 0.23, 0.25, 0.025);
     } else if (id === 30) {
-      world.put(round, 0xb97339, x, 0.3, z, 0.6, 0.6, 0.6);
-      for (const y of [0.12, 0.48]) world.put(round, 0x544941, x, y, z, 0.63, 0.064, 0.63);
+      fixtures.put(round, 0xb97339, x, 0.3, z, 0.6, 0.6, 0.6);
+      for (const y of [0.12, 0.48]) fixtures.put(round, 0x544941, x, y, z, 0.63, 0.064, 0.63);
     } else {
       put(plank, 0, 0.12, 0, 0.83, 0.24, 0.46);
       if (id === 23) {
         put(0xd69b61, 0, 0.242, 0, 0.9, 0.054, 0.5);
         for (let i = 0; i < 5; i++) {
           const dx = (i - 2) * 0.163;
-          world.put(leaf, 0x538d35, x + dx, 0.329, z, 0.136, 0.112, 0.205);
-          world.put(
+          fixtures.put(leaf, 0x538d35, x + dx, 0.329, z, 0.136, 0.112, 0.205);
+          fixtures.put(
             leaf,
             [0xff8080, 0xffda50, 0xfff7d2][i % 3]!,
             x + dx,

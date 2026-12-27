@@ -1,3 +1,4 @@
+import { townFromQuery } from '../../src/shared/walkTowns';
 import { displayText } from '../../src/ui/ruby';
 import { Orbit, Walk } from './walk';
 import { mountFieldUi } from './fieldUi';
@@ -46,7 +47,15 @@ function showError() {
 
 if (context) {
   try {
-    play(context);
+    const town = townFromQuery(new URLSearchParams(location.search));
+    if (town) {
+      void import('./interior/town')
+        .then(({ playTown }) => playTown(canvas, context, town))
+        .catch((error) => {
+          console.error(error);
+          showError();
+        });
+    } else play(context);
   } catch (error) {
     console.error(error);
     showError();
