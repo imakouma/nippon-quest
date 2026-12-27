@@ -162,8 +162,8 @@ export function northernBuildings(world: Scenery, id: NorthTown) {
     );
   }
 }
-export function buildNorthernTown(world: Scenery, id: NorthTown) {
+export function buildNorthernTown(world: Scenery, id: NorthTown, fixtures: Scenery) {
   northernBuildings(world, id);
-  northernTownScenery(world, id);
+  northernTownScenery(world, id, fixtures);
   return northernGround(id);
 }
