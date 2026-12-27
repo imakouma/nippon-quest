@@ -190,7 +190,7 @@ function platform({ box }: RoomArt) {
 
 const plinthHeight = 0.25;
 
-export function northernTownScenery(world: Scenery, id: NorthTown) {
+export function northernTownScenery(world: Scenery, id: NorthTown, fixtures: Scenery) {
   const town = townMaps[id],
     { width, height } = town;
   const bg = town.layers.find((l) => l.name === 'background')!.data!;
@@ -278,7 +278,8 @@ export function northernTownScenery(world: Scenery, id: NorthTown) {
     } else if (tile === 208) place(civic('station'), x + 1, z + 0.5, 2.98, 1.992, 2.03);
     else if (tile === 214)
       place(train(id === 'miyagi' ? 'express' : 'local'), x + 0.5, z, 2.025, 0.832, 0.845);
-    else if ((tile < 96 && tile !== 65) || (tile >= 170 && tile <= 180)) streetFixture(art, tile);
+    else if ((tile < 96 && tile !== 65) || (tile >= 170 && tile <= 180))
+      streetFixture(new RoomArt(fixtures, x, z), tile);
   });
   // The original solid outer ring ends behind the player camera. Fill the visible horizon, keeping the south exit open.
   if (!isCity(id)) {
