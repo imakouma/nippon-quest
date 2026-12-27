@@ -1,3 +1,4 @@
+import townLabels from './content/appleTown.json';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { MenuOverlay, type MenuTab } from '../../src/ui/field/MenuOverlay';
@@ -147,6 +148,11 @@ function FieldPlan({ tile }: { tile: Point }) {
             </a>
           ),
         )}
+        {group === 'north' && (
+          <a class="nq-opt" href="?town=apple">
+            <RubyLabel text={townLabels.visit} />
+          </a>
+        )}
         {bossBattle && group === 'north' && (
           <a class="nq-opt trial-boss-link" href={bossBattle} target="_blank" rel="noopener">
             <RubyLabel text={labels.regionalBoss} />
@@ -237,6 +243,11 @@ export function TrialMenu({ screen, show, tile, orbit, grid, toggleGrid, remembe
       <Panel title={place?.name ?? area.name} close={close}>
         {place?.travel?.labelKey && <RubyLabel text={t(place.travel.labelKey)} />}
         <RubyLabel text={place?.detail ?? regionName(tile)} />
+        {place?.appleTown && (
+          <a class="nq-opt" href="?town=apple">
+            <RubyLabel text={townLabels.visit} />
+          </a>
+        )}
         {place?.travel && (
           <a class="nq-opt trial-crossing" href={routeFor(place.travel.region, place.travel.spawn)}>
             <RubyLabel text={labels.travel.replace('{area}', place.name)} />

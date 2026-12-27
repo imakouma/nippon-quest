@@ -495,6 +495,12 @@ export class OverworldScene extends Phaser.Scene {
         mapKey: this.mapKey,
         hidden: () => this.inBattle,
         appearance: () => this.gs()?.player.appearance,
+        flow: this.fieldFlow,
+        locked: () => this.busy || this.waitRelease || this.time.now < this.inputLockUntil,
+        talkAt: (x, y) => {
+          const npc = this.npcs.get(this.idx(x, y));
+          if (npc) void this.talkNpc(npc);
+        },
       });
     this.contactEffects = attachPlayerContactEffects(this);
     this.fieldActions = new FieldContextActions<Npc, Chest, RegionBoss>({
