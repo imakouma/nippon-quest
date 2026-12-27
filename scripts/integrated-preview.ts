@@ -206,19 +206,18 @@ export function integratedPreview(compile = compilePreview): Plugin {
             !metadata && published && requestedHead === failedHead
               ? Promise.resolve(published)
               : ensureCurrent(requestedHead, published);
-          let head: string;
-          if (published && !metadata) {
-            head = published;
-            if (published !== requestedHead) res.setHeader('X-NQ-Rebuilding', '1');
-          } else {
-            head = await ready;
-          }
           res.setHeader('Cache-Control', req.url?.startsWith(assetPrefix) ? 'no-cache' : 'no-store');
-          res.setHeader('X-NQ-Commit', head);
+          if (published !== requestedHead && building) res.setHeader('X-NQ-Rebuilding', '1');
           if (metadata) {
+            // Health checks must answer even when the first build is still running.
+            if (published) res.setHeader('X-NQ-Commit', published);
+            else res.statusCode = 202;
             res.setHeader('Content-Type', 'application/json');
-            res.end(JSON.stringify({ root, head }));
-          } else next();
+            res.end(JSON.stringify({ root, head: published ?? null, targetHead: requestedHead }));
+            return;
+          }
+          res.setHeader('X-NQ-Commit', published ?? (await ready));
+          next();
         })().catch((error: Error) => {
           res.statusCode = 503;
           res.setHeader('Content-Type', 'text/plain; charset=utf-8');

@@ -13,15 +13,24 @@ type StickEvent = JSX.TargetedPointerEvent<HTMLDivElement>;
 export function VirtualStick({
   label,
   onDirection,
+  onStep,
 }: {
   label: string;
+  onStep?: (direction: VirtualStickDirection | null) => void;
   onDirection: (direction: VirtualStickDirection | null) => void;
 }) {
   const pointerId = useRef<number | null>(null);
+  const lastDirection = useRef<VirtualStickDirection | null>(null);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [active, setActive] = useState(false);
 
-  useEffect(() => () => onDirection(null), []);
+  useEffect(
+    () => () => {
+      onDirection(null);
+      onStep?.(null);
+    },
+    [],
+  );
 
   const update = (event: StickEvent): void => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -33,12 +42,18 @@ export function VirtualStick({
     const x = (dx * scale) / radius;
     const y = (dy * scale) / radius;
     setOffset({ x, y });
-    onDirection(virtualStickDirection(x, y));
+    const direction = virtualStickDirection(x, y);
+    onDirection(direction);
+    // 同じ方向の微小な指の動きでは、消費済みの1歩を再予約しない。
+    if (direction !== lastDirection.current) onStep?.(direction);
+    lastDirection.current = direction;
   };
 
   const release = (event: StickEvent): void => {
     if (pointerId.current !== event.pointerId) return;
     pointerId.current = null;
+    lastDirection.current = null;
+    if (event.type !== 'pointerup') onStep?.(null);
     setOffset({ x: 0, y: 0 });
     setActive(false);
     onDirection(null);

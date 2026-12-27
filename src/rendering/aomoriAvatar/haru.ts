@@ -21,15 +21,40 @@ export function createHaru(appearance?: HeroAppearance) {
       jaw: look.faceShape ?? 0,
     },
   );
-  face.position.set(0, 429, 0);
+  face.name = 'head';
+  face.position.set(0, 423, 0);
   outfit.torso.add(face);
-  function animate(elapsedSeconds: number, walkPhase: number, moving: boolean) {
-    const stride = moving ? Math.sin(walkPhase) : 0;
-    const breath = Math.sin(elapsedSeconds * 2.7);
-    outfit.animate(stride, moving ? 9 * stride ** 2 : 2 * breath);
-    outfit.torso.rotation.y = 0.07 * stride;
-    face.rotation.x = -0.46 + (moving ? 0.04 * stride ** 2 : 0.016 * breath);
-    face.rotation.z = 0.036 * stride;
+  let lastTime = 0;
+  let wasMoving = false;
+  let strength = 0;
+  let headLead = 0;
+  function animate(elapsedSeconds: number, walkPhase: number, moving: boolean, heading = root.rotation.y) {
+    const dt = Math.max(0, elapsedSeconds - lastTime);
+    if (lastTime === 0) root.rotation.y = heading;
+    lastTime = elapsedSeconds;
+    // Follow the same short arc, letting the gaze reach a corner just before the body.
+    const yaw = heading - root.rotation.y;
+    const turn = Math.atan2(Math.sin(yaw), Math.cos(yaw));
+    const turnDt = Math.min(dt, 0.064);
+    const bodyTurn = T.MathUtils.damp(0, turn, 25, turnDt);
+    const headTurn = T.MathUtils.damp(headLead, turn, 38, turnDt);
+    root.rotation.y += bodyTurn;
+    headLead = T.MathUtils.clamp(headTurn - bodyTurn, -0.24, 0.24);
+
+    // The field can report idle for one frame between consecutive tiles.
+    if (moving) {
+      strength = Math.min(1, strength + dt / 0.075);
+    } else if (!wasMoving) {
+      strength = Math.max(0, strength - dt / 0.11);
+    }
+    wasMoving = moving;
+    const weight = T.MathUtils.smoothstep(strength, 0, 1);
+    const breath = Math.sin(elapsedSeconds * 2.7) * (1 - weight);
+    outfit.animate(walkPhase, weight, breath);
+    // The torso already leans forward. Let each footfall settle the chin a little later.
+    face.rotation.x = -0.082 + 0.012 * breath - weight * (0.04 + 0.027 * Math.cos(2 * walkPhase - 0.6));
+    face.rotation.y = headLead - weight * 0.067 * Math.sin(walkPhase);
+    face.rotation.z = -weight * 0.021 * Math.cos(walkPhase);
     blink(Math.max(0, 1 - Math.abs((elapsedSeconds % 3.9) - 3.65) * 13));
   }
   animate(0, 0, false);

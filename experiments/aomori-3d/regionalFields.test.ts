@@ -30,6 +30,35 @@ const expected = [
   ['aichi', 18, 24, 70],
   ['gifu', 23, 64, 60],
   ['mie', 33, 34, 60],
+  ['shiga', 10, 68, 70],
+  ['kyoto', 62, 65, 60],
+  ['hyogo', 47, 60, 60],
+  ['osaka', 41, 45, 64],
+  ['nara', 25, 13, 60],
+  ['wakayama', 14, 18, 60],
+  ['hyogo-enclave', 38, 7, 0],
+  ['tottori', 83, 14, 60],
+  ['shimane', 78, 14, 40],
+  ['okayama', 40, 51, 60],
+  ['hiroshima', 24, 49, 60],
+  ['yamaguchi', 44, 40, 60],
+  ['shimane-enclave', 55, 29, 20],
+  ['tokushima', 69, 21, 60],
+  ['kagawa', 59, 34, 60],
+  ['ehime', 41, 33, 60],
+  ['kochi', 60, 26, 70],
+  ['fukuoka', 29, 38, 60],
+  ['saga', 57, 47, 60],
+  ['nagasaki', 33, 72, 59],
+  ['kumamoto', 46, 31, 60],
+  ['oita', 50, 41, 60],
+  ['miyazaki', 38, 58, 60],
+  ['kagoshima', 29, 51, 47],
+  ['okinawa', 10, 74, 62],
+  ['nagasaki-enclave', 32, 47, 31],
+  ['kumamoto-enclave', 28, 26, 0],
+  ['kagoshima-enclave', 8, 33, 23],
+  ['okinawa-enclave', 64, 40, 40],
 ] as const;
 
 test.each(expected)('%s の原図・通行判定・出発点と県境のつながり', (id, x, z, count) => {
@@ -88,7 +117,8 @@ test('対象外の地域や不正な到着地点を指定しても通常の開�
   expect(selectRegion('toString')).toBe('aomori');
   expect(selectRegion('tokyo')).toBe('tokyo');
   expect(selectRegion('nagano')).toBe('nagano');
-  expect(selectRegion('kyoto')).toBe('aomori');
+  expect(selectRegion('kyoto')).toBe('kyoto');
+  expect(selectRegion('unknown-region')).toBe('aomori');
   expect(selectRegion(null)).toBe('aomori');
   expect(createField('hokkaido', 'from_town').start).toEqual({ x: 33, z: 55 });
   expect(routeFor('hokkaido')).toBe('?region=hokkaido');
@@ -172,4 +202,79 @@ test('中部には本編の北陸・甲信・東海と佐渡を過不足なく�
   expect(regionIds.filter((id) => travelGroup(id) === 'chubu').sort()).toEqual(
     [...mainland, 'niigata-enclave'].sort(),
   );
+});
+
+test('近畿は本編の2府4県と淡路島で、三重は東海に残る', async () => {
+  const { regionIds, travelGroup } = await import('./regions');
+  const { default: japan } = await import('../../content/world/japan.json');
+  const mainland = japan.islands.find((island) => island.id === 'kinki')!.areas;
+  expect(regionIds.filter((id) => travelGroup(id) === 'kinki').sort()).toEqual(
+    [...mainland, 'hyogo-enclave'].sort(),
+  );
+  expect(travelGroup('mie')).toBe('chubu');
+});
+
+test('明石側と淡路島の両港で船に乗れ、島の原図・特産品・人形浄瑠璃を使う', async () => {
+  const { fieldMap } = await import('./miniMap');
+  const port = createField('hyogo', 'from_hyogo-enclave');
+  expect(port.start).toEqual({ x: 40, z: 63 });
+  expect(port.nearbyPlace(port.start)?.travel).toEqual({ region: 'hyogo-enclave', spawn: 'from_field' });
+  const island = createField('hyogo-enclave', 'from_field');
+  expect(island.start).toEqual({ x: 38, z: 7 });
+  expect(island.nearbyPlace(island.start)?.travel).toEqual({ region: 'hyogo', spawn: 'from_hyogo-enclave' });
+  expect(island.nearbyPlace({ x: 7, z: 51 })?.name).toContain('淡路人形浄瑠璃');
+  expect(island.nearbyPlace({ x: 13, z: 46 })?.name).toContain('たまねぎ');
+  expect(island.nearbyPlace({ x: 18, z: 22 })?.name).toContain('線香');
+  const chart = fieldMap(island.start, island);
+  expect(chart).toMatchObject({ id: 'hyogo-enclave', width: 45, height: 70, hero: [38.5, 7.5] });
+  expect(chart.detail?.tiles).toBe(island.base.tiles);
+});
+
+test('全国47都道府県と原図の島マップ8枚が地方ごとに選べる', async () => {
+  const { regionIds, travelGroup, travelGroups } = await import('./regions');
+  const { default: japan } = await import('../../content/world/japan.json');
+  const mainland = japan.islands.flatMap((island) => island.areas);
+  expect(mainland).toHaveLength(47);
+  expect(regionIds.filter((id) => !id.endsWith('-enclave')).sort()).toEqual([...mainland].sort());
+  expect(regionIds.slice().sort()).toEqual(expected.map(([id]) => id).sort());
+  expect(travelGroups).toEqual(['north', 'kanto', 'chubu', 'kinki', 'chugoku', 'shikoku', 'kyushu']);
+  for (const [group, island, insets] of [
+    ['chugoku', 'chugoku', ['shimane-enclave']],
+    ['shikoku', 'shikoku', []],
+    [
+      'kyushu',
+      'kyushu-okinawa',
+      ['nagasaki-enclave', 'kumamoto-enclave', 'kagoshima-enclave', 'okinawa-enclave'],
+    ],
+  ] as const) {
+    const source = japan.islands.find((i) => i.id === island)!;
+    expect(regionIds.filter((id) => travelGroup(id) === group).sort()).toEqual(
+      [...source.areas, ...insets].sort(),
+    );
+  }
+});
+
+test('本土と島、島どうしの全航路で原図の着岸地点を使う', async () => {
+  const { regionIds, outdoorTarget } = await import('./regions');
+  let ports = 0;
+  for (const id of regionIds) {
+    const world = createField(id);
+    for (const dock of world.objects.filter((o) => o.type === 'transition')) {
+      const prop = (key: string) => dock.properties?.find((p) => p.name === key)?.value;
+      const target = outdoorTarget(prop('targetMap'));
+      if (!target) continue;
+      const spawn = String(prop('targetSpawn'));
+      const tile = { x: dock.x / world.tileSize, z: dock.y / world.tileSize };
+      expect(world.nearbyPlace(tile)?.travel, id + ' ' + dock.name).toMatchObject({ region: target, spawn });
+      const dest = createField(target, spawn);
+      const obj = dest.objects.find((o) => o.type === 'spawn' && o.name === spawn)!;
+      expect(dest.start, target + ' ' + spawn).toEqual({
+        x: obj.x / dest.tileSize,
+        z: obj.y / dest.tileSize,
+      });
+      expect(dest.walkable(dest.start)).toBe(true);
+      ports++;
+    }
+  }
+  expect(ports).toBe(78);
 });

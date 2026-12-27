@@ -59,6 +59,7 @@ export function FieldHud({
   showDirection = false,
   dev,
 }: FieldHudProps) {
+  const onStep = (direction: VirtualStickDirection | null) => onMove(direction, true);
   return (
     <div
       class="nq-fhud"
@@ -81,9 +82,9 @@ export function FieldHud({
       }
     >
       {movementControl === 'dpad' ? (
-        <DirectionPad onDirection={onMove} onStep={(direction) => onMove(direction, true)} />
+        <DirectionPad onDirection={onMove} onStep={onStep} />
       ) : (
-        <VirtualStick label={t('field.moveStick')} onDirection={onMove} />
+        <VirtualStick label={t('field.moveStick')} onDirection={onMove} onStep={onStep} />
       )}
       {map && (
         <div class="nq-fhud-map">

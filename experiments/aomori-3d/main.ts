@@ -158,10 +158,8 @@ function play(context: WebGL2RenderingContext) {
       renderer.shadowMap.needsUpdate = true;
     }
     haru.root.position.set(x, y, z);
-    const yaw = angles[walk.facing] - haru.root.rotation.y;
-    haru.root.rotation.y += Math.atan2(Math.sin(yaw), Math.cos(yaw)) * (1 - Math.exp(-delta * 0.025));
     contact.position.set(x, y + 0.025, z);
-    haru.animate(now / 1000, walk.phase, walk.moving);
+    haru.animate(now / 1000, walk.phase, walk.moving, angles[walk.facing]);
     river.animate(now / 1000);
 
     const follow = reduced.matches ? 1 : 1 - Math.exp(-delta * 0.014);
@@ -189,7 +187,14 @@ function showError() {
 
 if (context) {
   try {
-    play(context);
+    if (regionId === 'aomori' && new URLSearchParams(location.search).get('town') === 'apple') {
+      void import('./interior/town')
+        .then(({ playTown }) => playTown(canvas, context))
+        .catch((error) => {
+          console.error(error);
+          showError();
+        });
+    } else play(context);
   } catch (error) {
     console.error(error);
     showError();
