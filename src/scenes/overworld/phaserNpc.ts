@@ -43,6 +43,7 @@ export function createPhaserNpc(scene: Phaser.Scene, input: CreatePhaserNpcInput
     .setOrigin(0.5, hasTownSprite ? TOWN_NPC_ORIGIN_Y : 16 / CHAR_H)
     .setScale(hasTownSprite ? TOWN_NPC_SCALE : 1)
     .setDepth(y);
+  if (input.appearanceKey) sprite.setData('townResidentId', input.appearanceKey.split(':').at(-1));
   return {
     key: input.key,
     tile: tileY * input.mapWidth + tileX,

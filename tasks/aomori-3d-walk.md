@@ -84,8 +84,9 @@ node experiments/aomori-3d/check-trees.mjs http://127.0.0.1:4213/
 
 [町の原図](../maps/aomori-town.json)の地面・屋根・装飾を[3Dの町並み](../experiments/aomori-3d/appleTown.ts)に対応付ける。青森フィールドと同じカメラと、主人公・ミチル、瓦屋根、果樹のモデルを使う。通行、住人との会話、買い物、出入口は本編の処理を使う。WebGL 2 のハードウェア描画が利用できない場合は既存の町画面を表示する。
 
-町の3D表示は [PR #323](https://github.com/imakouma/nippon-quest/pull/323) で公開。
+町の3D表示は [PR #323](https://github.com/imakouma/nippon-quest/pull/323)、道と町外れの景観は [PR #330](https://github.com/imakouma/nippon-quest/pull/330) で公開。
 
+- [町の住人12人](../experiments/aomori-3d/townResident.ts)は髪型や服装、持ち物で見分けられる立体モデルで表示する。向きと歩行は[本編の住人の動き](../src/scenes/overworld/aomori3d.ts)に合わせる。
 - [地面と水際](../experiments/aomori-3d/appleTownGround.ts)は原図の道路を石畳にし、広場の中心にりんごの象嵌を置く。東西の路地には飛び石を敷き、南の出口からは森の中へ道を延ばす。
 - [町の外周](../experiments/aomori-3d/appleTownScenery.ts)は西の川と河原、北の砂浜と小舟、東の果樹園、南の林に分ける。柵の外は背景専用で、移動可能な範囲は変えない。
 - [地形の回帰検査](../tests/unit/appleTownLandscape.test.ts)では道の連続性、原図と歩行面の一致、町の四辺を覆う地形を検査する。実画面では北西の通り (2, 9)、北の桟橋 (12, 1)、中央広場 (25, 17)、東端 (49, 19)、南の入口 (25, 35) を見比べる。
