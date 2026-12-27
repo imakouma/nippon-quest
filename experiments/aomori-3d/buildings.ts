@@ -10,7 +10,7 @@ import { isInset, outdoorTarget } from './regions';
 import { createCottage } from './cottage';
 import { sapporoLodge } from './sapporo';
 import { ferryPier, kantoTown } from './kantoTown';
-import { regionId, height, objects, tileAt, tileSize } from './field';
+import { regionId, height, objects, tileAt, tileSize, treeAt } from './field';
 import { Scenery } from './scenery';
 import { addStructure } from './structures';
 import { station } from './station';
@@ -113,6 +113,7 @@ export function buildBuildings(scene: Scenery) {
     const x = object.x / tileSize;
     const z = object.y / tileSize;
     const y = height(x, z);
+    const isSign = object.type === 'landmark' || (object.type === 'event' && object.name.startsWith('ev_'));
     const prop = (key: string) => object.properties?.find((p) => p.name === key)?.value;
     if (object.type === 'structure') {
       const w = (object.width ?? tileSize) / tileSize;
@@ -175,7 +176,7 @@ export function buildBuildings(scene: Scenery) {
       const stage = awajiStage();
       stage.position.set(x, y, z - 0.12);
       s.model(stage);
-    } else if (object.type === 'landmark' || (object.type === 'event' && object.name.startsWith('ev_'))) {
+    } else if (isSign) {
       s.put(box, timber, x, y + 0.41, z - 0.19, 0.145, 0.82, 0.145);
       s.put(soft, 0x643621, x, y + 0.79, z - 0.19, 0.88, 0.62, 0.14);
       s.put(soft, 0xa86738, x, y + 0.79, z - 0.19, 0.8, 0.53, 0.16);
@@ -183,9 +184,57 @@ export function buildBuildings(scene: Scenery) {
     }
     const footprint = s.bounds();
     if (!footprint.isEmpty()) {
+      // A crown one row in front can cover the sign without touching the board.
+      // Only vegetation uses this space. Walking and interaction tiles stay unchanged.
+      if (isSign) {
+        footprint.max.z = z + 0.75;
+        // On a ledge the second row can also project over the star, as at Wa Rasse.
+        for (const row of [z + 1, z + 2]) {
+          if (!treeAt(x, row)) continue;
+          const ground = height(x, row);
+          if (row > z + 1 && ground <= y) continue;
+          footprint.max.z = row;
+          footprint.max.y = Math.max(footprint.max.y, ground + 0.65);
+        }
+      }
       bounds.push(footprint);
       scene.stamp(s, identity);
     }
   }
   return bounds;
+}
+
+// Match only boards that were actually drawn. The separate bouncing ! remains a sprite.
+export function bindSignStars(scene: T.Object3D) {
+  const stars = new Map<string, { mesh: T.InstancedMesh; index: number; tint: number }>();
+  const matrix = new T.Matrix4();
+  const color = new T.Color();
+  scene.traverse((mesh) => {
+    if (!(mesh instanceof T.InstancedMesh) || mesh.geometry !== star) return;
+    for (let index = 0; index < mesh.count; index++) {
+      mesh.getMatrixAt(index, matrix);
+      const x = Math.round(matrix.elements[12]);
+      const z = Math.round(matrix.elements[14]);
+      stars.set(x + ',' + z, { mesh, index, tint: 0xcbd2dd });
+    }
+  });
+  return (x: number, z: number, key: string) => {
+    const tint =
+      key === 'fld.sign'
+        ? 0xcbd2dd
+        : key === 'fld.sign.todo'
+          ? 0xffffff
+          : key === 'fld.sign.done'
+            ? brass
+            : undefined;
+    if (tint === undefined) return false;
+    const target = stars.get(x + ',' + z);
+    if (!target) return false;
+    if (tint !== target.tint) {
+      target.mesh.setColorAt(target.index, color.setHex(tint));
+      target.mesh.instanceColor!.needsUpdate = true;
+      target.tint = tint;
+    }
+    return true;
+  };
 }

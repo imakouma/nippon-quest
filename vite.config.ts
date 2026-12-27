@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { relative, resolve } from 'node:path';
 import { existsSync, statSync, createReadStream, cpSync, readFileSync } from 'node:fs';
 import * as zlib from 'node:zlib';
+import { landmarkReleaseGuard } from './scripts/landmark-release-guard';
 import { isGameAssetPath } from './scripts/game-asset-policy';
 import { questionSaveMiddleware } from './scripts/question-save-server';
 import { folderSaveMiddleware } from './scripts/folder-save-server';
@@ -156,6 +157,7 @@ export default defineConfig({
   },
   esbuild: { sourcemap: false },
   plugins: [
+    landmarkReleaseGuard(root),
     preact(),
     integratedPreview(),
     questionSave(),

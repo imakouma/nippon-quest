@@ -55,6 +55,8 @@ export function DexRegionPicker({
             key={id}
             type="button"
             aria-pressed={id === value}
+            // WebKit otherwise blurs the summary to the dialog and hides the option before click.
+            onMouseDown={(event) => event.preventDefault()}
             onClick={() => {
               close();
               onSelect(id);
