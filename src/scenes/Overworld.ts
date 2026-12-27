@@ -17,7 +17,6 @@ import { aomoriPlaza, applyAomoriEncounter, aomoriNickname } from './overworld/a
 import {
   aomoriTemporaryDeparture,
   presentAomoriTemporaryDeparture,
-  aomoriRescueAt,
   preloadAomoriRescueVisuals,
 } from './overworld/aomoriRescueRoute';
 import {
@@ -46,7 +45,7 @@ import type {
   Sign,
 } from './overworld/sceneTypes';
 import { HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet, heroWalkArtUrl } from '../rendering/heroHighDetail';
-import { createBossMarker, preloadRegionBossVisuals } from './overworld/bossMarker';
+import { createBossMarker, placeRegionBoss, preloadRegionBossVisuals } from './overworld/bossMarker';
 /** フィールド・町・ダンジョン・離島をマス移動で調停する Scene。 */
 import Phaser from 'phaser';
 import { isLocalDevelopmentUrl } from '../core/localDevelopment';
@@ -366,6 +365,7 @@ export class OverworldScene extends Phaser.Scene {
   /** いま いる エリア（入ると 名前が 出る） */
   private currentRegion: string | null = null;
   private regionGates = new Map<number, RegionGate>();
+  private deferredRegionBosses: ReturnType<typeof preloadRegionBossVisuals>;
   private regionBosses = new Map<number, RegionBoss>();
   private fieldPartner!: FieldPartner;
   /** ダンジョンの おくに いる 県ボス（中ボスと同じ「？」マーク） */
@@ -422,8 +422,13 @@ export class OverworldScene extends Phaser.Scene {
     const enemy = this.pendingDebugBattle?.enemyId ?? (game && aomoriFirstWild(this.mapKey, game)?.enemyId);
     preloadMapEncounterImages(this, this.mapKey, this.currentArea(), enemy);
     preloadAomoriRescueVisuals(this, this.content(), this.mapKey);
-    if (this.kind() === 'field')
-      preloadRegionBossVisuals(this, this.content(), this.areaId(), game, this.devAll());
+    this.deferredRegionBosses =
+      this.kind() === 'field'
+        ? preloadRegionBossVisuals(this, this.content(), this.areaId(), game, {
+            revealAll: this.devAll(),
+            allowResume: !this.pendingDebugBattle,
+          })
+        : undefined;
     queueFieldMaps(this, this.mapKey, this.baseKey(), this.currentArea()?.mapKeys);
   }
 
@@ -556,8 +561,10 @@ export class OverworldScene extends Phaser.Scene {
     if (!this.pendingDebugBattle && !persistedBattle)
       this.time.delayedCall(0, () => void this.showPrologue());
 
-    if (persistedBattle && !this.pendingDebugBattle)
-      this.time.delayedCall(0, () => void persistedEncounters.resume(persistedBattle));
+    if (persistedBattle && !this.pendingDebugBattle) {
+      const restoreBosses = this.deferredRegionBosses?.restore;
+      this.time.delayedCall(0, () => void persistedEncounters.resume(persistedBattle).finally(restoreBosses));
+    }
 
     const debug = this.pendingDebugBattle;
     if (debug) {
@@ -1210,19 +1217,15 @@ export class OverworldScene extends Phaser.Scene {
 
   /** エリアの ぬし：名所の そばに ぬしが立つ（たおしたら 出ない） */
   private addRegionBoss(obj: TiledObject, tx: number, ty: number, area: Area | undefined): void {
-    const regionId = String(prop(obj, 'region') ?? '');
-    const region = area?.regions.find((r) => r.id === regionId);
-    const rescue = area && aomoriRescueAt(this.gs(), area.id, regionId);
-    const def = region?.boss && this.content()?.monsters.get(rescue?.enemy ?? region.boss.monsterId);
-    if (!area || !region || !def) return;
-    if (this.devAll()) {
-      const marker = createBossMarker(this, tx * TILE + 8, ty * TILE + 8, this.rng, def);
-      for (const part of marker.parts) part.setName(`region-boss:${regionId}`);
-      return;
-    }
-    if (regionBossDefeated(this.gs()?.progress, area.id, regionId)) return;
-    const boss = this.bossMarker(tx, ty, def, true);
-    this.regionBosses.set(boss.tile, { regionId, region, boss });
+    placeRegionBoss(this, this.content(), this.gs(), area, String(prop(obj, 'region') ?? ''), {
+      x: tx * TILE + 8,
+      y: ty * TILE + 8,
+      tile: this.idx(tx, ty),
+      bosses: this.regionBosses,
+      blocked: this.blocked,
+      revealAll: this.devAll(),
+      deferred: this.deferredRegionBosses,
+    });
   }
 
   /** ぬしに はなしかけた・ぶつかった：ひとこと →「たたかう？」→ にげられない たたかい */
@@ -1312,11 +1315,10 @@ export class OverworldScene extends Phaser.Scene {
     this.areaBoss = this.bossMarker(tx, ty, def);
   }
 
-  private bossMarker(tx: number, ty: number, def: Monster, showMonster = false): MidBoss {
+  private bossMarker(tx: number, ty: number, def: Monster): MidBoss {
     const tile = this.idx(tx, ty);
     this.blocked.add(tile);
-    const monster = showMonster ? def : undefined;
-    return { tile, def, ...createBossMarker(this, tx * TILE + 8, ty * TILE + 8, this.rng, monster) };
+    return { tile, def, ...createBossMarker(this, tx * TILE + 8, ty * TILE + 8, this.rng) };
   }
   private addEvent(obj: TiledObject, tx: number, ty: number, area: Area | undefined): void {
     if (obj.name?.startsWith('story.') && this.gs()?.progress.counters['story.aomori.first-wild'] === 2) {

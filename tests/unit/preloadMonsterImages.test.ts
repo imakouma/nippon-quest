@@ -18,6 +18,7 @@ import { setAssetCatalog } from '../../src/rendering/assetCatalog';
 import {
   preloadMapEncounterImages,
   preloadMonsterImages,
+  preloadMonsterVisual,
   prepareEncounterImages,
 } from '../../src/scenes/battle/preloadMonsterImages';
 
@@ -52,7 +53,7 @@ describe('戦闘の完成モンスター画像', () => {
     const events = new EventEmitter();
     const loader = Object.assign(new EventEmitter(), {
       list: { size: cached ? 0 : 1 },
-      isLoading: () => false,
+      isLoading: (): boolean => false,
       image: load,
       spritesheet,
       start: vi.fn(),
@@ -257,7 +258,55 @@ describe('戦闘の完成モンスター画像', () => {
     (event === 'complete' ? loader : events).emit(event);
     await pending;
     expect(loader.listenerCount('complete')).toBe(0);
+    expect(loader.listenerCount('filecomplete')).toBe(0);
+    expect(loader.listenerCount('loaderror')).toBe(0);
     expect(events.listenerCount('shutdown')).toBe(0);
+  });
+
+  it('他のボスを読み込み中でも、敵のシートと味方の立ち絵が成功・失敗した時点で進める', async () => {
+    setAssetCatalog({
+      files: ['sprites/animations/aomori-ringoron-v1.png', 'sprites/monsters/iwate-kagurabi.png'],
+    });
+    const { stub, loader, events } = scene();
+    vi.spyOn(loader, 'isLoading').mockReturnValue(true);
+    const ready = vi.fn();
+    void prepareEncounterImages(stub, 'aomori-ringoron').then(ready);
+    loader.emit('filecomplete', 'unrelated', 'image');
+    loader.emit('loaderror', { key: 'unrelated', type: 'image' });
+    loader.emit('filecomplete', 'mon.animation.aomori-ringoron.v1', 'spritesheet');
+    await Promise.resolve();
+    expect(ready).not.toHaveBeenCalled();
+    loader.emit('loaderror', { key: 'mon.iwate-kagurabi', type: 'image' });
+    await Promise.resolve();
+    expect(ready).toHaveBeenCalledOnce();
+    expect(loader.start).not.toHaveBeenCalled();
+    expect(loader.listenerCount('filecomplete')).toBe(0);
+    expect(events.listenerCount('shutdown')).toBe(0);
+  });
+
+  it('参加者の画像がキャッシュ済みなら、無関係な画像の読み込みを待たない', async () => {
+    const { stub, loader } = scene(true);
+    vi.spyOn(loader, 'isLoading').mockReturnValue(true);
+    const ready = vi.fn();
+    void prepareEncounterImages(stub, 'aomori-ringoron').then(ready);
+    await Promise.resolve();
+    expect(ready).toHaveBeenCalledOnce();
+    expect(loader.start).not.toHaveBeenCalled();
+  });
+
+  it('マーカーの待機キーには、そのモンスターの未取得の配信画像だけを含める', () => {
+    const { stub } = scene();
+    const content = stub.registry.get('content') as ContentIndex;
+    setAssetCatalog({
+      files: ['sprites/animations/aomori-ringoron-v1.png', 'sprites/monsters/aomori-ringoron.png'],
+    });
+    expect(preloadMonsterVisual(stub, content, 'aomori-ringoron')).toEqual([
+      'mon.animation.aomori-ringoron.v1',
+      'mon.aomori-ringoron',
+    ]);
+    vi.spyOn(stub.textures, 'exists').mockImplementation((key) => key === 'mon.animation.aomori-ringoron.v1');
+    expect(preloadMonsterVisual(stub, content, 'aomori-ringoron')).toEqual(['mon.aomori-ringoron']);
+    expect(preloadMonsterVisual(stub, content, 'iwate-izumiko')).toEqual([]);
   });
 
   it('青森に入った段階では同行用の静止画を読み、救出マーカーは進行に合わせる', () => {
@@ -288,6 +337,45 @@ describe('戦闘の完成モンスター画像', () => {
       '/assets/sprites/animations/aomori-ringoron-v1.png',
       '/assets/sprites/animations/batch-01/aomori-nebuta-musha-v1.png',
     ]);
+  });
+
+  it.each([
+    ['再開可能な戦闘の途中', true],
+    ['決着済みの戦闘', false],
+    ['保存時の敵が教材から削除済み', false],
+    ['デバッグ戦闘を優先', false],
+  ] as const)('%sの地域ボス画像の先読みを判定する', async (scenario, deferred) => {
+    const { stub, game, spritesheet } = scene();
+    const content = await loadContent();
+    const enemy = makeMonster(content.monsters.get('aomori-ringoron')!, 1, 'enemy');
+    const { state, snapshot } = beginBattleResume(game, {
+      launch: {
+        enemyId: enemy.refId,
+        level: 1,
+        zone: 'field',
+        encounterId: 'opening',
+        encounterSource: { type: 'aomori-first-wild' },
+      },
+      battleState: createBattle(
+        { ally: partyFromGameState(game, content), enemy, seed: 'opening' },
+        await deps(),
+      ),
+      questionSeed: 'opening',
+      questionRngState: null,
+      perfectBySubject: {},
+    });
+    if (scenario === '決着済みの戦闘')
+      snapshot.phase = { kind: 'settled', result: { outcome: 'victory', goldLost: 0 } };
+    const monsters = new Map(content.monsters);
+    if (scenario === '保存時の敵が教材から削除済み') monsters.delete(enemy.refId);
+
+    const sheet = 'sprites/animations/batch-01/aomori-oka-musha-v1.png';
+    setAssetCatalog({ files: [sheet] });
+    const visuals = preloadRegionBossVisuals(stub, { ...content, monsters }, 'aomori', state, {
+      allowResume: scenario !== 'デバッグ戦闘を優先',
+    });
+    expect(Boolean(visuals)).toBe(deferred);
+    expect(spritesheet.mock.calls.map(([, url]) => url)).toEqual(deferred ? [] : ['/assets/' + sheet]);
   });
 
   it('画像が揃っている戦闘ではローダーを起動しない', async () => {
