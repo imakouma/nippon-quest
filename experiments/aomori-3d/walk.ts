@@ -60,7 +60,11 @@ export function canStep(from: Point, to: Point) {
 
 // Input changes take effect at tile boundaries, including taps between two frames.
 export class Walk {
-  tile = start;
+  constructor(
+    public tile: Point = start,
+    private readonly passable: (from: Point, to: Point) => boolean = canStep,
+    private readonly elevation: (x: number, z: number) => number = height,
+  ) {}
   facing: Direction = 'south';
   private destination: Point | undefined;
   private elapsed = 0;
@@ -77,7 +81,7 @@ export class Walk {
     if (this.moving) return;
     this.facing = direction;
     const to = nextTile(this.tile, direction);
-    if (canStep(this.tile, to)) this.destination = to;
+    if (this.passable(this.tile, to)) this.destination = to;
   }
 
   advance(delta: number, next?: () => Direction | undefined) {
@@ -105,7 +109,7 @@ export class Walk {
     return {
       x: from.x + (to.x - from.x) * t,
       z: from.z + (to.z - from.z) * t,
-      y: interpolateElevation(height(from.x, from.z), height(to.x, to.z), t),
+      y: interpolateElevation(this.elevation(from.x, from.z), this.elevation(to.x, to.z), t),
     };
   }
 }

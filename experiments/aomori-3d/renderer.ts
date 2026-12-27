@@ -1,3 +1,5 @@
+import type { TownId } from '../../src/shared/walkTowns';
+import { buildNorthernTown } from './northernTown';
 import * as T from 'three';
 import { createRng } from '../../src/core/rng';
 import type { HeroAppearance } from '../../src/rendering/characters';
@@ -70,7 +72,7 @@ export function createFieldRenderer(
   context: WebGL2RenderingContext,
   orbit: Orbit,
   appearance?: HeroAppearance,
-  town = false,
+  town?: TownId,
 ) {
   const renderer = new T.WebGLRenderer({ canvas, context, antialias: true, alpha: false });
   renderer.shadowMap.enabled = true;
@@ -103,7 +105,8 @@ export function createFieldRenderer(
     // Keep a stall's canopy, supports and counter together, even directly in front of Haru.
     const fixtures = new Scenery();
     fixturePaint = new T.MeshLambertMaterial();
-    const layout = buildAppleTown(ground, fixtures);
+    const layout =
+      town === 'aomori' ? buildAppleTown(ground, fixtures) : buildNorthernTown(ground, town, fixtures);
     groundMaterial = layout.material;
     scene.add(layout.ground, layout.river.group, fixtures.finish(fixturePaint));
     updateWater = layout.river.animate;
@@ -160,7 +163,7 @@ export function createFieldRenderer(
   let viewportHeight = 0;
   let last = performance.now();
   const target = new T.Vector3(start.x, height(start.x, start.z) + 1.15, start.z);
-  let firstTownFrame = town;
+  let firstTownFrame = !!town;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let lastView = '';
   function frame(now: number, pose: FieldPose, advance?: (delta: number) => FieldPose) {

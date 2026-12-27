@@ -1,0 +1,113 @@
+import * as T from 'three';
+import { createHaru } from '../../../src/rendering/aomoriAvatar/haru';
+import type { HeroAppearance } from '../../../src/rendering/characters';
+import type { Walk } from '../walk';
+import { buildRoom } from './models';
+import type { Furnishing, House } from './plan';
+
+const angle = { north: Math.PI, south: 0, east: Math.PI / 2, west: -Math.PI / 2 };
+
+export function roomView(
+  canvas: HTMLCanvasElement,
+  house: House,
+  room: Furnishing[],
+  appearance?: HeroAppearance,
+) {
+  const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  const scene = new T.Scene();
+  const camera = new T.OrthographicCamera(-9, 9, 5, -5, 0.1, 70);
+  camera.position.set(6, 20.8, 27.2);
+  camera.lookAt(6, 0.8, 3.2);
+  const sun = new T.DirectionalLight(0xffeac8, 2.06);
+  sun.position.set(0.5, 12, 6);
+  sun.target.position.set(6, 0, 3);
+  sun.castShadow = true;
+  sun.shadow.mapSize.setScalar(1024);
+  Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 8, bottom: -8, near: 0.25, far: 32 });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.normalBias = 0.012;
+  sun.shadow.bias = -0.00025;
+  scene.add(sun, sun.target, new T.HemisphereLight(0xfff5e7, 0xffd1be, 1.76));
+  const paint = new T.MeshLambertMaterial();
+  const walls = buildRoom(house, room).finish(paint);
+  scene.add(walls);
+  for (const x of [1.03, 10.97]) {
+    const lamp = new T.PointLight(0xffad53, 2.6, 4);
+    lamp.position.set(x, 2.32, 0.87);
+    scene.add(lamp);
+  }
+  const furnace = room.find((f) => f.kind === 'forge');
+  if (furnace) {
+    const forge = new T.PointLight(0xff6618, 3.8, 3.7);
+    forge.position.set(furnace.x + 1, 0.86, furnace.z + 1.72);
+    scene.add(forge);
+  }
+  const haru = createHaru(appearance);
+  const shade = new T.Mesh(
+    new T.CircleGeometry(0.37, 24),
+    new T.MeshBasicMaterial({ color: 0x431d10, transparent: true, opacity: 0.28, depthWrite: false }),
+  );
+  shade.rotation.x = -Math.PI / 2;
+  scene.add(shade, haru.root);
+  const resize = () => {
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight;
+    if (!w || !h) return;
+    const ratio = w / h,
+      span = Math.max(10.08, 15.5 / ratio);
+    Object.assign(camera, {
+      left: (-span * ratio) / 2,
+      right: (span * ratio) / 2,
+      top: span / 2,
+      bottom: -span / 2,
+    });
+    camera.updateProjectionMatrix();
+    renderer.setPixelRatio(Math.min(2, devicePixelRatio, Math.sqrt(1870000 / (w * h))));
+    renderer.setSize(w, h, false);
+    renderer.shadowMap.needsUpdate = true;
+  };
+  const size = new T.Vector2();
+  let walking = false;
+  return {
+    frame(now: number, walk: Walk) {
+      renderer.getSize(size);
+      // Resizing clears the WebGL buffer. Redraw in the same frame, also during rotation.
+      if (size.x !== canvas.clientWidth || size.y !== canvas.clientHeight) resize();
+      const { x, z } = walk.position();
+      haru.root.position.set(x, 0.045, z);
+      shade.position.set(x, 0.069, z);
+      haru.animate(now / 1000, walk.phase, walk.moving, angle[walk.facing]);
+      if (walk.moving || walking) renderer.shadowMap.needsUpdate = true;
+      walking = walk.moving;
+      renderer.render(scene, camera);
+    },
+    atExit(event: MouseEvent) {
+      const rect = canvas.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width;
+      const y = (event.clientY - rect.top) / rect.height;
+      const top = new T.Vector3(5, 0, 6.65).project(camera);
+      const bottom = new T.Vector3(7, -0.61, 8.58).project(camera);
+      return (
+        x >= (1 + top.x) / 2 && x <= (1 + bottom.x) / 2 && y >= (1 - top.y) / 2 && y <= (1 - bottom.y) / 2
+      );
+    },
+    dispose() {
+      scene.traverse((o) => {
+        if (o instanceof T.InstancedMesh) o.dispose();
+        if (o instanceof T.Mesh) {
+          o.geometry.dispose();
+          for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+            if (m.map instanceof T.Texture) m.map.dispose();
+            m.dispose();
+          }
+        }
+      });
+      sun.shadow.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+    },
+  };
+}

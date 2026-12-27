@@ -1,6 +1,8 @@
 import { Box3, Vector3 } from 'three';
 import { expect, test, vi } from 'vitest';
+import { walkTowns } from '../../src/shared/walkTowns';
 import { buildAppleTown } from '../../experiments/aomori-3d/appleTown';
+import { northernTownScenery } from '../../experiments/aomori-3d/northernTownScenery';
 import { Scenery } from '../../experiments/aomori-3d/scenery';
 
 // Ground textures use a browser canvas. Keep the real map, models and instancing.
@@ -29,3 +31,17 @@ test('りんごの町で屋台・ベンチ・花壇は透かさず、建物の�
   expect(landscape.intersects([building])).toBe(true);
   expect(fixtures.intersects([building])).toBe(false);
 });
+
+test.each(walkTowns.filter((id) => id !== 'aomori'))(
+  '%s の屋台は台も天幕も主人公の周りを透かす対象に含めない',
+  (town) => {
+    const landscape = new Scenery();
+    const fixtures = new Scenery();
+    northernTownScenery(landscape, town, fixtures);
+    for (const y of [0.25, 1.23]) {
+      const sample = new Box3().setFromCenterAndSize(new Vector3(20, y, 14), new Vector3(0.05, 0.05, 0.05));
+      expect(fixtures.intersects([sample])).toBe(true);
+      expect(landscape.intersects([sample])).toBe(false);
+    }
+  },
+);

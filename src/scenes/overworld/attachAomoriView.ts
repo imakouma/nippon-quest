@@ -1,6 +1,7 @@
-import type { HeroAppearance } from '../../rendering/characters';
+import { isWalkTown } from '../../shared/walkTowns';
 import Phaser from 'phaser';
 import { ENEMY_BILLBOARD_DATA_KEY } from '../../rendering/overworld/terrainMeshGeometry';
+import type { AppleDoorPorts } from './appleDoor';
 import type { PlayerLocomotionController } from './playerLocomotionController';
 
 type Actor = Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
@@ -20,20 +21,15 @@ export function attachAomoriView(
   scene: Phaser.Scene,
   locomotion: PlayerLocomotionController,
   tileSize: number,
-  {
-    mapKey,
-    hidden,
-    appearance,
-  }: {
-    mapKey: string;
-    hidden: () => boolean;
-    appearance: () => HeroAppearance | undefined;
-  },
+  options: AppleDoorPorts & { mapKey: string },
 ) {
-  if (mapKey !== 'aomori-field' && mapKey !== 'aomori-town') return;
-  const town = mapKey === 'aomori-town';
+  const { mapKey, hidden, appearance } = options;
+  const region = mapKey.endsWith('-town') ? mapKey.slice(0, -5) : null;
+  const town = isWalkTown(region) ? region : undefined;
+  if (mapKey !== 'aomori-field' && !town) return;
   const { POST_UPDATE, PAUSE, SLEEP, SHUTDOWN } = Phaser.Scenes.Events;
   let closed = false;
+  let inside = () => false;
   scene.events.once(SHUTDOWN, () => {
     closed = true;
   });
@@ -41,14 +37,23 @@ export function attachAomoriView(
   const start = () => {
     if (scene.game.canvas.dataset.inputReady !== 'true' || hidden()) return;
     scene.events.off(POST_UPDATE, start);
+    // A room can render even when the optional accelerated outdoor layer is unavailable.
+    if (town)
+      void import('./appleDoor')
+        .then(({ attachAppleDoor }) => {
+          if (!closed) inside = attachAppleDoor(scene, locomotion, options, town);
+        })
+        .catch((error: unknown) => console.warn('[field] town interiors unavailable', error));
     void import('./aomori3d')
       .then(({ mountAomori3d }) => {
         if (closed) return;
         const view = mountAomori3d(scene.game.canvas, locomotion, tileSize, appearance(), town);
         if (!view) return;
-        const update = () =>
-          view.update(performance.now(), hidden(), scene.children.list.filter(isFieldActor));
         const hide = () => view.update(performance.now(), true, []);
+        const update = () => {
+          if (hidden() || inside()) hide();
+          else view.update(performance.now(), false, scene.children.list.filter(isFieldActor));
+        };
         scene.events.on(POST_UPDATE, update);
         scene.events.on(PAUSE, hide);
         scene.events.on(SLEEP, hide);

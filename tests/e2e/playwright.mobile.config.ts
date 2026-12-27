@@ -7,6 +7,7 @@ export default defineConfig({
   testMatch: [
     'question-mobile.spec.ts',
     'game-mobile.spec.ts',
+    'apple-town-interiors.spec.ts',
     'iwate-landmarks.spec.ts',
     'miyagi-landmarks.spec.ts',
     'akita-landmarks.spec.ts',

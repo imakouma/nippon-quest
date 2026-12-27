@@ -208,7 +208,7 @@ import { queueFieldMaps, WORLD_MAP_KEY } from './overworld/fieldMaps';
 import { addTransitionMarker } from './overworld/transitionMarker';
 import { buildStructureArt, structureKey, type StructureKind } from '../rendering/overworld/structureArt';
 import { fieldRewardDialogue } from './overworld/eventRewardText';
-import { createFieldFlowRuntime, type FieldFlowRuntime } from './overworld/fieldFlowRuntime';
+import { createOverworldFlow, type FieldFlowRuntime } from './overworld/fieldFlowRuntime';
 import { askEventQuestion, runAreaEventFlow } from './overworld/eventRuntimePorts';
 import { createPhaserMapObjectMovementRunner } from './overworld/phaserMapObjectMovementPorts';
 import {
@@ -436,16 +436,10 @@ export class OverworldScene extends Phaser.Scene {
     this.resetMapState();
     attachSceneMusic(this, mapMusicTrack(this.mapKey));
     attachFieldSounds(this);
-    this.fieldFlow = createFieldFlowRuntime({
-      lockInput: () => {
-        this.busy = true;
-      },
-      releaseInput: () => {
-        this.busy = false;
-      },
-      cleanupTransientUi: () => this.cleanupTransientUi(),
-      reportError: (error, reason) => console.error(`[Overworld] field flow failed: ${reason}`, error),
-    });
+    this.fieldFlow = createOverworldFlow(
+      (locked) => (this.busy = locked),
+      () => this.cleanupTransientUi(),
+    );
     this.encounters = createEncounterLifecycle({
       flow: this.fieldFlow,
       prepareField: (context) => this.prepareEncounter(context),
@@ -500,6 +494,12 @@ export class OverworldScene extends Phaser.Scene {
         mapKey: this.mapKey,
         hidden: () => this.inBattle,
         appearance: () => this.gs()?.player.appearance,
+        flow: this.fieldFlow,
+        locked: () => this.busy || this.waitRelease || this.time.now < this.inputLockUntil,
+        talkAt: (x, y) => {
+          const npc = this.npcs.get(this.idx(x, y));
+          if (npc) void this.talkNpc(npc);
+        },
       });
     this.contactEffects = attachPlayerContactEffects(this);
     this.fieldActions = new FieldContextActions<Npc, Chest, RegionBoss>({
