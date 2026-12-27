@@ -998,7 +998,10 @@ test('スマホのフィールドでメニューをタップして開ける', as
   await expect(page.getByText(/セーブしたよ/)).toBeVisible();
   const stay = page.getByRole('menuitem', { name: 'いいえ', exact: true });
   if (!(await stay.isVisible())) await page.locator('.nq-dlg-text').tap();
-  await expect(page.getByRole('menuitem', { name: /はい$/ })).toHaveAttribute('aria-current', 'true');
+  const yes = page.getByRole('menuitem', { name: /はい$/ });
+  await expect(yes).toHaveAttribute('aria-current', 'true');
+  // Dialogue focuses the selected choice after render. Let that finish before moving to speech.
+  await expect(yes).toBeFocused();
   await page.evaluate(() => {
     Object.defineProperty(window, 'speechSynthesis', {
       configurable: true,
