@@ -111,12 +111,18 @@ test('復習で誤答したあとにノートへ戻り、同じ問題を解き�
   await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
   await page.locator('.nq-menu-card-mistakes').tap();
   const start = page.getByRole('button', { name: /やってみる/ });
-  await start.tap();
-  await expect(page.locator('#nq-question-prompt')).toContainText('とけいを みよう');
+  const openQuestion = async () => {
+    await start.tap();
+    const frame = page.locator('.nqn-question .nq-bq');
+    await expect(frame.locator('#nq-question-prompt')).toContainText('とけいを みよう');
+    // The stepped entrance can hold the same bounds across two frames, then move the tap target.
+    await frame.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
+  };
+  await openQuestion();
   await page.getByRole('button', { name: /もどる/ }).tap();
   await expect(start).toBeVisible();
   expect(await page.evaluate(() => window.__nq.registry.get('game').learning.attempts.length)).toBe(0);
-  await start.tap();
+  await openQuestion();
   await page
     .locator('.nq-choice')
     .filter({ hasText: /^.*6じ 30ぷん$/ })
@@ -125,8 +131,7 @@ test('復習で誤答したあとにノートへ戻り、同じ問題を解き�
   await expect(page.getByText('ときなおす ▶')).toBeVisible();
   await page.screenshot({ path: info.outputPath('notebook-wrong-answer.png') });
   await page.getByRole('button', { name: /もどる/ }).tap({ timeout: 4_000 });
-  await start.tap();
-  await expect(page.locator('#nq-question-prompt')).toContainText('とけいを みよう');
+  await openQuestion();
 });
 
 test('横画面の国語の技マップが自分の進捗を表示し、必要な単元に戻れる', async ({ page }, info) => {
@@ -993,7 +998,10 @@ test('スマホのフィールドでメニューをタップして開ける', as
   await expect(page.getByText(/セーブしたよ/)).toBeVisible();
   const stay = page.getByRole('menuitem', { name: 'いいえ', exact: true });
   if (!(await stay.isVisible())) await page.locator('.nq-dlg-text').tap();
-  await expect(page.getByRole('menuitem', { name: /はい$/ })).toHaveAttribute('aria-current', 'true');
+  const yes = page.getByRole('menuitem', { name: /はい$/ });
+  await expect(yes).toHaveAttribute('aria-current', 'true');
+  // Dialogue focuses the selected choice after render. Let that finish before moving to speech.
+  await expect(yes).toBeFocused();
   await page.evaluate(() => {
     Object.defineProperty(window, 'speechSynthesis', {
       configurable: true,
