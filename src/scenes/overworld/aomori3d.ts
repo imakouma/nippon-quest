@@ -1,3 +1,4 @@
+import { createTownResident } from '../../../experiments/aomori-3d/townResident';
 import { createAcceleratedContext } from '../../rendering/acceleratedCanvas';
 import { createMichiru } from '../../rendering/aomoriAvatar/michiru';
 import type { HeroAppearance } from '../../rendering/characters';
@@ -46,6 +47,7 @@ export function mountAomori3d(
   view.scene.add(michiru.root);
   michiru.root.visible = false;
   const actors = new Map<Actor, Three.Sprite>();
+  const residents = new Map<Actor, ReturnType<typeof createTownResident>>();
   const materials = new Map<Phaser.Textures.Frame, Three.SpriteMaterial>();
 
   function material(frame: Phaser.Textures.Frame) {
@@ -88,6 +90,7 @@ export function mountAomori3d(
       height: rect.height + 'px',
     });
     for (const sprite of actors.values()) sprite.visible = false;
+    for (const resident of residents.values()) resident.root.visible = false;
     michiru.root.visible = false;
     for (const actor of visibleActors) {
       if (!actor.active || !actor.visible || !actor.frame) continue;
@@ -103,6 +106,21 @@ export function mountAomori3d(
           locomotion.facing
         ];
         michiru.animate(now / 1000);
+        continue;
+      }
+      const npcId = town && actor.getData('townResidentId');
+      if (npcId) {
+        let resident = residents.get(actor);
+        if (!resident) {
+          resident = createTownResident(npcId);
+          residents.set(actor, resident);
+          view.scene.add(resident.root);
+        }
+        resident.root.visible = true;
+        resident.root.position.set(actor.x / tileSize - 0.5, 0, actor.y / tileSize - 0.5);
+        const frame = Number(actor.frame.name);
+        const heading = [0, -Math.PI / 2, Math.PI / 2, Math.PI][Math.floor(frame / 3)] ?? 0;
+        resident.animate(now / 1000, now / 105, frame % 3 !== 1, heading);
         continue;
       }
       let sprite = actors.get(actor);
