@@ -6,6 +6,8 @@
 
 2026-12-27 に、青森の町で[18軒の室内散策](apple-town-interiors.md)をローカルに追加。扉と店主は本編の位置を使い、家具と間取りは試作の配置を使う。全国の屋外散策とは別に室内を検証する。
 
+北海道・東北の3Dの町では、屋台・ベンチ・花壇などの小物は主人公の手前でも透かさない。大きな建物が主人公を隠すときは従来の視界確保を残す。[屋台の検査](../tests/unit/townFixtures.test.ts)と、りんごの町の広場 (20, 13) から屋台を見る操作で確認する。
+
 [町の原図](../maps/aomori-town.json)の地面・屋根・装飾を[3Dの町並み](../experiments/aomori-3d/appleTown.ts)に対応付ける。青森フィールドと同じカメラ、主人公・ミチル、瓦屋根、果樹のモデルを使う。通行、住人との会話、買い物、出入口は本編の原図と処理を使う。WebGL 2 のハードウェア描画が利用できない場合は既存の町画面を表示する。
 
 町の3D表示は [PR #323](https://github.com/imakouma/nippon-quest/pull/323) で公開。道と町外れの景観は [PR #330](https://github.com/imakouma/nippon-quest/pull/330) で公開。[住人12人](../experiments/aomori-3d/townResident.ts)の3D表示と歩行、頭巾と前髪の修正は [PR #332](https://github.com/imakouma/nippon-quest/pull/332) で公開し、正規ローカルにも反映した。頭巾をかぶる3人は前髪の上から襟足の結び目まで布のふちを通す。[頭巾の検査](../tests/unit/townResident.test.ts)で前髪の分け目に布が出ず、頭頂部から髪が突き出ないことを確認する。

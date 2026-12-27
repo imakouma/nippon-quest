@@ -18,8 +18,9 @@ const angles = { north: Math.PI, south: 0, west: -Math.PI / 2, east: Math.PI / 2
 
 // View-space distances are in tile units, even while the camera turns.
 // Reveal just the part of an obstruction that covers Haru. Keep the ground underfoot.
-function surfaceDetail(material: T.MeshLambertMaterial, focus: T.Vector3, grain: T.Texture) {
+function surfaceDetail(material: T.MeshLambertMaterial, focus: T.Vector3, grain: T.Texture, cutaway = true) {
   material.onBeforeCompile = (shader) => {
+    shader.uniforms.cutaway = { value: cutaway };
     shader.uniforms.haruView = { value: focus };
     shader.uniforms.grainMap = { value: grain };
     // Project from world space so the grain stays still as the camera rotates,
@@ -33,7 +34,7 @@ function surfaceDetail(material: T.MeshLambertMaterial, focus: T.Vector3, grain:
       surfaceUV = site.xz + site.y * vec2(0.49,0.82);`,
       );
     shader.fragmentShader =
-      'uniform vec3 haruView; uniform sampler2D grainMap; varying vec2 surfaceUV;\n' +
+      'uniform bool cutaway; uniform vec3 haruView; uniform sampler2D grainMap; varying vec2 surfaceUV;\n' +
       shader.fragmentShader
         .replace(
           '#include <color_fragment>',
@@ -48,7 +49,7 @@ function surfaceDetail(material: T.MeshLambertMaterial, focus: T.Vector3, grain:
        vec3 delta = -vViewPosition - haruView;
        vec2 tilt = normalize(vec2(17., 18.));
        float front = dot(delta.zy, tilt * vec2(1., -1.));
-       if (front > 0.40 && dot(delta.yz, tilt) > -0.72) {
+       if (cutaway && front > 0.40 && dot(delta.yz, tilt) > -0.72) {
          float radius = length(delta.xy * vec2(1.13, 0.90));
          float grain = fract(dot(floor(gl_FragCoord.xy), vec2(0.75488, 0.56984)));
          if (smoothstep(0.71, 1.13, radius) < grain) discard;
@@ -97,12 +98,17 @@ export function createFieldRenderer(
   const ground = new Scenery();
   const guide = new T.Group();
   guide.visible = false;
+  let fixturePaint: T.MeshLambertMaterial | undefined;
   let groundMaterial: T.MeshLambertMaterial;
   let updateWater: ((now: number) => void) | undefined;
   if (town) {
-    const layout = town === 'aomori' ? buildAppleTown(ground) : buildNorthernTown(ground, town);
+    // Keep a stall's canopy, supports and counter together, even directly in front of Haru.
+    const fixtures = new Scenery();
+    fixturePaint = new T.MeshLambertMaterial();
+    const layout =
+      town === 'aomori' ? buildAppleTown(ground, fixtures) : buildNorthernTown(ground, town, fixtures);
     groundMaterial = layout.material;
-    scene.add(layout.ground, layout.river.group);
+    scene.add(layout.ground, layout.river.group, fixtures.finish(fixturePaint));
     updateWater = layout.river.animate;
   } else {
     const { occupied, bounds } = buildLandmarks(ground);
@@ -132,6 +138,7 @@ export function createFieldRenderer(
   grain.generateMipmaps = grain.needsUpdate = true;
   surfaceDetail(groundMaterial, focus, grain);
   surfaceDetail(terrainPaint, focus, grain);
+  if (fixturePaint) surfaceDetail(fixturePaint, focus, grain, false);
 
   const contact = new T.Mesh(
     new T.CircleGeometry(0.36, 28),
