@@ -23,6 +23,7 @@ interface MapObject {
   properties?: { name: string; value: unknown }[];
 }
 interface Place {
+  appleTown?: boolean;
   name: string;
   detail: string;
   travel?: { region: RegionId; spawn: string; labelKey?: string };
@@ -118,7 +119,9 @@ export function createField(id: RegionId, requestedSpawn?: string | null) {
           structureTiles.add(index(x + dx, z + dz));
     }
     if (o.type === 'chest' || o.type === 'specialty') blocked.add(i);
-    if (o.name === 'to_town') places.set(i, { name: area.town.name, detail: labels.entrance });
+    if (id === 'aomori' && o.name === 'from_town') arrivals.add(o.name);
+    if (o.name === 'to_town')
+      places.set(i, { name: area.town.name, detail: labels.entrance, appleTown: id === 'aomori' });
     const motifId =
       o.properties?.find((p) => p.name === 'motifId')?.value ??
       area.events.find((e) => e.trigger.objectName === o.name)?.motifId;

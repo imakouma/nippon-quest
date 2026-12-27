@@ -974,12 +974,16 @@ test('スマホのフィールドでメニューをタップして開ける', as
   await menu.tap();
   const dialog = page.getByRole('dialog', { name: 'メニュー' });
   await expect(dialog).toBeVisible();
+  // Wait for the menu's initial focus before sending keyboard input on WebKit.
+  const firstCard = dialog.locator('.nq-menu-card.nq-focus');
+  await expect(firstCard).toBeFocused();
   const close = dialog.getByRole('button', { name: /とじる/ });
   await close.focus();
   await page.keyboard.press('z');
   await expect(dialog).toBeHidden();
   await expect(menu).toBeFocused();
   await menu.tap();
+  await expect(firstCard).toBeFocused();
   const save = dialog.getByRole('button', { name: 'セーブ', exact: true });
   await expect(async () => {
     await save.focus();

@@ -187,7 +187,14 @@ function showError() {
 
 if (context) {
   try {
-    play(context);
+    if (regionId === 'aomori' && new URLSearchParams(location.search).get('town') === 'apple') {
+      void import('./interior/town')
+        .then(({ playTown }) => playTown(canvas, context))
+        .catch((error) => {
+          console.error(error);
+          showError();
+        });
+    } else play(context);
   } catch (error) {
     console.error(error);
     showError();
