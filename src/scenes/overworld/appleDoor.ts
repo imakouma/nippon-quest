@@ -1,6 +1,7 @@
+import type { TownId } from '../../shared/walkTowns';
 import Phaser from 'phaser';
 import labels from '../../../experiments/aomori-3d/content/appleTown.json';
-import { availableDoor } from '../../../experiments/aomori-3d/interior/plan';
+import { townPlan } from '../../../experiments/aomori-3d/interior/plan';
 import { visitRoom } from '../../../experiments/aomori-3d/interior/room';
 import type { HeroAppearance } from '../../rendering/characters';
 import type { FieldFlowRuntime } from './fieldFlowRuntime';
@@ -19,8 +20,10 @@ export function attachAppleDoor(
   scene: Phaser.Scene,
   locomotion: PlayerLocomotionController,
   { flow, hidden, locked, appearance, talkAt }: AppleDoorPorts,
+  town: TownId,
 ) {
   const { POST_UPDATE, PAUSE, SLEEP, SHUTDOWN } = Phaser.Scenes.Events;
+  const { availableDoor } = townPlan(town);
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'apple-btn apple-enter';
@@ -50,7 +53,7 @@ export function attachAppleDoor(
       visitRoom(house, { appearance: appearance(), signal, service: house.role !== 'home' }),
     );
     // Finish the room flow before handing control to the original shop / arena dialogue.
-    if (result === 'talk' && scene.sys.isActive()) talkAt(house.x, house.z + 1);
+    if (result === 'talk' && house.keeper && scene.sys.isActive()) talkAt(house.keeper.x, house.keeper.z);
   };
   const onKey = (event: KeyboardEvent) => {
     if (
