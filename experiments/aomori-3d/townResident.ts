@@ -238,8 +238,30 @@ function makeLimbs(
   return { side, shoulder, hip, knee, ankle };
 }
 
+function residentLook(id: string): Look {
+  const known = looks.get(id);
+  if (known) return known;
+  const role = id.split(/[-_]/).at(-1);
+  if (role === 'shop') {
+    const vendor = /hokkaido|miyagi|fukushima/.test(id);
+    return {
+      ...looks.get('npc-aomori-shop')!,
+      apple: false,
+      style: vendor ? 'cap' : 'kerchief',
+      skirt: !vendor,
+      beard: vendor,
+      hair: id.includes('akita') ? 0x968695 : 0x452627,
+      trim: vendor ? 0x253864 : cream,
+      apron: id.includes('yamagata') ? 0xb55261 : 0x315968,
+    };
+  }
+  return (
+    looks.get('npc-aomori-' + role) ?? looks.get(id === 'npc_talk_4' ? 'npc-aomori-haru' : 'npc_talk_1')!
+  );
+}
+
 export function createTownResident(npcId: string) {
-  const look = looks.get(npcId) ?? looks.get('npc_talk_1')!;
+  const look = residentLook(npcId);
   const root = new T.Group();
   root.name = npcId;
   // One tile is 100 model units. This keeps feet on the same plane as Haru.

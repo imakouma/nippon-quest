@@ -1,3 +1,4 @@
+import { townFromQuery } from '../../src/shared/walkTowns';
 import * as T from 'three';
 import { createRng } from '../../src/core/rng';
 import { createHaru } from '../../src/rendering/aomoriAvatar/haru';
@@ -187,9 +188,10 @@ function showError() {
 
 if (context) {
   try {
-    if (regionId === 'aomori' && new URLSearchParams(location.search).get('town') === 'apple') {
+    const town = townFromQuery(new URLSearchParams(location.search));
+    if (town) {
       void import('./interior/town')
-        .then(({ playTown }) => playTown(canvas, context))
+        .then(({ playTown }) => playTown(canvas, context, town))
         .catch((error) => {
           console.error(error);
           showError();

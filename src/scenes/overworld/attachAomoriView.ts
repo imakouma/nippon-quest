@@ -1,3 +1,4 @@
+import { isWalkTown } from '../../shared/walkTowns';
 import Phaser from 'phaser';
 import { ENEMY_BILLBOARD_DATA_KEY } from '../../rendering/overworld/terrainMeshGeometry';
 import type { AppleDoorPorts } from './appleDoor';
@@ -23,8 +24,9 @@ export function attachAomoriView(
   options: AppleDoorPorts & { mapKey: string },
 ) {
   const { mapKey, hidden, appearance } = options;
-  if (mapKey !== 'aomori-field' && mapKey !== 'aomori-town') return;
-  const town = mapKey === 'aomori-town';
+  const region = mapKey.endsWith('-town') ? mapKey.slice(0, -5) : null;
+  const town = isWalkTown(region) ? region : undefined;
+  if (mapKey !== 'aomori-field' && !town) return;
   const { POST_UPDATE, PAUSE, SLEEP, SHUTDOWN } = Phaser.Scenes.Events;
   let closed = false;
   let inside = () => false;
@@ -39,7 +41,7 @@ export function attachAomoriView(
     if (town)
       void import('./appleDoor')
         .then(({ attachAppleDoor }) => {
-          if (!closed) inside = attachAppleDoor(scene, locomotion, options);
+          if (!closed) inside = attachAppleDoor(scene, locomotion, options, town);
         })
         .catch((error: unknown) => console.warn('[field] town interiors unavailable', error));
     void import('./aomori3d')

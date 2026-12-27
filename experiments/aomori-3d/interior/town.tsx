@@ -1,3 +1,7 @@
+import { walkTowns, townRoute, type TownId } from '../../../src/shared/walkTowns';
+import { areas } from '../regions';
+import { roomName } from './roomText';
+import northern from '../content/northernRooms.json';
 import { render } from 'preact';
 import { VirtualStick } from '../../../src/ui/field/VirtualStick';
 import { RubyLabel } from '../../../src/ui/RubyLabel';
@@ -9,11 +13,15 @@ import { Scenery } from '../scenery';
 import labels from '../content/appleTown.json';
 import { Matrix4 } from 'three';
 import { residentModels } from './residents';
-import { homes, availableDoor, nearField, walkTown, townStart, type House } from './plan';
+import { townPlan, type House } from './plan';
 import { visitRoom } from './room';
 
-const field = '?region=aomori&spawn=from_town';
 function doorPosition(h: House) {
+  if (h.z === 16 || h.z === 28 || h.z === 34)
+    return {
+      left: [14, 38, 62, 86][[11, 21, 30, 39].indexOf(h.x)] + '%',
+      top: (h.z === 16 ? 16 : h.z === 28 ? 51 : 84) + '%',
+    };
   const x =
     h.z === 7
       ? [10, 25, 40, 60, 75, 90][[6, 13, 20, 30, 37, 44].indexOf(h.x)]
@@ -21,12 +29,17 @@ function doorPosition(h: House) {
   return { left: x + '%', top: ({ 7: 11, 17: 35, 29: 64, 35: 88 } as Record<number, number>)[h.z] + '%' };
 }
 
-export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingContext) {
+export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingContext, town: TownId) {
+  const { homes, availableDoor, nearField, walkTown, townStart } = townPlan(town);
+  const field = '?region=' + town + '&spawn=from_town';
+  const title = areas[town].area.town.name;
+  const nextTown = (delta: number) =>
+    townRoute(walkTowns[(walkTowns.indexOf(town) + delta + walkTowns.length) % walkTowns.length]!);
   const layer = document.getElementById('ui-layer')!;
   const query = new URLSearchParams(location.search);
   const direct = homes.find((h) => h.id === query.get('room'));
-  document.title = canvas.ariaLabel = displayText(labels.town);
-  canvas.dataset.town = 'apple';
+  document.title = canvas.ariaLabel = displayText(title);
+  canvas.dataset.town = town === 'aomori' ? 'apple' : town;
   const newWalk = (start = townStart) =>
     new Walk(
       start,
@@ -37,10 +50,10 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
   const houses = homes.filter((h) => h.role === 'home');
   const orbit = new Orbit();
   const input = new FieldInput(orbit);
-  const view = createFieldRenderer(canvas, context, orbit, undefined, true);
+  const view = createFieldRenderer(canvas, context, orbit, undefined, town);
   const people = new Scenery();
   const identity = new Matrix4();
-  for (const { model } of residentModels()) people.stamp(model, identity);
+  for (const { model } of residentModels(town)) people.stamp(model, identity);
   view.scene.add(people.finish());
   let inside = false,
     map = false;
@@ -75,8 +88,14 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
     const directory = map && (
       <section class="apple-directory" role="dialog" aria-label={displayText(labels.map)}>
         <header>
-          <span class="apple-fruit" aria-hidden="true" />
-          <RubyLabel text={labels.town} />
+          <span class={town === 'aomori' ? 'apple-fruit' : 'apple-roof'} aria-hidden="true" />
+          <a href={nextTown(-1)} aria-label={displayText(northern.previous)}>
+            ◀
+          </a>
+          <RubyLabel text={title} />
+          <a href={nextTown(1)} aria-label={displayText(northern.next)}>
+            ▶
+          </a>
           <button onClick={toggleMap}>{labels.back}</button>
         </header>
         <div class="apple-plan">
@@ -87,9 +106,7 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
               data-home={String(b.role === 'home')}
               aria-current={b === h ? 'location' : undefined}
               style={doorPosition(b)}
-              aria-label={
-                displayText(labels.names[b.role]) + (b.role === 'home' ? ' ' + (houses.indexOf(b) + 1) : '')
-              }
+              aria-label={displayText(roomName(b)) + (b.role === 'home' ? ' ' + (houses.indexOf(b) + 1) : '')}
               onClick={() => {
                 walk = newWalk(b.approach);
                 orbit.home();
@@ -102,7 +119,7 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
                   {houses.indexOf(b) + 1}
                 </>
               ) : (
-                <RubyLabel text={labels.names[b.role]} />
+                <RubyLabel text={roomName(b)} />
               )}
             </button>
           ))}
@@ -117,19 +134,19 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
           ) : (
             <>
               <button class="apple-btn apple-map" onClick={toggleMap}>
-                <span class="apple-fruit" aria-hidden="true" />
+                <span class={town === 'aomori' ? 'apple-fruit' : 'apple-roof'} aria-hidden="true" />
                 <RubyLabel text={labels.map} />
               </button>
               <a
                 href={field}
                 class={nearField(walk.tile) ? 'apple-btn apple-action' : 'apple-btn apple-leave'}
               >
-                <RubyLabel text={labels.leaveTown} />
+                <RubyLabel text={northern.to.replace('{place}', areas[town].area.name)} />
               </a>
               <VirtualStick label={labels.move} onDirection={input.stick} />
               {h && (
                 <button class="apple-btn apple-action apple-enter" data-door={h.id} onClick={enter}>
-                  <RubyLabel text={labels.names[h.role]} /> {labels.enter}
+                  <RubyLabel text={roomName(h)} /> {labels.enter}
                 </button>
               )}
             </>

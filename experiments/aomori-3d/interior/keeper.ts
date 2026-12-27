@@ -1,3 +1,5 @@
+import type { TownId } from './towns';
+import { textiles } from './regionalArt';
 import type { RoomArt } from './art';
 import type { Service } from './plan';
 
@@ -65,8 +67,13 @@ function uniformCap(a: RoomArt, captain: boolean) {
   }
 }
 
-export function shopkeeper(a: RoomArt, role: Costume) {
-  const [hair, coat, apron, accent] = costumes[role];
+export function shopkeeper(a: RoomArt, role: Costume, town: TownId = 'aomori') {
+  const [baseHair, coat, baseApron, baseAccent] = costumes[role];
+  const local = town !== 'aomori' && role === 'shop';
+  const vendor = local && (town === 'miyagi' || town === 'hokkaido' || town === 'fukushima');
+  const hair = local && town !== 'akita' ? 0x492b29 : baseHair;
+  const apron = local ? textiles[town] : baseApron;
+  const accent = local ? (vendor ? navy : town === 'yamagata' ? 0xe77490 : ivory) : baseAccent;
   const skin = role === 'smith' || role === 'arena' ? 0xe69961 : 0xffce98;
   const uniform = role === 'arena' || role === 'review-exchange';
   for (const s of sides) {
@@ -97,11 +104,11 @@ export function shopkeeper(a: RoomArt, role: Costume) {
     a.oval(0xfffcf3, s * 0.153 - 0.013, 1.185, 0.374, 0.029, 0.033, 0.014);
     a.oval(0xf48977, s * 0.237, 1.074, 0.31, 0.094, 0.052, 0.034, s * 0.62);
     a.oval(0x873f37, s * 0.025, 1.017, 0.367, 0.062, 0.022, 0.022, 0, s * 0.34);
-    if (role === 'smith' || role === 'arena') {
+    if (role === 'smith' || role === 'arena' || vendor) {
       a.oval(hair, s * 0.079, 1.052, 0.375, 0.185, 0.08, 0.072, s * 0.26, s * 0.083);
     }
   }
-  if (role === 'shop' || role === 'dex' || role === 'student') glasses(a);
+  if ((role === 'shop' && (!local || town === 'akita')) || role === 'dex' || role === 'student') glasses(a);
   if (uniform) return uniformCap(a, role === 'arena');
   if (role === 'traveller') {
     a.cylinder(accent, 0, 1.45, 0, 0.479, 0.056);
@@ -124,6 +131,10 @@ export function shopkeeper(a: RoomArt, role: Costume) {
       a.oval(hair, i * 0.129, 1.514 - Math.abs(i) * 0.053, -0.053, 0.221, 0.383, 0.303, 0, -0.52);
     a.cylinder(crimson, 0, 1.403, 0, 0.416, 0.131, 0.401);
     a.oval(crimson, 0.353, 1.307, -0.199, 0.143, 0.379, 0.1, 0, 0.445);
+  } else if (vendor) {
+    a.cylinder(accent, 0, 1.42, 0, 0.414, 0.14, 0.394);
+    a.oval(accent, 0, 1.516, -0.026, 0.814, 0.248, 0.826);
+    a.oval(ivory, 0, 1.394, 0.34, 0.596, 0.065, 0.284);
   } else if (role === 'shop' || role === 'barber') {
     a.oval(accent, 0, 1.407, -0.046, 0.886, 0.462, 0.8, 0, 0, -0.24);
     a.oval(hair, 0, 1.184, -0.331, 0.483, 0.33, 0.264);

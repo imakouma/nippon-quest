@@ -11,6 +11,7 @@ export class RoomArt {
     readonly stage: Scenery,
     private readonly x = 0,
     private readonly z = 0,
+    private readonly y = 0,
   ) {}
   box = (
     color: number,
@@ -24,7 +25,7 @@ export class RoomArt {
     rz = 0,
     rx = 0,
   ) => {
-    this.stage.put(cube, color, x + this.x, y, z + this.z, w, h, d, rz, ry, rx);
+    this.stage.put(cube, color, x + this.x, y + this.y, z + this.z, w, h, d, rz, ry, rx);
   };
   oval = (
     color: number,
@@ -38,7 +39,7 @@ export class RoomArt {
     rz = 0,
     rx = 0,
   ) => {
-    this.stage.put(round, color, x + this.x, y, z + this.z, w, h, d, rz, ry, rx);
+    this.stage.put(round, color, x + this.x, y + this.y, z + this.z, w, h, d, rz, ry, rx);
   };
   cylinder = (
     color: number,
@@ -59,6 +60,6 @@ export class RoomArt {
       shape = new T.CylinderGeometry(top / scale, r / scale, 1, sides);
       cylinders.set(key, shape);
     }
-    this.stage.put(shape, color, x + this.x, y, z + this.z, scale, h, scale, rz, 0, rx);
+    this.stage.put(shape, color, x + this.x, y + this.y, z + this.z, scale, h, scale, rz, 0, rx);
   };
 }
