@@ -13,7 +13,13 @@ export function MenuPartyHp({ members }: { members: readonly MenuPartyMember[] }
       aria-label={t('field.menuPartyHp')}
       tabIndex={members.length > MINIMUM_SLOTS ? 0 : undefined}
       onKeyDown={(event) => {
-        if (event.key === 'ArrowUp' || event.key === 'ArrowDown') event.stopPropagation();
+        if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+        event.stopPropagation();
+        event.preventDefault();
+        // iOS WebKit does not natively scroll this focused list with arrow keys.
+        const list = event.currentTarget;
+        const rowHeight = list.querySelector('li')?.offsetHeight ?? 0;
+        list.scrollTop += event.key === 'ArrowDown' ? rowHeight : -rowHeight;
       }}
     >
       {members.map(({ id, name, art, hp, maxHp }) => (
