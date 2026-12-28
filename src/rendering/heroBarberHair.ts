@@ -86,55 +86,56 @@ export function paintBarberHair(
   }
 }
 
-// Two source pixels per stitch, between the resolution of the fallback grid
-// and the fine ink lines on the 96px walking and battle cels.
+// Draw the locks in 2px clusters, with fine outlines to match the 96px cel.
 const pony = [
-  '....oooooo.......',
-  '..ooLLHHHHoo.....',
-  '.oHHHHHHHHHHo....',
-  'oHLLLHHHHHHHHo...',
-  'oHHHHHhhhhHHHHo..',
-  '.ohhhhhHHhhHHHo..',
-  '..ooooohHHhHHHho.',
-  '.......ohHhHHHho.',
-  '.......ohHHHLHho.',
-  '.......ohHHLLHho.',
-  '.......ohHHHHHho.',
-  '.......ohHHHhHho.',
-  '.......ohHHHhHho.',
-  '.......ohHHHhHho.',
-  '.......ohHHHhHho.',
-  '.......ohhHHHHHo.',
-  '........ohhHHHHho',
-  '.........ohHHHhho',
-  '..........ohHHhho',
-  '...........ohhhho',
-  '............oohho',
-  '..............ooo',
+  '......ooooooo......',
+  '....ooHHHHHHHoo....',
+  '...oHLLLHHHHHHHo...',
+  '..oHLLHHHHHhhHHHo..',
+  '.oHHHHHhhHHHHhhHo..',
+  '.oHHhhhhhHHHHHhHho.',
+  'oHhhoohoohHHHHhHho.',
+  'ohho..o..ohHHHhHho.',
+  '.oo......ohHLLHhho.',
+  '.........ohLLHHHho.',
+  '.........ohHHHhHho.',
+  '........ohHHHHhHho.',
+  '........ohHHHhHHho.',
+  '.......ohHHHHhHhho.',
+  '.......ohHHHhHHhho.',
+  '.......ohhHHhHHhho.',
+  '.......ohhHHhHHHho.',
+  '.......ohhHHHhHHHo.',
+  '........ohhHHhhHHho',
+  '........ohhHHHhhHho',
+  '.........ohhhHhoohh',
+  '..........ohhhho..o',
+  '............oohho..',
+  '..............ooo..',
 ];
 
 const tail = [
-  '...oooo.....',
-  '..oHHHHo....',
-  '.oHLLHHHo...',
-  'oHLLHHHHHo..',
-  'ohHHHhHHHo..',
-  '.ohhHHhHHho.',
-  '..ohHHhHHho.',
-  '...ohHhHHho.',
-  '...ohHHHHho.',
-  '...ohHHHLho.',
-  '...ohHHLHho.',
-  '..ohHHHHHho.',
-  '..ohHHhHHho.',
-  '..ohHHhHHho.',
-  '..ohHHhHHHo.',
-  '..ohhHHhHHho',
-  '...ohhHHHHho',
-  '....ohhHHhho',
-  '.....ohhhhho',
-  '......ooohho',
-  '.........ooo',
+  '....oooo.....',
+  '...oHHHHoo...',
+  '..oHLLLHHHo..',
+  '.oHLLHHhHHo..',
+  '.oHHHhHHhHho.',
+  '..ohhHHHhHho.',
+  '...ohHHHHHho.',
+  '...ohHHHLHho.',
+  '...ohHHLLHho.',
+  '...ohHLHHHho.',
+  '...ohHHHhHho.',
+  '..ohHHHHhHho.',
+  '..ohHHHhHhho.',
+  '..ohHHHhHHhho',
+  '..ohhHHhHHHho',
+  '...ohHHHhHHho',
+  '...ohhHHhhHho',
+  '....ohhHHhoho',
+  '.....ohhhho.o',
+  '.......oohho.',
+  '.........ooo.',
 ];
 
 const bun = [
@@ -175,7 +176,7 @@ const curl = [
   '.....oooo..',
 ];
 
-const band = ['.ooooo.', 'oTTTGGo', 'oTTTGGo', '.ooooo.'];
+const band = ['.ooo..', 'oTTAoo', 'oTTGGo', '.ooGo.', '...o..'];
 
 /** Pose 0–11 follows the walking sheet, 12–14 are attack, hurt and victory. */
 export function paintBarberHairDetail(
@@ -196,6 +197,7 @@ export function paintBarberHairDetail(
     h: tone(0.55),
     H: tone(0.92),
     L: tone(0.79, 53),
+    A: NQ.aqua,
     T: NQ.teal,
     G: NQ.gold,
   };
@@ -205,7 +207,23 @@ export function paintBarberHairDetail(
         const color = palette[row[dx]!];
         if (!color) continue;
         ctx.fillStyle = color;
-        ctx.fillRect(x + (flip ? row.length - 1 - dx : dx) * 2, 30 + y + dy * 2, 2, 2);
+        const px = x + (flip ? row.length - 1 - dx : dx) * 2;
+        const py = 30 + y + dy * 2;
+        if (row[dx] === 'o') {
+          const left = !!row[dx - 1] && row[dx - 1] !== '.';
+          const right = !!row[dx + 1] && row[dx + 1] !== '.';
+          const above = rows[dy - 1]?.[dx];
+          const below = rows[dy + 1]?.[dx];
+          if (left !== right && (left || right)) {
+            ctx.fillRect(px + Number(Boolean(right) !== flip), py, 1, 2);
+            continue;
+          }
+          if ((!above || above === '.') && below && below !== '.') {
+            ctx.fillRect(px, py + 1, 2, 1);
+            continue;
+          }
+        }
+        ctx.fillRect(px, py, 2, 2);
       }
     });
   };
@@ -216,27 +234,29 @@ export function paintBarberHairDetail(
   }
   // The front and side tails tuck behind the head, the rear ponytail lies over it.
   const bob = pose % 3 === 2 ? -2 : 0;
+  // The high tie and the bun replace the loose forelock in the source art.
+  if (style === 4 || style === 6) ctx.clearRect(30, 30, 36, 16 + bob);
   if (style === 4 && back) {
-    draw(tail, center - 11, 18 + bob, true);
-    draw(band, center - 7, 18 + bob);
+    draw(tail, center - 13, 12 + bob, true);
+    draw(band, center - 6, 15 + bob);
   } else if (style === 4) {
     ctx.globalCompositeOperation = 'destination-over';
-    draw(pony, center + (side ? 6 : 1), 4 + bob);
+    draw(pony, center + (side ? 2 : -4), 2 + bob);
     ctx.globalCompositeOperation = 'source-over';
-    draw(band, center + (side ? 5 : -3), 12 + bob);
+    draw(band, center + (side ? 3 : -5), 12 + bob);
   } else if (style === 6) {
     const x = center + (side ? 6 : 0);
     draw(bun, x - 16, -7 + bob);
-    draw(band, x - 7, 13 + bob);
+    draw(band, x - 6, 12 + bob);
   } else if (style === 5 || style === 7) {
     const twin = style === 5;
     for (const sign of side ? [1] : [-1, 1]) {
       ctx.globalCompositeOperation = 'destination-over';
       const rows = twin ? tail : curl;
-      draw(rows, center + sign * (twin ? 23 : 21) - rows[0]!.length, (twin ? 19 : 31) + bob, sign === -1);
+      draw(rows, center + sign * (twin ? 23 : 19) - rows[0]!.length, (twin ? 19 : 31) + bob, sign === -1);
       if (twin) {
         ctx.globalCompositeOperation = 'source-over';
-        draw(band, center + sign * 19 - 7, 22 + bob, sign === -1);
+        draw(band, center + sign * 19 - 6, 22 + bob, sign === -1);
       }
     }
   }
