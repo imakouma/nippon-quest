@@ -150,13 +150,11 @@ function FieldPlan({ tile }: { tile: Point }) {
             </a>
           ),
         )}
-        {group === 'north' && (
-          <a class="nq-opt" href={townRoute(isWalkTown(regionId) ? regionId : 'aomori')}>
+        {group === travelGroup(regionId) && isWalkTown(regionId) && (
+          <a class="nq-opt" href={townRoute(regionId)}>
             <RubyLabel
               text={
-                isWalkTown(regionId) && regionId !== 'aomori'
-                  ? northernRooms.to.replace('{place}', area.town.name)
-                  : townLabels.visit
+                regionId !== 'aomori' ? northernRooms.to.replace('{place}', area.town.name) : townLabels.visit
               }
             />
           </a>

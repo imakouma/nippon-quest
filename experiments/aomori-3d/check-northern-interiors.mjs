@@ -1,17 +1,19 @@
-// node experiments/aomori-3d/check-northern-interiors.mjs [walk-url] [screenshot-directory] [pc|iphone|android]
+// node experiments/aomori-3d/check-northern-interiors.mjs [walk-url] [screenshot-directory] [pc|iphone|android|all] [north|added|sample] [town,...]
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, devices, expect, webkit } from '@playwright/test';
 
-const [, , base = 'http://127.0.0.1:4213/', output, only] = process.argv;
+const [, , base = 'http://127.0.0.1:4213/', output, only, scope = 'north', choice] = process.argv;
 const profiles = [
   ['pc', chromium, { viewport: { width: 1280, height: 720 } }],
   ['iphone', webkit, devices['iPhone 13']],
   ['android', chromium, devices['Pixel 5']],
 ];
-if (only && !profiles.some(([name]) => name === only)) throw new Error('Unknown profile: ' + only);
+if (only && only !== 'all' && !profiles.some(([name]) => name === only))
+  throw new Error('Unknown profile: ' + only);
 
 // Doorsteps and from_town spawns are pinned to the original maps, independently of townPlan.
-const fieldTiles = {
+const north = {
   hokkaido: '33,54',
   iwate: '20,38',
   akita: '19,45',
@@ -19,13 +21,41 @@ const fieldTiles = {
   yamagata: '40,60',
   fukushima: '53,15',
 };
+const data = (path) => JSON.parse(readFileSync(new URL('../../' + path, import.meta.url), 'utf8'));
+const added = data('content/world/japan.json')
+  .islands.flatMap((g) => g.areas)
+  .filter((id) => id !== 'aomori' && !(id in north));
+if (!['north', 'added', 'sample'].includes(scope)) throw Error('Unknown scope: ' + scope);
+const selected = choice?.split(',') ?? (scope === 'north' ? Object.keys(north) : added);
+if (!selected.length || !selected.every((t) => [...added, ...Object.keys(north)].includes(t)))
+  throw Error('Unknown town');
+const fieldTiles = Object.fromEntries(
+  selected.map((t) => {
+    const map = data('maps/' + t + '-field.json');
+    const obj = map.layers.find((l) => l.name === 'objects').objects.find((o) => o.name === 'from_town');
+    return [t, north[t] ?? [obj.x / map.tilewidth, obj.y / map.tileheight].join(',')];
+  }),
+);
 function doorsteps(town) {
-  if (town === 'hokkaido' || town === 'miyagi') {
+  if (
+    [
+      'hokkaido',
+      'miyagi',
+      'saitama',
+      'chiba',
+      'tokyo',
+      'kanagawa',
+      'aichi',
+      'hyogo',
+      'osaka',
+      'fukuoka',
+    ].includes(town)
+  ) {
     // The east alley has an extra tile of signage between the door and street.
     return {
       shop: '21,30',
-      smith: town === 'hokkaido' ? '30,30' : '11,18',
-      inn: town === 'hokkaido' ? '11,18' : '30,30',
+      smith: town === 'miyagi' ? '11,18' : '30,30',
+      inn: town === 'miyagi' ? '30,30' : '11,18',
       barber: '39,19',
       'house-11-28': '11,29',
       'house-39-28': '39,30',
@@ -67,7 +97,7 @@ async function checkTown(page, name, town, profile) {
   const at = (tile) => expect(canvas).toHaveAttribute('data-room-tile', tile, { timeout: 15000 });
   const visible = (target) => expect(target).toBeInViewport({ ratio: 0.98 });
   const capture = async (state) => {
-    if (output)
+    if (output && !(scope !== 'north' && state.startsWith('house-')))
       await page.screenshot({ scale: 'css', path: join(output, [name, town, state].join('-') + '.png') });
   };
   async function ready() {
@@ -130,10 +160,14 @@ async function checkTown(page, name, town, profile) {
   await inside('shop');
   await press(leave);
   await outside('shop');
-  const visit = mobile ? ['shop', 'smith'] : Object.keys(steps);
+  const visit = mobile || scope === 'sample' ? ['shop', 'smith'] : Object.keys(steps);
   for (const id of visit) {
     await press(page.locator('.apple-map'));
     if (id === 'shop' || id === 'smith') {
+      if (scope !== 'north') {
+        await expect(directory.locator('select option')).toHaveCount(47);
+        await expect(directory.locator('select')).toHaveValue(town);
+      }
       const destinations = directory.locator('button[data-house]');
       await expect(destinations).toHaveCount(Object.keys(steps).length);
       expect(await destinations.evaluateAll((nodes) => nodes.map((n) => n.dataset.house).sort())).toEqual(
@@ -168,13 +202,24 @@ async function checkTown(page, name, town, profile) {
     await visible(page.locator('.apple-map'));
     await capture('town');
   }
+  if (town === 'tokyo' && scope !== 'north') {
+    await press(page.locator('.apple-map'));
+    await directory.locator('select').selectOption('okinawa');
+    await expect(page).toHaveURL(/\?town=okinawa$/, { timeout: 30000 });
+    await press(page.locator('.apple-map'));
+    await expect(directory.locator('select')).toHaveValue('okinawa');
+    await press(directory.locator('button[data-house="smith"]'));
+    await press(enter);
+    await expect(canvas).toHaveAttribute('data-town', 'okinawa', { timeout: 30000 });
+    await expect(canvas).toHaveAttribute('data-room', 'smith');
+  }
   expect(errors, name + ' ' + town).toEqual([]);
   console.log(name, town, visit.length, 'rooms OK', mobile ? 'portrait + landscape' : 'round trip OK');
   return visit.length;
 }
 
 for (const [name, engine, profile] of profiles) {
-  if (only && only !== name) continue;
+  if (only && only !== 'all' && only !== name) continue;
   const browser = await engine.launch(
     engine === chromium && process.platform === 'darwin'
       ? { channel: 'chrome', args: ['--use-angle=metal', '--enable-gpu'] }
@@ -193,7 +238,11 @@ for (const [name, engine, profile] of profiles) {
         await page.close();
       }
     }
-    expect(checked).toBe(profile.hasTouch ? 12 : 88);
+    expect(checked).toBe(
+      profile.hasTouch || scope === 'sample'
+        ? 2 * selected.length
+        : selected.reduce((count, town) => count + Object.keys(doorsteps(town)).length, 0),
+    );
   } finally {
     await browser.close();
   }

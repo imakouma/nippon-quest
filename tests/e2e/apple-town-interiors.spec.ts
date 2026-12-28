@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { interPrefectureArrivalKey } from '../../src/core/progression/interPrefecture';
 import world from '../../content/world/japan.json' with { type: 'json' };
 import { createNewGame } from '../../src/core/state/newGame';
@@ -25,11 +25,16 @@ test.beforeEach(async ({ page, isMobile }) => {
 async function startAtDoor(page: Page, town: string, x: number, y: number, door = 'shop') {
   const state = createNewGame({ name: 'ハル', grade: 1 });
   state.settings.movementControl = 'stick';
-  state.progress.currentIsland = town === 'hokkaido' ? 'hokkaido' : 'tohoku';
-  // Resume validation requires all earlier prefectures and a recorded arrival.
-  const route = world.islands.find((island) => island.id === 'tohoku')!.areas;
-  state.progress.areaSigns.push(...route.slice(0, town === 'hokkaido' ? route.length : route.indexOf(town)));
-  if (town === 'hokkaido') state.progress.islandsCleared.push('tohoku');
+  // The same resume checks as a normal journey require earlier regions, signs and an arrival.
+  const region = world.islands.find((island) => island.areas.includes(town));
+  if (!region) throw new Error('Unknown town in test: ' + town);
+  state.progress.currentIsland = region.id;
+  for (const earlier of world.islands) {
+    if (earlier.status !== 'playable' || earlier.order >= region.order) continue;
+    state.progress.islandsCleared.push(earlier.id);
+    state.progress.areaSigns.push(...earlier.areas);
+  }
+  state.progress.areaSigns.push(...region.areas.slice(0, region.areas.indexOf(town)));
   if (town !== 'aomori') state.progress.counters[interPrefectureArrivalKey(town)] = 1;
   state.progress.currentArea = town;
   state.progress.currentMap = town + '-town';
@@ -109,6 +114,7 @@ test('室内のカウンターでも本編の店主と会話でき、町の座�
 
 // Fixed coordinates and dialogue fragments are from the original town maps and scripts,
 // independent of the 3D door lookup and stand-alone walk's display copy.
+type DoorCase = readonly [town: string, x: number, y: number, door: string, greeting: string | null];
 const shops = [
   ['hokkaido', 21, 30, 'shop', 'じゃがいもも'],
   ['iwate', 13, 19, 'shop', 'わんこそばは'],
@@ -120,13 +126,36 @@ const shops = [
   ['hokkaido', 39, 30, 'house-39-28', null],
 ] as const;
 
+// The first two shops cover both city and traditional town layouts on each phone.
+const otherShops = [
+  ['tokyo', 21, 30, 'shop', 'あたりは わき'],
+  ['okinawa', 13, 19, 'shop', 'ゴーヤーチャンプルーは'],
+  ['ishikawa', 13, 19, 'shop', 'ほとんどが ここ'],
+  ['yamanashi', 13, 19, 'shop', 'ぶどうも ももも'],
+  ['aichi', 21, 30, 'shop', 'あまからい たれと'],
+  ['osaka', 21, 30, 'shop', 'まいど！'],
+  ['hiroshima', 13, 19, 'shop', 'キャベツと そばを'],
+  ['tokushima', 13, 19, 'shop', 'すだちを ぎゅっと'],
+  ['fukuoka', 21, 30, 'shop', 'ならんで にぎやか'],
+] as const;
+
 test('北海道・東北の町で室内のカウンターから本編の会話に戻り、退室後も元の扉の前にいる', async ({
   page,
   isMobile,
   hasTouch,
 }, info) => {
-  // One urban plan and one traditional plan on each phone. The PC walks every town.
-  const cases = isMobile ? shops.slice(0, 2) : shops;
+  await visitDoors(page, hasTouch, info, isMobile ? shops.slice(0, 2) : shops);
+});
+
+test('関東・中部・近畿・中国・四国・九州・沖縄の店で室内のカウンターから本編の店主に話しかけられる', async ({
+  page,
+  isMobile,
+  hasTouch,
+}, info) => {
+  await visitDoors(page, hasTouch, info, isMobile ? otherShops.slice(0, 2) : otherShops);
+});
+
+async function visitDoors(page: Page, hasTouch: boolean, info: TestInfo, cases: readonly DoorCase[]) {
   test.setTimeout(60_000 * cases.length);
   const field = page.locator('#game-root canvas');
   const room = page.locator('.apple-room');
@@ -158,4 +187,4 @@ test('北海道・東北の町で室内のカウンターから本編の会話�
       await expect(room).toBeHidden();
       await expect(field).toHaveAttribute('data-player-tile', x + ',' + y);
     });
-});
+}
