@@ -150,7 +150,12 @@ function questionSave(): Plugin {
 
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
-  define: { 'import.meta.env.NQ_PACKED_REVIEW_INDEX': JSON.stringify(packReviewIndex) },
+  define: {
+    'import.meta.env.NQ_PACKED_REVIEW_INDEX': JSON.stringify(packReviewIndex),
+    'import.meta.env.NQ_GUEST_PREVIEW': Boolean(
+      process.env.NQ_PREVIEW_BUILD_DIR && !process.env.NQ_API_ORIGIN,
+    ),
+  },
   esbuild: { sourcemap: false },
   plugins: [
     landmarkReleaseGuard(root),
