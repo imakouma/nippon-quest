@@ -47,6 +47,11 @@ export async function accountRequest(path: string, init?: RequestInit, owner?: s
 export function initializeAccount(disk: AccountDisk): Promise<void> {
   if (initialized) return initialized;
   initialized = (async () => {
+    // Static hosts have no session endpoint or cloud saves to retry.
+    if (globalThis.location?.hostname.endsWith('.github.io') || import.meta.env?.NQ_GUEST_PREVIEW) {
+      changed();
+      return;
+    }
     try {
       const session = sessionSchema.parse(await accountRequest('/api/account/session'));
       available = true;
