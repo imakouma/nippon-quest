@@ -4,6 +4,7 @@ import { Scenery } from '../scenery';
 import { basalt } from './basalt';
 import { cavernProps } from './cavernProps';
 import { gorgeFloor, shallow } from './gorgeFloor';
+import { gorgeStyle } from './gorgeStyle';
 import type { DungeonPlan } from './plan';
 
 // Trace the long, two-tile approach. The bridge cables sit on its banks, never across the trail.
@@ -55,6 +56,8 @@ function suspensionRails(plan: DungeonPlan, rocks: Scenery) {
 export function gorgeStone(plan: DungeonPlan) {
   const { width, height, wall, background, decor } = plan;
   const rng = createRng(plan.id + ':gorge');
+  const style = gorgeStyle(plan.id);
+  const landmarks = plan.id === 'ibaraki' ? [plan.boss] : [...plan.chests, plan.boss];
   const rocks = new Scenery();
   const props = cavernProps(rocks);
   const { pebble } = props;
@@ -123,29 +126,56 @@ export function gorgeStone(plan: DungeonPlan) {
         ? 0.84 + 0.21 * rng.next()
         : 1.23 + 0.58 * rng.next() + 0.2 * Math.sin(x * 0.64 + z * 0.23);
       // The guardian stands in a one-tile recess. Keep its silhouette clear from all four sides.
-      const distance = Math.max(Math.abs(x - plan.boss.x), Math.abs(z - plan.boss.z));
-      const h = Math.min(ledge, 0.48 + Math.max(0, distance - 1) * 0.61);
-      rocks.put(form, 0x334754, x, -0.07, z, 1.075, h + 0.08, 1.075);
+      let distance = Infinity;
+      for (const p of landmarks)
+        distance = Math.min(distance, Math.max(Math.abs(x - p.x), Math.abs(z - p.z)));
+      const lip = plan.id === 'ibaraki' ? 0.48 : 0.36;
+      const h = Math.min(ledge, lip + Math.max(0, distance - 1) * 0.61);
+      rocks.put(form, style.base, x, -0.07, z, 1.075, h + 0.08, 1.075);
       if (edge) {
-        const seam = 0.24 + 0.089 * Math.sin(0.68 * x + 0.43 * z);
+        const seam = Math.min(h - 0.12, 0.24 + 0.089 * Math.sin(0.68 * x + 0.43 * z));
         rocks.put(form, 0x6b8780, x, seam, z, 1.122, 0.125, 1.122);
         rocks.put(form, rng.pick([0x536876, 0x5b6c6e, 0x5d767b]), x, seam + 0.094, z, 1.098, h - seam, 1.098);
       }
-      rocks.put(
-        form,
-        edge ? rng.pick(moss) : rng.pick([0x386947, 0x497948, 0x3b7150]),
-        x,
-        h - 0.061,
-        z,
-        1.12,
-        0.23,
-        1.12,
-      );
+      rocks.put(form, rng.pick(edge ? style.bank : style.deep), x, h - 0.061, z, 1.12, 0.23, 1.12);
+      // Columnar joints at Kiyotsu and Takachiho, water-cut benches along stepped gorges.
+      if (edge && style.relief === 'columns') {
+        for (const dx of [-0.25, 0.25])
+          for (const dz of [-0.25, 0.25]) {
+            const offset = 0.06 + 0.19 * rng.next();
+            rocks.put(form, rng.pick(style.bank), x + dx, h + 0.06, z + dz, 0.52, offset, 0.52);
+          }
+      } else if (edge && style.relief === 'steps') {
+        rocks.put(form, rng.pick(style.bank), x, h + 0.09, z, 0.85, 0.16, 0.85);
+        rocks.put(form, 0x889692, x, h * 0.51, z, 1.14, 0.082, 1.14);
+      } else if (edge && style.relief === 'maple') {
+        for (const dx of [-0.22, 0.12, 0.29]) {
+          rocks.put(
+            pebble,
+            rng.pick(style.bank),
+            x + dx,
+            h + 0.13,
+            z + Math.sin(x + dx * 5) * 0.25,
+            0.51,
+            0.33,
+            0.46,
+          );
+        }
+      }
       if (edge && background[i] === 236 && background[i + width] === shallow) {
         // The original face tile feeds the matching shallow directly below it.
         for (let j = -1; j <= 1; j++) {
           const px = x + j * 0.174;
-          rocks.put(form, j ? 0x3bb0ba : 0x89e4dc, px, 0.025, z + 0.53, 0.22, h + 0.17, 0.19);
+          rocks.put(
+            form,
+            plan.id === 'ibaraki' ? (j ? 0x3bb0ba : 0x89e4dc) : j ? style.current : style.spray,
+            px,
+            0.025,
+            z + 0.53,
+            0.22,
+            h + 0.17,
+            0.19,
+          );
           for (let n = 0; n < 3; n++)
             falls.put(
               pebble,
@@ -179,7 +209,7 @@ export function gorgeStone(plan: DungeonPlan) {
         const r = edge ? 0.22 : 0.46;
         rocks.put(
           pebble,
-          edge ? 0x9dcb52 : 0x57904a,
+          style.relief === 'moss' ? (edge ? 0x9dcb52 : 0x57904a) : rng.pick(style.bank),
           x - 0.15,
           h + 0.13,
           z - 0.11,
@@ -192,7 +222,7 @@ export function gorgeStone(plan: DungeonPlan) {
       }
     }
   }
-  suspensionRails(plan, rocks);
+  if (plan.id === 'ibaraki' || plan.id === 'nagano') suspensionRails(plan, rocks);
   const stone = new T.MeshLambertMaterial({ vertexColors: true });
   const { lights, animate } = props.finish();
   const threads = falls.finish(new T.MeshBasicMaterial());

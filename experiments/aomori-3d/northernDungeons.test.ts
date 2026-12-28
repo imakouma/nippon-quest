@@ -1,40 +1,23 @@
 import { expect, test } from 'vitest';
 import { createField } from './fieldModel';
 import { dungeonPlan } from './dungeon/plan';
-import { isWalkDungeon } from '../../src/shared/walkDungeons';
-import hokkaido from '../../maps/hokkaido-dungeon.json';
-import aomori from '../../maps/aomori-dungeon.json';
-import iwate from '../../maps/iwate-dungeon.json';
-import miyagi from '../../maps/miyagi-dungeon.json';
-import akita from '../../maps/akita-dungeon.json';
-import yamagata from '../../maps/yamagata-dungeon.json';
-import fukushima from '../../maps/fukushima-dungeon.json';
-import ibaraki from '../../maps/ibaraki-dungeon.json';
-import tochigi from '../../maps/tochigi-dungeon.json';
-import gunma from '../../maps/gunma-dungeon.json';
-import saitama from '../../maps/saitama-dungeon.json';
-import chiba from '../../maps/chiba-dungeon.json';
-import tokyo from '../../maps/tokyo-dungeon.json';
-import kanagawa from '../../maps/kanagawa-dungeon.json';
+import { isWalkDungeon, walkDungeons } from '../../src/shared/walkDungeons';
+import { readFileSync, readdirSync } from 'node:fs';
+import type sample from '../../maps/aomori-dungeon.json';
+import dungeons from './content/dungeons.json';
 
-const maps = {
-  hokkaido,
-  aomori,
-  iwate,
-  miyagi,
-  akita,
-  yamagata,
-  fukushima,
-  ibaraki,
-  tochigi,
-  gunma,
-  saitama,
-  chiba,
-  tokyo,
-  kanagawa,
-};
-for (const id of Object.keys(maps) as (keyof typeof maps)[]) {
-  const map = maps[id];
+const folder = new URL('../../maps/', import.meta.url);
+const originals = readdirSync(folder)
+  .filter((name) => name.endsWith('-dungeon.json'))
+  .map((name) => name.slice(0, -'-dungeon.json'.length));
+test('全47都道府県の通常ダンジョンが本編・散策・地図のすべてに揃う', () => {
+  expect(originals).toHaveLength(47);
+  expect([...walkDungeons].sort()).toEqual(originals.sort());
+  expect(Object.keys(dungeons).sort()).toEqual(originals.sort());
+});
+
+for (const id of walkDungeons) {
+  const map: typeof sample = JSON.parse(readFileSync(new URL(id + '-dungeon.json', folder), 'utf8'));
   const { width: w, height: h, tilewidth, tileheight } = map;
   const layer = (name: string) => map.layers.find((l) => l.name === name)!;
   const objects = layer('objects').objects!;
@@ -69,7 +52,9 @@ for (const id of Object.keys(maps) as (keyof typeof maps)[]) {
     expect(solid.map((_, i) => d.walkable(i % w, Math.floor(i / w)))).toEqual(
       solid.map((v, i) => !v && !blocked.has(i)),
     );
-    const wallIds = [44, 45, 48, 49, 52, 53, 223, 224, 227, 228, 231, 232, 235, 236, 239, 240, 251, 252];
+    const wallIds = [
+      44, 45, 48, 49, 52, 53, 223, 224, 227, 228, 231, 232, 235, 236, 239, 240, 247, 248, 251, 252,
+    ];
     expect(d.background.map((_, i) => d.wall(i % w, Math.floor(i / w)))).toEqual(
       d.background.map((v) => wallIds.includes(v)),
     );
@@ -90,8 +75,7 @@ for (const id of Object.keys(maps) as (keyof typeof maps)[]) {
     expect(field.nearbyPlace(field.start)?.dungeon).toBe(id);
   });
 }
-test('未対応の地方と裏ステージに入口を追加しない', () => {
-  for (const name of ['aomori-secret', 'tokyo-secret', 'niigata', 'toString', null])
+test('裏ステージ・離島・不正な地名を通常ダンジョンにしない', () => {
+  for (const name of ['aomori-secret', 'tokyo-secret', 'niigata-dungeon', 'awaji', 'toString', null])
     expect(isWalkDungeon(name)).toBe(false);
-  expect(createField('niigata', 'from_dungeon').start).toEqual(createField('niigata').start);
 });

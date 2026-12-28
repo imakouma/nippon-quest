@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator } from '@playwright/test';
+import dungeons from '../../experiments/aomori-3d/content/dungeons.json' with { type: 'json' };
 import world from '../../content/world/japan.json' with { type: 'json' };
 import type { Area } from '../../src/core/content/schemas';
 import { interPrefectureArrivalKey } from '../../src/core/progression/interPrefecture';
@@ -72,22 +73,8 @@ function prepareChest(id: string) {
   return { game, tile, itemId, count, key: mapKey + ':' + chest.name };
 }
 
-for (const [id, place] of Object.entries({
-  aomori: '青森の洞窟',
-  hokkaido: '北海道の火口',
-  iwate: '岩手の金色堂',
-  miyagi: '宮城の海の洞窟',
-  akita: '秋田の地底湖',
-  yamagata: '山形の氷の洞窟',
-  fukushima: '福島の鶴ヶ城',
-  ibaraki: '茨城の竜神峡',
-  tochigi: '栃木の大谷石の地下採掘場あと',
-  gunma: '群馬の不二洞',
-  saitama: '埼玉の橋立鍾乳洞',
-  chiba: '千葉の鋸山の石切場あと',
-  tokyo: '東京の日原鍾乳洞',
-  kanagawa: '神奈川の大涌谷',
-})) {
+for (const [id, dungeon] of Object.entries(dungeons)) {
+  const place = dungeon.name.replace(/\[[^\]]+\]/g, '');
   test(
     place + 'で原図の宝箱を開けると、ご当地の品が増えて開封状態が残る',
     async ({ page, hasTouch, isMobile }, info) => {

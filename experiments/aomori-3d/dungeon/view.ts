@@ -5,6 +5,7 @@ import { buildHalls } from './halls';
 import { buildCavern } from './cavern';
 import { buildLimestone } from './limestone';
 import { buildQuarry } from './quarry';
+import { buildForest } from './forest';
 import { buildGorge } from './gorge';
 import { lavaWalls } from './basalt';
 import { craterFloor } from './floor';
@@ -45,6 +46,39 @@ const landscapes = {
   chiba: [buildQuarry, false],
   tokyo: [buildLimestone, true],
   kanagawa: [volcano, false],
+  niigata: [buildGorge, true],
+  toyama: [buildGorge, true],
+  ishikawa: [buildQuarry, false],
+  fukui: [buildCavern, true],
+  yamanashi: [buildCavern, true],
+  nagano: [buildGorge, true],
+  gifu: [buildLimestone, false],
+  shizuoka: [buildCavern, true],
+  aichi: [buildHalls, false],
+  mie: [buildGorge, false],
+  shiga: [buildLimestone, true],
+  kyoto: [buildForest, true],
+  osaka: [buildGorge, false],
+  hyogo: [buildQuarry, true],
+  nara: [buildLimestone, false],
+  wakayama: [buildGorge, true],
+  tottori: [buildCavern, true],
+  shimane: [buildQuarry, true],
+  okayama: [buildLimestone, true],
+  hiroshima: [buildGorge, false],
+  yamaguchi: [buildLimestone, false],
+  tokushima: [buildGorge, true],
+  kagawa: [buildForest, false],
+  ehime: [buildQuarry, false],
+  kochi: [buildLimestone, false],
+  fukuoka: [buildLimestone, true],
+  saga: [buildCavern, true],
+  nagasaki: [volcano, false],
+  kumamoto: [volcano, false],
+  oita: [buildCavern, true],
+  miyazaki: [buildGorge, true],
+  kagoshima: [volcano, false],
+  okinawa: [buildLimestone, true],
 } satisfies Record<DungeonId, [typeof volcano, boolean]>;
 
 export function buildDungeon(scene: T.Scene, refreshShadows: () => void, id: DungeonId) {

@@ -1,15 +1,11 @@
 import * as T from 'three';
 import { createRng } from '../../../src/core/rng';
+import { limestoneStyle } from './limestoneStyle';
 import type { DungeonPlan } from './plan';
 
 export function limestoneFloor(plan: DungeonPlan) {
   const { width, height, background, wall, decor, id } = plan;
-  const palette =
-    id === 'gunma'
-      ? { floor: ['#cb9c7d', '#c79473', '#d7a67a'], water: '#5aa5bb', rim: '#b1f0e5', glow: '#ffc4766b' }
-      : id === 'saitama'
-        ? { floor: ['#92ad9f', '#99b6a4', '#a1b7a6'], water: '#289995', rim: '#8df0db', glow: '#61ffd670' }
-        : { floor: ['#9288b6', '#9183b6', '#998dbd'], water: '#576ccd', rim: '#85ddff', glow: '#c661ff85' };
+  const palette = limestoneStyle(id);
   const rng = createRng(id + ':travertine');
   const canvas = document.createElement('canvas');
   const scale = 40;
@@ -64,7 +60,7 @@ export function limestoneFloor(plan: DungeonPlan) {
     if (gid === 222) {
       const water = c.createLinearGradient(0, -0.27, 0, 0.29);
       water.addColorStop(0, palette.water);
-      water.addColorStop(1, palette.rim);
+      water.addColorStop(1, palette.reflection);
       c.beginPath();
       c.ellipse(
         0,

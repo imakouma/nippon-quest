@@ -1,17 +1,14 @@
 import * as T from 'three';
 import { createRng } from '../../../src/core/rng';
 import type { DungeonPlan } from './plan';
+import { cavernStyle } from './cavernStyle';
 
 // Draw reflections directly on the map so the ripples keep their orientation as the camera turns.
 export function cavernFloor(plan: DungeonPlan) {
   const { id, width, height, wall, background, decor } = plan;
-  const ice = id === 'yamagata',
-    sea = id === 'miyagi';
-  const tones = ice
-    ? ['#97c9ef', '#aedcf4', '#9fd5f1', '#a5d9ef']
-    : sea
-      ? ['#458e9a', '#4d9d9e', '#4e9a9a', '#49959a']
-      : ['#546896', '#53759d', '#586e96', '#5c7298'];
+  const { kind, tones } = cavernStyle(id);
+  const ice = kind === 'ice',
+    sea = kind === 'sea';
   const rng = createRng(id + ':shore');
   const canvas = document.createElement('canvas');
   const scale = 48;

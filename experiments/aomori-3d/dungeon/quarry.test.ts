@@ -2,14 +2,19 @@ import { InstancedMesh } from 'three';
 import { expect, test } from 'vitest';
 import tochigi from '../../../maps/tochigi-dungeon.json';
 import chiba from '../../../maps/chiba-dungeon.json';
+import ishikawa from '../../../maps/ishikawa-dungeon.json';
+import hyogo from '../../../maps/hyogo-dungeon.json';
+import shimane from '../../../maps/shimane-dungeon.json';
+import ehime from '../../../maps/ehime-dungeon.json';
 import { dungeonPlan } from './plan';
 import { quarryStructure } from './quarry';
 
-test.each(['tochigi', 'chiba'] as const)(
+const maps = { tochigi, chiba, ishikawa, hyogo, shimane, ehime };
+test.each(Object.keys(maps) as (keyof typeof maps)[])(
   '%s の石壁・坑木・トロッコ・鉱石・線路・松明は原図の位置にある',
   (id) => {
     const { solid, tracks, torches } = quarryStructure(dungeonPlan(id));
-    const { width, height, layers } = { tochigi, chiba }[id];
+    const { width, height, layers } = maps[id];
     const tiles = (name: string) => layers.find((layer) => layer.name === name)!.data!;
     const cells = (group: typeof solid) => {
       const result = new Set<number>();

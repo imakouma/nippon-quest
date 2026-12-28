@@ -3,6 +3,7 @@ import { createRng } from '../../../src/core/rng';
 import { RoomArt } from '../interior/art';
 import { Scenery } from '../scenery';
 import { cavernProps } from './cavernProps';
+import { quarryStyle } from './quarryStyle';
 import type { DungeonPlan } from './plan';
 import { quarryFloor } from './quarryFloor';
 
@@ -43,7 +44,7 @@ function frame({ box, cylinder }: RoomArt, oya: boolean) {
 }
 
 const ore = new T.DodecahedronGeometry(0.5);
-function orePile(stage: Scenery, x: number, z: number, cart: boolean) {
+function orePile(stage: Scenery, x: number, z: number, cart: boolean, colors: number[]) {
   const { box, cylinder } = new RoomArt(stage, x, z);
   if (cart) {
     for (const dx of sides)
@@ -67,7 +68,7 @@ function orePile(stage: Scenery, x: number, z: number, cart: boolean) {
     const t = j / 16,
       radius = 0.33 * (1 - t) * scale,
       w = (0.41 - t * 0.147) * scale;
-    const hue = [0xffbb42, 0x697480, 0xffdd77, 0x474854, 0x8c9592][j % 5]!;
+    const hue = colors[j % colors.length]!;
     stage.put(
       ore,
       hue,
@@ -87,8 +88,7 @@ function rockWalls(stage: Scenery, plan: DungeonPlan) {
   const { wall, width, height, id, background } = plan;
   const oya = id === 'tochigi';
   const rng = createRng(id + ':cut-stone');
-  const tones = oya ? [0x819797, 0x91a6a3, 0x708786, 0x7d918d] : [0xaa805d, 0xc89a69, 0xb1876c, 0xb6906f];
-  const shade = oya ? 0x47555d : 0x60483c;
+  const { shade, tones, ore: minerals } = quarryStyle(id);
   const { box } = new RoomArt(stage);
   const landmarks = [...plan.chests, plan.boss];
   // Step down toward the path at each point of interest, from every camera angle.
@@ -131,7 +131,7 @@ function rockWalls(stage: Scenery, plan: DungeonPlan) {
             0.25 + rng.next() * 0.38,
             0.24,
           );
-      } else {
+      } else if (id === 'chiba') {
         const moss = rng.chance(0.45);
         box(moss ? 0x667449 : 0xcfaa79, x + 0.08, h + 0.091, z - 0.058, 0.81, 0.095, 0.731);
         if (moss)
@@ -145,6 +145,25 @@ function rockWalls(stage: Scenery, plan: DungeonPlan) {
               0.064,
               0.226 + rng.next() * 0.24,
             );
+      } else if (rng.chance(rim ? 0.55 : 0.28)) {
+        // An exposed vein breaks into small, tilted facets, matching the ore in the carts.
+        const angle = rng.next() * Math.PI;
+        for (let k = -2; k <= 2; k++) {
+          const n = k * 0.15;
+          const r = 0.11 + 0.15 * rng.next();
+          stage.put(
+            ore,
+            rng.pick(minerals),
+            x + n * Math.cos(angle),
+            h + 0.068,
+            z + n * Math.sin(angle),
+            r,
+            r * 0.76,
+            r * 0.9,
+            k,
+            angle,
+          );
+        }
       }
       if (x < 0 || z < 0 || x >= width || z >= height || background[z * width + x] !== 228) continue;
       const v = Math.min(1, h / 1.12);
@@ -164,6 +183,7 @@ export function quarryStructure(plan: DungeonPlan) {
   const stage = new Scenery(),
     rails = new Scenery();
   const props = cavernProps(stage);
+  const colors = quarryStyle(plan.id).ore;
   rockWalls(stage, plan);
   plan.background.forEach((gid, i) => {
     const x = i % plan.width,
@@ -172,7 +192,7 @@ export function quarryStructure(plan: DungeonPlan) {
     const object = plan.decor[i];
     if (object === 54) props.add(object, x, z);
     if (object === 254) frame(new RoomArt(stage, x, z), plan.id === 'tochigi');
-    if (object === 255 || object === 256) orePile(stage, x, z, object === 255);
+    if (object === 255 || object === 256) orePile(stage, x, z, object === 255, colors);
   });
   const stone = new T.MeshLambertMaterial();
   return { solid: stage.finish(stone), tracks: rails.finish(stone), stone, ...props.finish() };

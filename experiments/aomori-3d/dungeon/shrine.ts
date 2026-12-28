@@ -84,11 +84,17 @@ export function shrine(scene: T.Scene, plan: DungeonPlan) {
       props.put(stone, 0xf1c77f, px, h, pz, 0.465, 0.091, 0.46);
     }
   }
+  const rim =
+    plan.id === 'nagasaki'
+      ? [0xf5e9c8, 0xdac179]
+      : plan.id === 'kanagawa'
+        ? [0xffe6a1, 0xe2b334]
+        : [0x583748, 0x874033];
   for (let i = 0; i < 12; i++) {
     const a = (i * Math.PI) / 6;
     props.put(
       nugget,
-      plan.id === 'kanagawa' ? (i % 2 ? 0xe2b334 : 0xffe6a1) : i % 2 === 0 ? 0x583748 : 0x874033,
+      rim[i % 2]!,
       x + 0.43 * Math.sin(a),
       0.095,
       z + 0.43 * Math.cos(a),

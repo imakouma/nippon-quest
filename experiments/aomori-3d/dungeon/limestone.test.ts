@@ -1,12 +1,20 @@
 import { InstancedMesh } from 'three';
 import { expect, test } from 'vitest';
+import { limestoneStone } from './limestone';
 import gunma from '../../../maps/gunma-dungeon.json';
 import saitama from '../../../maps/saitama-dungeon.json';
 import tokyo from '../../../maps/tokyo-dungeon.json';
-import { limestoneStone } from './limestone';
+import gifu from '../../../maps/gifu-dungeon.json';
+import shiga from '../../../maps/shiga-dungeon.json';
+import nara from '../../../maps/nara-dungeon.json';
+import okayama from '../../../maps/okayama-dungeon.json';
+import yamaguchi from '../../../maps/yamaguchi-dungeon.json';
+import kochi from '../../../maps/kochi-dungeon.json';
+import fukuoka from '../../../maps/fukuoka-dungeon.json';
+import okinawa from '../../../maps/okinawa-dungeon.json';
 import { dungeonPlan } from './plan';
 
-const maps = { gunma, saitama, tokyo };
+const maps = { gunma, saitama, tokyo, gifu, shiga, nara, okayama, yamaguchi, kochi, fukuoka, okinawa };
 for (const id of Object.keys(maps) as (keyof typeof maps)[]) {
   const original = maps[id];
   test(id + ' の鍾乳石・岩・祭壇・壁と水紋が本編の配置に一致する', () => {
