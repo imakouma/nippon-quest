@@ -1,3 +1,4 @@
+import { isWalkDungeon } from '../../src/shared/walkDungeons';
 import { townFromQuery } from '../../src/shared/walkTowns';
 import * as T from 'three';
 import { createRng } from '../../src/core/rng';
@@ -189,12 +190,13 @@ function showError() {
 async function startWalk(gl: WebGL2RenderingContext) {
   const query = new URLSearchParams(location.search);
   const town = townFromQuery(query);
+  const dungeon = query.get('dungeon');
   if (town) {
     const { playTown } = await import('./interior/town');
     playTown(canvas, gl, town);
-  } else if (query.get('dungeon') === 'aomori') {
+  } else if (isWalkDungeon(dungeon)) {
     const { playDungeon } = await import('./dungeon/play');
-    playDungeon(canvas, gl, query.get('spot'));
+    playDungeon(canvas, gl, dungeon, query.get('spot'));
   } else play(gl);
 }
 

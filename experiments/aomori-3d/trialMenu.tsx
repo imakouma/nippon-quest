@@ -1,3 +1,5 @@
+import { isWalkDungeon, type DungeonId } from '../../src/shared/walkDungeons';
+import dungeons from './content/dungeons.json';
 import { isWalkTown, townRoute } from '../../src/shared/walkTowns';
 import northernRooms from './content/northernRooms.json';
 import townLabels from './content/appleTown.json';
@@ -88,10 +90,10 @@ const bossBattle =
 
 const mapTitle = labels.location.replace('{area}', area.name);
 
-function DungeonLink() {
+function DungeonLink({ id }: { id: DungeonId }) {
   return (
-    <a class="nq-opt" href="?dungeon=aomori">
-      <RubyLabel text={northernRooms.to.replace('{place}', labels.dungeon)} />
+    <a class="nq-opt" href={'?dungeon=' + id}>
+      <RubyLabel text={northernRooms.to.replace('{place}', dungeons[id].name)} />
     </a>
   );
 }
@@ -167,7 +169,7 @@ function FieldPlan({ tile }: { tile: Point }) {
             />
           </a>
         )}
-        {group === 'north' && <DungeonLink />}
+        {group === 'north' && isWalkDungeon(regionId) && <DungeonLink id={regionId} />}
         {bossBattle && group === 'north' && (
           <a class="nq-opt trial-boss-link" href={bossBattle} target="_blank" rel="noopener">
             <RubyLabel text={labels.regionalBoss} />
@@ -258,7 +260,7 @@ export function TrialMenu({ screen, show, tile, orbit, grid, toggleGrid, remembe
       <Panel title={place?.name ?? area.name} close={close}>
         {place?.travel?.labelKey && <RubyLabel text={t(place.travel.labelKey)} />}
         <RubyLabel text={place?.detail ?? regionName(tile)} />
-        {place?.dungeon && <DungeonLink />}
+        {place?.dungeon && <DungeonLink id={place.dungeon} />}
         {place?.town && (
           <a class="nq-opt" href={townRoute(place.town)}>
             <RubyLabel text={northernRooms.to.replace('{place}', place.name)} />

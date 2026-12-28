@@ -1,6 +1,14 @@
 import { render } from 'preact';
 import messages from '../../../content/i18n/ja.json';
-import boss from '../../../content/monsters/aomori-boss-tsugaru-no-nushi.json';
+import hokkaidoBoss from '../../../content/monsters/hokkaido-boss-higuma-daio.json';
+import aomoriBoss from '../../../content/monsters/aomori-boss-tsugaru-no-nushi.json';
+import iwateBoss from '../../../content/monsters/iwate-boss-konjiki-no-tora.json';
+import miyagiBoss from '../../../content/monsters/miyagi-boss-mikazuki-shogun.json';
+import akitaBoss from '../../../content/monsters/akita-boss-namahage-ou.json';
+import yamagataBoss from '../../../content/monsters/yamagata-boss-juhyo-no-kami.json';
+import fukushimaBoss from '../../../content/monsters/fukushima-boss-tsurugajo-no-nushi.json';
+import type { DungeonId } from '../../../src/shared/walkDungeons';
+import dungeons from '../content/dungeons.json';
 import aomori from '../../../content/prefectures/aomori.json';
 import { VirtualStick } from '../../../src/ui/field/VirtualStick';
 import { format } from '../../../src/ui/i18n';
@@ -12,28 +20,43 @@ import { FieldInput, swipeTurn } from '../input';
 import { routeFor } from '../regions';
 import { createFieldRenderer } from '../renderer';
 import { Orbit, Walk, type Point } from '../walk';
-import { dungeonPlan as plan } from './plan';
+import { dungeonPlan } from './plan';
 import '../interior/room.css';
 import './style.css';
 
-const field = routeFor('aomori', 'from_dungeon');
+const bosses = {
+  hokkaido: hokkaidoBoss,
+  aomori: aomoriBoss,
+  iwate: iwateBoss,
+  miyagi: miyagiBoss,
+  akita: akitaBoss,
+  yamagata: yamagataBoss,
+  fukushima: fukushimaBoss,
+};
 const inscription =
   aomori.events.find((e) => e.trigger.objectName === 'ev_osorezan')?.dialogue?.[0]?.text ??
-  labels.dungeonHint;
+  dungeons.aomori.hint;
 
-export function playDungeon(canvas: HTMLCanvasElement, context: WebGL2RenderingContext, spot: string | null) {
-  document.title = canvas.ariaLabel = displayText(labels.dungeon);
-  canvas.dataset.dungeon = 'aomori';
+export function playDungeon(
+  canvas: HTMLCanvasElement,
+  context: WebGL2RenderingContext,
+  id: DungeonId,
+  spot: string | null,
+) {
+  const field = routeFor(id, 'from_dungeon');
+  const plan = dungeonPlan(id);
+  const boss = bosses[id];
+  document.title = canvas.ariaLabel = displayText(dungeons[id].name);
+  canvas.dataset.dungeon = id;
   const layer = document.getElementById('ui-layer')!;
-  const treasure = plan.chests.find((c) => c.id === 'chest_aomori_treasure')!;
   const walk = new Walk(
-    spot === 'treasure' ? { x: treasure.x - 1, z: treasure.z } : plan.spawn,
+    spot === 'treasure' ? plan.treasureStart : plan.spawn,
     (_, to) => plan.walkable(to.x, to.z),
     () => 0,
   );
   const orbit = new Orbit();
   const input = new FieldInput(orbit);
-  const view = createFieldRenderer(canvas, context, orbit, undefined, undefined, true);
+  const view = createFieldRenderer(canvas, context, orbit, undefined, undefined, id);
   const dungeon = view.dungeon!;
   dungeon.setBoss(true);
   // The walk demo owns this visit only. The main game handles rewards and saves.
@@ -52,7 +75,7 @@ export function playDungeon(canvas: HTMLCanvasElement, context: WebGL2RenderingC
         dungeon.setChest(chest.x, chest.z, true);
         note = format(messages.field.chestOpen, { item: chest.item, n: chest.quantity });
       }
-    } else if (nearby(plan.event)) note = inscription;
+    } else if (plan.event && nearby(plan.event)) note = inscription;
     else if (nearby(plan.boss)) note = format(labels.dungeonBoss, { name: boss.name });
     update();
   }
@@ -63,13 +86,13 @@ export function playDungeon(canvas: HTMLCanvasElement, context: WebGL2RenderingC
     render(
       <div class="apple-controls">
         <div class="apple-caption">
-          <RubyLabel text={labels.dungeon} />
+          <RubyLabel text={dungeons[id].name} />
         </div>
         <a class="apple-btn apple-leave" href={field}>
           <span aria-hidden="true">↩</span> {controls.exit}
         </a>
         {!note && <VirtualStick label={controls.move} onDirection={input.stick} />}
-        {!note && !walk.moving && (chest || nearby(plan.event) || nearby(plan.boss)) && (
+        {!note && !walk.moving && (chest || (plan.event && nearby(plan.event)) || nearby(plan.boss)) && (
           <button class="apple-btn apple-action" data-chest={chest?.id} onClick={inspect}>
             {chest && !opened.has(chest.id) ? labels.openChest : controls.inspect}
           </button>

@@ -1,17 +1,37 @@
 import * as T from 'three';
-import { dungeonPlan as plan } from './plan';
+import { dungeonPlan, type DungeonPlan } from './plan';
+import type { DungeonId } from '../../../src/shared/walkDungeons';
+import { buildHalls } from './halls';
+import { buildCavern } from './cavern';
 import { lavaWalls } from './basalt';
 import { craterFloor } from './floor';
-import { shrine } from './shrine';
+import { shrine, exitSteps } from './shrine';
 import { volcanicAir } from './mist';
 import { makeGuardian, makeTreasure } from './treasure';
 
-export function buildDungeon(scene: T.Scene, refreshShadows: () => void) {
-  const rock = lavaWalls();
-  const floor = craterFloor();
+function volcano(scene: T.Scene, plan: DungeonPlan) {
+  const rock = lavaWalls(plan);
+  const floor = craterFloor(plan);
   scene.add(floor, rock.walls, rock.cracks);
-  const altar = shrine(scene);
-  const air = volcanicAir(scene, rock.vents, altar, rock.seamLights);
+  const altar = shrine(scene, plan);
+  const air = volcanicAir(scene, plan, rock.vents, altar, rock.seamLights);
+  return {
+    floor: floor.material,
+    stone: rock.paint,
+    animate(t: number, angle: number) {
+      rock.glow.color.setScalar(0.93 + 0.07 * Math.cos(t * 2.7));
+      altar.animate(t);
+      air(t, angle);
+    },
+  };
+}
+
+export function buildDungeon(scene: T.Scene, refreshShadows: () => void, id: DungeonId) {
+  const plan = dungeonPlan(id);
+  const volcanic = id === 'aomori' || id === 'hokkaido';
+  const hall = id === 'iwate' || id === 'fukushima';
+  const terrain = volcanic ? volcano(scene, plan) : hall ? buildHalls(scene, plan) : buildCavern(scene, plan);
+  exitSteps(scene, plan);
   const guardian = makeGuardian();
   guardian.position.set(plan.boss.x, 0, plan.boss.z);
   const seal = guardian.getObjectByName('seal')!;
@@ -28,8 +48,9 @@ export function buildDungeon(scene: T.Scene, refreshShadows: () => void) {
   const lamp = new T.PointLight(0xffbd70, 5, 6.8, 1.6);
   scene.add(lamp);
   return {
-    floor: floor.material,
-    stone: rock.paint,
+    floor: terrain.floor,
+    stone: terrain.stone,
+    cool: !volcanic && !hall,
     setChest(x: number, z: number, opened: boolean) {
       const chest = chests.find((c) => c.x === Math.round(x) && c.z === Math.round(z));
       if (!chest || chest.opened === opened) return;
@@ -52,9 +73,7 @@ export function buildDungeon(scene: T.Scene, refreshShadows: () => void) {
       guardian.rotation.y = angle;
       seal.position.y = 0.44 + 0.033 * Math.sin(t * 2.5);
       lamp.position.set(x + Math.sin(angle) * 0.6, 2.43, z + Math.cos(angle) * 0.6);
-      rock.glow.color.setScalar(0.93 + 0.07 * Math.cos(t * 2.7));
-      altar.animate(t);
-      air(t, angle);
+      terrain.animate(t, angle);
     },
   };
 }
