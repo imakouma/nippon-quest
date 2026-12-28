@@ -41,8 +41,11 @@ describe('床屋専用の髪型・髪色', () => {
         const ctx = {
           save() {},
           restore() {},
+          clearRect() {},
           translate() {},
-          scale(x: number) { mirrored = x < 0; },
+          scale(x: number) {
+            mirrored = x < 0;
+          },
           fillRect(left: number, y: number, w: number, h: number) {
             const x = mirrored ? 96 - left - w : left;
             if (x < 0 || x + w > 96 || y < 0 || y + h > 128) throw new Error(`clipped: ${style}/${pose}`);
