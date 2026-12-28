@@ -26,7 +26,8 @@ export function attachAomoriView(
   const { mapKey, hidden, appearance } = options;
   const region = mapKey.endsWith('-town') ? mapKey.slice(0, -5) : null;
   const town = isWalkTown(region) ? region : undefined;
-  if (mapKey !== 'aomori-field' && !town) return;
+  const dungeon = mapKey === 'aomori-dungeon';
+  if (mapKey !== 'aomori-field' && !town && !dungeon) return;
   const { POST_UPDATE, PAUSE, SLEEP, SHUTDOWN } = Phaser.Scenes.Events;
   let closed = false;
   let inside = () => false;
@@ -47,7 +48,7 @@ export function attachAomoriView(
     void import('./aomori3d')
       .then(({ mountAomori3d }) => {
         if (closed) return;
-        const view = mountAomori3d(scene.game.canvas, locomotion, tileSize, appearance(), town);
+        const view = mountAomori3d(scene.game.canvas, locomotion, tileSize, appearance(), town, dungeon);
         if (!view) return;
         const hide = () => view.update(performance.now(), true, []);
         const update = () => {

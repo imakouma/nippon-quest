@@ -1,0 +1,9 @@
+@media (max-aspect-ratio: 1/1) {
+  #app > #field-stage:has([data-dungeon]) {
+    aspect-ratio: 4/5;
+    max-height: 100dvh;
+  }
+  #field[data-dungeon] + #ui-layer .nq-virtual-stick {
+    --pad-size: clamp(80px, 23cqw, 132px);
+  }
+}

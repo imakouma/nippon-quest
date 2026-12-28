@@ -22,10 +22,11 @@ export function mountAomori3d(
   tileSize: number,
   appearance?: HeroAppearance,
   town?: TownId,
+  dungeon = false,
 ) {
   const canvas = document.createElement('canvas');
   canvas.dataset.region = town ?? 'aomori';
-  canvas.id = town ? town + '-town-3d' : 'aomori-field-3d';
+  canvas.id = dungeon ? 'aomori-dungeon-3d' : town ? town + '-town-3d' : 'aomori-field-3d';
   canvas.setAttribute('aria-hidden', 'true');
   Object.assign(canvas.style, { position: 'fixed', pointerEvents: 'none', imageRendering: 'auto' });
   const context = createAcceleratedContext(canvas, {
@@ -36,7 +37,7 @@ export function mountAomori3d(
   gameCanvas.parentElement?.after(canvas);
   let view: ReturnType<typeof createFieldRenderer>;
   try {
-    view = createFieldRenderer(canvas, context, new Orbit(), appearance, town);
+    view = createFieldRenderer(canvas, context, new Orbit(), appearance, town, dungeon);
   } catch (error) {
     canvas.remove();
     context.getExtension('WEBGL_lose_context')?.loseContext();
@@ -104,6 +105,7 @@ export function mountAomori3d(
     const player = locomotion.fieldPosition;
     // Include the camera margins and shadow casters; build distant bosses only as Haru approaches.
     const bossRange = 20 * Math.max(1, rect.width / Math.max(1, rect.height));
+    let dungeonBossVisible = false;
     for (const actor of visibleActors) {
       if (!actor.active || !actor.visible || !actor.frame) continue;
       if (actor.texture.key === 'fld.michiru') {
@@ -138,6 +140,18 @@ export function mountAomori3d(
       const elevation = Number(actor.getData(FIELD_ELEVATION_DATA_KEY) ?? 0);
       const x = actor.x / tileSize - 0.5;
       const z = (actor.y + elevation * ELEVATION_UNIT_PX) / tileSize - 0.5;
+      // Phaser owns rewards and boss progress. Only mirror their current presentation.
+      if (view.dungeon) {
+        const key = actor.texture.key;
+        if (key === 'fld.chest' || key === 'fld.chest.open') {
+          view.dungeon.setChest(x, z, key === 'fld.chest.open');
+          continue;
+        }
+        if (key === 'fld.boss.q' || actor.getData('fieldBossId')) {
+          dungeonBossVisible = true;
+          continue;
+        }
+      }
       if (updateSign(x, z, actor.texture.key)) continue;
       let object = actors.get(actor);
       if (!object) {
@@ -169,7 +183,13 @@ export function mountAomori3d(
       object.material = material(actor.frame);
       object.position.set(x, elevation * 0.35 + ((actor.originY - 0.5) * actor.displayHeight) / tileSize, z);
       object.scale.set(actor.displayWidth / tileSize, actor.displayHeight / tileSize, 1);
+      if (view.dungeon && actor.texture.key.startsWith('fld.sign')) {
+        // The tablet replaces the old signpost. Its star still shows discovery and challenge progress.
+        object.position.y += 1.24;
+        object.scale.multiplyScalar(0.6);
+      }
     }
+    view.dungeon?.setBoss(dungeonBossVisible);
     const { x, y, elevation } = locomotion.fieldPosition;
     canvas.dataset.fieldTile = locomotion.tile().join(',');
     view.frame(now, {

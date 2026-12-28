@@ -88,7 +88,7 @@ export class Scenery {
     return bounds;
   }
 
-  finish(material = paint) {
+  finish(material: T.Material = paint) {
     const group = new T.Group();
     for (const sector of this.batches.values())
       for (const [geometry, parts] of sector) {

@@ -8,6 +8,7 @@ export default defineConfig({
     'question-mobile.spec.ts',
     'game-mobile.spec.ts',
     'apple-town-interiors.spec.ts',
+    'aomori-dungeon-3d.spec.ts',
     'iwate-landmarks.spec.ts',
     'miyagi-landmarks.spec.ts',
     'akita-landmarks.spec.ts',

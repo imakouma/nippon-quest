@@ -2,9 +2,13 @@
 
 2026-12-15 に[青森の独立版](https://nippon-quest-bay.vercel.app/experiments/aomori-3d/index.html)を [PR #306](https://github.com/imakouma/nippon-quest/pull/306) で公開した。本編の入口は2Dのまま。通常のセーブデータを読み書きしない。
 
+## 青森のダンジョン（ローカル）
+
+[恐山の火口](aomori-dungeon-3d.md)は本編と散策版で同じ原図を使う。散策版では青森の地図から恐山へ進める。
+
 ## 町と室内の対応範囲
 
-2026-12-28 に[全国47町・746軒](all-town-interiors.md)をローカル版に追加した。北海道・東北の7町106軒を[PR #335](https://github.com/imakouma/nippon-quest/pull/335)で公開し、残る40町640軒はローカルのみ。下記は青森での開発経緯。
+2026-12-28 に[全国47町・746軒](all-town-interiors.md)を公開した。北海道・東北の7町106軒は[PR #335](https://github.com/imakouma/nippon-quest/pull/335)、関東から沖縄までの40町640軒は[PR #336](https://github.com/imakouma/nippon-quest/pull/336)で本番に反映した。下記は青森での開発経緯。
 
 ## 本編のりんごの町
 
