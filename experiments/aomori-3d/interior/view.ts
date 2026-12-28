@@ -39,9 +39,10 @@ export function roomView(
     lamp.position.set(x, 2.32, 0.87);
     scene.add(lamp);
   }
-  if (house.role === 'smith') {
+  const furnace = room.find((f) => f.kind === 'forge');
+  if (furnace) {
     const forge = new T.PointLight(0xff6618, 3.8, 3.7);
-    forge.position.set(1, 0.86, 1.72);
+    forge.position.set(furnace.x + 1, 0.86, furnace.z + 1.72);
     scene.add(forge);
   }
   const haru = createHaru(appearance);

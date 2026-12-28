@@ -5,7 +5,11 @@ import { townGroundGeometry, townWater } from './appleTownGround';
 import { townMaps, type TownId } from './interior/towns';
 
 export type NorthTown = Exclude<TownId, 'aomori'>;
-export const isCity = (id: NorthTown) => id === 'hokkaido' || id === 'miyagi';
+// Rail and pier tiles are part of the source map, including towns whose real-world
+// coast isn't drawn because the station occupies the north edge.
+const background = (id: NorthTown) => townMaps[id].layers.find((l) => l.name === 'background')!.data!;
+export const isCity = (id: NorthTown) => background(id).includes(182);
+export const hasPort = (id: NorthTown) => background(id).includes(94);
 const pavement = [164, 165, road.road, road.lineH, road.lineV];
 const margin = 18;
 
@@ -15,7 +19,8 @@ function groundTexture(id: NorthTown) {
   const bg = map.layers.find((l) => l.name === 'background')!.data!;
   const decor = map.layers.find((l) => l.name === 'decor')!.data!;
   const city = isCity(id),
-    snow = id === 'akita';
+    snow = bg.includes(61),
+    sand = bg.includes(64);
   const rng = createRng(id + '-town:paving');
   const unit = matchMedia('(pointer: coarse)').matches ? 28 : 44;
   const canvas = document.createElement('canvas');
@@ -28,7 +33,17 @@ function groundTexture(id: NorthTown) {
     ctx.fillStyle = color;
     ctx.fillRect(x, z, w, d);
   };
-  const base = city ? '#a5afb3' : snow ? '#dceaf0' : id === 'yamagata' ? '#94bc5e' : '#8cb94e';
+  const base = city
+    ? '#a5afb3'
+    : snow
+      ? '#dceaf0'
+      : sand
+        ? '#eac889'
+        : decor.includes(71)
+          ? '#90c961'
+          : decor.includes(72)
+            ? '#94bc5e'
+            : '#8cb94e';
   fill(base, -margin, -margin, width + 2 * margin, height + 2 * margin);
   // Broad patches of grass or wind-blown snow continue across tile edges.
   if (!city) {
@@ -38,7 +53,11 @@ function groundTexture(id: NorthTown) {
       const light = ctx.createRadialGradient(x, z, 0, x, z, 1 + rng.next() * 3);
       light.addColorStop(
         0,
-        snow ? rng.pick(['#ffffffbb', '#b0ced964']) : rng.pick(['#38863b6b', '#dddf635c', '#5fa33068']),
+        snow
+          ? rng.pick(['#ffffffbb', '#b0ced964'])
+          : sand
+            ? rng.pick(['#fff8cfaa', '#bd88504f', '#ffe5a46d'])
+            : rng.pick(['#38863b6b', '#dddf635c', '#5fa33068']),
       );
       light.addColorStop(1, 'transparent');
       ctx.fillStyle = light;
@@ -57,8 +76,21 @@ function groundTexture(id: NorthTown) {
         continue;
       }
       if (!city) {
-        if (prop === 78 || prop === 31 || prop === 75) {
-          fill(prop === 78 ? '#998541' : '#a4894e', x, z, 1.01, 1.01);
+        if (tile === 63 && !sand) {
+          const offset = Math.sin(0.62 * x) * 0.055;
+          fill('#ebcd92', x, z - 0.55, 1.01, 1.55 + offset);
+          fill('#fbdda1', x, z - 0.45, 1.01, 0.21 + offset);
+        }
+        if (tile === 14) {
+          for (let i = 0; i < 4; i++) {
+            const u = x + 0.23 + rng.next() * 0.56,
+              v = z + 0.19 + rng.next() * 0.61;
+            fill('#68913e', u - 0.055, v + 0.041, 0.11, 0.09);
+            fill(i % 2 ? '#fff1b2' : '#ffb086', u - 0.043, v - 0.035, 0.092, 0.093);
+          }
+        }
+        if (prop === 31 || (prop !== undefined && prop >= 74 && prop <= 87)) {
+          fill(prop === 78 ? '#7eac83' : prop === 79 ? '#7e8e46' : '#a4894e', x, z, 1.01, 1.01);
           for (let n = 0; n < 3; n++) fill('#62432255', x, z + 0.15 + n * 0.333, 1, 0.08);
         }
         continue;
@@ -152,7 +184,9 @@ function groundTexture(id: NorthTown) {
     ? ['#f4edda4a', '#3b404324']
     : snow
       ? ['#96b6c94a', '#ffffffad']
-      : ['#497e314f', '#e4e88683'];
+      : sand
+        ? ['#92593237', '#fff1c490']
+        : ['#497e314f', '#e4e88683'];
   for (let i = 0; i < 15500; i++) {
     const x = rng.next() * width,
       z = rng.next() * height;
@@ -170,8 +204,8 @@ function groundTexture(id: NorthTown) {
 
 export function northernGround(id: NorthTown) {
   const { width, height } = townMaps[id];
-  // Akita has the same shoreline and pier grid as Aomori. The other five maps end on land.
-  const coast = id === 'akita';
+  // Every harbour uses the same two-row shoreline, beach and pair of piers.
+  const coast = hasPort(id);
   const geometry = coast
     ? townGroundGeometry()
     : new T.PlaneGeometry(width + margin * 2, height + margin * 2)

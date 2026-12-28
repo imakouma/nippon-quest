@@ -2,6 +2,10 @@
 
 2026-12-15 に[青森の独立版](https://nippon-quest-bay.vercel.app/experiments/aomori-3d/index.html)を [PR #306](https://github.com/imakouma/nippon-quest/pull/306) で公開した。本編の入口は2Dのまま。通常のセーブデータを読み書きしない。
 
+## 町と室内の対応範囲
+
+2026-12-28 に[全国47町・746軒](all-town-interiors.md)をローカル版に追加した。北海道・東北の7町106軒を[PR #335](https://github.com/imakouma/nippon-quest/pull/335)で公開し、残る40町640軒はローカルのみ。下記は青森での開発経緯。
+
 ## 本編のりんごの町
 
 2026-12-27 に、青森の町で[18軒の室内散策](apple-town-interiors.md)をローカルに追加。扉と店主は本編の位置を使い、家具と間取りは試作の配置を使う。全国の屋外散策とは別に室内を検証する。

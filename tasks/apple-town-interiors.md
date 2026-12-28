@@ -1,6 +1,6 @@
 # りんごの町の室内散策
 
-[3D散策の続き](aomori-3d-walk.md)として、まず青森のりんごの町だけをローカルで試す。本番への送信は行わない。
+[3D散策の続き](aomori-3d-walk.md)として青森のりんごの町で試作した。2026-12-28 に[北海道・東北の7町](all-town-interiors.md)と合わせて公開。[本番のりんご屋](https://nippon-quest-bay.vercel.app/experiments/aomori-3d/index.html?town=apple&room=shop)で確認できる。
 
 ## 方針と原図
 

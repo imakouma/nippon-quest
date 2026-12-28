@@ -5,8 +5,18 @@ import { Scenery } from './scenery';
 import { drawPiece } from './interior/models';
 import { residentModels } from './interior/residents';
 import { roomName, roomText } from './interior/roomText';
+import world from '../../content/world/japan.json';
+import { walkTowns, townRoute, townFromQuery } from '../../src/shared/walkTowns';
 import { createField } from './fieldModel';
-const ids = ['hokkaido', 'iwate', 'akita', 'miyagi', 'yamagata', 'fukushima'] as const;
+const ids = walkTowns.filter((id) => id !== 'aomori');
+test('全47町の扉は746か所。離島と不正な町名は町の別名として扱わない', () => {
+  expect([...walkTowns].sort()).toEqual(world.islands.flatMap((i) => i.areas).sort());
+  expect(Object.keys(townMaps).sort()).toEqual([...walkTowns].sort());
+  for (const id of walkTowns) expect(townFromQuery(new URLSearchParams(townRoute(id)))).toBe(id);
+  for (const town of ['tokyo-enclave', 'unknown', 'constructor'])
+    expect(townFromQuery(new URLSearchParams({ town }))).toBeUndefined();
+  expect(walkTowns.flatMap((id) => townPlan(id).homes)).toHaveLength(746);
+});
 const neighbors = (x: number, z: number) => [
   { x: x + 1, z },
   { x: x - 1, z },
@@ -27,7 +37,18 @@ function reach(start: { x: number; z: number }, allowed: (p: typeof start) => bo
 test.each(ids)('%s の原図の扉・店員・出入り口を一致させる', (id) => {
   const { homes, availableDoor, townStart, walkTown, townPeople } = townPlan(id);
   const map = townMaps[id];
-  const urban = id === 'hokkaido' || id === 'miyagi';
+  const urban = [
+    'hokkaido',
+    'miyagi',
+    'saitama',
+    'chiba',
+    'tokyo',
+    'kanagawa',
+    'aichi',
+    'hyogo',
+    'osaka',
+    'fukuoka',
+  ].includes(id);
   const original = map.layers
     .find((l) => l.name === 'background')!
     .data!.flatMap((v, i) => (v === 21 ? [[i % map.width, Math.floor(i / map.width)]] : []));
@@ -85,8 +106,18 @@ test.each(ids)('%s 全戸で名物家具に手が届き出口へ歩いて戻れ�
 test.each(ids)('%s 町を出た地点で町へ入ることができる', (id) => {
   const field = createField(id, 'from_town');
   expect(field.nearbyPlace(field.start)?.town).toBe(id);
+  const at = field.objects.find((o) => o.name === 'from_town')!;
+  expect(field.start).toEqual({ x: at.x / field.tileSize, z: at.y / field.tileSize });
 });
-test('青森以外の6町で88軒', () => expect(ids.flatMap((id) => townPlan(id).homes)).toHaveLength(88));
+test('追加の40町は店舗等160戸と民家480戸', () => {
+  const added = ids.filter(
+    (id) => !['hokkaido', 'iwate', 'miyagi', 'akita', 'yamagata', 'fukushima'].includes(id),
+  );
+  const homes = added.flatMap((id) => townPlan(id).homes);
+  expect(added).toHaveLength(40);
+  expect(homes.filter((h) => h.role === 'home')).toHaveLength(480);
+  expect(homes.filter((h) => h.role !== 'home')).toHaveLength(160);
+});
 
 test.each(ids)('%s 室内の全家具に説明があり、立体は通行判定内に収まる', (id) => {
   const drawn = new Set<string>();

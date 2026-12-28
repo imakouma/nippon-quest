@@ -1,6 +1,6 @@
 # 北海道と東北の室内散策
 
-[りんごの町の試作](apple-town-interiors.md)と同じ操作と縮尺で札幌、盛岡、秋田、仙台、山形、福島に広げる。ローカルの統合版だけに反映する。新たな保存項目、ゲーム進行、依存パッケージを追加しない。
+[りんごの町の試作](apple-town-interiors.md)と同じ操作と縮尺で札幌、盛岡、秋田、仙台、山形、福島に広げた。2026-12-28 に青森と合わせて[7町106軒を公開](all-town-interiors.md)した。[本番の札幌の市場](https://nippon-quest-bay.vercel.app/experiments/aomori-3d/index.html?town=hokkaido&room=shop)で確認できる。新たな保存項目、ゲーム進行、依存パッケージを追加しない。
 
 ## 原図と見た目
 

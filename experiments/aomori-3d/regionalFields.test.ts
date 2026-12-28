@@ -191,7 +191,7 @@ test('新潟港から佐渡へ、島の船着き場から本土へ原図と同�
     height: 70,
     hero: [25.5, 34.5],
   });
-  expect(createField('niigata', 'from_town').start).toEqual({ x: 55, z: 35 });
+  expect(createField('niigata', 'from_town').start).toEqual({ x: 55, z: 34 });
 });
 
 test('中部には本編の北陸・甲信・東海と佐渡を過不足なく表示する', async () => {

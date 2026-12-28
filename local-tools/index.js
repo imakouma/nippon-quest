@@ -8,6 +8,7 @@ if (import.meta.env.NQ_AOMORI_3D) {
   document.getElementById('aomori-3d').hidden = false;
   document.getElementById('apple-interior').hidden = false;
   document.getElementById('north-interior').hidden = false;
+  document.getElementById('national-interior').hidden = false;
 }
 const itemIds = [
   'common-musubi-dama',

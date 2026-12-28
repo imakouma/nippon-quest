@@ -1,3 +1,4 @@
+import { merchantCap, elderMerchant } from './vendors';
 import type { TownId } from './towns';
 import { textiles } from './regionalArt';
 import type { RoomArt } from './art';
@@ -70,8 +71,8 @@ function uniformCap(a: RoomArt, captain: boolean) {
 export function shopkeeper(a: RoomArt, role: Costume, town: TownId = 'aomori') {
   const [baseHair, coat, baseApron, baseAccent] = costumes[role];
   const local = town !== 'aomori' && role === 'shop';
-  const vendor = local && (town === 'miyagi' || town === 'hokkaido' || town === 'fukushima');
-  const hair = local && town !== 'akita' ? 0x492b29 : baseHair;
+  const vendor = local && merchantCap(town);
+  const hair = local && !elderMerchant(town) ? 0x492b29 : baseHair;
   const apron = local ? textiles[town] : baseApron;
   const accent = local ? (vendor ? navy : town === 'yamagata' ? 0xe77490 : ivory) : baseAccent;
   const skin = role === 'smith' || role === 'arena' ? 0xe69961 : 0xffce98;
@@ -108,7 +109,8 @@ export function shopkeeper(a: RoomArt, role: Costume, town: TownId = 'aomori') {
       a.oval(hair, s * 0.079, 1.052, 0.375, 0.185, 0.08, 0.072, s * 0.26, s * 0.083);
     }
   }
-  if ((role === 'shop' && (!local || town === 'akita')) || role === 'dex' || role === 'student') glasses(a);
+  if ((role === 'shop' && (!local || elderMerchant(town))) || role === 'dex' || role === 'student')
+    glasses(a);
   if (uniform) return uniformCap(a, role === 'arena');
   if (role === 'traveller') {
     a.cylinder(accent, 0, 1.45, 0, 0.479, 0.056);
