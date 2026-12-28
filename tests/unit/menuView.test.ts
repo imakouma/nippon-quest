@@ -313,10 +313,10 @@ describe('フィールドメニューの表示モデル', () => {
     });
   });
 
-  it('床屋の7項目に新規開始と同じ選択肢があり、現在値は各1件だけ', () => {
+  it('床屋では髪色12色と髪型8種から選び、現在値は各1件だけ', () => {
     const rows = barberRows(game(), (look) => `${look.hair}-${look.skin}-${look.cloth}`, 30);
-    const counts = { hair: 8, hairStyle: 4, eyes: 3, eyeColor: 8, faceShape: 3, skin: 7, cloth: 10 };
-    expect(rows).toHaveLength(43);
+    const counts = { hair: 12, hairStyle: 8 };
+    expect(rows).toHaveLength(20);
     for (const [part, count] of Object.entries(counts)) {
       const options = rows.filter((entry) => entry.key.startsWith(`look:${part}:`));
       expect(options).toHaveLength(count);

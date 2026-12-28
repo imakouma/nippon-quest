@@ -8,13 +8,14 @@ import './haruPreview.css';
 interface PreviewProps {
   appearance: HeroAppearance;
   children: ComponentChildren;
+  barber?: boolean;
   onCuts?: (images: string[]) => void;
   onEyes?: (images: string[]) => void;
   onFaces?: (images: string[]) => void;
 }
 
 /** Keep the sprite usable during loading and on devices without accelerated 3D. */
-export function HaruPreview({ appearance, children, onCuts, onEyes, onFaces }: PreviewProps) {
+export function HaruPreview({ appearance, children, barber, onCuts, onEyes, onFaces }: PreviewProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const portrait = useRef<ReturnType<typeof createPortrait>>(undefined);
   const [ready, setReady] = useState(false);
@@ -27,7 +28,7 @@ export function HaruPreview({ appearance, children, onCuts, onEyes, onFaces }: P
     void import('../rendering/aomoriAvatar/portrait')
       .then(({ createPortrait }) => {
         if (closed) return;
-        portrait.current = createPortrait(view);
+        portrait.current = createPortrait(view, barber);
         if (portrait.current) setReady(true);
       })
       .catch(() => setReady(false));
@@ -36,7 +37,7 @@ export function HaruPreview({ appearance, children, onCuts, onEyes, onFaces }: P
       portrait.current?.dispose();
       portrait.current = undefined;
     };
-  }, []);
+  }, [barber]);
   useLayoutEffect(() => {
     if (!ready || !portrait.current) return;
     try {

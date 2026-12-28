@@ -1,7 +1,8 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-import { addHaruHaircut, type Point } from './haruHaircuts';
+import { addBarberHaircut } from './barberHaircuts';
+import { addHaruHaircut, type Point, type Strand } from './haruHaircuts';
 
 const baseInk = 0x3f3b4b;
 const baseSlate = 0x514e60;
@@ -59,17 +60,23 @@ export function createHair(material: T.Material, color?: string, style = 0, isMi
   const slate = shade(baseSlate, 0.88);
   const edge = shade(baseEdge, 1);
 
-  const cap = new T.SphereGeometry(1, 36, 22).scale(94, 85, 83).translate(0, 32, -17);
-  cap.deleteAttribute('uv');
-  const colors = new Float32Array(cap.getAttribute('position').count * 3);
-  const base = new T.Color(ink);
-  for (let i = 0; i < colors.length; i += 3) base.toArray(colors, i);
-  cap.setAttribute('color', new T.BufferAttribute(colors, 3));
-  const pieces: T.BufferGeometry[] = [cap];
+  const pieces: T.BufferGeometry[] = [];
+  function oval(at: Point, size: Point, tint: number) {
+    const geometry = new T.SphereGeometry(1, 36, 22).scale(...size).translate(...at);
+    geometry.deleteAttribute('uv');
+    const colors = new Float32Array(geometry.getAttribute('position').count * 3);
+    const base = new T.Color(tint);
+    for (let i = 0; i < colors.length; i += 3) base.toArray(colors, i);
+    geometry.setAttribute('color', new T.BufferAttribute(colors, 3));
+    pieces.push(geometry);
+  }
+  oval([0, 32, -17], [94, 85, 83], ink);
+  const strand: Strand = (normal, width, thickness, tint, ...path) =>
+    pieces.push(lock(path, normal, width, thickness, tint));
   if (!isMichiru && (style === 1 || style === 2 || style === 3)) {
-    addHaruHaircut(style, { ink, slate, edge }, (normal, width, thickness, tint, ...path) =>
-      pieces.push(lock(path, normal, width, thickness, tint)),
-    );
+    addHaruHaircut(style, { ink, slate, edge }, strand);
+  } else if (!isMichiru && (style === 4 || style === 5 || style === 6 || style === 7)) {
+    addBarberHaircut(style, { ink, slate, edge }, strand, oval);
   } else {
     addShortHair(pieces, ink, slate, edge);
   }

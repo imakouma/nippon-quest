@@ -2,7 +2,7 @@ import type { GameState } from '../../core/state/schema';
 import type { TownOverlayProps } from '../../ui/field/TownOverlay';
 import { t } from '../../ui/i18n';
 import { playSfx } from '../../ui/sfx';
-import { barberRows, LOOK_PARTS } from './menuEntries';
+import { barberRows } from './menuEntries';
 
 export const BARBER_PRICE = 30;
 
@@ -35,18 +35,9 @@ export async function openBarberFlow(options: {
     },
     (key) => {
       const game = getGame();
-      const [, part, rawIndex] = key.split(':');
-      const lookPart = LOOK_PARTS.find((candidate) => candidate.part === part);
-      const index = Number(rawIndex);
-      const optionCount = lookPart ? t(`field.${lookPart.key}Names`).split(',').length : 0;
-      if (
-        !lookPart ||
-        !Number.isInteger(index) ||
-        index < 0 ||
-        index >= optionCount ||
-        (game.player.appearance[lookPart.part] ?? 0) === index ||
-        game.player.gold < BARBER_PRICE
-      ) {
+      // Recheck the current offer, including eligibility and price, when the player confirms.
+      const offer = barberRows(game, heroArt, BARBER_PRICE).find((row) => row.key === key);
+      if (!offer?.action?.ok) {
         playSfx('miss');
         return t('field.townPoor');
       }
@@ -56,7 +47,7 @@ export async function openBarberFlow(options: {
         player: {
           ...game.player,
           gold: game.player.gold - BARBER_PRICE,
-          appearance: { ...game.player.appearance, [lookPart.part]: index },
+          appearance: offer.appearance,
         },
       });
       playSfx('select');

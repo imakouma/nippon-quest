@@ -16,7 +16,7 @@ const rows: TownRow[] = [
 ];
 afterEach(() => render(null, document.body));
 
-it('色は色見本、形は画像で7項目を選べて、試着だけでは支払わない', async () => {
+it('床屋限定の髪型4つと髪色4つを示し、試着だけでは支払わない', async () => {
   setDictionary(ja);
   const game = createNewGame({ name: 'テスト', grade: 3 }, 1_000);
   const onAct = vi.fn();
@@ -36,31 +36,39 @@ it('色は色見本、形は画像で7項目を選べて、試着だけでは支
     ),
   );
   const groups = document.querySelectorAll('.nq-barber-options');
-  expect(groups).toHaveLength(7);
-  expect(document.querySelectorAll('.nq-barber-choice img')).toHaveLength(10);
+  expect(groups).toHaveLength(2);
+  expect(document.querySelectorAll('.nq-barber-choice img:not([aria-hidden])')).toHaveLength(8);
   const choices = [...document.querySelectorAll<HTMLButtonElement>('.nq-barber-choice')];
-  expect(choices.filter((button) => button.style.backgroundColor)).toHaveLength(33);
-  await act(() => {
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
-  });
-  expect(document.activeElement?.getAttribute('aria-label')).toBe('かみがた：ショート');
-  await act(() => {
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
-  });
-  expect(document.activeElement?.getAttribute('aria-label')).toBe('かみがた：ロング');
-  await act(() => {
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
-  });
-  expect(document.activeElement?.getAttribute('aria-label')).toBe('かみの いろ：くろ');
-  for (const label of ['めの いろ：そらいろ', 'かおの かたち：ほっそり', 'ふくの いろ：こんいろ']) {
-    const option = choices.find((button) => button.getAttribute('aria-label') === label)!;
+  expect(choices.filter((button) => button.style.backgroundColor)).toHaveLength(12);
+  expect(
+    choices
+      .filter((button) => button.hasAttribute('aria-describedby'))
+      .map((button) => Number(button.dataset.rowIndex)),
+  ).toEqual([8, 9, 10, 11, 16, 17, 18, 19]);
+  expect(document.querySelector('#nq-barber-exclusive')?.textContent).toContain(ja.field.barberExclusive);
+  for (const [key, index] of [
+    ['ArrowDown', 7],
+    ['ArrowDown', 13],
+    ['ArrowLeft', 12],
+    ['ArrowLeft', 15],
+    ['ArrowDown', 19],
+    ['ArrowDown', 5],
+    ['ArrowUp', 19],
+  ] as const) {
+    await act(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key }));
+    });
+    expect(document.activeElement).toBe(choices[index]);
+  }
+  for (const index of [11, 19]) {
+    const option = choices[index]!;
     await act(() => option.click());
     expect(option.getAttribute('aria-current')).toBe('true');
-    expect(document.querySelector('.nq-barber-name')?.textContent).toBe(label);
+    expect(document.querySelector('.nq-barber-name')?.textContent).toBe(option.getAttribute('aria-label'));
   }
   expect(onAct).not.toHaveBeenCalled();
   await act(() => document.querySelector<HTMLButtonElement>('.nq-barber-apply')!.click());
-  expect(onAct).toHaveBeenCalledExactlyOnceWith('look:cloth:7');
+  expect(onAct).toHaveBeenCalledExactlyOnceWith('look:hairStyle:7');
 });
 
 it('候補を選び直しても支払わず、確定ボタンだけで変更する', async () => {

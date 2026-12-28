@@ -57,3 +57,26 @@ it('目と輪郭を試したあと、元の顔と選んだ髪型に正確に戻�
   expect([points(head!), points(gaze!), points(hair!)]).toEqual(original);
   actor.dispose();
 });
+
+it('床屋限定の4種類は結び目や毛先が前後左右から見分けられ、ミチルの髪型に影響しない', () => {
+  const material = new MeshStandardMaterial();
+  const bounds = (style: number, companion = false) => {
+    const hair = createHair(material, '#784522', style, companion);
+    const box = new Box3().setFromObject(hair, true);
+    hair.geometry.dispose();
+    return box;
+  };
+  const pony = bounds(4);
+  const twins = bounds(5);
+  const bun = bounds(6);
+  const waves = bounds(7);
+  expect(pony.min.z).toBeLessThan(-125);
+  expect(pony.max.x).toBeGreaterThan(-pony.min.x + 20);
+  expect(twins.max.x).toBeGreaterThan(140);
+  expect(twins.min.x).toBeLessThan(-140);
+  expect(bun.max.y).toBeGreaterThan(165);
+  expect(waves.min.y).toBeLessThan(-92);
+  const michiru = bounds(0, true);
+  for (const style of [4, 5, 6, 7]) expect(bounds(style, true)).toEqual(michiru);
+  material.dispose();
+});

@@ -7,6 +7,7 @@ import { monsterSize } from '../../core/progression/bag';
 import { specialtyTreasureBonus } from '../../core/progression/specialty';
 import type { GameState } from '../../core/state/schema';
 import type { QuestionBank } from '../../questions/engine';
+import { BARBER_HAIR_COLOR_COUNT, BARBER_HAIR_STYLE_COUNT } from '../../shared/haruAppearance';
 import type { MenuEntry, MenuHomeKey, MenuTab } from '../../shared/menuModel';
 import { t, tOpt } from '../../ui/i18n';
 import { existingAssetUrl } from '../../rendering/assetCatalog';
@@ -100,15 +101,10 @@ function setLines(content: ContentIndex, gs: GameState, item: Item): string[] {
     : [t('field.equipSetProgress', { name: set.name, have, total })];
 }
 
-export const LOOK_PARTS: readonly { part: keyof HeroLook; key: string }[] = [
-  { part: 'hair', key: 'lookHair' },
-  { part: 'hairStyle', key: 'lookHairStyle' },
-  { part: 'eyes', key: 'lookEyes' },
-  { part: 'eyeColor', key: 'lookEyeColor' },
-  { part: 'faceShape', key: 'lookFaceShape' },
-  { part: 'skin', key: 'lookSkin' },
-  { part: 'cloth', key: 'lookCloth' },
-];
+const BARBER_PARTS = [
+  { part: 'hair', key: 'lookHair', count: BARBER_HAIR_COLOR_COUNT },
+  { part: 'hairStyle', key: 'lookHairStyle', count: BARBER_HAIR_STYLE_COUNT },
+] as const;
 
 export function menuTabs(mistakeCount: number): {
   key: MenuHomeKey;
@@ -258,14 +254,15 @@ type BarberRow = MenuEntry & { appearance: HeroLook; action: { label: string; ok
 /** 床屋で選べる見た目。選択中は無料表示、変更候補は料金と所持金で可否を示す。 */
 export function barberRows(game: GameState, heroArt: (look: HeroLook) => string, price: number): BarberRow[] {
   const appearance = game.player.appearance;
-  return LOOK_PARTS.flatMap(({ part, key }) =>
+  return BARBER_PARTS.flatMap(({ part, key, count }) =>
     t(`field.${key}Names`)
       .split(',')
+      .slice(0, count)
       .map((name, index): BarberRow => {
         const look = { ...appearance, [part]: index };
         const selected = (appearance[part] ?? 0) === index;
         const affordable = game.player.gold >= price;
-        // 色見本は画像不要。試着や2Dの見本に必要な分だけ歩行シートを作る。
+        // 髪色には色見本を使い、試着や2Dの見本に必要な分だけ歩行シートを作る。
         let art: string | undefined;
         return {
           key: `look:${part}:${index}`,

@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | ゲーム全体の仕様・技術 | [ゲーム設計](00_GAME_DESIGN.md)・[技術構成](01_ARCHITECTURE.md) | 共有統合ブランチの実装と検査 |
 | 全国の3D戦闘 | [表示条件と体験バトル](specs/battle-presentation-runtime-spec.md) | [青森](../src/rendering/orchardBattle/aomoriCast.ts)・[東日本](../src/rendering/orchardBattle/eastRoster.ts)・[西日本](../src/rendering/orchardBattle/westRoster.ts)・[キャラと背景の選択](../src/scenes/battle/orchardPicker.tsx)・[スマホ操作の検査](../tests/e2e/game-mobile.spec.ts)・[西日本の操作とセーブの検査](../tests/e2e/orchard-west.spec.ts) |
-| 主人公ハルの見た目 | [7項目の仕様](00_GAME_DESIGN.md)・[3D表示と確認手順](../tasks/aomori-3d-walk.md) | [試着画面](../local-tools/haru/index.html)・[新規作成](../src/ui/title/NewGameSetup.tsx)・[床屋](../src/ui/field/TownOverlay.tsx)。ローカルの `/local-tools/haru/index.html` はセーブと独立している |
+| 主人公ハルの見た目 | [開始時の7項目と床屋限定の髪型・髪色](00_GAME_DESIGN.md)・[3D表示と確認手順](../tasks/aomori-3d-walk.md) | [試着画面](../local-tools/haru/index.html)・[新規作成](../src/ui/title/NewGameSetup.tsx)・[床屋](../src/ui/field/TownOverlay.tsx)。ローカルの `/local-tools/haru/index.html` はセーブと独立している。床屋の試着は `?barber=1` を付ける |
 | 世界観・章の流れ | [物語仕様](09_STORY.md)・[東北の場面別台本](10_TOHOKU_SCENARIO.md) | [章別シナリオの目次](README.md)・[イベント台帳](cinematics/EVENT_PRODUCTION_INVENTORY.md) |
 | 青森が始まる前の導入 | [V00「日本から知識が消えた日」](cinematics/VIDEO_SCRIPT_00_KNOWLEDGE_LOSS.md) | [台詞原本](cinematics/V00_DIALOGUE_BOARD_REVISION_V1.json)・[絵コンテ](cinematics/V00_STORYBOARD_REVIEW.md)・[仮動画の記録](cinematics/V00_ANIMATIC_REVIEW.md) |
 | 青森での目覚め・ミチル | [V01映像台本](cinematics/VIDEO_SCRIPTS_01_OPENING_COMPANIONS.md#v01-風の中の目覚め)・[ミチルの映像設計](cinematics/PROLOGUE_MICHIRU_TREATMENT.md) | ゲームの台詞とイベントは次の行 |

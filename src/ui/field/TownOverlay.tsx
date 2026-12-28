@@ -4,8 +4,7 @@
  * 操作：↑↓ えらぶ / Z・Enter きめる（かう・つくる・うける）/ X・Esc とじる。
  */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { HeroAppearance } from '../../rendering/characters';
-import { PALETTES } from '../appearanceOptions';
+import { BARBER_HAIR, HERO_HAIR, HERO_HAIR_STYLES, type HeroAppearance } from '../../rendering/characters';
 import { HaruPreview } from '../HaruPreview';
 import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
@@ -55,6 +54,8 @@ export interface TownOverlayProps {
   onClose: () => void;
 }
 
+const barberColumns = (part: string) => (part === 'hair' ? 6 : 4);
+
 export function TownOverlay({
   title,
   icon,
@@ -70,8 +71,6 @@ export function TownOverlay({
   onClose,
 }: TownOverlayProps) {
   const [cuts, setCuts] = useState<string[]>([]);
-  const [eyes, setEyes] = useState<string[]>([]);
-  const [faces, setFaces] = useState<string[]>([]);
   const [selectedIndex, setSel] = useState(() =>
     Math.max(
       0,
@@ -90,6 +89,16 @@ export function TownOverlay({
     }
     return Object.entries(parts);
   }, [icon, rows]);
+  const choiceRows = useMemo(
+    () =>
+      groups.flatMap(([part, options]) => {
+        const width = barberColumns(part);
+        return Array.from({ length: Math.ceil(options.length / width) }, (_, i) =>
+          options.slice(i * width, (i + 1) * width),
+        );
+      }),
+    [groups],
+  );
   const dialogRef = useRef<HTMLDivElement>(null);
   const selectedControl = icon === 'role-barber' ? '.nq-barber-choice.nq-focus' : '.nq-town-list .nq-focus';
   useModalFocus(dialogRef, selectedControl);
@@ -144,16 +153,19 @@ export function TownOverlay({
         return;
       }
       const L = live.current;
-      if (groups.length && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      if (choiceRows.length && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
         const current = rows[L.sel]!;
-        const group = groups.findIndex(([, options]) => options.includes(current));
+        const y = choiceRows.findIndex((options) => options.includes(current));
+        const line = choiceRows[y]!;
+        const x = line.indexOf(current);
         const step = e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 1;
         const vertical = e.key === 'ArrowUp' || e.key === 'ArrowDown';
-        const [, options] = groups[vertical ? (group + step + groups.length) % groups.length : group]!;
-        const next = vertical
-          ? (options.find((option) => option.tag) ?? options[0]!)
-          : options[(options.indexOf(current) + step + options.length) % options.length]!;
-        L.pick(rows.indexOf(next), true);
+        const next = choiceRows[(y + step + choiceRows.length) % choiceRows.length]!;
+        // Keep the horizontal position when moving between six swatches and four haircuts.
+        const target = vertical
+          ? next[Math.floor(((x + 0.5) * next.length) / line.length)]!
+          : line[(x + step + line.length) % line.length]!;
+        L.pick(rows.indexOf(target), true);
         e.preventDefault();
         return;
       }
@@ -184,10 +196,9 @@ export function TownOverlay({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [icon, groups, rows]);
+  }, [icon, choiceRows, rows]);
 
   if (icon === 'role-barber') {
-    const thumbnails: Record<string, string[]> = { hairStyle: cuts, eyes, faceShape: faces };
     return (
       <div
         ref={dialogRef}
@@ -204,6 +215,10 @@ export function TownOverlay({
               <RubyLabel text={title} />
             </span>
             <span class="nq-town-gold">{balanceLabel ?? t('field.townGold', { n: gold })}</span>
+            <span class="nq-barber-legend" id="nq-barber-exclusive">
+              <PixelIcon name="star" scale={2} />
+              {t('field.barberExclusive')}
+            </span>
             <button type="button" class="nq-back" onClick={onClose}>
               × {t('ui.close')}
             </button>
@@ -211,7 +226,7 @@ export function TownOverlay({
           <div class="nq-barber-main">
             <div class="nq-barber-preview">
               {row?.appearance ? (
-                <HaruPreview appearance={row.appearance} onCuts={setCuts} onEyes={setEyes} onFaces={setFaces}>
+                <HaruPreview appearance={row.appearance} barber onCuts={setCuts}>
                   <img src={row.getIcon?.() ?? row.icon} alt={t('newGame.lookPreview')} />
                 </HaruPreview>
               ) : (
@@ -225,14 +240,18 @@ export function TownOverlay({
             <div class="nq-barber-controls">
               {groups.map(([part, options]) => {
                 const label = options[0]!.sub ?? options[0]!.name.split('：')[0];
-                const colors = PALETTES[part as keyof typeof PALETTES];
+                const colors = part === 'hair' ? BARBER_HAIR : undefined;
                 return (
                   <div key={part} class="nq-barber-group" role="group" aria-label={label}>
                     <span>{label}</span>
-                    <div class={`nq-barber-options ${colors ? '' : 'nq-barber-shapes'}`}>
+                    <div
+                      class={`nq-barber-options ${colors ? '' : 'nq-barber-shapes'}`}
+                      style={{ gridTemplateColumns: `repeat(${barberColumns(part)}, minmax(0, 1fr))` }}
+                    >
                       {options.map((option, value) => {
                         const index = rows.indexOf(option);
-                        const thumbnail = thumbnails[part]?.[value];
+                        const thumbnail = cuts[value];
+                        const exclusive = value >= (colors ? HERO_HAIR.length : HERO_HAIR_STYLES);
                         return (
                           <button
                             key={option.key}
@@ -241,6 +260,7 @@ export function TownOverlay({
                             style={colors ? { backgroundColor: colors[value] } : undefined}
                             data-row-index={index}
                             aria-label={displayText(option.name)}
+                            aria-describedby={exclusive ? 'nq-barber-exclusive' : undefined}
                             aria-pressed={!!option.tag}
                             aria-current={index === sel ? 'true' : undefined}
                             onFocus={() => pick(index)}
@@ -256,6 +276,7 @@ export function TownOverlay({
                                 <span class="nq-barber-shape-name">{option.name.split('：')[1]}</span>
                               </>
                             )}
+                            {exclusive && <PixelIcon class="nq-barber-star" name="star" scale={2} />}
                             {option.tag && <span class="nq-barber-mark">✓</span>}
                           </button>
                         );

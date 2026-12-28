@@ -427,3 +427,53 @@ h2 {
     width: calc(100% - 8px);
   }
 }
+
+.editor[data-barber='true'] {
+  .tabs {
+    display: none;
+  }
+  h2 {
+    display: block;
+    font-size: 17px;
+  }
+  .category .choices {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    row-gap: 5px;
+  }
+  .shapes button {
+    font-size: clamp(10px, 2.65vw, 12px);
+  }
+  .shapes img {
+    object-fit: contain;
+  }
+  .palette .choices {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    row-gap: 0;
+  }
+  .palette button {
+    height: 34px;
+  }
+  .swatch {
+    max-width: 27px;
+  }
+}
+@media (max-height: 480px) and (min-width: 576px) {
+  .editor[data-barber='true'] {
+    padding-block: 7px;
+    .shapes img {
+      height: 36px;
+    }
+    .shapes button {
+      font-size: 10px;
+      padding: 0;
+    }
+    .palette button {
+      height: 29px;
+    }
+    .swatch {
+      max-width: 24px;
+    }
+  }
+}

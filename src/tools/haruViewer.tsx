@@ -2,13 +2,15 @@ import { render } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { field, newGame, haruViewer as labels } from '../../content/i18n/ja.json';
 import type { Shape } from '../rendering/aomoriAvatar/portrait';
-import type { HeroAppearance } from '../rendering/characters';
+import { BARBER_HAIR, HERO_HAIR_STYLES, type HeroAppearance } from '../rendering/characters';
 import { HARU_APPEARANCE } from '../shared/haruAppearance';
 import { PALETTES, STEPS } from '../ui/appearanceOptions';
 import { stripRuby } from '../ui/ruby';
 import { walkPreview } from './haruStage';
 import './haruViewer.css';
 
+const barber = new URLSearchParams(location.search).get('barber') === '1';
+const steps = barber ? STEPS.slice(0, 1) : STEPS;
 const parts = {
   hairStyle: [field.lookHairStyle, field.lookHairStyleNames],
   hair: [field.lookHair, field.lookHairNames],
@@ -30,7 +32,7 @@ function HaruViewer() {
   const stage = useRef<ReturnType<typeof walkPreview>>();
   useLayoutEffect(() => {
     try {
-      stage.current = walkPreview(canvas.current!);
+      stage.current = walkPreview(canvas.current!, barber);
     } catch {
       setFailed(true);
     }
@@ -114,11 +116,11 @@ function HaruViewer() {
           </button>
         </nav>
       </section>
-      <section class="editor" aria-label={newGame.look}>
+      <section class="editor" data-barber={barber} aria-label={barber ? field.roleBarber : newGame.look}>
         <div class="toolbar">
-          <h2>{newGame.look}</h2>
+          <h2>{barber ? field.roleBarber : newGame.look}</h2>
           <div class="tabs">
-            {STEPS.map(({ label }, i) => (
+            {steps.map(({ label }, i) => (
               <button key={label} aria-pressed={i === step} onClick={() => setStep(i)}>
                 {newGame[label]}
               </button>
@@ -131,12 +133,14 @@ function HaruViewer() {
             {labels.resetLook}
           </button>
         </div>
-        {STEPS.map((group, i) => (
+        {steps.map((group, i) => (
           <div class="category" data-active={step === i} key={group.label}>
             {group.parts.map((part) => {
               const [label, names] = parts[part];
-              const values = names.split(',');
-              const colors = PALETTES[part as keyof typeof PALETTES];
+              const colors =
+                barber && part === 'hair' ? BARBER_HAIR : PALETTES[part as keyof typeof PALETTES];
+              const count = !barber && part === 'hairStyle' ? HERO_HAIR_STYLES : colors?.length;
+              const values = names.split(',').slice(0, count);
               const selected = appearance[part] ?? 0;
               return (
                 <div role="group" aria-label={label} key={part} class={colors ? 'palette' : 'shapes'}>

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { BARBER_HAIR_STYLE_COUNT } from '../../shared/haruAppearance';
 import { createAcceleratedContext } from '../acceleratedCanvas';
 import { HERO_HAIR_STYLES, HERO_EYE_STYLES, type HeroAppearance } from '../characters';
 import { HERO_FACE_SHAPES } from '../heroHighDetail';
@@ -13,7 +14,7 @@ const closeups = {
 } as const;
 
 /** Use the same front view for the appearance picker and the walk viewer. */
-export function createHaruStage(renderer: T.WebGLRenderer) {
+export function createHaruStage(renderer: T.WebGLRenderer, barber = false) {
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.02, 55);
   scene.add(new T.HemisphereLight(0xfff8ed, 0xcbc2b7, 1.55));
@@ -46,7 +47,8 @@ export function createHaruStage(renderer: T.WebGLRenderer) {
       // The selected value and the shirt do not affect the set of choices for this part.
       const key = JSON.stringify([hair, skin, eyeColor, { ...settings, [part]: undefined }]);
       if (last[part] === key) continue;
-      const [count, center, radius] = closeups[part];
+      const [count, center, radius] =
+        barber && part === 'hairStyle' ? ([BARBER_HAIR_STYLE_COUNT, 1.535, 0.614] as const) : closeups[part];
       frame(180, 120, center, radius);
       const images = Array.from({ length: count }, (_, index) => {
         setters[part](index);
@@ -61,14 +63,14 @@ export function createHaruStage(renderer: T.WebGLRenderer) {
   return { scene, camera, frame, thumbnails };
 }
 
-export function createPortrait(target: HTMLCanvasElement) {
+export function createPortrait(target: HTMLCanvasElement, barber = false) {
   const surface = document.createElement('canvas');
   const ink = target.getContext('2d');
   if (!ink) return;
   const context = createAcceleratedContext(surface, { alpha: true, antialias: true });
   if (!context) return;
   const renderer = new T.WebGLRenderer({ canvas: surface, context, alpha: true, antialias: true });
-  const { scene, camera, frame, thumbnails } = createHaruStage(renderer);
+  const { scene, camera, frame, thumbnails } = createHaruStage(renderer, barber);
   let hero: ReturnType<typeof createHaru> | undefined;
   let outfitKey = '';
   let angle = 0;
@@ -93,7 +95,7 @@ export function createPortrait(target: HTMLCanvasElement) {
     hero.setFaceShape(look.faceShape ?? 0);
     hero.root.rotation.y = 0;
     thumbnails(hero, look, outputs);
-    frame(target.width, target.height, 1, 1.105);
+    frame(target.width, target.height, barber ? 1.04 : 1, barber ? 1.15 : 1.105);
     draw();
   }
   return {

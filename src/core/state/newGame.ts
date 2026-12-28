@@ -5,7 +5,11 @@ import {
   progressionPrefix,
 } from '../progression/roadmapSkillUnlocks';
 import type { Grade } from '../content/schemas';
-import { HARU_APPEARANCE } from '../../shared/haruAppearance';
+import {
+  HARU_APPEARANCE,
+  STARTER_HAIR_STYLE_COUNT,
+  STARTER_HAIR_COLOR_COUNT,
+} from '../../shared/haruAppearance';
 import { freshSeed } from '../rng';
 import { SCHEMA_VERSION, type GameState } from './schema';
 import { STARTER_EQUIPMENT_ID, STARTER_SKILL_IDS } from './starter';
@@ -42,6 +46,9 @@ export const UNNAMED_HERO = '？？？';
 export const INITIAL_FIELD_MAP = 'aomori-field';
 
 export function createNewGame(o: NewGameOptions, now = Date.now(), heroInitialLevelCap = 10): GameState {
+  const appearance = { ...HARU_APPEARANCE, ...o.appearance };
+  if (appearance.hair >= STARTER_HAIR_COLOR_COUNT) appearance.hair = HARU_APPEARANCE.hair;
+  if (appearance.hairStyle >= STARTER_HAIR_STYLE_COUNT) appearance.hairStyle = HARU_APPEARANCE.hairStyle;
   return ensureRoadmapMasterySnapshot({
     schemaVersion: SCHEMA_VERSION,
     createdAt: now,
@@ -50,7 +57,7 @@ export function createNewGame(o: NewGameOptions, now = Date.now(), heroInitialLe
     battle: { nextSequence: 1, finalizedThrough: 0, active: null },
     player: {
       name: o.name,
-      appearance: { ...HARU_APPEARANCE, ...o.appearance },
+      appearance,
       level: 1,
       levelCap: heroInitialLevelCap,
       xp: 0,
