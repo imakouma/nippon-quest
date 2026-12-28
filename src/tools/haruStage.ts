@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { STEP_DURATION_MS } from '../core/world/playerLocomotion';
 import { createHaru } from '../rendering/aomoriAvatar/haru';
-import { createHaruStage, type Shape } from '../rendering/aomoriAvatar/portrait';
+import { createHaruStage, HARU_FULL_FRAME, type Shape } from '../rendering/aomoriAvatar/portrait';
 import type { HeroAppearance } from '../rendering/characters';
 
 export function walkPreview(canvas: HTMLCanvasElement, barber = false) {
@@ -24,7 +24,7 @@ export function walkPreview(canvas: HTMLCanvasElement, barber = false) {
     if (!w || !h) return;
     const pixelRatio = Math.min(2, window.devicePixelRatio);
     renderer.setSize(Math.round(w * pixelRatio), Math.round(h * pixelRatio), false);
-    const span = Math.max(2.22, (1.22 * h) / w) / zoom;
+    const span = Math.max(2 * HARU_FULL_FRAME.halfHeight, (1.22 * h) / w) / zoom;
     camera.top = span / 2;
     camera.bottom = -camera.top;
     camera.right = (span * w) / (2 * h);
@@ -44,7 +44,7 @@ export function walkPreview(canvas: HTMLCanvasElement, barber = false) {
     pivot.rotation.y += Math.atan2(Math.sin(delta), Math.cos(delta)) * (1 - Math.exp(-dt * 12));
     if (walking) phase += (dt * Math.PI * 1000) / STEP_DURATION_MS;
     actor.animate(now / 1000, phase, walking, 0);
-    const y = 1 + Math.max(0, 1 - 1 / zoom) * 0.83;
+    const y = HARU_FULL_FRAME.center + Math.max(0, 1 - 1 / zoom) * (0.75 + actor.headOffset);
     camera.position.set(0, y + 9 * Math.sin(tilt), 9 * Math.cos(tilt));
     camera.lookAt(0, y, 0);
     renderer.render(scene, camera);
@@ -63,6 +63,7 @@ export function walkPreview(canvas: HTMLCanvasElement, barber = false) {
         hairStyle: (images) => send('hairStyle', images),
         eyes: barber ? undefined : (images) => send('eyes', images),
         faceShape: barber ? undefined : (images) => send('faceShape', images),
+        bodyType: barber ? undefined : (images) => send('bodyType', images),
       });
       pivot.rotation.y = angle;
       resize();

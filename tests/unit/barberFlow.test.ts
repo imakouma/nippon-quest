@@ -36,7 +36,14 @@ describe('町の床屋', () => {
 
   it('床屋だけの髪型と髪色に各30Gを払い、顔や服は変えない', async () => {
     let game = createNewGame({ name: 'テスト', grade: 3 }, 1_000);
-    Object.assign(game.player.appearance, { eyes: 2, eyeColor: 7, faceShape: 2, skin: 5, cloth: 9 });
+    Object.assign(game.player.appearance, {
+      bodyType: 3,
+      eyes: 2,
+      eyeColor: 7,
+      faceShape: 2,
+      skin: 5,
+      cloth: 9,
+    });
     game.player.gold = 60;
     const before = structuredClone(game);
     await openBarberFlow({
@@ -45,7 +52,7 @@ describe('町の床屋', () => {
       setGame: (next) => (game = next),
       heroArt: () => '',
       townMenu: async (make, act) => {
-        for (const part of ['eyes', 'eyeColor', 'faceShape', 'skin', 'cloth']) {
+        for (const part of ['bodyType', 'eyes', 'eyeColor', 'faceShape', 'skin', 'cloth']) {
           expect(make().rows.some((row) => row.key.startsWith(`look:${part}:`))).toBe(false);
           act(`look:${part}:0`);
         }

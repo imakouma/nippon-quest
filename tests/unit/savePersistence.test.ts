@@ -65,6 +65,7 @@ describe('セーブ永続化', () => {
     const state = fresh(10);
     for (let i = 0; i < 4; i++) {
       const appearance = {
+        bodyType: i,
         hairStyle: 4 + i,
         hair: 8 + i,
         eyes: 2,
@@ -77,6 +78,19 @@ describe('セーブ永続化', () => {
       await save(1, state);
       expect((await load(1))?.player.appearance).toEqual(appearance);
     }
+  });
+
+  it('体型を選ぶ前の冒険も元の姿で読み込める', async () => {
+    const state = fresh(10);
+    delete state.player.appearance.bodyType;
+    await save(1, state);
+    expect((await load(1))?.player.appearance).toEqual(state.player.appearance);
+  });
+
+  it.each([-1, 1.5, 4])('範囲外の体型 %s は従来の体型に戻す', (bodyType) => {
+    const appearance = { hair: 0, skin: 1, cloth: 2, bodyType };
+    const state = createNewGame({ name: 'ハル', grade: 1, appearance });
+    expect(state.player.appearance.bodyType).toBe(0);
   });
 
   it('新しい冒険では床屋限定の髪を直接指定しても初期の髪になり、ほかの項目は残る', () => {
