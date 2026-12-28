@@ -1,4 +1,4 @@
-// node experiments/aomori-3d/check-northern-dungeons.mjs [walk URL] [output] [pc|iphone|android|all] [area]
+// node experiments/aomori-3d/check-northern-dungeons.mjs [walk URL] [output] [pc|iphone|android|all] [area,...]
 import { chromium, webkit, devices, expect } from '@playwright/test';
 import { mkdirSync, readFileSync } from 'node:fs';
 import dungeons from './content/dungeons.json' with { type: 'json' };
@@ -18,8 +18,9 @@ const profiles = {
   iphone: [webkit, devices['iPhone 13']],
   android: [chromium, devices['Pixel 5']],
 };
-const areas = ['hokkaido', 'iwate', 'miyagi', 'akita', 'yamagata', 'fukushima'];
-if (area && !areas.includes(area)) throw new Error('Unknown dungeon: ' + area);
+const areas = Object.keys(dungeons);
+const selected = area ? area.split(',') : areas;
+for (const id of selected) if (!areas.includes(id)) throw new Error('Unknown dungeon: ' + id);
 if (only !== 'all' && !Object.hasOwn(profiles, only)) throw new Error('Unknown profile: ' + only);
 mkdirSync(output, { recursive: true });
 
@@ -116,6 +117,9 @@ async function check(page, profile, name, id) {
   await expect(action).toHaveText(labels.openChest);
   const [x, z] = (await canvas.getAttribute('data-player-tile')).split(',').map(Number);
   expect(Math.abs(x - treasure.x) + Math.abs(z - treasure.z)).toBe(1);
+  const caption = await page.locator('.apple-caption').boundingBox();
+  const leave = await page.locator('.apple-leave').boundingBox();
+  expect(caption.x + caption.width + 6).toBeLessThanOrEqual(leave.x);
   await capture('treasure');
   await press(action);
   const message = page.locator('.apple-message');
@@ -153,8 +157,17 @@ async function check(page, profile, name, id) {
     if (z < exit.z) await at({ x: spawn.x, z });
   }
   await outside();
+  await press(page.locator('.nq-mini'));
+  const link = page.locator('.travel-routes a[href="' + walk + '"]');
+  await expect(link).toBeVisible();
+  await expect(link).toBeInViewport({ ratio: 0.98 });
+  expect(await link.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  await page.screenshot({ path: output + '/' + name + '-' + id + '-map.png', scale: 'css' });
+  await press(link);
+  await at(spawn);
+  await expect(canvas).toHaveAttribute('data-dungeon', id);
   expect(errors).toEqual([]);
-  console.log(name, id, 'PASS: treasure, empty chest, rotate, exit, re-entry, walk to exit');
+  console.log(name, id, 'PASS: treasure, empty chest, rotate, exit, re-entry, walk to exit, map link');
 }
 
 for (const [name, [engine, profile]] of Object.entries(profiles)) {
@@ -165,7 +178,7 @@ for (const [name, [engine, profile]] of Object.entries(profiles)) {
       : {},
   );
   try {
-    for (const id of area ? [area] : areas) {
+    for (const id of selected) {
       const page = await browser.newPage({ ...profile, serviceWorkers: 'block', reducedMotion: 'reduce' });
       try {
         await check(page, profile, name, id);

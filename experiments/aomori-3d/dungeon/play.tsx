@@ -7,6 +7,13 @@ import miyagiBoss from '../../../content/monsters/miyagi-boss-mikazuki-shogun.js
 import akitaBoss from '../../../content/monsters/akita-boss-namahage-ou.json';
 import yamagataBoss from '../../../content/monsters/yamagata-boss-juhyo-no-kami.json';
 import fukushimaBoss from '../../../content/monsters/fukushima-boss-tsurugajo-no-nushi.json';
+import ibarakiBoss from '../../../content/monsters/ibaraki-boss-tsukuba-gama-o.json';
+import tochigiBoss from '../../../content/monsters/tochigi-boss-kegon-ryuo.json';
+import gunmaBoss from '../../../content/monsters/gunma-boss-gankake-daruma.json';
+import saitamaBoss from '../../../content/monsters/saitama-boss-yomatsuri-daio.json';
+import chibaBoss from '../../../content/monsters/chiba-boss-shoyu-ryu.json';
+import tokyoBoss from '../../../content/monsters/tokyo-boss-mihara-no-nushi.json';
+import kanagawaBoss from '../../../content/monsters/kanagawa-boss-yokohama-shishi-oh.json';
 import type { DungeonId } from '../../../src/shared/walkDungeons';
 import dungeons from '../content/dungeons.json';
 import aomori from '../../../content/prefectures/aomori.json';
@@ -32,6 +39,13 @@ const bosses = {
   akita: akitaBoss,
   yamagata: yamagataBoss,
   fukushima: fukushimaBoss,
+  ibaraki: ibarakiBoss,
+  tochigi: tochigiBoss,
+  gunma: gunmaBoss,
+  saitama: saitamaBoss,
+  chiba: chibaBoss,
+  tokyo: tokyoBoss,
+  kanagawa: kanagawaBoss,
 };
 const inscription =
   aomori.events.find((e) => e.trigger.objectName === 'ev_osorezan')?.dialogue?.[0]?.text ??

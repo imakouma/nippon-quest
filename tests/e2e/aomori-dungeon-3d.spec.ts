@@ -80,6 +80,13 @@ for (const [id, place] of Object.entries({
   akita: '秋田の地底湖',
   yamagata: '山形の氷の洞窟',
   fukushima: '福島の鶴ヶ城',
+  ibaraki: '茨城の竜神峡',
+  tochigi: '栃木の大谷石の地下採掘場あと',
+  gunma: '群馬の不二洞',
+  saitama: '埼玉の橋立鍾乳洞',
+  chiba: '千葉の鋸山の石切場あと',
+  tokyo: '東京の日原鍾乳洞',
+  kanagawa: '神奈川の大涌谷',
 })) {
   test(
     place + 'で原図の宝箱を開けると、ご当地の品が増えて開封状態が残る',

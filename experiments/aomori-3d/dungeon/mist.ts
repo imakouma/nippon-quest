@@ -10,7 +10,9 @@ export function volcanicAir(
   altar: Point,
   seams: { x: number; y: number; z: number }[],
 ) {
-  const rng = createRng('aomori:steam');
+  const sulfur = plan.id === 'kanagawa';
+  const rng = createRng(sulfur ? 'owakudani:steam' : 'aomori:steam');
+  const plumes = sulfur ? [...vents, altar] : vents;
   const stamp = document.createElement('canvas');
   stamp.width = stamp.height = 64;
   const ctx = stamp.getContext('2d')!;
@@ -37,13 +39,13 @@ export function volcanicAir(
   const wisps = new T.InstancedMesh(
     new T.PlaneGeometry(1, 1),
     new T.MeshBasicMaterial({
-      color: 0xffe8d7,
+      color: sulfur ? 0xfffcf2 : 0xffe8d7,
       map: cloud,
       transparent: true,
       depthWrite: false,
-      opacity: 0.31,
+      opacity: sulfur ? 0.46 : 0.31,
     }),
-    vents.length * 9,
+    plumes.length * 9,
   );
   const dots = plan.background.flatMap((id, i) =>
     id === 230 ? [{ x: i % plan.width, z: Math.floor(i / plan.width) }] : [],
@@ -79,14 +81,14 @@ export function volcanicAir(
       halo.setMatrixAt(seams.length, pen.matrix);
       halo.instanceMatrix.needsUpdate = true;
     }
-    for (const [i, p] of vents.entries()) {
+    for (const [i, p] of plumes.entries()) {
       for (let j = 0; j < 9; j++) {
         const u = (t * 0.48 + j / 9 + i * 0.26) % 1;
-        const size = (0.26 + u * 0.63) * Math.sin(u * Math.PI);
+        const size = (0.26 + u * (sulfur ? 1.05 : 0.63)) * Math.sin(u * Math.PI);
         pen.scale.set(size, size * 1.26, 1);
         pen.position.set(
-          p.x + Math.sin(u * 9 + t * 2 + i) * u * 0.24,
-          0.61 + 1.58 * u,
+          p.x + Math.sin(u * 9 + t * 2 + i) * u * 0.24 + (sulfur ? 0.52 * u * u : 0),
+          (p === altar ? 0.2 : 0.61) + (sulfur ? 2.04 : 1.58) * u,
           p.z + Math.cos(t + u * 7) * 0.12,
         );
         pen.updateMatrix();

@@ -6,11 +6,33 @@ import miyagi from '../../../maps/miyagi-dungeon.json';
 import akita from '../../../maps/akita-dungeon.json';
 import yamagata from '../../../maps/yamagata-dungeon.json';
 import fukushima from '../../../maps/fukushima-dungeon.json';
+import ibaraki from '../../../maps/ibaraki-dungeon.json';
+import tochigi from '../../../maps/tochigi-dungeon.json';
+import gunma from '../../../maps/gunma-dungeon.json';
+import saitama from '../../../maps/saitama-dungeon.json';
+import chiba from '../../../maps/chiba-dungeon.json';
+import tokyo from '../../../maps/tokyo-dungeon.json';
+import kanagawa from '../../../maps/kanagawa-dungeon.json';
 
-const maps = { hokkaido, aomori, iwate, miyagi, akita, yamagata, fukushima };
+const maps = {
+  hokkaido,
+  aomori,
+  iwate,
+  miyagi,
+  akita,
+  yamagata,
+  fukushima,
+  ibaraki,
+  tochigi,
+  gunma,
+  saitama,
+  chiba,
+  tokyo,
+  kanagawa,
+};
 // The terrain layer distinguishes solid walls from items placed on the floor.
 // These are the paired top/face tile IDs in scripts/scaffold-maps.ts.
-const walls = new Set([44, 45, 48, 49, 52, 53, 231, 232, 239, 240, 251, 252]);
+const walls = new Set([44, 45, 48, 49, 52, 53, 223, 224, 227, 228, 231, 232, 235, 236, 239, 240, 251, 252]);
 export function dungeonPlan(id: DungeonId) {
   const map = maps[id];
   const { width, height, tilewidth, tileheight } = map;
@@ -40,7 +62,7 @@ export function dungeonPlan(id: DungeonId) {
     return walls.has(background[z * width + x]!);
   }
   const { x, z } = position('chest_' + id + '_treasure');
-  // Akita's guardian occupies the tile just west of the treasure.
+  // In Akita and Tochigi the guardian occupies the tile just west of the treasure.
   const treasureStart = [
     { x: x - 1, z },
     { x: x + 1, z },

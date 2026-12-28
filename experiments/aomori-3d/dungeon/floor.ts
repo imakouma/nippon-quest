@@ -6,10 +6,13 @@ import type { DungeonPlan } from './plan';
 export function craterFloor(plan: DungeonPlan) {
   const { width, height, wall, background, decor } = plan;
   const usu = plan.id === 'hokkaido';
-  const rng = createRng(usu ? 'usu:stone' : 'osorezan:stone');
-  const flags = usu
-    ? ['#886350', '#7d564c', '#845d4b', '#856455', '#765754', '#946a51']
-    : ['#645968', '#695d6a', '#716270', '#675a66', '#665a69', '#716472', '#6d6069'];
+  const sulfur = plan.id === 'kanagawa';
+  const rng = createRng(sulfur ? 'owakudani:stone' : usu ? 'usu:stone' : 'osorezan:stone');
+  const flags = sulfur
+    ? ['#908271', '#817777', '#867969', '#998978', '#948671', '#827666']
+    : usu
+      ? ['#886350', '#7d564c', '#845d4b', '#856455', '#765754', '#946a51']
+      : ['#645968', '#695d6a', '#716270', '#675a66', '#665a69', '#716472', '#6d6069'];
   const canvas = document.createElement('canvas');
   const scale = 48;
   canvas.width = width * scale;
@@ -91,6 +94,15 @@ export function craterFloor(plan: DungeonPlan) {
           c.fillRect(-0.52, -0.51, 1.04, 0.81);
         }
         c.rotate(Math.PI / 2);
+      }
+      if (sulfur && (decor[i] === 258 || decor[i] === 257)) {
+        glow(0, 0, 1.48, '#f7bc28d9');
+        for (let n = 0; n < 48; n++) {
+          const a = rng.next() * Math.PI * 2,
+            r = 0.32 + rng.next() ** 2 * 0.61;
+          c.fillStyle = rng.pick(['#ffdc5ead', '#ffc33982', '#fff7cc86']);
+          c.fillRect(r * Math.cos(a), r * Math.sin(a), 0.058 + rng.next() * 0.084, 0.05);
+        }
       }
       if (usu && decor[i] === 258) glow(0, 0, 1.1, '#f5c853a0');
       if (decor[i]) glow(0, 0.04, 0.69, '#100a21ff');

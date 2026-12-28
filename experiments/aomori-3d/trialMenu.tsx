@@ -169,7 +169,7 @@ function FieldPlan({ tile }: { tile: Point }) {
             />
           </a>
         )}
-        {group === 'north' && isWalkDungeon(regionId) && <DungeonLink id={regionId} />}
+        {group === travelGroup(regionId) && isWalkDungeon(regionId) && <DungeonLink id={regionId} />}
         {bossBattle && group === 'north' && (
           <a class="nq-opt trial-boss-link" href={bossBattle} target="_blank" rel="noopener">
             <RubyLabel text={labels.regionalBoss} />

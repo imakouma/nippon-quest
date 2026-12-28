@@ -68,7 +68,7 @@ export function shrine(scene: T.Scene, plan: DungeonPlan) {
         );
       }
     }
-  } else {
+  } else if (plan.id === 'hokkaido') {
     // Steam has bleached the tips of the iron-rich columns around Usu's crater.
     let back = z - 1;
     while (!plan.wall(x, back)) back--;
@@ -88,7 +88,7 @@ export function shrine(scene: T.Scene, plan: DungeonPlan) {
     const a = (i * Math.PI) / 6;
     props.put(
       nugget,
-      i % 2 === 0 ? 0x583748 : 0x874033,
+      plan.id === 'kanagawa' ? (i % 2 ? 0xe2b334 : 0xffe6a1) : i % 2 === 0 ? 0x583748 : 0x874033,
       x + 0.43 * Math.sin(a),
       0.095,
       z + 0.43 * Math.cos(a),

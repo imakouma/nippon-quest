@@ -47,7 +47,7 @@ test('入口から四方向の移動で宝箱3個、石碑、主、出口の左�
     expect(reached.has(z * width + x)).toBe(true);
 });
 
-test.each(['aomori', 'hokkaido'] as const)(
+test.each(['aomori', 'hokkaido', 'kanagawa'] as const)(
   '%s の黒岩と噴気孔は原図の障害物に対応し、小石にも面の明暗を付ける',
   (id) => {
     const plan = dungeonPlan(id);

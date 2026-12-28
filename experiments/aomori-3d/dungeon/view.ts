@@ -3,6 +3,9 @@ import { dungeonPlan, type DungeonPlan } from './plan';
 import type { DungeonId } from '../../../src/shared/walkDungeons';
 import { buildHalls } from './halls';
 import { buildCavern } from './cavern';
+import { buildLimestone } from './limestone';
+import { buildQuarry } from './quarry';
+import { buildGorge } from './gorge';
 import { lavaWalls } from './basalt';
 import { craterFloor } from './floor';
 import { shrine, exitSteps } from './shrine';
@@ -26,11 +29,28 @@ function volcano(scene: T.Scene, plan: DungeonPlan) {
   };
 }
 
+// Pair each map with its surface and daylight so new regions cannot silently fall back to a generic cave.
+const landscapes = {
+  hokkaido: [volcano, false],
+  aomori: [volcano, false],
+  iwate: [buildHalls, false],
+  miyagi: [buildCavern, true],
+  akita: [buildCavern, true],
+  yamagata: [buildCavern, true],
+  fukushima: [buildHalls, false],
+  ibaraki: [buildGorge, true],
+  tochigi: [buildQuarry, true],
+  gunma: [buildLimestone, false],
+  saitama: [buildLimestone, true],
+  chiba: [buildQuarry, false],
+  tokyo: [buildLimestone, true],
+  kanagawa: [volcano, false],
+} satisfies Record<DungeonId, [typeof volcano, boolean]>;
+
 export function buildDungeon(scene: T.Scene, refreshShadows: () => void, id: DungeonId) {
   const plan = dungeonPlan(id);
-  const volcanic = id === 'aomori' || id === 'hokkaido';
-  const hall = id === 'iwate' || id === 'fukushima';
-  const terrain = volcanic ? volcano(scene, plan) : hall ? buildHalls(scene, plan) : buildCavern(scene, plan);
+  const [build, cool] = landscapes[id];
+  const terrain = build(scene, plan);
   exitSteps(scene, plan);
   const guardian = makeGuardian();
   guardian.position.set(plan.boss.x, 0, plan.boss.z);
@@ -50,7 +70,7 @@ export function buildDungeon(scene: T.Scene, refreshShadows: () => void, id: Dun
   return {
     floor: terrain.floor,
     stone: terrain.stone,
-    cool: !volcanic && !hall,
+    cool,
     setChest(x: number, z: number, opened: boolean) {
       const chest = chests.find((c) => c.x === Math.round(x) && c.z === Math.round(z));
       if (!chest || chest.opened === opened) return;

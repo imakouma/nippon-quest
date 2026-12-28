@@ -60,7 +60,10 @@ export function lavaWalls(plan: DungeonPlan) {
   const rock = new Scenery(),
     fire = new Scenery();
   const { wall, width, height, decor, background } = plan;
-  const rng = createRng(plan.id === 'hokkaido' ? 'usu:caldera' : 'osorezan:caldera');
+  const sulfur = plan.id === 'kanagawa';
+  const rng = createRng(
+    sulfur ? 'owakudani:caldera' : plan.id === 'hokkaido' ? 'usu:caldera' : 'osorezan:caldera',
+  );
   const forms = [basalt(0), basalt(1), basalt(2)];
   const chip = new T.DodecahedronGeometry(0.5);
   chip.setAttribute(
@@ -69,8 +72,9 @@ export function lavaWalls(plan: DungeonPlan) {
   );
   const seamLights: { x: number; y: number; z: number }[] = [];
   const stripe = new T.BoxGeometry();
-  const colors =
-    plan.id === 'hokkaido'
+  const colors = sulfur
+    ? [0x686b69, 0x929080, 0x836f5b, 0x777268, 0x575559, 0x998e74]
+    : plan.id === 'hokkaido'
       ? [0x5d5056, 0x764d45, 0x71413c, 0x60444b, 0x544454, 0x59434a]
       : [0x454364, 0x494964, 0x504866, 0x454963, 0x514960, 0x3c405b];
   const vents = [];
@@ -87,7 +91,24 @@ export function lavaWalls(plan: DungeonPlan) {
           rock.put(chip, 0x867784, x - 0.18, 0.22, z + 0.24, 0.55, 0.54, 0.44, 0.1, 0.6);
           rock.put(chip, 0x59465b, x + 0.27, 0.14, z + 0.24, 0.37, 0.39, 0.42, 0.3, 0.5);
           if (vent) {
-            rock.put(forms[1]!, 0x8b655f, x, 0.36, z, 0.63, 0.23, 0.61);
+            rock.put(forms[1]!, sulfur ? 0xc09945 : 0x8b655f, x, 0.36, z, 0.63, 0.23, 0.61);
+            if (sulfur) {
+              for (let i = 0; i < 9; i++) {
+                const a = i * ((2 * Math.PI) / 9);
+                rock.put(
+                  chip,
+                  i % 3 ? 0xffda60 : 0xffedba,
+                  x + 0.235 * Math.cos(a),
+                  0.57,
+                  z + 0.225 * Math.sin(a),
+                  0.22,
+                  0.12 + rng.next() * 0.16,
+                  0.18,
+                  0,
+                  -a,
+                );
+              }
+            }
             fire.put(stripe, 0xff6f29, x, 0.58, z, 0.34, 0.018, 0.27, 0, 0.32);
           }
         }
@@ -97,14 +118,18 @@ export function lavaWalls(plan: DungeonPlan) {
       const face = rim && background[index] === 232;
       const top = (rim ? 1.03 : 1.34) + rng.next() * (rim ? 0.4 : 0.77);
       const form = rng.pick(forms);
-      rock.put(form, 0x2c2a42, x, -0.09, z, 1.045, top + 0.016, 1.045);
+      rock.put(form, sulfur ? 0x38363a : 0x2c2a42, x, -0.09, z, 1.045, top + 0.016, 1.045);
       if (rim) {
-        rock.put(form, 0x594255, x, 0.07, z, 1.07, 0.44, 1.065);
+        rock.put(form, sulfur ? 0x735441 : 0x594255, x, 0.07, z, 1.07, 0.44, 1.065);
         rock.put(form, rng.pick(colors), x, 0.46, z, 1.067, top - 0.47, 1.065);
       }
       rock.put(
         form,
-        rim ? rng.pick(colors) : rng.pick([0x29283f, 0x31304f, 0x36344c]),
+        rim
+          ? rng.pick(colors)
+          : sulfur
+            ? rng.pick([0x484449, 0x524e4e, 0x655e56])
+            : rng.pick([0x29283f, 0x31304f, 0x36344c]),
         x,
         top - 0.14,
         z,
@@ -128,6 +153,25 @@ export function lavaWalls(plan: DungeonPlan) {
         );
       }
       if (!rim) continue;
+      // Mineral deposits follow the exposed lip of the rock, clear of the walking tiles.
+      if (sulfur && rng.chance(face ? 0.8 : 0.39)) {
+        rock.put(form, 0xd3b575, x, top - 0.21, z, 1.09, 0.11, 1.09);
+        for (let k = -2; k <= 2; k++) {
+          const w = rng.next() * 0.18 + 0.15;
+          rock.put(
+            chip,
+            rng.pick([0xe0bf4e, 0xffda4b, 0xffefae]),
+            x + 0.173 * k,
+            top + 0.1,
+            z + 0.21 + rng.next() * 0.12,
+            w,
+            w * 0.66,
+            w * 0.85,
+            0.32,
+            k,
+          );
+        }
+      }
       for (const [dx, dz] of [
         [0, 1],
         [1, 0],

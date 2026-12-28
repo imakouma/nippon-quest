@@ -7,6 +7,13 @@ export const walkDungeons = [
   'miyagi',
   'yamagata',
   'fukushima',
+  'ibaraki',
+  'tochigi',
+  'gunma',
+  'saitama',
+  'chiba',
+  'tokyo',
+  'kanagawa',
 ] as const;
 export type DungeonId = (typeof walkDungeons)[number];
 
