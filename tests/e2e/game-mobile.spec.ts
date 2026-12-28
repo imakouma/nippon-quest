@@ -1395,7 +1395,7 @@ test('広場でカグラビを相棒に選ぶと、イズミコを連れたリ�
   await expect(page.locator('.nq-box-text')).toContainText('イズミコ', { timeout: 20_000 });
 });
 
-test('愛知のとこやの会話をタップで進めて見た目の7項目を試して変更できる', async ({ page }, info) => {
+test('愛知のとこやの会話をタップで進めて限定の髪型と髪色だけを変更できる', async ({ page }, info) => {
   test.setTimeout(120_000);
   const screen = page.viewportSize()!;
   await page.setViewportSize({ width: screen.height, height: screen.width });
@@ -1404,7 +1404,8 @@ test('愛知のとこやの会話をタップで進めて見た目の7項目を�
   });
   await page.goto('/');
   const state = createNewGame({ name: 'ハル', grade: 1 });
-  state.player.gold = 7 * 30;
+  state.player.gold = 2 * 30;
+  Object.assign(state.player.appearance, { eyes: 2, eyeColor: 1, faceShape: 2, skin: 5, cloth: 7 });
   state.progress.counters['story.prologue'] = 1;
   state.progress.counters['story.hero-identity'] = 1;
   state.progress.counters['visit:aichi-town'] = 1;
@@ -1452,8 +1453,13 @@ test('愛知のとこやの会話をタップで進めて見た目の7項目を�
   const barber = page.locator('.nq-barber');
   await expect(barber).toBeVisible();
   const choices = barber.locator('.nq-barber-choice');
-  await expect(choices).toHaveCount(43);
-  await expect(barber.locator('.nq-barber-options')).toHaveCount(7);
+  await expect(choices).toHaveCount(20);
+  const groups = barber.locator('.nq-barber-options');
+  await expect(groups).toHaveCount(2);
+  await expect(groups.first().locator('.nq-barber-choice')).toHaveCount(12);
+  await expect(groups.last().locator('.nq-barber-choice')).toHaveCount(8);
+  const exclusive = barber.locator('.nq-barber-choice[aria-describedby="nq-barber-exclusive"]');
+  await expect(exclusive).toHaveCount(8);
   const balance = await barber.locator('.nq-town-gold').innerText();
   await choices.first().evaluate((first: HTMLButtonElement) => {
     first.focus();
@@ -1466,16 +1472,16 @@ test('愛知のとこやの会話をタップで進めて見た目の7項目を�
   await choices.first().tap();
   await expect(choices.first()).toHaveAttribute('aria-current', 'true');
   const preview = barber.locator('.nq-haru-preview canvas[data-hair-style]');
+  for (const choice of await exclusive.all()) {
+    await choice.tap();
+    await expect(choice).toHaveAttribute('aria-current', 'true');
+    await expect(barber.locator('.nq-town-gold')).toHaveText(balance);
+  }
   const appearance = { ...state.player.appearance };
   let gold = state.player.gold;
   for (const [name, part, index] of [
-    ['かみがた：ロング', 'hairStyle', 3],
-    ['かみの いろ：ちゃいろ', 'hair', 0],
-    ['めの かたち：きりっと', 'eyes', 2],
-    ['めの いろ：そらいろ', 'eyeColor', 1],
-    ['かおの かたち：ほっそり', 'faceShape', 2],
-    ['はだの いろ：こむぎいろ', 'skin', 5],
-    ['ふくの いろ：こんいろ', 'cloth', 7],
+    ['かみがた：ウェーブ', 'hairStyle', 7],
+    ['かみの いろ：ミント', 'hair', 10],
   ] as const) {
     const option = barber.getByRole('button', { name, exact: true });
     const before = await barber.locator('.nq-town-gold').innerText();
@@ -1485,12 +1491,10 @@ test('愛知のとこやの会話をタップで進めて見た目の7項目を�
     await expect(barber.locator('.nq-town-gold')).toHaveText(before);
     await expect(barber.getByRole('img', { name: 'しゅじんこうの みため' })).toBeVisible();
     if (part === 'hairStyle') {
-      await expect(preview).toHaveAttribute('data-hair-style', '3');
-      if (await preview.isVisible()) await expect(barber.locator('img.nq-haru-cut')).toHaveCount(10);
-      await page.screenshot({ path: info.outputPath('barber-long.png') });
+      await expect(preview).toHaveAttribute('data-hair-style', '7');
+      if (await preview.isVisible()) await expect(barber.locator('img.nq-haru-cut')).toHaveCount(8);
+      await page.screenshot({ path: info.outputPath('barber-wave.png') });
     }
-    if (part === 'eyes') await expect(preview).toHaveAttribute('data-eyes', '2');
-    if (part === 'faceShape') await expect(preview).toHaveAttribute('data-face-shape', '2');
     await barber.locator('.nq-barber-apply').tap();
     await expect(option).toHaveAttribute('aria-pressed', 'true');
     await expect(barber.locator('.nq-town-gold')).not.toHaveText(before);

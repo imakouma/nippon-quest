@@ -4,9 +4,9 @@ import { createHaru } from '../rendering/aomoriAvatar/haru';
 import { createHaruStage, type Shape } from '../rendering/aomoriAvatar/portrait';
 import type { HeroAppearance } from '../rendering/characters';
 
-export function walkPreview(canvas: HTMLCanvasElement) {
+export function walkPreview(canvas: HTMLCanvasElement, barber = false) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  const { scene, camera, thumbnails } = createHaruStage(renderer);
+  const { scene, camera, thumbnails } = createHaruStage(renderer, barber);
   const pivot = new T.Group();
   scene.add(pivot);
   let actor: ReturnType<typeof createHaru>;
@@ -61,8 +61,8 @@ export function walkPreview(canvas: HTMLCanvasElement) {
       pivot.rotation.y = 0;
       thumbnails(actor, look, {
         hairStyle: (images) => send('hairStyle', images),
-        eyes: (images) => send('eyes', images),
-        faceShape: (images) => send('faceShape', images),
+        eyes: barber ? undefined : (images) => send('eyes', images),
+        faceShape: barber ? undefined : (images) => send('faceShape', images),
       });
       pivot.rotation.y = angle;
       resize();

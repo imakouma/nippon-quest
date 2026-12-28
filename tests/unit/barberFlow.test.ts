@@ -23,7 +23,7 @@ describe('町の床屋', () => {
       setGame: (next) => (game = next),
       heroArt: (look) => `hair:${look.hair}`,
       townMenu: async (make, act) => {
-        expect(make().rows).toHaveLength(43);
+        expect(make().rows).toHaveLength(20);
         expect(act('look:hair:0')).toContain('かえました');
         expect(act('look:hair:2')).toContain('おかね');
       },
@@ -34,10 +34,9 @@ describe('町の床屋', () => {
     expect(game.updatedAt).toBe(2_000);
   });
 
-  it('旧セーブの未設定の瞳と輪郭は先頭が無料の現在値で、変更確定時だけ各30Gかかる', async () => {
+  it('床屋だけの髪型と髪色に各30Gを払い、顔や服は変えない', async () => {
     let game = createNewGame({ name: 'テスト', grade: 3 }, 1_000);
-    delete game.player.appearance.eyeColor;
-    delete game.player.appearance.faceShape;
+    Object.assign(game.player.appearance, { eyes: 2, eyeColor: 7, faceShape: 2, skin: 5, cloth: 9 });
     game.player.gold = 60;
     const before = structuredClone(game);
     await openBarberFlow({
@@ -46,16 +45,30 @@ describe('町の床屋', () => {
       setGame: (next) => (game = next),
       heroArt: () => '',
       townMenu: async (make, act) => {
-        for (const key of ['look:eyeColor:0', 'look:faceShape:0']) {
-          expect(make().rows.find((row) => row.key === key)).toMatchObject({ tag: 'いま', action: null });
+        for (const part of ['eyes', 'eyeColor', 'faceShape', 'skin', 'cloth']) {
+          expect(make().rows.some((row) => row.key.startsWith(`look:${part}:`))).toBe(false);
+          act(`look:${part}:0`);
+        }
+        for (const key of [
+          'look:hairStyle:8',
+          'look:hair:12',
+          'look:hair:',
+          'other:hair:2',
+          'look:hair:3:4',
+        ]) {
           act(key);
         }
         expect(game).toEqual(before);
-        expect(act('look:eyeColor:7')).toContain('かえました');
+        expect(act('look:hairStyle:7')).toContain('かえました');
         expect(game.player.gold).toBe(30);
-        expect(act('look:faceShape:2')).toContain('かえました');
+        expect(act('look:hair:11')).toContain('かえました');
         expect(game.player.gold).toBe(0);
-        expect(game.player.appearance).toEqual({ ...before.player.appearance, eyeColor: 7, faceShape: 2 });
+        expect(game.player.appearance).toEqual({ ...before.player.appearance, hairStyle: 7, hair: 11 });
+        expect(
+          make()
+            .rows.filter((row) => row.tag)
+            .map((row) => row.key),
+        ).toEqual(['look:hair:11', 'look:hairStyle:7']);
       },
       talk: async () => undefined,
     });

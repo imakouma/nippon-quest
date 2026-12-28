@@ -850,7 +850,7 @@
   overflow-wrap: anywhere;
 }
 
-/* ───── 床屋：主人公を見ながら、7項目を試す ───── */
+/* ───── 床屋：主人公を見ながら髪色と髪型を試す ───── */
 .nq-barber {
   display: grid;
   width: 912px;
@@ -865,8 +865,15 @@
   align-items: center;
   gap: 12px;
 }
-.nq-barber-head .nq-back {
+.nq-barber-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin-left: auto;
+  margin-right: 12px;
+  font-size: 18px;
+  color: var(--nq-yellow);
+  white-space: nowrap;
 }
 .nq-barber-main {
   display: grid;
@@ -908,34 +915,33 @@
   display: grid;
   min-width: 0;
   min-height: 0;
-  grid-template-rows: repeat(7, minmax(0, 1fr));
-  gap: 2px;
+  grid-template-rows: 138px minmax(0, 1fr);
+  gap: 8px;
 }
 .nq-barber-group {
   display: grid;
   min-width: 0;
-  padding: 0 6px;
-  grid-template-columns: 124px minmax(0, 1fr);
-  align-items: center;
+  padding: 4px 10px 8px;
+  grid-template-rows: 24px minmax(0, 1fr);
+  gap: 4px;
   background: #141d32;
 }
 .nq-barber-group > span {
-  color: var(--nq-cream);
+  color: var(--nq-white);
   font-size: 18px;
-  white-space: nowrap;
+  line-height: 24px;
 }
 .nq-barber-options {
-  display: flex;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
   min-width: 0;
-  justify-content: center;
-  gap: 4px;
+  gap: 8px;
 }
 .nq-barber-choice {
   position: relative;
   display: grid;
-  flex: 1;
   min-width: 0;
-  height: 44px;
+  min-height: 0;
   padding: 0;
   place-items: center;
   border: 3px solid var(--nq-slate);
@@ -943,34 +949,41 @@
   cursor: pointer;
 }
 .nq-barber-shapes .nq-barber-choice {
-  display: flex;
-  justify-content: center;
-  gap: 2px;
+  grid-template-rows: minmax(0, 1fr) 24px;
 }
-.nq-barber-choice > img {
-  width: 36px;
-  height: 36px;
+.nq-barber-choice > img:not(.nq-picon) {
+  width: 56px;
+  height: 100%;
   object-fit: contain;
   image-rendering: pixelated;
 }
 .nq-barber-shapes .nq-barber-choice > img.nq-haru-cut {
-  width: 52px;
-  height: 38px;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: auto;
 }
 .nq-barber-shape-name {
-  font-size: 14px;
+  font-size: 18px;
+  line-height: 24px;
   color: var(--nq-white);
   white-space: nowrap;
 }
+.nq-barber-star {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  pointer-events: none;
+}
 .nq-barber-mark {
   position: absolute;
-  right: -2px;
-  bottom: -2px;
+  right: -1px;
+  top: -1px;
   padding: 0 2px;
-  color: #1a1428;
+  color: var(--nq-ink);
   background: var(--nq-yellow);
-  font-size: 12px;
-  line-height: 14px;
+  font-size: 16px;
+  line-height: 20px;
 }
 .nq-barber-choice[aria-pressed='true'] {
   border-color: var(--nq-yellow);

@@ -1,6 +1,12 @@
 export type Point = [number, number, number];
-type Palette = { ink: number; slate: number; edge: number };
-type Strand = (normal: Point, width: number, thickness: number, tint: number, ...path: Point[]) => void;
+export type Palette = { ink: number; slate: number; edge: number };
+export type Strand = (
+  normal: Point,
+  width: number,
+  thickness: number,
+  tint: number,
+  ...path: Point[]
+) => void;
 const front: Point = [0, 0, 1];
 
 // Each cut shares Haru's hairline and little cowlick. Shape the outer locks in
