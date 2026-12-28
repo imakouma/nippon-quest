@@ -1,10 +1,10 @@
 import * as T from 'three';
 import { createRng } from '../../../src/core/rng';
 import { Scenery } from '../scenery';
-import { dungeonPlan as plan } from './plan';
+import type { DungeonPlan } from './plan';
 
 // Broad faces match the square grid, but the corners and strata break along the rock.
-function basalt(shape: number) {
+export function basalt(shape: number) {
   const rng = createRng('osorezan:column' + shape);
   const profile = [
     [0, 0.97, 0.42],
@@ -56,11 +56,11 @@ function basalt(shape: number) {
   return g;
 }
 
-export function lavaWalls() {
+export function lavaWalls(plan: DungeonPlan) {
   const rock = new Scenery(),
     fire = new Scenery();
   const { wall, width, height, decor, background } = plan;
-  const rng = createRng('osorezan:caldera');
+  const rng = createRng(plan.id === 'hokkaido' ? 'usu:caldera' : 'osorezan:caldera');
   const forms = [basalt(0), basalt(1), basalt(2)];
   const chip = new T.DodecahedronGeometry(0.5);
   chip.setAttribute(
@@ -69,7 +69,10 @@ export function lavaWalls() {
   );
   const seamLights: { x: number; y: number; z: number }[] = [];
   const stripe = new T.BoxGeometry();
-  const colors = [0x454364, 0x494964, 0x504866, 0x454963, 0x514960, 0x3c405b];
+  const colors =
+    plan.id === 'hokkaido'
+      ? [0x5d5056, 0x764d45, 0x71413c, 0x60444b, 0x544454, 0x59434a]
+      : [0x454364, 0x494964, 0x504866, 0x454963, 0x514960, 0x3c405b];
   const vents = [];
   // Continue the rock shelf beyond the map edge so that rotating at the exit never exposes a seam.
   for (let z = -3; z < height + 3; z++)

@@ -1,3 +1,5 @@
+import { isWalkDungeon, type DungeonId } from '../../src/shared/walkDungeons';
+import dungeons from './content/dungeons.json';
 import { isWalkTown, type TownId } from '../../src/shared/walkTowns';
 import inspections from '../../content/field-landmark-inspections.json';
 import { elevationAt, terrainElevationFromObjects } from '../../src/core/world/terrainElevation';
@@ -25,7 +27,7 @@ interface MapObject {
 }
 interface Place {
   town?: TownId;
-  dungeon?: 'aomori';
+  dungeon?: DungeonId;
   name: string;
   detail: string;
   travel?: { region: RegionId; spawn: string; labelKey?: string };
@@ -97,8 +99,8 @@ export function createField(id: RegionId, requestedSpawn?: string | null) {
       }
     }
     if (o.type === 'transition') {
-      if (id === 'aomori' && prop('targetMap') === 'aomori-dungeon') {
-        gates.set(i, { name: labels.dungeon, detail: labels.dungeonHint, dungeon: id });
+      if (isWalkDungeon(id) && prop('targetMap') === id + '-dungeon') {
+        gates.set(i, { name: dungeons[id].name, detail: dungeons[id].hint, dungeon: id });
         arrivals.add('from_dungeon');
       }
       const region = outdoorTarget(prop('targetMap'));
@@ -176,20 +178,28 @@ export function createField(id: RegionId, requestedSpawn?: string | null) {
     return inside(x, z) && collision[i] === 0 && !blocked.has(i);
   }
 
-  // Some maps (Kobe) return the player diagonally from the door. Only that
-  // exact return tile can reach it without a step; other interactions stay cardinal.
-  const townReturn = objects.find((o) => o.type === 'spawn' && o.name === 'from_town');
-  const townDoor = objects.find((o) => o.name === 'to_town');
-  const diagonalDoor =
-    townReturn &&
-    townDoor &&
-    Math.abs(townReturn.x - townDoor.x) === tileSize &&
-    Math.abs(townReturn.y - townDoor.y) === tileSize
-      ? places.get(index(townDoor.x / tileSize, townDoor.y / tileSize))
-      : undefined;
+  const diagonal = new Map<number, Place>();
+  // Kobe's town, Akita and Yamagata's dungeons have diagonal return tiles.
+  // Make only that exact spawn a second interaction point; walking stays cardinal.
+  for (const [door, options] of [
+    ['town', places],
+    ['dungeon', gates],
+  ] as const) {
+    const arrival = objects.find((o) => o.type === 'spawn' && o.name === 'from_' + door);
+    const entrance = objects.find((o) => o.name === 'to_' + door);
+    if (
+      !arrival ||
+      !entrance ||
+      Math.abs(arrival.x - entrance.x) !== tileSize ||
+      Math.abs(arrival.y - entrance.y) !== tileSize
+    )
+      continue;
+    const place = options.get(index(entrance.x / tileSize, entrance.y / tileSize));
+    if (place?.[door]) diagonal.set(index(arrival.x / tileSize, arrival.y / tileSize), place);
+  }
   function nearbyPlace({ x, z }: Point) {
-    if (diagonalDoor?.town && townReturn && x * tileSize === townReturn.x && z * tileSize === townReturn.y)
-      return diagonalDoor;
+    const returned = diagonal.get(index(x, z));
+    if (returned) return returned;
     for (const options of [gates, places])
       for (const [dx, dz] of [
         [0, 0],

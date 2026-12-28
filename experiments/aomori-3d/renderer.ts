@@ -1,3 +1,4 @@
+import type { DungeonId } from '../../src/shared/walkDungeons';
 import type { TownId } from '../../src/shared/walkTowns';
 import { buildNorthernTown } from './northernTown';
 import * as T from 'three';
@@ -86,7 +87,7 @@ export function createFieldRenderer(
   orbit: Orbit,
   appearance?: HeroAppearance,
   town?: TownId,
-  dungeon = false,
+  dungeon?: DungeonId,
 ) {
   const renderer = new T.WebGLRenderer({ canvas, context, antialias: true, alpha: false });
   renderer.shadowMap.enabled = true;
@@ -115,13 +116,13 @@ export function createFieldRenderer(
   let fixturePaint: T.MeshLambertMaterial | undefined;
   let groundMaterial: T.MeshLambertMaterial;
   let updateWater: ((now: number) => void) | undefined;
-  const cave = dungeon ? buildDungeon(scene, refreshShadows) : undefined;
+  const cave = dungeon ? buildDungeon(scene, refreshShadows, dungeon) : undefined;
   if (cave) {
     scene.background = new T.Color(0x101020);
-    sky.color.set(0xd0d5ff);
-    sky.groundColor.set(0xa57487);
+    sky.color.set(cave.cool ? 0x94c9ed : 0xd0d5ff);
+    sky.groundColor.set(cave.cool ? 0x617dac : 0xa57487);
     sky.intensity = 1.49;
-    sun.color.set(0xffeadb);
+    sun.color.set(cave.cool ? 0xdff6ff : 0xffeadb);
     sun.intensity = 1.84;
     groundMaterial = cave.floor;
   } else if (town) {
@@ -189,7 +190,7 @@ export function createFieldRenderer(
   let viewportHeight = 0;
   let last = performance.now();
   const target = new T.Vector3(start.x, height(start.x, start.z) + 1.15, start.z);
-  let snapToPlayer = !!town || dungeon;
+  let snapToPlayer = !!town || !!dungeon;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let lastView = '';
   let overhead = 0;

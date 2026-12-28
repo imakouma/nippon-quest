@@ -1,10 +1,11 @@
 import * as T from 'three';
 import type { Point } from '../field';
 import { createRng } from '../../../src/core/rng';
-import { dungeonPlan as plan } from './plan';
+import type { DungeonPlan } from './plan';
 
 export function volcanicAir(
   scene: T.Scene,
+  plan: DungeonPlan,
   vents: Point[],
   altar: Point,
   seams: { x: number; y: number; z: number }[],

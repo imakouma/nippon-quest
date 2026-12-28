@@ -1,3 +1,4 @@
+import type { DungeonId } from '../../shared/walkDungeons';
 import type { TownId } from '../../shared/walkTowns';
 import { createTownResident } from '../../../experiments/aomori-3d/townResident';
 import { createAcceleratedContext } from '../../rendering/acceleratedCanvas';
@@ -22,11 +23,11 @@ export function mountAomori3d(
   tileSize: number,
   appearance?: HeroAppearance,
   town?: TownId,
-  dungeon = false,
+  dungeon?: DungeonId,
 ) {
   const canvas = document.createElement('canvas');
-  canvas.dataset.region = town ?? 'aomori';
-  canvas.id = dungeon ? 'aomori-dungeon-3d' : town ? town + '-town-3d' : 'aomori-field-3d';
+  canvas.dataset.region = dungeon ?? town ?? 'aomori';
+  canvas.id = dungeon ? dungeon + '-dungeon-3d' : town ? town + '-town-3d' : 'aomori-field-3d';
   canvas.setAttribute('aria-hidden', 'true');
   Object.assign(canvas.style, { position: 'fixed', pointerEvents: 'none', imageRendering: 'auto' });
   const context = createAcceleratedContext(canvas, {

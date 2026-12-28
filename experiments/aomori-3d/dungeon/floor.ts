@@ -1,11 +1,15 @@
 import * as T from 'three';
 import { createRng } from '../../../src/core/rng';
-import { dungeonPlan as plan } from './plan';
+import type { DungeonPlan } from './plan';
 
 // Paint once, in tile coordinates. Keep the hottest seams on the original glowing floor tiles.
-export function craterFloor() {
+export function craterFloor(plan: DungeonPlan) {
   const { width, height, wall, background, decor } = plan;
-  const rng = createRng('osorezan:stone');
+  const usu = plan.id === 'hokkaido';
+  const rng = createRng(usu ? 'usu:stone' : 'osorezan:stone');
+  const flags = usu
+    ? ['#886350', '#7d564c', '#845d4b', '#856455', '#765754', '#946a51']
+    : ['#645968', '#695d6a', '#716270', '#675a66', '#665a69', '#716472', '#6d6069'];
   const canvas = document.createElement('canvas');
   const scale = 48;
   canvas.width = width * scale;
@@ -42,7 +46,7 @@ export function craterFloor() {
         }
       });
       c.closePath();
-      c.fillStyle = rng.pick(['#645968', '#695d6a', '#716270', '#675a66', '#665a69', '#716472', '#6d6069']);
+      c.fillStyle = rng.pick(flags);
       c.fill();
       c.strokeStyle = '#3b324478';
       c.lineWidth = 0.024;
@@ -88,6 +92,7 @@ export function craterFloor() {
         }
         c.rotate(Math.PI / 2);
       }
+      if (usu && decor[i] === 258) glow(0, 0, 1.1, '#f5c853a0');
       if (decor[i]) glow(0, 0.04, 0.69, '#100a21ff');
       const hot = background[i] === 230;
       if (hot || rng.chance(0.31)) {
@@ -130,6 +135,7 @@ export function craterFloor() {
       c.restore();
     }
   for (const p of [...plan.chests, plan.event]) {
+    if (!p) continue;
     glow(p.x + 0.5, p.z + 0.5, 0.85, '#201127de');
   }
   const lava = decor.indexOf(257);

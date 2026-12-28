@@ -1,3 +1,4 @@
+import { isWalkDungeon } from '../../src/shared/walkDungeons';
 import { townFromQuery } from '../../src/shared/walkTowns';
 import { createField } from './fieldModel';
 import { selectRegion } from './regions';
@@ -8,8 +9,9 @@ export type { Point } from './fieldModel';
 const query = new URLSearchParams(
   globalThis.document?.querySelector('#field-stage > #field') ? globalThis.location.search : '',
 );
+const dungeon = query.get('dungeon');
 export const field = createField(
-  townFromQuery(query) ?? selectRegion(query.get('region')),
+  townFromQuery(query) ?? (isWalkDungeon(dungeon) ? dungeon : selectRegion(query.get('region'))),
   query.get('spawn'),
 );
 export const {

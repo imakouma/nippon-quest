@@ -3,7 +3,9 @@ import { Box3, InstancedMesh } from 'three';
 import { lavaWalls } from './dungeon/basalt';
 import { makeTreasure } from './dungeon/treasure';
 import map from '../../maps/aomori-dungeon.json';
-import { dungeonPlan as plan } from './dungeon/plan';
+import { dungeonPlan } from './dungeon/plan';
+
+const plan = dungeonPlan('aomori');
 
 test('恐山は本編の全マスと宝箱、出入口、石碑、主の位置を引き継ぐ', () => {
   expect([plan.width, plan.height]).toEqual([52, 40]);
@@ -41,32 +43,43 @@ test('入口から四方向の移動で宝箱3個、石碑、主、出口の左�
   for (const obj of [...plan.chests, plan.boss]) {
     expect(near(obj.z * width + obj.x).some((i) => reached.has(i))).toBe(true);
   }
-  for (const { x, z } of [plan.event, plan.exit, { x: plan.exit.x + 1, z: plan.exit.z }])
+  for (const { x, z } of [plan.event!, plan.exit, { x: plan.exit.x + 1, z: plan.exit.z }])
     expect(reached.has(z * width + x)).toBe(true);
 });
 
-test('黒岩と噴気孔は原図の障害物に対応し、小石にも面の明暗を付ける', () => {
-  const { walls, vents } = lavaWalls();
-  const rocks = new Set<number>();
-  for (const node of walls.children) {
-    if (!(node instanceof InstancedMesh)) continue;
-    expect(node.geometry.hasAttribute('color')).toBe(true);
-    const m = node.instanceMatrix.array;
-    for (let i = 0; i < node.count; i++) {
-      const x = m[16 * i + 12]!,
-        z = m[16 * i + 14]!;
-      if (Number.isInteger(x) && Number.isInteger(z) && x >= 0 && x < plan.width && z >= 0 && z < plan.height)
-        rocks.add(z * plan.width + x);
+test.each(['aomori', 'hokkaido'] as const)(
+  '%s の黒岩と噴気孔は原図の障害物に対応し、小石にも面の明暗を付ける',
+  (id) => {
+    const plan = dungeonPlan(id);
+    const { walls, vents } = lavaWalls(plan);
+    const rocks = new Set<number>();
+    for (const node of walls.children) {
+      if (!(node instanceof InstancedMesh)) continue;
+      expect(node.geometry.hasAttribute('color')).toBe(true);
+      const m = node.instanceMatrix.array;
+      for (let i = 0; i < node.count; i++) {
+        const x = m[16 * i + 12]!,
+          z = m[16 * i + 14]!;
+        if (
+          Number.isInteger(x) &&
+          Number.isInteger(z) &&
+          x >= 0 &&
+          x < plan.width &&
+          z >= 0 &&
+          z < plan.height
+        )
+          rocks.add(z * plan.width + x);
+      }
     }
-  }
-  const occupied = plan.background.flatMap((_, i) =>
-    plan.wall(i % plan.width, Math.floor(i / plan.width)) || [56, 258].includes(plan.decor[i]!) ? [i] : [],
-  );
-  expect(rocks).toEqual(new Set(occupied));
-  expect(vents.map((v) => v.z * plan.width + v.x)).toEqual(
-    plan.decor.flatMap((t, i) => (t === 258 ? [i] : [])),
-  );
-});
+    const occupied = plan.background.flatMap((_, i) =>
+      plan.wall(i % plan.width, Math.floor(i / plan.width)) || [56, 258].includes(plan.decor[i]!) ? [i] : [],
+    );
+    expect(rocks).toEqual(new Set(occupied));
+    expect(vents.map((v) => v.z * plan.width + v.x)).toEqual(
+      plan.decor.flatMap((t, i) => (t === 258 ? [i] : [])),
+    );
+  },
+);
 test('宝箱のふたが持ち上がり、同じ開封状態を再度受け取っても動かない', () => {
   const chest = makeTreasure();
   const closed = new Box3().setFromObject(chest.root);
