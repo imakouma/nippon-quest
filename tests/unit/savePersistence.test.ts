@@ -61,6 +61,30 @@ beforeEach(() => {
 });
 
 describe('セーブ永続化', () => {
+  it('床屋限定の髪型と色をすべて保存でき、ほかの見た目もそのまま読み込める', async () => {
+    const state = fresh(10);
+    for (let i = 0; i < 4; i++) {
+      const appearance = {
+        hairStyle: 4 + i,
+        hair: 8 + i,
+        eyes: 2,
+        eyeColor: 5,
+        skin: 4,
+        faceShape: 1,
+        cloth: 7,
+      };
+      state.player.appearance = appearance;
+      await save(1, state);
+      expect((await load(1))?.player.appearance).toEqual(appearance);
+    }
+  });
+
+  it('新しい冒険では床屋限定の髪を直接指定しても初期の髪になり、ほかの項目は残る', () => {
+    const appearance = { hairStyle: 4, hair: 8, eyes: 1, eyeColor: 7, skin: 3, faceShape: 2, cloth: 4 };
+    const state = createNewGame({ name: 'ハル', grade: 1, appearance });
+    expect(state.player.appearance).toEqual({ ...appearance, hair: 1, hairStyle: 0 });
+  });
+
   it('進行中のbattle snapshotとledgerを保存・読み込みでround-tripする', async () => {
     const c = await content();
     const state = fresh(10);

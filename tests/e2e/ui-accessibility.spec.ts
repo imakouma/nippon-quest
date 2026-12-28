@@ -85,7 +85,7 @@ test('新規ゲーム設定は大きな選択肢と読み上げ可能な選択�
   await expect(firstControl).toBeFocused();
   await expect(setup.getByRole('img', { name: /しゅじんこうの みため/ })).toBeVisible();
 
-  const colorChoice = setup.getByRole('button', { name: /^かみ 1$/ });
+  const colorChoice = setup.getByRole('button', { name: /^かみ 2$/ });
   const shapeChoice = setup.getByRole('button', { name: /かみがた 1/ });
   const next = setup.getByRole('button', { name: 'つぎへ' });
   await expect(colorChoice).toHaveAttribute('aria-pressed', 'true');

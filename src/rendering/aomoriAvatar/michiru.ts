@@ -65,6 +65,7 @@ export function createMichiru() {
     skin: '#ffcbac',
     hair: '#52476f',
     hairStyle: 3,
+    isMichiru: true,
     eyes: 0,
     iris: '#9875bc',
     jaw: 1,

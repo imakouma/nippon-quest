@@ -3,7 +3,9 @@
  * ロジックは持たない（中身は Overworld が GameState と content から作って渡す）。
  * 操作：↑↓ えらぶ / Z・Enter きめる（かう・つくる・うける）/ X・Esc とじる。
  */
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { BARBER_HAIR, HERO_HAIR, HERO_HAIR_STYLES, type HeroAppearance } from '../../rendering/characters';
+import { HaruPreview } from '../HaruPreview';
 import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
 import { RubyLabel } from '../RubyLabel';
@@ -13,11 +15,13 @@ import { useModalFocus } from '../useModalFocus';
 import './field.css';
 
 export interface TownRow {
+  appearance?: HeroAppearance;
   key: string;
   /** 名前（RubyText） */
   name: string;
   /** どうぐの アイコン（data URL） */
   icon?: string;
+  getIcon?: () => string;
   /** リストの 右はしの ひとこと（ねだん） */
   right?: string;
   /** 右の せつめいの 名前の下の ひとこと（無ければ right） */
@@ -50,6 +54,8 @@ export interface TownOverlayProps {
   onClose: () => void;
 }
 
+const barberColumns = (part: string) => (part === 'hair' ? 6 : 4);
+
 export function TownOverlay({
   title,
   icon,
@@ -64,14 +70,35 @@ export function TownOverlay({
   onAct,
   onClose,
 }: TownOverlayProps) {
+  const [cuts, setCuts] = useState<string[]>([]);
   const [selectedIndex, setSel] = useState(() =>
     Math.max(
       0,
-      rows.findIndex((r) => r.key === focusKey),
+      rows.findIndex((r) => (focusKey ? r.key === focusKey : icon === 'role-barber' && !!r.tag)),
     ),
   );
   const sel = Math.min(selectedIndex, Math.max(0, rows.length - 1));
   const row = rows[sel];
+  const groups = useMemo(() => {
+    const parts: Record<string, TownRow[]> = {};
+    if (icon === 'role-barber') {
+      for (const option of rows) {
+        const part = option.key.split(':')[1] ?? option.key;
+        (parts[part] ??= []).push(option);
+      }
+    }
+    return Object.entries(parts);
+  }, [icon, rows]);
+  const choiceRows = useMemo(
+    () =>
+      groups.flatMap(([part, options]) => {
+        const width = barberColumns(part);
+        return Array.from({ length: Math.ceil(options.length / width) }, (_, i) =>
+          options.slice(i * width, (i + 1) * width),
+        );
+      }),
+    [groups],
+  );
   const dialogRef = useRef<HTMLDivElement>(null);
   const selectedControl = icon === 'role-barber' ? '.nq-barber-choice.nq-focus' : '.nq-town-list .nq-focus';
   useModalFocus(dialogRef, selectedControl);
@@ -126,6 +153,22 @@ export function TownOverlay({
         return;
       }
       const L = live.current;
+      if (choiceRows.length && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        const current = rows[L.sel]!;
+        const y = choiceRows.findIndex((options) => options.includes(current));
+        const line = choiceRows[y]!;
+        const x = line.indexOf(current);
+        const step = e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 1;
+        const vertical = e.key === 'ArrowUp' || e.key === 'ArrowDown';
+        const next = choiceRows[(y + step + choiceRows.length) % choiceRows.length]!;
+        // Keep the horizontal position when moving between six swatches and four haircuts.
+        const target = vertical
+          ? next[Math.floor(((x + 0.5) * next.length) / line.length)]!
+          : line[(x + step + line.length) % line.length]!;
+        L.pick(rows.indexOf(target), true);
+        e.preventDefault();
+        return;
+      }
       switch (e.key) {
         case 'ArrowUp':
         case 'ArrowLeft':
@@ -153,16 +196,9 @@ export function TownOverlay({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [icon]);
+  }, [icon, choiceRows, rows]);
 
   if (icon === 'role-barber') {
-    const groups = Object.values(
-      rows.reduce<Record<string, TownRow[]>>((all, option) => {
-        const part = option.key.split(':')[1] ?? option.key;
-        (all[part] ??= []).push(option);
-        return all;
-      }, {}),
-    );
     return (
       <div
         ref={dialogRef}
@@ -179,45 +215,76 @@ export function TownOverlay({
               <RubyLabel text={title} />
             </span>
             <span class="nq-town-gold">{balanceLabel ?? t('field.townGold', { n: gold })}</span>
+            <span class="nq-barber-legend" id="nq-barber-exclusive">
+              <PixelIcon name="star" scale={2} />
+              {t('field.barberExclusive')}
+            </span>
             <button type="button" class="nq-back" onClick={onClose}>
               × {t('ui.close')}
             </button>
           </header>
           <div class="nq-barber-main">
             <div class="nq-barber-preview">
-              {row?.icon && <img src={row.icon} alt={t('newGame.lookPreview')} />}
+              {row?.appearance ? (
+                <HaruPreview appearance={row.appearance} barber onCuts={setCuts}>
+                  <img src={row.getIcon?.() ?? row.icon} alt={t('newGame.lookPreview')} />
+                </HaruPreview>
+              ) : (
+                row?.icon && <img src={row.icon} alt={t('newGame.lookPreview')} />
+              )}
               {row && <RubyLabel text={row.name} class="nq-barber-name" />}
               {row?.lines.map((line, index) => (
                 <RubyLabel key={index} text={line} as="p" />
               ))}
             </div>
             <div class="nq-barber-controls">
-              {groups.map((options) => (
-                <fieldset key={options[0]!.key.split(':')[1]}>
-                  <legend>{options[0]!.name.split('：')[0]}</legend>
-                  <div class="nq-barber-options">
-                    {options.map((option) => {
-                      const index = rows.indexOf(option);
-                      return (
-                        <button
-                          key={option.key}
-                          type="button"
-                          class={`nq-barber-choice ${index === sel ? 'nq-focus' : ''}`}
-                          data-row-index={index}
-                          aria-label={displayText(option.name)}
-                          aria-pressed={!!option.tag}
-                          aria-current={index === sel ? 'true' : undefined}
-                          onPointerEnter={() => pick(index)}
-                          onClick={() => pick(index)}
-                        >
-                          {option.icon && <img src={option.icon} alt="" />}
-                          {option.tag && <span>✓</span>}
-                        </button>
-                      );
-                    })}
+              {groups.map(([part, options]) => {
+                const label = options[0]!.sub ?? options[0]!.name.split('：')[0];
+                const colors = part === 'hair' ? BARBER_HAIR : undefined;
+                return (
+                  <div key={part} class="nq-barber-group" role="group" aria-label={label}>
+                    <span>{label}</span>
+                    <div
+                      class={`nq-barber-options ${colors ? '' : 'nq-barber-shapes'}`}
+                      style={{ gridTemplateColumns: `repeat(${barberColumns(part)}, minmax(0, 1fr))` }}
+                    >
+                      {options.map((option, value) => {
+                        const index = rows.indexOf(option);
+                        const thumbnail = cuts[value];
+                        const exclusive = value >= (colors ? HERO_HAIR.length : HERO_HAIR_STYLES);
+                        return (
+                          <button
+                            key={option.key}
+                            type="button"
+                            class={`nq-barber-choice ${index === sel ? 'nq-focus' : ''}`}
+                            style={colors ? { backgroundColor: colors[value] } : undefined}
+                            data-row-index={index}
+                            aria-label={displayText(option.name)}
+                            aria-describedby={exclusive ? 'nq-barber-exclusive' : undefined}
+                            aria-pressed={!!option.tag}
+                            aria-current={index === sel ? 'true' : undefined}
+                            onFocus={() => pick(index)}
+                            onClick={() => pick(index)}
+                          >
+                            {!colors && (
+                              <>
+                                <img
+                                  class={thumbnail ? 'nq-haru-cut' : undefined}
+                                  src={thumbnail || option.getIcon?.() || option.icon}
+                                  alt=""
+                                />
+                                <span class="nq-barber-shape-name">{option.name.split('：')[1]}</span>
+                              </>
+                            )}
+                            {exclusive && <PixelIcon class="nq-barber-star" name="star" scale={2} />}
+                            {option.tag && <span class="nq-barber-mark">✓</span>}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </fieldset>
-              ))}
+                );
+              })}
             </div>
           </div>
           <footer class="nq-barber-foot">
