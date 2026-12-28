@@ -1,5 +1,5 @@
 import { Box3, BoxGeometry, InstancedMesh, Matrix4, Mesh, Vector3 } from 'three';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { createField } from './fieldModel';
 import { regionIds } from './regions';
 import { landmarks, tileSize } from './field';
@@ -34,9 +34,27 @@ test('非表示の名所と未登録の印は配置しない', () => {
   expect(placeLandmark({ ...landmarks[0]!, name: 'unknown' })).toBeUndefined();
 });
 
+test('青森の山車は台座ごと不透明な描画にまとめ、大きな建物は透過の対象に残す', () => {
+  const buildings = new Scenery();
+  const floats = new Scenery();
+  const buildingModels = vi.spyOn(buildings, 'model');
+  const floatModels = vi.spyOn(floats, 'model');
+  buildLandmarks(buildings, floats);
+  const names = floatModels.mock.calls.map(([model]) => model.name).sort();
+  expect(names).toEqual([
+    'aomori-hirosaki-neputa',
+    'aomori-nebuta',
+    'aomori-sansha-dashi',
+    'aomori-tachineputa',
+  ]);
+  const cutaway = buildingModels.mock.calls.map(([model]) => model.name);
+  expect(cutaway).toContain('aomori-tachineputa-hall');
+  expect(cutaway.filter((name) => names.includes(name))).toEqual([]);
+});
+
 test('名所の立体範囲に入る背景パーツを除き、周囲の背景を残す', () => {
   const scene = new Scenery();
-  const { occupied, bounds } = buildLandmarks(scene);
+  const { occupied, bounds } = buildLandmarks(scene, new Scenery());
   const count = (group: ReturnType<typeof buildVegetation>) =>
     group.children.reduce((sum, mesh) => sum + (mesh instanceof InstancedMesh ? mesh.count : 0), 0);
   const before = count(buildVegetation(occupied, []));
@@ -48,7 +66,7 @@ test('名所の立体範囲に入る背景パーツを除き、周囲の背景�
 
 test('弘前の看板を含む全模型に木や岩がめり込まない', () => {
   const scene = new Scenery();
-  const { occupied, bounds } = buildLandmarks(scene);
+  const { occupied, bounds } = buildLandmarks(scene, new Scenery());
   const buildings = buildBuildings(scene);
   const obstacles = [...bounds, ...buildings];
   const signs = [new Vector3(41, 0.79, 87 - 0.19), new Vector3(44, 0.79, 86 - 0.19)];

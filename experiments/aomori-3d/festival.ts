@@ -157,5 +157,6 @@ export function festival(id: string) {
       return undefined;
   }
   cart(m);
+  m.userData.cutaway = false;
   return m;
 }

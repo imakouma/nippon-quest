@@ -96,22 +96,20 @@ export function createFieldRenderer(
   scene.add(sun, sun.target, sky);
   const terrainPaint = new T.MeshLambertMaterial();
   const ground = new Scenery();
+  const fixtures = new Scenery();
+  const fixturePaint = new T.MeshLambertMaterial();
   const guide = new T.Group();
   guide.visible = false;
-  let fixturePaint: T.MeshLambertMaterial | undefined;
   let groundMaterial: T.MeshLambertMaterial;
   let updateWater: ((now: number) => void) | undefined;
   if (town) {
-    // Keep a stall's canopy, supports and counter together, even directly in front of Haru.
-    const fixtures = new Scenery();
-    fixturePaint = new T.MeshLambertMaterial();
     const layout =
       town === 'aomori' ? buildAppleTown(ground, fixtures) : buildNorthernTown(ground, town, fixtures);
     groundMaterial = layout.material;
-    scene.add(layout.ground, layout.river.group, fixtures.finish(fixturePaint));
+    scene.add(layout.ground, layout.river.group);
     updateWater = layout.river.animate;
   } else {
-    const { occupied, bounds } = buildLandmarks(ground);
+    const { occupied, bounds } = buildLandmarks(ground, fixtures);
     const { grass, guide: fieldGuide } = buildGround(ground, occupied);
     const buildingBounds = buildBuildings(ground);
     const vegetation = buildVegetation(occupied, [...bounds, ...buildingBounds]);
@@ -122,7 +120,7 @@ export function createFieldRenderer(
     guide.add(fieldGuide);
     scene.add(grass, river.group, vegetation);
   }
-  scene.add(guide, ground.finish(terrainPaint));
+  scene.add(guide, ground.finish(terrainPaint), fixtures.finish(fixturePaint));
   const hero = addFieldHero(scene, appearance);
   const focus = new T.Vector3();
   const noise = createRng('aomori:surface');
@@ -138,7 +136,7 @@ export function createFieldRenderer(
   grain.generateMipmaps = grain.needsUpdate = true;
   surfaceDetail(groundMaterial, focus, grain);
   surfaceDetail(terrainPaint, focus, grain);
-  if (fixturePaint) surfaceDetail(fixturePaint, focus, grain, false);
+  surfaceDetail(fixturePaint, focus, grain, false);
 
   const contact = new T.Mesh(
     new T.CircleGeometry(0.36, 28),
