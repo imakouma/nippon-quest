@@ -2,7 +2,9 @@
 
 2026-12-15 に[青森の独立版](https://nippon-quest-bay.vercel.app/experiments/aomori-3d/index.html)を [PR #306](https://github.com/imakouma/nippon-quest/pull/306) で公開した。本編の入口は2Dのまま。通常のセーブデータを読み書きしない。
 
-## 北海道・東北・関東のダンジョン（ローカル）
+## 全国の通常ダンジョン
+
+[全47都道府県の一覧](japan-dungeon-3d.md)から、散策版の各入口と宝箱の前へ移動できる。中部以西の33府県も本編と同じ原図を使う。
 
 [恐山の火口](aomori-dungeon-3d.md)は本編と散策版で同じ原図を使う。[北海道・東北の7道県](northern-dungeon-3d.md)と[関東の1都6県](kanto-dungeon-3d.md)に対応。散策版では各地の地図か、フィールド上のダンジョン入口から入る。
 

@@ -1,19 +1,5 @@
 import { render } from 'preact';
 import messages from '../../../content/i18n/ja.json';
-import hokkaidoBoss from '../../../content/monsters/hokkaido-boss-higuma-daio.json';
-import aomoriBoss from '../../../content/monsters/aomori-boss-tsugaru-no-nushi.json';
-import iwateBoss from '../../../content/monsters/iwate-boss-konjiki-no-tora.json';
-import miyagiBoss from '../../../content/monsters/miyagi-boss-mikazuki-shogun.json';
-import akitaBoss from '../../../content/monsters/akita-boss-namahage-ou.json';
-import yamagataBoss from '../../../content/monsters/yamagata-boss-juhyo-no-kami.json';
-import fukushimaBoss from '../../../content/monsters/fukushima-boss-tsurugajo-no-nushi.json';
-import ibarakiBoss from '../../../content/monsters/ibaraki-boss-tsukuba-gama-o.json';
-import tochigiBoss from '../../../content/monsters/tochigi-boss-kegon-ryuo.json';
-import gunmaBoss from '../../../content/monsters/gunma-boss-gankake-daruma.json';
-import saitamaBoss from '../../../content/monsters/saitama-boss-yomatsuri-daio.json';
-import chibaBoss from '../../../content/monsters/chiba-boss-shoyu-ryu.json';
-import tokyoBoss from '../../../content/monsters/tokyo-boss-mihara-no-nushi.json';
-import kanagawaBoss from '../../../content/monsters/kanagawa-boss-yokohama-shishi-oh.json';
 import type { DungeonId } from '../../../src/shared/walkDungeons';
 import dungeons from '../content/dungeons.json';
 import aomori from '../../../content/prefectures/aomori.json';
@@ -24,29 +10,17 @@ import { displayText } from '../../../src/ui/ruby';
 import controls from '../content/appleTown.json';
 import labels from '../content/ja.json';
 import { FieldInput, swipeTurn } from '../input';
-import { routeFor } from '../regions';
+import { areas, routeFor } from '../regions';
 import { createFieldRenderer } from '../renderer';
 import { Orbit, Walk, type Point } from '../walk';
 import { dungeonPlan } from './plan';
 import '../interior/room.css';
 import './style.css';
 
-const bosses = {
-  hokkaido: hokkaidoBoss,
-  aomori: aomoriBoss,
-  iwate: iwateBoss,
-  miyagi: miyagiBoss,
-  akita: akitaBoss,
-  yamagata: yamagataBoss,
-  fukushima: fukushimaBoss,
-  ibaraki: ibarakiBoss,
-  tochigi: tochigiBoss,
-  gunma: gunmaBoss,
-  saitama: saitamaBoss,
-  chiba: chibaBoss,
-  tokyo: tokyoBoss,
-  kanagawa: kanagawaBoss,
-};
+const bosses = import.meta.glob<string>('../../../content/monsters/*-boss-*.json', {
+  eager: true,
+  import: 'name',
+});
 const inscription =
   aomori.events.find((e) => e.trigger.objectName === 'ev_osorezan')?.dialogue?.[0]?.text ??
   dungeons.aomori.hint;
@@ -59,7 +33,7 @@ export function playDungeon(
 ) {
   const field = routeFor(id, 'from_dungeon');
   const plan = dungeonPlan(id);
-  const boss = bosses[id];
+  const bossName = bosses['../../../content/monsters/' + areas[id].area.boss + '.json']!;
   document.title = canvas.ariaLabel = displayText(dungeons[id].name);
   canvas.dataset.dungeon = id;
   const layer = document.getElementById('ui-layer')!;
@@ -90,7 +64,7 @@ export function playDungeon(
         note = format(messages.field.chestOpen, { item: chest.item, n: chest.quantity });
       }
     } else if (plan.event && nearby(plan.event)) note = inscription;
-    else if (nearby(plan.boss)) note = format(labels.dungeonBoss, { name: boss.name });
+    else if (nearby(plan.boss)) note = format(labels.dungeonBoss, { name: bossName });
     update();
   }
   function update() {
