@@ -1,4 +1,5 @@
 import { paintCostumeDetail } from './heroCostumeDetail';
+import { drawHeroBody } from './heroBody';
 import { paintBarberHairDetail } from './heroBarberHair';
 import { BARBER_HAIR_STYLE_COUNT, STARTER_HAIR_STYLE_COUNT } from '../shared/haruAppearance';
 import {
@@ -13,6 +14,7 @@ import {
   type Look,
 } from './characters';
 
+export { heroHeadOffset } from './heroBody';
 export const HERO_DETAIL = 4;
 export const HERO_DETAIL_W = HERO_W * HERO_DETAIL;
 export const HERO_DETAIL_H = HERO_H * HERO_DETAIL;
@@ -215,7 +217,9 @@ export function heroDetailSheet(look: Look, battle: boolean | 'rear' = false): H
   const frameCtx = frameCanvas.getContext('2d', { willReadFrequently: true })!;
   frameCtx.imageSmoothingEnabled = false;
 
-  const getFrames = (appearance: Look) => {
+  const getFrames = (look: Look) => {
+    // 原画がある場合だけ、全レイヤーを合成した高解像度のコマで体型を反映する。
+    const appearance = sources && look.bodyType ? { ...look, bodyType: 0 } : look;
     if (!rear) return battle ? battleFrames(appearance) : walkFrames(appearance, true);
     const walk = walkFrames(appearance, true);
     return rearPoses.map((pose) => walk[pose]!);
@@ -291,7 +295,10 @@ export function heroDetailSheet(look: Look, battle: boolean | 'rear' = false): H
       }),
     );
     if (sources && look.costumes?.length) paintCostumeDetail(frameCtx, grid, appearanceGrid, HERO_DETAIL);
-    ctx.drawImage(frameCanvas, (i % cols) * HERO_DETAIL_W, Math.floor(i / cols) * HERO_DETAIL_H);
+    const x = (i % cols) * HERO_DETAIL_W;
+    const y = Math.floor(i / cols) * HERO_DETAIL_H;
+    if (sources && look.bodyType) drawHeroBody(ctx, frameCanvas, x, y, look.bodyType);
+    else ctx.drawImage(frameCanvas, x, y);
   });
   return canvas;
 }

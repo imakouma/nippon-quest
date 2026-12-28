@@ -77,7 +77,7 @@ test('新規ゲーム設定は大きな選択肢と読み上げ可能な選択�
   const setup = page.getByRole('dialog', { name: /たびの じゅんび/ });
   await expect(setup).toBeVisible();
   await expect(setup).toHaveAttribute('aria-modal', 'true');
-  const firstControl = setup.getByRole('button', { name: 'かみがた 1', exact: true });
+  const firstControl = setup.getByRole('button', { name: 'たいけい：ふつう', exact: true });
   await expect(firstControl).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(setup.getByRole('button', { name: 'はじめる' })).toBeFocused();
@@ -85,6 +85,8 @@ test('新規ゲーム設定は大きな選択肢と読み上げ可能な選択�
   await expect(firstControl).toBeFocused();
   await expect(setup.getByRole('img', { name: /しゅじんこうの みため/ })).toBeVisible();
 
+  await expect(firstControl).toHaveAttribute('aria-pressed', 'true');
+  await setup.getByRole('button', { name: 'つぎへ' }).click();
   const colorChoice = setup.getByRole('button', { name: /^かみ 2$/ });
   const shapeChoice = setup.getByRole('button', { name: /かみがた 1/ });
   const next = setup.getByRole('button', { name: 'つぎへ' });

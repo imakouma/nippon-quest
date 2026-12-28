@@ -15,6 +15,15 @@ const shinLength = hipHeight - thighLength - ankleHeight;
 const tau = Math.PI * 2;
 const fabric = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.87 });
 
+// Width at the collar and coat hem, limb dimensions and relaxed arm angle.
+// The eyes, collar and feet stay anchored independently of the coat length.
+const fits = [
+  { shoulder: 1, hem: 1, trunk: 1, sleeve: 1, angle: 0.62, legs: 1, stance: 1 },
+  { shoulder: 0.78, hem: 0.8, trunk: 1.01, sleeve: 0.76, angle: 0.45, legs: 1.055, stance: 0.8 },
+  { shoulder: 0.9, hem: 1.22, trunk: 0.94, sleeve: 0.96, angle: 0.66, legs: 0.95, stance: 1 },
+  { shoulder: 0.8, hem: 0.86, trunk: 0.8, sleeve: 0.82, angle: 0.53, legs: 0.8, stance: 0.84 },
+] as const;
+
 // Work in the front view's pixel coordinates, measured up from the soles.
 // Bake each rigid set of surfaces to one draw call, keeping the pivots free to move.
 function part() {
@@ -162,7 +171,8 @@ function makeTorso(torso: T.Group, skin: number, jacket: number) {
   body.oval(0x3467a1, [0, 320, 65], [10.7, 10.7, 8.6]);
   body.oval(0xd1efff, [-3.2, 324, 72.4], [2, 2, 1.4]);
   body.oval(0x3c5661, [-62, 241, 39], [14, 3.3, 3], 0.73, -0.46);
-  body.finish(torso, [0, 0, 0]);
+  const coat = body.finish(torso, [0, 0, 0]);
+  coat.name = 'coat';
 
   const pouch = part();
   pouch.box(0x49352f, [0, -32, 0], [58, 64, 27], 11, 0.08);
@@ -173,7 +183,36 @@ function makeTorso(torso: T.Group, skin: number, jacket: number) {
   pouch.oval(gold, [0, -30, 28], [6, 7, 4]);
   const bag = pouch.finish(torso, [47, 264, 54]);
   bag.rotation.y = 0.42;
-  return bag;
+  return { bag, coat };
+}
+
+// Fit the coat and its strap together. Reuse the same buffers when trying on a
+// different silhouette, always measuring from the original cut to avoid drift.
+function coatFitter(coat: T.Mesh) {
+  const position = coat.geometry.getAttribute('position');
+  const normal = coat.geometry.getAttribute('normal');
+  let original: { position: T.BufferAttribute; normal: T.BufferAttribute } | undefined;
+  return (shoulder: number, hem: number) => {
+    if (!original && shoulder === 1 && hem === 1) return;
+    original ??= { position: position.clone(), normal: normal.clone() };
+    const n = new T.Vector3();
+    for (let i = 0; i < position.count; i++) {
+      const x = original.position.getX(i);
+      const t = T.MathUtils.clamp((320 - position.getY(i)) / 128, 0, 1);
+      const width = shoulder + (hem - shoulder) * t * t * (3 - 2 * t);
+      const slope = ((shoulder - hem) * 6 * t * (1 - t)) / 128;
+      position.setX(i, x * width);
+      n.fromBufferAttribute(original.normal, i);
+      if (width !== 1 || slope !== 0) {
+        n.x /= width;
+        n.y -= x * slope * n.x;
+        n.normalize();
+      }
+      normal.setXYZ(i, n.x, n.y, n.z);
+    }
+    position.needsUpdate = normal.needsUpdate = true;
+    coat.geometry.boundingBox = coat.geometry.boundingSphere = null;
+  };
 }
 
 function makeArm(torso: T.Group, side: number, skin: number, jacket: number) {
@@ -192,7 +231,6 @@ function makeArm(torso: T.Group, side: number, skin: number, jacket: number) {
     [0, 0, 0],
   );
   const shoulder = sleeve.finish(torso, [side * 46, 316, 0]);
-  shoulder.rotation.z = side * 0.62;
   const arm = part();
   arm.add(
     turned([
@@ -402,21 +440,44 @@ export function createOutfit(
   torso.position.y = -206;
   root.add(waist);
   waist.add(torso);
-  const bag = makeTorso(torso, skin, jacket);
+  const { bag, coat } = makeTorso(torso, skin, jacket);
+  const fitCoat = coatFitter(coat);
+  const legs = new T.Group();
+  root.add(legs);
   const limbs = [-1, 1].map((side) => {
     const arm = makeArm(torso, side, skin, jacket);
-    const leg = makeLeg(root, side, skin);
+    const leg = makeLeg(legs, side, skin);
     const name = side > 0 ? 'left' : 'right';
     arm.elbow.name = name + 'Elbow';
     leg.knee.name = name + 'Knee';
     leg.ankle.name = name + 'Ankle';
     return { side, arm, leg };
   });
+  let fit: (typeof fits)[number] = fits[0];
+  function setBodyType(type: number) {
+    fit = fits[type] ?? fits[0];
+    const { shoulder, hem, trunk, sleeve, angle, stance } = fit;
+    fitCoat(shoulder, hem);
+    const depth = (1 + hem) / 2;
+    coat.scale.set(1, trunk, depth);
+    coat.position.y = 206 * (1 - trunk);
+    bag.position.set((47 * (shoulder + hem)) / 2, 206 + 58 * trunk, 54 * depth);
+    bag.scale.set(sleeve, trunk, depth);
+    for (const { side, arm } of limbs) {
+      arm.shoulder.position.set(side * 46 * shoulder, 206 + 110 * trunk, 0);
+      arm.shoulder.scale.set(sleeve, trunk, sleeve);
+      arm.shoulder.rotation.z = side * angle;
+    }
+    // The solver works in rig coordinates, so the contact plane remains y=0.
+    legs.scale.set(stance, fit.legs, 1);
+    waist.position.y = hipHeight * fit.legs;
+    return 144 * (trunk - 1);
+  }
   function animate(phase: number, weight: number, breath: number) {
     const stride = Math.sin(phase);
     const passing = Math.cos(phase);
     const height = hipHeight - weight * (3 + 14 * stride ** 2);
-    waist.position.set(-4 * passing * weight, height + 2 * breath, 0);
+    waist.position.set(-4 * passing * weight, height * fit.legs + 2 * breath, 0);
     waist.rotation.set(0.067 * weight, 0.095 * stride * weight, 0.03 * passing * weight);
     bag.rotation.x = (0.105 * stride - 0.055 * passing) * weight;
     for (const { side, arm, leg } of limbs) {
@@ -426,5 +487,12 @@ export function createOutfit(
       poseLeg(leg, height, swing, side * passing, weight);
     }
   }
-  return { torso, animate };
+  return {
+    torso,
+    animate,
+    setBodyType,
+    get hipOffset() {
+      return hipHeight * (fit.legs - 1);
+    },
+  };
 }

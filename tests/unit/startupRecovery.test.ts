@@ -41,6 +41,11 @@ describe('起動復帰用の一時データ', () => {
       slot: 1,
       options: { name: 'ハル', grade: 3, appearance: { hair: 8, skin: 0, cloth: 0 } },
     },
+    {
+      type: 'start',
+      slot: 1,
+      options: { name: 'ハル', grade: 3, appearance: { hair: 1, skin: 1, cloth: 5, bodyType: 4 } },
+    },
   ])('JSONとして読めても契約外の再試行データは捨てる: %j', (action) => {
     sessionStorage.setItem('nq:retry-title-action', JSON.stringify(action));
 
@@ -56,7 +61,7 @@ describe('起動復帰用の一時データ', () => {
       options: {
         name: 'ハル',
         grade: 3,
-        appearance: { hair: 7, skin: 6, cloth: 9, hairStyle: 3, eyes: 2 },
+        appearance: { hair: 7, skin: 6, cloth: 9, hairStyle: 3, eyes: 2, bodyType: 3 },
       },
     },
   ])('契約内の再試行データは一度だけ取り出せる: %j', (action) => {
