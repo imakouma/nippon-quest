@@ -53,6 +53,11 @@
 #ui-layer:has(.orchard-chooser) .nq-orchard .nq-party {
   top: 72px;
 }
+/* The opaque chooser covers the entire field. A zero-size canvas skips the
+   background WebGL pass until the player closes the chooser. */
+#ui-layer:has(.orchard-selection) .nq-orchard-field > canvas {
+  display: none;
+}
 .orchard-selection {
   position: absolute;
   inset: 0;

@@ -9,6 +9,7 @@
  *   T 服  t 服のかげ  R スカーフ  Y リュック  y リュックのかげ  B ズボン  K くつ
  * 主人公は 24×32 の コマ（HERO_FRAME）で、めいさんひんの そうびを 着ると 絵が かわる（costumes.ts）。
  */
+import { BARBER_HAIR_COLORS, STARTER_HAIR_STYLE_COUNT } from '../shared/haruAppearance';
 import {
   COSTUME_ART,
   COSTUME_ORDER,
@@ -18,6 +19,7 @@ import {
   type CostumeView,
 } from './costumes';
 import { makeGrid, outline, paint, sheetCanvas, type Grid } from './grid';
+import { paintBarberHair } from './heroBarberHair';
 import { NQ, shadeOf } from './palette';
 
 export const CHAR_W = 16;
@@ -249,6 +251,7 @@ export const HERO_HAIR = [
   NQ.berry,
   NQ.indigo,
 ] as const;
+export const BARBER_HAIR = [...HERO_HAIR, ...BARBER_HAIR_COLORS] as const;
 export const HERO_SKIN = [
   NQ.cream,
   NQ.skinLight,
@@ -270,7 +273,7 @@ export const HERO_CLOTH = [
   NQ.violet,
   NQ.berry,
 ] as const;
-export const HERO_HAIR_STYLES = 4;
+export const HERO_HAIR_STYLES = STARTER_HAIR_STYLE_COUNT;
 export const HERO_EYE_STYLES = 3;
 
 /** GameState.player.appearance */
@@ -299,9 +302,9 @@ export function heroLook(a: HeroAppearance, equipment: HeroEquipment = {}): Look
   const costumes = heroCostumeIds(equipment).map((id) => COSTUME_ART[id]!);
   return {
     costumes,
-    hair: HERO_HAIR[a.hair] ?? NQ.hairBrown,
+    hair: BARBER_HAIR[a.hair] ?? NQ.hairBrown,
     skin: HERO_SKIN[a.skin] ?? NQ.skinLight,
-    cap: costumes.some((c) => c.slot === 'head') || (a.hairStyle ?? 0) > 0 ? null : cloth,
+    cap: null,
     top: cloth,
     scarf: NQ.paper,
     pack: NQ.bark,
@@ -504,6 +507,8 @@ function frame(top: Rows, legs: Rows, l: Look, colors: Record<string, string>, o
   const g = makeGrid(o.size.w, o.size.h);
   paint(g, [...top, ...dressLegs(legs, costumes)], colors, o.size.ox, o.size.oy);
   if (o.walkColumn !== undefined) swingHands(g, l, o.view === 'side', o.walkColumn);
+  if (o.size === HERO_FRAME && l.hairStyle !== undefined && l.hairStyle >= HERO_HAIR_STYLES)
+    paintBarberHair(g, o.view, l.hairStyle, l.hair, colors.h!);
   for (const c of costumes) c.draw?.(g, o.view, o.pose, colors);
   outline(g, NQ.ink);
   if (o.mirror) for (const row of g) row.reverse();

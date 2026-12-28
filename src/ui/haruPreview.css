@@ -1,0 +1,48 @@
+.nq-haru-preview {
+  display: grid;
+  place-items: center;
+  width: min(100%, 276px);
+  aspect-ratio: 24/25;
+}
+.nq-haru-preview > canvas:not([hidden]) {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.nq-haru-preview > canvas[data-hair-style] {
+  image-rendering: auto;
+  touch-action: none;
+  cursor: grab;
+}
+.nq-haru-preview > canvas:active {
+  cursor: grabbing;
+}
+.nq-barber-preview .nq-haru-preview {
+  width: 180px;
+}
+.nq-barber-preview .nq-haru-preview > img {
+  width: 128px;
+  height: 160px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.nq-look-preview:has(canvas[data-hair-style]:not([hidden])),
+.nq-barber-preview .nq-haru-preview:has(canvas[data-hair-style]:not([hidden])) {
+  background: radial-gradient(ellipse at 50% 35%, #fffdf1, #d3e6df);
+}
+.nq-barber-preview:has(canvas[data-hair-style]:not([hidden])) {
+  background: #19243c;
+}
+.nq-step-shapes img {
+  display: block;
+  width: 100%;
+  background: #d7e9e2;
+  image-rendering: auto;
+}
+.nq-barber-choice > img.nq-haru-cut {
+  height: 36px;
+  width: 36px;
+  background: #d7e9e2;
+  image-rendering: auto;
+  object-fit: cover;
+}

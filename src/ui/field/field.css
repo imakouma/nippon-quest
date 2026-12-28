@@ -850,7 +850,7 @@
   overflow-wrap: anywhere;
 }
 
-/* ───── 床屋：主人公を見ながら、5部位だけを横に選ぶ ───── */
+/* ───── 床屋：主人公を見ながら髪色と髪型を試す ───── */
 .nq-barber {
   display: grid;
   width: 912px;
@@ -865,14 +865,21 @@
   align-items: center;
   gap: 12px;
 }
-.nq-barber-head .nq-back {
+.nq-barber-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin-left: auto;
+  margin-right: 12px;
+  font-size: 18px;
+  color: var(--nq-yellow);
+  white-space: nowrap;
 }
 .nq-barber-main {
   display: grid;
   min-height: 0;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: 238px minmax(0, 1fr);
+  gap: 12px;
 }
 .nq-barber-preview {
   display: flex;
@@ -899,68 +906,91 @@
 }
 .nq-barber-name {
   color: var(--nq-yellow);
-  font-size: 24px;
-  line-height: 28px;
+  font-size: 18px;
+  line-height: 24px;
   text-align: center;
+  text-wrap: balance;
 }
 .nq-barber-controls {
   display: grid;
   min-width: 0;
-  align-content: center;
-  gap: 6px;
+  min-height: 0;
+  grid-template-rows: 138px minmax(0, 1fr);
+  gap: 8px;
 }
-.nq-barber-controls fieldset {
+.nq-barber-group {
   display: grid;
   min-width: 0;
-  min-height: 54px;
-  margin: 0;
-  padding: 4px 8px;
-  grid-template-columns: 84px minmax(0, 1fr);
-  align-items: center;
-  border: 3px solid var(--nq-slate);
+  padding: 4px 10px 8px;
+  grid-template-rows: 24px minmax(0, 1fr);
+  gap: 4px;
+  background: #141d32;
 }
-.nq-barber-controls legend {
-  display: contents;
-  color: var(--nq-cream);
-  font-size: 24px;
+.nq-barber-group > span {
+  color: var(--nq-white);
+  font-size: 18px;
+  line-height: 24px;
 }
 .nq-barber-options {
-  display: flex;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
   min-width: 0;
-  justify-content: center;
-  gap: 4px;
+  gap: 8px;
 }
 .nq-barber-choice {
   position: relative;
   display: grid;
-  width: 44px;
-  height: 44px;
+  min-width: 0;
+  min-height: 0;
   padding: 0;
   place-items: center;
   border: 3px solid var(--nq-slate);
   background: #18203a;
   cursor: pointer;
 }
-.nq-barber-choice > img {
-  width: 36px;
-  height: 36px;
+.nq-barber-shapes .nq-barber-choice {
+  grid-template-rows: minmax(0, 1fr) 24px;
+}
+.nq-barber-choice > img:not(.nq-picon) {
+  width: 56px;
+  height: 100%;
   object-fit: contain;
   image-rendering: pixelated;
 }
-.nq-barber-choice > span {
+.nq-barber-shapes .nq-barber-choice > img.nq-haru-cut {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: auto;
+}
+.nq-barber-shape-name {
+  font-size: 18px;
+  line-height: 24px;
+  color: var(--nq-white);
+  white-space: nowrap;
+}
+.nq-barber-star {
   position: absolute;
-  right: -2px;
-  bottom: -2px;
-  color: #1a1428;
+  top: 4px;
+  left: 4px;
+  pointer-events: none;
+}
+.nq-barber-mark {
+  position: absolute;
+  right: -1px;
+  top: -1px;
+  padding: 0 2px;
+  color: var(--nq-ink);
   background: var(--nq-yellow);
-  font-size: 12px;
+  font-size: 16px;
+  line-height: 20px;
 }
 .nq-barber-choice[aria-pressed='true'] {
   border-color: var(--nq-yellow);
 }
 .nq-barber-choice.nq-focus,
 .nq-barber-choice:focus-visible {
-  outline: 3px solid var(--nq-white);
+  outline: 2px solid var(--nq-white);
   outline-offset: 1px;
 }
 .nq-barber-foot .nq-wmap-keys {

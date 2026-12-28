@@ -1,4 +1,6 @@
 import { paintCostumeDetail } from './heroCostumeDetail';
+import { paintBarberHairDetail } from './heroBarberHair';
+import { BARBER_HAIR_STYLE_COUNT, STARTER_HAIR_STYLE_COUNT } from '../shared/haruAppearance';
 import {
   battleFrames,
   heroKey,
@@ -222,16 +224,20 @@ export function heroDetailSheet(look: Look, battle: boolean | 'rear' = false): H
   const unequipped = look.costumes?.length ? getFrames({ ...look, costumes: [] }) : selected;
   const frontFrames =
     !battle && sources && look.eyes ? getFrames({ ...look, costumes: [], eyes: 0 }) : undefined;
-  const styleIndex = (look.hairStyle ?? 0) - 1;
+  const style = look.hairStyle ?? 0;
+  const barber = style >= STARTER_HAIR_STYLE_COUNT && style < BARBER_HAIR_STYLE_COUNT;
+  // Use the matching face and fringe with the new hair, including its authored iris positions.
+  const styleIndex = (barber ? (style === 7 ? 3 : 1) : style) - 1;
   const styleSource = walkStyles[styleIndex];
   const battleSource =
     battle && !rear ? (styleIndex < 0 ? defaultBattleStyle : battleStyles[styleIndex]) : undefined;
-  const base = getFrames({ ...look, costumes: [], hairStyle: styleSource ? look.hairStyle : 0, eyes: 0 });
+  const base = getFrames({ ...look, costumes: [], hairStyle: styleSource || barber ? style : 0, eyes: 0 });
   const regularBase =
-    styleSource && battle ? getFrames({ ...look, costumes: [], hairStyle: 0, eyes: 0 }) : base;
+    styleSource && battle && !barber ? getFrames({ ...look, costumes: [], hairStyle: 0, eyes: 0 }) : base;
   selected.forEach((grid, i) => {
     frameCtx.clearRect(0, 0, HERO_DETAIL_W, HERO_DETAIL_H);
     if (sources) {
+      const pose = rear ? rearPoses[i]! : battle ? [4, 3, 5, 12, 13, 14][i]! : i;
       if (battleSource && i >= 3) {
         frameCtx.drawImage(battleSource, (i - 3) * 96, 0, 96, 96, 0, 30, 96, 96);
       } else if (battle && !rear && i >= 3) {
@@ -248,7 +254,6 @@ export function heroDetailSheet(look: Look, battle: boolean | 'rear' = false): H
           pose >= 4 ? 101 : 104,
         );
       } else {
-        const pose = rear ? rearPoses[i]! : battle ? [4, 3, 5][i]! : i;
         frameCtx.drawImage(
           styleSource ?? sources[0],
           (pose % 3) * 96,
@@ -270,6 +275,7 @@ export function heroDetailSheet(look: Look, battle: boolean | 'rear' = false): H
         if (look.faceShape) shapeFrontJaw(pixels, original, look.faceShape);
       }
       frameCtx.putImageData(pixels, 0, 0);
+      if (barber) paintBarberHairDetail(frameCtx, style, look.hair, pose);
     }
     const appearanceGrid = sources ? ((i < 3 ? frontFrames?.[i] : undefined) ?? unequipped[i]!) : grid;
     appearanceGrid.forEach((row, y) =>

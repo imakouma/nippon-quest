@@ -3,6 +3,7 @@
  * 個人情報は一切入れない（GDD §8：ログイン不要・端末内保存）。
  */
 import { z } from 'zod/v3';
+import { BARBER_HAIR_COLOR_COUNT, BARBER_HAIR_STYLE_COUNT } from '../../shared/haruAppearance';
 import {
   gradeSchema,
   idSchema,
@@ -78,10 +79,19 @@ export const gameStateSchema = z.object({
   player: z.object({
     name: z.string().min(1).max(6),
     appearance: z.object({
-      hair: z.number().int().min(0).max(7),
+      hair: z
+        .number()
+        .int()
+        .min(0)
+        .max(BARBER_HAIR_COLOR_COUNT - 1),
       skin: z.number().int().min(0).max(6),
       cloth: z.number().int().min(0).max(9),
-      hairStyle: z.number().int().min(0).max(3).default(0),
+      hairStyle: z
+        .number()
+        .int()
+        .min(0)
+        .max(BARBER_HAIR_STYLE_COUNT - 1)
+        .default(0),
       eyes: z.number().int().min(0).max(2).default(0),
       eyeColor: z.number().int().min(0).max(7).optional(),
       faceShape: z.number().int().min(0).max(2).optional(),

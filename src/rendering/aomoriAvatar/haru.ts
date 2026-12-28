@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { HARU_APPEARANCE } from '../../shared/haruAppearance';
 import { heroLook, type HeroAppearance } from '../characters';
 import { HERO_IRIS_COLORS } from '../heroHighDetail';
 import { createFace } from './face';
@@ -9,15 +10,17 @@ export function createHaru(appearance?: HeroAppearance) {
   const root = new T.Group();
   root.scale.setScalar(1 / 275);
   const look = appearance && heroLook(appearance);
-  const outfit = createOutfit(root, look?.skin, look?.top);
-  const { face, blink } = createFace(
+  // Use the model sheet's shading for each original swatch, even when a different part changes.
+  const skin = appearance?.skin === HARU_APPEARANCE.skin ? undefined : look?.skin;
+  const jacket = appearance?.cloth === HARU_APPEARANCE.cloth ? undefined : look?.top;
+  const outfit = createOutfit(root, skin, jacket);
+  const { face, blink, material, setHairStyle, setEyes, setFaceShape } = createFace(
     look && {
-      skin: look.skin,
-      hair: look.hair,
-      cap: look.cap ?? undefined,
+      skin,
+      hair: appearance?.hair === HARU_APPEARANCE.hair ? undefined : look.hair,
       hairStyle: look.hairStyle ?? 0,
       eyes: look.eyes ?? 0,
-      iris: HERO_IRIS_COLORS[look.eyeColor ?? 0] ?? HERO_IRIS_COLORS[0],
+      iris: look.eyeColor ? HERO_IRIS_COLORS[look.eyeColor] : undefined,
       jaw: look.faceShape ?? 0,
     },
   );
@@ -58,5 +61,12 @@ export function createHaru(appearance?: HeroAppearance) {
     blink(Math.max(0, 1 - Math.abs((elapsedSeconds % 3.9) - 3.65) * 13));
   }
   animate(0, 0, false);
-  return { root, animate };
+  function dispose() {
+    root.traverse((object) => {
+      if (object instanceof T.Mesh) object.geometry.dispose();
+    });
+    // The face owns its material. The outfit's fabric is shared across actors.
+    material.dispose();
+  }
+  return { root, animate, setHairStyle, setEyes, setFaceShape, dispose };
 }
