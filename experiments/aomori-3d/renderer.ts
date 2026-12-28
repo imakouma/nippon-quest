@@ -225,5 +225,8 @@ export function createFieldRenderer(
     renderer.dispose();
     renderer.forceContextLoss();
   }
-  return { frame, guide, scene, dispose, animate: renderer.setAnimationLoop.bind(renderer) };
+  function refreshShadows() {
+    renderer.shadowMap.needsUpdate = true;
+  }
+  return { frame, guide, scene, dispose, refreshShadows, animate: renderer.setAnimationLoop.bind(renderer) };
 }

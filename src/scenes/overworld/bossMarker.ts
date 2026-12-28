@@ -45,6 +45,7 @@ export function createBossMarker(scene: Phaser.Scene, x: number, y: number, rng:
     const origin = monsterBodyOrigin(bounds, sprite.width, sprite.height);
     sprite.setOrigin(origin.x, origin.y).setScale(monsterImageScale(bounds.width, bounds.height, 24, 1));
     sprite.setDepth(y).setData(ENEMY_BILLBOARD_DATA_KEY, true);
+    sprite.setData('fieldBossId', monster.id);
     return { parts: [sprite] };
   }
 
