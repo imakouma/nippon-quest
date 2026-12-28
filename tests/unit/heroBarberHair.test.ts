@@ -38,7 +38,8 @@ describe('床屋専用の髪型・髪色', () => {
       const shapes = [4, 5, 6, 7].map((style) => {
         const pixels: number[] = [];
         let mirrored = false;
-        const ctx = {
+        const ctx: Parameters<typeof paintBarberHairDetail>[0] = {
+          fillStyle: '',
           globalCompositeOperation: 'source-over',
           save() {},
           restore() {},
@@ -62,7 +63,7 @@ describe('床屋専用の髪型・髪色', () => {
             pixels.push(y * 96 + x);
           },
         };
-        paintBarberHairDetail(ctx as CanvasRenderingContext2D, style, BARBER_HAIR[8], pose);
+        paintBarberHairDetail(ctx, style, BARBER_HAIR[8], pose);
         expect(pixels.length).toBeGreaterThan(0);
         return pixels.join(',');
       });
