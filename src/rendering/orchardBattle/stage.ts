@@ -292,6 +292,9 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
     });
   }
   return {
+    get activeIndex() {
+      return index;
+    },
     get reserves(): readonly number[] {
       return waiting;
     },
