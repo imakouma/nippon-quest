@@ -338,12 +338,21 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px;
   }
-  /* Keep the town and dungeon together below the eleven or twelve map destinations. */
-  .travel-routes:is([data-group='chubu'], [data-group='kyushu']):has(a[href^='?dungeon=']) {
+  /* Fit the town and dungeon on one row, leaving space for the northern boss. */
+  .travel-routes:has(> a[href^='?dungeon=']) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .travel-routes:is([data-group='chubu'], [data-group='kyushu']) > :is(a[href^='?town='], a[href^='?dungeon=']) {
-    grid-column: span 2;
+  /* The last column also holds 伊豆・小笠原 and part of Tochigi's long dungeon name. */
+  .travel-routes[data-group='kanto']:has(> a[href^='?dungeon=']) {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.6fr);
+  }
+  .travel-routes[data-group='north']:has(> a[href^='?dungeon=']) > :nth-child(2),
+  .travel-routes:has(> a[href^='?dungeon=']) > a[href^='?town='] {
+    grid-column: 1 / 3;
+  }
+  .travel-routes:has(> a[href^='?dungeon=']) > a[href^='?dungeon='] {
+    grid-column: 3 / -1;
+    font-size: clamp(14px, 2.25cqw, 15px);
   }
   .travel-routes .nq-opt,
   #ui-layer .travel-routes .travel-groups .nq-opt,

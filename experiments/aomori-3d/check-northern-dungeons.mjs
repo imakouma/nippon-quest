@@ -163,7 +163,12 @@ async function check(page, profile, name, id) {
   await expect(link).toBeVisible();
   await page.evaluate(() => document.fonts.ready.then(() => true));
   await expect(link).toBeInViewport({ ratio: 0.98 });
-  expect(await link.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  const clipped = await page
+    .locator('.travel-routes .nq-opt')
+    .evaluateAll((links) =>
+      links.filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent),
+    );
+  expect(clipped, id + ' map labels must fit their buttons').toEqual([]);
   await page.screenshot({ path: output + '/' + name + '-' + id + '-map.png', scale: 'css' });
   await press(link);
   await at(spawn);
