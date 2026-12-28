@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { InstancedMesh } from 'three';
+import type { InstancedMesh } from 'three';
 import { lavaWalls } from './basalt';
 import { dungeonPlan } from './plan';
 
