@@ -313,10 +313,15 @@ describe('フィールドメニューの表示モデル', () => {
     });
   });
 
-  it('床屋を5部位の有料選択肢へ変換する', () => {
+  it('床屋では髪色12色と髪型8種から選び、現在値は各1件だけ', () => {
     const rows = barberRows(game(), (look) => `${look.hair}-${look.skin}-${look.cloth}`, 30);
-    expect(rows).toHaveLength(32);
-    expect(rows.filter((entry) => entry.tag)).toHaveLength(5);
+    const counts = { hair: 12, hairStyle: 8 };
+    expect(rows).toHaveLength(20);
+    for (const [part, count] of Object.entries(counts)) {
+      const options = rows.filter((entry) => entry.key.startsWith(`look:${part}:`));
+      expect(options).toHaveLength(count);
+      expect(options.filter((entry) => entry.tag)).toHaveLength(1);
+    }
     expect(rows.filter((entry) => entry.action?.ok).length).toBeGreaterThan(0);
   });
 });

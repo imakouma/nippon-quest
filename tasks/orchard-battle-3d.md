@@ -198,7 +198,7 @@
 
 ### 範囲と手順
 
-- 2026-12-25。第13案と同じ手順で、既存のブランチ・作業先とキャラ台帳を照合し、各地のデザインから立体のパーツを作り、回転表示、戦闘、選択用の見本を共通のモデルにつなぐ。ゲームはローカル確認版。アート資料室には制作状況を掲載する。
+- 2026-12-25。第13案と同じ手順で、既存のブランチ・作業先とキャラ台帳を照合し、各地のデザインから立体のパーツを作り、回転表示、戦闘、選択用の見本を共通のモデルにつないだ。4174での確認後、本編と体験バトルに公開した。
 - 青森を除く北海道・東北、関東、新潟、山梨、長野、静岡と地方ボスの計188体、変身後22形態を新たに造形。例として、伊達政宗には三日月と眼帯、伊能忠敬には方位盤と地図、真田幸村には鹿角・六文銭・十文字槍を組み合わせた。
 - [北海道のキタコンから始める](http://127.0.0.1:4174/?debug=battle&battleView=3d&party=aomori&enemy=hokkaido-kitakon&arena=forest&lv=5&pick=1)。岩手の御三家3体は既存モデルを再利用。青森30体・西日本321体を含む計542体から選択できる。東北のロクフユノオウは元の姿、炎、春の順に確認できる。戦闘開始時は通常の姿で、変身は本編の戦闘イベントに従う。
 - [造形の入口](../src/rendering/orchardBattle/battleModel.ts) と [ページの一覧](../src/rendering/orchardBattle/eastRoster.ts)。選択画像は作業用Viteのポートに合わせて `node scripts/render-orchard-picker.mjs 4189 --east` で生成する。
@@ -207,4 +207,5 @@
 
 - 全キャラの登録照合、東日本の頂点・奥行き・接地・形状と画像の検査を含む関連9ファイル36件が成功。福島のツルガジョウノヌシは変身後に翼を上げ、金の羽と光を追加。名前が横にはみ出した一覧を4列に調整した。
 - [アート資料室 v40](https://nihon-quest-art-library.imamurakouma623.chatgpt.site/#east-models) に北海道と宮城の見本とローカル版の制作状況を掲載。ストーリー、技の内容と資料室の入口は変更なし。
+- [本番の体験バトル](https://nippon-quest-bay.vercel.app/?debug=battle&battleView=3d&party=aomori&enemy=hokkaido-kitakon&arena=forest&lv=5&pick=1) は [PR #318](https://github.com/imakouma/nippon-quest/pull/318) で公開。主人公の外見を引き継ぐ #317 と統合し、検証した版と main の `04ee02883` のファイル一致と Vercel 本番2件の配信成功を確認した。本番URLでも下記2機種相当で3D表示と出題までの操作を確認し、体験後のセーブ件数はどちらも0件。3D非対応時の静止画と通常戦闘への切り替えは公開前の検証用ブラウザで確認した。
 - iPhone 13相当のWebKitとPixel 5相当のChromiumで、縦の回転案内、横の[北海道の一覧](../docs/verification/orchard-battle-3d/east-hokkaido.png)、回転、[地方ボスの2段階変身](../docs/verification/orchard-battle-3d/east-rokufuyu.png)、[東京のムササビュン戦](../docs/verification/orchard-battle-3d/east-tokyo.png)、技のタップと出題までを確認。WebKit 2359は空ページでも起動時に異常終了したため、対応するPlaywrightとWebKit 2248で同じ2件を実施。スマホ実機は未検証。

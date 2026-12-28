@@ -184,6 +184,7 @@ export function mountAomori3d(
 
   return {
     update,
+    setAppearance: view.setAppearance,
     dispose() {
       canvas.remove();
       for (const item of materials.values()) {
