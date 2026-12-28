@@ -227,11 +227,15 @@ export function createFieldRenderer(
     renderer.dispose();
     renderer.forceContextLoss();
   }
+  function refreshShadows() {
+    renderer.shadowMap.needsUpdate = true;
+  }
   return {
     frame,
     guide,
     scene,
     dispose,
+    refreshShadows,
     setAppearance: hero.setAppearance,
     animate: renderer.setAnimationLoop.bind(renderer),
   };
