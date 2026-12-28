@@ -30,8 +30,15 @@ export function preloadRegionBossVisuals(
 }
 
 /** フィールドのボスを、敵の姿かオーラ付きのマークで表示する。 */
-export function createBossMarker(scene: Phaser.Scene, x: number, y: number, rng: Rng, monster?: Monster) {
-  if (monster) {
+export function createBossMarker(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  rng: Rng,
+  monster: Monster,
+  showMonster: boolean,
+) {
+  if (showMonster) {
     const sprite = createMonsterSprite(scene, monster.id, x, y - 1, () =>
       ensureMonsterTexture(scene.textures, monster, monster.element, MONSTER_SIZE.boss, true),
     );
@@ -73,9 +80,13 @@ export function createBossMarker(scene: Phaser.Scene, x: number, y: number, rng:
     easeParams: [3],
   });
   const halo = scene.add.image(x, y - 1, 'fld.boss.halo').setDepth(y - 1);
-  const mark = scene.add.image(x, y - 1, 'fld.boss.q').setDepth(y);
+  const mark = scene.add
+    .image(x, y - 1, 'fld.boss.q')
+    .setDepth(y)
+    .setData(ENEMY_BILLBOARD_DATA_KEY, true)
+    .setData('fieldBossId', monster.id);
   scene.tweens.add({
-    targets: [mark, halo, glow],
+    targets: [halo, glow],
     y: y - 3,
     yoyo: true,
     repeat: -1,

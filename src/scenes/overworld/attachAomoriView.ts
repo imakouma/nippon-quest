@@ -2,6 +2,7 @@ import { isWalkDungeon } from '../../shared/walkDungeons';
 import { isWalkTown } from '../../shared/walkTowns';
 import Phaser from 'phaser';
 import { ENEMY_BILLBOARD_DATA_KEY } from '../../rendering/overworld/terrainMeshGeometry';
+import { attachFieldBossModels } from './attachFieldBossModels';
 import type { AppleDoorPorts } from './appleDoor';
 import type { PlayerLocomotionController } from './playerLocomotionController';
 
@@ -29,7 +30,10 @@ export function attachAomoriView(
   const town = isWalkTown(region) ? region : undefined;
   const caveId = mapKey.endsWith('-dungeon') ? mapKey.slice(0, -8) : null;
   const dungeon = isWalkDungeon(caveId) ? caveId : undefined;
-  if (mapKey !== 'aomori-field' && !town && !dungeon) return;
+  if (mapKey !== 'aomori-field' && !town && !dungeon) {
+    if (/-(field|dungeon|secret)$/.test(mapKey)) attachFieldBossModels(scene, locomotion, tileSize, hidden);
+    return;
+  }
   const { POST_UPDATE, PAUSE, SLEEP, SHUTDOWN } = Phaser.Scenes.Events;
   let closed = false;
   let inside = () => false;
