@@ -44,11 +44,14 @@ export async function accountRequest(path: string, init?: RequestInit, owner?: s
   if (!response.ok) throw new Error(`Account request: ${response.status}`);
   return response.json() as Promise<unknown>;
 }
+// A static host has no login service. An API outage on a supported host is temporary.
+export function isGuestOnlyHost(): boolean {
+  return Boolean(globalThis.location?.hostname.endsWith('.github.io') || import.meta.env?.NQ_GUEST_PREVIEW);
+}
 export function initializeAccount(disk: AccountDisk): Promise<void> {
   if (initialized) return initialized;
   initialized = (async () => {
-    // Static hosts have no session endpoint or cloud saves to retry.
-    if (globalThis.location?.hostname.endsWith('.github.io') || import.meta.env?.NQ_GUEST_PREVIEW) {
+    if (isGuestOnlyHost()) {
       changed();
       return;
     }

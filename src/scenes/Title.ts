@@ -8,7 +8,7 @@ import { HERO_DETAIL, HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet } from '../r
  */
 import Phaser from 'phaser';
 import { h, render } from 'preact';
-import { accountSession, signIn } from '../core/state/accountSession';
+import { accountSession, isGuestOnlyHost, signIn } from '../core/state/accountSession';
 import { mountAccountPanel } from './title/accountPanel';
 import { createRng } from '../core/rng';
 import {
@@ -287,7 +287,7 @@ export class TitleScene extends Phaser.Scene {
         ],
         googleLabel: t('account.google'),
         googleDisabled: !this.saveChecked,
-        onGoogle: () => void this.openGoogle(),
+        onGoogle: isGuestOnlyHost() ? undefined : () => void this.openGoogle(),
         disabledNote: this.saveChecked
           ? null
           : t(this.saveCheckFailed ? 'ui.saveCheckFailed' : 'ui.saveChecking'),
@@ -319,7 +319,10 @@ export class TitleScene extends Phaser.Scene {
     if (!finished) console.error('[title] セーブデータを確認できませんでした');
     if (this.scene.isActive() && !this.starting && this.menuView === 'main') {
       this.mountMenu();
-      if ((firstCheck && accountSession().blocked) || new URLSearchParams(location.search).has('account'))
+      if (
+        (firstCheck && accountSession().blocked) ||
+        (!isGuestOnlyHost() && new URLSearchParams(location.search).has('account'))
+      )
         this.mountAccount();
     }
     if (!finished) {
