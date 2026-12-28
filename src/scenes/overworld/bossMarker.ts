@@ -60,7 +60,8 @@ function deferRegionBossVisuals(scene: Phaser.Scene, content: ContentIndex) {
       const placeholder = scene.add
         .image(x, y - 1, 'fld.boss.q')
         .setDepth(y)
-        .setData(ENEMY_BILLBOARD_DATA_KEY, true);
+        .setData(ENEMY_BILLBOARD_DATA_KEY, true)
+        .setData('fieldBossId', monster.id);
       const parts = [placeholder];
       const sheet = monsterAnimationSpec(monster.id)?.key;
       function refresh(finished: boolean) {
@@ -124,7 +125,7 @@ export function placeRegionBoss(
 }
 
 /** 汎用のボスをオーラ付きのマークで表示する。 */
-export function createBossMarker(scene: Phaser.Scene, x: number, y: number, rng: Rng) {
+export function createBossMarker(scene: Phaser.Scene, x: number, y: number, rng: Rng, monsterId: string) {
   const aura = scene.add.image(x, y + 5, 'fld.boss.aura').setDepth(2);
   scene.tweens.add({
     targets: aura,
@@ -149,9 +150,13 @@ export function createBossMarker(scene: Phaser.Scene, x: number, y: number, rng:
     easeParams: [3],
   });
   const halo = scene.add.image(x, y - 1, 'fld.boss.halo').setDepth(y - 1);
-  const mark = scene.add.image(x, y - 1, 'fld.boss.q').setDepth(y);
+  const mark = scene.add
+    .image(x, y - 1, 'fld.boss.q')
+    .setDepth(y)
+    .setData(ENEMY_BILLBOARD_DATA_KEY, true)
+    .setData('fieldBossId', monsterId);
   scene.tweens.add({
-    targets: [mark, halo, glow],
+    targets: [halo, glow],
     y: y - 3,
     yoyo: true,
     repeat: -1,
@@ -201,6 +206,6 @@ function createMonsterBody(scene: Phaser.Scene, x: number, y: number, monster: M
   );
   const origin = monsterBodyOrigin(bounds, sprite.width, sprite.height);
   sprite.setOrigin(origin.x, origin.y).setScale(monsterImageScale(bounds.width, bounds.height, 24, 1));
-  sprite.setDepth(y).setData(ENEMY_BILLBOARD_DATA_KEY, true);
+  sprite.setDepth(y).setData(ENEMY_BILLBOARD_DATA_KEY, true).setData('fieldBossId', monster.id);
   return sprite;
 }
