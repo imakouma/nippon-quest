@@ -19,7 +19,7 @@ export interface TitleMenuProps {
   items: TitleMenuItem[];
   googleLabel: string;
   googleDisabled: boolean;
-  onGoogle: () => void;
+  onGoogle?: () => void;
   /** えらべない項目を選んだときに出す一言 */
   disabledNote: string | null;
   credit: string;
@@ -147,20 +147,22 @@ export function TitleMenu({
       <p class="nq-title-hint nq-title-note" aria-live="polite" hidden={!note}>
         {note && <RubyLabel text={note} />}
       </p>
-      <button
-        type="button"
-        class="nq-title-google"
-        aria-label={displayText(googleLabel)}
-        aria-haspopup="dialog"
-        title={displayText(googleLabel)}
-        disabled={googleDisabled}
-        onClick={() => {
-          playSfx('select');
-          onGoogle();
-        }}
-      >
-        <img src={googleIcon} alt="" width="64" height="64" />
-      </button>
+      {onGoogle && (
+        <button
+          type="button"
+          class="nq-title-google"
+          aria-label={displayText(googleLabel)}
+          aria-haspopup="dialog"
+          title={displayText(googleLabel)}
+          disabled={googleDisabled}
+          onClick={() => {
+            playSfx('select');
+            onGoogle();
+          }}
+        >
+          <img src={googleIcon} alt="" width="64" height="64" />
+        </button>
+      )}
       <p class="nq-title-credit" aria-label={displayText(credit)}>
         <RubyLabel text={credit} />
       </p>
