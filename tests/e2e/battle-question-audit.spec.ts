@@ -328,10 +328,14 @@ test('教材画像の再試行が完了するまで問題のタイマーを開�
     await expect.poll(() => retryStarted, { timeout: 45_000 }).toBe(true);
     await expect(page.getByRole('status')).toContainText('えを よみこんでいます');
     await expect(page.getByRole('progressbar')).toHaveCount(0);
+    // ヘッダーの転送待ち（1秒）より画像準備が長引いても、準備中の表示は検査しない。
+    await page.waitForTimeout(1_200);
+    await expect(page.locator('[data-audit-status]')).toHaveAttribute('data-audit-status', 'loading');
   } finally {
     allowRetry();
   }
   await expect(page.locator('.nq-bq-head').getByRole('progressbar')).toBeVisible();
+  await expect(page.locator('[data-audit-status]')).toHaveAttribute('data-audit-status', 'complete');
   await expect
     .poll(() =>
       page

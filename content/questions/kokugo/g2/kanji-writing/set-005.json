@@ -31,9 +31,9 @@
       "mode": "trace",
       "kanji": "答",
       "reading": "こたえる",
-      "hintWord": "答[こたえる]"
+      "hintWord": "答[こた]える"
     },
-    "explanation": "「答」は「こたえる」と 読[よ]みます。"
+    "explanation": "「答える」は「こたえる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0123",
@@ -67,9 +67,9 @@
       "mode": "trace",
       "kanji": "同",
       "reading": "おなじ",
-      "hintWord": "同[おなじ]"
+      "hintWord": "同[おな]じ"
     },
-    "explanation": "「同」は「おなじ」と 読[よ]みます。"
+    "explanation": "「同じ」は「おなじ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0125",
@@ -103,9 +103,9 @@
       "mode": "trace",
       "kanji": "読",
       "reading": "よむ",
-      "hintWord": "読[よむ]"
+      "hintWord": "読[よ]む"
     },
-    "explanation": "「読」は「よむ」と 読[よ]みます。"
+    "explanation": "「読む」は「よむ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0127",
@@ -193,9 +193,9 @@
       "mode": "trace",
       "kanji": "売",
       "reading": "うる",
-      "hintWord": "売[うる]"
+      "hintWord": "売[う]る"
     },
-    "explanation": "「売」は「うる」と 読[よ]みます。"
+    "explanation": "「売る」は「うる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0132",
@@ -211,9 +211,9 @@
       "mode": "trace",
       "kanji": "買",
       "reading": "かう",
-      "hintWord": "買[かう]"
+      "hintWord": "買[か]う"
     },
-    "explanation": "「買」は「かう」と 読[よ]みます。"
+    "explanation": "「買う」は「かう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0133",
@@ -247,9 +247,9 @@
       "mode": "trace",
       "kanji": "半",
       "reading": "なかば",
-      "hintWord": "半[なかば]"
+      "hintWord": "半[なか]ば"
     },
-    "explanation": "「半」は「なかば」と 読[よ]みます。"
+    "explanation": "「半ば」は「なかば」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0135",
@@ -301,9 +301,9 @@
       "mode": "trace",
       "kanji": "分",
       "reading": "わける",
-      "hintWord": "分[わける]"
+      "hintWord": "分[わ]ける"
     },
-    "explanation": "「分」は「わける」と 読[よ]みます。"
+    "explanation": "「分ける」は「わける」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0139",
@@ -319,9 +319,9 @@
       "mode": "trace",
       "kanji": "聞",
       "reading": "きく",
-      "hintWord": "聞[きく]"
+      "hintWord": "聞[き]く"
     },
-    "explanation": "「聞」は「きく」と 読[よ]みます。"
+    "explanation": "「聞く」は「きく」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0140",
@@ -355,9 +355,9 @@
       "mode": "trace",
       "kanji": "歩",
       "reading": "あるく",
-      "hintWord": "歩[あるく]"
+      "hintWord": "歩[ある]く"
     },
-    "explanation": "「歩」は「あるく」と 読[よ]みます。"
+    "explanation": "「歩く」は「あるく」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0142",
@@ -481,9 +481,9 @@
       "mode": "trace",
       "kanji": "明",
       "reading": "あかり",
-      "hintWord": "明[あかり]"
+      "hintWord": "明[あ]かり"
     },
-    "explanation": "「明」は「あかり」と 読[よ]みます。"
+    "explanation": "「明かり」は「あかり」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0149",
@@ -499,9 +499,9 @@
       "mode": "trace",
       "kanji": "鳴",
       "reading": "なく",
-      "hintWord": "鳴[なく]"
+      "hintWord": "鳴[な]く"
     },
-    "explanation": "「鳴」は「なく」と 読[よ]みます。"
+    "explanation": "「鳴く」は「なく」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0150",

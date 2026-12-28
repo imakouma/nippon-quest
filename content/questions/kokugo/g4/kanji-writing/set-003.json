@@ -13,9 +13,9 @@
       "mode": "trace",
       "kanji": "健",
       "reading": "すこやか",
-      "hintWord": "健[すこやか]"
+      "hintWord": "健[すこ]やか"
     },
-    "explanation": "「健」は「すこやか」と 読[よ]みます。"
+    "explanation": "「健やか」は「すこやか」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0062",
@@ -49,9 +49,9 @@
       "mode": "trace",
       "kanji": "固",
       "reading": "かためる",
-      "hintWord": "固[かためる]"
+      "hintWord": "固[かた]める"
     },
-    "explanation": "「固」は「かためる」と 読[よ]みます。"
+    "explanation": "「固める」は「かためる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0064",
@@ -85,9 +85,9 @@
       "mode": "trace",
       "kanji": "好",
       "reading": "このむ",
-      "hintWord": "好[このむ]"
+      "hintWord": "好[この]む"
     },
-    "explanation": "「好」は「このむ」と 読[よ]みます。"
+    "explanation": "「好む」は「このむ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0066",
@@ -175,9 +175,9 @@
       "mode": "trace",
       "kanji": "差",
       "reading": "さす",
-      "hintWord": "差[さす]"
+      "hintWord": "差[さ]す"
     },
-    "explanation": "「差」は「さす」と 読[よ]みます。"
+    "explanation": "「差す」は「さす」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0071",
@@ -211,9 +211,9 @@
       "mode": "trace",
       "kanji": "最",
       "reading": "もっとも",
-      "hintWord": "最[もっとも]"
+      "hintWord": "最[もっと]も"
     },
-    "explanation": "「最」は「もっとも」と 読[よ]みます。"
+    "explanation": "「最も」は「もっとも」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0073",
@@ -319,9 +319,9 @@
       "mode": "trace",
       "kanji": "刷",
       "reading": "する",
-      "hintWord": "刷[する]"
+      "hintWord": "刷[す]る"
     },
-    "explanation": "「刷」は「する」と 読[よ]みます。"
+    "explanation": "「刷る」は「する」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0079",
@@ -355,9 +355,9 @@
       "mode": "trace",
       "kanji": "参",
       "reading": "まいる",
-      "hintWord": "参[まいる]"
+      "hintWord": "参[まい]る"
     },
-    "explanation": "「参」は「まいる」と 読[よ]みます。"
+    "explanation": "「参る」は「まいる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0081",
@@ -373,9 +373,9 @@
       "mode": "trace",
       "kanji": "産",
       "reading": "うむ",
-      "hintWord": "産[うむ]"
+      "hintWord": "産[う]む"
     },
-    "explanation": "「産」は「うむ」と 読[よ]みます。"
+    "explanation": "「産む」は「うむ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0082",
@@ -391,9 +391,9 @@
       "mode": "trace",
       "kanji": "散",
       "reading": "ちる",
-      "hintWord": "散[ちる]"
+      "hintWord": "散[ち]る"
     },
-    "explanation": "「散」は「ちる」と 読[よ]みます。"
+    "explanation": "「散る」は「ちる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0083",
@@ -409,9 +409,9 @@
       "mode": "trace",
       "kanji": "残",
       "reading": "のこる",
-      "hintWord": "残[のこる]"
+      "hintWord": "残[のこ]る"
     },
-    "explanation": "「残」は「のこる」と 読[よ]みます。"
+    "explanation": "「残る」は「のこる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0084",
@@ -463,9 +463,9 @@
       "mode": "trace",
       "kanji": "試",
       "reading": "こころみる",
-      "hintWord": "試[こころみる]"
+      "hintWord": "試[こころ]みる"
     },
-    "explanation": "「試」は「こころみる」と 読[よ]みます。"
+    "explanation": "「試みる」は「こころみる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0087",
@@ -499,9 +499,9 @@
       "mode": "trace",
       "kanji": "治",
       "reading": "おさめる",
-      "hintWord": "治[おさめる]"
+      "hintWord": "治[おさ]める"
     },
-    "explanation": "「治」は「おさめる」と 読[よ]みます。"
+    "explanation": "「治める」は「おさめる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0089",
@@ -535,8 +535,8 @@
       "mode": "trace",
       "kanji": "辞",
       "reading": "やめる",
-      "hintWord": "辞[やめる]"
+      "hintWord": "辞[や]める"
     },
-    "explanation": "「辞」は「やめる」と 読[よ]みます。"
+    "explanation": "「辞める」は「やめる」と 読[よ]みます。"
   }
 ]

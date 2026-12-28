@@ -435,7 +435,7 @@
     "unit": "sansu.g5.legacy-math-5-2",
     "tags": ["reviewed:structural-v1", "curriculum:gap-fill-20261116"],
     "payload": {
-      "prompt": "1辺[ぺん]1cmの 立方体[りっぽうたい]を 図[ず]のように すきまなく 積[つ]みました。体積[たいせき]は いくつですか。",
+      "prompt": "小[ちい]さい 立方体[りっぽうたい]は 一辺[いっぺん]1cmです。全体[ぜんたい]の 体積[たいせき]は？",
       "choices": [
         {
           "id": "c1",

@@ -308,7 +308,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "「敬」の読み方として正しいものは？",
+      "prompt": "「せんせいを 敬う」の「敬」の よみかたは どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -330,7 +330,7 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "「敬」は「うやま」と読みます。"
+    "explanation": "「敬う」は「うやまう」と よみます。"
   },
   {
     "id": "legacy.kokugo.g6.jpn-6-1.e36f69dc4537",
@@ -382,7 +382,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "「割」の読み方として正しいものは？",
+      "prompt": "「クッキーを ２つに 割る」の「割」の よみかたは どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -404,7 +404,7 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "「割」は「わ」と読みます。"
+    "explanation": "「割る」は「わる」と よみます。"
   },
   {
     "id": "legacy.kokugo.g6.jpn-6-1.ebdf013e6d88",

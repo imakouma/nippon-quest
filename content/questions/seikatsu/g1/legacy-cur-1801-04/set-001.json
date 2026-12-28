@@ -346,7 +346,7 @@
       "choices": [
         {
           "id": "c1",
-          "text": "虫めがん"
+          "text": "虫[むし]めがね"
         },
         {
           "id": "c2",
@@ -365,7 +365,7 @@
       "shuffle": true,
       "promptImage": "questions/legacy/c19ff27b5ea364fc.jpg"
     },
-    "explanation": "虫めがんを使うと、小さな生きものをくわしく見られます。"
+    "explanation": "虫[むし]めがねを つかうと、小[ちい]さな 生[い]きものを くわしく 見[み]られます。"
   },
   {
     "id": "legacy.seikatsu.g1.cur-1801-04.ff094ad5ebd0",

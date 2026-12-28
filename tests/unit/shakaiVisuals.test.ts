@@ -36,7 +36,7 @@ it('preserves all 469 targets and answers, with documented wording corrections',
   });
   // Reviewed content corrections: tasks/nonmath-audit-repair-20261124-result.md.
   expect(createHash('sha256').update(JSON.stringify(rows)).digest('hex')).toBe(
-    'bb604e8a76f85f551e7abe2a4cb6041d28708b543b1305fa839b073270eec364',
+    '76b50f0366dce1bd91e517e8b58aad160b4b25d38909b58105d88a6e1c224a17',
   );
 });
 

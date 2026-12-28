@@ -67,9 +67,9 @@
       "mode": "trace",
       "kanji": "至",
       "reading": "いたる",
-      "hintWord": "至[いたる]"
+      "hintWord": "至[いた]る"
     },
-    "explanation": "「至」は「いたる」と 読[よ]みます。"
+    "explanation": "「至る」は「いたる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0065",
@@ -193,9 +193,9 @@
       "mode": "trace",
       "kanji": "射",
       "reading": "いる",
-      "hintWord": "射[いる]"
+      "hintWord": "射[い]る"
     },
-    "explanation": "「射」は「いる」と 読[よ]みます。"
+    "explanation": "「射る」は「いる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0072",
@@ -211,9 +211,9 @@
       "mode": "trace",
       "kanji": "捨",
       "reading": "すてる",
-      "hintWord": "捨[すてる]"
+      "hintWord": "捨[す]てる"
     },
-    "explanation": "「捨」は「すてる」と 読[よ]みます。"
+    "explanation": "「捨てる」は「すてる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0073",
@@ -247,9 +247,9 @@
       "mode": "trace",
       "kanji": "若",
       "reading": "わかい",
-      "hintWord": "若[わかい]"
+      "hintWord": "若[わか]い"
     },
-    "explanation": "「若」は「わかい」と 読[よ]みます。"
+    "explanation": "「若い」は「わかい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0075",
@@ -283,9 +283,9 @@
       "mode": "trace",
       "kanji": "収",
       "reading": "おさめる",
-      "hintWord": "収[おさめる]"
+      "hintWord": "収[おさ]める"
     },
-    "explanation": "「収」は「おさめる」と 読[よ]みます。"
+    "explanation": "「収める」は「おさめる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0077",
@@ -319,9 +319,9 @@
       "mode": "trace",
       "kanji": "就",
       "reading": "つく",
-      "hintWord": "就[つく]"
+      "hintWord": "就[つ]く"
     },
-    "explanation": "「就」は「つく」と 読[よ]みます。"
+    "explanation": "「就く」は「つく」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0079",
@@ -355,9 +355,9 @@
       "mode": "trace",
       "kanji": "従",
       "reading": "したがう",
-      "hintWord": "従[したがう]"
+      "hintWord": "従[したが]う"
     },
-    "explanation": "「従」は「したがう」と 読[よ]みます。"
+    "explanation": "「従う」は「したがう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0081",
@@ -391,9 +391,9 @@
       "mode": "trace",
       "kanji": "縮",
       "reading": "ちぢむ",
-      "hintWord": "縮[ちぢむ]"
+      "hintWord": "縮[ちぢ]む"
     },
-    "explanation": "「縮」は「ちぢむ」と 読[よ]みます。"
+    "explanation": "「縮む」は「ちぢむ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0083",
@@ -409,9 +409,9 @@
       "mode": "trace",
       "kanji": "熟",
       "reading": "うれる",
-      "hintWord": "熟[うれる]"
+      "hintWord": "熟[う]れる"
     },
-    "explanation": "「熟」は「うれる」と 読[よ]みます。"
+    "explanation": "「熟れる」は「うれる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0084",
@@ -499,9 +499,9 @@
       "mode": "trace",
       "kanji": "除",
       "reading": "のぞく",
-      "hintWord": "除[のぞく]"
+      "hintWord": "除[のぞ]く"
     },
-    "explanation": "「除」は「のぞく」と 読[よ]みます。"
+    "explanation": "「除く」は「のぞく」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0089",
@@ -517,9 +517,9 @@
       "mode": "trace",
       "kanji": "承",
       "reading": "うけたまわる",
-      "hintWord": "承[うけたまわる]"
+      "hintWord": "承[うけたまわ]る"
     },
-    "explanation": "「承」は「うけたまわる」と 読[よ]みます。"
+    "explanation": "「承る」は「うけたまわる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0090",

@@ -201,7 +201,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "運動するとき大切なかたちはどれですか。",
+      "prompt": "体[からだ]を動[うご]かすしくみについて、正[ただ]しいものはどれですか。",
       "choices": [
         {
           "id": "c1",

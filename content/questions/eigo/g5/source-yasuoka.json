@@ -15,7 +15,7 @@
         },
         {
           "id": "b",
-          "text": "How do you spell it?"
+          "text": "How do you spell your name?"
         },
         {
           "id": "c",
@@ -29,7 +29,7 @@
       "answer": "b",
       "shuffle": true
     },
-    "explanation": "つづりを聞[き]くときは How do you spell it? と言[い]います。"
+    "explanation": "名前[なまえ]のつづりは How do you spell your name? と聞[き]きます。"
   },
   {
     "id": "eigo.g5.communication.0002",
@@ -47,7 +47,7 @@
         },
         {
           "id": "b",
-          "text": "What is your birthday?"
+          "text": "Whose birthday is it?"
         },
         {
           "id": "c",

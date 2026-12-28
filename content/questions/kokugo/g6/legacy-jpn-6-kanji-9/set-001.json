@@ -191,29 +191,29 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "（ ）の漢字の正しい読み方はどれですか。◆天皇と 皇（后）。",
+      "prompt": "（　）のことばの よみかたは どれですか。\n\n天皇と （皇后）。",
       "choices": [
         {
           "id": "a",
-          "text": "こう"
+          "text": "こうごう"
         },
         {
           "id": "b",
-          "text": "ごう"
+          "text": "こうこう"
         },
         {
           "id": "c",
-          "text": "ぼう"
+          "text": "こうきょう"
         },
         {
           "id": "d",
-          "text": "もう"
+          "text": "こうご"
         }
       ],
       "answer": "a",
       "shuffle": true
     },
-    "explanation": "「皇后」は「こうごう」と読みます。"
+    "explanation": "「皇后」は「こうごう」と読[よ]みます。"
   },
   {
     "id": "source.kokugo.g6.jpn-6-kanji-9.efe0483d732e",

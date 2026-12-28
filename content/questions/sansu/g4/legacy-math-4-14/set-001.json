@@ -76,11 +76,11 @@
       "choices": [
         {
           "id": "c1",
-          "text": "\\lt"
+          "text": "＜"
         },
         {
           "id": "c2",
-          "text": "\\gt"
+          "text": "＞"
         },
         {
           "id": "c3",
@@ -92,7 +92,7 @@
       "promptImage": "questions/sansu/g4/visuals/fraction-2cabcb73feff.svg",
       "promptSpeech": "次[つぎ]の数[かず]をくらべて、□に入[はい]る きごうをえらぼう。 \\dfrac{1}{3} □ \\dfrac{2}{3} 1/3と2/3を比べる図。1つの枠は1で、上は3等分、下は3等分。答えは書いていません。"
     },
-    "explanation": "分母が同じときは、分子の大きさをくらべればいい。 \\dfrac{1}{3} \\lt \\dfrac{2}{3}"
+    "explanation": "分母が同じときは、分子の大きさをくらべればいい。 \\dfrac{1}{3} ＜ \\dfrac{2}{3}"
   },
   {
     "id": "legacy.sansu.g4.math-4-14.3310a91b7368",
@@ -446,11 +446,11 @@
       "choices": [
         {
           "id": "c1",
-          "text": "\\lt"
+          "text": "＜"
         },
         {
           "id": "c2",
-          "text": "\\gt"
+          "text": "＞"
         },
         {
           "id": "c3",
@@ -462,7 +462,7 @@
       "promptImage": "questions/sansu/g4/visuals/fraction-d5e455751a6b.svg",
       "promptSpeech": "次[つぎ]の数[かず]をくらべて、□に入[はい]る きごうをえらぼう。 \\dfrac{2}{3} □ \\dfrac{2}{4} 2/3と2/4を比べる図。1つの枠は1で、上は3等分、下は4等分。答えは書いていません。"
     },
-    "explanation": "分子が同じ分数では、分母が小さいほど、大きくなる。1 を３つに分けたうちの２つ分の方が、４つに分けたうちの２つ分より大きいね。 \\dfrac{2}{3} \\gt \\dfrac{2}{4}"
+    "explanation": "分子が同じ分数では、分母が小さいほど、大きくなる。1 を３つに分けたうちの２つ分の方が、４つに分けたうちの２つ分より大きいね。 \\dfrac{2}{3} ＞ \\dfrac{2}{4}"
   },
   {
     "id": "legacy.sansu.g4.math-4-14.d7d0333e6aa0",

@@ -947,29 +947,29 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "（ ）の漢字の正しい読み方はどれですか。◆虫を（殺）虫剤で たおす。",
+      "prompt": "（　）のことばの よみかたは どれですか。\n\n店で （殺虫剤）を 買う。",
       "choices": [
         {
           "id": "a",
-          "text": "さつ"
+          "text": "さっちゅうざい"
         },
         {
           "id": "b",
-          "text": "ざつ"
+          "text": "さつちゅうざい"
         },
         {
           "id": "c",
-          "text": "そつ"
+          "text": "さっちゅうさい"
         },
         {
           "id": "d",
-          "text": "ぞつ"
+          "text": "さっちゅざい"
         }
       ],
       "answer": "a",
       "shuffle": true
     },
-    "explanation": "「殺虫剤」は「さっちゅうざい」と読みます。"
+    "explanation": "「殺虫剤」は「さっちゅうざい」と読[よ]みます。"
   },
   {
     "id": "source.kokugo.g5.jpn-5-kanji-7.e88e008a35e8",

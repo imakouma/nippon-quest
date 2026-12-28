@@ -31,9 +31,9 @@
       "mode": "trace",
       "kanji": "短",
       "reading": "みじかい",
-      "hintWord": "短[みじかい]"
+      "hintWord": "短[みじか]い"
     },
-    "explanation": "「短」は「みじかい」と 読[よ]みます。"
+    "explanation": "「短い」は「みじかい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0123",
@@ -67,9 +67,9 @@
       "mode": "trace",
       "kanji": "着",
       "reading": "きる",
-      "hintWord": "着[きる]"
+      "hintWord": "着[き]る"
     },
-    "explanation": "「着」は「きる」と 読[よ]みます。"
+    "explanation": "「着る」は「きる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0125",
@@ -85,9 +85,9 @@
       "mode": "trace",
       "kanji": "注",
       "reading": "そそぐ",
-      "hintWord": "注[そそぐ]"
+      "hintWord": "注[そそ]ぐ"
     },
-    "explanation": "「注」は「そそぐ」と 読[よ]みます。"
+    "explanation": "「注ぐ」は「そそぐ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0126",
@@ -157,9 +157,9 @@
       "mode": "trace",
       "kanji": "調",
       "reading": "しらべる",
-      "hintWord": "調[しらべる]"
+      "hintWord": "調[しら]べる"
     },
-    "explanation": "「調」は「しらべる」と 読[よ]みます。"
+    "explanation": "「調べる」は「しらべる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0130",
@@ -175,9 +175,9 @@
       "mode": "trace",
       "kanji": "追",
       "reading": "おう",
-      "hintWord": "追[おう]"
+      "hintWord": "追[お]う"
     },
-    "explanation": "「追」は「おう」と 読[よ]みます。"
+    "explanation": "「追う」は「おう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0131",
@@ -193,9 +193,9 @@
       "mode": "trace",
       "kanji": "定",
       "reading": "さだめる",
-      "hintWord": "定[さだめる]"
+      "hintWord": "定[さだ]める"
     },
-    "explanation": "「定」は「さだめる」と 読[よ]みます。"
+    "explanation": "「定める」は「さだめる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0132",
@@ -265,9 +265,9 @@
       "mode": "trace",
       "kanji": "転",
       "reading": "ころがる",
-      "hintWord": "転[ころがる]"
+      "hintWord": "転[ころ]がる"
     },
-    "explanation": "「転」は「ころがる」と 読[よ]みます。"
+    "explanation": "「転がる」は「ころがる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0136",
@@ -319,9 +319,9 @@
       "mode": "trace",
       "kanji": "投",
       "reading": "なげる",
-      "hintWord": "投[なげる]"
+      "hintWord": "投[な]げる"
     },
-    "explanation": "「投」は「なげる」と 読[よ]みます。"
+    "explanation": "「投げる」は「なげる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0139",
@@ -391,9 +391,9 @@
       "mode": "trace",
       "kanji": "登",
       "reading": "のぼる",
-      "hintWord": "登[のぼる]"
+      "hintWord": "登[のぼ]る"
     },
-    "explanation": "「登」は「のぼる」と 読[よ]みます。"
+    "explanation": "「登る」は「のぼる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0143",
@@ -409,9 +409,9 @@
       "mode": "trace",
       "kanji": "等",
       "reading": "ひとしい",
-      "hintWord": "等[ひとしい]"
+      "hintWord": "等[ひと]しい"
     },
-    "explanation": "「等」は「ひとしい」と 読[よ]みます。"
+    "explanation": "「等しい」は「ひとしい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0144",
@@ -427,9 +427,9 @@
       "mode": "trace",
       "kanji": "動",
       "reading": "うごく",
-      "hintWord": "動[うごく]"
+      "hintWord": "動[うご]く"
     },
-    "explanation": "「動」は「うごく」と 読[よ]みます。"
+    "explanation": "「動く」は「うごく」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0145",
@@ -499,9 +499,9 @@
       "mode": "trace",
       "kanji": "配",
       "reading": "くばる",
-      "hintWord": "配[くばる]"
+      "hintWord": "配[くば]る"
     },
-    "explanation": "「配」は「くばる」と 読[よ]みます。"
+    "explanation": "「配る」は「くばる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0149",

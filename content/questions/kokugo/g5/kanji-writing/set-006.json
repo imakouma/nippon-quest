@@ -13,9 +13,9 @@
       "mode": "trace",
       "kanji": "独",
       "reading": "ひとり",
-      "hintWord": "独[ひとり]"
+      "hintWord": "独[ひと]り"
     },
-    "explanation": "「独」は「ひとり」と 読[よ]みます。"
+    "explanation": "「独り」は「ひとり」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0152",
@@ -31,9 +31,9 @@
       "mode": "trace",
       "kanji": "任",
       "reading": "まかせる",
-      "hintWord": "任[まかせる]"
+      "hintWord": "任[まか]せる"
     },
-    "explanation": "「任」は「まかせる」と 読[よ]みます。"
+    "explanation": "「任せる」は「まかせる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0153",
@@ -49,9 +49,9 @@
       "mode": "trace",
       "kanji": "燃",
       "reading": "もえる",
-      "hintWord": "燃[もえる]"
+      "hintWord": "燃[も]える"
     },
-    "explanation": "「燃」は「もえる」と 読[よ]みます。"
+    "explanation": "「燃える」は「もえる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0154",
@@ -85,9 +85,9 @@
       "mode": "trace",
       "kanji": "破",
       "reading": "やぶる",
-      "hintWord": "破[やぶる]"
+      "hintWord": "破[やぶ]る"
     },
-    "explanation": "「破」は「やぶる」と 読[よ]みます。"
+    "explanation": "「破る」は「やぶる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0156",
@@ -103,9 +103,9 @@
       "mode": "trace",
       "kanji": "犯",
       "reading": "おかす",
-      "hintWord": "犯[おかす]"
+      "hintWord": "犯[おか]す"
     },
-    "explanation": "「犯」は「おかす」と 読[よ]みます。"
+    "explanation": "「犯す」は「おかす」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0157",
@@ -157,9 +157,9 @@
       "mode": "trace",
       "kanji": "比",
       "reading": "くらべる",
-      "hintWord": "比[くらべる]"
+      "hintWord": "比[くら]べる"
     },
-    "explanation": "「比」は「くらべる」と 読[よ]みます。"
+    "explanation": "「比べる」は「くらべる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0160",
@@ -175,9 +175,9 @@
       "mode": "trace",
       "kanji": "肥",
       "reading": "こえる",
-      "hintWord": "肥[こえる]"
+      "hintWord": "肥[こ]える"
     },
-    "explanation": "「肥」は「こえる」と 読[よ]みます。"
+    "explanation": "「肥える」は「こえる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0161",
@@ -211,9 +211,9 @@
       "mode": "trace",
       "kanji": "費",
       "reading": "ついやす",
-      "hintWord": "費[ついやす]"
+      "hintWord": "費[つい]やす"
     },
-    "explanation": "「費」は「ついやす」と 読[よ]みます。"
+    "explanation": "「費やす」は「ついやす」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0163",
@@ -229,9 +229,9 @@
       "mode": "trace",
       "kanji": "備",
       "reading": "そなえる",
-      "hintWord": "備[そなえる]"
+      "hintWord": "備[そな]える"
     },
-    "explanation": "「備」は「そなえる」と 読[よ]みます。"
+    "explanation": "「備える」は「そなえる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0164",
@@ -265,9 +265,9 @@
       "mode": "trace",
       "kanji": "貧",
       "reading": "まずしい",
-      "hintWord": "貧[まずしい]"
+      "hintWord": "貧[まず]しい"
     },
-    "explanation": "「貧」は「まずしい」と 読[よ]みます。"
+    "explanation": "「貧しい」は「まずしい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0166",
@@ -409,9 +409,9 @@
       "mode": "trace",
       "kanji": "編",
       "reading": "あむ",
-      "hintWord": "編[あむ]"
+      "hintWord": "編[あ]む"
     },
-    "explanation": "「編」は「あむ」と 読[よ]みます。"
+    "explanation": "「編む」は「あむ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0174",
@@ -445,9 +445,9 @@
       "mode": "trace",
       "kanji": "保",
       "reading": "たもつ",
-      "hintWord": "保[たもつ]"
+      "hintWord": "保[たも]つ"
     },
-    "explanation": "「保」は「たもつ」と 読[よ]みます。"
+    "explanation": "「保つ」は「たもつ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0176",
@@ -481,9 +481,9 @@
       "mode": "trace",
       "kanji": "報",
       "reading": "むくいる",
-      "hintWord": "報[むくいる]"
+      "hintWord": "報[むく]いる"
     },
-    "explanation": "「報」は「むくいる」と 読[よ]みます。"
+    "explanation": "「報いる」は「むくいる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0178",
@@ -499,9 +499,9 @@
       "mode": "trace",
       "kanji": "豊",
       "reading": "ゆたか",
-      "hintWord": "豊[ゆたか]"
+      "hintWord": "豊[ゆた]か"
     },
-    "explanation": "「豊」は「ゆたか」と 読[よ]みます。"
+    "explanation": "「豊か」は「ゆたか」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0179",
@@ -517,9 +517,9 @@
       "mode": "trace",
       "kanji": "防",
       "reading": "ふせぐ",
-      "hintWord": "防[ふせぐ]"
+      "hintWord": "防[ふせ]ぐ"
     },
-    "explanation": "「防」は「ふせぐ」と 読[よ]みます。"
+    "explanation": "「防ぐ」は「ふせぐ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0180",

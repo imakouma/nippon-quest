@@ -49,9 +49,9 @@
       "mode": "trace",
       "kanji": "反",
       "reading": "そる",
-      "hintWord": "反[そる]"
+      "hintWord": "反[そ]る"
     },
-    "explanation": "「反」は「そる」と 読[よ]みます。"
+    "explanation": "「反る」は「そる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0154",
@@ -121,9 +121,9 @@
       "mode": "trace",
       "kanji": "悲",
       "reading": "かなしい",
-      "hintWord": "悲[かなしい]"
+      "hintWord": "悲[かな]しい"
     },
-    "explanation": "「悲」は「かなしい」と 読[よ]みます。"
+    "explanation": "「悲しい」は「かなしい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0158",
@@ -139,9 +139,9 @@
       "mode": "trace",
       "kanji": "美",
       "reading": "うつくしい",
-      "hintWord": "美[うつくしい]"
+      "hintWord": "美[うつく]しい"
     },
-    "explanation": "「美」は「うつくしい」と 読[よ]みます。"
+    "explanation": "「美しい」は「うつくしい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0159",
@@ -247,9 +247,9 @@
       "mode": "trace",
       "kanji": "病",
       "reading": "やむ",
-      "hintWord": "病[やむ]"
+      "hintWord": "病[や]む"
     },
-    "explanation": "「病」は「やむ」と 読[よ]みます。"
+    "explanation": "「病む」は「やむ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0165",
@@ -283,9 +283,9 @@
       "mode": "trace",
       "kanji": "負",
       "reading": "まける",
-      "hintWord": "負[まける]"
+      "hintWord": "負[ま]ける"
     },
-    "explanation": "「負」は「まける」と 読[よ]みます。"
+    "explanation": "「負ける」は「まける」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0167",
@@ -373,9 +373,9 @@
       "mode": "trace",
       "kanji": "平",
       "reading": "たいら",
-      "hintWord": "平[たいら]"
+      "hintWord": "平[たい]ら"
     },
-    "explanation": "「平」は「たいら」と 読[よ]みます。"
+    "explanation": "「平ら」は「たいら」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0172",
@@ -391,9 +391,9 @@
       "mode": "trace",
       "kanji": "返",
       "reading": "かえす",
-      "hintWord": "返[かえす]"
+      "hintWord": "返[かえ]す"
     },
-    "explanation": "「返」は「かえす」と 読[よ]みます。"
+    "explanation": "「返す」は「かえす」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0173",
@@ -427,9 +427,9 @@
       "mode": "trace",
       "kanji": "放",
       "reading": "はなす",
-      "hintWord": "放[はなす]"
+      "hintWord": "放[はな]す"
     },
-    "explanation": "「放」は「はなす」と 読[よ]みます。"
+    "explanation": "「放す」は「はなす」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0175",
@@ -499,9 +499,9 @@
       "mode": "trace",
       "kanji": "問",
       "reading": "とう",
-      "hintWord": "問[とう]"
+      "hintWord": "問[と]う"
     },
-    "explanation": "「問」は「とう」と 読[よ]みます。"
+    "explanation": "「問う」は「とう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0179",

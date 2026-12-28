@@ -31,9 +31,9 @@
       "mode": "trace",
       "kanji": "熱",
       "reading": "あつい",
-      "hintWord": "熱[あつい]"
+      "hintWord": "熱[あつ]い"
     },
-    "explanation": "「熱」は「あつい」と 読[よ]みます。"
+    "explanation": "「熱い」は「あつい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0153",
@@ -67,9 +67,9 @@
       "mode": "trace",
       "kanji": "敗",
       "reading": "やぶれる",
-      "hintWord": "敗[やぶれる]"
+      "hintWord": "敗[やぶ]れる"
     },
-    "explanation": "「敗」は「やぶれる」と 読[よ]みます。"
+    "explanation": "「敗れる」は「やぶれる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0155",
@@ -157,9 +157,9 @@
       "mode": "trace",
       "kanji": "飛",
       "reading": "とぶ",
-      "hintWord": "飛[とぶ]"
+      "hintWord": "飛[と]ぶ"
     },
-    "explanation": "「飛」は「とぶ」と 読[よ]みます。"
+    "explanation": "「飛ぶ」は「とぶ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0160",
@@ -175,9 +175,9 @@
       "mode": "trace",
       "kanji": "必",
       "reading": "かならず",
-      "hintWord": "必[かならず]"
+      "hintWord": "必[かなら]ず"
     },
-    "explanation": "「必」は「かならず」と 読[よ]みます。"
+    "explanation": "「必ず」は「かならず」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0161",
@@ -265,9 +265,9 @@
       "mode": "trace",
       "kanji": "付",
       "reading": "つける",
-      "hintWord": "付[つける]"
+      "hintWord": "付[つ]ける"
     },
-    "explanation": "「付」は「つける」と 読[よ]みます。"
+    "explanation": "「付ける」は「つける」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0166",
@@ -319,9 +319,9 @@
       "mode": "trace",
       "kanji": "富",
       "reading": "とむ",
-      "hintWord": "富[とむ]"
+      "hintWord": "富[と]む"
     },
-    "explanation": "「富」は「とむ」と 読[よ]みます。"
+    "explanation": "「富む」は「とむ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0169",
@@ -373,9 +373,9 @@
       "mode": "trace",
       "kanji": "別",
       "reading": "わかれる",
-      "hintWord": "別[わかれる]"
+      "hintWord": "別[わか]れる"
     },
-    "explanation": "「別」は「わかれる」と 読[よ]みます。"
+    "explanation": "「別れる」は「わかれる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0172",
@@ -391,9 +391,9 @@
       "mode": "trace",
       "kanji": "辺",
       "reading": "あたり",
-      "hintWord": "辺[あたり]"
+      "hintWord": "辺[あた]り"
     },
-    "explanation": "「辺」は「あたり」と 読[よ]みます。"
+    "explanation": "「辺り」は「あたり」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0173",
@@ -409,9 +409,9 @@
       "mode": "trace",
       "kanji": "変",
       "reading": "かわる",
-      "hintWord": "変[かわる]"
+      "hintWord": "変[か]わる"
     },
-    "explanation": "「変」は「かわる」と 読[よ]みます。"
+    "explanation": "「変わる」は「かわる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0174",
@@ -427,9 +427,9 @@
       "mode": "trace",
       "kanji": "便",
       "reading": "たより",
-      "hintWord": "便[たより]"
+      "hintWord": "便[たよ]り"
     },
-    "explanation": "「便」は「たより」と 読[よ]みます。"
+    "explanation": "「便り」は「たより」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0175",
@@ -445,9 +445,9 @@
       "mode": "trace",
       "kanji": "包",
       "reading": "つつむ",
-      "hintWord": "包[つつむ]"
+      "hintWord": "包[つつ]む"
     },
-    "explanation": "「包」は「つつむ」と 読[よ]みます。"
+    "explanation": "「包む」は「つつむ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0176",
@@ -481,9 +481,9 @@
       "mode": "trace",
       "kanji": "望",
       "reading": "のぞむ",
-      "hintWord": "望[のぞむ]"
+      "hintWord": "望[のぞ]む"
     },
-    "explanation": "「望」は「のぞむ」と 読[よ]みます。"
+    "explanation": "「望む」は「のぞむ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0178",
@@ -535,8 +535,8 @@
       "mode": "trace",
       "kanji": "満",
       "reading": "みちる",
-      "hintWord": "満[みちる]"
+      "hintWord": "満[み]ちる"
     },
-    "explanation": "「満」は「みちる」と 読[よ]みます。"
+    "explanation": "「満ちる」は「みちる」と 読[よ]みます。"
   }
 ]

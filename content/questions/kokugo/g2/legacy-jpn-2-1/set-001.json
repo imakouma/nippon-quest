@@ -12,7 +12,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "「回」の読み方として正しいものは？",
+      "prompt": "「こまが 回る」の「回」の よみかたは どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -34,7 +34,7 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "「回」は「まわ」と読みます。"
+    "explanation": "「回る」は「まわる」と よみます。"
   },
   {
     "id": "legacy.kokugo.g2.jpn-2-1.2fd26d9d856f",
@@ -270,7 +270,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "「強」の読み方として正しいものは？",
+      "prompt": "「強い かぜが ふく」の「強」の よみかたは どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -292,7 +292,7 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "「強」は「つよ」と読みます。"
+    "explanation": "「強い」は「つよい」と よみます。"
   },
   {
     "id": "legacy.kokugo.g2.jpn-2-1.51c9a6d381cb",
@@ -417,7 +417,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "「遠」の読み方として正しいものは？",
+      "prompt": "「がっこうから 遠い いえ」の「遠」の よみかたは どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -439,7 +439,7 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "「遠」は「とお」と読みます。"
+    "explanation": "「遠い」は「とおい」と よみます。"
   },
   {
     "id": "legacy.kokugo.g2.jpn-2-1.64ceb757d8e0",
@@ -676,7 +676,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "「近」の読み方として正しいものは？",
+      "prompt": "「えきに 近い いえ」の「近」の よみかたは どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -698,7 +698,7 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "「近」は「ちか」と読みます。"
+    "explanation": "「近い」は「ちかい」と よみます。"
   },
   {
     "id": "legacy.kokugo.g2.jpn-2-1.9c796b6d2cdb",
@@ -1081,7 +1081,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "「会」の読み方として正しいものは？",
+      "prompt": "「ともだちに 会う」の「会」の よみかたは どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -1103,6 +1103,6 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "「会」は「あ」と読みます。"
+    "explanation": "「会う」は「あう」と よみます。"
   }
 ]

@@ -491,7 +491,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "「休」の読み方として正しいものは？",
+      "prompt": "「きの かげで 休む」の「休」の よみかたは どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -513,7 +513,7 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "「休」は「やす」と読[よ]み、「休[やす]む」と書[か]きます。"
+    "explanation": "「休む」は「やすむ」と よみます。"
   },
   {
     "id": "legacy.kokugo.g1.jpn-1-2.fa8de03cabde",

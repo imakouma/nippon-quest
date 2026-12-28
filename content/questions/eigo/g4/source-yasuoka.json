@@ -307,17 +307,17 @@
         },
         {
           "id": "c",
-          "text": "5時[じ]20分[ふん]"
+          "text": "5時[じ]20分[ぷん]"
         },
         {
           "id": "d",
-          "text": "5時[じ]50分[ふん]"
+          "text": "5時[じ]50分[ぷん]"
         }
       ],
       "answer": "c",
       "shuffle": true
     },
-    "explanation": "five twenty は5時[じ]20分[ふん]です。"
+    "explanation": "five twenty は5時[じ]20分[ぷん]です。"
   },
   {
     "id": "eigo.g4.school-life.0001",

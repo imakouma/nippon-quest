@@ -11,7 +11,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "（武）士の 時代。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n（武）士の 時代。",
       "choices": [
         {
           "id": "a",
@@ -47,7 +47,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "お金を（支）払う。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\nお金を（支）払う。",
       "choices": [
         {
           "id": "a",
@@ -83,7 +83,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "歴（史）の 勉強をする。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n歴（史）の 勉強をする。",
       "choices": [
         {
           "id": "a",
@@ -119,7 +119,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "強い意（志）をもつ。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n強い意（志）をもつ。",
       "choices": [
         {
           "id": "a",
@@ -155,7 +155,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "木の（枝）を 切る。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n木の（枝）を 切る。",
       "choices": [
         {
           "id": "a",
@@ -191,7 +191,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "学校の教（師）。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n学校の教（師）。",
       "choices": [
         {
           "id": "a",
@@ -227,7 +227,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "天然の（資）源。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n天然の（資）源。",
       "choices": [
         {
           "id": "a",
@@ -263,7 +263,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "動物を（飼）育する。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n動物を（飼）育する。",
       "choices": [
         {
           "id": "a",
@@ -299,7 +299,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "先生が指（示）をだす。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n先生が指（示）をだす。",
       "choices": [
         {
           "id": "a",
@@ -335,7 +335,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "母親に よく（似）ている。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n母親に よく（似）ている。",
       "choices": [
         {
           "id": "a",
@@ -371,7 +371,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "専門の知（識）。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n専門の知（識）。",
       "choices": [
         {
           "id": "a",
@@ -407,7 +407,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "物質の性（質）。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n物質の性（質）。",
       "choices": [
         {
           "id": "a",
@@ -443,7 +443,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "学校の校（舎）。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n学校の校（舎）。",
       "choices": [
         {
           "id": "a",
@@ -479,7 +479,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "感（謝）の 気持ち。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n感（謝）の 気持ち。",
       "choices": [
         {
           "id": "a",
@@ -515,7 +515,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "英語の（授）業をうける。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n英語の（授）業をうける。",
       "choices": [
         {
           "id": "a",
@@ -551,7 +551,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "自転車を（修）理する。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n自転車を（修）理する。",
       "choices": [
         {
           "id": "a",
@@ -587,7 +587,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "意見を（述）べる。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n意見を（述）べる。",
       "choices": [
         {
           "id": "a",
@@ -623,7 +623,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "テストの（準）備をする。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\nテストの（準）備をする。",
       "choices": [
         {
           "id": "a",
@@ -659,7 +659,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "正しい順（序）で ならぶ。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n正しい順（序）で ならぶ。",
       "choices": [
         {
           "id": "a",
@@ -695,7 +695,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "友達を家に（招）く。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n友達を家に（招）く。",
       "choices": [
         {
           "id": "a",
@@ -731,7 +731,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "身分を（証）明する。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n身分を（証）明する。",
       "choices": [
         {
           "id": "a",
@@ -767,7 +767,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "動物園で（象）を見る。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n動物園で（象）を見る。",
       "choices": [
         {
           "id": "a",
@@ -803,7 +803,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "大会で（賞）をもらう。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n大会で（賞）をもらう。",
       "choices": [
         {
           "id": "a",
@@ -839,7 +839,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "（条）件を みたす。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n（条）件を みたす。",
       "choices": [
         {
           "id": "a",
@@ -875,7 +875,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "表彰（状）を受けとる。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n表彰（状）を受けとる。",
       "choices": [
         {
           "id": "a",
@@ -911,7 +911,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "（常）識を わきまえる。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n（常）識を わきまえる。",
       "choices": [
         {
           "id": "a",
@@ -947,7 +947,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "（情）報を あつめる。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n（情）報を あつめる。",
       "choices": [
         {
           "id": "a",
@@ -983,7 +983,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "糸で 布を（織）る。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n糸で 布を（織）る。",
       "choices": [
         {
           "id": "a",
@@ -1019,7 +1019,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "（職）業を えらぶ。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n（職）業を えらぶ。",
       "choices": [
         {
           "id": "a",
@@ -1055,7 +1055,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "交通を（制）限する。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n交通を（制）限する。",
       "choices": [
         {
           "id": "a",

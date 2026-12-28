@@ -49,7 +49,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "たまごから出てくる細長いこん虫を何といいますか。",
+      "prompt": "チョウのたまごからかえり、さなぎになる前[まえ]のすがたを何[なん]といいますか。",
       "choices": [
         {
           "id": "c1",
@@ -71,9 +71,9 @@
       "answer": "c2",
       "shuffle": true,
       "promptImage": "questions/rika/visuals/caterpillar.svg",
-      "promptSpeech": "たまごから出てくる細長いこん虫を何といいますか。 葉の近くにいる細長い生き物。体の形を観察する。"
+      "promptSpeech": "チョウのたまごからかえり、さなぎになる前[まえ]のすがたを何[なん]といいますか。 葉の近くにいる細長い生き物。体の形を観察する。"
     },
-    "explanation": "たまごから出た細長いこん虫をよう虫といいます。"
+    "explanation": "チョウは、たまご、よう虫[ちゅう]、さなぎ、せい虫[ちゅう]のじゅんに育[そだ]ちます。"
   },
   {
     "id": "legacy.rika.g3.cur-1503-03.1c594877ab32",

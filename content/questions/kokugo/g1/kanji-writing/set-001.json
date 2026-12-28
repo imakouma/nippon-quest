@@ -67,9 +67,9 @@
       "mode": "trace",
       "kanji": "円",
       "reading": "まるい",
-      "hintWord": "円[まるい]"
+      "hintWord": "円[まる]い"
     },
-    "explanation": "「円」は「まるい」と 読[よ]みます。"
+    "explanation": "「円い」は「まるい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g1.kanji-writing.0005",
@@ -193,9 +193,9 @@
       "mode": "trace",
       "kanji": "学",
       "reading": "まなぶ",
-      "hintWord": "学[まなぶ]"
+      "hintWord": "学[まな]ぶ"
     },
-    "explanation": "「学」は「まなぶ」と 読[よ]みます。"
+    "explanation": "「学ぶ」は「まなぶ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g1.kanji-writing.0012",
@@ -247,9 +247,9 @@
       "mode": "trace",
       "kanji": "休",
       "reading": "やすむ",
-      "hintWord": "休[やすむ]"
+      "hintWord": "休[やす]む"
     },
-    "explanation": "「休」は「やすむ」と 読[よ]みます。"
+    "explanation": "「休む」は「やすむ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g1.kanji-writing.0015",
@@ -355,9 +355,9 @@
       "mode": "trace",
       "kanji": "見",
       "reading": "みる",
-      "hintWord": "見[みる]"
+      "hintWord": "見[み]る"
     },
-    "explanation": "「見」は「みる」と 読[よ]みます。"
+    "explanation": "「見る」は「みる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g1.kanji-writing.0021",

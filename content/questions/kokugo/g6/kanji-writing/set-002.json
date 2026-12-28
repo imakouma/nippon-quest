@@ -49,9 +49,9 @@
       "mode": "trace",
       "kanji": "敬",
       "reading": "うやまう",
-      "hintWord": "敬[うやまう]"
+      "hintWord": "敬[うやま]う"
     },
-    "explanation": "「敬」は「うやまう」と 読[よ]みます。"
+    "explanation": "「敬う」は「うやまう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0034",
@@ -103,9 +103,9 @@
       "mode": "trace",
       "kanji": "激",
       "reading": "はげしい",
-      "hintWord": "激[はげしい]"
+      "hintWord": "激[はげ]しい"
     },
-    "explanation": "「激」は「はげしい」と 読[よ]みます。"
+    "explanation": "「激しい」は「はげしい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0037",
@@ -229,9 +229,9 @@
       "mode": "trace",
       "kanji": "厳",
       "reading": "おごそか",
-      "hintWord": "厳[おごそか]"
+      "hintWord": "厳[おごそ]か"
     },
-    "explanation": "「厳」は「おごそか」と 読[よ]みます。"
+    "explanation": "「厳か」は「おごそか」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0044",
@@ -265,9 +265,9 @@
       "mode": "trace",
       "kanji": "呼",
       "reading": "よぶ",
-      "hintWord": "呼[よぶ]"
+      "hintWord": "呼[よ]ぶ"
     },
-    "explanation": "「呼」は「よぶ」と 読[よ]みます。"
+    "explanation": "「呼ぶ」は「よぶ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0046",
@@ -283,9 +283,9 @@
       "mode": "trace",
       "kanji": "誤",
       "reading": "あやまる",
-      "hintWord": "誤[あやまる]"
+      "hintWord": "誤[あやま]る"
     },
-    "explanation": "「誤」は「あやまる」と 読[よ]みます。"
+    "explanation": "「誤る」は「あやまる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0047",
@@ -373,9 +373,9 @@
       "mode": "trace",
       "kanji": "降",
       "reading": "おりる",
-      "hintWord": "降[おりる]"
+      "hintWord": "降[お]りる"
     },
-    "explanation": "「降」は「おりる」と 読[よ]みます。"
+    "explanation": "「降りる」は「おりる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0052",
@@ -409,9 +409,9 @@
       "mode": "trace",
       "kanji": "刻",
       "reading": "きざむ",
-      "hintWord": "刻[きざむ]"
+      "hintWord": "刻[きざ]む"
     },
-    "explanation": "「刻」は「きざむ」と 読[よ]みます。"
+    "explanation": "「刻む」は「きざむ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0054",
@@ -463,9 +463,9 @@
       "mode": "trace",
       "kanji": "困",
       "reading": "こまる",
-      "hintWord": "困[こまる]"
+      "hintWord": "困[こま]る"
     },
-    "explanation": "「困」は「こまる」と 読[よ]みます。"
+    "explanation": "「困る」は「こまる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0057",
@@ -499,9 +499,9 @@
       "mode": "trace",
       "kanji": "座",
       "reading": "すわる",
-      "hintWord": "座[すわる]"
+      "hintWord": "座[すわ]る"
     },
-    "explanation": "「座」は「すわる」と 読[よ]みます。"
+    "explanation": "「座る」は「すわる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0059",
@@ -517,9 +517,9 @@
       "mode": "trace",
       "kanji": "済",
       "reading": "すむ",
-      "hintWord": "済[すむ]"
+      "hintWord": "済[す]む"
     },
-    "explanation": "「済」は「すむ」と 読[よ]みます。"
+    "explanation": "「済む」は「すむ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0060",
@@ -535,8 +535,8 @@
       "mode": "trace",
       "kanji": "裁",
       "reading": "たつ",
-      "hintWord": "裁[たつ]"
+      "hintWord": "裁[た]つ"
     },
-    "explanation": "「裁」は「たつ」と 読[よ]みます。"
+    "explanation": "「裁つ」は「たつ」と 読[よ]みます。"
   }
 ]

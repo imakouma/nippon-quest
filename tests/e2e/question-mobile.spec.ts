@@ -534,3 +534,22 @@ test('漢字の画数に応じた制限時間を表示し、スマホで書い�
   await page.getByRole('button', { name: 'けす', exact: true }).tap();
   await expect(page.getByRole('button', { name: 'けす', exact: true })).toBeDisabled();
 });
+
+test('社会の海流は黒潮・親潮の別名で解答できる', async ({ page }) => {
+  await page.goto('/playground.html?q=legacy.shakai.g5.soc-5-2.b1d1b3ff15dc');
+  const inputs = page.getByRole('textbox', { name: /こたえ/ });
+  await expect(inputs).toHaveCount(4);
+  for (const [index, name] of ['黒潮', '対馬海流', '親潮', 'リマン海流'].entries()) {
+    await inputs.nth(index).tap();
+    await inputs.nth(index).fill(name);
+  }
+  const clipped = await inputs.evaluateAll((fields) =>
+    fields
+      .filter((field) => field.scrollWidth > field.clientWidth + 1)
+      .map((field) => field.getAttribute('aria-label')),
+  );
+  expect(clipped).toEqual([]);
+  await page.locator('.nq-input-submit').tap();
+  await page.getByRole('button', { name: 'つぎへ', exact: true }).tap();
+  await expect(page.getByRole('region', { name: 'テスト結果' }).locator('dd').first()).toHaveText('100%');
+});

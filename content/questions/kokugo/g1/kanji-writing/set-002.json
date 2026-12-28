@@ -85,9 +85,9 @@
       "mode": "trace",
       "kanji": "出",
       "reading": "でる",
-      "hintWord": "出[でる]"
+      "hintWord": "出[で]る"
     },
-    "explanation": "「出」は「でる」と 読[よ]みます。"
+    "explanation": "「出る」は「でる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g1.kanji-writing.0037",
@@ -121,9 +121,9 @@
       "mode": "trace",
       "kanji": "小",
       "reading": "ちいさい",
-      "hintWord": "小[ちいさい]"
+      "hintWord": "小[ちい]さい"
     },
-    "explanation": "「小」は「ちいさい」と 読[よ]みます。"
+    "explanation": "「小さい」は「ちいさい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g1.kanji-writing.0039",
@@ -211,9 +211,9 @@
       "mode": "trace",
       "kanji": "正",
       "reading": "ただしい",
-      "hintWord": "正[ただしい]"
+      "hintWord": "正[ただ]しい"
     },
-    "explanation": "「正」は「ただしい」と 読[よ]みます。"
+    "explanation": "「正しい」は「ただしい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g1.kanji-writing.0044",
@@ -229,9 +229,9 @@
       "mode": "trace",
       "kanji": "生",
       "reading": "いきる",
-      "hintWord": "生[いきる]"
+      "hintWord": "生[い]きる"
     },
-    "explanation": "「生」は「いきる」と 読[よ]みます。"
+    "explanation": "「生きる」は「いきる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g1.kanji-writing.0045",
@@ -355,9 +355,9 @@
       "mode": "trace",
       "kanji": "早",
       "reading": "はやい",
-      "hintWord": "早[はやい]"
+      "hintWord": "早[はや]い"
     },
-    "explanation": "「早」は「はやい」と 読[よ]みます。"
+    "explanation": "「早い」は「はやい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g1.kanji-writing.0053",

@@ -115,7 +115,7 @@
       "choices": [
         {
           "id": "a",
-          "text": "Do you like soccer?"
+          "text": "What sport do you like?"
         },
         {
           "id": "b",
@@ -129,7 +129,7 @@
       "answer": "a",
       "shuffle": true
     },
-    "explanation": "好[この]みをたずねるときは Do you like ...? を使[つか]う。"
+    "explanation": "What sport do you like? は「どんなスポーツが 好[す]きですか」という意味[いみ]です。好[す]きなスポーツを I like soccer. と答[こた]えます。"
   },
   {
     "id": "eigo.g5.alphabet-self-introduction.0005",

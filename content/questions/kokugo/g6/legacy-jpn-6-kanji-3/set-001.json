@@ -47,29 +47,29 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "（ ）の漢字の正しい読み方はどれですか。◆転んで（骨）折する。",
+      "prompt": "（　）のことばの よみかたは どれですか。\n\n転んで（骨折）する。",
       "choices": [
         {
           "id": "a",
-          "text": "ほね"
+          "text": "こつせつ"
         },
         {
           "id": "b",
-          "text": "こつ"
+          "text": "こっせつ"
         },
         {
           "id": "c",
-          "text": "ごつ"
+          "text": "こっせき"
         },
         {
           "id": "d",
-          "text": "ぼね"
+          "text": "こっせい"
         }
       ],
       "answer": "b",
       "shuffle": true
     },
-    "explanation": "「骨折」は「こっせつ」と読みます。"
+    "explanation": "「骨折」は「こっせつ」と読[よ]みます。"
   },
   {
     "id": "source.kokugo.g6.jpn-6-kanji-3.be1e59c05859",
@@ -191,29 +191,29 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "（ ）の漢字の正しい読み方はどれですか。◆日本の経（済）。",
+      "prompt": "（　）のことばの よみかたは どれですか。\n\n日本の（経済）。",
       "choices": [
         {
           "id": "a",
-          "text": "ざい"
+          "text": "けいさい"
         },
         {
           "id": "b",
-          "text": "さい"
+          "text": "けいざい"
         },
         {
           "id": "c",
-          "text": "せい"
+          "text": "きょうざい"
         },
         {
           "id": "d",
-          "text": "ぜい"
+          "text": "けいせい"
         }
       ],
       "answer": "b",
       "shuffle": true
     },
-    "explanation": "「経済」は「けいざい」と読みます。"
+    "explanation": "「経済」は「けいざい」と読[よ]みます。"
   },
   {
     "id": "source.kokugo.g6.jpn-6-kanji-3.609be5c655a0",
@@ -371,29 +371,29 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "（ ）の漢字の正しい読み方はどれですか。◆冬（至）のかぼちゃ。",
+      "prompt": "（　）のことばの よみかたは どれですか。\n\n（冬至）のかぼちゃ。",
       "choices": [
         {
           "id": "a",
-          "text": "じ"
+          "text": "とうし"
         },
         {
           "id": "b",
-          "text": "し"
+          "text": "とうじ"
         },
         {
           "id": "c",
-          "text": "さ"
+          "text": "ふゆじ"
         },
         {
           "id": "d",
-          "text": "ざ"
+          "text": "とうざ"
         }
       ],
       "answer": "b",
       "shuffle": true
     },
-    "explanation": "「冬至」は「とうじ」と読みます。"
+    "explanation": "「冬至」は「とうじ」と読[よ]みます。"
   },
   {
     "id": "source.kokugo.g6.jpn-6-kanji-3.c6b138f0d6b7",
