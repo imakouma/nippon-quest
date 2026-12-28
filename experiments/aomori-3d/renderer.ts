@@ -1,3 +1,4 @@
+import type { DungeonId } from '../../src/shared/walkDungeons';
 import type { TownId } from '../../src/shared/walkTowns';
 import { buildNorthernTown } from './northernTown';
 import * as T from 'three';
@@ -8,6 +9,7 @@ import { buildGround } from './land';
 import { buildRiver } from './river';
 import { buildVegetation, Scenery } from './scenery';
 import { buildBuildings } from './buildings';
+import { buildDungeon } from './dungeon/view';
 import { buildAppleTown } from './appleTown';
 import { buildLandmarks } from './landmarks';
 
@@ -18,8 +20,15 @@ const angles = { north: Math.PI, south: 0, west: -Math.PI / 2, east: Math.PI / 2
 
 // View-space distances are in tile units, even while the camera turns.
 // Reveal just the part of an obstruction that covers Haru. Keep the ground underfoot.
-function surfaceDetail(material: T.MeshLambertMaterial, focus: T.Vector3, grain: T.Texture, cutaway = true) {
+function surfaceDetail(
+  material: T.MeshLambertMaterial,
+  focus: T.Vector3,
+  grain: T.Texture,
+  cutaway = true,
+  cavern = false,
+) {
   material.onBeforeCompile = (shader) => {
+    shader.uniforms.cavern = { value: cavern };
     shader.uniforms.cutaway = { value: cutaway };
     shader.uniforms.haruView = { value: focus };
     shader.uniforms.grainMap = { value: grain };
@@ -34,11 +43,16 @@ function surfaceDetail(material: T.MeshLambertMaterial, focus: T.Vector3, grain:
       surfaceUV = site.xz + site.y * vec2(0.49,0.82);`,
       );
     shader.fragmentShader =
-      'uniform bool cutaway; uniform vec3 haruView; uniform sampler2D grainMap; varying vec2 surfaceUV;\n' +
+      'uniform bool cavern; uniform bool cutaway; uniform vec3 haruView; uniform sampler2D grainMap; varying vec2 surfaceUV;\n' +
       shader.fragmentShader
         .replace(
           '#include <color_fragment>',
           `#include <color_fragment>
+        if(cavern) {
+          vec3 v = -vViewPosition - haruView;
+          float radius=length(v);
+          diffuseColor.rgb *= mix(vec3(1.),vec3(.14,.16,.29),smoothstep(2.5,9.8,radius));
+        }
         float fleck = texture2D(grainMap, surfaceUV * .37).r - .5;
         float wash = texture2D(grainMap, surfaceUV * .047).r - .5;
         diffuseColor.rgb *= 1. + .25 * fleck + .13 * wash;`,
@@ -73,6 +87,7 @@ export function createFieldRenderer(
   orbit: Orbit,
   appearance?: HeroAppearance,
   town?: TownId,
+  dungeon?: DungeonId,
 ) {
   const renderer = new T.WebGLRenderer({ canvas, context, antialias: true, alpha: false });
   renderer.shadowMap.enabled = true;
@@ -102,7 +117,16 @@ export function createFieldRenderer(
   guide.visible = false;
   let groundMaterial: T.MeshLambertMaterial;
   let updateWater: ((now: number) => void) | undefined;
-  if (town) {
+  const cave = dungeon ? buildDungeon(scene, refreshShadows, dungeon) : undefined;
+  if (cave) {
+    scene.background = new T.Color(0x101020);
+    sky.color.set(cave.cool ? 0x94c9ed : 0xd0d5ff);
+    sky.groundColor.set(cave.cool ? 0x617dac : 0xa57487);
+    sky.intensity = 1.49;
+    sun.color.set(cave.cool ? 0xdff6ff : 0xffeadb);
+    sun.intensity = 1.84;
+    groundMaterial = cave.floor;
+  } else if (town) {
     const layout =
       town === 'aomori' ? buildAppleTown(ground, fixtures) : buildNorthernTown(ground, town, fixtures);
     groundMaterial = layout.material;
@@ -134,7 +158,8 @@ export function createFieldRenderer(
   grain.magFilter = T.LinearFilter;
   grain.minFilter = T.LinearMipmapLinearFilter;
   grain.generateMipmaps = grain.needsUpdate = true;
-  surfaceDetail(groundMaterial, focus, grain);
+  surfaceDetail(groundMaterial, focus, grain, !cave, !!cave);
+  if (cave) surfaceDetail(cave.stone, focus, grain, false, true);
   surfaceDetail(terrainPaint, focus, grain);
   surfaceDetail(fixturePaint, focus, grain, false);
 
@@ -148,7 +173,9 @@ export function createFieldRenderer(
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     const ratio = w / h;
-    const span = T.MathUtils.clamp(17.6 / ratio, 9.4, 12.4);
+    const span = cave
+      ? T.MathUtils.clamp(13.1 / ratio, 7.35, 10.5)
+      : T.MathUtils.clamp(17.6 / ratio, 9.4, 12.4);
     // Preserve the original framing at Haru's position while showing the sides
     // of buildings near the edges. The camera still follows the four grid axes.
     camera.aspect = ratio;
@@ -161,9 +188,10 @@ export function createFieldRenderer(
   let viewportHeight = 0;
   let last = performance.now();
   const target = new T.Vector3(start.x, height(start.x, start.z) + 1.15, start.z);
-  let firstTownFrame = !!town;
+  let snapToPlayer = !!town || !!dungeon;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let lastView = '';
+  let overhead = 0;
   function frame(now: number, pose: FieldPose, advance?: (delta: number) => FieldPose) {
     if (document.hidden || !canvas.clientWidth || !canvas.clientHeight) return;
     if (canvas.clientWidth !== width || canvas.clientHeight !== viewportHeight) {
@@ -180,11 +208,7 @@ export function createFieldRenderer(
       lastView = view;
     }
     const { x, y, z, facing, phase, moving } = advance?.(delta) ?? pose;
-    if (
-      firstTownFrame ||
-      Math.abs(x - sun.target.position.x) > 4 ||
-      Math.abs(z - sun.target.position.z) > 4
-    ) {
+    if (snapToPlayer || Math.abs(x - sun.target.position.x) > 4 || Math.abs(z - sun.target.position.z) > 4) {
       sun.target.position.set(Math.round(x), 0, Math.round(z));
       sun.position.copy(sun.target.position).add(lightOffset);
       renderer.shadowMap.needsUpdate = true;
@@ -194,16 +218,24 @@ export function createFieldRenderer(
     contact.position.set(x, y + 0.025, z);
     haru.animate(now / 1000, phase, moving, angles[facing]);
     updateWater?.(now / 1000);
+    cave?.animate(reduced.matches ? 0 : now / 1000, orbit.angle, x, z);
 
-    if (firstTownFrame) {
+    if (cave) {
+      const overlap = cave.chestOverlap(x, z, orbit.angle);
+      overhead =
+        snapToPlayer || reduced.matches ? overlap : T.MathUtils.damp(overhead, overlap, 11, delta / 1000);
+    }
+    if (snapToPlayer) {
       target.set(x, y + 1.15, z);
-      firstTownFrame = false;
+      snapToPlayer = false;
     }
     const follow = reduced.matches ? 1 : 1 - Math.exp(-delta * 0.014);
     target.x += (x - target.x) * follow;
     target.z += (z - target.z) * follow;
     target.y = T.MathUtils.damp(target.y, y + 1.15, 9, delta / 1000);
-    camera.position.set(17 * Math.sin(orbit.angle), 18, 17 * Math.cos(orbit.angle)).add(target);
+    const reach = 17 - 8.6 * overhead;
+    const altitude = overhead ? Math.sqrt(17 ** 2 + 18 ** 2 - reach ** 2) : 18;
+    camera.position.set(reach * Math.sin(orbit.angle), altitude, reach * Math.cos(orbit.angle)).add(target);
     camera.lookAt(target);
     camera.updateMatrixWorld();
     focus.set(x, y + 0.94, z).applyMatrix4(camera.matrixWorldInverse);
@@ -230,6 +262,7 @@ export function createFieldRenderer(
   }
   return {
     frame,
+    dungeon: cave,
     guide,
     scene,
     dispose,

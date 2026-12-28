@@ -1,3 +1,4 @@
+import type { DungeonId } from '../../shared/walkDungeons';
 import type { TownId } from '../../shared/walkTowns';
 import { createTownResident } from '../../../experiments/aomori-3d/townResident';
 import { createAcceleratedContext } from '../../rendering/acceleratedCanvas';
@@ -22,10 +23,11 @@ export function mountAomori3d(
   tileSize: number,
   appearance?: HeroAppearance,
   town?: TownId,
+  dungeon?: DungeonId,
 ) {
   const canvas = document.createElement('canvas');
-  canvas.dataset.region = town ?? 'aomori';
-  canvas.id = town ? town + '-town-3d' : 'aomori-field-3d';
+  canvas.dataset.region = dungeon ?? town ?? 'aomori';
+  canvas.id = dungeon ? dungeon + '-dungeon-3d' : town ? town + '-town-3d' : 'aomori-field-3d';
   canvas.setAttribute('aria-hidden', 'true');
   Object.assign(canvas.style, { position: 'fixed', pointerEvents: 'none', imageRendering: 'auto' });
   const context = createAcceleratedContext(canvas, {
@@ -36,7 +38,7 @@ export function mountAomori3d(
   gameCanvas.parentElement?.after(canvas);
   let view: ReturnType<typeof createFieldRenderer>;
   try {
-    view = createFieldRenderer(canvas, context, new Orbit(), appearance, town);
+    view = createFieldRenderer(canvas, context, new Orbit(), appearance, town, dungeon);
   } catch (error) {
     canvas.remove();
     context.getExtension('WEBGL_lose_context')?.loseContext();
@@ -124,6 +126,7 @@ export function mountAomori3d(
     const player = locomotion.fieldPosition;
     // Include the camera margins and shadow casters; build distant bosses only as Haru approaches.
     const bossRange = 20 * Math.max(1, rect.width / Math.max(1, rect.height));
+    let dungeonBossVisible = false;
     let shadowTurned = false;
     for (const actor of visibleActors) {
       if (!actor.active || !actor.visible || !actor.frame) continue;
@@ -159,6 +162,14 @@ export function mountAomori3d(
       const elevation = Number(actor.getData(FIELD_ELEVATION_DATA_KEY) ?? 0);
       const x = actor.x / tileSize - 0.5;
       const z = (actor.y + elevation * ELEVATION_UNIT_PX) / tileSize - 0.5;
+      // Phaser owns rewards and boss progress. Only mirror their current presentation.
+      if (view.dungeon) {
+        const key = actor.texture.key;
+        if (key === 'fld.chest' || key === 'fld.chest.open') {
+          view.dungeon.setChest(x, z, key === 'fld.chest.open');
+          continue;
+        }
+      }
       if (updateSign(x, z, actor.texture.key)) continue;
       let object = actors.get(actor);
       if (!object) {
@@ -168,7 +179,7 @@ export function mountAomori3d(
         if (boss) {
           const tileX = Math.round(x);
           const tileZ = Math.round(z);
-          boss.position.set(tileX, height(tileX, tileZ), tileZ);
+          boss.position.set(tileX, view.dungeon ? elevation * 0.35 : height(tileX, tileZ), tileZ);
           boss.rotation.y = Math.atan2(player.x - tileX, player.y - tileZ);
           shadowHeading.set(boss, boss.rotation.y);
           view.refreshShadows();
@@ -206,11 +217,23 @@ export function mountAomori3d(
         }
         continue;
       }
+      if (view.dungeon && (actor.texture.key === 'fld.boss.q' || actor.getData('fieldBossId'))) {
+        // Keep the shrine's seal only when this guardian lacks a solid model.
+        dungeonBossVisible = true;
+        object.visible = false;
+        continue;
+      }
       object.visible = true;
       object.material = material(actor.frame);
       object.position.set(x, elevation * 0.35 + ((actor.originY - 0.5) * actor.displayHeight) / tileSize, z);
       object.scale.set(actor.displayWidth / tileSize, actor.displayHeight / tileSize, 1);
+      if (view.dungeon && actor.texture.key.startsWith('fld.sign')) {
+        // The tablet replaces the old signpost. Its star still shows discovery and challenge progress.
+        object.position.y += 1.24;
+        object.scale.multiplyScalar(0.6);
+      }
     }
+    view.dungeon?.setBoss(dungeonBossVisible);
     if (shadowTurned) {
       view.refreshShadows();
       lastShadowUpdate = now;
