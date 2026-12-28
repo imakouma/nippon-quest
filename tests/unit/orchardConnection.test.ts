@@ -1,10 +1,35 @@
 import { expect, it } from 'vitest';
 import { battleGround, usesOrchard } from '../../src/scenes/battle/orchardConnection';
 
-import { arenaForPreview, previewBattleUrl, previewGrounds } from '../../src/scenes/battle/orchardSelection';
+import {
+  arenaForPreview,
+  barberPreview,
+  previewBattleUrl,
+  previewGrounds,
+} from '../../src/scenes/battle/orchardSelection';
 import { aomoriOpponents } from '../../src/rendering/orchardBattle/aomoriCast';
 
 const launch = { enemyId: 'aomori-ringoron', encounterSource: { type: 'random' } } as const;
+
+it('shows the same barber look only in unsaved local field and 3D battle previews', () => {
+  const field = new URL('http://127.0.0.1:4174/?debug=field&look=barber');
+  const battle = new URL('http://127.0.0.1:4174/?debug=battle&battleView=3d&look=barber');
+  expect(barberPreview(field)).toMatchObject({ hairStyle: 4, hair: 8 });
+  expect(barberPreview(battle)).toEqual(barberPreview(field));
+  expect(barberPreview(previewBattleUrl(battle, 'aomori-ringoron', 'farm'))).toEqual(barberPreview(field));
+  for (const query of [
+    'look=barber',
+    'debug=field',
+    'debug=battle&look=barber',
+    'debug=battle&battleView=3d',
+  ]) {
+    expect(barberPreview(new URL('?' + query, field))).toBeUndefined();
+  }
+  for (const url of [field, battle]) {
+    url.hostname = 'example.org';
+    expect(barberPreview(url)).toBeUndefined();
+  }
+});
 
 it('limits 3D to the Aomori cast on local hosts and retains the original comparison views', () => {
   const url = new URL('http://127.0.0.1:4174/');

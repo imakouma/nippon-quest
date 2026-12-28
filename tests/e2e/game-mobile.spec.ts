@@ -695,6 +695,31 @@ test('スマホのタイトルでセーブ枠をタップして戻れる。見�
     .toEqual({ hairStyle: 1, hair: 2, eyes: 1, eyeColor: 7, faceShape: 1, skin: 5, cloth: 7 });
 });
 
+test('床屋の見本をフィールドと戦闘に出しても元のセーブ枠は変わらない', async ({ page }, info) => {
+  test.setTimeout(150_000);
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.height, height: size.width });
+  await page.goto('/');
+  const saved = createNewGame({ name: 'もとのたび', grade: 1 });
+  await seedFirstSaveSlot(page, saved);
+  const look = () => page.evaluate(() => window.__nq.registry.get('game')?.player.appearance);
+  await page.goto('/?debug=field&look=barber');
+  await expect(page.locator('#game-root canvas')).toHaveAttribute('data-input-ready', 'true');
+  await expect(page.getByRole('button', { name: 'メニュー', exact: true })).toBeVisible();
+  const fieldLook = await look();
+  expect(fieldLook).toMatchObject({ hairStyle: 4, hair: 8 });
+  await page.screenshot({ path: info.outputPath('barber-field.png') });
+  await page.goto('/?debug=battle&battleView=3d&look=barber&enemy=aomori-ringoron&lv=8');
+  await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
+  await page.locator('.nq-box').tap();
+  await expect(page.locator('.nq-cmd[data-cmd="skill"]')).toBeVisible();
+  expect(await look()).toEqual(fieldLook);
+  await page.screenshot({ path: info.outputPath('barber-battle.png') });
+  await page.goto('/');
+  await page.getByRole('menuitem', { name: /つづきから/ }).tap();
+  await expect(page.getByRole('button', { name: /スロット 1/ })).toContainText(saved.player.name);
+});
+
 test('スマホの戦闘画面でメッセージと技をタップできる', async ({ page }, testInfo) => {
   test.setTimeout(90_000);
   const size = page.viewportSize()!;

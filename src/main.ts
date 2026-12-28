@@ -19,7 +19,7 @@ import {
 } from './core/state/save';
 import { accountSession } from './core/state/accountSession';
 import { AutosaveCoordinator } from './core/state/autosave';
-import { isOrchardPreview } from './scenes/battle/orchardSelection';
+import { barberPreview, isOrchardPreview } from './scenes/battle/orchardSelection';
 import { GROUNDS } from './core/world/ground';
 import { setSfxVolume } from './ui/sfx';
 import { music } from './ui/bgm';
@@ -76,6 +76,7 @@ const debugBattle =
 
 // The local 3D showcase uses the real battle scene without replacing the player's save.
 const orchardPreview = isOrchardPreview(new URL(location.href), import.meta.env.DEV);
+const barberLook = barberPreview(new URL(location.href));
 
 const gameRoot = document.getElementById('game-root')!;
 const uiLayer = document.getElementById('ui-layer')!;
@@ -188,6 +189,7 @@ game.events.on('boot:stage', (text: string) => {
 game.events.on('boot:done', () => {
   hideLoading();
   showOrientationNotice();
+  if (barberLook) return;
   try {
     const action = takeStartupRetryAction();
     if (!action) return;
@@ -211,7 +213,7 @@ game.events.on('boot:error', (e: unknown) => {
   showError(t('ui.loadError'), () => location.reload());
 });
 let activeSlot: SlotId = 1;
-const autosave = new AutosaveCoordinator(orchardPreview ? () => Promise.resolve() : save);
+const autosave = new AutosaveCoordinator(orchardPreview || barberLook ? () => Promise.resolve() : save);
 let explicitGameCommit = false;
 const gamePersistence: GamePersistencePort = {
   async commit(state) {
@@ -335,6 +337,10 @@ game.registry.set('loadAdvancedPracticeBank', () => {
 });
 
 game.events.on('title:ready', () => {
+  if (barberLook) {
+    document.title = t(debugBattle ? 'cmd.attack' : 'field.kindField') + '｜' + t('field.roleBarber');
+    if (!debugBattle) setTimeout(() => game.events.emit('title:start'), 0);
+  }
   preloadRoadmapCovers();
   performance.mark('nq:title-ready');
   performance.measure('nq:title-ready-time', 'nq:boot-start', 'nq:title-ready');
@@ -393,6 +399,10 @@ game.events.on('title:start', async (options?: NewGameOptions, slot: SlotId = 1)
       firstMapPreparation = undefined;
       activeSlot = slot;
       let next = createNewGame(selectedOptions, Date.now(), content.settings.levelCaps.heroInitial);
+      if (barberLook) {
+        next.player.appearance = { ...barberLook };
+        next.progress.counters['story.prologue'] = 1;
+      }
       if (orchardPreview && debugBattle) {
         const { previewParty } = await import('./scenes/battle/orchardPreview');
         if (params.get('party') === 'aomori') next = previewParty(next, content);
