@@ -153,6 +153,9 @@ export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   define: {
     'import.meta.env.NQ_PACKED_REVIEW_INDEX': JSON.stringify(packReviewIndex),
+    'import.meta.env.NQ_GUEST_PREVIEW': Boolean(
+      process.env.NQ_PREVIEW_BUILD_DIR && !process.env.NQ_API_ORIGIN,
+    ),
     'import.meta.env.NQ_AOMORI_3D': includeAomori3D,
   },
   esbuild: { sourcemap: false },
