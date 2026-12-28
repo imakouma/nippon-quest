@@ -8,22 +8,68 @@ import { northernGround, isCity, type NorthTown } from './northernTownGround';
 import { northernTownScenery } from './northernTownScenery';
 
 const accents: Record<string, number> = { shop: 0xd75238, inn: 0x385a8c, smith: 0x343c4b, barber: 0x258d8b };
-const profiles = {
-  hokkaido: [0x518fa7, 0x245779, 0x669eb0],
-  miyagi: [0xb96948, 0x624843, 0xd59471],
-} as const;
+// Glass, brick, white stucco and brushed steel follow the four tower tile sheets.
+const profiles: Record<number, readonly [number, number, number]> = {
+  184: [0x518fa7, 0x245779, 0x669eb0],
+  190: [0xb96948, 0x624843, 0xd59471],
+  196: [0xeee6d2, 0x73828a, 0xd5d0bd],
+  202: [0x9faab8, 0x434e67, 0x71839a],
+};
+const shopColours: Partial<Record<NorthTown, number>> = {
+  hokkaido: 184,
+  miyagi: 190,
+  saitama: 190,
+  chiba: 184,
+  tokyo: 202,
+  kanagawa: 184,
+  aichi: 196,
+  osaka: 190,
+  hyogo: 196,
+  fukuoka: 190,
+};
+const roofs: Record<number, Parameters<typeof createCottage>[0]> = {
+  6: 'fukushima',
+  16: 'iwate',
+  17: 'miyagi',
+  18: 'akita',
+  65: 'ibaraki',
+  66: 'fukushima',
+  67: 'iwate',
+  68: 'akita',
+};
+
+// A raised enamel pictogram is readable from either of the two approach distances.
+function tradeSign({ box, oval }: RoomArt, role: string) {
+  const accent = accents[role];
+  if (!accent) return;
+  const ivory = 0xffefc9;
+  box(0x644428, 0, 0, -0.036, 0.933, 0.686, 0.126);
+  box(0xf3cb79, 0, 0, 0.024, 0.887, 0.634, 0.046);
+  box(accent, 0, 0, 0.052, 0.818, 0.566, 0.041);
+  if (role === 'barber') {
+    for (const s of [-1, 1]) {
+      oval(ivory, s * 0.108, -0.117, 0.08, 0.169, 0.177, 0.048);
+      oval(accent, s * 0.108, -0.117, 0.105, 0.082, 0.087, 0.027);
+      box(ivory, s * 0.039, 0.076, 0.083, 0.038, 0.344, 0.034, 0, -s * 0.495);
+    }
+  } else if (role === 'inn') {
+    oval(ivory, -0.048, 0.001, 0.084, 0.426, 0.421, 0.045);
+    oval(accent, 0.037, 0.058, 0.112, 0.357, 0.35, 0.028);
+    box(ivory, 0.175, 0.057, 0.129, 0.079, 0.082, 0.027, 0, Math.PI / 4);
+  } else if (role === 'smith') {
+    box(0xfccd66, -0.029, -0.053, 0.087, 0.076, 0.339, 0.041, 0, -0.414);
+    box(ivory, 0.051, 0.098, 0.092, 0.377, 0.131, 0.048, 0, -0.414);
+  } else {
+    box(ivory, 0, -0.067, 0.085, 0.357, 0.188, 0.036);
+    box(0xfacd72, 0, 0.041, 0.09, 0.454, 0.074, 0.047);
+    for (const s of [-1, 1]) box(ivory, s * 0.091, 0.125, 0.087, 0.037, 0.183, 0.032, 0, s * 0.887);
+  }
+}
 
 // One volume per original building, with its entrance offset to the map's door tile.
-function cityBlock(
-  a: RoomArt,
-  id: 'hokkaido' | 'miyagi',
-  w: number,
-  d: number,
-  style: number,
-  shop?: string,
-) {
+function cityBlock(a: RoomArt, id: NorthTown, w: number, d: number, style: number, shop?: string) {
   const { box, cylinder } = a;
-  const [wall, trim, edge] = style === 196 ? [0xeee6d2, 0x73828a, 0xd5d0bd] : profiles[id];
+  const [wall, trim, edge] = profiles[style] ?? profiles[shopColours[id] ?? 184]!;
   const h = shop ? (d < 3 ? 2.12 : 3.19) : Math.min(3.35, 1.57 + d * 0.24);
   const sides = [-1, 1],
     front = d / 2 - 0.09;
@@ -44,7 +90,7 @@ function cityBlock(
   for (const side of sides) {
     for (let i = 0; i < rows; i++) {
       const y = height + ((h - height) * (i + 0.5)) / rows;
-      const glass = i % 2 ? 0x5a94ad : 0x4785a6;
+      const glass = style === 202 ? (i % 2 ? 0x617790 : 0x4b627e) : i % 2 ? 0x5a94ad : 0x4785a6;
       for (let j = 0; j < w; j++) {
         const x = j - (w - 1) / 2;
         box(trim, x, y, side * front, 0.78, 0.53, 0.059);
@@ -83,11 +129,13 @@ export function northernBuildings(world: Scenery, id: NorthTown) {
   const { width, height } = map;
   const bg = map.layers.find((l) => l.name === 'background')!.data!;
   const shops = townPlan(id).homes;
+  const city = isCity(id);
   const models = new Map<number, Scenery>();
   for (const house of shops) {
     const { x, z, role } = house;
     const i = z * width + x;
-    if (id === 'hokkaido' || id === 'miyagi') {
+    if (role !== 'home') tradeSign(new RoomArt(world, x - 1.34, z + 0.406, city ? 1.873 : 1.264), role);
+    if (city) {
       let depth = 2;
       while (bg[i - (depth - 1) * width] === 216) depth++;
       cityBlock(new RoomArt(world, x - 0.5, z - (depth - 1) / 2), id, 4, depth, 216, role);
@@ -97,10 +145,8 @@ export function northernBuildings(world: Scenery, id: NorthTown) {
       let model = models.get(tile);
       if (!model) {
         model = new Scenery();
-        const cottage = createCottage(
-          tile === 65 ? 'iwate' : tile === 18 ? 'akita' : tile === 6 ? 'fukushima' : id,
-        );
-        if (tile === 67)
+        const cottage = createCottage(roofs[tile] ?? 'ibaraki');
+        if (tile === 67 || tile === 68 || tile === 66)
           cottage.traverse((o) => {
             if (
               o instanceof T.Mesh &&
@@ -110,7 +156,15 @@ export function northernBuildings(world: Scenery, id: NorthTown) {
               Math.abs(o.rotation.x) > 0.1
             ) {
               o.material = o.material.clone();
-              o.material.color.setHex(0xe2f0fa);
+              o.material.color.setHex(
+                tile === 67
+                  ? 0xe2f0fa
+                  : tile === 66
+                    ? 0xd95634
+                    : o.position.x % 0.606 > 0.15
+                      ? 0xb5824e
+                      : 0xc08a49,
+              );
             }
           });
         model.model(cottage);
@@ -139,7 +193,7 @@ export function northernBuildings(world: Scenery, id: NorthTown) {
       }
     }
   }
-  if (!isCity(id)) return;
+  if (!city) return;
   for (let i = 0; i < bg.length; i++) {
     const tile = bg[i]!,
       x = i % width,
@@ -150,16 +204,10 @@ export function northernBuildings(world: Scenery, id: NorthTown) {
       art.box(0x8b9ea2, 0, 1.01, 0, 0.995, 0.082, 0.997);
       if (x % 2 === 0) art.box(0xb1cad0, 0, 0.56, 0.49, 0.72, 0.32, 0.05);
     }
-    if (tile !== 184 && tile !== 190 && tile !== 196) continue;
+    if (!profiles[tile]) continue;
     let depth = 2;
     while (bg[i + (depth - 1) * width] === tile + 2) depth++;
-    cityBlock(
-      new RoomArt(world, x + 0.5, z + (depth - 1) / 2),
-      id === 'miyagi' ? 'miyagi' : 'hokkaido',
-      2,
-      depth,
-      tile,
-    );
+    cityBlock(new RoomArt(world, x + 0.5, z + (depth - 1) / 2), id, 2, depth, tile);
   }
 }
 export function buildNorthernTown(world: Scenery, id: NorthTown, fixtures: Scenery) {

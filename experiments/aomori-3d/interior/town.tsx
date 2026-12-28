@@ -1,5 +1,6 @@
-import { walkTowns, townRoute, type TownId } from '../../../src/shared/walkTowns';
-import { areas } from '../regions';
+import { walkTowns, townRoute, isWalkTown, type TownId } from '../../../src/shared/walkTowns';
+import regionLabels from '../content/ja.json';
+import { areas, travelGroup, travelGroups } from '../regions';
 import { roomName } from './roomText';
 import northern from '../content/northernRooms.json';
 import { render } from 'preact';
@@ -92,7 +93,29 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
           <a href={nextTown(-1)} aria-label={displayText(northern.previous)}>
             ◀
           </a>
-          <RubyLabel text={title} />
+          <label class="town-picker">
+            <RubyLabel text={title} />
+            <span aria-hidden="true">▾</span>
+            <select
+              aria-label={displayText(northern.choose)}
+              onChange={(e) => {
+                const id = e.currentTarget.value;
+                if (isWalkTown(id) && id !== town) location.assign(townRoute(id));
+              }}
+            >
+              {travelGroups.map((group) => (
+                <optgroup label={displayText(regionLabels[group])}>
+                  {walkTowns
+                    .filter((id) => travelGroup(id) === group)
+                    .map((id) => (
+                      <option value={id} selected={town === id}>
+                        {displayText(areas[id].area.name)} {displayText(areas[id].area.town.name)}
+                      </option>
+                    ))}
+                </optgroup>
+              ))}
+            </select>
+          </label>
           <a href={nextTown(1)} aria-label={displayText(northern.next)}>
             ▶
           </a>
@@ -157,7 +180,7 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
     );
   }
   window.addEventListener('keydown', (e) => {
-    if (inside || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (inside || e.ctrlKey || e.altKey || e.metaKey || e.target instanceof HTMLSelectElement) return;
     if (!map && input.key(e.code, true)) {
       e.preventDefault();
       return;

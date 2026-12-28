@@ -1,7 +1,7 @@
 import { textiles, localPiece } from './regionalArt';
 import { createRng } from '../../../src/core/rng';
 import { RoomArt } from './art';
-import type { House } from './plan';
+import { snowTowns, type House } from './plan';
 
 const beam = 0x643622,
   dark = 0x482521,
@@ -20,19 +20,82 @@ const themes = {
   home: 0x304d61,
 };
 
+const bays = new Set([
+  'kanagawa',
+  'chiba',
+  'hyogo',
+  'mie',
+  'wakayama',
+  'tottori',
+  'shimane',
+  'hiroshima',
+  'yamaguchi',
+  'kagawa',
+  'tokushima',
+  'ehime',
+  'kochi',
+  'fukuoka',
+  'saga',
+  'nagasaki',
+  'oita',
+  'miyazaki',
+  'kagoshima',
+  'okinawa',
+]);
+const towers = new Set(['tokyo', 'osaka', 'aichi', 'saitama']);
+const citrus = new Set(['ehime', 'wakayama', 'kochi', 'yamaguchi', 'saga', 'shizuoka', 'kagawa']);
+
 function lattice(a: RoomArt, x: number, cloth: number, town: House['town']) {
-  const snow = town === 'hokkaido' || town === 'akita';
+  const snow = snowTowns.has(town);
   const { box, oval } = a;
   box(dark, x, 1.85, -0.34, 2.48, 1.88, 0.15);
   // Tiny layered orchard beyond the glass.
   box(0x93d9e8, x, 1.86, -0.24, 2.24, 1.62, 0.055);
   for (const side of [-1, 1]) {
     oval(0xeaffeb, x + side * 0.54, 2.27, -0.2, 0.74, 0.18, 0.05);
+    if (bays.has(town)) {
+      box(town === 'okinawa' ? 0x2abbb6 : 0x458eac, x + side * 0.55, 1.4, -0.202, 1.12, 0.68, 0.033);
+      oval(0x458365, x + side * 0.87, 1.73, -0.174, 0.79, 0.33, 0.04);
+      for (let k = 0; k < 3; k++)
+        box(0xbcf4e7, x + side * (0.18 + k * 0.32), 1.35 + 0.13 * (k % 2), -0.16, 0.21, 0.033, 0.028);
+      box(0x8d4431, x + side * 0.48, 1.64, -0.152, 0.27, 0.06, 0.038);
+      box(0xfffcda, x + side * 0.47, 1.81, -0.145, 0.035, 0.35, 0.03);
+      for (let k = 0; k < 5; k++)
+        box(
+          0xfff0c2,
+          x + side * (0.5 + k * 0.019),
+          1.72 + 0.048 * (4 - k),
+          -0.138,
+          0.03 + 0.04 * k,
+          0.047,
+          0.03,
+        );
+      continue;
+    }
+    if (towers.has(town)) {
+      for (let k = 0; k < 3; k++) {
+        const cx = x + side * (0.19 + k * 0.37),
+          top = 1.64 + 0.18 * ((k + (side < 0 ? 1 : 0) + (x > 6 ? 1 : 0)) % 3);
+        box([0x517482, 0x73899b, 0x5d8295][k]!, cx, (1 + top) / 2, -0.18, 0.34, top - 1, 0.034);
+        for (let row = 0; row < 3; row++)
+          for (const col of [-1, 1])
+            box(0xffdf99, cx + 0.076 * col, top - 0.15 - row * 0.155, -0.146, 0.077, 0.087, 0.025);
+      }
+      continue;
+    }
     oval(snow ? 0xd0e9ef : 0x6cb268, x + side * 0.55, 1.34, -0.19, 1.15, 0.73, 0.06);
     oval(snow ? 0x75a5b7 : 0x397957, x + side * 0.75, 1.27, -0.17, 0.68, 0.75, 0.06);
     for (const i of [0, 1])
       oval(
-        snow ? 0xffffff : town === 'fukushima' ? 0xff9eac : red,
+        snow
+          ? 0xffffff
+          : town === 'fukushima' || town === 'yamanashi' || town === 'okayama'
+            ? 0xff9eac
+            : citrus.has(town)
+              ? 0xffb72b
+              : town === 'kyoto'
+                ? 0xf697a7
+                : red,
         x + side * (0.84 - i * 0.22),
         1.3 + i * 0.15,
         -0.12,
@@ -93,7 +156,7 @@ export function buildShell(a: RoomArt, house: House) {
   const cloth =
       house.town === 'aomori'
         ? themes[house.role]
-        : house.role === 'shop' || house.role === 'home'
+        : house.role === 'shop' || house.role === 'home' || house.role === 'smith'
           ? textiles[house.town]
           : themes[house.role],
     { box, oval } = a;
