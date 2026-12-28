@@ -1,3 +1,4 @@
+import { merchantCap, elderMerchant } from './interior/vendors';
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -263,14 +264,15 @@ function residentLook(id: string): Look {
   if (known) return known;
   const role = id.split(/[-_]/).at(-1);
   if (role === 'shop') {
-    const vendor = /hokkaido|miyagi|fukushima/.test(id);
+    const town = id.split('-')[1] ?? '';
+    const vendor = merchantCap(town);
     return {
       ...looks.get('npc-aomori-shop')!,
       apple: false,
       style: vendor ? 'cap' : 'kerchief',
       skirt: !vendor,
       beard: vendor,
-      hair: id.includes('akita') ? 0x968695 : 0x452627,
+      hair: elderMerchant(town) ? 0x968695 : 0x452627,
       trim: vendor ? 0x253864 : cream,
       apron: id.includes('yamagata') ? 0xb55261 : 0x315968,
     };

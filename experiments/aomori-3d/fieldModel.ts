@@ -171,7 +171,20 @@ export function createField(id: RegionId, requestedSpawn?: string | null) {
     return inside(x, z) && collision[i] === 0 && !blocked.has(i);
   }
 
+  // Some maps (Kobe) return the player diagonally from the door. Only that
+  // exact return tile can reach it without a step; other interactions stay cardinal.
+  const townReturn = objects.find((o) => o.type === 'spawn' && o.name === 'from_town');
+  const townDoor = objects.find((o) => o.name === 'to_town');
+  const diagonalDoor =
+    townReturn &&
+    townDoor &&
+    Math.abs(townReturn.x - townDoor.x) === tileSize &&
+    Math.abs(townReturn.y - townDoor.y) === tileSize
+      ? places.get(index(townDoor.x / tileSize, townDoor.y / tileSize))
+      : undefined;
   function nearbyPlace({ x, z }: Point) {
+    if (diagonalDoor?.town && townReturn && x * tileSize === townReturn.x && z * tileSize === townReturn.y)
+      return diagonalDoor;
     for (const options of [gates, places])
       for (const [dx, dz] of [
         [0, 0],
