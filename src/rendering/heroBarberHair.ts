@@ -78,7 +78,7 @@ export function paintBarberHair(
     case 7:
       pair(
         ['HHH..', 'HHHH.', 'hHHHh', '.HHHh', 'HHHh.', 'hHHH.', '.HHHh', 'HHHh.', 'hHH..', '.hHH.'],
-        15,
+        side ? 15 : 16,
         12,
       );
       if (view === 'back')
@@ -214,11 +214,16 @@ export function paintBarberHairDetail(
           const right = !!row[dx + 1] && row[dx + 1] !== '.';
           const above = rows[dy - 1]?.[dx];
           const below = rows[dy + 1]?.[dx];
-          if (left !== right && (left || right)) {
-            ctx.fillRect(px + Number(Boolean(right) !== flip), py, 1, 2);
+          if (left !== right) {
+            const edge = Number(left !== flip);
+            ctx.fillRect(px + edge, py, 1, 2);
+            ctx.fillStyle = palette.h!;
+            ctx.fillRect(px + 1 - edge, py, 1, 2);
             continue;
           }
           if ((!above || above === '.') && below && below !== '.') {
+            ctx.fillRect(px, py, 2, 1);
+            ctx.fillStyle = palette.h!;
             ctx.fillRect(px, py + 1, 2, 1);
             continue;
           }

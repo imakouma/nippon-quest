@@ -1444,7 +1444,7 @@ test('愛知のとこやの会話をタップで進めて限定の髪型と髪�
   const dialogue = page.getByRole('dialog', { name: 'かいわ' });
   const line = dialogue.locator('.nq-dlg-text');
   for (const expected of [/かみがた.*竹島/, /うかぶ.*(?:島|しま)/, /どんな かみがた/]) {
-    if ((await line.getAttribute('aria-live')) === 'off') await line.tap();
+    await expect(line).toHaveAttribute('aria-live', 'polite');
     await expect(line).toContainText(expected);
     if (expected.source.includes('竹島'))
       await page.screenshot({ path: info.outputPath('aichi-barber.png') });

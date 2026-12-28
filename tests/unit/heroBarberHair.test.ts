@@ -39,6 +39,7 @@ describe('床屋専用の髪型・髪色', () => {
         const pixels: number[] = [];
         let mirrored = false;
         const ctx = {
+          globalCompositeOperation: 'source-over',
           save() {},
           restore() {},
           clearRect() {},
@@ -49,7 +50,14 @@ describe('床屋専用の髪型・髪色', () => {
           fillRect(left: number, y: number, w: number, h: number) {
             const x = mirrored ? 96 - left - w : left;
             if (x < 0 || x + w > 96 || y < 0 || y + h > 128) throw new Error(`clipped: ${style}/${pose}`);
-            if ((pose < 3 || pose === 14) && x >= 39 && x <= 59 && y >= 68 && y <= 79)
+            if (
+              this.globalCompositeOperation === 'source-over' &&
+              (pose < 3 || pose === 14) &&
+              x >= 39 &&
+              x <= 59 &&
+              y >= 68 &&
+              y <= 79
+            )
               throw new Error(`covered eyes: ${style}/${pose}`);
             pixels.push(y * 96 + x);
           },
