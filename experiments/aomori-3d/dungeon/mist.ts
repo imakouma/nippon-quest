@@ -10,8 +10,9 @@ export function volcanicAir(
   altar: Point,
   seams: { x: number; y: number; z: number }[],
 ) {
-  const sulfur = plan.id === 'kanagawa';
-  const rng = createRng(sulfur ? 'owakudani:steam' : 'aomori:steam');
+  const unzen = plan.id === 'nagasaki';
+  const sulfur = plan.id === 'kanagawa' || unzen;
+  const rng = createRng(unzen ? 'unzen:steam' : sulfur ? 'owakudani:steam' : 'aomori:steam');
   const plumes = sulfur ? [...vents, altar] : vents;
   const stamp = document.createElement('canvas');
   stamp.width = stamp.height = 64;
@@ -43,7 +44,7 @@ export function volcanicAir(
       map: cloud,
       transparent: true,
       depthWrite: false,
-      opacity: sulfur ? 0.46 : 0.31,
+      opacity: unzen ? 0.39 : sulfur ? 0.46 : 0.31,
     }),
     plumes.length * 9,
   );
@@ -84,10 +85,10 @@ export function volcanicAir(
     for (const [i, p] of plumes.entries()) {
       for (let j = 0; j < 9; j++) {
         const u = (t * 0.48 + j / 9 + i * 0.26) % 1;
-        const size = (0.26 + u * (sulfur ? 1.05 : 0.63)) * Math.sin(u * Math.PI);
+        const size = (0.26 + u * (unzen ? 1.37 : sulfur ? 1.05 : 0.63)) * Math.sin(u * Math.PI);
         pen.scale.set(size, size * 1.26, 1);
         pen.position.set(
-          p.x + Math.sin(u * 9 + t * 2 + i) * u * 0.24 + (sulfur ? 0.52 * u * u : 0),
+          p.x + Math.sin(u * 9 + t * 2 + i) * u * 0.24 + (unzen ? -0.72 * u * u : sulfur ? 0.52 * u * u : 0),
           (p === altar ? 0.2 : 0.61) + (sulfur ? 2.04 : 1.58) * u,
           p.z + Math.cos(t + u * 7) * 0.12,
         );

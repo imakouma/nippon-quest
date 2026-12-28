@@ -1,13 +1,14 @@
 import { InstancedMesh } from 'three';
 import { expect, test } from 'vitest';
+import aichi from '../../../maps/aichi-dungeon.json';
 import iwate from '../../../maps/iwate-dungeon.json';
 import fukushima from '../../../maps/fukushima-dungeon.json';
 import { hallStructure } from './halls';
 import { dungeonPlan } from './plan';
 
-test.each(['iwate', 'fukushima'] as const)('%s の壁・調度品・壁の松明を原図の各マスに置く', (id) => {
+test.each(['iwate', 'fukushima', 'aichi'] as const)('%s の壁・調度品・壁の松明を原図の各マスに置く', (id) => {
   const plan = dungeonPlan(id);
-  const { width, layers } = { iwate, fukushima }[id];
+  const { width, layers } = { iwate, fukushima, aichi }[id];
   const { solid, torches } = hallStructure(plan);
   const cells = new Set<number>();
   for (const part of solid.children) {
