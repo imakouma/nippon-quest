@@ -166,5 +166,5 @@ export function cavernProps(rocks: Scenery) {
       },
     };
   }
-  return { pebble, spike, add, finish };
+  return { pebble, spike, shaft, block, add, finish };
 }

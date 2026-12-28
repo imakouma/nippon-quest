@@ -1,18 +1,14 @@
 import * as T from 'three';
 import { createRng } from '../../../src/core/rng';
 import type { DungeonPlan } from './plan';
+import { volcanicPalette } from './basalt';
 
 // Paint once, in tile coordinates. Keep the hottest seams on the original glowing floor tiles.
 export function craterFloor(plan: DungeonPlan) {
   const { width, height, wall, background, decor } = plan;
   const usu = plan.id === 'hokkaido';
-  const sulfur = plan.id === 'kanagawa';
-  const rng = createRng(sulfur ? 'owakudani:stone' : usu ? 'usu:stone' : 'osorezan:stone');
-  const flags = sulfur
-    ? ['#908271', '#817777', '#867969', '#998978', '#948671', '#827666']
-    : usu
-      ? ['#886350', '#7d564c', '#845d4b', '#856455', '#765754', '#946a51']
-      : ['#645968', '#695d6a', '#716270', '#675a66', '#665a69', '#716472', '#6d6069'];
+  const { seed, flags, sulfur } = volcanicPalette(plan.id);
+  const rng = createRng(seed + ':stone');
   const canvas = document.createElement('canvas');
   const scale = 48;
   canvas.width = width * scale;

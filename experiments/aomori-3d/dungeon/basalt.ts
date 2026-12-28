@@ -56,14 +56,68 @@ export function basalt(shape: number) {
   return g;
 }
 
+// The local rock beds determine the exposed wall, the distant shelf and the paving.
+export function volcanicPalette(id: DungeonPlan['id']) {
+  switch (id) {
+    case 'nagasaki':
+      return {
+        seed: 'unzen',
+        core: 0x50494d,
+        sulfur: true,
+        colors: [0xb6a899, 0xc7b9a7, 0xb29a7f, 0xaeaba2, 0x958e89, 0xcfbda2],
+        flags: ['#b5a58e', '#aa9a87', '#aa9889', '#ad9e93', '#b5a596', '#a89683'],
+      };
+    case 'kumamoto':
+      return {
+        seed: 'aso',
+        core: 0x35212b,
+        sulfur: false,
+        colors: [0x933f35, 0xa9513b, 0x934533, 0x702e28, 0x813c35, 0xb55939],
+        flags: ['#894839', '#93493d', '#975546', '#955548', '#ad614a', '#96473c'],
+      };
+    case 'kagoshima':
+      return {
+        seed: 'kaimon',
+        core: 0x252c43,
+        sulfur: false,
+        colors: [0x37415b, 0x465062, 0x494d60, 0x444355, 0x364451, 0x4a5363],
+        flags: ['#575869', '#625e67', '#63616f', '#616175', '#555969', '#666374'],
+      };
+    case 'kanagawa':
+      return {
+        seed: 'owakudani',
+        core: 0x38363a,
+        sulfur: true,
+        colors: [0x686b69, 0x929080, 0x836f5b, 0x777268, 0x575559, 0x998e74],
+        flags: ['#908271', '#817777', '#867969', '#998978', '#948671', '#827666'],
+      };
+    case 'hokkaido':
+      return {
+        seed: 'usu',
+        core: 0x2c2a42,
+        sulfur: false,
+        colors: [0x5d5056, 0x764d45, 0x71413c, 0x60444b, 0x544454, 0x59434a],
+        flags: ['#886350', '#7d564c', '#845d4b', '#856455', '#765754', '#946a51'],
+      };
+    case 'aomori':
+      return {
+        seed: 'osorezan',
+        core: 0x2c2a42,
+        sulfur: false,
+        colors: [0x454364, 0x494964, 0x504866, 0x454963, 0x514960, 0x3c405b],
+        flags: ['#645968', '#695d6a', '#716270', '#675a66', '#665a69', '#716472', '#6d6069'],
+      };
+    default:
+      throw new Error('Missing volcanic palette for ' + id);
+  }
+}
+
 export function lavaWalls(plan: DungeonPlan) {
   const rock = new Scenery(),
     fire = new Scenery();
   const { wall, width, height, decor, background } = plan;
-  const sulfur = plan.id === 'kanagawa';
-  const rng = createRng(
-    sulfur ? 'owakudani:caldera' : plan.id === 'hokkaido' ? 'usu:caldera' : 'osorezan:caldera',
-  );
+  const { core, colors, seed, sulfur } = volcanicPalette(plan.id);
+  const rng = createRng(seed + ':caldera');
   const forms = [basalt(0), basalt(1), basalt(2)];
   const chip = new T.DodecahedronGeometry(0.5);
   chip.setAttribute(
@@ -72,11 +126,6 @@ export function lavaWalls(plan: DungeonPlan) {
   );
   const seamLights: { x: number; y: number; z: number }[] = [];
   const stripe = new T.BoxGeometry();
-  const colors = sulfur
-    ? [0x686b69, 0x929080, 0x836f5b, 0x777268, 0x575559, 0x998e74]
-    : plan.id === 'hokkaido'
-      ? [0x5d5056, 0x764d45, 0x71413c, 0x60444b, 0x544454, 0x59434a]
-      : [0x454364, 0x494964, 0x504866, 0x454963, 0x514960, 0x3c405b];
   const vents = [];
   // Continue the rock shelf beyond the map edge so that rotating at the exit never exposes a seam.
   for (let z = -3; z < height + 3; z++)
@@ -118,7 +167,7 @@ export function lavaWalls(plan: DungeonPlan) {
       const face = rim && background[index] === 232;
       const top = (rim ? 1.03 : 1.34) + rng.next() * (rim ? 0.4 : 0.77);
       const form = rng.pick(forms);
-      rock.put(form, sulfur ? 0x38363a : 0x2c2a42, x, -0.09, z, 1.045, top + 0.016, 1.045);
+      rock.put(form, core, x, -0.09, z, 1.045, top + 0.016, 1.045);
       if (rim) {
         rock.put(form, sulfur ? 0x735441 : 0x594255, x, 0.07, z, 1.07, 0.44, 1.065);
         rock.put(form, rng.pick(colors), x, 0.46, z, 1.067, top - 0.47, 1.065);
@@ -153,6 +202,26 @@ export function lavaWalls(plan: DungeonPlan) {
         );
       }
       if (!rim) continue;
+      // The red scoria of Aso is banded with older, dark ash. The coast of Kaimon has green ledges.
+      if (plan.id === 'kumamoto') {
+        const h = 0.55 + 0.09 * Math.cos(x * 0.9 + z);
+        rock.put(form, 0x4a282a, x, h, z, 1.096, 0.132, 1.096);
+        rock.put(form, 0xda7146, x, h + 0.109, z, 1.088, 0.075, 1.088);
+      } else if (plan.id === 'kagoshima' && rng.chance(0.55)) {
+        rock.put(form, 0x405943, x, top - 0.041, z, 1.055, 0.21, 1.056);
+        for (const side of [-1, 0, 1]) {
+          rock.put(
+            chip,
+            rng.pick([0x789448, 0x608446, 0x49855a]),
+            x + 0.29 * side,
+            top + 0.129,
+            z + 0.22 * Math.cos(x + side),
+            0.53,
+            0.21 + rng.next() * 0.16,
+            0.54,
+          );
+        }
+      }
       // Mineral deposits follow the exposed lip of the rock, clear of the walking tiles.
       if (sulfur && rng.chance(face ? 0.8 : 0.39)) {
         rock.put(form, 0xd3b575, x, top - 0.21, z, 1.09, 0.11, 1.09);
@@ -160,7 +229,9 @@ export function lavaWalls(plan: DungeonPlan) {
           const w = rng.next() * 0.18 + 0.15;
           rock.put(
             chip,
-            rng.pick([0xe0bf4e, 0xffda4b, 0xffefae]),
+            rng.pick(
+              plan.id === 'nagasaki' ? [0xffefd2, 0xfff6de, 0xeada87] : [0xe0bf4e, 0xffda4b, 0xffefae],
+            ),
             x + 0.173 * k,
             top + 0.1,
             z + 0.21 + rng.next() * 0.12,
