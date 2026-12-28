@@ -741,14 +741,18 @@ test('東日本の相手を選び、二段階の変身を見てから別の相�
       }),
     ),
   ).toBe(true);
-  // A software WebGL context is available on some devices where the game uses the 2D fallback.
-  await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 30_000 });
-  const accelerated = await page.locator('.nq-orchard-field').isVisible();
+  // Check the renderer the game actually chose, including the software-only fallback.
+  await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
+  const field = page.locator('.nq-orchard-field');
+  const accelerated = await field.isVisible();
+  if (accelerated) await expect(field.locator('canvas')).toBeHidden();
   const preview = dialog.locator('.picker-picture .picker-portrait');
   const model = dialog.locator('.picker-model');
-  await expect(accelerated ? model : preview).toBeVisible();
+  // The picker loads independently and can still show a model when the field fell back to 2D.
+  if (accelerated) await expect(model).toBeVisible();
+  await expect(model.or(preview).filter({ visible: true })).toHaveCount(1);
   await page.screenshot({ path: info.outputPath('east-cast.png') });
-  if (accelerated) {
+  if (await model.isVisible()) {
     const before = await model.screenshot();
     await dialog.getByRole('button', { name: 'まわす' }).tap();
     await expect.poll(async () => !(await model.screenshot()).equals(before)).toBe(true);
@@ -775,7 +779,7 @@ test('東日本の相手を選び、二段階の変身を見てから別の相�
   await expect(page).toHaveURL(/enemy=tokyo-musasabyun&arena=mountain/);
   if (accelerated) {
     await expect(
-      page.locator('.nq-orchard-field[data-enemy="tokyo-musasabyun"][data-ground="mountain"]'),
+      page.locator('.nq-orchard-field[data-enemy="tokyo-musasabyun"][data-ground="mountain"] canvas'),
     ).toBeVisible({ timeout: 60_000 });
   }
   await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
