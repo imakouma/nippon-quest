@@ -1,10 +1,12 @@
 import * as T from 'three';
 import { createRng } from '../../../src/core/rng';
+import { quarryStyle } from './quarryStyle';
 import type { DungeonPlan } from './plan';
 
 export function quarryFloor(plan: DungeonPlan) {
   const { id, width, height, wall, decor, chests } = plan;
-  const oya = id === 'tochigi';
+  const oya = id === 'tochigi' || id === 'hyogo' || id === 'shimane';
+  const style = quarryStyle(id);
   const rng = createRng(id + ':quarry-dust');
   const canvas = document.createElement('canvas');
   const scale = 36;
@@ -12,7 +14,7 @@ export function quarryFloor(plan: DungeonPlan) {
   canvas.height = height * scale;
   const c = canvas.getContext('2d')!;
   c.scale(scale, scale);
-  c.fillStyle = oya ? '#837465' : '#a17753';
+  c.fillStyle = style.soil;
   c.fillRect(0, 0, width, height);
 
   function pool(x: number, z: number, radius: number, tint: string) {
@@ -86,7 +88,7 @@ export function quarryFloor(plan: DungeonPlan) {
     const x = (i % width) + 0.5,
       z = Math.floor(i / width) + 0.5;
     if (gid === 54) pool(x, z + 0.88, 2.17, '#ffae4ee0');
-    if (gid === 256) pool(x, z, 1.56, '#ffc943b8');
+    if (gid === 256) pool(x, z, 1.56, style.glow);
   });
   const map = new T.CanvasTexture(canvas);
   map.colorSpace = T.SRGBColorSpace;
