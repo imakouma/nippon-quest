@@ -4,7 +4,7 @@ import type { HeroAppearance } from '../characters';
 import { model } from './geometry';
 
 export function customHero(appearance: HeroAppearance) {
-  const { root } = createHaru(appearance);
+  const { root, dispose } = createHaru(appearance);
   root.scale.multiplyScalar(1.24);
   root.rotation.y = 0.32;
   root.updateMatrixWorld(true);
@@ -33,7 +33,7 @@ export function customHero(appearance: HeroAppearance) {
     const indices = geometry.getIndex();
     for (let i = 0; i < (indices?.count ?? positions.count); i++)
       result.indices.push(start + (indices?.getX(i) ?? i));
-    geometry.dispose();
   });
+  dispose();
   return result;
 }

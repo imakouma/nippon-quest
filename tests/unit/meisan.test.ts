@@ -86,13 +86,13 @@ describe('めいさんひんの そうび', () => {
     ]);
   });
 
-  it('着ている そうびで 絵の キーが かわり、頭の そうびを かぶると ぼうしを ぬぐ', () => {
+  it('頭の そうびは 絵の キーを かえ、標準の 髪に ぼうしは つかない', () => {
     const ap = { hair: 0, skin: 0, cloth: 0 };
     expect(heroKey(ap, { head: MELON })).not.toBe(heroKey(ap));
     // 絵の ない ふつうの そうびでは かわらない
     expect(heroKey(ap, { head: 'aomori-nebuta-no-kabuto' })).toBe(heroKey(ap));
     expect(heroLook(ap, { head: MELON }).cap).toBeNull();
-    expect(heroLook(ap).cap).not.toBeNull();
+    expect(heroLook(ap).cap).toBeNull();
   });
 });
 

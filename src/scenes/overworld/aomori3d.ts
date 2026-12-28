@@ -2,11 +2,13 @@ import type { TownId } from '../../shared/walkTowns';
 import { createTownResident } from '../../../experiments/aomori-3d/townResident';
 import { createAcceleratedContext } from '../../rendering/acceleratedCanvas';
 import { createMichiru } from '../../rendering/aomoriAvatar/michiru';
+import { createFieldBoss } from '../../rendering/aomoriAvatar/fieldBoss';
 import type { HeroAppearance } from '../../rendering/characters';
 import type Phaser from 'phaser';
 import * as Three from 'three';
 import { bindSignStars } from '../../../experiments/aomori-3d/buildings';
 import { createFieldRenderer } from '../../../experiments/aomori-3d/renderer';
+import { height } from '../../../experiments/aomori-3d/field';
 import { Orbit } from '../../../experiments/aomori-3d/walk';
 import { ELEVATION_UNIT_PX, FIELD_ELEVATION_DATA_KEY } from '../../core/world/terrainElevation';
 import type { PlayerLocomotionController } from './playerLocomotionController';
@@ -49,7 +51,7 @@ export function mountAomori3d(
   const michiru = createMichiru();
   view.scene.add(michiru.root);
   michiru.root.visible = false;
-  const actors = new Map<Actor, Three.Sprite>();
+  const actors = new Map<Actor, Three.Sprite | Three.Mesh>();
   const residents = new Map<Actor, ReturnType<typeof createTownResident>>();
   const materials = new Map<Phaser.Textures.Frame, Three.SpriteMaterial>();
 
@@ -92,9 +94,16 @@ export function mountAomori3d(
       width: rect.width + 'px',
       height: rect.height + 'px',
     });
-    for (const sprite of actors.values()) sprite.visible = false;
+    for (const [actor, object] of actors) {
+      if (object instanceof Three.Mesh && object.visible && (!actor.active || !actor.visible))
+        view.refreshShadows();
+      object.visible = false;
+    }
     for (const resident of residents.values()) resident.root.visible = false;
     michiru.root.visible = false;
+    const player = locomotion.fieldPosition;
+    // Include the camera margins and shadow casters; build distant bosses only as Haru approaches.
+    const bossRange = 20 * Math.max(1, rect.width / Math.max(1, rect.height));
     for (const actor of visibleActors) {
       if (!actor.active || !actor.visible || !actor.frame) continue;
       if (actor.texture.key === 'fld.michiru') {
@@ -130,16 +139,36 @@ export function mountAomori3d(
       const x = actor.x / tileSize - 0.5;
       const z = (actor.y + elevation * ELEVATION_UNIT_PX) / tileSize - 0.5;
       if (updateSign(x, z, actor.texture.key)) continue;
-      let sprite = actors.get(actor);
-      if (!sprite) {
-        sprite = new Three.Sprite();
-        actors.set(actor, sprite);
-        view.scene.add(sprite);
+      let object = actors.get(actor);
+      if (!object) {
+        const bossId: string | undefined = actor.getData('fieldBossId');
+        if (bossId && Math.hypot(player.x - x, player.y - z) > bossRange) continue;
+        const boss = bossId ? createFieldBoss(bossId) : undefined;
+        if (boss) {
+          const tileX = Math.round(x);
+          const tileZ = Math.round(z);
+          boss.position.set(tileX, height(tileX, tileZ), tileZ);
+          view.refreshShadows();
+        }
+        object = boss ?? new Three.Sprite();
+        actors.set(actor, object);
+        view.scene.add(object);
       }
-      sprite.material = material(actor.frame);
-      sprite.visible = true;
-      sprite.position.set(x, elevation * 0.35 + ((actor.originY - 0.5) * actor.displayHeight) / tileSize, z);
-      sprite.scale.set(actor.displayWidth / tileSize, actor.displayHeight / tileSize, 1);
+      object.visible = true;
+      if (object instanceof Three.Mesh) {
+        const { x: bx, z: bz } = object.position;
+        if (Math.hypot(player.x - bx, player.y - bz) > bossRange) continue;
+        const heading = Math.atan2(player.x - bx, player.y - bz);
+        const turn = Math.round(heading / (Math.PI / 4)) * (Math.PI / 4);
+        if (object.rotation.y !== turn) {
+          object.rotation.y = turn;
+          view.refreshShadows();
+        }
+        continue;
+      }
+      object.material = material(actor.frame);
+      object.position.set(x, elevation * 0.35 + ((actor.originY - 0.5) * actor.displayHeight) / tileSize, z);
+      object.scale.set(actor.displayWidth / tileSize, actor.displayHeight / tileSize, 1);
     }
     const { x, y, elevation } = locomotion.fieldPosition;
     canvas.dataset.fieldTile = locomotion.tile().join(',');
@@ -155,9 +184,9 @@ export function mountAomori3d(
 
   return {
     update,
+    setAppearance: view.setAppearance,
     dispose() {
       canvas.remove();
-      for (const sprite of actors.values()) view.scene.remove(sprite);
       for (const item of materials.values()) {
         item.map?.dispose();
         item.dispose();
