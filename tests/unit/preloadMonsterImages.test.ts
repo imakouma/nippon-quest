@@ -10,7 +10,8 @@ import { content as loadContent, deps } from './helpers';
 import { preloadOpeningGuest } from '../../src/scenes/battle/aomoriOpeningEncounter';
 import { createNewGame } from '../../src/core/state/newGame';
 import { AOMORI_FIRST_WILD_COUNTER } from '../../src/core/progression/battleTutorial';
-import { preloadRegionBossVisuals } from '../../src/scenes/overworld/bossMarker';
+import { placeRegionBoss, preloadRegionBossVisuals } from '../../src/scenes/overworld/bossMarker';
+import type { RegionBoss } from '../../src/scenes/overworld/sceneTypes';
 import type { ContentIndex } from '../../src/core/content/loader';
 import { preloadAomoriRescueVisuals } from '../../src/scenes/overworld/aomoriRescueRoute';
 import * as monsterStage from '../../src/scenes/battle/monsterStage';
@@ -339,16 +340,9 @@ describe('戦闘の完成モンスター画像', () => {
     ]);
   });
 
-  it.each([
-    ['再開可能な戦闘の途中', true],
-    ['決着済みの戦闘', false],
-    ['保存時の敵が教材から削除済み', false],
-    ['デバッグ戦闘を優先', false],
-  ] as const)('%sの地域ボス画像の先読みを判定する', async (scenario, deferred) => {
-    const { stub, game, spritesheet } = scene();
-    const content = await loadContent();
+  async function savedOpening(game: ReturnType<typeof createNewGame>, content: ContentIndex) {
     const enemy = makeMonster(content.monsters.get('aomori-ringoron')!, 1, 'enemy');
-    const { state, snapshot } = beginBattleResume(game, {
+    return beginBattleResume(game, {
       launch: {
         enemyId: enemy.refId,
         level: 1,
@@ -364,10 +358,70 @@ describe('戦闘の完成モンスター画像', () => {
       questionRngState: null,
       perfectBySubject: {},
     });
+  }
+
+  it('通常配置・仮表示・フィールド復帰後の画像にネブタムシャのIDを渡す', async () => {
+    const { stub, game, events } = scene();
+    const content = await loadContent();
+    const { state } = await savedOpening(game, content);
+    const area = content.areas.get('aomori')!;
+    const id = 'aomori-nebuta-musha';
+    const texture = content.monsters.get(id)!.spriteKey;
+    vi.spyOn(stub.textures, 'exists').mockImplementation((key) => key === texture);
+    const image = vi.fn((_x: number, _y: number, key: string) => ({
+      active: true,
+      texture: { key },
+      frame: { name: 0 },
+      setData: vi.fn().mockReturnThis(),
+      setDepth: vi.fn().mockReturnThis(),
+      setOrigin: vi.fn().mockReturnThis(),
+      setScale: vi.fn().mockReturnThis(),
+      setName: vi.fn().mockReturnThis(),
+      destroy: vi.fn(),
+    }));
+    Object.assign(stub, { add: { image } });
+    const bounds = vi.spyOn(monsterStage, 'monsterFrameVisibleBounds').mockReturnValue({
+      x: 0,
+      y: 0,
+      width: 64,
+      height: 64,
+    });
+    try {
+      const placement = {
+        x: 8,
+        y: 8,
+        tile: 0,
+        bosses: new Map<number, RegionBoss>(),
+        blocked: new Set<number>(),
+        revealAll: false,
+      };
+      placeRegionBoss(stub, content, game, area, 'nebuta', { ...placement, deferred: undefined });
+      const deferred = preloadRegionBossVisuals(stub, content, 'aomori', state, { allowResume: true });
+      placeRegionBoss(stub, content, state, area, 'nebuta', { ...placement, deferred });
+      events.emit('resume');
+      const parts = image.mock.results.map(({ value }) => value);
+      expect(parts.map((part) => part.texture.key)).toEqual([texture, 'fld.boss.q', texture]);
+      for (const part of parts) expect(part.setData).toHaveBeenCalledWith('fieldBossId', id);
+      expect(parts[1]!.destroy).toHaveBeenCalledOnce();
+      expect(placement.bosses.get(0)?.boss.parts[0]).toBe(parts[2]);
+    } finally {
+      bounds.mockRestore();
+    }
+  });
+
+  it.each([
+    ['再開可能な戦闘の途中', true],
+    ['決着済みの戦闘', false],
+    ['保存時の敵が教材から削除済み', false],
+    ['デバッグ戦闘を優先', false],
+  ] as const)('%sの地域ボス画像の先読みを判定する', async (scenario, deferred) => {
+    const { stub, game, spritesheet } = scene();
+    const content = await loadContent();
+    const { state, snapshot } = await savedOpening(game, content);
     if (scenario === '決着済みの戦闘')
       snapshot.phase = { kind: 'settled', result: { outcome: 'victory', goldLost: 0 } };
     const monsters = new Map(content.monsters);
-    if (scenario === '保存時の敵が教材から削除済み') monsters.delete(enemy.refId);
+    if (scenario === '保存時の敵が教材から削除済み') monsters.delete(snapshot.launch.enemyId);
 
     const sheet = 'sprites/animations/batch-01/aomori-oka-musha-v1.png';
     setAssetCatalog({ files: [sheet] });
