@@ -1318,7 +1318,7 @@ export class OverworldScene extends Phaser.Scene {
   private bossMarker(tx: number, ty: number, def: Monster): MidBoss {
     const tile = this.idx(tx, ty);
     this.blocked.add(tile);
-    return { tile, def, ...createBossMarker(this, tx * TILE + 8, ty * TILE + 8, this.rng) };
+    return { tile, def, ...createBossMarker(this, tx * TILE + 8, ty * TILE + 8, this.rng, def.id) };
   }
   private addEvent(obj: TiledObject, tx: number, ty: number, area: Area | undefined): void {
     if (obj.name?.startsWith('story.') && this.gs()?.progress.counters['story.aomori.first-wild'] === 2) {

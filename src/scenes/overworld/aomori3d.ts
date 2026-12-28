@@ -2,7 +2,7 @@ import type { TownId } from '../../shared/walkTowns';
 import { createTownResident } from '../../../experiments/aomori-3d/townResident';
 import { createAcceleratedContext } from '../../rendering/acceleratedCanvas';
 import { createMichiru } from '../../rendering/aomoriAvatar/michiru';
-import { createFieldBoss } from '../../rendering/aomoriAvatar/fieldBoss';
+import { animateFieldBoss, createFieldBoss } from '../../rendering/aomoriAvatar/fieldBoss';
 import type { HeroAppearance } from '../../rendering/characters';
 import type Phaser from 'phaser';
 import * as Three from 'three';
@@ -51,9 +51,13 @@ export function mountAomori3d(
   const michiru = createMichiru();
   view.scene.add(michiru.root);
   michiru.root.visible = false;
-  const actors = new Map<Actor, Three.Sprite | Three.Mesh>();
+  const actors = new Map<Actor, Three.Sprite | NonNullable<ReturnType<typeof createFieldBoss>>>();
   const residents = new Map<Actor, ReturnType<typeof createTownResident>>();
   const materials = new Map<Phaser.Textures.Frame, Three.SpriteMaterial>();
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const shadowHeading = new WeakMap<Three.Mesh, number>();
+  let lastFrame = 0;
+  let lastShadowUpdate = 0;
 
   function material(frame: Phaser.Textures.Frame) {
     const existing = materials.get(frame);
@@ -86,7 +90,12 @@ export function mountAomori3d(
     if (contextLost) return;
     canvas.hidden = hidden;
     canvas.style.display = hidden ? 'none' : 'block';
-    if (hidden) return;
+    if (hidden) {
+      lastFrame = 0;
+      return;
+    }
+    const delta = lastFrame ? Math.min(100, now - lastFrame) : 0;
+    lastFrame = now;
     const rect = gameCanvas.getBoundingClientRect();
     Object.assign(canvas.style, {
       left: rect.left + 'px',
@@ -95,15 +104,27 @@ export function mountAomori3d(
       height: rect.height + 'px',
     });
     for (const [actor, object] of actors) {
-      if (object instanceof Three.Mesh && object.visible && (!actor.active || !actor.visible))
-        view.refreshShadows();
-      object.visible = false;
+      if (!actor.active) {
+        view.scene.remove(object);
+        actors.delete(actor);
+        if (object instanceof Three.Mesh) {
+          object.geometry.dispose();
+          object.material.dispose();
+          view.refreshShadows();
+        }
+      } else if (!actor.visible && object.visible) {
+        object.visible = false;
+        if (object instanceof Three.Mesh) view.refreshShadows();
+      } else if (object instanceof Three.Sprite) {
+        object.visible = false;
+      }
     }
     for (const resident of residents.values()) resident.root.visible = false;
     michiru.root.visible = false;
     const player = locomotion.fieldPosition;
     // Include the camera margins and shadow casters; build distant bosses only as Haru approaches.
     const bossRange = 20 * Math.max(1, rect.width / Math.max(1, rect.height));
+    let shadowTurned = false;
     for (const actor of visibleActors) {
       if (!actor.active || !actor.visible || !actor.frame) continue;
       if (actor.texture.key === 'fld.michiru') {
@@ -142,34 +163,57 @@ export function mountAomori3d(
       let object = actors.get(actor);
       if (!object) {
         const bossId: string | undefined = town ? undefined : actor.getData('fieldBossId');
-        const isNebuta = bossId === 'aomori-nebuta-musha';
-        if (isNebuta && Math.hypot(player.x - x, player.y - z) > bossRange) continue;
-        const boss = isNebuta ? createFieldBoss(bossId) : undefined;
+        if (bossId && Math.hypot(player.x - x, player.y - z) > bossRange) continue;
+        const boss = bossId ? createFieldBoss(bossId) : undefined;
         if (boss) {
           const tileX = Math.round(x);
           const tileZ = Math.round(z);
           boss.position.set(tileX, height(tileX, tileZ), tileZ);
+          boss.rotation.y = Math.atan2(player.x - tileX, player.y - tileZ);
+          shadowHeading.set(boss, boss.rotation.y);
           view.refreshShadows();
         }
         object = boss ?? new Three.Sprite();
         actors.set(actor, object);
         view.scene.add(object);
       }
-      object.visible = true;
       if (object instanceof Three.Mesh) {
         const { x: bx, z: bz } = object.position;
-        if (Math.hypot(player.x - bx, player.y - bz) > bossRange) continue;
-        const heading = Math.atan2(player.x - bx, player.y - bz);
-        const turn = Math.round(heading / (Math.PI / 4)) * (Math.PI / 4);
-        if (object.rotation.y !== turn) {
-          object.rotation.y = turn;
-          view.refreshShadows();
+        const dx = player.x - bx;
+        const dz = player.y - bz;
+        const nearby = Math.hypot(dx, dz) <= bossRange;
+        if (object.visible !== nearby) view.refreshShadows();
+        object.visible = nearby;
+        if (!nearby) continue;
+        if (object.material.opacity !== actor.alpha) {
+          object.material.opacity = actor.alpha;
+          object.material.transparent = actor.alpha < 1;
+        }
+        animateFieldBoss(
+          object,
+          now,
+          delta,
+          dx || dz ? Math.atan2(dx, dz) : undefined,
+          reducedMotion.matches,
+        );
+        // A rotating boss shares the field's cached shadow map with the entire landscape.
+        if (
+          now - lastShadowUpdate >= 180 &&
+          Math.abs(object.rotation.y - (shadowHeading.get(object) ?? 0)) > 0.12
+        ) {
+          shadowTurned = true;
+          shadowHeading.set(object, object.rotation.y);
         }
         continue;
       }
+      object.visible = true;
       object.material = material(actor.frame);
       object.position.set(x, elevation * 0.35 + ((actor.originY - 0.5) * actor.displayHeight) / tileSize, z);
       object.scale.set(actor.displayWidth / tileSize, actor.displayHeight / tileSize, 1);
+    }
+    if (shadowTurned) {
+      view.refreshShadows();
+      lastShadowUpdate = now;
     }
     const { x, y, elevation } = locomotion.fieldPosition;
     canvas.dataset.fieldTile = locomotion.tile().join(',');
