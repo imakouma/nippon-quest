@@ -228,9 +228,6 @@
 .travel-routes[data-group='kyushu'] {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.travel-routes[data-group='chubu'] > a[href^='?town=']:last-child {
-  grid-column: span 2;
-}
 .travel-groups,
 .travel-routes[data-group='north'] > :nth-child(2),
 .travel-routes > a[href^='?dungeon='],
@@ -340,6 +337,13 @@
   .travel-routes {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px;
+  }
+  /* Keep the town and dungeon together below the eleven or twelve map destinations. */
+  .travel-routes:is([data-group='chubu'], [data-group='kyushu']):has(a[href^='?dungeon=']) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .travel-routes:is([data-group='chubu'], [data-group='kyushu']) > :is(a[href^='?town='], a[href^='?dungeon=']) {
+    grid-column: span 2;
   }
   .travel-routes .nq-opt,
   #ui-layer .travel-routes .travel-groups .nq-opt,
