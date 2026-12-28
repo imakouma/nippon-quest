@@ -186,19 +186,21 @@ function showError() {
   alert.hidden = false;
 }
 
+async function startWalk(gl: WebGL2RenderingContext) {
+  const query = new URLSearchParams(location.search);
+  const town = townFromQuery(query);
+  if (town) {
+    const { playTown } = await import('./interior/town');
+    playTown(canvas, gl, town);
+  } else if (query.get('dungeon') === 'aomori') {
+    const { playDungeon } = await import('./dungeon/play');
+    playDungeon(canvas, gl, query.get('spot'));
+  } else play(gl);
+}
+
 if (context) {
-  try {
-    const town = townFromQuery(new URLSearchParams(location.search));
-    if (town) {
-      void import('./interior/town')
-        .then(({ playTown }) => playTown(canvas, context, town))
-        .catch((error) => {
-          console.error(error);
-          showError();
-        });
-    } else play(context);
-  } catch (error) {
+  void startWalk(context).catch((error) => {
     console.error(error);
     showError();
-  }
+  });
 } else showError();

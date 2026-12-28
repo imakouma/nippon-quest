@@ -25,6 +25,7 @@ interface MapObject {
 }
 interface Place {
   town?: TownId;
+  dungeon?: 'aomori';
   name: string;
   detail: string;
   travel?: { region: RegionId; spawn: string; labelKey?: string };
@@ -96,6 +97,10 @@ export function createField(id: RegionId, requestedSpawn?: string | null) {
       }
     }
     if (o.type === 'transition') {
+      if (id === 'aomori' && prop('targetMap') === 'aomori-dungeon') {
+        gates.set(i, { name: labels.dungeon, detail: labels.dungeonHint, dungeon: id });
+        arrivals.add('from_dungeon');
+      }
       const region = outdoorTarget(prop('targetMap'));
       const spawn = prop('targetSpawn');
       const label = prop('label');
