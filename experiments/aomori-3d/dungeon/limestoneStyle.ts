@@ -1,0 +1,147 @@
+import type { DungeonPlan } from './plan';
+
+type Formation = 'drapes' | 'shelves' | 'spires' | 'terraces' | 'needles';
+
+function calcite(
+  formation: Formation,
+  base: number,
+  bed: number,
+  rim: number,
+  tints: number[],
+  floor: string[],
+  water: string,
+  reflection: string,
+  glow: string,
+) {
+  return { formation, base, bed, rim, tints, floor, water, reflection, glow };
+}
+
+const caves: Partial<Record<DungeonPlan['id'], ReturnType<typeof calcite>>> = {
+  gunma: calcite(
+    'drapes',
+    0x6d4850,
+    0xb28165,
+    0xf4cf9d,
+    [0xffeac1, 0xf6bb81, 0xffffed],
+    ['#cb9c7d', '#c79473', '#d7a67a'],
+    '#5aa5bb',
+    '#b1f0e5',
+    '#ffc4766b',
+  ),
+  saitama: calcite(
+    'shelves',
+    0x284c5a,
+    0x548780,
+    0xa6d8ba,
+    [0xc6eeca, 0x77d8bd, 0xfff8d5],
+    ['#92ad9f', '#99b6a4', '#a1b7a6'],
+    '#289995',
+    '#8df0db',
+    '#61ffd670',
+  ),
+  tokyo: calcite(
+    'spires',
+    0x372e68,
+    0x7865af,
+    0xa8a2e9,
+    [0xd4baff, 0x74dbff, 0xffd0fa],
+    ['#9288b6', '#9183b6', '#998dbd'],
+    '#576ccd',
+    '#85ddff',
+    '#c661ff85',
+  ),
+  gifu: calcite(
+    'drapes',
+    0x493339,
+    0x916756,
+    0xf4d8bd,
+    [0xffdfbe, 0xd68e68, 0xfdf9ee],
+    ['#b99a88', '#b48c7e', '#c8a997'],
+    '#426c97',
+    '#abebf5',
+    '#ff995573',
+  ),
+  shiga: calcite(
+    'shelves',
+    0x37445d,
+    0x728ca2,
+    0xc9dee1,
+    [0xe0faff, 0xaeceff, 0xb3e4e1],
+    ['#9fa7b4', '#93acbf', '#b0b9be'],
+    '#436da8',
+    '#b4f5fe',
+    '#91cfff80',
+  ),
+  nara: calcite(
+    'needles',
+    0x40405e,
+    0x8f91ad,
+    0xd9c8e2,
+    [0xf4e5ff, 0xa5c5ff, 0xffdbbb],
+    ['#a99aba', '#a6a4be', '#b9aec6'],
+    '#526fb3',
+    '#8ae4ed',
+    '#ff94bc82',
+  ),
+  okayama: calcite(
+    'spires',
+    0x4a274e,
+    0xa8577b,
+    0xf6adcc,
+    [0xff93e1, 0x9cdcff, 0xffffce],
+    ['#ad8098', '#b58a98', '#b994a2'],
+    '#5572c6',
+    '#97ffff',
+    '#ff72d99a',
+  ),
+  yamaguchi: calcite(
+    'terraces',
+    0x544339,
+    0xa98d68,
+    0xf6e4b3,
+    [0xfff9d8, 0xe5ba87, 0xffefd7],
+    ['#baa575', '#c7af8b', '#c5a583'],
+    '#247874',
+    '#79ede6',
+    '#fff4a984',
+  ),
+  kochi: calcite(
+    'drapes',
+    0x493443,
+    0xa35a50,
+    0xe7b782,
+    [0xffdfb2, 0xff987d, 0xffefca],
+    ['#bf917b', '#b57e67', '#c99c84'],
+    '#17838b',
+    '#79e8da',
+    '#ff79588a',
+  ),
+  fukuoka: calcite(
+    'terraces',
+    0x314b54,
+    0x598184,
+    0xd1e0bd,
+    [0xf6ffdc, 0x98e2d1, 0xdbf8fb],
+    ['#91a898', '#93aba2', '#aabcaf'],
+    '#226c94',
+    '#8ce5fe',
+    '#78eaff74',
+  ),
+  okinawa: calcite(
+    'needles',
+    0x254659,
+    0x528786,
+    0xcbe7d6,
+    [0xfff6d6, 0x94fff2, 0xb4ddf3],
+    ['#a6bdb5', '#99b9b0', '#b4c6b6'],
+    '#128b99',
+    '#74fff5',
+    '#43f7e192',
+  ),
+};
+
+export function limestoneStyle(id: DungeonPlan['id']) {
+  const style = caves[id];
+  if (!style) throw new Error('Missing limestone style: ' + id);
+  return style;
+}
