@@ -180,7 +180,17 @@ const band = ['.ooo..', 'oTTAoo', 'oTTGGo', '.ooGo.', '...o..'];
 
 /** Pose 0–11 follows the walking sheet, 12–14 are attack, hurt and victory. */
 export function paintBarberHairDetail(
-  ctx: CanvasRenderingContext2D,
+  ctx: Pick<
+    CanvasRenderingContext2D,
+    | 'save'
+    | 'restore'
+    | 'clearRect'
+    | 'translate'
+    | 'scale'
+    | 'fillStyle'
+    | 'fillRect'
+    | 'globalCompositeOperation'
+  >,
   style: number,
   hair: string,
   pose: number,
