@@ -1,3 +1,4 @@
+import { isWalkDungeon } from '../../src/shared/walkDungeons';
 import { townFromQuery } from '../../src/shared/walkTowns';
 import { displayText } from '../../src/ui/ruby';
 import { Orbit, Walk } from './walk';
@@ -45,19 +46,22 @@ function showError() {
   alert.hidden = false;
 }
 
+async function startWalk(gl: WebGL2RenderingContext) {
+  const query = new URLSearchParams(location.search);
+  const town = townFromQuery(query);
+  const dungeon = query.get('dungeon');
+  if (town) {
+    const { playTown } = await import('./interior/town');
+    playTown(canvas, gl, town);
+  } else if (isWalkDungeon(dungeon)) {
+    const { playDungeon } = await import('./dungeon/play');
+    playDungeon(canvas, gl, dungeon, query.get('spot'));
+  } else play(gl);
+}
+
 if (context) {
-  try {
-    const town = townFromQuery(new URLSearchParams(location.search));
-    if (town) {
-      void import('./interior/town')
-        .then(({ playTown }) => playTown(canvas, context, town))
-        .catch((error) => {
-          console.error(error);
-          showError();
-        });
-    } else play(context);
-  } catch (error) {
+  void startWalk(context).catch((error) => {
     console.error(error);
     showError();
-  }
+  });
 } else showError();

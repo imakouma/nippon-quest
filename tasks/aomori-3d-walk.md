@@ -4,6 +4,10 @@
 
 描画には単体試作で検証した Three.js 0.180.0 を使い、型定義とともにルートのロックファイルで管理する。本編は青森フィールドや各地の町に入ったときに3D用コードを読み込む。
 
+## 北海道・東北・関東のダンジョン
+
+[恐山の火口](aomori-dungeon-3d.md)は本編と散策版で同じ原図を使う。[北海道・東北の7道県](northern-dungeon-3d.md)と[関東の1都6県](kanto-dungeon-3d.md)に対応。散策版では各地の地図か、フィールド上のダンジョン入口から入る。
+
 ## 全国の屋外散策
 
 [青森から歩く](/experiments/aomori-3d/index.html)ほか、[大阪](/experiments/aomori-3d/index.html?region=osaka)、[広島](/experiments/aomori-3d/index.html?region=hiroshima)、[香川](/experiments/aomori-3d/index.html?region=kagawa)、[沖縄](/experiments/aomori-3d/index.html?region=okinawa)など各地から出発できる。左上の地図を開き、地方を選んで都道府県や島を切り替える。県境や港に近づくと、原図の行き先に移動できる。

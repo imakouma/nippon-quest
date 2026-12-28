@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import map from '../../maps/aomori-field.json';
+import { createField } from './fieldModel';
 import { shouldRenderTerrainProp, appleTreeFrame } from '../../src/rendering/overworld/terrainMeshGeometry';
 import {
   fieldWidth,
@@ -18,6 +19,13 @@ import {
 
 const bg = map.layers.find((l) => l.name === 'background')!.data!;
 const solid = map.layers.find((l) => l.name === 'collision')!.data!;
+test('恐山を出ると本編の出口に戻り、そこから入り直せる', () => {
+  const outside = createField('aomori', 'from_dungeon');
+  expect(outside.start).toEqual({ x: 84, z: 24 });
+  expect(outside.walkable(outside.start)).toBe(true);
+  expect(outside.nearbyPlace(outside.start)?.dungeon).toBe('aomori');
+  expect(outside.nearbyPlace({ x: 84, z: 23 })?.dungeon).toBe('aomori');
+});
 test('本編の開始位置と2マス北の町、三内の建築と名所を同じマップから取得する', () => {
   expect([fieldWidth, fieldHeight]).toEqual([128, 124]);
   expect(start).toEqual({ x: 61, z: 69 });

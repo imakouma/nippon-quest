@@ -233,6 +233,7 @@
 }
 .travel-groups,
 .travel-routes[data-group='north'] > :nth-child(2),
+.travel-routes[data-group='kanto'] > a[href^='?dungeon='],
 .travel-routes[data-group='kinki'] > :last-child,
 .travel-routes .trial-boss-link {
   grid-column: 1 / -1;

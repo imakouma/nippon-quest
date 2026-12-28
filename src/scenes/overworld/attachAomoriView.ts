@@ -1,3 +1,4 @@
+import { isWalkDungeon } from '../../shared/walkDungeons';
 import { isWalkTown } from '../../shared/walkTowns';
 import Phaser from 'phaser';
 import { ENEMY_BILLBOARD_DATA_KEY } from '../../rendering/overworld/terrainMeshGeometry';
@@ -27,7 +28,9 @@ export function attachAomoriView(
   const { mapKey, hidden, appearance } = options;
   const region = mapKey.endsWith('-town') ? mapKey.slice(0, -5) : null;
   const town = isWalkTown(region) ? region : undefined;
-  if (mapKey !== 'aomori-field' && !town) {
+  const caveId = mapKey.endsWith('-dungeon') ? mapKey.slice(0, -8) : null;
+  const dungeon = isWalkDungeon(caveId) ? caveId : undefined;
+  if (mapKey !== 'aomori-field' && !town && !dungeon) {
     if (/-(field|dungeon|secret)$/.test(mapKey)) attachFieldBossModels(scene, locomotion, tileSize, hidden);
     return;
   }
@@ -51,7 +54,7 @@ export function attachAomoriView(
     void import('./aomori3d')
       .then(({ mountAomori3d }) => {
         if (closed) return;
-        const view = mountAomori3d(scene.game.canvas, locomotion, tileSize, appearance(), town);
+        const view = mountAomori3d(scene.game.canvas, locomotion, tileSize, appearance(), town, dungeon);
         if (!view) return;
         const hide = () => view.update(performance.now(), true, []);
         const update = () => {
