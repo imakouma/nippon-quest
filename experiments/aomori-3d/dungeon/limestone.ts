@@ -4,6 +4,7 @@ import { Scenery } from '../scenery';
 import { basalt } from './basalt';
 import { cavernProps } from './cavernProps';
 import { limestoneFloor } from './limestoneFloor';
+import { limestoneStyle } from './limestoneStyle';
 import type { DungeonPlan } from './plan';
 
 // Broader at the root, fluted along the length where the water runs.
@@ -35,13 +36,12 @@ function calcite() {
 
 export function limestoneStone(plan: DungeonPlan) {
   const { id, wall, width, height, decor } = plan;
-  const gunma = id === 'gunma',
-    saitama = id === 'saitama';
-  const palette = gunma
-    ? { base: 0x6d4850, bed: 0xb28165, rim: 0xf4cf9d, tints: [0xffeac1, 0xf6bb81, 0xffffed] }
-    : saitama
-      ? { base: 0x284c5a, bed: 0x548780, rim: 0xa6d8ba, tints: [0xc6eeca, 0x77d8bd, 0xfff8d5] }
-      : { base: 0x372e68, bed: 0x7865af, rim: 0xa8a2e9, tints: [0xd4baff, 0x74dbff, 0xffd0fa] };
+  const palette = limestoneStyle(id);
+  const drapes = palette.formation === 'drapes';
+  const shelves = palette.formation === 'shelves' || palette.formation === 'terraces';
+  const needles = palette.formation === 'needles';
+  const landmarks = [...plan.chests, plan.boss];
+  const lowerRims = id !== 'gunma' && id !== 'saitama' && id !== 'tokyo';
   const rocks = new Scenery();
   const props = cavernProps(rocks);
   const rng = createRng(id + ':limestone');
@@ -69,7 +69,8 @@ export function limestoneStone(plan: DungeonPlan) {
       } else if (gid) props.add(gid, x, z);
       if (!wall(x, z)) continue;
       const faces = sides.filter(([dx, dz]) => !wall(x + dx, z + dz));
-      const h = faces.length ? 0.95 + 0.26 * rng.next() : 1.19 + 0.68 * rng.next();
+      const close = lowerRims && landmarks.some((p) => Math.max(Math.abs(p.x - x), Math.abs(p.z - z)) <= 1);
+      const h = close ? 0.41 : faces.length ? 0.95 + 0.26 * rng.next() : 1.19 + 0.68 * rng.next();
       rocks.put(form, palette.base, x, -0.09, z, 1.067, h + 0.1, 1.067);
       if (!faces.length) {
         const size = 0.4 + 0.72 * rng.next();
@@ -82,24 +83,33 @@ export function limestoneStone(plan: DungeonPlan) {
         const u = x + dx * 0.535,
           v = z + dz * 0.535;
         // Fujidō's draped flowstone, Hashidate's rimstone shelves, Nippara's lit spires.
-        const count = gunma ? 5 : 3;
+        const count = drapes ? 5 : needles ? 6 : 3;
         for (let j = 0; j < count; j++) {
           const d = (j + 0.5) / count - 0.5;
           if (gid === 54 && dz === 1 && Math.abs(d) < 0.23) continue;
-          const length = (gunma ? 0.4 : 0.22) + rng.next() * 0.44;
+          const length = Math.min(h, (drapes ? 0.4 : 0.22) + rng.next() * (needles ? 0.69 : 0.44));
           rocks.put(
             spike,
             rng.pick(palette.tints),
             u + dz * d,
             h + 0.07,
             v - dx * d,
-            gunma ? 0.31 : 0.25,
+            drapes ? 0.31 : needles ? 0.134 : 0.25,
             length,
             0.28,
             Math.PI,
           );
         }
-        if (saitama) {
+        if (palette.formation === 'terraces') {
+          // Pale, nested lips of calcite follow the inner face, like Akiyoshido's rimstone pools.
+          for (let i = 0; i < 3; i++) {
+            const w = 0.82 - i * 0.16;
+            const px = u - 0.17 * dx,
+              pz = v - 0.17 * dz;
+            rocks.put(form, palette.rim, px, i * 0.11, pz, w, 0.09, w);
+            rocks.put(form, palette.bed, px, i * 0.11 + 0.064, pz, w - 0.07, 0.045, w - 0.07);
+          }
+        } else if (shelves) {
           for (let i = 0; i < 3; i++) {
             const w = 0.73 - 0.14 * i;
             rocks.put(
@@ -117,10 +127,10 @@ export function limestoneStone(plan: DungeonPlan) {
           }
         }
       }
-      if (!saitama && rng.chance(gunma ? 0.32 : 0.65)) {
+      if (!close && !shelves && rng.chance(drapes ? 0.32 : 0.65)) {
         const [dx, dz] = faces[0]!;
         for (const d of [-0.18, 0, 0.17]) {
-          const length = 0.25 + rng.next() * (gunma ? 0.35 : 0.58);
+          const length = 0.25 + rng.next() * (drapes ? 0.35 : 0.58);
           rocks.put(
             spike,
             rng.pick(palette.tints),

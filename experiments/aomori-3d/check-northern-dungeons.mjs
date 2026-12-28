@@ -117,6 +117,7 @@ async function check(page, profile, name, id) {
   await expect(action).toHaveText(labels.openChest);
   const [x, z] = (await canvas.getAttribute('data-player-tile')).split(',').map(Number);
   expect(Math.abs(x - treasure.x) + Math.abs(z - treasure.z)).toBe(1);
+  await page.evaluate(() => document.fonts.ready.then(() => true));
   const caption = await page.locator('.apple-caption').boundingBox();
   const leave = await page.locator('.apple-leave').boundingBox();
   expect(caption.x + caption.width + 6).toBeLessThanOrEqual(leave.x);
@@ -160,6 +161,7 @@ async function check(page, profile, name, id) {
   await press(page.locator('.nq-mini'));
   const link = page.locator('.travel-routes a[href="' + walk + '"]');
   await expect(link).toBeVisible();
+  await page.evaluate(() => document.fonts.ready.then(() => true));
   await expect(link).toBeInViewport({ ratio: 0.98 });
   expect(await link.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
   await page.screenshot({ path: output + '/' + name + '-' + id + '-map.png', scale: 'css' });

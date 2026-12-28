@@ -6,6 +6,7 @@ import type { DungeonPlan } from './plan';
 export function hallFloor(plan: DungeonPlan) {
   const { width, height, wall, decor, background } = plan;
   const wood = plan.id === 'iwate';
+  const inuyama = plan.id === 'aichi';
   const grain = createRng(plan.id + ':floor');
   const canvas = document.createElement('canvas');
   const size = 40;
@@ -16,17 +17,19 @@ export function hallFloor(plan: DungeonPlan) {
   const seams = wood ? [5, 11, 3, 13] : [8, 3, 12];
   const stains = wood
     ? ['#ad6040', '#ad6540', '#b06943', '#b16b48', '#ba7246']
-    : ['#cc8c58', '#cf9767', '#d39c6a', '#d49c64', '#d19a60'];
+    : inuyama
+      ? ['#a66841', '#b3784c', '#a87045', '#ad734d', '#af7652']
+      : ['#cc8c58', '#cf9767', '#d39c6a', '#d49c64', '#d19a60'];
   const rect = (color: string, x: number, y: number, w: number, h: number) => {
     c.fillStyle = color;
     c.fillRect(x, y, w, h);
   };
   function tatami() {
-    rect(wood ? '#dfb972' : '#adb96c', 0, 0, 1, 1);
+    rect(wood ? '#dfb972' : inuyama ? '#bbbf86' : '#adb96c', 0, 0, 1, 1);
     for (let j = 0; j < size; j += 2) rect('#fff7ba42', 0, j / size, 1, 1 / size);
     for (let i = 1; i < 6; i++) rect('#62391922', i / 6, 0, 0.018, 1);
     for (const z of [0, 0.925]) {
-      rect(wood ? '#254f43' : '#ad6927', 0, z, 1, 0.075);
+      rect(wood ? '#254f43' : inuyama ? '#35475b' : '#ad6927', 0, z, 1, 0.075);
       for (let k = 0; k < 10; k++) rect('#ffe79cc0', k / 10 + 0.03, z + 0.025, 0.04, 0.025);
     }
   }

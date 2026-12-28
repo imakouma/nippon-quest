@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { createRng } from '../../../src/core/rng';
+import { gorgeStyle } from './gorgeStyle';
 import type { DungeonPlan } from './plan';
 
 export const shallow = 234;
@@ -7,6 +8,7 @@ export const shallow = 234;
 // A single ground texture keeps the riverbed and its bank shadows fixed in world space.
 export function gorgeFloor(plan: DungeonPlan) {
   const { width, height, wall, background } = plan;
+  const style = gorgeStyle(plan.id);
   const rng = createRng(plan.id + ':riverbed');
   const canvas = document.createElement('canvas');
   const scale = 48;
@@ -30,13 +32,18 @@ export function gorgeFloor(plan: DungeonPlan) {
       z = Math.floor(i / width);
     c.beginPath();
     c.roundRect(x, z, 1.01, 1.01, rng.next() * 0.15 + 0.04);
-    c.fillStyle = rng.pick(['#91a397', '#819b92', '#89a09a', '#8b9991', '#8ba49e']);
+    c.fillStyle = rng.pick(style.slate);
     c.fill();
     c.strokeStyle = '#dde0bc75';
     c.lineWidth = 0.022;
     c.stroke();
     for (let j = 0; j < 2; j++)
-      stain(x + rng.next(), z + rng.next(), 0.18 + rng.next() * 0.38, j ? '#b3c661b0' : '#276d46bc');
+      stain(
+        x + rng.next(),
+        z + rng.next(),
+        0.18 + rng.next() * 0.38,
+        style.relief === 'maple' ? (j ? '#e5ad4eaa' : '#9347268f') : j ? '#b3c661b0' : '#276d46bc',
+      );
     for (let j = 0; j < 19; j++) {
       const size = 0.014 + 0.09 * rng.next() ** 3;
       c.beginPath();
@@ -66,9 +73,9 @@ export function gorgeFloor(plan: DungeonPlan) {
     c.lineWidth = 0.058;
     c.strokeStyle = '#396f668c';
     c.stroke();
-    c.fillStyle = '#239ba6dd';
+    c.fillStyle = style.water + 'dd';
     c.fill();
-    stain(x + 0.48, z + 0.48, 0.49, '#55f2e6e5');
+    stain(x + 0.48, z + 0.48, 0.49, style.foam + 'e5');
     c.strokeStyle = '#baf4d881';
     c.lineWidth = 0.02;
     for (let j = 0; j < 5; j++) {

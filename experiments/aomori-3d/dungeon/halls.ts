@@ -12,6 +12,7 @@ const ink = 0x281e2b,
 // Keep the bulk of the maze dark. Only the exposed edge of a wall has a finished facade.
 function walls(plan: DungeonPlan, stage: Scenery) {
   const temple = plan.id === 'iwate';
+  const inuyama = plan.id === 'aichi';
   const { wall, width, background } = plan;
   const { box } = new RoomArt(stage);
   background.forEach((gid, i) => {
@@ -53,9 +54,22 @@ function walls(plan: DungeonPlan, stage: Scenery) {
           trim(wood, 0, 0.64, 0.516, 1, 0.071, 0.059);
           trim(wood, 0, 0.65, 0.522, 0.063, 0.81, 0.059);
         }
-        // Tsurugajo's red tiled coping above the white plaster.
-        trim(0x702c2c, 0, 1.127, 0.346, 1, 0.072, 0.461);
-        for (const u of [-0.375, -0.125, 0.125, 0.375]) trim(0xa64d3d, u, 1.17, 0.35, 0.079, 0.069, 0.478);
+        // Inuyama has dark timber cladding below the plaster and rows of smoked roof tiles.
+        if (inuyama) {
+          for (let row = 0; row < 3; row++) {
+            trim(row === 1 ? 0x442e2c : 0x392a2c, 0, 0.27 + 0.09 * row, 0.546, 0.94, 0.082, 0.063);
+          }
+          trim(0x916b43, 0, 0.495, 0.554, 0.941, 0.032, 0.068);
+          trim(0x263241, 0, 1.127, 0.346, 1, 0.072, 0.46);
+          for (let k = -2; k <= 2; k++) {
+            trim(0x526475, k * 0.2, 1.169, 0.35, 0.077, 0.067, 0.483);
+            trim(0x8493a0, k * 0.2, 1.157, 0.588, 0.089, 0.088, 0.036);
+          }
+        } else {
+          // Tsurugajo's red tiled coping above the white plaster.
+          trim(0x702c2c, 0, 1.127, 0.346, 1, 0.072, 0.461);
+          for (const u of [-0.375, -0.125, 0.125, 0.375]) trim(0xa64d3d, u, 1.17, 0.35, 0.079, 0.069, 0.478);
+        }
       }
       trim(ink, 0, 0.997, 0.518, 1, 0.078, 0.068);
       for (const s of [-1, 1]) {
