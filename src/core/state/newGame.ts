@@ -5,6 +5,7 @@ import {
   progressionPrefix,
 } from '../progression/roadmapSkillUnlocks';
 import type { Grade } from '../content/schemas';
+import { HARU_APPEARANCE } from '../../shared/haruAppearance';
 import { freshSeed } from '../rng';
 import { SCHEMA_VERSION, type GameState } from './schema';
 import { STARTER_EQUIPMENT_ID, STARTER_SKILL_IDS } from './starter';
@@ -49,7 +50,7 @@ export function createNewGame(o: NewGameOptions, now = Date.now(), heroInitialLe
     battle: { nextSequence: 1, finalizedThrough: 0, active: null },
     player: {
       name: o.name,
-      appearance: { hair: 0, skin: 0, cloth: 0, hairStyle: 0, eyes: 0, ...o.appearance },
+      appearance: { ...HARU_APPEARANCE, ...o.appearance },
       level: 1,
       levelCap: heroInitialLevelCap,
       xp: 0,

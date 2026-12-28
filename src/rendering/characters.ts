@@ -301,7 +301,7 @@ export function heroLook(a: HeroAppearance, equipment: HeroEquipment = {}): Look
     costumes,
     hair: HERO_HAIR[a.hair] ?? NQ.hairBrown,
     skin: HERO_SKIN[a.skin] ?? NQ.skinLight,
-    cap: costumes.some((c) => c.slot === 'head') || (a.hairStyle ?? 0) > 0 ? null : cloth,
+    cap: null,
     top: cloth,
     scarf: NQ.paper,
     pack: NQ.bark,

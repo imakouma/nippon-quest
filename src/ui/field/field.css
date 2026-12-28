@@ -850,7 +850,7 @@
   overflow-wrap: anywhere;
 }
 
-/* ───── 床屋：主人公を見ながら、5部位だけを横に選ぶ ───── */
+/* ───── 床屋：主人公を見ながら、7項目を試す ───── */
 .nq-barber {
   display: grid;
   width: 912px;
@@ -871,8 +871,8 @@
 .nq-barber-main {
   display: grid;
   min-height: 0;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: 238px minmax(0, 1fr);
+  gap: 12px;
 }
 .nq-barber-preview {
   display: flex;
@@ -899,30 +899,30 @@
 }
 .nq-barber-name {
   color: var(--nq-yellow);
-  font-size: 24px;
-  line-height: 28px;
+  font-size: 18px;
+  line-height: 24px;
   text-align: center;
+  text-wrap: balance;
 }
 .nq-barber-controls {
   display: grid;
   min-width: 0;
-  align-content: center;
-  gap: 6px;
+  min-height: 0;
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  gap: 2px;
 }
-.nq-barber-controls fieldset {
+.nq-barber-group {
   display: grid;
   min-width: 0;
-  min-height: 54px;
-  margin: 0;
-  padding: 4px 8px;
-  grid-template-columns: 84px minmax(0, 1fr);
+  padding: 0 6px;
+  grid-template-columns: 124px minmax(0, 1fr);
   align-items: center;
-  border: 3px solid var(--nq-slate);
+  background: #141d32;
 }
-.nq-barber-controls legend {
-  display: contents;
+.nq-barber-group > span {
   color: var(--nq-cream);
-  font-size: 24px;
+  font-size: 18px;
+  white-space: nowrap;
 }
 .nq-barber-options {
   display: flex;
@@ -933,7 +933,8 @@
 .nq-barber-choice {
   position: relative;
   display: grid;
-  width: 44px;
+  flex: 1;
+  min-width: 0;
   height: 44px;
   padding: 0;
   place-items: center;
@@ -941,26 +942,42 @@
   background: #18203a;
   cursor: pointer;
 }
+.nq-barber-shapes .nq-barber-choice {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+}
 .nq-barber-choice > img {
   width: 36px;
   height: 36px;
   object-fit: contain;
   image-rendering: pixelated;
 }
-.nq-barber-choice > span {
+.nq-barber-shapes .nq-barber-choice > img.nq-haru-cut {
+  width: 52px;
+  height: 38px;
+}
+.nq-barber-shape-name {
+  font-size: 14px;
+  color: var(--nq-white);
+  white-space: nowrap;
+}
+.nq-barber-mark {
   position: absolute;
   right: -2px;
   bottom: -2px;
+  padding: 0 2px;
   color: #1a1428;
   background: var(--nq-yellow);
   font-size: 12px;
+  line-height: 14px;
 }
 .nq-barber-choice[aria-pressed='true'] {
   border-color: var(--nq-yellow);
 }
 .nq-barber-choice.nq-focus,
 .nq-barber-choice:focus-visible {
-  outline: 3px solid var(--nq-white);
+  outline: 2px solid var(--nq-white);
   outline-offset: 1px;
 }
 .nq-barber-foot .nq-wmap-keys {

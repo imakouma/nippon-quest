@@ -578,7 +578,9 @@ test('統合した算数技を旧リンクと両学年から選び、単元と�
   }
 });
 
-test('スマホのタイトルでセーブ枠をタップして戻れる', async ({ page }, testInfo) => {
+test('スマホのタイトルでセーブ枠をタップして戻れる。見た目の7項目を選んで旅を始められる', async ({
+  page,
+}, testInfo) => {
   test.setTimeout(90_000);
   await page.goto('/');
   const start = page.locator('.nq-title-opt').first();
@@ -595,9 +597,13 @@ test('スマホのタイトルでセーブ枠をタップして戻れる', async
   await page.screenshot({ path: testInfo.outputPath('title-landscape.png') });
   await slots.getByRole('button', { name: /スロット 1/ }).tap();
   const setup = page.getByRole('dialog', { name: 'たびの じゅんび' });
+  await setup.getByRole('button', { name: 'もどる' }).tap();
+  await expect(start).toBeVisible();
+  await start.tap();
+  await slots.getByRole('button', { name: /スロット 1/ }).tap();
   await expect(setup.getByRole('combobox')).toHaveCount(0);
   const avatar = setup.getByRole('img', { name: 'しゅじんこうの みため' });
-  await expect(avatar).toHaveAttribute('height', '100');
+  await expect(avatar).toHaveAttribute('height', /^(100|500)$/);
   await expect
     .poll(() =>
       avatar.evaluate((canvas: HTMLCanvasElement) => {
@@ -606,11 +612,43 @@ test('スマホのタイトルでセーブ枠をタップして戻れる', async
         const rows = Array.from({ length: height }, (_, y) =>
           data.subarray(y * width * 4, (y + 1) * width * 4).some((alpha, i) => i % 4 === 3 && alpha >= 128),
         );
-        return rows.indexOf(true) > 0 && rows.indexOf(true) <= 12 && rows.lastIndexOf(true) >= height - 10;
+        return (
+          rows.indexOf(true) > 0 &&
+          rows.indexOf(true) <= height * 0.12 &&
+          rows.lastIndexOf(true) >= height * 0.9
+        );
       }),
     )
     .toBe(true);
-  for (const label of ['かみ 2', 'かみがた 2']) {
+  const shapes = setup.locator('.nq-step-shapes button');
+  const colors = setup.locator('.nq-step-colors button');
+  const checkShapes = async (count: number) => {
+    await expect(shapes).toHaveCount(count);
+    await expect
+      .poll(() =>
+        setup.evaluate((root) => {
+          const is3D = root.querySelector('.nq-haru-preview canvas[data-hair-style]:not([hidden])');
+          return root.querySelectorAll(is3D ? '.nq-step-shapes img' : '.nq-step-shapes canvas').length;
+        }),
+      )
+      .toBe(count);
+  };
+  await checkShapes(4);
+  await expect(colors).toHaveCount(8);
+  const seen = new Set<string>();
+  for (let style = 0; style < 4; style++) {
+    await shapes.nth(style).tap();
+    await expect(shapes.nth(style)).toHaveAttribute('aria-pressed', 'true');
+    await expect
+      .poll(async () => {
+        const current = await avatar.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+        seen.add(current);
+        return seen.size;
+      })
+      .toBe(style + 1);
+  }
+  await page.screenshot({ path: testInfo.outputPath('haircuts-landscape.png') });
+  for (const label of ['かみ 3', 'かみがた 2']) {
     const option = setup.getByRole('button', { name: label, exact: true });
     await option.tap();
     await expect(option).toHaveAttribute('aria-pressed', 'true');
@@ -625,17 +663,24 @@ test('スマホのタイトルでセーブ枠をタップして戻れる', async
   const initialPosition = await navigationPosition();
   await next.tap();
   expect(await navigationPosition()).toEqual(initialPosition);
-  await setup.getByRole('button', { name: 'めの かたち 2', exact: true }).tap();
-  const colors = setup.locator('.nq-step-colors button');
+  await checkShapes(3);
+  const eyes = setup.getByRole('button', { name: 'めの かたち 2', exact: true });
+  await eyes.tap();
+  await expect(eyes).toHaveAttribute('aria-pressed', 'true');
   await expect(colors).toHaveCount(8);
   await colors.last().tap();
   await expect(colors.last()).toHaveAttribute('aria-pressed', 'true');
+  await page.screenshot({ path: testInfo.outputPath('eyes-landscape.png') });
   await next.tap();
   expect(await navigationPosition()).toEqual(initialPosition);
-  const skin = setup.getByRole('button', { name: 'はだ 2', exact: true });
-  const before = await avatar.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  await expect(colors).toHaveCount(7);
+  const skin = setup.getByRole('button', { name: 'はだ 6', exact: true });
   await skin.tap();
   await expect(skin).toHaveAttribute('aria-pressed', 'true');
+  await checkShapes(3);
+  const before = await avatar.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  await shapes.nth(1).tap();
+  await expect(shapes.nth(1)).toHaveAttribute('aria-pressed', 'true');
   await expect
     .poll(() => avatar.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL()))
     .not.toBe(before);
@@ -649,8 +694,14 @@ test('スマホのタイトルでセーブ枠をタップして戻れる', async
   await page.screenshot({ path: testInfo.outputPath('appearance-landscape.png') });
   await next.tap();
   expect(await navigationPosition()).toEqual(initialPosition);
-  await setup.getByRole('button', { name: 'もどる' }).tap();
-  await expect(start).toBeVisible();
+  await expect(colors).toHaveCount(10);
+  await colors.nth(7).tap();
+  await expect(colors.nth(7)).toHaveAttribute('aria-pressed', 'true');
+  await page.screenshot({ path: testInfo.outputPath('clothes-landscape.png') });
+  await setup.getByRole('button', { name: 'はじめる' }).tap();
+  await expect
+    .poll(() => page.evaluate(() => window.__nq.registry.get('game')?.player.appearance), { timeout: 30_000 })
+    .toEqual({ hairStyle: 1, hair: 2, eyes: 1, eyeColor: 7, faceShape: 1, skin: 5, cloth: 7 });
 });
 
 test('スマホの戦闘画面でメッセージと技をタップできる', async ({ page }, testInfo) => {
@@ -1351,7 +1402,7 @@ test('広場でカグラビを相棒に選ぶと、イズミコを連れたリ�
   await expect(page.locator('.nq-box-text')).toContainText('イズミコ', { timeout: 20_000 });
 });
 
-test('愛知のとこやの会話をタップで進めて髪型メニューを開く', async ({ page }, info) => {
+test('愛知のとこやの会話をタップで進めて見た目の7項目を試して変更できる', async ({ page }, info) => {
   test.setTimeout(120_000);
   const screen = page.viewportSize()!;
   await page.setViewportSize({ width: screen.height, height: screen.width });
@@ -1360,6 +1411,7 @@ test('愛知のとこやの会話をタップで進めて髪型メニューを�
   });
   await page.goto('/');
   const state = createNewGame({ name: 'ハル', grade: 1 });
+  state.player.gold = 7 * 30;
   state.progress.counters['story.prologue'] = 1;
   state.progress.counters['story.hero-identity'] = 1;
   state.progress.counters['visit:aichi-town'] = 1;
@@ -1407,6 +1459,8 @@ test('愛知のとこやの会話をタップで進めて髪型メニューを�
   const barber = page.locator('.nq-barber');
   await expect(barber).toBeVisible();
   const choices = barber.locator('.nq-barber-choice');
+  await expect(choices).toHaveCount(43);
+  await expect(barber.locator('.nq-barber-options')).toHaveCount(7);
   const balance = await barber.locator('.nq-town-gold').innerText();
   await choices.first().evaluate((first: HTMLButtonElement) => {
     first.focus();
@@ -1418,6 +1472,42 @@ test('愛知のとこやの会話をタップで進めて髪型メニューを�
   await expect(barber.locator('.nq-town-gold')).toHaveText(balance);
   await choices.first().tap();
   await expect(choices.first()).toHaveAttribute('aria-current', 'true');
+  const preview = barber.locator('.nq-haru-preview canvas[data-hair-style]');
+  const appearance = { ...state.player.appearance };
+  let gold = state.player.gold;
+  for (const [name, part, index] of [
+    ['かみがた：ロング', 'hairStyle', 3],
+    ['かみの いろ：ちゃいろ', 'hair', 0],
+    ['めの かたち：きりっと', 'eyes', 2],
+    ['めの いろ：そらいろ', 'eyeColor', 1],
+    ['かおの かたち：ほっそり', 'faceShape', 2],
+    ['はだの いろ：こむぎいろ', 'skin', 5],
+    ['ふくの いろ：こんいろ', 'cloth', 7],
+  ] as const) {
+    const option = barber.getByRole('button', { name, exact: true });
+    const before = await barber.locator('.nq-town-gold').innerText();
+    await option.tap();
+    await expect(option).toHaveAttribute('aria-current', 'true');
+    await expect(option).toHaveAttribute('aria-pressed', 'false');
+    await expect(barber.locator('.nq-town-gold')).toHaveText(before);
+    await expect(barber.getByRole('img', { name: 'しゅじんこうの みため' })).toBeVisible();
+    if (part === 'hairStyle') {
+      await expect(preview).toHaveAttribute('data-hair-style', '3');
+      if (await preview.isVisible()) await expect(barber.locator('img.nq-haru-cut')).toHaveCount(10);
+      await page.screenshot({ path: info.outputPath('barber-long.png') });
+    }
+    if (part === 'eyes') await expect(preview).toHaveAttribute('data-eyes', '2');
+    if (part === 'faceShape') await expect(preview).toHaveAttribute('data-face-shape', '2');
+    await barber.locator('.nq-barber-apply').tap();
+    await expect(option).toHaveAttribute('aria-pressed', 'true');
+    await expect(barber.locator('.nq-town-gold')).not.toHaveText(before);
+    appearance[part] = index;
+    gold -= 30;
+    const player = await page.evaluate(() => window.__nq.registry.get('game').player);
+    expect(player.appearance).toEqual(appearance);
+    expect(player.gold).toBe(gold);
+  }
+  await page.screenshot({ path: info.outputPath('barber-all-options.png') });
 });
 
 for (const control of ['stick', 'dpad'] as const) {

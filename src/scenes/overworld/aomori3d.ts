@@ -155,6 +155,7 @@ export function mountAomori3d(
 
   return {
     update,
+    setAppearance: view.setAppearance,
     dispose() {
       canvas.remove();
       for (const sprite of actors.values()) view.scene.remove(sprite);
