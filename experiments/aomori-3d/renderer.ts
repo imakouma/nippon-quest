@@ -138,7 +138,7 @@ export function createFieldRenderer(
   } else {
     const { occupied, bounds } = buildLandmarks(ground, fixtures, source);
     const { grass, guide: fieldGuide } = buildGround(ground, occupied, source);
-    const buildingBounds = buildBuildings(ground, source);
+    const buildingBounds = buildBuildings(ground, source, bounds);
     const vegetation = buildVegetation(occupied, [...bounds, ...buildingBounds], source);
     const river = buildFieldRiver(source);
     groundMaterial = grass.material;

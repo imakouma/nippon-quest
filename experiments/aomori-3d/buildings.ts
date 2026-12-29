@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { ROAD_TILE } from '../../src/core/world/ground';
+import { ROAD_TILE, STAIRS_TILE } from '../../src/core/world/ground';
 import { entranceIconScale } from '../../src/rendering/overworld/entranceIcons';
 import { chubuTown, isChubuTown } from './chubuTown';
 import { awajiStage, isKinkiTown, kinkiTown } from './kinkiTown';
@@ -134,12 +134,100 @@ function islandPier(x: number, z: number, { tileAt, fieldWidth, fieldHeight }: t
   return dock;
 }
 
-export function buildBuildings(scene: Scenery, source = field) {
+function fitLot(model: Scenery, cx: number, front: number, width: number, depth: number, rise = 0) {
+  const bounds = model.bounds();
+  const size = bounds.getSize(new T.Vector3());
+  const sx = Math.min(1, width / size.x);
+  const sz = Math.min(1, depth / size.z);
+  // Scale tall facades down with narrow lots, keeping their foundations grounded.
+  const sy = Math.min(1, sx * 1.35);
+  const transform = new T.Matrix4().makeScale(sx, sy, Math.min(sz, sy));
+  transform.setPosition(
+    cx - ((bounds.min.x + bounds.max.x) * sx) / 2,
+    rise + bounds.min.y * (1 - sy),
+    front - bounds.max.z * Math.min(sz, sy),
+  );
+  const placed = new Scenery();
+  placed.stamp(model, transform);
+  return placed;
+}
+
+// Keep the original interaction tile open. Search the nearby lots, including
+// partial tiles between the edge of the street and an adjacent landmark.
+function besideRoad(
+  model: Scenery,
+  x: number,
+  z: number,
+  source: typeof field,
+  landmarks: readonly T.Box3[],
+) {
+  const bounds = model.bounds();
+  if (bounds.isEmpty()) return model;
+  const size = bounds.getSize(new T.Vector3());
+  const obstacles = landmarks.filter(
+    (b) => b.min.x < x + 4 && b.max.x > x - 4 && b.min.z < z + 2 && b.max.z > z - 4,
+  );
+  for (let row = z - 3; row <= z + 1; row++) {
+    for (let col = x - 3; col <= x + 3; col++) {
+      const tile = source.tileAt(col, row);
+      if (
+        tile === ROAD_TILE ||
+        tile === STAIRS_TILE ||
+        tile === 3 ||
+        source.structureTiles.has(row * source.fieldWidth + col) ||
+        (col === x && row === z)
+      ) {
+        obstacles.push(
+          new T.Box3(new T.Vector3(col - 0.5, 0, row - 0.5), new T.Vector3(col + 0.5, 0, row + 0.5)),
+        );
+      }
+    }
+  }
+  let best = -Infinity;
+  let lot;
+  // Each candidate extends north from its doorstep until the first obstruction.
+  const edges = Array.from(new Set(obstacles.flatMap((b) => [b.min.x, b.max.x]).concat(x - 3.5, x + 3.5)));
+  const fronts = new Set([
+    z - 0.5,
+    z + 0.5,
+    ...obstacles.map((b) => b.min.z).filter((v) => v >= z - 1.5 && v <= z + 1.5),
+  ]);
+  for (const front of fronts) {
+    for (const left of edges) {
+      if (left > x + 1.5 || left < x - 3.5) continue;
+      for (const right of edges) {
+        if (right < x - 1.5 || right > x + 3.5 || right - left < 0.45) continue;
+        const width = Math.min(size.x, right - left - 0.02);
+        const cx = T.MathUtils.clamp(x, left + 0.01 + width / 2, right - 0.01 - width / 2);
+        let back = front - 0.01 - size.z;
+        for (const b of obstacles) {
+          if (b.min.z >= front || b.min.x >= cx + width / 2 || b.max.x <= cx - width / 2) continue;
+          back = Math.max(back, b.max.z + 0.01);
+        }
+        const depth = front - 0.01 - back;
+        if (depth < 0.35) continue;
+        const gap = Math.max(0, Math.abs(cx - x) - width / 2, z - front, back - z);
+        const retained = (width * depth) / (size.x * size.z);
+        const score =
+          retained - (gap > 0.75 ? 1 : 0) - 0.23 * Math.abs(cx - x) - 0.32 * Math.abs(front - z + 0.5);
+        if (score > best) {
+          best = score;
+          lot = { cx, front: front - 0.01, width, depth };
+        }
+      }
+    }
+  }
+  if (!lot) return model;
+  const rise = source.height(Math.round(lot.cx), Math.round(lot.front)) - source.height(x, z);
+  return fitLot(model, lot.cx, lot.front, lot.width, lot.depth, rise);
+}
+
+export function buildBuildings(scene: Scenery, source = field, landmarks: readonly T.Box3[] = []) {
   const { id: regionId, height, objects, tileAt, tileSize, treeAt } = source;
   const bounds: T.Box3[] = [];
   const identity = new T.Matrix4();
   for (const object of objects) {
-    const s = new Scenery();
+    let s = new Scenery();
     const x = object.x / tileSize;
     const z = object.y / tileSize;
     const y = height(x, z);
@@ -149,6 +237,12 @@ export function buildBuildings(scene: Scenery, source = field) {
       const w = (object.width ?? tileSize) / tileSize;
       const d = Number(prop('h') ?? 1);
       addStructure(s, String(prop('kind')), x + (w - 1) / 2, y, z + (d - 1) / 2, w, d);
+      const bounds = s.bounds();
+      if (!bounds.isEmpty() && (prop('kind') === 'tateana' || prop('kind') === 'takayuka')) {
+        const size = bounds.getSize(new T.Vector3());
+        if (size.x > w || size.z > d)
+          s = fitLot(s, x + (w - 1) / 2, z + (d - 1) / 2 + Math.min(d, size.z) / 2, w, d);
+      }
     } else if (
       (object.type === 'transition' && outdoorTarget(prop('targetMap'))) ||
       (object.type === 'interPrefectureLink' && prop('travelMode') === 'ferry')
@@ -157,7 +251,9 @@ export function buildBuildings(scene: Scenery, source = field) {
       dock.position.set(x, y, z);
       s.model(dock);
     } else if (object.type === 'transition') {
-      entrance(s, x, y, z, String(prop('targetMap')), regionId);
+      const target = String(prop('targetMap'));
+      entrance(s, x, y, z, target, regionId);
+      if (target.endsWith('-town')) s = besideRoad(s, x, z, source, landmarks);
     } else if (
       object.type === 'interPrefectureLink' &&
       prop('infrastructure') === 'tunnel' &&
@@ -165,6 +261,7 @@ export function buildBuildings(scene: Scenery, source = field) {
     ) {
       // The link tile is the platform entrance. Keep the concourse behind it.
       station(s, x, y, z - 0.65);
+      s = besideRoad(s, x, z, source, landmarks);
     } else if (object.type === 'regionGate' || object.type === 'interPrefectureLink') {
       // Orient the open gate across the road so its posts don't block an east-west crossing.
       const across =
