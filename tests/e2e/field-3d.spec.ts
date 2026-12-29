@@ -1,6 +1,7 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import type Phaser from 'phaser';
 import { completeNewGameSetup } from './newGame';
+import { phaserFieldTest as test } from './phaserField';
 import { walkOneTile } from './fieldMovement';
 
 test('field terrain and billboards stay projected across camera movement', async ({ page }) => {

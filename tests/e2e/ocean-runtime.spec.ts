@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { completeNewGameSetup } from './newGame';
+import { phaserFieldTest as test } from './phaserField';
 
 interface SavedFieldState {
   inventory: Record<string, number>;

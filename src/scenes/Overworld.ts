@@ -289,6 +289,7 @@ export class OverworldScene extends Phaser.Scene {
   private entryRequest: MapTransitionRequest = { targetMap: 'aomori-field', reason: 'script' };
   private pendingInterPrefectureArrival = false;
   private pendingDebugBattle: DebugBattle | null = null;
+  private surface: ReturnType<typeof queueFieldMaps>;
   private map!: Phaser.Tilemaps.Tilemap;
   private colLayer: Phaser.Tilemaps.TilemapLayer | null = null;
   private terrainElevation: TerrainElevation = terrainElevationFromObjects(0, 0, TILE);
@@ -423,7 +424,8 @@ export class OverworldScene extends Phaser.Scene {
     preloadAomoriRescueVisuals(this, this.content(), this.mapKey);
     if (this.kind() === 'field')
       preloadRegionBossVisuals(this, this.content(), this.areaId(), game, this.devAll());
-    queueFieldMaps(this, this.mapKey, this.baseKey(), this.currentArea()?.mapKeys);
+    const maps = this.currentArea()?.mapKeys;
+    this.surface = queueFieldMaps(this, this.mapKey, this.baseKey(), maps, !!this.pendingDebugBattle);
   }
 
   create(): void {
@@ -470,7 +472,7 @@ export class OverworldScene extends Phaser.Scene {
       if (!hadFieldFlow) this.cleanupTransientUi();
     });
 
-    const presentedMap = createMapLayers(this, this.mapKey, this.kind(), TILE);
+    const presentedMap = createMapLayers(this, this.mapKey, this.kind(), TILE, !!this.surface);
     if (!presentedMap) return;
     [this.map, this.terrainElevation, this.colLayer] = presentedMap;
 
@@ -493,6 +495,8 @@ export class OverworldScene extends Phaser.Scene {
     if (!this.pendingDebugBattle)
       attachAomoriView(this, this.playerLocomotion, TILE, {
         mapKey: this.mapKey,
+        surface: this.surface,
+        drawGround: presentedMap[4],
         hidden: () => this.inBattle,
         appearance: () => this.gs()?.player.appearance,
         flow: this.fieldFlow,
@@ -539,11 +543,9 @@ export class OverworldScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => window.clearTimeout(fadeGuard));
 
     const persistedBattle = this.gs()?.battle.active ?? null;
+    const enteringMap = !this.pendingDebugBattle && !persistedBattle;
     this.awaitingPrologue =
-      !persistedBattle &&
-      !this.pendingDebugBattle &&
-      this.mapKey === 'aomori-field' &&
-      !this.gs()?.progress.counters['story.prologue'];
+      enteringMap && this.mapKey === 'aomori-field' && !this.gs()?.progress.counters['story.prologue'];
     this.game.canvas.dataset.inputReady = this.awaitingPrologue ? 'false' : 'true';
     if (this.awaitingPrologue) this.busy = true;
     this.fieldInput = new FieldInputController(this, {
@@ -558,14 +560,12 @@ export class OverworldScene extends Phaser.Scene {
     this.rememberLocation(sx, sy);
     this.baseMap = this.readBaseMap();
     this.renderHud();
-    if (!this.pendingDebugBattle && !persistedBattle) this.showPlaceTitle();
-    if (!this.pendingDebugBattle && !persistedBattle)
-      this.time.delayedCall(0, () => void this.showPrologue());
-
-    if (persistedBattle && !this.pendingDebugBattle)
-      this.time.delayedCall(0, () => void persistedEncounters.resume(persistedBattle));
+    if (enteringMap) this.showPlaceTitle();
+    if (enteringMap) this.time.delayedCall(0, () => void this.showPrologue());
 
     const debug = this.pendingDebugBattle;
+    if (persistedBattle && !debug)
+      this.time.delayedCall(0, () => void persistedEncounters.resume(persistedBattle));
     if (debug) {
       this.pendingDebugBattle = null;
       const zone = debug.zone ?? zoneForMap(this.mapKey) ?? 'field';
