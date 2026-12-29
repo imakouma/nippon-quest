@@ -16,7 +16,7 @@ import { grove, townCrop, plazaAnimal } from './townGarden';
 import { fountain, hotSpringTile, plazaCastle, plazaShrine, plazaPagoda } from './townPlaza';
 import { kanto } from './ouNorthCity';
 import { train } from './ouNorthScenery';
-import { Scenery, clearRoad, stampPlant } from './scenery';
+import { Scenery, clearRoad, stampPlant, PlantBatch } from './scenery';
 
 const leaf = new T.IcosahedronGeometry(0.5, 1);
 const pine = new T.ConeGeometry(0.5, 1, 10);
@@ -223,7 +223,7 @@ export function northernTownScenery(
   world: Scenery,
   id: NorthTown,
   fixtures: Scenery,
-  plants = world,
+  output = world,
   buildings: T.Box3[] = [],
 ) {
   const town = townMaps[id],
@@ -362,6 +362,7 @@ export function northernTownScenery(
     else if ((tile < 96 && tile !== 65) || (tile >= 170 && tile <= 180))
       streetFixture(new RoomArt(fixtures, x, z), tile);
   });
+  const plants = new PlantBatch();
   // Plaza buildings can appear after their trees in map order.
   for (const { tree, x, z } of trees) stampPlant(plants, tree, x, z, buildings);
   // The original solid outer ring ends behind the player camera. Fill the visible horizon, keeping the south exit open.
@@ -377,7 +378,10 @@ export function northernTownScenery(
         )
           continue;
         if (seaside && x < 0) continue;
-        plant(plants, x + rng.next() * 0.59, z + rng.next() * 0.51, tree, 1.68 + rng.next() * 1.68);
+        const outer = new Scenery();
+        plant(outer, x + rng.next() * 0.59, z + rng.next() * 0.51, tree, 1.68 + rng.next() * 1.68);
+        plants.stamp(outer);
       }
   }
+  plants.emit(output);
 }

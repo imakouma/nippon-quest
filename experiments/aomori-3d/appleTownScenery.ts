@@ -2,7 +2,7 @@ import * as T from 'three';
 import town from '../../maps/aomori-town.json';
 import { createRng } from '../../src/core/rng';
 import { brook, groundLevel, shoreDistance, townRoad } from './appleTownGround';
-import { orchardTree, Scenery, clearRoad, stampPlant } from './scenery';
+import { orchardTree, Scenery, clearRoad, stampPlant, PlantBatch } from './scenery';
 
 const { width, height } = town;
 const rock = new T.DodecahedronGeometry(0.5);
@@ -13,9 +13,10 @@ const post = new T.CylinderGeometry(0.45, 0.5, 1, 8);
 const bud = new T.OctahedronGeometry(0.5);
 const hull = new T.CylinderGeometry(0.5, 0.34, 1, 10);
 
-export function addTownLandscape(world: Scenery, plants = world, buildings: readonly T.Box3[] = []) {
+export function addTownLandscape(world: Scenery, output = world, buildings: readonly T.Box3[] = []) {
   const rng = createRng('apple-town:groves');
   const put = world.put.bind(world);
+  const plants = new PlantBatch();
   const apples = [0, 1, 2].map(orchardTree);
   const pen = new T.Object3D();
   function apple(x: number, z: number, scale: number) {
@@ -142,7 +143,8 @@ export function addTownLandscape(world: Scenery, plants = world, buildings: read
     for (const sign of [-1, 1]) {
       const x = brook(z) + sign * (1.42 + 0.24 * Math.sin(z * 0.65) + rng.next() * 0.4);
       const r = 0.18 + rng.next() ** 2 * 0.75;
-      plants.put(
+      const bankRock = new Scenery();
+      bankRock.put(
         rock,
         rng.pick([0x77837a, 0x9ca18b, 0xb3b09a, 0x6d7873]),
         x,
@@ -154,6 +156,7 @@ export function addTownLandscape(world: Scenery, plants = world, buildings: read
         0,
         z,
       );
+      plants.stamp(bankRock);
       if (rng.chance(0.23)) wildflowers(x + sign * 0.43, z);
       if (rng.chance(0.24))
         for (let k = -2; k <= 2; k++)
@@ -170,6 +173,7 @@ export function addTownLandscape(world: Scenery, plants = world, buildings: read
           );
     }
   }
+  plants.emit(output);
 }
 
 const tiles = town.layers.find((l) => l.name === 'background')!.data!;

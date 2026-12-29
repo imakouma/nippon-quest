@@ -14,6 +14,25 @@ vi.mock(import('./appleTownGround'), async (orig) => ({
   buildTownGround: vi.fn(),
 }));
 
+class AuditedPlants extends Scenery {
+  private readonly boxes: Box3[] = [];
+  override stamp(model: Scenery, matrix: Matrix4) {
+    this.boxes.push(model.bounds().applyMatrix4(matrix));
+    super.stamp(model, matrix);
+  }
+  checkSpacing(empty = false) {
+    expect(this.boxes.length === 0).toBe(empty);
+    this.boxes.sort((a, b) => a.min.x - b.min.x);
+    let hits = 0;
+    for (const [i, a] of this.boxes.entries())
+      for (let j = i + 1; j < this.boxes.length; j++) {
+        const b = this.boxes[j]!;
+        if (b.min.x > a.max.x) break;
+        if (a.intersectsBox(b)) hits++;
+      }
+    expect(hits).toBe(0);
+  }
+}
 function checkBuildings(boxes: Box3[]) {
   expect(boxes.length).toBeGreaterThan(0);
   for (const [i, a] of boxes.entries())
@@ -48,15 +67,18 @@ test.each(regionIds)('%s の名所・建物・入口と木や岩は重ならな�
   const buildings = buildBuildings(new Scenery(), { ...f, objects }, bounds);
   checkBuildings([...bounds, ...buildings]);
   const obstacles = [...bounds, ...buildBuildings(s, f, bounds, true)];
-  checkPlants(buildVegetation(occupied, obstacles, f), obstacles);
+  const plants = new AuditedPlants();
+  checkPlants(buildVegetation(occupied, obstacles, f, plants), obstacles);
+  plants.checkSpacing(['hyogo-enclave', 'shimane-enclave', 'nagasaki-enclave'].includes(id));
 });
 test.each(walkTowns)('%s の町で各棟と樹木が重ならない', (id) => {
   const world = new Scenery(),
-    plants = new Scenery(),
+    plants = new AuditedPlants(),
     fixtures = new Scenery();
   const boxes = id === 'aomori' ? [] : northernBuildings(world, id);
   if (id === 'aomori') buildAppleTown(world, fixtures, plants, boxes);
   else northernTownScenery(world, id, fixtures, plants, boxes);
   checkBuildings(boxes);
   checkPlants(plants.finish(), boxes);
+  plants.checkSpacing();
 });
