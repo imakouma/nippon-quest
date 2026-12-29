@@ -975,7 +975,10 @@ test('小1でも宿屋で小2の誤答を復習できる', async ({ page }) => {
   await seedFirstSaveSlot(page, game);
   await page.getByRole('menuitem', { name: 'つづきから' }).click();
   await page.getByRole('button', { name: /スロット 1/ }).click();
-  await expect(page.locator('canvas[data-player-tile]')).toHaveAttribute('data-player-tile', '6,19');
+  const field = page.locator('#game-root canvas');
+  await expect(field).toHaveAttribute('data-player-tile', '6,19', { timeout: 30_000 });
+  await expect(field).toHaveAttribute('data-input-ready', 'true', { timeout: 30_000 });
+  await expect(page.locator('#aomori-town-3d')).toHaveAttribute('data-field-tile', '6,19');
   await page.getByRole('button', { name: 'はなす', exact: true }).click();
   await reachChoices(page);
   await page.getByRole('menuitem', { name: 'ふくしゅうして とまる' }).click();

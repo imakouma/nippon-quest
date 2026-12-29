@@ -23,7 +23,7 @@ for (const viewport of [
   { width: 960, height: 540 },
   { width: 640, height: 360 },
 ]) {
-  test(`batch-06全53体の待機・攻撃・復帰・KO・表示範囲 ${viewport.width}`, async ({ page }) => {
+  test(`batch-06全53体の待機・攻撃・復帰・KO・表示範囲 ${viewport.width}`, async ({ page }, info) => {
     test.setTimeout(4 * 60_000);
     await page.setViewportSize(viewport);
     const browserErrors: string[] = [];
@@ -37,12 +37,12 @@ for (const viewport of [
     await page.waitForFunction(() => window.__nq?.scene.isActive('Battle'), undefined, {
       timeout: 60_000,
     });
-    await expect(page.locator('.nq-box')).toBeVisible({ timeout: 60_000 });
+    // Wait for the typewriter to finish before advancing the one opening message.
+    await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
     await page.locator('.nq-box').click();
-    await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 30_000 });
-    await page.screenshot({
-      path: `docs/verification/animation-completion/remaining-runtime-monsters/battle-${viewport.width}.png`,
-    });
+    await expect(page.locator('.nq-cmd[data-cmd="skill"]')).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('.nq-orchard-field canvas')).toBeVisible();
+    await page.screenshot({ path: info.outputPath('battle-' + viewport.width + '.png') });
 
     const results = await page.evaluate(async (entries) => {
       const battle = window.__nq.scene.getScene('Battle') as Battle;
@@ -65,7 +65,8 @@ for (const viewport of [
 
       const original = battle.enemySprite;
       original.setVisible(false);
-      const view = battle.cameras.main.worldView;
+      // Phaser skips camera.preRender for the hidden animation stage, leaving worldView empty.
+      const view = { left: 0, top: 0, right: battle.scale.width, bottom: battle.scale.height };
       const checked = [];
       for (const spec of entries) {
         const idle = `${spec.key}.idle`;

@@ -40,6 +40,9 @@ for (const viewport of [
     await page.keyboard.press('q');
     await expect(page.locator('.nq-opt-charge')).toHaveCount(0);
     await expect(normal.locator('.nq-opt-side')).toHaveCount(0);
+    // The list scales from 70% on entry. Compare icon offsets at the same scale.
+    const menu = page.locator('.nq-menu-skill');
+    await expect(menu).toHaveCSS('transform', 'none');
     const normalRow = await normal.boundingBox();
     const normalIcon = await normal.locator(':scope > .nq-picon').boundingBox();
     await page.locator('[data-charge-toggle]').click();
@@ -58,6 +61,7 @@ for (const viewport of [
       return element.clientWidth / track.clientWidth;
     });
     expect.soft(fill).toBeCloseTo(viewport.cost / 100, 2);
+    await expect(menu).toHaveCSS('transform', 'none');
     const burstRow = await burst.boundingBox();
     const burstIcon = await burst.locator(':scope > .nq-picon').boundingBox();
     expect.soft(normalIcon!.x - normalRow!.x).toBeCloseTo(burstIcon!.x - burstRow!.x, 0);
@@ -81,8 +85,17 @@ test('算数バーストの戦闘威力は設定学年に応じて変わる', as
     await page.locator('.nq-cmd[data-cmd="skill"]').click();
     await page.locator('[data-charge-toggle]').click();
     await expect(page.locator('[data-skill="sk-burst-sansu"]')).toBeVisible();
-    await expect(page.getByText('60/60', { exact: true })).toBeVisible();
-    await expect(page.getByText(`${enemyHp}/${enemyHp}`, { exact: true })).toBeVisible();
+    const plates = page.locator('.nq-orchard-field .orchard-plates');
+    for (const [name, hp] of [
+      ['ハル HP', 60],
+      ['リンゴロン HP', enemyHp],
+    ] as const) {
+      const meter = plates.getByRole('meter', { name, exact: true });
+      await expect(meter).toBeVisible();
+      await expect(meter).toHaveAttribute('aria-valuenow', String(hp));
+      await expect(meter).toHaveAttribute('aria-valuemax', String(hp));
+      await expect(meter).toHaveText(hp + ' / ' + hp);
+    }
     const observed = await page.evaluate(() => {
       const battle = window.__nq.scene.getScene('Battle') as Phaser.Scene & {
         content: ContentIndex;

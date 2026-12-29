@@ -1,4 +1,4 @@
-import { useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { GameState } from '../../core/state/schema';
 import { t } from '../i18n';
 import { displayText } from '../ruby';
@@ -39,6 +39,8 @@ export function SettingsOverlay({
     stepDirection.current = null;
   };
   const dialogRef = useRef<HTMLElement>(null);
+  // 保護者画面から戻った直後も、次のフレームでカードに移るまで Escape を受け取る。
+  useLayoutEffect(() => dialogRef.current?.focus(), []);
   useModalFocus(dialogRef, page ? '.nq-settings-back' : `[data-settings-page="${lastPage.current}"]`);
   const back = () => {
     resetPracticeInput();
@@ -71,6 +73,7 @@ export function SettingsOverlay({
         class="nq-win nq-wmap-box nq-menu-box nq-settings-box"
         role="dialog"
         aria-modal="true"
+        tabIndex={-1}
         aria-label={displayText(t('field.settingsMenu'))}
         onKeyDown={(event) => {
           if (event.key === 'Escape') {

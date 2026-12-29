@@ -365,9 +365,17 @@ test('バトル：重複した敗北通知でも一度だけ再起動し、フ�
     const encounterId = overworld.encounters.active?.id;
     if (!encounterId) throw new Error('active encounter がありません');
     const event = { encounterId, result: { outcome: 'defeat', goldLost: 0 } };
+    const restart = overworld.scene.restart.bind(overworld.scene);
+    let restarts = 0;
+    overworld.scene.restart = (data) => {
+      document.body.dataset.defeatRestarts = String(++restarts);
+      return restart(data);
+    };
     const state = game.registry.get('game');
+    // Resume a journey after its opening. Otherwise the name prompt owns input on return.
     game.registry.set('game', {
       ...state,
+      progress: { ...state.progress, counters: { ...state.progress.counters, 'story.prologue': 1 } },
       battle: { ...state.battle, active: null },
     });
     game.events.emit('battle:end', event);
@@ -375,7 +383,16 @@ test('バトル：重複した敗北通知でも一度だけ再起動し、フ�
   });
 
   await expect(page.locator('.nq-battle')).toHaveCount(0, { timeout: 20_000 });
-  await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible({ timeout: 20_000 });
+  // The previous HUD can reappear before the new scene and its 3D field are ready.
+  await expect(page.locator('body')).toHaveAttribute('data-defeat-restarts', '1', { timeout: 20_000 });
+  const field = page.locator('#aomori-field-3d');
+  await expect(field).toHaveAttribute('data-field-tile', /^\d+,\d+$/, { timeout: 45_000 });
+  await expect(field).toBeVisible();
+  await expect(page.locator('#game-root canvas')).toHaveAttribute('data-input-ready', 'true', {
+    timeout: 20_000,
+  });
+  await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible();
+  await expect(page.locator('body')).toHaveAttribute('data-defeat-restarts', '1');
   await expect
     .poll(() => fieldRuntime(page))
     .toEqual({

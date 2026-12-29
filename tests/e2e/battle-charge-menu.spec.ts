@@ -137,7 +137,9 @@ for (const width of [960, 640]) {
     await expect(page.locator('[data-skill]')).toHaveCount(2);
     await expect(charge).toHaveAttribute('aria-disabled', 'false');
     const bounds = await toggle.boundingBox();
-    const menu = await page.locator('.nq-menu-skill').boundingBox();
+    const skillMenu = page.locator('.nq-menu-skill');
+    await expect(skillMenu).toHaveCSS('transform', 'none');
+    const menu = await skillMenu.boundingBox();
     const hp = await page.locator('.orchard-plates .status.player').boundingBox();
     expect(hp!.x + hp!.width).toBeLessThan(bounds!.x);
     expect(bounds!.y + bounds!.height).toBeCloseTo(menu!.y + menu!.height, 0);

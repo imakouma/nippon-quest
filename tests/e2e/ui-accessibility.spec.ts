@@ -124,12 +124,21 @@ test('物語画面は読みやすい操作部と現在位置を持つ', async ({
   const skip = story.getByRole('button', { name: 'スキップ' });
   const auto = story.getByRole('button', { name: /オート/ });
   await expect(story).toBeVisible({ timeout: 30_000 });
+  await expect(story).toHaveAttribute('data-scene-index', '0');
   await expect(story).toHaveAttribute('aria-modal', 'true');
   await expect(story).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(story.locator('.nq-cutscene-advance')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(auto).toBeFocused();
+  // 初期位置とは別に、オートを止めた時点のコマと読み上げ用の現在位置を照合する。
+  await expect(auto).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Enter');
+  await expect(auto).toHaveAttribute('aria-pressed', 'false');
+  const pausedIndex = (await story.getAttribute('data-scene-index'))!;
+  const progress = story.getByRole('progressbar');
+  await expect(progress).toHaveAttribute('aria-valuemin', '1');
+  await expect(progress).toHaveAttribute('aria-valuenow', String(Number(pausedIndex) + 1));
   const skipBox = await skip.boundingBox();
   expect(skipBox).not.toBeNull();
   expect(skipBox!.height).toBeGreaterThanOrEqual(48);
@@ -140,13 +149,7 @@ test('物語画面は読みやすい操作部と現在位置を持つ', async ({
   expect(
     Number.parseFloat(await auto.evaluate((node) => getComputedStyle(node).fontSize)),
   ).toBeGreaterThanOrEqual(16);
-  await expect(auto).toHaveAttribute('aria-pressed', 'true');
-  await page.keyboard.press('Enter');
-  await expect(auto).toHaveAttribute('aria-pressed', 'false');
-  await expect(story).toHaveAttribute('data-scene-index', '0');
-  const progress = story.getByRole('progressbar');
-  await expect(progress).toHaveAttribute('aria-valuemin', '1');
-  await expect(progress).toHaveAttribute('aria-valuenow', '1');
+  await expect(story).toHaveAttribute('data-scene-index', pausedIndex);
   await page.screenshot({ path: '/tmp/nihonquest-cutscene-accessible.png' });
 });
 

@@ -9,6 +9,7 @@ import { areaBossFlag, motifStamp, regionBossFlag } from '../../src/core/progres
 import { chooseStoryCompanion } from '../../src/core/progression/storyCompanion';
 import { createNewGame } from '../../src/core/state/newGame';
 import type { TiledMapSource } from '../../src/scenes/overworld/mapModels';
+import { walkOneTile } from './fieldMovement';
 import { seedFirstSaveSlot } from './newGame';
 
 if (process.platform === 'darwin') {
@@ -115,15 +116,10 @@ test('青森で一時同行中のカグラビが再開直後と移動後に3Dで
     const box = await stick.boundingBox();
     if (!box) throw new Error('移動スティックが表示されていません');
     await stick.tap({ position: { x: box.width / 2, y: box.height * 0.84 } });
-    await expect(view).toHaveAttribute('data-field-tile', '64,70');
   } else {
-    await page.keyboard.down('ArrowDown');
-    try {
-      await expect(view).toHaveAttribute('data-field-tile', '64,70');
-    } finally {
-      await page.keyboard.up('ArrowDown');
-    }
+    await walkOneTile(page, 'ArrowDown', [64, 70]);
   }
+  await expect(view).toHaveAttribute('data-field-tile', '64,70');
   await expect(view).toHaveAttribute('data-field-partner', 'iwate-kagurabi');
   await page.screenshot({ path: info.outputPath('guest-follow.png'), scale: 'css' });
 });

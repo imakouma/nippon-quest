@@ -5,7 +5,7 @@
  * 操作：←→ 地方 / ↑↓ 県 / Z・Enter 行く / X・Esc 閉じる。地図の県をタップしても選べる。
  * ロジックは持たない（進みぐあいは Overworld が計算して渡す）。見つけていない名所の名前は出さない。
  */
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { NQ } from '../../rendering/palette';
 import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
@@ -215,7 +215,8 @@ function RegionWorldMapOverlay({
   const goBack = () => onBack(live.current.ri);
   const live = useRef({ pickRegion, pickArea, go, goBack, ri, ai, n: 0 });
   live.current = { pickRegion, pickArea, go, goBack, ri, ai, n: region?.areas.length ?? 0 };
-  useEffect(() => {
+  // 地方と全国を切り替えた直後のキー入力も、表示中の地図で受け取る。
+  useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const confirmZ = e.key === 'z' || e.key === 'Z';
       if (e.repeat && (confirmZ || ['Escape', 'x', 'X'].includes(e.key))) return;
