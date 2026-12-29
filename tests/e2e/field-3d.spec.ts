@@ -73,6 +73,7 @@ test('WebGL 2 がないときに旧フィールドを表示しない', async ({ 
   await resume(page);
   await expect(page.getByRole('alertdialog')).toContainText('WebGL 2', { timeout: 60_000 });
   await expect(page.locator('#game-root canvas')).toHaveCSS('opacity', '0');
+  await expect(page.locator('#game-root canvas')).toHaveAttribute('data-input-ready', 'false');
   await expect(page.locator('#aomori-field-3d')).toHaveCount(0);
   await page.getByRole('button', { name: 'よみなおす' }).click();
   await expect(page.getByRole('menuitem', { name: /つづきから/ })).toBeVisible({ timeout: 60_000 });

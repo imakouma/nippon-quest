@@ -543,7 +543,7 @@ export class OverworldScene extends Phaser.Scene {
       !this.pendingDebugBattle &&
       this.mapKey === 'aomori-field' &&
       !this.gs()?.progress.counters['story.prologue'];
-    this.game.canvas.dataset.inputReady = this.awaitingPrologue ? 'false' : 'true';
+    this.game.canvas.dataset.inputReady = 'false';
     if (this.awaitingPrologue) this.busy = true;
     this.fieldInput = new FieldInputController(this, {
       canInteract: () => !this.busy && !this.inBattle,
@@ -732,8 +732,8 @@ export class OverworldScene extends Phaser.Scene {
     if (this.waitRelease) {
       if (dir || orientationNotice) return; // 会話・入退室・縦向き案内をまたいだ入力の解放を待つ。
       this.waitRelease = false;
-      this.game.canvas.dataset.inputReady = 'true';
     }
+    if (this.game.canvas.dataset.inputReady !== 'true') this.game.canvas.dataset.inputReady = 'true';
     if (!dir || (dir === 'up' && this.enterTownDoor?.())) return;
     const decision = this.movementDecisionAt(this.playerTile(), DELTA[dir]);
     this.game.canvas.dataset.lastMovement = decision.kind;
