@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { ROAD_TILE, STAIRS_TILE } from '../../src/core/world/ground';
+import { PREFECTURE_BORDER_TILE, RIDGE_TILE, ROAD_TILE, STAIRS_TILE } from '../../src/core/world/ground';
 import { entranceIconScale } from '../../src/rendering/overworld/entranceIcons';
 import { chubuTown, isChubuTown } from './chubuTown';
 import { awajiStage, isKinkiTown, kinkiTown } from './kinkiTown';
@@ -369,6 +369,16 @@ export function buildBuildings(
           if (row > z + 1 && ground <= y) continue;
           footprint.max.z = Math.max(footprint.max.z, row);
           footprint.max.y = Math.max(footprint.max.y, ground + 0.65);
+        }
+        // A solid wall ends the space where the party can stand in front of the board.
+        if (regionId === 'aomori' && object.type === 'event') {
+          for (const row of [z + 1, z + 2]) {
+            for (let col = x - 2; col <= x + 2; col++) {
+              const tile = tileAt(col, row);
+              if (tile === RIDGE_TILE || tile === PREFECTURE_BORDER_TILE)
+                footprint.max.z = Math.min(footprint.max.z, row - 0.52);
+            }
+          }
         }
       }
       bounds.push(footprint);

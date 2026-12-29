@@ -9,7 +9,6 @@ export function turningRadius(model: T.Mesh) {
   return radius;
 }
 
-// Run once when the boss appears. Keep the interaction tile and the feet at their original height.
 function nearby(scenery: readonly T.Object3D[], x: number, y: number, z: number, range: number) {
   const near = new T.Box3(
     new T.Vector3(x - range, y + 0.015, z - range),
@@ -33,6 +32,7 @@ function nearby(scenery: readonly T.Object3D[], x: number, y: number, z: number,
   return obstacles;
 }
 
+// Run once when the boss appears. Keep the interaction tile and the feet at their original height.
 export function placeBoss(model: T.Mesh, scenery: readonly T.Object3D[]) {
   const { x, y, z } = model.position;
   const radius = turningRadius(model);
