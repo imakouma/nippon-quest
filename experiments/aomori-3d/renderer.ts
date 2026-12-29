@@ -115,6 +115,7 @@ export function createFieldRenderer(
   scene.add(sun, sun.target, sky);
   const terrainPaint = new T.MeshLambertMaterial();
   const ground = new Scenery();
+  const bossProps: T.Box3[] = [];
   const bossScenery: T.Object3D[] = [];
   const fixtures = new Scenery();
   const fixturePaint = new T.MeshLambertMaterial();
@@ -144,7 +145,7 @@ export function createFieldRenderer(
     landmarks = bounds;
     const terrain = new Scenery();
     const { grass, guide: fieldGuide } = buildGround(terrain, occupied, source);
-    const buildingBounds = buildBuildings(ground, source, bounds, true);
+    const buildingBounds = buildBuildings(ground, source, bounds, true, bossProps);
     const vegetation = buildVegetation(occupied, [...bounds, ...buildingBounds], source);
     const river = buildFieldRiver(source);
     groundMaterial = grass.material;
@@ -172,6 +173,7 @@ export function createFieldRenderer(
           landmarks,
         )
       : undefined);
+  if (boxes) bossProps.push(...boxes.chestBounds);
   const hero = addFieldHero(scene, appearance);
   const focus = new T.Vector3();
   const noise = createRng('aomori:surface');
@@ -291,6 +293,7 @@ export function createFieldRenderer(
     frame,
     dungeon: cave,
     bossScenery,
+    bossProps,
     placeResident: town ? residentPlacement(buildings) : undefined,
     boxes,
     height,
