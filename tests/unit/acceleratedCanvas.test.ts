@@ -5,7 +5,7 @@ import { renderer } from '../../src/rendering/orchardBattle/renderer';
 
 afterEach(() => vi.unstubAllGlobals());
 
-function canvasFor(adapter?: string) {
+function canvasFor(adapter?: string, available = true) {
   const loseContext = vi.fn();
   const context = {
     getExtension(name: string) {
@@ -19,32 +19,34 @@ function canvasFor(adapter?: string) {
     dataset: {},
     style: {},
     setAttribute: vi.fn(),
-    getContext: () => context,
+    getContext: vi.fn((kind: string) => (available && kind === 'webgl2' ? context : null)),
   } as unknown as HTMLCanvasElement;
   return { canvas, context, loseContext };
 }
 
-it('leaves the game canvas alone when Chromium supplies a software Aomori overlay', () => {
-  const { canvas, loseContext } = canvasFor('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))');
+it('keeps the game canvas untouched and reports unavailable field and battle renderers without WebGL 2', () => {
+  const { canvas } = canvasFor(undefined, false);
   vi.stubGlobal('document', { createElement: () => canvas });
   const after = vi.fn();
   const game = { parentElement: { after } } as unknown as HTMLCanvasElement;
   expect(mountAomori3d(game, {} as Parameters<typeof mountAomori3d>[1], 32, 'aomori-field')).toBeUndefined();
   expect(after).not.toHaveBeenCalled();
-  expect(loseContext).toHaveBeenCalledOnce();
-});
-
-it.each(['llvmpipe (LLVM)', 'Softpipe', 'Software Rasterizer'])('releases a %s battle canvas', (name) => {
-  const { canvas, loseContext } = canvasFor(name);
   expect(renderer(canvas)).toBeUndefined();
-  expect(loseContext).toHaveBeenCalledOnce();
+  expect(vi.mocked(canvas.getContext).mock.calls.map(([kind]) => kind)).toEqual(['webgl2', 'webgl2']);
 });
 
-it.each(['ANGLE (Apple, Apple M2, Metal)', 'Intel Iris Xe Graphics', undefined])(
-  'keeps 3D available on hardware and when adapter details are private (%s)',
-  (name) => {
-    const { canvas, context, loseContext } = canvasFor(name);
-    expect(createAcceleratedContext(canvas, {})).toBe(context);
-    expect(loseContext).not.toHaveBeenCalled();
-  },
-);
+it.each([
+  'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))',
+  'llvmpipe (LLVM)',
+  'Softpipe',
+  'Software Rasterizer',
+  'ANGLE (Apple, Apple M2, Metal)',
+  'Intel Iris Xe Graphics',
+  undefined,
+])('keeps a working WebGL 2 context regardless of the adapter (%s)', (name) => {
+  const { canvas, context, loseContext } = canvasFor(name);
+  const options = { alpha: true, antialias: true };
+  expect(createAcceleratedContext(canvas, options)).toBe(context);
+  expect(canvas.getContext).toHaveBeenCalledWith('webgl2', options);
+  expect(loseContext).not.toHaveBeenCalled();
+});
