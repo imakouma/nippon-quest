@@ -1323,9 +1323,10 @@ export class OverworldScene extends Phaser.Scene {
   private addEvent(obj: TiledObject, tx: number, ty: number, area: Area | undefined): void {
     if (obj.name?.startsWith('story.') && this.gs()?.progress.counters['story.aomori.first-wild'] === 2) {
       const name = obj.name;
-      registerAomoriStorySign(this, name, tx * TILE + 8, ty * TILE + 8, this.idx(tx, ty), this.signs, () =>
-        this.playAomoriStoryPlace(name),
-      );
+      const run = () => this.playAomoriStoryPlace(name);
+      const tile = this.idx(tx, ty);
+      registerAomoriStorySign(this, name, tx * TILE + 8, ty * TILE + 8, tile, this.signs, run);
+      if (name === 'story.towada.47') this.triggers.set(tile, { id: name, auto: () => true, run });
       return;
     }
     const ev = area?.events.find((e) => e.trigger.map === this.mapKey && e.trigger.objectName === obj.name);
@@ -1358,7 +1359,6 @@ export class OverworldScene extends Phaser.Scene {
     this.stampIds.push(sign.stamp);
   }
 
-  /** 名所の★看板。灰色=未発見、白＋!=未挑戦、金色=完了。 */
   private addSign(tx: number, ty: number, stamp: string, challenged: () => boolean): Sign {
     const x = tx * TILE + 8;
     const y = ty * TILE + 8;

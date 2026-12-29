@@ -315,4 +315,13 @@ it('リク戦後の目標を草むら、命名、再戦、りんご園、岩木�
     bosses: new Map([[92, { regionId: 'towada', boss: { tile: 92 } }]]),
   };
   expect(resolveQuestGuidance(shore)).toMatchObject({ target: [2, 9], direction: 'left', forceArrow: true });
+  const toOirase = {
+    ...shore,
+    aomoriNenokuchi: 65,
+    gates: new Map([[66, { tile: 66, between: ['towada', 'oirase'] as [string, string] }]]),
+  };
+  game.progress.eventsDone.push('regionboss.aomori.towada');
+  expect(resolveQuestGuidance(toOirase)).toMatchObject({ target: [5, 6], forceArrow: true });
+  game.progress.eventsDone.push('story.aomori.47');
+  expect(resolveQuestGuidance(toOirase)).toMatchObject({ target: [6, 6], forceArrow: true });
 });
