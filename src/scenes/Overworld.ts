@@ -339,12 +339,12 @@ export class OverworldScene extends Phaser.Scene {
     },
     TILE,
   );
-  // ↓ マップが変わるたびに resetMapState() で作り直す
-  busy = false;
+  busy = false; // マップごとの状態は resetMapState() で作り直す
   private awaitingPrologue = false;
   private inBattle = false;
   private canWarp = false;
   private waitRelease = false;
+  private enterTownDoor?: () => boolean;
   private inputLockUntil = 0;
   private lastInteractionFrame: number | null = null;
   private lastBump = 0;
@@ -490,7 +490,8 @@ export class OverworldScene extends Phaser.Scene {
     this.createHero(sx, sy);
     this.createMichiru();
     if (!this.pendingDebugBattle)
-      attachAomoriView(this, this.playerLocomotion, TILE, {
+      this.enterTownDoor = attachAomoriView(this, this.playerLocomotion, TILE, {
+        waitForRelease: () => (this.waitRelease = true),
         mapKey: this.mapKey,
         hidden: () => this.inBattle,
         appearance: () => this.gs()?.player.appearance,
@@ -588,6 +589,7 @@ export class OverworldScene extends Phaser.Scene {
     this.inBattle = false;
     this.canWarp = false;
     this.waitRelease = false;
+    this.enterTownDoor = undefined;
     this.inputLockUntil = 0;
     this.lastInteractionFrame = null;
     this.encounterPolicyState = createEncounterPolicyState();
@@ -729,12 +731,11 @@ export class OverworldScene extends Phaser.Scene {
     this.syncContextAction();
     const dir = this.fieldInput.readDirection(this.facing, this.waitRelease);
     if (this.waitRelease) {
-      // 会話や縦向き案内をまたいで残った入力は、一度離してから受け付ける。
-      if (dir || orientationNotice) return;
+      if (dir || orientationNotice) return; // 会話・入退室・縦向き案内をまたいだ入力の解放を待つ。
       this.waitRelease = false;
       this.game.canvas.dataset.inputReady = 'true';
     }
-    if (!dir) return;
+    if (!dir || (dir === 'up' && this.enterTownDoor?.())) return;
     const decision = this.movementDecisionAt(this.playerTile(), DELTA[dir]);
     this.game.canvas.dataset.lastMovement = decision.kind;
     const command = locomotionCommandFromDecision(dir, this.playerTile(), decision);

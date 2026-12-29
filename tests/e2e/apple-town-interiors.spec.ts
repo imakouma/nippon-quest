@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { interPrefectureArrivalKey } from '../../src/core/progression/interPrefecture';
+import moriokaMap from '../../maps/iwate-town.json' with { type: 'json' };
 import world from '../../content/world/japan.json' with { type: 'json' };
 import { createNewGame } from '../../src/core/state/newGame';
 import { seedFirstSaveSlot } from './newGame';
@@ -22,7 +23,14 @@ test.beforeEach(async ({ page, isMobile }) => {
   test.setTimeout(90_000);
 });
 
-async function startAtDoor(page: Page, town: string, x: number, y: number, door = 'shop') {
+async function startAtDoor(
+  page: Page,
+  town: string,
+  x: number,
+  y: number,
+  door = 'shop',
+  facing: 'up' | 'right' = 'up',
+) {
   const state = createNewGame({ name: 'ハル', grade: 1 });
   state.settings.movementControl = 'stick';
   // The same resume checks as a normal journey require earlier regions, signs and an arrival.
@@ -39,7 +47,7 @@ async function startAtDoor(page: Page, town: string, x: number, y: number, door 
   state.progress.currentArea = town;
   state.progress.currentMap = town + '-town';
   state.progress.position = { x: x * 16, y: y * 16 };
-  state.progress.fieldSnapshot.facing = 'up';
+  state.progress.fieldSnapshot.facing = facing;
   state.progress.eventsDone.push('regionboss.aomori.nebuta', 'tutorial.battle-basics');
   Object.assign(state.progress.counters, {
     'story.prologue': 1,
@@ -62,10 +70,75 @@ async function startAtDoor(page: Page, town: string, x: number, y: number, door 
   const field = page.locator('#game-root canvas');
   await expect(field).toHaveAttribute('data-player-tile', x + ',' + y, { timeout: 45_000 });
   await expect(field).toHaveAttribute('data-input-ready', 'true');
-  await expect(page.locator('.apple-enter')).toHaveAttribute('data-door', door, { timeout: 30_000 });
+  if (town === 'iwate') await expect(page.locator('.apple-enter')).toHaveCount(0);
+  else {
+    const button = page.locator('.apple-enter');
+    await expect(button).toHaveAttribute('data-door', door, { timeout: 30_000 });
+    await expect(button).toHaveCSS('position', 'fixed');
+  }
   if (!door.startsWith('house-')) await expect(page.getByRole('button', { name: 'はなす' })).toBeVisible();
   await expect(page.locator('.apple-room')).toBeHidden();
 }
+
+async function enterMorioka(page: Page, touch: boolean) {
+  if (touch) {
+    const stick = page.locator('.nq-virtual-stick');
+    const pad = (await stick.boundingBox())!;
+    await stick.tap({ position: { x: pad.width / 2, y: pad.height * 0.2 } });
+  } else {
+    await page.keyboard.down('ArrowUp');
+    await expect(page.locator('.apple-room')).toBeVisible({ timeout: 30_000 });
+    await page.keyboard.up('ArrowUp');
+  }
+}
+
+test('盛岡の玄関は横に通過でき、上を押すと一度だけ入り、離してからもう一度入れる', async ({ page }) => {
+  const town = 'iwate';
+  const background = moriokaMap.layers.find((layer) => layer.name === 'background')!.data!;
+  const tile = background.indexOf(21);
+  const x = tile % moriokaMap.width;
+  const y = Math.floor(tile / moriokaMap.width) + 1;
+  const door = 'house-' + x + '-' + (y - 1);
+  await startAtDoor(page, town, x - 1, y, door, 'right');
+  const field = page.locator('#game-root canvas');
+  const room = page.locator('.apple-room');
+  await page.keyboard.down('ArrowRight');
+  await page.waitForFunction(
+    ([doorX, row]) => {
+      const [px, py] = document
+        .querySelector<HTMLCanvasElement>('#game-root canvas')!
+        .dataset.playerTile!.split(',')
+        .map(Number);
+      return px! > doorX! && py === row;
+    },
+    [x, y],
+  );
+  await page.keyboard.up('ArrowRight');
+  await expect(room).toBeHidden();
+  await startAtDoor(page, town, x, y, door);
+  await page.keyboard.down('ArrowUp');
+  await expect(room.locator('canvas')).toHaveAttribute('data-room', door, { timeout: 30_000 });
+  await page.keyboard.down('ArrowUp'); // OS repeat from the same held key.
+  await room.locator('.apple-leave').click();
+  await page.keyboard.down('ArrowUp');
+  await expect(room).toBeHidden();
+  await expect(field).toHaveAttribute('data-player-tile', x + ',' + y);
+  await expect(field).toHaveAttribute('data-input-ready', 'false');
+  await page.keyboard.up('ArrowUp');
+  await expect(field).toHaveAttribute('data-input-ready', 'true');
+  await enterMorioka(page, false);
+  await expect(room.locator('canvas')).toHaveAttribute('data-room', door, { timeout: 30_000 });
+  // Release outside entry, then hold a new indoor movement key across an Escape exit.
+  await page.keyboard.down('ArrowUp');
+  await expect(room.locator('canvas')).toHaveAttribute('data-room-tile', '6,5');
+  await page.keyboard.press('Escape');
+  await expect(room).toBeHidden();
+  await page.keyboard.down('ArrowUp');
+  await expect(field).toHaveAttribute('data-input-ready', 'false');
+  await page.keyboard.up('ArrowUp');
+  await expect(field).toHaveAttribute('data-input-ready', 'true');
+  await expect(room).toBeHidden();
+});
 
 test('りんごの町のお店を歩いて外へ戻ると、同じ場所で店主に話しかけられる', async ({
   page,
@@ -117,7 +190,6 @@ test('室内のカウンターでも本編の店主と会話でき、町の座�
 type DoorCase = readonly [town: string, x: number, y: number, door: string, greeting: string | null];
 const shops = [
   ['hokkaido', 21, 30, 'shop', 'じゃがいもも'],
-  ['iwate', 13, 19, 'shop', 'わんこそばは'],
   ['miyagi', 21, 30, 'shop', 'やきたての ささかまぼこ'],
   ['akita', 13, 19, 'shop', 'きりたんぽなべ'],
   ['yamagata', 13, 19, 'shop', 'あまい さくらんぼ'],
@@ -139,12 +211,16 @@ const otherShops = [
   ['fukuoka', 21, 30, 'shop', 'ならんで にぎやか'],
 ] as const;
 
+test('盛岡では上入力で道具屋に入り、カウンターで店主に話しかけられる', async ({ page, hasTouch }, info) => {
+  await visitDoors(page, hasTouch, info, [['iwate', 13, 19, 'shop', 'わんこそばは']]);
+});
+
 test('北海道・東北の町で室内のカウンターから本編の会話に戻り、退室後も元の扉の前にいる', async ({
   page,
   isMobile,
   hasTouch,
 }, info) => {
-  await visitDoors(page, hasTouch, info, isMobile ? shops.slice(0, 2) : shops);
+  await visitDoors(page, hasTouch, info, isMobile ? shops.slice(0, 1) : shops);
 });
 
 test('関東・中部・近畿・中国・四国・九州・沖縄の店で室内のカウンターから本編の店主に話しかけられる', async ({
@@ -163,9 +239,18 @@ async function visitDoors(page: Page, hasTouch: boolean, info: TestInfo, cases: 
   for (const [town, x, y, door, greeting] of cases)
     await test.step(town + ' / ' + door, async () => {
       await startAtDoor(page, town, x, y, door);
-      await press(page.locator('.apple-enter'));
+      if (town === 'iwate') await enterMorioka(page, hasTouch);
+      else await press(page.locator('.apple-enter'));
       const canvas = room.locator('canvas[data-room="' + door + '"][data-town="' + town + '"]');
       await expect(canvas).toHaveAttribute('data-room-tile', '6,6', { timeout: 30_000 });
+      if (town === 'iwate') {
+        await press(room.locator('.apple-leave'));
+        await expect(room).toBeHidden();
+        await expect(field).toHaveAttribute('data-player-tile', x + ',' + y);
+        await expect(field).toHaveAttribute('data-input-ready', 'true');
+        await enterMorioka(page, hasTouch);
+        await expect(canvas).toHaveAttribute('data-room-tile', '6,6');
+      }
       await expect(room.locator('.nq-virtual-stick')).toBeVisible();
       await page.screenshot({ path: info.outputPath(town + '-' + door + '.png'), scale: 'css' });
       if (greeting) {
@@ -182,7 +267,8 @@ async function visitDoors(page: Page, hasTouch: boolean, info: TestInfo, cases: 
       } else {
         await press(room.locator('.apple-leave'));
         await expect(field).toHaveAttribute('data-input-ready', 'true');
-        await expect(page.locator('.apple-enter')).toHaveAttribute('data-door', door);
+        if (town === 'iwate') await expect(page.locator('.apple-enter')).toHaveCount(0);
+        else await expect(page.locator('.apple-enter')).toHaveAttribute('data-door', door);
       }
       await expect(room).toBeHidden();
       await expect(field).toHaveAttribute('data-player-tile', x + ',' + y);

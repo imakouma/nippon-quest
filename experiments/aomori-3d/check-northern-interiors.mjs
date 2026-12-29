@@ -117,9 +117,12 @@ async function checkTown(page, name, town, profile) {
   }
   async function outside(id) {
     await expect(room).toBeHidden();
-    await expect(enter).toHaveAttribute('data-door', id, { timeout: 30000 });
     await expect(field).toHaveAttribute('data-player-tile', steps[id]);
-    await visible(enter);
+    if (town === 'iwate') await expect(enter).toHaveCount(0);
+    else {
+      await expect(enter).toHaveAttribute('data-door', id, { timeout: 30000 });
+      await visible(enter);
+    }
     expect(errors, [name, town, id].join('/')).toEqual([]);
   }
   async function counter() {
@@ -178,7 +181,12 @@ async function checkTown(page, name, town, profile) {
     await press(directory.locator('button[data-house="' + id + '"]'));
     await expect(directory).toBeHidden();
     await outside(id);
-    await press(enter);
+    if (town !== 'iwate') await press(enter);
+    else if (mobile) {
+      const fieldStick = page.locator('#ui-layer .nq-virtual-stick');
+      const pad = await fieldStick.boundingBox();
+      await press(fieldStick, { x: pad.width / 2, y: pad.height * 0.2 });
+    } else await page.keyboard.press('ArrowUp');
     await inside(id);
     await capture(id);
     if (id === 'shop') await counter();
