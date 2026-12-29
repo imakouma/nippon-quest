@@ -56,9 +56,9 @@ export function attachAomoriView(
     canvas.style.opacity = opacity;
     loading.remove();
   });
-  // The opening dialogue and cutscenes get the startup frame budget first.
+  // The name prompt shows the 3D field before movement is unlocked.
   const start = () => {
-    if (scene.game.canvas.dataset.inputReady !== 'true' || hidden()) return;
+    if (closed || hidden()) return;
     scene.events.off(POST_UPDATE, start);
     canvas.after(loading);
     canvas.dataset.fieldLoading = 'true';
@@ -85,7 +85,8 @@ export function attachAomoriView(
         loading.remove();
         const hide = () => view.update(performance.now(), true, []);
         const update = () => {
-          if (hidden() || inside()) hide();
+          // PAUSE hides the field when the battle takes over. Keep it visible during the encounter.
+          if (inside()) hide();
           else view.update(performance.now(), false, scene.children.list.filter(isFieldActor));
         };
         const syncHero = () => view.setAppearance(appearance());

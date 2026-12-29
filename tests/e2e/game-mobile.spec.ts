@@ -1222,9 +1222,16 @@ test('スマホの横画面で図鑑の詳細をタップで閉じ、地方を�
 
 test('新規青森の紙芝居をタップで送り、リンゴロン戦で技を選べる', async ({ page }, info) => {
   test.setTimeout(120_000);
+  const oldGround: string[] = [];
+  page.on('request', (req) => {
+    if (/\/aomori-(orchard-ground|orchard-tree-variants|sakura-tree|woodland-ridges).*\.webp/.test(req.url()))
+      oldGround.push(req.url());
+  });
   const screen = page.viewportSize()!;
-  await page.setViewportSize({ width: screen.height, height: screen.width });
   await page.goto('/');
+  await expect(page.locator('#nq-orientation-notice')).toBeVisible();
+  await page.setViewportSize({ width: screen.height, height: screen.width });
+  await expect(page.locator('#nq-orientation-notice')).toBeHidden();
   await page.getByRole('menuitem', { name: /はじめから/ }).tap();
   await page.getByRole('button', { name: /スロット 1/ }).tap();
 
@@ -1238,11 +1245,28 @@ test('新規青森の紙芝居をタップで送り、リンゴロン戦で技�
   await opening.getByRole('button', { name: 'つぎの せりふへ' }).tap();
   await page.screenshot({ path: info.outputPath('aomori-opening-landscape.png') });
   await opening.getByRole('button', { name: 'スキップ' }).tap();
-  await page.getByRole('textbox', { name: 'なまえ' }).fill('ハル');
+  const name = page.getByRole('textbox', { name: 'なまえ' });
+  await expect(name).toBeVisible();
+  const field = page.locator('#game-root canvas');
+  await expect(field).toHaveAttribute('data-input-ready', 'false');
+  await expect(field).toHaveCSS('visibility', 'hidden');
+  await expect(page.locator('.nq-fhud')).toBeHidden();
+  if (process.platform === 'darwin') {
+    const view = page.locator('#aomori-field-3d');
+    await expect(view).toHaveAttribute('data-view', '0', { timeout: 45_000 });
+    await expect(view).toHaveAttribute('data-field-tile', (await field.getAttribute('data-player-tile'))!);
+    await expect(view).toBeVisible();
+    await expect(page.locator('.nq-story-name')).toHaveCSS('background-image', 'none');
+    expect(await page.evaluate(() => window.__nq.textures.exists('overworld-view'))).toBe(false);
+    expect(oldGround).toEqual([]);
+  }
+  await page.screenshot({ path: info.outputPath('aomori-name-landscape.png') });
+  await name.fill('ハル');
   await page.getByRole('button', { name: 'これで けってい' }).tap();
   await opening.getByRole('button', { name: 'スキップ' }).tap();
   const guidance = page.getByRole('dialog', { name: 'かいわ' });
   await expect(guidance).toBeVisible();
+  if (process.platform === 'darwin') await expect(page.locator('#aomori-field-3d')).toBeVisible();
   for (let step = 0; step < 8 && (await guidance.isVisible()); step += 1) await guidance.tap();
   await expect(page.locator('#game-root canvas')).toHaveAttribute('data-input-ready', 'true');
   await page.keyboard.down('ArrowRight');

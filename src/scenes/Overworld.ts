@@ -423,7 +423,8 @@ export class OverworldScene extends Phaser.Scene {
     preloadAomoriRescueVisuals(this, this.content(), this.mapKey);
     if (this.kind() === 'field')
       preloadRegionBossVisuals(this, this.content(), this.areaId(), game, this.devAll());
-    queueFieldMaps(this, this.mapKey, this.baseKey(), this.currentArea()?.mapKeys);
+    const maps = this.currentArea()?.mapKeys;
+    queueFieldMaps(this, this.mapKey, this.baseKey(), maps);
   }
 
   create(): void {
@@ -538,11 +539,9 @@ export class OverworldScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => window.clearTimeout(fadeGuard));
 
     const persistedBattle = this.gs()?.battle.active ?? null;
+    const enteringMap = !this.pendingDebugBattle && !persistedBattle;
     this.awaitingPrologue =
-      !persistedBattle &&
-      !this.pendingDebugBattle &&
-      this.mapKey === 'aomori-field' &&
-      !this.gs()?.progress.counters['story.prologue'];
+      enteringMap && this.mapKey === 'aomori-field' && !this.gs()?.progress.counters['story.prologue'];
     this.game.canvas.dataset.inputReady = this.awaitingPrologue ? 'false' : 'true';
     if (this.awaitingPrologue) this.busy = true;
     this.fieldInput = new FieldInputController(this, {
@@ -557,14 +556,12 @@ export class OverworldScene extends Phaser.Scene {
     this.rememberLocation(sx, sy);
     this.baseMap = this.readBaseMap();
     this.renderHud();
-    if (!this.pendingDebugBattle && !persistedBattle) this.showPlaceTitle();
-    if (!this.pendingDebugBattle && !persistedBattle)
-      this.time.delayedCall(0, () => void this.showPrologue());
-
-    if (persistedBattle && !this.pendingDebugBattle)
-      this.time.delayedCall(0, () => void persistedEncounters.resume(persistedBattle));
+    if (enteringMap) this.showPlaceTitle();
+    if (enteringMap) this.time.delayedCall(0, () => void this.showPrologue());
 
     const debug = this.pendingDebugBattle;
+    if (persistedBattle && !debug)
+      this.time.delayedCall(0, () => void persistedEncounters.resume(persistedBattle));
     if (debug) {
       const zone = debug.zone ?? zoneForMap(this.mapKey) ?? 'field';
       this.time.delayedCall(300, () => {

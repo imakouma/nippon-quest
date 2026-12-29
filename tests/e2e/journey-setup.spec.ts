@@ -26,6 +26,17 @@ test('旅の準備は見た目が重ならず、名前は物語の中で決め�
   await expect(namePrompt).toHaveAttribute('aria-modal', 'true');
   await expect(namePrompt.getByRole('textbox', { name: 'なまえ' })).toBeFocused();
   await expect(namePrompt).toBeVisible({ timeout: 30_000 });
+  const view = page.locator('#aomori-field-3d');
+  await expect(view).toHaveAttribute('data-view', '0', { timeout: 45_000 });
+  await expect(view).toBeVisible();
+  await expect(page.locator('#game-root canvas')).toHaveAttribute('data-input-ready', 'false');
+  await expect(page.locator('#game-root canvas')).toHaveCSS('visibility', 'hidden');
+  await expect(namePrompt).toHaveCSS('background-image', 'none');
+  await page.evaluate(async () => {
+    const still = new Image();
+    still.src = '/story/aomori/opening-field-3d.webp';
+    await still.decode();
+  });
   await page.screenshot({ path: testInfo.outputPath('story-name.png') });
   await namePrompt.getByRole('textbox', { name: 'なまえ' }).fill('ハル');
   await namePrompt.getByRole('button', { name: 'これで けってい' }).click();
@@ -33,4 +44,5 @@ test('旅の準備は見た目が重ならず、名前は物語の中で決め�
   const scene = page.getByRole('dialog', { name: 'ものがたりの シーン' });
   await expect(scene).toBeVisible();
   await expect(scene).toContainText('ハル');
+  await expect(page.locator('#game-root canvas')).toHaveCSS('visibility', 'visible');
 });
