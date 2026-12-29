@@ -44,3 +44,20 @@ test.each(regionIds)('%s の名所・町・駅・建物が道と階段をふさ�
   }
   expect(hits).toEqual([]);
 });
+
+test.each(regionIds)('%s の県間橋の門柱が到着地点への道をふさがない', (id) => {
+  const field = createField(id);
+  for (const gate of field.objects) {
+    if (
+      gate.type !== 'interPrefectureLink' ||
+      !gate.properties?.some((p) => p.name === 'infrastructure' && p.value === 'bridge')
+    )
+      continue;
+    const spawn = field.objects.find(
+      (o) => o.type === 'spawn' && o.name === gate.properties?.find((p) => p.name === 'targetSpawn')?.value,
+    )!;
+    const [box] = buildBuildings(new Scenery(), { ...field, objects: [gate, spawn] });
+    const span = spawn.x !== gate.x ? box!.max.x - box!.min.x : box!.max.z - box!.min.z;
+    expect(span, gate.name).toBeLessThan(1);
+  }
+});

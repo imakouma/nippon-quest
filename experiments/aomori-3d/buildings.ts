@@ -291,11 +291,16 @@ export function buildBuildings(
           o.y === object.y &&
           Math.abs(o.x - object.x) === tileSize,
       );
-      const across =
-        besideBoss ||
-        (tileAt(x - 1, z) === ROAD_TILE &&
-          tileAt(x + 1, z) === ROAD_TILE &&
-          (tileAt(x, z - 1) !== ROAD_TILE || tileAt(x, z + 1) !== ROAD_TILE));
+      // A coastal bridge can end at a bend. Align the opening with its arrival tile.
+      const arrivalName = prop('infrastructure') === 'bridge' ? prop('targetSpawn') : undefined;
+      const arrival =
+        typeof arrivalName === 'string' && objects.find((o) => o.type === 'spawn' && o.name === arrivalName);
+      const across = arrival
+        ? arrival.x !== object.x
+        : besideBoss ||
+          (tileAt(x - 1, z) === ROAD_TILE &&
+            tileAt(x + 1, z) === ROAD_TILE &&
+            (tileAt(x, z - 1) !== ROAD_TILE || tileAt(x, z + 1) !== ROAD_TILE));
       const yaw = across ? Math.PI / 2 : 0;
       for (const side of [-1, 1]) {
         const px = x + (across ? 0 : side * 0.71);
