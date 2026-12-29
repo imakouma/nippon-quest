@@ -243,5 +243,5 @@ export function furoBridge() {
       m.box(0xd4c8ae, x, y + 0.578, s * 0.515, 0.438, 0.104, 0.12).rotation.z = rot;
     }
   }
-  return m;
+  return m.bridgeEnds(2.24, 0.27, 1.17);
 }

@@ -1,4 +1,5 @@
 import { sceneDraw } from './sceneDraw';
+import { bridgePaths } from './bridgePaths';
 import { residentPlacement } from './actorClearance';
 import type { DungeonRoute } from '../../src/shared/walkDungeons';
 import type { TownId } from '../../src/shared/walkTowns';
@@ -142,12 +143,16 @@ export function createFieldRenderer(
     scene.add(layout.ground, layout.river.group);
     updateWater = layout.river.animate;
   } else {
-    const { occupied, bounds } = buildLandmarks(ground, fixtures, source);
+    const { occupied, bounds, ends } = buildLandmarks(ground, fixtures, source);
     landmarks = bounds;
     const terrain = new Scenery();
-    const { grass, guide: fieldGuide } = buildGround(terrain, occupied, source);
     const buildingBounds = buildBuildings(ground, source, bounds, true, bossProps);
-    const vegetation = buildVegetation(occupied, [...bounds, ...buildingBounds], source);
+    const obstacles = [...bounds, ...buildingBounds];
+    const paths = bridgePaths(source, ends, obstacles);
+    for (const line of paths)
+      for (const { x, z } of line.slice(1, -1)) occupied.add(z * source.fieldWidth + x);
+    const { grass, guide: fieldGuide } = buildGround(terrain, occupied, source, paths);
+    const vegetation = buildVegetation(occupied, obstacles, source);
     // The models are batched for drawing. Keep their computed bounds available to local browser tests.
     if ('__nq' in window) Object.assign(canvas, { landmarkBounds: bounds, fieldVegetation: vegetation });
     const river = buildFieldRiver(source);

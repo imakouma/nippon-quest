@@ -18,7 +18,12 @@ const seams = [
   [0x914d31, 0xa35d39, 0x8a4b34],
 ];
 
-export function buildGround(world: Scenery, occupied: ReadonlySet<number>, source = field) {
+export function buildGround(
+  world: Scenery,
+  occupied: ReadonlySet<number>,
+  source = field,
+  paths: { x: number; z: number }[][] = [],
+) {
   const { id: regionId, background, fieldWidth, fieldHeight, height, tileAt, walkable } = source;
   const rng = createRng(regionId + ':blossoms');
   const soil = createRng(regionId + ':earth');
@@ -327,7 +332,7 @@ export function buildGround(world: Scenery, occupied: ReadonlySet<number>, sourc
   surface.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2));
   surface.setIndex(indices);
   surface.computeVertexNormals();
-  const grass = new T.Mesh(surface, new T.MeshLambertMaterial({ map: paintGround(occupied, source) }));
+  const grass = new T.Mesh(surface, new T.MeshLambertMaterial({ map: paintGround(occupied, source, paths) }));
   grass.receiveShadow = true;
   const guide = new T.LineSegments(
     new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(grid, 3)),

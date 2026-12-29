@@ -1,0 +1,62 @@
+import { Raycaster, Vector3 } from 'three';
+import { test, expect } from 'vitest';
+import { liftBridge } from './kyushuNorthWater';
+import { seatBridge } from './keijiCity';
+import { shimanami, kazura } from './shikokuWater';
+import { valleyBridge } from './kantoNorthNature';
+import { createField } from './fieldModel';
+import { regionIds } from './regions';
+import { buildLandmarks } from './landmarks';
+import { buildBuildings } from './buildings';
+import { Scenery } from './scenery';
+import { bridgePaths } from './bridgePaths';
+import { ROAD_TILE, STAIRS_TILE } from '../../src/core/world/ground';
+test.each([
+  ['筑後川昇開橋', liftBridge(), 2.5, 0.6],
+  ['手結港可動橋', shimanami('teyui'), 3.15, 0.857],
+  ['廻旋橋', seatBridge(true), 2.7, 0.846],
+  ['吊り橋', valleyBridge(0xaa2244), 2.25, 0.98],
+  ['かずら橋', kazura('iya'), 2.3, 1.799],
+] as const)('%s の床面が両岸の間で途切れない', (name, model, r, y) => {
+  model.updateMatrixWorld();
+  for (let i = -120; i <= 120; i++) {
+    const x = (r * i) / 120;
+    const level = y - (name === 'かずら橋' ? 0.62 * (1 - (x / 2.33) ** 2) : 0);
+    const ray = new Raycaster(new Vector3(x, level + 0.09, 0), new Vector3(0, -1, 0), 0, 0.18);
+    expect(ray.intersectObject(model).length, name + ' ' + x).toBeGreaterThan(0);
+  }
+});
+
+test('全国のミニチュア橋の両岸と、既存の道までの接続を検査する', () => {
+  const areas = new Set<string>();
+  let approaches = 0,
+    connections = 0;
+  for (const id of regionIds) {
+    const f = createField(id);
+    const world = new Scenery();
+    const { ends, bounds } = buildLandmarks(world, new Scenery(), f);
+    if (!ends.length) continue;
+    areas.add(id.split('-')[0]!);
+    const obstacles = [...bounds, ...buildBuildings(world, f, bounds, true)];
+    const paths = bridgePaths(f, ends, obstacles);
+    approaches += ends.length;
+    connections += paths.length;
+    for (const line of paths) {
+      const goal = line.at(-1)!;
+      if (id.endsWith('-enclave'))
+        expect(
+          f.objects.some(
+            (o) => o.type === 'spawn' && o.x === goal.x * f.tileSize && o.y === goal.z * f.tileSize,
+          ),
+        ).toBe(true);
+      else expect([ROAD_TILE, STAIRS_TILE]).toContain(f.tileAt(goal.x, goal.z));
+      for (const [i, point] of line.slice(1).entries()) {
+        expect(f.walkable(point), id).toBe(true);
+        expect(Math.hypot(point.x - line[i]!.x, point.z - line[i]!.z)).toBeLessThan(1.26);
+      }
+    }
+  }
+  expect(areas.size).toBe(47);
+  expect(approaches).toBeGreaterThanOrEqual(354);
+  expect(connections).toBeGreaterThan(240);
+}, 120000);

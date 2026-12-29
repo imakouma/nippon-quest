@@ -48,7 +48,7 @@ export function ritsurin(bridge: boolean) {
       for (const q of sides) m.post(0x6b3926, -1.176 + s * 0.543, 0.702, -0.087 + q * 0.258, 0.063, 0.764);
     roof(m, -1.176, 1.046, -0.087, 1.552, 0.988, 0.382);
   }
-  return m;
+  return m.bridgeEnds(width, 0.472, 0.701, 0.345, 0, false, offset);
 }
 
 export function katsurahama() {

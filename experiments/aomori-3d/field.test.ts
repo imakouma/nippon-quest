@@ -57,7 +57,7 @@ test('全マスの背景・道・通行不可と本編の果樹の間引き・�
       errors.push(i);
   });
   expect(errors).toEqual([]);
-  expect([apples, sakura]).toEqual([563, 22]);
+  expect([apples, sakura]).toEqual([562, 22]);
   expect([...structureTiles].filter((i) => bg[i] === 157 && solid[i])).toHaveLength(52);
   expect(walkable(start)).toBe(true);
 });

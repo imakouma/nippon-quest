@@ -57,6 +57,7 @@ export function placeLandmark(object: (typeof field.landmarks)[number], source =
 
 export function buildLandmarks(world: Scenery, fixtures: Scenery, source = field) {
   const { fieldWidth, landmarks } = source;
+  const ends: { x: number; z: number }[] = [];
   const occupied = new Set<number>();
   const bounds: T.Box3[] = [];
   for (const object of landmarks) {
@@ -65,6 +66,10 @@ export function buildLandmarks(world: Scenery, fixtures: Scenery, source = field
     const { model, center, front, width, depth } = placed;
     const batch = model.userData.cutaway === false ? fixtures : world;
     batch.model(model);
+    for (const point of model.userData.bridgeEnds ?? []) {
+      const { x, z } = model.localToWorld(new T.Vector3().fromArray(point));
+      ends.push({ x, z });
+    }
     bounds.push(new T.Box3().setFromObject(model));
     // Hide orchard trunks and rice shoots directly under the model. This
     // rendering mask has no effect on the map's collision and inspection tiles.
@@ -73,5 +78,5 @@ export function buildLandmarks(world: Scenery, fixtures: Scenery, source = field
         occupied.add(z * fieldWidth + x);
     }
   }
-  return { occupied, bounds };
+  return { occupied, bounds, ends };
 }

@@ -2,7 +2,8 @@ import { Box3, BoxGeometry, InstancedMesh, Matrix4, Mesh, Vector3 } from 'three'
 import { expect, test, vi } from 'vitest';
 import { createField } from './fieldModel';
 import { isInset, regionIds } from './regions';
-import { landmarks, tileSize } from './field';
+import { ROAD_TILE } from '../../src/core/world/ground';
+import { landmarks, tileSize, tileAt } from './field';
 import { buildBuildings, bindSignStars } from './buildings';
 import { buildLandmarks, placeLandmark } from './landmarks';
 import { buildVegetation, Scenery } from './scenery';
@@ -74,9 +75,10 @@ test('弘前の看板を含む全模型に木や岩がめり込まない', () =>
     signs.some(({ x, z }) => x >= bound.min.x && x <= bound.max.x && z >= bound.min.z && z <= bound.max.z),
   );
   expect(signBounds.length).toBeGreaterThanOrEqual(2);
-  // The apple tree two rows ahead of the Nebuta sign stands on a raised ledge.
+  // The approach to the Nebuta sign is now a clear road across the ledge.
   const nebuta = buildings.find(({ min, max }) => min.x < 68 && max.x > 68 && min.z < 63.81 && max.z > 63.81);
-  expect(nebuta?.containsPoint(new Vector3(68, 1.7, 65.575))).toBe(true);
+  expect(nebuta).toBeDefined();
+  expect([tileAt(68, 65), tileAt(68, 66)]).toEqual([ROAD_TILE, ROAD_TILE]);
   const matrix = new Matrix4();
   const part = new Box3();
   function overlaps(group: ReturnType<typeof buildVegetation>, targets: readonly Box3[]) {

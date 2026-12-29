@@ -100,7 +100,7 @@ export function uji() {
   for (let i = -9; i <= 9; i++) {
     const x = i * 0.257,
       y = 0.912 - 0.336 * (i / 9) ** 2;
-    m.box(cedar, x, y, 0, 0.258, 0.119, 1.179).rotation.z = -0.031 * i;
+    m.box(cedar, x, y, 0, 0.274, 0.119, 1.179).rotation.z = -0.031 * i;
     for (const s of sides) {
       if (i % 3 === 0) {
         m.post(timber, x, y / 2, s * 0.436, 0.138, y);
@@ -115,7 +115,7 @@ export function uji() {
     for (const t of sides) m.post(0xa76c37, s * 2.331, 1.477, t * 0.52, 0.12, 1.949);
     for (const y of [2.044, 2.326]) m.box(cedar, s * 2.331, y, 0, 0.139, 0.125, y > 2.1 ? 1.872 : 1.524);
   }
-  return m;
+  return m.bridgeEnds(2.43, 0.61, 1.179);
 }
 
 export function marriageRocks() {
