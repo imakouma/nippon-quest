@@ -9,9 +9,9 @@ import { walkTowns } from '../../src/shared/walkTowns';
 import { northernTownScenery } from './northernTownScenery';
 import { northernBuildings } from './northernTown';
 import { buildAppleTown } from './appleTown';
-vi.mock('./appleTownGround', async (orig) => ({
-  ...(await orig<typeof import('./appleTownGround')>()),
-  buildTownGround: () => ({}),
+vi.mock(import('./appleTownGround'), async (orig) => ({
+  ...(await orig()),
+  buildTownGround: vi.fn(),
 }));
 
 function checkBuildings(boxes: Box3[]) {
