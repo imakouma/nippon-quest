@@ -22,7 +22,7 @@ if (process.platform === 'darwin') {
   });
 }
 
-type Stage = 'dungeon' | 'secret' | 'enclave';
+type Stage = 'field' | 'dungeon' | 'secret' | 'enclave';
 
 function prepareChest(area: Area, stage: Stage, specialty?: string) {
   const id = area.id;
@@ -72,6 +72,10 @@ function prepareChest(area: Area, stage: Stage, specialty?: string) {
   const progress = game.progress;
   const island = world.islands.find((group) => group.areas.includes(id))!;
   progress.currentIsland = island.id;
+  if (stage === 'field') {
+    progress.counters['story.chapter.' + island.id] = 1;
+    progress.eventsDone.push('arrive.' + island.id);
+  }
   for (const earlier of world.islands) {
     if (earlier.status !== 'playable' || earlier.order >= island.order) continue;
     progress.islandsCleared.push(earlier.id);
@@ -127,6 +131,10 @@ function checkChest(area: Area, stage: Stage, name: string, specialty?: string) 
       const view = page.locator('#' + game.progress.currentMap + '-3d');
       if (process.platform === 'darwin') {
         await expect(view).toHaveAttribute('data-field-tile', tile, { timeout: 30_000 });
+        await expect(view).toHaveAttribute(
+          'data-region',
+          stage === 'enclave' ? game.progress.currentMap : area.id,
+        );
         await expect(view).toBeVisible();
       }
       const open = page.locator('.nq-context-action').filter({ hasText: /開|あける/ });
@@ -164,6 +172,8 @@ for (const [id, dungeon] of Object.entries(dungeons)) {
     readFileSync(new URL('../../content/prefectures/' + id + '.json', import.meta.url), 'utf8'),
   );
   checkChest(area, 'dungeon', dungeon.name);
+  if (process.env.E2E_ALL_FIELDS === '1' || ['hokkaido', 'tokyo', 'okinawa'].includes(id))
+    checkChest(area, 'field', '屋外・' + area.name);
   if (allExtras || ['aomori', 'hokkaido', 'nara', 'nagasaki'].includes(id))
     checkChest(area, 'secret', '裏ステージ・' + area.secret!.name);
   const enclave = ENCLAVES.find((entry) => entry.prefId === id);

@@ -134,7 +134,7 @@ function islandPier(x: number, z: number, { tileAt, fieldWidth, fieldHeight }: t
   return dock;
 }
 
-export function buildBuildings(scene: Scenery, source = field) {
+export function buildBuildings(scene: Scenery, source = field, interactiveChests = isInset(source.id)) {
   const { id: regionId, height, objects, tileAt, tileSize, treeAt } = source;
   const bounds: T.Box3[] = [];
   const identity = new T.Matrix4();
@@ -143,7 +143,9 @@ export function buildBuildings(scene: Scenery, source = field) {
     const x = object.x / tileSize;
     const z = object.y / tileSize;
     const y = height(x, z);
-    const isSign = object.type === 'landmark' || (object.type === 'event' && object.name.startsWith('ev_'));
+    const isSign =
+      object.type === 'landmark' ||
+      (object.type === 'event' && source.area.events.some((e) => e.trigger.objectName === object.name));
     const prop = (key: string) => object.properties?.find((p) => p.name === key)?.value;
     if (object.type === 'structure') {
       const w = (object.width ?? tileSize) / tileSize;
@@ -183,7 +185,7 @@ export function buildBuildings(scene: Scenery, source = field) {
       s.put(soft, object.type === 'regionGate' ? 0x984033 : blue, x, y + 2.49, z, 1.85, 0.12, 0.37, 0, yaw);
       s.put(box, brass, x, y + 2.33, z, 0.3, 0.19, 0.29);
     } else if (object.type === 'chest' || object.type === 'specialty') {
-      if (isInset(regionId)) {
+      if (interactiveChests) {
         // Leave room behind the moving lid. The interactive chest is drawn separately.
         bounds.push(
           new T.Box3(new T.Vector3(x - 0.5, y - 0.01, z - 0.75), new T.Vector3(x + 0.5, y + 1.25, z + 0.5)),

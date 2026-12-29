@@ -16,6 +16,13 @@ import type { PlayerLocomotionController } from './playerLocomotionController';
 
 type Tile = readonly [number, number];
 
+export interface FieldPartnerPose {
+  id: string;
+  x: number;
+  z: number;
+  lift: number;
+}
+
 const offsets: Record<Dir, Tile> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
 interface Trail {
@@ -136,14 +143,18 @@ export class FieldPartner {
       this.terrain.elevation(hx, hy),
       progress,
     );
-    const x = (tx + (hx - tx) * progress + 0.5) * this.tileSize;
-    const ground = projectedWorldY((ty + (hy - ty) * progress + 1) * this.tileSize - 1, elevation);
+    const x = tx + (hx - tx) * progress;
+    const z = ty + (hy - ty) * progress;
+    const ground = projectedWorldY((z + 1) * this.tileSize - 1, elevation);
     const moving = progress > 0 && distance(trail.partner, hero) > 0;
+    const hop = moving ? Math.sin(Math.PI * progress) * 2 : 0;
+    const pose: FieldPartnerPose = { id: definition.id, x, z, lift: hop / this.tileSize };
     this.sprite
       .setVisible(progress > 0 || distance(trail.partner, hero) > 0)
-      .setPosition(x, ground - (moving ? Math.sin(Math.PI * progress) * 2 : 0))
+      .setPosition((x + 0.5) * this.tileSize, ground - hop)
       .setDepth(ground - this.tileSize / 2)
       .setFlipX((moving ? direction(trail.partner, hero, trail.facing) : trail.facing) === 'left')
+      .setData('fieldPartner', pose)
       .setData(FIELD_ELEVATION_DATA_KEY, elevation);
   }
 }

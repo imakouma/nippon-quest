@@ -1,7 +1,7 @@
 import { Box3, BoxGeometry, InstancedMesh, Matrix4, Mesh, Vector3 } from 'three';
 import { expect, test } from 'vitest';
 import { createField } from './fieldModel';
-import { regionIds } from './regions';
+import { isInset, regionIds } from './regions';
 import { landmarks, tileSize } from './field';
 import { buildBuildings, bindSignStars } from './buildings';
 import { buildLandmarks, placeLandmark } from './landmarks';
@@ -103,6 +103,27 @@ test.each(regionIds.filter((id) => id !== 'aomori'))(
     }
   },
 );
+
+test('全都道府県の本編でイベント看板の星を更新でき、開閉する宝箱に固定模型が重ならない', () => {
+  for (const id of regionIds.filter((id) => !isInset(id))) {
+    const source = createField(id);
+    const objects = source.objects.filter((o) => o.type === 'chest' || o.type === 'specialty');
+    const props = new Scenery();
+    expect(buildBuildings(props, { ...source, objects }, true), id).toHaveLength(objects.length);
+    expect(props.bounds().isEmpty(), id).toBe(true);
+    const events = source.objects.filter((o) =>
+      source.area.events.some((event) => event.trigger.objectName === o.name),
+    );
+    expect(events.length, id).toBeGreaterThan(0);
+    buildBuildings(props, { ...source, objects: events }, true);
+    const sync = bindSignStars(props.finish());
+    for (const event of events) {
+      expect(sync(event.x / source.tileSize, event.y / source.tileSize, 'fld.sign.done'), event.name).toBe(
+        true,
+      );
+    }
+  }
+});
 
 test('立体看板のあるマスだけ星の色を同期し、未挑戦の！は残す', () => {
   const ground = new Scenery();

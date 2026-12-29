@@ -14,9 +14,11 @@ function isFieldActor(object: Phaser.GameObjects.GameObject): object is Actor {
     return false;
   if (!object.visible || object.scrollFactorX !== 1 || object.scrollFactorY !== 1) return false;
   const key = object.texture.key;
+  if (key === 'fld.gate.open') return false;
   return (
     /^(char\.npc\.|fld\.(michiru|chest|gate|sign|boss\.q))/.test(key) ||
-    object.getData(ENEMY_BILLBOARD_DATA_KEY) === true
+    object.data?.has('fieldPartner') ||
+    object.data?.get(ENEMY_BILLBOARD_DATA_KEY) === true
   );
 }
 
@@ -31,13 +33,17 @@ export function attachAomoriView(
   const town = isWalkTown(region) ? region : undefined;
   const dungeon = dungeonFromMap(mapKey);
   const island = ENCLAVES.some((e) => e.enclaveId === mapKey);
-  if (mapKey !== 'aomori-field' && !town && !dungeon && !island) {
-    if (/-(field|dungeon|secret)$/.test(mapKey)) attachFieldBossModels(scene, locomotion, tileSize, hidden);
+  const field = mapKey.endsWith('-field');
+  if (!field && !town && !dungeon && !island) {
+    if (/-(dungeon|secret)$/.test(mapKey)) attachFieldBossModels(scene, locomotion, tileSize, hidden);
     return;
   }
   const { POST_UPDATE, PAUSE, SLEEP, SHUTDOWN } = Phaser.Scenes.Events;
   let closed = false;
   let inside = () => false;
+  const fallback = () => {
+    if (!closed && field) attachFieldBossModels(scene, locomotion, tileSize, hidden);
+  };
   scene.events.once(SHUTDOWN, () => {
     closed = true;
   });
@@ -64,7 +70,7 @@ export function attachAomoriView(
           town,
           dungeon,
         );
-        if (!view) return;
+        if (!view) return fallback();
         const hide = () => view.update(performance.now(), true, []);
         const update = () => {
           if (hidden() || inside()) hide();
@@ -85,7 +91,10 @@ export function attachAomoriView(
         if (scene.sys.isActive()) update();
         else hide();
       })
-      .catch((error: unknown) => console.warn('[field] 3D view unavailable', error));
+      .catch((error: unknown) => {
+        console.warn('[field] 3D view unavailable', error);
+        fallback();
+      });
   };
   scene.events.on(POST_UPDATE, start);
   scene.events.once(SHUTDOWN, () => scene.events.off(POST_UPDATE, start));

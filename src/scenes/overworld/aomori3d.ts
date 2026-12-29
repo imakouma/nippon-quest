@@ -10,10 +10,11 @@ import * as Three from 'three';
 import { bindSignStars } from '../../../experiments/aomori-3d/buildings';
 import { createFieldRenderer } from '../../../experiments/aomori-3d/renderer';
 import { createField } from '../../../experiments/aomori-3d/fieldModel';
-import { isRegion, isInset } from '../../../experiments/aomori-3d/regions';
+import { outdoorTarget } from '../../../experiments/aomori-3d/regions';
 import { Orbit } from '../../../experiments/aomori-3d/walk';
 import { ELEVATION_UNIT_PX, FIELD_ELEVATION_DATA_KEY } from '../../core/world/terrainElevation';
 import type { PlayerLocomotionController } from './playerLocomotionController';
+import type { FieldPartnerPose } from './fieldPartner';
 
 type Actor = Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
 const facing = { up: 'north', down: 'south', left: 'west', right: 'east' } as const;
@@ -27,9 +28,12 @@ export function mountAomori3d(
   town?: TownId,
   dungeon?: DungeonRoute,
 ) {
+  // Resolve the actual map after the lazy import. Unknown maps keep their Phaser view.
+  const outdoor = outdoorTarget(mapKey);
+  const region = dungeon?.id ?? town ?? outdoor;
+  if (!region) return;
   const canvas = document.createElement('canvas');
-  const island = isRegion(mapKey) && isInset(mapKey) ? mapKey : undefined;
-  canvas.dataset.region = dungeon?.id ?? town ?? island ?? 'aomori';
+  canvas.dataset.region = region;
   canvas.id = mapKey + '-3d';
   canvas.setAttribute('aria-hidden', 'true');
   Object.assign(canvas.style, { position: 'fixed', pointerEvents: 'none', imageRendering: 'auto' });
@@ -48,7 +52,7 @@ export function mountAomori3d(
       appearance,
       town,
       dungeon,
-      island ? createField(island) : undefined,
+      outdoor ? createField(outdoor) : undefined,
     );
   } catch (error) {
     canvas.remove();
@@ -117,7 +121,8 @@ export function mountAomori3d(
       height: rect.height + 'px',
     });
     for (const [actor, object] of actors) {
-      if (!actor.active) {
+      const partner: FieldPartnerPose | undefined = actor.data?.get('fieldPartner');
+      if (!actor.active || (partner && object.name !== partner.id)) {
         view.scene.remove(object);
         actors.delete(actor);
         if (object instanceof Three.Mesh) {
@@ -182,24 +187,37 @@ export function mountAomori3d(
         }
       }
       if (updateSign(x, z, actor.texture.key)) continue;
+      const partner: FieldPartnerPose | undefined = actor.data?.get('fieldPartner');
       let object = actors.get(actor);
       if (!object) {
-        const bossId: string | undefined = town ? undefined : actor.getData('fieldBossId');
+        const bossId: string | undefined = town ? undefined : actor.data?.get('fieldBossId');
         if (bossId && Math.hypot(player.x - x, player.y - z) > bossRange) continue;
-        const boss = bossId ? createFieldBoss(bossId) : undefined;
-        if (boss) {
+        const id = partner?.id ?? bossId;
+        const model = id ? createFieldBoss(id) : undefined;
+        if (model && partner) {
+          model.scale.setScalar(0.45);
+          model.castShadow = false;
+        } else if (model) {
           const tileX = Math.round(x);
           const tileZ = Math.round(z);
-          boss.position.set(tileX, view.dungeon ? elevation * 0.35 : view.height(tileX, tileZ), tileZ);
-          boss.rotation.y = Math.atan2(player.x - tileX, player.y - tileZ);
-          shadowHeading.set(boss, boss.rotation.y);
+          model.position.set(tileX, view.dungeon ? elevation * 0.35 : view.height(tileX, tileZ), tileZ);
+          model.rotation.y = Math.atan2(player.x - tileX, player.y - tileZ);
+          shadowHeading.set(model, model.rotation.y);
           view.refreshShadows();
         }
-        object = boss ?? new Three.Sprite();
+        object = model ?? new Three.Sprite();
+        if (partner) object.name = partner.id;
         actors.set(actor, object);
         view.scene.add(object);
       }
       if (object instanceof Three.Mesh) {
+        if (partner) {
+          object.visible = true;
+          object.position.set(partner.x, elevation * 0.35 + partner.lift, partner.z);
+          const heading = Math.atan2(player.x - partner.x, player.y - partner.z);
+          animateFieldBoss(object, now, delta, heading, reducedMotion.matches);
+          continue;
+        }
         const { x: bx, z: bz } = object.position;
         const dx = player.x - bx;
         const dz = player.y - bz;
@@ -238,6 +256,8 @@ export function mountAomori3d(
       object.material = material(actor.frame);
       object.position.set(x, elevation * 0.35 + ((actor.originY - 0.5) * actor.displayHeight) / tileSize, z);
       object.scale.set(actor.displayWidth / tileSize, actor.displayHeight / tileSize, 1);
+      if (outdoor && actor.texture.key === 'fld.gate.closed') object.position.y += object.scale.y / 2;
+      if (outdoor && actor.texture.key === 'fld.sign.mark') object.position.y += 1.1;
       if (view.dungeon && actor.texture.key.startsWith('fld.sign')) {
         // The tablet replaces the old signpost. Its star still shows discovery and challenge progress.
         object.position.y += 1.24;

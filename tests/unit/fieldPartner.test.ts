@@ -64,9 +64,11 @@ it('同じ軌道と進捗の描画を省き、移動・交代・再表示時は�
   expect(sprite.setPosition).not.toHaveBeenCalled();
 
   partner['present'](first, [4, 4], 'right', 0.5);
+  expect(sprite.setData).toHaveBeenCalledWith('fieldPartner', { id: 'first', x: 3.5, z: 4, lift: 0.125 });
   partner['present'](first, [5, 4], 'right', 0);
   partner['present'](second, [5, 4], 'right', 0);
   expect(sprite.setTexture).toHaveBeenCalledWith('second');
+  expect(sprite.setData).toHaveBeenCalledWith('fieldPartner', { id: 'second', x: 4, z: 4, lift: 0 });
   partner['present'](undefined, [5, 4], 'right', 0);
   expect(sprite.setVisible).toHaveBeenLastCalledWith(false);
   partner['present'](second, [5, 4], 'right', 0);
