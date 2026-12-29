@@ -1,5 +1,9 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { createAcceleratedContext } from '../../src/rendering/acceleratedCanvas';
+import {
+  createAcceleratedContext,
+  isSoftwareRenderer,
+  softwareFrames,
+} from '../../src/rendering/acceleratedCanvas';
 import { mountAomori3d } from '../../src/scenes/overworld/aomori3d';
 import { renderer } from '../../src/rendering/orchardBattle/renderer';
 
@@ -36,17 +40,41 @@ it('keeps the game canvas untouched and reports unavailable field and battle ren
 });
 
 it.each([
-  'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))',
-  'llvmpipe (LLVM)',
-  'Softpipe',
-  'Software Rasterizer',
-  'ANGLE (Apple, Apple M2, Metal)',
-  'Intel Iris Xe Graphics',
-  undefined,
-])('keeps a working WebGL 2 context regardless of the adapter (%s)', (name) => {
-  const { canvas, context, loseContext } = canvasFor(name);
+  ['ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))', true],
+  ['llvmpipe (LLVM)', true],
+  ['Softpipe', true],
+  ['Software Rasterizer', true],
+  ['ANGLE (Apple, Apple M2, Metal)', false],
+  ['Intel Iris Xe Graphics', false],
+  [undefined, false],
+] as const)('only reduces the 3D workload on a known software renderer (%s)', (adapter, software) => {
+  const { canvas, context, loseContext } = canvasFor(adapter);
   const options = { alpha: true, antialias: true };
-  expect(createAcceleratedContext(canvas, options)).toBe(context);
+  const gl = createAcceleratedContext(canvas, options)!;
+  expect(gl).toBe(context);
   expect(canvas.getContext).toHaveBeenCalledWith('webgl2', options);
+  expect(isSoftwareRenderer(gl)).toBe(software);
   expect(loseContext).not.toHaveBeenCalled();
+});
+
+it('yields after a slow 3D frame and releases each fence exactly once', () => {
+  const sync = {};
+  const gl = {
+    isContextLost: () => false,
+    fenceSync: () => sync,
+    clientWaitSync: vi.fn().mockReturnValueOnce(1).mockReturnValue(2),
+    TIMEOUT_EXPIRED: 1,
+    deleteSync: vi.fn(),
+  };
+  const frames = softwareFrames(gl as unknown as WebGL2RenderingContext);
+  expect(frames.ready(0, true)).toBe(true);
+  frames.submitted(0);
+  expect(frames.ready(65, true)).toBe(false);
+  expect(gl.clientWaitSync).toHaveBeenCalledWith(sync, 0, 0);
+  expect(frames.ready(100, true)).toBe(false);
+  expect(frames.ready(150, true)).toBe(true);
+  frames.submitted(150);
+  frames.dispose();
+  frames.dispose();
+  expect(gl.deleteSync).toHaveBeenCalledTimes(2);
 });
