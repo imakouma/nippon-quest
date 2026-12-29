@@ -118,13 +118,21 @@ test('物語画面は読みやすい操作部と現在位置を持つ', async ({
   await page.goto('/?resetSaves=1');
   await page.getByRole('menuitem', { name: /はじめから/ }).click();
   await page.getByRole('button', { name: /スロット 1/ }).click();
-  await page.getByRole('button', { name: 'はじめる' }).click();
+  // 自動送り後のコマと取り違えないよう、開始操作と同時にブラウザ内で初期位置を記録する。
+  const [initialIndex] = await Promise.all([
+    page.waitForFunction(
+      () => document.querySelector('.nq-cutscene')?.getAttribute('data-scene-index'),
+      undefined,
+      { timeout: 30_000 },
+    ),
+    page.getByRole('button', { name: 'はじめる' }).click(),
+  ]);
+  expect(await initialIndex.jsonValue()).toBe('0');
 
   const story = page.getByRole('dialog', { name: 'ものがたりの シーン' });
   const skip = story.getByRole('button', { name: 'スキップ' });
   const auto = story.getByRole('button', { name: /オート/ });
   await expect(story).toBeVisible({ timeout: 30_000 });
-  await expect(story).toHaveAttribute('data-scene-index', '0');
   await expect(story).toHaveAttribute('aria-modal', 'true');
   await expect(story).toBeFocused();
   await page.keyboard.press('Shift+Tab');
