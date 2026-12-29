@@ -57,6 +57,7 @@ export function placeLandmark(object: (typeof field.landmarks)[number], source =
 
 export function buildLandmarks(world: Scenery, fixtures: Scenery, source = field) {
   const { fieldWidth, landmarks } = source;
+  const ends: { x: number; z: number }[] = [];
   const occupied = new Set<number>();
   const bounds: T.Box3[] = [];
   for (const object of landmarks) {
@@ -64,7 +65,23 @@ export function buildLandmarks(world: Scenery, fixtures: Scenery, source = field
     if (!placed) continue;
     const { model, center, front, width, depth } = placed;
     const batch = model.userData.cutaway === false ? fixtures : world;
+    // Only extend the underwater foundation after fitting the model to its lot.
+    // Its top and the approach never move, even on a mixed land / sea footprint.
+    if (model.userData.bridgeEnds) {
+      model.updateMatrixWorld();
+      for (const quay of model.getObjectsByProperty('name', 'bridge-quay')) {
+        const point = quay.getWorldPosition(new T.Vector3());
+        if (source.tileAt(Math.round(point.x), Math.round(point.z)) !== 3) continue;
+        const extra = Math.max(0, (point.y + 0.18) / model.scale.y);
+        quay.scale.y += extra;
+        quay.position.y -= extra / 2;
+      }
+    }
     batch.model(model);
+    for (const point of model.userData.bridgeEnds ?? []) {
+      const { x, z } = model.localToWorld(new T.Vector3().fromArray(point));
+      ends.push({ x, z });
+    }
     bounds.push(new T.Box3().setFromObject(model));
     // Hide orchard trunks and rice shoots directly under the model. This
     // rendering mask has no effect on the map's collision and inspection tiles.
@@ -73,5 +90,5 @@ export function buildLandmarks(world: Scenery, fixtures: Scenery, source = field
         occupied.add(z * fieldWidth + x);
     }
   }
-  return { occupied, bounds };
+  return { occupied, bounds, ends };
 }

@@ -127,7 +127,13 @@ export function reefBridge(
     m.part(rock, 0xac9c83, s * 3.124, 0.217, -0.233, 1.038, 0.794, 1.831);
     m.oval(0x539737, s * 3.073, 0.517, -0.395, 0.974, 0.533, 1.445);
   }
-  return m;
+  return m.bridgeEnds(
+    3.302,
+    path(0, 0)[1] + 0.09,
+    road ? 1.297 : 0.814,
+    curve ? 0.594 : 0,
+    curve ? 0 : 0.227 * Math.sin(3),
+  );
 }
 
 export function shoreRocks(

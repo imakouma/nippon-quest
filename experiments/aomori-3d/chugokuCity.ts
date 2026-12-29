@@ -108,7 +108,7 @@ export function kintai() {
       m.oval(0xa6dccc, mid + 0.72, 0.15, 0, 0.832, 0.083, 1.571);
     }
   }
-  return m;
+  return m.bridgeEnds(3.6, 0.504, 0.77);
 }
 
 export function submarine() {

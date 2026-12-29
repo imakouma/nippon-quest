@@ -107,8 +107,8 @@ export function valleyBridge(paint: number) {
       m.beam(slate, [i * 0.23, 0.94, s * 0.591], p(i), 0.029);
     }
   }
-  for (let i = -10; i <= 10; i++) m.box(wood, i * 0.229, 0.928, 0, 0.217, 0.103, 1.166);
-  return m;
+  for (let i = -10; i <= 10; i++) m.box(wood, i * 0.229, 0.928, 0, 0.231, 0.103, 1.166);
+  return m.bridgeEnds(2.397, 0.98, 1.166);
 }
 
 export function falls(steps: number, split: boolean) {

@@ -214,7 +214,7 @@ export function gardenBridge(kind: 'tenmon' | 'bandai' | 'gallery' | 'red' | 'ti
         m.oval(ivory, i * 0.919, 2.013, 0.491 * s, 0.159, 0.204, 0.163);
       }
   }
-  return m;
+  return m.bridgeEnds(2.996, 1.187, 1.01);
 }
 
 export function castleAnnex(kind: 'wall' | 'longhouse' | 'gate' | 'stage') {

@@ -153,7 +153,7 @@ export function suspension(kind: 'rainbow' | 'path' | 'wind') {
       m.beam(silver, p, [p[0], 0.91, p[2]], 0.024);
     }
   }
-  return m;
+  return m.bridgeEnds(2.69, 0.906, 0.82);
 }
 
 export function wheel() {

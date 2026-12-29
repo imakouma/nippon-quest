@@ -125,6 +125,7 @@ export function takachiho(kind: 'gorge' | 'fall' | 'boat' | 'bridges') {
       const y = 2.312 - 0.535 * n,
         z = -1.038 + n * 0.884;
       m.box(0xb0ada0, 0, y, z, 3.447, 0.122, 0.252);
+      m.bridgeEnds(1.72, y + 0.061, 0.252, z);
       const point = (j: number): [number, number, number] => [
         1.36 * Math.cos((j * Math.PI) / 10),
         y - 1.123 + Math.sin((j * Math.PI) / 10),

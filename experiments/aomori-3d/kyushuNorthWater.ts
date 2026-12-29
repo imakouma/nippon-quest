@@ -168,7 +168,7 @@ export function stoneBridge(n: number, jet = false) {
       m.box(water, 0, 0.054, s * 1.424, 1.282, 0.108, 1.239);
     }
   }
-  return m;
+  return m.bridgeEnds(w / 2 + 0.098, y + 0.111, 0.958);
 }
 
 export function liftBridge() {
@@ -197,18 +197,22 @@ export function liftBridge() {
     frame.box(red, 0, 2.661, 0, 0.591, 0.139, 1.076);
     frame.box(silver, 0, 2.419, 0, 0.542, 0.317, 0.721);
   }
-  m.box(red, 0, 1.373, 0, 2.107, 0.133, 0.898);
+  // Lower the central deck and its trusses together between the lift towers.
+  const deck = new Model();
+  deck.position.y = 0.524 - 1.373;
+  m.add(deck);
+  deck.box(red, 0, 1.373, 0, 2.31, 0.152, 0.97);
   for (const t of sides) {
-    m.box(red, 0, 1.714, t * 0.441, 2.108, 0.082, 0.072);
+    deck.box(red, 0, 1.714, t * 0.441, 2.108, 0.082, 0.072);
     for (let i = 0; i < 8; i++)
-      m.beam(
+      deck.beam(
         red,
         [-1 + i * 0.25, i % 2 ? 1.714 : 1.414, t * 0.441],
         [-0.75 + i * 0.25, i % 2 ? 1.414 : 1.714, t * 0.441],
         0.056,
       );
   }
-  return m;
+  return m.bridgeEnds(2.56, 0.6, 0.97);
 }
 
 export function citrusStop(berry: boolean) {

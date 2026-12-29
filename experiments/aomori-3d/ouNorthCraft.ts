@@ -196,5 +196,5 @@ export function bridge(n: number) {
     m.box(slate, 0, 1.548, s * 0.471, 4.984, 0.06, 0.058);
     for (let i = -9; i <= 9; i++) m.box(0x676a6f, i * 0.264, 1.417, s * 0.473, 0.047, 0.236, 0.047);
   }
-  return m;
+  return m.bridgeEnds(2.5, 1.337, 1.02);
 }
