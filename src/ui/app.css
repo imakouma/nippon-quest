@@ -339,7 +339,9 @@ body {
   z-index: 950;
   top: 18px;
   left: 50%;
-  max-width: 720px;
+  width: max-content;
+  max-width: 552px;
+  overflow-wrap: anywhere;
   padding: 10px 20px;
   color: var(--nq-yellow);
   font-size: 24px;

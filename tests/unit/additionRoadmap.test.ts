@@ -110,14 +110,22 @@ it.each(['battle', 'review'] as const)(
       const reward = sent.find((e) => e.type === 'nq:learning-reward')!.detail as LearningRewardNotice;
       const layer = document.createElement('div');
       setDictionary(ja);
+      vi.useFakeTimers();
       showLearningRewardNotice(layer, reward);
-      const text = layer.querySelector('[role=status]')!.textContent;
+      const pages: string[] = [];
+      for (let i = 0; i <= reward.skills!.length && layer.firstElementChild; i++) {
+        pages.push(layer.querySelector('[role=status]')!.textContent!);
+        vi.advanceTimersByTime(4_000);
+      }
+      expect(layer.childElementCount).toBe(0);
+      const text = pages.join('\n');
       expect(text).toContain('「たしざんぎり」が Lv4に あがった！');
       expect(text).toContain('「プラスマイナスダンス」が Lv3に あがった！');
       events.mockClear();
       answer();
       expect(events.mock.calls.some(([e]) => e.type === 'nq:learning-reward')).toBe(false);
     } finally {
+      vi.useRealTimers();
       events.mockRestore();
     }
   },
