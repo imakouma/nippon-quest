@@ -29,7 +29,7 @@ it('leaves the game canvas alone when Chromium supplies a software Aomori overla
   vi.stubGlobal('document', { createElement: () => canvas });
   const after = vi.fn();
   const game = { parentElement: { after } } as unknown as HTMLCanvasElement;
-  expect(mountAomori3d(game, {} as Parameters<typeof mountAomori3d>[1], 32)).toBeUndefined();
+  expect(mountAomori3d(game, {} as Parameters<typeof mountAomori3d>[1], 32, 'aomori-field')).toBeUndefined();
   expect(after).not.toHaveBeenCalled();
   expect(loseContext).toHaveBeenCalledOnce();
 });
