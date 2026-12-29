@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import { terrainElevationFromObjects, type TerrainElevation } from '../../core/world/terrainElevation';
+import { addMoriokaFacades } from '../../rendering/overworld/moriokaFacades';
 import { addOverworldViewLayer } from '../../rendering/overworld/viewLayer';
 import { addAppleShopfronts } from '../../rendering/overworld/appleShopfronts';
 import { addRealWorldLandmarks, type RegisterLandmarks } from './realWorldLandmarks';
@@ -42,6 +43,8 @@ export function createMapLayers(
   const hasTownDecor = town && presentTownLayers(scene, town);
   if (map.getLayer('decor') && !hasTownDecor) map.createLayer('decor', tileset, 0, 0);
   if (mapKey === 'aomori-town') addAppleShopfronts(scene, map);
+
+  if (mapKey === 'iwate-town') addMoriokaFacades(scene, map);
 
   const collision = map.createLayer('collision', tileset, 0, 0);
   collision?.setVisible(map.getLayer('collision')?.visible ?? true);

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { MORIOKA_TORII_FIRST_TILE } from '../../src/shared/moriokaToriiTiles';
 import { createRng } from '../../src/core/rng';
 import { CITY_ROAD_TILES } from '../../src/shared/cityRoadTiles';
 import { townMaps } from './interior/towns';
@@ -347,7 +348,16 @@ export function northernTownScenery(
     else if (tile === 137) place(plazaPagoda(id), x + 0.5, z + 2, 2.053, 4.52, 2.75, plinthHeight);
     else if (tile === 65 && decor[i - 1] !== 65 && decor[i - width] !== 65)
       place(plazaShrine(id), x + 1.5, z + 1, 3.88, 2.672, 2.83, plinthHeight);
-    else if (tile === 105) {
+    else if (tile === MORIOKA_TORII_FIRST_TILE) {
+      for (const dx of [0, 4]) {
+        art.box(slate, dx, 0.11, 1, 0.65, 0.22, 0.65);
+        art.cylinder(red, dx, 1.25, 1, 0.19, 2.5, 0.15);
+      }
+      art.box(red, 2, 2.09, 1, 4.72, 0.15, 0.2);
+      art.box(red, 2, 2.52, 1, 4.87, 0.22, 0.24);
+      art.box(slate, 2, 2.69, 1, 5, 0.13, 0.29);
+      art.box(0xc29b53, 2, 2.31, 1.1, 0.39, 0.41, 0.11);
+    } else if (tile === 105) {
       for (const s of sides) art.cylinder(red, 0.5 + s * 0.65, 0.862, 0.49, 0.094, 1.724, 0.077);
       art.box(red, 0.5, 1.31, 0.49, 1.81, 0.114, 0.151);
       art.box(red, 0.5, 1.68, 0.49, 1.959, 0.146, 0.15);

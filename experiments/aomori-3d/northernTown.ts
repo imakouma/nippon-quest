@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { Scenery } from './scenery';
 import { createCottage } from './cottage';
+import { moriokaShopfront } from './moriokaShopfronts';
 import { RoomArt } from './interior/art';
 import { townMaps } from './interior/towns';
 import { townPlan } from './interior/plan';
@@ -142,7 +143,10 @@ export function northernBuildings(scene: Scenery, id: NorthTown) {
     const { x, z, role } = house;
     const i = z * width + x;
     if (role !== 'home') tradeSign(new RoomArt(world, x - 1.34, z + 0.406, city ? 1.873 : 1.264), role);
-    if (city) {
+    const storefront = id === 'iwate' && moriokaShopfront(house, bg, width);
+    if (storefront) {
+      world.model(storefront);
+    } else if (city) {
       let depth = 2;
       while (bg[i - (depth - 1) * width] === 216) depth++;
       cityBlock(new RoomArt(world, x - 0.5, z - (depth - 1) / 2), id, 4, depth, 216, role);

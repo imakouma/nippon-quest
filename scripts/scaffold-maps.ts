@@ -65,6 +65,7 @@ import { orientLandBorderLinks } from './maps/landBorderDirections.js';
 import { paintGeneratedPrefectureBorders } from './maps/prefectureBoundary.js';
 import { syncInterPrefectureMapFile } from './maps/syncInterPrefectureMap.js';
 import { terrainLayers } from './maps/terrainLayers.js';
+import { placeMoriokaTorii, placeTownStreetLamps, widenMoriokaStreets } from './maps/townStreets.js';
 import { mapGenerationOptions } from './maps/generationOptions.js';
 import { createRng } from '../src/core/rng.js';
 import { GROUND_TILES, type Ground } from '../src/core/world/ground.js';
@@ -1885,6 +1886,7 @@ class Room {
  */
 function townMap(prefId: string): object {
   const rng = createRng(`town:${prefId}`);
+  const morioka = prefId === 'iwate';
   const theme = TOWN_THEMES[prefId] ?? DEFAULT_TOWN;
   const treeTile = TREE_TILES[theme.tree];
   const lampTile = LAMP_TILES[theme.lamp];
@@ -1939,11 +1941,14 @@ function townMap(prefId: string): object {
         room.put(23, 14, T.stoneLantern);
         room.put(28, 14, T.stoneLantern);
         break;
-      case 'shrine':
-        fill(24, 10, 4, 2, T.roofKawara);
-        fill(24, 12, 4, 1, T.shrineWall);
-        big(25, 13, 2, 2, T.torii);
+      case 'shrine': {
+        const y = morioka ? 11 : 10;
+        fill(24, y, 4, 2, T.roofKawara);
+        fill(24, y + 2, 4, 1, T.shrineWall);
+        if (morioka) placeMoriokaTorii(room);
+        else big(25, 13, 2, 2, T.torii);
         break;
+      }
       case 'onsen':
         for (let y = 12; y <= 14; y++) for (let x = 24; x <= 27; x++) room.solid(x, y, T.onsen);
         for (const [x, y] of [
@@ -2301,8 +2306,8 @@ function townMap(prefId: string): object {
   room.put(20, 14, T.stall);
   room.put(31, 14, T.stall);
   for (const [x, y] of [
-    [19, 10],
-    [32, 10],
+    [19, morioka ? 11 : 10],
+    [32, morioka ? 11 : 10],
     [19, 17],
     [32, 17],
   ] as const)
@@ -2330,7 +2335,9 @@ function townMap(prefId: string): object {
   const shops = roles.filter((r) => r in SHOP_ROOF);
   /** お店の 屋根：町の 屋根に その色が あれば その色、無ければ 町の 屋根から（お店は かべの 看板で わかる） */
   const shopRoof = (role: string) => {
+    if (morioka && role === 'smith') return T.roofKawara;
     const c = SHOP_ROOF[role]!;
+    if (morioka) return c;
     return roofs.includes(c) ? c : roofs[shops.indexOf(role) % roofs.length]!;
   };
   const slots: Pt[] = [
@@ -2380,19 +2387,7 @@ function townMap(prefId: string): object {
     for (let x = 3; x < ROOM_W - 3; x++)
       if ((x < 24 || x > 27) && rng.chance(0.1)) room.put(x, y, rng.chance(0.3) ? fruit : treeTile);
   room.put(20, 22, T.well);
-  for (const [x, y] of [
-    [24, 21],
-    [27, 21],
-    [24, 27],
-    [27, 27],
-    [24, 33],
-    [27, 33],
-    [8, 20],
-    [16, 20],
-    [35, 20],
-    [43, 20],
-  ] as const)
-    room.put(x, y, lampTile);
+  placeTownStreetLamps(room, lampTile, morioka);
   // 町に ちらばる 小物（雪だるま・シカ・湯けむり）。大通りの あいだの 草原の あいている マスに
   const scatter = (tile: number, n: number) => {
     for (let tries = 0, placed = 0; placed < n && tries < 300; tries++) {
@@ -2436,11 +2431,12 @@ function townMap(prefId: string): object {
     {
       name: 'to_field',
       type: 'transition',
-      at: [25, ROOM_H - 2],
-      w: 2,
+      at: [25, morioka ? ROOM_H - 1 : ROOM_H - 2],
+      w: morioka ? 3 : 2,
       properties: warp(`${prefId}-field`, 'from_town'),
     },
   );
+  if (morioka) widenMoriokaStreets(room, ROOM_W, ROOM_H, () => (rng.chance(0.15) ? T.stone2 : T.stone));
   return room.toMap();
 }
 
