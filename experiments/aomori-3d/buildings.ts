@@ -284,10 +284,17 @@ export function buildBuildings(
       s = besideRoad(s, x, z, source, landmarks);
     } else if (object.type === 'regionGate' || object.type === 'interPrefectureLink') {
       // Orient the open gate across the road so its posts don't block an east-west crossing.
+      const besideBoss = objects.some(
+        (o) =>
+          (o.type === 'midboss' || o.type === 'regionBoss') &&
+          o.y === object.y &&
+          Math.abs(o.x - object.x) === tileSize,
+      );
       const across =
-        tileAt(x - 1, z) === ROAD_TILE &&
-        tileAt(x + 1, z) === ROAD_TILE &&
-        (tileAt(x, z - 1) !== ROAD_TILE || tileAt(x, z + 1) !== ROAD_TILE);
+        besideBoss ||
+        (tileAt(x - 1, z) === ROAD_TILE &&
+          tileAt(x + 1, z) === ROAD_TILE &&
+          (tileAt(x, z - 1) !== ROAD_TILE || tileAt(x, z + 1) !== ROAD_TILE));
       const yaw = across ? Math.PI / 2 : 0;
       for (const side of [-1, 1]) {
         const px = x + (across ? 0 : side * 0.71);

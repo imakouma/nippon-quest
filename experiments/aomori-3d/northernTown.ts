@@ -152,7 +152,7 @@ export function northernBuildings(scene: Scenery, id: NorthTown) {
       let model = models.get(tile);
       if (!model) {
         model = new Scenery();
-        const cottage = createCottage(roofs[tile] ?? 'ibaraki');
+        const cottage = createCottage(roofs[tile] ?? 'ibaraki', true);
         if (tile === 67 || tile === 68 || tile === 66)
           cottage.traverse((o) => {
             if (
