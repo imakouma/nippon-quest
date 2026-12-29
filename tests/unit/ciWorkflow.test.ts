@@ -19,8 +19,15 @@ describe('CI workflow', () => {
     );
   });
 
-  it('cancels stale runs and splits full E2E coverage across twelve runners', () => {
-    expect(workflow).toContain('cancel-in-progress: true');
+  it('finishes main releases and cancels superseded runs only within the same PR', () => {
+    const concurrency = workflow.match(/^concurrency:\n(?:  .*\n)+/m)?.[0];
+    expect(concurrency).toContain(
+      'group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}',
+    );
+    expect(concurrency).toContain("cancel-in-progress: ${{ github.event_name == 'pull_request' }}");
+  });
+
+  it('splits full E2E coverage across twelve runners', () => {
     expect(workflow).toMatch(/\n {2}e2e:\n/);
     expect(workflow).toContain('shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]');
     expect(workflow).toContain('--fully-parallel');

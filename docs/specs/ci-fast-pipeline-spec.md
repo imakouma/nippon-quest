@@ -44,7 +44,7 @@
 3. `dist/`をartifactとして一度だけ保存し、後続の4つのE2E shardが再buildせず利用する。
 4. 各shardはChromiumを1 workerで動かす。4 shardの合計対象が現在の`pnpm test:e2e`と一致することを検査する。
 5. 失敗時はshard別のPlaywright reportと`test-results/`を保存する。
-6. 同じブランチへ新しいpushが来たら古いCIをcancelし、古い結果待ちをなくす。
+6. 同じPRの更新時は古い検査を中止する。mainでは進行中の検査とPages公開を最後まで実行し、後続のpushは最新の1件だけを待機させる。
 7. GitHub Pagesのデプロイは高速ゲートと全E2Eの成功後だけ実行する。
 
 ## Code Style
@@ -95,7 +95,7 @@ e2e:
 2. 起動・探索・バトルのスモークE2Eが高速ゲート内で成功する。
 3. 通常E2Eが4 shardで並列実行され、目標12分以内で完了する。
 4. 4 shardの合計テスト対象が現在の通常E2E対象と一致する。
-5. 同一ブランチの古い実行が新しいpushでcancelされる。
+5. 同じPRへのpushは古い実行を中止する。mainへの連続したpushは実行中の公開を中断せず、待機中の実行だけを置き換える。
 6. 失敗時にshard別レポートを取得できる。
 7. Pagesデプロイは`check`と全E2Eの成功を要求する。
 
