@@ -15,6 +15,7 @@ import { Orbit } from '../../../experiments/aomori-3d/walk';
 import { ELEVATION_UNIT_PX, FIELD_ELEVATION_DATA_KEY } from '../../core/world/terrainElevation';
 import type { PlayerLocomotionController } from './playerLocomotionController';
 import type { FieldPartnerPose } from './fieldPartner';
+import type { FieldSurface } from './fieldMaps';
 
 type Actor = Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
 const facing = { up: 'north', down: 'south', left: 'west', right: 'east' } as const;
@@ -27,20 +28,23 @@ export function mountAomori3d(
   appearance?: HeroAppearance,
   town?: TownId,
   dungeon?: DungeonRoute,
+  surface?: FieldSurface,
 ) {
   // Resolve the actual map after the lazy import. Unknown maps keep their Phaser view.
   const outdoor = outdoorTarget(mapKey);
   const region = dungeon?.id ?? town ?? outdoor;
   if (!region) return;
-  const canvas = document.createElement('canvas');
+  const canvas = surface?.canvas ?? document.createElement('canvas');
   canvas.dataset.region = region;
   canvas.id = mapKey + '-3d';
   canvas.setAttribute('aria-hidden', 'true');
   Object.assign(canvas.style, { position: 'fixed', pointerEvents: 'none', imageRendering: 'auto' });
-  const context = createAcceleratedContext(canvas, {
-    alpha: false,
-    antialias: true,
-  });
+  const context =
+    surface?.context ??
+    createAcceleratedContext(canvas, {
+      alpha: false,
+      antialias: true,
+    });
   if (!context) return;
   gameCanvas.parentElement?.after(canvas);
   let view: ReturnType<typeof createFieldRenderer>;
@@ -62,7 +66,7 @@ export function mountAomori3d(
   let contextLost = false;
   canvas.addEventListener('webglcontextlost', () => {
     contextLost = true;
-    canvas.style.display = 'none';
+    canvas.remove();
   });
   const signs = mountFieldSigns(view.scene, outdoor ? view.height : () => 0, !!dungeon, view.refreshShadows);
   const michiru = createMichiru();

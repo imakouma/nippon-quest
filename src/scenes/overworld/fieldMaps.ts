@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { createAcceleratedContext } from '../../rendering/acceleratedCanvas';
 import { queueAomoriOrchardArt } from '../../rendering/overworld/aomoriOrchardArt';
 import { buildTownTreeTexture } from '../../rendering/overworld/townTreeArt';
 import { buildTownViewTexture } from '../../rendering/overworld/townViewArt';
@@ -11,15 +12,28 @@ export { WORLD_MAP_KEY } from './startupMaps';
 
 const nearbyTownTimeout = 12_000;
 
+/** Reserve the actual field canvas before queuing any fallback artwork. */
+function prepareFieldSurface(mapKey: string, debugBattle: boolean) {
+  if (mapKey !== 'aomori-field' || debugBattle) return;
+  const canvas = document.createElement('canvas');
+  canvas.id = mapKey + '-3d';
+  const context = createAcceleratedContext(canvas, { alpha: false, antialias: true });
+  if (context) return { canvas, context };
+}
+
+export type FieldSurface = NonNullable<ReturnType<typeof prepareFieldSurface>>;
+
 export function queueFieldMaps(
   scene: Phaser.Scene,
   mapKey: string,
   baseKey: string,
   areaMaps?: { field: string; town: string },
-): void {
+  debugBattle = false,
+) {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   preloadRealWorldLandmarks(scene, mapKey);
-  queueAomoriOrchardArt(scene, mapKey);
+  const surface = prepareFieldSurface(mapKey, debugBattle);
+  if (!surface) queueAomoriOrchardArt(scene, mapKey);
   if (!scene.cache.tilemap.exists(mapKey)) scene.load.tilemapTiledJSON(mapKey, `${base}/maps/${mapKey}.json`);
   // 町・ダンジョンでも、ミニマップには県のフィールドを表示する。
   if (baseKey !== mapKey && !scene.cache.tilemap.exists(baseKey))
@@ -44,4 +58,5 @@ export function queueFieldMaps(
     Boolean(nearbyTown) || mapKind(mapKey) === 'town',
     nearbyTown ? { responseType: 'blob', timeout: nearbyTownTimeout } : undefined,
   );
+  return surface;
 }

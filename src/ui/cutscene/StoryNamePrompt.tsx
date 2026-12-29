@@ -21,6 +21,7 @@ export function StoryNamePrompt({
   return (
     <section
       ref={promptRef}
+      data-hero-name={!companion || undefined}
       class={illustration ? 'nq-story-name nq-story-name-illustrated' : 'nq-story-name'}
       role="dialog"
       aria-modal="true"

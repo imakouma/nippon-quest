@@ -23,6 +23,16 @@ export default defineConfig({
   use: { ...base.use, launchOptions: {} },
   projects: [
     { name: 'iphone-webkit', use: { ...devices['iPhone 13'], browserName: 'webkit' } },
-    { name: 'android-chromium', use: { ...devices['Pixel 5'], browserName: 'chromium' } },
+    {
+      name: 'android-chromium',
+      use: {
+        ...devices['Pixel 5'],
+        browserName: 'chromium',
+        // On macOS, the default headless shell can fail to create WebGL 2.
+        ...(process.platform === 'darwin'
+          ? { channel: 'chromium', launchOptions: { args: ['--enable-gpu', '--use-angle=metal'] } }
+          : {}),
+      },
+    },
   ],
 });
