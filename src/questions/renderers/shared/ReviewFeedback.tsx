@@ -1,21 +1,27 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../../../ui/i18n';
 import { RubyLabel } from '../../../ui/RubyLabel';
-import type { Grade } from '../../contracts';
+import type { Grade, RendererContext } from '../../contracts';
 import { Feedback, type FeedbackKind } from './Feedback';
+
+export function usesBattleReview(ctx: RendererContext): boolean {
+  return !!ctx.question.explanation?.trim() && !!ctx.container.closest('[data-battle-review]');
+}
 
 export function ReviewFeedback({
   kind,
   explanation,
   grade,
+  retry = false,
   onNext,
 }: {
   kind: FeedbackKind;
   explanation?: string;
   grade: Grade;
+  retry?: boolean;
   onNext: () => void;
 }) {
-  const [showExplanation, setShowExplanation] = useState(false);
+  const [showExplanation, setShowExplanation] = useState(retry);
   const next = useRef<HTMLButtonElement>(null);
   const explanationText = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
@@ -49,7 +55,7 @@ export function ReviewFeedback({
             }}
             onClick={onNext}
           >
-            {t('question.next')}
+            {t(retry ? 'ui.retry' : 'question.next')}
           </button>
         </div>
       </section>

@@ -5,6 +5,7 @@ import { t } from '../../../ui/i18n';
 import { RubyLabel } from '../../../ui/RubyLabel';
 import { stripRuby } from '../../../ui/ruby';
 import { Feedback } from '../shared/Feedback';
+import { ReviewFeedback, usesBattleReview } from '../shared/ReviewFeedback';
 import { TimerBar } from '../shared/TimerBar';
 import { mapTapPayloadSchema, mapTapScore, type MapTapPayload } from './schema';
 function drawnMapRect(image: HTMLImageElement) {
@@ -30,7 +31,10 @@ function View({
   p: MapTapPayload;
   onDone: (x: number, y: number, t: boolean, answeredAt?: number) => void;
 }) {
-  const [pick, setPick] = useState<{ x: number; y: number } | null>(null);
+  const review = usesBattleReview(ctx);
+  const [pick, setPick] = useState<{ x: number; y: number; timedOut: boolean; answeredAt: number } | null>(
+    null,
+  );
   const [cursor, setCursor] = useState({ x: 50, y: 50 });
   const imageRef = useRef<HTMLImageElement>(null);
   const [mapArea, setMapArea] = useState({ left: 0, top: 0, width: '100%', height: '100%' });
@@ -58,24 +62,25 @@ function View({
     if (image.parentElement) observer.observe(image.parentElement);
     return () => observer.disconnect();
   }, []);
-  const once = useRef(false);
+  const phase = useRef<'answering' | 'feedback' | 'done'>('answering');
   const timer = useRef<number | null>(null);
-  const finish = (x: number, y: number, t = false) => {
-    if (once.current) return;
-    once.current = true;
-    setPick({ x, y });
-    const answeredAt = performance.now();
-    timer.current = window.setTimeout(() => {
-      timer.current = null;
-      onDone(x, y, t, answeredAt);
-    }, 900);
+  const commit = (answer: NonNullable<typeof pick>) => {
+    if (phase.current !== 'feedback') return;
+    phase.current = 'done';
+    onDone(answer.x, answer.y, answer.timedOut, answer.answeredAt);
+  };
+  const finish = (x: number, y: number, timedOut = false) => {
+    if (phase.current !== 'answering') return;
+    phase.current = 'feedback';
+    const answer = { x, y, timedOut, answeredAt: performance.now() };
+    setPick(answer);
+    if (!review) timer.current = window.setTimeout(() => commit(answer), 900);
   };
   useEffect(() => {
     const abort = () => {
+      if (phase.current === 'done') return;
+      phase.current = 'done';
       if (timer.current !== null) window.clearTimeout(timer.current);
-      else if (once.current) return;
-      once.current = true;
-      timer.current = null;
       onDone(-100, -100, true);
     };
     ctx.signal?.addEventListener('abort', abort);
@@ -85,6 +90,16 @@ function View({
       if (timer.current !== null) window.clearTimeout(timer.current);
     };
   }, []);
+  if (review && pick) {
+    return (
+      <ReviewFeedback
+        kind={pick.timedOut ? 'timeout' : mapTapScore(p, pick.x, pick.y) === 1 ? 'correct' : 'wrong'}
+        explanation={ctx.question.explanation}
+        grade={ctx.grade}
+        onNext={() => commit(pick)}
+      />
+    );
+  }
   const cursorPosition = t('question.mapTapPosition', {
     x: Math.round(cursor.x),
     y: Math.round(cursor.y),

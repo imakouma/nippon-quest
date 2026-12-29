@@ -56,6 +56,7 @@ interface Props {
   ctx: RendererContext;
   disabled: boolean;
   onAttempt: () => void;
+  onReview?: () => void;
   onSubmit: (score: number, match: number) => void;
 }
 
@@ -64,6 +65,7 @@ export function TraceCanvas({
   ctx,
   disabled,
   onAttempt,
+  onReview,
   onSubmit,
   writing = gradeOneWriting,
 }: Props) {
@@ -216,6 +218,11 @@ export function TraceCanvas({
         <button type="button" class="nq-btn" disabled={disabled || !hasInk} onClick={clear}>
           {t('question.kanjiTraceClear')}
         </button>
+        {assessment?.issue && onReview && (
+          <button type="button" class="nq-btn nq-review-explain" disabled={disabled} onClick={onReview}>
+            {t('question.showExplanation')}
+          </button>
+        )}
         <button type="button" class="nq-btn nq-kt-submit" disabled={disabled || !hasInk} onClick={submit}>
           {t('question.kanjiTraceDone')}
         </button>
