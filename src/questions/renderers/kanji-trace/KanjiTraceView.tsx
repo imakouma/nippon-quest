@@ -4,6 +4,7 @@ import { t } from '../../../ui/i18n';
 import { RubyLabel } from '../../../ui/RubyLabel';
 import type { RendererContext } from '../../contracts';
 import { Feedback, type FeedbackKind } from '../shared/Feedback';
+import { ReviewFeedback, usesBattleReview } from '../shared/ReviewFeedback';
 import { TimerBar } from '../shared/TimerBar';
 import { QuestionHeaderPortal } from '../shared/QuestionHeaderPortal';
 import type { KanjiTracePayload } from './schema';
@@ -28,32 +29,44 @@ interface Props {
 }
 
 export function KanjiTraceView({ payload, ctx, order, onDone, writing }: Props) {
+  const review = usesBattleReview(ctx);
+  const reading = payload.mode === 'reading';
+  const strokes = writing?.[payload.kanji]?.length ?? payload.strokeCount ?? 0;
+  const timeLimitMs =
+    reading || ctx.timeLimitMs === 0 ? ctx.timeLimitMs : Math.max(ctx.timeLimitMs, (8 + strokes * 2) * 1000);
+  const [clock, setClock] = useState(() => ({
+    since: performance.now(),
+    remaining: timeLimitMs,
+    reviewMs: 0,
+  }));
+  const [retryAt, setRetryAt] = useState<number | null>(null);
   const [result, setResult] = useState<KanjiTraceDone | null>(null);
-  const ended = useRef(false);
+  const phase = useRef<'writing' | 'feedback' | 'finished'>('writing');
   const writingAttempts = useRef(0);
   const completionTimer = useRef<number | null>(null);
 
-  const complete = (next: Omit<KanjiTraceDone, 'timedOut' | 'answeredAt'>, timedOut = false) => {
-    if (ended.current) return;
-    ended.current = true;
-    const finished = { ...next, score: timedOut ? 0 : next.score, timedOut, answeredAt: performance.now() };
-    setResult(finished);
-    completionTimer.current = window.setTimeout(() => {
-      completionTimer.current = null;
-      onDone(finished);
-    }, 900);
-  };
-
-  const cancel = () => {
+  const finish = (answer: KanjiTraceDone) => {
+    if (phase.current === 'finished') return;
+    phase.current = 'finished';
     if (completionTimer.current !== null) window.clearTimeout(completionTimer.current);
-    else if (ended.current) return;
-    ended.current = true;
-    completionTimer.current = null;
-    onDone({ score: 0, timedOut: true, attempts: writingAttempts.current, answeredAt: performance.now() });
+    onDone(answer);
+  };
+  const complete = (next: Omit<KanjiTraceDone, 'timedOut' | 'answeredAt'>, timedOut = false) => {
+    if (phase.current !== 'writing') return;
+    phase.current = 'feedback';
+    const finished = {
+      ...next,
+      score: timedOut ? 0 : next.score,
+      timedOut,
+      answeredAt: performance.now() - clock.reviewMs,
+    };
+    setResult(finished);
+    if (!review) completionTimer.current = window.setTimeout(() => finish(finished), 900);
   };
 
   useEffect(() => {
-    const onAbort = () => cancel();
+    const onAbort = () =>
+      finish({ score: 0, timedOut: true, attempts: writingAttempts.current, answeredAt: performance.now() });
     ctx.signal?.addEventListener('abort', onAbort);
     if (ctx.signal?.aborted) onAbort();
     return () => {
@@ -72,10 +85,6 @@ export function KanjiTraceView({ payload, ctx, order, onDone, writing }: Props) 
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  const reading = payload.mode === 'reading';
-  const strokes = writing?.[payload.kanji]?.length ?? payload.strokeCount ?? 0;
-  const timeLimitMs =
-    reading || ctx.timeLimitMs === 0 ? ctx.timeLimitMs : Math.max(ctx.timeLimitMs, (8 + strokes * 2) * 1000);
   const feedback: FeedbackKind = result?.timedOut
     ? 'timeout'
     : (result?.score ?? 0) >= 1
@@ -84,10 +93,38 @@ export function KanjiTraceView({ payload, ctx, order, onDone, writing }: Props) 
         ? 'partial'
         : 'wrong';
 
+  if (review && result)
+    return (
+      <ReviewFeedback
+        kind={feedback}
+        explanation={ctx.question.explanation}
+        grade={ctx.grade}
+        onNext={() => finish(result)}
+      />
+    );
+  if (retryAt !== null)
+    return (
+      <ReviewFeedback
+        retry
+        kind="wrong"
+        explanation={ctx.question.explanation}
+        grade={ctx.grade}
+        onNext={() => {
+          // Reopening the canvas starts a new timer. Carry only the unspent writing time forward.
+          const now = performance.now();
+          setClock({
+            since: now,
+            remaining: clock.remaining === 0 ? 0 : Math.max(1, clock.remaining - (retryAt - clock.since)),
+            reviewMs: clock.reviewMs + now - retryAt,
+          });
+          setRetryAt(null);
+        }}
+      />
+    );
   return (
     <div class={`nq-q nq-q-kanji-trace nq-kt-${payload.mode}`}>
       <TimerBar
-        ms={timeLimitMs}
+        ms={clock.remaining}
         running={!result}
         onTimeout={() => complete({ score: 0, attempts: writingAttempts.current, chosen: null }, true)}
       />
@@ -152,6 +189,7 @@ export function KanjiTraceView({ payload, ctx, order, onDone, writing }: Props) 
           payload={payload}
           ctx={ctx}
           disabled={!!result}
+          onReview={review ? () => setRetryAt(performance.now()) : undefined}
           onAttempt={() => {
             writingAttempts.current += 1;
           }}

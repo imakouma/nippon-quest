@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type Phaser from 'phaser';
 import type { BattleState } from '../../src/core/battle/types';
+import { advanceQuestionFeedback } from './helpers/questionReview';
 
 type TestBattle = Phaser.Scene & {
   state: BattleState;
@@ -28,6 +29,7 @@ for (const skillId of ['sk-rika-g3-sound', 'sk-shakai-g3-safety']) {
     await skill.click();
     await expect(page.locator('.nq-choice').first()).toBeVisible({ timeout: 20_000 });
     await page.locator('.nq-choice').first().click();
+    await advanceQuestionFeedback(page);
     await expect
       .poll(
         () =>

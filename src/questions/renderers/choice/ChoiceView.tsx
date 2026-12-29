@@ -7,7 +7,7 @@ import { stripRuby } from '../../../ui/ruby';
 import { TimerBar } from '../shared/TimerBar';
 import { QuestionHeaderPortal } from '../shared/QuestionHeaderPortal';
 import { Feedback } from '../shared/Feedback';
-import { ReviewFeedback } from '../shared/ReviewFeedback';
+import { ReviewFeedback, usesBattleReview } from '../shared/ReviewFeedback';
 import type { ChoicePayload } from './schema';
 import { canSpeakPrompt } from '../shared/questionSpeech';
 
@@ -44,7 +44,7 @@ export function ChoiceView({ ctx, payload, order, onDone }: ChoiceViewProps) {
     chosen: string | null;
     answeredAt?: number;
   } | null>(null);
-  const review = ctx.question.subject === 'sansu';
+  const review = ctx.question.subject === 'sansu' || usesBattleReview(ctx);
   const choices = useMemo(
     () => order.map((id) => payload.choices.find((c) => c.id === id)!),
     [order, payload.choices],
