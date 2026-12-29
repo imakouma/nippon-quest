@@ -143,6 +143,11 @@ export async function aomoriRegionalDefeat(field: AomoriStoryField, region: stri
 
 export function aomoriChapterAfter(game: GameState, id: string): DialogueLine[] | undefined {
   if (!aomoriStoryActive(game) || !chapters[id]) return undefined;
+  if (id === 'towada')
+    return beats(
+      chapters.towada!.after.filter(({ id: page }) => page !== 47),
+      game,
+    );
   if (id !== 'hirosaki' && id !== 'shirakami') return beats(chapters[id].after, game);
   const other = id === 'hirosaki' ? 'shirakami' : 'hirosaki';
   const ending = chapters[id].after.filter(({ id: page }) => page !== towadaDeparture.id);
@@ -309,6 +314,14 @@ export async function visitAomoriStoryPlace(
   const [, region, page] = name.split('.');
   const chapter = chapters[region ?? ''];
   if (!chapter) return;
+  if (name === 'story.towada.47') {
+    const arrival = chapter.after.find(({ id }) => id === 47);
+    if (arrival && regionBossDefeated(game.progress, 'aomori', 'towada') && !done(game, 47)) {
+      await field.talk(beats([arrival], game));
+      record(field, 47);
+    }
+    return;
+  }
   if (region === 'final') {
     if (!regionBossDefeated(game.progress, 'aomori', 'oma')) return;
     if (page === 'ending') {
