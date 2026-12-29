@@ -4,7 +4,6 @@ import type { BattleEvent, BattleState } from '../../core/battle/types';
 import { t } from '../../ui/i18n';
 import { aomoriKodamaruPhase, KODAMARU_ID, SANNAI_RESCUE_ENEMY } from '../../core/progression/aomoriKodamaru';
 import type Phaser from 'phaser';
-import { preloadMonsterPortrait } from './preloadMonsterImages';
 import { makeMonster } from '../../core/battle/factory';
 import type { BattleRulesetId } from '../../core/battle/ruleset';
 import { makeEncounterEnemy } from '../../core/battle/setup';
@@ -74,38 +73,18 @@ function rivalRematchSupport(launch: BattleLaunchData, game: GameState) {
   );
 }
 
-export function preloadOpeningGuest(scene: Phaser.Scene, launch: BattleLaunchData): void {
-  const game = scene.registry.get('game') as GameState | undefined;
-  if (!game) return;
-  const content = scene.registry.get('content') as ContentIndex | undefined;
-  const rescue = openingRescue(launch, game);
-  if (rescue) preloadMonsterPortrait(scene, content, rescue.guest);
-  if (isKodamaruRescue(launch, game)) preloadMonsterPortrait(scene, content, KODAMARU_ID);
-  const support = rivalRematchSupport(launch, game);
-  if (support) preloadMonsterPortrait(scene, content, support.monsterId);
-}
-
 export async function guard(
-  scene: Phaser.Scene,
   launch: BattleLaunchData,
   game: GameState,
-  at: { x: number; y: number },
   narrate: (line: string, mode: 'wait') => Promise<void>,
+  setGuard: (id?: string) => void,
 ): Promise<void> {
   if (!isKodamaruRescue(launch, game)) return;
-  const content = scene.registry.get('content') as ContentIndex | undefined;
-  const key = content?.monsters.get(KODAMARU_ID)?.spriteKey;
-  const guest =
-    key && scene.textures.exists(key)
-      ? scene.add
-          .image(at.x + 45, at.y - 24, key)
-          .setDisplaySize(55, 55)
-          .setDepth(20)
-      : undefined;
+  setGuard(KODAMARU_ID);
   try {
     await narrate(t('field.aomoriOpening.kodamaruGuard'), 'wait');
   } finally {
-    guest?.destroy();
+    setGuard();
   }
 }
 

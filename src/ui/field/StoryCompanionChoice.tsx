@@ -1,3 +1,4 @@
+import { ModelViewer } from '../orchardBattle/ModelViewer';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { StoryCompanionId } from '../../core/progression/storyCompanion';
 import { RubyLabel } from '../RubyLabel';
@@ -10,7 +11,6 @@ export interface StoryCompanionOption {
   name: string;
   element: string;
   description: string;
-  art: string;
 }
 
 export function StoryCompanionChoice({
@@ -66,7 +66,7 @@ export function StoryCompanionChoice({
               <span class="nq-musubi-orb" aria-hidden="true">
                 <i />
               </span>
-              <img src={option.art} alt="" />
+              <ModelViewer id={option.id} mode="card" />
               <strong>
                 <RubyLabel text={option.name} />
               </strong>

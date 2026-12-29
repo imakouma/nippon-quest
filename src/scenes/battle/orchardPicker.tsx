@@ -1,8 +1,8 @@
 import { render } from 'preact';
 import type { ContentIndex } from '../../core/content/loader';
-import { aomoriOpponents } from '../../rendering/orchardBattle/aomoriCast';
-import { eastPages, eastPortraitForms } from '../../rendering/orchardBattle/eastRoster';
-import { westPages, westForms } from '../../rendering/orchardBattle/westRoster';
+import { castPages as areas } from '../../ui/orchardBattle/castAtlas';
+import { eastPortraitForms } from '../../rendering/orchardBattle/eastRoster';
+import { westForms } from '../../rendering/orchardBattle/westRoster';
 import { BattlePicker } from '../../ui/orchardBattle/BattlePicker';
 import ja from '../../../content/i18n/orchard-battle.json';
 import type { DebugBattle } from '../overworld/sceneTypes';
@@ -13,11 +13,6 @@ import { previewBattleUrl, previewGrounds } from './orchardSelection';
 export function mountOrchardPicker(layer: HTMLElement, content: ContentIndex, battle: DebugBattle) {
   const url = new URL(location.href);
   const current = content.monsters.get(battle.enemyId);
-  const areas = [
-    { area: 'aomori', region: 'tohoku', ids: aomoriOpponents, columns: 6, rows: 5, sheet: 'east' as const },
-    ...eastPages.map((page) => ({ ...page, sheet: 'east' as const })),
-    ...westPages.map((page) => ({ ...page, sheet: 'west' as const })),
-  ];
   const initialArea = areas.findIndex((p) => p.ids.includes(battle.enemyId));
   if (!current || initialArea < 0) return;
   const arena = battleGround({ zone: battle.zone ?? 'field', ground: battle.ground }, current.isBoss, url);

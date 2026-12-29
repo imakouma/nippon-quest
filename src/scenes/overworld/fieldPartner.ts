@@ -150,7 +150,7 @@ export class FieldPartner {
     }
 
     if (!this.sprite || this.monsterId !== definition.id) {
-      const key = ensureMonsterTexture(this.scene.textures, definition, definition.element, 32, false);
+      const key = ensureMonsterTexture(this.scene.textures, definition, 32);
       if (this.sprite) this.sprite.setTexture(key);
       else this.sprite = this.scene.add.image(0, 0, key).setOrigin(0.5, 1);
       this.sprite.setScale(24 / Math.max(this.sprite.width, this.sprite.height));
@@ -192,7 +192,7 @@ export class FieldPartner {
     const hop = moving ? Math.sin(Math.PI * progress) * 2 : 0;
     const pose: FieldPartnerPose = { id, x, z, lift: hop / this.tileSize };
     if (actor === this.story) {
-      // Keep the 2D side-by-side sprite intact. In 3D the camera looks along the trail from the south.
+      // Offset the story partner so the south-facing camera can see both travelers.
       const behind = Math.max(0, this.locomotion.fieldPosition.y - z);
       pose.x += distance(trail.partner, hero) === 0 ? 0.7 * (1 - progress) : 0.65 * behind;
     } else

@@ -18,7 +18,6 @@ import {
   aomoriTemporaryDeparture,
   presentAomoriTemporaryDeparture,
   aomoriRescueAt,
-  preloadAomoriRescueVisuals,
 } from './overworld/aomoriRescueRoute';
 import {
   prepareRegionStoryBattle,
@@ -45,8 +44,8 @@ import type {
   RegionBoss,
   Sign,
 } from './overworld/sceneTypes';
-import { HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet, heroWalkArtUrl } from '../rendering/heroHighDetail';
-import { createBossMarker, preloadRegionBossVisuals } from './overworld/bossMarker';
+import { HERO_DETAIL_W, HERO_DETAIL_H } from '../rendering/heroHighDetail';
+import { createBossMarker } from './overworld/bossMarker';
 /** フィールド・町・ダンジョン・離島をマス移動で調停する Scene。 */
 import Phaser from 'phaser';
 import { isLocalDevelopmentUrl } from '../core/localDevelopment';
@@ -143,15 +142,14 @@ import { t, tOpt } from '../ui/i18n';
 import { createSpeaker } from '../ui/overlay';
 import { stripRuby } from '../ui/ruby';
 import { playSfx } from '../ui/sfx';
-import { heroKey, heroLook, walkFrame, type Dir } from '../rendering/characters';
+import { heroKey, walkFrame, type Dir } from '../rendering/characters';
 import { itemIconUrl } from '../rendering/itemIcons';
 import { giveMeisan, meisanEarned } from '../core/progression/meisan';
 import { motifArtUrl } from '../rendering/motifArt';
-import { monsterMenuArtUrl } from '../rendering/menuArt';
-import { addSheet } from '../rendering/sheet';
+import { heroPortraitUrl } from '../rendering/actorPortraits';
+import { addPoseTexture } from '../rendering/sheet';
 import type { BattleEndEvent, BattleLaunchData, BattleSceneData } from './battle/contracts';
 import { preloadOrchardBattle } from './battle/orchardConnection';
-import { preloadMapEncounterImages, prepareEncounterImages } from './battle/preloadMonsterImages';
 import { buildFieldTextures } from '../rendering/overworld/fieldArt';
 import {
   attachPlayerContactEffects,
@@ -276,7 +274,6 @@ const DELTA: Record<Dir, [number, number]> = { down: [0, 1], left: [-1, 0], righ
 const BLOCK_TILE = 3;
 const TRIGGER_RADIUS = 1;
 /** にほんちずの地図データ（scripts/scaffold-maps.ts が public/worldmap.json に作る）の cache キー */
-type HeroLookIndex = GameState['player']['appearance'];
 /** 特産品（イベントの無い たべもの・こうげいひん）は ★ 看板ではなく宝箱（scripts/scaffold-maps.ts） */
 /** たいせんじょうで かったときの しょうきん（ふつうの ごほうびの ほかに） */
 
@@ -417,12 +414,6 @@ export class OverworldScene extends Phaser.Scene {
 
   preload(): void {
     buildFieldTextures(this);
-    const game = this.gs();
-    const enemy = this.pendingDebugBattle?.enemyId ?? (game && aomoriFirstWild(this.mapKey, game)?.enemyId);
-    preloadMapEncounterImages(this, this.mapKey, this.currentArea(), enemy);
-    preloadAomoriRescueVisuals(this, this.content(), this.mapKey);
-    if (this.kind() === 'field')
-      preloadRegionBossVisuals(this, this.content(), this.areaId(), game, this.devAll());
     const maps = this.currentArea()?.mapKeys;
     queueFieldMaps(this, this.mapKey, this.baseKey(), maps);
   }
@@ -443,7 +434,7 @@ export class OverworldScene extends Phaser.Scene {
     });
     this.encounters = createEncounterLifecycle({
       flow: this.fieldFlow,
-      prepareField: (context) => this.prepareEncounter(context),
+      prepareField: () => this.prepareEncounter(),
       launchBattle: (context) => this.launchEncounter(context),
       restoreField: () => this.restoreEncounter(),
       applyResult: async (context, result, policy, flow) => {
@@ -660,21 +651,16 @@ export class OverworldScene extends Phaser.Scene {
     this.michiru = createMichiruFollower(this, this.player, () => void this.openMichiruGuide());
   }
 
-  /**
-   * 主人公の 歩行シート（見た目 と 着ている めいさんひんの そうびで きまる）を 用意して キーを かえす。
-   * ap を わたすと その 見た目の 見本（みため タブ）
-   */
-  private heroSheet(ap?: HeroLookIndex): string {
+  private heroSheet(): string {
     const gs = this.gs();
-    const look = ap ?? gs?.player.appearance ?? { hair: 0, skin: 0, cloth: 0 };
-    const eq = gs ? activeEquipment(gs) : {};
-    const key = heroKey(look, eq);
-    addSheet(this.textures, key, () => heroDetailSheet(heroLook(look, eq)), HERO_DETAIL_W, HERO_DETAIL_H);
-    if (!ap) heroWalkArtUrl(look, eq, this.textures.get(key).getSourceImage());
+    const key = heroKey(
+      gs?.player.appearance ?? { hair: 0, skin: 0, cloth: 0 },
+      gs ? activeEquipment(gs) : {},
+    );
+    addPoseTexture(this.textures, key, HERO_DETAIL_W, HERO_DETAIL_H, 12);
     return key;
   }
 
-  /** 見た目・そうびが かわったら 歩いている 主人公の 絵を つけかえる */
   private refreshHeroLook(): void {
     if (!this.player?.active) return;
     const key = this.heroSheet();
@@ -683,9 +669,9 @@ export class OverworldScene extends Phaser.Scene {
     this.playerLocomotion.setTexture(key);
   }
 
-  /** みための 見本（正面の 立ち絵）を data URL に */
-  private heroFrameUrl(ap?: HeroLookIndex): string {
-    return this.textures.getBase64(this.heroSheet(ap), walkFrame('down', 1)) as string;
+  private heroFrameUrl(): string {
+    const game = this.gs();
+    return game ? heroPortraitUrl(game.player.appearance) : '';
   }
   override update(time: number, delta: number): void {
     if (!this.player?.active) return;
@@ -2456,7 +2442,7 @@ export class OverworldScene extends Phaser.Scene {
     void this.encounters.start({ id, battle: data, source });
   }
 
-  private async prepareEncounter({ battle }: EncounterContext): Promise<void> {
+  private async prepareEncounter(): Promise<void> {
     preloadOrchardBattle();
     this.inBattle = true;
     this.standStill();
@@ -2467,7 +2453,7 @@ export class OverworldScene extends Phaser.Scene {
     cam.flash(90, 255, 255, 255);
     this.time.delayedCall(180, () => cam.flash(90, 255, 255, 255));
     this.time.delayedCall(360, () => cam.fade(360, 0, 0, 0));
-    await Promise.all([this.wait(760), prepareEncounterImages(this, battle.enemyId, battle.party)]);
+    await this.wait(760);
   }
   /** encounter id/source を Battle に渡し、Overworld を下層で停止する。 */
   private launchEncounter(context: EncounterContext): void {
@@ -2821,8 +2807,6 @@ export class OverworldScene extends Phaser.Scene {
       getStats: () => bagItems.heroStats(gs, c),
       revealAll: this.devAll(),
       bank: this.registry.get('bank') as QuestionBank | undefined,
-      heroArt: (look) => this.heroFrameUrl(look),
-      monsterArt: (monster) => this.monsterArtUrl(monster),
     });
   }
   private roadmapViewModel(bookshelfOnly?: boolean): RoadmapViewModel {
@@ -3019,9 +3003,7 @@ export class OverworldScene extends Phaser.Scene {
       kind: 'hero',
       name: gs.player.name,
       icon: null,
-      art: this.textures.exists(this.heroTex)
-        ? this.textures.getBase64(this.heroTex, walkFrame('down', 1))
-        : null,
+      art: this.heroFrameUrl(),
       cost: 1,
       size: { w: 1, h: 1 },
       inBag: true,
@@ -3044,15 +3026,15 @@ export class OverworldScene extends Phaser.Scene {
       const m = makeMonster(def, o.level, o.uid);
       const evo = evolutionOf(gs, o, c.monsters);
       const room = evolveRoom(gs, o.uid, ctx);
-      const art = this.monsterArtUrl(def);
       const inBag = bagUids.includes(o.uid);
       return [
         {
           key: `mon:${o.uid}`,
           kind: 'monster',
           name: o.nickname ?? def.name,
-          icon: art,
-          art,
+          monsterId: def.id,
+          icon: null,
+          art: null,
           cost: monsterCost(def.id, c.monsters),
           size: monsterSize(def.id, c.monsters),
           inBag,
@@ -3141,11 +3123,6 @@ export class OverworldScene extends Phaser.Scene {
 
   private commitBagChange(next: GameState): void {
     this.setGame(bagItems.clampBagVitals(next, this.content()!));
-  }
-
-  /** モンスターの絵（手描き、無ければ属性の形で自動生成）を data URL に。バッグ・ずかんで使う */
-  private monsterArtUrl(def: Monster): string {
-    return monsterMenuArtUrl(def);
   }
 
   // ───────────────────────── 県の地図（左上の小さな地図・ワープ） ─────────────────────────

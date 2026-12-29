@@ -1,3 +1,4 @@
+import { MonsterThumbnail } from '../orchardBattle/MonsterThumbnail';
 import type { MenuPartyMember } from '../../shared/menuModel';
 import { t } from '../i18n';
 import { RubyLabel } from '../RubyLabel';
@@ -22,9 +23,9 @@ export function MenuPartyHp({ members }: { members: readonly MenuPartyMember[] }
         list.scrollTop += event.key === 'ArrowDown' ? rowHeight : -rowHeight;
       }}
     >
-      {members.map(({ id, name, art, hp, maxHp }) => (
+      {members.map(({ id, name, art, monsterId, hp, maxHp }) => (
         <li key={id} class="nq-menu-party-member">
-          {art && <img src={art} alt="" />}
+          {monsterId ? <MonsterThumbnail id={monsterId} /> : art && <img src={art} alt="" />}
           <div class="nq-menu-party-vitals">
             <RubyLabel text={name} />
             <span class="nq-menu-party-hp-value">

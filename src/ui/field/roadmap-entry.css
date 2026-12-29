@@ -26,11 +26,9 @@
   font-size: 30px;
   line-height: 1.1;
 }
-.nq-learning-entry-title img {
+.nq-learning-entry-title .nq-model-thumb {
   width: 44px;
   height: 44px;
-  object-fit: contain;
-  image-rendering: pixelated;
 }
 #ui-layer .nq-learning-entry-window .nq-menu-back {
   min-height: 36px;

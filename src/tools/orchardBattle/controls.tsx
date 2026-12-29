@@ -7,16 +7,6 @@ import { cmd, subjects } from '../../../content/i18n/ja.json';
 import ja from '../../../content/i18n/orchard-battle.json';
 import { orchardMoves, orchardCommands, orchardCharges, orchardItems } from './trial';
 import { orchardQuestion } from './questions';
-import kagurabi from '../../../assets/sprites/monsters/iwate-kagurabi.webp?inline';
-import kodamaru from '../../../assets/sprites/monsters/iwate-kodamaru.webp?inline';
-import izumiko from '../../../assets/sprites/monsters/iwate-izumiko.webp?inline';
-
-const portraits: Record<string, string> = {
-  'iwate-kagurabi': kagurabi,
-  'iwate-kodamaru': kodamaru,
-  'iwate-izumiko': izumiko,
-};
-
 const icons = {
   item: 'M3 10Q3 7 6 7H18Q21 7 21 10V19Q21 21 19 21H5Q3 21 3 19ZM8 7V5Q8 3 10 3H14Q16 3 16 5V7M3 12Q12 16 21 12M12 13V16',
   flee: 'M11 3H5Q3 3 3 5V19Q3 21 5 21H11M10 12H22M17 7L22 12L17 17',
@@ -258,7 +248,7 @@ export function Controls({
                     disabled={!m.hp}
                     onClick={() => play({ kind: 'swap', monsterIndex: i })}
                   >
-                    <Status actor={m} side="reserve" portrait={portraits[m.refId]} />
+                    <Status actor={m} side="reserve" monsterId={m.refId} />
                   </button>
                 ),
             )}

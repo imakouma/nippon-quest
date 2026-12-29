@@ -1,19 +1,12 @@
-import { MICHIRU_FRAME_SIZE, michiruDetailSheet, michiruPortraitUrl } from '../michiruDetail';
-/**
- * フィールドの仮素材（タイル・看板・宝箱・入口・ワープホール・中ボスのオーラ など）。NQ-48 の色だけで描く。
- * 本番の PNG を同じキーで先に読み込んでおけば、そちらが優先される（addImage / addSheet は既存キーを上書きしない）。
- * 規格は docs/06_ART_BIBLE.md（タイル 16×16、ワープホール 32×32×4 コマ）。
- */
+import { MICHIRU_FRAME_SIZE } from '../michiruDetail';
+/** 地図用のタイル、操作アイコン、効果と3D役者の位置情報。 */
 import type Phaser from 'phaser';
-import { makeGrid, outline, paint, put, sheetCanvas, toCanvas, type Grid } from '../grid';
+import { makeGrid, paint, put, toCanvas } from '../grid';
 import { ICONS, iconCanvas, iconUrl } from '../icons';
 import { NQ } from '../palette';
-import { addImage, addSheet } from '../sheet';
+import { addImage, addPoseTexture } from '../sheet';
 import { drawDungeonTiles } from './dungeonTiles';
 import { drawTownTiles } from './townTiles';
-
-export const WARP_SIZE = 32;
-export const WARP_FRAMES = 4;
 
 type Rect = (x: number, y: number, w: number, h: number, col: string) => void;
 
@@ -821,84 +814,6 @@ const gridCanvas = (rows: readonly string[], colors: Record<string, string>): HT
   return toCanvas(g);
 };
 
-/** 名所の ★ 看板（16×16）。Y の ★ は、見つける前は灰色・見つけてチャレンジがまだなら白・ぜんぶ終わったら金色 */
-const SIGN = [
-  '................',
-  '..oooooooooooo..',
-  '.oBBBBBBBBBBBBo.',
-  '.oBBBBBYYBBBBBo.',
-  '.oBBBBYYYYBBBBo.',
-  '.oBBYYYYYYYYBBo.',
-  '.oBBBYYYYYYBBBo.',
-  '.oBBBBYYYYBBBBo.',
-  '.oBBBYYBBYYBBBo.',
-  '.oBBBBBBBBBBBBo.',
-  '..oooooooooooo..',
-  '......oTTo......',
-  '......oTTo......',
-  '......oTTo......',
-  '.....oooooo.....',
-  '................',
-];
-
-const CHEST = [
-  '................',
-  '................',
-  '..oooooooooooo..',
-  '.oAAAAAAAAAAAAo.',
-  '.oAGGGGGGGGGGAo.',
-  '.oAAAAAAAAAAAAo.',
-  '.ooooooYYoooooo.',
-  '.oAAAAAYYAAAAAo.',
-  '.oAAAAAAAAAAAAo.',
-  '.oAAAAAAAAAAAAo.',
-  '.oAAAAAAAAAAAAo.',
-  '.oooooooooooooo.',
-  '................',
-  '................',
-  '................',
-  '................',
-];
-
-const CHEST_OPEN = [
-  '................',
-  '..oooooooooooo..',
-  '.oAAAAAAAAAAAAo.',
-  '.oGGGGGGGGGGGGo.',
-  '.oooooooooooooo.',
-  '.oKKKKKKKKKKKKo.',
-  '.oKKKKKKKKKKKKo.',
-  '.oAAAAAAAAAAAAo.',
-  '.oAAAAAAAAAAAAo.',
-  '.oAAAAAAAAAAAAo.',
-  '.oAAAAAAAAAAAAo.',
-  '.oooooooooooooo.',
-  '................',
-  '................',
-  '................',
-  '................',
-];
-
-/** 町・ダンジョン・となりの県への入口（矢印つきの魔法陣） */
-const GATE = [
-  '................',
-  '.......oo.......',
-  '......oWWo......',
-  '.....oWWWWo.....',
-  '....oWWWWWWo....',
-  '.......WW.......',
-  '.......WW.......',
-  '.......WW.......',
-  '...oooooooooo...',
-  '..oVVVVVVVVVVo..',
-  '.oVLLLLLLLLLLVo.',
-  '.oVLLWWWWWWLLVo.',
-  '.oVLLLLLLLLLLVo.',
-  '..oVVVVVVVVVVo..',
-  '...oooooooooo...',
-  '................',
-];
-
 /** 中ボスの頭の上の「！」（赤）。名所の看板の上では、チャレンジがまだのしるし（だいだい） */
 const ALERT = [
   '.oooooooo.',
@@ -935,33 +850,6 @@ const BOSS_Q = [
 ];
 
 const SHADOW = ['..oooooooo..', 'oooooooooooo', 'oooooooooooo', '..oooooooo..'];
-
-const mod = (a: number, m: number) => ((a % m) + m) % m;
-
-/** ワープホール：3 本の腕がうずを巻く（4 コマ） */
-function warpSheet(): HTMLCanvasElement {
-  const frames: Grid[] = [];
-  const arm = (Math.PI * 2) / 3;
-  for (let f = 0; f < WARP_FRAMES; f++) {
-    const g = makeGrid(WARP_SIZE, WARP_SIZE);
-    for (let y = 0; y < WARP_SIZE; y++)
-      for (let x = 0; x < WARP_SIZE; x++) {
-        const dx = x - 15.5;
-        const dy = y - 15.5;
-        const r = Math.hypot(dx, dy);
-        if (r > 14.5) continue;
-        const a = mod(Math.atan2(dy, dx) + r * 0.32 + (f * Math.PI) / 2, arm);
-        let col: string;
-        if (r < 3) col = NQ.white;
-        else if (a < 0.6) col = r < 8 ? NQ.lavender : NQ.violet;
-        else col = r < 6 ? NQ.violet : r < 11 ? NQ.indigo : NQ.night;
-        put(g, x, y, col);
-      }
-    outline(g, NQ.ink);
-    frames.push(g);
-  }
-  return sheetCanvas(frames, WARP_FRAMES);
-}
 
 /** 中ボスの「？」の足もとの光る輪（オーラ）。二重の輪 */
 function auraCanvas(): HTMLCanvasElement {
@@ -1004,63 +892,6 @@ function glowCanvas(): HTMLCanvasElement {
 /** 中ボスのまわりに立ちのぼる光のつぶ */
 const SPARK = ['.W.', 'WLW', '.W.'];
 
-/** 主人公のそばを飛ぶ妖精ミチル（16×16）。枠を持たず、フィールド上の同行者として描く。 */
-const MICHIRU_BODY = [
-  '......H.........',
-  '.....HHH........',
-  '...HHHHHHHH.....',
-  '...HHHHHHHHH....',
-  '...HHSHHSHH.....',
-  '...HISSSSIH.....',
-  '....SSSSSS......',
-  '....RRGRRR......',
-  '...VRRRRRRV.....',
-  '...SVRRRVS......',
-  '....VVRVV.......',
-  '.....S.S........',
-  '.....V.V........',
-];
-
-export function michiruFrames(): Grid[] {
-  return Array.from({ length: 12 }, (_, index) => {
-    const direction = Math.floor(index / 3);
-    const wingY = [5, 4, 6][index % 3]!;
-    const g = makeGrid(16, 16);
-    paint(
-      g,
-      ['WW..........WW', 'WWW........WWW', '.WW........WW.', 'CWW........WWC', 'CC..........CC'],
-      {
-        W: NQ.sky,
-        C: NQ.lavender,
-      },
-      1,
-      wingY,
-    );
-    const body = MICHIRU_BODY.map((row, y) => {
-      if (direction === 3) return y < 7 ? row.replace(/[SI]/g, 'H') : row.replace('G', 'R');
-      if (direction !== 0) {
-        if (y === 4) return '...SHHHHHHH.....';
-        if (y === 5) return '..SISSHHHH......';
-        if (y === 6) return '...SSSHHH.......';
-      }
-      return row;
-    });
-    paint(g, body, { H: NQ.indigo, I: NQ.ink, S: NQ.skinLight, R: NQ.paper, G: NQ.gold, V: NQ.violet }, 0, 1);
-    outline(g, NQ.ink);
-    if (direction === 2) for (const row of g) row.reverse();
-    return g;
-  });
-}
-
-/** UI のイベントシーンでもフィールドと同じミチルを使う。 */
-export function michiruArtUrl(): string {
-  return michiruPortraitUrl(michiruFlightSheet);
-}
-
-function michiruFlightSheet(): HTMLCanvasElement {
-  return michiruDetailSheet(() => sheetCanvas(michiruFrames(), 3));
-}
-
 /** フィールドで使うテクスチャをまとめて用意する（何度呼んでもよい） */
 export function buildFieldTextures(scene: Phaser.Scene): void {
   const tx = scene.textures;
@@ -1073,30 +904,15 @@ export function buildFieldTextures(scene: Phaser.Scene): void {
       addImage(tx, `ico.${name}`, c);
     }
   }
-  addImage(tx, 'fld.sign', () => gridCanvas(SIGN, { B: NQ.brown, Y: NQ.silver, T: NQ.tan }));
-  addImage(tx, 'fld.sign.todo', () => gridCanvas(SIGN, { B: NQ.brown, Y: NQ.white, T: NQ.tan }));
-  addImage(tx, 'fld.sign.done', () => gridCanvas(SIGN, { B: NQ.brown, Y: NQ.gold, T: NQ.tan }));
+  for (const key of ['fld.sign', 'fld.sign.todo', 'fld.sign.done', 'fld.chest', 'fld.chest.open', 'fld.gate'])
+    addPoseTexture(tx, key, 16, 16);
   addImage(tx, 'fld.sign.mark', () => gridCanvas(ALERT, { W: NQ.white, R: NQ.orange }));
-  addImage(tx, 'fld.chest', () => gridCanvas(CHEST, { A: NQ.amber, G: NQ.orange, Y: NQ.gold }));
-  addImage(tx, 'fld.chest.open', () => gridCanvas(CHEST_OPEN, { A: NQ.amber, G: NQ.orange, K: NQ.night }));
-  addImage(tx, 'fld.gate', () => gridCanvas(GATE, { V: NQ.violet, L: NQ.lavender, W: NQ.white }));
-  addSheet(tx, 'fld.warp', warpSheet, WARP_SIZE, WARP_SIZE);
   addImage(tx, 'fld.boss.aura', auraCanvas);
   addImage(tx, 'fld.boss.halo', haloCanvas);
   addImage(tx, 'fld.boss.glow', glowCanvas);
   addImage(tx, 'fld.boss.spark', () => gridCanvas(SPARK, { W: NQ.white, L: NQ.lavender }));
   addImage(tx, 'fld.alert', () => gridCanvas(ALERT, { W: NQ.white, R: NQ.red }));
-  addSheet(
-    tx,
-    'fld.michiru',
-    () => {
-      const sheet = michiruFlightSheet();
-      michiruPortraitUrl(() => sheet);
-      return sheet;
-    },
-    MICHIRU_FRAME_SIZE,
-    MICHIRU_FRAME_SIZE,
-  );
+  addPoseTexture(tx, 'fld.michiru', MICHIRU_FRAME_SIZE, MICHIRU_FRAME_SIZE, 12);
   addImage(tx, 'fld.boss.q', () => gridCanvas(BOSS_Q, { V: NQ.violet, W: NQ.white }));
   addImage(tx, 'fld.shadow', () => gridCanvas(SHADOW, {}));
 }

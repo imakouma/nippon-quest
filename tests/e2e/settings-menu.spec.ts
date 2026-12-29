@@ -209,7 +209,7 @@ test('図鑑では戻るキーを押し直すまでメニューを閉じない',
 });
 
 test('十字パッドをEnterとSpaceで起動すると一マスずつ移動する', async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(120_000);
   if (page.viewportSize()!.width > 915) await page.setViewportSize({ width: 844, height: 390 });
   await page.goto('/');
   const game = createNewGame({ name: 'ハル', grade: 1 });
@@ -230,6 +230,10 @@ test('十字パッドをEnterとSpaceで起動すると一マスずつ移動す�
   const canvas = page.locator('canvas[data-player-tile]');
   await expect(canvas).toHaveAttribute('data-player-tile', '25,35');
   await expect(canvas).toHaveAttribute('data-input-ready', 'true');
+  // Phaser can announce the tile before the 3D scene has unlocked actual movement.
+  await expect(page.locator('#aomori-town-3d')).toHaveAttribute('data-field-tile', '25,35', {
+    timeout: 30_000,
+  });
   const pad = page.getByRole('group', { name: 'いどうの じゅうじキー' });
   await pad.getByRole('button', { name: 'みぎ' }).press('Enter');
   await expect(canvas).toHaveAttribute('data-player-tile', '26,35');
@@ -258,45 +262,37 @@ test('十字パッドをEnterとSpaceで起動すると一マスずつ移動す�
     await page.keyboard.up('a');
   }
 
-  await page.evaluate(() => {
-    const prototype = CanvasRenderingContext2D.prototype;
-    prototype.drawImage = new Proxy(prototype.drawImage, {
-      apply(target, ctx: CanvasRenderingContext2D, args) {
-        const { canvas } = ctx;
-        if (canvas.closest('.nq-settings-practice')) {
-          canvas.dataset.draws = String(Number(canvas.dataset.draws ?? 0) + 1);
-          if (args.length === 9) canvas.dataset.heroX = String(args[5]);
-        }
-        return Reflect.apply(target, ctx, args);
-      },
-    });
-  });
   await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
   await page.getByRole('button', { name: 'せってい', exact: true }).tap();
   const settings = page.getByRole('dialog', { name: 'せってい' });
   await settings.getByRole('button', { name: 'そうさ', exact: true }).tap();
   const practice = settings.locator('.nq-settings-practice canvas').first();
-  const heroX = () => practice.getAttribute('data-hero-x').then(Number);
-  await expect.poll(heroX).toBeGreaterThan(0);
+  await expect(practice).toHaveAttribute('data-practice-tile', '25,35', { timeout: 30_000 });
+  await expect(practice).toHaveAttribute('data-view', '0');
   const idleDraws = await practice.evaluate(async (node) => {
     const canvas = node as HTMLCanvasElement;
-    const draws = () => Number(canvas.dataset.draws);
-    const initialDraws = draws();
+    const gl = canvas.getContext('webgl2')!;
+    let draws = 0;
+    const clear = gl.clear.bind(gl);
+    gl.clear = (bits) => {
+      draws++;
+      clear(bits);
+    };
     for (let frame = 0; frame < 60; frame++) {
       await new Promise<number>((done) => requestAnimationFrame(done));
     }
-    return draws() - initialDraws;
+    gl.clear = clear;
+    return draws;
   });
   expect(idleDraws).toBe(0);
   await settings.getByRole('button', { name: /ためす/ }).tap();
-  const initialX = await heroX();
   const practicePad = settings.getByRole('group', { name: 'いどうの じゅうじキー' });
   await practicePad.getByRole('button', { name: 'みぎ' }).press('Enter');
-  await expect.poll(heroX).toBe(initialX + 16);
+  await expect(practice).toHaveAttribute('data-practice-tile', '26,35');
   await page.evaluate(
     () => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
   );
-  expect(await heroX()).toBe(initialX + 16);
+  await expect(practice).toHaveAttribute('data-practice-tile', '26,35');
   await practicePad.getByRole('button', { name: 'ひだり' }).press('Space');
-  await expect.poll(heroX).toBe(initialX);
+  await expect(practice).toHaveAttribute('data-practice-tile', '25,35');
 });

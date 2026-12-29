@@ -58,6 +58,11 @@ function serveRootDirs(dirs: string[]): Plugin {
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const [url = '', query = ''] = (req.url ?? '').split('?');
+        if (url.startsWith('/assets/sprites/')) {
+          res.statusCode = 404;
+          res.end();
+          return;
+        }
         // import.meta.glob などの JSON import（?import / ?raw / ?url）は Vite に JS へ変換させる
         if (/(^|&)(import|raw|url|inline|worker)(=|&|$)/.test(query)) return next();
         const dir = dirs.find((d) => url.startsWith(`/${d}/`));

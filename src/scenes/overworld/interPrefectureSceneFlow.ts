@@ -1,4 +1,5 @@
 import type { World } from '../../core/content/schemas';
+import type { HeroAppearance } from '../../rendering/characters';
 import {
   interPrefectureAccess,
   interPrefectureUnlockRule,
@@ -36,6 +37,7 @@ export interface InterPrefectureInteraction {
   devAll: boolean;
   areas: ReadonlyMap<string, { name: string }>;
   travelRoot: HTMLElement;
+  appearance?: HeroAppearance;
   talk(lines: DialogueLine[]): Promise<void>;
 }
 
@@ -70,7 +72,8 @@ export async function interactWithInterPrefectureLink(
   playSfx(input.link.infrastructure === 'landBorder' ? 'select' : 'warp');
   if (input.link.infrastructure === 'landBorder')
     await input.talk([{ text: t('field.interPrefecture.cross', { to: destination }) }]);
-  else if (!(await presentInterPrefectureTravel(input.travelRoot, input.link, t))) return null;
+  else if (!(await presentInterPrefectureTravel(input.travelRoot, input.link, t, input.appearance)))
+    return null;
   const targetSpawn = interPrefectureDestinationSpawn(input.link, input.progress, input.devAll);
   if (targetSpawn === input.link.firstTargetSpawn && targetSpawn !== input.link.targetSpawn)
     await input.talk([{ text: t('field.interPrefecture.firstArrivalTransfer', { to: destination }) }]);

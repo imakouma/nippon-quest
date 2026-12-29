@@ -57,6 +57,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
   const waiting = substitutes(active);
   let changingSlot = -1;
   let opponent = gpu.upload(enemy);
+  let guardGuest: typeof opponent | undefined;
   const boy = gpu.upload(cast?.appearance ? customHero(cast.appearance) : hero());
   const sparks = ['#ff7821', '#89d748', '#35caff', '#fff4ae', '#ffcc15'].map((c, i) => {
     const m = model();
@@ -183,6 +184,14 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
         });
       });
     }
+    if (guardGuest)
+      objects.push({
+        mesh: guardGuest,
+        origin: blend(near, far, 0.28),
+        yaw: heading,
+        scale: [0.9, 0.9 + 0.018 * sin(t * 3), 0.9],
+        material: 2,
+      });
     if (visible && b > 0)
       objects.push({
         mesh: opponent,
@@ -292,6 +301,10 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
     });
   }
   return {
+    setGuard(id?: string) {
+      const mesh = id && battleModel(id);
+      guardGuest = mesh ? gpu.upload(mesh) : undefined;
+    },
     get reserves(): readonly number[] {
       return waiting;
     },

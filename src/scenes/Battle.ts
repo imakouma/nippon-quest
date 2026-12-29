@@ -75,9 +75,7 @@ import { preloadBattleQuestionImages, runBattleQuestion } from './battle/questio
 import { BattleHudFlow } from './battle/hudFlow';
 import { hasStoryCompanion } from '../core/progression/storyCompanion';
 import { resolveCharacterBodySize } from '../core/content/characterBodySizes';
-import { monsterMenuArtUrl } from '../rendering/menuArt';
 import { monsterBodyImageScale, monsterBodyOrigin } from '../rendering/monsterImageScale';
-import { preloadMonsterImages } from './battle/preloadMonsterImages';
 import * as opening from './battle/aomoriOpeningEncounter';
 import { playMonsterAttack, startMonsterIdle, stopMonsterAnimation } from './battle/monsterAnimation';
 import { BattleIdleMotion } from './battle/idleMotion';
@@ -227,11 +225,6 @@ export class BattleScene extends Phaser.Scene {
     );
   }
 
-  preload(): void {
-    preloadMonsterImages(this, this.opts.enemyId, this.opts.party);
-    opening.preloadOpeningGuest(this, this.opts);
-  }
-
   create(): void {
     this.content = this.registry.get('content') as ContentIndex;
     this.bank = this.registry.get('bank') as QuestionBank;
@@ -370,7 +363,7 @@ export class BattleScene extends Phaser.Scene {
     const enemyGroundY = monsterBodyGroundY(targetBodyHeight, this.layout);
     this.enemyScale = targetBodyHeight / this.enemySize;
     const { x } = this.layout.enemy;
-    this.enemySprite = createStageEnemy(this, def, this.state.enemy, this.enemySize, isBoss, x, enemyGroundY);
+    this.enemySprite = createStageEnemy(this, def, this.state.enemy, this.enemySize, x, enemyGroundY);
     const bodyBounds = monsterFrameVisibleBounds(
       this.textures,
       this.enemySprite.texture.key,
@@ -662,7 +655,7 @@ export class BattleScene extends Phaser.Scene {
     await this.intro();
     if (this.stopped) return;
     if (this.state.turn === 1)
-      await opening.guard(this, this.opts, this.gs, this.layout.partner, this.say.bind(this));
+      await opening.guard(this.opts, this.gs, this.say.bind(this), (id) => this.orchard?.setGuard(id));
     this.hud.set({ intro: false });
     const resumePhase = this.resumeSnapshot?.phase;
     if (resumePhase?.kind === 'awaiting-result') this.victory = resumePhase.victory ?? null;
@@ -1116,8 +1109,8 @@ export class BattleScene extends Phaser.Scene {
           stopMonsterAnimation(sprite);
           this.tweens.killTweensOf(sprite);
         },
-        monsterTexture: (definition, element, suffix) =>
-          ensureMonsterTexture(this.textures, definition, element, this.enemySize, true, suffix),
+        monsterTexture: (definition, _element, suffix) =>
+          ensureMonsterTexture(this.textures, definition, this.enemySize, suffix),
       },
       motion: {
         effects: () => this.fx,
@@ -1604,8 +1597,7 @@ export class BattleScene extends Phaser.Scene {
       await this.waitFor((x) => x.t === 'resultClose');
       if (result.recruitName && savedRecruitDecision === undefined) {
         playSfx('discover');
-        const recruitArt = monsterMenuArtUrl(this.enemyDef);
-        this.hud.set({ cursor: 0, result: { ...result, recruitArt, recruitPhase: true } });
+        this.hud.set({ cursor: 0, result: { ...result, recruitId: this.enemyDef.id, recruitPhase: true } });
         const a = await this.waitFor((x) => x.t === 'recruitAnswer');
         summary.recruitAccepted = a.t === 'recruitAnswer' && a.yes;
         await this.checkpoint({
@@ -1668,7 +1660,7 @@ export class BattleScene extends Phaser.Scene {
             name: talisman.name,
             icon: itemIconUrl(talisman),
             monsterName: s.enemy.name,
-            monsterArt: monsterMenuArtUrl(this.enemyDef),
+            monsterId: this.enemyDef.id,
           },
         },
       });

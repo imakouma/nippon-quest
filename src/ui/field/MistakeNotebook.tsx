@@ -1,3 +1,4 @@
+import { ModelViewer } from '../orchardBattle/ModelViewer';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { TargetedMouseEvent } from 'preact';
 import type { ContentIndex } from '../../core/content/loader';
@@ -101,7 +102,6 @@ export function MistakeNotebook(p: Props) {
       ['aomori-nebutan', 'aomori-magurodo', 'aomori-ringoron'].includes(m.monsterId),
     ) ?? active;
   const element = p.content.monsters.get(starter?.monsterId ?? '')?.element;
-  const artAssets = import.meta.env.BASE_URL + 'assets/sprites/animations/batch-01/iwate-kodamaru-v1.png';
 
   useModalFocus(dialog, ':scope');
   useEffect(() => () => ctrl.current?.abort(), []);
@@ -258,11 +258,7 @@ export function MistakeNotebook(p: Props) {
           )}
           {screen === 'home' && (
             <div class="nqn-hero">
-              <span
-                class="nqn-companion"
-                style={{ backgroundImage: `url(${artAssets})` }}
-                aria-hidden="true"
-              />
+              <ModelViewer mode="card" className="nqn-companion" id="iwate-kodamaru" />
               <section class={pending || mistakes.length ? undefined : 'nqn-empty-speech'}>
                 <h2>
                   <RubyLabel text={label(pending || mistakes.length ? 'invite' : 'companionEmpty')} />
@@ -316,11 +312,7 @@ export function MistakeNotebook(p: Props) {
           {screen === 'list' && (
             <div class="nqn-journal">
               <aside>
-                <span
-                  class="nqn-companion"
-                  style={{ backgroundImage: `url(${artAssets})` }}
-                  aria-hidden="true"
-                />
+                <ModelViewer mode="card" className="nqn-companion" id="iwate-kodamaru" />
                 <RubyLabel text={label('chooseDate')} />
                 <div class="nqn-dates">{days.slice(0, 4).map(dayButton)}</div>
                 {days.length > 0 && (

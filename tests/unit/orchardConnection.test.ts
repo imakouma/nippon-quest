@@ -75,10 +75,14 @@ it.each([
 ])('always opens the 3D stage at %s even with a legacy save', async (url, id) => {
   history.replaceState(null, '', url);
   const dispose = vi.fn();
-  mocks.mountField.mockReturnValue({ dispose, anchor: vi.fn(), play: vi.fn() });
+  const setGuard = vi.fn();
+  mocks.mountField.mockReturnValue({ dispose, setGuard, anchor: vi.fn(), play: vi.fn() });
   const { battle, curtain } = launchBattle(id, 'side');
   expect(await battle.reveal(0)).toBe(true);
   expect(curtain.animate).toHaveBeenCalledOnce();
+  battle.setGuard('iwate-kodamaru');
+  battle.setGuard();
+  expect(setGuard.mock.calls).toEqual([['iwate-kodamaru'], [undefined]]);
   expect(mocks.show3dError).not.toHaveBeenCalled();
   mocks.mountField.mock.calls[0]![5]();
   expect(mocks.show3dError).toHaveBeenCalledOnce();

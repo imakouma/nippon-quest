@@ -2,11 +2,11 @@ import type Phaser from 'phaser';
 import { resolveCharacterBodySize } from '../../core/content/characterBodySizes';
 import type { ContentIndex } from '../../core/content/loader';
 import type { Element, Monster } from '../../core/content/schemas';
-import { MONSTER_SIZE, monsterArt } from '../../rendering/battle/pixelArt';
+import { MONSTER_SIZE } from '../../rendering/battle/pixelArt';
 import { toCanvas } from '../../rendering/grid';
 import { itemIconGrid } from '../../rendering/itemIcons';
 import { motifArtGrid } from '../../rendering/motifArt';
-import { addImage } from '../../rendering/sheet';
+import { addImage, addPoseTexture } from '../../rendering/sheet';
 import { monsterDisplaySize } from '../../rendering/menuArt';
 import {
   monsterBodyImageScale,
@@ -14,7 +14,6 @@ import {
   visiblePixelBounds,
   type PixelBounds,
 } from '../../rendering/monsterImageScale';
-import { designedMonsterArt } from '../../rendering/monsters';
 import type { BattleLayout } from './layout';
 import { createMonsterSprite, createRearMonsterSprite } from './monsterAnimation';
 import type { MotifFx } from './motions';
@@ -99,39 +98,29 @@ export function monsterFrameVisibleBounds(
   return bounds;
 }
 
-/** 完成 PNG が無いときだけ、既存の手描き絵または属性絵を登録する。 */
 export function ensureMonsterTexture(
   textures: Phaser.Textures.TextureManager,
   def: Monster,
-  element: Element,
   size: number,
-  boss: boolean,
   suffix = '',
 ): string {
   const key = `${def.spriteKey}${suffix}`;
-  addImage(
-    textures,
-    key,
-    () => designedMonsterArt(def.id, suffix) ?? monsterArt(`${def.id}${suffix}`, { element, size, boss }),
-  );
+  addPoseTexture(textures, key, size, size);
   return key;
 }
 
 export function createStageEnemy(
   scene: Phaser.Scene,
   def: Monster,
-  { element, phaseIndex }: { element: Element; phaseIndex: number },
+  { phaseIndex }: { element: Element; phaseIndex: number },
   size: number,
-  isBoss: boolean,
   x: number,
   y: number,
 ): Phaser.GameObjects.Image {
   const phaseSuffix = phaseIndex < 0 ? '' : `.p${phaseIndex}`;
-  const staticTexture = () => ensureMonsterTexture(scene.textures, def, element, size, isBoss, phaseSuffix);
-  // The original animation sheet would override the saved phase texture.
   const sprite = phaseSuffix
-    ? scene.add.image(x, y, staticTexture())
-    : createMonsterSprite(scene, def.id, x, y, staticTexture);
+    ? scene.add.image(x, y, ensureMonsterTexture(scene.textures, def, size, phaseSuffix))
+    : createMonsterSprite(scene, def.id, x, y);
   return sprite.setDepth(10);
 }
 
@@ -142,7 +131,7 @@ export function createStageCompanion(
   x: number,
   hp?: number,
 ): { sprite: Phaser.GameObjects.Image; bodyWidth: number } {
-  const key = ensureMonsterTexture(scene.textures, def, def.element, MONSTER_SIZE.normal, false);
+  const key = ensureMonsterTexture(scene.textures, def, MONSTER_SIZE.normal);
   const sprite = createRearMonsterSprite(scene, x, layout.partner.y, key, hp).setDepth(11);
   const bounds = monsterFrameVisibleBounds(
     scene.textures,

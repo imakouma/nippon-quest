@@ -1,33 +1,10 @@
 import type Phaser from 'phaser';
-import type { ContentIndex } from '../../core/content/loader';
 import type { Monster } from '../../core/content/schemas';
-import { regionBossDefeated } from '../../core/progression/route';
 import type { Rng } from '../../core/rng';
-import type { GameState } from '../../core/state/schema';
-import { MONSTER_SIZE } from '../../rendering/battle/pixelArt';
 import { ENEMY_BILLBOARD_DATA_KEY } from '../../rendering/overworld/terrainMeshGeometry';
 import { monsterBodyOrigin, monsterImageScale } from '../../rendering/monsterImageScale';
 import { createMonsterSprite } from '../battle/monsterAnimation';
-import { ensureMonsterTexture, monsterFrameVisibleBounds } from '../battle/monsterStage';
-import { aomoriRescueAt } from './aomoriRescueRoute';
-import { preloadMonsterVisual } from '../battle/preloadMonsterImages';
-
-export function preloadRegionBossVisuals(
-  scene: Phaser.Scene,
-  content: ContentIndex | undefined,
-  areaId: string,
-  game: GameState | undefined,
-  revealAll = false,
-): void {
-  for (const region of content?.areas.get(areaId)?.regions ?? []) {
-    if (region.boss && (revealAll || !regionBossDefeated(game?.progress, areaId, region.id)))
-      preloadMonsterVisual(
-        scene,
-        content,
-        aomoriRescueAt(game, areaId, region.id)?.enemy ?? region.boss.monsterId,
-      );
-  }
-}
+import { monsterFrameVisibleBounds } from '../battle/monsterStage';
 
 /** フィールドのボスを、敵の姿かオーラ付きのマークで表示する。 */
 export function createBossMarker(
@@ -39,9 +16,7 @@ export function createBossMarker(
   showMonster: boolean,
 ) {
   if (showMonster) {
-    const sprite = createMonsterSprite(scene, monster.id, x, y - 1, () =>
-      ensureMonsterTexture(scene.textures, monster, monster.element, MONSTER_SIZE.boss, true),
-    );
+    const sprite = createMonsterSprite(scene, monster.id, x, y - 1);
     const bounds = monsterFrameVisibleBounds(
       scene.textures,
       sprite.texture.key,

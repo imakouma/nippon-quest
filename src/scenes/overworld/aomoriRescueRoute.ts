@@ -1,9 +1,6 @@
 import { aomoriPaper, aomoriTownPaper, hasSeenAomoriTownPaper, recordAomoriTownPaper } from './aomoriPaper';
 import type { AomoriStoryField } from './aomoriChapter';
 import { t } from '../../ui/i18n';
-import type Phaser from 'phaser';
-import type { ContentIndex } from '../../core/content/loader';
-import { preloadMonsterPortrait } from '../battle/preloadMonsterImages';
 import { storyCompanionId } from '../../core/progression/storyCompanion';
 import { aomoriKagurabiPhase, setAomoriKagurabiPhase } from '../../core/progression/aomoriKagurabi';
 import {
@@ -84,14 +81,4 @@ export async function presentAomoriTemporaryDeparture(
   const current = field.gs();
   const completed = current && aomoriTemporaryDeparture(current, map, region);
   if (completed) field.setGame(showTown ? recordAomoriTownPaper(completed.game) : completed.game);
-}
-
-export function preloadAomoriRescueVisuals(
-  scene: Phaser.Scene,
-  content: ContentIndex | undefined,
-  map: string,
-): void {
-  if (!map.startsWith('aomori-')) return;
-  // 同じマップ内で同行・救出・仲間選択へ進めるので、3人の静止画を共用する。
-  for (const id of [KAGURABI_ID, KODAMARU_ID, IZUMIKO_ID]) preloadMonsterPortrait(scene, content, id);
 }

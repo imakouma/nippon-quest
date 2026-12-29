@@ -8,7 +8,7 @@
 
 | 項目 | 選定 | 理由 |
 |---|---|---|
-| ゲームエンジン | **Phaser 3**（3.80 以降） | ドット絵2D RPG の定番。タイルマップ・アニメ・入力・音が揃っていて、AIエージェントの学習データも多い |
+| ゲームエンジン | **Phaser 3**（3.80 以降） | シーン進行・地形判定・入力・音を管理し、立体の表示は Three.js と WebGL 2 が担当する |
 | 言語 | **TypeScript**（`strict: true`） | AIが書いたコードの型崩れを早期に検出。JSONスキーマから型を生成できる |
 | ビルド | **Vite** | 速い。GitHub Pages / Cloudflare Pages にそのままデプロイ可 |
 | UIレイヤ | **Phaser の上に DOM オーバーレイ**（`Phaser.GameObjects.DOMElement` ではなく、Canvas の上に絶対配置した通常の HTML/CSS） | 問題UI（ドラッグ／なぞり／スライダー）は DOM の方が圧倒的に作りやすく、**UI担当がゲームエンジンを知らなくても Web の知識だけで作れる** |
@@ -58,7 +58,7 @@ nihonquest/
 │   ├── prefecture.schema.json
 │   └── ...
 ├── assets/                       ← 画像・音（03_IMAGE_PROMPTS.md の命名規則）
-│   ├── sprites/{characters,monsters,bosses,npcs}/
+│   ├── sprites/                   ← 制作・検査用の原本、配布対象外
 │   ├── tilesets/
 │   ├── ui/
 │   ├── items/
@@ -99,11 +99,12 @@ nihonquest/
 
 ### 描画素材の解像度と表示サイズ
 
-モンスターの完成PNGは `assets/sprites/monsters/<id>.png` に置き、メニューでは
-`monsterMenuArtUrl`、戦闘では `BattleScene.preload` から同じ画像を使う。
-戦闘の表示サイズは素材の実寸ではなく `monsterImageScale` で決め、縦横比を維持する。
-未制作・読み込み失敗時は既存の生成ドット絵へフォールバックする。
-御三家第一形態の限定アート規格は `06_ART_BIBLE.md` §0 を参照。
+マナビモノの戦闘・図鑑詳細・相棒選択には [共通モデル](../src/rendering/orchardBattle/battleModel.ts)を使う。
+小さな一覧には同じモデルから生成した[縮小画像](../src/ui/orchardBattle/castAtlas.ts)を使う。
+ハルとミチルは [3Dモデル](../src/rendering/aomoriAvatar/)を使い、目標欄や地図には必要な時だけモデルを撮影する。
+Phaser は移動、判定、戦闘の進行とポーズ番号を管理する。ポーズ用の透明領域は全コマで共用し、旧画像を読み込まない。
+旧スプライトは制作記録と原本検査のために保持し、ゲーム用カタログとビルドからは除外する。
+紙芝居、教材、地図と操作記号は用途に応じた平面表示を続ける。
 
 ### 3.1 登場人物
 
@@ -202,8 +203,7 @@ export interface QuestionQuery {
 - 未承認ファイル数は検証時に情報として表示する。未承認を「確認済み」とみなしてはならない。
 - 未承認数は通常の `validate:content` では情報として表示し、ビルド不具合の警告と混ぜない。
   人による承認をリリース条件にする場合は `pnpm audit:academic-review:strict` を使う。
-- `imageKey` / `spriteKey` に対応する外部 PNG は任意の差し替え素材である。ゲーム内生成絵のない対象は
-  描画テストでエラーにし、外部 PNG がないこと自体は欠損警告にしない。
+- 名所等の画像とマナビモノの3Dモデルを区別する。`spriteKey` は進行用の識別子として維持する。キャラクターはモデルと一覧画像の両方を検査する。
 
 ### 3.4 問題レビュー（両チームの共通デバッグ画面）
 

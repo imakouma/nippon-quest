@@ -2,7 +2,7 @@ import * as T from 'three';
 import { createAcceleratedContext } from '../acceleratedCanvas';
 import { createMichiru } from './michiru';
 
-export function mountMichiruPortrait(canvas: HTMLCanvasElement) {
+export function mountMichiruPortrait(canvas: HTMLCanvasElement, snapshot = false) {
   const context = createAcceleratedContext(canvas, { alpha: true, antialias: true });
   if (!context) return;
 
@@ -20,7 +20,7 @@ export function mountMichiruPortrait(canvas: HTMLCanvasElement) {
   scene.add(root);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const draw = (now: number) => {
-    if (document.hidden) return;
+    if (!snapshot && document.hidden) return;
     const seconds = reduced.matches ? 0 : now / 1000;
     root.position.y = Math.sin(seconds * 4) * 0.023;
     animate(seconds);
@@ -28,7 +28,7 @@ export function mountMichiruPortrait(canvas: HTMLCanvasElement) {
     canvas.dataset.rendered = 'true';
   };
   draw(0);
-  if (!reduced.matches) renderer.setAnimationLoop(draw);
+  if (!snapshot && !reduced.matches) renderer.setAnimationLoop(draw);
 
   return () => {
     renderer.setAnimationLoop(null);

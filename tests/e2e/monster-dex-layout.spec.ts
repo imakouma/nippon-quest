@@ -162,7 +162,19 @@ for (const tab of ['マナビモノ', 'おたから']) {
     expect(panelBox!.x).toBeGreaterThanOrEqual(gridBox!.x + gridBox!.width);
     const memo = detail.locator('.nq-dex-travel-memo');
     await expect(detail.locator('.nq-dex-travel-art img')).toHaveCount(0);
-    await expect(detail.locator('.nq-dex-travel-art canvas')).toBeVisible();
+    const model = detail.locator('.nq-dex-travel-art canvas[data-model-id]');
+    await expect(model).toBeVisible();
+    await expect
+      .poll(() => model.evaluate((node: HTMLCanvasElement) => !!node.getContext('webgl2')))
+      .toBe(true);
+    await expect(model).toHaveAttribute('data-yaw', '-0.280');
+    const rect = (await model.boundingBox())!;
+    await page.mouse.move(rect.x + rect.width * 0.3, rect.y + rect.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(rect.x + rect.width * 0.7, rect.y + rect.height / 2, { steps: 4 });
+    await page.mouse.up();
+    await expect(model).not.toHaveAttribute('data-yaw', '-0.280');
+    await expect(model).toBeVisible();
     const forms = detail.locator('.nq-dex-travel-family button');
     await expect(forms).toHaveCount(3);
     const knownNumber = Number(
@@ -174,6 +186,7 @@ for (const tab of ['マナビモノ', 'おたから']) {
     );
     await expect(detail.locator('.nq-dex-travel-art')).toHaveClass(/nq-menu-unknown-art/);
     await expect(memo.locator('p')).toHaveText('？');
+    await expect(detail.locator('.nq-dex-travel-art :is(img, canvas, [data-model-thumb])')).toHaveCount(0);
     await forms.first().click();
     const memoBox = await memo.boundingBox();
     expect(memoBox!.y + memoBox!.height).toBeLessThanOrEqual(panelBox!.y + panelBox!.height);

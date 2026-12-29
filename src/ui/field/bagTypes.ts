@@ -5,6 +5,7 @@ export interface BagThing {
   /** 'hero' / 'mon:<uid>' / 'eq:<部位>'（バッグの そうび）/ 'inv:<itemId>'（あずけている そうび） */
   key: string;
   kind: 'hero' | 'monster' | 'equip' | 'item';
+  monsterId?: string;
   /** 名前（RubyText） */
   name: string;
   /** マス・リストの 小さな 絵（data URL） */

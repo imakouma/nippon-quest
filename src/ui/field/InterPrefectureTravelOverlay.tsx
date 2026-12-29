@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import type { HeroAppearance } from '../../rendering/characters';
+import type { mountTravelDiorama } from '../../rendering/overworld/travelDiorama';
+import { show3dError } from '../require3d';
 import { t } from '../i18n';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
@@ -22,6 +25,7 @@ export interface InterPrefectureTravelView {
 
 export interface InterPrefectureTravelOverlayProps {
   presentation: InterPrefectureTravelView;
+  appearance?: HeroAppearance;
   onComplete: () => void;
   onCancel: () => void;
   durationMs?: number;
@@ -34,11 +38,40 @@ const REDUCED_PHASE_MS = 180;
 /** 実在交通の確認と短い移動を、描画負荷の小さい共通オーバーレイで見せる。 */
 export function InterPrefectureTravelOverlay({
   presentation,
+  appearance,
   onComplete,
   onCancel,
   durationMs = DEFAULT_DURATION_MS,
 }: InterPrefectureTravelOverlayProps) {
   const [phase, setPhase] = useState<TravelPhase>('confirm');
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const renderer = useRef<ReturnType<typeof mountTravelDiorama>>(undefined);
+  const playback = useRef({ phase, durationMs });
+  playback.current = { phase, durationMs };
+  useEffect(() => {
+    const element = canvas.current;
+    if (!element) return;
+    let active = true;
+    const lost = () => {
+      if (active) show3dError();
+    };
+    element.addEventListener('webglcontextlost', lost);
+    void import('../../rendering/overworld/travelDiorama')
+      .then(({ mountTravelDiorama }) => {
+        if (!active) return;
+        renderer.current = mountTravelDiorama(element, presentation.icon, appearance);
+        if (!renderer.current) return lost();
+        renderer.current.play(playback.current.phase, playback.current.durationMs);
+      })
+      .catch(lost);
+    return () => {
+      active = false;
+      element.removeEventListener('webglcontextlost', lost);
+      renderer.current?.dispose();
+      renderer.current = undefined;
+    };
+  }, [presentation.icon, appearance]);
+  useEffect(() => renderer.current?.play(phase, durationMs), [phase, durationMs]);
   const dialogRef = useRef<HTMLElement>(null);
   const doneRef = useRef(false);
   const callbacks = useRef({ onComplete, onCancel });
@@ -132,14 +165,7 @@ export function InterPrefectureTravelOverlay({
       onClick={inMotion ? () => finish('complete') : undefined}
     >
       <div class="nq-win nq-travel-panel" onClick={(event) => phase === 'confirm' && event.stopPropagation()}>
-        <div
-          class={`nq-travel-icon nq-travel-icon-${presentation.icon}`}
-          data-travel-icon={presentation.icon}
-          aria-hidden="true"
-        >
-          <i class="nq-travel-structure" />
-          <i class="nq-travel-vehicle" />
-        </div>
+        <canvas ref={canvas} class="nq-travel-icon" data-travel-icon={presentation.icon} aria-hidden="true" />
 
         <div class="nq-travel-copy">
           <h2 aria-label={displayText(presentation.title)}>

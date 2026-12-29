@@ -175,7 +175,7 @@ test('バトル：報酬のあとに、キャラが動く仲間加入演出を�
   await page.keyboard.press('ArrowRight');
   await expect(recruit.getByRole('button').nth(1)).toBeFocused();
   await expect(recruit).toContainText('リンゴロン');
-  const monster = recruit.locator('.nq-recruit-stage img');
+  const monster = recruit.locator('.nq-recruit-stage canvas[data-model-id="aomori-ringoron"]');
   await expect(monster).toBeVisible();
   expect(await monster.evaluate((node) => getComputedStyle(node).animationName)).toContain('recruit-hop');
   await page.screenshot({ path: testInfo.outputPath('recruit-offer.png'), fullPage: true });

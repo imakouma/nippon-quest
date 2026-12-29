@@ -1,10 +1,22 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { show3dError } from '../require3d';
+import { MonsterThumbnail } from './MonsterThumbnail';
 import type { turntable } from '../../rendering/orchardBattle/turntable';
 import ja from '../../../content/i18n/orchard-battle.json';
 
 const front = -0.28;
 
-export function ModelViewer({ id, name }: { id: string; name: string }) {
+export function ModelViewer({
+  id,
+  name,
+  mode = 'picker',
+  className,
+}: {
+  id: string;
+  name?: string;
+  mode?: 'picker' | 'dex' | 'card';
+  className?: string;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const viewer = useRef<ReturnType<typeof turntable>>(undefined);
   const [enabled, setEnabled] = useState(false);
@@ -14,6 +26,7 @@ export function ModelViewer({ id, name }: { id: string; name: string }) {
   const drag = useRef<{ id: number; x: number; angle: number }>();
   const draw = (angle: number) => {
     yaw.current = angle;
+    if (canvas.current) canvas.current.dataset.yaw = angle.toFixed(3);
     viewer.current?.draw(angle);
   };
   const turn = (from: number, to: number, duration: number) => {
@@ -34,22 +47,27 @@ export function ModelViewer({ id, name }: { id: string; name: string }) {
   useEffect(() => {
     let disposed = false;
     const node = canvas.current!;
-    const lost = () => setReady('');
+    const lost = () => {
+      if (disposed) return;
+      setReady('');
+      if (mode !== 'picker') show3dError();
+    };
     node.addEventListener('webglcontextlost', lost);
     void import('../../rendering/orchardBattle/turntable')
       .then(({ turntable }) => {
         if (disposed) return;
         viewer.current = turntable(node);
-        setEnabled(!!viewer.current);
+        if (viewer.current) setEnabled(true);
+        else lost();
       })
-      .catch(() => setEnabled(false));
+      .catch(lost);
     return () => {
       disposed = true;
       node.removeEventListener('webglcontextlost', lost);
       cancelAnimationFrame(motion.current);
       viewer.current?.dispose();
     };
-  }, []);
+  }, [mode]);
   useEffect(() => {
     if (!enabled) return;
     drag.current = undefined;
@@ -57,20 +75,34 @@ export function ModelViewer({ id, name }: { id: string; name: string }) {
     if (viewer.current?.select(id)) {
       turn(-1.04, front, 690);
       setReady(id);
-    } else setReady('');
-  }, [enabled, id]);
+    } else {
+      setReady('');
+      if (mode !== 'picker') show3dError();
+    }
+  }, [enabled, id, mode]);
   const visible = ready === id;
   return (
     <>
+      {!visible && mode === 'dex' && <MonsterThumbnail id={id} />}
       <canvas
         ref={canvas}
-        width={560}
-        height={368}
-        class="picker-model"
+        width={mode === 'picker' ? 560 : 360}
+        height={mode === 'picker' ? 368 : 360}
+        class={mode === 'picker' ? 'picker-model' : className}
+        data-model-id={visible ? id : undefined}
+        aria-hidden={!name}
+        role={name ? 'img' : undefined}
         aria-label={name}
+        tabIndex={mode === 'dex' ? 0 : undefined}
+        onKeyDown={(event) => {
+          if (mode !== 'dex' || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+          event.preventDefault();
+          event.stopPropagation();
+          turn(yaw.current, yaw.current + ((event.key === 'ArrowLeft' ? -1 : 1) * Math.PI) / 4, 180);
+        }}
         hidden={!visible}
         onPointerDown={(e) => {
-          if (!e.isPrimary || e.button !== 0) return;
+          if (mode === 'card' || !e.isPrimary || e.button !== 0) return;
           cancelAnimationFrame(motion.current);
           e.currentTarget.setPointerCapture(e.pointerId);
           drag.current = { id: e.pointerId, x: e.clientX, angle: yaw.current };
@@ -87,7 +119,7 @@ export function ModelViewer({ id, name }: { id: string; name: string }) {
           drag.current = undefined;
         }}
       />
-      {visible && (
+      {visible && mode === 'picker' && (
         <button
           class="picker-spin"
           type="button"
