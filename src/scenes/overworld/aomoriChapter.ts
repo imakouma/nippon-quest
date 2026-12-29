@@ -94,6 +94,18 @@ export async function aomoriChapterBefore(field: AomoriStoryField, id: string): 
     if (!next) return false;
     await runActivity(field, next);
   }
+  if (id === 'towada') {
+    const [appearance, invitation, signal] = script.towada.before;
+    await field.talk(appearance!.dialogue.slice(0, 2));
+    await field.talk(aomoriRegionalPaper(appearance!.id, appearance!.dialogue.slice(2), game));
+    const choice = await field.choose(beats([invitation!], game), [
+      t('field.aomoriRoute.challenge'),
+      t('field.aomoriRoute.retryLater'),
+    ]);
+    if (choice !== 0) return false;
+    await field.talk(beats([signal!], game));
+    return true;
+  }
   if (id === 'final') {
     return (
       (await field.choose(
