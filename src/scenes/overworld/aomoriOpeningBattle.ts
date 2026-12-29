@@ -1,7 +1,6 @@
 import type Phaser from 'phaser';
 import { aomoriPaper } from './aomoriPaper';
 import type { Monster } from '../../core/content/schemas';
-import { FIELD_ELEVATION_DATA_KEY } from '../../core/world/terrainElevation';
 import type { Dir } from '../../rendering/characters';
 import { ensureMonsterTexture } from '../battle/monsterStage';
 import { completeAomoriFirstWild, isAomoriFirstWildPending } from '../../core/progression/battleTutorial';
@@ -62,13 +61,9 @@ export function positionKagurabiFollower(options: {
   facing: Dir;
   delta: number;
   sprite: Phaser.GameObjects.Image | undefined;
-  definition: Monster | undefined;
-}): Phaser.GameObjects.Image | undefined {
+  definition: Monster;
+}): Phaser.GameObjects.Image {
   const { scene, player, facing, delta, sprite, definition } = options;
-  if (!definition) {
-    sprite?.destroy();
-    return;
-  }
   const texture = ensureMonsterTexture(scene.textures, definition, definition.element, 32, false);
   if (sprite && sprite.texture.key !== texture) sprite.destroy();
   const guest =
@@ -78,7 +73,6 @@ export function positionKagurabiFollower(options: {
   const y = player.y + 5;
   const ratio = 1 - Math.exp(-delta / 100);
   guest.setPosition(guest.x + (x - guest.x) * ratio, guest.y + (y - guest.y) * ratio);
-  guest.setData(FIELD_ELEVATION_DATA_KEY, player.getData(FIELD_ELEVATION_DATA_KEY));
   return guest.setDepth(guest.y);
 }
 

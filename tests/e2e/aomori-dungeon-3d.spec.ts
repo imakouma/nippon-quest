@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, test, type Locator } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import dungeons from '../../experiments/aomori-3d/content/dungeons.json' with { type: 'json' };
 import world from '../../content/world/japan.json' with { type: 'json' };
 import { ENCLAVES } from '../../src/core/content/enclaves';
@@ -23,6 +23,106 @@ if (process.platform === 'darwin') {
 }
 
 type Stage = 'field' | 'dungeon' | 'secret' | 'enclave';
+
+function prepareGame(
+  area: Area,
+  stage: Stage,
+  mapKey: string,
+  position: { x: number; y: number },
+  facing: 'up' | 'down' | 'left' | 'right',
+) {
+  const id = area.id;
+  const game = createNewGame({ name: 'ハル', grade: 1 });
+  game.settings.movementControl = 'stick';
+  const progress = game.progress;
+  const island = world.islands.find((group) => group.areas.includes(id))!;
+  progress.currentIsland = island.id;
+  if (stage === 'field') {
+    progress.counters['story.chapter.' + island.id] = 1;
+    progress.eventsDone.push('arrive.' + island.id);
+  }
+  for (const earlier of world.islands) {
+    if (earlier.status !== 'playable' || earlier.order >= island.order) continue;
+    progress.islandsCleared.push(earlier.id);
+    progress.areaSigns.push(...earlier.areas);
+  }
+  progress.areaSigns.push(...island.areas.slice(0, island.areas.indexOf(id)));
+  if (id !== 'aomori') progress.counters[interPrefectureArrivalKey(id)] = 1;
+  progress.currentArea = id;
+  progress.currentMap = mapKey;
+  progress.position = position;
+  progress.fieldSnapshot.facing = facing;
+  if (stage === 'secret') {
+    progress.areaSigns.push(id);
+    progress.eventsDone.push(areaBossFlag(id));
+  }
+  progress.eventsDone.push(
+    'tutorial.battle-basics',
+    ...area.regions.filter((r) => r.boss).map((r) => regionBossFlag(id, r.id)),
+  );
+  Object.assign(progress.counters, {
+    'story.prologue': 1,
+    'story.hero-identity': 1,
+    'story.aomori.first-wild': 2,
+    'story.iwate-arrival': 1,
+    'story.musubi-dama.guide': 1,
+    'story.musubi-dama.complete': 1,
+    ['visit:' + mapKey]: 1,
+  });
+  return game;
+}
+
+async function resume(
+  page: Page,
+  game: ReturnType<typeof createNewGame>,
+  press: (target: Locator) => Promise<void>,
+) {
+  await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
+    times: 1,
+  });
+  await page.goto('/');
+  await seedFirstSaveSlot(page, game);
+  await press(page.getByRole('menuitem', { name: /つづきから/ }));
+  await press(page.getByRole('button', { name: /スロット 1/ }));
+}
+
+test('青森で一時同行中のカグラビが再開直後と移動後に3Dで見える', async ({
+  page,
+  hasTouch,
+  isMobile,
+}, info) => {
+  test.skip(process.platform !== 'darwin', '3D描画が有効な環境で検査する');
+  test.setTimeout(90000);
+  const size = page.viewportSize();
+  if (isMobile && size) await page.setViewportSize({ width: size.height, height: size.width });
+  const area: Area = JSON.parse(
+    readFileSync(new URL('../../content/prefectures/aomori.json', import.meta.url), 'utf8'),
+  );
+  const game = prepareGame(area, 'field', 'aomori-field', { x: 64 * 16, y: 69 * 16 }, 'left');
+  game.progress.counters['story.aomori.kagurabi'] = 1;
+  await resume(page, game, (target) => (hasTouch ? target.tap() : target.click()));
+  const view = page.locator('#aomori-field-3d');
+  await expect(view).toHaveAttribute('data-field-partner', 'iwate-kagurabi', { timeout: 45000 });
+  await expect(view).toBeVisible();
+  await expect(view).toHaveAttribute('data-field-tile', '64,69');
+  await expect(page.locator('#game-root canvas')).toHaveAttribute('data-input-ready', 'true');
+  if (hasTouch) {
+    const stick = page.locator('.nq-virtual-stick');
+    const box = await stick.boundingBox();
+    if (!box) throw new Error('移動スティックが表示されていません');
+    await stick.tap({ position: { x: box.width / 2, y: box.height * 0.84 } });
+    await expect(view).toHaveAttribute('data-field-tile', '64,70');
+  } else {
+    await page.keyboard.down('ArrowDown');
+    try {
+      await expect(view).toHaveAttribute('data-field-tile', '64,70');
+    } finally {
+      await page.keyboard.up('ArrowDown');
+    }
+  }
+  await expect(view).toHaveAttribute('data-field-partner', 'iwate-kagurabi');
+  await page.screenshot({ path: info.outputPath('guest-follow.png'), scale: 'css' });
+});
 
 function prepareChest(area: Area, stage: Stage, specialty?: string) {
   const id = area.id;
@@ -67,43 +167,14 @@ function prepareChest(area: Area, stage: Stage, specialty?: string) {
   });
   if (!approach) throw new Error(mapKey + ': no safe position by chest');
   const [dx, dy, facing] = approach;
-  const game = createNewGame({ name: 'ハル', grade: 1 });
-  game.settings.movementControl = 'stick';
-  const progress = game.progress;
-  const island = world.islands.find((group) => group.areas.includes(id))!;
-  progress.currentIsland = island.id;
-  if (stage === 'field') {
-    progress.counters['story.chapter.' + island.id] = 1;
-    progress.eventsDone.push('arrive.' + island.id);
-  }
-  for (const earlier of world.islands) {
-    if (earlier.status !== 'playable' || earlier.order >= island.order) continue;
-    progress.islandsCleared.push(earlier.id);
-    progress.areaSigns.push(...earlier.areas);
-  }
-  progress.areaSigns.push(...island.areas.slice(0, island.areas.indexOf(id)));
-  if (id !== 'aomori') progress.counters[interPrefectureArrivalKey(id)] = 1;
-  progress.currentArea = id;
-  progress.currentMap = mapKey;
-  progress.position = { x: chest.x + dx * map.tilewidth, y: chest.y + dy * map.tileheight };
-  progress.fieldSnapshot.facing = facing;
-  if (stage === 'secret') {
-    progress.areaSigns.push(id);
-    progress.eventsDone.push(areaBossFlag(id));
-  }
-  progress.eventsDone.push(
-    'tutorial.battle-basics',
-    ...area.regions.filter((r) => r.boss).map((r) => regionBossFlag(id, r.id)),
+  const game = prepareGame(
+    area,
+    stage,
+    mapKey,
+    { x: chest.x + dx * map.tilewidth, y: chest.y + dy * map.tileheight },
+    facing,
   );
-  Object.assign(progress.counters, {
-    'story.prologue': 1,
-    'story.hero-identity': 1,
-    'story.aomori.first-wild': 2,
-    'story.iwate-arrival': 1,
-    'story.musubi-dama.guide': 1,
-    'story.musubi-dama.complete': 1,
-    ['visit:' + mapKey]: 1,
-  });
+  const { progress } = game;
   const tile = [progress.position.x / map.tilewidth, progress.position.y / map.tileheight].join(',');
   return { game, tile, itemId, count, stamp, key: mapKey + ':' + chest.name };
 }
@@ -118,13 +189,7 @@ function checkChest(area: Area, stage: Stage, name: string, specialty?: string) 
       if (isMobile && size) await page.setViewportSize({ width: size.height, height: size.width });
       const press = (target: Locator) => (hasTouch ? target.tap() : target.click());
       const { game, tile, itemId, count, stamp, key } = prepareChest(area, stage, specialty);
-      await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
-        times: 1,
-      });
-      await page.goto('/');
-      await seedFirstSaveSlot(page, game);
-      await press(page.getByRole('menuitem', { name: /つづきから/ }));
-      await press(page.getByRole('button', { name: /スロット 1/ }));
+      await resume(page, game, press);
       const field = page.locator('#game-root canvas');
       await expect(field).toHaveAttribute('data-player-tile', tile, { timeout: 45_000 });
       // The optional accelerated layer is deliberately disabled on software-only CI runners.
