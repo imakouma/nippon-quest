@@ -131,6 +131,7 @@ export function mountChests(
   height: (x: number, z: number) => number = () => 0,
   landmarks: readonly T.Box3[] = [],
 ) {
+  const chestBounds: T.Box3[] = [];
   const chests = placements.map(({ x, z, id }) => {
     const chest = makeTreasure();
     chest.root.name = id;
@@ -145,10 +146,16 @@ export function mountChests(
         chest.root.position.z += 0.14;
       }
     }
+    // Keep the actor placement stable when a saved or newly opened lid swings back.
+    const bounds = new T.Box3().setFromObject(chest.root);
+    chest.setOpen(true);
+    chestBounds.push(bounds.expandByObject(chest.root));
+    chest.setOpen(false);
     scene.add(chest.root);
     return { ...chest, x, z, opened: false };
   });
   return {
+    chestBounds,
     setChest(x: number, z: number, opened: boolean) {
       const chest = chests.find((c) => c.x === Math.round(x) && c.z === Math.round(z));
       if (!chest || chest.opened === opened) return;
