@@ -2,7 +2,7 @@ import * as T from 'three';
 import town from '../../maps/aomori-town.json';
 import { createRng } from '../../src/core/rng';
 import { brook, groundLevel, shoreDistance, townRoad } from './appleTownGround';
-import { orchardTree, Scenery, clearRoad } from './scenery';
+import { orchardTree, Scenery, clearRoad, stampPlant } from './scenery';
 
 const { width, height } = town;
 const rock = new T.DodecahedronGeometry(0.5);
@@ -13,8 +13,7 @@ const post = new T.CylinderGeometry(0.45, 0.5, 1, 8);
 const bud = new T.OctahedronGeometry(0.5);
 const hull = new T.CylinderGeometry(0.5, 0.34, 1, 10);
 
-export function addTownLandscape(world: Scenery, plants = world) {
-  const identity = new T.Matrix4();
+export function addTownLandscape(world: Scenery, plants = world, buildings: readonly T.Box3[] = []) {
   const rng = createRng('apple-town:groves');
   const put = world.put.bind(world);
   const apples = [0, 1, 2].map(orchardTree);
@@ -26,7 +25,7 @@ export function addTownLandscape(world: Scenery, plants = world) {
     pen.updateMatrix();
     const model = new Scenery();
     model.stamp(rng.pick(apples), pen.matrix);
-    plants.stamp(clearRoad(model, x, z, townRoad), identity);
+    stampPlant(plants, clearRoad(model, x, z, townRoad), x, z, buildings);
   }
 
   function tree(x: number, z: number, h: number, evergreen: boolean) {
@@ -63,7 +62,7 @@ export function addTownLandscape(world: Scenery, plants = world) {
       }
       put(crown, tones[2]!, x - 0.06 * h, y + h * 0.85, z, h * 0.55, h * 0.37, h * 0.52);
     }
-    plants.stamp(clearRoad(model, x, z, townRoad), identity);
+    stampPlant(plants, clearRoad(model, x, z, townRoad), x, z, buildings);
   }
 
   function wildflowers(x: number, z: number) {
@@ -143,7 +142,7 @@ export function addTownLandscape(world: Scenery, plants = world) {
     for (const sign of [-1, 1]) {
       const x = brook(z) + sign * (1.42 + 0.24 * Math.sin(z * 0.65) + rng.next() * 0.4);
       const r = 0.18 + rng.next() ** 2 * 0.75;
-      put(
+      plants.put(
         rock,
         rng.pick([0x77837a, 0x9ca18b, 0xb3b09a, 0x6d7873]),
         x,

@@ -16,19 +16,22 @@ const roofIds = new Set<number>(TOWN_ROOFS);
 const walls = new Set([19, 20, 21]);
 
 /** Decorate the original walkable map in the field renderer's tile coordinates. */
-export function buildAppleTown(world: Scenery, fixtures: Scenery) {
+export function buildAppleTown(world: Scenery, fixtures: Scenery, plants = world, buildings: T.Box3[] = []) {
   const tiles = town.layers.find((layer) => layer.name === 'background')?.data ?? [];
   const decorations = town.layers.find((layer) => layer.name === 'decor')?.data ?? [];
   const { width, height } = town;
-  addTownLandscape(world);
+
   const house = new Scenery();
   house.model(createCottage());
   const transform = new T.Matrix4();
   const size = new T.Vector3();
   const position = new T.Vector3();
   const rotation = new T.Quaternion();
-  const stamp = (model: Scenery, x: number, z: number, w: number, h: number, d: number) =>
-    world.stamp(model, transform.compose(position.set(x, 0, z), rotation, size.set(w, h, d)));
+  const stamp = (model: Scenery, x: number, z: number, w: number, h: number, d: number) => {
+    transform.compose(position.set(x, 0, z), rotation, size.set(w, h, d));
+    buildings.push(model.bounds().applyMatrix4(transform));
+    world.stamp(model, transform);
+  };
 
   tiles.forEach((id, i) => {
     const x = i % width;
@@ -44,6 +47,7 @@ export function buildAppleTown(world: Scenery, fixtures: Scenery) {
     stamp(house, x + (w - 1) / 2, (z + end - 1) / 2, w / 5.35, 1.06, (end - z) / 3.12);
   });
 
+  addTownLandscape(world, plants, buildings);
   decorations.forEach((id, i) => {
     if (!id) return;
     const x = i % width;
