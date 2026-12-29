@@ -111,6 +111,10 @@ node experiments/aomori-3d/check-trees.mjs http://127.0.0.1:4213/
 
 ## 本編のりんごの町
 
+[建物の外観](../experiments/aomori-3d/appleTownBuildings.ts)を7施設の用途と民家4種類の間取りに合わせた。りんご屋は果実の看板と箱売りの店先、宿屋は二階の回廊と提灯、鍛冶屋は煙突と炉で見分けられる。18戸とも原図の扉のマスに玄関を合わせている。広場南側の石畳 (25,18) と (27,18) は、移転前の交換所の柱の判定を外して大通りから歩けるようにした。
+
+2D本編でも、実際の店員と扉の位置を使って[7施設の店先](../src/rendering/overworld/appleShopfronts.ts)を描く。PCの3D散策では7施設すべてを出入りできた。iPhone 13・Pixel 5相当の横画面では、りんご屋と鍛冶屋に出入りでき、残っている屋台の手前で止まった。本編の「つづきから」でも3環境とも広場南の2マスを通過し、りんご屋の壁で止まり、玄関から出入りして店主と会話できた。2D表示では宿屋とりんご屋を並べて確認した。
+
 [町の原図](../maps/aomori-town.json)の地面・屋根・装飾を[3Dの町並み](../experiments/aomori-3d/appleTown.ts)に対応付ける。青森フィールドと同じカメラと、主人公・ミチル、瓦屋根、果樹のモデルを使う。通行、住人との会話、買い物、出入口は本編の処理を使う。WebGL 2 のハードウェア描画が利用できない場合は既存の町画面を表示する。
 
 町の3D表示は [PR #323](https://github.com/imakouma/nippon-quest/pull/323)、道と町外れの景観は [PR #330](https://github.com/imakouma/nippon-quest/pull/330) で公開。
