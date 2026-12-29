@@ -3,6 +3,26 @@ import type { DungeonPlan } from './plan';
 // The walkable surface and its waterline are chosen together, including in the blue ice cave.
 export function cavernStyle(id: DungeonPlan['id']) {
   switch (id) {
+    case 'ehime':
+      return {
+        kind: 'sea',
+        core: 0x1c3850,
+        foot: 0x267478,
+        seam: 0xa2eaca,
+        cliffs: [0x698392, 0x587083, 0x47627b],
+        rims: [0xc6d4bb, 0x9db7a7, 0xaac9cb],
+        tones: ['#338c8a', '#499f98', '#308a90', '#5dada6'],
+      };
+    case 'nagasaki':
+      return {
+        kind: 'sea',
+        core: 0x172544,
+        foot: 0x215672,
+        seam: 0x81cddd,
+        cliffs: [0x545975, 0x624d59, 0x736875],
+        rims: [0xbda798, 0x928092, 0xc5af95],
+        tones: ['#30658d', '#41859e', '#3e759e', '#438da2'],
+      };
     case 'yamanashi':
       return {
         kind: 'ice',

@@ -1,4 +1,4 @@
-import { isWalkDungeon } from '../../src/shared/walkDungeons';
+import { dungeonFromQuery } from '../../src/shared/walkDungeons';
 import { townFromQuery } from '../../src/shared/walkTowns';
 import { displayText } from '../../src/ui/ruby';
 import { Orbit, Walk } from './walk';
@@ -16,7 +16,7 @@ import { createFieldRenderer, type FieldPose } from './renderer';
 
 function play(context: WebGL2RenderingContext) {
   const renderer = createFieldRenderer(canvas, context, orbit);
-  const ui = mountFieldUi(canvas, walk, orbit, renderer.guide);
+  const ui = mountFieldUi(canvas, walk, orbit, renderer.guide, renderer.boxes?.setChest);
   const pose = (): FieldPose => ({
     ...walk.position(),
     facing: walk.facing,
@@ -49,11 +49,11 @@ function showError() {
 async function startWalk(gl: WebGL2RenderingContext) {
   const query = new URLSearchParams(location.search);
   const town = townFromQuery(query);
-  const dungeon = query.get('dungeon');
+  const dungeon = dungeonFromQuery(query.get('dungeon'));
   if (town) {
     const { playTown } = await import('./interior/town');
     playTown(canvas, gl, town);
-  } else if (isWalkDungeon(dungeon)) {
+  } else if (dungeon) {
     const { playDungeon } = await import('./dungeon/play');
     playDungeon(canvas, gl, dungeon, query.get('spot'));
   } else play(gl);

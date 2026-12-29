@@ -29,6 +29,7 @@ import type { Orbit, Point } from './walk';
 
 export type Screen = 'field' | 'menu' | 'map' | 'sign' | 'settings' | 'save' | 'bag' | 'skills' | 'unit';
 interface Props {
+  reward?: string;
   screen: Screen;
   show: (screen: Screen) => void;
   tile: Point;
@@ -42,11 +43,13 @@ interface Props {
 function Panel({
   title,
   children,
+  action,
   close,
   back,
 }: {
   title: string;
   children: ComponentChildren;
+  action?: ComponentChildren;
   close: () => void;
   back?: boolean;
 }) {
@@ -74,6 +77,7 @@ function Panel({
       >
         <div class="nq-menu-head">
           <RubyLabel class="nq-menu-title" text={title} />
+          {action}
           <button class="nq-back" onClick={close}>
             {back ? '← ' + t('ui.back') : '× ' + t('ui.close')}
           </button>
@@ -210,7 +214,7 @@ function loadTrialContent() {
   ));
 }
 
-export function TrialMenu({ screen, show, tile, orbit, grid, toggleGrid, remember, restore }: Props) {
+export function TrialMenu({ screen, reward, show, tile, orbit, grid, toggleGrid, remember, restore }: Props) {
   const [catalog, setCatalog] = useState<ContentIndex>();
   const [catalogFailed, setCatalogFailed] = useState(false);
   const [focusUnit, setFocusUnit] = useState<string>();
@@ -259,7 +263,13 @@ export function TrialMenu({ screen, show, tile, orbit, grid, toggleGrid, remembe
     return (
       <Panel title={place?.name ?? area.name} close={close}>
         {place?.travel?.labelKey && <RubyLabel text={t(place.travel.labelKey)} />}
-        <RubyLabel text={place?.detail ?? regionName(tile)} />
+        {reward && <RubyLabel text={reward} />}
+        {(!reward || place?.detail) && <RubyLabel text={place?.detail ?? regionName(tile)} />}
+        {place?.secret && (
+          <a class="nq-opt trial-crossing" href={'?dungeon=' + place.secret + '-secret'}>
+            <RubyLabel text={northernRooms.to.replace('{place}', place.name)} />
+          </a>
+        )}
         {place?.dungeon && <DungeonLink id={place.dungeon} />}
         {place?.town && (
           <a class="nq-opt" href={townRoute(place.town)}>
@@ -276,7 +286,21 @@ export function TrialMenu({ screen, show, tile, orbit, grid, toggleGrid, remembe
   }
   if (screen === 'map')
     return (
-      <Panel title={mapTitle} close={close}>
+      <Panel
+        title={mapTitle}
+        close={close}
+        action={
+          isWalkDungeon(regionId) && (
+            <a
+              class="nq-opt trial-secret"
+              title={displayText(area.secret.name)}
+              href={'?dungeon=' + regionId + '-secret'}
+            >
+              <RubyLabel text={labels.secretRoute} />
+            </a>
+          )
+        }
+      >
         <FieldPlan tile={tile} />
       </Panel>
     );

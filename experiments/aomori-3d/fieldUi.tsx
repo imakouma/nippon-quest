@@ -1,7 +1,7 @@
 import { render } from 'preact';
 import '../../src/ui/app.css';
 import { FieldHud } from '../../src/ui/field/FieldUi';
-import { setDictionary, t } from '../../src/ui/i18n';
+import { format, setDictionary, t } from '../../src/ui/i18n';
 import dictionary from '../../content/i18n/ja.json';
 import labels from './content/ja.json';
 import { FieldInput, swipeTurn } from './input';
@@ -15,6 +15,7 @@ export function mountFieldUi(
   walk: Walk,
   orbit: Orbit,
   guide: { visible: boolean },
+  setChest?: (x: number, z: number, opened: boolean) => void,
 ) {
   setDictionary(dictionary);
   const layer = document.getElementById('ui-layer')!;
@@ -24,6 +25,23 @@ export function mountFieldUi(
   let checkpoint: Walk['tile'] | undefined;
   let opener: HTMLButtonElement | null = null;
   const nearSign = () => nearbyPlace(walk.tile);
+
+  const opened = new Set<string>();
+  let reward: string | undefined;
+  function inspect() {
+    if (walk.moving) return;
+    const chest = nearSign()?.treasure;
+    reward = undefined;
+    if (chest) {
+      if (opened.has(chest.id)) reward = dictionary.field.chestEmpty;
+      else {
+        opened.add(chest.id);
+        setChest?.(chest.x, chest.z, true);
+        reward = format(dictionary.field.chestOpen, { item: chest.item, n: chest.quantity });
+      }
+    }
+    show('sign');
+  }
 
   function show(next: Screen) {
     if (screen === 'field') {
@@ -39,6 +57,8 @@ export function mountFieldUi(
   }
 
   function update() {
+    const place = nearSign();
+    canvas.dataset.opened = String(opened.size);
     render(
       <>
         <div class="field-controls" hidden={screen !== 'field'}>
@@ -53,13 +73,21 @@ export function mountFieldUi(
             onAreaMap={() => show('map')}
             onJournal={() => show('map')}
             action={
-              nearSign() ? { kind: 'inspect', label: labels.inspect, onActivate: () => show('sign') } : null
+              place
+                ? {
+                    kind: 'inspect',
+                    label:
+                      place.treasure && !opened.has(place.treasure.id) ? labels.openChest : labels.inspect,
+                    onActivate: inspect,
+                  }
+                : null
             }
           />
         </div>
         {screen !== 'field' && (
           <TrialMenu
             screen={screen}
+            reward={reward}
             show={show}
             tile={walk.tile}
             orbit={orbit}
@@ -101,7 +129,7 @@ export function mountFieldUi(
       !(e.target instanceof HTMLButtonElement)
     ) {
       e.preventDefault();
-      show('sign');
+      inspect();
     }
   });
   window.addEventListener('keyup', (e) => input.key(e.code, false));

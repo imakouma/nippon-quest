@@ -3,7 +3,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { createRng } from '../../src/core/rng';
 import { STAIRS_TILE } from '../../src/core/world/ground';
 import { cardinal, crops, paintGround, path, sand } from './groundTexture';
-import { regionId, background, fieldWidth, fieldHeight, height, tileAt, walkable } from './field';
+import { field } from './field';
 import type { Scenery } from './scenery';
 
 const cube = new T.BoxGeometry();
@@ -18,7 +18,8 @@ const seams = [
   [0x914d31, 0xa35d39, 0x8a4b34],
 ];
 
-export function buildGround(world: Scenery, occupied: ReadonlySet<number>) {
+export function buildGround(world: Scenery, occupied: ReadonlySet<number>, source = field) {
+  const { id: regionId, background, fieldWidth, fieldHeight, height, tileAt, walkable } = source;
   const rng = createRng(regionId + ':blossoms');
   const soil = createRng(regionId + ':earth');
   const positions: number[] = [],
@@ -326,7 +327,7 @@ export function buildGround(world: Scenery, occupied: ReadonlySet<number>) {
   surface.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2));
   surface.setIndex(indices);
   surface.computeVertexNormals();
-  const grass = new T.Mesh(surface, new T.MeshLambertMaterial({ map: paintGround(occupied) }));
+  const grass = new T.Mesh(surface, new T.MeshLambertMaterial({ map: paintGround(occupied, source) }));
   grass.receiveShadow = true;
   const guide = new T.LineSegments(
     new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(grid, 3)),

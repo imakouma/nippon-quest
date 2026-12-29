@@ -2,11 +2,12 @@ import * as T from 'three';
 import { createRng } from '../../../src/core/rng';
 import type { DungeonPlan } from './plan';
 
-// The join positions and mat bindings follow fieldArt 50–51 and dungeonTiles 237–238.
+// The join positions and mat bindings follow fieldArt 50–51 and dungeonTiles 237–242.
 export function hallFloor(plan: DungeonPlan) {
   const { width, height, wall, decor, background } = plan;
-  const wood = plan.id === 'iwate';
-  const inuyama = plan.id === 'aichi';
+  const temple = background.includes(50);
+  const residence = background.includes(241);
+  const inuyama = plan.id === 'aichi' && !plan.secret;
   const grain = createRng(plan.id + ':floor');
   const canvas = document.createElement('canvas');
   const size = 40;
@@ -14,22 +15,35 @@ export function hallFloor(plan: DungeonPlan) {
   canvas.height = height * size;
   const c = canvas.getContext('2d')!;
   c.scale(size, size);
-  const seams = wood ? [5, 11, 3, 13] : [8, 3, 12];
-  const stains = wood
+  const seams = temple || residence ? [5, 11, 3, 13] : [8, 3, 12];
+  const stains = temple
     ? ['#ad6040', '#ad6540', '#b06943', '#b16b48', '#ba7246']
-    : inuyama
-      ? ['#a66841', '#b3784c', '#a87045', '#ad734d', '#af7652']
-      : ['#cc8c58', '#cf9767', '#d39c6a', '#d49c64', '#d19a60'];
+    : residence
+      ? ['#895337', '#a2603d', '#985238', '#9f6240', '#a36a42']
+      : inuyama
+        ? ['#a66841', '#b3784c', '#a87045', '#ad734d', '#af7652']
+        : ['#cc8c58', '#cf9767', '#d39c6a', '#d49c64', '#d19a60'];
   const rect = (color: string, x: number, y: number, w: number, h: number) => {
     c.fillStyle = color;
     c.fillRect(x, y, w, h);
   };
   function tatami() {
-    rect(wood ? '#dfb972' : inuyama ? '#bbbf86' : '#adb96c', 0, 0, 1, 1);
+    const straw = residence
+      ? grain.pick(['#bcb875', '#b1b473', '#babc77', '#c2bc80'])
+      : temple
+        ? '#dfb972'
+        : inuyama
+          ? '#bbbf86'
+          : '#adb96c';
+    rect(straw, 0, 0, 1, 1);
     for (let j = 0; j < size; j += 2) rect('#fff7ba42', 0, j / size, 1, 1 / size);
     for (let i = 1; i < 6; i++) rect('#62391922', i / 6, 0, 0.018, 1);
+    if (residence) {
+      // The narrow indigo binding runs around all four sides of a house mat.
+      for (const x of [0, 0.975]) rect('#26374a', x, 0, 0.025, 1);
+    }
     for (const z of [0, 0.925]) {
-      rect(wood ? '#254f43' : inuyama ? '#35475b' : '#ad6927', 0, z, 1, 0.075);
+      rect(temple ? '#254f43' : residence || inuyama ? '#35475b' : '#ad6927', 0, z, 1, 0.075);
       for (let k = 0; k < 10; k++) rect('#ffe79cc0', k / 10 + 0.03, z + 0.025, 0.04, 0.025);
     }
   }
@@ -53,7 +67,7 @@ export function hallFloor(plan: DungeonPlan) {
     if (wall(x, z)) return;
     c.save();
     c.translate(x, z);
-    if (gid === 51 || gid === 238) tatami();
+    if (gid === 51 || gid === 238 || gid === 241) tatami();
     else planks();
     // Soft contact shadows against all four walls, independent of sun direction.
     for (const [dx, dz] of [
@@ -87,6 +101,7 @@ export function hallFloor(plan: DungeonPlan) {
     const x = (i % width) + 0.5,
       z = Math.floor(i / width) + 0.5;
     if (gid === 54) wash(x, z + 0.7, 1.88, '#ffad37cc');
+    if (gid === 265) wash(x, z, 2.1, '#ffb44fe0');
     if ([28, 59, 262, 263].includes(gid)) wash(x, z, 1.72, '#ffd064c4');
     if (gid !== 54) wash(x, z, 0.72, '#1d0d1cea');
   });

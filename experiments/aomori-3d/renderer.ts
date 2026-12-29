@@ -1,4 +1,4 @@
-import type { DungeonId } from '../../src/shared/walkDungeons';
+import type { DungeonRoute } from '../../src/shared/walkDungeons';
 import type { TownId } from '../../src/shared/walkTowns';
 import { buildNorthernTown } from './northernTown';
 import * as T from 'three';
@@ -6,14 +6,15 @@ import { createRng } from '../../src/core/rng';
 import type { HeroAppearance } from '../../src/rendering/characters';
 import { addFieldHero } from './fieldHero';
 import { buildGround } from './land';
-import { buildRiver } from './river';
+import { buildFieldRiver } from './river';
 import { buildVegetation, Scenery } from './scenery';
 import { buildBuildings } from './buildings';
 import { buildDungeon } from './dungeon/view';
 import { buildAppleTown } from './appleTown';
 import { buildLandmarks } from './landmarks';
 
-import { start, height } from './field';
+import { mountChests } from './dungeon/treasure';
+import { field } from './field';
 import type { Orbit } from './walk';
 
 const angles = { north: Math.PI, south: 0, west: -Math.PI / 2, east: Math.PI / 2 };
@@ -87,8 +88,10 @@ export function createFieldRenderer(
   orbit: Orbit,
   appearance?: HeroAppearance,
   town?: TownId,
-  dungeon?: DungeonId,
+  dungeon?: DungeonRoute,
+  source = field,
 ) {
+  const { start, height } = source;
   const renderer = new T.WebGLRenderer({ canvas, context, antialias: true, alpha: false });
   renderer.shadowMap.enabled = true;
   // Keep the shadow texels fixed during a step. Follow in whole neighbourhoods.
@@ -117,7 +120,7 @@ export function createFieldRenderer(
   guide.visible = false;
   let groundMaterial: T.MeshLambertMaterial;
   let updateWater: ((now: number) => void) | undefined;
-  const cave = dungeon ? buildDungeon(scene, refreshShadows, dungeon) : undefined;
+  const cave = dungeon ? buildDungeon(scene, refreshShadows, dungeon.id, dungeon.secret) : undefined;
   if (cave) {
     scene.background = new T.Color(0x101020);
     sky.color.set(cave.cool ? 0x94c9ed : 0xd0d5ff);
@@ -133,11 +136,11 @@ export function createFieldRenderer(
     scene.add(layout.ground, layout.river.group);
     updateWater = layout.river.animate;
   } else {
-    const { occupied, bounds } = buildLandmarks(ground, fixtures);
-    const { grass, guide: fieldGuide } = buildGround(ground, occupied);
-    const buildingBounds = buildBuildings(ground);
-    const vegetation = buildVegetation(occupied, [...bounds, ...buildingBounds]);
-    const river = buildRiver();
+    const { occupied, bounds } = buildLandmarks(ground, fixtures, source);
+    const { grass, guide: fieldGuide } = buildGround(ground, occupied, source);
+    const buildingBounds = buildBuildings(ground, source);
+    const vegetation = buildVegetation(occupied, [...bounds, ...buildingBounds], source);
+    const river = buildFieldRiver(source);
     groundMaterial = grass.material;
     updateWater = (now) => river.animate(now);
     fieldGuide.visible = true;
@@ -145,6 +148,11 @@ export function createFieldRenderer(
     scene.add(grass, river.group, vegetation);
   }
   scene.add(guide, ground.finish(terrainPaint), fixtures.finish(fixturePaint));
+  const boxes =
+    cave ??
+    (!town && source.treasures.length
+      ? mountChests(scene, source.treasures, refreshShadows, height)
+      : undefined);
   const hero = addFieldHero(scene, appearance);
   const focus = new T.Vector3();
   const noise = createRng('aomori:surface');
@@ -188,7 +196,7 @@ export function createFieldRenderer(
   let viewportHeight = 0;
   let last = performance.now();
   const target = new T.Vector3(start.x, height(start.x, start.z) + 1.15, start.z);
-  let snapToPlayer = !!town || !!dungeon;
+  let snapToPlayer = !!town || !!dungeon || source !== field;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let lastView = '';
   let overhead = 0;
@@ -220,8 +228,8 @@ export function createFieldRenderer(
     updateWater?.(now / 1000);
     cave?.animate(reduced.matches ? 0 : now / 1000, orbit.angle, x, z);
 
-    if (cave) {
-      const overlap = cave.chestOverlap(x, z, orbit.angle);
+    if (boxes) {
+      const overlap = boxes.chestOverlap(x, z, orbit.angle);
       overhead =
         snapToPlayer || reduced.matches ? overlap : T.MathUtils.damp(overhead, overlap, 11, delta / 1000);
     }
@@ -263,6 +271,8 @@ export function createFieldRenderer(
   return {
     frame,
     dungeon: cave,
+    boxes,
+    height,
     guide,
     scene,
     dispose,
