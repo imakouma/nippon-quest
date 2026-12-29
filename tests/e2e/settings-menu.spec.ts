@@ -53,6 +53,7 @@ test('カードで変更した音量と移動操作の設定が保存される',
   await bgm.fill('0.3');
   await bgm.press('ArrowRight');
   await expect(bgm).toHaveValue('0.35');
+  await expect(bgm).toBeFocused();
   await bgm.press('ArrowLeft');
   await expect(bgm).toHaveValue('0.3');
   await settings.getByRole('slider', { name: /こうかおん/ }).fill('0.4');

@@ -39,9 +39,12 @@ export function SettingsOverlay({
     stepDirection.current = null;
   };
   const dialogRef = useRef<HTMLElement>(null);
-  // 保護者画面から戻った直後も、次のフレームでカードに移るまで Escape を受け取る。
-  useLayoutEffect(() => dialogRef.current?.focus(), []);
-  useModalFocus(dialogRef, page ? '.nq-settings-back' : `[data-settings-page="${lastPage.current}"]`);
+  // 画面の切り替え時に選択を確定し、後から操作中のスライダーから奪わない。
+  useModalFocus(dialogRef, ':scope', true, { preserveFocusedChild: true });
+  useLayoutEffect(() => {
+    const target = page ? '.nq-settings-back' : `[data-settings-page="${lastPage.current}"]`;
+    dialogRef.current?.querySelector<HTMLElement>(target)?.focus();
+  }, [page]);
   const back = () => {
     resetPracticeInput();
     setPlaying(false);
