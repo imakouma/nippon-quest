@@ -815,28 +815,22 @@ test('東日本の相手を選び、二段階の変身を見てから別の相�
 test('戦闘で画像の読み込み後に回答へフォーカスする', async ({ page }) => {
   const { width, height } = page.viewportSize()!;
   await page.setViewportSize({ width: height, height: width });
-  await page.goto('/?debug=battle&enemy=aomori-ringoron&lv=8');
+  // 戦闘開始時の先読みでも同じ画像を使う。入場前から時計の通信だけを保留する。
+  let releaseClock!: () => void;
+  const clockReady = new Promise<void>((resolve) => {
+    releaseClock = resolve;
+  });
+  await page.route('**/questions/sansu/g1/tokei/clock-03-30.svg', async (route) => {
+    await clockReady;
+    await route.continue();
+  });
+  await page.goto('/?debug=battle&enemy=aomori-ringoron&lv=8', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
   await page.evaluate(() => {
     const scene = window.__nq.scene.getScene('Battle') as unknown as {
       bank: QuestionBank;
 
       runQuestion(query: QuestionQuery, title: string, subject: string, hint: string): Promise<unknown>;
-    };
-    const decode = Image.prototype.decode;
-    Image.prototype.decode = function () {
-      return new Promise<void>((resolve, reject) => {
-        window.addEventListener(
-          'nq-test-decode',
-          () => {
-            Image.prototype.decode = decode;
-            void decode.call(this).then(resolve, reject);
-          },
-          {
-            once: true,
-          },
-        );
-      });
     };
     void scene.runQuestion(
       {
@@ -854,11 +848,15 @@ test('戦闘で画像の読み込み後に回答へフォーカスする', async
     );
   });
   const question = page.getByRole('dialog', { name: 'とけい' });
-  await expect(question.locator('.nq-question-image-loading')).toBeVisible();
-  await expect(question.locator('.nq-question-pending .nq-q-prompt')).toBeVisible();
-  await expect(question.locator('.nq-timer-fill')).toHaveCount(0);
-  await expect(question).toBeFocused();
-  await page.evaluate(() => window.dispatchEvent(new Event('nq-test-decode')));
+  try {
+    await expect(question.locator('.nq-question-image-loading')).toBeVisible();
+    await expect(question.locator('.nq-question-pending .nq-q-prompt')).toBeVisible();
+    await expect(question.locator('.nq-timer-fill')).toHaveCount(0);
+    await expect(question).toBeFocused();
+  } finally {
+    releaseClock();
+  }
+  await expect(question.locator('.nq-q-prompt-img')).toBeVisible();
   await expect(question.locator('.nq-choice').first()).toBeFocused();
   await question.locator('.nq-choice').first().tap();
   await expect(question.locator('.nq-review-next')).toBeVisible();
