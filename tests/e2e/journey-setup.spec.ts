@@ -8,7 +8,8 @@ test('旅の準備は見た目が重ならず、名前は物語の中で決め�
 
   await expect(page.getByRole('textbox', { name: 'なまえ' })).toHaveCount(0);
   const lookRows = page.locator('.nq-step-options');
-  await expect(lookRows).toHaveCount(2);
+  await expect(lookRows).toHaveCount(1);
+  await expect(lookRows.getByRole('button', { name: /^たいけい：/ })).toHaveCount(4);
   for (const row of await lookRows.all()) {
     const label = await row.locator(':scope > span').boundingBox();
     const picker = await row.locator(':scope > div').boundingBox();

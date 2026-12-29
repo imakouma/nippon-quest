@@ -7,8 +7,9 @@ import {
   HERO_DETAIL_W,
   HERO_FACE_SHAPES,
   heroDetailSheet,
+  heroHeadOffset,
 } from '../../rendering/heroHighDetail';
-import { HARU_APPEARANCE } from '../../shared/haruAppearance';
+import { HARU_APPEARANCE, HARU_BODY_TYPE_COUNT } from '../../shared/haruAppearance';
 import { PALETTES, STEPS } from '../appearanceOptions';
 import { HaruPreview } from '../HaruPreview';
 import { t } from '../i18n';
@@ -17,20 +18,24 @@ import './title.css';
 
 type Appearance = NonNullable<NewGameOptions['appearance']>;
 type LookPart = keyof Appearance;
-type ShapePart = 'hairStyle' | 'eyes' | 'faceShape';
+type ShapePart = keyof typeof SHAPES;
+
+// The walking sheet reserves headroom above the sprite that the setup portrait can omit.
+const PORTRAIT_TOP = 28;
 
 const SHAPES = {
+  bodyType: {
+    count: HARU_BODY_TYPE_COUNT,
+    crop: [0, PORTRAIT_TOP, HERO_DETAIL_W, HERO_DETAIL_H - PORTRAIT_TOP],
+  },
   hairStyle: { count: HERO_HAIR_STYLES, crop: [16, 36, 64, 43] },
   eyes: { count: HERO_EYE_STYLES, crop: [32, 65, 34, 17] },
   faceShape: { count: HERO_FACE_SHAPES, crop: [23, 55, 52, 34] },
 } as const;
-// The walking sheet reserves headroom above the sprite that the setup portrait can omit.
-const PORTRAIT_TOP = 28;
 
 function AvatarPreview({ appearance, part }: { appearance: Appearance; part?: ShapePart }) {
-  const [x, y, width, height] = part
-    ? SHAPES[part].crop
-    : [0, PORTRAIT_TOP, HERO_DETAIL_W, HERO_DETAIL_H - PORTRAIT_TOP];
+  const [x, top, width, height] = SHAPES[part ?? 'bodyType'].crop;
+  const y = top + (part && part !== 'bodyType' ? heroHeadOffset(appearance.bodyType) : 0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -75,11 +80,13 @@ export function NewGameSetup({
   onCancel: () => void;
   onStart: (options: NewGameOptions) => void;
 }) {
-  const [appearance, setAppearance] = useState<Appearance>(HARU_APPEARANCE);
+  const [appearance, setAppearance] = useState<Appearance>({ ...HARU_APPEARANCE, bodyType: 0 });
+  const [bodies, setBodies] = useState<string[]>([]);
   const [cuts, setCuts] = useState<string[]>([]);
   const [eyes, setEyes] = useState<string[]>([]);
   const [faces, setFaces] = useState<string[]>([]);
-  const thumbnails = { hairStyle: cuts, eyes, faceShape: faces };
+  const thumbnails = { bodyType: bodies, hairStyle: cuts, eyes, faceShape: faces };
+  const bodyNames = t('newGame.bodyTypeNames').split(',');
   const [step, setStep] = useState(0);
   const active = STEPS[step]!;
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -129,6 +136,7 @@ export function NewGameSetup({
         <div class="nq-look-preview">
           <HaruPreview
             appearance={appearance}
+            onBodies={active.label === 'body' ? setBodies : undefined}
             onCuts={active.label === 'hair' ? setCuts : undefined}
             onEyes={active.label === 'eyes' ? setEyes : undefined}
             onFaces={active.label === 'face' ? setFaces : undefined}
@@ -149,7 +157,7 @@ export function NewGameSetup({
             const colors = part in PALETTES ? PALETTES[part as keyof typeof PALETTES] : undefined;
             const shape = colors ? undefined : (part as ShapePart);
             return (
-              <div class="nq-step-options" key={part}>
+              <div class="nq-step-options" data-part={part} key={part}>
                 <span>{label}</span>
                 <div class={shape ? 'nq-step-shapes' : 'nq-step-colors'}>
                   {Array.from({ length: colors?.length ?? SHAPES[shape!].count }, (_, value) => (
@@ -157,7 +165,11 @@ export function NewGameSetup({
                       type="button"
                       key={value}
                       style={colors ? { backgroundColor: colors[value] } : undefined}
-                      aria-label={t('newGame.option', { part: label, n: value + 1 })}
+                      aria-label={
+                        part === 'bodyType'
+                          ? label + '：' + bodyNames[value]
+                          : t('newGame.option', { part: label, n: value + 1 })
+                      }
                       aria-pressed={(appearance[part] ?? 0) === value}
                       onClick={() => choose(part, value)}
                     >
@@ -166,6 +178,7 @@ export function NewGameSetup({
                       ) : (
                         shape && <AvatarPreview appearance={{ ...appearance, [part]: value }} part={shape} />
                       )}
+                      {part === 'bodyType' && <span>{bodyNames[value]}</span>}
                     </button>
                   ))}
                 </div>

@@ -3,7 +3,11 @@
  * 個人情報は一切入れない（GDD §8：ログイン不要・端末内保存）。
  */
 import { z } from 'zod/v3';
-import { BARBER_HAIR_COLOR_COUNT, BARBER_HAIR_STYLE_COUNT } from '../../shared/haruAppearance';
+import {
+  HARU_BODY_TYPE_COUNT,
+  BARBER_HAIR_COLOR_COUNT,
+  BARBER_HAIR_STYLE_COUNT,
+} from '../../shared/haruAppearance';
 import {
   gradeSchema,
   idSchema,
@@ -94,6 +98,12 @@ export const gameStateSchema = z.object({
         .default(0),
       eyes: z.number().int().min(0).max(2).default(0),
       eyeColor: z.number().int().min(0).max(7).optional(),
+      bodyType: z
+        .number()
+        .int()
+        .min(0)
+        .max(HARU_BODY_TYPE_COUNT - 1)
+        .optional(),
       faceShape: z.number().int().min(0).max(2).optional(),
     }),
     level: safePositiveIntegerSchema,

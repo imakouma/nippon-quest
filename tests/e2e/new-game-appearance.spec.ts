@@ -18,6 +18,7 @@ test('旅立ち前に見た目を選び、物語の中で名前を決められ�
   const next = setup.getByRole('button', { name: 'つぎへ' });
   const back = setup.getByRole('button', { name: 'まえへ' });
   for (const labels of [
+    ['たいけい：すらっと'],
     ['かみがた 2', 'かみ 2'],
     ['めの かたち 2', 'めの いろ 2'],
     ['かおの かたち 2', 'はだ 2'],

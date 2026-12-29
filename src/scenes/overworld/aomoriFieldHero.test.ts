@@ -27,6 +27,11 @@ test('床屋で確定した髪型を、町を読み直さずに一度だけ反�
   expect(scene.children).toEqual([second]);
   hero.setAppearance({ ...cut });
   expect(hero.current.root).toBe(second);
+  hero.setAppearance({ ...cut, bodyType: 3 });
+  const small = hero.current.root;
+  expect(small).not.toBe(second);
+  expect(new Box3().setFromObject(small.getObjectByName('head')!, true).max.y).toBeLessThan(after.max.y);
+  expect(scene.children).toEqual([small]);
   hero.dispose();
   expect(scene.children).toHaveLength(0);
 });

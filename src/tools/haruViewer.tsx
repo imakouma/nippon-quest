@@ -10,8 +10,9 @@ import { walkPreview } from './haruStage';
 import './haruViewer.css';
 
 const barber = new URLSearchParams(location.search).get('barber') === '1';
-const steps = barber ? STEPS.slice(0, 1) : STEPS;
+const steps = barber ? STEPS.filter(({ label }) => label === 'hair') : STEPS;
 const parts = {
+  bodyType: [newGame.bodyType, newGame.bodyTypeNames],
   hairStyle: [field.lookHairStyle, field.lookHairStyleNames],
   hair: [field.lookHair, field.lookHairNames],
   eyes: [field.lookEyes, field.lookEyesNames],
@@ -143,7 +144,13 @@ function HaruViewer() {
               const values = names.split(',').slice(0, count);
               const selected = appearance[part] ?? 0;
               return (
-                <div role="group" aria-label={label} key={part} class={colors ? 'palette' : 'shapes'}>
+                <div
+                  role="group"
+                  aria-label={label}
+                  key={part}
+                  data-part={part}
+                  class={colors ? 'palette' : 'shapes'}
+                >
                   <div class="label">
                     {label}
                     <span>{values[selected]}</span>

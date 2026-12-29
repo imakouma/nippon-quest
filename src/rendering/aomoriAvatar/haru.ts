@@ -25,8 +25,14 @@ export function createHaru(appearance?: HeroAppearance) {
     },
   );
   face.name = 'head';
-  face.position.set(0, 423, 0);
   outfit.torso.add(face);
+  let currentBody: number | undefined;
+  function setBodyType(type: number) {
+    if (currentBody === type) return;
+    currentBody = type;
+    face.position.y = 423 + outfit.setBodyType(type);
+  }
+  setBodyType(look?.bodyType ?? 0);
   let lastTime = 0;
   let wasMoving = false;
   let strength = 0;
@@ -68,5 +74,16 @@ export function createHaru(appearance?: HeroAppearance) {
     // The face owns its material. The outfit's fabric is shared across actors.
     material.dispose();
   }
-  return { root, animate, setHairStyle, setEyes, setFaceShape, dispose };
+  return {
+    root,
+    animate,
+    setHairStyle,
+    setEyes,
+    setFaceShape,
+    setBodyType,
+    get headOffset() {
+      return (face.position.y - 423 + outfit.hipOffset) / 275;
+    },
+    dispose,
+  };
 }
