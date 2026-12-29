@@ -9,6 +9,8 @@ export const HARU_APPEARANCE = {
   faceShape: 0,
 } as const;
 
+export const HARU_BODY_TYPE_COUNT = 4;
+
 // Indices 0–3 and 0–7 belong to the original setup. The barber appends choices.
 export const STARTER_HAIR_STYLE_COUNT = 4;
 export const STARTER_HAIR_COLOR_COUNT = 8;

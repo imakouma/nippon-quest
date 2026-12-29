@@ -7,6 +7,7 @@ import {
 import type { Grade } from '../content/schemas';
 import {
   HARU_APPEARANCE,
+  HARU_BODY_TYPE_COUNT,
   STARTER_HAIR_STYLE_COUNT,
   STARTER_HAIR_COLOR_COUNT,
 } from '../../shared/haruAppearance';
@@ -26,6 +27,7 @@ export interface NewGameOptions {
     eyes?: number;
     eyeColor?: number;
     faceShape?: number;
+    bodyType?: number;
   };
   grade: Grade;
 }
@@ -47,6 +49,13 @@ export const INITIAL_FIELD_MAP = 'aomori-field';
 
 export function createNewGame(o: NewGameOptions, now = Date.now(), heroInitialLevelCap = 10): GameState {
   const appearance = { ...HARU_APPEARANCE, ...o.appearance };
+  const { bodyType } = appearance;
+  if (
+    bodyType !== undefined &&
+    (!Number.isInteger(bodyType) || bodyType < 0 || bodyType >= HARU_BODY_TYPE_COUNT)
+  ) {
+    appearance.bodyType = 0;
+  }
   if (appearance.hair >= STARTER_HAIR_COLOR_COUNT) appearance.hair = HARU_APPEARANCE.hair;
   if (appearance.hairStyle >= STARTER_HAIR_STYLE_COUNT) appearance.hairStyle = HARU_APPEARANCE.hairStyle;
   return ensureRoadmapMasterySnapshot({

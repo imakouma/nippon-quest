@@ -12,10 +12,19 @@ interface PreviewProps {
   onCuts?: (images: string[]) => void;
   onEyes?: (images: string[]) => void;
   onFaces?: (images: string[]) => void;
+  onBodies?: (images: string[]) => void;
 }
 
 /** Keep the sprite usable during loading and on devices without accelerated 3D. */
-export function HaruPreview({ appearance, children, barber, onCuts, onEyes, onFaces }: PreviewProps) {
+export function HaruPreview({
+  appearance,
+  children,
+  barber,
+  onCuts,
+  onEyes,
+  onFaces,
+  onBodies,
+}: PreviewProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const portrait = useRef<ReturnType<typeof createPortrait>>(undefined);
   const [ready, setReady] = useState(false);
@@ -41,7 +50,12 @@ export function HaruPreview({ appearance, children, barber, onCuts, onEyes, onFa
   useLayoutEffect(() => {
     if (!ready || !portrait.current) return;
     try {
-      portrait.current.set(appearance, { hairStyle: onCuts, eyes: onEyes, faceShape: onFaces });
+      portrait.current.set(appearance, {
+        hairStyle: onCuts,
+        eyes: onEyes,
+        faceShape: onFaces,
+        bodyType: onBodies,
+      });
       setShown(true);
     } catch {
       portrait.current.dispose();
@@ -51,8 +65,9 @@ export function HaruPreview({ appearance, children, barber, onCuts, onEyes, onFa
       onCuts?.([]);
       onEyes?.([]);
       onFaces?.([]);
+      onBodies?.([]);
     }
-  }, [ready, appearance, onCuts, onEyes, onFaces]);
+  }, [ready, appearance, onCuts, onEyes, onFaces, onBodies]);
 
   return (
     <div class="nq-haru-preview">
@@ -67,6 +82,7 @@ export function HaruPreview({ appearance, children, barber, onCuts, onEyes, onFa
         data-hair-style={appearance.hairStyle ?? 0}
         data-eyes={appearance.eyes ?? 0}
         data-face-shape={appearance.faceShape ?? 0}
+        data-body-type={appearance.bodyType ?? 0}
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(event.pointerId);
           drag.current = event.clientX;

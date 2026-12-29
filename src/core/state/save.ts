@@ -3,7 +3,11 @@
  * 保護者メニューから JSON エクスポート／インポートできる。
  */
 import localforage from 'localforage';
-import { STARTER_HAIR_COLOR_COUNT, STARTER_HAIR_STYLE_COUNT } from '../../shared/haruAppearance';
+import {
+  HARU_BODY_TYPE_COUNT,
+  STARTER_HAIR_COLOR_COUNT,
+  STARTER_HAIR_STYLE_COUNT,
+} from '../../shared/haruAppearance';
 import { accountSession, initializeAccount } from './accountSession';
 import type { NewGameOptions } from './newGame';
 import { SCHEMA_VERSION, gameStateSchema, type GameState } from './schema';
@@ -43,6 +47,8 @@ function isNewGameOptions(value: unknown): value is NewGameOptions {
       isBoundedInteger(value.appearance.hairStyle, STARTER_HAIR_STYLE_COUNT - 1)) &&
     (value.appearance.eyes === undefined || isBoundedInteger(value.appearance.eyes, 2)) &&
     (value.appearance.eyeColor === undefined || isBoundedInteger(value.appearance.eyeColor, 7)) &&
+    (value.appearance.bodyType === undefined ||
+      isBoundedInteger(value.appearance.bodyType, HARU_BODY_TYPE_COUNT - 1)) &&
     (value.appearance.faceShape === undefined || isBoundedInteger(value.appearance.faceShape, 2))
   );
 }
