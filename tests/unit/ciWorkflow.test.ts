@@ -49,6 +49,16 @@ describe('CI workflow', () => {
     expect(workflow).toContain('--shard=${{ matrix.shard }}/12');
   });
 
+  it('runs every mobile and affected shard, preserving per-shard diagnostics', () => {
+    for (const job of ['mobile-layout', 'affected-e2e']) {
+      const body = workflow.split('  ' + job + ':\n')[1]!.split(/^ {2}[\w-]+:\n/m)[0]!;
+      expect(body).toContain('fail-fast: false');
+      expect(body).toContain('shard: [1, 2, 3, 4]');
+      expect(body).toContain('${{ matrix.shard }}/4');
+      expect(body).toContain('-${{ matrix.shard }}');
+    }
+  });
+
   it('reuses one production build and preserves shard diagnostics', () => {
     expect(workflow).toContain('uses: actions/upload-artifact@v4');
     expect(workflow).toContain('uses: actions/download-artifact@v4');

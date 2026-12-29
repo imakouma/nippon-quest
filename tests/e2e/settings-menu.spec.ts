@@ -53,6 +53,7 @@ test('カードで変更した音量と移動操作の設定が保存される',
   await bgm.fill('0.3');
   await bgm.press('ArrowRight');
   await expect(bgm).toHaveValue('0.35');
+  await expect(bgm).toBeFocused();
   await bgm.press('ArrowLeft');
   await expect(bgm).toHaveValue('0.3');
   await settings.getByRole('slider', { name: /こうかおん/ }).fill('0.4');
@@ -231,7 +232,7 @@ async function openFieldWithDirectionPad(page: Page, map = 'aomori-town', tile: 
   await page.getByRole('button', { name: /スロット 1/ }).tap();
   const canvas = page.locator('canvas[data-player-tile]');
   await expect(canvas).toHaveAttribute('data-player-tile', tile.join(','), { timeout: 30_000 });
-  await expect(canvas).toHaveAttribute('data-input-ready', 'true');
+  await expect(canvas).toHaveAttribute('data-input-ready', 'true', { timeout: 30_000 });
   return canvas;
 }
 
@@ -270,6 +271,7 @@ test('縦向き案内中に調べる・メニュー・県地図のキーを押�
     await page.keyboard.up('z');
     await expect(notice).toBeHidden();
     await expect(inspection).toHaveCount(0);
+    await expect(inspect).toBeInViewport({ ratio: 0.98 });
     await inspect.tap();
     await expect(inspection.first()).toBeVisible();
   } finally {

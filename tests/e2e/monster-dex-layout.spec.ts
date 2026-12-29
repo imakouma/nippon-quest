@@ -7,7 +7,9 @@ for (const tab of ['マナビモノ', 'おたから']) {
   test(`${tab}図鑑${tab === 'マナビモノ' ? 'は右に記録を表示し、閉じると6列に戻る' : 'は県別の効果と個別の記録を表示する'}`, async ({
     page,
   }, info) => {
-    test.setTimeout(120_000);
+    // 全国一覧の大きなDOMを操作ごとに記録するCIだけ、図鑑の一連の操作に時間を確保する。
+    const traceDex = tab === 'マナビモノ' && process.env.CI && process.env.E2E_PRODUCTION_BUILD === '1';
+    test.setTimeout(traceDex ? 240_000 : 120_000);
     await page.goto('/?resetSaves=1');
     await page.getByRole('menuitem', { name: /はじめから/ }).click();
     await page.getByRole('button', { name: /スロット 1/ }).click();

@@ -221,6 +221,9 @@ for (const viewport of [
       const items = [...battle.content.items.values()]
         .filter((item) => item.kind === 'consumable' && item.use?.heal)
         .slice(0, 8);
+      // 3D表示の説明欄にも収まらない長文で、最終行までのスクロールを検査する。
+      const last = items.at(-1)!;
+      battle.content.items.set(last.id, { ...last, blurb: last.blurb.repeat(20) });
       battle.state.ally.items = Object.fromEntries(items.map((item) => [item.id, 12]));
       battle.state.ally.monsters = [
         'aomori-nebuta-taisho',

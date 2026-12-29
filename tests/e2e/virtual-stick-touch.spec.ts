@@ -54,7 +54,16 @@ for (const viewport of [
         await expect(stick).toHaveClass(/is-active/);
         await expect.poll(position, { intervals: [20], timeout: 5000 }).not.toBe(before);
         await end();
-        await page.waitForTimeout(350);
+        await expect(stick).not.toHaveClass(/is-active/);
+        // Releasing the stick stops new input. A step already underway must still land on a tile.
+        await page.waitForFunction(
+          () => {
+            const field = window.__nq.scene.getScene('Overworld') as Phaser.Scene & { moving: boolean };
+            return !field.moving;
+          },
+          undefined,
+          { timeout: 5000 },
+        );
         const after = await position();
         const [bx, by] = before.split(',').map(Number);
         const [ax, ay] = after.split(',').map(Number);

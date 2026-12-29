@@ -50,8 +50,8 @@ registerAppServiceWorker();
 const DEV_NEW_GAME = { name: 'ハル', grade: 1 } as const;
 
 /**
- * ?debug=battle[&enemy=<monsterId>][&lv=<n>][&zone=dungeon][&ground=beach][&battleView=side]
- * でタイトルを飛ばしてすぐバトル（確認・E2E 用）。battleView=side は旧サイドビューとの比較用。
+ * ?debug=battle[&enemy=<monsterId>][&lv=<n>][&zone=dungeon][&ground=beach][&battleView=3d]
+ * でタイトルを飛ばしてすぐバトル（確認・E2E 用）。battleView=3d はセーブを変更しない体験戦を開く。
  * ground は フィールドの 地面（src/core/world/ground.ts）ごとの 背景を 見る ため
  */
 const params = new URLSearchParams(location.search);
@@ -70,7 +70,6 @@ const debugBattle =
         zone: params.get('zone') === 'dungeon' ? ('dungeon' as const) : undefined,
         ground: GROUNDS.find((g) => g === params.get('ground')),
         forceRecruitOffer: params.get('recruit') === '1',
-        presentation: params.get('battleView') === 'side' ? ('side' as const) : undefined,
       }
     : null;
 

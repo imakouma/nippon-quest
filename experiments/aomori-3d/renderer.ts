@@ -1,3 +1,4 @@
+import { sceneDraw } from './sceneDraw';
 import { residentPlacement } from './actorClearance';
 import type { DungeonRoute } from '../../src/shared/walkDungeons';
 import type { TownId } from '../../src/shared/walkTowns';
@@ -94,7 +95,7 @@ export function createFieldRenderer(
 ) {
   const { start, height } = source;
   const renderer = new T.WebGLRenderer({ canvas, context, antialias: true, alpha: false });
-  renderer.shadowMap.enabled = true;
+  const draw = sceneDraw(renderer, 1600000);
   // Keep the shadow texels fixed during a step. Follow in whole neighbourhoods.
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
@@ -105,7 +106,7 @@ export function createFieldRenderer(
   const sky = new T.HemisphereLight(0xfff8ed, 0xc1b093, 1.48);
   const sun = new T.DirectionalLight(0xfff0d5, 2.43);
   const lightOffset = new T.Vector3(-9, 15, 7);
-  sun.castShadow = true;
+  sun.castShadow = renderer.shadowMap.enabled;
   const shadowSize = matchMedia('(pointer: coarse)').matches ? 1024 : 2048;
   sun.shadow.mapSize.set(shadowSize, shadowSize);
   Object.assign(sun.shadow.camera, { left: -16, right: 16, bottom: -15, top: 15, near: 0.5, far: 50 });
@@ -147,6 +148,8 @@ export function createFieldRenderer(
     const { grass, guide: fieldGuide } = buildGround(terrain, occupied, source);
     const buildingBounds = buildBuildings(ground, source, bounds, true, bossProps);
     const vegetation = buildVegetation(occupied, [...bounds, ...buildingBounds], source);
+    // The models are batched for drawing. Keep their computed bounds available to local browser tests.
+    if ('__nq' in window) Object.assign(canvas, { landmarkBounds: bounds, fieldVegetation: vegetation });
     const river = buildFieldRiver(source);
     groundMaterial = grass.material;
     updateWater = (now) => river.animate(now);
@@ -210,7 +213,7 @@ export function createFieldRenderer(
     camera.aspect = ratio;
     camera.fov = T.MathUtils.radToDeg(2 * Math.atan(span / (2 * Math.hypot(17, 18))));
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(1.5, devicePixelRatio, Math.sqrt(1600000 / (w * h))));
+    renderer.setPixelRatio(Math.min(1.5, devicePixelRatio, Math.sqrt(draw.maxPixels / (w * h))));
     renderer.setSize(w, h, false);
   }
   let width = 0;
@@ -223,7 +226,8 @@ export function createFieldRenderer(
   let overhead = 0;
   function frame(now: number, pose: FieldPose, advance?: (delta: number) => FieldPose) {
     if (document.hidden || !canvas.clientWidth || !canvas.clientHeight) return;
-    if (canvas.clientWidth !== width || canvas.clientHeight !== viewportHeight) {
+    const resized = canvas.clientWidth !== width || canvas.clientHeight !== viewportHeight;
+    if (resized) {
       width = canvas.clientWidth;
       viewportHeight = canvas.clientHeight;
       resize();
@@ -268,7 +272,7 @@ export function createFieldRenderer(
     camera.lookAt(target);
     camera.updateMatrixWorld();
     focus.set(x, y + 0.94, z).applyMatrix4(camera.matrixWorldInverse);
-    renderer.render(scene, camera);
+    draw.render(scene, camera, now, moving || orbit.turning, resized);
   }
   function dispose() {
     hero.dispose();
@@ -283,6 +287,7 @@ export function createFieldRenderer(
     });
     grain.dispose();
     sun.shadow.dispose();
+    draw.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
   }

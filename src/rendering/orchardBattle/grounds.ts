@@ -270,13 +270,13 @@ export function grounds(kind: BackdropKind, gpu: NonNullable<ReturnType<typeof r
     return objects;
   }
   add(sky(), 5);
-  if (kind !== 'beach') add(horizon(), 3);
+  if (kind !== 'beach') add(horizon(gpu.software), 3);
   if (kind === 'shore' || kind === 'beach') {
     const { bank, water, props } = waterside(kind === 'shore');
     add(bank, 7);
     add(water, 8);
     add(props);
-    if (kind === 'shore') add(grasses(true), 6);
+    if (kind === 'shore') add(grasses(true, gpu.software), 6);
   } else if (kind === 'mountain') {
     add(meadow('#bd9f74'), 7);
     add(highlands());
@@ -284,7 +284,7 @@ export function grounds(kind: BackdropKind, gpu: NonNullable<ReturnType<typeof r
     if (kind === 'forest') add(meadow('#689145'), 7);
     else add(meadow(), 1);
     add(kind === 'farm' ? orchard() : grove(kind === 'forest'));
-    add(grasses(), 6);
+    add(grasses(false, gpu.software), 6);
   }
   return objects;
 }

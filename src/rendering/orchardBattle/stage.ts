@@ -44,6 +44,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
   if (!enemy || models.some((m) => !m)) return;
   const gpu = renderer(canvas);
   if (!gpu) return;
+  const maxPixels = gpu.software ? 480 * 270 : 1_440_000;
   const fixed = grounds(cast?.kind ?? 'farm', gpu);
   const pals = models.map((m) => gpu.upload(m!));
   // Up to two reserves stand on the field. The full party is available for swaps.
@@ -110,7 +111,8 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
   function frame(ms: number) {
     if (disposed) return;
     frameId = requestAnimationFrame(frame);
-    if (ms - last < (tween ? 15 : 32)) return;
+    const moving = tween || tracking || Math.abs(angle - drag) + Math.abs(height - tilt) > 0.001;
+    if (gpu!.frames ? !gpu!.frames.ready(ms, !!moving) : ms - last < (tween ? 15 : 32)) return;
     const firstFrame = !last,
       dt = Math.min(70, ms - last);
     last = ms;
@@ -120,7 +122,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
       h = canvas.clientHeight;
     if (!w || !h) return;
     const ratio = w / h;
-    const dpr = Math.min(devicePixelRatio, 1.65, Math.sqrt(1_440_000 / (w * h)));
+    const dpr = Math.min(devicePixelRatio, 1.65, Math.sqrt(maxPixels / (w * h)));
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
@@ -247,6 +249,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
       owner,
       t,
     );
+    gpu!.frames?.submitted(ms);
     // Pin labels to the same camera projection as the models. A contact dash
     // leaves its label at takeoff so the target's HP stays readable at impact.
     function pin(slot: string, [x, y, z]: Vec, offset: number) {
@@ -309,6 +312,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
       if (disposed) return;
       disposed = true;
       cancelAnimationFrame(frameId);
+      gpu.frames?.dispose();
       cancelAnimation?.();
       tween = cancelAnimation = undefined;
       canvas.onpointerdown = canvas.onpointermove = canvas.onlostpointercapture = null;

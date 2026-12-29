@@ -1,13 +1,12 @@
-import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { HeroAppearance } from '../rendering/characters';
 import type { createPortrait } from '../rendering/aomoriAvatar/portrait';
 import { t } from './i18n';
+import { show3dError } from './require3d';
 import './haruPreview.css';
 
 interface PreviewProps {
   appearance: HeroAppearance;
-  children: ComponentChildren;
   barber?: boolean;
   onCuts?: (images: string[]) => void;
   onEyes?: (images: string[]) => void;
@@ -15,16 +14,7 @@ interface PreviewProps {
   onBodies?: (images: string[]) => void;
 }
 
-/** Keep the sprite usable during loading and on devices without accelerated 3D. */
-export function HaruPreview({
-  appearance,
-  children,
-  barber,
-  onCuts,
-  onEyes,
-  onFaces,
-  onBodies,
-}: PreviewProps) {
+export function HaruPreview({ appearance, barber, onCuts, onEyes, onFaces, onBodies }: PreviewProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const portrait = useRef<ReturnType<typeof createPortrait>>(undefined);
   const [ready, setReady] = useState(false);
@@ -33,14 +23,20 @@ export function HaruPreview({
   useEffect(() => {
     let closed = false;
     const view = canvas.current!;
-    if (!window.WebGL2RenderingContext) return;
+    if (!window.WebGL2RenderingContext) {
+      show3dError();
+      return;
+    }
     void import('../rendering/aomoriAvatar/portrait')
       .then(({ createPortrait }) => {
         if (closed) return;
         portrait.current = createPortrait(view, barber);
         if (portrait.current) setReady(true);
+        else show3dError();
       })
-      .catch(() => setReady(false));
+      .catch(() => {
+        if (!closed) show3dError();
+      });
     return () => {
       closed = true;
       portrait.current?.dispose();
@@ -66,12 +62,13 @@ export function HaruPreview({
       onEyes?.([]);
       onFaces?.([]);
       onBodies?.([]);
+      show3dError();
     }
   }, [ready, appearance, onCuts, onEyes, onFaces, onBodies]);
 
   return (
     <div class="nq-haru-preview">
-      {!shown && children}
+      {!shown && <progress aria-label={t('newGame.lookPreview')} />}
       <canvas
         ref={canvas}
         hidden={!shown}

@@ -265,7 +265,7 @@ import { advanceWanderingNpcs, isNpcDestinationReserved } from './overworld/npcW
 import type { WanderingNpc as Npc } from './overworld/npcWander';
 import { FieldResumeRuntime } from './overworld/fieldResumeRuntime';
 import { createPhaserHarbor } from './overworld/phaserHarbor';
-import { addNpcRoleSign, createPhaserNpc } from './overworld/phaserNpc';
+import { createPhaserNpc } from './overworld/phaserNpc';
 import { createPersistedEncounterRuntime } from './overworld/persistedEncounterRuntime';
 
 const TILE = 16;
@@ -288,7 +288,6 @@ export class OverworldScene extends Phaser.Scene {
   private entryRequest: MapTransitionRequest = { targetMap: 'aomori-field', reason: 'script' };
   private pendingInterPrefectureArrival = false;
   private pendingDebugBattle: DebugBattle | null = null;
-  private surface: ReturnType<typeof queueFieldMaps>;
   private map!: Phaser.Tilemaps.Tilemap;
   private colLayer: Phaser.Tilemaps.TilemapLayer | null = null;
   private terrainElevation: TerrainElevation = terrainElevationFromObjects(0, 0, TILE);
@@ -430,8 +429,7 @@ export class OverworldScene extends Phaser.Scene {
             allowResume: !this.pendingDebugBattle,
           })
         : undefined;
-    const maps = this.currentArea()?.mapKeys;
-    this.surface = queueFieldMaps(this, this.mapKey, this.baseKey(), maps, !!this.pendingDebugBattle);
+    queueFieldMaps(this, this.mapKey, this.baseKey(), this.currentArea()?.mapKeys);
   }
 
   create(): void {
@@ -471,7 +469,7 @@ export class OverworldScene extends Phaser.Scene {
       if (!hadFieldFlow) this.cleanupTransientUi();
     });
 
-    const presentedMap = createMapLayers(this, this.mapKey, this.kind(), TILE, !!this.surface);
+    const presentedMap = createMapLayers(this, this.mapKey, TILE);
     if (!presentedMap) return;
     [this.map, this.terrainElevation, this.colLayer] = presentedMap;
 
@@ -491,21 +489,18 @@ export class OverworldScene extends Phaser.Scene {
     const [sx, sy] = this.findSpawn(objects);
     this.createHero(sx, sy);
     this.createMichiru();
-    if (!this.pendingDebugBattle)
-      this.enterTownDoor = attachAomoriView(this, this.playerLocomotion, TILE, {
-        waitForRelease: () => (this.waitRelease = true),
-        mapKey: this.mapKey,
-        surface: this.surface,
-        drawGround: presentedMap[4],
-        hidden: () => this.inBattle,
-        appearance: () => this.gs()?.player.appearance,
-        flow: this.fieldFlow,
-        locked: () => this.busy || this.waitRelease || this.time.now < this.inputLockUntil,
-        talkAt: (x, y) => {
-          const npc = this.npcs.get(this.idx(x, y));
-          if (npc) void this.talkNpc(npc);
-        },
-      });
+    this.enterTownDoor = attachAomoriView(this, this.playerLocomotion, TILE, {
+      waitForRelease: () => (this.waitRelease = true),
+      mapKey: this.mapKey,
+      hidden: () => this.inBattle || !!this.pendingDebugBattle,
+      appearance: () => this.gs()?.player.appearance,
+      flow: this.fieldFlow,
+      locked: () => this.busy || this.waitRelease || this.time.now < this.inputLockUntil,
+      talkAt: (x, y) => {
+        const npc = this.npcs.get(this.idx(x, y));
+        if (npc) void this.talkNpc(npc);
+      },
+    });
     this.contactEffects = attachPlayerContactEffects(this);
     this.fieldActions = new FieldContextActions<Npc, Chest, RegionBoss>({
       playerTile: () => this.playerTile(),
@@ -543,11 +538,12 @@ export class OverworldScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => window.clearTimeout(fadeGuard));
 
     const persistedBattle = this.gs()?.battle.active ?? null;
-    const debug = this.pendingDebugBattle;
-    const enteringMap = !debug && !persistedBattle;
     this.awaitingPrologue =
-      enteringMap && this.mapKey === 'aomori-field' && !this.gs()?.progress.counters['story.prologue'];
-    this.game.canvas.dataset.inputReady = this.awaitingPrologue ? 'false' : 'true';
+      !persistedBattle &&
+      !this.pendingDebugBattle &&
+      this.mapKey === 'aomori-field' &&
+      !this.gs()?.progress.counters['story.prologue'];
+    this.game.canvas.dataset.inputReady = 'false';
     if (this.awaitingPrologue) this.busy = true;
     this.fieldInput = new FieldInputController(this, {
       canInteract: () => !this.busy && !this.inBattle,
@@ -561,16 +557,20 @@ export class OverworldScene extends Phaser.Scene {
     this.rememberLocation(sx, sy);
     this.baseMap = this.readBaseMap();
     this.renderHud();
-    if (enteringMap) this.showPlaceTitle();
-    if (enteringMap) this.time.delayedCall(0, () => void this.showPrologue());
-    if (persistedBattle && !debug) {
+    if (!this.pendingDebugBattle && !persistedBattle) this.showPlaceTitle();
+    if (!this.pendingDebugBattle && !persistedBattle)
+      this.time.delayedCall(0, () => void this.showPrologue());
+
+    if (persistedBattle && !this.pendingDebugBattle) {
       const restoreBosses = this.deferredRegionBosses?.restore;
       this.time.delayedCall(0, () => void persistedEncounters.resume(persistedBattle).finally(restoreBosses));
     }
+
+    const debug = this.pendingDebugBattle;
     if (debug) {
-      this.pendingDebugBattle = null;
       const zone = debug.zone ?? zoneForMap(this.mapKey) ?? 'field';
-      this.time.delayedCall(300, () =>
+      this.time.delayedCall(300, () => {
+        this.pendingDebugBattle = null;
         this.startBattle({
           enemyId: debug.enemyId,
           level: debug.level,
@@ -578,8 +578,8 @@ export class OverworldScene extends Phaser.Scene {
           ...(debug.ground ? { ground: debug.ground } : {}),
           forceRecruitOffer: debug.forceRecruitOffer,
           presentation: debug.presentation,
-        }),
-      );
+        });
+      });
     }
   }
   private resetMapState(): void {
@@ -695,7 +695,7 @@ export class OverworldScene extends Phaser.Scene {
     if (!this.player?.active) return;
     const orientationNotice = this.portraitViewport.matches;
     if (orientationNotice) this.waitRelease = true;
-    const inputLocked = this.inBattle || this.busy;
+    const inputLocked = this.inBattle || this.busy || this.game.canvas.dataset.fieldLoading === 'true';
     if (
       inputLocked &&
       this.playerLocomotion.phase !== 'frozen' &&
@@ -732,8 +732,8 @@ export class OverworldScene extends Phaser.Scene {
     if (this.waitRelease) {
       if (dir || orientationNotice) return; // 会話・入退室・縦向き案内をまたいだ入力の解放を待つ。
       this.waitRelease = false;
-      this.game.canvas.dataset.inputReady = 'true';
     }
+    if (this.game.canvas.dataset.inputReady !== 'true') this.game.canvas.dataset.inputReady = 'true';
     if (!dir || (dir === 'up' && this.enterTownDoor?.())) return;
     const decision = this.movementDecisionAt(this.playerTile(), DELTA[dir]);
     this.game.canvas.dataset.lastMovement = decision.kind;
@@ -1075,7 +1075,6 @@ export class OverworldScene extends Phaser.Scene {
     this.npcs.set(i, npc);
     this.npcObjects.set(npc.key, npc);
     this.fieldResume.registerNpc(this.map.width, npc, this.npcs, this.blocked);
-    addNpcRoleSign(this, model.role, prop(obj, 'signX'), prop(obj, 'signY'));
   }
   private addChest(obj: TiledObject, tx: number, ty: number): void {
     const model = chestModel({
@@ -2043,7 +2042,6 @@ export class OverworldScene extends Phaser.Scene {
       speaker,
       getGame: () => this.gs()!,
       setGame: (game) => this.setGame(game),
-      heroArt: (look) => this.heroFrameUrl(look),
       townMenu: (make, act) => this.townMenu(make, act),
       talk: (lines) => this.talk(lines),
     });
@@ -2459,8 +2457,8 @@ export class OverworldScene extends Phaser.Scene {
     void this.encounters.start({ id, battle: data, source });
   }
 
-  private async prepareEncounter({ battle, source }: EncounterContext): Promise<void> {
-    preloadOrchardBattle({ ...battle, encounterSource: source });
+  private async prepareEncounter({ battle }: EncounterContext): Promise<void> {
+    preloadOrchardBattle();
     this.inBattle = true;
     this.standStill();
     render(null, this.root('dialogue'));

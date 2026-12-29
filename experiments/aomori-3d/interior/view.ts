@@ -1,3 +1,4 @@
+import { sceneDraw } from '../sceneDraw';
 import * as T from 'three';
 import { createHaru } from '../../../src/rendering/aomoriAvatar/haru';
 import type { HeroAppearance } from '../../../src/rendering/characters';
@@ -14,7 +15,7 @@ export function roomView(
   appearance?: HeroAppearance,
 ) {
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.shadowMap.enabled = true;
+  const draw = sceneDraw(renderer, 1870000);
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
   const scene = new T.Scene();
@@ -24,7 +25,7 @@ export function roomView(
   const sun = new T.DirectionalLight(0xffeac8, 2.06);
   sun.position.set(0.5, 12, 6);
   sun.target.position.set(6, 0, 3);
-  sun.castShadow = true;
+  sun.castShadow = renderer.shadowMap.enabled;
   sun.shadow.mapSize.setScalar(1024);
   Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 8, bottom: -8, near: 0.25, far: 32 });
   sun.shadow.camera.updateProjectionMatrix();
@@ -65,7 +66,7 @@ export function roomView(
       bottom: -span / 2,
     });
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(2, devicePixelRatio, Math.sqrt(1870000 / (w * h))));
+    renderer.setPixelRatio(Math.min(2, devicePixelRatio, Math.sqrt(draw.maxPixels / (w * h))));
     renderer.setSize(w, h, false);
     renderer.shadowMap.needsUpdate = true;
   };
@@ -75,14 +76,15 @@ export function roomView(
     frame(now: number, walk: Walk) {
       renderer.getSize(size);
       // Resizing clears the WebGL buffer. Redraw in the same frame, also during rotation.
-      if (size.x !== canvas.clientWidth || size.y !== canvas.clientHeight) resize();
+      const resized = size.x !== canvas.clientWidth || size.y !== canvas.clientHeight;
+      if (resized) resize();
       const { x, z } = walk.position();
       haru.root.position.set(x, 0.045, z);
       shade.position.set(x, 0.069, z);
       haru.animate(now / 1000, walk.phase, walk.moving, angle[walk.facing]);
       if (walk.moving || walking) renderer.shadowMap.needsUpdate = true;
+      draw.render(scene, camera, now, walk.moving || walking, resized);
       walking = walk.moving;
-      renderer.render(scene, camera);
     },
     atExit(event: MouseEvent) {
       const rect = canvas.getBoundingClientRect();
@@ -106,6 +108,7 @@ export function roomView(
         }
       });
       sun.shadow.dispose();
+      draw.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
     },

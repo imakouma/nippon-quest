@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import { NQ } from '../../rendering/palette';
 import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
@@ -177,7 +177,8 @@ export function JapanMapOverview({
     onClose,
   });
   live.current = { selected: selectedGroup, count: JAPAN_GENERAL_REGIONS.length, pick, openDefault, onClose };
-  useEffect(() => {
+  // 地方と全国を切り替えた直後のキー入力も、表示中の地図で受け取る。
+  useLayoutEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.repeat && ['Escape', 'x', 'X', 'z', 'Z'].includes(event.key)) return;
       const inControl =

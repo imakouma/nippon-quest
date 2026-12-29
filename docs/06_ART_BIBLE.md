@@ -41,6 +41,8 @@
 
 ### 2.1 画面とドットの倍率
 
+以下はドット絵用の規格。町の人と船頭の現行モデルは §3.5、3D の地面と旧タイルの区別は §6.11 を参照。
+
 - 基準画面は **960×540**。
 - **フィールド（町・ダンジョン・離島）**：カメラ ×3。1 ドット＝3px。タイル 16×16 は画面で 48×48（画面に 横 27×縦 15 マスくらい。ドラクエのように 1 つ 1 つを 大きく）。
 - **バトル**：背景 240×135 を ×4 で全画面。敵・味方・エフェクトもすべて ×4。1 ドット＝4px。
@@ -51,8 +53,8 @@
 
 | 素材 | 実寸（1 コマ） | コマ・並べ方 | 表示 | キー | 置き場所 |
 |---|---|---|---|---|---|
-| タイル | 16×16 | タイルセット 64×128（4 列×8 行＝32 枚、§6.11） | ×3 | `overworld-tiles` | `assets/tilesets/overworld-tiles.png` |
-| 人物・歩行（主人公・NPC） | **16×24** | シート 48×96。列＝右足・立ち・左足、行＝下・左・右・上 | ×3 | `char.<id>` | `assets/sprites/characters/<id>.png` |
+| タイル（旧ドット絵） | 16×16 | タイルセット 64×128（4 列×8 行＝32 枚、§6.11） | ×3 | `overworld-tiles` | `assets/tilesets/overworld-tiles.png` |
+| 人物・歩行（旧ドット絵） | **16×24** | シート 48×96。列＝右足・立ち・左足、行＝下・左・右・上 | ×3 | `char.<id>` | `assets/sprites/characters/<id>.png` |
 | 人物・バトル | **16×24** | シート 96×24（左向き）：立ち・右足・左足・こうげき・ダメージ・ばんざい（正面） | ×4 | `char.<id>.battle` | `assets/sprites/characters/<id>.battle.png` |
 | 通常モンスター | **32×32** | 正面・待機 2 コマを横に（64×32） | ×4（128px） | `mon.<id>` | `assets/sprites/monsters/<id>.png` |
 | 中ボス | **40×40** | 待機 2 コマ（80×40） | ×4（160px） | `mon.<id>` | 同上 |
@@ -192,9 +194,11 @@ hairBrown → bark   hairBlack → ink     hairBlond → amber
 
 コードの仮素材の地図文字（`characters.ts`）とも対応しています：C/c ぼうし、H/h かみ、S はだ、e 目、p ほっぺ、T/t 服、R スカーフ、Y/y リュック、B ズボン、K くつ。
 
-### 3.5 町の人（NPC）の色
+### 3.5 町の人と船頭
 
-各地の町には、採用済み主人公の設定画とゲーム内のドット絵を参考に制作したNPCを20体使用する。各歩行シートは288×384ドットで、96×96の12コマを収録する。行は下・左・右・上、列は歩きA・立ち・歩きB。ゲーム内では1/4で表示し、足元をそろえる。店員・対戦係などは役割で選び、一般の住民はマップと配置名で見た目を固定する。配信素材は `assets/sprites/characters/town-npcs/`。
+町の住民と船頭は [3D モデル](../experiments/aomori-3d/townResident.ts)で描く。町の住民は配置名から姿を選ぶ。船頭は白い制帽と金の徽章、紺の制服で見分けられる。Phaser は位置、歩く向き、会話とセーブに必要な状態を管理する。屋内や散策版で使う[衣装の割り当て](../src/scenes/overworld/townNpcSprites.ts)は維持する。
+
+2026-12-29 のローカル変更で、旧歩行シート20枚と町人の仮配色データ、店先の平面の木札を削除した。[旧素材の制作記録](release/character-sprite-provenance.md)と下表の旧配色はデザインの由来を確認するために残す。
 
 | 役割 | かみ | はだ | ぼうし | 服 | スカーフ | ズボン | くつ |
 |---|---|---|---|---|---|---|---|
@@ -782,19 +786,17 @@ Max 24 colors. PALETTE: {NQ-48 から}
 | 157〜158 | 果樹園（157 りんご・さくらんぼ、158 もも） | ○ | lime の 地に leaf の 木、red / blush の 実 |
 | 159〜160 | 空き（あとで追加）。県の外の陸地は草原として描くが、県境なので通れない | | |
 
-青森フィールドの草道には、りんご園の試遊モックを基に制作した草・土・りんごの木の画像を使う。既存の 16 ドットのマスと道の接続を使い、WebGL では 32 ドットの地面画像で草の質感を出す。草地は同じ素材から切り出した9種類を座標に応じて配置し、田んぼは草地と同じ質感の上に緑の苗と金色の穂を描き分ける。段差の踏み面にも同じ土道を使い、段差の側面は土と石の色で描く。崖の草は上端に残す。青森の砂浜は細かい砂粒と、水に接する方向の湿った帯を描く。草地との境界は隣接タイルに合わせて切り替える。弘前城エリアの桜は淡い花と枝を描いた `assets/tilesets/aomori-sakura-tree.webp` を使う。素材は `assets/tilesets/aomori-orchard-ground.webp` と `assets/tilesets/aomori-orchard-tree-variants.webp`。りんごの木は元の木を含む4種類をマップ座標で選ぶ。草・土・森・岩山・りんごの木の画像は暗部を持ち上げ、フィールドの昼の配色に揃える。
+#### 3D の地面と旧タイル
 
-青森フィールドの森・岩山・雪山は `assets/tilesets/aomori-woodland-ridges.webp` を使う。森の葉は16ドットと6色の緑で表現し、縁は隣接する森の方向に合わせて草地につながるように描く。山の足元には草地の素材を敷く。マップの地形種別と通行判定は共通のデータを使う。
+3D の屋外は [地面の模様](../experiments/aomori-3d/groundTexture.ts)と[樹木や岩壁の立体モデル](../experiments/aomori-3d/scenery.ts)を組み合わせる。町やダンジョンも各地の原図から地面を組み立てる。`maps/*.json` のタイル番号、地形、当たり判定、イベントの座標は引き続き使用する。
 
-フィールド描画では、名所境界（159）と県境（301）を幅広の雪山として描く。WebGL では岩壁を地面と別に透視投影し、足元の奥行きでキャラクターとの前後関係を決める。描画元は `src/rendering/overworld/viewTiles.ts`。
+2026-12-29 のローカル変更で、旧2D表示専用の青森の草・土、りんごの木、桜、森と岩山の画像および海の波画像を削除した。旧版では、りんご園の試遊モックを基にした草地9種とりんごの木4種を座標で選び、森と砂浜の縁を隣接タイルに合わせていた。波画像の作者とライセンスは[出典記録](../assets/tilesets/PROVENANCE.md)を参照。
 
-現行共通 atlas の都市道路は 302（アスファルト）・303（縦の中央線）・304（横の中央線）。
+共通のタイル番号のうち、都市道路は 302（アスファルト）・303（縦の中央線）・304（横の中央線）。
 `src/shared/cityRoadTiles.ts` を描画と生成元で共有する。161〜163 はフィールドの灰砂・蒸気・土道に予約し、都市道路と兼用しない。
 既存都市町の移行は background の道路 3 ID だけを置換し、collision・decor・objects・寸法を変えない。
 
-町とダンジョンは `scripts/scaffold-maps.ts` がシード付き乱数で組み立てます（町は 52×40、ダンジョンは部屋と通路の迷路）。ダンジョンの見た目は県ごとに `DUNGEON_THEMES` で決めます（書いていない県は どうくつ）。町の見た目（地面・木・屋根・広場の名所・畑・街灯・海ぞい・小物）は県ごとに `scripts/data/towns.ts` の `TOWN_THEMES` で決めます（その土地の名所・特産品・気候から。`note` に理由）。61〜146 の絵は `src/rendering/overworld/townTiles.ts`。147〜158 の 地面の 絵は `fieldArt.ts`、フィールドの どこに どの 地面を 置くかは `scaffold-maps.ts` の `groundTiles`（海・湖・丘からの きょり。docs/00 §2.2、`src/core/world/ground.ts`）。フィールドと 離島では、その上に 見た目だけの 別の タイル `overworld-view` を かさねる（`src/rendering/overworld/viewTiles.ts` が 描く 8 列の テクスチャ。どの マスに どれを 使うかは `overworldView.ts`：海の 白い 波・森と すなはまの まるい ふち（となり 4 方向の しるし）・山・田んぼの なえの 列・果樹園の 木）。地面の 判定・エンカウントは 下の background の まま。入口の しるし（家・どうくつ・お城・船）は `entranceIcons.ts`。
-
-> コードの仮タイル（`src/rendering/overworld/fieldArt.ts`）も上の NQ-48 の色で描いてあります。本番のタイルは同じ色の割り当てで。
+町とダンジョンの原図は `scripts/scaffold-maps.ts` で組み立てる。地面の配置には `groundTiles`、地形の分類には `src/core/world/ground.ts` を使う。旧2D版では地形の上に `overworld-view` を重ね、白波や森の縁、田んぼの苗の列を描いていた。地形判定とエンカウントに使うのは `background` である。
 
 ```
 [STYLE]
@@ -904,11 +906,11 @@ AI の出力は「ドット絵っぽい大きな画像」です。**必ず縮小
 | キー | 仮素材を描いているところ | 本番の PNG |
 |---|---|---|
 | `char.hero.<かみ><はだ><服>` / `….battle` | `src/rendering/characters.ts`（見た目ごとに 1 枚） | `char.hero` / `char.hero.battle`（見た目 0-0-0）＋スワップ |
-| `char.<npcId>` | `characters.ts` の `NPC_LOOKS`（役割の色） | NPC ごとに `assets/sprites/characters/<id>.png` |
+| `char.npc.pose` | 町人・船頭の向きと歩行を示す透明な1画素の共有フレーム | 3D モデルを表示（§3.5） |
 | `mon.<id>`（と `.p<番号>`・`.field`） | **手描き** `src/rendering/monsters/<県>.ts`（東北の モンスター ぜんぶ。しんか後・地面の モンスターも。中ボスは `.field` の 32×32 も）→ そこに無いモンスターは `src/rendering/battle/pixelArt.ts` の `monsterArt`（id をシードに属性の形で自動生成） | `assets/sprites/monsters/<id>.png`（`.field` は `<id>-field.png`） |
 | `bt.fx.<種類>`（火の玉・しずく・葉っぱ・岩・やみの玉・土けむり・風の刃・光の柱・光の わ・星／こうげきの 形：ひっかき・かみつき・つき・ななめ切り・×・回転切り・地ひびき／属性の かけら：火の粉・あわ・葉・小石・風・きらめき・やみの ほのお。1 まい 6 色まで） | `src/rendering/battle/fxArt.ts`（×4 表示。動きは `battle/motions.ts`。色と 形は `tests/unit/fxArt.test.ts`） | `assets/fx/<種類>.png`（予定） |
-| `bt.bg.field` / `dungeon` / `boss`、地面ごとの `forest` / `mountain` / `beach` / `shore` / `farm` | `pixelArt.ts` の `backdropArt` | `assets/backdrops/<kind>.png`（予定） |
-| `overworld-tiles` | Overworld シーンのプレースホルダ生成 | `assets/tilesets/overworld-tiles.png` |
+| 戦闘の背景8種（草原、洞窟、主、森、山、砂浜、岸辺、畑） | [3Dの地形](../src/rendering/orchardBattle/grounds.ts) | 旧2D背景はローカルで廃止 |
+| `overworld-tiles` | マップのタイル番号と地形判定（§6.11） | 3D の地面を生成 |
 
 - 仮素材も NQ-48・同じ寸法・同じ「かたちの言葉」で描いているので、差し替えても画面の倍率や足元の位置は変わりません。
 - **手描きの仮モンスター**（`src/rendering/monsters/`）は、1 文字＝1 ドットの地図で描く（`design.ts`）。外周の ink は自動、`mirror: true` のレイヤーは左半分だけ書いて左右反転、`rim` は右と下のふちを かげ色にする（光は左上）。ボスのフェーズ差分（`.p<番号>`）が無ければ、ふだんの絵のまま。規格（大きさ・NQ-48・色数・王冠の金と赤・足もと・外周の輪郭）は `tests/unit/monsterArt.test.ts` が見張る。本番の PNG を AI で作るときは、この仮素材を参照画像に添付してよい（形と色の割り当てが規格どおりなので、差し替えても印象が変わりにくい）。

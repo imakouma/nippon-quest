@@ -409,9 +409,7 @@
     },
     {
       "id": "ocean-wave-tile",
-      "paths": [
-        "assets/tilesets/ocean-wave.png"
-      ],
+      "paths": [],
       "status": "approved",
       "origin": "Animated Ocean Water Tileを縮小・色調整",
       "author": "POKOMOKO (Jason Wild)",
@@ -571,9 +569,6 @@
     {
       "id": "approved-design-starter-pixel-images",
       "paths": [
-        "assets/sprites/monsters/iwate-kagurabi.png",
-        "assets/sprites/monsters/iwate-izumiko.png",
-        "assets/sprites/monsters/iwate-kodamaru.png",
         "assets/sprites/monsters/iwate-kagurabi.webp",
         "assets/sprites/monsters/iwate-izumiko.webp",
         "assets/sprites/monsters/iwate-kodamaru.webp"
@@ -740,13 +735,7 @@
     },
     {
       "id": "aomori-field-tilesets",
-      "paths": [
-        "assets/tilesets/aomori-orchard-ground.webp",
-        "assets/tilesets/aomori-orchard-tree.webp",
-        "assets/tilesets/aomori-orchard-tree-variants.webp",
-        "assets/tilesets/aomori-sakura-tree.webp",
-        "assets/tilesets/aomori-woodland-ridges.webp"
-      ],
+      "paths": [],
       "status": "hold",
       "origin": "青森フィールド用に制作した草道・樹木・森と山の描画素材",
       "author": "NIHON QUEST project",

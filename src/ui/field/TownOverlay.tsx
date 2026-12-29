@@ -3,7 +3,7 @@
  * ロジックは持たない（中身は Overworld が GameState と content から作って渡す）。
  * 操作：↑↓ えらぶ / Z・Enter きめる（かう・つくる・うける）/ X・Esc とじる。
  */
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { BARBER_HAIR, HERO_HAIR, HERO_HAIR_STYLES, type HeroAppearance } from '../../rendering/characters';
 import { HaruPreview } from '../HaruPreview';
 import { t } from '../i18n';
@@ -21,7 +21,6 @@ export interface TownRow {
   name: string;
   /** どうぐの アイコン（data URL） */
   icon?: string;
-  getIcon?: () => string;
   /** リストの 右はしの ひとこと（ねだん） */
   right?: string;
   /** 右の せつめいの 名前の下の ひとこと（無ければ right） */
@@ -101,13 +100,14 @@ export function TownOverlay({
   );
   const dialogRef = useRef<HTMLDivElement>(null);
   const selectedControl = icon === 'role-barber' ? '.nq-barber-choice.nq-focus' : '.nq-town-list .nq-focus';
-  useModalFocus(dialogRef, selectedControl);
+  useModalFocus(dialogRef, selectedControl, true, { preserveFocusedChild: true });
 
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      dialogRef.current?.querySelector<HTMLElement>(row ? selectedControl : '.nq-back')?.focus();
-    });
-    return () => cancelAnimationFrame(frame);
+  // 初期フォーカスは useModalFocus に任せ、先に選ばれた「とじる」を上書きしない。
+  const previousRow = useRef(row?.key);
+  useLayoutEffect(() => {
+    if (previousRow.current === row?.key) return;
+    previousRow.current = row?.key;
+    dialogRef.current?.querySelector<HTMLElement>(row ? selectedControl : '.nq-back')?.focus();
   }, [row?.key, selectedControl]);
 
   const pick = (k: number, fromKeyboard = false) => {
@@ -135,7 +135,7 @@ export function TownOverlay({
 
   const live = useRef({ pick, act, onClose, sel, n: rows.length });
   live.current = { pick, act, onClose, sel, n: rows.length };
-  useEffect(() => {
+  useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat && ['Enter', ' ', 'z', 'Z'].includes(e.key)) {
         e.preventDefault();
@@ -225,13 +225,7 @@ export function TownOverlay({
           </header>
           <div class="nq-barber-main">
             <div class="nq-barber-preview">
-              {row?.appearance ? (
-                <HaruPreview appearance={row.appearance} barber onCuts={setCuts}>
-                  <img src={row.getIcon?.() ?? row.icon} alt={t('newGame.lookPreview')} />
-                </HaruPreview>
-              ) : (
-                row?.icon && <img src={row.icon} alt={t('newGame.lookPreview')} />
-              )}
+              {row?.appearance && <HaruPreview appearance={row.appearance} barber onCuts={setCuts} />}
               {row && <RubyLabel text={row.name} class="nq-barber-name" />}
               {row?.lines.map((line, index) => (
                 <RubyLabel key={index} text={line} as="p" />
@@ -268,11 +262,7 @@ export function TownOverlay({
                           >
                             {!colors && (
                               <>
-                                <img
-                                  class={thumbnail ? 'nq-haru-cut' : undefined}
-                                  src={thumbnail || option.getIcon?.() || option.icon}
-                                  alt=""
-                                />
+                                {thumbnail && <img class="nq-haru-cut" src={thumbnail} alt="" />}
                                 <span class="nq-barber-shape-name">{option.name.split('：')[1]}</span>
                               </>
                             )}

@@ -124,12 +124,21 @@ test('物語画面は読みやすい操作部と現在位置を持つ', async ({
   const skip = story.getByRole('button', { name: 'スキップ' });
   const auto = story.getByRole('button', { name: /オート/ });
   await expect(story).toBeVisible({ timeout: 30_000 });
+  await expect(story).toHaveAttribute('data-scene-index', '0');
   await expect(story).toHaveAttribute('aria-modal', 'true');
   await expect(story).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(story.locator('.nq-cutscene-advance')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(auto).toBeFocused();
+  // 初期位置とは別に、オートを止めた時点のコマと読み上げ用の現在位置を照合する。
+  await expect(auto).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Enter');
+  await expect(auto).toHaveAttribute('aria-pressed', 'false');
+  const pausedIndex = (await story.getAttribute('data-scene-index'))!;
+  const progress = story.getByRole('progressbar');
+  await expect(progress).toHaveAttribute('aria-valuemin', '1');
+  await expect(progress).toHaveAttribute('aria-valuenow', String(Number(pausedIndex) + 1));
   const skipBox = await skip.boundingBox();
   expect(skipBox).not.toBeNull();
   expect(skipBox!.height).toBeGreaterThanOrEqual(48);
@@ -140,18 +149,13 @@ test('物語画面は読みやすい操作部と現在位置を持つ', async ({
   expect(
     Number.parseFloat(await auto.evaluate((node) => getComputedStyle(node).fontSize)),
   ).toBeGreaterThanOrEqual(16);
-  await expect(auto).toHaveAttribute('aria-pressed', 'true');
-  await page.keyboard.press('Enter');
-  await expect(auto).toHaveAttribute('aria-pressed', 'false');
-  await expect(story).toHaveAttribute('data-scene-index', '0');
-  const progress = story.getByRole('progressbar');
-  await expect(progress).toHaveAttribute('aria-valuemin', '1');
-  await expect(progress).toHaveAttribute('aria-valuenow', '1');
+  await expect(story).toHaveAttribute('data-scene-index', pausedIndex);
   await page.screenshot({ path: '/tmp/nihonquest-cutscene-accessible.png' });
 });
 
 test('メニューと保護者画面はモーダルとしてフォーカスを管理する', async ({ page }) => {
-  test.setTimeout(90_000);
+  // CI で全国図鑑の操作記録を取ると、1回のキー入力と要素の照合に各約3秒かかる。
+  test.setTimeout(process.env.CI && process.env.E2E_PRODUCTION_BUILD === '1' ? 180_000 : 90_000);
   await startGame(page);
   const opener = page.getByRole('button', { name: 'メニュー' });
   const openerBox = await opener.boundingBox();
@@ -271,17 +275,18 @@ test('バトル画面は狭い表示でもステージ内に収まる', async ({
   await page.goto('/?debug=battle&enemy=aomori-ringoron&lv=8');
   await expect(page.locator('.nq-battle')).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('.nq-box-text')).toContainText('リンゴロン', { timeout: 30_000 });
-  const enemyWindow = page.locator('.nq-foe');
+  const enemyWindow = page.locator('.orchard-plates .status.enemy');
+  await expect(enemyWindow).toBeVisible();
   await expect(enemyWindow.getByText('てき', { exact: true })).toHaveCount(0);
-  await expect(enemyWindow.locator('.nq-foe-level')).toHaveText('Lv 8');
+  await expect(enemyWindow.locator('.level')).toHaveText('Lv.8');
   expect(
     Number.parseFloat(
-      await enemyWindow.locator('.nq-foe-level').evaluate((node) => getComputedStyle(node).fontSize),
+      await enemyWindow.locator('.level').evaluate((node) => getComputedStyle(node).fontSize),
     ),
-  ).toBeGreaterThanOrEqual(20);
-  await expect(enemyWindow.locator('.nq-foe-hp .nq-bar-value')).toContainText('/');
+  ).toBeGreaterThanOrEqual(12);
+  await expect(enemyWindow.getByRole('meter', { name: 'リンゴロン HP' })).toContainText('/');
   const message = page.locator('.nq-box');
-  const partyWindow = page.locator('.nq-party');
+  const partyWindow = page.locator('.orchard-plates .status.player');
   await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 10_000 });
   const messageBox = await message.boundingBox();
   expect(messageBox).not.toBeNull();
@@ -293,11 +298,12 @@ test('バトル画面は狭い表示でもステージ内に収まる', async ({
   const partyBox = await partyWindow.boundingBox();
   expect(enemyBox).not.toBeNull();
   expect(partyBox).not.toBeNull();
-  expect(enemyBox!.y).toBeLessThan(partyBox!.y);
-  await expect(partyWindow.locator('.nq-ally-heading')).toBeVisible();
+  expect(enemyBox!.x).toBeGreaterThan(partyBox!.x + partyBox!.width);
+  expect(enemyBox!.x + enemyBox!.width).toBeLessThanOrEqual(641);
+  await expect(partyWindow.locator('.row strong')).toBeVisible();
   expect(partyBox!.x).toBeGreaterThanOrEqual(0);
   expect(partyBox!.x + partyBox!.width).toBeLessThanOrEqual(641);
-  await expect(partyWindow.locator('.nq-ally-hp')).toContainText('/');
+  await expect(partyWindow.getByRole('meter', { name: 'ハル HP' })).toContainText('/');
   await expect(page.locator('.nq-box-speak')).toHaveCount(0);
   await expect(page.locator('.nq-sound')).toHaveCount(0);
   const commands = page.locator('.nq-cmdwin [data-cmd]');

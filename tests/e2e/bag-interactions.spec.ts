@@ -236,8 +236,10 @@ test('どうぐが増えても詳細と操作を保ち、クリック追加・�
   await expect(tiles.nth(4)).toBeFocused();
   await page.keyboard.press('ArrowUp');
   await expect(tiles.nth(0)).toHaveAttribute('aria-pressed', 'true');
+  await expect(tiles.nth(0)).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await expect(tiles.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(tiles.nth(1)).toBeFocused();
   await bag.locator('[data-bag-key="hero"]').focus();
   await page.keyboard.press('ArrowLeft');
   await expect(tiles.last()).toBeFocused();

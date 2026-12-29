@@ -71,7 +71,7 @@ test('戦闘メッセージの自動送りはタブの復帰まで待つ', async
     page.locator('.nq-box').boundingBox(),
   ]);
   expect(box!.x - stage!.x).toBeCloseTo(stage!.x + stage!.width - box!.x - box!.width, 0);
-  expect(box!.width / stage!.width).toBeGreaterThan(0.96);
+  expect(box!.width).toBeCloseTo((stage!.width * (960 - 2 * 166)) / 960, 0);
   const visibility = (state: 'hidden' | 'visible') =>
     page.evaluate((value) => {
       Object.defineProperty(document, 'visibilityState', { configurable: true, value });
@@ -346,8 +346,13 @@ test('バトル：敗北表示ではセーブ全体を複製せず、閉じて�
   const result = page.locator('.nq-result-defeat');
   await expect(result).toContainText(String(lost));
   expect(await page.evaluate(() => window.__nq.registry.get('game').player.gold)).toBe(before);
-  await result.getByRole('button').click();
-  await expect(page.locator('.nq-battle')).toHaveCount(0);
+  const close = result.getByRole('button');
+  await expect(close).toBeFocused();
+  // 段階的な拡大演出中はクリック位置が移動する。
+  await expect(result).toHaveCSS('transform', 'none');
+  await close.click();
+  await expect(result).toHaveCount(0, { timeout: 10_000 });
+  await expect(page.locator('.nq-battle')).toHaveCount(0, { timeout: 20_000 });
   expect(await page.evaluate(() => window.__nq.registry.get('game').player.gold)).toBe(before - lost);
 });
 
@@ -365,9 +370,17 @@ test('バトル：重複した敗北通知でも一度だけ再起動し、フ�
     const encounterId = overworld.encounters.active?.id;
     if (!encounterId) throw new Error('active encounter がありません');
     const event = { encounterId, result: { outcome: 'defeat', goldLost: 0 } };
+    const restart = overworld.scene.restart.bind(overworld.scene);
+    let restarts = 0;
+    overworld.scene.restart = (data) => {
+      document.body.dataset.defeatRestarts = String(++restarts);
+      return restart(data);
+    };
     const state = game.registry.get('game');
+    // Resume a journey after its opening. Otherwise the name prompt owns input on return.
     game.registry.set('game', {
       ...state,
+      progress: { ...state.progress, counters: { ...state.progress.counters, 'story.prologue': 1 } },
       battle: { ...state.battle, active: null },
     });
     game.events.emit('battle:end', event);
@@ -375,7 +388,16 @@ test('バトル：重複した敗北通知でも一度だけ再起動し、フ�
   });
 
   await expect(page.locator('.nq-battle')).toHaveCount(0, { timeout: 20_000 });
-  await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible({ timeout: 20_000 });
+  // The previous HUD can reappear before the new scene and its 3D field are ready.
+  await expect(page.locator('body')).toHaveAttribute('data-defeat-restarts', '1', { timeout: 20_000 });
+  const field = page.locator('#aomori-field-3d');
+  await expect(field).toHaveAttribute('data-field-tile', /^\d+,\d+$/, { timeout: 45_000 });
+  await expect(field).toBeVisible();
+  await expect(page.locator('#game-root canvas')).toHaveAttribute('data-input-ready', 'true', {
+    timeout: 20_000,
+  });
+  await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible();
+  await expect(page.locator('body')).toHaveAttribute('data-defeat-restarts', '1');
   await expect
     .poll(() => fieldRuntime(page))
     .toEqual({
@@ -442,7 +464,7 @@ test('バトル：ターン表示を出さず、こちらが動くと次のコ�
   // lv は敵レベル。初期パーティが1ターン耐え、敵も最初の一撃を耐える条件で完走を確認する。
   await start(page, 8);
   await expect(page.locator('.nq-turn-stage')).toHaveCount(0);
-  await expect(page.locator('.nq-charge-frame')).toBeVisible();
+  await expect(page.locator('.nq-orchard-gauges')).toBeVisible();
   await expect(page.locator('.nq-cmd[data-cmd="skill"]')).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole('meter', { name: /リンゴロン HP/ })).toBeVisible();
   await expect(page.getByRole('meter', { name: /ハル HP/ })).toBeVisible();
@@ -461,17 +483,17 @@ test('バトル：ターン表示を出さず、こちらが動くと次のコ�
   await expect(command).toBeVisible();
 });
 
-test('バトル：コマンドと主人公情報はポケモン風の独立したコンパクトな枠に収まる', async ({ page }) => {
+test('バトル：左右の操作枠とモデルに追従するHP表示がステージに収まる', async ({ page }) => {
   test.setTimeout(60_000);
   await start(page, 8);
   const [rail, foe, commandSlot, gauge, party, heroHp, foeHp] = await Promise.all([
     page.locator('.nq-bottom-rail').boundingBox(),
-    page.locator('.nq-panel').boundingBox(),
+    page.locator('.orchard-plates .status.enemy').boundingBox(),
     page.locator('.nq-bottom-command-slot').boundingBox(),
-    page.locator('.nq-charge-frame').boundingBox(),
-    page.locator('.nq-party').boundingBox(),
-    page.locator('.nq-ally-hero .nq-bar-hp').boundingBox(),
-    page.locator('.nq-foe .nq-bar-hp').boundingBox(),
+    page.locator('[data-charge-toggle]').boundingBox(),
+    page.locator('.orchard-plates .status.player').boundingBox(),
+    page.locator('.orchard-plates .player').getByRole('meter').boundingBox(),
+    page.locator('.orchard-plates .enemy').getByRole('meter').boundingBox(),
   ]);
 
   expect(rail).not.toBeNull();
@@ -484,34 +506,38 @@ test('バトル：コマンドと主人公情報はポケモン風の独立し�
   await expect(page.locator('.nq-bottom-rail .nq-win')).toHaveCount(0);
   await expect(page.locator('.nq-box')).toHaveCount(0);
   await expect(page.locator('.nq-foe-row')).toHaveCount(0);
-  await expect(page.locator('.nq-bar-hp .nq-bar-value')).toHaveCount(2);
+  await expect(page.locator('.orchard-plates').getByRole('meter')).toHaveCount(2);
+  await expect(page.locator('.nq-foe-hp')).toBeHidden();
+  await expect(page.locator('.nq-ally-hp')).toBeHidden();
   expect(foe!.width).toBeCloseTo(party!.width, 0);
   expect(foeHp!.width).toBeCloseTo(heroHp!.width, 0);
   expect(foeHp!.height).toBeCloseTo(heroHp!.height, 0);
   expect(commandSlot!.width).toBeLessThanOrEqual(190);
   expect(party!.width).toBeLessThanOrEqual(260);
-  expect(commandSlot!.x).toBeCloseTo(rail!.x, 0);
-  expect(party!.x + party!.width).toBeCloseTo(rail!.x + rail!.width, 0);
-  expect(party!.x).toBeGreaterThan(commandSlot!.x + commandSlot!.width);
+  expect(commandSlot!.x - rail!.x).toBeCloseTo(18, 0);
+  expect(rail!.x + rail!.width - gauge!.x - gauge!.width).toBeCloseTo(18, 0);
+  expect(commandSlot!.y + commandSlot!.height).toBeCloseTo(gauge!.y + gauge!.height, 0);
   expect(gauge!.x).toBeGreaterThan(commandSlot!.x + commandSlot!.width);
-  expect(gauge!.x + gauge!.width).toBeLessThan(party!.x);
+  expect(party!.x).toBeGreaterThanOrEqual(rail!.x);
+  expect(party!.x + party!.width).toBeLessThan(foe!.x);
+  expect(foe!.x + foe!.width).toBeLessThanOrEqual(rail!.x + rail!.width);
   await expect(page.locator('.nq-ally-hero .nq-sgauge')).toHaveCount(0);
   await expect(page.locator('[data-charge-toggle]')).toHaveAccessibleDescription(
     /こくご 0\/100、さんすう 0\/100/,
   );
 
-  // 技一覧を開いても、右下の主人公枠は動かず、舞台を覆い過ぎない高さに保つ。
+  // 技一覧は左下に収め、主人公のHPと右下のチャージ操作を残す。
   await page.locator('.nq-cmd[data-cmd="skill"]').click();
   await expect(page.locator('.nq-menu')).toHaveCSS('transform', 'none');
   const [menu, partyWhileMenu] = await Promise.all([
     page.locator('.nq-menu').boundingBox(),
-    page.locator('.nq-party').boundingBox(),
+    page.locator('.orchard-plates .status.player').boundingBox(),
   ]);
   expect(menu).not.toBeNull();
   expect(partyWhileMenu).not.toBeNull();
   expect(menu!.height).toBeLessThanOrEqual(216);
-  expect(menu!.x + menu!.width).toBeLessThanOrEqual(partyWhileMenu!.x);
-  expect(partyWhileMenu!.x).toBeCloseTo(party!.x, 0);
+  expect(menu!.x + menu!.width).toBeLessThan(gauge!.x);
+  expect(partyWhileMenu!.width).toBeCloseTo(party!.width, 0);
   await expect(page.locator('.nq-menu .nq-chip')).toHaveCount(0);
   await expect(page.locator('.nq-menu [data-skill] .nq-cur')).toHaveCount(0);
   await expect(page.locator('.nq-menu .nq-opt-side')).toHaveCount(0);
@@ -525,7 +551,7 @@ test('バトル：コマンドと主人公情報はポケモン風の独立し�
   expect(skillDetailBox!.x).toBeGreaterThan(skillListBox!.x + skillListBox!.width);
   expect(skillDetailBox!.height).toBeLessThanOrEqual(208);
   const chargeBox = await page.locator('[data-charge-toggle]').boundingBox();
-  expect(skillDetailBox!.y + skillDetailBox!.height).toBeLessThan(chargeBox!.y);
+  expect(skillDetailBox!.x + skillDetailBox!.width).toBeLessThan(chargeBox!.x);
   for (const skill of await page.locator('.nq-menu-skill .nq-opt').all()) {
     expect(await skill.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
   }
@@ -536,29 +562,32 @@ test('バトル：コマンドと主人公情報はポケモン風の独立し�
   await expect(page.locator('.nq-cmd[data-cmd="skill"]')).toBeVisible();
 });
 
-test('バトル：ボスのHP枠は敵の頭上に中央揃えし、会話枠と重ならない', async ({ page }) => {
+test('バトル：ボスのHP枠は敵に追従し、会話枠と重ならない', async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto('/?debug=battle&enemy=aomori-midboss-nebuta-taisho&lv=5');
-  await expect(page.locator('.nq-panel-boss')).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('.nq-panel-boss .nq-boss-tag')).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('.orchard-plates .status.enemy')).toBeVisible();
   await expect(page.locator('.nq-box')).toBeVisible();
 
   const [panel, message] = await Promise.all([
-    page.locator('.nq-panel-boss').boundingBox(),
+    page.locator('.orchard-plates .status.enemy').boundingBox(),
     page.locator('.nq-box').boundingBox(),
   ]);
 
   expect(panel).not.toBeNull();
   expect(message).not.toBeNull();
-  expect(panel!.x + panel!.width / 2).toBeCloseTo(300, 0);
+  const stage = await page.locator('.nq-battle').boundingBox();
+  expect(panel!.x).toBeGreaterThan(stage!.x + stage!.width / 2);
+  expect(panel!.x + panel!.width).toBeLessThanOrEqual(stage!.x + stage!.width);
   expect(message!.y - (panel!.y + panel!.height)).toBeGreaterThanOrEqual(8);
   await expect(page.locator('.nq-box-next')).toBeVisible();
   await page.locator('.nq-box').click();
-  const foeHp = await page.locator('.nq-foe .nq-bar-hp').boundingBox();
-  const heroHp = await page.locator('.nq-ally-hero .nq-bar-hp').boundingBox();
-  expect(foeHp!.width).toBeGreaterThan(heroHp!.width);
-  expect(foeHp!.height).toBeGreaterThan(heroHp!.height);
-  const gauge = await page.locator('.nq-foe-hp').evaluate((row) => {
-    const bar = row.querySelector<HTMLElement>('.nq-bar')!;
+  const foeHp = await page.locator('.orchard-plates .enemy').getByRole('meter').boundingBox();
+  const heroHp = await page.locator('.orchard-plates .player').getByRole('meter').boundingBox();
+  expect(foeHp!.width).toBeCloseTo(heroHp!.width, 0);
+  expect(foeHp!.height).toBeCloseTo(heroHp!.height, 0);
+  const gauge = await page.locator('.orchard-plates .enemy .stats').evaluate((row) => {
+    const bar = row.querySelector<HTMLElement>('[role="meter"]')!;
     return {
       rowWidth: row.clientWidth,
       barWidth: bar.offsetWidth,
@@ -576,7 +605,7 @@ test('バトル：矢印で選んだコマンドへ実フォーカスが追従�
   const skill = page.locator('.nq-cmd[data-cmd="skill"]');
   const item = page.locator('.nq-cmd[data-cmd="item"]');
   await expect(page.getByRole('menu', { name: 'コマンド' })).toBeVisible();
-  await expect(page.locator('.nq-cmd[data-cmd="swap"] .nq-off')).toHaveCSS('color', 'rgb(163, 170, 187)');
+  await expect(page.locator('.nq-cmd[data-cmd="swap"] .nq-off')).toHaveCSS('color', 'rgb(191, 206, 217)');
   await expect(skill).toBeFocused({ timeout: 10_000 });
   await page.keyboard.press('ArrowRight');
   await expect(item).toBeFocused();
@@ -592,8 +621,12 @@ test('バトル：戻るキーを押し直すまで技一覧が閉じない', as
   const details = page.locator('#nq-skill-details');
   await expect(skills).toBeVisible();
   const detailsToggle = page.locator('.nq-skill-details-toggle');
+  // 一覧を開いた時と詳細を開いた時に、選択中のわざへフォーカスが移る。
+  const selectedSkill = skills.locator('[data-skill][aria-current="true"]');
+  await expect(selectedSkill).toBeFocused();
   await detailsToggle.press('z');
   await expect(details).toBeVisible();
+  await expect(selectedSkill).toBeFocused();
   await detailsToggle.press('z');
   await expect(details).toHaveCount(0);
   await expect(page.locator('.nq-bq')).toHaveCount(0);

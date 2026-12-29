@@ -1,4 +1,4 @@
-import { useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { GameState } from '../../core/state/schema';
 import { t } from '../i18n';
 import { displayText } from '../ruby';
@@ -39,7 +39,12 @@ export function SettingsOverlay({
     stepDirection.current = null;
   };
   const dialogRef = useRef<HTMLElement>(null);
-  useModalFocus(dialogRef, page ? '.nq-settings-back' : `[data-settings-page="${lastPage.current}"]`);
+  // 画面の切り替え時に選択を確定し、後から操作中のスライダーから奪わない。
+  useModalFocus(dialogRef, ':scope', true, { preserveFocusedChild: true });
+  useLayoutEffect(() => {
+    const target = page ? '.nq-settings-back' : `[data-settings-page="${lastPage.current}"]`;
+    dialogRef.current?.querySelector<HTMLElement>(target)?.focus();
+  }, [page]);
   const back = () => {
     resetPracticeInput();
     setPlaying(false);
@@ -71,6 +76,7 @@ export function SettingsOverlay({
         class="nq-win nq-wmap-box nq-menu-box nq-settings-box"
         role="dialog"
         aria-modal="true"
+        tabIndex={-1}
         aria-label={displayText(t('field.settingsMenu'))}
         onKeyDown={(event) => {
           if (event.key === 'Escape') {

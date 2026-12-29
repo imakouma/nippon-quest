@@ -7,8 +7,10 @@ import { createNewGame } from '../../src/core/state/newGame';
 import { barberRows } from '../../src/scenes/overworld/menuEntries';
 import { TownOverlay, type TownRow } from '../../src/ui/field/TownOverlay';
 import { setDictionary } from '../../src/ui/i18n';
+import { show3dError } from '../../src/ui/require3d';
 
 vi.mock('../../src/ui/PixelIcon', () => ({ PixelIcon: () => null }));
+vi.mock('../../src/ui/require3d', () => ({ show3dError: vi.fn() }));
 
 const rows: TownRow[] = [
   { key: 'look:hair:0', name: 'かみ：いま', tag: '✓', lines: [], action: null },
@@ -26,7 +28,7 @@ it('床屋限定の髪型4つと髪色4つを示し、試着だけでは支払�
         title: '床屋',
         icon: 'role-barber',
         gold: 30,
-        rows: barberRows(game, () => 'hero.png', 30),
+        rows: barberRows(game, 30),
         empty: '',
         message: null,
         onAct,
@@ -37,7 +39,9 @@ it('床屋限定の髪型4つと髪色4つを示し、試着だけでは支払�
   );
   const groups = document.querySelectorAll('.nq-barber-options');
   expect(groups).toHaveLength(2);
-  expect(document.querySelectorAll('.nq-barber-choice img:not([aria-hidden])')).toHaveLength(8);
+  expect(show3dError).toHaveBeenCalledOnce();
+  expect(document.querySelector('.nq-barber-preview img, .nq-barber-choice img')).toBeNull();
+  expect(document.querySelectorAll('.nq-barber-shape-name')).toHaveLength(8);
   const choices = [...document.querySelectorAll<HTMLButtonElement>('.nq-barber-choice')];
   expect(choices.filter((button) => button.style.backgroundColor)).toHaveLength(12);
   expect(

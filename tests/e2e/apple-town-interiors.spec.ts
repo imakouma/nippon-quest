@@ -5,7 +5,7 @@ import world from '../../content/world/japan.json' with { type: 'json' };
 import { createNewGame } from '../../src/core/state/newGame';
 import { seedFirstSaveSlot } from './newGame';
 
-// Use the GPU-backed Chromium build on macOS. Only the room requires WebGL 2.
+// Use the GPU-backed Chromium build on macOS. The town and room both require WebGL 2.
 if (process.platform === 'darwin') {
   test.use({
     launchOptions: async ({ browserName, launchOptions }, use) => {
@@ -69,7 +69,8 @@ async function startAtDoor(
 
   const field = page.locator('#game-root canvas');
   await expect(field).toHaveAttribute('data-player-tile', x + ',' + y, { timeout: 45_000 });
-  await expect(field).toHaveAttribute('data-input-ready', 'true');
+  // The tile is set before the first 3D frame unlocks field controls.
+  await expect(field).toHaveAttribute('data-input-ready', 'true', { timeout: 30_000 });
   if (town === 'iwate') await expect(page.locator('.apple-enter')).toHaveCount(0);
   else {
     const button = page.locator('.apple-enter');

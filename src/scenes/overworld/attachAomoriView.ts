@@ -1,11 +1,10 @@
-import { ENCLAVES } from '../../core/content/enclaves';
+import { t } from '../../ui/i18n';
 import { dungeonFromMap } from '../../shared/walkDungeons';
 import { isWalkTown } from '../../shared/walkTowns';
 import Phaser from 'phaser';
 import { ENEMY_BILLBOARD_DATA_KEY } from '../../rendering/overworld/terrainMeshGeometry';
-import { attachFieldBossModels } from './attachFieldBossModels';
+import { show3dError } from '../../ui/require3d';
 import { attachAppleDoor, type AppleDoorPorts } from './appleDoor';
-import type { FieldSurface } from './fieldMaps';
 import type { PlayerLocomotionController } from './playerLocomotionController';
 
 type Actor = Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
@@ -27,90 +26,70 @@ export function attachAomoriView(
   scene: Phaser.Scene,
   locomotion: PlayerLocomotionController,
   tileSize: number,
-  options: AppleDoorPorts & {
-    mapKey: string;
-    surface?: FieldSurface;
-    drawGround(): void;
-  },
+  options: AppleDoorPorts & { mapKey: string },
 ) {
-  const { mapKey, hidden, appearance, surface } = options;
+  const { mapKey, hidden, appearance } = options;
   const region = mapKey.endsWith('-town') ? mapKey.slice(0, -5) : null;
   const town = isWalkTown(region) ? region : undefined;
   const dungeon = dungeonFromMap(mapKey);
-  const island = ENCLAVES.some((e) => e.enclaveId === mapKey);
-  const field = mapKey.endsWith('-field');
-  if (!field && !town && !dungeon && !island) {
-    if (/-(dungeon|secret)$/.test(mapKey)) attachFieldBossModels(scene, locomotion, tileSize, hidden);
-    return;
-  }
   const { POST_UPDATE, PAUSE, SLEEP, SHUTDOWN } = Phaser.Scenes.Events;
-  let closed = false;
-  // Door movement is available on the first playable frame, including the 2D field.
-  let doors = town === 'iwate' ? attachAppleDoor(scene, locomotion, options, town) : undefined;
   const canvas = scene.game.canvas;
-  const reveal = () => canvas.classList.remove('nq-field-loading');
-  let mounted = false;
-  const fallback = () => {
-    if (closed || !field) return;
-    closed = true;
-    if (surface) {
-      surface.canvas.remove();
-      options.drawGround();
-      reveal();
-    }
-    attachFieldBossModels(scene, locomotion, tileSize, hidden);
+  // Phaser still owns input, map state and the actor poses. Never expose its staging canvas.
+  const opacity = canvas.style.opacity;
+  canvas.style.opacity = '0';
+  canvas.dataset.fieldLoading = 'true';
+  const loading = document.createElement('div');
+  loading.className = 'nq-loading';
+  loading.setAttribute('role', 'status');
+  loading.style.pointerEvents = 'none';
+  loading.textContent = t('display3d.loading');
+  let closed = false;
+  // Morioka needs the walk-in handler before its first movement frame.
+  let doors = town === 'iwate' ? attachAppleDoor(scene, locomotion, options, town) : undefined;
+  const failed = (error: unknown) => {
+    if (closed) return;
+    loading.remove();
+    console.warn('[field] 3D view unavailable', error);
+    show3dError();
   };
-  if (surface) {
-    canvas.classList.add('nq-field-loading');
-    surface.canvas.addEventListener('webglcontextlost', fallback, { once: true });
-  }
   scene.events.once(SHUTDOWN, () => {
     closed = true;
-    surface?.canvas.removeEventListener('webglcontextlost', fallback);
-    if (surface && !mounted) surface.context.getExtension('WEBGL_lose_context')?.loseContext();
-    reveal();
+    delete canvas.dataset.fieldLoading;
+    canvas.style.opacity = opacity;
+    loading.remove();
   });
-  // The name prompt needs the field while the prologue still owns movement input.
+  // The name prompt needs the field before movement is unlocked.
   const start = () => {
-    if (hidden()) return;
+    if (closed || hidden()) return;
     scene.events.off(POST_UPDATE, start);
-    if (closed) return;
-    if (mapKey === 'aomori-field' && !surface) return fallback();
-    // A room can render even when the optional accelerated outdoor layer is unavailable.
+    canvas.after(loading);
     if (town)
       void import('../../../experiments/aomori-3d/interior/room')
         .then(() => {
           if (!closed && !doors) doors = attachAppleDoor(scene, locomotion, options, town);
         })
-        .catch((error: unknown) => console.warn('[field] town interiors unavailable', error));
+        .catch(failed);
     void import('./aomori3d')
       .then(({ mountAomori3d }) => {
         if (closed) return;
-        if (surface?.context.isContextLost()) return fallback();
         const view = mountAomori3d(
-          canvas,
+          scene.game.canvas,
           locomotion,
           tileSize,
           mapKey,
           appearance(),
           town,
           dungeon,
-          surface,
         );
-        if (!view) return fallback();
-        const hide = () => {
-          reveal();
-          view.update(performance.now(), true, []);
-        };
+        if (!view) return failed(mapKey);
+        delete canvas.dataset.fieldLoading;
+        loading.remove();
+        const hide = () => view.update(performance.now(), true, []);
         const update = () => {
-          // Keep the 3D ground until PAUSE actually hands the canvas to the battle.
-          if ((!surface && hidden()) || doors?.inside()) hide();
+          // Keep the current frame until PAUSE hands the screen to the battle.
+          if (doors?.inside()) hide();
           else view.update(performance.now(), false, scene.children.list.filter(isFieldActor));
         };
-        if (scene.sys.isActive()) update();
-        else hide();
-        mounted = true;
-        reveal();
         const syncHero = () => view.setAppearance(appearance());
         scene.registry.events.on('changedata-game', syncHero);
         scene.events.on(POST_UPDATE, update);
@@ -123,11 +102,10 @@ export function attachAomoriView(
           scene.events.off(SLEEP, hide);
           view.dispose();
         });
+        if (scene.sys.isActive()) update();
+        else hide();
       })
-      .catch((error: unknown) => {
-        console.warn('[field] 3D view unavailable', error);
-        fallback();
-      });
+      .catch(failed);
   };
   scene.events.on(POST_UPDATE, start);
   scene.events.once(SHUTDOWN, () => scene.events.off(POST_UPDATE, start));

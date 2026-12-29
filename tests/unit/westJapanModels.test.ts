@@ -3,7 +3,6 @@ import { expect, it, vi } from 'vitest';
 import { MONSTER_DESIGNS } from '../../src/rendering/monsters';
 import { westPages, westForms, hasWestJapanModel } from '../../src/rendering/orchardBattle/westRoster';
 import { westJapanModel } from '../../src/rendering/orchardBattle/westJapan';
-import { usesOrchard } from '../../src/scenes/battle/orchardConnection';
 import { PREFECTURES } from '../../scripts/data/prefectures';
 
 // Loading a menu or battle model must never rasterize and extrude the old sprite.
@@ -84,20 +83,6 @@ it('uses three-dimensional, grounded bodies and preserves the 29 authored transf
   }
   expect(forms).toBe(29);
 }, 90000);
-it('enables western encounters on live hosts while preserving local comparison modes', () => {
-  const launch = { enemyId: 'osaka-hafuhafu-yaki', encounterSource: { type: 'random' } } as const;
-  expect(usesOrchard(new URL('http://127.0.0.1:4174/?debug=battle&battleView=3d'), launch, false)).toBe(true);
-  expect(usesOrchard(new URL('http://localhost:4174/?debug=battle'), launch, false)).toBe(false);
-  const live = new URL('https://example.org/');
-  expect(usesOrchard(live, launch, false)).toBe(true);
-  expect(usesOrchard(live, { ...launch, presentation: 'side' }, false)).toBe(false);
-  expect(usesOrchard(live, { ...launch, enemyId: 'osaka-unknown' }, false)).toBe(false);
-  for (const mon of monsters)
-    expect(usesOrchard(live, { ...launch, enemyId: mon.id }, false), mon.id).toBe(true);
-  live.search = '?debug=battle&battleView=3d';
-  expect(usesOrchard(live, launch, false)).toBe(true);
-});
-
 it('ships a portrait sheet with a cell for every selectable character and transformation', () => {
   expect(westForms).toHaveLength(29);
   const pages = [...westPages, { area: 'forms', ids: westForms, columns: 6, rows: 5 }];
