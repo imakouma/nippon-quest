@@ -138,7 +138,7 @@ export function createFieldRenderer(
   } else {
     const { occupied, bounds } = buildLandmarks(ground, fixtures, source);
     const { grass, guide: fieldGuide } = buildGround(ground, occupied, source);
-    const buildingBounds = buildBuildings(ground, source, bounds);
+    const buildingBounds = buildBuildings(ground, source, bounds, true);
     const vegetation = buildVegetation(occupied, [...bounds, ...buildingBounds], source);
     const river = buildFieldRiver(source);
     groundMaterial = grass.material;
@@ -148,10 +148,18 @@ export function createFieldRenderer(
     scene.add(grass, river.group, vegetation);
   }
   scene.add(guide, ground.finish(terrainPaint), fixtures.finish(fixturePaint));
+  // Phaser supplies the rewards and open state, including mainland boxes absent from the walk demo.
   const boxes =
     cave ??
-    (!town && source.treasures.length
-      ? mountChests(scene, source.treasures, refreshShadows, height)
+    (!town
+      ? mountChests(
+          scene,
+          source.objects
+            .filter((o) => o.type === 'chest' || o.type === 'specialty')
+            .map((o) => ({ id: o.name, x: o.x / source.tileSize, z: o.y / source.tileSize })),
+          refreshShadows,
+          height,
+        )
       : undefined);
   const hero = addFieldHero(scene, appearance);
   const focus = new T.Vector3();

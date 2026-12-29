@@ -1894,6 +1894,7 @@
         {"id": 88, "type": "event", "name": "story.towada.40", "x": 1168, "y": 1616, "point": true},
         {"id": 89, "type": "event", "name": "story.towada.41", "x": 1184, "y": 1616, "point": true},
         {"id": 90, "type": "event", "name": "story.towada.42", "x": 1184, "y": 1632, "point": true},
+        {"id": 165, "type": "event", "name": "story.towada.47", "x": 1200, "y": 1456, "point": true},
         {"id": 91, "type": "event", "name": "story.oirase.49", "x": 1328, "y": 1344, "point": true},
         {"id": 92, "type": "event", "name": "story.oirase.50", "x": 1360, "y": 1376, "point": true},
         {"id": 93, "type": "event", "name": "story.oirase.51", "x": 1344, "y": 1408, "point": true},
@@ -2684,7 +2685,7 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 165,
+  "nextobjectid": 166,
   "tilesets": [
     {
       "firstgid": 1,

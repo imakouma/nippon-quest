@@ -347,6 +347,7 @@ describe('青森編の進行', () => {
       expect(await aomoriChapterBefore(field, region)).toBe(true);
       game.progress.eventsDone.push(regionBossFlag('aomori', region));
       if (region !== 'final') await field.talk(aomoriChapterAfter(game, region) ?? []);
+      if (region === 'towada') await visitAomoriStoryPlace(field, 'story.towada.47');
     }
     await visitAomoriStoryPlace(field, 'story.final.ending');
     expect(areaTravelCompleted(game.progress, 'aomori')).toBe(false);
@@ -783,3 +784,34 @@ it.each([0, 1])(
     }
   },
 );
+
+it('plays page 47 only on arrival at Nenokuchi after the boss, once', async () => {
+  let game = completeAomoriIzumiko(start());
+  const field = {
+    gs: () => game,
+    setGame: (next: GameState) => {
+      game = next;
+    },
+    talk: vi.fn<(lines: DialogueLine[]) => Promise<void>>().mockResolvedValue(undefined),
+    choose: vi.fn(async () => 0),
+  };
+  await visitAomoriStoryPlace(field, 'story.towada.47');
+  expect(field.talk).not.toHaveBeenCalled();
+  game.progress.eventsDone.push('regionboss.aomori.towada');
+  expect(
+    aomoriChapterAfter(game, 'towada')
+      ?.map(({ illustration }) => illustration)
+      .join(),
+  ).not.toContain('/47');
+  await visitAomoriStoryPlace(field, 'story.towada.47');
+  await visitAomoriStoryPlace(field, 'story.towada.47');
+  expect(field.talk).toHaveBeenCalledOnce();
+  expect(field.talk.mock.calls[0]?.[0]).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        text: expect.stringContaining('ここが 子ノ口'),
+        illustration: expect.stringMatching(/47(?:-\w+)?\.webp$/),
+      }),
+    ]),
+  );
+});

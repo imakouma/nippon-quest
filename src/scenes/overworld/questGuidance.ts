@@ -48,6 +48,7 @@ interface GuidanceInput {
   aomoriTowadaLookout?: number;
   aomoriTowadaHimemasu?: number;
   aomoriTowadaLegend?: number;
+  aomoriNenokuchi?: number;
   regionAt?(x: number, y: number): string | null;
   passable?(from: [number, number], delta: [number, number]): boolean;
   tracked?: { areaId: string; id: string; regionId?: string } | null;
@@ -91,6 +92,7 @@ export function aomoriGuidePoints(mapKey: string, map: Phaser.Tilemaps.Tilemap, 
     aomoriTowadaLookout: tileFor('story.towada.40'),
     aomoriTowadaHimemasu: tileFor('story.towada.41'),
     aomoriTowadaLegend: tileFor('story.towada.42'),
+    aomoriNenokuchi: tileFor('story.towada.47'),
   };
 }
 
@@ -310,6 +312,17 @@ export function resolveQuestGuidance(input: GuidanceInput): {
             label = t('field.aomoriTowada.shore');
             signLabel = t('field.aomoriTowada.shoreTalk');
           }
+        }
+      }
+      if (!label && input.region === 'towada' && regionBossDefeated(game.progress, area.id, 'towada')) {
+        const gate = [...input.gates.values()].find(
+          ({ between }) => between.includes('towada') && between.includes('oirase'),
+        );
+        if (gate) {
+          const visited = flags.includes('story.aomori.47');
+          tile = visited ? gate.tile : (input.aomoriNenokuchi ?? gate.tile);
+          label = t(visited ? 'field.aomoriTowada.oiraseGate' : 'field.aomoriTowada.nenokuchi');
+          signLabel = label;
         }
       }
       if (tile !== undefined) {
