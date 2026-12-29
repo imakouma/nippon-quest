@@ -431,6 +431,16 @@ body {
   gap: 4px;
   padding: 8px 16px 8px 8px;
 }
+.nq-dlg:has(> .nq-dlg-illustration:not([hidden])):has(> .nq-dlg-choices) {
+  .nq-dlg-illustration {
+    inset: 0 auto auto 0;
+    width: 60%;
+    height: calc(100% - 208px);
+  }
+  .nq-dlg-choices {
+    max-width: calc(40% - 36px);
+  }
+}
 .nq-dlg-choice {
   display: flex;
   align-items: center;
