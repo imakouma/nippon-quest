@@ -218,7 +218,7 @@ export function mountAomori3d(
           const tileX = Math.round(x);
           const tileZ = Math.round(z);
           model.position.set(tileX, view.dungeon ? elevation * 0.35 : view.height(tileX, tileZ), tileZ);
-          placeBoss(model, view.bossScenery);
+          placeBoss(model, view.bossScenery, view.bossProps);
           model.rotation.y = Math.atan2(player.x - model.position.x, player.y - model.position.z);
           shadowHeading.set(model, model.rotation.y);
           view.refreshShadows();

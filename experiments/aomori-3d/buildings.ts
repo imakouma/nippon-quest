@@ -227,6 +227,7 @@ export function buildBuildings(
   source = field,
   landmarks: readonly T.Box3[] = [],
   interactiveChests = isInset(source.id),
+  storySigns?: T.Box3[],
 ) {
   const { id: regionId, height, objects, tileAt, tileSize, treeAt } = source;
   const bounds: T.Box3[] = [];
@@ -351,6 +352,8 @@ export function buildBuildings(
     }
     const footprint = s.bounds();
     if (!footprint.isEmpty()) {
+      // Story boards mount later. Reserve the board itself before expanding the sightline.
+      if (story) storySigns?.push(footprint.clone());
       // A crown one row in front can cover the sign without touching the board.
       // Only vegetation uses this space. Walking and interaction tiles stay unchanged.
       if (isSign) {
