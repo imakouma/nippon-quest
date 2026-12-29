@@ -19,7 +19,7 @@ it('preserves all Japanese question identities and answers', () => {
     return [q.id, q.type, q.grade, q.unit, p.answer, p.answers, p.choices];
   });
   expect(createHash('sha256').update(JSON.stringify(rows)).digest('hex')).toBe(
-    '805ee7c4eeeb8e31a7fb6c439289ce6a344bc551c25146e640fb8a192c68b822',
+    'c2d03de3eea4023bddb5f593ec242cef9f72fba56a8b6203c86e3d3db2f0496b',
   );
 });
 

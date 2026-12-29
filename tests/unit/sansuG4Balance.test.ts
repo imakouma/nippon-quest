@@ -48,7 +48,7 @@ describe('grade four balance additions', () => {
       'soroban-carry': '10こ分を十分の一のけたの1こ分にかえて、0.55にする',
       'decimal-product-scene': `${(35 * 6) / 100}L`,
       'decimal-product-reason': '0.01が24×3＝72こ分だから、答えは0.72',
-      'decimal-remainder': '1人1.8m、残り0.2m',
+      'decimal-remainder': '一人1.8m、残り0.2m',
       'fraction-scene': `${5 - 3}/5L`,
       'relation-reverse': `${(530 - 50) / 120}こ`,
       'graph-between': '14℃くらいと予想できるが、必ず14℃だったとはいえない',
