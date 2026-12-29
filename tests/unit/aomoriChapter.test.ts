@@ -815,3 +815,27 @@ it('plays page 47 only on arrival at Nenokuchi after the boss, once', async () =
     ]),
   );
 });
+
+it('shows the model and asks about the waterfall before the answer', async () => {
+  let game = completeAomoriIzumiko(start());
+  const field = {
+    gs: () => game,
+    setGame: (next: GameState) => {
+      game = next;
+    },
+    talk: vi.fn<(lines: DialogueLine[]) => Promise<void>>().mockResolvedValue(undefined),
+    choose: vi.fn(async (_lines: DialogueLine[], _answers: string[]) => 1),
+  };
+  await visitAomoriStoryPlace(field, 'story.oirase.49');
+  const [lines, answers] = field.choose.mock.calls[0]!;
+  expect(lines[0]?.text).toContain('横の 沢から');
+  expect(lines.at(-1)?.illustration).toMatch(/49(?:-\w+)?\.webp$/);
+  expect(answers[1]).toBe('湖から 渓流へ');
+  expect(
+    field.talk.mock.calls
+      .at(-1)?.[0]
+      .map(({ text }) => text)
+      .join(' '),
+  ).toContain('川の とちゅう');
+  expect(game.progress.eventsDone).toContain('story.aomori.49');
+});
