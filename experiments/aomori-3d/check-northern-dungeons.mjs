@@ -1,6 +1,8 @@
-// node experiments/aomori-3d/check-northern-dungeons.mjs [walk URL] [output] [pc|iphone|android|all] [area,...]
+// node experiments/aomori-3d/check-northern-dungeons.mjs [walk URL] [output] [pc|iphone|android|all] [area,...|secret]
+// Defaults to the 47 regular dungeons. Use secret for all 47 hidden stages or e.g. aomori-secret,hokkaido-secret.
 import { chromium, webkit, devices, expect } from '@playwright/test';
 import { mkdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import dungeons from './content/dungeons.json' with { type: 'json' };
 import labels from './content/ja.json' with { type: 'json' };
 import messages from '../../content/i18n/ja.json' with { type: 'json' };
@@ -9,7 +11,7 @@ const [
   ,
   ,
   base = 'http://127.0.0.1:4174/experiments/aomori-3d/index.html',
-  output = '.cache/northern-dungeons',
+  requestedOutput,
   only = 'all',
   area,
 ] = process.argv;
@@ -18,27 +20,33 @@ const profiles = {
   iphone: [webkit, devices['iPhone 13']],
   android: [chromium, devices['Pixel 5']],
 };
-const areas = Object.keys(dungeons);
-const selected = area ? area.split(',') : areas;
-for (const id of selected) if (!areas.includes(id)) throw new Error('Unknown dungeon: ' + id);
-if (only !== 'all' && !Object.hasOwn(profiles, only)) throw new Error('Unknown profile: ' + only);
-mkdirSync(output, { recursive: true });
+export function readData(path) {
+  return JSON.parse(readFileSync(new URL('../../' + path + '.json', import.meta.url), 'utf8'));
+}
 
-function locations(key) {
-  const map = JSON.parse(readFileSync(new URL('../../maps/' + key + '.json', import.meta.url), 'utf8'));
-  const objects = map.layers.flatMap((layer) => layer.objects ?? []);
-  return (name) => {
-    const obj = objects.find((o) => o.name === name);
-    if (!obj) throw new Error(key + ': missing ' + name);
-    return {
+export function mapObjects(key) {
+  const map = readData('maps/' + key);
+  return map.layers
+    .find((layer) => layer.name === 'objects')
+    .objects.map((obj) => ({
+      name: obj.name,
+      type: obj.type,
       x: obj.x / map.tilewidth,
       z: obj.y / map.tileheight,
       props: Object.fromEntries((obj.properties ?? []).map((p) => [p.name, p.value])),
-    };
+    }));
+}
+
+function locations(key) {
+  const objects = mapObjects(key);
+  return (name) => {
+    const obj = objects.find((o) => o.name === name);
+    if (!obj) throw new Error(key + ': missing ' + name);
+    return obj;
   };
 }
 
-async function check(page, profile, name, id) {
+async function walkPage(page, profile, name, id, output) {
   const errors = [];
   page.on('pageerror', (e) => {
     console.error(id, e.message, e.stack?.slice(0, 360));
@@ -89,20 +97,27 @@ async function check(page, profile, name, id) {
       )
       .toBeGreaterThan(16);
   }
-  const canvas = page.locator('#field');
+  const canvas = page.locator('canvas#field');
+  return { page, profile, name, id, output, base, press, capture, canvas, errors };
+}
+
+async function check({ page, profile, name, id, output, base, press, capture, canvas }) {
+  const secret = id.endsWith('-secret');
+  const region = secret ? id.slice(0, -7) : id;
+  const returnSpawn = secret ? 'from_secret' : 'from_dungeon';
   const at = ({ x, z }) =>
     expect(canvas).toHaveAttribute('data-player-tile', x + ',' + z, { timeout: 45000 });
-  const dungeon = locations(id + '-dungeon');
+  const dungeon = locations(secret ? id : id + '-dungeon');
   const spawn = dungeon('from_field');
   const exit = dungeon('to_field');
-  const field = locations(id + '-field')('from_dungeon');
-  const treasureId = 'chest_' + id + '_treasure';
+  const field = locations(region + '-field')(returnSpawn);
+  const treasureId = 'chest_' + region + (secret ? '_secret_treasure' : '_treasure');
   const treasure = dungeon(treasureId);
   const walk = '?dungeon=' + id;
   const outside = async () => {
     await at(field);
-    await expect(canvas).toHaveAttribute('data-region', id);
-    expect(new URL(page.url()).searchParams.get('spawn')).toBe('from_dungeon');
+    await expect(canvas).toHaveAttribute('data-region', region);
+    expect(new URL(page.url()).searchParams.get('spawn')).toBe(returnSpawn);
   };
 
   await page.goto(new URL(walk + '&spot=treasure', base).href, {
@@ -110,7 +125,8 @@ async function check(page, profile, name, id) {
     timeout: 60000,
   });
   await expect(canvas).toHaveAttribute('data-dungeon', id, { timeout: 45000 });
-  await expect(page).toHaveTitle(dungeons[id].name.replace(/\[[^\]]+\]/g, ''));
+  const title = secret ? readData('content/prefectures/' + region).secret.name : dungeons[id].name;
+  await expect(page).toHaveTitle(title.replace(/\[[^\]]+\]/g, ''));
   await expect(canvas).toHaveAttribute('data-view', '0');
   const action = page.locator('.apple-action');
   await expect(action).toHaveAttribute('data-chest', treasureId);
@@ -159,12 +175,12 @@ async function check(page, profile, name, id) {
   }
   await outside();
   await press(page.locator('.nq-mini'));
-  const link = page.locator('.travel-routes a[href="' + walk + '"]');
+  const link = page.locator('.trial-panel a[href="' + walk + '"]');
   await expect(link).toBeVisible();
   await page.evaluate(() => document.fonts.ready.then(() => true));
   await expect(link).toBeInViewport({ ratio: 0.98 });
   const clipped = await page
-    .locator('.travel-routes .nq-opt')
+    .locator('.trial-panel .nq-opt')
     .evaluateAll((links) =>
       links.filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent),
     );
@@ -173,27 +189,44 @@ async function check(page, profile, name, id) {
   await press(link);
   await at(spawn);
   await expect(canvas).toHaveAttribute('data-dungeon', id);
-  expect(errors).toEqual([]);
-  console.log(name, id, 'PASS: treasure, empty chest, rotate, exit, re-entry, walk to exit, map link');
+  return 'treasure, empty chest, rotate, exit, re-entry, walk to exit, map link';
 }
 
-for (const [name, [engine, profile]] of Object.entries(profiles)) {
-  if (only !== 'all' && only !== name) continue;
-  const browser = await engine.launch(
-    engine === chromium && process.platform === 'darwin'
-      ? { channel: 'chrome', args: ['--enable-gpu', '--use-angle=metal'] }
-      : {},
-  );
-  try {
-    for (const id of selected) {
-      const page = await browser.newPage({ ...profile, serviceWorkers: 'block', reducedMotion: 'reduce' });
-      try {
-        await check(page, profile, name, id);
-      } finally {
-        await page.close();
+// Share the touch profiles, WebGL screenshot check and error handling with island visits.
+export async function runWalkChecks(folder, selected, check) {
+  if (only !== 'all' && !Object.hasOwn(profiles, only)) throw new Error('Unknown profile: ' + only);
+  const output = requestedOutput ?? '.cache/' + folder;
+  mkdirSync(output, { recursive: true });
+  for (const [name, [engine, profile]] of Object.entries(profiles)) {
+    if (only !== 'all' && only !== name) continue;
+    const browser = await engine.launch(
+      engine === chromium && process.platform === 'darwin'
+        ? { channel: 'chrome', args: ['--enable-gpu', '--use-angle=metal'] }
+        : {},
+    );
+    try {
+      for (const id of selected) {
+        const page = await browser.newPage({ ...profile, serviceWorkers: 'block', reducedMotion: 'reduce' });
+        try {
+          const visit = await walkPage(page, profile, name, id, output);
+          const result = await check(visit);
+          expect(visit.errors).toEqual([]);
+          console.log(name, id, 'PASS:', result);
+        } finally {
+          await page.close();
+        }
       }
+    } finally {
+      await browser.close();
     }
-  } finally {
-    await browser.close();
   }
+}
+
+if (fileURLToPath(import.meta.url) === process.argv[1]) {
+  const areas = Object.keys(dungeons);
+  const secrets = areas.map((id) => id + '-secret');
+  const selected = area === 'secret' ? secrets : area ? area.split(',') : areas;
+  for (const id of selected)
+    if (!areas.includes(id) && !secrets.includes(id)) throw new Error('Unknown dungeon: ' + id);
+  await runWalkChecks('northern-dungeons', selected, check);
 }

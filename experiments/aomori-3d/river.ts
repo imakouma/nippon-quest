@@ -1,9 +1,9 @@
 import * as T from 'three';
-import { fieldHeight, fieldWidth, regionId, tileAt } from './field';
+import { field } from './field';
 
 // A four-tile falloff around the actual coastline, including small inlets and islands.
 // Each texel measures the distance to the nearest land square, not its centre.
-function coastMap() {
+function coastMap({ fieldWidth, fieldHeight, tileAt }: typeof field) {
   const density = Math.min(6, Math.floor(4096 / Math.max(fieldWidth, fieldHeight)));
   const width = fieldWidth * density;
   const depth = fieldHeight * density;
@@ -31,7 +31,17 @@ function coastMap() {
   return map;
 }
 
-export function buildRiver(coast = coastMap(), width = fieldWidth, depth = fieldHeight, margin = 0) {
+export function buildFieldRiver(source = field) {
+  return buildRiver(coastMap(source), source.fieldWidth, source.fieldHeight, 0, source.id);
+}
+
+export function buildRiver(
+  coast = coastMap(field),
+  width = field.fieldWidth,
+  depth = field.fieldHeight,
+  margin = 0,
+  regionId = field.id,
+) {
   const group = new T.Group();
   const time = { value: 0 };
   const water = new T.MeshLambertMaterial();

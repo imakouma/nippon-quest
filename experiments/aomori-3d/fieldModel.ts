@@ -1,4 +1,6 @@
 import { isWalkDungeon, type DungeonId } from '../../src/shared/walkDungeons';
+import iron from '../../content/items/common-tetsu.json';
+import pineapple from '../../content/items/okinawa-okinawa-pineapple.json';
 import dungeons from './content/dungeons.json';
 import { isWalkTown, type TownId } from '../../src/shared/walkTowns';
 import inspections from '../../content/field-landmark-inspections.json';
@@ -12,7 +14,7 @@ import {
 import { shouldRenderTerrainProp, appleTreeFrame } from '../../src/rendering/overworld/terrainMeshGeometry';
 import { mapBaseFromTiled } from '../../src/scenes/overworld/mapModels';
 import labels from './content/ja.json';
-import { areas, isRegion, mapKey, outdoorTarget, travelGroup, type RegionId } from './regions';
+import { areas, isInset, isRegion, mapKey, outdoorTarget, travelGroup, type RegionId } from './regions';
 
 export type Point = { x: number; z: number };
 interface MapObject {
@@ -25,7 +27,14 @@ interface MapObject {
   height?: number;
   properties?: { name: string; value: unknown }[];
 }
+export interface IslandTreasure extends Point {
+  id: string;
+  item: string;
+  quantity: number;
+}
 interface Place {
+  secret?: DungeonId;
+  treasure?: IslandTreasure;
   town?: TownId;
   dungeon?: DungeonId;
   name: string;
@@ -33,7 +42,7 @@ interface Place {
   travel?: { region: RegionId; spawn: string; labelKey?: string };
 }
 
-export function createField(id: RegionId, requestedSpawn?: string | null) {
+export function createField(id: RegionId, requestedSpawn?: string | null, spot?: string | null) {
   const { area, map, atlas } = areas[id];
   const frames: Record<string, { sourceSize: { w: number }; frame: { w: number; h: number } }> = atlas.frames;
   const { width: fieldWidth, height: fieldHeight, tilewidth: tileSize } = map;
@@ -72,6 +81,7 @@ export function createField(id: RegionId, requestedSpawn?: string | null) {
     if (id === 149 || id === 150) return { kind: 'forest', variant: id - 149 } as const;
   }
 
+  const treasures: IslandTreasure[] = [];
   const places = new Map<number, Place>();
   const blocked = new Set<number>();
   // The field can paint an orchard underneath an opaque structure. Its roof must win in 3D too.
@@ -102,6 +112,10 @@ export function createField(id: RegionId, requestedSpawn?: string | null) {
       if (isWalkDungeon(id) && prop('targetMap') === id + '-dungeon') {
         gates.set(i, { name: dungeons[id].name, detail: dungeons[id].hint, dungeon: id });
         arrivals.add('from_dungeon');
+      }
+      if (isWalkDungeon(id) && prop('targetMap') === id + '-secret') {
+        gates.set(i, { name: area.secret.name, detail: labels.secretHint, secret: id });
+        arrivals.add('from_secret');
       }
       const region = outdoorTarget(prop('targetMap'));
       const spawn = prop('targetSpawn');
@@ -134,7 +148,16 @@ export function createField(id: RegionId, requestedSpawn?: string | null) {
       o.properties?.find((p) => p.name === 'motifId')?.value ??
       area.events.find((e) => e.trigger.objectName === o.name)?.motifId;
     const motif = area.motifs.find((m) => m.id === motifId);
-    if (motif) places.set(i, { name: motif.name, detail: motif.blurb });
+    if (isInset(id) && (o.type === 'chest' || (o.type === 'specialty' && motif))) {
+      // These two maps use local flavour names. Match the inventory label shown by the game.
+      const item =
+        [iron, pineapple].find((entry) => entry.id === prop('itemId'))?.name ??
+        motif?.name ??
+        String(prop('itemName'));
+      const treasure = { id: o.name, x, z, item, quantity: Number(prop('count') ?? 1) };
+      treasures.push(treasure);
+      places.set(i, { name: item, detail: motif?.blurb ?? '', treasure });
+    } else if (motif) places.set(i, { name: motif.name, detail: motif.blurb });
   }
 
   // A building's anchor is its projected bottom centre, not the tile at the top left.
@@ -178,12 +201,13 @@ export function createField(id: RegionId, requestedSpawn?: string | null) {
     return inside(x, z) && collision[i] === 0 && !blocked.has(i);
   }
 
-  const diagonal = new Map<number, Place>();
-  // Kobe's town, Akita and Yamagata's dungeons have diagonal return tiles.
+  const arrivalPlaces = new Map<number, Place>();
+  // Some original gates and ferry arrivals are diagonally beside each other.
   // Make only that exact spawn a second interaction point; walking stays cardinal.
   for (const [door, options] of [
     ['town', places],
     ['dungeon', gates],
+    ['secret', gates],
   ] as const) {
     const arrival = objects.find((o) => o.type === 'spawn' && o.name === 'from_' + door);
     const entrance = objects.find((o) => o.name === 'to_' + door);
@@ -195,11 +219,29 @@ export function createField(id: RegionId, requestedSpawn?: string | null) {
     )
       continue;
     const place = options.get(index(entrance.x / tileSize, entrance.y / tileSize));
-    if (place?.[door]) diagonal.set(index(arrival.x / tileSize, arrival.y / tileSize), place);
+    if (place?.[door]) arrivalPlaces.set(index(arrival.x / tileSize, arrival.y / tileSize), place);
+  }
+  if (isInset(id)) {
+    for (const o of objects) {
+      if (o.type !== 'transition') continue;
+      const tag = o.name
+        .replace('ferry_to_', 'ferry_return_')
+        .replace('ferry_back_', 'ferry_arrive_')
+        .replace('to_field', 'from_field');
+      const spawn = objects.find((s) => s.type === 'spawn' && s.name === tag);
+      if (spawn && Math.max(Math.abs(o.x - spawn.x), Math.abs(o.y - spawn.y)) <= tileSize) {
+        const gate = gates.get(index(o.x / tileSize, o.y / tileSize));
+        if (gate) arrivalPlaces.set(index(spawn.x / tileSize, spawn.y / tileSize), gate);
+      }
+    }
   }
   function nearbyPlace({ x, z }: Point) {
-    const returned = diagonal.get(index(x, z));
+    const returned = gates.get(index(x, z)) ?? arrivalPlaces.get(index(x, z));
     if (returned) return returned;
+    // Match the game's eight-neighbour interaction without allowing diagonal steps.
+    // On Okinawa the only free cardinal neighbour of a chest is a boarding tile.
+    const chest = treasures.find((t) => Math.max(Math.abs(t.x - x), Math.abs(t.z - z)) === 1);
+    if (chest) return places.get(index(chest.x, chest.z));
     for (const options of [gates, places])
       for (const [dx, dz] of [
         [0, 0],
@@ -219,7 +261,22 @@ export function createField(id: RegionId, requestedSpawn?: string | null) {
     return obj && { x: obj.x / tileSize, z: obj.y / tileSize };
   };
   const arrival = requestedSpawn && arrivals.has(requestedSpawn) ? point(requestedSpawn) : undefined;
-  const start = arrival && walkable(arrival) ? arrival : point('spawn')!;
+  function approach(t: IslandTreasure) {
+    const { x, z } = t;
+    return [
+      { x: x - 1, z },
+      { x: x + 1, z },
+      { x, z: z + 1 },
+      { x, z: z - 1 },
+      { x: x - 1, z: z + 1 },
+      { x: x + 1, z: z + 1 },
+      { x: x - 1, z: z - 1 },
+      { x: x + 1, z: z - 1 },
+    ].find((p) => walkable(p) && nearbyPlace(p)?.treasure === t);
+  }
+  const preview =
+    spot && treasures.find((t) => (spot === 'treasure' ? t.id.startsWith('chest_') : t.id === spot));
+  const start = (preview && approach(preview)) || (arrival && walkable(arrival) ? arrival : point('spawn')!);
   return {
     id,
     area,
@@ -241,5 +298,7 @@ export function createField(id: RegionId, requestedSpawn?: string | null) {
     structureTiles,
     walkable,
     nearbyPlace,
+    treasures,
+    approach,
   };
 }

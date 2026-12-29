@@ -1,4 +1,4 @@
-import type { DungeonId } from '../../shared/walkDungeons';
+import type { DungeonRoute } from '../../shared/walkDungeons';
 import type { TownId } from '../../shared/walkTowns';
 import { createTownResident } from '../../../experiments/aomori-3d/townResident';
 import { createAcceleratedContext } from '../../rendering/acceleratedCanvas';
@@ -9,7 +9,8 @@ import type Phaser from 'phaser';
 import * as Three from 'three';
 import { bindSignStars } from '../../../experiments/aomori-3d/buildings';
 import { createFieldRenderer } from '../../../experiments/aomori-3d/renderer';
-import { height } from '../../../experiments/aomori-3d/field';
+import { createField } from '../../../experiments/aomori-3d/fieldModel';
+import { isRegion, isInset } from '../../../experiments/aomori-3d/regions';
 import { Orbit } from '../../../experiments/aomori-3d/walk';
 import { ELEVATION_UNIT_PX, FIELD_ELEVATION_DATA_KEY } from '../../core/world/terrainElevation';
 import type { PlayerLocomotionController } from './playerLocomotionController';
@@ -21,13 +22,15 @@ export function mountAomori3d(
   gameCanvas: HTMLCanvasElement,
   locomotion: PlayerLocomotionController,
   tileSize: number,
+  mapKey: string,
   appearance?: HeroAppearance,
   town?: TownId,
-  dungeon?: DungeonId,
+  dungeon?: DungeonRoute,
 ) {
   const canvas = document.createElement('canvas');
-  canvas.dataset.region = dungeon ?? town ?? 'aomori';
-  canvas.id = dungeon ? dungeon + '-dungeon-3d' : town ? town + '-town-3d' : 'aomori-field-3d';
+  const island = isRegion(mapKey) && isInset(mapKey) ? mapKey : undefined;
+  canvas.dataset.region = dungeon?.id ?? town ?? island ?? 'aomori';
+  canvas.id = mapKey + '-3d';
   canvas.setAttribute('aria-hidden', 'true');
   Object.assign(canvas.style, { position: 'fixed', pointerEvents: 'none', imageRendering: 'auto' });
   const context = createAcceleratedContext(canvas, {
@@ -38,7 +41,15 @@ export function mountAomori3d(
   gameCanvas.parentElement?.after(canvas);
   let view: ReturnType<typeof createFieldRenderer>;
   try {
-    view = createFieldRenderer(canvas, context, new Orbit(), appearance, town, dungeon);
+    view = createFieldRenderer(
+      canvas,
+      context,
+      new Orbit(),
+      appearance,
+      town,
+      dungeon,
+      island ? createField(island) : undefined,
+    );
   } catch (error) {
     canvas.remove();
     context.getExtension('WEBGL_lose_context')?.loseContext();
@@ -163,10 +174,10 @@ export function mountAomori3d(
       const x = actor.x / tileSize - 0.5;
       const z = (actor.y + elevation * ELEVATION_UNIT_PX) / tileSize - 0.5;
       // Phaser owns rewards and boss progress. Only mirror their current presentation.
-      if (view.dungeon) {
+      if (view.boxes) {
         const key = actor.texture.key;
         if (key === 'fld.chest' || key === 'fld.chest.open') {
-          view.dungeon.setChest(x, z, key === 'fld.chest.open');
+          view.boxes.setChest(x, z, key === 'fld.chest.open');
           continue;
         }
       }
@@ -179,7 +190,7 @@ export function mountAomori3d(
         if (boss) {
           const tileX = Math.round(x);
           const tileZ = Math.round(z);
-          boss.position.set(tileX, view.dungeon ? elevation * 0.35 : height(tileX, tileZ), tileZ);
+          boss.position.set(tileX, view.dungeon ? elevation * 0.35 : view.height(tileX, tileZ), tileZ);
           boss.rotation.y = Math.atan2(player.x - tileX, player.y - tileZ);
           shadowHeading.set(boss, boss.rotation.y);
           view.refreshShadows();
