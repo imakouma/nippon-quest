@@ -1,7 +1,7 @@
 import * as T from 'three';
 import type { DungeonPlan } from './plan';
 
-// Trim only the protruding edge of each wall part. Keep the far edge joined
+// Trim only the protruding edge of each wall part. Keep centred rocks on their tile and other parts joined
 // to its neighbours, and reserve space for the hinge behind each chest.
 export function clearChests(walls: T.Group, plan: DungeonPlan) {
   const spaces = plan.chests.map(
@@ -25,8 +25,18 @@ export function clearChests(walls: T.Group, plan: DungeonPlan) {
             { axis, anchor: box.max[axis], scale: (box.max[axis] - space.max[axis]) / size },
           ];
         });
-        const { axis, anchor, scale } = cuts.reduce((a, b) => (a.scale > b.scale ? a : b));
+        let { axis, anchor, scale } = cuts.reduce((a, b) => (a.scale > b.scale ? a : b));
         if (scale <= 0) continue;
+        const center = matrix.elements[axis === 'x' ? 12 : 14];
+        if (Number.isInteger(center)) {
+          if (center < space.min[axis]) {
+            scale = (space.min[axis] - center) / (box.max[axis] - center);
+            anchor = center;
+          } else if (center > space.max[axis]) {
+            scale = (center - space.max[axis]) / (center - box.min[axis]);
+            anchor = center;
+          }
+        }
         fit.makeScale(axis === 'x' ? scale : 1, 1, axis === 'z' ? scale : 1);
         fit.elements[axis === 'x' ? 12 : 14] = anchor * (1 - scale);
         matrix.premultiply(fit);
