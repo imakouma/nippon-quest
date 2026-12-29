@@ -755,3 +755,31 @@ it('shows the youth and dragon before asking about the legend', async () => {
   expect(after).not.toContain('べつべつの 人だったかな');
   expect(game.progress.eventsDone).toContain('story.aomori.42');
 });
+
+it.each([0, 1])(
+  'reveals Hachiro after the ripple and signals only after accepting (%s)',
+  async (selected) => {
+    const game = completeAomoriIzumiko(start());
+    game.progress.eventsDone.push(...[39, 40, 41, 42].map((id) => `story.aomori.${id}`));
+    const field = {
+      gs: () => game,
+      setGame: vi.fn(),
+      talk: vi.fn<(lines: DialogueLine[]) => Promise<void>>().mockResolvedValue(undefined),
+      choose: vi.fn(async (_lines: DialogueLine[], _answers: string[]) => selected),
+    };
+    expect(await aomoriChapterBefore(field, 'towada')).toBe(selected === 0);
+    expect(field.talk.mock.calls[0]?.[0].at(-1)?.text).toContain('湖の 水が ゆれた');
+    expect(field.talk.mock.calls[0]?.[0].every(({ illustration }) => !illustration)).toBe(true);
+    expect(field.talk.mock.calls[1]?.[0][0]?.illustration).toMatch(/43(?:-\w+)?\.webp$/);
+    expect(field.choose.mock.calls[0]?.[0].every(({ illustration }) => !illustration?.includes('/45'))).toBe(
+      true,
+    );
+    expect(field.talk).toHaveBeenCalledTimes(selected === 0 ? 3 : 2);
+    if (selected === 0) {
+      expect(field.talk.mock.calls[2]?.[0][0]?.illustration).toMatch(/45(?:-\w+)?\.webp$/);
+      expect(field.talk.mock.invocationCallOrder[2]!).toBeGreaterThan(
+        field.choose.mock.invocationCallOrder[0]!,
+      );
+    }
+  },
+);

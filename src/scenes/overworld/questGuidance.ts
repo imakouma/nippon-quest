@@ -304,6 +304,12 @@ export function resolveQuestGuidance(input: GuidanceInput): {
           tile = activity.tile;
           label = t(`field.aomoriTowada.${activity.name}`);
           signLabel = t(`field.aomoriTowada.${activity.name}Sign`);
+        } else if ([40, 41, 42].every((id) => flags.includes(`story.aomori.${id}`))) {
+          tile = [...input.bosses.values()].find(({ regionId }) => regionId === 'towada')?.boss.tile;
+          if (tile !== undefined) {
+            label = t('field.aomoriTowada.shore');
+            signLabel = t('field.aomoriTowada.shoreTalk');
+          }
         }
       }
       if (tile !== undefined) {

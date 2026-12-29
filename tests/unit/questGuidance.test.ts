@@ -309,5 +309,10 @@ it('リク戦後の目標を草むら、命名、再戦、りんご園、岩木�
   const legend = { ...himemasu, aomoriTowadaLegend: 94, player: [4, 8] as [number, number] };
   expect(resolveQuestGuidance(legend)).toMatchObject({ target: [4, 9], direction: 'down', forceArrow: true });
   game.progress.eventsDone.push('story.aomori.42');
-  expect(resolveQuestGuidance(legend)?.target).toBeUndefined();
+  const shore = {
+    ...legend,
+    player: [4, 9] as [number, number],
+    bosses: new Map([[92, { regionId: 'towada', boss: { tile: 92 } }]]),
+  };
+  expect(resolveQuestGuidance(shore)).toMatchObject({ target: [2, 9], direction: 'left', forceArrow: true });
 });
