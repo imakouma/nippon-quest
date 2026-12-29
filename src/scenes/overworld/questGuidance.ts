@@ -49,6 +49,7 @@ interface GuidanceInput {
   aomoriTowadaHimemasu?: number;
   aomoriTowadaLegend?: number;
   aomoriNenokuchi?: number;
+  aomoriChoshiFalls?: number;
   regionAt?(x: number, y: number): string | null;
   passable?(from: [number, number], delta: [number, number]): boolean;
   tracked?: { areaId: string; id: string; regionId?: string } | null;
@@ -93,6 +94,7 @@ export function aomoriGuidePoints(mapKey: string, map: Phaser.Tilemaps.Tilemap, 
     aomoriTowadaHimemasu: tileFor('story.towada.41'),
     aomoriTowadaLegend: tileFor('story.towada.42'),
     aomoriNenokuchi: tileFor('story.towada.47'),
+    aomoriChoshiFalls: tileFor('story.oirase.49'),
   };
 }
 
@@ -324,6 +326,17 @@ export function resolveQuestGuidance(input: GuidanceInput): {
           label = t(visited ? 'field.aomoriTowada.oiraseGate' : 'field.aomoriTowada.nenokuchi');
           signLabel = label;
         }
+      }
+      if (
+        !label &&
+        input.region === 'oirase' &&
+        !flags.includes('story.aomori.49') &&
+        !regionBossDefeated(game.progress, area.id, 'oirase') &&
+        input.aomoriChoshiFalls !== undefined
+      ) {
+        tile = input.aomoriChoshiFalls;
+        label = t('field.aomoriOirase.choshiFalls');
+        signLabel = t('field.aomoriOirase.choshiSign');
       }
       if (tile !== undefined) {
         const target: [number, number] = [tile % input.width, Math.floor(tile / input.width)];

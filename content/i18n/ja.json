@@ -511,6 +511,10 @@
     "prologueAskName": "そういえば、あなたの 名前[なまえ]を まだ 聞[き]いていなかったね。なんていうの？",
     "prologueNameDecide": "これで けってい",
     "prologueNameRequired": "なまえを いれると けっていできるよ",
+    "aomoriOirase": {
+      "choshiFalls": "銚子大滝[ちょうしおおたき]の 案内板[あんないばん]へ",
+      "choshiSign": "銚子大滝[ちょうしおおたき]の 案内板[あんないばん]を しらべる"
+    },
     "aomoriTowada": {
       "nenokuchi": "子ノ口[ねのくち]へ",
       "oiraseGate": "奥入瀬渓流[おいらせけいりゅう]への 関所[せきしょ]へ",

@@ -324,4 +324,9 @@ it('リク戦後の目標を草むら、命名、再戦、りんご園、岩木�
   expect(resolveQuestGuidance(toOirase)).toMatchObject({ target: [5, 6], forceArrow: true });
   game.progress.eventsDone.push('story.aomori.47');
   expect(resolveQuestGuidance(toOirase)).toMatchObject({ target: [6, 6], forceArrow: true });
+  const choshi = { ...toOirase, region: 'oirase', aomoriChoshiFalls: 61, bosses: new Map() };
+  expect(resolveQuestGuidance(choshi)).toMatchObject({ target: [1, 6], forceArrow: true });
+  expect(resolveQuestGuidance({ ...choshi, player: [1, 6] })).toMatchObject({ direction: 'none' });
+  game.progress.eventsDone.push('story.aomori.49');
+  expect(resolveQuestGuidance(choshi)?.target).toBeUndefined();
 });
