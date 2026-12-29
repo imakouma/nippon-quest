@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { createRng } from '../../src/core/rng';
+import { CITY_ROAD_TILES } from '../../src/shared/cityRoadTiles';
 import { townMaps } from './interior/towns';
 import { RoomArt } from './interior/art';
 import { harbour } from './appleTownScenery';
@@ -15,7 +16,7 @@ import { grove, townCrop, plazaAnimal } from './townGarden';
 import { fountain, hotSpringTile, plazaCastle, plazaShrine, plazaPagoda } from './townPlaza';
 import { kanto } from './ouNorthCity';
 import { train } from './ouNorthScenery';
-import type { Scenery } from './scenery';
+import { Scenery, clearRoad } from './scenery';
 
 const leaf = new T.IcosahedronGeometry(0.5, 1);
 const pine = new T.ConeGeometry(0.5, 1, 10);
@@ -218,11 +219,14 @@ function platform({ box }: RoomArt) {
 
 const plinthHeight = 0.25;
 
-export function northernTownScenery(world: Scenery, id: NorthTown, fixtures: Scenery) {
+export function northernTownScenery(world: Scenery, id: NorthTown, fixtures: Scenery, plants = world) {
   const town = townMaps[id],
     { width, height } = town;
   const bg = town.layers.find((l) => l.name === 'background')!.data!;
   const decor = town.layers.find((l) => l.name === 'decor')!.data!;
+  const roads = [5, 15, 164, 165, ...Object.values(CITY_ROAD_TILES)];
+  const isRoad = (x: number, z: number) => x >= 0 && x < width && roads.includes(bg[z * width + x]!);
+  const identity = new T.Matrix4();
   const rng = createRng(id + '-town:decor');
   const place = (model: T.Group, x: number, z: number, w: number, h: number, d: number, y = 0) => {
     const bb = new T.Box3().setFromObject(model);
@@ -264,7 +268,9 @@ export function northernTownScenery(world: Scenery, id: NorthTown, fixtures: Sce
     else if ([31, 32, 69, 70, 71, 72, 73, 74, 75, 76, 171].includes(tile)) {
       const h =
         tile === 171 ? 1.13 : (tile >= 74 && tile <= 76) || tile === 31 ? 1.4 : 1.54 + rng.next() * 0.69;
-      plant(world, x, z, tile, h);
+      const tree = new Scenery();
+      plant(tree, x, z, tile, h);
+      plants.stamp(clearRoad(tree, x, z, isRoad), identity);
     } else if (tile === 78) {
       for (let k = -1; k <= 1; k++)
         for (const s of sides) {
@@ -359,7 +365,7 @@ export function northernTownScenery(world: Scenery, id: NorthTown, fixtures: Sce
         )
           continue;
         if (seaside && x < 0) continue;
-        plant(world, x + rng.next() * 0.59, z + rng.next() * 0.51, tree, 1.68 + rng.next() * 1.68);
+        plant(plants, x + rng.next() * 0.59, z + rng.next() * 0.51, tree, 1.68 + rng.next() * 1.68);
       }
   }
 }

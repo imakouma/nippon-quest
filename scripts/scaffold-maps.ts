@@ -2241,6 +2241,19 @@ function townMap(prefId: string): object {
         properties: warp(`${prefId}-field`, 'from_town'),
       },
     );
+    // Keep crossroads clear after placing street furniture and choosing NPC positions.
+    for (const i of roads) {
+      if (
+        room.bg[i] !== T.road &&
+        room.bg[i] !== T.roadLineH &&
+        room.bg[i] !== T.roadLineV &&
+        room.bg[i] !== T.crossH &&
+        room.bg[i] !== T.crossV
+      )
+        continue;
+      room.decor[i] = 0;
+      room.block[i] = false;
+    }
     // 人と 入口の マスは かならず 歩けるように する
     for (const o of room.objects)
       for (let dx = 0; dx < (o.w ?? 1); dx++) {
