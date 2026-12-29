@@ -10,7 +10,13 @@ test.each(readdirSync(maps).filter((name) => name.endsWith('-field.json')))(
       layers: {
         name: string;
         data?: number[];
-        objects?: { x: number; y: number; type: string; name: string }[];
+        objects?: {
+          properties?: { name: string; value: unknown }[];
+          x: number;
+          y: number;
+          type: string;
+          name: string;
+        }[];
       }[];
     } = JSON.parse(readFileSync(new URL(name, maps), 'utf8'));
     const w = map.width;
@@ -23,7 +29,22 @@ test.each(readdirSync(maps).filter((name) => name.endsWith('-field.json')))(
     const connected = new Set([(town.y / 16) * w + town.x / 16]);
     for (const i of connected) for (const j of neighbors(i)) if (road.has(j)) connected.add(j);
     expect(connected).toEqual(road);
+    const collision = map.layers.find((l) => l.name === 'collision')!.data!;
     for (const o of objects) {
+      if (
+        o.type === 'interPrefectureLink' &&
+        o.properties?.some((p) => p.name === 'infrastructure' && p.value === 'bridge')
+      ) {
+        const target = o.properties.find((p) => p.name === 'targetSpawn')?.value;
+        const arrival = objects.find((p) => p.type === 'spawn' && p.name === target)!;
+        const gate = (o.y / 16) * w + o.x / 16;
+        const landing = (arrival.y / 16) * w + arrival.x / 16;
+        expect(neighbors(gate), o.name).toContain(landing);
+        for (const tile of [gate, landing]) {
+          expect(connected.has(tile), o.name).toBe(true);
+          expect(collision[tile], o.name).toBe(0);
+        }
+      }
       if (
         ![
           'transition',
