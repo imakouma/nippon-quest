@@ -476,7 +476,24 @@ export function buildVegetation(occupied: ReadonlySet<number>, obstacleBounds: r
         i,
       );
     }
-    if (nearby.length && !tilePlants.intersects(nearby)) plants.stamp(tilePlants, identity);
+    if (!nearby.length) continue;
+    if (!tilePlants.intersects(nearby)) {
+      plants.stamp(tilePlants, identity);
+    } else if (id === RIDGE_TILE) {
+      // Keep the ridge continuous when just its outer rocks clip a neighbouring landmark.
+      const bounds = tilePlants.bounds();
+      const sx = Math.min(1, 0.98 / (bounds.max.x - bounds.min.x));
+      const sz = Math.min(1, 0.98 / (bounds.max.z - bounds.min.z));
+      const fit = new T.Matrix4().makeScale(sx, 1, sz);
+      fit.setPosition(
+        x - (sx * (bounds.min.x + bounds.max.x)) / 2,
+        0,
+        z - (sz * (bounds.min.z + bounds.max.z)) / 2,
+      );
+      const ridge = new Scenery();
+      ridge.stamp(tilePlants, fit);
+      if (!ridge.intersects(nearby)) plants.stamp(ridge, identity);
+    }
   }
   return plants.finish(treePaint);
 }
