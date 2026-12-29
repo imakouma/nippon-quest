@@ -1,6 +1,6 @@
 import { t } from '../../ui/i18n';
 import { dungeonFromMap } from '../../shared/walkDungeons';
-import { isWalkTown } from '../../shared/walkTowns';
+import { isWalkTown, usesWalkInDoors } from '../../shared/walkTowns';
 import Phaser from 'phaser';
 import { ENEMY_BILLBOARD_DATA_KEY } from '../../rendering/overworld/terrainMeshGeometry';
 import { show3dError } from '../../ui/require3d';
@@ -44,8 +44,8 @@ export function attachAomoriView(
   loading.style.pointerEvents = 'none';
   loading.textContent = t('display3d.loading');
   let closed = false;
-  // Morioka needs the walk-in handler before its first movement frame.
-  let doors = town === 'iwate' ? attachAppleDoor(scene, locomotion, options, town) : undefined;
+  // Register walk-in doors before the first movement frame.
+  let doors = usesWalkInDoors(town) ? attachAppleDoor(scene, locomotion, options, town) : undefined;
   const failed = (error: unknown) => {
     if (closed) return;
     loading.remove();
@@ -109,5 +109,5 @@ export function attachAomoriView(
   };
   scene.events.on(POST_UPDATE, start);
   scene.events.once(SHUTDOWN, () => scene.events.off(POST_UPDATE, start));
-  if (town === 'iwate') return doors?.enter;
+  return doors?.enter;
 }

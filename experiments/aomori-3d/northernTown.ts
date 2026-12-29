@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { Scenery } from './scenery';
 import { createCottage } from './cottage';
+import { sendaiShopfront } from './sendaiShopfronts';
 import { moriokaShopfront } from './moriokaShopfronts';
 import { RoomArt } from './interior/art';
 import { townMaps } from './interior/towns';
@@ -142,14 +143,22 @@ export function northernBuildings(scene: Scenery, id: NorthTown) {
     const world = new Scenery();
     const { x, z, role } = house;
     const i = z * width + x;
+    let cityDepth = 2;
+    if (city) {
+      while (bg[i - (cityDepth - 1) * width] === 216) cityDepth++;
+      const sendai = id === 'miyagi' && sendaiShopfront(house, cityDepth);
+      if (sendai) {
+        world.model(sendai);
+        place(world);
+        continue;
+      }
+    }
     if (role !== 'home') tradeSign(new RoomArt(world, x - 1.34, z + 0.406, city ? 1.873 : 1.264), role);
     const storefront = id === 'iwate' && moriokaShopfront(house, bg, width);
     if (storefront) {
       world.model(storefront);
     } else if (city) {
-      let depth = 2;
-      while (bg[i - (depth - 1) * width] === 216) depth++;
-      cityBlock(new RoomArt(world, x - 0.5, z - (depth - 1) / 2), id, 4, depth, 216, role);
+      cityBlock(new RoomArt(world, x - 0.5, z - (cityDepth - 1) / 2), id, 4, cityDepth, 216, role);
     } else {
       // Vary tiles and roof colours using the source GID, not the service role.
       const tile = bg[i - width * 2]!;

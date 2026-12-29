@@ -107,7 +107,15 @@ function groundTexture(id: NorthTown) {
             fill('#dfded7', x + (u > 0 ? 0.95 : 0), z + (v > 0 ? 0.95 : 0), u ? 0.05 : 1, v ? 0.05 : 1);
         if (tile === road.lineH || tile === road.lineV) {
           const h = tile === road.lineH;
-          fill('#f4d396', x + (h ? 0.16 : 0.956), z + (h ? 0.956 : 0.16), h ? 0.68 : 0.088, h ? 0.088 : 0.68);
+          // On a three-tile Sendai street, the dash sits inside the middle tile.
+          const offset = id === 'miyagi' ? 0.456 : 0.956;
+          fill(
+            '#f4d396',
+            x + (h ? 0.16 : offset),
+            z + (h ? offset : 0.16),
+            h ? 0.68 : 0.088,
+            h ? 0.088 : 0.68,
+          );
         }
         if (tile === 164 || tile === 165)
           for (let k = 0; k < 4; k++) {
