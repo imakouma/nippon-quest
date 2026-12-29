@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { BARBER_HAIR_STYLE_COUNT, HARU_BODY_TYPE_COUNT } from '../../shared/haruAppearance';
 import { createAcceleratedContext } from '../acceleratedCanvas';
-import { HERO_HAIR_STYLES, HERO_EYE_STYLES, type HeroAppearance } from '../characters';
+import { equipmentKey, HERO_HAIR_STYLES, HERO_EYE_STYLES, type HeroAppearance } from '../characters';
 import { HERO_FACE_SHAPES } from '../heroHighDetail';
 import { createHaru } from './haru';
 
@@ -54,6 +54,7 @@ export function createHaruStage(renderer: T.WebGLRenderer, barber = false) {
       if (!send) continue;
       // A choice within this set only changes the highlight. Close-ups follow the head.
       const key = JSON.stringify([
+        equipmentKey(look.equipment),
         hair,
         skin,
         eyeColor,
@@ -97,7 +98,9 @@ export function createPortrait(target: HTMLCanvasElement, barber = false) {
     ink.drawImage(surface, 0, 0);
   };
   function set(look: HeroAppearance, outputs: Thumbnails) {
-    const key = [look.hair, look.skin, look.cloth, look.eyeColor ?? 0].join(',');
+    const key = [look.hair, look.skin, look.cloth, look.eyeColor ?? 0, equipmentKey(look.equipment)].join(
+      ',',
+    );
     if (!hero || key !== outfitKey) {
       if (hero) scene.remove(hero.root);
       hero?.dispose();
@@ -111,7 +114,8 @@ export function createPortrait(target: HTMLCanvasElement, barber = false) {
     hero.setBodyType(look.bodyType ?? 0);
     hero.root.rotation.y = 0;
     thumbnails(hero, look, outputs);
-    frame(target.width, target.height, HARU_FULL_FRAME.center, HARU_FULL_FRAME.halfHeight);
+    if (look.equipment?.head || look.equipment?.weapon) frame(target.width, target.height, 1.105, 1.275);
+    else frame(target.width, target.height, HARU_FULL_FRAME.center, HARU_FULL_FRAME.halfHeight);
     draw();
   }
   return {

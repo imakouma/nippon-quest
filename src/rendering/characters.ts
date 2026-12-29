@@ -280,6 +280,8 @@ export const HERO_EYE_STYLES = 3;
 
 /** GameState.player.appearance */
 export interface HeroAppearance {
+  /** 表示時だけ合成する。セーブには部位別の装備を別に保持する。 */
+  equipment?: HeroEquipment;
   hair: number;
   skin: number;
   cloth: number;
@@ -292,6 +294,11 @@ export interface HeroAppearance {
 
 /** GameState.player.equipment（部位 → どうぐの id） */
 export type HeroEquipment = Readonly<Partial<Record<string, string | undefined>>>;
+
+// Include gear without legacy costume art, in stable slot order.
+export function equipmentKey({ head, chest, legs, feet, weapon }: HeroEquipment = {}) {
+  return [head, chest, legs, feet, weapon].join('|');
+}
 
 /** 着ている めいさんひんの そうびの id（描く じゅん。絵の ある ものだけ） */
 export function heroCostumeIds(equipment: HeroEquipment = {}): string[] {

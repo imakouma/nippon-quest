@@ -6,10 +6,13 @@ import { BARBER_HAIR, HERO_HAIR_STYLES, type HeroAppearance } from '../rendering
 import { HARU_APPEARANCE } from '../shared/haruAppearance';
 import { PALETTES, STEPS } from '../ui/appearanceOptions';
 import { stripRuby } from '../ui/ruby';
+import { HARU_SAMPLE_OUTFIT } from '../shared/haruEquipmentPreview';
+import { HaruWardrobe } from './haruWardrobe';
 import { walkPreview } from './haruStage';
 import './haruViewer.css';
 
 const barber = new URLSearchParams(location.search).get('barber') === '1';
+const wardrobe = !barber && new URLSearchParams(location.search).get('equipment') === '1';
 const steps = barber ? STEPS.filter(({ label }) => label === 'hair') : STEPS;
 const parts = {
   bodyType: [newGame.bodyType, newGame.bodyTypeNames],
@@ -23,7 +26,9 @@ const parts = {
 } as const;
 
 function HaruViewer() {
-  const [appearance, setAppearance] = useState<HeroAppearance>(HARU_APPEARANCE);
+  const [appearance, setAppearance] = useState<HeroAppearance>(
+    wardrobe ? { ...HARU_APPEARANCE, equipment: HARU_SAMPLE_OUTFIT } : HARU_APPEARANCE,
+  );
   const [images, setImages] = useState<Partial<Record<Shape, string[]>>>({});
   const [step, setStep] = useState(0);
   const [angle, setAngle] = useState<number | null>(0);
@@ -117,72 +122,79 @@ function HaruViewer() {
           </button>
         </nav>
       </section>
-      <section class="editor" data-barber={barber} aria-label={barber ? field.roleBarber : newGame.look}>
-        <div class="toolbar">
-          <h2>{barber ? field.roleBarber : newGame.look}</h2>
-          <div class="tabs">
-            {steps.map(({ label }, i) => (
-              <button key={label} aria-pressed={i === step} onClick={() => setStep(i)}>
-                {newGame[label]}
-              </button>
-            ))}
+      {wardrobe ? (
+        <HaruWardrobe
+          equipment={appearance.equipment ?? {}}
+          change={(equipment) => setAppearance({ ...appearance, equipment })}
+        />
+      ) : (
+        <section class="editor" data-barber={barber} aria-label={barber ? field.roleBarber : newGame.look}>
+          <div class="toolbar">
+            <h2>{barber ? field.roleBarber : newGame.look}</h2>
+            <div class="tabs">
+              {steps.map(({ label }, i) => (
+                <button key={label} aria-pressed={i === step} onClick={() => setStep(i)}>
+                  {newGame[label]}
+                </button>
+              ))}
+            </div>
+            <button class="restore" onClick={() => setAppearance(HARU_APPEARANCE)}>
+              <svg viewBox="0 0 24 24">
+                <path d="M3 11a9 9 0 1 1 3 8M3 4v7h7" />
+              </svg>
+              {labels.resetLook}
+            </button>
           </div>
-          <button class="restore" onClick={() => setAppearance(HARU_APPEARANCE)}>
-            <svg viewBox="0 0 24 24">
-              <path d="M3 11a9 9 0 1 1 3 8M3 4v7h7" />
-            </svg>
-            {labels.resetLook}
-          </button>
-        </div>
-        {steps.map((group, i) => (
-          <div class="category" data-active={step === i} key={group.label}>
-            {group.parts.map((part) => {
-              const [label, names] = parts[part];
-              const colors =
-                barber && part === 'hair' ? BARBER_HAIR : PALETTES[part as keyof typeof PALETTES];
-              const count = !barber && part === 'hairStyle' ? HERO_HAIR_STYLES : colors?.length;
-              const values = names.split(',').slice(0, count);
-              const selected = appearance[part] ?? 0;
-              return (
-                <div
-                  role="group"
-                  aria-label={label}
-                  key={part}
-                  data-part={part}
-                  class={colors ? 'palette' : 'shapes'}
-                >
-                  <div class="label">
-                    {label}
-                    <span>{values[selected]}</span>
+          {steps.map((group, i) => (
+            <div class="category" data-active={step === i} key={group.label}>
+              {group.parts.map((part) => {
+                const [label, names] = parts[part];
+                const colors =
+                  barber && part === 'hair' ? BARBER_HAIR : PALETTES[part as keyof typeof PALETTES];
+                const count = !barber && part === 'hairStyle' ? HERO_HAIR_STYLES : colors?.length;
+                const values = names.split(',').slice(0, count);
+                const selected = appearance[part] ?? 0;
+                return (
+                  <div
+                    role="group"
+                    aria-label={label}
+                    key={part}
+                    data-part={part}
+                    class={colors ? 'palette' : 'shapes'}
+                  >
+                    <div class="label">
+                      {label}
+                      <span>{values[selected]}</span>
+                    </div>
+                    <div class="choices">
+                      {values.map((name, index) => (
+                        <button
+                          key={name}
+                          aria-label={label + '：' + name}
+                          aria-pressed={selected === index}
+                          title={name}
+                          onClick={() => {
+                            if (selected !== index) setAppearance({ ...appearance, [part]: index });
+                          }}
+                        >
+                          {colors ? (
+                            <span class="swatch" style={{ backgroundColor: colors[index] }} />
+                          ) : (
+                            <>
+                              <img alt="" draggable={false} src={images[part as Shape]?.[index]} />
+                              {name}
+                            </>
+                          )}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                  <div class="choices">
-                    {values.map((name, index) => (
-                      <button
-                        key={name}
-                        aria-label={label + '：' + name}
-                        aria-pressed={selected === index}
-                        title={name}
-                        onClick={() => {
-                          if (selected !== index) setAppearance({ ...appearance, [part]: index });
-                        }}
-                      >
-                        {colors ? (
-                          <span class="swatch" style={{ backgroundColor: colors[index] }} />
-                        ) : (
-                          <>
-                            <img alt="" draggable={false} src={images[part as Shape]?.[index]} />
-                            {name}
-                          </>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        ))}
-      </section>
+                );
+              })}
+            </div>
+          ))}
+        </section>
+      )}
     </>
   );
 }

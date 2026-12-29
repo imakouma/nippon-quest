@@ -14,7 +14,7 @@ import { shouldPersistBattleResult } from '../core/battle/ruleset';
 import { partyFromGameState, resolveBattleParty } from '../core/battle/setup';
 import type { ActionResult, BattleEvent, BattleState, Command } from '../core/battle/types';
 import { awardedBattleDrops, battleDefeatGoldLoss } from '../core/progression/battleResult';
-import { evolutionStage } from '../core/progression/bag';
+import { equippedAppearance, evolutionStage } from '../core/progression/bag';
 import type { BattleSettlement } from '../core/progression/battleSettlement';
 import { createRng, freshSeed, type Rng } from '../core/rng';
 import type { ActiveBattleResume, BattleResumePhase } from '../core/state/battleResume';
@@ -453,7 +453,7 @@ export class BattleScene extends Phaser.Scene {
       this.hud,
       () => this.state,
       this.content,
-      this.gs.player.appearance,
+      equippedAppearance(this.gs),
     );
   }
 

@@ -22,6 +22,12 @@ export function isOrchardPreview(url: URL, dev: boolean) {
   );
 }
 
+/** Restrict the disposable equipment tour to the same two local scenes as the barber. */
+export function equipmentPreview(url: URL) {
+  if (!isLocalDevelopmentUrl(url, false) || url.searchParams.get('look') !== 'equipment') return false;
+  return url.searchParams.get('debug') === 'field' || isOrchardPreview(url, false);
+}
+
 /** Reproduce the Aomori barber trial without reading or changing a player's slot. */
 export function barberPreview(url: URL) {
   if (!isLocalDevelopmentUrl(url, false) || url.searchParams.get('look') !== 'barber') return;
@@ -49,6 +55,11 @@ export function previewBattleUrl(current: URL, opponent: string, arena: Backdrop
   params.set('debug', 'battle');
   params.set('battleView', '3d');
   if (barberPreview(current)) params.set('look', 'barber');
+  if (equipmentPreview(current)) {
+    params.set('look', 'equipment');
+    const gear = current.searchParams.get('gear');
+    if (gear !== null) params.set('gear', gear);
+  }
   for (const key of ['party', 'lv', 'grade']) {
     const value = current.searchParams.get(key);
     if (value) params.set(key, value);

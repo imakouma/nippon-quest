@@ -1,3 +1,4 @@
+import { equippedAppearance } from '../../core/progression/bag';
 import type Phaser from 'phaser';
 import type { ContentIndex } from '../../core/content/loader';
 import type { GameState } from '../../core/state/schema';
@@ -86,7 +87,7 @@ export class PhaserInterPrefectureController {
       world: content.world,
       link,
       progress: game.progress,
-      appearance: game.player?.appearance,
+      appearance: game.player && equippedAppearance(game),
       devAll: this.host.devAll(),
       areas: content.areas,
       travelRoot: this.host.root('travel'),
