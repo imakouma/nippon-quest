@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type Phaser from 'phaser';
+import { walkOneTile } from './fieldMovement';
 
 interface Field extends Phaser.Scene {
   map: Phaser.Tilemaps.Tilemap;
@@ -21,7 +22,6 @@ interface Field extends Phaser.Scene {
   fieldFlow: { readonly isRunning: boolean };
   fieldInput: { setTouchDirection(direction: 'right' | null): void };
   isBlocked(x: number, y: number): boolean;
-  arrive(x: number, y: number): void;
   openChest(chest: unknown): Promise<void>;
 }
 declare global {
@@ -71,6 +71,10 @@ async function restartFieldForChest(page: Page): Promise<void> {
       field.scene.restart({ mapKey: 'aomori-field' });
     });
   });
+  await waitForField(page);
+}
+
+async function waitForField(page: Page): Promise<void> {
   await expect
     .poll(
       () =>
@@ -80,6 +84,11 @@ async function restartFieldForChest(page: Page): Promise<void> {
             field.sys.isActive() &&
             field.mapKey === 'aomori-field' &&
             window.__nq.canvas.dataset.inputReady === 'true' &&
+            field.canWarp &&
+            !field.busy &&
+            !field.inBattle &&
+            !field.moving &&
+            field.time.now >= field.inputLockUntil &&
             !field.fieldFlow.isRunning
           );
         }),
@@ -175,6 +184,7 @@ test('実音源をデコードし、歩行・停止・壁・消音・入口・�
   });
   await expect.poll(() => page.evaluate(() => window.__nq.scene.isActive('Battle'))).toBe(false);
   await expect(page.getByRole('button', { name: 'メニュー', exact: true })).toBeVisible();
+  await waitForField(page);
   for (const [tile, name] of [
     [1, 'step-grass.mp3'],
     [147, 'step-sand.mp3'],
@@ -202,24 +212,29 @@ test('実音源をデコードし、歩行・停止・壁・消音・入口・�
     game.registry.set('game', { ...state, settings: { ...state.settings, seVolume: 0 } });
   });
   await prepareWalk(page);
-  await page.keyboard.press('ArrowRight');
-  await page.waitForTimeout(400);
-  await expect
-    .poll(() => page.evaluate(() => (window.__nq.scene.getScene('Overworld') as Field).moving))
-    .toBe(false);
+  await walkOneTile(page, 'ArrowRight');
+  await waitForField(page);
   expect(await page.evaluate(() => window.__fieldPlayed.length)).toBe(stopped);
   await page.evaluate(() => {
     const game = window.__nq;
     const state = game.registry.get('game');
     game.registry.set('game', { ...state, settings: { ...state.settings, seVolume: 0.4 } });
     const field = game.scene.getScene('Overworld') as Field;
-    const entrance = [...field.transitions].find(([, tr]) => tr.map.endsWith('-town'))!;
-    field.canWarp = true;
-    field.arrive(entrance[0] % field.map.width, Math.floor(entrance[0] / field.map.width));
+    // 入口の一歩手前に置き、実際の着地で足音と入場音を順に鳴らす。
+    const [entrance] = [...field.transitions].find(([, tr]) => tr.map === 'aomori-town')!;
+    field.playerLocomotion.logicalTile = {
+      x: entrance % field.map.width,
+      y: Math.floor(entrance / field.map.width) + 1,
+    };
+    field.playerLocomotion.present();
   });
-  await expect
-    .poll(() => page.evaluate(() => (window.__nq.scene.getScene('Overworld') as Field).mapKey))
-    .toBe('aomori-town');
+  await walkOneTile(page, 'ArrowUp');
+  await expect(page.locator('#aomori-town-3d')).toHaveAttribute('data-field-tile', '25,35', {
+    timeout: 30_000,
+  });
+  expect(await page.evaluate(() => (window.__nq.scene.getScene('Overworld') as Field).mapKey)).toBe(
+    'aomori-town',
+  );
   expect(await page.evaluate(() => window.__fieldPlayed.at(-1)?.name)).toBe('door.mp3');
   await restartFieldForChest(page);
   await page.evaluate(() => {

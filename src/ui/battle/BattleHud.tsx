@@ -9,7 +9,7 @@
  * ロジックは持たない。HudStore を読んで描き、操作は store.dispatch() で Battle シーンへ返す。
  */
 import type { JSX } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { SubjectChip } from '../chips';
 import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
@@ -366,12 +366,9 @@ export function BattleHud({ store }: { store: HudStore }) {
 
   // 見た目のカーソルだけでなく実フォーカスも同期し、矢印操作中の選択位置を
   // キーボード利用者と読み上げソフトへ確実に伝える。
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (s.menu === 'none' || s.question || s.result) return;
-    const frame = requestAnimationFrame(() => {
-      battleRef.current?.querySelector<HTMLElement>('button.nq-focus')?.focus();
-    });
-    return () => cancelAnimationFrame(frame);
+    battleRef.current?.querySelector<HTMLElement>('button.nq-focus')?.focus();
   }, [s.cursor, s.menu, s.chargeSkills, s.skillDetails, s.question, s.result]);
 
   const onStageClick = (e: JSX.TargetedMouseEvent<HTMLDivElement>) => {

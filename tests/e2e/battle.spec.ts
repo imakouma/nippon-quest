@@ -346,8 +346,13 @@ test('バトル：敗北表示ではセーブ全体を複製せず、閉じて�
   const result = page.locator('.nq-result-defeat');
   await expect(result).toContainText(String(lost));
   expect(await page.evaluate(() => window.__nq.registry.get('game').player.gold)).toBe(before);
-  await result.getByRole('button').click();
-  await expect(page.locator('.nq-battle')).toHaveCount(0);
+  const close = result.getByRole('button');
+  await expect(close).toBeFocused();
+  // 段階的な拡大演出中はクリック位置が移動する。
+  await expect(result).toHaveCSS('transform', 'none');
+  await close.click();
+  await expect(result).toHaveCount(0, { timeout: 10_000 });
+  await expect(page.locator('.nq-battle')).toHaveCount(0, { timeout: 20_000 });
   expect(await page.evaluate(() => window.__nq.registry.get('game').player.gold)).toBe(before - lost);
 });
 
@@ -616,8 +621,12 @@ test('バトル：戻るキーを押し直すまで技一覧が閉じない', as
   const details = page.locator('#nq-skill-details');
   await expect(skills).toBeVisible();
   const detailsToggle = page.locator('.nq-skill-details-toggle');
+  // 一覧を開いた時と詳細を開いた時に、選択中のわざへフォーカスが移る。
+  const selectedSkill = skills.locator('[data-skill][aria-current="true"]');
+  await expect(selectedSkill).toBeFocused();
   await detailsToggle.press('z');
   await expect(details).toBeVisible();
+  await expect(selectedSkill).toBeFocused();
   await detailsToggle.press('z');
   await expect(details).toHaveCount(0);
   await expect(page.locator('.nq-bq')).toHaveCount(0);

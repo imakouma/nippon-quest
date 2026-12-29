@@ -146,6 +146,7 @@ it('分類後の表示順とフォーカス位置を使い、隠れたアイテ�
     five.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
   });
   expect(root.querySelector('.nq-party-info')?.textContent).toContain('six');
+  expect(document.activeElement?.getAttribute('data-bag-key')).toBe('six');
   act(() => five.focus());
   act(() => {
     five.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));

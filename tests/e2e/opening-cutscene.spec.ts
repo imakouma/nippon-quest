@@ -21,15 +21,25 @@ test('新規ゲームのオープニングが自動進行し、停止・手動�
     expect(label!.y + label!.height).toBeLessThanOrEqual(picker!.y);
   }
   await page.screenshot({ path: testInfo.outputPath('journey-setup.png'), fullPage: true });
-  await page.getByRole('button', { name: 'はじめる' }).click();
+  // 3Dの初回描画中でも、ブラウザ内で自動送り前の最初のせりふを記録する。
+  const [firstLine] = await Promise.all([
+    page.waitForFunction(
+      () => {
+        const first = document.querySelector('.nq-cutscene[data-scene-index="0"]');
+        return first?.querySelector('.nq-cutscene-next') && first.textContent;
+      },
+      undefined,
+      { timeout: 120_000 },
+    ),
+    page.getByRole('button', { name: 'はじめる' }).click(),
+  ]);
+  expect(await firstLine.jsonValue()).toMatch(/おはよう|読めない|読よめない/);
   const scene = page.getByRole('dialog', { name: 'ものがたりの シーン' });
-  await expect(scene).toBeVisible({ timeout: 120_000 });
+  await expect(scene).toBeVisible();
   await expect(scene.locator('img.nq-cutscene-illustration')).toBeVisible();
-  await expect(scene).toContainText(/おはよう|読めない|読よめない/);
-  const firstIndex = Number(await scene.getAttribute('data-scene-index'));
   await expect
     .poll(async () => Number(await scene.getAttribute('data-scene-index')), { timeout: 20_000 })
-    .toBeGreaterThan(firstIndex);
+    .toBeGreaterThan(0);
 
   await page.getByRole('button', { name: 'オート ON' }).click();
   await expect(page.getByRole('button', { name: 'オート OFF' })).toBeVisible();

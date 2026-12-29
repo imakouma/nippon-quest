@@ -36,6 +36,8 @@ export default defineConfig({
     'battle-question-audit.spec.ts',
   ],
   timeout: 30_000,
+  // CI のソフトウェア描画では初回の3Dフレームが既定の5秒を超える。テスト全体の制限は維持する。
+  ...(linuxWebGL.headless === false ? { expect: { timeout: 15_000 } } : {}),
   workers: 1,
   reporter: process.env.CI ? [['line'], ['html', { open: 'never' }]] : 'list',
   use: {

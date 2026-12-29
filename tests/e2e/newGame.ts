@@ -39,7 +39,7 @@ export async function completeNewGameSetup(
   for (let step = 0; step < 16 && (await tutorial.isVisible()); step += 1) await tutorial.click();
   await expect(tutorial).toHaveCount(0);
   await expect(page.locator('#game-root canvas')).toHaveAttribute('data-input-ready', 'true', {
-    timeout: 10_000,
+    timeout: 30_000,
   });
   // Unrelated field scenarios start after the fixed encounter. The opening tests play it through.
   if (!playFirstWild) {
