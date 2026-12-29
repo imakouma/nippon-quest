@@ -2151,7 +2151,7 @@ function townMap(prefId: string): object {
         ] as Pt[]
       ).some(([dx, dy]) => room.inside(x + dx, y + dy) && roads.has(room.i(x + dx, y + dy)));
     const deco = (x: number, y: number, tile: number) => {
-      if (room.open(x, y) && nearRoad(x, y)) room.put(x, y, tile);
+      if (room.open(x, y) && !roads.has(room.i(x, y)) && nearRoad(x, y)) room.put(x, y, tile);
     };
     const street = [
       T.streetTree,
