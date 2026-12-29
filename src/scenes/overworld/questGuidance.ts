@@ -47,6 +47,7 @@ interface GuidanceInput {
   aomoriForest?: number;
   aomoriTowadaLookout?: number;
   aomoriTowadaHimemasu?: number;
+  aomoriTowadaLegend?: number;
   regionAt?(x: number, y: number): string | null;
   passable?(from: [number, number], delta: [number, number]): boolean;
   tracked?: { areaId: string; id: string; regionId?: string } | null;
@@ -89,6 +90,7 @@ export function aomoriGuidePoints(mapKey: string, map: Phaser.Tilemaps.Tilemap, 
     aomoriForest: tileFor('story.shirakami.30'),
     aomoriTowadaLookout: tileFor('story.towada.40'),
     aomoriTowadaHimemasu: tileFor('story.towada.41'),
+    aomoriTowadaLegend: tileFor('story.towada.42'),
   };
 }
 
@@ -292,28 +294,17 @@ export function resolveQuestGuidance(input: GuidanceInput): {
           signLabel = label;
         }
       }
-      if (
-        !label &&
-        input.region === 'towada' &&
-        !flags.includes('story.aomori.40') &&
-        !regionBossDefeated(game.progress, area.id, 'towada') &&
-        input.aomoriTowadaLookout !== undefined
-      ) {
-        tile = input.aomoriTowadaLookout;
-        label = t('field.aomoriTowada.lookout');
-        signLabel = t('field.aomoriTowada.lookoutSign');
-      }
-      if (
-        !label &&
-        input.region === 'towada' &&
-        flags.includes('story.aomori.40') &&
-        !flags.includes('story.aomori.41') &&
-        !regionBossDefeated(game.progress, area.id, 'towada') &&
-        input.aomoriTowadaHimemasu !== undefined
-      ) {
-        tile = input.aomoriTowadaHimemasu;
-        label = t('field.aomoriTowada.himemasu');
-        signLabel = t('field.aomoriTowada.himemasuSign');
+      if (!label && input.region === 'towada' && !regionBossDefeated(game.progress, area.id, 'towada')) {
+        const activity = [
+          { id: 40, tile: input.aomoriTowadaLookout, name: 'lookout' },
+          { id: 41, tile: input.aomoriTowadaHimemasu, name: 'himemasu' },
+          { id: 42, tile: input.aomoriTowadaLegend, name: 'legend' },
+        ].find(({ id, tile }) => tile !== undefined && !flags.includes(`story.aomori.${id}`));
+        if (activity) {
+          tile = activity.tile;
+          label = t(`field.aomoriTowada.${activity.name}`);
+          signLabel = t(`field.aomoriTowada.${activity.name}Sign`);
+        }
       }
       if (tile !== undefined) {
         const target: [number, number] = [tile % input.width, Math.floor(tile / input.width)];

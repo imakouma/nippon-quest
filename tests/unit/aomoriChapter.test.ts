@@ -732,3 +732,26 @@ it('shows the growth cards and the keeper question before the Himemasu answer', 
   expect(after).not.toContain('その 次は');
   expect(game.progress.eventsDone).toContain('story.aomori.41');
 });
+
+it('shows the youth and dragon before asking about the legend', async () => {
+  let game = completeAomoriIzumiko(start());
+  const field = {
+    gs: () => game,
+    setGame: (next: GameState) => {
+      game = next;
+    },
+    talk: vi.fn<(lines: DialogueLine[]) => Promise<void>>().mockResolvedValue(undefined),
+    choose: vi.fn(async (_lines: DialogueLine[], _answers: string[]) => 0),
+  };
+  await visitAomoriStoryPlace(field, 'story.towada.42');
+  const [lines] = field.choose.mock.calls[0]!;
+  expect(lines[0]?.text).toContain('べつべつの 人だったかな');
+  expect(lines.at(-1)?.illustration).toMatch(/42(?:-\w+)?\.webp$/);
+  const after = field.talk.mock.calls
+    .at(-1)?.[0]
+    .map(({ text }) => text)
+    .join(' ');
+  expect(after).toContain('若者の 名は 八郎太郎');
+  expect(after).not.toContain('べつべつの 人だったかな');
+  expect(game.progress.eventsDone).toContain('story.aomori.42');
+});
