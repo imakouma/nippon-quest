@@ -228,6 +228,22 @@
       }
     },
     {
+      "id": "aomori-opening-field-render",
+      "paths": ["public/story/aomori/opening-field-3d.webp"],
+      "status": "approved",
+      "origin": "本編の3Dフィールドで描画した青森の開始地点を名前入力用にWebP化",
+      "author": "WISDOM MASTERS project",
+      "source": "src/scenes/overworld/aomori3d.ts",
+      "license": "プロジェクト所有者が名前入力の背景として本番での利用・配布を承認",
+      "licenseEvidence": "docs/release/aomori-opening-art-provenance.md",
+      "modificationAllowed": null,
+      "redistributionAllowed": true,
+      "creditRequired": null,
+      "sha256": {
+        "public/story/aomori/opening-field-3d.webp": "76b4cc0e2e03f2359845705642853f47285215954e49418790bde5aa5f15fb56"
+      }
+    },
+    {
       "id": "aomori-opening-storybook",
       "paths": [
         "public/story/aomori/town.webp",
