@@ -47,7 +47,7 @@ test.each(regionIds)('%s の名所・建物・入口と木や岩は重ならな�
   );
   const buildings = buildBuildings(new Scenery(), { ...f, objects }, bounds);
   checkBuildings([...bounds, ...buildings]);
-  const obstacles = [...bounds, ...buildBuildings(s, f, bounds)];
+  const obstacles = [...bounds, ...buildBuildings(s, f, bounds, true)];
   checkPlants(buildVegetation(occupied, obstacles, f), obstacles);
 });
 test.each(walkTowns)('%s の町で各棟と樹木が重ならない', (id) => {
