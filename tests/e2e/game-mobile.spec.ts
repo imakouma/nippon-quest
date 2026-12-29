@@ -578,7 +578,7 @@ test('統合した算数技を旧リンクと両学年から選び、単元と�
   }
 });
 
-test('スマホのタイトルでセーブ枠をタップして戻れる。見た目の7項目を選んで旅を始められる', async ({
+test('スマホのタイトルでセーブ枠をタップして戻れる。見た目の8項目を選んで旅を始められる', async ({
   page,
 }, testInfo) => {
   test.setTimeout(90_000);
@@ -633,6 +633,26 @@ test('スマホのタイトルでセーブ枠をタップして戻れる。見�
       )
       .toBe(count);
   };
+  await checkShapes(4);
+  await expect(colors).toHaveCount(0);
+  const bodies = new Set<string>();
+  for (const name of ['ふつう', 'すらっと', 'ふんわり', 'こがら']) {
+    const choice = setup.getByRole('button', { name: 'たいけい：' + name, exact: true });
+    await expect(choice).toBeInViewport();
+    await choice.tap();
+    await expect(choice).toHaveAttribute('aria-pressed', 'true');
+    await expect
+      .poll(async () => {
+        const image = await avatar.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+        if (bodies.has(image)) return false;
+        bodies.add(image);
+        return true;
+      })
+      .toBe(true);
+  }
+  expect(await setup.evaluate((element) => element.scrollHeight <= element.clientHeight + 1)).toBe(true);
+  await page.screenshot({ path: testInfo.outputPath('body-landscape.png') });
+  await setup.getByRole('button', { name: 'つぎへ' }).tap();
   await checkShapes(4);
   await expect(colors).toHaveCount(8);
   const seen = new Set<string>();
@@ -701,7 +721,7 @@ test('スマホのタイトルでセーブ枠をタップして戻れる。見�
   await setup.getByRole('button', { name: 'はじめる' }).tap();
   await expect
     .poll(() => page.evaluate(() => window.__nq.registry.get('game')?.player.appearance), { timeout: 30_000 })
-    .toEqual({ hairStyle: 1, hair: 2, eyes: 1, eyeColor: 7, faceShape: 1, skin: 5, cloth: 7 });
+    .toEqual({ bodyType: 3, hairStyle: 1, hair: 2, eyes: 1, eyeColor: 7, faceShape: 1, skin: 5, cloth: 7 });
 });
 
 test('スマホの戦闘画面でメッセージと技をタップできる', async ({ page }, testInfo) => {

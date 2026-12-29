@@ -20,6 +20,7 @@ import {
 } from './costumes';
 import { makeGrid, outline, paint, sheetCanvas, type Grid } from './grid';
 import { paintBarberHair } from './heroBarberHair';
+import { fitHeroGrid } from './heroBody';
 import { NQ, shadeOf } from './palette';
 
 export const CHAR_W = 16;
@@ -58,6 +59,7 @@ export interface Look {
   eyes?: number;
   eyeColor?: number;
   faceShape?: number;
+  bodyType?: number;
   /** 着ている めいさんひんの そうび（描く じゅん） */
   costumes?: readonly CostumeArt[];
 }
@@ -285,6 +287,7 @@ export interface HeroAppearance {
   eyes?: number;
   eyeColor?: number;
   faceShape?: number;
+  bodyType?: number;
 }
 
 /** GameState.player.equipment（部位 → どうぐの id） */
@@ -314,6 +317,7 @@ export function heroLook(a: HeroAppearance, equipment: HeroEquipment = {}): Look
     eyes: a.eyes ?? 0,
     eyeColor: a.eyeColor ?? 0,
     faceShape: a.faceShape ?? 0,
+    bodyType: a.bodyType ?? 0,
   };
 }
 
@@ -510,6 +514,7 @@ function frame(top: Rows, legs: Rows, l: Look, colors: Record<string, string>, o
   if (o.size === HERO_FRAME && l.hairStyle !== undefined && l.hairStyle >= HERO_HAIR_STYLES)
     paintBarberHair(g, o.view, l.hairStyle, l.hair, colors.h!);
   for (const c of costumes) c.draw?.(g, o.view, o.pose, colors);
+  if (o.size === HERO_FRAME && l.bodyType) fitHeroGrid(g, l.bodyType);
   outline(g, NQ.ink);
   if (o.mirror) for (const row of g) row.reverse();
   return g;
@@ -636,5 +641,6 @@ export const HERO_FEET_ORIGIN_Y = (HERO_FRAME.oy - 1 + 16) / HERO_FRAME.h;
 /** テクスチャのキー（見た目・着ている めいさんひんの そうびごとに別キー。本番 PNG は char.hero / char.hero.battle） */
 export const heroKey = (a: HeroAppearance, equipment: HeroEquipment = {}, battle = false): string => {
   const wear = heroCostumeIds(equipment);
-  return `char.hero.${a.hair}.${a.skin}.${a.cloth}.${a.hairStyle ?? 0}.${a.eyes ?? 0}.${a.eyeColor ?? 0}.${a.faceShape ?? 0}${wear.length ? `.${wear.join('+')}` : ''}${battle ? '.battle' : ''}`;
+  const body = a.bodyType ? `.body-${a.bodyType}` : '';
+  return `char.hero.${a.hair}.${a.skin}.${a.cloth}.${a.hairStyle ?? 0}.${a.eyes ?? 0}.${a.eyeColor ?? 0}.${a.faceShape ?? 0}${body}${wear.length ? `.${wear.join('+')}` : ''}${battle ? '.battle' : ''}`;
 };
