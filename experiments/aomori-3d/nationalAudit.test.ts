@@ -20,7 +20,7 @@ test.each(regionIds)('%s の岩壁と県境の石壁は門や建物の横でも�
   Object.assign(source, { field, ...field, regionId: id });
   const scene = new Scenery();
   const { occupied, bounds } = buildLandmarks(scene, new Scenery());
-  const obstacles = [...bounds, ...buildBuildings(scene)];
+  const obstacles = [...bounds, ...buildBuildings(scene, field, bounds)];
   const walls = new Set<number>();
   const { fieldWidth: w, background } = field;
   background.forEach((tile, i) => {

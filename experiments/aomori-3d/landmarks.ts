@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { landmarkPlacementScale } from '../../src/core/world/landmarkFootprint';
+import { ROAD_TILE, STAIRS_TILE } from '../../src/core/world/ground';
 import { field } from './field';
 import { modelFor } from './architecture';
 import type { Scenery } from './scenery';
@@ -22,9 +23,16 @@ export function placeLandmark(object: (typeof field.landmarks)[number], source =
   const size = bounds.getSize(new T.Vector3());
   const ratio = width / size.x;
   // Keep a building out of the next street without flattening its roofline.
-  const depth = Math.min(2.38, size.z * ratio);
+  let depth = Math.min(2.38, size.z * ratio);
   const front = y / tileSize - 0.5;
   const center = x / tileSize - 0.5;
+  // Preserve the original entrance and width. Stop the rear wall at the next road.
+  for (let z = Math.floor(front - depth + 0.5); z + 0.5 < front; z++) {
+    for (let x = Math.floor(center - width / 2 + 0.5); x < center + width / 2 + 0.5; x++) {
+      const tile = tileAt(x, z);
+      if (tile === ROAD_TILE || tile === STAIRS_TILE) depth = Math.min(depth, front - z - 0.5);
+    }
+  }
   const scaleY = Math.min(ratio, (artwork.frame.h * unit * 1.14) / size.y);
   model.name = name;
   model.scale.set(ratio, scaleY, depth / size.z);
