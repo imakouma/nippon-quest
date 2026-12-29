@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
+import { pauseLearningRewardNotices } from './learningRewardNotice';
 import { displayText } from './ruby';
 import { useModalFocus } from './useModalFocus';
 
@@ -18,6 +19,10 @@ export function QuestionFrame({ host, title, aside, embedded = false, class: cls
   const slot = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   useModalFocus(dialogRef, INITIAL_ANSWER, !embedded);
+  useLayoutEffect(() => {
+    const layer = dialogRef.current?.closest<HTMLElement>('#ui-layer');
+    if (layer && !embedded) return pauseLearningRewardNotices(layer);
+  }, [embedded]);
   // ask() は host へ直ちに問題を描画する。通常 effect まで待つと、重いCanvas描画中に
   // 問題が画面へ差し込まれないまま制限時間だけ進むため、DOM確定直後に同期して接続する。
   useLayoutEffect(() => {

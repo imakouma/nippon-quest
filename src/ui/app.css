@@ -334,7 +334,7 @@ body {
   outline: 3px solid var(--nq-yellow);
   outline-offset: 3px;
 }
-.nq-learning-reward {
+#ui-layer > .nq-learning-reward {
   position: absolute;
   z-index: 950;
   top: 18px;
