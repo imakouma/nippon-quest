@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { createRng, type Rng } from '../../src/core/rng';
-import { RIDGE_TILE, PREFECTURE_BORDER_TILE } from '../../src/core/world/ground';
+import { ROAD_TILE, STAIRS_TILE, RIDGE_TILE, PREFECTURE_BORDER_TILE } from '../../src/core/world/ground';
 import { field } from './field';
 import { travelGroup, type RegionId } from './regions';
 
@@ -375,6 +375,34 @@ function shorePalm(plants: Scenery, x: number, y: number, z: number, phase: numb
     plants.put(rock, 0xdd9b40, x + lean + side * 0.065, y + top - 0.047, z + 0.051, 0.116, 0.152, 0.123);
 }
 
+// Check the final rotated geometry, including low branches and the tips of rocks.
+// Keep the whole cluster together, preserving its height and as much width as possible.
+export function clearRoad(model: Scenery, x: number, z: number, isRoad: (x: number, z: number) => boolean) {
+  const box = model.bounds();
+  if (box.isEmpty()) return model;
+  let left = box.min.x,
+    right = box.max.x,
+    back = box.min.z,
+    front = box.max.z;
+  for (let row = Math.floor(box.min.z + 0.5); row < box.max.z + 0.5; row++) {
+    for (let col = Math.floor(box.min.x + 0.5); col < box.max.x + 0.5; col++) {
+      if (!isRoad(col, row)) continue;
+      if (col < x) left = Math.max(left, x - 0.49);
+      if (col > x) right = Math.min(right, x + 0.49);
+      if (row < z) back = Math.max(back, z - 0.49);
+      if (row > z) front = Math.min(front, z + 0.49);
+    }
+  }
+  if (left === box.min.x && right === box.max.x && back === box.min.z && front === box.max.z) return model;
+  const sx = (right - left) / (box.max.x - box.min.x),
+    sz = (front - back) / (box.max.z - box.min.z);
+  const fit = new T.Matrix4().makeScale(sx, 1, sz);
+  fit.setPosition(left - sx * box.min.x, 0, back - sz * box.min.z);
+  const adjusted = new Scenery();
+  adjusted.stamp(model, fit);
+  return adjusted;
+}
+
 // Keep the largest clear rectangle in the blocked tile, even beside two structures.
 function fitWall(plants: Scenery, wall: Scenery, nearby: readonly T.Box3[], x: number, z: number) {
   const bounds = wall.bounds();
@@ -411,6 +439,20 @@ export function buildVegetation(
 ) {
   const { id: regionId, background, fieldWidth, height, structureTiles, treeAt } = source;
   const plants = new Scenery();
+  const isRoad = (x: number, z: number) => {
+    const tile = source.tileAt(x, z);
+    return tile === ROAD_TILE || tile === STAIRS_TILE;
+  };
+  // Only the cells beside a path need separate geometry before batching.
+  const roadEdges = new Set<number>();
+  background.forEach((tile, i) => {
+    if (tile !== ROAD_TILE && tile !== STAIRS_TILE) return;
+    for (let dz = -1; dz <= 1; dz++)
+      for (let dx = -1; dx <= 1; dx++) {
+        if ((i % fieldWidth) + dx >= 0 && (i % fieldWidth) + dx < fieldWidth)
+          roadEdges.add(i + dz * fieldWidth + dx);
+      }
+  });
   const stoneWall = ['kinki', 'chugoku', 'shikoku', 'kyushu'].includes(travelGroup(regionId));
   const coastal =
     regionId === 'miyazaki' || regionId.startsWith('okinawa') || regionId.startsWith('kagoshima');
@@ -428,12 +470,14 @@ export function buildVegetation(
       z = Math.floor(i / fieldWidth),
       y = height(x, z);
     const tree = treeAt(x, z);
-    if (id === 3 || structureTiles.has(i) || occupied.has(i)) continue;
+    if (id === 3 || id === ROAD_TILE || id === STAIRS_TILE || structureTiles.has(i) || occupied.has(i))
+      continue;
     // Nearby crowns and rocks can enter a model from outside its occupied tiles.
     const nearby = obstacleBounds.filter(
       ({ min, max }) => min.x < x + 2 && max.x > x - 2 && min.z < z + 2 && max.z > z - 2,
     );
-    const tilePlants = nearby.length ? new Scenery() : plants;
+    const roadside = roadEdges.has(i);
+    let tilePlants = nearby.length || roadside ? new Scenery() : plants;
     // As in the original orchard, Haru can stand in a tree tile. Set the trunk
     // against the back of its own cell to leave foot space at the centre.
     if (coastal && id === 148 && (x * 3 + z * 7) % 6 === 0) {
@@ -525,7 +569,8 @@ export function buildVegetation(
         i,
       );
     }
-    if (!nearby.length) continue;
+    if (tilePlants === plants) continue;
+    if (roadside) tilePlants = clearRoad(tilePlants, x, z, isRoad);
     if (!tilePlants.intersects(nearby)) {
       plants.stamp(tilePlants, identity);
     } else if (id === RIDGE_TILE || id === PREFECTURE_BORDER_TILE) {
