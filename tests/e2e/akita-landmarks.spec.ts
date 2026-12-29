@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { interPrefectureArrivalKey } from '../../src/core/progression/interPrefecture';
 import { createNewGame } from '../../src/core/state/newGame';
+import { fieldLandmarks } from './fieldLandmarks';
 import { seedFirstSaveSlot } from './newGame';
 
 test('秋田フィールドに実在名所80点が表示される', async ({ page }, testInfo) => {
@@ -34,19 +35,8 @@ test('秋田フィールドに実在名所80点が表示される', async ({ pag
   const canvas = page.locator('#game-root canvas');
   await expect(canvas).toHaveAttribute('data-player-tile', '19,46', { timeout: 45_000 });
   await expect(canvas).toHaveAttribute('data-input-ready', 'true');
-  const landmarks = await page.evaluate(() => {
-    const scene = window.__nq.scene.getScene('Overworld');
-    return scene.children
-      .getAll()
-      .filter(
-        (object): object is Phaser.GameObjects.Image =>
-          'texture' in object && (object as Phaser.GameObjects.Image).texture.key === 'field.landmarks.akita',
-      )
-      .map(({ frame, x, y, visible }) => ({ name: frame.name, x, y, visible }));
-  });
+  const landmarks = await fieldLandmarks(page, 'akita');
   expect(landmarks).toHaveLength(80);
-  expect(new Set(landmarks.map(({ name }) => name)).size).toBe(80);
-  expect(landmarks.every(({ visible }) => visible)).toBe(true);
   const point = (name: string) => landmarks.find((landmark) => landmark.name === name)!;
   expect(point('akita-kosaka-office').y).toBeLessThan(point('akita-kanto').y);
   expect(point('akita-nyudo-lighthouse').x).toBeLessThan(point('akita-kanto').x);

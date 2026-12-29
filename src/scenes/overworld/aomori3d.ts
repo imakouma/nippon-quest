@@ -1,3 +1,4 @@
+import { show3dError } from '../../ui/require3d';
 import type { DungeonRoute } from '../../shared/walkDungeons';
 import type { TownId } from '../../shared/walkTowns';
 import { createTownResident } from '../../../experiments/aomori-3d/townResident';
@@ -15,7 +16,6 @@ import { Orbit } from '../../../experiments/aomori-3d/walk';
 import { ELEVATION_UNIT_PX, FIELD_ELEVATION_DATA_KEY } from '../../core/world/terrainElevation';
 import type { PlayerLocomotionController } from './playerLocomotionController';
 import type { FieldPartnerPose } from './fieldPartner';
-import type { FieldSurface } from './fieldMaps';
 
 type Actor = Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
 const facing = { up: 'north', down: 'south', left: 'west', right: 'east' } as const;
@@ -28,23 +28,20 @@ export function mountAomori3d(
   appearance?: HeroAppearance,
   town?: TownId,
   dungeon?: DungeonRoute,
-  surface?: FieldSurface,
 ) {
-  // Resolve the actual map after the lazy import. Unknown maps keep their Phaser view.
+  // Resolve the actual map after the lazy import. The caller handles missing or unsupported maps.
   const outdoor = outdoorTarget(mapKey);
   const region = dungeon?.id ?? town ?? outdoor;
   if (!region) return;
-  const canvas = surface?.canvas ?? document.createElement('canvas');
+  const canvas = document.createElement('canvas');
   canvas.dataset.region = region;
   canvas.id = mapKey + '-3d';
   canvas.setAttribute('aria-hidden', 'true');
   Object.assign(canvas.style, { position: 'fixed', pointerEvents: 'none', imageRendering: 'auto' });
-  const context =
-    surface?.context ??
-    createAcceleratedContext(canvas, {
-      alpha: false,
-      antialias: true,
-    });
+  const context = createAcceleratedContext(canvas, {
+    alpha: false,
+    antialias: true,
+  });
   if (!context) return;
   gameCanvas.parentElement?.after(canvas);
   let view: ReturnType<typeof createFieldRenderer>;
@@ -64,10 +61,12 @@ export function mountAomori3d(
     throw error;
   }
   let contextLost = false;
-  canvas.addEventListener('webglcontextlost', () => {
+  const lost = () => {
     contextLost = true;
-    canvas.remove();
-  });
+    gameCanvas.dataset.fieldLoading = 'true';
+    show3dError();
+  };
+  canvas.addEventListener('webglcontextlost', lost);
   const signs = mountFieldSigns(view.scene, outdoor ? view.height : () => 0, !!dungeon, view.refreshShadows);
   const michiru = createMichiru();
   view.scene.add(michiru.root);
@@ -306,6 +305,7 @@ export function mountAomori3d(
     update,
     setAppearance: view.setAppearance,
     dispose() {
+      canvas.removeEventListener('webglcontextlost', lost);
       canvas.remove();
       for (const item of materials.values()) {
         item.map?.dispose();

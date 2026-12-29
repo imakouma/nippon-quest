@@ -1,5 +1,4 @@
-import { expect } from '@playwright/test';
-import { phaserFieldTest as test } from './phaserField';
+import { expect, test } from '@playwright/test';
 
 test('旅の準備は見た目が重ならず、名前は物語の中で決める', async ({ page }, testInfo) => {
   test.setTimeout(60_000);
@@ -27,9 +26,12 @@ test('旅の準備は見た目が重ならず、名前は物語の中で決め�
   await expect(namePrompt).toHaveAttribute('aria-modal', 'true');
   await expect(namePrompt.getByRole('textbox', { name: 'なまえ' })).toBeFocused();
   await expect(namePrompt).toBeVisible({ timeout: 30_000 });
-  await expect(page.locator('#aomori-field-3d')).toHaveCount(0);
+  const view = page.locator('#aomori-field-3d');
+  await expect(view).toHaveAttribute('data-view', '0', { timeout: 45_000 });
+  await expect(view).toBeVisible();
+  await expect(page.locator('#game-root canvas')).toHaveAttribute('data-input-ready', 'false');
   await expect(page.locator('#game-root canvas')).toHaveCSS('visibility', 'hidden');
-  await expect(namePrompt).toHaveCSS('background-image', /opening-field-3d\.webp/);
+  await expect(namePrompt).toHaveCSS('background-image', 'none');
   await page.evaluate(async () => {
     const still = new Image();
     still.src = '/story/aomori/opening-field-3d.webp';

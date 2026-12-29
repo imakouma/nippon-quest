@@ -54,7 +54,7 @@ test('カメラボタンを使わず、下中央の帯で技と結果を読め�
   expect(rect.x + rect.width).toBeLessThan((await page.locator('.gauge').boundingBox())!.x);
 });
 
-test('本編の青森戦で回転と仲間交代を行い、描画を失ってもコマンドに戻れる', async ({ page }) => {
+test('本編の青森戦で回転と仲間交代を行い、描画を失うと再読み込みを案内する', async ({ page }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('/?debug=battle&battleView=3d&party=aomori&enemy=aomori-sakurapon&ground=mountain&lv=4');
@@ -85,7 +85,8 @@ test('本編の青森戦で回転と仲間交代を行い、描画を失って�
       canvas.getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext(),
     );
   await expect(field).not.toBeAttached();
-  await expect(swap).toBeVisible();
+  await expect(page.getByRole('alertdialog')).toContainText('WebGL 2');
+  await expect(page.getByRole('button', { name: 'よみなおす' })).toBeVisible();
 });
 
 test('青森の相手と背景を選び直し、海辺のボス戦で技を出せる', async ({ page }) => {

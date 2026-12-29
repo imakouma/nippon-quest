@@ -4,7 +4,6 @@ import { CutsceneOverlay, type CutsceneKind } from '../../ui/cutscene/CutsceneOv
 import type { GameState } from '../../core/state/schema';
 import { activeEquipment } from '../../core/progression/bag';
 import { heroWalkArtUrl } from '../../rendering/heroHighDetail';
-import { michiruArtUrl } from '../../rendering/overworld/fieldArt';
 import { StoryNamePrompt } from '../../ui/cutscene/StoryNamePrompt';
 import { isAomoriFirstWildPending } from '../../core/progression/battleTutorial';
 import { UNNAMED_HERO } from '../../core/state/newGame';
@@ -36,7 +35,6 @@ export function presentCutscene(options: PresentCutsceneOptions): Promise<void> 
         ...view,
         heroName: game.player.name,
         heroArt: heroWalkArtUrl(game.player.appearance, activeEquipment(game)),
-        fairyArt: michiruArtUrl(),
         onComplete: close,
       }),
       options.root,

@@ -85,9 +85,6 @@ body {
   display: block;
   image-rendering: pixelated;
 }
-#game-root canvas.nq-field-loading {
-  opacity: 0;
-}
 /* ui-layer は JS で canvas と同じ矩形に合わせる。pointer-events は子要素だけ有効にする */
 #ui-layer {
   pointer-events: none;
@@ -306,6 +303,19 @@ body {
     monospace;
   white-space: pre-wrap;
   overflow: auto;
+}
+#nq-3d-error {
+  margin: auto;
+  max-width: min(90vw, 32em);
+  height: fit-content;
+  border: 3px solid var(--nq-white);
+  background: var(--nq-panel);
+  color: var(--nq-white);
+  text-align: center;
+  font: 20px/1.6 var(--nq-font);
+}
+#nq-3d-error::backdrop {
+  background: var(--nq-panel);
 }
 .nq-error p {
   margin: 0 0 20px;

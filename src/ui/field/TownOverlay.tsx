@@ -21,7 +21,6 @@ export interface TownRow {
   name: string;
   /** どうぐの アイコン（data URL） */
   icon?: string;
-  getIcon?: () => string;
   /** リストの 右はしの ひとこと（ねだん） */
   right?: string;
   /** 右の せつめいの 名前の下の ひとこと（無ければ right） */
@@ -225,13 +224,7 @@ export function TownOverlay({
           </header>
           <div class="nq-barber-main">
             <div class="nq-barber-preview">
-              {row?.appearance ? (
-                <HaruPreview appearance={row.appearance} barber onCuts={setCuts}>
-                  <img src={row.getIcon?.() ?? row.icon} alt={t('newGame.lookPreview')} />
-                </HaruPreview>
-              ) : (
-                row?.icon && <img src={row.icon} alt={t('newGame.lookPreview')} />
-              )}
+              {row?.appearance && <HaruPreview appearance={row.appearance} barber onCuts={setCuts} />}
               {row && <RubyLabel text={row.name} class="nq-barber-name" />}
               {row?.lines.map((line, index) => (
                 <RubyLabel key={index} text={line} as="p" />
@@ -268,11 +261,7 @@ export function TownOverlay({
                           >
                             {!colors && (
                               <>
-                                <img
-                                  class={thumbnail ? 'nq-haru-cut' : undefined}
-                                  src={thumbnail || option.getIcon?.() || option.icon}
-                                  alt=""
-                                />
+                                {thumbnail && <img class="nq-haru-cut" src={thumbnail} alt="" />}
                                 <span class="nq-barber-shape-name">{option.name.split('：')[1]}</span>
                               </>
                             )}

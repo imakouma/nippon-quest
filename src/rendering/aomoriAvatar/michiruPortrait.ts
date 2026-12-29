@@ -1,12 +1,9 @@
 import * as T from 'three';
+import { createAcceleratedContext } from '../acceleratedCanvas';
 import { createMichiru } from './michiru';
 
 export function mountMichiruPortrait(canvas: HTMLCanvasElement) {
-  const context = canvas.getContext('webgl2', {
-    alpha: true,
-    antialias: true,
-    failIfMajorPerformanceCaveat: true,
-  });
+  const context = createAcceleratedContext(canvas, { alpha: true, antialias: true });
   if (!context) return;
 
   const renderer = new T.WebGLRenderer({ canvas, context, alpha: true, antialias: true });

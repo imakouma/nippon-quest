@@ -7,7 +7,6 @@ import { beginBattleResume } from '../../src/core/state/battleResume';
 import { read } from '../unit/helpers';
 import { createNewGame } from '../../src/core/state/newGame';
 import { completeNewGameSetup, seedFirstSaveSlot } from './newGame';
-import { phaserFieldTest } from './phaserField';
 import { walkOneTile } from './fieldMovement';
 
 interface SavedFieldState {
@@ -158,8 +157,8 @@ async function skipArrivalStory(page: Page): Promise<void> {
   await expect(page.locator('canvas[data-player-tile]')).toHaveAttribute('data-input-ready', 'true');
 }
 
-phaserFieldTest('青森の石段を一段ずつ昇降し、段丘を実地形3Dで描く', async ({ page }) => {
-  phaserFieldTest.setTimeout(90_000);
+test('青森の石段を一段ずつ昇降し、段丘を実地形3Dで描く', async ({ page }) => {
+  test.setTimeout(90_000);
   await startField(page);
   await teleport(page, [65, 77], { area: 'aomori', map: 'aomori-field', devAll: true });
 
@@ -169,17 +168,9 @@ phaserFieldTest('青森の石段を一段ずつ昇降し、段丘を実地形3D�
   await expect
     .poll(() => page.evaluate(() => window.__nq.scene.getScene('Overworld').cameras.main.hasPostPipeline))
     .toBe(false);
-  expect(
-    await page.evaluate(() =>
-      Math.max(
-        0,
-        ...window.__nq.scene
-          .getScene('Overworld')
-          .children.list.filter((child): child is Phaser.GameObjects.Mesh => child.type === 'Mesh')
-          .map((mesh) => mesh.faces.length),
-      ),
-    ),
-  ).toBeGreaterThan(0);
+  await expect(page.locator('#aomori-field-3d')).toHaveAttribute('data-field-tile', '65,77', {
+    timeout: 30_000,
+  });
 });
 
 for (const y of [67, 68]) {

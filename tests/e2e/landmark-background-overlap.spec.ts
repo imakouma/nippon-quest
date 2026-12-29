@@ -1,9 +1,11 @@
 import { expect, test } from '@playwright/test';
+import type { InstancedMesh } from 'three';
 import { interPrefectureArrivalKey } from '../../src/core/progression/interPrefecture';
 import { createNewGame } from '../../src/core/state/newGame';
+import { fieldLandmarks, type LandmarkCanvas } from './fieldLandmarks';
 import { seedFirstSaveSlot } from './newGame';
 
-test('安藤醸造を覆う手前の稜線だけを隠す', async ({ page }, testInfo) => {
+test('安藤醸造の3Dモデルに周囲の岩壁や木が入り込まない', async ({ page }, testInfo) => {
   test.setTimeout(240_000);
   const viewport = page.viewportSize();
   if (testInfo.project.use.isMobile && viewport) {
@@ -34,40 +36,29 @@ test('安藤醸造を覆う手前の稜線だけを隠す', async ({ page }, tes
   const canvas = page.locator('#game-root canvas');
   await expect(canvas).toHaveAttribute('data-player-tile', '39,58', { timeout: 90_000 });
   await expect(canvas).toHaveAttribute('data-input-ready', 'true');
-  const webgl = await page.evaluate(() => window.__nq.renderer.type === 2);
-  if (!webgl) {
-    // The Canvas fallback draws terrain behind landmarks without foreground ridge sprites.
-    await expect
-      .poll(() =>
-        page.evaluate(() => {
-          const scene = window.__nq.scene.getScene('Overworld');
-          const landmark = scene.children.getByName('akita-ando-brewery');
-          return landmark && 'visible' in landmark && landmark.visible;
-        }),
-      )
-      .toBe(true);
-    await page.screenshot({ path: testInfo.outputPath('akita-ando-brewery-canvas.png') });
-    return;
-  }
-  const foregroundDepth = 57 * 16;
-  await expect
-    .poll(
-      async () =>
-        page.evaluate((depth) => {
-          const scene = window.__nq.scene.getScene('Overworld');
-          const images = scene.children
-            .getAll()
-            .filter((item): item is Phaser.GameObjects.Image => 'texture' in item);
-          const building = images.find((image) => image.name === 'akita-ando-brewery');
-          const ridges = images.filter((image) => image.texture.key === 'overworld-3d-ridge-props');
-          return {
-            building: building?.visible,
-            foregroundHidden: ridges.some((image) => image.depth === depth && !image.visible),
-            otherRidgeVisible: ridges.some((image) => image.visible),
-          };
-        }, foregroundDepth),
-      { timeout: 15_000 },
-    )
-    .toEqual({ building: true, foregroundHidden: true, otherRidgeVisible: true });
+  const landmarks = await fieldLandmarks(page, 'akita');
+  const index = landmarks.findIndex((o) => o.name === 'akita-ando-brewery');
+  expect(index).toBeGreaterThanOrEqual(0);
+  const overlap = await page.locator('#akita-field-3d').evaluate((element, index) => {
+    const { landmarkBounds, fieldVegetation } = element as LandmarkCanvas;
+    const building = landmarkBounds[index]!;
+    const nearby = building.clone().expandByScalar(4);
+    const part = building.clone();
+    const matrix = fieldVegetation.matrix.clone();
+    let neighbors = 0;
+    for (const child of fieldVegetation.children) {
+      const mesh = child as InstancedMesh;
+      if (!mesh.isInstancedMesh || !mesh.visible) continue;
+      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+      for (let i = 0; i < mesh.count; i++) {
+        mesh.getMatrixAt(i, matrix);
+        part.copy(mesh.geometry.boundingBox!).applyMatrix4(matrix);
+        if (building.intersectsBox(part)) return true;
+        if (nearby.intersectsBox(part)) neighbors++;
+      }
+    }
+    return neighbors ? false : null;
+  }, index);
+  expect(overlap).toBe(false);
   await page.screenshot({ path: testInfo.outputPath('akita-ando-brewery.png') });
 });

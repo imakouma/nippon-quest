@@ -21,7 +21,6 @@ describe('町の床屋', () => {
       speaker: 'とこや',
       getGame: () => game,
       setGame: (next) => (game = next),
-      heroArt: (look) => `hair:${look.hair}`,
       townMenu: async (make, act) => {
         expect(make().rows).toHaveLength(20);
         expect(act('look:hair:0')).toContain('かえました');
@@ -50,7 +49,6 @@ describe('町の床屋', () => {
       speaker: 'とこや',
       getGame: () => game,
       setGame: (next) => (game = next),
-      heroArt: () => '',
       townMenu: async (make, act) => {
         for (const part of ['bodyType', 'eyes', 'eyeColor', 'faceShape', 'skin', 'cloth']) {
           expect(make().rows.some((row) => row.key.startsWith(`look:${part}:`))).toBe(false);
@@ -90,7 +88,6 @@ describe('町の床屋', () => {
       speaker: 'とこや',
       getGame: () => game,
       setGame: (next) => (game = next),
-      heroArt: (look) => `hair:${look.hair}`,
       townMenu: async (_make, act) => {
         act(`look:hair:${index}`);
       },
@@ -109,7 +106,6 @@ describe('町の床屋', () => {
       speaker: 'とこや',
       getGame: () => game,
       setGame: (next) => (game = next),
-      heroArt: (look) => `hair:${look.hair}`,
       townMenu: async (_make, act) => {
         act('look:hair:1');
       },

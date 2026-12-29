@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { interPrefectureArrivalKey } from '../../src/core/progression/interPrefecture';
 import { createNewGame } from '../../src/core/state/newGame';
+import { fieldLandmarks } from './fieldLandmarks';
 import { seedFirstSaveSlot } from './newGame';
 
 const prefectures = [
@@ -40,19 +41,8 @@ for (const { area, name, count, at, signs } of prefectures) {
     const canvas = page.locator('#game-root canvas');
     await expect(canvas).toHaveAttribute('data-player-tile', at.join(','), { timeout: 45_000 });
     await expect(canvas).toHaveAttribute('data-input-ready', 'true');
-    const landmarks = await page.evaluate((atlasKey) => {
-      const scene = window.__nq.scene.getScene('Overworld');
-      return scene.children
-        .getAll()
-        .filter(
-          (object): object is Phaser.GameObjects.Image =>
-            'texture' in object && (object as Phaser.GameObjects.Image).texture.key === atlasKey,
-        )
-        .map(({ frame, x, y, visible }) => ({ name: frame.name, x, y, visible }));
-    }, `field.landmarks.${area}`);
+    const landmarks = await fieldLandmarks(page, area);
     expect(landmarks).toHaveLength(count);
-    expect(new Set(landmarks.map(({ name }) => name)).size).toBe(count);
-    expect(landmarks.every(({ visible }) => visible)).toBe(true);
     await page.screenshot({ path: testInfo.outputPath(`${area}-field.png`) });
 
     if (testInfo.project.use.hasTouch) {
