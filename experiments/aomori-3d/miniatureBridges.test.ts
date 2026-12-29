@@ -1,3 +1,4 @@
+import { modelFor } from './architecture';
 import { Raycaster, Vector3 } from 'three';
 import { test, expect } from 'vitest';
 import { liftBridge } from './kyushuNorthWater';
@@ -59,4 +60,34 @@ test('全国のミニチュア橋の両岸と、既存の道までの接続を�
   expect(areas.size).toBe(47);
   expect(approaches).toBeGreaterThanOrEqual(354);
   expect(connections).toBeGreaterThan(240);
+}, 120000);
+
+test('全国の橋桁を水面より高い位置で端から端までたどれる', () => {
+  let spans = 0;
+  const ray = new Raycaster();
+  ray.ray.direction.set(0, -1, 0);
+  for (const id of regionIds) {
+    const f = createField(id);
+    for (const o of f.landmarks) {
+      const model = modelFor(o.name, id);
+      if (!model?.userData.bridgeEnds) continue;
+      model.updateMatrixWorld();
+      const ramps = model.getObjectsByProperty('name', 'bridge-approach');
+      expect(model.getObjectsByProperty('name', 'bridge-quay')).toHaveLength(ramps.length);
+      for (let i = 0; i < ramps.length; i += 2) {
+        const a = ramps[i]!.parent!.position,
+          b = ramps[i + 1]!.parent!.position;
+        spans++;
+        for (let k = 0; k <= 240; k++) {
+          const start = ray.ray.origin.lerpVectors(a, b, k / 240);
+          // ニライカナイ橋は谷に沿って曲がる。
+          if (o.name === 'okinawa-south-05') start.z = 1.214 * (start.x / 3.302) ** 2 - 0.62;
+          start.y = 8;
+          const hit = ray.intersectObject(model)[0];
+          if (!hit || hit.point.y <= 0.203) throw Error(o.name + ' ' + k + '/240');
+        }
+      }
+    }
+  }
+  expect(spans).toBeGreaterThanOrEqual(177);
 }, 120000);

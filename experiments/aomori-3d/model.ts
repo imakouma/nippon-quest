@@ -53,18 +53,23 @@ export class Model extends T.Group {
       // Stone abutment and grassy shoulders underneath the road surface.
       bank.box(0x887865, 0.04, top * 0.39, 0, 0.16, top * 0.78, width * 1.22);
       bank.oval(0x7b9d43, run * 0.34, top * 0.16, 0, run * 0.99, top * 0.45, width * 1.68);
-      // The land extends under the toe, including on offshore display models.
-      bank.oval(0x789345, run * 0.79, 0.006, 0, run * 0.61, 0.065, width * 1.42);
-      const grade = Math.atan2(top - 0.035, run);
-      const length = Math.hypot(run, top - 0.035);
-      const ramp = bank.box(0xe4ae68, run / 2, (top + 0.035) / 2 - 0.025, 0, length + 0.025, 0.06, width);
+      // A level gravel landing wraps the toe, even where the outer bank is offshore.
+      const pad = Math.min(width, run);
+      const quay = bank.post(0x847867, run - 0.12 * pad, 0.012, 0, 1, 0.074);
+      quay.scale.set(1.08 * pad, 0.074, width * 1.65);
+      quay.name = 'bridge-quay';
+      bank.oval(0x7ba047, run - 0.12 * pad, 0.05, 0, pad * 1.07, 0.065, width * 1.63);
+      bank.oval(0xe4ae68, run - 0.06 * pad, 0.081, 0, pad * 0.77, 0.042, width * 1.14);
+      const grade = Math.atan2(top - 0.09, run);
+      const length = Math.hypot(run, top - 0.09);
+      const ramp = bank.box(0xe4ae68, run / 2, (top + 0.09) / 2 - 0.025, 0, length + 0.025, 0.06, width);
       ramp.rotation.z = -grade;
       ramp.name = 'bridge-approach';
       for (const side of sides) {
         bank.box(
           0xb89469,
           run / 2,
-          (top + 0.035) / 2 - 0.044,
+          (top + 0.09) / 2 - 0.044,
           side * width * 0.49,
           length,
           0.105,

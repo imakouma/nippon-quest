@@ -65,6 +65,18 @@ export function buildLandmarks(world: Scenery, fixtures: Scenery, source = field
     if (!placed) continue;
     const { model, center, front, width, depth } = placed;
     const batch = model.userData.cutaway === false ? fixtures : world;
+    // Only extend the underwater foundation after fitting the model to its lot.
+    // Its top and the approach never move, even on a mixed land / sea footprint.
+    if (model.userData.bridgeEnds) {
+      model.updateMatrixWorld();
+      for (const quay of model.getObjectsByProperty('name', 'bridge-quay')) {
+        const point = quay.getWorldPosition(new T.Vector3());
+        if (source.tileAt(Math.round(point.x), Math.round(point.z)) !== 3) continue;
+        const extra = Math.max(0, (point.y + 0.18) / model.scale.y);
+        quay.scale.y += extra;
+        quay.position.y -= extra / 2;
+      }
+    }
     batch.model(model);
     for (const point of model.userData.bridgeEnds ?? []) {
       const { x, z } = model.localToWorld(new T.Vector3().fromArray(point));
