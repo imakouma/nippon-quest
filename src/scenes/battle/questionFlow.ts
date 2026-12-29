@@ -45,6 +45,8 @@ export async function runBattleQuestion(input: {
   const game = input.getGame();
   const host = document.createElement('div');
   host.className = 'nq-bq-slot';
+  // 練習・イベント・資料室も同じ問題枠を使う。戦闘だけ解説を待つ。
+  host.dataset.battleReview = 'true';
   const abort = new AbortController();
   input.port.show({ host, skillName: input.title, subject: input.subject, hint: input.hint, abort });
   const env = buildAskEnv({

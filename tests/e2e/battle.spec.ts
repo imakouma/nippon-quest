@@ -99,7 +99,8 @@ async function answerCurrentQuestion(page: Page): Promise<void> {
     await page.locator('.nq-sort-submit').click();
     return;
   }
-  await page.locator('.nq-map-tap').click({ position: { x: 20, y: 20 } });
+  await page.locator('.nq-map-tap').press('Enter');
+  await advanceQuestionFeedback(page);
 }
 
 async function fieldRuntime(page: Page): Promise<{

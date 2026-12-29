@@ -668,7 +668,8 @@ async function defeatCurrentEnemy(page: Page): Promise<void> {
       } else if (await page.locator('.nq-sort-submit').isVisible()) {
         await page.locator('.nq-sort-submit').click();
       } else {
-        await page.locator('.nq-map-tap').click({ position: { x: 20, y: 20 } });
+        await page.locator('.nq-map-tap').press('Enter');
+        await advanceQuestionFeedback(page);
       }
     } else if (await page.locator('.nq-box-next').isVisible())
       await page
