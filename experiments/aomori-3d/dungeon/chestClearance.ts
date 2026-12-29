@@ -25,7 +25,9 @@ export function clearChests(walls: T.Group, plan: DungeonPlan) {
             { axis, anchor: box.max[axis], scale: (box.max[axis] - space.max[axis]) / size },
           ];
         });
-        let { axis, anchor, scale } = cuts.reduce((a, b) => (a.scale > b.scale ? a : b));
+        const cut = cuts.reduce((a, b) => (a.scale > b.scale ? a : b));
+        const { axis } = cut;
+        let { anchor, scale } = cut;
         if (scale <= 0) continue;
         const center = matrix.elements[axis === 'x' ? 12 : 14];
         if (Number.isInteger(center)) {
