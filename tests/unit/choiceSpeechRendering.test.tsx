@@ -3,7 +3,7 @@ import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, expect, it, vi } from 'vitest';
 import ja from '../../content/i18n/ja.json';
-import type { QuestionBase, RendererContext } from '../../src/questions/contracts';
+import type { QuestionBase } from '../../src/questions/contracts';
 import { ChoiceView } from '../../src/questions/renderers/choice/ChoiceView';
 import { choicePayloadSchema } from '../../src/questions/renderers/choice/schema';
 import { setDictionary } from '../../src/ui/i18n';
@@ -28,12 +28,13 @@ it.each([
   render(
     h(ChoiceView, {
       ctx: {
+        container: document.body,
         question,
         grade: question.grade,
         timeLimitMs: 0,
-        assets: { image: (path: string) => path },
+        assets: { image: (path) => path, audio: (path) => path },
         speak,
-      } as unknown as RendererContext,
+      },
       payload,
       order: payload.choices.map((choice) => choice.id),
       onDone: vi.fn(),
