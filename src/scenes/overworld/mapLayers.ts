@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import { terrainElevationFromObjects, type TerrainElevation } from '../../core/world/terrainElevation';
 import { addOverworldViewLayer } from '../../rendering/overworld/viewLayer';
+import { buildEntranceIcons } from '../../rendering/overworld/entranceIcons';
 import { addRealWorldLandmarks, type RegisterLandmarks } from './realWorldLandmarks';
 import type { MapKind } from './geography';
 import { presentTownLayers, takeTownLayers } from './townPresentation';
@@ -10,6 +11,7 @@ type PresentedMap = [
   TerrainElevation,
   Phaser.Tilemaps.TilemapLayer | null,
   RegisterLandmarks,
+  () => void,
 ];
 
 export function createMapLayers(
@@ -17,6 +19,7 @@ export function createMapLayers(
   mapKey: string,
   kind: MapKind,
   tileSize: number,
+  deferGround = false,
 ): PresentedMap | null {
   const town = kind === 'town' ? takeTownLayers(scene, mapKey) : undefined;
   const map = town?.map ?? scene.make.tilemap({ key: mapKey });
@@ -32,12 +35,15 @@ export function createMapLayers(
     return null;
   }
 
-  const background = map.createLayer('background', tileset, 0, 0);
-  if (
-    (kind === 'field' || kind === 'enclave') &&
-    addOverworldViewLayer(scene, map, tileSize, elevation, mapKey === 'aomori-field')
-  )
-    background?.setVisible(false);
+  const outdoor = kind === 'field' || kind === 'enclave';
+  if (outdoor) buildEntranceIcons(scene);
+  // Tile data is already available for collisions and events without a display layer.
+  const drawGround = () => {
+    const background = map.createLayer('background', tileset, 0, 0);
+    if (outdoor && addOverworldViewLayer(scene, map, tileSize, elevation, mapKey === 'aomori-field'))
+      background?.setVisible(false);
+  };
+  if (!deferGround) drawGround();
   const hasTownDecor = town && presentTownLayers(scene, town);
   if (map.getLayer('decor') && !hasTownDecor) map.createLayer('decor', tileset, 0, 0);
 
@@ -48,5 +54,6 @@ export function createMapLayers(
     elevation,
     collision,
     (...ports) => addRealWorldLandmarks(scene, map, mapKey, elevation, collision, ...ports),
+    drawGround,
   ];
 }

@@ -5,6 +5,7 @@ import Phaser from 'phaser';
 import { ENEMY_BILLBOARD_DATA_KEY } from '../../rendering/overworld/terrainMeshGeometry';
 import { attachFieldBossModels } from './attachFieldBossModels';
 import type { AppleDoorPorts } from './appleDoor';
+import type { FieldSurface } from './fieldMaps';
 import type { PlayerLocomotionController } from './playerLocomotionController';
 
 type Actor = Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
@@ -26,9 +27,13 @@ export function attachAomoriView(
   scene: Phaser.Scene,
   locomotion: PlayerLocomotionController,
   tileSize: number,
-  options: AppleDoorPorts & { mapKey: string },
+  options: AppleDoorPorts & {
+    mapKey: string;
+    surface?: FieldSurface;
+    drawGround(): void;
+  },
 ) {
-  const { mapKey, hidden, appearance } = options;
+  const { mapKey, hidden, appearance, surface } = options;
   const region = mapKey.endsWith('-town') ? mapKey.slice(0, -5) : null;
   const town = isWalkTown(region) ? region : undefined;
   const dungeon = dungeonFromMap(mapKey);
@@ -41,16 +46,35 @@ export function attachAomoriView(
   const { POST_UPDATE, PAUSE, SLEEP, SHUTDOWN } = Phaser.Scenes.Events;
   let closed = false;
   let inside = () => false;
+  const canvas = scene.game.canvas;
+  const reveal = () => canvas.classList.remove('nq-field-loading');
+  let mounted = false;
   const fallback = () => {
-    if (!closed && field) attachFieldBossModels(scene, locomotion, tileSize, hidden);
+    if (closed || !field) return;
+    closed = true;
+    if (surface) {
+      surface.canvas.remove();
+      options.drawGround();
+      reveal();
+    }
+    attachFieldBossModels(scene, locomotion, tileSize, hidden);
   };
+  if (surface) {
+    canvas.classList.add('nq-field-loading');
+    surface.canvas.addEventListener('webglcontextlost', fallback, { once: true });
+  }
   scene.events.once(SHUTDOWN, () => {
     closed = true;
+    surface?.canvas.removeEventListener('webglcontextlost', fallback);
+    if (surface && !mounted) surface.context.getExtension('WEBGL_lose_context')?.loseContext();
+    reveal();
   });
-  // The opening dialogue and cutscenes get the startup frame budget first.
+  // The name prompt needs the field while the prologue still owns movement input.
   const start = () => {
-    if (scene.game.canvas.dataset.inputReady !== 'true' || hidden()) return;
+    if (hidden()) return;
     scene.events.off(POST_UPDATE, start);
+    if (closed) return;
+    if (mapKey === 'aomori-field' && !surface) return fallback();
     // A room can render even when the optional accelerated outdoor layer is unavailable.
     if (town)
       void import('./appleDoor')
@@ -61,21 +85,31 @@ export function attachAomoriView(
     void import('./aomori3d')
       .then(({ mountAomori3d }) => {
         if (closed) return;
+        if (surface?.context.isContextLost()) return fallback();
         const view = mountAomori3d(
-          scene.game.canvas,
+          canvas,
           locomotion,
           tileSize,
           mapKey,
           appearance(),
           town,
           dungeon,
+          surface,
         );
         if (!view) return fallback();
-        const hide = () => view.update(performance.now(), true, []);
+        const hide = () => {
+          reveal();
+          view.update(performance.now(), true, []);
+        };
         const update = () => {
-          if (hidden() || inside()) hide();
+          // Keep the 3D ground until PAUSE actually hands the canvas to the battle.
+          if ((!surface && hidden()) || inside()) hide();
           else view.update(performance.now(), false, scene.children.list.filter(isFieldActor));
         };
+        if (scene.sys.isActive()) update();
+        else hide();
+        mounted = true;
+        reveal();
         const syncHero = () => view.setAppearance(appearance());
         scene.registry.events.on('changedata-game', syncHero);
         scene.events.on(POST_UPDATE, update);
@@ -88,8 +122,6 @@ export function attachAomoriView(
           scene.events.off(SLEEP, hide);
           view.dispose();
         });
-        if (scene.sys.isActive()) update();
-        else hide();
       })
       .catch((error: unknown) => {
         console.warn('[field] 3D view unavailable', error);

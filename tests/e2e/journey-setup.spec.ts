@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { phaserFieldTest as test } from './phaserField';
 
 test('旅の準備は見た目が重ならず、名前は物語の中で決める', async ({ page }, testInfo) => {
   test.setTimeout(60_000);
@@ -26,6 +27,14 @@ test('旅の準備は見た目が重ならず、名前は物語の中で決め�
   await expect(namePrompt).toHaveAttribute('aria-modal', 'true');
   await expect(namePrompt.getByRole('textbox', { name: 'なまえ' })).toBeFocused();
   await expect(namePrompt).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('#aomori-field-3d')).toHaveCount(0);
+  await expect(page.locator('#game-root canvas')).toHaveCSS('visibility', 'hidden');
+  await expect(namePrompt).toHaveCSS('background-image', /opening-field-3d\.webp/);
+  await page.evaluate(async () => {
+    const still = new Image();
+    still.src = '/story/aomori/opening-field-3d.webp';
+    await still.decode();
+  });
   await page.screenshot({ path: testInfo.outputPath('story-name.png') });
   await namePrompt.getByRole('textbox', { name: 'なまえ' }).fill('ハル');
   await namePrompt.getByRole('button', { name: 'これで けってい' }).click();
@@ -33,4 +42,5 @@ test('旅の準備は見た目が重ならず、名前は物語の中で決め�
   const scene = page.getByRole('dialog', { name: 'ものがたりの シーン' });
   await expect(scene).toBeVisible();
   await expect(scene).toContainText('ハル');
+  await expect(page.locator('#game-root canvas')).toHaveCSS('visibility', 'visible');
 });

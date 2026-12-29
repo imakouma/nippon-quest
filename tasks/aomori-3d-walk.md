@@ -1,6 +1,14 @@
 # 全国47都道府県と離島の3Dフィールド散策
 
-2026-12-15 に[青森の独立版](https://nippon-quest-bay.vercel.app/experiments/aomori-3d/index.html)を [PR #306](https://github.com/imakouma/nippon-quest/pull/306) で公開した。本編の入口は2Dのまま。通常のセーブデータを読み書きしない。
+2026-12-15 に[青森の独立版](https://nippon-quest-bay.vercel.app/experiments/aomori-3d/index.html)を [PR #306](https://github.com/imakouma/nippon-quest/pull/306) で公開した。当時の本編の入口は2Dだった。独立版は通常のセーブデータを読み書きしない。
+
+## 青森でミチルが名前を聞く場面（2026-12-29 ローカル）
+
+操作解禁を待っていた3D描画を、冒頭の紙芝居の裏で準備する。名前入力中も歩行はロックし、青森の港とりんご園だけを背景に出す。ミニマップやメニューは隠す。仲間の名前を決める場面は対象外。
+
+- 青森で3Dを使えるときは旧地面と木の画像4点を読み込まず、Phaserの背景と地形メッシュも作らない。移動やイベントに必要なマップの座標は共用する。
+- 最初の描画が間に合わない場合や3Dを使えない場合は、[同じ開始地点の3D描画](../public/story/aomori/opening-field-3d.webp)を名前入力の背景にする。3Dを使えない端末でも名前決定後は従来の地形で遊べる。
+- [スマホの冒頭と初戦](../tests/e2e/game-mobile.spec.ts)は `pnpm test:e2e:mobile -g 新規青森の紙芝居` で確認する。[3Dを使えないときの名前入力](../tests/e2e/journey-setup.spec.ts)は `pnpm test:e2e journey-setup.spec.ts` で確認する。
 
 ## 一時同行・船頭・看板（2026-12-29 ローカル）
 

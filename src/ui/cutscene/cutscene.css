@@ -393,6 +393,18 @@
   padding: 24px;
   background: rgba(8, 10, 20, 0.78);
 }
+/* Keep the field controls and the Phaser surface out of the opening, even on a fast skip. */
+#app:has(.nq-story-name[data-hero-name]) :is(#game-root canvas, .nq-root-hud, .nq-root-title) {
+  visibility: hidden;
+}
+.nq-story-name[data-hero-name] {
+  background: rgba(8, 10, 20, 0.42);
+}
+#app:not(:has(#aomori-field-3d[data-view]:not([hidden]))) .nq-story-name[data-hero-name] {
+  background:
+    linear-gradient(#080a146b, #080a146b),
+    #0b0d16 url('/story/aomori/opening-field-3d.webp') center / cover;
+}
 .nq-story-name-box {
   width: min(680px, calc(100% - 32px));
   padding: 20px 28px 24px;

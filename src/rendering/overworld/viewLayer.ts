@@ -3,7 +3,6 @@ import type { TerrainElevation } from '../../core/world/terrainElevation';
 import { NQ } from '../palette';
 import { addSheet } from '../sheet';
 import { buildElevationView } from './elevationView';
-import { buildEntranceIcons } from './entranceIcons';
 import { overworldView, VIEW } from './overworldView';
 import { oceanTextureTile, startOceanMotion } from './oceanMotion';
 import { addTerrainMesh } from './terrainMesh';
@@ -54,7 +53,6 @@ export function addOverworldViewLayer(
   grassRoad = false,
 ): boolean {
   buildViewTexture(scene);
-  buildEntranceIcons(scene);
   const background = map.getLayer('background');
   if (!background) return false;
   const blockedTiles =
