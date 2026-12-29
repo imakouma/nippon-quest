@@ -1,17 +1,17 @@
 import type { DungeonId } from '../../../src/shared/walkDungeons';
 import type original from '../../../maps/aomori-dungeon.json';
 
-const maps = import.meta.glob<typeof original>('../../../maps/*-dungeon.json', {
+const maps = import.meta.glob<typeof original>('../../../maps/*-{dungeon,secret}.json', {
   eager: true,
   import: 'default',
 });
 // The terrain layer distinguishes solid walls from items placed on the floor.
 // These are the paired top/face tile IDs in scripts/scaffold-maps.ts.
 const walls = new Set([
-  44, 45, 48, 49, 52, 53, 223, 224, 227, 228, 231, 232, 235, 236, 239, 240, 247, 248, 251, 252,
+  44, 45, 48, 49, 52, 53, 223, 224, 227, 228, 231, 232, 235, 236, 239, 240, 243, 244, 247, 248, 251, 252,
 ]);
-export function dungeonPlan(id: DungeonId) {
-  const map = maps['../../../maps/' + id + '-dungeon.json']!;
+export function dungeonPlan(id: DungeonId, secret = false) {
+  const map = maps['../../../maps/' + id + (secret ? '-secret.json' : '-dungeon.json')]!;
   const { width, height, tilewidth, tileheight } = map;
   const layer = (name: string) => map.layers.find((l) => l.name === name)!;
   const objects = layer('objects').objects!;
@@ -28,7 +28,7 @@ export function dungeonPlan(id: DungeonId) {
       const prop = (name: string) => o.properties!.find((p) => p.name === name)!.value;
       return { ...point(o), id: o.name, item: String(prop('itemName')), quantity: Number(prop('count')) };
     });
-  const boss = position('boss_' + id);
+  const boss = position((secret ? 'lastboss_' : 'boss_') + id);
   const occupied = new Set([...chests, boss].map((p) => p.z * width + p.x));
   function walkable(x: number, z: number) {
     const i = z * width + x;
@@ -38,7 +38,7 @@ export function dungeonPlan(id: DungeonId) {
     if (x < 0 || x >= width || z < 0 || z >= height) return true;
     return walls.has(background[z * width + x]!);
   }
-  const { x, z } = position('chest_' + id + '_treasure');
+  const { x, z } = position('chest_' + id + (secret ? '_secret_treasure' : '_treasure'));
   // Avoid walls and the guardian when choosing a preview spot beside the chest.
   const treasureStart = [
     { x: x - 1, z },
@@ -48,6 +48,7 @@ export function dungeonPlan(id: DungeonId) {
   ].find((p) => walkable(p.x, p.z))!;
   return {
     id,
+    secret,
     width,
     height,
     background,

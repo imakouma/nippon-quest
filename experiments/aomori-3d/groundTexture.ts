@@ -2,16 +2,7 @@ import * as T from 'three';
 import { createRng } from '../../src/core/rng';
 import { ROAD_TILE, STAIRS_TILE } from '../../src/core/world/ground';
 import { viewTileAt, VIEW } from '../../src/rendering/overworld/overworldView';
-import {
-  regionId,
-  background,
-  fieldWidth,
-  fieldHeight,
-  height,
-  tileAt,
-  treeAt,
-  structureTiles,
-} from './field';
+import { field } from './field';
 
 export const cardinal = [
   [0, -1],
@@ -42,7 +33,8 @@ const patches: Record<number, string> = {
 
 // Interpolate biome colours across the whole field. Only a road, furrow or ledge
 // should have a hard boundary, never the underlying one-metre squares.
-function meadow(ctx: CanvasRenderingContext2D) {
+function meadow(ctx: CanvasRenderingContext2D, source: typeof field) {
+  const { id: regionId, background, fieldWidth, fieldHeight } = source;
   const tint = document.createElement('canvas');
   tint.width = fieldWidth;
   tint.height = fieldHeight;
@@ -113,7 +105,7 @@ function meadow(ctx: CanvasRenderingContext2D) {
 
 // Use the centreline of the whole road, even on the two- and three-tile lanes.
 // A junction has no short axis, so the tracks give way to open dirt there.
-function track(x: number, z: number) {
+function track(x: number, z: number, tileAt: typeof field.tileAt) {
   for (const [dx, dz] of [
     [0, 1],
     [1, 0],
@@ -126,7 +118,17 @@ function track(x: number, z: number) {
   }
 }
 
-export function paintGround(occupied: ReadonlySet<number>) {
+export function paintGround(occupied: ReadonlySet<number>, source = field) {
+  const {
+    id: regionId,
+    background,
+    fieldWidth,
+    fieldHeight,
+    height,
+    tileAt,
+    treeAt,
+    structureTiles,
+  } = source;
   const canvas = document.createElement('canvas');
   // The widest island chart spans 746 tiles. Keep the canvas within a 4096px texture on phones.
   const unit = Math.min(
@@ -139,7 +141,7 @@ export function paintGround(occupied: ReadonlySet<number>) {
   const rng = createRng(regionId + ':turf');
   ctx.scale(unit, unit);
   ctx.translate(0.5, 0.5);
-  meadow(ctx);
+  meadow(ctx, source);
 
   // Reuse soft brushes for sunlight, low foliage and contact shadows. Bake
   // them once into the map instead of adding translucent meshes to every frame.
@@ -261,7 +263,7 @@ export function paintGround(occupied: ReadonlySet<number>) {
   // rim and warm top so the stepping stones read at walking distance.
   for (let i = 0; i < background.length; i++) {
     if (background[i] !== ROAD_TILE) continue;
-    const lane = track(i % fieldWidth, Math.floor(i / fieldWidth));
+    const lane = track(i % fieldWidth, Math.floor(i / fieldWidth), tileAt);
     if (!lane) continue;
     const { x, z, width, vertical } = lane;
     ctx.save();

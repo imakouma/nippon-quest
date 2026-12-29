@@ -1,8 +1,8 @@
 import * as T from 'three';
 import { createRng, type Rng } from '../../src/core/rng';
 import { RIDGE_TILE, PREFECTURE_BORDER_TILE } from '../../src/core/world/ground';
-import { regionId, background, fieldWidth, height, structureTiles, treeAt } from './field';
-import { travelGroup } from './regions';
+import { field } from './field';
+import { travelGroup, type RegionId } from './regions';
 
 const rock = new T.DodecahedronGeometry(0.5);
 const crag = new T.CylinderGeometry(0.09, 0.5, 1, 6).toNonIndexed();
@@ -150,7 +150,16 @@ for (const geometry of [branch, leaf, apple, rock, crag, stone]) {
   geometry.setAttribute('color', new T.BufferAttribute(colors, 3));
 }
 
-function addApple(tree: Scenery, x: number, y: number, z: number, size: number, rng: Rng, golden: boolean) {
+function addApple(
+  tree: Scenery,
+  x: number,
+  y: number,
+  z: number,
+  size: number,
+  rng: Rng,
+  golden: boolean,
+  regionId: RegionId,
+) {
   if (regionId === 'yamagata') {
     // Two stems meet above each pair of smaller cherries.
     for (const side of [-1, 1]) {
@@ -190,7 +199,7 @@ function addApple(tree: Scenery, x: number, y: number, z: number, size: number, 
   tree.put(leaf, 0xffddad, x - size * 0.29, y + size * 0.25, z + size * 0.36, 0.057, 0.075, 0.051, -0.35);
 }
 
-function appleTree(tree: Scenery, rng: Rng, variant: number) {
+function appleTree(tree: Scenery, rng: Rng, variant: number, regionId: RegionId) {
   const leaves = rng.pick([
     [0x348142, 0x5cb137, 0x8bc832, 0xd3e75b],
     [0x257655, 0x369e4c, 0x73be38, 0xbce753],
@@ -241,6 +250,7 @@ function appleTree(tree: Scenery, rng: Rng, variant: number) {
         0.33 + rng.next() * 0.055,
         rng,
         variant === 2,
+        regionId,
       );
       if (!tier && rng.chance(0.42)) {
         addApple(
@@ -251,6 +261,7 @@ function appleTree(tree: Scenery, rng: Rng, variant: number) {
           0.29,
           rng,
           variant === 2,
+          regionId,
         );
       }
     }
@@ -258,6 +269,10 @@ function appleTree(tree: Scenery, rng: Rng, variant: number) {
 }
 
 export function orchardTree(variant: number) {
+  return regionalOrchardTree(variant, field.id);
+}
+
+function regionalOrchardTree(variant: number, regionId: RegionId) {
   const rng = createRng('aomori:apple:' + variant);
   const tree = new Scenery();
   const lean = variant === 1 ? 0.31 : variant === 3 ? -0.18 : 0.07;
@@ -277,7 +292,7 @@ export function orchardTree(variant: number) {
       -a,
     );
   }
-  appleTree(tree, rng, variant);
+  appleTree(tree, rng, variant, regionId);
   return tree;
 }
 
@@ -360,7 +375,12 @@ function shorePalm(plants: Scenery, x: number, y: number, z: number, phase: numb
     plants.put(rock, 0xdd9b40, x + lean + side * 0.065, y + top - 0.047, z + 0.051, 0.116, 0.152, 0.123);
 }
 
-export function buildVegetation(occupied: ReadonlySet<number>, obstacleBounds: readonly T.Box3[]) {
+export function buildVegetation(
+  occupied: ReadonlySet<number>,
+  obstacleBounds: readonly T.Box3[],
+  source = field,
+) {
+  const { id: regionId, background, fieldWidth, height, structureTiles, treeAt } = source;
   const plants = new Scenery();
   const stoneWall = ['kinki', 'chugoku', 'shikoku', 'kyushu'].includes(travelGroup(regionId));
   const coastal =
@@ -370,7 +390,7 @@ export function buildVegetation(occupied: ReadonlySet<number>, obstacleBounds: r
     regionId,
   );
   const alpine = ['toyama', 'nagano', 'gifu', 'yamanashi', 'niigata', 'shizuoka'].includes(regionId);
-  const apples = [0, 1, 2, 3].map(orchardTree);
+  const apples = [0, 1, 2, 3].map((variant) => regionalOrchardTree(variant, regionId));
   const pen = new T.Object3D();
   const rng = createRng(regionId + ':woodland');
   const identity = new T.Matrix4();

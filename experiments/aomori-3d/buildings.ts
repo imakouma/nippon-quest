@@ -6,11 +6,11 @@ import { chubuTown, isChubuTown } from './chubuTown';
 import { awajiStage, isKinkiTown, kinkiTown } from './kinkiTown';
 import { isWestTown, westTown } from './westTown';
 import { kyushuNorthModel } from './kyushuNorth';
-import { isInset, outdoorTarget } from './regions';
+import { isInset, outdoorTarget, type RegionId } from './regions';
 import { createCottage } from './cottage';
 import { sapporoLodge } from './sapporo';
 import { ferryPier, kantoTown } from './kantoTown';
-import { regionId, height, objects, tileAt, tileSize, treeAt } from './field';
+import { field } from './field';
 import { Scenery } from './scenery';
 import { addStructure } from './structures';
 import { station } from './station';
@@ -32,7 +32,7 @@ const starProfile = new T.Shape(
 const star = new T.ExtrudeGeometry(starProfile, { depth: 0.19, bevelEnabled: false });
 star.translate(0, 0, -0.095);
 
-function entrance(s: Scenery, x: number, y: number, z: number, target: string) {
+function entrance(s: Scenery, x: number, y: number, z: number, target: string, regionId: RegionId) {
   if (target.endsWith('-town')) {
     if (
       regionId === 'tokyo' ||
@@ -105,7 +105,37 @@ function entrance(s: Scenery, x: number, y: number, z: number, target: string) {
   }
 }
 
-export function buildBuildings(scene: Scenery) {
+function islandPier(x: number, z: number, { tileAt, fieldWidth, fieldHeight }: typeof field) {
+  // Match the ferryman's search for open water, including north- and south-facing ports.
+  const dock = ferryPier(true);
+  let longest = 0;
+  for (const [dx, dz] of [
+    [0, 1],
+    [-1, 0],
+    [1, 0],
+    [0, -1],
+  ] as const) {
+    let run = 0;
+    for (let i = 1; i <= 4; i++) {
+      const col = x + dx * i;
+      const row = z + dz * i;
+      if (col < 0 || row < 0 || col >= fieldWidth || row >= fieldHeight || tileAt(col, row) !== 3) break;
+      run++;
+    }
+    if (run <= longest) continue;
+    longest = run;
+    dock.rotation.y = Math.atan2(-dz, dx);
+    // Amakusa's inlet is only one tile deep. Keep the hull inside narrow coves too.
+    const clear = (d: number) =>
+      tileAt(x + dx * d + dz, z + dz * d + dx) === 3 && tileAt(x + dx * d - dz, z + dz * d - dx) === 3;
+    const span = clear(1) && (run === 1 || clear(2)) ? 1 : 0.47;
+    dock.scale.set(run === 1 ? 0.57 : 1, 1, span);
+  }
+  return dock;
+}
+
+export function buildBuildings(scene: Scenery, source = field) {
+  const { id: regionId, height, objects, tileAt, tileSize, treeAt } = source;
   const bounds: T.Box3[] = [];
   const identity = new T.Matrix4();
   for (const object of objects) {
@@ -123,11 +153,11 @@ export function buildBuildings(scene: Scenery) {
       (object.type === 'transition' && outdoorTarget(prop('targetMap'))) ||
       (object.type === 'interPrefectureLink' && prop('travelMode') === 'ferry')
     ) {
-      const dock = ferryPier(tileAt(x + 1, z) === 3);
+      const dock = isInset(regionId) ? islandPier(x, z, source) : ferryPier(tileAt(x + 1, z) === 3);
       dock.position.set(x, y, z);
       s.model(dock);
     } else if (object.type === 'transition') {
-      entrance(s, x, y, z, String(prop('targetMap')));
+      entrance(s, x, y, z, String(prop('targetMap')), regionId);
     } else if (
       object.type === 'interPrefectureLink' &&
       prop('infrastructure') === 'tunnel' &&
@@ -153,6 +183,13 @@ export function buildBuildings(scene: Scenery) {
       s.put(soft, object.type === 'regionGate' ? 0x984033 : blue, x, y + 2.49, z, 1.85, 0.12, 0.37, 0, yaw);
       s.put(box, brass, x, y + 2.33, z, 0.3, 0.19, 0.29);
     } else if (object.type === 'chest' || object.type === 'specialty') {
+      if (isInset(regionId)) {
+        // Leave room behind the moving lid. The interactive chest is drawn separately.
+        bounds.push(
+          new T.Box3(new T.Vector3(x - 0.5, y - 0.01, z - 0.75), new T.Vector3(x + 0.5, y + 1.25, z + 0.5)),
+        );
+        continue;
+      }
       s.put(soft, timber, x, y + 0.2, z, 0.69, 0.4, 0.55);
       s.put(soft, 0xd94831, x, y + 0.44, z, 0.71, 0.22, 0.56);
       for (const side of [-1, 1]) s.put(soft, brass, x + side * 0.245, y + 0.28, z, 0.07, 0.57, 0.58);

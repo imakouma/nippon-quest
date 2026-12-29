@@ -1,12 +1,12 @@
 import * as T from 'three';
 import { landmarkPlacementScale } from '../../src/core/world/landmarkFootprint';
-import { field, fieldWidth, landmarks } from './field';
+import { field } from './field';
 import { modelFor } from './architecture';
 import type { Scenery } from './scenery';
 
 // Use only the original marker's dimensions and anchor, never the sprite pixels.
 // Models extend away from their south-facing entrance, leaving the approach open.
-export function placeLandmark(object: (typeof landmarks)[number], source = field) {
+export function placeLandmark(object: (typeof field.landmarks)[number], source = field) {
   const { frames, height, tileAt, tileSize } = source;
   const { name, x, y } = object;
   const artwork = frames[name];
@@ -36,11 +36,12 @@ export function placeLandmark(object: (typeof landmarks)[number], source = field
   return { model, center, front, width, depth, ground };
 }
 
-export function buildLandmarks(world: Scenery) {
+export function buildLandmarks(world: Scenery, source = field) {
+  const { fieldWidth, landmarks } = source;
   const occupied = new Set<number>();
   const bounds: T.Box3[] = [];
   for (const object of landmarks) {
-    const placed = placeLandmark(object);
+    const placed = placeLandmark(object, source);
     if (!placed) continue;
     const { model, center, front, width, depth } = placed;
     world.model(model);

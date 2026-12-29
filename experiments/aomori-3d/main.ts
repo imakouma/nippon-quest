@@ -1,4 +1,4 @@
-import { isWalkDungeon } from '../../src/shared/walkDungeons';
+import { dungeonFromQuery } from '../../src/shared/walkDungeons';
 import { townFromQuery } from '../../src/shared/walkTowns';
 import * as T from 'three';
 import { createRng } from '../../src/core/rng';
@@ -9,7 +9,8 @@ import { buildVegetation, Scenery } from './scenery';
 import { buildBuildings } from './buildings';
 import { buildLandmarks } from './landmarks';
 import { displayText } from '../../src/ui/ruby';
-import { start, height, area, regionId } from './field';
+import { mountChests } from './dungeon/treasure';
+import { field, start, height, area, regionId } from './field';
 import { Orbit, Walk } from './walk';
 import { mountFieldUi } from './fieldUi';
 import './style.css';
@@ -117,7 +118,15 @@ function play(context: WebGL2RenderingContext) {
   );
   contact.rotation.x = -Math.PI / 2;
   scene.add(contact);
-  const ui = mountFieldUi(canvas, walk, orbit, guide);
+  const boxes = mountChests(
+    scene,
+    field.treasures,
+    () => {
+      renderer.shadowMap.needsUpdate = true;
+    },
+    height,
+  );
+  const ui = mountFieldUi(canvas, walk, orbit, guide, boxes.setChest);
   function resize() {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
@@ -190,11 +199,11 @@ function showError() {
 async function startWalk(gl: WebGL2RenderingContext) {
   const query = new URLSearchParams(location.search);
   const town = townFromQuery(query);
-  const dungeon = query.get('dungeon');
+  const dungeon = dungeonFromQuery(query.get('dungeon'));
   if (town) {
     const { playTown } = await import('./interior/town');
     playTown(canvas, gl, town);
-  } else if (isWalkDungeon(dungeon)) {
+  } else if (dungeon) {
     const { playDungeon } = await import('./dungeon/play');
     playDungeon(canvas, gl, dungeon, query.get('spot'));
   } else play(gl);

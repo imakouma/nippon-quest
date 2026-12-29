@@ -1,5 +1,7 @@
 import { test, expect } from 'vitest';
 import { InstancedMesh } from 'three';
+import ehime from '../../../maps/ehime-secret.json';
+import nagasaki from '../../../maps/nagasaki-secret.json';
 import fukui from '../../../maps/fukui-dungeon.json';
 import shizuoka from '../../../maps/shizuoka-dungeon.json';
 import tottori from '../../../maps/tottori-dungeon.json';
@@ -13,6 +15,8 @@ import { dungeonPlan } from './plan';
 import { cavernStone } from './cavern';
 
 for (const [id, original] of [
+  ['ehime', ehime],
+  ['nagasaki', nagasaki],
   ['fukui', fukui],
   ['shizuoka', shizuoka],
   ['tottori', tottori],
@@ -24,7 +28,7 @@ for (const [id, original] of [
   ['yamagata', yamagata],
 ] as const) {
   test(id + ' の壁と水たまり・岩・貝・結晶・祭壇は本編の障害マスだけを占める', () => {
-    const plan = dungeonPlan(id);
+    const plan = dungeonPlan(id, id === 'ehime' || id === 'nagasaki');
     const { walls, torches } = cavernStone(plan);
     const occupied = new Set<number>();
     const { width, height } = original;

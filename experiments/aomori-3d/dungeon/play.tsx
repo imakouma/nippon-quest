@@ -1,6 +1,6 @@
 import { render } from 'preact';
 import messages from '../../../content/i18n/ja.json';
-import type { DungeonId } from '../../../src/shared/walkDungeons';
+import type { DungeonRoute } from '../../../src/shared/walkDungeons';
 import dungeons from '../content/dungeons.json';
 import aomori from '../../../content/prefectures/aomori.json';
 import { VirtualStick } from '../../../src/ui/field/VirtualStick';
@@ -17,7 +17,7 @@ import { dungeonPlan } from './plan';
 import '../interior/room.css';
 import './style.css';
 
-const bosses = import.meta.glob<string>('../../../content/monsters/*-boss-*.json', {
+const bosses = import.meta.glob<string>('../../../content/monsters/*-{boss,lastboss}-*.json', {
   eager: true,
   import: 'name',
 });
@@ -28,14 +28,17 @@ const inscription =
 export function playDungeon(
   canvas: HTMLCanvasElement,
   context: WebGL2RenderingContext,
-  id: DungeonId,
+  route: DungeonRoute,
   spot: string | null,
 ) {
-  const field = routeFor(id, 'from_dungeon');
-  const plan = dungeonPlan(id);
-  const bossName = bosses['../../../content/monsters/' + areas[id].area.boss + '.json']!;
-  document.title = canvas.ariaLabel = displayText(dungeons[id].name);
-  canvas.dataset.dungeon = id;
+  const { id, secret } = route;
+  const field = routeFor(id, secret ? 'from_secret' : 'from_dungeon');
+  const plan = dungeonPlan(id, secret);
+  const owner = secret ? areas[id].area.secret : areas[id].area;
+  const name = secret ? areas[id].area.secret.name : dungeons[id].name;
+  const bossName = bosses['../../../content/monsters/' + owner.boss + '.json']!;
+  document.title = canvas.ariaLabel = displayText(name);
+  canvas.dataset.dungeon = secret ? id + '-secret' : id;
   const layer = document.getElementById('ui-layer')!;
   const walk = new Walk(
     spot === 'treasure' ? plan.treasureStart : plan.spawn,
@@ -44,7 +47,7 @@ export function playDungeon(
   );
   const orbit = new Orbit();
   const input = new FieldInput(orbit);
-  const view = createFieldRenderer(canvas, context, orbit, undefined, undefined, id);
+  const view = createFieldRenderer(canvas, context, orbit, undefined, undefined, route);
   const dungeon = view.dungeon!;
   dungeon.setBoss(true);
   // The walk demo owns this visit only. The main game handles rewards and saves.
@@ -74,7 +77,7 @@ export function playDungeon(
     render(
       <div class="apple-controls">
         <div class="apple-caption">
-          <RubyLabel text={dungeons[id].name} />
+          <RubyLabel text={name} />
         </div>
         <a class="apple-btn apple-leave" href={field}>
           <span aria-hidden="true">↩</span> {controls.exit}

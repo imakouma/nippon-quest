@@ -3,6 +3,7 @@ import { RoomArt } from '../interior/art';
 import { Scenery } from '../scenery';
 import { hallFloor } from './hallsFloor';
 import type { DungeonPlan } from './plan';
+import { andon, partition, residenceBay } from './residence';
 
 const ink = 0x281e2b,
   wood = 0x623328,
@@ -11,15 +12,21 @@ const ink = 0x281e2b,
 
 // Keep the bulk of the maze dark. Only the exposed edge of a wall has a finished facade.
 function walls(plan: DungeonPlan, stage: Scenery) {
-  const temple = plan.id === 'iwate';
-  const inuyama = plan.id === 'aichi';
-  const { wall, width, background } = plan;
+  const { id, wall, width, background } = plan;
+  const temple = background.includes(50);
+  const residence = background.includes(241);
+  const frame = id === 'hokkaido' ? 0x35514a : id === 'tokyo' ? 0x253953 : id === 'kyoto' ? 0x703d43 : wood;
+  const darkCladding = ['aichi', 'kumamoto', 'osaka', 'miyagi', 'nagano'].includes(id);
+  const shuri = id === 'okinawa';
+  const redTile = shuri || id === 'fukushima';
+  const plaster = shuri ? 0xd94d30 : id === 'hyogo' ? 0xfffcf0 : 0xf1e7cf;
+  const lacquer = id === 'yamagata' ? 0x51342c : id === 'nara' ? 0xb13b25 : 0x7d2d1f;
   const { box } = new RoomArt(stage);
   background.forEach((gid, i) => {
     const x = i % width,
       z = Math.floor(i / width);
     if (!wall(x, z)) return;
-    box(temple ? 0x39232c : 0x3b3240, x, 0.51, z, 1, 1.21, 1);
+    box(temple ? 0x39232c : residence ? 0x482d2b : 0x3b3240, x, 0.51, z, 1, 1.21, 1);
     for (const [dx, dz] of [
       [0, 1],
       [1, 0],
@@ -31,10 +38,14 @@ function walls(plan: DungeonPlan, stage: Scenery) {
       const trim = (color: number, u: number, y: number, deep: number, w: number, h: number, d: number) =>
         box(color, x + dx * deep + dz * u, y, z + dz * deep - dx * u, w, h, d, yaw);
       const front = dz === 1;
+      if (residence) {
+        residenceBay(trim, front && gid === 244, frame);
+        continue;
+      }
       const paper = temple && front && gid === 53;
       trim(ink, 0, 0.09, 0.51, 1, 0.17, 0.055);
       trim(temple ? 0x843f26 : 0x512c2b, 0, 0.21, 0.511, 1, 0.086, 0.08);
-      trim(paper ? 0xffdda0 : temple ? 0x99502c : 0xf1e7cf, 0, 0.655, 0.501, 1, 0.82, 0.022);
+      trim(paper ? 0xffdda0 : temple ? 0x99502c : plaster, 0, 0.655, 0.501, 1, 0.82, 0.022);
       if (temple) {
         for (const s of [-1, 1]) {
           trim(paper ? 0x9a4f23 : wood, s * 0.167, 0.65, 0.523, 0.035, 0.812, 0.024);
@@ -54,8 +65,7 @@ function walls(plan: DungeonPlan, stage: Scenery) {
           trim(wood, 0, 0.64, 0.516, 1, 0.071, 0.059);
           trim(wood, 0, 0.65, 0.522, 0.063, 0.81, 0.059);
         }
-        // Inuyama has dark timber cladding below the plaster and rows of smoked roof tiles.
-        if (inuyama) {
+        if (darkCladding) {
           for (let row = 0; row < 3; row++) {
             trim(row === 1 ? 0x442e2c : 0x392a2c, 0, 0.27 + 0.09 * row, 0.546, 0.94, 0.082, 0.063);
           }
@@ -66,15 +76,19 @@ function walls(plan: DungeonPlan, stage: Scenery) {
             trim(0x8493a0, k * 0.2, 1.157, 0.588, 0.089, 0.088, 0.036);
           }
         } else {
-          // Tsurugajo's red tiled coping above the white plaster.
-          trim(0x702c2c, 0, 1.127, 0.346, 1, 0.072, 0.461);
-          for (const u of [-0.375, -0.125, 0.125, 0.375]) trim(0xa64d3d, u, 1.17, 0.35, 0.079, 0.069, 0.478);
+          trim(redTile ? 0x702c2c : 0x293042, 0, 1.127, 0.346, 1, 0.072, 0.461);
+          for (const u of [-0.375, -0.125, 0.125, 0.375])
+            trim(redTile ? (shuri ? 0xe47943 : 0xa64d3d) : 0x55647b, u, 1.17, 0.35, 0.079, 0.069, 0.478);
+          if (shuri) {
+            trim(0x167475, 0, 0.929, 0.537, 1, 0.063, 0.047);
+            trim(gold, 0, 0.878, 0.54, 1, 0.045, 0.054);
+          }
         }
       }
       trim(ink, 0, 0.997, 0.518, 1, 0.078, 0.068);
       for (const s of [-1, 1]) {
-        trim(temple ? 0x7d2d1f : 0x4d2a28, s * 0.469, 0.627, 0.529, 0.062, 0.97, 0.079);
-        if (temple) trim(gold, s * 0.469, 0.91, 0.539, 0.062, 0.092, 0.09);
+        trim(temple ? lacquer : shuri ? 0x941e19 : 0x4d2a28, s * 0.469, 0.627, 0.529, 0.062, 0.97, 0.079);
+        if (temple || shuri) trim(gold, s * 0.469, 0.91, 0.539, 0.062, 0.092, 0.09);
       }
     }
   });
@@ -196,6 +210,8 @@ export function hallStructure(plan: DungeonPlan) {
     else if (gid === 59) altar(art, light);
     else if (gid === 261) screen(art);
     else if (gid === 262) brazier(art, light);
+    else if (gid === 264) partition(art);
+    else if (gid === 265) andon(art, light);
     else if (gid === 263) {
       art.box(wood, 0, 0.09, 0, 0.991, 0.173, 0.965);
       art.box(0xa8bd74, 0, 0.197, 0, 0.962, 0.051, 0.921);

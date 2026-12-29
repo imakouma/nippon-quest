@@ -11,7 +11,7 @@ import { lavaWalls } from './basalt';
 import { craterFloor } from './floor';
 import { shrine, exitSteps } from './shrine';
 import { volcanicAir } from './mist';
-import { makeGuardian, makeTreasure } from './treasure';
+import { makeGuardian, mountChests } from './treasure';
 
 function volcano(scene: T.Scene, plan: DungeonPlan) {
   const rock = lavaWalls(plan);
@@ -81,9 +81,10 @@ const landscapes = {
   okinawa: [buildLimestone, true],
 } satisfies Record<DungeonId, [typeof volcano, boolean]>;
 
-export function buildDungeon(scene: T.Scene, refreshShadows: () => void, id: DungeonId) {
-  const plan = dungeonPlan(id);
-  const [build, cool] = landscapes[id];
+export function buildDungeon(scene: T.Scene, refreshShadows: () => void, id: DungeonId, secret = false) {
+  const plan = dungeonPlan(id, secret);
+  const sea = secret && plan.background.includes(251);
+  const [build, cool] = secret ? ([sea ? buildCavern : buildHalls, sea] as const) : landscapes[id];
   const terrain = build(scene, plan);
   exitSteps(scene, plan);
   const guardian = makeGuardian();
@@ -92,36 +93,15 @@ export function buildDungeon(scene: T.Scene, refreshShadows: () => void, id: Dun
   seal.scale.setScalar(0.63);
   guardian.visible = false;
   scene.add(guardian);
-  const chests = plan.chests.map(({ x, z, id }) => {
-    const chest = makeTreasure();
-    chest.root.name = id;
-    chest.root.position.set(x, 0, z);
-    scene.add(chest.root);
-    return { ...chest, x, z, opened: false };
-  });
   const lamp = new T.PointLight(0xffbd70, 5, 6.8, 1.6);
   scene.add(lamp);
   return {
     floor: terrain.floor,
     stone: terrain.stone,
     cool,
-    setChest(x: number, z: number, opened: boolean) {
-      const chest = chests.find((c) => c.x === Math.round(x) && c.z === Math.round(z));
-      if (!chest || chest.opened === opened) return;
-      chest.opened = opened;
-      chest.setOpen(opened);
-      refreshShadows();
-    },
+    ...mountChests(scene, plan.chests, refreshShadows),
     setBoss(visible: boolean) {
       guardian.visible = visible;
-    },
-    // Follow the sight line, not Haru's facing. A chest directly behind his head needs a steeper view.
-    chestOverlap(x: number, z: number, angle: number) {
-      const targetX = x - Math.sin(angle),
-        targetZ = z - Math.cos(angle);
-      let nearest = 2;
-      for (const c of chests) nearest = Math.min(nearest, Math.hypot(c.x - targetX, c.z - targetZ));
-      return 1 - T.MathUtils.smoothstep(nearest, 0, 1.32);
     },
     animate(t: number, angle: number, x: number, z: number) {
       guardian.rotation.y = angle;
