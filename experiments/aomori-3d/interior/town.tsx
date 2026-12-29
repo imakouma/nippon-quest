@@ -1,4 +1,10 @@
-import { walkTowns, townRoute, isWalkTown, type TownId } from '../../../src/shared/walkTowns';
+import {
+  walkTowns,
+  townRoute,
+  isWalkTown,
+  usesWalkInDoors,
+  type TownId,
+} from '../../../src/shared/walkTowns';
 import regionLabels from '../content/ja.json';
 import { areas, travelGroup, travelGroups } from '../regions';
 import { roomName } from './roomText';
@@ -31,6 +37,7 @@ function doorPosition(h: House) {
 }
 
 export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingContext, town: TownId) {
+  const walkIn = usesWalkInDoors(town);
   const { homes, availableDoor, nearField, walkTown, townStart } = townPlan(town);
   const field = '?region=' + town + '&spawn=from_town';
   const title = areas[town].area.town.name;
@@ -167,7 +174,7 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
                 <RubyLabel text={northern.to.replace('{place}', areas[town].area.name)} />
               </a>
               <VirtualStick label={labels.move} onDirection={input.stick} />
-              {h && town !== 'iwate' && (
+              {h && !walkIn && (
                 <button class="apple-btn apple-action apple-enter" data-door={h.id} onClick={enter}>
                   <RubyLabel text={roomName(h)} /> {labels.enter}
                 </button>
@@ -195,7 +202,7 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
       ) {
         e.preventDefault();
         if (nearField(walk.tile) && !walk.moving) location.assign(field);
-        else if (town !== 'iwate') void enter();
+        else if (!walkIn) void enter();
       }
     }
   });
@@ -215,7 +222,7 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
   });
   function nextDirection() {
     const direction = input.next();
-    if (town === 'iwate' && direction === 'north' && door()) {
+    if (walkIn && direction === 'north' && door()) {
       void enter();
       return;
     }

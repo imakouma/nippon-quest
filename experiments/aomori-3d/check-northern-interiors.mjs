@@ -56,11 +56,11 @@ function doorsteps(town) {
       shop: '21,30',
       smith: town === 'miyagi' ? '11,18' : '30,30',
       inn: town === 'miyagi' ? '30,30' : '11,18',
-      barber: '39,19',
+      barber: town === 'miyagi' ? '39,18' : '39,19',
       'house-11-28': '11,29',
-      'house-39-28': '39,30',
+      'house-39-28': town === 'miyagi' ? '39,29' : '39,30',
       'house-11-34': '11,35',
-      'house-39-34': '39,36',
+      'house-39-34': town === 'miyagi' ? '39,35' : '39,36',
     };
   }
   const steps = { shop: '13,19', smith: '37,19', inn: '6,19', barber: '44,19' };
@@ -73,6 +73,7 @@ function doorsteps(town) {
 
 async function checkTown(page, name, town, profile) {
   const steps = doorsteps(town);
+  const walkIn = town === 'iwate' || town === 'miyagi';
   const mobile = profile.hasTouch;
   const errors = [];
   page.on('crash', () => errors.push('crash'));
@@ -118,7 +119,7 @@ async function checkTown(page, name, town, profile) {
   async function outside(id) {
     await expect(room).toBeHidden();
     await expect(field).toHaveAttribute('data-player-tile', steps[id]);
-    if (town === 'iwate') await expect(enter).toHaveCount(0);
+    if (walkIn) await expect(enter).toHaveCount(0);
     else {
       await expect(enter).toHaveAttribute('data-door', id, { timeout: 30000 });
       await visible(enter);
@@ -181,7 +182,7 @@ async function checkTown(page, name, town, profile) {
     await press(directory.locator('button[data-house="' + id + '"]'));
     await expect(directory).toBeHidden();
     await outside(id);
-    if (town !== 'iwate') await press(enter);
+    if (!walkIn) await press(enter);
     else if (mobile) {
       const fieldStick = page.locator('#ui-layer .nq-virtual-stick');
       const pad = await fieldStick.boundingBox();

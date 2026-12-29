@@ -1,4 +1,4 @@
-import type { TownId } from '../../shared/walkTowns';
+import { usesWalkInDoors, type TownId } from '../../shared/walkTowns';
 import Phaser from 'phaser';
 import '../../../experiments/aomori-3d/interior/room.css';
 import labels from '../../../experiments/aomori-3d/content/appleTown.json';
@@ -24,6 +24,7 @@ export function attachAppleDoor(
   town: TownId,
 ) {
   const { POST_UPDATE, PAUSE, SLEEP, SHUTDOWN } = Phaser.Scenes.Events;
+  const walkIn = usesWalkInDoors(town);
   const { availableDoor } = townDoorsteps(town, scene.cache.tilemap.get(town + '-town').data);
   const button = document.createElement('button');
   button.type = 'button';
@@ -48,7 +49,7 @@ export function attachAppleDoor(
   };
   const visit = async (house: House) => {
     button.remove();
-    if (town === 'iwate') {
+    if (walkIn) {
       // The room owns the field input lock until exit, then wait for the held direction to be released.
       waitForRelease();
       scene.game.canvas.dataset.inputReady = 'false';
@@ -59,7 +60,7 @@ export function attachAppleDoor(
         appearance: appearance(),
         signal,
         service: house.role !== 'home',
-        shareMovementKeys: town === 'iwate',
+        shareMovementKeys: walkIn,
       });
     });
     // Finish the room flow before handing control to the original shop / arena dialogue.
@@ -90,7 +91,7 @@ export function attachAppleDoor(
     if (inside()) flow.cancel('town-inactive');
   };
 
-  if (town !== 'iwate') {
+  if (!walkIn) {
     button.addEventListener('click', enter);
     window.addEventListener('keydown', onKey);
     scene.events.on(POST_UPDATE, update);
