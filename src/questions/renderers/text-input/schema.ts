@@ -1,4 +1,5 @@
 import { z } from 'zod/v3';
+import shakaiAnswers from '../../../../content/shakai-answer-variants.json';
 import readingVariants from '../../../../content/kanji/reading-variants.json';
 
 export const textInputPayloadSchema = z.object({
@@ -25,7 +26,11 @@ function normalizeAnswer(value: string): string {
   return sign + integer + (fraction ? `.${fraction}` : '');
 }
 
-export function textInputScore(payload: TextInputPayload, values: string[]): number {
+// 別名を認めるのは登録した問題の該当する解答欄だけ。
+const acceptedAnswers: Record<string, Record<string, string[]>> = shakaiAnswers;
+
+export function textInputScore(payload: TextInputPayload, values: string[], questionId?: string): number {
+  const alternatives = questionId ? acceptedAnswers[questionId] : undefined;
   if (values.length !== payload.answers.length) return 0;
   const characters = payload.prompt.match(/\p{Script=Han}/gu);
   const variants =
@@ -38,7 +43,11 @@ export function textInputScore(payload: TextInputPayload, values: string[]): num
   const correct = values.filter((value, index) => {
     const actual = normalizeAnswer(value);
     const expected = normalizeAnswer(payload.answers[index]!);
-    return actual === expected || (variants?.includes(expected) && variants.includes(actual));
+    return (
+      actual === expected ||
+      alternatives?.[payload.answers[index]!]?.some((option) => normalizeAnswer(option) === actual) ||
+      (variants?.includes(expected) && variants.includes(actual))
+    );
   });
   return correct.length / payload.answers.length;
 }

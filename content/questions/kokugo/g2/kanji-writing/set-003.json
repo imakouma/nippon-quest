@@ -13,9 +13,9 @@
       "mode": "trace",
       "kanji": "作",
       "reading": "つくる",
-      "hintWord": "作[つくる]"
+      "hintWord": "作[つく]る"
     },
-    "explanation": "「作」は「つくる」と 読[よ]みます。"
+    "explanation": "「作る」は「つくる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0062",
@@ -49,9 +49,9 @@
       "mode": "trace",
       "kanji": "止",
       "reading": "とまる",
-      "hintWord": "止[とまる]"
+      "hintWord": "止[と]まる"
     },
-    "explanation": "「止」は「とまる」と 読[よ]みます。"
+    "explanation": "「止まる」は「とまる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0064",
@@ -121,9 +121,9 @@
       "mode": "trace",
       "kanji": "思",
       "reading": "おもう",
-      "hintWord": "思[おもう]"
+      "hintWord": "思[おも]う"
     },
-    "explanation": "「思」は「おもう」と 読[よ]みます。"
+    "explanation": "「思う」は「おもう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0068",
@@ -175,9 +175,9 @@
       "mode": "trace",
       "kanji": "自",
       "reading": "みずから",
-      "hintWord": "自[みずから]"
+      "hintWord": "自[みずか]ら"
     },
-    "explanation": "「自」は「みずから」と 読[よ]みます。"
+    "explanation": "「自ら」は「みずから」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0071",
@@ -247,9 +247,9 @@
       "mode": "trace",
       "kanji": "弱",
       "reading": "よわい",
-      "hintWord": "弱[よわい]"
+      "hintWord": "弱[よわ]い"
     },
-    "explanation": "「弱」は「よわい」と 読[よ]みます。"
+    "explanation": "「弱い」は「よわい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0075",
@@ -337,9 +337,9 @@
       "mode": "trace",
       "kanji": "書",
       "reading": "かく",
-      "hintWord": "書[かく]"
+      "hintWord": "書[か]く"
     },
-    "explanation": "「書」は「かく」と 読[よ]みます。"
+    "explanation": "「書く」は「かく」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0080",
@@ -355,9 +355,9 @@
       "mode": "trace",
       "kanji": "少",
       "reading": "すくない",
-      "hintWord": "少[すくない]"
+      "hintWord": "少[すく]ない"
     },
-    "explanation": "「少」は「すくない」と 読[よ]みます。"
+    "explanation": "「少ない」は「すくない」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0081",
@@ -409,9 +409,9 @@
       "mode": "trace",
       "kanji": "食",
       "reading": "くう",
-      "hintWord": "食[くう]"
+      "hintWord": "食[く]う"
     },
-    "explanation": "「食」は「くう」と 読[よ]みます。"
+    "explanation": "「食う」は「くう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0084",
@@ -445,9 +445,9 @@
       "mode": "trace",
       "kanji": "新",
       "reading": "あたらしい",
-      "hintWord": "新[あたらしい]"
+      "hintWord": "新[あたら]しい"
     },
-    "explanation": "「新」は「あたらしい」と 読[よ]みます。"
+    "explanation": "「新しい」は「あたらしい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0086",
@@ -481,9 +481,9 @@
       "mode": "trace",
       "kanji": "図",
       "reading": "はかる",
-      "hintWord": "図[はかる]"
+      "hintWord": "図[はか]る"
     },
-    "explanation": "「図」は「はかる」と 読[よ]みます。"
+    "explanation": "「図る」は「はかる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0088",

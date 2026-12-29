@@ -103,9 +103,9 @@
       "mode": "trace",
       "kanji": "映",
       "reading": "うつる",
-      "hintWord": "映[うつる]"
+      "hintWord": "映[うつ]る"
     },
-    "explanation": "「映」は「うつる」と 読[よ]みます。"
+    "explanation": "「映る」は「うつる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0007",
@@ -121,9 +121,9 @@
       "mode": "trace",
       "kanji": "延",
       "reading": "のびる",
-      "hintWord": "延[のびる]"
+      "hintWord": "延[の]びる"
     },
-    "explanation": "「延」は「のびる」と 読[よ]みます。"
+    "explanation": "「延びる」は「のびる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0008",
@@ -139,9 +139,9 @@
       "mode": "trace",
       "kanji": "沿",
       "reading": "そう",
-      "hintWord": "沿[そう]"
+      "hintWord": "沿[そ]う"
     },
-    "explanation": "「沿」は「そう」と 読[よ]みます。"
+    "explanation": "「沿う」は「そう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0009",
@@ -265,9 +265,9 @@
       "mode": "trace",
       "kanji": "割",
       "reading": "わる",
-      "hintWord": "割[わる]"
+      "hintWord": "割[わ]る"
     },
-    "explanation": "「割」は「わる」と 読[よ]みます。"
+    "explanation": "「割る」は「わる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0016",
@@ -301,9 +301,9 @@
       "mode": "trace",
       "kanji": "干",
       "reading": "ほす",
-      "hintWord": "干[ほす]"
+      "hintWord": "干[ほ]す"
     },
-    "explanation": "「干」は「ほす」と 読[よ]みます。"
+    "explanation": "「干す」は「ほす」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0018",
@@ -319,9 +319,9 @@
       "mode": "trace",
       "kanji": "巻",
       "reading": "まく",
-      "hintWord": "巻[まく]"
+      "hintWord": "巻[ま]く"
     },
-    "explanation": "「巻」は「まく」と 読[よ]みます。"
+    "explanation": "「巻く」は「まく」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0019",
@@ -373,9 +373,9 @@
       "mode": "trace",
       "kanji": "危",
       "reading": "あぶない",
-      "hintWord": "危[あぶない]"
+      "hintWord": "危[あぶ]ない"
     },
-    "explanation": "「危」は「あぶない」と 読[よ]みます。"
+    "explanation": "「危ない」は「あぶない」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0022",
@@ -427,9 +427,9 @@
       "mode": "trace",
       "kanji": "貴",
       "reading": "たっとい",
-      "hintWord": "貴[たっとい]"
+      "hintWord": "貴[たっと]い"
     },
-    "explanation": "「貴」は「たっとい」と 読[よ]みます。"
+    "explanation": "「貴い」は「たっとい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0025",
@@ -445,9 +445,9 @@
       "mode": "trace",
       "kanji": "疑",
       "reading": "うたがう",
-      "hintWord": "疑[うたがう]"
+      "hintWord": "疑[うたが]う"
     },
-    "explanation": "「疑」は「うたがう」と 読[よ]みます。"
+    "explanation": "「疑う」は「うたがう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0026",
@@ -463,9 +463,9 @@
       "mode": "trace",
       "kanji": "吸",
       "reading": "すう",
-      "hintWord": "吸[すう]"
+      "hintWord": "吸[す]う"
     },
-    "explanation": "「吸」は「すう」と 読[よ]みます。"
+    "explanation": "「吸う」は「すう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0027",
@@ -481,9 +481,9 @@
       "mode": "trace",
       "kanji": "供",
       "reading": "そなえる",
-      "hintWord": "供[そなえる]"
+      "hintWord": "供[そな]える"
     },
-    "explanation": "「供」は「そなえる」と 読[よ]みます。"
+    "explanation": "「供える」は「そなえる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0028",
@@ -535,8 +535,8 @@
       "mode": "trace",
       "kanji": "勤",
       "reading": "つとめる",
-      "hintWord": "勤[つとめる]"
+      "hintWord": "勤[つと]める"
     },
-    "explanation": "「勤」は「つとめる」と 読[よ]みます。"
+    "explanation": "「勤める」は「つとめる」と 読[よ]みます。"
   }
 ]

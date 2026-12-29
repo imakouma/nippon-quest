@@ -13,6 +13,7 @@ import g5OnyomiContexts from '../content/kanji/g5-onyomi-contexts.json';
 import g5KunyomiContexts from '../content/kanji/g5-kunyomi-contexts.json';
 import g6OnyomiContexts from '../content/kanji/g6-onyomi-contexts.json';
 import g6KunyomiContexts from '../content/kanji/g6-kunyomi-contexts.json';
+import writingEndings from './data/kanji-writing-okurigana.json';
 import type { TextInputPayload } from '../src/questions/renderers/text-input/schema';
 import type { Grade, QuestionBase } from '../src/questions/contracts';
 import { MAX_QUESTIONS_PER_SET, type QuestionSourceFile } from './question-layout';
@@ -113,6 +114,15 @@ function writingQuestions(
 
     const reading = distinctReadings(record, 'kunyomi')[0] ?? distinctReadings(record, 'onyomi')[0];
     if (!reading) throw new Error(`漢字「${record.character}」に書き問題用の読みがありません`);
+    // 訓読みの例文と異なる読みを使う字だけ、書き取り用の送り仮名を参照する。
+    const context = READING_CONTEXTS[record.grade].kunyomi.find(
+      (entry) => entry.character === record.character && entry.reading === reading,
+    );
+    const endings: Record<string, string> = writingEndings;
+    const ending = context?.okurigana ?? endings[`${record.character}:${reading}`] ?? '';
+    if (!reading.endsWith(ending) || ending === reading)
+      throw new Error(`漢字「${record.character}」の送り仮名が読みと一致しません`);
+    const stem = reading.slice(0, reading.length - ending.length);
     return [
       {
         id: `kokugo.g${record.grade}.kanji-writing.${String(position).padStart(4, '0')}`,
@@ -125,9 +135,9 @@ function writingQuestions(
           mode: 'trace',
           kanji: record.character,
           reading,
-          hintWord: `${record.character}[${reading}]`,
+          hintWord: `${record.character}[${stem}]${ending}`,
         },
-        explanation: `「${record.character}」は「${reading}」と 読[よ]みます。`,
+        explanation: `「${record.character}${ending}」は「${reading}」と 読[よ]みます。`,
       },
     ];
   });

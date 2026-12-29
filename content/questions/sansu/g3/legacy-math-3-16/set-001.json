@@ -157,7 +157,7 @@
     "unit": "sansu.g3.legacy-math-3-16",
     "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_16", "reviewed:structural-v1"],
     "payload": {
-      "prompt": "下[した]の三角形[さんかくけい]は、二等辺三角形[にとうへんさんかくけい]です。辺[へん]イ の長[なが]さは、いくらになるでしょう。 同[おな]じしるしの辺[へん]は、同[おな]じ長[なが]さです。",
+      "prompt": "同[おな]じ しるしの 辺[へん]は 同[おな]じ 長[なが]さです。辺[へん]イは 何[なん]cmですか。",
       "answers": ["5"],
       "template": "{{INPUT}}cm",
       "suffix": "cm",

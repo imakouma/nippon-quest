@@ -100,7 +100,7 @@
     "payload": {
       "prompt": "クラスで、好[す]きなスポーツを しらべて、グラフにしました。 野球[やきゅう]が好[す]きな人[ひと]は、何人[なんにん]いますか。",
       "answers": ["6"],
-      "template": "{{INPUT}}人[ひと]",
+      "template": "{{INPUT}}人[にん]",
       "suffix": "人[にん]",
       "promptImage": "questions/legacy/1b339a48dde2b367.png"
     },
@@ -116,7 +116,7 @@
     "payload": {
       "prompt": "「正[せい]」の字[じ]をつかって、クラスで、好[す]きなきゅう食[しょく]のメニューを しらべました。 「シチュー」と答[こた]えた人[ひと]は、何人[なんにん]でしたか。",
       "answers": ["3"],
-      "template": "{{INPUT}}人[ひと]",
+      "template": "{{INPUT}}人[にん]",
       "suffix": "人[にん]",
       "promptImage": "questions/legacy/b92bc99c6ae378d4.png"
     },
@@ -132,7 +132,7 @@
     "payload": {
       "prompt": "クラスで、好[す]きなきゅう食[しょく]のメニューを しらべて表[ひょう]にしました。 「カレー」が好[す]きな人[ひと]と 「ハンバーグ」が好[す]きな人[ひと]を合[あ]わせると、何人[なんにん]になりますか。",
       "answers": ["16"],
-      "template": "{{INPUT}}人[ひと]",
+      "template": "{{INPUT}}人[にん]",
       "suffix": "人[にん]",
       "promptImage": "questions/legacy/b56d54d067d872fc.png"
     },
@@ -148,7 +148,7 @@
     "payload": {
       "prompt": "クラスで、好[す]きなきゅう食[しょく]のメニューを しらべて、グラフにしました。 カレーが好[す]きな人[ひと]は、何人[なんにん]いますか。",
       "answers": ["8"],
-      "template": "{{INPUT}}人[ひと]",
+      "template": "{{INPUT}}人[にん]",
       "suffix": "人[にん]",
       "promptImage": "questions/legacy/3dadc9fccf7caaa6.png"
     },
@@ -369,7 +369,7 @@
     "payload": {
       "prompt": "「正[せい]」の字[じ]をつかって、クラスで、好[す]きなきゅう食[しょく]のメニューを しらべました。 「カレー」と答[こた]えた人[ひと]は、何人[なんにん]でしたか。",
       "answers": ["9"],
-      "template": "{{INPUT}}人[ひと]",
+      "template": "{{INPUT}}人[にん]",
       "suffix": "人[にん]",
       "promptImage": "questions/legacy/b92bc99c6ae378d4.png"
     },
@@ -449,11 +449,11 @@
     "unit": "sansu.g3.legacy-math-3-7",
     "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
     "payload": {
-      "prompt": "クラスで、好[す]きなきゅう食[しょく]のメニューを しらべて、表[ひょう]とグラフにします。 たてのじく には、どんな数[かず]があてはまりますか。図[ず]の赤[あか]い□に あてはまることばを、えらぼう。",
+      "prompt": "グラフの 赤[あか]い □に 入[はい]る 単位[たんい]は どれですか。",
       "choices": [
         {
           "id": "c1",
-          "text": "人[ひと]"
+          "text": "人[にん]"
         },
         {
           "id": "c2",

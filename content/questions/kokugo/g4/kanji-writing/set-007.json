@@ -49,9 +49,9 @@
       "mode": "trace",
       "kanji": "無",
       "reading": "ない",
-      "hintWord": "無[ない]"
+      "hintWord": "無[な]い"
     },
-    "explanation": "「無」は「ない」と 読[よ]みます。"
+    "explanation": "「無い」は「ない」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0184",
@@ -85,9 +85,9 @@
       "mode": "trace",
       "kanji": "勇",
       "reading": "いさむ",
-      "hintWord": "勇[いさむ]"
+      "hintWord": "勇[いさ]む"
     },
-    "explanation": "「勇」は「いさむ」と 読[よ]みます。"
+    "explanation": "「勇む」は「いさむ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0186",
@@ -121,9 +121,9 @@
       "mode": "trace",
       "kanji": "養",
       "reading": "やしなう",
-      "hintWord": "養[やしなう]"
+      "hintWord": "養[やしな]う"
     },
-    "explanation": "「養」は「やしなう」と 読[よ]みます。"
+    "explanation": "「養う」は「やしなう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0188",
@@ -139,9 +139,9 @@
       "mode": "trace",
       "kanji": "浴",
       "reading": "あびる",
-      "hintWord": "浴[あびる]"
+      "hintWord": "浴[あ]びる"
     },
-    "explanation": "「浴」は「あびる」と 読[よ]みます。"
+    "explanation": "「浴びる」は「あびる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0189",
@@ -157,9 +157,9 @@
       "mode": "trace",
       "kanji": "利",
       "reading": "きく",
-      "hintWord": "利[きく]"
+      "hintWord": "利[き]く"
     },
-    "explanation": "「利」は「きく」と 読[よ]みます。"
+    "explanation": "「利く」は「きく」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0190",
@@ -193,9 +193,9 @@
       "mode": "trace",
       "kanji": "良",
       "reading": "よい",
-      "hintWord": "良[よい]"
+      "hintWord": "良[よ]い"
     },
-    "explanation": "「良」は「よい」と 読[よ]みます。"
+    "explanation": "「良い」は「よい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0192",
@@ -229,9 +229,9 @@
       "mode": "trace",
       "kanji": "量",
       "reading": "はかる",
-      "hintWord": "量[はかる]"
+      "hintWord": "量[はか]る"
     },
-    "explanation": "「量」は「はかる」と 読[よ]みます。"
+    "explanation": "「量る」は「はかる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0194",
@@ -301,9 +301,9 @@
       "mode": "trace",
       "kanji": "冷",
       "reading": "つめたい",
-      "hintWord": "冷[つめたい]"
+      "hintWord": "冷[つめ]たい"
     },
-    "explanation": "「冷」は「つめたい」と 読[よ]みます。"
+    "explanation": "「冷たい」は「つめたい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0198",
@@ -319,9 +319,9 @@
       "mode": "trace",
       "kanji": "例",
       "reading": "たとえる",
-      "hintWord": "例[たとえる]"
+      "hintWord": "例[たと]える"
     },
-    "explanation": "「例」は「たとえる」と 読[よ]みます。"
+    "explanation": "「例える」は「たとえる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0199",
@@ -337,9 +337,9 @@
       "mode": "trace",
       "kanji": "連",
       "reading": "つらなる",
-      "hintWord": "連[つらなる]"
+      "hintWord": "連[つら]なる"
     },
-    "explanation": "「連」は「つらなる」と 読[よ]みます。"
+    "explanation": "「連なる」は「つらなる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0200",
@@ -355,9 +355,9 @@
       "mode": "trace",
       "kanji": "老",
       "reading": "おいる",
-      "hintWord": "老[おいる]"
+      "hintWord": "老[お]いる"
     },
-    "explanation": "「老」は「おいる」と 読[よ]みます。"
+    "explanation": "「老いる」は「おいる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0201",

@@ -13,9 +13,9 @@
       "mode": "trace",
       "kanji": "寄",
       "reading": "よる",
-      "hintWord": "寄[よる]"
+      "hintWord": "寄[よ]る"
     },
-    "explanation": "「寄」は「よる」と 読[よ]みます。"
+    "explanation": "「寄る」は「よる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0032",
@@ -49,9 +49,9 @@
       "mode": "trace",
       "kanji": "喜",
       "reading": "よろこぶ",
-      "hintWord": "喜[よろこぶ]"
+      "hintWord": "喜[よろこ]ぶ"
     },
-    "explanation": "「喜」は「よろこぶ」と 読[よ]みます。"
+    "explanation": "「喜ぶ」は「よろこぶ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0034",
@@ -121,9 +121,9 @@
       "mode": "trace",
       "kanji": "久",
       "reading": "ひさしい",
-      "hintWord": "久[ひさしい]"
+      "hintWord": "久[ひさ]しい"
     },
-    "explanation": "「久」は「ひさしい」と 読[よ]みます。"
+    "explanation": "「久しい」は「ひさしい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0038",
@@ -157,9 +157,9 @@
       "mode": "trace",
       "kanji": "救",
       "reading": "すくう",
-      "hintWord": "救[すくう]"
+      "hintWord": "救[すく]う"
     },
-    "explanation": "「救」は「すくう」と 読[よ]みます。"
+    "explanation": "「救う」は「すくう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0040",
@@ -175,9 +175,9 @@
       "mode": "trace",
       "kanji": "居",
       "reading": "いる",
-      "hintWord": "居[いる]"
+      "hintWord": "居[い]る"
     },
-    "explanation": "「居」は「いる」と 読[よ]みます。"
+    "explanation": "「居る」は「いる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0041",
@@ -193,9 +193,9 @@
       "mode": "trace",
       "kanji": "許",
       "reading": "ゆるす",
-      "hintWord": "許[ゆるす]"
+      "hintWord": "許[ゆる]す"
     },
-    "explanation": "「許」は「ゆるす」と 読[よ]みます。"
+    "explanation": "「許す」は「ゆるす」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0042",
@@ -301,9 +301,9 @@
       "mode": "trace",
       "kanji": "経",
       "reading": "へる",
-      "hintWord": "経[へる]"
+      "hintWord": "経[へ]る"
     },
-    "explanation": "「経」は「へる」と 読[よ]みます。"
+    "explanation": "「経る」は「へる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0048",
@@ -319,9 +319,9 @@
       "mode": "trace",
       "kanji": "潔",
       "reading": "いさぎよい",
-      "hintWord": "潔[いさぎよい]"
+      "hintWord": "潔[いさぎよ]い"
     },
-    "explanation": "「潔」は「いさぎよい」と 読[よ]みます。"
+    "explanation": "「潔い」は「いさぎよい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0049",
@@ -355,9 +355,9 @@
       "mode": "trace",
       "kanji": "険",
       "reading": "けわしい",
-      "hintWord": "険[けわしい]"
+      "hintWord": "険[けわ]しい"
     },
-    "explanation": "「険」は「けわしい」と 読[よ]みます。"
+    "explanation": "「険しい」は「けわしい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0051",
@@ -391,9 +391,9 @@
       "mode": "trace",
       "kanji": "限",
       "reading": "かぎる",
-      "hintWord": "限[かぎる]"
+      "hintWord": "限[かぎ]る"
     },
-    "explanation": "「限」は「かぎる」と 読[よ]みます。"
+    "explanation": "「限る」は「かぎる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0053",
@@ -409,9 +409,9 @@
       "mode": "trace",
       "kanji": "現",
       "reading": "あらわれる",
-      "hintWord": "現[あらわれる]"
+      "hintWord": "現[あらわ]れる"
     },
-    "explanation": "「現」は「あらわれる」と 読[よ]みます。"
+    "explanation": "「現れる」は「あらわれる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0054",
@@ -427,9 +427,9 @@
       "mode": "trace",
       "kanji": "減",
       "reading": "へる",
-      "hintWord": "減[へる]"
+      "hintWord": "減[へ]る"
     },
-    "explanation": "「減」は「へる」と 読[よ]みます。"
+    "explanation": "「減る」は「へる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0055",
@@ -499,9 +499,9 @@
       "mode": "trace",
       "kanji": "効",
       "reading": "きく",
-      "hintWord": "効[きく]"
+      "hintWord": "効[き]く"
     },
-    "explanation": "「効」は「きく」と 読[よ]みます。"
+    "explanation": "「効く」は「きく」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0059",
@@ -517,9 +517,9 @@
       "mode": "trace",
       "kanji": "厚",
       "reading": "あつい",
-      "hintWord": "厚[あつい]"
+      "hintWord": "厚[あつ]い"
     },
-    "explanation": "「厚」は「あつい」と 読[よ]みます。"
+    "explanation": "「厚い」は「あつい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0060",
@@ -535,8 +535,8 @@
       "mode": "trace",
       "kanji": "耕",
       "reading": "たがやす",
-      "hintWord": "耕[たがやす]"
+      "hintWord": "耕[たがや]す"
     },
-    "explanation": "「耕」は「たがやす」と 読[よ]みます。"
+    "explanation": "「耕す」は「たがやす」と 読[よ]みます。"
   }
 ]

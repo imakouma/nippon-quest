@@ -446,7 +446,7 @@
     "unit": "sansu.g5.legacy-math-5-11",
     "tags": ["reviewed:structural-v1", "curriculum:gap-fill-20261116"],
     "payload": {
-      "prompt": "Aの 部屋[へや]の 1人[ひとり]あたりの 面積[めんせき]は いくつですか。",
+      "prompt": "Aの 部屋[へや]の 一人[ひとり]あたりの 面積[めんせき]は いくつですか。",
       "choices": [
         {
           "id": "c1",
@@ -466,6 +466,6 @@
       "promptImage": "questions/sansu/g5/curriculum/density.svg",
       "promptImageAlt": "部屋Aは12平方メートルに6人、部屋Bは15平方メートルに9人。"
     },
-    "explanation": "1人[ひとり]あたりなので 面積[めんせき]を 人数[にんずう]で わります。12÷6＝2㎡です。"
+    "explanation": "一人[ひとり]あたりなので 面積[めんせき]を 人数[にんずう]で わります。12÷6＝2㎡です。"
   }
 ]

@@ -234,7 +234,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "「関」の読み方として正しいものは？",
+      "prompt": "「いきものに 関わる しごと」の「関」の よみかたは どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -256,7 +256,7 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "「関」は「かか」と読みます。"
+    "explanation": "「関わる」は「かかわる」と よみます。"
   },
   {
     "id": "legacy.kokugo.g4.jpn-4-1.2bd735940db0",
@@ -635,7 +635,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "「加」の読み方として正しいものは？",
+      "prompt": "「スープに しおを 加える」の「加」の よみかたは どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -657,7 +657,7 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "「加」は「くわ」と読みます。"
+    "explanation": "「加える」は「くわえる」と よみます。"
   },
   {
     "id": "legacy.kokugo.g4.jpn-4-1.53294bdbc87c",

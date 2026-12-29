@@ -49,9 +49,9 @@
       "mode": "trace",
       "kanji": "有",
       "reading": "ある",
-      "hintWord": "有[ある]"
+      "hintWord": "有[あ]る"
     },
-    "explanation": "「有」は「ある」と 読[よ]みます。"
+    "explanation": "「有る」は「ある」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0184",
@@ -67,9 +67,9 @@
       "mode": "trace",
       "kanji": "遊",
       "reading": "あそぶ",
-      "hintWord": "遊[あそぶ]"
+      "hintWord": "遊[あそ]ぶ"
     },
-    "explanation": "「遊」は「あそぶ」と 読[よ]みます。"
+    "explanation": "「遊ぶ」は「あそぶ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0185",
@@ -193,9 +193,9 @@
       "mode": "trace",
       "kanji": "落",
       "reading": "おちる",
-      "hintWord": "落[おちる]"
+      "hintWord": "落[お]ちる"
     },
-    "explanation": "「落」は「おちる」と 読[よ]みます。"
+    "explanation": "「落ちる」は「おちる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0192",
@@ -211,9 +211,9 @@
       "mode": "trace",
       "kanji": "流",
       "reading": "ながれる",
-      "hintWord": "流[ながれる]"
+      "hintWord": "流[なが]れる"
     },
-    "explanation": "「流」は「ながれる」と 読[よ]みます。"
+    "explanation": "「流れる」は「ながれる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0193",
@@ -319,9 +319,9 @@
       "mode": "trace",
       "kanji": "練",
       "reading": "ねる",
-      "hintWord": "練[ねる]"
+      "hintWord": "練[ね]る"
     },
-    "explanation": "「練」は「ねる」と 読[よ]みます。"
+    "explanation": "「練る」は「ねる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0199",
@@ -355,8 +355,8 @@
       "mode": "trace",
       "kanji": "和",
       "reading": "やわらぐ",
-      "hintWord": "和[やわらぐ]"
+      "hintWord": "和[やわ]らぐ"
     },
-    "explanation": "「和」は「やわらぐ」と 読[よ]みます。"
+    "explanation": "「和らぐ」は「やわらぐ」と 読[よ]みます。"
   }
 ]

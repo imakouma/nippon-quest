@@ -13,9 +13,9 @@
       "mode": "trace",
       "kanji": "引",
       "reading": "ひく",
-      "hintWord": "引[ひく]"
+      "hintWord": "引[ひ]く"
     },
-    "explanation": "「引」は「ひく」と 読[よ]みます。"
+    "explanation": "「引く」は「ひく」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0002",
@@ -85,9 +85,9 @@
       "mode": "trace",
       "kanji": "遠",
       "reading": "とおい",
-      "hintWord": "遠[とおい]"
+      "hintWord": "遠[とお]い"
     },
-    "explanation": "「遠」は「とおい」と 読[よ]みます。"
+    "explanation": "「遠い」は「とおい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0006",
@@ -211,9 +211,9 @@
       "mode": "trace",
       "kanji": "回",
       "reading": "まわる",
-      "hintWord": "回[まわる]"
+      "hintWord": "回[まわ]る"
     },
-    "explanation": "「回」は「まわる」と 読[よ]みます。"
+    "explanation": "「回る」は「まわる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0013",
@@ -229,9 +229,9 @@
       "mode": "trace",
       "kanji": "会",
       "reading": "あう",
-      "hintWord": "会[あう]"
+      "hintWord": "会[あ]う"
     },
-    "explanation": "「会」は「あう」と 読[よ]みます。"
+    "explanation": "「会う」は「あう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0014",
@@ -319,9 +319,9 @@
       "mode": "trace",
       "kanji": "楽",
       "reading": "たのしい",
-      "hintWord": "楽[たのしい]"
+      "hintWord": "楽[たの]しい"
     },
-    "explanation": "「楽」は「たのしい」と 読[よ]みます。"
+    "explanation": "「楽しい」は「たのしい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0019",
@@ -445,9 +445,9 @@
       "mode": "trace",
       "kanji": "記",
       "reading": "しるす",
-      "hintWord": "記[しるす]"
+      "hintWord": "記[しる]す"
     },
-    "explanation": "「記」は「しるす」と 読[よ]みます。"
+    "explanation": "「記す」は「しるす」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0026",
@@ -463,9 +463,9 @@
       "mode": "trace",
       "kanji": "帰",
       "reading": "かえる",
-      "hintWord": "帰[かえる]"
+      "hintWord": "帰[かえ]る"
     },
-    "explanation": "「帰」は「かえる」と 読[よ]みます。"
+    "explanation": "「帰る」は「かえる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0027",

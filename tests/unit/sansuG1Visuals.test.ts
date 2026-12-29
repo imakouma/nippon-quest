@@ -36,7 +36,7 @@ describe('grade 1 visual question review', () => {
         ];
       });
     expect(createHash('sha256').update(JSON.stringify(rows)).digest('hex')).toBe(
-      '38839a0d6eb1a782a982bbf0c2949c70a177d7f4e07567893c0f597e31b8e405',
+      '71a73f03e7d1ae3dd11613ce1220e9489fc24ecfbfc18f8863569bdfa924a727',
     );
   });
   it('uses valid self-contained SVGs with exact object counts and accessible descriptions', () => {

@@ -335,29 +335,29 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "（ ）の漢字の正しい読み方はどれですか。◆教室の 掃（除）をする。",
+      "prompt": "（　）のことばの よみかたは どれですか。\n\n教室の （掃除）をする。",
       "choices": [
         {
           "id": "a",
-          "text": "しょ"
+          "text": "そうじょ"
         },
         {
           "id": "b",
-          "text": "じょ"
+          "text": "そうじ"
         },
         {
           "id": "c",
-          "text": "そ"
+          "text": "そうし"
         },
         {
           "id": "d",
-          "text": "ぞ"
+          "text": "そうぞ"
         }
       ],
       "answer": "b",
       "shuffle": true
     },
-    "explanation": "「掃除」は「そうじ」と読みます。"
+    "explanation": "「掃除」は「そうじ」と読[よ]みます。"
   },
   {
     "id": "source.kokugo.g6.jpn-6-kanji-4.568f4f4aa4df",

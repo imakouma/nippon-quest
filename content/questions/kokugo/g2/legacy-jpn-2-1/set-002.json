@@ -86,29 +86,29 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "「画」の読み方として正しいものは？",
+      "prompt": "「えい画を みる」の「画」の よみかたは どれですか。",
       "choices": [
         {
           "id": "c1",
-          "text": "えが"
+          "text": "が"
         },
         {
           "id": "c2",
-          "text": "に"
+          "text": "えが"
         },
         {
           "id": "c3",
-          "text": "ひと"
+          "text": "かく"
         },
         {
           "id": "c4",
-          "text": "つ"
+          "text": "か"
         }
       ],
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "「画」は「えが」と読みます。"
+    "explanation": "「えい画」は「えいが」と よみます。「画」のところは「が」です。"
   },
   {
     "id": "legacy.kokugo.g2.jpn-2-1.da3c3f37e0e3",
@@ -234,7 +234,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "「引」の読み方として正しいものは？",
+      "prompt": "「ひもを 引く」の「引」の よみかたは どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -256,7 +256,7 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "「引」は「ひ」と読みます。"
+    "explanation": "「引く」は「ひく」と よみます。"
   },
   {
     "id": "legacy.kokugo.g2.jpn-2-1.f596c2ceb6e6",
@@ -308,29 +308,29 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "「間」の読み方として正しいものは？",
+      "prompt": "「きと きの 間を とおる」の「間」の よみかたは どれですか。",
       "choices": [
         {
           "id": "c1",
-          "text": "あい"
+          "text": "あいだ"
         },
         {
           "id": "c2",
-          "text": "つく"
+          "text": "あい"
         },
         {
           "id": "c3",
-          "text": "つか"
+          "text": "あいた"
         },
         {
           "id": "c4",
-          "text": "れい"
+          "text": "かん"
         }
       ],
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "「間」は「あい」と読みます。"
+    "explanation": "「きと きの 間」は「きと きの あいだ」と よみます。"
   },
   {
     "id": "legacy.kokugo.g2.jpn-2-1.ff55daae3722",

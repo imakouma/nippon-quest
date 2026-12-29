@@ -31,9 +31,9 @@
       "mode": "trace",
       "kanji": "囲",
       "reading": "かこむ",
-      "hintWord": "囲[かこむ]"
+      "hintWord": "囲[かこ]む"
     },
-    "explanation": "「囲」は「かこむ」と 読[よ]みます。"
+    "explanation": "「囲む」は「かこむ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0003",
@@ -49,9 +49,9 @@
       "mode": "trace",
       "kanji": "移",
       "reading": "うつる",
-      "hintWord": "移[うつる]"
+      "hintWord": "移[うつ]る"
     },
-    "explanation": "「移」は「うつる」と 読[よ]みます。"
+    "explanation": "「移る」は「うつる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0004",
@@ -67,9 +67,9 @@
       "mode": "trace",
       "kanji": "因",
       "reading": "よる",
-      "hintWord": "因[よる]"
+      "hintWord": "因[よ]る"
     },
-    "explanation": "「因」は「よる」と 読[よ]みます。"
+    "explanation": "「因る」は「よる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0005",
@@ -85,9 +85,9 @@
       "mode": "trace",
       "kanji": "永",
       "reading": "ながい",
-      "hintWord": "永[ながい]"
+      "hintWord": "永[なが]い"
     },
-    "explanation": "「永」は「ながい」と 読[よ]みます。"
+    "explanation": "「永い」は「ながい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0006",
@@ -103,9 +103,9 @@
       "mode": "trace",
       "kanji": "営",
       "reading": "いとなむ",
-      "hintWord": "営[いとなむ]"
+      "hintWord": "営[いとな]む"
     },
-    "explanation": "「営」は「いとなむ」と 読[よ]みます。"
+    "explanation": "「営む」は「いとなむ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0007",
@@ -139,9 +139,9 @@
       "mode": "trace",
       "kanji": "易",
       "reading": "やさしい",
-      "hintWord": "易[やさしい]"
+      "hintWord": "易[やさ]しい"
     },
-    "explanation": "「易」は「やさしい」と 読[よ]みます。"
+    "explanation": "「易しい」は「やさしい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0009",
@@ -211,9 +211,9 @@
       "mode": "trace",
       "kanji": "応",
       "reading": "こたえる",
-      "hintWord": "応[こたえる]"
+      "hintWord": "応[こた]える"
     },
-    "explanation": "「応」は「こたえる」と 読[よ]みます。"
+    "explanation": "「応える」は「こたえる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0013",
@@ -337,9 +337,9 @@
       "mode": "trace",
       "kanji": "過",
       "reading": "すぎる",
-      "hintWord": "過[すぎる]"
+      "hintWord": "過[す]ぎる"
     },
-    "explanation": "「過」は「すぎる」と 読[よ]みます。"
+    "explanation": "「過ぎる」は「すぎる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0020",
@@ -355,9 +355,9 @@
       "mode": "trace",
       "kanji": "快",
       "reading": "こころよい",
-      "hintWord": "快[こころよい]"
+      "hintWord": "快[こころよ]い"
     },
-    "explanation": "「快」は「こころよい」と 読[よ]みます。"
+    "explanation": "「快い」は「こころよい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0021",
@@ -373,9 +373,9 @@
       "mode": "trace",
       "kanji": "解",
       "reading": "とく",
-      "hintWord": "解[とく]"
+      "hintWord": "解[と]く"
     },
-    "explanation": "「解」は「とく」と 読[よ]みます。"
+    "explanation": "「解く」は「とく」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0022",
@@ -409,9 +409,9 @@
       "mode": "trace",
       "kanji": "確",
       "reading": "たしか",
-      "hintWord": "確[たしか]"
+      "hintWord": "確[たし]か"
     },
-    "explanation": "「確」は「たしか」と 読[よ]みます。"
+    "explanation": "「確か」は「たしか」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0024",
@@ -481,9 +481,9 @@
       "mode": "trace",
       "kanji": "慣",
       "reading": "なれる",
-      "hintWord": "慣[なれる]"
+      "hintWord": "慣[な]れる"
     },
-    "explanation": "「慣」は「なれる」と 読[よ]みます。"
+    "explanation": "「慣れる」は「なれる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0028",

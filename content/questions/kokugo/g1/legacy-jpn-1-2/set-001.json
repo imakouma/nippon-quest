@@ -453,7 +453,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "「学」の読み方として正しいものは？",
+      "prompt": "「がっこうで 学ぶ」の「学」の よみかたは どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -475,7 +475,7 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "「学」は「まな」と読みます。"
+    "explanation": "「学ぶ」は「まなぶ」と よみます。"
   },
   {
     "id": "legacy.kokugo.g1.jpn-1-2.3901404d5e80",
@@ -490,7 +490,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "「見」の読み方として正しいものは？",
+      "prompt": "「えを 見る」の「見」の よみかたは どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -512,7 +512,7 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "「見」は「み」と読みます。"
+    "explanation": "「見る」は「みる」と よみます。"
   },
   {
     "id": "legacy.kokugo.g1.jpn-1-2.398e1293b24f",
@@ -712,7 +712,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "「空」の読み方として正しいものは？",
+      "prompt": "「空を みあげる」の「空」の よみかたは どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -734,7 +734,7 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "「空」は「そら」と読みます。"
+    "explanation": "「空を みあげる」の「空」は「そら」と よみます。"
   },
   {
     "id": "legacy.kokugo.g1.jpn-1-2.5d55caa2eb02",

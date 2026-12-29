@@ -50,7 +50,7 @@ it('preserves all 371 learning targets, with separated fraction input fields', (
       ];
     });
   expect(createHash('sha256').update(JSON.stringify(rows)).digest('hex')).toBe(
-    'd78ef60456c66f53ea7eeb7fd67d1adb7d747dfe06618d3ad7c102799c00c06e',
+    'ec55598997a5724629984a3a187ae998c7b1f8f876e77cab33cfb3d0666218e6',
   );
 });
 it('illustrates volume, proportion, averages, speed, percentages and changing quantities', () => {

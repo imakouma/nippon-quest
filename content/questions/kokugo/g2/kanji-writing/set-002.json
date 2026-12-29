@@ -13,9 +13,9 @@
       "mode": "trace",
       "kanji": "強",
       "reading": "つよい",
-      "hintWord": "強[つよい]"
+      "hintWord": "強[つよ]い"
     },
-    "explanation": "「強」は「つよい」と 読[よ]みます。"
+    "explanation": "「強い」は「つよい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0032",
@@ -31,9 +31,9 @@
       "mode": "trace",
       "kanji": "教",
       "reading": "おしえる",
-      "hintWord": "教[おしえる]"
+      "hintWord": "教[おし]える"
     },
-    "explanation": "「教」は「おしえる」と 読[よ]みます。"
+    "explanation": "「教える」は「おしえる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0033",
@@ -49,9 +49,9 @@
       "mode": "trace",
       "kanji": "近",
       "reading": "ちかい",
-      "hintWord": "近[ちかい]"
+      "hintWord": "近[ちか]い"
     },
-    "explanation": "「近」は「ちかい」と 読[よ]みます。"
+    "explanation": "「近い」は「ちかい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0034",
@@ -103,9 +103,9 @@
       "mode": "trace",
       "kanji": "計",
       "reading": "はかる",
-      "hintWord": "計[はかる]"
+      "hintWord": "計[はか]る"
     },
-    "explanation": "「計」は「はかる」と 読[よ]みます。"
+    "explanation": "「計る」は「はかる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0037",
@@ -139,9 +139,9 @@
       "mode": "trace",
       "kanji": "言",
       "reading": "いう",
-      "hintWord": "言[いう]"
+      "hintWord": "言[い]う"
     },
-    "explanation": "「言」は「いう」と 読[よ]みます。"
+    "explanation": "「言う」は「いう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0039",
@@ -193,9 +193,9 @@
       "mode": "trace",
       "kanji": "古",
       "reading": "ふるい",
-      "hintWord": "古[ふるい]"
+      "hintWord": "古[ふる]い"
     },
-    "explanation": "「古」は「ふるい」と 読[よ]みます。"
+    "explanation": "「古い」は「ふるい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0042",
@@ -247,9 +247,9 @@
       "mode": "trace",
       "kanji": "語",
       "reading": "かたる",
-      "hintWord": "語[かたる]"
+      "hintWord": "語[かた]る"
     },
-    "explanation": "「語」は「かたる」と 読[よ]みます。"
+    "explanation": "「語る」は「かたる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0045",
@@ -301,9 +301,9 @@
       "mode": "trace",
       "kanji": "広",
       "reading": "ひろい",
-      "hintWord": "広[ひろい]"
+      "hintWord": "広[ひろ]い"
     },
-    "explanation": "「広」は「ひろい」と 読[よ]みます。"
+    "explanation": "「広い」は「ひろい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0048",
@@ -319,9 +319,9 @@
       "mode": "trace",
       "kanji": "交",
       "reading": "まじわる",
-      "hintWord": "交[まじわる]"
+      "hintWord": "交[まじ]わる"
     },
-    "explanation": "「交」は「まじわる」と 読[よ]みます。"
+    "explanation": "「交わる」は「まじわる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0049",
@@ -337,9 +337,9 @@
       "mode": "trace",
       "kanji": "光",
       "reading": "ひかる",
-      "hintWord": "光[ひかる]"
+      "hintWord": "光[ひか]る"
     },
-    "explanation": "「光」は「ひかる」と 読[よ]みます。"
+    "explanation": "「光る」は「ひかる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0050",
@@ -355,9 +355,9 @@
       "mode": "trace",
       "kanji": "考",
       "reading": "かんがえる",
-      "hintWord": "考[かんがえる]"
+      "hintWord": "考[かんが]える"
     },
-    "explanation": "「考」は「かんがえる」と 読[よ]みます。"
+    "explanation": "「考える」は「かんがえる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0051",
@@ -373,9 +373,9 @@
       "mode": "trace",
       "kanji": "行",
       "reading": "いく",
-      "hintWord": "行[いく]"
+      "hintWord": "行[い]く"
     },
-    "explanation": "「行」は「いく」と 読[よ]みます。"
+    "explanation": "「行く」は「いく」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0052",
@@ -391,9 +391,9 @@
       "mode": "trace",
       "kanji": "高",
       "reading": "たかい",
-      "hintWord": "高[たかい]"
+      "hintWord": "高[たか]い"
     },
-    "explanation": "「高」は「たかい」と 読[よ]みます。"
+    "explanation": "「高い」は「たかい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0053",
@@ -427,9 +427,9 @@
       "mode": "trace",
       "kanji": "合",
       "reading": "あう",
-      "hintWord": "合[あう]"
+      "hintWord": "合[あ]う"
     },
-    "explanation": "「合」は「あう」と 読[よ]みます。"
+    "explanation": "「合う」は「あう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0055",
@@ -535,8 +535,8 @@
       "mode": "trace",
       "kanji": "細",
       "reading": "ほそい",
-      "hintWord": "細[ほそい]"
+      "hintWord": "細[ほそ]い"
     },
-    "explanation": "「細」は「ほそい」と 読[よ]みます。"
+    "explanation": "「細い」は「ほそい」と 読[よ]みます。"
   }
 ]

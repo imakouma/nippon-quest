@@ -13,9 +13,9 @@
       "mode": "trace",
       "kanji": "設",
       "reading": "もうける",
-      "hintWord": "設[もうける]"
+      "hintWord": "設[もう]ける"
     },
-    "explanation": "「設」は「もうける」と 読[よ]みます。"
+    "explanation": "「設ける」は「もうける」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0122",
@@ -31,9 +31,9 @@
       "mode": "trace",
       "kanji": "絶",
       "reading": "たえる",
-      "hintWord": "絶[たえる]"
+      "hintWord": "絶[た]える"
     },
-    "explanation": "「絶」は「たえる」と 読[よ]みます。"
+    "explanation": "「絶える」は「たえる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0123",
@@ -103,9 +103,9 @@
       "mode": "trace",
       "kanji": "造",
       "reading": "つくる",
-      "hintWord": "造[つくる]"
+      "hintWord": "造[つく]る"
     },
-    "explanation": "「造」は「つくる」と 読[よ]みます。"
+    "explanation": "「造る」は「つくる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0127",
@@ -139,9 +139,9 @@
       "mode": "trace",
       "kanji": "増",
       "reading": "ます",
-      "hintWord": "増[ます]"
+      "hintWord": "増[ま]す"
     },
-    "explanation": "「増」は「ます」と 読[よ]みます。"
+    "explanation": "「増す」は「ます」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0129",
@@ -175,9 +175,9 @@
       "mode": "trace",
       "kanji": "測",
       "reading": "はかる",
-      "hintWord": "測[はかる]"
+      "hintWord": "測[はか]る"
     },
-    "explanation": "「測」は「はかる」と 読[よ]みます。"
+    "explanation": "「測る」は「はかる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0131",
@@ -211,9 +211,9 @@
       "mode": "trace",
       "kanji": "率",
       "reading": "ひきいる",
-      "hintWord": "率[ひきいる]"
+      "hintWord": "率[ひき]いる"
     },
-    "explanation": "「率」は「ひきいる」と 読[よ]みます。"
+    "explanation": "「率いる」は「ひきいる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0133",
@@ -229,9 +229,9 @@
       "mode": "trace",
       "kanji": "損",
       "reading": "そこなう",
-      "hintWord": "損[そこなう]"
+      "hintWord": "損[そこ]なう"
     },
-    "explanation": "「損」は「そこなう」と 読[よ]みます。"
+    "explanation": "「損なう」は「そこなう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0134",
@@ -247,9 +247,9 @@
       "mode": "trace",
       "kanji": "貸",
       "reading": "かす",
-      "hintWord": "貸[かす]"
+      "hintWord": "貸[か]す"
     },
-    "explanation": "「貸」は「かす」と 読[よ]みます。"
+    "explanation": "「貸す」は「かす」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0135",
@@ -301,9 +301,9 @@
       "mode": "trace",
       "kanji": "断",
       "reading": "たつ",
-      "hintWord": "断[たつ]"
+      "hintWord": "断[た]つ"
     },
-    "explanation": "「断」は「たつ」と 読[よ]みます。"
+    "explanation": "「断つ」は「たつ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0138",
@@ -319,9 +319,9 @@
       "mode": "trace",
       "kanji": "築",
       "reading": "きずく",
-      "hintWord": "築[きずく]"
+      "hintWord": "築[きず]く"
     },
-    "explanation": "「築」は「きずく」と 読[よ]みます。"
+    "explanation": "「築く」は「きずく」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0139",
@@ -355,9 +355,9 @@
       "mode": "trace",
       "kanji": "張",
       "reading": "はる",
-      "hintWord": "張[はる]"
+      "hintWord": "張[は]る"
     },
-    "explanation": "「張」は「はる」と 読[よ]みます。"
+    "explanation": "「張る」は「はる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0141",
@@ -391,9 +391,9 @@
       "mode": "trace",
       "kanji": "提",
       "reading": "さげる",
-      "hintWord": "提[さげる]"
+      "hintWord": "提[さ]げる"
     },
-    "explanation": "「提」は「さげる」と 読[よ]みます。"
+    "explanation": "「提げる」は「さげる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0143",
@@ -445,9 +445,9 @@
       "mode": "trace",
       "kanji": "統",
       "reading": "すべる",
-      "hintWord": "統[すべる]"
+      "hintWord": "統[す]べる"
     },
-    "explanation": "「統」は「すべる」と 読[よ]みます。"
+    "explanation": "「統べる」は「すべる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0146",
@@ -499,9 +499,9 @@
       "mode": "trace",
       "kanji": "導",
       "reading": "みちびく",
-      "hintWord": "導[みちびく]"
+      "hintWord": "導[みちび]く"
     },
-    "explanation": "「導」は「みちびく」と 読[よ]みます。"
+    "explanation": "「導く」は「みちびく」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0149",
@@ -517,9 +517,9 @@
       "mode": "trace",
       "kanji": "得",
       "reading": "える",
-      "hintWord": "得[える]"
+      "hintWord": "得[え]る"
     },
-    "explanation": "「得」は「える」と 読[よ]みます。"
+    "explanation": "「得る」は「える」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0150",

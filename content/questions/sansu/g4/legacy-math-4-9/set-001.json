@@ -12,7 +12,7 @@
       "template": "{{INPUT}}倍",
       "suffix": "倍",
       "promptImage": "questions/sansu/g4/visuals/height-0cd58ce46ac8.svg",
-      "promptImageAlt": "おとうさんは180cm、おとうとは60cm。なんばい あるかな？。同じ長さが同じ量を表す図。"
+      "promptImageAlt": "おとうさんは180cm、おとうとは60cm。なんばい あるかな？同じ長さが同じ量を表す図。"
     },
     "explanation": "「弟の」何倍かをもとめるので、弟を１つ分として考える。お父さんの身長 180cm は、弟 60cm いくつ分になるかは、お父さんの身長を弟の身長でわればいいね。 180÷60=3倍"
   },
@@ -57,7 +57,7 @@
       "template": "{{INPUT}}倍",
       "suffix": "倍",
       "promptImage": "questions/sansu/g4/visuals/town-distance.svg",
-      "promptImageAlt": "AからBは28km、AからCは4km。。同じ長さが同じ量を表す図。"
+      "promptImageAlt": "AからBは28km、AからCは4km。同じ長さが同じ量を表す図。"
     },
     "explanation": "「A町からC町までの きょりの」何倍かをもとめるので、A町からC町までの きょりを 1 として考える。A町からB町までのきょり 28km の中に、A町からC町までのきょり 4km がいくつ分あるかを考えるので、わり算でもとめることができる。 28÷4=7倍"
   },
@@ -204,7 +204,7 @@
       "answer": "c1",
       "shuffle": true,
       "promptImage": "questions/sansu/g4/visuals/height-c25078776d73.svg",
-      "promptSpeech": "さとしくんのお父さんの身長は 180cmで、さとしくんの弟の身長は 60㎝ です。お父さんの身長が 弟の何倍かをもとめるための式として、正しいものをえらぼう。 おとうさんは180cm、おとうとは60cm。なんばい あるかな？。同じ長さが同じ量を表す図。"
+      "promptSpeech": "さとしくんのお父さんの身長は 180cmで、さとしくんの弟の身長は 60㎝ です。お父さんの身長が 弟の何倍かをもとめるための式として、正しいものをえらぼう。 おとうさんは180cm、おとうとは60cm。なんばい あるかな？同じ長さが同じ量を表す図。"
     },
     "explanation": "「弟の」何倍かをもとめるので、弟を１つ分として考える。お父さんの身長 180cm は、弟 60cm いくつ分になるかは、お父さんの身長を弟の身長でわればいいので、180÷60 になる。"
   },

@@ -67,9 +67,9 @@
       "mode": "trace",
       "kanji": "用",
       "reading": "もちいる",
-      "hintWord": "用[もちいる]"
+      "hintWord": "用[もち]いる"
     },
-    "explanation": "「用」は「もちいる」と 読[よ]みます。"
+    "explanation": "「用いる」は「もちいる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0156",
@@ -103,9 +103,9 @@
       "mode": "trace",
       "kanji": "来",
       "reading": "くる",
-      "hintWord": "来[くる]"
+      "hintWord": "来[く]る"
     },
-    "explanation": "「来」は「くる」と 読[よ]みます。"
+    "explanation": "「来る」は「くる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0158",
@@ -157,8 +157,8 @@
       "mode": "trace",
       "kanji": "話",
       "reading": "はなす",
-      "hintWord": "話[はなす]"
+      "hintWord": "話[はな]す"
     },
-    "explanation": "「話」は「はなす」と 読[よ]みます。"
+    "explanation": "「話す」は「はなす」と 読[よ]みます。"
   }
 ]

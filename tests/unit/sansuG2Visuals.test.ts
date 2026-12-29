@@ -30,7 +30,7 @@ describe('grade 2 illustrated learning materials', () => {
         ];
       });
     expect(createHash('sha256').update(JSON.stringify(rows)).digest('hex')).toBe(
-      'e0fa78a4173a86da0d012fd35d0a9ce59ffc2b385101941ae8c50caf30b85d2a',
+      'c9e97267766ee2755e51292d2a2f9822bbca0d4fca8bd77c948fb6190d2da89e',
     );
   });
   it('illustrates groups, measurement, time, shape and word problems without printing unknown totals', () => {

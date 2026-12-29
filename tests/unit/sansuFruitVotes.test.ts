@@ -21,6 +21,6 @@ describe('grade 1 fruit pictogram', () => {
       expect(readFileSync(`assets/${choice.image}`, 'utf8')).toContain('<svg');
     }
     expect(payload.choices.find((c) => c.id === payload.answer)?.text).toBe('りんご');
-    expect(payload.promptSpeech).toContain('りんごは 3にん、みかんは 2にん、ぶどうは 1にん');
+    expect(payload.promptSpeech).toContain('りんごは 3にん、みかんは ふたり、ぶどうは ひとり');
   });
 });

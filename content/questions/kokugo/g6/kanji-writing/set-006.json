@@ -121,9 +121,9 @@
       "mode": "trace",
       "kanji": "秘",
       "reading": "ひめる",
-      "hintWord": "秘[ひめる]"
+      "hintWord": "秘[ひ]める"
     },
-    "explanation": "「秘」は「ひめる」と 読[よ]みます。"
+    "explanation": "「秘める」は「ひめる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0158",
@@ -175,9 +175,9 @@
       "mode": "trace",
       "kanji": "奮",
       "reading": "ふるう",
-      "hintWord": "奮[ふるう]"
+      "hintWord": "奮[ふる]う"
     },
-    "explanation": "「奮」は「ふるう」と 読[よ]みます。"
+    "explanation": "「奮う」は「ふるう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0161",
@@ -229,9 +229,9 @@
       "mode": "trace",
       "kanji": "閉",
       "reading": "とじる",
-      "hintWord": "閉[とじる]"
+      "hintWord": "閉[と]じる"
     },
-    "explanation": "「閉」は「とじる」と 読[よ]みます。"
+    "explanation": "「閉じる」は「とじる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0164",
@@ -265,9 +265,9 @@
       "mode": "trace",
       "kanji": "補",
       "reading": "おぎなう",
-      "hintWord": "補[おぎなう]"
+      "hintWord": "補[おぎな]う"
     },
-    "explanation": "「補」は「おぎなう」と 読[よ]みます。"
+    "explanation": "「補う」は「おぎなう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0166",
@@ -283,9 +283,9 @@
       "mode": "trace",
       "kanji": "暮",
       "reading": "くれる",
-      "hintWord": "暮[くれる]"
+      "hintWord": "暮[く]れる"
     },
-    "explanation": "「暮」は「くれる」と 読[よ]みます。"
+    "explanation": "「暮れる」は「くれる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0167",
@@ -319,9 +319,9 @@
       "mode": "trace",
       "kanji": "訪",
       "reading": "おとずれる",
-      "hintWord": "訪[おとずれる]"
+      "hintWord": "訪[おとず]れる"
     },
-    "explanation": "「訪」は「おとずれる」と 読[よ]みます。"
+    "explanation": "「訪れる」は「おとずれる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0169",
@@ -337,9 +337,9 @@
       "mode": "trace",
       "kanji": "亡",
       "reading": "ない",
-      "hintWord": "亡[ない]"
+      "hintWord": "亡[な]い"
     },
-    "explanation": "「亡」は「ない」と 読[よ]みます。"
+    "explanation": "「亡い」は「ない」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0170",
@@ -355,9 +355,9 @@
       "mode": "trace",
       "kanji": "忘",
       "reading": "わすれる",
-      "hintWord": "忘[わすれる]"
+      "hintWord": "忘[わす]れる"
     },
-    "explanation": "「忘」は「わすれる」と 読[よ]みます。"
+    "explanation": "「忘れる」は「わすれる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0171",
@@ -517,9 +517,9 @@
       "mode": "trace",
       "kanji": "優",
       "reading": "やさしい",
-      "hintWord": "優[やさしい]"
+      "hintWord": "優[やさ]しい"
     },
-    "explanation": "「優」は「やさしい」と 読[よ]みます。"
+    "explanation": "「優しい」は「やさしい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0180",
@@ -535,8 +535,8 @@
       "mode": "trace",
       "kanji": "預",
       "reading": "あずける",
-      "hintWord": "預[あずける]"
+      "hintWord": "預[あず]ける"
     },
-    "explanation": "「預」は「あずける」と 読[よ]みます。"
+    "explanation": "「預ける」は「あずける」と 読[よ]みます。"
   }
 ]

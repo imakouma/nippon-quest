@@ -45,7 +45,7 @@
         "12",
         "20"
       ],
-      "template": "{{INPUT}} じ {{INPUT}} ふん",
+      "template": "{{INPUT}} じ {{INPUT}} ぷん",
       "promptImage": "questions/legacy/64316757ca60108f.png"
     },
     "explanation": "みじかい はりは 12を すぎています。ながい はりは 4。12から 5、10、15、20と 5ふんずつ かぞえるので、12じ 20ぷんです。"
@@ -89,7 +89,7 @@
         "2",
         "30"
       ],
-      "template": "{{INPUT}} じ {{INPUT}} ふん",
+      "template": "{{INPUT}} じ {{INPUT}} ぷん",
       "promptImage": "questions/legacy/72374769b78ffba3.png"
     },
     "explanation": "みじかい はりは 2と 3の あいだなので、2じを すぎています。ながい はりの 6は 30ぷん。2じ 30ぷんは、2じはんです。"
@@ -128,7 +128,7 @@
       "answer": "c3",
       "shuffle": true,
       "promptImage": "questions/sansu/g1/visuals/clock-one-turn.svg",
-      "promptSpeech": "とけいでは、ながいはりが １しゅう すると、なんぷん すすみますか。。ながい はりが 12から みぎまわりに 1しゅうします。"
+      "promptSpeech": "とけいでは、ながいはりが １しゅう すると、なんぷん すすみますか。ながい はりが 12から みぎまわりに 1しゅうします。"
     },
     "explanation": "とけいで ながいはりが １しゅう すると 60ぷん すすむ。"
   },
@@ -186,7 +186,7 @@
         "6",
         "3"
       ],
-      "template": "{{INPUT}} じ {{INPUT}} ふん",
+      "template": "{{INPUT}} じ {{INPUT}} ぷん",
       "promptImage": "questions/legacy/164d4c0d1a1cc263.png"
     },
     "explanation": "みじかい はりは 6の すぐあとです。ながい はりは 12から ちいさい めもりを 3つ すすんでいます。1めもりは 1ぷんだから、6じ 3ぷんです。"
@@ -208,7 +208,7 @@
         "4",
         "33"
       ],
-      "template": "{{INPUT}} じ {{INPUT}} ふん",
+      "template": "{{INPUT}} じ {{INPUT}} ぷん",
       "promptImage": "questions/legacy/e9d76a6f1ad7375f.png"
     },
     "explanation": "みじかい はりは 4と 5の あいだなので、4じを すぎています。ながい はりは 6の 30ぷんから 3めもり さき。30 + 3 = 33で、4じ 33ぷんです。"

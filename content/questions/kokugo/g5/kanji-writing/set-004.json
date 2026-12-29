@@ -67,9 +67,9 @@
       "mode": "trace",
       "kanji": "謝",
       "reading": "あやまる",
-      "hintWord": "謝[あやまる]"
+      "hintWord": "謝[あやま]る"
     },
-    "explanation": "「謝」は「あやまる」と 読[よ]みます。"
+    "explanation": "「謝る」は「あやまる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0095",
@@ -85,9 +85,9 @@
       "mode": "trace",
       "kanji": "授",
       "reading": "さずける",
-      "hintWord": "授[さずける]"
+      "hintWord": "授[さず]ける"
     },
-    "explanation": "「授」は「さずける」と 読[よ]みます。"
+    "explanation": "「授ける」は「さずける」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0096",
@@ -103,9 +103,9 @@
       "mode": "trace",
       "kanji": "修",
       "reading": "おさめる",
-      "hintWord": "修[おさめる]"
+      "hintWord": "修[おさ]める"
     },
-    "explanation": "「修」は「おさめる」と 読[よ]みます。"
+    "explanation": "「修める」は「おさめる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0097",
@@ -121,9 +121,9 @@
       "mode": "trace",
       "kanji": "述",
       "reading": "のべる",
-      "hintWord": "述[のべる]"
+      "hintWord": "述[の]べる"
     },
-    "explanation": "「述」は「のべる」と 読[よ]みます。"
+    "explanation": "「述べる」は「のべる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0098",
@@ -193,9 +193,9 @@
       "mode": "trace",
       "kanji": "招",
       "reading": "まねく",
-      "hintWord": "招[まねく]"
+      "hintWord": "招[まね]く"
     },
-    "explanation": "「招」は「まねく」と 読[よ]みます。"
+    "explanation": "「招く」は「まねく」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0102",
@@ -319,9 +319,9 @@
       "mode": "trace",
       "kanji": "情",
       "reading": "なさけ",
-      "hintWord": "情[なさけ]"
+      "hintWord": "情[なさ]け"
     },
-    "explanation": "「情」は「なさけ」と 読[よ]みます。"
+    "explanation": "「情け」は「なさけ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0109",
@@ -337,9 +337,9 @@
       "mode": "trace",
       "kanji": "織",
       "reading": "おる",
-      "hintWord": "織[おる]"
+      "hintWord": "織[お]る"
     },
-    "explanation": "「織」は「おる」と 読[よ]みます。"
+    "explanation": "「織る」は「おる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0110",
@@ -427,9 +427,9 @@
       "mode": "trace",
       "kanji": "勢",
       "reading": "いきおい",
-      "hintWord": "勢[いきおい]"
+      "hintWord": "勢[いきお]い"
     },
-    "explanation": "「勢」は「いきおい」と 読[よ]みます。"
+    "explanation": "「勢い」は「いきおい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0115",
@@ -499,9 +499,9 @@
       "mode": "trace",
       "kanji": "責",
       "reading": "せめる",
-      "hintWord": "責[せめる]"
+      "hintWord": "責[せ]める"
     },
-    "explanation": "「責」は「せめる」と 読[よ]みます。"
+    "explanation": "「責める」は「せめる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0119",
@@ -535,8 +535,8 @@
       "mode": "trace",
       "kanji": "接",
       "reading": "つぐ",
-      "hintWord": "接[つぐ]"
+      "hintWord": "接[つ]ぐ"
     },
-    "explanation": "「接」は「つぐ」と 読[よ]みます。"
+    "explanation": "「接ぐ」は「つぐ」と 読[よ]みます。"
   }
 ]
