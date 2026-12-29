@@ -19,6 +19,8 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
+      - name: Install animation production tooling
+        run: bash .github/scripts/install-ffmpeg.sh
       - run: pnpm install --frozen-lockfile
       - run: pnpm check:full
       - name: Verify generated schemas are committed

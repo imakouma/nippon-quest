@@ -21,9 +21,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - name: Install animation production tooling
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes ffmpeg
+        run: bash .github/scripts/install-ffmpeg.sh
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
       - run: pnpm validate:content

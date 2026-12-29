@@ -12,6 +12,21 @@ const packageJson = JSON.parse(readFileSync(new URL('../../package.json', import
 };
 
 describe('CI workflow', () => {
+  it('uses the same FFmpeg setup before each job that runs the animation tests', () => {
+    const nightly = readFileSync(new URL('../../.github/workflows/nightly.yml', import.meta.url), 'utf8');
+    for (const source of [workflow, mobilePlaytestWorkflow, nightly]) {
+      const jobs = source
+        .split(/^ {2}[\w-]+:\n/gm)
+        .filter((job) => /run: pnpm (?:test\b(?!:e2e)|check:full)/.test(job));
+      expect(jobs).toHaveLength(source === workflow ? 3 : 1);
+      for (const job of jobs) {
+        expect(job).toMatch(
+          /run: bash \.github\/scripts\/install-ffmpeg\.sh[\s\S]+run: pnpm (?:test|check:full)/,
+        );
+      }
+    }
+  });
+
   it('keeps the full E2E command and adds a production-build smoke command', () => {
     expect(packageJson.scripts['test:e2e']).toBe("playwright test --grep-invert '全問題をバトル問題枠'");
     expect(packageJson.scripts['test:e2e:smoke']).toBe(
