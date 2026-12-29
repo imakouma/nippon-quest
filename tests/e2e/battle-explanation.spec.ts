@@ -22,6 +22,36 @@ async function askInBattle(page: Page, id: string) {
   }, id);
 }
 
+test('前問の報酬は次の問題や結果・解説に重ならず、つぎへで再表示される', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/?debug=battle&grade=3&enemy=aomori-ringoron&lv=8');
+  await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
+  const reward = page.locator('.nq-learning-reward');
+  const dialog = page.getByRole('dialog', { name: 'もんだい' });
+  // 前問の報酬が出てすぐ次の問題を開く状況を、戦闘演出の長さに依存せず再現する。
+  await page.evaluate(() => {
+    window.dispatchEvent(
+      new CustomEvent('nq:learning-reward', { detail: { earned: 1, reasons: ['correction'] } }),
+    );
+  });
+  await expect(reward).toContainText('まちがいを 3もん なおした！');
+  const battle = await askInBattle(page, 'kokugo.g1.hiragana.0006');
+  await expect(dialog).toBeVisible();
+  expect(await reward.isVisible()).toBe(false);
+  await dialog.locator('.nq-choice').filter({ hasText: 'きって' }).click();
+  await expect(dialog.getByRole('heading', { name: 'けっか' })).toBeVisible();
+  expect(await reward.isVisible()).toBe(false);
+  await dialog.getByRole('button', { name: 'かいせつ' }).click();
+  await expect(dialog.locator('.nq-review-panel p')).toContainText('「きって」');
+  expect(await reward.isVisible()).toBe(false);
+  await dialog.getByRole('button', { name: 'つぎへ' }).click();
+  expect(await battle.evaluate(async ({ result }) => (await result).score)).toBe(1);
+  await battle.dispose();
+  await expect(dialog).toBeHidden();
+  await expect(reward).toContainText('まちがいを 3もん なおした！');
+  await expect(reward).toHaveCSS('pointer-events', 'none');
+});
+
 for (const example of [
   { name: '国語の選択', id: 'kokugo.g1.hiragana.0006', explanation: /「きって」/ },
   { name: '社会の地図', id: 'legacy.shakai.g3.cur-1403-01.e2f89bc12f06', explanation: /中央区|ちゅうおうく/ },
