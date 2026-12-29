@@ -118,6 +118,7 @@ export function createFieldRenderer(
   const fixturePaint = new T.MeshLambertMaterial();
   const guide = new T.Group();
   guide.visible = false;
+  let landmarks: T.Box3[] = [];
   let groundMaterial: T.MeshLambertMaterial;
   let updateWater: ((now: number) => void) | undefined;
   const cave = dungeon ? buildDungeon(scene, refreshShadows, dungeon.id, dungeon.secret) : undefined;
@@ -137,6 +138,7 @@ export function createFieldRenderer(
     updateWater = layout.river.animate;
   } else {
     const { occupied, bounds } = buildLandmarks(ground, fixtures, source);
+    landmarks = bounds;
     const { grass, guide: fieldGuide } = buildGround(ground, occupied, source);
     const buildingBounds = buildBuildings(ground, source, bounds, true);
     const vegetation = buildVegetation(occupied, [...bounds, ...buildingBounds], source);
@@ -159,6 +161,7 @@ export function createFieldRenderer(
             .map((o) => ({ id: o.name, x: o.x / source.tileSize, z: o.y / source.tileSize })),
           refreshShadows,
           height,
+          landmarks,
         )
       : undefined);
   const hero = addFieldHero(scene, appearance);

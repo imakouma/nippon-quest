@@ -129,11 +129,22 @@ export function mountChests(
   placements: readonly { id: string; x: number; z: number }[],
   refreshShadows: () => void,
   height: (x: number, z: number) => number = () => 0,
+  landmarks: readonly T.Box3[] = [],
 ) {
   const chests = placements.map(({ x, z, id }) => {
     const chest = makeTreasure();
     chest.root.name = id;
     chest.root.position.set(x, height(x, z), z);
+    if (landmarks.length) {
+      chest.setOpen(true);
+      const open = new T.Box3().setFromObject(chest.root);
+      chest.setOpen(false);
+      // Leave the hinge clear of a facade behind the box, keeping both states on its tile.
+      if (landmarks.some((b) => b.intersectsBox(open))) {
+        chest.root.scale.z = 0.85;
+        chest.root.position.z += 0.14;
+      }
+    }
     scene.add(chest.root);
     return { ...chest, x, z, opened: false };
   });

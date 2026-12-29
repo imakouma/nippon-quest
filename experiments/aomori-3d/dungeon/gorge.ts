@@ -1,3 +1,4 @@
+import { clearChests } from './chestClearance';
 import * as T from 'three';
 import { createRng } from '../../../src/core/rng';
 import { Scenery } from '../scenery';
@@ -228,7 +229,7 @@ export function gorgeStone(plan: DungeonPlan) {
   const threads = falls.finish(new T.MeshBasicMaterial());
   lights.add(threads, ripples);
   return {
-    walls: rocks.finish(stone),
+    walls: clearChests(rocks.finish(stone), plan),
     stone,
     lights,
     ripples,
