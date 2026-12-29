@@ -154,7 +154,8 @@ test('物語画面は読みやすい操作部と現在位置を持つ', async ({
 });
 
 test('メニューと保護者画面はモーダルとしてフォーカスを管理する', async ({ page }) => {
-  test.setTimeout(90_000);
+  // CI で全国図鑑の操作記録を取ると、1回のキー入力と要素の照合に各約3秒かかる。
+  test.setTimeout(process.env.CI && process.env.E2E_PRODUCTION_BUILD === '1' ? 180_000 : 90_000);
   await startGame(page);
   const opener = page.getByRole('button', { name: 'メニュー' });
   const openerBox = await opener.boundingBox();
