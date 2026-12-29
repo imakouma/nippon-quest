@@ -5,6 +5,7 @@
 | 探す内容 | 最初に開く資料 | 確認先 |
 | --- | --- | --- |
 | ゲーム全体の仕様・技術 | [ゲーム設計](00_GAME_DESIGN.md)・[技術構成](01_ARCHITECTURE.md) | 共有統合ブランチの実装と検査 |
+| 本編の全国屋外3D（47都道府県） | [本番の本編](https://nippon-quest-bay.vercel.app/)・[本編での確認と散策版との違い](../tasks/aomori-3d-walk.md#本編の全国屋外) | [本編の表示](../src/scenes/overworld/aomori3d.ts)・[屋外での宝箱の検査](../tests/e2e/aomori-dungeon-3d.spec.ts) |
 | 全国の3D戦闘 | [表示条件と体験バトル](specs/battle-presentation-runtime-spec.md) | [青森](../src/rendering/orchardBattle/aomoriCast.ts)・[東日本](../src/rendering/orchardBattle/eastRoster.ts)・[西日本](../src/rendering/orchardBattle/westRoster.ts)・[キャラと背景の選択](../src/scenes/battle/orchardPicker.tsx)・[スマホ操作の検査](../tests/e2e/game-mobile.spec.ts)・[西日本の操作とセーブの検査](../tests/e2e/orchard-west.spec.ts) |
 | 裏ステージ・離島3D（47都道府県・8離島マップ） | [裏47か所・離島8マップの入口と宝箱](../tasks/secret-island-3d.md) | [仕様と検査](../tasks/secret-island-plan.md)・[原図の照合](../experiments/aomori-3d/secretIsland.test.ts)・[本編の開封検査](../tests/e2e/aomori-dungeon-3d.spec.ts) |
 | 全国の通常ダンジョン3D（47都道府県） | [全入口・宝箱141個・確認手順](../tasks/japan-dungeon-3d.md) | [対応地域](../src/shared/walkDungeons.ts)・[地形と表示](../experiments/aomori-3d/dungeon/view.ts)・[全原図との照合](../experiments/aomori-3d/northernDungeons.test.ts)・[本編の開封検査](../tests/e2e/aomori-dungeon-3d.spec.ts) |
