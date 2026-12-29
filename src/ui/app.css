@@ -351,6 +351,12 @@ body {
   pointer-events: none;
   transform: translateX(-50%);
 }
+#ui-layer:has(.nq-battle) > .nq-learning-reward {
+  max-width: 368px;
+  padding: 6px 12px;
+  font-size: 20px;
+  line-height: 30px;
+}
 .nq-learning-reward p {
   margin: 0;
 }
