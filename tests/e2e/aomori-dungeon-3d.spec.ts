@@ -101,7 +101,6 @@ test('青森で一時同行中のカグラビが再開直後と移動後に3Dで
   hasTouch,
   isMobile,
 }, info) => {
-  test.skip(process.platform !== 'darwin', '3D描画が有効な環境で検査する');
   test.setTimeout(90_000);
   const game = prepareGame(aomori, 'field', 'aomori-field', { x: 64 * 16, y: 69 * 16 }, 'left');
   game.progress.counters['story.aomori.kagurabi'] = 1;
@@ -130,7 +129,6 @@ test('青森で一時同行中のカグラビが再開直後と移動後に3Dで
 });
 
 test('一時同行の相棒がねぶた広場の看板と同じマスに現れない', async ({ page, hasTouch, isMobile }) => {
-  test.skip(process.platform !== 'darwin', '3D描画が有効な環境で検査する');
   test.setTimeout(90_000);
   const game = chooseStoryCompanion(
     prepareGame(aomori, 'town', 'aomori-town', { x: 25 * 16, y: 34 * 16 }, 'left'),
@@ -215,16 +213,13 @@ function checkChest(area: Area, stage: Stage, name: string, specialty?: string) 
       const press = await resume(page, game, hasTouch, isMobile);
       const field = page.locator('#game-root canvas');
       await expect(field).toHaveAttribute('data-player-tile', tile, { timeout: 45_000 });
-      // The optional accelerated layer is deliberately disabled on software-only CI runners.
       const view = page.locator('#' + game.progress.currentMap + '-3d');
-      if (process.platform === 'darwin') {
-        await expect(view).toHaveAttribute('data-field-tile', tile, { timeout: 30_000 });
-        await expect(view).toHaveAttribute(
-          'data-region',
-          stage === 'enclave' ? game.progress.currentMap : area.id,
-        );
-        await expect(view).toBeVisible();
-      }
+      await expect(view).toHaveAttribute('data-field-tile', tile, { timeout: 30_000 });
+      await expect(view).toHaveAttribute(
+        'data-region',
+        stage === 'enclave' ? game.progress.currentMap : area.id,
+      );
+      await expect(view).toBeVisible();
       const open = page.locator('.nq-context-action').filter({ hasText: /開|あける/ });
       await expect(open).toBeVisible();
       await expect(page.locator('.nq-atitle')).toBeHidden();
@@ -237,7 +232,7 @@ function checkChest(area: Area, stage: Stage, name: string, specialty?: string) 
       await expect(dialogue).toBeHidden();
       await expect(open).toBeHidden();
       await expect(field).toHaveAttribute('data-player-tile', tile);
-      if (process.platform === 'darwin') await expect(view).toBeVisible();
+      await expect(view).toBeVisible();
       const result = await page.evaluate((item) => {
         const state = window.__nq.registry.get('game');
         return { quantity: state.inventory[item], chests: state.progress.chestsOpened };

@@ -22,45 +22,49 @@ for (const width of [960, 640]) {
     await expect(toggle).toBeVisible();
     await expect(page.locator('.nq-party .nq-sgauge')).toHaveCount(0);
     await expect(page.locator('.nq-sgauge')).toHaveCount(0);
-    await expect(page.locator('.nq-charge-frame')).toBeVisible();
-    await expect(page.locator('[data-charge-subject]')).toHaveCount(3);
+    const gauges = toggle.locator('.nq-orchard-gauge');
+    await expect(gauges).toHaveCount(3);
+    await expect(toggle.locator('.nq-orchard-gauges')).toBeVisible();
     await expect(page.locator('.nq-charge-hint')).toHaveCount(0);
     await expect(toggle).toContainText('チャージ');
-    await expect(page.locator('[data-charge-subject="kokugo"]')).toHaveAttribute('stroke-dasharray', '0 100');
+    const kokugo = toggle.locator('[data-subject="kokugo"]');
+    const sansu = toggle.locator('[data-subject="sansu"]');
+    await expect(kokugo.locator('b')).toHaveText('0');
+    await expect(kokugo.locator('.nq-orchard-track i')).toHaveCSS('width', '0px');
     await page.evaluate(() => {
       const battle = window.__nq.scene.getScene('Battle') as ChargeBattle;
       battle.state.player.subjectGauges.kokugo = 100;
       battle.state.player.subjectGauges.sansu = 50;
       battle.syncViews();
     });
-    await expect(page.locator('[data-charge-subject="kokugo"]')).toHaveAttribute(
-      'stroke-dasharray',
-      `${100 / 3} ${100 - 100 / 3}`,
-    );
-    await expect(page.locator('[data-charge-subject="kokugo"]')).toHaveAttribute('stroke-dashoffset', '0');
-    await expect(page.locator('[data-charge-subject="sansu"]')).toHaveAttribute(
-      'stroke-dasharray',
-      `${50 / 3} ${100 - 50 / 3}`,
-    );
-    await expect(page.locator('[data-charge-subject="sansu"]')).toHaveAttribute(
-      'stroke-dashoffset',
-      String(-100 / 3),
-    );
+    await expect(kokugo.locator('b')).toHaveText('100');
+    await expect(sansu.locator('b')).toHaveText('50');
+    for (const [gauge, ratio] of [
+      [kokugo, 1],
+      [sansu, 0.5],
+    ] as const) {
+      const track = gauge.locator('.nq-orchard-track');
+      const full = await track.boundingBox();
+      const fill = track.locator('i');
+      expect(full!.width).toBeGreaterThan(0);
+      await expect.poll(async () => (await fill.boundingBox())?.width).toBeCloseTo(full!.width * ratio, 0);
+      expect((await fill.boundingBox())!.x).toBeCloseTo(full!.x, 0);
+    }
     await expect(toggle).toHaveAccessibleDescription(/こくご 100\/100、さんすう 50\/100/);
     await expect(toggle).toHaveClass(/nq-charge-ready/);
-    await page.screenshot({ path: info.outputPath('split-charge-frame.png') });
+    await page.screenshot({ path: info.outputPath('subject-charge-gauges.png') });
     await page.evaluate(() => {
       const battle = window.__nq.scene.getScene('Battle') as ChargeBattle;
       battle.state.player.subjectGauges.kokugo = 0;
       battle.state.player.subjectGauges.sansu = 0;
       battle.syncViews();
     });
-    const party = await page.locator('.nq-party').boundingBox();
-    const foeHp = await page.locator('.nq-foe .nq-bar-hp').boundingBox();
-    const heroHp = await page.locator('.nq-ally-hero .nq-bar-hp').boundingBox();
+    const party = await page.locator('.orchard-plates .status.player').boundingBox();
+    const foeHp = await page.locator('.orchard-plates .enemy').getByRole('meter').boundingBox();
+    const heroHp = await page.locator('.orchard-plates .player').getByRole('meter').boundingBox();
     expect(foeHp!.width).toBeCloseTo(heroHp!.width, 0);
     expect(foeHp!.height).toBeCloseTo(heroHp!.height, 0);
-    expect(party!.width).toBeCloseTo((252 * width) / 960, 0);
+    expect(party!.width).toBeLessThanOrEqual((180 * width) / 960);
     expect(party!.height).toBeLessThanOrEqual((80 * width) / 960);
     await page.locator('[data-cmd="skill"]').click();
     await expect(page.locator('[data-skill]')).toHaveCount(4);
@@ -79,7 +83,7 @@ for (const width of [960, 640]) {
     await expect(page.locator('#nq-skill-details .nq-opt-charge')).toHaveText('10〜40チャージ');
     const detail = await page.locator('#nq-skill-details').boundingBox();
     const chargeDuringDetails = await toggle.boundingBox();
-    expect(detail!.y + detail!.height).toBeLessThan(chargeDuringDetails!.y);
+    expect(detail!.x + detail!.width).toBeLessThan(chargeDuringDetails!.x);
     await expect(page.locator('.nq-skill-details-toggle')).toHaveAttribute('aria-expanded', 'true');
     const detailPanel = page.locator('#nq-skill-details');
     await expect(detailPanel).toHaveCSS('overflow-y', 'auto');
@@ -134,9 +138,9 @@ for (const width of [960, 640]) {
     await expect(charge).toHaveAttribute('aria-disabled', 'false');
     const bounds = await toggle.boundingBox();
     const menu = await page.locator('.nq-menu-skill').boundingBox();
-    const hp = await page.locator('.nq-party').boundingBox();
-    expect(bounds!.x + bounds!.width).toBeLessThan(hp!.x);
-    expect(bounds!.y + bounds!.height).toBeCloseTo(hp!.y + hp!.height, 0);
+    const hp = await page.locator('.orchard-plates .status.player').boundingBox();
+    expect(hp!.x + hp!.width).toBeLessThan(bounds!.x);
+    expect(bounds!.y + bounds!.height).toBeCloseTo(menu!.y + menu!.height, 0);
     expect(menu!.x + menu!.width).toBeLessThan(bounds!.x);
     expect(
       await toggle.evaluate((el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight),
@@ -155,7 +159,7 @@ for (const width of [960, 640]) {
 }
 
 for (const width of [960, 640]) {
-  test(`3年生以降は下から上にたまる教科別の縦棒 (${width}px)`, async ({ page }, info) => {
+  test(`3年生以降は6教科のチャージ量を横棒と数値で表示する (${width}px)`, async ({ page }, info) => {
     test.setTimeout(90_000);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width, height: (width * 9) / 16 });
@@ -163,8 +167,8 @@ for (const width of [960, 640]) {
     await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
     await page.locator('.nq-box').click();
     const toggle = page.locator('[data-charge-toggle]');
-    await expect(page.locator('[data-charge-bar]')).toHaveCount(6);
-    await expect(page.locator('[data-charge-subject]')).toHaveCount(0);
+    await expect(toggle.locator('.nq-orchard-gauge')).toHaveCount(6);
+    await expect(toggle.locator('.nq-orchard-gauges')).toBeVisible();
     await page.evaluate(() => {
       const battle = window.__nq.scene.getScene('Battle') as ChargeBattle;
       Object.assign(battle.state.player.subjectGauges, {
@@ -185,18 +189,24 @@ for (const width of [960, 640]) {
       ['seikatsu', 0.6],
       ['eigo', 0],
     ] as const) {
-      const track = page.locator(`[data-charge-bar="${subject}"]`);
-      await expect(track.locator('i')).toHaveAttribute('style', `height: ${ratio * 100}%;`);
-      expect(await track.locator('i').evaluate((el) => getComputedStyle(el).bottom)).toBe('0px');
+      const gauge = toggle.locator('.nq-orchard-gauge[data-subject="' + subject + '"]');
+      await expect(gauge).toBeVisible();
+      await expect(gauge.locator('b')).toHaveText(String(ratio * 100));
+      const track = gauge.locator('.nq-orchard-track');
+      const full = await track.boundingBox();
+      expect(full!.width).toBeGreaterThan(0);
+      await expect
+        .poll(() => track.locator('i').evaluate((fill) => fill.getBoundingClientRect().width))
+        .toBeCloseTo(full!.width * ratio, 0);
     }
     expect(
       await toggle.evaluate((el) => el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth),
     ).toBe(true);
     await page.locator('[data-cmd="skill"]').click();
-    await page.screenshot({ path: info.outputPath('vertical-charge-bars.png') });
+    await page.screenshot({ path: info.outputPath('six-charge-gauges.png') });
     await toggle.click();
     await expect(page.locator('[data-skill]')).toHaveCount(2);
-    await expect(page.locator('[data-charge-bar]')).toHaveCount(6);
+    await expect(toggle.locator('.nq-orchard-gauge')).toHaveCount(6);
     await page.locator('[data-skill="sk-burst-kokugo"]').press('Enter');
     await expect(page.locator('.nq-menu-skill')).toHaveCount(0);
   });

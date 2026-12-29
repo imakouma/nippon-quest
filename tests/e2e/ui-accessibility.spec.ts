@@ -271,17 +271,18 @@ test('バトル画面は狭い表示でもステージ内に収まる', async ({
   await page.goto('/?debug=battle&enemy=aomori-ringoron&lv=8');
   await expect(page.locator('.nq-battle')).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('.nq-box-text')).toContainText('リンゴロン', { timeout: 30_000 });
-  const enemyWindow = page.locator('.nq-foe');
+  const enemyWindow = page.locator('.orchard-plates .status.enemy');
+  await expect(enemyWindow).toBeVisible();
   await expect(enemyWindow.getByText('てき', { exact: true })).toHaveCount(0);
-  await expect(enemyWindow.locator('.nq-foe-level')).toHaveText('Lv 8');
+  await expect(enemyWindow.locator('.level')).toHaveText('Lv.8');
   expect(
     Number.parseFloat(
-      await enemyWindow.locator('.nq-foe-level').evaluate((node) => getComputedStyle(node).fontSize),
+      await enemyWindow.locator('.level').evaluate((node) => getComputedStyle(node).fontSize),
     ),
-  ).toBeGreaterThanOrEqual(20);
-  await expect(enemyWindow.locator('.nq-foe-hp .nq-bar-value')).toContainText('/');
+  ).toBeGreaterThanOrEqual(12);
+  await expect(enemyWindow.getByRole('meter', { name: 'リンゴロン HP' })).toContainText('/');
   const message = page.locator('.nq-box');
-  const partyWindow = page.locator('.nq-party');
+  const partyWindow = page.locator('.orchard-plates .status.player');
   await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 10_000 });
   const messageBox = await message.boundingBox();
   expect(messageBox).not.toBeNull();
@@ -293,11 +294,12 @@ test('バトル画面は狭い表示でもステージ内に収まる', async ({
   const partyBox = await partyWindow.boundingBox();
   expect(enemyBox).not.toBeNull();
   expect(partyBox).not.toBeNull();
-  expect(enemyBox!.y).toBeLessThan(partyBox!.y);
-  await expect(partyWindow.locator('.nq-ally-heading')).toBeVisible();
+  expect(enemyBox!.x).toBeGreaterThan(partyBox!.x + partyBox!.width);
+  expect(enemyBox!.x + enemyBox!.width).toBeLessThanOrEqual(641);
+  await expect(partyWindow.locator('.row strong')).toBeVisible();
   expect(partyBox!.x).toBeGreaterThanOrEqual(0);
   expect(partyBox!.x + partyBox!.width).toBeLessThanOrEqual(641);
-  await expect(partyWindow.locator('.nq-ally-hp')).toContainText('/');
+  await expect(partyWindow.getByRole('meter', { name: 'ハル HP' })).toContainText('/');
   await expect(page.locator('.nq-box-speak')).toHaveCount(0);
   await expect(page.locator('.nq-sound')).toHaveCount(0);
   const commands = page.locator('.nq-cmdwin [data-cmd]');
