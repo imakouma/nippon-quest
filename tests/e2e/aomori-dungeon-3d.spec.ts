@@ -6,6 +6,7 @@ import { ENCLAVES } from '../../src/core/content/enclaves';
 import type { Area } from '../../src/core/content/schemas';
 import { interPrefectureArrivalKey } from '../../src/core/progression/interPrefecture';
 import { areaBossFlag, motifStamp, regionBossFlag } from '../../src/core/progression/route';
+import { chooseStoryCompanion } from '../../src/core/progression/storyCompanion';
 import { createNewGame } from '../../src/core/state/newGame';
 import type { TiledMapSource } from '../../src/scenes/overworld/mapModels';
 import { seedFirstSaveSlot } from './newGame';
@@ -26,7 +27,7 @@ type Stage = 'field' | 'dungeon' | 'secret' | 'enclave';
 
 function prepareGame(
   area: Area,
-  stage: Stage,
+  stage: Stage | 'town',
   mapKey: string,
   position: { x: number; y: number },
   facing: 'up' | 'down' | 'left' | 'right',
@@ -37,7 +38,7 @@ function prepareGame(
   const progress = game.progress;
   const island = world.islands.find((group) => group.areas.includes(id))!;
   progress.currentIsland = island.id;
-  if (stage === 'field') {
+  if (stage === 'field' || stage === 'town') {
     progress.counters['story.chapter.' + island.id] = 1;
     progress.eventsDone.push('arrive.' + island.id);
   }
@@ -75,8 +76,12 @@ function prepareGame(
 async function resume(
   page: Page,
   game: ReturnType<typeof createNewGame>,
-  press: (target: Locator) => Promise<void>,
+  hasTouch: boolean,
+  isMobile: boolean,
 ) {
+  const size = page.viewportSize();
+  if (isMobile && size) await page.setViewportSize({ width: size.height, height: size.width });
+  const press = (target: Locator) => (hasTouch ? target.tap() : target.click());
   await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
     times: 1,
   });
@@ -84,7 +89,12 @@ async function resume(
   await seedFirstSaveSlot(page, game);
   await press(page.getByRole('menuitem', { name: /つづきから/ }));
   await press(page.getByRole('button', { name: /スロット 1/ }));
+  return press;
 }
+
+const aomori: Area = JSON.parse(
+  readFileSync(new URL('../../content/prefectures/aomori.json', import.meta.url), 'utf8'),
+);
 
 test('青森で一時同行中のカグラビが再開直後と移動後に3Dで見える', async ({
   page,
@@ -92,17 +102,12 @@ test('青森で一時同行中のカグラビが再開直後と移動後に3Dで
   isMobile,
 }, info) => {
   test.skip(process.platform !== 'darwin', '3D描画が有効な環境で検査する');
-  test.setTimeout(90000);
-  const size = page.viewportSize();
-  if (isMobile && size) await page.setViewportSize({ width: size.height, height: size.width });
-  const area: Area = JSON.parse(
-    readFileSync(new URL('../../content/prefectures/aomori.json', import.meta.url), 'utf8'),
-  );
-  const game = prepareGame(area, 'field', 'aomori-field', { x: 64 * 16, y: 69 * 16 }, 'left');
+  test.setTimeout(90_000);
+  const game = prepareGame(aomori, 'field', 'aomori-field', { x: 64 * 16, y: 69 * 16 }, 'left');
   game.progress.counters['story.aomori.kagurabi'] = 1;
-  await resume(page, game, (target) => (hasTouch ? target.tap() : target.click()));
+  await resume(page, game, hasTouch, isMobile);
   const view = page.locator('#aomori-field-3d');
-  await expect(view).toHaveAttribute('data-field-partner', 'iwate-kagurabi', { timeout: 45000 });
+  await expect(view).toHaveAttribute('data-field-partner', 'iwate-kagurabi', { timeout: 45_000 });
   await expect(view).toBeVisible();
   await expect(view).toHaveAttribute('data-field-tile', '64,69');
   await expect(page.locator('#game-root canvas')).toHaveAttribute('data-input-ready', 'true');
@@ -122,6 +127,27 @@ test('青森で一時同行中のカグラビが再開直後と移動後に3Dで
   }
   await expect(view).toHaveAttribute('data-field-partner', 'iwate-kagurabi');
   await page.screenshot({ path: info.outputPath('guest-follow.png'), scale: 'css' });
+});
+
+test('一時同行の相棒がねぶた広場の看板と同じマスに現れない', async ({ page, hasTouch, isMobile }) => {
+  test.skip(process.platform !== 'darwin', '3D描画が有効な環境で検査する');
+  test.setTimeout(90_000);
+  const game = chooseStoryCompanion(
+    prepareGame(aomori, 'town', 'aomori-town', { x: 25 * 16, y: 34 * 16 }, 'left'),
+    'iwate-kagurabi',
+  );
+  game.progress.counters['story.aomori.izumiko'] = 1;
+  game.progress.counters['story.town.aomori'] = 1;
+  await resume(page, game, hasTouch, isMobile);
+  await expect(page.locator('#aomori-town-3d')).toHaveAttribute('data-field-partner', 'iwate-kagurabi', {
+    timeout: 45_000,
+  });
+  const position = await page.evaluate(() => {
+    const actors = window.__nq.scene.getScene('Overworld').children.list;
+    return actors.find((o) => o.active && o.data?.has('fieldPartner'))?.getData('fieldPartner');
+  });
+  // Both adjacent side tiles (24,34) and (26,34) are active story boards.
+  expect(position).toMatchObject({ x: 25, z: 35 });
 });
 
 function prepareChest(area: Area, stage: Stage, specialty?: string) {
@@ -185,11 +211,8 @@ function checkChest(area: Area, stage: Stage, name: string, specialty?: string) 
     place + 'で原図の宝箱を開けると、ご当地の品が増えて開封状態が残る',
     async ({ page, hasTouch, isMobile }, info) => {
       test.setTimeout(90_000);
-      const size = page.viewportSize();
-      if (isMobile && size) await page.setViewportSize({ width: size.height, height: size.width });
-      const press = (target: Locator) => (hasTouch ? target.tap() : target.click());
       const { game, tile, itemId, count, stamp, key } = prepareChest(area, stage, specialty);
-      await resume(page, game, press);
+      const press = await resume(page, game, hasTouch, isMobile);
       const field = page.locator('#game-root canvas');
       await expect(field).toHaveAttribute('data-player-tile', tile, { timeout: 45_000 });
       // The optional accelerated layer is deliberately disabled on software-only CI runners.
