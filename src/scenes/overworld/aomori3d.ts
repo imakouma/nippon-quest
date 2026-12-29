@@ -7,7 +7,7 @@ import { animateFieldBoss, createFieldBoss } from '../../rendering/aomoriAvatar/
 import type { HeroAppearance } from '../../rendering/characters';
 import type Phaser from 'phaser';
 import * as Three from 'three';
-import { bindSignStars } from '../../../experiments/aomori-3d/buildings';
+import { mountFieldSigns } from '../../../experiments/aomori-3d/fieldSigns';
 import { createFieldRenderer } from '../../../experiments/aomori-3d/renderer';
 import { createField } from '../../../experiments/aomori-3d/fieldModel';
 import { outdoorTarget } from '../../../experiments/aomori-3d/regions';
@@ -64,7 +64,7 @@ export function mountAomori3d(
     contextLost = true;
     canvas.style.display = 'none';
   });
-  const updateSign = bindSignStars(view.scene);
+  const signs = mountFieldSigns(view.scene, outdoor ? view.height : () => 0, !!dungeon, view.refreshShadows);
   const michiru = createMichiru();
   view.scene.add(michiru.root);
   michiru.root.visible = false;
@@ -73,6 +73,7 @@ export function mountAomori3d(
   const materials = new Map<Phaser.Textures.Frame, Three.SpriteMaterial>();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const shadowHeading = new WeakMap<Three.Mesh, number>();
+  let guideLift = 0;
   let lastFrame = 0;
   let lastShadowUpdate = 0;
 
@@ -142,6 +143,7 @@ export function mountAomori3d(
     const player = locomotion.fieldPosition;
     // Include the camera margins and shadow casters; build distant bosses only as Haru approaches.
     const bossRange = 20 * Math.max(1, rect.width / Math.max(1, rect.height));
+    let companion: FieldPartnerPose | undefined;
     let dungeonBossVisible = false;
     let shadowTurned = false;
     for (const actor of visibleActors) {
@@ -160,7 +162,7 @@ export function mountAomori3d(
         michiru.animate(now / 1000);
         continue;
       }
-      const npcId = town && actor.getData('townResidentId');
+      const npcId = actor.data?.get('townResidentId');
       if (npcId) {
         let resident = residents.get(actor);
         if (!resident) {
@@ -169,9 +171,16 @@ export function mountAomori3d(
           view.scene.add(resident.root);
         }
         resident.root.visible = true;
-        resident.root.position.set(actor.x / tileSize - 0.5, 0, actor.y / tileSize - 0.5);
+        const x = actor.x / tileSize - 0.5;
+        const z = actor.y / tileSize - 0.5;
+        // The ferry sprite stands on the first plank, just above the shoreline.
+        const foot = outdoor && npcId === 'ferry' ? view.height(x, z) + 0.115 : 0;
+        resident.root.position.set(x, foot, z);
         const frame = Number(actor.frame.name);
-        const heading = [0, -Math.PI / 2, Math.PI / 2, Math.PI][Math.floor(frame / 3)] ?? 0;
+        const heading =
+          npcId === 'ferry' && Math.hypot(player.x - x, player.y - z) < 3
+            ? Math.atan2(player.x - x, player.y - z)
+            : ([0, -Math.PI / 2, Math.PI / 2, Math.PI][Math.floor(frame / 3)] ?? 0);
         resident.animate(now / 1000, now / 105, frame % 3 !== 1, heading);
         continue;
       }
@@ -186,7 +195,10 @@ export function mountAomori3d(
           continue;
         }
       }
-      if (updateSign(x, z, actor.texture.key)) continue;
+      if (actor.texture.key.startsWith('fld.sign')) {
+        signs.show(x, z, actor.texture.key);
+        continue;
+      }
       const partner: FieldPartnerPose | undefined = actor.data?.get('fieldPartner');
       let object = actors.get(actor);
       if (!object) {
@@ -212,6 +224,7 @@ export function mountAomori3d(
       }
       if (object instanceof Three.Mesh) {
         if (partner) {
+          companion = partner;
           object.visible = true;
           object.position.set(partner.x, elevation * 0.35 + partner.lift, partner.z);
           const heading = Math.atan2(player.x - partner.x, player.y - partner.z);
@@ -257,19 +270,23 @@ export function mountAomori3d(
       object.position.set(x, elevation * 0.35 + ((actor.originY - 0.5) * actor.displayHeight) / tileSize, z);
       object.scale.set(actor.displayWidth / tileSize, actor.displayHeight / tileSize, 1);
       if (outdoor && actor.texture.key === 'fld.gate.closed') object.position.y += object.scale.y / 2;
-      if (outdoor && actor.texture.key === 'fld.sign.mark') object.position.y += 1.1;
-      if (view.dungeon && actor.texture.key.startsWith('fld.sign')) {
-        // The tablet replaces the old signpost. Its star still shows discovery and challenge progress.
-        object.position.y += 1.24;
-        object.scale.multiplyScalar(0.6);
-      }
     }
+    // Michiru and the follower can both take the same side when Haru turns.
+    const guide = michiru.root.position;
+    const close = companion && Math.hypot(guide.x - companion.x, guide.z - companion.z) < 0.9;
+    guideLift = Three.MathUtils.damp(guideLift, close ? 0.68 : 0, 14, delta / 1000);
+    if (michiru.root.visible) guide.y += guideLift;
+    signs.finish(reducedMotion.matches ? 0 : now);
     view.dungeon?.setBoss(dungeonBossVisible);
     if (shadowTurned) {
       view.refreshShadows();
       lastShadowUpdate = now;
     }
     const { x, y, elevation } = locomotion.fieldPosition;
+    if (canvas.dataset.fieldPartner !== companion?.id) {
+      if (companion) canvas.dataset.fieldPartner = companion.id;
+      else delete canvas.dataset.fieldPartner;
+    }
     canvas.dataset.fieldTile = locomotion.tile().join(',');
     view.frame(now, {
       x,

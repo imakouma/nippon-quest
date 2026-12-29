@@ -2,13 +2,13 @@ import { merchantCap, elderMerchant } from './interior/vendors';
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-// Keep the distinctive silhouettes of the twelve Aomori town sprite sheets.
+// Keep the distinctive silhouettes of the town and harbor sprite sheets.
 interface Look {
   hair: number;
   coat: number;
   trim: number;
   height: number;
-  style: 'bob' | 'brim' | 'kerchief' | 'bun' | 'band' | 'cap' | 'tuft';
+  style: 'bob' | 'brim' | 'kerchief' | 'bun' | 'band' | 'cap' | 'tuft' | 'sailor';
   glasses?: boolean;
   beard?: boolean;
   apron?: number;
@@ -21,7 +21,9 @@ const cream = 0xffebcd;
 const leather = 0x663f32;
 const gold = 0xf6b74c;
 const ink = 0x312133;
+const visor = 0x282338;
 const looks = new Map<string, Look>([
+  ['ferry', { hair: 0x57383a, coat: 0x38334e, trim: 0xfff3e9, height: 0.93, style: 'sailor' }],
   ['npc_talk_1', { hair: 0xb8a6b1, coat: 0x78845d, trim: cream, height: 0.94, style: 'bob', skirt: true }],
   ['npc_talk_2', { hair: 0x663530, coat: 0xe06c26, trim: 0xe8bc7a, height: 0.99, style: 'brim', pack: true }],
   [
@@ -157,7 +159,24 @@ function makeHead(torso: T.Mesh<T.BufferGeometry, T.Material>, look: Look, skin:
   }
   if (look.glasses) add(leather, [0, -3, 30], [3, 1, 1]);
   if (look.beard) add(hair, [0, -21, 12], [22, 10, 12]);
-  if (style === 'brim' || style === 'cap') {
+  if (style === 'sailor') {
+    // town-npcs/07: low tied hair, flared white crown and gold braid above a dark peak.
+    for (const s of [-1, 1]) {
+      add(hairLight, [s * 22, -9, -19], [13, 16, 13], s * 0.5);
+      add(gold, [s * 30, -11, 4], [2.3, 3.1, 2.3]);
+    }
+    add(hair, [0, -13, -33], [14, 13, 12]);
+    taper(visor, 22, 38, 36, 10, 1.04);
+    taper(trim, 32, 42, 38, 14, 0.96);
+    add(trim, [0, 39, 0], [42, 9, 40]);
+    add(visor, [0, 18, 29], [32, 3.8, 19]);
+    add(gold, [0, 23, 30], [33, 1.6, 11]);
+    for (const s of [-1, 1]) add(gold, [s * 32, 22, 21], [3.5, 3.5, 3.5]);
+    add(gold, [0, 31, 39], [8.5, 8.5, 3]);
+    add(visor, [0, 31, 41], [6.6, 6.6, 2]);
+    add(gold, [0, 31, 43], [1.4, 4, 1]);
+    add(gold, [0, 29, 43], [4, 1.3, 1]);
+  } else if (style === 'brim' || style === 'cap') {
     const hat = style === 'brim' ? trim : coat;
     add(hat, [0, 28, -1], [38, 18, 37]);
     taper(style === 'brim' ? leather : ink, 22, 38, 37, 8, 1.03);
@@ -201,7 +220,8 @@ function makeCoat(root: T.Group, cloth: T.Material, look: Look, skin: number) {
   body.add(ink, [0, 1, 0], [22, 12, 16]);
   body.taper(coat, 25, 19, 27, 45);
   body.add(coat, [0, 44, 0], [24, 10, 16]);
-  body.taper(trim, 5, 27, 28, 4);
+  const sailor = look.style === 'sailor';
+  body.taper(sailor ? visor : trim, 5, 27, 28, 4);
   if (skirt) {
     body.taper(coat, 3, 23, 32, 29);
     body.taper(trim, -10, 32, 32, 3);
@@ -214,6 +234,12 @@ function makeCoat(root: T.Group, cloth: T.Material, look: Look, skin: number) {
       body.add(trim, [0, 8, 24], [7, 6, 2]);
       body.add(0x58823b, [3, 14, 25], [4, 2, 1.5], 0.5);
     }
+  } else if (sailor) {
+    for (const side of [-1, 1]) {
+      for (const y of [13, 23]) body.add(gold, [side * 7, y, 21 - y * 0.14], [2.4, 2.4, 2]);
+    }
+    body.add(visor, [0, 36, 16], [6, 17, 3], 0.7);
+    body.add(trim, [0, 36, 18], [1.5, 17, 2], 0.7);
   } else {
     for (const y of [14, 24, 34]) body.add(gold, [0, y, 22 - y * 0.14], [2.4, 2.4, 1.9]);
   }
@@ -238,6 +264,7 @@ function makeLimbs(
   const sleeve = joint(torso, cloth, [side * 21, 42, 0]);
   sleeve.add(look.coat, [side * 6, -13, 0], [10, 21, 12], side * 0.35);
   sleeve.add(look.trim, [side * 11, -26, 1], [10, 6, 11], side * 0.23);
+  if (look.style === 'sailor') sleeve.add(gold, [side * 10, -22, 1], [11, 3, 12], side * 0.23);
   sleeve.add(skin, [side * 12, -34, 3], [7, 9, 8]);
   const shoulder = sleeve.finish();
   const thigh = joint(root, cloth, [side * 12, 58, 0]);

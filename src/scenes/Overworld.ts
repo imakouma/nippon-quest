@@ -637,14 +637,14 @@ export class OverworldScene extends Phaser.Scene {
     this.heroTex = this.heroSheet();
     const actor = createHeroActor(this, [tx, ty], this.heroTex, this.facing, {
       elevation: (x, y) => elevationAt(this.terrainElevation, x, y),
-      passable: (x, y, px, py) => this.movementDecisionAt([px, py], [x - px, y - py]).kind === 'move',
+      passable: (x, y, px, py) =>
+        !this.signs.has(this.idx(x, y)) &&
+        this.movementDecisionAt([px, py], [x - px, y - py]).kind === 'move',
     });
-    ({
-      player: this.player,
-      shadow: this.shadow,
-      locomotion: this.playerLocomotion,
-      partner: this.fieldPartner,
-    } = actor);
+    this.player = actor.player;
+    this.shadow = actor.shadow;
+    this.playerLocomotion = actor.locomotion;
+    this.fieldPartner = actor.partner;
   }
   private createMichiru(): void {
     this.michiruGuide = new MichiruGuidanceController(

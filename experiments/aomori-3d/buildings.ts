@@ -236,7 +236,9 @@ export function buildBuildings(
     const x = object.x / tileSize;
     const z = object.y / tileSize;
     const y = height(x, z);
+    const story = object.type === 'event' && object.name.startsWith('story.');
     const isSign =
+      story ||
       object.type === 'landmark' ||
       (object.type === 'event' && source.area.events.some((e) => e.trigger.objectName === object.name));
     const prop = (key: string) => object.properties?.find((p) => p.name === key)?.value;
@@ -329,10 +331,16 @@ export function buildBuildings(
       stage.position.set(x, y, z - 0.12);
       s.model(stage);
     } else if (isSign) {
-      s.put(box, timber, x, y + 0.41, z - 0.19, 0.145, 0.82, 0.145);
-      s.put(soft, 0x643621, x, y + 0.79, z - 0.19, 0.88, 0.62, 0.14);
-      s.put(soft, 0xa86738, x, y + 0.79, z - 0.19, 0.8, 0.53, 0.16);
-      s.put(star, 0xcbd2dd, x, y + 0.79, z - 0.19, 1, 1, 1);
+      placeSign(s, x, y, z);
+    }
+    if (
+      isSign &&
+      (object.name === 'lm_awaji-ningyo' ||
+        object.name === 'lm_sakitsu' ||
+        object.name === 'lm_amakusa-iruka')
+    ) {
+      // These three landmarks already have a miniature in place of the wooden board.
+      s.put(star, 0xcbd2dd, x, s.bounds().max.y + 0.29, z, 1, 1, 1);
     }
     const footprint = s.bounds();
     if (!footprint.isEmpty()) {
@@ -340,23 +348,42 @@ export function buildBuildings(
       // Only vegetation uses this space. Walking and interaction tiles stay unchanged.
       if (isSign) {
         footprint.max.z = z + 0.75;
+        // At a story stop the party stands on the approach, one tile beyond the reader.
+        // Leave both the board and the small companion clear of foreground crowns.
+        if (regionId === 'aomori' && object.type === 'event') {
+          footprint.min.x = x - 1.7;
+          footprint.max.x = x + 1.7;
+          footprint.max.z = z + 2;
+        }
         // On a ledge the second row can also project over the star, as at Wa Rasse.
         for (const row of [z + 1, z + 2]) {
           if (!treeAt(x, row)) continue;
           const ground = height(x, row);
           if (row > z + 1 && ground <= y) continue;
-          footprint.max.z = row;
+          footprint.max.z = Math.max(footprint.max.z, row);
           footprint.max.y = Math.max(footprint.max.y, ground + 0.65);
         }
       }
       bounds.push(footprint);
-      scene.stamp(s, identity);
+      // Reserve the sightline even before the corresponding story event becomes visible.
+      if (!story) scene.stamp(s, identity);
     }
   }
   return bounds;
 }
 
-// Match only boards that were actually drawn. The separate bouncing ! remains a sprite.
+export function placeSign(s: Scenery, x: number, y: number, z: number, memorial = false) {
+  if (memorial) {
+    s.put(star, 0xcbd2dd, x, y + 1.44, z - 0.31, 1, 1, 1);
+    return;
+  }
+  s.put(box, timber, x, y + 0.41, z - 0.19, 0.145, 0.82, 0.145);
+  s.put(soft, 0x643621, x, y + 0.79, z - 0.19, 0.88, 0.62, 0.14);
+  s.put(soft, 0xa86738, x, y + 0.79, z - 0.19, 0.8, 0.53, 0.16);
+  s.put(star, 0xcbd2dd, x, y + 0.79, z - 0.19, 1, 1, 1);
+}
+
+// Synchronize the star on the actual board, or above the underlying 3D landmark.
 export function bindSignStars(scene: T.Object3D) {
   const stars = new Map<string, { mesh: T.InstancedMesh; index: number; tint: number }>();
   const matrix = new T.Matrix4();
