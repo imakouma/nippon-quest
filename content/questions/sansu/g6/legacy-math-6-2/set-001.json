@@ -313,7 +313,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/b0fa8dc58ddc716a.png"
+      "promptImage": "questions/legacy/b0fa8dc58ddc716a.png",
+      "promptSpeech": "上底が3cm、下底がa cmの台形です。上底と下底の間の高さは8cmです。"
     },
     "explanation": "台形の面積[めんせき]は、「(上底+下底)×高さ÷2」で求めることができるので、この公式にそのまま数字や文字を当てはめればいい。 (3+a)×8÷2=(3+a)×4"
   },
@@ -371,7 +372,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "下の図の三角形[さんかくけい]の面積[めんせき]を、式にしましょう。",
+      "prompt": "図の三角形[さんかくけい]の面積[めんせき]を表す式をえらぼう。",
       "choices": [
         {
           "id": "c1",
@@ -387,12 +388,13 @@
         },
         {
           "id": "c4",
-          "text": "4"
+          "text": "a×8×2"
         }
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/694c764c99e62e7c.png"
+      "promptImage": "questions/legacy/694c764c99e62e7c.png",
+      "promptSpeech": "底辺がa cmの三角形です。上の頂点から底辺に下ろした垂直な線の長さは8cmです。"
     },
     "explanation": "三角形[さんかくけい]の面積[めんせき]は、「底辺×高さ÷2」で求めることができるので、この公式にそのまま数字や文字を当てはめればいい。 a×8÷2=a×4"
   },

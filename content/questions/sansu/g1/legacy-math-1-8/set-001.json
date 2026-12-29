@@ -11,7 +11,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "アとイのうち、どちらで なんぷんかが わかるでしょう。",
+      "prompt": "アと イの うち、どちらの はりを みると、なんぷんかが わかりますか。",
       "choices": [
         {
           "id": "c1",
@@ -24,7 +24,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/f352be15a5a70bb5.png"
+      "promptImage": "questions/legacy/f352be15a5a70bb5.png",
+      "promptSpeech": "アは 6を さす くろい ながい はり。イは 7と 8の あいだを さす あかい みじかい はりです。"
     },
     "explanation": "ほそくて ながいはり で、なんぷんかが わかります。"
   },
@@ -46,7 +47,8 @@
         "20"
       ],
       "template": "{{INPUT}} じ {{INPUT}} ぷん",
-      "promptImage": "questions/legacy/64316757ca60108f.png"
+      "promptImage": "questions/legacy/64316757ca60108f.png",
+      "promptImageAlt": "みじかい はりは 12を すこし すぎた ところ。ながい はりは 4を さしています。"
     },
     "explanation": "みじかい はりは 12を すぎています。ながい はりは 4。12から 5、10、15、20と 5ふんずつ かぞえるので、12じ 20ぷんです。"
   },
@@ -68,7 +70,8 @@
         "15"
       ],
       "template": "{{INPUT}} じ {{INPUT}} ふん",
-      "promptImage": "questions/legacy/0a24201dd8eefd99.png"
+      "promptImage": "questions/legacy/0a24201dd8eefd99.png",
+      "promptImageAlt": "みじかい はりは 9を すこし すぎた ところ。ながい はりは 3を さしています。"
     },
     "explanation": "みじかい はりは 9を すぎています。ながい はりは 3。12から 5、10、15と 5ふんずつ かぞえるので、9じ 15ふんです。"
   },
@@ -90,7 +93,8 @@
         "30"
       ],
       "template": "{{INPUT}} じ {{INPUT}} ぷん",
-      "promptImage": "questions/legacy/72374769b78ffba3.png"
+      "promptImage": "questions/legacy/72374769b78ffba3.png",
+      "promptImageAlt": "みじかい はりは 2と 3の まんなか。ながい はりは 6を さしています。"
     },
     "explanation": "みじかい はりは 2と 3の あいだなので、2じを すぎています。ながい はりの 6は 30ぷん。2じ 30ぷんは、2じはんです。"
   },
@@ -144,7 +148,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "なんじ なんぷん でしょう。",
+      "prompt": "とけいは なんじを さして いますか。",
       "choices": [
         {
           "id": "c1",
@@ -165,7 +169,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/6a6f0445e8d30b69.png"
+      "promptImage": "questions/legacy/6a6f0445e8d30b69.png",
+      "promptSpeech": "みじかい はりは 7の ところ。ながい はりは 12を さしています。"
     },
     "explanation": "みじかい はりで「じ」、ながい はりで「ふん」を よみます。みじかい はりは 7、ながい はりは 12なので、ちょうど 7じです。"
   },
@@ -187,7 +192,8 @@
         "3"
       ],
       "template": "{{INPUT}} じ {{INPUT}} ぷん",
-      "promptImage": "questions/legacy/164d4c0d1a1cc263.png"
+      "promptImage": "questions/legacy/164d4c0d1a1cc263.png",
+      "promptImageAlt": "みじかい はりは 6を すこし すぎた ところ。ながい はりは 1の 2めもり てまえを さしています。"
     },
     "explanation": "みじかい はりは 6の すぐあとです。ながい はりは 12から ちいさい めもりを 3つ すすんでいます。1めもりは 1ぷんだから、6じ 3ぷんです。"
   },
@@ -209,7 +215,8 @@
         "33"
       ],
       "template": "{{INPUT}} じ {{INPUT}} ぷん",
-      "promptImage": "questions/legacy/e9d76a6f1ad7375f.png"
+      "promptImage": "questions/legacy/e9d76a6f1ad7375f.png",
+      "promptImageAlt": "みじかい はりは 4と 5の あいだ。ながい はりは 6から 3めもり すすんだ ところを さしています。"
     },
     "explanation": "みじかい はりは 4と 5の あいだなので、4じを すぎています。ながい はりは 6の 30ぷんから 3めもり さき。30 + 3 = 33で、4じ 33ぷんです。"
   },
@@ -225,7 +232,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "アとイのうち、どちらで\nなんじかが わかるでしょう。",
+      "prompt": "アと イの うち、どちらの はりを みると、なんじかが わかりますか。",
       "choices": [
         {
           "id": "c1",
@@ -238,7 +245,8 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/4f69ec5c6dcba2db.png"
+      "promptImage": "questions/legacy/4f69ec5c6dcba2db.png",
+      "promptSpeech": "アは 6を さす くろい ながい はり。イは 7と 8の あいだを さす あかい みじかい はりです。"
     },
     "explanation": "ふとくて みじかいはり で、なんじかが わかります。"
   },
@@ -260,7 +268,8 @@
         "47"
       ],
       "template": "{{INPUT}} じ {{INPUT}} ふん",
-      "promptImage": "questions/legacy/c45ef72b80c7d9f0.png"
+      "promptImage": "questions/legacy/c45ef72b80c7d9f0.png",
+      "promptImageAlt": "みじかい はりは 9と 10の あいだ。ながい はりは 9から 2めもり すすんだ ところを さしています。"
     },
     "explanation": "みじかい はりは 9と 10の あいだなので、9じを すぎています。ながい はりは 9の 45ふんから 2めもり さき。45 + 2 = 47で、9じ 47ふんです。"
   }

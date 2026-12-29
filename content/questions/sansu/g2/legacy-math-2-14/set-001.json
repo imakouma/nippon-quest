@@ -36,7 +36,8 @@
       "answers": [
         "56"
       ],
-      "promptImage": "questions/legacy/075728b69d30b8a8.png"
+      "promptImage": "questions/legacy/075728b69d30b8a8.png",
+      "promptImageAlt": "くくの ひょうで、エは ひだりに 7、うえに 8と かいてある ますです。"
     },
     "explanation": "九九[くく]の 表[ひょう]は、左[ひだり]の 数[かず]と 上[うえ]の 数[かず]を かけて 読[よ]みます。エは 7×8=56です。"
   },
@@ -145,7 +146,8 @@
       "answers": [
         "12"
       ],
-      "promptImage": "questions/legacy/075728b69d30b8a8.png"
+      "promptImage": "questions/legacy/075728b69d30b8a8.png",
+      "promptImageAlt": "くくの ひょうで、アは ひだりに 3、うえに 4と かいてある ますです。"
     },
     "explanation": "九九[くく]の 表[ひょう]は、左[ひだり]の 数[かず]と 上[うえ]の 数[かず]を かけて 読[よ]みます。アは 3×4=12です。"
   },
@@ -207,7 +209,8 @@
       "answers": [
         "56"
       ],
-      "promptImage": "questions/legacy/075728b69d30b8a8.png"
+      "promptImage": "questions/legacy/075728b69d30b8a8.png",
+      "promptImageAlt": "くくの ひょうで、オは ひだりに 8、うえに 7と かいてある ますです。"
     },
     "explanation": "九九[くく]の 表[ひょう]は、左[ひだり]の 数[かず]と 上[うえ]の 数[かず]を かけて 読[よ]みます。オは 8×7=56です。"
   },
@@ -227,7 +230,8 @@
       "answers": [
         "81"
       ],
-      "promptImage": "questions/legacy/075728b69d30b8a8.png"
+      "promptImage": "questions/legacy/075728b69d30b8a8.png",
+      "promptImageAlt": "くくの ひょうで、カは ひだりに 9、うえに 9と かいてある ますです。"
     },
     "explanation": "九九[くく]の 表[ひょう]は、左[ひだり]の 数[かず]と 上[うえ]の 数[かず]を かけて 読[よ]みます。カは 9×9=81です。"
   },
@@ -268,7 +272,8 @@
       "answers": [
         "10"
       ],
-      "promptImage": "questions/legacy/075728b69d30b8a8.png"
+      "promptImage": "questions/legacy/075728b69d30b8a8.png",
+      "promptImageAlt": "くくの ひょうで、ウは ひだりに 5、うえに 2と かいてある ますです。"
     },
     "explanation": "九九[くく]の 表[ひょう]は、左[ひだり]の 数[かず]と 上[うえ]の 数[かず]を かけて 読[よ]みます。ウは 5×2=10です。"
   },
@@ -309,7 +314,8 @@
       "answers": [
         "24"
       ],
-      "promptImage": "questions/legacy/075728b69d30b8a8.png"
+      "promptImage": "questions/legacy/075728b69d30b8a8.png",
+      "promptImageAlt": "くくの ひょうで、イは ひだりに 4、うえに 6と かいてある ますです。"
     },
     "explanation": "九九[くく]の 表[ひょう]は、左[ひだり]の 数[かず]と 上[うえ]の 数[かず]を かけて 読[よ]みます。イは 4×6=24です。"
   },

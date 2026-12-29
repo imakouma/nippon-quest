@@ -56,13 +56,14 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "ねこが ５ひき、いぬが ４ひき います。ねこは、なんびき おおいですか。",
+      "prompt": "ねこが ５ひき、いぬが ４ひき います。ねこは いぬより なんびき おおいですか。",
       "answers": [
         "1"
       ],
       "template": "{{INPUT}}ぴき",
       "suffix": "ぴき",
-      "promptImage": "questions/legacy/4aadffbf102fc6b1.png"
+      "promptImage": "questions/legacy/4aadffbf102fc6b1.png",
+      "promptImageAlt": "うえに ねこが 5ひき、したに いぬが 4ひき、ひだりを そろえて ならんでいます。"
     },
     "explanation": "ねこと いぬを 1ぴきずつ くみにすると、ねこが 1ぴき あまります。5 - 4 = 1で、ねこが 1ぴき おおいです。"
   },
@@ -99,13 +100,14 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "りんごが ４つ、ばななが ２ほん あります。いくつ、かずは ちがいますか。",
+      "prompt": "りんごが ４つ、ばななが ２ほん あります。かずの ちがいは いくつですか。",
       "answers": [
         "2"
       ],
       "template": "{{INPUT}}つ",
       "suffix": "つ",
-      "promptImage": "questions/legacy/206bf4f5d485c107.png"
+      "promptImage": "questions/legacy/206bf4f5d485c107.png",
+      "promptImageAlt": "うえに りんごが 4つ、したに ばななが 2ほん、ひだりを そろえて ならんでいます。"
     },
     "explanation": "りんごと ばななを 1つずつ くみにすると、りんごが 2つ あまります。4 - 2 = 2で、かずの ちがいは 2つです。"
   },
@@ -127,7 +129,8 @@
       ],
       "template": "{{INPUT}}だい",
       "suffix": "だい",
-      "promptImage": "questions/legacy/640274628e280010.png"
+      "promptImage": "questions/legacy/640274628e280010.png",
+      "promptImageAlt": "ならんだ 6だいの ばすの うち、でていく 4だいは うすい いろです。"
     },
     "explanation": "はじめの 6だいから、でていく 4だいを ひきます。6 - 4 = 2。のこる ばすは 2だいです。"
   },
@@ -143,13 +146,14 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "くるまが ８だい、ばすが ４だい あります。いくつ、かずは ちがいますか。",
+      "prompt": "くるまが ８だい、ばすが ４だい あります。かずの ちがいは なんだいですか。",
       "answers": [
         "4"
       ],
       "template": "{{INPUT}}だい",
       "suffix": "だい",
-      "promptImage": "questions/legacy/515b1a766a5073aa.png"
+      "promptImage": "questions/legacy/515b1a766a5073aa.png",
+      "promptImageAlt": "うえに くるまが 8だい、したに ばすが 4だい、ひだりを そろえて ならんでいます。"
     },
     "explanation": "くるまと ばすを 1だいずつ くみにすると、くるまが 4だい あまります。8 - 4 = 4で、かずの ちがいは 4だいです。"
   },
@@ -240,7 +244,8 @@
       ],
       "template": "{{INPUT}}ぴき",
       "suffix": "ぴき",
-      "promptImage": "questions/legacy/5031e723c6d0b265.png"
+      "promptImage": "questions/legacy/5031e723c6d0b265.png",
+      "promptImageAlt": "ならんだ 6ぴきの いぬの うち、いなくなる 5ひきは うすい いろです。"
     },
     "explanation": "はじめの 6ぴきから、いなくなる 5ひきを ひきます。6 - 5 = 1。のこる いぬは 1ぴきです。"
   },
@@ -283,7 +288,8 @@
       ],
       "template": "{{INPUT}}ほん",
       "suffix": "ほん",
-      "promptImage": "questions/legacy/122888be41f3a45c.png"
+      "promptImage": "questions/legacy/122888be41f3a45c.png",
+      "promptImageAlt": "ならんだ 7ほんの ばななの うち、たべる 2ほんは うすい いろです。"
     },
     "explanation": "はじめの 7ほんから、たべる 2ほんを ひきます。7 - 2 = 5。のこる ばななは 5ほんです。"
   }

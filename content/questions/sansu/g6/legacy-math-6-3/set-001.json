@@ -478,7 +478,7 @@
       "answer": "c1",
       "shuffle": true,
       "promptImage": "questions/sansu/g6/review/fraction-meaning.svg",
-      "promptImageAlt": "1Lを4等分し、3つ分に色を付けた図。飲んだ量は描かない。"
+      "promptSpeech": "1Lを4等分し、3つ分に色を付けた図。"
     },
     "explanation": "もとの3/4Lを3等分[とうぶん]すると1/4Lです。その2つ分[ぶん]だから1/2L。式[しき]は3/4×2/3＝1/2です。"
   },

@@ -458,7 +458,7 @@
       "answer": "c1",
       "shuffle": true,
       "promptImage": "questions/sansu/g6/review/fraction-meaning.svg",
-      "promptImageAlt": "1Lを4等分し、3つ分に色を付けた図。"
+      "promptSpeech": "1Lを4等分し、3つ分に色を付けた図。"
     },
     "explanation": "3/4Lの中[なか]には1/4Lが3つあります。いくつ分[ぶん]かを求[もと]めるので3/4÷1/4＝3です。"
   },

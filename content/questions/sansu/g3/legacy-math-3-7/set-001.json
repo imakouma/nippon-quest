@@ -24,7 +24,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/833477e3f65a5199.png"
+      "promptImage": "questions/legacy/833477e3f65a5199.png",
+      "promptSpeech": "表はカレー8人、ハンバーグ7人、スパゲティ5人、シチュー3人。グラフは左から、カレー8人、うが3人、いが5人、あが7人。"
     },
     "explanation": "（あ）は、７人[にん]になっている。表[ひょう]では、「ハンバーグ」が７人[にん]になっているので、（あ）は ハンバーグだ。"
   },
@@ -53,9 +54,10 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/dc26e9869c640125.png"
+      "promptImage": "questions/legacy/dc26e9869c640125.png",
+      "promptSpeech": "表は野球6人、サッカー8人、バスケットボール5人、水泳2人。グラフは左から、野球6人、うが2人、いが8人、あが5人。"
     },
-    "explanation": "（あ）は、５人[にん]になっている。表[ひょう]では、「バスケットボール」が５人[にん]なっているので、（あ）はバスケットボールだ。"
+    "explanation": "グラフの（あ）は5人[にん]です。表[ひょう]で5人[にん]のスポーツをさがすと、バスケットボールです。"
   },
   {
     "id": "legacy.sansu.g3.math-3-7.26ca95d65503",
@@ -86,7 +88,8 @@
       ],
       "answer": "c4",
       "shuffle": true,
-      "promptImage": "questions/legacy/5cd8223a82ce63bf.png"
+      "promptImage": "questions/legacy/5cd8223a82ce63bf.png",
+      "promptSpeech": "月、火、水、木、金の順に、かりた本のおよその数をくらべよう。5年生は65、35、33、20、40さつ。6年生は50、23、16、6、66さつ。"
     },
     "explanation": "「一[いち]ばん多[おお]く本[ほん]をかりた」なので、６年生[ねんせい]のグラフで一番長[いちばんなが]い金曜日[きんようび]になるね。"
   },
@@ -102,7 +105,8 @@
       "answers": ["6"],
       "template": "{{INPUT}}人[にん]",
       "suffix": "人[にん]",
-      "promptImage": "questions/legacy/1b339a48dde2b367.png"
+      "promptImage": "questions/legacy/1b339a48dde2b367.png",
+      "promptImageAlt": "たての1目もりは1人。野球は5の1目もり上、サッカーは8、バスケットボールは5、水泳は2までのびている。"
     },
     "explanation": "グラフで、「野球[やきゅう]」のところを見[み]ると、6人[にん]になっているね。"
   },
@@ -118,7 +122,8 @@
       "answers": ["3"],
       "template": "{{INPUT}}人[にん]",
       "suffix": "人[にん]",
-      "promptImage": "questions/legacy/b92bc99c6ae378d4.png"
+      "promptImage": "questions/legacy/b92bc99c6ae378d4.png",
+      "promptImageAlt": "カレーは正の字と、あと一画で正になる形。ハンバーグは正の字と丁。スパゲティはあと一画で正になる形。シチューは丁のたての線から右に短い横線をたした形。"
     },
     "explanation": "「正[せい]」の字[じ]のとちゅう、３画[かく]でおわっているので、３人[にん]だね。"
   },
@@ -134,7 +139,8 @@
       "answers": ["16"],
       "template": "{{INPUT}}人[にん]",
       "suffix": "人[にん]",
-      "promptImage": "questions/legacy/b56d54d067d872fc.png"
+      "promptImage": "questions/legacy/b56d54d067d872fc.png",
+      "promptImageAlt": "カレー9人、ハンバーグ7人、スパゲティ4人、シチュー3人。合計23人。"
     },
     "explanation": "表[ひょう]の数[かず]を 足[た]し算[ざん]しよう。 9+7=16 人[にん]だね。"
   },
@@ -150,7 +156,8 @@
       "answers": ["8"],
       "template": "{{INPUT}}人[にん]",
       "suffix": "人[にん]",
-      "promptImage": "questions/legacy/3dadc9fccf7caaa6.png"
+      "promptImage": "questions/legacy/3dadc9fccf7caaa6.png",
+      "promptImageAlt": "たての1目もりは1人。カレーは10の2目もり下、ハンバーグは7、スパゲティとシチューは4までのびている。"
     },
     "explanation": "グラフで、「カレー」のところを見[み]ると、8人[にん]になっているね。"
   },
@@ -179,9 +186,10 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/fe2ec07cf82f79bb.png"
+      "promptImage": "questions/legacy/fe2ec07cf82f79bb.png",
+      "promptSpeech": "下から青が1年生、黄色が2年生、緑が3年生。なわとびの青は0から3、黄色は3から13、緑は13から18まで。単位は人。"
     },
-    "explanation": "なわとびのグラフを見[み]てみよう。黄色[きいろ]が一番高[いちばんたか]さがあるので、２年生[ねんせい]が一番多[いちばんおお]くなっている。"
+    "explanation": "なわとびのぼうでは、2年生[ねんせい]を表[あらわ]す黄色[きいろ]の部分[ぶぶん]がいちばん長[なが]いので、2年生[ねんせい]がいちばん多[おお]いとわかります。"
   },
   {
     "id": "legacy.sansu.g3.math-3-7.4e7675ba28b0",
@@ -191,7 +199,7 @@
     "unit": "sansu.g3.legacy-math-3-7",
     "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_7", "reviewed:structural-v1"],
     "payload": {
-      "prompt": "下[した]の ぼうグラフは、５年生[ねんせい]と６年生[ねんせい]が図書館[としょかん]でかりた本[ほん]の数[かず]を、まとめたものです。 ５年生[ねんせい]と６年生[ねんせい]で、一番[いちばん]かりている本[ほん]が少[すく]ないのは、何曜日[なんようび]でしょう。",
+      "prompt": "5年生[ねんせい]も6年生[ねんせい]も、図書館[としょかん]でかりた本[ほん]の数[かず]が いちばん少[すく]なかったのは、何曜日[なんようび]ですか。",
       "choices": [
         {
           "id": "c1",
@@ -212,9 +220,10 @@
       ],
       "answer": "c3",
       "shuffle": true,
-      "promptImage": "questions/legacy/5cd8223a82ce63bf.png"
+      "promptImage": "questions/legacy/5cd8223a82ce63bf.png",
+      "promptSpeech": "月、火、水、木、金の順に、かりた本のおよその数をくらべよう。5年生は65、35、33、20、40さつ。6年生は50、23、16、6、66さつ。"
     },
-    "explanation": "「一番[いちばん]かりている本[ほん]が少[すく]ない」なので、りょうほうのグラフで、一番[いちばん]みじかい木曜日[もくようび]になる。"
+    "explanation": "どちらのグラフでも、木曜日[もくようび]のぼうがいちばん短[みじか]くなっています。"
   },
   {
     "id": "legacy.sansu.g3.math-3-7.54bfe42d11e7",
@@ -325,7 +334,8 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/2956533e0bc63647.png"
+      "promptImage": "questions/legacy/2956533e0bc63647.png",
+      "promptSpeech": "正の字で数えた記録は、野球が正と1画、サッカーが正と4画、バスケットボールが正、水泳が2画。表の人数は同じ順に6、8、5、2。"
     },
     "explanation": "「正[せい]」の字[じ]をかぞえて、表[ひょう]の数字[すうじ]がまちがっているものを さがそう。サッカーは、「正[せい]」では９人[にん]になっているね。"
   },
@@ -340,7 +350,8 @@
       "prompt": "「正[せい]」の字[じ]をつかって、クラスで、好[す]きなきゅう食[しょく]のメニューを しらべました。 「好[す]きな きゅう食[しょく]のメニュー」について、表[ひょう]をつくったとき、表[ひょう]の③にあてはまる数[かず]は、いくらになるでしょう。",
       "answers": ["23"],
       "promptImage": "questions/legacy/b45112514923da56.png",
-      "suffix": "人[にん]"
+      "suffix": "人[にん]",
+      "promptImageAlt": "表はカレー9人、ハンバーグ①、スパゲティ②、シチュー3人、合計③。記録ではハンバーグが正の字と丁、スパゲティがあと一画で正になる形。"
     },
     "explanation": "「合計[ごうけい]」には、全部[ぜんぶ]の人数[にんずう]を合[あ]わせたものが入[はい]る。 9+7+4+3=23 人[にん]だね。"
   },
@@ -355,7 +366,8 @@
       "prompt": "「正[せい]」の字[じ]をつかって、クラスで、好[す]きなきゅう食[しょく]のメニューを しらべました。 「好[す]きな きゅう食[しょく]のメニュー」について、表[ひょう]をつくったとき、表[ひょう]の②にあてはまる数[かず]は、いくらになるでしょう。",
       "answers": ["4"],
       "promptImage": "questions/legacy/b45112514923da56.png",
-      "suffix": "人[にん]"
+      "suffix": "人[にん]",
+      "promptImageAlt": "表はカレー9人、ハンバーグ①、スパゲティ②、シチュー3人、合計③。記録ではハンバーグが正の字と丁、スパゲティがあと一画で正になる形。"
     },
     "explanation": "「スパゲティ」と答[こた]えた人[ひと]は、「正[せい]」の字[じ]４画分[かくぶん]で ４人[にん]だね。"
   },
@@ -371,7 +383,8 @@
       "answers": ["9"],
       "template": "{{INPUT}}人[にん]",
       "suffix": "人[にん]",
-      "promptImage": "questions/legacy/b92bc99c6ae378d4.png"
+      "promptImage": "questions/legacy/b92bc99c6ae378d4.png",
+      "promptImageAlt": "カレーは正の字と、あと一画で正になる形。ハンバーグは正の字と丁。スパゲティはあと一画で正になる形。シチューは丁のたての線から右に短い横線をたした形。"
     },
     "explanation": "「正[せい]」の字[じ]ひとつで、５画[かく]あるので ５人分[にんぶん]。それにあと、４画[かく]かかれているので、あわせて答[こた]えは ９人[にん]になる。"
   },
@@ -404,7 +417,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/1af15bc435a1828b.png"
+      "promptImage": "questions/legacy/1af15bc435a1828b.png",
+      "promptSpeech": "カレー、ハンバーグ、スパゲティ、シチューの順に、同じはばの青い長方形が下から9人、7人、4人、3人の高さまでのびている。"
     },
     "explanation": "数[かず]を表[あらわ]す長方形[ちょうほうけい]の棒[ぼう]の長[なが]さで、量[りょう]の大小[だいしょう]を比[くら]べるグラフを棒[ぼう]グラフといいます。"
   },
@@ -437,7 +451,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/5cd8223a82ce63bf.png"
+      "promptImage": "questions/legacy/5cd8223a82ce63bf.png",
+      "promptSpeech": "月、火、水、木、金の順に、かりた本のおよその数をくらべよう。5年生は65、35、33、20、40さつ。6年生は50、23、16、6、66さつ。"
     },
     "explanation": "１週間[しゅうかん]にかりた本[ほん]の数[かず]は、それぞれの曜日[ようび]の合計[ごうけい]になる。５年生[ねんせい]の方[ほう]が合計[ごうけい]が多[おお]いね。"
   },
@@ -466,7 +481,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/3ec316dad09c12b5.png"
+      "promptImage": "questions/legacy/3ec316dad09c12b5.png",
+      "promptSpeech": "左の表はそれぞれのメニューが好きな子の数で、上から9、7、4、3。右のグラフは表と同じ順に9、7、4、3の高さまでのび、たての目もりの上に赤い四角がある。"
     },
     "explanation": "左[ひだり]の表[ひょう]の数[かず]は、「それぞれのメニューが好[す]きな人[ひと]の数[かず]」を表[あらわ]している。これをグラフにしたので、グラフのたてのじくは、「人[にん]」になるね。"
   },
@@ -481,7 +497,8 @@
       "prompt": "「正[せい]」の字[じ]をつかって、クラスで、好[す]きなきゅう食[しょく]のメニューを しらべました。 「好[す]きな きゅう食[しょく]のメニュー」について、表[ひょう]をつくったとき、表[ひょう]の①にあてはまる数[かず]は、いくらになるでしょう。",
       "answers": ["7"],
       "promptImage": "questions/legacy/b45112514923da56.png",
-      "suffix": "人[にん]"
+      "suffix": "人[にん]",
+      "promptImageAlt": "表はカレー9人、ハンバーグ①、スパゲティ②、シチュー3人、合計③。記録ではハンバーグが正の字と丁、スパゲティがあと一画で正になる形。"
     },
     "explanation": "「ハンバーグ」と答[こた]えた人[ひと]は、「正[せい]」の字[じ]ひとつと ２画分[かくぶん]で ７人[にん]だね。"
   },
@@ -514,7 +531,8 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/2a21649d608d61ea.png"
+      "promptImage": "questions/legacy/2a21649d608d61ea.png",
+      "promptSpeech": "左から月、火、水、木、金。たての目もりは0から5まで。月は1、火は2、水にはぼうがなく、木は1、金は4までのびている。"
     },
     "explanation": "「休[やす]んだ人[ひと]がいなかった」なので、ぼうグラフがかかれていない 水曜日[すいようび]になる。"
   },
@@ -547,7 +565,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/fe2ec07cf82f79bb.png"
+      "promptImage": "questions/legacy/fe2ec07cf82f79bb.png",
+      "promptSpeech": "1年生、2年生、3年生の順に、おにごっこは9人、4人、6人。ボールあそびは11人、5人、8人。なわとびは3人、10人、5人。読書は4人、5人、6人。"
     },
     "explanation": "１年生[ねんせい]から３年生全体[ねんせいぜんたい]なので、３つの色[いろ]のグラフをあわせた大[おお]きさを くらべてみよう。ボールあそび、おにごっこ、なわとび、読書[どくしょ]の中[なか]で、一番多[いちばんおお]いのは、ボールあそびだね。"
   },
@@ -580,7 +599,8 @@
       ],
       "answer": "c4",
       "shuffle": true,
-      "promptImage": "questions/legacy/2a21649d608d61ea.png"
+      "promptImage": "questions/legacy/2a21649d608d61ea.png",
+      "promptSpeech": "左から月、火、水、木、金。たての目もりは0から5まで。月は1、火は2、水にはぼうがなく、木は1、金は4までのびている。"
     },
     "explanation": "「休[やす]んだ人[ひと]が一番多[いちばんおお]かった」なので、ぼうグラフが一番長[いちばんなが]い 金曜日[きんようび]になる。"
   },
@@ -613,7 +633,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/5cd8223a82ce63bf.png"
+      "promptImage": "questions/legacy/5cd8223a82ce63bf.png",
+      "promptSpeech": "月、火、水、木、金の順に、かりた本のおよその数をくらべよう。5年生は65、35、33、20、40さつ。6年生は50、23、16、6、66さつ。"
     },
     "explanation": "「一[いち]ばん多[おお]く本[ほん]をかりた」なので、５年生[ねんせい]のグラフで一番長[いちばんなが]い月曜日[げつようび]になるね。"
   },

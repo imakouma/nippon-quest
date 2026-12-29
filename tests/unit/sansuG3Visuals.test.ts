@@ -48,7 +48,7 @@ describe('grade 3 illustrated learning materials', () => {
         ];
       });
     expect(createHash('sha256').update(JSON.stringify(rows)).digest('hex')).toBe(
-      'f4287ef6fec21b564ed917278bbf4c277dd538ade8c339268b1c73e2aa31d476',
+      '38cedb6b33c354c680b273083021b19f41524674e3a834d7552b68f46e765ba5',
     );
   });
   it('accepts fractions through numerator/denominator fields and rejects concatenated digits', () => {

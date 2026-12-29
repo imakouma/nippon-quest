@@ -28,7 +28,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/37bcd37da4972579.png"
+      "promptImage": "questions/legacy/37bcd37da4972579.png",
+      "promptSpeech": "円のまん中に黒い点がある。"
     },
     "explanation": "円[えん]のまん中[なか]にある点[てん]を、円[えん]の「中心[ちゅうしん]」といいます。"
   },
@@ -61,7 +62,8 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/340bdbe32bd95515.png"
+      "promptImage": "questions/legacy/340bdbe32bd95515.png",
+      "promptSpeech": "円の左はしから、まん中の点を通って右はしまで、横に線が引いてある。"
     },
     "explanation": "円[えん]の中心[ちゅうしん]を通[とお]り、円[えん]のはしとはしを結[むす]ぶ線分[せんぶん]を「直径[ちょっけい]」といいます。"
   },
@@ -73,7 +75,7 @@
     "unit": "sansu.g3.legacy-math-3-12",
     "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_12", "reviewed:structural-v1"],
     "payload": {
-      "prompt": "下[した]の図[ず]のような 図形[ずけい]を 何[なに]といいますか。",
+      "prompt": "図[ず]のような形[かたち]を、算数[さんすう]では 何[なん]といいますか。",
       "choices": [
         {
           "id": "c1",
@@ -94,7 +96,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/5890275464501ee9.png"
+      "promptImage": "questions/legacy/5890275464501ee9.png",
+      "promptSpeech": "紙の上にかいたまるい線。まん中から線までの長さは、どの向きも同じ。"
     },
     "explanation": "平面[へいめん]にかいた、中心[ちゅうしん]からの長[なが]さがどこでも同[おな]じ形[かたち]を円[えん]といいます。"
   },
@@ -127,7 +130,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/ce5104b55fb42518.png"
+      "promptImage": "questions/legacy/ce5104b55fb42518.png",
+      "promptSpeech": "円のまん中の点から、右はしまで横に線が引いてある。"
     },
     "explanation": "円[えん]の中心[ちゅうしん]から円周[えんしゅう]まで引[ひ]いた線分[せんぶん]を「半径[はんけい]」といいます。"
   },
@@ -139,7 +143,7 @@
     "unit": "sansu.g3.legacy-math-3-12",
     "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_12", "reviewed:structural-v1"],
     "payload": {
-      "prompt": "下[した]の図[ず]のような 図形[ずけい]を 何[なに]といいますか。",
+      "prompt": "図[ず]のような形[かたち]を、算数[さんすう]では 何[なん]といいますか。",
       "choices": [
         {
           "id": "c1",
@@ -160,7 +164,8 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/89f89657f17aee4c.png"
+      "promptImage": "questions/legacy/89f89657f17aee4c.png",
+      "promptSpeech": "赤いボールのような立体。どの向きから見てもまるい形をしている。"
     },
     "explanation": "ボールのように、どの向[む]きから見[み]ても円[えん]に見[み]える立体[りったい]を球[きゅう]といいます。"
   },
@@ -189,7 +194,8 @@
       ],
       "answer": "c3",
       "shuffle": true,
-      "promptImage": "questions/legacy/655287114c34e3b0.png"
+      "promptImage": "questions/legacy/655287114c34e3b0.png",
+      "promptSpeech": "円のふちとふちを結んだ線。アは中心の下、イは中心の右を通り、ウは中心を通る。"
     },
     "explanation": "円[えん]のはしとはしを むすぶときは、中心[ちゅうしん]をとおると、一番長[いちばんなが]くなる。つまり、直径[ちょっけい]になるとき、一番長[いちばんなが]いんだ。"
   }

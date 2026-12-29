@@ -12,7 +12,7 @@
       "repaired:source-template-v1"
     ],
     "payload": {
-      "prompt": "にわに ちょうちょが 3ひき とんでいました。つぎの日[ひ]には、12ひきに なっていました。ちょうちょは、なんびき ふえたでしょう。 こたえを もとめる しきを えらぼう。",
+      "prompt": "にわに ちょうちょが 3びき とんでいました。つぎの日[ひ]には、12ひきに なっていました。ちょうちょは、なんびき ふえたでしょう。 こたえを もとめる しきを えらぼう。",
       "choices": [
         {
           "id": "c1",
@@ -33,9 +33,10 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/dbfe5fc8d4c5e9cd.png"
+      "promptImage": "questions/sansu/g2/visuals/butterfly-growth.svg",
+      "promptSpeech": "はじめの 3びきと ふえた ぶんを あわせた ながさが、つぎの ひの 12ひきです。"
     },
-    "explanation": "図[ず]の □ の ぶぶんが、もんだいで きかれているところなので、12-3 になる。"
+    "explanation": "つぎの日[ひ]の 12ひきから、はじめの 3びきを ひくと、ふえた かずが わかります。しきは 12 − 3 です。"
   },
   {
     "id": "legacy.sansu.g2.math-2-19.21b3a867410a",
@@ -410,9 +411,10 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/d1e2067803d8a8da.png"
+      "promptImage": "questions/sansu/g2/visuals/candy-shared.svg",
+      "promptSpeech": "のこりの 8こ と あげた ぶんを あわせた ながさが、はじめの 25こです。"
     },
-    "explanation": "図[ず]の □ の ぶぶんが、もんだいで きかれているところなので、25-8 になる。"
+    "explanation": "はじめの 25こから、のこった 8こを ひくと、あげた かずが わかります。しきは 25 − 8 です。"
   },
   {
     "id": "legacy.sansu.g2.math-2-19.dad5e5ef231f",

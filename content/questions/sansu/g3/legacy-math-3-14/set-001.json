@@ -107,7 +107,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/f455391daa028f22.png"
+      "promptImage": "questions/legacy/f455391daa028f22.png",
+      "promptSpeech": "横線の上に3、下に4が書いてある。"
     },
     "explanation": "分数[ぶんすう]を読[よ]むときは、下[した]の数[かず]「分母[ぶんぼ]」から読[よ]む。「4分[ぶん]の3」が正[ただ]しいね。"
   },
@@ -140,7 +141,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/2b555d48c3d96335.png"
+      "promptImage": "questions/legacy/2b555d48c3d96335.png",
+      "promptSpeech": "0から1までを同じ長さに4つに分け、1のすぐ左の目もりにアがある。"
     },
     "explanation": "0から1までを 同[おな]じ長[なが]さに4つに 分[わ]けると、1区間[くかん]は1/4です。0から3区間[くかん] 進[すす]んだアは、3/4を 表[あらわ]します。"
   },
@@ -185,7 +187,8 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/7e865f61dd280a8f.png"
+      "promptImage": "questions/legacy/7e865f61dd280a8f.png",
+      "promptSpeech": "0から1までを同じ長さに7つに分けた。0から右へ2目もりがア、4目もりがイ、5目もりがウ。"
     },
     "explanation": "0から1までを 同[おな]じ長[なが]さに7つに 分[わ]けると、1区間[くかん]は1/7です。0から4区間[くかん] 進[すす]んだイは、4/7を 表[あらわ]します。"
   },
@@ -300,7 +303,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/7e878689ffdebcba.png"
+      "promptImage": "questions/legacy/7e878689ffdebcba.png",
+      "promptSpeech": "横に長いテープを同じ長さに区切った。左から、黄色、白、白。"
     },
     "explanation": "全体[ぜんたい]を 同[おな]じ大[おお]きさに3つに 分[わ]けています。色[いろ]のついた所[ところ]は その1つ分[ぶん]なので、1/3です。"
   },
@@ -333,7 +337,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/b3b4ed7280b42d6d.png"
+      "promptImage": "questions/legacy/b3b4ed7280b42d6d.png",
+      "promptSpeech": "横に長いテープをまん中で区切った。左は黄色、右は白。"
     },
     "explanation": "全体[ぜんたい]を 同[おな]じ大[おお]きさに2つに 分[わ]けています。色[いろ]のついた所[ところ]は その1つ分[ぶん]なので、1/2です。"
   },
@@ -362,7 +367,8 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/7339a7bf1f5d0eb1.png"
+      "promptImage": "questions/legacy/7339a7bf1f5d0eb1.png",
+      "promptSpeech": "0から1までを同じ長さに5つに分けた。0から右へ1目もりがア、3目もりがイ、4目もりがウ。"
     },
     "explanation": "0から1までを 同[おな]じ長[なが]さに5つに 分[わ]けると、1区間[くかん]は1/5です。0から3区間[くかん] 進[すす]んだイは、3/5を 表[あらわ]します。"
   },
@@ -425,7 +431,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/033355c748bf3d98.png"
+      "promptImage": "questions/legacy/033355c748bf3d98.png",
+      "promptSpeech": "0から1までを同じ長さに3つに分け、0のすぐ右の目もりにアがある。"
     },
     "explanation": "0から1までを 同[おな]じ長[なが]さに3つに 分[わ]けると、1区間[くかん]は1/3です。0から1区間[くかん] 進[すす]んだアは、1/3を 表[あらわ]します。"
   },

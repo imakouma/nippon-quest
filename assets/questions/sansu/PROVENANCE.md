@@ -72,3 +72,5 @@
 ## 問題量と難度の補強（2026-11-17）
 
 `g1/balance/` の10点、`g2/balance/half-shapes.svg`、`g3/balance/scale-160.svg` は、個数・分解・対応・等分・目盛りを基本図形と文字で示す独自教材図版。外部画像・教科書図・生成サービスは使用していない。既存独自図の再利用先も含め、学年別の `tasks/sansu-gN-balance-20261117.json` と検証記録に根拠を残す。権利台帳のhold状態は維持する。
+
+小2の `g2/visuals/butterfly-growth.svg` と `g2/visuals/candy-shared.svg` は、教材の数量を基に `scripts/generate-sansu-g2-visuals.ts` の長方形と文字で作図した線分図。再生成は `pnpm exec tsx scripts/generate-sansu-g2-visuals.ts --part-whole`。全体700に対して既知部分をそれぞれ175（3/12）、224（8/25）とし、未知の数を□で示す。外部素材・元画像の画素・既存の人物やドット絵は使っていない。

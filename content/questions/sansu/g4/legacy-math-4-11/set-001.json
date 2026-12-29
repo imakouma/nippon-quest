@@ -11,7 +11,8 @@
       "answers": ["16"],
       "template": "{{INPUT}}cm^2",
       "suffix": "cm^2",
-      "promptImage": "questions/legacy/b88e43762b3ab021.png"
+      "promptImage": "questions/legacy/b88e43762b3ab021.png",
+      "promptImageAlt": "正方形の上の辺と左の辺に、それぞれ4cmとある。"
     },
     "explanation": "正方形[せいほうけい]の面積[めんせき]は、「一辺 × 一辺」で求めることができます。 4cm × 4cm=16cm^2"
   },
@@ -64,9 +65,10 @@
       "answers": ["28"],
       "template": "{{INPUT}}cm^2",
       "suffix": "cm^2",
-      "promptImage": "questions/legacy/3ceb92134a26347a.png"
+      "promptImage": "questions/legacy/3ceb92134a26347a.png",
+      "promptImageAlt": "十字の形。まん中は一辺2cmの正方形で、上下左右に同じはばで3cmずつ出ている。"
     },
-    "explanation": "下の図のように、直線を２本引いて、３つの長方形[ちょうほうけい]に分けて考えてみよう。 真ん中の細長い長方形[ちょうほうけい]の面積[めんせき]は、(3+2+3)×2=16cm^2 のこり２つの長方形[ちょうほうけい]の面積[めんせき]は、2×3=6cm^2 これを合わせて、16+6+6=28cm^2"
+    "explanation": "まん中[なか]に、たてに長[なが]い長方形[ちょうほうけい]をとると、面積[めんせき]は (3+2+3)×2=16cm^2 です。左右[さゆう]にのこる長方形[ちょうほうけい]はそれぞれ2×3=6cm^2。あわせて16+6+6=28cm^2です。"
   },
   {
     "id": "legacy.sansu.g4.math-4-11.1a320db1d80d",
@@ -165,7 +167,8 @@
       "answers": ["9"],
       "template": "{{INPUT}}cm^2",
       "suffix": "cm^2",
-      "promptImage": "questions/legacy/5f3e991f2425b055.png"
+      "promptImage": "questions/legacy/5f3e991f2425b055.png",
+      "promptImageAlt": "上に横4ます、左にたて6ますをぬった形。左上の1ますはどちらの列にも入る。"
     },
     "explanation": "1 cm^2の大きさの正方形[せいほうけい]が、9こ あるので、この図の面積[めんせき]は 9 cm^2 です。"
   },
@@ -181,7 +184,8 @@
       "answers": ["15"],
       "template": "{{INPUT}}cm^2",
       "suffix": "cm^2",
-      "promptImage": "questions/legacy/1d3cf786d496c505.png"
+      "promptImage": "questions/legacy/1d3cf786d496c505.png",
+      "promptImageAlt": "横の辺が5cm、たての辺が3cmの長方形。"
     },
     "explanation": "長方形[ちょうほうけい]の面積[めんせき]は、「たて × 横」で求めることができます。 3cm × 5cm = 15cm^2"
   },
@@ -413,9 +417,10 @@
       "answers": ["95"],
       "template": "{{INPUT}}cm^2",
       "suffix": "cm^2",
-      "promptImage": "questions/legacy/d73b6f5751989aba.png"
+      "promptImage": "questions/legacy/d73b6f5751989aba.png",
+      "promptImageAlt": "横12cm、たて10cmの長方形の右下を、一辺5cmの正方形の形に切り取った図。下の辺は7cm、右の辺は5cm。"
     },
-    "explanation": "下の図のように、直線を１本引いて、２つの長方形[ちょうほうけい]に分けて考えてみよう。 左がわの長方形[ちょうほうけい]の面積[めんせき]は、10×7=70cm^2 右がわの正方形[せいほうけい]の面積[めんせき]は、5×5=25cm^2 これを合わせて、70+25=95cm^2"
+    "explanation": "たて10cm、横[よこ]12cmの長方形[ちょうほうけい]から、右下[みぎした]の一辺[いっぺん]5cmの正方形[せいほうけい]を引[ひ]きます。10×12−5×5=120−25=95cm^2です。"
   },
   {
     "id": "legacy.sansu.g4.math-4-11.cc8446383e1d",
@@ -497,7 +502,8 @@
       "answers": ["10"],
       "template": "{{INPUT}}cm^2",
       "suffix": "cm^2",
-      "promptImage": "questions/legacy/e1b00a5a492324d4.png"
+      "promptImage": "questions/legacy/e1b00a5a492324d4.png",
+      "promptImageAlt": "方眼にそって、横5ます、たて2ますの長方形に色がついている。"
     },
     "explanation": "1 cm^2の大きさの正方形[せいほうけい]が、10こ あるので、この図の面積[めんせき]は 10 cm^2 です。"
   },
@@ -584,7 +590,8 @@
       "answers": ["4"],
       "template": "{{INPUT}}cm^2",
       "suffix": "cm^2",
-      "promptImage": "questions/legacy/3e9e9163e7937568.png"
+      "promptImage": "questions/legacy/3e9e9163e7937568.png",
+      "promptImageAlt": "方眼にそって、横2ます、たて2ますの正方形に色がついている。"
     },
     "explanation": "1 cm^2の大きさの正方形[せいほうけい]が、4こ あるので、この図の面積[めんせき]は 4 cm^2 です。"
   },

@@ -174,7 +174,7 @@
       "answer": "c1",
       "shuffle": true,
       "promptImage": "questions/sansu/g5/visuals/average-4b88b8786d56.svg",
-      "promptImageAlt": "みさきさんの ５０m走３回の平均タイムを 求めよう。 1回目は10.4秒。2回目は9.4秒。3回目は10.2秒。ならして 同じにすると ？"
+      "promptSpeech": "みさきさんの ５０m走３回の平均タイムを 求めよう。 1回目は10.4秒。2回目は9.4秒。3回目は10.2秒。ならして 同じにすると ？"
     },
     "explanation": "平均は「合計÷個数」で求めることができる。 (10.4+9.4+10.2)÷3=10 秒"
   },
@@ -374,7 +374,7 @@
       "answer": "c1",
       "shuffle": true,
       "promptImage": "questions/sansu/g5/curriculum/mean-zero.svg",
-      "promptImageAlt": "4日間の本の数は6冊、0冊、8冊、2冊。"
+      "promptSpeech": "4日間の本の数は6冊、0冊、8冊、2冊。"
     },
     "explanation": "0冊[さつ]の日[ひ]も 1日[にち]として 数[かぞ]えます。合計[ごうけい]は 6＋0＋8＋2＝16冊[さつ]。16÷4＝4冊[さつ]です。"
   },
@@ -404,7 +404,7 @@
       "answer": "c1",
       "shuffle": true,
       "promptImage": "questions/sansu/g5/curriculum/mean-zero.svg",
-      "promptImageAlt": "4日間の本の数は6冊、0冊、8冊、2冊。"
+      "promptSpeech": "4日間の本の数は6冊、0冊、8冊、2冊。"
     },
     "explanation": "平均[へいきん]では 調[しら]べた日数[にっすう]で わります。火曜日[かようび]の 0冊[さつ]も データなので、4で わります。"
   },
@@ -434,7 +434,7 @@
       "answer": "c1",
       "shuffle": true,
       "promptImage": "questions/sansu/g5/curriculum/density.svg",
-      "promptImageAlt": "部屋Aは12平方メートルに6人、部屋Bは15平方メートルに9人。"
+      "promptSpeech": "部屋Aは12平方メートルに6人、部屋Bは15平方メートルに9人。"
     },
     "explanation": "Aは 6÷12＝0.5人[にん]、Bは 9÷15＝0.6人[にん]です。同[おな]じ1㎡あたりの 人数[にんずう]が 多[おお]いBが こんでいます。"
   },
@@ -464,7 +464,7 @@
       "answer": "c1",
       "shuffle": true,
       "promptImage": "questions/sansu/g5/curriculum/density.svg",
-      "promptImageAlt": "部屋Aは12平方メートルに6人、部屋Bは15平方メートルに9人。"
+      "promptSpeech": "部屋Aは12平方メートルに6人、部屋Bは15平方メートルに9人。"
     },
     "explanation": "一人[ひとり]あたりなので 面積[めんせき]を 人数[にんずう]で わります。12÷6＝2㎡です。"
   }
