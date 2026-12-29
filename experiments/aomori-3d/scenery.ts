@@ -403,9 +403,28 @@ export function clearRoad(model: Scenery, x: number, z: number, isRoad: (x: numb
   return adjusted;
 }
 
+const unchanged = new T.Matrix4();
+export function stampPlant(
+  plants: Scenery,
+  model: Scenery,
+  x: number,
+  z: number,
+  buildings: readonly T.Box3[],
+) {
+  if (!buildings.length) {
+    plants.stamp(model, unchanged);
+    return;
+  }
+  const nearby = buildings.filter(
+    ({ min, max }) => min.x < x + 2 && max.x > x - 2 && min.z < z + 2 && max.z > z - 2,
+  );
+  if (nearby.length && model.intersects(nearby)) fitInCell(plants, model, nearby, x, z);
+  else plants.stamp(model, unchanged);
+}
+
 // Keep the largest clear rectangle in the blocked tile, even beside two structures.
-function fitWall(plants: Scenery, wall: Scenery, nearby: readonly T.Box3[], x: number, z: number) {
-  const bounds = wall.bounds();
+function fitInCell(plants: Scenery, model: Scenery, nearby: readonly T.Box3[], x: number, z: number) {
+  const bounds = model.bounds();
   let spaces = [{ left: x - 0.49, right: x + 0.49, back: z - 0.49, front: z + 0.49 }];
   for (const { min, max } of nearby) {
     if (min.y > bounds.max.y || max.y < bounds.min.y) continue;
@@ -429,7 +448,7 @@ function fitWall(plants: Scenery, wall: Scenery, nearby: readonly T.Box3[], x: n
   const sz = Math.min(1, (front - back) / size.z);
   const fit = new T.Matrix4().makeScale(sx, 1, sz);
   fit.setPosition((left + right) / 2 - sx * center.x, 0, (back + front) / 2 - sz * center.z);
-  plants.stamp(wall, fit);
+  plants.stamp(model, fit);
 }
 
 export function buildVegetation(
@@ -574,7 +593,7 @@ export function buildVegetation(
     if (!tilePlants.intersects(nearby)) {
       plants.stamp(tilePlants, identity);
     } else if (id === RIDGE_TILE || id === PREFECTURE_BORDER_TILE) {
-      fitWall(plants, tilePlants, nearby, x, z);
+      fitInCell(plants, tilePlants, nearby, x, z);
     }
   }
   return plants.finish(treePaint);

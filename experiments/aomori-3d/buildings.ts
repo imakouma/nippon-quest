@@ -238,7 +238,10 @@ export function buildBuildings(scene: Scenery, source = field, landmarks: readon
       const d = Number(prop('h') ?? 1);
       addStructure(s, String(prop('kind')), x + (w - 1) / 2, y, z + (d - 1) / 2, w, d);
       const bounds = s.bounds();
-      if (!bounds.isEmpty() && (prop('kind') === 'tateana' || prop('kind') === 'takayuka')) {
+      if (
+        !bounds.isEmpty() &&
+        (prop('kind') === 'tateana' || prop('kind') === 'takayuka' || prop('kind') === 'longhouse')
+      ) {
         const size = bounds.getSize(new T.Vector3());
         if (size.x > w || size.z > d)
           s = fitLot(s, x + (w - 1) / 2, z + (d - 1) / 2 + Math.min(d, size.z) / 2, w, d);
@@ -254,6 +257,14 @@ export function buildBuildings(scene: Scenery, source = field, landmarks: readon
       const target = String(prop('targetMap'));
       entrance(s, x, y, z, target, regionId);
       if (target.endsWith('-town')) s = besideRoad(s, x, z, source, landmarks);
+      else {
+        const box = s.bounds();
+        if (landmarks.some((b) => b.intersectsBox(box))) {
+          // Keep the cave or secret gate on its own interaction tile.
+          const front = Math.min(z + 0.48, box.max.z);
+          s = fitLot(s, x, front, 0.96, front - z + 0.48);
+        }
+      }
     } else if (
       object.type === 'interPrefectureLink' &&
       prop('infrastructure') === 'tunnel' &&

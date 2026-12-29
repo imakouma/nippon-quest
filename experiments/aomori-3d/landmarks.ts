@@ -26,11 +26,22 @@ export function placeLandmark(object: (typeof field.landmarks)[number], source =
   let depth = Math.min(2.38, size.z * ratio);
   const front = y / tileSize - 0.5;
   const center = x / tileSize - 0.5;
+  // A model extends north from its entrance. Only a marker behind it with
+  // overlapping frontage limits that depth, regardless of map object order.
+  for (const other of source.landmarks) {
+    const gap = (y - other.y) / tileSize;
+    if (gap <= 0.03 || gap > depth + 0.03 || other.visible === false) continue;
+    const frame = frames[other.name];
+    if (!frame) continue;
+    const span = (frame.frame.w * landmarkPlacementScale(other.properties)) / tileSize;
+    if (Math.abs(x - other.x) / tileSize < (width + span) / 2) depth = Math.min(depth, gap - 0.03);
+  }
   // Preserve the original entrance and width. Stop the rear wall at the next road.
   for (let z = Math.floor(front - depth + 0.5); z + 0.5 < front; z++) {
     for (let x = Math.floor(center - width / 2 + 0.5); x < center + width / 2 + 0.5; x++) {
       const tile = tileAt(x, z);
-      if (tile === ROAD_TILE || tile === STAIRS_TILE) depth = Math.min(depth, front - z - 0.5);
+      if (tile === ROAD_TILE || tile === STAIRS_TILE || source.structureTiles.has(z * source.fieldWidth + x))
+        depth = Math.min(depth, front - z - 0.52);
     }
   }
   const scaleY = Math.min(ratio, (artwork.frame.h * unit * 1.14) / size.y);
