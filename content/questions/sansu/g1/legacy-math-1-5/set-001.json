@@ -32,7 +32,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/d081309126fab678.png"
+      "promptImage": "questions/legacy/d081309126fab678.png",
+      "promptSpeech": "うえの 4こ と したの 7この まる。したから うえに まるを うつして、10の まとまりを つくる ずです。"
     },
     "explanation": "4 に 7 のうち 6 をあわせると、10 のまとまりができる。 のこった 1 と 10 で、こたえは、11 になるね。"
   },
@@ -88,7 +89,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "ずをみて、つぎのけいさんの こたえを えらぼう。",
+      "prompt": "15 から 7 を ひくと、いくつですか。ずの まるを みて こたえを えらぼう。",
       "choices": [
         {
           "id": "c1",
@@ -109,7 +110,8 @@
       ],
       "answer": "c4",
       "shuffle": true,
-      "promptImage": "questions/legacy/c03cf27e48b1875f.png"
+      "promptImage": "questions/legacy/c03cf27e48b1875f.png",
+      "promptSpeech": "15この まるの うち、10こが わくの なかに あります。わくの なかから 7こ ひく ずです。"
     },
     "explanation": "15 を 10 と 5 にわけて、10 から 7 をひくと、3 になる。 3 と 5 をあわせて、8 だね。"
   },
@@ -125,7 +127,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "ずをみて、つぎのけいさんの こたえを えらぼう。",
+      "prompt": "12 から 4 を ひくと、いくつですか。ずの まるを みて こたえを えらぼう。",
       "choices": [
         {
           "id": "c1",
@@ -146,7 +148,8 @@
       ],
       "answer": "c3",
       "shuffle": true,
-      "promptImage": "questions/legacy/976adb76d6ad39d9.png"
+      "promptImage": "questions/legacy/976adb76d6ad39d9.png",
+      "promptSpeech": "12この まるの うち、10こが わくの なかに あります。わくの なかから 4こ ひく ずです。"
     },
     "explanation": "12 を 10 と 2 にわけて、10 から 4 をひくと、6 になる。6 と 2 をあわせて、8 だね。"
   },
@@ -162,7 +165,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "ずをみて、つぎのけいさんの こたえを えらぼう。",
+      "prompt": "9 に 3 を たすと、いくつですか。ずの まるを みて こたえを えらぼう。",
       "choices": [
         {
           "id": "c1",
@@ -183,7 +186,8 @@
       ],
       "answer": "c3",
       "shuffle": true,
-      "promptImage": "questions/legacy/f31bc2cb443655ab.png"
+      "promptImage": "questions/legacy/f31bc2cb443655ab.png",
+      "promptSpeech": "うえの 9こ と したの 3この まる。したから うえに まるを うつして、10の まとまりを つくる ずです。"
     },
     "explanation": "9 に 3 のうち 1 をあわせると、10 のまとまりができる。 のこった 2 と 10 で、こたえは、12 になるね。"
   },
@@ -199,7 +203,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "ずをみて、つぎのけいさんの こたえを えらぼう。",
+      "prompt": "6 に 8 を たすと、いくつですか。ずの まるを みて こたえを えらぼう。",
       "choices": [
         {
           "id": "c1",
@@ -220,7 +224,8 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/1b9f14c1258d6a28.png"
+      "promptImage": "questions/legacy/1b9f14c1258d6a28.png",
+      "promptSpeech": "うえの 6こ と したの 8この まる。したから うえに まるを うつして、10の まとまりを つくる ずです。"
     },
     "explanation": "6 に 8 のうち 4 をあわせると、10 のまとまりができる。のこった 4 と 10 で、こたえは、14 になるね。"
   },
@@ -236,7 +241,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "ずをみて、つぎのけいさんの こたえを えらぼう。",
+      "prompt": "18 から 9 を ひくと、いくつですか。ずの まるを みて こたえを えらぼう。",
       "choices": [
         {
           "id": "c1",
@@ -257,7 +262,8 @@
       ],
       "answer": "c4",
       "shuffle": true,
-      "promptImage": "questions/legacy/6ec35bcc985eed79.png"
+      "promptImage": "questions/legacy/6ec35bcc985eed79.png",
+      "promptSpeech": "18この まるの うち、10こが わくの なかに あります。わくの なかから 9こ ひく ずです。"
     },
     "explanation": "18 を 10 と 8 にわけて、10 から 9 をひくと、1 になる。 1 と 8 をあわせて、9 だね。"
   }

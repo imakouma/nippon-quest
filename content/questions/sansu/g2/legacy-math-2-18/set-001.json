@@ -28,7 +28,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/e01092184ac521a3.png"
+      "promptImage": "questions/legacy/e01092184ac521a3.png",
+      "promptSpeech": "よこながの はこと、さいころの ような はこ。どちらも てまえ、うえ、みぎの たいらな ところが あかく ぬられています。"
     },
     "explanation": "はこの平[たい]らな部分[ぶぶん]を面[めん]といいます。"
   },
@@ -61,7 +62,8 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/8fb1d13af78f16b5.png"
+      "promptImage": "questions/legacy/8fb1d13af78f16b5.png",
+      "promptSpeech": "よこながの はこと、さいころの ような はこ。どちらも かどと かどを むすぶ まっすぐな せんが あかく なっています。"
     },
     "explanation": "二[ふた]つの面[めん]が出会[であ]う、まっすぐな線[せん]の部分[ぶぶん]を辺[へん]といいます。"
   },
@@ -98,7 +100,8 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/9e2ff05e5b6071d1.png"
+      "promptImage": "questions/legacy/9e2ff05e5b6071d1.png",
+      "promptSpeech": "はこを ひらいた ずの まんなかが あかく、たてと よこが おなじ ながさです。どの かども ノートの かどと かさなります。"
     },
     "explanation": "正方形[せいほうけい]は、角[かく]が ぜんぶ 直角[ちょっかく]で、へんの 長[なが]さが ぜんぶ おなじ 四角形[しかくけい]。"
   },
@@ -127,9 +130,10 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/15e7c657c809ba53.png"
+      "promptImage": "questions/legacy/15e7c657c809ba53.png",
+      "promptSpeech": "①は よこながの はこ、②は さいころの ような はこです。アは どこも おなじ かたちと おおきさで、イは まんなかが よこに ながく、さゆうが みじかく なっています。"
     },
-    "explanation": "①のはこを辺[へん]にそって切[き]り開[ひら]くと、六[むっ]つの面[めん]がつながったイの形[かたち]になります。"
+    "explanation": "①は よこに 長[なが]い はこです。イには よこに 長[なが]い 面[めん]が あり、組[く]み立[た]てると ①の はこに なります。"
   },
   {
     "id": "legacy.sansu.g2.math-2-18.15345bd2561f",
@@ -160,7 +164,8 @@
       ],
       "answer": "c3",
       "shuffle": true,
-      "promptImage": "questions/legacy/8aa379c7e771015f.png"
+      "promptImage": "questions/legacy/8aa379c7e771015f.png",
+      "promptSpeech": "よこながの はこと、さいころの ような はこ。どちらも まっすぐな せんが あつまる かどに あかい てんが あります。"
     },
     "explanation": "辺[へん]が集[あつ]まる角[かど]の点[てん]を、頂点[ちょうてん]といいます。"
   },
@@ -182,7 +187,8 @@
       ],
       "template": "{{INPUT}} つ",
       "suffix": "つ",
-      "promptImage": "questions/legacy/3d971ed8d56ec052.png"
+      "promptImage": "questions/legacy/3d971ed8d56ec052.png",
+      "promptImageAlt": "①は よこながの はこ。②は さいころの ような はこ。どちらも まえと うえと みぎが みえています。"
     },
     "explanation": "上[うえ]と下[した]、前[まえ]とうしろ、左[ひだり]と右[みぎ]に 2まいずつ 面[めん]があります。2＋2＋2＝6まいです。"
   },
@@ -219,9 +225,10 @@
       ],
       "answer": "c4",
       "shuffle": true,
-      "promptImage": "questions/legacy/4b8eb3687dafbe36.png"
+      "promptImage": "questions/legacy/4b8eb3687dafbe36.png",
+      "promptSpeech": "はこを ひらいた ずです。うえから ①、③、⑤、⑥が たてに ならび、③の ひだりに ②、みぎに ④が ついています。"
     },
-    "explanation": "はこの形[かたち]の ちょうど はんたいがわの 面[めん]が、おなじ 形[かたち]と 大[おお]きさです。"
+    "explanation": "はこを 組[く]み立[た]てると、③と ⑥が むかいあいます。むかいあう 面[めん]の 形[かたち]と 大[おお]きさは 同[おな]じです。"
   },
   {
     "id": "legacy.sansu.g2.math-2-18.70d5488d88e8",
@@ -248,9 +255,10 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/15e7c657c809ba53.png"
+      "promptImage": "questions/legacy/15e7c657c809ba53.png",
+      "promptSpeech": "①は よこながの はこ、②は さいころの ような はこです。アは どこも おなじ かたちと おおきさで、イは まんなかが よこに ながく、さゆうが みじかく なっています。"
     },
-    "explanation": "②のはこを辺[へん]にそって切[き]り開[ひら]くと、六[むっ]つの面[めん]がつながったアの形[かたち]になります。"
+    "explanation": "②の はこは どの 面[めん]も 同[おな]じ 大[おお]きさの 正方形[せいほうけい]です。アは 6つの 面[めん]が どれも 同[おな]じ 大[おお]きさの 正方形[せいほうけい]です。"
   },
   {
     "id": "legacy.sansu.g2.math-2-18.7155a7b84537",
@@ -270,7 +278,8 @@
       ],
       "template": "7cmの へんは ぜんぶで いくつ ありますか。 {{INPUT}} 本",
       "suffix": "本",
-      "promptImage": "questions/legacy/5081e4e93998b1b0.png"
+      "promptImage": "questions/legacy/5081e4e93998b1b0.png",
+      "promptImageAlt": "はこの よこは 7センチメートル、たかさは 7センチメートル、おくゆきも 7センチメートルです。"
     },
     "explanation": "はこの形[かたち]は すべて 7cmの へんで できています。へんの かずは ぜんぶで 12本[ほん]です。"
   },
@@ -286,13 +295,14 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "①や ②の はこの形[かたち]には、へんは ぜんぶで いくつ ありますか。",
+      "prompt": "①と ②の はこには、それぞれ へんが 何本[なんぼん] ずつ ありますか。",
       "answers": [
         "12"
       ],
-      "template": "{{INPUT}} つ",
-      "suffix": "つ",
-      "promptImage": "questions/legacy/3d971ed8d56ec052.png"
+      "template": "{{INPUT}} ほん",
+      "suffix": "ほん",
+      "promptImage": "questions/legacy/3d971ed8d56ec052.png",
+      "promptImageAlt": "①は よこながの はこ。②は さいころの ような はこ。どちらも まえと うえと みぎが みえています。"
     },
     "explanation": "上[うえ]の 面[めん]の まわりに 4本[ほん]、下[した]に 4本[ほん]、上[うえ]と下[した]を つなぐ 4本[ほん]。4＋4＋4＝12本[ほん]です。"
   },
@@ -329,9 +339,10 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/4b8eb3687dafbe36.png"
+      "promptImage": "questions/legacy/4b8eb3687dafbe36.png",
+      "promptSpeech": "はこを ひらいた ずです。うえから ①、③、⑤、⑥が たてに ならび、③の ひだりに ②、みぎに ④が ついています。"
     },
-    "explanation": "はこの形[かたち]の ちょうど はんたいがわの 面[めん]が、おなじ 形[かたち]と 大[おお]きさです。"
+    "explanation": "はこを 組[く]み立[た]てると、②と ④が むかいあいます。むかいあう 面[めん]の 形[かたち]と 大[おお]きさは 同[おな]じです。"
   },
   {
     "id": "legacy.sansu.g2.math-2-18.9a9bffdf1e95",
@@ -366,9 +377,10 @@
       ],
       "answer": "c3",
       "shuffle": true,
-      "promptImage": "questions/legacy/4b8eb3687dafbe36.png"
+      "promptImage": "questions/legacy/4b8eb3687dafbe36.png",
+      "promptSpeech": "はこを ひらいた ずです。うえから ①、③、⑤、⑥が たてに ならび、③の ひだりに ②、みぎに ④が ついています。"
     },
-    "explanation": "はこの形[かたち]の ちょうど はんたいがわの 面[めん]が、おなじ 形[かたち]と 大[おお]きさです。"
+    "explanation": "はこを 組[く]み立[た]てると、①と ⑤が むかいあいます。むかいあう 面[めん]の 形[かたち]と 大[おお]きさは 同[おな]じです。"
   },
   {
     "id": "legacy.sansu.g2.math-2-18.a5ca028cf20c",
@@ -382,13 +394,14 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "①や ②の はこの形[かたち]には、ちょう点[てん]は ぜんぶで いくつ ありますか。",
+      "prompt": "①と ②の はこには、それぞれ ちょう点[てん]が いくつ ずつ ありますか。",
       "answers": [
         "8"
       ],
       "template": "{{INPUT}} つ",
       "suffix": "つ",
-      "promptImage": "questions/legacy/3d971ed8d56ec052.png"
+      "promptImage": "questions/legacy/3d971ed8d56ec052.png",
+      "promptImageAlt": "①は よこながの はこ。②は さいころの ような はこ。どちらも まえと うえと みぎが みえています。"
     },
     "explanation": "上[うえ]の 面[めん]に 4つ、下[した]の 面[めん]に 4つの ちょう点[てん]があります。4＋4＝8つです。"
   },
@@ -425,7 +438,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/2274b006b972fbec.png"
+      "promptImage": "questions/legacy/2274b006b972fbec.png",
+      "promptSpeech": "はこを ひらいた ずの まんなかが あかく、よこが たてより ながく なっています。どの かども ノートの かどと かさなります。"
     },
     "explanation": "長方形[ちょうほうけい]は、角[かく]が ぜんぶ 直角[ちょっかく]の 四角形[しかくけい]。"
   },
@@ -447,7 +461,8 @@
       ],
       "template": "{{INPUT}} つ",
       "suffix": "つ",
-      "promptImage": "questions/legacy/3d971ed8d56ec052.png"
+      "promptImage": "questions/legacy/3d971ed8d56ec052.png",
+      "promptImageAlt": "①は よこながの はこ。②は さいころの ような はこ。どちらも まえと うえと みぎが みえています。"
     },
     "explanation": "上[うえ]と下[した]、前[まえ]とうしろ、左[ひだり]と右[みぎ]に 2まいずつ 面[めん]があります。2＋2＋2＝6まいです。"
   },
@@ -469,7 +484,8 @@
       ],
       "template": "10cmの へんは ぜんぶで いくつ ありますか。 {{INPUT}} つ",
       "suffix": "つ",
-      "promptImage": "questions/legacy/3dcdc1a8b39dc9d1.png"
+      "promptImage": "questions/legacy/3dcdc1a8b39dc9d1.png",
+      "promptImageAlt": "はこの よこは 10センチメートル、たかさは 6センチメートル、おくゆきは 7センチメートルです。"
     },
     "explanation": "10cmの 辺[へん]は 同[おな]じ 向[む]きの 4本[ほん]です。上[うえ]に 2本[ほん]、下[した]に 2本[ほん]あるので、2＋2＝4本[ほん]です。"
   },

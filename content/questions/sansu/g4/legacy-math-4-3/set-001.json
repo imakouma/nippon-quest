@@ -152,10 +152,10 @@
     "unit": "sansu.g4.legacy-math-4-3",
     "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_3", "reviewed:structural-v1"],
     "payload": {
-      "prompt": "次[つぎ]の計算[けいさん]をしましょう。 80÷2 =",
+      "prompt": "筆算[ひっさん]で 80÷2 を 計算[けいさん]しましょう。",
       "answers": ["40"]
     },
-    "explanation": "大[おお]きい位[くらい]から順[じゅん]にわり、わられる数[かず]と商[しょう]の小数点[しょうすうてん]をそろえます。80÷2=40。40×2=80と、かけ算[ざん]でも確[たし]かめられます。"
+    "explanation": "十の位[くらい]は 8÷2＝4、一の位[くらい]は 0÷2＝0。商[しょう]は 40です。40×2＝80で たしかめられます。"
   },
   {
     "id": "legacy.sansu.g4.math-4-3.a17cfaa9ac6f",

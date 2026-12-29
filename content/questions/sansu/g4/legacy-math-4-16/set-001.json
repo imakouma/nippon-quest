@@ -28,7 +28,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/5cdfb936492091dd.png"
+      "promptImage": "questions/legacy/5cdfb936492091dd.png",
+      "promptSpeech": "長方形の箱をななめ上から見た図。手前の面と上の面と右の面が見え、かくれた辺は点線でかいてある。"
     },
     "explanation": "見取図[みとりず]は、立体[りったい]の形[かたち]がわかるようにかいた図[ず]です。正面[しょうめん]だけでは見[み]えない奥行[おくゆ]きも表[あらわ]します。"
   },
@@ -40,7 +41,7 @@
     "unit": "sansu.g4.legacy-math-4-16",
     "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_16", "reviewed:structural-v1"],
     "payload": {
-      "prompt": "下の図の直方体で、面ABCDと平行な面の組み合わせとして、正しいものをえらぼう。",
+      "prompt": "図[ず]の直方体[ちょくほうたい]で、面[めん]ABCDと平行[へいこう]な面[めん]をすべてあげたものは、どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -61,7 +62,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/c524bfd814b27375.png"
+      "promptImage": "questions/legacy/c524bfd814b27375.png",
+      "promptSpeech": "下の面は手前左から右へA、B、おくの左から右へD、C。それぞれの真上が順にE、F、H、G。"
     },
     "explanation": "平行はどこまでのばしても、交わらない関係のこと。面ABCDと平行な面は、面EFGHになる。"
   },
@@ -73,7 +75,7 @@
     "unit": "sansu.g4.legacy-math-4-16",
     "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_16", "reviewed:structural-v1"],
     "payload": {
-      "prompt": "下の図の直方体で、面ABCDと垂直な面の組み合わせとして、正しいものをえらぼう。",
+      "prompt": "図[ず]の直方体[ちょくほうたい]で、面[めん]ABCDと垂直[すいちょく]な面[めん]をすべてあげたものは、どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -94,7 +96,8 @@
       ],
       "answer": "c3",
       "shuffle": true,
-      "promptImage": "questions/legacy/c524bfd814b27375.png"
+      "promptImage": "questions/legacy/c524bfd814b27375.png",
+      "promptSpeech": "下の面は手前左から右へA、B、おくの左から右へD、C。それぞれの真上が順にE、F、H、G。"
     },
     "explanation": "垂直は直角[ちょっかく]（90度）をつくって、交わる関係のこと。面ABCDと垂直な面は、面ABFE、面BCGF、面CDHG、面ADHEになる。"
   },
@@ -108,7 +111,8 @@
     "payload": {
       "prompt": "立方体や直方体の頂点の数は、いくつになるでしょう。",
       "answers": ["8"],
-      "promptImage": "questions/legacy/994afa11348e8e10.png"
+      "promptImage": "questions/legacy/994afa11348e8e10.png",
+      "promptImageAlt": "横長の箱と、どの辺も同じ長さの箱。見えない辺は点線でかいてある。"
     },
     "explanation": "上[うえ]の面[めん]の頂点[ちょうてん]が4つ、下[した]の面[めん]の頂点[ちょうてん]が4つあります。4+4=8で、全部[ぜんぶ]で8つです。"
   },
@@ -141,7 +145,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/5cdfb936492091dd.png"
+      "promptImage": "questions/legacy/5cdfb936492091dd.png",
+      "promptSpeech": "長方形の箱をななめ上から見た図。手前の面と上の面と右の面が見え、かくれた辺は点線でかいてある。"
     },
     "explanation": "長方形[ちょうほうけい]や 長方形[ちょうほうけい]と正方形[せいほうけい]で囲まれた立体を、「直方体」という。"
   },
@@ -156,7 +161,8 @@
       "prompt": "えりさんの家を点B、はなさんの家を点Cとします。",
       "answers": ["200", "500"],
       "template": "点Aをもとにして、点Cの位置を表すと、どうなるでしょう。 点C（北に{{INPUT}}m , 東に{{INPUT}}m）",
-      "promptImage": "questions/legacy/83ac435bb3df9d89.png"
+      "promptImage": "questions/legacy/83ac435bb3df9d89.png",
+      "promptImageAlt": "左下が点A。右が東、上が北で、1ますは100m。Aから右へ2ます、上へ6ますにB。Aから右へ5ます、上へ2ますにC。"
     },
     "explanation": "点[てん]Aから、北[きた]と東[ひがし]への移動[いどう]を別々[べつべつ]に読[よ]みます。北[きた]に200m、東[ひがし]に500mです。順番[じゅんばん]を入[い]れかえないようにします。"
   },
@@ -172,7 +178,8 @@
       "answers": ["2"],
       "template": "展開図の辺CDの長さは、何cm になるでしょう。 {{INPUT}}cm",
       "suffix": "cm",
-      "promptImage": "questions/legacy/15ad5d3dec9a0b9a.png"
+      "promptImage": "questions/legacy/15ad5d3dec9a0b9a.png",
+      "promptImageAlt": "箱は横4cm、おく行き7cm、高さ2cm。展開図は長さ7cmの長方形をはばがせまい、広い、せまい、広いの順に横にならべた。右はしの面の下がGH。左から2番目の面の下についた長方形の左の辺がCD。"
     },
     "explanation": "辺CDは、組み立てた時に 見取り図の「高さ」になるところなので、2cm になる。"
   },
@@ -205,7 +212,8 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/2d332614c46acff4.png"
+      "promptImage": "questions/legacy/2d332614c46acff4.png",
+      "promptSpeech": "横に長方形が4つならぶ。左から2番目の長方形の上と下に、長方形が1つずつつながっている。"
     },
     "explanation": "下の図のような、立体を切り開いた図のことを 「展開図」という。"
   },
@@ -217,7 +225,7 @@
     "unit": "sansu.g4.legacy-math-4-16",
     "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_16", "reviewed:structural-v1"],
     "payload": {
-      "prompt": "下の図の直方体で、辺BCと垂直な辺の組み合わせとして、正しいものをえらぼう。",
+      "prompt": "図[ず]の直方体[ちょくほうたい]で、辺[へん]BCと垂直[すいちょく]な辺[へん]をすべてあげたものは、どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -238,7 +246,8 @@
       ],
       "answer": "c3",
       "shuffle": true,
-      "promptImage": "questions/legacy/c524bfd814b27375.png"
+      "promptImage": "questions/legacy/c524bfd814b27375.png",
+      "promptSpeech": "下の面は手前左から右へA、B、おくの左から右へD、C。それぞれの真上が順にE、F、H、G。"
     },
     "explanation": "垂直[すいちょく]な辺[へん]は、直角[ちょっかく]に交[まじ]わります。辺[へん]BCの端[はし]の点[てん]Bでは辺[へん]ABと辺[へん]BF、点[てん]Cでは辺[へん]CDと辺[へん]CGが直角[ちょっかく]に交[まじ]わるので、この4本[ほん]を選[えら]びます。"
   },
@@ -271,7 +280,8 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/3463e7519bbe5ed5.png"
+      "promptImage": "questions/legacy/3463e7519bbe5ed5.png",
+      "promptSpeech": "箱の形で、どの面も同じ大きさの正方形。見えない辺は点線でかいてある。"
     },
     "explanation": "6つの面[めん]がすべて同[おな]じ大[おお]きさの正方形[せいほうけい]でできた立体[りったい]が立方体[りっぽうたい]です。辺[へん]の長[なが]さもすべて等[ひと]しくなります。"
   },
@@ -304,7 +314,8 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/e829f68485991c3a.png"
+      "promptImage": "questions/legacy/e829f68485991c3a.png",
+      "promptSpeech": "正方形が横に4つ。上の点は左からK、L、M、N、C。下の点はJ、G、F、E、D。辺NCの上に正方形があり、左上がA、右上がB。辺JGの下にも正方形があり、左下がI、右下がH。"
     },
     "explanation": "展開図を辺NC、辺NE、辺MFで順番におりまげると、辺ABは辺MLと重なる。"
   },
@@ -337,7 +348,8 @@
       ],
       "answer": "c3",
       "shuffle": true,
-      "promptImage": "questions/legacy/c524bfd814b27375.png"
+      "promptImage": "questions/legacy/c524bfd814b27375.png",
+      "promptSpeech": "下の面は手前左から右へA、B、おくの左から右へD、C。それぞれの真上が順にE、F、H、G。"
     },
     "explanation": "垂直は直角[ちょっかく]（90度）をつくって、交わる関係のこと。辺ABと垂直な辺は、辺AD、辺BC、辺AE、辺BFになる。"
   },
@@ -370,7 +382,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/e829f68485991c3a.png"
+      "promptImage": "questions/legacy/e829f68485991c3a.png",
+      "promptSpeech": "正方形が横に4つ。上の点は左からK、L、M、N、C。下の点はJ、G、F、E、D。辺NCの上に正方形があり、左上がA、右上がB。辺JGの下にも正方形があり、左下がI、右下がH。"
     },
     "explanation": "展開図を辺JG、辺LG、辺MF、辺NE で順番におりまげると、辺IJは辺EDと重なる。"
   },
@@ -385,7 +398,8 @@
       "prompt": "えりさんの家を点B、はなさんの家を点Cとします。",
       "answers": ["600", "200"],
       "template": "点Aをもとにして、点Bの位置[いち]を表すと、どうなるでしょう。 点B（北に{{INPUT}}m , 東に{{INPUT}}m）",
-      "promptImage": "questions/legacy/83ac435bb3df9d89.png"
+      "promptImage": "questions/legacy/83ac435bb3df9d89.png",
+      "promptImageAlt": "左下が点A。右が東、上が北で、1ますは100m。Aから右へ2ます、上へ6ますにB。Aから右へ5ます、上へ2ますにC。"
     },
     "explanation": "点[てん]Aから、北[きた]と東[ひがし]への移動[いどう]を別々[べつべつ]に読[よ]みます。北[きた]に600m、東[ひがし]に200mです。順番[じゅんばん]を入[い]れかえないようにします。"
   },
@@ -418,7 +432,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/e829f68485991c3a.png"
+      "promptImage": "questions/legacy/e829f68485991c3a.png",
+      "promptSpeech": "正方形が横に4つ。上の点は左からK、L、M、N、C。下の点はJ、G、F、E、D。辺NCの上に正方形があり、左上がA、右上がB。辺JGの下にも正方形があり、左下がI、右下がH。"
     },
     "explanation": "展開図を辺NC、辺NEで おりまげると、点Aは点Mと重なる。"
   },
@@ -430,7 +445,7 @@
     "unit": "sansu.g4.legacy-math-4-16",
     "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_16", "reviewed:structural-v1"],
     "payload": {
-      "prompt": "下の図の直方体で、辺BCと平行な辺の組み合わせとして、正しいものをえらぼう。",
+      "prompt": "図[ず]の直方体[ちょくほうたい]で、辺[へん]BCと平行[へいこう]な辺[へん]をすべてあげたものは、どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -451,7 +466,8 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/c524bfd814b27375.png"
+      "promptImage": "questions/legacy/c524bfd814b27375.png",
+      "promptSpeech": "下の面は手前左から右へA、B、おくの左から右へD、C。それぞれの真上が順にE、F、H、G。"
     },
     "explanation": "平行はどこまでのばしても、交わらない関係のこと。辺BCと平行な辺は、辺AD、辺EH、辺FGになる。"
   },
@@ -465,7 +481,8 @@
     "payload": {
       "prompt": "立方体や直方体の辺の数は、いくつになるでしょう。",
       "answers": ["12"],
-      "promptImage": "questions/legacy/994afa11348e8e10.png"
+      "promptImage": "questions/legacy/994afa11348e8e10.png",
+      "promptImageAlt": "横長の箱と、どの辺も同じ長さの箱。見えない辺は点線でかいてある。"
     },
     "explanation": "上[うえ]の面[めん]に4本[ほん]、下[した]の面[めん]に4本[ほん]、上下[じょうげ]をつなぐ辺[へん]が4本[ほん]あります。4+4+4=12本[ほん]です。"
   },
@@ -480,7 +497,8 @@
       "prompt": "横が10cm、たてが7cm、高さ6cmの直方体があります。",
       "answers": ["10", "7", "0"],
       "template": "点Aをもとにして、点Hの位置を表すと、どうなるでしょう。 点H（横{{INPUT}}cm , たて{{INPUT}}cm , 高さ{{INPUT}}cm）",
-      "promptImage": "questions/legacy/0bf08d307a773e9d.png"
+      "promptImage": "questions/legacy/0bf08d307a773e9d.png",
+      "promptImageAlt": "手前の面で左下がA、左上がB、右上がC、右下がD。それぞれのおくがE、F、G、H。横は右向き、たてはおく向き、高さは上向き。赤い点はH。"
     },
     "explanation": "点[てん]Aを出発点[しゅっぱつてん]にして、横[よこ]・たて・高[たか]さを別々[べつべつ]に読[よ]みます。横[よこ]10cm、たて7cm、高[たか]さ0cmです。移動[いどう]しない方向[ほうこう]は0と表[あらわ]します。"
   },
@@ -513,9 +531,10 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/e829f68485991c3a.png"
+      "promptImage": "questions/legacy/e829f68485991c3a.png",
+      "promptSpeech": "正方形が横に4つ。上の点は左からK、L、M、N、C。下の点はJ、G、F、E、D。辺NCの上に正方形があり、左上がA、右上がB。辺JGの下にも正方形があり、左下がI、右下がH。"
     },
-    "explanation": "展開図を辺JG、辺LG、辺MFと順番におりまげると、点Jは点Dと重なる。"
+    "explanation": "横[よこ]にならぶ4つの面[めん]を、辺[へん]LG、MF、NEで折[お]ります。左[ひだり]はしの辺[へん]KJと右[みぎ]はしの辺[へん]CDが重[かさ]なるので、点[てん]Jは点[てん]Dと重[かさ]なります。"
   },
   {
     "id": "legacy.sansu.g4.math-4-16.c5ae4b063275",
@@ -546,7 +565,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/12a97f7842db7f09.png"
+      "promptImage": "questions/legacy/12a97f7842db7f09.png",
+      "promptSpeech": "長方形が横に4つ。上の点は左からA、N、K、J、I。下の点はB、C、F、G、H。左から2番目の長方形の上と下に長方形が1つずつつながる。"
     },
     "explanation": "辺ABは、組み立てたとき、展開図でちょうど反対側にある 辺IHと重なる。"
   },
@@ -560,7 +580,8 @@
     "payload": {
       "prompt": "立方体や直方体の面の数は、いくつになるでしょう。",
       "answers": ["6"],
-      "promptImage": "questions/legacy/994afa11348e8e10.png"
+      "promptImage": "questions/legacy/994afa11348e8e10.png",
+      "promptImageAlt": "横長の箱と、どの辺も同じ長さの箱。見えない辺は点線でかいてある。"
     },
     "explanation": "上[うえ]と下[した]、前[まえ]と後[うし]ろ、左[ひだり]と右[みぎ]の3組[くみ]です。2×3=6で、面[めん]は6つあります。"
   },
@@ -576,7 +597,8 @@
       "answers": ["4"],
       "template": "展開図の辺GHの長さは、何cm になるでしょう。 {{INPUT}}cm",
       "suffix": "cm",
-      "promptImage": "questions/legacy/15ad5d3dec9a0b9a.png"
+      "promptImage": "questions/legacy/15ad5d3dec9a0b9a.png",
+      "promptImageAlt": "箱は横4cm、おく行き7cm、高さ2cm。展開図は長さ7cmの長方形をはばがせまい、広い、せまい、広いの順に横にならべた。右はしの面の下がGH。左から2番目の面の下についた長方形の左の辺がCD。"
     },
     "explanation": "辺GHは、組み立てた時に 見取り図の「横」になるところなので、4cm になる。"
   },
@@ -588,7 +610,7 @@
     "unit": "sansu.g4.legacy-math-4-16",
     "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_16", "reviewed:structural-v1"],
     "payload": {
-      "prompt": "下の図の直方体で、辺ABと平行な辺の組み合わせとして、正しいものをえらぼう。",
+      "prompt": "図[ず]の直方体[ちょくほうたい]で、辺[へん]ABと平行[へいこう]な辺[へん]をすべてあげたものは、どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -609,7 +631,8 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/c524bfd814b27375.png"
+      "promptImage": "questions/legacy/c524bfd814b27375.png",
+      "promptSpeech": "下の面は手前左から右へA、B、おくの左から右へD、C。それぞれの真上が順にE、F、H、G。"
     },
     "explanation": "平行はどこまでのばしても、交わらない関係のこと。辺ABと平行な辺は、辺DC、辺EF、辺HGになる。"
   },
@@ -624,7 +647,8 @@
       "prompt": "横が10cm、たてが7cm、高さ6cmの直方体があります。",
       "answers": ["10", "0", "6"],
       "template": "点Aをもとにして、点Cの位置を表すと、どうなるでしょう。 点C（横{{INPUT}}cm , たて{{INPUT}}cm , 高さ{{INPUT}}cm）",
-      "promptImage": "questions/legacy/503859bc658fb6e3.png"
+      "promptImage": "questions/legacy/503859bc658fb6e3.png",
+      "promptImageAlt": "手前の面で左下がA、左上がB、右上がC、右下がD。それぞれのおくがE、F、G、H。横は右向き、たてはおく向き、高さは上向き。赤い点はC。"
     },
     "explanation": "点[てん]Aを出発点[しゅっぱつてん]にして、横[よこ]・たて・高[たか]さを別々[べつべつ]に読[よ]みます。横[よこ]10cm、たて0cm、高[たか]さ6cmです。移動[いどう]しない方向[ほうこう]は0と表[あらわ]します。"
   },
@@ -639,7 +663,8 @@
       "prompt": "横が10cm、たてが7cm、高さ6cmの直方体があります。",
       "answers": ["10", "7", "6"],
       "template": "点Aをもとにして、点Gの位置を表すと、どうなるでしょう。 点G（横{{INPUT}}cm , たて{{INPUT}}cm , 高さ{{INPUT}}cm）",
-      "promptImage": "questions/legacy/e5f3edbf56eae5ea.png"
+      "promptImage": "questions/legacy/e5f3edbf56eae5ea.png",
+      "promptImageAlt": "手前の面で左下がA、左上がB、右上がC、右下がD。それぞれのおくがE、F、G、H。横は右向き、たてはおく向き、高さは上向き。赤い点はG。"
     },
     "explanation": "点[てん]Aを出発点[しゅっぱつてん]にして、横[よこ]・たて・高[たか]さを別々[べつべつ]に読[よ]みます。横[よこ]10cm、たて7cm、高[たか]さ6cmです。移動[いどう]しない方向[ほうこう]は0と表[あらわ]します。"
   }

@@ -881,8 +881,8 @@
   },
   {
     "id": "legacy.sansu.g2.math-2-19.1ea0d324882c",
-    "decision": "existing-visual",
-    "reason": "既存の図版を維持"
+    "decision": "illustrated",
+    "reason": "はじめの 3びきと ふえた ぶんを あわせた ながさが、つぎの ひの 12ひきです。"
   },
   {
     "id": "legacy.sansu.g2.math-2-19.21b3a867410a",
@@ -951,8 +951,8 @@
   },
   {
     "id": "legacy.sansu.g2.math-2-19.d44344cec574",
-    "decision": "existing-visual",
-    "reason": "既存の図版を維持"
+    "decision": "illustrated",
+    "reason": "のこりの 8こ と あげた ぶんを あわせた ながさが、はじめの 25こです。"
   },
   {
     "id": "legacy.sansu.g2.math-2-19.dad5e5ef231f",

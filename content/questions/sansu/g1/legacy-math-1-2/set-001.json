@@ -36,11 +36,12 @@
       "answers": [
         "8"
       ],
-      "template": "{{INPUT}}ひき",
-      "suffix": "ひき",
-      "promptImage": "questions/legacy/af203523a17c1f87.png"
+      "template": "{{INPUT}}ぴき",
+      "suffix": "ぴき",
+      "promptImage": "questions/legacy/af203523a17c1f87.png",
+      "promptImageAlt": "ひだりから、いぬ、いぬ、いぬ、いぬ、ねこ、ねこ、ねこ、ねこ。"
     },
-    "explanation": "いぬが 4ひき、ねこが 4ひき います。あわせるので 4 + 4 = 8。ぜんぶで 8ひきです。"
+    "explanation": "いぬが 4ひき、ねこが 4ひき います。あわせるので 4 + 4 = 8。ぜんぶで 8ぴきです。"
   },
   {
     "id": "legacy.sansu.g1.math-1-2.477bb611b8fb",
@@ -60,7 +61,8 @@
       ],
       "template": "{{INPUT}}だい",
       "suffix": "だい",
-      "promptImage": "questions/legacy/86197bfe17a56520.png"
+      "promptImage": "questions/legacy/86197bfe17a56520.png",
+      "promptImageAlt": "ひだりから、あかい くるま、あかい くるま、きいろい ばす、きいろい ばす、きいろい ばす、きいろい ばす。"
     },
     "explanation": "くるまが 2だい、ばすが 4だい あります。あわせるので 2 + 4 = 6。ぜんぶで 6だいです。"
   },
@@ -82,7 +84,8 @@
       ],
       "template": "{{INPUT}}ひき",
       "suffix": "ひき",
-      "promptImage": "questions/legacy/be0d25c0182e899c.png"
+      "promptImage": "questions/legacy/be0d25c0182e899c.png",
+      "promptImageAlt": "ひだりから、いぬ、いぬ、ねこ、ねこ。"
     },
     "explanation": "いぬが 2ひき、ねこが 2ひき います。あわせるので 2 + 2 = 4。ぜんぶで 4ひきです。"
   },
@@ -125,7 +128,8 @@
       ],
       "template": "{{INPUT}}つ",
       "suffix": "つ",
-      "promptImage": "questions/legacy/fb77ef976350a4a5.png"
+      "promptImage": "questions/legacy/fb77ef976350a4a5.png",
+      "promptImageAlt": "ひだりから、りんご、りんご、ばなな、ばなな、ばなな。"
     },
     "explanation": "りんごが 2つ、ばななが 3ぼん あります。くだものを あわせるので 2 + 3 = 5。ぜんぶで 5つです。"
   },
@@ -210,7 +214,8 @@
         "4"
       ],
       "template": "{{INPUT}} + 1 = {{INPUT}}",
-      "promptImage": "questions/legacy/e129e59ab68c4fae.png"
+      "promptImage": "questions/legacy/e129e59ab68c4fae.png",
+      "promptImageAlt": "ひだりから、あかい くるま、あかい くるま、あかい くるま、きいろい ばす。"
     },
     "explanation": "くるまの 3だいと ばすの 1だいを あわせます。しきは 3 + 1 = 4。はじめの あなに 3、こたえの あなに 4を いれます。"
   },
@@ -232,7 +237,8 @@
         "6"
       ],
       "template": "2 + {{INPUT}} = {{INPUT}}",
-      "promptImage": "questions/legacy/55f5ac09a126f878.png"
+      "promptImage": "questions/legacy/55f5ac09a126f878.png",
+      "promptImageAlt": "ひだりから、あかい くるま、あかい くるま、きいろい ばす、きいろい ばす、きいろい ばす、きいろい ばす。"
     },
     "explanation": "くるまの 2だいと ばすの 4だいを あわせます。しきは 2 + 4 = 6。たす かずの あなに 4、こたえの あなに 6を いれます。"
   },
@@ -254,7 +260,8 @@
       ],
       "template": "{{INPUT}}つ",
       "suffix": "つ",
-      "promptImage": "questions/legacy/5b93f653170787c0.png"
+      "promptImage": "questions/legacy/5b93f653170787c0.png",
+      "promptImageAlt": "ひだりから、りんご、ばなな、ばなな。"
     },
     "explanation": "りんごが 1つ、ばななが 2ほん あります。くだものを あわせるので 1 + 2 = 3。ぜんぶで 3つです。"
   },
@@ -297,7 +304,8 @@
         "3"
       ],
       "template": "{{INPUT}} + 2 = {{INPUT}}",
-      "promptImage": "questions/legacy/5b93f653170787c0.png"
+      "promptImage": "questions/legacy/5b93f653170787c0.png",
+      "promptImageAlt": "ひだりから、りんご、ばなな、ばなな。"
     },
     "explanation": "りんごの 1つと ばななの 2ほんを あわせます。しきは 1 + 2 = 3。はじめの あなに 1、こたえの あなに 3を いれます。"
   },
@@ -313,13 +321,14 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "りんごが ２つ、ばななが ３ほん、あわせて ５つ になります。あいているところに すうじをいれて、このたしざんの「しき」を つくりましょう。",
+      "prompt": "りんごが ２つ、ばななが ３ぼん、あわせて ５つ になります。あいているところに すうじをいれて、このたしざんの「しき」を つくりましょう。",
       "answers": [
         "3",
         "5"
       ],
       "template": "2 + {{INPUT}} = {{INPUT}}",
-      "promptImage": "questions/legacy/fb77ef976350a4a5.png"
+      "promptImage": "questions/legacy/fb77ef976350a4a5.png",
+      "promptImageAlt": "ひだりから、りんご、りんご、ばなな、ばなな、ばなな。"
     },
     "explanation": "りんごの 2つと ばななの 3ぼんを あわせます。しきは 2 + 3 = 5。たす かずの あなに 3、こたえの あなに 5を いれます。"
   },
@@ -404,7 +413,8 @@
       ],
       "template": "{{INPUT}}だい",
       "suffix": "だい",
-      "promptImage": "questions/legacy/1e10eee9112a54eb.png"
+      "promptImage": "questions/legacy/1e10eee9112a54eb.png",
+      "promptImageAlt": "ひだりから、あかい くるま、あかい くるま、あかい くるま、きいろい ばす。"
     },
     "explanation": "くるまが 3だい、ばすが 1だい あります。あわせるので 3 + 1 = 4。ぜんぶで 4だいです。"
   }

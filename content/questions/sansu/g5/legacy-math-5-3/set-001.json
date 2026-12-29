@@ -235,7 +235,7 @@
       "answer": "c1",
       "shuffle": true,
       "promptImage": "questions/sansu/g5/curriculum/proportion.svg",
-      "promptImageAlt": "個数1、2、3に対し、代金Aは80、160、240円。代金Bは180、260、340円。"
+      "promptSpeech": "個数1、2、3に対し、代金Aは80、160、240円。代金Bは180、260、340円。"
     },
     "explanation": "Aは 個数[こすう]が 2倍[ばい]、3倍[ばい]になると 代金[だいきん]も 2倍[ばい]、3倍[ばい]です。Bは 180円[えん]の 2倍[ばい]が260円[えん]には ならないので 比例[ひれい]しません。"
   },
@@ -268,7 +268,7 @@
       "answer": "c1",
       "shuffle": true,
       "promptImage": "questions/sansu/g5/curriculum/proportion.svg",
-      "promptImageAlt": "個数1、2、3に対し、代金Aは80、160、240円。代金Bは180、260、340円。"
+      "promptSpeech": "個数1、2、3に対し、代金Aは80、160、240円。代金Bは180、260、340円。"
     },
     "explanation": "1こ80円[えん]で、代金A[だいきんえー]＝80×個数[こすう]です。80×4＝320円[えん]です。"
   }

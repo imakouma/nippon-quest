@@ -615,7 +615,7 @@
     },
     {
       "file": "questions/sansu/g5/legacy-math-5-17/set-001.json",
-      "sha256": "dd00b731d5ee2d4921460258dff2073fc01f3b3acacce9cde7949e153db0d9c0",
+      "sha256": "bdb5c068b8f91e320ed59b72d77af89bfb7217ef4ec11f3f882835ed86c99474",
       "questionCount": 14,
       "subjects": ["sansu"],
       "grades": [5],
@@ -745,7 +745,7 @@
     },
     {
       "file": "questions/sansu/g5/legacy-math-5-13/set-001.json",
-      "sha256": "10fc441bd1551041c3fdf1452b7aec797e70b96c28831509464d2f97ca5dfcd7",
+      "sha256": "b1095dba0665f29354036bf1c44e062ae8d5fea4bca4d65444a2222316604e73",
       "questionCount": 16,
       "subjects": ["sansu"],
       "grades": [5],
@@ -1071,7 +1071,7 @@
     },
     {
       "file": "questions/sansu/g6/legacy-math-6-6/set-001.json",
-      "sha256": "f43a4c57322582130332e18405b332ac499b56ef5ca031a45c345562cb19b201",
+      "sha256": "253781779d8105e2140559029b057b7275893d28f2b5ce48caa06d4318561379",
       "questionCount": 19,
       "subjects": ["sansu"],
       "grades": [6],
@@ -1129,7 +1129,7 @@
     },
     {
       "file": "questions/sansu/g6/legacy-math-6-8/set-001.json",
-      "sha256": "4ba021f35113c2ad547c7c96ec6e6dd697fa2b967b666c7586f8ce2baf546f97",
+      "sha256": "3c2c66c4e596d65a1f693bfac1ebc764fc8466d85ce4e4fdd65f4ae78afb6c58",
       "questionCount": 19,
       "subjects": ["sansu"],
       "grades": [6],
@@ -1243,12 +1243,12 @@
     },
     {
       "file": "questions/sansu/g5/legacy-math-5-15/set-001.json",
-      "sha256": "7d874a61ce467c2d28a03e4aea8d2e3acd88b817a231a008a196991d2e161120",
+      "sha256": "b74bf0339844898771e42a4fca54aea37009b2258c752876983af695ebdf2964",
       "questionCount": 20,
       "subjects": ["sansu"],
       "grades": [5],
       "types": ["choice", "text-input"],
-      "changingFactCandidates": 16,
+      "changingFactCandidates": 11,
       "visualQuestions": 16,
       "priority": 100020,
       "suggestedSourceIds": ["mext-elementary-curriculum-2017", "estat-portal"],
@@ -1277,18 +1277,13 @@
       "changingFactQuestionIds": [
         "legacy.sansu.g5.math-5-15.19060d16d25b",
         "legacy.sansu.g5.math-5-15.35d8487e425d",
-        "legacy.sansu.g5.math-5-15.424ce2a9df7a",
         "legacy.sansu.g5.math-5-15.4aa191ecec7c",
         "legacy.sansu.g5.math-5-15.4db6cf2ac585",
-        "legacy.sansu.g5.math-5-15.5cecda0492da",
         "legacy.sansu.g5.math-5-15.7956ce757cfa",
-        "legacy.sansu.g5.math-5-15.883186a549e0",
-        "legacy.sansu.g5.math-5-15.a220042aeb54",
         "legacy.sansu.g5.math-5-15.b24f151823ef",
         "legacy.sansu.g5.math-5-15.d57723a592ce",
         "legacy.sansu.g5.math-5-15.de31195e3187",
         "legacy.sansu.g5.math-5-15.e9b5df225fbe",
-        "legacy.sansu.g5.math-5-15.f1cb747a4e8f",
         "sansu.g5.curriculum.ratio-compare",
         "sansu.g5.curriculum.chart-purpose"
       ],
@@ -1460,7 +1455,7 @@
     },
     {
       "file": "questions/sansu/g5/legacy-math-5-11/set-001.json",
-      "sha256": "6a0413ceb35dcdf556940d20e3bcab4b9c4c096491497a3b0347aebad3a302c1",
+      "sha256": "c00d118f49f6c2cbc4a2fb3350dab9a249d74e70d07ffa5754a9a81c9c9772d5",
       "questionCount": 23,
       "subjects": ["sansu"],
       "grades": [5],
@@ -2156,7 +2151,7 @@
     },
     {
       "file": "questions/sansu/g6/legacy-math-6-9/set-002.json",
-      "sha256": "c61db5af933cfb89dde0631fc214e9d2f976bff1a0a3bc8292f7dd2668023eb3",
+      "sha256": "02bf803e7605f78dbaaa85eec08a39991f754f00c01ed1191bf9b478d581e2bd",
       "questionCount": 3,
       "subjects": ["sansu"],
       "grades": [6],
@@ -2341,7 +2336,7 @@
     },
     {
       "file": "questions/sansu/g2/jikan/set-001.json",
-      "sha256": "e6a5610f8ce2aa837a6c7af725357e929bdce11f96a6bd204bb0c59ccd303b10",
+      "sha256": "94caa701fcfb1f32eb2abd2ca2e3a697000db28e199836c6bc70484d2695d624",
       "questionCount": 6,
       "subjects": ["sansu"],
       "grades": [2],
@@ -2371,7 +2366,7 @@
     },
     {
       "file": "questions/sansu/g3/legacy-math-3-12/set-001.json",
-      "sha256": "f7c4697a713f6d82a0a6c7be498e8f4a428c67079be986fa7ec8f8e48ad0521f",
+      "sha256": "4a9ebcc493dd49b687aca645bdf5708c106ec6257ff501cbb05bb35dcc8d0024",
       "questionCount": 6,
       "subjects": ["sansu"],
       "grades": [3],
@@ -2401,7 +2396,7 @@
     },
     {
       "file": "questions/sansu/g3/warizan/set-001.json",
-      "sha256": "60afbfbdc36f2f67420ff3562b43b6f0d728ff5a9942f70a5881351e6c7287d2",
+      "sha256": "a41329cb5e478cdfbae93454e344ea06d95bb1ab8c01f4aa39e0043e2253121e",
       "questionCount": 6,
       "subjects": ["sansu"],
       "grades": [3],
@@ -2458,7 +2453,7 @@
     },
     {
       "file": "questions/sansu/g2/kasa/set-001.json",
-      "sha256": "7c9cc11cd78ed155f31b553433ba30e7470099f0fd81fd73e03b5e5e07c32446",
+      "sha256": "886f37e189897017a39f1e3b1d661733fb156980bf7632f76e23fa0f4bf50c62",
       "questionCount": 7,
       "subjects": ["sansu"],
       "grades": [2],
@@ -3222,7 +3217,7 @@
     },
     {
       "file": "questions/sansu/g1/legacy-math-1-5/set-001.json",
-      "sha256": "e16beedd50b8f2de4f00962a37493a70e0923647dcfd3dd16661d6adb2400567",
+      "sha256": "3446f239e0e7c88337d8cd328cfa8aa60a2cf1d1a83118ea1be07718e4dcf123",
       "questionCount": 8,
       "subjects": ["sansu"],
       "grades": [1],
@@ -3425,7 +3420,7 @@
     },
     {
       "file": "questions/sansu/g5/legacy-math-5-3/set-001.json",
-      "sha256": "0d37140a1bc5148a5d7669f80e917f287623a983e25dce2e47a32777c6e6f40f",
+      "sha256": "521c87aae03c5896391e02ab8c1cf323c806c8fb9e365a5af42db6de1707100a",
       "questionCount": 9,
       "subjects": ["sansu"],
       "grades": [5],
@@ -3553,7 +3548,7 @@
     },
     {
       "file": "questions/sansu/g1/legacy-math-1-8/set-001.json",
-      "sha256": "7b9badc58fe8f34796dd0b1df51d482b3551da913692cecdbcc0d539f9abdc81",
+      "sha256": "a251ddee20287afc89b48432ca22c83ebc8477626043016a3ca15c59e7d57c27",
       "questionCount": 10,
       "subjects": ["sansu"],
       "grades": [1],
@@ -3723,7 +3718,7 @@
     },
     {
       "file": "questions/sansu/g5/legacy-math-5-10/set-001.json",
-      "sha256": "093fc85748f424d1315382d9e4fe32ab1f5726c13e06b2a490eae412055380b3",
+      "sha256": "562c00028f834aa2a4945167021be7c48b1243439f5224ae362f5e3650c57b6f",
       "questionCount": 11,
       "subjects": ["sansu"],
       "grades": [5],
@@ -4366,7 +4361,7 @@
     },
     {
       "file": "questions/sansu/g4/legacy-math-4-15/set-001.json",
-      "sha256": "1bd646989cce805dfa6556a1acbbd2f1004acd1f558050c20d42577ffcaeff06",
+      "sha256": "36fd0d16708a7fca3b9eaa674f3e9e0b2e2e5fd1bd713dfe7a464db61353bdf5",
       "questionCount": 12,
       "subjects": ["sansu"],
       "grades": [4],
@@ -4823,7 +4818,7 @@
     },
     {
       "file": "questions/sansu/g1/legacy-math-1-3/set-001.json",
-      "sha256": "703161d231c768d4d623e02813629c21c77a64083e10f602dc247eff8456ab38",
+      "sha256": "950b13268d6ca0aa0464f85adb2a9f8b8786b7fc99f92effb0ce86941b7d73f1",
       "questionCount": 13,
       "subjects": ["sansu"],
       "grades": [1],
@@ -4990,7 +4985,7 @@
     },
     {
       "file": "questions/sansu/g1/tashizan/set-001.json",
-      "sha256": "15ae238050f982a89b48ef6106e2e0d4acc76a2722614e24693c7a4c740de365",
+      "sha256": "1287697efa37c34b64308821958d9fb2a6ecfb295e5ac6dd03960d00b8d7e33c",
       "questionCount": 14,
       "subjects": ["sansu"],
       "grades": [1],
@@ -5067,7 +5062,7 @@
     },
     {
       "file": "questions/sansu/g3/legacy-math-3-16/set-001.json",
-      "sha256": "451dac33b0a70d66b7a5b201f1de453142e32667bac4b79e23c14da18ff396d9",
+      "sha256": "a0da9d0d49c2cadb0f563f27c2315d30814d78664e2b87cce0332d9ecf09657c",
       "questionCount": 14,
       "subjects": ["sansu"],
       "grades": [3],
@@ -5204,7 +5199,7 @@
     },
     {
       "file": "questions/sansu/g6/legacy-math-6-2/set-001.json",
-      "sha256": "88eecacfc1e89cf826a64b9f40e9b91755126de88e27187967a9afa90325bcbd",
+      "sha256": "daeeeb9e748291d398292bdfd910c2183ddf2e6fd3b14cdccf742cc03f2cce88",
       "questionCount": 14,
       "subjects": ["sansu"],
       "grades": [6],
@@ -5293,7 +5288,7 @@
     },
     {
       "file": "questions/sansu/g2/legacy-math-2-14/set-001.json",
-      "sha256": "e7da9b2e86d67e9387ff45cd87b831926ad28faffe1f7eea9b03be74e19bba20",
+      "sha256": "a509d307d2afef049a36daf5e91a6d0d1990105d46404d2367689c6112cfa72d",
       "questionCount": 15,
       "subjects": ["sansu"],
       "grades": [2],
@@ -5630,7 +5625,7 @@
     },
     {
       "file": "questions/sansu/g4/legacy-math-4-4/set-001.json",
-      "sha256": "1b630086560ecb4e218d3398df645dad0e8dbf605d7e4d991b3c596835ae0488",
+      "sha256": "02f647dd9d69e32600edb3409b9037a46d3525b2aba0b73a1f7e38813fc0fd81",
       "questionCount": 16,
       "subjects": ["sansu"],
       "grades": [4],
@@ -5871,7 +5866,7 @@
     },
     {
       "file": "questions/sansu/g2/legacy-math-2-18/set-001.json",
-      "sha256": "ecd313dd4cedca6c22ab8fe198ac778ca5e0c60c878f05c1d917c062dd9f1d54",
+      "sha256": "f7ad4ae9fb4cc63727bbb6f0aac818ce2ef9c03c4396638470a52903bc082316",
       "questionCount": 17,
       "subjects": ["sansu"],
       "grades": [2],
@@ -5923,7 +5918,7 @@
     },
     {
       "file": "questions/sansu/g3/legacy-math-3-14/set-001.json",
-      "sha256": "e55ca621b8182b6713afd1423639d98dfacc0ecb3e849b0e77628bab7f4589ef",
+      "sha256": "b6c5b077b6980d5e30ba84684bdb83044847f06d3605c89d6a1c63c1042b1030",
       "questionCount": 17,
       "subjects": ["sansu"],
       "grades": [3],
@@ -6124,7 +6119,7 @@
     },
     {
       "file": "questions/sansu/g2/legacy-math-2-5/set-001.json",
-      "sha256": "9bea607f458ec3c3035ec09bdfa02dbe0d4a93188a3d33ce29b6943d53dc7a96",
+      "sha256": "8081ff9b68633c03667320fcd8c2a991169dd03f6d9e6bd5496f7223c7c17463",
       "questionCount": 18,
       "subjects": ["sansu"],
       "grades": [2],
@@ -6178,7 +6173,7 @@
     },
     {
       "file": "questions/sansu/g5/legacy-math-5-18/set-001.json",
-      "sha256": "dd4fa42fbaa5cc409b3e24da1f8fa0398a532c12d7b74657ae8cce2c796759e1",
+      "sha256": "7ed3a6a7814871c1b2580230fcde11532f8107f787523fda22b8a922f1914ae2",
       "questionCount": 18,
       "subjects": ["sansu"],
       "grades": [5],
@@ -6438,7 +6433,7 @@
     },
     {
       "file": "questions/sansu/g1/legacy-math-1-1/set-001.json",
-      "sha256": "c00ca56179a2adb1c7a85c9cc598818efc16f265e9d30c8fd350729f6c5f57b8",
+      "sha256": "dad7ba61c0c330064597c09628f0a763ef49fd0821ce3e8a3e104cb212314e85",
       "questionCount": 19,
       "subjects": ["sansu"],
       "grades": [1],
@@ -6494,7 +6489,7 @@
     },
     {
       "file": "questions/sansu/g1/legacy-math-1-2/set-001.json",
-      "sha256": "d9b0e33e9a19a9a70b12339ee55547fbcdbf23486b446976f91c872cae52957d",
+      "sha256": "7640952057fb45aff6a621a5651c6f05e5b8bd5a9d8ddb439b0244bbc434eade",
       "questionCount": 19,
       "subjects": ["sansu"],
       "grades": [1],
@@ -6541,7 +6536,7 @@
     },
     {
       "file": "questions/sansu/g2/legacy-math-2-17/set-001.json",
-      "sha256": "46bda37472478f320176f02746bf7c8ea84ec12f6f6b0ee0df936f40ca40619d",
+      "sha256": "640225115c0c05b1ba064a88553b1ce9be9028a8eef363abb00bf631999d8a4f",
       "questionCount": 19,
       "subjects": ["sansu"],
       "grades": [2],
@@ -6597,7 +6592,7 @@
     },
     {
       "file": "questions/sansu/g2/legacy-math-2-6/set-001.json",
-      "sha256": "0d28f65f59daca50b3399f6556f12b167c249ed930a48f65e92f5dd1165e7a85",
+      "sha256": "ef61920c61d3ddfff6eb955095088da9cfaeba2f615ad7a216b84c6fd538269e",
       "questionCount": 19,
       "subjects": ["sansu"],
       "grades": [2],
@@ -6646,7 +6641,7 @@
     },
     {
       "file": "questions/sansu/g6/legacy-math-6-1/set-001.json",
-      "sha256": "6f0a1d381dac7586b3712fc4d538e267ce08a3b010070454b3f62331d5d6762b",
+      "sha256": "065a365cb6c4e518f650ca7766346ad55e601d042648d8c9412cc3a630461d9b",
       "questionCount": 19,
       "subjects": ["sansu"],
       "grades": [6],
@@ -6921,7 +6916,7 @@
     },
     {
       "file": "questions/sansu/g3/legacy-math-3-10/set-001.json",
-      "sha256": "651b8f6505b2b188ac2cf8f3bdf1252914e27a8c875a35a622b5385f70cb1862",
+      "sha256": "40a237cdc1c956fb800ec2d54557a288afc53bd1906f2c91a69bc5744eaba0b0",
       "questionCount": 20,
       "subjects": ["sansu"],
       "grades": [3],
@@ -7382,7 +7377,7 @@
     },
     {
       "file": "questions/sansu/g2/legacy-math-2-12/set-001.json",
-      "sha256": "8d4b8eb3d0930311052c2bc7c3cf9b440ee2e424d03fadca1e5e404c54b8da15",
+      "sha256": "b48e2b0dfb9e27f425c724e137340f600724d03b1e79498b965b9c7faa901ac5",
       "questionCount": 22,
       "subjects": ["sansu"],
       "grades": [2],
@@ -7443,7 +7438,7 @@
     },
     {
       "file": "questions/sansu/g2/legacy-math-2-19/set-001.json",
-      "sha256": "2e8328e97b185f831354e38f63d541daff2ee8fda3c49614912b6ee5cb71f3af",
+      "sha256": "30e08ac7ecbcd9ef107d3307f6c9edd2e672705c93aa28d3418d329a80690d8a",
       "questionCount": 22,
       "subjects": ["sansu"],
       "grades": [2],
@@ -7501,7 +7496,7 @@
     },
     {
       "file": "questions/sansu/g4/legacy-math-4-5/set-001.json",
-      "sha256": "b2628cd54ed42c393d4e6d08469ceaef4632a64f98d7a32bb5badfeef99428f6",
+      "sha256": "27cae9e3bd2f66a9a8a3e02eb4504c5addc87b93d604b77efef49f9e09b1e8bd",
       "questionCount": 22,
       "subjects": ["sansu"],
       "grades": [4],
@@ -7563,7 +7558,7 @@
     },
     {
       "file": "questions/sansu/g5/legacy-math-5-2/set-001.json",
-      "sha256": "7dd301b3d78b53d0de052200aaf7a93c16a0ae9bd476ea28d0ce20ab2cf1a084",
+      "sha256": "7a624b6c8e3afbed939ed51a3e921b7012641eee10109334e58b9cb17e2a7df0",
       "questionCount": 22,
       "subjects": ["sansu"],
       "grades": [5],
@@ -7624,7 +7619,7 @@
     },
     {
       "file": "questions/sansu/g5/legacy-math-5-6/set-001.json",
-      "sha256": "f14582488822fec61654143921a68b30614fe7ffbdbf4e42a00eb4e1c6d8f150",
+      "sha256": "11fe016744c0660e70325a448d5447d7b86f00497435c7cdba6f4896a045dfa9",
       "questionCount": 22,
       "subjects": ["sansu"],
       "grades": [5],
@@ -7746,7 +7741,7 @@
     },
     {
       "file": "questions/sansu/g6/legacy-math-6-4/set-001.json",
-      "sha256": "84ad1ee155edf68c2eb5387595c53c1436c61002063eae55280943ccf6054909",
+      "sha256": "c137b2a320b5beb1de8bb0d03f58505ab299ac3bd0eb3236c1d84c00f3709432",
       "questionCount": 23,
       "subjects": ["sansu"],
       "grades": [6],
@@ -7805,7 +7800,7 @@
     },
     {
       "file": "questions/sansu/g4/legacy-math-4-2/set-001.json",
-      "sha256": "eafee00281c2d53c2ebceb185ad2fb0f52adf2feb2f3fb540ff1d57cde97a639",
+      "sha256": "853401289e5a8314385b2fa758c1cde1e78306f21a17c97c9f071c1a05b7911a",
       "questionCount": 24,
       "subjects": ["sansu"],
       "grades": [4],
@@ -8096,7 +8091,7 @@
     },
     {
       "file": "questions/sansu/g4/legacy-math-4-16/set-001.json",
-      "sha256": "c83b64110c6d9caeb16e88681fbd5caa6e943de0d0dcbfa7d2afcb482205c2b6",
+      "sha256": "3e3d6ef6a140bb0e76fa1af04ced5133a0afa18fce27189e0d7895fef01f6735",
       "questionCount": 25,
       "subjects": ["sansu"],
       "grades": [4],
@@ -8415,7 +8410,7 @@
     },
     {
       "file": "questions/sansu/g6/legacy-math-6-3/set-001.json",
-      "sha256": "31a2b3ca756a29d8e7cb65474ba6019aac985a69de5097cda01e43a6524b8036",
+      "sha256": "16aad612ce882a8a23d24c6d37ae32b668053d290441bd0f52ec2fac75c68292",
       "questionCount": 26,
       "subjects": ["sansu"],
       "grades": [6],
@@ -8601,7 +8596,7 @@
     },
     {
       "file": "questions/sansu/g3/legacy-math-3-6/set-001.json",
-      "sha256": "6214699ad805325fd1d1d50eb062285b415afcdb03fbb03de5e720856f939936",
+      "sha256": "6d8c8bf67a572defd57c8ba539bda4ead51220b5e8d524da3eec2e14fa7bea43",
       "questionCount": 27,
       "subjects": ["sansu"],
       "grades": [3],
@@ -8653,7 +8648,7 @@
     },
     {
       "file": "questions/sansu/g3/legacy-math-3-7/set-001.json",
-      "sha256": "fc46e38966200ff8139904f000eb82fbd6214312acef4dfd509044886269fec2",
+      "sha256": "edc4f3ddc2b10303455a31d36490ca21e7c9bb5b678f9b6367ecb402d4f01c72",
       "questionCount": 27,
       "subjects": ["sansu"],
       "grades": [3],
@@ -8796,7 +8791,7 @@
     },
     {
       "file": "questions/sansu/g6/legacy-math-6-7/set-001.json",
-      "sha256": "d86022aa52f5d3d2a370eb4a7c9316b47bf0f6723d358512670cb0e735b8509c",
+      "sha256": "9df682ea66970b8ada1a4ef1c79d82f19cd1404be40bd3e60c3582d2a9c7f062",
       "questionCount": 27,
       "subjects": ["sansu"],
       "grades": [6],
@@ -8918,7 +8913,7 @@
     },
     {
       "file": "questions/sansu/g3/legacy-math-3-15/set-001.json",
-      "sha256": "cd5d980e881385ab0b62c4dfc714ba8724228e12182e92f053f146ed115b7c88",
+      "sha256": "e5187dd96a5314eb77d3f9536c3529d35829330b6f5e0d49edd71ea8d22e885f",
       "questionCount": 28,
       "subjects": ["sansu"],
       "grades": [3],
@@ -9128,7 +9123,7 @@
     },
     {
       "file": "questions/sansu/g6/legacy-math-6-9/set-001.json",
-      "sha256": "94283b985a720582b291dafb473c910f1aa2f5cc594758b2f0901c0c30db4ce3",
+      "sha256": "46b04ac651d515ce2ed61a1d548fce37dff16eeb00f9864577e4272fce17e39a",
       "questionCount": 29,
       "subjects": ["sansu"],
       "grades": [6],
@@ -9204,7 +9199,7 @@
     },
     {
       "file": "questions/kokugo/g1/legacy-jpn-1-1/set-001.json",
-      "sha256": "3bd390cce1ffa364878764a06176d0186472725313ee0291010c16c962e0a5a0",
+      "sha256": "a74f6ce82cefb9de2f04ae720f115337ecddb65ec544f611bdc4d1dd641fc422",
       "questionCount": 30,
       "subjects": ["kokugo"],
       "grades": [1],
@@ -9363,7 +9358,7 @@
     },
     {
       "file": "questions/sansu/g4/legacy-math-4-11/set-001.json",
-      "sha256": "e2b74bb96df28334b136c69adbfaeb2006cb855f94d91018f14007e0ec53ee22",
+      "sha256": "89b568343601548749cd5e116cd0fd81e5355e8809814784ae9c585077199502",
       "questionCount": 30,
       "subjects": ["sansu"],
       "grades": [4],
@@ -11843,7 +11838,7 @@
     },
     {
       "file": "questions/kokugo/g1/legacy-jpn-1-1/set-002.json",
-      "sha256": "da1420b60b82c960b19e8613763c2bfd50aec238bbaf4b8a6fc592e69587fdbd",
+      "sha256": "8e53c006f2bc42186487d11ab9d1ce8b6026cb198eceb2ed68df39b907ee7143",
       "questionCount": 11,
       "subjects": ["kokugo"],
       "grades": [1],
@@ -12689,7 +12684,7 @@
     },
     {
       "file": "questions/kokugo/g1/legacy-jpn-1-2/set-002.json",
-      "sha256": "00a05f51af2dd4aaba6342d3462c642b0c7adf67acb0af5aca5f10c0b762d6f7",
+      "sha256": "ac807fcc8eea389d9fac6ebc869c6d823b6fa1a9cc351ba2df7dde038b7c8999",
       "questionCount": 16,
       "subjects": ["kokugo"],
       "grades": [1],
@@ -13088,7 +13083,7 @@
     },
     {
       "file": "questions/kokugo/g4/legacy-jpn-4-30/set-001.json",
-      "sha256": "3be99a1d510b509e3160cb49850dcb53c819faae8b366c72bcbe373aa79453fd",
+      "sha256": "30973ad25a6e4a9bfba936cbf50fdec4e529cfe8368b7c16208a25d5a1014b99",
       "questionCount": 18,
       "subjects": ["kokugo"],
       "grades": [4],
@@ -14998,7 +14993,7 @@
     },
     {
       "file": "questions/kokugo/g1/legacy-jpn-1-2/set-001.json",
-      "sha256": "b17015d1c2040a5e8de0ed490683db8a7c69953d21fa6797a476952c068fecb6",
+      "sha256": "7ef1138d3c1ce2f297aac80f22e4cbbe2184bba2ea67011033605b45a1478b9e",
       "questionCount": 30,
       "subjects": ["kokugo"],
       "grades": [1],
@@ -19843,7 +19838,7 @@
     },
     {
       "file": "questions/sansu/g4/legacy-math-4-3/set-001.json",
-      "sha256": "330401070fb457264c81184e3e009504c7831048ef78f189c668e5ea9b6b4df0",
+      "sha256": "59822cae3f808b723123d4c0e92bb217ae7345d8c60b9f541573066076f3f3b4",
       "questionCount": 30,
       "subjects": ["sansu"],
       "grades": [4],

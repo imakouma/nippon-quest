@@ -1,7 +1,7 @@
 {
   "source": "assets/",
-  "fileCount": 3260,
-  "totalBytes": 225449759,
+  "fileCount": 3262,
+  "totalBytes": 225452466,
   "categories": {
     "audio": { "fileCount": 25, "extensions": ["json", "md", "mp3"], "subdirectories": ["bgm", "se"] },
     "field-objects": {
@@ -60,7 +60,7 @@
     "items": { "fileCount": 9, "extensions": ["png"], "subdirectories": [] },
     "palette": { "fileCount": 2, "extensions": ["gpl", "hex"], "subdirectories": [] },
     "questions": {
-      "fileCount": 2528,
+      "fileCount": 2530,
       "extensions": ["jpg", "md", "png", "svg"],
       "subdirectories": ["eigo", "kokugo", "legacy", "rika", "sansu", "shakai"]
     },
@@ -2010,6 +2010,8 @@
     "questions/sansu/g2/visuals/ants-increase.svg",
     "questions/sansu/g2/visuals/apples-per-person.svg",
     "questions/sansu/g2/visuals/bottle-comparison.svg",
+    "questions/sansu/g2/visuals/butterfly-growth.svg",
+    "questions/sansu/g2/visuals/candy-shared.svg",
     "questions/sansu/g2/visuals/car-passengers.svg",
     "questions/sansu/g2/visuals/centimetre-ticks.svg",
     "questions/sansu/g2/visuals/chocolate-given.svg",

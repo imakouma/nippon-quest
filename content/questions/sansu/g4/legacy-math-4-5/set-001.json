@@ -24,7 +24,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/f4e631be78c0db6c.png"
+      "promptImage": "questions/legacy/f4e631be78c0db6c.png",
+      "promptSpeech": "三角形の左上がA、左下がB、右下がC。AはBの真上、CはBの真右にある。"
     },
     "explanation": "直角[ちょっかく]をつくって２つの直線が交わるとき、２つの直線は「垂直」であるという。"
   },
@@ -121,7 +122,8 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/9fabc93922cc3474.png"
+      "promptImage": "questions/legacy/9fabc93922cc3474.png",
+      "promptSpeech": "向かい合う辺をのばしたとき、交わらない組を調べる。①は上下と左右。②と③はなし。④はななめの1組。⑤は上下。⑥は両方の組。"
     },
     "explanation": "向かい合った２組の辺が どちらも平行な四角形[しかくけい]を、「平行四辺形」という。"
   },
@@ -252,7 +254,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/e7bf3d7d79eaadd9.png"
+      "promptImage": "questions/legacy/e7bf3d7d79eaadd9.png",
+      "promptSpeech": "アは横向き、イは右上がり、ウはたて向き。エは真下より少し右にのび、オはエと同じ向きにのびる。"
     },
     "explanation": "直角[ちょっかく]をつくって２つの直線が交わるとき、２つの直線は「垂直」であるという。"
   },
@@ -268,7 +271,8 @@
       "answers": ["60"],
       "template": "角Dの大きさは、何度になるでしょう。 {{INPUT}} °",
       "suffix": "°",
-      "promptImage": "questions/legacy/c403e909ba9493b5.png"
+      "promptImage": "questions/legacy/c403e909ba9493b5.png",
+      "promptImageAlt": "平行四辺形の左上がA、左下がB、右下がC、右上がD。角Aは120度、角Bは60度。辺ABは5cm、辺BCは9cm。"
     },
     "explanation": "平行四辺形では、向かい合った角の大きさは等しいので、角Dの大きさは 角Bと同じになる。"
   },
@@ -280,7 +284,7 @@
     "unit": "sansu.g4.legacy-math-4-5",
     "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_5", "reviewed:structural-v1"],
     "payload": {
-      "prompt": "下の図で、直線アと直線イ、直線ウと直線エ は、それぞれ平行になっている。このとき、● がついた角と同じ大きさの角は、次のうちどれでしょう。",
+      "prompt": "直線[ちょくせん]アとイ、ウとエはそれぞれ平行[へいこう]です。●の角[かく]と同[おな]じ大[おお]きさの角[かく]を、あ〜かの中[なか]からすべてあげたものはどれですか。",
       "choices": [
         {
           "id": "c1",
@@ -301,7 +305,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/c70f4026008c1eb5.png"
+      "promptImage": "questions/legacy/c70f4026008c1eb5.png",
+      "promptSpeech": "横線は上がア、下がイ。右上がりの線は左がウ、右がエ。アとウの交点で右上が黒丸、左上があ、右下がい、左下がう。イとウの交点の右上がえ。アとエの交点の左上がお、右上がか。"
     },
     "explanation": "平行な直線に もう１つ直線がまじわるとき、同じ位置にできる角やむかい側にある角の大きさは、同じになる。"
   },
@@ -317,7 +322,8 @@
       "answers": ["9"],
       "template": "辺ADの長さは、何cmになるでしょう。 {{INPUT}}cm",
       "suffix": "cm",
-      "promptImage": "questions/legacy/c403e909ba9493b5.png"
+      "promptImage": "questions/legacy/c403e909ba9493b5.png",
+      "promptImageAlt": "平行四辺形の左上がA、左下がB、右下がC、右上がD。角Aは120度、角Bは60度。辺ABは5cm、辺BCは9cm。"
     },
     "explanation": "平行四辺形では、向かい合った辺の長さは等しいので、辺ADと辺BCの長さは 同じになる。"
   },
@@ -333,15 +339,15 @@
       "choices": [
         {
           "id": "c1",
-          "text": "垂直・平行"
+          "text": "垂直[すいちょく]・平行[へいこう]"
         },
         {
           "id": "c2",
-          "text": "直角[ちょっかく]"
+          "text": "直角[ちょっかく]・水平[すいへい]"
         },
         {
           "id": "c3",
-          "text": "水平"
+          "text": "水平[すいへい]・直角[ちょっかく]"
         },
         {
           "id": "c4",
@@ -350,7 +356,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/78cb51a691b0bc33.png"
+      "promptImage": "questions/legacy/78cb51a691b0bc33.png",
+      "promptSpeech": "横向きの直線アとウが上下にならび、たて向きの直線イが両方と交わっている。"
     },
     "explanation": "2本[ほん]の直線[ちょくせん]が直角[ちょっかく]に交[まじ]わる関係[かんけい]を垂直[すいちょく]といいます。同[おな]じ平面[へいめん]で、どこまでものばしても交[まじ]わらない2本[ほん]の直線[ちょくせん]の関係[かんけい]を平行[へいこう]といいます。"
   },
@@ -362,7 +369,7 @@
     "unit": "sansu.g4.legacy-math-4-5",
     "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_5", "reviewed:structural-v1"],
     "payload": {
-      "prompt": "下の長方形[ちょうほうけい]で、辺ABと垂直な関係にある辺の組み合わせとして、正しいものをえらぼう。",
+      "prompt": "図[ず]の長方形[ちょうほうけい]で、辺[へん]ABと垂直[すいちょく]な辺[へん]をすべてあげたものは、どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -383,7 +390,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/722382148fb68d15.png"
+      "promptImage": "questions/legacy/722382148fb68d15.png",
+      "promptSpeech": "横長の長方形。左上がA、左下がB、右下がC、右上がD。"
     },
     "explanation": "直角[ちょっかく]をつくって２つの直線が交わるとき、２つの直線は「垂直」であるという。"
   },
@@ -398,7 +406,8 @@
       "prompt": "下の図で、直線アと直線イ、直線ウと直線エ は、それぞれ平行になっている。次の角の大きさをもとめよう。",
       "answers": ["40", "40", "140"],
       "template": "角あ {{INPUT}}° 角い {{INPUT}}° 角う {{INPUT}}°",
-      "promptImage": "questions/legacy/3520c597b56b0adb.png"
+      "promptImage": "questions/legacy/3520c597b56b0adb.png",
+      "promptImageAlt": "横線は上がア、下がイ。右下がりの線は左がウ、右がエ。アとウの交点で左上が40度、右下があ。イとウの交点の左上がい。アとエの交点の右上がう。"
     },
     "explanation": "平行な直線に もう１つ直線がまじわるとき、同じ位置にできる角やむかい側にある角の大きさは、同じになる。 角うは、となりにある角が 40° になるので、180-40=140° になる。"
   },
@@ -414,7 +423,8 @@
       "answers": ["5"],
       "template": "AEの長さは、何cmになるでしょう。 {{INPUT}}cm",
       "suffix": "cm",
-      "promptImage": "questions/legacy/5929ff4c5cc06c56.png"
+      "promptImage": "questions/legacy/5929ff4c5cc06c56.png",
+      "promptImageAlt": "左上がA、左下がB、右下がC、右上がD。対角線ACは10cm、対角線BDは16cm。2本の対角線が交わる点がE。"
     },
     "explanation": "平行四辺形の対角線は、それぞれの真ん中でまじわるので、AEはちょうどACの半分の長さになる。 10÷2=5cm"
   },
@@ -447,7 +457,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/e7bf3d7d79eaadd9.png"
+      "promptImage": "questions/legacy/e7bf3d7d79eaadd9.png",
+      "promptSpeech": "アは横向き、イは右上がり、ウはたて向き。エは真下より少し右にのび、オはエと同じ向きにのびる。"
     },
     "explanation": "交わらない２つの直線は、「平行」であるといいます。"
   },
@@ -489,7 +500,7 @@
     "unit": "sansu.g4.legacy-math-4-5",
     "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_5", "reviewed:structural-v1"],
     "payload": {
-      "prompt": "下の長方形[ちょうほうけい]で、辺ABと平行な関係にある辺の組み合わせとして、正しいものをえらぼう。",
+      "prompt": "図[ず]の長方形[ちょうほうけい]で、辺[へん]ABと平行[へいこう]な辺[へん]はどれですか。",
       "choices": [
         {
           "id": "c1",
@@ -510,7 +521,8 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/722382148fb68d15.png"
+      "promptImage": "questions/legacy/722382148fb68d15.png",
+      "promptSpeech": "横長の長方形。左上がA、左下がB、右下がC、右上がD。"
     },
     "explanation": "交わらない２つの直線は、「平行」であるといいます。"
   },
@@ -522,7 +534,7 @@
     "unit": "sansu.g4.legacy-math-4-5",
     "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_5", "reviewed:structural-v1"],
     "payload": {
-      "prompt": "下の四角形[しかくけい]の中から、台形の組み合わせとして、正しいものをえらぼう。",
+      "prompt": "図[ず]の中[なか]で、向[む]かい合[あ]う辺[へん]が1組[くみ]だけ平行[へいこう]な台形[だいけい]を、すべてあげたものはどれですか。",
       "choices": [
         {
           "id": "c1",
@@ -543,9 +555,10 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/9fabc93922cc3474.png"
+      "promptImage": "questions/legacy/9fabc93922cc3474.png",
+      "promptSpeech": "向かい合う辺をのばしたとき、交わらない組を調べる。①は上下と左右。②と③はなし。④はななめの1組。⑤は上下。⑥は両方の組。"
     },
-    "explanation": "向かい合った１組の辺が 平行な四角形[しかくけい]を、「台形」という。"
+    "explanation": "④と⑤は向[む]かい合[あ]う辺[へん]が1組[くみ]だけ平行[へいこう]です。①と⑥は2組[くみ]とも平行[へいこう]です。"
   },
   {
     "id": "legacy.sansu.g4.math-4-5.af563957f997",
@@ -589,7 +602,8 @@
       "answers": ["90"],
       "template": "{{INPUT}} °",
       "suffix": "°",
-      "promptImage": "questions/legacy/9e6ec20584ca90a3.png"
+      "promptImage": "questions/legacy/9e6ec20584ca90a3.png",
+      "promptImageAlt": "ひし形の上下の頂点と、左右の頂点をそれぞれ結んだ。2本の線が交わったところの右上の角に、小さな四角のしるしがある。"
     },
     "explanation": "ひし形の対角線は、垂直にまじわるので、しるしをつけた角は、90°になる。"
   },

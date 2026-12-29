@@ -106,3 +106,48 @@ it('別解が実在する解答欄に対応し、指定した欄だけで正解�
     }
   }
 });
+
+it('算数の全図に、その出題形式で読み込める説明がある', () => {
+  const missing = [];
+  for (const q of questions.filter((q) => q.subject === 'sansu')) {
+    const p = q.payload as ChoicePayload | TextInputPayload;
+    if (!p.promptImage || !['choice', 'text-input'].includes(q.type)) continue;
+    const description = 'choices' in p ? p.promptSpeech : p.promptImageAlt;
+    if (!description?.trim()) missing.push(q.id);
+  }
+  expect(missing).toEqual([]);
+});
+
+it('国語・算数の復習で、問題文と図と選択肢がすべて同じ出題を繰り返さない', () => {
+  const seen = new Map<string, string>();
+  const repeats = [];
+  const normalize = (s = '') =>
+    s
+      .normalize('NFKC')
+      .replace(/\[([^\]]+)\]/g, '')
+      .trim()
+      .replace(/\s+/g, ' ');
+  for (const q of questions) {
+    if (!['sansu', 'kokugo'].includes(q.subject) || !['choice', 'text-input'].includes(q.type)) continue;
+    const p = q.payload as ChoicePayload | TextInputPayload;
+    const key = JSON.stringify([
+      q.subject,
+      q.type,
+      normalize(p.prompt),
+      p.promptImage,
+      'choices' in p
+        ? [p.promptAudio, p.choices.map((c) => JSON.stringify([normalize(c.text), c.image, c.audio])).sort()]
+        : [normalize(p.template), normalize(p.suffix)],
+    ]);
+    if (seen.has(key)) repeats.push([seen.get(key), q.id]);
+    seen.set(key, q.id);
+  }
+  expect(repeats).toEqual([]);
+});
+
+it('分度器の二通りの読みを図に合わせ、324度の計算と対応させる', () => {
+  const q = questions.find((q) => q.id === 'legacy.sansu.g4.math-4-4.5768659e076b')!;
+  expect((q.payload as TextInputPayload).answers).toEqual(['324']);
+  expect(q.explanation).toContain('180＋144＝324');
+  expect(q.explanation).toContain('360−36＝324');
+});

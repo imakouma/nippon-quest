@@ -237,7 +237,7 @@
     "grade": 1,
     "unit": "sansu.g1.tashizan",
     "payload": {
-      "prompt": "8 + 7 = ？　10の まとまりを つくって こたえよう。",
+      "prompt": "りんごが 8こと 7こ あります。あわせて なんこですか。",
       "template": "8 + 7 = □",
       "answers": [
         "15"
@@ -245,7 +245,7 @@
       "promptImage": "questions/sansu/g1/visuals/make-ten-8-7.svg",
       "promptImageAlt": "10この ますに りんごが 8こ。べつに 7この りんごが あります。"
     },
-    "explanation": "7を 2と 5に わけます。8に 2を たして 10、のこりの 5を たして 15です。"
+    "explanation": "8こに 7こを たします。8 + 7 = 15で、あわせて 15こです。"
   },
   {
     "id": "sansu.g1.reaudit.zero-add-right",

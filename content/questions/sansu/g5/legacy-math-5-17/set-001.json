@@ -85,7 +85,8 @@
       "answers": ["51.4"],
       "template": "{{INPUT}} cm",
       "suffix": "cm",
-      "promptImage": "questions/legacy/69e936d13dc8904a.png"
+      "promptImage": "questions/legacy/69e936d13dc8904a.png",
+      "promptImageAlt": "半円です。下の直線の左端から、中心を表す黒い点までの長さは10cmです。"
     },
     "explanation": "円の半分、半円の形。円周の半分に、直径[ちょっけい]の長さを足して、まわりの長さをもとめよう。 直径[ちょっけい]は 10×2=20cm なので、 20×3.14÷2=31.4cm これに直径[ちょっけい]の長さを足せばいいので、31.4+20=51.4cm"
   },
@@ -115,7 +116,7 @@
       "answer": "c3",
       "shuffle": true,
       "promptImage": "questions/sansu/g5/visuals/regular-hexagon-outline.svg",
-      "promptImageAlt": "6つの辺[へん]と 角[かく]が すべて 等[ひと]しい 図形[ずけい]。"
+      "promptSpeech": "6つの辺と 角が すべて 等しい 図形。"
     },
     "explanation": "すべての辺や角が等しい正六角形だ。"
   },
@@ -229,7 +230,8 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/8adae8a3751ff7a0.png"
+      "promptImage": "questions/legacy/8adae8a3751ff7a0.png",
+      "promptSpeech": "辺の長さと角の大きさがそれぞれ等しい図形です。頂点が上、右上、右、右下、下、左下、左、左上にあります。"
     },
     "explanation": "すべての辺や角が等しい正八角形だ。"
   },
@@ -259,7 +261,7 @@
       "answer": "c1",
       "shuffle": true,
       "promptImage": "questions/sansu/g5/curriculum/circle-measure.svg",
-      "promptImageAlt": "円Aは直径10cmで円周31.4cm。円Bは直径20cmで円周62.8cm。"
+      "promptSpeech": "円Aは直径10cmで円周31.4cm。円Bは直径20cmで円周62.8cm。"
     },
     "explanation": "Aは 31.4÷10＝3.14、Bは 62.8÷20＝3.14です。円[えん]の 大[おお]きさが 違[ちが]っても、この割合[わりあい]は 同[おな]じです。"
   },
@@ -289,7 +291,7 @@
       "answer": "c1",
       "shuffle": true,
       "promptImage": "questions/sansu/g5/curriculum/circle-measure.svg",
-      "promptImageAlt": "円Aは直径10cmで円周31.4cm。円Bは直径20cmで円周62.8cm。"
+      "promptSpeech": "円Aは直径10cmで円周31.4cm。円Bは直径20cmで円周62.8cm。"
     },
     "explanation": "直径[ちょっけい]が 20÷10＝2倍[ばい]になると、円周[えんしゅう]も 62.8÷31.4＝2倍[ばい]になります。"
   },
@@ -319,7 +321,7 @@
       "answer": "c1",
       "shuffle": true,
       "promptImage": "questions/sansu/g5/curriculum/regular-hexagon.svg",
-      "promptImageAlt": "円の中心Oと正六角形の6頂点を線で結んだ図。"
+      "promptSpeech": "円の中心Oと正六角形の6頂点を線で結んだ図。"
     },
     "explanation": "中心[ちゅうしん]の まわりは 360°です。6つの 角[かく]は 等[ひと]しいので、360÷6＝60°です。"
   },
@@ -349,7 +351,7 @@
       "answer": "c1",
       "shuffle": true,
       "promptImage": "questions/sansu/g5/curriculum/regular-hexagon.svg",
-      "promptImageAlt": "円の中心Oと正六角形の6頂点を線で結んだ図。"
+      "promptSpeech": "円の中心Oと正六角形の6頂点を線で結んだ図。"
     },
     "explanation": "360÷60＝6なので、円周上[えんしゅうじょう]に 等間隔[とうかんかく]の 6つの 点[てん]ができます。順[じゅん]に 結[むす]ぶと 正六角形[せいろっかくけい]です。"
   }

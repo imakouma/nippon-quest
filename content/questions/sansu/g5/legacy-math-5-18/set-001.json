@@ -51,7 +51,8 @@
       ],
       "template": "展開図内の辺IH の長さは、いくらになるでしょう。 {{INPUT}} cm",
       "suffix": "cm",
-      "promptImage": "questions/legacy/0734a99dd3fa7357.png"
+      "promptImage": "questions/legacy/0734a99dd3fa7357.png",
+      "promptImageAlt": "三角柱の高さは7cm。底面は辺が3cm、4cm、5cmの直角三角形です。展開図は長方形が横に3つ並び、上の辺は左からC、B、J、I、下はD、E、G、Hの順です。辺BJは4cmで、その上に角Jが直角の三角形ABJがついています。"
     },
     "explanation": "辺IHは、三角柱の高さになる部分なので、7cm になる。"
   },
@@ -107,7 +108,8 @@
       ],
       "template": "展開図内の辺BC の長さは、いくらになるでしょう。 {{INPUT}} cm",
       "suffix": "cm",
-      "promptImage": "questions/legacy/cc76a25a06b51b08.png"
+      "promptImage": "questions/legacy/cc76a25a06b51b08.png",
+      "promptImageAlt": "円柱の底面の直径は6cm、高さは10cmです。展開図は長方形の上下に円があり、左上がA、左下がB、右下がC、右上がDです。"
     },
     "explanation": "円柱では、展開図の側面の長方形[ちょうほうけい]の横の 辺BC は、底面の円周と重なり、等しくなる 6×3.14=18.84cm"
   },
@@ -163,7 +165,8 @@
       ],
       "template": "展開図内の辺JI の長さは、いくらになるでしょう。 {{INPUT}} cm",
       "suffix": "cm",
-      "promptImage": "questions/legacy/0734a99dd3fa7357.png"
+      "promptImage": "questions/legacy/0734a99dd3fa7357.png",
+      "promptImageAlt": "三角柱の高さは7cm。底面は辺が3cm、4cm、5cmの直角三角形です。展開図は長方形が横に3つ並び、上の辺は左からC、B、J、I、下はD、E、G、Hの順です。辺BJは4cmで、その上に角Jが直角の三角形ABJがついています。"
     },
     "explanation": "辺JIは 辺AJ と重なる底面の直角[ちょっかく]をつくる辺なので、見取図から 3cm ということがわかる。"
   },
@@ -185,7 +188,8 @@
       ],
       "template": "展開図内の辺AB の長さは、いくらになるでしょう。 {{INPUT}} cm",
       "suffix": "cm",
-      "promptImage": "questions/legacy/cf404e251b9bdc92.png"
+      "promptImage": "questions/legacy/cf404e251b9bdc92.png",
+      "promptImageAlt": "円柱の底面の直径は3cm、高さは5cmです。展開図は長方形の上下に円があり、左上がA、左下がB、右下がC、右上がDです。"
     },
     "explanation": "円柱では、展開図の側面の長方形[ちょうほうけい]のたての長さ（辺AB）は、その立体の高さになる。"
   },
@@ -218,7 +222,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/bdd77360c62f2ef4.png"
+      "promptImage": "questions/legacy/bdd77360c62f2ef4.png",
+      "promptSpeech": "上と下に同じ大きさの三角形が平行にあり、それぞれの頂点をまっすぐな辺で結んだ立体です。"
     },
     "explanation": "底面が三角形[さんかくけい]の角柱なので、三角柱になる。"
   },
@@ -311,7 +316,8 @@
       ],
       "template": "展開図内の辺BC の長さは、いくらになるでしょう。 {{INPUT}} cm",
       "suffix": "cm",
-      "promptImage": "questions/legacy/cf404e251b9bdc92.png"
+      "promptImage": "questions/legacy/cf404e251b9bdc92.png",
+      "promptImageAlt": "円柱の底面の直径は3cm、高さは5cmです。展開図は長方形の上下に円があり、左上がA、左下がB、右下がC、右上がDです。"
     },
     "explanation": "円柱では、展開図の側面の長方形[ちょうほうけい]の横の 辺BC は、底面の円周と重なり、等しくなる 3×3.14=9.42cm"
   },
@@ -480,7 +486,8 @@
       ],
       "answer": "c3",
       "shuffle": true,
-      "promptImage": "questions/legacy/643b9cd945c19172.png"
+      "promptImage": "questions/legacy/643b9cd945c19172.png",
+      "promptSpeech": "上と下に同じ大きさの五角形が平行にあり、それぞれの頂点をまっすぐな辺で結んだ立体です。"
     },
     "explanation": "底面が五角形の角柱なので、五角柱になる。"
   },
@@ -513,9 +520,10 @@
       ],
       "answer": "c3",
       "shuffle": true,
-      "promptImage": "questions/legacy/3edbb362fa7859be.png"
+      "promptImage": "questions/legacy/3edbb362fa7859be.png",
+      "promptSpeech": "上と下に同じ大きさの円が平行にあり、側面がなめらかに曲がっている立体です。"
     },
-    "explanation": "底面が 円になっている柱ちゅうなので、円柱だ。"
+    "explanation": "底面[ていめん]が円で、側面[そくめん]が曲がっているので、円柱[えんちゅう]です。"
   },
   {
     "id": "legacy.sansu.g5.math-5-18.f5e9e0355248",
@@ -535,7 +543,8 @@
       ],
       "template": "展開図内の辺AB の長さは、いくらになるでしょう。 {{INPUT}} cm",
       "suffix": "cm",
-      "promptImage": "questions/legacy/0734a99dd3fa7357.png"
+      "promptImage": "questions/legacy/0734a99dd3fa7357.png",
+      "promptImageAlt": "三角柱の高さは7cm。底面は辺が3cm、4cm、5cmの直角三角形です。展開図は長方形が横に3つ並び、上の辺は左からC、B、J、I、下はD、E、G、Hの順です。辺BJは4cmで、その上に角Jが直角の三角形ABJがついています。"
     },
     "explanation": "辺ABは、底面の直角三角形の一番長い辺なので、5cm になる。"
   }

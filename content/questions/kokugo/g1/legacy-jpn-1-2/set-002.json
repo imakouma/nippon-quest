@@ -417,7 +417,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "「山」の漢字の画数はいくつですか？",
+      "prompt": "「山」を かくとき、えんぴつを かみに つけてから はなすまでを 1かくと します。ぜんぶで なんかくですか。",
       "choices": [
         {
           "id": "c1",
@@ -439,7 +439,7 @@
       "answer": "c2",
       "shuffle": true
     },
-    "explanation": "「山」は3画（縦、折れ、縦）で書きます。"
+    "explanation": "「山」は、まんなかの たて、ひだりから したへ おって みぎへ、みぎの たての 3かくです。"
   },
   {
     "id": "legacy.kokugo.g1.jpn-1-2.f844a8bb85f4",

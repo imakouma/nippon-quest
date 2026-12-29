@@ -192,9 +192,10 @@
         "45"
       ],
       "template": "{{INPUT}}時{{INPUT}}分",
-      "promptImage": "questions/legacy/454fc9bd73743995.png"
+      "promptImage": "questions/legacy/454fc9bd73743995.png",
+      "promptImageAlt": "みじかい はりは 3と 4の あいだで 4に ちかい ところ。ながい はりは 9を さしています。"
     },
-    "explanation": "「１時間前[じかんまえ]」なので、「時間[じかん]」のみじかいはりを １もどして、２時[じ]４５分[ふん]になる。"
+    "explanation": "長[なが]い はりは 9の ところの まま、短[みじか]い はりを 1時間[じかん]ぶん もどします。2時[じ]45分[ふん]です。"
   },
   {
     "id": "legacy.sansu.g2.math-2-5.5a7abd71fe07",
@@ -305,7 +306,8 @@
       ],
       "template": "{{INPUT}}時間",
       "suffix": "時間",
-      "promptImage": "questions/legacy/da205b41e166e68d.png"
+      "promptImage": "questions/legacy/da205b41e166e68d.png",
+      "promptImageAlt": "ひだりの とけいの みじかい はりは 7と 8の あいだ、みぎは 9と 10の あいだ。ながい はりは どちらも 9を さしています。"
     },
     "explanation": "午後[ごご]７時[じ]４５分[ふん] と 午後[ごご]９時[じ]４５分[ふん]では、「４５分[ふん]」が同[おな]じ。「時[じ]」のちがいは、２時間[じかん]になるね。"
   },
@@ -454,7 +456,8 @@
       ],
       "template": "{{INPUT}}時間",
       "suffix": "時間",
-      "promptImage": "questions/legacy/2beb0bf8cf2c8050.png"
+      "promptImage": "questions/legacy/2beb0bf8cf2c8050.png",
+      "promptImageAlt": "ひだりの とけいの みじかい はりは 8、みぎは 2を さしています。ながい はりは どちらも 12を さしています。"
     },
     "explanation": "午前[ごぜん]８時[じ]から正午[しょうご]までが４時間[じかん]、正午[しょうご]から午後[ごご]２時[じ]までが２時間[じかん]。あわせて６時間[じかん]だね。"
   },
@@ -476,8 +479,9 @@
         "45"
       ],
       "template": "{{INPUT}}時{{INPUT}}分",
-      "promptImage": "questions/legacy/454fc9bd73743995.png"
+      "promptImage": "questions/legacy/454fc9bd73743995.png",
+      "promptImageAlt": "みじかい はりは 3と 4の あいだで 4に ちかい ところ。ながい はりは 9を さしています。"
     },
-    "explanation": "「１時間後[じかんご]」なので、「時間[じかん]」のみじかいはりを １すすめて、４時[じ]４５分[ふん]になる。"
+    "explanation": "長[なが]い はりは 9の ところの まま、短[みじか]い はりを 1時間[じかん]ぶん すすめます。4時[じ]45分[ふん]です。"
   }
 ]
