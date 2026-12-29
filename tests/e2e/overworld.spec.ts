@@ -1074,7 +1074,10 @@ test('小1でも宿屋で小2の誤答を復習できる', async ({ page }) => {
   await reachChoices(page);
   await page.getByRole('menuitem', { name: 'ふくしゅうして とまる' }).click();
   await finishDialogue(page);
-  await expect(page.locator('.nq-bq-slot')).toContainText('1リットルは');
+  const review = page.locator('.nq-bq-slot');
+  await expect(review.locator('.nq-q-prompt')).toContainText(/1Lの.*1dLずつ コップに/);
+  await review.getByText('10ぱい', { exact: true }).click();
+  await expect(review).toContainText('せいかい');
   expect(await page.evaluate(() => window.__nq.registry.get('bankGrade'))).toBe(1);
 });
 
