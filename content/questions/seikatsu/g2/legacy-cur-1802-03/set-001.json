@@ -267,11 +267,11 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "写真を見て、生きものの成長の最終的なすがたはどれでしょう。",
+      "prompt": "写真[しゃしん]を 見[み]て、チョウが さなぎの つぎに なる すがたを えらぼう。",
       "choices": [
         {
           "id": "c1",
-          "text": "チョウ"
+          "text": "成虫[せいちゅう]"
         },
         {
           "id": "c2",
@@ -290,7 +290,7 @@
       "shuffle": true,
       "promptImage": "questions/legacy/18fd462c171c466c.jpg"
     },
-    "explanation": "幼虫が成長して、チョウになります。"
+    "explanation": "チョウは、たまご、よう虫[ちゅう]、さなぎ、成虫[せいちゅう]の じゅんに 育[そだ]ちます。"
   },
   {
     "id": "legacy.seikatsu.g2.cur-1802-03.a2053add4481",
@@ -414,7 +414,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "写真を見て、生きもののはじまりのすがたはどれでしょう。",
+      "prompt": "写真[しゃしん]の 白[しろ]い つぶは、こん虫[ちゅう]の 育[そだ]ち方[かた]の どの すがたでしょう。",
       "choices": [
         {
           "id": "c1",
@@ -437,6 +437,6 @@
       "shuffle": true,
       "promptImage": "questions/legacy/fcfa7f465e64962c.jpg"
     },
-    "explanation": "チョウなどは、卵から生まれます。"
+    "explanation": "白[しろ]い つぶは こん虫[ちゅう]の たまごです。たまごから よう虫[ちゅう]が かえります。"
   }
 ]

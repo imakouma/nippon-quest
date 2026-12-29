@@ -24,7 +24,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/c83770e72679ab4b.png"
+      "promptImage": "questions/legacy/c83770e72679ab4b.png",
+      "promptSpeech": "左から、数字の1、下の方にある点、数字の3がならんでいる。"
     },
     "explanation": "小数[しょうすう]で、点[てん]の１つ前[まえ]にある位[くらい]は、一[いち]の位[くらい]になる。"
   },
@@ -53,7 +54,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/c83770e72679ab4b.png"
+      "promptImage": "questions/legacy/c83770e72679ab4b.png",
+      "promptSpeech": "左から、数字の1、下の方にある点、数字の3がならんでいる。"
     },
     "explanation": "小数[しょうすう]であることをあらわす点[てん]のことを 小数点[しょうすうてん]という。"
   },
@@ -84,7 +86,8 @@
     "payload": {
       "prompt": "下[した]の数直線[すうちょくせん]で、イは小数[しょうすう]であらわすと、いくらになるでしょう。",
       "answers": ["1.2"],
-      "promptImage": "questions/legacy/ddcbd389bddc670c.png"
+      "promptImage": "questions/legacy/ddcbd389bddc670c.png",
+      "promptImageAlt": "0、1、2の間をそれぞれ10等分。アは0から右へ5目もり。イは1から右へ2目もり、ウは1から右へ5目もり。"
     },
     "explanation": "1から、あと2目[め]もり すすんでいる。１つの目[め]もりが、0.1になるので、イは 1.2だ。"
   },
@@ -186,7 +189,8 @@
     "payload": {
       "prompt": "下[した]の数直線[すうちょくせん]で、イは小数[しょうすう]であらわすと、いくらになるでしょう。",
       "answers": ["2.3"],
-      "promptImage": "questions/legacy/7fe8121cd99dd322.png"
+      "promptImage": "questions/legacy/7fe8121cd99dd322.png",
+      "promptImageAlt": "0、1、2、3の間をそれぞれ10等分。アは1から右へ7目もり。イは2から右へ3目もり、ウは2から右へ7目もり。"
     },
     "explanation": "2から、あと3目[め]もり すすんでいる。１つの目[め]もりが、0.1になるので、イは 2.3だ。"
   },
@@ -288,7 +292,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/23d869d0ff3194e0.png"
+      "promptImage": "questions/legacy/23d869d0ff3194e0.png",
+      "promptSpeech": "0から1までを10等分。アは0のすぐ右の目もり、イは1、ウは1のすぐ右の目もり。"
     },
     "explanation": "小数[しょうすう]0.1は、「1を 同[おな]じ大[おお]きさに10こに 分[わ]けたときの １つ分[ぶん]」の大[おお]きさ。１までに 目[め]もりが１０あるので、１つ目[め]の目[め]もりが 0.1になる。"
   },
@@ -317,7 +322,8 @@
       ],
       "answer": "c3",
       "shuffle": true,
-      "promptImage": "questions/legacy/7fe8121cd99dd322.png"
+      "promptImage": "questions/legacy/7fe8121cd99dd322.png",
+      "promptSpeech": "0、1、2、3の間をそれぞれ10等分。アは1から右へ7目もり。イは2から右へ3目もり、ウは2から右へ7目もり。"
     },
     "explanation": "2.7は、2と0.7 で分[わ]けてかんがえよう。１つの目[め]もりが、0.1になるので、2から 7目[め]もり すすんだところになる。"
   },
@@ -448,7 +454,8 @@
       ],
       "answer": "c3",
       "shuffle": true,
-      "promptImage": "questions/legacy/c83770e72679ab4b.png"
+      "promptImage": "questions/legacy/c83770e72679ab4b.png",
+      "promptSpeech": "左から、数字の1、下の方にある点、数字の3がならんでいる。"
     },
     "explanation": "小数[しょうすう]で、点[てん]の１つ後[あと]にある位[くらい]は、１０分[ぶん]の１の位[くらい]になる。"
   },
@@ -516,7 +523,8 @@
       ],
       "answer": "c3",
       "shuffle": true,
-      "promptImage": "questions/legacy/ddcbd389bddc670c.png"
+      "promptImage": "questions/legacy/ddcbd389bddc670c.png",
+      "promptSpeech": "0、1、2の間をそれぞれ10等分。アは0から右へ5目もり。イは1から右へ2目もり、ウは1から右へ5目もり。"
     },
     "explanation": "1.5は、1と0.5 で分[わ]けてかんがえよう。１つの目[め]もりが、0.1になるので、1から 5目[め]もり すすんだところになる。"
   },

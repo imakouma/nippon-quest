@@ -28,7 +28,11 @@ const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() 
 const waitForContent = async (host: HTMLElement) => {
   // 教材を非同期で読み込むレンダラーも、解答待ちのmount Promiseとは別に描画を待つ。
   const deadline = performance.now() + 15_000;
-  while (!host.querySelector('.nq-q') && performance.now() < deadline) await nextFrame();
+  // 画像の準備中にも .nq-q がある。本体が出てから画像とタイマーを検査する。
+  while (!host.querySelector('.nq-q:not(.nq-question-pending)')) {
+    if (performance.now() >= deadline) throw new Error('問題の読み込みが15秒以内に完了しませんでした');
+    await nextFrame();
+  }
   await Promise.all(
     [...host.querySelectorAll('img')].map(
       (image) =>
@@ -143,7 +147,17 @@ function AuditApp() {
               signal: abort.signal,
             })
             .catch((error: unknown) => console.error('question mount failed', question.id, error));
-          await waitForContent(host.current);
+          try {
+            await waitForContent(host.current);
+          } catch (error) {
+            found.push({ id: question.id, type: question.type, reason: String(error) });
+            abort.abort();
+            renderer.unmount?.();
+            render(null, container);
+            host.current.replaceChildren();
+            setProgress({ done: index + 1, total: questions.length });
+            continue;
+          }
           // The renderer moves its timer into the frame header after the initial render.
           const timerSelector = '.nq-bq-head [role="progressbar"]';
           const timerDeadline = performance.now() + 1_000;

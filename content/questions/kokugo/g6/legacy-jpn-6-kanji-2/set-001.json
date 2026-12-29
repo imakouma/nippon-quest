@@ -623,29 +623,29 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "（ ）の漢字の正しい読み方はどれですか。◆皇（后）さま。",
+      "prompt": "（　）のことばの よみかたは どれですか。\n\n（皇后）さま。",
       "choices": [
         {
           "id": "a",
-          "text": "こう"
+          "text": "こうごう"
         },
         {
           "id": "b",
-          "text": "ごう"
+          "text": "こうこう"
         },
         {
           "id": "c",
-          "text": "きょう"
+          "text": "こうきょう"
         },
         {
           "id": "d",
-          "text": "ぎょう"
+          "text": "こうご"
         }
       ],
       "answer": "a",
       "shuffle": true
     },
-    "explanation": "「皇后」は「こうごう」と読みます。"
+    "explanation": "「皇后」は「こうごう」と読[よ]みます。"
   },
   {
     "id": "source.kokugo.g6.jpn-6-kanji-2.11599af6214b",

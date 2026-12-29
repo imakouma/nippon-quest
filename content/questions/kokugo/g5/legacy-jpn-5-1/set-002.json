@@ -196,7 +196,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "「易」の読み方として正しいものは？",
+      "prompt": "「易しい もんだいを とく」の「易」の よみかたは どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -218,7 +218,7 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "「易」は「やさ」と読みます。"
+    "explanation": "「易しい」は「やさしい」と よみます。"
   },
   {
     "id": "legacy.kokugo.g5.jpn-5-1.e48b2c5c7b30",
@@ -455,7 +455,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "「確」の読み方として正しいものは？",
+      "prompt": "「こたえを 確かめる」の「確」の よみかたは どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -477,6 +477,6 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "「確」は「たし」と読みます。"
+    "explanation": "「確かめる」は「たしかめる」と よみます。"
   }
 ]

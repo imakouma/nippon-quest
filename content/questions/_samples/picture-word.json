@@ -67,7 +67,6 @@
     "unit": "eigo.g3.sea",
     "payload": {
       "picture": "octopus",
-      "image": "questions/eigo/octopus.png",
       "words": [
         {
           "id": "octopus",
@@ -85,6 +84,6 @@
       "answer": "octopus",
       "shuffle": false
     },
-    "explanation": "octopus（オクトパス）。image の 絵[え]が まだ 無[な]いときは picture の 絵[え]が 出[で]る。"
+    "explanation": "たこは 英語[えいご]で octopus（オクトパス）です。"
   }
 ]

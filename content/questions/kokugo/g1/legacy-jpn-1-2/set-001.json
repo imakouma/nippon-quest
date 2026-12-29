@@ -12,7 +12,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "「川」の読み方はどれ？",
+      "prompt": "「川で さかなを つる。」の「川」は なんと よみますか。",
       "choices": [
         {
           "id": "c1",
@@ -34,7 +34,7 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "「川」は「かわ」と読みます。"
+    "explanation": "「川」は「かわ」です。「かわで さかなを つる。」と よみます。"
   },
   {
     "id": "legacy.kokugo.g1.jpn-1-2.0c427d3381ac",
@@ -234,7 +234,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "「百」の読み方はどれ？",
+      "prompt": "「百えんの きってを かう。」の「百」は なんと よみますか。",
       "choices": [
         {
           "id": "c1",
@@ -256,7 +256,7 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "「百」は「ひゃく」と読みます。"
+    "explanation": "「百」は「ひゃく」です。「百えん」は「ひゃくえん」と よみます。"
   },
   {
     "id": "legacy.kokugo.g1.jpn-1-2.2436706eb92f",
@@ -416,7 +416,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "「上」の反対の意味を表す漢字はどれ？",
+      "prompt": "「つくえの 上に ほんが ある。」の「上」を、はんたいの いみに かえると どの かんじですか。",
       "choices": [
         {
           "id": "c1",
@@ -438,7 +438,7 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "「上（うえ）」の反対は「下（した）」です。"
+    "explanation": "「上」の はんたいは「下」です。「つくえの 下に ほんが ある。」に なります。"
   },
   {
     "id": "legacy.kokugo.g1.jpn-1-2.302d5bb51563",
@@ -453,7 +453,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "「学」の読み方として正しいものは？",
+      "prompt": "「がっこうで 学ぶ」の「学」の よみかたは どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -475,7 +475,7 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "「学」は「まな」と読みます。"
+    "explanation": "「学ぶ」は「まなぶ」と よみます。"
   },
   {
     "id": "legacy.kokugo.g1.jpn-1-2.3901404d5e80",
@@ -490,7 +490,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "「見」の読み方として正しいものは？",
+      "prompt": "「えを 見る」の「見」の よみかたは どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -512,7 +512,7 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "「見」は「み」と読みます。"
+    "explanation": "「見る」は「みる」と よみます。"
   },
   {
     "id": "legacy.kokugo.g1.jpn-1-2.398e1293b24f",
@@ -712,7 +712,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "「空」の読み方として正しいものは？",
+      "prompt": "「空を みあげる」の「空」の よみかたは どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -734,7 +734,7 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "「空」は「そら」と読みます。"
+    "explanation": "「空を みあげる」の「空」は「そら」と よみます。"
   },
   {
     "id": "legacy.kokugo.g1.jpn-1-2.5d55caa2eb02",
@@ -749,7 +749,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "「森」の読み方はどれ？",
+      "prompt": "「森の なかで とりが なく。」の「森」は なんと よみますか。",
       "choices": [
         {
           "id": "c1",
@@ -771,7 +771,7 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "木が3つで「森（もり）」と読みます。"
+    "explanation": "「木」が 3つ あつまった「森」は「もり」です。「林」は「はやし」です。"
   },
   {
     "id": "legacy.kokugo.g1.jpn-1-2.6496b3e3cadf",

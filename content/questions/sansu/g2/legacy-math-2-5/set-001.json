@@ -34,7 +34,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "いま ３時[じ]４５分[ふん] です。２時間後[じかんご]は、なん時[じ]なん分[ふん] でしょう。",
+      "prompt": "いま ３時[じ]４５分[ふん] です。２時間後[じかんご]は、なん時[じ]なん分[ぷん] でしょう。",
       "answers": [
         "5",
         "45"
@@ -57,11 +57,11 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "１時間[じかん]は、なん分[ふん]でしょう。",
+      "prompt": "１時間[じかん]は、なん分[ぷん]でしょう。",
       "choices": [
         {
           "id": "c1",
-          "text": "60分[ふん]"
+          "text": "60分[ぷん]"
         },
         {
           "id": "c2",
@@ -73,15 +73,15 @@
         },
         {
           "id": "c4",
-          "text": "30分[ふん]"
+          "text": "30分[ぷん]"
         }
       ],
       "answer": "c1",
       "shuffle": true,
       "promptImage": "questions/sansu/g2/visuals/hour-turn.svg",
-      "promptSpeech": "１時間[じかん]は、なん分[ふん]でしょう。 ながい はりが 12から みぎまわりに 1しゅう。時計には 1ぷんごとの めもりがあります。"
+      "promptSpeech": "１時間[じかん]は、なん分[ぷん]でしょう。 ながい はりが 12から みぎまわりに 1しゅう。時計には 1ぷんごとの めもりがあります。"
     },
-    "explanation": "とけいのちいさな「めもり」は、ぜんぶで 60 ある。つまり、１時間[じかん]は６０分[ふん]ってことだね。"
+    "explanation": "とけいのちいさな「めもり」は、ぜんぶで 60 ある。つまり、１時間[じかん]は６０分[ぷん]ってことだね。"
   },
   {
     "id": "legacy.sansu.g2.math-2-5.20b263830591",
@@ -134,11 +134,11 @@
       "answers": [
         "60"
       ],
-      "template": "{{INPUT}}分[ふん]",
+      "template": "{{INPUT}}分[ぷん]",
       "promptImage": "questions/sansu/g2/curriculum/clock-three-fortyfive.svg",
       "promptImageAlt": "3時45分の時計"
     },
-    "explanation": "時計[とけい]の 小[ちい]さい めもり1つ分[ぶん]が1分[ぷん]です。1しゅうは60めもり分[ぶん]なので、60分[ふん]、つまり1時間[じかん]です。"
+    "explanation": "時計[とけい]の 小[ちい]さい めもり1つ分[ぶん]が1分[ぷん]です。1しゅうは60めもり分[ぶん]なので、60分[ぷん]、つまり1時間[じかん]です。"
   },
   {
     "id": "legacy.sansu.g2.math-2-5.4a71d5b0e8de",
@@ -186,15 +186,16 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "いま ３時[じ]４５分[ふん] です。１時間前[じかんまえ]は、なん時[じ]なん分[ふん] でしょう。",
+      "prompt": "いま ３時[じ]４５分[ふん] です。１時間前[じかんまえ]は、なん時[じ]なん分[ぷん] でしょう。",
       "answers": [
         "2",
         "45"
       ],
       "template": "{{INPUT}}時{{INPUT}}分",
-      "promptImage": "questions/legacy/454fc9bd73743995.png"
+      "promptImage": "questions/legacy/454fc9bd73743995.png",
+      "promptImageAlt": "みじかい はりは 3と 4の あいだで 4に ちかい ところ。ながい はりは 9を さしています。"
     },
-    "explanation": "「１時間前[じかんまえ]」なので、「時間[じかん]」のみじかいはりを １もどして、２時[じ]４５分[ふん]になる。"
+    "explanation": "長[なが]い はりは 9の ところの まま、短[みじか]い はりを 1時間[じかん]ぶん もどします。2時[じ]45分[ふん]です。"
   },
   {
     "id": "legacy.sansu.g2.math-2-5.5a7abd71fe07",
@@ -305,7 +306,8 @@
       ],
       "template": "{{INPUT}}時間",
       "suffix": "時間",
-      "promptImage": "questions/legacy/da205b41e166e68d.png"
+      "promptImage": "questions/legacy/da205b41e166e68d.png",
+      "promptImageAlt": "ひだりの とけいの みじかい はりは 7と 8の あいだ、みぎは 9と 10の あいだ。ながい はりは どちらも 9を さしています。"
     },
     "explanation": "午後[ごご]７時[じ]４５分[ふん] と 午後[ごご]９時[じ]４５分[ふん]では、「４５分[ふん]」が同[おな]じ。「時[じ]」のちがいは、２時間[じかん]になるね。"
   },
@@ -411,7 +413,7 @@
       "promptImage": "questions/sansu/g2/curriculum/clock-three-fortyfive.svg",
       "promptImageAlt": "短い針は3と4の間、長い針は9を指している時計。"
     },
-    "explanation": "長[なが]い はりは 9を さしています。12から 数字[すうじ]1つ分[ぶん]ごとに、5分[ふん]、10分[ふん]、15分[ふん]と 数[かぞ]えると、9は 45分[ふん]です。短[みじか]い はりは 3と4の 間[あいだ]です。"
+    "explanation": "長[なが]い はりは 9を さしています。12から 数字[すうじ]1つ分[ぶん]ごとに、5分[ふん]、10分[ぷん]、15分[ふん]と 数[かぞ]えると、9は 45分[ふん]です。短[みじか]い はりは 3と4の 間[あいだ]です。"
   },
   {
     "id": "legacy.sansu.g2.math-2-5.dc0838b681eb",
@@ -454,7 +456,8 @@
       ],
       "template": "{{INPUT}}時間",
       "suffix": "時間",
-      "promptImage": "questions/legacy/2beb0bf8cf2c8050.png"
+      "promptImage": "questions/legacy/2beb0bf8cf2c8050.png",
+      "promptImageAlt": "ひだりの とけいの みじかい はりは 8、みぎは 2を さしています。ながい はりは どちらも 12を さしています。"
     },
     "explanation": "午前[ごぜん]８時[じ]から正午[しょうご]までが４時間[じかん]、正午[しょうご]から午後[ごご]２時[じ]までが２時間[じかん]。あわせて６時間[じかん]だね。"
   },
@@ -470,14 +473,15 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "いま ３時[じ]４５分[ふん] です。１時間後[じかんご]は、なん時[じ]なん分[ふん] でしょう。",
+      "prompt": "いま ３時[じ]４５分[ふん] です。１時間後[じかんご]は、なん時[じ]なん分[ぷん] でしょう。",
       "answers": [
         "4",
         "45"
       ],
       "template": "{{INPUT}}時{{INPUT}}分",
-      "promptImage": "questions/legacy/454fc9bd73743995.png"
+      "promptImage": "questions/legacy/454fc9bd73743995.png",
+      "promptImageAlt": "みじかい はりは 3と 4の あいだで 4に ちかい ところ。ながい はりは 9を さしています。"
     },
-    "explanation": "「１時間後[じかんご]」なので、「時間[じかん]」のみじかいはりを １すすめて、４時[じ]４５分[ふん]になる。"
+    "explanation": "長[なが]い はりは 9の ところの まま、短[みじか]い はりを 1時間[じかん]ぶん すすめます。4時[じ]45分[ふん]です。"
   }
 ]

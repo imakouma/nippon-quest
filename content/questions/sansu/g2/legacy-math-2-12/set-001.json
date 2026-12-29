@@ -32,7 +32,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/18c6ec5fecde3366.png"
+      "promptImage": "questions/legacy/18c6ec5fecde3366.png",
+      "promptSpeech": "よこが たてより ながく、ノートの かどを どの かどにも ぴったり かさねられる かたちです。"
     },
     "explanation": "長方形[ちょうほうけい]は、「すべてのかどが 直角[ちょっかく]になった四角形[しかくけい]」のこと。"
   },
@@ -65,9 +66,10 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/cab4b7714daf750a.png"
+      "promptImage": "questions/legacy/cab4b7714daf750a.png",
+      "promptSpeech": "①は みぎの さきが あいています。②は みぎむき、③は うえむきで、どちらも 3ぼんの まっすぐな せんが すきまなく つながっています。"
     },
-    "explanation": "三角形[さんかくけい]は、「３本[ほん]の直線[ちょくせん]でかこまれている形[かたち]」のこと。①は、直線[ちょくせん]が つながってない ところが あるね。"
+    "explanation": "三角形[さんかくけい]は、「３本[ぼん]の直線[ちょくせん]でかこまれている形[かたち]」のこと。①は、直線[ちょくせん]が つながってない ところが あるね。"
   },
   {
     "id": "legacy.sansu.g2.math-2-12.10ef66404599",
@@ -93,7 +95,7 @@
         },
         {
           "id": "c3",
-          "text": "直角四角形[ちょっかくしかくけい]"
+          "text": "直角三角形[ちょっかくさんかくけい]"
         },
         {
           "id": "c4",
@@ -102,9 +104,10 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/90a1d71c51f9de99.png"
+      "promptImage": "questions/legacy/90a1d71c51f9de99.png",
+      "promptSpeech": "たてと よこの ながさが おなじで、ノートの かどを どの かどにも ぴったり かさねられます。"
     },
-    "explanation": "すべてのかどが 直角[ちょっかく]で、辺[へん]の長[なが]さもおなじ四角形[しかくけい]を、正方形[せいほうけい]という。"
+    "explanation": "すべての かどが 直角[ちょっかく]の 四角形[しかくけい]は 長方形[ちょうほうけい]です。その 中[なか]で、すべての 辺[へん]の 長[なが]さが 同[おな]じものを 正方形[せいほうけい]と いいます。"
   },
   {
     "id": "legacy.sansu.g2.math-2-12.329284c7c26e",
@@ -139,7 +142,8 @@
       ],
       "answer": "c4",
       "shuffle": true,
-      "promptImage": "questions/legacy/701a61ac1d303796.png"
+      "promptImage": "questions/legacy/701a61ac1d303796.png",
+      "promptSpeech": "したの よこの せんと、みぎの ななめの せん、うえの ななめの せん、ひだりの ななめの せんが すきまなく つながっています。"
     },
     "explanation": "四角形[しかくけい]は、「4本[ほん]の直線[ちょくせん]で かこまれている形[かたち]」のこと。"
   },
@@ -172,7 +176,8 @@
       ],
       "answer": "c3",
       "shuffle": true,
-      "promptImage": "questions/legacy/8c76782079cc985b.png"
+      "promptImage": "questions/legacy/8c76782079cc985b.png",
+      "promptSpeech": "①は よこながの はこの ような かたち。②は それを ななめに おした ような かたち。③は みぎの せんが まるく まがっています。"
     },
     "explanation": "四角形[しかくけい]は、「４本[ほん]の直線[ちょくせん]でかこまれている形[かたち]」のこと。③は、線[せん]がまがっている ところがあるね。"
   },
@@ -249,7 +254,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/c54c0b0b6ce2ff14.png"
+      "promptImage": "questions/legacy/c54c0b0b6ce2ff14.png",
+      "promptSpeech": "ひとつの てんから まうえと みぎに せんが のび、かどに ちいさな しかくの しるしが あります。"
     },
     "explanation": "長方形[ちょうほうけい]や 正方形[せいほうけい]の 紙[かみ]の かどと、ぴったり 重[かさ]なる かどを 直角[ちょっかく]と いいます。"
   },
@@ -324,7 +330,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/20914c6ba3ed062f.png"
+      "promptImage": "questions/legacy/20914c6ba3ed062f.png",
+      "promptSpeech": "ひだりしたの かどから まうえと みぎに せんが のび、その さきを ななめの せんで むすんでいます。"
     },
     "explanation": "直角[ちょっかく]がはいった 三角形[さんかくけい]を、直角三角形[ちょっかくさんかくけい]というよ。"
   },
@@ -340,7 +347,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "おり紙[かみ]を、下[した]の図[ず]のようにおったとき、どんな形[かたち]になるでしょう。",
+      "prompt": "おり紙[がみ]を、下[した]の図[ず]のようにおったとき、どんな形[かたち]になるでしょう。",
       "choices": [
         {
           "id": "c1",
@@ -357,9 +364,10 @@
       ],
       "answer": "c3",
       "shuffle": true,
-      "promptImage": "questions/legacy/f598824b1210fef3.png"
+      "promptImage": "questions/legacy/f598824b1210fef3.png",
+      "promptSpeech": "しかくい おりがみの ひだりしたと みぎうえを むすぶ せんで、みぎしたの かどを ひだりうえに かさねます。"
     },
-    "explanation": "おり紙[かみ]は おるまえは、正方形[せいほうけい]になっている。おったあとも、直角[ちょっかく]がある三角形[さんかくけい]になるので、こたえは、直角三角形[ちょっかくさんかくけい]。"
+    "explanation": "正方形[せいほうけい]の おり紙[がみ]を、むかいあう かどを むすぶ 線[せん]で おると、もとの かどの 直角[ちょっかく]が 1つ のこる 三角形[さんかくけい]に なります。"
   },
   {
     "id": "legacy.sansu.g2.math-2-12.81a325da04bc",
@@ -390,7 +398,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/221053f2f8f6e898.png"
+      "promptImage": "questions/legacy/221053f2f8f6e898.png",
+      "promptSpeech": "①と③は どの かども ノートの かどと かさなります。①は たてと よこが おなじ ながさで、③は よこながです。②は かどが ななめです。"
     },
     "explanation": "①は、すべてのかどが 直角[ちょっかく]で 辺[へん]の長[なが]さもおなじなので、正方形[せいほうけい]だ。"
   },
@@ -406,7 +415,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "つぎの中[なか]から、直角三角形[ちょっかくさんかくけい]を えらびましょう",
+      "prompt": "つぎの中[なか]から、直角三角形[ちょっかくさんかくけい]を えらびましょう。",
       "choices": [
         {
           "id": "c1",
@@ -423,9 +432,10 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/71caef4ab9360ec8.png"
+      "promptImage": "questions/legacy/71caef4ab9360ec8.png",
+      "promptSpeech": "①と③は どの かども ノートの かどより せまく、②は したの かどが ノートの かどと ぴったり かさなります。"
     },
-    "explanation": "②には、直角[ちょっかく]があるね。"
+    "explanation": "②の 下[した]の かどに、ノートの かどが ぴったり 重[かさ]なります。直角[ちょっかく]が あるので、直角三角形[ちょっかくさんかくけい]です。"
   },
   {
     "id": "legacy.sansu.g2.math-2-12.918935d2509f",
@@ -439,7 +449,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "おり紙[かみ]を、下[した]の図[ず]の線[せん]で切[き]ったとき、どんな形[かたち]になるでしょう。",
+      "prompt": "おり紙[がみ]を、下[した]の図[ず]の線[せん]で切[き]ったとき、どんな形[かたち]になるでしょう。",
       "choices": [
         {
           "id": "c1",
@@ -456,7 +466,8 @@
       ],
       "answer": "c3",
       "shuffle": true,
-      "promptImage": "questions/legacy/2c40aa2d336c859b.png"
+      "promptImage": "questions/legacy/2c40aa2d336c859b.png",
+      "promptSpeech": "しかくい おりがみの ひだりしたの かどから みぎうえの かどまで、まっすぐ きります。"
     },
     "explanation": "図[ず]の線[せん]できったとき、それぞれの図形[ずけい]は、３つの直線[ちょくせん]でかこまれた 三角形[さんかくけい]になる。直角[ちょっかく]がはいっているので、直角三角形[ちょっかくさんかくけい]にもなっているぞ。"
   },
@@ -489,7 +500,8 @@
       ],
       "answer": "c3",
       "shuffle": true,
-      "promptImage": "questions/legacy/23ee93db80c541c9.png"
+      "promptImage": "questions/legacy/23ee93db80c541c9.png",
+      "promptSpeech": "①は うえの へんが したの へんより みじかく、②は さゆうの へんが ななめです。③は さゆうの へんが たて、うえと したの へんが よこの むきです。"
     },
     "explanation": "③は、すべてのかどが 直角[ちょっかく]になっているので、長方形[ちょうほうけい]だ。"
   },
@@ -517,16 +529,17 @@
         },
         {
           "id": "c3",
-          "text": "直角四角形[ちょっかくしかくけい]"
+          "text": "直角三角形[ちょっかくさんかくけい]"
         },
         {
           "id": "c4",
-          "text": "直方形[ちょくほうたい]"
+          "text": "直方体[ちょくほうたい]"
         }
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/ccc7cb9faba10e4a.png"
+      "promptImage": "questions/legacy/ccc7cb9faba10e4a.png",
+      "promptSpeech": "よこが たてより ながく、ノートの かどを どの かどにも ぴったり かさねられます。"
     },
     "explanation": "すべてのかどが、直角[ちょっかく]になった四角形[しかくけい]を、長方形[ちょうほうけい]という。"
   },
@@ -580,7 +593,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "おり紙[かみ]を、下[した]の図[ず]の線[せん]で切[き]ったとき、どんな形[かたち]になるでしょう。",
+      "prompt": "おり紙[がみ]を、下[した]の図[ず]の線[せん]で切[き]ったとき、どんな形[かたち]になるでしょう。",
       "choices": [
         {
           "id": "c1",
@@ -597,7 +610,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/e85916da9cb0c861.png"
+      "promptImage": "questions/legacy/e85916da9cb0c861.png",
+      "promptSpeech": "しかくい おりがみの まんなかを、したから うえまで たてに まっすぐ きります。"
     },
     "explanation": "図[ず]の線[せん]できったとき、それぞれの図形[ずけい]は、４つの直線[ちょくせん]でかこまれた 四角形[しかくけい]になる。"
   },
@@ -617,7 +631,7 @@
       "choices": [
         {
           "id": "c1",
-          "text": "3本[ほん]の直線[ちょくせん]で かこまれている形[かたち]"
+          "text": "3本[ぼん]の直線[ちょくせん]で かこまれている形[かたち]"
         },
         {
           "id": "c2",
@@ -625,7 +639,7 @@
         },
         {
           "id": "c3",
-          "text": "3本[ほん]の 曲[ま]がった 線[せん]で かこまれている形[かたち]"
+          "text": "3本[ぼん]の 曲[ま]がった 線[せん]で かこまれている形[かたち]"
         },
         {
           "id": "c4",
@@ -634,9 +648,10 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/e9fd4c95ae63bf9d.png"
+      "promptImage": "questions/legacy/e9fd4c95ae63bf9d.png",
+      "promptSpeech": "ひだりしたから うえ、うえから みぎした、みぎしたから もとの ところまで、まっすぐな せんで むすんでいます。"
     },
-    "explanation": "三角形[さんかくけい]は、「3本[ほん]の直線[ちょくせん]でかこまれている形[かたち]」のこと。"
+    "explanation": "三角形[さんかくけい]は、「3本[ぼん]の直線[ちょくせん]でかこまれている形[かたち]」のこと。"
   },
   {
     "id": "legacy.sansu.g2.math-2-12.cd064b86f196",
@@ -650,7 +665,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "おり紙[かみ]を、下[した]の図[ず]のようにおったとき、どんな形[かたち]になるでしょう。",
+      "prompt": "おり紙[がみ]を、下[した]の図[ず]のようにおったとき、どんな形[かたち]になるでしょう。",
       "choices": [
         {
           "id": "c1",
@@ -667,9 +682,10 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/892610abe66780e0.png"
+      "promptImage": "questions/legacy/892610abe66780e0.png",
+      "promptSpeech": "しかくい おりがみの まんなかの たての せんで、みぎの はしを ひだりの はしに かさねます。"
     },
-    "explanation": "おり紙[かみ]は おるまえは、正方形[せいほうけい]になっている。おったあとも、直角[ちょっかく]がある四角形[しかくけい]になるので、こたえは、長方形[ちょうほうけい]。"
+    "explanation": "正方形[せいほうけい]の おり紙[がみ]を まんなかで たてに おると、たての 長[なが]さは そのままで、よこの 長[なが]さは 半分[はんぶん]に なります。4つの かどが すべて 直角[ちょっかく]なので、長方形[ちょうほうけい]です。"
   },
   {
     "id": "legacy.sansu.g2.math-2-12.f602ff155dc0",
@@ -704,7 +720,8 @@
       ],
       "answer": "c4",
       "shuffle": true,
-      "promptImage": "questions/legacy/dac079d233ebcb82.png"
+      "promptImage": "questions/legacy/dac079d233ebcb82.png",
+      "promptSpeech": "おりがみを ひろげた ような かたちです。たてと よこの ながさは おなじです。"
     },
     "explanation": "正方形[せいほうけい]は、「すべてのかどが 直角[ちょっかく]で 辺[へん]の長[なが]さもおなじ四角形[しかくけい]」のこと。"
   },

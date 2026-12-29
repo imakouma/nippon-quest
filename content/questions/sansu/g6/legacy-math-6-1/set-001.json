@@ -32,9 +32,10 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/157a69770fb1c7d8.png"
+      "promptImage": "questions/legacy/157a69770fb1c7d8.png",
+      "promptSpeech": "正多角形が6つ並んでいます。上の段は左から正三角形、正方形、正五角形。下の段は左から正六角形、正七角形、正八角形です。"
     },
-    "explanation": "ある点を中心に 180°回転させたとき、ぴったり重なる図形[ずけい]を、「点対称」という。"
+    "explanation": "中心のまわりに180°回すと、頂点[ちょうてん]が反対側の頂点に重なる正多角形を探します。辺の数が偶数[ぐうすう]の正四角形、正六角形、正八角形です。"
   },
   {
     "id": "legacy.sansu.g6.math-6-1.064f0be02d26",
@@ -145,7 +146,8 @@
       ],
       "answer": "c4",
       "shuffle": true,
-      "promptImage": "questions/legacy/81fd1efb49cbbf27.png"
+      "promptImage": "questions/legacy/81fd1efb49cbbf27.png",
+      "promptSpeech": "家の形の五角形で、屋根の頂点Aを通る縦の点線があります。左上のかどがB、左下がC、右下がD、右上がEです。"
     },
     "explanation": "「対応する点」とは、対称の軸で折ったときに、ぴったり重なる点のこと。 点Bは、点Eと重なるね。"
   },
@@ -161,7 +163,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "次のアルファベットの中から、点対称な図形[ずけい]の組み合わせとして、正しいものをえらぼう。",
+      "prompt": "図の大文字を、線の太さや形のわずかなずれは考えずに見ます。点対称[たいしょう]な文字をすべてえらんだ組はどれですか。",
       "choices": [
         {
           "id": "c1",
@@ -182,9 +184,10 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/f2f8ea37bc31a996.png"
+      "promptImage": "questions/legacy/f2f8ea37bc31a996.png",
+      "promptSpeech": "青い太字の大文字です。上の段は左からE、L、P。下の段は左からS、U、Zです。"
     },
-    "explanation": "ある点を中心に 180°回転させたとき、ぴったり重なる図形[ずけい]を、「点対称」という。"
+    "explanation": "図の文字を中心のまわりに180°回すと、もとの形に重なるのはSとZです。"
   },
   {
     "id": "legacy.sansu.g6.math-6-1.4098b29b97d3",
@@ -198,7 +201,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "次のアルファベットの中から、点対称な図形[ずけい]の組み合わせとして、正しいものをえらぼう。",
+      "prompt": "図の大文字を、線の太さや形のわずかなずれは考えずに見ます。点対称[たいしょう]な文字をすべてえらんだ組はどれですか。",
       "choices": [
         {
           "id": "c1",
@@ -219,9 +222,10 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/2e12a9d5d37e3894.png"
+      "promptImage": "questions/legacy/2e12a9d5d37e3894.png",
+      "promptSpeech": "青い太字の大文字です。上の段は左からA、F、M。下の段は左からN、O、Rです。"
     },
-    "explanation": "ある点を中心に 180°回転させたとき、ぴったり重なる図形[ずけい]を、「点対称」という。"
+    "explanation": "図の文字を中心のまわりに180°回すと、もとの形に重なるのはNとOです。"
   },
   {
     "id": "legacy.sansu.g6.math-6-1.475962ee0c94",
@@ -243,7 +247,8 @@
         "4"
       ],
       "template": "対称の軸 平行四辺形 {{INPUT}} ひし形 {{INPUT}} 長方形 {{INPUT}} 正方形 {{INPUT}}",
-      "promptImage": "questions/legacy/8874dbfb6ab23db4.png"
+      "promptImage": "questions/legacy/8874dbfb6ab23db4.png",
+      "promptImageAlt": "左から、斜めにかたむいた平行四辺形、たて長のひし形、横長の長方形、正方形の順です。"
     },
     "explanation": "図[ず]の平行四辺形[へいこうしへんけい]は折[お]り重[かさ]ならないので0本[ほん]。ひし形[がた]は2本[ほん]の対角線[たいかくせん]、長方形[ちょうほうけい]は向[む]かい合[あ]う辺[へん]の真[ま]ん中[なか]を結[むす]ぶ2本[ほん]が軸[じく]です。正方形[せいほうけい]はそれら4本[ほん]が軸[じく]になります。"
   },
@@ -259,7 +264,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "次のアルファベットの中から、線対称な図形[ずけい]の組み合わせとして、正しいものをえらぼう。",
+      "prompt": "図の大文字を、線の太さや形のわずかなずれは考えずに見ます。線対称[たいしょう]な文字をすべてえらんだ組はどれですか。",
       "choices": [
         {
           "id": "c1",
@@ -280,9 +285,10 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/f2f8ea37bc31a996.png"
+      "promptImage": "questions/legacy/f2f8ea37bc31a996.png",
+      "promptSpeech": "青い太字の大文字です。上の段は左からE、L、P。下の段は左からS、U、Zです。"
     },
-    "explanation": "１つの直線を折り目にして 折ったとき、ぴったり重なる図形[ずけい]を、「線対称[せんたいしょう]」という。"
+    "explanation": "Eは横の真ん中の線、Uはたての真ん中の線で折ると、左右または上下が重なります。"
   },
   {
     "id": "legacy.sansu.g6.math-6-1.4f3247deb13b",
@@ -304,7 +310,8 @@
         "6"
       ],
       "template": "対称の軸 正三角形 {{INPUT}} 正方形 {{INPUT}} 正五角形 {{INPUT}} 正六角形 {{INPUT}}",
-      "promptImage": "questions/legacy/a4d2497d9fa5f326.png"
+      "promptImage": "questions/legacy/a4d2497d9fa5f326.png",
+      "promptImageAlt": "左から正三角形、正方形、正五角形、正六角形が並んでいます。"
     },
     "explanation": "正多角形[せいたかくけい]には、辺[へん]の数[かず]と同[おな]じ本数[ほんすう]の対称[たいしょう]の軸[じく]があります。正三角形[せいさんかくけい]は3本[ぼん]、正方形[せいほうけい]は4本[ほん]、正五角形[せいごかくけい]は5本[ほん]、正六角形[せいろっかくけい]は6本[ぽん]です。"
   },
@@ -455,7 +462,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/2c933078254927a9.png"
+      "promptImage": "questions/legacy/2c933078254927a9.png",
+      "promptSpeech": "大文字のNの中心に点があります。上端のかどは左からA、J、H、G、下端は左からB、C、E、Fです。斜めの線と縦の線の内側のかどは、左がD、右がIです。"
     },
     "explanation": "「対応する点」とは、対称[たいしょう]の中心[ちゅうしん]のまわりに180°回転させたときに、ぴったり重なる点のこと。 点Aは、点Fと重なるね。"
   },
@@ -509,7 +517,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "次のアルファベットの中から、線対称な図形[ずけい]の組み合わせとして、正しいものをえらぼう。",
+      "prompt": "図の大文字を、線の太さや形のわずかなずれは考えずに見ます。線対称[たいしょう]な文字をすべてえらんだ組はどれですか。",
       "choices": [
         {
           "id": "c1",
@@ -530,9 +538,10 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/2e12a9d5d37e3894.png"
+      "promptImage": "questions/legacy/2e12a9d5d37e3894.png",
+      "promptSpeech": "青い太字の大文字です。上の段は左からA、F、M。下の段は左からN、O、Rです。"
     },
-    "explanation": "１つの直線を折り目にして 折ったとき、ぴったり重なる図形[ずけい]を、「線対称[せんたいしょう]」という。"
+    "explanation": "A、M、Oは、どれもたての真ん中の線で折ると、左右が重なります。"
   },
   {
     "id": "legacy.sansu.g6.math-6-1.e71e9c63b60e",
@@ -567,7 +576,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/173127d3dd8de61d.png"
+      "promptImage": "questions/legacy/173127d3dd8de61d.png",
+      "promptSpeech": "大文字のAの中央を縦の点線が通ります。上端は左からA、K、下端は左からB、C、I、Jです。横棒の下は左がD、右がH、内側の穴の頂点は左下がE、上がF、右下がGです。"
     },
     "explanation": "「対応する点」とは、対称の軸で折ったときに、ぴったり重なる点のこと。 点Bは、点Jと重なるね。"
   },
@@ -599,7 +609,7 @@
       "answer": "c1",
       "shuffle": true,
       "promptImage": "questions/sansu/g6/review/symmetry-points.svg",
-      "promptImageAlt": "縦の赤線が対称の軸。PとAは同じ高さで軸から左右2ます。Oは中央。"
+      "promptSpeech": "縦の赤線が対称の軸。PとAは同じ高さで軸から左右2ます。Oは中央。"
     },
     "explanation": "軸[じく]から同[おな]じ距離[きょり]で、軸[じく]に垂直[すいちょく]な線[せん]上[じょう]の点[てん]を探[さが]します。Pの右側[みぎがわ]で同[おな]じ高[たか]さにあるAです。"
   },
@@ -631,7 +641,7 @@
       "answer": "c1",
       "shuffle": true,
       "promptImage": "questions/sansu/g6/review/symmetry-points.svg",
-      "promptImageAlt": "PはOの左上、Bは右下。OからPとBまでの距離は等しい。"
+      "promptSpeech": "PはOの左上、Bは右下。OからPとBまでの距離は等しい。"
     },
     "explanation": "PからOへ進[すす]んだ向[む]きと長[なが]さだけ、Oからさらに進[すす]むとBです。OがPとBの真[ま]ん中[なか]になるので、180°回転[かいてん]で重[かさ]なります。"
   },

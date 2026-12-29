@@ -11,7 +11,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "物質の（性）質。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n物質の（性）質。",
       "choices": [
         {
           "id": "a",
@@ -47,7 +47,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "国の（政）治。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n国の（政）治。",
       "choices": [
         {
           "id": "a",
@@ -83,7 +83,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "（勢）い よく走る。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n（勢）い よく走る。",
       "choices": [
         {
           "id": "a",
@@ -119,7 +119,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "（精）密な 機械。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n（精）密な 機械。",
       "choices": [
         {
           "id": "a",
@@ -155,7 +155,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "日本製の（製）品。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n日本製の（製）品。",
       "choices": [
         {
           "id": "a",
@@ -191,7 +191,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "消費（税）を 支払う。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n消費（税）を 支払う。",
       "choices": [
         {
           "id": "a",
@@ -227,7 +227,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "自分の（責）任をはたす。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n自分の（責）任をはたす。",
       "choices": [
         {
           "id": "a",
@@ -263,7 +263,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "良い成（績）をとる。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n良い成（績）をとる。",
       "choices": [
         {
           "id": "a",
@@ -299,29 +299,29 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "木と木を（接）着する。",
+      "prompt": "（　）のことばの よみかたは どれですか。\n\n木と木を（接着）する。",
       "choices": [
         {
           "id": "a",
-          "text": "ぜつ"
+          "text": "せつちゃく"
         },
         {
           "id": "b",
-          "text": "ざつ"
+          "text": "せっじゃく"
         },
         {
           "id": "c",
-          "text": "せつ"
+          "text": "せっちゃく"
         },
         {
           "id": "d",
-          "text": "さつ"
+          "text": "せっちょく"
         }
       ],
       "answer": "c",
       "shuffle": true
     },
-    "explanation": "「接着」は「せっちゃく」と読みます。"
+    "explanation": "「接着」は「せっちゃく」と読[よ]みます。"
   },
   {
     "id": "source.kokugo.g5.jpn-5-kanji-2.9485a21f73db",
@@ -335,29 +335,29 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "機械を（設）定する。",
+      "prompt": "（　）のことばの よみかたは どれですか。\n\n機械を（設定）する。",
       "choices": [
         {
           "id": "a",
-          "text": "ぜつ"
+          "text": "せつてい"
         },
         {
           "id": "b",
-          "text": "せつ"
+          "text": "せってい"
         },
         {
           "id": "c",
-          "text": "さつ"
+          "text": "せって"
         },
         {
           "id": "d",
-          "text": "ざつ"
+          "text": "せっちょう"
         }
       ],
       "answer": "b",
       "shuffle": true
     },
-    "explanation": "「設定」は「せってい」と読みます。"
+    "explanation": "「設定」は「せってい」と読[よ]みます。"
   },
   {
     "id": "source.kokugo.g5.jpn-5-kanji-2.f7950418c9b7",
@@ -371,29 +371,29 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "（絶）対に あきらめない。",
+      "prompt": "（　）のことばの よみかたは どれですか。\n\n（絶対）に あきらめない。",
       "choices": [
         {
           "id": "a",
-          "text": "せつ"
+          "text": "ぜつたい"
         },
         {
           "id": "b",
-          "text": "ぜつ"
+          "text": "ぜったい"
         },
         {
           "id": "c",
-          "text": "さつ"
+          "text": "ぜっだい"
         },
         {
           "id": "d",
-          "text": "ざつ"
+          "text": "せったい"
         }
       ],
       "answer": "b",
       "shuffle": true
     },
-    "explanation": "「絶対」は「ぜったい」と読みます。"
+    "explanation": "「絶対」は「ぜったい」と読[よ]みます。"
   },
   {
     "id": "source.kokugo.g5.jpn-5-kanji-2.2202603a7923",
@@ -407,7 +407,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "自分の（祖）父。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n自分の（祖）父。",
       "choices": [
         {
           "id": "a",
@@ -443,7 +443,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "（素）晴らしい 景色。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n（素）晴らしい 景色。",
       "choices": [
         {
           "id": "a",
@@ -479,7 +479,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "（総）理大臣。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n（総）理大臣。",
       "choices": [
         {
           "id": "a",
@@ -515,7 +515,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "船を（造）る。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n船を（造）る。",
       "choices": [
         {
           "id": "a",
@@ -551,7 +551,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "仏（像）を 拝む。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n仏（像）を 拝む。",
       "choices": [
         {
           "id": "a",
@@ -587,7 +587,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "体重が（増）える。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n体重が（増）える。",
       "choices": [
         {
           "id": "a",
@@ -623,7 +623,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "交通規（則）をまもる。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n交通規（則）をまもる。",
       "choices": [
         {
           "id": "a",
@@ -659,7 +659,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "記録を（測）定する。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n記録を（測）定する。",
       "choices": [
         {
           "id": "a",
@@ -695,7 +695,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "チームに所（属）する。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\nチームに所（属）する。",
       "choices": [
         {
           "id": "a",
@@ -731,7 +731,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "成功する確（率）。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n成功する確（率）。",
       "choices": [
         {
           "id": "a",
@@ -767,7 +767,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "（損）害が でる。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n（損）害が でる。",
       "choices": [
         {
           "id": "a",
@@ -803,7 +803,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "本を（貸）し出す。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n本を（貸）し出す。",
       "choices": [
         {
           "id": "a",
@@ -839,7 +839,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "じゅんび（態）勢をととのえる。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\nじゅんび（態）勢をととのえる。",
       "choices": [
         {
           "id": "a",
@@ -875,7 +875,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "（団）体で 行動する。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n（団）体で 行動する。",
       "choices": [
         {
           "id": "a",
@@ -911,7 +911,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "さそいを（断）る。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\nさそいを（断）る。",
       "choices": [
         {
           "id": "a",
@@ -947,7 +947,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "ビルを建（築）する。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\nビルを建（築）する。",
       "choices": [
         {
           "id": "a",
@@ -983,7 +983,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "銀行に（貯）金する。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n銀行に（貯）金する。",
       "choices": [
         {
           "id": "a",
@@ -1019,7 +1019,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "意見を主（張）する。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n意見を主（張）する。",
       "choices": [
         {
           "id": "a",
@@ -1055,7 +1055,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "バスが（停）車する。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\nバスが（停）車する。",
       "choices": [
         {
           "id": "a",

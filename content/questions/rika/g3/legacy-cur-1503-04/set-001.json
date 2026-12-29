@@ -11,7 +11,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "茎の太さはどう変化しやすいですか。",
+      "prompt": "ホウセンカのなえが育[そだ]つと、くきの太[ふと]さはどうなりますか。",
       "choices": [
         {
           "id": "c1",
@@ -33,7 +33,7 @@
       "answer": "c3",
       "shuffle": true,
       "promptImage": "questions/rika/visuals/plant-height.svg",
-      "promptSpeech": "茎の太さはどう変化しやすいですか。 植物の横に高さを測るものさしを置いた観察の図。"
+      "promptSpeech": "ホウセンカのなえが育[そだ]つと、くきの太[ふと]さはどうなりますか。 植物の横に高さを測るものさしを置いた観察の図。"
     },
     "explanation": "茎はだんだん太くなります。"
   },
@@ -125,7 +125,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "葉の数はどう変化しやすいですか。",
+      "prompt": "ホウセンカのなえが育[そだ]つと、葉[は]の数[かず]はどうなりますか。",
       "choices": [
         {
           "id": "c1",
@@ -147,7 +147,7 @@
       "answer": "c3",
       "shuffle": true,
       "promptImage": "questions/rika/visuals/plant-height.svg",
-      "promptSpeech": "葉の数はどう変化しやすいですか。 植物の横に高さを測るものさしを置いた観察の図。"
+      "promptSpeech": "ホウセンカのなえが育[そだ]つと、葉[は]の数[かず]はどうなりますか。 植物の横に高さを測るものさしを置いた観察の図。"
     },
     "explanation": "葉の数は増えていきます。"
   },

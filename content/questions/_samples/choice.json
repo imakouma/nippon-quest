@@ -8,7 +8,6 @@
     "unit": "eigo.g3.sea",
     "payload": {
       "prompt": "Which one is an apple?",
-      "promptAudio": "audio/words/apple.mp3",
       "choices": [
         {
           "id": "a",

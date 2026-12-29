@@ -31,9 +31,9 @@
       "mode": "trace",
       "kanji": "晴",
       "reading": "はれる",
-      "hintWord": "晴[はれる]"
+      "hintWord": "晴[は]れる"
     },
-    "explanation": "「晴」は「はれる」と 読[よ]みます。"
+    "explanation": "「晴れる」は「はれる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0093",
@@ -49,9 +49,9 @@
       "mode": "trace",
       "kanji": "切",
       "reading": "きる",
-      "hintWord": "切[きる]"
+      "hintWord": "切[き]る"
     },
-    "explanation": "「切」は「きる」と 読[よ]みます。"
+    "explanation": "「切る」は「きる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0094",
@@ -139,9 +139,9 @@
       "mode": "trace",
       "kanji": "組",
       "reading": "くむ",
-      "hintWord": "組[くむ]"
+      "hintWord": "組[く]む"
     },
-    "explanation": "「組」は「くむ」と 読[よ]みます。"
+    "explanation": "「組む」は「くむ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0099",
@@ -157,9 +157,9 @@
       "mode": "trace",
       "kanji": "走",
       "reading": "はしる",
-      "hintWord": "走[はしる]"
+      "hintWord": "走[はし]る"
     },
-    "explanation": "「走」は「はしる」と 読[よ]みます。"
+    "explanation": "「走る」は「はしる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0100",
@@ -175,9 +175,9 @@
       "mode": "trace",
       "kanji": "多",
       "reading": "おおい",
-      "hintWord": "多[おおい]"
+      "hintWord": "多[おお]い"
     },
-    "explanation": "「多」は「おおい」と 読[よ]みます。"
+    "explanation": "「多い」は「おおい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0101",
@@ -193,9 +193,9 @@
       "mode": "trace",
       "kanji": "太",
       "reading": "ふとい",
-      "hintWord": "太[ふとい]"
+      "hintWord": "太[ふと]い"
     },
-    "explanation": "「太」は「ふとい」と 読[よ]みます。"
+    "explanation": "「太い」は「ふとい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0102",
@@ -283,9 +283,9 @@
       "mode": "trace",
       "kanji": "知",
       "reading": "しる",
-      "hintWord": "知[しる]"
+      "hintWord": "知[し]る"
     },
-    "explanation": "「知」は「しる」と 読[よ]みます。"
+    "explanation": "「知る」は「しる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0107",
@@ -337,9 +337,9 @@
       "mode": "trace",
       "kanji": "長",
       "reading": "ながい",
-      "hintWord": "長[ながい]"
+      "hintWord": "長[なが]い"
     },
-    "explanation": "「長」は「ながい」と 読[よ]みます。"
+    "explanation": "「長い」は「ながい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0110",
@@ -391,9 +391,9 @@
       "mode": "trace",
       "kanji": "直",
       "reading": "ただちに",
-      "hintWord": "直[ただちに]"
+      "hintWord": "直[ただ]ちに"
     },
-    "explanation": "「直」は「ただちに」と 読[よ]みます。"
+    "explanation": "「直ちに」は「ただちに」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0113",
@@ -409,9 +409,9 @@
       "mode": "trace",
       "kanji": "通",
       "reading": "とおる",
-      "hintWord": "通[とおる]"
+      "hintWord": "通[とお]る"
     },
-    "explanation": "「通」は「とおる」と 読[よ]みます。"
+    "explanation": "「通る」は「とおる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g2.kanji-writing.0114",
@@ -535,8 +535,8 @@
       "mode": "trace",
       "kanji": "当",
       "reading": "あたる",
-      "hintWord": "当[あたる]"
+      "hintWord": "当[あ]たる"
     },
-    "explanation": "「当」は「あたる」と 読[よ]みます。"
+    "explanation": "「当たる」は「あたる」と 読[よ]みます。"
   }
 ]

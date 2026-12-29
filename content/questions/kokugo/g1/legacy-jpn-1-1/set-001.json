@@ -231,7 +231,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "「あいうえお」で、「う」の次にくる文字はどれ？",
+      "prompt": "「あ・い・う・□・お」の □に はいる もじは どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -253,7 +253,7 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "あ→い→う→え→おの順なので、「う」の次は「え」です。"
+    "explanation": "「う」と「お」の あいだは「え」です。"
   },
   {
     "id": "legacy.kokugo.g1.jpn-1-1.22b773f12450",
@@ -340,7 +340,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "「りんご」の「り」は、ひらがなで何画ですか？",
+      "prompt": "「いぬ」の「い」は、なんかくで かきますか。",
       "choices": [
         {
           "id": "c1",
@@ -362,7 +362,7 @@
       "answer": "c2",
       "shuffle": true
     },
-    "explanation": "「り」は2画で書きます。"
+    "explanation": "「い」は、ひだり、みぎの じゅんに 2かくで かきます。"
   },
   {
     "id": "legacy.kokugo.g1.jpn-1-1.2df7d8387340",
@@ -522,7 +522,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "「か」に点々（゛）をつけると、どの音になりますか？",
+      "prompt": "「かっこう」の はじめの「か」に ゛を つけます。どの もじに なりますか。",
       "choices": [
         {
           "id": "c1",
@@ -544,7 +544,7 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "だくてん（゛）をつけると「か」は「が」になります。"
+    "explanation": "「か」に だくてんを つけると「が」です。「かっこう」が「がっこう」に なります。"
   },
   {
     "id": "legacy.kokugo.g1.jpn-1-1.655bc066fb5a",

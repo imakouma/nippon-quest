@@ -31,9 +31,9 @@
       "mode": "trace",
       "kanji": "障",
       "reading": "さわる",
-      "hintWord": "障[さわる]"
+      "hintWord": "障[さわ]る"
     },
-    "explanation": "「障」は「さわる」と 読[よ]みます。"
+    "explanation": "「障る」は「さわる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0093",
@@ -49,9 +49,9 @@
       "mode": "trace",
       "kanji": "蒸",
       "reading": "むす",
-      "hintWord": "蒸[むす]"
+      "hintWord": "蒸[む]す"
     },
-    "explanation": "「蒸」は「むす」と 読[よ]みます。"
+    "explanation": "「蒸す」は「むす」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0094",
@@ -103,9 +103,9 @@
       "mode": "trace",
       "kanji": "垂",
       "reading": "たれる",
-      "hintWord": "垂[たれる]"
+      "hintWord": "垂[た]れる"
     },
-    "explanation": "「垂」は「たれる」と 読[よ]みます。"
+    "explanation": "「垂れる」は「たれる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0097",
@@ -121,9 +121,9 @@
       "mode": "trace",
       "kanji": "推",
       "reading": "おす",
-      "hintWord": "推[おす]"
+      "hintWord": "推[お]す"
     },
-    "explanation": "「推」は「おす」と 読[よ]みます。"
+    "explanation": "「推す」は「おす」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0098",
@@ -157,9 +157,9 @@
       "mode": "trace",
       "kanji": "盛",
       "reading": "もる",
-      "hintWord": "盛[もる]"
+      "hintWord": "盛[も]る"
     },
-    "explanation": "「盛」は「もる」と 読[よ]みます。"
+    "explanation": "「盛る」は「もる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0100",
@@ -247,9 +247,9 @@
       "mode": "trace",
       "kanji": "専",
       "reading": "もっぱら",
-      "hintWord": "専[もっぱら]"
+      "hintWord": "専[もっぱ]ら"
     },
-    "explanation": "「専」は「もっぱら」と 読[よ]みます。"
+    "explanation": "「専ら」は「もっぱら」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0105",
@@ -283,9 +283,9 @@
       "mode": "trace",
       "kanji": "洗",
       "reading": "あらう",
-      "hintWord": "洗[あらう]"
+      "hintWord": "洗[あら]う"
     },
-    "explanation": "「洗」は「あらう」と 読[よ]みます。"
+    "explanation": "「洗う」は「あらう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0107",
@@ -301,9 +301,9 @@
       "mode": "trace",
       "kanji": "染",
       "reading": "そめる",
-      "hintWord": "染[そめる]"
+      "hintWord": "染[そ]める"
     },
-    "explanation": "「染」は「そめる」と 読[よ]みます。"
+    "explanation": "「染める」は「そめる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0108",
@@ -337,9 +337,9 @@
       "mode": "trace",
       "kanji": "善",
       "reading": "よい",
-      "hintWord": "善[よい]"
+      "hintWord": "善[よ]い"
     },
-    "explanation": "「善」は「よい」と 読[よ]みます。"
+    "explanation": "「善い」は「よい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0110",
@@ -355,9 +355,9 @@
       "mode": "trace",
       "kanji": "奏",
       "reading": "かなでる",
-      "hintWord": "奏[かなでる]"
+      "hintWord": "奏[かな]でる"
     },
-    "explanation": "「奏」は「かなでる」と 読[よ]みます。"
+    "explanation": "「奏でる」は「かなでる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0111",
@@ -391,9 +391,9 @@
       "mode": "trace",
       "kanji": "創",
       "reading": "つくる",
-      "hintWord": "創[つくる]"
+      "hintWord": "創[つく]る"
     },
-    "explanation": "「創」は「つくる」と 読[よ]みます。"
+    "explanation": "「創る」は「つくる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0113",
@@ -409,9 +409,9 @@
       "mode": "trace",
       "kanji": "装",
       "reading": "よそおう",
-      "hintWord": "装[よそおう]"
+      "hintWord": "装[よそお]う"
     },
-    "explanation": "「装」は「よそおう」と 読[よ]みます。"
+    "explanation": "「装う」は「よそおう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0114",
@@ -517,9 +517,9 @@
       "mode": "trace",
       "kanji": "尊",
       "reading": "たっとい",
-      "hintWord": "尊[たっとい]"
+      "hintWord": "尊[たっと]い"
     },
-    "explanation": "「尊」は「たっとい」と 読[よ]みます。"
+    "explanation": "「尊い」は「たっとい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g6.kanji-writing.0120",
@@ -535,8 +535,8 @@
       "mode": "trace",
       "kanji": "退",
       "reading": "しりぞく",
-      "hintWord": "退[しりぞく]"
+      "hintWord": "退[しりぞ]く"
     },
-    "explanation": "「退」は「しりぞく」と 読[よ]みます。"
+    "explanation": "「退く」は「しりぞく」と 読[よ]みます。"
   }
 ]

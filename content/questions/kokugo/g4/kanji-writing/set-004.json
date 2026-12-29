@@ -31,9 +31,9 @@
       "mode": "trace",
       "kanji": "失",
       "reading": "うしなう",
-      "hintWord": "失[うしなう]"
+      "hintWord": "失[うしな]う"
     },
-    "explanation": "「失」は「うしなう」と 読[よ]みます。"
+    "explanation": "「失う」は「うしなう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0093",
@@ -49,9 +49,9 @@
       "mode": "trace",
       "kanji": "借",
       "reading": "かりる",
-      "hintWord": "借[かりる]"
+      "hintWord": "借[か]りる"
     },
-    "explanation": "「借」は「かりる」と 読[よ]みます。"
+    "explanation": "「借りる」は「かりる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0094",
@@ -85,9 +85,9 @@
       "mode": "trace",
       "kanji": "周",
       "reading": "まわり",
-      "hintWord": "周[まわり]"
+      "hintWord": "周[まわ]り"
     },
-    "explanation": "「周」は「まわり」と 読[よ]みます。"
+    "explanation": "「周り」は「まわり」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0096",
@@ -103,9 +103,9 @@
       "mode": "trace",
       "kanji": "祝",
       "reading": "いわう",
-      "hintWord": "祝[いわう]"
+      "hintWord": "祝[いわ]う"
     },
-    "explanation": "「祝」は「いわう」と 読[よ]みます。"
+    "explanation": "「祝う」は「いわう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0097",
@@ -139,9 +139,9 @@
       "mode": "trace",
       "kanji": "初",
       "reading": "はじめ",
-      "hintWord": "初[はじめ]"
+      "hintWord": "初[はじ]め"
     },
-    "explanation": "「初」は「はじめ」と 読[よ]みます。"
+    "explanation": "「初め」は「はじめ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0099",
@@ -175,9 +175,9 @@
       "mode": "trace",
       "kanji": "笑",
       "reading": "わらう",
-      "hintWord": "笑[わらう]"
+      "hintWord": "笑[わら]う"
     },
-    "explanation": "「笑」は「わらう」と 読[よ]みます。"
+    "explanation": "「笑う」は「わらう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0101",
@@ -193,9 +193,9 @@
       "mode": "trace",
       "kanji": "唱",
       "reading": "となえる",
-      "hintWord": "唱[となえる]"
+      "hintWord": "唱[とな]える"
     },
-    "explanation": "「唱」は「となえる」と 読[よ]みます。"
+    "explanation": "「唱える」は「となえる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0102",
@@ -211,9 +211,9 @@
       "mode": "trace",
       "kanji": "焼",
       "reading": "やく",
-      "hintWord": "焼[やく]"
+      "hintWord": "焼[や]く"
     },
-    "explanation": "「焼」は「やく」と 読[よ]みます。"
+    "explanation": "「焼く」は「やく」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0103",
@@ -229,9 +229,9 @@
       "mode": "trace",
       "kanji": "照",
       "reading": "てる",
-      "hintWord": "照[てる]"
+      "hintWord": "照[て]る"
     },
-    "explanation": "「照」は「てる」と 読[よ]みます。"
+    "explanation": "「照る」は「てる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0104",
@@ -337,9 +337,9 @@
       "mode": "trace",
       "kanji": "成",
       "reading": "なる",
-      "hintWord": "成[なる]"
+      "hintWord": "成[な]る"
     },
-    "explanation": "「成」は「なる」と 読[よ]みます。"
+    "explanation": "「成る」は「なる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0110",
@@ -355,9 +355,9 @@
       "mode": "trace",
       "kanji": "省",
       "reading": "かえりみる",
-      "hintWord": "省[かえりみる]"
+      "hintWord": "省[かえり]みる"
     },
-    "explanation": "「省」は「かえりみる」と 読[よ]みます。"
+    "explanation": "「省みる」は「かえりみる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0111",
@@ -373,9 +373,9 @@
       "mode": "trace",
       "kanji": "清",
       "reading": "きよい",
-      "hintWord": "清[きよい]"
+      "hintWord": "清[きよ]い"
     },
-    "explanation": "「清」は「きよい」と 読[よ]みます。"
+    "explanation": "「清い」は「きよい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0112",
@@ -427,9 +427,9 @@
       "mode": "trace",
       "kanji": "積",
       "reading": "つむ",
-      "hintWord": "積[つむ]"
+      "hintWord": "積[つ]む"
     },
-    "explanation": "「積」は「つむ」と 読[よ]みます。"
+    "explanation": "「積む」は「つむ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0115",
@@ -445,9 +445,9 @@
       "mode": "trace",
       "kanji": "折",
       "reading": "おる",
-      "hintWord": "折[おる]"
+      "hintWord": "折[お]る"
     },
-    "explanation": "「折」は「おる」と 読[よ]みます。"
+    "explanation": "「折る」は「おる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0116",
@@ -481,9 +481,9 @@
       "mode": "trace",
       "kanji": "説",
       "reading": "とく",
-      "hintWord": "説[とく]"
+      "hintWord": "説[と]く"
     },
-    "explanation": "「説」は「とく」と 読[よ]みます。"
+    "explanation": "「説く」は「とく」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0118",
@@ -499,9 +499,9 @@
       "mode": "trace",
       "kanji": "浅",
       "reading": "あさい",
-      "hintWord": "浅[あさい]"
+      "hintWord": "浅[あさ]い"
     },
-    "explanation": "「浅」は「あさい」と 読[よ]みます。"
+    "explanation": "「浅い」は「あさい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0119",
@@ -535,8 +535,8 @@
       "mode": "trace",
       "kanji": "選",
       "reading": "えらぶ",
-      "hintWord": "選[えらぶ]"
+      "hintWord": "選[えら]ぶ"
     },
-    "explanation": "「選」は「えらぶ」と 読[よ]みます。"
+    "explanation": "「選ぶ」は「えらぶ」と 読[よ]みます。"
   }
 ]

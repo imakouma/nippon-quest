@@ -31,9 +31,9 @@
       "mode": "trace",
       "kanji": "願",
       "reading": "ねがう",
-      "hintWord": "願[ねがう]"
+      "hintWord": "願[ねが]う"
     },
-    "explanation": "「願」は「ねがう」と 読[よ]みます。"
+    "explanation": "「願う」は「ねがう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0033",
@@ -175,9 +175,9 @@
       "mode": "trace",
       "kanji": "求",
       "reading": "もとめる",
-      "hintWord": "求[もとめる]"
+      "hintWord": "求[もと]める"
     },
-    "explanation": "「求」は「もとめる」と 読[よ]みます。"
+    "explanation": "「求める」は「もとめる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0041",
@@ -193,9 +193,9 @@
       "mode": "trace",
       "kanji": "泣",
       "reading": "なく",
-      "hintWord": "泣[なく]"
+      "hintWord": "泣[な]く"
     },
-    "explanation": "「泣」は「なく」と 読[よ]みます。"
+    "explanation": "「泣く」は「なく」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0042",
@@ -229,9 +229,9 @@
       "mode": "trace",
       "kanji": "挙",
       "reading": "あげる",
-      "hintWord": "挙[あげる]"
+      "hintWord": "挙[あ]げる"
     },
-    "explanation": "「挙」は「あげる」と 読[よ]みます。"
+    "explanation": "「挙げる」は「あげる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0044",
@@ -319,9 +319,9 @@
       "mode": "trace",
       "kanji": "競",
       "reading": "きそう",
-      "hintWord": "競[きそう]"
+      "hintWord": "競[きそ]う"
     },
-    "explanation": "「競」は「きそう」と 読[よ]みます。"
+    "explanation": "「競う」は「きそう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0049",
@@ -337,9 +337,9 @@
       "mode": "trace",
       "kanji": "極",
       "reading": "きわめる",
-      "hintWord": "極[きわめる]"
+      "hintWord": "極[きわ]める"
     },
-    "explanation": "「極」は「きわめる」と 読[よ]みます。"
+    "explanation": "「極める」は「きわめる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0050",
@@ -427,9 +427,9 @@
       "mode": "trace",
       "kanji": "群",
       "reading": "むれる",
-      "hintWord": "群[むれる]"
+      "hintWord": "群[む]れる"
     },
-    "explanation": "「群」は「むれる」と 読[よ]みます。"
+    "explanation": "「群れる」は「むれる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0055",
@@ -499,9 +499,9 @@
       "mode": "trace",
       "kanji": "欠",
       "reading": "かける",
-      "hintWord": "欠[かける]"
+      "hintWord": "欠[か]ける"
     },
-    "explanation": "「欠」は「かける」と 読[よ]みます。"
+    "explanation": "「欠ける」は「かける」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0059",
@@ -517,9 +517,9 @@
       "mode": "trace",
       "kanji": "結",
       "reading": "むすぶ",
-      "hintWord": "結[むすぶ]"
+      "hintWord": "結[むす]ぶ"
     },
-    "explanation": "「結」は「むすぶ」と 読[よ]みます。"
+    "explanation": "「結ぶ」は「むすぶ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g4.kanji-writing.0060",
@@ -535,8 +535,8 @@
       "mode": "trace",
       "kanji": "建",
       "reading": "たてる",
-      "hintWord": "建[たてる]"
+      "hintWord": "建[た]てる"
     },
-    "explanation": "「建」は「たてる」と 読[よ]みます。"
+    "explanation": "「建てる」は「たてる」と 読[よ]みます。"
   }
 ]

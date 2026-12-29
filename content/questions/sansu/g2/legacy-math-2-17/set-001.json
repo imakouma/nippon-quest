@@ -32,7 +32,8 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/150f50fd3ebc0270.png"
+      "promptImage": "questions/legacy/150f50fd3ebc0270.png",
+      "promptSpeech": "おなじ はばで たてに わけてあります。ひだりから、きいろ、しろ、しろです。"
     },
     "explanation": "１つの正方形[せいほうけい]を 同[おな]じ 大[おお]きさに ３つに 分[わ]けたうちの １つ分[ぶん] なので、答[こた]えは \\dfrac{1}{3} になる。"
   },
@@ -69,7 +70,8 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/499e9ab12fe1cced.png"
+      "promptImage": "questions/legacy/499e9ab12fe1cced.png",
+      "promptSpeech": "まるい ケーキを まんなかで たてと よこに きり、ひだりうえの ひときれに いちごが のっています。"
     },
     "explanation": "１つのものを 同[おな]じ 大[おお]きさに ４つに分[わ]けたとき、１つ分[ぶん]を \\dfrac{1}{4}（よんぶんのいち）という。"
   },
@@ -106,7 +108,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/31000de29c717f9d.png"
+      "promptImage": "questions/legacy/31000de29c717f9d.png",
+      "promptSpeech": "まんなかで たてに わけてあります。ひだりが きいろで、みぎが しろです。"
     },
     "explanation": "１つの正方形[せいほうけい]を 同[おな]じ 大[おお]きさに ２つに 分[わ]けたうちの １つ分[ぶん] なので、答[こた]えは \\dfrac{1}{2} になる。"
   },
@@ -143,7 +146,8 @@
       ],
       "answer": "c3",
       "shuffle": true,
-      "promptImage": "questions/legacy/d9c74c70f0990f6a.png"
+      "promptImage": "questions/legacy/d9c74c70f0990f6a.png",
+      "promptSpeech": "まんなかで たてと よこに わけてあります。ひだりうえだけが きいろです。"
     },
     "explanation": "１つの正方形[せいほうけい]を 同[おな]じ 大[おお]きさに ４つに 分[わ]けたうちの １つ分[ぶん] なので、答[こた]えは \\dfrac{1}{4} になる。"
   },
@@ -165,7 +169,8 @@
       ],
       "template": "{{INPUT}} ばい",
       "suffix": "ばい",
-      "promptImage": "questions/legacy/c8679d3c10f88a63.png"
+      "promptImage": "questions/legacy/c8679d3c10f88a63.png",
+      "promptImageAlt": "ひだりは いちごが 2こ のった ひときれ。みぎは いちごが 8こ のった まるい ケーキです。"
     },
     "explanation": "もとの 1つを 同[おな]じ 大[おお]きさに 4つに 分[わ]けた 1つ分[ぶん]です。その 4つ分[ぶん]を 合[あ]わせると もとの 1つに なるので、4ばいです。"
   },
@@ -181,7 +186,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "１本[ほん]のテープを、つぎのように 同[おな]じ大[おお]きさに 分[わ]けます。色[いろ]が ついたところを 分数[ぶんすう]で あらわすと、何分[なんぶん]の１になるでしょう。",
+      "prompt": "いっぽんのテープを、つぎのように 同[おな]じ 長[なが]さに 分[わ]けます。色[いろ]が ついたところを 分数[ぶんすう]で あらわすと、何分[なんぶん]の１になるでしょう。",
       "choices": [
         {
           "id": "c1",
@@ -202,9 +207,10 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/7b66886b1d8cf122.png"
+      "promptImage": "questions/legacy/7b66886b1d8cf122.png",
+      "promptSpeech": "おなじ ながさに くぎった テープです。ひだりから、きいろ、しろ、しろ、しろ。"
     },
-    "explanation": "１本[ほん]のテープを 同[おな]じ大[おお]きさに ４つに 分[わ]けたうちの １つ分[ぶん] なので、答[こた]えは \\dfrac{1}{4} になる。"
+    "explanation": "いっぽんのテープを 同[おな]じ 長[なが]さに ４つに 分[わ]けたうちの １つ分[ぶん] なので、答[こた]えは \\dfrac{1}{4} になる。"
   },
   {
     "id": "legacy.sansu.g2.math-2-17.6a31345deb9e",
@@ -253,7 +259,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "１本[ほん]のテープを、つぎのように 同[おな]じ大[おお]きさに 分[わ]けます。色[いろ]が ついたところを 分数[ぶんすう]で あらわすと、何分[なんぶん]の１になるでしょう。",
+      "prompt": "いっぽんのテープを、つぎのように 同[おな]じ 長[なが]さに 分[わ]けます。色[いろ]が ついたところを 分数[ぶんすう]で あらわすと、何分[なんぶん]の１になるでしょう。",
       "choices": [
         {
           "id": "c1",
@@ -274,9 +280,10 @@
       ],
       "answer": "c4",
       "shuffle": true,
-      "promptImage": "questions/legacy/c38722c0fa177aa0.png"
+      "promptImage": "questions/legacy/c38722c0fa177aa0.png",
+      "promptSpeech": "おなじ ながさに くぎった テープです。ひだりから、きいろ、しろ、しろ、しろ、しろ、しろ。"
     },
-    "explanation": "１本[ほん]のテープを 同[おな]じ大[おお]きさに ６つに 分[わ]けたうちの １つ分[ぶん] なので、答[こた]えは \\dfrac{1}{6} になる。"
+    "explanation": "いっぽんのテープを 同[おな]じ 長[なが]さに ６つに 分[わ]けたうちの １つ分[ぶん] なので、答[こた]えは \\dfrac{1}{6} になる。"
   },
   {
     "id": "legacy.sansu.g2.math-2-17.803423b0cf0b",
@@ -290,7 +297,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "１本[ほん]のテープを、つぎのように 同[おな]じ大[おお]きさに 分[わ]けます。色[いろ]が ついたところを 分数[ぶんすう]で あらわすと、何分[なんぶん]の１になるでしょう。",
+      "prompt": "いっぽんのテープを、つぎのように 同[おな]じ 長[なが]さに 分[わ]けます。色[いろ]が ついたところを 分数[ぶんすう]で あらわすと、何分[なんぶん]の１になるでしょう。",
       "choices": [
         {
           "id": "c1",
@@ -311,9 +318,10 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/15faf5f1e3a6a970.png"
+      "promptImage": "questions/legacy/15faf5f1e3a6a970.png",
+      "promptSpeech": "おなじ ながさに くぎった テープです。ひだりから、きいろ、しろ、しろ。"
     },
-    "explanation": "１本[ほん]のテープを 同[おな]じ大[おお]きさに ３つに 分[わ]けたうちの １つ分[ぶん] なので、答[こた]えは \\dfrac{1}{3} になる。"
+    "explanation": "いっぽんのテープを 同[おな]じ 長[なが]さに ３つに 分[わ]けたうちの １つ分[ぶん] なので、答[こた]えは \\dfrac{1}{3} になる。"
   },
   {
     "id": "legacy.sansu.g2.math-2-17.8ce273336ef2",
@@ -333,7 +341,8 @@
       ],
       "template": "{{INPUT}} ばい",
       "suffix": "ばい",
-      "promptImage": "questions/legacy/839a82593d793225.png"
+      "promptImage": "questions/legacy/839a82593d793225.png",
+      "promptImageAlt": "うえは おなじ ながさに くぎった テープです。ひだりから、きいろ、しろ、しろ、しろ、しろ、しろ。したは おなじ テープの ぜんぶが きいろです。"
     },
     "explanation": "もとの 1つを 同[おな]じ 大[おお]きさに 6つに 分[わ]けた 1つ分[ぶん]です。その 6つ分[ぶん]を 合[あ]わせると もとの 1つに なるので、6ばいです。"
   },
@@ -349,7 +358,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "１本[ほん]のテープを、つぎのように 同[おな]じ大[おお]きさに 分[わ]けます。色[いろ]が ついたところを 分数[ぶんすう]で あらわすと、何分[なんぶん]の１になるでしょう。",
+      "prompt": "いっぽんのテープを、つぎのように 同[おな]じ 長[なが]さに 分[わ]けます。色[いろ]が ついたところを 分数[ぶんすう]で あらわすと、何分[なんぶん]の１になるでしょう。",
       "choices": [
         {
           "id": "c1",
@@ -370,9 +379,10 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/cbbd2266ba7b59d1.png"
+      "promptImage": "questions/legacy/cbbd2266ba7b59d1.png",
+      "promptSpeech": "おなじ ながさに くぎった テープです。ひだりから、きいろ、しろ。"
     },
-    "explanation": "１本[ほん]のテープを 同[おな]じ大[おお]きさに ２つに 分[わ]けたうちの １つ分[ぶん] なので、答[こた]えは \\dfrac{1}{2} になる。"
+    "explanation": "いっぽんのテープを 同[おな]じ 長[なが]さに ２つに 分[わ]けたうちの １つ分[ぶん] なので、答[こた]えは \\dfrac{1}{2} になる。"
   },
   {
     "id": "legacy.sansu.g2.math-2-17.9c33c2d7e269",
@@ -407,7 +417,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/1c1fc32afe3812ac.png"
+      "promptImage": "questions/legacy/1c1fc32afe3812ac.png",
+      "promptSpeech": "まるい ケーキを まんなかで たてに きり、ひだりの ひときれに いちごが のっています。"
     },
     "explanation": "１つのものを 同[おな]じ 大[おお]きさに ２つに分[わ]けたとき、１つ分[ぶん]を \\dfrac{1}{2}（にぶんのいち）という。"
   },
@@ -429,7 +440,8 @@
       ],
       "template": "{{INPUT}} ばい",
       "suffix": "ばい",
-      "promptImage": "questions/legacy/bc4be7d41925ca55.png"
+      "promptImage": "questions/legacy/bc4be7d41925ca55.png",
+      "promptImageAlt": "ひだりは いちごが 4こ のった ひときれ。みぎは いちごが 8こ のった まるい ケーキです。"
     },
     "explanation": "もとの 1つを 同[おな]じ 大[おお]きさに 2つに 分[わ]けた 1つ分[ぶん]です。その 2つ分[ぶん]を 合[あ]わせると もとの 1つに なるので、2ばいです。"
   },
@@ -451,7 +463,8 @@
       ],
       "template": "{{INPUT}} ばい",
       "suffix": "ばい",
-      "promptImage": "questions/legacy/c0739efce67df77f.png"
+      "promptImage": "questions/legacy/c0739efce67df77f.png",
+      "promptImageAlt": "うえは おなじ ながさに くぎった テープです。ひだりから、きいろ、しろ、しろ。したは おなじ テープの ぜんぶが きいろです。"
     },
     "explanation": "もとの 1つを 同[おな]じ 大[おお]きさに 3つに 分[わ]けた 1つ分[ぶん]です。その 3つ分[ぶん]を 合[あ]わせると もとの 1つに なるので、3ばいです。"
   },

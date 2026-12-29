@@ -56,7 +56,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/e293eefa057f2af3.png"
+      "promptImage": "questions/legacy/e293eefa057f2af3.png",
+      "promptSpeech": "左の三角形から右の小さい三角形に矢印が向いています。上、左下、右下の順に、左の図はA、B、C、右の図はD、E、Fです。"
     },
     "explanation": "大[おお]きさをそろえたときに重[かさ]なる辺[へん]や角[かく]を、対応[たいおう]する辺[へん]や角[かく]といいます。図[ず]では辺[へん]ABと辺[へん]DE、角[かく]Cと角[かく]Fが対応[たいおう]しています。"
   },
@@ -93,7 +94,8 @@
       ],
       "answer": "c4",
       "shuffle": true,
-      "promptImage": "questions/legacy/e293eefa057f2af3.png"
+      "promptImage": "questions/legacy/e293eefa057f2af3.png",
+      "promptSpeech": "左の三角形から右の小さい三角形に矢印が向いています。上、左下、右下の順に、左の図はA、B、C、右の図はD、E、Fです。"
     },
     "explanation": "上の図のように、形を変えずに小さくすることを縮小[しゅくしょう]という。"
   },
@@ -115,7 +117,8 @@
       ],
       "template": "{{INPUT}}cm",
       "suffix": "cm",
-      "promptImage": "questions/legacy/102fd139b3bc597d.png"
+      "promptImage": "questions/legacy/102fd139b3bc597d.png",
+      "promptImageAlt": "左の四角形は左上から左下、右下、右上へA、B、C、Dの順で、辺BCが6cm、角Bが68度です。右の四角形は同じ順にE、F、G、Hで、辺FGが12cm、辺EHが8cm、角Hが84度です。"
     },
     "explanation": "四角形[しかくけい]EFGHは、四角形[しかくけい]ABCDを２倍に拡大[かくだい]したものであり、辺ADに対応するのは辺EH。辺EHが 8cm なので、辺ADは、 8÷2 = 4（cm）。"
   },
@@ -137,7 +140,8 @@
       ],
       "template": "{{INPUT}}°",
       "suffix": "°",
-      "promptImage": "questions/legacy/102fd139b3bc597d.png"
+      "promptImage": "questions/legacy/102fd139b3bc597d.png",
+      "promptImageAlt": "左の四角形は左上から左下、右下、右上へA、B、C、Dの順で、辺BCが6cm、角Bが68度です。右の四角形は同じ順にE、F、G、Hで、辺FGが12cm、辺EHが8cm、角Hが84度です。"
     },
     "explanation": "拡大[かくだい]や縮小[しゅくしょう]をしても、角の大きさは変わらない。角Dは角Hと対応しており、角Hが 84° であることから、角Dも 84° 。"
   },
@@ -198,7 +202,8 @@
       ],
       "template": "{{INPUT}}°",
       "suffix": "°",
-      "promptImage": "questions/legacy/102fd139b3bc597d.png"
+      "promptImage": "questions/legacy/102fd139b3bc597d.png",
+      "promptImageAlt": "左の四角形は左上から左下、右下、右上へA、B、C、Dの順で、辺BCが6cm、角Bが68度です。右の四角形は同じ順にE、F、G、Hで、辺FGが12cm、辺EHが8cm、角Hが84度です。"
     },
     "explanation": "拡大[かくだい]や縮小[しゅくしょう]をしても、角の大きさは変わらない。角Fは角Bと対応しており、角Bが 68° であることから、角Fも 68° 。"
   },
@@ -235,7 +240,8 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/102fd139b3bc597d.png"
+      "promptImage": "questions/legacy/102fd139b3bc597d.png",
+      "promptSpeech": "左の四角形は左上から左下、右下、右上へA、B、C、Dの順で、辺BCが6cm、角Bが68度です。右の四角形は同じ順にE、F、G、Hで、辺FGが12cm、辺EHが8cm、角Hが84度です。"
     },
     "explanation": "対応する角とは、大きさを同じにしたときに重なる角なので、角Bに対応するのは、角F。"
   },
@@ -273,7 +279,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/e293eefa057f2af3.png"
+      "promptImage": "questions/legacy/e293eefa057f2af3.png",
+      "promptSpeech": "左の三角形から右の小さい三角形に矢印が向いています。上、左下、右下の順に、左の図はA、B、C、右の図はD、E、Fです。"
     },
     "explanation": "三角形[さんかくけい]DEFは、三角形[さんかくけい]ABCを\\dfrac{1}{2}にしたものです。三角形[さんかくけい]DEFは、三角形[さんかくけい]ABCの（縮図）です。"
   },
@@ -310,7 +317,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/cd38068f45a72696.png"
+      "promptImage": "questions/legacy/cd38068f45a72696.png",
+      "promptSpeech": "左の三角形から右の大きい三角形に矢印が向いています。上、左下、右下の順に、左の図はA、B、C、右の図はG、H、Iです。"
     },
     "explanation": "上の図のように、形を変えずに大きくすることを拡大[かくだい]という。"
   },
@@ -347,7 +355,8 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/102fd139b3bc597d.png"
+      "promptImage": "questions/legacy/102fd139b3bc597d.png",
+      "promptSpeech": "左の四角形は左上から左下、右下、右上へA、B、C、Dの順で、辺BCが6cm、角Bが68度です。右の四角形は同じ順にE、F、G、Hで、辺FGが12cm、辺EHが8cm、角Hが84度です。"
     },
     "explanation": "対応する辺とは、大きさを同じにしたときに重なる線なので、辺BCに対応するのは、辺FG。"
   },
@@ -384,7 +393,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/102fd139b3bc597d.png"
+      "promptImage": "questions/legacy/102fd139b3bc597d.png",
+      "promptSpeech": "左の四角形は左上から左下、右下、右上へA、B、C、Dの順で、辺BCが6cm、角Bが68度です。右の四角形は同じ順にE、F、G、Hで、辺FGが12cm、辺EHが8cm、角Hが84度です。"
     },
     "explanation": "対応する辺とは、大きさを同じにしたときに重なる線なので、辺ADに対応するのは、辺EH。"
   },
@@ -429,7 +439,8 @@
         "10.4"
       ],
       "template": "赤い矢印の部分の長さ：{{INPUT}}m 建物の高さ：{{INPUT}}m",
-      "promptImage": "questions/legacy/96b7d04a8e637e49.png"
+      "promptImage": "questions/legacy/96b7d04a8e637e49.png",
+      "promptImageAlt": "縮図は横10cm、たて9cmの直角三角形です。実際には目の高さは地面から1.4m、建物までの水平な距離は10mです。屋上を見上げる角はどちらも42度で、赤い矢印は目の高さから屋上までです。"
     },
     "explanation": "赤い矢印の部分は、【ノートに書いた縮図】の 9cm の部分と対応している。よって、 9×100 = 900（cm） 900 cm = 9 m 建物の高さは、 9+1.4 = 10.4（m）"
   },
@@ -467,7 +478,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/cd38068f45a72696.png"
+      "promptImage": "questions/legacy/cd38068f45a72696.png",
+      "promptSpeech": "左の三角形から右の大きい三角形に矢印が向いています。上、左下、右下の順に、左の図はA、B、C、右の図はG、H、Iです。"
     },
     "explanation": "三角形[さんかくけい]GHIは、三角形[さんかくけい]ABCを２倍にしたものです。三角形[さんかくけい]GHIは、三角形[さんかくけい]ABCの（拡大図）です。"
   },
@@ -489,7 +501,8 @@
       ],
       "template": "{{INPUT}}倍",
       "suffix": "倍",
-      "promptImage": "questions/legacy/102fd139b3bc597d.png"
+      "promptImage": "questions/legacy/102fd139b3bc597d.png",
+      "promptImageAlt": "左の四角形は左上から左下、右下、右上へA、B、C、Dの順で、辺BCが6cm、角Bが68度です。右の四角形は同じ順にE、F、G、Hで、辺FGが12cm、辺EHが8cm、角Hが84度です。"
     },
     "explanation": "四角形[しかくけい]EFGHは、四角形[しかくけい]ABCDの拡大図であり、辺FGに対応するのは辺BC。辺FGの長さが 12cm 、辺BCの長さが 6cm であることから、12÷6 = 2。四角形[しかくけい]EFGHは、四角形[しかくけい]ABCDを２倍に拡大[かくだい]したもの。"
   },
@@ -526,7 +539,8 @@
       ],
       "answer": "c4",
       "shuffle": true,
-      "promptImage": "questions/legacy/102fd139b3bc597d.png"
+      "promptImage": "questions/legacy/102fd139b3bc597d.png",
+      "promptSpeech": "左の四角形は左上から左下、右下、右上へA、B、C、Dの順で、辺BCが6cm、角Bが68度です。右の四角形は同じ順にE、F、G、Hで、辺FGが12cm、辺EHが8cm、角Hが84度です。"
     },
     "explanation": "対応する角とは、大きさを同じにしたときに重なる角なので、角Hに対応するのは、角D。"
   },

@@ -11,9 +11,10 @@
       "answers": ["64"],
       "template": "「子ども向けスマートフォン」または「子ども向け携帯」を持っている人の割合は、何％ですか。 {{INPUT}}％",
       "suffix": "％",
-      "promptImage": "questions/legacy/d209db527a8491e8.png"
+      "promptImage": "questions/legacy/d209db527a8491e8.png",
+      "promptImageAlt": "円の目盛りを真上の0％から時計回りに読みます。スマートフォンは0〜13％、子ども向けスマートフォンは13〜16％、子ども向け携帯は16〜77％、その他の携帯は77〜100％の区間です。"
     },
-    "explanation": "「子ども向けスマートフォン」または「子ども向け携帯」なので、「子ども向けスマートフォン」と「子ども向け携帯」の割合[わりあい]の合計を グラフから読みとろう。合計すると、64% になっている。"
+    "explanation": "子ども向けスマートフォンと子ども向け携帯[けいたい]は、13％から77％までの区間です。合わせた割合[わりあい]は、77−13＝64％です。"
   },
   {
     "id": "legacy.sansu.g5.math-5-15.35d8487e425d",
@@ -44,7 +45,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/de48bf3166489000.png"
+      "promptImage": "questions/legacy/de48bf3166489000.png",
+      "promptSpeech": "円の中心から線が引かれ、テレビを見る時間ごとに色が分かれています。円の周りに、真上の0％から時計回りに100％までの目盛りがあります。"
     },
     "explanation": "円を半径[はんけい]で分けて 割合[わりあい]を表したグラフを「円グラフ」という。"
   },
@@ -60,9 +62,10 @@
       "answers": ["50"],
       "template": "テレビを見る時間が「２時間」または「３時間」の人の割合は、何％ですか。 {{INPUT}}％",
       "suffix": "％",
-      "promptImage": "questions/legacy/37ae1f33ec9a7f8a.png"
+      "promptImage": "questions/legacy/37ae1f33ec9a7f8a.png",
+      "promptImageAlt": "横長のグラフの目盛りは左から0〜100％。区切りは18、41、68、88％です。左から順に、1時間以内、2時間、3時間、4時間、5時間です。"
     },
-    "explanation": "「２時間」または「３時間」なので、「２時間」と「３時間」の割合[わりあい]の合計を グラフから読みとろう。合計すると、50% になっている。"
+    "explanation": "「2時間」と「3時間」を合わせた部分は、18％から68％までです。68−18＝50％です。"
   },
   {
     "id": "legacy.sansu.g5.math-5-15.4aa191ecec7c",
@@ -74,7 +77,8 @@
     "payload": {
       "prompt": "次の表内の②にあてはまる数字を答えよう。",
       "answers": ["61"],
-      "promptImage": "questions/legacy/262665dfafc0cfed.png"
+      "promptImage": "questions/legacy/262665dfafc0cfed.png",
+      "promptImageAlt": "種類ごとの人数と割合の表です。スマートフォンは104人、13％。子ども向けスマートフォンは24人、①％。子ども向け携帯は488人、②％。その他の携帯は③人、23％。合計は800人、④％です。"
     },
     "explanation": "「割合[わりあい]=くらべる数÷もとにする数」で求めることができる。ここでは、合計の800人が「もとにする数」、488人が「くらべる数」になっている。 488÷800=0.61=61%"
   },
@@ -88,7 +92,8 @@
     "payload": {
       "prompt": "次の表内の③にあてはまる数字を答えよう。",
       "answers": ["184"],
-      "promptImage": "questions/legacy/262665dfafc0cfed.png"
+      "promptImage": "questions/legacy/262665dfafc0cfed.png",
+      "promptImageAlt": "種類ごとの人数と割合の表です。スマートフォンは104人、13％。子ども向けスマートフォンは24人、①％。子ども向け携帯は488人、②％。その他の携帯は③人、23％。合計は800人、④％です。"
     },
     "explanation": "「人数」は「くらべる数」に当たるので、「もとにする数×割合[わりあい]」で求めることができる。 800×0.23=184人"
   },
@@ -126,9 +131,10 @@
       ],
       "answer": "c3",
       "shuffle": true,
-      "promptImage": "questions/legacy/f2059f233aebfa15.png"
+      "promptImage": "questions/legacy/f2059f233aebfa15.png",
+      "promptSpeech": "表は1時間以内が18％、2時間が23％、3時間が27％、4時間が20％、5時間以上が12％です。円の真上の0％から時計回りに①、②、③、④、⑤と並び、区切りは18、41、68、88％です。"
     },
-    "explanation": "表から「３時間」と答えた人の割合[わりあい]は、27% になっていることが分かる。円グラフで 27% を表しているのは、③だ。"
+    "explanation": "表で「3時間」は27％です。③の区間は41％から68％までで、68−41＝27％です。"
   },
   {
     "id": "legacy.sansu.g5.math-5-15.7956ce757cfa",
@@ -159,7 +165,8 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/d4d8b2772a5e5b98.png"
+      "promptImage": "questions/legacy/d4d8b2772a5e5b98.png",
+      "promptSpeech": "横長の長方形をテレビを見る時間ごとに色分けしています。下に左から0％、10％、20％と100％まで目盛りがあります。"
     },
     "explanation": "長方形[ちょうほうけい]を分けて 割合[わりあい]を表したグラフを「帯グラフ」という。"
   },
@@ -175,9 +182,10 @@
       "answers": ["18"],
       "template": "テレビを見る時間が「１時間以内」の人の割合は、何％ですか。 {{INPUT}}％",
       "suffix": "％",
-      "promptImage": "questions/legacy/39de538f6ad80ce3.png"
+      "promptImage": "questions/legacy/39de538f6ad80ce3.png",
+      "promptImageAlt": "横長のグラフは左から1時間以内、2時間、3時間、4時間、5時間。0〜100％を1％ずつ区切り、最初の境目は20％の目盛りの2つ手前です。"
     },
-    "explanation": "グラフから割合[わりあい]を読みとろう。「１時間以内」は、18% になっている。"
+    "explanation": "1目盛[めも]りが1％です。「1時間以内」の区間は、0％から20％の2目盛り手前までなので、20−2＝18％です。"
   },
   {
     "id": "legacy.sansu.g5.math-5-15.a220042aeb54",
@@ -191,9 +199,10 @@
       "answers": ["23"],
       "template": "「その他の携帯」を持っている人の割合は、何％ですか。 {{INPUT}}％",
       "suffix": "％",
-      "promptImage": "questions/legacy/98d1ca1032e5e104.png"
+      "promptImage": "questions/legacy/98d1ca1032e5e104.png",
+      "promptImageAlt": "横長のグラフは左からスマートフォン、子ども向けスマートフォン、子ども向け携帯、その他の携帯。目盛りは0〜100％で、区切りは13、16、77％です。"
     },
-    "explanation": "グラフから割合[わりあい]を読みとろう。「その他の携帯」は、23% になっている。"
+    "explanation": "「その他の携帯[けいたい]」は77％から100％までの区間なので、100−77＝23％です。"
   },
   {
     "id": "legacy.sansu.g5.math-5-15.b24f151823ef",
@@ -207,9 +216,10 @@
       "answers": ["16"],
       "template": "「スマートフォン」または「子ども向けスマートフォン」を持っている人の割合は、何％ですか。 {{INPUT}}％",
       "suffix": "％",
-      "promptImage": "questions/legacy/d209db527a8491e8.png"
+      "promptImage": "questions/legacy/d209db527a8491e8.png",
+      "promptImageAlt": "円の真上の0％から時計回りに、スマートフォン、子ども向けスマートフォン、子ども向け携帯、その他の携帯の順です。境目は13％、20％の4目盛り手前、77％。1目盛りは1％です。"
     },
-    "explanation": "「スマートフォン」または「子ども向けスマートフォン」なので、「スマートフォン」と「子ども向けスマートフォン」の割合[わりあい]の合計を グラフから読みとろう。合計すると、16% になっている。"
+    "explanation": "「スマートフォン」と「子ども向けスマートフォン」は、0％から20％の4目盛[めも]り手前までです。合わせた割合[わりあい]は20−4＝16％です。"
   },
   {
     "id": "legacy.sansu.g5.math-5-15.d57723a592ce",
@@ -221,8 +231,9 @@
     "payload": {
       "prompt": "小学５年生のテレビのしちょう時間について、円グラフを作成しました。",
       "answers": ["18", "12"],
-      "template": "テレビを見る時間が「１時間以内」の人は、「５時間」見る人の何倍かを求めたい。このときの式はどうなるだろう。 {{INPUT}} ÷ {{INPUT}}",
-      "promptImage": "questions/legacy/de48bf3166489000.png"
+      "template": "「1時間以内」の人は「5時間」の人の何倍ですか。グラフの％の数を使って、式を完成させよう。 {{INPUT}} ÷ {{INPUT}}",
+      "promptImage": "questions/legacy/de48bf3166489000.png",
+      "promptImageAlt": "円の真上を0％として時計回りに、1時間以内、2時間、3時間、4時間、5時間の順です。境目は20％の2目盛り手前、41％、68％、88％。1目盛りは1％です。"
     },
     "explanation": "「何倍」と割合[わりあい]をたずねられているので、「くらべる数÷もとにする数」で求めることができる。 「くらべる数」にあたる「１時間以内」の人は 18%、「もとにする数」にあたる「５時間」の人は 12% になっている。 18÷12=1.5倍"
   },
@@ -236,7 +247,8 @@
     "payload": {
       "prompt": "次の表内の④にあてはまる数字を答えよう。",
       "answers": ["100"],
-      "promptImage": "questions/legacy/262665dfafc0cfed.png"
+      "promptImage": "questions/legacy/262665dfafc0cfed.png",
+      "promptImageAlt": "種類ごとの人数と割合の表です。スマートフォンは104人、13％。子ども向けスマートフォンは24人、①％。子ども向け携帯は488人、②％。その他の携帯は③人、23％。合計は800人、④％です。"
     },
     "explanation": "割合[わりあい]の「合計」は 全体を表すので、100%になるね。"
   },
@@ -250,7 +262,8 @@
     "payload": {
       "prompt": "次の表内の①にあてはまる数字を答えよう。",
       "answers": ["3"],
-      "promptImage": "questions/legacy/262665dfafc0cfed.png"
+      "promptImage": "questions/legacy/262665dfafc0cfed.png",
+      "promptImageAlt": "種類ごとの人数と割合の表です。スマートフォンは104人、13％。子ども向けスマートフォンは24人、①％。子ども向け携帯は488人、②％。その他の携帯は③人、23％。合計は800人、④％です。"
     },
     "explanation": "「割合[わりあい]=くらべる数÷もとにする数」で求めることができる。ここでは、合計の800人が「もとにする数」、24人が「くらべる数」になっている。 24÷800=0.03=3%"
   },
@@ -288,9 +301,10 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/18c727cb5b3f178d.png"
+      "promptImage": "questions/legacy/18c727cb5b3f178d.png",
+      "promptSpeech": "表は1時間以内が18％、2時間が23％、3時間が27％、4時間が20％、5時間以上が12％です。グラフは左から①、②、③、④、5時間の順で、0〜100％の目盛りの区切りは18、41、68、88％です。"
     },
-    "explanation": "表から「２時間」と答えた人の割合[わりあい]は、23% になっていることが分かる。帯グラフで 23% を表しているのは、②だ。"
+    "explanation": "表で「2時間」は23％です。②の区間は18％から41％までで、41−18＝23％です。"
   },
   {
     "id": "sansu.g5.curriculum.ratio-compare",
@@ -318,7 +332,7 @@
       "answer": "c1",
       "shuffle": true,
       "promptImage": "questions/sansu/g5/curriculum/ratio-classes.svg",
-      "promptImageAlt": "A組は全員20人で賛成12人。B組は全員30人で賛成15人。"
+      "promptSpeech": "A組は全員20人で賛成12人。B組は全員30人で賛成15人。"
     },
     "explanation": "人数[にんずう]だけでなく 全員[ぜんいん]に 対[たい]する 割合[わりあい]で 比[くら]べます。A組[ぐみ]は 12÷20＝0.6、B組[ぐみ]は 15÷30＝0.5なので、A組[ぐみ]です。"
   },
@@ -330,7 +344,7 @@
     "unit": "sansu.g5.legacy-math-5-15",
     "tags": ["reviewed:structural-v1", "curriculum:gap-fill-20261116"],
     "payload": {
-      "prompt": "B組[ぐみ]で 賛成[さんせい]した人[ひと]は、全員[ぜんいん]の 何％[なんぱーせんと]ですか。",
+      "prompt": "B組[ぐみ]の 何[なん]％が 賛成[さんせい]しましたか。",
       "choices": [
         {
           "id": "c1",
@@ -348,7 +362,7 @@
       "answer": "c1",
       "shuffle": true,
       "promptImage": "questions/sansu/g5/curriculum/ratio-classes.svg",
-      "promptImageAlt": "A組は全員20人で賛成12人。B組は全員30人で賛成15人。"
+      "promptSpeech": "A組は全員20人で賛成12人。B組は全員30人で賛成15人。"
     },
     "explanation": "もとにする量[りょう]は B組[ぐみ]の 全員[ぜんいん]30人[にん]です。15÷30＝0.5、0.5×100＝50％です。"
   },
@@ -388,11 +402,11 @@
     "unit": "sansu.g5.legacy-math-5-15",
     "tags": ["curriculum:gap-fill-20261117"],
     "payload": {
-      "prompt": "読[よ]みたい 本[ほん]の 種類[しゅるい]を 円[えん]グラフにします。1人[ひとり]につき1つ 選[えら]んでもらうのは なぜですか。",
+      "prompt": "読[よ]みたい 本[ほん]の 種類[しゅるい]を 円[えん]グラフにします。一人[ひとり]につき1つ 選[えら]んでもらうのは なぜですか。",
       "choices": [
         {
           "id": "c1",
-          "text": "1人[ひとり]を 重[かさ]ねて 数[かぞ]えず、全員[ぜんいん]を100％として 表[あらわ]すため"
+          "text": "一人[ひとり]を 重[かさ]ねて 数[かぞ]えず、全員[ぜんいん]を100％として 表[あらわ]すため"
         },
         {
           "id": "c2",
@@ -406,7 +420,7 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "1人[ひとり]が1つの 種類[しゅるい]に 入[はい]るように 集計[しゅうけい]すると、各種類[かくしゅるい]の 人数[にんずう]の 合計[ごうけい]が 全員[ぜんいん]の 人数[にんずう]になります。全員[ぜんいん]を100％とする 円[えん]グラフに 表[あらわ]せます。"
+    "explanation": "一人[ひとり]が1つの 種類[しゅるい]に 入[はい]るように 集計[しゅうけい]すると、各種類[かくしゅるい]の 人数[にんずう]の 合計[ごうけい]が 全員[ぜんいん]の 人数[にんずう]になります。全員[ぜんいん]を100％とする 円[えん]グラフに 表[あらわ]せます。"
   },
   {
     "id": "sansu.g5.curriculum.chart-purpose",

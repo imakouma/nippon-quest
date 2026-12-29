@@ -69,7 +69,7 @@ export function TextInputView({
     once.current = true;
     setDone(true);
     answer.current = {
-      score: timedOut ? 0 : textInputScore(payload, values),
+      score: timedOut ? 0 : textInputScore(payload, values, ctx.question.id),
       values,
       timedOut,
       answeredAt: performance.now(),
@@ -114,7 +114,7 @@ export function TextInputView({
       disabled={done}
       inputMode={numberPad ? 'none' : 'text'}
       style={
-        reading ? { width: `${Math.max(4, Math.min(12, (values[index]?.length ?? 0) + 1))}em` } : undefined
+        numberPad ? undefined : { width: `${Math.max(4, Math.min(12, (values[index]?.length ?? 0) + 1))}em` }
       }
       onFocus={() => setActiveInput(index)}
       // Preactの独自イベント判定を避け、ブラウザの小文字イベント名を使う。

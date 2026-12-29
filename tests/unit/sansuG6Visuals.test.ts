@@ -69,7 +69,7 @@ it('covers all 226 learning targets, with separated fraction input fields', () =
       ];
     });
   expect(createHash('sha256').update(JSON.stringify(rows)).digest('hex')).toBe(
-    'b2b98aafd91d95dea3238b63d5eab0850cafb61521779cb3b957fce828654517',
+    'e4cc1791c5fe05703c1e2f9b226d3bebdcf6bd76dd12a1fe81f0c96f80360136',
   );
 });
 it('illustrates symmetry, ratios, fractions, volume, data and combinations', () => {

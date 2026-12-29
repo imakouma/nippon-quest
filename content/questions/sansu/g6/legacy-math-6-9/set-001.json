@@ -32,7 +32,8 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/e68863e6a720e68e.png"
+      "promptImage": "questions/legacy/e68863e6a720e68e.png",
+      "promptSpeech": "横軸がx、縦軸がyです。4本とも原点を通る直線で、xが2のときのyは、①が4、②が6、③が2、④が1です。"
     },
     "explanation": "それぞれのグラフが、どこを通っているかに注目しよう。y=3×x のグラフは、(1, 3)を通るので、②のグラフだ。"
   },
@@ -84,7 +85,7 @@
         },
         {
           "id": "c3",
-          "text": "20個[こ]のあめを同[おな]じ数[かず]ずつ余[あま]りなく分[わ]けるときの「人数[にんずう]」と「1人分[ひとりぶん]の個数[こすう]」"
+          "text": "20個[こ]のあめを同[おな]じ数[かず]ずつ余[あま]りなく分[わ]けるときの「人数[にんずう]」と「一人分[ひとりぶん]の個数[こすう]」"
         }
       ],
       "answer": "c3",
@@ -165,7 +166,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/e68863e6a720e68e.png"
+      "promptImage": "questions/legacy/e68863e6a720e68e.png",
+      "promptSpeech": "横軸がx、縦軸がyです。4本とも原点を通る直線で、xが2のときのyは、①が4、②が6、③が2、④が1です。"
     },
     "explanation": "それぞれのグラフが、どこを通っているかに注目しよう。y=2×x のグラフは、(1, 2)を通るので、①のグラフだ。"
   },
@@ -274,7 +276,8 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/4db486000d06007d.png"
+      "promptImage": "questions/legacy/4db486000d06007d.png",
+      "promptSpeech": "横軸がx、縦軸がyです。①と②は右下がりの曲線で、③と④は原点を通る直線です。xが2のときのyは、①が3、②が6、③が12、④が2です。"
     },
     "explanation": "それぞれのグラフが、どこを通っているかに注目しよう。y=12÷xのグラフは、(1, 12)を通るので、②のグラフだ。"
   },
@@ -341,7 +344,7 @@
         },
         {
           "id": "c3",
-          "text": "20個[こ]のあめを同[おな]じ数[かず]ずつ余[あま]りなく分[わ]けるときの「人数[にんずう]」と「1人分[ひとりぶん]の個数[こすう]」"
+          "text": "20個[こ]のあめを同[おな]じ数[かず]ずつ余[あま]りなく分[わ]けるときの「人数[にんずう]」と「一人分[ひとりぶん]の個数[こすう]」"
         }
       ],
       "answer": "c1",
@@ -390,12 +393,12 @@
       "answers": [
         "20"
       ],
-      "template": "20個[こ]のあめをx人[にん]で同[おな]じ数[かず]ずつ余[あま]りなく分[わ]ける。1人分[ひとりぶん]をy個[こ]とすると y＝{{INPUT}}÷x",
-      "suffix": "÷ x",
+      "template": "20個[こ]のあめをx人[にん]で同[おな]じ数[かず]ずつ余[あま]りなく分[わ]ける。一人分[ひとりぶん]をy個[こ]とすると y＝{{INPUT}}÷x",
+      "suffix": "÷x",
       "promptImage": "questions/sansu/g6/visuals/relation-69eb5eda5b64.svg",
       "promptImageAlt": "あめ20こをx人で等しく分け、1人分をyことする。"
     },
-    "explanation": "1人分[ひとりぶん]の個数[こすう]は、全部[ぜんぶ]の20個[こ]を人数[にんずう]xで割[わ]ります。y＝20÷xなので、空欄[くうらん]は20です。"
+    "explanation": "一人分[ひとりぶん]の個数[こすう]は、全部[ぜんぶ]の20個[こ]を人数[にんずう]xで割[わ]ります。y＝20÷xなので、空欄[くうらん]は20です。"
   },
   {
     "id": "legacy.sansu.g6.math-6-9.762f8811fff0",
@@ -636,7 +639,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/4db486000d06007d.png"
+      "promptImage": "questions/legacy/4db486000d06007d.png",
+      "promptSpeech": "横軸がx、縦軸がyです。①と②は右下がりの曲線で、③と④は原点を通る直線です。xが2のときのyは、①が3、②が6、③が12、④が2です。"
     },
     "explanation": "それぞれのグラフが、どこを通っているかに注目しよう。y=6÷xのグラフは、(1, 6)を通るので、①のグラフだ。"
   },
@@ -652,7 +656,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "時速 3km で歩いたときの 歩いた時間を x 時間、進んだ道のりを y km としました。このときの x と y の関係を、グラフにしたものを、えらびましょう。",
+      "prompt": "時速3kmで歩きます。歩いた時間をx時間、進んだ道のりをy kmとすると、xとyの関係を表すグラフはどれですか。",
       "choices": [
         {
           "id": "c1",
@@ -673,9 +677,10 @@
       ],
       "answer": "c3",
       "shuffle": true,
-      "promptImage": "questions/legacy/5617a8c5b35efad6.png"
+      "promptImage": "questions/legacy/5617a8c5b35efad6.png",
+      "promptSpeech": "横軸がx、縦軸がyです。①、②、③は原点を通る直線で、④は右下がりの曲線です。xが1のときのyは、①が1、②は1より小さく、③と④はどちらも3です。"
     },
-    "explanation": "＜道のり＞ ＝ ＜速さ＞ × ＜時間＞ で求めることができるので、x と y の関係を式で表すと、y=3 × x の比例の関係になる。 y=3 × x のグラフは、(1, 3)を通るので、③のグラフだ。"
+    "explanation": "道のりは速さ×時間なので、y＝3×xです。③と④はどちらも（1, 3）を通りますが、原点を通る直線はこのうち③です。"
   },
   {
     "id": "legacy.sansu.g6.math-6-9.c6fd59d350a3",
@@ -768,7 +773,8 @@
       ],
       "answer": "c3",
       "shuffle": true,
-      "promptImage": "questions/legacy/e68863e6a720e68e.png"
+      "promptImage": "questions/legacy/e68863e6a720e68e.png",
+      "promptSpeech": "横軸がx、縦軸がyです。4本とも原点を通る直線で、xが2のときのyは、①が4、②が6、③が2、④が1です。"
     },
     "explanation": "それぞれのグラフが、どこを通っているかに注目しよう。y=1×x のグラフは、(1, 1)を通るので、③のグラフだ。"
   },

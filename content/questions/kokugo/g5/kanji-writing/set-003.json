@@ -49,9 +49,9 @@
       "mode": "trace",
       "kanji": "構",
       "reading": "かまえる",
-      "hintWord": "構[かまえる]"
+      "hintWord": "構[かま]える"
     },
-    "explanation": "「構」は「かまえる」と 読[よ]みます。"
+    "explanation": "「構える」は「かまえる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0064",
@@ -67,9 +67,9 @@
       "mode": "trace",
       "kanji": "興",
       "reading": "おこる",
-      "hintWord": "興[おこる]"
+      "hintWord": "興[おこ]る"
     },
-    "explanation": "「興」は「おこる」と 読[よ]みます。"
+    "explanation": "「興る」は「おこる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0065",
@@ -103,9 +103,9 @@
       "mode": "trace",
       "kanji": "告",
       "reading": "つげる",
-      "hintWord": "告[つげる]"
+      "hintWord": "告[つ]げる"
     },
-    "explanation": "「告」は「つげる」と 読[よ]みます。"
+    "explanation": "「告げる」は「つげる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0067",
@@ -121,9 +121,9 @@
       "mode": "trace",
       "kanji": "混",
       "reading": "まじる",
-      "hintWord": "混[まじる]"
+      "hintWord": "混[ま]じる"
     },
-    "explanation": "「混」は「まじる」と 読[よ]みます。"
+    "explanation": "「混じる」は「まじる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0068",
@@ -157,9 +157,9 @@
       "mode": "trace",
       "kanji": "再",
       "reading": "ふたたび",
-      "hintWord": "再[ふたたび]"
+      "hintWord": "再[ふたた]び"
     },
-    "explanation": "「再」は「ふたたび」と 読[よ]みます。"
+    "explanation": "「再び」は「ふたたび」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0070",
@@ -175,9 +175,9 @@
       "mode": "trace",
       "kanji": "災",
       "reading": "わざわい",
-      "hintWord": "災[わざわい]"
+      "hintWord": "災[わざわ]い"
     },
-    "explanation": "「災」は「わざわい」と 読[よ]みます。"
+    "explanation": "「災い」は「わざわい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0071",
@@ -211,9 +211,9 @@
       "mode": "trace",
       "kanji": "採",
       "reading": "とる",
-      "hintWord": "採[とる]"
+      "hintWord": "採[と]る"
     },
-    "explanation": "「採」は「とる」と 読[よ]みます。"
+    "explanation": "「採る」は「とる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0073",
@@ -247,9 +247,9 @@
       "mode": "trace",
       "kanji": "在",
       "reading": "ある",
-      "hintWord": "在[ある]"
+      "hintWord": "在[あ]る"
     },
-    "explanation": "「在」は「ある」と 読[よ]みます。"
+    "explanation": "「在る」は「ある」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0075",
@@ -301,9 +301,9 @@
       "mode": "trace",
       "kanji": "殺",
       "reading": "ころす",
-      "hintWord": "殺[ころす]"
+      "hintWord": "殺[ころ]す"
     },
-    "explanation": "「殺」は「ころす」と 読[よ]みます。"
+    "explanation": "「殺す」は「ころす」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0078",
@@ -337,9 +337,9 @@
       "mode": "trace",
       "kanji": "酸",
       "reading": "すい",
-      "hintWord": "酸[すい]"
+      "hintWord": "酸[す]い"
     },
-    "explanation": "「酸」は「すい」と 読[よ]みます。"
+    "explanation": "「酸い」は「すい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0080",
@@ -391,9 +391,9 @@
       "mode": "trace",
       "kanji": "支",
       "reading": "ささえる",
-      "hintWord": "支[ささえる]"
+      "hintWord": "支[ささ]える"
     },
-    "explanation": "「支」は「ささえる」と 読[よ]みます。"
+    "explanation": "「支える」は「ささえる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0083",
@@ -427,9 +427,9 @@
       "mode": "trace",
       "kanji": "志",
       "reading": "こころざす",
-      "hintWord": "志[こころざす]"
+      "hintWord": "志[こころざ]す"
     },
-    "explanation": "「志」は「こころざす」と 読[よ]みます。"
+    "explanation": "「志す」は「こころざす」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0085",
@@ -499,9 +499,9 @@
       "mode": "trace",
       "kanji": "飼",
       "reading": "かう",
-      "hintWord": "飼[かう]"
+      "hintWord": "飼[か]う"
     },
-    "explanation": "「飼」は「かう」と 読[よ]みます。"
+    "explanation": "「飼う」は「かう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0089",
@@ -517,9 +517,9 @@
       "mode": "trace",
       "kanji": "示",
       "reading": "しめす",
-      "hintWord": "示[しめす]"
+      "hintWord": "示[しめ]す"
     },
-    "explanation": "「示」は「しめす」と 読[よ]みます。"
+    "explanation": "「示す」は「しめす」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g5.kanji-writing.0090",
@@ -535,8 +535,8 @@
       "mode": "trace",
       "kanji": "似",
       "reading": "にる",
-      "hintWord": "似[にる]"
+      "hintWord": "似[に]る"
     },
-    "explanation": "「似」は「にる」と 読[よ]みます。"
+    "explanation": "「似る」は「にる」と 読[よ]みます。"
   }
 ]

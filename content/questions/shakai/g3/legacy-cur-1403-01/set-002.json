@@ -388,7 +388,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "福岡市役所[ふくおかしやくしょ]がある「中央区[ちゅうおうく]」を、区名[くめい]のカードから選[えら]ぼう。",
+      "prompt": "福岡市役所[ふくおかしやくしょ]があるのはどの区[く]ですか。区名[くめい]のカードから選[えら]ぼう。",
       "image": "questions/shakai/visuals/fukuoka-ward-choices.svg",
       "hotspots": [
         {

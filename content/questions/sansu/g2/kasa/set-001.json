@@ -11,31 +11,31 @@
       "reviewed:2026-09-30"
     ],
     "payload": {
-      "prompt": "1リットルは、何[なん]デシリットル でしょう。",
+      "prompt": "1Lの 水[みず]を 1dLずつ コップに わけます。コップ なんばい分[ぶん]ですか。",
       "choices": [
         {
           "id": "c1",
-          "text": "10dL"
+          "text": "10ぱい"
         },
         {
           "id": "c2",
-          "text": "100dL"
+          "text": "100ぱい"
         },
         {
           "id": "c3",
-          "text": "1000dL"
+          "text": "1000ばい"
         },
         {
           "id": "c4",
-          "text": "5dL"
+          "text": "5はい"
         }
       ],
       "answer": "c1",
       "shuffle": true,
       "promptImage": "questions/sansu/g2/visuals/litre-grid.svg",
-      "promptSpeech": "1リットルは、何[なん]デシリットル でしょう。 1Lの容器を たて10れつ、よこ10だんに 区切った図。たて1れつが1dL、小さな1ますが10mL。"
+      "promptSpeech": "1Lの 入れ物を たてと よこに 10ずつに 分けた図。たて1れつが 1dL、小さな1ますが 10mLです。"
     },
-    "explanation": "デシリットルが 10こで、1Lになるよ。"
+    "explanation": "1Lは 10dLです。1dLずつなら 10ぱい分[ぶん]です。"
   },
   {
     "id": "sansu.g2.kasa.legacy-0002",
@@ -49,7 +49,7 @@
       "reviewed:2026-09-30"
     ],
     "payload": {
-      "prompt": "デシリットルを あらわしているものは、どれでしょう。",
+      "prompt": "「2デシリットル」と かくとき、2の うしろに つける たんいは どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -71,7 +71,7 @@
       "answer": "c3",
       "shuffle": true
     },
-    "explanation": "デシリットルは dLと 書[か]きます。1dLの 10こ分[ぶん]が 1Lです。"
+    "explanation": "デシリットルは dLと かきます。2デシリットルは 2dLです。"
   },
   {
     "id": "sansu.g2.kasa.legacy-0003",
@@ -85,7 +85,7 @@
       "reviewed:2026-09-30"
     ],
     "payload": {
-      "prompt": "ミリリットルを あらわしているものは、どれでしょう。",
+      "prompt": "ジュースの かさは 200ミリリットルです。200の あとに かく たんいは どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -107,7 +107,7 @@
       "answer": "c2",
       "shuffle": true
     },
-    "explanation": "ミリリットルは mLと 書[か]きます。1mLの 1000こ分[ぶん]が 1Lです。"
+    "explanation": "ミリリットルは mLと かきます。200ミリリットルは 200mLです。"
   },
   {
     "id": "sansu.g2.kasa.legacy-0004",
@@ -162,7 +162,7 @@
       "reviewed:2026-09-30"
     ],
     "payload": {
-      "prompt": "1リットルは、何[なん]ミリリットル でしょう。",
+      "prompt": "1Lの 水[みず]を 入[い]れると、500mLの びんが 2ほん いっぱいに なりました。あわせて 何[なん]mLですか。",
       "choices": [
         {
           "id": "c1",
@@ -184,9 +184,9 @@
       "answer": "c1",
       "shuffle": true,
       "promptImage": "questions/sansu/g2/visuals/litre-grid.svg",
-      "promptSpeech": "1リットルは、何[なん]ミリリットル でしょう。 1Lの容器を たて10れつ、よこ10だんに 区切った図。たて1れつが1dL、小さな1ますが10mL。"
+      "promptSpeech": "1Lの 入れ物を たてと よこに 10ずつに 分けた図。たて1れつが 1dL、小さな1ますが 10mLです。"
     },
-    "explanation": "ミリリットルが 1000 こで、1Lになるよ。 1Lは 10dLなので、100mLで 1dL になる。"
+    "explanation": "500mLが 2ほんで、500 + 500 = 1000。1Lは 1000mLです。"
   },
   {
     "id": "sansu.g2.kasa.legacy-0006",
@@ -200,7 +200,7 @@
       "reviewed:2026-09-30"
     ],
     "payload": {
-      "prompt": "リットルを あらわしているものは、どれでしょう。",
+      "prompt": "「みず 2リットル」を「みず 2□」と かきます。□に あてはまる たんいは どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -222,7 +222,7 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "リットルは Lと あらわします。1Lは 1dLの 10こ分[ぶん]です。"
+    "explanation": "リットルの たんいは Lです。2リットルは 2Lと かきます。"
   },
   {
     "id": "sansu.g2.curriculum.capacity-common",

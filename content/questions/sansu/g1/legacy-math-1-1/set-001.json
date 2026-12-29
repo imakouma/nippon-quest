@@ -33,7 +33,7 @@
       "answer": "c2",
       "shuffle": true,
       "promptImage": "questions/sansu/g1/visuals/split-5.svg",
-      "promptSpeech": "5 をふたつにわけたものは、どれでしょう。。りんごが 5こ。2つの まとまりに わけて かんがえましょう。"
+      "promptSpeech": "5 をふたつにわけたものは、どれでしょう。りんごが 5こ。2つの まとまりに わけて かんがえましょう。"
     },
     "explanation": "5このうち 2こを ひとつの まとまりにすると、のこりは 3こ。2こと 3こを あわせると 5こに もどるので、「2 と 3」です。"
   },
@@ -71,7 +71,7 @@
       "answer": "c3",
       "shuffle": true,
       "promptImage": "questions/sansu/g1/visuals/split-6.svg",
-      "promptSpeech": "6 をふたつにわけたものは、どれでしょう。。りんごが 6こ。2つの まとまりに わけて かんがえましょう。"
+      "promptSpeech": "6 をふたつにわけたものは、どれでしょう。りんごが 6こ。2つの まとまりに わけて かんがえましょう。"
     },
     "explanation": "6このうち 3こを ひとつの まとまりにすると、のこりは 3こ。3こと 3こを あわせると 6こに もどるので、「3 と 3」です。"
   },
@@ -131,7 +131,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/38baa9ec26f3e6f9.png"
+      "promptImage": "questions/legacy/38baa9ec26f3e6f9.png",
+      "promptSpeech": "ひだりから、きいろい ばす、あかい くるま、あかい くるま、あかい くるま、あかい くるま、あかい くるま、あかい くるま。"
     },
     "explanation": "みぎの はしを 1ばんめとして、ひとつずつ かぞえます。きいろい ばすまで「1、2、3、4、5、6、7」と かぞえるので、7ばんめです。"
   },
@@ -168,7 +169,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/80c9091874f53345.png"
+      "promptImage": "questions/legacy/80c9091874f53345.png",
+      "promptSpeech": "ひだりから、きいろい ばす、きいろい ばす、きいろい ばす、きいろい ばす、あかい くるま。"
     },
     "explanation": "ひだりの はしを 1ばんめとして、ひとつずつ かぞえます。あかい くるままで「1、2、3、4、5」と かぞえるので、5ばんめです。"
   },
@@ -205,7 +207,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/bc66290f43255dac.png"
+      "promptImage": "questions/legacy/bc66290f43255dac.png",
+      "promptSpeech": "ひだりから、りんご、りんご、りんご、ばなな、りんご、りんご。"
     },
     "explanation": "ひだりの はしを 1ばんめとして、ひとつずつ かぞえます。ばななまで「1、2、3、4」と かぞえるので、4ばんめです。"
   },
@@ -326,7 +329,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/6cfe5dd93296fa5f.png"
+      "promptImage": "questions/legacy/6cfe5dd93296fa5f.png",
+      "promptSpeech": "ひだりから、ばなな、ばなな、りんご。"
     },
     "explanation": "みぎの はしを 1ばんめとして、ひとつずつ かぞえます。りんごは みぎの はしに あるので、1ばんめです。"
   },
@@ -386,7 +390,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/8bdd918c4cd8ad42.png"
+      "promptImage": "questions/legacy/8bdd918c4cd8ad42.png",
+      "promptSpeech": "ひだりから、あかい くるま、あかい くるま、あかい くるま、あかい くるま、あかい くるま、きいろい ばす、あかい くるま。"
     },
     "explanation": "ひだりの はしを 1ばんめとして、ひとつずつ かぞえます。きいろい ばすまで「1、2、3、4、5、6」と かぞえるので、6ばんめです。"
   },
@@ -423,7 +428,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/bc66290f43255dac.png"
+      "promptImage": "questions/legacy/bc66290f43255dac.png",
+      "promptSpeech": "ひだりから、りんご、りんご、りんご、ばなな、りんご、りんご。"
     },
     "explanation": "みぎの はしを 1ばんめとして、ひとつずつ かぞえます。ばななまで「1、2、3」と かぞえるので、3ばんめです。"
   },
@@ -460,7 +466,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/ca1c5af3cd3e4dee.png"
+      "promptImage": "questions/legacy/ca1c5af3cd3e4dee.png",
+      "promptSpeech": "ひだりから、ばなな、りんご、ばなな、ばなな。"
     },
     "explanation": "ひだりの はしを 1ばんめとして、ひとつずつ かぞえます。りんごまで「1、2」と かぞえるので、2ばんめです。"
   },
@@ -497,7 +504,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/aa97deacdc445c3c.png"
+      "promptImage": "questions/legacy/aa97deacdc445c3c.png",
+      "promptSpeech": "ひだりから、きいろい ばす、きいろい ばす、きいろい ばす、あかい くるま、きいろい ばす。"
     },
     "explanation": "みぎの はしを 1ばんめとして、ひとつずつ かぞえます。あかい くるままで「1、2」と かぞえるので、2ばんめです。"
   },
@@ -535,7 +543,7 @@
       "answer": "c2",
       "shuffle": true,
       "promptImage": "questions/sansu/g1/visuals/split-3.svg",
-      "promptSpeech": "3 をふたつにわけたものは、どれでしょう。。りんごが 3こ。2つの まとまりに わけて かんがえましょう。"
+      "promptSpeech": "3 をふたつにわけたものは、どれでしょう。りんごが 3こ。2つの まとまりに わけて かんがえましょう。"
     },
     "explanation": "3このうち 1こを ひとつの まとまりにすると、のこりは 2こ。1こと 2こを あわせると 3こに もどるので、「1 と 2」です。"
   },
@@ -573,7 +581,7 @@
       "answer": "c3",
       "shuffle": true,
       "promptImage": "questions/sansu/g1/visuals/split-5.svg",
-      "promptSpeech": "5 をふたつにわけたものは、どれでしょう。。りんごが 5こ。2つの まとまりに わけて かんがえましょう。"
+      "promptSpeech": "5 をふたつにわけたものは、どれでしょう。りんごが 5こ。2つの まとまりに わけて かんがえましょう。"
     },
     "explanation": "5このうち 1こを ひとつの まとまりにすると、のこりは 4こ。1こと 4こを あわせると 5こに もどるので、「1 と 4」です。"
   },
@@ -611,7 +619,7 @@
       "answer": "c3",
       "shuffle": true,
       "promptImage": "questions/sansu/g1/visuals/split-4.svg",
-      "promptSpeech": "4 をふたつにわけたものは、どれでしょう。。りんごが 4こ。2つの まとまりに わけて かんがえましょう。"
+      "promptSpeech": "4 をふたつにわけたものは、どれでしょう。りんごが 4こ。2つの まとまりに わけて かんがえましょう。"
     },
     "explanation": "4このうち 1こを ひとつの まとまりにすると、のこりは 3こ。1こと 3こを あわせると 4こに もどるので、「1 と 3」です。"
   },

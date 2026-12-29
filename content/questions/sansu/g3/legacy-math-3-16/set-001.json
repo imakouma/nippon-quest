@@ -157,7 +157,7 @@
     "unit": "sansu.g3.legacy-math-3-16",
     "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_16", "reviewed:structural-v1"],
     "payload": {
-      "prompt": "下[した]の三角形[さんかくけい]は、二等辺三角形[にとうへんさんかくけい]です。辺[へん]イ の長[なが]さは、いくらになるでしょう。 同[おな]じしるしの辺[へん]は、同[おな]じ長[なが]さです。",
+      "prompt": "同[おな]じ しるしの 辺[へん]は 同[おな]じ 長[なが]さです。辺[へん]イは 何[なん]cmですか。",
       "answers": ["5"],
       "template": "{{INPUT}}cm",
       "suffix": "cm",
@@ -178,7 +178,8 @@
       "answers": ["7"],
       "template": "{{INPUT}}cm",
       "suffix": "cm",
-      "promptImage": "questions/legacy/6dd9ebb3dc06e08a.png"
+      "promptImage": "questions/legacy/6dd9ebb3dc06e08a.png",
+      "promptImageAlt": "上の赤い辺がイ、左の辺がア。右の辺にはウ、7cmとある。"
     },
     "explanation": "正三角形[せいさんかくけい] は、３つの辺[へん]が 同[おな]じ長[なが]さになるので、イの長[なが]さは、7cm だ。"
   },
@@ -282,7 +283,7 @@
     "unit": "sansu.g3.legacy-math-3-16",
     "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_16", "reviewed:structural-v1"],
     "payload": {
-      "prompt": "下[した]の三角形[さんかくけい]は、正三角形[せいさんかくけい]です。角[かく]ア と同[おな]じ大[おお]きさの角[かく]は、どれでしょう。",
+      "prompt": "正三角形[せいさんかくけい]で、角[かく]アと同[おな]じ大[おお]きさの ほかの角[かく]を すべてあげたものは どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -299,7 +300,8 @@
       ],
       "answer": "c3",
       "shuffle": true,
-      "promptImage": "questions/legacy/f4e0a177195c2323.png"
+      "promptImage": "questions/legacy/f4e0a177195c2323.png",
+      "promptSpeech": "三角形の左上の角にア、左下の角にイ、右の角にウとある。"
     },
     "explanation": "正三角形[せいさんかくけい] は、３つの角[かく]が 同[おな]じ大[おお]きさになるので、すべての角[かく]が 同[おな]じになる。"
   },
@@ -311,7 +313,7 @@
     "unit": "sansu.g3.legacy-math-3-16",
     "tags": ["source:legacy-autonomy-game", "legacy-node:math_3_16", "reviewed:structural-v1"],
     "payload": {
-      "prompt": "下[した]の三角形[さんかくけい]は、正三角形[せいさんかくけい]です。辺[へん]ア と同[おな]じ長[なが]さの 辺[へん]は、どれでしょう。",
+      "prompt": "正三角形[せいさんかくけい]で、辺[へん]アと同[おな]じ長[なが]さの ほかの辺[へん]を すべてあげたものは どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -328,7 +330,8 @@
       ],
       "answer": "c3",
       "shuffle": true,
-      "promptImage": "questions/legacy/f5b27a19cc6f34d8.png"
+      "promptImage": "questions/legacy/f5b27a19cc6f34d8.png",
+      "promptSpeech": "三角形の左の赤い辺がア、右の辺がイ、下の辺がウ。"
     },
     "explanation": "正三角形[せいさんかくけい] は、３つの辺[へん]が同[おな]じ長[なが]さなので、すべての辺[へん]が 同[おな]じになる。"
   },

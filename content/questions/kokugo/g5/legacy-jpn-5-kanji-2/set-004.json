@@ -11,7 +11,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "もんだいを（提）出する。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\nもんだいを（提）出する。",
       "choices": [
         {
           "id": "a",
@@ -47,7 +47,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "作る過（程）を見る。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n作る過（程）を見る。",
       "choices": [
         {
           "id": "a",
@@ -83,7 +83,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "運動に（適）した服。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n運動に（適）した服。",
       "choices": [
         {
           "id": "a",
@@ -119,7 +119,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "チームを（統）一する。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\nチームを（統）一する。",
       "choices": [
         {
           "id": "a",
@@ -155,7 +155,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "立派な 食（堂）。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n立派な 食（堂）。",
       "choices": [
         {
           "id": "a",
@@ -191,7 +191,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "（銅）メダルをとる。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n（銅）メダルをとる。",
       "choices": [
         {
           "id": "a",
@@ -227,7 +227,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "みんなを（導）く。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\nみんなを（導）く。",
       "choices": [
         {
           "id": "a",
@@ -263,7 +263,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "利益を（得）る。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n利益を（得）る。",
       "choices": [
         {
           "id": "a",
@@ -299,7 +299,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "（毒）きのこに ちゅうい。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n（毒）きのこに ちゅうい。",
       "choices": [
         {
           "id": "a",

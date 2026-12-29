@@ -13,9 +13,9 @@
       "mode": "trace",
       "kanji": "悪",
       "reading": "わるい",
-      "hintWord": "悪[わるい]"
+      "hintWord": "悪[わる]い"
     },
-    "explanation": "「悪」は「わるい」と 読[よ]みます。"
+    "explanation": "「悪い」は「わるい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0002",
@@ -31,9 +31,9 @@
       "mode": "trace",
       "kanji": "安",
       "reading": "やすい",
-      "hintWord": "安[やすい]"
+      "hintWord": "安[やす]い"
     },
-    "explanation": "「安」は「やすい」と 読[よ]みます。"
+    "explanation": "「安い」は「やすい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0003",
@@ -49,9 +49,9 @@
       "mode": "trace",
       "kanji": "暗",
       "reading": "くらい",
-      "hintWord": "暗[くらい]"
+      "hintWord": "暗[くら]い"
     },
-    "explanation": "「暗」は「くらい」と 読[よ]みます。"
+    "explanation": "「暗い」は「くらい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0004",
@@ -85,9 +85,9 @@
       "mode": "trace",
       "kanji": "委",
       "reading": "ゆだねる",
-      "hintWord": "委[ゆだねる]"
+      "hintWord": "委[ゆだ]ねる"
     },
-    "explanation": "「委」は「ゆだねる」と 読[よ]みます。"
+    "explanation": "「委ねる」は「ゆだねる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0006",
@@ -121,9 +121,9 @@
       "mode": "trace",
       "kanji": "育",
       "reading": "そだつ",
-      "hintWord": "育[そだつ]"
+      "hintWord": "育[そだ]つ"
     },
-    "explanation": "「育」は「そだつ」と 読[よ]みます。"
+    "explanation": "「育つ」は「そだつ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0008",
@@ -175,9 +175,9 @@
       "mode": "trace",
       "kanji": "飲",
       "reading": "のむ",
-      "hintWord": "飲[のむ]"
+      "hintWord": "飲[の]む"
     },
-    "explanation": "「飲」は「のむ」と 読[よ]みます。"
+    "explanation": "「飲む」は「のむ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0011",
@@ -193,9 +193,9 @@
       "mode": "trace",
       "kanji": "運",
       "reading": "はこぶ",
-      "hintWord": "運[はこぶ]"
+      "hintWord": "運[はこ]ぶ"
     },
-    "explanation": "「運」は「はこぶ」と 読[よ]みます。"
+    "explanation": "「運ぶ」は「はこぶ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0012",
@@ -211,9 +211,9 @@
       "mode": "trace",
       "kanji": "泳",
       "reading": "およぐ",
-      "hintWord": "泳[およぐ]"
+      "hintWord": "泳[およ]ぐ"
     },
-    "explanation": "「泳」は「およぐ」と 読[よ]みます。"
+    "explanation": "「泳ぐ」は「およぐ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0013",
@@ -301,9 +301,9 @@
       "mode": "trace",
       "kanji": "温",
       "reading": "あたたか",
-      "hintWord": "温[あたたか]"
+      "hintWord": "温[あたた]か"
     },
-    "explanation": "「温」は「あたたか」と 読[よ]みます。"
+    "explanation": "「温か」は「あたたか」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0018",
@@ -319,9 +319,9 @@
       "mode": "trace",
       "kanji": "化",
       "reading": "ばける",
-      "hintWord": "化[ばける]"
+      "hintWord": "化[ば]ける"
     },
-    "explanation": "「化」は「ばける」と 読[よ]みます。"
+    "explanation": "「化ける」は「ばける」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0019",
@@ -373,9 +373,9 @@
       "mode": "trace",
       "kanji": "開",
       "reading": "ひらく",
-      "hintWord": "開[ひらく]"
+      "hintWord": "開[ひら]く"
     },
-    "explanation": "「開」は「ひらく」と 読[よ]みます。"
+    "explanation": "「開く」は「ひらく」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0022",
@@ -409,9 +409,9 @@
       "mode": "trace",
       "kanji": "寒",
       "reading": "さむい",
-      "hintWord": "寒[さむい]"
+      "hintWord": "寒[さむ]い"
     },
-    "explanation": "「寒」は「さむい」と 読[よ]みます。"
+    "explanation": "「寒い」は「さむい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0024",
@@ -499,9 +499,9 @@
       "mode": "trace",
       "kanji": "起",
       "reading": "おきる",
-      "hintWord": "起[おきる]"
+      "hintWord": "起[お]きる"
     },
-    "explanation": "「起」は「おきる」と 読[よ]みます。"
+    "explanation": "「起きる」は「おきる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0029",

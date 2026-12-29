@@ -30,7 +30,7 @@ describe('grade 2 illustrated learning materials', () => {
         ];
       });
     expect(createHash('sha256').update(JSON.stringify(rows)).digest('hex')).toBe(
-      'e0fa78a4173a86da0d012fd35d0a9ce59ffc2b385101941ae8c50caf30b85d2a',
+      'c7d3cb1cf1fd23921dae92b39150e7a9187218d252927d6d9752bd7f36fdfcac',
     );
   });
   it('illustrates groups, measurement, time, shape and word problems without printing unknown totals', () => {
@@ -63,7 +63,7 @@ describe('grade 2 illustrated learning materials', () => {
       reason: string;
     }[];
     expect(new Set(review.map((r) => r.id))).toEqual(new Set(questions.map((q) => q.id)));
-    expect(review.filter((r) => r.decision === 'illustrated')).toHaveLength(109);
+    expect(review.filter((r) => r.decision === 'illustrated')).toHaveLength(111);
     for (const r of review) {
       expect(r.reason).toBeTruthy();
       if (r.decision !== 'illustrated') continue;
@@ -107,4 +107,18 @@ describe('grade 2 illustrated learning materials', () => {
     expect(names.filter((t) => t === 'カレー')).toHaveLength(6);
     expect(names.filter((t) => t === 'やきそば')).toHaveLength(3);
   });
+});
+
+it.each([
+  ['butterfly-growth', 3, 12],
+  ['candy-shared', 8, 25],
+] as const)('線分図 %s は数量の比を保ち、未知部分を□で示す', (name, part, whole) => {
+  const doc = new DOMParser().parseFromString(
+    readFileSync(`assets/questions/sansu/g2/visuals/${name}.svg`, 'utf8'),
+    'image/svg+xml',
+  );
+  const bars = [...doc.querySelectorAll('g rect')].map((r) => Number(r.getAttribute('width')));
+  expect(bars).toHaveLength(2);
+  expect(bars[0]! / (bars[0]! + bars[1]!)).toBeCloseTo(part / whole);
+  expect(doc.querySelector('g')!.textContent).toContain('□');
 });

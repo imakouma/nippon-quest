@@ -233,7 +233,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "植物が育つと子葉や葉の数はどうなりますか。",
+      "prompt": "ツルレイシのなえが育[そだ]つと、本葉[ほんば]の数[かず]はどうなりますか。",
       "choices": [
         {
           "id": "c1",
@@ -255,9 +255,9 @@
       "answer": "c2",
       "shuffle": true,
       "promptImage": "questions/rika/visuals/young-leaves.svg",
-      "promptSpeech": "植物が育つと子葉や葉の数はどうなりますか。 芽が出たばかりの苗と、さらに葉が出た苗。葉の形や枚数を観察する。"
+      "promptSpeech": "ツルレイシのなえが育[そだ]つと、本葉[ほんば]の数[かず]はどうなりますか。 芽が出たばかりの苗と、さらに葉が出た苗。葉の形や枚数を観察する。"
     },
-    "explanation": "成長すると葉の数が増えていきます。"
+    "explanation": "子葉[しよう]のあとに出[で]てくる葉[は]が本葉[ほんば]です。なえが育[そだ]つと、本葉[ほんば]がふえていきます。"
   },
   {
     "id": "legacy.rika.g4.cur-1504-02.b8a57531ba12",

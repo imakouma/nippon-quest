@@ -11,7 +11,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "コンビニに 立ち（寄）る。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\nコンビニに 立ち（寄）る。",
       "choices": [
         {
           "id": "a",
@@ -47,7 +47,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "学校の（規）則をまもる。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n学校の（規）則をまもる。",
       "choices": [
         {
           "id": "a",
@@ -83,7 +83,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "プレゼントをもらって（喜）ぶ。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\nプレゼントをもらって（喜）ぶ。",
       "choices": [
         {
           "id": "a",
@@ -119,7 +119,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "すばらしい（技）を見る。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\nすばらしい（技）を見る。",
       "choices": [
         {
           "id": "a",
@@ -155,7 +155,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "正（義）の 味方。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n正（義）の 味方。",
       "choices": [
         {
           "id": "a",
@@ -191,7 +191,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "まったく（逆）の いけん。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\nまったく（逆）の いけん。",
       "choices": [
         {
           "id": "a",
@@ -227,7 +227,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "（久）しぶりに あう。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n（久）しぶりに あう。",
       "choices": [
         {
           "id": "a",
@@ -263,7 +263,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "（旧）友と 再会する。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n（旧）友と 再会する。",
       "choices": [
         {
           "id": "a",
@@ -299,7 +299,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "こまっている 人を（救）う。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\nこまっている 人を（救）う。",
       "choices": [
         {
           "id": "a",
@@ -335,7 +335,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "（居）間で テレビをみる。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n（居）間で テレビをみる。",
       "choices": [
         {
           "id": "a",
@@ -371,7 +371,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "失敗を（許）す。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n失敗を（許）す。",
       "choices": [
         {
           "id": "a",
@@ -407,7 +407,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "国（境）を こえる。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n国（境）を こえる。",
       "choices": [
         {
           "id": "a",
@@ -443,7 +443,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "テストの平（均）点。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\nテストの平（均）点。",
       "choices": [
         {
           "id": "a",
@@ -479,7 +479,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "立ち入りを（禁）止する。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n立ち入りを（禁）止する。",
       "choices": [
         {
           "id": "a",
@@ -515,7 +515,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "俳（句）を つくる。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n俳（句）を つくる。",
       "choices": [
         {
           "id": "a",
@@ -551,29 +551,29 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "大（型）の トラック。",
+      "prompt": "（　）のことばの よみかたは どれですか。\n\n（大型）の トラック。",
       "choices": [
         {
           "id": "a",
-          "text": "けい"
+          "text": "おおかた"
         },
         {
           "id": "b",
-          "text": "げい"
+          "text": "だいけい"
         },
         {
           "id": "c",
-          "text": "かた"
+          "text": "おおがた"
         },
         {
           "id": "d",
-          "text": "がた"
+          "text": "おおけい"
         }
       ],
       "answer": "c",
       "shuffle": true
     },
-    "explanation": "「大型」は「おおがた」と読みます。"
+    "explanation": "「大型」は「おおがた」と読[よ]みます。"
   },
   {
     "id": "source.kokugo.g5.jpn-5-kanji-1.e03c5b89c343",
@@ -587,7 +587,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "はじめての（経）験。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\nはじめての（経）験。",
       "choices": [
         {
           "id": "a",
@@ -623,7 +623,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "部屋を清（潔）にする。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n部屋を清（潔）にする。",
       "choices": [
         {
           "id": "a",
@@ -659,7 +659,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "大きな事（件）が おきる。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n大きな事（件）が おきる。",
       "choices": [
         {
           "id": "a",
@@ -695,7 +695,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "危（険）な 場所。",
+      "prompt": "（　）の漢字[かんじ]の よみかたは どれですか。\n\n危（険）な 場所。",
       "choices": [
         {
           "id": "a",

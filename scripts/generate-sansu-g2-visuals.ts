@@ -37,6 +37,49 @@ function asset(name: string, description: string, body: string, width = 800, hei
   writeFileSync(`${dir}/${name}.svg`, svg);
   return `questions/sansu/g2/visuals/${name}.svg`;
 }
+// 以前の一括生成で教材を上書きせず、線分図2点だけを再生成する。
+if (process.argv.includes('--part-whole')) {
+  // 数量の比どおりに全体を2つに分ける。未知の量を図中の数字で示さない。
+  for (const [name, total, known, title, knownLabel, unknownLabel, description] of [
+    [
+      'butterfly-growth',
+      12,
+      3,
+      'つぎの ひは 12ひき',
+      'はじめ',
+      'ふえた かず',
+      'はじめの 3びきと ふえた ぶんを あわせた ながさが、つぎの ひの 12ひきです。',
+    ],
+    [
+      'candy-shared',
+      25,
+      8,
+      'はじめは 25こ',
+      'のこり',
+      'あげた かず',
+      'のこりの 8こ と あげた ぶんを あわせた ながさが、はじめの 25こです。',
+    ],
+  ] as const) {
+    const w = (700 * known) / total;
+    const unit = name === 'butterfly-growth' ? 'びき' : 'こ';
+    asset(
+      name,
+      description,
+      '<g text-anchor="middle">' +
+        text(title, 400, 42, 32) +
+        `<path d="M50 81V63H750V81" fill="none" ${line}/>` +
+        rect(50, 94, w, 85, '#80c6ff') +
+        rect(50 + w, 94, 700 - w, 85, '#ffd447') +
+        text(`${known}${unit}`, 50 + w / 2, 150, 36) +
+        text('□', 400 + w / 2, 150, 40) +
+        text(knownLabel, 50 + w / 2, 226, 30) +
+        text(unknownLabel, 400 + w / 2, 226, 30) +
+        '</g>',
+    );
+  }
+  process.exit(0);
+}
+
 interface Payload {
   prompt: string;
   promptImage?: string;

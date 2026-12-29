@@ -19,7 +19,7 @@ it('preserves all 689 science learning targets and reviewed answer keys and choi
   });
   // Reviewed content corrections: tasks/nonmath-audit-repair-20261124-result.md.
   expect(createHash('sha256').update(JSON.stringify(rows)).digest('hex')).toBe(
-    'df3ad276db0b3cbaf095fa6bd748ddbeb2fac28698b34639fb8fe51be02beafc',
+    '6119f08cfd147c8bd507b9fcbaade960f226b17df988bd61939a4978cbae0762',
   );
 });
 it('illustrates circuits, magnets, compression, plant growth and generation', () => {

@@ -53,7 +53,7 @@ describe('grade 4 illustrated learning materials', () => {
         ];
       });
     expect(createHash('sha256').update(JSON.stringify(rows)).digest('hex')).toBe(
-      '168626a140c735e6e86f4812d52a7e4adc2539daa3e34abf7c086e9b4d04ea3b',
+      '074444113bc579627495d86c47aed289db2041def24242d3d37b4fc6eb976efb',
     );
   });
   it('illustrates groups, measurement, time, shape and word problems without printing unknown totals', () => {

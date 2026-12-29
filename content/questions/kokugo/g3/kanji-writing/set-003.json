@@ -13,9 +13,9 @@
       "mode": "trace",
       "kanji": "仕",
       "reading": "つかえる",
-      "hintWord": "仕[つかえる]"
+      "hintWord": "仕[つか]える"
     },
-    "explanation": "「仕」は「つかえる」と 読[よ]みます。"
+    "explanation": "「仕える」は「つかえる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0062",
@@ -31,9 +31,9 @@
       "mode": "trace",
       "kanji": "死",
       "reading": "しぬ",
-      "hintWord": "死[しぬ]"
+      "hintWord": "死[し]ぬ"
     },
-    "explanation": "「死」は「しぬ」と 読[よ]みます。"
+    "explanation": "「死ぬ」は「しぬ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0063",
@@ -49,9 +49,9 @@
       "mode": "trace",
       "kanji": "使",
       "reading": "つかう",
-      "hintWord": "使[つかう]"
+      "hintWord": "使[つか]う"
     },
-    "explanation": "「使」は「つかう」と 読[よ]みます。"
+    "explanation": "「使う」は「つかう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0064",
@@ -67,9 +67,9 @@
       "mode": "trace",
       "kanji": "始",
       "reading": "はじめる",
-      "hintWord": "始[はじめる]"
+      "hintWord": "始[はじ]める"
     },
-    "explanation": "「始」は「はじめる」と 読[よ]みます。"
+    "explanation": "「始める」は「はじめる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0065",
@@ -139,9 +139,9 @@
       "mode": "trace",
       "kanji": "次",
       "reading": "つぐ",
-      "hintWord": "次[つぐ]"
+      "hintWord": "次[つ]ぐ"
     },
-    "explanation": "「次」は「つぐ」と 読[よ]みます。"
+    "explanation": "「次ぐ」は「つぐ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0069",
@@ -175,9 +175,9 @@
       "mode": "trace",
       "kanji": "持",
       "reading": "もつ",
-      "hintWord": "持[もつ]"
+      "hintWord": "持[も]つ"
     },
-    "explanation": "「持」は「もつ」と 読[よ]みます。"
+    "explanation": "「持つ」は「もつ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0071",
@@ -229,9 +229,9 @@
       "mode": "trace",
       "kanji": "写",
       "reading": "うつす",
-      "hintWord": "写[うつす]"
+      "hintWord": "写[うつ]す"
     },
-    "explanation": "「写」は「うつす」と 読[よ]みます。"
+    "explanation": "「写す」は「うつす」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0074",
@@ -283,9 +283,9 @@
       "mode": "trace",
       "kanji": "守",
       "reading": "まもる",
-      "hintWord": "守[まもる]"
+      "hintWord": "守[まも]る"
     },
-    "explanation": "「守」は「まもる」と 読[よ]みます。"
+    "explanation": "「守る」は「まもる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0077",
@@ -301,9 +301,9 @@
       "mode": "trace",
       "kanji": "取",
       "reading": "とる",
-      "hintWord": "取[とる]"
+      "hintWord": "取[と]る"
     },
-    "explanation": "「取」は「とる」と 読[よ]みます。"
+    "explanation": "「取る」は「とる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0078",
@@ -337,9 +337,9 @@
       "mode": "trace",
       "kanji": "受",
       "reading": "うける",
-      "hintWord": "受[うける]"
+      "hintWord": "受[う]ける"
     },
-    "explanation": "「受」は「うける」と 読[よ]みます。"
+    "explanation": "「受ける」は「うける」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0080",
@@ -373,9 +373,9 @@
       "mode": "trace",
       "kanji": "拾",
       "reading": "ひろう",
-      "hintWord": "拾[ひろう]"
+      "hintWord": "拾[ひろ]う"
     },
-    "explanation": "「拾」は「ひろう」と 読[よ]みます。"
+    "explanation": "「拾う」は「ひろう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0082",
@@ -391,9 +391,9 @@
       "mode": "trace",
       "kanji": "終",
       "reading": "おわる",
-      "hintWord": "終[おわる]"
+      "hintWord": "終[お]わる"
     },
-    "explanation": "「終」は「おわる」と 読[よ]みます。"
+    "explanation": "「終わる」は「おわる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0083",
@@ -409,9 +409,9 @@
       "mode": "trace",
       "kanji": "習",
       "reading": "ならう",
-      "hintWord": "習[ならう]"
+      "hintWord": "習[なら]う"
     },
-    "explanation": "「習」は「ならう」と 読[よ]みます。"
+    "explanation": "「習う」は「ならう」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0084",
@@ -427,9 +427,9 @@
       "mode": "trace",
       "kanji": "集",
       "reading": "あつまる",
-      "hintWord": "集[あつまる]"
+      "hintWord": "集[あつ]まる"
     },
-    "explanation": "「集」は「あつまる」と 読[よ]みます。"
+    "explanation": "「集まる」は「あつまる」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0085",
@@ -445,9 +445,9 @@
       "mode": "trace",
       "kanji": "住",
       "reading": "すむ",
-      "hintWord": "住[すむ]"
+      "hintWord": "住[す]む"
     },
-    "explanation": "「住」は「すむ」と 読[よ]みます。"
+    "explanation": "「住む」は「すむ」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0086",
@@ -517,9 +517,9 @@
       "mode": "trace",
       "kanji": "暑",
       "reading": "あつい",
-      "hintWord": "暑[あつい]"
+      "hintWord": "暑[あつ]い"
     },
-    "explanation": "「暑」は「あつい」と 読[よ]みます。"
+    "explanation": "「暑い」は「あつい」と 読[よ]みます。"
   },
   {
     "id": "kokugo.g3.kanji-writing.0090",
@@ -535,8 +535,8 @@
       "mode": "trace",
       "kanji": "助",
       "reading": "たすける",
-      "hintWord": "助[たすける]"
+      "hintWord": "助[たす]ける"
     },
-    "explanation": "「助」は「たすける」と 読[よ]みます。"
+    "explanation": "「助ける」は「たすける」と 読[よ]みます。"
   }
 ]

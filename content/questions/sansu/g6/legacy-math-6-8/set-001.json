@@ -15,7 +15,8 @@
       "answers": [
         "21"
       ],
-      "promptImage": "questions/legacy/9419a4d588bd3a52.png"
+      "promptImage": "questions/legacy/9419a4d588bd3a52.png",
+      "promptImageAlt": "上体起こしの回数を、上の行から順に読みます。21、18、15、22、11。12、25、23、14、19。18、23、20、22、19。17、18、21、15、12。21、16、17、20、21。"
     },
     "explanation": "最頻値（モード）とは、データの中で最もよく出てくる値のこと。21 だけが４回出てきていて、最頻値になっている。"
   },
@@ -52,7 +53,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/4e53d8dced278de1.png"
+      "promptImage": "questions/legacy/4e53d8dced278de1.png",
+      "promptSpeech": "横軸は10から30まで5ずつの区間に分かれています。区間ごとにすき間なく長方形が並び、高さは左から4、10、10、1です。"
     },
     "explanation": "上図のように、度数分布表をグラフで表すときによく使われるグラフを、柱状グラフ（ヒストグラム）という。"
   },
@@ -202,9 +204,10 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/1d5e1175aedc750e.png"
+      "promptImage": "questions/legacy/1d5e1175aedc750e.png",
+      "promptSpeech": "点は1人につき1個です。11回に1個、12回に2個、14回に1個、15回に2個、16回に1個、17回に2個、18回に3個、19回と20回に各2個、21回に4個、22回と23回に各2個、25回に1個です。"
     },
-    "explanation": "21回[かい]の点[てん]が4個[こ]あり、最[もっと]も多[おお]いので正[ただ]しい選択肢[せんたくし]です。25回[かい]と14回[かい]も1人[ひとり]ずついます。平均[へいきん]は460÷25＝18.4回[かい]で、最頻値[さいひんち]21回[かい]とは違[ちが]います。"
+    "explanation": "21回[かい]の点[てん]が4個[こ]あり、最[もっと]も多[おお]いので正[ただ]しい選択肢[せんたくし]です。25回[かい]と14回[かい]も一人[ひとり]ずついます。平均[へいきん]は460÷25＝18.4回[かい]で、最頻値[さいひんち]21回[かい]とは違[ちが]います。"
   },
   {
     "id": "legacy.sansu.g6.math-6-8.70bdd7a4898d",
@@ -333,7 +336,8 @@
       "answers": [
         "19"
       ],
-      "promptImage": "questions/legacy/9419a4d588bd3a52.png"
+      "promptImage": "questions/legacy/9419a4d588bd3a52.png",
+      "promptImageAlt": "上体起こしの回数を、上の行から順に読みます。21、18、15、22、11。12、25、23、14、19。18、23、20、22、19。17、18、21、15、12。21、16、17、20、21。"
     },
     "explanation": "25個[こ]のデータを小[ちい]さい順[じゅん]に並[なら]べると、中央[ちゅうおう]は13番目[ばんめ]です。18回[かい]以下[いか]が12人[にん]いて、その次[つぎ]の13番目[ばんめ]は19回[かい]。よって中央値[ちゅうおうち]は19回[かい]です。"
   },
@@ -353,7 +357,8 @@
       "answers": [
         "18.4"
       ],
-      "promptImage": "questions/legacy/9419a4d588bd3a52.png"
+      "promptImage": "questions/legacy/9419a4d588bd3a52.png",
+      "promptImageAlt": "上体起こしの回数を、上の行から順に読みます。21、18、15、22、11。12、25、23、14、19。18、23、20、22、19。17、18、21、15、12。21、16、17、20、21。"
     },
     "explanation": "平均値は、（すべてのデータの合計）÷（データの個数）でもとめることができる。 すべてのデータの合計は 460、これを 25 で割ると、18.4 になる。"
   },
@@ -386,12 +391,13 @@
         },
         {
           "id": "c4",
-          "text": "柱状グラフ"
+          "text": "折れ線グラフ"
         }
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/32bd0010849f28fb.png"
+      "promptImage": "questions/legacy/32bd0010849f28fb.png",
+      "promptSpeech": "左に上体起こしの回数の表、右に数直線があります。右の図では、各人の回数の位置に黒い点があり、同じ回数の点は縦に並んでいます。"
     },
     "explanation": "右図のように、数直線の上にデータの数だけ点をとったグラフを、ドットプロットという。ドットプロットを使うと、データのちらばりがわかりやすくなる。"
   },
@@ -414,7 +420,8 @@
         "25"
       ],
       "template": "① {{INPUT}} ② {{INPUT}} ③ {{INPUT}}",
-      "promptImage": "questions/legacy/c81e6a8aca19464d.png"
+      "promptImage": "questions/legacy/c81e6a8aca19464d.png",
+      "promptImageAlt": "上体起こしの回数は、21、18、15、22、11。12、25、23、14、19。18、23、20、22、19。17、18、21、15、12。21、16、17、20、21。各区間は左の数以上、右の数未満です。10〜15回は①人、15〜20回は②人、20〜25回は10人、25〜30回は1人、合計は③人です。"
     },
     "explanation": "① 10回以上 15回未満：4 ② 15回以上 20回未満：10 ③ すべての階級の合計＝データの個数：25"
   },
@@ -484,7 +491,7 @@
       "answer": "c1",
       "shuffle": true,
       "promptImage": "questions/sansu/g6/review/median-even.svg",
-      "promptImageAlt": "小さい順に2、3、6、7回の4つの記録。"
+      "promptSpeech": "小さい順に2、3、6、7回の4つの記録。"
     },
     "explanation": "データが4個[こ]なので中央[ちゅうおう]は2番目[ばんめ]と3番目[ばんめ]です。3と6の平均[へいきん]をとり、(3＋6)÷2＝4.5回[かい]です。"
   },
@@ -516,7 +523,7 @@
       "answer": "c1",
       "shuffle": true,
       "promptImage": "questions/sansu/g6/review/spread.svg",
-      "promptImageAlt": "A班は4、5、6回。B班は1、5、9回。"
+      "promptSpeech": "A班は4、5、6回。B班は1、5、9回。"
     },
     "explanation": "A班[はん]は4〜6回[かい]、B班[はん]は1〜9回[かい]に広[ひろ]がっています。平均[へいきん]が同[おな]じでも、記録[きろく]の散[ち]らばりは違[ちが]います。"
   },
@@ -548,7 +555,7 @@
       "answer": "c1",
       "shuffle": true,
       "promptImage": "questions/sansu/g6/review/survey.svg",
-      "promptImageAlt": "同じ人数の1組、2組、3組を示す。"
+      "promptSpeech": "同じ人数の1組、2組、3組を示す。"
     },
     "explanation": "6年生[ねんせい]全体[ぜんたい]を調[しら]べたいので、一部[いちぶ]の友達[ともだち]や委員[いいん]だけでなく全員[ぜんいん]から集[あつ]めます。日[ひ]をそろえると、同[おな]じ条件[じょうけん]で比較[ひかく]できます。"
   },
@@ -580,7 +587,7 @@
       "answer": "c1",
       "shuffle": true,
       "promptImage": "questions/sansu/g6/review/interval.svg",
-      "promptImageAlt": "8、10、12、15、19分の5つの記録。"
+      "promptSpeech": "8、10、12、15、19分の5つの記録。"
     },
     "explanation": "10以上[いじょう]には10を含[ふく]み、15未満[みまん]には15を含[ふく]みません。該当[がいとう]するのは10分[ぷん]と12分[ふん]の2個[こ]です。"
   },

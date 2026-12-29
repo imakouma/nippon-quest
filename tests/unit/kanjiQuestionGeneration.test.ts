@@ -47,6 +47,13 @@ function makeChoice(question: QuestionBase): void {
 }
 
 describe('漢字問題生成', () => {
+  it('書き取りの見本と解説では送り仮名を漢字の外に出す', () => {
+    const learn = generated.writing.find((q) => q.payload.kanji === '学')!;
+    expect(learn.payload).toMatchObject({ reading: 'まなぶ', hintWord: '学[まな]ぶ' });
+    expect(learn.explanation).toContain('「学ぶ」');
+    expect(generated.writing.find((q) => q.payload.kanji === '雨')!.payload.hintWord).toBe('雨[あめ]');
+  });
+
   it('読みを選択肢用の平仮名へ正規化する', () => {
     expect(normalizeKanjiReading('ガク')).toBe('がく');
     expect(normalizeKanjiReading('あ.がる')).toBe('あがる');

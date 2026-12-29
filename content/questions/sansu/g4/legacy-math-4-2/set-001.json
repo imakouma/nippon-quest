@@ -28,9 +28,10 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png"
+      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png",
+      "promptSpeech": "横は午前3時、6時、9時、正午、午後3時、6時、9時、夜の12時。たての単位は度。左から9、11、14、21、22、19、16、10の高さに点があり、順に線でつないでいる。"
     },
-    "explanation": "午前６時 と 午前９時、それぞれの気温をよみとろう。 午前６時－11度、午前９時－14度なので、3度 気温は上がっているね。"
+    "explanation": "午前[ごぜん]6時[じ]は11度[ど]、午前[ごぜん]9時[じ]は14度[ど]です。14−11=3で、3度[ど]上[あ]がりました。"
   },
   {
     "id": "legacy.sansu.g4.math-4-2.10d1addfab28",
@@ -42,7 +43,8 @@
     "payload": {
       "prompt": "A市内の３つの小学校で、今週の ねっ中しょう の発生について調べたところ、左の表のようになりました。これを右の表に整理するとき、②に当てはまる数は いくつでしょう。",
       "answers": ["4"],
-      "promptImage": "questions/legacy/4ad35922a8e37959.png"
+      "promptImage": "questions/legacy/4ad35922a8e37959.png",
+      "promptImageAlt": "右の表の②は体育館の行と合計の列が重なる所。左の表で体育館と書かれた行は、上から7月1日のB小3年、同じ日のB小3年、3日のC小2年、5日のC小3年。"
     },
     "explanation": "②は「体育館」の「合計」の列なので、「体育館で ねっ中しょう になった人の数の合計」になる。左の表から、当てはまる人の数を数えると、4 になる。"
   },
@@ -71,7 +73,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/4ad35922a8e37959.png"
+      "promptImage": "questions/legacy/4ad35922a8e37959.png",
+      "promptSpeech": "右の表は行が上から教室、校庭、体育館、その他、合計。列が左から授業中、休み時間、給食、放課後、合計。①は1行目の1列目、②は3行目の5列目。"
     },
     "explanation": "この表の上の行は、いつねっ中しょうがおきたか を表している。左の列は、ねっ中しょう がおきた場所を表している。②は「体育館」の「合計」の列なので、「体育館で ねっ中しょう になった人の数の合計」になる。"
   },
@@ -83,7 +86,7 @@
     "unit": "sansu.g4.legacy-math-4-2",
     "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_2", "reviewed:structural-v1"],
     "payload": {
-      "prompt": "下の図のようなグラフを、何グラフというでしょう。",
+      "prompt": "図のように、種類[しゅるい]ごとの量の大小をくらべるのに向いているのは、何グラフですか。",
       "choices": [
         {
           "id": "c1",
@@ -104,7 +107,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/1af15bc435a1828b.png"
+      "promptImage": "questions/legacy/1af15bc435a1828b.png",
+      "promptSpeech": "カレー、ハンバーグ、スパゲティ、シチューの順に、同じはばの青い長方形が下から9人、7人、4人、3人の高さまでのびている。"
     },
     "explanation": "３年生で学んだ 「ぼうグラフ」だ。数や量をくらべるときに、よく使うよ。"
   },
@@ -116,7 +120,7 @@
     "unit": "sansu.g4.legacy-math-4-2",
     "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_2", "reviewed:structural-v1"],
     "payload": {
-      "prompt": "下[した]のグラフは、１日[にち]の気温[きおん]の変[か]わり方[かた]を表[あらわ]しています。 この日[ひ]で 一番[いちばん]気温[きおん]が低[ひく]かったのは、何時[なんじ]ですか。",
+      "prompt": "グラフにある気温[きおん]のうち、いちばん低[ひく]かったのは何時[なんじ]ですか。",
       "choices": [
         {
           "id": "c1",
@@ -137,7 +141,8 @@
       ],
       "answer": "c3",
       "shuffle": true,
-      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png"
+      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png",
+      "promptSpeech": "横は午前3時、6時、9時、正午、午後3時、6時、9時、夜の12時。たての単位は度。左から9、11、14、21、22、19、16、10の高さに点があり、順に線でつないでいる。"
     },
     "explanation": "気温が一番低いところなので、グラフでは、一番下にある点を見ればいい。「午前３時」で、点は一番下になっているね。"
   },
@@ -170,9 +175,10 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png"
+      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png",
+      "promptSpeech": "横は午前3時、6時、9時、正午、午後3時、6時、9時、夜の12時。たての単位は度。左から9、11、14、21、22、19、16、10の高さに点があり、順に線でつないでいる。"
     },
-    "explanation": "午後９時 と 午後１２時（０時）、それぞれの気温をよみとろう。 午後９時－16度、午後１２時（０時）－10度なので、6度 気温は下がっているね。"
+    "explanation": "午後[ごご]9時[じ]は16度[ど]、夜[よる]の12時[じ]は10度[ど]です。16−10=6で、6度[ど]下[さ]がりました。"
   },
   {
     "id": "legacy.sansu.g4.math-4-2.539cb8716b8a",
@@ -182,7 +188,7 @@
     "unit": "sansu.g4.legacy-math-4-2",
     "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_2", "reviewed:structural-v1"],
     "payload": {
-      "prompt": "下[した]のグラフは、１日[にち]の気温[きおん]の変[か]わり方[かた]を表[あらわ]しています。 この日[ひ]で 一番[いちばん]気温[きおん]が高[たか]かったのは、何時[なんじ]ですか。",
+      "prompt": "グラフにある気温[きおん]のうち、いちばん高[たか]かったのは何時[なんじ]ですか。",
       "choices": [
         {
           "id": "c1",
@@ -203,7 +209,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png"
+      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png",
+      "promptSpeech": "横は午前3時、6時、9時、正午、午後3時、6時、9時、夜の12時。たての単位は度。左から9、11、14、21、22、19、16、10の高さに点があり、順に線でつないでいる。"
     },
     "explanation": "気温が一番高いところなので、グラフでは、一番上にある点を見ればいい。「午後３時」で、点は一番上になっているね。"
   },
@@ -215,7 +222,7 @@
     "unit": "sansu.g4.legacy-math-4-2",
     "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_2", "reviewed:structural-v1"],
     "payload": {
-      "prompt": "下[した]のグラフは、１日[にち]の気温[きおん]の変[か]わり方[かた]を表[あらわ]しています。 この日[ひ]の最高[さいこう]気温[きおん]（一番[いちばん]高[たか]い気温[きおん]）は、何度[なんど]ですか。",
+      "prompt": "グラフにある気温[きおん]のうち、いちばん高[たか]い気温[きおん]は何度[なんど]ですか。",
       "choices": [
         {
           "id": "c1",
@@ -236,9 +243,10 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png"
+      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png",
+      "promptSpeech": "午前3時から3時間ごとに点を結んだ図。たては1目もり1度。左から順に10の1つ下、11、14、21、20の2つ上、19、16、10の位置に点がある。"
     },
-    "explanation": "一番点が上にある「午後３時」で、最高気温になっている。たての目もりを見ると、22度になっているね。"
+    "explanation": "グラフでいちばん上[うえ]にある点[てん]は午後[ごご]3時[じ]です。たての目[め]もりをよむと、22度[ど]です。"
   },
   {
     "id": "legacy.sansu.g4.math-4-2.67bb346e3fbb",
@@ -285,7 +293,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png"
+      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png",
+      "promptSpeech": "横は午前3時、6時、9時、正午、午後3時、6時、9時、夜の12時。たての単位は度。左から9、11、14、21、22、19、16、10の高さに点があり、順に線でつないでいる。"
     },
     "explanation": "たての目もりを見ていくと、数字がならんでいて、上には（度）とかいてある。これは、「気温」を表しているね。"
   },
@@ -314,7 +323,8 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/4ad35922a8e37959.png"
+      "promptImage": "questions/legacy/4ad35922a8e37959.png",
+      "promptSpeech": "右の表は行が上から教室、校庭、体育館、その他、合計。列が左から授業中、休み時間、給食、放課後、合計。①は1行目の1列目、②は3行目の5列目。"
     },
     "explanation": "この表の上の行は、いつねっ中しょうがおきたか を表している。左の列は、ねっ中しょう がおきた場所を表している。①は「授業中」と「教室」が重なるところなので、「授業中に教室で ねっ中しょう になった人の数」になる。"
   },
@@ -347,7 +357,8 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png"
+      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png",
+      "promptSpeech": "横は午前3時、6時、9時、正午、午後3時、6時、9時、夜の12時。たての単位は度。左から9、11、14、21、22、19、16、10の高さに点があり、順に線でつないでいる。"
     },
     "explanation": "変わり方を表すことが、とくいな「折れ線グラフ」だ。表の数を、直線でむすんで かいていく。"
   },
@@ -435,7 +446,7 @@
         },
         {
           "id": "c2",
-          "text": "時間"
+          "text": "時刻[じこく]"
         },
         {
           "id": "c3",
@@ -448,9 +459,10 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png"
+      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png",
+      "promptSpeech": "横は午前3時、6時、9時、正午、午後3時、6時、9時、夜の12時。たての単位は度。左から9、11、14、21、22、19、16、10の高さに点があり、順に線でつないでいる。"
     },
-    "explanation": "横の目もりを見ていくと、「午前３時」などの時間がかいてある。これは、「時間」を表しているね。"
+    "explanation": "横[よこ]の目[め]もりには、午前[ごぜん]3時[じ]、6時[じ]など、気温[きおん]をはかった時刻[じこく]が書[か]いてあります。"
   },
   {
     "id": "legacy.sansu.g4.math-4-2.d32950743016",
@@ -464,15 +476,15 @@
       "choices": [
         {
           "id": "c1",
-          "text": "午前9時 から 午前12時"
+          "text": "午前[ごぜん]9時[じ]から正午[しょうご]"
         },
         {
           "id": "c2",
-          "text": "午後9時 から 午後12時"
+          "text": "午後[ごご]9時[じ]から夜[よる]の12時[じ]"
         },
         {
           "id": "c3",
-          "text": "午前12時 から 午前3時"
+          "text": "正午[しょうご]から午後[ごご]3時[じ]"
         },
         {
           "id": "c4",
@@ -481,9 +493,10 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png"
+      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png",
+      "promptSpeech": "横は午前3時、6時、9時、正午、午後3時、6時、9時、夜の12時。たての単位は度。左から9、11、14、21、22、19、16、10の高さに点があり、順に線でつないでいる。"
     },
-    "explanation": "「気温が一番下がった」時間は、かたむきが急に下むきになる（右下がり）。一番急なのは、午後9時 から 午後12時だね。"
+    "explanation": "午後[ごご]9時[じ]から夜[よる]の12時[じ]までに16度[ど]から10度[ど]に下[さ]がっています。この区間[くかん]がいちばん急[きゅう]な右下[みぎさ]がりです。"
   },
   {
     "id": "legacy.sansu.g4.math-4-2.dd9f165f7cc9",
@@ -495,7 +508,8 @@
     "payload": {
       "prompt": "A市内の３つの小学校で、今週の ねっ中しょう の発生について調べたところ、左の表のようになりました。これを右の表に整理するとき、①に当てはまる数は いくつでしょう。",
       "answers": ["3"],
-      "promptImage": "questions/legacy/4ad35922a8e37959.png"
+      "promptImage": "questions/legacy/4ad35922a8e37959.png",
+      "promptImageAlt": "右の表の①は教室の行と授業中の列が重なる所。左の表にある教室の記録を上から読むと、休み時間、給食、放課後、授業中、授業中、給食、授業中。"
     },
     "explanation": "①は「授業中」と「教室」が重なるところなので、「授業中に教室で ねっ中しょう になった人の数」になる。左の表から、当てはまる人の数を数えると、3 になる。"
   },
@@ -511,15 +525,15 @@
       "choices": [
         {
           "id": "c1",
-          "text": "午前9時 から 午前12時"
+          "text": "午前[ごぜん]9時[じ]から正午[しょうご]"
         },
         {
           "id": "c2",
-          "text": "午後9時 から 午後12時"
+          "text": "午後[ごご]9時[じ]から夜[よる]の12時[じ]"
         },
         {
           "id": "c3",
-          "text": "午前12時 から 午前3時"
+          "text": "正午[しょうご]から午後[ごご]3時[じ]"
         },
         {
           "id": "c4",
@@ -528,7 +542,8 @@
       ],
       "answer": "c4",
       "shuffle": true,
-      "promptImage": "questions/legacy/c04ab9c6b3720ca1.png"
+      "promptImage": "questions/legacy/c04ab9c6b3720ca1.png",
+      "promptSpeech": "午前3時から夜の12時まで3時間ごとに、左から9、11、14、21、22、18、18、10度の点を順に線でつないでいる。"
     },
     "explanation": "気温が変わらないと、折れ線は、横むきにまっすぐになる。"
   },
@@ -540,7 +555,7 @@
     "unit": "sansu.g4.legacy-math-4-2",
     "tags": ["source:legacy-autonomy-game", "legacy-node:math_4_2", "reviewed:structural-v1"],
     "payload": {
-      "prompt": "下[した]のグラフは、１日[にち]の気温[きおん]の変[か]わり方[かた]を表[あらわ]しています。 この日[ひ]の最低[さいてい]気温[きおん]（一番[いちばん]低[ひく]い気温[きおん]）は、何度[なんど]ですか。",
+      "prompt": "グラフにある気温[きおん]のうち、いちばん低[ひく]い気温[きおん]は何度[なんど]ですか。",
       "choices": [
         {
           "id": "c1",
@@ -561,9 +576,10 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png"
+      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png",
+      "promptSpeech": "午前3時から3時間ごとに点を結んだ図。たては1目もり1度。左から順に10の1つ下、11、14、21、20の2つ上、19、16、10の位置に点がある。"
     },
-    "explanation": "一番点が下にある「午前３時」で、最低気温になっている。たての目もりを見ると、9度になっているね。"
+    "explanation": "グラフでいちばん下[した]にある点[てん]は午前[ごぜん]3時[じ]です。たての目[め]もりをよむと、9度[ど]です。"
   },
   {
     "id": "legacy.sansu.g4.math-4-2.f98d09875333",
@@ -577,15 +593,15 @@
       "choices": [
         {
           "id": "c1",
-          "text": "午前9時 から 午前12時"
+          "text": "午前[ごぜん]9時[じ]から正午[しょうご]"
         },
         {
           "id": "c2",
-          "text": "午後9時 から 午後12時"
+          "text": "午後[ごご]9時[じ]から夜[よる]の12時[じ]"
         },
         {
           "id": "c3",
-          "text": "午前12時 から 午前3時"
+          "text": "正午[しょうご]から午後[ごご]3時[じ]"
         },
         {
           "id": "c4",
@@ -594,9 +610,10 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png"
+      "promptImage": "questions/legacy/f5c8c9a81ff3b848.png",
+      "promptSpeech": "横は午前3時、6時、9時、正午、午後3時、6時、9時、夜の12時。たての単位は度。左から9、11、14、21、22、19、16、10の高さに点があり、順に線でつないでいる。"
     },
-    "explanation": "「気温が一番上がった」時間は、かたむきが急に上むきになる（右上がり）。一番急なのは、午前9時 から 午前12時だね。"
+    "explanation": "午前[ごぜん]9時[じ]から正午[しょうご]までに14度[ど]から21度[ど]に上[あ]がっています。この区間[くかん]がいちばん急[きゅう]な右上[みぎあ]がりです。"
   },
   {
     "id": "sansu.g4.legacy-math-4-2.two-way-total",

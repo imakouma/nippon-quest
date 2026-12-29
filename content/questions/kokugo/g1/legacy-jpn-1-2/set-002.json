@@ -417,7 +417,7 @@
       "reviewed:structural-v1"
     ],
     "payload": {
-      "prompt": "「山」の漢字の画数はいくつですか？",
+      "prompt": "「山」を かくとき、えんぴつを かみに つけてから はなすまでを 1かくと します。ぜんぶで なんかくですか。",
       "choices": [
         {
           "id": "c1",
@@ -439,7 +439,7 @@
       "answer": "c2",
       "shuffle": true
     },
-    "explanation": "「山」は3画（縦、折れ、縦）で書きます。"
+    "explanation": "「山」は、まんなかの たて、ひだりから したへ おって みぎへ、みぎの たての 3かくです。"
   },
   {
     "id": "legacy.kokugo.g1.jpn-1-2.f844a8bb85f4",
@@ -491,7 +491,7 @@
       "speech:disabled"
     ],
     "payload": {
-      "prompt": "「休」の読み方として正しいものは？",
+      "prompt": "「きの かげで 休む」の「休」の よみかたは どれですか。",
       "choices": [
         {
           "id": "c1",
@@ -513,7 +513,7 @@
       "answer": "c1",
       "shuffle": true
     },
-    "explanation": "「休」は「やす」と読[よ]み、「休[やす]む」と書[か]きます。"
+    "explanation": "「休む」は「やすむ」と よみます。"
   },
   {
     "id": "legacy.kokugo.g1.jpn-1-2.fa8de03cabde",
