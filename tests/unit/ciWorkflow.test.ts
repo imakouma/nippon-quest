@@ -20,7 +20,7 @@ describe('CI workflow', () => {
   });
 
   it('finishes main releases and cancels superseded runs only within the same PR', () => {
-    const concurrency = workflow.match(/^concurrency:\n(?:  .*\n)+/m)?.[0];
+    const concurrency = workflow.match(/^concurrency:\n(?: {2}.*\n)+/m)?.[0];
     expect(concurrency).toContain(
       'group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}',
     );
