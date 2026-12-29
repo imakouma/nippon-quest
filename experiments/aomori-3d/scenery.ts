@@ -375,6 +375,35 @@ function shorePalm(plants: Scenery, x: number, y: number, z: number, phase: numb
     plants.put(rock, 0xdd9b40, x + lean + side * 0.065, y + top - 0.047, z + 0.051, 0.116, 0.152, 0.123);
 }
 
+// Keep the largest clear rectangle in the blocked tile, even beside two structures.
+function fitWall(plants: Scenery, wall: Scenery, nearby: readonly T.Box3[], x: number, z: number) {
+  const bounds = wall.bounds();
+  let spaces = [{ left: x - 0.49, right: x + 0.49, back: z - 0.49, front: z + 0.49 }];
+  for (const { min, max } of nearby) {
+    if (min.y > bounds.max.y || max.y < bounds.min.y) continue;
+    spaces = spaces.flatMap((space) => {
+      const { left, right, back, front } = space;
+      if (min.x > right || max.x < left || min.z > front || max.z < back) return [space];
+      return [
+        { ...space, right: min.x - 0.01 },
+        { ...space, left: max.x + 0.01 },
+        { ...space, front: min.z - 0.01 },
+        { ...space, back: max.z + 0.01 },
+      ].filter((r) => r.right > r.left && r.front > r.back);
+    });
+    if (!spaces.length) return;
+  }
+  const area = (r: (typeof spaces)[number]) => (r.right - r.left) * (r.front - r.back);
+  const { left, right, back, front } = spaces.reduce((a, b) => (area(a) >= area(b) ? a : b));
+  const size = bounds.getSize(new T.Vector3());
+  const center = bounds.getCenter(new T.Vector3());
+  const sx = Math.min(1, (right - left) / size.x);
+  const sz = Math.min(1, (front - back) / size.z);
+  const fit = new T.Matrix4().makeScale(sx, 1, sz);
+  fit.setPosition((left + right) / 2 - sx * center.x, 0, (back + front) / 2 - sz * center.z);
+  plants.stamp(wall, fit);
+}
+
 export function buildVegetation(
   occupied: ReadonlySet<number>,
   obstacleBounds: readonly T.Box3[],
@@ -499,20 +528,8 @@ export function buildVegetation(
     if (!nearby.length) continue;
     if (!tilePlants.intersects(nearby)) {
       plants.stamp(tilePlants, identity);
-    } else if (id === RIDGE_TILE) {
-      // Keep the ridge continuous when just its outer rocks clip a neighbouring landmark.
-      const bounds = tilePlants.bounds();
-      const sx = Math.min(1, 0.98 / (bounds.max.x - bounds.min.x));
-      const sz = Math.min(1, 0.98 / (bounds.max.z - bounds.min.z));
-      const fit = new T.Matrix4().makeScale(sx, 1, sz);
-      fit.setPosition(
-        x - (sx * (bounds.min.x + bounds.max.x)) / 2,
-        0,
-        z - (sz * (bounds.min.z + bounds.max.z)) / 2,
-      );
-      const ridge = new Scenery();
-      ridge.stamp(tilePlants, fit);
-      if (!ridge.intersects(nearby)) plants.stamp(ridge, identity);
+    } else if (id === RIDGE_TILE || id === PREFECTURE_BORDER_TILE) {
+      fitWall(plants, tilePlants, nearby, x, z);
     }
   }
   return plants.finish(treePaint);
