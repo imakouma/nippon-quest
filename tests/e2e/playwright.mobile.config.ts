@@ -1,3 +1,4 @@
+import { linuxWebGL } from './linuxWebGL';
 import { defineConfig, devices } from '@playwright/test';
 import base from '../../playwright.config';
 
@@ -31,7 +32,7 @@ export default defineConfig({
         // On macOS, the default headless shell can fail to create WebGL 2.
         ...(process.platform === 'darwin'
           ? { channel: 'chromium', launchOptions: { args: ['--enable-gpu', '--use-angle=metal'] } }
-          : {}),
+          : { launchOptions: linuxWebGL }),
       },
     },
   ],

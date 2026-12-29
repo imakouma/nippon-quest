@@ -26,7 +26,7 @@ jobs:
       - run: pnpm validate:content
       - run: pnpm build
       - name: Verify critical journeys in Chromium
-        run: pnpm test:e2e:smoke
+        run: xvfb-run -a pnpm test:e2e:smoke
       - name: Schemas are up to date (run `pnpm gen:schemas` and commit)
         run: git diff --exit-code -- schemas/
       - name: Upload production build
@@ -56,7 +56,7 @@ jobs:
           path: dist
       - name: Verify the built game in Chromium
         run: >-
-          pnpm exec playwright test
+          xvfb-run -a pnpm exec playwright test
           --config tests/e2e/playwright.prebuilt.config.ts
           --grep-invert '全問題をバトル問題枠'
           --fully-parallel
@@ -111,7 +111,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium webkit
       - name: Verify mobile WebKit and Chromium rotation and touch
-        run: pnpm test:e2e:mobile
+        run: xvfb-run -a pnpm test:e2e:mobile
       - name: Upload mobile browser diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -157,7 +157,7 @@ jobs:
       - name: Run affected browser tests
         env:
           BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: pnpm test:e2e:changed "$BASE_REF"
+        run: xvfb-run -a pnpm test:e2e:changed "$BASE_REF"
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

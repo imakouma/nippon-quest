@@ -1,3 +1,4 @@
+import { linuxWebGL } from './linuxWebGL';
 import { defineConfig } from '@playwright/test';
 import { existsSync } from 'node:fs';
 
@@ -43,7 +44,7 @@ export default defineConfig({
     serviceWorkers: 'block',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    ...(preinstalled ? { launchOptions: { executablePath: preinstalled } } : {}),
+    ...(preinstalled ? { launchOptions: { executablePath: preinstalled, ...linuxWebGL } } : {}),
   },
   webServer: {
     command: `pnpm exec vite preview --host 127.0.0.1 --port ${port} --strictPort`,

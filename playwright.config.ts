@@ -1,3 +1,4 @@
+import { linuxWebGL } from './tests/e2e/linuxWebGL';
 import { defineConfig } from '@playwright/test';
 import { existsSync } from 'node:fs';
 
@@ -29,7 +30,7 @@ export default defineConfig({
     ...(process.platform === 'darwin'
       ? { launchOptions: { channel: 'chromium', args: ['--enable-gpu', '--use-angle=metal'] } }
       : preinstalled
-        ? { launchOptions: { executablePath: preinstalled } }
+        ? { launchOptions: { executablePath: preinstalled, ...linuxWebGL } }
         : {}),
   },
   webServer: {
