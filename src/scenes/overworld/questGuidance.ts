@@ -50,6 +50,7 @@ interface GuidanceInput {
   aomoriTowadaLegend?: number;
   aomoriNenokuchi?: number;
   aomoriChoshiFalls?: number;
+  aomoriMossLog?: number;
   regionAt?(x: number, y: number): string | null;
   passable?(from: [number, number], delta: [number, number]): boolean;
   tracked?: { areaId: string; id: string; regionId?: string } | null;
@@ -95,6 +96,7 @@ export function aomoriGuidePoints(mapKey: string, map: Phaser.Tilemaps.Tilemap, 
     aomoriTowadaLegend: tileFor('story.towada.42'),
     aomoriNenokuchi: tileFor('story.towada.47'),
     aomoriChoshiFalls: tileFor('story.oirase.49'),
+    aomoriMossLog: tileFor('story.oirase.50'),
   };
 }
 
@@ -327,16 +329,16 @@ export function resolveQuestGuidance(input: GuidanceInput): {
           signLabel = label;
         }
       }
-      if (
-        !label &&
-        input.region === 'oirase' &&
-        !flags.includes('story.aomori.49') &&
-        !regionBossDefeated(game.progress, area.id, 'oirase') &&
-        input.aomoriChoshiFalls !== undefined
-      ) {
-        tile = input.aomoriChoshiFalls;
-        label = t('field.aomoriOirase.choshiFalls');
-        signLabel = t('field.aomoriOirase.choshiSign');
+      if (!label && input.region === 'oirase' && !regionBossDefeated(game.progress, area.id, 'oirase')) {
+        const activity = [
+          { id: 49, tile: input.aomoriChoshiFalls, name: 'choshiFalls', sign: 'choshiSign' },
+          { id: 50, tile: input.aomoriMossLog, name: 'mossLog', sign: 'mossSign' },
+        ].find(({ id, tile }) => tile !== undefined && !flags.includes(`story.aomori.${id}`));
+        if (activity) {
+          tile = activity.tile;
+          label = t(`field.aomoriOirase.${activity.name}`);
+          signLabel = t(`field.aomoriOirase.${activity.sign}`);
+        }
       }
       if (tile !== undefined) {
         const target: [number, number] = [tile % input.width, Math.floor(tile / input.width)];

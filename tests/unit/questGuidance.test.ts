@@ -328,5 +328,9 @@ it('リク戦後の目標を草むら、命名、再戦、りんご園、岩木�
   expect(resolveQuestGuidance(choshi)).toMatchObject({ target: [1, 6], forceArrow: true });
   expect(resolveQuestGuidance({ ...choshi, player: [1, 6] })).toMatchObject({ direction: 'none' });
   game.progress.eventsDone.push('story.aomori.49');
-  expect(resolveQuestGuidance(choshi)?.target).toBeUndefined();
+  const moss = { ...choshi, aomoriMossLog: 82 };
+  expect(resolveQuestGuidance(moss)).toMatchObject({ target: [2, 8], forceArrow: true });
+  expect(resolveQuestGuidance({ ...moss, player: [2, 8] })).toMatchObject({ direction: 'none' });
+  game.progress.eventsDone.push('story.aomori.50');
+  expect(resolveQuestGuidance(moss)?.target).toBeUndefined();
 });

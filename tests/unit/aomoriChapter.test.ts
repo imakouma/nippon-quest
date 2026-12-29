@@ -839,3 +839,27 @@ it('shows the model and asks about the waterfall before the answer', async () =>
   ).toContain('川の とちゅう');
   expect(game.progress.eventsDone).toContain('story.aomori.49');
 });
+
+it('shows the fallen log with the question and explains where moss grows after the answer', async () => {
+  let game = completeAomoriIzumiko(start());
+  const field = {
+    gs: () => game,
+    setGame: (next: GameState) => {
+      game = next;
+    },
+    talk: vi.fn<(lines: DialogueLine[]) => Promise<void>>().mockResolvedValue(undefined),
+    choose: vi.fn(async (_lines: DialogueLine[], _answers: string[]) => 0),
+  };
+  await visitAomoriStoryPlace(field, 'story.oirase.50');
+  const [lines, answers] = field.choose.mock.calls[0]!;
+  expect(lines[0]?.text).toContain('その 木にも');
+  expect(lines.at(-1)?.illustration).toMatch(/50(?:-\w+)?\.webp$/);
+  expect(answers[0]).toBe('そのまま 見くらべる');
+  const after = field.talk.mock.calls
+    .at(-1)?.[0]
+    .map(({ text }) => text)
+    .join(' ');
+  expect(after).toContain('コケは そだつ');
+  expect(after).not.toContain('その 木にも');
+  expect(game.progress.eventsDone).toContain('story.aomori.50');
+});
