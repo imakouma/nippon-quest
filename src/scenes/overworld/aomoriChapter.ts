@@ -200,7 +200,7 @@ async function runActivity(field: AomoriStoryField, next: Activity): Promise<voi
   const staged = sakura || lantern || forest;
   if (staged) await field.talk(beats(scenes.slice(0, 1), game));
   const illustratedQuiz =
-    chapters.towada?.activities.includes(next) || next === script.oirase.activities[0]
+    chapters.towada?.activities.includes(next) || chapters.oirase?.activities.slice(0, 2).includes(next)
       ? scenes[0]
       : undefined;
   const reading = illustratedQuiz
