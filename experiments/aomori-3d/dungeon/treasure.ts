@@ -123,3 +123,35 @@ export function makeGuardian() {
   root.add(seal);
   return root;
 }
+
+export function mountChests(
+  scene: T.Scene,
+  placements: readonly { id: string; x: number; z: number }[],
+  refreshShadows: () => void,
+  height: (x: number, z: number) => number = () => 0,
+) {
+  const chests = placements.map(({ x, z, id }) => {
+    const chest = makeTreasure();
+    chest.root.name = id;
+    chest.root.position.set(x, height(x, z), z);
+    scene.add(chest.root);
+    return { ...chest, x, z, opened: false };
+  });
+  return {
+    setChest(x: number, z: number, opened: boolean) {
+      const chest = chests.find((c) => c.x === Math.round(x) && c.z === Math.round(z));
+      if (!chest || chest.opened === opened) return;
+      chest.opened = opened;
+      chest.setOpen(opened);
+      refreshShadows();
+    },
+    // Follow the sight line, not Haru's facing. A chest directly behind his head needs a steeper view.
+    chestOverlap(x: number, z: number, angle: number) {
+      const targetX = x - Math.sin(angle),
+        targetZ = z - Math.cos(angle);
+      let nearest = 2;
+      for (const c of chests) nearest = Math.min(nearest, Math.hypot(c.x - targetX, c.z - targetZ));
+      return 1 - T.MathUtils.smoothstep(nearest, 0, 1.32);
+    },
+  };
+}

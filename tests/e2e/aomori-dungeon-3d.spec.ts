@@ -2,9 +2,10 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Locator } from '@playwright/test';
 import dungeons from '../../experiments/aomori-3d/content/dungeons.json' with { type: 'json' };
 import world from '../../content/world/japan.json' with { type: 'json' };
+import { ENCLAVES } from '../../src/core/content/enclaves';
 import type { Area } from '../../src/core/content/schemas';
 import { interPrefectureArrivalKey } from '../../src/core/progression/interPrefecture';
-import { regionBossFlag } from '../../src/core/progression/route';
+import { areaBossFlag, motifStamp, regionBossFlag } from '../../src/core/progression/route';
 import { createNewGame } from '../../src/core/state/newGame';
 import type { TiledMapSource } from '../../src/scenes/overworld/mapModels';
 import { seedFirstSaveSlot } from './newGame';
@@ -21,25 +22,51 @@ if (process.platform === 'darwin') {
   });
 }
 
-function prepareChest(id: string) {
-  const area: Area = JSON.parse(
-    readFileSync(new URL('../../content/prefectures/' + id + '.json', import.meta.url), 'utf8'),
-  );
-  const mapKey = area.mapKeys!.dungeon;
+type Stage = 'dungeon' | 'secret' | 'enclave';
+
+function prepareChest(area: Area, stage: Stage, specialty?: string) {
+  const id = area.id;
+  const mapKey = stage === 'dungeon' ? area.mapKeys!.dungeon : id + '-' + stage;
   const map: TiledMapSource & { tilewidth: number; tileheight: number } = JSON.parse(
     readFileSync(new URL('../../maps/' + mapKey + '.json', import.meta.url), 'utf8'),
   );
-  const chest = map.layers
-    .flatMap((layer) => layer.objects ?? [])
-    .find((o) => o.name === 'chest_' + id + '_dungeon');
-  if (chest?.type !== 'chest' || chest.x == null || chest.y == null)
+  const objects = map.layers.find((layer) => layer.name === 'objects')!.objects!;
+  const chestName = specialty ?? 'chest_' + (stage === 'enclave' ? mapKey : id + '_' + stage);
+  const chest = objects.find((o) => o.name === chestName);
+  if (chest?.type !== (specialty ? 'specialty' : 'chest') || chest.x == null || chest.y == null)
     throw new Error(mapKey + ': missing chest');
-  const itemId = chest.properties?.find((prop) => prop.name === 'itemId')?.value;
-  const count = chest.properties?.find((prop) => prop.name === 'count')?.value;
+  const motif = chest.properties?.find((prop) => prop.name === 'motifId')?.value;
+  const stamp = typeof motif === 'string' ? motifStamp(id, motif) : undefined;
+  const itemId =
+    typeof motif === 'string'
+      ? id + '-' + motif
+      : chest.properties?.find((prop) => prop.name === 'itemId')?.value;
+  const count = specialty ? 1 : chest.properties?.find((prop) => prop.name === 'count')?.value;
   if (typeof itemId !== 'string' || typeof count !== 'number' || count < 1)
     throw new Error(mapKey + ': missing loot');
 
-  // Resume a valid journey immediately south of this map's local specialty chest.
+  // The tile below the chest can be water or a ferry. On Ishigaki the lighthouse also
+  // blocks the west tile, so use the game's nearby interaction from the southwest.
+  const collision = map.layers.find((layer) => layer.name === 'collision')!.data!;
+  const cx = chest.x / map.tilewidth;
+  const cy = chest.y / map.tileheight;
+  const approaches = [
+    [0, 1, 'up'],
+    [1, 0, 'left'],
+    [0, -1, 'down'],
+    [-1, 1, 'right'],
+    [-1, 0, 'right'],
+  ] as const;
+  const approach = approaches.find(([dx, dy]) => {
+    const x = cx + dx;
+    const y = cy + dy;
+    return (
+      collision[y * map.width + x] === 0 &&
+      !objects.some((o) => o.x === x * map.tilewidth && o.y === y * map.tileheight)
+    );
+  });
+  if (!approach) throw new Error(mapKey + ': no safe position by chest');
+  const [dx, dy, facing] = approach;
   const game = createNewGame({ name: 'ハル', grade: 1 });
   game.settings.movementControl = 'stick';
   const progress = game.progress;
@@ -54,8 +81,12 @@ function prepareChest(id: string) {
   if (id !== 'aomori') progress.counters[interPrefectureArrivalKey(id)] = 1;
   progress.currentArea = id;
   progress.currentMap = mapKey;
-  progress.position = { x: chest.x, y: chest.y + map.tileheight };
-  progress.fieldSnapshot.facing = 'up';
+  progress.position = { x: chest.x + dx * map.tilewidth, y: chest.y + dy * map.tileheight };
+  progress.fieldSnapshot.facing = facing;
+  if (stage === 'secret') {
+    progress.areaSigns.push(id);
+    progress.eventsDone.push(areaBossFlag(id));
+  }
   progress.eventsDone.push(
     'tutorial.battle-basics',
     ...area.regions.filter((r) => r.boss).map((r) => regionBossFlag(id, r.id)),
@@ -70,11 +101,11 @@ function prepareChest(id: string) {
     ['visit:' + mapKey]: 1,
   });
   const tile = [progress.position.x / map.tilewidth, progress.position.y / map.tileheight].join(',');
-  return { game, tile, itemId, count, key: mapKey + ':' + chest.name };
+  return { game, tile, itemId, count, stamp, key: mapKey + ':' + chest.name };
 }
 
-for (const [id, dungeon] of Object.entries(dungeons)) {
-  const place = dungeon.name.replace(/\[[^\]]+\]/g, '');
+function checkChest(area: Area, stage: Stage, name: string, specialty?: string) {
+  const place = name.replace(/\[[^\]]+\]/g, '');
   test(
     place + 'で原図の宝箱を開けると、ご当地の品が増えて開封状態が残る',
     async ({ page, hasTouch, isMobile }, info) => {
@@ -82,7 +113,7 @@ for (const [id, dungeon] of Object.entries(dungeons)) {
       const size = page.viewportSize();
       if (isMobile && size) await page.setViewportSize({ width: size.height, height: size.width });
       const press = (target: Locator) => (hasTouch ? target.tap() : target.click());
-      const { game, tile, itemId, count, key } = prepareChest(id);
+      const { game, tile, itemId, count, stamp, key } = prepareChest(area, stage, specialty);
       await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
         times: 1,
       });
@@ -93,7 +124,7 @@ for (const [id, dungeon] of Object.entries(dungeons)) {
       const field = page.locator('#game-root canvas');
       await expect(field).toHaveAttribute('data-player-tile', tile, { timeout: 45_000 });
       // The optional accelerated layer is deliberately disabled on software-only CI runners.
-      const view = page.locator('#' + id + '-dungeon-3d');
+      const view = page.locator('#' + game.progress.currentMap + '-3d');
       if (process.platform === 'darwin') {
         await expect(view).toHaveAttribute('data-field-tile', tile, { timeout: 30_000 });
         await expect(view).toBeVisible();
@@ -106,7 +137,7 @@ for (const [id, dungeon] of Object.entries(dungeons)) {
       await press(page.locator('.nq-cutin'));
       const dialogue = page.locator('.nq-dlg');
       await expect(dialogue).toBeVisible();
-      for (let i = 0; i < 12 && (await dialogue.isVisible()); i++) await press(dialogue);
+      for (let i = 0; i < 24 && (await dialogue.isVisible()); i++) await press(dialogue);
       await expect(dialogue).toBeHidden();
       await expect(open).toBeHidden();
       await expect(field).toHaveAttribute('data-player-tile', tile);
@@ -116,7 +147,28 @@ for (const [id, dungeon] of Object.entries(dungeons)) {
         return { quantity: state.inventory[item], chests: state.progress.chestsOpened };
       }, itemId);
       expect(result).toEqual({ quantity: (game.inventory[itemId] ?? 0) + count, chests: [key] });
+      if (specialty) {
+        expect(stamp).toBeDefined();
+        expect(await page.evaluate(() => window.__nq.registry.get('game').dex.motifs)).toContain(stamp);
+      }
       await page.screenshot({ path: info.outputPath('cave-opened.png'), scale: 'css' });
     },
   );
+}
+
+// Run all 55 additional maps on demand. Keep all regular dungeons and a sample of
+// every secret terrain, plus coastal, ferry and narrow island approaches in CI.
+const allExtras = process.env.E2E_ALL_SECRET_ISLANDS === '1';
+for (const [id, dungeon] of Object.entries(dungeons)) {
+  const area: Area = JSON.parse(
+    readFileSync(new URL('../../content/prefectures/' + id + '.json', import.meta.url), 'utf8'),
+  );
+  checkChest(area, 'dungeon', dungeon.name);
+  if (allExtras || ['aomori', 'hokkaido', 'nara', 'nagasaki'].includes(id))
+    checkChest(area, 'secret', '裏ステージ・' + area.secret!.name);
+  const enclave = ENCLAVES.find((entry) => entry.prefId === id);
+  if (enclave && (allExtras || ['niigata', 'kumamoto', 'okinawa'].includes(id)))
+    checkChest(area, 'enclave', '離島・' + enclave.name);
+  if (enclave && id === 'hyogo')
+    checkChest(area, 'enclave', '離島の特産品・' + enclave.name, 'sp_awaji-tamanegi');
 }
