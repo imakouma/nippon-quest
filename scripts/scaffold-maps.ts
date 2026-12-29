@@ -2151,7 +2151,7 @@ function townMap(prefId: string): object {
         ] as Pt[]
       ).some(([dx, dy]) => room.inside(x + dx, y + dy) && roads.has(room.i(x + dx, y + dy)));
     const deco = (x: number, y: number, tile: number) => {
-      if (room.open(x, y) && nearRoad(x, y)) room.put(x, y, tile);
+      if (room.open(x, y) && !roads.has(room.i(x, y)) && nearRoad(x, y)) room.put(x, y, tile);
     };
     const street = [
       T.streetTree,
@@ -2241,19 +2241,6 @@ function townMap(prefId: string): object {
         properties: warp(`${prefId}-field`, 'from_town'),
       },
     );
-    // Keep crossroads clear after placing street furniture and choosing NPC positions.
-    for (const i of roads) {
-      if (
-        room.bg[i] !== T.road &&
-        room.bg[i] !== T.roadLineH &&
-        room.bg[i] !== T.roadLineV &&
-        room.bg[i] !== T.crossH &&
-        room.bg[i] !== T.crossV
-      )
-        continue;
-      room.decor[i] = 0;
-      room.block[i] = false;
-    }
     // 人と 入口の マスは かならず 歩けるように する
     for (const o of room.objects)
       for (let dx = 0; dx < (o.w ?? 1); dx++) {
