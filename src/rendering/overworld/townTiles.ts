@@ -5,6 +5,7 @@
  * 2×2 など 大きな物は block で 1 まいの絵に描いて、左上から 行ごとに 番号を ふる。
  */
 import { NQ } from '../palette';
+import { MORIOKA_TORII_FIRST_TILE } from '../../shared/moriokaToriiTiles';
 import { CITY_ROAD_TILES } from '../../shared/cityRoadTiles';
 
 export type Rect = (x: number, y: number, w: number, h: number, col: string) => void;
@@ -510,6 +511,20 @@ export function drawTownTiles({ tile, block }: TileApi): void {
     }
     r(14, 6, 4, 4, NQ.vermilion);
     r(15, 7, 2, 2, NQ.gold);
+  });
+  // 盛岡の石畳をまたぐ鳥居。両端に柱を置き、中央の3マスは通路にする。
+  block(MORIOKA_TORII_FIRST_TILE, 5, 2, (r) => {
+    r(0, 1, 80, 3, NQ.ink);
+    r(2, 4, 76, 3, NQ.vermilion);
+    r(3, 7, 74, 1, NQ.brick);
+    r(3, 11, 74, 2, NQ.vermilion);
+    for (const x of [6, 70]) {
+      r(x, 7, 4, 22, NQ.vermilion);
+      r(x + 3, 7, 1, 22, NQ.brick);
+      r(x - 2, 29, 8, 3, NQ.slate);
+    }
+    r(36, 7, 8, 6, NQ.brick);
+    r(38, 8, 4, 4, NQ.gold);
   });
   // 灯台（上・まん中・下）
   tile(109, (r) => {

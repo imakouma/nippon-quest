@@ -4,7 +4,7 @@ import { isWalkTown } from '../../shared/walkTowns';
 import Phaser from 'phaser';
 import { ENEMY_BILLBOARD_DATA_KEY } from '../../rendering/overworld/terrainMeshGeometry';
 import { attachFieldBossModels } from './attachFieldBossModels';
-import type { AppleDoorPorts } from './appleDoor';
+import { attachAppleDoor, type AppleDoorPorts } from './appleDoor';
 import type { PlayerLocomotionController } from './playerLocomotionController';
 
 type Actor = Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
@@ -40,7 +40,8 @@ export function attachAomoriView(
   }
   const { POST_UPDATE, PAUSE, SLEEP, SHUTDOWN } = Phaser.Scenes.Events;
   let closed = false;
-  let inside = () => false;
+  // Door movement is available on the first playable frame, including the 2D field.
+  let doors = town === 'iwate' ? attachAppleDoor(scene, locomotion, options, town) : undefined;
   const fallback = () => {
     if (!closed && field) attachFieldBossModels(scene, locomotion, tileSize, hidden);
   };
@@ -51,11 +52,10 @@ export function attachAomoriView(
   const start = () => {
     if (scene.game.canvas.dataset.inputReady !== 'true' || hidden()) return;
     scene.events.off(POST_UPDATE, start);
-    // A room can render even when the optional accelerated outdoor layer is unavailable.
     if (town)
-      void import('./appleDoor')
-        .then(({ attachAppleDoor }) => {
-          if (!closed) inside = attachAppleDoor(scene, locomotion, options, town);
+      void import('../../../experiments/aomori-3d/interior/room')
+        .then(() => {
+          if (!closed && !doors) doors = attachAppleDoor(scene, locomotion, options, town);
         })
         .catch((error: unknown) => console.warn('[field] town interiors unavailable', error));
     void import('./aomori3d')
@@ -73,7 +73,7 @@ export function attachAomoriView(
         if (!view) return fallback();
         const hide = () => view.update(performance.now(), true, []);
         const update = () => {
-          if (hidden() || inside()) hide();
+          if (hidden() || doors?.inside()) hide();
           else view.update(performance.now(), false, scene.children.list.filter(isFieldActor));
         };
         const syncHero = () => view.setAppearance(appearance());
@@ -98,4 +98,5 @@ export function attachAomoriView(
   };
   scene.events.on(POST_UPDATE, start);
   scene.events.once(SHUTDOWN, () => scene.events.off(POST_UPDATE, start));
+  if (town === 'iwate') return doors?.enter;
 }

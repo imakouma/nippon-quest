@@ -41,11 +41,11 @@ export class FieldInput {
     else this.held.delete('stick');
   };
 
-  key(code: string, down: boolean) {
+  key(code: string, down: boolean, repeat = false) {
     const direction = keys[code];
     if (!direction) return false;
-    if (down) this.press(code, direction);
-    else this.held.delete(code);
+    if (!down) this.held.delete(code);
+    else if (!repeat) this.press(code, direction);
     return true;
   }
 
