@@ -92,7 +92,13 @@ test('弘前の看板を含む全模型に木や岩がめり込まない', () =>
     return false;
   }
   expect(overlaps(buildVegetation(occupied, bounds), signBounds)).toBe(true);
-  expect(overlaps(buildVegetation(occupied, obstacles), obstacles)).toBe(false);
+  const vegetation = buildVegetation(occupied, obstacles);
+  expect(overlaps(vegetation, obstacles)).toBe(false);
+  // The ridge east of the Sannai tower continues past its overhanging decks.
+  for (let z = 53; z <= 57; z++) {
+    const cell = new Box3(new Vector3(52.9, 0, z - 0.1), new Vector3(53.1, 5, z + 0.1));
+    expect(overlaps(vegetation, [cell]), `ridge at 53,${z}`).toBe(true);
+  }
 });
 
 test('背景パーツの幅・奥行き・高さを比較する', () => {
