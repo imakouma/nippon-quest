@@ -1,3 +1,4 @@
+import { show3dError } from '../../ui/require3d';
 import type { DungeonRoute } from '../../shared/walkDungeons';
 import type { TownId } from '../../shared/walkTowns';
 import { createTownResident } from '../../../experiments/aomori-3d/townResident';
@@ -28,7 +29,7 @@ export function mountAomori3d(
   town?: TownId,
   dungeon?: DungeonRoute,
 ) {
-  // Resolve the actual map after the lazy import. Unknown maps keep their Phaser view.
+  // Resolve the actual map after the lazy import. The caller handles missing or unsupported maps.
   const outdoor = outdoorTarget(mapKey);
   const region = dungeon?.id ?? town ?? outdoor;
   if (!region) return;
@@ -60,10 +61,12 @@ export function mountAomori3d(
     throw error;
   }
   let contextLost = false;
-  canvas.addEventListener('webglcontextlost', () => {
+  const lost = () => {
     contextLost = true;
-    canvas.style.display = 'none';
-  });
+    gameCanvas.dataset.fieldLoading = 'true';
+    show3dError();
+  };
+  canvas.addEventListener('webglcontextlost', lost);
   const signs = mountFieldSigns(view.scene, outdoor ? view.height : () => 0, !!dungeon, view.refreshShadows);
   const michiru = createMichiru();
   view.scene.add(michiru.root);
@@ -302,6 +305,7 @@ export function mountAomori3d(
     update,
     setAppearance: view.setAppearance,
     dispose() {
+      canvas.removeEventListener('webglcontextlost', lost);
       canvas.remove();
       for (const item of materials.values()) {
         item.map?.dispose();

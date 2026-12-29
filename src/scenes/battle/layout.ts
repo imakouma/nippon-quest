@@ -17,21 +17,7 @@ export interface BattleLayout {
   partner: { x: number; y: number; scale: number };
 }
 
-const SIDE_LAYOUT: BattleLayout = {
-  enemy: {
-    x: 250,
-    y: 380,
-    scaleStep: 0,
-    referenceBodyHeight: 96,
-    minBodyHeight: 48,
-    maxBodyHeight: 250,
-    minBodyTop: 130,
-  },
-  hero: { x: 690, y: 388, scale: BATTLE_SCALE },
-  partner: { x: 820, y: 356, scale: BATTLE_SCALE },
-};
-
-/** 敵を奥、味方を手前に置く比較用の試作レイアウト。戦闘ロジックには影響しない。 */
+/** Phaserの進行とエフェクトの基準座標。表示は3Dステージに投影する。 */
 const DEPTH_LAYOUT: BattleLayout = {
   enemy: {
     x: 300,
@@ -46,8 +32,8 @@ const DEPTH_LAYOUT: BattleLayout = {
   partner: { x: 828, y: 374, scale: BATTLE_SCALE + 1 },
 };
 
-export function battleLayout(presentation: BattlePresentation = 'depth'): BattleLayout {
-  return presentation === 'depth' ? DEPTH_LAYOUT : SIDE_LAYOUT;
+export function battleLayout(): BattleLayout {
+  return DEPTH_LAYOUT;
 }
 export const READY_STEP = 24;
 export const OFF_RIGHT = 1080;

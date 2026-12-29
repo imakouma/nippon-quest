@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { show3dError } from './require3d';
 
-export function MichiruPortrait({ className, fallback }: { className?: string; fallback?: string }) {
+export function MichiruPortrait({ className }: { className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
 
@@ -9,27 +10,29 @@ export function MichiruPortrait({ className, fallback }: { className?: string; f
     if (!element) return;
     let active = true;
     let dispose: (() => void) | undefined;
-    const fallbackOnLoss = () => setReady(false);
-    element.addEventListener('webglcontextlost', fallbackOnLoss);
+    const onLoss = () => {
+      if (!active) return;
+      setReady(false);
+      show3dError();
+    };
+    element.addEventListener('webglcontextlost', onLoss);
     void import('../rendering/aomoriAvatar/michiruPortrait')
       .then(({ mountMichiruPortrait }) => {
         if (!active) return;
         dispose = mountMichiruPortrait(element);
         if (dispose) setReady(true);
+        else onLoss();
       })
-      .catch(() => {
-        // Dialogue remains available if 3D cannot start.
-      });
+      .catch(onLoss);
     return () => {
       active = false;
-      element.removeEventListener('webglcontextlost', fallbackOnLoss);
+      element.removeEventListener('webglcontextlost', onLoss);
       dispose?.();
     };
   }, []);
 
   return (
-    <span class={className} aria-hidden="true" hidden={!ready && !fallback}>
-      {!ready && fallback && <img src={fallback} alt="" draggable={false} />}
+    <span class={className} aria-hidden="true" hidden={!ready}>
       <canvas ref={canvas} data-michiru-portrait hidden={!ready} />
     </span>
   );

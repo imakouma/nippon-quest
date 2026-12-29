@@ -142,6 +142,8 @@ export function createFieldRenderer(
     const { grass, guide: fieldGuide } = buildGround(ground, occupied, source);
     const buildingBounds = buildBuildings(ground, source, true);
     const vegetation = buildVegetation(occupied, [...bounds, ...buildingBounds], source);
+    // The models are batched for drawing. Keep their computed bounds available to local browser tests.
+    if ('__nq' in window) Object.assign(canvas, { landmarkBounds: bounds, fieldVegetation: vegetation });
     const river = buildFieldRiver(source);
     groundMaterial = grass.material;
     updateWater = (now) => river.animate(now);

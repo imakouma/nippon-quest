@@ -122,39 +122,37 @@ test('実ゲームの海面が動き続ける', async ({ page }) => {
   test.setTimeout(120_000);
   await startField(page);
   await teleport(page, [69, 14], { area: 'aomori', map: 'aomori-field', devAll: true });
-  const getFrame = () =>
-    page.evaluate(() => {
-      const scene = window.__nq.scene.getScene('Overworld');
-      // The terrain mesh animates its own atlas, while the tilemap fallback uses the base atlas.
-      const ground = scene.children.list.find(
-        (child): child is Phaser.GameObjects.Mesh =>
-          child.type === 'Mesh' &&
-          (child as Phaser.GameObjects.Mesh).texture.key.startsWith('overworld-3d-ground'),
-      );
-      const texture = ground?.texture ?? scene.textures.get('overworld-view');
-      const canvas = texture.getSourceImage() as HTMLCanvasElement;
-      return Array.from(canvas.getContext('2d')!.getImageData(0, 0, 16 * 8, 16).data);
+  const view = page.locator('#aomori-field-3d');
+  await expect(view).toHaveAttribute('data-field-tile', '69,14', { timeout: 60_000 });
+  // Sample the water north of the avatar directly from the visible 3D canvas.
+  const coast = async () => {
+    const box = (await view.boundingBox())!;
+    return page.screenshot({
+      clip: {
+        x: box.x + box.width * 0.25,
+        y: box.y + box.height * 0.08,
+        width: box.width * 0.5,
+        height: box.height * 0.18,
+      },
     });
-  const first = await getFrame();
-  await expect.poll(getFrame).not.toEqual(first);
-  await page.locator('canvas[data-player-tile]').click({ position: { x: 400, y: 200 } });
+  };
+  const expectWaves = async () => {
+    const first = await coast();
+    await expect.poll(async () => (await coast()).equals(first), { timeout: 15000 }).toBe(false);
+  };
+  await expectWaves();
   await walkOneTile(page, 'ArrowRight', [70, 14]);
-  const second = await getFrame();
-  await expect.poll(getFrame).not.toEqual(second);
-
+  await expect(view).toHaveAttribute('data-field-tile', '70,14');
+  await expectWaves();
   await page.evaluate(() => Object.defineProperty(document, 'hidden', { configurable: true, value: true }));
-  const hidden = await getFrame();
+  const hidden = await coast();
   await page.waitForTimeout(500);
-  expect(await getFrame()).toEqual(hidden);
+  expect((await coast()).equals(hidden)).toBe(true);
   await page.evaluate(() => Reflect.deleteProperty(document, 'hidden'));
-  await expect.poll(getFrame).not.toEqual(hidden);
-
+  await expectWaves();
   await teleport(page, [44, 86], { area: 'aomori', map: 'aomori-field', devAll: true });
-  const inland = await getFrame();
-  await page.waitForTimeout(500);
-  expect(await getFrame()).toEqual(inland);
-
+  await expect(view).toHaveAttribute('data-field-tile', '44,86');
   await teleport(page, [69, 14], { area: 'aomori', map: 'aomori-field', devAll: true });
-  const coast = await getFrame();
-  await expect.poll(getFrame).not.toEqual(coast);
+  await expect(view).toHaveAttribute('data-field-tile', '69,14');
+  await expectWaves();
 });

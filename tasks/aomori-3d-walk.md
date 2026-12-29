@@ -1,5 +1,8 @@
 # 全国47都道府県と離島の3Dフィールド散策
 
+2026-12-29 のローカル変更で、旧2D表示への切り替えを廃止した。[現行の対象、端末要件と本番との差分](3d-inventory-20261229.md)を参照。以下は各段階の制作記録。
+
+
 2026-12-15 に[青森の独立版](https://nippon-quest-bay.vercel.app/experiments/aomori-3d/index.html)を [PR #306](https://github.com/imakouma/nippon-quest/pull/306) で公開した。本編の入口は2Dのまま。通常のセーブデータを読み書きしない。
 
 ## 一時同行・船頭・看板（2026-12-29 ローカル）

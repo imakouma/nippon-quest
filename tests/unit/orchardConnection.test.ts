@@ -1,5 +1,10 @@
-import { expect, it } from 'vitest';
-import { battleGround, usesOrchard } from '../../src/scenes/battle/orchardConnection';
+// @vitest-environment jsdom
+import { afterEach, expect, it, vi } from 'vitest';
+import type { BattleState } from '../../src/core/battle/types';
+import type { ContentIndex } from '../../src/core/content/loader';
+import type { mountField } from '../../src/scenes/battle/orchardField';
+import { HudStore } from '../../src/ui/battle/store';
+import { battleGround, connectOrchard } from '../../src/scenes/battle/orchardConnection';
 
 import {
   arenaForPreview,
@@ -9,7 +14,38 @@ import {
 } from '../../src/scenes/battle/orchardSelection';
 import { aomoriOpponents } from '../../src/rendering/orchardBattle/aomoriCast';
 
-const launch = { enemyId: 'aomori-ringoron', encounterSource: { type: 'random' } } as const;
+const mocks = vi.hoisted(() => ({ mountField: vi.fn<typeof mountField>(), show3dError: vi.fn() }));
+vi.mock('../../src/scenes/battle/orchardField', () => ({ mountField: mocks.mountField }));
+vi.mock('../../src/ui/require3d', () => ({ show3dError: mocks.show3dError }));
+
+afterEach(() => {
+  document.body.replaceChildren();
+  history.replaceState(null, '', '/');
+  vi.resetAllMocks();
+});
+
+function launchBattle(enemyId = 'aomori-ringoron', presentation?: 'side' | 'depth') {
+  const root = document.createElement('div');
+  document.body.append(root);
+  const battle = connectOrchard(
+    root,
+    {
+      enemyId,
+      presentation,
+      encounterId: 'test',
+      level: 1,
+      zone: 'field',
+      encounterSource: { type: 'random' },
+    },
+    new HudStore(),
+    () => ({ isBossBattle: false }) as BattleState,
+    {} as ContentIndex,
+    { hair: 0, skin: 0, cloth: 0 },
+  );
+  const curtain = root.querySelector<HTMLElement>('.nq-orchard-entrance')!;
+  curtain.animate = vi.fn(() => ({ finished: Promise.resolve() }) as unknown as Animation);
+  return { battle, curtain };
+}
 
 it('shows the same barber look only in unsaved local field and 3D battle previews', () => {
   const field = new URL('http://127.0.0.1:4174/?debug=field&look=barber');
@@ -31,20 +67,42 @@ it('shows the same barber look only in unsaved local field and 3D battle preview
   }
 });
 
-it('limits 3D to the Aomori cast on local hosts and retains the original comparison views', () => {
-  const url = new URL('http://127.0.0.1:4174/');
-  expect(usesOrchard(url, launch, false)).toBe(true);
-  expect(usesOrchard(url, { ...launch, enemyId: 'tokyo-test' }, false)).toBe(false);
-  expect(usesOrchard(url, { ...launch, presentation: 'side' }, false)).toBe(false);
-  expect(
-    usesOrchard(url, { enemyId: 'iwate-kagurabi', encounterSource: { type: 'aomori-rival' } }, false),
-  ).toBe(true);
-  url.search = '?debug=battle';
-  expect(usesOrchard(url, launch, false)).toBe(false);
-  url.searchParams.set('battleView', '3d');
-  expect(usesOrchard(url, launch, false)).toBe(true);
-  url.hostname = 'example.com';
-  expect(usesOrchard(url, launch, false)).toBe(false);
+it.each([
+  ['/', 'aomori-ringoron'],
+  ['/?debug=battle', 'iwate-kagurabi'],
+  ['/?debug=battle&battleView=side', 'osaka-hafuhafu-yaki'],
+  ['/?debug=battle&battleView=depth', 'aomori-ringoron'],
+])('always opens the 3D stage at %s even with a legacy save', async (url, id) => {
+  history.replaceState(null, '', url);
+  const dispose = vi.fn();
+  mocks.mountField.mockReturnValue({ dispose, anchor: vi.fn(), play: vi.fn() });
+  const { battle, curtain } = launchBattle(id, 'side');
+  expect(await battle.reveal(0)).toBe(true);
+  expect(curtain.animate).toHaveBeenCalledOnce();
+  expect(mocks.show3dError).not.toHaveBeenCalled();
+  mocks.mountField.mock.calls[0]![5]();
+  expect(mocks.show3dError).toHaveBeenCalledOnce();
+  battle.dispose();
+  expect(dispose).toHaveBeenCalledOnce();
+});
+
+it('keeps the entrance covered if WebGL or a required model is unavailable', async () => {
+  mocks.mountField.mockReturnValue(undefined);
+  const { battle, curtain } = launchBattle();
+  expect(await battle.reveal(0)).toBe(false);
+  expect(curtain.isConnected).toBe(true);
+  expect(curtain.animate).not.toHaveBeenCalled();
+  expect(mocks.show3dError).toHaveBeenCalledOnce();
+  battle.dispose();
+  expect(curtain.isConnected).toBe(false);
+});
+
+it('ignores a late module after leaving battle', async () => {
+  const { battle } = launchBattle();
+  battle.dispose();
+  expect(await battle.reveal(0)).toBe(false);
+  expect(mocks.mountField).not.toHaveBeenCalled();
+  expect(mocks.show3dError).not.toHaveBeenCalled();
 });
 
 it('chooses the encounter ground, with dungeon and boss stages taking priority', () => {

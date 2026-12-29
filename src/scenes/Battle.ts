@@ -1,4 +1,4 @@
-import { battleGround, connectOrchard } from './battle/orchardConnection';
+import { connectOrchard } from './battle/orchardConnection';
 import { HERO_DETAIL } from '../rendering/heroHighDetail';
 import { prepareNewDexCelebration } from './battle/newDexCelebration';
 import { subjectBurstForGrade, trainedAssignedSkill } from '../core/progression/assignedSkillTraining';
@@ -48,14 +48,7 @@ import { normalizeEvents } from './battle/narrate';
 import { buildNarrateContext } from './battle/narrateContext';
 import { BattlePresentationRuntime } from './battle/presentationRuntime';
 import { battleMonstersWithSpecialtyDrops, specialtyRewardViews } from './battle/specialtyRewards';
-import {
-  ELEMENT_FX,
-  MONSTER_SIZE,
-  backdropArt,
-  particleArt,
-  shadowArt,
-  slashSheet,
-} from '../rendering/battle/pixelArt';
+import { ELEMENT_FX, MONSTER_SIZE, particleArt, shadowArt, slashSheet } from '../rendering/battle/pixelArt';
 import {
   buildAllyViews,
   swapPartnerView,
@@ -94,7 +87,6 @@ import {
   prepareHeroBattleTexture,
 } from './battle/heroAnimation';
 import { BATTLE_SCALE as S, battleLayout, type BattleLayout, OFF_RIGHT, READY_STEP } from './battle/layout';
-import { createBattleClouds, createBattleWinds, moveBattleClouds, moveBattleWinds } from './battle/clouds';
 import { attachBattleBgm, finishBattleBgm, withBattleMusicDucked } from './battle/bgm';
 import {
   BAND_TEXT,
@@ -135,7 +127,7 @@ export class BattleScene extends Phaser.Scene {
   // ↓ シーンのインスタンスは使い回されるので、1 戦ごとに init() で作り直す
   private hud = new HudStore();
   private hudFlow!: BattleHudFlow;
-  private orchard: ReturnType<typeof connectOrchard>;
+  private orchard?: ReturnType<typeof connectOrchard>;
   private hudRoot: HTMLDivElement | null = null;
   private enemySprite!: Sprite;
   private heroSprite!: Sprite;
@@ -146,8 +138,6 @@ export class BattleScene extends Phaser.Scene {
   private enemyDef!: Monster;
   private layout!: BattleLayout;
   private shadows = new Map<Sprite, Phaser.GameObjects.Image>();
-  private clouds: Phaser.GameObjects.Image[] = [];
-  private winds: Phaser.GameObjects.Image[] = [];
   private readonly idleMotion = new BattleIdleMotion(this, S);
   private perfectBySubject: Record<string, number> = {};
   private lastElement: Element = 'none';
@@ -185,7 +175,9 @@ export class BattleScene extends Phaser.Scene {
   }
 
   init(data: BattleLaunchData): void {
-    this.opts = { ...data, presentation: data.presentation ?? 'depth' };
+    this.opts = { ...data, presentation: 'depth' };
+    // Phaser drives timing and effect anchors. Only the 3D canvas renders the stage.
+    this.cameras.main.setVisible(false);
     this.hud = new HudStore();
     this.hudFlow = new BattleHudFlow(
       this.hud,
@@ -195,8 +187,6 @@ export class BattleScene extends Phaser.Scene {
     this.hudRoot = null;
     this.palSprite = null;
     this.shadows = new Map();
-    this.clouds = [];
-    this.winds = [];
     this.idleMotion.reset();
     this.perfectBySubject = {};
     this.lastElement = 'none';
@@ -277,7 +267,7 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
     this.enemyDef = def;
-    this.layout = battleLayout(this.opts.presentation);
+    this.layout = battleLayout();
     const c = this.content;
     this.deps = {
       settings: c.settings,
@@ -357,26 +347,18 @@ export class BattleScene extends Phaser.Scene {
       });
   }
 
-  override update(_time: number, delta: number): void {
+  override update(): void {
     // 足もとのかげは、走ったり跳んだりしても地面にとどまる
     for (const [sp, sh] of this.shadows) {
       sh.x = sp.x;
       const visible = sp.active && sp.alpha > 0.05;
       if (sh.visible !== visible) sh.setVisible(visible);
     }
-    moveBattleClouds(this.clouds, this.scale.width, delta);
-    moveBattleWinds(this.winds, this.scale.width, delta);
   }
 
   // ───────────────────────── 舞台づくり ─────────────────────────
 
   private buildStage(isBoss: boolean): void {
-    const kind = battleGround(this.opts, isBoss, new URL(window.location.href));
-    const bgKey = `bt.bg.${kind}`;
-    addImage(this.textures, bgKey, () => backdropArt(kind));
-    this.add.image(0, 0, bgKey).setOrigin(0).setScale(S).setDepth(0);
-    this.clouds = createBattleClouds(this, kind);
-    this.winds = createBattleWinds(this, kind);
     for (const p of ['px', 'star', 'heart'] as const)
       addImage(this.textures, `bt.fx.${p}`, () => particleArt(p));
     addSheet(this.textures, 'bt.fx.slash', slashSheet, 32, 32);
@@ -676,6 +658,7 @@ export class BattleScene extends Phaser.Scene {
 
   private async run(): Promise<void> {
     this.time.delayedCall(0, () => this.preloadCommandQuestions());
+    if (!(await this.orchard?.reveal(350)) || this.stopped) return;
     await this.intro();
     if (this.stopped) return;
     if (this.state.turn === 1)
@@ -702,12 +685,7 @@ export class BattleScene extends Phaser.Scene {
   /** 暗転からあける → 敵がちらちら光って現れ、味方は右から歩いて入ってくる */
   private async intro(): Promise<void> {
     // まえの フェードが のこって いる ことが ある（タブを ほかに して いた とき）ので、まず 消す
-    const fadeDuration = 350;
-    await this.orchard?.reveal(fadeDuration);
-    if (this.stopped) return;
     this.cameras.main.resetFX();
-    // The DOM curtain already fades over both renderers for an orchard encounter.
-    if (!this.orchard) this.cameras.main.fadeIn(fadeDuration, 0, 0, 0);
     const allies: [Sprite, number][] = [[this.heroSprite, this.layout.hero.x]];
     if (this.palSprite) allies.push([this.palSprite, this.layout.partner.x]);
     allies.forEach(([sp], i) => (sp.x = OFF_RIGHT + i * 120));

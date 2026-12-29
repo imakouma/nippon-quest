@@ -314,7 +314,8 @@ describe('フィールドメニューの表示モデル', () => {
   });
 
   it('床屋では髪色12色と髪型8種から選び、現在値は各1件だけ', () => {
-    const rows = barberRows(game(), (look) => `${look.hair}-${look.skin}-${look.cloth}`, 30);
+    const rows = barberRows(game(), 30);
+    expect(rows.every((entry) => entry.appearance && !entry.getIcon)).toBe(true);
     const counts = { hair: 12, hairStyle: 8 };
     expect(rows).toHaveLength(20);
     for (const [part, count] of Object.entries(counts)) {

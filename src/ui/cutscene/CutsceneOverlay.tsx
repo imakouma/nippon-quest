@@ -18,7 +18,6 @@ export interface CutsceneOverlayProps {
   heroName: string;
   fairyName: string;
   heroArt: string;
-  fairyArt: string;
   onComplete: () => void;
 }
 
@@ -30,7 +29,6 @@ export function CutsceneOverlay({
   heroName,
   fairyName,
   heroArt,
-  fairyArt,
   onComplete,
 }: CutsceneOverlayProps) {
   const [index, setIndex] = useState(0);
@@ -156,7 +154,7 @@ export function CutsceneOverlay({
           </span>
           <span class={`nq-cutscene-character nq-cutscene-fairy ${fairyActive ? 'is-speaking' : ''}`}>
             <span class="nq-cutscene-character-light" />
-            <MichiruPortrait className="nq-cutscene-fairy-model" fallback={fairyArt} />
+            <MichiruPortrait className="nq-cutscene-fairy-model" />
           </span>
           <span class="nq-cutscene-ground" />
           <span class="nq-cutscene-vignette" />

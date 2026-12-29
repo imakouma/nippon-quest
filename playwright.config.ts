@@ -25,7 +25,12 @@ export default defineConfig({
     viewport: { width: 960, height: 540 },
     // Network failure tests must observe the real request instead of a service-worker cache hit.
     serviceWorkers: 'block',
-    ...(preinstalled ? { launchOptions: { executablePath: preinstalled } } : {}),
+    // macOS の headless shell では WebGL 2 のコンテキストが作れない場合がある。
+    ...(process.platform === 'darwin'
+      ? { launchOptions: { channel: 'chromium', args: ['--enable-gpu', '--use-angle=metal'] } }
+      : preinstalled
+        ? { launchOptions: { executablePath: preinstalled } }
+        : {}),
   },
   webServer: {
     command: useDevServer

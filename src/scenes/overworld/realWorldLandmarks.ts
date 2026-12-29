@@ -7,32 +7,31 @@ import {
   nearestLandmarkApproach,
 } from '../../core/world/landmarkFootprint';
 import type { TerrainElevation } from '../../core/world/terrainElevation';
-import { createLandmarkAtlas } from '../../rendering/overworld/landmarkAtlas';
 import type { DialogueLine } from '../../ui/dialogue';
 import { t } from '../../ui/i18n';
 
 const inspections: Record<string, ({ name: string } & ({ detail: string } | { area: string })) | undefined> =
   inscriptions;
 
-const atlasData = import.meta.glob<string>('../../../assets/field-objects/*/landmarks.json', {
+const layouts = import.meta.glob<string>('../../../assets/field-objects/*/landmarks.json', {
   eager: true,
   import: 'default',
   query: '?url',
 });
 
-function landmarkAtlas(mapKey: string) {
+function landmarkLayout(mapKey: string) {
   const prefecture = /^([a-z]+)-(?:field|enclave)$/.exec(mapKey)?.[1];
   if (!prefecture) return undefined;
   const path = `../../../assets/field-objects/${prefecture}/landmarks`;
-  const data = atlasData[`${path}.json`];
+  const data = layouts[`${path}.json`];
   if (!data) return undefined;
-  return { key: `field.landmarks.${prefecture}`, data };
+  return { key: `field.landmark-layout.${prefecture}`, data };
 }
 
 export function preloadRealWorldLandmarks(scene: Phaser.Scene, mapKey: string): void {
-  const atlas = landmarkAtlas(mapKey);
-  if (atlas && !scene.cache.json.exists(atlas.key)) {
-    scene.load.json(atlas.key, atlas.data);
+  const layout = landmarkLayout(mapKey);
+  if (layout && !scene.cache.json.exists(layout.key)) {
+    scene.load.json(layout.key, layout.data);
   }
 }
 
@@ -50,29 +49,19 @@ export function addRealWorldLandmarks(
   collision: Phaser.Tilemaps.TilemapLayer | null,
   ...[blocked, signs, talk]: Parameters<RegisterLandmarks>
 ): void {
-  const atlasConfig = landmarkAtlas(mapKey);
+  const config = landmarkLayout(mapKey);
   const layer = map.getObjectLayer('real-world-landmarks');
-  if (!layer || !atlasConfig) return;
-  if (!scene.textures.exists(atlasConfig.key)) {
-    const layout = scene.cache.json.get(atlasConfig.key);
-    if (!layout) return;
-    createLandmarkAtlas(scene.textures, atlasConfig.key, layout.frames, inspections);
-  }
-
-  const atlas = scene.textures.get(atlasConfig.key);
+  if (!layer || !config) return;
+  // Use the same dimensions as the 3D models, even before their renderer has mounted.
+  const layout: { frames: Record<string, { frame: { w: number } }> } | undefined = scene.cache.json.get(
+    config.key,
+  );
+  if (!layout) return;
   const approaches: { base: number[]; inspect: () => Promise<void> }[] = [];
   for (const object of layer.objects) {
-    if (object.visible === false || object.x == null || object.y == null || !atlas.has(object.name)) {
-      continue;
-    }
+    const frame = layout.frames[object.name]?.frame;
+    if (object.visible === false || object.x == null || object.y == null || !frame) continue;
     const scale = landmarkPlacementScale(object.properties);
-    scene.add
-      .image(object.x, object.y, atlasConfig.key, object.name)
-      .setName(object.name)
-      .setOrigin(0.5, 1)
-      .setScale(scale)
-      .setDepth(object.y);
-
     const description = inspections[object.name];
     const inspect =
       description &&
@@ -86,8 +75,7 @@ export function addRealWorldLandmarks(
                 : t('field.landmarkInspectionArea', { area: description.area }),
           },
         ]));
-    const frame = atlas.get(object.name);
-    const base = landmarkBaseTiles(object.x, object.y, frame.realWidth * scale, map.tileWidth, terrain);
+    const base = landmarkBaseTiles(object.x, object.y, frame.w * scale, map.tileWidth, terrain);
     for (const tile of base) {
       const ground = map.getTileAt(tile % map.width, Math.floor(tile / map.width), true, 'background')?.index;
       if (ground === ROAD_TILE || ground === STAIRS_TILE) continue;

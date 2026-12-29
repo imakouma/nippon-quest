@@ -3,9 +3,13 @@ import { expect, it, vi } from 'vitest';
 import { MONSTER_DESIGNS } from '../../src/rendering/monsters';
 import { aomoriOpponents } from '../../src/rendering/orchardBattle/aomoriCast';
 import { westPages } from '../../src/rendering/orchardBattle/westRoster';
-import { eastPages, eastForms, eastPortraitForms } from '../../src/rendering/orchardBattle/eastRoster';
+import {
+  eastPages,
+  eastForms,
+  eastPortraitForms,
+  hasEastJapanModel,
+} from '../../src/rendering/orchardBattle/eastRoster';
 import { battleModel } from '../../src/rendering/orchardBattle/battleModel';
-import { usesOrchard } from '../../src/scenes/battle/orchardConnection';
 
 vi.mock('../../src/rendering/monsters/design', async (original) => ({
   ...(await original<Record<string, unknown>>()),
@@ -20,10 +24,7 @@ it('covers the full battle catalogue exactly once, including starters and region
   const all = [...aomoriOpponents, ...eastern, ...westPages.flatMap((page) => page.ids)];
   expect(all.sort()).toEqual(files.map((file) => file.slice(0, -5)).sort());
   expect(eastern).toHaveLength(191);
-  const local = new URL('http://127.0.0.1:4174/');
-  for (const enemyId of eastern) {
-    expect(usesOrchard(local, { enemyId, encounterSource: { type: 'random' } }, false), enemyId).toBe(true);
-  }
+  for (const enemyId of eastern) expect(hasEastJapanModel(enemyId), enemyId).toBe(true);
 });
 
 it('builds grounded, volumetric meshes including both transformations of Rokufuyu', () => {

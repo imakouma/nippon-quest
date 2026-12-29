@@ -168,17 +168,9 @@ test('青森の石段を一段ずつ昇降し、段丘を実地形3Dで描く', 
   await expect
     .poll(() => page.evaluate(() => window.__nq.scene.getScene('Overworld').cameras.main.hasPostPipeline))
     .toBe(false);
-  expect(
-    await page.evaluate(() =>
-      Math.max(
-        0,
-        ...window.__nq.scene
-          .getScene('Overworld')
-          .children.list.filter((child): child is Phaser.GameObjects.Mesh => child.type === 'Mesh')
-          .map((mesh) => mesh.faces.length),
-      ),
-    ),
-  ).toBeGreaterThan(0);
+  await expect(page.locator('#aomori-field-3d')).toHaveAttribute('data-field-tile', '65,77', {
+    timeout: 30_000,
+  });
 });
 
 for (const y of [67, 68]) {

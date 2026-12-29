@@ -936,22 +936,6 @@ const BOSS_Q = [
 
 const SHADOW = ['..oooooooo..', 'oooooooooooo', 'oooooooooooo', '..oooooooo..'];
 
-/** 町の お店の 看板（くさりで つるした 木の板。まん中に お店の アイコン 8×8 を のせる） */
-const PLATE = [
-  '..o......o..',
-  '..o......o..',
-  'oooooooooooo',
-  'oBBBBBBBBBBo',
-  'oBBBBBBBBBBo',
-  'oBBBBBBBBBBo',
-  'oBBBBBBBBBBo',
-  'oBBBBBBBBBBo',
-  'oBBBBBBBBBBo',
-  'oBBBBBBBBBBo',
-  'oBBBBBBBBBBo',
-  'oooooooooooo',
-];
-
 const mod = (a: number, m: number) => ((a % m) + m) % m;
 
 /** ワープホール：3 本の腕がうずを巻く（4 コマ） */
@@ -1115,5 +1099,4 @@ export function buildFieldTextures(scene: Phaser.Scene): void {
   );
   addImage(tx, 'fld.boss.q', () => gridCanvas(BOSS_Q, { V: NQ.violet, W: NQ.white }));
   addImage(tx, 'fld.shadow', () => gridCanvas(SHADOW, {}));
-  addImage(tx, 'fld.plate', () => gridCanvas(PLATE, { B: NQ.sand }));
 }

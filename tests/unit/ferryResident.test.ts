@@ -1,8 +1,48 @@
+import type Phaser from 'phaser';
 import { Box3, Color, Mesh, Raycaster, Vector3 } from 'three';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { createTownResident } from '../../experiments/aomori-3d/townResident';
+import { createPhaserNpc } from '../../src/scenes/overworld/phaserNpc';
 
-test('the ferryman wears the town-npcs/07 peaked cap from every harbor approach', () => {
+test('ferry and town actors share one blank pose texture and retain their 3D identities', () => {
+  const frames = new Set<number>();
+  const createCanvas = vi.fn(() => ({ add: (frame: number) => frames.add(frame) }));
+  const actor = () => ({
+    setDepth: vi.fn().mockReturnThis(),
+    setAlpha: vi.fn().mockReturnThis(),
+    setData: vi.fn(),
+  });
+  const sprite = vi.fn(actor);
+  const scene = {
+    textures: { exists: () => frames.size > 0, createCanvas },
+    add: { sprite, image: actor },
+  } as unknown as Phaser.Scene;
+  const settings = {
+    tile: [3, 5] as [number, number],
+    mapWidth: 10,
+    name: '',
+    lines: [],
+    facing: 'up' as const,
+    persistState: false,
+    wanders: false,
+    nextMoveAt: 0,
+  };
+  const ferry = createPhaserNpc(scene, { ...settings, key: 'pier', role: 'ferry' });
+  const town = createPhaserNpc(scene, {
+    ...settings,
+    key: 'npc_talk_2',
+    role: 'talk',
+    appearanceKey: 'aomori-town:npc_talk_2',
+  });
+  expect(createCanvas).toHaveBeenCalledTimes(1);
+  expect(createCanvas).toHaveBeenCalledWith('char.npc.pose', 1, 1);
+  expect([...frames]).toEqual(Array.from({ length: 12 }, (_, i) => i));
+  expect(sprite).toHaveBeenCalledWith(56, 88, 'char.npc.pose', 10);
+  expect(ferry.sprite.setData).toHaveBeenCalledWith('townResidentId', 'ferry');
+  expect(town.sprite.setData).toHaveBeenCalledWith('townResidentId', 'npc_talk_2');
+});
+
+test('the ferryman wears his white peaked cap from every harbor approach', () => {
   const { root } = createTownResident('ferry');
   const head = root.getObjectByName('head');
   if (!(head instanceof Mesh)) throw new Error('missing ferry head');

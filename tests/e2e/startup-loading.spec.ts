@@ -47,25 +47,26 @@ test('主人公の基本歩行画像を待つ間にも戦闘用の見た目を�
   await expect(page.getByRole('menuitem', { name: /はじめから/ })).toBeVisible({ timeout: 60_000 });
 });
 
-test('最初のフィールドの地面画像を待つ間はロード画面を保つ', async ({ page }) => {
+test('最初のフィールドのマップデータを待つ間はロード画面を保つ', async ({ page }) => {
   test.setTimeout(90_000);
   let releaseGround!: () => void;
   const gate = new Promise<void>((resolve) => {
     releaseGround = resolve;
   });
-  const ground = /\/aomori-orchard-ground(?:-[\w-]+)?\.webp$/;
+  const ground = /\/maps\/aomori-field\.json$/;
   await page.route(ground, async (route) => {
     await gate;
     await route.continue();
   });
   const requested = page.waitForRequest(ground, { timeout: 60_000 });
   try {
-    await page.goto('/?debug=battle', { waitUntil: 'domcontentloaded' });
+    await page.goto('/?debug=battle&battleView=side', { waitUntil: 'domcontentloaded' });
     await requested;
     await expect(page.locator('.nq-loading')).toBeVisible();
   } finally {
     releaseGround();
   }
   await expect(page.locator('.nq-loading')).toHaveCount(0, { timeout: 30_000 });
+  await expect(page.locator('.nq-orchard-field canvas')).toBeVisible({ timeout: 60_000 });
   await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 30_000 });
 });

@@ -598,7 +598,7 @@ test('スマホのタイトルでセーブ枠をタップして戻れる。見�
   await slots.getByRole('button', { name: /スロット 1/ }).tap();
   await expect(setup.getByRole('combobox')).toHaveCount(0);
   const avatar = setup.getByRole('img', { name: 'しゅじんこうの みため' });
-  await expect(avatar).toHaveAttribute('height', /^(100|500)$/);
+  await expect(avatar).toHaveAttribute('height', '500');
   await expect
     .poll(() =>
       avatar.evaluate((canvas: HTMLCanvasElement) => {
@@ -619,14 +619,8 @@ test('スマホのタイトルでセーブ枠をタップして戻れる。見�
   const colors = setup.locator('.nq-step-colors button');
   const checkShapes = async (count: number) => {
     await expect(shapes).toHaveCount(count);
-    await expect
-      .poll(() =>
-        setup.evaluate((root) => {
-          const is3D = root.querySelector('.nq-haru-preview canvas[data-hair-style]:not([hidden])');
-          return root.querySelectorAll(is3D ? '.nq-step-shapes img' : '.nq-step-shapes canvas').length;
-        }),
-      )
-      .toBe(count);
+    await expect(setup.locator('.nq-step-shapes img')).toHaveCount(count);
+    await expect(setup.locator('.nq-step-shapes canvas')).toHaveCount(0);
   };
   await checkShapes(4);
   await expect(colors).toHaveCount(0);
@@ -1539,7 +1533,8 @@ test('愛知のとこやの会話をタップで進めて限定の髪型と髪�
     await expect(barber.getByRole('img', { name: 'しゅじんこうの みため' })).toBeVisible();
     if (part === 'hairStyle') {
       await expect(preview).toHaveAttribute('data-hair-style', '7');
-      if (await preview.isVisible()) await expect(barber.locator('img.nq-haru-cut')).toHaveCount(8);
+      await expect(preview).toBeVisible();
+      await expect(barber.locator('img.nq-haru-cut')).toHaveCount(8);
       await page.screenshot({ path: info.outputPath('barber-wave.png') });
     }
     await barber.locator('.nq-barber-apply').tap();
