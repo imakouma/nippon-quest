@@ -48,6 +48,12 @@ test('戦闘のコンボを隠さず、技選択とダメージ表示の間は�
   await notify(page);
   const indicators = '.nq-combo, .orchard-plates .status, .nq-cmdwin, .nq-charge-dock, .nq-foe';
   await expectClear(page, indicators);
+  const edgeDistance = await page.locator('.nq-learning-reward').evaluate((el) => {
+    const stage = el.parentElement!.getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    return Math.min(box.top - stage.top, stage.bottom - box.bottom) / stage.height;
+  });
+  expect(edgeDistance).toBeCloseTo(18 / 540);
   await skill.click();
   await expect(page.locator('.nq-menu-skill')).toBeVisible();
   await expect(page.locator('.nq-learning-reward')).toHaveCount(0);

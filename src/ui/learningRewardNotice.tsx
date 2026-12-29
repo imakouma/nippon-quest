@@ -1,7 +1,7 @@
 import { render } from 'preact';
 import type { LearningRewardReason } from '../core/progression/learningRewards';
 import { t } from './i18n';
-import { rewardBlocked, rewardTop } from './learningRewardLayout';
+import { rewardBlocked, rewardPosition } from './learningRewardLayout';
 import { RubyLabel } from './RubyLabel';
 
 export interface LearningRewardNotice {
@@ -65,12 +65,13 @@ function createQueue(layer: HTMLElement) {
   // カメラの回転や操作パッドの移動にも追従する。空きがない間は表示時間を使わない。
   function position() {
     if (!host) return;
-    const top = rewardTop(layer, host);
-    if (top === undefined) {
+    const slot = rewardPosition(layer, host);
+    if (!slot) {
       host.style.visibility = 'hidden';
       stopClock();
     } else {
-      host.style.top = top + 'px';
+      host.style.top = slot.top;
+      host.style.left = slot.left;
       host.style.visibility = '';
       if (timer === undefined) {
         start = performance.now();

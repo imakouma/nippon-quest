@@ -75,6 +75,28 @@ describe('学習素材の獲得通知', () => {
     expect(notice()).toBeUndefined();
   });
 
+  it('戦闘ではコンボの横に置き、上下が塞がったらキャラクターのいる中央を使わず待つ', () => {
+    const { layer } = questionLayer();
+    Object.defineProperty(layer, 'offsetHeight', { value: 540 });
+    layer.getBoundingClientRect = () => new DOMRect(20, 50, 480, 270);
+    layer.insertAdjacentHTML(
+      'beforeend',
+      '<div class="nq-battle"><div class="nq-combo"></div><div class="nq-box"></div></div>',
+    );
+    const combo = layer.querySelector('.nq-combo')!;
+    combo.getBoundingClientRect = () => new DOMRect(236, 57, 48, 26);
+    layer.querySelector('.nq-box')!.getBoundingClientRect = () => new DOMRect(20, 250, 480, 70);
+    showLearningRewardNotice(layer, { earned: 1, reasons: ['correction'] });
+    const host = layer.querySelector<HTMLElement>('.nq-learning-reward')!;
+    host.getBoundingClientRect = () => new DOMRect(170, 59, 180, 50);
+    vi.advanceTimersByTime(32);
+    expect(host.style.top).toBe('18px');
+    expect(host.style.left).toBe('762px');
+    combo.getBoundingClientRect = () => new DOMRect(20, 57, 480, 26);
+    vi.advanceTimersByTime(32);
+    expect(host.style.visibility).toBe('hidden');
+  });
+
   it.each(['dialogue', 'travel', 'fx', 'title'])(
     '%s の中身が閉じるまで通知の残り時間を保つ',
     async (name) => {
