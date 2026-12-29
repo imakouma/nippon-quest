@@ -182,15 +182,17 @@ async function runActivity(field: AomoriStoryField, next: Activity): Promise<voi
   const forest = next.id === 30 && scenes[0]?.id === 29;
   const staged = sakura || lantern || forest;
   if (staged) await field.talk(beats(scenes.slice(0, 1), game));
-  const reading = beats(staged ? scenes.slice(1) : scenes, game);
+  const lookout = next === script.towada.activities[0] ? scenes[0] : undefined;
+  const reading = lookout
+    ? beats([{ ...lookout, dialogue: lookout.dialogue.slice(1) }], game)
+    : beats(staged ? scenes.slice(1) : scenes, game);
   const answerFirst = next.id % 2 === 0;
+  const prompt = {
+    speaker: next.place,
+    text: next === script.hirosaki.activities[0] ? t('field.hirosakiBridge.waterPrompt') : next.prompt,
+  };
   const picked = await field.choose(
-    [
-      {
-        speaker: next.place,
-        text: next === script.hirosaki.activities[0] ? t('field.hirosakiBridge.waterPrompt') : next.prompt,
-      },
-    ],
+    lookout ? aomoriRegionalPaper(lookout.id, [...lookout.dialogue.slice(0, 1), prompt], game) : [prompt],
     answerFirst
       ? [next.answer, next.other, t('field.aomoriRoute.thinkLater')]
       : [next.other, next.answer, t('field.aomoriRoute.thinkLater')],

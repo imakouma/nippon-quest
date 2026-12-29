@@ -688,3 +688,23 @@ it('地方到着の紙芝居を見終えてから完了を最新のセーブに�
     present.mockRestore();
   }
 });
+
+it('shows the Towada wooden map with the quiz and explains the geography after the answer', async () => {
+  let game = completeAomoriIzumiko(start());
+  const field = {
+    gs: () => game,
+    setGame: (next: GameState) => {
+      game = next;
+    },
+    talk: vi.fn<(lines: DialogueLine[]) => Promise<void>>().mockResolvedValue(undefined),
+    choose: vi.fn(async (_lines: DialogueLine[], _answers: string[]) => 0),
+  };
+  await visitAomoriStoryPlace(field, 'story.towada.40');
+  const [lines, answers] = field.choose.mock.calls[0]!;
+  expect(lines.at(-1)?.illustration).toMatch(/40(?:-\w+)?\.webp$/);
+  expect(answers[0]).toBe('半島');
+  expect(field.talk.mock.calls.at(-1)?.[0]).toEqual(
+    expect.arrayContaining([expect.objectContaining({ text: expect.stringContaining('中湖') })]),
+  );
+  expect(game.progress.eventsDone).toContain('story.aomori.40');
+});

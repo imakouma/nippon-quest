@@ -298,4 +298,9 @@ it('リク戦後の目標を草むら、命名、再戦、りんご園、岩木�
     label: '高い道から弘前へ',
     target: [2, 7],
   });
+  const lookout = { ...nishimeya, region: 'towada', aomoriTowadaLookout: 83 };
+  expect(resolveQuestGuidance(lookout)).toMatchObject({ target: [3, 8], forceArrow: true });
+  expect(resolveQuestGuidance({ ...lookout, player: [3, 8] })).toMatchObject({ direction: 'none' });
+  game.progress.eventsDone.push('story.aomori.40');
+  expect(resolveQuestGuidance(lookout)?.target).toBeUndefined();
 });
