@@ -229,7 +229,7 @@ export function gorgeStone(plan: DungeonPlan) {
   const threads = falls.finish(new T.MeshBasicMaterial());
   lights.add(threads, ripples);
   return {
-    walls: clearChests(rocks.finish(stone), plan),
+    walls: clearChests(rocks.finish(stone), plan, 0.72),
     stone,
     lights,
     ripples,

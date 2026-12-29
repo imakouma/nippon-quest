@@ -521,6 +521,15 @@ export function buildVegetation(
           roadEdges.add(i + dz * fieldWidth + dx);
       }
   });
+  // Reserve the standing space even when the map paints orchard terrain under a boss.
+  const bossSpaces = source.objects
+    .filter((o) => o.type === 'midboss' || o.type === 'regionBoss')
+    .map((o) => {
+      const x = o.x / source.tileSize,
+        z = o.y / source.tileSize,
+        y = height(x, z);
+      return new T.Box3(new T.Vector3(x - 0.72, y, z - 0.72), new T.Vector3(x + 0.72, y + 2, z + 0.72));
+    });
   const stoneWall = ['kinki', 'chugoku', 'shikoku', 'kyushu'].includes(travelGroup(regionId));
   const coastal =
     regionId === 'miyazaki' || regionId.startsWith('okinawa') || regionId.startsWith('kagoshima');
@@ -637,6 +646,10 @@ export function buildVegetation(
       );
     } else continue;
     if (roadside) tilePlants = clearRoad(tilePlants, x, z, isRoad);
+    if (id !== RIDGE_TILE && id !== PREFECTURE_BORDER_TILE && tilePlants.intersects(bossSpaces)) {
+      tilePlants = new Scenery();
+      continue;
+    }
     if (!tilePlants.intersects(nearby)) {
       plants.stamp(tilePlants);
     } else if (id === RIDGE_TILE || id === PREFECTURE_BORDER_TILE) {

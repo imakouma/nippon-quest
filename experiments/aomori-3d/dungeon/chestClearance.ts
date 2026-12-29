@@ -3,10 +3,19 @@ import type { DungeonPlan } from './plan';
 
 // Trim only the protruding edge of each wall part. Keep centred rocks on their tile and other parts joined
 // to its neighbours, and reserve space for the hinge behind each chest.
-export function clearChests(walls: T.Group, plan: DungeonPlan) {
+export function clearChests(walls: T.Group, plan: DungeonPlan, bossRadius = 0) {
   const spaces = plan.chests.map(
     ({ x, z }) => new T.Box3(new T.Vector3(x - 0.49, 0, z - 0.75), new T.Vector3(x + 0.49, 1.25, z + 0.42)),
   );
+  if (bossRadius) {
+    const { x, z } = plan.boss;
+    spaces.push(
+      new T.Box3(
+        new T.Vector3(x - bossRadius, 0, z - bossRadius),
+        new T.Vector3(x + bossRadius, 2, z + bossRadius),
+      ),
+    );
+  }
   const matrix = new T.Matrix4(),
     fit = new T.Matrix4(),
     box = new T.Box3();

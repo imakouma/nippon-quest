@@ -1,3 +1,4 @@
+import { residentPlacement } from './actorClearance';
 import type { DungeonRoute } from '../../src/shared/walkDungeons';
 import type { TownId } from '../../src/shared/walkTowns';
 import { buildNorthernTown } from './northernTown';
@@ -114,6 +115,7 @@ export function createFieldRenderer(
   scene.add(sun, sun.target, sky);
   const terrainPaint = new T.MeshLambertMaterial();
   const ground = new Scenery();
+  const bossScenery: T.Object3D[] = [];
   const fixtures = new Scenery();
   const fixturePaint = new T.MeshLambertMaterial();
   const guide = new T.Group();
@@ -123,6 +125,7 @@ export function createFieldRenderer(
   let updateWater: ((now: number) => void) | undefined;
   const cave = dungeon ? buildDungeon(scene, refreshShadows, dungeon.id, dungeon.secret) : undefined;
   if (cave) {
+    bossScenery.push(...scene.children);
     scene.background = new T.Color(0x101020);
     sky.color.set(cave.cool ? 0x94c9ed : 0xd0d5ff);
     sky.groundColor.set(cave.cool ? 0x617dac : 0xa57487);
@@ -139,7 +142,8 @@ export function createFieldRenderer(
   } else {
     const { occupied, bounds } = buildLandmarks(ground, fixtures, source);
     landmarks = bounds;
-    const { grass, guide: fieldGuide } = buildGround(ground, occupied, source);
+    const terrain = new Scenery();
+    const { grass, guide: fieldGuide } = buildGround(terrain, occupied, source);
     const buildingBounds = buildBuildings(ground, source, bounds, true);
     const vegetation = buildVegetation(occupied, [...bounds, ...buildingBounds], source);
     const river = buildFieldRiver(source);
@@ -147,9 +151,13 @@ export function createFieldRenderer(
     updateWater = (now) => river.animate(now);
     fieldGuide.visible = true;
     guide.add(fieldGuide);
-    scene.add(grass, river.group, vegetation);
+    scene.add(grass, river.group, vegetation, terrain.finish(terrainPaint));
+    bossScenery.push(vegetation);
   }
-  scene.add(guide, ground.finish(terrainPaint), fixtures.finish(fixturePaint));
+  const buildings = ground.finish(terrainPaint),
+    details = fixtures.finish(fixturePaint);
+  scene.add(guide, buildings, details);
+  bossScenery.push(buildings, details);
   // Phaser supplies the rewards and open state, including mainland boxes absent from the walk demo.
   const boxes =
     cave ??
@@ -282,6 +290,8 @@ export function createFieldRenderer(
   return {
     frame,
     dungeon: cave,
+    bossScenery,
+    placeResident: town ? residentPlacement(buildings) : undefined,
     boxes,
     height,
     guide,
