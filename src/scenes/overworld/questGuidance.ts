@@ -46,6 +46,7 @@ interface GuidanceInput {
   aomoriLantern?: number;
   aomoriForest?: number;
   aomoriTowadaLookout?: number;
+  aomoriTowadaHimemasu?: number;
   regionAt?(x: number, y: number): string | null;
   passable?(from: [number, number], delta: [number, number]): boolean;
   tracked?: { areaId: string; id: string; regionId?: string } | null;
@@ -87,6 +88,7 @@ export function aomoriGuidePoints(mapKey: string, map: Phaser.Tilemaps.Tilemap, 
     aomoriLantern: tileFor('story.shirakami.13'),
     aomoriForest: tileFor('story.shirakami.30'),
     aomoriTowadaLookout: tileFor('story.towada.40'),
+    aomoriTowadaHimemasu: tileFor('story.towada.41'),
   };
 }
 
@@ -300,6 +302,18 @@ export function resolveQuestGuidance(input: GuidanceInput): {
         tile = input.aomoriTowadaLookout;
         label = t('field.aomoriTowada.lookout');
         signLabel = t('field.aomoriTowada.lookoutSign');
+      }
+      if (
+        !label &&
+        input.region === 'towada' &&
+        flags.includes('story.aomori.40') &&
+        !flags.includes('story.aomori.41') &&
+        !regionBossDefeated(game.progress, area.id, 'towada') &&
+        input.aomoriTowadaHimemasu !== undefined
+      ) {
+        tile = input.aomoriTowadaHimemasu;
+        label = t('field.aomoriTowada.himemasu');
+        signLabel = t('field.aomoriTowada.himemasuSign');
       }
       if (tile !== undefined) {
         const target: [number, number] = [tile % input.width, Math.floor(tile / input.width)];

@@ -302,5 +302,9 @@ it('リク戦後の目標を草むら、命名、再戦、りんご園、岩木�
   expect(resolveQuestGuidance(lookout)).toMatchObject({ target: [3, 8], forceArrow: true });
   expect(resolveQuestGuidance({ ...lookout, player: [3, 8] })).toMatchObject({ direction: 'none' });
   game.progress.eventsDone.push('story.aomori.40');
-  expect(resolveQuestGuidance(lookout)?.target).toBeUndefined();
+  const himemasu = { ...lookout, aomoriTowadaHimemasu: 84 };
+  expect(resolveQuestGuidance(himemasu)).toMatchObject({ target: [4, 8], forceArrow: true });
+  expect(resolveQuestGuidance({ ...himemasu, player: [4, 8] })).toMatchObject({ direction: 'none' });
+  game.progress.eventsDone.push('story.aomori.41');
+  expect(resolveQuestGuidance(himemasu)?.target).toBeUndefined();
 });

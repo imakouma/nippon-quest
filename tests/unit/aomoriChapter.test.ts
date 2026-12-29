@@ -708,3 +708,27 @@ it('shows the Towada wooden map with the quiz and explains the geography after t
   );
   expect(game.progress.eventsDone).toContain('story.aomori.40');
 });
+
+it('shows the growth cards and the keeper question before the Himemasu answer', async () => {
+  let game = completeAomoriIzumiko(start());
+  const field = {
+    gs: () => game,
+    setGame: (next: GameState) => {
+      game = next;
+    },
+    talk: vi.fn<(lines: DialogueLine[]) => Promise<void>>().mockResolvedValue(undefined),
+    choose: vi.fn(async (_lines: DialogueLine[], _answers: string[]) => 1),
+  };
+  await visitAomoriStoryPlace(field, 'story.towada.41');
+  const [lines, answers] = field.choose.mock.calls[0]!;
+  expect(lines[0]?.text).toContain('その 次は');
+  expect(lines.at(-1)?.illustration).toMatch(/41(?:-\w+)?\.webp$/);
+  expect(answers[1]).toBe('小さな 魚');
+  const after = field.talk.mock.calls
+    .at(-1)?.[0]
+    .map(({ text }) => text)
+    .join(' ');
+  expect(after).toContain('世話を してきた 人たち');
+  expect(after).not.toContain('その 次は');
+  expect(game.progress.eventsDone).toContain('story.aomori.41');
+});
