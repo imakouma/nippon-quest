@@ -19,7 +19,7 @@ export function resumeLaunch(launch: PersistedBattleLaunch, requestedDevMode?: b
   return {
     ...launch,
     devMode: launch.devMode || requestedDevMode,
-    presentation: launch.presentation ?? 'depth',
+    presentation: 'depth',
   };
 }
 

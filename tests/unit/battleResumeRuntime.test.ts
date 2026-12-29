@@ -28,6 +28,7 @@ describe('BattleResumeRuntime', () => {
       presentation: 'depth',
     });
     expect(resumeLaunch({ ...launch, devMode: true }, false).devMode).toBe(true);
+    expect(resumeLaunch({ ...launch, presentation: 'side' }).presentation).toBe('depth');
   });
 
   it('演出中はresolved-commandを維持し、完了後だけsafe checkpointを書く', async () => {

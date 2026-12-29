@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { AOMORI_FIRST_WILD_COUNTER } from '../../src/core/progression/battleTutorial';
 import { createNewGame } from '../../src/core/state/newGame';
+import { fieldLandmarks } from './fieldLandmarks';
 import { seedFirstSaveSlot } from './newGame';
 import { walkOneTile } from './fieldMovement';
 
@@ -22,20 +23,8 @@ test('青森のワ・ラッセを陸に表示し、横の道を往復して説�
     timeout: 45_000,
   });
 
-  const landmarks = await page.evaluate(() => {
-    const scene = window.__nq.scene.getScene('Overworld');
-    return scene.children
-      .getAll()
-      .filter(
-        (object): object is Phaser.GameObjects.Image =>
-          'texture' in object &&
-          (object as Phaser.GameObjects.Image).texture.key === 'field.landmarks.aomori',
-      )
-      .map(({ frame, x, y, visible }) => ({ name: frame.name, x, y, visible }));
-  });
-  expect(new Set(landmarks.map(({ name }) => name)).size).toBe(60);
+  const landmarks = await fieldLandmarks(page, 'aomori');
   expect(landmarks).toHaveLength(60);
-  expect(landmarks.every(({ visible }) => visible)).toBe(true);
   const point = (name: string) => landmarks.find((landmark) => landmark.name === name)!;
   expect(point('aomori-hirosaki-keep').x).toBeLessThan(point('aomori-aspam').x);
   expect(point('aomori-osorezan-gate').y).toBeLessThan(point('aomori-aspam').y);

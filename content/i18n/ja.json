@@ -1,4 +1,9 @@
 {
+  "display3d": {
+    "error": "3Dの がめんを ひらけませんでした。WebGL 2 が つかえる ブラウザで もういちど ためしてね。",
+    "reload": "よみなおす",
+    "loading": "3Dの がめんを じゅんびしているよ"
+  },
   "roadmapAbility": {
     "trySoroban": "そろばんはじきをためす",
     "sorobanTrialTitle": "そろばんはじき体験[たいけん]",

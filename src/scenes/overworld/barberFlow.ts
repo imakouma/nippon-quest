@@ -16,11 +16,10 @@ export async function openBarberFlow(options: {
   speaker: string;
   getGame: () => GameState;
   setGame: (game: GameState) => void;
-  heroArt: (look: GameState['player']['appearance']) => string;
   townMenu: TownMenu;
   talk: (lines: { speaker: string; text: string }[]) => Promise<unknown>;
 }): Promise<void> {
-  const { speaker, getGame, setGame, heroArt, townMenu, talk } = options;
+  const { speaker, getGame, setGame, townMenu, talk } = options;
   await townMenu(
     () => {
       const game = getGame();
@@ -28,7 +27,7 @@ export async function openBarberFlow(options: {
         title: t('field.roleBarber'),
         icon: 'role-barber',
         gold: game.player.gold,
-        rows: barberRows(game, heroArt, BARBER_PRICE),
+        rows: barberRows(game, BARBER_PRICE),
         empty: t('field.barberEmpty'),
         keys: t('field.barberKeys'),
       };
@@ -36,7 +35,7 @@ export async function openBarberFlow(options: {
     (key) => {
       const game = getGame();
       // Recheck the current offer, including eligibility and price, when the player confirms.
-      const offer = barberRows(game, heroArt, BARBER_PRICE).find((row) => row.key === key);
+      const offer = barberRows(game, BARBER_PRICE).find((row) => row.key === key);
       if (!offer?.action?.ok) {
         playSfx('miss');
         return t('field.townPoor');

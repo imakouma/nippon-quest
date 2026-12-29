@@ -5,6 +5,7 @@
 | 探す内容 | 最初に開く資料 | 確認先 |
 | --- | --- | --- |
 | ゲーム全体の仕様・技術 | [ゲーム設計](00_GAME_DESIGN.md)・[技術構成](01_ARCHITECTURE.md) | 共有統合ブランチの実装と検査 |
+| 本編の3D対応範囲と旧2D表示の廃止 | [本番・ローカルの比較と削除範囲](../tasks/3d-inventory-20261229.md) | [関所108か所](../tasks/3d-gates-20261229.csv)・[出口141か所](../tasks/3d-exits-20261229.csv)・[交通18方向](../tasks/3d-transit-20261229.csv)・[形態変化162段階](../tasks/3d-phases-20261229.csv)・[旧画面への切り替え防止](../tests/e2e/field-3d.spec.ts) |
 | 本編の一時同行・船頭・看板の3D表示 | [対象と確認手順](../tasks/aomori-3d-walk.md#一時同行船頭看板) | [同行](../src/scenes/overworld/fieldPartner.ts)・[船頭](../experiments/aomori-3d/townResident.ts)・[看板](../experiments/aomori-3d/fieldSigns.ts) |
 | 本編の全国屋外3D（47都道府県） | [本番の本編](https://nippon-quest-bay.vercel.app/)・[本編での確認と散策版との違い](../tasks/aomori-3d-walk.md#本編の全国屋外) | [本編の表示](../src/scenes/overworld/aomori3d.ts)・[屋外での宝箱の検査](../tests/e2e/aomori-dungeon-3d.spec.ts) |
 | 全国の3D戦闘 | [表示条件と体験バトル](specs/battle-presentation-runtime-spec.md) | [青森](../src/rendering/orchardBattle/aomoriCast.ts)・[東日本](../src/rendering/orchardBattle/eastRoster.ts)・[西日本](../src/rendering/orchardBattle/westRoster.ts)・[キャラと背景の選択](../src/scenes/battle/orchardPicker.tsx)・[スマホ操作の検査](../tests/e2e/game-mobile.spec.ts)・[西日本の操作とセーブの検査](../tests/e2e/orchard-west.spec.ts) |

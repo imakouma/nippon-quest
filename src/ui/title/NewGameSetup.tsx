@@ -1,14 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { NewGameOptions } from '../../core/state/newGame';
 import { UNNAMED_HERO } from '../../core/state/newGame';
-import { HERO_HAIR_STYLES, HERO_EYE_STYLES, heroLook, walkFrame } from '../../rendering/characters';
-import {
-  HERO_DETAIL_H,
-  HERO_DETAIL_W,
-  HERO_FACE_SHAPES,
-  heroDetailSheet,
-  heroHeadOffset,
-} from '../../rendering/heroHighDetail';
+import { HERO_HAIR_STYLES, HERO_EYE_STYLES } from '../../rendering/characters';
+import { HERO_FACE_SHAPES } from '../../rendering/heroHighDetail';
 import { HARU_APPEARANCE, HARU_BODY_TYPE_COUNT } from '../../shared/haruAppearance';
 import { PALETTES, STEPS } from '../appearanceOptions';
 import { HaruPreview } from '../HaruPreview';
@@ -20,58 +14,12 @@ type Appearance = NonNullable<NewGameOptions['appearance']>;
 type LookPart = keyof Appearance;
 type ShapePart = keyof typeof SHAPES;
 
-// The walking sheet reserves headroom above the sprite that the setup portrait can omit.
-const PORTRAIT_TOP = 28;
-
 const SHAPES = {
-  bodyType: {
-    count: HARU_BODY_TYPE_COUNT,
-    crop: [0, PORTRAIT_TOP, HERO_DETAIL_W, HERO_DETAIL_H - PORTRAIT_TOP],
-  },
-  hairStyle: { count: HERO_HAIR_STYLES, crop: [16, 36, 64, 43] },
-  eyes: { count: HERO_EYE_STYLES, crop: [32, 65, 34, 17] },
-  faceShape: { count: HERO_FACE_SHAPES, crop: [23, 55, 52, 34] },
+  bodyType: HARU_BODY_TYPE_COUNT,
+  hairStyle: HERO_HAIR_STYLES,
+  eyes: HERO_EYE_STYLES,
+  faceShape: HERO_FACE_SHAPES,
 } as const;
-
-function AvatarPreview({ appearance, part }: { appearance: Appearance; part?: ShapePart }) {
-  const [x, top, width, height] = SHAPES[part ?? 'bodyType'].crop;
-  const y = top + (part && part !== 'bodyType' ? heroHeadOffset(appearance.bodyType) : 0);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const context = canvas.getContext('2d');
-    if (!context) return;
-    const sheet = heroDetailSheet(heroLook(appearance));
-    const frame = walkFrame('down', 1);
-    context.clearRect(0, 0, width, height);
-    context.imageSmoothingEnabled = false;
-    context.drawImage(
-      sheet,
-      (frame % 3) * HERO_DETAIL_W + x,
-      Math.floor(frame / 3) * HERO_DETAIL_H + y,
-      width,
-      height,
-      0,
-      0,
-      width,
-      height,
-    );
-  }, [appearance, x, y, width, height]);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      class={part ? 'nq-shape-preview' : 'nq-avatar-preview'}
-      width={width}
-      height={height}
-      aria-hidden={Boolean(part) || undefined}
-      role="img"
-      aria-label={t('newGame.lookPreview')}
-    />
-  );
-}
 
 export function NewGameSetup({
   onCancel,
@@ -140,9 +88,7 @@ export function NewGameSetup({
             onCuts={active.label === 'hair' ? setCuts : undefined}
             onEyes={active.label === 'eyes' ? setEyes : undefined}
             onFaces={active.label === 'face' ? setFaces : undefined}
-          >
-            <AvatarPreview appearance={appearance} />
-          </HaruPreview>
+          />
         </div>
         <div class="nq-look-controls">
           <h3 ref={headingRef} tabIndex={-1}>
@@ -160,7 +106,7 @@ export function NewGameSetup({
               <div class="nq-step-options" data-part={part} key={part}>
                 <span>{label}</span>
                 <div class={shape ? 'nq-step-shapes' : 'nq-step-colors'}>
-                  {Array.from({ length: colors?.length ?? SHAPES[shape!].count }, (_, value) => (
+                  {Array.from({ length: colors?.length ?? SHAPES[shape!] }, (_, value) => (
                     <button
                       type="button"
                       key={value}
@@ -173,11 +119,7 @@ export function NewGameSetup({
                       aria-pressed={(appearance[part] ?? 0) === value}
                       onClick={() => choose(part, value)}
                     >
-                      {shape && thumbnails[shape][value] ? (
-                        <img src={thumbnails[shape][value]} alt="" />
-                      ) : (
-                        shape && <AvatarPreview appearance={{ ...appearance, [part]: value }} part={shape} />
-                      )}
+                      {shape && thumbnails[shape][value] && <img src={thumbnails[shape][value]} alt="" />}
                       {part === 'bodyType' && <span>{bodyNames[value]}</span>}
                     </button>
                   ))}

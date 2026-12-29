@@ -20,11 +20,10 @@
 .nq-barber-preview .nq-haru-preview {
   width: 180px;
 }
-.nq-barber-preview .nq-haru-preview > img {
-  width: 128px;
-  height: 160px;
-  object-fit: contain;
-  image-rendering: pixelated;
+.nq-haru-preview > progress {
+  width: 50%;
+  height: 8px;
+  accent-color: var(--nq-yellow);
 }
 .nq-look-preview:has(canvas[data-hair-style]:not([hidden])),
 .nq-barber-preview .nq-haru-preview:has(canvas[data-hair-style]:not([hidden])) {

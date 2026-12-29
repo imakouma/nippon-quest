@@ -265,7 +265,7 @@ import { advanceWanderingNpcs, isNpcDestinationReserved } from './overworld/npcW
 import type { WanderingNpc as Npc } from './overworld/npcWander';
 import { FieldResumeRuntime } from './overworld/fieldResumeRuntime';
 import { createPhaserHarbor } from './overworld/phaserHarbor';
-import { addNpcRoleSign, createPhaserNpc } from './overworld/phaserNpc';
+import { createPhaserNpc } from './overworld/phaserNpc';
 import { createPersistedEncounterRuntime } from './overworld/persistedEncounterRuntime';
 
 const TILE = 16;
@@ -469,7 +469,7 @@ export class OverworldScene extends Phaser.Scene {
       if (!hadFieldFlow) this.cleanupTransientUi();
     });
 
-    const presentedMap = createMapLayers(this, this.mapKey, this.kind(), TILE);
+    const presentedMap = createMapLayers(this, this.mapKey, TILE);
     if (!presentedMap) return;
     [this.map, this.terrainElevation, this.colLayer] = presentedMap;
 
@@ -489,19 +489,18 @@ export class OverworldScene extends Phaser.Scene {
     const [sx, sy] = this.findSpawn(objects);
     this.createHero(sx, sy);
     this.createMichiru();
-    if (!this.pendingDebugBattle)
-      this.enterTownDoor = attachAomoriView(this, this.playerLocomotion, TILE, {
-        waitForRelease: () => (this.waitRelease = true),
-        mapKey: this.mapKey,
-        hidden: () => this.inBattle,
-        appearance: () => this.gs()?.player.appearance,
-        flow: this.fieldFlow,
-        locked: () => this.busy || this.waitRelease || this.time.now < this.inputLockUntil,
-        talkAt: (x, y) => {
-          const npc = this.npcs.get(this.idx(x, y));
-          if (npc) void this.talkNpc(npc);
-        },
-      });
+    this.enterTownDoor = attachAomoriView(this, this.playerLocomotion, TILE, {
+      waitForRelease: () => (this.waitRelease = true),
+      mapKey: this.mapKey,
+      hidden: () => this.inBattle || !!this.pendingDebugBattle,
+      appearance: () => this.gs()?.player.appearance,
+      flow: this.fieldFlow,
+      locked: () => this.busy || this.waitRelease || this.time.now < this.inputLockUntil,
+      talkAt: (x, y) => {
+        const npc = this.npcs.get(this.idx(x, y));
+        if (npc) void this.talkNpc(npc);
+      },
+    });
     this.contactEffects = attachPlayerContactEffects(this);
     this.fieldActions = new FieldContextActions<Npc, Chest, RegionBoss>({
       playerTile: () => this.playerTile(),
@@ -569,9 +568,9 @@ export class OverworldScene extends Phaser.Scene {
 
     const debug = this.pendingDebugBattle;
     if (debug) {
-      this.pendingDebugBattle = null;
       const zone = debug.zone ?? zoneForMap(this.mapKey) ?? 'field';
-      this.time.delayedCall(300, () =>
+      this.time.delayedCall(300, () => {
+        this.pendingDebugBattle = null;
         this.startBattle({
           enemyId: debug.enemyId,
           level: debug.level,
@@ -579,8 +578,8 @@ export class OverworldScene extends Phaser.Scene {
           ...(debug.ground ? { ground: debug.ground } : {}),
           forceRecruitOffer: debug.forceRecruitOffer,
           presentation: debug.presentation,
-        }),
-      );
+        });
+      });
     }
   }
   private resetMapState(): void {
@@ -696,7 +695,7 @@ export class OverworldScene extends Phaser.Scene {
     if (!this.player?.active) return;
     const orientationNotice = this.portraitViewport.matches;
     if (orientationNotice) this.waitRelease = true;
-    const inputLocked = this.inBattle || this.busy;
+    const inputLocked = this.inBattle || this.busy || this.game.canvas.dataset.fieldLoading === 'true';
     if (
       inputLocked &&
       this.playerLocomotion.phase !== 'frozen' &&
@@ -1076,7 +1075,6 @@ export class OverworldScene extends Phaser.Scene {
     this.npcs.set(i, npc);
     this.npcObjects.set(npc.key, npc);
     this.fieldResume.registerNpc(this.map.width, npc, this.npcs, this.blocked);
-    addNpcRoleSign(this, model.role, prop(obj, 'signX'), prop(obj, 'signY'));
   }
   private addChest(obj: TiledObject, tx: number, ty: number): void {
     const model = chestModel({
@@ -2044,7 +2042,6 @@ export class OverworldScene extends Phaser.Scene {
       speaker,
       getGame: () => this.gs()!,
       setGame: (game) => this.setGame(game),
-      heroArt: (look) => this.heroFrameUrl(look),
       townMenu: (make, act) => this.townMenu(make, act),
       talk: (lines) => this.talk(lines),
     });
@@ -2460,8 +2457,8 @@ export class OverworldScene extends Phaser.Scene {
     void this.encounters.start({ id, battle: data, source });
   }
 
-  private async prepareEncounter({ battle, source }: EncounterContext): Promise<void> {
-    preloadOrchardBattle({ ...battle, encounterSource: source });
+  private async prepareEncounter({ battle }: EncounterContext): Promise<void> {
+    preloadOrchardBattle();
     this.inBattle = true;
     this.standStill();
     render(null, this.root('dialogue'));

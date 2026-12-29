@@ -1,11 +1,7 @@
 import type Phaser from 'phaser';
 import { terrainElevationFromObjects, type TerrainElevation } from '../../core/world/terrainElevation';
-import { addMoriokaFacades } from '../../rendering/overworld/moriokaFacades';
-import { addOverworldViewLayer } from '../../rendering/overworld/viewLayer';
-import { addAppleShopfronts } from '../../rendering/overworld/appleShopfronts';
+import { buildEntranceIcons } from '../../rendering/overworld/entranceIcons';
 import { addRealWorldLandmarks, type RegisterLandmarks } from './realWorldLandmarks';
-import type { MapKind } from './geography';
-import { presentTownLayers, takeTownLayers } from './townPresentation';
 
 type PresentedMap = [
   Phaser.Tilemaps.Tilemap,
@@ -14,14 +10,8 @@ type PresentedMap = [
   RegisterLandmarks,
 ];
 
-export function createMapLayers(
-  scene: Phaser.Scene,
-  mapKey: string,
-  kind: MapKind,
-  tileSize: number,
-): PresentedMap | null {
-  const town = kind === 'town' ? takeTownLayers(scene, mapKey) : undefined;
-  const map = town?.map ?? scene.make.tilemap({ key: mapKey });
+export function createMapLayers(scene: Phaser.Scene, mapKey: string, tileSize: number): PresentedMap | null {
+  const map = scene.make.tilemap({ key: mapKey });
   const elevation = terrainElevationFromObjects(
     map.width,
     map.height,
@@ -34,20 +24,14 @@ export function createMapLayers(
     return null;
   }
 
-  const background = map.createLayer('background', tileset, 0, 0);
-  if (
-    (kind === 'field' || kind === 'enclave') &&
-    addOverworldViewLayer(scene, map, tileSize, elevation, mapKey === 'aomori-field')
-  )
-    background?.setVisible(false);
-  const hasTownDecor = town && presentTownLayers(scene, town);
-  if (map.getLayer('decor') && !hasTownDecor) map.createLayer('decor', tileset, 0, 0);
-  if (mapKey === 'aomori-town') addAppleShopfronts(scene, map);
-
-  if (mapKey === 'iwate-town') addMoriokaFacades(scene, map);
+  // Tile indices remain the source of truth for encounters, elevation and collisions.
+  // The visible landscape is owned exclusively by the 3D renderer.
+  map.createLayer('background', tileset, 0, 0)?.setVisible(false);
+  if (map.getLayer('decor')) map.createLayer('decor', tileset, 0, 0)?.setVisible(false);
+  if (mapKey.endsWith('-field') || mapKey.endsWith('-enclave')) buildEntranceIcons(scene);
 
   const collision = map.createLayer('collision', tileset, 0, 0);
-  collision?.setVisible(map.getLayer('collision')?.visible ?? true);
+  collision?.setVisible(false);
   return [
     map,
     elevation,
