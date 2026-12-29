@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { ROAD_TILE, STAIRS_TILE } from '../../src/core/world/ground';
+import { PREFECTURE_BORDER_TILE, RIDGE_TILE, ROAD_TILE, STAIRS_TILE } from '../../src/core/world/ground';
 import { entranceIconScale } from '../../src/rendering/overworld/entranceIcons';
 import { chubuTown, isChubuTown } from './chubuTown';
 import { awajiStage, isKinkiTown, kinkiTown } from './kinkiTown';
@@ -284,10 +284,17 @@ export function buildBuildings(
       s = besideRoad(s, x, z, source, landmarks);
     } else if (object.type === 'regionGate' || object.type === 'interPrefectureLink') {
       // Orient the open gate across the road so its posts don't block an east-west crossing.
+      const besideBoss = objects.some(
+        (o) =>
+          (o.type === 'midboss' || o.type === 'regionBoss') &&
+          o.y === object.y &&
+          Math.abs(o.x - object.x) === tileSize,
+      );
       const across =
-        tileAt(x - 1, z) === ROAD_TILE &&
-        tileAt(x + 1, z) === ROAD_TILE &&
-        (tileAt(x, z - 1) !== ROAD_TILE || tileAt(x, z + 1) !== ROAD_TILE);
+        besideBoss ||
+        (tileAt(x - 1, z) === ROAD_TILE &&
+          tileAt(x + 1, z) === ROAD_TILE &&
+          (tileAt(x, z - 1) !== ROAD_TILE || tileAt(x, z + 1) !== ROAD_TILE));
       const yaw = across ? Math.PI / 2 : 0;
       for (const side of [-1, 1]) {
         const px = x + (across ? 0 : side * 0.71);
@@ -362,6 +369,16 @@ export function buildBuildings(
           if (row > z + 1 && ground <= y) continue;
           footprint.max.z = Math.max(footprint.max.z, row);
           footprint.max.y = Math.max(footprint.max.y, ground + 0.65);
+        }
+        // A solid wall ends the space where the party can stand in front of the board.
+        if (regionId === 'aomori' && object.type === 'event') {
+          for (const row of [z + 1, z + 2]) {
+            for (let col = x - 2; col <= x + 2; col++) {
+              const tile = tileAt(col, row);
+              if (tile === RIDGE_TILE || tile === PREFECTURE_BORDER_TILE)
+                footprint.max.z = Math.min(footprint.max.z, row - 0.52);
+            }
+          }
         }
       }
       bounds.push(footprint);
