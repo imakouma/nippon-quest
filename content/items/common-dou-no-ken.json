@@ -1,13 +1,17 @@
 {
   "$schema": "../../schemas/items.schema.json",
   "id": "common-dou-no-ken",
-  "name": "どうのけん",
+  "name": "高岡[たかおか]の銅剣[どうけん]",
   "kind": "weapon",
   "stats": {
-    "scienceAtk": 2.5,
-    "humanitiesAtk": 2.5
+    "scienceAtk": 3,
+    "humanitiesAtk": 3,
+    "scienceDef": 2,
+    "humanitiesDef": 1
   },
+  "element": "tsuchi",
   "price": 200,
   "iconKey": "item.common-dou-no-ken",
-  "blurb": "どうで できた かるい けん。"
+  "areaOrigin": "toyama",
+  "blurb": "富山[とやま]の 高岡銅器[たかおかどうき]を お手本[てほん]に した けん。青緑色[あおみどりいろ]の かざりが 目印[めじるし]。"
 }

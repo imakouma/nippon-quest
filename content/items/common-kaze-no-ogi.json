@@ -1,14 +1,16 @@
 {
   "$schema": "../../schemas/items.schema.json",
   "id": "common-kaze-no-ogi",
-  "name": "かぜのおうぎ",
+  "name": "富士山[ふじさん]のおうぎ",
   "kind": "weapon",
   "stats": {
     "scienceAtk": 4,
-    "humanitiesAtk": 6
+    "humanitiesAtk": 6,
+    "spd": 2
   },
   "element": "kaze",
-  "price": 620,
+  "price": 650,
   "iconKey": "item.common-kaze-no-ogi",
-  "blurb": "あおい おうぎを ひらくと、うみから かぜが ふきぬける。"
+  "areaOrigin": "shizuoka",
+  "blurb": "静岡[しずおか]から 見[み]た 富士山[ふじさん]。おうぎを ひらくと 白[しろ]い 雪[ゆき]の みねから 風[かぜ]が ふく。"
 }

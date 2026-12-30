@@ -486,20 +486,35 @@ h2 {
   display: grid;
   gap: clamp(6px, 1.8vh, 16px);
   max-height: 100%;
+  grid-auto-rows: max-content;
   overflow: auto;
 }
 .wardrobe h2 {
   display: block;
 }
 .wardrobe label {
+  position: relative;
   display: grid;
   grid-template-columns: 4em minmax(0, 1fr);
   align-items: center;
 }
+.wardrobe label::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  top: calc(50% - 5px);
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  border: solid var(--green);
+  border-width: 0 2px 2px 0;
+  pointer-events: none;
+}
 .wardrobe select {
+  appearance: none;
   font: inherit;
   font-size: 16px;
-  padding: 0 10px;
+  padding: 0 32px 0 10px;
   color: inherit;
   width: 100%;
   min-height: 44px;
@@ -536,8 +551,60 @@ h2 {
 }
 @media (max-width: 575px) {
   .wardrobe {
-    max-height: 49dvh;
+    max-height: 54dvh;
     min-height: 0;
     gap: 6px;
+  }
+}
+
+.weapon-details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #edf6f2;
+  font-size: 13px;
+}
+.weapon-details img {
+  image-rendering: auto;
+  align-self: center;
+}
+.weapon-details p,
+.weapon-details dl,
+.weapon-details dd {
+  margin: 0;
+}
+.weapon-details p {
+  font-weight: 500;
+}
+.weapon-details dl {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px 16px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.weapon-details dl div {
+  display: flex;
+  justify-content: space-between;
+}
+.weapon-details dd {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--green);
+}
+
+@media (max-width: 740px), (max-height: 480px) {
+  .wardrobe .try-on {
+    position: sticky;
+    bottom: 0;
+    padding-top: 5px;
+    background: white;
+    box-shadow: 0 12px 0 white;
+  }
+  .wardrobe {
+    scroll-padding-bottom: 54px;
   }
 }

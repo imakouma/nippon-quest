@@ -39,7 +39,7 @@ function around(count: number, place: (angle: number, i: number) => void, offset
   for (let i = 0; i < count; i++) place(((i + offset) * tau) / count, i);
 }
 
-// Motifs and colours follow the front/side/back designs in costumes.ts.
+// Motifs and colours follow the front/side/back designs of the regional outfits.
 // The origin is between the eyes. The brim sits above the eyebrows in all poses.
 export function headgear(id: string, chest?: string): T.Mesh | undefined {
   const { add, rod, oval, box, finish } = gearPart();

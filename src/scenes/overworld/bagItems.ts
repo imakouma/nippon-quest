@@ -24,7 +24,8 @@ import { STARTER_EQUIPMENT_ID } from '../../core/state/starter';
 import { itemIconUrl } from '../../rendering/itemIcons';
 import type { BagThing } from '../../ui/field/BagOverlay';
 import { t } from '../../ui/i18n';
-import { itemStatRows, itemUseEffectLines } from './menuEntries';
+import { itemStatRows, withWeaponElement } from '../../ui/itemStats';
+import { itemUseEffectLines } from './menuEntries';
 import { heroFromGameState } from '../../core/battle/setup';
 import { playSfx } from '../../ui/sfx';
 
@@ -222,7 +223,7 @@ function equipmentThing(it: Item, key: string, count?: number, setLines: string[
     size: { w: 1, h: 1 },
     inBag: key.startsWith('eq:'),
     count,
-    sub: t('field.equipSlot', { slot: t(`slots.${it.kind}`) }),
+    sub: withWeaponElement(t('field.equipSlot', { slot: t(`slots.${it.kind}`) }), it),
     effects: itemStatRows(it),
     lines: setLines,
     blurb: it.blurb,

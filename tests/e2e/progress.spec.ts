@@ -133,7 +133,7 @@ test('新規ゲームから学習ロードマップを直接開き、セーブ�
   const storedWeapon = page.locator('.nq-bag-reserve-tile[data-bag-key="inv:common-renshu-no-bou"]');
   await storedWeapon.click();
   await storedWeapon.dragTo(page.locator('.nq-bag-empty').first());
-  const starterWeapon = page.getByRole('button', { name: 'れんしゅうの ぼう' });
+  const starterWeapon = page.getByRole('button', { name: 'りんごのぼう' });
   await expect(starterWeapon).toBeVisible();
   await page.locator('.nq-bag-empty[data-cell-x="0"][data-cell-y="2"]').click();
   await expect(starterWeapon).toHaveCSS('grid-column-start', '1');

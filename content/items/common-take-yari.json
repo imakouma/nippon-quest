@@ -1,14 +1,16 @@
 {
   "$schema": "../../schemas/items.schema.json",
   "id": "common-take-yari",
-  "name": "たけやり",
+  "name": "高山茶筌[たかやまちゃせん]のやり",
   "kind": "weapon",
   "stats": {
     "scienceAtk": 6,
-    "humanitiesAtk": 5
+    "humanitiesAtk": 4,
+    "spd": 3
   },
   "element": "mori",
   "price": 680,
   "iconKey": "item.common-take-yari",
-  "blurb": "まっすぐ のびた あおだけの やり。かるくて しなやか。"
+  "areaOrigin": "nara",
+  "blurb": "奈良[なら]の 高山茶筌[たかやまちゃせん]は お茶[ちゃ]を たてる 道具[どうぐ]。細[ほそ]く さいた 竹[たけ]を たばねて やりに した。"
 }

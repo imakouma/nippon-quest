@@ -1,0 +1,16 @@
+{
+  "$schema": "../../schemas/items.schema.json",
+  "id": "common-naruto-ring",
+  "name": "鳴門[なると]のうずわ",
+  "kind": "weapon",
+  "stats": {
+    "scienceAtk": 7,
+    "humanitiesAtk": 5,
+    "spd": 2
+  },
+  "element": "mizu",
+  "price": 700,
+  "iconKey": "item.common-naruto-ring",
+  "areaOrigin": "tokushima",
+  "blurb": "徳島[とくしま]の 鳴門海峡[なるとかいきょう]に まく うずしお。白[しろ]い あわを ひいて 回[まわ]る わっかの は。"
+}

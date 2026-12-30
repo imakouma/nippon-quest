@@ -7,7 +7,7 @@ import { loadContent, type FileReader } from '../src/core/content/loader';
 interface MissingAsset {
   key: string;
   path: string;
-  kind: 'character' | 'portrait' | 'motif';
+  kind: 'portrait' | 'motif';
   area: string;
   priority: number;
 }
@@ -41,8 +41,7 @@ for (const area of content.areas.values()) {
     add(motif.imageKey, `assets/motifs/${area.id}/${id}.png`, 'motif', area.id);
   }
   for (const npc of area.town?.npcs ?? []) {
-    const sprite = npc.spriteKey.replace(/^char\./, '');
-    add(npc.spriteKey, `assets/sprites/characters/${sprite}.png`, 'character', area.id);
+    // NPCの姿は3Dモデルで描くため、会話用の顔絵だけを確認する。
     if (npc.face) {
       const face = npc.face.replace(/^face\./, '');
       add(npc.face, `assets/portraits/${face}.png`, 'portrait', area.id);
@@ -59,10 +58,7 @@ missing.sort(
 );
 
 const byKind = Object.fromEntries(
-  ['motif', 'character', 'portrait'].map((kind) => [
-    kind,
-    missing.filter((item) => item.kind === kind).length,
-  ]),
+  ['motif', 'portrait'].map((kind) => [kind, missing.filter((item) => item.kind === kind).length]),
 );
 const byArea = Object.fromEntries(
   [...new Set(missing.map((item) => item.area))].map((area) => [

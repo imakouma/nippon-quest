@@ -1,0 +1,16 @@
+{
+  "$schema": "../../schemas/items.schema.json",
+  "id": "common-grape-staff",
+  "name": "甲州[こうしゅう]ぶどうのつえ",
+  "kind": "weapon",
+  "stats": {
+    "scienceAtk": 3,
+    "humanitiesAtk": 7,
+    "humanitiesDef": 2
+  },
+  "element": "mori",
+  "price": 640,
+  "iconKey": "item.common-grape-staff",
+  "areaOrigin": "yamanashi",
+  "blurb": "山梨[やまなし]の ぶどうの つるを まいた つえ。みずみずしい ひとつぶずつが まもりの 力[ちから]に なる。"
+}

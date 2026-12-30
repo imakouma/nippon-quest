@@ -1,15 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import { content } from './helpers';
-import { ITEM_ICON_SIZE, itemIconDesign, itemIconGrid } from '../../src/rendering/itemIcons';
+import { hasItemGrid, ITEM_ICON_SIZE, itemIconDesign, itemIconGrid } from '../../src/rendering/itemIcons';
 import { NQ, NQ48 } from '../../src/rendering/palette';
+import { Box3, Mesh, Vector3 } from 'three';
+import { gearModel } from '../../src/rendering/aomoriAvatar/gearPortrait';
+import { isEquip } from '../../src/core/progression/inventory';
+import type { Item } from '../../src/core/content/schemas';
+
+function gridItem({ id, kind }: Item) {
+  if (!hasItemGrid(kind)) throw new Error(id);
+  return { id, kind };
+}
 
 describe('アイテムのアイコン', () => {
-  it('ぜんぶの どうぐに アイコンがあり、色は NQ-48 だけ・外周の輪郭が切れていない', async () => {
+  it('消耗品・素材・大事なものに アイコンがあり、色は NQ-48 だけ・外周の輪郭が切れていない', async () => {
     const c = await content();
     expect(c.items.size).toBeGreaterThan(0);
     const palette = new Set<string>(NQ48);
     for (const it of c.items.values()) {
-      const g = itemIconGrid(it);
+      if (isEquip(it)) continue;
+      const g = itemIconGrid(gridItem(it));
       expect(g.length, it.id).toBe(ITEM_ICON_SIZE);
       const cells = g.flat().filter((x): x is string => !!x);
       // からっぽでない（ちゃんと かたちがある）
@@ -29,7 +39,7 @@ describe('アイテムのアイコン', () => {
 
   it('地名の 文字に まどわされない（淡路の たまねぎが 魚・スイカが いか に ならない）', async () => {
     const c = await content();
-    const shape = (id: string) => itemIconDesign(c.items.get(id)!).shape;
+    const shape = (id: string) => itemIconDesign(gridItem(c.items.get(id)!)).shape;
     const want: Record<string, string> = {
       'aomori-ringo': 'fruit',
       'nagano-shinshu-ringo': 'fruit',
@@ -54,34 +64,38 @@ describe('アイテムのアイコン', () => {
     const c = await content();
     const ids = ['shizuku', 'mizu', 'drink', 'elixir'];
     const silhouettes = ids.map((id) =>
-      JSON.stringify(itemIconGrid(c.items.get(`common-mana-${id}`)!).map((row) => row.map(Boolean))),
+      JSON.stringify(
+        itemIconGrid(gridItem(c.items.get(`common-mana-${id}`)!)).map((row) => row.map(Boolean)),
+      ),
     );
     expect(new Set(silhouettes).size).toBe(ids.length);
   });
 
-  it('新しい武器9種は、色がなくても互いに、どうのけんとも見分けられる', () => {
-    const weapons = [
-      'dou-no-ken',
-      'hoshi-no-tsue',
-      'tetsu-no-ono',
-      'take-yari',
-      'kaze-no-ogi',
-      'kori-no-ken',
-      'kaminari-hammer',
-      'mikazuki-no-yumi',
-      'sakura-no-fude',
-      'honoo-no-tachi',
-    ];
-    const silhouettes = weapons.map((name) => {
-      const grid = itemIconGrid({ id: `common-${name}`, kind: 'weapon' });
-      return JSON.stringify(grid.map((row) => row.map(Boolean)));
-    });
-    expect(new Set(silhouettes).size).toBe(weapons.length);
+  it('装備72種は3Dモデルを撮影でき、武器20種の形がすべて異なる', async () => {
+    const c = await content();
+    const gear = [...c.items.values()].filter(isEquip);
+    expect(gear).toHaveLength(72);
+    const weapons = new Set<string>();
+    for (const { id, kind } of gear) {
+      expect(hasItemGrid(kind)).toBe(false);
+      const model = gearModel(kind, id);
+      expect(model, id).toBeDefined();
+      const size = new Box3().setFromObject(model!, true).getSize(new Vector3());
+      expect(
+        size.toArray().every((value) => Number.isFinite(value) && value > 0),
+        id,
+      ).toBe(true);
+      if (kind === 'weapon') weapons.add(size.toArray().join(','));
+      model!.traverse((part) => {
+        if (part instanceof Mesh) part.geometry.dispose();
+      });
+    }
+    expect(weapons.size).toBe(20);
   });
 
   it('ほとんどの どうぐは、名前に合った かたち（種類だけの かたちに ならない）', async () => {
     const c = await content();
-    const all = [...c.items.values()];
+    const all = [...c.items.values()].filter((item) => !isEquip(item)).map(gridItem);
     const fallback = all.filter((it) => itemIconDesign(it).fallback).map((it) => it.id);
     expect(fallback.length / all.length, fallback.join(', ')).toBeLessThan(0.05);
   });

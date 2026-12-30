@@ -47,7 +47,7 @@ for (const [name, engine, profile] of [
     await capture('treasure');
     await press(action);
     const message = p.locator('.apple-message');
-    await expect(message).toContainText('どうのけん');
+    await expect(message).toContainText(/高岡|たかおか/);
     await expect(canvas).toHaveAttribute('data-opened', '1');
     if (profile.hasTouch) {
       const { width, height } = profile.viewport;

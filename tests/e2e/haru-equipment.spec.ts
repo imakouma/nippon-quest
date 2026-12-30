@@ -45,15 +45,28 @@ test('ハルの試着、バッグの着脱、同じ装備の戦闘表示', async
   await page.goto(prebuilt ? '/' : '/local-tools/haru/index.html?equipment=1');
   const saved = createNewGame({ name: 'もとのたび', grade: 1 });
   await seedFirstSaveSlot(page, saved);
-  const gear = 'yamanashi-meisan-budou,common-kori-no-ken';
+  const gear = 'yamanashi-meisan-budou,common-naruto-ring';
   let field = '/?debug=field&look=equipment&gear=' + gear;
   let battle = '/?debug=battle&battleView=3d&look=equipment&gear=' + gear;
   if (!prebuilt) {
     const wardrobe = page.locator('.wardrobe');
-    await expect(wardrobe.locator('option:not([value=""])')).toHaveCount(64);
+    await expect(wardrobe.locator('option:not([value=""])')).toHaveCount(72);
+    await expect(wardrobe.locator('optgroup')).toHaveCount(10);
+    const weapon = wardrobe.getByLabel('ぶき');
+    await expect(weapon).toBeVisible();
+    expect((await weapon.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await press(page.getByRole('button', { name: 'もとの すがた' }));
     await wardrobe.getByLabel('あたま').selectOption('yamanashi-meisan-budou');
-    await wardrobe.getByLabel('ぶき').selectOption('common-kori-no-ken');
+    await weapon.selectOption('common-naruto-ring');
+    const detail = wardrobe.locator('.weapon-details');
+    // The preview and bag must both use the equipment model, never the old 16px sprite.
+    await expect
+      .poll(() => detail.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(40);
+    await expect(detail).toContainText('鳴門海峡');
+    await expect(detail).toContainText('ミズ');
+    await expect(detail.locator('dd')).toHaveText(['+7', '+5', '+2']);
+    await page.screenshot({ path: info.outputPath('weapon-stats.png'), scale: 'css' });
     await press(page.getByRole('button', { name: '歩く' }));
     await expect(page.getByRole('button', { name: '止まる' })).toBeVisible();
     battle = (await page.getByRole('link', { name: 'バトル' }).getAttribute('href'))!;
@@ -79,6 +92,20 @@ test('ハルの試着、バッグの着脱、同じ装備の戦闘表示', async
     const bag = page.getByRole('dialog', { name: /もちもの・へんせい/ });
     await expect(bag.locator('[data-bag-key="eq:weapon"]')).toBeVisible();
     if (remove) {
+      for (const slot of ['weapon', 'head']) {
+        await expect
+          .poll(() =>
+            bag
+              .locator(`[data-bag-key="eq:${slot}"] img`)
+              .first()
+              .evaluate((img: HTMLImageElement) => img.naturalWidth),
+          )
+          .toBeGreaterThan(40);
+      }
+      await press(bag.locator('[data-bag-key="eq:weapon"]'));
+      await expect(bag.locator('.nq-bag-detail-kind')).toContainText('ミズ');
+      await expect(bag.locator('.nq-bag-effect-value')).toHaveText(['+7', '+5', '+2']);
+      await page.screenshot({ path: info.outputPath('bag-stats.png'), scale: 'css' });
       await press(bag.locator('[data-bag-key="eq:head"]'));
     } else {
       await press(bag.getByRole('button', { name: 'そうび', exact: true }));

@@ -1,14 +1,16 @@
 {
   "$schema": "../../schemas/items.schema.json",
   "id": "common-kori-no-ken",
-  "name": "こおりのけん",
+  "name": "流氷[りゅうひょう]のけん",
   "kind": "weapon",
   "stats": {
     "scienceAtk": 6,
-    "humanitiesAtk": 3
+    "humanitiesAtk": 4,
+    "scienceDef": 1
   },
   "element": "mizu",
   "price": 550,
   "iconKey": "item.common-kori-no-ken",
-  "blurb": "りゅうひょうを けずった けん。あおい はもんが きらめく。"
+  "areaOrigin": "hokkaido",
+  "blurb": "北海道[ほっかいどう]の オホーツク海[かい]を ただよう 流氷[りゅうひょう]。その 青[あお]い 氷[こおり]を けずった けん。"
 }
