@@ -129,6 +129,14 @@ async function areaMapHeroPosition(page: Page): Promise<{ x: number; y: number }
   const box = await hero.boundingBox();
   if (!box) throw new Error('県の地図で主人公の位置を取得できませんでした');
   await page.getByRole('button', { name: /とじる/ }).click();
+  // 地図を閉じた後、方向キーを離したフレームを挟むまで新しい移動は受け付けない。
+  await page.waitForFunction(() => {
+    const field = window.__nq.scene.getScene('Overworld') as Phaser.Scene & {
+      waitRelease: boolean;
+      inputLockUntil: number;
+    };
+    return !field.waitRelease && field.time.now >= field.inputLockUntil;
+  });
   return { x: box.x, y: box.y };
 }
 
@@ -406,6 +414,9 @@ test('fade 完了がなく連打されても fallback で一度だけ町へ移�
   await page.keyboard.press('Enter');
   await page.keyboard.press('ArrowUp');
 
+  // 初回の町の物語を終えて操作が戻ってから、到着地点の保存を検査する。
+  await skipArrivalStory(page);
+  await expect(page.locator('#aomori-town-3d')).toHaveAttribute('data-field-tile', '25,35');
   await expect
     .poll(async () => (await savedState(page)).progress, { timeout: 10_000 })
     .toMatchObject({ currentMap: 'aomori-town', position: { x: 400, y: 560 } });
@@ -485,22 +496,31 @@ test('名所はキーとタップで二重に起動せず、Enterで閉じた後
   await expect(page.locator('.nq-dlg')).toBeVisible();
   await finishDialogue(page);
 
+  await expect(page.locator('#game-root canvas')).toHaveAttribute('data-player-tile', '68,65');
   const lockedPosition = await areaMapHeroPosition(page);
-  await page.waitForTimeout(300);
-  await page.keyboard.down('ArrowRight');
-  await page.waitForTimeout(350);
-  await page.keyboard.up('ArrowRight');
-  await page.waitForTimeout(250);
+  // 移動中は地図を開けないため、右に1マス歩き終えてから位置を比べる。
+  await walkOneTile(page, 'ArrowRight', [69, 65]);
   const releasedPosition = await areaMapHeroPosition(page);
   expect(releasedPosition.x).toBeGreaterThan(lockedPosition.x);
 });
 
+async function faceFieldChest(page: Page): Promise<void> {
+  // 宝箱そのもののマスは動的 collision で復帰先にしない。左の道から右を向いて調べる。
+  await teleport(page, [122, 99]);
+  await page.keyboard.down('ArrowRight');
+  try {
+    await expect(page.locator('#game-root canvas')).toHaveAttribute('data-last-movement', 'blocked');
+  } finally {
+    await page.keyboard.up('ArrowRight');
+  }
+  // 振り向き・衝突の動作中は調べる入力が無効になる。
+  await expect(page.getByRole('button', { name: 'あける', exact: true })).toBeVisible();
+}
+
 test('宝箱はキーとタップを重ねても報酬を一度だけ与え、完了後に再び調べられる', async ({ page }) => {
   test.setTimeout(180_000);
   await startField(page);
-  // 宝箱そのもののマスは動的 collision で復帰先にしない。左の道から右を向いて調べる。
-  await teleport(page, [122, 99]);
-  await page.keyboard.press('ArrowRight');
+  await faceFieldChest(page);
 
   await interactByKeyAndTap(page);
   await expect(page.locator('.nq-cutin')).toHaveCount(1);
@@ -528,11 +548,10 @@ test('宝箱はキーとタップを重ねても報酬を一度だけ与え、�
 test('所持上限の宝箱は入手できなかったことを表示する', async ({ page }) => {
   test.setTimeout(90_000);
   await startField(page);
-  await teleport(page, [122, 99]);
+  await faceFieldChest(page);
   await page.evaluate(() => {
     window.__nq.registry.get('game').inventory['aomori-ringo'] = Number.MAX_SAFE_INTEGER;
   });
-  await page.keyboard.press('ArrowRight');
   await interactByKeyAndTap(page);
   await page.locator('.nq-cutin').click();
   const dialogue = page.locator('.nq-dlg');
