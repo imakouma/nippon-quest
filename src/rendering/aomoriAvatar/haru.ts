@@ -2,6 +2,7 @@ import * as T from 'three';
 import { HARU_APPEARANCE } from '../../shared/haruAppearance';
 import { heroLook, type HeroAppearance } from '../characters';
 import { HERO_IRIS_COLORS } from '../heroHighDetail';
+import { fitHatHair, headgear } from './headgear';
 import { createFace } from './face';
 import { createOutfit } from './outfit';
 
@@ -13,7 +14,9 @@ export function createHaru(appearance?: HeroAppearance) {
   // Use the model sheet's shading for each original swatch, even when a different part changes.
   const skin = appearance?.skin === HARU_APPEARANCE.skin ? undefined : look?.skin;
   const jacket = appearance?.cloth === HARU_APPEARANCE.cloth ? undefined : look?.top;
-  const outfit = createOutfit(root, skin, jacket);
+  const outfit = createOutfit(root, skin, jacket, appearance?.equipment);
+  const id = appearance?.equipment?.head;
+  const hat = id && headgear(id, appearance?.equipment?.chest);
   const { face, blink, material, setHairStyle, setEyes, setFaceShape } = createFace(
     look && {
       skin,
@@ -23,7 +26,12 @@ export function createHaru(appearance?: HeroAppearance) {
       iris: look.eyeColor ? HERO_IRIS_COLORS[look.eyeColor] : undefined,
       jaw: look.faceShape ?? 0,
     },
+    hat && id !== 'aomori-jomon-kubikazari' ? (hair) => fitHatHair(hair, id) : undefined,
   );
+  if (hat && id) {
+    hat.name = id;
+    face.add(hat);
+  }
   face.name = 'head';
   outfit.torso.add(face);
   let currentBody: number | undefined;

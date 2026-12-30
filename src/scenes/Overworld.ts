@@ -73,6 +73,7 @@ import { normalizeHeroLoadout, showHeroSkillEditor } from './overworld/heroSkill
 import { showSettings } from './overworld/settingsMenu';
 import {
   activeEquipment,
+  equippedAppearance,
   adjacencyBonus,
   bagContext,
   bagMonsterUids,
@@ -493,7 +494,10 @@ export class OverworldScene extends Phaser.Scene {
       waitForRelease: () => (this.waitRelease = true),
       mapKey: this.mapKey,
       hidden: () => this.inBattle || !!this.pendingDebugBattle,
-      appearance: () => this.gs()?.player.appearance,
+      appearance: () => {
+        const game = this.gs();
+        return game && equippedAppearance(game);
+      },
       flow: this.fieldFlow,
       locked: () => this.busy || this.waitRelease || this.time.now < this.inputLockUntil,
       talkAt: (x, y) => {
@@ -687,7 +691,6 @@ export class OverworldScene extends Phaser.Scene {
     this.playerLocomotion.setTexture(key);
   }
 
-  /** みための 見本（正面の 立ち絵）を data URL に */
   private heroFrameUrl(ap?: HeroLookIndex): string {
     return this.textures.getBase64(this.heroSheet(ap), walkFrame('down', 1)) as string;
   }

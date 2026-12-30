@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/items.schema.json",
+  "id": "common-kori-no-ken",
+  "name": "こおりのけん",
+  "kind": "weapon",
+  "stats": {
+    "scienceAtk": 6,
+    "humanitiesAtk": 3
+  },
+  "element": "mizu",
+  "price": 550,
+  "iconKey": "item.common-kori-no-ken",
+  "blurb": "りゅうひょうを けずった けん。あおい はもんが きらめく。"
+}
