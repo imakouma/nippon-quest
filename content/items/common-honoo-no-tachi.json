@@ -1,14 +1,16 @@
 {
   "$schema": "../../schemas/items.schema.json",
   "id": "common-honoo-no-tachi",
-  "name": "ほのおのたち",
+  "name": "桜島[さくらじま]の太刀[たち]",
   "kind": "weapon",
   "stats": {
-    "scienceAtk": 7,
-    "humanitiesAtk": 4
+    "scienceAtk": 9,
+    "humanitiesAtk": 4,
+    "scienceDef": 1
   },
   "element": "hino",
-  "price": 700,
+  "price": 740,
   "iconKey": "item.common-honoo-no-tachi",
-  "blurb": "かざんの ねつで きたえた たち。はが あかく もえあがる。"
+  "areaOrigin": "kagoshima",
+  "blurb": "鹿児島[かごしま]の 桜島[さくらじま]を お手本[てほん]に した 太刀[たち]。黒[くろ]い はの すきまに よう岩[がん]が ひかる。"
 }

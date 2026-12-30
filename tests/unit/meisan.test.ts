@@ -1,14 +1,15 @@
 import { readFileSync } from 'node:fs';
+import { Color, Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
 import { content } from './helpers';
 import { partyFromGameState } from '../../src/core/battle/setup';
-import { bagContext, putEquip } from '../../src/core/progression/bag';
+import { bagContext, equippedAppearance, putEquip } from '../../src/core/progression/bag';
 import { equipItem } from '../../src/core/progression/inventory';
 import { giveMeisan, isMeisanGear, meisanEarned } from '../../src/core/progression/meisan';
 import { motifStamp } from '../../src/core/progression/route';
 import { createNewGame } from '../../src/core/state/newGame';
-import { battleFrames, heroCostumeIds, heroKey, heroLook, walkFrames } from '../../src/rendering/characters';
-import { COSTUME_ART, HERO_FRAME } from '../../src/rendering/costumes';
+import { createHaru } from '../../src/rendering/aomoriAvatar/haru';
+import { HARU_APPEARANCE } from '../../src/shared/haruAppearance';
 import { NQ48 } from '../../src/rendering/palette';
 
 const fresh = () => createNewGame({ name: 'テスト', grade: 3 }, 1000);
@@ -28,7 +29,7 @@ describe('めいさんひんの そうび', () => {
     expect(isMeisanGear({ ...melon, areaOrigin: 'aomori' })).toBe(false);
   });
 
-  it('県ごとの そうびで、強さ（stats）と 着たときの 絵（COSTUME_ART）が ある', async () => {
+  it('県ごとの そうびで、能力補正と 着用部位が 決まっている', async () => {
     const c = await content();
     const gear = [...c.items.values()].filter(isMeisanGear);
     // 47 都道府県 1 つずつ
@@ -38,10 +39,8 @@ describe('めいさんひんの そうび', () => {
       expect(c.areas.has(g.areaOrigin!), g.id).toBe(true);
       expect(g.id.startsWith(`${g.areaOrigin}-meisan-`), g.id).toBe(true);
       expect(Object.keys(g.stats ?? {}).length, g.id).toBeGreaterThan(0);
-      expect(COSTUME_ART[g.id]?.slot, g.id).toBe(g.kind);
+      expect(['head', 'chest', 'legs', 'feet'], g.id).toContain(g.kind);
     }
-    // 絵だけ あって どうぐが 無い ものも ない
-    for (const id of Object.keys(COSTUME_ART)) expect(c.items.has(id), id).toBe(true);
   });
 
   it('県の ★ が ぜんぶ そろうと もらえる（1 つ 足りないと もらえない・2 回は もらえない）', async () => {
@@ -77,46 +76,31 @@ describe('めいさんひんの そうび', () => {
     const sum = (k: 'hp' | 'scienceDef') => ids.reduce((a, id) => a + (c.items.get(id)!.stats?.[k] ?? 0), 0);
     expect(up.hp).toBe(Math.round(base.hp + sum('hp')));
     expect(up.scienceDef).toBe(Math.round(base.scienceDef + sum('scienceDef')));
-    // 絵は 足 → くつ → 体 → 頭 の じゅんに かさねる
-    expect(heroCostumeIds(gs.player.equipment)).toEqual([
-      'akita-meisan-magewappa',
-      'iwate-meisan-nanbu-tekki',
-      'aomori-meisan-ringo',
-      MELON,
-    ]);
+    const actor = createHaru(equippedAppearance(gs));
+    for (const id of ids) expect(actor.root.getObjectByName(id), id).toBeInstanceOf(Mesh);
+    actor.dispose();
   });
 
-  it('頭の そうびは 絵の キーを かえ、標準の 髪に ぼうしは つかない', () => {
-    const ap = { hair: 0, skin: 0, cloth: 0 };
-    expect(heroKey(ap, { head: MELON })).not.toBe(heroKey(ap));
-    // 絵の ない ふつうの そうびでは かわらない
-    expect(heroKey(ap, { head: 'aomori-nebuta-no-kabuto' })).toBe(heroKey(ap));
-    expect(heroLook(ap, { head: MELON }).cap).toBeNull();
-    expect(heroLook(ap).cap).toBeNull();
-  });
-});
-
-describe('めいさんひんの そうびの 絵', () => {
-  const ap = { hair: 0, skin: 0, cloth: 0 };
-  const palette = new Set<string>(NQ48);
-  const plain = [...walkFrames(heroLook(ap), true), ...battleFrames(heroLook(ap))];
-  for (const id of Object.keys(COSTUME_ART)) {
-    it(`${id}：色は NQ-48 だけ・着ると 絵が かわる・いつもの 絵から はみ出さない 大きさ`, () => {
-      const eq = { [COSTUME_ART[id]!.slot]: id };
-      const worn = [...walkFrames(heroLook(ap, eq), true), ...battleFrames(heroLook(ap, eq))];
-      for (const f of worn) {
-        expect(f).toHaveLength(HERO_FRAME.h);
-        expect(f.every((row) => row.length === HERO_FRAME.w)).toBe(true);
-        expect([
-          ...new Set(f.flat().filter((color): color is string => !!color && !palette.has(color))),
-        ]).toEqual([]);
+  it('47都道府県の装備が3Dで各部位に付き、配色はNQ-48の範囲に収まる', async () => {
+    const c = await content();
+    const palette = new Set(NQ48.map((hex) => new Color(hex).getHex()));
+    const color = new Color();
+    for (const { id, kind } of [...c.items.values()].filter(isMeisanGear)) {
+      const actor = createHaru({ ...HARU_APPEARANCE, equipment: { [kind]: id } });
+      const pieces = actor.root.getObjectsByProperty('name', id);
+      expect(pieces, id).toHaveLength(kind === 'feet' ? 4 : kind === 'legs' ? 2 : 1);
+      for (const part of pieces) {
+        if (!(part instanceof Mesh)) throw Error(id);
+        const tint = part.geometry.getAttribute('color');
+        const colors = new Set<number>();
+        for (let i = 0; i < tint.count; i++) colors.add(color.fromBufferAttribute(tint, i).getHex());
+        expect(colors.size, id).toBeGreaterThan(0);
+        expect(
+          [...colors].filter((hex) => !palette.has(hex)),
+          id,
+        ).toEqual([]);
       }
-      // どの コマも いつもの 絵と ちがう（見て わかるほど：10 ドット いじょう）
-      worn.forEach((f, k) => {
-        let diff = 0;
-        f.forEach((row, y) => row.forEach((c, x) => c !== plain[k]![y]![x] && diff++));
-        expect(diff, `コマ ${k}`).toBeGreaterThanOrEqual(10);
-      });
-    });
-  }
+      actor.dispose();
+    }
+  }, 30000);
 });

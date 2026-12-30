@@ -1,0 +1,16 @@
+{
+  "$schema": "../../schemas/items.schema.json",
+  "id": "common-sand-dagger",
+  "name": "鳥取砂丘[とっとりさきゅう]のこがたな",
+  "kind": "weapon",
+  "stats": {
+    "scienceAtk": 7,
+    "humanitiesAtk": 4,
+    "spd": 2
+  },
+  "element": "kaze",
+  "price": 690,
+  "iconKey": "item.common-sand-dagger",
+  "areaOrigin": "tottori",
+  "blurb": "鳥取砂丘[とっとりさきゅう]に 風[かぜ]が えがく なみもよう。きんいろの はに その もようを きざんだ。"
+}

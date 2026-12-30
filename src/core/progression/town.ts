@@ -14,6 +14,7 @@ import {
  */
 import type { Area, Item, Mission, Monster, Recipe, Reward } from '../content/schemas';
 import type { GameState } from '../state/schema';
+import { equipmentUnlocked } from './bag';
 import { releaseDeveloperTravelQuarantine } from './developerTravel';
 import { applyReward, type RewardLine } from './eventReward';
 import { motifStamp } from './route';
@@ -57,17 +58,17 @@ export function localFood(area: Area | undefined, items: ReadonlyMap<string, Ite
   return undefined;
 }
 
-// 東北の次から、地方ごとに属性の違う武器を1種類扱う。価格と性能は item 定義を使う。
-const islandWeapons: Readonly<Partial<Record<string, string>>> = {
-  hokkaido: 'common-kori-no-ken',
-  kanto: 'common-kaminari-hammer',
-  hokuriku: 'common-hoshi-no-tsue',
-  koshinetsu: 'common-tetsu-no-ono',
-  tokai: 'common-kaze-no-ogi',
-  kinki: 'common-take-yari',
-  chugoku: 'common-mikazuki-no-yumi',
-  shikoku: 'common-sakura-no-fude',
-  'kyushu-okinawa': 'common-honoo-no-tachi',
+// 東北の2本は初期支給（青森で再購入可）と鍛冶。他の地方は各県の店で両方を扱う。
+const islandWeapons: Readonly<Partial<Record<string, readonly string[]>>> = {
+  hokkaido: ['common-kori-no-ken', 'common-lavender-sickle'],
+  kanto: ['common-kaminari-hammer', 'common-daruma-mace'],
+  hokuriku: ['common-hoshi-no-tsue', 'common-dou-no-ken'],
+  koshinetsu: ['common-tetsu-no-ono', 'common-grape-staff'],
+  tokai: ['common-kaze-no-ogi', 'common-pearl-trident'],
+  kinki: ['common-take-yari', 'common-takoyaki-pick'],
+  chugoku: ['common-mikazuki-no-yumi', 'common-sand-dagger'],
+  shikoku: ['common-sakura-no-fude', 'common-naruto-ring'],
+  'kyushu-okinawa': ['common-honoo-no-tachi', 'common-shisa-club'],
 };
 
 /** おみせの 品ぞろえ。content の area.shop があれば それ、無ければ その県の たべもの・そざい */
@@ -81,9 +82,8 @@ export function shopStock(area: Area, items: ReadonlyMap<string, Item>): ShopEnt
       if (out.length === SHOP_MAX) break;
     }
   }
-  const weapon = islandWeapons[area.island];
   for (const id of [
-    ...(weapon ? [weapon] : []),
+    ...(islandWeapons[area.island] ?? []),
     MUSUBI_DAMA_ITEM_ID,
     KIZUNA_MUSUBI_DAMA_ID,
     KIWAMI_MUSUBI_DAMA_ID,
@@ -164,9 +164,15 @@ export function innRest(
 
 // ───────────────────────── かじや ─────────────────────────
 
-/** つくれる レシピ（はじめから ある ものと、手に入れた ものだけ） */
+/** 津軽海峡は一度きり。レシピを逃した冒険でも、東北クリア後は素材を集めて作れる。 */
 export function knownRecipes(recipes: Iterable<Recipe>, gs: GameState): Recipe[] {
-  return [...recipes].filter((r) => r.unlockedByDefault || gs.progress.unlockedRecipes.includes(r.id));
+  const visitedStrait = equipmentUnlocked(gs) && gs.progress.eventsDone.includes('aomori-ev-kaikyo');
+  return [...recipes].filter(
+    (r) =>
+      r.unlockedByDefault ||
+      gs.progress.unlockedRecipes.includes(r.id) ||
+      (visitedStrait && r.id === 'rc-maguro-zutsuki'),
+  );
 }
 
 function materialTotals(r: Recipe): Map<string, number> | null {

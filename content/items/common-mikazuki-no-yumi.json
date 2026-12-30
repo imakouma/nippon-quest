@@ -1,14 +1,16 @@
 {
   "$schema": "../../schemas/items.schema.json",
   "id": "common-mikazuki-no-yumi",
-  "name": "みかづきのゆみ",
+  "name": "石見[いわみ]の銀弓[ぎんきゅう]",
   "kind": "weapon",
   "stats": {
     "scienceAtk": 5,
-    "humanitiesAtk": 6
+    "humanitiesAtk": 7,
+    "spd": 1
   },
   "element": "yami",
-  "price": 680,
+  "price": 690,
   "iconKey": "item.common-mikazuki-no-yumi",
-  "blurb": "よるの そらに うかぶ みかづきのような ゆみ。"
+  "areaOrigin": "shimane",
+  "blurb": "島根[しまね]の 石見銀山[いわみぎんざん]の 銀[ぎん]で かざった ゆみ。夜[よる]には 三日月[みかづき]のように ひかる。"
 }

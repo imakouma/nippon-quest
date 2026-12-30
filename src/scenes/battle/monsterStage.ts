@@ -4,7 +4,7 @@ import type { ContentIndex } from '../../core/content/loader';
 import type { Element, Monster } from '../../core/content/schemas';
 import { MONSTER_SIZE } from '../../rendering/battle/pixelArt';
 import { toCanvas } from '../../rendering/grid';
-import { itemIconGrid } from '../../rendering/itemIcons';
+import { hasItemGrid, itemIconGrid } from '../../rendering/itemIcons';
 import { motifArtGrid } from '../../rendering/motifArt';
 import { addImage, addPoseTexture } from '../../rendering/sheet';
 import { monsterDisplaySize } from '../../rendering/menuArt';
@@ -156,7 +156,8 @@ export function monsterMotifFx(
   const motif = content.areas.get(def.area)?.motifs.find((m) => m.id === def.motifId);
   if (!motif) return null;
   const tag = `${def.area}-${def.motifId}`;
-  const item = content.items.get(tag);
+  const kind = content.items.get(tag)?.kind;
+  const item = kind && hasItemGrid(kind) ? { id: tag, kind } : undefined;
   const iconKey = `bt.motif.icon.${tag}`;
   const bigKey = `bt.motif.big.${tag}`;
   if (item) addImage(textures, iconKey, toCanvas(itemIconGrid(item)));

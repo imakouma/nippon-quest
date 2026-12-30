@@ -1,14 +1,16 @@
 {
   "$schema": "../../schemas/items.schema.json",
   "id": "common-sakura-no-fude",
-  "name": "さくらのふで",
+  "name": "阿波藍[あわあい]のふで",
   "kind": "weapon",
   "stats": {
     "scienceAtk": 3,
-    "humanitiesAtk": 8
+    "humanitiesAtk": 8,
+    "wis": 5
   },
   "element": "esper",
   "price": 700,
   "iconKey": "item.common-sakura-no-fude",
-  "blurb": "ひとふでで さくらの はなびらが まいあがる ふで。"
+  "areaOrigin": "tokushima",
+  "blurb": "徳島[とくしま]の 阿波藍[あわあい]で そめた ふで。ひとふりで 深[ふか]い あい色[いろ]の 線[せん]を えがく。"
 }
