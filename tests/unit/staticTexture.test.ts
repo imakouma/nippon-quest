@@ -1,10 +1,8 @@
-import { heroWalkArtUrl } from '../../src/rendering/heroHighDetail';
-import { michiruPortraitUrl } from '../../src/rendering/michiruDetail';
 import { expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
 import { buildFieldTextures } from '../../src/rendering/overworld/fieldArt';
 import { iconUrl } from '../../src/rendering/icons';
-import { addImage, addSheet } from '../../src/rendering/sheet';
+import { addImage, addSheet, addPoseTexture } from '../../src/rendering/sheet';
 
 it('完成済みの Canvas を読み戻さず登録し、通常の追加イベントを送る', () => {
   const texture = { add: vi.fn() };
@@ -97,27 +95,20 @@ it('フィールドで描いたコマンドの絵を戦闘HUDでも使い、初�
   }
 });
 
-it('町の初回演出はフィールドの肖像を再利用し、主人公の装備を変えると更新する', () => {
-  class Canvas {
-    toDataURL = vi.fn(() => 'hero');
-  }
-  const first = new Canvas();
-  const next = new Canvas();
-  const appearance = { hair: 0, skin: 0, cloth: 0 };
-  vi.stubGlobal('HTMLCanvasElement', Canvas);
+it('歩行と攻撃は透明な領域を共有し、コマの時間と寸法だけ保持する', () => {
+  const canvas = {};
+  const texture = { add: vi.fn() };
+  const manager = { exists: vi.fn(() => false), create: vi.fn(() => texture), emit: vi.fn() };
+  vi.stubGlobal('document', { createElement: () => canvas });
   try {
-    heroWalkArtUrl(appearance, {}, first);
-    expect(heroWalkArtUrl(appearance, {})).toBe('hero');
-    expect(first.toDataURL).toHaveBeenCalledOnce();
-    heroWalkArtUrl(appearance, { head: 'hokkaido-meisan-yubari-melon' }, next);
-    expect(next.toDataURL).toHaveBeenCalledOnce();
-    const sheet = vi.fn(() => first as unknown as HTMLCanvasElement);
-    const frame = { getContext: () => ({ drawImage: vi.fn() }), toDataURL: vi.fn(() => 'fairy') };
-    vi.stubGlobal('document', { createElement: () => frame });
-    expect(michiruPortraitUrl(sheet)).toBe('fairy');
-    expect(michiruPortraitUrl(sheet)).toBe('fairy');
-    expect(sheet).toHaveBeenCalledOnce();
-    expect(frame.toDataURL).toHaveBeenCalledOnce();
+    addPoseTexture(manager as unknown as Phaser.Textures.TextureManager, 'walk', 96, 128, 12);
+    expect(manager.create).toHaveBeenCalledWith('walk', { width: 96, height: 128 });
+    expect(texture.add).toHaveBeenCalledTimes(13);
+    for (let frame = 0; frame < 12; frame++)
+      expect(texture.add).toHaveBeenCalledWith(frame, 0, 0, 0, 96, 128);
+    manager.exists.mockReturnValue(true);
+    addPoseTexture(manager as unknown as Phaser.Textures.TextureManager, 'walk', 96, 128, 12);
+    expect(manager.create).toHaveBeenCalledOnce();
   } finally {
     vi.unstubAllGlobals();
   }

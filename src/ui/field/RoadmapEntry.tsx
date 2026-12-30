@@ -1,3 +1,4 @@
+import { MonsterThumbnail } from '../orchardBattle/MonsterThumbnail';
 import { useMemo, useRef, useState } from 'preact/hooks';
 import { isCompletedRoadmapProgress } from '../../core/learning/subjectUnlocks';
 import type { RoadmapNode } from '../../shared/menuModel';
@@ -22,7 +23,7 @@ export function RoadmapEntryTitle() {
   return (
     <h2 class="nq-learning-entry-title">
       <RubyLabel text={t('field.learningEntryTitle')} />
-      <img src={import.meta.env.BASE_URL + 'assets/sprites/monsters/iwate-kodamaru.webp'} alt="" />
+      <MonsterThumbnail id="iwate-kodamaru" />
     </h2>
   );
 }

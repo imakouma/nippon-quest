@@ -30,7 +30,6 @@ import { StoryCompanionChoice } from '../../ui/field/StoryCompanionChoice';
 import { HeroIdentitySetup, type HeroIdentity } from '../../ui/title/HeroIdentitySetup';
 import { t } from '../../ui/i18n';
 import { playSfx } from '../../ui/sfx';
-import { monsterMenuArtUrl } from '../../rendering/menuArt';
 import { askOpeningHeroName, presentCutscene } from './cutsceneFlow';
 import {
   companionChoiceLines,
@@ -429,7 +428,6 @@ export async function runCompanionRite(options: CompanionRiteOptions): Promise<v
             name: monster.name,
             element: monster.element,
             description: monster.dexBlurb,
-            art: monsterMenuArtUrl(monster),
           },
         ]
       : [];

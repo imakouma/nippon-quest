@@ -83,29 +83,10 @@
   width: var(--sprite, 112px);
   height: var(--sprite, 112px);
   flex: none;
-  background-size: 400% 200%;
-  image-rendering: pixelated;
-  animation: nqn-idle 1.4s step-end infinite;
+  image-rendering: auto;
 }
 .nqn-hero .nqn-companion {
   --sprite: 210px;
-}
-@keyframes nqn-idle {
-  0%,
-  28.57%,
-  57.14%,
-  85.71% {
-    background-position-x: 0;
-  }
-  14.28% {
-    background-position-x: 33.333%;
-  }
-  42.85% {
-    background-position-x: 100%;
-  }
-  71.42% {
-    background-position-x: 66.666%;
-  }
 }
 .nqn.nqn-door-screen {
   width: 888px;
@@ -372,7 +353,6 @@
   font-size: 16px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .nqn-companion,
   .nqn-new-ink {
     animation: none;
   }

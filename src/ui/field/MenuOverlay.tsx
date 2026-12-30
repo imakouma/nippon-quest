@@ -243,23 +243,8 @@ export function MenuOverlay({
     setSel(index);
   };
 
-  const live = useRef({
-    pick,
-    act,
-    openTab,
-    backToHome,
-    onClose,
-    sel,
-    n: entries.length,
-    home,
-    homeSel,
-    isDex,
-    dexColumns,
-    closeDex: isDex && dexEntry ? closeDex : null,
-    visibleIndexes,
-    visibleSel,
-  });
-  live.current = {
+  const actions = {
+    activateDex,
     pick,
     act,
     openTab,
@@ -275,6 +260,10 @@ export function MenuOverlay({
     visibleIndexes,
     visibleSel,
   };
+  const live = useRef(actions);
+  live.current = actions;
+  // Keep the callback stable so opening a model only updates the affected rows.
+  const activateRow = useCallback((index: number) => live.current.activateDex(index), []);
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
       if (ev.repeat && (/^(escape|[ix])$/i.test(ev.key) || (live.current.home && /^z$/i.test(ev.key))))
@@ -550,8 +539,8 @@ export function MenuOverlay({
                       class={`nq-party-list nq-town-list ${isDex ? 'nq-dex-grid nq-dex-numbered' : ''} ${isMistakes ? 'nq-mistake-list' : ''}`}
                       ref={listRef}
                     >
-                      {visibleEntries.map((x) => {
-                        const k = entries.indexOf(x);
+                      {visibleEntries.map((x, i) => {
+                        const k = visibleIndexes[i]!;
                         return (
                           <MenuListRow
                             key={x.key}
@@ -561,7 +550,7 @@ export function MenuOverlay({
                             compactMeta={isMistakes}
                             numberOnly={isDex}
                             onPick={pick}
-                            onActivate={isDex ? activateDex : undefined}
+                            onActivate={isDex ? activateRow : undefined}
                             expanded={isDex ? x.key === dexEntry : undefined}
                           />
                         );
@@ -580,7 +569,6 @@ export function MenuOverlay({
                         <DexTravelRecord
                           entry={e}
                           entries={entries}
-                          pic={pic}
                           onClose={closeDex}
                           onSelect={(index) => {
                             const form = entries[index];

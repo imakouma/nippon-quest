@@ -19,7 +19,7 @@
 
 .nq-travel-panel {
   display: grid;
-  grid-template-columns: 104px minmax(0, 1fr);
+  grid-template-columns: 182px minmax(0, 1fr);
   grid-template-areas:
     'icon copy'
     'progress progress'
@@ -147,189 +147,14 @@
   width: 100%;
 }
 
-/* 絵文字を使わず、設備と移動方法の組み合わせを軽量なCSSドット記号で描く。 */
 .nq-travel-icon {
-  position: relative;
   grid-area: icon;
-  width: 96px;
-  height: 72px;
-  overflow: hidden;
-  border: 4px solid var(--nq-slate);
+  width: 176px;
+  height: 110px;
+  align-self: center;
+  border: 3px solid var(--nq-slate);
   background: var(--nq-ink);
-  image-rendering: pixelated;
-}
-
-.nq-travel-structure,
-.nq-travel-vehicle,
-.nq-travel-vehicle::before,
-.nq-travel-vehicle::after {
-  position: absolute;
-  display: block;
-  box-sizing: border-box;
-  content: '';
-}
-
-[data-travel-icon^='travel-bridge'] .nq-travel-structure {
-  right: 8px;
-  bottom: 10px;
-  left: 8px;
-  height: 28px;
-  border-top: 6px solid var(--nq-yellow);
-  border-radius: 50% 50% 0 0;
-  box-shadow: inset 0 5px 0 var(--nq-orange);
-}
-
-[data-travel-icon^='travel-tunnel'] .nq-travel-structure {
-  bottom: 4px;
-  left: 9px;
-  width: 70px;
-  height: 56px;
-  border: 8px solid var(--nq-slate);
-  border-bottom: 0;
-  border-radius: 40px 40px 0 0;
-  box-shadow: inset 0 0 0 4px var(--nq-night);
-}
-
-.nq-travel-icon-travel-ferry .nq-travel-structure {
-  right: 0;
-  bottom: 7px;
-  left: 0;
-  height: 4px;
-  background: var(--nq-sky);
-  box-shadow:
-    16px 8px 0 var(--nq-sky),
-    -20px 16px 0 var(--nq-sky);
-}
-
-.nq-travel-icon-travel-bridge-road .nq-travel-vehicle {
-  bottom: 29px;
-  left: 28px;
-  width: 40px;
-  height: 14px;
-  border: 3px solid var(--nq-night);
-  background: var(--nq-orange);
-}
-
-.nq-travel-icon-travel-bridge-road .nq-travel-vehicle::before,
-.nq-travel-icon-travel-bridge-road .nq-travel-vehicle::after {
-  bottom: -8px;
-  width: 8px;
-  height: 8px;
-  border: 2px solid var(--nq-cloud);
-  background: var(--nq-night);
-}
-
-.nq-travel-icon-travel-bridge-road .nq-travel-vehicle::before {
-  left: 3px;
-}
-
-.nq-travel-icon-travel-bridge-road .nq-travel-vehicle::after {
-  right: 3px;
-}
-
-.nq-travel-icon-travel-bridge-rail .nq-travel-vehicle,
-.nq-travel-icon-travel-tunnel-rail .nq-travel-vehicle {
-  bottom: 24px;
-  left: 21px;
-  width: 54px;
-  height: 24px;
-  border: 4px solid var(--nq-white);
-  background: var(--nq-sky);
-}
-
-.nq-travel-icon-travel-bridge-rail .nq-travel-vehicle::before,
-.nq-travel-icon-travel-tunnel-rail .nq-travel-vehicle::before {
-  top: 4px;
-  left: 5px;
-  width: 8px;
-  height: 7px;
-  background: var(--nq-night);
-  box-shadow:
-    14px 0 0 var(--nq-night),
-    28px 0 0 var(--nq-night);
-}
-
-.nq-travel-icon-travel-bridge-rail .nq-travel-vehicle::after,
-.nq-travel-icon-travel-tunnel-rail .nq-travel-vehicle::after {
-  right: 4px;
-  bottom: -7px;
-  left: 4px;
-  height: 4px;
-  background: var(--nq-silver);
-}
-
-.nq-travel-icon-travel-bridge-bicycle .nq-travel-vehicle {
-  bottom: 24px;
-  left: 34px;
-  width: 26px;
-  height: 18px;
-  border-bottom: 4px solid var(--nq-white);
-  transform: skew(-18deg);
-}
-
-.nq-travel-icon-travel-bridge-bicycle .nq-travel-vehicle::before,
-.nq-travel-icon-travel-bridge-bicycle .nq-travel-vehicle::after {
-  bottom: -9px;
-  width: 14px;
-  height: 14px;
-  border: 3px solid var(--nq-sky);
-  border-radius: 50%;
-}
-
-.nq-travel-icon-travel-bridge-bicycle .nq-travel-vehicle::before {
-  left: -6px;
-}
-
-.nq-travel-icon-travel-bridge-bicycle .nq-travel-vehicle::after {
-  right: -6px;
-}
-
-.nq-travel-icon-travel-tunnel-walk .nq-travel-vehicle {
-  bottom: 14px;
-  left: 43px;
-  width: 8px;
-  height: 24px;
-  background: var(--nq-yellow);
-}
-
-.nq-travel-icon-travel-tunnel-walk .nq-travel-vehicle::before {
-  top: -10px;
-  left: 0;
-  width: 8px;
-  height: 8px;
-  background: var(--nq-cloud);
-}
-
-.nq-travel-icon-travel-tunnel-walk .nq-travel-vehicle::after {
-  bottom: -8px;
-  left: -8px;
-  width: 24px;
-  height: 8px;
-  border-right: 5px solid var(--nq-white);
-  border-left: 5px solid var(--nq-white);
-}
-
-.nq-travel-icon-travel-ferry .nq-travel-vehicle {
-  bottom: 21px;
-  left: 23px;
-  width: 54px;
-  height: 18px;
-  border-bottom: 8px solid var(--nq-orange);
-  transform: skew(-12deg);
-  background: var(--nq-white);
-}
-
-.nq-travel-icon-travel-ferry .nq-travel-vehicle::before {
-  top: -15px;
-  left: 16px;
-  width: 22px;
-  height: 15px;
-  border: 3px solid var(--nq-night);
-  background: var(--nq-cloud);
-}
-
-.nq-interpref-travel-moving .nq-travel-vehicle {
-  animation: nq-travel-vehicle 0.72s steps(6) infinite alternate;
+  image-rendering: auto;
 }
 
 @keyframes nq-travel-fade-in {
@@ -350,31 +175,20 @@
   }
 }
 
-@keyframes nq-travel-vehicle {
-  from {
-    translate: -4px 0;
-  }
-  to {
-    translate: 4px -2px;
-  }
-}
-
 @media (max-height: 430px) {
   .nq-interpref-travel {
     padding: 8px;
   }
 
   .nq-travel-panel {
-    grid-template-columns: 80px minmax(0, 1fr);
+    grid-template-columns: 134px minmax(0, 1fr);
     gap: 4px 12px;
     padding: 12px 16px;
   }
 
   .nq-travel-icon {
-    width: 72px;
-    height: 64px;
-    transform: scale(0.75);
-    transform-origin: left center;
+    width: 128px;
+    height: 80px;
   }
 
   .nq-travel-copy h2 {
@@ -397,7 +211,7 @@
   }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 540px) and (min-height: 430px) {
   .nq-travel-panel {
     grid-template-columns: 1fr;
     grid-template-areas:

@@ -110,7 +110,7 @@
   max-width: 40px;
   aspect-ratio: 1;
 }
-.nq-bag-reserve-pic img {
+.nq-bag-reserve-pic :is(img, .nq-model-thumb) {
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -179,7 +179,7 @@
 .nq-bag-equip {
   background: #3a2f22;
 }
-.nq-bag-item img {
+.nq-bag-item :is(img, .nq-model-thumb) {
   width: min(56px, 90%);
   height: min(56px, 90%);
   object-fit: contain;
@@ -188,6 +188,7 @@
 .nq-bag-hero img {
   width: auto;
   height: 54px;
+  image-rendering: auto;
   max-width: 90%;
   max-height: 94%;
 }
@@ -284,7 +285,7 @@
   font: inherit;
   font-size: 12px;
 }
-.nq-bag-packed-item img {
+.nq-bag-packed-item :is(img, .nq-model-thumb) {
   width: 32px;
   height: 32px;
   object-fit: contain;
@@ -316,7 +317,7 @@
   border: 0;
   background: transparent;
 }
-.nq-bag-details .nq-party-art img {
+.nq-bag-details .nq-party-art :is(img, canvas) {
   width: 48px;
   height: 48px;
 }

@@ -86,6 +86,7 @@ export class PhaserInterPrefectureController {
       world: content.world,
       link,
       progress: game.progress,
+      appearance: game.player?.appearance,
       devAll: this.host.devAll(),
       areas: content.areas,
       travelRoot: this.host.root('travel'),

@@ -64,7 +64,7 @@ export function positionKagurabiFollower(options: {
   definition: Monster;
 }): Phaser.GameObjects.Image {
   const { scene, player, facing, delta, sprite, definition } = options;
-  const texture = ensureMonsterTexture(scene.textures, definition, definition.element, 32, false);
+  const texture = ensureMonsterTexture(scene.textures, definition, 32);
   if (sprite && sprite.texture.key !== texture) sprite.destroy();
   const guest =
     (sprite?.active ? sprite : undefined) ??

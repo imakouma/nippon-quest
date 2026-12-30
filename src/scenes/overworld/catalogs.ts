@@ -1,4 +1,3 @@
-import evolutionReferences from '../../../assets/sprites/animations/batch-01/evolution-references.json';
 import type { ContentIndex } from '../../core/content/loader';
 import type { Area, Item, Monster, Motif } from '../../core/content/schemas';
 import type { GameState } from '../../core/state/schema';
@@ -41,19 +40,17 @@ export function specialtyCatalog(
 }
 
 /** 発見状況を含むモンスター図鑑の表示元データ。 */
-export const plannedEvolutionForms = new Map<string, { id: string; path: string }[]>();
-for (const { id, path } of evolutionReferences) {
-  const starter = id.replace(/-stage-[23]$/, '');
-  const forms = plannedEvolutionForms.get(starter) ?? [];
-  forms.push({ id, path });
-  plannedEvolutionForms.set(starter, forms);
-}
+// Reserve the same discovery numbers for the starters' two planned forms.
+// The entries stay unknown until their own content and model ship.
+export const plannedEvolutionForms = new Map<string, string[]>(
+  STORY_COMPANION_IDS.map((id) => [id, [id + '-stage-2', id + '-stage-3']]),
+);
 
 export function monsterCatalog(
   content: ContentIndex,
   game: GameState,
   revealAll: boolean,
-): Array<{ m: Monster; known: boolean; referencePath?: string }> {
+): Array<{ m: Monster; known: boolean; planned?: boolean }> {
   const order = geographicAreaOrder(content);
   const areaRanks = new Map(order.map((areaId, index) => [areaId, index]));
   const rank = (monster: Monster) => areaRanks.get(monster.area) ?? order.length;
@@ -82,11 +79,11 @@ export function monsterCatalog(
   return [...ordered.values()].flatMap((monster) => [
     { m: monster, known: revealAll || seen.has(monster.id) },
     ...(plannedEvolutionForms.get(monster.id) ?? [])
-      .filter(({ id }) => !content.monsters.has(id))
-      .map(({ id, path }) => ({
+      .filter((id) => !content.monsters.has(id))
+      .map((id) => ({
         m: { ...monster, id },
         known: false,
-        referencePath: path,
+        planned: true,
       })),
   ]);
 }

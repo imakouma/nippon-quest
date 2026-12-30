@@ -23,6 +23,7 @@ export function mountField(
   layer.className = 'nq-orchard-field';
   layer.dataset.ground = kind;
   layer.dataset.enemy = enemy.refId;
+  layer.dataset.party = ally.monsters.map((m) => m.refId).join(' ');
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-label', ja.drag);
   const plates = document.createElement('div');
@@ -93,6 +94,11 @@ export function mountField(
       render(null, plates);
       layer.remove();
       root.classList.remove('nq-orchard');
+    },
+    setGuard(id?: string) {
+      field?.setGuard(id);
+      if (id) layer.dataset.guard = id;
+      else delete layer.dataset.guard;
     },
     anchor(id: string) {
       const slot = id === enemy.id ? 'enemy' : id === ally.hero.id ? 'player' : 'ally';

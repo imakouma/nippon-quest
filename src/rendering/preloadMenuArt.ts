@@ -1,6 +1,5 @@
 import type { ContentIndex } from '../core/content/loader';
 import { itemIconUrl } from './itemIcons';
-import { monsterMenuArtUrl } from './menuArt';
 
 const YIELD_EVERY = 12;
 
@@ -9,20 +8,17 @@ export async function preloadMenuArt(
   content: ContentIndex,
   onProgress?: (progress: number) => void,
 ): Promise<void> {
-  const jobs = [
-    ...Array.from(content.monsters.values(), (monster) => () => monsterMenuArtUrl(monster)),
-    ...Array.from(content.items.values(), (item) => () => itemIconUrl(item)),
-  ];
-
-  if (!jobs.length) {
+  if (!content.items.size) {
     onProgress?.(1);
     return;
   }
 
-  for (let index = 0; index < jobs.length; index += 1) {
-    jobs[index]?.();
-    onProgress?.((index + 1) / jobs.length);
-    if ((index + 1) % YIELD_EVERY === 0)
+  let completed = 0;
+  for (const item of content.items.values()) {
+    itemIconUrl(item);
+    completed += 1;
+    onProgress?.(completed / content.items.size);
+    if (completed % YIELD_EVERY === 0)
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
   }
 }

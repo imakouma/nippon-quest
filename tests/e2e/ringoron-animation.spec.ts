@@ -133,13 +133,15 @@ for (const viewport of [
   });
 }
 
-test('シートの読み込み失敗でもリンゴロンの静止画で戦闘を続けられる', async ({ page }) => {
-  await page.route('**/sprites/animations/aomori-ringoron-v1.png', (route) => route.abort());
+test('旧画像を一度も要求せずリンゴロンの3D戦闘を開始する', async ({ page }) => {
+  const legacy: string[] = [];
+  page.on('request', (req) => {
+    if (req.url().includes('/assets/sprites/')) legacy.push(req.url());
+  });
   await page.goto('/?debug=battle&enemy=aomori-ringoron&lv=1');
   await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
-  expect(
-    await page.evaluate(() => (window.__nq.scene.getScene('Battle') as Battle).enemySprite.texture.key),
-  ).toBe('mon.aomori-ringoron');
+  await expect(page.locator('.nq-orchard-field[data-enemy="aomori-ringoron"] canvas')).toBeVisible();
   await page.locator('.nq-box').click();
   await expect(page.locator('.nq-cmd[data-cmd="skill"]')).toBeVisible();
+  expect(legacy).toEqual([]);
 });

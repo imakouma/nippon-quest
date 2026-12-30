@@ -34,7 +34,7 @@ export const walkFrame = (dir: Dir, col: 0 | 1 | 2): number => DIRS.indexOf(dir)
 /** バトルシート（左向き）のコマ番号 */
 export const BATTLE_POSE = { idle: 0, stepA: 1, stepB: 2, attack: 3, hurt: 4, victory: 5 } as const;
 
-/** バトル中に再生する主人公のドット絵。座標移動とは別に、各状態でコマ自体を変える。 */
+/** バトルの各動作の時間と、移動や効果音の同期に使うポーズ番号。 */
 export const HERO_BATTLE_SEQUENCES = {
   idle: [BATTLE_POSE.idle, BATTLE_POSE.stepA, BATTLE_POSE.idle, BATTLE_POSE.stepB],
   attack: [BATTLE_POSE.stepA, BATTLE_POSE.attack, BATTLE_POSE.stepB, BATTLE_POSE.attack],
