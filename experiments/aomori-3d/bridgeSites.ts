@@ -45,7 +45,7 @@ export const bridgeSites: Partial<Record<string, [x: number, z: number, quarterT
   'tottori-west-15': [7, 11, false],
   'shimane-iwami-05': [44, 37, false],
   'hiroshima-bingo-09': [58, 53, false],
-  'ehime-nanyo-14': [28, 67, true],
+  'ehime-nanyo-14': [28, 66, true],
   'nagasaki-saikai-02': [22, 38, true],
   'nagasaki-saikai-03': [21, 37, true],
   'nagasaki-hirado-matsuura-06': [12, 13, true],
