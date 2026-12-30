@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/items.schema.json",
+  "id": "common-take-yari",
+  "name": "たけやり",
+  "kind": "weapon",
+  "stats": {
+    "scienceAtk": 6,
+    "humanitiesAtk": 5
+  },
+  "element": "mori",
+  "price": 680,
+  "iconKey": "item.common-take-yari",
+  "blurb": "まっすぐ のびた あおだけの やり。かるくて しなやか。"
+}

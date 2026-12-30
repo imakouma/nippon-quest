@@ -82,7 +82,7 @@ const tryingLook = barberLook || tryingGear;
 const gameRoot = document.getElementById('game-root')!;
 const uiLayer = document.getElementById('ui-layer')!;
 function reloadForRetry(action: StartupRetryAction): void {
-  storeStartupRetryAction(action);
+  if (!tryingLook) storeStartupRetryAction(action);
   location.reload();
 }
 

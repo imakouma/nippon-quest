@@ -57,6 +57,19 @@ export function localFood(area: Area | undefined, items: ReadonlyMap<string, Ite
   return undefined;
 }
 
+// 東北の次から、地方ごとに属性の違う武器を1種類扱う。価格と性能は item 定義を使う。
+const islandWeapons: Readonly<Partial<Record<string, string>>> = {
+  hokkaido: 'common-kori-no-ken',
+  kanto: 'common-kaminari-hammer',
+  hokuriku: 'common-hoshi-no-tsue',
+  koshinetsu: 'common-tetsu-no-ono',
+  tokai: 'common-kaze-no-ogi',
+  kinki: 'common-take-yari',
+  chugoku: 'common-mikazuki-no-yumi',
+  shikoku: 'common-sakura-no-fude',
+  'kyushu-okinawa': 'common-honoo-no-tachi',
+};
+
 /** おみせの 品ぞろえ。content の area.shop があれば それ、無ければ その県の たべもの・そざい */
 export function shopStock(area: Area, items: ReadonlyMap<string, Item>): ShopEntry[] {
   const out = area.shop.filter((entry) => items.has(entry.itemId));
@@ -68,7 +81,9 @@ export function shopStock(area: Area, items: ReadonlyMap<string, Item>): ShopEnt
       if (out.length === SHOP_MAX) break;
     }
   }
+  const weapon = islandWeapons[area.island];
   for (const id of [
+    ...(weapon ? [weapon] : []),
     MUSUBI_DAMA_ITEM_ID,
     KIZUNA_MUSUBI_DAMA_ID,
     KIWAMI_MUSUBI_DAMA_ID,

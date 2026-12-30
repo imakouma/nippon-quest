@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/items.schema.json",
+  "id": "common-sakura-no-fude",
+  "name": "さくらのふで",
+  "kind": "weapon",
+  "stats": {
+    "scienceAtk": 3,
+    "humanitiesAtk": 8
+  },
+  "element": "esper",
+  "price": 700,
+  "iconKey": "item.common-sakura-no-fude",
+  "blurb": "ひとふでで さくらの はなびらが まいあがる ふで。"
+}

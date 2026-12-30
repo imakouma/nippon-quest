@@ -18,22 +18,30 @@ const items = readdirSync('content/items')
   .map((file): Item => JSON.parse(readFileSync('content/items/' + file, 'utf8')))
   .filter(isEquip);
 
-it('全55種類を部位ごとに着用でき、歩行後の頂点と頂点色が有効', () => {
-  expect(items).toHaveLength(55);
+it('全64種類を部位ごとに着用でき、歩行後の頂点と頂点色が有効', () => {
+  expect(items).toHaveLength(64);
   const signatures = new Set<string>();
-  for (const { kind, id } of items) {
-    const actor = createHaru({ ...HARU_APPEARANCE, equipment: { [kind]: id } });
+  const bySlot = ['head', 'chest', 'legs', 'feet', 'weapon'].map((slot) =>
+    items.filter((item) => item.kind === slot),
+  );
+  // Dress all five slots together, checking the same geometry as normal play.
+  for (let i = 0; i < Math.max(...bySlot.map((group) => group.length)); i++) {
+    const outfit = bySlot.flatMap((group) => group.slice(i, i + 1));
+    const equipment = Object.fromEntries(outfit.map(({ kind, id }) => [kind, id]));
+    const actor = createHaru({ ...HARU_APPEARANCE, equipment });
     actor.animate(0.5, 1.2, true);
     actor.root.updateMatrixWorld(true);
-    const part = actor.root.getObjectByName(id);
-    expect(part, id).toBeInstanceOf(Mesh);
-    if (!(part instanceof Mesh)) throw Error(id);
-    const data = ['position', 'normal', 'color'].map((name) => {
-      const attr = part.geometry.getAttribute(name);
-      expect(attr.array.every(Number.isFinite), id).toBe(true);
-      return [attr.count, attr.array.reduce((acc: number, n: number, i: number) => acc + n * (i % 13), 0)];
-    });
-    signatures.add(JSON.stringify(data));
+    for (const { id } of outfit) {
+      const part = actor.root.getObjectByName(id);
+      expect(part, id).toBeInstanceOf(Mesh);
+      if (!(part instanceof Mesh)) throw Error(id);
+      const data = ['position', 'normal', 'color'].map((name) => {
+        const attr = part.geometry.getAttribute(name);
+        expect(attr.array.every(Number.isFinite), id).toBe(true);
+        return [attr.count, attr.array.reduce((acc: number, n: number, i: number) => acc + n * (i % 13), 0)];
+      });
+      signatures.add(JSON.stringify(data));
+    }
     actor.dispose();
   }
   expect(signatures.size).toBe(items.length);
@@ -64,7 +72,7 @@ it('装備の着脱を同じマップで反映し、同じ装備を再生成し�
 
 it('バトルの頂点データに全5部位を反映する', () => {
   const equipment = {
-    weapon: 'common-dou-no-ken',
+    weapon: 'common-kaminari-hammer',
     head: 'aomori-jomon-kubikazari',
     chest: 'aomori-meisan-ringo',
     legs: 'aomori-hiba-no-koshiate',
