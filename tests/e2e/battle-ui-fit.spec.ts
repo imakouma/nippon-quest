@@ -49,6 +49,19 @@ test('3D戦闘の状態変化、HPと名前、オトモの技、勝利画面が�
   const skills = page.locator('#nq-battle-skills');
   await expect(skills.locator('[data-skill]')).toHaveCount(5);
   expect(await skills.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+  const details = page.locator('.nq-skill-details-toggle');
+  await expect(page.locator('.nq-menu-skill')).toHaveCSS('transform', 'none');
+  await expect(skills.locator('[data-skill]').first()).toHaveCSS('height', '48px');
+  // 下から見上げた視点で、仲間のHP表示が技詳細のボタンに近づく。
+  await page.locator('.orchard-plates .ally').evaluate((el) => el.style.setProperty('--ally-y', '258px'));
+  const hp = (await page.locator('.orchard-plates .ally').boundingBox())!;
+  const toggle = (await details.boundingBox())!;
+  const list = (await skills.boundingBox())!;
+  expect(hp.y + hp.height).toBeLessThan(Math.min(toggle.y, list.y));
+  await details.click();
+  const panel = (await page.locator('#nq-skill-details').boundingBox())!;
+  expect(toggle.y + toggle.height).toBeLessThan(panel.y);
+  expect(list.x + list.width).toBeLessThan(panel.x);
   await hud.evaluate((store) =>
     store.set({
       menu: 'none',
