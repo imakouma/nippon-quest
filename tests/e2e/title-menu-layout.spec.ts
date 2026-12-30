@@ -23,6 +23,23 @@ test('タイトルからセーブ枠まで同じ3Dの夜明けを表示する', 
   await expect(scene).toHaveAttribute('data-title3d', 'ready');
 });
 
+test('セーブ枠と旅の準備は開いた直後のEscでタイトルに戻る', async ({ page }) => {
+  await page.goto('/');
+  const start = page.getByRole('menuitem', { name: /はじめから/ });
+  await expect(start).toBeEnabled({ timeout: 30_000 });
+  // 重い3D描画の直後でも、次のフレームまでに届く入力を取りこぼさない。
+  const openAndCancel = (button: HTMLElement) => {
+    button.click();
+    return !window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+  };
+  expect(await start.evaluate(openAndCancel)).toBe(true);
+  await expect(start).toBeVisible();
+  await start.click();
+  const slot = page.getByRole('button', { name: /スロット 1/ });
+  expect(await slot.evaluate(openAndCancel)).toBe(true);
+  await expect(start).toBeVisible();
+});
+
 test('タイトルの2項目メニューは内容に合う幅で上下の余白がそろう', async ({ page }) => {
   await page.setViewportSize({ width: 960, height: 540 });
   await page.goto('/?resetSaves=1');
