@@ -1,4 +1,4 @@
-import { walkBridges, bridgeTile } from '../../src/core/world/walkBridges';
+import { bridgeSpans, bridgeTile } from '../../src/core/world/walkBridges';
 import { expect, test } from 'vitest';
 import { canTraverseElevation } from '../../src/core/world/terrainElevation';
 import { createField } from './fieldModel';
@@ -72,12 +72,11 @@ test.each(expected)('%s の原図・通行判定・出発点と県境のつな�
   expect(world.background).toEqual(source.map.layers.find((l) => l.name === 'background')!.data);
   const deck = new Set<number>();
   for (const o of world.landmarks) {
-    const site = walkBridges[o.name];
-    if (!site) continue;
-    for (const step of [-1, 0, 1]) {
-      const tile = bridgeTile(site, step);
-      if (world.tileAt(tile.x, tile.z) === 3) deck.add(tile.z * world.fieldWidth + tile.x);
-    }
+    for (const site of bridgeSpans(o.name))
+      for (const step of [-1, 0, 1]) {
+        const tile = bridgeTile(site, step);
+        if (world.tileAt(tile.x, tile.z) === 3) deck.add(tile.z * world.fieldWidth + tile.x);
+      }
   }
   const blocked = source.map.layers.find((l) => l.name === 'collision')!.data!;
   expect(

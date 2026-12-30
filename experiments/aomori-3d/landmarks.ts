@@ -1,5 +1,4 @@
-import { walkBridges, bridgeTile } from '../../src/core/world/walkBridges';
-import { bridgeSites } from './bridgeSites';
+import { walkBridges, bridgeSpans, bridgeTile } from '../../src/core/world/walkBridges';
 import * as T from 'three';
 import { landmarkPlacementScale } from '../../src/core/world/landmarkFootprint';
 import { ROAD_TILE, STAIRS_TILE } from '../../src/core/world/ground';
@@ -21,6 +20,14 @@ export function placeLandmark(object: (typeof field.landmarks)[number], source =
   const ground = tileAt(col, row) === 3 ? -0.13 : height(col, row);
   const unit = landmarkPlacementScale(object.properties) / tileSize;
   let width = artwork.frame.w * unit;
+  // Normalise the one north–south source mesh before fitting it to the tile grid.
+  if (name === 'osaka-city-09') {
+    const rotation = new T.Matrix4().makeRotationY(Math.PI / 2);
+    for (const child of model.children) child.applyMatrix4(rotation);
+    model.userData.bridgeEnds = model.userData.bridgeEnds.map((p: number[]) =>
+      new T.Vector3().fromArray(p).applyMatrix4(rotation).toArray(),
+    );
+  }
   const bounds = new T.Box3().setFromObject(model);
   const size = bounds.getSize(new T.Vector3());
   const ratio = width / size.x;
@@ -38,6 +45,8 @@ export function placeLandmark(object: (typeof field.landmarks)[number], source =
     const span = (frame.frame.w * landmarkPlacementScale(other.properties)) / tileSize;
     if (Math.abs(x - other.x) / tileSize < (width + span) / 2) depth = Math.min(depth, gap - 0.03);
   }
+  // The small island has only one five-tile shore. Keep the southern landmark behind the bank.
+  if (name === 'okinawa-outlying-islands-03') depth = Math.min(depth, front - 55.9);
   // Preserve the original entrance and width. Stop the rear wall at the next road.
   for (let z = Math.floor(front - depth + 0.5); z + 0.5 < front; z++) {
     for (let x = Math.floor(center - width / 2 + 0.5); x < center + width / 2 + 0.5; x++) {
@@ -54,15 +63,17 @@ export function placeLandmark(object: (typeof field.landmarks)[number], source =
     ground - bounds.min.y * scaleY,
     front - bounds.max.z * model.scale.z,
   );
-  const site = bridgeSites[name];
+  const site = walkBridges[name];
   if (site && model.userData.bridgeEnds) {
     const [cx, cz, turn] = site;
     const level = height(cx, cz);
-    if (walkBridges[name]) {
-      width = 4;
-      depth = 1.65;
-      model.scale.set(width / size.x, width / size.x, depth / size.z);
-    }
+    width = 4;
+    depth = name === 'miyazaki-north-04' ? size.z : 1.65;
+    model.scale.set(
+      width / size.x,
+      Math.max(model.userData.minimumScaleY ?? 0, width / size.x),
+      depth / size.z,
+    );
     const mid = bounds.getCenter(new T.Vector3()).multiply(model.scale);
     if (turn) model.rotation.y = Math.PI / 2;
     mid.applyQuaternion(model.quaternion);
@@ -103,8 +114,7 @@ export function buildLandmarks(world: Scenery, fixtures: Scenery, source = field
         quay.position.y -= extra / 2;
       }
     }
-    const site = walkBridges[object.name];
-    if (site) {
+    for (const site of bridgeSpans(object.name)) {
       const ray = new T.Raycaster();
       ray.ray.direction.set(0, -1, 0);
       // Follow the continuous walking surface below cables and overhead braces.

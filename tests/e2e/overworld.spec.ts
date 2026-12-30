@@ -90,6 +90,17 @@ async function teleport(
   await page.waitForTimeout(750);
 }
 
+async function faceTarget(page: Page, key: 'ArrowUp' | 'ArrowRight', action: 'はなす' | 'あける') {
+  await page.keyboard.down(key);
+  try {
+    await expect(page.locator('#game-root canvas')).toHaveAttribute('data-last-movement', 'blocked');
+  } finally {
+    await page.keyboard.up(key);
+  }
+  // 振り向き・衝突の動作中は会話や調べる入力が無効になる。
+  await expect(page.getByRole('button', { name: action, exact: true })).toBeVisible();
+}
+
 async function interactByKeyAndTap(page: Page): Promise<void> {
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.locator('#game-root canvas').click({ position: { x: 480, y: 270 } });
@@ -339,7 +350,7 @@ test('船頭に頼んで県フィールドから離島へ移動する', async ({
     island: 'kyushu-okinawa',
   });
 
-  await page.keyboard.press('ArrowUp');
+  await faceTarget(page, 'ArrowUp', 'はなす');
   await interactByKeyAndTap(page);
   await expect(page.locator('.nq-dlg')).toBeVisible();
   await reachChoices(page);
@@ -406,10 +417,14 @@ test('fade 完了がなく連打されても fallback で一度だけ町へ移�
   await startField(page);
   await suppressFadeCompletionAndCountRestarts(page);
 
-  await walkOneTile(page, 'ArrowUp');
+  await walkOneTile(page, 'ArrowUp', [61, 68]);
+  // 2歩目が処理されて町の入口に着いたフレームで、画面切替中の連打を始める。
   await page.keyboard.down('ArrowUp');
-  await page.waitForTimeout(180);
-  await page.keyboard.up('ArrowUp');
+  try {
+    await page.waitForFunction(() => document.querySelector('canvas[data-player-tile="61,67"]'));
+  } finally {
+    await page.keyboard.up('ArrowUp');
+  }
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('Enter');
   await page.keyboard.press('ArrowUp');
@@ -507,14 +522,7 @@ test('名所はキーとタップで二重に起動せず、Enterで閉じた後
 async function faceFieldChest(page: Page): Promise<void> {
   // 宝箱そのもののマスは動的 collision で復帰先にしない。左の道から右を向いて調べる。
   await teleport(page, [122, 99]);
-  await page.keyboard.down('ArrowRight');
-  try {
-    await expect(page.locator('#game-root canvas')).toHaveAttribute('data-last-movement', 'blocked');
-  } finally {
-    await page.keyboard.up('ArrowRight');
-  }
-  // 振り向き・衝突の動作中は調べる入力が無効になる。
-  await expect(page.getByRole('button', { name: 'あける', exact: true })).toBeVisible();
+  await faceTarget(page, 'ArrowRight', 'あける');
 }
 
 test('宝箱はキーとタップを重ねても報酬を一度だけ与え、完了後に再び調べられる', async ({ page }) => {

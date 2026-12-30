@@ -1294,16 +1294,15 @@ test('新規青森の紙芝居をタップで送り、リンゴロン戦で技�
   await expect(guidance).toBeVisible();
   await expect(page.locator('#aomori-field-3d')).toBeVisible();
   for (let step = 0; step < 8 && (await guidance.isVisible()); step += 1) await guidance.tap();
-  await expect(page.locator('#game-root canvas')).toHaveAttribute('data-input-ready', 'true');
+  await expect(field).toHaveAttribute('data-input-ready', 'true');
   await page.keyboard.down('ArrowRight');
   try {
-    // 移動から戦闘への切り替えと、3Dの初回描画後のメッセージ送りを別々に確認する。
-    await expect(page.locator('.nq-orchard-field[data-enemy="aomori-ringoron"] canvas')).toBeVisible({
-      timeout: 30_000,
-    });
+    await page.waitForFunction(() => window.__nq.scene.isActive('Battle'), undefined, { timeout: 20_000 });
   } finally {
     await page.keyboard.up('ArrowRight');
   }
+  // 初戦の3D描画と登場演出は、フィールドでの遭遇後に始まる。
+  await expect(page.locator('.nq-orchard-field[data-enemy="aomori-ringoron"] canvas')).toBeVisible();
   await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
   await expect(page.locator('.nq-box-text')).toContainText('リンゴロン');
   await page.locator('.nq-box').tap();
