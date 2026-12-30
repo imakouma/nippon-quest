@@ -111,6 +111,8 @@ for (const viewport of [
         )
         .toBe(`mon.animation.${monsterId}.v1.idle`);
 
+      // 敵が待機姿勢に戻っても3D演出は続く。実戦のターン終了後に単体再生する。
+      await expect(page.locator('.nq-cmd[data-cmd="skill"]')).toBeVisible({ timeout: 30_000 });
       const skillAttacks = await page.evaluate(async (id) => {
         const battle = window.__nq.scene.getScene('Battle') as Battle;
         const sprite = battle.enemySprite;

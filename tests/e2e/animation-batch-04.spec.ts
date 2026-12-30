@@ -94,6 +94,8 @@ for (const viewport of [
         { timeout: 30_000 },
       )
       .toBe('mon.animation.aichi-denkikun.v1.idle');
+    // 敵が待機姿勢に戻っても3D演出は続く。実戦のターン終了後に単体再生する。
+    await expect(skillButton).toBeVisible({ timeout: 30_000 });
     const attacks = await page.evaluate(async () => {
       const battle = window.__nq.scene.getScene('Battle') as Battle;
       const animations = battle.enemySprite.getData('batch04Animations') as string[];

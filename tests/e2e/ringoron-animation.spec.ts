@@ -92,6 +92,8 @@ for (const viewport of [
         }),
       )
       .toBe('mon.animation.aomori-ringoron.v1.idle');
+    // 敵が待機姿勢に戻っても3D演出は続く。実戦のターン終了後に単体再生する。
+    await expect(page.locator('.nq-cmd[data-cmd="skill"]')).toBeVisible({ timeout: 30_000 });
     await page.screenshot({ path: info.outputPath('after-attack.png') });
     // 通常攻撃だけでなく、実際のわざ演出経路でも差分を再生する。
     const attacks = await page.evaluate(async () => {
