@@ -37,6 +37,7 @@ export function attachAomoriView(
   // Phaser still owns input, map state and the actor poses. Never expose its staging canvas.
   const opacity = canvas.style.opacity;
   canvas.style.opacity = '0';
+  canvas.dataset.fieldLoading = 'true';
   const loading = document.createElement('div');
   loading.className = 'nq-loading';
   loading.setAttribute('role', 'status');
@@ -61,7 +62,6 @@ export function attachAomoriView(
     if (closed || hidden()) return;
     scene.events.off(POST_UPDATE, start);
     canvas.after(loading);
-    canvas.dataset.fieldLoading = 'true';
     if (town)
       void import('./appleDoor')
         .then(({ attachAppleDoor }) => {

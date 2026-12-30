@@ -537,7 +537,7 @@ export class OverworldScene extends Phaser.Scene {
     const enteringMap = !this.pendingDebugBattle && !persistedBattle;
     this.awaitingPrologue =
       enteringMap && this.mapKey === 'aomori-field' && !this.gs()?.progress.counters['story.prologue'];
-    this.game.canvas.dataset.inputReady = this.awaitingPrologue ? 'false' : 'true';
+    this.game.canvas.dataset.inputReady = 'false';
     if (this.awaitingPrologue) this.busy = true;
     this.fieldInput = new FieldInputController(this, {
       canInteract: () => !this.busy && !this.inBattle,
@@ -717,8 +717,8 @@ export class OverworldScene extends Phaser.Scene {
       // 会話を閉じたキーをおしたままでも、すぐに次の会話が始まらないように、いちど はなすまで待つ
       if (dir) return;
       this.waitRelease = false;
-      this.game.canvas.dataset.inputReady = 'true';
     }
+    if (this.game.canvas.dataset.inputReady !== 'true') this.game.canvas.dataset.inputReady = 'true';
     if (!dir) return;
     const decision = this.movementDecisionAt(this.playerTile(), DELTA[dir]);
     this.game.canvas.dataset.lastMovement = decision.kind;
