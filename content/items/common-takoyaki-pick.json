@@ -1,0 +1,16 @@
+{
+  "$schema": "../../schemas/items.schema.json",
+  "id": "common-takoyaki-pick",
+  "name": "大阪[おおさか]たこやきぐし",
+  "kind": "weapon",
+  "stats": {
+    "scienceAtk": 5,
+    "humanitiesAtk": 7,
+    "scienceDef": 1
+  },
+  "element": "hino",
+  "price": 680,
+  "iconKey": "item.common-takoyaki-pick",
+  "areaOrigin": "osaka",
+  "blurb": "大阪[おおさか]の たこやきを くるりと かえす くし。あつあつの 玉[たま]に ソースが とろり。"
+}

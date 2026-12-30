@@ -1,14 +1,16 @@
 {
   "$schema": "../../schemas/items.schema.json",
   "id": "common-kaminari-hammer",
-  "name": "かみなりハンマー",
+  "name": "雷門[かみなりもん]ハンマー",
   "kind": "weapon",
   "stats": {
     "scienceAtk": 7,
-    "humanitiesAtk": 3
+    "humanitiesAtk": 3,
+    "spd": 1
   },
   "element": "denki",
-  "price": 620,
+  "price": 600,
   "iconKey": "item.common-kaminari-hammer",
-  "blurb": "かみなりを ためこむ おおきな つち。ふると いなずまが はしる。"
+  "areaOrigin": "tokyo",
+  "blurb": "東京[とうきょう]の 浅草[あさくさ]に ある 雷門[かみなりもん]の 大[おお]ちょうちん。ふりおろすと 雷[かみなり]が とどろく。"
 }

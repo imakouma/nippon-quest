@@ -1271,12 +1271,7 @@ function byKind(item: Pick<Item, 'id' | 'kind'>): [ItemShape, Pal] {
   const id = item.id;
   switch (item.kind) {
     case 'weapon':
-      return (
-        weaponDesigns[id] ?? [
-          'sword',
-          /maguro/.test(id) ? pal(NQ.sky) : /dou/.test(id) ? pal(NQ.amber) : pal(NQ.silver),
-        ]
-      );
+      return weaponDesigns[id] ?? ['sword', pal(NQ.silver)];
     case 'head':
       return /kubikazari/.test(id) ? ['necklace', pal(NQ.tan, NQ.green)] : ['helmet', pal(NQ.red, NQ.gold)];
     case 'chest':
@@ -1305,7 +1300,7 @@ export function itemIconDesign(item: Pick<Item, 'id' | 'kind'>): {
   if (meisan)
     for (const [re, shape, p] of RULES)
       if (re.test(meisan)) return { shape, pal: typeof p === 'function' ? p(meisan) : p, fallback: false };
-  // そうび・だいじな もの は 種類の かたち（ぬりの ブーツ・マグロの ずつき なども）
+  // 武器はご当地の専用絵、ほかのそうび・だいじなものは種類のかたち
   if (['weapon', 'head', 'chest', 'legs', 'feet', 'key'].includes(item.kind)) {
     const [shape, p] = byKind(item);
     return { shape, pal: p, fallback: false };

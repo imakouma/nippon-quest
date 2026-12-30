@@ -1,14 +1,16 @@
 {
   "$schema": "../../schemas/items.schema.json",
   "id": "common-tetsu-no-ono",
-  "name": "てつのおの",
+  "name": "木曽漆[きそうるし]のおの",
   "kind": "weapon",
   "stats": {
     "scienceAtk": 8,
-    "humanitiesAtk": 2
+    "humanitiesAtk": 2,
+    "scienceDef": 2
   },
   "element": "tsuchi",
   "price": 640,
   "iconKey": "item.common-tetsu-no-ono",
-  "blurb": "やまの かじやが きたえた おの。ずしりと おもい。"
+  "areaOrigin": "nagano",
+  "blurb": "長野[ながの]の 木曽漆器[きそしっき]のように 黒[くろ]と 赤[あか]の うるしを ぬりかさねた 重[おも]い おの。"
 }

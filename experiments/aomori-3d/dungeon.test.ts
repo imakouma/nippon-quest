@@ -1,3 +1,4 @@
+import copperSword from '../../content/items/common-dou-no-ken.json';
 import { test, expect } from 'vitest';
 import { Box3, InstancedMesh } from 'three';
 import { lavaWalls } from './dungeon/basalt';
@@ -14,7 +15,7 @@ test('恐山は本編の全マスと宝箱、出入口、石碑、主の位置�
   expect(plan.event).toEqual({ x: 32, z: 20 });
   expect(plan.boss).toEqual({ x: 34, z: 21 });
   expect(plan.chests.map((c) => [c.id, c.x, c.z, c.item, c.quantity])).toEqual([
-    ['chest_aomori_treasure', 34, 20, 'どうのけん', 1],
+    ['chest_aomori_treasure', 34, 20, copperSword.name, 1],
     ['chest_aomori_dungeon', 41, 5, 'りんご', 2],
     ['chest_aomori_dungeon2', 12, 19, 'りんご', 2],
   ]);

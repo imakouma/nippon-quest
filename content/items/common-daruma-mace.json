@@ -1,0 +1,17 @@
+{
+  "$schema": "../../schemas/items.schema.json",
+  "id": "common-daruma-mace",
+  "name": "高崎[たかさき]だるまづち",
+  "kind": "weapon",
+  "stats": {
+    "scienceAtk": 4,
+    "humanitiesAtk": 4,
+    "scienceDef": 2,
+    "humanitiesDef": 2
+  },
+  "element": "tsuchi",
+  "price": 600,
+  "iconKey": "item.common-daruma-mace",
+  "areaOrigin": "gunma",
+  "blurb": "群馬[ぐんま]の 高崎[たかさき]だるまが おもりの つち。ころんでも おきる だるまが からだを まもる。"
+}

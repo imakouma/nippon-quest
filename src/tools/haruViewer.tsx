@@ -1,6 +1,7 @@
 import { render } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { field, newGame, haruViewer as labels } from '../../content/i18n/ja.json';
+import { setDictionary } from '../ui/i18n';
+import ja, { field, newGame, haruViewer as labels } from '../../content/i18n/ja.json';
 import type { Shape } from '../rendering/aomoriAvatar/portrait';
 import { BARBER_HAIR, HERO_HAIR_STYLES, type HeroAppearance } from '../rendering/characters';
 import { HARU_APPEARANCE } from '../shared/haruAppearance';
@@ -11,6 +12,7 @@ import { HaruWardrobe } from './haruWardrobe';
 import { walkPreview } from './haruStage';
 import './haruViewer.css';
 
+setDictionary(ja);
 const barber = new URLSearchParams(location.search).get('barber') === '1';
 const wardrobe = !barber && new URLSearchParams(location.search).get('equipment') === '1';
 const steps = barber ? STEPS.filter(({ label }) => label === 'hair') : STEPS;

@@ -77,7 +77,7 @@ test('A案の詳細を保ち、装備をクリックとドラッグで追加・�
   await expect(storedWeapon).toHaveCount(0);
   await bag.getByRole('button', { name: 'そうび', exact: true }).click();
   await page.keyboard.press('ArrowDown');
-  await expect(bag.locator('.nq-party-info')).toContainText('れんしゅうの ぼう');
+  await expect(bag.locator('.nq-party-info')).toContainText('りんごのぼう');
   await expect(bag.locator('.nq-bag-detail-count')).toHaveText('×1');
   await expect(bag.locator('.nq-bag-detail-kind')).toContainText('ぶき');
   await expect(bag.locator('.nq-bag-effects')).toContainText('こうか');
@@ -137,7 +137,7 @@ test('A案の詳細を保ち、装備をクリックとドラッグで追加・�
   await storedWeapon.click();
   await storedWeapon.press('Enter');
   await storedWeapon.press('Space');
-  await expect(bag.locator('.nq-party-info')).toContainText('れんしゅうの ぼう');
+  await expect(bag.locator('.nq-party-info')).toContainText('りんごのぼう');
   await expect(bag.getByRole('status')).toHaveCount(0);
   await expect(bag.locator('.nq-bag-grid [data-bag-key="hero"]')).not.toHaveClass(/nq-bag-drop-ok/);
   await expect(bag.locator('.nq-bag-empty[data-cell-x="0"][data-cell-y="2"]')).toHaveClass(/nq-bag-drop-ok/);
@@ -147,7 +147,7 @@ test('A案の詳細を保ち、装備をクリックとドラッグで追加・�
   await bag.getByRole('button', { name: 'そうびする', exact: true }).click();
   const weapon = bag.locator('.nq-bag-grid [data-bag-key="eq:weapon"]');
   await expect(weapon).toBeVisible();
-  await expect(bag.locator('.nq-party-info')).toContainText('れんしゅうの ぼう');
+  await expect(bag.locator('.nq-party-info')).toContainText('りんごのぼう');
   await bag.locator('.nq-bag-toggle').click();
   await expect(storedWeapon).toBeVisible();
   await storedWeapon.dragTo(bag.locator('.nq-bag-empty[data-cell-x="0"][data-cell-y="2"]'));

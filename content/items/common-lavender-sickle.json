@@ -1,0 +1,16 @@
+{
+  "$schema": "../../schemas/items.schema.json",
+  "id": "common-lavender-sickle",
+  "name": "富良野[ふらの]の花[はな]がま",
+  "kind": "weapon",
+  "stats": {
+    "scienceAtk": 4,
+    "humanitiesAtk": 5,
+    "spd": 2
+  },
+  "element": "mori",
+  "price": 550,
+  "iconKey": "item.common-lavender-sickle",
+  "areaOrigin": "hokkaido",
+  "blurb": "北海道[ほっかいどう]の 富良野[ふらの]に さく ラベンダー。むらさきの 花[はな]が ゆれる かるい かま。"
+}
