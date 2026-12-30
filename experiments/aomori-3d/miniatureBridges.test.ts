@@ -45,8 +45,13 @@ test('全国のミニチュア橋の両岸と、既存の道までの接続を�
     approaches += ends.length;
     connections += paths.length;
     for (const end of ends) {
-      if (bridgeSites[end.landmark] && paths.some((path) => path[0] === end))
-        connected.set(end.landmark, (connected.get(end.landmark) ?? 0) + 1);
+      expect
+        .soft(
+          paths.some((path) => path[0] === end),
+          end.landmark,
+        )
+        .toBe(true);
+      if (bridgeSites[end.landmark]) connected.set(end.landmark, (connected.get(end.landmark) ?? 0) + 1);
     }
     for (const line of paths) {
       const goal = line.at(-1)!;
@@ -63,11 +68,11 @@ test('全国のミニチュア橋の両岸と、既存の道までの接続を�
       }
     }
   }
-  expect(Object.keys(bridgeSites)).toHaveLength(29);
+  expect(Object.keys(bridgeSites)).toHaveLength(52);
   for (const name of Object.keys(bridgeSites)) expect.soft(connected.get(name) ?? 0, name).toBe(2);
   expect(areas.size).toBe(47);
   expect(approaches).toBeGreaterThanOrEqual(354);
-  expect(connections).toBeGreaterThan(240);
+  expect(connections).toBe(approaches);
 }, 120000);
 
 test('全国の橋桁を水面より高い位置で端から端までたどれる', () => {
