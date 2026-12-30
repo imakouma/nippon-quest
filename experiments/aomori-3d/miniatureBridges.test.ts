@@ -1,3 +1,4 @@
+import { walkBridges, bridgeTile } from '../../src/core/world/walkBridges';
 import { bridgeSites } from './bridgeSites';
 import { modelFor } from './architecture';
 import { Raycaster, Vector3 } from 'three';
@@ -37,8 +38,25 @@ test('全国のミニチュア橋の両岸と、既存の道までの接続を�
   for (const id of regionIds) {
     const f = createField(id);
     const world = new Scenery();
-    const { ends, bounds } = buildLandmarks(world, new Scenery(), f);
+    const { ends, bounds, decks } = buildLandmarks(world, new Scenery(), f);
     if (!ends.length) continue;
+    for (const o of f.landmarks) {
+      const site = walkBridges[o.name];
+      if (!site) continue;
+      for (let i = -2; i <= 2; i++) {
+        const tile = bridgeTile(site, i);
+        expect.soft(f.walkable(tile), o.name + ' ' + i).toBe(true);
+        expect(f.height(tile.x, tile.z)).toBe(0);
+      }
+      const box = bounds[f.landmarks.indexOf(o)]!;
+      const size = box.getSize(new Vector3());
+      expect.soft(Math.min(size.x, size.z), o.name).toBeGreaterThanOrEqual(1.5);
+    }
+    for (const { heights } of decks) {
+      expect(heights[32], id).toBeGreaterThan(0.3);
+      for (let i = 1; i < heights.length; i++)
+        expect(Math.abs(heights[i]! - heights[i - 1]!), id).toBeLessThan(0.19);
+    }
     areas.add(id.split('-')[0]!);
     const obstacles = [...bounds, ...buildBuildings(world, f, bounds, true)];
     const paths = bridgePaths(f, ends, obstacles);

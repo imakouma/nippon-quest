@@ -1,3 +1,4 @@
+import { walkBridges, bridgeTile } from '../../src/core/world/walkBridges';
 import { bridgeSites } from './bridgeSites';
 import * as T from 'three';
 import { landmarkPlacementScale } from '../../src/core/world/landmarkFootprint';
@@ -19,7 +20,7 @@ export function placeLandmark(object: (typeof field.landmarks)[number], source =
     row = Math.floor(y / tileSize);
   const ground = tileAt(col, row) === 3 ? -0.13 : height(col, row);
   const unit = landmarkPlacementScale(object.properties) / tileSize;
-  const width = artwork.frame.w * unit;
+  let width = artwork.frame.w * unit;
   const bounds = new T.Box3().setFromObject(model);
   const size = bounds.getSize(new T.Vector3());
   const ratio = width / size.x;
@@ -57,10 +58,15 @@ export function placeLandmark(object: (typeof field.landmarks)[number], source =
   if (site && model.userData.bridgeEnds) {
     const [cx, cz, turn] = site;
     const level = height(cx, cz);
+    if (walkBridges[name]) {
+      width = 4;
+      depth = 1.65;
+      model.scale.set(width / size.x, width / size.x, depth / size.z);
+    }
     const mid = bounds.getCenter(new T.Vector3()).multiply(model.scale);
     if (turn) model.rotation.y = Math.PI / 2;
     mid.applyQuaternion(model.quaternion);
-    model.position.set(cx - mid.x, level - bounds.min.y * scaleY, cz - mid.z);
+    model.position.set(cx - mid.x, level - bounds.min.y * model.scale.y, cz - mid.z);
     const span = turn ? width : depth;
     return {
       model,
@@ -77,6 +83,7 @@ export function placeLandmark(object: (typeof field.landmarks)[number], source =
 export function buildLandmarks(world: Scenery, fixtures: Scenery, source = field) {
   const { fieldWidth, landmarks } = source;
   const ends: { x: number; z: number; landmark: string }[] = [];
+  const decks: { site: NonNullable<(typeof walkBridges)[string]>; heights: number[] }[] = [];
   const occupied = new Set<number>();
   const bounds: T.Box3[] = [];
   for (const object of landmarks) {
@@ -96,6 +103,22 @@ export function buildLandmarks(world: Scenery, fixtures: Scenery, source = field
         quay.position.y -= extra / 2;
       }
     }
+    const site = walkBridges[object.name];
+    if (site) {
+      const ray = new T.Raycaster();
+      ray.ray.direction.set(0, -1, 0);
+      // Follow the continuous walking surface below cables and overhead braces.
+      let previous = 0;
+      const heights = Array.from({ length: 65 }, (_, i) => {
+        const { x, z } = bridgeTile(site, i / 16 - 2);
+        ray.ray.origin.set(x, previous + 0.18, z);
+        previous = ray.intersectObject(model)[0]?.point.y ?? 0;
+        return previous;
+      });
+      // Blend the small step at the joints between deck sections.
+      const smooth = heights.map((h, i) => ((heights[i - 1] ?? h) + 2 * h + (heights[i + 1] ?? h)) / 4);
+      decks.push({ site, heights: smooth });
+    }
     batch.model(model);
     for (const point of model.userData.bridgeEnds ?? []) {
       const { x, z } = model.localToWorld(new T.Vector3().fromArray(point));
@@ -109,5 +132,5 @@ export function buildLandmarks(world: Scenery, fixtures: Scenery, source = field
         occupied.add(z * fieldWidth + x);
     }
   }
-  return { occupied, bounds, ends };
+  return { occupied, bounds, ends, decks };
 }

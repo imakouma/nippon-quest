@@ -1,3 +1,4 @@
+import { walkBridges, bridgeTile } from '../../core/world/walkBridges';
 import type Phaser from 'phaser';
 import inscriptions from '../../../content/field-landmark-inspections.json';
 import { ROAD_TILE, STAIRS_TILE } from '../../core/world/ground';
@@ -75,6 +76,16 @@ export function addRealWorldLandmarks(
                 : t('field.landmarkInspectionArea', { area: description.area }),
           },
         ]));
+    const crossing = walkBridges[object.name];
+    if (crossing) {
+      for (let step = -1; step <= 1; step++) {
+        const { x, z } = bridgeTile(crossing, step);
+        if (map.getTileAt(x, z, true, 'background')?.index === 3) collision?.removeTileAt(x, z);
+      }
+      const [x, z] = crossing;
+      if (inspect && !signs.has(z * map.width + x)) signs.set(z * map.width + x, inspect);
+      continue;
+    }
     const base = landmarkBaseTiles(object.x, object.y, frame.w * scale, map.tileWidth, terrain);
     for (const tile of base) {
       const ground = map.getTileAt(tile % map.width, Math.floor(tile / map.width), true, 'background')?.index;

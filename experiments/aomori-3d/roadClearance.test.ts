@@ -1,3 +1,4 @@
+import { walkBridges } from '../../src/core/world/walkBridges';
 import { Box3 } from 'three';
 import { expect, test } from 'vitest';
 import { ROAD_TILE, STAIRS_TILE } from '../../src/core/world/ground';
@@ -14,7 +15,10 @@ test.each(regionIds)('%s の名所・町・駅・建物が道と階段をふさ�
     for (let z = Math.floor(box.min.z + 0.501); z < box.max.z + 0.499; z++)
       for (let x = Math.floor(box.min.x + 0.501); x < box.max.x + 0.499; x++) {
         const tile = field.tileAt(x, z);
-        if (tile === ROAD_TILE || tile === STAIRS_TILE) hits.push(name + ' ' + x + ',' + z);
+        if (tile !== ROAD_TILE && tile !== STAIRS_TILE) continue;
+        // A crossing can meet a road, provided that it remains passable.
+        if (walkBridges[name] && field.walkable({ x, z })) continue;
+        hits.push(name + ' ' + x + ',' + z);
       }
   }
   const landmarks: Box3[] = [];
