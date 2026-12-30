@@ -1,7 +1,7 @@
 import weights from '../../../content/character-weights.json';
 import { resolveCharacterBodySize } from '../../core/content/characterBodySizes';
 import type { ContentIndex } from '../../core/content/loader';
-import type { Item, Monster, Motif } from '../../core/content/schemas';
+import type { Item, Motif } from '../../core/content/schemas';
 import { canUse, EQUIP_SLOTS, equipSetProgress, isEquip } from '../../core/progression/inventory';
 import { monsterSize } from '../../core/progression/bag';
 import { specialtyTreasureBonus } from '../../core/progression/specialty';
@@ -245,8 +245,6 @@ export interface MenuViewInput {
   getStats: () => HeroStats;
   revealAll: boolean;
   bank?: QuestionBank;
-  heroArt: (look: HeroLook) => string;
-  monsterArt: (monster: Monster) => string;
 }
 
 type BarberRow = MenuEntry & { appearance: HeroLook; action: { label: string; ok: boolean } | null };
@@ -293,8 +291,8 @@ export function buildMenuView(input: MenuViewInput): MenuView {
       monsters.flatMap(({ m }) => (m.evolution ? [[m.evolution.to, m.id] as const] : [])),
     );
     const families = new Map<string, string[]>();
-    for (const { m, referencePath } of monsters) {
-      if (referencePath || families.has(m.id) || parents.has(m.id)) continue;
+    for (const { m, planned } of monsters) {
+      if (planned || families.has(m.id) || parents.has(m.id)) continue;
       const family = [m.id];
       let next = m.evolution?.to;
       while (next && content.monsters.has(next) && !family.includes(next)) {
@@ -302,11 +300,11 @@ export function buildMenuView(input: MenuViewInput): MenuView {
         next = content.monsters.get(next)?.evolution?.to;
       }
       for (const form of plannedEvolutionForms.get(m.id) ?? []) {
-        if (!content.monsters.has(form.id)) family.push(form.id);
+        if (!content.monsters.has(form)) family.push(form);
       }
       for (const id of family) families.set(id, family);
     }
-    const entries = monsters.map(({ m, known, referencePath }, index): MenuEntry => {
+    const entries = monsters.map(({ m, known }, index): MenuEntry => {
       const region = dexRegionOf(m.area);
       const height = resolveCharacterBodySize(m.id)?.heightCm;
       const weight = (weights as Readonly<Record<string, number>>)[m.id];
@@ -328,7 +326,6 @@ export function buildMenuView(input: MenuViewInput): MenuView {
         name: known ? m.name : unknown,
         group: region.id,
         groupLabel: t(region.nameKey),
-        getIcon: referencePath ? undefined : () => input.monsterArt(m),
         bagSize: monsterSize(m.id, content.monsters),
         known,
         right: t('field.dexNo', { n: String(index + 1).padStart(3, '0') }),
@@ -337,7 +334,6 @@ export function buildMenuView(input: MenuViewInput): MenuView {
           element: m.element,
           facts: known ? facts : facts.map(({ label }) => ({ label, value: '？' })),
           family: families.get(m.id) ?? [],
-          referenceSheet: referencePath && existingAssetUrl(referencePath),
         },
         lines: [],
         blurb: known ? m.dexBlurb : undefined,

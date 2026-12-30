@@ -1,3 +1,4 @@
+import { MonsterThumbnail } from './MonsterThumbnail';
 import type { Combatant } from '../../core/battle/types';
 import type { EnemyView } from '../battle/store';
 import ja from '../../../content/i18n/orchard-battle.json';
@@ -36,7 +37,7 @@ function Health({ actor }: { actor: PlateActor }) {
 
 type Slot = 'enemy' | 'player' | 'ally' | 'left' | 'right' | 'reserve';
 
-export function Status({ actor, side, portrait }: { actor: PlateActor; side: Slot; portrait?: string }) {
+export function Status({ actor, side, monsterId }: { actor: PlateActor; side: Slot; monsterId?: string }) {
   const name = displayText(actor.name);
   const nameLimit = side === 'left' || side === 'right' || side === 'reserve' ? 4.5 : 6;
   return (
@@ -45,7 +46,7 @@ export function Status({ actor, side, portrait }: { actor: PlateActor; side: Slo
       aria-label={name}
       aria-description={side === 'ally' ? ja.lead : undefined}
     >
-      {side === 'reserve' && portrait && <img class="portrait" alt="" src={portrait} />}
+      {side === 'reserve' && monsterId && <MonsterThumbnail className="portrait" id={monsterId} />}
       <div class="stats">
         <div class="row">
           {side === 'player' ? (

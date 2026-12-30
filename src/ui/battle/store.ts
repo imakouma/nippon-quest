@@ -155,7 +155,7 @@ export interface BannerView {
     before: number;
     after: number;
     total: number;
-    slots: { number: number; known: boolean; target: boolean; art?: string }[];
+    slots: { id: string; number: number; known: boolean; target: boolean }[];
   };
 }
 
@@ -200,9 +200,9 @@ export interface ResultView {
   needNext: number;
   /** 勝利後の仲間化オファー（はい/いいえ） */
   recruitName?: string;
-  recruitArt?: string;
+  recruitId?: string;
   recruitPhase?: boolean;
-  capturedTalisman?: { id: string; name: string; icon: string; monsterName: string; monsterArt: string };
+  capturedTalisman?: { id: string; name: string; icon: string; monsterName: string; monsterId: string };
   goldLost: number;
   /** れんぞく せいかいの ボーナス（けいけんち・おかねの 倍率）と いちばん 長かった コンボ */
   bonus: number;

@@ -1,7 +1,6 @@
 import type { BattleSummary } from '../../core/progression/battleResult';
 import type { ContentIndex } from '../../core/content/loader';
 import type { GameState } from '../../core/state/schema';
-import { monsterMenuArtUrl } from '../../rendering/menuArt';
 import { monsterCatalog } from '../overworld/catalogs';
 
 /** 図鑑への初登録と仲間化が同じ戦闘で確定したときだけ表示する。 */
@@ -53,16 +52,5 @@ export function prepareNewDexCelebration(
 ) {
   if (!shouldCelebrateNewRecruit(outcome, monsterId, game.dex.monsters)) return null;
   const catalog = monsterCatalog(content, game, false);
-  const page = buildDexPage(catalog, monsterId, ({ m }) => m.id);
-  if (!page) return null;
-  return {
-    ...page,
-    slots: page.slots.map((slot) => {
-      const monster = content.monsters.get(slot.id);
-      return {
-        ...slot,
-        art: monster && (slot.known || slot.target) ? monsterMenuArtUrl(monster) : undefined,
-      };
-    }),
-  };
+  return buildDexPage(catalog, monsterId, ({ m }) => m.id);
 }

@@ -95,6 +95,8 @@ export function createFieldRenderer(
   source = field,
 ) {
   const { start, height } = source;
+  let decks: ReturnType<typeof buildLandmarks>['decks'] = [];
+
   const renderer = new T.WebGLRenderer({ canvas, context, antialias: true, alpha: false });
   const draw = sceneDraw(renderer, 1600000);
   // Keep the shadow texels fixed during a step. Follow in whole neighbourhoods.
@@ -143,7 +145,8 @@ export function createFieldRenderer(
     scene.add(layout.ground, layout.river.group);
     updateWater = layout.river.animate;
   } else {
-    const { occupied, bounds, ends } = buildLandmarks(ground, fixtures, source);
+    const { occupied, bounds, ends, decks: profiles } = buildLandmarks(ground, fixtures, source);
+    decks = profiles;
     landmarks = bounds;
     const terrain = new Scenery();
     const buildingBounds = buildBuildings(ground, source, bounds, true, bossProps);
@@ -245,7 +248,20 @@ export function createFieldRenderer(
       canvas.dataset.view = view;
       lastView = view;
     }
-    const { x, y, z, facing, phase, moving } = advance?.(delta) ?? pose;
+    const { x, y: baseY, z, facing, phase, moving } = advance?.(delta) ?? pose;
+    let y = baseY;
+    for (const {
+      site: [cx, cz, vertical],
+      heights,
+    } of decks) {
+      const along = vertical ? z - cz : x - cx,
+        across = Math.abs(vertical ? x - cx : z - cz);
+      if (Math.abs(along) > 2 || across >= 1) continue;
+      const n = (along + 2) * 16,
+        i = Math.min(63, Math.floor(n));
+      y += T.MathUtils.lerp(heights[i]!, heights[i + 1]!, n - i) * (1 - across);
+      break;
+    }
     if (snapToPlayer || Math.abs(x - sun.target.position.x) > 4 || Math.abs(z - sun.target.position.z) > 4) {
       sun.target.position.set(Math.round(x), 0, Math.round(z));
       sun.position.copy(sun.target.position).add(lightOffset);
@@ -277,7 +293,7 @@ export function createFieldRenderer(
     camera.lookAt(target);
     camera.updateMatrixWorld();
     focus.set(x, y + 0.94, z).applyMatrix4(camera.matrixWorldInverse);
-    draw.render(scene, camera, now, moving || orbit.turning, resized);
+    return draw.render(scene, camera, now, moving || orbit.turning, resized);
   }
   function dispose() {
     hero.dispose();

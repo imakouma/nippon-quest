@@ -2,6 +2,8 @@
 
 Module id: `animation-coverage`
 
+> This is the production record for the original sheets. The current local game renders the 3D cast, including at selection time. The source batches remain available for provenance checks and are excluded from game builds. See [3D coverage](../../tasks/3d-inventory-20261229.md).
+
 ## Objective
 
 Create a deterministic coverage contract for the 111 IDs assigned to `batch-01` so later production work cannot silently omit, duplicate, or misclassify a character.

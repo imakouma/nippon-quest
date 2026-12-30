@@ -7,36 +7,30 @@ type Battle = Phaser.Scene & {
 };
 
 for (const id of ['iwate-kagurabi', 'iwate-izumiko', 'iwate-kodamaru']) {
-  test(`${id}: 配信用の画像を戦闘で表示し、設定身長の大きさを保つ`, async ({ page }, testInfo) => {
+  test(`${id}: 戦闘に3Dモデルを表示し、設定身長の大きさを保つ`, async ({ page }, testInfo) => {
     test.setTimeout(90_000);
     const errors: string[] = [];
     const loaded: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    page.on('response', (response) => {
-      if (response.url().endsWith(`/assets/sprites/monsters/${id}.webp`) && response.ok())
-        loaded.push(response.url());
-      if (response.url().includes('/assets/sprites/monsters/') && !response.ok())
-        errors.push(`${response.status()} ${response.url()}`);
+    page.on('request', (req) => {
+      if (req.url().includes('/assets/sprites/')) loaded.push(req.url());
     });
     await page.goto(`/?debug=battle&enemy=${id}&lv=1`);
     await expect(page.locator('.nq-box-text')).toBeVisible({ timeout: 60_000 });
     const image = await page.evaluate(() => {
-      // ローカル検証用APIで、実際に描画されたテクスチャを確認する。
       const game = (window as unknown as { __nq: Phaser.Game }).__nq;
       const battle = game.scene.getScene('Battle') as Battle;
       const sprite = battle.enemySprite;
-      const source = sprite.texture.getSourceImage() as HTMLImageElement;
       const bounds = sprite.getData('visibleBodyBounds') as PixelBounds;
       return {
-        sourceWidth: source.naturalWidth,
         width: sprite.displayWidth,
         height: sprite.displayHeight,
         bodyHeight: bounds.height * sprite.scaleY,
         targetBodyHeight: sprite.getData('targetBodyHeight') as number,
       };
     });
-    expect(loaded).toHaveLength(1);
-    expect(image.sourceWidth).toBeGreaterThan(32);
+    await expect(page.locator(`.nq-orchard-field[data-enemy="${id}"] canvas`)).toBeVisible();
+    expect(loaded).toEqual([]);
     expect(image.bodyHeight).toBeGreaterThanOrEqual(image.targetBodyHeight * 0.949);
     expect(image.bodyHeight).toBeLessThanOrEqual(image.targetBodyHeight * 1.001);
     expect(image.targetBodyHeight).toBeGreaterThanOrEqual(60);

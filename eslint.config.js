@@ -14,6 +14,7 @@ export default tseslint.config(
   {
     ignores: [
       'dist/**',
+      '.vercel/output/**',
       '.cache/**',
       'node_modules/**',
       'coverage/**',

@@ -1,13 +1,8 @@
 import type Phaser from 'phaser';
 import type { GameState } from '../../core/state/schema';
-import { addSheet } from '../../rendering/sheet';
-import { HERO_DETAIL_W, HERO_DETAIL_H, heroDetailSheet } from '../../rendering/heroHighDetail';
-import {
-  HERO_BATTLE_SEQUENCES,
-  heroKey,
-  heroLook,
-  type HeroBattleAnimation,
-} from '../../rendering/characters';
+import { addPoseTexture } from '../../rendering/sheet';
+import { HERO_DETAIL_W, HERO_DETAIL_H } from '../../rendering/heroHighDetail';
+import { HERO_BATTLE_SEQUENCES, heroKey, type HeroBattleAnimation } from '../../rendering/characters';
 
 type BattleImage = Phaser.GameObjects.Image;
 
@@ -17,13 +12,7 @@ export function prepareHeroBattleTexture(
 ): string {
   const { appearance, equipment } = player;
   const key = heroKey(appearance, equipment, true) + '.rear';
-  addSheet(
-    textures,
-    key,
-    () => heroDetailSheet(heroLook(appearance, equipment), 'rear'),
-    HERO_DETAIL_W,
-    HERO_DETAIL_H,
-  );
+  addPoseTexture(textures, key, HERO_DETAIL_W, HERO_DETAIL_H, 6);
   return key;
 }
 

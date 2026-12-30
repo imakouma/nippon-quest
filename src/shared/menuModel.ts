@@ -98,7 +98,6 @@ export interface MenuEntry {
     element: string;
     facts: { label: string; value: string }[];
     family: string[];
-    referenceSheet?: string;
   };
   tag?: string;
   sub?: string;
@@ -109,6 +108,7 @@ export interface MenuEntry {
 
 export interface MenuPartyMember {
   id: string;
+  monsterId?: string;
   name: string;
   art?: string;
   hp: number;

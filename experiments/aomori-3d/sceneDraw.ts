@@ -8,9 +8,10 @@ export function sceneDraw(renderer: T.WebGLRenderer, maxPixels: number) {
   return {
     maxPixels: frames ? 90_000 : maxPixels,
     render(scene: T.Scene, camera: T.Camera, now: number, moving: boolean, resized: boolean) {
-      if (frames && !frames.ready(now, moving, resized)) return;
+      if (frames && !frames.ready(now, moving, resized)) return false;
       renderer.render(scene, camera);
       frames?.submitted(now);
+      return true;
     },
     dispose: () => frames?.dispose(),
   };

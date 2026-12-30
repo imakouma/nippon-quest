@@ -1,3 +1,4 @@
+import { walkBridges, bridgeTile } from '../../src/core/world/walkBridges';
 import type { Box3 } from 'three';
 import { ROAD_TILE, STAIRS_TILE } from '../../src/core/world/ground';
 import type { createField, Point } from './fieldModel';
@@ -15,6 +16,14 @@ export function bridgePaths(f: ReturnType<typeof createField>, ends: Point[], ob
       for (let x = Math.ceil(b.min.x - 0.16); x <= b.max.x + 0.16; x++) blocked.add(z * w + x);
   }
   for (const o of f.objects) if (o.type !== 'spawn') blocked.add((o.y / f.tileSize) * w + o.x / f.tileSize);
+  for (const o of f.landmarks) {
+    const site = walkBridges[o.name];
+    if (!site) continue;
+    for (const k of [-2, 2]) {
+      const { x, z } = bridgeTile(site, k);
+      blocked.delete(z * w + x);
+    }
+  }
   function clear(x: number, z: number) {
     const tile = f.tileAt(x, z);
     return (

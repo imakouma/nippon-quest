@@ -1,5 +1,3 @@
-import { loadMichiruDetail } from '../rendering/michiruDetail';
-import { loadHeroDetail } from '../rendering/heroHighDetail';
 import Phaser from 'phaser';
 import { fetchReader } from '../core/content/loader';
 import { PIXEL_FONT_NAME } from '../ui/fonts';
@@ -38,7 +36,6 @@ export class BootScene extends Phaser.Scene {
 
   preload(): void {
     const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-    // 画像はまだプレースホルダ。Step 4 以降で本物のアトラス／タイルセットを読み込む
     this.load.on('progress', (v: number) => this.game.events.emit('boot:progress', v));
     this.load.setBaseURL(base);
   }
@@ -49,7 +46,7 @@ export class BootScene extends Phaser.Scene {
     // main.ts が単一Promiseで背景読込し、開始・続行時に同じ結果を再利用する。
     const read = fetchReader(`${base}/content`);
     try {
-      const visuals = Promise.all([waitForFont(), loadHeroDetail(base), loadMichiruDetail(base)]);
+      const visuals = waitForFont();
       const [dict, grades, proper, assets] = await Promise.all([
         read('i18n/ja.json'),
         read('i18n/kanji-grades.json'),

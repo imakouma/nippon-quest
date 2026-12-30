@@ -4,7 +4,7 @@ import type { GameState } from '../../core/state/schema';
  * ロジックは持たない。Overworld シーンが props を渡して render する。
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { michiruArtUrl } from '../../rendering/overworld/fieldArt';
+import { michiruArtUrl } from '../../rendering/actorPortraits';
 import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
 import { RubyLabel } from '../RubyLabel';

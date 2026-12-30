@@ -10,7 +10,6 @@ import { buildRuntimeRoadmapViewModel } from '../../src/scenes/overworld/roadmap
 import { buildMenuView, menuTabs } from '../../src/scenes/overworld/menuEntries';
 import { bundledFetchReader, loadContent, type ContentIndex } from '../../src/core/content/loader';
 import { unitSchema } from '../../src/core/content/schemas';
-import { monsterMenuArtUrl } from '../../src/rendering/menuArt';
 import { MistakeNotebook } from '../../src/ui/field/MistakeNotebook';
 import { QuestionBank } from '../../src/questions/engine/bank';
 import { useTerrain } from '../../src/ui/field/journalMapTerrain';
@@ -246,8 +245,6 @@ export function TrialMenu({ screen, reward, show, tile, orbit, grid, toggleGrid,
             tab,
             getStats: () => trialGame.player.baseStats,
             revealAll: false,
-            heroArt: () => party[0]!.art ?? '',
-            monsterArt: monsterMenuArtUrl,
           })
         : undefined,
     [catalog, tab, wantsCatalog],

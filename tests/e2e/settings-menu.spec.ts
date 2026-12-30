@@ -74,7 +74,14 @@ test('カードで変更した音量と移動操作の設定が保存される',
   await page.keyboard.up('z');
   await expect(soundCard).toBeFocused();
   await openCard('そうさ');
+  const practice = settings.locator('.nq-settings-preview canvas');
+  await expect(practice).toHaveAttribute('data-practice-tile', '25,35', { timeout: 30_000 });
   await settings.getByRole('button', { name: 'じゅうじキー' }).click();
+  await expect(settings.locator('.nq-direction-pad')).toBeVisible();
+  const contextLost = () =>
+    practice.evaluate((canvas: HTMLCanvasElement) => canvas.getContext('webgl2')!.isContextLost());
+  expect(await contextLost()).toBe(false);
+  await expect(page.locator('#nq-3d-error')).toHaveCount(0);
   const preview = settings.locator('.nq-settings-preview');
   const sliders = settings.getByRole('slider');
   const initialX = await sliders.nth(0).inputValue();
@@ -124,16 +131,14 @@ test('カードで変更した音量と移動操作の設定が保存される',
   } finally {
     await page.mouse.up();
   }
-  const practice = settings.locator('.nq-settings-preview canvas');
   const bounds = await practice.boundingBox();
   expect(bounds!.width / bounds!.height).toBeCloseTo(16 / 9, 2);
-  const frame = () => practice.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  await expect(practice).toHaveAttribute('data-practice-tile', '25,35', { timeout: 30_000 });
   const down = settings.getByRole('button', { name: 'した', exact: true });
   await down.hover();
-  const beforeWalking = await frame();
   await page.mouse.down();
   try {
-    await expect.poll(frame).not.toBe(beforeWalking);
+    await expect(practice).toHaveAttribute('data-practice-tile', /^25,(?:3[6-9]|[4-9]\d)$/);
   } finally {
     await page.mouse.up();
   }
@@ -146,6 +151,7 @@ test('カードで変更した音量と移動操作の設定が保存される',
   await sliders.nth(3).fill('2');
   await expect(settings.locator('.nq-direction-pad')).toHaveCSS('opacity', '0.02');
   await settings.getByRole('combobox').selectOption('wasd');
+  expect(await contextLost()).toBe(false);
   await back();
   await settings.getByRole('button', { name: 'もどる' }).click();
   await page
@@ -356,6 +362,9 @@ test('縦向き案内をまたいだ長押しは、新しく押すまで歩行�
 test('十字パッドをEnterとSpaceで起動すると一マスずつ移動する', async ({ page }) => {
   test.setTimeout(60_000);
   const canvas = await openFieldWithDirectionPad(page);
+  await expect(page.locator('#aomori-town-3d')).toHaveAttribute('data-field-tile', '25,35', {
+    timeout: 30_000,
+  });
   const pad = page.getByRole('group', { name: 'いどうの じゅうじキー' });
   await pad.getByRole('button', { name: 'みぎ' }).press('Enter');
   await expect(canvas).toHaveAttribute('data-player-tile', '26,35');
@@ -388,45 +397,37 @@ test('十字パッドをEnterとSpaceで起動すると一マスずつ移動す�
     return !field.moving;
   });
 
-  await page.evaluate(() => {
-    const prototype = CanvasRenderingContext2D.prototype;
-    prototype.drawImage = new Proxy(prototype.drawImage, {
-      apply(target, ctx: CanvasRenderingContext2D, args) {
-        const { canvas } = ctx;
-        if (canvas.closest('.nq-settings-practice')) {
-          canvas.dataset.draws = String(Number(canvas.dataset.draws ?? 0) + 1);
-          if (args.length === 9) canvas.dataset.heroX = String(args[5]);
-        }
-        return Reflect.apply(target, ctx, args);
-      },
-    });
-  });
   await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
   await page.getByRole('button', { name: 'せってい', exact: true }).tap();
   const settings = page.getByRole('dialog', { name: 'せってい' });
   await settings.getByRole('button', { name: 'そうさ', exact: true }).tap();
   const practice = settings.locator('.nq-settings-practice canvas').first();
-  const heroX = () => practice.getAttribute('data-hero-x').then(Number);
-  await expect.poll(heroX).toBeGreaterThan(0);
+  await expect(practice).toHaveAttribute('data-practice-tile', '25,35', { timeout: 30_000 });
+  await expect(practice).toHaveAttribute('data-view', '0');
   const idleDraws = await practice.evaluate(async (node) => {
     const canvas = node as HTMLCanvasElement;
-    const draws = () => Number(canvas.dataset.draws);
-    const initialDraws = draws();
+    const gl = canvas.getContext('webgl2')!;
+    let draws = 0;
+    const clear = gl.clear.bind(gl);
+    gl.clear = (bits) => {
+      draws++;
+      clear(bits);
+    };
     for (let frame = 0; frame < 60; frame++) {
       await new Promise<number>((done) => requestAnimationFrame(done));
     }
-    return draws() - initialDraws;
+    gl.clear = clear;
+    return draws;
   });
   expect(idleDraws).toBe(0);
   await settings.getByRole('button', { name: /ためす/ }).tap();
-  const initialX = await heroX();
   const practicePad = settings.getByRole('group', { name: 'いどうの じゅうじキー' });
   await practicePad.getByRole('button', { name: 'みぎ' }).press('Enter');
-  await expect.poll(heroX).toBe(initialX + 16);
+  await expect(practice).toHaveAttribute('data-practice-tile', '26,35');
   await page.evaluate(
     () => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
   );
-  expect(await heroX()).toBe(initialX + 16);
+  await expect(practice).toHaveAttribute('data-practice-tile', '26,35');
   await practicePad.getByRole('button', { name: 'ひだり' }).press('Space');
-  await expect.poll(heroX).toBe(initialX);
+  await expect(practice).toHaveAttribute('data-practice-tile', '25,35');
 });

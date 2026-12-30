@@ -2,7 +2,7 @@
  * メニュー：大きなカテゴリーボタンから、学習・図鑑・道具などの画面へ進む。
  * 操作：矢印で選択 / Z・Enter 決定 / X・Esc ひとつ戻る。
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type {
   MenuEntry,
   MenuHomeKey,
@@ -243,23 +243,8 @@ export function MenuOverlay({
     setSel(index);
   };
 
-  const live = useRef({
-    pick,
-    act,
-    openTab,
-    backToHome,
-    onClose,
-    sel,
-    n: entries.length,
-    home,
-    homeSel,
-    isDex,
-    dexColumns,
-    closeDex: isDex && dexEntry ? closeDex : null,
-    visibleIndexes,
-    visibleSel,
-  });
-  live.current = {
+  const actions = {
+    activateDex,
     pick,
     act,
     openTab,
@@ -275,8 +260,14 @@ export function MenuOverlay({
     visibleIndexes,
     visibleSel,
   };
-  useEffect(() => {
+  const live = useRef(actions);
+  live.current = actions;
+  // Keep the callback stable so opening a model only updates the affected rows.
+  const activateRow = useCallback((index: number) => live.current.activateDex(index), []);
+  // Accept Escape on the first frame, without reusing the field button's opening key.
+  useLayoutEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
+      if (ev.defaultPrevented) return;
       if (ev.repeat && (/^(escape|[ix])$/i.test(ev.key) || (live.current.home && /^z$/i.test(ev.key))))
         return;
       if (ev.target instanceof Element && ev.target.closest('.nq-dex-region') && ev.key !== 'Escape') return;
@@ -550,8 +541,8 @@ export function MenuOverlay({
                       class={`nq-party-list nq-town-list ${isDex ? 'nq-dex-grid nq-dex-numbered' : ''} ${isMistakes ? 'nq-mistake-list' : ''}`}
                       ref={listRef}
                     >
-                      {visibleEntries.map((x) => {
-                        const k = entries.indexOf(x);
+                      {visibleEntries.map((x, i) => {
+                        const k = visibleIndexes[i]!;
                         return (
                           <MenuListRow
                             key={x.key}
@@ -561,7 +552,7 @@ export function MenuOverlay({
                             compactMeta={isMistakes}
                             numberOnly={isDex}
                             onPick={pick}
-                            onActivate={isDex ? activateDex : undefined}
+                            onActivate={isDex ? activateRow : undefined}
                             expanded={isDex ? x.key === dexEntry : undefined}
                           />
                         );
@@ -580,7 +571,6 @@ export function MenuOverlay({
                         <DexTravelRecord
                           entry={e}
                           entries={entries}
-                          pic={pic}
                           onClose={closeDex}
                           onSelect={(index) => {
                             const form = entries[index];

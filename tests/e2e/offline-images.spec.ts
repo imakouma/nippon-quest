@@ -9,7 +9,7 @@ test('本番用の画像はオンラインで表示でき、保存後はオフ�
     .poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), { timeout: 20_000 })
     .toBe(true);
 
-  const portrait = './assets/sprites/monsters/iwate-kagurabi.webp';
+  const portrait = './story/aomori/opening-field-3d.webp';
   const readImage = () =>
     page.evaluate(async (path) => {
       const response = await fetch(path, { cache: 'reload' });
@@ -23,7 +23,7 @@ test('本番用の画像はオンラインで表示でき、保存後はオフ�
   const handled = page.waitForResponse((response) => response.url().endsWith(portrait.slice(1)));
   const online = await readImage();
   expect((await handled).fromServiceWorker()).toBe(true);
-  expect(Math.max(online.width, online.height)).toBe(768);
+  expect(Math.max(online.width, online.height)).toBe(1280);
   await expect
     .poll(() => page.evaluate(async (path) => Boolean(await caches.match(path)), portrait))
     .toBe(true);

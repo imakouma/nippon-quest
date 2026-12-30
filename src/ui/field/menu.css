@@ -2012,17 +2012,31 @@
   border: 1px solid #a58b65;
   background: radial-gradient(ellipse at 50% 74%, #fff0ce, #c9ad83);
 }
-.nq-dex-travel-art img,
-.nq-dex-travel-art canvas {
+.nq-dex-travel-art .nq-model-thumb {
   grid-area: 1 / 1;
-  width: 94%;
-  height: 95%;
-  min-height: 0;
-  object-fit: contain;
-  image-rendering: pixelated;
+  width: 90%;
+  aspect-ratio: 1;
 }
 .nq-dex-travel-art canvas {
-  background: radial-gradient(ellipse at 50% 74%, #fff0ce, #c9ad83);
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  image-rendering: auto;
+  touch-action: none;
+  cursor: grab;
+}
+.nq-dex-travel-art canvas:active {
+  cursor: grabbing;
+}
+.nq-dex-travel-art canvas:focus-visible {
+  outline: 2px solid #68482e;
+  outline-offset: -3px;
+}
+.nq-dex-travel-art.nq-menu-unknown-art {
+  color: #68482e;
+  font-size: clamp(36px, 14cqw, 64px);
 }
 .nq-dex-travel-family,
 .nq-dex-travel-family > span {
@@ -2032,6 +2046,7 @@
   gap: 4px;
 }
 .nq-dex-travel-family button {
+  color: #68482e;
   display: grid;
   place-items: center;
   width: clamp(21px, 7cqw, 36px);
@@ -2045,11 +2060,11 @@
   background: #f0d38c;
   outline: 1px solid #68482e;
 }
-.nq-dex-travel-family button img {
+.nq-dex-travel-family button .nq-model-thumb {
   width: 80%;
   height: 80%;
   object-fit: contain;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 .nq-dex-travel-copy {
   display: grid;
@@ -2093,25 +2108,6 @@
 }
 .nq-dex-travel-memo h3 {
   margin: 3px 0;
-}
-
-.nq-dex-travel-reference {
-  position: relative;
-  overflow: hidden;
-  width: 80%;
-  aspect-ratio: 1;
-}
-.nq-dex-travel-art .nq-dex-travel-reference {
-  width: min(95%, 30cqw);
-}
-.nq-dex-travel-record .nq-dex-travel-reference img {
-  position: absolute;
-  inset: 0 auto auto 0;
-  width: 400%;
-  height: 200%;
-  max-width: none;
-  max-height: none;
-  object-fit: fill;
 }
 
 .nq-dex-travel-body {
@@ -2206,12 +2202,12 @@
   border: 2px solid #505d79;
 }
 
-.nq-menu-party-member img {
+.nq-menu-party-member :is(img, .nq-model-thumb) {
   flex: 0 0 36px;
   width: 36px;
   height: 36px;
   object-fit: contain;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 
 .nq-menu-party-vitals {

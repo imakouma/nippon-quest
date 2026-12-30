@@ -4,15 +4,10 @@ import type { BackdropKind } from '../../rendering/battle/pixelArt';
 import { displayText } from '../ruby';
 import { playSfx } from '../sfx';
 import ja from '../../../content/i18n/orchard-battle.json';
-import aomoriSheet from './cast.webp';
+import { cell, castPortrait } from './castAtlas';
 import './picker.css';
 
 const labels = ja.picker;
-const sheets = import.meta.glob<string>(['./west/*.webp', './east/*.webp'], {
-  eager: true,
-  import: 'default',
-  query: '?url',
-});
 interface Opponent {
   id: string;
   name: string;
@@ -37,29 +32,6 @@ interface PickerProps {
   initiallyOpen: boolean;
   finished: boolean;
   onStart(id: string, ground: BackdropKind): void;
-}
-
-function cell(index: number, columns: number, rows: number) {
-  return {
-    backgroundPosition:
-      ((index % columns) * 100) / (columns - 1) +
-      '% ' +
-      (Math.floor(index / columns) * 100) / (rows - 1) +
-      '%',
-  };
-}
-function portrait(index: number, page: CastPage, transformed = false) {
-  const columns = transformed ? 6 : page.columns;
-  const rows = transformed ? (page.sheet === 'east' ? 4 : 5) : page.rows;
-  const file =
-    page.area === 'aomori' && !transformed
-      ? aomoriSheet
-      : sheets['./' + page.sheet + '/' + (transformed ? 'forms' : page.area) + '.webp'];
-  return {
-    ...cell(index, columns, rows),
-    backgroundImage: file ? 'url(' + file + ')' : undefined,
-    backgroundSize: columns * 100 + '% ' + rows * 100 + '%',
-  };
 }
 
 function Crown() {
@@ -264,7 +236,7 @@ function Choices({
                 setPhase(0);
               }}
             >
-              <span class="picker-portrait" style={portrait(i, page)} />
+              <span class="picker-portrait" style={castPortrait(m.id)} />
               {area !== 0 && (
                 <span
                   class="picker-actor-name"
@@ -283,7 +255,7 @@ function Choices({
       </div>
       <div class="picker-places">
         <div class="picker-picture" style={cell(place, 4, 2)}>
-          <span class="picker-portrait" style={portrait(form?.index ?? who, page, !!form)} />
+          <span class="picker-portrait" style={castPortrait(form?.id ?? selected.id)} />
           <ModelViewer id={form?.id ?? selected.id} name={name} />
           {selected.forms.length > 0 && (
             <button

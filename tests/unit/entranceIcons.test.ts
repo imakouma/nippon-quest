@@ -6,7 +6,6 @@ import {
   INTER_PREFECTURE_ICON_SIZE,
   interPrefectureIconKey,
 } from '../../src/rendering/overworld/entranceIcons';
-import { NQ, NQ48 } from '../../src/rendering/palette';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -49,7 +48,7 @@ describe('県境・実在交通のフィールド入口', () => {
     expect(interPrefectureIconKey(station, false)).toBe('fld.station.shin-aomori.closed');
   });
 
-  it('5種類×開閉の10キーは重複せず、すべて1マスの16pxで描く', () => {
+  it('5種類×開閉の10キーは重複せず、すべて1マスの16pxに対応する', () => {
     const links = [
       { infrastructure: 'landBorder', travelMode: 'walk' },
       { infrastructure: 'bridge', travelMode: 'bicycle' },
@@ -66,61 +65,35 @@ describe('県境・実在交通のフィールド入口', () => {
     expect(INTER_PREFECTURE_ICON_SIZE).toBe(16);
   });
 
-  it('10テクスチャをNQ paletteだけで登録し、閉鎖時は赤い遮断バーを重ねる', () => {
-    interface FakeCanvas {
-      width: number;
-      height: number;
-      getContext(): { fillStyle: string; fillRect(): void };
-    }
-    const draws = new WeakMap<FakeCanvas, string[]>();
-    const registered = new Map<string, { width: number; height: number; colors: string[] }>();
-    vi.stubGlobal('document', {
-      createElement: () => {
-        const colors: string[] = [];
-        const context = {
-          fillStyle: '',
-          fillRect: () => colors.push(context.fillStyle),
-        };
-        const canvas: FakeCanvas = { width: 0, height: 0, getContext: () => context };
-        draws.set(canvas, colors);
-        return canvas;
-      },
-    });
+  it('旧2D画像を描かずに、3Dの入口と移動の判定に必要なキーと大きさだけを登録する', () => {
+    const getContext = vi.fn(() => ({ fillRect: vi.fn() }));
+    vi.stubGlobal('document', { createElement: () => ({ width: 0, height: 0, getContext }) });
+    const registered = new Map<string, number[]>();
     const textures = {
-      exists: () => false,
+      exists: (key: string) => registered.has(key),
       emit: () => undefined,
-      create: (key: string, canvas: FakeCanvas) => {
-        registered.set(key, {
-          width: canvas.width,
-          height: canvas.height,
-          colors: [...(draws.get(canvas) ?? [])],
-        });
+      create: vi.fn((key: string, canvas: HTMLCanvasElement) => {
+        registered.set(key, [canvas.width, canvas.height]);
         return { add: () => undefined };
-      },
+      }),
     };
 
     buildEntranceIcons({ textures } as never);
+    buildEntranceIcons({ textures } as never);
 
-    const town = registered.get('fld.icon.town');
-    expect(town).toBeDefined();
-    expect([town!.width, town!.height]).toEqual([32, 32]);
-    expect(town!.colors.every((color) => NQ48.includes(color))).toBe(true);
-    expect(new Set(town!.colors).size).toBeLessThanOrEqual(15);
-
-    expect(registered.get('fld.station.shin-aomori.open')).toMatchObject({ width: 64, height: 32 });
-    expect(registered.get('fld.station.shin-aomori.closed')).toMatchObject({ width: 64, height: 32 });
-
-    const entries = [...registered].filter(([key]) => key.startsWith('fld.interpref.'));
-    expect(entries).toHaveLength(10);
-    for (const [key, texture] of entries) {
-      expect([texture.width, texture.height], key).toEqual([16, 16]);
-      expect(
-        texture.colors.every((color) => NQ48.includes(color)),
-        key,
-      ).toBe(true);
-      if (key.endsWith('.closed'))
-        expect(texture.colors, key).toEqual(expect.arrayContaining([NQ.red, NQ.cream]));
-      else expect(texture.colors, key).toEqual(expect.arrayContaining([NQ.green, NQ.lime]));
+    expect(registered.get('fld.icon.town')).toEqual([32, 32]);
+    expect(registered.get('fld.ship')).toEqual([32, 24]);
+    for (const key of ['icon.cave', 'icon.castle', 'icon.port', 'pier.h', 'pier.v']) {
+      expect(registered.get('fld.' + key), key).toEqual([16, 16]);
     }
+    for (const state of ['open', 'closed']) {
+      expect(registered.get('fld.station.shin-aomori.' + state)).toEqual([64, 32]);
+      expect(registered.get('fld.gate.' + state)).toEqual([16, 16]);
+      for (const kind of ['gate', 'bridge', 'tunnel', 'rail', 'ferry']) {
+        expect(registered.get('fld.interpref.' + kind + '.' + state)).toEqual([16, 16]);
+      }
+    }
+    expect(textures.create).toHaveBeenCalledTimes(21);
+    expect(getContext).not.toHaveBeenCalled();
   });
 });

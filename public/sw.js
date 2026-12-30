@@ -1,5 +1,5 @@
 const APP_CACHE_PREFIX = 'nihonquest-app-';
-const APP_CACHE = `${APP_CACHE_PREFIX}v2`;
+const APP_CACHE = `${APP_CACHE_PREFIX}v3`;
 const APP_ROOT = new URL('./', self.registration.scope).href;
 const APP_SHELL = [
   new URL('manifest.webmanifest', APP_ROOT).href,

@@ -192,91 +192,72 @@ test('バトル：報酬のあとに、キャラが動く仲間加入演出を�
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
   await start(page, 1, true);
   // ゲームが保存したコマンド待ちの戦闘を、通常の「つづきから」で開き直す。
-  let releaseBossSheet!: () => void;
-  const bossSheetGate = new Promise<void>((resolve) => {
-    releaseBossSheet = resolve;
+  const legacyRequests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/assets/sprites/')) legacyRequests.push(request.url());
   });
-  let bossSheetRequests = 0;
-  await page.route('**/aomori-nebuta-musha-v1.png', async (route) => {
-    bossSheetRequests++;
-    await bossSheetGate;
-    await route.continue();
-  });
-  let markerPosition: number[] | undefined;
-  try {
-    await page.goto('/');
-    await page.getByRole('menuitem', { name: 'つづきから' }).click();
-    await page.getByRole('button', { name: /スロット 1/ }).click();
-    await expect(page.locator('.nq-box-text')).toContainText('リンゴロン', { timeout: 30_000 });
-    await expect(page.locator('.nq-box-next')).toBeVisible();
-    await page.locator('.nq-box').click();
-    await expect(page.locator('.nq-cmd[data-cmd="skill"]')).toBeVisible();
+  await page.goto('/');
+  await page.getByRole('menuitem', { name: 'つづきから' }).click();
+  await page.getByRole('button', { name: /スロット 1/ }).click();
+  await expect(page.locator('.nq-box-text')).toContainText('リンゴロン', { timeout: 30_000 });
+  await expect(page.locator('.nq-box-next')).toBeVisible();
+  await page.locator('.nq-box').click();
+  await expect(page.locator('.nq-cmd[data-cmd="skill"]')).toBeVisible();
 
-    const deadline = Date.now() + 180_000;
-    while (Date.now() < deadline && !(await page.locator('.nq-result').isVisible())) {
-      // 自分の ターンが 来たら わざを選んで1問答える。タップ待ちの 文は すすめる
-      if (await page.locator('.nq-cmd[data-cmd="skill"]').isVisible())
-        await useFirstAvailableSkill(page).catch(() => undefined);
-      else if (await page.locator('.nq-box-next').isVisible())
-        await page
-          .locator('.nq-box')
-          .click({ timeout: 1_000 })
-          .catch(() => undefined);
-      await page.waitForTimeout(250);
-    }
-    await expect(page.locator('.nq-result')).toBeVisible();
-    const result = page.getByRole('dialog');
-    await expect(result).toHaveAttribute('aria-modal', 'true');
-    await expect(result.getByRole('button')).toBeFocused();
-
-    await expect(page.locator('.nq-recruit-scene')).toHaveCount(0);
-    await page.keyboard.press('Shift+Tab');
-    await expect(result.getByRole('region', { name: 'てに いれた もの' })).toBeFocused();
-    await page.keyboard.press('z');
-    const recruit = page.locator('.nq-recruit-scene');
-    await expect(recruit).toBeVisible();
-    await expect(recruit).toHaveAttribute('aria-modal', 'true');
-    await expect(recruit.getByRole('button').first()).toBeFocused();
-    await page.keyboard.press('Tab');
-    await expect(recruit.getByRole('button').nth(1)).toBeFocused();
-    await expect(recruit.getByRole('button').nth(1)).toHaveClass(/nq-focus/);
-    await page.keyboard.press('Shift+Tab');
-    await expect(recruit.getByRole('button').first()).toHaveClass(/nq-focus/);
-    await page.keyboard.press('ArrowRight');
-    await expect(recruit.getByRole('button').nth(1)).toBeFocused();
-    await expect(recruit).toContainText('リンゴロン');
-    const monster = recruit.locator('.nq-recruit-stage img');
-    await expect(monster).toBeVisible();
-    expect(await monster.evaluate((node) => getComputedStyle(node).animationName)).toContain('recruit-hop');
-    await page.screenshot({ path: testInfo.outputPath('recruit-offer.png'), fullPage: true });
-    await page.keyboard.press('ArrowLeft');
-    const accept = recruit.getByRole('button').first();
-    await expect(accept).toBeFocused();
-    // 見た目とフォーカスが更新される前に、次のキー入力が届く場合を再現する。
-    await accept.evaluate((button) => {
-      button.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }),
-      );
-      const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
-      const focused = document.activeElement;
-      if (focused instanceof HTMLButtonElement && focused.dispatchEvent(enter)) focused.click();
-    });
-    await expect(page.locator('.nq-battle')).toHaveCount(0, { timeout: 10_000 });
-    expect(await page.evaluate(() => window.__nq.registry.get('game').party.owned)).toHaveLength(0);
-    await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible({ timeout: 10_000 });
-    await expect.poll(() => bossSheetRequests).toBeGreaterThan(0);
-    // シート待ちでも、同じ場所にねぶた武者専用の静止ドット絵が出る。
-    await expect
-      .poll(() => nebutaFieldMarker(page))
-      .toMatchObject({
-        texture: 'mon.aomori-nebuta-musha',
-        visible: true,
-        idle: null,
-      });
-    markerPosition = (await nebutaFieldMarker(page))?.position;
-  } finally {
-    releaseBossSheet();
+  const markerPosition = (await nebutaFieldMarker(page))?.position;
+  expect(markerPosition).toBeDefined();
+  const deadline = Date.now() + 180_000;
+  while (Date.now() < deadline && !(await page.locator('.nq-result').isVisible())) {
+    // 自分の ターンが 来たら わざを選んで1問答える。タップ待ちの 文は すすめる
+    if (await page.locator('.nq-cmd[data-cmd="skill"]').isVisible())
+      await useFirstAvailableSkill(page).catch(() => undefined);
+    else if (await page.locator('.nq-box-next').isVisible())
+      await page
+        .locator('.nq-box')
+        .click({ timeout: 1_000 })
+        .catch(() => undefined);
+    await page.waitForTimeout(250);
   }
+  await expect(page.locator('.nq-result')).toBeVisible();
+  const result = page.getByRole('dialog');
+  await expect(result).toHaveAttribute('aria-modal', 'true');
+  await expect(result.getByRole('button')).toBeFocused();
+
+  await expect(page.locator('.nq-recruit-scene')).toHaveCount(0);
+  await page.keyboard.press('Shift+Tab');
+  await expect(result.getByRole('region', { name: 'てに いれた もの' })).toBeFocused();
+  await page.keyboard.press('z');
+  const recruit = page.locator('.nq-recruit-scene');
+  await expect(recruit).toBeVisible();
+  await expect(recruit).toHaveAttribute('aria-modal', 'true');
+  await expect(recruit.getByRole('button').first()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(recruit.getByRole('button').nth(1)).toBeFocused();
+  await expect(recruit.getByRole('button').nth(1)).toHaveClass(/nq-focus/);
+  await page.keyboard.press('Shift+Tab');
+  await expect(recruit.getByRole('button').first()).toHaveClass(/nq-focus/);
+  await page.keyboard.press('ArrowRight');
+  await expect(recruit.getByRole('button').nth(1)).toBeFocused();
+  await expect(recruit).toContainText('リンゴロン');
+  const monster = recruit.locator('.nq-recruit-stage canvas[data-model-id="aomori-ringoron"]');
+  await expect(monster).toBeVisible();
+  expect(await monster.evaluate((node) => getComputedStyle(node).animationName)).toContain('recruit-hop');
+  await page.screenshot({ path: testInfo.outputPath('recruit-offer.png'), fullPage: true });
+  await page.keyboard.press('ArrowLeft');
+  const accept = recruit.getByRole('button').first();
+  await expect(accept).toBeFocused();
+  // 見た目とフォーカスが更新される前に、次のキー入力が届く場合を再現する。
+  await accept.evaluate((button) => {
+    button.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }),
+    );
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    const focused = document.activeElement;
+    if (focused instanceof HTMLButtonElement && focused.dispatchEvent(enter)) focused.click();
+  });
+  await expect(page.locator('.nq-battle')).toHaveCount(0, { timeout: 10_000 });
+  expect(await page.evaluate(() => window.__nq.registry.get('game').party.owned)).toHaveLength(0);
+  await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible({ timeout: 10_000 });
   await expect
     .poll(() => nebutaFieldMarker(page), { timeout: 15_000 })
     .toEqual({
@@ -309,6 +290,7 @@ test('バトル：報酬のあとに、キャラが動く仲間加入演出を�
       }),
     )
     .toBe(false);
+  expect(legacyRequests).toEqual([]);
   expect(errors).toEqual([]);
 });
 

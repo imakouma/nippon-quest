@@ -1,3 +1,4 @@
+import { MonsterThumbnail } from '../orchardBattle/MonsterThumbnail';
 import { Component } from 'preact';
 import type { MenuEntry } from '../../shared/menuModel';
 import { RubyLabel } from '../RubyLabel';
@@ -61,7 +62,9 @@ export class MenuListRow extends Component<MenuListRowProps> {
         >
           {numberOnly && <RubyLabel text={entry.right ?? ''} class="nq-dex-card-number" />}
           <span class="nq-amap-cur">{selected && <span class="nq-heart">♥</span>}</span>
-          {icon ? (
+          {entry.monsterRecord && entry.known ? (
+            <MonsterThumbnail id={entry.key} className="nq-menu-icon" />
+          ) : icon ? (
             <img class="nq-item-icon nq-town-icon nq-menu-icon" src={icon} alt="" />
           ) : (
             numberOnly && (

@@ -1,3 +1,4 @@
+import { ModelViewer } from '../orchardBattle/ModelViewer';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
@@ -81,7 +82,7 @@ export function BattleResultPanel({ r, cursor, store }: { r: ResultView; cursor:
             <i class="nq-recruit-spark nq-recruit-spark-a">✦</i>
             <i class="nq-recruit-spark nq-recruit-spark-b">◆</i>
             <i class="nq-recruit-spark nq-recruit-spark-c">✦</i>
-            {r.recruitArt && <img src={r.recruitArt} alt="" />}
+            {r.recruitId && <ModelViewer id={r.recruitId} mode="card" />}
           </div>
           <p class="nq-recruit-message">
             <RubyLabel text={t('battle.recruitOffer', { name: r.recruitName })} />
@@ -133,10 +134,11 @@ export function BattleResultPanel({ r, cursor, store }: { r: ResultView; cursor:
           <figure class="nq-captured-talisman" data-talisman={r.capturedTalisman.id}>
             <div class="nq-captured-talisman-art">
               <img src={r.capturedTalisman.icon} alt={displayText(r.capturedTalisman.name)} />
-              <img
-                class="nq-captured-talisman-monster"
-                src={r.capturedTalisman.monsterArt}
-                alt={displayText(r.capturedTalisman.monsterName)}
+              <ModelViewer
+                className="nq-captured-talisman-monster"
+                id={r.capturedTalisman.monsterId}
+                mode="card"
+                name={displayText(r.capturedTalisman.monsterName)}
               />
             </div>
             <figcaption>

@@ -11,8 +11,7 @@ import {
   setLoadoutSkill,
 } from '../../src/core/progression/heroSkillLoadout';
 import { createNewGame } from '../../src/core/state/newGame';
-import { heroLook, walkFrame, walkFrames } from '../../src/rendering/characters';
-import { toCanvas } from '../../src/rendering/grid';
+import { heroPortraitUrl } from '../../src/rendering/actorPortraits';
 import type { MenuPartyMember } from '../../src/shared/menuModel';
 import { BagOverlay } from '../../src/ui/field/BagOverlay';
 import { bagCells } from '../../src/ui/field/bagLayout';
@@ -25,8 +24,7 @@ export const trialGame = createNewGame({
   appearance: { hair: 1, hairStyle: 1, skin: 1, cloth: 5 },
 });
 const { player } = trialGame;
-const look = heroLook(player.appearance);
-const art = toCanvas(walkFrames(look, true)[walkFrame('down', 1)]!).toDataURL();
+const art = heroPortraitUrl(player.appearance);
 export const party: MenuPartyMember[] = [
   { id: 'hero', name, art, hp: player.hp, maxHp: player.baseStats.hp },
 ];

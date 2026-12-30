@@ -4,7 +4,7 @@ import {
   talismanBaseRate,
   talismanScoreFactor,
 } from '../../src/core/battle/musubiDama';
-import { monsterMenuArtUrl } from '../../src/rendering/menuArt';
+import { castPortrait } from '../../src/ui/orchardBattle/castAtlas';
 import { iconUrl } from '../../src/rendering/icons';
 import { setAssetCatalog } from '../../src/rendering/assetCatalog';
 import { bundledFetchReader, loadContent } from '../../src/core/content/loader';
@@ -59,8 +59,8 @@ function updateMonster() {
   const monster = monsters.find(({ id }) => id === picker.value);
   const { name, element } = monster;
   const portrait = byId('portrait');
-  portrait.src = monsterMenuArtUrl(monster);
-  portrait.alt = name.replace(/\[[^\]]*\]/g, '');
+  Object.assign(portrait.style, castPortrait(monster.id));
+  portrait.setAttribute('aria-label', name.replace(/\[[^\]]*\]/g, ''));
   const badge = byId('element');
   badge.src = iconUrl('el-' + element);
   badge.alt = elements[element] ?? element;
