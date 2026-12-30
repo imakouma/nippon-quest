@@ -72,19 +72,18 @@ test('新規ゲームのオープニングが自動進行し、停止・手動�
   await expect(scene).toHaveCount(0);
   const battleTutorial = page.locator('.nq-dlg');
   await expect(battleTutorial).toBeVisible();
-  const tutorialText = battleTutorial.locator('.nq-dlg-text');
-  if ((await tutorialText.getAttribute('aria-live')) === 'off') await tutorialText.click();
+  // 2行とも同じ挿絵を使う。本文が最後まで表示されたのを確かめてから1回だけ送る。
+  const tutorialText = battleTutorial.locator('.nq-dlg-text[aria-live="polite"]');
+  await expect(tutorialText).toContainText(/そばの.*ゆれてる/, { timeout: 20_000 });
   await expect(battleTutorial.locator('.nq-dlg-next')).toBeVisible({ timeout: 20_000 });
   await expect(battleTutorial.locator('.nq-dlg-illustration')).toHaveAttribute(
     'src',
     /\/story\/aomori\/paper\/1\.webp$/,
   );
   await battleTutorial.click();
-  await expect(battleTutorial).toContainText(/わざを.*えらぶと/, { timeout: 20_000 });
+  await expect(tutorialText).toContainText(/わざを.*えらぶと/, { timeout: 20_000 });
   await page.screenshot({ path: testInfo.outputPath('battle-tutorial.png'), fullPage: true });
-  for (let step = 0; step < 12 && (await battleTutorial.isVisible()); step += 1) {
-    await battleTutorial.click();
-  }
+  await battleTutorial.click();
   await expect(battleTutorial).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible();
   await expect
