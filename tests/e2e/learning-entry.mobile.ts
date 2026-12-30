@@ -40,6 +40,23 @@ test('学習メニューの本棚から学年の地図を開ける', async ({ pa
   await expect(entry.locator('.nq-learning-book-sansu')).toBeEnabled();
   await expect(entry.locator('.nq-learning-book-rika')).toBeDisabled();
   await expect(entry.locator('.nq-learning-continue')).toHaveCount(0);
+  // WebKitでは撮影時の再レイアウトで背表紙のずれが消えるため、撮影前に実際のタップ先を確認する。
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await expect
+    .poll(() =>
+      entry.locator('button').evaluateAll((books) =>
+        books
+          .filter((book) => {
+            const { x, y, width, height } = book.getBoundingClientRect();
+            return !book.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+          })
+          .map((book) => book.getAttribute('aria-label') ?? book.textContent),
+      ),
+    )
+    .toEqual([]);
+  const kokugo = entry.locator('.nq-learning-stack-kokugo');
+  await kokugo.locator('.nq-learning-stacked-spine').first().tap();
+  await expect(kokugo.locator('.nq-learning-cover-art')).toHaveAttribute('alt', /^(国語|こくご) 2年生$/);
   await page.screenshot({ path: info.outputPath('learning-bookshelf.png') });
   await expect(entry.getByRole('button', { name: /くわしく/ })).toHaveCount(0);
   await entry.locator('.nq-learning-book-sansu').tap();
