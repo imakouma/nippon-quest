@@ -3,7 +3,7 @@ import type { GameState } from '../../core/state/schema';
  * フィールドの DOM 部品：地図ボタン（HUD）、移動したときの場所の名前、名所のカットイン。
  * ロジックは持たない。Overworld シーンが props を渡して render する。
  */
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { michiruArtUrl } from '../../rendering/overworld/fieldArt';
 import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
@@ -13,6 +13,7 @@ import { ContextActionButton, type ContextActionView } from './ContextActionButt
 import { RegionMiniMap, type RegionMiniView } from './RegionMiniMap';
 import { VirtualStick, type VirtualStickDirection } from './VirtualStick';
 import { DirectionPad } from './DirectionPad';
+import { watchFieldControls } from './fieldHudLayout';
 import './field.css';
 
 export interface FieldHudProps {
@@ -60,8 +61,24 @@ export function FieldHud({
   dev,
 }: FieldHudProps) {
   const onStep = (direction: VirtualStickDirection | null) => onMove(direction, true);
+  const hud = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (hud.current) return watchFieldControls(hud.current);
+  }, [
+    movementControl,
+    touchLayout?.x,
+    touchLayout?.y,
+    touchLayout?.size,
+    action?.kind,
+    !!map,
+    showDirection,
+    guidance?.direction,
+    guidance?.marker?.x,
+    guidance?.marker?.y,
+  ]);
   return (
     <div
+      ref={hud}
       class="nq-fhud"
       onKeyDown={(event) => {
         const button = event.target;

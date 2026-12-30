@@ -54,7 +54,7 @@
 .nq-hero-skill-editor button {
   width: 100%;
   min-width: 0;
-  min-height: 34px;
+  min-height: 48px;
   padding: 4px 7px;
   border: 1px solid #687e97;
   color: inherit;
@@ -106,7 +106,7 @@
 }
 
 #ui-layer .nq-hero-skill-sort button {
-  min-height: 24px;
+  min-width: 48px;
   padding: 2px 0;
   font-size: 12px;
   line-height: 1.1;
@@ -148,7 +148,7 @@
 
 .nq-hero-skill-detail {
   display: grid;
-  grid-template-rows: 56px 88px minmax(0, 1fr) 38px;
+  grid-template-rows: 56px 88px minmax(0, 1fr) auto;
   min-height: 0;
   padding: 8px;
   gap: 7px;
@@ -214,19 +214,13 @@
 }
 
 .nq-hero-skill-actions {
-  display: flex;
+  display: grid;
   gap: 4px;
 }
 
 #ui-layer .nq-hero-skill-actions button {
-  font-size: 15px;
-  line-height: 1.1;
-}
-
-.nq-hero-skill-actions button + button {
-  flex: 0 0 auto;
-  width: auto;
-  white-space: nowrap;
+  font-size: 24px;
+  line-height: 1.25;
 }
 
 .nq-hero-skill-actions button:disabled {
