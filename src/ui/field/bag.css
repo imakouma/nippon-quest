@@ -19,15 +19,16 @@
   font-size: 24px;
 }
 .nq-bag-header .nq-back {
-  min-height: 40px;
+  min-height: 48px;
   font-size: 24px;
 }
 .nq-bag-body {
   display: grid;
-  grid-template-columns: minmax(0, 256px) minmax(0, 316px) minmax(0, 1fr);
+  /* 左は分類5個を1列に、中央は64pxのマス4個と枠を収める。 */
+  grid-template-columns: 286px 292px minmax(0, 1fr);
   flex: 1;
   min-height: 0;
-  gap: 12px;
+  gap: 9px;
 }
 .nq-bag-reserve,
 .nq-bag-board,
@@ -51,18 +52,18 @@
   color: var(--nq-white);
 }
 .nq-bag-filters {
-  font-size: 10px;
+  font-size: 12px;
   display: flex;
-  flex-wrap: nowrap;
-  gap: 3px;
+  gap: 2px;
 }
 .nq-bag-filters button {
-  padding: 2px 3px;
-  min-height: 24px;
-  border: 2px solid var(--nq-slate);
+  flex: 1 0 auto;
+  padding: 2px 1px;
+  min-width: 48px;
+  min-height: 48px;
+  border: 1px solid var(--nq-slate);
   font: inherit;
-  font-size: 10px;
-  line-height: 14px;
+  line-height: 16px;
   color: var(--nq-cloud);
   background: var(--nq-night);
   white-space: nowrap;
@@ -333,28 +334,22 @@
   gap: 4px;
 }
 .nq-bag-details .nq-party-head:has(.nq-bag-hero-bars) .nq-party-who {
-  flex: 0 1 72px;
+  flex: 0 1 100px;
 }
 .nq-bag-hero-bars {
   flex: 1;
-  min-width: 0;
+  /* Lv199 では現在値・必要経験値がともに7桁になる。 */
+  min-width: calc(15ch + 2px);
   display: grid;
   gap: 4px;
+  font-size: 12px;
+  line-height: 14px;
 }
 .nq-bag-hero-bar-row {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-}
-.nq-bag-hero-bar-label {
-  flex: 0 0 55px;
-  white-space: nowrap;
-  font-size: 10px;
+  display: grid;
 }
 .nq-bag-hero-bar {
   position: relative;
-  flex: 1;
-  min-width: 0;
   height: 16px;
   border: 1px solid #8992aa;
   background: #302d43;
@@ -373,8 +368,6 @@
   position: absolute;
   inset: 0;
   text-align: center;
-  font-size: 10px;
-  line-height: 14px;
   color: white;
   text-shadow:
     -1px -1px #000,
@@ -551,7 +544,7 @@
   white-space: normal;
   text-align: center;
   justify-content: center;
-  min-height: 40px;
+  min-height: 48px;
   padding: 4px;
   font-size: 18px;
   line-height: 22px;
@@ -564,9 +557,6 @@
 }
 .nq-bag-actions .nq-opt:disabled {
   opacity: 0.5;
-}
-.nq-bag-actions .nq-bag-grow {
-  min-height: 48px;
 }
 .nq-bag-grow-ready {
   border-color: #73ddca;

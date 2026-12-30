@@ -20,6 +20,22 @@ test('5番目の技メニューで編成し、再読み込み後も保持する'
   const slots = normal.getByRole('button');
   await expect(slots).toHaveCount(4);
   await expect(editor.getByRole('group', { name: /チャージわざ/ }).getByRole('button')).toHaveCount(2);
+  const actions = editor.locator('.nq-hero-skill-actions button');
+  await expect(actions).toHaveCount(2);
+  expect(
+    await actions.evaluateAll((buttons) =>
+      buttons.every((button) => {
+        const label = document.createRange();
+        label.selectNodeContents(button);
+        return (
+          button instanceof HTMLButtonElement &&
+          button.offsetHeight >= 48 &&
+          button.scrollWidth <= button.clientWidth + 1 &&
+          label.getBoundingClientRect().height <= parseFloat(getComputedStyle(button).lineHeight) + 1
+        );
+      }),
+    ),
+  ).toBe(true);
   for (const width of [960, 600]) {
     await page.setViewportSize({ width, height: 540 });
     await expect
@@ -41,7 +57,15 @@ test('5番目の技メニューで編成し、再読み込み後も保持する'
   expect(
     await sortModes
       .getByRole('button')
-      .evaluateAll((buttons) => buttons.every((button) => button.scrollWidth <= button.clientWidth + 1)),
+      .evaluateAll((buttons) =>
+        buttons.every(
+          (button) =>
+            button instanceof HTMLButtonElement &&
+            button.offsetWidth >= 48 &&
+            button.offsetHeight >= 48 &&
+            button.scrollWidth <= button.clientWidth + 1,
+        ),
+      ),
   ).toBe(true);
   await slots.nth(3).click();
   await editor

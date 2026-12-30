@@ -20,7 +20,7 @@ export interface TitleMenuProps {
   googleLabel: string;
   googleDisabled: boolean;
   onGoogle?: () => void;
-  /** えらべない項目を選んだときに出す一言 */
+  /** えらべない項目があるときに出す一言 */
   disabledNote: string | null;
   credit: string;
   onSelect: (index: number) => void;
@@ -36,7 +36,6 @@ export function TitleMenu({
   onGoogle,
 }: TitleMenuProps) {
   const [cursor, setCursor] = useState(0);
-  const [note, setNote] = useState<string | null>(null);
   const [chosen, setChosen] = useState<number | null>(null);
   const buttons = useRef<Array<HTMLButtonElement | null>>([]);
   const hasDisabledItem = items.some((item) => item.disabled);
@@ -47,7 +46,6 @@ export function TitleMenu({
     if (!it) return;
     if (it.disabled) {
       playSfx('miss');
-      if (disabledNote) setNote(disabledNote);
       return;
     }
     playSfx('select');
@@ -106,12 +104,6 @@ export function TitleMenu({
     };
   }, [cursor]);
 
-  useEffect(() => {
-    if (!note) return;
-    const id = setTimeout(() => setNote(null), 2200);
-    return () => clearTimeout(id);
-  }, [note]);
-
   return (
     <div class="nq-title">
       <div class="nq-win nq-title-menu" role="menu" aria-label="メインメニュー">
@@ -138,15 +130,12 @@ export function TitleMenu({
             <RubyLabel text={it.label} />
           </button>
         ))}
-        {hasDisabledItem && disabledNote ? (
-          <p id="nq-title-disabled-note" class="nq-title-disabled-note">
-            <RubyLabel text={disabledNote} />
-          </p>
-        ) : null}
       </div>
-      <p class="nq-title-hint nq-title-note" aria-live="polite" hidden={!note}>
-        {note && <RubyLabel text={note} />}
-      </p>
+      {hasDisabledItem && disabledNote ? (
+        <p id="nq-title-disabled-note" class="nq-title-disabled-note" aria-live="polite">
+          <RubyLabel text={disabledNote} />
+        </p>
+      ) : null}
       {onGoogle && (
         <button
           type="button"

@@ -50,8 +50,15 @@
 .orchard-toggle svg {
   color: #ffdb61;
 }
-#ui-layer:has(.orchard-chooser) .nq-orchard .nq-party {
-  top: 72px;
+/* 味方に状態変化がある時だけ、左右の表示の間、コンボの下へ移す。 */
+#ui-layer:has(.nq-orchard .nq-party .nq-effects) button.orchard-toggle {
+  top: 64px;
+  left: 50%;
+  translate: -50% 0;
+  padding: 0 6px;
+}
+#ui-layer:has(.nq-orchard .nq-party .nq-effects) .orchard-toggle svg {
+  display: none;
 }
 /* The opaque chooser covers the entire field. A zero-size canvas skips the
    background WebGL pass until the player closes the chooser. */

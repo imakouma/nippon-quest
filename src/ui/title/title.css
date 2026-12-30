@@ -55,16 +55,9 @@
   animation: nq-blink 0.12s steps(2) 5;
 }
 .nq-title-disabled-note {
-  margin: 0;
-  color: #d7dbea;
-  font-size: 16px;
-  line-height: 24px;
-  text-align: center;
-}
-.nq-title-hint {
   position: absolute;
   left: 50%;
-  top: 452px;
+  top: 436px;
   width: max-content;
   max-width: calc(100% - 48px);
   padding: 4px 16px;
@@ -74,17 +67,13 @@
   background: rgba(11, 13, 22, 0.94);
   text-align: center;
   font-size: 24px;
+  line-height: 28px;
   color: #fff3a3;
   text-shadow:
     2px 2px 0 #1a1428,
     -2px 2px 0 #1a1428,
     2px -2px 0 #1a1428,
     -2px -2px 0 #1a1428;
-  animation: none;
-}
-.nq-title-note {
-  color: #ff8fb1;
-  animation: none;
 }
 .nq-title-credit {
   position: absolute;
@@ -102,7 +91,7 @@
 
 .nq-save-slots {
   position: absolute;
-  inset: 56px 164px;
+  inset: 36px 164px;
   z-index: 12;
   display: flex;
   flex-direction: column;
@@ -128,11 +117,12 @@
   grid-template-columns: 160px minmax(0, 1fr);
   align-items: center;
   min-height: 72px;
-  padding: 8px 16px;
+  padding: 4px 16px;
   color: #fff;
   border: 3px solid var(--nq-slate);
   background: #18203a;
   font: inherit;
+  line-height: 30px;
   text-align: left;
   cursor: pointer;
 }
@@ -171,6 +161,7 @@
   grid-column: 2;
   color: #ffb0a8;
   font-size: 16px;
+  line-height: 20px;
 }
 .nq-save-slots-back {
   align-self: center;
@@ -274,12 +265,15 @@
   gap: 4px;
 }
 .nq-step-options button {
-  width: 44px;
-  min-height: 44px;
+  width: 48px;
+  min-height: 48px;
   padding: 2px;
 }
-.nq-step-shapes button {
+.nq-step-shapes button,
+.nq-step-options[data-part='cloth'] .nq-step-colors button {
   width: 82px;
+}
+.nq-step-shapes button {
   background: #314469;
 }
 .nq-step-options button[aria-pressed='true'] {

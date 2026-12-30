@@ -59,6 +59,9 @@
   left: auto;
   right: 16px;
 }
+.nq-orchard .nq-battle:has(.nq-result-wrap) .nq-panel {
+  display: none;
+}
 .nq-orchard :is(.nq-foe, .nq-ally) {
   display: flex;
   align-items: center;
@@ -80,6 +83,13 @@
 .nq-orchard :is(.nq-foe-name, .nq-ally-name) {
   font-size: 16px;
   line-height: 24px;
+}
+/* 名前とボスの印は一続きにし、複数の状態変化はその下に折り返す。 */
+.nq-orchard .nq-foe {
+  flex-wrap: wrap;
+}
+.nq-orchard :is(.nq-ally-heading, .nq-foe-heading, .nq-boss-tag) {
+  flex: none;
 }
 .nq-orchard .nq-combo {
   top: 14px;
@@ -265,11 +275,31 @@
   border-width: 2px;
   border-radius: 7px;
 }
+/* 通常4行、オトモが加わった時は5行。詳細ボタンは詳細欄の直上に固定。 */
+.nq-orchard .nq-battle .nq-menu-skill {
+  height: 216px;
+  padding-block: 6px;
+}
+.nq-orchard .nq-menu-skill .nq-menu-grid {
+  grid-auto-rows: 48px;
+}
+.nq-orchard .nq-battle .nq-menu-skill:has([data-skill]:nth-child(5)) {
+  height: 268px;
+  width: 444px;
+}
 .nq-orchard .nq-menu-skill .nq-menu-foot-skill {
   bottom: 0;
 }
+.nq-orchard:has(.nq-menu-skill) .orchard-plates .status:not(.reserve) {
+  /* カメラを傾けても、上の状態変化と下の技一覧の間にHPを表示する。 */
+  top: clamp(156px, var(--anchor), 238px);
+}
 #ui-layer .nq-orchard .nq-skill-details-toggle {
-  min-height: 40px;
+  left: calc(100% + 16px);
+  right: auto;
+  bottom: 216px;
+  width: max-content;
+  min-height: 48px;
   padding: 6px 12px;
   font-size: 15px;
   border: 0;
@@ -279,6 +309,10 @@
 }
 .nq-orchard .nq-menu-skill [data-skill] .nq-opt-mp {
   font-size: 14px;
+}
+.nq-orchard .nq-opt-cost-value {
+  /* 最大100の数字3桁を揃え、残りの幅は技名に使う。 */
+  min-width: 3ch;
 }
 .nq-orchard .nq-battle :is(.nq-box, .nq-banner) {
   inset: auto 166px 14px;
@@ -326,4 +360,24 @@
 }
 .nq-orchard .nq-battle:has(.nq-banner) .nq-box {
   visibility: hidden;
+}
+/* レベルアップ時も枠と「つぎへ」を残し、取得物だけスクロールする。 */
+.nq-orchard .nq-result-victory {
+  display: flex;
+  flex-direction: column;
+  max-height: 512px;
+}
+.nq-orchard .nq-result-list {
+  min-height: 0;
+  row-gap: 4px;
+  margin-bottom: 12px;
+}
+.nq-orchard .nq-result-list .nq-result-drops {
+  align-self: stretch;
+  max-height: 124px;
+  scroll-snap-type: y proximity;
+}
+.nq-orchard .nq-result-drop {
+  min-height: 36px;
+  scroll-snap-align: start;
 }
