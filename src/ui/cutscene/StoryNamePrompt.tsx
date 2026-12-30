@@ -17,7 +17,7 @@ export function StoryNamePrompt({
   const [name, setName] = useState('');
   const promptRef = useRef<HTMLElement>(null);
   const clean = name.trim();
-  useModalFocus(promptRef, 'input');
+  useModalFocus(promptRef, 'input', true, { preserveFocusedChild: true });
   return (
     <section
       ref={promptRef}
