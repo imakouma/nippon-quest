@@ -6,7 +6,7 @@ import { motifStamp } from '../../src/core/progression/route';
 import { chooseStoryCompanion } from '../../src/core/progression/storyCompanion';
 import { barberRows, buildMenuView, itemStatText, menuTabs } from '../../src/scenes/overworld/menuEntries';
 import { menuParty } from '../../src/scenes/overworld/menuParty';
-import { shopItemLines } from '../../src/scenes/overworld/townMenuViews';
+import { shopRows } from '../../src/scenes/overworld/townMenuViews';
 import {
   clampBagVitals,
   heroStats,
@@ -110,10 +110,16 @@ describe('フィールドメニューの表示モデル', () => {
   it('店の武器には購入前に装備部位と性能を表示する', async () => {
     const c = await content();
     const weapon = c.items.get('common-dou-no-ken')!;
-    const lines = shopItemLines(weapon, 0, true).join(' ');
+    const [row] = shopRows([{ itemId: weapon.id, price: weapon.price! }], c.items, game(), 'buy');
+    const lines = row!.lines.join(' ');
     expect(lines).toContain('ぶき');
     expect(lines).toContain('ツチ');
-    expect(lines).toMatch(/こうげき\+\d+/);
+    expect(row!.statRows).toEqual([
+      { label: '理系[りけい]こうげき', value: '+3' },
+      { label: '文系[ぶんけい]攻撃[こうげき]', value: '+3' },
+      { label: '理系[りけい]ぼうぎょ', value: '+2' },
+      { label: '文系[ぶんけい]ぼうぎょ', value: '+1' },
+    ]);
     expect(lines).toContain('もっている：0こ');
   });
 

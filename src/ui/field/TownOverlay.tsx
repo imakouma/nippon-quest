@@ -31,6 +31,7 @@ export interface TownRow {
   dim?: boolean;
   /** 右の せつめいに ならべる 行（RubyText） */
   lines: string[];
+  statRows?: { label: string; value: string }[];
   blurb?: string;
   /** ボタン。null なら ボタンを出さない（おわった たのみごと など） */
   action: { label: string; ok: boolean } | null;
@@ -362,6 +363,16 @@ export function TownOverlay({
                   )}
                 </div>
               </div>
+              {!!row.statRows?.length && (
+                <dl class="nq-town-stats">
+                  {row.statRows.map(({ label, value }) => (
+                    <div key={label}>
+                      <RubyLabel as="dt" text={label} />
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
               <ul class="nq-town-lines">
                 {row.lines.map((l, i) => (
                   <li key={i}>

@@ -93,9 +93,9 @@ describe('おみせ・やどや・かじや', () => {
     game.progress.islandsCleared.push('tohoku');
     expect(recipes()).toHaveLength(1);
     const recipe = recipes()[0]!;
-    const details = smithRows([recipe], c.items, game)[0]!.lines.join(' ');
-    expect(details).toContain('ミズ');
-    expect(details).toContain('こうげき+5');
+    const details = smithRows([recipe], c.items, game)[0]!;
+    expect(details.lines.join(' ')).toContain('ミズ');
+    expect(details.statRows?.map((row) => row.value)).toEqual(['+5', '+5', '+1']);
     expect(craft(game, recipe)).toBeNull();
     game.player.gold = recipe.gold;
     for (const m of recipe.materials) game.inventory[m.itemId] = m.n;
