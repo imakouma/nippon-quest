@@ -495,12 +495,23 @@ test('名所はキーとタップで二重に起動せず、Enterで閉じた後
   expect(releasedPosition.x).toBeGreaterThan(lockedPosition.x);
 });
 
+async function faceFieldChest(page: Page): Promise<void> {
+  // 宝箱そのもののマスは動的 collision で復帰先にしない。左の道から右を向いて調べる。
+  await teleport(page, [122, 99]);
+  await page.keyboard.down('ArrowRight');
+  try {
+    await expect(page.locator('#game-root canvas')).toHaveAttribute('data-last-movement', 'blocked');
+  } finally {
+    await page.keyboard.up('ArrowRight');
+  }
+  // 振り向き・衝突の動作中は調べる入力が無効になる。
+  await expect(page.getByRole('button', { name: 'あける', exact: true })).toBeVisible();
+}
+
 test('宝箱はキーとタップを重ねても報酬を一度だけ与え、完了後に再び調べられる', async ({ page }) => {
   test.setTimeout(180_000);
   await startField(page);
-  // 宝箱そのもののマスは動的 collision で復帰先にしない。左の道から右を向いて調べる。
-  await teleport(page, [122, 99]);
-  await page.keyboard.press('ArrowRight');
+  await faceFieldChest(page);
 
   await interactByKeyAndTap(page);
   await expect(page.locator('.nq-cutin')).toHaveCount(1);
@@ -528,11 +539,10 @@ test('宝箱はキーとタップを重ねても報酬を一度だけ与え、�
 test('所持上限の宝箱は入手できなかったことを表示する', async ({ page }) => {
   test.setTimeout(90_000);
   await startField(page);
-  await teleport(page, [122, 99]);
+  await faceFieldChest(page);
   await page.evaluate(() => {
     window.__nq.registry.get('game').inventory['aomori-ringo'] = Number.MAX_SAFE_INTEGER;
   });
-  await page.keyboard.press('ArrowRight');
   await interactByKeyAndTap(page);
   await page.locator('.nq-cutin').click();
   const dialogue = page.locator('.nq-dlg');
