@@ -58,7 +58,10 @@ for (const id of walkDungeons) {
         .filter((o) => o.type === 'chest')
         .map((o) => {
           const props = Object.fromEntries(o.properties!.map((p) => [p.name, p.value]));
-          return { ...pos(o.name), id: o.name, item: props.itemName, quantity: props.count };
+          const item = JSON.parse(
+            readFileSync(new URL('../content/items/' + props.itemId + '.json', folder), 'utf8'),
+          );
+          return { ...pos(o.name), id: o.name, item: item.name, quantity: props.count };
         }),
     );
     const occupied = [...d.chests, d.boss];

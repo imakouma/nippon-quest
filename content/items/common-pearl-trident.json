@@ -1,0 +1,16 @@
+{
+  "$schema": "../../schemas/items.schema.json",
+  "id": "common-pearl-trident",
+  "name": "志摩[しま]の真珠[しんじゅ]ぼこ",
+  "kind": "weapon",
+  "stats": {
+    "scienceAtk": 6,
+    "humanitiesAtk": 5,
+    "humanitiesDef": 1
+  },
+  "element": "hikari",
+  "price": 650,
+  "iconKey": "item.common-pearl-trident",
+  "areaOrigin": "mie",
+  "blurb": "三重[みえ]の 英虞湾[あごわん]で そだった 真珠[しんじゅ]。三[みっ]つに わかれた ほこの 先[さき]で かがやく。"
+}

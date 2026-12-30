@@ -18,8 +18,8 @@ const items = readdirSync('content/items')
   .map((file): Item => JSON.parse(readFileSync('content/items/' + file, 'utf8')))
   .filter(isEquip);
 
-it('全64種類を部位ごとに着用でき、歩行後の頂点と頂点色が有効', () => {
-  expect(items).toHaveLength(64);
+it('全72種類を部位ごとに着用でき、歩行後の頂点と頂点色が有効', () => {
+  expect(items).toHaveLength(72);
   const signatures = new Set<string>();
   const bySlot = ['head', 'chest', 'legs', 'feet', 'weapon'].map((slot) =>
     items.filter((item) => item.kind === slot),

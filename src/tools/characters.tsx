@@ -1,14 +1,12 @@
 /**
  * キャラクター一覧（開発用）。すべての モンスターを 地方 → 県の じゅんに、絵・名前・属性・役わりつきで ならべる。
- * 絵は ゲームと 同じ 作り方（手描きの 絵が あれば それ、なければ 属性の 形で 自動生成）。
+ * 図鑑と同じ3Dモデルの縮小表示を使う。
  */
 import { render } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { fetchReader, loadContent, type ContentIndex } from '../core/content/loader';
 import type { Monster } from '../core/content/schemas';
-import { monsterArt } from '../rendering/battle/pixelArt';
-import { monsterDisplaySize } from '../rendering/menuArt';
-import { designedMonsterArt } from '../rendering/monsters';
+import { MonsterThumbnail } from '../ui/orchardBattle/MonsterThumbnail';
 import { stripRuby } from '../ui/ruby';
 import './characters.css';
 
@@ -115,25 +113,13 @@ function buildGroups(c: ContentIndex): Group[] {
   return groups;
 }
 
-const artCache = new Map<string, string>();
-function artUrl(def: Monster, c: ContentIndex): string {
-  const hit = artCache.get(def.id);
-  if (hit) return hit;
-  const canvas =
-    designedMonsterArt(def.id) ??
-    monsterArt(def.id, { element: def.element, size: monsterDisplaySize(def, c), boss: def.isBoss });
-  const url = canvas.toDataURL();
-  artCache.set(def.id, url);
-  return url;
-}
-
-function Card({ row, c }: { row: Row; c: ContentIndex }) {
+function Card({ row }: { row: Row }) {
   const [el, color] = ELEMENT[row.def.element] ?? ELEMENT.none!;
   const big = row.role === 'boss' || row.role === 'last' || row.role === 'island' || row.role === 'mid';
   return (
     <figure class={`ch-card ch-${row.role}`} title={row.def.id}>
       <div class="ch-art">
-        <img src={artUrl(row.def, c)} alt={row.name} class={big ? 'big' : ''} loading="lazy" />
+        <MonsterThumbnail id={row.def.id} className={big ? 'big' : ''} />
       </div>
       <figcaption>
         <b>{row.name}</b>
@@ -211,7 +197,7 @@ function App() {
             </h3>
             <div class="ch-grid">
               {g.rows.map((r) => (
-                <Card key={r.def.id} row={r} c={c} />
+                <Card key={r.def.id} row={r} />
               ))}
             </div>
           </section>

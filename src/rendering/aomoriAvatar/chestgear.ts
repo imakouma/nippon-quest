@@ -363,7 +363,7 @@ function pancake(sauce: boolean): Cut {
   };
 }
 
-// 色は costumes.ts の各地方の本来の地色を、袖と胴の両方に使う。
+// 各地方の衣装の地色を袖と胴の両方に使う。
 const wardrobe = new Map<string, [number, Cut]>([
   ['aomori-ringo-no-yoroi', [c.red, armor('apple', c.gold, c.brick)]],
   ['aomori-meisan-ringo', [c.red, fruit('apple', c.white)]],

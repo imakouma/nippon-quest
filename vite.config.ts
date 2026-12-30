@@ -221,8 +221,7 @@ export default defineConfig({
           if (id.includes('/src/rendering/motifArt/buildings.ts')) return 'art-motifs-buildings';
           if (id.includes('/src/rendering/motifArt/nature.ts')) return 'art-motifs-nature';
           if (id.includes('/src/rendering/motifArt/events.ts')) return 'art-motifs-events';
-          if (id.includes('/src/rendering/itemIcons.ts') || id.includes('/src/rendering/costumes.ts'))
-            return 'art-items';
+          // 装備は3Dモデルを撮影する。起動時に使うパレットと描画ライブラリの分割はViteに任せる。
         },
       },
     },
