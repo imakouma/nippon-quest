@@ -208,7 +208,7 @@ export function boots(id: string, side: number): { shin: T.Mesh; shoe: T.Mesh } 
   return { shin: shin.finish(), shoe: shoe.finish() };
 }
 
-export function weapon(id: string): T.Mesh | undefined {
+export function weaponModel(id: string): T.Mesh | undefined {
   const part = gearPart();
   switch (id) {
     case 'common-renshu-no-bou':
@@ -261,7 +261,12 @@ export function weapon(id: string): T.Mesh | undefined {
     default:
       if (!addExtraWeapon(part, id)) return;
   }
-  const mesh = part.finish();
+  return part.finish();
+}
+
+export function weapon(id: string): T.Mesh | undefined {
+  const mesh = weaponModel(id);
+  if (!mesh) return;
   // Place the grip in the palm, accounting for the shoulder's resting roll.
   // Hold the bow upright so the upper limb clears the forearm.
   const roll = id === 'common-mikazuki-no-yumi' ? 2.14 : 1.32;

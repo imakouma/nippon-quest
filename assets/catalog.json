@@ -1,7 +1,7 @@
 {
   "source": "assets/",
   "fileCount": 2662,
-  "totalBytes": 147592710,
+  "totalBytes": 147593172,
   "categories": {
     "audio": { "fileCount": 25, "extensions": ["json", "md", "mp3"], "subdirectories": ["bgm", "se"] },
     "field-objects": {

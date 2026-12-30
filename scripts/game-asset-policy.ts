@@ -2,7 +2,7 @@ import { sep } from 'node:path';
 
 const NON_GAME_ASSET_PREFIXES = ['assets/cinematics/', 'assets/sprites/'] as const;
 
-/** 権利確認待ちの名所原画は非配布。寸法と配置のJSONは2D・3Dで共有する。 */
+/** 権利確認待ちの名所原画は非配布。寸法と配置のJSONは3D表示と判定に使う。 */
 export function isHeldLandmark(path: string): boolean {
   return /(?:^|\/)assets\/field-objects\/[^/]+\/landmarks\.png$/i.test(path.replaceAll('\\', '/'));
 }

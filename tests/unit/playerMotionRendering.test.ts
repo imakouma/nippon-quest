@@ -1,15 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  DIRS,
-  HERO_H,
-  HERO_W,
-  heroLook,
-  walkFrame,
-  walkFrames,
-  type Dir,
-} from '../../src/rendering/characters';
-import { COSTUME_ART } from '../../src/rendering/costumes';
-import { NQ, NQ48 } from '../../src/rendering/palette';
+import { createHaru } from '../../src/rendering/aomoriAvatar/haru';
+import { DIRS, walkFrame, type Dir } from '../../src/rendering/characters';
 import { playerMotionPose, type PlayerMotionState } from '../../src/rendering/playerMotion';
 import { presentPlayerMotion } from '../../src/scenes/overworld/playerMotionPresenter';
 
@@ -90,55 +81,20 @@ describe('主人公の移動ポーズ', () => {
   });
 });
 
-describe('24×32 主人公フレーム', () => {
-  it('全装備の全歩行コマが寸法内・NQ-48内・透明ありを保つ', () => {
-    const appearance = { hair: 7, skin: 6, cloth: 9, hairStyle: 3, eyes: 2 };
-    const equipmentSets = [{}, ...Object.entries(COSTUME_ART).map(([id, art]) => ({ [art.slot]: id }))];
-    const palette = new Set<string>(NQ48);
-
-    for (const equipment of equipmentSets) {
-      const frames = walkFrames(heroLook(appearance, equipment), true);
-      expect(frames).toHaveLength(12);
-      for (const frame of frames) {
-        expect(frame).toHaveLength(HERO_H);
-        expect(frame.every((row) => row.length === HERO_W)).toBe(true);
-        expect(frame.some((row) => row.includes(null))).toBe(true);
-        expect(frame.flat().every((color) => color === null || palette.has(color))).toBe(true);
-      }
-    }
-  });
-
-  it.each(DIRS)('%s 向きで左右の腕を1pxだけ交互に振る', (facing) => {
-    const frames = walkFrames(heroLook({ hair: 0, skin: 0, cloth: 0 }), true);
-    const observedSide = facing === 'right' ? 'right' : 'left';
-    const handRows = (column: 0 | 1 | 2, side: 'left' | 'right') =>
-      frames[walkFrame(facing, column)]!.flatMap((row, y) =>
-        row.flatMap((color, x) =>
-          color === NQ.cream && y >= 20 && (side === 'left' ? x < HERO_W / 2 : x >= HERO_W / 2) ? [y] : [],
-        ),
-      ).sort((a, b) => a - b);
-
-    const idleLeft = handRows(1, observedSide);
-    const stepALeft = handRows(0, observedSide);
-    const stepBLeft = handRows(2, observedSide);
-    expect(stepALeft).not.toEqual(idleLeft);
-    expect(stepBLeft).not.toEqual(idleLeft);
-    expect(stepALeft).not.toEqual(stepBLeft);
-    expect(Math.abs(stepALeft[0]! - idleLeft[0]!)).toBeLessThanOrEqual(1);
-    expect(Math.abs(stepBLeft[0]! - idleLeft[0]!)).toBeLessThanOrEqual(1);
-  });
-
-  it('肌と同じ色の装備でも胴体を腕として動かさない', () => {
-    const frames = walkFrames(
-      heroLook({ hair: 0, skin: 3, cloth: 0 }, { chest: 'ibaraki-meisan-natto' }),
-      true,
-    );
-    const torso = (column: 0 | 1 | 2) =>
-      frames[walkFrame('down', column)]!.slice(19, 26).map((row) => row.slice(5, 19));
-
-    expect(torso(0)).toEqual(torso(1));
-    expect(torso(2)).toEqual(torso(1));
-  });
+it('歩行中に左右の腕を交互に振り、同色の上着は腕と一緒に回転しない', () => {
+  const chest = 'ibaraki-meisan-natto';
+  const actor = createHaru({ hair: 0, skin: 3, cloth: 0, equipment: { chest } });
+  const coat = actor.root.getObjectByName(chest)!;
+  const resting = coat.quaternion.clone();
+  const swing = (phase: number) => {
+    actor.animate(1, phase, true);
+    expect(coat.quaternion.equals(resting)).toBe(true);
+    const arm = (side: string) => actor.root.getObjectByName(side + 'Elbow')!.parent!.rotation.x;
+    return arm('left') - arm('right');
+  };
+  expect(swing(Math.PI / 2)).toBeGreaterThan(0);
+  expect(swing(-Math.PI / 2)).toBeLessThan(0);
+  actor.dispose();
 });
 
 describe('playerMotionPresenter', () => {

@@ -1,22 +1,27 @@
-/**
- * 人物の仮ドット絵（src/rendering/characters.ts）の地図が規格どおりか（docs/06 §4：1 コマ 16×24）。
- * 地図は 14×22 を 16×24 のまん中に置き、外側 1 ドットに輪郭線が付く。
- */
 import { describe, expect, it } from 'vitest';
-import { CHAR_H, CHAR_MAPS, CHAR_W } from '../../src/rendering/characters';
+import { HERO_FEET_ORIGIN_Y, HERO_H, HERO_W, heroKey } from '../../src/rendering/characters';
 import { NQ48 } from '../../src/rendering/palette';
+import { HARU_APPEARANCE } from '../../src/shared/haruAppearance';
 
-describe('人物の地図', () => {
-  const all = [...CHAR_MAPS.tops, ...CHAR_MAPS.caps, ...CHAR_MAPS.legs, ...CHAR_MAPS.parts];
-
-  it('1 行は 14 文字（左右 1 ドットずつ輪郭の余白）', () => {
-    for (const rows of all) for (const r of rows) expect(r, r).toHaveLength(CHAR_W - 2);
+describe('主人公の3Dモデルと動作の同期', () => {
+  it('フィールドの位置管理に使う幅・高さ・足元を保つ', () => {
+    expect([HERO_W, HERO_H, HERO_H * HERO_FEET_ORIGIN_Y]).toEqual([24, 32, 24]);
   });
 
-  it('上半身 17 行 + 足 5 行 = 22 行（上下 1 ドットずつ輪郭の余白）', () => {
-    for (const t of CHAR_MAPS.tops) expect(t).toHaveLength(17);
-    for (const l of CHAR_MAPS.legs) expect(l).toHaveLength(5);
-    expect(17 + 5).toBe(CHAR_H - 2);
+  it.each([false, true])('全5部位の変更を区別し、装備順には依存しない（戦闘 %s）', (battle) => {
+    const gear = {
+      head: 'aomori-nebuta-no-kabuto',
+      chest: 'aomori-meisan-ringo',
+      legs: 'aomori-hiba-no-koshiate',
+      feet: 'aomori-tsugaru-nuri-boots',
+      weapon: 'common-renshu-no-bou',
+    };
+    const dressed = heroKey(HARU_APPEARANCE, gear, battle);
+    const reversed = Object.fromEntries(Object.entries(gear).reverse());
+    expect(heroKey(HARU_APPEARANCE, reversed, battle)).toBe(dressed);
+    for (const slot of Object.keys(gear)) {
+      expect(heroKey(HARU_APPEARANCE, { ...gear, [slot]: undefined }, battle), slot).not.toBe(dressed);
+    }
   });
 });
 
