@@ -27,24 +27,16 @@ test('ゲーム本体の読込中も起動状態を表示し、起動後に消�
   await expect(page.getByRole('menuitem', { name: /はじめから/ })).toBeVisible({ timeout: 60_000 });
 });
 
-test('主人公の基本歩行画像を待つ間にも戦闘用の見た目を取得する', async ({ page }) => {
+test('旧2Dスプライトを要求せず3Dタイトルを表示する', async ({ page }) => {
   test.setTimeout(120_000);
-  let releaseWalk!: () => void;
-  const walkGate = new Promise<void>((resolve) => {
-    releaseWalk = resolve;
+  const spriteRequests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/assets/sprites/')) spriteRequests.push(request.url());
   });
-  await page.route('**/protagonist-walk-hd.png', async (route) => {
-    await walkGate;
-    await route.continue();
-  });
-  const battleStyle = page.waitForRequest('**/protagonist-battle-style-0.png', { timeout: 60_000 });
-  try {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await battleStyle;
-  } finally {
-    releaseWalk();
-  }
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('menuitem', { name: /はじめから/ })).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('canvas[data-title3d="ready"]')).toBeVisible({ timeout: 60_000 });
+  expect(spriteRequests).toEqual([]);
 });
 
 test('最初のフィールドのマップデータを待つ間はロード画面を保つ', async ({ page }) => {

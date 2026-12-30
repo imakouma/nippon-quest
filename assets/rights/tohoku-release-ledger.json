@@ -373,17 +373,7 @@
     },
     {
       "id": "high-detail-protagonist-michiru",
-      "paths": [
-        "assets/sprites/characters/protagonist-battle-style-0.png",
-        "assets/sprites/characters/protagonist-battle-style-1.png",
-        "assets/sprites/characters/protagonist-battle-style-2.png",
-        "assets/sprites/characters/protagonist-battle-style-3.png",
-        "assets/sprites/characters/protagonist-walk-hd.png",
-        "assets/sprites/characters/protagonist-walk-style-1.png",
-        "assets/sprites/characters/protagonist-walk-style-2.png",
-        "assets/sprites/characters/protagonist-walk-style-3.png",
-        "assets/sprites/characters/michiru-flight-hd.png"
-      ],
+      "paths": [],
       "status": "approved",
       "origin": "NIHON QUEST の主人公とミチルのデザインを参照した OpenAI 画像生成。ゲーム用にコマ配置と透過を調整。",
       "author": "NIHON QUEST project（AI-assisted generation）",
@@ -392,7 +382,18 @@
       "licenseEvidence": "docs/release/character-sprite-provenance.md",
       "modificationAllowed": null,
       "redistributionAllowed": true,
-      "creditRequired": null
+      "creditRequired": null,
+      "sha256": {
+        "assets/sprites/characters/protagonist-battle-style-0.png": "863c6f694ac8022c5a998c48aaae45a7a6c820ab46707587d2469c0520dedc21",
+        "assets/sprites/characters/protagonist-battle-style-1.png": "904acfdc0a6efc3ed57551bb26752eb1e4711322854437e7dc1c648fb1b1b441",
+        "assets/sprites/characters/protagonist-battle-style-2.png": "7bdac9b99de5ffe42d30b9854c0ee75dcc0cc46e0fe10d188f3e6999bf15f861",
+        "assets/sprites/characters/protagonist-battle-style-3.png": "1e3fc7d298f7ca5668d35c17ac9a7b41dc79de24e15c72a75491144832d3244c",
+        "assets/sprites/characters/protagonist-walk-hd.png": "65616e0bad57ce253b93cb4b67747d8c532289c7db5d06ada10ba6b026a3696a",
+        "assets/sprites/characters/protagonist-walk-style-1.png": "c469cb722797c26b0b539febc9a883483a6a1f6bbf54d44a4099af7a106a8f4a",
+        "assets/sprites/characters/protagonist-walk-style-2.png": "3fb13be3efba1692ebe032eacb9a6eb55c15f22697957258c1e5a70f87c25db8",
+        "assets/sprites/characters/protagonist-walk-style-3.png": "3d5623c0e98d113e579daf07694a0d29af4d43a1123ac084a1b229f4f1560d84",
+        "assets/sprites/characters/michiru-flight-hd.png": "5677289d010888916086c7b637507f393fd283216e6929d282380305f7e20e0c"
+      }
     },
     {
       "id": "town-npc-walk",
@@ -568,11 +569,7 @@
     },
     {
       "id": "approved-design-starter-pixel-images",
-      "paths": [
-        "assets/sprites/monsters/iwate-kagurabi.webp",
-        "assets/sprites/monsters/iwate-izumiko.webp",
-        "assets/sprites/monsters/iwate-kodamaru.webp"
-      ],
+      "paths": [],
       "status": "hold",
       "origin": "2026-10-26 ユーザーが採用した御三家デザインを内蔵imagegenで透過抽出。配信用WebPは同じ原画を縦横比を保って幅768pxに縮小",
       "author": "NIHON QUEST project（AI-assisted generation）",
