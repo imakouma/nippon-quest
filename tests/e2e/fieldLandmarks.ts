@@ -1,3 +1,4 @@
+import { bridgeSites } from '../../experiments/aomori-3d/bridgeSites';
 import { readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
 import type { Box3, Group } from 'three';
@@ -14,7 +15,7 @@ interface Landmark {
   visible?: boolean;
 }
 
-/** Compare the bounds of the models actually mounted with the original Tiled anchors. */
+/** Compare the bounds of the models actually mounted with the bridge centres or original Tiled anchors. */
 export async function fieldLandmarks(page: Page, area: string) {
   const view = page.locator(`#${area}-field-3d`);
   await expect(view).toHaveAttribute('data-field-tile', /\d+,\d+/, { timeout: 60_000 });
@@ -29,6 +30,7 @@ export async function fieldLandmarks(page: Page, area: string) {
     (element as LandmarkCanvas).landmarkBounds.map(({ min, max }) => ({
       x: (min.x + max.x) / 2,
       z: max.z,
+      centerZ: (min.z + max.z) / 2,
       solid: max.x > min.x && max.y > min.y && max.z > min.z,
     })),
   );
@@ -36,8 +38,10 @@ export async function fieldLandmarks(page: Page, area: string) {
   expect(new Set(landmarks.map(({ name }) => name)).size).toBe(landmarks.length);
   for (const [i, { name, x, y }] of landmarks.entries()) {
     expect(bounds[i]!.solid, name).toBe(true);
-    expect(bounds[i]!.x, name).toBeCloseTo(x / map.tilewidth - 0.5);
-    expect(bounds[i]!.z, name).toBeCloseTo(y / map.tilewidth - 0.5);
+    const site = bridgeSites[name];
+    expect(bounds[i]!.x, name).toBeCloseTo(site?.[0] ?? x / map.tilewidth - 0.5);
+    if (site) expect(bounds[i]!.centerZ, name).toBeCloseTo(site[1]);
+    else expect(bounds[i]!.z, name).toBeCloseTo(y / map.tilewidth - 0.5);
   }
   return landmarks;
 }
