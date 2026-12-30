@@ -1816,7 +1816,7 @@
   z-index: 3;
   transform: translate(-50%, -50%);
   color: #253b29;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: bold;
   white-space: nowrap;
   text-shadow:
@@ -1826,8 +1826,8 @@
     0 -1px #edf5d4;
   pointer-events: none;
 }
-.nq-journal-region-label rt {
-  font-size: 5px;
+#ui-layer .nq-journal-region-label rt {
+  font-size: 6px;
 }
 
 .nq-journal-track {
