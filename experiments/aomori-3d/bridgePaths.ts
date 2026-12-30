@@ -36,6 +36,8 @@ export function bridgePaths(f: ReturnType<typeof createField>, ends: Point[], ob
       const x = o.x / f.tileSize,
         z = o.y / f.tileSize,
         i = z * w + x;
+      // Ferry landing meshes cover their own arrival tile. Allow the path to meet the pier.
+      if (walkable({ x, z })) blocked.delete(i);
       if (clear(x, z)) {
         next[i] = i;
         queue.push(i);
