@@ -1,5 +1,5 @@
 /** 持ち物・配置・詳細を同時に表示し、操作はSceneのcallbackへ渡す。 */
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
 import { RubyLabel } from '../RubyLabel';
@@ -67,17 +67,15 @@ export function BagOverlay({
   }, [m.key, filter, sig]);
   const boxRef = useRef<HTMLDivElement>(null);
   const pouchRef = useRef<HTMLUListElement>(null);
-  const focusSelection = useRef(true);
-  useModalFocus(boxRef, '[data-bag-key].nq-focus');
+  // 初回はモーダルに任せ、選択後のフォーカスを次の絞り込み操作まで持ち越さない。
+  const focusSelection = useRef(false);
+  useModalFocus(boxRef, '[data-bag-key].nq-focus', true, { preserveFocusedChild: true });
 
-  useEffect(() => {
-    const shouldFocus = focusSelection.current;
-    focusSelection.current = true;
-    if (!shouldFocus) return;
-    const frame = requestAnimationFrame(() => {
+  useLayoutEffect(() => {
+    if (focusSelection.current) {
       boxRef.current?.querySelector<HTMLElement>('[data-bag-key].nq-focus')?.focus();
-    });
-    return () => cancelAnimationFrame(frame);
+    }
+    focusSelection.current = true;
   }, [m.key]);
 
   const pick = (k: number, moveFocus = true) => {
@@ -139,7 +137,7 @@ export function BagOverlay({
   const orderKeys = order.map((x) => x.key);
   const live = useRef({ pick, toggle, onClose, sel, visibleIndexes, reserveIndexes, orderKeys });
   live.current = { pick, toggle, onClose, sel, visibleIndexes, reserveIndexes, orderKeys };
-  useEffect(() => {
+  useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const isConfirm = e.key === 'Enter' || e.key === ' ';
       const isZ = e.key === 'z' || e.key === 'Z';
