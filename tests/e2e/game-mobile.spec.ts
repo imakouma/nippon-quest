@@ -8,6 +8,49 @@ import { createNewGame } from '../../src/core/state/newGame';
 import { chooseStoryCompanion } from '../../src/core/progression/storyCompanion';
 import questions from '../../content/subject-roadmap-questions.json' with { type: 'json' };
 
+test('現行セーブは移行用の教材を待たずにタップでき、選んだ場所から再開する', async ({ page }, info) => {
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.height, height: size.width });
+  const state = createNewGame({ name: 'あおい', grade: 1 });
+  state.progress.currentMap = 'aomori-town';
+  state.progress.position = { x: 13 * 16, y: 20 * 16 };
+  Object.assign(state.progress.counters, {
+    'story.prologue': 1,
+    'story.hero-identity': 1,
+    'story.aomori.first-wild': 2,
+    'story.town.aomori': 1,
+    'visit:aomori-town': 1,
+  });
+  await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
+    times: 1,
+  });
+  await page.goto('/');
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(/\/(?:migrations(?:-[^/]+\.js|\.ts)|content-bundle\.json)(?:\?.*)?$/, async (route) => {
+    await gate;
+    await route.continue();
+  });
+  const slot = page.getByRole('button', { name: /スロット 1.*あおい/ });
+  try {
+    await seedFirstSaveSlot(page, state);
+    const resume = page.getByRole('menuitem', { name: 'つづきから' });
+    await expect(resume).toBeEnabled();
+    await expect(page.locator('.nq-title-menu')).toHaveCSS('opacity', '1');
+    await resume.tap();
+    await expect(slot).toBeEnabled();
+    await page.screenshot({ path: info.outputPath('continue-before-content.png') });
+  } finally {
+    release();
+  }
+  await slot.tap();
+  const field = page.locator('canvas[data-player-tile]');
+  await expect(field).toHaveAttribute('data-player-tile', '13,20');
+  await expect(field).toHaveAttribute('data-input-ready', 'true');
+});
+
 async function openKokugoAtlas(page: Page, state: ReturnType<typeof createNewGame>) {
   // Prepare the slot on the game's origin before the first boot. The helper reloads into the real title.
   await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {

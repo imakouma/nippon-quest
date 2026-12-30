@@ -119,8 +119,13 @@ async function enqueueSlot<T>(slot: SlotId, operation: () => Promise<T>): Promis
   }
 }
 
-async function parsedState(raw: unknown): Promise<GameState | null> {
+async function parsedState(raw: unknown, purpose: 'summary' | 'load' = 'load'): Promise<GameState | null> {
   if (!raw) return null;
+  // 一覧は現行版も全項目を検証する。教材の取得と進捗の再計算は実際のロード時に行う。
+  if (purpose === 'summary' && isRecord(raw) && raw.schemaVersion === SCHEMA_VERSION) {
+    const parsed = gameStateSchema.safeParse(raw);
+    return parsed.success ? parsed.data : null;
+  }
   const { migrate } = await import('./migrations');
   try {
     return migrate(raw).state;
@@ -133,7 +138,7 @@ type RecoveredState = { state: GameState; recovered: boolean };
 
 async function readSlot(
   slot: SlotId,
-  checkBackup = false,
+  mode: 'summary' | 'load' | 'import' = 'load',
 ): Promise<{ hasData: boolean; recovered: RecoveredState | null; error?: unknown }> {
   const read = async (storageKey: string): Promise<{ raw: unknown; error?: unknown }> => {
     try {
@@ -143,26 +148,31 @@ async function readSlot(
     }
   };
   const primary = await read(key(slot));
-  const current = await parsedState(primary.raw);
-  if (current && !checkBackup) return { hasData: true, recovered: { state: current, recovered: false } };
+  const purpose = mode === 'summary' ? 'summary' : 'load';
+  const current = await parsedState(primary.raw, purpose);
+  if (current && mode !== 'import') return { hasData: true, recovered: { state: current, recovered: false } };
 
   const backup = await read(backupKey(slot));
   return {
     hasData: Boolean(primary.raw || backup.raw),
-    recovered: current ? { state: current, recovered: false } : await recoverState(null, backup.raw),
+    recovered: current ? { state: current, recovered: false } : await recoverState(null, backup.raw, purpose),
     error: 'error' in primary ? primary.error : backup.error,
   };
 }
 
-export async function recoverState(primary: unknown, backup: unknown): Promise<RecoveredState | null> {
-  const current = await parsedState(primary);
+export async function recoverState(
+  primary: unknown,
+  backup: unknown,
+  purpose: 'summary' | 'load' = 'load',
+): Promise<RecoveredState | null> {
+  const current = await parsedState(primary, purpose);
   if (current) return { state: current, recovered: false };
-  const fallback = await parsedState(backup);
+  const fallback = await parsedState(backup, purpose);
   return fallback ? { state: fallback, recovered: true } : null;
 }
 
 export async function summarizeSlot(slot: SlotId, raw: unknown, backup?: unknown): Promise<SlotSummary> {
-  return buildSlotSummary(slot, Boolean(raw || backup), await recoverState(raw, backup));
+  return buildSlotSummary(slot, Boolean(raw || backup), await recoverState(raw, backup, 'summary'));
 }
 
 function buildSlotSummary(slot: SlotId, hasData: boolean, recovered: RecoveredState | null): SlotSummary {
@@ -253,7 +263,7 @@ export async function guestSummaries(): Promise<SlotSummary[]> {
   return Promise.all(
     SLOTS.map((slot) =>
       enqueueSlot(slot, async () => {
-        const { hasData, recovered, error } = await readSlot(slot);
+        const { hasData, recovered, error } = await readSlot(slot, 'summary');
         const summary = buildSlotSummary(slot, hasData, recovered);
         if (!summary.exists && error) throw error;
         return summary;
@@ -265,7 +275,7 @@ export async function guestSummaries(): Promise<SlotSummary[]> {
 export async function importGuestSlot(slot: SlotId, allowOverwrite = false): Promise<void> {
   const account = accountSession().saves;
   if (!account) throw new Error('Not signed in');
-  const { recovered, error } = await readSlot(slot, true);
+  const { recovered, error } = await readSlot(slot, 'import');
   if (error) throw error;
   if (!recovered) throw new Error('No guest save');
   // Keep the reviewed revision: a newer cloud update must become a conflict, not be silently overwritten.

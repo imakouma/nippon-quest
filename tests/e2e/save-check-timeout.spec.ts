@@ -81,18 +81,19 @@ test('セーブ確認に失敗した場合も新規開始できない', async ({
 
 test('セーブ確認で有効になった「つづきから」を矢印キーで選べる', async ({ page }) => {
   test.setTimeout(90_000);
+  // 初期ナビゲーションから待機を仕込み、起動中の先読みも必ず止める。
+  await delaySaveSummaries(page);
   await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
     times: 1,
   });
   await page.goto('/');
-  await delaySaveSummaries(page);
   await seedFirstSaveSlot(page, createNewGame({ name: 'ハル', grade: 1 }));
+  await page.waitForFunction(() => typeof Reflect.get(window, '__releaseSaveCheck') === 'function');
 
   const newGame = page.getByRole('menuitem', { name: 'はじめから' });
   const resume = page.getByRole('menuitem', { name: 'つづきから' });
   await expect(newGame).toBeDisabled();
   await expect(resume).toBeDisabled();
-  await page.waitForFunction(() => typeof Reflect.get(window, '__releaseSaveCheck') === 'function');
   await page.evaluate(() => Reflect.get(window, '__releaseSaveCheck')());
   await expect(newGame).toBeEnabled();
   await expect(resume).toBeEnabled();

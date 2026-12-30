@@ -36,6 +36,7 @@ vi.mock('localforage', () => ({
 
 import { createNewGame } from '../../src/core/state/newGame';
 import { load, remove, save, summaries } from '../../src/core/state/save';
+import * as migrations from '../../src/core/state/migrations';
 import type { GameState } from '../../src/core/state/schema';
 import { beginBattleResume } from '../../src/core/state/battleResume';
 import { createBattle } from '../../src/core/battle/engine';
@@ -61,6 +62,38 @@ beforeEach(() => {
 });
 
 describe('セーブ永続化', () => {
+  it('現行の一覧は予備も含めて移行を待たず、再開時にだけ進捗を同期する', async () => {
+    const current = fresh(20);
+    storage.set('save:1', current);
+    storage.set('save:2', { ...current, battle: false });
+    storage.set('backup:2', fresh(10));
+    storage.set('save:3', { ...current, progress: null });
+    const migrate = vi.spyOn(migrations, 'migrate');
+    try {
+      expect(await summaries()).toMatchObject([
+        { slot: 1, exists: true, name: 'ハル' },
+        { slot: 2, exists: true, recovered: true },
+        { slot: 3, exists: false, corrupted: true },
+      ]);
+      expect(migrate).not.toHaveBeenCalled();
+      expect((await load(1))?.player.gold).toBe(20);
+      expect(migrate).toHaveBeenCalledWith(current);
+    } finally {
+      migrate.mockRestore();
+    }
+  });
+
+  it('旧版を一覧に表示し、未来版は現行の形式に見えても続行させない', async () => {
+    const state = fresh(10);
+    storage.set('save:1', { ...state, schemaVersion: 12, battle: undefined });
+    storage.set('save:2', { ...state, schemaVersion: state.schemaVersion + 1 });
+    expect(await summaries()).toMatchObject([
+      { slot: 1, exists: true, name: 'ハル' },
+      { slot: 2, exists: false, corrupted: true },
+      { slot: 3, exists: false },
+    ]);
+  });
+
   it('床屋限定の髪型と色をすべて保存でき、ほかの見た目もそのまま読み込める', async () => {
     const state = fresh(10);
     for (let i = 0; i < 4; i++) {

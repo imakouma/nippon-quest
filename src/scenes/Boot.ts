@@ -5,6 +5,7 @@ import type { GameState } from '../core/state/schema';
 import { setDictionary, type I18nDict } from '../ui/i18n';
 import { kanjiGradeTable, setKanjiLevel, type KanjiGradeTable } from '../ui/ruby';
 import { setAssetCatalog, type AssetCatalog } from '../rendering/assetCatalog';
+import { loadTitleSaves } from './title/saveCheck';
 
 /** ドットフォント（PixelMplus12）を先に読んでおく。Canvas の文字が代替フォントで描かれないように */
 async function waitForFont(): Promise<void> {
@@ -47,6 +48,8 @@ export class BootScene extends Phaser.Scene {
     const read = fetchReader(`${base}/content`);
     try {
       const visuals = waitForFont();
+      // 認証とスロット確認は辞書・フォントの待ち時間に進め、起動自体は止めない。
+      const saves = loadTitleSaves();
       const [dict, grades, proper, assets] = await Promise.all([
         read('i18n/ja.json'),
         read('i18n/kanji-grades.json'),
@@ -65,7 +68,7 @@ export class BootScene extends Phaser.Scene {
       await visuals;
       this.game.events.emit('boot:progress', 1);
       this.game.events.emit('boot:done');
-      this.scene.start('Title');
+      this.scene.start('Title', { saves });
     } catch (e) {
       this.game.events.emit('boot:error', e);
     }
