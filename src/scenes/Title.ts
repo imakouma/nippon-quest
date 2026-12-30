@@ -3,15 +3,8 @@ import Phaser from 'phaser';
 import { h, render } from 'preact';
 import { accountSession, isGuestOnlyHost, signIn } from '../core/state/accountSession';
 import { mountAccountPanel } from './title/accountPanel';
-import {
-  initializeSaveAccount,
-  removeGuestSlot,
-  SLOTS,
-  summaries,
-  type SlotId,
-  type SlotSummary,
-} from '../core/state/save';
-import { shouldResetLocalSaves } from '../core/localDevelopment';
+import { SLOTS, type SlotId, type SlotSummary } from '../core/state/save';
+import { loadTitleSaves } from './title/saveCheck';
 import type { GameState } from '../core/state/schema';
 import { PIXEL_FONT, PIXEL_FONT_NAME } from '../ui/fonts';
 import { t } from '../ui/i18n';
@@ -53,14 +46,16 @@ export class TitleScene extends Phaser.Scene {
     super('Title');
   }
 
-  create(): void {
+  create(data: { saves?: ReturnType<typeof loadTitleSaves> }): void {
     this.starting = false;
     attachSceneMusic(this, 'title');
-    if (new URLSearchParams(location.search).get('debug') !== 'battle') this.addDawn();
     this.addLogo();
     this.mountMenu();
-    this.game.events.emit('title:ready');
-    void this.checkSave();
+    const checked = this.checkSave(data.saves);
+    // Phaser がシーンの引数を保持しても、次回は保存先を読み直す。
+    delete data.saves;
+    if (new URLSearchParams(location.search).get('debug') !== 'battle') this.addDawn(checked);
+    this.game.events.emit('title:ready', checked);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.unmountMenu());
     this.cameras.main.fadeIn(700, 0, 0, 0);
 
@@ -69,7 +64,7 @@ export class TitleScene extends Phaser.Scene {
       this.time.delayedCall(50, () => this.game.events.emit('title:start'));
   }
 
-  private addDawn(): void {
+  private addDawn(checked: Promise<void>): void {
     const canvas = this.game.canvas;
     const player = (this.registry.get('game') as GameState | undefined)?.player;
     let closed = false;
@@ -79,9 +74,12 @@ export class TitleScene extends Phaser.Scene {
       dispose?.();
       delete canvas.dataset.title3d;
     });
-    // Keep the title and save controls usable even on a device that cannot open the field.
-    void import('../rendering/title/dawn')
-      .then(({ createDawn }) => {
+    // セーブ確認を優先しつつ、通信が遅くてもフェードが終われば背景を描く。
+    const fadeIn = new Promise<void>((resolve) => {
+      this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE, () => resolve());
+    });
+    void Promise.all([import('../rendering/title/dawn'), Promise.race([checked, fadeIn])])
+      .then(([{ createDawn }]) => {
         if (closed) return;
         const dawn = createDawn(player?.appearance);
         if (!dawn) return;
@@ -198,13 +196,12 @@ export class TitleScene extends Phaser.Scene {
     );
   }
 
-  private async checkSave(): Promise<void> {
+  private async checkSave(loading = loadTitleSaves()): Promise<void> {
     const firstCheck = !this.saveChecked;
     const sequence = ++this.saveCheckSequence;
     this.saveChecked = false;
     this.saveCheckFailed = false;
     if (this.scene.isActive() && this.menuView === 'main') this.mountMenu();
-    const loading = this.loadSaveState();
     const finished = await settlesWithin(loading, SAVE_CHECK_TIMEOUT_MS);
     if (sequence !== this.saveCheckSequence) return;
     this.saveChecked = finished !== null;
@@ -231,27 +228,6 @@ export class TitleScene extends Phaser.Scene {
         this.saveCheckFailed = false;
         if (this.scene.isActive() && !this.starting && this.menuView === 'main') this.mountMenu();
       });
-    }
-  }
-
-  private async loadSaveState(): Promise<SlotSummary[] | null> {
-    try {
-      const url = new URL(location.href);
-      const params = url.searchParams;
-      if (shouldResetLocalSaves(url, import.meta.env.DEV)) {
-        await Promise.all(SLOTS.map((slot) => removeGuestSlot(slot)));
-        params.delete('resetSaves');
-        history.replaceState(
-          null,
-          '',
-          `${location.pathname}${params.size ? `?${params}` : ''}${location.hash}`,
-        );
-      }
-      await initializeSaveAccount();
-      return await summaries();
-    } catch (error) {
-      console.error('[title] セーブデータを確認できません', error);
-      return null;
     }
   }
 

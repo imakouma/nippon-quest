@@ -2,19 +2,29 @@ import { expect, test, type Page } from '@playwright/test';
 import { createNewGame } from '../../src/core/state/newGame';
 import { seedFirstSaveSlot } from './newGame';
 
-async function delaySaveSummaries(page: Page) {
-  await page.route('**/src/core/state/save.ts*', async (route) => {
-    const response = await route.fetch();
-    const body = await response.text();
-    const marker = 'export async function summaries() {';
-    if (!body.includes(marker)) throw new Error('summaries injection point missing');
-    await route.fulfill({
-      response,
-      body: body.replace(
-        marker,
-        `${marker}\n  await new Promise(resolve => { window.__releaseSaveCheck = resolve; });`,
-      ),
+// 開発版と配信ビルドの両方で、実際の IndexedDB の応答だけを保留する。
+async function delaySaveReads(page: Page) {
+  await page.addInitScript(() => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
     });
+    const get = IDBObjectStore.prototype.get;
+    IDBObjectStore.prototype.get = function (key) {
+      const request = get.call(this, key);
+      if (this.name === 'saves') {
+        request.addEventListener(
+          'success',
+          (event) => {
+            event.stopImmediatePropagation();
+            Reflect.set(window, '__releaseSaveCheck', release);
+            void gate.then(() => request.dispatchEvent(new Event('success')));
+          },
+          { once: true },
+        );
+      }
+      return request;
+    };
   });
 }
 
@@ -41,7 +51,7 @@ test('確認が遅れても保存済みスロットを空として開始でき�
     window.setTimeout = ((handler: TimerHandler, timeout?: number, ...args: unknown[]) =>
       original(handler, timeout === 15_000 ? 100 : timeout, ...args)) as typeof window.setTimeout;
   });
-  await delaySaveSummaries(page);
+  await delaySaveReads(page);
   await page.reload();
   await expect
     .poll(() =>
@@ -61,15 +71,12 @@ test('確認が遅れても保存済みスロットを空として開始でき�
 
 test('セーブ確認に失敗した場合も新規開始できない', async ({ page }) => {
   test.setTimeout(60_000);
-  await page.route('**/src/core/state/save.ts*', async (route) => {
-    const response = await route.fetch();
-    const body = await response.text();
-    const marker = 'export async function summaries() {';
-    if (!body.includes(marker)) throw new Error('summaries injection point missing');
-    await route.fulfill({
-      response,
-      body: body.replace(marker, `${marker}\n  throw new Error('test save read failure');`),
-    });
+  await page.addInitScript(() => {
+    const get = IDBObjectStore.prototype.get;
+    IDBObjectStore.prototype.get = function (key) {
+      if (this.name === 'saves') throw new DOMException('test save read failure', 'UnknownError');
+      return get.call(this, key);
+    };
   });
   await page.goto('/');
   await expect(page.locator('.nq-title-disabled-note')).toContainText('かくにんできない', {
@@ -81,18 +88,19 @@ test('セーブ確認に失敗した場合も新規開始できない', async ({
 
 test('セーブ確認で有効になった「つづきから」を矢印キーで選べる', async ({ page }) => {
   test.setTimeout(90_000);
+  // 初期ナビゲーションから待機を仕込み、起動中の先読みも必ず止める。
+  await delaySaveReads(page);
   await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
     times: 1,
   });
   await page.goto('/');
-  await delaySaveSummaries(page);
   await seedFirstSaveSlot(page, createNewGame({ name: 'ハル', grade: 1 }));
+  await page.waitForFunction(() => typeof Reflect.get(window, '__releaseSaveCheck') === 'function');
 
   const newGame = page.getByRole('menuitem', { name: 'はじめから' });
   const resume = page.getByRole('menuitem', { name: 'つづきから' });
   await expect(newGame).toBeDisabled();
   await expect(resume).toBeDisabled();
-  await page.waitForFunction(() => typeof Reflect.get(window, '__releaseSaveCheck') === 'function');
   await page.evaluate(() => Reflect.get(window, '__releaseSaveCheck')());
   await expect(newGame).toBeEnabled();
   await expect(resume).toBeEnabled();
