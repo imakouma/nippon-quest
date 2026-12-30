@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { equippedAppearance } from '../../core/progression/bag';
 import type { GameState } from '../../core/state/schema';
 import { t } from '../i18n';
 import { displayText } from '../ruby';
@@ -24,6 +25,7 @@ export function SettingsOverlay({
   onParent: () => void;
   onClose: () => void;
 }) {
+  const appearance = useMemo(() => equippedAppearance(game), [game]);
   const [page, setPage] = useState<'controls' | 'sound'>();
   const lastPage = useRef<'controls' | 'sound'>('controls');
   const [playing, setPlaying] = useState(false);
@@ -187,7 +189,7 @@ export function SettingsOverlay({
                 }}
               >
                 <SettingsPracticeField
-                  appearance={game.player.appearance}
+                  appearance={appearance}
                   direction={direction}
                   stepDirection={stepDirection}
                 />

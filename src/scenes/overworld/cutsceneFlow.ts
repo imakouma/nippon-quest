@@ -1,4 +1,5 @@
 import { h, render } from 'preact';
+import { equippedAppearance } from '../../core/progression/bag';
 import type { DialogueLine } from '../../ui/dialogue';
 import { CutsceneOverlay, type CutsceneKind } from '../../ui/cutscene/CutsceneOverlay';
 import type { GameState } from '../../core/state/schema';
@@ -32,7 +33,7 @@ export function presentCutscene(options: PresentCutsceneOptions): Promise<void> 
       h(CutsceneOverlay, {
         ...view,
         heroName: game.player.name,
-        appearance: game.player.appearance,
+        appearance: equippedAppearance(game),
         onComplete: close,
       }),
       options.root,
