@@ -128,6 +128,7 @@ test('歩行中も県名付きミニマップが残り、県マップを拡大�
   await page.keyboard.press('z');
   await expect(page.getByRole('dialog', { name: 'メニュー' })).toBeVisible();
   await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: 'メニュー' })).toBeHidden();
   await miniMap.focus();
   await page.keyboard.press('z');
   const mapCanvas = page.locator('.nq-amap-view .nq-wmap-canvas');

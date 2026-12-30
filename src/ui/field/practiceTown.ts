@@ -35,10 +35,8 @@ export function mountPracticeTown(
   let frame = 0;
   let dirty = true;
   let last = 0;
-  const resize = new ResizeObserver(() => {
-    dirty = true;
-  });
-  resize.observe(canvas);
+  let width = 0;
+  let height = 0;
   const next = () => {
     const input = direction.current ?? stepDirection.current;
     stepDirection.current = null;
@@ -48,6 +46,11 @@ export function mountPracticeTown(
     const dt = Math.min(now - last, 64);
     last = now;
     if (!document.hidden && canvas.clientWidth && canvas.clientHeight) {
+      if (width !== canvas.clientWidth || height !== canvas.clientHeight) {
+        width = canvas.clientWidth;
+        height = canvas.clientHeight;
+        dirty = true;
+      }
       const before = walk.facing;
       const moving = walk.moving;
       walk.advance(dt, next);
@@ -73,7 +76,6 @@ export function mountPracticeTown(
   return () => {
     canvas.removeEventListener('webglcontextlost', lost);
     cancelAnimationFrame(frame);
-    resize.disconnect();
     view.dispose();
   };
 }

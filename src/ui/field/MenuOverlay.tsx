@@ -2,7 +2,7 @@
  * メニュー：大きなカテゴリーボタンから、学習・図鑑・道具などの画面へ進む。
  * 操作：矢印で選択 / Z・Enter 決定 / X・Esc ひとつ戻る。
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type {
   MenuEntry,
   MenuHomeKey,
@@ -264,8 +264,10 @@ export function MenuOverlay({
   live.current = actions;
   // Keep the callback stable so opening a model only updates the affected rows.
   const activateRow = useCallback((index: number) => live.current.activateDex(index), []);
-  useEffect(() => {
+  // Accept Escape on the first frame, without reusing the field button's opening key.
+  useLayoutEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
+      if (ev.defaultPrevented) return;
       if (ev.repeat && (/^(escape|[ix])$/i.test(ev.key) || (live.current.home && /^z$/i.test(ev.key))))
         return;
       if (ev.target instanceof Element && ev.target.closest('.nq-dex-region') && ev.key !== 'Escape') return;
