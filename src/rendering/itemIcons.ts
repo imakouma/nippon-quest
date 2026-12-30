@@ -1,13 +1,16 @@
-/**
- * アイテムのアイコン（16×16。ぜんぶの どうぐに ある）。本番の PNG（assets/items/<id>.png）が できるまでの仮素材。
- * id から「かたち」（くだもの・魚・めん・焼きもの…）と 色を えらんで、円・だ円・線で かく。外周 1px の ink は自動。
- * 色は NQ-48 だけ。どれにも当てはまらない どうぐは、種類（どうぐ・そざい・そうび…）の かたちに なる。
- */
+/** 装備は本編の3Dモデルを撮影する。消耗品・素材・大事なものの記号には16×16のマス目を使う。 */
 import type { Item } from '../core/content/schemas';
 import { existingAssetUrl } from './assetCatalog';
 import { makeGrid, outline, put, toCanvas, type Grid } from './grid';
 import { NQ, shadeOf } from './palette';
-import { weaponDesigns, weaponShapes } from './weaponIcons';
+import type { EquipSlot } from '../core/progression/inventory';
+import { gearPortraitUrl } from './aomoriAvatar/gearPortrait';
+
+type GridItem = { id: string; kind: Exclude<Item['kind'], EquipSlot> };
+
+export function hasItemGrid(kind: Item['kind']): kind is GridItem['kind'] {
+  return kind === 'key' || kind === 'consumable' || kind === 'material';
+}
 
 export const ITEM_ICON_SIZE = 16;
 const S = ITEM_ICON_SIZE;
@@ -105,7 +108,6 @@ function bowl(g: Grid, col: string): void {
 // ───────────────────────── かたち ─────────────────────────
 
 const T = {
-  ...weaponShapes,
   // くだもの・やさい
   fruit: (g, p) => {
     oval(g, 8, 9, 5.6, 5.2, p.a, sh(p.a));
@@ -890,21 +892,7 @@ const T = {
     box(g, 6, 14, 9, 14, NQ.bark);
     dot(g, 7, 7, NQ.cream);
   },
-  // そうび・そざい・だいじな もの
-  sword: (g, p) => {
-    thick(g, 5, 10, 12.5, 2.5, 0.8, p.a);
-    seg(g, 3, 9, 7, 13, NQ.gold, 1);
-    seg(g, 4, 12, 2, 14, NQ.brown, 1);
-  },
-  helmet: (g, p) => {
-    oval(g, 8, 10, 5.6, 5, p.a, sh(p.a), (_x, y) => y <= 10);
-    box(g, 2, 10, 13, 11, sh(p.a));
-    seg(g, 8, 2, 8, 5, p.b);
-    dot(g, 5, 4, p.b);
-    dot(g, 4, 3, p.b);
-    dot(g, 11, 4, p.b);
-    dot(g, 12, 3, p.b);
-  },
+  // そざい・だいじな もの
   necklace: (g, p) => {
     for (let k = 0; k <= 8; k++) {
       const a = Math.PI * (0.1 + (0.8 * k) / 8);
@@ -912,26 +900,6 @@ const T = {
     }
     oval(g, 8, 12, 1.8, 1.8, p.b);
     dot(g, 9, 13, p.b);
-  },
-  armor: (g, p) => {
-    box(g, 2, 4, 13, 6, p.a);
-    box(g, 4, 6, 11, 13, p.a);
-    pattern(g, sh(p.a), (_x, y) => y % 3 === 0 && y > 6);
-    box(g, 7, 4, 8, 5, p.b);
-  },
-  greaves: (g, p) => {
-    for (let y = 4; y <= 12; y++)
-      box(g, Math.round(5 - (y - 4) * 0.3), y, Math.round(10 + (y - 4) * 0.3), y, p.a);
-    pattern(g, sh(p.a), (x) => x % 3 === 0);
-    box(g, 4, 3, 11, 3, p.b);
-  },
-  boots: (g, p) => {
-    box(g, 3, 4, 6, 12, p.a);
-    box(g, 3, 12, 7, 13, sh(p.a));
-    box(g, 9, 4, 12, 12, p.a);
-    box(g, 9, 12, 13, 13, sh(p.a));
-    box(g, 3, 6, 6, 6, p.b);
-    box(g, 9, 6, 12, 6, p.b);
   },
   amulet: (g, p) => {
     box(g, 5, 5, 10, 13, p.a);
@@ -1267,19 +1235,8 @@ const RULES: readonly [RegExp, ItemShape, Pal | ((id: string) => Pal)][] = [
 ];
 
 /** 種類ごとの かたち（どのきまりにも当てはまらない どうぐ） */
-function byKind(item: Pick<Item, 'id' | 'kind'>): [ItemShape, Pal] {
-  const id = item.id;
+function byKind(item: GridItem): [ItemShape, Pal] {
   switch (item.kind) {
-    case 'weapon':
-      return weaponDesigns[id] ?? ['sword', pal(NQ.silver)];
-    case 'head':
-      return /kubikazari/.test(id) ? ['necklace', pal(NQ.tan, NQ.green)] : ['helmet', pal(NQ.red, NQ.gold)];
-    case 'chest':
-      return ['armor', /ringo/.test(id) ? pal(NQ.red, NQ.leaf) : pal(NQ.slate, NQ.gold)];
-    case 'legs':
-      return ['greaves', pal(NQ.tan, NQ.brown)];
-    case 'feet':
-      return ['boots', /nuri/.test(id) ? pal(NQ.bark, NQ.red) : pal(NQ.brown, NQ.tan)];
     case 'key':
       return ['amulet', pal(NQ.red, NQ.gold)];
     case 'consumable':
@@ -1290,18 +1247,12 @@ function byKind(item: Pick<Item, 'id' | 'kind'>): [ItemShape, Pal] {
 }
 
 /** そのどうぐの かたち と 色（fallback = どのきまりにも当てはまらず、種類の かたち） */
-export function itemIconDesign(item: Pick<Item, 'id' | 'kind'>): {
+export function itemIconDesign(item: GridItem): {
   shape: ItemShape;
   pal: Pal;
   fallback: boolean;
 } {
-  // めいさんひんの そうび（<県>-meisan-<名産品>）は その 名産品の かたち（無ければ 部位の かたち）
-  const meisan = /^[a-z]+-meisan-(.+)$/.exec(item.id)?.[1];
-  if (meisan)
-    for (const [re, shape, p] of RULES)
-      if (re.test(meisan)) return { shape, pal: typeof p === 'function' ? p(meisan) : p, fallback: false };
-  // 武器はご当地の専用絵、ほかのそうび・だいじなものは種類のかたち
-  if (['weapon', 'head', 'chest', 'legs', 'feet', 'key'].includes(item.kind)) {
+  if (item.kind === 'key') {
     const [shape, p] = byKind(item);
     return { shape, pal: p, fallback: false };
   }
@@ -1314,7 +1265,7 @@ export function itemIconDesign(item: Pick<Item, 'id' | 'kind'>): {
 }
 
 /** 16×16 のマス目（外周の ink こみ） */
-export function itemIconGrid(item: Pick<Item, 'id' | 'kind'>): Grid {
+export function itemIconGrid(item: GridItem): Grid {
   const { shape, pal: p } = itemIconDesign(item);
   const g = makeGrid(S, S);
   T[shape](g, p);
@@ -1324,13 +1275,13 @@ export function itemIconGrid(item: Pick<Item, 'id' | 'kind'>): Grid {
 
 const urls = new Map<string, string>();
 
-/** DOM で使う data URL（<img> を image-rendering: pixelated で拡大する）。本番の PNG ができたら そちらを優先する */
-export function itemIconUrl(item: Pick<Item, 'id' | 'kind'>): string {
-  const asset = existingAssetUrl(`items/${item.id}.png`);
-  if (asset) return asset;
-  const hit = urls.get(item.id);
+// Keep the snapshot only in this page's memory. Never read a separate 2D asset for gear.
+export function itemIconUrl({ id, kind }: Pick<Item, 'id' | 'kind'>): string {
+  const hit = urls.get(id);
   if (hit) return hit;
-  const u = toCanvas(itemIconGrid(item)).toDataURL();
-  urls.set(item.id, u);
-  return u;
+  const url = hasItemGrid(kind)
+    ? (existingAssetUrl(`items/${id}.png`) ?? toCanvas(itemIconGrid({ id, kind })).toDataURL())
+    : gearPortraitUrl(kind, id);
+  if (url) urls.set(id, url);
+  return url;
 }

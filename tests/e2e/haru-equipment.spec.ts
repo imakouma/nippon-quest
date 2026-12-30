@@ -59,6 +59,10 @@ test('ハルの試着、バッグの着脱、同じ装備の戦闘表示', async
     await wardrobe.getByLabel('あたま').selectOption('yamanashi-meisan-budou');
     await weapon.selectOption('common-naruto-ring');
     const detail = wardrobe.locator('.weapon-details');
+    // The preview and bag must both use the equipment model, never the old 16px sprite.
+    await expect
+      .poll(() => detail.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(40);
     await expect(detail).toContainText('鳴門海峡');
     await expect(detail).toContainText('ミズ');
     await expect(detail.locator('dd')).toHaveText(['+7', '+5', '+2']);
@@ -88,6 +92,16 @@ test('ハルの試着、バッグの着脱、同じ装備の戦闘表示', async
     const bag = page.getByRole('dialog', { name: /もちもの・へんせい/ });
     await expect(bag.locator('[data-bag-key="eq:weapon"]')).toBeVisible();
     if (remove) {
+      for (const slot of ['weapon', 'head']) {
+        await expect
+          .poll(() =>
+            bag
+              .locator(`[data-bag-key="eq:${slot}"] img`)
+              .first()
+              .evaluate((img: HTMLImageElement) => img.naturalWidth),
+          )
+          .toBeGreaterThan(40);
+      }
       await press(bag.locator('[data-bag-key="eq:weapon"]'));
       await expect(bag.locator('.nq-bag-detail-kind')).toContainText('ミズ');
       await expect(bag.locator('.nq-bag-effect-value')).toHaveText(['+7', '+5', '+2']);
