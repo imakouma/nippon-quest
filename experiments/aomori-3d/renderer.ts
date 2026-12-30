@@ -151,10 +151,11 @@ export function createFieldRenderer(
     const terrain = new Scenery();
     const buildingBounds = buildBuildings(ground, source, bounds, true, bossProps);
     const obstacles = [...bounds, ...buildingBounds];
+    // Keep the approaches clear of vegetation without painting extra roads.
     const paths = bridgePaths(source, ends, obstacles);
     for (const line of paths)
       for (const { x, z } of line.slice(1, -1)) occupied.add(z * source.fieldWidth + x);
-    const { grass, guide: fieldGuide } = buildGround(terrain, occupied, source, paths);
+    const { grass, guide: fieldGuide } = buildGround(terrain, occupied, source);
     const vegetation = buildVegetation(occupied, obstacles, source);
     // The models are batched for drawing. Keep their computed bounds available to local browser tests.
     if ('__nq' in window) Object.assign(canvas, { landmarkBounds: bounds, fieldVegetation: vegetation });
