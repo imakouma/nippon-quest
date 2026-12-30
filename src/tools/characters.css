@@ -89,14 +89,12 @@ body {
   align-items: flex-end;
   justify-content: center;
 }
-.ch-art img {
-  image-rendering: pixelated;
-  max-height: 112px;
-  max-width: 112px;
+.ch-art .nq-model-thumb {
+  width: 96px;
   height: 96px;
-  width: auto;
 }
-.ch-art img.big {
+.ch-art .nq-model-thumb.big {
+  width: 112px;
   height: 112px;
 }
 .ch-card figcaption {
