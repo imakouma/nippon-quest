@@ -19,7 +19,7 @@ import {
 } from './core/state/save';
 import { accountSession } from './core/state/accountSession';
 import { AutosaveCoordinator } from './core/state/autosave';
-import { isOrchardPreview } from './scenes/battle/orchardSelection';
+import { equipmentPreview, isOrchardPreview } from './scenes/battle/orchardSelection';
 import { GROUNDS } from './core/world/ground';
 import { setSfxVolume } from './ui/sfx';
 import { music } from './ui/bgm';
@@ -75,11 +75,12 @@ const debugBattle =
 
 // The 3D practice battle uses the real battle scene without replacing the player's save.
 const orchardPreview = isOrchardPreview(new URL(location.href));
+const tryingGear = equipmentPreview(new URL(location.href));
 
 const gameRoot = document.getElementById('game-root')!;
 const uiLayer = document.getElementById('ui-layer')!;
 function reloadForRetry(action: StartupRetryAction): void {
-  storeStartupRetryAction(action);
+  if (!tryingGear) storeStartupRetryAction(action);
   location.reload();
 }
 
@@ -187,6 +188,7 @@ game.events.on('boot:stage', (text: string) => {
 game.events.on('boot:done', () => {
   hideLoading();
   showOrientationNotice();
+  if (tryingGear) return;
   try {
     const action = takeStartupRetryAction();
     if (!action) return;
@@ -210,7 +212,7 @@ game.events.on('boot:error', (e: unknown) => {
   showError(t('ui.loadError'), () => location.reload());
 });
 let activeSlot: SlotId = 1;
-const autosave = new AutosaveCoordinator(orchardPreview ? () => Promise.resolve() : save);
+const autosave = new AutosaveCoordinator(orchardPreview || tryingGear ? () => Promise.resolve() : save);
 let explicitGameCommit = false;
 const gamePersistence: GamePersistencePort = {
   async commit(state) {
@@ -334,6 +336,10 @@ game.registry.set('loadAdvancedPracticeBank', () => {
 });
 
 game.events.on('title:ready', () => {
+  if (tryingGear) {
+    document.title = t(debugBattle ? 'cmd.attack' : 'field.kindField') + '｜' + t('menu.equip');
+    if (!debugBattle) setTimeout(() => game.events.emit('title:start'), 0);
+  }
   preloadRoadmapCovers();
   performance.mark('nq:title-ready');
   performance.measure('nq:title-ready-time', 'nq:boot-start', 'nq:title-ready');
@@ -392,6 +398,10 @@ game.events.on('title:start', async (options?: NewGameOptions, slot: SlotId = 1)
       firstMapPreparation = undefined;
       activeSlot = slot;
       let next = createNewGame(selectedOptions, Date.now(), content.settings.levelCaps.heroInitial);
+      if (tryingGear) {
+        const { previewEquipment } = await import('./scenes/battle/orchardPreview');
+        next = previewEquipment(next, content, params.get('gear'));
+      }
       if (orchardPreview && debugBattle) {
         const { previewParty } = await import('./scenes/battle/orchardPreview');
         if (params.get('party') === 'aomori') next = previewParty(next, content);

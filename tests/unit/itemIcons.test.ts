@@ -59,6 +59,26 @@ describe('アイテムのアイコン', () => {
     expect(new Set(silhouettes).size).toBe(ids.length);
   });
 
+  it('新しい武器9種は、色がなくても互いに、どうのけんとも見分けられる', () => {
+    const weapons = [
+      'dou-no-ken',
+      'hoshi-no-tsue',
+      'tetsu-no-ono',
+      'take-yari',
+      'kaze-no-ogi',
+      'kori-no-ken',
+      'kaminari-hammer',
+      'mikazuki-no-yumi',
+      'sakura-no-fude',
+      'honoo-no-tachi',
+    ];
+    const silhouettes = weapons.map((name) => {
+      const grid = itemIconGrid({ id: `common-${name}`, kind: 'weapon' });
+      return JSON.stringify(grid.map((row) => row.map(Boolean)));
+    });
+    expect(new Set(silhouettes).size).toBe(weapons.length);
+  });
+
   it('ほとんどの どうぐは、名前に合った かたち（種類だけの かたちに ならない）', async () => {
     const c = await content();
     const all = [...c.items.values()];

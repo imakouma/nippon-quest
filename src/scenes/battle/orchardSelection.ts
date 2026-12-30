@@ -1,3 +1,4 @@
+import { isLocalDevelopmentUrl } from '../../core/localDevelopment';
 import type { BackdropKind } from '../../rendering/battle/pixelArt';
 
 // The order is shared with the contact sheet produced by render-orchard-picker.mjs.
@@ -16,6 +17,11 @@ export function isOrchardPreview(url: URL) {
   return url.searchParams.get('debug') === 'battle' && url.searchParams.get('battleView') === '3d';
 }
 
+export function equipmentPreview(url: URL) {
+  if (!isLocalDevelopmentUrl(url, false) || url.searchParams.get('look') !== 'equipment') return false;
+  return url.searchParams.get('debug') === 'field' || isOrchardPreview(url);
+}
+
 export function arenaForPreview(url: URL) {
   if (!isOrchardPreview(url)) return;
   return previewGrounds.find((kind) => kind === url.searchParams.get('arena'));
@@ -27,6 +33,11 @@ export function previewBattleUrl(current: URL, opponent: string, arena: Backdrop
   const params = url.searchParams;
   params.set('debug', 'battle');
   params.set('battleView', '3d');
+  if (equipmentPreview(current)) {
+    params.set('look', 'equipment');
+    const gear = current.searchParams.get('gear');
+    if (gear !== null) params.set('gear', gear);
+  }
   for (const key of ['party', 'lv', 'grade']) {
     const value = current.searchParams.get(key);
     if (value) params.set(key, value);

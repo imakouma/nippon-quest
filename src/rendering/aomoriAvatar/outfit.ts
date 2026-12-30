@@ -1,9 +1,11 @@
 import * as T from 'three';
 import { ParametricGeometry } from 'three/addons/geometries/ParametricGeometry.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import type { HeroEquipment } from '../characters';
+import { chestgear, sleeveColor } from './chestgear';
+import { boots, legwear, weapon } from './limbgear';
+import { gearPart } from './gearShape';
 
-type XYZ = [number, number, number];
 const fleece = 0xfff2de;
 const linen = 0xd9bea0;
 const leather = 0x5e443c;
@@ -13,7 +15,6 @@ const thighLength = 70;
 const ankleHeight = 32;
 const shinLength = hipHeight - thighLength - ankleHeight;
 const tau = Math.PI * 2;
-const fabric = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.87 });
 
 // Width at the collar and coat hem, limb dimensions and relaxed arm angle.
 // The eyes, collar and feet stay anchored independently of the coat length.
@@ -23,37 +24,6 @@ const fits = [
   { shoulder: 0.9, hem: 1.22, trunk: 0.94, sleeve: 0.96, angle: 0.66, legs: 0.95, stance: 1 },
   { shoulder: 0.8, hem: 0.86, trunk: 0.8, sleeve: 0.82, angle: 0.53, legs: 0.8, stance: 0.84 },
 ] as const;
-
-// Work in the front view's pixel coordinates, measured up from the soles.
-// Bake each rigid set of surfaces to one draw call, keeping the pivots free to move.
-function part() {
-  const pieces: T.BufferGeometry[] = [];
-  function add(shape: T.BufferGeometry, color: number, at: XYZ, roll = 0, yaw = 0) {
-    const g = shape.index ? shape.toNonIndexed() : shape;
-    g.rotateZ(roll)
-      .rotateY(yaw)
-      .translate(...at);
-    const tint = new T.Color(color);
-    const rgb = new Float32Array(g.getAttribute('position').count * 3);
-    for (let i = 0; i < rgb.length; i += 3) tint.toArray(rgb, i);
-    g.setAttribute('color', new T.BufferAttribute(rgb, 3));
-    pieces.push(g);
-  }
-  function oval(color: number, at: XYZ, radii: XYZ, roll = 0, yaw = 0) {
-    add(new T.SphereGeometry(1, 16, 10).scale(...radii), color, at, roll, yaw);
-  }
-  function box(color: number, at: XYZ, size: XYZ, r: number, roll = 0, yaw = 0) {
-    add(new RoundedBoxGeometry(...size, 2, r), color, at, roll, yaw);
-  }
-  function finish(parent: T.Object3D, pivot: XYZ) {
-    const mesh = new T.Mesh(mergeGeometries(pieces), fabric);
-    mesh.receiveShadow = true;
-    mesh.position.set(...pivot);
-    parent.add(mesh);
-    return mesh;
-  }
-  return { add, oval, box, finish };
-}
 
 // Revolve a radius/height profile. The folded edges turn back in toward the body.
 function turned(profile: [number, number][], depth = 1) {
@@ -125,8 +95,8 @@ function strap() {
   );
 }
 
-function makeTorso(torso: T.Group, skin: number, jacket: number) {
-  const body = part();
+function makeTorso(torso: T.Group, skin: number, jacket: number, id = '') {
+  const body = gearPart(true);
   body.add(
     turned(
       [
@@ -141,6 +111,13 @@ function makeTorso(torso: T.Group, skin: number, jacket: number) {
     [0, 329, 0],
   );
   body.oval(skin, [0, 341, 0], [33, 18, 35]);
+  const custom = chestgear(id);
+  if (custom) {
+    custom.name = id;
+    torso.add(custom);
+    body.finish(custom);
+    return { coat: custom, bag: undefined };
+  }
   body.oval(fleece, [0, 331, 28], [22, 13, 20]);
   body.oval(linen, [0, 204, 0], [65, 25, 42]);
   body.add(
@@ -174,7 +151,7 @@ function makeTorso(torso: T.Group, skin: number, jacket: number) {
   const coat = body.finish(torso, [0, 0, 0]);
   coat.name = 'coat';
 
-  const pouch = part();
+  const pouch = gearPart(true);
   pouch.box(0x49352f, [0, -32, 0], [58, 64, 27], 11, 0.08);
   pouch.box(leather, [0, -30, 8], [54, 55, 29], 10, 0.08);
   const flap = new RoundedBoxGeometry(53, 34, 24, 3, 11).scale(1, 1, 0.45);
@@ -216,7 +193,7 @@ function coatFitter(coat: T.Mesh) {
 }
 
 function makeArm(torso: T.Group, side: number, skin: number, jacket: number) {
-  const sleeve = part();
+  const sleeve = gearPart(true);
   sleeve.add(
     turned([
       [0, -85],
@@ -231,7 +208,7 @@ function makeArm(torso: T.Group, side: number, skin: number, jacket: number) {
     [0, 0, 0],
   );
   const shoulder = sleeve.finish(torso, [side * 46, 316, 0]);
-  const arm = part();
+  const arm = gearPart(true);
   arm.add(
     turned([
       [0, -119],
@@ -294,67 +271,85 @@ function bootCuff() {
   return cuff;
 }
 
-function makeLeg(root: T.Group, side: number, skin: number) {
-  const leg = part();
+function makeLeg(root: T.Group, side: number, skin: number, { legs, feet }: HeroEquipment) {
+  const leg = gearPart(true);
   leg.oval(skin, [side * 8, -66, 0], [18, 22, 18], side * 0.096);
-  leg.add(
-    turned(
-      [
-        [0, -56],
-        [32, -56],
-        [32, -7],
-        [28, 13],
-        [0, 15],
-      ],
-      1.2,
-    ),
-    linen,
-    [0, 0, 0],
-    side * 0.09,
-  );
-  leg.add(
-    turned(
-      [
-        [28, -11],
-        [34, -11],
-        [36, -9],
-        [36, 7],
-        [33, 10],
-        [28, 10],
-      ],
-      1.16,
-    ),
-    0xe6cbae,
-    [side * 4, -49, 0],
-    side * 0.09,
-  );
+  const pants = legs && legwear(legs, side);
+  if (!pants) {
+    leg.add(
+      turned(
+        [
+          [0, -56],
+          [32, -56],
+          [32, -7],
+          [28, 13],
+          [0, 15],
+        ],
+        1.2,
+      ),
+      linen,
+      [0, 0, 0],
+      side * 0.09,
+    );
+    leg.add(
+      turned(
+        [
+          [28, -11],
+          [34, -11],
+          [36, -9],
+          [36, 7],
+          [33, 10],
+          [28, 10],
+        ],
+        1.16,
+      ),
+      0xe6cbae,
+      [side * 4, -49, 0],
+      side * 0.09,
+    );
+  }
   const hip = leg.finish(root, [side * 33, hipHeight, 0]);
+  if (pants) {
+    pants.name = legs!;
+    hip.add(pants);
+  }
   hip.rotation.order = 'YXZ';
   hip.rotation.y = side * 0.12;
-  const shin = part();
+  const shin = gearPart(true);
   const x = side * 11;
   shin.oval(skin, [side * 8, -83, 0], [17, 21, 17]);
-  shin.add(
-    turned(
-      [
-        [0, 19],
-        [22, 19],
-        [27, 25],
-        [28, 32],
-        [27, 49],
-        [25, 64],
-        [0, 64],
-      ],
-      1.11,
-    ),
-    leather,
-    [x, -hipHeight, -2],
-  );
-  shin.add(bootCuff(), 0x654b44, [x, -hipHeight - 16, 0]);
+  const pair = feet && boots(feet, side);
+  if (!pair) {
+    shin.add(
+      turned(
+        [
+          [0, 19],
+          [22, 19],
+          [27, 25],
+          [28, 32],
+          [27, 49],
+          [25, 64],
+          [0, 64],
+        ],
+        1.11,
+      ),
+      leather,
+      [x, -hipHeight, -2],
+    );
+    shin.add(bootCuff(), 0x654b44, [x, -hipHeight - 16, 0]);
+  }
   const knee = shin.finish(hip, [0, -thighLength, 0]);
   knee.geometry.translate(0, thighLength, 0);
 
-  const boot = part();
+  if (pair) {
+    pair.shin.name = pair.shoe.name = feet!;
+    const ankle = new T.Group();
+    ankle.position.y = -shinLength;
+    ankle.add(pair.shoe);
+    knee.add(pair.shin, ankle);
+    return { hip, knee, ankle };
+  }
+  const boot = gearPart(true);
   boot.add(
     turned(
       [
@@ -432,21 +427,29 @@ export function createOutfit(
   root: T.Group,
   skinColor: T.ColorRepresentation = 0xffbc8d,
   clothColor: T.ColorRepresentation = 0x456877,
+  equipment: HeroEquipment = {},
 ) {
   const skin = new T.Color(skinColor).getHex();
-  const jacket = new T.Color(clothColor).getHex();
+  const jacket = sleeveColor(equipment.chest ?? '') ?? new T.Color(clothColor).getHex();
   const waist = new T.Group();
   const torso = new T.Group();
   torso.position.y = -206;
   root.add(waist);
   waist.add(torso);
-  const { bag, coat } = makeTorso(torso, skin, jacket);
+  const { bag, coat } = makeTorso(torso, skin, jacket, equipment.chest);
   const fitCoat = coatFitter(coat);
   const legs = new T.Group();
   root.add(legs);
   const limbs = [-1, 1].map((side) => {
     const arm = makeArm(torso, side, skin, jacket);
-    const leg = makeLeg(legs, side, skin);
+    const leg = makeLeg(legs, side, skin, equipment);
+    if (side < 0 && equipment.weapon) {
+      const held = weapon(equipment.weapon);
+      if (held) {
+        held.name = equipment.weapon;
+        arm.elbow.add(held);
+      }
+    }
     const name = side > 0 ? 'left' : 'right';
     arm.elbow.name = name + 'Elbow';
     leg.knee.name = name + 'Knee';
@@ -461,8 +464,8 @@ export function createOutfit(
     const depth = (1 + hem) / 2;
     coat.scale.set(1, trunk, depth);
     coat.position.y = 206 * (1 - trunk);
-    bag.position.set((47 * (shoulder + hem)) / 2, 206 + 58 * trunk, 54 * depth);
-    bag.scale.set(sleeve, trunk, depth);
+    bag?.position.set((47 * (shoulder + hem)) / 2, 206 + 58 * trunk, 54 * depth);
+    bag?.scale.set(sleeve, trunk, depth);
     for (const { side, arm } of limbs) {
       arm.shoulder.position.set(side * 46 * shoulder, 206 + 110 * trunk, 0);
       arm.shoulder.scale.set(sleeve, trunk, sleeve);
@@ -479,7 +482,7 @@ export function createOutfit(
     const height = hipHeight - weight * (3 + 14 * stride ** 2);
     waist.position.set(-4 * passing * weight, height * fit.legs + 2 * breath, 0);
     waist.rotation.set(0.067 * weight, 0.095 * stride * weight, 0.03 * passing * weight);
-    bag.rotation.x = (0.105 * stride - 0.055 * passing) * weight;
+    if (bag) bag.rotation.x = (0.105 * stride - 0.055 * passing) * weight;
     for (const { side, arm, leg } of limbs) {
       const swing = side * stride;
       arm.shoulder.rotation.x = -0.035 + weight * (0.13 + 0.43 * swing);

@@ -8,6 +8,7 @@ export default defineConfig({
   testMatch: [
     'question-mobile.spec.ts',
     'game-mobile.spec.ts',
+    'haru-equipment.spec.ts',
     'apple-town-interiors.spec.ts',
     'aomori-dungeon-3d.spec.ts',
     'iwate-landmarks.spec.ts',
