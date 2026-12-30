@@ -1,3 +1,4 @@
+import { bridgeSites } from './bridgeSites';
 import * as T from 'three';
 import { landmarkPlacementScale } from '../../src/core/world/landmarkFootprint';
 import { ROAD_TILE, STAIRS_TILE } from '../../src/core/world/ground';
@@ -52,12 +53,30 @@ export function placeLandmark(object: (typeof field.landmarks)[number], source =
     ground - bounds.min.y * scaleY,
     front - bounds.max.z * model.scale.z,
   );
+  const site = bridgeSites[name];
+  if (site && model.userData.bridgeEnds) {
+    const [cx, cz, turn] = site;
+    const level = height(cx, cz);
+    const mid = bounds.getCenter(new T.Vector3()).multiply(model.scale);
+    if (turn) model.rotation.y = Math.PI / 2;
+    mid.applyQuaternion(model.quaternion);
+    model.position.set(cx - mid.x, level - bounds.min.y * scaleY, cz - mid.z);
+    const span = turn ? width : depth;
+    return {
+      model,
+      center: cx,
+      front: cz + span / 2,
+      width: turn ? depth : width,
+      depth: span,
+      ground: level,
+    };
+  }
   return { model, center, front, width, depth, ground };
 }
 
 export function buildLandmarks(world: Scenery, fixtures: Scenery, source = field) {
   const { fieldWidth, landmarks } = source;
-  const ends: { x: number; z: number }[] = [];
+  const ends: { x: number; z: number; landmark: string }[] = [];
   const occupied = new Set<number>();
   const bounds: T.Box3[] = [];
   for (const object of landmarks) {
@@ -80,7 +99,7 @@ export function buildLandmarks(world: Scenery, fixtures: Scenery, source = field
     batch.model(model);
     for (const point of model.userData.bridgeEnds ?? []) {
       const { x, z } = model.localToWorld(new T.Vector3().fromArray(point));
-      ends.push({ x, z });
+      ends.push({ x, z, landmark: object.name });
     }
     bounds.push(new T.Box3().setFromObject(model));
     // Hide orchard trunks and rice shoots directly under the model. This

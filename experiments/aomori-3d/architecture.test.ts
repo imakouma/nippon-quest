@@ -1,3 +1,4 @@
+import { bridgeSites } from './bridgeSites';
 import { Box3, BoxGeometry, InstancedMesh, Matrix4, Mesh, Vector3 } from 'three';
 import { expect, test, vi } from 'vitest';
 import { createField } from './fieldModel';
@@ -124,8 +125,13 @@ test.each(regionIds.filter((id) => id !== 'aomori'))(
       expect(size.y, object.name).toBeGreaterThan(0);
       expect(size.z, object.name).toBeGreaterThan(0);
       expect(bounds.min.y, object.name).toBeCloseTo(ground);
-      expect(bounds.max.z, object.name).toBeCloseTo(object.y / region.tileSize - 0.5);
-      expect((bounds.min.x + bounds.max.x) / 2, object.name).toBeCloseTo(object.x / region.tileSize - 0.5);
+      const site = bridgeSites[object.name];
+      expect(bounds.max.z, object.name).toBeCloseTo(
+        site ? site[1] + size.z / 2 : object.y / region.tileSize - 0.5,
+      );
+      expect((bounds.min.x + bounds.max.x) / 2, object.name).toBeCloseTo(
+        site?.[0] ?? object.x / region.tileSize - 0.5,
+      );
     }
   },
 );
