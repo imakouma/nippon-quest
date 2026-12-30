@@ -406,6 +406,9 @@ test('fade 完了がなく連打されても fallback で一度だけ町へ移�
   await page.keyboard.press('Enter');
   await page.keyboard.press('ArrowUp');
 
+  // 初回の町の物語を終えて操作が戻ってから、到着地点の保存を検査する。
+  await skipArrivalStory(page);
+  await expect(page.locator('#aomori-town-3d')).toHaveAttribute('data-field-tile', '25,35');
   await expect
     .poll(async () => (await savedState(page)).progress, { timeout: 10_000 })
     .toMatchObject({ currentMap: 'aomori-town', position: { x: 400, y: 560 } });
