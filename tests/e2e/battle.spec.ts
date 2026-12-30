@@ -547,7 +547,7 @@ test('バトル：左右の操作枠とモデルに追従するHP表示がステ
   await page.keyboard.press('q');
   const skillListBox = await page.locator('.nq-menu-skill .nq-menu-grid').boundingBox();
   const skillDetailBox = await page.locator('.nq-menu-foot-skill').boundingBox();
-  expect(firstSkillBox!.height).toBe(40);
+  expect(firstSkillBox!.height).toBe(48);
   expect(skillDetailBox!.x).toBeGreaterThan(skillListBox!.x + skillListBox!.width);
   expect(skillDetailBox!.height).toBeLessThanOrEqual(208);
   const chargeBox = await page.locator('[data-charge-toggle]').boundingBox();

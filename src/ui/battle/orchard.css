@@ -275,17 +275,30 @@
   border-width: 2px;
   border-radius: 7px;
 }
-.nq-orchard .nq-menu-skill {
-  width: 444px;
+/* 通常4行、オトモが加わった時は5行。詳細ボタンは詳細欄の直上に固定。 */
+.nq-orchard .nq-battle .nq-menu-skill {
+  height: 216px;
+  padding-block: 6px;
 }
-/* 主人公の4技とオトモの1技を、行の途中で切らずに並べる。 */
-.nq-orchard .nq-menu-skill:has([data-skill]:nth-child(5)) {
-  height: 236px;
+.nq-orchard .nq-menu-skill .nq-menu-grid {
+  grid-auto-rows: 48px;
+}
+.nq-orchard .nq-battle .nq-menu-skill:has([data-skill]:nth-child(5)) {
+  height: 268px;
+  width: 444px;
 }
 .nq-orchard .nq-menu-skill .nq-menu-foot-skill {
   bottom: 0;
 }
+.nq-orchard:has(.nq-menu-skill) .orchard-plates .status:not(.reserve) {
+  /* カメラを傾けても、上の状態変化と下の技一覧の間にHPを表示する。 */
+  top: clamp(156px, var(--anchor), 238px);
+}
 #ui-layer .nq-orchard .nq-skill-details-toggle {
+  left: calc(100% + 16px);
+  right: auto;
+  bottom: 216px;
+  width: max-content;
   min-height: 48px;
   padding: 6px 12px;
   font-size: 15px;
