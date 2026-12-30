@@ -41,18 +41,27 @@ test('ハルの試着、バッグの着脱、同じ装備の戦闘表示', async
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const press = (locator: Locator) => (isMobile ? locator.tap() : locator.click());
-  await page.goto('/local-tools/haru/index.html?equipment=1');
+  const prebuilt = process.env.E2E_PRODUCTION_BUILD === '1';
+  await page.goto(prebuilt ? '/' : '/local-tools/haru/index.html?equipment=1');
   const saved = createNewGame({ name: 'もとのたび', grade: 1 });
   await seedFirstSaveSlot(page, saved);
-  const wardrobe = page.locator('.wardrobe');
-  await expect(wardrobe.locator('option:not([value=""])')).toHaveCount(55);
-  await press(page.getByRole('button', { name: 'もとの すがた' }));
-  await wardrobe.getByLabel('あたま').selectOption('yamanashi-meisan-budou');
-  await press(page.getByRole('button', { name: '歩く' }));
-  await expect(page.getByRole('button', { name: '止まる' })).toBeVisible();
-  const battle = await page.getByRole('link', { name: 'バトル' }).getAttribute('href');
-  const field = await page.getByRole('link', { name: 'フィールド' }).getAttribute('href');
-  await page.goto(field!);
+  const gear = 'yamanashi-meisan-budou,common-kori-no-ken';
+  let field = '/?debug=field&look=equipment&gear=' + gear;
+  let battle = '/?debug=battle&battleView=3d&look=equipment&gear=' + gear;
+  if (!prebuilt) {
+    const wardrobe = page.locator('.wardrobe');
+    await expect(wardrobe.locator('option:not([value=""])')).toHaveCount(64);
+    await press(page.getByRole('button', { name: 'もとの すがた' }));
+    await wardrobe.getByLabel('あたま').selectOption('yamanashi-meisan-budou');
+    await wardrobe.getByLabel('ぶき').selectOption('common-kori-no-ken');
+    await press(page.getByRole('button', { name: '歩く' }));
+    await expect(page.getByRole('button', { name: '止まる' })).toBeVisible();
+    battle = (await page.getByRole('link', { name: 'バトル' }).getAttribute('href'))!;
+    field = (await page.getByRole('link', { name: 'フィールド' }).getAttribute('href'))!;
+    expect(field).toContain(gear);
+    expect(battle).toContain(gear);
+  }
+  await page.goto(field);
   if (isMobile) {
     await expect(page.locator('#nq-orientation-notice')).toBeVisible();
     const { width, height } = page.viewportSize()!;
@@ -68,6 +77,7 @@ test('ハルの試着、バッグの着脱、同じ装備の戦闘表示', async
     await press(page.getByRole('button', { name: 'メニュー', exact: true }));
     await press(page.getByRole('button', { name: /もちもの・へんせい/ }));
     const bag = page.getByRole('dialog', { name: /もちもの・へんせい/ });
+    await expect(bag.locator('[data-bag-key="eq:weapon"]')).toBeVisible();
     if (remove) {
       await press(bag.locator('[data-bag-key="eq:head"]'));
     } else {
@@ -82,7 +92,7 @@ test('ハルの試着、バッグの着脱、同じ装備の戦闘表示', async
     if (remove) await expect.poll(() => purplePixels(page, surface)).toBeLessThan(25);
     else await expect.poll(() => purplePixels(page, surface)).toBeGreaterThan(50);
   }
-  await page.goto(battle!);
+  await page.goto(battle);
   const arena = page.locator('.nq-orchard-field canvas');
   await expect(arena).toBeVisible({ timeout: 45000 });
   await expect.poll(() => purplePixels(page, arena, true)).toBeGreaterThan(50);

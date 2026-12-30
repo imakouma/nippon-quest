@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/items.schema.json",
+  "id": "common-honoo-no-tachi",
+  "name": "ほのおのたち",
+  "kind": "weapon",
+  "stats": {
+    "scienceAtk": 7,
+    "humanitiesAtk": 4
+  },
+  "element": "hino",
+  "price": 700,
+  "iconKey": "item.common-honoo-no-tachi",
+  "blurb": "かざんの ねつで きたえた たち。はが あかく もえあがる。"
+}

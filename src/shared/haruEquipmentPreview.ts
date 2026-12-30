@@ -4,5 +4,5 @@ export const HARU_SAMPLE_OUTFIT = {
   chest: 'aomori-meisan-ringo',
   legs: 'akita-meisan-magewappa',
   feet: 'iwate-meisan-nanbu-tekki',
-  weapon: 'common-dou-no-ken',
+  weapon: 'common-hoshi-no-tsue',
 } as const;

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { addExtraWeapon } from './extraWeapons';
 import { gearPalette as c, gearPart, type XYZ } from './gearShape';
 
 function lathe(depth: number, ...profile: [number, number][]) {
@@ -244,10 +245,12 @@ export function weapon(id: string): T.Mesh | undefined {
       }
       break;
     default:
-      return;
+      if (!addExtraWeapon(part, id)) return;
   }
   const mesh = part.finish();
   // Place the grip in the palm, accounting for the shoulder's resting roll.
-  mesh.geometry.rotateZ(1.32).rotateY(0.26).translate(-1, -62, 3);
+  // Hold the bow upright so the upper limb clears the forearm.
+  const roll = id === 'common-mikazuki-no-yumi' ? 2.14 : 1.32;
+  mesh.geometry.rotateZ(roll).rotateY(0.26).translate(-1, -62, 3);
   return mesh;
 }
