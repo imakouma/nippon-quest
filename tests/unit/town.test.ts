@@ -1,4 +1,5 @@
 import { KNOWLEDGE_TALISMAN_IDS, knowledgeTalismanSubject } from '../../src/shared/musubiDama';
+import { bagContext, equippedAppearance, putEquip } from '../../src/core/progression/bag';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import ja from '../../content/i18n/ja.json';
 import { setDictionary } from '../../src/ui/i18n';
@@ -51,6 +52,34 @@ beforeAll(async () => {
 const fresh = (): GameState => createNewGame({ name: 'テスト', grade: 3 }, 1000);
 
 describe('おみせ・やどや・かじや', () => {
+  it('東北以外の9地方で、その地方の武器を1種類ずつ購入して装備できる', () => {
+    const sold = new Map<string, string>();
+    for (const area of c.areas.values()) {
+      if (area.island === 'tohoku') continue;
+      const stock = shopStock(area, c.items);
+      const weapons = stock.filter(({ itemId }) => c.items.get(itemId)?.kind === 'weapon');
+      expect(weapons, area.id).toHaveLength(1);
+      const entry = weapons[0]!;
+      const weapon = c.items.get(entry.itemId)!;
+      expect(entry.price).toBe(weapon.price);
+      expect(sold.get(area.island) ?? weapon.id).toBe(weapon.id);
+      sold.set(area.island, weapon.id);
+      const game = fresh();
+      game.progress.islandsCleared.push('tohoku');
+      game.player.gold = entry.price;
+      const bought = buyItem(game, entry)!;
+      expect(bought.player.gold).toBe(0);
+      const worn = putEquip(bought, weapon, bagContext(bought, c)).state;
+      expect(equippedAppearance(worn).equipment.weapon).toBe(weapon.id);
+      expect(
+        shopStock({ ...area, shop: [entry] }, c.items).filter((e) => e.itemId === weapon.id),
+      ).toHaveLength(1);
+    }
+    expect(sold.size).toBe(9);
+    expect(new Set(sold.values()).size).toBe(9);
+    expect(new Set([...sold.values()].map((id) => c.items.get(id)?.element)).size).toBe(9);
+  });
+
   it('選んだ売買の品だけを表示する', () => {
     const game = { ...fresh(), inventory: { 'aomori-ringo': 1 } };
     const stock = shopStock(c.areas.get('aomori')!, c.items);

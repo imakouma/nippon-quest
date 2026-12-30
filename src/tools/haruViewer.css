@@ -481,3 +481,63 @@ h2 {
     }
   }
 }
+
+.wardrobe {
+  display: grid;
+  gap: clamp(6px, 1.8vh, 16px);
+  max-height: 100%;
+  overflow: auto;
+}
+.wardrobe h2 {
+  display: block;
+}
+.wardrobe label {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr);
+  align-items: center;
+}
+.wardrobe select {
+  font: inherit;
+  font-size: 16px;
+  padding: 0 10px;
+  color: inherit;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  background: #f0f6f2;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.try-on {
+  display: flex;
+  gap: 10px;
+}
+.try-on a {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: 44px;
+  border-radius: 24px;
+  background: var(--green);
+  color: white;
+  text-decoration: none;
+}
+.try-on a:hover {
+  background: #12524b;
+}
+@media (max-height: 740px) {
+  .wardrobe {
+    gap: 6px;
+    padding-block: 8px;
+  }
+  .wardrobe .toolbar {
+    padding-bottom: 0;
+  }
+}
+@media (max-width: 575px) {
+  .wardrobe {
+    max-height: 49dvh;
+    min-height: 0;
+    gap: 6px;
+  }
+}

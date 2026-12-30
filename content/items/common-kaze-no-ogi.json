@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/items.schema.json",
+  "id": "common-kaze-no-ogi",
+  "name": "かぜのおうぎ",
+  "kind": "weapon",
+  "stats": {
+    "scienceAtk": 4,
+    "humanitiesAtk": 6
+  },
+  "element": "kaze",
+  "price": 620,
+  "iconKey": "item.common-kaze-no-ogi",
+  "blurb": "あおい おうぎを ひらくと、うみから かぜが ふきぬける。"
+}

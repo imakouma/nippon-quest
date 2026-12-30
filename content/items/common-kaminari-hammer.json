@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/items.schema.json",
+  "id": "common-kaminari-hammer",
+  "name": "かみなりハンマー",
+  "kind": "weapon",
+  "stats": {
+    "scienceAtk": 7,
+    "humanitiesAtk": 3
+  },
+  "element": "denki",
+  "price": 620,
+  "iconKey": "item.common-kaminari-hammer",
+  "blurb": "かみなりを ためこむ おおきな つち。ふると いなずまが はしる。"
+}

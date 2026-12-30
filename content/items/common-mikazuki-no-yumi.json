@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/items.schema.json",
+  "id": "common-mikazuki-no-yumi",
+  "name": "みかづきのゆみ",
+  "kind": "weapon",
+  "stats": {
+    "scienceAtk": 5,
+    "humanitiesAtk": 6
+  },
+  "element": "yami",
+  "price": 680,
+  "iconKey": "item.common-mikazuki-no-yumi",
+  "blurb": "よるの そらに うかぶ みかづきのような ゆみ。"
+}

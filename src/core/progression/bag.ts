@@ -99,6 +99,11 @@ export function activeEquipment(gs: GameState): GameState['player']['equipment']
   return result;
 }
 
+// Keep the visible outfit in sync with bag bonuses, including the starter weapon.
+export function equippedAppearance(gs: GameState) {
+  return { ...gs.player.appearance, equipment: activeEquipment(gs) };
+}
+
 export function bagMonsterUids(gs: GameState): string[] {
   const owned = new Set(gs.party.owned.map((o) => o.uid));
   const placed = [
