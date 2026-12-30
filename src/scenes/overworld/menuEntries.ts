@@ -1,3 +1,4 @@
+import { STAT_LABELS, itemStatRows, withWeaponElement } from '../../ui/itemStats';
 import weights from '../../../content/character-weights.json';
 import { resolveCharacterBodySize } from '../../core/content/characterBodySizes';
 import type { ContentIndex } from '../../core/content/loader';
@@ -39,31 +40,11 @@ const MOTIF_KIND_KEY: Record<Motif['kind'], string> = {
 
 export const motifKindLabelKey = (kind: Motif['kind']): string => MOTIF_KIND_KEY[kind];
 
-const STAT_LABELS: Readonly<Record<string, string>> = {
-  hp: 'field.statHp',
-  mp: 'field.statMp',
-  scienceAtk: 'field.statScienceAtk',
-  humanitiesAtk: 'field.statHumanitiesAtk',
-  scienceDef: 'field.statScienceDef',
-  humanitiesDef: 'field.statHumanitiesDef',
-  spd: 'field.statSpd',
-  wis: 'field.statWis',
-};
-
 export function adjacencyBonusText(bonus: { name: string; stat: string }): string {
   return t('field.bagAdjacencyBonus', {
     name: bonus.name,
     stat: t(STAT_LABELS[bonus.stat] ?? bonus.stat),
   });
-}
-
-export function itemStatRows(item: Item): { label: string; value: string }[] {
-  return Object.entries(item.stats ?? {})
-    .filter((entry): entry is [string, number] => typeof entry[1] === 'number' && Number.isFinite(entry[1]))
-    .map(([key, value]) => ({
-      label: STAT_LABELS[key] ? t(STAT_LABELS[key]) : key.toUpperCase(),
-      value: `${value >= 0 ? '+' : ''}${value}`,
-    }));
 }
 
 export function itemStatText(item: Item): string {
@@ -88,7 +69,7 @@ export function itemKindLabel(item: Item): string {
   if (item.kind === 'consumable') return t('field.itemKindTool');
   if (item.kind === 'material') return t('field.itemKindMaterial');
   if (item.kind === 'key') return t('field.itemKindKey');
-  return t('field.itemKindEquip', { slot: t(`slots.${item.kind}`) });
+  return withWeaponElement(t('field.itemKindEquip', { slot: t(`slots.${item.kind}`) }), item);
 }
 
 /** セットそうびの行。そろったら効果と由来の説明を表示する。 */

@@ -1,14 +1,16 @@
 {
   "$schema": "../../schemas/items.schema.json",
   "id": "common-hoshi-no-tsue",
-  "name": "ほしのつえ",
+  "name": "金沢[かなざわ]の金箔[きんぱく]づえ",
   "kind": "weapon",
   "stats": {
     "scienceAtk": 3,
-    "humanitiesAtk": 7
+    "humanitiesAtk": 7,
+    "wis": 5
   },
   "element": "hikari",
   "price": 620,
   "iconKey": "item.common-hoshi-no-tsue",
-  "blurb": "ゆきの よぞらに かがやく ほしを とじこめた つえ。"
+  "areaOrigin": "ishikawa",
+  "blurb": "石川[いしかわ]の 金沢[かなざわ]で うすく のばした 金箔[きんぱく]。星[ほし]に はった 金[きん]が きらりと ひかる。"
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { content } from './helpers';
-import { partyFromGameState } from '../../src/core/battle/setup';
+import { heroFromGameState, partyFromGameState } from '../../src/core/battle/setup';
 import { bagContext, putEquip, toggleBattleItem } from '../../src/core/progression/bag';
 import { canUse, equipItem, unequip, useItem } from '../../src/core/progression/inventory';
 import { createNewGame } from '../../src/core/state/newGame';
@@ -98,6 +98,42 @@ describe('バッグ・そうび', () => {
     const off = unequip(gs, 'weapon')!;
     expect(off.player.equipment.weapon).toBeUndefined();
     expect(off.inventory[sword.id]).toBe(1);
+  });
+
+  it('全10地方に武器2本ずつ。20通りの整数補正と属性が戦闘に反映され、外すと戻る', async () => {
+    const c = await content();
+    const weapons = [...c.items.values()].filter((item) => item.kind === 'weapon');
+    expect(weapons).toHaveLength(20);
+    const profiles = new Set<string>();
+    for (const island of c.world.islands) {
+      const pair = weapons.filter((item) => island.areas.includes(item.areaOrigin!));
+      expect(pair, island.id).toHaveLength(2);
+      expect(pair[0]!.element).not.toBe(pair[1]!.element);
+    }
+    const game = fresh();
+    game.progress.islandsCleared.push('tohoku');
+    const base = heroFromGameState(game, c);
+    for (const weapon of weapons) {
+      const stats = weapon.stats!;
+      expect(stats.scienceAtk, weapon.id).toBeGreaterThan(0);
+      expect(stats.humanitiesAtk, weapon.id).toBeGreaterThan(0);
+      expect(Math.max(stats.scienceAtk!, stats.humanitiesAtk!), weapon.id).toBeLessThanOrEqual(9);
+      expect(stats.scienceAtk! + stats.humanitiesAtk!, weapon.id).toBeLessThanOrEqual(13);
+      const expected = { ...base.stats };
+      for (const stat of Object.keys(expected) as (keyof typeof expected)[]) {
+        const value = stats[stat] ?? 0;
+        expect(Number.isInteger(value), weapon.id).toBe(true);
+        expected[stat] += value;
+      }
+      profiles.add(JSON.stringify(expected));
+      const owned = { ...game, inventory: { [weapon.id]: 1 } };
+      const worn = putEquip(owned, weapon, bagContext(owned, c)).state;
+      const hero = heroFromGameState(worn, c);
+      expect(hero.stats, weapon.id).toEqual(expected);
+      expect(hero.element, weapon.id).toBe(weapon.element ?? 'none');
+      expect(heroFromGameState(unequip(worn, 'weapon')!, c).stats).toEqual(base.stats);
+    }
+    expect(profiles.size).toBe(weapons.length);
   });
 
   it('そうびでない どうぐは そうびできない', async () => {

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { content } from './helpers';
 import { ITEM_ICON_SIZE, itemIconDesign, itemIconGrid } from '../../src/rendering/itemIcons';
 import { NQ, NQ48 } from '../../src/rendering/palette';
+import { weaponDesigns } from '../../src/rendering/weaponIcons';
 
 describe('アイテムのアイコン', () => {
   it('ぜんぶの どうぐに アイコンがあり、色は NQ-48 だけ・外周の輪郭が切れていない', async () => {
@@ -59,21 +60,14 @@ describe('アイテムのアイコン', () => {
     expect(new Set(silhouettes).size).toBe(ids.length);
   });
 
-  it('新しい武器9種は、色がなくても互いに、どうのけんとも見分けられる', () => {
-    const weapons = [
-      'dou-no-ken',
-      'hoshi-no-tsue',
-      'tetsu-no-ono',
-      'take-yari',
-      'kaze-no-ogi',
-      'kori-no-ken',
-      'kaminari-hammer',
-      'mikazuki-no-yumi',
-      'sakura-no-fude',
-      'honoo-no-tachi',
-    ];
-    const silhouettes = weapons.map((name) => {
-      const grid = itemIconGrid({ id: `common-${name}`, kind: 'weapon' });
+  it('ご当地武器20種にそれぞれ専用の絵があり、輪郭だけでも見分けられる', async () => {
+    const c = await content();
+    const weapons = [...c.items.values()].filter((item) => item.kind === 'weapon');
+    expect(weapons).toHaveLength(20);
+    expect(Object.keys(weaponDesigns).sort()).toEqual(weapons.map((item) => item.id).sort());
+    const silhouettes = weapons.map((item) => {
+      expect(itemIconDesign(item).shape, item.id).toBe(weaponDesigns[item.id]![0]);
+      const grid = itemIconGrid(item);
       return JSON.stringify(grid.map((row) => row.map(Boolean)));
     });
     expect(new Set(silhouettes).size).toBe(weapons.length);

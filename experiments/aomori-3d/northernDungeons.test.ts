@@ -28,7 +28,15 @@ for (const id of walkDungeons) {
     .map((o) => ({
       id: o.name,
       ...point(o),
-      item: o.properties!.find((p) => p.name === 'itemName')!.value,
+      item: JSON.parse(
+        readFileSync(
+          new URL(
+            '../content/items/' + o.properties!.find((p) => p.name === 'itemId')!.value + '.json',
+            folder,
+          ),
+          'utf8',
+        ),
+      ).name,
       quantity: o.properties!.find((p) => p.name === 'count')!.value,
     }));
   test(id + ' の原図から地形・通行・宝箱と報酬・主・出入口を再現する', () => {

@@ -212,16 +212,26 @@ export function weapon(id: string): T.Mesh | undefined {
   const part = gearPart();
   switch (id) {
     case 'common-renshu-no-bou':
-      part.rod(c.sand, [0, -38, 0], [0, 153, 0], 8, 12);
-      part.oval(c.tan, [0, 152, 0], [12, 7, 12]);
+      part.rod(c.tan, [0, -38, 0], [0, 100, 0], 8, 12);
+      part.rod(c.tan, [0, 97, 0], [-13, 149, 0], 12, 7);
+      part.rod(c.brown, [0, 100, 0], [26, 132, 0], 7, 3);
+      part.oval(c.leaf, [23, 135, 0], [12, 28, 7], -0.65);
+      for (const s of [-1, 1]) part.oval(c.red, [-13 + 8 * s, 148, 0], [17, 24, 21], -s * 0.25);
+      part.rod(c.bark, [-13, 166, 0], [-20, 182, 0], 3);
+      part.oval(c.lime, [-4, 178, 0], [16, 7, 5], 0.35);
+      stud(part, c.paper, [-25, 156, 18], [4, 6, 2]);
       part.rod(c.brown, [0, -32, 0], [0, 31, 0], 10);
       for (const y of [-34, -25, 25, 34]) part.rod(c.tan, [0, y - 2, 0], [0, y + 2, 0], 11);
       break;
     case 'common-dou-no-ken':
       part.rod(c.bark, [0, -36, 0], [0, 32, 0], 9);
       part.oval(c.amber, [0, -36, 0], [13, 10, 13]);
-      part.box(c.gold, [0, 32, 0], [72, 13, 17], 5);
-      part.oval(c.amber, [0, 33, 0], [15, 14, 12]);
+      part.box(c.teal, [0, 32, 0], [72, 13, 17], 5);
+      part.oval(c.gold, [0, 33, 0], [15, 14, 12]);
+      for (const s of [-1, 1]) {
+        part.rod(c.teal, [32 * s, 32, 0], [38 * s, 52, 0], 9, 5);
+        part.add(new T.OctahedronGeometry().scale(10, 25, 5), c.aqua, [0, 67, s * 8]);
+      }
       // The four broad faces meet at a raised central ridge and taper to a point.
       part.add(new T.CylinderGeometry(13, 19, 103, 4).scale(1, 1, 0.45), c.amber, [0, 89, 0]);
       part.add(new T.ConeGeometry(13, 27, 4).scale(1, 1, 0.45), c.amber, [0, 154, 0]);
@@ -237,7 +247,11 @@ export function weapon(id: string): T.Mesh | undefined {
       part.oval(c.sky, [5, 153, 0], [23, 45, 19]);
       part.oval(c.ice, [12, 153, 0], [17, 42, 16]);
       part.rod(c.silver, [0, 191, 0], [0, 221, 0], 14, 0.5);
+      part.rod(c.navy, [-23, 140, 0], [-43, 128, 0], 12, 1);
       for (const s of [-1, 1]) {
+        for (let j = 0; j < 3; j++) {
+          part.rod(c.gold, [-11, 123 + j * 8, s * 10], [-20 - j * 3, 117 + j * 8, s * 9], 5, 0.5);
+        }
         part.rod(c.blue, [0, 117, 0], [s * 27, 94, 0], 10, 1);
         part.rod(c.blue, [3, 158, s * 15], [-11, 134, s * 27], 8, 1);
         part.oval(c.white, [2, 177, s * 15], [7, 7, 3]);

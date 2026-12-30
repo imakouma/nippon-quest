@@ -33,7 +33,7 @@ import { useItem } from '../../src/core/progression/inventory';
 import { createNewGame } from '../../src/core/state/newGame';
 import type { GameState } from '../../src/core/state/schema';
 import { content } from './helpers';
-import { shopRows } from '../../src/scenes/overworld/townMenuViews';
+import { shopRows, smithRows } from '../../src/scenes/overworld/townMenuViews';
 
 vi.mock('../../src/rendering/itemIcons', () => ({ itemIconUrl: () => '' }));
 
@@ -52,32 +52,56 @@ beforeAll(async () => {
 const fresh = (): GameState => createNewGame({ name: 'テスト', grade: 3 }, 1000);
 
 describe('おみせ・やどや・かじや', () => {
-  it('東北以外の9地方で、その地方の武器を1種類ずつ購入して装備できる', () => {
-    const sold = new Map<string, string>();
+  it('東北以外の9地方は各県で地元の武器2本を重複なく購入・装備できる', () => {
+    const sold = new Set<string>();
     for (const area of c.areas.values()) {
-      if (area.island === 'tohoku') continue;
-      const stock = shopStock(area, c.items);
-      const weapons = stock.filter(({ itemId }) => c.items.get(itemId)?.kind === 'weapon');
-      expect(weapons, area.id).toHaveLength(1);
-      const entry = weapons[0]!;
-      const weapon = c.items.get(entry.itemId)!;
-      expect(entry.price).toBe(weapon.price);
-      expect(sold.get(area.island) ?? weapon.id).toBe(weapon.id);
-      sold.set(area.island, weapon.id);
-      const game = fresh();
-      game.progress.islandsCleared.push('tohoku');
-      game.player.gold = entry.price;
-      const bought = buyItem(game, entry)!;
-      expect(bought.player.gold).toBe(0);
-      const worn = putEquip(bought, weapon, bagContext(bought, c)).state;
-      expect(equippedAppearance(worn).equipment.weapon).toBe(weapon.id);
-      expect(
-        shopStock({ ...area, shop: [entry] }, c.items).filter((e) => e.itemId === weapon.id),
-      ).toHaveLength(1);
+      const weapons = shopStock(area, c.items).filter(({ itemId }) => c.items.get(itemId)?.kind === 'weapon');
+      if (area.island === 'tohoku') {
+        expect(weapons.map((w) => w.itemId)).toEqual(area.id === 'aomori' ? ['common-renshu-no-bou'] : []);
+        continue;
+      }
+      expect(weapons, area.id).toHaveLength(2);
+      for (const entry of weapons) {
+        const weapon = c.items.get(entry.itemId)!;
+        expect(c.areas.get(weapon.areaOrigin!)?.island, weapon.id).toBe(area.island);
+        expect(entry.price).toBe(weapon.price);
+        sold.add(weapon.id);
+        const game = fresh();
+        game.progress.islandsCleared.push('tohoku');
+        game.player.gold = entry.price;
+        const bought = buyItem(game, entry)!;
+        expect(bought.player.gold).toBe(0);
+        const worn = putEquip(bought, weapon, bagContext(bought, c)).state;
+        expect(equippedAppearance(worn).equipment.weapon).toBe(weapon.id);
+        expect(
+          shopStock({ ...area, shop: [entry] }, c.items).filter((e) => e.itemId === weapon.id),
+        ).toHaveLength(1);
+      }
     }
-    expect(sold.size).toBe(9);
-    expect(new Set(sold.values()).size).toBe(9);
-    expect(new Set([...sold.values()].map((id) => c.items.get(id)?.element)).size).toBe(9);
+    expect(sold.size).toBe(18);
+    expect(new Set([...sold].map((id) => c.items.get(id)?.element))).toEqual(
+      new Set(c.elements.elements.filter((el) => el !== 'none')),
+    );
+  });
+
+  it('津軽海峡でレシピを逃しても東北クリア後に大間のマグロを鍛冶で作れる', () => {
+    const game = fresh();
+    const recipes = () =>
+      knownRecipes(c.recipes.values(), game).filter((r) => r.result.itemId === 'aomori-maguro-zutsuki');
+    game.progress.eventsDone.push('aomori-ev-kaikyo');
+    expect(recipes()).toHaveLength(0);
+    game.progress.islandsCleared.push('tohoku');
+    expect(recipes()).toHaveLength(1);
+    const recipe = recipes()[0]!;
+    const details = smithRows([recipe], c.items, game)[0]!.lines.join(' ');
+    expect(details).toContain('ミズ');
+    expect(details).toContain('こうげき+5');
+    expect(craft(game, recipe)).toBeNull();
+    game.player.gold = recipe.gold;
+    for (const m of recipe.materials) game.inventory[m.itemId] = m.n;
+    expect(craft(game, recipe)?.inventory[recipe.result.itemId]).toBe(1);
+    game.progress.unlockedRecipes.push(recipe.id);
+    expect(recipes()).toHaveLength(1);
   });
 
   it('選んだ売買の品だけを表示する', () => {

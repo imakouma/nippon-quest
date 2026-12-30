@@ -1,3 +1,4 @@
+import copperSword from '../../../content/items/common-dou-no-ken.json';
 import type { DungeonId } from '../../../src/shared/walkDungeons';
 import type original from '../../../maps/aomori-dungeon.json';
 
@@ -26,7 +27,9 @@ export function dungeonPlan(id: DungeonId, secret = false) {
     .filter((o) => o.type === 'chest')
     .map((o) => {
       const prop = (name: string) => o.properties!.find((p) => p.name === name)!.value;
-      return { ...point(o), id: o.name, item: String(prop('itemName')), quantity: Number(prop('count')) };
+      // Previously generated maps carry the copper sword's old display name.
+      const item = prop('itemId') === copperSword.id ? copperSword.name : String(prop('itemName'));
+      return { ...point(o), id: o.name, item, quantity: Number(prop('count')) };
     });
   const boss = position((secret ? 'lastboss_' : 'boss_') + id);
   const occupied = new Set([...chests, boss].map((p) => p.z * width + p.x));

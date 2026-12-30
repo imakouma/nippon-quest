@@ -112,6 +112,7 @@ describe('フィールドメニューの表示モデル', () => {
     const weapon = c.items.get('common-dou-no-ken')!;
     const lines = shopItemLines(weapon, 0, true).join(' ');
     expect(lines).toContain('ぶき');
+    expect(lines).toContain('ツチ');
     expect(lines).toMatch(/こうげき\+\d+/);
     expect(lines).toContain('もっている：0こ');
   });

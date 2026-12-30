@@ -91,6 +91,7 @@ export function smithRows(
     if (!item) return [];
     const craftable = canCraft(game, recipe);
     const lines = [
+      ...(item.kind === 'weapon' ? [itemKindLabel(item), itemStatText(item)] : []),
       t('field.townNeed'),
       ...recipe.materials.map((material) =>
         t('field.townNeedLine', {

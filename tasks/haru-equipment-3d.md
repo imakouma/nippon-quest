@@ -1,41 +1,64 @@
 # ハルの3D装備（2026-12-30）
 
-本編でバッグの装備を着脱すると、現在地を保ったままハルの見た目が変わる。次の戦闘にも同じ姿で登場する。既存の所持品、解放条件、装備の性能、保存形式は変更しない。
+本編でバッグの装備を着脱すると、現在地を保ったままハルの見た目が変わる。次の戦闘にも同じ姿で登場する。既存の所持品・解放条件・保存形式を維持し、武器の名称・外見・性能を地方の題材に合わせて調整する。
 
 ## 装備の範囲と造形
 
-[アイテム定義](../content/items/)の部位を基準にする。47都道府県の名産品には[既存の着せ替え絵](../src/rendering/costumes.ts)の配色と模様を使い、専用の着せ替え絵がない青森の6種と共通武器2種にはアイコンと説明から立体の形を補った。
+[アイテム定義](../content/items/)の部位を基準にする。47都道府県の名産品には[既存の着せ替え絵](../src/rendering/costumes.ts)の配色と模様を使い、専用の着せ替え絵がない青森の防具と武器にはアイコンと説明から立体の形を補った。
 
-| 部位   | 名産品 | その他 | 表示                                                                                                                          |
-| ------ | -----: | -----: | ----------------------------------------------------------------------------------------------------------------------------- |
-| あたま |     18 |      2 | [かぶりものと首飾り](../src/rendering/aomoriAvatar/headgear.ts)。帽子の内側に髪を収める。じょうもんのくび飾りは胸元に下げる。 |
-| むね   |     17 |      1 | [上着・鎧・着ぐるみ](../src/rendering/aomoriAvatar/chestgear.ts)。袖の色も合わせ、体型別に肩幅と裾を調整する。                |
-| こし   |      5 |      1 | [すねあて・ズボン](../src/rendering/aomoriAvatar/limbgear.ts)。左右の脚の動きに合わせる。                                     |
-| あし   |      7 |      1 | ブーツは筒と靴を分けて膝と足首に追従させる。                                                                                  |
-| ぶき   |      0 |     12 | 従来の3種と[地方のお店の武器9種](../src/rendering/aomoriAvatar/extraWeapons.ts)を右手に持たせる。                             |
+| 部位   | 名産品 | その他 | 表示                                                                                                                                  |
+| ------ | -----: | -----: | ------------------------------------------------------------------------------------------------------------------------------------- |
+| あたま |     18 |      2 | [かぶりものと首飾り](../src/rendering/aomoriAvatar/headgear.ts)。帽子の内側に髪を収める。じょうもんのくび飾りは胸元に下げる。         |
+| むね   |     17 |      1 | [上着・鎧・着ぐるみ](../src/rendering/aomoriAvatar/chestgear.ts)。袖の色も合わせ、体型別に肩幅と裾を調整する。                        |
+| こし   |      5 |      1 | [すねあて・ズボン](../src/rendering/aomoriAvatar/limbgear.ts)。左右の脚の動きに合わせる。                                             |
+| あし   |      7 |      1 | ブーツは筒と靴を分けて膝と足首に追従させる。                                                                                          |
+| ぶき   |      0 |     20 | [初期の3種](../src/rendering/aomoriAvatar/limbgear.ts)と[各地の17種](../src/rendering/aomoriAvatar/extraWeapons.ts)を右手に持たせる。 |
 
-[バッグ](../src/core/progression/bag.ts)の `activeEquipment` を表示時に主人公の外見と組み合わせる。[フィールド](../experiments/aomori-3d/fieldHero.ts)と[戦闘](../src/rendering/orchardBattle/customHero.ts)が[同じ3Dモデル](../src/rendering/aomoriAvatar/haru.ts)を使う。通常の冒険では東北クリア前に着用できるのは、れんしゅうのぼうだけ。
+[バッグ](../src/core/progression/bag.ts)の `activeEquipment` を表示時に主人公の外見と組み合わせる。[フィールド](../experiments/aomori-3d/fieldHero.ts)と[戦闘](../src/rendering/orchardBattle/customHero.ts)が[同じ3Dモデル](../src/rendering/aomoriAvatar/haru.ts)を使う。通常の冒険では東北クリア前に着用できるのは、りんごのぼうだけ。
 
-## 地方のお店で買える武器
+## ご当地武器20種（ローカル）
 
-[町の品ぞろえ](../src/core/progression/town.ts)には従来の商品を残し、同じ地方の各県で同じ武器を扱う。価格は各アイテムの定義を参照する。
+本番で公開した12本のIDを保ち、8本を追加。ゲーム内の10地方に2本ずつ、各県の名所・特産品や工芸に合わせて造形する。武器は一度に1本。既存のセーブで持っている武器も同じIDで新しい姿と性能を使う。
 
-| 地方       | 武器                                                             | 属性     | 理系攻撃 | 文系攻撃 | 価格 |
-| ---------- | ---------------------------------------------------------------- | -------- | -------: | -------: | ---: |
-| 北海道     | [こおりのけん](../content/items/common-kori-no-ken.json)         | 水       |       +6 |       +3 |  550 |
-| 関東       | [かみなりハンマー](../content/items/common-kaminari-hammer.json) | 電気     |       +7 |       +3 |  620 |
-| 北陸       | [ほしのつえ](../content/items/common-hoshi-no-tsue.json)         | 光       |       +3 |       +7 |  620 |
-| 甲信越     | [てつのおの](../content/items/common-tetsu-no-ono.json)          | 土       |       +8 |       +2 |  640 |
-| 東海       | [かぜのおうぎ](../content/items/common-kaze-no-ogi.json)         | 風       |       +4 |       +6 |  620 |
-| 近畿       | [たけやり](../content/items/common-take-yari.json)               | 森       |       +6 |       +5 |  680 |
-| 中国       | [みかづきのゆみ](../content/items/common-mikazuki-no-yumi.json)  | 闇       |       +5 |       +6 |  680 |
-| 四国       | [さくらのふで](../content/items/common-sakura-no-fude.json)      | エスパー |       +3 |       +8 |  700 |
-| 九州・沖縄 | [ほのおのたち](../content/items/common-honoo-no-tachi.json)      | 火       |       +7 |       +4 |  700 |
+- 東北の「りんごのぼう」は初期支給の練習用。青森の店で買い直せる。大間のマグロずつきは従来どおり青森セットの鍛冶レシピで作る。津軽海峡の一度きりの問題でレシピを逃した場合も、東北クリア後は鍛冶の一覧に出る。素材と費用は従来どおり。
+- [東北以外の店](../src/core/progression/town.ts)では各地方の2本をどの県でも買える。旧どうのけんは富山の高岡銅器が題材になり、販売先は青森から北陸に移る。既存の宝箱やドロップは同じIDを維持する。
+- 理攻・文攻は理系攻撃・文系攻撃。通常攻撃は両方の平均を切り捨て、技では教科に応じた攻撃力を使う。理防・文防はそれぞれの防御、速は素早さ、賢は賢さ。賢さ5ごとに技の攻撃力が1上がる。補正はすべて整数にする。
+- 初期装備と安価な銅剣を除き、攻撃2種の合計は8〜13、片方の上限は9。同じ地方では属性が重ならないようにし、速さ・防御・賢さでも選択肢を作る。
+
+| 地方       | 題材の県 | 武器                                                              | 属性       | 理攻 | 文攻 | その他         | 価格・入手 |
+| ---------- | -------- | ----------------------------------------------------------------- | ---------- | ---: | ---: | -------------- | ---------: |
+| 東北       | 青森県   | [大間のマグロずつき](../content/items/aomori-maguro-zutsuki.json) | ミズ       |   +5 |   +5 | 速+1           |       鍛冶 |
+| 東北       | 青森県   | [りんごのぼう](../content/items/common-renshu-no-bou.json)        | むぞくせい |   +1 |   +1 | —              |         1G |
+| 北海道     | 北海道   | [流氷のけん](../content/items/common-kori-no-ken.json)            | ミズ       |   +6 |   +4 | 理防+1         |       550G |
+| 北海道     | 北海道   | [富良野の花がま](../content/items/common-lavender-sickle.json)    | モリ       |   +4 |   +5 | 速+2           |       550G |
+| 関東       | 群馬県   | [高崎だるまづち](../content/items/common-daruma-mace.json)        | ツチ       |   +4 |   +4 | 理防+2・文防+2 |       600G |
+| 関東       | 東京都   | [雷門ハンマー](../content/items/common-kaminari-hammer.json)      | でんき     |   +7 |   +3 | 速+1           |       600G |
+| 北陸       | 富山県   | [高岡の銅剣](../content/items/common-dou-no-ken.json)             | ツチ       |   +3 |   +3 | 理防+2・文防+1 |       200G |
+| 北陸       | 石川県   | [金沢の金箔づえ](../content/items/common-hoshi-no-tsue.json)      | ヒカリ     |   +3 |   +7 | 賢+5           |       620G |
+| 甲信       | 山梨県   | [甲州ぶどうのつえ](../content/items/common-grape-staff.json)      | モリ       |   +3 |   +7 | 文防+2         |       640G |
+| 甲信       | 長野県   | [木曽漆のおの](../content/items/common-tetsu-no-ono.json)         | ツチ       |   +8 |   +2 | 理防+2         |       640G |
+| 東海       | 静岡県   | [富士山のおうぎ](../content/items/common-kaze-no-ogi.json)        | カゼ       |   +4 |   +6 | 速+2           |       650G |
+| 東海       | 三重県   | [志摩の真珠ぼこ](../content/items/common-pearl-trident.json)      | ヒカリ     |   +6 |   +5 | 文防+1         |       650G |
+| 近畿       | 奈良県   | [高山茶筌のやり](../content/items/common-take-yari.json)          | モリ       |   +6 |   +4 | 速+3           |       680G |
+| 近畿       | 大阪府   | [大阪たこやきぐし](../content/items/common-takoyaki-pick.json)    | ヒノ       |   +5 |   +7 | 理防+1         |       680G |
+| 中国       | 島根県   | [石見の銀弓](../content/items/common-mikazuki-no-yumi.json)       | ヤミ       |   +5 |   +7 | 速+1           |       690G |
+| 中国       | 鳥取県   | [鳥取砂丘のこがたな](../content/items/common-sand-dagger.json)    | カゼ       |   +7 |   +4 | 速+2           |       690G |
+| 四国       | 徳島県   | [鳴門のうずわ](../content/items/common-naruto-ring.json)          | ミズ       |   +7 |   +5 | 速+2           |       700G |
+| 四国       | 徳島県   | [阿波藍のふで](../content/items/common-sakura-no-fude.json)       | エスパー   |   +3 |   +8 | 賢+5           |       700G |
+| 九州・沖縄 | 鹿児島県 | [桜島の太刀](../content/items/common-honoo-no-tachi.json)         | ヒノ       |   +9 |   +4 | 理防+1         |       740G |
+| 九州・沖縄 | 沖縄県   | [琉球シーサー棒](../content/items/common-shisa-club.json)         | ヒカリ     |   +5 |   +6 | 理防+2・文防+2 |       740G |
 
 ## 確認方法
 
-1. [ローカルの試着画面](http://127.0.0.1:4174/local-tools/haru/index.html?equipment=1)で5部位を選び、正面、横、後ろ、歩行を見比べる。「なし」で1部位、「もとの すがた」で全部を外す。
+1. [ローカルの試着画面](http://127.0.0.1:4174/local-tools/haru/index.html?equipment=1)で地方別の武器一覧から1本選び、アイコン・説明・属性・能力補正を確認する。5部位を組み合わせ、正面、横、後ろ、歩行を見比べる。「なし」で1部位、「もとの すがた」で全部を外す。
 2. 「フィールド」「バトル」を開くと、その組み合わせで本編の各画面を確認できる。ローカルの確認用キャラクターに全装備を持たせており、既存スロットに保存しない。
 3. フィールドで「メニュー」から「もちもの・へんせい」を開き、装備を取り外してから付け直す。マップや現在地は変わらない。
 
-[単体テスト](../tests/unit/haruEquipment3d.test.ts)は全64種の形状・配色、装備の有効条件、5部位の戦闘モデル、試着URLの範囲を確認する。[画面テスト](../tests/e2e/haru-equipment.spec.ts)はぶどうのかぶりものを使い、フィールドでの着脱と戦闘での表示を画面の色で判定する。PCと、横向きのiPhone 13相当のWebKit・Pixel 5相当のChromiumで確認した。
+[単体テスト](../tests/unit/haruEquipment3d.test.ts)は全72種の形状・配色、装備の有効条件、5部位の戦闘モデル、試着URLの範囲を確認する。[画面テスト](../tests/e2e/haru-equipment.spec.ts)はぶどうのかぶりものと鳴門のうずわを使い、フィールドでの着脱と戦闘での表示を画面の色で判定する。[全武器の着脱と戦闘能力](../tests/unit/inventory.test.ts)、[全地方の販売と装備](../tests/unit/town.test.ts)、[アイコンの輪郭](../tests/unit/itemIcons.test.ts)も検査する。
+
+## ご当地武器の検証記録
+
+- 20本の試着で、武器の補正値とフィールド・バトルへの引き継ぎIDを個別に照合した。店とバッグのアイコンは20本すべて異なる輪郭を持つ。
+- PCのChromium、iPhone 13相当のWebKitとPixel 5相当のChromiumで、鳴門のうずわの属性と補正値、装備の着脱、戦闘表示、元のセーブ枠の保持を確認した。スマホは縦画面の試着と回転案内から、横画面でタップ操作した。実機確認は未実施。
+- 本編と散策版で高岡の銅剣を同じ名前で表示する。通常・裏の各47ダンジョンの宝箱をアイテム定義と照合した。
+- 武器と小物の記録先はこの資料。物語・キャラクター設定・技や相性倍率・資料室への導線に変更はない。
