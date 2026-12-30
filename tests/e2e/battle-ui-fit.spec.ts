@@ -62,6 +62,28 @@ test('3D戦闘の状態変化、HPと名前、オトモの技、勝利画面が�
   const panel = (await page.locator('#nq-skill-details').boundingBox())!;
   expect(toggle.y + toggle.height).toBeLessThan(panel.y);
   expect(list.x + list.width).toBeLessThan(panel.x);
+  // 2桁の残りMP・最大MPとゲージを並べても、最長のチャージ技を省略しない。
+  await hud.evaluate((store) =>
+    store.set((s) => ({
+      chargeSkills: true,
+      cursor: 0,
+      skills: s.skills.map((skill, i) =>
+        i === 0
+          ? { ...skill, name: 'プラスマイナスダンス', mp: 14, maxMp: 14, cost: 50, reason: undefined }
+          : skill,
+      ),
+    })),
+  );
+  const longest = skills.getByText('プラスマイナスダンス', { exact: true });
+  await expect(longest).toBeVisible();
+  await expect(skills.locator('.nq-opt-cost-value').first()).toHaveText('50');
+  expect(
+    await skills
+      .locator('.nq-opt-name, .nq-opt-cost-value')
+      .evaluateAll((els) =>
+        els.filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent),
+      ),
+  ).toEqual([]);
   await hud.evaluate((store) =>
     store.set({
       menu: 'none',
