@@ -118,11 +118,7 @@ function track(x: number, z: number, tileAt: typeof field.tileAt) {
   }
 }
 
-export function paintGround(
-  occupied: ReadonlySet<number>,
-  source = field,
-  paths: { x: number; z: number }[][] = [],
-) {
+export function paintGround(occupied: ReadonlySet<number>, source = field) {
   const {
     id: regionId,
     background,
@@ -342,22 +338,6 @@ export function paintGround(
       if (other === 3 && !dirt) shade(x + dx * 0.5, z + dz * 0.5, 0.93, 0.93, '#1583508b');
       else if (height(x + dx, z + dz) > height(x, z) && !path(id))
         shade(x + dx * 0.5, z + dz * 0.5, dx ? 0.68 : 1.05, dz ? 0.68 : 1.05, '#253c1e90');
-    }
-  }
-  if (paths.length) {
-    ctx.beginPath();
-    for (const line of paths) {
-      ctx.moveTo(line[0]!.x, line[0]!.z);
-      for (const p of line.slice(1)) ctx.lineTo(p.x, p.z);
-    }
-    ctx.lineJoin = ctx.lineCap = 'round';
-    for (const [color, width] of [
-      ['#b98650', 0.34],
-      ['#ecc080', 0.28],
-    ] as const) {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = width;
-      ctx.stroke();
     }
   }
   const texture = new T.CanvasTexture(canvas);
