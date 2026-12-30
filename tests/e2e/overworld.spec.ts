@@ -406,10 +406,14 @@ test('fade 完了がなく連打されても fallback で一度だけ町へ移�
   await startField(page);
   await suppressFadeCompletionAndCountRestarts(page);
 
-  await walkOneTile(page, 'ArrowUp');
+  await walkOneTile(page, 'ArrowUp', [61, 68]);
+  // 2歩目が処理されて町の入口に着いたフレームで、画面切替中の連打を始める。
   await page.keyboard.down('ArrowUp');
-  await page.waitForTimeout(180);
-  await page.keyboard.up('ArrowUp');
+  try {
+    await page.waitForFunction(() => document.querySelector('canvas[data-player-tile="61,67"]'));
+  } finally {
+    await page.keyboard.up('ArrowUp');
+  }
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('Enter');
   await page.keyboard.press('ArrowUp');
