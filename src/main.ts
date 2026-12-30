@@ -337,7 +337,7 @@ game.registry.set('loadAdvancedPracticeBank', () => {
   return advancedPracticeBank;
 });
 
-game.events.on('title:ready', () => {
+game.events.on('title:ready', (checked: Promise<void>) => {
   if (tryingLook) {
     document.title =
       t(debugBattle ? 'cmd.attack' : 'field.kindField') +
@@ -345,11 +345,10 @@ game.events.on('title:ready', () => {
       t(tryingGear ? 'menu.equip' : 'field.roleBarber');
     if (!debugBattle) setTimeout(() => game.events.emit('title:start'), 0);
   }
-  preloadRoadmapCovers();
   performance.mark('nq:title-ready');
   performance.measure('nq:title-ready-time', 'nq:boot-start', 'nq:title-ready');
-  // 本番は設定画面の操作中に背景読込する。開発時は開始時に最新の bundle を取得する。
-  if (import.meta.env.PROD) setTimeout(() => void ensureContent().catch(() => undefined), 0);
+  // タイトルの操作が可能になってから教材を先読みし、セーブ確認と競合させない。
+  if (import.meta.env.PROD) void checked.then(ensureContent).catch(() => undefined);
 });
 
 let titleAction: Promise<void> | null = null;
@@ -383,6 +382,7 @@ function startField(data: object): void {
   field.sys.events.once(Phaser.Scenes.Events.CREATE, () => {
     performance.mark('nq:gameplay-ready');
     hideLoading();
+    preloadRoadmapCovers();
   });
   game.scene.stop('Title');
   game.scene.start('Overworld', data);
