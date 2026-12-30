@@ -78,15 +78,34 @@ function boat(m: Model, x: number, z: number) {
 // Hexagonal joints bow toward the water and split into fans near the cliff top.
 export function takachiho(kind: 'gorge' | 'fall' | 'boat' | 'bridges') {
   const m = new Model();
+  if (kind === 'bridges') {
+    for (const z of [-2, 0, 2]) {
+      const top = 0.75 - z * 0.065;
+      m.box(0xb0ada0, 0, top - 0.06, z, 3, 0.12, 0.92);
+      m.bridgeEnds(1.5, top, 0.92, z);
+      for (const side of [-1, 1]) {
+        m.box(0x54453d, 0, top + 0.15, z + side * 0.43, 3, 0.06, 0.06);
+        for (let j = -3; j <= 3; j++) m.post(0x746453, j * 0.46, top + 0.075, z + side * 0.43, 0.065, 0.17);
+        for (let j = 0; j < 10; j++) {
+          const point = (i: number): [number, number, number] => [
+            1.35 * Math.cos((i * Math.PI) / 10),
+            0.04 + (top - 0.18) * Math.sin((i * Math.PI) / 10),
+            z + side * 0.32,
+          ];
+          m.beam(z === 0 ? 0xc94429 : 0xaba69b, point(j), point(j + 1), 0.11, 0.14);
+        }
+      }
+    }
+    return m;
+  }
   const fall = kind === 'fall',
-    boating = kind === 'boat',
-    bridges = kind === 'bridges';
+    boating = kind === 'boat';
   m.box(0x18737b, 0, 0.071, 0, 4.337, 0.15, 2.742);
   for (const s of sides)
     for (let i = 0; i < 7; i++) {
       const z = -1.152 + i * 0.371;
       const x = s * (1.069 + (boating ? 0.423 : 0)) + 0.252 * Math.sin(2.517 * z);
-      const height = (boating ? 0.92 : bridges ? 1.67 : 2.51) + 0.308 * Math.sin(3.88 * i + s) - 0.129 * i;
+      const height = (boating ? 0.92 : 2.51) + 0.308 * Math.sin(3.88 * i + s) - 0.129 * i;
       for (let j = 0; j < 3; j++) {
         const xx = x + s * j * 0.369;
         const h = height + 0.174 * j;
@@ -120,21 +139,7 @@ export function takachiho(kind: 'gorge' | 'fall' | 'boat' | 'bridges') {
         0.384,
       );
   }
-  if (bridges) {
-    for (let n = 0; n < 3; n++) {
-      const y = 2.312 - 0.535 * n,
-        z = -1.038 + n * 0.884;
-      m.box(0xb0ada0, 0, y, z, 3.447, 0.122, 0.252);
-      m.bridgeEnds(1.72, y + 0.061, 0.252, z);
-      const point = (j: number): [number, number, number] => [
-        1.36 * Math.cos((j * Math.PI) / 10),
-        y - 1.123 + Math.sin((j * Math.PI) / 10),
-        z,
-      ];
-      for (let j = 0; j < 10; j++)
-        m.beam(n === 1 ? 0xc94429 : 0xaba69b, point(j), point(j + 1), 0.109, 0.226);
-    }
-  } else {
+  {
     boat(m, -0.087, 0.692);
     if (boating) {
       boat(m, 0.434, -0.186);

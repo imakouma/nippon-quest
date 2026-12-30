@@ -96,7 +96,7 @@ export function reefBridge(
     return [
       3.302 * k,
       (arch ? 1.206 : road ? 0.403 : 0.712) + rise * (1 - k * k) ** (kind === 'irabu' ? 3 : 1) + h,
-      z + (curve ? 1.214 * k * k - 0.62 : 0.227 * Math.sin(k * 3)),
+      z + (curve ? 0.52 * k * k - 0.26 : 0.227 * Math.sin(k * 3)),
     ];
   };
   for (let i = 0; i < 4 * n; i++) {
@@ -131,7 +131,7 @@ export function reefBridge(
     3.302,
     path(0, 0)[1] + 0.09,
     road ? 1.297 : 0.814,
-    curve ? 0.594 : 0,
+    curve ? 0.26 : 0,
     curve ? 0 : 0.227 * Math.sin(3),
   );
 }

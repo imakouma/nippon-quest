@@ -1,4 +1,4 @@
-import { walkBridges, bridgeTile } from '../../src/core/world/walkBridges';
+import { bridgeSpans, bridgeTile } from '../../src/core/world/walkBridges';
 import { isWalkDungeon, type DungeonId } from '../../src/shared/walkDungeons';
 import iron from '../../content/items/common-tetsu.json';
 import pineapple from '../../content/items/okinawa-okinawa-pineapple.json';
@@ -167,18 +167,20 @@ export function createField(id: RegionId, requestedSpawn?: string | null, spot?:
   for (const o of landmarks) {
     const frame = frames[o.name];
     if (!frame || o.visible === false) continue;
-    const crossing = walkBridges[o.name];
-    if (crossing) {
-      for (let step = -1; step <= 1; step++) {
-        const { x, z } = bridgeTile(crossing, step);
-        if (tileAt(x, z) === 3) collision[index(x, z)] = 0;
+    const spans = bridgeSpans(o.name);
+    if (spans.length) {
+      for (const crossing of spans) {
+        for (let step = -1; step <= 1; step++) {
+          const { x, z } = bridgeTile(crossing, step);
+          if (tileAt(x, z) === 3) collision[index(x, z)] = 0;
+        }
+        const info = descriptions[o.name];
+        if (info)
+          places.set(index(crossing[0], crossing[1]), {
+            name: info.name,
+            detail: 'detail' in info ? info.detail : info.area,
+          });
       }
-      const info = descriptions[o.name];
-      if (info)
-        places.set(index(crossing[0], crossing[1]), {
-          name: info.name,
-          detail: 'detail' in info ? info.detail : info.area,
-        });
       continue;
     }
     const footprint = landmarkBaseTiles(

@@ -1,4 +1,4 @@
-import { walkBridges, bridgeTile } from '../../src/core/world/walkBridges';
+import { bridgeSpans, bridgeTile } from '../../src/core/world/walkBridges';
 import { bridgeSites } from './bridgeSites';
 import { modelFor } from './architecture';
 import { Raycaster, Vector3 } from 'three';
@@ -41,13 +41,13 @@ test('全国のミニチュア橋の両岸と、既存の道までの接続を�
     const { ends, bounds, decks } = buildLandmarks(world, new Scenery(), f);
     if (!ends.length) continue;
     for (const o of f.landmarks) {
-      const site = walkBridges[o.name];
-      if (!site) continue;
-      for (let i = -2; i <= 2; i++) {
-        const tile = bridgeTile(site, i);
-        expect.soft(f.walkable(tile), o.name + ' ' + i).toBe(true);
-        expect(f.height(tile.x, tile.z)).toBe(0);
-      }
+      if (!bridgeSites[o.name]) continue;
+      for (const site of bridgeSpans(o.name))
+        for (let i = -2; i <= 2; i++) {
+          const tile = bridgeTile(site, i);
+          expect.soft(f.walkable(tile), o.name + ' ' + i).toBe(true);
+          expect(f.height(tile.x, tile.z)).toBe(0);
+        }
       const box = bounds[f.landmarks.indexOf(o)]!;
       const size = box.getSize(new Vector3());
       expect.soft(Math.min(size.x, size.z), o.name).toBeGreaterThanOrEqual(1.5);
@@ -86,8 +86,9 @@ test('全国のミニチュア橋の両岸と、既存の道までの接続を�
       }
     }
   }
-  expect(Object.keys(bridgeSites)).toHaveLength(52);
-  for (const name of Object.keys(bridgeSites)) expect.soft(connected.get(name) ?? 0, name).toBe(2);
+  expect(Object.keys(bridgeSites)).toHaveLength(175);
+  for (const name of Object.keys(bridgeSites))
+    expect.soft(connected.get(name) ?? 0, name).toBe(bridgeSpans(name).length * 2);
   expect(areas.size).toBe(47);
   expect(approaches).toBeGreaterThanOrEqual(354);
   expect(connections).toBe(approaches);
@@ -112,7 +113,7 @@ test('全国の橋桁を水面より高い位置で端から端までたどれ�
         for (let k = 0; k <= 240; k++) {
           const start = ray.ray.origin.lerpVectors(a, b, k / 240);
           // ニライカナイ橋は谷に沿って曲がる。
-          if (o.name === 'okinawa-south-05') start.z = 1.214 * (start.x / 3.302) ** 2 - 0.62;
+          if (o.name === 'okinawa-south-05') start.z = 0.52 * (start.x / 3.302) ** 2 - 0.26;
           start.y = 8;
           const hit = ray.intersectObject(model)[0];
           if (!hit || hit.point.y <= 0.203) throw Error(o.name + ' ' + k + '/240');
