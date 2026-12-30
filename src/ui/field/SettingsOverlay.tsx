@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { equippedAppearance } from '../../core/progression/bag';
 import type { GameState } from '../../core/state/schema';
 import { t } from '../i18n';
@@ -25,7 +25,8 @@ export function SettingsOverlay({
   onParent: () => void;
   onClose: () => void;
 }) {
-  const appearance = useMemo(() => equippedAppearance(game), [game]);
+  // 設定中は装備が変わらない。パッドの調整ごとに練習用のWebGLを破棄しない。
+  const [appearance] = useState(() => equippedAppearance(game));
   const [page, setPage] = useState<'controls' | 'sound'>();
   const lastPage = useRef<'controls' | 'sound'>('controls');
   const [playing, setPlaying] = useState(false);

@@ -74,7 +74,14 @@ test('カードで変更した音量と移動操作の設定が保存される',
   await page.keyboard.up('z');
   await expect(soundCard).toBeFocused();
   await openCard('そうさ');
+  const practice = settings.locator('.nq-settings-preview canvas');
+  await expect(practice).toHaveAttribute('data-practice-tile', '25,35', { timeout: 30_000 });
   await settings.getByRole('button', { name: 'じゅうじキー' }).click();
+  await expect(settings.locator('.nq-direction-pad')).toBeVisible();
+  const contextLost = () =>
+    practice.evaluate((canvas: HTMLCanvasElement) => canvas.getContext('webgl2')!.isContextLost());
+  expect(await contextLost()).toBe(false);
+  await expect(page.locator('#nq-3d-error')).toHaveCount(0);
   const preview = settings.locator('.nq-settings-preview');
   const sliders = settings.getByRole('slider');
   const initialX = await sliders.nth(0).inputValue();
@@ -124,7 +131,6 @@ test('カードで変更した音量と移動操作の設定が保存される',
   } finally {
     await page.mouse.up();
   }
-  const practice = settings.locator('.nq-settings-preview canvas');
   const bounds = await practice.boundingBox();
   expect(bounds!.width / bounds!.height).toBeCloseTo(16 / 9, 2);
   await expect(practice).toHaveAttribute('data-practice-tile', '25,35', { timeout: 30_000 });
@@ -145,6 +151,7 @@ test('カードで変更した音量と移動操作の設定が保存される',
   await sliders.nth(3).fill('2');
   await expect(settings.locator('.nq-direction-pad')).toHaveCSS('opacity', '0.02');
   await settings.getByRole('combobox').selectOption('wasd');
+  expect(await contextLost()).toBe(false);
   await back();
   await settings.getByRole('button', { name: 'もどる' }).click();
   await page
