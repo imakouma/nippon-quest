@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/items.schema.json",
+  "id": "common-hoshi-no-tsue",
+  "name": "ほしのつえ",
+  "kind": "weapon",
+  "stats": {
+    "scienceAtk": 3,
+    "humanitiesAtk": 7
+  },
+  "element": "hikari",
+  "price": 620,
+  "iconKey": "item.common-hoshi-no-tsue",
+  "blurb": "ゆきの よぞらに かがやく ほしを とじこめた つえ。"
+}

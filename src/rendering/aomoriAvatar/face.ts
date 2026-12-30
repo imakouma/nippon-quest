@@ -103,7 +103,7 @@ interface FaceLook {
   jaw: number;
 }
 
-export function createFace(look?: FaceLook) {
+export function createFace(look?: FaceLook, fitHair?: (hair: T.Mesh) => void) {
   const skin = look?.skin ? new T.Color(look.skin).getHex() : 0xffbc8d;
   const iris = look?.iris ? new T.Color(look.iris) : undefined;
 
@@ -180,6 +180,7 @@ export function createFace(look?: FaceLook) {
   head.receiveShadow = gaze.receiveShadow = true;
   let cut = look?.hairStyle ?? 0;
   let hair = createHair(material, look?.hair, cut, look?.isMichiru);
+  fitHair?.(hair);
   face.add(head, gaze, hair);
   // Work from the undeformed mesh every time so comparing options never accumulates rounding errors.
   const cheeksPosition = head.geometry.getAttribute('position');
@@ -239,6 +240,7 @@ export function createFace(look?: FaceLook) {
       hair.geometry.dispose();
       hair = replacement;
       cut = next;
+      fitHair?.(hair);
       face.add(hair);
     },
     blink(closure: number) {

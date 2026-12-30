@@ -1,3 +1,4 @@
+import { bridgeSites } from './bridgeSites';
 import { modelFor } from './architecture';
 import { Raycaster, Vector3 } from 'three';
 import { test, expect } from 'vitest';
@@ -29,6 +30,7 @@ test.each([
 });
 
 test('全国のミニチュア橋の両岸と、既存の道までの接続を検査する', () => {
+  const connected = new Map<string, number>();
   const areas = new Set<string>();
   let approaches = 0,
     connections = 0;
@@ -42,6 +44,10 @@ test('全国のミニチュア橋の両岸と、既存の道までの接続を�
     const paths = bridgePaths(f, ends, obstacles);
     approaches += ends.length;
     connections += paths.length;
+    for (const end of ends) {
+      if (bridgeSites[end.landmark] && paths.some((path) => path[0] === end))
+        connected.set(end.landmark, (connected.get(end.landmark) ?? 0) + 1);
+    }
     for (const line of paths) {
       const goal = line.at(-1)!;
       if (id.endsWith('-enclave'))
@@ -57,6 +63,8 @@ test('全国のミニチュア橋の両岸と、既存の道までの接続を�
       }
     }
   }
+  expect(Object.keys(bridgeSites)).toHaveLength(29);
+  for (const name of Object.keys(bridgeSites)) expect.soft(connected.get(name) ?? 0, name).toBe(2);
   expect(areas.size).toBe(47);
   expect(approaches).toBeGreaterThanOrEqual(354);
   expect(connections).toBeGreaterThan(240);

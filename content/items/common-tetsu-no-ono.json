@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/items.schema.json",
+  "id": "common-tetsu-no-ono",
+  "name": "てつのおの",
+  "kind": "weapon",
+  "stats": {
+    "scienceAtk": 8,
+    "humanitiesAtk": 2
+  },
+  "element": "tsuchi",
+  "price": 640,
+  "iconKey": "item.common-tetsu-no-ono",
+  "blurb": "やまの かじやが きたえた おの。ずしりと おもい。"
+}

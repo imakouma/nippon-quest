@@ -7,6 +7,7 @@ import type { Item } from '../core/content/schemas';
 import { existingAssetUrl } from './assetCatalog';
 import { makeGrid, outline, put, toCanvas, type Grid } from './grid';
 import { NQ, shadeOf } from './palette';
+import { weaponDesigns, weaponShapes } from './weaponIcons';
 
 export const ITEM_ICON_SIZE = 16;
 const S = ITEM_ICON_SIZE;
@@ -104,6 +105,7 @@ function bowl(g: Grid, col: string): void {
 // ───────────────────────── かたち ─────────────────────────
 
 const T = {
+  ...weaponShapes,
   // くだもの・やさい
   fruit: (g, p) => {
     oval(g, 8, 9, 5.6, 5.2, p.a, sh(p.a));
@@ -1269,7 +1271,12 @@ function byKind(item: Pick<Item, 'id' | 'kind'>): [ItemShape, Pal] {
   const id = item.id;
   switch (item.kind) {
     case 'weapon':
-      return ['sword', /maguro/.test(id) ? pal(NQ.sky) : /dou/.test(id) ? pal(NQ.amber) : pal(NQ.silver)];
+      return (
+        weaponDesigns[id] ?? [
+          'sword',
+          /maguro/.test(id) ? pal(NQ.sky) : /dou/.test(id) ? pal(NQ.amber) : pal(NQ.silver),
+        ]
+      );
     case 'head':
       return /kubikazari/.test(id) ? ['necklace', pal(NQ.tan, NQ.green)] : ['helmet', pal(NQ.red, NQ.gold)];
     case 'chest':
