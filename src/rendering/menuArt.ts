@@ -1,10 +1,7 @@
 import type { ContentIndex } from '../core/content/loader';
 import type { Monster } from '../core/content/schemas';
-import { designedMonsterArt } from './monsters';
-import { MONSTER_SIZE, monsterArt } from './battle/pixelArt';
-import { monsterPortraitUrl } from './assetCatalog';
+import { MONSTER_SIZE } from './battle/pixelArt';
 
-const monsterUrls = new Map<string, string>();
 const midBossIdsByAreas = new WeakMap<ContentIndex['areas'], Set<string>>();
 
 function midBossIds(areas: ContentIndex['areas']): ReadonlySet<string> {
@@ -24,18 +21,4 @@ export function monsterDisplaySize(def: Monster, content: Pick<ContentIndex, 'ar
     return MONSTER_SIZE.islandBoss;
   if (midBossIds(content.areas).has(def.id)) return MONSTER_SIZE.midBoss;
   return def.isBoss ? MONSTER_SIZE.boss : MONSTER_SIZE.normal;
-}
-
-/** メニューで共有するモンスター画像。Boot と Overworld のどちらから呼んでも同じキャッシュを使う。 */
-export function monsterMenuArtUrl(def: Monster): string {
-  const asset = monsterPortraitUrl(def.id);
-  if (asset) return asset;
-  const hit = monsterUrls.get(def.id);
-  if (hit) return hit;
-  const canvas =
-    designedMonsterArt(def.id) ??
-    monsterArt(def.id, { element: def.element, size: MONSTER_SIZE.normal, boss: def.isBoss });
-  const url = canvas.toDataURL();
-  monsterUrls.set(def.id, url);
-  return url;
 }

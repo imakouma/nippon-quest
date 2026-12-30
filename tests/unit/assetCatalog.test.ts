@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { existingAssetUrl, monsterPortraitUrl, setAssetCatalog } from '../../src/rendering/assetCatalog';
+import { existingAssetUrl, setAssetCatalog } from '../../src/rendering/assetCatalog';
+
+import { isGameAssetPath } from '../../scripts/game-asset-policy';
+import catalog from '../../assets/catalog.json';
 
 describe('画像カタログ', () => {
   beforeEach(() => setAssetCatalog({}, '/game'));
@@ -10,14 +13,16 @@ describe('画像カタログ', () => {
     expect(existingAssetUrl('items/missing.png')).toBeUndefined();
   });
 
-  it('同じモンスターの配信画像を優先し、原画のみの場合にも表示する', () => {
-    setAssetCatalog(
-      { files: ['sprites/monsters/a.webp', 'sprites/monsters/a.png', 'sprites/monsters/b.png'] },
-      '/game/',
-    );
-    expect(monsterPortraitUrl('a')).toBe('/game/assets/sprites/monsters/a.webp');
-    expect(monsterPortraitUrl('b')).toBe('/game/assets/sprites/monsters/b.png');
-    expect(monsterPortraitUrl('c')).toBeUndefined();
+  it('旧カタログの画像を復元せず、配布時も素材フォルダごと除外する', () => {
+    const old = ['sprites/monsters/a.webp', 'sprites/animations/test.png', 'sprites/characters/walk.png'];
+    setAssetCatalog({ files: old });
+    for (const path of old) {
+      expect(existingAssetUrl(path)).toBeUndefined();
+      expect(isGameAssetPath('assets/' + path)).toBe(false);
+    }
+    expect(isGameAssetPath('assets/sprites')).toBe(false);
+    expect(isGameAssetPath('assets/items/apple.png')).toBe(true);
+    expect(catalog.files.filter((path) => path.startsWith('sprites/'))).toEqual([]);
   });
 
   it('不正なパスと壊れたカタログを無視する', () => {

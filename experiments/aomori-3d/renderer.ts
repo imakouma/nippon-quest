@@ -293,7 +293,7 @@ export function createFieldRenderer(
     camera.lookAt(target);
     camera.updateMatrixWorld();
     focus.set(x, y + 0.94, z).applyMatrix4(camera.matrixWorldInverse);
-    draw.render(scene, camera, now, moving || orbit.turning, resized);
+    return draw.render(scene, camera, now, moving || orbit.turning, resized);
   }
   function dispose() {
     hero.dispose();

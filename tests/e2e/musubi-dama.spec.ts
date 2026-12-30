@@ -77,6 +77,7 @@ for (const viewport of [
       .toBe(true);
     const capture = page.getByRole('dialog', { name: 'なかまが ふえた！' });
     await expect(capture.getByRole('figure')).toBeVisible({ timeout: 60_000 });
+    await expect(capture.locator('canvas.nq-captured-talisman-monster[data-model-id]')).toBeVisible();
     const releaseCelebration = await holdCaptureCelebration(page);
     await capture.getByRole('button', { name: 'つぎへ', exact: true }).click();
     await expect(page.locator('.nq-dex-celebration')).toBeVisible({ timeout: 60_000 });
@@ -85,13 +86,13 @@ for (const viewport of [
     const newSlot = book.locator('.nq-dex-slot.is-new');
     await expect(newSlot).toHaveCount(1);
     await expect(book.locator('.nq-dex-slot')).toHaveCount(6);
-    await expect(newSlot.locator('img')).toBeAttached();
-    await expect(book.locator('.nq-dex-slot:not(.is-known):not(.is-new) img')).toHaveCount(0);
+    await expect(newSlot.locator('[data-model-thumb]')).toBeAttached();
+    await expect(book.locator('.nq-dex-slot:not(.is-known):not(.is-new) [data-model-thumb]')).toHaveCount(0);
     const before = Number(await page.locator('.nq-dex-count-before').textContent());
     const after = Number(await page.locator('.nq-dex-count-after').textContent());
     expect(after).toBe(before + 1);
     await expect
-      .poll(() => newSlot.locator('img').evaluate((img) => getComputedStyle(img).opacity))
+      .poll(() => newSlot.locator('[data-model-thumb]').evaluate((img) => getComputedStyle(img).opacity))
       .toBe('1');
     await expect
       .poll(() => page.locator('.nq-dex-count-after').evaluate((el) => getComputedStyle(el).opacity))

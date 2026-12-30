@@ -97,8 +97,7 @@
     .monster-portrait {
       width: 72px;
       height: 72px;
-      object-fit: contain;
-      image-rendering: pixelated;
+      background-repeat: no-repeat;
     }
     .monster-element {
       width: 30px;
@@ -186,10 +185,9 @@
         <label for="monster"
           >マナビモノ
           <span class="monster-select"
-            ><img class="monster-portrait" id="portrait" alt="" /><img
-              class="monster-element"
-              id="element"
-              alt="" /><span class="monster-caret" aria-hidden="true">⌄</span
+            ><span class="monster-portrait" id="portrait" role="img"></span
+            ><img class="monster-element" id="element" alt="" /><span class="monster-caret" aria-hidden="true"
+              >⌄</span
             ><select id="monster"></select
           ></span>
           <small id="base"></small

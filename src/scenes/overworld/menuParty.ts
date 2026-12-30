@@ -3,7 +3,6 @@ import { battleCompanionDefinitions, heroFromGameState } from '../../core/battle
 import type { ContentIndex } from '../../core/content/loader';
 import { bagMonsterUids, MAX_COMPANIONS } from '../../core/progression/bag';
 import type { GameState } from '../../core/state/schema';
-import { monsterMenuArtUrl } from '../../rendering/menuArt';
 import type { MenuPartyMember } from '../../shared/menuModel';
 
 export function menuParty(
@@ -21,7 +20,7 @@ export function menuParty(
       return {
         id: companion.uid,
         name: companion.nickname || definition.name,
-        art: monsterMenuArtUrl(definition),
+        monsterId: definition.id,
         hp,
         maxHp: hp,
       };

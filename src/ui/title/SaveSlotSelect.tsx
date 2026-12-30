@@ -1,6 +1,5 @@
-import { useEffect } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { SlotId, SlotSummary } from '../../core/state/slots';
-import { useRef } from 'preact/hooks';
 import { RubyLabel } from '../RubyLabel';
 import { t } from '../i18n';
 import { displayText } from '../ruby';
@@ -20,7 +19,7 @@ export function SaveSlotSelect({
 }) {
   const dialogRef = useRef<HTMLElement>(null);
   useModalFocus(dialogRef, 'button:not([disabled])');
-  useEffect(() => {
+  useLayoutEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();

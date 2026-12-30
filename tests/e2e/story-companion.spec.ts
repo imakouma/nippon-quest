@@ -128,13 +128,12 @@ test('岩手の町へ初到着すると限定3体から選び、選んだ相棒�
   }
 
   await expect(kagurabi).toBeVisible();
-  const starterImages = page.locator('.nq-musubi-card img');
+  const starterModels = page.locator('.nq-musubi-card canvas');
   for (const [index, id] of ['iwate-kagurabi', 'iwate-izumiko', 'iwate-kodamaru'].entries()) {
-    await expect(starterImages.nth(index)).toHaveAttribute('src', `/assets/sprites/monsters/${id}.webp`);
-    await expect
-      .poll(() => starterImages.nth(index).evaluate((img) => (img as HTMLImageElement).naturalWidth))
-      .toBeGreaterThan(32);
+    await expect(starterModels.nth(index)).toHaveAttribute('data-model-id', id);
+    await expect(starterModels.nth(index)).toBeVisible();
   }
+  await expect(page.locator('.nq-musubi-card img')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /イズミコ/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /コダマル/ })).toBeVisible();
   const companionChoice = page.getByRole('dialog', { name: /むすび/ });
@@ -170,7 +169,7 @@ test('岩手の町へ初到着すると限定3体から選び、選んだ相棒�
   await expect(
     page
       .getByRole('dialog', { name: 'もちもの・へんせい' })
-      .locator('img[src="/assets/sprites/monsters/iwate-kagurabi.webp"]')
+      .locator('[data-model-thumb="iwate-kagurabi"]')
       .first(),
   ).toBeVisible();
 
@@ -217,13 +216,12 @@ test('岩手の町へ初到着すると限定3体から選び、選んだ相棒�
     return {
       width: sprite.displayWidth,
       height: sprite.displayHeight,
-      sourceWidth: sprite.frame.width,
       textureKey: sprite.texture.key,
     };
   });
   expect(partner.textureKey).toMatch(/\.battle-rear$/);
-  expect(partner.sourceWidth).toBeGreaterThan(32);
-  expect(partner.textureKey).toMatch(/\.battle-rear$/);
+  await expect(page.locator('.nq-orchard-field canvas')).toBeVisible();
+  await expect(page.locator('.nq-orchard-field')).toHaveAttribute('data-party', /iwate-kagurabi/);
   expect(Math.max(partner.width, partner.height)).toBeLessThan(140);
   await page.screenshot({ path: testInfo.outputPath('starter-partner-battle.png') });
 });

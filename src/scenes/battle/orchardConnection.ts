@@ -88,6 +88,9 @@ export function connectOrchard(
       dropField();
       curtain.remove();
     },
+    setGuard(id?: string) {
+      field?.setGuard(id);
+    },
     anchor(id: string) {
       return field?.anchor(id);
     },

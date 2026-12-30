@@ -229,7 +229,7 @@
   border: 2px solid #d8ab54;
   border-radius: 50%;
   background: #fff9e7;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 .nq-objective-text {
   min-width: 0;
@@ -257,7 +257,7 @@
   height: 36px;
   border-radius: 50%;
   background: #fff0c6;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 .nq-quest-arrow {
   flex: none;
@@ -1331,7 +1331,7 @@
   display: block;
   width: 16px;
   height: auto;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 @keyframes nq-wmap-bob {
   50% {
@@ -1534,11 +1534,12 @@
   background: #252c49;
   transform: translateY(-3px);
 }
-.nq-musubi-card img {
-  width: 80px;
-  height: 80px;
+.nq-musubi-card canvas {
+  width: 112px;
+  height: 112px;
   object-fit: contain;
-  image-rendering: pixelated;
+  image-rendering: auto;
+  pointer-events: none;
 }
 .nq-musubi-card strong {
   font-size: 22px;
@@ -1619,9 +1620,9 @@
     width: 18px;
     height: 18px;
   }
-  .nq-musubi-card img {
-    width: 60px;
-    height: 60px;
+  .nq-musubi-card canvas {
+    width: 80px;
+    height: 80px;
   }
   .nq-musubi-card strong {
     font-size: 16px;

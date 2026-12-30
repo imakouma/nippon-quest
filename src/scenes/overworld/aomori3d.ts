@@ -9,6 +9,7 @@ import { animateFieldBoss, createFieldBoss } from '../../rendering/aomoriAvatar/
 import type { HeroAppearance } from '../../rendering/characters';
 import type Phaser from 'phaser';
 import * as Three from 'three';
+import { mountFieldPassages } from '../../../experiments/aomori-3d/fieldPassages';
 import { mountFieldSigns } from '../../../experiments/aomori-3d/fieldSigns';
 import { createFieldRenderer } from '../../../experiments/aomori-3d/renderer';
 import { createField } from '../../../experiments/aomori-3d/fieldModel';
@@ -46,16 +47,10 @@ export function mountAomori3d(
   if (!context) return;
   gameCanvas.parentElement?.after(canvas);
   let view: ReturnType<typeof createFieldRenderer>;
+  let source: ReturnType<typeof createField> | undefined;
   try {
-    view = createFieldRenderer(
-      canvas,
-      context,
-      new Orbit(),
-      appearance,
-      town,
-      dungeon,
-      outdoor ? createField(outdoor) : undefined,
-    );
+    source = outdoor ? createField(outdoor) : undefined;
+    view = createFieldRenderer(canvas, context, new Orbit(), appearance, town, dungeon, source);
   } catch (error) {
     canvas.remove();
     context.getExtension('WEBGL_lose_context')?.loseContext();
@@ -69,44 +64,17 @@ export function mountAomori3d(
   };
   canvas.addEventListener('webglcontextlost', lost);
   const signs = mountFieldSigns(view.scene, outdoor ? view.height : () => 0, !!dungeon, view.refreshShadows);
+  const passages = mountFieldPassages(view.scene, source, !!dungeon, view.refreshShadows);
   const michiru = createMichiru();
   view.scene.add(michiru.root);
   michiru.root.visible = false;
-  const actors = new Map<Actor, Three.Sprite | NonNullable<ReturnType<typeof createFieldBoss>>>();
+  const actors = new Map<Actor, NonNullable<ReturnType<typeof createFieldBoss>>>();
   const residents = new Map<Actor, ReturnType<typeof createTownResident>>();
-  const materials = new Map<Phaser.Textures.Frame, Three.SpriteMaterial>();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const shadowHeading = new WeakMap<Three.Mesh, number>();
   let guideLift = 0;
   let lastFrame = 0;
   let lastShadowUpdate = 0;
-
-  function material(frame: Phaser.Textures.Frame) {
-    const existing = materials.get(frame);
-    if (existing) return existing;
-    const bitmap = document.createElement('canvas');
-    bitmap.width = frame.cutWidth;
-    bitmap.height = frame.cutHeight;
-    bitmap
-      .getContext('2d')
-      ?.drawImage(
-        frame.source.image as CanvasImageSource,
-        frame.cutX,
-        frame.cutY,
-        frame.cutWidth,
-        frame.cutHeight,
-        0,
-        0,
-        frame.cutWidth,
-        frame.cutHeight,
-      );
-    const map = new Three.CanvasTexture(bitmap);
-    map.magFilter = Three.NearestFilter;
-    map.colorSpace = Three.SRGBColorSpace;
-    const next = new Three.SpriteMaterial({ map, alphaTest: 0.45, depthWrite: true });
-    materials.set(frame, next);
-    return next;
-  }
 
   function update(now: number, hidden: boolean, visibleActors: readonly Actor[]) {
     if (contextLost) return;
@@ -130,16 +98,12 @@ export function mountAomori3d(
       if (!actor.active || (partner && object.name !== partner.id)) {
         view.scene.remove(object);
         actors.delete(actor);
-        if (object instanceof Three.Mesh) {
-          object.geometry.dispose();
-          object.material.dispose();
-          view.refreshShadows();
-        }
+        object.geometry.dispose();
+        object.material.dispose();
+        view.refreshShadows();
       } else if (!actor.visible && object.visible) {
         object.visible = false;
-        if (object instanceof Three.Mesh) view.refreshShadows();
-      } else if (object instanceof Three.Sprite) {
-        object.visible = false;
+        view.refreshShadows();
       }
     }
     for (const resident of residents.values()) resident.root.visible = false;
@@ -200,6 +164,15 @@ export function mountAomori3d(
           continue;
         }
       }
+      if (actor.texture.key === 'fld.gate.closed') {
+        passages.gate(x, z);
+        continue;
+      }
+      if (actor.texture.key === 'fld.gate') {
+        // Exit markers are anchored at the far edge of the tile.
+        passages.exit(x, z - 0.5, elevation * 0.35);
+        continue;
+      }
       if (actor.texture.key.startsWith('fld.sign')) {
         signs.show(x, z, actor.texture.key);
         continue;
@@ -211,10 +184,14 @@ export function mountAomori3d(
         if (bossId && Math.hypot(player.x - x, player.y - z) > bossRange) continue;
         const id = partner?.id ?? bossId;
         const model = id ? createFieldBoss(id) : undefined;
-        if (model && partner) {
+        if (!model) {
+          if (view.dungeon && bossId) dungeonBossVisible = true;
+          continue;
+        }
+        if (partner) {
           model.scale.setScalar(0.45);
           model.castShadow = false;
-        } else if (model) {
+        } else {
           const tileX = Math.round(x);
           const tileZ = Math.round(z);
           model.position.set(tileX, view.dungeon ? elevation * 0.35 : view.height(tileX, tileZ), tileZ);
@@ -223,59 +200,39 @@ export function mountAomori3d(
           shadowHeading.set(model, model.rotation.y);
           view.refreshShadows();
         }
-        object = model ?? new Three.Sprite();
+        object = model;
         if (partner) object.name = partner.id;
         actors.set(actor, object);
         view.scene.add(object);
       }
-      if (object instanceof Three.Mesh) {
-        if (partner) {
-          companion = partner;
-          object.visible = true;
-          object.position.set(partner.x, elevation * 0.35 + partner.lift, partner.z);
-          const heading = Math.atan2(player.x - partner.x, player.y - partner.z);
-          animateFieldBoss(object, now, delta, heading, reducedMotion.matches);
-          continue;
-        }
-        const { x: bx, z: bz } = object.position;
-        const dx = player.x - bx;
-        const dz = player.y - bz;
-        const nearby = Math.hypot(dx, dz) <= bossRange;
-        if (object.visible !== nearby) view.refreshShadows();
-        object.visible = nearby;
-        if (!nearby) continue;
-        if (object.material.opacity !== actor.alpha) {
-          object.material.opacity = actor.alpha;
-          object.material.transparent = actor.alpha < 1;
-        }
-        animateFieldBoss(
-          object,
-          now,
-          delta,
-          dx || dz ? Math.atan2(dx, dz) : undefined,
-          reducedMotion.matches,
-        );
-        // A rotating boss shares the field's cached shadow map with the entire landscape.
-        if (
-          now - lastShadowUpdate >= 180 &&
-          Math.abs(object.rotation.y - (shadowHeading.get(object) ?? 0)) > 0.12
-        ) {
-          shadowTurned = true;
-          shadowHeading.set(object, object.rotation.y);
-        }
+      if (partner) {
+        companion = partner;
+        object.visible = true;
+        object.position.set(partner.x, elevation * 0.35 + partner.lift, partner.z);
+        const heading = Math.atan2(player.x - partner.x, player.y - partner.z);
+        animateFieldBoss(object, now, delta, heading, reducedMotion.matches);
         continue;
       }
-      if (view.dungeon && (actor.texture.key === 'fld.boss.q' || actor.getData('fieldBossId'))) {
-        // Keep the shrine's seal only when this guardian lacks a solid model.
-        dungeonBossVisible = true;
-        object.visible = false;
-        continue;
+      const { x: bx, z: bz } = object.position;
+      const dx = player.x - bx;
+      const dz = player.y - bz;
+      const nearby = Math.hypot(dx, dz) <= bossRange;
+      if (object.visible !== nearby) view.refreshShadows();
+      object.visible = nearby;
+      if (!nearby) continue;
+      if (object.material.opacity !== actor.alpha) {
+        object.material.opacity = actor.alpha;
+        object.material.transparent = actor.alpha < 1;
       }
-      object.visible = true;
-      object.material = material(actor.frame);
-      object.position.set(x, elevation * 0.35 + ((actor.originY - 0.5) * actor.displayHeight) / tileSize, z);
-      object.scale.set(actor.displayWidth / tileSize, actor.displayHeight / tileSize, 1);
-      if (outdoor && actor.texture.key === 'fld.gate.closed') object.position.y += object.scale.y / 2;
+      animateFieldBoss(object, now, delta, dx || dz ? Math.atan2(dx, dz) : undefined, reducedMotion.matches);
+      // A rotating boss shares the field's cached shadow map with the entire landscape.
+      if (
+        now - lastShadowUpdate >= 180 &&
+        Math.abs(object.rotation.y - (shadowHeading.get(object) ?? 0)) > 0.12
+      ) {
+        shadowTurned = true;
+        shadowHeading.set(object, object.rotation.y);
+      }
     }
     // Michiru and the follower can both take the same side when Haru turns.
     const guide = michiru.root.position;
@@ -283,6 +240,7 @@ export function mountAomori3d(
     guideLift = Three.MathUtils.damp(guideLift, close ? 0.68 : 0, 14, delta / 1000);
     if (michiru.root.visible) guide.y += guideLift;
     signs.finish(reducedMotion.matches ? 0 : now);
+    passages.finish(reducedMotion.matches ? 0 : now);
     view.dungeon?.setBoss(dungeonBossVisible);
     if (shadowTurned) {
       view.refreshShadows();
@@ -310,10 +268,6 @@ export function mountAomori3d(
     dispose() {
       canvas.removeEventListener('webglcontextlost', lost);
       canvas.remove();
-      for (const item of materials.values()) {
-        item.map?.dispose();
-        item.dispose();
-      }
       view.dispose();
     },
   };

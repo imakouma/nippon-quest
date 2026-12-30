@@ -1,3 +1,5 @@
+import { HaruPreview } from '../HaruPreview';
+import type { HeroAppearance } from '../../rendering/characters';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { DialogueLine } from '../dialogue';
 import { t } from '../i18n';
@@ -17,7 +19,7 @@ export interface CutsceneOverlayProps {
   completionLabel?: string;
   heroName: string;
   fairyName: string;
-  heroArt: string;
+  appearance: HeroAppearance;
   onComplete: () => void;
 }
 
@@ -28,7 +30,7 @@ export function CutsceneOverlay({
   completionLabel,
   heroName,
   fairyName,
-  heroArt,
+  appearance,
   onComplete,
 }: CutsceneOverlayProps) {
   const [index, setIndex] = useState(0);
@@ -150,7 +152,7 @@ export function CutsceneOverlay({
           <span class="nq-cutscene-shards">✦ ◇ ✧ □ ✦ △</span>
           <span class={`nq-cutscene-character nq-cutscene-hero ${heroActive ? 'is-speaking' : ''}`}>
             <span class="nq-cutscene-character-light" />
-            <span class="nq-cutscene-hero-sprite" style={{ backgroundImage: `url(${heroArt})` }} />
+            <HaruPreview appearance={appearance} />
           </span>
           <span class={`nq-cutscene-character nq-cutscene-fairy ${fairyActive ? 'is-speaking' : ''}`}>
             <span class="nq-cutscene-character-light" />

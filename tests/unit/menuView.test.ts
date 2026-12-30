@@ -21,8 +21,6 @@ import { itemIconUrl } from '../../src/rendering/itemIcons';
 
 vi.mock('../../src/rendering/itemIcons', () => ({ itemIconUrl: vi.fn(() => 'item-icon') }));
 
-vi.mock('../../src/rendering/menuArt', () => ({ monsterMenuArtUrl: () => 'monster-icon' }));
-
 const game = () => chooseStoryCompanion(createNewGame({ name: 'ハル', grade: 3 }, 1_000), 'iwate-kagurabi');
 
 beforeAll(() => {
@@ -41,6 +39,7 @@ describe('フィールドメニューの表示モデル', () => {
     const members = (state: typeof active) => menuParty(state, c, () => 'hero').map(({ id }) => id);
 
     expect(members(active)).toContain(uid);
+    expect(menuParty(active, c, () => 'hero')[1]).toMatchObject({ id: uid, monsterId: 'iwate-kagurabi' });
     const reserve = toggleBagMonster(active, uid, ctx).state;
     expect(members(reserve)).not.toContain(uid);
     expect(battleRosterUids(reserve)).toContain(uid);
@@ -81,8 +80,6 @@ describe('フィールドメニューの表示モデル', () => {
       tab,
       getStats,
       revealAll: false,
-      heroArt: () => 'hero',
-      monsterArt: () => 'monster',
     });
     expect(getStats).toHaveBeenCalledTimes(count);
     if (count) expect(view.summary).toContain(String(heroStats(state, c).hp));
@@ -215,8 +212,6 @@ describe('フィールドメニューの表示モデル', () => {
       tab: 'monsters',
       getStats: vi.fn(),
       revealAll: false,
-      heroArt: () => 'hero',
-      monsterArt: (monster) => `monster:${monster.id}`,
     });
     expect(view.entries.find((entry) => entry.key === 'iwate-kagurabi')).toMatchObject({
       known: true,
@@ -252,27 +247,21 @@ describe('フィールドメニューの表示モデル', () => {
     ]);
     const stage2 = view.entries.find((entry) => entry.key === 'iwate-kagurabi-stage-2')!;
     expect(stage2.known).toBe(false);
+    expect(stage2.monsterRecord).not.toHaveProperty('referenceSheet');
     expect(Number(stage2.right?.slice(3))).toBe(Number(known.right?.slice(3)) + 1);
     expect(stage2.monsterRecord?.facts.every(({ value }) => value === '？')).toBe(true);
   });
 
   it('図鑑にバッグ内で使うマスの形を渡す', async () => {
     const c = await content();
-    const monsterArt = vi.fn((monster: { id: string }) => `monster:${monster.id}`);
     const view = buildMenuView({
       content: c,
       game: game(),
       tab: 'monsters',
       getStats: vi.fn(),
       revealAll: true,
-      heroArt: () => 'hero',
-      monsterArt,
     });
-    expect(monsterArt).not.toHaveBeenCalled();
-    expect(view.entries.find((entry) => entry.key === 'aomori-nebutan')?.getIcon?.()).toBe(
-      'monster:aomori-nebutan',
-    );
-    expect(monsterArt).toHaveBeenCalledOnce();
+    expect(view.entries.every((entry) => !entry.getIcon && !entry.icon && !entry.art)).toBe(true);
     expect(view.entries.find((entry) => entry.key === 'aomori-nebutan')?.bagSize).toEqual({ w: 1, h: 1 });
     expect(view.entries.find((entry) => entry.key === 'aomori-nebuta-musha')?.bagSize).toEqual({
       w: 2,
@@ -298,8 +287,6 @@ describe('フィールドメニューの表示モデル', () => {
       tab: 'specialties',
       getStats: vi.fn(),
       revealAll: false,
-      heroArt: () => 'hero',
-      monsterArt: (monster) => `monster:${monster.id}`,
     });
 
     expect(view.summary).toBeUndefined();

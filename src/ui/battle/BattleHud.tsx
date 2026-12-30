@@ -1,3 +1,4 @@
+import { MonsterThumbnail } from '../orchardBattle/MonsterThumbnail';
 /**
  * バトル画面の DOM オーバーレイ（リアルタイム・コマンドゲージバトル）。サイドビュー（敵が左・味方が右）の SFC 風 RPG：
  *  - 上：左に敵、右にメッセージ。下：左にコマンド、右に仲間の窓（名前・Lv・HP ゲージ）
@@ -244,7 +245,7 @@ function Banner({ b }: { b: BannerView }) {
               >
                 <span class="nq-dex-slot-number">{String(slot.number).padStart(3, '0')}</span>
                 {(!slot.known || slot.target) && <span class="nq-dex-slot-unknown">?</span>}
-                {slot.art && <img src={slot.art} alt="" />}
+                {(slot.known || slot.target) && <MonsterThumbnail id={slot.id} />}
                 {slot.target && <span class="nq-dex-slot-new">{t('battle.dexNew')}</span>}
               </div>
             ))}

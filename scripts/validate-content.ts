@@ -188,14 +188,12 @@ if (content) {
   }
 
   // imageKey / spriteKey は絵の識別子であり、外部 PNG の必須パスではない。
-  // 現在は mon/item/motif/char/face の全系統に決定的なゲーム内描画があり、
-  // 外部 PNG は将来差し替えるための任意オーバーライドとして扱う。
+  // 人物やマナビモノのモデルは別途検査し、旧スプライトは配布対象に数えない。
   const keyToPath = (key: string): string | null => {
     const [prefix, ...rest] = key.split('.');
     const id = rest.join('.');
     switch (prefix) {
       case 'char':
-        return `assets/sprites/characters/${id}.png`;
       case 'mon':
         return null;
       case 'face':

@@ -8,7 +8,10 @@ test('手帳の目標と達成済みをスマホ横画面で切り替えられ�
   test.setTimeout(120_000);
   const size = page.viewportSize()!;
   await page.setViewportSize({ width: size.height, height: size.width });
-  await page.route('**/assets/sprites/animations/batch-01/michiru-v1.png', (route) => route.abort());
+  const legacy: string[] = [];
+  page.on('request', (req) => {
+    if (req.url().includes('/assets/sprites/')) legacy.push(req.url());
+  });
   await page.goto('/');
   const game = createNewGame({ name: 'ハル', grade: 1 });
   game.progress.position = { x: 69 * 16, y: 68 * 16 };
@@ -39,8 +42,9 @@ test('手帳の目標と達成済みをスマホ横画面で切り替えられ�
         await image.decode();
         return image.naturalWidth;
       }),
-    ).toBeGreaterThan(0);
+    ).toBe(256);
   }
+  expect(legacy).toEqual([]);
   const objectiveBox = await page.locator('.nq-quest-objective').boundingBox();
   const miniMapBox = await page.locator('.nq-mini').boundingBox();
   expect(objectiveBox).not.toBeNull();

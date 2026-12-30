@@ -1150,14 +1150,23 @@ test('スマホの横画面で図鑑の詳細をタップで閉じ、地方を�
   const dialog = page.getByRole('dialog', { name: 'メニュー' });
   await dialog.getByRole('button', { name: 'ずかん', exact: true }).tap();
   await expect(dialog.getByRole('list', { name: 'てもちの HP' })).toHaveCount(0);
-  await dialog.getByRole('button', { name: /ネブタン/ }).tap();
+  const nebutan = dialog.getByRole('button', { name: /ネブタン/ });
+  const record = dialog.locator('.nq-dex-travel-record');
+  const closeRecord = record.getByRole('button', { name: /とじる/ });
+  // A quick close must also work while the model is loading.
+  await nebutan.tap();
+  await closeRecord.tap({ timeout: 5_000 });
+  await expect(record).toBeHidden();
+  await nebutan.tap();
   const footprint = dialog.locator('.nq-dex-travel-size');
   await expect(footprint.locator('dd')).toHaveText('');
   await expect(footprint.getByLabel('1マス つかう')).toBeVisible();
   await expect(footprint.locator('.nq-dex-bag-cells i')).toHaveCount(1);
+  const model = record.locator('canvas[data-model-id="aomori-nebutan"]');
+  await expect(model).toBeVisible();
+  await expect(model).toHaveAttribute('data-yaw', '-0.280');
   await page.screenshot({ path: testInfo.outputPath('dex-party-size-landscape.png') });
-  const record = dialog.locator('.nq-dex-travel-record');
-  await record.getByRole('button', { name: /とじる/ }).tap({ timeout: 5_000 });
+  await closeRecord.tap({ timeout: 5_000 });
   await expect(record).toBeHidden();
   const regions = dialog.locator('.nq-dex-region summary');
   const options = dialog.locator('.nq-dex-region-options');
@@ -1341,9 +1350,13 @@ test('三内丸山の救援戦でコダマルが必ず助け、カグラビが�
   await page.locator('.nq-box').tap();
   await expect(page.locator('.nq-box-text')).toContainText('コダマル');
   await expect(next).toBeVisible();
+  const field = page.locator('.nq-orchard-field');
+  await expect(field).toHaveAttribute('data-guard', 'iwate-kodamaru');
+  await expect(field.locator('canvas')).toBeVisible();
   await page.screenshot({ path: info.outputPath('sannai-kodamaru-guard-landscape.png') });
   await page.locator('.nq-box').tap();
   await expect(page.getByRole('meter', { name: 'カグラビ HP' })).toBeVisible();
+  await expect(field).not.toHaveAttribute('data-guard', 'iwate-kodamaru');
 });
 
 test('青森のねぶた広場で最後の祭りを見届ける', async ({ page }, info) => {
