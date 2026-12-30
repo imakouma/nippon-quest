@@ -6,7 +6,7 @@ import { createHaru } from '../../src/rendering/aomoriAvatar/haru';
 import { heroLook, HERO_HAIR_STYLES } from '../../src/rendering/characters';
 
 it('新しい冒険は帽子なしのハルの髪・顔・服から始まり、旧セーブの色指定は残る', () => {
-  const { appearance } = createNewGame({ name: 'ハル', grade: 1 }).player;
+  const { appearance, equipment } = createNewGame({ name: 'ハル', grade: 1 }).player;
   expect(appearance).toMatchObject({ hair: 1, skin: 1, cloth: 5, hairStyle: 0 });
   const sample = createHaru();
   const chosen = createHaru(appearance);
@@ -22,7 +22,7 @@ it('新しい冒険は帽子なしのハルの髪・顔・服から始まり、�
   expect(actual.map((buffer) => buffer.length)).toEqual(base.map((buffer) => buffer.length));
   expect(actual.every((buffer, index) => buffer.every((v, i) => v === base[index]![i]))).toBe(true);
   const legacy = { hair: 0, skin: 0, cloth: 0 };
-  expect(heroLook(legacy).cap).toBeNull();
+  expect(equipment.head).toBeUndefined();
   expect(heroLook(legacy).hair).not.toEqual(heroLook(appearance).hair);
   sample.dispose();
   chosen.dispose();

@@ -1,65 +1,31 @@
 import { expect, it } from 'vitest';
-import {
-  battleFrames,
-  heroKey,
-  heroLook,
-  walkFrames,
-  type HeroAppearance,
-} from '../../src/rendering/characters';
-import type { Grid } from '../../src/rendering/grid';
-import { drawHeroBody, heroHeadOffset } from '../../src/rendering/heroBody';
+import { heroKey, heroLook } from '../../src/rendering/characters';
+import { customHero } from '../../src/rendering/orchardBattle/customHero';
 
 const legacy = { hair: 8, hairStyle: 4, skin: 5, cloth: 7 };
-const appearance = (bodyType: number): HeroAppearance => ({ ...legacy, bodyType });
-const poses = (type: number) => {
-  const look = heroLook(appearance(type));
-  return [...walkFrames(look, true), ...battleFrames(look)];
-};
-const width = (row: Grid[number]) =>
-  row.length - [...row].reverse().findIndex(Boolean) - row.findIndex(Boolean);
+const appearance = (bodyType: number) => ({ ...legacy, bodyType });
 
-it('従来の体型と省略時の絵・キーは同じで、変更後の絵は使い回さない', () => {
+it('体型が未指定のセーブは標準体型で表示し、変更後は見た目のキーを切り替える', () => {
   for (const battle of [false, true]) {
     const keys = [0, 1, 2, 3].map((type) => heroKey(appearance(type), {}, battle));
     expect(keys[0]).toBe(heroKey(legacy, {}, battle));
     expect(new Set(keys).size).toBe(4);
   }
-  expect(walkFrames(heroLook(legacy), true)).toEqual(walkFrames(heroLook(appearance(0)), true));
-  expect(walkFrames(heroLook(legacy))).toEqual(walkFrames(heroLook(appearance(3))));
+  expect(heroLook(legacy)).toEqual(heroLook(appearance(0)));
 });
 
-it('歩行・戦闘の全コマで体型を描き分け、髪と顔の形と接地位置を保つ', () => {
-  const [normal, slim, soft, small] = [poses(0), poses(1), poses(2), poses(3)] as const;
-  normal.forEach((frame, i) => {
-    const variants = [frame, slim[i]!, soft[i]!, small[i]!];
-    expect(new Set(variants.map((g) => JSON.stringify(g))).size, 'pose ' + i).toBe(4);
-    for (const [type, g] of variants.entries()) {
-      const offset = type === 3 ? 2 : 0;
-      expect(g.slice(offset, offset + 18)).toEqual(frame.slice(0, 18));
-      expect(g.slice(-2)).toEqual(frame.slice(-2));
-      expect(g.map((row) => row.length)).toEqual(frame.map((row) => row.length));
+it('戦闘の3Dモデルに体型を反映し、足の位置を揃える', () => {
+  const heights = [0, 1, 2, 3].map((type) => {
+    const { vertices } = customHero(appearance(type));
+    let bottom = Infinity;
+    let top = -Infinity;
+    for (let i = 1; i < vertices.length; i += 9) {
+      bottom = Math.min(bottom, vertices[i]!);
+      top = Math.max(top, vertices[i]!);
     }
+    expect(bottom).toBeCloseTo(0, 2);
+    return top;
   });
-  expect(width(slim[1]![21]!)).toBeLessThan(width(normal[1]![21]!));
-  expect(width(soft[1]![24]!)).toBeGreaterThan(width(normal[1]![24]!));
-});
-
-it.each([1, 2, 3])('体型 %i の原画は顔・足元の倍率を保ち、隣のコマにはみ出さない', (type) => {
-  const frame = { width: 96, height: 128 } as HTMLCanvasElement;
-  const rows: number[][] = [];
-  const context = { drawImage: (_image: CanvasImageSource, ...rects: number[]) => rows.push(rects) };
-  drawHeroBody(context, frame, 96, 128, type);
-  let next = 128 + heroHeadOffset(type);
-  expect(rows[0]).toEqual([0, 0, 96, 85, 96, next, 96, 85]);
-  expect(rows.at(-1)).toEqual([0, 116, 96, 12, 96, 244, 96, 12]);
-  for (const [sx, , sw, , dx, dy, dw, dh] of rows) {
-    expect(sx! + sw! / 2).toBe(48);
-    expect(dx! + dw! / 2).toBe(144);
-    expect(dw).toBeLessThanOrEqual(96);
-    expect(dy).toBe(next);
-    next += dh!;
-  }
-  expect(next).toBe(256);
-  expect(rows.some((r) => r[6]! < r[2]!)).toBe(true);
-  expect(rows.some((r) => r[6]! > r[2]!)).toBe(type === 2);
+  expect(heights[3]).toBeLessThan(heights[0]!);
+  expect(new Set(heights).size).toBe(4);
 });
