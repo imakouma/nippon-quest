@@ -129,6 +129,14 @@ async function areaMapHeroPosition(page: Page): Promise<{ x: number; y: number }
   const box = await hero.boundingBox();
   if (!box) throw new Error('県の地図で主人公の位置を取得できませんでした');
   await page.getByRole('button', { name: /とじる/ }).click();
+  // 地図を閉じた後、方向キーを離したフレームを挟むまで新しい移動は受け付けない。
+  await page.waitForFunction(() => {
+    const field = window.__nq.scene.getScene('Overworld') as Phaser.Scene & {
+      waitRelease: boolean;
+      inputLockUntil: number;
+    };
+    return !field.waitRelease && field.time.now >= field.inputLockUntil;
+  });
   return { x: box.x, y: box.y };
 }
 
