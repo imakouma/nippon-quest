@@ -485,12 +485,10 @@ test('名所はキーとタップで二重に起動せず、Enterで閉じた後
   await expect(page.locator('.nq-dlg')).toBeVisible();
   await finishDialogue(page);
 
+  await expect(page.locator('#game-root canvas')).toHaveAttribute('data-player-tile', '68,65');
   const lockedPosition = await areaMapHeroPosition(page);
-  await page.waitForTimeout(300);
-  await page.keyboard.down('ArrowRight');
-  await page.waitForTimeout(350);
-  await page.keyboard.up('ArrowRight');
-  await page.waitForTimeout(250);
+  // 移動中は地図を開けないため、右に1マス歩き終えてから位置を比べる。
+  await walkOneTile(page, 'ArrowRight', [69, 65]);
   const releasedPosition = await areaMapHeroPosition(page);
   expect(releasedPosition.x).toBeGreaterThan(lockedPosition.x);
 });
