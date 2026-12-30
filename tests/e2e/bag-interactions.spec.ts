@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import xp from '../../content/balance/xp.json' with { type: 'json' };
 import { createNewGame } from '../../src/core/state/newGame';
 import { completeNewGameSetup, seedFirstSaveSlot } from './newGame';
 
@@ -87,7 +88,20 @@ test('A案の詳細を保ち、装備をクリックとドラッグで追加・�
   await expect(bag.locator('.nq-party-info')).toContainText('テスト');
   await bag.getByRole('button', { name: 'ぜんぶ', exact: true }).click();
   await expect(bag).toHaveAttribute('aria-modal', 'true');
-  await expect(bag.locator('.nq-bag-filters button').first()).toHaveCSS('font-size', '10px');
+  const categories = bag.locator('.nq-bag-filters button');
+  await expect(categories).toHaveCount(5);
+  expect(
+    await categories.evaluateAll((buttons) =>
+      buttons.every(
+        (button) =>
+          button instanceof HTMLButtonElement &&
+          parseFloat(getComputedStyle(button).fontSize) >= 12 &&
+          button.offsetWidth >= 48 &&
+          button.offsetHeight >= 48 &&
+          button.scrollWidth <= button.clientWidth + 1,
+      ),
+    ),
+  ).toBe(true);
   await expect(bag.locator(':scope > .nq-bag-message')).toHaveCount(0);
   await expect(bag.getByRole('status')).toHaveCount(0);
   for (const [width, height] of [
@@ -420,6 +434,8 @@ for (const [device, viewport] of [
     test('控えが先頭のとき、バッグ内の仲間を先頭に指定できる', async ({ page }, info) => {
       await page.goto('/');
       const game = createNewGame({ name: 'ハル', grade: 1 });
+      const levelCap = xp.hero.length;
+      Object.assign(game.player, { level: levelCap - 1, levelCap, xp: xp.hero[levelCap - 1]! - 1 });
       game.progress.position = { x: 656, y: 1392 };
       Object.assign(game.progress.counters, {
         'story.prologue': 1,
@@ -442,6 +458,16 @@ for (const [device, viewport] of [
       await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
       await page.getByRole('button', { name: /もちもの・へんせい/ }).tap();
       const bag = page.getByRole('dialog', { name: /もちもの・へんせい/ });
+      const meters = bag.locator('.nq-bag-hero-bar-value');
+      await expect(meters).toHaveCount(2);
+      await expect(meters.last()).toHaveText(/^\d{7}\/\d{7}$/);
+      expect(
+        await meters.evaluateAll((values) =>
+          values.every(
+            (value) => value.scrollWidth <= value.clientWidth && value.scrollHeight <= value.clientHeight,
+          ),
+        ),
+      ).toBe(true);
       const companion = bag.locator('.nq-bag-grid [data-bag-key="mon:lead-bag"]');
       await companion.tap();
       const setLead = bag.getByRole('button', { name: 'せんとうに' });

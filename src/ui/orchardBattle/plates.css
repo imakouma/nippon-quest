@@ -1,3 +1,11 @@
+.nq-orchard-field .orchard-plates {
+  --plate: calc(10 * var(--unit));
+}
+.nq-orchard-field .orchard-plates .row > strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
 .orchard-plates {
   /* Floating nameplates share the enemy's typography, meter and position marker.
    Keep the lead between the two outer labels as the camera rotates. */

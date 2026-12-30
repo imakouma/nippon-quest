@@ -1422,6 +1422,12 @@ test('青森のねぶた広場で最後の祭りを見届ける', async ({ page 
   if ((await dialogue.locator('.nq-dlg-text').getAttribute('aria-live')) === 'off') await dialogue.tap();
   await expect(dialogue).toContainText(/たいこがなったら/);
   await expect(illustration).toHaveAttribute('src', /184-kodamaru\.webp$/);
+  await illustration.evaluate((image: HTMLImageElement) => image.decode());
+  const art = (await illustration.boundingBox())!;
+  const speaker = (await dialogue.locator('.nq-dlg-name').boundingBox())!;
+  const speech = (await dialogue.locator('.nq-dlg-box').boundingBox())!;
+  expect(art.y + art.height).toBeLessThanOrEqual(speaker.y);
+  expect(speaker.y + speaker.height).toBeLessThanOrEqual(speech.y);
   await page.screenshot({ path: info.outputPath('aomori-nebuta-ending-landscape.png') });
   const scenes = new Set<string>();
   for (let step = 0; step < 40 && (await dialogue.isVisible()); step++) {

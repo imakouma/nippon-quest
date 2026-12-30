@@ -59,6 +59,9 @@
   left: auto;
   right: 16px;
 }
+.nq-orchard .nq-battle:has(.nq-result-wrap) .nq-panel {
+  display: none;
+}
 .nq-orchard :is(.nq-foe, .nq-ally) {
   display: flex;
   align-items: center;
@@ -80,6 +83,13 @@
 .nq-orchard :is(.nq-foe-name, .nq-ally-name) {
   font-size: 16px;
   line-height: 24px;
+}
+/* 名前とボスの印は一続きにし、複数の状態変化はその下に折り返す。 */
+.nq-orchard .nq-foe {
+  flex-wrap: wrap;
+}
+.nq-orchard :is(.nq-ally-heading, .nq-foe-heading, .nq-boss-tag) {
+  flex: none;
 }
 .nq-orchard .nq-combo {
   top: 14px;
@@ -265,11 +275,18 @@
   border-width: 2px;
   border-radius: 7px;
 }
+.nq-orchard .nq-menu-skill {
+  width: 444px;
+}
+/* 主人公の4技とオトモの1技を、行の途中で切らずに並べる。 */
+.nq-orchard .nq-menu-skill:has([data-skill]:nth-child(5)) {
+  height: 236px;
+}
 .nq-orchard .nq-menu-skill .nq-menu-foot-skill {
   bottom: 0;
 }
 #ui-layer .nq-orchard .nq-skill-details-toggle {
-  min-height: 40px;
+  min-height: 48px;
   padding: 6px 12px;
   font-size: 15px;
   border: 0;
@@ -326,4 +343,24 @@
 }
 .nq-orchard .nq-battle:has(.nq-banner) .nq-box {
   visibility: hidden;
+}
+/* レベルアップ時も枠と「つぎへ」を残し、取得物だけスクロールする。 */
+.nq-orchard .nq-result-victory {
+  display: flex;
+  flex-direction: column;
+  max-height: 512px;
+}
+.nq-orchard .nq-result-list {
+  min-height: 0;
+  row-gap: 4px;
+  margin-bottom: 12px;
+}
+.nq-orchard .nq-result-list .nq-result-drops {
+  align-self: stretch;
+  max-height: 124px;
+  scroll-snap-type: y proximity;
+}
+.nq-orchard .nq-result-drop {
+  min-height: 36px;
+  scroll-snap-align: start;
 }

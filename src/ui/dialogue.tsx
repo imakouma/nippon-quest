@@ -47,9 +47,9 @@ export function DialogueOverlay({ lines, choices, onComplete }: DialogueProps) {
   useModalFocus(dialogRef, ':scope', true, { preserveFocusedChild: true });
 
   const focusChoice = () => {
-    dialogRef.current
-      ?.querySelector<HTMLButtonElement>('[data-dialogue-choice].nq-focus')
-      ?.focus({ preventScroll: true });
+    const button = dialogRef.current?.querySelector<HTMLButtonElement>('[data-dialogue-choice].nq-focus');
+    button?.focus({ preventScroll: true });
+    button?.scrollIntoView?.({ block: 'nearest' });
   };
 
   // はい／いいえの仮想カーソルを実ボタンのフォーカスにも反映する。
@@ -136,16 +136,18 @@ export function DialogueOverlay({ lines, choices, onComplete }: DialogueProps) {
       onClick={advance}
     >
       {line.illustration && (
-        <img
-          key={line.illustration}
-          class="nq-dlg-illustration"
-          src={line.illustration}
-          alt=""
-          draggable={false}
-          onError={(event) => {
-            event.currentTarget.hidden = true;
-          }}
-        />
+        <div class="nq-dlg-art">
+          <img
+            key={line.illustration}
+            class="nq-dlg-illustration"
+            src={line.illustration}
+            alt=""
+            draggable={false}
+            onError={(event) => {
+              event.currentTarget.hidden = true;
+            }}
+          />
+        </div>
       )}
       {line.speaker === t('field.prologueFairy') && <MichiruPortrait className="nq-dlg-speaking-portrait" />}
       {asking && choices && (
@@ -179,7 +181,7 @@ export function DialogueOverlay({ lines, choices, onComplete }: DialogueProps) {
             <RubyLabel text={line.speaker} />
           </div>
         )}
-        <p class="nq-dlg-text" aria-live={tw.done ? 'polite' : 'off'}>
+        <p key={index} class="nq-dlg-text" aria-live={tw.done ? 'polite' : 'off'}>
           {!line.speaker && (
             <span class="nq-dlg-star" aria-hidden="true">
               ＊
