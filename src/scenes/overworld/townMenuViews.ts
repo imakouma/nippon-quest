@@ -12,12 +12,12 @@ import type { GameState } from '../../core/state/schema';
 import { itemIconUrl } from '../../rendering/itemIcons';
 import type { TownRow } from '../../ui/field/TownOverlay';
 import { t } from '../../ui/i18n';
-import { itemKindLabel, itemStatText, itemUseEffectLines } from './menuEntries';
+import { itemStatRows } from '../../ui/itemStats';
+import { itemKindLabel, itemUseEffectLines } from './menuEntries';
 
-export function shopItemLines(item: Item, count: number, affordable: boolean): string[] {
+function shopItemLines(item: Item, count: number, affordable: boolean): string[] {
   return [
     itemKindLabel(item),
-    itemStatText(item),
     ...itemUseEffectLines(item),
     t('field.townHave', { n: count }),
     affordable ? '' : t('field.townPoor'),
@@ -54,6 +54,7 @@ export function shopRows(
           icon: itemIconUrl(item),
           right: t('field.townPrice', { n: entry.price }),
           dim: block !== undefined,
+          statRows: itemStatRows(item),
           lines,
           blurb: item.blurb,
           action: { label: t('field.townBuy', { n: entry.price }), ok: block === undefined },
@@ -73,7 +74,8 @@ export function shopRows(
         icon: itemIconUrl(item),
         right: t('field.townSellPrice', { n: price }),
         tag: t('field.townSell'),
-        lines: [itemKindLabel(item), itemStatText(item), t('field.townHave', { n: count })].filter(Boolean),
+        statRows: itemStatRows(item),
+        lines: [itemKindLabel(item), t('field.townHave', { n: count })].filter(Boolean),
         blurb: item.blurb,
         action: { label: t('field.townSellPrice', { n: price }), ok: true },
       },
@@ -91,7 +93,7 @@ export function smithRows(
     if (!item) return [];
     const craftable = canCraft(game, recipe);
     const lines = [
-      ...(item.kind === 'weapon' ? [itemKindLabel(item), itemStatText(item)] : []),
+      ...(item.kind === 'weapon' ? [itemKindLabel(item)] : []),
       t('field.townNeed'),
       ...recipe.materials.map((material) =>
         t('field.townNeedLine', {
@@ -110,6 +112,7 @@ export function smithRows(
         icon: itemIconUrl(item),
         tag: craftable ? t('field.townCraft') : undefined,
         dim: !craftable,
+        statRows: item.kind === 'weapon' ? itemStatRows(item) : undefined,
         lines,
         blurb: item.blurb,
         action: { label: t('field.townCraft'), ok: craftable },
