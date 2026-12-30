@@ -310,6 +310,10 @@
 .nq-orchard .nq-menu-skill [data-skill] .nq-opt-mp {
   font-size: 14px;
 }
+.nq-orchard .nq-opt-cost-value {
+  /* 最大100の数字3桁を揃え、残りの幅は技名に使う。 */
+  min-width: 3ch;
+}
 .nq-orchard .nq-battle :is(.nq-box, .nq-banner) {
   inset: auto 166px 14px;
   min-height: 62px;
