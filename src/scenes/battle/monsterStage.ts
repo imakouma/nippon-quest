@@ -3,10 +3,9 @@ import { resolveCharacterBodySize } from '../../core/content/characterBodySizes'
 import type { ContentIndex } from '../../core/content/loader';
 import type { Element, Monster } from '../../core/content/schemas';
 import { MONSTER_SIZE } from '../../rendering/battle/pixelArt';
-import { toCanvas } from '../../rendering/grid';
-import { hasItemGrid, itemIconGrid } from '../../rendering/itemIcons';
-import { motifArtGrid } from '../../rendering/motifArt';
-import { addImage, addPoseTexture } from '../../rendering/sheet';
+import { hasItemGrid } from '../../rendering/itemIcons';
+import { motifScene } from '../../rendering/motifArt';
+import { addPoseTexture } from '../../rendering/sheet';
 import { monsterDisplaySize } from '../../rendering/menuArt';
 import {
   monsterBodyImageScale,
@@ -16,7 +15,6 @@ import {
 } from '../../rendering/monsterImageScale';
 import type { BattleLayout } from './layout';
 import { createMonsterSprite, createRearMonsterSprite } from './monsterAnimation';
-import type { MotifFx } from './motions';
 
 /** 地方ボス 56 / 中ボス 40 / 県ボス 48 / 通常 32。 */
 export function monsterStageSize(def: Monster, content: ContentIndex, isBoss: boolean): number {
@@ -130,7 +128,7 @@ export function createStageCompanion(
   layout: BattleLayout,
   x: number,
   hp?: number,
-): { sprite: Phaser.GameObjects.Image; bodyWidth: number } {
+): Phaser.GameObjects.Image {
   const key = ensureMonsterTexture(scene.textures, def, MONSTER_SIZE.normal);
   const sprite = createRearMonsterSprite(scene, x, layout.partner.y, key, hp).setDepth(11);
   const bounds = monsterFrameVisibleBounds(
@@ -144,27 +142,13 @@ export function createStageCompanion(
   const origin = monsterBodyOrigin(bounds, sprite.width, sprite.height);
   const scale = monsterBodyImageScale(bounds, height);
   sprite.setOrigin(origin.x, origin.y).setScale(scale);
-  return { sprite, bodyWidth: bounds.width * scale };
+  return sprite;
 }
 
-/** モンスターの名産・名所を、必殺技の投射と着弾に使う。 */
-export function monsterMotifFx(
-  textures: Phaser.Textures.TextureManager,
-  content: ContentIndex,
-  def: Monster,
-): MotifFx | null {
+/** モチーフ攻撃の待ち時間を判定する。アイコンや名所の絵は生成しない。 */
+export function hasMonsterMotif(content: ContentIndex, def: Monster): boolean {
   const motif = content.areas.get(def.area)?.motifs.find((m) => m.id === def.motifId);
-  if (!motif) return null;
-  const tag = `${def.area}-${def.motifId}`;
-  const kind = content.items.get(tag)?.kind;
-  const item = kind && hasItemGrid(kind) ? { id: tag, kind } : undefined;
-  const iconKey = `bt.motif.icon.${tag}`;
-  const bigKey = `bt.motif.big.${tag}`;
-  if (item) addImage(textures, iconKey, toCanvas(itemIconGrid(item)));
-  const scene = motifArtGrid(def.area, motif);
-  if (scene) addImage(textures, bigKey, toCanvas(scene));
-  const icon = item ? iconKey : scene ? bigKey : null;
-  const big = scene ? bigKey : icon;
-  if (!icon || !big) return null;
-  return { icon, big, iconScale: item ? 1 : 0.5, bigScale: scene ? 1 : 2 };
+  if (!motif) return false;
+  const kind = content.items.get(`${def.area}-${def.motifId}`)?.kind;
+  return Boolean((kind && hasItemGrid(kind)) || motifScene(motif));
 }

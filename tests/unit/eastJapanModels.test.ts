@@ -1,17 +1,17 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
-import { MONSTER_DESIGNS } from '../../src/rendering/monsters';
 import { aomoriOpponents } from '../../src/rendering/orchardBattle/aomoriCast';
 import { westPages } from '../../src/rendering/orchardBattle/westRoster';
 import {
   eastPages,
+  starters,
   eastForms,
   eastPortraitForms,
   hasEastJapanModel,
 } from '../../src/rendering/orchardBattle/eastRoster';
 import { battleModel } from '../../src/rendering/orchardBattle/battleModel';
 
-vi.mock('../../src/rendering/monsters/design', async (original) => ({
+vi.mock('../../scripts/animation-production/monster-references/design', async (original) => ({
   ...(await original<Record<string, unknown>>()),
   designGrid: () => {
     throw new Error('3D models must be built from parts');
@@ -28,13 +28,9 @@ it('covers the full battle catalogue exactly once, including starters and region
 });
 
 it('builds grounded, volumetric meshes including both transformations of Rokufuyu', () => {
-  const forms = Object.keys(MONSTER_DESIGNS).filter(
-    (id) => /\.p\d+$/.test(id) && eastern.includes(id.split('.')[0]!),
-  );
-  expect(eastForms.slice().sort()).toEqual(forms.sort());
   expect(eastForms).toHaveLength(22);
   const silhouettes = new Set<string>();
-  for (const id of [...eastern, ...forms]) {
+  for (const id of [...eastern, ...eastForms]) {
     const mesh = battleModel(id);
     expect(mesh, id).toBeDefined();
     const { vertices: v, indices } = mesh!;
@@ -46,7 +42,7 @@ it('builds grounded, volumetric meshes including both transformations of Rokufuy
     const heights = v.filter((_, i) => i % 9 === 1);
     const depths = v.filter((_, i) => i % 9 === 2);
     expect(Math.max(...depths) - Math.min(...depths), id).toBeGreaterThan(0.3);
-    if (MONSTER_DESIGNS[id]) {
+    if (!starters.includes(id)) {
       expect(Math.min(...heights), id).toBeCloseTo(0, 3);
       expect(Math.max(...heights), id).toBeCloseTo(1.9, 3);
     }

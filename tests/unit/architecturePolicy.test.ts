@@ -8,7 +8,7 @@ describe('ソース行数ポリシー', () => {
   });
 
   it('描画定義と生成スクリプトだけ用途別上限を使う', () => {
-    expect(sourceBudget('src/rendering/monsters/example.ts').maxLines).toBe(3000);
+    expect(sourceBudget('src/rendering/orchardBattle/example.ts').maxLines).toBe(3000);
     expect(sourceBudget('scripts/example.ts').maxLines).toBe(2700);
   });
 

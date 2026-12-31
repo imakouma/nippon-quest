@@ -153,10 +153,6 @@ import type { BattleEndEvent, BattleLaunchData, BattleSceneData } from './battle
 import { preloadOrchardBattle } from './battle/orchardConnection';
 import { buildFieldTextures } from '../rendering/overworld/fieldArt';
 import {
-  attachPlayerContactEffects,
-  type PlayerContactEffects,
-} from '../rendering/overworld/playerContactEffects';
-import {
   areaMapView,
   mapPlaces,
   mapBaseFromTiled,
@@ -206,7 +202,6 @@ import { FieldContextActions } from './overworld/fieldContextActions';
 import { createMapLayers } from './overworld/mapLayers';
 import { queueFieldMaps, WORLD_MAP_KEY } from './overworld/fieldMaps';
 import { addTransitionMarker } from './overworld/transitionMarker';
-import { buildStructureArt, structureKey, type StructureKind } from '../rendering/overworld/structureArt';
 import { fieldRewardDialogue } from './overworld/eventRewardText';
 import { createFieldFlowRuntime, type FieldFlowRuntime } from './overworld/fieldFlowRuntime';
 import { askEventQuestion, runAreaEventFlow } from './overworld/eventRuntimePorts';
@@ -294,7 +289,6 @@ export class OverworldScene extends Phaser.Scene {
   private shadow!: Phaser.GameObjects.Image;
   private michiru!: Phaser.GameObjects.Sprite;
   private michiruGuide!: MichiruGuidanceController;
-  private contactEffects!: PlayerContactEffects;
   private fieldCamera!: FieldCameraController;
   private heroTex = '';
   private facing: Dir = 'down';
@@ -497,7 +491,6 @@ export class OverworldScene extends Phaser.Scene {
         if (npc) void this.talkNpc(npc);
       },
     });
-    this.contactEffects = attachPlayerContactEffects(this);
     this.fieldActions = new FieldContextActions<Npc, Chest, RegionBoss>({
       playerTile: () => this.playerTile(),
       facing: () => this.facing,
@@ -782,13 +775,6 @@ export class OverworldScene extends Phaser.Scene {
     if (event.type === 'footPlanted') {
       const tile = this.map.getTileAt(event.at.x, event.at.y, true, 'background')?.index;
       playFieldFootstep(this.mapKey, tile);
-      this.contactEffects.present({
-        type: 'footPlanted',
-        ground: this.kind() === 'field' || this.kind() === 'enclave' ? groundOfTile(tile) : null,
-        x: event.at.x * TILE + TILE / 2,
-        y: (event.at.y + 1) * TILE,
-        elevation: elevationAt(this.terrainElevation, event.at.x, event.at.y),
-      });
       return;
     }
     if (event.type !== 'stepCompleted') return;
@@ -951,7 +937,6 @@ export class OverworldScene extends Phaser.Scene {
       chest: (object, x, y) => this.addChest(object, x, y),
       midboss: (_object, x, y) => this.addMidBoss(x, y, area),
       regionGate: (object, x, y) => this.addRegionGate(object, x, y),
-      structure: (object, x, y) => this.addStructure(object, x, y),
       regionBoss: (object, x, y) => this.addRegionBoss(object, x, y, area),
       boss: (_object, x, y) => this.addAreaBoss(x, y, area),
       lastboss: (_object, x, y) => this.addLastBoss(x, y, area),
@@ -1102,28 +1087,7 @@ export class OverworldScene extends Phaser.Scene {
     this.stampIds.push(model.specialty!.stamp);
   }
 
-  /**
-   * 中ボス：フィールドでは 1 マスの「？」マーク（だれがいるかは戦うまでわからない。地図でも「？」）。
-   * 小物に見えないよう、まわりに光のわっか・足もとの光る輪・立ちのぼる光のつぶ（オーラ）。
-   * ぶつかると「たたかう？」。ボスの姿はバトルで はじめて見える（バトルでは一回り大きく出す）
-   */
   // ───────────────────────── 名所エリア（関所・エリアの ぬし） ─────────────────────────
-
-  /**
-   * 名所エリアの 建物（やぐら・竪穴住居・高床倉庫 など）。通れないのは collision の マス（scaffold-maps が きめる）。
-   * 絵の 足もとを 建物の マスの 下に あわせ、上へ のびる（うしろを 歩くと かくれる）
-   */
-  private addStructure(obj: TiledObject, tx: number, ty: number): void {
-    const kind = String(prop(obj, 'kind') ?? '') as StructureKind;
-    const h = Number(prop(obj, 'h') ?? 1);
-    buildStructureArt(this);
-    if (!this.textures.exists(structureKey(kind))) return;
-    const bottom = (ty + h) * TILE;
-    this.add
-      .image(tx * TILE, bottom, structureKey(kind))
-      .setOrigin(0, 1)
-      .setDepth(bottom);
-  }
 
   /** マップの regions（scaffold-maps の regionPartition）を よむ */
   private readRegions(): void {
@@ -1206,7 +1170,7 @@ export class OverworldScene extends Phaser.Scene {
     const def = region?.boss && this.content()?.monsters.get(rescue?.enemy ?? region.boss.monsterId);
     if (!area || !region || !def) return;
     if (this.devAll()) {
-      const marker = createBossMarker(this, tx * TILE + 8, ty * TILE + 8, this.rng, def, true);
+      const marker = createBossMarker(this, tx * TILE + 8, ty * TILE + 8, def.id, true);
       for (const part of marker.parts) part.setName(`region-boss:${regionId}`);
       return;
     }
@@ -1306,7 +1270,7 @@ export class OverworldScene extends Phaser.Scene {
   private bossMarker(tx: number, ty: number, def: Monster, showMonster = false): MidBoss {
     const tile = this.idx(tx, ty);
     this.blocked.add(tile);
-    return { tile, def, ...createBossMarker(this, tx * TILE + 8, ty * TILE + 8, this.rng, def, showMonster) };
+    return { tile, def, ...createBossMarker(this, tx * TILE + 8, ty * TILE + 8, def.id, showMonster) };
   }
   private addEvent(obj: TiledObject, tx: number, ty: number, area: Area | undefined): void {
     if (obj.name?.startsWith('story.') && this.gs()?.progress.counters['story.aomori.first-wild'] === 2) {
@@ -1353,35 +1317,11 @@ export class OverworldScene extends Phaser.Scene {
     const found = () => this.gs()?.dex.motifs.includes(stamp) ?? false;
     const texture = () => (!found() ? 'fld.sign' : challenged() ? 'fld.sign.done' : 'fld.sign.todo');
     const img = this.add.image(x, y, texture()).setDepth(y);
-    let mark: Phaser.GameObjects.Image | null = null;
-    const syncMark = () => {
-      const todo = found() && !challenged();
-      if (todo && !mark) {
-        mark = this.add
-          .image(x, y - 8, 'fld.sign.mark')
-          .setOrigin(0.5, 1)
-          .setDepth(y + 1);
-        this.tweens.add({
-          targets: mark,
-          y: y - 11,
-          yoyo: true,
-          repeat: -1,
-          duration: 400,
-          ease: 'Stepped',
-          easeParams: [1],
-        });
-      } else if (!todo && mark) {
-        mark.destroy();
-        mark = null;
-      }
-    };
-    syncMark();
     return {
       stamp,
       found,
       refresh: () => {
         const next = texture();
-        syncMark();
         if (img.texture.key === next) return;
         img.setTexture(next);
         this.tweens.add({
@@ -1631,7 +1571,6 @@ export class OverworldScene extends Phaser.Scene {
   /** 倒したボスの表示を 消して、そのマスを 通れるように する */
   private dismissBoss(b: MidBoss): void {
     this.blocked.delete(b.tile);
-    b.sparks?.remove();
     for (const part of b.parts)
       this.tweens.add({
         targets: part,

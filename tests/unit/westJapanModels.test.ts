@@ -1,12 +1,11 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
-import { MONSTER_DESIGNS } from '../../src/rendering/monsters';
 import { westPages, westForms, hasWestJapanModel } from '../../src/rendering/orchardBattle/westRoster';
 import { westJapanModel } from '../../src/rendering/orchardBattle/westJapan';
 import { PREFECTURES } from '../../scripts/data/prefectures';
 
 // Loading a menu or battle model must never rasterize and extrude the old sprite.
-vi.mock('../../src/rendering/monsters/design', async (original) => ({
+vi.mock('../../scripts/animation-production/monster-references/design', async (original) => ({
   ...(await original<Record<string, unknown>>()),
   designGrid: () => {
     throw new Error('A western model still depends on painting the 2D sprite');
@@ -53,7 +52,7 @@ it('uses three-dimensional, grounded bodies and preserves the 29 authored transf
     for (let i = -1; i < (mon.bossPhases?.length ?? 0); i++) {
       const id = mon.id + (i < 0 ? '' : '.p' + i);
       const mesh = westJapanModel(id);
-      if (i >= 0 && !MONSTER_DESIGNS[id]) {
+      if (i >= 0 && (i !== 0 || !westForms.includes(mon.id))) {
         expect(mesh, id).toBeUndefined();
         continue;
       }

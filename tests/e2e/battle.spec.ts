@@ -297,53 +297,48 @@ test('バトル：重複した敗北通知でも一度だけ再起動し、フ�
   expect(errors).toEqual([]);
 });
 
-test('バトル：待機中は影の表示状態を書き直さず、移動と消失には追従する', async ({ page }) => {
+test('バトル：3Dで影を描き、非表示のPhaserに旧2D素材を登録しない', async ({ page }) => {
   test.setTimeout(60_000);
   await start(page, 8);
-  const measured = await page.evaluate(() => {
-    const battle = window.__nq.scene.getScene('Battle') as Phaser.Scene & {
-      shadows: Map<Phaser.GameObjects.Sprite, Phaser.GameObjects.Image>;
+  const stage = page.locator('.nq-orchard-field[data-enemy="aomori-ringoron"] > canvas');
+  await expect(stage).toBeVisible();
+  const measured = await stage.evaluate(async (canvas: HTMLCanvasElement) => {
+    const battle = window.__nq.scene.getScene('Battle');
+    const gl = canvas.getContext('webgl2');
+    if (!gl) throw new Error('3D戦闘の描画先がありません');
+    // 影用の深度テクスチャへの描画を確認する。検査後は元のWebGL呼び出しに戻す。
+    const bind = gl.bindFramebuffer;
+    let depthPass = false;
+    gl.bindFramebuffer = (target, framebuffer) => {
+      bind.call(gl, target, framebuffer);
+      if (
+        framebuffer &&
+        gl.getFramebufferAttachmentParameter(
+          target,
+          gl.DEPTH_ATTACHMENT,
+          gl.FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE,
+        ) === gl.TEXTURE
+      )
+        depthPass = true;
     };
-    battle.update(0, 0);
-    let calls = 0;
-    const shadows = [...battle.shadows];
-    const originals = shadows.map(([, shadow]) => {
-      const setVisible = shadow.setVisible;
-      shadow.setVisible = (visible) => {
-        calls++;
-        return setVisible.call(shadow, visible);
-      };
-      return setVisible;
-    });
-    const [sprite, shadow] = shadows[0]!;
-    const { x, alpha } = sprite;
     try {
-      for (let frame = 0; frame < 60; frame++) battle.update(0, 0);
-      const unchanged = calls;
-      sprite.x += 16;
-      sprite.alpha = 0;
-      battle.update(0, 0);
-      const hiddenAndMoved = !shadow.visible && shadow.x === sprite.x;
-      sprite.alpha = alpha;
-      battle.update(0, 0);
-      return {
-        shadowCount: shadows.length,
-        unchanged,
-        transitions: calls - unchanged,
-        hiddenAndMoved,
-        visible: shadow.visible,
-      };
+      const until = performance.now() + 2000;
+      while (!depthPass && performance.now() < until)
+        await new Promise<number>((done) => requestAnimationFrame(done));
     } finally {
-      sprite.x = x;
-      sprite.alpha = alpha;
-      shadows.forEach(([, item], index) => {
-        item.setVisible = originals[index]!;
-      });
-      battle.update(0, 0);
+      gl.bindFramebuffer = bind;
     }
+    return {
+      depthPass,
+      visible2d: battle.cameras.main.visible,
+      oldTextures: battle.textures
+        .getTextureKeys()
+        .filter((key) => /^bt\.(shadow|fx|motif|item)\./.test(key)),
+    };
   });
-  expect(measured.shadowCount).toBeGreaterThanOrEqual(2);
-  expect(measured).toMatchObject({ unchanged: 0, transitions: 2, hiddenAndMoved: true, visible: true });
+  expect(measured).toEqual({ depthPass: true, visible2d: false, oldTextures: [] });
+  await expect(page.locator('.orchard-plates .status.enemy')).toBeVisible();
+  await expect(page.locator('.orchard-plates .status.player')).toBeVisible();
 });
 
 test('バトル：ターン表示を出さず、こちらが動くと次のコマンド選択へ戻る', async ({ page }) => {
