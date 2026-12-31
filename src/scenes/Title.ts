@@ -6,21 +6,14 @@ import { mountAccountPanel } from './title/accountPanel';
 import { SLOTS, type SlotId, type SlotSummary } from '../core/state/save';
 import { loadTitleSaves } from './title/saveCheck';
 import type { GameState } from '../core/state/schema';
-import { PIXEL_FONT, PIXEL_FONT_NAME } from '../ui/fonts';
 import { t } from '../ui/i18n';
 import { attachSceneMusic } from './shared/music';
-import { STAGE_W } from '../ui/overlay';
 import { TitleMenu } from '../ui/title/TitleMenu';
 import { NewGameSetup } from '../ui/title/NewGameSetup';
 import { SaveSlotSelect } from '../ui/title/SaveSlotSelect';
 import type { NewGameOptions } from '../core/state/newGame';
-import { NQ } from '../rendering/palette';
 import { addImage } from '../rendering/sheet';
-import { ornamentArt, textLogo } from '../rendering/title/titleArt';
 
-const S = 4;
-const LOGO_SCALE = 8;
-const LOGO_Y = 124;
 /** セーブ確認の上限時間。保存先が応答しない場合でもタイトルを操作できる状態へ戻すため */
 const SAVE_CHECK_TIMEOUT_MS = 15_000;
 
@@ -49,7 +42,6 @@ export class TitleScene extends Phaser.Scene {
   create(data: { saves?: ReturnType<typeof loadTitleSaves> }): void {
     this.starting = false;
     attachSceneMusic(this, 'title');
-    this.addLogo();
     this.mountMenu();
     const checked = this.checkSave(data.saves);
     // Phaser がシーンの引数を保持しても、次回は保存先を読み直す。
@@ -104,64 +96,6 @@ export class TitleScene extends Phaser.Scene {
       });
   }
 
-  /** ロゴ：上から落ちてきて、ぴかっと光ってから ふわふわ */
-  private addLogo(): void {
-    addImage(
-      this.textures,
-      'title.logo',
-      textLogo(t('title'), PIXEL_FONT_NAME, [NQ.cream, NQ.gold, NQ.orange], NQ.brick),
-    );
-    addImage(
-      this.textures,
-      'title.logo.en',
-      textLogo('WISDOM MASTERS', PIXEL_FONT_NAME, [NQ.white, NQ.cloud], NQ.indigo),
-    );
-    addImage(this.textures, 'title.orn', ornamentArt());
-    const cx = STAGE_W / 2;
-    const en = this.add.image(cx, 40, 'title.logo.en').setScale(S).setDepth(20).setAlpha(0);
-    const logo = this.add.image(cx, -90, 'title.logo').setDepth(21);
-    logo.setScale(Math.min(LOGO_SCALE, Math.floor((STAGE_W - 64) / logo.width)));
-    const orn = this.add.image(cx, 196, 'title.orn').setScale(S).setDepth(20).setAlpha(0);
-    const tag = this.add
-      .text(cx, 232, t('ui.tagline'), {
-        fontFamily: PIXEL_FONT,
-        fontSize: '24px',
-        color: NQ.cream,
-        stroke: NQ.ink,
-        strokeThickness: 8,
-      })
-      .setOrigin(0.5)
-      .setDepth(20)
-      .setAlpha(0);
-    this.tweens.add({
-      targets: logo,
-      y: LOGO_Y,
-      duration: 900,
-      ease: 'Bounce.easeOut',
-      onComplete: () => {
-        logo.setTintFill(0xffffff);
-        this.time.delayedCall(90, () => logo.clearTint());
-        this.tweens.add({
-          targets: logo,
-          y: LOGO_Y - S,
-          duration: 900,
-          yoyo: true,
-          repeat: -1,
-          ease: 'Stepped',
-          easeParams: [1],
-        });
-      },
-    });
-    this.tweens.add({
-      targets: [en, orn, tag],
-      alpha: 1,
-      delay: 700,
-      duration: 400,
-      ease: 'Stepped',
-      easeParams: [4],
-    });
-  }
-
   private mountMenu(): void {
     this.menuView = 'main';
     const layer = document.getElementById('ui-layer');
@@ -173,6 +107,9 @@ export class TitleScene extends Phaser.Scene {
     }
     render(
       h(TitleMenu, {
+        title: t('title'),
+        titleEnglish: t('ui.titleEnglish'),
+        tagline: t('ui.tagline'),
         items: [
           { label: t('ui.newGame'), disabled: !this.saveChecked || accountSession().blocked },
           {

@@ -27,16 +27,21 @@ test('ゲーム本体の読込中も起動状態を表示し、起動後に消�
   await expect(page.getByRole('menuitem', { name: /はじめから/ })).toBeVisible({ timeout: 60_000 });
 });
 
-test('旧2Dスプライトを要求せず3Dタイトルを表示する', async ({ page }) => {
+test('旧スプライトやドットフォントを要求せず3Dタイトルを表示する', async ({ page }) => {
   test.setTimeout(120_000);
-  const spriteRequests: string[] = [];
+  const legacyRequests: string[] = [];
   page.on('request', (request) => {
-    if (request.url().includes('/assets/sprites/')) spriteRequests.push(request.url());
+    if (/\/assets\/sprites\/|PixelMplus/i.test(request.url())) legacyRequests.push(request.url());
   });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('menuitem', { name: /はじめから/ })).toBeVisible({ timeout: 60_000 });
   await expect(page.locator('canvas[data-title3d="ready"]')).toBeVisible({ timeout: 60_000 });
-  expect(spriteRequests).toEqual([]);
+  expect(legacyRequests).toEqual([]);
+  const heading = page.getByRole('heading', { name: 'ウィズダム・マスターズ' });
+  await expect(heading).toBeVisible();
+  await expect(heading).toHaveCSS('font-family', /sans-serif/);
+  await expect(page.getByRole('menuitem', { name: /はじめから/ })).toHaveCSS('font-family', /sans-serif/);
+  expect(await heading.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
 });
 
 test('最初のフィールドのマップデータを待つ間はロード画面を保つ', async ({ page }) => {

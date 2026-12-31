@@ -1,7 +1,8 @@
+import { isModuleLoadError } from '../shared/moduleLoadError';
 import { t } from './i18n';
 
 /** Stop interaction with an invisible world. Retry is explicit so a lost context never reloads a save silently. */
-export function show3dError(): void {
+export function show3dError(cause?: unknown): void {
   if (document.getElementById('nq-3d-error')) return;
   const panel = document.createElement('dialog');
   panel.id = 'nq-3d-error';
@@ -10,7 +11,7 @@ export function show3dError(): void {
   panel.setAttribute('aria-labelledby', 'nq-3d-message');
   const message = document.createElement('p');
   message.id = 'nq-3d-message';
-  message.textContent = t('display3d.error');
+  message.textContent = t(isModuleLoadError(cause) ? 'ui.loadError' : 'display3d.error');
   const retry = document.createElement('button');
   retry.className = 'nq-error-retry';
   retry.textContent = t('display3d.reload');
