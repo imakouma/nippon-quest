@@ -95,19 +95,27 @@ function minimapTerrain(source: TiledMapSource, background: number[]): Omit<MapB
   const collision = source.layers.find((layer) => layer.name === 'collision')?.data;
   // フィールド本体では県外の陸も草原（1）として見せる。一方、県地図の詳細には
   // 現在県だけを重ねたいので、「草原だが通れない」県外マスを透明な水面相当に戻す。
-  const tiles =
-    collision?.length === background.length
-      ? background.map((tile, index) => (tile === 1 && collision[index] === 3 ? 3 : tile))
-      : background;
-  let land: MapBase['land'] = null;
-  for (let index = 0; index < tiles.length; index++) {
-    if (tiles[index] === 3) continue;
+  const mask = collision?.length === background.length ? collision : undefined;
+  const tiles = mask ? new Array<number>(background.length) : background;
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  for (let index = 0; index < background.length; index++) {
+    let tile = background[index]!;
+    if (mask) {
+      if (tile === 1 && mask[index] === 3) tile = 3;
+      tiles[index] = tile;
+    }
+    if (tile === 3) continue;
     const x = index % source.width;
     const y = Math.floor(index / source.width);
-    land = land
-      ? [Math.min(land[0], x), Math.min(land[1], y), Math.max(land[2], x), Math.max(land[3], y)]
-      : [x, y, x, y];
+    x0 = Math.min(x0, x);
+    y0 = Math.min(y0, y);
+    x1 = Math.max(x1, x);
+    y1 = Math.max(y1, y);
   }
+  const land: MapBase['land'] = x0 === Infinity ? null : [x0, y0, x1, y1];
   const result = {
     width: source.width,
     height: source.height,

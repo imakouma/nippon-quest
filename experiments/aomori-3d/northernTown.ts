@@ -1,6 +1,9 @@
 import * as T from 'three';
 import { Scenery } from './scenery';
 import { createCottage } from './cottage';
+import { sendaiShopfront } from './sendaiShopfronts';
+import { akitaShopfront } from './akitaShopfronts';
+import { moriokaShopfront } from './moriokaShopfronts';
 import { RoomArt } from './interior/art';
 import { townMaps } from './interior/towns';
 import { townPlan } from './interior/plan';
@@ -124,7 +127,13 @@ function cityBlock(a: RoomArt, id: NorthTown, w: number, d: number, style: numbe
   }
 }
 
-export function northernBuildings(world: Scenery, id: NorthTown) {
+export function northernBuildings(scene: Scenery, id: NorthTown) {
+  const bounds: T.Box3[] = [];
+  const identity = new T.Matrix4();
+  function place(model: Scenery) {
+    bounds.push(model.bounds());
+    scene.stamp(model, identity);
+  }
   const map = townMaps[id];
   const { width, height } = map;
   const bg = map.layers.find((l) => l.name === 'background')!.data!;
@@ -132,20 +141,36 @@ export function northernBuildings(world: Scenery, id: NorthTown) {
   const city = isCity(id);
   const models = new Map<number, Scenery>();
   for (const house of shops) {
+    const world = new Scenery();
     const { x, z, role } = house;
     const i = z * width + x;
-    if (role !== 'home') tradeSign(new RoomArt(world, x - 1.34, z + 0.406, city ? 1.873 : 1.264), role);
+    let cityDepth = 2;
     if (city) {
-      let depth = 2;
-      while (bg[i - (depth - 1) * width] === 216) depth++;
-      cityBlock(new RoomArt(world, x - 0.5, z - (depth - 1) / 2), id, 4, depth, 216, role);
+      while (bg[i - (cityDepth - 1) * width] === 216) cityDepth++;
+      const sendai = id === 'miyagi' && sendaiShopfront(house, cityDepth);
+      if (sendai) {
+        world.model(sendai);
+        place(world);
+        continue;
+      }
+    }
+    if (role !== 'home') {
+      const signZ = z + (id === 'akita' ? 0.31 : 0.406);
+      tradeSign(new RoomArt(world, x - 1.34, signZ, city ? 1.873 : 1.264), role);
+    }
+    const storefront =
+      id === 'akita' ? akitaShopfront(house) : id === 'iwate' && moriokaShopfront(house, bg, width);
+    if (storefront) {
+      world.model(storefront);
+    } else if (city) {
+      cityBlock(new RoomArt(world, x - 0.5, z - (cityDepth - 1) / 2), id, 4, cityDepth, 216, role);
     } else {
       // Vary tiles and roof colours using the source GID, not the service role.
       const tile = bg[i - width * 2]!;
       let model = models.get(tile);
       if (!model) {
         model = new Scenery();
-        const cottage = createCottage(roofs[tile] ?? 'ibaraki');
+        const cottage = createCottage(roofs[tile] ?? 'ibaraki', true);
         if (tile === 67 || tile === 68 || tile === 66)
           cottage.traverse((o) => {
             if (
@@ -192,14 +217,15 @@ export function northernBuildings(world: Scenery, id: NorthTown) {
           );
       }
     }
+    place(world);
   }
-  if (!city) return;
+  if (!city) return bounds;
   for (let i = 0; i < bg.length; i++) {
     const tile = bg[i]!,
       x = i % width,
       z = Math.floor(i / width);
     if ((tile === 216 || tile === 217) && (x <= 1 || x >= width - 2 || z <= 1 || z >= height - 2)) {
-      const art = new RoomArt(world, x, z);
+      const art = new RoomArt(scene, x, z);
       art.box(0x5d6f78, 0, 0.49, 0, 0.999, 0.98, 0.999);
       art.box(0x8b9ea2, 0, 1.01, 0, 0.995, 0.082, 0.997);
       if (x % 2 === 0) art.box(0xb1cad0, 0, 0.56, 0.49, 0.72, 0.32, 0.05);
@@ -207,11 +233,14 @@ export function northernBuildings(world: Scenery, id: NorthTown) {
     if (!profiles[tile]) continue;
     let depth = 2;
     while (bg[i + (depth - 1) * width] === tile + 2) depth++;
+    const world = new Scenery();
     cityBlock(new RoomArt(world, x + 0.5, z + (depth - 1) / 2), id, 2, depth, tile);
+    place(world);
   }
+  return bounds;
 }
 export function buildNorthernTown(world: Scenery, id: NorthTown, fixtures: Scenery) {
-  northernBuildings(world, id);
-  northernTownScenery(world, id, fixtures);
+  const bounds = northernBuildings(world, id);
+  northernTownScenery(world, id, fixtures, world, bounds);
   return northernGround(id);
 }

@@ -25,22 +25,24 @@ describe('移動キー設定', () => {
   });
 });
 
-it.each(['SPACE', 'ENTER', 'Z'])('操作キー %s のリピートでは会話などを再度開始しない', (key) => {
-  const handlers = new Map<string, (event: Pick<KeyboardEvent, 'repeat'>) => void>();
+it.each(['SPACE', 'ENTER', 'Z', 'M', 'I'])('操作キー %s は新しい押下だけを一度受け付ける', (key) => {
+  type KeyPress = Pick<KeyboardEvent, 'repeat' | 'defaultPrevented'>;
+  const handlers = new Map<string, (event: KeyPress) => void>();
   const keyboard = {
     createCursorKeys: () => ({}),
     addKeys: () => ({}),
-    on: (name: string, callback: (event: Pick<KeyboardEvent, 'repeat'>) => void) =>
-      handlers.set(name, callback),
+    on: (name: string, callback: (event: KeyPress) => void) => handlers.set(name, callback),
   };
   const scene = { input: { keyboard, on: vi.fn() } } as unknown as ConstructorParameters<
     typeof FieldInputController
   >[0];
   const onInteract = vi.fn();
+  const onAreaMap = vi.fn();
+  const onMenu = vi.fn();
   new FieldInputController(scene, {
     onInteract,
-    onMenu: vi.fn(),
-    onAreaMap: vi.fn(),
+    onMenu,
+    onAreaMap,
     canInteract: () => true,
     player: () => {
       throw new Error('keyboard interaction does not need a player sprite');
@@ -48,9 +50,15 @@ it.each(['SPACE', 'ENTER', 'Z'])('操作キー %s のリピートでは会話な
     movementKeys: () => 'both',
   });
   const press = handlers.get(`keydown-${key}`)!;
-  press({ repeat: false });
-  press({ repeat: true });
-  expect(onInteract).toHaveBeenCalledTimes(1);
-  press({ repeat: false });
-  expect(onInteract).toHaveBeenCalledTimes(2);
+  const action = key === 'M' ? onAreaMap : key === 'I' ? onMenu : onInteract;
+  const first = { repeat: false, defaultPrevented: false };
+  const second = { ...first };
+  press(first);
+  press({ ...first, repeat: true });
+  press({ ...first, defaultPrevented: true });
+  expect(action).toHaveBeenCalledTimes(1);
+  press(second);
+  press(first);
+  press(second);
+  expect(action).toHaveBeenCalledTimes(2);
 });

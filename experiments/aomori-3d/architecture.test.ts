@@ -1,13 +1,15 @@
+import { bridgeSites } from './bridgeSites';
 import { Box3, BoxGeometry, InstancedMesh, Matrix4, Mesh, Vector3 } from 'three';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { createField } from './fieldModel';
 import { isInset, regionIds } from './regions';
-import { landmarks, tileSize } from './field';
+import { ROAD_TILE } from '../../src/core/world/ground';
+import { landmarks, tileSize, tileAt } from './field';
 import { buildBuildings, bindSignStars } from './buildings';
 import { buildLandmarks, placeLandmark } from './landmarks';
 import { buildVegetation, Scenery } from './scenery';
 
-test('青森の全名所が立体で、元の入口と地面または水面にそろう', () => {
+test('青森の全名所が立体で、指定された位置と地面または水面にそろう', () => {
   expect(landmarks).toHaveLength(60);
   for (const object of landmarks) {
     const key = object.name;
@@ -18,8 +20,9 @@ test('青森の全名所が立体で、元の入口と地面または水面に�
     const size = bounds.getSize(new Vector3());
     expect(size.x, key).toBeCloseTo(width);
     expect(bounds.min.y, key).toBeCloseTo(ground);
-    expect(bounds.max.z, key).toBeCloseTo(object.y / tileSize - 0.5);
-    expect((bounds.min.x + bounds.max.x) / 2, key).toBeCloseTo(object.x / tileSize - 0.5);
+    const site = bridgeSites[key];
+    expect(bounds.max.z, key).toBeCloseTo(site ? site[1] + size.z / 2 : object.y / tileSize - 0.5);
+    expect((bounds.min.x + bounds.max.x) / 2, key).toBeCloseTo(site?.[0] ?? object.x / tileSize - 0.5);
     expect(size.z / size.x, key).toBeGreaterThan(0.13);
     expect(size.y / size.x, key).toBeGreaterThan(0.08);
     const depths = new Set<number>();
@@ -34,9 +37,27 @@ test('非表示の名所と未登録の印は配置しない', () => {
   expect(placeLandmark({ ...landmarks[0]!, name: 'unknown' })).toBeUndefined();
 });
 
+test('青森の山車は台座ごと不透明な描画にまとめ、大きな建物は透過の対象に残す', () => {
+  const buildings = new Scenery();
+  const floats = new Scenery();
+  const buildingModels = vi.spyOn(buildings, 'model');
+  const floatModels = vi.spyOn(floats, 'model');
+  buildLandmarks(buildings, floats);
+  const names = floatModels.mock.calls.map(([model]) => model.name).sort();
+  expect(names).toEqual([
+    'aomori-hirosaki-neputa',
+    'aomori-nebuta',
+    'aomori-sansha-dashi',
+    'aomori-tachineputa',
+  ]);
+  const cutaway = buildingModels.mock.calls.map(([model]) => model.name);
+  expect(cutaway).toContain('aomori-tachineputa-hall');
+  expect(cutaway.filter((name) => names.includes(name))).toEqual([]);
+});
+
 test('名所の立体範囲に入る背景パーツを除き、周囲の背景を残す', () => {
   const scene = new Scenery();
-  const { occupied, bounds } = buildLandmarks(scene);
+  const { occupied, bounds } = buildLandmarks(scene, new Scenery());
   const count = (group: ReturnType<typeof buildVegetation>) =>
     group.children.reduce((sum, mesh) => sum + (mesh instanceof InstancedMesh ? mesh.count : 0), 0);
   const before = count(buildVegetation(occupied, []));
@@ -48,7 +69,7 @@ test('名所の立体範囲に入る背景パーツを除き、周囲の背景�
 
 test('弘前の看板を含む全模型に木や岩がめり込まない', () => {
   const scene = new Scenery();
-  const { occupied, bounds } = buildLandmarks(scene);
+  const { occupied, bounds } = buildLandmarks(scene, new Scenery());
   const buildings = buildBuildings(scene);
   const obstacles = [...bounds, ...buildings];
   const signs = [new Vector3(41, 0.79, 87 - 0.19), new Vector3(44, 0.79, 86 - 0.19)];
@@ -56,9 +77,10 @@ test('弘前の看板を含む全模型に木や岩がめり込まない', () =>
     signs.some(({ x, z }) => x >= bound.min.x && x <= bound.max.x && z >= bound.min.z && z <= bound.max.z),
   );
   expect(signBounds.length).toBeGreaterThanOrEqual(2);
-  // The apple tree two rows ahead of the Nebuta sign stands on a raised ledge.
+  // The approach to the Nebuta sign is now a clear road across the ledge.
   const nebuta = buildings.find(({ min, max }) => min.x < 68 && max.x > 68 && min.z < 63.81 && max.z > 63.81);
-  expect(nebuta?.containsPoint(new Vector3(68, 1.7, 65.575))).toBe(true);
+  expect(nebuta).toBeDefined();
+  expect([tileAt(68, 65), tileAt(68, 66)]).toEqual([ROAD_TILE, ROAD_TILE]);
   const matrix = new Matrix4();
   const part = new Box3();
   function overlaps(group: ReturnType<typeof buildVegetation>, targets: readonly Box3[]) {
@@ -74,7 +96,13 @@ test('弘前の看板を含む全模型に木や岩がめり込まない', () =>
     return false;
   }
   expect(overlaps(buildVegetation(occupied, bounds), signBounds)).toBe(true);
-  expect(overlaps(buildVegetation(occupied, obstacles), obstacles)).toBe(false);
+  const vegetation = buildVegetation(occupied, obstacles);
+  expect(overlaps(vegetation, obstacles)).toBe(false);
+  // The ridge east of the Sannai tower continues past its overhanging decks.
+  for (let z = 53; z <= 57; z++) {
+    const cell = new Box3(new Vector3(52.9, 0, z - 0.1), new Vector3(53.1, 5, z + 0.1));
+    expect(overlaps(vegetation, [cell]), `ridge at 53,${z}`).toBe(true);
+  }
 });
 
 test('背景パーツの幅・奥行き・高さを比較する', () => {
@@ -98,8 +126,13 @@ test.each(regionIds.filter((id) => id !== 'aomori'))(
       expect(size.y, object.name).toBeGreaterThan(0);
       expect(size.z, object.name).toBeGreaterThan(0);
       expect(bounds.min.y, object.name).toBeCloseTo(ground);
-      expect(bounds.max.z, object.name).toBeCloseTo(object.y / region.tileSize - 0.5);
-      expect((bounds.min.x + bounds.max.x) / 2, object.name).toBeCloseTo(object.x / region.tileSize - 0.5);
+      const site = bridgeSites[object.name];
+      expect(bounds.max.z, object.name).toBeCloseTo(
+        site ? site[1] + size.z / 2 : object.y / region.tileSize - 0.5,
+      );
+      expect((bounds.min.x + bounds.max.x) / 2, object.name).toBeCloseTo(
+        site?.[0] ?? object.x / region.tileSize - 0.5,
+      );
     }
   },
 );
@@ -109,13 +142,13 @@ test('全都道府県の本編でイベント看板の星を更新でき、開�
     const source = createField(id);
     const objects = source.objects.filter((o) => o.type === 'chest' || o.type === 'specialty');
     const props = new Scenery();
-    expect(buildBuildings(props, { ...source, objects }, true), id).toHaveLength(objects.length);
+    expect(buildBuildings(props, { ...source, objects }, [], true), id).toHaveLength(objects.length);
     expect(props.bounds().isEmpty(), id).toBe(true);
     const events = source.objects.filter((o) =>
       source.area.events.some((event) => event.trigger.objectName === o.name),
     );
     expect(events.length, id).toBeGreaterThan(0);
-    buildBuildings(props, { ...source, objects: events }, true);
+    buildBuildings(props, { ...source, objects: events }, [], true);
     const sync = bindSignStars(props.finish());
     for (const event of events) {
       expect(sync(event.x / source.tileSize, event.y / source.tileSize, 'fld.sign.done'), event.name).toBe(

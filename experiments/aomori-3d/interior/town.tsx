@@ -1,4 +1,10 @@
-import { walkTowns, townRoute, isWalkTown, type TownId } from '../../../src/shared/walkTowns';
+import {
+  walkTowns,
+  townRoute,
+  isWalkTown,
+  usesWalkInDoors,
+  type TownId,
+} from '../../../src/shared/walkTowns';
 import regionLabels from '../content/ja.json';
 import { areas, travelGroup, travelGroups } from '../regions';
 import { roomName } from './roomText';
@@ -31,6 +37,7 @@ function doorPosition(h: House) {
 }
 
 export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingContext, town: TownId) {
+  const walkIn = usesWalkInDoors(town);
   const { homes, availableDoor, nearField, walkTown, townStart } = townPlan(town);
   const field = '?region=' + town + '&spawn=from_town';
   const title = areas[town].area.town.name;
@@ -167,7 +174,7 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
                 <RubyLabel text={northern.to.replace('{place}', areas[town].area.name)} />
               </a>
               <VirtualStick label={labels.move} onDirection={input.stick} />
-              {h && (
+              {h && !walkIn && (
                 <button class="apple-btn apple-action apple-enter" data-door={h.id} onClick={enter}>
                   <RubyLabel text={roomName(h)} /> {labels.enter}
                 </button>
@@ -181,7 +188,7 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
   }
   window.addEventListener('keydown', (e) => {
     if (inside || e.ctrlKey || e.altKey || e.metaKey || e.target instanceof HTMLSelectElement) return;
-    if (!map && input.key(e.code, true)) {
+    if (!map && input.key(e.code, true, e.repeat)) {
       e.preventDefault();
       return;
     }
@@ -195,7 +202,7 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
       ) {
         e.preventDefault();
         if (nearField(walk.tile) && !walk.moving) location.assign(field);
-        else void enter();
+        else if (!walkIn) void enter();
       }
     }
   });
@@ -213,6 +220,14 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
     if (turn) orbit.turn(turn);
     start = undefined;
   });
+  function nextDirection() {
+    const direction = input.next();
+    if (walkIn && direction === 'north' && door()) {
+      void enter();
+      return;
+    }
+    return direction;
+  }
   function pose() {
     return { ...walk.position(), moving: walk.moving, phase: walk.phase, facing: walk.facing };
   }
@@ -221,7 +236,7 @@ export function playTown(canvas: HTMLCanvasElement, context: WebGL2RenderingCont
     view.frame(now, pose(), (delta) => {
       const old = walk.tile,
         moving = walk.moving;
-      if (!map) walk.advance(delta, input.next);
+      if (!map) walk.advance(delta, nextDirection);
       if (old !== walk.tile || moving !== walk.moving) update();
       return pose();
     });

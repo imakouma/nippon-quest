@@ -14,17 +14,29 @@ import type { GameState } from '../../core/state/schema';
 import type { BattleSceneData } from '../battle/contracts';
 import type { DialogueLine } from '../../ui/dialogue';
 
-type Beat = { id: number; place: string; summary: string; dialogue: DialogueLine[] };
+type StoryLine = DialogueLine & { when?: string };
+type Beat = { id: number; place: string; summary: string; dialogue: StoryLine[] };
 type Activity = { id: number; place: string; scenes: Beat[]; prompt: string; answer: string; other: string };
 type Chapter = { arrival: Beat[]; activities: Activity[]; before: Beat[]; after: Beat[] };
 const chapters: Readonly<Record<string, Chapter>> = script;
+const towadaDeparture = script.shirakami.after.find(({ id }) => id === 38)!;
 const festivalBeat = script.final.activities.find(({ id }) => id === 87)!.scenes[0]!;
 const tsugaruBeat = script.final.before[0]!;
 const prefix = 'story.aomori.';
 const done = (game: GameState, id: number) => game.progress.eventsDone.includes(prefix + id);
 const beats = (pages: Beat[], game?: GameState): DialogueLine[] =>
   pages.flatMap(({ id, place, summary, dialogue }) => {
-    const lines = [{ speaker: place, text: summary }, ...dialogue];
+    const orchardDone = Boolean(game && done(game, 9));
+    const lines = [
+      { speaker: place, text: summary },
+      ...dialogue.filter(({ when }) => {
+        if (when === 'forestDone' || when === 'forestPending')
+          return Boolean(game && done(game, 30)) === (when === 'forestDone');
+        if (when === 'lanternDone') return Boolean(game && done(game, 13));
+        if (when === 'hasHirosakiApple') return (game?.inventory['aomori-ringo'] ?? 0) > 0;
+        return !when || (when === 'orchardDone') === orchardDone;
+      }),
+    ];
     return aomoriRegionalPaper(id, lines, game);
   });
 
@@ -82,6 +94,18 @@ export async function aomoriChapterBefore(field: AomoriStoryField, id: string): 
     if (!next) return false;
     await runActivity(field, next);
   }
+  if (id === 'towada') {
+    const [appearance, invitation, signal] = script.towada.before;
+    await field.talk(appearance!.dialogue.slice(0, 2));
+    await field.talk(aomoriRegionalPaper(appearance!.id, appearance!.dialogue.slice(2), game));
+    const choice = await field.choose(beats([invitation!], game), [
+      t('field.aomoriRoute.challenge'),
+      t('field.aomoriRoute.retryLater'),
+    ]);
+    if (choice !== 0) return false;
+    await field.talk(beats([signal!], game));
+    return true;
+  }
   if (id === 'final') {
     return (
       (await field.choose(
@@ -106,9 +130,37 @@ export async function aomoriChapterBefore(field: AomoriStoryField, id: string): 
   );
 }
 
+export async function aomoriRegionalDefeat(field: AomoriStoryField, region: string): Promise<void> {
+  const game = field.gs();
+  if (!aomoriStoryActive(game)) return;
+  if (region !== 'hirosaki' && region !== 'shirakami') return;
+  const hirosaki = region === 'hirosaki';
+  const line = hirosaki
+    ? { speaker: t('field.hirosakiSakura.boss'), text: t('field.hirosakiSakura.defeat') }
+    : { speaker: t('field.shirakamiForest.boss'), text: t('field.shirakamiForest.defeat') };
+  await field.talk(aomoriRegionalPaper(hirosaki ? 33 : 36, [line], game));
+}
+
 export function aomoriChapterAfter(game: GameState, id: string): DialogueLine[] | undefined {
   if (!aomoriStoryActive(game) || !chapters[id]) return undefined;
-  return beats(chapters[id].after, game);
+  if (id === 'towada')
+    return beats(
+      chapters.towada!.after.filter(({ id: page }) => page !== 47),
+      game,
+    );
+  if (id !== 'hirosaki' && id !== 'shirakami') return beats(chapters[id].after, game);
+  const other = id === 'hirosaki' ? 'shirakami' : 'hirosaki';
+  const ending = chapters[id].after.filter(({ id: page }) => page !== towadaDeparture.id);
+  if (regionBossDefeated(game.progress, 'aomori', other)) return beats([...ending, towadaDeparture], game);
+  const last = ending.at(-1)!;
+  ending[ending.length - 1] = {
+    ...last,
+    dialogue: [
+      ...last.dialogue,
+      { speaker: t('field.prologueFairy'), text: t(`field.aomoriTowada.next.${other}`) },
+    ],
+  };
+  return beats(ending, game);
 }
 
 async function chapterArrival(field: AomoriStoryField, chapter: Chapter, game: GameState): Promise<void> {
@@ -136,15 +188,33 @@ async function runActivity(field: AomoriStoryField, next: Activity): Promise<voi
     record(field, next.id);
     return;
   }
-  const reading = beats(next.scenes, field.gs());
+  const { scenes } = next;
+  const game = field.gs();
+  const sakura = next.id === 32 && next === chapters.hirosaki?.activities.find(({ id }) => id === 32);
+  const lantern = next.id === 13 && scenes[0]?.id === 13;
+  if (lantern && game && !done(game, 28)) {
+    await field.talk([{ text: t('field.nishimeya.woodFirst') }]);
+    return;
+  }
+  const forest = next.id === 30 && scenes[0]?.id === 29;
+  const staged = sakura || lantern || forest;
+  if (staged) await field.talk(beats(scenes.slice(0, 1), game));
+  const illustratedQuiz =
+    chapters.towada?.activities.includes(next) || chapters.oirase?.activities.slice(0, 2).includes(next)
+      ? scenes[0]
+      : undefined;
+  const reading = illustratedQuiz
+    ? beats([{ ...illustratedQuiz, dialogue: illustratedQuiz.dialogue.slice(1) }], game)
+    : beats(staged ? scenes.slice(1) : scenes, game);
   const answerFirst = next.id % 2 === 0;
+  const prompt = {
+    speaker: next.place,
+    text: next === script.hirosaki.activities[0] ? t('field.hirosakiBridge.waterPrompt') : next.prompt,
+  };
   const picked = await field.choose(
-    [
-      {
-        speaker: next.place,
-        text: next === script.hirosaki.activities[0] ? t('field.hirosakiBridge.waterPrompt') : next.prompt,
-      },
-    ],
+    illustratedQuiz
+      ? aomoriRegionalPaper(illustratedQuiz.id, [...illustratedQuiz.dialogue.slice(0, 1), prompt], game)
+      : [prompt],
     answerFirst
       ? [next.answer, next.other, t('field.aomoriRoute.thinkLater')]
       : [next.other, next.answer, t('field.aomoriRoute.thinkLater')],
@@ -247,6 +317,14 @@ export async function visitAomoriStoryPlace(
   const [, region, page] = name.split('.');
   const chapter = chapters[region ?? ''];
   if (!chapter) return;
+  if (name === 'story.towada.47') {
+    const arrival = chapter.after.find(({ id }) => id === 47);
+    if (arrival && regionBossDefeated(game.progress, 'aomori', 'towada') && !done(game, 47)) {
+      await field.talk(beats([arrival], game));
+      record(field, 47);
+    }
+    return;
+  }
   if (region === 'final') {
     if (!regionBossDefeated(game.progress, 'aomori', 'oma')) return;
     if (page === 'ending') {
@@ -277,7 +355,7 @@ export async function visitAomoriStoryPlace(
   const activity = chapter.activities.find(({ id }) => String(id) === page);
   if (!activity || done(game, activity.id) || game.progress.eventsDone.includes(areaBossFlag('aomori')))
     return;
-  await chapterArrival(field, chapter, game);
+  if (region !== 'shirakami' || activity.id !== 13) await chapterArrival(field, chapter, game);
   if (region === 'final' && activity.id === 86 && !done(game, 85)) {
     await field.talk([
       { speaker: t('field.aomoriRoute.nebutaTaisho'), text: t('field.aomoriRoute.festivalMakeCardsFirst') },

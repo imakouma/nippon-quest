@@ -52,6 +52,17 @@ describe('planChangedE2e', () => {
     ]);
   });
 
+  it('selects runnable browser checks when only mobile-layout specs change', () => {
+    expect(planChangedE2e(['tests/e2e/game-mobile.spec.ts'])).toEqual([
+      'tests/e2e/ci-smoke.spec.ts',
+      'tests/e2e/mobile-interaction.spec.ts',
+    ]);
+    expect(planChangedE2e(['tests/e2e/question-mobile.spec.ts', 'tests/e2e/battle.spec.ts'])).toEqual([
+      'tests/e2e/battle.spec.ts',
+      'tests/e2e/question-viewport.spec.ts',
+    ]);
+  });
+
   it('falls back to smoke for unknown application and test-infrastructure changes', () => {
     expect(planChangedE2e(['src/shared/contracts.ts', 'playwright.config.ts'])).toEqual([
       'tests/e2e/smoke.spec.ts',

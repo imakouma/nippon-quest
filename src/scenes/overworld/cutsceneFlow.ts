@@ -1,5 +1,5 @@
-import { equippedAppearance } from '../../core/progression/bag';
 import { h, render } from 'preact';
+import { equippedAppearance } from '../../core/progression/bag';
 import type { DialogueLine } from '../../ui/dialogue';
 import { CutsceneOverlay, type CutsceneKind } from '../../ui/cutscene/CutsceneOverlay';
 import type { GameState } from '../../core/state/schema';

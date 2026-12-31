@@ -780,11 +780,12 @@ export class BattleScene extends Phaser.Scene {
         if (a.kind === 'skill') this.hud.set({ menu: 'skills', cursor: 0, skills: this.skillOptions() });
         else if (a.kind === 'item') {
           const items = this.itemOptions();
-          if (items.length === 0) this.hudFlow.prompt(t('battle.noItems'));
+          if (items.length === 0) this.hud.set({ commandNotice: t('battle.noItems') });
           else this.hud.set({ menu: 'items', cursor: 0, items });
         } else if (a.kind === 'swap') {
           const swaps = this.swapOptions();
-          if (!swaps.some((option) => !option.disabled)) this.hudFlow.prompt(t('battle.noPartner'));
+          if (!swaps.some((option) => !option.disabled))
+            this.hud.set({ commandNotice: t('battle.noPartner') });
           else this.hud.set({ menu: 'swap', cursor: 0, swaps });
         } else void this.runIntent({ kind: a.kind });
         return;
@@ -1104,7 +1105,8 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private async animate(event: BattleEvent): Promise<void> {
-    await Promise.all([this.animator.play(event), this.orchard?.play(event)]);
+    const stageHandlesSkill = this.orchard?.handlesSkill(event);
+    await Promise.all([this.animator.play(event, stageHandlesSkill), this.orchard?.play(event)]);
   }
   private async heroSlash(): Promise<void> {
     const sp = this.heroSprite;

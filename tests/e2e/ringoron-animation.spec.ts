@@ -92,6 +92,8 @@ for (const viewport of [
         }),
       )
       .toBe('mon.animation.aomori-ringoron.v1.idle');
+    // 敵が待機姿勢に戻っても3D演出は続く。実戦のターン終了後に単体再生する。
+    await expect(page.locator('.nq-cmd[data-cmd="skill"]')).toBeVisible({ timeout: 30_000 });
     await page.screenshot({ path: info.outputPath('after-attack.png') });
     // 通常攻撃だけでなく、実際のわざ演出経路でも差分を再生する。
     const attacks = await page.evaluate(async () => {
@@ -103,7 +105,8 @@ for (const viewport of [
       const skillId = battle.content.monsters.get('aomori-ringoron')!.skills[0]!;
       await battle.animate({
         t: 'act',
-        actionId: 'turn:1:action:0',
+        // 直前の実戦のダメージと照合されないよう、単体再生には別の行動IDを使う。
+        actionId: 'turn:2:action:0',
         side: 'enemy',
         actorId: battle.state.enemy.id,
         targetIds: [battle.state.ally.hero.id],
@@ -117,7 +120,7 @@ for (const viewport of [
       const battle = window.__nq.scene.getScene('Battle') as Battle;
       await battle.animate({
         t: 'ko',
-        actionId: 'turn:1:action:0',
+        actionId: 'turn:2:action:0',
         side: 'enemy',
         targetId: battle.state.enemy.id,
       });

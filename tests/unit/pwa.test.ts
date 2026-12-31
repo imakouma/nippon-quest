@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it, vi } from 'vitest';
+import ja from '../../content/i18n/ja.json';
+import { stripRuby } from '../../src/ui/ruby';
 
 const root = new URL('../../', import.meta.url);
 const indexHtml = readFileSync(new URL('index.html', root), 'utf8');
@@ -13,6 +15,14 @@ const manifest = JSON.parse(readFileSync(new URL('public/manifest.webmanifest', 
 const serviceWorker = readFileSync(new URL('public/sw.js', root), 'utf8');
 
 describe('PWA package', () => {
+  it('タイトル画面、ブラウザ、ホーム画面でゲーム名が一致する', () => {
+    const title = stripRuby(ja.title);
+    expect(title).toBe('日本クエスト');
+    expect(indexHtml).toContain(`<title>${title}</title>`);
+    expect(indexHtml).toContain(`name="apple-mobile-web-app-title" content="${title}"`);
+    expect(manifest).toMatchObject({ name: title, short_name: title });
+  });
+
   it('keeps install URLs relative to the deployment directory', () => {
     expect(manifest.id).toBe('./');
     expect(manifest.start_url).toBe('./');

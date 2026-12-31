@@ -49,7 +49,7 @@ export function palaceBridge() {
     }
   }
   m.box(c, 0, 1.32, 0, 5.11, 0.175, 1.23);
-  return m;
+  return m.bridgeEnds(2.555, 1.407, 1.23);
 }
 
 export function torii(lake: boolean) {

@@ -63,9 +63,10 @@ export function kazura(kind: 'iya' | 'male' | 'female') {
   };
   for (let j = 0; j < n; j++) {
     const [x, y] = knot(j + 0.5, 0, 0);
-    m.box(j % 2 ? 0x9a643e : 0xb68149, x, y, 0, 3.49 / n, 0.098, 0.966).rotation.z = Math.atan(
-      sag * ((j * 2) / n - 1) * 0.86,
-    );
+    const fromDeck = knot(j, 0, 0),
+      toDeck = knot(j + 1, 0, 0);
+    const board = m.beam(j % 2 ? 0x9a643e : 0xb68149, fromDeck, toDeck, 0.098, 0.966);
+    board.scale.y += 0.008;
     for (const s of sides) {
       const from = knot(j, 0, s),
         to = knot(j + 1, 0.926, s);
@@ -75,7 +76,7 @@ export function kazura(kind: 'iya' | 'male' | 'female') {
       if (j % 4 === 1) m.oval(0x648039, x, y + 0.103, s * 0.457, 0.182, 0.19, 0.157);
     }
   }
-  return m;
+  return m.bridgeEnds(2.33, 1.799, 0.966);
 }
 
 export function shimanami(kind: 'kurushima' | 'tatara' | 'omishima' | 'nagahama' | 'teyui') {
@@ -102,7 +103,7 @@ export function shimanami(kind: 'kurushima' | 'tatara' | 'omishima' | 'nagahama'
     const span = new Model();
     span.name = 'span';
     span.position.set(start, 0.786, 0);
-    if (lifting) span.rotation.z = 0.845;
+    // Show the movable span in its closed, road-aligned position.
     span.box(slate, w * 0.5, 0, 0, w, 0.142, 1);
     for (const s of sides) {
       const z = s * 0.494;
@@ -131,7 +132,7 @@ export function shimanami(kind: 'kurushima' | 'tatara' | 'omishima' | 'nagahama'
       m.oval(0x527e45, s * 3.32, 0.27, -0.419, 1.258, 0.63, 1.148);
       m.box(silver, s * 3.4, 0.74, 0, 0.48, 0.167, 1);
     }
-  return m;
+  return m.bridgeEnds(3.18, 0.857, 1);
 }
 
 export function lowBridge(piers: number, legs = 2) {
@@ -161,5 +162,5 @@ export function lowBridge(piers: number, legs = 2) {
     m.box(0x9bded8, x, 0.125, 0.596, 0.192, 0.021, 0.435);
     m.box(0x68cbc7, x + 0.177, 0.125, -0.738, 0.232, 0.024, 0.048);
   }
-  return m;
+  return m.bridgeEnds(3.11, 0.758, 0.843);
 }

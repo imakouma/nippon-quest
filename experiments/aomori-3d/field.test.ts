@@ -1,3 +1,4 @@
+import { bridgeSpans, bridgeTile } from '../../src/core/world/walkBridges';
 import { expect, test } from 'vitest';
 import map from '../../maps/aomori-field.json';
 import { createField } from './fieldModel';
@@ -40,6 +41,16 @@ test('全マスの背景・道・通行不可と本編の果樹の間引き・�
   const errors: number[] = [];
   let apples = 0,
     sakura = 0;
+  const decks = new Set(
+    landmarks.flatMap((o) =>
+      bridgeSpans(o.name).flatMap((site) =>
+        [-1, 0, 1].map((k) => {
+          const { x, z } = bridgeTile(site, k);
+          return z * map.width + x;
+        }),
+      ),
+    ),
+  );
   bg.forEach((id, i) => {
     const x = i % map.width,
       z = Math.floor(i / map.width);
@@ -49,7 +60,7 @@ test('全マスの背景・道・通行不可と本編の果樹の間引き・�
     if (tree?.kind === 'sakura') sakura++;
     if (
       tileAt(x, z) !== id ||
-      (solid[i] && walkable({ x, z })) ||
+      (solid[i] && walkable({ x, z }) && !(id === 3 && decks.has(i))) ||
       (tree?.kind === 'apple') !== apple ||
       (apple && tree?.variant !== appleTreeFrame(x, z)) ||
       (tree?.kind === 'sakura') !== (id === 160)
@@ -57,7 +68,7 @@ test('全マスの背景・道・通行不可と本編の果樹の間引き・�
       errors.push(i);
   });
   expect(errors).toEqual([]);
-  expect([apples, sakura]).toEqual([563, 22]);
+  expect([apples, sakura]).toEqual([557, 22]);
   expect([...structureTiles].filter((i) => bg[i] === 157 && solid[i])).toHaveLength(52);
   expect(walkable(start)).toBe(true);
 });

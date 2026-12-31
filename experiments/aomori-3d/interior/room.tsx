@@ -15,7 +15,12 @@ import './room.css';
 export type VisitResult = 'leave' | 'talk';
 export function visitRoom(
   house: House,
-  options: { appearance?: HeroAppearance; signal?: AbortSignal; service?: boolean } = {},
+  options: {
+    appearance?: HeroAppearance;
+    signal?: AbortSignal;
+    service?: boolean;
+    shareMovementKeys?: boolean;
+  } = {},
 ): Promise<VisitResult> {
   const { signal } = options;
   if (signal?.aborted) return Promise.resolve('leave');
@@ -122,8 +127,10 @@ export function visitRoom(
       if (e.altKey || e.metaKey || e.ctrlKey) return;
       const down = e.type === 'keydown';
       if (e.code === 'Tab') return;
-      const movement = !note && input.key(e.code, down);
+      const movement = !note && input.key(e.code, down, e.repeat);
       if (!movement && !['Escape', 'KeyX', 'KeyZ', 'Enter', 'Space'].includes(e.code)) return;
+      // The paused field tracks held movement and waits for release before accepting another step.
+      if (movement && options.shareMovementKeys) return;
       e.stopImmediatePropagation();
       e.preventDefault();
       if (!down || e.repeat || movement) return;

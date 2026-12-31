@@ -11,7 +11,7 @@ import { buildVegetation, Scenery } from './scenery';
 test.each(regionIds.filter(isInset))('%s の名所・海岸と開閉する宝箱の空間は島の原図に従う', (id) => {
   const source = createField(id);
   const { fieldWidth, fieldHeight, tileSize, height } = source;
-  const { bounds } = buildLandmarks(new Scenery(), source);
+  const { bounds } = buildLandmarks(new Scenery(), new Scenery(), source);
   expect(bounds).toHaveLength(source.landmarks.length);
   const sea = buildFieldRiver(source).group.children[0]!;
   expect(sea.position.x).toBe((fieldWidth - 1) / 2);

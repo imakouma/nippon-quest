@@ -6,6 +6,16 @@ test('production build reaches the title without startup errors', async ({ page 
   page.on('pageerror', (error) => errors.push(error.message));
 
   await page.goto('/');
+  const adapter = await page.evaluate(() => {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    if (!gl) return null;
+    const debug = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = debug ? String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)) : 'private';
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return name;
+  });
+  console.info('WebGL 2 renderer', adapter);
+  expect(adapter, 'The browser must provide WebGL 2 to play the game').not.toBeNull();
 
   await expect(page.locator('#game-root canvas')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('menuitem', { name: /はじめから/ })).toBeVisible({

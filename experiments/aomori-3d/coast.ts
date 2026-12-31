@@ -155,7 +155,8 @@ function bridge(tsuru: boolean) {
       m.post(0x69462d, x, 1.657, 0, 0.099, 0.193);
     }
   }
-  return m;
+  if (tsuru) m.userData.minimumScaleY = 0.48;
+  return m.bridgeEnds((spans * length) / 2, 0.257, depth);
 }
 
 function stoneLookout() {

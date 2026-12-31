@@ -16,7 +16,7 @@
 
 [バッグ](../src/core/progression/bag.ts)の `activeEquipment` を表示時に主人公の外見と組み合わせる。[フィールド](../experiments/aomori-3d/fieldHero.ts)と[戦闘](../src/rendering/orchardBattle/customHero.ts)が[同じ3Dモデル](../src/rendering/aomoriAvatar/haru.ts)を使う。通常の冒険では東北クリア前に着用できるのは、りんごのぼうだけ。
 
-## ご当地武器20種（ローカル）
+## ご当地武器20種
 
 本番で公開した12本のIDを保ち、8本を追加。ゲーム内の10地方に2本ずつ、各県の名所・特産品や工芸に合わせて造形する。武器は一度に1本。既存のセーブで持っている武器も同じIDで新しい姿と性能を使う。
 

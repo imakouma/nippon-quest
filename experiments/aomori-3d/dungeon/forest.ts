@@ -1,3 +1,4 @@
+import { clearChests } from './chestClearance';
 import * as T from 'three';
 import { createRng } from '../../../src/core/rng';
 import { Scenery } from '../scenery';
@@ -168,7 +169,7 @@ export function forestGrove(plan: DungeonPlan) {
     }
   }
   const stone = new T.MeshLambertMaterial({ vertexColors: true });
-  return { stone, walls: grove.finish(stone), ...props.finish() };
+  return { stone, walls: clearChests(grove.finish(stone), plan), ...props.finish() };
 }
 
 export function buildForest(scene: T.Scene, plan: DungeonPlan) {

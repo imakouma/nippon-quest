@@ -1,5 +1,7 @@
 import * as T from 'three';
+import { MORIOKA_TORII_FIRST_TILE } from '../../src/shared/moriokaToriiTiles';
 import { createRng } from '../../src/core/rng';
+import { CITY_ROAD_TILES } from '../../src/shared/cityRoadTiles';
 import { townMaps } from './interior/towns';
 import { RoomArt } from './interior/art';
 import { harbour } from './appleTownScenery';
@@ -15,7 +17,7 @@ import { grove, townCrop, plazaAnimal } from './townGarden';
 import { fountain, hotSpringTile, plazaCastle, plazaShrine, plazaPagoda } from './townPlaza';
 import { kanto } from './ouNorthCity';
 import { train } from './ouNorthScenery';
-import type { Scenery } from './scenery';
+import { Scenery, clearRoad, stampPlant, PlantBatch } from './scenery';
 
 const leaf = new T.IcosahedronGeometry(0.5, 1);
 const pine = new T.ConeGeometry(0.5, 1, 10);
@@ -218,11 +220,20 @@ function platform({ box }: RoomArt) {
 
 const plinthHeight = 0.25;
 
-export function northernTownScenery(world: Scenery, id: NorthTown, fixtures: Scenery) {
+export function northernTownScenery(
+  world: Scenery,
+  id: NorthTown,
+  fixtures: Scenery,
+  output = world,
+  buildings: T.Box3[] = [],
+) {
   const town = townMaps[id],
     { width, height } = town;
   const bg = town.layers.find((l) => l.name === 'background')!.data!;
   const decor = town.layers.find((l) => l.name === 'decor')!.data!;
+  const roads = [5, 15, 164, 165, ...Object.values(CITY_ROAD_TILES)];
+  const isRoad = (x: number, z: number) => x >= 0 && x < width && roads.includes(bg[z * width + x]!);
+  const trees: { tree: Scenery; x: number; z: number }[] = [];
   const rng = createRng(id + '-town:decor');
   const place = (model: T.Group, x: number, z: number, w: number, h: number, d: number, y = 0) => {
     const bb = new T.Box3().setFromObject(model);
@@ -231,6 +242,7 @@ export function northernTownScenery(world: Scenery, id: NorthTown, fixtures: Sce
     const scale = new T.Vector3(w / size.x, h / size.y, d / size.z);
     model.scale.multiply(scale);
     model.position.add(new T.Vector3(x - centre.x * scale.x, y - bb.min.y * scale.y, z - centre.z * scale.z));
+    buildings.push(new T.Box3().setFromObject(model));
     world.model(model);
   };
   bg.forEach((tile, i) => {
@@ -256,15 +268,20 @@ export function northernTownScenery(world: Scenery, id: NorthTown, fixtures: Sce
       art.box((x + z) % 2 ? 0xa39784 : 0xb2a895, 0, 0.215, 0, 0.978, 0.07, 0.978);
     }
     if (tile === 22 || tile === 93) harbour(world, tile, x, z);
-    else if (tile === 33) world.put(leaf, 0x538c43, x, 0.351, z, 0.997, 0.767, 0.943);
-    else if (tile >= 24 && tile <= 27) {
+    else if (tile === 33) {
+      const hedge = new Scenery();
+      hedge.put(leaf, 0x538c43, x, 0.351, z, 0.997, 0.767, 0.943);
+      trees.push({ tree: hedge, x, z });
+    } else if (tile >= 24 && tile <= 27) {
       if (tile === 24) fountain(new RoomArt(fixtures, x + 0.5, z + 0.5));
     } else if (tile === 91 || tile === 92)
       plazaAnimal(new RoomArt(fixtures, x, z), tile === 91, x < width / 2 ? 1 : -1);
     else if ([31, 32, 69, 70, 71, 72, 73, 74, 75, 76, 171].includes(tile)) {
       const h =
         tile === 171 ? 1.13 : (tile >= 74 && tile <= 76) || tile === 31 ? 1.4 : 1.54 + rng.next() * 0.69;
-      plant(world, x, z, tile, h);
+      const tree = new Scenery();
+      plant(tree, x, z, tile, h);
+      trees.push({ tree: clearRoad(tree, x, z, isRoad), x, z });
     } else if (tile === 78) {
       for (let k = -1; k <= 1; k++)
         for (const s of sides) {
@@ -331,7 +348,16 @@ export function northernTownScenery(world: Scenery, id: NorthTown, fixtures: Sce
     else if (tile === 137) place(plazaPagoda(id), x + 0.5, z + 2, 2.053, 4.52, 2.75, plinthHeight);
     else if (tile === 65 && decor[i - 1] !== 65 && decor[i - width] !== 65)
       place(plazaShrine(id), x + 1.5, z + 1, 3.88, 2.672, 2.83, plinthHeight);
-    else if (tile === 105) {
+    else if (tile === MORIOKA_TORII_FIRST_TILE) {
+      for (const dx of [0, 4]) {
+        art.box(slate, dx, 0.11, 1, 0.65, 0.22, 0.65);
+        art.cylinder(red, dx, 1.25, 1, 0.19, 2.5, 0.15);
+      }
+      art.box(red, 2, 2.09, 1, 4.72, 0.15, 0.2);
+      art.box(red, 2, 2.52, 1, 4.87, 0.22, 0.24);
+      art.box(slate, 2, 2.69, 1, 5, 0.13, 0.29);
+      art.box(0xc29b53, 2, 2.31, 1.1, 0.39, 0.41, 0.11);
+    } else if (tile === 105) {
       for (const s of sides) art.cylinder(red, 0.5 + s * 0.65, 0.862, 0.49, 0.094, 1.724, 0.077);
       art.box(red, 0.5, 1.31, 0.49, 1.81, 0.114, 0.151);
       art.box(red, 0.5, 1.68, 0.49, 1.959, 0.146, 0.15);
@@ -346,6 +372,9 @@ export function northernTownScenery(world: Scenery, id: NorthTown, fixtures: Sce
     else if ((tile < 96 && tile !== 65) || (tile >= 170 && tile <= 180))
       streetFixture(new RoomArt(fixtures, x, z), tile);
   });
+  const plants = new PlantBatch();
+  // Plaza buildings can appear after their trees in map order.
+  for (const { tree, x, z } of trees) stampPlant(plants, tree, x, z, buildings);
   // The original solid outer ring ends behind the player camera. Fill the visible horizon, keeping the south exit open.
   if (!isCity(id)) {
     const tree = decor.find((t) => t === 32 || (t >= 69 && t <= 73)) ?? 32;
@@ -359,7 +388,10 @@ export function northernTownScenery(world: Scenery, id: NorthTown, fixtures: Sce
         )
           continue;
         if (seaside && x < 0) continue;
-        plant(world, x + rng.next() * 0.59, z + rng.next() * 0.51, tree, 1.68 + rng.next() * 1.68);
+        const outer = new Scenery();
+        plant(outer, x + rng.next() * 0.59, z + rng.next() * 0.51, tree, 1.68 + rng.next() * 1.68);
+        plants.stamp(outer);
       }
   }
+  plants.emit(output);
 }

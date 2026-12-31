@@ -89,6 +89,13 @@ const APP_FILES = new Set([
 ]);
 const APP_PREFIXES = ['src/', 'content/', 'maps/', 'assets/', 'public/'];
 
+// The mobile-layout job runs these files in both mobile browsers. The default
+// Playwright config ignores them, so run their desktop counterparts here.
+const MOBILE_COUNTERPARTS = new Map([
+  ['tests/e2e/game-mobile.spec.ts', ['tests/e2e/ci-smoke.spec.ts', 'tests/e2e/mobile-interaction.spec.ts']],
+  ['tests/e2e/question-mobile.spec.ts', ['tests/e2e/question-viewport.spec.ts']],
+]);
+
 const normalizePath = (path: string): string => path.replaceAll('\\', '/').replace(/^\.\//, '');
 
 export function planChangedE2e(paths: readonly string[]): string[] {
@@ -97,7 +104,7 @@ export function planChangedE2e(paths: readonly string[]): string[] {
   for (const rawPath of paths) {
     const path = normalizePath(rawPath);
     if (/^tests\/e2e\/[^/]+\.spec\.ts$/.test(path)) {
-      specs.add(path);
+      for (const spec of MOBILE_COUNTERPARTS.get(path) ?? [path]) specs.add(spec);
       continue;
     }
 
@@ -118,9 +125,11 @@ export function planChangedE2e(paths: readonly string[]): string[] {
 
 function runPlaywright(specs: readonly string[]): number {
   const command = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
+  const shard = process.env.E2E_SHARD;
+  const distribution = shard ? ['--fully-parallel', `--shard=${shard}`] : [];
   const result = spawnSync(
     command,
-    ['exec', 'playwright', 'test', ...specs, '--grep-invert', '全問題をバトル問題枠'],
+    ['exec', 'playwright', 'test', ...specs, ...distribution, '--grep-invert', '全問題をバトル問題枠'],
     { stdio: 'inherit' },
   );
   if (result.error) throw result.error;

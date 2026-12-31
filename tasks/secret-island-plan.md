@@ -1,11 +1,11 @@
-# 裏ステージと離島の立体表示（ローカル拡張）
+# 裏ステージと離島の立体表示（本編・散策版）
 
 [通常ダンジョンの仕様](japan-dungeon-3d.md) と [ゲーム設計](../docs/00_GAME_DESIGN.md) を継承。屋外散策、弘前城などの城、屋敷、寺、海食洞は元の地形・小物・高さ・当たり判定を使う。城の白壁と金屏風、屋敷の畳と行灯、海辺の岩棚と波はそれぞれ通常版の鶴ヶ城、中尊寺、松島を基準にする。宝箱と操作は全国版と共用。
 
 1. 47枚の裏原図について全マス、各3箱の位置・品名・個数、最後の相手、出入口と到達性を検査する。既存の47通常マップの受付条件は維持する。
 2. 本編では元の進行条件と報酬処理を維持し、開封状態と相手の表示を同期する。散策版の地図と各地の門からはセーブを変更せず試せる。
 3. 離島は独立した洞窟の定義がない。既存の離島8マップをそのまま使用し、通常箱8個と特産品6個、船と帰港を扱う。
-4. 3Dテストと本編・散策版の実操作を確認し、正規ローカル4174に反映する。PC・iPhone 13・Pixel 5相当で確認。既存セーブ、原図、公開環境は変更しない。
+4. 3Dテストと本編・散策版の実操作を確認し、本編と散策版を公式・予備サイトへ反映する。既存セーブの形式と原図は変更しない。本番の共通描画処理を使い、主人公の体型選択、山車の表示、岩壁のつながりを維持する。
 
 検査には `pnpm --dir experiments/aomori-3d test`、`pnpm check:fast`、`pnpm check:full`、Playwright を使用。対応表は [入口と宝箱](secret-island-3d.md) を参照。
 
@@ -13,9 +13,11 @@
 
 本編は元の進行・入場判定と報酬を使い、3D表示が開封状態を追う。散策版は各県の地図から「裏ステージへ」を選べる。島の地形と海岸、名所、船、木を島ごとの原図から生成し、宝箱の蓋が開く空間を確保した。宝箱と船着き場が隣り合う石垣島では本編と同じく斜め隣から調べられる。縦持ちの島は裏ステージと同じ縦長の表示にして、説明文と操作ボタンの場所を確保した。
 
+## ローカル統合版での確認
+
 - 3Dの回帰検査は769件。裏47枚の壁と小物、全155箱の位置と内容、離島8枚の到達経路、帰りの港と島間の船着き場70か所を含む。
 - 本編の検査は `pnpm test:e2e:mobile aomori-dungeon-3d.spec.ts -g '裏ステージ・|離島・|離島の特産品'`。全マップの通常箱を調べる場合は `E2E_ALL_SECRET_ISLANDS=1` を指定する。特産品は淡路島で所持数、開封記録、図鑑への登録を確認する。
-- 散策版は `node experiments/aomori-3d/check-northern-dungeons.mjs <URL> <出力先> all secret` で全裏ステージ、`node experiments/aomori-3d/check-island-treasures.mjs <URL> <出力先> all` で全離島を検査できる。URL は [散策版](http://127.0.0.1:4174/experiments/aomori-3d/index.html) を使う。
+- 散策版は `node experiments/aomori-3d/check-northern-dungeons.mjs <URL> <出力先> all secret` で全裏ステージ、`node experiments/aomori-3d/check-island-treasures.mjs <URL> <出力先> all` で全離島を検査できる。URL は [散策版](https://nippon-quest-bay.vercel.app/experiments/aomori-3d/index.html) を使う。
 - PCの散策版では残り41か所も1枚ずつ表示し、全47か所で奥の宝箱を開け、原図の品名と照合した。全8離島を3端末相当で巡り、計14箱の初回と開封後を確認。スマホ相当では縦画面で説明文を確認してから横画面で乗船・帰港・再上陸した。
 - 今回はPC・iPhone 13相当のWebKit・Pixel 5相当のChromiumで、首里城、弘前城、札幌時計台、斑鳩宮、愛媛と長崎の海辺の6か所を開封から視点回転、退出、スティック歩行と地図からの再入場まで確認。本編の横画面では裏4か所、離島の通常箱3か所と特産品1か所を確認。スマホはブラウザでの再現で、実機では未確認。
-- ローカルの確認画像は [首里城](../.cache/nqx-du/pc-okinawa-secret-treasure.png)、[出島の宝箱](../.cache/nqx-du/iphone-nagasaki-secret-treasure.png)、[八重山の港と灯台](../.cache/nqx-is2/iphone-okinawa-enclave-treasure.png)、[淡路島の特産品](../.cache/nqx-is2/iphone-hyogo-enclave-sp_awaji-tamanegi-reward.png)。画像は検査出力で、Gitの管理対象外。
+- 画像は上記の検査で出力先に保存する。画面例は [首里城](https://nippon-quest-bay.vercel.app/experiments/aomori-3d/index.html?dungeon=okinawa-secret&spot=treasure) と [八重山の港と灯台](https://nippon-quest-bay.vercel.app/experiments/aomori-3d/index.html?region=okinawa-enclave&spot=treasure) で確認できる。

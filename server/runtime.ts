@@ -2,6 +2,7 @@ import { Pool } from 'pg';
 import { createAuth } from './auth';
 import { createAccountApi, json } from './account-api';
 import { saveRepository } from './save-repository';
+import { backupOrigin, relayBackupAccount, returnToBackup } from './backup-account';
 
 const origin = process.env.NQ_ORIGIN ?? 'http://127.0.0.1:4175';
 export const configured = Boolean(process.env.DATABASE_URL && process.env.BETTER_AUTH_SECRET);
@@ -33,7 +34,12 @@ const accountApi =
     : null;
 const allowedAuth = /^\/api\/auth\/(sign-in\/social|sign-out|callback\/google)$/;
 export async function api(request: Request): Promise<Response> {
-  const path = new URL(request.url).pathname;
+  const { pathname: path, origin: requestOrigin } = new URL(request.url);
+  if (process.env.VERCEL_ENV === 'production') {
+    if (requestOrigin === backupOrigin) return relayBackupAccount(request);
+    const redirect = returnToBackup(request);
+    if (redirect) return redirect;
+  }
   if (!auth || !accountApi) {
     if (process.env.VERCEL_ENV === 'preview' && request.method === 'GET' && path === '/api/account/session')
       return json({ userId: null, providers: [] });

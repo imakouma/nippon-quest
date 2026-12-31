@@ -1,3 +1,4 @@
+import { bridgeSpans, bridgeTile } from '../../src/core/world/walkBridges';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import inspections from '../../content/field-landmark-inspections.json';
@@ -38,8 +39,24 @@ it.each(prefectures)('%s の名所画像が既存の物体・通路・他の名�
         (object: { x: number; y: number }) => Math.floor(object.y / t) * map.width + Math.floor(object.x / t),
       ),
     );
-    const collision: number[] = layer('collision')?.data ?? [];
+    // Mirror addRealWorldLandmarks: a bridge opens only its three deck tiles.
+    const collision: number[] = layer('collision').data.slice();
+    const decks = new Set<number>();
+    for (const point of landmarks) {
+      for (const site of bridgeSpans(point.name)) {
+        for (const step of [-1, 0, 1]) {
+          const { x, z } = bridgeTile(site, step);
+          const tile = z * map.width + x;
+          expect(ground[tile], point.name).toBe(FIELD_WATER_TILE);
+          expect(reservedTiles.has(tile), point.name).toBe(false);
+          expect(decks.has(tile), point.name).toBe(false);
+          decks.add(tile);
+          collision[tile] = 0;
+        }
+      }
+    }
     const navigation = landmarkNavigation(elevation, collision, reservedTiles);
+    const spriteBases = new Set<number>();
     const collidingTiles = new Set<number>();
     const approaches: { name: string; base: number[] }[] = [];
     for (const point of landmarks) {
@@ -66,14 +83,20 @@ it.each(prefectures)('%s の名所画像が既存の物体・通路・他の名�
         base.some((tile) => ground[tile] === FIELD_WATER_TILE),
         point.name,
       ).toBe(!!waterfront);
+      // Bridge sprites retain their atlas bounds, but their old base does not block movement.
+      const bridge = bridgeSpans(point.name).length > 0;
       for (const tile of base) {
-        expect(navigation.narrowPassages.has(tile), point.name).toBe(false);
         expect([ROAD_TILE, STAIRS_TILE], point.name).not.toContain(ground[tile]);
         expect(reservedTiles.has(tile), point.name).toBe(false);
-        expect(collidingTiles.has(tile), point.name).toBe(false);
-        collidingTiles.add(tile);
+        expect(spriteBases.has(tile), point.name).toBe(false);
+        spriteBases.add(tile);
+        if (!bridge) {
+          expect(decks.has(tile), point.name).toBe(false);
+          expect(navigation.narrowPassages.has(tile), point.name).toBe(false);
+          collidingTiles.add(tile);
+        }
       }
-      approaches.push({ name: point.name, base });
+      if (!bridge) approaches.push({ name: point.name, base });
       const bounds = landmarkFootprint(point, w, h);
       expect(bounds.x, point.name).toBeGreaterThanOrEqual(0);
       expect(bounds.y, point.name).toBeGreaterThanOrEqual(0);

@@ -5,7 +5,7 @@ import { HARU_SAMPLE_OUTFIT } from '../../shared/haruEquipmentPreview';
 import { isEquip } from '../../core/progression/inventory';
 import { bagContext, putEquip, stowNewMonster } from '../../core/progression/bag';
 
-/** The optional example party is only created in an unsaved, local debug battle. */
+/** The optional example party is only created in an unsaved practice battle. */
 export function previewParty(game: GameState, content: ContentIndex): GameState {
   let next = chooseStoryCompanion(game, 'iwate-kagurabi', game.updatedAt, 10, content.monsters);
   const starter = next.party.owned.find((m) => m.monsterId === 'iwate-kagurabi');

@@ -37,7 +37,7 @@ test('旧スプライトやドットフォントを要求せず3Dタイトルを
   await expect(page.getByRole('menuitem', { name: /はじめから/ })).toBeVisible({ timeout: 60_000 });
   await expect(page.locator('canvas[data-title3d="ready"]')).toBeVisible({ timeout: 60_000 });
   expect(legacyRequests).toEqual([]);
-  const heading = page.getByRole('heading', { name: 'ウィズダム・マスターズ' });
+  const heading = page.getByRole('heading', { name: '日本クエスト' });
   await expect(heading).toBeVisible();
   await expect(heading).toHaveCSS('font-family', /sans-serif/);
   await expect(page.getByRole('menuitem', { name: /はじめから/ })).toHaveCSS('font-family', /sans-serif/);

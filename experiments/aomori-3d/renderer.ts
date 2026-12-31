@@ -1,3 +1,6 @@
+import { sceneDraw } from './sceneDraw';
+import { bridgePaths } from './bridgePaths';
+import { residentPlacement } from './actorClearance';
 import type { DungeonRoute } from '../../src/shared/walkDungeons';
 import type { TownId } from '../../src/shared/walkTowns';
 import { buildNorthernTown } from './northernTown';
@@ -92,8 +95,10 @@ export function createFieldRenderer(
   source = field,
 ) {
   const { start, height } = source;
+  let decks: ReturnType<typeof buildLandmarks>['decks'] = [];
+
   const renderer = new T.WebGLRenderer({ canvas, context, antialias: true, alpha: false });
-  renderer.shadowMap.enabled = true;
+  const draw = sceneDraw(renderer, 1600000);
   // Keep the shadow texels fixed during a step. Follow in whole neighbourhoods.
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
@@ -104,7 +109,7 @@ export function createFieldRenderer(
   const sky = new T.HemisphereLight(0xfff8ed, 0xc1b093, 1.48);
   const sun = new T.DirectionalLight(0xfff0d5, 2.43);
   const lightOffset = new T.Vector3(-9, 15, 7);
-  sun.castShadow = true;
+  sun.castShadow = renderer.shadowMap.enabled;
   const shadowSize = matchMedia('(pointer: coarse)').matches ? 1024 : 2048;
   sun.shadow.mapSize.set(shadowSize, shadowSize);
   Object.assign(sun.shadow.camera, { left: -16, right: 16, bottom: -15, top: 15, near: 0.5, far: 50 });
@@ -114,13 +119,18 @@ export function createFieldRenderer(
   scene.add(sun, sun.target, sky);
   const terrainPaint = new T.MeshLambertMaterial();
   const ground = new Scenery();
+  const bossProps: T.Box3[] = [];
+  const bossScenery: T.Object3D[] = [];
+  const fixtures = new Scenery();
+  const fixturePaint = new T.MeshLambertMaterial();
   const guide = new T.Group();
   guide.visible = false;
-  let fixturePaint: T.MeshLambertMaterial | undefined;
+  let landmarks: T.Box3[] = [];
   let groundMaterial: T.MeshLambertMaterial;
   let updateWater: ((now: number) => void) | undefined;
   const cave = dungeon ? buildDungeon(scene, refreshShadows, dungeon.id, dungeon.secret) : undefined;
   if (cave) {
+    bossScenery.push(...scene.children);
     scene.background = new T.Color(0x101020);
     sky.color.set(cave.cool ? 0x94c9ed : 0xd0d5ff);
     sky.groundColor.set(cave.cool ? 0x617dac : 0xa57487);
@@ -129,19 +139,24 @@ export function createFieldRenderer(
     sun.intensity = 1.84;
     groundMaterial = cave.floor;
   } else if (town) {
-    // Keep a stall's canopy, supports and counter together, even directly in front of Haru.
-    const fixtures = new Scenery();
-    fixturePaint = new T.MeshLambertMaterial();
     const layout =
       town === 'aomori' ? buildAppleTown(ground, fixtures) : buildNorthernTown(ground, town, fixtures);
     groundMaterial = layout.material;
-    scene.add(layout.ground, layout.river.group, fixtures.finish(fixturePaint));
+    scene.add(layout.ground, layout.river.group);
     updateWater = layout.river.animate;
   } else {
-    const { occupied, bounds } = buildLandmarks(ground, source);
-    const { grass, guide: fieldGuide } = buildGround(ground, occupied, source);
-    const buildingBounds = buildBuildings(ground, source, true);
-    const vegetation = buildVegetation(occupied, [...bounds, ...buildingBounds], source);
+    const { occupied, bounds, ends, decks: profiles } = buildLandmarks(ground, fixtures, source);
+    decks = profiles;
+    landmarks = bounds;
+    const terrain = new Scenery();
+    const buildingBounds = buildBuildings(ground, source, bounds, true, bossProps);
+    const obstacles = [...bounds, ...buildingBounds];
+    // Keep the approaches clear of vegetation without painting extra roads.
+    const paths = bridgePaths(source, ends, obstacles);
+    for (const line of paths)
+      for (const { x, z } of line.slice(1, -1)) occupied.add(z * source.fieldWidth + x);
+    const { grass, guide: fieldGuide } = buildGround(terrain, occupied, source);
+    const vegetation = buildVegetation(occupied, obstacles, source);
     // The models are batched for drawing. Keep their computed bounds available to local browser tests.
     if ('__nq' in window) Object.assign(canvas, { landmarkBounds: bounds, fieldVegetation: vegetation });
     const river = buildFieldRiver(source);
@@ -149,9 +164,13 @@ export function createFieldRenderer(
     updateWater = (now) => river.animate(now);
     fieldGuide.visible = true;
     guide.add(fieldGuide);
-    scene.add(grass, river.group, vegetation);
+    scene.add(grass, river.group, vegetation, terrain.finish(terrainPaint));
+    bossScenery.push(vegetation);
   }
-  scene.add(guide, ground.finish(terrainPaint));
+  const buildings = ground.finish(terrainPaint),
+    details = fixtures.finish(fixturePaint);
+  scene.add(guide, buildings, details);
+  bossScenery.push(buildings, details);
   // Phaser supplies the rewards and open state, including mainland boxes absent from the walk demo.
   const boxes =
     cave ??
@@ -163,8 +182,10 @@ export function createFieldRenderer(
             .map((o) => ({ id: o.name, x: o.x / source.tileSize, z: o.y / source.tileSize })),
           refreshShadows,
           height,
+          landmarks,
         )
       : undefined);
+  if (boxes) bossProps.push(...boxes.chestBounds);
   const hero = addFieldHero(scene, appearance);
   const focus = new T.Vector3();
   const noise = createRng('aomori:surface');
@@ -181,7 +202,7 @@ export function createFieldRenderer(
   surfaceDetail(groundMaterial, focus, grain, !cave, !!cave);
   if (cave) surfaceDetail(cave.stone, focus, grain, false, true);
   surfaceDetail(terrainPaint, focus, grain);
-  if (fixturePaint) surfaceDetail(fixturePaint, focus, grain, false);
+  surfaceDetail(fixturePaint, focus, grain, false);
 
   const contact = new T.Mesh(
     new T.CircleGeometry(0.36, 28),
@@ -201,7 +222,7 @@ export function createFieldRenderer(
     camera.aspect = ratio;
     camera.fov = T.MathUtils.radToDeg(2 * Math.atan(span / (2 * Math.hypot(17, 18))));
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(1.5, devicePixelRatio, Math.sqrt(1600000 / (w * h))));
+    renderer.setPixelRatio(Math.min(1.5, devicePixelRatio, Math.sqrt(draw.maxPixels / (w * h))));
     renderer.setSize(w, h, false);
   }
   let width = 0;
@@ -214,7 +235,8 @@ export function createFieldRenderer(
   let overhead = 0;
   function frame(now: number, pose: FieldPose, advance?: (delta: number) => FieldPose) {
     if (document.hidden || !canvas.clientWidth || !canvas.clientHeight) return;
-    if (canvas.clientWidth !== width || canvas.clientHeight !== viewportHeight) {
+    const resized = canvas.clientWidth !== width || canvas.clientHeight !== viewportHeight;
+    if (resized) {
       width = canvas.clientWidth;
       viewportHeight = canvas.clientHeight;
       resize();
@@ -227,7 +249,20 @@ export function createFieldRenderer(
       canvas.dataset.view = view;
       lastView = view;
     }
-    const { x, y, z, facing, phase, moving } = advance?.(delta) ?? pose;
+    const { x, y: baseY, z, facing, phase, moving } = advance?.(delta) ?? pose;
+    let y = baseY;
+    for (const {
+      site: [cx, cz, vertical],
+      heights,
+    } of decks) {
+      const along = vertical ? z - cz : x - cx,
+        across = Math.abs(vertical ? x - cx : z - cz);
+      if (Math.abs(along) > 2 || across >= 1) continue;
+      const n = (along + 2) * 16,
+        i = Math.min(63, Math.floor(n));
+      y += T.MathUtils.lerp(heights[i]!, heights[i + 1]!, n - i) * (1 - across);
+      break;
+    }
     if (snapToPlayer || Math.abs(x - sun.target.position.x) > 4 || Math.abs(z - sun.target.position.z) > 4) {
       sun.target.position.set(Math.round(x), 0, Math.round(z));
       sun.position.copy(sun.target.position).add(lightOffset);
@@ -259,7 +294,7 @@ export function createFieldRenderer(
     camera.lookAt(target);
     camera.updateMatrixWorld();
     focus.set(x, y + 0.94, z).applyMatrix4(camera.matrixWorldInverse);
-    renderer.render(scene, camera);
+    return draw.render(scene, camera, now, moving || orbit.turning, resized);
   }
   function dispose() {
     hero.dispose();
@@ -274,6 +309,7 @@ export function createFieldRenderer(
     });
     grain.dispose();
     sun.shadow.dispose();
+    draw.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
   }
@@ -283,6 +319,9 @@ export function createFieldRenderer(
   return {
     frame,
     dungeon: cave,
+    bossScenery,
+    bossProps,
+    placeResident: town ? residentPlacement(buildings) : undefined,
     boxes,
     height,
     guide,

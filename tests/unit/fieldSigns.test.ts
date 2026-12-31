@@ -32,7 +32,7 @@ test('story boards stand on their tile, keep vegetation clear and follow story v
   const source = createField('aomori');
   const objects = source.objects.filter((o) => o.name.startsWith('story.'));
   const props = new Scenery();
-  const footprints = buildBuildings(props, { ...source, objects }, true);
+  const footprints = buildBuildings(props, { ...source, objects }, [], true);
   expect(footprints).toHaveLength(objects.length);
   expect(props.bounds().isEmpty()).toBe(true);
   const refresh = vi.fn();

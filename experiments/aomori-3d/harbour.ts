@@ -212,7 +212,7 @@ function bayBridge() {
     m.box(ivory, 0, 1.093, side * 0.49, 5.82, 0.033, 0.04);
     for (let i = -10; i <= 10; i++) m.box(silver, i * 0.281, 1.037, side * 0.49, 0.025, 0.126, 0.04);
   }
-  return m;
+  return m.bridgeEnds(2.9, 0.961, 0.92);
 }
 
 export function harbour(id: string) {

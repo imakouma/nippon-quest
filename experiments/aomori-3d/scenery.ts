@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { createRng, type Rng } from '../../src/core/rng';
-import { RIDGE_TILE, PREFECTURE_BORDER_TILE } from '../../src/core/world/ground';
+import { ROAD_TILE, STAIRS_TILE, RIDGE_TILE, PREFECTURE_BORDER_TILE } from '../../src/core/world/ground';
 import { field } from './field';
 import { travelGroup, type RegionId } from './regions';
 
@@ -375,13 +375,161 @@ function shorePalm(plants: Scenery, x: number, y: number, z: number, phase: numb
     plants.put(rock, 0xdd9b40, x + lean + side * 0.065, y + top - 0.047, z + 0.051, 0.116, 0.152, 0.123);
 }
 
+// Check the final rotated geometry, including low branches and the tips of rocks.
+// Keep the whole cluster together, preserving its height and as much width as possible.
+export function clearRoad(model: Scenery, x: number, z: number, isRoad: (x: number, z: number) => boolean) {
+  const box = model.bounds();
+  if (box.isEmpty()) return model;
+  let left = box.min.x,
+    right = box.max.x,
+    back = box.min.z,
+    front = box.max.z;
+  for (let row = Math.floor(box.min.z + 0.5); row < box.max.z + 0.5; row++) {
+    for (let col = Math.floor(box.min.x + 0.5); col < box.max.x + 0.5; col++) {
+      if (!isRoad(col, row)) continue;
+      if (col < x) left = Math.max(left, x - 0.49);
+      if (col > x) right = Math.min(right, x + 0.49);
+      if (row < z) back = Math.max(back, z - 0.49);
+      if (row > z) front = Math.min(front, z + 0.49);
+    }
+  }
+  if (left === box.min.x && right === box.max.x && back === box.min.z && front === box.max.z) return model;
+  const sx = (right - left) / (box.max.x - box.min.x),
+    sz = (front - back) / (box.max.z - box.min.z);
+  const fit = new T.Matrix4().makeScale(sx, 1, sz);
+  fit.setPosition(left - sx * box.min.x, 0, back - sz * box.min.z);
+  const adjusted = new Scenery();
+  adjusted.stamp(model, fit);
+  return adjusted;
+}
+
+// Keep each complete tree or rock cluster together until the final GPU batching step.
+export class PlantBatch {
+  private readonly entries: { model: Scenery; matrix: T.Matrix4; box: T.Box3; space: T.Box3 }[] = [];
+  stamp(model: Scenery, matrix = unchanged) {
+    const box = model.bounds().applyMatrix4(matrix);
+    if (!box.isEmpty()) this.entries.push({ model, matrix, box, space: box.clone() });
+  }
+  emit(target: Scenery) {
+    // Sweep the original bounds. Only shrink the available space, so a resolved
+    // pair stays separate even when a third neighbour is added.
+    const sorted = [...this.entries].sort((a, b) => a.box.min.x - b.box.min.x);
+    for (const [i, a] of sorted.entries()) {
+      for (let j = i + 1; j < sorted.length; j++) {
+        const b = sorted[j]!;
+        if (b.box.min.x > a.box.max.x) break;
+        if (a.space.intersectsBox(b.space)) separate(a.space, b.space);
+      }
+    }
+    for (const { model, matrix, box, space } of this.entries) {
+      if (box.equals(space)) {
+        target.stamp(model, matrix);
+        continue;
+      }
+      const sx = (space.max.x - space.min.x) / (box.max.x - box.min.x);
+      const sz = (space.max.z - space.min.z) / (box.max.z - box.min.z);
+      const fit = new T.Matrix4().makeScale(sx, 1, sz);
+      fit.setPosition(space.min.x - sx * box.min.x, 0, space.min.z - sz * box.min.z);
+      target.stamp(model, fit.multiply(matrix));
+    }
+  }
+}
+
+// Split along the axis that preserves the larger fraction of both models.
+function separate(a: T.Box3, b: T.Box3) {
+  const distance = (axis: 'x' | 'z') =>
+    (b.max[axis] + b.min[axis] - a.max[axis] - a.min[axis]) /
+    (a.max[axis] - a.min[axis] + b.max[axis] - b.min[axis]);
+  const dx = distance('x'),
+    dz = distance('z');
+  const axis = Math.abs(dx) > Math.abs(dz) ? 'x' : 'z';
+  const [left, right] = (axis === 'x' ? dx : dz) < 0 ? [b, a] : [a, b];
+  const w = left.max[axis] - left.min[axis],
+    d = right.max[axis] - right.min[axis];
+  const split = left.min[axis] + ((right.max[axis] - left.min[axis]) * w) / (w + d);
+  const gap = Math.min(0.006, w * 0.05, d * 0.05);
+  left.max[axis] = Math.min(left.max[axis], split - gap);
+  right.min[axis] = Math.max(right.min[axis], split + gap);
+}
+const unchanged = new T.Matrix4();
+export function stampPlant(
+  plants: PlantBatch,
+  model: Scenery,
+  x: number,
+  z: number,
+  buildings: readonly T.Box3[],
+) {
+  if (!buildings.length) {
+    plants.stamp(model, unchanged);
+    return;
+  }
+  const nearby = buildings.filter(
+    ({ min, max }) => min.x < x + 2 && max.x > x - 2 && min.z < z + 2 && max.z > z - 2,
+  );
+  if (nearby.length && model.intersects(nearby)) fitInCell(plants, model, nearby, x, z);
+  else plants.stamp(model, unchanged);
+}
+
+// Keep the largest clear rectangle in the blocked tile, even beside two structures.
+function fitInCell(plants: PlantBatch, model: Scenery, nearby: readonly T.Box3[], x: number, z: number) {
+  const bounds = model.bounds();
+  let spaces = [{ left: x - 0.49, right: x + 0.49, back: z - 0.49, front: z + 0.49 }];
+  for (const { min, max } of nearby) {
+    if (min.y > bounds.max.y || max.y < bounds.min.y) continue;
+    spaces = spaces.flatMap((space) => {
+      const { left, right, back, front } = space;
+      if (min.x > right || max.x < left || min.z > front || max.z < back) return [space];
+      return [
+        { ...space, right: min.x - 0.01 },
+        { ...space, left: max.x + 0.01 },
+        { ...space, front: min.z - 0.01 },
+        { ...space, back: max.z + 0.01 },
+      ].filter((r) => r.right > r.left && r.front > r.back);
+    });
+    if (!spaces.length) return;
+  }
+  const area = (r: (typeof spaces)[number]) => (r.right - r.left) * (r.front - r.back);
+  const { left, right, back, front } = spaces.reduce((a, b) => (area(a) >= area(b) ? a : b));
+  const size = bounds.getSize(new T.Vector3());
+  const center = bounds.getCenter(new T.Vector3());
+  const sx = Math.min(1, (right - left) / size.x);
+  const sz = Math.min(1, (front - back) / size.z);
+  const fit = new T.Matrix4().makeScale(sx, 1, sz);
+  fit.setPosition((left + right) / 2 - sx * center.x, 0, (back + front) / 2 - sz * center.z);
+  plants.stamp(model, fit);
+}
+
 export function buildVegetation(
   occupied: ReadonlySet<number>,
   obstacleBounds: readonly T.Box3[],
   source = field,
+  output = new Scenery(),
 ) {
   const { id: regionId, background, fieldWidth, height, structureTiles, treeAt } = source;
-  const plants = new Scenery();
+  const plants = new PlantBatch();
+  const isRoad = (x: number, z: number) => {
+    const tile = source.tileAt(x, z);
+    return tile === ROAD_TILE || tile === STAIRS_TILE;
+  };
+  // Only check road clearance along path edges.
+  const roadEdges = new Set<number>();
+  background.forEach((tile, i) => {
+    if (tile !== ROAD_TILE && tile !== STAIRS_TILE) return;
+    for (let dz = -1; dz <= 1; dz++)
+      for (let dx = -1; dx <= 1; dx++) {
+        if ((i % fieldWidth) + dx >= 0 && (i % fieldWidth) + dx < fieldWidth)
+          roadEdges.add(i + dz * fieldWidth + dx);
+      }
+  });
+  // Reserve the standing space even when the map paints orchard terrain under a boss.
+  const bossSpaces = source.objects
+    .filter((o) => o.type === 'midboss' || o.type === 'regionBoss')
+    .map((o) => {
+      const x = o.x / source.tileSize,
+        z = o.y / source.tileSize,
+        y = height(x, z);
+      return new T.Box3(new T.Vector3(x - 0.72, y, z - 0.72), new T.Vector3(x + 0.72, y + 2, z + 0.72));
+    });
   const stoneWall = ['kinki', 'chugoku', 'shikoku', 'kyushu'].includes(travelGroup(regionId));
   const coastal =
     regionId === 'miyazaki' || regionId.startsWith('okinawa') || regionId.startsWith('kagoshima');
@@ -393,18 +541,19 @@ export function buildVegetation(
   const apples = [0, 1, 2, 3].map((variant) => regionalOrchardTree(variant, regionId));
   const pen = new T.Object3D();
   const rng = createRng(regionId + ':woodland');
-  const identity = new T.Matrix4();
+  let tilePlants = new Scenery();
   for (const [i, id] of background.entries()) {
     const x = i % fieldWidth,
       z = Math.floor(i / fieldWidth),
       y = height(x, z);
     const tree = treeAt(x, z);
-    if (id === 3 || structureTiles.has(i) || occupied.has(i)) continue;
+    if (id === 3 || id === ROAD_TILE || id === STAIRS_TILE || structureTiles.has(i) || occupied.has(i))
+      continue;
     // Nearby crowns and rocks can enter a model from outside its occupied tiles.
     const nearby = obstacleBounds.filter(
       ({ min, max }) => min.x < x + 2 && max.x > x - 2 && min.z < z + 2 && max.z > z - 2,
     );
-    const tilePlants = nearby.length ? new Scenery() : plants;
+    const roadside = roadEdges.has(i);
     // As in the original orchard, Haru can stand in a tree tile. Set the trunk
     // against the back of its own cell to leave foot space at the centre.
     if (coastal && id === 148 && (x * 3 + z * 7) % 6 === 0) {
@@ -495,8 +644,19 @@ export function buildVegetation(
         -0.31,
         i,
       );
+    } else continue;
+    if (roadside) tilePlants = clearRoad(tilePlants, x, z, isRoad);
+    if (id !== RIDGE_TILE && id !== PREFECTURE_BORDER_TILE && tilePlants.intersects(bossSpaces)) {
+      tilePlants = new Scenery();
+      continue;
     }
-    if (nearby.length && !tilePlants.intersects(nearby)) plants.stamp(tilePlants, identity);
+    if (!tilePlants.intersects(nearby)) {
+      plants.stamp(tilePlants);
+    } else if (id === RIDGE_TILE || id === PREFECTURE_BORDER_TILE) {
+      fitInCell(plants, tilePlants, nearby, x, z);
+    }
+    tilePlants = new Scenery();
   }
-  return plants.finish(treePaint);
+  plants.emit(output);
+  return output.finish(treePaint);
 }

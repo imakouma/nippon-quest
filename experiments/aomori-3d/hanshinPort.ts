@@ -115,7 +115,7 @@ export function strait(naruto: boolean) {
   } else
     for (let i = -3; i <= 3; i++)
       m.box(0x83d7e1, i * 0.742, 0.153, Math.sin(i * 2) * 0.837, 0.312, 0.032, 0.066);
-  return m;
+  return m.bridgeEnds(3.585, road + 0.062, 0.916);
 }
 
 export function maritime() {

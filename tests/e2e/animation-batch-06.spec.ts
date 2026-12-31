@@ -40,9 +40,9 @@ for (const viewport of [
     await page.waitForFunction(() => window.__nq?.scene.isActive('Battle'), undefined, {
       timeout: 60_000,
     });
-    await expect(page.locator('.nq-box')).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
     await page.locator('.nq-box').click();
-    await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('.nq-cmd[data-cmd="skill"]')).toBeVisible({ timeout: 30_000 });
     await expect(page.locator('.nq-orchard-field')).toHaveAttribute('data-enemy', manifest[0]!.id);
     const model = page.locator('.nq-orchard-field canvas');
     await expect(model).toBeInViewport();

@@ -15,7 +15,11 @@ export function attachOverlay(
     // Phaser may resize the canvas a frame after the viewport rotates.
     if (!canvas) {
       canvas = gameRoot.querySelector('canvas');
-      if (canvas) ro.observe(canvas);
+      if (canvas) {
+        ro.observe(canvas);
+        // 素早い回転では幅が元に戻り、Phaser の中央寄せの余白だけが後から変わる。
+        positionObserver.observe(canvas, { attributes: true, attributeFilter: ['style'] });
+      }
     }
     if (!canvas) return false;
     const r = canvas.getBoundingClientRect();
@@ -25,6 +29,7 @@ export function attachOverlay(
     layer.style.transform = `scale(${scale})`;
     return true;
   };
+  const positionObserver = new MutationObserver(sync);
   const ro = new ResizeObserver((entries) => {
     const bounds = entries.find((entry) => entry.target === gameRoot)?.contentRect;
     if (bounds?.width && bounds.height && canvas) {
@@ -46,6 +51,7 @@ export function attachOverlay(
   if (!sync()) observer.observe(gameRoot, { childList: true, subtree: true });
   return () => {
     observer.disconnect();
+    positionObserver.disconnect();
     ro.disconnect();
     window.removeEventListener('resize', sync);
     window.removeEventListener('orientationchange', sync);

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type Phaser from 'phaser';
+import type { PixelBounds } from '../../src/rendering/monsterImageScale';
 import type { BattleEvent, BattleState } from '../../src/core/battle/types';
 import type { ContentIndex } from '../../src/core/content/loader';
 import type { Skill } from '../../src/core/content/schemas';
@@ -41,14 +42,9 @@ for (const viewport of [
       const width = enemy.width;
       const height = enemy.height;
       const frame = enemy.frame.name;
-      let first = height,
-        last = -1;
-      for (let y = 0; y < height; y++)
-        for (let x = 0; x < width; x++)
-          if ((battle.textures.getPixelAlpha(x, y, enemy.texture.key, frame) ?? 0) > 0) {
-            first = Math.min(first, y);
-            last = Math.max(last, y);
-          }
+      const bounds = enemy.getData('visibleBodyBounds') as PixelBounds;
+      const first = bounds.y;
+      const last = first + bounds.height - 1;
       const measure = () => ({
         x: enemy.x,
         y: enemy.y,

@@ -1,3 +1,4 @@
+import { clearChests } from './chestClearance';
 import * as T from 'three';
 import { createRng } from '../../../src/core/rng';
 import { Scenery } from '../scenery';
@@ -167,7 +168,7 @@ export function limestoneStone(plan: DungeonPlan) {
     });
     ripples.instanceMatrix.needsUpdate = true;
   }
-  return { walls: rocks.finish(stone), lights, torches, ripples, stone, animate };
+  return { walls: clearChests(rocks.finish(stone), plan), lights, torches, ripples, stone, animate };
 }
 
 export function buildLimestone(scene: T.Scene, plan: DungeonPlan) {

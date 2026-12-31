@@ -1,3 +1,4 @@
+import { bridgeSpans, bridgeTile } from '../../src/core/world/walkBridges';
 import { isWalkDungeon, type DungeonId } from '../../src/shared/walkDungeons';
 import iron from '../../content/items/common-tetsu.json';
 import pineapple from '../../content/items/okinawa-okinawa-pineapple.json';
@@ -48,7 +49,7 @@ export function createField(id: RegionId, requestedSpawn?: string | null, spot?:
   const { width: fieldWidth, height: fieldHeight, tilewidth: tileSize } = map;
   const layer = (name: string) => map.layers.find((l) => l.name === name)!;
   const background = layer('background').data!;
-  const collision = layer('collision').data!;
+  const collision = layer('collision').data!.slice();
   const objects: MapObject[] = layer('objects').objects!;
   // Awaji and Amakusa only contain ordinary objects. Their atlas markers are on the main field.
   const landmarks: MapObject[] = layer('real-world-landmarks')?.objects ?? [];
@@ -166,6 +167,22 @@ export function createField(id: RegionId, requestedSpawn?: string | null, spot?:
   for (const o of landmarks) {
     const frame = frames[o.name]?.frame;
     if (!frame || o.visible === false) continue;
+    const spans = bridgeSpans(o.name);
+    if (spans.length) {
+      for (const crossing of spans) {
+        for (let step = -1; step <= 1; step++) {
+          const { x, z } = bridgeTile(crossing, step);
+          if (tileAt(x, z) === 3) collision[index(x, z)] = 0;
+        }
+        const info = descriptions[o.name];
+        if (info)
+          places.set(index(crossing[0], crossing[1]), {
+            name: info.name,
+            detail: 'detail' in info ? info.detail : info.area,
+          });
+      }
+      continue;
+    }
     const footprint = landmarkBaseTiles(
       o.x,
       o.y,

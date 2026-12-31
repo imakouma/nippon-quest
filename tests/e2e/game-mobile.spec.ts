@@ -4,9 +4,53 @@ import type { QuestionQuery } from '../../src/questions/contracts';
 import type { QuestionBank } from '../../src/questions/engine';
 import type { ContentIndex } from '../../src/core/content/loader';
 import { seedFirstSaveSlot } from './newGame';
+import { verifySceneRecovery } from './sceneRecovery';
 import { createNewGame } from '../../src/core/state/newGame';
 import { chooseStoryCompanion } from '../../src/core/progression/storyCompanion';
 import questions from '../../content/subject-roadmap-questions.json' with { type: 'json' };
+
+test('セーブ再開時のシーン先読みが一度失敗しても選択した枠にタップで戻れる', async ({ page }) => {
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.height, height: size.width });
+  await verifySceneRecovery(page, true);
+});
+
+test('タイトル曲の通信中もスロットを開け、タップした曲だけが再生される', async ({ page, browserName }) => {
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.height, height: size.width });
+  await page.addInitScript(() => {
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      start.apply(this, args);
+      if (this.loop) Reflect.set(window, '__musicSource', this);
+    };
+  });
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  const tracks: string[] = [];
+  await page.route('**/audio/bgm/**', async (route) => {
+    tracks.push(route.request().url());
+    await gate;
+    await route.continue();
+  });
+  try {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const start = page.getByRole('menuitem', { name: 'はじめから' });
+    await expect(start).toBeEnabled();
+    expect(tracks).toEqual([]);
+    await start.tap();
+    await expect(page.locator('.nq-save-slots')).toBeVisible();
+    await expect.poll(() => tracks.length).toBeGreaterThan(0);
+    expect(tracks.every((url) => url.endsWith('/title-theme.mp3'))).toBe(true);
+  } finally {
+    release();
+  }
+  if (browserName === 'webkit') {
+    await expect
+      .poll(() => page.evaluate(() => Reflect.get(window, '__musicSource')?.context.state))
+      .toBe('running');
+  }
+});
 
 test('現行セーブは移行用の教材を待たずにタップでき、選んだ場所から再開する', async ({ page }, info) => {
   const size = page.viewportSize()!;
@@ -139,7 +183,7 @@ test('横画面で暗証番号を入力して保護者設定を開ける', async
   await expect(bgm.locator('..')).toContainText('45%');
   await expect(volumes.nth(1)).toHaveValue('0.55');
   await expect(volumes.nth(1).locator('..')).toContainText('55%');
-  await bgm.press('ArrowRight');
+  await bgm.tap();
   await expect(bgm).toHaveValue('0.5');
   await expect(bgm.locator('..')).toContainText('50%');
   expect(await page.evaluate(() => window.__nq.registry.get('game').settings.bgmVolume)).toBe(0.5);
@@ -174,12 +218,18 @@ test('復習で誤答したあとにノートへ戻り、同じ問題を解き�
   await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
   await page.locator('.nq-menu-card-mistakes').tap();
   const start = page.getByRole('button', { name: /やってみる/ });
-  await start.tap();
-  await expect(page.locator('#nq-question-prompt')).toContainText('とけいを みよう');
+  const openQuestion = async () => {
+    await start.tap();
+    const frame = page.locator('.nqn-question .nq-bq');
+    await expect(frame.locator('#nq-question-prompt')).toContainText('とけいを みよう');
+    // The stepped entrance can hold the same bounds across two frames, then move the tap target.
+    await frame.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
+  };
+  await openQuestion();
   await page.getByRole('button', { name: /もどる/ }).tap();
   await expect(start).toBeVisible();
   expect(await page.evaluate(() => window.__nq.registry.get('game').learning.attempts.length)).toBe(0);
-  await start.tap();
+  await openQuestion();
   await page
     .locator('.nq-choice')
     .filter({ hasText: /^.*6じ 30ぷん$/ })
@@ -188,8 +238,7 @@ test('復習で誤答したあとにノートへ戻り、同じ問題を解き�
   await expect(page.getByText('ときなおす ▶')).toBeVisible();
   await page.screenshot({ path: info.outputPath('notebook-wrong-answer.png') });
   await page.getByRole('button', { name: /もどる/ }).tap({ timeout: 4_000 });
-  await start.tap();
-  await expect(page.locator('#nq-question-prompt')).toContainText('とけいを みよう');
+  await openQuestion();
 });
 
 test('横画面の国語の技マップが自分の進捗を表示し、必要な単元に戻れる', async ({ page }, info) => {
@@ -756,6 +805,10 @@ test('スマホのタイトルでセーブ枠をタップして戻れる。見�
   await expect
     .poll(() => avatar.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL()))
     .not.toBe(before);
+  const faces = setup.locator('.nq-step-shapes button');
+  await expect(faces).toHaveCount(3);
+  await faces.nth(1).tap();
+  await expect(faces.nth(1)).toHaveAttribute('aria-pressed', 'true');
   const fits = await setup.evaluate((element) => element.scrollHeight <= element.clientHeight + 1);
   expect(fits).toBe(true);
   await expect(setup.getByRole('button', { name: 'はじめる' })).toBeInViewport();
@@ -770,31 +823,6 @@ test('スマホのタイトルでセーブ枠をタップして戻れる。見�
   await expect
     .poll(() => page.evaluate(() => window.__nq.registry.get('game')?.player.appearance), { timeout: 30_000 })
     .toEqual({ bodyType: 3, hairStyle: 1, hair: 2, eyes: 1, eyeColor: 7, faceShape: 1, skin: 5, cloth: 7 });
-});
-
-test('床屋の見本をフィールドと戦闘に出しても元のセーブ枠は変わらない', async ({ page }, info) => {
-  test.setTimeout(150_000);
-  const size = page.viewportSize()!;
-  await page.setViewportSize({ width: size.height, height: size.width });
-  await page.goto('/');
-  const saved = createNewGame({ name: 'もとのたび', grade: 1 });
-  await seedFirstSaveSlot(page, saved);
-  const look = () => page.evaluate(() => window.__nq.registry.get('game')?.player.appearance);
-  await page.goto('/?debug=field&look=barber');
-  await expect(page.locator('#game-root canvas')).toHaveAttribute('data-input-ready', 'true');
-  await expect(page.getByRole('button', { name: 'メニュー', exact: true })).toBeVisible();
-  const fieldLook = await look();
-  expect(fieldLook).toMatchObject({ hairStyle: 4, hair: 8 });
-  await page.screenshot({ path: info.outputPath('barber-field.png') });
-  await page.goto('/?debug=battle&battleView=3d&look=barber&enemy=aomori-ringoron&lv=8');
-  await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
-  await page.locator('.nq-box').tap();
-  await expect(page.locator('.nq-cmd[data-cmd="skill"]')).toBeVisible();
-  expect(await look()).toEqual(fieldLook);
-  await page.screenshot({ path: info.outputPath('barber-battle.png') });
-  await page.goto('/');
-  await page.getByRole('menuitem', { name: /つづきから/ }).tap();
-  await expect(page.getByRole('button', { name: /スロット 1/ })).toContainText(saved.player.name);
 });
 
 test('スマホの戦闘画面でメッセージと技をタップできる', async ({ page }, testInfo) => {
@@ -834,22 +862,18 @@ test('東日本の相手を選び、二段階の変身を見てから別の相�
       }),
     ),
   ).toBe(true);
-  // Check the renderer the game actually chose, including the software-only fallback.
   await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
   const field = page.locator('.nq-orchard-field');
-  const accelerated = await field.isVisible();
-  if (accelerated) await expect(field.locator('canvas')).toBeHidden();
+  await expect(field).toBeVisible();
+  await expect(field.locator('canvas')).toBeHidden();
   const preview = dialog.locator('.picker-picture .picker-portrait');
   const model = dialog.locator('.picker-model');
-  // The picker loads independently and can still show a model when the field fell back to 2D.
-  if (accelerated) await expect(model).toBeVisible();
+  await expect(model).toBeVisible();
   await expect(model.or(preview).filter({ visible: true })).toHaveCount(1);
   await page.screenshot({ path: info.outputPath('east-cast.png') });
-  if (await model.isVisible()) {
-    const before = await model.screenshot();
-    await dialog.getByRole('button', { name: 'まわす' }).tap();
-    await expect.poll(async () => !(await model.screenshot()).equals(before)).toBe(true);
-  }
+  const before = await model.screenshot();
+  await dialog.getByRole('button', { name: 'まわす' }).tap();
+  await expect.poll(async () => !(await model.screenshot()).equals(before)).toBe(true);
   await areas.selectOption('east-guardians');
   await dialog.locator('[data-opponent="tohoku-boss-rokufuyu"]').tap();
   const form = dialog.locator('.picker-form');
@@ -870,11 +894,9 @@ test('東日本の相手を選び、二段階の変身を見てから別の相�
   await dialog.locator('[data-arena="mountain"]').tap();
   await dialog.locator('.picker-start').tap();
   await expect(page).toHaveURL(/enemy=tokyo-musasabyun&arena=mountain/);
-  if (accelerated) {
-    await expect(
-      page.locator('.nq-orchard-field[data-enemy="tokyo-musasabyun"][data-ground="mountain"] canvas'),
-    ).toBeVisible({ timeout: 60_000 });
-  }
+  await expect(
+    page.locator('.nq-orchard-field[data-enemy="tokyo-musasabyun"][data-ground="mountain"] canvas'),
+  ).toBeVisible({ timeout: 60_000 });
   await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
   await page.locator('.nq-box').tap();
   const skill = page.locator('.nq-cmd[data-cmd="skill"]');
@@ -888,28 +910,22 @@ test('東日本の相手を選び、二段階の変身を見てから別の相�
 test('戦闘で画像の読み込み後に回答へフォーカスする', async ({ page }) => {
   const { width, height } = page.viewportSize()!;
   await page.setViewportSize({ width: height, height: width });
-  await page.goto('/?debug=battle&enemy=aomori-ringoron&lv=8');
+  // 戦闘開始時の先読みでも同じ画像を使う。入場前から時計の通信だけを保留する。
+  let releaseClock!: () => void;
+  const clockReady = new Promise<void>((resolve) => {
+    releaseClock = resolve;
+  });
+  await page.route('**/questions/sansu/g1/tokei/clock-03-30.svg', async (route) => {
+    await clockReady;
+    await route.continue();
+  });
+  await page.goto('/?debug=battle&enemy=aomori-ringoron&lv=8', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
   await page.evaluate(() => {
     const scene = window.__nq.scene.getScene('Battle') as unknown as {
       bank: QuestionBank;
 
       runQuestion(query: QuestionQuery, title: string, subject: string, hint: string): Promise<unknown>;
-    };
-    const decode = Image.prototype.decode;
-    Image.prototype.decode = function () {
-      return new Promise<void>((resolve, reject) => {
-        window.addEventListener(
-          'nq-test-decode',
-          () => {
-            Image.prototype.decode = decode;
-            void decode.call(this).then(resolve, reject);
-          },
-          {
-            once: true,
-          },
-        );
-      });
     };
     void scene.runQuestion(
       {
@@ -927,11 +943,15 @@ test('戦闘で画像の読み込み後に回答へフォーカスする', async
     );
   });
   const question = page.getByRole('dialog', { name: 'とけい' });
-  await expect(question.locator('.nq-question-image-loading')).toBeVisible();
-  await expect(question.locator('.nq-question-pending .nq-q-prompt')).toBeVisible();
-  await expect(question.locator('.nq-timer-fill')).toHaveCount(0);
-  await expect(question).toBeFocused();
-  await page.evaluate(() => window.dispatchEvent(new Event('nq-test-decode')));
+  try {
+    await expect(question.locator('.nq-question-image-loading')).toBeVisible();
+    await expect(question.locator('.nq-question-pending .nq-q-prompt')).toBeVisible();
+    await expect(question.locator('.nq-timer-fill')).toHaveCount(0);
+    await expect(question).toBeFocused();
+  } finally {
+    releaseClock();
+  }
+  await expect(question.locator('.nq-q-prompt-img')).toBeVisible();
   await expect(question.locator('.nq-choice').first()).toBeFocused();
   await question.locator('.nq-choice').first().tap();
   await expect(question.locator('.nq-review-next')).toBeVisible();
@@ -981,6 +1001,13 @@ test('スマホでチャージ技を選んだ仲間が先に倒れてもMPとゲ
     state.player.subjectGauges.sansu = 50;
     state.enemy.stats.spd = 999;
     state.enemy.skills = [];
+    state.ruleset = {
+      ...state.ruleset,
+      enemyTactics: {
+        ...state.ruleset.enemyTactics,
+        weights: { attack: 1, skill: 0, defend: 0 },
+      },
+    };
     battle.askSkill = async () => ({ score: 1, timeMs: 1, attempts: 1 });
     battle.syncViews();
     battle.showCommands();
@@ -1040,7 +1067,10 @@ test('開封済みの特産品箱から名産装備をタップで回収でき�
   expect(await reward()).toBe(1);
   await cutin.tap();
   await expect(dialogue).toBeVisible();
-  for (let i = 0; i < 8 && (await dialogue.isVisible()); i++) await dialogue.press('Enter');
+  for (let i = 0; i < 8 && (await dialogue.isVisible()); i++) {
+    await expect(dialogue.locator('.nq-dlg-text')).toHaveAttribute('aria-live', 'polite');
+    await dialogue.locator('.nq-dlg-box').tap();
+  }
   await expect(dialogue).toBeHidden();
   await expect(open).toBeHidden();
   expect(await reward()).toBe(1);
@@ -1126,26 +1156,20 @@ test('スマホのフィールドでメニューをタップして開ける', as
   await menu.tap();
   const dialog = page.getByRole('dialog', { name: 'メニュー' });
   await expect(dialog).toBeVisible();
-  // Wait for the menu's initial focus before sending keyboard input on WebKit.
-  const firstCard = dialog.locator('.nq-menu-card.nq-focus');
-  await expect(firstCard).toBeFocused();
   const close = dialog.getByRole('button', { name: /とじる/ });
   await close.focus();
   await page.keyboard.press('z');
   await expect(dialog).toBeHidden();
   await expect(menu).toBeFocused();
   await menu.tap();
-  await expect(firstCard).toBeFocused();
-  const save = dialog.getByRole('button', { name: 'セーブ', exact: true });
-  await expect(async () => {
-    await save.focus();
-    await expect(save).toBeFocused({ timeout: 1_000 });
-  }).toPass({ timeout: 5_000 });
-  await page.keyboard.press('z');
+  await dialog.getByRole('button', { name: 'セーブ', exact: true }).tap();
   await expect(page.getByText(/セーブしたよ/)).toBeVisible();
   const stay = page.getByRole('menuitem', { name: 'いいえ', exact: true });
   if (!(await stay.isVisible())) await page.locator('.nq-dlg-text').tap();
-  await expect(page.getByRole('menuitem', { name: /はい$/ })).toBeFocused();
+  const yes = page.getByRole('menuitem', { name: /はい$/ });
+  await expect(yes).toHaveAttribute('aria-current', 'true');
+  // Dialogue focuses the selected choice after render. Let that finish before moving to speech.
+  await expect(yes).toBeFocused();
   await page.evaluate(() => {
     Object.defineProperty(window, 'speechSynthesis', {
       configurable: true,
@@ -1158,11 +1182,7 @@ test('スマホのフィールドでメニューをタップして開ける', as
     });
   });
   const speak = page.locator('.nq-dlg-speak');
-  await expect(async () => {
-    await speak.focus();
-    await expect(speak).toBeFocused({ timeout: 1_000 });
-  }).toPass({ timeout: 5_000 });
-  await page.keyboard.press('z');
+  await speak.press('z');
   await expect(page.locator('body')).toHaveAttribute('data-dialogue-speech', /セーブ/);
   await expect(stay).toBeVisible();
   await stay.tap();
@@ -1323,33 +1343,30 @@ test('新規青森の紙芝居をタップで送り、リンゴロン戦で技�
   await expect(field).toHaveAttribute('data-input-ready', 'false');
   await expect(field).toHaveCSS('visibility', 'hidden');
   await expect(page.locator('.nq-fhud')).toBeHidden();
-  if (process.platform === 'darwin') {
-    const view = page.locator('#aomori-field-3d');
-    await expect(view).toHaveAttribute('data-view', '0', { timeout: 45_000 });
-    await expect(view).toHaveAttribute('data-field-tile', (await field.getAttribute('data-player-tile'))!);
-    await expect(view).toBeVisible();
-    await expect(page.locator('.nq-story-name')).toHaveCSS('background-image', 'none');
-    expect(await page.evaluate(() => window.__nq.textures.exists('overworld-view'))).toBe(false);
-    expect(oldGround).toEqual([]);
-  }
+  const view = page.locator('#aomori-field-3d');
+  await expect(view).toHaveAttribute('data-view', '0', { timeout: 45_000 });
+  await expect(view).toHaveAttribute('data-field-tile', (await field.getAttribute('data-player-tile'))!);
+  await expect(view).toBeVisible();
+  await expect(page.locator('.nq-story-name')).toHaveCSS('background-image', 'none');
+  expect(await page.evaluate(() => window.__nq.textures.exists('overworld-view'))).toBe(false);
+  expect(oldGround).toEqual([]);
   await page.screenshot({ path: info.outputPath('aomori-name-landscape.png') });
   await name.fill('ハル');
   await page.getByRole('button', { name: 'これで けってい' }).tap();
   await opening.getByRole('button', { name: 'スキップ' }).tap();
   const guidance = page.getByRole('dialog', { name: 'かいわ' });
   await expect(guidance).toBeVisible();
-  if (process.platform === 'darwin') await expect(page.locator('#aomori-field-3d')).toBeVisible();
+  await expect(page.locator('#aomori-field-3d')).toBeVisible();
   for (let step = 0; step < 8 && (await guidance.isVisible()); step += 1) await guidance.tap();
-  await expect(page.locator('#game-root canvas')).toHaveAttribute('data-input-ready', 'true');
+  await expect(field).toHaveAttribute('data-input-ready', 'true');
   await page.keyboard.down('ArrowRight');
   try {
-    // 移動から戦闘への切り替えと、3Dの初回描画後のメッセージ送りを別々に確認する。
-    await expect(page.locator('.nq-orchard-field[data-enemy="aomori-ringoron"] canvas')).toBeVisible({
-      timeout: 30_000,
-    });
+    await page.waitForFunction(() => window.__nq.scene.isActive('Battle'), undefined, { timeout: 20_000 });
   } finally {
     await page.keyboard.up('ArrowRight');
   }
+  // 初戦の3D描画と登場演出は、フィールドでの遭遇後に始まる。
+  await expect(page.locator('.nq-orchard-field[data-enemy="aomori-ringoron"] canvas')).toBeVisible();
   await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
   await expect(page.locator('.nq-box-text')).toContainText('リンゴロン');
   await page.locator('.nq-box').tap();

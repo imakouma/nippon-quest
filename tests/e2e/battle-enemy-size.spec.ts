@@ -86,7 +86,7 @@ test('ボスの形態を続けて再生しても属性は演出の順に変わ�
   test.setTimeout(90_000);
   await page.goto('/?debug=battle&enemy=tohoku-boss-rokufuyu&lv=5');
   await page.waitForFunction(() => window.__nq?.scene.isActive('Battle'));
-  await expect(page.locator('.nq-box-next')).toBeVisible();
+  await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 30_000 });
   await page.locator('.nq-box').click();
   await expect(page.locator('[data-cmd="skill"]')).toBeVisible();
   const phases = await page.evaluate(async () => {

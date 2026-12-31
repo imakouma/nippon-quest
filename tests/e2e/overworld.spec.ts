@@ -90,6 +90,17 @@ async function teleport(
   await page.waitForTimeout(750);
 }
 
+async function faceTarget(page: Page, key: 'ArrowUp' | 'ArrowRight', action: 'はなす' | 'あける') {
+  await page.keyboard.down(key);
+  try {
+    await expect(page.locator('#game-root canvas')).toHaveAttribute('data-last-movement', 'blocked');
+  } finally {
+    await page.keyboard.up(key);
+  }
+  // 振り向き・衝突の動作中は会話や調べる入力が無効になる。
+  await expect(page.getByRole('button', { name: action, exact: true })).toBeVisible();
+}
+
 async function interactByKeyAndTap(page: Page): Promise<void> {
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.locator('#game-root canvas').click({ position: { x: 480, y: 270 } });
@@ -129,6 +140,14 @@ async function areaMapHeroPosition(page: Page): Promise<{ x: number; y: number }
   const box = await hero.boundingBox();
   if (!box) throw new Error('県の地図で主人公の位置を取得できませんでした');
   await page.getByRole('button', { name: /とじる/ }).click();
+  // 地図を閉じた後、方向キーを離したフレームを挟むまで新しい移動は受け付けない。
+  await page.waitForFunction(() => {
+    const field = window.__nq.scene.getScene('Overworld') as Phaser.Scene & {
+      waitRelease: boolean;
+      inputLockUntil: number;
+    };
+    return !field.waitRelease && field.time.now >= field.inputLockUntil;
+  });
   return { x: box.x, y: box.y };
 }
 
@@ -264,129 +283,43 @@ test('フィールドと町を往復すると対応する入口へ配置され�
   await startField(page);
 
   const canvas = page.locator('canvas[data-player-tile]');
-  const townLayer = () =>
-    page.evaluate(() => {
-      const scene = window.__nq.scene.getScene('Overworld');
-      const layer = scene.children.list.find(
-        (child) =>
-          child.type === 'TilemapLayer' && (child as Phaser.Tilemaps.TilemapLayer).layer.name === 'town-view',
-      ) as Phaser.Tilemaps.TilemapLayer | undefined;
-      return layer ? layer.layer.data.flat().filter((tile) => tile.index >= 0).length : 0;
-    });
-  const waitForTransitionReady = () =>
-    expect
-      .poll(() =>
-        page.evaluate(
-          () => (window.__nq.scene.getScene('Overworld') as Phaser.Scene & { canWarp: boolean }).canWarp,
-        ),
-      )
-      .toBe(true);
-  expect(await townLayer()).toBe(0);
-  await waitForTransitionReady();
-  await page.keyboard.down('ArrowUp');
-  await expect(canvas).toHaveAttribute('data-player-tile', '25,35', { timeout: 15_000 });
-  await page.keyboard.up('ArrowUp');
-  await expect
-    .poll(async () => (await savedState(page)).progress, { timeout: 10_000 })
-    .toMatchObject({ currentMap: 'aomori-town', position: { x: 400, y: 560 } });
-  await skipArrivalStory(page);
-  await expect.poll(townLayer).toBeGreaterThan(0);
-  const presentation = await page.evaluate(() => {
-    const children = window.__nq.scene.getScene('Overworld').children.list;
-    const layers = children.filter(
-      (child) => child.type === 'TilemapLayer',
-    ) as Phaser.Tilemaps.TilemapLayer[];
-    const background = layers.find((layer) => layer.layer.name === 'background')!;
-    const town = layers.find((layer) => layer.layer.name === 'town-view')!;
-    return {
-      visible: town.visible,
-      alpha: town.alpha,
-      aboveBackground:
-        town.depth > background.depth ||
-        (town.depth === background.depth && children.indexOf(town) > children.indexOf(background)),
-      roof: town.getTileAt(11, 13)?.index,
-      paving: town.getTileAt(25, 19)?.index,
-    };
-  });
-  expect(presentation).toEqual({ visible: true, alpha: 1, aboveBackground: true, roof: 25, paving: 15 });
-  const treeStats = () =>
-    page.evaluate(() => {
-      const scene = window.__nq.scene.getScene('Overworld') as Phaser.Scene & {
-        map: Phaser.Tilemaps.Tilemap;
-      };
-      const original = scene.map.getLayer('decor')!.data;
-      const copy = scene.children.list.find(
-        (child) =>
-          child.type === 'TilemapLayer' &&
-          (child as Phaser.Tilemaps.TilemapLayer).layer.name === 'town-decor',
-      ) as Phaser.Tilemaps.TilemapLayer;
-      const trees = scene.children.list.filter(
-        (child) =>
-          child.type === 'Image' && (child as Phaser.GameObjects.Image).texture.key === 'town-tree-round',
-      ) as Phaser.GameObjects.Image[];
-      const coordinates = original
-        .flat()
-        .filter((tile) => tile.index === 32)
-        .map((tile) => ({ x: tile.x, y: tile.y }));
-      return {
-        expected: coordinates.length,
-        images: trees.length,
-        invalid: coordinates.filter(({ x, y }) => {
-          const matches = trees.filter(
-            (tree) => tree.x === x * 16 + 8 && tree.y === y * 16 + 15 && tree.depth === y * 16 + 8,
-          );
-          return copy.getTileAt(x, y)?.index !== undefined || matches.length !== 1;
-        }).length,
-      };
-    });
-  const initialTrees = await treeStats();
-  expect(initialTrees.expected).toBeGreaterThan(0);
-  expect(initialTrees).toEqual({
-    expected: initialTrees.expected,
-    images: initialTrees.expected,
-    invalid: 0,
-  });
-
-  await expect(canvas).toHaveAttribute('data-input-ready', 'true');
-  await waitForTransitionReady();
-  await page.keyboard.down('ArrowDown');
-  await expect(canvas).toHaveAttribute('data-player-tile', '61,68', { timeout: 15_000 });
-  await page.keyboard.up('ArrowDown');
-  expect(await townLayer()).toBe(0);
-  await expect
-    .poll(async () => (await savedState(page)).progress, { timeout: 10_000 })
-    .toMatchObject({ currentMap: 'aomori-field', position: { x: 976, y: 1088 } });
-
-  await expect(canvas).toHaveAttribute('data-input-ready', 'true');
-  await waitForTransitionReady();
-  await page.keyboard.down('ArrowUp');
-  await expect(canvas).toHaveAttribute('data-player-tile', '25,35', { timeout: 15_000 });
-  await page.keyboard.up('ArrowUp');
-  await expect
-    .poll(async () => (await savedState(page)).progress, { timeout: 10_000 })
-    .toMatchObject({ currentMap: 'aomori-town', position: { x: 400, y: 560 } });
-
-  for (let trip = 0; trip < 2; trip += 1) {
-    await expect(canvas).toHaveAttribute('data-input-ready', 'true');
-    await waitForTransitionReady();
-    await page.keyboard.down('ArrowDown');
-    await expect(canvas).toHaveAttribute('data-player-tile', '61,68', { timeout: 15_000 });
-    await page.keyboard.up('ArrowDown');
-    await expect(canvas).toHaveAttribute('data-input-ready', 'true');
-    await waitForTransitionReady();
-    await page.keyboard.down('ArrowUp');
-    await expect(canvas).toHaveAttribute('data-player-tile', '25,35', { timeout: 15_000 });
-    await page.keyboard.up('ArrowUp');
-    await expect.poll(treeStats).toEqual(initialTrees);
+  const field = page.locator('#aomori-field-3d');
+  const town = page.locator('#aomori-town-3d');
+  await expect(field).toBeVisible();
+  await expect(town).toHaveCount(0);
+  for (let trip = 0; trip < 4; trip++) {
+    for (const entering of [true, false]) {
+      await expect(canvas).toHaveAttribute('data-input-ready', 'true');
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () => (window.__nq.scene.getScene('Overworld') as Phaser.Scene & { canWarp: boolean }).canWarp,
+          ),
+        )
+        .toBe(true);
+      const key = entering ? 'ArrowUp' : 'ArrowDown';
+      const tile = entering ? '25,35' : '61,68';
+      await page.keyboard.down(key);
+      try {
+        await expect(canvas).toHaveAttribute('data-player-tile', tile, { timeout: 15_000 });
+      } finally {
+        await page.keyboard.up(key);
+      }
+      if (entering && trip === 0) await skipArrivalStory(page);
+      const view = entering ? town : field;
+      await expect(view).toHaveAttribute('data-field-tile', tile, { timeout: 30_000 });
+      await expect(view).toBeVisible();
+      await expect(entering ? field : town).toHaveCount(0);
+      await expect(canvas).toHaveCSS('opacity', '0');
+      await expect
+        .poll(async () => (await savedState(page)).progress, { timeout: 10_000 })
+        .toMatchObject({
+          currentMap: entering ? 'aomori-town' : 'aomori-field',
+          position: entering ? { x: 400, y: 560 } : { x: 976, y: 1088 },
+        });
+    }
   }
   await expect(canvas).toHaveAttribute('data-input-ready', 'true');
-  await waitForTransitionReady();
-  await page.keyboard.down('ArrowDown');
-  await expect(canvas).toHaveAttribute('data-player-tile', '61,68', { timeout: 15_000 });
-  await page.keyboard.up('ArrowDown');
-  await expect
-    .poll(async () => (await savedState(page)).progress, { timeout: 10_000 })
-    .toMatchObject({ currentMap: 'aomori-field', position: { x: 976, y: 1088 } });
 });
 
 test('フィールドとダンジョンを往復すると対応する入口へ配置される', async ({ page }) => {
@@ -417,7 +350,7 @@ test('船頭に頼んで県フィールドから離島へ移動する', async ({
     island: 'kyushu-okinawa',
   });
 
-  await page.keyboard.press('ArrowUp');
+  await faceTarget(page, 'ArrowUp', 'はなす');
   await interactByKeyAndTap(page);
   await expect(page.locator('.nq-dlg')).toBeVisible();
   await reachChoices(page);
@@ -484,14 +417,21 @@ test('fade 完了がなく連打されても fallback で一度だけ町へ移�
   await startField(page);
   await suppressFadeCompletionAndCountRestarts(page);
 
-  await walkOneTile(page, 'ArrowUp');
+  await walkOneTile(page, 'ArrowUp', [61, 68]);
+  // 2歩目が処理されて町の入口に着いたフレームで、画面切替中の連打を始める。
   await page.keyboard.down('ArrowUp');
-  await page.waitForTimeout(180);
-  await page.keyboard.up('ArrowUp');
+  try {
+    await page.waitForFunction(() => document.querySelector('canvas[data-player-tile="61,67"]'));
+  } finally {
+    await page.keyboard.up('ArrowUp');
+  }
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('Enter');
   await page.keyboard.press('ArrowUp');
 
+  // 初回の町の物語を終えて操作が戻ってから、到着地点の保存を検査する。
+  await skipArrivalStory(page);
+  await expect(page.locator('#aomori-town-3d')).toHaveAttribute('data-field-tile', '25,35');
   await expect
     .poll(async () => (await savedState(page)).progress, { timeout: 10_000 })
     .toMatchObject({ currentMap: 'aomori-town', position: { x: 400, y: 560 } });
@@ -571,22 +511,24 @@ test('名所はキーとタップで二重に起動せず、Enterで閉じた後
   await expect(page.locator('.nq-dlg')).toBeVisible();
   await finishDialogue(page);
 
+  await expect(page.locator('#game-root canvas')).toHaveAttribute('data-player-tile', '68,65');
   const lockedPosition = await areaMapHeroPosition(page);
-  await page.waitForTimeout(300);
-  await page.keyboard.down('ArrowRight');
-  await page.waitForTimeout(350);
-  await page.keyboard.up('ArrowRight');
-  await page.waitForTimeout(250);
+  // 移動中は地図を開けないため、右に1マス歩き終えてから位置を比べる。
+  await walkOneTile(page, 'ArrowRight', [69, 65]);
   const releasedPosition = await areaMapHeroPosition(page);
   expect(releasedPosition.x).toBeGreaterThan(lockedPosition.x);
 });
 
+async function faceFieldChest(page: Page): Promise<void> {
+  // 宝箱そのもののマスは動的 collision で復帰先にしない。左の道から右を向いて調べる。
+  await teleport(page, [122, 99]);
+  await faceTarget(page, 'ArrowRight', 'あける');
+}
+
 test('宝箱はキーとタップを重ねても報酬を一度だけ与え、完了後に再び調べられる', async ({ page }) => {
   test.setTimeout(180_000);
   await startField(page);
-  // 宝箱そのもののマスは動的 collision で復帰先にしない。左の道から右を向いて調べる。
-  await teleport(page, [122, 99]);
-  await page.keyboard.press('ArrowRight');
+  await faceFieldChest(page);
 
   await interactByKeyAndTap(page);
   await expect(page.locator('.nq-cutin')).toHaveCount(1);
@@ -614,11 +556,10 @@ test('宝箱はキーとタップを重ねても報酬を一度だけ与え、�
 test('所持上限の宝箱は入手できなかったことを表示する', async ({ page }) => {
   test.setTimeout(90_000);
   await startField(page);
-  await teleport(page, [122, 99]);
+  await faceFieldChest(page);
   await page.evaluate(() => {
     window.__nq.registry.get('game').inventory['aomori-ringo'] = Number.MAX_SAFE_INTEGER;
   });
-  await page.keyboard.press('ArrowRight');
   await interactByKeyAndTap(page);
   await page.locator('.nq-cutin').click();
   const dialogue = page.locator('.nq-dlg');
@@ -1061,7 +1002,10 @@ test('小1でも宿屋で小2の誤答を復習できる', async ({ page }) => {
   await seedFirstSaveSlot(page, game);
   await page.getByRole('menuitem', { name: 'つづきから' }).click();
   await page.getByRole('button', { name: /スロット 1/ }).click();
-  await expect(page.locator('canvas[data-player-tile]')).toHaveAttribute('data-player-tile', '6,19');
+  const field = page.locator('#game-root canvas');
+  await expect(field).toHaveAttribute('data-player-tile', '6,19', { timeout: 30_000 });
+  await expect(field).toHaveAttribute('data-input-ready', 'true', { timeout: 30_000 });
+  await expect(page.locator('#aomori-town-3d')).toHaveAttribute('data-field-tile', '6,19');
   await page.getByRole('button', { name: 'はなす', exact: true }).click();
   await reachChoices(page);
   await page.getByRole('menuitem', { name: 'ふくしゅうして とまる' }).click();

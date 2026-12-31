@@ -118,7 +118,16 @@ test('物語画面は読みやすい操作部と現在位置を持つ', async ({
   await page.goto('/?resetSaves=1');
   await page.getByRole('menuitem', { name: /はじめから/ }).click();
   await page.getByRole('button', { name: /スロット 1/ }).click();
-  await page.getByRole('button', { name: 'はじめる' }).click();
+  // 自動送り後のコマと取り違えないよう、開始操作と同時にブラウザ内で初期位置を記録する。
+  const [initialIndex] = await Promise.all([
+    page.waitForFunction(
+      () => document.querySelector('.nq-cutscene')?.getAttribute('data-scene-index'),
+      undefined,
+      { timeout: 30_000 },
+    ),
+    page.getByRole('button', { name: 'はじめる' }).click(),
+  ]);
+  expect(await initialIndex.jsonValue()).toBe('0');
 
   const story = page.getByRole('dialog', { name: 'ものがたりの シーン' });
   const skip = story.getByRole('button', { name: 'スキップ' });
@@ -130,6 +139,14 @@ test('物語画面は読みやすい操作部と現在位置を持つ', async ({
   await expect(story.locator('.nq-cutscene-advance')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(auto).toBeFocused();
+  // 初期位置とは別に、オートを止めた時点のコマと読み上げ用の現在位置を照合する。
+  await expect(auto).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Enter');
+  await expect(auto).toHaveAttribute('aria-pressed', 'false');
+  const pausedIndex = (await story.getAttribute('data-scene-index'))!;
+  const progress = story.getByRole('progressbar');
+  await expect(progress).toHaveAttribute('aria-valuemin', '1');
+  await expect(progress).toHaveAttribute('aria-valuenow', String(Number(pausedIndex) + 1));
   const skipBox = await skip.boundingBox();
   expect(skipBox).not.toBeNull();
   expect(skipBox!.height).toBeGreaterThanOrEqual(48);
@@ -140,18 +157,13 @@ test('物語画面は読みやすい操作部と現在位置を持つ', async ({
   expect(
     Number.parseFloat(await auto.evaluate((node) => getComputedStyle(node).fontSize)),
   ).toBeGreaterThanOrEqual(16);
-  await expect(auto).toHaveAttribute('aria-pressed', 'true');
-  await page.keyboard.press('Enter');
-  await expect(auto).toHaveAttribute('aria-pressed', 'false');
-  await expect(story).toHaveAttribute('data-scene-index', '0');
-  const progress = story.getByRole('progressbar');
-  await expect(progress).toHaveAttribute('aria-valuemin', '1');
-  await expect(progress).toHaveAttribute('aria-valuenow', '1');
+  await expect(story).toHaveAttribute('data-scene-index', pausedIndex);
   await page.screenshot({ path: '/tmp/nihonquest-cutscene-accessible.png' });
 });
 
 test('メニューと保護者画面はモーダルとしてフォーカスを管理する', async ({ page }) => {
-  test.setTimeout(90_000);
+  // CI で全国図鑑の操作記録を取ると、1回のキー入力と要素の照合に各約3秒かかる。
+  test.setTimeout(process.env.CI && process.env.E2E_PRODUCTION_BUILD === '1' ? 180_000 : 90_000);
   await startGame(page);
   const opener = page.getByRole('button', { name: 'メニュー' });
   const openerBox = await opener.boundingBox();
@@ -278,6 +290,12 @@ test('バトル画面は狭い表示でもステージ内に収まる', async ({
   await expect(enemyWindow.locator('.level')).toHaveText('Lv.8');
   const message = page.locator('.nq-box');
   const partyWindow = plates.getByRole('region', { name: 'ハル' });
+  expect(
+    Number.parseFloat(
+      await enemyWindow.locator('.level').evaluate((node) => getComputedStyle(node).fontSize),
+    ),
+  ).toBeGreaterThanOrEqual(12);
+  await expect(enemyWindow.getByRole('meter', { name: 'リンゴロン HP' })).toContainText('/');
   await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 10_000 });
   const messageBox = await message.boundingBox();
   expect(messageBox).not.toBeNull();

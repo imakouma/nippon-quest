@@ -35,10 +35,8 @@ export function mountPracticeTown(
   let frame = 0;
   let dirty = true;
   let last = 0;
-  const resize = new ResizeObserver(() => {
-    dirty = true;
-  });
-  resize.observe(canvas);
+  let width = 0;
+  let height = 0;
   const next = () => {
     const input = direction.current ?? stepDirection.current;
     stepDirection.current = null;
@@ -48,13 +46,23 @@ export function mountPracticeTown(
     const dt = Math.min(now - last, 64);
     last = now;
     if (!document.hidden && canvas.clientWidth && canvas.clientHeight) {
+      if (width !== canvas.clientWidth || height !== canvas.clientHeight) {
+        width = canvas.clientWidth;
+        height = canvas.clientHeight;
+        dirty = true;
+      }
       const before = walk.facing;
       const moving = walk.moving;
       walk.advance(dt, next);
       if (dirty || moving || walk.moving || before !== walk.facing) {
-        view.frame(now, { ...walk.position(), facing: walk.facing, moving: walk.moving, phase: walk.phase });
-        canvas.dataset.practiceTile = [walk.tile.x, walk.tile.z].join(',');
-        dirty = false;
+        // A software renderer can skip the last step. Retry until the resting pose is on screen.
+        dirty = !view.frame(now, {
+          ...walk.position(),
+          facing: walk.facing,
+          moving: walk.moving,
+          phase: walk.phase,
+        });
+        if (!dirty) canvas.dataset.practiceTile = [walk.tile.x, walk.tile.z].join(',');
       }
     }
     frame = requestAnimationFrame(paint);
@@ -68,7 +76,6 @@ export function mountPracticeTown(
   return () => {
     canvas.removeEventListener('webglcontextlost', lost);
     cancelAnimationFrame(frame);
-    resize.disconnect();
     view.dispose();
   };
 }

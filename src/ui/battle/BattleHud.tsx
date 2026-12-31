@@ -9,7 +9,7 @@ import { MonsterThumbnail } from '../orchardBattle/MonsterThumbnail';
  * ロジックは持たない。HudStore を読んで描き、操作は store.dispatch() で Battle シーンへ返す。
  */
 import type { JSX } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { SubjectChip } from '../chips';
 import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
@@ -69,7 +69,8 @@ function CommandWindow({ s, store }: { s: HudState; store: HudStore }) {
             data-cmd={c.kind}
             onFocus={() => s.cursor !== i && store.set({ cursor: i })}
             onPointerMove={() => s.cursor !== i && store.set({ cursor: i })}
-            onClick={() =>
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true });
               pickBattleHudOption({
                 key: c.kind,
                 disabled: c.disabled,
@@ -78,8 +79,8 @@ function CommandWindow({ s, store }: { s: HudState; store: HudStore }) {
                   c.kind === 'item' || c.kind === 'swap'
                     ? () => store.dispatch({ t: 'command', kind: c.kind })
                     : undefined,
-              })
-            }
+              });
+            }}
           >
             <Cursor on={focused} />
             <PixelIcon name={`cmd-${c.kind}`} scale={2} />
@@ -365,12 +366,9 @@ export function BattleHud({ store }: { store: HudStore }) {
 
   // 見た目のカーソルだけでなく実フォーカスも同期し、矢印操作中の選択位置を
   // キーボード利用者と読み上げソフトへ確実に伝える。
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (s.menu === 'none' || s.question || s.result) return;
-    const frame = requestAnimationFrame(() => {
-      battleRef.current?.querySelector<HTMLElement>('button.nq-focus')?.focus();
-    });
-    return () => cancelAnimationFrame(frame);
+    battleRef.current?.querySelector<HTMLElement>('button.nq-focus')?.focus();
   }, [s.cursor, s.menu, s.chargeSkills, s.skillDetails, s.question, s.result]);
 
   const onStageClick = (e: JSX.TargetedMouseEvent<HTMLDivElement>) => {
@@ -417,6 +415,9 @@ export function BattleHud({ store }: { store: HudStore }) {
           {s.menu === 'commands' && (
             <div class="nq-bottom-command-slot">
               <CommandWindow s={s} store={store} />
+              <div class="nq-command-notice" role="status">
+                {s.commandNotice && <RubyLabel text={s.commandNotice} class="nq-win" />}
+              </div>
             </div>
           )}
           {s.menu !== 'commands' && <div class="nq-bottom-command-spacer" aria-hidden="true" />}

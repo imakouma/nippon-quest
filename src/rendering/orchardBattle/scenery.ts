@@ -30,7 +30,7 @@ export function sky() {
   m.ell('#ffffff', 0, 0, 0, 83, 83, 83, 0, 0, 0, 36);
   return m;
 }
-export function horizon() {
+export function horizon(software = false) {
   const m = model(),
     rng = createRng('mount-iwaki');
   // Irregular ridge lines and a split volcanic summit behind the orchard.
@@ -60,7 +60,7 @@ export function horizon() {
         m.face(color, a, b, c, d);
       }
   }
-  for (let i = 0; i < 390; i++) {
+  for (let i = 0; i < (software ? 90 : 390); i++) {
     const a = rng.next() * PI * 2,
       r = 19 + rng.next() * 11,
       x = sin(a) * r,
@@ -232,11 +232,11 @@ export function orchard() {
   }
   return m;
 }
-export function grasses(lakeshore = false) {
+export function grasses(lakeshore = false, software = false) {
   const m = model(),
     r = createRng('breeze'),
     rand = r.next;
-  for (let i = 0; i < 13600; i++) {
+  for (let i = 0; i < (software ? 1700 : 13600); i++) {
     const x = rand() * 35 - 17.5,
       z = rand() * 29 - 19;
     const patch = 0.55 * sin(x * 0.94 + z * 0.42) + 0.3 * cos(z * 1.25) + 0.21 * sin(2.85 * x - z);
