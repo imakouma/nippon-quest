@@ -23,7 +23,7 @@ import { accountSession } from './core/state/accountSession';
 import { AutosaveCoordinator } from './core/state/autosave';
 import { barberPreview, equipmentPreview, isOrchardPreview } from './scenes/battle/orchardSelection';
 import { GROUNDS } from './core/world/ground';
-import { setSfxVolume } from './ui/sfx';
+import { resumeGameAudio, setSfxVolume } from './ui/sfx';
 import { music } from './ui/bgm';
 import { bundledFetchReader, loadContent, type ContentIndex } from './core/content/loader';
 import type { QuestionBank } from './questions/engine/bank';
@@ -53,7 +53,7 @@ const DEV_NEW_GAME = { name: 'ハル', grade: 1 } as const;
 
 /**
  * ?debug=battle[&enemy=<monsterId>][&lv=<n>][&zone=dungeon][&ground=beach][&battleView=3d]
- * でタイトルを飛ばしてすぐバトル（確認・E2E 用）。battleView=3d はローカルの対戦相手・背景選択を開く。
+ * でタイトルを飛ばしてすぐバトル（確認・E2E 用）。battleView=3d はセーブを変更しない体験戦を開く。
  * ground は フィールドの 地面（src/core/world/ground.ts）ごとの 背景を 見る ため
  */
 const params = new URLSearchParams(location.search);
@@ -75,8 +75,8 @@ const debugBattle =
       }
     : null;
 
-// The local 3D showcase uses the real battle scene without replacing the player's save.
-const orchardPreview = isOrchardPreview(new URL(location.href), import.meta.env.DEV);
+// The 3D practice battle uses the real battle scene without replacing the player's save.
+const orchardPreview = isOrchardPreview(new URL(location.href));
 const barberLook = barberPreview(new URL(location.href));
 const tryingGear = equipmentPreview(new URL(location.href));
 const tryingLook = barberLook || tryingGear;
@@ -522,8 +522,16 @@ setInterval(flushVisiblePlayTime, 60_000);
 let inBackground = false;
 let windowFocused = document.hasFocus();
 let anotherPagePlaying = false;
+let savesReady = false;
+let hasMusicInput = false;
 const musicChannel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('nq:bgm');
-const syncMusicFocus = () => music.setSuspended(inBackground || !windowFocused || anotherPagePlaying);
+// 自動フォーカスや起動中のタップだけでは音源を開かない。待機中の選曲は最後の一曲だけ再生する。
+const syncMusicFocus = () =>
+  music.setSuspended(!savesReady || !hasMusicInput || inBackground || !windowFocused || anotherPagePlaying);
+game.events.once('title:saves-ready', () => {
+  savesReady = true;
+  syncMusicFocus();
+});
 const claimMusicFocus = () => {
   if (document.visibilityState !== 'visible' || inBackground) return;
   windowFocused = true;
@@ -541,8 +549,13 @@ window.addEventListener('blur', () => {
   syncMusicFocus();
 });
 window.addEventListener('focus', claimMusicFocus);
-window.addEventListener('pointerdown', claimMusicFocus, { capture: true });
-window.addEventListener('keydown', claimMusicFocus, { capture: true });
+const onMusicInput = () => {
+  hasMusicInput = true;
+  resumeGameAudio();
+  claimMusicFocus();
+};
+window.addEventListener('pointerup', onMusicInput, { capture: true });
+window.addEventListener('keydown', onMusicInput, { capture: true });
 const enterBackground = () => {
   if (inBackground) return;
   inBackground = true;

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import type { RegionBoss } from '../../src/scenes/overworld/sceneTypes';
 import { advanceQuestionFeedback } from './helpers/questionReview';
 
 /**
@@ -17,6 +18,39 @@ async function start(page: Page, lv: number, forceRecruit = false): Promise<void
   await expect(page.locator('.nq-bottom-rail')).toBeVisible();
   await expect(page.locator('.nq-bottom-command-slot')).toBeVisible();
 }
+
+test('使えない道具と交代の理由を、コマンドを閉じずに読める', async ({ page }) => {
+  test.setTimeout(90_000);
+  await start(page, 1);
+  await page.evaluate(() => {
+    const battle = window.__nq.scene.getScene('Battle') as unknown as {
+      state: { ally: { items: Record<string, number> } };
+      showCommands(): void;
+    };
+    battle.state.ally.items = {};
+    battle.showCommands();
+  });
+  const commands = page.locator('.nq-cmdwin');
+  const status = page
+    .getByRole('status')
+    .filter({ hasText: /どうぐが ないよ|いれかえられる なかまが いないよ/ });
+  await expect(status).toHaveCount(0);
+  for (const [command, reason] of [
+    ['item', 'どうぐが ないよ'],
+    ['swap', 'いれかえられる なかまが いないよ'],
+  ] as const) {
+    const button = commands.locator(`[data-cmd="${command}"]`);
+    await expect(button).toHaveAttribute('aria-disabled', 'true');
+    await button.focus();
+    await page.keyboard.press('z');
+    await expect(status).toHaveText(reason);
+    await expect(button).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(status).toHaveCount(0);
+  }
+  await commands.locator('[data-cmd="skill"]').click();
+  await expect(page.locator('.nq-menu-skill')).toBeVisible();
+});
 
 test('戦闘メッセージの自動送りはタブの復帰まで待つ', async ({ page }) => {
   await page.clock.install();
@@ -37,7 +71,7 @@ test('戦闘メッセージの自動送りはタブの復帰まで待つ', async
     page.locator('.nq-box').boundingBox(),
   ]);
   expect(box!.x - stage!.x).toBeCloseTo(stage!.x + stage!.width - box!.x - box!.width, 0);
-  expect(box!.width / stage!.width).toBeGreaterThan(0.96);
+  expect(box!.width).toBeCloseTo((stage!.width * (960 - 2 * 166)) / 960, 0);
   const visibility = (state: 'hidden' | 'visible') =>
     page.evaluate((value) => {
       Object.defineProperty(document, 'visibilityState', { configurable: true, value });
@@ -126,6 +160,23 @@ async function fieldRuntime(page: Page): Promise<{
   });
 }
 
+async function nebutaFieldMarker(page: Page) {
+  return page.evaluate(() => {
+    const field = window.__nq.scene.getScene('Overworld') as Phaser.Scene & {
+      regionBosses: Map<number, RegionBoss>;
+    };
+    const nebuta = [...field.regionBosses.values()].find(({ regionId }) => regionId === 'nebuta');
+    const part = nebuta?.boss.parts[0] as Phaser.GameObjects.Image | Phaser.GameObjects.Sprite | undefined;
+    if (!part) return null;
+    return {
+      texture: part.texture.key,
+      visible: part.active && part.visible,
+      idle: 'anims' in part && part.anims.isPlaying ? part.anims.currentAnim?.key : null,
+      position: [part.x, part.y],
+    };
+  });
+}
+
 async function useFirstAvailableSkill(page: Page): Promise<void> {
   await page.locator('.nq-cmd[data-cmd="skill"]').click({ timeout: 2_000 });
   const skill = page.locator('[data-skill]:not(.nq-opt-off)').first();
@@ -140,8 +191,21 @@ test('バトル：報酬のあとに、キャラが動く仲間加入演出を�
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
   await start(page, 1, true);
-  await expect(page.locator('.nq-cmd[data-cmd="skill"]')).toBeVisible({ timeout: 20_000 });
+  // ゲームが保存したコマンド待ちの戦闘を、通常の「つづきから」で開き直す。
+  const legacyRequests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/assets/sprites/')) legacyRequests.push(request.url());
+  });
+  await page.goto('/');
+  await page.getByRole('menuitem', { name: 'つづきから' }).click();
+  await page.getByRole('button', { name: /スロット 1/ }).click();
+  await expect(page.locator('.nq-box-text')).toContainText('リンゴロン', { timeout: 30_000 });
+  await expect(page.locator('.nq-box-next')).toBeVisible();
+  await page.locator('.nq-box').click();
+  await expect(page.locator('.nq-cmd[data-cmd="skill"]')).toBeVisible();
 
+  const markerPosition = (await nebutaFieldMarker(page))?.position;
+  expect(markerPosition).toBeDefined();
   const deadline = Date.now() + 180_000;
   while (Date.now() < deadline && !(await page.locator('.nq-result').isVisible())) {
     // 自分の ターンが 来たら わざを選んで1問答える。タップ待ちの 文は すすめる
@@ -195,6 +259,14 @@ test('バトル：報酬のあとに、キャラが動く仲間加入演出を�
   expect(await page.evaluate(() => window.__nq.registry.get('game').party.owned)).toHaveLength(0);
   await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible({ timeout: 10_000 });
   await expect
+    .poll(() => nebutaFieldMarker(page), { timeout: 15_000 })
+    .toEqual({
+      texture: 'mon.animation.aomori-nebuta-musha.v1',
+      visible: true,
+      idle: 'mon.animation.aomori-nebuta-musha.v1.idle',
+      position: markerPosition,
+    });
+  await expect
     .poll(() => fieldRuntime(page))
     .toEqual({
       active: true,
@@ -218,6 +290,7 @@ test('バトル：報酬のあとに、キャラが動く仲間加入演出を�
       }),
     )
     .toBe(false);
+  expect(legacyRequests).toEqual([]);
   expect(errors).toEqual([]);
 });
 
@@ -255,8 +328,13 @@ test('バトル：敗北表示ではセーブ全体を複製せず、閉じて�
   const result = page.locator('.nq-result-defeat');
   await expect(result).toContainText(String(lost));
   expect(await page.evaluate(() => window.__nq.registry.get('game').player.gold)).toBe(before);
-  await result.getByRole('button').click();
-  await expect(page.locator('.nq-battle')).toHaveCount(0);
+  const close = result.getByRole('button');
+  await expect(close).toBeFocused();
+  // 段階的な拡大演出中はクリック位置が移動する。
+  await expect(result).toHaveCSS('transform', 'none');
+  await close.click();
+  await expect(result).toHaveCount(0, { timeout: 10_000 });
+  await expect(page.locator('.nq-battle')).toHaveCount(0, { timeout: 20_000 });
   expect(await page.evaluate(() => window.__nq.registry.get('game').player.gold)).toBe(before - lost);
 });
 
@@ -274,9 +352,17 @@ test('バトル：重複した敗北通知でも一度だけ再起動し、フ�
     const encounterId = overworld.encounters.active?.id;
     if (!encounterId) throw new Error('active encounter がありません');
     const event = { encounterId, result: { outcome: 'defeat', goldLost: 0 } };
+    const restart = overworld.scene.restart.bind(overworld.scene);
+    let restarts = 0;
+    overworld.scene.restart = (data) => {
+      document.body.dataset.defeatRestarts = String(++restarts);
+      return restart(data);
+    };
     const state = game.registry.get('game');
+    // Resume a journey after its opening. Otherwise the name prompt owns input on return.
     game.registry.set('game', {
       ...state,
+      progress: { ...state.progress, counters: { ...state.progress.counters, 'story.prologue': 1 } },
       battle: { ...state.battle, active: null },
     });
     game.events.emit('battle:end', event);
@@ -284,7 +370,16 @@ test('バトル：重複した敗北通知でも一度だけ再起動し、フ�
   });
 
   await expect(page.locator('.nq-battle')).toHaveCount(0, { timeout: 20_000 });
-  await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible({ timeout: 20_000 });
+  // The previous HUD can reappear before the new scene and its 3D field are ready.
+  await expect(page.locator('body')).toHaveAttribute('data-defeat-restarts', '1', { timeout: 20_000 });
+  const field = page.locator('#aomori-field-3d');
+  await expect(field).toHaveAttribute('data-field-tile', /^\d+,\d+$/, { timeout: 45_000 });
+  await expect(field).toBeVisible();
+  await expect(page.locator('#game-root canvas')).toHaveAttribute('data-input-ready', 'true', {
+    timeout: 20_000,
+  });
+  await expect(page.getByRole('button', { name: 'メニュー' })).toBeVisible();
+  await expect(page.locator('body')).toHaveAttribute('data-defeat-restarts', '1');
   await expect
     .poll(() => fieldRuntime(page))
     .toEqual({
@@ -385,8 +480,15 @@ test('バトル：左右の操作枠とモデルに追従するHP表示がステ
   await expect(page.locator('.nq-box')).toHaveCount(0);
   await expect(page.locator('.nq-foe-row')).toHaveCount(0);
   await expect(page.locator('.orchard-plates').getByRole('meter')).toHaveCount(2);
-  await expect(page.locator('.nq-foe-hp')).toBeHidden();
-  await expect(page.locator('.nq-ally-hp')).toBeHidden();
+  await expect(
+    page.locator('.nq-foe-hp, .nq-foe-level, .nq-ally-hp, .nq-ally-lv, .nq-bottom-command-spacer'),
+  ).toHaveCount(0);
+  await expect(page.locator('.nq-cmdwin .nq-orchard-icon')).toHaveCount(4);
+  await expect(
+    page.locator(
+      '.nq-cmdwin :is(.nq-picon, .nq-cur), .nq-charge-frame, .nq-charge-bars, .nq-charge-subjects',
+    ),
+  ).toHaveCount(0);
   expect(foe!.width).toBeCloseTo(party!.width, 0);
   expect(foeHp!.width).toBeCloseTo(heroHp!.width, 0);
   expect(foeHp!.height).toBeCloseTo(heroHp!.height, 0);
@@ -440,29 +542,32 @@ test('バトル：左右の操作枠とモデルに追従するHP表示がステ
   await expect(page.locator('.nq-cmd[data-cmd="skill"]')).toBeVisible();
 });
 
-test('バトル：ボスのHP枠は敵の頭上に中央揃えし、会話枠と重ならない', async ({ page }) => {
+test('バトル：ボスのHP枠は敵に追従し、会話枠と重ならない', async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto('/?debug=battle&enemy=aomori-midboss-nebuta-taisho&lv=5');
-  await expect(page.locator('.nq-panel-boss')).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('.nq-panel-boss .nq-boss-tag')).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('.orchard-plates .status.enemy')).toBeVisible();
   await expect(page.locator('.nq-box')).toBeVisible();
 
   const [panel, message] = await Promise.all([
-    page.locator('.nq-panel-boss').boundingBox(),
+    page.locator('.orchard-plates .status.enemy').boundingBox(),
     page.locator('.nq-box').boundingBox(),
   ]);
 
   expect(panel).not.toBeNull();
   expect(message).not.toBeNull();
-  expect(panel!.x + panel!.width / 2).toBeCloseTo(300, 0);
+  const stage = await page.locator('.nq-battle').boundingBox();
+  expect(panel!.x).toBeGreaterThan(stage!.x + stage!.width / 2);
+  expect(panel!.x + panel!.width).toBeLessThanOrEqual(stage!.x + stage!.width);
   expect(message!.y - (panel!.y + panel!.height)).toBeGreaterThanOrEqual(8);
   await expect(page.locator('.nq-box-next')).toBeVisible();
   await page.locator('.nq-box').click();
-  const foeHp = await page.locator('.nq-foe .nq-bar-hp').boundingBox();
-  const heroHp = await page.locator('.nq-ally-hero .nq-bar-hp').boundingBox();
-  expect(foeHp!.width).toBeGreaterThan(heroHp!.width);
-  expect(foeHp!.height).toBeGreaterThan(heroHp!.height);
-  const gauge = await page.locator('.nq-foe-hp').evaluate((row) => {
-    const bar = row.querySelector<HTMLElement>('.nq-bar')!;
+  const foeHp = await page.locator('.orchard-plates .enemy').getByRole('meter').boundingBox();
+  const heroHp = await page.locator('.orchard-plates .player').getByRole('meter').boundingBox();
+  expect(foeHp!.width).toBeCloseTo(heroHp!.width, 0);
+  expect(foeHp!.height).toBeCloseTo(heroHp!.height, 0);
+  const gauge = await page.locator('.orchard-plates .enemy .stats').evaluate((row) => {
+    const bar = row.querySelector<HTMLElement>('[role="meter"]')!;
     return {
       rowWidth: row.clientWidth,
       barWidth: bar.offsetWidth,
@@ -480,7 +585,7 @@ test('バトル：矢印で選んだコマンドへ実フォーカスが追従�
   const skill = page.locator('.nq-cmd[data-cmd="skill"]');
   const item = page.locator('.nq-cmd[data-cmd="item"]');
   await expect(page.getByRole('menu', { name: 'コマンド' })).toBeVisible();
-  await expect(page.locator('.nq-cmd[data-cmd="swap"] .nq-off')).toHaveCSS('color', 'rgb(163, 170, 187)');
+  await expect(page.locator('.nq-cmd[data-cmd="swap"] .nq-off')).toHaveCSS('color', 'rgb(191, 206, 217)');
   await expect(skill).toBeFocused({ timeout: 10_000 });
   await page.keyboard.press('ArrowRight');
   await expect(item).toBeFocused();
@@ -496,8 +601,12 @@ test('バトル：戻るキーを押し直すまで技一覧が閉じない', as
   const details = page.locator('#nq-skill-details');
   await expect(skills).toBeVisible();
   const detailsToggle = page.locator('.nq-skill-details-toggle');
+  // 一覧を開いた時と詳細を開いた時に、選択中のわざへフォーカスが移る。
+  const selectedSkill = skills.locator('[data-skill][aria-current="true"]');
+  await expect(selectedSkill).toBeFocused();
   await detailsToggle.press('z');
   await expect(details).toBeVisible();
+  await expect(selectedSkill).toBeFocused();
   await detailsToggle.press('z');
   await expect(details).toHaveCount(0);
   await expect(page.locator('.nq-bq')).toHaveCount(0);

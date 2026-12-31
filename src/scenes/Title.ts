@@ -7,6 +7,7 @@ import { SLOTS, type SlotId, type SlotSummary } from '../core/state/save';
 import { loadTitleSaves } from './title/saveCheck';
 import type { GameState } from '../core/state/schema';
 import { t } from '../ui/i18n';
+import { stripRuby } from '../ui/ruby';
 import { attachSceneMusic } from './shared/music';
 import { TitleMenu } from '../ui/title/TitleMenu';
 import { NewGameSetup } from '../ui/title/NewGameSetup';
@@ -107,8 +108,8 @@ export class TitleScene extends Phaser.Scene {
     }
     render(
       h(TitleMenu, {
-        title: t('title'),
-        titleEnglish: t('ui.titleEnglish'),
+        title: stripRuby(t('title')),
+        titleEnglish: t('titleEn'),
         tagline: t('ui.tagline'),
         items: [
           { label: t('ui.newGame'), disabled: !this.saveChecked || accountSession().blocked },
@@ -133,6 +134,14 @@ export class TitleScene extends Phaser.Scene {
     );
   }
 
+  private acceptSaves(slots: SlotSummary[]): void {
+    this.slots = slots;
+    this.hasSave = slots.some((slot) => slot.exists);
+    this.saveChecked = true;
+    this.saveCheckFailed = false;
+    this.game.events.emit('title:saves-ready');
+  }
+
   private async checkSave(loading = loadTitleSaves()): Promise<void> {
     const firstCheck = !this.saveChecked;
     const sequence = ++this.saveCheckSequence;
@@ -141,13 +150,11 @@ export class TitleScene extends Phaser.Scene {
     if (this.scene.isActive() && this.menuView === 'main') this.mountMenu();
     const finished = await settlesWithin(loading, SAVE_CHECK_TIMEOUT_MS);
     if (sequence !== this.saveCheckSequence) return;
-    this.saveChecked = finished !== null;
-    this.saveCheckFailed = finished === null;
-    if (finished) {
-      this.slots = finished;
-      this.hasSave = finished.some((slot) => slot.exists);
+    if (finished) this.acceptSaves(finished);
+    else {
+      this.saveCheckFailed = true;
+      console.error('[title] セーブデータを確認できませんでした');
     }
-    if (!finished) console.error('[title] セーブデータを確認できませんでした');
     if (this.scene.isActive() && !this.starting && this.menuView === 'main') {
       this.mountMenu();
       if (
@@ -159,10 +166,7 @@ export class TitleScene extends Phaser.Scene {
     if (!finished) {
       void loading.then((slots) => {
         if (!slots || sequence !== this.saveCheckSequence) return;
-        this.slots = slots;
-        this.hasSave = slots.some((slot) => slot.exists);
-        this.saveChecked = true;
-        this.saveCheckFailed = false;
+        this.acceptSaves(slots);
         if (this.scene.isActive() && !this.starting && this.menuView === 'main') this.mountMenu();
       });
     }

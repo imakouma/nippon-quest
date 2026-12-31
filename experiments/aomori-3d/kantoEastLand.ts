@@ -134,10 +134,11 @@ export function boardwalk(boat: boolean) {
     for (let i = -4; i <= 4; i++) {
       const x = i * 0.49;
       for (const s of sides) m.post(0x918877, x, 0.476, s * 0.41, 0.132, 0.761);
-      m.box(wood, x, 0.869, 0, 0.473, 0.094, 1.025);
+      m.box(wood, x, 0.869, 0, 0.493, 0.094, 1.025);
     }
     for (const s of sides) m.box(ivory, 0, 1.068, s * 0.418, 4.273, 0.063, 0.082);
   }
+  if (!boat) return m.bridgeEnds(2.19, 0.916, 1.025);
   return m;
 }
 

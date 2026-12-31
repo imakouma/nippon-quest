@@ -1,3 +1,4 @@
+import { placeBoss } from '../../../experiments/aomori-3d/actorClearance';
 import { show3dError } from '../../ui/require3d';
 import type { DungeonRoute } from '../../shared/walkDungeons';
 import type { TownId } from '../../shared/walkTowns';
@@ -223,6 +224,7 @@ function createLayer(
         // The ferry sprite stands on the first plank, just above the shoreline.
         const foot = outdoor && npcId === 'ferry' ? view.height(x, z) + 0.115 : 0;
         resident.root.position.set(x, foot, z);
+        view.placeResident?.(resident.root.position);
         const frame = Number(actor.frame.name);
         const heading =
           npcId === 'ferry' && Math.hypot(player.x - x, player.y - z) < 3
@@ -273,7 +275,8 @@ function createLayer(
           const tileX = Math.round(x);
           const tileZ = Math.round(z);
           model.position.set(tileX, view.dungeon ? elevation * 0.35 : view.height(tileX, tileZ), tileZ);
-          model.rotation.y = Math.atan2(player.x - tileX, player.y - tileZ);
+          placeBoss(model, view.bossScenery, view.bossProps);
+          model.rotation.y = Math.atan2(player.x - model.position.x, player.y - model.position.z);
           shadowHeading.set(model, model.rotation.y);
           view.refreshShadows();
         }

@@ -39,9 +39,16 @@ export class FieldInputController {
         'W' | 'A' | 'S' | 'D',
         Phaser.Input.Keyboard.Key
       >;
+      // Phaser は同じフレームで次のキーを受けると、キューの過去のイベントも再通知する。
+      const handledPresses = new WeakSet<KeyboardEvent>();
+      const isNewPress = (event: KeyboardEvent) => {
+        if (event.repeat || event.defaultPrevented || handledPresses.has(event)) return false;
+        handledPresses.add(event);
+        return true;
+      };
       for (const event of ['keydown-SPACE', 'keydown-ENTER', 'keydown-Z'])
         keyboard.on(event, (key: KeyboardEvent) => {
-          if (key.repeat || key.defaultPrevented) return;
+          if (!isNewPress(key)) return;
           if (
             key.target &&
             key.target instanceof Element &&
@@ -51,10 +58,10 @@ export class FieldInputController {
           callbacks.onInteract();
         });
       keyboard.on('keydown-M', (event: KeyboardEvent) => {
-        if (!event.repeat) callbacks.onAreaMap();
+        if (isNewPress(event)) callbacks.onAreaMap();
       });
       keyboard.on('keydown-I', (event: KeyboardEvent) => {
-        if (!event.repeat) callbacks.onMenu();
+        if (isNewPress(event)) callbacks.onMenu();
       });
     }
     scene.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {

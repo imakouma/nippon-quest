@@ -1,11 +1,11 @@
 import { t } from '../../ui/i18n';
 import { dungeonFromMap } from '../../shared/walkDungeons';
-import { isWalkTown } from '../../shared/walkTowns';
+import { isWalkTown, usesWalkInDoors } from '../../shared/walkTowns';
 import Phaser from 'phaser';
 import { ENEMY_BILLBOARD_DATA_KEY } from '../../rendering/overworld/terrainMeshGeometry';
 import { show3dError } from '../../ui/require3d';
 import type { AomoriCrossing } from './aomoriCrossing';
-import type { AppleDoorPorts } from './appleDoor';
+import { attachAppleDoor, type AppleDoorPorts } from './appleDoor';
 import type { PlayerLocomotionController } from './playerLocomotionController';
 
 type Actor = Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
@@ -45,7 +45,8 @@ export function attachAomoriView(
   loading.style.pointerEvents = 'none';
   loading.textContent = t('display3d.loading');
   let closed = false;
-  let inside = () => false;
+  // Register walk-in doors before the first movement frame.
+  let doors = usesWalkInDoors(town) ? attachAppleDoor(scene, locomotion, options, town) : undefined;
   const failed = (error: unknown) => {
     if (closed) return;
     loading.remove();
@@ -58,15 +59,15 @@ export function attachAomoriView(
     canvas.style.opacity = opacity;
     loading.remove();
   });
-  // The name prompt shows the 3D field before movement is unlocked.
+  // The name prompt needs the field before movement is unlocked.
   const start = () => {
     if (closed || hidden()) return;
     scene.events.off(POST_UPDATE, start);
     canvas.after(loading);
     if (town)
-      void import('./appleDoor')
-        .then(({ attachAppleDoor }) => {
-          if (!closed) inside = attachAppleDoor(scene, locomotion, options, town);
+      void import('../../../experiments/aomori-3d/interior/room')
+        .then(() => {
+          if (!closed && !doors) doors = attachAppleDoor(scene, locomotion, options, town);
         })
         .catch(failed);
     void import('./aomori3d')
@@ -87,8 +88,8 @@ export function attachAomoriView(
         loading.remove();
         const hide = () => view.update(performance.now(), true, []);
         const update = () => {
-          // PAUSE hides the field when the battle takes over. Keep it visible during the encounter.
-          if (inside()) hide();
+          // Keep the current frame until PAUSE hands the screen to the battle.
+          if (doors?.inside()) hide();
           else view.update(performance.now(), false, scene.children.list.filter(isFieldActor));
         };
         const syncHero = () => view.setAppearance(appearance());
@@ -110,4 +111,5 @@ export function attachAomoriView(
   };
   scene.events.on(POST_UPDATE, start);
   scene.events.once(SHUTDOWN, () => scene.events.off(POST_UPDATE, start));
+  return doors?.enter;
 }

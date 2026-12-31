@@ -4,7 +4,6 @@ import { t } from '../../../ui/i18n';
 import { RubyLabel } from '../../../ui/RubyLabel';
 import { stripRuby } from '../../../ui/ruby';
 import { Feedback } from '../shared/Feedback';
-import { pictureUrl } from '../shared/pictures';
 import { TimerBar } from '../shared/TimerBar';
 import { QuestionHeaderPortal } from '../shared/QuestionHeaderPortal';
 import { MAX_MISSES, pictureWordScore, type PictureWordPayload } from './schema';
@@ -12,6 +11,7 @@ import { MAX_MISSES, pictureWordScore, type PictureWordPayload } from './schema'
 export interface PictureWordViewProps {
   ctx: RendererContext;
   payload: PictureWordPayload;
+  pictureSrc?: string;
   /** カードの並び順（レンダラー側で決定論的にシャッフル済み） */
   order: string[];
   onDone: (r: {
@@ -27,7 +27,7 @@ type Phase = 'answering' | 'miss' | 'done';
 type Ending = 'correct' | 'wrong' | 'timeout';
 
 /** 絵を 見て、下の わくに 入る 英単語の カードを えらぶ。日本語訳は 出さない（GDD §4.2） */
-export function PictureWordView({ ctx, payload, order, onDone }: PictureWordViewProps) {
+export function PictureWordView({ ctx, payload, pictureSrc, order, onDone }: PictureWordViewProps) {
   const words = useMemo(
     () => order.map((id) => payload.words.find((w) => w.id === id)!),
     [order, payload.words],
@@ -37,9 +37,7 @@ export function PictureWordView({ ctx, payload, order, onDone }: PictureWordView
   const [picks, setPicks] = useState<string[]>([]);
   const [phase, setPhase] = useState<Phase>('answering');
   const [ending, setEnding] = useState<Ending | null>(null);
-  const [src, setSrc] = useState(() =>
-    payload.image ? ctx.assets.image(payload.image) : pictureUrl(payload.picture!),
-  );
+  const [src, setSrc] = useState(() => (payload.image ? ctx.assets.image(payload.image) : pictureSrc));
   const picksRef = useRef<string[]>([]);
   const doneRef = useRef(false);
   const timers = useRef<number[]>([]);
@@ -140,7 +138,7 @@ export function PictureWordView({ ctx, payload, order, onDone }: PictureWordView
             class="nq-pw-picture"
             src={src}
             alt={t('question.pictureAlt')}
-            onError={() => payload.picture && setSrc(pictureUrl(payload.picture))}
+            onError={() => pictureSrc && setSrc(pictureSrc)}
           />
         </div>
         <div class={`nq-pw-slot nq-pw-slot-${slot.state}`} lang="en" role="status" aria-live="polite">

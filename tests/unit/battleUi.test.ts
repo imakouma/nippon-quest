@@ -364,6 +364,23 @@ const ctx: NarrateCtx = {
 const ACTION = { actionId: 'turn:1:action:0' as const };
 
 describe('メッセージ（narrate）', () => {
+  it('技をくりだした仲間の名前と技名を表示する', () => {
+    expect(
+      narrate(
+        {
+          t: 'act',
+          ...ACTION,
+          side: 'ally',
+          actorId: 'pal',
+          targetIds: ['enemy'],
+          command: 'skill',
+          skillId: 'sk-math-1-01',
+        },
+        ctx,
+      ),
+    ).toEqual(['ネブタンは たしざんぎりを くりだした！']);
+  });
+
   it('どうぐを使った文ではオトモを使用先として表示する', () => {
     expect(narrate({ t: 'itemUsed', ...ACTION, itemId: 'aomori-ringo', targetId: 'pal' }, ctx)).toEqual([
       'ネブタンに りんごを つかった！',

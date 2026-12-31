@@ -315,7 +315,7 @@
       "answers": ["60"],
       "template": "{{INPUT}} °",
       "suffix": "°",
-      "promptImage": "questions/sansu/g5/visuals/angles-c74bdd367c6b.svg",
+      "promptImage": "questions/sansu/g5/visuals/angles-83ab4f5e9b88.svg",
       "promptImageAlt": "3角形。3つの角の数値は空欄。"
     },
     "explanation": "正三角形では、すべての角が同じ大きさになる。３つの同じ大きさの角を合わせると、180° になるので、１つ分の角の大きさは 180÷3 = 60°"

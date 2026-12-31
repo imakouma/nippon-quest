@@ -44,11 +44,24 @@ export function mountField(
     if (index >= 0) field?.phase(enemy.refId + '.p' + index);
   }
   showPhase(enemy.phaseIndex);
+  // The engine has already resolved the turn. Keep the HP shown by playback when a partner goes to the bench.
+  const party = ally.monsters.map(({ id, name, level, element, hp, stats }) => ({
+    id,
+    name,
+    level,
+    element,
+    hp,
+    maxHp: stats.hp,
+  }));
   const draw = () => {
     const { enemy, allies, menu, result, question, intro } = hud.get();
-    const [player, lead] = allies;
+    const [player, hudPartner] = allies;
+    if (hudPartner) {
+      const member = party.find((m) => m.id === hudPartner.id);
+      if (member) member.hp = hudPartner.hp;
+    }
+    const lead = party[field.activeIndex];
     const lineup = !intro && (menu === 'commands' || menu === 'none');
-    const party = state().ally.monsters;
     render(
       !result && !question ? (
         <>
@@ -106,12 +119,13 @@ export function mountField(
           hero,
         );
       }
-      if (e.t === 'swap')
-        await field.swap(
-          ally.monsters.findIndex((m) => m.id === e.to),
-          e.auto,
-          draw,
-        );
+      if (e.t === 'swap') {
+        const next = party.findIndex((m) => m.id === e.to);
+        await field.swap(next, e.auto, () => {
+          party[next]!.hp = e.toHp;
+          draw();
+        });
+      }
       if (e.t === 'bossPhase') showPhase(e.phaseIndex);
       if (e.t === 'ko') {
         if (e.side === 'enemy') await field.finish(true);

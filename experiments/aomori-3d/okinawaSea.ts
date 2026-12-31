@@ -96,7 +96,7 @@ export function reefBridge(
     return [
       3.302 * k,
       (arch ? 1.206 : road ? 0.403 : 0.712) + rise * (1 - k * k) ** (kind === 'irabu' ? 3 : 1) + h,
-      z + (curve ? 1.214 * k * k - 0.62 : 0.227 * Math.sin(k * 3)),
+      z + (curve ? 0.52 * k * k - 0.26 : 0.227 * Math.sin(k * 3)),
     ];
   };
   for (let i = 0; i < 4 * n; i++) {
@@ -127,7 +127,13 @@ export function reefBridge(
     m.part(rock, 0xac9c83, s * 3.124, 0.217, -0.233, 1.038, 0.794, 1.831);
     m.oval(0x539737, s * 3.073, 0.517, -0.395, 0.974, 0.533, 1.445);
   }
-  return m;
+  return m.bridgeEnds(
+    3.302,
+    path(0, 0)[1] + 0.09,
+    road ? 1.297 : 0.814,
+    curve ? 0.26 : 0,
+    curve ? 0 : 0.227 * Math.sin(3),
+  );
 }
 
 export function shoreRocks(

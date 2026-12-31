@@ -29,7 +29,9 @@ test('保護者設定で練習を時間制限なしにしてロードマップ�
   await page.screenshot({ path: 'test-results/sansu-untimed-setting.png' });
   await page.keyboard.press('Escape');
   await expect(settings).toBeVisible();
-  await settings.press('Escape');
+  await expect(settings.locator('[data-settings-page="controls"]')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(settings).toHaveCount(0);
   await expect(menu).toBeVisible();
   await menu.getByRole('button', { name: 'がくしゅう', exact: true }).click();
   await page.locator('.nq-learning-book-sansu').click();

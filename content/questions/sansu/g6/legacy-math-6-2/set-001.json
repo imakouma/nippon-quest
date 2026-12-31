@@ -221,7 +221,7 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/sansu/g6/visuals/variable-square-76886e123974.svg",
+      "promptImage": "questions/sansu/g6/visuals/variable-square-1b47a5379c91.svg",
       "promptSpeech": "１辺が xcm の正方形[せいほうけい]があります。このとき、下の式は何を表しているでしょう。次の中からえらぼう。 x×x 4辺が等しい正方形。1辺をx cmとする。"
     },
     "explanation": "実際に正方形[せいほうけい]をかいて考えてみよう。x×x は、１辺×１辺を表すので、正方形[せいほうけい]の面積[めんせき]になる。"

@@ -1,6 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 import { completeNewGameSetup } from './newGame';
 
+async function resizeGame(page: Page, width: number) {
+  await page.setViewportSize({ width, height: 540 });
+  // Phaser の canvas と UI の拡大率は、画面サイズの変更より後に更新される。
+  await expect
+    .poll(() => page.locator('#ui-layer').evaluate((el) => Math.round(el.getBoundingClientRect().width)))
+    .toBe(width);
+}
+
 async function expectHeroStatsFit(page: Page) {
   const info = page.locator('.nq-party-info');
   const stats = info.locator('.nq-bag-hero-stat');
@@ -17,14 +25,15 @@ async function expectHeroStatsFit(page: Page) {
     await expect(info).toContainText(label);
   await expect(stats.filter({ hasText: '文系攻撃' })).toHaveCount(1);
   await expect(info.locator('.nq-bag-hero-stat-grid')).not.toContainText(/[[\]]/);
-  const [infoBox, statsBox] = await Promise.all([
-    info.boundingBox(),
-    info.locator('.nq-bag-hero-stat-grid').boundingBox(),
-  ]);
-  expect(infoBox).not.toBeNull();
-  expect(statsBox).not.toBeNull();
-  expect(statsBox!.x).toBeGreaterThanOrEqual(infoBox!.x);
-  expect(statsBox!.x + statsBox!.width).toBeLessThanOrEqual(infoBox!.x + infoBox!.width + 1);
+  const { leftGap, rightGap } = await info.evaluate((el) => {
+    const grid = el.querySelector('.nq-bag-hero-stat-grid');
+    if (!grid) throw new Error('能力値の一覧がありません');
+    const panel = el.getBoundingClientRect();
+    const stats = grid.getBoundingClientRect();
+    return { leftGap: stats.left - panel.left, rightGap: panel.right - stats.right };
+  });
+  expect(leftGap).toBeGreaterThanOrEqual(0);
+  expect(rightGap).toBeGreaterThanOrEqual(-1);
 }
 
 test('新規ゲームから学習ロードマップを直接開き、セーブ後に同じスロットを続行できる', async ({
@@ -75,7 +84,7 @@ test('新規ゲームから学習ロードマップを直接開き、セーブ�
   await atlas.getByRole('button', { name: '単元の全体図' }).click();
   await atlas.locator('[data-unit="sansu.g1.legacy-math-1-1"]').click();
   await expect(atlas.getByRole('button', { name: 'この単元へ' })).toBeVisible();
-  await page.setViewportSize({ width: 640, height: 540 });
+  await resizeGame(page, 640);
   await expect(atlas.getByRole('combobox', { name: '教科' })).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath('learning-roadmap-normal-mode.png') });
   await atlas.getByRole('button', { name: 'もどる', exact: true }).click();
@@ -119,10 +128,10 @@ test('新規ゲームから学習ロードマップを直接開き、セーブ�
   await heroCell.click();
   await expect(page.locator('.nq-party-info')).toBeVisible();
   await expectHeroStatsFit(page);
-  await page.setViewportSize({ width: 960, height: 540 });
+  await resizeGame(page, 960);
   await expectHeroStatsFit(page);
   await page.screenshot({ path: testInfo.outputPath('bag-stat-labels.png') });
-  await page.setViewportSize({ width: 640, height: 540 });
+  await resizeGame(page, 640);
   await heroCell.click();
   await expect(page.locator('.nq-party-info')).toBeVisible();
   await expect(page.getByRole('button', { name: /とじる/ })).toBeVisible();
@@ -143,7 +152,7 @@ test('新規ゲームから学習ロードマップを直接開き、セーブ�
   await expect(menuHome).toBeVisible();
   await page.getByRole('button', { name: /とじる/ }).click();
 
-  await page.setViewportSize({ width: 960, height: 540 });
+  await resizeGame(page, 960);
   await page.getByRole('button', { name: 'かいはつしゃ' }).click();
   await expect(page.locator('.nq-dlg')).toBeVisible();
   for (let step = 0; step < 3 && (await page.locator('.nq-dlg').isVisible()); step += 1) {

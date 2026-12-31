@@ -44,14 +44,13 @@ function failed(error: unknown) {
 async function start() {
   const base = import.meta.env.BASE_URL + 'content';
   const content = await loadContent(bundledFetchReader(base));
-  const [g2, g3] = await Promise.all(
-    [2, 3].map((grade) =>
-      QuestionBank.load(
-        content.questionFilesByGrade![grade]!,
-        bundledFetchReader(base, `questions-g${grade}-bundle.json`),
-      ),
-    ),
-  );
+  const loadGrade = (grade: 2 | 3) =>
+    QuestionBank.load(
+      content.questionFilesByGrade![grade]!,
+      bundledFetchReader(base, `questions-g${grade}-bundle.json`),
+    );
+  const { bank: lessonBank } = await loadGrade(3);
+  let prerequisiteBank: QuestionBank | undefined;
   const state = createNewGame({ name: 'ハル', grade: 3 });
   state.settings.practiceUnlimitedTime = true;
   const skill = content.skills.get(skillId)!;
@@ -59,7 +58,12 @@ async function start() {
   for (const required of [...unlocks[skillId], unit]) {
     for (const id of mathQuestions[required as keyof typeof mathQuestions]) {
       if (id === finalQuestion) continue;
-      const q = g2!.bank.get(id) ?? g3!.bank.get(id);
+      let q = lessonBank.get(id);
+      if (!q) {
+        // A partial grade 3 bundle can still recover the grade 2 prerequisites.
+        prerequisiteBank ??= (await loadGrade(2)).bank;
+        q = prerequisiteBank.get(id);
+      }
       if (!q) throw new Error('Missing preparatory question: ' + id);
       recordLearningResult(state, q, { questionId: id, score: 1, timeMs: 1, attempts: 1 }, 0, 1, 'review');
     }
@@ -70,7 +74,7 @@ async function start() {
     host: document.querySelector('#host')!,
     gs: state,
     getGame: () => state,
-    bank: g3!.bank,
+    bank: lessonBank,
     content,
     mastery: new MasteryStore(state.learning.mastery),
     rng: createRng('soroban-trial'),
@@ -109,11 +113,19 @@ async function start() {
           next.disabled = true;
           try {
             const { startSorobanBattle } = await import('./sorobanTrialBattle');
-            const { bank } = await QuestionBank.load(
-              ['questions/sansu/g1/legacy-math-1-1/set-001.json'],
-              fetchReader(base),
-            );
-            bank.add(g3!.bank.get(battleQuestion)!);
+            const basics = mathQuestions['sansu.g1.legacy-math-1-1'].map((id) => lessonBank.get(id));
+            let bank: QuestionBank;
+            if (basics.every((q) => q !== undefined)) {
+              bank = new QuestionBank();
+              for (const question of basics) bank.add(question);
+            } else {
+              // A partial lesson load can still recover the basic questions at battle entry.
+              ({ bank } = await QuestionBank.load(
+                ['questions/sansu/g1/legacy-math-1-1/set-001.json'],
+                fetchReader(base),
+              ));
+            }
+            bank.add(lessonBank.get(battleQuestion)!);
             guide.textContent = trialText('sorobanTrial.ready', { n: skill.costGauge });
             lesson.hidden = true;
             arena.hidden = false;

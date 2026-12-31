@@ -47,7 +47,7 @@ export interface AllyView {
   passive?: string;
 }
 
-/** 教科ゲージ（チャージボタンの枠）。こたえると たまり、必殺技で つかう */
+/** 教科ゲージ（チャージボタン内の横棒）。こたえると たまり、必殺技で つかう */
 export interface SubjectGaugeView {
   subject: string;
   value: number;
@@ -220,6 +220,7 @@ export interface HudState {
   message: MessageView | null;
   menu: MenuKind;
   cursor: number;
+  commandNotice?: string;
   commands: CommandOption[];
   skills: readonly SkillOption[];
   chargeSkills: boolean;
@@ -227,7 +228,6 @@ export interface HudState {
   items: ItemOption[];
   swaps: SwapOption[];
   gauges: SubjectGaugeView[];
-  gaugeLayout: 'frame' | 'bars';
   /** いまの れんぞく せいかい と いりょくの 上乗せ（%） */
   combo: { count: number; percent: number };
   banner: BannerView | null;
@@ -265,7 +265,6 @@ export const initialHudState = (): HudState => ({
   items: [],
   swaps: [],
   gauges: [],
-  gaugeLayout: 'frame',
   combo: { count: 0, percent: 0 },
   banner: null,
   popups: [],
@@ -287,7 +286,11 @@ export class HudStore {
 
   set(patch: Partial<HudState> | ((s: HudState) => Partial<HudState>)): void {
     const p = typeof patch === 'function' ? patch(this.state) : patch;
-    this.state = { ...this.state, ...p };
+    const previous = this.state;
+    this.state = { ...previous, ...p };
+    if (this.state.menu !== previous.menu || this.state.cursor !== previous.cursor) {
+      this.state.commandNotice = undefined;
+    }
     if (p.menu && p.menu !== 'skills') {
       this.state.chargeSkills = false;
       this.state.skillDetails = false;

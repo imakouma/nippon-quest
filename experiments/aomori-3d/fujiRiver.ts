@@ -83,13 +83,14 @@ export function timberSpan(kind: 'narai' | 'saru' | 'horai') {
     }
   }
   for (let i = -10; i <= 10; i++)
-    m.box(0xc69250, i * 0.252, y(i), 0, 0.248, 0.129, 1.168).rotation.z = arch ? -i * 0.044 : 0;
-  return m;
+    m.box(0xc69250, i * 0.252, y(i), 0, 0.284, 0.129, 1.168).rotation.z = arch ? -i * 0.044 : 0;
+  return m.bridgeEnds(2.64, y(10) + 0.02, 1.16);
 }
 
 export function lakeStation() {
   const m = new Model();
   const red = 0xa83e2c;
+  m.box(0x796656, 0, 1.125, 0, 5.966, 0.11, 0.84);
   m.box(0x25898f, 0, 0.069, 0, 6.035, 0.139, 2.125);
   m.oval(0x44784b, -0.41, 0.236, -0.175, 2.094, 1.17, 1.848);
   for (let i = -2; i <= 2; i++) m.box(0x847b70, i * 1.256, 0.438, 0, 0.212, 0.838, 0.781);
@@ -109,5 +110,5 @@ export function lakeStation() {
       for (let j = -2; j <= 2; j++)
         m.box(glass, 0.456 + side * 0.813 + j * 0.271, 1.587, s * 0.351, 0.208, 0.206, 0.036);
   }
-  return m;
+  return m.bridgeEnds(2.98, 1.18, 0.84);
 }

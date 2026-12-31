@@ -1,3 +1,4 @@
+import { createAcceleratedContext, isSoftwareRenderer, softwareFrames } from '../acceleratedCanvas';
 import { terrainShader } from './terrainShader';
 import { projectPoint, viewAxes, type View, type Model, type Vec } from './geometry';
 
@@ -72,7 +73,7 @@ void main(){
   gl_Position=depthPass? vec4(light,1.) :
     vec4(dot(d,rightDir)*lens.x,dot(d,upDir)*lens.y,distanceZ*1.00167-.20017,distanceZ);
 }`;
-const fragment = `#version 300 es
+const fragment = (software: boolean) => `#version 300 es
 precision highp float;
 precision highp int;
 precision highp sampler2DShadow;
@@ -127,7 +128,7 @@ void main(){
   if(material==0 && dot(world.xz,normalize(eye.xz))>4.82 && length(world.xz)>5.9)discard;
   vec3 n=normalize(N), l=vec3(-.36,.80,.48), v=normalize(eye-world);
   float ndl=dot(n,l);
-  float shade=material==3||material==4?1.:shadow();
+  float shade=${software ? '1.' : 'material==3||material==4?1.:shadow()'};
   vec3 base=material==1?turf(world.xz):material==7?groundColor(world.xz,rgb):material==8?waterColor(world.xz,rgb):rgb;
   float ambient=.73+.16*n.y;
   float direct=smoothstep(-.18,.95,ndl)*(.30+.70*shade);
@@ -179,7 +180,11 @@ export interface Object3D {
   stance?: number;
 }
 export function renderer(canvas: HTMLCanvasElement) {
-  const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: false });
+  const gl = createAcceleratedContext(canvas, {
+    alpha: true,
+    antialias: true,
+    premultipliedAlpha: false,
+  });
   if (!gl) return;
   function shader(type: number, code: string) {
     const s = gl!.createShader(type)!;
@@ -204,20 +209,25 @@ export function renderer(canvas: HTMLCanvasElement) {
       },
     };
   }
-  const main = program(fragment),
-    depth = program('#version 300 es\nvoid main(){}');
+  const software = isSoftwareRenderer(gl);
+  const main = program(fragment(software));
+  const passes = [main];
   const size = 1024;
-  const map = gl.createTexture()!;
-  gl.bindTexture(gl.TEXTURE_2D, map);
-  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, size, size);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
-  const fbo = gl.createFramebuffer();
-  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, map, 0);
-  gl.drawBuffers([gl.NONE]);
-  gl.readBuffer(gl.NONE);
+  const fbo = software ? null : gl.createFramebuffer();
+  // Software keeps the contact shading under each actor without a second geometry pass.
+  if (fbo) {
+    passes.unshift(program('#version 300 es\nvoid main(){}'));
+    const map = gl.createTexture()!;
+    gl.bindTexture(gl.TEXTURE_2D, map);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, size, size);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, map, 0);
+    gl.drawBuffers([gl.NONE]);
+    gl.readBuffer(gl.NONE);
+  }
   gl.enable(gl.DEPTH_TEST);
   function upload(m: Model): Mesh {
     const vao = gl!.createVertexArray()!;
@@ -251,8 +261,8 @@ export function renderer(canvas: HTMLCanvasElement) {
     const { eye, lens } = view;
     const { forward: f, right, up } = viewAxes(view);
     const ratio = canvas.width / canvas.height;
-    for (const pass of [depth, main]) {
-      const shadow = pass === depth;
+    for (const pass of passes) {
+      const shadow = pass !== main;
       const u = pass.loc;
       gl!.useProgram(pass.p);
       gl!.bindFramebuffer(gl!.FRAMEBUFFER, shadow ? fbo : null);
@@ -290,5 +300,5 @@ export function renderer(canvas: HTMLCanvasElement) {
       return [x * clientWidth, y * clientHeight] as const;
     };
   }
-  return { upload, draw };
+  return { upload, draw, ...(software && { software, frames: softwareFrames(gl) }) };
 }

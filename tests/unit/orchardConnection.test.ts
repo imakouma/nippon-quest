@@ -8,7 +8,7 @@ import { battleGround, connectOrchard } from '../../src/scenes/battle/orchardCon
 
 import {
   arenaForPreview,
-  barberPreview,
+  isOrchardPreview,
   previewBattleUrl,
   previewGrounds,
 } from '../../src/scenes/battle/orchardSelection';
@@ -46,26 +46,6 @@ function launchBattle(enemyId = 'aomori-ringoron', presentation?: 'side' | 'dept
   curtain.animate = vi.fn(() => ({ finished: Promise.resolve() }) as unknown as Animation);
   return { battle, curtain };
 }
-
-it('shows the same barber look only in unsaved local field and 3D battle previews', () => {
-  const field = new URL('http://127.0.0.1:4174/?debug=field&look=barber');
-  const battle = new URL('http://127.0.0.1:4174/?debug=battle&battleView=3d&look=barber');
-  expect(barberPreview(field)).toMatchObject({ hairStyle: 4, hair: 8 });
-  expect(barberPreview(battle)).toEqual(barberPreview(field));
-  expect(barberPreview(previewBattleUrl(battle, 'aomori-ringoron', 'farm'))).toEqual(barberPreview(field));
-  for (const query of [
-    'look=barber',
-    'debug=field',
-    'debug=battle&look=barber',
-    'debug=battle&battleView=3d',
-  ]) {
-    expect(barberPreview(new URL('?' + query, field))).toBeUndefined();
-  }
-  for (const url of [field, battle]) {
-    url.hostname = 'example.org';
-    expect(barberPreview(url)).toBeUndefined();
-  }
-});
 
 it.each([
   ['/', 'aomori-ringoron'],
@@ -117,7 +97,6 @@ it('chooses the encounter ground, with dungeon and boss stages taking priority',
   expect(battleGround({ zone: 'dungeon', ground: 'mountain' }, false)).toBe('dungeon');
   expect(battleGround({ zone: 'dungeon' }, true)).toBe('boss');
 });
-
 it('lets any Aomori opponent fight in each arena, including bosses outside the festival', () => {
   const url = new URL(
     'http://127.0.0.1:4174/?debug=battle&battleView=3d&party=aomori&lv=5&grade=2&zone=dungeon&resetSaves=1&pick=1',
@@ -128,7 +107,7 @@ it('lets any Aomori opponent fight in each arena, including bosses outside the f
   for (const id of aomoriOpponents)
     for (const arena of previewGrounds) {
       const next = previewBattleUrl(url, id, arena);
-      expect(arenaForPreview(next, false)).toBe(arena);
+      expect(arenaForPreview(next)).toBe(arena);
       expect(battleGround({ zone: 'field' }, true, next)).toBe(arena);
       expect(battleGround({ zone: 'field' }, false, next)).toBe(arena);
       expect(next.searchParams.get('zone')).toBe(arena === 'dungeon' ? 'dungeon' : null);
@@ -142,16 +121,20 @@ it('lets any Aomori opponent fight in each arena, including bosses outside the f
   expect(url.searchParams.get('zone')).toBe('dungeon');
 });
 
-it('ignores arena overrides outside explicitly selected local 3D debug battles', () => {
+it('ignores arena overrides outside explicitly selected 3D practice battles', () => {
   for (const q of [
     'arena=beach',
     'debug=battle&arena=farm',
     'battleView=3d&arena=dungeon',
     'debug=battle&battleView=3d&arena=invalid',
   ]) {
-    expect(arenaForPreview(new URL('http://localhost:4174/?' + q), false)).toBeUndefined();
+    expect(arenaForPreview(new URL('http://localhost:4174/?' + q))).toBeUndefined();
   }
-  expect(
-    arenaForPreview(new URL('https://example.org/?debug=battle&battleView=3d&arena=beach'), false),
-  ).toBeUndefined();
+  const live = new URL('https://example.org/?arena=beach&pick=1');
+  expect(isOrchardPreview(live)).toBe(false);
+  expect(battleGround({ zone: 'field' }, true, live)).toBe('boss');
+  live.search = '?debug=battle&battleView=3d&arena=beach';
+  expect(isOrchardPreview(live)).toBe(true);
+  expect(arenaForPreview(live)).toBe('beach');
+  expect(battleGround({ zone: 'field' }, true, live)).toBe('beach');
 });

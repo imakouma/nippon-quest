@@ -1,8 +1,8 @@
 import * as T from 'three';
 import town from '../../maps/aomori-town.json';
-import { TOWN_ROOFS } from '../../src/rendering/overworld/townView';
-import { createCottage } from './cottage';
-import { Scenery } from './scenery';
+import { homes } from './interior/plan';
+import { appleTownHouse } from './appleTownBuildings';
+import type { Scenery } from './scenery';
 import { buildTownGround } from './appleTownGround';
 import { addTownLandscape, harbour } from './appleTownScenery';
 
@@ -12,38 +12,22 @@ const round = new T.CylinderGeometry(0.5, 0.5, 1, 10);
 const plank = 0x97603e;
 const cinnabar = 0xca4933;
 const cream = 0xffe4b4;
-const roofIds = new Set<number>(TOWN_ROOFS);
-const walls = new Set([19, 20, 21]);
 
 /** Decorate the original walkable map in the field renderer's tile coordinates. */
-export function buildAppleTown(world: Scenery, fixtures: Scenery) {
+export function buildAppleTown(world: Scenery, fixtures: Scenery, plants = world, buildings: T.Box3[] = []) {
   const tiles = town.layers.find((layer) => layer.name === 'background')?.data ?? [];
   const decorations = town.layers.find((layer) => layer.name === 'decor')?.data ?? [];
-  const { width, height } = town;
-  addTownLandscape(world);
-  const house = new Scenery();
-  house.model(createCottage());
-  const transform = new T.Matrix4();
-  const size = new T.Vector3();
-  const position = new T.Vector3();
-  const rotation = new T.Quaternion();
-  const stamp = (model: Scenery, x: number, z: number, w: number, h: number, d: number) =>
-    world.stamp(model, transform.compose(position.set(x, 0, z), rotation, size.set(w, h, d)));
-
+  const { width } = town;
+  for (const house of homes) {
+    const model = appleTownHouse(house, tiles, width);
+    buildings.push(new T.Box3().setFromObject(model));
+    world.model(model);
+  }
   tiles.forEach((id, i) => {
-    const x = i % width;
-    const z = Math.floor(i / width);
-    if (id === 94) harbour(world, id, x, z);
-    if (!roofIds.has(id) || (x > 0 && tiles[i - 1] === id) || tiles[i - width] === id) return;
-
-    let w = 1;
-    while (x + w < width && tiles[i + w] === id) w++;
-    let end = z + 1;
-    while (end < height && tiles[end * width + x] === id) end++;
-    while (end < height && walls.has(tiles[end * width + x]!)) end++;
-    stamp(house, x + (w - 1) / 2, (z + end - 1) / 2, w / 5.35, 1.06, (end - z) / 3.12);
+    if (id === 94) harbour(world, id, i % width, Math.floor(i / width));
   });
 
+  addTownLandscape(world, plants, buildings);
   decorations.forEach((id, i) => {
     if (!id) return;
     const x = i % width;

@@ -180,6 +180,14 @@ it('リク戦後の目標を草むら、命名、再戦、りんご園、岩木�
   setDictionary({
     field: {
       hirosakiBridge: { guide: '小橋へ', sign: '看板をしらべる' },
+      nishimeya: { guideWood: '木工小屋へ', woodSign: '小屋を調べる', guideLantern: '灯りの台へ' },
+      shirakamiForest: { guide: 'ブナ林へ', sign: 'ブナ林の看板', bossGuide: 'ブナタイジュへ' },
+      aomoriTowada: {
+        viaHirosaki: '弘前を通って十和田湖へ',
+        gate: '十和田湖への関所へ',
+        hirosaki: '高い道から弘前へ',
+      },
+      hirosakiSakura: { guide: '桜守へ', sign: '模型台をしらべる' },
       aomoriRoute: {
         guideGrass: '草むら',
         guideName: '命名',
@@ -207,6 +215,7 @@ it('リク戦後の目標を草むら、命名、再戦、りんご園、岩木�
     aomoriMusubiGrass: 13,
     aomoriOrchard: 42,
     aomoriBridge: 33,
+    aomoriSakura: 44,
   };
   expect(resolveQuestGuidance(input)).toMatchObject({ label: '草むら', target: [3, 1] });
   expect(resolveQuestGuidance({ ...input, aomoriNaming: true })).toEqual({
@@ -224,5 +233,104 @@ it('リク戦後の目標を草むら、命名、再戦、りんご園、岩木�
     direction: 'none',
   });
   game.progress.eventsDone.push('story.aomori.11');
-  expect(resolveQuestGuidance(input)?.label).not.toBe('小橋へ');
+  expect(resolveQuestGuidance(input)).toMatchObject({ label: '桜守へ', target: [4, 4], forceArrow: true });
+  game.progress.eventsDone.push('story.aomori.32');
+  expect(resolveQuestGuidance(input)?.label).not.toBe('桜守へ');
+  game.progress.eventsDone.push('regionboss.aomori.hirosaki');
+  const westGate = { tile: 72, between: ['hirosaki', 'shirakami'] as [string, string] };
+  const nishimeya = {
+    ...input,
+    region: 'hirosaki',
+    gates: new Map([[72, westGate]]),
+    aomoriWoodshop: 83,
+    aomoriLantern: 95,
+    aomoriForest: 96,
+  };
+  expect(resolveQuestGuidance(nishimeya)).toMatchObject({ label: '木工小屋へ', target: [2, 7] });
+  nishimeya.region = 'shirakami';
+  expect(resolveQuestGuidance(nishimeya)).toMatchObject({ label: '木工小屋へ', target: [3, 8] });
+  game.progress.eventsDone.push('story.aomori.28');
+  expect(resolveQuestGuidance(nishimeya)).toMatchObject({ label: '灯りの台へ', target: [5, 9] });
+  game.progress.eventsDone.push('story.aomori.13');
+  expect(resolveQuestGuidance(nishimeya)).toMatchObject({
+    label: 'ブナ林へ',
+    target: [6, 9],
+    forceArrow: true,
+  });
+  game.progress.eventsDone.push('story.aomori.30');
+  expect(
+    resolveQuestGuidance({
+      ...nishimeya,
+      bosses: new Map([[94, { regionId: 'shirakami', boss: { tile: 94 } }]]),
+    }),
+  ).toMatchObject({ label: 'ブナタイジュへ', target: [4, 9] });
+  const towadaGate = { tile: 55, between: ['hirosaki', 'towada'] as [string, string] };
+  const gates = new Map([
+    [72, westGate],
+    [55, towadaGate],
+  ]);
+  game.progress.eventsDone.push('regionboss.aomori.shirakami');
+  expect(resolveQuestGuidance({ ...nishimeya, gates })).toMatchObject({
+    label: '弘前を通って十和田湖へ',
+    target: [2, 7],
+    forceArrow: true,
+  });
+  expect(
+    resolveQuestGuidance({
+      ...nishimeya,
+      gates,
+      player: [2, 7],
+      regionAt: (x, y) => (x === 3 && y === 7 ? 'hirosaki' : null),
+      passable: () => true,
+    }),
+  ).toMatchObject({
+    label: '弘前を通って十和田湖へ',
+    target: [3, 7],
+    forceArrow: true,
+  });
+  expect(resolveQuestGuidance({ ...nishimeya, gates, region: 'hirosaki' })).toMatchObject({
+    label: '十和田湖への関所へ',
+    target: [5, 5],
+    forceArrow: true,
+  });
+  game.progress.eventsDone = game.progress.eventsDone.filter((id) => id !== 'regionboss.aomori.hirosaki');
+  expect(resolveQuestGuidance({ ...nishimeya, gates })).toMatchObject({
+    label: '高い道から弘前へ',
+    target: [2, 7],
+  });
+  const lookout = { ...nishimeya, region: 'towada', aomoriTowadaLookout: 83 };
+  expect(resolveQuestGuidance(lookout)).toMatchObject({ target: [3, 8], forceArrow: true });
+  expect(resolveQuestGuidance({ ...lookout, player: [3, 8] })).toMatchObject({ direction: 'none' });
+  game.progress.eventsDone.push('story.aomori.40');
+  const himemasu = { ...lookout, aomoriTowadaHimemasu: 84 };
+  expect(resolveQuestGuidance(himemasu)).toMatchObject({ target: [4, 8], forceArrow: true });
+  expect(resolveQuestGuidance({ ...himemasu, player: [4, 8] })).toMatchObject({ direction: 'none' });
+  game.progress.eventsDone.push('story.aomori.41');
+  const legend = { ...himemasu, aomoriTowadaLegend: 94, player: [4, 8] as [number, number] };
+  expect(resolveQuestGuidance(legend)).toMatchObject({ target: [4, 9], direction: 'down', forceArrow: true });
+  game.progress.eventsDone.push('story.aomori.42');
+  const shore = {
+    ...legend,
+    player: [4, 9] as [number, number],
+    bosses: new Map([[92, { regionId: 'towada', boss: { tile: 92 } }]]),
+  };
+  expect(resolveQuestGuidance(shore)).toMatchObject({ target: [2, 9], direction: 'left', forceArrow: true });
+  const toOirase = {
+    ...shore,
+    aomoriNenokuchi: 65,
+    gates: new Map([[66, { tile: 66, between: ['towada', 'oirase'] as [string, string] }]]),
+  };
+  game.progress.eventsDone.push('regionboss.aomori.towada');
+  expect(resolveQuestGuidance(toOirase)).toMatchObject({ target: [5, 6], forceArrow: true });
+  game.progress.eventsDone.push('story.aomori.47');
+  expect(resolveQuestGuidance(toOirase)).toMatchObject({ target: [6, 6], forceArrow: true });
+  const choshi = { ...toOirase, region: 'oirase', aomoriChoshiFalls: 61, bosses: new Map() };
+  expect(resolveQuestGuidance(choshi)).toMatchObject({ target: [1, 6], forceArrow: true });
+  expect(resolveQuestGuidance({ ...choshi, player: [1, 6] })).toMatchObject({ direction: 'none' });
+  game.progress.eventsDone.push('story.aomori.49');
+  const moss = { ...choshi, aomoriMossLog: 82 };
+  expect(resolveQuestGuidance(moss)).toMatchObject({ target: [2, 8], forceArrow: true });
+  expect(resolveQuestGuidance({ ...moss, player: [2, 8] })).toMatchObject({ direction: 'none' });
+  game.progress.eventsDone.push('story.aomori.50');
+  expect(resolveQuestGuidance(moss)?.target).toBeUndefined();
 });

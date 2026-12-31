@@ -5,7 +5,8 @@ on:
   pull_request:
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # Let the running main release finish. New pushes replace only the pending run.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -16,9 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - name: Install animation production tooling
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes ffmpeg
+        run: bash .github/scripts/install-ffmpeg.sh
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm check:architecture
@@ -27,7 +26,7 @@ jobs:
       - run: pnpm validate:content
       - run: pnpm build
       - name: Verify critical journeys in Chromium
-        run: pnpm test:e2e:smoke
+        run: xvfb-run -a pnpm test:e2e:smoke
       - name: Schemas are up to date (run `pnpm gen:schemas` and commit)
         run: git diff --exit-code -- schemas/
       - name: Upload production build
@@ -57,7 +56,7 @@ jobs:
           path: dist
       - name: Verify the built game in Chromium
         run: >-
-          pnpm exec playwright test
+          xvfb-run -a pnpm exec playwright test
           --config tests/e2e/playwright.prebuilt.config.ts
           --grep-invert '全問題をバトル問題枠'
           --fully-parallel
@@ -102,8 +101,12 @@ jobs:
           E2E_REUSE_SERVER: '0'
         run: pnpm exec playwright test tests/e2e/kanji-writing.spec.ts tests/e2e/sansu-g*-balance.spec.ts tests/e2e/sansu-g*-visuals.spec.ts tests/e2e/math-review-order.spec.ts tests/e2e/nonmath-review-order.spec.ts tests/e2e/nonmath-audit-repair.spec.ts tests/e2e/sansu-g1-content-repair.spec.ts tests/e2e/sansu-g1-domains.spec.ts tests/e2e/sansu-g*-curriculum.spec.ts tests/e2e/sansu-g*-review.spec.ts tests/e2e/g1-onyomi-input.spec.ts tests/e2e/random-calculation.spec.ts tests/e2e/question-viewport.spec.ts tests/e2e/question-speech.spec.ts tests/e2e/battle-question-audit.spec.ts --grep-invert '全問題をバトル問題枠' --fully-parallel --reporter=line --shard=${{ matrix.shard }}/4
   mobile-layout:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -112,12 +115,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium webkit
       - name: Verify mobile WebKit and Chromium rotation and touch
-        run: pnpm test:e2e:mobile
+        run: xvfb-run -a pnpm test:e2e:mobile --fully-parallel --shard=${{ matrix.shard }}/4
       - name: Upload mobile browser diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mobile-layout-report
+          name: mobile-layout-report-${{ matrix.shard }}
           path: test-results
           retention-days: 7
   fast:
@@ -131,9 +134,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - name: Install animation production tooling
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes ffmpeg
+        run: bash .github/scripts/install-ffmpeg.sh
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm check:architecture
@@ -149,7 +150,11 @@ jobs:
   affected-e2e:
     name: Affected E2E
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -160,11 +165,12 @@ jobs:
       - name: Run affected browser tests
         env:
           BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: pnpm test:e2e:changed "$BASE_REF"
+          E2E_SHARD: ${{ matrix.shard }}/4
+        run: xvfb-run -a pnpm test:e2e:changed "$BASE_REF"
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: affected-e2e-results
+          name: affected-e2e-results-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
@@ -186,15 +192,29 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - name: Install animation production tooling
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes ffmpeg
+        run: bash .github/scripts/install-ffmpeg.sh
       - run: pnpm install --frozen-lockfile
       - name: Run the full release gate
-        run: BASE_PATH=/${{ github.event.repository.name }}/ pnpm check:full
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+          VITE_NQ_PROBLEM_REVIEW: '1'
+        run: pnpm check:full
       - name: Verify generated schemas are committed
         run: git diff --exit-code -- schemas/
+      - name: Verify the problem review and record the deployment
+        run: |
+          test -s dist/playground.html
+          test -s dist/content/question-review-first-page.json
+          printf '%s\n' "$GITHUB_SHA" > dist/__deployment.txt
       - uses: actions/upload-pages-artifact@v3
-        with: { path: dist }
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: dist
+      - name: Wait for Pages artifact availability
+        uses: ./.github/actions/wait-pages-artifact
+        with:
+          artifact-name: github-pages-${{ github.run_attempt }}
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

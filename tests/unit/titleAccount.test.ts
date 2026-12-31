@@ -12,8 +12,8 @@ function showMenu(onGoogle?: () => void) {
   act(() => {
     render(
       h(TitleMenu, {
-        title: 'ウィズダム・マスターズ',
-        titleEnglish: 'WISDOM MASTERS',
+        title: '日本クエスト',
+        titleEnglish: 'NIHON QUEST',
         tagline: '',
         items: [{ label: 'はじめから' }, { label: 'つづきから' }],
         googleLabel: 'Googleでログイン',

@@ -4,12 +4,6 @@ import { KNOWLEDGE_TALISMAN_IDS } from '../src/shared/musubiDama';
 import { displayText } from '../src/ui/ruby';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-if (import.meta.env.NQ_AOMORI_3D) {
-  document.getElementById('aomori-3d').hidden = false;
-  document.getElementById('apple-interior').hidden = false;
-  document.getElementById('north-interior').hidden = false;
-  document.getElementById('national-interior').hidden = false;
-}
 const itemIds = [
   'common-musubi-dama',
   'common-kizuna-musubi-dama',

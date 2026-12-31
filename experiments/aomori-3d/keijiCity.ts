@@ -129,7 +129,7 @@ export function seatBridge(turning: boolean) {
   for (let i = -2; i <= 2; i++) {
     m.post(0x767368, i * 1.106, 0.422, 0, turning && i === 0 ? 1.125 : 0.385, 0.68);
     const span = new Model();
-    span.box(wood, 0, 0.766, 0, 1.104, 0.159, 0.914);
+    span.box(wood, 0, 0.766, 0, 1.11, 0.159, 0.914);
     for (const s of sides) {
       span.box(color, 0, 1.108, 0.426 * s, 1.107, 0.069, 0.063);
       for (const j of [-1, 0, 1]) {
@@ -138,8 +138,8 @@ export function seatBridge(turning: boolean) {
       }
     }
     span.position.x = i * 1.106;
-    if (i === 0 && turning) span.rotation.y = 1.127;
+    // The turntable remains visible under the closed centre span.
     m.add(span);
   }
-  return m;
+  return m.bridgeEnds(2.765, 0.846, 0.914);
 }

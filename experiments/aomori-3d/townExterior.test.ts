@@ -1,6 +1,8 @@
 import { Box3, InstancedMesh, Matrix4, Vector3 } from 'three';
 import { expect, test } from 'vitest';
+import { townPlan } from './interior/plan';
 import { townMaps } from './interior/towns';
+import { MORIOKA_TORII_FIRST_TILE } from '../../src/shared/moriokaToriiTiles';
 import { walkTowns } from '../../src/shared/walkTowns';
 import { Scenery } from './scenery';
 import { northernBuildings } from './northernTown';
@@ -46,8 +48,43 @@ test.each(towns)('%s の全戸と広場、街路、農地に原図の立体が�
     const d = decor[i]!;
     const tag = [id, i % m.width, Math.floor(i / m.width), tile, d].join('/');
     if (tile === 21 || (tile >= 184 && tile <= 207)) expect(levels[i], tag).toBeGreaterThan(1.5);
-    if (d || tile === 95 || tile === 112 || tile === 183) expect(levels[i], tag).toBeGreaterThan(0.06);
+    // The top half of the torii sprite projects above the actual row of its posts.
+    if (d >= MORIOKA_TORII_FIRST_TILE && d < MORIOKA_TORII_FIRST_TILE + 5)
+      expect(levels[i + m.width], tag).toBeGreaterThan(2);
+    else if (d || tile === 95 || tile === 112 || tile === 183) expect(levels[i], tag).toBeGreaterThan(0.06);
   }
-  const centre = new Box3().setFromCenterAndSize(new Vector3(25.5, 0.5, 13), new Vector3(1.9, 0.9, 2.9));
+  const centre = new Box3().setFromCenterAndSize(
+    id === 'miyagi' ? new Vector3(30.5, 0.5, 14) : new Vector3(25.5, 0.5, 13),
+    new Vector3(1.9, 0.9, 2.9),
+  );
   expect(world.intersects([centre]) || fixtures.intersects([centre])).toBe(true);
+  if (id === 'miyagi') {
+    // The old castle stood across all three lanes of the road through the square.
+    const avenue = new Box3(new Vector3(24.65, 0.05, 10.6), new Vector3(27.35, 1.6, 16.4));
+    expect(world.intersects([avenue]) || fixtures.intersects([avenue])).toBe(false);
+  }
+});
+
+test('盛岡の鳥居は柱にだけ足元の立体があり、3列ともくぐり抜けられる', () => {
+  const world = new Scenery();
+  northernTownScenery(world, 'iwate', new Scenery());
+  const { walkTown, nearField, townStart, homes } = townPlan('iwate');
+  const probe = (x: number, z: number, y: number, height: number) =>
+    new Box3().setFromCenterAndSize(new Vector3(x, y, z), new Vector3(0.55, height, 0.55));
+  for (const x of [24, 28]) {
+    expect(world.intersects([probe(x, 15, 0.7, 1.3)])).toBe(true);
+    expect(walkTown({ x, z: 15 })).toBe(false);
+  }
+  for (const x of [25, 26, 27]) {
+    expect(world.intersects([probe(x, 15, 2.5, 0.5)])).toBe(true);
+    for (const z of [14, 15, 16]) {
+      expect(walkTown({ x, z })).toBe(true);
+      expect(world.intersects([probe(x, z, 0.85, 1.6)])).toBe(false);
+    }
+    expect(nearField({ x, z: 37 })).toBe(false);
+    expect(nearField({ x, z: 39 })).toBe(true);
+  }
+  expect(townStart).toEqual({ x: 25, z: 35 });
+  expect(nearField(townStart)).toBe(false);
+  expect(homes).toHaveLength(18);
 });

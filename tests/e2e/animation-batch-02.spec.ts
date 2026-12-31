@@ -108,6 +108,8 @@ for (const monsterId of monsters) {
         )
         .toBe(`mon.animation.${monsterId}.v1.idle`);
 
+      // 敵が待機姿勢に戻っても3D演出は続く。実戦のターン終了後に単体再生する。
+      await expect(page.locator('.nq-cmd[data-cmd="skill"]')).toBeVisible({ timeout: 30_000 });
       const skillAttacks = await page.evaluate(async (id) => {
         const battle = window.__nq.scene.getScene('Battle') as Battle;
         const sprite = battle.enemySprite;
@@ -119,7 +121,8 @@ for (const monsterId of monsters) {
         const skillId = battle.content.monsters.get(id)!.skills.at(-1)!;
         await battle.animate({
           t: 'act',
-          actionId: 'turn:1:action:0',
+          // 直前の実戦のダメージと照合されないよう、単体再生には別の行動IDを使う。
+          actionId: 'turn:2:action:0',
           side: 'enemy',
           actorId: battle.state.enemy.id,
           targetIds: [battle.state.ally.hero.id],
@@ -134,7 +137,7 @@ for (const monsterId of monsters) {
         const battle = window.__nq.scene.getScene('Battle') as Battle;
         await battle.animate({
           t: 'ko',
-          actionId: 'turn:1:action:0',
+          actionId: 'turn:2:action:0',
           side: 'enemy',
           targetId: battle.state.enemy.id,
         });

@@ -163,6 +163,7 @@ function crossing(id: string) {
     }
     if (!arches) for (const s of sides) m.box(0x457467, 0, 1.793, s * 0.481, 5.177, 0.066, 0.096);
   }
+  if (!dome) return m.bridgeEnds(2.59, 1.373, 0.95);
   return m;
 }
 

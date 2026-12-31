@@ -290,6 +290,7 @@ interface Skill {
 - 青森フィールドとりんごの町の出入口では、非表示のPhaser画面のフェードを待たずに同じWebGL描画先を引き継ぐ。直前の3Dマップは30秒間だけ保持し、ほかの場所へ移動するときは解放する。再入場時に現在の主人公、住人、宝箱、出入口を反映し、到着時の地名は最初の一歩で閉じる。
 - **ふりがな**：`RubyText`（`"漢字[かんじ]"`）を `<ruby>` に変換する共通コンポーネント `RubyLabel`。学年設定が漢字配当学年未満なら、漢字を消してかなだけにする（配当表は `content/i18n/kanji-grades.json`）。Phaser 側（Canvas）の文字は BitmapText でルビ描画するのが面倒なので、**会話・メニューなど文章はすべて DOM オーバーレイ側で描画** する方針。
 - **アセット読み込み**：Phaser の `pixelArt: true`、`roundPixels: true`、`zoom` は整数。CSS 側も `image-rendering: pixelated`。
+- BGM は初回のセーブ一覧の取得に成功し、タップ・クリック・キー操作があった時点で現在のシーンの曲だけを開く。制限時間を過ぎて一覧が届いた場合も同じ条件で再開する。WebKit では効果音と共通の AudioContext で曲を非同期に読み込み、停止時に再生位置を残して音声バッファを解放する。セーブの読み書きや画面遷移は曲の準備を待たない。
 
 ---
 
@@ -310,5 +311,7 @@ interface Skill {
 
 
 ## 任意ログインとクラウド保存
+
+Vercel 本番の予備サイトは `server/backup-account.ts` で公式の認証・保存 API のみを中継する。Google から公式に戻る際、予備で開始した認証だけを固定の予備サイトへ戻す。予備サーバーは経路識別子を外し、元の state と署名付き Cookie を公式の Better Auth に渡して検証する。セッション Cookie は各サイトのホストに限り、両方で同じユーザー ID と保存先を使う。プレビューは中継対象外。
 
 Google OAuth は `server/auth.ts` の Better Auth、セッションとセーブは PostgreSQL。`server/http.ts` が API とゲームのビルド成果物を同一 origin で配信する。`src/core/state/save.ts` を保存入口として維持し、ログイン時だけ `AccountSaves` に振り分ける。ゲストとアカウント別の IndexedDB 領域、サーバーの所有者照合と revision、削除マーカーによりデータの混入・古い端末の上書きを防ぐ。設定と実アカウント検証は `docs/ACCOUNT_SETUP.md` を参照。

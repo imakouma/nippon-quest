@@ -42,7 +42,7 @@ export function ebisu() {
       for (let i = 0; i < 3; i++) m.box(ivory, x, 0.876 + i * 0.263, -1.095, 0.183, 0.082, 0.032);
     }
   }
-  return m;
+  return m.bridgeEnds(1.53, 0.661, 2.05, 0, 0, true);
 }
 
 export function rugby() {

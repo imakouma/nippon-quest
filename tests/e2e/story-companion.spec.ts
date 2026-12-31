@@ -101,7 +101,7 @@ test('岩手の町へ初到着すると限定3体から選び、選んだ相棒�
 
   const arrival = page.locator('.nq-cutscene-arrival');
   await expect(arrival).toBeVisible({ timeout: 30_000 });
-  await expect.poll(() => arrival.evaluate((element) => getComputedStyle(element).userSelect)).toBe('none');
+  await expect(arrival).toHaveCSS('user-select', 'none', { timeout: 30_000 });
   await page.screenshot({ path: testInfo.outputPath('dialogue-no-selection.png'), fullPage: true });
   for (let step = 0; step < 10 && (await arrival.isVisible()); step += 1) {
     await page.locator('.nq-cutscene-advance').click();

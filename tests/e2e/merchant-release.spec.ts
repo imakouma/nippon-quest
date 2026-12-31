@@ -55,8 +55,10 @@ test('商人の会話から売買を選び直す', async ({ page }) => {
     return { gold: game.player.gold, inventory: game.inventory };
   });
   const close = sell.getByRole('button', { name: /とじる/ });
+  // 売却画面を開いてすぐ「とじる」を選んでも、先頭の商品を売らない。
   await close.focus();
   await page.keyboard.press('z');
+  await expect(sell).toBeHidden();
   await expect(page.getByRole('menuitem', { name: /うる/ })).toBeVisible();
   expect(
     await page.evaluate(() => {
@@ -69,6 +71,7 @@ test('商人の会話から売買を選び直す', async ({ page }) => {
   const rows = sell.locator('.nq-town-list button');
   const sellAction = sell.locator('.nq-wmap-go');
   await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(rows.last()).toBeFocused();
   await page.keyboard.press('ArrowUp');

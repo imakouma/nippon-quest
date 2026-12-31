@@ -15,7 +15,7 @@ export function mountFieldUi(
   walk: Walk,
   orbit: Orbit,
   guide: { visible: boolean },
-  setChest: (x: number, z: number, opened: boolean) => void,
+  setChest?: (x: number, z: number, opened: boolean) => void,
 ) {
   setDictionary(dictionary);
   const layer = document.getElementById('ui-layer')!;
@@ -36,7 +36,7 @@ export function mountFieldUi(
       if (opened.has(chest.id)) reward = dictionary.field.chestEmpty;
       else {
         opened.add(chest.id);
-        setChest(chest.x, chest.z, true);
+        setChest?.(chest.x, chest.z, true);
         reward = format(dictionary.field.chestOpen, { item: chest.item, n: chest.quantity });
       }
     }

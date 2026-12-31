@@ -101,7 +101,7 @@ export class BattleEventAnimator {
     this.port.hud.patchEnemy({ effects: next });
   }
 
-  async play(event: BattleEvent): Promise<void> {
+  async play(event: BattleEvent, stageHandlesSkill = false): Promise<void> {
     const p = this.port;
     const state = p.state();
     const enemy = p.sprites.enemy();
@@ -118,7 +118,7 @@ export class BattleEventAnimator {
         p.setLastElement(skill?.element ?? actorElement);
         const heroTurn = event.side === 'ally' && !event.auto;
         const definition = heroTurn ? undefined : p.monsterDefinition(event.actorId);
-        if (!sprite) return;
+        if (!sprite || stageHandlesSkill) return;
         if (event.command === 'defend') {
           p.audio.play('buff');
           await p.sprites.flash(sprite, 0x80c6ff, 2);

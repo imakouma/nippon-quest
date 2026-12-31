@@ -93,3 +93,13 @@ export function createFieldFlowRuntime(hooks: FieldFlowHooks, parentScope?: Effe
     },
   };
 }
+
+/** All room visits and field interactions use the same scene input lock. */
+export function createOverworldFlow(setBusy: (busy: boolean) => void, cleanupTransientUi: () => void) {
+  return createFieldFlowRuntime({
+    lockInput: () => setBusy(true),
+    releaseInput: () => setBusy(false),
+    cleanupTransientUi,
+    reportError: (error, reason) => console.error(`[Overworld] field flow failed: ${reason}`, error),
+  });
+}

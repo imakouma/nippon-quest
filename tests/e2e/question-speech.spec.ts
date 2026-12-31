@@ -2,9 +2,13 @@ import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    Object.defineProperty(window.speechSynthesis, 'speak', {
-      value: (utterance: SpeechSynthesisUtterance) => {
-        document.body.dataset.lastSpeech = utterance.text;
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: {
+        cancel() {},
+        speak(utterance: SpeechSynthesisUtterance) {
+          document.body.dataset.lastSpeech = utterance.text;
+        },
       },
     });
   });
@@ -37,6 +41,16 @@ for (const [id, speech] of [
     await expect(page.locator('.nq-q-prompt-img')).not.toHaveAttribute('alt', '');
   });
 }
+
+test('たしざんぎり体験でも図付きの問題文を読み上げる', async ({ page }) => {
+  await page.goto('/addition-trial.html');
+  await page.getByRole('button', { name: 'もんだいを とく' }).click();
+  await page.getByRole('button', { name: 'よみあげ', exact: true }).click();
+  await expect(page.locator('body')).toHaveAttribute(
+    'data-last-speech',
+    'りんごが 3こ、みかんが 4こ。ぜんぶで なんこ？',
+  );
+});
 
 test('英語の聞き取りは指定された音声を使える', async ({ page }) => {
   await page.goto('/playground.html?q=eigo.g3.alphabet-small.0001');

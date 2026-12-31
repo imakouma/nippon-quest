@@ -11,9 +11,9 @@ import type { mountField } from './orchardField';
 export function battleGround(
   opts: Pick<BattleLaunchData, 'zone' | 'ground'>,
   boss: boolean,
-  url?: URL,
+  url = typeof window === 'undefined' ? undefined : new URL(window.location.href),
 ): BackdropKind {
-  const selected = url && arenaForPreview(url, import.meta.env.DEV);
+  const selected = url && arenaForPreview(url);
   if (selected) return selected;
   if (boss) return 'boss';
   if (opts.zone === 'dungeon') return 'dungeon';
@@ -69,6 +69,11 @@ export function connectOrchard(
       console.warn('3D battle unavailable', err);
     });
   return {
+    handlesSkill: (event: BattleEvent) =>
+      field !== undefined &&
+      event.t === 'act' &&
+      event.command === 'skill' &&
+      state().log.some((item) => item.t === 'damage' && item.actionId === event.actionId && item.amount > 0),
     async reveal(duration: number) {
       await ready;
       if (!field || !curtain.isConnected) return false;

@@ -1,6 +1,6 @@
 import { isLocalDevelopmentUrl } from '../../core/localDevelopment';
-import type { BackdropKind } from '../../rendering/battle/pixelArt';
 import { STARTER_HAIR_COLOR_COUNT, STARTER_HAIR_STYLE_COUNT } from '../../shared/haruAppearance';
+import type { BackdropKind } from '../../rendering/battle/pixelArt';
 
 // The order is shared with the contact sheet produced by render-orchard-picker.mjs.
 export const previewGrounds = [
@@ -14,24 +14,19 @@ export const previewGrounds = [
   'boss',
 ] as const satisfies readonly BackdropKind[];
 
-export function isOrchardPreview(url: URL, dev: boolean) {
-  return (
-    isLocalDevelopmentUrl(url, dev) &&
-    url.searchParams.get('debug') === 'battle' &&
-    url.searchParams.get('battleView') === '3d'
-  );
+export function isOrchardPreview(url: URL) {
+  return url.searchParams.get('debug') === 'battle' && url.searchParams.get('battleView') === '3d';
 }
 
-/** Restrict the disposable equipment tour to the same two local scenes as the barber. */
 export function equipmentPreview(url: URL) {
   if (!isLocalDevelopmentUrl(url, false) || url.searchParams.get('look') !== 'equipment') return false;
-  return url.searchParams.get('debug') === 'field' || isOrchardPreview(url, false);
+  return url.searchParams.get('debug') === 'field' || isOrchardPreview(url);
 }
 
 /** Reproduce the Aomori barber trial without reading or changing a player's slot. */
 export function barberPreview(url: URL) {
   if (!isLocalDevelopmentUrl(url, false) || url.searchParams.get('look') !== 'barber') return;
-  if (url.searchParams.get('debug') !== 'field' && !isOrchardPreview(url, false)) return;
+  if (url.searchParams.get('debug') !== 'field' && !isOrchardPreview(url)) return;
   return {
     hairStyle: STARTER_HAIR_STYLE_COUNT,
     hair: STARTER_HAIR_COLOR_COUNT,
@@ -43,8 +38,8 @@ export function barberPreview(url: URL) {
   };
 }
 
-export function arenaForPreview(url: URL, dev: boolean) {
-  if (!isOrchardPreview(url, dev)) return;
+export function arenaForPreview(url: URL) {
+  if (!isOrchardPreview(url)) return;
   return previewGrounds.find((kind) => kind === url.searchParams.get('arena'));
 }
 

@@ -1,5 +1,5 @@
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { equippedAppearance } from '../../core/progression/bag';
-import { useRef, useState } from 'preact/hooks';
 import type { GameState } from '../../core/state/schema';
 import { t } from '../i18n';
 import { displayText } from '../ruby';
@@ -24,7 +24,7 @@ export function SettingsOverlay({
   onParent: () => void;
   onClose: () => void;
 }) {
-  // 設定中は見た目が変わらない。操作設定の更新で練習用の WebGL を破棄しない。
+  // 設定中は装備が変わらない。パッドの調整ごとに練習用のWebGLを破棄しない。
   const [appearance] = useState(() => equippedAppearance(game));
   const [page, setPage] = useState<'controls' | 'sound'>();
   const lastPage = useRef<'controls' | 'sound'>('controls');
@@ -41,7 +41,12 @@ export function SettingsOverlay({
     stepDirection.current = null;
   };
   const dialogRef = useRef<HTMLElement>(null);
-  useModalFocus(dialogRef, page ? '.nq-settings-back' : `[data-settings-page="${lastPage.current}"]`);
+  // 画面の切り替え時に選択を確定し、後から操作中のスライダーから奪わない。
+  useModalFocus(dialogRef, ':scope', true, { preserveFocusedChild: true });
+  useLayoutEffect(() => {
+    const target = page ? '.nq-settings-back' : `[data-settings-page="${lastPage.current}"]`;
+    dialogRef.current?.querySelector<HTMLElement>(target)?.focus();
+  }, [page]);
   const back = () => {
     resetPracticeInput();
     setPlaying(false);
@@ -73,6 +78,7 @@ export function SettingsOverlay({
         class="nq-win nq-wmap-box nq-menu-box nq-settings-box"
         role="dialog"
         aria-modal="true"
+        tabIndex={-1}
         aria-label={displayText(t('field.settingsMenu'))}
         onKeyDown={(event) => {
           if (event.key === 'Escape') {

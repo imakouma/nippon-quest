@@ -79,3 +79,36 @@ it('shares parsed ruby across ticks and updates the line when the kanji level ch
     vi.useRealTimers();
   }
 });
+
+it('reveals a supplementary kanji in one tick and adds ruby on the last base character', async () => {
+  vi.useFakeTimers();
+  vi.mocked(playSfx).mockClear();
+  const container = document.createElement('div');
+  const Probe = () => {
+    const { segments, n, done } = useTypewriter(1, '𠮷野 東西[とうざい]');
+    return h('p', { 'data-done': done }, h(TypedText, { segments, n }));
+  };
+  const tick = () =>
+    act(async () => {
+      await vi.advanceTimersByTimeAsync(TYPE_MS);
+    });
+  try {
+    await act(() => render(h(Probe, null), container));
+    await tick();
+    expect(container.textContent).toBe('𠮷');
+    expect(playSfx).not.toHaveBeenCalled();
+    await tick();
+    expect(container.textContent).toBe('𠮷野');
+    expect(playSfx).toHaveBeenCalledTimes(1);
+    await tick();
+    await tick();
+    expect(container.textContent).toBe('𠮷野 東');
+    expect(container.querySelector('rt')).toBeNull();
+    await tick();
+    expect(container.querySelector('rt')?.textContent).toBe('とうざい');
+    expect(container.querySelector('p')?.dataset.done).toBe('true');
+  } finally {
+    await act(() => render(null, container));
+    vi.useRealTimers();
+  }
+});

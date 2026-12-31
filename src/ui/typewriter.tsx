@@ -14,10 +14,18 @@ export function useTypewriter(key: string | number | null, text: string) {
   const level = getKanjiLevel();
   const line = useMemo(() => {
     const segments = key === null ? [] : displayRuby(text);
-    const total = segments.reduce((length, segment) => length + segment.base.length, 0);
-    return { segments, total };
+    // 打鍵はコードポイント単位、slice は UTF-16 単位なので、文字の境目を一度だけ記録する。
+    const offsets = [0];
+    let end = 0;
+    for (const { base } of segments) {
+      for (const character of base) {
+        end += character.length;
+        offsets.push(end);
+      }
+    }
+    return { segments, offsets };
   }, [key, level, text]);
-  const { total } = line;
+  const total = line.offsets.length - 1;
   // 打鍵数は「どの key の文か」と一緒に持つ。key が変わった直後の描画では
   // 前の文の打鍵数を新しい文へ持ち越さない（effect のリセット前に全文が
   // 一瞬見えてしまうのを防ぐ）。
@@ -46,7 +54,7 @@ export function useTypewriter(key: string | number | null, text: string) {
     iRef.current = total;
     setProgress({ key, n: total });
   };
-  return { n, done: n >= total, complete, segments: line.segments };
+  return { n: line.offsets[Math.min(n, total)]!, done: n >= total, complete, segments: line.segments };
 }
 
 /** 途中まで打たれた RubyText */

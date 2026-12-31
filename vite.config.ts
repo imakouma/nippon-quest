@@ -8,7 +8,7 @@ import { landmarkReleaseGuard } from './scripts/landmark-release-guard';
 import { invalidateQuestionImages, isGameAssetPath } from './scripts/game-asset-policy';
 import { questionSaveMiddleware } from './scripts/question-save-server';
 import { folderSaveMiddleware } from './scripts/folder-save-server';
-import { integratedPreview, walkEntry } from './scripts/integrated-preview';
+import { integratedPreview } from './scripts/integrated-preview';
 import { readDevContentBundle } from './scripts/dev-content-bundle';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -89,7 +89,7 @@ function serveRootDirs(dirs: string[]): Plugin {
               const path = relative(root, source);
               return (
                 isGameAssetPath(path) &&
-                (includeDeveloperTools || !/^content\/question-review-(index|first-page)\.json$/.test(path))
+                (includeProblemReview || !/^content\/question-review-(index|first-page)\.json$/.test(path))
               );
             },
           });
@@ -99,11 +99,10 @@ function serveRootDirs(dirs: string[]): Plugin {
 }
 
 const includeDeveloperTools = process.env.VITE_NQ_DEV_TOOLS === '1';
-// The 4174 builder prepares Three.js. A missing dependency must fail the build, not drop the page.
-const includeAomori3D = includeDeveloperTools && Boolean(process.env.NQ_PREVIEW_BUILD_DIR);
+const includeProblemReview = includeDeveloperTools || process.env.VITE_NQ_PROBLEM_REVIEW === '1';
 const reviewIndexPath = resolve(root, 'content/question-review-index.json');
 const packReviewIndex =
-  includeDeveloperTools && typeof zlib.zstdCompressSync === 'function' && existsSync(reviewIndexPath);
+  includeProblemReview && typeof zlib.zstdCompressSync === 'function' && existsSync(reviewIndexPath);
 
 function compressedReviewIndex(): Plugin {
   return {
@@ -162,7 +161,6 @@ export default defineConfig({
     'import.meta.env.NQ_GUEST_PREVIEW': Boolean(
       process.env.NQ_PREVIEW_BUILD_DIR && !process.env.NQ_API_ORIGIN,
     ),
-    'import.meta.env.NQ_AOMORI_3D': includeAomori3D,
   },
   esbuild: { sourcemap: false },
   plugins: [
@@ -188,16 +186,16 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(root, 'index.html'),
+        aomori3D: resolve(root, 'experiments/aomori-3d/index.html'),
         additionTrial: resolve(root, 'addition-trial.html'),
         sorobanTrial: resolve(root, 'soroban-trial.html'),
         battleQuestionAudit: resolve(root, 'battle-question-audit.html'),
         contextActionAudit: resolve(root, 'context-action-audit.html'),
-        ...(includeAomori3D ? { aomori3D: resolve(root, walkEntry) } : {}),
+        ...(includeProblemReview ? { playground: resolve(root, 'playground.html') } : {}),
         ...(includeDeveloperTools
           ? {
               editor: resolve(root, 'editor.html'),
               characters: resolve(root, 'characters.html'),
-              playground: resolve(root, 'playground.html'),
               localTools: resolve(root, 'local-tools/index.html'),
               haruViewer: resolve(root, 'local-tools/haru/index.html'),
               captureSimulator: resolve(root, 'local-tools/capture-simulator/index.html'),

@@ -90,6 +90,17 @@ async function teleport(
   await page.waitForTimeout(750);
 }
 
+async function faceTarget(page: Page, key: 'ArrowUp' | 'ArrowRight', action: 'はなす' | 'あける') {
+  await page.keyboard.down(key);
+  try {
+    await expect(page.locator('#game-root canvas')).toHaveAttribute('data-last-movement', 'blocked');
+  } finally {
+    await page.keyboard.up(key);
+  }
+  // 振り向き・衝突の動作中は会話や調べる入力が無効になる。
+  await expect(page.getByRole('button', { name: action, exact: true })).toBeVisible();
+}
+
 async function interactByKeyAndTap(page: Page): Promise<void> {
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.locator('#game-root canvas').click({ position: { x: 480, y: 270 } });
@@ -129,6 +140,14 @@ async function areaMapHeroPosition(page: Page): Promise<{ x: number; y: number }
   const box = await hero.boundingBox();
   if (!box) throw new Error('県の地図で主人公の位置を取得できませんでした');
   await page.getByRole('button', { name: /とじる/ }).click();
+  // 地図を閉じた後、方向キーを離したフレームを挟むまで新しい移動は受け付けない。
+  await page.waitForFunction(() => {
+    const field = window.__nq.scene.getScene('Overworld') as Phaser.Scene & {
+      waitRelease: boolean;
+      inputLockUntil: number;
+    };
+    return !field.waitRelease && field.time.now >= field.inputLockUntil;
+  });
   return { x: box.x, y: box.y };
 }
 
@@ -331,7 +350,7 @@ test('船頭に頼んで県フィールドから離島へ移動する', async ({
     island: 'kyushu-okinawa',
   });
 
-  await page.keyboard.press('ArrowUp');
+  await faceTarget(page, 'ArrowUp', 'はなす');
   await interactByKeyAndTap(page);
   await expect(page.locator('.nq-dlg')).toBeVisible();
   await reachChoices(page);
@@ -398,14 +417,21 @@ test('フェードを待たない町の入口でも連打で二重に移動し�
   await startField(page);
   await suppressFadeCompletionAndCountRestarts(page);
 
-  await walkOneTile(page, 'ArrowUp');
+  await walkOneTile(page, 'ArrowUp', [61, 68]);
+  // 2歩目が処理されて町の入口に着いたフレームで、画面切替中の連打を始める。
   await page.keyboard.down('ArrowUp');
-  await page.waitForTimeout(180);
-  await page.keyboard.up('ArrowUp');
+  try {
+    await page.waitForFunction(() => document.querySelector('canvas[data-player-tile="61,67"]'));
+  } finally {
+    await page.keyboard.up('ArrowUp');
+  }
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('Enter');
   await page.keyboard.press('ArrowUp');
 
+  // 初回の町の物語を終えて操作が戻ってから、到着地点の保存を検査する。
+  await skipArrivalStory(page);
+  await expect(page.locator('#aomori-town-3d')).toHaveAttribute('data-field-tile', '25,35');
   await expect
     .poll(async () => (await savedState(page)).progress, { timeout: 10_000 })
     .toMatchObject({ currentMap: 'aomori-town', position: { x: 400, y: 560 } });
@@ -501,22 +527,24 @@ test('名所はキーとタップで二重に起動せず、Enterで閉じた後
   await expect(page.locator('.nq-dlg')).toBeVisible();
   await finishDialogue(page);
 
+  await expect(page.locator('#game-root canvas')).toHaveAttribute('data-player-tile', '68,65');
   const lockedPosition = await areaMapHeroPosition(page);
-  await page.waitForTimeout(300);
-  await page.keyboard.down('ArrowRight');
-  await page.waitForTimeout(350);
-  await page.keyboard.up('ArrowRight');
-  await page.waitForTimeout(250);
+  // 移動中は地図を開けないため、右に1マス歩き終えてから位置を比べる。
+  await walkOneTile(page, 'ArrowRight', [69, 65]);
   const releasedPosition = await areaMapHeroPosition(page);
   expect(releasedPosition.x).toBeGreaterThan(lockedPosition.x);
 });
 
+async function faceFieldChest(page: Page): Promise<void> {
+  // 宝箱そのもののマスは動的 collision で復帰先にしない。左の道から右を向いて調べる。
+  await teleport(page, [122, 99]);
+  await faceTarget(page, 'ArrowRight', 'あける');
+}
+
 test('宝箱はキーとタップを重ねても報酬を一度だけ与え、完了後に再び調べられる', async ({ page }) => {
   test.setTimeout(180_000);
   await startField(page);
-  // 宝箱そのもののマスは動的 collision で復帰先にしない。左の道から右を向いて調べる。
-  await teleport(page, [122, 99]);
-  await page.keyboard.press('ArrowRight');
+  await faceFieldChest(page);
 
   await interactByKeyAndTap(page);
   await expect(page.locator('.nq-cutin')).toHaveCount(1);
@@ -544,11 +572,10 @@ test('宝箱はキーとタップを重ねても報酬を一度だけ与え、�
 test('所持上限の宝箱は入手できなかったことを表示する', async ({ page }) => {
   test.setTimeout(90_000);
   await startField(page);
-  await teleport(page, [122, 99]);
+  await faceFieldChest(page);
   await page.evaluate(() => {
     window.__nq.registry.get('game').inventory['aomori-ringo'] = Number.MAX_SAFE_INTEGER;
   });
-  await page.keyboard.press('ArrowRight');
   await interactByKeyAndTap(page);
   await page.locator('.nq-cutin').click();
   const dialogue = page.locator('.nq-dlg');
@@ -991,7 +1018,10 @@ test('小1でも宿屋で小2の誤答を復習できる', async ({ page }) => {
   await seedFirstSaveSlot(page, game);
   await page.getByRole('menuitem', { name: 'つづきから' }).click();
   await page.getByRole('button', { name: /スロット 1/ }).click();
-  await expect(page.locator('canvas[data-player-tile]')).toHaveAttribute('data-player-tile', '6,19');
+  const field = page.locator('#game-root canvas');
+  await expect(field).toHaveAttribute('data-player-tile', '6,19', { timeout: 30_000 });
+  await expect(field).toHaveAttribute('data-input-ready', 'true', { timeout: 30_000 });
+  await expect(page.locator('#aomori-town-3d')).toHaveAttribute('data-field-tile', '6,19');
   await page.getByRole('button', { name: 'はなす', exact: true }).click();
   await reachChoices(page);
   await page.getByRole('menuitem', { name: 'ふくしゅうして とまる' }).click();

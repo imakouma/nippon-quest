@@ -12,7 +12,7 @@ const shop = {
   ibaraki: [0x334453, 0x465767, 0x536574, 0x394d5b],
   saitama: [0x39393e, 0x41434b, 0x54555c, 0x4b4951],
 };
-export function createCottage(region: keyof typeof shop = 'aomori'): T.Group {
+export function createCottage(region: keyof typeof shop = 'aomori', street = false): T.Group {
   const cottage = new Model();
   const oak = 0x925335;
   const cedar = 0x663c2b;
@@ -136,8 +136,9 @@ export function createCottage(region: keyof typeof shop = 'aomori'): T.Group {
   for (let i = -4; i <= 4; i++) plank(i % 2 ? oak : 0xaa6637, i * 0.118, 0.96, 1.19, 0.108, 1.45, 0.053);
   plank(cedar, 0, 0.45, 1.225, 1.14, 0.09, 0.053);
   plank(cedar, 0, 0.92, 1.245, 0.063, 1.37, 0.046);
-  plank(oak, 0, 0.22, 1.324, 1.61, 0.182, 0.484);
-  plank(0xc5af93, 0, 0.092, 1.607, 1.87, 0.184, 0.46);
+  // On town streets the next tile is also the shopkeeper’s standing space.
+  plank(oak, 0, 0.22, street ? 1.25 : 1.324, 1.61, 0.182, street ? 0.32 : 0.484);
+  plank(0xc5af93, 0, 0.092, street ? 1.43 : 1.607, 1.87, 0.184, street ? 0.3 : 0.46);
   for (const side of [-1, 1]) {
     part(ball, brass, side * 0.102, 0.882, 1.252, 0.075, 0.15, 0.066);
     plank(0x214960, side * 0.31, 1.451, 1.386, 0.593, 0.61, 0.046);

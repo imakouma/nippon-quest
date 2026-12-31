@@ -424,7 +424,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/sansu/g6/visuals/symmetry-line-628778091ecb.svg",
+      "promptImage": "questions/sansu/g6/visuals/symmetry-line-146ac196a443.svg",
       "promptSpeech": "１つの直線を折り目にして 折ったとき、ぴったり重なる図形[ずけい]を、何というでしょう。 左右が折り重なる図形。中央の縦の直線を赤い破線で示す。"
     },
     "explanation": "１つの直線を折り目にして 折ったとき、ぴったり重なる図形[ずけい]を、「線対称[せんたいしょう]」という。"
@@ -500,7 +500,7 @@
       ],
       "answer": "c4",
       "shuffle": true,
-      "promptImage": "questions/sansu/g6/visuals/symmetry-point-7b43764bb9a2.svg",
+      "promptImage": "questions/sansu/g6/visuals/symmetry-point-5de930abf5df.svg",
       "promptSpeech": "点対称な図形[ずけい]で、回転の中心となる点のことを、何というでしょう。 平行四辺形を中心の点のまわりに180度回すと重なる。中心を赤い点で示す。"
     },
     "explanation": "点対称な図形[ずけい]で、回転の中心となる点のことを、「対称の中心」という。"

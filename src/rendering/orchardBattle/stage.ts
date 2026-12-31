@@ -1,3 +1,4 @@
+import type { HeroAppearance } from '../characters';
 import { battleModel } from './battleModel';
 import { starters } from './eastRoster';
 import type { Skill } from '../../core/content/schemas';
@@ -7,7 +8,6 @@ import type { BackdropKind } from '../battle/pixelArt';
 import { grounds } from './grounds';
 import { hero } from './hero';
 import { customHero } from './customHero';
-import type { HeroAppearance } from '../characters';
 import { near, far, trainer, actionPose, battleView, blend, clamp, ease, mix } from './direction';
 
 const { sin, cos, PI } = Math;
@@ -44,6 +44,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
   if (!enemy || models.some((m) => !m)) return;
   const gpu = renderer(canvas);
   if (!gpu) return;
+  const maxPixels = gpu.software ? 480 * 270 : 1_440_000;
   const fixed = grounds(cast?.kind ?? 'farm', gpu);
   const pals = models.map((m) => gpu.upload(m!));
   // Up to two reserves stand on the field. The full party is available for swaps.
@@ -111,7 +112,8 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
   function frame(ms: number) {
     if (disposed) return;
     frameId = requestAnimationFrame(frame);
-    if (ms - last < (tween ? 15 : 32)) return;
+    const moving = tween || tracking || Math.abs(angle - drag) + Math.abs(height - tilt) > 0.001;
+    if (gpu!.frames ? !gpu!.frames.ready(ms, !!moving) : ms - last < (tween ? 15 : 32)) return;
     const firstFrame = !last,
       dt = Math.min(70, ms - last);
     last = ms;
@@ -121,7 +123,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
       h = canvas.clientHeight;
     if (!w || !h) return;
     const ratio = w / h;
-    const dpr = Math.min(devicePixelRatio, 1.65, Math.sqrt(1_440_000 / (w * h)));
+    const dpr = Math.min(devicePixelRatio, 1.65, Math.sqrt(maxPixels / (w * h)));
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
@@ -256,6 +258,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
       owner,
       t,
     );
+    gpu!.frames?.submitted(ms);
     // Pin labels to the same camera projection as the models. A contact dash
     // leaves its label at takeoff so the target's HP stays readable at impact.
     function pin(slot: string, [x, y, z]: Vec, offset: number) {
@@ -301,6 +304,9 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
     });
   }
   return {
+    get activeIndex() {
+      return index;
+    },
     setGuard(id?: string) {
       const mesh = id && battleModel(id);
       guardGuest = mesh ? gpu.upload(mesh) : undefined;
@@ -319,6 +325,7 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
       if (disposed) return;
       disposed = true;
       cancelAnimationFrame(frameId);
+      gpu.frames?.dispose();
       cancelAnimation?.();
       tween = cancelAnimation = undefined;
       canvas.onpointerdown = canvas.onpointermove = canvas.onlostpointercapture = null;
@@ -373,7 +380,8 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
       const move = skill?.element;
       tone = move === 'mori' ? 1 : move === 'mizu' ? 2 : move === 'hino' ? 0 : move === 'denki' ? 4 : 3;
       if (number) number.textContent = amount ? '−' + amount : '';
-      await animate(reduced.matches ? 520 : guard ? 940 : 1540, (p) => {
+      const duration = guard ? 940 : skill && hit ? 1050 : 1540;
+      await animate(reduced.matches ? 520 : duration, (p) => {
         launch = reduced.matches ? -1 : p;
         if (p >= 0.625 && !struck) {
           apply?.();

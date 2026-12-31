@@ -46,7 +46,7 @@ docker compose -f compose.account-local.yaml exec db createdb -U postgres --owne
 
 ### サーバー起動手順
 
-1. PostgreSQL に WISDOM MASTERS 専用 DB とユーザーを作成します。
+1. PostgreSQL に NIHON QUEST 専用 DB とユーザーを作成します。
 2. `.env.example` を `.env` にコピーし、DB 接続先と秘密鍵を設定します。`.env` は Git 対象外です。秘密鍵をチャットへ貼り付けないでください。
 3. `BETTER_AUTH_SECRET` は十分なランダム値にします。例: `openssl rand -hex 32`。サーバー再起動ごとに変更しないでください。
 4. `NQ_ORIGIN` は実際にブラウザで開く origin と一致させます。作業用の例は `http://127.0.0.1:4177`、API の `PORT` は `8789` です。既存の4174は変更しません。
@@ -91,20 +91,29 @@ node scripts/import-google-oauth.mjs "/ダウンロードしたGoogle設定JSON�
 - 運用バックアップは保持期間を設定し、アカウント削除後も復元で削除済みアカウントを再公開しない手順を定めてください。公開前にプライバシー案内へ保存先・保持期間を記載します。
 - Better Auth の期限切れ session／verification／rateLimit 行は、利用する DB の定期保守で削除します。保存データは本人によるアカウント削除で user の外部キーから cascade 削除します。
 
+### 公式サイトと予備サイトで同じ冒険を続ける
+
+[公式サイト](https://nippon-quest-bay.vercel.app/?account=1) と [予備サイト](https://nippon-quest-95uf.vercel.app/?account=1) で、それぞれ同じ Google アカウントにログインすると、共通の3枠を読み書きできます。移動する前に「同期済み」を確認し、移動先は開き直してください。同じ枠が両方で更新された場合は、残すほうを選ぶまで自動同期が止まります。
+
+- ログイン状態はサイトごとに独立します。ログアウトはそのサイトだけに効き、アカウントの削除は両方の共通データに及びます。ゲストの冒険はブラウザ・サイトごとに残り、選んで引き継いだ枠だけが共有されます。
+- Vercel の本番の予備サイトだけが、公式の認証・保存 API をサーバー経由で利用します。DB 接続情報、認証用の秘密鍵、Google の設定は公式にだけ置きます。Google の登録済み転送先は公式の `/api/auth/callback/google` のままです。ドメイン変更時は `server/backup-account.ts` の許可先、公式の `NQ_ORIGIN`、Google の登録先を確認してください。
+- 公式の認証・保存サービスが停止中は予備からも同期できません。取得失敗を空のセーブとして扱わず、ゲストの端末保存は引き続き使えます。
+- 公開時は両サイトでログインを開始し、キャンセル時に開始したサイトに戻ることを確認します。本人確認後の実地検証は専用アカウントと空き枠を使い、公式で同期 → 予備で続きから再開・同期 → 公式を再読み込みの順で確認します。既存の冒険を上書きしないでください。
+
 ## 同期と復元
 
 - 既存3スロットをアカウントごとに維持します。ゲストのデータは確認後に選択したスロットをコピーし、元のゲストデータは残します。
 - 通信断時は端末に未送信データを保持します。プレイ中の保存、オンライン復帰、30秒ごとの再試行で送信します。
 - オフラインでページを閉じた場合、次にアカウントの本人確認ができるまでアカウントの冒険を開きません。ゲストの冒険は使えます。
 - 別端末の更新と競合すると同期を止めます。アカウント画面で両方の更新日時・進行を確認して選びます。
-- 同じブラウザでは Web Locks によって一つのタブだけがアカウントの冒険を開きます。同一アカウントを開いている他タブを閉じて再読み込みすると解除されます。Web Locks 非対応環境はアカウントのプレイを開始しません。
+- 同じサイト・ブラウザでは Web Locks によって一つのタブだけがアカウントの冒険を開きます。同一アカウントを開いている他タブを閉じて再読み込みすると解除されます。Web Locks 非対応環境はアカウントのプレイを開始しません。
 - アカウント削除には5分以内の新しいログインが必要です。削除後は端末のそのアカウント用キャッシュも削除します。ゲストデータは削除しません。
 - 機能を無効化する際は先にデータをエクスポートします。DB を消すことをロールバック手段にしません。ゲスト保存の形式は変えていません。
 
 ## 検証
 
 ```bash
-pnpm exec vitest run tests/unit/accountApi.test.ts tests/unit/accountAuth.test.ts tests/unit/accountCloudSave.test.ts tests/unit/accountRepository.test.ts tests/unit/accountClientIp.test.ts
+pnpm exec vitest run tests/unit/accountApi.test.ts tests/unit/accountAuth.test.ts tests/unit/accountCloudSave.test.ts tests/unit/accountRepository.test.ts tests/unit/accountClientIp.test.ts tests/unit/vercelGuestSession.test.ts
 pnpm check:fast
 ```
 

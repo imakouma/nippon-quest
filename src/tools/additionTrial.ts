@@ -1,6 +1,7 @@
 import '../questions/renderers/shared/questions.css';
 import dict from '../../content/i18n/ja.json';
 import { setDictionary, t } from '../ui/i18n';
+import { createSpeaker } from '../ui/overlay';
 import { bundledFetchReader, loadContent } from '../core/content/loader';
 import unitQuestions from '../../content/math-roadmap-questions.json';
 import { assignedTrainingLevel } from '../core/progression/assignedSkillTraining';
@@ -23,13 +24,12 @@ async function start() {
   const targets = ['sansu.g1.tashizan.0001', 'sansu.g1.kuriagari-kurisagari.0001'];
   const skill = content.skills.get('sk-tashizan-giri')!;
   const dance = content.skills.get('sk-math-1-08')!;
-  const math = new Map(bank.subject('sansu').map((q) => [q.id, q]));
   function prepareUnit(unit: keyof typeof unitQuestions, except?: string) {
     for (const id of unitQuestions[unit]) {
       if (id === except || game.progress.counters['addition-perfect:' + id]) continue;
       recordLearningResult(
         game,
-        math.get(id)!,
+        bank.get(id)!,
         { questionId: id, score: 1, timeMs: 1, attempts: 1 },
         0,
         1,
@@ -46,7 +46,7 @@ async function start() {
     bank,
     mastery: new MasteryStore(game.learning.mastery),
     rng: { next: () => 0 },
-    speak: () => {},
+    speak: createSpeaker(),
     getGame: () => game,
     practice: true,
     reason: 'review',
