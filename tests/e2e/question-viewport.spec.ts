@@ -204,6 +204,12 @@ for (const [type, id, selector] of [
       await page.keyboard.press(key!);
       await expect(correct).toHaveClass(/nq-choice-correct/);
     } else {
+      // OSの読み上げ開始を待つ間に1.2秒の正解表示が消えるので、表示検査では音声を切る。
+      if (type === 'picture-word') {
+        await page.evaluate(() => {
+          Object.defineProperty(window, 'speechSynthesis', { value: undefined });
+        });
+      }
       await page.keyboard.press('8');
       await expect(choices.last()).toHaveClass(/(?:nq-choice|nq-pw-card)-correct/);
     }

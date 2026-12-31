@@ -1,33 +1,10 @@
 import Phaser from 'phaser';
 import { fetchReader } from '../core/content/loader';
-import { PIXEL_FONT_NAME } from '../ui/fonts';
 import type { GameState } from '../core/state/schema';
 import { setDictionary, type I18nDict } from '../ui/i18n';
 import { kanjiGradeTable, setKanjiLevel, type KanjiGradeTable } from '../ui/ruby';
 import { setAssetCatalog, type AssetCatalog } from '../rendering/assetCatalog';
 import { loadTitleSaves } from './title/saveCheck';
-
-/** ドットフォント（PixelMplus12）を先に読んでおく。Canvas の文字が代替フォントで描かれないように */
-async function waitForFont(): Promise<void> {
-  const fonts = document.fonts;
-  if (!fonts) return;
-  let timeoutId: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<void>((resolve) => {
-    timeoutId = setTimeout(resolve, 3000);
-  });
-  const load = Promise.all(
-    ['12px', '24px'].map((size) =>
-      fonts.load(`${size} "${PIXEL_FONT_NAME}"`, '日本クエスト NIHON QUEST あア漢'),
-    ),
-  );
-  try {
-    await Promise.race([load, timeout]);
-  } catch {
-    // フォント非対応・読み込み失敗時はブラウザの代替フォントで続行する。
-  } finally {
-    if (timeoutId !== undefined) clearTimeout(timeoutId);
-  }
-}
 
 /** アセット・コンテンツの読み込み。進捗は DOM 側に出す */
 export class BootScene extends Phaser.Scene {
@@ -47,8 +24,7 @@ export class BootScene extends Phaser.Scene {
     // main.ts が単一Promiseで背景読込し、開始・続行時に同じ結果を再利用する。
     const read = fetchReader(`${base}/content`);
     try {
-      const visuals = waitForFont();
-      // 認証とスロット確認は辞書・フォントの待ち時間に進め、起動自体は止めない。
+      // 認証とスロット確認は辞書の読み込み中に進め、起動自体は止めない。
       const saves = loadTitleSaves();
       const [dict, grades, proper, assets] = await Promise.all([
         read('i18n/ja.json'),
@@ -65,7 +41,6 @@ export class BootScene extends Phaser.Scene {
         new Set((proper as { names: string[] }).names),
       );
       this.game.events.emit('boot:stage', 'もうすぐ はじまるよ…');
-      await visuals;
       this.game.events.emit('boot:progress', 1);
       this.game.events.emit('boot:done');
       this.scene.start('Title', { saves });

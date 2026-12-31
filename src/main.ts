@@ -4,6 +4,7 @@ import './questions/renderers/shared/questions.css';
 import { BootScene } from './scenes/entries/boot';
 import { TitleScene } from './scenes/entries/title';
 import { ensureGameplayScenes, prepareResumeScenes } from './scenes/gameplayLoader';
+import { isModuleLoadError } from './shared/moduleLoadError';
 import { attachOverlay, STAGE_H, STAGE_W } from './ui/overlay';
 import { createNewGame, INITIAL_FIELD_MAP, type NewGameOptions } from './core/state/newGame';
 import {
@@ -20,7 +21,7 @@ import {
 } from './core/state/save';
 import { accountSession } from './core/state/accountSession';
 import { AutosaveCoordinator } from './core/state/autosave';
-import { equipmentPreview, isOrchardPreview } from './scenes/battle/orchardSelection';
+import { barberPreview, equipmentPreview, isOrchardPreview } from './scenes/battle/orchardSelection';
 import { GROUNDS } from './core/world/ground';
 import { resumeGameAudio, setSfxVolume } from './ui/sfx';
 import { music } from './ui/bgm';
@@ -76,23 +77,20 @@ const debugBattle =
 
 // The 3D practice battle uses the real battle scene without replacing the player's save.
 const orchardPreview = isOrchardPreview(new URL(location.href));
+const barberLook = barberPreview(new URL(location.href));
 const tryingGear = equipmentPreview(new URL(location.href));
+const tryingLook = barberLook || tryingGear;
 
 const gameRoot = document.getElementById('game-root')!;
 const uiLayer = document.getElementById('ui-layer')!;
 function reloadForRetry(action: StartupRetryAction): void {
-  if (!tryingGear) storeStartupRetryAction(action);
+  if (!tryingLook) storeStartupRetryAction(action);
   location.reload();
 }
 
 /** 再ビルドで古いハッシュ付き JS が消えた場合だけ、一度だけ最新版へ自動更新する。 */
 function reloadStaleChunkOnce(error: unknown, retry: () => void): boolean {
-  const message = error instanceof Error ? error.message : String(error);
-  const staleChunk =
-    /Failed to fetch dynamically imported module/i.test(message) ||
-    /Importing a module script failed/i.test(message) ||
-    /ChunkLoadError/i.test(message);
-  if (!staleChunk) return false;
+  if (!isModuleLoadError(error)) return false;
   if (!takeStaleChunkReloadChance()) return false;
   retry();
   return true;
@@ -189,7 +187,7 @@ game.events.on('boot:stage', (text: string) => {
 game.events.on('boot:done', () => {
   hideLoading();
   showOrientationNotice();
-  if (tryingGear) return;
+  if (tryingLook) return;
   try {
     const action = takeStartupRetryAction();
     if (!action) return;
@@ -213,7 +211,7 @@ game.events.on('boot:error', (e: unknown) => {
   showError(t('ui.loadError'), () => location.reload());
 });
 let activeSlot: SlotId = 1;
-const autosave = new AutosaveCoordinator(orchardPreview || tryingGear ? () => Promise.resolve() : save);
+const autosave = new AutosaveCoordinator(orchardPreview || tryingLook ? () => Promise.resolve() : save);
 let explicitGameCommit = false;
 const gamePersistence: GamePersistencePort = {
   async commit(state) {
@@ -337,8 +335,11 @@ game.registry.set('loadAdvancedPracticeBank', () => {
 });
 
 game.events.on('title:ready', (checked: Promise<void>) => {
-  if (tryingGear) {
-    document.title = t(debugBattle ? 'cmd.attack' : 'field.kindField') + '｜' + t('menu.equip');
+  if (tryingLook) {
+    document.title =
+      t(debugBattle ? 'cmd.attack' : 'field.kindField') +
+      '｜' +
+      t(tryingGear ? 'menu.equip' : 'field.roleBarber');
     if (!debugBattle) setTimeout(() => game.events.emit('title:start'), 0);
   }
   performance.mark('nq:title-ready');
@@ -399,6 +400,10 @@ game.events.on('title:start', async (options?: NewGameOptions, slot: SlotId = 1)
       firstMapPreparation = undefined;
       activeSlot = slot;
       let next = createNewGame(selectedOptions, Date.now(), content.settings.levelCaps.heroInitial);
+      if (barberLook) {
+        next.player.appearance = { ...barberLook };
+        next.progress.counters['story.prologue'] = 1;
+      }
       if (tryingGear) {
         const { previewEquipment } = await import('./scenes/battle/orchardPreview');
         next = previewEquipment(next, content, params.get('gear'));

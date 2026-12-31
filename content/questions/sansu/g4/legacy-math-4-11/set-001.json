@@ -366,7 +366,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/sansu/g4/visuals/area-meaning-9c74f9f488de.svg",
+      "promptImage": "questions/sansu/g4/visuals/area-meaning-7776587c13f9.svg",
       "promptSpeech": "長方形[ちょうほうけい]の面積[めんせき]の求め方として、正しいものをえらぼう。 たてと横の長さを持つ四角形。内側の広さに色を付けています。"
     },
     "explanation": "長方形[ちょうほうけい]の面積[めんせき]は、「たて × 横」で求めることができる。"

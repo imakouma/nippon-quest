@@ -1,6 +1,5 @@
 /*
  * フィールドの DOM 部品（ミニ地図・名所カットイン・にほんちず）。
- * 文字は 12 / 24 / 36 / 48px だけ（PixelMplus12 のマス目の倍数。ほかの大きさはにじむ）。
  */
 
 /* ───── フィールドHUD ───── */
@@ -506,13 +505,14 @@
   width: 48px;
   height: 48px;
 }
-/* 右上の ボタンは 小さく・うすく（地図の じゃまを しない） */
+/* 地図を隠さない幅で、右上にメニューを置く。 */
 .nq-fhud-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   min-height: 48px;
-  padding: 0 8px;
+  padding: 0 12px;
+  font-weight: 700;
   font-size: 24px;
   cursor: pointer;
   pointer-events: auto;

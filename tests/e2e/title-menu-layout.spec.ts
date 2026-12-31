@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { createNewGame } from '../../src/core/state/newGame';
+import { seedFirstSaveSlot } from './newGame';
 
 test('タイトルからセーブ枠まで同じ3Dの夜明けを表示する', async ({ page }) => {
   await page.goto('/');
@@ -40,6 +42,20 @@ test('セーブ枠と旅の準備は開いた直後のEscでタイトルに戻�
   await expect(start).toBeVisible();
 });
 
+test('縦長のPCパネルでも横向き案内がタイトルやセーブ枠を覆わない', async ({ page }) => {
+  await page.setViewportSize({ width: 775, height: 899 });
+  await page.goto('/');
+  const start = page.getByRole('menuitem', { name: 'はじめから' });
+  await expect(start).toBeEnabled({ timeout: 30_000 });
+  const notice = page.locator('#nq-orientation-notice');
+  await expect(notice).toBeVisible();
+  const game = (await page.locator('#ui-layer').boundingBox())!;
+  expect((await notice.boundingBox())!.y).toBeGreaterThanOrEqual(game.y + game.height - 1);
+  await start.click();
+  await page.getByRole('button', { name: 'もどる' }).click();
+  await expect(start).toBeFocused();
+});
+
 test('タイトルの2項目メニューは内容に合う幅で上下の余白がそろう', async ({ page }) => {
   await page.setViewportSize({ width: 960, height: 540 });
   await page.goto('/?resetSaves=1');
@@ -67,16 +83,29 @@ test('タイトルの2項目メニューは内容に合う幅で上下の余白�
   expect(Math.abs(topGap - bottomGap)).toBeLessThanOrEqual(2);
 });
 
-test('タイトルメニューは黒い背景を保ったまま左寄せし、ハートを表示しない', async ({ page }) => {
+test('タイトルの中央に独立した丸いボタンを並べ、選択の強調はキー操作に追従する', async ({ page }) => {
   await page.setViewportSize({ width: 960, height: 540 });
-  await page.goto('/?resetSaves=1');
+  await page.goto('/');
+  await seedFirstSaveSlot(page, createNewGame({ name: 'ハル', grade: 1 }));
 
   const menu = page.locator('.nq-title-menu');
-  await expect(menu).toBeVisible();
-  await expect(menu).toHaveClass(/nq-win/);
+  const start = menu.getByRole('menuitem', { name: 'はじめから' });
+  const resume = menu.getByRole('menuitem', { name: 'つづきから' });
+  await expect(resume).toBeEnabled({ timeout: 30_000 });
+  await expect(menu).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(menu).toHaveCSS('border-width', '0px');
   await expect(menu.locator('.nq-heart')).toHaveCount(0);
-  await expect(menu.locator('.nq-title-opt').first()).toHaveCSS('outline-style', 'none');
-
-  await expect(menu).toHaveCSS('left', '376px');
-  await expect(menu).toHaveCSS('width', '192px');
+  for (const button of [start, resume]) {
+    const box = (await button.boundingBox())!;
+    expect(box.x + box.width / 2).toBeCloseTo(480, 0);
+    expect(box.height).toBeGreaterThanOrEqual(48);
+    expect(await button.evaluate((el) => parseFloat(getComputedStyle(el).borderRadius))).toBeGreaterThan(0);
+  }
+  await expect(start).toBeFocused();
+  const selected = await start.evaluate((el) => getComputedStyle(el).color);
+  await expect(resume).not.toHaveCSS('color', selected);
+  await page.keyboard.press('ArrowDown');
+  await expect(resume).toBeFocused();
+  await expect(resume).toHaveCSS('color', selected);
+  await expect(start).not.toHaveCSS('color', selected);
 });

@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { questionBaseSchema, type QuestionBase } from '../src/questions/contracts';
 import { getRenderer } from '../src/questions/renderers/registry';
+import { sharedQuestionImages } from './dedupe-question-images';
 import type { StagedLegacyQuestion } from './import-legacy-questions';
 
 export function bulkPromotable(staged: StagedLegacyQuestion[]): QuestionBase[] {
@@ -25,6 +26,7 @@ async function main() {
     await readFile(resolve('imports/legacy-questions/staged.json'), 'utf8'),
   ) as StagedLegacyQuestion[];
   const rows = bulkPromotable(staged);
+  const shareImage = sharedQuestionImages(rows);
   const groups = new Map<string, QuestionBase[]>();
   for (const q of rows) {
     const key = `${q.subject}/g${q.grade}`;
@@ -34,7 +36,7 @@ async function main() {
     const [subject, grade] = key.split('/');
     const dir = resolve('content/questions/legacy', subject!);
     await mkdir(dir, { recursive: true });
-    await writeFile(resolve(dir, `${grade}.json`), `${JSON.stringify(questions, null, 2)}\n`);
+    await writeFile(resolve(dir, `${grade}.json`), `${JSON.stringify(questions, shareImage, 2)}\n`);
   }
   console.log(`${rows.length} legacy questions promoted in ${groups.size} files`);
 }

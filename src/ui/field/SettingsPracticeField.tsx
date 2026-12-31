@@ -21,8 +21,8 @@ export function SettingsPracticeField({
       .then(({ mountPracticeTown }) => {
         if (!closed) dispose = mountPracticeTown(target, appearance, { direction, stepDirection });
       })
-      .catch(() => {
-        if (!closed) show3dError();
+      .catch((error: unknown) => {
+        if (!closed) show3dError(error);
       });
     return () => {
       closed = true;

@@ -515,7 +515,6 @@ export class BattleScene extends Phaser.Scene {
       turn: s.outcome === 'ongoing' ? s.turn : null,
       allies: buildAllyViews(s, this.gs, this.content),
       gauges: this.gaugeViews(),
-      gaugeLayout: this.gs.learning.grade <= 2 ? 'frame' : 'bars',
       combo: { count: c, percent: Math.round((comboBonus(c, this.content.settings) - 1) * 100) },
     });
   }

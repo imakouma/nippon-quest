@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { questionBaseSchema, type QuestionBase } from '../src/questions/contracts';
 import { choicePayloadSchema } from '../src/questions/renderers/choice/schema';
+import { sharedQuestionImages } from './dedupe-question-images';
 import type { StagedLegacyQuestion } from './import-legacy-questions';
 
 export interface PromotionEntry {
@@ -71,7 +72,11 @@ async function main(): Promise<void> {
   if (!manifest.output.startsWith('content/questions/'))
     throw new Error('output は content/questions/ 配下に限定されます');
   const questions = promoteReviewedQuestions(staged, manifest);
-  await writeFile(resolve(manifest.output), `${JSON.stringify(questions, null, 2)}\n`, { flag: 'wx' });
+  await writeFile(
+    resolve(manifest.output),
+    `${JSON.stringify(questions, sharedQuestionImages(questions), 2)}\n`,
+    { flag: 'wx' },
+  );
   console.log(`${questions.length} questions promoted to ${manifest.output}`);
 }
 

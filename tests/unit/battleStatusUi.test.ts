@@ -2,7 +2,7 @@
 import { h } from 'preact';
 import { render } from 'preact/compat';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { EnemyWindow } from '../../src/ui/battle/BattleStatus';
+import { Status } from '../../src/ui/orchardBattle/Status';
 import type { EnemyView } from '../../src/ui/battle/store';
 import { setDictionary } from '../../src/ui/i18n';
 
@@ -36,24 +36,16 @@ const enemy = (isBoss: boolean): EnemyView => ({
   effects: [],
 });
 
-describe('EnemyWindow', () => {
-  it('ボスも通常敵と同じ名前・Lv・HP表記で表示する', () => {
-    const normalHost = document.createElement('div');
-    const bossHost = document.createElement('div');
-
-    render(h(EnemyWindow, { e: enemy(false) }), normalHost);
-    render(h(EnemyWindow, { e: enemy(true) }), bossHost);
-
-    expect(normalHost.textContent).toContain('ワスレモノ');
-    expect(normalHost.textContent).toContain('Lv 5');
-    expect(normalHost.querySelector('[role=img]')?.getAttribute('aria-label')).toBe('ミズ');
-    expect(normalHost.textContent).not.toContain('ミズ');
-    render(h(EnemyWindow, { e: { ...enemy(false), element: 'hino' } }), normalHost);
-    expect(normalHost.querySelector('[role=img]')?.getAttribute('aria-label')).toBe('ヒノ');
-    render(h(EnemyWindow, { e: enemy(false) }), normalHost);
-    expect(normalHost.textContent).toContain('155/155');
-    expect(bossHost.textContent).toContain('ワスレモノ');
-    expect(bossHost.querySelector('.nq-boss-tag')).not.toBeNull();
-    expect(normalHost.querySelector('.nq-boss-tag')).toBeNull();
+describe('戦闘モデルの頭上のHP', () => {
+  it.each([false, true])('通常敵・ボスで名前・Lv・属性・HPを同じ形式で表示する（ボス %s）', (boss) => {
+    render(h(Status, { actor: enemy(boss), side: 'enemy' }), document.body);
+    expect(document.body.textContent).toContain('ワスレモノ');
+    expect(document.querySelector('.level')?.textContent).toContain('5');
+    expect(document.querySelector('[role=img]')?.getAttribute('aria-label')).toBe('ミズ');
+    expect(document.body.textContent).not.toContain('ミズ');
+    expect(document.querySelector('[role=meter]')?.getAttribute('aria-valuenow')).toBe('155');
+    expect(document.querySelector('[role=meter]')?.getAttribute('aria-label')).toBe('ワスレモノ HP');
+    render(h(Status, { actor: { ...enemy(boss), element: 'hino' }, side: 'enemy' }), document.body);
+    expect(document.querySelector('[role=img]')?.getAttribute('aria-label')).toBe('ヒノ');
   });
 });

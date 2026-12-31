@@ -34,8 +34,8 @@ export function HaruPreview({ appearance, barber, onCuts, onEyes, onFaces, onBod
         if (portrait.current) setReady(true);
         else show3dError();
       })
-      .catch(() => {
-        if (!closed) show3dError();
+      .catch((error: unknown) => {
+        if (!closed) show3dError(error);
       });
     return () => {
       closed = true;

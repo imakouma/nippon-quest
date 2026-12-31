@@ -1,6 +1,7 @@
 /** 小6の教材に具体物と図を追加する。正解や不足した問題条件は生成しない。 */
 import { strict as assert } from 'node:assert';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { sharedQuestionImages } from './dedupe-question-images';
 import { pictureSvg } from '../src/questions/renderers/shared/pictures';
 
 const dir = 'assets/questions/sansu/g6/visuals';
@@ -950,7 +951,8 @@ drawHash(
 );
 
 assert.equal(signature(), before, 'Only source-verified answer representations and distractors may change');
-for (const s of sets) writeFileSync(s.file, JSON.stringify(s.questions, null, 2) + '\n');
+const shareImage = sharedQuestionImages(all);
+for (const s of sets) writeFileSync(s.file, JSON.stringify(s.questions, shareImage, 2) + '\n');
 const review = all.map((q) => {
   const p = q.payload;
   const source = sourceReviewed.get(q.id);

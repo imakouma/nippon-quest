@@ -480,8 +480,15 @@ test('バトル：左右の操作枠とモデルに追従するHP表示がステ
   await expect(page.locator('.nq-box')).toHaveCount(0);
   await expect(page.locator('.nq-foe-row')).toHaveCount(0);
   await expect(page.locator('.orchard-plates').getByRole('meter')).toHaveCount(2);
-  await expect(page.locator('.nq-foe-hp')).toBeHidden();
-  await expect(page.locator('.nq-ally-hp')).toBeHidden();
+  await expect(
+    page.locator('.nq-foe-hp, .nq-foe-level, .nq-ally-hp, .nq-ally-lv, .nq-bottom-command-spacer'),
+  ).toHaveCount(0);
+  await expect(page.locator('.nq-cmdwin .nq-orchard-icon')).toHaveCount(4);
+  await expect(
+    page.locator(
+      '.nq-cmdwin :is(.nq-picon, .nq-cur), .nq-charge-frame, .nq-charge-bars, .nq-charge-subjects',
+    ),
+  ).toHaveCount(0);
   expect(foe!.width).toBeCloseTo(party!.width, 0);
   expect(foeHp!.width).toBeCloseTo(heroHp!.width, 0);
   expect(foeHp!.height).toBeCloseTo(heroHp!.height, 0);

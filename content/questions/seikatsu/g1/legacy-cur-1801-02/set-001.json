@@ -215,7 +215,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/3b4b862e380c9729.jpg"
+      "promptImage": "questions/legacy/00affcb53b75cb05.jpg"
     },
     "explanation": "家族[かぞく]で一緒に食事をとることは、くらしの大切な時間です。"
   },
@@ -252,7 +252,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/925523a27c7eb00d.jpg"
+      "promptImage": "questions/legacy/0f56a7c303a60db2.jpg"
     },
     "explanation": "できたことを絵や言葉で家族[かぞく]に伝えましょう。"
   },
@@ -399,7 +399,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/5b6b76fd4748a382.jpg"
+      "promptImage": "questions/legacy/00affcb53b75cb05.jpg"
     },
     "explanation": "家族[かぞく]のしごとへの感謝を言葉で伝えましょう。"
   },
@@ -436,7 +436,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/b34abc3bd0f3a673.jpg"
+      "promptImage": "questions/legacy/5ba77448b913218e.jpg"
     },
     "explanation": "食器を洗うなど、自分にもできる家事があります。"
   }
