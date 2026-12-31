@@ -1234,11 +1234,19 @@
   min-height: 36px;
 }
 
+.nq-question-canvas[data-layout='landscape'] .nq-q-split .nq-input-entry-centered {
+  container-type: inline-size;
+}
+
 .nq-question-canvas[data-layout='landscape'] .nq-q-split .nq-input-entry-centered .nq-input-suffix {
   position: absolute;
   left: calc(50% + 72px);
   margin: 0;
   max-width: calc(50% - 72px);
+  /* 「センチメートル」などの長い単位を数字欄とキーの間に収める。 */
+  font-size: clamp(16px, 7cqi, 1em);
+  line-height: 1.2;
+  text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
