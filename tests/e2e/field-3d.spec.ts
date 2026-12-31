@@ -60,14 +60,35 @@ test('3Dの描画を待ち、旧タイルや歩行シートを読み込まずに
   await expect(page.getByRole('button', { name: 'よみなおす' })).toBeVisible();
 });
 
-test('3Dファイルを取得できないときは通信を案内し、再読込後に遊べる', async ({ page }) => {
+const fieldModule = /\/(?:src\/scenes\/overworld\/aomori3d\.ts|assets\/aomori3d-[^/]+\.js)(?:\?.*)?$/;
+
+test('つづきからの3D先読みが一度失敗しても保存地点から再開できる', async ({ page }) => {
   test.setTimeout(120_000);
+  let interrupted = false;
   await page.route(
-    /\/(?:src\/scenes\/overworld\/aomori3d\.ts|assets\/aomori3d-[^/]+\.js)(?:\?.*)?$/,
-    (route) => route.abort('connectionrefused'),
+    fieldModule,
+    (route) => {
+      interrupted = true;
+      return route.abort('connectionrefused');
+    },
     { times: 1 },
   );
   await resume(page);
+  await expect(page.locator('#aomori-field-3d')).toHaveAttribute('data-field-tile', '70,64', {
+    timeout: 60_000,
+  });
+  expect(interrupted).toBe(true);
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+});
+
+test('3Dファイルを取得できないときは通信を案内し、再読込後に遊べる', async ({ page }) => {
+  test.setTimeout(120_000);
+  // 新規開始では初回セーブ後のフィールドで3Dモジュールを遅延取得する。
+  await page.route(fieldModule, (route) => route.abort('connectionrefused'), { times: 1 });
+  await page.goto('/');
+  await page.getByRole('menuitem', { name: /はじめから/ }).click();
+  await page.getByRole('button', { name: /スロット 1/ }).click();
+  await page.getByRole('button', { name: 'はじめる' }).click();
   const error = page.getByRole('alertdialog');
   await expect(error).toBeVisible({ timeout: 60_000 });
   await expect(error).toContainText('つうしん');
