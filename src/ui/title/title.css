@@ -1,6 +1,3 @@
-/*
- * タイトル画面のメニュー。黒い窓と白い外枠は app.css の共通部品を使う。
- */
 .nq-title {
   position: absolute;
   inset: 0;
@@ -67,50 +64,66 @@
 }
 .nq-title-menu {
   position: absolute;
-  left: 376px;
-  top: 304px;
-  box-sizing: border-box;
-  width: 192px;
-  height: 120px;
-  padding: 8px 16px;
-  display: flex;
-  flex-direction: column;
+  inset: 292px 0 auto;
+  margin-inline: auto;
+  width: 260px;
+  display: grid;
+  gap: 12px;
   pointer-events: auto;
 }
 .nq-title-opt {
-  flex: 1;
-  display: flex;
+  display: grid;
+  grid-template-columns: 30px 1fr 30px;
   align-items: center;
-  height: 48px;
-  padding: 0 4px;
-  background: transparent;
+  justify-items: center;
+  height: 58px;
+  padding: 0 20px;
+  border: var(--nq-menu-edge);
+  border-radius: 30px;
+  background: var(--nq-menu-surface);
+  box-shadow: var(--nq-menu-shadow);
   color: #fff;
-  border: 0;
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-align: left;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
   cursor: pointer;
 }
-.nq-title-opt.nq-focus {
-  color: var(--nq-yellow);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
+.nq-title-opt.nq-focus:enabled {
+  color: #29213d;
+  border-color: #ffe69a;
+  background: var(--nq-menu-gold);
+  box-shadow:
+    inset 0 2px 1px #fff8d9,
+    inset 0 -3px 2px #e38e3166,
+    0 6px 16px #32193552;
+}
+.nq-title-opt.nq-focus:enabled::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border: solid currentColor;
+  border-width: 3px 3px 0 0;
+  transform: rotate(45deg);
 }
 .nq-title-opt:focus-visible {
-  outline: none;
-  box-shadow: none;
+  outline: 2px solid #63381a;
+  outline-offset: -5px;
 }
-.nq-title-opt.nq-off {
-  color: var(--nq-silver);
+.nq-title-opt:disabled {
+  color: #c2cce0;
+  background: #283352ed;
   cursor: not-allowed;
 }
-.nq-title-opt.nq-off:disabled {
-  pointer-events: none;
-}
-.nq-title-opt.nq-chosen {
-  animation: nq-blink 0.12s steps(2) 5;
+@media (prefers-reduced-motion: no-preference) {
+  .nq-title-opt {
+    transition: transform 120ms ease-out;
+  }
+  .nq-title-opt.nq-focus:enabled {
+    transform: scale(1.04);
+  }
+  .nq-title-opt:enabled:active {
+    transform: scale(0.98);
+  }
 }
 .nq-title-disabled-note {
   position: absolute;
@@ -121,17 +134,12 @@
   padding: 4px 16px;
   margin: 0;
   transform: translateX(-50%);
-  border: 2px solid #fff3a3;
-  background: rgba(11, 13, 22, 0.94);
+  border-radius: 16px;
+  background: var(--nq-menu-surface);
   text-align: center;
   font-size: 24px;
   line-height: 28px;
   color: #fff3a3;
-  text-shadow:
-    2px 2px 0 #1a1428,
-    -2px 2px 0 #1a1428,
-    2px -2px 0 #1a1428,
-    -2px -2px 0 #1a1428;
 }
 .nq-title-credit {
   position: absolute;
@@ -140,11 +148,14 @@
   bottom: 0;
   margin: 0;
   padding: 10px 12px 6px;
-  background: rgba(11, 13, 22, 0.92);
+  background: linear-gradient(transparent, #141b35c9 40%, #141b35ed);
+  text-shadow:
+    0 1px 3px #10132e,
+    0 0 4px #10132e;
   text-align: center;
   font-size: 14px;
   line-height: 20px;
-  color: #d7dbea;
+  color: #f5f7ff;
 }
 
 .nq-save-slots {
@@ -165,8 +176,9 @@
 }
 .nq-save-slots > div {
   display: grid;
+  flex: 1;
   grid-auto-rows: 1fr;
-  gap: 8px;
+  gap: 12px;
   min-height: 0;
   overflow-y: auto;
 }
@@ -177,17 +189,19 @@
   min-height: 72px;
   padding: 4px 16px;
   color: #fff;
-  border: 3px solid var(--nq-slate);
-  background: #18203a;
+  border: 2px solid #cbdcff30;
+  border-radius: 16px;
+  background: #afcaff15;
   font: inherit;
   line-height: 30px;
   text-align: left;
   cursor: pointer;
 }
-.nq-save-slots > div > button:hover:not(:disabled),
-.nq-save-slots > div > button:focus-visible:not(:disabled) {
+.nq-save-slots > div > button:focus {
   border-color: var(--nq-yellow);
-  box-shadow: inset 0 0 0 3px #fff3a3;
+  outline: none;
+  background: #435681;
+  box-shadow: inset 5px 0 var(--nq-yellow);
 }
 .nq-save-slots > div > button:disabled {
   opacity: 0.65;
@@ -225,7 +239,8 @@
   align-self: center;
   min-width: 180px;
   min-height: 48px;
-  border: 3px solid #f6e7c1;
+  border: var(--nq-menu-edge);
+  border-radius: 24px;
   background: #315c94;
   color: #fff;
   font: inherit;
@@ -235,8 +250,6 @@
 .nq-save-slots-back:focus-visible {
   border-color: var(--nq-yellow);
   background: #4276b8;
-  outline: 3px solid #fff;
-  outline-offset: 2px;
 }
 
 .nq-new-game {
@@ -256,7 +269,7 @@
 .nq-new-game h3 {
   margin: 0;
   color: var(--nq-yellow);
-  font-weight: normal;
+  font-weight: 700;
 }
 .nq-new-game h2 {
   grid-column: 1 / -1;
@@ -268,13 +281,11 @@
 }
 .nq-new-game button {
   min-height: 48px;
-  border: 3px solid #f6e7c1;
-  border-radius: 0;
+  border: 2px solid #cbdcff63;
+  border-radius: 12px;
   font: inherit;
-  box-sizing: border-box;
-}
-.nq-new-game button {
-  background: #f4a53a;
+  background: #384c74;
+  color: #fff;
   cursor: pointer;
 }
 .nq-new-game-look {
@@ -285,20 +296,16 @@
   align-items: center;
   min-height: 300px;
   padding: 8px 12px;
-  border: 3px solid #3b4767;
-  background: linear-gradient(135deg, #18203a 0 50%, #202b4a 50% 100%);
-  box-shadow: inset 0 0 0 3px #0b0d16;
+  border-radius: 16px;
+  background: #101a3366;
 }
 .nq-look-preview {
   min-height: 270px;
   display: grid;
   place-items: center;
   overflow: hidden;
-  border: 3px solid #0b0d16;
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 50%, transparent 50%) 0 0 / 16px 16px,
-    linear-gradient(rgba(255, 255, 255, 0.06) 50%, transparent 50%) 0 0 / 16px 16px,
-    #10172a;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 70%, #778ab0, #394b73);
 }
 .nq-look-controls {
   display: grid;
@@ -327,6 +334,9 @@
   min-height: 48px;
   padding: 2px;
 }
+.nq-step-options button img {
+  border-radius: 8px;
+}
 .nq-step-shapes button,
 .nq-step-options[data-part='cloth'] .nq-step-colors button {
   width: 82px;
@@ -336,7 +346,7 @@
 }
 .nq-step-options button[aria-pressed='true'] {
   border-color: var(--nq-yellow);
-  box-shadow: inset 0 0 0 2px #111525;
+  box-shadow: inset 0 0 0 2px #1a223f;
 }
 .nq-step-options[data-part='bodyType'] .nq-step-shapes {
   display: grid;
@@ -356,7 +366,7 @@
   background: radial-gradient(ellipse at 50% 35%, #fffdf1, #d3e6df);
 }
 .nq-step-options[data-part='bodyType'] button[aria-pressed='true'] {
-  background: var(--nq-yellow);
+  background: var(--nq-menu-gold);
   color: #111525;
   box-shadow: none;
 }
@@ -366,8 +376,6 @@
 }
 .nq-step-navigation button {
   min-width: 124px;
-  background: #314469;
-  color: #fff;
 }
 .nq-step-navigation button:disabled {
   opacity: 0.5;
@@ -389,9 +397,13 @@
 }
 .nq-new-game-actions button {
   min-width: 180px;
+  border-radius: 24px;
 }
 .nq-new-game-actions button[type='submit'] {
-  background: #6cc070;
+  background: var(--nq-menu-gold);
+  border-color: #ffe69a;
+  color: #29213d;
+  font-weight: 800;
 }
 .nq-new-game-actions button[type='submit']:disabled {
   border-color: #b9c1d2;
