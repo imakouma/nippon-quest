@@ -220,7 +220,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/sansu/g4/visuals/quadrilateral-3efa16b5add3.svg",
+      "promptImage": "questions/sansu/g4/visuals/quadrilateral-2c2e48fc0912.svg",
       "promptSpeech": "向かい合う角どうしをむすんだ直線を 何といいますか。 平行四辺形の図。向かい合う頂点を結んだ2本の補助線。"
     },
     "explanation": "となり合[あ]う頂点[ちょうてん]を結[むす]ぶと辺[へん]になります。向[む]かい合[あ]う頂点[ちょうてん]を結[むす]んだものが対角線[たいかくせん]で、四角形[しかくけい]には2本[ほん]あります。"

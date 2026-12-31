@@ -169,7 +169,7 @@
       "answers": ["210"],
       "template": "{{INPUT}}円",
       "suffix": "円",
-      "promptImage": "questions/sansu/g4/visuals/bus-fare-bac3831335b9.svg",
+      "promptImage": "questions/sansu/g4/visuals/bus-fare-3563a6ba44e8.svg",
       "promptImageAlt": "Aえき→Bえきは630えん、Cえき→Dえきは？えん。A→Bの りょうきんは C→Dの 3ばい。同じ長さが同じ量を表す図。"
     },
     "explanation": "A駅からB駅までの りょう金が、C駅からD駅までの りょう金の3倍 になっている。3つ分が630円なので、1つ分をもとめるには、わり算をする。 630÷3=210円"
@@ -203,7 +203,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/sansu/g4/visuals/height-c25078776d73.svg",
+      "promptImage": "questions/sansu/g4/visuals/height-0cd58ce46ac8.svg",
       "promptSpeech": "さとしくんのお父さんの身長は 180cmで、さとしくんの弟の身長は 60㎝ です。お父さんの身長が 弟の何倍かをもとめるための式として、正しいものをえらぼう。 おとうさんは180cm、おとうとは60cm。なんばい あるかな？同じ長さが同じ量を表す図。"
     },
     "explanation": "「弟の」何倍かをもとめるので、弟を１つ分として考える。お父さんの身長 180cm は、弟 60cm いくつ分になるかは、お父さんの身長を弟の身長でわればいいので、180÷60 になる。"
@@ -254,7 +254,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/sansu/g4/visuals/height-f05ac9c64165.svg",
+      "promptImage": "questions/sansu/g4/visuals/height-c28b485ebd6e.svg",
       "promptSpeech": "さとしくんの弟の身長は 60cm で、さとしくんの身長は、弟の 2倍あります。さとしくんの身長を もとめるための式として、正しいものをえらぼう。 さとしくんは？cm、おとうとは60cm。さとしくんは おとうとの 2ばい。同じ長さが同じ量を表す図。"
     },
     "explanation": "弟の2倍は、弟の身長 2つ分になるので、かけ算をする。"
