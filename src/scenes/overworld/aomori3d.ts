@@ -66,7 +66,7 @@ export function mountAomori3d(
   locomotion: PlayerLocomotionController,
   tileSize: number,
   mapKey: string,
-  previous: AomoriStage | undefined,
+  previous?: AomoriStage,
   appearance?: HeroAppearance,
   town?: TownId,
   dungeon?: DungeonRoute,
