@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type Phaser from 'phaser';
-import { holdCaptureCelebration } from './captureCelebration';
+import { holdCaptureCelebration, trackMusubiThrow } from './captureCelebration';
 import type { ActionResult, BattleState } from '../../src/core/battle/types';
 import type { ContentIndex } from '../../src/core/content/loader';
 
@@ -51,6 +51,7 @@ for (const viewport of [{ width: 960, height: 540 }]) {
     await expect(item).toBeVisible();
     await expect(item).toHaveAttribute('aria-disabled', 'false');
     await page.screenshot({ path: testInfo.outputPath('kiwami-item-menu.png') });
+    const flight = await trackMusubiThrow(page);
     await item.click();
 
     await expect.poll(() => page.evaluate(() => window.__musubiQuestionShown)).toBe(true);
@@ -62,22 +63,11 @@ for (const viewport of [{ width: 960, height: 540 }]) {
         }),
       )
       .toBe(1);
-    await expect
-      .poll(
-        () =>
-          page.evaluate(() => {
-            const battle = window.__nq.scene.getScene('Battle');
-            return battle.children.list.some((child) => {
-              const image = child as Phaser.GameObjects.Image;
-              return image.texture?.key === 'bt.item.common-kiwami-musubi-dama' && image.visible;
-            });
-          }),
-        { intervals: [50] },
-      )
-      .toBe(true);
     const capture = page.getByRole('dialog', { name: 'なかまが ふえた！' });
     await expect(capture.getByRole('figure')).toBeVisible({ timeout: 60_000 });
     await expect(capture.locator('canvas.nq-captured-talisman-monster[data-model-id]')).toBeVisible();
+    expect(await flight.evaluate((read) => read())).toEqual({ steps: ['thrown', 'resolved'], oldItems: [] });
+    await flight.dispose();
     const releaseCelebration = await holdCaptureCelebration(page);
     await capture.getByRole('button', { name: 'つぎへ', exact: true }).click();
     await expect(page.locator('.nq-dex-celebration')).toBeVisible({ timeout: 60_000 });

@@ -397,41 +397,37 @@ test('バトル：3Dで影を描き、非表示のPhaserに旧2D素材を登録�
   await start(page, 8);
   const stage = page.locator('.nq-orchard-field[data-enemy="aomori-ringoron"] > canvas');
   await expect(stage).toBeVisible();
-  const measured = await stage.evaluate(async (canvas: HTMLCanvasElement) => {
+  // GPUとソフトウェア描画に共通する接地影。主人公と敵の足元を別々に追う。
+  await expect
+    .poll(() =>
+      stage.evaluate((canvas: HTMLCanvasElement) => {
+        const gl = canvas.getContext('webgl2');
+        const program = gl?.getParameter(gl.CURRENT_PROGRAM) as WebGLProgram | null;
+        if (!gl || !program) return false;
+        const footprint = (name: string) => {
+          const location = gl.getUniformLocation(program, name);
+          return location && (gl.getUniform(program, location) as Float32Array);
+        };
+        const hero = footprint('companionOwner');
+        const foe = footprint('fruit');
+        if (!hero || !foe) return false;
+        return (
+          [...hero, ...foe].every((coordinate) => Math.abs(coordinate) < 30) &&
+          Math.hypot(hero[0]! - foe[0]!, hero[1]! - foe[1]!) > 1
+        );
+      }),
+    )
+    .toBe(true);
+  const measured = await page.evaluate(() => {
     const battle = window.__nq.scene.getScene('Battle');
-    const gl = canvas.getContext('webgl2');
-    if (!gl) throw new Error('3D戦闘の描画先がありません');
-    // 影用の深度テクスチャへの描画を確認する。検査後は元のWebGL呼び出しに戻す。
-    const bind = gl.bindFramebuffer;
-    let depthPass = false;
-    gl.bindFramebuffer = (target, framebuffer) => {
-      bind.call(gl, target, framebuffer);
-      if (
-        framebuffer &&
-        gl.getFramebufferAttachmentParameter(
-          target,
-          gl.DEPTH_ATTACHMENT,
-          gl.FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE,
-        ) === gl.TEXTURE
-      )
-        depthPass = true;
-    };
-    try {
-      const until = performance.now() + 2000;
-      while (!depthPass && performance.now() < until)
-        await new Promise<number>((done) => requestAnimationFrame(done));
-    } finally {
-      gl.bindFramebuffer = bind;
-    }
     return {
-      depthPass,
       visible2d: battle.cameras.main.visible,
       oldTextures: battle.textures
         .getTextureKeys()
         .filter((key) => /^bt\.(shadow|fx|motif|item)\./.test(key)),
     };
   });
-  expect(measured).toEqual({ depthPass: true, visible2d: false, oldTextures: [] });
+  expect(measured).toEqual({ visible2d: false, oldTextures: [] });
   await expect(page.locator('.orchard-plates .status.enemy')).toBeVisible();
   await expect(page.locator('.orchard-plates .status.player')).toBeVisible();
 });
