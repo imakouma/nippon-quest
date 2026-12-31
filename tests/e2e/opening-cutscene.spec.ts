@@ -142,7 +142,7 @@ test('新規ゲームのオープニングが自動進行し、停止・手動�
   expect(errors.filter((error) => !error.includes('favicon'))).toEqual([]);
 });
 
-test('オートOFFの紙芝居は決定キーを押し直したときだけ進む', async ({ page }) => {
+test('オートOFFの紙芝居は決定キーを押し直したときだけ進む', async ({ page }, info) => {
   test.setTimeout(120_000);
   await page.goto('/');
   await page.getByRole('menuitem', { name: /はじめから/ }).click();
@@ -158,6 +158,10 @@ test('オートOFFの紙芝居は決定キーを押し直したときだけ進�
   await scene.focus();
   const completeLine = scene.locator('p[aria-live="polite"]');
   await expect(completeLine).toBeVisible({ timeout: 20_000 });
+  await expect(scene.locator('.nq-cutscene-dialogue')).not.toHaveCSS('border-radius', '0px');
+  await expect(scene.locator('.nq-cutscene-dialogue')).toHaveCSS('opacity', '1');
+  await expect(scene.locator('.nq-cutscene-illustration')).toHaveJSProperty('complete', true);
+  await page.screenshot({ path: info.outputPath('story-dialogue.png') });
   const index = Number(await scene.getAttribute('data-scene-index'));
 
   await page.keyboard.down('z');
