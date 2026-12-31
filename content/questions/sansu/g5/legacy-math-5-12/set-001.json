@@ -343,7 +343,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/sansu/g5/visuals/speed-formula-99ceaa50e373.svg",
+      "promptImage": "questions/sansu/g5/visuals/speed-formula-67c1405ffb3a.svg",
       "promptSpeech": "道のりを求める式として、正しいものをえらぼう。 一定の速さで進む図。1時間ずつ同じ道のりを進み、全体の道のりと時間の関係を考える。"
     },
     "explanation": "道のりは、「決まった速さで、ある時間進んだ長さ」のことをいうので、道のり＝速さ×時間 で求めることができる。"
@@ -390,7 +390,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/sansu/g5/visuals/speed-formula-d0b8f12d6701.svg",
+      "promptImage": "questions/sansu/g5/visuals/speed-formula-67c1405ffb3a.svg",
       "promptSpeech": "時間を求める式として、正しいものをえらぼう。 一定の速さで進む図。1時間ずつ同じ道のりを進み、全体の道のりと時間の関係を考える。"
     },
     "explanation": "時間は、「ある道のりを 決まった速さで進んだ時にかかる時間」のことをいうので、時間＝道のり÷速さ で求めることができる。"

@@ -349,7 +349,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/sansu/g6/visuals/relation-options-5d4e0868232a.svg",
+      "promptImage": "questions/sansu/g6/visuals/relation-options-1679f1da7f39.svg",
       "promptSpeech": "次の中から、比例の関係にあるものをえらぼう。"
     },
     "explanation": "初[はじ]めの水量[すいりょう]が0Lで、毎分[まいふん]5Lずつ増[ふ]えるので、水量[すいりょう]＝5×時間[じかん]。時間[じかん]が2倍[ばい]なら水量[すいりょう]も2倍[ばい]になります。水[みず]があふれる前[まえ]を考[かんが]えます。"

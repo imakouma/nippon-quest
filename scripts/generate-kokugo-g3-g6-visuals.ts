@@ -220,7 +220,7 @@ const teacher = () =>
   text('わたし', 115, 200, 27);
 draw(
   'g5-teacher-coming',
-  ['0c14b683b09b'],
+  ['0c14b683b09b', '966b69f6f2ac'],
   '先生がこちらへ来る場面。',
   teacher() + path('M250 120h-45m12-10l-12 10 12 10', 'none', '#7898ac', 4),
 );
@@ -229,12 +229,6 @@ draw(
   ['b34c5b5d2063'],
   '先生が話し、わたしが聞いている場面。',
   teacher() + rect(225, 22, 95, 45, '#eef4f8') + text('…', 270, 53, 30) + path('M290 67l20 15-5-15'),
-);
-draw(
-  'g6-teacher-coming',
-  ['966b69f6f2ac'],
-  '先生がこちらへ来る場面。',
-  teacher() + path('M250 120h-45m12-10l-12 10 12 10', 'none', '#7898ac', 4),
 );
 draw(
   'g6-teacher-reading',
