@@ -387,7 +387,11 @@ export function BattleHud({ store }: { store: HudStore }) {
   const bossBattle = !!s.enemy?.isBoss;
 
   return (
-    <div ref={battleRef} class="nq-battle" onClick={onStageClick}>
+    <div
+      ref={battleRef}
+      class={`nq-battle${visibleMessage ? ' nq-battle-message-active' : ''}`}
+      onClick={onStageClick}
+    >
       {visibleMessage && (
         <div class="nq-win nq-box">
           <p class="nq-box-text">
