@@ -121,7 +121,8 @@ export class Motions {
     const cam = this.scene.cameras.main;
     switch (look.style) {
       case 'equation': {
-        const chars = [...look.big[this.turn % look.big.length]!];
+        const { equations } = look;
+        const chars = equations.length ? [...equations[this.turn % equations.length]!] : [];
         const equals = chars.indexOf('＝');
         for (let i = 0; i < chars.length; i++) {
           const answer = equals >= 0 && i > equals;
