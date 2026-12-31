@@ -336,7 +336,10 @@ game.registry.set('loadAdvancedPracticeBank', () => {
 
 game.events.on('title:ready', (checked: Promise<void>) => {
   if (tryingLook) {
-    document.title = t(debugBattle ? 'cmd.attack' : 'field.kindField') + '｜' + t(tryingGear ? 'menu.equip' : 'field.roleBarber');
+    document.title =
+      t(debugBattle ? 'cmd.attack' : 'field.kindField') +
+      '｜' +
+      t(tryingGear ? 'menu.equip' : 'field.roleBarber');
     if (!debugBattle) setTimeout(() => game.events.emit('title:start'), 0);
   }
   performance.mark('nq:title-ready');
