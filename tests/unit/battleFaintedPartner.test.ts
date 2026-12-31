@@ -27,7 +27,6 @@ describe('たおれた仲間の表示', () => {
         tween,
       },
       motion: { effects: () => ({}) },
-      effects: { burst: vi.fn() },
       audio: { play: vi.fn() },
       clock: { wait: vi.fn() },
       hud: { swapPartner: vi.fn() },

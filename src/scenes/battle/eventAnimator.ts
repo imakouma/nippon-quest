@@ -8,7 +8,7 @@ import type { SfxName } from '../../ui/sfx';
 import { ELEMENT_FX } from '../../rendering/battle/pixelArt';
 import { playHeroBattleAnimation } from './heroAnimation';
 import { BATTLE_SCALE as S, OFF_RIGHT, type BattleLayout } from './layout';
-import type { EnemyStyle, MotifFx, Motions } from './motions';
+import type { Motions } from './motions';
 
 type Sprite = Phaser.GameObjects.Image;
 type VictoryEvent = Extract<BattleEvent, { t: 'victory' }>;
@@ -22,12 +22,8 @@ export interface BattleEventAnimationPort {
   allyElement(id: string): Element;
   monsterDefinition(id: string): Monster | undefined;
   tier(definition: Monster | undefined): number;
-  motif(definition: Monster): MotifFx | null;
-  lastEnemyStyle(): EnemyStyle;
+  hasMotif(definition: Monster): boolean;
   setLastElement(element: Element): void;
-  lastElement(): Element;
-  setLastMotif(motif: MotifFx | null): void;
-  lastMotif(): MotifFx | null;
   sprites: {
     enemy(): Sprite;
     hero(): Sprite;
@@ -61,7 +57,7 @@ export interface BattleEventAnimationPort {
       targetId: string | undefined,
       skill: Skill | undefined,
       tier: number,
-      motif: MotifFx | null,
+      hasMotif: boolean,
     ): Promise<void>;
   };
   hud: {
@@ -73,9 +69,6 @@ export interface BattleEventAnimationPort {
     setTurn(turn: number): void;
     showCombo(count: number, powerPercent: number): Promise<void>;
     swapPartner(id: string, hp: number): void;
-  };
-  effects: {
-    burst(x: number, y: number, tint: number, texture: string, count: number, gravityY?: number): void;
   };
   camera: {
     shake(duration: number, intensity: number): void;
@@ -125,11 +118,9 @@ export class BattleEventAnimator {
         p.setLastElement(skill?.element ?? actorElement);
         const heroTurn = event.side === 'ally' && !event.auto;
         const definition = heroTurn ? undefined : p.monsterDefinition(event.actorId);
-        p.setLastMotif(definition ? p.motif(definition) : null);
         if (!sprite || stageHandlesSkill) return;
         if (event.command === 'defend') {
           p.audio.play('buff');
-          void fx.guardRing(p.sprites.anchor(event.actorId), 0x80c6ff);
           await p.sprites.flash(sprite, 0x80c6ff, 2);
         } else if (event.command === 'skill') {
           await p.motion.skill(
@@ -140,12 +131,10 @@ export class BattleEventAnimator {
             targetId,
             skill,
             p.tier(definition),
-            p.lastMotif(),
+            !!definition && p.hasMotif(definition),
           );
         } else if (event.command === 'scan') {
           p.audio.play('scan');
-          const anchor = p.sprites.anchor(state.enemy.id);
-          p.effects.burst(anchor.x, anchor.y, 0xc8f4ff, 'bt.fx.star', 10, 0);
           await p.clock.wait(350);
         } else if (event.command === 'attack') {
           if (event.side === 'enemy') await p.motion.enemyAttack(sprite);
@@ -161,15 +150,6 @@ export class BattleEventAnimator {
           event.side === 'enemy' ? p.sprites.anchor(state.enemy.id) : p.sprites.anchor(event.targetId);
         if (event.side === 'enemy') {
           p.audio.play(big ? 'crit' : 'hit');
-          p.effects.burst(
-            anchor.x,
-            anchor.y,
-            ELEMENT_FX[p.lastElement()],
-            big ? 'bt.fx.star' : 'bt.fx.px',
-            big ? 18 : 14,
-          );
-          fx.hit(anchor, p.lastElement(), big);
-          if (p.lastMotif()) fx.motifPop(anchor, p.lastMotif()!);
           if (big) p.camera.shake(120, 0.006);
           p.hud.popup(anchor.x, anchor.y, String(event.amount), big ? 'crit' : 'damage');
           p.hud.patchEnemy({ hp: Math.max(0, (p.hud.currentEnemy()?.hp ?? 0) - event.amount) });
@@ -177,8 +157,6 @@ export class BattleEventAnimator {
         } else {
           p.audio.play('hurt');
           p.camera.shake(180, 0.008);
-          fx.enemyHit(anchor, p.lastEnemyStyle(), state.enemy.element);
-          if (p.lastMotif()) fx.motifPop(anchor, p.lastMotif()!);
           p.hud.popup(anchor.x, anchor.y, String(event.amount), 'hurt');
           p.hud.patchAllyHp(event.targetId, -event.amount);
           if (target) {
@@ -194,8 +172,6 @@ export class BattleEventAnimator {
       case 'heal': {
         p.audio.play('heal');
         const anchor = p.sprites.anchor(event.targetId);
-        p.effects.burst(anchor.x, anchor.y + 30, 0x8fe36f, 'bt.fx.star', 12, -160);
-        fx.healRing(anchor, 0x8fe36f);
         p.hud.popup(anchor.x, anchor.y, `+${event.amount}`, 'heal');
         if (event.side === 'enemy')
           p.hud.patchEnemy({
@@ -208,17 +184,6 @@ export class BattleEventAnimator {
       case 'buff': {
         p.audio.play(event.mult >= 1 ? 'buff' : 'miss');
         const sprite = event.side === 'enemy' ? enemy : p.sprites.of(event.targetId);
-        const anchor =
-          event.side === 'enemy' ? p.sprites.anchor(state.enemy.id) : p.sprites.anchor(event.targetId);
-        p.effects.burst(
-          anchor.x,
-          anchor.y,
-          event.mult >= 1 ? 0x80c6ff : 0xa28be6,
-          'bt.fx.px',
-          10,
-          event.mult >= 1 ? -200 : 200,
-        );
-        if (event.mult >= 1) void fx.guardRing(anchor, 0x80c6ff);
         if (event.side === 'enemy' && event.stat === 'def') p.hud.patchEnemy({ defMult: event.mult });
         if (sprite) await p.sprites.flash(sprite, event.mult >= 1 ? 0x80c6ff : 0xa28be6, 1);
         return;
@@ -226,9 +191,6 @@ export class BattleEventAnimator {
       case 'status': {
         this.patchEnemyStop(event);
         p.audio.play('scan');
-        const anchor = p.sprites.anchor(state.enemy.id);
-        p.effects.burst(anchor.x, anchor.y, 0x80c6ff, 'bt.fx.star', 12, 60);
-        void fx.guardRing(anchor, 0x80c6ff);
         await p.sprites.flash(enemy, 0x80c6ff, 2);
         return;
       }
@@ -249,7 +211,6 @@ export class BattleEventAnimator {
       case 'skipTurn':
         this.patchEnemyStop(event);
         p.audio.play('miss');
-        void fx.guardRing(p.sprites.anchor(event.targetId), 0x80c6ff);
         await p.sprites.shake(enemy, 6);
         return;
       case 'combo':
@@ -269,11 +230,7 @@ export class BattleEventAnimator {
         p.audio.play('select');
         if (isMusubiDama(event.itemId) && event.side === 'enemy') {
           this.musubiPending = true;
-          await fx.throwMusubiDama(
-            p.sprites.anchor(state.ally.hero.id),
-            p.sprites.anchor(state.enemy.id),
-            event.itemId,
-          );
+          await fx.throwMusubiDama();
         }
         return;
       case 'recruitGift':
@@ -306,25 +263,18 @@ export class BattleEventAnimator {
             alpha: 0,
             duration: 260,
           });
-          await fx.resolveMusubiDama(
-            { x: enemy.x, y: enemy.y - 12 * S },
-            event.success,
-            'shakes' in event ? (event.shakes ?? 0) : 0,
-            () => p.audio.play('select'),
+          await fx.resolveMusubiDama('shakes' in event ? (event.shakes ?? 0) : 0, () =>
+            p.audio.play('select'),
           );
           if (!event.success)
             await p.sprites.tween({ targets: enemy, scaleX, scaleY, alpha: 1, duration: 260 });
         }
-        const anchor = p.sprites.anchor(state.enemy.id);
-        if (event.success) p.effects.burst(anchor.x, anchor.y, 0xff8fb1, 'bt.fx.heart', 10, -80);
         p.audio.play(event.success ? 'recruit' : 'miss');
         if (!event.success) await p.sprites.shake(enemy, 8);
         await p.clock.wait(400);
         return;
       }
       case 'recruited': {
-        const anchor = p.sprites.anchor(state.enemy.id);
-        p.effects.burst(anchor.x, anchor.y, 0xff8fb1, 'bt.fx.heart', 18, -120);
         await p.sprites.tween({
           targets: enemy,
           y: enemy.y - 26,
@@ -353,8 +303,6 @@ export class BattleEventAnimator {
         if (event.side === 'enemy') {
           p.sprites.killTweens(enemy);
           enemy.setTintFill(0xffffff);
-          const anchor = p.sprites.anchor(state.enemy.id);
-          p.effects.burst(anchor.x, anchor.y + 20, 0xd2d7e2, 'bt.fx.px', 36, -140);
           await p.sprites.tween({
             targets: enemy,
             scaleY: 0,

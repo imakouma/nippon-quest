@@ -1,10 +1,8 @@
 import { MICHIRU_FRAME_SIZE } from '../michiruDetail';
-/** 地図用のタイル、操作アイコン、効果と3D役者の位置情報。 */
+/** 拡大地図用のタイルと、3D表示に渡す位置・状態。 */
 import type Phaser from 'phaser';
-import { makeGrid, paint, put, toCanvas } from '../grid';
-import { ICONS, iconCanvas, iconUrl } from '../icons';
 import { NQ } from '../palette';
-import { addImage, addPoseTexture } from '../sheet';
+import { addPoseTexture } from '../sheet';
 import { drawDungeonTiles } from './dungeonTiles';
 import { drawTownTiles } from './townTiles';
 
@@ -12,9 +10,11 @@ type Rect = (x: number, y: number, w: number, h: number, col: string) => void;
 
 /** タイルセットの列の数（scripts/scaffold-maps.ts の TILESET.columns と同じ） */
 const TILE_COLS = 8;
+const TILESET_WIDTH = TILE_COLS * 16;
+const TILESET_HEIGHT = 640;
 
 /**
- * 仮タイルセット（128×640 = 16×16 タイル×320。8 列×40 行）。番号は scripts/scaffold-maps.ts の TILE・T と対応。
+ * 地図タイルセット（128×640 = 16×16 タイル×320。8 列×40 行）。番号は scripts/scaffold-maps.ts の TILE・T と対応。
  * 13〜37 は町、38〜60 はダンジョン（4 つのテーマ）、61〜146 は 県ごとの 町の テーマ（townTiles.ts）、
  * 147〜163 は フィールド地形。164〜220 は 都会の 町、221〜300 は ダンジョンの テーマ、
  * 301 は 県境の石垣、302〜304 は 都市道路、305〜306 は 崖と階段、307〜316 は 盛岡の鳥居。
@@ -22,8 +22,8 @@ const TILE_COLS = 8;
  */
 function tilesetCanvas(): HTMLCanvasElement {
   const c = document.createElement('canvas');
-  c.width = TILE_COLS * 16;
-  c.height = 640;
+  c.width = TILESET_WIDTH;
+  c.height = TILESET_HEIGHT;
   const ctx = c.getContext('2d')!;
   const tile = (n: number, draw: (r: Rect) => void) => {
     const ox = ((n - 1) % TILE_COLS) * 16;
@@ -802,117 +802,26 @@ function tilesetCanvas(): HTMLCanvasElement {
 
 let cachedTileset: HTMLCanvasElement | null = null;
 
-/** フィールド本編と地図UIで共有する、16pxタイルの原画。呼び出しごとに作り直さない。 */
+/** 拡大地図が使うタイルは最初に地図から要求されたときだけ描く。 */
 export function overworldTilesetCanvas(): HTMLCanvasElement {
   cachedTileset ??= tilesetCanvas();
   return cachedTileset;
 }
 
-const gridCanvas = (rows: readonly string[], colors: Record<string, string>): HTMLCanvasElement => {
-  const g = makeGrid(rows[0]!.length, rows.length);
-  paint(g, rows, { o: NQ.ink, ...colors });
-  return toCanvas(g);
-};
-
-/** 中ボスの頭の上の「！」（赤）。名所の看板の上では、チャレンジがまだのしるし（だいだい） */
-const ALERT = [
-  '.oooooooo.',
-  'oWWWWWWWWo',
-  'oWWWRRWWWo',
-  'oWWWRRWWWo',
-  'oWWWRRWWWo',
-  'oWWWWWWWWo',
-  'oWWWRRWWWo',
-  'oWWWWWWWWo',
-  '.oooooooo.',
-  '....oWo...',
-  '.....o....',
-];
-
-/** フィールドの中ボス：だれがいるかは戦うまでのお楽しみの「？」（1 マス 16×16）。ぶつかると「たたかう？」 */
-const BOSS_Q = [
-  '................',
-  '.....oooooo.....',
-  '...ooVVVVVVoo...',
-  '..oVVVWWWWVVVo..',
-  '.oVVVWWVVWWVVVo.',
-  '.oVVVVVVVWWVVVo.',
-  '.oVVVVVVWWVVVVo.',
-  '.oVVVVVWWVVVVVo.',
-  '.oVVVVVWWVVVVVo.',
-  '.oVVVVVVVVVVVVo.',
-  '.oVVVVVWWVVVVVo.',
-  '..oVVVVWWVVVVo..',
-  '...ooVVVVVVoo...',
-  '.....oooooo.....',
-  '................',
-  '................',
-];
-
-const SHADOW = ['..oooooooo..', 'oooooooooooo', 'oooooooooooo', '..oooooooo..'];
-
-/** 中ボスの「？」の足もとの光る輪（オーラ）。二重の輪 */
-function auraCanvas(): HTMLCanvasElement {
-  const g = makeGrid(40, 14);
-  for (let k = 0; k < 96; k++) {
-    const a = (k / 96) * Math.PI * 2;
-    const at = (rx: number, ry: number) =>
-      [Math.round(19.5 + Math.cos(a) * rx), Math.round(6.5 + Math.sin(a) * ry)] as const;
-    put(g, ...at(18, 5.5), k % 6 < 3 ? NQ.lavender : NQ.violet);
-    put(g, ...at(16, 4.5), NQ.indigo);
-  }
-  return toCanvas(g);
-}
-
-/** 中ボスの「？」のまわりの光のわっか（オーラ）。太い三重の輪で、点滅させる */
-function haloCanvas(): HTMLCanvasElement {
-  const S = 36;
-  const g = makeGrid(S, S);
-  const c = (S - 1) / 2;
-  for (let k = 0; k < 160; k++) {
-    const a = (k / 160) * Math.PI * 2;
-    const at = (r: number) => [Math.round(c + Math.cos(a) * r), Math.round(c + Math.sin(a) * r)] as const;
-    put(g, ...at(17), k % 10 < 5 ? NQ.white : NQ.lavender);
-    put(g, ...at(16), NQ.violet);
-    if (k % 3 === 0) put(g, ...at(14), NQ.lavender);
-  }
-  return toCanvas(g);
-}
-
-/** 中ボスの「？」の後ろの紫のもや（半透明で点滅させて、光って見せる） */
-function glowCanvas(): HTMLCanvasElement {
-  const S = 32;
-  const g = makeGrid(S, S);
-  const c = (S - 1) / 2;
-  for (let y = 0; y < S; y++)
-    for (let x = 0; x < S; x++) if ((x - c) ** 2 + (y - c) ** 2 <= 15 ** 2) put(g, x, y, NQ.violet);
-  return toCanvas(g);
-}
-
-/** 中ボスのまわりに立ちのぼる光のつぶ */
-const SPARK = ['.W.', 'WLW', '.W.'];
-
-/** フィールドで使うテクスチャをまとめて用意する（何度呼んでもよい） */
+// 非表示のPhaser面では、タイル番号と3D側が参照する座標・状態だけを保持する。
 export function buildFieldTextures(scene: Phaser.Scene): void {
   const tx = scene.textures;
-  addImage(tx, 'overworld-tiles', overworldTilesetCanvas);
-  for (const name of Object.keys(ICONS)) {
-    if (tx.exists(`ico.${name}`)) continue;
-    const c = iconCanvas(name);
-    if (c) {
-      iconUrl(name, c);
-      addImage(tx, `ico.${name}`, c);
-    }
-  }
-  for (const key of ['fld.sign', 'fld.sign.todo', 'fld.sign.done', 'fld.chest', 'fld.chest.open', 'fld.gate'])
+  addPoseTexture(tx, 'overworld-tiles', TILESET_WIDTH, TILESET_HEIGHT);
+  for (const key of [
+    'fld.sign',
+    'fld.sign.todo',
+    'fld.sign.done',
+    'fld.chest',
+    'fld.chest.open',
+    'fld.gate',
+    'fld.boss.q',
+  ])
     addPoseTexture(tx, key, 16, 16);
-  addImage(tx, 'fld.sign.mark', () => gridCanvas(ALERT, { W: NQ.white, R: NQ.orange }));
-  addImage(tx, 'fld.boss.aura', auraCanvas);
-  addImage(tx, 'fld.boss.halo', haloCanvas);
-  addImage(tx, 'fld.boss.glow', glowCanvas);
-  addImage(tx, 'fld.boss.spark', () => gridCanvas(SPARK, { W: NQ.white, L: NQ.lavender }));
-  addImage(tx, 'fld.alert', () => gridCanvas(ALERT, { W: NQ.white, R: NQ.red }));
   addPoseTexture(tx, 'fld.michiru', MICHIRU_FRAME_SIZE, MICHIRU_FRAME_SIZE, 12);
-  addImage(tx, 'fld.boss.q', () => gridCanvas(BOSS_Q, { V: NQ.violet, W: NQ.white }));
-  addImage(tx, 'fld.shadow', () => gridCanvas(SHADOW, {}));
+  addPoseTexture(tx, 'fld.shadow', 12, 4);
 }

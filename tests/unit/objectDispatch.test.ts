@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { dispatchMapObjects } from '../../src/scenes/overworld/objectDispatch';
 
 describe('Tiled object dispatcher', () => {
-  it('種類ごとのハンドラーへタイル座標を渡し、未知の種類を無視する', () => {
+  it('種類ごとのハンドラーへタイル座標を渡し、3D側で扱う建物と未知の種類を無視する', () => {
     const calls: string[] = [];
     const handler = (kind: string) => (object: { name?: string }, x: number, y: number) =>
       calls.push(`${kind}:${object.name}:${x},${y}`);
@@ -13,6 +13,7 @@ describe('Tiled object dispatcher', () => {
         { type: 'transition', name: 'town', x: 32, y: 48 },
         { type: 'interPrefectureLink', name: 'land-02-03', x: 80, y: 96 },
         { type: 'midboss', x: 16, y: 0 },
+        { type: 'structure', name: 'yagura', x: 768, y: 992 },
         { type: 'unknown', x: 0, y: 0 },
       ],
       {
@@ -23,7 +24,6 @@ describe('Tiled object dispatcher', () => {
         chest: handler('chest'),
         midboss: noObject('midboss'),
         regionGate: handler('regionGate'),
-        structure: handler('structure'),
         regionBoss: handler('regionBoss'),
         boss: noObject('boss'),
         lastboss: noObject('lastboss'),

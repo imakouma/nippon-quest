@@ -41,14 +41,13 @@ import { createSpeaker } from '../ui/overlay';
 import { playSfx, prepareBattleSfx } from '../ui/sfx';
 import { BATTLE_POSE } from '../rendering/characters';
 import { itemIconUrl } from '../rendering/itemIcons';
-import { addImage, addSheet } from '../rendering/sheet';
-import { Motions, type EnemyStyle, type MotifFx, type SwingKind } from './battle/motions';
+import { Motions, type SwingKind } from './battle/motions';
 import { skillLook } from '../rendering/battle/skillLook';
 import { normalizeEvents } from './battle/narrate';
 import { buildNarrateContext } from './battle/narrateContext';
 import { BattlePresentationRuntime } from './battle/presentationRuntime';
 import { battleMonstersWithSpecialtyDrops, specialtyRewardViews } from './battle/specialtyRewards';
-import { ELEMENT_FX, MONSTER_SIZE, particleArt, shadowArt, slashSheet } from '../rendering/battle/pixelArt';
+import { ELEMENT_FX, MONSTER_SIZE } from '../rendering/battle/pixelArt';
 import {
   buildAllyViews,
   swapPartnerView,
@@ -106,7 +105,7 @@ import {
   createStageCompanion,
   monsterFrameVisibleBounds,
   monsterStageSize,
-  monsterMotifFx,
+  hasMonsterMotif,
 } from './battle/monsterStage';
 type Sprite = Phaser.GameObjects.Image;
 export class BattleScene extends Phaser.Scene {
@@ -131,24 +130,17 @@ export class BattleScene extends Phaser.Scene {
   private heroSprite!: Sprite;
   private palSprite: Sprite | null = null;
   private enemySize: number = MONSTER_SIZE.normal;
-  /** 演出位置用。enemySizeとの積が、設定身長から求めた身体表示高になる。 */
-  private enemyScale: number = S;
   private enemyDef!: Monster;
   private layout!: BattleLayout;
-  private shadows = new Map<Sprite, Phaser.GameObjects.Image>();
   private readonly idleMotion = new BattleIdleMotion(this, S);
   private perfectBySubject: Record<string, number> = {};
   private lastElement: Element = 'none';
-  /** いまの 行動の モンスターの モチーフ（主人公の 行動は null）。ふつうの こうげきが 当たった ときに アイコンが とぶ */
-  private lastMotif: MotifFx | null = null;
   /** 攻撃・必殺技などの 動き（battle/motions.ts） */
   private fx!: Motions;
   private animator!: BattleEventAnimator;
   /** 動きを かわりばんこに するための 回数 */
   private swings = 0;
   private enemyAttacks = 0;
-  /** 敵の さいごの こうげきの しかた（味方に 当たったときの しるしが かわる） */
-  private lastEnemyStyle: EnemyStyle = 'claw';
   private victory: Extract<BattleEvent, { t: 'victory' }> | null = null;
   private scriptedQuestionIndex = 0;
 
@@ -184,13 +176,11 @@ export class BattleScene extends Phaser.Scene {
     );
     this.hudRoot = null;
     this.palSprite = null;
-    this.shadows = new Map();
     this.idleMotion.reset();
     this.perfectBySubject = {};
     this.lastElement = 'none';
     this.swings = 0;
     this.enemyAttacks = 0;
-    this.lastEnemyStyle = 'claw';
     this.victory = null;
     this.scriptedQuestionIndex = 0;
     this.phase = 'intro';
@@ -313,9 +303,7 @@ export class BattleScene extends Phaser.Scene {
       opening.applyAomoriBattleTutorial(this.opts, this.gs, c, this.state);
     }
     this.cameras.main.setBackgroundColor('#000000');
-    this.fx = new Motions(this, (x, y, tint, texture, count, gravityY) =>
-      this.burst(x, y, tint, texture, count, gravityY),
-    );
+    this.fx = new Motions(this);
     this.animator = this.createEventAnimator();
     this.buildStage(isBoss);
     this.mountHud();
@@ -340,28 +328,15 @@ export class BattleScene extends Phaser.Scene {
       });
   }
 
-  override update(): void {
-    // 足もとのかげは、走ったり跳んだりしても地面にとどまる
-    for (const [sp, sh] of this.shadows) {
-      sh.x = sp.x;
-      const visible = sp.active && sp.alpha > 0.05;
-      if (sh.visible !== visible) sh.setVisible(visible);
-    }
-  }
-
   // ───────────────────────── 舞台づくり ─────────────────────────
 
   private buildStage(isBoss: boolean): void {
-    for (const p of ['px', 'star', 'heart'] as const)
-      addImage(this.textures, `bt.fx.${p}`, () => particleArt(p));
-    addSheet(this.textures, 'bt.fx.slash', slashSheet, 32, 32);
     const def = this.enemyDef;
     this.enemySize = monsterStageSize(def, this.content, isBoss);
     const bodySize = resolveCharacterBodySize(def.id);
     if (!bodySize) throw new Error(`Missing character body size: ${def.id}`);
     const targetBodyHeight = monsterBodyTargetHeight(bodySize.heightCm, this.layout);
     const enemyGroundY = monsterBodyGroundY(targetBodyHeight, this.layout);
-    this.enemyScale = targetBodyHeight / this.enemySize;
     const { x } = this.layout.enemy;
     this.enemySprite = createStageEnemy(this, def, this.state.enemy, this.enemySize, x, enemyGroundY);
     const bodyBounds = monsterFrameVisibleBounds(
@@ -379,18 +354,12 @@ export class BattleScene extends Phaser.Scene {
       .setData('bodyHeightCm', bodySize.heightCm)
       .setData('targetBodyHeight', targetBodyHeight)
       .setData('visibleBodyBounds', bodyBounds);
-    this.addShadow(
-      this.enemySprite,
-      enemyGroundY,
-      Math.max(8, Math.round((bodyBounds.width * imageScale * 0.7) / S)),
-    );
 
     const hk = prepareHeroBattleTexture(this.textures, this.gs.player);
     this.heroSprite = createHeroBattleSprite(this, this.layout.hero.x, this.layout.hero.y, hk)
       .setOrigin(0.5, 1)
       .setScale(this.layout.hero.scale / HERO_DETAIL)
       .setDepth(12);
-    this.addShadow(this.heroSprite, this.layout.hero.y, 12);
     this.palSprite = this.makePartnerSprite(this.layout.partner.x);
   }
   private makePartnerSprite(x: number, enteringId?: string): Sprite | null {
@@ -399,27 +368,11 @@ export class BattleScene extends Phaser.Scene {
       enteringId === undefined ? monsters[activeMonsterIndex] : monsters.find((m) => m.id === enteringId);
     const def = m && this.content.monsters.get(m.refId);
     if (!m || !def) return null;
-    const { sprite, bodyWidth } = createStageCompanion(
-      this,
-      def,
-      this.layout,
-      x,
-      enteringId === undefined ? m.hp : undefined,
-    );
-    this.addShadow(sprite, this.layout.partner.y, Math.max(4, Math.round((bodyWidth * 0.7) / S)));
-    return sprite;
-  }
-
-  private addShadow(sp: Sprite, y: number, w: number): void {
-    const key = `bt.shadow.${w}`;
-    addImage(this.textures, key, () => shadowArt(w));
-    this.shadows.set(sp, this.add.image(sp.x, y, key).setScale(S).setAlpha(0.3).setDepth(5));
+    return createStageCompanion(this, def, this.layout, x, enteringId === undefined ? m.hp : undefined);
   }
 
   private destroySprite(sp: Sprite): void {
     this.idleMotion.destroy(sp);
-    this.shadows.get(sp)?.destroy();
-    this.shadows.delete(sp);
     sp.destroy();
   }
 
@@ -1083,12 +1036,8 @@ export class BattleScene extends Phaser.Scene {
       allyElement: (id) => this.allyElement(id),
       monsterDefinition: (id) => this.monsterDefOf(id),
       tier: (definition) => this.tierOf(definition),
-      motif: (definition) => monsterMotifFx(this.textures, this.content, definition),
-      lastEnemyStyle: () => this.lastEnemyStyle,
+      hasMotif: (definition) => hasMonsterMotif(this.content, definition),
       setLastElement: (element) => (this.lastElement = element),
-      lastElement: () => this.lastElement,
-      setLastMotif: (motif) => (this.lastMotif = motif),
-      lastMotif: () => this.lastMotif,
       sprites: {
         enemy: () => this.enemySprite,
         hero: () => this.heroSprite,
@@ -1139,9 +1088,6 @@ export class BattleScene extends Phaser.Scene {
         swapPartner: (id, hp) =>
           this.hud.set((s) => ({ allies: swapPartnerView(s.allies, this.state, this.deps, id, hp) })),
       },
-      effects: {
-        burst: (x, y, tint, texture, count, gravityY) => this.burst(x, y, tint, texture, count, gravityY),
-      },
       camera: {
         shake: (duration, intensity) => this.cameras.main.shake(duration, intensity),
         flash: (duration, red, green, blue) => this.cameras.main.flash(duration, red, green, blue),
@@ -1160,7 +1106,6 @@ export class BattleScene extends Phaser.Scene {
 
   private async animate(event: BattleEvent): Promise<void> {
     const stageHandlesSkill = this.orchard?.handlesSkill(event);
-    if (stageHandlesSkill && event.t === 'act' && event.side === 'enemy') this.lastEnemyStyle = 'skill';
     await Promise.all([this.animator.play(event, stageHandlesSkill), this.orchard?.play(event)]);
   }
   private async heroSlash(): Promise<void> {
@@ -1168,21 +1113,7 @@ export class BattleScene extends Phaser.Scene {
     await this.walk(sp, this.layout.enemy.x + 136, 260);
     playHeroBattleAnimation(sp, 'attack');
     playSfx('slash');
-    const fx = this.add
-      .sprite(
-        this.layout.enemy.x,
-        this.enemySprite.y - (this.enemySize * this.enemyScale) / 2,
-        'bt.fx.slash',
-        0,
-      )
-      .setScale(S)
-      .setDepth(25)
-      .setTint(ELEMENT_FX[this.lastElement]);
-    for (let f = 0; f < 3; f++) {
-      fx.setFrame(f);
-      await this.wait(60);
-    }
-    fx.destroy();
+    await this.wait(180);
     // もどるのはダメージの演出と同時（待たない）
     void this.walk(sp, this.layout.hero.x, 260).then(() => {
       if (sp.active && this.state.ally.hero.hp > 0) this.idleBob(sp, this.layout.hero.y);
@@ -1196,22 +1127,7 @@ export class BattleScene extends Phaser.Scene {
     playHeroBattleAnimation(sp, 'attack');
     await this.fx.hopTo(sp, this.layout.enemy.x + 128, this.layout.hero.y, 22 * S, 260);
     playSfx('slash');
-    const fx = this.add
-      .sprite(
-        this.layout.enemy.x,
-        this.enemySprite.y - (this.enemySize * this.enemyScale) / 2,
-        'bt.fx.slash',
-        0,
-      )
-      .setScale(S)
-      .setDepth(25)
-      .setFlipY(true)
-      .setTint(ELEMENT_FX[this.lastElement]);
-    for (let f = 0; f < 3; f++) {
-      fx.setFrame(f);
-      await this.wait(60);
-    }
-    fx.destroy();
+    await this.wait(180);
     void this.walk(sp, this.layout.hero.x, 300).then(() => {
       if (sp.active && this.state.ally.hero.hp > 0) this.idleBob(sp, this.layout.hero.y);
     });
@@ -1233,11 +1149,7 @@ export class BattleScene extends Phaser.Scene {
     if (kind === 'thrust') await this.fx.hopTo(sp, this.layout.enemy.x + 150, this.layout.hero.y, 2 * S, 100);
     playSfx('slash');
     if (kind === 'cross') this.time.delayedCall(150, () => playSfx('slash'));
-    const at = {
-      x: this.layout.enemy.x,
-      y: this.enemySprite.y - (this.enemySize * this.enemyScale) / 2,
-    };
-    await this.fx.swing(kind, at, ELEMENT_FX[this.lastElement]);
+    await this.fx.swing(kind);
     void this.walk(sp, this.layout.hero.x, 280).then(() => {
       if (sp.active && this.state.ally.hero.hp > 0) this.idleBob(sp, this.layout.hero.y);
     });
@@ -1260,20 +1172,17 @@ export class BattleScene extends Phaser.Scene {
 
   /**
    * 敵の「こうげき」：白く 2 回光ってから、とびかかって ひっかく → つっこんで たいあたり → とびかかって かみつく を じゅんばんに。
-   * ボスは 2 回に 1 回、とびあがって ドシン（画面が ゆれて 地ひびき）。味方に 当たったときの しるしも これで かわる
+   * ボスは 2 回に 1 回、とびあがって ドシン（画面が ゆれて 地ひびき）
    */
   private async enemyAttack(sp: Sprite): Promise<void> {
     playMonsterAttack(sp);
     await this.flash(sp, 0xffffff, 2);
     const k = this.enemyAttacks++;
     if (this.state.isBossBattle && k % 2 === 1) {
-      this.lastEnemyStyle = 'quake';
       await this.fx.stomp(sp, 40 * S, this.enemySprite.y);
     } else if (k % 3 === 1) {
-      this.lastEnemyStyle = 'bash';
       await this.fx.dash(sp, 30 * S);
     } else {
-      this.lastEnemyStyle = k % 3 === 2 ? 'bite' : 'claw';
       await this.lunge(sp, 1);
     }
   }
@@ -1296,12 +1205,7 @@ export class BattleScene extends Phaser.Scene {
     return Math.min(3, stage);
   }
 
-  /**
-   * 必殺技：光って ためる（味方は その場で ジャンプ、敵は とびかかる）→ 属性ごとの 動きが あいて（targetId）へ。
-   * 自分への 回復・まもり（targetId が 自分）は あいてへ とばさず、自分に 光を あつめるだけ
-   * ※ 以前は あいてを 陣営で きめつけていたので、敵の 回復が 主人公に とび、主人公の 回復が 敵に とび、
-   *   仲間を ねらった 敵の 必殺技も 主人公に 当たって 見えていた
-   */
+  /** 3D演出と並行して、姿勢と攻撃・回復ごとの待ち時間を進める。 */
   private async skillMotion(
     actorId: string,
     enemySide: boolean,
@@ -1310,30 +1214,19 @@ export class BattleScene extends Phaser.Scene {
     targetId?: string,
     sk?: Skill,
     tier = 3,
-    motif: MotifFx | null = null,
+    hasMotif = false,
   ): Promise<void> {
     const hero = sp === this.heroSprite;
-    // 技の タイプ・教科・単元の 見た目（とぶ 字・きめ）。こうげき・よわらせる だけ 画面を くらくして あいてへ とばす
     const look = sk ? skillLook(sk, tOpt) : null;
     const attack = !look || look.kind === 'attack' || look.kind === 'weaken';
-    // はでさ：しんか前の モンスター（tier 1）は ぶたい なし・字の 演出 なし、1 かい しんか（tier 2）は うすい ぶたい
     const mid = tier >= 2;
     const full = tier >= 3;
     const baseY = hero ? this.layout.hero.y : this.layout.partner.y;
-    const from = this.anchorOf(actorId);
     const toId = targetId ?? (enemySide ? this.state.ally.hero.id : this.state.enemy.id);
     const self = toId === actorId || !attack;
-    const to = this.anchorOf(toId);
     const tint = ELEMENT_FX[this.lastElement];
-    if (enemySide) this.lastEnemyStyle = 'skill';
-    // 必殺技の ぶたい：画面が くらく なって 集中線（自分への 回復・まもりは しない）
-    const stage = self || !mid ? null : await this.fx.stageIn(from, this.lastElement, sp, !full);
-    this.burst(from.x, from.y, tint, 'bt.fx.star', (mid ? 8 : 4) + Math.min(stars, tier) * 4, -120);
-    // ため：属性の かけらが あつまって 光る
-    const charge = Promise.all([
-      this.fx.charge(from, this.lastElement, Math.min(stars, tier)),
-      look && mid ? this.fx.subjectCharge(from, look) : undefined,
-    ]);
+    const stage = self || !mid ? null : await this.fx.stageIn(sp, !full);
+    const charge = this.fx.charge(!!look && mid);
     if (enemySide) {
       await Promise.all([this.flash(sp, tint, 2), charge]);
       if (!self) await this.lunge(sp, 1);
@@ -1343,24 +1236,18 @@ export class BattleScene extends Phaser.Scene {
       await Promise.all([this.flash(sp, tint, 2), this.fx.hop(sp, baseY), charge]);
     }
     if (!hero && attack) playMonsterAttack(sp);
-    if (self)
-      // まもり・かいふく・しらべる：あいて（自分・仲間・敵）に 光の わと 字の 演出
+    if (self) {
+      await Promise.all([this.fx.guardRing(), look && mid ? this.fx.subjectStream(look.kind) : undefined]);
+    } else {
+      await stage?.dim();
       await Promise.all([
-        this.fx.guardRing(to, tint),
-        look && mid ? this.fx.subjectStream(from, to, look) : undefined,
-      ]);
-    else {
-      // 技が とぶ ときは あいても 見えるように くらさを うすく → 当たったら きめ（属性 ＋ 教科）
-      await stage?.dim(0.3);
-      await Promise.all([
-        this.fx.skill(this.lastElement, from, to, stars, tier),
-        look && mid ? this.fx.subjectStream(from, to, look) : undefined,
-        // モンスターの モチーフ（ねぶたなら ねぶたの 山車）が とんで いく
-        motif ? this.fx.motifStrike(from, to, motif, tier) : undefined,
+        this.fx.skill(this.lastElement, stars, tier),
+        look && mid ? this.fx.subjectStream(look.kind) : undefined,
+        hasMotif ? this.fx.motifStrike(tier) : undefined,
       ]);
       await Promise.all([
-        this.fx.finisher(to, this.lastElement, stars, tier),
-        look && full ? this.fx.subjectFinish(to, look) : undefined,
+        this.fx.finisher(this.lastElement, stars, tier),
+        look && full ? this.fx.subjectFinish(look) : undefined,
       ]);
       await stage?.end();
     }
@@ -1437,22 +1324,6 @@ export class BattleScene extends Phaser.Scene {
       sp.setAlpha(1);
       await this.wait(55);
     }
-  }
-
-  private burst(x: number, y: number, tint: number, texture: string, count: number, gravityY = 220): void {
-    const em = this.add
-      .particles(x, y, texture, {
-        speed: { min: 70, max: 240 },
-        angle: { min: 0, max: 360 },
-        scale: { start: 3, end: 0.6 },
-        lifespan: 600,
-        tint,
-        gravityY,
-        emitting: false,
-      })
-      .setDepth(20);
-    em.explode(count);
-    this.time.delayedCall(1000, () => em.destroy());
   }
 
   private tweenP(cfg: Phaser.Types.Tweens.TweenBuilderConfig): Promise<void> {

@@ -45,8 +45,6 @@ export interface MidBoss {
   tile: number;
   def: Monster;
   parts: Phaser.GameObjects.GameObject[];
-  /** オーラの光のつぶを出しつづけるタイマー */
-  sparks?: Phaser.Time.TimerEvent;
 }
 
 /** 名所エリアの 関所（エリアの さかいの 門。openedBy の エリアの ぬしを たおすと ひらく） */
@@ -57,7 +55,7 @@ export interface RegionGate {
   sprite: Phaser.GameObjects.Image;
 }
 
-/** 名所エリアの ぬし（名所の そばに 立つ「？」マーク） */
+/** 名所エリアの ぬし（名所のそばに立つ3Dモデル） */
 export interface RegionBoss {
   regionId: string;
   region: Region;

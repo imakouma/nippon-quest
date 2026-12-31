@@ -392,53 +392,44 @@ test('バトル：重複した敗北通知でも一度だけ再起動し、フ�
   expect(errors).toEqual([]);
 });
 
-test('バトル：待機中は影の表示状態を書き直さず、移動と消失には追従する', async ({ page }) => {
+test('バトル：3Dで影を描き、非表示のPhaserに旧2D素材を登録しない', async ({ page }) => {
   test.setTimeout(60_000);
   await start(page, 8);
+  const stage = page.locator('.nq-orchard-field[data-enemy="aomori-ringoron"] > canvas');
+  await expect(stage).toBeVisible();
+  // GPUとソフトウェア描画に共通する接地影。主人公と敵の足元を別々に追う。
+  await expect
+    .poll(() =>
+      stage.evaluate((canvas: HTMLCanvasElement) => {
+        const gl = canvas.getContext('webgl2');
+        const program = gl?.getParameter(gl.CURRENT_PROGRAM) as WebGLProgram | null;
+        if (!gl || !program) return false;
+        const footprint = (name: string) => {
+          const location = gl.getUniformLocation(program, name);
+          return location && (gl.getUniform(program, location) as Float32Array);
+        };
+        const hero = footprint('companionOwner');
+        const foe = footprint('fruit');
+        if (!hero || !foe) return false;
+        return (
+          [...hero, ...foe].every((coordinate) => Math.abs(coordinate) < 30) &&
+          Math.hypot(hero[0]! - foe[0]!, hero[1]! - foe[1]!) > 1
+        );
+      }),
+    )
+    .toBe(true);
   const measured = await page.evaluate(() => {
-    const battle = window.__nq.scene.getScene('Battle') as Phaser.Scene & {
-      shadows: Map<Phaser.GameObjects.Sprite, Phaser.GameObjects.Image>;
+    const battle = window.__nq.scene.getScene('Battle');
+    return {
+      visible2d: battle.cameras.main.visible,
+      oldTextures: battle.textures
+        .getTextureKeys()
+        .filter((key) => /^bt\.(shadow|fx|motif|item)\./.test(key)),
     };
-    battle.update(0, 0);
-    let calls = 0;
-    const shadows = [...battle.shadows];
-    const originals = shadows.map(([, shadow]) => {
-      const setVisible = shadow.setVisible;
-      shadow.setVisible = (visible) => {
-        calls++;
-        return setVisible.call(shadow, visible);
-      };
-      return setVisible;
-    });
-    const [sprite, shadow] = shadows[0]!;
-    const { x, alpha } = sprite;
-    try {
-      for (let frame = 0; frame < 60; frame++) battle.update(0, 0);
-      const unchanged = calls;
-      sprite.x += 16;
-      sprite.alpha = 0;
-      battle.update(0, 0);
-      const hiddenAndMoved = !shadow.visible && shadow.x === sprite.x;
-      sprite.alpha = alpha;
-      battle.update(0, 0);
-      return {
-        shadowCount: shadows.length,
-        unchanged,
-        transitions: calls - unchanged,
-        hiddenAndMoved,
-        visible: shadow.visible,
-      };
-    } finally {
-      sprite.x = x;
-      sprite.alpha = alpha;
-      shadows.forEach(([, item], index) => {
-        item.setVisible = originals[index]!;
-      });
-      battle.update(0, 0);
-    }
   });
-  expect(measured.shadowCount).toBeGreaterThanOrEqual(2);
-  expect(measured).toMatchObject({ unchanged: 0, transitions: 2, hiddenAndMoved: true, visible: true });
+  expect(measured).toEqual({ visible2d: false, oldTextures: [] });
+  await expect(page.locator('.orchard-plates .status.enemy')).toBeVisible();
+  await expect(page.locator('.orchard-plates .status.player')).toBeVisible();
 });
 
 test('バトル：ターン表示を出さず、こちらが動くと次のコマンド選択へ戻る', async ({ page }) => {
