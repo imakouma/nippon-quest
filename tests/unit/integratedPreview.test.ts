@@ -12,24 +12,20 @@ afterEach(() => {
   for (const path of folders.splice(0)) rmSync(path, { recursive: true, force: true });
 });
 
-it(
-  'includes the 3D walk in production and all previews',
-  { timeout: 30000 },
-  async () => {
-    const check = async (tools: boolean, preview: boolean) => {
-      vi.stubEnv('VITE_NQ_DEV_TOOLS', tools ? '1' : undefined);
-      vi.stubEnv('NQ_PREVIEW_BUILD_DIR', preview ? '.cache/integrated-preview/test' : undefined);
-      const result = await loadConfigFromFile({ command: 'build', mode: 'production' }, 'vite.config.ts');
-      const config = result!.config;
-      const inputs = Object.values(config.build!.rollupOptions!.input!);
-      expect(inputs.some((file) => file.endsWith('experiments/aomori-3d/index.html'))).toBe(true);
-    };
-    await check(false, false);
-    await check(true, false);
-    await check(false, true);
-    await check(true, true);
-  },
-);
+it('includes the 3D walk in production and all previews', { timeout: 30000 }, async () => {
+  const check = async (tools: boolean, preview: boolean) => {
+    vi.stubEnv('VITE_NQ_DEV_TOOLS', tools ? '1' : undefined);
+    vi.stubEnv('NQ_PREVIEW_BUILD_DIR', preview ? '.cache/integrated-preview/test' : undefined);
+    const result = await loadConfigFromFile({ command: 'build', mode: 'production' }, 'vite.config.ts');
+    const config = result!.config;
+    const inputs = Object.values(config.build!.rollupOptions!.input!);
+    expect(inputs.some((file) => file.endsWith('experiments/aomori-3d/index.html'))).toBe(true);
+  };
+  await check(false, false);
+  await check(true, false);
+  await check(false, true);
+  await check(true, true);
+});
 
 it('routes a task worktree to the integrated checkout and rejects serving the task on 4174', () => {
   const base = mkdtempSync(join(tmpdir(), 'nq-preview-test-'));
