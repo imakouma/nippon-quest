@@ -1,0 +1,9 @@
+/* ゲームと、問題だけを表示する教材プレビューで共有する。 */
+:root {
+  --nq-menu-surface: linear-gradient(155deg, #303e64fc, #1b2340fb 75%);
+  --nq-menu-edge: 1px solid #cbdcff52;
+  --nq-menu-shadow: 0 10px 26px #10132e47, inset 0 1px 0 #ffffff1f;
+  --nq-menu-gold: linear-gradient(#ffedaa, #ffcf57);
+  --nq-menu-ink: #29213d;
+  --nq-menu-row: linear-gradient(150deg, #ffffff12, #ffffff08);
+}
