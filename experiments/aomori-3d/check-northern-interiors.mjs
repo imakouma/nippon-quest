@@ -73,7 +73,7 @@ function doorsteps(town) {
 
 async function checkTown(page, name, town, profile) {
   const steps = doorsteps(town);
-  const walkIn = town === 'iwate' || town === 'miyagi';
+  const walkIn = town === 'iwate' || town === 'miyagi' || town === 'akita';
   const mobile = profile.hasTouch;
   const errors = [];
   page.on('crash', () => errors.push('crash'));

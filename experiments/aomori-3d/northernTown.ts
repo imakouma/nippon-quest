@@ -2,6 +2,7 @@ import * as T from 'three';
 import { Scenery } from './scenery';
 import { createCottage } from './cottage';
 import { sendaiShopfront } from './sendaiShopfronts';
+import { akitaShopfront } from './akitaShopfronts';
 import { moriokaShopfront } from './moriokaShopfronts';
 import { RoomArt } from './interior/art';
 import { townMaps } from './interior/towns';
@@ -153,8 +154,12 @@ export function northernBuildings(scene: Scenery, id: NorthTown) {
         continue;
       }
     }
-    if (role !== 'home') tradeSign(new RoomArt(world, x - 1.34, z + 0.406, city ? 1.873 : 1.264), role);
-    const storefront = id === 'iwate' && moriokaShopfront(house, bg, width);
+    if (role !== 'home') {
+      const signZ = z + (id === 'akita' ? 0.31 : 0.406);
+      tradeSign(new RoomArt(world, x - 1.34, signZ, city ? 1.873 : 1.264), role);
+    }
+    const storefront =
+      id === 'akita' ? akitaShopfront(house) : id === 'iwate' && moriokaShopfront(house, bg, width);
     if (storefront) {
       world.model(storefront);
     } else if (city) {
