@@ -375,7 +375,11 @@ export function BattleHud({ store }: { store: HudStore }) {
   }, [s.cursor, s.menu, s.chargeSkills, s.skillDetails, s.question, s.result]);
 
   const onStageClick = (e: JSX.TargetedMouseEvent<HTMLDivElement>) => {
-    if (e.target !== e.currentTarget) return;
+    if (
+      e.target instanceof Element &&
+      e.target.closest('button, input, select, textarea, a, [role="button"]')
+    )
+      return;
     if (!menuOpen && !s.result && !s.question) advance();
   };
 
@@ -383,9 +387,13 @@ export function BattleHud({ store }: { store: HudStore }) {
   const bossBattle = !!s.enemy?.isBoss;
 
   return (
-    <div ref={battleRef} class="nq-battle" onClick={onStageClick}>
+    <div
+      ref={battleRef}
+      class={`nq-battle${visibleMessage ? ' nq-battle-message-active' : ''}`}
+      onClick={onStageClick}
+    >
       {visibleMessage && (
-        <div class="nq-win nq-box" onClick={advance}>
+        <div class="nq-win nq-box">
           <p class="nq-box-text">
             <TypedText segments={tw.segments} n={tw.n} />
           </p>
