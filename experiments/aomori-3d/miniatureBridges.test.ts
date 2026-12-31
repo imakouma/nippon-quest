@@ -123,3 +123,28 @@ test('全国の橋桁を水面より高い位置で端から端までたどれ�
   }
   expect(spans).toBeGreaterThanOrEqual(177);
 }, 120000);
+
+test('全国177本の橋の下を水が横切り、両岸は陸地に接する', () => {
+  let count = 0;
+  const dry: string[] = [];
+  for (const id of regionIds) {
+    const f = createField(id);
+    for (const o of f.landmarks)
+      for (const site of bridgeSpans(o.name)) {
+        count++;
+        const [x, z, vertical] = site;
+        const wet = [-1, 0, 1].every((k) => {
+          const p = bridgeTile(site, k);
+          return f.tileAt(p.x, p.z) === 3;
+        });
+        if (!wet || ![-1, 1].every((d) => f.tileAt(x + (vertical ? d : 0), z + (vertical ? 0 : d)) === 3))
+          dry.push(o.name);
+        for (const k of [-2, 2]) {
+          const p = bridgeTile(site, k);
+          expect(f.tileAt(p.x, p.z), o.name).not.toBe(3);
+        }
+      }
+  }
+  expect(count).toBe(177);
+  expect(dry, dry.length + ' spans').toEqual([]);
+});
