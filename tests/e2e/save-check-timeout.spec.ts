@@ -52,6 +52,17 @@ test('確認が遅れても保存済みスロットを空として開始でき�
       original(handler, timeout === 15_000 ? 100 : timeout, ...args)) as typeof window.setTimeout;
   });
   await delaySaveReads(page);
+  await page.addInitScript(() => {
+    const tracks: string[] = [];
+    Reflect.set(window, '__tracks', tracks);
+    window.Audio = new Proxy(window.Audio, {
+      construct(target, args: [string?]) {
+        if (args[0]?.includes('/audio/bgm/')) tracks.push(args[0]);
+        return new target(...args);
+      },
+    });
+  });
+  const tracks = () => page.evaluate(() => Reflect.get(window, '__tracks') as string[]);
   await page.reload();
   await expect
     .poll(() =>
@@ -60,11 +71,14 @@ test('確認が遅れても保存済みスロットを空として開始でき�
       ),
     )
     .toBe('function');
-  await page.waitForTimeout(300);
+  await page.mouse.click(5, 5);
+  await expect(page.locator('.nq-title-disabled-note')).toContainText('かくにんできない');
   const newGame = page.locator('.nq-title-opt').first();
   await expect(newGame).toBeDisabled();
+  expect(await tracks()).toEqual([]);
   await page.evaluate(() => (window as unknown as { __releaseSaveCheck: () => void }).__releaseSaveCheck());
   await expect(newGame).toBeEnabled();
+  expect(await tracks()).toEqual([expect.stringMatching(/\/title-theme\.mp3$/)]);
   await newGame.click();
   await expect(page.locator('.nq-save-slots > div > button').first()).toContainText(/こわれ|うわがき/);
 });

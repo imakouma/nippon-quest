@@ -47,6 +47,20 @@ describe('ファイル効果音', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
+  it('早い操作では出力を作らず、許可待ちや着信中断後は次の操作で再開を試す', async () => {
+    const sfx = await import('../../src/ui/sfx');
+    const create = vi.spyOn(FakeAudioContext.prototype, 'createBuffer');
+    sfx.resumeGameAudio();
+    expect(create).not.toHaveBeenCalled();
+    const ctx = sfx.getGameAudioContext()!;
+    for (const state of ['suspended', 'interrupted', 'running', 'closed']) {
+      Reflect.set(ctx, 'state', state);
+      sfx.resumeGameAudio();
+    }
+    expect(ctx.resume).toHaveBeenCalledTimes(2);
+    create.mockRestore();
+  });
+
   it('先読み済みの足音を繰り返しても毎歩fetchせず、音量0で鳴らさない', async () => {
     const sfx = await import('../../src/ui/sfx');
     await sfx.preloadFieldSfx();

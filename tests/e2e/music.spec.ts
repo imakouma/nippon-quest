@@ -125,7 +125,9 @@ test('バックグラウンドでセーブとBGMの一時停止を行い、復�
 
 test('フォーカスを失うか別のゲームタブを操作するとBGMを止める', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.nq-title-menu')).toBeVisible();
+  await expect(page.locator('.nq-title-opt').first()).toBeEnabled();
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  expect(await page.evaluate(() => window.__musicAudio.length)).toBe(0);
   await page.mouse.click(5, 5);
   await expectTrack(page, 'title');
   const expectPaused = () =>
@@ -156,8 +158,10 @@ for (const interrupt of [false, true]) {
     page.on('pageerror', (error) => errors.push(String(error)));
     await page.goto('/?debug=battle');
     await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
+    expect(await page.evaluate(() => window.__musicAudio.length)).toBe(0);
     await page.locator('.nq-box').click();
     await expectTrack(page, 'battle');
+    expect(await page.evaluate(() => window.__musicAudio.length)).toBe(1);
     const result = await page.evaluate(async (interrupt) => {
       const battle = window.__nq.scene.getScene('Battle') as Phaser.Scene & {
         state: BattleState;

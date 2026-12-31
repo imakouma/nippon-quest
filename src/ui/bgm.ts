@@ -1,3 +1,6 @@
+import { getGameAudioContext } from './sfx';
+import { WebAudioMusic } from './webAudioMusic';
+
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 export type MusicTrack =
   'title' | 'field' | 'town' | 'dungeon' | 'secret' | 'battle' | 'boss' | 'victory' | 'defeat';
@@ -14,10 +17,23 @@ interface Request {
   ducks: Set<symbol>;
 }
 interface Sound {
-  audio: HTMLAudioElement;
+  audio: HTMLAudioElement | WebAudioMusic;
   ended: boolean;
 }
 const clamp = (volume: number) => (Number.isFinite(volume) ? Math.min(1, Math.max(0, volume)) : 0);
+
+function createTrack(track: MusicTrack): Sound['audio'] {
+  const url = `${base}/assets/audio/bgm/${track}-theme.mp3`;
+  const loop = track !== 'victory' && track !== 'defeat';
+  if (globalThis.navigator?.vendor === 'Apple Computer, Inc.') {
+    const context = getGameAudioContext();
+    if (context) return new WebAudioMusic(context, url, loop);
+  }
+  const audio = new Audio(url);
+  audio.loop = loop;
+  audio.preload = 'auto';
+  return audio;
+}
 
 export function createMusicDirector() {
   const requests: Request[] = [];
@@ -92,9 +108,7 @@ export function createMusicDirector() {
       if (!next) {
         try {
           const track = request.track;
-          const audio = new Audio(`${base}/assets/audio/bgm/${track}-theme.mp3`);
-          audio.loop = request.track !== 'victory' && request.track !== 'defeat';
-          audio.preload = 'auto';
+          const audio = createTrack(track);
           next = { audio, ended: false };
           const sound = next;
           audio.addEventListener('ended', () => {
@@ -137,10 +151,13 @@ export function createMusicDirector() {
     }
     if (current) {
       const previous = current;
-      fade(previous, 0, () => {
+      const switchTrack = () => {
         previous.audio.pause();
         activate();
-      });
+      };
+      // 未再生ならフェード中に旧曲を鳴らさず、読み込みをただちに取り消す。
+      if (previous.audio instanceof WebAudioMusic && previous.audio.pending) switchTrack();
+      else fade(previous, 0, switchTrack);
     } else activate();
   }
 

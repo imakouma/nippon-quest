@@ -8,6 +8,43 @@ import { createNewGame } from '../../src/core/state/newGame';
 import { chooseStoryCompanion } from '../../src/core/progression/storyCompanion';
 import questions from '../../content/subject-roadmap-questions.json' with { type: 'json' };
 
+test('タイトル曲の通信中もスロットを開け、タップした曲だけが再生される', async ({ page, browserName }) => {
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.height, height: size.width });
+  await page.addInitScript(() => {
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      start.apply(this, args);
+      if (this.loop) Reflect.set(window, '__musicSource', this);
+    };
+  });
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  const tracks: string[] = [];
+  await page.route('**/audio/bgm/**', async (route) => {
+    tracks.push(route.request().url());
+    await gate;
+    await route.continue();
+  });
+  try {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const start = page.getByRole('menuitem', { name: 'はじめから' });
+    await expect(start).toBeEnabled();
+    expect(tracks).toEqual([]);
+    await start.tap();
+    await expect(page.locator('.nq-save-slots')).toBeVisible();
+    await expect.poll(() => tracks.length).toBeGreaterThan(0);
+    expect(tracks.every((url) => url.endsWith('/title-theme.mp3'))).toBe(true);
+  } finally {
+    release();
+  }
+  if (browserName === 'webkit') {
+    await expect
+      .poll(() => page.evaluate(() => Reflect.get(window, '__musicSource')?.context.state))
+      .toBe('running');
+  }
+});
+
 test('現行セーブは移行用の教材を待たずにタップでき、選んだ場所から再開する', async ({ page }, info) => {
   const size = page.viewportSize()!;
   await page.setViewportSize({ width: size.height, height: size.width });

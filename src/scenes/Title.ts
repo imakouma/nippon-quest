@@ -196,6 +196,14 @@ export class TitleScene extends Phaser.Scene {
     );
   }
 
+  private acceptSaves(slots: SlotSummary[]): void {
+    this.slots = slots;
+    this.hasSave = slots.some((slot) => slot.exists);
+    this.saveChecked = true;
+    this.saveCheckFailed = false;
+    this.game.events.emit('title:saves-ready');
+  }
+
   private async checkSave(loading = loadTitleSaves()): Promise<void> {
     const firstCheck = !this.saveChecked;
     const sequence = ++this.saveCheckSequence;
@@ -204,13 +212,11 @@ export class TitleScene extends Phaser.Scene {
     if (this.scene.isActive() && this.menuView === 'main') this.mountMenu();
     const finished = await settlesWithin(loading, SAVE_CHECK_TIMEOUT_MS);
     if (sequence !== this.saveCheckSequence) return;
-    this.saveChecked = finished !== null;
-    this.saveCheckFailed = finished === null;
-    if (finished) {
-      this.slots = finished;
-      this.hasSave = finished.some((slot) => slot.exists);
+    if (finished) this.acceptSaves(finished);
+    else {
+      this.saveCheckFailed = true;
+      console.error('[title] セーブデータを確認できませんでした');
     }
-    if (!finished) console.error('[title] セーブデータを確認できませんでした');
     if (this.scene.isActive() && !this.starting && this.menuView === 'main') {
       this.mountMenu();
       if (
@@ -222,10 +228,7 @@ export class TitleScene extends Phaser.Scene {
     if (!finished) {
       void loading.then((slots) => {
         if (!slots || sequence !== this.saveCheckSequence) return;
-        this.slots = slots;
-        this.hasSave = slots.some((slot) => slot.exists);
-        this.saveChecked = true;
-        this.saveCheckFailed = false;
+        this.acceptSaves(slots);
         if (this.scene.isActive() && !this.starting && this.menuView === 'main') this.mountMenu();
       });
     }

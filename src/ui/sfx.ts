@@ -122,7 +122,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 function loadSample(name: SfxName): Promise<void> {
   const pending = loading.get(name);
   if (pending) return pending;
-  const a = audio();
+  const a = getGameAudioContext();
   if (!a) return Promise.resolve();
   const promise = fetch(`${base}/assets/audio/se/${name}.mp3`)
     .then(async (response) => {
@@ -154,7 +154,8 @@ export function isSfxMuted(): boolean {
   return muted;
 }
 
-function audio(): AudioContext | null {
+/** BGMと効果音で端末の出力と再生許可を共有する。 */
+export function getGameAudioContext(): AudioContext | null {
   if (ctx) return ctx;
   const Ctor = (globalThis as { AudioContext?: typeof AudioContext }).AudioContext;
   if (!Ctor) return null;
@@ -175,11 +176,16 @@ function audio(): AudioContext | null {
   return ctx;
 }
 
+// セーブ待ちの間に操作済みの場合、後から作った出力の再生許可が次の操作まで保留されることがある。
+export function resumeGameAudio(): void {
+  if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') void ctx.resume().catch(() => undefined);
+}
+
 export function playSfx(name: SfxName): void {
   if (muted || volume <= 0) return;
-  const a = audio();
+  const a = getGameAudioContext();
   if (!a) return;
-  if (a.state === 'suspended') void a.resume().catch(() => undefined);
+  resumeGameAudio();
   const t0 = a.currentTime + 0.01;
   const sampleVolume = FILE_SOUNDS[name];
   if (sampleVolume !== undefined) {
