@@ -19,6 +19,9 @@
     'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
   pointer-events: none;
 }
+.nq-battle-root.nq-orchard .nq-battle.nq-battle-message-active {
+  pointer-events: auto;
+}
 .nq-orchard
   .nq-battle
   :is(.nq-cmd, .nq-charge-toggle, .nq-box, .nq-menu, .nq-menu-dismiss, .nq-bq, .nq-result-wrap) {
