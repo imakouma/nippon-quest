@@ -8,6 +8,7 @@ import { loadTitleSaves } from './title/saveCheck';
 import type { GameState } from '../core/state/schema';
 import { PIXEL_FONT, PIXEL_FONT_NAME } from '../ui/fonts';
 import { t } from '../ui/i18n';
+import { stripRuby } from '../ui/ruby';
 import { attachSceneMusic } from './shared/music';
 import { STAGE_W } from '../ui/overlay';
 import { TitleMenu } from '../ui/title/TitleMenu';
@@ -109,12 +110,12 @@ export class TitleScene extends Phaser.Scene {
     addImage(
       this.textures,
       'title.logo',
-      textLogo(t('title'), PIXEL_FONT_NAME, [NQ.cream, NQ.gold, NQ.orange], NQ.brick),
+      textLogo(stripRuby(t('title')), PIXEL_FONT_NAME, [NQ.cream, NQ.gold, NQ.orange], NQ.brick),
     );
     addImage(
       this.textures,
       'title.logo.en',
-      textLogo('WISDOM MASTERS', PIXEL_FONT_NAME, [NQ.white, NQ.cloud], NQ.indigo),
+      textLogo(t('titleEn'), PIXEL_FONT_NAME, [NQ.white, NQ.cloud], NQ.indigo),
     );
     addImage(this.textures, 'title.orn', ornamentArt());
     const cx = STAGE_W / 2;
@@ -196,6 +197,14 @@ export class TitleScene extends Phaser.Scene {
     );
   }
 
+  private acceptSaves(slots: SlotSummary[]): void {
+    this.slots = slots;
+    this.hasSave = slots.some((slot) => slot.exists);
+    this.saveChecked = true;
+    this.saveCheckFailed = false;
+    this.game.events.emit('title:saves-ready');
+  }
+
   private async checkSave(loading = loadTitleSaves()): Promise<void> {
     const firstCheck = !this.saveChecked;
     const sequence = ++this.saveCheckSequence;
@@ -204,13 +213,11 @@ export class TitleScene extends Phaser.Scene {
     if (this.scene.isActive() && this.menuView === 'main') this.mountMenu();
     const finished = await settlesWithin(loading, SAVE_CHECK_TIMEOUT_MS);
     if (sequence !== this.saveCheckSequence) return;
-    this.saveChecked = finished !== null;
-    this.saveCheckFailed = finished === null;
-    if (finished) {
-      this.slots = finished;
-      this.hasSave = finished.some((slot) => slot.exists);
+    if (finished) this.acceptSaves(finished);
+    else {
+      this.saveCheckFailed = true;
+      console.error('[title] セーブデータを確認できませんでした');
     }
-    if (!finished) console.error('[title] セーブデータを確認できませんでした');
     if (this.scene.isActive() && !this.starting && this.menuView === 'main') {
       this.mountMenu();
       if (
@@ -222,10 +229,7 @@ export class TitleScene extends Phaser.Scene {
     if (!finished) {
       void loading.then((slots) => {
         if (!slots || sequence !== this.saveCheckSequence) return;
-        this.slots = slots;
-        this.hasSave = slots.some((slot) => slot.exists);
-        this.saveChecked = true;
-        this.saveCheckFailed = false;
+        this.acceptSaves(slots);
         if (this.scene.isActive() && !this.starting && this.menuView === 'main') this.mountMenu();
       });
     }

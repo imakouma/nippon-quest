@@ -17,7 +17,7 @@ async function waitForFont(): Promise<void> {
   });
   const load = Promise.all(
     ['12px', '24px'].map((size) =>
-      fonts.load(`${size} "${PIXEL_FONT_NAME}"`, 'ウィズダム・マスターズ WISDOM MASTERS あア漢'),
+      fonts.load(`${size} "${PIXEL_FONT_NAME}"`, '日本クエスト NIHON QUEST あア漢'),
     ),
   );
   try {
