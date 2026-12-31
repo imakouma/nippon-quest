@@ -463,6 +463,8 @@ game.events.on('title:continue', async (slot: SlotId = 1) => {
       game.registry.remove('adventureGoal');
       game.registry.set('game', saved);
       void autosave.request(slot, saved).catch((error) => reportSaveFailure('移行後のセーブ', error, slot));
+      // 同じ場所での再開は到着演出を繰り返さず、最初の一歩からハルを見せる。
+      if (!resume.usedFallback) game.registry.set('lastPlaceTitle', resume.mapKey);
       startField({
         transitionRequest: {
           targetMap: resume.mapKey,

@@ -100,6 +100,8 @@ test('現行セーブは移行用の教材を待たずにタップでき、選�
   const field = page.locator('canvas[data-player-tile]');
   await expect(field).toHaveAttribute('data-player-tile', '13,20');
   await expect(field).toHaveAttribute('data-input-ready', 'true');
+  // 地名表示が消えるのを待ってしまうと、再開直後にハルが隠れる不具合を見逃す。
+  expect(await page.locator('.nq-atitle').isVisible()).toBe(false);
   await page.locator('.nq-direction-pad-up').tap();
   await expect(field).toHaveAttribute('data-player-tile', '13,19');
   await expect(page.locator('#aomori-town-3d')).toHaveAttribute('data-field-tile', '13,19');
