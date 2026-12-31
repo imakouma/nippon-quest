@@ -176,7 +176,7 @@ import { presentTownMenu, type TownMenuAction, type TownMenuViewFactory } from '
 import { openBarberFlow } from './overworld/barberFlow';
 import { commitInnStay, runInnTalk } from './overworld/innFlow';
 import * as bagItems from './overworld/bagItems';
-import { areaIdFromMapKey, mapKind, type MapKind } from './overworld/geography';
+import { areaIdFromMapKey, baseMapKey, mapKind, type MapKind } from './overworld/geography';
 import { isTransitionLocked, syncTransitionLocks, transitionLock } from './overworld/transitionLock';
 import { mapMusicTrack } from './overworld/music';
 import { attachFieldSounds, playFieldFootstep, playEntranceSound } from './overworld/sounds';
@@ -3150,9 +3150,7 @@ export class OverworldScene extends Phaser.Scene {
 
   /** 地図に出すマップのキー：フィールド・島ならそのマップ、町・ダンジョンなら その県のフィールド */
   private baseKey(): string {
-    const k = this.kind();
-    if (k === 'field' || k === 'enclave') return this.mapKey;
-    return this.currentArea()?.mapKeys?.field ?? `${this.areaId()}-field`;
+    return baseMapKey(this.mapKey, this.currentArea()?.mapKeys?.field);
   }
 
   private readBaseMap(): BaseMap | null {

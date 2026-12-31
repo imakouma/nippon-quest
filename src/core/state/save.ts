@@ -119,6 +119,8 @@ async function enqueueSlot<T>(slot: SlotId, operation: () => Promise<T>): Promis
   }
 }
 
+export const loadSaveMigrations = () => import('./migrations');
+
 async function parsedState(raw: unknown, purpose: 'summary' | 'load' = 'load'): Promise<GameState | null> {
   if (!raw) return null;
   // 一覧は現行版も全項目を検証する。教材の取得と進捗の再計算は実際のロード時に行う。
@@ -126,7 +128,7 @@ async function parsedState(raw: unknown, purpose: 'summary' | 'load' = 'load'): 
     const parsed = gameStateSchema.safeParse(raw);
     return parsed.success ? parsed.data : null;
   }
-  const { migrate } = await import('./migrations');
+  const { migrate } = await loadSaveMigrations();
   try {
     return migrate(raw).state;
   } catch {
