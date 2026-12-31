@@ -47,10 +47,10 @@ export function ModelViewer({
   useEffect(() => {
     let disposed = false;
     const node = canvas.current!;
-    const lost = () => {
+    const lost = (cause?: unknown) => {
       if (disposed) return;
       setReady('');
-      if (mode !== 'picker') show3dError();
+      if (mode !== 'picker') show3dError(cause);
     };
     node.addEventListener('webglcontextlost', lost);
     void import('../../rendering/orchardBattle/turntable')

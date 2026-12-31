@@ -16,6 +16,9 @@ export interface TitleMenuItem {
 }
 
 export interface TitleMenuProps {
+  title: string;
+  titleEnglish: string;
+  tagline: string;
   items: TitleMenuItem[];
   googleLabel: string;
   googleDisabled: boolean;
@@ -27,6 +30,9 @@ export interface TitleMenuProps {
 }
 
 export function TitleMenu({
+  title,
+  titleEnglish,
+  tagline,
   items,
   disabledNote,
   credit,
@@ -106,6 +112,11 @@ export function TitleMenu({
 
   return (
     <div class="nq-title">
+      <header class="nq-title-logo">
+        <div lang="en">{titleEnglish}</div>
+        <h1>{title}</h1>
+        <RubyLabel text={tagline} as="p" />
+      </header>
       <div class="nq-win nq-title-menu" role="menu" aria-label="メインメニュー">
         {items.map((it, i) => (
           <button

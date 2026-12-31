@@ -6,7 +6,6 @@ import { MonsterThumbnail } from '../orchardBattle/MonsterThumbnail';
  *  - チャージ操作と教科ゲージは主人公のHP枠の左に独立して配置する。
  *  - 下：メッセージ窓、コマンドは下の左に 2 列 × 2 段。わざ・どうぐ・いれかえは下から大きな窓
  *  - 問題の 枠の 見出しには 問題の 残り時間を表示する。
- * 窓は黒＋白い太枠、文字は PixelMplus12（12 / 24 / 36 / 48px）。
  * ロジックは持たない。HudStore を読んで描き、操作は store.dispatch() で Battle シーンへ返す。
  */
 import type { JSX } from 'preact';
