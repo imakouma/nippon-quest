@@ -1695,6 +1695,11 @@
               "name": "placementPrecision",
               "type": "string",
               "value": "regional"
+            },
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
             }
           ]
         }

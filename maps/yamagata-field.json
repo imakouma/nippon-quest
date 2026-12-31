@@ -1086,7 +1086,14 @@
           "height": 0,
           "point": true,
           "rotation": 0,
-          "visible": true
+          "visible": true,
+          "properties": [
+            {
+              "name": "waterfront",
+              "type": "bool",
+              "value": true
+            }
+          ]
         },
         {
           "id": 62,
