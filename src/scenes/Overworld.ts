@@ -1,3 +1,4 @@
+import { AomoriCrossing } from './overworld/aomoriCrossing';
 import { applyImportedGame, loadQuestionGrade } from './overworld/parentSave';
 import { attachAomoriView } from './overworld/attachAomoriView';
 import { aomoriKagurabiPhase } from '../core/progression/aomoriKagurabi';
@@ -274,6 +275,8 @@ const prop = (obj: TiledObject, name: string): unknown =>
 const kana = (ruby: string): string => stripRuby(ruby, 'kana');
 
 export class OverworldScene extends Phaser.Scene {
+  private readonly crossing = new AomoriCrossing();
+  private dismissArrivalTitle = false;
   private mapKey = 'aomori-field';
   private entryRequest: MapTransitionRequest = { targetMap: 'aomori-field', reason: 'script' };
   private pendingInterPrefectureArrival = false;
@@ -469,6 +472,7 @@ export class OverworldScene extends Phaser.Scene {
     this.createMichiru();
     this.enterTownDoor = attachAomoriView(this, this.playerLocomotion, TILE, {
       waitForRelease: () => (this.waitRelease = true),
+      crossing: this.crossing,
       mapKey: this.mapKey,
       hidden: () => this.inBattle || !!this.pendingDebugBattle,
       appearance: () => {
@@ -537,6 +541,7 @@ export class OverworldScene extends Phaser.Scene {
     this.rememberLocation(sx, sy);
     this.baseMap = this.readBaseMap();
     this.renderHud();
+    this.dismissArrivalTitle = !this.pendingDebugBattle && !persistedBattle && this.crossing.pending;
     if (!this.pendingDebugBattle && !persistedBattle) this.showPlaceTitle();
     if (!this.pendingDebugBattle && !persistedBattle)
       this.time.delayedCall(0, () => void this.showPrologue());
@@ -764,6 +769,10 @@ export class OverworldScene extends Phaser.Scene {
     this.syncContextAction();
   }
   private handleLocomotionEvent(event: LocomotionEvent): void {
+    if (event.type === 'stepStarted' && this.dismissArrivalTitle) {
+      this.dismissArrivalTitle = false;
+      render(null, this.root('title'));
+    }
     if (event.type === 'turned') {
       this.checkpointField();
       return;
@@ -867,11 +876,12 @@ export class OverworldScene extends Phaser.Scene {
     void executeFieldInteractionDecision(decision, {
       flow: this.fieldFlow,
       mapTransition: ({ scope }) =>
-        createPhaserMapTransitionPorts(this, () => this.cleanupTransientUi(), scope),
+        createPhaserMapTransitionPorts(this, () => this.cleanupTransientUi(), scope, this.crossing.pending),
       beforeMapTransition: ({ request }) => {
         this.checkpointField();
         this.canWarp = false;
         playEntranceSound(this.mapKey, request.targetMap);
+        this.crossing.prepare(this.mapKey, request.targetMap);
       },
       dispatch: (candidate) => this.dispatchFieldInteraction(candidate),
     });

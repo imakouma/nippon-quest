@@ -22,62 +22,140 @@ import type { FieldPartnerPose } from './fieldPartner';
 type Actor = Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
 const facing = { up: 'north', down: 'south', left: 'west', right: 'east' } as const;
 
+function createStage() {
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
+  Object.assign(canvas.style, { position: 'fixed', pointerEvents: 'none', imageRendering: 'auto' });
+  const context = createAcceleratedContext(canvas, { alpha: false, antialias: true });
+  if (!context) return;
+  const renderer = new Three.WebGLRenderer({ canvas, context, antialias: true, alpha: false });
+  const layers = new Map<string, ReturnType<typeof createLayer>>();
+  let expiry: ReturnType<typeof setTimeout> | undefined;
+  return {
+    canvas,
+    context,
+    renderer,
+    layers,
+    activate(key: string) {
+      clearTimeout(expiry);
+      if (layers.size < 2) return;
+      // Keep just the last landscape for a short round trip. Never keep a second WebGL context.
+      expiry = setTimeout(() => {
+        for (const [id, layer] of layers) {
+          if (id === key) continue;
+          layer.disposeScene();
+          layers.delete(id);
+        }
+      }, 30000);
+    },
+    dispose() {
+      clearTimeout(expiry);
+      canvas.remove();
+      for (const layer of layers.values()) layer.disposeScene();
+      layers.clear();
+      renderer.dispose();
+      renderer.forceContextLoss();
+    },
+  };
+}
+
+export type AomoriStage = NonNullable<ReturnType<typeof createStage>>;
+
 export function mountAomori3d(
   gameCanvas: HTMLCanvasElement,
   locomotion: PlayerLocomotionController,
   tileSize: number,
   mapKey: string,
+  previous?: AomoriStage,
   appearance?: HeroAppearance,
   town?: TownId,
   dungeon?: DungeonRoute,
 ) {
-  // Resolve the actual map after the lazy import. The caller handles missing or unsupported maps.
   const outdoor = outdoorTarget(mapKey);
   const region = dungeon?.id ?? town ?? outdoor;
-  if (!region) return;
-  const canvas = document.createElement('canvas');
+  if (!region) return previous?.dispose();
+  const stage = previous ?? createStage();
+  if (!stage) return;
+  const { canvas, context, renderer, layers } = stage;
   canvas.dataset.region = region;
   canvas.id = mapKey + '-3d';
-  canvas.setAttribute('aria-hidden', 'true');
-  Object.assign(canvas.style, { position: 'fixed', pointerEvents: 'none', imageRendering: 'auto' });
-  const context = createAcceleratedContext(canvas, {
-    alpha: false,
-    antialias: true,
-  });
-  if (!context) return;
+  delete canvas.dataset.fieldTile;
+  delete canvas.dataset.fieldPartner;
   gameCanvas.parentElement?.after(canvas);
-  let view: ReturnType<typeof createFieldRenderer>;
-  let source: ReturnType<typeof createField> | undefined;
+  let layer = layers.get(mapKey);
   try {
-    source = outdoor ? createField(outdoor) : undefined;
-    view = createFieldRenderer(canvas, context, new Orbit(), appearance, town, dungeon, source);
+    if (!layer) {
+      const source = outdoor ? createField(outdoor) : undefined;
+      const view = createFieldRenderer(
+        canvas,
+        context,
+        new Orbit(),
+        appearance,
+        town,
+        dungeon,
+        source,
+        renderer,
+      );
+      layer = createLayer(gameCanvas, canvas, tileSize, view, source, !!town, !!dungeon);
+      layers.set(mapKey, layer);
+    } else {
+      layer.refocus();
+      layer.setAppearance(appearance);
+    }
+    stage.activate(mapKey);
   } catch (error) {
-    canvas.remove();
-    context.getExtension('WEBGL_lose_context')?.loseContext();
+    stage.dispose();
     throw error;
   }
-  let contextLost = false;
+  const active = layer;
   const lost = () => {
-    contextLost = true;
     gameCanvas.dataset.fieldLoading = 'true';
     show3dError();
   };
   canvas.addEventListener('webglcontextlost', lost);
-  const signs = mountFieldSigns(view.scene, outdoor ? view.height : () => 0, !!dungeon, view.refreshShadows);
-  const passages = mountFieldPassages(view.scene, source, !!dungeon, view.refreshShadows);
+  return {
+    setAppearance: active.setAppearance,
+    update(now: number, hidden: boolean, actors: readonly Actor[]) {
+      if (!context.isContextLost()) active.update(now, hidden, actors, locomotion);
+    },
+    detach() {
+      canvas.removeEventListener('webglcontextlost', lost);
+      canvas.remove();
+      active.detach();
+      return stage;
+    },
+  };
+}
+
+function createLayer(
+  gameCanvas: HTMLCanvasElement,
+  canvas: HTMLCanvasElement,
+  tileSize: number,
+  view: ReturnType<typeof createFieldRenderer>,
+  source: ReturnType<typeof createField> | undefined,
+  town: boolean,
+  dungeon: boolean,
+) {
+  const outdoor = !!source;
+  const signs = mountFieldSigns(view.scene, outdoor ? view.height : () => 0, dungeon, view.refreshShadows);
+  const passages = mountFieldPassages(view.scene, source, dungeon, view.refreshShadows);
   const michiru = createMichiru();
   view.scene.add(michiru.root);
   michiru.root.visible = false;
   const actors = new Map<Actor, NonNullable<ReturnType<typeof createFieldBoss>>>();
-  const residents = new Map<Actor, ReturnType<typeof createTownResident>>();
+  const residents = new Map<string, ReturnType<typeof createTownResident>[]>();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const shadowHeading = new WeakMap<Three.Mesh, number>();
   let guideLift = 0;
   let lastFrame = 0;
   let lastShadowUpdate = 0;
 
-  function update(now: number, hidden: boolean, visibleActors: readonly Actor[]) {
-    if (contextLost) return;
+  function update(
+    now: number,
+    hidden: boolean,
+    visibleActors: readonly Actor[],
+    locomotion: PlayerLocomotionController,
+  ) {
     canvas.hidden = hidden;
     canvas.style.display = hidden ? 'none' : 'block';
     if (hidden) {
@@ -106,7 +184,7 @@ export function mountAomori3d(
         view.refreshShadows();
       }
     }
-    for (const resident of residents.values()) resident.root.visible = false;
+    for (const group of residents.values()) for (const resident of group) resident.root.visible = false;
     michiru.root.visible = false;
     const player = locomotion.fieldPosition;
     // Include the camera margins and shadow casters; build distant bosses only as Haru approaches.
@@ -132,10 +210,12 @@ export function mountAomori3d(
       }
       const npcId = actor.data?.get('townResidentId');
       if (npcId) {
-        let resident = residents.get(actor);
+        const group = residents.get(npcId) ?? [];
+        let resident = group.find((model) => !model.root.visible);
         if (!resident) {
           resident = createTownResident(npcId);
-          residents.set(actor, resident);
+          group.push(resident);
+          residents.set(npcId, group);
           view.scene.add(resident.root);
         }
         resident.root.visible = true;
@@ -265,10 +345,17 @@ export function mountAomori3d(
   return {
     update,
     setAppearance: view.setAppearance,
-    dispose() {
-      canvas.removeEventListener('webglcontextlost', lost);
-      canvas.remove();
-      view.dispose();
+    refocus: view.refocus,
+    disposeScene: view.disposeScene,
+    detach() {
+      // Phaser objects belong to the departing scene. Rebuild followers and bosses from live state.
+      for (const object of actors.values()) {
+        view.scene.remove(object);
+        object.geometry.dispose();
+        object.material.dispose();
+      }
+      actors.clear();
+      guideLift = lastFrame = lastShadowUpdate = 0;
     },
   };
 }
