@@ -36,7 +36,7 @@ V00は主要人物の出会い前の俯瞰映像なので、主人公・ミチ�
 - 人物：採用済み[主人公シート](../../assets/cinematics/characters/protagonist/model-sheet-v1-approved.png)の、丸いシルエット・単純な服・つやを抑えた3D調を材料参照にした。主人公自身の顔や服をNPCへ複製しない。
 - 背景：評価用[りんご農家の庭](../../assets/cinematics/background-concepts/evaluation-batch-01/21-dialogue-apple-farm-yard.png)と[奥入瀬の森](../../assets/cinematics/background-concepts/evaluation-batch-01/06-battle-oirase-stream.png)の素材・光を参照。これらを承認済み舞台や実在地の正確な再現とは扱わない。町はV00用の名のない小さな生活の場という制作案。
 - 旅のノート：採用済み[シオリシート](../../assets/cinematics/characters/shiori/model-sheet-v2-approved.png)の赤茶の革表紙と単純な留め具を参考にした。V00へシオリ本人が登場する設定は追加しない。
-- ブナッコ：既存`content/monsters/aomori-bunakko.json`と`src/rendering/monsters/aomori.ts`のブナの幹・丸い葉冠・枝腕・根足・ブナの実を基に高解像度化した候補。「森の道案内」はV00の演技案で、新しい図鑑設定の確定ではない。
+- ブナッコ：既存`content/monsters/aomori-bunakko.json`と`scripts/animation-production/monster-references/aomori.ts`のブナの幹・丸い葉冠・枝腕・根足・ブナの実を基に高解像度化した候補。「森の道案内」はV00の演技案で、新しい図鑑設定の確定ではない。
 
 ## 目視確認と修正記録
 

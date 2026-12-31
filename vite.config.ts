@@ -5,7 +5,7 @@ import { relative, resolve } from 'node:path';
 import { existsSync, statSync, createReadStream, cpSync, readFileSync } from 'node:fs';
 import * as zlib from 'node:zlib';
 import { landmarkReleaseGuard } from './scripts/landmark-release-guard';
-import { isGameAssetPath } from './scripts/game-asset-policy';
+import { invalidateQuestionImages, isGameAssetPath } from './scripts/game-asset-policy';
 import { questionSaveMiddleware } from './scripts/question-save-server';
 import { folderSaveMiddleware } from './scripts/folder-save-server';
 import { integratedPreview, walkEntry } from './scripts/integrated-preview';
@@ -56,9 +56,10 @@ function serveRootDirs(dirs: string[]): Plugin {
       output = resolve(root, config.build.outDir);
     },
     configureServer(server) {
+      server.watcher.on('all', (_event, path) => invalidateQuestionImages(path));
       server.middlewares.use((req, res, next) => {
         const [url = '', query = ''] = (req.url ?? '').split('?');
-        if (url.startsWith('/assets/sprites/')) {
+        if (url.startsWith('/assets/') && !isGameAssetPath(decodeURIComponent(url.slice(1)))) {
           res.statusCode = 404;
           res.end();
           return;
@@ -212,14 +213,9 @@ export default defineConfig({
           // 教材 JSON は共有チャンクを肥大化させるため、教科ごとに分割して安定したデータを再利用する。
           const curriculum = id.match(/\/content\/curriculum\/([^/]+)\.json$/)?.[1];
           if (curriculum) return `curriculum-${curriculum.split('-')[0]}`;
-          // 手描きドット絵は TypeScript の宣言データが大きい。機能コードと分離し、
-          // 県の絵を直しただけでゲーム進行コードのキャッシュを無効にしない。
-          const monster = id.match(/\/src\/rendering\/monsters\/([^/]+)\.ts$/)?.[1];
-          if (monster && monster !== 'index' && monster !== 'design') {
-            const first = monster[0] ?? 'z';
-            const bucket = first <= 'f' ? 'af' : first <= 'l' ? 'gl' : first <= 'r' ? 'mr' : 'sz';
-            return `art-monsters-${bucket}`;
-          }
+          // 旧モンスター原画は制作ツールと検査でのみ使う。誤って本編から取り込んだらビルドを止める。
+          if (id.includes('/scripts/animation-production/monster-references/'))
+            throw new Error('制作検査用の旧モンスター原画が配信対象に含まれています ' + id);
           if (id.includes('/src/rendering/motifArt/buildings.ts')) return 'art-motifs-buildings';
           if (id.includes('/src/rendering/motifArt/nature.ts')) return 'art-motifs-nature';
           if (id.includes('/src/rendering/motifArt/events.ts')) return 'art-motifs-events';

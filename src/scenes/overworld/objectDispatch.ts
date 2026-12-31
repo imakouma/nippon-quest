@@ -9,7 +9,6 @@ export interface MapObjectHandlers<T extends MapObject> {
   chest(object: T, x: number, y: number): void;
   midboss(object: T, x: number, y: number): void;
   regionGate(object: T, x: number, y: number): void;
-  structure(object: T, x: number, y: number): void;
   regionBoss(object: T, x: number, y: number): void;
   boss(object: T, x: number, y: number): void;
   lastboss(object: T, x: number, y: number): void;
@@ -20,7 +19,7 @@ export interface MapObjectHandlers<T extends MapObject> {
 
 const TILE = 16;
 
-/** 知らない object type は無視するため、マップを段階的に拡張できる。 */
+/** 建物 (structure) は3D側が配置し、通行判定にはマップの collision を使う。 */
 export function dispatchMapObjects<T extends MapObject>(
   objects: readonly T[],
   handlers: MapObjectHandlers<T>,
@@ -47,9 +46,6 @@ export function dispatchMapObjects<T extends MapObject>(
         break;
       case 'regionGate':
         handlers.regionGate(object, x, y);
-        break;
-      case 'structure':
-        handlers.structure(object, x, y);
         break;
       case 'regionBoss':
         handlers.regionBoss(object, x, y);

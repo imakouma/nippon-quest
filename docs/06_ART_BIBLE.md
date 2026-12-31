@@ -485,7 +485,7 @@ Use only: #1a1428 #ffffff #ff8fb1 #e5484d #a8341f #ff9e5e #3a2a22 #2a7a36 #4cbf4
 ```
 （リンゴロン。`mon.aomori-ringoron`）
 
-ほかのモンスターは Concept と色だけ差し替える（東北の通常モンスター 23 体。手描きの仮素材 `src/rendering/monsters/<県>.ts` と同じ設計なので、仮素材を参照画像に添付すると早い）：
+ほかのモンスターは Concept と色だけ差し替える（東北の通常モンスター 23 体。手描きの仮素材 `scripts/animation-production/monster-references/<県>.ts` と同じ設計なので、仮素材を参照画像に添付すると早い）：
 
 | モンスター | Concept（英語で差し替える部分） | Use only |
 |---|---|---|
@@ -903,23 +903,18 @@ AI の出力は「ドット絵っぽい大きな画像」です。**必ず縮小
 
 ---
 
-## 8. コードの仮素材との関係
+## 8. 本編の3D表示と旧制作原本
 
-本番の絵が揃うまで、コードが **同じ規格の仮のドット絵** を自動で描いています。**同じキーで PNG を先に読み込めば、そちらが優先** されます（仮素材は「そのキーがまだ無いとき」だけ作られる：`src/rendering/sheet.ts` の `addSheet` / `addImage`、バトルの `monsterTexture`）。
+本編の人物・マナビモノ・装備・建物・地形には3Dモデルを使います。以前のドット絵の寸法や配色を調べる場合は [制作検査用の保管場所](../scripts/animation-production/monster-references/) を参照します。新規キャラクターに旧版の絵を用意する必要はありません。
 
-| キー | 仮素材を描いているところ | 本番の PNG |
-|---|---|---|
-| `char.hero.<かみ><はだ><服>` / `….battle` | `src/rendering/characters.ts`（見た目ごとに 1 枚） | `char.hero` / `char.hero.battle`（見た目 0-0-0）＋スワップ |
-| `char.npc.pose` | 町人・船頭の向きと歩行を示す透明な1画素の共有フレーム | 3D モデルを表示（§3.5） |
-| `mon.<id>`（と `.p<番号>`・`.field`） | **手描き** `src/rendering/monsters/<県>.ts`（東北の モンスター ぜんぶ。しんか後・地面の モンスターも。中ボスは `.field` の 32×32 も）→ そこに無いモンスターは `src/rendering/battle/pixelArt.ts` の `monsterArt`（id をシードに属性の形で自動生成） | `assets/sprites/monsters/<id>.png`（`.field` は `<id>-field.png`） |
-| `bt.fx.<種類>`（火の玉・しずく・葉っぱ・岩・やみの玉・土けむり・風の刃・光の柱・光の わ・星／こうげきの 形：ひっかき・かみつき・つき・ななめ切り・×・回転切り・地ひびき／属性の かけら：火の粉・あわ・葉・小石・風・きらめき・やみの ほのお。1 まい 6 色まで） | `src/rendering/battle/fxArt.ts`（×4 表示。動きは `battle/motions.ts`。色と 形は `tests/unit/fxArt.test.ts`） | `assets/fx/<種類>.png`（予定） |
-| 戦闘の背景8種（草原、洞窟、主、森、山、砂浜、岸辺、畑） | [3Dの地形](../src/rendering/orchardBattle/grounds.ts) | 旧2D背景はローカルで廃止 |
-| `overworld-tiles` | マップのタイル番号と地形判定（§6.11） | 3D の地面を生成 |
+| 対象 | 表示方法 |
+|---|---|
+| ハル・町の人・船頭 | 3Dモデル。歩行方向や動作を同期するために透明なフレームを使う |
+| マナビモノと変身 | [モデルの選択](../src/rendering/orchardBattle/battleModel.ts)と[一覧の順序](../src/rendering/orchardBattle/portraitOrder.ts)を使用 |
+| 戦闘 | [3Dの背景](../src/rendering/orchardBattle/grounds.ts)と登場モデルを使用。操作ボタンやゲージは平面表示 |
+| 地形・建物 | 3Dで描画。拡大地図はタイルを使用し、名所は幅・高さを配置と判定に使用 |
 
-- 仮素材も NQ-48・同じ寸法・同じ「かたちの言葉」で描いているので、差し替えても画面の倍率や足元の位置は変わりません。
-- **手描きの仮モンスター**（`src/rendering/monsters/`）は、1 文字＝1 ドットの地図で描く（`design.ts`）。外周の ink は自動、`mirror: true` のレイヤーは左半分だけ書いて左右反転、`rim` は右と下のふちを かげ色にする（光は左上）。ボスのフェーズ差分（`.p<番号>`）が無ければ、ふだんの絵のまま。規格（大きさ・NQ-48・色数・王冠の金と赤・足もと・外周の輪郭）は `tests/unit/monsterArt.test.ts` が見張る。本番の PNG を AI で作るときは、この仮素材を参照画像に添付してよい（形と色の割り当てが規格どおりなので、差し替えても印象が変わりにくい）。
-- `pnpm validate:content` は、`content` に書かれたキー（`char` / `mon` / `face` / `item` / `motif`）の PNG が無いと warning を出します。どれがまだ無いかの一覧として使ってください。
-- 本番 PNG の読み込み（Boot シーンの preload）は、素材が揃った段階で追加します。キー名さえこの表と `03` §1 に合わせておけば、コード側の変更は読み込みの数行で済みます。
+[旧素材を本編に戻さないための検査](../tasks/retire-2d-data.md)も参照してください。
 
 ---
 

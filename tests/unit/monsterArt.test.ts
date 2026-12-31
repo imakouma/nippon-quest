@@ -2,11 +2,10 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadContent, type ContentIndex, type FileReader } from '../../src/core/content/loader';
-import { MONSTER_DESIGNS } from '../../src/rendering/monsters';
-import { colorsOf, designGrid } from '../../src/rendering/monsters/design';
+import { MONSTER_DESIGNS } from '../../scripts/animation-production/monster-references';
+import { colorsOf, designGrid } from '../../scripts/animation-production/monster-references/design';
 import { NQ, NQ48 } from '../../src/rendering/palette';
 import { MONSTER_SIZE } from '../../src/rendering/battle/pixelArt';
-import { STORY_COMPANION_IDS } from '../../src/core/progression/storyCompanion';
 
 const CONTENT = fileURLToPath(new URL('../../content/', import.meta.url));
 const read: FileReader = async (rel) => JSON.parse(readFileSync(CONTENT + rel, 'utf8'));
@@ -42,14 +41,11 @@ describe('手描きモンスター（docs/06 の規格）', () => {
     for (const [key] of entries) expect(c.monsters.has(baseId(key)), key).toBe(true);
   });
 
-  it('47 都道府県の モンスターは 全員 そろっている（中ボスは フィールドの 版、県ボスは 後半の すがたも）', () => {
-    for (const m of c.monsters.values()) {
-      if (STORY_COMPANION_IDS.includes(m.id as (typeof STORY_COMPANION_IDS)[number])) continue;
-      expect(MONSTER_DESIGNS[m.id], m.id).toBeDefined();
-      if (midBossIds.has(m.id)) expect(MONSTER_DESIGNS[`${m.id}.field`], `${m.id}.field`).toBeDefined();
-      if ([...c.areas.values()].some((a) => a.boss === m.id))
-        expect(MONSTER_DESIGNS[`${m.id}.p0`], `${m.id}.p0`).toBeDefined();
-    }
+  it('制作検査用に保存した基本539体・中ボスの屋外47体・変身52種を保つ', () => {
+    expect(entries.filter(([id]) => !id.includes('.'))).toHaveLength(539);
+    expect(entries.filter(([id]) => id.endsWith('.field'))).toHaveLength(47);
+    expect(entries.filter(([id]) => /\.p\d+$/.test(id))).toHaveLength(52);
+    for (const [id] of entries) expect(MONSTER_DESIGNS[baseId(id)], id).toBeDefined();
   });
 
   it('大きさが種類の規格どおり', () => {

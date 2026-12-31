@@ -26,7 +26,7 @@ export async function exportMonsterReferences(input: ExportMonsterReferencesInpu
     await page.goto(url.href, { waitUntil: 'domcontentloaded' });
     for (const id of input.ids) {
       const dataUrl = await page.evaluate(async (monsterId) => {
-        const modulePath = '/src/rendering/monsters/index.ts';
+        const modulePath = '/scripts/animation-production/monster-references/index.ts';
         const monsters = (await import(/* @vite-ignore */ modulePath)) as {
           designedMonsterArt(id: string): HTMLCanvasElement | null;
         };

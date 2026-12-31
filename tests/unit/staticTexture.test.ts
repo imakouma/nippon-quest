@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
 import { buildFieldTextures } from '../../src/rendering/overworld/fieldArt';
 import { iconUrl } from '../../src/rendering/icons';
-import { addImage, addSheet, addPoseTexture } from '../../src/rendering/sheet';
+import { addImage, addPoseTexture } from '../../src/rendering/sheet';
 
 it('完成済みの Canvas を読み戻さず登録し、通常の追加イベントを送る', () => {
   const texture = { add: vi.fn() };
@@ -14,24 +14,20 @@ it('完成済みの Canvas を読み戻さず登録し、通常の追加イベ�
   } as unknown as Phaser.Textures.TextureManager;
   const canvas = { width: 32, height: 16 } as HTMLCanvasElement;
 
-  addSheet(manager, 'sheet', canvas, 16, 16);
-  expect(manager.create).toHaveBeenCalledWith('sheet', canvas);
+  addImage(manager, 'image', canvas);
+  expect(manager.create).toHaveBeenCalledWith('image', canvas);
   expect(manager.addCanvas).not.toHaveBeenCalled();
-  expect(texture.add.mock.calls).toEqual([
-    ['__BASE', 0, 0, 0, 32, 16],
-    [0, 0, 0, 0, 16, 16],
-    [1, 0, 16, 0, 16, 16],
-  ]);
-  expect(manager.emit).toHaveBeenCalledWith('addtexture', 'sheet', texture);
-  expect(manager.emit).toHaveBeenCalledWith('addtexture-sheet', texture);
+  expect(texture.add.mock.calls).toEqual([['__BASE', 0, 0, 0, 32, 16]]);
+  expect(manager.emit).toHaveBeenCalledWith('addtexture', 'image', texture);
+  expect(manager.emit).toHaveBeenCalledWith('addtexture-image', texture);
 
   vi.mocked(manager.exists).mockReturnValue(true);
-  addImage(manager, 'sheet', canvas);
+  addImage(manager, 'image', canvas);
   expect(manager.create).toHaveBeenCalledTimes(1);
 });
 
-it('未登録の画像とシートだけを生成する', () => {
-  const keys = new Set(['existing-image', 'existing-sheet']);
+it('未登録の画像だけを一度生成する', () => {
+  const keys = new Set(['existing-image']);
   const canvas = { width: 64, height: 32 } as HTMLCanvasElement;
   const source = vi.fn(() => canvas);
   const create = vi.fn((key: string) => {
@@ -45,17 +41,11 @@ it('未登録の画像とシートだけを生成する', () => {
   } as unknown as Phaser.Textures.TextureManager;
 
   addImage(manager, 'existing-image', source);
-  addSheet(manager, 'existing-sheet', source, 32, 32);
   expect(source).not.toHaveBeenCalled();
   addImage(manager, 'new-image', source);
-  addSheet(manager, 'new-sheet', source, 32, 32);
   addImage(manager, 'new-image', source);
-  addSheet(manager, 'new-sheet', source, 32, 32);
-  expect(source).toHaveBeenCalledTimes(2);
-  expect(create.mock.calls).toEqual([
-    ['new-image', canvas],
-    ['new-sheet', canvas],
-  ]);
+  expect(source).toHaveBeenCalledOnce();
+  expect(create.mock.calls).toEqual([['new-image', canvas]]);
 });
 
 it('共通のフィールド素材が揃っていれば再入場時の Canvas を生成しない', () => {
@@ -71,25 +61,33 @@ it('共通のフィールド素材が揃っていれば再入場時の Canvas �
   }
 });
 
-it('フィールドで描いたコマンドの絵を戦闘HUDでも使い、初回表示でPNGを再生成しない', () => {
-  const canvas = {
-    getContext: vi.fn(() => ({ fillRect: vi.fn() })),
-    toDataURL: vi.fn(() => 'data:image/png;base64,command'),
-  };
-  const createElement = vi.fn(() => canvas);
+it('フィールドは判定・位置用の透明な領域だけを用意し、地図とHUDの絵は要求時だけ生成する', () => {
+  const getContext = vi.fn(() => ({ fillRect: vi.fn() }));
+  const toDataURL = vi.fn(() => 'data:image/png;base64,command');
   const textures = {
-    exists: (key: string) => key !== 'ico.cmd-skill',
-    create: vi.fn(() => ({ add: vi.fn() })),
+    exists: () => false,
+    create: vi.fn((_key: string, _canvas: HTMLCanvasElement) => ({ add: vi.fn() })),
     emit: vi.fn(),
   };
-  vi.stubGlobal('document', { createElement });
+  vi.stubGlobal('document', { createElement: () => ({ getContext, toDataURL }) });
   try {
     buildFieldTextures({ textures } as unknown as Phaser.Scene);
-    expect(textures.create).toHaveBeenCalledWith('ico.cmd-skill', canvas);
-    expect(canvas.toDataURL).toHaveBeenCalledOnce();
+    expect(getContext).not.toHaveBeenCalled();
+    const shapes = Object.fromEntries(
+      textures.create.mock.calls.map(([key, c]) => [key, [c.width, c.height]]),
+    );
+    expect(shapes).toMatchObject({
+      'overworld-tiles': [128, 640],
+      'fld.boss.q': [16, 16],
+      'fld.shadow': [12, 4],
+      'fld.sign.todo': [16, 16],
+      'fld.chest.open': [16, 16],
+    });
+    expect(Object.keys(shapes).some((key) => key.startsWith('ico.'))).toBe(false);
+    expect(toDataURL).not.toHaveBeenCalled();
     expect(iconUrl('cmd-skill')).toBe('data:image/png;base64,command');
-    expect(canvas.toDataURL).toHaveBeenCalledOnce();
-    expect(createElement).toHaveBeenCalledOnce();
+    expect(iconUrl('cmd-skill')).toBe('data:image/png;base64,command');
+    expect(toDataURL).toHaveBeenCalledOnce();
   } finally {
     vi.unstubAllGlobals();
   }
