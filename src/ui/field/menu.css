@@ -1,6 +1,5 @@
 /*
  * メニュー（ずかん・どうぐ・そうび）。最初に大きなカテゴリーカードを並べ、選ぶと詳細へ進む。
- * 文字は 12 / 24 / 36 / 48px だけ。
  */
 .nq-menu-box {
   display: flex;
@@ -23,6 +22,10 @@
   font-size: 24px;
   color: var(--nq-yellow);
 }
+.nq-menu-drawer .nq-menu-head,
+.nq-settings-box .nq-menu-head {
+  border-bottom: 1px solid #cbdcff24;
+}
 .nq-menu-home {
   display: grid;
   flex: 1;
@@ -31,9 +34,6 @@
   grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: 12px;
   padding: 12px;
-  border: 4px solid #263759;
-  background: #0b0e1c;
-  box-shadow: inset 0 0 0 4px #121b35;
 }
 .nq-menu-footer {
   display: flex;
@@ -53,8 +53,8 @@
   margin-inline-start: auto;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   padding: 0;
 }
 .nq-dex-toolbar {
@@ -149,15 +149,10 @@
   align-content: center;
   gap: 8px;
   cursor: pointer;
-  border: 4px solid #4f5c7a;
+  border: var(--nq-menu-edge);
+  border-radius: 16px;
   background: linear-gradient(135deg, #1e2c4a, #10172d);
-  box-shadow: 0 6px 0 #070a13;
-}
-.nq-menu-card.nq-focus {
-  color: var(--nq-yellow);
-  outline: 4px solid var(--nq-yellow);
-  outline-offset: -4px;
-  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 #ffffff12;
 }
 .nq-menu-card-roadmap,
 .nq-menu-card-mistakes {
@@ -183,14 +178,8 @@
   width: 64px;
   height: 64px;
   place-items: center;
-  border: 3px solid rgba(255, 255, 255, 0.28);
+  border-radius: 16px;
   background: rgba(8, 11, 24, 0.55);
-}
-.nq-menu-category-icon {
-  display: block;
-  width: 48px;
-  height: 48px;
-  image-rendering: pixelated;
 }
 .nq-menu-card-label {
   max-width: 100%;
@@ -1113,11 +1102,20 @@
   border: 2px solid var(--nq-slate);
   background: var(--nq-panel);
 }
-.nq-menu-close {
+.nq-menu-footer .nq-opt,
+.nq-menu-close,
+.nq-menu-back,
+.nq-settings-box .nq-back {
+  border: var(--nq-menu-edge);
+  border-radius: 24px;
+  background: #ffffff14;
   white-space: nowrap;
 }
-.nq-menu-back {
-  white-space: nowrap;
+.nq-menu-footer .nq-opt:hover,
+.nq-menu-close:hover,
+.nq-menu-back:hover {
+  background: #ffffff26;
+  border-color: var(--nq-yellow);
 }
 .nq-parent-box {
   width: 888px;
@@ -1653,28 +1651,9 @@
   grid-template-rows: minmax(0, 1fr);
 }
 .nq-settings-card:is(:focus-visible, :hover) {
-  outline: 4px solid var(--nq-yellow);
-  outline-offset: -4px;
-  color: var(--nq-yellow);
-}
-.nq-settings-cross {
-  width: 40px;
-  height: 40px;
-  background: var(--nq-yellow);
-  clip-path: polygon(
-    35% 0,
-    65% 0,
-    65% 35%,
-    100% 35%,
-    100% 65%,
-    65% 65%,
-    65% 100%,
-    35% 100%,
-    35% 65%,
-    0 65%,
-    0 35%,
-    35% 35%
-  );
+  outline: 2px solid var(--nq-yellow);
+  outline-offset: -2px;
+  color: #ffe896;
 }
 .nq-settings-controls {
   display: grid;
@@ -1772,19 +1751,14 @@
   height: 100%;
   min-height: 0;
   padding: 12px 14px;
-  border-color: #bca16f;
-  background: #151e31;
 }
 
 .nq-menu-drawer .nq-menu-home {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: repeat(6, minmax(44px, 1fr));
-  gap: 5px;
+  gap: 7px;
   padding: 0;
   overflow: auto;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
 }
 
 .nq-menu-drawer .nq-menu-card {
@@ -1794,7 +1768,9 @@
   gap: 10px;
   min-height: 0;
   padding: 4px 46px 4px 10px;
-  background: #23314b;
+  background: #afcaff15;
+  border-radius: 14px;
+  border-color: #cbdcff24;
 }
 
 .nq-menu-drawer .nq-menu-card-mistakes {
@@ -1814,7 +1790,21 @@
 }
 
 .nq-menu-drawer .nq-menu-card.nq-focus {
-  background: #30374c;
+  color: #29213d;
+  font-weight: 800;
+  outline: none;
+  background: var(--nq-menu-gold);
+  border-color: #ffe69a;
+}
+.nq-menu-drawer .nq-menu-card.nq-focus:not(:has(.nq-menu-card-count))::after {
+  content: '';
+  position: absolute;
+  right: 20px;
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 3px 3px 0 0;
+  transform: rotate(45deg);
 }
 
 .nq-menu-drawer .nq-menu-card-icon {
@@ -1825,9 +1815,8 @@
   background: transparent;
 }
 
-.nq-menu-drawer .nq-menu-category-icon {
-  width: 32px;
-  height: 32px;
+.nq-menu-card:not(.nq-focus) .nq-menu-card-icon {
+  color: #ffdf93;
 }
 
 .nq-menu-drawer .nq-menu-card-label {
@@ -2187,8 +2176,6 @@
   padding: 8px;
   overflow: auto;
   list-style: none;
-  background: #151e31;
-  border-color: #bca16f;
 }
 
 .nq-menu-party-member {
@@ -2198,8 +2185,9 @@
   align-items: center;
   gap: 8px;
   padding: 5px 8px;
-  background: #222f47;
-  border: 2px solid #505d79;
+  background: #afcaff15;
+  border: 1px solid #cbdcff24;
+  border-radius: 14px;
 }
 
 .nq-menu-party-member :is(img, .nq-model-thumb) {
@@ -2227,6 +2215,8 @@
 
 .nq-menu-party-hp-track {
   height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
   background: #0b1020;
 }
 
@@ -2239,7 +2229,7 @@
 .nq-menu-party-empty {
   justify-content: center;
   border-style: dashed;
-  background: #192236;
+  background: transparent;
   color: #c2c9da;
   font-size: 14px;
 }

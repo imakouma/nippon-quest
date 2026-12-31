@@ -1,12 +1,11 @@
 import { equippedAppearance } from '../../core/progression/bag';
-import { useMemo, useRef, useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import type { GameState } from '../../core/state/schema';
 import { t } from '../i18n';
 import { displayText } from '../ruby';
 import { RubyLabel } from '../RubyLabel';
-import { PixelIcon } from '../PixelIcon';
+import { MenuIcon } from '../MenuIcon';
 import { useModalFocus } from '../useModalFocus';
-import { MenuCategoryIcon } from './MenuCategoryIcon';
 import { DirectionPad } from './DirectionPad';
 import { VirtualStick, type VirtualStickDirection } from './VirtualStick';
 import { SettingsPracticeField } from './SettingsPracticeField';
@@ -25,7 +24,8 @@ export function SettingsOverlay({
   onParent: () => void;
   onClose: () => void;
 }) {
-  const appearance = useMemo(() => equippedAppearance(game), [game]);
+  // 設定中は見た目が変わらない。操作設定の更新で練習用の WebGL を破棄しない。
+  const [appearance] = useState(() => equippedAppearance(game));
   const [page, setPage] = useState<'controls' | 'sound'>();
   const lastPage = useRef<'controls' | 'sound'>('controls');
   const [playing, setPlaying] = useState(false);
@@ -113,7 +113,7 @@ export function SettingsOverlay({
               onClick={() => setPage('controls')}
             >
               <span class="nq-menu-card-icon">
-                <span class="nq-settings-cross" aria-hidden="true" />
+                <MenuIcon name="controls" size={40} />
               </span>
               <span class="nq-menu-card-label">
                 <RubyLabel text={t('field.settingsControls')} />
@@ -126,7 +126,7 @@ export function SettingsOverlay({
               onClick={() => setPage('sound')}
             >
               <span class="nq-menu-card-icon">
-                <PixelIcon name="speaker" scale={5} />
+                <MenuIcon name="sound" size={40} />
               </span>
               <span class="nq-menu-card-label">
                 <RubyLabel text={t('field.settingsSound')} />
@@ -134,7 +134,7 @@ export function SettingsOverlay({
             </button>
             <button type="button" class="nq-menu-card nq-settings-card" onClick={onParent}>
               <span class="nq-menu-card-icon">
-                <MenuCategoryIcon name="parent" />
+                <MenuIcon name="parent" size={40} />
               </span>
               <RubyLabel text={t('menu.parent')} class="nq-menu-card-label" />
             </button>

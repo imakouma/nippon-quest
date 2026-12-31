@@ -17,6 +17,10 @@
   --nq-orange: #f2a93b;
   --nq-heart: #e5484d;
   --nq-sky: #80c6ff;
+  --nq-menu-surface: linear-gradient(155deg, #303e64fc, #1b2340fb 75%);
+  --nq-menu-edge: 1px solid #cbdcff52;
+  --nq-menu-shadow: 0 10px 26px #10132e47, inset 0 1px 0 #ffffff1f;
+  --nq-menu-gold: linear-gradient(#ffedaa, #ffcf57);
   color-scheme: dark;
 }
 * {
@@ -140,7 +144,7 @@ body {
   image-rendering: pixelated;
 }
 
-/* ───── ドットの窓（黒＋白い太枠。バトル・会話・メニュー共通） ───── */
+/* 会話・バトルなどの共通ウィンドウ */
 .nq-win {
   background: var(--nq-panel);
   color: var(--nq-white);
@@ -148,6 +152,13 @@ body {
   box-shadow:
     0 0 0 4px #000,
     6px 6px 0 4px rgba(0, 0, 0, 0.35);
+}
+/* 夜明けの空に合わせたメニュー。専用の背景を持つ図鑑や本棚は個別の指定を優先する。 */
+.nq-win:where(.nq-save-slots, .nq-new-game, .nq-fhud-btn, .nq-menu-box, .nq-menu-party-hp) {
+  background: var(--nq-menu-surface);
+  border: var(--nq-menu-edge);
+  border-radius: 22px;
+  box-shadow: var(--nq-menu-shadow);
 }
 .nq-heart {
   display: inline-block;

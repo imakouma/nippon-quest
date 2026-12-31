@@ -1,9 +1,10 @@
 /**
- * タイトル画面のメニュー。選択中の項目は文字色と下線で示す。
+ * タイトル画面のメニュー。選択中の項目は朝日の色と矢印で示す。
  * 操作：↑↓ で選ぶ / Z・Enter・Space で決定。えらべない項目は理由を下に出す。
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { RubyLabel } from '../RubyLabel';
+import { MenuIcon } from '../MenuIcon';
 import { displayText } from '../ruby';
 import { playSfx } from '../sfx';
 import './title.css';
@@ -117,7 +118,7 @@ export function TitleMenu({
         <h1>{title}</h1>
         <RubyLabel text={tagline} as="p" />
       </header>
-      <div class="nq-win nq-title-menu" role="menu" aria-label="メインメニュー">
+      <div class="nq-title-menu" role="menu" aria-label="メインメニュー">
         {items.map((it, i) => (
           <button
             key={it.label}
@@ -129,7 +130,7 @@ export function TitleMenu({
             disabled={it.disabled}
             aria-disabled={it.disabled}
             aria-describedby={it.disabled && disabledNote ? 'nq-title-disabled-note' : undefined}
-            class={`nq-title-opt ${cursor === i ? 'nq-focus' : ''} ${it.disabled ? 'nq-off' : ''} ${chosen === i ? 'nq-chosen' : ''}`}
+            class={`nq-title-opt${cursor === i ? ' nq-focus' : ''}`}
             onFocus={() => setCursor(i)}
             onPointerEnter={() => !it.disabled && cursor !== i && setCursor(i)}
             onClick={() => {
@@ -138,6 +139,7 @@ export function TitleMenu({
               choose(i);
             }}
           >
+            <MenuIcon name={i === 0 ? 'start' : 'roadmap'} size={30} />
             <RubyLabel text={it.label} />
           </button>
         ))}

@@ -22,10 +22,14 @@ test('カードで変更した音量と移動操作の設定が保存される',
     }
     await cards.nth(3).hover();
     await expect(cards.nth(3)).toBeFocused();
+    const selected = await cards.nth(3).evaluate((card) => getComputedStyle(card).backgroundImage);
+    await expect(cards.nth(2)).not.toHaveCSS('background-image', selected);
     await expect(cards.filter({ hasText: 'がくしゅう' })).toHaveCSS('color', 'rgb(255, 255, 255)');
     // マウスをもちものに残したままキーで移動しても、選択中の1枚だけを強調する。
     await page.keyboard.press('ArrowUp');
     await expect(cards.nth(2)).toBeFocused();
+    await expect(cards.nth(2)).toHaveCSS('background-image', selected);
+    await expect(cards.nth(3)).not.toHaveCSS('background-image', selected);
     await expect(cards.nth(3)).toHaveCSS('color', 'rgb(255, 255, 255)');
     await expect(cards.nth(3)).toHaveCSS('outline-style', 'none');
     await expect(page.locator('.nq-menu-card.nq-focus')).toHaveCount(1);
@@ -73,8 +77,20 @@ test('カードで変更した音量と移動操作の設定が保存される',
   await page.keyboard.up('z');
   await expect(soundCard).toBeFocused();
   await openCard('そうさ');
-  await settings.getByRole('button', { name: 'じゅうじキー' }).click();
   const preview = settings.locator('.nq-settings-preview');
+  const town = preview.locator('canvas[data-practice-tile]');
+  await expect(town).toBeVisible({ timeout: 30_000 });
+  const contextLost = await town.evaluateHandle((canvas) => {
+    let lost = false;
+    canvas.addEventListener('webglcontextlost', () => (lost = true), { once: true });
+    return () => lost;
+  });
+  await settings.getByRole('button', { name: 'じゅうじキー' }).click();
+  await expect(settings.getByRole('button', { name: 'じゅうじキー' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
   const sliders = settings.getByRole('slider');
   const initialX = await sliders.nth(0).inputValue();
   const initialY = await sliders.nth(1).inputValue();
@@ -83,6 +99,8 @@ test('カードで変更した音量と移動操作の設定が保存される',
   await expect(sliders.nth(0)).toHaveValue(initialX);
   await expect(sliders.nth(1)).toHaveValue(initialY);
   await preview.click({ position: point });
+  expect(await contextLost.evaluate((lost) => lost())).toBe(false);
+  await contextLost.dispose();
   await expect(sliders.nth(0)).not.toHaveValue(initialX);
   await expect(sliders.nth(1)).not.toHaveValue(initialY);
   const mouseX = await sliders.nth(0).inputValue();
@@ -123,19 +141,22 @@ test('カードで変更した音量と移動操作の設定が保存される',
   } finally {
     await page.mouse.up();
   }
-  const practice = settings.locator('.nq-settings-preview canvas');
-  const bounds = await practice.boundingBox();
+  const bounds = await town.boundingBox();
   expect(bounds!.width / bounds!.height).toBeCloseTo(16 / 9, 2);
-  const frame = () => practice.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
   const down = settings.getByRole('button', { name: 'した', exact: true });
   await down.hover();
-  const beforeWalking = await frame();
+  // WebGL は描画後のバッファを保持しないので、画面上の描画と移動したマスを確認する。
+  const beforeWalking = await town.screenshot();
+  await expect(town).toHaveAttribute('data-practice-tile', '25,35');
   await page.mouse.down();
   try {
-    await expect.poll(frame).not.toBe(beforeWalking);
+    await expect
+      .poll(async () => Number((await town.getAttribute('data-practice-tile'))?.split(',')[1]))
+      .toBeGreaterThan(35);
   } finally {
     await page.mouse.up();
   }
+  expect((await town.screenshot()).equals(beforeWalking)).toBe(false);
   await settings.getByRole('button', { name: /きめる/ }).click();
   await preview.tap({ position: { x: 25, y: 25 } });
   await expect(sliders.nth(0)).not.toHaveValue('60');
@@ -159,6 +180,9 @@ test('カードで変更した音量と移動操作の設定が保存される',
   await page.goto('/');
   await page.getByRole('menuitem', { name: /つづきから/ }).click();
   await page.getByRole('button', { name: /スロット 1/ }).click();
+  await expect(page.locator('canvas[data-player-tile]')).toHaveAttribute('data-input-ready', 'true', {
+    timeout: 30_000,
+  });
   await expect(page.getByRole('button', { name: 'メニュー', exact: true })).toBeVisible({ timeout: 30_000 });
   await openSettings();
   await openCard('おと');
@@ -262,6 +286,11 @@ test('十字パッドをEnterとSpaceで起動すると一マスずつ移動す�
     await page.keyboard.up('a');
   }
 
+  // マスの座標が更新されても、一歩を終えるまではメニューを開けない。
+  await page.waitForFunction(() => {
+    const field = window.__nq.scene.getScene('Overworld') as Phaser.Scene & { moving: boolean };
+    return !field.moving;
+  });
   await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
   await page.getByRole('button', { name: 'せってい', exact: true }).tap();
   const settings = page.getByRole('dialog', { name: 'せってい' });
