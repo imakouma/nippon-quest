@@ -1,11 +1,20 @@
 import type Phaser from 'phaser';
 import { describe, expect, it, vi } from 'vitest';
 import { queueFieldMaps } from '../../src/scenes/overworld/fieldMaps';
+import { baseMapKey } from '../../src/scenes/overworld/geography';
 
 vi.mock('../../src/scenes/overworld/startupMaps', () => ({ WORLD_MAP_KEY: 'worldmap' }));
 
 const maps = { field: 'aomori-field', town: 'aomori-town' };
 describe('field and town loading', () => {
+  it('uses the same minimap for resume and normal travel, keeping islands separate', () => {
+    expect(baseMapKey('aomori-town', maps.field)).toBe(maps.field);
+    expect(baseMapKey('aomori-dungeon')).toBe(maps.field);
+    expect(baseMapKey('aomori-secret', 'custom-field')).toBe('custom-field');
+    expect(baseMapKey(maps.field)).toBe(maps.field);
+    expect(baseMapKey('tokyo-enclave', 'tokyo-field')).toBe('tokyo-enclave');
+  });
+
   it.each([
     [maps.field, [maps.field], [maps.town]],
     [maps.town, [maps.field, maps.town], []],

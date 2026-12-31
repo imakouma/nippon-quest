@@ -49,6 +49,8 @@ test('現行セーブは移行用の教材を待たずにタップでき、選�
   const size = page.viewportSize()!;
   await page.setViewportSize({ width: size.height, height: size.width });
   const state = createNewGame({ name: 'あおい', grade: 1 });
+  state.settings.movementControl = 'dpad';
+  state.progress.fieldSnapshot.facing = 'up';
   state.progress.currentMap = 'aomori-town';
   state.progress.position = { x: 13 * 16, y: 20 * 16 };
   Object.assign(state.progress.counters, {
@@ -70,22 +72,38 @@ test('現行セーブは移行用の教材を待たずにタップでき、選�
     await gate;
     await route.continue();
   });
+  let preparingView = false;
+  const requestedData: string[] = [];
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    if (/\/aomori3d(?:-[^/]+\.js|\.ts)$/.test(path)) preparingView = true;
+    if (!['fetch', 'xhr'].includes(request.resourceType())) return;
+    if (/questions-g\d-bundle\.json$|\/maps\//.test(path)) requestedData.push(path);
+  });
   const slot = page.getByRole('button', { name: /スロット 1.*あおい/ });
   try {
     await seedFirstSaveSlot(page, state);
     const resume = page.getByRole('menuitem', { name: 'つづきから' });
     await expect(resume).toBeEnabled();
     await expect(page.locator('.nq-title-menu')).toHaveCSS('opacity', '1');
+    expect(preparingView).toBe(false);
     await resume.tap();
     await expect(slot).toBeEnabled();
+    // 移行を待たずに描画コードを準備し、学年・行き先別の取得は選択まで待つ。
+    await expect.poll(() => preparingView).toBe(true);
+    expect(requestedData).toEqual([]);
     await page.screenshot({ path: info.outputPath('continue-before-content.png') });
+    await slot.tap();
   } finally {
     release();
   }
-  await slot.tap();
   const field = page.locator('canvas[data-player-tile]');
   await expect(field).toHaveAttribute('data-player-tile', '13,20');
   await expect(field).toHaveAttribute('data-input-ready', 'true');
+  await page.locator('.nq-direction-pad-up').tap();
+  await expect(field).toHaveAttribute('data-player-tile', '13,19');
+  await expect(page.locator('#aomori-town-3d')).toHaveAttribute('data-field-tile', '13,19');
+  await page.screenshot({ path: info.outputPath('continue-first-step.png') });
 });
 
 async function openKokugoAtlas(page: Page, state: ReturnType<typeof createNewGame>) {

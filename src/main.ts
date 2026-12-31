@@ -3,13 +3,14 @@ import Phaser from 'phaser';
 import './questions/renderers/shared/questions.css';
 import { BootScene } from './scenes/entries/boot';
 import { TitleScene } from './scenes/entries/title';
-import { ensureGameplayScenes } from './scenes/gameplayLoader';
+import { ensureGameplayScenes, prepareResumeScenes } from './scenes/gameplayLoader';
 import { attachOverlay, STAGE_H, STAGE_W } from './ui/overlay';
 import { createNewGame, INITIAL_FIELD_MAP, type NewGameOptions } from './core/state/newGame';
 import {
   clearStaleChunkReloadChance,
   initializeSaveAccount,
   load,
+  loadSaveMigrations,
   save,
   storeStartupRetryAction,
   takeStaleChunkReloadChance,
@@ -424,6 +425,12 @@ game.events.on('title:start', async (options?: NewGameOptions, slot: SlotId = 1)
   );
 });
 
+game.events.on('title:prepare-continue', () => {
+  // 一覧ではスロット共通のコードだけを準備する。失敗時は選択後の通常の読込で扱う。
+  void prepareResumeScenes(game).catch(() => undefined);
+  void loadSaveMigrations().catch(() => undefined);
+});
+
 game.events.on('title:continue', async (slot: SlotId = 1) => {
   const retry = () => reloadForRetry({ type: 'continue', slot });
   runTitleAction(
@@ -444,10 +451,10 @@ game.events.on('title:continue', async (slot: SlotId = 1) => {
             content.settings.levelCaps.heroInitial,
           );
           const resume = prepareResumeGame(normalized, content.areas, ENCLAVES);
-          await prepareStartupMaps(game.cache, resume.mapKey);
+          await prepareStartupMaps(game.cache, resume.mapKey, content.areas);
           return resume;
         }),
-        ensureGameplayScenes(game),
+        prepareResumeScenes(game),
         ensureQuestionBank(loaded.learning.grade),
       ]);
       const saved = resume.game;
