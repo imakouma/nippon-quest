@@ -235,18 +235,11 @@ export const ICONS: Readonly<Record<string, IconDef>> = {
     { o: NQ.silver },
   ),
   'role-shop': BAG,
-  'role-review-exchange': BAG,
   'role-smith': icon(
     ['.ooooo..', 'oSSSSSo.', 'oSSSSSo.', '.oooBo..', '...oBo..', '...oBo..', '...oBo..', '...ooo..'],
     {
       S: NQ.silver,
       B: NQ.brown,
-    },
-  ),
-  'role-inn': icon(
-    ['oooooooo', 'oWWWWWWo', 'ooooWWo.', '..oWWo..', '.oWWo...', 'oWWoooo.', 'oWWWWWWo', 'oooooooo'],
-    {
-      W: NQ.sky,
     },
   ),
   'role-board': icon(
@@ -255,14 +248,6 @@ export const ICONS: Readonly<Record<string, IconDef>> = {
       W: NQ.beige,
     },
   ),
-  'role-dex': icon(
-    ['.oooooo.', 'oBBBBBWo', 'oBWWWBWo', 'oBBBBBWo', 'oBWWWBWo', 'oBBBBBWo', 'oBBBBBWo', '.oooooo.'],
-    {
-      B: NQ.azure,
-      W: NQ.paper,
-    },
-  ),
-  'role-arena': SWORD,
   'role-talk': icon(
     ['.oooooo.', 'oWWWWWWo', 'oWoWWoWo', 'oWWWWWWo', '.ooWoooo', '..oWo...', '..oo....', '........'],
     {

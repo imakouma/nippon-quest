@@ -1,10 +1,7 @@
-import { ChargeGaugeBars } from './ChargeGaugeBars';
-import { ChargeGaugeFrame } from './ChargeGaugeFrame';
 import type { HudState, HudStore } from './store';
 import { t } from '../i18n';
 import { RubyLabel } from '../RubyLabel';
 import { playSfx } from '../sfx';
-import { PixelIcon } from '../PixelIcon';
 import { OrchardCommandIcon, OrchardGauges } from './OrchardHud';
 
 /** 技選択に隣接するチャージ切替と教科ゲージ。切替だけではターンを消費しない。 */
@@ -31,16 +28,6 @@ export function ChargeControl({ s, store }: { s: HudState; store: HudStore }) {
           if (store.get().menu === 'skills') store.set({ chargeSkills: !active, cursor: 0 });
         }}
       >
-        <ChargeGaugeFrame gauges={s.gaugeLayout === 'frame' ? s.gauges : []} />
-        {s.gaugeLayout === 'bars' ? (
-          <ChargeGaugeBars gauges={s.gauges} />
-        ) : (
-          <span class="nq-charge-subjects" aria-hidden="true">
-            {s.gauges.map((g) => (
-              <PixelIcon key={g.subject} name={`subj-${g.subject}`} scale={s.gauges.length > 3 ? 1 : 2} />
-            ))}
-          </span>
-        )}
         <OrchardCommandIcon kind="skill" />
         <RubyLabel text={t('battle.chargeSkills')} class="nq-charge-label" />
         <OrchardGauges gauges={s.gauges} />

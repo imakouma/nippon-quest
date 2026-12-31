@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { NQ } from '../../rendering/palette';
-import { overworldTilesetCanvas } from '../../rendering/overworld/fieldArt';
+import { areaMapTiles } from '../../rendering/overworld/fieldArt';
 import { LOCKED_REGION_TILE } from '../../shared/regionVisibility';
 import { areaMapTerrainColor } from './areaMapTerrain';
 import { tOpt } from '../i18n';
@@ -16,7 +16,7 @@ function drawTerrain(
   canvas.height = map.height * detailScale;
   const ctx = canvas.getContext('2d')!;
   ctx.imageSmoothingEnabled = false;
-  const tileset = detailScale > 1 ? overworldTilesetCanvas() : null;
+  const tileset = !journal && detailScale > 1 ? areaMapTiles() : null;
   for (let y = 0; y < map.height; y++)
     for (let x = 0; x < map.width; x++) {
       const tile = map.tiles[y * map.width + x] ?? 0;
@@ -29,14 +29,10 @@ function drawTerrain(
       }
       const left = x * detailScale;
       const top = y * detailScale;
-      if (tileset && tile > 0 && tile !== LOCKED_REGION_TILE) {
-        const source = tile - 1;
-        const sourceX = (source % 8) * 16;
-        const sourceY = Math.floor(source / 8) * 16;
-        if (sourceY < tileset.height) {
-          ctx.drawImage(tileset, sourceX, sourceY, 16, 16, left, top, detailScale, detailScale);
-          continue;
-        }
+      const sourceX = tileset?.offsets.get(tile);
+      if (tileset && sourceX !== undefined) {
+        ctx.drawImage(tileset.canvas, sourceX, 0, 16, 16, left, top, detailScale, detailScale);
+        continue;
       }
       ctx.fillStyle =
         tile === LOCKED_REGION_TILE && (x * 5 + y * 3) % 7 === 0 ? NQ.night : areaMapTerrainColor(tile);

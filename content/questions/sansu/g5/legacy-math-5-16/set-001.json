@@ -112,7 +112,7 @@
       "answers": ["3"],
       "template": "{{INPUT}} 本",
       "suffix": "本",
-      "promptImage": "questions/sansu/g5/visuals/changing-a4f716eef839.svg",
+      "promptImage": "questions/sansu/g5/visuals/changing-1a39e3e1e03b.svg",
       "promptImageAlt": "えんぴつ12本の絵。使った本数は○、残りは△。表がある場合は使った本数と残りを上下に対応させている。"
     },
     "explanation": "使った本数を〇本、残りの本数を△本とすると、〇と△の関係は 12- 〇 = △ と表すことができる。〇が 9 のとき、12-9=3 より、残りの本数は 3 本。"
@@ -196,7 +196,7 @@
       "answers": ["11"],
       "template": "{{INPUT}} 本",
       "suffix": "本",
-      "promptImage": "questions/sansu/g5/visuals/changing-feee2b27da61.svg",
+      "promptImage": "questions/sansu/g5/visuals/changing-b0d4b9579292.svg",
       "promptImageAlt": "えんぴつ12本の絵。使った本数は○、残りは△。表がある場合は使った本数と残りを上下に対応させている。"
     },
     "explanation": "12 本の えんぴつから 1 本使うので、12-1=11 より、残りの本数は 11 本。"

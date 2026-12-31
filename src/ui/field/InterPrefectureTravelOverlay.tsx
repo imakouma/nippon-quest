@@ -52,8 +52,8 @@ export function InterPrefectureTravelOverlay({
     const element = canvas.current;
     if (!element) return;
     let active = true;
-    const lost = () => {
-      if (active) show3dError();
+    const lost = (cause?: unknown) => {
+      if (active) show3dError(cause);
     };
     element.addEventListener('webglcontextlost', lost);
     void import('../../rendering/overworld/travelDiorama')

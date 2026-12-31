@@ -182,7 +182,7 @@
       "answers": ["18"],
       "template": "テレビを見る時間が「１時間以内」の人の割合は、何％ですか。 {{INPUT}}％",
       "suffix": "％",
-      "promptImage": "questions/legacy/39de538f6ad80ce3.png",
+      "promptImage": "questions/legacy/37ae1f33ec9a7f8a.png",
       "promptImageAlt": "横長のグラフは左から1時間以内、2時間、3時間、4時間、5時間。0〜100％を1％ずつ区切り、最初の境目は20％の目盛りの2つ手前です。"
     },
     "explanation": "1目盛[めも]りが1％です。「1時間以内」の区間は、0％から20％の2目盛り手前までなので、20−2＝18％です。"

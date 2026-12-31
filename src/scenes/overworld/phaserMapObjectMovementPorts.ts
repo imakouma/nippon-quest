@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import type { MovementCommand } from '../../core/events/contracts';
 import { runMapObjectMovement, type MapObjectDirection } from '../../core/events/mapObjectMovementRuntime';
+import { gameFont } from '../../ui/fonts';
 import type { WanderingNpc } from './npcWander';
 import {
   createMapObjectMovementPorts,
@@ -88,7 +89,7 @@ function showEmote<T extends WanderingNpc & ScriptedMapObject>(
   const label = scene.add
     .text(object.sprite.x, object.sprite.y - 24, emote, {
       color: '#ffffff',
-      fontFamily: 'monospace',
+      fontFamily: gameFont(),
       fontSize: '14px',
       stroke: '#171329',
       strokeThickness: 4,

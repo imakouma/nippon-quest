@@ -1,16 +1,10 @@
 @import './fraction.css';
-@import './pixelFont.css';
+@import './fonts.css';
 @import './questionFrame.css';
 
-/*
- * 全画面で共通の見た目。
- * 文字はドットフォント PixelMplus12（12px のマス目）。**文字の大きさは 12 / 24 / 36 / 48px だけ** にする。
- * それ以外の大きさ（14px や 22px など）にすると 1 ドットが 1.2px などになって、ドットではなく「ぼやけた低解像度の字」に見える。
- */
 :root {
   --nq-stage-w: 960px;
   --nq-stage-h: 540px;
-  --nq-font: 'PixelMplus12', 'Osaka-Mono', 'MS Gothic', monospace;
   /* NQ-48 から（src/rendering/palette.ts） */
   --nq-ink: #1a1428;
   --nq-panel: #0a0b1a;
@@ -23,6 +17,10 @@
   --nq-orange: #f2a93b;
   --nq-heart: #e5484d;
   --nq-sky: #80c6ff;
+  --nq-menu-surface: linear-gradient(155deg, #303e64fc, #1b2340fb 75%);
+  --nq-menu-edge: 1px solid #cbdcff52;
+  --nq-menu-shadow: 0 10px 26px #10132e47, inset 0 1px 0 #ffffff1f;
+  --nq-menu-gold: linear-gradient(#ffedaa, #ffcf57);
   color-scheme: dark;
 }
 * {
@@ -95,12 +93,7 @@ body {
   font-size: 24px;
   line-height: 36px;
   color: var(--nq-white);
-  /* ドットの字をなめらかにしない（対応ブラウザのみ） */
-  -webkit-font-smoothing: none;
-  font-smooth: never;
-  font-synthesis: none;
-  font-kerning: none;
-  text-rendering: optimizeSpeed;
+  -webkit-font-smoothing: antialiased;
 }
 #ui-layer > * {
   pointer-events: auto;
@@ -134,6 +127,23 @@ body {
     display: grid;
   }
 }
+/* PC の縦長パネルでは、中央の 16:9 のステージを避けて下の余白に案内を置く。 */
+@media (orientation: portrait) and (min-width: 640px) and (pointer: fine) {
+  #nq-orientation-notice {
+    top: calc(50% + 28.125vw);
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    background: transparent;
+    color: var(--nq-cloud);
+    pointer-events: none;
+  }
+  #nq-orientation-notice p,
+  .nq-orientation-icon {
+    font-size: 18px;
+    line-height: 1.5;
+  }
+}
 #ui-layer button {
   font-family: inherit;
   font-size: inherit;
@@ -151,7 +161,7 @@ body {
   image-rendering: pixelated;
 }
 
-/* ───── ドットの窓（黒＋白い太枠。バトル・会話・メニュー共通） ───── */
+/* 会話・バトルなどの共通ウィンドウ */
 .nq-win {
   background: var(--nq-panel);
   color: var(--nq-white);
@@ -159,6 +169,13 @@ body {
   box-shadow:
     0 0 0 4px #000,
     6px 6px 0 4px rgba(0, 0, 0, 0.35);
+}
+/* 夜明けの空に合わせたメニュー。専用の背景を持つ図鑑や本棚は個別の指定を優先する。 */
+.nq-win:where(.nq-save-slots, .nq-new-game, .nq-fhud-btn, .nq-menu-box, .nq-menu-party-hp) {
+  background: var(--nq-menu-surface);
+  border: var(--nq-menu-edge);
+  border-radius: 22px;
+  box-shadow: var(--nq-menu-shadow);
 }
 .nq-heart {
   display: inline-block;
@@ -277,7 +294,12 @@ body {
   align-content: center;
   gap: 12px;
   color: var(--nq-white);
-  font-size: 24px;
+  font: 24px/1.5 var(--nq-font);
+}
+/* 地名は中央に表示するので、3Dの読み込み案内はその下に置く。 */
+#game-root > .nq-loading {
+  top: 55%;
+  font-size: min(24px, 3.2vw);
 }
 .nq-loading-bar {
   width: 240px;
@@ -298,9 +320,7 @@ body {
   padding: 24px;
   color: #ffb4b4;
   background: #1a1020;
-  font:
-    14px/1.6 ui-monospace,
-    monospace;
+  font: 14px/1.6 var(--nq-font);
   white-space: pre-wrap;
   overflow: auto;
 }

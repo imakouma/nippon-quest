@@ -10,10 +10,10 @@ export function MichiruPortrait({ className }: { className?: string }) {
     if (!element) return;
     let active = true;
     let dispose: (() => void) | undefined;
-    const onLoss = () => {
+    const onLoss = (cause?: unknown) => {
       if (!active) return;
       setReady(false);
-      show3dError();
+      show3dError(cause);
     };
     element.addEventListener('webglcontextlost', onLoss);
     void import('../rendering/aomoriAvatar/michiruPortrait')

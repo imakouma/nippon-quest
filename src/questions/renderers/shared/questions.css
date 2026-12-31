@@ -16,7 +16,7 @@
   box-sizing: border-box;
   background: rgba(20, 24, 40, 0.92);
   color: #fff;
-  font-family: var(--nq-font, 'PixelMplus12', monospace);
+  font-family: var(--nq-font, system-ui, sans-serif);
   font-size: 24px;
   overflow-x: hidden;
   overflow-y: visible;

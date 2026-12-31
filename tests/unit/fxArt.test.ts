@@ -78,7 +78,7 @@ describe('3D戦闘の演出待ち', () => {
     ['speech', null, 820],
   ] as const)('%s の決め動作（%s）', async (style, extra, ms) => {
     const { fx, elapsed } = clock();
-    await fx.subjectFinish({ style, extra, kind: 'attack' } as SkillLook);
+    await fx.subjectFinish({ style, extra, kind: 'attack' });
     expect(elapsed()).toBe(ms);
   });
 
@@ -111,12 +111,34 @@ describe('3D戦闘の演出待ち', () => {
 
   it('算数は順番に式を選び、等号の後の数字の数で待ち時間が変わる', async () => {
     const { fx, elapsed } = clock();
-    const look = { style: 'equation', kind: 'attack', big: ['1＋1＝2', '3×4＝12'] } as SkillLook;
+    const look: SkillLook = {
+      style: 'equation',
+      kind: 'attack',
+      extra: null,
+      equations: ['1＋1＝2', '3×4＝12'],
+    };
     await fx.charge(true);
     await fx.subjectFinish(look);
     expect(elapsed()).toBe(460 + 4 * 70 + 2 * 140 + 480);
     await fx.charge(true);
     await fx.subjectFinish(look);
     expect(elapsed()).toBe(2 * (460 + 4 * 70 + 480) + 3 * 140);
+  });
+
+  it('かぞえぎりは式と等号のない数字を交互に使う', async () => {
+    const { fx, elapsed } = clock();
+    const look: SkillLook = {
+      style: 'equation',
+      kind: 'attack',
+      extra: null,
+      equations: ['100', '50＋50＝100'],
+    };
+    await fx.charge(true);
+    await fx.subjectFinish(look);
+    const first = 460 + 6 * 70 + 3 * 140 + 480;
+    expect(elapsed()).toBe(first);
+    await fx.charge(true);
+    await fx.subjectFinish(look);
+    expect(elapsed()).toBe(first + 460 + 3 * 70 + 480);
   });
 });

@@ -50,7 +50,7 @@ export function attachAomoriView(
     if (closed) return;
     loading.remove();
     console.warn('[field] 3D view unavailable', error);
-    show3dError();
+    show3dError(error);
   };
   scene.events.once(SHUTDOWN, () => {
     closed = true;

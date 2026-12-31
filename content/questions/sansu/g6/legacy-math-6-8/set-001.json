@@ -276,7 +276,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/sansu/g6/visuals/data-example-90d63d386b4a.svg",
+      "promptImage": "questions/sansu/g6/visuals/data-example-1c29829accf2.svg",
       "promptSpeech": "平均値をもとめる式として、正しいものをえらぼう。 例として5人の記録2、4、4、6、9を小さい順に並べる。特定の値を強調していない。"
     },
     "explanation": "平均値は、（すべてのデータの合計）÷（データの個数）でもとめることができる。"
@@ -315,7 +315,7 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/sansu/g6/visuals/data-example-9197a4c0b137.svg",
+      "promptImage": "questions/sansu/g6/visuals/data-example-1c29829accf2.svg",
       "promptSpeech": "中央値（メジアン）の説明として、正しいものをえらぼう。"
     },
     "explanation": "中央値[ちゅうおうち]は順[じゅん]に並[なら]べた中央[ちゅうおう]の値[あたい]です。5個[こ]なら3番目[ばんめ]。6個[こ]なら3番目[ばんめ]と4番目[ばんめ]を足[た]して2で割[わ]ります。"
