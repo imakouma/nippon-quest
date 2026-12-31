@@ -22,7 +22,7 @@ test.beforeEach(async ({ page, isMobile }) => {
   test.setTimeout(90_000);
 });
 
-const usesWalkInDoors = (town: string) => town === 'iwate' || town === 'miyagi';
+const usesWalkInDoors = (town: string) => town === 'iwate' || town === 'miyagi' || town === 'akita';
 
 async function startAtDoor(
   page: Page,
@@ -140,6 +140,7 @@ async function checkDoorMovement(page: Page, town: string, x: number, y: number,
 for (const [city, town, x, y, door] of [
   ['盛岡', 'iwate', 6, 8, 'house-6-7'],
   ['仙台', 'miyagi', 21, 30, 'shop'],
+  ['秋田', 'akita', 6, 19, 'inn'],
 ] as const) {
   test(city + 'の玄関は横に通過でき、上を押すと一度だけ入り、離してからもう一度入れる', async ({ page }) => {
     await checkDoorMovement(page, town, x, y, door);
@@ -196,7 +197,6 @@ test('室内のカウンターでも本編の店主と会話でき、町の座�
 type DoorCase = readonly [town: string, x: number, y: number, door: string, greeting: string | null];
 const shops = [
   ['hokkaido', 21, 30, 'shop', 'じゃがいもも'],
-  ['akita', 13, 19, 'shop', 'きりたんぽなべ'],
   ['yamagata', 13, 19, 'shop', 'あまい さくらんぼ'],
   ['fukushima', 13, 19, 'shop', 'あまい もも'],
   ['miyagi', 39, 18, 'barber', 'かみがたを かえて'],
@@ -219,6 +219,7 @@ const otherShops = [
 for (const [city, town, x, y, greeting] of [
   ['盛岡', 'iwate', 13, 19, 'わんこそばは'],
   ['仙台', 'miyagi', 21, 30, 'やきたての ささかまぼこ'],
+  ['秋田', 'akita', 13, 19, 'きりたんぽなべ'],
 ] as const) {
   test(city + 'では上入力で店に入り、カウンターで店主に話しかけられる', async ({ page, hasTouch }, info) => {
     await visitDoors(page, hasTouch, info, [[town, x, y, 'shop', greeting]]);
