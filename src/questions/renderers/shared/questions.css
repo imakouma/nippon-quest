@@ -1120,6 +1120,11 @@
   line-height: 1.22;
 }
 
+/* 本文のサイズ計測にふりがなの余白を含め、枠の上端と図の間で中央揃えを保つ。 */
+.nq-question-canvas[data-layout='landscape'] .nq-q-split > .nq-input-illustrated-prompt p:has(ruby) {
+  padding-block: 14px;
+}
+
 .nq-question-canvas[data-layout='landscape'] .nq-q-split > .nq-q-prompt rt {
   font-size: min(12px, 0.58em);
   line-height: 1;
@@ -1229,11 +1234,19 @@
   min-height: 36px;
 }
 
+.nq-question-canvas[data-layout='landscape'] .nq-q-split .nq-input-entry-centered {
+  container-type: inline-size;
+}
+
 .nq-question-canvas[data-layout='landscape'] .nq-q-split .nq-input-entry-centered .nq-input-suffix {
   position: absolute;
   left: calc(50% + 72px);
   margin: 0;
   max-width: calc(50% - 72px);
+  /* 「センチメートル」などの長い単位を数字欄とキーの間に収める。 */
+  font-size: clamp(16px, 7cqi, 1em);
+  line-height: 1.2;
+  text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
