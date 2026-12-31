@@ -6,7 +6,7 @@ import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import ja from '../../content/i18n/ja.json';
 import { setDictionary } from '../../src/ui/i18n';
 import { ChargeControl } from '../../src/ui/battle/ChargeControl';
-import { ChargeGaugeFrame } from '../../src/ui/battle/ChargeGaugeFrame';
+import { OrchardGauges } from '../../src/ui/battle/OrchardHud';
 import { BattleHud } from '../../src/ui/battle/BattleHud';
 import { HudStore, type SkillOption } from '../../src/ui/battle/store';
 
@@ -92,53 +92,48 @@ it('チャージ技が未編成でも通常技へ戻れ、道具メニューを�
   expect(document.querySelector('[data-charge-toggle]')).toBeNull();
 });
 
-it('枠ゲージは教科ごとの残量を独立して更新し、範囲外を枠内に収める', () => {
-  render(
-    h(ChargeGaugeFrame, {
-      gauges: [
-        { subject: 'kokugo', value: 100, max: 100, marks: [], boosted: false },
-        { subject: 'sansu', value: 50, max: 100, marks: [], boosted: false },
-      ],
-    }),
-    document.body,
+it('教科の上昇補正と残量を横棒・数値・読み上げで一度だけ示す', () => {
+  const store = new HudStore();
+  store.set({
+    menu: 'commands',
+    commands: [{ kind: 'skill', disabled: false }],
+    gauges: [
+      { subject: 'kokugo', value: 100, max: 100, marks: [50], boosted: true },
+      { subject: 'sansu', value: 50, max: 100, marks: [], boosted: false },
+      { subject: 'seikatsu', value: 0, max: 100, marks: [], boosted: false },
+    ],
+  });
+  render(h(ChargeControl, { store, s: store.get() }), document.body);
+  const button = document.querySelector('[data-charge-toggle]')!;
+  expect(button.querySelector('.nq-charge-frame, .nq-charge-bars, .nq-charge-subjects')).toBeNull();
+  expect(button.querySelectorAll('.nq-orchard-gauge')).toHaveLength(3);
+  expect(button.querySelector('[data-subject="kokugo"]')?.textContent).toContain('↑100');
+  expect(button.querySelector('[data-subject="sansu"] b')?.textContent).toBe('50');
+  const summary = document.getElementById(button.getAttribute('aria-describedby')!);
+  expect(summary?.textContent).toBe(
+    [ja.subjects.kokugo + ' 100/100', ja.subjects.sansu + ' 50/100', ja.subjects.seikatsu + ' 0/100'].join(
+      '、',
+    ),
   );
-  const left = document.querySelector('[data-charge-subject="kokugo"]')!;
-  const right = document.querySelector('[data-charge-subject="sansu"]')!;
-  expect(left.getAttribute('stroke-dasharray')).toBe('50 50');
-  expect(right.getAttribute('stroke-dasharray')).toBe('25 75');
-  render(
-    h(ChargeGaugeFrame, {
-      gauges: [
-        { subject: 'kokugo', value: -10, max: 100, marks: [], boosted: false },
-        { subject: 'sansu', value: 200, max: 100, marks: [], boosted: false },
-      ],
-    }),
-    document.body,
-  );
-  expect(left.getAttribute('stroke-dasharray')).toBe('0 100');
-  expect(right.getAttribute('stroke-dasharray')).toBe('50 50');
 });
 
-it('低学年の3教科が枠を均等に分ける', () => {
-  render(
-    h(ChargeGaugeFrame, {
-      gauges: ['kokugo', 'sansu', 'seikatsu'].map((subject) => ({
-        subject,
-        value: 100,
-        max: 100,
-        marks: [],
-        boosted: false,
-      })),
-    }),
-    document.body,
-  );
-  const segments = [...document.querySelectorAll('[data-charge-subject]')];
-  expect(segments).toHaveLength(3);
-  const filledLength = segments.reduce(
-    (sum, segment) => sum + Number(segment.getAttribute('stroke-dasharray')!.split(' ')[0]),
-    0,
-  );
-  expect(filledLength).toBeCloseTo(100);
+it('チャージ量を変えると各教科の横棒を独立して更新する', () => {
+  const store = new HudStore();
+  const update = (value: number) => {
+    store.set({
+      gauges: [
+        { subject: 'kokugo', value: 100, max: 100, marks: [], boosted: false },
+        { subject: 'sansu', value, max: 100, marks: [], boosted: false },
+      ],
+    });
+    render(h(OrchardGauges, { gauges: store.get().gauges }), document.body);
+    return Array.from(
+      document.querySelectorAll<HTMLElement>('.nq-orchard-track > i'),
+      (fill) => fill.style.width,
+    );
+  };
+  expect(update(50)).toEqual(['100%', '50%']);
+  expect(update(0)).toEqual(['100%', '0%']);
 });
 
 it('Qとタップで技詳細を開閉し、Escapeは先に詳細だけを閉じる', async () => {
@@ -183,11 +178,10 @@ it('Qとタップで技詳細を開閉し、Escapeは先に詳細だけを閉じ
   expect(store.get().skillDetails).toBe(false);
 });
 
-it('高学年の縦棒は独立した残量を下から表示し、範囲外を収める', () => {
+it('残量が範囲外または最大量がゼロの教科も横棒の幅を枠内に収める', () => {
   const store = new HudStore();
   store.set({
     menu: 'skills',
-    gaugeLayout: 'bars',
     gauges: [
       { subject: 'kokugo', value: -10, max: 100, marks: [], boosted: false },
       { subject: 'sansu', value: 50, max: 100, marks: [], boosted: false },
@@ -197,6 +191,6 @@ it('高学年の縦棒は独立した残量を下から表示し、範囲外を�
   });
   render(h(ChargeControl, { store, s: store.get() }), document.body);
   expect(document.querySelectorAll('[data-charge-subject]')).toHaveLength(0);
-  const fills = [...document.querySelectorAll<HTMLElement>('[data-charge-bar] > i')];
-  expect(fills.map((fill) => fill.style.height)).toEqual(['0%', '50%', '100%', '0%']);
+  const fills = [...document.querySelectorAll<HTMLElement>('.nq-orchard-track > i')];
+  expect(fills.map((fill) => fill.style.width)).toEqual(['0%', '50%', '100%', '0%']);
 });

@@ -1,11 +1,5 @@
-/*
- * バトル画面（960×540 の DOM オーバーレイ）。サイドビューの SFC 風 RPG（リアルタイム・コマンドゲージバトル）：
- *  上に「てき」「なかま」の窓（HP ゲージ。味方は その下に 時間の ゲージ）、敵の 足もとに こうげきタイマー、
- *  右に 教科ゲージの 窓、下の左にメッセージ窓とコマンド窓を交互に表示する。
- * 窓の見た目（.nq-win）・札（.nq-chip）・問題の枠（.nq-bq）は app.css の共通部品。
- */
+/* 3D戦闘の操作・状態表示（960×540）。モデルに追従するHP表示は plates.css で描く。 */
 .nq-battle {
-  --nq-status-width: 252px;
   position: absolute;
   inset: 0;
   z-index: 30;
@@ -48,27 +42,12 @@
   animation: nq-blink 0.6s steps(2) infinite;
 }
 
-/* ───── 左上：敵（HP ゲージ） ───── */
+/* ───── 上辺の状態変化とボスの印 ───── */
 .nq-panel {
-  position: absolute;
-  left: 12px;
-  top: 12px;
-  width: var(--nq-status-width);
-  min-height: 78px;
   display: flex;
-}
-.nq-panel-boss {
-  left: 36px;
-  width: 528px;
-  min-height: 100px;
 }
 .nq-foe {
   box-sizing: border-box;
-  width: 100%;
-  padding: 4px 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
 }
 .nq-effects {
   display: flex;
@@ -96,12 +75,6 @@
 .nq-effect-neutral {
   color: var(--nq-yellow);
 }
-.nq-foe-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 24px;
-}
 .nq-foe-heading {
   position: relative;
   display: flex;
@@ -127,34 +100,6 @@
   flex: none;
   padding-top: 6px;
 }
-.nq-ally-lv {
-  font-size: 16px;
-  color: var(--nq-yellow);
-}
-.nq-foe-level {
-  position: absolute;
-  right: 0;
-  top: 0;
-  font-size: 20px;
-  line-height: 36px;
-  color: var(--nq-cream);
-  text-align: right;
-}
-.nq-foe .nq-bar {
-  min-width: 0;
-}
-.nq-panel-boss .nq-bar-hp {
-  height: 26px;
-}
-.nq-panel-boss .nq-foe-hp {
-  min-height: 34px;
-}
-.nq-foe-hp {
-  display: flex;
-  align-items: center;
-  gap: 0;
-  min-height: 26px;
-}
 .nq-foe-name {
   flex: 1;
   min-width: 0;
@@ -162,39 +107,13 @@
   font-size: 24px;
   line-height: 36px;
 }
-.nq-weak {
-  background: #1d2033;
-  color: var(--nq-silver);
-}
-.nq-weak-open {
-  animation: nq-pop-in 0.4s steps(4);
-}
-.nq-def {
-  background: #1f4fa3;
-}
 .nq-bottom-rail {
   position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 12px;
-  box-sizing: border-box;
-  min-height: 160px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
   z-index: 5;
 }
 .nq-bottom-command-slot {
   position: relative;
   box-sizing: border-box;
-  width: 188px;
-  height: 160px;
-  flex: none;
-  background: var(--nq-panel);
-  border: 4px solid var(--nq-white);
-  box-shadow:
-    0 0 0 4px #000,
-    6px 6px 0 4px rgba(0, 0, 0, 0.35);
 }
 .nq-command-notice {
   position: absolute;
@@ -209,47 +128,21 @@
   font-size: 20px;
   line-height: 28px;
 }
-.nq-bottom-command-spacer {
-  width: 188px;
-  flex: none;
-}
 .nq-party {
-  position: relative;
-  width: var(--nq-status-width);
   box-sizing: border-box;
-  padding: 4px 8px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  background: var(--nq-panel);
-  border: 4px solid var(--nq-white);
-  box-shadow:
-    0 0 0 4px #000,
-    6px 6px 0 4px rgba(0, 0, 0, 0.35);
 }
 .nq-ally {
   min-width: 0;
-  min-height: 52px;
   font-size: 20px;
 }
-.nq-ally-hero {
-  min-height: 62px;
-}
-.nq-ally-heading,
-.nq-ally-hp {
+.nq-ally-heading {
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
-  height: 26px;
-}
-.nq-ally-cur {
-  width: 16px;
-  color: var(--nq-yellow);
-  flex: none;
-}
-.nq-ally-active .nq-ally-cur {
-  animation: nq-nudge 0.6s steps(2) infinite;
 }
 .nq-ally-active .nq-ally-name {
   color: var(--nq-yellow);
@@ -262,44 +155,11 @@
   text-overflow: ellipsis;
   line-height: 24px;
 }
-.nq-ally-lv {
-  flex: none;
-  font-size: 16px;
-  color: var(--nq-cream);
-}
-.nq-lbl {
-  font-size: 16px;
-  color: var(--nq-yellow);
-}
-.nq-ally-hp {
-  padding-left: 0;
-}
-.nq-ally-hero .nq-ally-heading {
-  height: 36px;
-}
-.nq-ally-hero .nq-ally-hp {
-  height: 26px;
-}
-.nq-ally-hero .nq-ally-lv {
-  font-size: 20px;
-  line-height: 36px;
-}
-.nq-ally-hp .nq-bar {
-  min-width: 96px;
-}
 .nq-ally-down {
   color: var(--nq-silver);
 }
-.nq-ally > .nq-effects {
-  padding-left: 24px;
-}
-.nq-down {
-  flex: 1;
-  font-size: 16px;
-  color: #ff8fb1;
-}
 
-/* HP / けいけんち / 時間 のバー */
+/* いれかえ候補のHPとリザルトの経験値 */
 .nq-bar {
   position: relative;
   flex: 1;
@@ -332,15 +192,6 @@
     0 1px #000,
     0 -1px #000;
 }
-/* 時間の ゲージは 細く、コマ（tick）ごとに そのまま すすむ（border-box なので 高さは 枠 2px×2 ＋ 中身 4px） */
-.nq-bar-cmd,
-.nq-bar-time {
-  height: 8px;
-}
-.nq-bar-cmd > i,
-.nq-bar-time > i {
-  transition: none;
-}
 /* 中身の色（入れ物 .nq-bar-<kind> とクラス名を分ける：同名だと空のバーが満タンに見える） */
 .nq-fill-hp {
   background: #4cbf4c;
@@ -352,42 +203,8 @@
   background: #e5484d;
   animation: nq-blink 0.5s steps(2) infinite;
 }
-.nq-fill-mp {
-  background: #3d8ef0;
-}
 .nq-fill-xp {
   background: #58d0bd;
-}
-.nq-fill-cmd {
-  background: var(--nq-yellow);
-}
-.nq-fill-time {
-  background: var(--nq-sky);
-}
-
-/* ───── いまの ターン（敵の 足もと・必殺技の 窓の 見出し・問題の 帯） ───── */
-.nq-turn {
-  display: inline-flex;
-  align-items: center;
-  font-size: 16px;
-  line-height: 20px;
-  white-space: nowrap;
-  color: var(--nq-yellow);
-  pointer-events: none;
-}
-/* 敵の 足もと（道の 帯の 下）。コマンド窓の 上に かからない 高さ */
-.nq-turn-stage {
-  position: absolute;
-  left: 170px;
-  top: 340px;
-  box-sizing: border-box;
-  padding: 4px 8px;
-  background: rgba(10, 11, 26, 0.85);
-  border: 2px solid #fff;
-  z-index: 3;
-}
-.nq-turn-head {
-  margin-left: auto;
 }
 
 /* ───── れんぞく せいかい（コンボ） ───── */
@@ -466,22 +283,6 @@
   flex: none;
   vertical-align: middle;
   image-rendering: pixelated;
-}
-/* 1 年生の設定だと「必殺技」が「ひっさつわざ」（6 文字）になるので、
- * ♥・アイコン・余白を調整して 2 列のボタン内に収める。 */
-.nq-cmdwin .nq-cmd {
-  min-height: 32px;
-  gap: 4px;
-  padding: 0 6px;
-  font-size: 20px;
-}
-.nq-cmdwin .nq-cur {
-  width: 16px;
-  flex: none;
-}
-.nq-cmdwin .nq-item-icon {
-  width: 24px;
-  height: 24px;
 }
 .nq-cmd .nq-off {
   color: #a3aabb;
@@ -1224,11 +1025,9 @@
   }
 }
 
-/* チャージ操作はメニュー状態にかかわらず主人公HP枠の左に固定する。 */
+/* 右下のチャージ操作。正確な教科別残量は読み上げ用にも保持する。 */
 .nq-charge-dock {
   position: absolute;
-  right: 280px;
-  bottom: 12px;
   z-index: 7;
   display: flex;
   align-items: center;
@@ -1236,38 +1035,13 @@
 }
 #ui-layer .nq-charge-toggle {
   position: relative;
-  width: 100px;
-  height: 92px;
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 8px;
   border: 0;
-  border-radius: 24px;
-  background: var(--nq-panel);
-  color: var(--nq-white);
   font: inherit;
   font-size: 16px;
   line-height: 20px;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 0 0 4px #000;
-}
-.nq-charge-subjects {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  height: 28px;
-}
-.nq-charge-label {
-  font-size: 12px;
-}
-#ui-layer .nq-charge-ready,
-#ui-layer .nq-charge-toggle[aria-pressed='true'] {
-  color: var(--nq-yellow);
 }
 .nq-charge-toggle:focus-visible {
   outline: 4px solid var(--nq-sky);
@@ -1276,41 +1050,6 @@
 #ui-layer .nq-charge-toggle:disabled {
   cursor: default;
 }
-/* 白い外周を教科ごとに等分し、その上に蓄積量の色を重ねる。 */
-.nq-charge-frame {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke-width: 4px;
-  pointer-events: none;
-}
-.nq-charge-track {
-  stroke: var(--nq-white);
-}
-.nq-charge-progress {
-  stroke: var(--nq-silver);
-  transition: stroke-dasharray 240ms ease-out;
-}
-.nq-charge-progress[data-charge-subject='kokugo'] {
-  stroke: var(--nq-heart);
-}
-.nq-charge-progress[data-charge-subject='sansu'] {
-  stroke: var(--nq-sky);
-}
-.nq-charge-progress[data-charge-subject='rika'] {
-  stroke: #51c7b5;
-}
-.nq-charge-progress[data-charge-subject='shakai'] {
-  stroke: var(--nq-orange);
-}
-.nq-charge-progress[data-charge-subject='seikatsu'] {
-  stroke: #7dcc65;
-}
-.nq-charge-progress[data-charge-subject='eigo'] {
-  stroke: #b59aff;
-}
 .nq-charge-status {
   position: absolute;
   width: 1px;
@@ -1318,11 +1057,6 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-@media (prefers-reduced-motion: reduce) {
-  .nq-charge-progress {
-    transition: none;
-  }
 }
 
 /* 技一覧は固定幅。詳細はチャージ操作を避けて右上に出す。 */
@@ -1382,39 +1116,6 @@
   border: 4px solid var(--nq-white);
   background: var(--nq-panel);
   box-shadow: 0 0 0 4px #000;
-}
-
-.nq-charge-bars {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 3px;
-}
-.nq-charge-bar-subject {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-}
-.nq-charge-bar {
-  position: relative;
-  box-sizing: border-box;
-  width: 10px;
-  height: 36px;
-  border: 1px solid var(--nq-white);
-  background: #2e2a45;
-}
-.nq-charge-bar > i {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  transition: height 240ms ease-out;
-}
-@media (prefers-reduced-motion: reduce) {
-  .nq-charge-bar > i {
-    transition: none;
-  }
 }
 
 .nq-dex-celebration {

@@ -9,7 +9,7 @@ import { setDictionary } from '../../src/ui/i18n';
 vi.mock('../../src/ui/PixelIcon', () => ({ PixelIcon: () => null }));
 
 beforeEach(() => {
-  setDictionary({ battle: { commandMenu: 'コマンド', hp: 'HP', lv: 'Lv' } });
+  setDictionary({ elements: { hikari: 'ひかり' }, battle: { commandMenu: 'コマンド', boss: 'ボス' } });
 });
 
 afterEach(() => {
@@ -25,7 +25,7 @@ describe('BattleHud', () => {
     store.set({ menu: 'none', message: { id: 7, text: '', mode: 'wait' } });
     render(h(BattleHud, { store }), document.body);
 
-    document.querySelector<HTMLElement>('.nq-panel')!.click();
+    document.querySelector<HTMLElement>('.nq-battle')!.click();
     expect(action).toHaveBeenCalledExactlyOnceWith({ t: 'advance', messageId: 7 });
     action.mockClear();
     document.querySelector<HTMLElement>('.nq-box-text')!.click();
@@ -42,7 +42,7 @@ describe('BattleHud', () => {
     expect(document.body.textContent).not.toContain('たたかいの きろく');
   });
 
-  it('ボスの敵ステータスだけ幅広パネルを使う', () => {
+  it('ボス戦でだけボス印のパネルを追加する', () => {
     const enemy = (isBoss: boolean): EnemyView => ({
       name: 'ネブタイショウ',
       level: 5,
@@ -64,7 +64,7 @@ describe('BattleHud', () => {
     render(h(BattleHud, { store: normalStore }), normalHost);
     render(h(BattleHud, { store: bossStore }), bossHost);
 
-    expect(normalHost.querySelector('.nq-panel')?.classList.contains('nq-panel-boss')).toBe(false);
+    expect(normalHost.querySelector('.nq-panel')).toBeNull();
     expect(bossHost.querySelector('.nq-panel')?.classList.contains('nq-panel-boss')).toBe(true);
     render(null, normalHost);
     render(null, bossHost);
