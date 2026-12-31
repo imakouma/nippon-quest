@@ -18,6 +18,20 @@ afterEach(() => {
 });
 
 describe('BattleHud', () => {
+  it('メッセージ表示中は画面内の枠外や枠内をクリックして一度だけ進む', () => {
+    const store = new HudStore();
+    const action = vi.fn();
+    store.onAction = action;
+    store.set({ menu: 'none', message: { id: 7, text: '', mode: 'wait' } });
+    render(h(BattleHud, { store }), document.body);
+
+    document.querySelector<HTMLElement>('.nq-panel')!.click();
+    expect(action).toHaveBeenCalledExactlyOnceWith({ t: 'advance', messageId: 7 });
+    action.mockClear();
+    document.querySelector<HTMLElement>('.nq-box-text')!.click();
+    expect(action).toHaveBeenCalledExactlyOnceWith({ t: 'advance', messageId: 7 });
+  });
+
   it('コマンド選択中も戦いの記録を表示しない', () => {
     const store = new HudStore();
     store.set({ intro: false, menu: 'commands' });
