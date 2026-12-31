@@ -65,7 +65,12 @@ import { orientLandBorderLinks } from './maps/landBorderDirections.js';
 import { paintGeneratedPrefectureBorders } from './maps/prefectureBoundary.js';
 import { syncInterPrefectureMapFile } from './maps/syncInterPrefectureMap.js';
 import { terrainLayers } from './maps/terrainLayers.js';
-import { placeMoriokaTorii, placeTownStreetLamps, widenMoriokaStreets } from './maps/townStreets.js';
+import {
+  placeMoriokaTorii,
+  placeTownStreetLamps,
+  townVillagers,
+  widenStoneStreets,
+} from './maps/townStreets.js';
 import { cityResidents } from './maps/cityResidents.js';
 import { mapGenerationOptions } from './maps/generationOptions.js';
 import { createRng } from '../src/core/rng.js';
@@ -1889,6 +1894,8 @@ function townMap(prefId: string): object {
   const rng = createRng(`town:${prefId}`);
   const morioka = prefId === 'iwate';
   const sendai = prefId === 'miyagi';
+  const akita = prefId === 'akita';
+  const wideStreets = morioka || akita;
   const theme = TOWN_THEMES[prefId] ?? DEFAULT_TOWN;
   const treeTile = TREE_TILES[theme.tree];
   const lampTile = LAMP_TILES[theme.lamp];
@@ -2284,7 +2291,7 @@ function townMap(prefId: string): object {
   }
   // 道：南北の大通り、東西の 2 本、北と南の 小道。広場
   pave(25, 18, 2, ROOM_H - 18);
-  pave(2, 18, ROOM_W - 4, 2);
+  pave(2, akita ? 19 : 18, ROOM_W - 4, 2);
   pave(2, 30, ROOM_W - 4, 2);
   pave(2, 8, ROOM_W - 4, 2);
   pave(2, 36, ROOM_W - 4, 2);
@@ -2304,8 +2311,8 @@ function townMap(prefId: string): object {
   room.put(20, 14, T.stall);
   room.put(31, 14, T.stall);
   for (const [x, y] of [
-    [19, morioka ? 11 : 10],
-    [32, morioka ? 11 : 10],
+    [19, wideStreets ? 11 : 10],
+    [32, wideStreets ? 11 : 10],
     [19, 17],
     [32, 17],
   ] as const)
@@ -2333,6 +2340,8 @@ function townMap(prefId: string): object {
   const shops = roles.filter((r) => r in SHOP_ROOF);
   /** お店の 屋根：町の 屋根に その色が あれば その色、無ければ 町の 屋根から（お店は かべの 看板で わかる） */
   const shopRoof = (role: string) => {
+    // 秋田の床屋は後から民家を改装したので、屋根の抽選順と元の住人・出口のIDを保つ。
+    if (akita && role === 'barber') return rng.pick(roofs);
     if (morioka && role === 'smith') return T.roofKawara;
     const c = SHOP_ROOF[role]!;
     if (morioka) return c;
@@ -2348,6 +2357,7 @@ function townMap(prefId: string): object {
     [4, 25],
     [42, 25],
   ];
+  let addedBarber: ObjDef | undefined;
   slots.forEach(([bx, by], k) => {
     const role = shops[k];
     const [fx, fy] = building(bx, by, 6, 5, role ? shopRoof(role) : rng.pick(roofs));
@@ -2357,12 +2367,14 @@ function townMap(prefId: string): object {
       room.put(fx - 2, fy, T.shisa);
       room.put(fx + 2, fy, T.shisa);
     }
-    room.objects.push({
+    const shopkeeper: ObjDef = {
       name: npcs.find((n) => n.role === role)?.id ?? `npc_${role}`,
       type: 'npc',
       at: [fx, fy],
       properties: [str('role', role), int('signX', fx + 1), int('signY', fy - 2)],
-    });
+    };
+    if (akita && role === 'barber') addedBarber = shopkeeper;
+    else room.objects.push(shopkeeper);
     if (role === 'smith') {
       room.put(bx - 1, by + 4, T.barrel);
       room.put(bx + 6, by + 4, T.crate);
@@ -2385,13 +2397,13 @@ function townMap(prefId: string): object {
     for (let x = 3; x < ROOM_W - 3; x++)
       if ((x < 24 || x > 27) && rng.chance(0.1)) room.put(x, y, rng.chance(0.3) ? fruit : treeTile);
   room.put(20, 22, T.well);
-  placeTownStreetLamps(room, lampTile, morioka);
+  placeTownStreetLamps(room, lampTile, prefId);
   // 町に ちらばる 小物（雪だるま・シカ・湯けむり）。大通りの あいだの 草原の あいている マスに
   const scatter = (tile: number, n: number) => {
     for (let tries = 0, placed = 0; placed < n && tries < 300; tries++) {
       const x = 3 + Math.floor(rng.next() * (ROOM_W - 6));
       const y = 20 + Math.floor(rng.next() * 5);
-      if ((x >= 22 && x <= 29) || !room.open(x, y)) continue;
+      if ((akita && y <= 21) || (x >= 22 && x <= 29) || !room.open(x, y)) continue;
       room.put(x, y, tile);
       placed++;
     }
@@ -2407,34 +2419,25 @@ function townMap(prefId: string): object {
       at: [31, 12],
       properties: [str('role', 'board')],
     });
-  const talk = npcs.filter((n) => n.role === 'talk');
-  (
-    [
-      [23, 15],
-      [29, 15],
-      [14, 31],
-      [38, 37],
-    ] as Pt[]
-  ).forEach((at, k) =>
-    room.objects.push({
-      name: talk[k]?.id ?? `npc_talk_${k + 1}`,
-      type: 'npc',
-      at,
-      properties: [str('role', 'talk'), bool('persistState', true)],
-    }),
-  );
+  for (const { name, at } of townVillagers(npcs, akita)) {
+    const properties = [str('role', 'talk')];
+    if (!akita) properties.push(bool('persistState', true));
+    room.objects.push({ name, type: 'npc', at, properties });
+  }
   room.objects.push(
     { name: 'spawn', type: 'spawn', at: [25, 35] },
     { name: 'from_field', type: 'spawn', at: [25, 35] },
     {
       name: 'to_field',
       type: 'transition',
-      at: [25, morioka ? ROOM_H - 1 : ROOM_H - 2],
-      w: morioka ? 3 : 2,
+      at: [25, wideStreets ? ROOM_H - 1 : ROOM_H - 2],
+      w: wideStreets ? 3 : 2,
       properties: warp(`${prefId}-field`, 'from_town'),
     },
   );
-  if (morioka) widenMoriokaStreets(room, ROOM_W, ROOM_H, () => (rng.chance(0.15) ? T.stone2 : T.stone));
+  if (addedBarber) room.objects.push(addedBarber);
+  if (wideStreets)
+    widenStoneStreets(room, ROOM_W, ROOM_H, akita, () => (rng.chance(0.15) ? T.stone2 : T.stone));
   return room.toMap();
 }
 
