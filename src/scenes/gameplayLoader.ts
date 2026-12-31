@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { watchScenePreload } from './scenePreload';
 
 /**
  * タイトル表示に不要な大きい Scene 群を、ゲーム開始時に一度だけ読み込む。
@@ -12,6 +13,12 @@ export function ensureGameplayScenes(game: Phaser.Game): Promise<void> {
   if (game.scene.keys.Overworld && game.scene.keys.Battle) return Promise.resolve();
   if (loading) return loading;
 
+  const finish =
+    import.meta.env.PROD &&
+    navigator.vendor === 'Apple Computer, Inc.' &&
+    typeof AbortSignal.timeout === 'function'
+      ? watchScenePreload(import.meta.env.BASE_URL)
+      : undefined;
   loading = (async () => {
     const field = import('./entries/overworld');
     const [overworld, battle] = await Promise.all([
@@ -20,10 +27,12 @@ export function ensureGameplayScenes(game: Phaser.Game): Promise<void> {
     ]);
     if (!game.scene.keys.Overworld) game.scene.add('Overworld', overworld.OverworldScene, false);
     if (!game.scene.keys.Battle) game.scene.add('Battle', battle.BattleScene, false);
-  })().catch((error) => {
-    loading = null;
-    throw error;
-  });
+  })()
+    .finally(finish)
+    .catch((error) => {
+      loading = null;
+      throw error;
+    });
 
   return loading;
 }

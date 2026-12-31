@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { createNewGame } from '../../src/core/state/newGame';
 import { completeNewGameSetup, seedFirstSaveSlot } from './newGame';
+import { verifySceneRecovery } from './sceneRecovery';
 
 test('タイトル画面で問題バンクを先読みしない', async ({ page }) => {
   const requests: string[] = [];
@@ -180,28 +181,7 @@ test('古いオートセーブ失敗の再試行で新しい保存を上書き�
 });
 
 test('再ビルドで古いゲームSceneが消えても、続きからを保って自動復帰できる', async ({ page }) => {
-  await page.goto('/?resetSaves=1');
-  await page.getByRole('menuitem', { name: /はじめから/ }).click();
-  await page.getByRole('button', { name: /スロット 2/ }).click();
-  await completeNewGameSetup(page, 'リトライ');
-  await expect(page.getByRole('button', { name: /の ちずを ひらく/ })).toBeVisible({ timeout: 30_000 });
-
-  let failedOnce = false;
-  await page.route(/\/assets\/(?:overworld|battle)-.+\.js$/i, async (route) => {
-    if (!failedOnce) {
-      failedOnce = true;
-      await route.abort('failed');
-      return;
-    }
-    await route.continue();
-  });
-  await page.reload();
-  await page.getByRole('menuitem', { name: /つづきから/ }).click();
-  await page.getByRole('button', { name: /スロット 2.*Lv/ }).click();
-
-  const retry = page.getByRole('button', { name: 'もういちど' });
-  await expect(page.getByRole('button', { name: /の ちずを ひらく/ })).toBeVisible({ timeout: 30_000 });
-  await expect(retry).toHaveCount(0);
+  await verifySceneRecovery(page);
 });
 
 test('新規ゲーム開始を確定すると遷移中にスロットを選び直せない', async ({ page }) => {
