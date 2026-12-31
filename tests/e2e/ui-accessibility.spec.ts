@@ -283,18 +283,19 @@ test('バトル画面は狭い表示でもステージ内に収まる', async ({
   await page.goto('/?debug=battle&enemy=aomori-ringoron&lv=8');
   await expect(page.locator('.nq-battle')).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('.nq-box-text')).toContainText('リンゴロン', { timeout: 30_000 });
-  const enemyWindow = page.locator('.orchard-plates .status.enemy');
+  const plates = page.locator('.orchard-plates');
+  const enemyWindow = plates.getByRole('region', { name: 'リンゴロン' });
   await expect(enemyWindow).toBeVisible();
   await expect(enemyWindow.getByText('てき', { exact: true })).toHaveCount(0);
   await expect(enemyWindow.locator('.level')).toHaveText('Lv.8');
+  const message = page.locator('.nq-box');
+  const partyWindow = plates.getByRole('region', { name: 'ハル' });
   expect(
     Number.parseFloat(
       await enemyWindow.locator('.level').evaluate((node) => getComputedStyle(node).fontSize),
     ),
   ).toBeGreaterThanOrEqual(12);
   await expect(enemyWindow.getByRole('meter', { name: 'リンゴロン HP' })).toContainText('/');
-  const message = page.locator('.nq-box');
-  const partyWindow = page.locator('.orchard-plates .status.player');
   await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 10_000 });
   const messageBox = await message.boundingBox();
   expect(messageBox).not.toBeNull();
@@ -306,12 +307,17 @@ test('バトル画面は狭い表示でもステージ内に収まる', async ({
   const partyBox = await partyWindow.boundingBox();
   expect(enemyBox).not.toBeNull();
   expect(partyBox).not.toBeNull();
-  expect(enemyBox!.x).toBeGreaterThan(partyBox!.x + partyBox!.width);
-  expect(enemyBox!.x + enemyBox!.width).toBeLessThanOrEqual(641);
-  await expect(partyWindow.locator('.row strong')).toBeVisible();
-  expect(partyBox!.x).toBeGreaterThanOrEqual(0);
-  expect(partyBox!.x + partyBox!.width).toBeLessThanOrEqual(641);
-  await expect(partyWindow.getByRole('meter', { name: 'ハル HP' })).toContainText('/');
+  // 3Dではカメラにより高さが変わる。左の味方と右の敵の表示が重ならないこと。
+  expect(partyBox!.x + partyBox!.width).toBeLessThanOrEqual(enemyBox!.x);
+  for (const plate of [enemyWindow, partyWindow]) {
+    await expect(plate).toBeInViewport({ ratio: 1 });
+    await expect(plate.getByRole('meter')).toContainText('/');
+    for (const label of [plate.locator('strong'), plate.locator('.level'), plate.getByRole('meter')]) {
+      await expect(label).toBeVisible();
+      await expect(label).toHaveCSS('font-family', /sans-serif/);
+      expect(await label.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    }
+  }
   await expect(page.locator('.nq-box-speak')).toHaveCount(0);
   await expect(page.locator('.nq-sound')).toHaveCount(0);
   const commands = page.locator('.nq-cmdwin [data-cmd]');

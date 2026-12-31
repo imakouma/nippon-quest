@@ -12,6 +12,9 @@ function showMenu(onGoogle?: () => void) {
   act(() => {
     render(
       h(TitleMenu, {
+        title: '日本クエスト',
+        titleEnglish: 'NIHON QUEST',
+        tagline: '',
         items: [{ label: 'はじめから' }, { label: 'つづきから' }],
         googleLabel: 'Googleでログイン',
         googleDisabled: false,

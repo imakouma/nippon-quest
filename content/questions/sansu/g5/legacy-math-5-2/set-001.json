@@ -399,7 +399,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/sansu/g5/visuals/volume-ee9fbea1dec4.svg",
+      "promptImage": "questions/sansu/g5/visuals/volume-026c09169a4e.svg",
       "promptSpeech": "体積の単位として、正しいものをえらぼう。 直方体の横1cm、高さ1cm、たて1cmを示す図。"
     },
     "explanation": "cm³は、1辺[ぺん]が1cmの 立方体[りっぽうたい]を もとにした 体積[たいせき]の 単位[たんい]です。長[なが]さのcmや 面積[めんせき]のcm²とは 区別[くべつ]します。"

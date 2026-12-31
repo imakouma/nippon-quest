@@ -201,7 +201,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/sansu/g5/visuals/relationship-fb5ba8c7d9af.svg",
+      "promptImage": "questions/sansu/g5/visuals/relationship-56314937376a.svg",
       "promptSpeech": "１辺が 4cm の立方体のつみ木を上に積み上げていきます。積み上げるつみ木の数とその高さには、どのような関係があるでしょう。 高さ4cmの積み木を1こ、2こ、3こと積み重ねた図。"
     },
     "explanation": "表をみると、積み上げるつみ木の数が２倍になると、その高さも２倍になっていることが読み取れる。"

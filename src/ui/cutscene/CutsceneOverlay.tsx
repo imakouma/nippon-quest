@@ -214,11 +214,7 @@ export function CutsceneOverlay({
             {completionLabel}
           </button>
         ) : (
-          tw.done && (
-            <span class="nq-cutscene-next" aria-hidden="true">
-              ▼
-            </span>
-          )
+          tw.done && <span class="nq-cutscene-next" aria-hidden="true" />
         )}
       </div>
     </section>

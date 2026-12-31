@@ -1,54 +1,19 @@
-import { MICHIRU_FRAME_SIZE } from '../michiruDetail';
-/** 拡大地図用のタイルと、3D表示に渡す位置・状態。 */
 import type Phaser from 'phaser';
+import { ROAD_TILE, STAIRS_TILE } from '../../core/world/ground';
+import { MICHIRU_FRAME_SIZE } from '../michiruDetail';
 import { NQ } from '../palette';
 import { addPoseTexture } from '../sheet';
-import { drawDungeonTiles } from './dungeonTiles';
-import { drawTownTiles } from './townTiles';
 
 type Rect = (x: number, y: number, w: number, h: number, col: string) => void;
+type AreaMapTiles = { canvas: HTMLCanvasElement; offsets: ReadonlyMap<number, number> };
+let cachedTiles: AreaMapTiles | undefined;
 
-/** タイルセットの列の数（scripts/scaffold-maps.ts の TILESET.columns と同じ） */
-const TILE_COLS = 8;
-const TILESET_WIDTH = TILE_COLS * 16;
-const TILESET_HEIGHT = 640;
+/** 拡大地図の屋外・離島用。原図の番号を保ち、必要な絵だけを横一列に詰める。 */
+export function areaMapTiles(): AreaMapTiles {
+  if (cachedTiles) return cachedTiles;
+  const tiles = new Map<number, (r: Rect) => void>();
+  const tile = (id: number, draw: (r: Rect) => void) => tiles.set(id, draw);
 
-/**
- * 地図タイルセット（128×640 = 16×16 タイル×320。8 列×40 行）。番号は scripts/scaffold-maps.ts の TILE・T と対応。
- * 13〜37 は町、38〜60 はダンジョン（4 つのテーマ）、61〜146 は 県ごとの 町の テーマ（townTiles.ts）、
- * 147〜163 は フィールド地形。164〜220 は 都会の 町、221〜300 は ダンジョンの テーマ、
- * 301 は 県境の石垣、302〜304 は 都市道路、305〜306 は 崖と階段、307〜316 は 盛岡の鳥居。
- * 「すけ」と書いたタイルは地面の上に重ねる（decor レイヤー）
- */
-function tilesetCanvas(): HTMLCanvasElement {
-  const c = document.createElement('canvas');
-  c.width = TILESET_WIDTH;
-  c.height = TILESET_HEIGHT;
-  const ctx = c.getContext('2d')!;
-  const tile = (n: number, draw: (r: Rect) => void) => {
-    const ox = ((n - 1) % TILE_COLS) * 16;
-    const oy = Math.floor((n - 1) / TILE_COLS) * 16;
-    draw((x, y, w, h, col) => {
-      ctx.fillStyle = col;
-      ctx.fillRect(ox + x, oy + y, w, h);
-    });
-  };
-  /** w×h まいの 大きな絵を 1 まいに描いてから、first から 行ごとの 番号に 切り分ける */
-  const block = (first: number, w: number, h: number, draw: (r: Rect) => void) => {
-    const off = document.createElement('canvas');
-    off.width = w * 16;
-    off.height = h * 16;
-    const o = off.getContext('2d')!;
-    draw((x, y, ww, hh, col) => {
-      o.fillStyle = col;
-      o.fillRect(x, y, ww, hh);
-    });
-    for (let k = 0; k < w * h; k++) {
-      const n = first + k;
-      const [dx, dy] = [((n - 1) % TILE_COLS) * 16, Math.floor((n - 1) / TILE_COLS) * 16];
-      ctx.drawImage(off, (k % w) * 16, Math.floor(k / w) * 16, 16, 16, dx, dy, 16, 16);
-    }
-  };
   const tufts = (r: Rect, col: string, pts: [number, number][]) => {
     for (const [x, y] of pts) {
       r(x, y, 1, 2, col);
@@ -83,77 +48,11 @@ function tilesetCanvas(): HTMLCanvasElement {
       [7, 6],
     ]);
   });
-  // 2 道
-  tile(2, (r) => {
-    r(0, 0, 16, 16, NQ.sand);
-    r(3, 4, 2, 1, NQ.tan);
-    r(11, 10, 2, 1, NQ.tan);
-    r(6, 13, 1, 1, NQ.tan);
-  });
-  // 3 水（海・湖。通れない）
-  tile(3, (r) => {
-    r(0, 0, 16, 16, NQ.azure);
-    r(2, 4, 4, 1, NQ.sky);
-    r(10, 8, 4, 1, NQ.sky);
-    r(4, 12, 3, 1, NQ.sky);
-    r(12, 14, 2, 1, NQ.sky);
-  });
-  // 4 木（町・ダンジョンの外周）
-  tile(4, (r) => {
-    r(0, 0, 16, 16, NQ.lime);
-    r(3, 1, 10, 10, NQ.green);
-    r(2, 2, 12, 8, NQ.green);
-    r(4, 2, 4, 3, NQ.leaf);
-    r(7, 11, 2, 4, NQ.brown);
-  });
-  // 5 町の石だたみ
-  tile(5, (r) => {
-    r(0, 0, 16, 16, NQ.beige);
-    r(0, 7, 16, 1, NQ.sand);
-    r(0, 15, 16, 1, NQ.sand);
-    r(7, 0, 1, 7, NQ.sand);
-    r(15, 8, 1, 7, NQ.sand);
-  });
-  // 6 屋根
-  tile(6, (r) => {
-    r(0, 0, 16, 16, NQ.red);
-    r(0, 4, 16, 1, NQ.brick);
-    r(0, 10, 16, 1, NQ.brick);
-  });
-  // 7 ダンジョンの床
-  tile(7, (r) => {
-    r(0, 0, 16, 16, NQ.night);
-    r(3, 5, 2, 1, NQ.slate);
-    r(10, 11, 2, 1, NQ.slate);
-  });
-  // 8 ダンジョンの壁
-  tile(8, (r) => {
-    r(0, 0, 16, 16, NQ.indigo);
-    r(0, 7, 16, 1, NQ.night);
-    r(7, 0, 1, 7, NQ.night);
-    r(15, 8, 1, 8, NQ.night);
-  });
-  // 9 ポータル
-  tile(9, (r) => {
-    r(0, 0, 16, 16, NQ.violet);
-    r(4, 4, 8, 8, NQ.lavender);
-  });
-  // 10 橋
-  tile(10, (r) => {
-    r(0, 0, 16, 16, NQ.tan);
-    for (const y of [3, 7, 11, 15]) r(0, y, 16, 1, NQ.brown);
-  });
-  // 11 丘・低い山（通れる）
-  tile(11, (r) => {
-    r(0, 0, 16, 16, NQ.lime);
-    mountain(r, NQ.leaf, NQ.green);
-  });
   // 12 高い山（通れる）
   tile(12, (r) => {
     r(0, 0, 16, 16, NQ.sand);
     mountain(r, NQ.tan, NQ.brown, NQ.white);
   });
-  // ───── 町（13〜37） ─────
   const flower = (r: Rect, x: number, y: number, col: string) => {
     r(x, y - 1, 1, 1, col);
     r(x - 1, y, 3, 1, col);
@@ -161,32 +60,6 @@ function tilesetCanvas(): HTMLCanvasElement {
     r(x, y, 1, 1, NQ.gold);
   };
   /** 屋根（base の地に dark の段、いちばん上に light の光） */
-  const roof = (r: Rect, base: string, dark: string, light: string) => {
-    r(0, 0, 16, 16, base);
-    r(0, 0, 16, 1, light);
-    for (const y of [5, 10, 15]) r(0, y, 16, 1, dark);
-    for (const [x, y] of [
-      [3, 1],
-      [11, 1],
-      [7, 6],
-      [15, 6],
-      [3, 11],
-      [11, 11],
-    ] as const)
-      r(x, y, 1, 4, dark);
-  };
-  /** 家のかべ（しっくいと はしらの木。上は屋根の かげ、下は土台） */
-  const wall = (r: Rect) => {
-    r(0, 0, 16, 16, NQ.beige);
-    r(0, 0, 16, 2, NQ.tan);
-    r(0, 0, 16, 1, NQ.brown);
-    r(0, 0, 1, 16, NQ.brown);
-    r(1, 2, 1, 11, NQ.paper);
-    r(15, 2, 1, 11, NQ.tan);
-    r(0, 13, 16, 1, NQ.cloud);
-    r(0, 14, 16, 1, NQ.silver);
-    r(0, 15, 16, 1, NQ.gray);
-  };
   // 13 花の咲いた草原
   tile(13, (r) => {
     r(0, 0, 16, 16, NQ.lime);
@@ -214,369 +87,6 @@ function tilesetCanvas(): HTMLCanvasElement {
     r(6, 5, 1, 1, NQ.sprout);
     r(10, 12, 1, 1, NQ.sprout);
   });
-  // 15 石だたみ（ずらした目地）
-  tile(15, (r) => {
-    r(0, 0, 16, 16, NQ.beige);
-    r(0, 3, 16, 1, NQ.sand);
-    r(0, 11, 16, 1, NQ.sand);
-    r(4, 0, 1, 3, NQ.sand);
-    r(12, 4, 1, 7, NQ.sand);
-    r(6, 12, 1, 4, NQ.sand);
-    r(8, 7, 2, 1, NQ.tan);
-  });
-  // 16〜18 屋根（青・緑・茶）。6 が赤
-  tile(16, (r) => roof(r, NQ.azure, NQ.blue, NQ.sky));
-  tile(17, (r) => roof(r, NQ.leaf, NQ.green, NQ.lime));
-  tile(18, (r) => roof(r, NQ.tan, NQ.brown, NQ.sand));
-  // 19 家のかべ
-  tile(19, (r) => wall(r));
-  // 20 まどの ある かべ
-  tile(20, (r) => {
-    wall(r);
-    r(4, 4, 8, 7, NQ.brown);
-    r(5, 5, 6, 5, NQ.sky);
-    r(7, 5, 1, 5, NQ.brown);
-    r(5, 7, 6, 1, NQ.brown);
-    r(5, 5, 2, 1, NQ.white);
-    r(3, 11, 10, 1, NQ.tan);
-  });
-  // 21 とびら
-  tile(21, (r) => {
-    wall(r);
-    r(4, 3, 8, 13, NQ.brown);
-    r(5, 4, 6, 12, NQ.amber);
-    r(8, 4, 1, 12, NQ.brown);
-    r(9, 10, 1, 1, NQ.gold);
-    r(3, 15, 10, 1, NQ.silver);
-  });
-  // 22 さく（すけ）
-  tile(22, (r) => {
-    r(0, 7, 16, 2, NQ.tan);
-    r(0, 11, 16, 2, NQ.tan);
-    r(0, 9, 16, 1, NQ.brown);
-    r(0, 13, 16, 1, NQ.brown);
-    r(1, 4, 2, 11, NQ.brown);
-    r(13, 4, 2, 11, NQ.brown);
-    r(1, 4, 2, 1, NQ.sand);
-    r(13, 4, 2, 1, NQ.sand);
-  });
-  // 23 花だん（すけ）
-  tile(23, (r) => {
-    r(1, 8, 14, 7, NQ.brown);
-    r(1, 8, 14, 1, NQ.tan);
-    r(2, 9, 12, 5, NQ.bark);
-    r(3, 7, 2, 2, NQ.leaf);
-    r(7, 6, 2, 3, NQ.leaf);
-    r(11, 7, 2, 2, NQ.leaf);
-    flower(r, 4, 5, NQ.red);
-    flower(r, 8, 4, NQ.gold);
-    flower(r, 12, 5, NQ.blush);
-  });
-  // 24〜27 ふんすい（2×2 マス。32×32 を 4 まいに分ける。すけ）
-  const fountainAt = (x: number, y: number): string | null => {
-    const d = Math.hypot(x - 15.5, y - 15.5);
-    if (d > 15) return null;
-    if (d > 12.5) return x + y < 26 ? NQ.cloud : NQ.silver;
-    if (d > 11.5) return NQ.gray;
-    if (d < 2.5) return NQ.white;
-    if (d < 4) return NQ.sky;
-    if (Math.abs(d - 8) < 0.6 && (x + y) % 3 === 0) return NQ.sky;
-    return NQ.azure;
-  };
-  [24, 25, 26, 27].forEach((n, k) =>
-    tile(n, (r) => {
-      const ox = (k % 2) * 16;
-      const oy = Math.floor(k / 2) * 16;
-      for (let y = 0; y < 16; y++)
-        for (let x = 0; x < 16; x++) {
-          const col = fountainAt(ox + x, oy + y);
-          if (col) r(x, y, 1, 1, col);
-        }
-    }),
-  );
-  // 28 がいとう（すけ）
-  tile(28, (r) => {
-    r(5, 0, 6, 1, NQ.slate);
-    r(5, 1, 6, 5, NQ.ink);
-    r(6, 2, 4, 3, NQ.cream);
-    r(7, 2, 2, 1, NQ.white);
-    r(7, 6, 2, 8, NQ.slate);
-    r(5, 14, 6, 2, NQ.slate);
-  });
-  // 29 ベンチ（すけ）
-  tile(29, (r) => {
-    r(1, 4, 14, 2, NQ.tan);
-    r(2, 6, 1, 2, NQ.brown);
-    r(13, 6, 1, 2, NQ.brown);
-    r(1, 8, 14, 2, NQ.tan);
-    r(1, 9, 14, 1, NQ.brown);
-    r(2, 10, 2, 5, NQ.brown);
-    r(12, 10, 2, 5, NQ.brown);
-  });
-  // 30 たる（すけ）
-  tile(30, (r) => {
-    r(4, 2, 8, 2, NQ.tan);
-    r(3, 3, 10, 12, NQ.amber);
-    r(3, 3, 2, 12, NQ.brown);
-    r(11, 3, 2, 12, NQ.brown);
-    r(3, 5, 10, 1, NQ.slate);
-    r(3, 12, 10, 1, NQ.slate);
-  });
-  // 31 くだものの木（すけ）
-  tile(31, (r) => {
-    r(5, 14, 6, 2, NQ.forest);
-    r(7, 10, 2, 5, NQ.brown);
-    r(2, 1, 12, 9, NQ.green);
-    r(1, 3, 14, 5, NQ.green);
-    r(4, 2, 5, 3, NQ.leaf);
-    r(4, 6, 2, 2, NQ.red);
-    r(10, 4, 2, 2, NQ.red);
-    r(7, 8, 2, 2, NQ.red);
-    r(12, 7, 1, 1, NQ.red);
-    r(4, 6, 1, 1, NQ.apricot);
-    r(10, 4, 1, 1, NQ.apricot);
-  });
-  // 32 木（すけ）
-  tile(32, (r) => {
-    r(5, 14, 6, 1, NQ.forest);
-    r(7, 11, 2, 4, NQ.brown);
-    r(3, 1, 10, 10, NQ.green);
-    r(2, 2, 12, 8, NQ.green);
-    r(4, 2, 4, 3, NQ.leaf);
-    r(10, 7, 2, 2, NQ.forest);
-  });
-  // 33 いけがき
-  tile(33, (r) => {
-    r(2, 1, 3, 1, NQ.green);
-    r(9, 1, 4, 1, NQ.green);
-    r(0, 2, 16, 13, NQ.green);
-    r(1, 3, 4, 2, NQ.leaf);
-    r(8, 5, 4, 2, NQ.leaf);
-    r(3, 9, 3, 2, NQ.leaf);
-    r(11, 10, 3, 2, NQ.leaf);
-    r(0, 13, 16, 2, NQ.forest);
-  });
-  // 34 けいじばん（すけ）
-  tile(34, (r) => {
-    r(3, 8, 2, 8, NQ.brown);
-    r(11, 8, 2, 8, NQ.brown);
-    r(1, 2, 14, 8, NQ.brown);
-    r(2, 3, 12, 6, NQ.tan);
-    r(3, 4, 4, 4, NQ.paper);
-    r(9, 3, 4, 3, NQ.cream);
-    r(8, 7, 3, 2, NQ.paper);
-    r(5, 4, 1, 1, NQ.red);
-    r(10, 3, 1, 1, NQ.azure);
-  });
-  // 35 やたい（すけ）
-  tile(35, (r) => {
-    for (let x = 0; x < 16; x += 4) {
-      r(x, 1, 2, 5, NQ.red);
-      r(x + 2, 1, 2, 5, NQ.white);
-    }
-    r(0, 6, 16, 1, NQ.brick);
-    r(1, 7, 1, 8, NQ.brown);
-    r(14, 7, 1, 8, NQ.brown);
-    r(3, 8, 2, 2, NQ.red);
-    r(7, 8, 2, 2, NQ.orange);
-    r(11, 8, 2, 2, NQ.leaf);
-    r(0, 10, 16, 4, NQ.tan);
-    r(0, 13, 16, 1, NQ.brown);
-  });
-  // 36 いど（すけ）
-  tile(36, (r) => {
-    r(2, 0, 12, 3, NQ.brick);
-    r(3, 3, 1, 6, NQ.brown);
-    r(12, 3, 1, 6, NQ.brown);
-    r(8, 3, 1, 6, NQ.tan);
-    r(1, 8, 14, 7, NQ.silver);
-    r(3, 9, 10, 4, NQ.navy);
-    r(1, 13, 14, 2, NQ.gray);
-  });
-  // 37 木ばこ（すけ）
-  tile(37, (r) => {
-    r(2, 4, 12, 11, NQ.tan);
-    r(2, 4, 12, 1, NQ.sand);
-    r(2, 14, 12, 1, NQ.brown);
-    r(2, 9, 12, 1, NQ.brown);
-    r(7, 4, 2, 11, NQ.brown);
-  });
-
-  // ───── ダンジョン（38〜60）。テーマごとに 床・床2・かべ（上から見た岩）・かべの前の面 ─────
-  /** かべの前の面：ブロックの すじ と 光、上は天井の かげ、下は床との さかい */
-  const face = (r: Rect, base: string, line: string, light: string, edge: string) => {
-    r(0, 0, 16, 16, base);
-    r(0, 5, 16, 1, line);
-    r(0, 11, 16, 1, line);
-    r(6, 0, 1, 5, line);
-    r(12, 6, 1, 5, line);
-    r(3, 12, 1, 4, line);
-    r(1, 2, 3, 1, light);
-    r(8, 8, 2, 1, light);
-    r(0, 0, 16, 1, edge);
-    r(0, 15, 16, 1, edge);
-  };
-  /** 上から見た かべ（岩のかたまり）：暗い地に 小さな つぶ */
-  const rock = (r: Rect, base: string, speck: string) => {
-    r(0, 0, 16, 16, base);
-    for (const [x, y] of [
-      [4, 5],
-      [11, 2],
-      [9, 11],
-      [2, 13],
-      [13, 8],
-    ] as const)
-      r(x, y, 1, 1, speck);
-  };
-  // 38〜41 どうくつ
-  tile(38, (r) => {
-    r(0, 0, 16, 16, NQ.slate);
-    r(3, 4, 2, 1, NQ.gray);
-    r(11, 9, 2, 1, NQ.gray);
-    r(6, 13, 1, 1, NQ.gray);
-    r(9, 2, 1, 2, NQ.night);
-    r(2, 10, 2, 1, NQ.night);
-  });
-  tile(39, (r) => {
-    r(0, 0, 16, 16, NQ.slate);
-    r(5, 6, 3, 2, NQ.gray);
-    r(6, 6, 1, 1, NQ.silver);
-    r(12, 12, 2, 1, NQ.gray);
-    r(1, 3, 3, 1, NQ.night);
-    r(10, 4, 1, 3, NQ.night);
-  });
-  tile(40, (r) => rock(r, NQ.night, NQ.slate));
-  tile(41, (r) => face(r, NQ.gray, NQ.slate, NQ.silver, NQ.night));
-  // 42〜45 こおりの どうくつ
-  tile(42, (r) => {
-    r(0, 0, 16, 16, NQ.ice);
-    r(2, 5, 4, 1, NQ.sky);
-    r(5, 6, 1, 2, NQ.sky);
-    r(10, 11, 3, 1, NQ.sky);
-    r(12, 3, 1, 1, NQ.white);
-  });
-  tile(43, (r) => {
-    r(0, 0, 16, 16, NQ.ice);
-    r(3, 3, 1, 1, NQ.white);
-    r(8, 9, 4, 1, NQ.sky);
-    r(13, 12, 1, 1, NQ.white);
-    r(1, 12, 3, 1, NQ.sky);
-  });
-  tile(44, (r) => rock(r, NQ.blue, NQ.azure));
-  tile(45, (r) => face(r, NQ.sky, NQ.azure, NQ.white, NQ.blue));
-  // 46〜49 水の どうくつ（海や湖の そば）
-  tile(46, (r) => {
-    r(0, 0, 16, 16, NQ.denim);
-    r(3, 4, 2, 1, NQ.teal);
-    r(10, 10, 3, 1, NQ.teal);
-    r(12, 4, 1, 1, NQ.aqua);
-    r(5, 12, 1, 1, NQ.aqua);
-  });
-  tile(47, (r) => {
-    r(0, 0, 16, 16, NQ.denim);
-    r(4, 6, 6, 3, NQ.blue);
-    r(5, 6, 2, 1, NQ.azure);
-    r(12, 12, 2, 1, NQ.teal);
-  });
-  tile(48, (r) => rock(r, NQ.navy, NQ.denim));
-  tile(49, (r) => face(r, NQ.blue, NQ.navy, NQ.aqua, NQ.navy));
-  // 50〜53 お寺・お城の中（木の床・たたみ・木のかべ・しょうじ）
-  tile(50, (r) => {
-    r(0, 0, 16, 16, NQ.tan);
-    for (const y of [3, 7, 11, 15]) r(0, y, 16, 1, NQ.brown);
-    r(5, 0, 1, 3, NQ.brown);
-    r(11, 4, 1, 3, NQ.brown);
-    r(3, 8, 1, 3, NQ.brown);
-    r(13, 12, 1, 3, NQ.brown);
-    r(8, 1, 2, 1, NQ.sand);
-  });
-  tile(51, (r) => {
-    r(0, 0, 16, 16, NQ.sand);
-    for (const y of [4, 8, 12]) r(0, y, 16, 1, NQ.tan);
-    r(0, 0, 16, 1, NQ.forest);
-    r(0, 15, 16, 1, NQ.forest);
-  });
-  // かべは すじを入れない（すじが つながると 床の板に 見えて、通れる所と まぎらわしい）
-  tile(52, (r) => rock(r, NQ.ink, NQ.bark));
-  tile(53, (r) => {
-    r(0, 0, 16, 16, NQ.paper);
-    r(0, 5, 16, 1, NQ.tan);
-    r(0, 10, 16, 1, NQ.tan);
-    r(4, 0, 1, 16, NQ.tan);
-    r(11, 0, 1, 16, NQ.tan);
-    r(0, 0, 1, 16, NQ.brown);
-    r(0, 0, 16, 2, NQ.bark);
-    r(0, 15, 16, 1, NQ.brown);
-  });
-  // 54 たいまつ（かべの前の面に重ねる。すけ）
-  tile(54, (r) => {
-    r(7, 8, 2, 6, NQ.brown);
-    r(6, 13, 4, 1, NQ.slate);
-    r(6, 3, 4, 5, NQ.orange);
-    r(7, 2, 2, 2, NQ.gold);
-    r(7, 5, 2, 2, NQ.yellow);
-    r(7, 1, 1, 1, NQ.red);
-  });
-  // 55 クリスタル（すけ）
-  tile(55, (r) => {
-    r(7, 3, 2, 11, NQ.violet);
-    r(8, 3, 1, 9, NQ.lavender);
-    r(4, 7, 2, 7, NQ.violet);
-    r(5, 7, 1, 5, NQ.lavender);
-    r(10, 6, 2, 8, NQ.violet);
-    r(11, 6, 1, 6, NQ.lavender);
-    r(7, 2, 1, 1, NQ.white);
-    r(8, 4, 1, 2, NQ.white);
-    r(3, 14, 10, 1, NQ.indigo);
-  });
-  // 56 いわ（すけ）
-  tile(56, (r) => {
-    r(3, 5, 10, 9, NQ.gray);
-    r(2, 7, 12, 6, NQ.gray);
-    r(4, 6, 4, 2, NQ.silver);
-    r(9, 10, 4, 3, NQ.slate);
-    r(3, 13, 10, 1, NQ.slate);
-  });
-  // 57 せきじゅん（岩の はしら。すけ）
-  tile(57, (r) => {
-    for (let y = 2; y <= 14; y++) {
-      const hw = Math.round((y - 2) / 3);
-      r(8 - hw, y, hw * 2 + 1, 1, NQ.gray);
-    }
-    r(7, 5, 1, 6, NQ.silver);
-    r(4, 14, 8, 1, NQ.slate);
-  });
-  // 58 みずたまり（通れない）
-  tile(58, (r) => {
-    r(0, 0, 16, 16, NQ.navy);
-    r(1, 1, 14, 14, NQ.blue);
-    r(4, 5, 4, 1, NQ.azure);
-    r(9, 10, 4, 1, NQ.azure);
-    r(11, 4, 1, 1, NQ.sky);
-  });
-  // 59 さいだん（いちばん おくの へや。すけ）
-  tile(59, (r) => {
-    r(6, 2, 4, 4, NQ.gold);
-    r(7, 1, 2, 1, NQ.cream);
-    r(7, 3, 2, 2, NQ.ochre);
-    r(1, 7, 14, 2, NQ.cloud);
-    r(1, 8, 14, 6, NQ.silver);
-    r(1, 14, 14, 1, NQ.gray);
-    r(3, 10, 10, 1, NQ.gray);
-  });
-  // 60 あかい じゅうたん
-  tile(60, (r) => {
-    r(0, 0, 16, 16, NQ.red);
-    r(0, 0, 2, 16, NQ.gold);
-    r(14, 0, 2, 16, NQ.gold);
-    r(6, 6, 4, 4, NQ.brick);
-  });
-  // 61〜146 は 県ごとの 町の テーマ（townTiles.ts）
-  drawTownTiles({ tile, block });
-  // 221〜269 は ダンジョンの テーマ（dungeonTiles.ts）
-  drawDungeonTiles({ tile, block });
-
-  // ───── フィールドの 地面の 性質（147〜158。src/core/world/ground.ts。159・160 は空き） ─────
   /** 丸い 木（w×w の かんむり。左上が 日なた、右下が かげ。下に みき） */
   const tree = (r: Rect, x: number, y: number, w: number, fruit?: string) => {
     r(x + 1, y, w - 2, w, NQ.leaf);
@@ -756,7 +266,7 @@ function tilesetCanvas(): HTMLCanvasElement {
       tree(r, 9, 7, 6, fruit);
     });
   // 163 道（土の 道）
-  tile(163, (r) => {
+  tile(ROAD_TILE, (r) => {
     r(0, 0, 16, 16, NQ.lime);
     r(4, 0, 8, 16, NQ.sand);
   });
@@ -797,16 +307,29 @@ function tilesetCanvas(): HTMLCanvasElement {
     r(8, 8, 1, 5, NQ.slate);
     r(14, 8, 1, 5, NQ.slate);
   });
-  return c;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = tiles.size * 16;
+  canvas.height = 16;
+  const ctx = canvas.getContext('2d')!;
+  const offsets = new Map<number, number>();
+  for (const [id, draw] of tiles) {
+    const left = offsets.size * 16;
+    offsets.set(id, left);
+    draw((x, y, w, h, color) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(left + x, y, w, h);
+    });
+  }
+  // 石段は道に接続する。地図でも道の絵を共用し透明な切れ目を作らない。
+  offsets.set(STAIRS_TILE, offsets.get(ROAD_TILE)!);
+  cachedTiles = { canvas, offsets };
+  return cachedTiles;
 }
 
-let cachedTileset: HTMLCanvasElement | null = null;
-
-/** 拡大地図が使うタイルは最初に地図から要求されたときだけ描く。 */
-export function overworldTilesetCanvas(): HTMLCanvasElement {
-  cachedTileset ??= tilesetCanvas();
-  return cachedTileset;
-}
+/** 通行・位置判定用の透明な領域は、マップ原図と同じ8列×40行を保つ。 */
+const TILESET_WIDTH = 8 * 16;
+const TILESET_HEIGHT = 40 * 16;
 
 // 非表示のPhaser面では、タイル番号と3D側が参照する座標・状態だけを保持する。
 export function buildFieldTextures(scene: Phaser.Scene): void {

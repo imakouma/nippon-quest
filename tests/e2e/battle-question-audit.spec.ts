@@ -47,8 +47,9 @@ test('画像のない問題文は横画面の左枠の中央に収まる', async
   expect(centerOffset).toBeLessThan(1);
 });
 
-test('図付き選択問題の左枠は問題文と図に3対7で高さを配分する', async ({ page }) => {
+test('図付き選択問題の左枠は問題文と図に3対7で高さを配分する', async ({ page }, info) => {
   test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1024, height: 750 });
   await page.goto('/battle-question-audit.html?q=legacy.rika.g4.cur-1504-02.3133ae0d9f80', {
     waitUntil: 'domcontentloaded',
   });
@@ -69,6 +70,10 @@ test('図付き選択問題の左枠は問題文と図に3対7で高さを配分
   expect(layout.textShare).toBeCloseTo(0.3, 2);
   expect(layout.overlaps).toBe(false);
   expect(layout.imageHeight).toBeCloseTo(layout.imageRow!, 0);
+  const frame = page.locator('.nq-bq');
+  await frame.screenshot({ path: info.outputPath('illustrated-question.png'), animations: 'disabled' });
+  await expect(frame).not.toHaveCSS('border-radius', '0px');
+  await expect(frame.locator('.nq-choice').first()).not.toHaveCSS('border-radius', '0px');
 });
 
 test('バナナの順番問題は画像の上で読みやすい2行に収まる', async ({ page }) => {

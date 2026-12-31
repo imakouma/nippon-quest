@@ -216,7 +216,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/sansu/g5/visuals/ratio-formula-768dc2c0e922.svg",
+      "promptImage": "questions/sansu/g5/visuals/ratio-formula-21982a371d8b.svg",
       "promptSpeech": "割合を求める式として、正しいものをえらぼう。 もとにする量は基準の大きさ、くらべる量は比べたい大きさ。基準を1とした ときの 大きさ。同じ尺度の帯で数量を比べる。"
     },
     "explanation": "割合[わりあい]は、言いかえれば「くらべる数」が「もとになる数」の何倍か、何こ分かということ。「割合[わりあい]＝くらべる数÷もとにする数」で求めることができる。"
@@ -251,7 +251,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/sansu/g5/visuals/ratio-formula-b0a6a8e98e73.svg",
+      "promptImage": "questions/sansu/g5/visuals/ratio-formula-21982a371d8b.svg",
       "promptSpeech": "くらべる数を求める式として、正しいものをえらぼう。 もとにする量は基準の大きさ、くらべる量は比べたい大きさ。基準を1とした ときの 大きさ。同じ尺度の帯で数量を比べる。"
     },
     "explanation": "くらべる数は、「もとにする数」の◯倍（割合[わりあい]）になっているので、かけ算で求めることができる。「くらべる数 ＝ もとにする数 × 割合[わりあい]」が正しい。"

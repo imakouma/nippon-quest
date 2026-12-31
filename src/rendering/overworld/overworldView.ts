@@ -1,16 +1,7 @@
-/**
- * フィールドの 見た目用 レイヤー：background（地面の 種類の タイル番号）→ 見た目の タイル（viewTiles.ts の 番号）。
- * データ（地面の 判定・エンカウント・地図）は background の まま。見た目だけ ドラクエのように すっきり させる：
- *  - 海：となりが 陸の がわに 白い 波（4 方向の しるし）
- *  - 森：となりが 森で ない がわを まるく（4 方向の しるし）→ ひとかたまりの 森に 見える
- *  - 果樹園：1 マスに 1 本の 木（ならぶと 畑の 列。森の かたまりと 見分けが つく）
- *  - 山：1 マスに 1 つの 山（すそが マスの はばいっぱい → ならぶと 山なみ）
- *  - 草原・すなはま・みずべ：場所で きまる 2〜3 しゅるいを まぜて、同じ 絵が マス目に ならばないように
- * 純粋関数（Phaser を 使わない）。知らない 番号は -1（background の 絵を そのまま 見せる）
- */
+/** フィールドの3D地形テクスチャで使用するマスごとの模様。 */
 import { CLIFF_TILE, PREFECTURE_BORDER_TILE, STAIRS_TILE } from '../../core/world/ground';
 
-/** 見た目の タイルの 番号（テクスチャ 'overworld-view' の 中。0 から） */
+/** 地形の模様を表す番号（0 から） */
 export const VIEW = {
   /** + 陸の しるし（北 1・東 2・南 4・西 8） */
   WATER: 0,
@@ -159,12 +150,3 @@ export function viewTileAt(
       return -1;
   }
 }
-
-/** マップ ぜんぶの 見た目（-1 は その マスは 描かない） */
-export const overworldView = (
-  bg: readonly number[],
-  w: number,
-  h: number,
-  grassRoad = false,
-  detailedGrass = false,
-): number[] => bg.map((_, i) => viewTileAt(bg, w, h, i, grassRoad, detailedGrass));

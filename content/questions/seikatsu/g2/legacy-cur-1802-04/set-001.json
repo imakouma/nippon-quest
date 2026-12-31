@@ -104,7 +104,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/60c575a03f72b3eb.jpg"
+      "promptImage": "questions/legacy/00affcb53b75cb05.jpg"
     },
     "explanation": "家族[かぞく]や友達と話すことで、つながりが広がります。"
   },
@@ -285,7 +285,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/ee561f5ce529b76d.jpg"
+      "promptImage": "questions/legacy/33e77b536e9323f8.jpg"
     },
     "explanation": "机に向かって、相手のことを考えながら書きます。"
   },
@@ -430,7 +430,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/a2a3a2e2b0adb696.jpg"
+      "promptImage": "questions/legacy/4729a839fc8fa86e.jpg"
     },
     "explanation": "学校[がっこう]や地域の出来事を家族[かぞく]や地域の人と伝え合います。"
   }

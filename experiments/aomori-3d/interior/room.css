@@ -1,3 +1,5 @@
+@import '../../../src/ui/menuSurface.css';
+
 dialog.apple-room {
   position: fixed;
   inset: 0;
@@ -54,11 +56,10 @@ dialog.apple-room {
   box-sizing: border-box;
   font: inherit;
   color: #fffef5;
-  border: clamp(2px, 0.28cqw, 4px) solid #fffef7;
-  box-shadow:
-    0 0 0 3px #10111d,
-    0 5px 0 2px #08091066;
-  background: #111324;
+  border: var(--nq-menu-edge);
+  border-radius: 1em;
+  box-shadow: var(--nq-menu-shadow);
+  background: var(--nq-menu-surface);
 }
 .apple-btn,
 .apple-caption,
@@ -95,7 +96,7 @@ dialog.apple-room {
 }
 .apple-btn:active,
 .apple-message:active {
-  background: #39355b;
+  background: #445680;
 }
 .apple-caption,
 .apple-map {
@@ -116,6 +117,10 @@ dialog.apple-room {
   min-width: 5em;
   border-color: #ffdf71;
   color: #ffdf71;
+}
+/* このボタンだけは #ui-layer の外にある。会話や出題の上に残さない。 */
+body:has(#ui-layer :is(.nq-dlg, .nq-cutscene, .nq-bq)) > .apple-enter {
+  visibility: hidden;
 }
 body > .apple-enter {
   position: fixed;

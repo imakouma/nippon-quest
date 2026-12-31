@@ -216,7 +216,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/e6e5154486a8895c.jpg"
+      "promptImage": "questions/legacy/3cb53f2980357e7e.jpg"
     },
     "explanation": "土[つち]の様子[ようす]を見[み]て、必要[ひつよう]な分[ぶん]だけ水[みず]をあげます。"
   },
@@ -363,7 +363,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/5657f7555c449e4b.jpg"
+      "promptImage": "questions/legacy/18fd462c171c466c.jpg"
     },
     "explanation": "チョウは、花のまわりにいる身近な生きものです。"
   },
@@ -436,7 +436,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/legacy/ccece9560fdadd86.jpg"
+      "promptImage": "questions/legacy/96ff64c6d29f35e4.jpg"
     },
     "explanation": "草むらなどの自然の中には、小さな生きものがいます。"
   }

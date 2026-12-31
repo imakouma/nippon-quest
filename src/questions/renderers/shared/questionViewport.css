@@ -2,7 +2,10 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: #141828;
+  background: var(--nq-menu-surface);
+}
+.nq-bq .nq-question-viewport {
+  background: transparent;
 }
 .nq-question-canvas {
   position: absolute;

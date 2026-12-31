@@ -208,9 +208,8 @@ describe('RubyText', () => {
     ).toEqual([]);
   });
 
-  it('ゲーム画面の共通文言は、演出専用文字を除いて漢字を読みなしで残さない', () => {
-    const visibleDictionary = Object.fromEntries(Object.entries(ja).filter(([key]) => key !== 'skillFx'));
-    const bare = collectStrings(visibleDictionary).filter(
+  it('ゲーム画面の共通文言は漢字を読みなしで残さない', () => {
+    const bare = collectStrings(ja).filter(
       ({ path, text }) => !path.split('.').some((key) => key.startsWith('_')) && hasBareKanji(text),
     );
     expect(bare).toEqual([]);

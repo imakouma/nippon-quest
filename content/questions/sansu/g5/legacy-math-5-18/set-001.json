@@ -85,7 +85,7 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/sansu/g5/visuals/prism-2babbc1ae591.svg",
+      "promptImage": "questions/sansu/g5/visuals/prism-05a8c666af07.svg",
       "promptSpeech": "五角柱の側面は、どんな形になっていますか。次の中から、正しいものをえらぼう。 5角柱。上の底面を黄色、側面を青で区別する。隠れた辺は破線。"
     },
     "explanation": "角柱は、底面の形によって 呼び方が決まる。五角柱の底面は、五角形になるけど、側面は四角形[しかくけい]になる。どの角柱でも、側面は四角形[しかくけい]だ。"
@@ -142,7 +142,7 @@
       ],
       "answer": "c3",
       "shuffle": true,
-      "promptImage": "questions/sansu/g5/visuals/prism-3b9134453b9c.svg",
+      "promptImage": "questions/sansu/g5/visuals/prism-05a8c666af07.svg",
       "promptSpeech": "五角柱の底面は、どんな形になっていますか。次の中から、正しいものをえらぼう。 5角柱。上の底面を黄色、側面を青で区別する。隠れた辺は破線。"
     },
     "explanation": "五角柱の底面は、五角形になっている。角柱は、底面の形によって 呼び方が決まる。底面が四角形[しかくけい]であれば、四角柱だ。"
@@ -384,7 +384,7 @@
       ],
       "answer": "c2",
       "shuffle": true,
-      "promptImage": "questions/sansu/g5/visuals/prism-93367f6c9b57.svg",
+      "promptImage": "questions/sansu/g5/visuals/prism-8276aea9a99f.svg",
       "promptSpeech": "三角柱の側面は、どんな形になっていますか。次の中から、正しいものをえらぼう。 3角柱。上の底面を黄色、側面を青で区別する。隠れた辺は破線。"
     },
     "explanation": "角柱は、底面の形によって 呼び方が決まる。三角柱の底面は、三角形[さんかくけい]になるけど、側面は四角形[しかくけい]になる。どの角柱でも、側面は四角形[しかくけい]だ。"
@@ -452,7 +452,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/sansu/g5/visuals/prism-bdc709e440ee.svg",
+      "promptImage": "questions/sansu/g5/visuals/prism-8276aea9a99f.svg",
       "promptSpeech": "三角柱の底面は、どんな形になっていますか。次の中から、正しいものをえらぼう。 3角柱。上の底面を黄色、側面を青で区別する。隠れた辺は破線。"
     },
     "explanation": "三角柱の底面は、三角形[さんかくけい]になっている。角柱は、底面の形によって 呼び方が決まる。底面が四角形[しかくけい]であれば、四角柱だ。"

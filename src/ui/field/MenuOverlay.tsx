@@ -21,7 +21,7 @@ import { BagFootprint } from './BagFootprint';
 import { DexToolbar, dexAreaGroups } from './DexToolbar';
 import { DexTravelRecord } from './DexTravelRecord';
 import { MenuPartyHp } from './MenuPartyHp';
-import { MenuCategoryIcon } from './MenuCategoryIcon';
+import { MenuIcon } from '../MenuIcon';
 import { MenuListRow, type MenuPick } from './MenuListRow';
 import { RoadmapView } from './RoadmapView';
 import { TreasurePager, TreasureDex } from './TreasureDex';
@@ -423,7 +423,7 @@ export function MenuOverlay({
             ) : (
               <>
                 <span class="nq-menu-title">
-                  <PixelIcon name={showMonsterDexTitle ? tabIcon : 'cmd-item'} scale={2} />
+                  <MenuIcon name={showMonsterDexTitle ? 'monsters' : 'menu'} size={24} />
                   <RubyLabel text={t(showMonsterDexTitle ? 'field.monsterDexTitle' : 'field.menu')} />
                 </span>
                 {!home && !showMonsterDexTitle && (
@@ -463,7 +463,7 @@ export function MenuOverlay({
                   onClick={() => openTab(index)}
                 >
                   <span class="nq-menu-card-icon">
-                    <MenuCategoryIcon name={x.key} />
+                    <MenuIcon name={x.key} />
                   </span>
                   {x.key === 'party' && x.label.includes('・') ? (
                     <span class="nq-menu-card-label" aria-label={displayText(x.label)}>
@@ -479,7 +479,7 @@ export function MenuOverlay({
             </div>
             <div class="nq-menu-footer">
               <button type="button" class="nq-opt nq-menu-save" onClick={() => void onSave()}>
-                <MenuCategoryIcon name="save" /> {t('menu.save')}
+                <MenuIcon name="save" size={24} /> {t('menu.save')}
               </button>
               <button
                 type="button"
@@ -487,7 +487,9 @@ export function MenuOverlay({
                 aria-label={displayText(t('field.settingsMenu'))}
                 onClick={onSettings}
               >
-                <MenuCategoryIcon name="settings" />
+                <span class="nq-settings-gear" aria-hidden="true">
+                  ⚙
+                </span>
               </button>
             </div>
           </>

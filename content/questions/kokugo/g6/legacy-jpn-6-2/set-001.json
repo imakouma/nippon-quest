@@ -481,7 +481,7 @@
       ],
       "answer": "c1",
       "shuffle": true,
-      "promptImage": "questions/kokugo/visuals/g6-teacher-coming.svg",
+      "promptImage": "questions/kokugo/visuals/g5-teacher-coming.svg",
       "promptSpeech": "先生が来ることを表す、正しい敬語は？\n図の説明：先生がこちらへ来る場面。"
     },
     "explanation": "目上の動作には尊敬語を使う。"

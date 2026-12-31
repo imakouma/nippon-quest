@@ -7,6 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { michiruArtUrl } from '../../rendering/actorPortraits';
 import { t } from '../i18n';
 import { PixelIcon } from '../PixelIcon';
+import { MenuIcon } from '../MenuIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
 import { ContextActionButton, type ContextActionView } from './ContextActionButton';
@@ -149,7 +150,7 @@ export function FieldHud({
             onMenu();
           }}
         >
-          <PixelIcon name="role-shop" scale={3} />
+          <MenuIcon name="menu" size={24} />
           {menuLabel}
         </button>
         {/* にほんちずは 左上の地図（ひらいた地図の「にほんちず」ボタン）から */}

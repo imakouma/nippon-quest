@@ -1,12 +1,12 @@
 /**
- * フィールドの会話ウィンドウ（黒い窓＋白い太枠、「＊」、1 文字ずつ、♥ カーソルの はい／いいえ）。
+ * フィールドの会話ウィンドウ。本文を1文字ずつ表示し、選択中の行を金色と矢印で示す。
  * 操作：タップ / Z・Enter・Space で次へ（打ち途中なら全部出す）。choices があると最後の行で選ぶ（矢印・X でいいえ）。
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from './i18n';
 import { createSpeaker } from './overlay';
 import { MichiruPortrait } from './MichiruPortrait';
-import { PixelIcon } from './PixelIcon';
+import { MenuIcon } from './MenuIcon';
 import { RubyLabel } from './RubyLabel';
 import { stripRuby } from './ruby';
 import { playSfx } from './sfx';
@@ -169,7 +169,6 @@ export function DialogueOverlay({ lines, choices, onComplete }: DialogueProps) {
               onFocus={() => selectChoice(i)}
               onClick={() => pick(i)}
             >
-              <span class="nq-cur">{cursor === i ? <span class="nq-heart">♥</span> : null}</span>
               {c}
             </button>
           ))}
@@ -198,13 +197,9 @@ export function DialogueOverlay({ lines, choices, onComplete }: DialogueProps) {
             speak(stripRuby(line.text, 'kana'));
           }}
         >
-          <PixelIcon name="speaker" scale={3} />
+          <MenuIcon name="sound" />
         </button>
-        {tw.done && !asking && (
-          <span class="nq-dlg-next" aria-hidden="true">
-            ▼
-          </span>
-        )}
+        {tw.done && !asking && <span class="nq-dlg-next" aria-hidden="true" />}
       </div>
     </div>
   );
