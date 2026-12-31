@@ -16,7 +16,7 @@ Three.js + Phaser 3 + TypeScript + Vite + Preact / ブラウザで動作 / ゲ�
 
 モンスターの[3Dモデル](src/rendering/orchardBattle/battleModel.ts)と[一覧の並び順](src/rendering/orchardBattle/portraitOrder.ts)は本編で管理します。旧ドット絵の原本は制作・検査用に保管し、新しいキャラクターの追加時に用意する必要はありません。
 
-教材画像は問題・サンプルと表示用コードが参照するものを配信します。問題を編集したら `pnpm gen:manifest` でカタログを更新します。[配信対象の確認手順](tasks/retire-2d-data.md)も参照してください。
+教材画像は問題・サンプルと表示用コードが参照するものを配信します。同じ内容の画像は教科や学年をまたいで共有します。問題を編集・再生成したら `pnpm exec tsx scripts/dedupe-question-images.ts` で参照先をそろえ、`pnpm gen:manifest` でカタログを更新します。[配信対象の確認手順](tasks/retire-2d-data.md)も参照してください。
 
 地形・通行判定のマップ、3Dの材質、教材や物語の挿絵、地図・操作記号は引き続き使います。[素材の扱いと確認方法](docs/01_ARCHITECTURE.md#描画素材の解像度と表示サイズ)も参照してください。
 
