@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { AOMORI_FIRST_WILD_COUNTER } from '../../src/core/progression/battleTutorial';
 import type { GameState } from '../../src/core/state/schema';
+import type { SlotId } from '../../src/core/state/slots';
 
 /** 必須になった新規ゲーム設定を、E2Eで同じ手順にそろえる。 */
 export async function completeNewGameSetup(
@@ -56,11 +57,11 @@ export async function completeNewGameSetup(
 }
 
 /** Load a prepared slot through the game's normal Continue menu in an isolated browser. */
-export async function seedFirstSaveSlot(page: Page, game: GameState): Promise<void> {
+export function seedFirstSaveSlot(page: Page, game: GameState): Promise<void> {
   return seedSaveSlot(page, game, 1);
 }
 
-export async function seedSaveSlot(page: Page, game: GameState, slot: 1 | 2 | 3): Promise<void> {
+export async function seedSaveSlot(page: Page, game: GameState, slot: SlotId): Promise<void> {
   await page.evaluate(
     async ({ serializedState, slot }) => {
       const state = JSON.parse(serializedState);
