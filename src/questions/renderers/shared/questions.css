@@ -1112,17 +1112,17 @@
   text-align: center;
 }
 
-/* 図の高さを保ったまま、先頭のふりがなにも下端と同じ余白を取る。 */
-.nq-question-canvas[data-layout='landscape'] .nq-q-split > .nq-input-illustrated-prompt:has(ruby) {
-  padding-block: 9px;
-}
-
 .nq-question-canvas[data-layout='landscape'] .nq-q-split > .nq-q-prompt p {
   grid-area: 1 / 1;
   min-width: 0;
   align-self: center;
   padding-block: 6px;
   line-height: 1.22;
+}
+
+/* 本文のサイズ計測にふりがなの余白を含め、枠の上端と図の間で中央揃えを保つ。 */
+.nq-question-canvas[data-layout='landscape'] .nq-q-split > .nq-input-illustrated-prompt p:has(ruby) {
+  padding-block: 14px;
 }
 
 .nq-question-canvas[data-layout='landscape'] .nq-q-split > .nq-q-prompt rt {
