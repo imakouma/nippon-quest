@@ -805,6 +805,10 @@ test('Playground の問題ツリー：狭い画面では表の上に並ぶ', asy
   await expect(tree).toBeVisible({ timeout: 20_000 });
   await expect(results).toBeVisible();
 
+  // レビューの最小幅は320 CSS px。非オーバーレイのスクロールバーが使う幅も用意する。
+  const scrollbar = await page.evaluate(() => innerWidth - document.documentElement.clientWidth);
+  if (scrollbar) await page.setViewportSize({ width: 320 + scrollbar, height: 900 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.clientWidth)).toBe(320);
   const treeBox = await tree.boundingBox();
   const resultsBox = await results.boundingBox();
   expect(treeBox).not.toBeNull();
@@ -871,14 +875,25 @@ test('Playground は広い画面でプレビューを編集の上に表示し、
   await expect(editor).toBeVisible({ timeout: 20_000 });
   await expect(preview).toBeVisible();
 
-  const listBox = await list.boundingBox();
-  const editorBox = await editor.boundingBox();
-  const previewBox = await preview.boundingBox();
-  expect(listBox).not.toBeNull();
-  expect(editorBox).not.toBeNull();
-  expect(previewBox).not.toBeNull();
-  expect(previewBox!.x).toBeGreaterThanOrEqual(listBox!.x + listBox!.width);
-  expect(editorBox!.y).toBeGreaterThanOrEqual(previewBox!.y + previewBox!.height);
+  await expect(list).toBeVisible();
+  await expect(page.locator('.nq-q-choice')).toBeVisible();
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+  // 読み込みで高さが変わるので、同じフレームの位置を比較する。
+  const positions = await page.evaluate(() => {
+    const list = document.querySelector('.pg-list')!.getBoundingClientRect();
+    const editor = document.querySelector('.pg-editor')!.getBoundingClientRect();
+    const preview = document.querySelector('.pg-preview')!.getBoundingClientRect();
+    return {
+      listRight: list.right,
+      previewLeft: preview.left,
+      previewBottom: preview.bottom,
+      editorTop: editor.top,
+    };
+  });
+  expect(positions.previewLeft).toBeGreaterThanOrEqual(positions.listRight);
+  expect(positions.editorTop).toBeGreaterThanOrEqual(positions.previewBottom);
   const fields = await page
     .locator('.ed-metadata-row .ed-field')
     .evaluateAll((items) =>
