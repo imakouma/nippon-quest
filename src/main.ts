@@ -4,6 +4,7 @@ import './questions/renderers/shared/questions.css';
 import { BootScene } from './scenes/entries/boot';
 import { TitleScene } from './scenes/entries/title';
 import { ensureGameplayScenes } from './scenes/gameplayLoader';
+import { isModuleLoadError } from './shared/moduleLoadError';
 import { attachOverlay, STAGE_H, STAGE_W } from './ui/overlay';
 import { createNewGame, INITIAL_FIELD_MAP, type NewGameOptions } from './core/state/newGame';
 import {
@@ -88,12 +89,7 @@ function reloadForRetry(action: StartupRetryAction): void {
 
 /** 再ビルドで古いハッシュ付き JS が消えた場合だけ、一度だけ最新版へ自動更新する。 */
 function reloadStaleChunkOnce(error: unknown, retry: () => void): boolean {
-  const message = error instanceof Error ? error.message : String(error);
-  const staleChunk =
-    /Failed to fetch dynamically imported module/i.test(message) ||
-    /Importing a module script failed/i.test(message) ||
-    /ChunkLoadError/i.test(message);
-  if (!staleChunk) return false;
+  if (!isModuleLoadError(error)) return false;
   if (!takeStaleChunkReloadChance()) return false;
   retry();
   return true;

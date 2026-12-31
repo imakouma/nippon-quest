@@ -48,12 +48,12 @@ export function connectOrchard(
     field?.dispose();
     field = undefined;
   };
-  const unavailable = () => {
+  const unavailable = (cause?: unknown) => {
     if (disposed) return;
     dropField();
     if (root.isConnected) {
       root.append(curtain);
-      show3dError();
+      show3dError(cause);
     }
   };
   const ready = loadOrchardField()
@@ -65,7 +65,7 @@ export function connectOrchard(
       }
     })
     .catch((err: unknown) => {
-      unavailable();
+      unavailable(err);
       console.warn('3D battle unavailable', err);
     });
   return {
