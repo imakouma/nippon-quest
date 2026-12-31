@@ -412,7 +412,7 @@ test('敗北後はフィールドの出発地点へ戻り、導入演出を再�
   await expect(atlas.getByRole('heading', { name: '学習ロードマップ' })).toBeVisible();
 });
 
-test('fade 完了がなく連打されても fallback で一度だけ町へ移動する', async ({ page }) => {
+test('フェードを待たない町の入口でも連打で二重に移動しない', async ({ page }) => {
   test.setTimeout(90_000);
   await startField(page);
   await suppressFadeCompletionAndCountRestarts(page);
@@ -435,6 +435,22 @@ test('fade 完了がなく連打されても fallback で一度だけ町へ移�
   await expect
     .poll(async () => (await savedState(page)).progress, { timeout: 10_000 })
     .toMatchObject({ currentMap: 'aomori-town', position: { x: 400, y: 560 } });
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { __mapTransitionRestarts?: number }).__mapTransitionRestarts,
+    ),
+  ).toBe(1);
+});
+
+test('ダンジョンのフェード完了がなくても一度だけ移動する', async ({ page }) => {
+  test.setTimeout(90_000);
+  await startField(page);
+  await teleport(page, [84, 24], { area: 'aomori', map: 'aomori-field', devAll: true });
+  await suppressFadeCompletionAndCountRestarts(page);
+  await walkOneTile(page, 'ArrowUp');
+  await expect
+    .poll(async () => (await savedState(page)).progress.currentMap, { timeout: 10_000 })
+    .toBe('aomori-dungeon');
   expect(
     await page.evaluate(
       () => (window as unknown as { __mapTransitionRestarts?: number }).__mapTransitionRestarts,

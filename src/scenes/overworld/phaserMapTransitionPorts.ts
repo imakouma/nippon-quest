@@ -7,11 +7,14 @@ export function createPhaserMapTransitionPorts(
   scene: Phaser.Scene,
   closeTransientUi: () => void,
   scope: EffectScope,
+  reuse3dStage = false,
 ): MapTransitionPorts {
   return {
     closeTransientUi,
     fadeOut: (signal) =>
       new Promise<void>((resolve) => {
+        // The 3D canvas stays in use across this door. Phaser fades only the invisible input canvas.
+        if (reuse3dStage) return resolve();
         const camera = ownFieldCameraEffect(scope, scene.cameras.main);
         const event = Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE;
         let finished = false;
