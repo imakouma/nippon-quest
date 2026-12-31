@@ -1,13 +1,5 @@
 import { MonsterThumbnail } from '../orchardBattle/MonsterThumbnail';
-/**
- * バトル画面の DOM オーバーレイ（リアルタイム・コマンドゲージバトル）。サイドビュー（敵が左・味方が右）の SFC 風 RPG：
- *  - 上：左に敵、右にメッセージ。下：左にコマンド、右に仲間の窓（名前・Lv・HP ゲージ）
- *  - 敵の 足もと：こうげきタイマー（たまると こうげきして くる。もうすぐなら 赤く 点めつ）
- *  - チャージ操作と教科ゲージは主人公のHP枠の左に独立して配置する。
- *  - 下：メッセージ窓、コマンドは下の左に 2 列 × 2 段。わざ・どうぐ・いれかえは下から大きな窓
- *  - 問題の 枠の 見出しには 問題の 残り時間を表示する。
- * ロジックは持たない。HudStore を読んで描き、操作は store.dispatch() で Battle シーンへ返す。
- */
+/** 3D戦闘の操作・状態表示。HPとレベルはモデルに追従するプレートが受け持つ。 */
 import type { JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { SubjectChip } from '../chips';
@@ -20,7 +12,7 @@ import { playSfx } from '../sfx';
 import { TypedText, useTypewriter } from '../typewriter';
 import { useHud, type BannerView, type HudState, type HudStore, type PopupView } from './store';
 import { BattleResultPanel } from './BattleResultPanel';
-import { AllyRow, Bar, ComboBadge, EnemyWindow } from './BattleStatus';
+import { AllyRow, ComboBadge, EnemyWindow, SwapHp } from './BattleStatus';
 import { pickBattleHudOption, useBattleHudInput } from './useBattleHudInput';
 import { ChargeControl } from './ChargeControl';
 import { OrchardCommandIcon } from './OrchardHud';
@@ -52,7 +44,7 @@ function backToCommands(store: HudStore): void {
   store.dispatch({ t: 'back' });
 }
 
-/** コマンド窓（2 列 × 2 段）。下のメッセージ窓の左に出る */
+/** 左下のコマンド。選択位置はボタンの背景色とフォーカスで示す。 */
 function CommandWindow({ s, store }: { s: HudState; store: HudStore }) {
   return (
     <div class="nq-cmdwin" role="menu" aria-label={t('battle.commandMenu')}>
@@ -81,8 +73,6 @@ function CommandWindow({ s, store }: { s: HudState; store: HudStore }) {
               })
             }
           >
-            <Cursor on={focused} />
-            <PixelIcon name={`cmd-${c.kind}`} scale={2} />
             <OrchardCommandIcon kind={c.kind} />
             <RubyLabel text={t(`cmd.${c.kind}`)} class={`nq-cmd-name ${c.disabled ? 'nq-off' : ''}`} />
           </button>
@@ -204,13 +194,7 @@ function SwapList({ s, store }: { s: HudState; store: HudStore }) {
                   {t('battle.lv')}
                   {w.level}
                 </span>
-                <Bar
-                  value={w.hp}
-                  max={w.maxHp}
-                  kind="hp"
-                  label={`${displayText(w.name)} ${t('battle.hp')}`}
-                  showValue
-                />
+                <SwapHp value={w.hp} max={w.maxHp} label={`${displayText(w.name)} ${t('battle.hp')}`} />
                 {w.active ? (
                   <span class="nq-opt-reason">{t('battle.active')}</span>
                 ) : w.hp <= 0 ? (
@@ -383,7 +367,7 @@ export function BattleHud({ store }: { store: HudStore }) {
   };
 
   const visibleMessage = menuOpen || s.question || s.result ? null : s.message;
-  const bossBattle = !!s.enemy?.isBoss;
+  const hasAllyEffects = s.allies.some((a) => a.effects.length > 0);
 
   return (
     <div
@@ -409,22 +393,21 @@ export function BattleHud({ store }: { store: HudStore }) {
       <Popups list={s.popups} />
       {s.banner && <Banner b={s.banner} />}
 
-      <div class={`nq-panel ${bossBattle ? 'nq-panel-boss' : ''}`}>
-        {s.enemy && <EnemyWindow e={s.enemy} />}
-      </div>
-      {!s.intro && !s.result && !visibleMessage && (
+      {!s.result && s.enemy && <EnemyWindow e={s.enemy} />}
+      {!s.intro && !s.result && !visibleMessage && (s.menu === 'commands' || hasAllyEffects) && (
         <div class="nq-bottom-rail">
           {s.menu === 'commands' && (
             <div class="nq-bottom-command-slot">
               <CommandWindow s={s} store={store} />
             </div>
           )}
-          {s.menu !== 'commands' && <div class="nq-bottom-command-spacer" aria-hidden="true" />}
-          <div class="nq-party">
-            {s.allies.map((a) => (
-              <AllyRow key={a.id} a={a} active={s.allies.length > 1 && s.actorId === a.id && menuOpen} />
-            ))}
-          </div>
+          {hasAllyEffects && (
+            <div class="nq-party">
+              {s.allies.map((a) => (
+                <AllyRow key={a.id} a={a} active={s.allies.length > 1 && s.actorId === a.id && menuOpen} />
+              ))}
+            </div>
+          )}
         </div>
       )}
 

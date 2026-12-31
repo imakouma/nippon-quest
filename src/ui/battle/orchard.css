@@ -38,11 +38,6 @@
   inset: 0;
   display: block;
 }
-.nq-orchard :is(.nq-bottom-command-spacer, .nq-ally-hp, .nq-foe-hp, .nq-foe-level, .nq-ally-lv, .nq-ally-cur),
-.nq-orchard .nq-ally:not(:has(.nq-effects)),
-.nq-orchard .nq-foe:not(:has(.nq-effects, .nq-boss-tag)) {
-  display: none;
-}
 .nq-orchard :is(.nq-panel, .nq-party) {
   position: absolute;
   top: 12px;
@@ -59,9 +54,6 @@
 .nq-orchard .nq-panel {
   left: auto;
   right: 16px;
-}
-.nq-orchard .nq-battle:has(.nq-result-wrap) .nq-panel {
-  display: none;
 }
 .nq-orchard :is(.nq-foe, .nq-ally) {
   display: flex;
@@ -114,10 +106,6 @@
   height: 100%;
   padding: 0;
   gap: 6px;
-}
-.nq-orchard .nq-cmdwin :is(.nq-cur, .nq-picon),
-.nq-orchard .nq-charge-toggle :is(.nq-charge-frame, .nq-charge-subjects, .nq-charge-bars) {
-  display: none;
 }
 #ui-layer .nq-orchard .nq-cmdwin .nq-cmd {
   padding: 0 9px;

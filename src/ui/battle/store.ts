@@ -47,7 +47,7 @@ export interface AllyView {
   passive?: string;
 }
 
-/** 教科ゲージ（チャージボタンの枠）。こたえると たまり、必殺技で つかう */
+/** 教科ゲージ（チャージボタン内の横棒）。こたえると たまり、必殺技で つかう */
 export interface SubjectGaugeView {
   subject: string;
   value: number;
@@ -227,7 +227,6 @@ export interface HudState {
   items: ItemOption[];
   swaps: SwapOption[];
   gauges: SubjectGaugeView[];
-  gaugeLayout: 'frame' | 'bars';
   /** いまの れんぞく せいかい と いりょくの 上乗せ（%） */
   combo: { count: number; percent: number };
   banner: BannerView | null;
@@ -265,7 +264,6 @@ export const initialHudState = (): HudState => ({
   items: [],
   swaps: [],
   gauges: [],
-  gaugeLayout: 'frame',
   combo: { count: 0, percent: 0 },
   banner: null,
   popups: [],
