@@ -285,6 +285,7 @@ interface Skill {
 - **Scene の表示処理**：戦闘でモチーフを描くテクスチャは [monsterStage.ts](../src/scenes/battle/monsterStage.ts)、日本地図に表示するフィールド内の相対位置は [mapModels.ts](../src/scenes/overworld/mapModels.ts) が担当する。
 - **GameState**（セーブデータ）は1つの Zod スキーマ。`schemaVersion` を持ち、マイグレーション関数を用意（子どものセーブを壊さない）。
 - 起動時は辞書の読み込みと並行して保存先を確認し、認証と初回同期の完了後にスロットを調べる。現行形式の端末セーブと予備データは一覧で全項目を検証し、全教科の進捗同期は実際のロード時に行う。旧形式は一覧でも移行処理を通す。確認中や読み取り失敗時は新規開始と続行を無効にする。
+- 「つづきから」の一覧を開いたら、移行・フィールド・戦闘・3D描画に共通して必要なコードを先読みする。選択後に保存先から読み直し、復旧と検証を経て学年と再開地点を確定する。問題・現在地・ミニマップを並行して読み、3D表示と操作の準備が整ってから歩行を受け付ける。
 - **ふりがな**：`RubyText`（`"漢字[かんじ]"`）を `<ruby>` に変換する共通コンポーネント `RubyLabel`。学年設定が漢字配当学年未満なら、漢字を消してかなだけにする（配当表は `content/i18n/kanji-grades.json`）。Phaser 側（Canvas）の文字は BitmapText でルビ描画するのが面倒なので、**会話・メニューなど文章はすべて DOM オーバーレイ側で描画** する方針。
 - **アセット読み込み**：Phaser の `pixelArt: true`、`roundPixels: true`、`zoom` は整数。CSS 側も `image-rendering: pixelated`。
 

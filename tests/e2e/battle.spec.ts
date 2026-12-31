@@ -342,7 +342,7 @@ test('バトル：ターン表示を出さず、こちらが動くと次のコ�
   // lv は敵レベル。初期パーティが1ターン耐え、敵も最初の一撃を耐える条件で完走を確認する。
   await start(page, 8);
   await expect(page.locator('.nq-turn-stage')).toHaveCount(0);
-  await expect(page.locator('.nq-charge-frame')).toBeVisible();
+  await expect(page.locator('.nq-orchard-gauges')).toBeVisible();
   await expect(page.locator('.nq-cmd[data-cmd="skill"]')).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole('meter', { name: /リンゴロン HP/ })).toBeVisible();
   await expect(page.getByRole('meter', { name: /ハル HP/ })).toBeVisible();

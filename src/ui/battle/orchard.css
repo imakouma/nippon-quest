@@ -17,6 +17,9 @@
   --orchard-edge: inset 0 0 0 1px #e7f9ff5e, 0 3px 8px #0c2a404d;
   pointer-events: none;
 }
+.nq-battle-root.nq-orchard .nq-battle.nq-battle-message-active {
+  pointer-events: auto;
+}
 .nq-orchard
   .nq-battle
   :is(.nq-cmd, .nq-charge-toggle, .nq-box, .nq-menu, .nq-menu-dismiss, .nq-bq, .nq-result-wrap) {

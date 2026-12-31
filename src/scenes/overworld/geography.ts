@@ -113,3 +113,10 @@ export function mapKind(key: string): MapKind {
 export function areaIdFromMapKey(key: string): string {
   return key.split('-')[0] ?? '';
 }
+
+/** ミニマップは島では島自体、それ以外の屋内や町では県のフィールドを使う。 */
+export function baseMapKey(key: string, field?: string): string {
+  const kind = mapKind(key);
+  if (kind === 'field' || kind === 'enclave') return key;
+  return field ?? `${areaIdFromMapKey(key)}-field`;
+}

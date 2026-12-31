@@ -81,7 +81,7 @@ export class TitleScene extends Phaser.Scene {
         const source = image.texture.source[0]!;
         canvas.dataset.title3d = 'ready';
         const draw = (time: number) => {
-          if (this.menuView !== 'setup' && dawn.draw(time)) source.update();
+          if (!this.starting && this.menuView !== 'setup' && dawn.draw(time)) source.update();
         };
         this.events.on(Phaser.Scenes.Events.UPDATE, draw);
         dispose = () => {
@@ -208,6 +208,7 @@ export class TitleScene extends Phaser.Scene {
       }),
       this.menuRoot,
     );
+    if (mode === 'continue') this.game.events.emit('title:prepare-continue');
   }
 
   private mountSetup(): void {

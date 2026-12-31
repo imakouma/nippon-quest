@@ -1,10 +1,20 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import type { ContentManifest } from '../../src/core/content/loader';
 
 const catalog = (JSON.parse(readFileSync('content/manifest.json', 'utf8')) as ContentManifest)
   .questionCatalog!;
 const totalQuestions = catalog.totalQuestions;
+
+// 縦スクロールバーの有無にかかわらず、実際の表示領域から横にはみ出さないことを確かめる。
+async function expectNoHorizontalScroll(page: Page) {
+  expect(
+    await page.evaluate(() => {
+      const root = document.documentElement;
+      return root.scrollWidth - root.clientWidth;
+    }),
+  ).toBe(0);
+}
 
 test('選んだ問題の直接割り当て技を表示する', async ({ page }) => {
   await page.goto('/playground.html?q=kokugo.g1.bun-no-kimari.0001');
@@ -795,12 +805,16 @@ test('Playground の問題ツリー：狭い画面では表の上に並ぶ', asy
   await expect(tree).toBeVisible({ timeout: 20_000 });
   await expect(results).toBeVisible();
 
+  // レビューの最小幅は320 CSS px。非オーバーレイのスクロールバーが使う幅も用意する。
+  const scrollbar = await page.evaluate(() => innerWidth - document.documentElement.clientWidth);
+  if (scrollbar) await page.setViewportSize({ width: 320 + scrollbar, height: 900 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.clientWidth)).toBe(320);
   const treeBox = await tree.boundingBox();
   const resultsBox = await results.boundingBox();
   expect(treeBox).not.toBeNull();
   expect(resultsBox).not.toBeNull();
   expect(resultsBox!.y).toBeGreaterThanOrEqual(treeBox!.y + treeBox!.height);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await expectNoHorizontalScroll(page);
 });
 
 test('Playground はPCで一覧とレビューを2列に並べる', async ({ page }) => {
@@ -825,7 +839,7 @@ test('Playground はPCで一覧とレビューを2列に並べる', async ({ pag
   expect(reviewBox!.width / listBox!.width).toBeCloseTo(1.8, 1);
   await page.locator('details[data-subject="sansu"] > summary').click();
   await expect(page.locator('details[data-subject="sansu"] details[data-grade="1"]')).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(960);
+  await expectNoHorizontalScroll(page);
 });
 
 test('Playground は中幅の4択プレビューをスクロールなしで表示する', async ({ page }) => {
@@ -861,14 +875,25 @@ test('Playground は広い画面でプレビューを編集の上に表示し、
   await expect(editor).toBeVisible({ timeout: 20_000 });
   await expect(preview).toBeVisible();
 
-  const listBox = await list.boundingBox();
-  const editorBox = await editor.boundingBox();
-  const previewBox = await preview.boundingBox();
-  expect(listBox).not.toBeNull();
-  expect(editorBox).not.toBeNull();
-  expect(previewBox).not.toBeNull();
-  expect(previewBox!.x).toBeGreaterThanOrEqual(listBox!.x + listBox!.width);
-  expect(editorBox!.y).toBeGreaterThanOrEqual(previewBox!.y + previewBox!.height);
+  await expect(list).toBeVisible();
+  await expect(page.locator('.nq-q-choice')).toBeVisible();
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+  // 読み込みで高さが変わるので、同じフレームの位置を比較する。
+  const positions = await page.evaluate(() => {
+    const list = document.querySelector('.pg-list')!.getBoundingClientRect();
+    const editor = document.querySelector('.pg-editor')!.getBoundingClientRect();
+    const preview = document.querySelector('.pg-preview')!.getBoundingClientRect();
+    return {
+      listRight: list.right,
+      previewLeft: preview.left,
+      previewBottom: preview.bottom,
+      editorTop: editor.top,
+    };
+  });
+  expect(positions.previewLeft).toBeGreaterThanOrEqual(positions.listRight);
+  expect(positions.editorTop).toBeGreaterThanOrEqual(positions.previewBottom);
   const fields = await page
     .locator('.ed-metadata-row .ed-field')
     .evaluateAll((items) =>
@@ -877,7 +902,7 @@ test('Playground は広い画面でプレビューを編集の上に表示し、
   expect(fields).toHaveLength(4);
   expect(new Set(fields.map((field) => field.y)).size).toBe(1);
   expect(fields[3]!.x).toBeGreaterThan(fields[0]!.x);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1600);
+  await expectNoHorizontalScroll(page);
 });
 
 test('Playground は旧 manifest でも問題表を全幅で表示する', async ({ page }) => {
@@ -919,7 +944,10 @@ test('狭いウィンドウでは一覧とレビューを縦に並べる', async
       }),
     )
     .toBe(true);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  const clock = page.locator('.nq-q-choice .nq-q-prompt-img');
+  await expect(clock).toBeVisible();
+  await expect.poll(() => clock.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await expectNoHorizontalScroll(page);
 });
 
 test('Playground は選択肢を8個まで追加・保存でき、削除すると追加ボタンが戻る', async ({ page }) => {
