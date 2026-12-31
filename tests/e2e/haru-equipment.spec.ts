@@ -39,6 +39,16 @@ async function purplePixels(page: Page, surface: Locator, battle = false) {
 test('ハルの試着、バッグの着脱、同じ装備の戦闘表示', async ({ page, isMobile }, info) => {
   test.setTimeout(120_000);
   const errors: string[] = [];
+  const legacyArt: string[] = [];
+  page.on('request', (request) => {
+    const { pathname } = new URL(request.url());
+    if (
+      /\/(?:assets\/(?:sprites\/|art-monsters-)|src\/rendering\/monsters\/|monster-references\/)/.test(
+        pathname,
+      )
+    )
+      legacyArt.push(pathname);
+  });
   page.on('pageerror', (e) => errors.push(e.message));
   const press = (locator: Locator) => (isMobile ? locator.tap() : locator.click());
   const prebuilt = process.env.E2E_PRODUCTION_BUILD === '1';
@@ -128,4 +138,5 @@ test('ハルの試着、バッグの着脱、同じ装備の戦闘表示', async
   await press(page.getByRole('menuitem', { name: /つづきから/ }));
   await expect(page.getByRole('button', { name: /スロット 1/ })).toContainText(saved.player.name);
   expect(errors).toEqual([]);
+  expect(legacyArt).toEqual([]);
 });

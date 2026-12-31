@@ -45,7 +45,7 @@ interface Place {
 
 export function createField(id: RegionId, requestedSpawn?: string | null, spot?: string | null) {
   const { area, map, atlas } = areas[id];
-  const frames: Record<string, { sourceSize: { w: number }; frame: { w: number; h: number } }> = atlas.frames;
+  const frames: Record<string, { frame: { w: number; h: number } }> = atlas.frames;
   const { width: fieldWidth, height: fieldHeight, tilewidth: tileSize } = map;
   const layer = (name: string) => map.layers.find((l) => l.name === name)!;
   const background = layer('background').data!;
@@ -165,7 +165,7 @@ export function createField(id: RegionId, requestedSpawn?: string | null, spot?:
   const descriptions: Record<string, Place | { name: string; area: string } | undefined> = inspections;
   const approaches: { footprint: number[]; place: Place }[] = [];
   for (const o of landmarks) {
-    const frame = frames[o.name];
+    const frame = frames[o.name]?.frame;
     if (!frame || o.visible === false) continue;
     const spans = bridgeSpans(o.name);
     if (spans.length) {
@@ -186,7 +186,7 @@ export function createField(id: RegionId, requestedSpawn?: string | null, spot?:
     const footprint = landmarkBaseTiles(
       o.x,
       o.y,
-      frame.sourceSize.w * landmarkPlacementScale(o.properties),
+      frame.w * landmarkPlacementScale(o.properties),
       tileSize,
       elevation,
     );

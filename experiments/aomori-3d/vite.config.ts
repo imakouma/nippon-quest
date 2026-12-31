@@ -15,7 +15,6 @@ export default defineConfig({
         source('public/worldmap.json'),
         source('assets/field-objects'),
         source('content'),
-        source('assets/sprites'),
         source('node_modules'),
       ],
     },
