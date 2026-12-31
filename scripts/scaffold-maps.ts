@@ -90,7 +90,7 @@ const TERRAIN_DATA = JSON.parse(readFileSync(`${ROOT}scripts/data/terrain.json`,
 };
 const TERRAIN = TERRAIN_DATA.maps;
 const LAND_BORDERS = orientLandBorderLinks(TERRAIN_DATA.interPrefectureBorders, TERRAIN);
-/** 地形記号 → タイル番号（src/rendering/overworld/fieldArt.ts の仮タイルセットと対応） */
+/** 地形記号 → タイル番号 */
 const TILE: Record<string, number> = { '.': 3, '~': 3, '#': 1, '^': 11, A: 12, x: 1, W: 159 };
 /** にほんちずの地図データ。Tiled のマップではないので maps/ には入れず、ゲームが読む public/ にだけ置く */
 const WORLD_MAP_FILE = 'public/worldmap.json';
@@ -1345,7 +1345,7 @@ function enclaveMap(enc: EnclaveDef): object {
 const ROOM_W = 52;
 const ROOM_H = 40;
 
-/** 町・ダンジョンで使う タイル番号（src/rendering/overworld/fieldArt.ts と対応） */
+/** 町・ダンジョンで使う タイル番号 */
 const T = {
   grass: 1,
   stone: 5,
@@ -1380,7 +1380,7 @@ const T = {
   pool: 58,
   altar: 59,
   water: 3,
-  // ───── 県ごとの 町の テーマ（src/rendering/overworld/townTiles.ts・scripts/data/towns.ts） ─────
+  // ───── 県ごとの 町の テーマ（scripts/data/towns.ts） ─────
   snow: 61,
   snow2: 62,
   sand: 63,
@@ -1438,7 +1438,7 @@ const T = {
   dino: 133,
   /** 137〜146 の 2×5 */
   pagoda: 137,
-  // ───── 都会の 町（164〜220、302〜304。src/rendering/overworld/townTiles.ts） ─────
+  // ───── 都会の 町（164〜220、302〜304） ─────
   road: CITY_ROAD_TILES.road,
   roadLineV: CITY_ROAD_TILES.lineV,
   roadLineH: CITY_ROAD_TILES.lineH,
@@ -1479,7 +1479,7 @@ const T = {
   overpass: 220,
 } as const;
 
-/** ダンジョンの タイル（221〜269 は src/rendering/overworld/dungeonTiles.ts） */
+/** ダンジョンの タイル（221〜269） */
 const D = {
   limeFloor: 221,
   limeFloor2: 222,

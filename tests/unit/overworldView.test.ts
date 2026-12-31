@@ -3,13 +3,14 @@ import { describe, expect, it } from 'vitest';
 import {
   AOMORI_EXTRA_GRASS,
   AOMORI_WET_SAND,
-  overworldView,
   VIEW,
   VIEW_COUNT,
   viewTileAt,
 } from '../../src/rendering/overworld/overworldView';
 
 const MAPS = new URL('../../maps/', import.meta.url);
+const viewTiles = (tiles: readonly number[], width: number, height: number, roads = false, grass = false) =>
+  tiles.map((_, index) => viewTileAt(tiles, width, height, index, roads, grass));
 const grid = (rows: number[][]) => rows.flat();
 
 describe('フィールドの 見た目（overworldView）', () => {
@@ -25,10 +26,10 @@ describe('フィールドの 見た目（overworldView）', () => {
   });
   it('青森の詳細アトラスでは草地に9種類の絵を使う', () => {
     const grass = Array<number>(256).fill(1);
-    const detailed = overworldView(grass, 16, 16, true, true);
+    const detailed = viewTiles(grass, 16, 16, true, true);
     expect(new Set(detailed).size).toBe(9);
     expect(detailed).toContain(AOMORI_EXTRA_GRASS + 5);
-    expect(overworldView(grass, 16, 16, true).every((tile) => tile <= VIEW.GRASS_FLOWER)).toBe(true);
+    expect(viewTiles(grass, 16, 16, true).every((tile) => tile <= VIEW.GRASS_FLOWER)).toBe(true);
   });
   it('4 方向の全マスクで森・砂・道・海の接続を区別する', () => {
     for (let mask = 0; mask < 16; mask++) {
@@ -80,7 +81,7 @@ describe('フィールドの 見た目（overworldView）', () => {
     expect(viewTileAt([163], 1, 1, 0)).toBe(VIEW.ROAD + 15);
     expect(viewTileAt([149], 1, 1, 0)).toBe(VIEW.FOREST + 15);
     expect(viewTileAt([0], 1, 1, 0)).toBe(-1);
-    expect(overworldView([], 0, 0)).toEqual([]);
+    expect(viewTiles([], 0, 0)).toEqual([]);
     expect(viewTileAt([0, 0, 0, 0, 3, 0, 0, 0, 0], 3, 3, 4)).toBeOneOf([VIEW.WATER, VIEW.WATER_GLINT]);
   });
 
@@ -90,8 +91,8 @@ describe('フィールドの 見た目（overworldView）', () => {
       3, 301, 999, 0,
     ];
     const original = [...bg];
-    const first = overworldView(bg, 13, 2);
-    expect(overworldView(bg, 13, 2)).toEqual(first);
+    const first = viewTiles(bg, 13, 2);
+    expect(viewTiles(bg, 13, 2)).toEqual(first);
     expect(bg).toEqual(original);
     expect(first.every((tile) => tile === -1 || (tile >= 0 && tile < VIEW_COUNT))).toBe(true);
   });
@@ -102,7 +103,7 @@ describe('フィールドの 見た目（overworldView）', () => {
       [158, [VIEW.ORCHARD_PEACH, VIEW.ORCHARD_PEACH_ALT]],
     ] as const) {
       const bg = Array<number>(16).fill(ground);
-      expect(new Set(overworldView(bg, 4, 4))).toEqual(new Set(variants));
+      expect(new Set(viewTiles(bg, 4, 4))).toEqual(new Set(variants));
     }
   });
 
@@ -158,17 +159,15 @@ describe('フィールドの 見た目（overworldView）', () => {
   it('県境を名所境界と同じ雪山で描く', () => {
     const border = Array<number>(24).fill(301);
     const ridges = Array<number>(24).fill(159);
-    const view = overworldView(border, 6, 4);
-    expect(view).toEqual(overworldView(ridges, 6, 4));
+    const view = viewTiles(border, 6, 4);
+    expect(view).toEqual(viewTiles(ridges, 6, 4));
     expect(new Set(view)).toEqual(new Set([VIEW.RIDGE, VIEW.RIDGE2]));
   });
 
   it('青森の階段は隣の道につながる土のタイルで描く', () => {
     expect(viewTileAt([305], 1, 1, 0)).toBe(VIEW.CLIFF);
     const road = [163, 163, 163, 163, 163, 163, 163, 163, 163];
-    expect(overworldView([163, 163, 163, 306, 306, 306, 163, 163, 163], 3, 3)).toEqual(
-      overworldView(road, 3, 3),
-    );
+    expect(viewTiles([163, 163, 163, 306, 306, 306, 163, 163, 163], 3, 3)).toEqual(viewTiles(road, 3, 3));
   });
 
   it('県の フィールドと 離島に 使っている タイルは ぜんぶ 見た目が ある', () => {
@@ -179,7 +178,7 @@ describe('フィールドの 見た目（overworldView）', () => {
         layers: { name: string; data?: number[] }[];
       };
       const bg = m.layers.find((l) => l.name === 'background')!.data!;
-      const view = overworldView(bg, m.width, m.height);
+      const view = viewTiles(bg, m.width, m.height);
       expect([...new Set(bg.filter((_, i) => view[i]! < 0))], f).toEqual([]);
       expect(
         view.every((v) => v < VIEW_COUNT),
