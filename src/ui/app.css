@@ -1,16 +1,10 @@
 @import './fraction.css';
-@import './pixelFont.css';
+@import './fonts.css';
 @import './questionFrame.css';
 
-/*
- * 全画面で共通の見た目。
- * 文字はドットフォント PixelMplus12（12px のマス目）。**文字の大きさは 12 / 24 / 36 / 48px だけ** にする。
- * それ以外の大きさ（14px や 22px など）にすると 1 ドットが 1.2px などになって、ドットではなく「ぼやけた低解像度の字」に見える。
- */
 :root {
   --nq-stage-w: 960px;
   --nq-stage-h: 540px;
-  --nq-font: 'PixelMplus12', 'Osaka-Mono', 'MS Gothic', monospace;
   /* NQ-48 から（src/rendering/palette.ts） */
   --nq-ink: #1a1428;
   --nq-panel: #0a0b1a;
@@ -95,12 +89,7 @@ body {
   font-size: 24px;
   line-height: 36px;
   color: var(--nq-white);
-  /* ドットの字をなめらかにしない（対応ブラウザのみ） */
-  -webkit-font-smoothing: none;
-  font-smooth: never;
-  font-synthesis: none;
-  font-kerning: none;
-  text-rendering: optimizeSpeed;
+  -webkit-font-smoothing: antialiased;
 }
 #ui-layer > * {
   pointer-events: auto;
@@ -277,7 +266,12 @@ body {
   align-content: center;
   gap: 12px;
   color: var(--nq-white);
-  font-size: 24px;
+  font: 24px/1.5 var(--nq-font);
+}
+/* 地名は中央に表示するので、3Dの読み込み案内はその下に置く。 */
+#game-root > .nq-loading {
+  top: 55%;
+  font-size: min(24px, 3.2vw);
 }
 .nq-loading-bar {
   width: 240px;
@@ -298,9 +292,7 @@ body {
   padding: 24px;
   color: #ffb4b4;
   background: #1a1020;
-  font:
-    14px/1.6 ui-monospace,
-    monospace;
+  font: 14px/1.6 var(--nq-font);
   white-space: pre-wrap;
   overflow: auto;
 }

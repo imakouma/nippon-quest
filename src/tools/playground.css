@@ -1,4 +1,4 @@
-@import '../ui/pixelFont.css';
+@import '../ui/fonts.css';
 @import '../ui/questionFrame.css';
 
 :root {
@@ -913,13 +913,11 @@ button:disabled {
   position: absolute;
   top: 50%;
   left: 50%;
-  --nq-font: 'PixelMplus12', monospace;
   --nq-white: #fff;
   font: 24px/36px var(--nq-font);
   color: var(--nq-white);
-  -webkit-font-smoothing: none;
-  font-kerning: none;
-  text-rendering: optimizeSpeed;
+  -webkit-font-smoothing: antialiased;
+  font-synthesis: weight;
 }
 
 .pg-stage-canvas .nq-bq {

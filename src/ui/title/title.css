@@ -1,11 +1,69 @@
 /*
  * タイトル画面のメニュー。黒い窓と白い外枠は app.css の共通部品を使う。
- * 文字は 12 / 24 / 36px（PixelMplus12 のマス目の倍数）。
  */
 .nq-title {
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+.nq-title-logo {
+  position: absolute;
+  inset: 28px 24px auto;
+  text-align: center;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 2px 5px #1a1428;
+}
+.nq-title-logo [lang='en'] {
+  font:
+    800 25px/1.3 system-ui,
+    sans-serif;
+  letter-spacing: 0.22em;
+  padding-left: 0.22em;
+}
+.nq-title-logo h1 {
+  margin: 12px 0 0;
+  color: #ffdc67;
+  font-size: 78px;
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  -webkit-text-stroke: 7px var(--nq-ink);
+  paint-order: stroke fill;
+  text-shadow:
+    0 4px 0 #a8341f,
+    0 7px 12px #1a142899;
+}
+.nq-title-logo p {
+  margin: 0;
+  font-size: 23px;
+  letter-spacing: 0.03em;
+  -webkit-text-stroke: 4px var(--nq-ink);
+  paint-order: stroke fill;
+}
+.nq-title-logo p::before {
+  content: '';
+  display: block;
+  width: 360px;
+  height: 3px;
+  margin: 20px auto 14px;
+  background: linear-gradient(90deg, transparent, #ffdc67 25% 75%, transparent);
+  filter: drop-shadow(0 1px 2px var(--nq-ink));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nq-title-logo {
+    animation: nq-title-arrive 0.9s ease-out;
+  }
+  @keyframes nq-title-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(-48px);
+    }
+    75% {
+      transform: translateY(4px);
+    }
+  }
 }
 .nq-title-menu {
   position: absolute;
@@ -29,6 +87,8 @@
   color: #fff;
   border: 0;
   font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   text-align: left;
   cursor: pointer;
 }
@@ -43,9 +103,8 @@
   box-shadow: none;
 }
 .nq-title-opt.nq-off {
-  color: #6b6f80;
+  color: var(--nq-silver);
   cursor: not-allowed;
-  opacity: 0.7;
 }
 .nq-title-opt.nq-off:disabled {
   pointer-events: none;
@@ -80,7 +139,7 @@
   right: 0;
   bottom: 0;
   margin: 0;
-  padding: 6px 12px;
+  padding: 10px 12px 6px;
   background: rgba(11, 13, 22, 0.92);
   text-align: center;
   font-size: 14px;

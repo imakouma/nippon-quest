@@ -15,8 +15,6 @@
 .nq-battle-root.nq-orchard .nq-battle {
   --orchard-glass: linear-gradient(115deg, #0b283ef5, #17384ef0);
   --orchard-edge: inset 0 0 0 1px #e7f9ff5e, 0 3px 8px #0c2a404d;
-  --orchard-font:
-    'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
   pointer-events: none;
 }
 .nq-orchard
@@ -25,7 +23,7 @@
   pointer-events: auto;
 }
 .nq-orchard .nq-battle :is(.nq-cmdwin, .nq-box, .nq-banner, .nq-charge-dock, .nq-menu) {
-  font-family: var(--orchard-font);
+  font-family: var(--nq-font);
   font-weight: 800;
   font-synthesis: weight;
   -webkit-font-smoothing: antialiased;
