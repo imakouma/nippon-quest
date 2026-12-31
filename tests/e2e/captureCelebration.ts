@@ -25,3 +25,33 @@ export async function holdCaptureCelebration(page: Page): Promise<() => Promise<
       delete state.releaseCaptureCelebration;
     });
 }
+
+/** 本物の投球・揺れ待ちを実行し、旧Phaser画像なしで順序どおり完了したかを記録する。 */
+export async function trackMusubiThrow(page: Page) {
+  return page.evaluateHandle(() => {
+    const battle = window.__nq.scene.getScene('Battle');
+    const { fx } = battle as unknown as {
+      fx: {
+        throwMusubiDama(): Promise<void>;
+        resolveMusubiDama(shakes: number, wobble: () => void): Promise<void>;
+      };
+    };
+    const launch = fx.throwMusubiDama;
+    const resolve = fx.resolveMusubiDama;
+    const steps: string[] = [];
+    fx.throwMusubiDama = async () => {
+      fx.throwMusubiDama = launch;
+      await launch.call(fx);
+      steps.push('thrown');
+    };
+    fx.resolveMusubiDama = async (shakes, wobble) => {
+      fx.resolveMusubiDama = resolve;
+      await resolve.call(fx, shakes, wobble);
+      steps.push('resolved');
+    };
+    return () => ({
+      steps,
+      oldItems: battle.textures.getTextureKeys().filter((key) => key.startsWith('bt.item.')),
+    });
+  });
+}
