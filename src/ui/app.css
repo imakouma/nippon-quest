@@ -127,6 +127,23 @@ body {
     display: grid;
   }
 }
+/* PC の縦長パネルでは、中央の 16:9 のステージを避けて下の余白に案内を置く。 */
+@media (orientation: portrait) and (min-width: 640px) and (pointer: fine) {
+  #nq-orientation-notice {
+    top: calc(50% + 28.125vw);
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    background: transparent;
+    color: var(--nq-cloud);
+    pointer-events: none;
+  }
+  #nq-orientation-notice p,
+  .nq-orientation-icon {
+    font-size: 18px;
+    line-height: 1.5;
+  }
+}
 #ui-layer button {
   font-family: inherit;
   font-size: inherit;
