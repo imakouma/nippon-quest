@@ -29,11 +29,10 @@ export function ritsurin(bridge: boolean) {
     m.oval(0x4c9041, s * 1.927, 0.206, 0.305, 1.147, 0.437, 1.042);
     m.part(rock, 0x927861, s * 1.796, 0.334, 0.666, 0.608, 0.513, 0.498);
   }
-  const width = bridge ? 1.984 : 1.077,
-    offset = bridge ? 0 : 0.782;
+  const width = 2.43;
   const path = (i: number, h: number, z: number): [number, number, number] => {
     const t = i / 8;
-    return [offset + t * width, 0.421 + 0.584 * (1 - t * t) + h, z];
+    return [t * width, 0.421 + 0.584 * (1 - t * t) + h, z];
   };
   for (let i = -8; i < 8; i++) {
     m.beam(0x975931, path(i, 0, 0.345), path(i + 1, 0, 0.345), 0.101, 0.701);
@@ -43,12 +42,12 @@ export function ritsurin(bridge: boolean) {
     }
   }
   if (!bridge) {
-    m.box(0xa86d32, -1.176, 0.359, -0.087, 1.413, 0.123, 0.716);
+    m.box(0xa86d32, -1.176, 0.359, -0.67, 1.413, 0.123, 0.716);
     for (const s of sides)
-      for (const q of sides) m.post(0x6b3926, -1.176 + s * 0.543, 0.702, -0.087 + q * 0.258, 0.063, 0.764);
-    roof(m, -1.176, 1.046, -0.087, 1.552, 0.988, 0.382);
+      for (const q of sides) m.post(0x6b3926, -1.176 + s * 0.543, 0.702, -0.67 + q * 0.258, 0.063, 0.764);
+    roof(m, -1.176, 1.046, -0.67, 1.552, 0.988, 0.382);
   }
-  return m.bridgeEnds(width, 0.472, 0.701, 0.345, 0, false, offset);
+  return m.bridgeEnds(width, 0.472, 0.701, 0.345, 0, false);
 }
 
 export function katsurahama() {

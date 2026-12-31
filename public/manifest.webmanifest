@@ -1,6 +1,6 @@
 {
-  "name": "ウィズダム・マスターズ",
-  "short_name": "ウィズマス",
+  "name": "日本クエスト",
+  "short_name": "日本クエスト",
   "description": "小学生向け・ゲーム主体の学習RPG",
   "id": "./",
   "start_url": "./",
@@ -21,7 +21,13 @@
       "src": "icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

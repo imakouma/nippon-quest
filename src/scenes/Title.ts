@@ -8,6 +8,7 @@ import { loadTitleSaves } from './title/saveCheck';
 import type { GameState } from '../core/state/schema';
 import { PIXEL_FONT, PIXEL_FONT_NAME } from '../ui/fonts';
 import { t } from '../ui/i18n';
+import { stripRuby } from '../ui/ruby';
 import { attachSceneMusic } from './shared/music';
 import { STAGE_W } from '../ui/overlay';
 import { TitleMenu } from '../ui/title/TitleMenu';
@@ -109,12 +110,12 @@ export class TitleScene extends Phaser.Scene {
     addImage(
       this.textures,
       'title.logo',
-      textLogo(t('title'), PIXEL_FONT_NAME, [NQ.cream, NQ.gold, NQ.orange], NQ.brick),
+      textLogo(stripRuby(t('title')), PIXEL_FONT_NAME, [NQ.cream, NQ.gold, NQ.orange], NQ.brick),
     );
     addImage(
       this.textures,
       'title.logo.en',
-      textLogo('WISDOM MASTERS', PIXEL_FONT_NAME, [NQ.white, NQ.cloud], NQ.indigo),
+      textLogo(t('titleEn'), PIXEL_FONT_NAME, [NQ.white, NQ.cloud], NQ.indigo),
     );
     addImage(this.textures, 'title.orn', ornamentArt());
     const cx = STAGE_W / 2;
