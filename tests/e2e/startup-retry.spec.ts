@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { createNewGame } from '../../src/core/state/newGame';
-import { completeNewGameSetup, seedFirstSaveSlot } from './newGame';
+import { completeNewGameSetup, seedFirstSaveSlot, seedSaveSlot } from './newGame';
 
 test('タイトル画面で問題バンクを先読みしない', async ({ page }) => {
   const requests: string[] = [];
@@ -180,27 +180,38 @@ test('古いオートセーブ失敗の再試行で新しい保存を上書き�
 });
 
 test('再ビルドで古いゲームSceneが消えても、続きからを保って自動復帰できる', async ({ page }) => {
-  await page.goto('/?resetSaves=1');
-  await page.getByRole('menuitem', { name: /はじめから/ }).click();
-  await page.getByRole('button', { name: /スロット 2/ }).click();
-  await completeNewGameSetup(page, 'リトライ');
-  await expect(page.getByRole('button', { name: /の ちずを ひらく/ })).toBeVisible({ timeout: 30_000 });
-
-  let failedOnce = false;
-  await page.route(/\/assets\/(?:overworld|battle)-.+\.js$/i, async (route) => {
-    if (!failedOnce) {
-      failedOnce = true;
-      await route.abort('failed');
-      return;
-    }
-    await route.continue();
+  // 新規ゲームの演出に依存せず、既定と違うスロットへの自動復帰を検証する。
+  await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
+    times: 1,
   });
-  await page.reload();
+  await page.goto('/');
+  const saved = createNewGame({ name: 'リトライ', grade: 1 });
+  Object.assign(saved.progress.counters, {
+    'story.prologue': 1,
+    'story.hero-identity': 1,
+    'story.aomori.first-wild': 2,
+  });
+  await seedSaveSlot(page, saved, 2);
+  let failedOnce = false;
+  await page.route(
+    /\/(?:assets|scenes\/entries)\/(?:overworld|battle)(?:-.+\.js|\.ts)(?:\?.*)?$/i,
+    async (route) => {
+      if (!failedOnce) {
+        failedOnce = true;
+        await route.abort('failed');
+        return;
+      }
+      await route.continue();
+    },
+  );
   await page.getByRole('menuitem', { name: /つづきから/ }).click();
-  await page.getByRole('button', { name: /スロット 2.*Lv/ }).click();
+  await page.getByRole('button', { name: /スロット 2.*リトライ/ }).click();
 
   const retry = page.getByRole('button', { name: 'もういちど' });
   await expect(page.getByRole('button', { name: /の ちずを ひらく/ })).toBeVisible({ timeout: 30_000 });
+  expect(failedOnce).toBe(true);
+  await expect(page.locator('canvas[data-player-tile]')).toHaveAttribute('data-input-ready', 'true');
+  expect(await page.evaluate(() => window.__nq.registry.get('game').player.name)).toBe('リトライ');
   await expect(retry).toHaveCount(0);
 });
 
