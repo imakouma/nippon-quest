@@ -4,9 +4,16 @@ import type { QuestionQuery } from '../../src/questions/contracts';
 import type { QuestionBank } from '../../src/questions/engine';
 import type { ContentIndex } from '../../src/core/content/loader';
 import { seedFirstSaveSlot } from './newGame';
+import { verifySceneRecovery } from './sceneRecovery';
 import { createNewGame } from '../../src/core/state/newGame';
 import { chooseStoryCompanion } from '../../src/core/progression/storyCompanion';
 import questions from '../../content/subject-roadmap-questions.json' with { type: 'json' };
+
+test('セーブ再開時のシーン先読みが一度失敗しても選択した枠にタップで戻れる', async ({ page }) => {
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.height, height: size.width });
+  await verifySceneRecovery(page, true);
+});
 
 test('タイトル曲の通信中もスロットを開け、タップした曲だけが再生される', async ({ page, browserName }) => {
   const size = page.viewportSize()!;
