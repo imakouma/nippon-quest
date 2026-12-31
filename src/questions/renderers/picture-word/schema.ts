@@ -1,6 +1,6 @@
 import { z } from 'zod/v3';
 import { MAX_CHOICES } from '../shared/choiceLimit';
-import { PICTURE_KEYS } from '../shared/pictures';
+import { PICTURE_KEYS } from '../shared/pictureKeys';
 
 const word = z.object({
   id: z.string().min(1),
