@@ -25,6 +25,20 @@ test('タイトルからセーブ枠まで同じ3Dの夜明けを表示する', 
   await expect(scene).toHaveAttribute('data-title3d', 'ready');
 });
 
+test('縦長のPCパネルでも横向き案内がタイトルやセーブ枠を覆わない', async ({ page }) => {
+  await page.setViewportSize({ width: 775, height: 899 });
+  await page.goto('/');
+  const start = page.getByRole('menuitem', { name: 'はじめから' });
+  await expect(start).toBeEnabled({ timeout: 30_000 });
+  const notice = page.locator('#nq-orientation-notice');
+  await expect(notice).toBeVisible();
+  const game = (await page.locator('#ui-layer').boundingBox())!;
+  expect((await notice.boundingBox())!.y).toBeGreaterThanOrEqual(game.y + game.height - 1);
+  await start.click();
+  await page.getByRole('button', { name: 'もどる' }).click();
+  await expect(start).toBeFocused();
+});
+
 test('タイトルの2項目メニューは内容に合う幅で上下の余白がそろう', async ({ page }) => {
   await page.setViewportSize({ width: 960, height: 540 });
   await page.goto('/?resetSaves=1');
