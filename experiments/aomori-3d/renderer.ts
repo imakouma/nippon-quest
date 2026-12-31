@@ -90,9 +90,9 @@ export function createFieldRenderer(
   town?: TownId,
   dungeon?: DungeonRoute,
   source = field,
+  renderer = new T.WebGLRenderer({ canvas, context, antialias: true, alpha: false }),
 ) {
   const { start, height } = source;
-  const renderer = new T.WebGLRenderer({ canvas, context, antialias: true, alpha: false });
   renderer.shadowMap.enabled = true;
   // Keep the shadow texels fixed during a step. Follow in whole neighbourhoods.
   renderer.shadowMap.autoUpdate = false;
@@ -261,9 +261,14 @@ export function createFieldRenderer(
     focus.set(x, y + 0.94, z).applyMatrix4(camera.matrixWorldInverse);
     renderer.render(scene, camera);
   }
-  function dispose() {
+  function disposeScene() {
     hero.dispose();
+    if (!town && !dungeon) {
+      Reflect.deleteProperty(canvas, 'fieldVegetation');
+      Reflect.deleteProperty(canvas, 'landmarkBounds');
+    }
     scene.traverse((object) => {
+      if (object instanceof T.InstancedMesh) object.dispose();
       if (object instanceof T.Mesh) {
         object.geometry.dispose();
         for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
@@ -274,6 +279,9 @@ export function createFieldRenderer(
     });
     grain.dispose();
     sun.shadow.dispose();
+  }
+  function dispose() {
+    disposeScene();
     renderer.dispose();
     renderer.forceContextLoss();
   }
@@ -282,6 +290,12 @@ export function createFieldRenderer(
   }
   return {
     frame,
+    disposeScene,
+    refocus() {
+      snapToPlayer = true;
+      width = 0;
+      lastView = '';
+    },
     dungeon: cave,
     boxes,
     height,

@@ -71,6 +71,67 @@ test('現行セーブは移行用の教材を待たずにタップでき、選�
   await page.screenshot({ path: info.outputPath('continue-first-step.png') });
 });
 
+test('青森とりんごの町を往復し、切替直後の最初のタップで歩ける', async ({ page }, info) => {
+  test.setTimeout(120_000);
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.height, height: size.width });
+  const state = createNewGame({ name: 'あおい', grade: 1 });
+  state.settings.movementControl = 'dpad';
+  state.progress.currentMap = 'aomori-field';
+  state.progress.position = { x: 61 * 16, y: 69 * 16 };
+  state.progress.fieldSnapshot.facing = 'up';
+  Object.assign(state.progress.counters, {
+    'story.prologue': 1,
+    'story.hero-identity': 1,
+    'story.aomori.first-wild': 2,
+    'story.town.aomori': 1,
+    'visit:aomori-town': 1,
+  });
+  await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
+    times: 1,
+  });
+  await page.goto('/');
+  await seedFirstSaveSlot(page, state);
+  await page.getByRole('menuitem', { name: 'つづきから' }).tap();
+  await page.getByRole('button', { name: /スロット 1.*あおい/ }).tap();
+  const arrive = async (map: string, tile: string) => {
+    await page.waitForFunction(
+      ([id, position]) =>
+        document.querySelector<HTMLCanvasElement>('canvas[data-input-ready=true]:not([data-field-loading])')
+          ?.dataset.playerTile === position && document.getElementById(id)?.dataset.fieldTile === position,
+      ['aomori-' + map + '-3d', tile] as const,
+    );
+  };
+  const up = page.locator('.nq-direction-pad-up');
+  const down = page.locator('.nq-direction-pad-down');
+  await arrive('field', '61,69');
+  const original = await page.locator('#aomori-field-3d').evaluateHandle((canvas) => canvas);
+  for (let round = 0; round < 2; round++) {
+    await up.tap();
+    await arrive('field', '61,68');
+    // 初期配置時の再入場防止は維持する。切替後の一歩目には待ちを挟まない。
+    await page.waitForTimeout(420);
+    await up.tap();
+    await arrive('town', '25,35');
+    await down.tap();
+    await arrive('town', '25,36');
+    expect(await page.locator('.nq-atitle').isVisible()).toBe(false);
+    if (!round) await page.screenshot({ path: info.outputPath('town-first-step.png') });
+    await down.tap();
+    await arrive('town', '25,37');
+    await down.tap();
+    await arrive('field', '61,68');
+    await down.tap();
+    await arrive('field', '61,69');
+    expect(await page.locator('.nq-atitle').isVisible()).toBe(false);
+    expect(await original.evaluate((canvas) => canvas === document.querySelector('#aomori-field-3d'))).toBe(
+      true,
+    );
+    await expect(page.locator('canvas[data-field-tile]')).toHaveCount(1);
+    if (!round) await page.screenshot({ path: info.outputPath('field-first-step.png') });
+  }
+});
+
 async function openKokugoAtlas(page: Page, state: ReturnType<typeof createNewGame>) {
   // Prepare the slot on the game's origin before the first boot. The helper reloads into the real title.
   await page.route('/', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {

@@ -4,6 +4,7 @@ import { isWalkTown } from '../../shared/walkTowns';
 import Phaser from 'phaser';
 import { ENEMY_BILLBOARD_DATA_KEY } from '../../rendering/overworld/terrainMeshGeometry';
 import { show3dError } from '../../ui/require3d';
+import type { AomoriCrossing } from './aomoriCrossing';
 import type { AppleDoorPorts } from './appleDoor';
 import type { PlayerLocomotionController } from './playerLocomotionController';
 
@@ -26,7 +27,7 @@ export function attachAomoriView(
   scene: Phaser.Scene,
   locomotion: PlayerLocomotionController,
   tileSize: number,
-  options: AppleDoorPorts & { mapKey: string },
+  options: AppleDoorPorts & { mapKey: string; crossing: AomoriCrossing },
 ) {
   const { mapKey, hidden, appearance } = options;
   const region = mapKey.endsWith('-town') ? mapKey.slice(0, -5) : null;
@@ -76,6 +77,7 @@ export function attachAomoriView(
           locomotion,
           tileSize,
           mapKey,
+          options.crossing.take(mapKey),
           appearance(),
           town,
           dungeon,
@@ -99,7 +101,7 @@ export function attachAomoriView(
           scene.events.off(POST_UPDATE, update);
           scene.events.off(PAUSE, hide);
           scene.events.off(SLEEP, hide);
-          view.dispose();
+          options.crossing.leave(view.detach());
         });
         if (scene.sys.isActive()) update();
         else hide();

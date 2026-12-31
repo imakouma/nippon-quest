@@ -10,6 +10,16 @@ vi.mock('phaser', () => ({
 }));
 
 describe('Phaser map transition ports', () => {
+  it('reuses the 3D stage without waiting for the hidden Phaser camera', async () => {
+    const scope = createEffectScope();
+    const restart = vi.fn();
+    const scene = { scene: { restart } } as unknown as Phaser.Scene;
+    const ports = createPhaserMapTransitionPorts(scene, vi.fn(), scope, true);
+    await ports.fadeOut(scope.signal);
+    expect(restart).not.toHaveBeenCalled();
+    scope.dispose();
+  });
+
   it('owns the camera effect and ignores a late fade completion after disposal', async () => {
     let completeFade: (() => void) | undefined;
     const camera = {
