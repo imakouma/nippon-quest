@@ -785,12 +785,13 @@
         "public/favicon.svg",
         "public/icons/apple-touch-icon.png",
         "public/icons/icon-192.png",
-        "public/icons/icon-512.png"
+        "public/icons/icon-512.png",
+        "public/icons/icon-maskable-512.png"
       ],
       "status": "hold",
-      "origin": "初回コミットのfaviconと、2026-10-28に同SVGから機械変換したPWA用PNG",
+      "origin": "初回コミットのfaviconと、夕日の鳥居と浮島を描いたPWA用PNG4点",
       "author": "未確認",
-      "source": "Git履歴以外の制作・入手記録なし。PNGはpublic/favicon.svgから変換",
+      "source": "faviconは初回コミット、PWA用PNGはPR #403。制作・権利の証明は未確認",
       "license": "未確認",
       "licenseEvidence": null,
       "modificationAllowed": null,
