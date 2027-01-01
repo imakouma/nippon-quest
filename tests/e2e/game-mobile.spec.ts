@@ -117,7 +117,7 @@ test('現行セーブは移行用の教材を待たずにタップでき、選�
 });
 
 for (const [id, title, x, y, exitY] of [
-  ['aomori', '青森とりんごの町', 61, 69, 38],
+  ['aomori', '青森とりんごの町', 61, 69, 39],
   ['iwate', '岩手と盛岡市の町', 20, 39, 39],
 ] as const) {
   test(title + 'を往復し、切替直後の最初のタップで歩ける', async ({ page }, info) => {
@@ -1663,11 +1663,11 @@ test('愛知のとこやの会話をタップで進めて限定の髪型と髪�
   state.progress.fieldSnapshot.facing = 'up';
   state.progress.currentArea = 'aichi';
   state.progress.currentMap = 'aichi-town';
-  state.progress.position = { x: 39 * 16, y: 19 * 16 };
+  state.progress.position = { x: 39 * 16, y: 18 * 16 };
   await seedFirstSaveSlot(page, state);
   await page.getByRole('menuitem', { name: /つづきから/ }).tap();
   await page.getByRole('button', { name: /スロット 1/ }).tap();
-  await expect(page.locator('canvas[data-player-tile]')).toHaveAttribute('data-player-tile', '39,19');
+  await expect(page.locator('canvas[data-player-tile]')).toHaveAttribute('data-player-tile', '39,18');
   const cachedLook = await page.evaluate(() => {
     const scene = window.__nq.scene.getScene('Overworld') as unknown as { heroSheet(): string };
     const key = scene.heroSheet();
