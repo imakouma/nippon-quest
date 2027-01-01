@@ -1167,17 +1167,13 @@ test('フィールドのメニューボタンを長押ししても歩かない',
   const canvas = page.locator('#game-root canvas');
   await expect(canvas).toHaveAttribute('data-input-ready', 'true');
   const before = await canvas.getAttribute('data-player-tile');
-  await page.getByRole('button', { name: 'メニュー', exact: true }).hover();
+  const menu = page.getByRole('button', { name: 'メニュー', exact: true });
+  await menu.hover();
   await page.mouse.down();
   try {
-    await page.waitForFunction(
-      () => {
-        const pointer = window.__nq.scene.getScene('Overworld').input.activePointer;
-        return pointer.leftButtonDown() && pointer.getDuration() > 350;
-      },
-      undefined,
-      { timeout: 5_000 },
-    );
+    // DOMのボタンを押している間、背後のPhaserに押下が届くとは限らない。
+    await page.waitForTimeout(400);
+    expect(await menu.evaluate((button) => button.matches(':active'))).toBe(true);
     const direction = await page.evaluate(() => {
       const field = window.__nq.scene.getScene('Overworld') as unknown as {
         fieldInput: { readDirection(): string | null };
