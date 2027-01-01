@@ -31,7 +31,7 @@ const ids = new Set(eastPages.flatMap((page) => page.ids));
 export function hasEastJapanModel(id: string) {
   return ids.has(id);
 }
-// east/forms.webp のセル順。変身のない段階は直前の3Dモデルを保つ。
+// east/forms.webp のセル順。追加の形態は本編と同じ3Dモデルで表示。
 export const eastForms = [
   'iwate-boss-konjiki-no-tora.p0',
   'iwate-midboss-tetsubin-game.p0',
