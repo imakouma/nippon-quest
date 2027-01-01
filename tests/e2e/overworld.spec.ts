@@ -231,6 +231,7 @@ test('雪山に向けて入力し続けても主人公とカメラが揺れな�
   const sample = page.evaluate(async () => {
     const scene = window.__nq.scene.getScene('Overworld') as Phaser.Scene & {
       player: Phaser.GameObjects.Sprite;
+      playerLocomotion: { heading: number; walkPhase: number };
     };
     const camera = scene.cameras.main;
     const scrolls = new Set<string>();
@@ -238,7 +239,8 @@ test('雪山に向けて入力し続けても主人公とカメラが揺れな�
     const until = performance.now() + 700;
     do {
       scrolls.add(`${camera.scrollX},${camera.scrollY}`);
-      playerPoses.add(`${scene.player.x},${scene.player.y},${scene.player.frame.name}`);
+      const { heading, walkPhase } = scene.playerLocomotion;
+      playerPoses.add(`${scene.player.x},${scene.player.y},${heading},${walkPhase}`);
       await new Promise(requestAnimationFrame);
     } while (performance.now() < until);
     return { cameraPositions: scrolls.size, playerPoses: playerPoses.size };
@@ -719,12 +721,7 @@ test('scripted movement は実在NPCを予約して1マス動かし、完了後�
     const objectId = 'e2e-scripted-npc';
     const fromTile = candidate.fromY * scene.map.width + candidate.fromX;
     const sprite = scene.add
-      .sprite(
-        candidate.fromX * 16 + 8,
-        candidate.fromY * 16 + 8,
-        scene.player.texture.key,
-        scene.player.frame.name,
-      )
+      .sprite(candidate.fromX * 16 + 8, candidate.fromY * 16 + 8, 'char.npc.pose', 1)
       .setDepth(candidate.fromY * 16 + 8);
     scene.npcs.set(fromTile, {
       key: objectId,

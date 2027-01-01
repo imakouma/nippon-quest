@@ -1,4 +1,4 @@
-import type { HeroAppearance } from '../../rendering/characters';
+import type { HeroAppearance, HeroBattlePose } from '../../rendering/characters';
 import { render } from 'preact';
 import { isMusubiDama } from '../../shared/musubiDama';
 import type { BattleEvent, BattleState } from '../../core/battle/types';
@@ -18,6 +18,7 @@ export function mountField(
   kind: BackdropKind,
   lost: () => void,
   appearance: HeroAppearance,
+  heroPose?: () => HeroBattlePose,
 ) {
   const { enemy, ally } = state();
   const layer = document.createElement('div');
@@ -34,6 +35,7 @@ export function mountField(
   const field = stage(canvas, undefined, {
     hud: plates,
     appearance,
+    heroPose,
     kind,
     enemy: enemy.refId,
     party: ally.monsters.map((m) => m.refId),

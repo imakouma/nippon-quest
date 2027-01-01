@@ -644,7 +644,7 @@ export class OverworldScene extends Phaser.Scene {
 
   private heroSheet(): string {
     const key = 'char.hero.field.pose';
-    addPoseTexture(this.textures, key, HERO_DETAIL_W, HERO_DETAIL_H, 12);
+    addPoseTexture(this.textures, key, HERO_DETAIL_W, HERO_DETAIL_H);
     return key;
   }
 

@@ -1,4 +1,4 @@
-import type { HeroAppearance } from '../characters';
+import type { HeroAppearance, HeroBattlePose } from '../characters';
 import { skillEffect } from './skillEffects';
 import { battleCues } from './battleCues';
 import { battleModel } from './battleModel';
@@ -27,7 +27,18 @@ interface Cast {
   active: number;
   fainted: number[];
   appearance?: HeroAppearance;
+  heroPose?: () => HeroBattlePose;
 }
+export function heroMotion(pose: HeroBattlePose | undefined, now: number, reduced: boolean) {
+  const ms = pose ? Math.max(0, now - pose.since) : 0;
+  const win = pose?.state === 'victory';
+  const down = pose?.state === 'knockout' ? (reduced ? 1 : ease(ms / 320)) : 0;
+  const cheer = win ? (reduced ? 1 : ease(ms / 240)) : 0;
+  const lift = win && !reduced ? 0.33 * sin(PI * clamp(ms / 560)) : 0;
+  const hurt = pose?.state === 'hurt' && !reduced ? sin(PI * clamp(ms / 440)) : 0;
+  return { arm: 1.36 * cheer - 0.36 * hurt, turn: cheer * 0.82, down, lift };
+}
+
 export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined, cast?: Cast) {
   const hud = cast?.hud ?? document.querySelector<HTMLElement>('#hud')!;
   const party = cast?.party ?? starters;
@@ -53,6 +64,8 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
   let opponent = gpu.upload(enemy);
   let guardGuest: typeof opponent | undefined;
   const boy = gpu.upload(cast?.appearance ? customHero(cast.appearance) : hero());
+  let winMesh: typeof boy | undefined;
+  let downMesh: typeof boy | undefined;
   const sparks = ['#ff7821', '#89d748', '#35caff', '#fff4ae', '#ffcc15'].map((c, i) => {
     const m = model();
     m.ell(c, 0, 0, 0, 1, i === 1 ? 0.31 : 1, i === 1 ? 1.72 : 1, 0, 0, 0, 9);
@@ -132,6 +145,13 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
     const facing = usesHero ? heroHeading : heading;
     const heroHit = usesHero && fromEnemy ? impact : 0;
     const owner = blend(trainer, far, -0.023 * heroHit);
+    const motion = heroMotion(cast?.heroPose?.(), ms, reduced.matches);
+    owner[1] += motion.lift;
+    let avatar = boy;
+    if (cast?.appearance) {
+      if (motion.turn > 0.15) avatar = winMesh ??= gpu!.upload(customHero(cast.appearance, 'victory'));
+      if (motion.down > 0.25) avatar = downMesh ??= gpu!.upload(customHero(cast.appearance, 'knockout'));
+    }
     const paw = blend(near, far, usesHero ? 0 : fromEnemy ? -impact * 0.047 : advance);
     const cue = cues.pose();
     const fruit = cue.joined
@@ -152,12 +172,18 @@ export function stage(canvas: HTMLCanvasElement, number: HTMLElement | undefined
     const objects: Object3D[] = [
       ...fixed,
       {
-        mesh: boy,
+        mesh: avatar,
         origin: owner,
-        yaw: heroHeading,
+        yaw: heroHeading - motion.turn,
         scale: [1.15, 1.15 + 0.008 * sin(t * 2.84), 1.15],
         material: 2,
-        stance: 0.033 * sin(t * 2.84) + (fromEnemy ? -0.17 : 0.93) * jump - 0.69 * heroHit + cue.gesture,
+        stance:
+          0.033 * sin(t * 2.84) +
+          (fromEnemy ? -0.17 : 0.93) * jump -
+          0.69 * heroHit +
+          cue.gesture +
+          motion.arm -
+          0.46 * motion.down,
         glint: heroHit * 0.63,
       },
     ];
