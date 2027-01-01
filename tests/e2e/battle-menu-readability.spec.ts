@@ -162,11 +162,13 @@ test('静止したマウスの行と矢印で選んだ行を二重に強調し�
     rows.slice(0, 2).map((row) => ({
       border: getComputedStyle(row).borderTopColor,
       text: getComputedStyle(row).color,
+      shadow: getComputedStyle(row).boxShadow,
     })),
   );
   expect(colors).toHaveLength(2);
   expect(colors[0]!.border).not.toBe(colors[1]!.border);
   expect(colors[0]!.text).not.toBe(colors[1]!.text);
+  expect(colors[0]!.shadow).toBe('none');
 });
 
 test('道具の説明欄では決定キーで道具を使わずスクロールできる', async ({ page }, info) => {
