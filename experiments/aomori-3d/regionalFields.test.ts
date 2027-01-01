@@ -292,8 +292,9 @@ test('本土と島、島どうしの全航路で原図の着岸地点を使う',
   expect(ports).toBe(78);
 });
 
-test('全国の標高は海面を保ち、既存の通行判定に影響せず低い段丘になる', () => {
+test('全国の地形は海面から15段までで、縦横に段差が連続しない', () => {
   const prefectures = new Set<string>();
+  let highest = 0;
   for (const id of regionIds) {
     const f = createField(id);
     let peak = 0,
@@ -304,13 +305,25 @@ test('全国の標高は海面を保ち、既存の通行判定に影響せず�
       for (let x = 0; x < f.fieldWidth; x++) {
         const y = f.relief(x, z);
         peak = Math.max(peak, y);
-        error = Math.max(error, Math.abs(y / 0.45 - Math.round(y / 0.45)));
+        error = Math.max(error, Math.abs(y / 0.5 - Math.round(y / 0.5)));
         if (f.tileAt(x, z) === 3) water = Math.max(water, y);
         for (const [dx, dz] of [
           [1, 0],
           [0, 1],
         ] as const) {
+          if (x + dx >= f.fieldWidth || z + dz >= f.fieldHeight) continue;
+          // Include authored stairs: an otherwise flat landing can dip at their boundary.
+          if (
+            x >= dx &&
+            z >= dz &&
+            f.height(x, z) < Math.min(f.height(x - dx, z - dz), f.height(x + dx, z + dz))
+          ) {
+            throw Error(id + ' 1マスのくぼみ ' + x + ',' + z);
+          }
           const other = f.relief(x + dx, z + dz);
+          if (y !== other && x >= dx && z >= dz) {
+            if (f.relief(x - dx, z - dz) !== y) throw Error(id + ' ' + x + ',' + z);
+          }
           maxDelta = Math.max(maxDelta, Math.abs(y - other));
           error = Math.max(error, Math.abs(f.relief(x + dx / 2, z + dz / 2) - (y + other) / 2));
         }
@@ -319,9 +332,11 @@ test('全国の標高は海面を保ち、既存の通行判定に影響せず�
       prefectures.add(id);
       expect(peak, id).toBeGreaterThan(0);
     }
+    highest = Math.max(highest, peak);
     expect(water, id).toBe(0);
-    expect(maxDelta, id).toBeLessThanOrEqual(0.450001);
+    expect(maxDelta, id).toBeLessThanOrEqual(0.50001);
     expect(error, id).toBeLessThan(1e-6);
   }
+  expect(highest).toBe(15 * 0.5);
   expect(prefectures.size).toBe(47);
 });

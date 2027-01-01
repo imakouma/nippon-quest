@@ -436,7 +436,7 @@ export function BattleHud({ store }: { store: HudStore }) {
           {hasAllyEffects && (
             <div class="nq-party">
               {s.allies.map((a) => (
-                <AllyRow key={a.id} a={a} active={s.allies.length > 1 && s.actorId === a.id && menuOpen} />
+                <AllyRow key={a.id} a={a} />
               ))}
             </div>
           )}

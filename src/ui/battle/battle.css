@@ -1,4 +1,4 @@
-/* 3D戦闘の操作・状態表示（960×540）。モデルに追従するHP表示は plates.css で描く。 */
+/* 3D戦闘の操作・状態表示（960×540）。頭上のHP表示は plates.css で描く。 */
 .nq-battle {
   position: absolute;
   inset: 0;
@@ -80,14 +80,6 @@
 .nq-effect-neutral {
   --effect-bg: #775019;
 }
-.nq-foe-heading {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  min-width: 0;
-  padding-right: 64px;
-}
 .nq-boss-tag {
   align-self: flex-start;
   display: inline-flex;
@@ -104,19 +96,6 @@
   box-shadow:
     inset 0 0 0 1px #ffcf7e,
     0 2px 6px #180d3044;
-}
-.nq-foe-element {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  padding-top: 6px;
-}
-.nq-foe-name {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-size: 24px;
-  line-height: 36px;
 }
 .nq-bottom-rail {
   position: absolute;
@@ -139,37 +118,6 @@
   font-size: 20px;
   line-height: 28px;
 }
-.nq-party {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.nq-ally {
-  min-width: 0;
-  font-size: 20px;
-}
-.nq-ally-heading {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.nq-ally-active .nq-ally-name {
-  color: var(--nq-yellow);
-}
-.nq-ally-name {
-  flex: 1;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 24px;
-}
-.nq-ally-down {
-  color: var(--nq-silver);
-}
-
 /* いれかえ候補のHPとリザルトの経験値 */
 .nq-bar,
 .nq-opt-costbar {

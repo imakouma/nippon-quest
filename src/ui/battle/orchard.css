@@ -33,56 +33,62 @@
   text-rendering: optimizeLegibility;
 }
 
-/* HPとレベルはモデルに追従。状態変化とボスの印だけを上辺に残す。 */
+/* HPは各モデルの頭上に追従し、状態変化とボスの印だけを上辺に置く。 */
 .nq-orchard .nq-bottom-rail {
   inset: 0;
   display: block;
 }
-.nq-orchard :is(.nq-panel, .nq-party) {
+.nq-orchard .nq-party {
   position: absolute;
-  top: 12px;
-  left: 16px;
-  width: auto;
-  min-height: 0;
-  max-width: 390px;
+  top: 14px;
+  left: 18px;
+  display: grid;
+  grid-template-columns: 180px 180px;
+  gap: 22px;
+}
+.nq-orchard .nq-ally {
+  display: flex;
+  align-items: flex-start;
   gap: 4px;
-  padding: 0;
-  border: 0;
-  box-shadow: none;
-  background: none;
+}
+.nq-orchard .nq-ally:not(.nq-ally-hero) {
+  grid-column: 2;
 }
 .nq-orchard .nq-panel {
-  left: auto;
-  right: 16px;
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  max-width: 382px;
 }
-.nq-orchard :is(.nq-foe, .nq-ally) {
-  display: flex;
-  align-items: center;
-  flex-direction: row;
-  width: fit-content;
-  min-height: 0;
-  padding: 3px 8px;
-  gap: 6px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--orchard-glass);
-  box-shadow: var(--orchard-edge);
-}
-.nq-orchard :is(.nq-foe-heading, .nq-ally .nq-ally-heading, .nq-ally > .nq-effects) {
-  align-items: center;
-  height: auto;
-  padding: 0;
-}
-.nq-orchard :is(.nq-foe-name, .nq-ally-name) {
-  font-size: 16px;
-  line-height: 24px;
-}
-/* 名前とボスの印は一続きにし、複数の状態変化はその下に折り返す。 */
 .nq-orchard .nq-foe {
+  display: flex;
   flex-wrap: wrap;
+  justify-content: end;
+  gap: 4px;
 }
-.nq-orchard :is(.nq-ally-heading, .nq-foe-heading, .nq-boss-tag) {
-  flex: none;
+.nq-orchard .nq-foe .nq-effects {
+  justify-content: flex-end;
+}
+.nq-orchard .nq-boss-tag {
+  background: #4a2942eb;
+  color: #ffe09d;
+  box-shadow: none;
+  font-size: 14px;
+}
+.nq-orchard .nq-effect {
+  gap: 1px;
+  padding: 2px 3px;
+  background: #10233bea;
+  box-shadow: none;
+}
+.nq-orchard .nq-effect-up {
+  color: #86f2d7;
+}
+.nq-orchard .nq-effect-down {
+  color: #ffacb2;
+}
+.nq-orchard .nq-effect-neutral {
+  color: #ffda90;
 }
 .nq-orchard .nq-combo {
   top: 14px;
@@ -104,15 +110,18 @@
 }
 .nq-orchard .nq-cmdwin {
   height: 100%;
-  padding: 0;
-  gap: 6px;
+  padding: 6px;
+  gap: 2px;
+  border-radius: 20px;
+  background: var(--orchard-glass);
+  box-shadow: var(--orchard-edge);
 }
 #ui-layer .nq-orchard .nq-cmdwin .nq-cmd {
   padding: 0 9px;
   gap: 10px;
-  background: var(--orchard-glass);
-  border-radius: 9px;
-  box-shadow: var(--orchard-edge);
+  background: transparent;
+  border-radius: 14px;
+  box-shadow: none;
   color: #fff;
   font-size: 18px;
   font-weight: 800;
@@ -137,28 +146,11 @@
   flex: none;
   width: 28px;
   height: 28px;
-  border-radius: 50%;
-  color: white;
-  background: linear-gradient(150deg, #ff893d, #de3d1b);
-  box-shadow:
-    inset 0 -2px #0001,
-    inset 0 0 0 1.5px #ffffff42;
+  color: inherit;
 }
 .nq-orchard .nq-orchard-icon svg {
-  width: 17px;
-  height: 17px;
-}
-.nq-orchard [data-cmd='item'] .nq-orchard-icon {
-  background: linear-gradient(150deg, #60c8ff, #2c70d9);
-}
-.nq-orchard [data-cmd='swap'] .nq-orchard-icon {
-  background: linear-gradient(150deg, #6de2bd, #0b977e);
-}
-.nq-orchard [data-cmd='flee'] .nq-orchard-icon {
-  background: linear-gradient(150deg, #aca1f9, #6c5db6);
-}
-.nq-orchard [data-cmd='recruit'] .nq-orchard-icon {
-  background: linear-gradient(150deg, #ffadba, #ef4c86);
+  width: 22px;
+  height: 22px;
 }
 
 /* 右下は低学年の3教科から高学年の全教科まで、量と数値を同時に表示。 */
@@ -175,7 +167,7 @@
   width: 150px;
   height: auto;
   padding: 9px;
-  border-radius: 9px;
+  border-radius: 16px;
   background: var(--orchard-glass);
   color: #ffdf71;
   box-shadow: var(--orchard-edge);
@@ -246,6 +238,26 @@
   border-radius: inherit;
 }
 
+/* まだ何もたまっていない時だけ、空ゲージを横一列にまとめる。 */
+.nq-orchard [data-compact='true'] .nq-orchard-gauges {
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  width: 118px;
+}
+.nq-orchard [data-compact='true'] .nq-orchard-gauge {
+  display: block;
+}
+.nq-orchard [data-compact='true'] .nq-orchard-gauge > :not(.nq-orchard-track) {
+  display: none;
+}
+.nq-orchard [data-compact='true'] .nq-orchard-track {
+  display: block;
+  height: 4px;
+  background: #9fb6cd54;
+  box-shadow: none;
+}
+
 /* 選択・回答・報酬は元の操作を保ち、技とその結果は同じ下中央の行に出す。 */
 .nq-orchard .nq-battle :is(.nq-menu, .nq-menu-foot-skill, .nq-box, .nq-banner) {
   border: 0;
@@ -280,7 +292,7 @@
   bottom: 0;
 }
 .nq-orchard:has(.nq-menu-skill) .orchard-plates .status:not(.reserve) {
-  /* カメラを傾けても、上の状態変化と下の技一覧の間にHPを表示する。 */
+  /* カメラを傾けても技一覧と詳細ボタンの上に収める。 */
   top: clamp(156px, var(--anchor), 238px);
 }
 #ui-layer .nq-orchard .nq-skill-details-toggle {

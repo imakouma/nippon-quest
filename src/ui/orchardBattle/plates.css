@@ -1,6 +1,10 @@
 .nq-orchard-field .orchard-plates {
   --plate: calc(10 * var(--unit));
 }
+/* 控えのHPは「いれかえ」で確認する。 */
+.nq-orchard-field .orchard-plates .bench {
+  display: none;
+}
 .nq-orchard-field .orchard-plates .row > strong {
   white-space: normal;
   overflow-wrap: anywhere;

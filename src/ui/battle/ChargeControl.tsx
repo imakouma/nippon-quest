@@ -13,7 +13,7 @@ export function ChargeControl({ s, store }: { s: HudState; store: HudStore }) {
     s.menu === 'skills' ||
     (s.menu === 'commands' && s.commands.some((c) => c.kind === 'skill' && !c.disabled));
   return (
-    <div class="nq-charge-dock">
+    <div class="nq-charge-dock" data-compact={s.menu === 'commands' && s.gauges.every((g) => g.value === 0)}>
       <button
         type="button"
         class={`nq-charge-toggle ${ready ? 'nq-charge-ready' : ''}`}

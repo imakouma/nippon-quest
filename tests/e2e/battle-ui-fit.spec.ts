@@ -8,9 +8,25 @@ test('3D戦闘の状態変化、HPと名前、オトモの技、勝利画面が�
     '/?debug=battle&battleView=3d&party=aomori&enemy=aomori-boss-tsugaru-no-nushi&grade=6&lv=45&ground=mountain',
   );
   await expect(page.locator('.nq-box-next')).toBeVisible({ timeout: 60_000 });
+  await page.screenshot({ path: testInfo.outputPath('opening.png') });
   await page.locator('.nq-box').click();
   await expect(page.locator('.orchard-plates .status')).toHaveCount(5);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await page.screenshot({ path: testInfo.outputPath('commands.png') });
+  await expect(page.getByText('ツガルのぬし', { exact: true })).toHaveCount(1);
+  await expect(page.locator('.orchard-plates .status:visible')).toHaveCount(3);
+  await expect(page.locator('.nq-orchard-gauge b:visible')).toHaveCount(0);
+  // 3人のHP欄の下端がそれぞれの頭上の投影位置に追従する。
+  const offsets = await page.locator('.orchard-plates').evaluate((plates) => {
+    const frame = plates.getBoundingClientRect();
+    const scale = frame.height / plates.clientHeight;
+    return ['player', 'ally', 'enemy'].map((slot) => {
+      const anchor = parseFloat(getComputedStyle(plates).getPropertyValue('--' + slot + '-y'));
+      const plate = plates.querySelector('.status.' + slot)!.getBoundingClientRect();
+      return Math.abs(plate.bottom - frame.top - anchor * scale);
+    });
+  });
+  for (const offset of offsets) expect(offset).toBeLessThan(1);
   const hud = await page.evaluateHandle(
     () => (window.__nq.scene.getScene('Battle') as unknown as { hud: HudStore }).hud,
   );
@@ -27,7 +43,7 @@ test('3D戦闘の状態変化、HPと名前、オトモの技、勝利画面が�
     }));
   });
   await expect(page.locator('.nq-party .nq-effects')).toHaveCount(2);
-  const labels = page.locator('.orchard-plates strong, .nq-ally-name, .nq-foe-name');
+  const labels = page.locator('.orchard-plates .status:visible strong');
   expect(
     await labels.evaluateAll((els) =>
       els.filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent),
@@ -64,26 +80,31 @@ test('3D戦闘の状態変化、HPと名前、オトモの技、勝利画面が�
   const top = page.locator(
     '.nq-party, .nq-foe, .nq-combo, .nq-pop, .orchard-toggle:visible, .orchard-plates .status',
   );
-  expect(
-    await top.evaluateAll((elements) => {
-      const boxes = elements.map((el) => el.getBoundingClientRect());
-      return boxes.every((a, i) =>
-        boxes
-          .slice(i + 1)
-          .every((b) => a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top),
-      );
-    }),
-  ).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('battle-status.png') });
+  const collisions = await top.evaluateAll((elements) => {
+    const boxes = elements.map((el) => el.getBoundingClientRect());
+    const pairs: string[] = [];
+    boxes.forEach((a, i) => {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const b = boxes[j]!;
+        if (a.right > b.left && b.right > a.left && a.bottom > b.top && b.bottom > a.top)
+          pairs.push(elements[i]!.className + ' / ' + elements[j]!.className);
+      }
+    });
+    return pairs;
+  });
+  expect(collisions).toEqual([]);
   await hud.evaluate((store) => store.set(() => ({ popups: [] })));
   await page.locator('[data-cmd="skill"]').click();
   const skills = page.locator('#nq-battle-skills');
   await expect(skills.locator('[data-skill]')).toHaveCount(5);
+  await expect(page.locator('.nq-orchard-gauge b:visible')).toHaveCount(6);
+  await page.screenshot({ path: testInfo.outputPath('skills.png') });
   expect(await skills.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
   const details = page.locator('.nq-skill-details-toggle');
   await expect(page.locator('.nq-menu-skill')).toHaveCSS('transform', 'none');
   await expect(skills.locator('[data-skill]').first()).toHaveCSS('height', '48px');
-  // 下から見上げた視点で、仲間のHP表示が技詳細のボタンに近づく。
+  // 見上げたときも仲間のHPが技一覧に重ならないようにする。
   await page.locator('.orchard-plates .ally').evaluate((el) => el.style.setProperty('--ally-y', '258px'));
   const hp = (await page.locator('.orchard-plates .ally').boundingBox())!;
   const toggle = (await details.boundingBox())!;
