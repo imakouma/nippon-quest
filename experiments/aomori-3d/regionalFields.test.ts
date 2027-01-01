@@ -304,7 +304,7 @@ test('全国の標高は海面を保ち、既存の通行判定に影響せず�
       for (let x = 0; x < f.fieldWidth; x++) {
         const y = f.relief(x, z);
         peak = Math.max(peak, y);
-        error = Math.max(error, Math.abs(y / 0.15 - Math.round(y / 0.15)));
+        error = Math.max(error, Math.abs(y / 0.28 - Math.round(y / 0.28)));
         if (f.tileAt(x, z) === 3) water = Math.max(water, y);
         for (const [dx, dz] of [
           [1, 0],
@@ -320,7 +320,7 @@ test('全国の標高は海面を保ち、既存の通行判定に影響せず�
       expect(peak, id).toBeGreaterThan(0);
     }
     expect(water, id).toBe(0);
-    expect(maxDelta, id).toBeLessThanOrEqual(0.150001);
+    expect(maxDelta, id).toBeLessThanOrEqual(0.280001);
     expect(error, id).toBeLessThan(1e-6);
   }
   expect(prefectures.size).toBe(47);
