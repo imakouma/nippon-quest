@@ -41,7 +41,6 @@ export interface WanderingNpc {
   name: string;
   lines: DialogueLine[];
   sprite: Phaser.GameObjects.Sprite;
-  shadow: Phaser.GameObjects.Image;
   home: [number, number];
   moving: boolean;
   nextMoveAt: number;
@@ -124,10 +123,9 @@ export function advanceWanderingNpcs<T extends WanderingNpc>(input: {
     };
     npc.sprite.setFrame(input.frame(step.dir, 0));
     input.tweens.add({
-      targets: [npc.sprite, npc.shadow],
+      targets: npc.sprite,
       x: step.x * input.tileSize + input.tileSize / 2,
-      y: (target: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image) =>
-        step.y * input.tileSize + input.tileSize / 2 + (target === npc.shadow ? 6 : 0),
+      y: step.y * input.tileSize + input.tileSize / 2,
       duration: input.stepMs * 2,
       onUpdate: (tween) => {
         occupy(npcWanderTile(tile, nextTile, tween.progress));

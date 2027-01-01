@@ -3,9 +3,7 @@ import { PhaserInterPrefectureController } from '../../src/scenes/overworld/phas
 
 describe('PhaserInterPrefectureController', () => {
   it('登録した県境リンクをマップ切替時に破棄する', () => {
-    const image = { setDepth: vi.fn().mockReturnThis(), setTexture: vi.fn() };
     const host = {
-      add: { image: vi.fn(() => image) },
       busy: false,
       areaId: () => 'aomori',
       content: () => undefined,
@@ -16,7 +14,7 @@ describe('PhaserInterPrefectureController', () => {
       talk: vi.fn(),
       switchMap: vi.fn(),
     };
-    const controller = new PhaserInterPrefectureController(host as never);
+    const controller = new PhaserInterPrefectureController(host);
     controller.register(
       {
         type: 'interPrefectureLink',
@@ -33,7 +31,6 @@ describe('PhaserInterPrefectureController', () => {
       2,
       3,
       10,
-      16,
     );
 
     expect(controller.at(32)?.targetArea).toBe('iwate');

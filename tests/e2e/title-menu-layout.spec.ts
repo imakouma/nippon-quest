@@ -77,7 +77,7 @@ test('タイトルの2項目メニューは内容に合う幅で上下の余白�
   expect(firstOptionBox).not.toBeNull();
   expect(lastOptionBox).not.toBeNull();
 
-  expect(menuBox!.width).toBeLessThanOrEqual(320);
+  expect(menuBox!.width).toBeLessThanOrEqual(190);
   const topGap = firstOptionBox!.y - menuBox!.y;
   const bottomGap = menuBox!.y + menuBox!.height - (lastOptionBox!.y + lastOptionBox!.height);
   expect(Math.abs(topGap - bottomGap)).toBeLessThanOrEqual(2);
@@ -102,6 +102,7 @@ test('タイトルの中央に独立した丸いボタンを並べ、選択の�
     expect(Math.abs(label.x + label.width / 2 - box.x - box.width / 2)).toBeLessThan(1);
     expect(box.x + box.width / 2).toBeCloseTo(480, 0);
     expect(box.height).toBeGreaterThanOrEqual(48);
+    expect((box.width - label.width) / 2).toBeLessThanOrEqual(30);
     expect(await button.evaluate((el) => parseFloat(getComputedStyle(el).borderRadius))).toBeGreaterThan(0);
   }
   await expect(start).toBeFocused();

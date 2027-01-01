@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { createRng } from '../../src/core/rng';
-import { ROAD_TILE, STAIRS_TILE } from '../../src/core/world/ground';
-import { viewTileAt, VIEW } from '../../src/rendering/overworld/overworldView';
+import { ROAD_TILE } from '../../src/core/world/ground';
+import { isPath as path, roadConnections } from '../../src/rendering/overworld/overworldView';
 import { field } from './field';
 
 export const cardinal = [
@@ -10,7 +10,7 @@ export const cardinal = [
   [0, 1],
   [-1, 0],
 ] as const;
-export const path = (id: number) => id === ROAD_TILE || id === STAIRS_TILE;
+export { path };
 export const sand = (id: number) => id === 147 || id === 148;
 export const crops = (id: number) => id === 155 || id === 156;
 
@@ -33,7 +33,7 @@ const patches: Record<number, string> = {
 
 // Interpolate biome colours across the whole field. Only a road, furrow or ledge
 // should have a hard boundary, never the underlying one-metre squares.
-function meadow(ctx: CanvasRenderingContext2D, source: typeof field) {
+function* meadow(ctx: CanvasRenderingContext2D, source: typeof field) {
   const { id: regionId, background, fieldWidth, fieldHeight } = source;
   const tint = document.createElement('canvas');
   tint.width = fieldWidth;
@@ -97,6 +97,7 @@ function meadow(ctx: CanvasRenderingContext2D, source: typeof field) {
     'okinawa-enclave': '#77df86',
   }[regionId];
   for (let i = 0; i < background.length; i++) {
+    if (i % 256 === 0) yield;
     pen.fillStyle = patches[background[i]!] ?? grass;
     pen.fillRect(i % fieldWidth, Math.floor(i / fieldWidth), 1, 1);
   }
@@ -118,7 +119,7 @@ function track(x: number, z: number, tileAt: typeof field.tileAt) {
   }
 }
 
-export function paintGround(occupied: ReadonlySet<number>, source = field) {
+export function* paintGround(occupied: ReadonlySet<number>, source = field) {
   const {
     id: regionId,
     background,
@@ -141,7 +142,7 @@ export function paintGround(occupied: ReadonlySet<number>, source = field) {
   const rng = createRng(regionId + ':turf');
   ctx.scale(unit, unit);
   ctx.translate(0.5, 0.5);
-  meadow(ctx, source);
+  yield* meadow(ctx, source);
 
   // Reuse soft brushes for sunlight, low foliage and contact shadows. Bake
   // them once into the map instead of adding translucent meshes to every frame.
@@ -169,6 +170,7 @@ export function paintGround(occupied: ReadonlySet<number>, source = field) {
   }
 
   for (let i = 0; i < background.length; i++) {
+    if (i % 256 === 0) yield;
     const id = background[i]!;
     if (id === 3 || id === 161 || id === 162) continue;
     const x = i % fieldWidth,
@@ -185,6 +187,7 @@ export function paintGround(occupied: ReadonlySet<number>, source = field) {
     }
   }
   for (let i = 0; i < background.length; i++) {
+    if (i % 256 === 0) yield;
     const id = background[i]!;
     if (id === 3) continue;
     const x = i % fieldWidth,
@@ -207,9 +210,7 @@ export function paintGround(occupied: ReadonlySet<number>, source = field) {
     }
     const road = path(id);
     if (road || sand(id)) {
-      const mask = road
-        ? (viewTileAt(background, fieldWidth, fieldHeight, i, true, true) - VIEW.GRASS_ROAD) & 15
-        : 0;
+      const mask = road ? roadConnections(background, fieldWidth, fieldHeight, i) : 0;
       const borders = cardinal.map(([dx, dz], side) => {
         const other = tileAt(x + dx, z + dz);
         const joined = road ? mask & (1 << side) : sand(other) || other === 3;
@@ -262,6 +263,7 @@ export function paintGround(occupied: ReadonlySet<number>, source = field) {
   // Travertine worn smooth across the path. Separate the dust shadow, chipped
   // rim and warm top so the stepping stones read at walking distance.
   for (let i = 0; i < background.length; i++) {
+    if (i % 256 === 0) yield;
     if (background[i] !== ROAD_TILE) continue;
     const lane = track(i % fieldWidth, Math.floor(i / fieldWidth), tileAt);
     if (!lane) continue;
@@ -310,6 +312,7 @@ export function paintGround(occupied: ReadonlySet<number>, source = field) {
     ctx.restore();
   }
   for (let i = 0; i < background.length; i++) {
+    if (i % 256 === 0) yield;
     const id = background[i]!;
     if (id === 3) continue;
     const x = i % fieldWidth,

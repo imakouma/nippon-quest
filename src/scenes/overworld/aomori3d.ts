@@ -11,7 +11,8 @@ import type Phaser from 'phaser';
 import * as Three from 'three';
 import { mountFieldPassages } from '../../../experiments/aomori-3d/fieldPassages';
 import { mountFieldSigns } from '../../../experiments/aomori-3d/fieldSigns';
-import { createFieldRenderer } from '../../../experiments/aomori-3d/renderer';
+import { AomoriLayers } from './aomoriLayers';
+import { prepareFieldRenderer, type createFieldRenderer } from '../../../experiments/aomori-3d/renderer';
 import { createField } from '../../../experiments/aomori-3d/fieldModel';
 import { outdoorTarget } from '../../../experiments/aomori-3d/regions';
 import { Orbit } from '../../../experiments/aomori-3d/walk';
@@ -29,30 +30,15 @@ function createStage() {
   const context = createAcceleratedContext(canvas, { alpha: false, antialias: true });
   if (!context) return;
   const renderer = new Three.WebGLRenderer({ canvas, context, antialias: true, alpha: false });
-  const layers = new Map<string, ReturnType<typeof createLayer>>();
-  let expiry: ReturnType<typeof setTimeout> | undefined;
+  const layers = new AomoriLayers<ReturnType<typeof createLayer>>();
   return {
     canvas,
     context,
     renderer,
     layers,
-    activate(key: string) {
-      clearTimeout(expiry);
-      if (layers.size < 2) return;
-      // Keep just the last landscape for a short round trip. Never keep a second WebGL context.
-      expiry = setTimeout(() => {
-        for (const [id, layer] of layers) {
-          if (id === key) continue;
-          layer.disposeScene();
-          layers.delete(id);
-        }
-      }, 30000);
-    },
     dispose() {
-      clearTimeout(expiry);
       canvas.remove();
-      for (const layer of layers.values()) layer.disposeScene();
-      layers.clear();
+      layers.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
     },
@@ -82,43 +68,57 @@ export function mountAomori3d(
   delete canvas.dataset.fieldTile;
   delete canvas.dataset.fieldPartner;
   gameCanvas.parentElement?.after(canvas);
-  let layer = layers.get(mapKey);
+  function* build(key: string) {
+    const destination = key === mapKey ? outdoor : outdoorTarget(key);
+    const city = key === mapKey ? town : key === 'aomori-town' ? 'aomori' : undefined;
+    const source = destination ? createField(destination) : undefined;
+    const view = yield* prepareFieldRenderer(
+      canvas,
+      context,
+      new Orbit(),
+      appearance,
+      city,
+      dungeon,
+      source,
+      renderer,
+    );
+    return createLayer(gameCanvas, canvas, tileSize, view, source, !!city, !!dungeon);
+  }
+  let active: ReturnType<typeof createLayer>;
   try {
-    if (!layer) {
-      const source = outdoor ? createField(outdoor) : undefined;
-      const view = createFieldRenderer(
-        canvas,
-        context,
-        new Orbit(),
-        appearance,
-        town,
-        dungeon,
-        source,
-        renderer,
-      );
-      layer = createLayer(gameCanvas, canvas, tileSize, view, source, !!town, !!dungeon);
-      layers.set(mapKey, layer);
-    } else {
-      layer.refocus();
-      layer.setAppearance(appearance);
-    }
-    stage.activate(mapKey);
+    active = layers.open(mapKey, build);
+    active.refocus();
+    active.setAppearance(appearance);
   } catch (error) {
     stage.dispose();
     throw error;
   }
-  const active = layer;
+  let presented = false;
+  const releaseHidden = () => {
+    if (document.hidden) layers.releaseOther(mapKey);
+  };
+  document.addEventListener('visibilitychange', releaseHidden);
   const lost = () => {
     gameCanvas.dataset.fieldLoading = 'true';
     show3dError();
   };
   canvas.addEventListener('webglcontextlost', lost);
   return {
+    canvas,
     setAppearance: active.setAppearance,
     update(now: number, hidden: boolean, actors: readonly Actor[]) {
-      if (!context.isContextLost()) active.update(now, hidden, actors, locomotion);
+      if (context.isContextLost()) return;
+      active.update(now, hidden, actors, locomotion);
+      if (hidden || document.hidden) return;
+      // Never delay the first visible frame. Advance the other map only after drawing this one.
+      if (presented) {
+        const { x, y } = locomotion.fieldPosition;
+        layers.approach(mapKey, x, y, build, locomotion.phase === 'stepping' ? 3 : 6);
+      }
+      presented = true;
     },
     detach() {
+      document.removeEventListener('visibilitychange', releaseHidden);
       canvas.removeEventListener('webglcontextlost', lost);
       canvas.remove();
       active.detach();

@@ -1,7 +1,6 @@
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { PREFECTURE_BORDER_TILE, RIDGE_TILE, ROAD_TILE, STAIRS_TILE } from '../../src/core/world/ground';
-import { entranceIconScale } from '../../src/rendering/overworld/entranceIcons';
 import { chubuTown, isChubuTown } from './chubuTown';
 import { awajiStage, isKinkiTown, kinkiTown } from './kinkiTown';
 import { isWestTown, westTown } from './westTown';
@@ -58,7 +57,7 @@ function entrance(s: Scenery, x: number, y: number, z: number, target: string, r
     }
     if (isInset(regionId)) return;
     const town = regionId === 'hokkaido' ? sapporoLodge() : createCottage(regionId);
-    const span = entranceIconScale(target);
+    const span = 2; // A single entry tile serves a two-tile-wide town.
     const heightScale = regionId === 'aomori' ? 0.34 : 0.29;
     town.scale.set(span * 0.28, span * heightScale, span * 0.245);
     // Align the doorstep with the marker and leave the player in front of it on entry.

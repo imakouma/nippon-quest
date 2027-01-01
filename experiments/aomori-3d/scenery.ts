@@ -1,3 +1,4 @@
+import { finishBuild } from './finishBuild';
 import { crown as canopy, needles as firBough, trunk } from './treeParts';
 import * as T from 'three';
 import { createRng, type Rng } from '../../src/core/rng';
@@ -384,6 +385,9 @@ export class PlantBatch {
     if (!box.isEmpty()) this.entries.push({ model, matrix, box, space: box.clone() });
   }
   emit(target: Scenery) {
+    finishBuild(this.emitSteps(target));
+  }
+  *emitSteps(target: Scenery) {
     // Sweep the original bounds. Only shrink the available space, so a resolved
     // pair stays separate even when a third neighbour is added.
     const sorted = [...this.entries].sort((a, b) => a.box.min.x - b.box.min.x);
@@ -394,7 +398,8 @@ export class PlantBatch {
         if (a.space.intersectsBox(b.space)) separate(a.space, b.space);
       }
     }
-    for (const { model, matrix, box, space } of this.entries) {
+    for (const [i, { model, matrix, box, space }] of this.entries.entries()) {
+      if (i % 64 === 0) yield;
       if (box.equals(space)) {
         target.stamp(model, matrix);
         continue;
@@ -472,7 +477,11 @@ function fitInCell(plants: PlantBatch, model: Scenery, nearby: readonly T.Box3[]
   plants.stamp(model, fit);
 }
 
-export function buildVegetation(
+export function buildVegetation(...args: Parameters<typeof prepareVegetation>) {
+  return finishBuild(prepareVegetation(...args));
+}
+
+export function* prepareVegetation(
   occupied: ReadonlySet<number>,
   obstacleBounds: readonly T.Box3[],
   source = field,
@@ -516,6 +525,7 @@ export function buildVegetation(
   const rng = createRng(regionId + ':woodland');
   let tilePlants = new Scenery();
   for (const [i, id] of background.entries()) {
+    if (i % 128 === 0) yield;
     const x = i % fieldWidth,
       z = Math.floor(i / fieldWidth),
       y = height(x, z);
@@ -633,6 +643,7 @@ export function buildVegetation(
     }
     tilePlants = new Scenery();
   }
-  plants.emit(output);
+  yield* plants.emitSteps(output);
+  yield;
   return output.finish(treePaint);
 }

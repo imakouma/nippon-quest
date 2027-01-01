@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
 import { buildFieldTextures } from '../../src/rendering/overworld/fieldArt';
-import { iconUrl } from '../../src/rendering/icons';
+import { ICONS, iconUrl } from '../../src/rendering/icons';
 import { addImage, addPoseTexture } from '../../src/rendering/sheet';
 
 it('完成済みの Canvas を読み戻さず登録し、通常の追加イベントを送る', () => {
@@ -76,18 +76,18 @@ it('フィールドは判定・位置用の透明な領域だけを用意し、�
     const shapes = Object.fromEntries(
       textures.create.mock.calls.map(([key, c]) => [key, [c.width, c.height]]),
     );
+    expect(shapes['fld.shadow']).toBeUndefined();
     expect(shapes).toMatchObject({
       'overworld-tiles': [128, 640],
       'fld.boss.q': [16, 16],
-      'fld.shadow': [12, 4],
       'fld.sign.todo': [16, 16],
       'fld.chest.open': [16, 16],
     });
     expect(Object.keys(shapes).some((key) => key.startsWith('ico.'))).toBe(false);
     expect(toDataURL).not.toHaveBeenCalled();
-    const icon = iconUrl('cmd-skill');
+    const icon = iconUrl('cmd-item');
     expect(icon).toMatch(/^data:image\/svg\+xml/);
-    expect(iconUrl('cmd-skill')).toBe(icon);
+    expect(iconUrl('cmd-item')).toBe(icon);
     expect(iconUrl('unknown-name')).toBeNull();
     expect(getContext).not.toHaveBeenCalled();
     expect(toDataURL).not.toHaveBeenCalled();
@@ -113,4 +113,16 @@ it('歩行と攻撃は透明な領域を共有し、コマの時間と寸法だ�
   } finally {
     vi.unstubAllGlobals();
   }
+});
+
+it('戦闘と音声の旧記号を持たず、名所と道具の共通記号は残す', () => {
+  for (const key of ['cmd-scan', 'cmd-attack', 'cmd-skill', 'cmd-flee', 'cmd-recruit', 'speaker'])
+    expect(ICONS[key], key).toBeUndefined();
+  expect(ICONS.star).toBeDefined();
+  expect(ICONS['cmd-item']).toBeDefined();
+});
+
+it('メニューのSVGで置き換えた操作・施設の旧記号を保持しない', () => {
+  for (const key of ['cmd-swap', 'coin', 'map', 'warp']) expect(ICONS[key], key).toBeUndefined();
+  expect(Object.keys(ICONS).filter((key) => key.startsWith('role-'))).toEqual([]);
 });

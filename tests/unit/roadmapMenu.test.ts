@@ -10,6 +10,7 @@ import type {
   RoadmapTodayItem,
   RoadmapViewModel,
 } from '../../src/shared/menuModel';
+import { menuTabs } from '../../src/scenes/overworld/menuEntries';
 import { MenuOverlay } from '../../src/ui/field/MenuOverlay';
 import { RoadmapGraph } from '../../src/ui/field/RoadmapGraph';
 import { setDictionary, type I18nDict } from '../../src/ui/i18n';
@@ -247,7 +248,7 @@ async function showRoadmap(
     render(
       h(MenuOverlay, {
         tab: 'roadmap',
-        tabs: [{ key: 'roadmap', label: 'がくしゅう', icon: 'star' }],
+        tabs: [{ key: 'roadmap', label: 'がくしゅう' }],
         entries: [],
         roadmap: nodes,
         roadmapView: options.roadmapView,
@@ -272,6 +273,37 @@ async function showRoadmap(
     await act(async () => container.querySelector<HTMLButtonElement>('.nq-menu-card')!.click());
   return container;
 }
+it('復習ノートを開けない時は、絵を読み込まず問題文と解説を表示する', async () => {
+  const container = document.createElement('div');
+  document.body.append(container);
+  const getIcon = vi.fn(() => 'unneeded.png');
+  await act(async () =>
+    render(
+      h(MenuOverlay, {
+        tab: 'mistakes',
+        tabs: menuTabs(1),
+        entries: [{ key: 'q', name: '1 + 2', known: true, lines: [], blurb: '答えは3', getIcon }],
+        initialHome: false,
+        empty: '',
+        message: null,
+        onTab: vi.fn(),
+        onBag: vi.fn(),
+        onAct: vi.fn(),
+        onRoadmapSelect: vi.fn(),
+        onSettings: vi.fn(),
+        onSave: vi.fn(),
+        onClose: vi.fn(),
+      }),
+      container,
+    ),
+  );
+  expect(container.querySelector('.nq-mistake-list')?.textContent).toContain('1 + 2');
+  expect(container.querySelector('.nq-mistake-info')?.textContent).toContain('答えは3');
+  expect(getIcon).not.toHaveBeenCalled();
+  expect(container.querySelector('.nq-party-art, .nq-mistake-menu img')).toBeNull();
+  expect(container.querySelector('.nq-menu-section-title svg')).not.toBeNull();
+});
+
 it('ロードマップはホームで集計せず、学習カテゴリを開くときだけ集計する', async () => {
   const buildView = vi.fn(() => ({ nodes, todayPlan: { items: [], allComplete: false } }));
   const home = await showRoadmap(vi.fn(), true, false, { roadmapView: buildView, stayHome: true });
@@ -563,6 +595,7 @@ describe('学習ロードマップの単元選択', () => {
 
     expect(onRoadmapSelect).not.toHaveBeenCalled();
     expect(unit!.hasAttribute('aria-pressed')).toBe(false);
+    expect(container.querySelector('.nq-roadmap-node-tags, .nq-roadmap-meter')).toBeNull();
     expect(unit!.getAttribute('aria-label')).toContain('えらんでいる');
     const selection = container.querySelector<HTMLElement>('.nq-roadmap-selection')!;
     expect(selection.textContent).toContain('10までのかず');

@@ -1,3 +1,4 @@
+import { finishBuild } from './finishBuild';
 import * as T from 'three';
 import town from '../../maps/aomori-town.json';
 import { createRng } from '../../src/core/rng';
@@ -106,7 +107,7 @@ function plaza(ctx: CanvasRenderingContext2D) {
   ctx.restore();
 }
 
-function paintTown() {
+function* paintTown() {
   const canvas = document.createElement('canvas');
   const unit = matchMedia('(pointer: coarse)').matches ? 28 : 44;
   canvas.width = span * unit;
@@ -129,6 +130,7 @@ function paintTown() {
     return brush;
   });
   for (let i = 0; i < 2100; i++) {
+    if (i % 128 === 0) yield;
     const x = left + rng.next() * span;
     const z = left + rng.next() * depth;
     const r = 0.65 + rng.next() * 2.1;
@@ -142,6 +144,7 @@ function paintTown() {
   ctx.fillStyle = '#f4d291';
   ctx.fill();
   for (let i = 0; i < 16500; i++) {
+    if (i % 512 === 0) yield;
     const x = rng.next() * (width + 20) - 10,
       z = rng.next() * (height + 10);
     const r = 0.022 + rng.next() * 0.085;
@@ -200,6 +203,7 @@ function paintTown() {
   ctx.save();
   ctx.clip(mask);
   for (let row = 0; row < (height + margin) * 3; row++) {
+    if (row % 12 === 0) yield;
     const z = row / 3 - 0.5;
     for (let x = -0.5; x < width;) {
       const w = 0.44 + rng.next() * 0.35;
@@ -230,10 +234,16 @@ function paintTown() {
   return texture;
 }
 
-export function buildTownGround() {
-  const material = new T.MeshLambertMaterial({ map: paintTown() });
+export function buildTownGround(...args: Parameters<typeof prepareTownGround>) {
+  return finishBuild(prepareTownGround(...args));
+}
+
+export function* prepareTownGround() {
+  const material = new T.MeshLambertMaterial({ map: yield* paintTown() });
+  yield;
   const ground = new T.Mesh(townGroundGeometry(), material);
   ground.receiveShadow = true;
+  yield;
   const river = townWater();
   return { ground, material, river };
 }

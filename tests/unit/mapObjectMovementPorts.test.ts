@@ -36,13 +36,11 @@ function displayObject(x: number, y: number) {
 function harness() {
   const tileSize = 16;
   const sprite = displayObject(24, 24);
-  const shadow = displayObject(24, 30);
   const object: ScriptedMapObject = {
     key: 'npc-guide',
     tile: 11,
     facing: 'down',
     sprite,
-    shadow,
     moving: false,
     nextMoveAt: 0,
   };
@@ -68,11 +66,10 @@ function harness() {
     animateWalk: async ({ object: moving, toX, toY, onProgress }) => {
       onProgress(0.75);
       moving.sprite.setPosition(toX, toY);
-      moving.shadow.setPosition(toX, toY + 6);
     },
   };
   const ports = createMapObjectMovementPorts(scene);
-  return { blocked, delay, emote, object, objects, ports, scene, shadow, sprite };
+  return { blocked, delay, emote, object, objects, ports, scene, sprite };
 }
 
 describe('map object movement scene ports', () => {
@@ -99,7 +96,6 @@ describe('map object movement scene ports', () => {
     expect([...h.blocked]).toEqual([12]);
     expect(h.sprite.x).toBe(40);
     expect(h.sprite.visible).toBe(true);
-    expect(h.shadow.visible).toBe(true);
     expect(h.emote).toHaveBeenCalledWith(h.object, '!', expect.any(AbortSignal));
     expect(h.delay).toHaveBeenCalledWith(40, expect.any(AbortSignal));
     expect(h.object.moving).toBe(false);
@@ -144,7 +140,6 @@ describe('map object movement scene ports', () => {
       animateWalk: async ({ object, toX, toY, onProgress, signal }) => {
         onProgress(0.75);
         object.sprite.setPosition(toX, toY);
-        object.shadow.setPosition(toX, toY + 6);
         controller.abort(new Error('scene shutdown'));
         signal.throwIfAborted();
       },
@@ -159,7 +154,7 @@ describe('map object movement scene ports', () => {
     expect([...h.objects.keys()]).toEqual([11]);
     expect([...h.blocked]).toEqual([11]);
     expect(h.sprite.x).toBe(24);
-    expect(h.shadow.y).toBe(30);
+    expect(h.sprite.y).toBe(24);
   });
 
   it('対象が見つからない場合はcleanupで例外を重ねず、元の診断を返す', async () => {
