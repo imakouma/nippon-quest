@@ -16,14 +16,12 @@ function questionSets() {
 }
 
 export function duplicateQuestionImages(questions: unknown): Map<string, string> {
-  const images = new Set<string>();
   // SVGの説明が違うときは、すべての利用元で説明がimgのaltに残る場合だけ絵を共用する。
   const captions = new Map<string, string[]>();
   function collect(value: unknown, caption = ''): void {
     if (typeof value === 'string' && /^questions\/.+\.(?:svg|png|jpe?g|webp|gif|avif)$/i.test(value)) {
       if (value.includes('\\') || value.split('/').includes('..'))
         throw new Error('教材画像のパスが不正です ' + value);
-      images.add(value);
       const refs = captions.get(value) ?? [];
       refs.push(caption);
       captions.set(value, refs);
@@ -47,8 +45,8 @@ export function duplicateQuestionImages(questions: unknown): Map<string, string>
   const first = new Map<string, string>();
   const drawings = new Map<string, string>();
   const duplicates = new Map<string, string>();
-  const needsApple = images.delete(apple);
-  const paths = [...images].sort();
+  const needsApple = captions.delete(apple);
+  const paths = [...captions.keys()].sort();
   if (needsApple) paths.unshift(apple);
   for (const path of paths) {
     const bytes = readFileSync(join('assets', path));
@@ -70,7 +68,6 @@ export function duplicateQuestionImages(questions: unknown): Map<string, string>
 
 /** 生成済みの教科データや旧版から昇格した問題の書き出しにも同じ規則を使う。 */
 export function sharedQuestionImages(questions: unknown) {
-  const drawings = new Map<string, string>();
   const duplicates = duplicateQuestionImages(questions);
   return (_key: string, value: unknown) =>
     typeof value === 'string' ? (duplicates.get(value) ?? value) : value;
