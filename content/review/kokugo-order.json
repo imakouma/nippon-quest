@@ -930,14 +930,24 @@
       "unit": "kokugo.g5.writing-with-evidence",
       "grade": 5,
       "basic": ["kokugo.g5.writing-with-evidence.0002", "kokugo.g5.writing-with-evidence.0004"],
-      "standard": ["kokugo.g5.writing-with-evidence.0001", "kokugo.g5.writing-with-evidence.0003"],
+      "standard": [
+        "kokugo.g5.writing-with-evidence.0001",
+        "kokugo.g5.writing-with-evidence.0003",
+        "source.kokugo.g5.jpn-5-1.ff233b523375",
+        "source.kokugo.g5.jpn-5-1.0404203998b7",
+        "source.kokugo.g5.jpn-5-1.c49ae7d83d53"
+      ],
       "applied": ["kokugo.g5.writing-with-evidence.0006", "kokugo.g5.writing-with-evidence.0005"],
       "rationale": "意見文の構成と引用の基本から根拠選び・事実意見の区別、提案のまとめと文章全体の推敲へ。"
     },
     {
       "unit": "kokugo.g6.discussion-consensus",
       "grade": 6,
-      "basic": ["kokugo.g6.discussion-consensus.0001", "kokugo.g6.discussion-consensus.0003"],
+      "basic": [
+        "kokugo.g6.discussion-consensus.0001",
+        "kokugo.g6.discussion-consensus.0003",
+        "source.kokugo.g6.jpn-6-1.68ef1a89a601"
+      ],
       "standard": ["kokugo.g6.discussion-consensus.0005", "kokugo.g6.discussion-consensus.0006"],
       "applied": ["kokugo.g6.discussion-consensus.0002", "kokugo.g6.discussion-consensus.0004"],
       "rationale": "記録と比較の観点を先に、根拠確認の質問・結論記録、共通条件を踏まえる合意案と司会の論点整理へ。"
@@ -1024,8 +1034,13 @@
     {
       "unit": "kokugo.g6.writing-quotation-argument",
       "grade": 6,
-      "basic": ["kokugo.g6.writing-quotation-argument.0001"],
-      "standard": ["kokugo.g6.writing-quotation-argument.0002", "kokugo.g6.writing-quotation-argument.0005"],
+      "basic": ["kokugo.g6.writing-quotation-argument.0001", "source.kokugo.g6.jpn-6-1.7f0ac7b47b32"],
+      "standard": [
+        "kokugo.g6.writing-quotation-argument.0002",
+        "kokugo.g6.writing-quotation-argument.0005",
+        "source.kokugo.g6.jpn-6-1.0b6878ef363b",
+        "source.kokugo.g6.jpn-6-1.71679bdc96e2"
+      ],
       "applied": [
         "kokugo.g6.writing-quotation-argument.0003",
         "kokugo.g6.writing-quotation-argument.0004",

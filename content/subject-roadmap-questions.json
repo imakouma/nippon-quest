@@ -4602,9 +4602,6 @@
     "kokugo.g5.kanji-writing.0191",
     "kokugo.g5.kanji-writing.0192",
     "kokugo.g5.kanji-writing.0193",
-    "source.kokugo.g5.jpn-5-1.ff233b523375",
-    "source.kokugo.g5.jpn-5-1.0404203998b7",
-    "source.kokugo.g5.jpn-5-1.c49ae7d83d53",
     "legacy.kokugo.g5.jpn-5-1.072f103e43e5",
     "legacy.kokugo.g5.jpn-5-1.0c504afc91c3",
     "legacy.kokugo.g5.jpn-5-1.1b36b655bcc0",
@@ -4979,7 +4976,10 @@
     "kokugo.g5.writing-with-evidence.0003",
     "kokugo.g5.writing-with-evidence.0004",
     "kokugo.g5.writing-with-evidence.0005",
-    "kokugo.g5.writing-with-evidence.0006"
+    "kokugo.g5.writing-with-evidence.0006",
+    "source.kokugo.g5.jpn-5-1.ff233b523375",
+    "source.kokugo.g5.jpn-5-1.0404203998b7",
+    "source.kokugo.g5.jpn-5-1.c49ae7d83d53"
   ],
   "rika.g5.legacy-sci-5-1": [
     "legacy.rika.g5.sci-5-1.01912a22da6a",
@@ -5404,7 +5404,8 @@
     "kokugo.g6.discussion-consensus.0003",
     "kokugo.g6.discussion-consensus.0004",
     "kokugo.g6.discussion-consensus.0005",
-    "kokugo.g6.discussion-consensus.0006"
+    "kokugo.g6.discussion-consensus.0006",
+    "source.kokugo.g6.jpn-6-1.68ef1a89a601"
   ],
   "kokugo.g6.legacy-jpn-6-1": [
     "kokugo.g6.kanji-kunyomi.0001",
@@ -5980,10 +5981,6 @@
     "kokugo.g6.kanji-writing.0189",
     "kokugo.g6.kanji-writing.0190",
     "kokugo.g6.kanji-writing.0191",
-    "source.kokugo.g6.jpn-6-1.0b6878ef363b",
-    "source.kokugo.g6.jpn-6-1.71679bdc96e2",
-    "source.kokugo.g6.jpn-6-1.68ef1a89a601",
-    "source.kokugo.g6.jpn-6-1.7f0ac7b47b32",
     "legacy.kokugo.g6.jpn-6-1.09dd1ee86d54",
     "legacy.kokugo.g6.jpn-6-1.0ac5990000a7",
     "legacy.kokugo.g6.jpn-6-1.0d4ed48fef4b",
@@ -6287,7 +6284,10 @@
     "kokugo.g6.writing-quotation-argument.0003",
     "kokugo.g6.writing-quotation-argument.0004",
     "kokugo.g6.writing-quotation-argument.0005",
-    "kokugo.g6.writing-quotation-argument.0006"
+    "kokugo.g6.writing-quotation-argument.0006",
+    "source.kokugo.g6.jpn-6-1.0b6878ef363b",
+    "source.kokugo.g6.jpn-6-1.71679bdc96e2",
+    "source.kokugo.g6.jpn-6-1.7f0ac7b47b32"
   ],
   "rika.g6.legacy-sci-6-1": [
     "legacy.rika.g6.sci-6-1.2c883f99756a",
