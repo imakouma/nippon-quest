@@ -603,6 +603,19 @@
       "diagnosticValue": 0.7,
       "reviewStatus": "source-checked",
       "misconceptionSignals": []
+    },
+    {
+      "questionId": "source.kokugo.g6.jpn-6-1.68ef1a89a601",
+      "concepts": [
+        {
+          "conceptId": "kokugo.g6.concept.discussion-consensus",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.7,
+      "reviewStatus": "source-checked",
+      "misconceptionSignals": []
     }
   ]
 }

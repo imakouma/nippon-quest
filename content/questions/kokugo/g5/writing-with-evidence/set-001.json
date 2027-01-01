@@ -190,5 +190,110 @@
       "shuffle": true
     },
     "explanation": "結[むす]びでは、示[しめ]した事実[じじつ]や理由[りゆう]を受[う]けて提案[ていあん]をまとめる。"
+  },
+  {
+    "id": "source.kokugo.g5.jpn-5-1.ff233b523375",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.writing-with-evidence",
+    "tags": [
+      "source:yasuoka-docx",
+      "review:pending-human"
+    ],
+    "payload": {
+      "prompt": "次の文のうち、「事実（実際にあったこと）」を書いているものはどれですか。",
+      "choices": [
+        {
+          "id": "a",
+          "text": "アンケートでは、30人中20人が賛成した。"
+        },
+        {
+          "id": "b",
+          "text": "私はこの結果にとてもおどろいた。"
+        },
+        {
+          "id": "c",
+          "text": "学校はこの案を採用すべきだと思う。"
+        },
+        {
+          "id": "d",
+          "text": "もっと多くの人が賛成するはずだ。"
+        }
+      ],
+      "answer": "a",
+      "shuffle": true
+    },
+    "explanation": "誰が見ても変わらないデータや出来事を「事実」といいます。"
+  },
+  {
+    "id": "source.kokugo.g5.jpn-5-1.0404203998b7",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.writing-with-evidence",
+    "tags": [
+      "source:yasuoka-docx",
+      "review:pending-human"
+    ],
+    "payload": {
+      "prompt": "次の文のうち、「意見（自分の主張や考え）」を書いているものはどれですか。",
+      "choices": [
+        {
+          "id": "a",
+          "text": "今日は朝から大雨が降っている。"
+        },
+        {
+          "id": "b",
+          "text": "図書室には本が3000冊ある。"
+        },
+        {
+          "id": "c",
+          "text": "学校に植物を増やす方がよいと考える。"
+        },
+        {
+          "id": "d",
+          "text": "昨日の給食はカレーだった。"
+        }
+      ],
+      "answer": "c",
+      "shuffle": true
+    },
+    "explanation": "「〜すべきだ」「〜の方がよいと考える」など、自分の主張を述べるものを「意見」といいます。"
+  },
+  {
+    "id": "source.kokugo.g5.jpn-5-1.c49ae7d83d53",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 5,
+    "unit": "kokugo.g5.writing-with-evidence",
+    "tags": [
+      "source:yasuoka-docx",
+      "review:pending-human"
+    ],
+    "payload": {
+      "prompt": "次の文のうち、「感想（心で感じたこと）」を書いているものはどれですか。",
+      "choices": [
+        {
+          "id": "a",
+          "text": "富士山は日本で一番高い山だ。"
+        },
+        {
+          "id": "b",
+          "text": "頂上からの景色を見て、とても感動した。"
+        },
+        {
+          "id": "c",
+          "text": "登山道をもっと整備するべきだ。"
+        },
+        {
+          "id": "d",
+          "text": "毎年多くの人が富士山に登る。"
+        }
+      ],
+      "answer": "b",
+      "shuffle": true
+    },
+    "explanation": "出来事に対して「うれしかった」「おどろいた」など、心に浮かんだ思いを「感想」といいます。"
   }
 ]

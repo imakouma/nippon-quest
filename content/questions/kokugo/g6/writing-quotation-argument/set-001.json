@@ -190,5 +190,110 @@
       "shuffle": true
     },
     "explanation": "交流した意見を目的に照らして選び、自分の文章を改善する。"
+  },
+  {
+    "id": "source.kokugo.g6.jpn-6-1.0b6878ef363b",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.writing-quotation-argument",
+    "tags": [
+      "source:yasuoka-docx",
+      "review:pending-human"
+    ],
+    "payload": {
+      "prompt": "次の文のうち、客観的な「事実」を表す文末表現として適切なものはどれですか。",
+      "choices": [
+        {
+          "id": "a",
+          "text": "～にちがいない。"
+        },
+        {
+          "id": "b",
+          "text": "～である。"
+        },
+        {
+          "id": "c",
+          "text": "～すべきだ。"
+        },
+        {
+          "id": "d",
+          "text": "～と考える。"
+        }
+      ],
+      "answer": "b",
+      "shuffle": true
+    },
+    "explanation": "「～である」「～している」は、だれが見ても変わらない客観的な「事実」を表すときに使います。"
+  },
+  {
+    "id": "source.kokugo.g6.jpn-6-1.71679bdc96e2",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.writing-quotation-argument",
+    "tags": [
+      "source:yasuoka-docx",
+      "review:pending-human"
+    ],
+    "payload": {
+      "prompt": "次の文のうち、筆者の「意見」を表す文末表現として適切なものはどれですか。",
+      "choices": [
+        {
+          "id": "a",
+          "text": "～という結果が出た。"
+        },
+        {
+          "id": "b",
+          "text": "～であることがわかった。"
+        },
+        {
+          "id": "c",
+          "text": "～の記録が残っている。"
+        },
+        {
+          "id": "d",
+          "text": "～すべきだと考える。"
+        }
+      ],
+      "answer": "d",
+      "shuffle": true
+    },
+    "explanation": "「～と考える」「～すべきだ」は、筆者の主張や感想などの「意見」を表すときに使います。"
+  },
+  {
+    "id": "source.kokugo.g6.jpn-6-1.7f0ac7b47b32",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.writing-quotation-argument",
+    "tags": [
+      "source:yasuoka-docx",
+      "review:pending-human"
+    ],
+    "payload": {
+      "prompt": "説得力のある意見文を書くときの、基本的な文章構成の順序はどれですか。",
+      "choices": [
+        {
+          "id": "a",
+          "text": "本論 → 結論 → 序論"
+        },
+        {
+          "id": "b",
+          "text": "序論 → 結論 → 本論"
+        },
+        {
+          "id": "c",
+          "text": "結論 → 序論 → 本論"
+        },
+        {
+          "id": "d",
+          "text": "序論 → 本論 → 結論"
+        }
+      ],
+      "answer": "d",
+      "shuffle": true
+    },
+    "explanation": "自分の考えを明確に伝えるためには、「序論」で問題提起し、「本論」で事実やデータを提示し、「結論」で主張をまとめる構成が効果的です。"
   }
 ]
