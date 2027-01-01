@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { content } from './helpers';
-import { itemIconUrl } from '../../src/rendering/itemIcons';
+import { itemModel } from '../../src/rendering/collection/items';
+import { geometryOf } from './collectionMeshes';
 import { hasItemIllustration, itemIconDesign } from '../../src/rendering/itemIconDesign';
 import { NQ, NQ48 } from '../../src/rendering/palette';
 import { Box3, Mesh, Vector3 } from 'three';
@@ -14,43 +15,24 @@ function illustratedItem({ id, kind }: Item) {
 }
 
 describe('アイテムのアイコン', () => {
-  it('道具と特産品を、拡大しても滑らかなベクトル画像として描画する', async () => {
+  it('消耗品・素材445種類は本編の色と形に対応した立体で、同じ造形の使い回しがない', async () => {
     const c = await content();
-    const art = new Set<string>();
+    const models = new Map<string, string>();
     for (const item of c.items.values()) {
       if (isEquip(item)) continue;
-      const url = itemIconUrl(item);
-      expect(url, item.id).toMatch(/^data:image\/svg\+xml,/);
-      const svg = decodeURIComponent(url.slice(url.indexOf(',') + 1));
-      expect(svg, item.id).toContain('<radialGradient');
-      expect(svg, item.id).not.toMatch(/undefined|NaN|<image|<script|crispEdges/);
-      art.add(url);
+      const shape = geometryOf(itemModel(illustratedItem(item)), item.id);
+      expect(models.get(shape), item.id).toBeUndefined();
+      models.set(shape, item.id);
     }
-    expect(art.size).toBeGreaterThan(120);
-    for (const ids of [
-      ['mana-shizuku', 'mana-mizu', 'mana-drink', 'mana-elixir'],
-      [
-        'knowledge-talisman-sansu',
-        'knowledge-talisman-shakai',
-        'knowledge-talisman-eigo',
-        'knowledge-talisman-kokugo',
-        'knowledge-talisman-seikatsu',
-        'knowledge-talisman-rika',
-      ],
-    ]) {
-      const icons = ids.map((id) => itemIconUrl(c.items.get('common-' + id)!));
-      expect(new Set(icons).size).toBe(ids.length);
-    }
+    expect(models.size).toBe(445);
   }, 15000);
-  it('道具の配色は共通色を使い、画像内で使うすべての塗りを定義する', async () => {
+  it('道具の配色は共通色を使う', async () => {
     const c = await content();
     const palette = new Set<string>(NQ48);
     for (const item of c.items.values()) {
       if (isEquip(item)) continue;
       const { pal } = itemIconDesign(illustratedItem(item));
       for (const color of Object.values(pal)) expect(palette.has(color), item.id).toBe(true);
-      const svg = decodeURIComponent(itemIconUrl(item));
-      for (const [, id] of svg.matchAll(/url\(#([^)]+)\)/g)) expect(svg, item.id).toContain(`id="${id}"`);
     }
   });
 
@@ -91,9 +73,8 @@ describe('アイテムのアイコン', () => {
     const c = await content();
     const ids = ['shizuku', 'mizu', 'drink', 'elixir'];
     const silhouettes = ids.map((id) => {
-      const svg = decodeURIComponent(itemIconUrl(c.items.get(`common-mana-${id}`)!));
-      // 色・グラデーションの違いでなく、道具の図形を比較する。
-      return svg.split('</defs>')[1]!.replace(/(?:fill|stroke)="[^"]+"/g, '');
+      const item = illustratedItem(c.items.get(`common-mana-${id}`)!);
+      return geometryOf(itemModel(item), item.id, false);
     });
     expect(new Set(silhouettes).size).toBe(ids.length);
   });

@@ -11,7 +11,6 @@ import type { QuestionBank } from '../../questions/engine';
 import { BARBER_HAIR_COLOR_COUNT, BARBER_HAIR_STYLE_COUNT } from '../../shared/haruAppearance';
 import type { MenuEntry, MenuHomeKey, MenuTab } from '../../shared/menuModel';
 import { t, tOpt } from '../../ui/i18n';
-import { existingAssetUrl } from '../../rendering/assetCatalog';
 import { itemIconUrl } from '../../rendering/itemIcons';
 import { monsterCatalog, plannedEvolutionForms, specialtyCatalog } from './catalogs';
 import { dexRegionOf } from './geography';
@@ -339,7 +338,6 @@ export function buildMenuView(input: MenuViewInput): MenuView {
           effect: t('field.treasureEffect', {
             p: Math.round((progress?.rate ?? 0) * 10000) / 100,
           }),
-          crest: existingAssetUrl(`treasures/${area.id}.webp`),
         },
         lines: known
           ? [

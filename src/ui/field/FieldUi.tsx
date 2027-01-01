@@ -1,3 +1,6 @@
+import { CollectionPicture } from './CollectionPicture';
+import { portrait } from '../../rendering/collection/portrait';
+import { motifScene } from '../../rendering/motifArt';
 import type { GameState } from '../../core/state/schema';
 /**
  * フィールドの DOM 部品：地図ボタン（HUD）、移動したときの場所の名前、名所のカットイン。
@@ -215,7 +218,8 @@ export interface LandmarkCutinProps {
   name: string;
   kind: string;
   kindLabel: string;
-  /** 発見時のイラスト。無ければ種類のアイコン */
+  /** 発見時の3Dモデル。名所のみフィールド模型を遅延読込 */
+  motifId?: string;
   image?: string;
   /** 絵が無いときのアイコン（省略時は名所の種類 motif-<kind>。宝箱の中身は chest） */
   icon?: string;
@@ -223,9 +227,32 @@ export interface LandmarkCutinProps {
 }
 
 /** 名所・特産品・宝箱の中身を見つけたときのカットイン（タップで早送り） */
-export function LandmarkCutin({ title, name, kind, kindLabel, image, icon, onDone }: LandmarkCutinProps) {
+export function LandmarkCutin({
+  title,
+  name,
+  kind,
+  kindLabel,
+  image,
+  motifId,
+  icon,
+  onDone,
+}: LandmarkCutinProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const [imgOk, setImgOk] = useState(!!image);
+  const [picture, setPicture] = useState(image);
+  useEffect(() => {
+    if (image || !motifId || !motifScene({ id: motifId })) return;
+    let current = true;
+    void import('../../rendering/motifArt/discovery')
+      .then(({ motifModel }) => {
+        if (current) setPicture(portrait('site:' + motifId, () => motifModel(motifId), 224, -0.31, 0.41));
+      })
+      .catch(() => {
+        if (current) setPicture(undefined);
+      });
+    return () => {
+      current = false;
+    };
+  }, [image, motifId]);
   const done = useOnce(onDone);
   const announcement = [title, name, kindLabel].map(displayText).join(' ');
   useEffect(() => {
@@ -249,8 +276,8 @@ export function LandmarkCutin({ title, name, kind, kindLabel, image, icon, onDon
       <div class="nq-cutin-band">
         <div class="nq-win nq-cutin-card">
           <div class="nq-cutin-pic">
-            {imgOk && image ? (
-              <img src={image} alt="" onError={() => setImgOk(false)} />
+            {picture ? (
+              <CollectionPicture src={picture} onError={() => setPicture(undefined)} />
             ) : (
               <GameIcon name={icon ?? `motif-${kind}`} scale={9} />
             )}

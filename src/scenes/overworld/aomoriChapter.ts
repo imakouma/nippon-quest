@@ -1,10 +1,5 @@
 import type Phaser from 'phaser';
-import {
-  aomoriBranchIllustration,
-  aomoriPaperAddition,
-  illustratedAomoriLines,
-  aomoriRegionalPaper,
-} from './aomoriPaper';
+import { aomoriBranchShot, aomoriPaperAddition, stagedAomoriLines, aomoriRegionalPaper } from './aomoriPaper';
 import { t } from '../../ui/i18n';
 import script from '../../../content/story/aomori-field-story.json';
 import { rewardAreaBoss, markDone } from '../../core/progression/eventReward';
@@ -334,20 +329,20 @@ export async function visitAomoriStoryPlace(
       )
         return;
       const [festival, morning] = chapter.after;
-      const morningImage = aomoriBranchIllustration(90, game);
+      const morningShot = aomoriBranchShot(90, game);
       if (festival)
         await (field.night ?? field.talk)([
-          ...illustratedAomoriLines(aomoriBranchIllustration(184, game), aomoriPaperAddition(184)),
-          ...illustratedAomoriLines(aomoriBranchIllustration(89, game), beats([festival])),
+          ...stagedAomoriLines(aomoriBranchShot(184, game), aomoriPaperAddition(184)),
+          ...stagedAomoriLines(aomoriBranchShot(89, game), beats([festival])),
         ]);
-      if (morning) await field.talk(illustratedAomoriLines(morningImage, beats([morning])));
+      if (morning) await field.talk(stagedAomoriLines(morningShot, beats([morning])));
       const current = field.gs();
       if (current) {
         const { state, awarded } = rewardAreaBoss(current, 'aomori');
         field.setGame(state);
         const lines = [{ text: t('field.aomoriRoute.borderNowOpen') }];
         if (awarded > 0) lines.push({ text: t('field.trialCoreReward', { n: awarded }) });
-        await field.talk(illustratedAomoriLines(morningImage, lines));
+        await field.talk(stagedAomoriLines(morningShot, lines));
       }
       return;
     }
