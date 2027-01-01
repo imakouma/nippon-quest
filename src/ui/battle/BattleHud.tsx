@@ -4,6 +4,7 @@ import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { SubjectChip } from '../chips';
 import { t } from '../i18n';
+import { MenuIcon } from '../MenuIcon';
 import { PixelIcon } from '../PixelIcon';
 import { QuestionFrame } from '../QuestionFrame';
 import { RubyLabel } from '../RubyLabel';
@@ -23,20 +24,10 @@ import './orchard.css';
 /** auto メッセージを読み終えてから次へ進むまで */
 const AUTO_ADVANCE_MS = 1100;
 
-// ───────────────────────── 小さな部品 ─────────────────────────
-
-function Heart({ broken = false }: { broken?: boolean }) {
-  return (
-    <span class={`nq-heart ${broken ? 'nq-heart-broken' : ''}`} aria-hidden="true">
-      ♥
-    </span>
-  );
-}
-
 // ───────────────────────── メニュー ─────────────────────────
 
 function Cursor({ on }: { on: boolean }) {
-  return <span class="nq-cur">{on ? <Heart /> : null}</span>;
+  return <span class="nq-cur">{on && <MenuIcon name="chevron" size={20} />}</span>;
 }
 
 function backToCommands(store: HudStore): void {
@@ -89,7 +80,7 @@ function MenuHead({
   store,
   extra,
 }: {
-  icon: string;
+  icon: 'bag' | 'party';
   title: string;
   store: HudStore;
   extra?: JSX.Element;
@@ -97,7 +88,7 @@ function MenuHead({
   return (
     <div class="nq-menu-head">
       <span class="nq-menu-title">
-        <PixelIcon name={icon} scale={3} />
+        <MenuIcon name={icon} size={24} />
         <RubyLabel text={title} />
       </span>
       {extra}
@@ -112,7 +103,7 @@ function ItemList({ s, store }: { s: HudState; store: HudStore }) {
   const focus = s.items[s.cursor];
   return (
     <div class="nq-win nq-menu nq-menu-items">
-      <MenuHead icon="cmd-item" title={t('cmd.item')} store={store} />
+      <MenuHead icon="bag" title={t('cmd.item')} store={store} />
       <div class="nq-menu-layout">
         {s.items.length === 0 ? (
           <p class="nq-menu-empty">{t('battle.noItems')}</p>
@@ -164,7 +155,7 @@ function ItemList({ s, store }: { s: HudState; store: HudStore }) {
 function SwapList({ s, store }: { s: HudState; store: HudStore }) {
   return (
     <div class="nq-win nq-menu nq-menu-swap">
-      <MenuHead icon="cmd-swap" title={t('cmd.swap')} store={store} />
+      <MenuHead icon="party" title={t('cmd.swap')} store={store} />
       {s.swaps.length === 0 ? (
         <p class="nq-menu-empty">{t('battle.noPartner')}</p>
       ) : (
@@ -272,9 +263,9 @@ function Banner({ b }: { b: BannerView }) {
       aria-atomic="true"
     >
       <div class="nq-band-text">
-        {b.kind === 'perfect' && <PixelIcon name="star" scale={4} />}
+        {b.kind === 'perfect' && <MenuIcon name="star" size={24} />}
         <RubyLabel text={b.text} />
-        {b.kind === 'perfect' && <PixelIcon name="star" scale={4} />}
+        {b.kind === 'perfect' && <MenuIcon name="star" size={24} />}
       </div>
       {b.sub && (
         <div class="nq-banner-sub">
@@ -380,7 +371,7 @@ export function BattleHud({ store }: { store: HudStore }) {
           </p>
           {tw.done && waits(visibleMessage) && (
             <span class="nq-box-next" aria-label={t('battle.tapToAdvance')}>
-              ▼
+              <MenuIcon name="chevron" size={18} />
             </span>
           )}
         </div>

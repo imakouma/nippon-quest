@@ -1,4 +1,4 @@
-import { PixelIcon } from '../PixelIcon';
+import { MenuIcon } from '../MenuIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
 
@@ -10,11 +10,11 @@ export interface ContextActionView {
   onActivate: () => void;
 }
 
-const ICONS: Record<ContextActionKind, string> = {
-  talk: 'role-talk',
-  inspect: 'star',
+const ICONS = {
+  talk: 'talk',
+  inspect: 'monsters',
   open: 'chest',
-};
+} as const;
 
 export function ContextActionButton({ action }: { action: ContextActionView | null }) {
   if (!action) return null;
@@ -33,7 +33,7 @@ export function ContextActionButton({ action }: { action: ContextActionView | nu
         if (!event.repeat) action.onActivate();
       }}
     >
-      <PixelIcon name={ICONS[action.kind]} scale={4} />
+      <MenuIcon name={ICONS[action.kind]} size={32} />
       <RubyLabel text={action.label} />
     </button>
   );

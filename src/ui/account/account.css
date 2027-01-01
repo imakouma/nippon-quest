@@ -21,7 +21,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  border-bottom: 2px solid #8d98b7;
+  border-bottom: 1px solid #cbdcff33;
   padding-bottom: 12px;
 }
 .nq-account h2 {
@@ -44,7 +44,8 @@
 .nq-account button {
   min-height: 48px;
   padding: 8px 16px;
-  border: 2px solid #f6e7c1;
+  border: var(--nq-menu-edge);
+  border-radius: 18px;
   background: #315c94;
   color: #fff;
   font: inherit;
@@ -67,15 +68,17 @@
 .nq-account-slot {
   padding: 12px 16px;
   margin: 16px 0;
-  border: 2px solid #747f9c;
-  background: #18203a;
+  border: var(--nq-menu-edge);
+  border-radius: 16px;
+  background: var(--nq-menu-row);
 }
 .nq-account .nq-account-note {
   color: #d7dbea;
   font-size: 20px;
 }
 .nq-account-confirm {
-  border: 3px solid var(--nq-yellow);
+  border: 2px solid var(--nq-yellow);
+  border-radius: 16px;
   padding: 12px 16px;
   margin: 16px 0;
 }
@@ -93,8 +96,9 @@
   gap: 12px;
   padding: 16px;
   margin-top: 12px;
-  border: 2px solid #747f9c;
-  background: #18203a;
+  border: var(--nq-menu-edge);
+  border-radius: 16px;
+  background: var(--nq-menu-row);
 }
 .nq-account-signin h3 {
   margin: 0;
@@ -104,9 +108,9 @@
 
 .nq-account .nq-account-primary {
   min-height: 56px;
-  background: #f6e7c1;
-  border-color: #fff;
-  color: #18203a;
+  background: var(--nq-menu-gold);
+  border-color: #ffe69a;
+  color: var(--nq-menu-ink);
   padding: 12px 28px;
 }
 .nq-account button:hover:not(:disabled) {
@@ -125,6 +129,7 @@
 }
 .nq-account-badge {
   display: inline-block;
+  border-radius: 10px;
   border: 1px solid currentColor;
   padding: 2px 8px;
   font-size: 20px;

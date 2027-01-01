@@ -1,7 +1,7 @@
 /** 持ち物・配置・詳細を同時に表示し、操作はSceneのcallbackへ渡す。 */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
-import { PixelIcon } from '../PixelIcon';
+import { MenuIcon } from '../MenuIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
 import { playSfx } from '../sfx';
@@ -307,7 +307,7 @@ export function BagOverlay({
       >
         <header class="nq-bag-header">
           <span class="nq-wmap-title">
-            <PixelIcon name="cmd-item" scale={3} />
+            <MenuIcon name="party" />
             {t('field.bagTitle')}
           </span>
           <button type="button" class="nq-back" onClick={onClose}>
@@ -396,14 +396,14 @@ export function BagOverlay({
                       aria-label={displayText(t('field.bagToolsPrevious'))}
                       onClick={() => pouchRef.current?.scrollBy({ left: -150 })}
                     >
-                      ‹
+                      <MenuIcon name="chevron" size={16} />
                     </button>
                     <button
                       type="button"
                       aria-label={displayText(t('field.bagToolsNext'))}
                       onClick={() => pouchRef.current?.scrollBy({ left: 150 })}
                     >
-                      ›
+                      <MenuIcon name="chevron" size={16} />
                     </button>
                   </span>
                 )}

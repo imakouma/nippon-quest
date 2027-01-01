@@ -8,6 +8,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { NQ } from '../../rendering/palette';
 import { t } from '../i18n';
+import { MenuIcon } from '../MenuIcon';
 import { PixelIcon } from '../PixelIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
@@ -305,7 +306,7 @@ function RegionWorldMapOverlay({
               aria-label={t('field.mapPreviousRegion')}
               onClick={() => pickRegion(-1)}
             >
-              ◀
+              <MenuIcon name="chevron" size={24} />
             </button>
             <RubyLabel text={region?.name ?? ''} class="nq-wmap-rname" />
             <button
@@ -314,7 +315,7 @@ function RegionWorldMapOverlay({
               aria-label={t('field.mapNextRegion')}
               onClick={() => pickRegion(1)}
             >
-              ▶
+              <MenuIcon name="chevron" size={24} />
             </button>
           </div>
           <div class="nq-wmap-view">
@@ -374,7 +375,7 @@ function RegionWorldMapOverlay({
               ← {t('field.mapNationBack')}
             </button>
             <span class="nq-wmap-title">
-              <PixelIcon name="map" scale={3} />
+              <MenuIcon name="map" size={24} />
               {t('field.worldMap')}
             </span>
             <button type="button" class="nq-back" onClick={onClose}>
@@ -415,7 +416,7 @@ function RegionWorldMapOverlay({
                 </p>
               )}
               <p class="nq-wmap-row">
-                <PixelIcon name="star" scale={3} />
+                <MenuIcon name="star" size={24} />
                 {t('field.mapStamps')}
                 <span class="nq-wmap-ok">
                   {found}/{area.stamps.length}
@@ -424,7 +425,7 @@ function RegionWorldMapOverlay({
               <ul class="nq-wmap-stamps">
                 {area.stamps.map((s, i) => (
                   <li key={i} class={s.name === null ? 'nq-wmap-yet' : ''}>
-                    <PixelIcon name={s.box ? 'chest' : s.name === null ? 'star-off' : 'star'} scale={2} />
+                    <MenuIcon name={s.box ? 'chest' : 'star'} size={18} />
                     <RubyLabel text={s.name ?? t('field.mapUnknown')} />
                   </li>
                 ))}
@@ -456,7 +457,7 @@ function RegionWorldMapOverlay({
               disabled={region?.status !== 'playable' || !area?.visited}
               onClick={go}
             >
-              <PixelIcon name="warp" scale={3} />
+              <MenuIcon name="warp" size={24} />
               {t('field.mapGo')}
             </button>
             <span class="nq-wmap-keys">{t('field.mapKeys')}</span>
