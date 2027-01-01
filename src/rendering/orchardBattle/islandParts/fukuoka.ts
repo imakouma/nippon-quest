@@ -199,8 +199,10 @@ function ram(light: boolean) {
   body(m, p.paper, [0, 0.804, -0.186], [0.846, 0.647, 0.709], 0.707);
   for (const s of sides)
     for (const t of sides) {
+      m.part(t > 0 ? 12 : 11);
       body(m, p.slate, [s * 0.578, 0.245, t * 0.387], [0.157, 0.264, 0.16], 0.532);
       m.ell(p.ink, s * 0.578, 0.101, t * 0.387 + 0.023, 0.172, 0.107, 0.183);
+      m.part(0);
     }
   circle(12, (x, z, _, i) =>
     body(m, i % 3 ? p.cloud : p.paper, [x * 0.693, 0.774, z * 0.638 - 0.148], [0.324, 0.374, 0.32], 0.621),

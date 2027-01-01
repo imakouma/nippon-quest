@@ -88,6 +88,12 @@ export function connectOrchard(
       dropField();
       curtain.remove();
     },
+    victory() {
+      field?.victory();
+    },
+    levelUp(uid?: string) {
+      field?.levelUp(uid);
+    },
     setGuard(id?: string) {
       field?.setGuard(id);
     },

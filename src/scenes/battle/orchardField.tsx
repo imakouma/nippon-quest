@@ -95,6 +95,14 @@ export function mountField(
       layer.remove();
       root.classList.remove('nq-orchard');
     },
+    levelUp(uid?: string) {
+      if (!uid) field.level('hero');
+      else {
+        const slot = party.findIndex((member) => member.id === uid);
+        if (slot >= 0) field.level(slot);
+      }
+    },
+    victory: field.victory,
     setGuard(id?: string) {
       field?.setGuard(id);
       if (id) layer.dataset.guard = id;
@@ -108,7 +116,7 @@ export function mountField(
     async play(e: BattleEvent) {
       if (e.t === 'act') {
         const skill = e.skillId ? content.skills.get(e.skillId) : undefined;
-        const hero = e.actorId === ally.hero.id || e.targetIds.includes(ally.hero.id);
+        const hero = e.side === 'enemy' ? e.targetIds.includes(ally.hero.id) : e.actorId === ally.hero.id;
         const hit = state().log.find((item) => item.t === 'damage' && item.actionId === e.actionId);
         await field.attack(
           e.side === 'enemy',
@@ -117,6 +125,7 @@ export function mountField(
           e.command === 'defend',
           undefined,
           hero,
+          state().log.some((item) => item.t === 'miss' && item.actionId === e.actionId),
         );
       }
       if (e.t === 'swap') {
@@ -129,7 +138,12 @@ export function mountField(
       if (e.t === 'bossPhase') showPhase(e.phaseIndex);
       if (e.t === 'ko') {
         if (e.side === 'enemy') await field.finish(true);
-        else if (e.targetId !== ally.hero.id && !state().companion) field.hidePartner();
+        else if (e.targetId === ally.hero.id) field.fall('hero');
+        else {
+          const slot = party.findIndex((member) => member.id === e.targetId);
+          if (slot >= 0) field.fall(slot);
+          if (!state().companion) await field.retire();
+        }
       }
     },
   };

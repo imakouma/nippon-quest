@@ -10,7 +10,7 @@ const fleece = 0xfff2de;
 const linen = 0xd9bea0;
 const leather = 0x5e443c;
 const gold = 0xe3a34c;
-const hipHeight = 162;
+export const hipHeight = 162;
 const thighLength = 70;
 const ankleHeight = 32;
 const shinLength = hipHeight - thighLength - ankleHeight;
@@ -233,15 +233,17 @@ function makeArm(torso: T.Group, side: number, skin: number, jacket: number) {
     fleece,
     [0, 0, 0],
   );
-  arm.oval(skin, [0, -127, 1], [12, 19, 13]);
-  for (let i = 0; i < 4; i++) {
-    const t = i - 1.5;
-    arm.oval(skin, [t * 3.1, -141 + t * t, 4 + t * 5.6], [4.3, 12 - t * t, 4.4], t * 0.1);
-  }
-  arm.oval(skin, [-side * 10, -132, 9], [6, 12, 6], -side * 0.24);
   const elbow = arm.finish(shoulder, [0, -72, 0]);
   elbow.geometry.translate(0, 72, 0);
-  return { shoulder, elbow };
+  const hand = gearPart(true);
+  hand.oval(skin, [0, -11, 1], [12, 19, 13]);
+  for (let i = 0; i < 4; i++) {
+    const t = i - 1.5;
+    hand.oval(skin, [t * 3.1, -25 + t * t, 4 + t * 5.6], [4.3, 12 - t * t, 4.4], t * 0.1);
+  }
+  hand.oval(skin, [-side * 10, -16, 9], [6, 12, 6], -side * 0.24);
+  const wrist = hand.finish(elbow, [0, -44, 0]);
+  return { shoulder, elbow, wrist };
 }
 
 function bootCuff() {
@@ -389,9 +391,8 @@ function makeLeg(root: T.Group, side: number, skin: number, { legs, feet }: Hero
   return { hip, knee, ankle };
 }
 
-// Solve the two leg segments for the boot's target, with the knee pointing forward.
 function poseLeg(
-  { hip, knee, ankle }: ReturnType<typeof makeLeg>,
+  leg: ReturnType<typeof makeLeg>,
   height: number,
   stride: number,
   passing: number,
@@ -400,6 +401,19 @@ function poseLeg(
   const lift = Math.max(0, passing) ** 2;
   const toeDown = 0.43 * Math.max(0, -stride) ** 3 - 0.26 * Math.max(0, stride) ** 3;
   const pitch = weight * (toeDown + lift * (0.25 - 0.33 * stride));
+  // Near mid-stance the foot travels backwards at one tile per half-cycle.
+  const forward = weight * ((73 + 14 * passing ** 2) * stride - 7 * stride ** 2 - 9 * lift);
+  placeBoot(leg, height, forward, pitch, 20 * lift * weight);
+}
+
+// Shared by field and battle. Solve the two leg segments for the sole, with the knee facing forward.
+export function placeBoot(
+  { hip, knee, ankle }: { hip: T.Object3D; knee: T.Object3D; ankle: T.Object3D },
+  height: number,
+  forward: number,
+  pitch: number,
+  lift: number,
+) {
   const sin = Math.sin(pitch);
   const cos = Math.cos(pitch);
   // The two bottom rings of the rounded sole roll from heel to toe.
@@ -409,9 +423,7 @@ function poseLeg(
       ankleHeight * cos + 27 * 1.7 * Math.abs(sin),
       (ankleHeight - 2) * cos + 30 * 1.7 * Math.abs(sin),
     );
-  const down = height - sole - 20 * lift * weight;
-  // Near mid-stance the foot travels backwards at one tile per half-cycle.
-  const forward = weight * ((73 + 14 * passing ** 2) * stride - 7 * stride ** 2 - 9 * lift);
+  const down = height - sole - lift;
   const cosine =
     (forward ** 2 + down ** 2 - thighLength ** 2 - shinLength ** 2) / (2 * thighLength * shinLength);
   const bend = Math.acos(T.MathUtils.clamp(cosine, -1, 1));
@@ -447,11 +459,12 @@ export function createOutfit(
       const held = weapon(equipment.weapon);
       if (held) {
         held.name = equipment.weapon;
-        arm.elbow.add(held);
+        arm.wrist.add(held);
       }
     }
     const name = side > 0 ? 'left' : 'right';
     arm.elbow.name = name + 'Elbow';
+    arm.wrist.name = name + 'Wrist';
     leg.knee.name = name + 'Knee';
     leg.ankle.name = name + 'Ankle';
     return { side, arm, leg };
@@ -476,22 +489,26 @@ export function createOutfit(
     waist.position.y = hipHeight * fit.legs;
     return 144 * (trunk - 1);
   }
-  function animate(phase: number, weight: number, breath: number) {
+  function animate(phase: number, weight: number, breath: number, turn: number) {
     const stride = Math.sin(phase);
     const passing = Math.cos(phase);
     const height = hipHeight - weight * (3 + 14 * stride ** 2);
     waist.position.set(-4 * passing * weight, height * fit.legs + 2 * breath, 0);
-    waist.rotation.set(0.067 * weight, 0.095 * stride * weight, 0.03 * passing * weight);
+    waist.rotation.set(0.067 * weight, 0.095 * stride * weight, 0.03 * passing * weight - 0.31 * turn);
     if (bag) bag.rotation.x = (0.105 * stride - 0.055 * passing) * weight;
     for (const { side, arm, leg } of limbs) {
       const swing = side * stride;
       arm.shoulder.rotation.x = -0.035 + weight * (0.13 + 0.43 * swing);
+      arm.shoulder.rotation.z = side * fit.angle + 0.14 * turn;
       arm.elbow.rotation.x = -weight * (0.39 - 0.19 * swing + 0.05 * side * passing);
+      // The hand trails the forearm, with a shorter arc for a loaded grip.
+      arm.wrist.rotation.x = (side < 0 && equipment.weapon ? 0.09 : 0.16) * side * passing * weight;
       poseLeg(leg, height, swing, side * passing, weight);
     }
   }
   return {
     torso,
+    joints: { waist, limbs },
     animate,
     setBodyType,
     get hipOffset() {

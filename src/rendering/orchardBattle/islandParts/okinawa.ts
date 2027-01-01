@@ -56,6 +56,7 @@ function rail(run: boolean) {
   for (const s of sides) {
     const h = run && s < 0 ? 0.347 : 0.079,
       z = run ? s * 0.362 : 0.062;
+    m.part(11);
     pipe(
       m,
       p.red,
@@ -75,6 +76,7 @@ function rail(run: boolean) {
         0.027,
         0.012,
       );
+    m.part(5);
     m.ell(
       p.night,
       s * 0.432,
@@ -86,10 +88,13 @@ function rail(run: boolean) {
       run ? -0.211 : 0.286,
       run ? -s * 0.693 : -s * 0.177,
     );
+    m.part(0);
     for (let i = 0; i < 3; i++)
       m.ell(p.sand, s * (0.256 + i * 0.021), 0.57 + 0.108 * i, 0.332, 0.11, 0.023, 0.037, 0, 0, s * 0.369);
   }
+  m.part(15);
   m.ell(p.night, 0, 0.904, -0.625, 0.17, 0.098, 0.297, 0.367);
+  m.part(0);
   return m;
 }
 export const okinawa = {

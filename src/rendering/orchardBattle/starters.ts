@@ -5,6 +5,7 @@ export function kodamaru() {
   m.ell('#a86930', 0, 0.57, -0.035, 0.51, 0.52, 0.46, 0, 0, 0, 22);
   m.ell('#f4b85b', 0, 0.53, 0.12, 0.47, 0.45, 0.42, 0, 0, 0, 22);
   for (const s of [-1, 1]) {
+    m.part(11);
     for (let i = -1; i <= 1; i++) {
       m.ell(
         '#804329',
@@ -18,6 +19,7 @@ export function kodamaru() {
         s * i * 0.26,
       );
     }
+    m.part(15);
     m.ell('#79722d', s * 0.13, 0.34, -0.41, 0.128, 0.093, 0.27, -0.32, -s * 0.26);
     m.part(5);
     // Two ranks of leaf-shaped flight feathers fan out from the shoulders.
@@ -112,6 +114,7 @@ export function kodamaru() {
 export function izumiko() {
   const m = model();
   // The curled tail sits behind the body, exposed from the battle camera.
+  m.part(15);
   const tail = [
     [0, 0.92, -0.24],
     [0, 0.72, -0.43],
@@ -135,6 +138,7 @@ export function izumiko() {
     const next = tail[i + 1];
     if (next) m.rod(color, [...p], [...next], r, r - 0.0047);
   }
+  m.part(0);
   m.ell('#1973d7', 0, 1.076, -0.035, 0.63, 0.427, 0.503, 0, 0, 0, 24);
   m.ell('#2bb6ec', 0, 0.943, 0.025, 0.555, 0.353, 0.444, 0, 0, 0, 22);
   m.rod('#2796f8', [0, 1.352, -0.106], [0, 1.7, -0.232], 0.279, 0.046, 18);

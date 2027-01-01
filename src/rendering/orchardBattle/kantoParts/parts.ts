@@ -18,6 +18,7 @@ export function steam(m: Model, x: number, y: number, z: number, r: number) {
 }
 
 export function plumage(m: Model, color: string, tips: string, y: number, r: number, raised: boolean) {
+  m.part(5);
   for (const s of sides) {
     const angle = raised ? 0.83 : 0.31;
     m.ell(color, s * 0.59 * r, y, -0.1, 0.53 * r, 0.29 * r, 0.18 * r, 0, 0, s * angle);
@@ -29,6 +30,7 @@ export function plumage(m: Model, color: string, tips: string, y: number, r: num
       m.ell(color, 0.82 * x, h - 0.046, -0.038, 0.263 * r, 0.11 * r, 0.074 * r, 0, 0, s * a);
     }
   }
+  m.part(0);
 }
 
 export function dragonHead(m: Model, skin: string, fin: string, y: number) {

@@ -1,5 +1,5 @@
 import { renderer, type Mesh } from './renderer';
-import { battleModel } from './battleModel';
+import { staticBattleModel } from './battleModel';
 import type { Vec } from './geometry';
 
 // Use the battle geometry, light and shadows. Nothing is redrawn while the view is at rest.
@@ -33,7 +33,7 @@ export function turntable(canvas: HTMLCanvasElement) {
   };
   return {
     select(id: string) {
-      const model = battleModel(id);
+      const model = staticBattleModel(id);
       if (!model || gl.isContextLost()) return false;
       release();
       // Hold the scale constant while turning. Check the entire orbit for wings and long tails.

@@ -72,6 +72,7 @@ function glider(grown: boolean) {
     const x = (grown ? 1.039 : 0.845) * s;
     m.ell(c, s * 0.409, 1.363, -0.083, 0.142, 0.209, 0.127, 0, 0, -s * 0.438);
     m.ell(p.sand, s * 0.427, 1.404, 0.012, 0.081, 0.121, 0.056, 0, 0, -s * 0.438);
+    m.part(5);
     shape(m, p.leaf, [
       [s * 0.37, 0.188, 0.053, 0.107, 0.153],
       [s * 0.604, 0.475, -0.127, 0.256, 0.234],
@@ -80,9 +81,15 @@ function glider(grown: boolean) {
     ]);
     m.ell(p.brown, x, 1.096, -0.114, 0.124, 0.115, 0.141);
     m.ell(p.mint, x, 1.081, -0.006, 0.129, 0.052, 0.067);
+    m.part(11);
     m.ell(c, s * 0.284, 0.121, 0.09, 0.169, 0.103, 0.208);
-    if (grown) m.ell(p.lime, x * 0.84, 0.91, -0.041, 0.148, 0.042, 0.062, 0, 0, s * 0.61);
+    if (grown) {
+      m.part(5);
+      m.ell(p.lime, x * 0.84, 0.91, -0.041, 0.148, 0.042, 0.062, 0, 0, s * 0.61);
+      m.part(0);
+    }
   }
+  m.part(15);
   shape(
     m,
     c,
@@ -95,6 +102,7 @@ function glider(grown: boolean) {
     ],
     true,
   );
+  m.part(0);
   return m;
 }
 function turtle(grown: boolean) {
@@ -121,23 +129,30 @@ function turtle(grown: boolean) {
   for (const s of sides) {
     for (const k of sides) {
       const x = s * (k < 0 ? 0.473 : 0.592);
+      m.part(5);
       m.ell(p.blue, x, 0.201, 0.382 * k, 0.199, 0.14, 0.291, 0.163, s * 0.373, s * 0.453);
       m.ell(p.sky, x, 0.138, 0.412 * k, 0.199, 0.086, 0.274, 0.142, s * 0.373);
+      m.part(0);
     }
+    m.part(5);
     if (grown) m.ell(p.azure, s * 0.694, 0.534, 0.116, 0.237, 0.123, 0.192, 0, 0, s * 0.255);
+    m.part(0);
   }
   return m;
 }
 function dancer(festival: boolean) {
   const m = model();
   for (const s of sides) {
+    m.part(11);
     m.rod(p.navy, [s * 0.247, 0.757, 0], [s * 0.542, 0.424, -0.055], 0.203, 0.154);
     m.rod(p.white, [s * 0.542, 0.417, -0.055], [s * 0.673, 0.135, 0.074], 0.149, 0.115);
     m.ell(p.paper, s * 0.685, 0.102, 0.126, 0.158, 0.111, 0.228, 0.083, -s * 0.861);
     m.ell(p.navy, s * 0.702, 0.025, 0.106, 0.197, 0.049, 0.234, 0, -s * 0.889);
+    m.part(13);
     m.rod(p.navy, [s * 0.328, 0.924, 0], [s * 0.743, 1.294, -0.094], 0.195, 0.17);
     m.rod(p.denim, [s * 0.738, 1.292, -0.091], [s * 0.812, 1.591, -0.016], 0.169, 0.213);
     m.ell(p.skinLight, s * 0.793, 1.624, -0.028, 0.156, 0.197, 0.119);
+    m.part(0);
     if (festival) {
       glint(m, s * 0.969, 0.709, 0.252, 0.1);
       glint(m, s * 1.075, 1.602, 0.055, 0.088);

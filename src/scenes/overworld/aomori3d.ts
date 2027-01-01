@@ -177,6 +177,7 @@ function createLayer(
       if (!actor.active || (partner && object.name !== partner.id)) {
         view.scene.remove(object);
         actors.delete(actor);
+        object.skeleton.dispose();
         object.geometry.dispose();
         object.material.dispose();
         view.refreshShadows();
@@ -192,7 +193,7 @@ function createLayer(
     const bossRange = 20 * Math.max(1, rect.width / Math.max(1, rect.height));
     let companion: FieldPartnerPose | undefined;
     let dungeonBossVisible = false;
-    let shadowTurned = false;
+    let refreshBossShadow = false;
     for (const actor of visibleActors) {
       if (!actor.active || !actor.visible || !actor.frame) continue;
       if (actor.texture.key === 'fld.michiru') {
@@ -202,7 +203,10 @@ function createLayer(
         michiru.root.visible = true;
         michiru.root.position.set(
           mx,
-          relief(mx, mz) + elevation * 0.35 + 0.53 + Math.sin(now / 180) * 0.082,
+          relief(mx, mz) +
+            elevation * 0.35 +
+            0.53 +
+            (reducedMotion.matches ? 0 : Math.sin(now / 180) * 0.082),
           mz,
         );
         const heading: Dir | undefined = actor.getData('michiruFacing');
@@ -210,7 +214,12 @@ function createLayer(
         michiru.root.rotation.y +=
           Math.atan2(Math.sin(turn), Math.cos(turn)) *
           (reducedMotion.matches ? 1 : Three.MathUtils.damp(0, 1, 22, delta / 1000));
-        michiru.animate(now / 1000);
+        michiru.animate(
+          now / 1000,
+          locomotion.phase === 'stepping',
+          reducedMotion.matches,
+          Math.atan2(Math.sin(turn), Math.cos(turn)),
+        );
         continue;
       }
       const npcId = actor.data?.get('townResidentId');
@@ -238,7 +247,15 @@ function createLayer(
           !walking && distance > 0.01 && distance < (npcId === 'ferry' ? 3 : 1.6)
             ? Math.atan2(player.x - x, player.y - z)
             : ([0, -Math.PI / 2, Math.PI / 2, Math.PI][Math.floor(frame / 3)] ?? 0);
-        resident.animate(now / 1000, now / 105, walking, heading);
+        const along = x * Math.round(Math.sin(heading)) + z * Math.round(Math.cos(heading));
+        resident.animate(
+          now / 1000,
+          along,
+          walking,
+          heading,
+          reducedMotion.matches,
+          distance < (npcId === 'ferry' ? 3 : 1.6),
+        );
         continue;
       }
       const elevation = Number(actor.getData(FIELD_ELEVATION_DATA_KEY) ?? 0);
@@ -298,11 +315,11 @@ function createLayer(
         object.visible = true;
         object.position.set(
           partner.x,
-          relief(partner.x, partner.z) + elevation * 0.35 + partner.lift,
+          relief(partner.x, partner.z) + elevation * 0.35 + (reducedMotion.matches ? 0 : partner.lift),
           partner.z,
         );
         const heading = Math.atan2(player.x - partner.x, player.y - partner.z);
-        animateFieldBoss(object, now, delta, heading, reducedMotion.matches);
+        animateFieldBoss(object, now, delta, heading, reducedMotion.matches, true);
         continue;
       }
       const { x: bx, z: bz } = object.position;
@@ -317,12 +334,14 @@ function createLayer(
         object.material.transparent = actor.alpha < 1;
       }
       animateFieldBoss(object, now, delta, dx || dz ? Math.atan2(dx, dz) : undefined, reducedMotion.matches);
-      // A rotating boss shares the field's cached shadow map with the entire landscape.
+      // The entire landscape shares this map. Only sample idle poses at close range.
+      const elapsed = now - lastShadowUpdate;
+      const turned = Math.abs(object.rotation.y - (shadowHeading.get(object) ?? 0)) > 0.12;
       if (
-        now - lastShadowUpdate >= 180 &&
-        Math.abs(object.rotation.y - (shadowHeading.get(object) ?? 0)) > 0.12
+        (elapsed >= 180 && turned) ||
+        (!reducedMotion.matches && elapsed >= 260 && dx * dx + dz * dz < 64)
       ) {
-        shadowTurned = true;
+        refreshBossShadow = true;
         shadowHeading.set(object, object.rotation.y);
       }
     }
@@ -334,7 +353,7 @@ function createLayer(
     signs.finish(reducedMotion.matches ? 0 : now);
     passages.finish(reducedMotion.matches ? 0 : now);
     view.dungeon?.setBoss(dungeonBossVisible);
-    if (shadowTurned) {
+    if (refreshBossShadow) {
       view.refreshShadows();
       lastShadowUpdate = now;
     }
@@ -363,6 +382,7 @@ function createLayer(
       // Phaser objects belong to the departing scene. Rebuild followers and bosses from live state.
       for (const object of actors.values()) {
         view.scene.remove(object);
+        object.skeleton.dispose();
         object.geometry.dispose();
         object.material.dispose();
       }

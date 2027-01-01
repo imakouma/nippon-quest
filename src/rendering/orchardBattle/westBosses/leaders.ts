@@ -211,7 +211,9 @@ export function captain(armor: string, dark: string, trim: string, crest: Crest 
   tile(m, p.red, 0, 0.715, 0, 0.334, 0.062, 0.251);
   gem(m, 0, 0.717, 0.249, 0.049, p.gold);
   for (const s of sides) {
+    m.part(0);
     m.rod(p.red, [s * 0.232, 1.196, 0.219], [s * 0.043, 1.055, 0.263], 0.019);
+    m.part(13);
     for (let j = 0; j < 3; j++) {
       const x = s * (0.443 + j * 0.016),
         y = 1.158 - j * 0.125;
@@ -219,13 +221,16 @@ export function captain(armor: string, dark: string, trim: string, crest: Crest 
       tile(m, trim, x, y - 0.072, 0, 0.13, 0.022, 0.2, 0.47);
       for (const a of sides) m.ell(p.gold, x + 0.071 * a, y + 0.022, 0.189, 0.017, 0.017, 0.019);
     }
+    m.part(14);
     m.rod(dark, [s * 0.476, 0.905, 0], [s * 0.485, 0.69, 0.084], 0.094, 0.08);
     m.ell(p.skinLight, s * 0.485, 0.653, 0.115, 0.084, 0.097, 0.094);
+    m.part(11);
     m.rod(dark, [s * 0.173, 0.584, 0], [s * 0.228, 0.108, 0.01], 0.117, 0.091);
     m.ell(armor, s * 0.217, 0.273, 0.061, 0.106, 0.176, 0.071);
     tile(m, p.night, s * 0.237, 0.085, 0.05, 0.139, 0.085, 0.19, 0.6);
     tile(m, trim, s * 0.237, 0.038, 0.052, 0.14, 0.017, 0.195, 0.6);
   }
+  m.part(0);
   for (let i = 0; i < 10; i++) {
     const a = i * Math.PI * 0.2;
     for (let j = 0; j < 3; j++) {
@@ -238,10 +243,12 @@ export function captain(armor: string, dark: string, trim: string, crest: Crest 
     }
   }
   if (['cap', 'trinity', 'horns', 'crescent'].includes(crest)) {
+    m.part(17);
     m.rod(p.bark, [0.547, 0.24, 0.19], [0.547, 1.697, 0.188], 0.031);
     for (const y of [0.29, 1.461]) m.ell(p.gold, 0.547, y, 0.189, 0.051, 0.066, 0.051);
     gem(m, 0.547, 1.747, 0.195, crest === 'cap' ? 0.057 : 0.102, crest === 'cap' ? p.silver : p.red);
   }
+  m.part(0);
   return m;
 }
 export function westernLeader(id: string) {

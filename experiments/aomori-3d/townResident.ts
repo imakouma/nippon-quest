@@ -262,11 +262,16 @@ function makeLimbs(
 ) {
   const cloth = torso.material;
   const sleeve = joint(torso, cloth, [side * 21, 42, 0]);
-  sleeve.add(look.coat, [side * 6, -13, 0], [10, 21, 12], side * 0.35);
-  sleeve.add(look.trim, [side * 11, -26, 1], [10, 6, 11], side * 0.23);
-  if (look.style === 'sailor') sleeve.add(gold, [side * 10, -22, 1], [11, 3, 12], side * 0.23);
-  sleeve.add(skin, [side * 12, -34, 3], [7, 9, 8]);
+  sleeve.add(look.coat, [side * 3.5, -7, 0], [10, 14, 12], side * 0.35);
   const shoulder = sleeve.finish();
+  const forearm = joint(shoulder, cloth, [side * 7, -15, 0]);
+  forearm.add(look.coat, [side * 2, -4, 0], [9.5, 12, 11], side * 0.32);
+  forearm.add(look.trim, [side * 4, -11, 1], [10, 6, 11], side * 0.23);
+  if (look.style === 'sailor') forearm.add(gold, [side * 3, -7, 1], [11, 3, 12], side * 0.23);
+  const elbow = forearm.finish();
+  const palm = joint(elbow, cloth, [side * 4, -14, 1]);
+  palm.add(skin, [side, -5, 2], [7, 9, 8]);
+  const wrist = palm.finish();
   const thigh = joint(root, cloth, [side * 12, 58, 0]);
   thigh.taper(ink, -11, 11, 9, 30, 1.08);
   thigh.add(ink, [0, -26, 0], [9, 8, 9]);
@@ -281,9 +286,13 @@ function makeLimbs(
   boot.add(0xd8ad76, [0, -4, 4], [11, 2, 17]);
   const ankle = boot.finish();
   const name = side > 0 ? 'left' : 'right';
+  shoulder.name = name + 'Shoulder';
+  elbow.name = name + 'Elbow';
+  wrist.name = name + 'Wrist';
+  hip.name = name + 'Hip';
   knee.name = name + 'Knee';
   ankle.name = name + 'Ankle';
-  return { side, shoulder, hip, knee, ankle };
+  return { side, shoulder, elbow, wrist, hip, knee, ankle };
 }
 
 function residentLook(id: string): Look {
@@ -318,6 +327,7 @@ export function createTownResident(npcId: string) {
   const cloth = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.84 });
   const skin = look.beard ? 0xd88d5b : 0xffb887;
   const torso = makeCoat(root, cloth, look, skin);
+  torso.name = 'torso';
   const { face, gaze } = makeHead(torso, look, skin);
   const limbs = [-1, 1].map((side) => makeLimbs(root, torso, look, skin, side));
   const shadow = new T.Mesh(
@@ -329,29 +339,56 @@ export function createTownResident(npcId: string) {
   root.add(shadow);
 
   let lastTime: number | undefined;
-  let weight = 0;
+  let attention = 0,
+    greetingTime = 0;
   const offset = Array.from(npcId).reduce((sum, letter) => sum + letter.charCodeAt(0), 0) * 1.61;
-  function animate(seconds: number, phase: number, moving: boolean, heading = root.rotation.y) {
-    if (lastTime === undefined) root.rotation.y = heading;
+  function animate(
+    seconds: number,
+    travel: number,
+    moving: boolean,
+    heading = root.rotation.y,
+    reduced = false,
+    nearby = false,
+  ) {
     const dt = T.MathUtils.clamp(seconds - (lastTime ?? seconds), 0, 0.1);
+    if (lastTime === undefined || reduced) root.rotation.y = heading;
     lastTime = seconds;
     const yaw = heading - root.rotation.y;
     const turn = Math.atan2(Math.sin(yaw), Math.cos(yaw));
     root.rotation.y += T.MathUtils.damp(0, turn, 24, dt);
-    weight = T.MathUtils.damp(weight, moving ? 1 : 0, 22, dt);
-    const stride = Math.sin(phase) * weight;
-    const passing = Math.cos(phase) * weight;
-    const breath = Math.sin(seconds * 2.5 + offset) * (1 - weight);
-    const height = 58 - 5.2 * stride ** 2;
+    const t = reduced ? 0 : seconds;
+    attention = reduced ? 0 : T.MathUtils.damp(attention, nearby && !moving ? 1 : 0, nearby ? 6 : 12, dt);
+
+    // A patrol tween spans one tile. Plant each sole in world space, using shorter
+    // first and last swings to start and finish with both boots together.
+    const step = moving && !reduced ? (travel - Math.floor(travel)) * 3 : 0;
+    const plant = Math.round(step);
+    const swingSide = plant % 2 ? -1 : 1;
+    const swing = T.MathUtils.smoothstep(step, Math.max(0, plant - 0.5), Math.min(3, plant + 0.5));
+    const reach = 1 / (3 * root.scale.x);
+    const fixed = (plant - step) * reach;
+    const free = (T.MathUtils.lerp(Math.max(0, plant - 1), Math.min(3, plant + 1), swing) - step) * reach;
+    const lift = Math.sin(Math.PI * swing);
+    const stride = (swingSide * (free - fixed)) / (2 * reach);
+    const passing = swingSide * lift;
+    const breath = reduced ? 0 : Math.sin(t * 2.5 + offset);
+    const height = 6 + Math.sqrt(52 ** 2 - fixed ** 2);
+    greetingTime = attention < 0.01 ? 0 : greetingTime + dt;
+    const wave =
+      attention *
+      (1 - 0.87 * T.MathUtils.smoothstep(greetingTime, 1, 1.8)) *
+      (0.82 + 0.18 * Math.sin(t * 6 + offset));
     torso.position.set(-1.4 * passing, height + breath * 0.64, 0);
-    torso.rotation.set(0.05 * weight, 0.11 * stride, 0.032 * passing);
-    face.rotation.set(-0.16 + 0.02 * breath, 0.18 * turn - 0.08 * stride, -0.02 * passing);
-    gaze.scale.y = Math.min(1, 0.06 + Math.abs(((seconds + offset) % 4.2) - 4) * 13);
-    for (const { side, shoulder, hip, knee, ankle } of limbs) {
-      shoulder.rotation.x = -0.1 + 0.52 * side * stride;
-      // Solve two equal leg segments from planted sole to hip. Only the passing foot lifts.
-      const forward = 22 * stride * side;
-      const down = height - 6 - 8 * Math.max(0, side * passing) ** 2;
+    torso.rotation.set(0.05 * lift + 0.04 * wave, 0.11 * stride, 0.032 * passing);
+    face.rotation.set(-0.16 + 0.02 * breath + 0.055 * wave, 0.18 * turn - 0.08 * stride, -0.02 * passing);
+    gaze.scale.y = reduced ? 1 : Math.min(1, 0.06 + Math.abs(((t + offset) % 4.2) - 4) * 13);
+    for (const { side, shoulder, elbow, wrist, hip, knee, ankle } of limbs) {
+      const signal = side < 0 ? wave : 0;
+      shoulder.rotation.set(0.42 * side * stride - 0.52 * signal + 0.03 * breath, 0, side * 0.48 * signal);
+      elbow.rotation.x = -0.12 - 0.22 * Math.max(0, -side * stride) - 1.07 * signal;
+      wrist.rotation.set(-0.13 * side * stride, 0, side * signal * (0.45 + 0.24 * Math.sin(t * 11)));
+      const forward = side === swingSide ? free : fixed;
+      const down = height - 6 - (side === swingSide ? 8 * lift : 0);
       const bend = Math.acos(Math.min(1, Math.hypot(forward, down) / 52));
       hip.position.y = height;
       hip.rotation.x = -Math.atan2(forward, down) - bend;

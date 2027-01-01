@@ -21,6 +21,7 @@ function eagle() {
   );
   crown(2.088, 1.184, 0.143);
   for (const s of sides) {
+    m.part(5);
     ell(p.white, s * 0.717, 1.241, -0.096, 0.521, 0.753, 0.335, -0.099, -0.137 * s, 0.314 * s);
     for (let i = 0; i < 5; i++) {
       const x = 0.434 + i * 0.173,
@@ -36,6 +37,7 @@ function eagle() {
       ell(p.ice, s * x, y - 0.129, 0.077, 0.134, 0.329, 0.149, -0.181, -0.116 * s, 0.217 * s);
       ell(p.white, s * x, y + 0.111, 0.077, 0.181, 0.294, 0.189, 0, 0, 0.312 * s);
     }
+    m.part(0);
     for (let i = 0; i < 4; i++)
       ell(
         p.ice,
@@ -51,8 +53,11 @@ function eagle() {
       );
     for (let j = 0; j < 3; j++) {
       const x = (0.143 + 0.104 * j) * s;
+      m.part(11);
       rod(p.gold, [x, 0.15, 0.094], [x, 0.04, 0.354], 0.068, 0.011);
+      m.part(15);
       ell(p.cloud, x, 0.664, -0.581, 0.104, 0.46, 0.1, 0.811, -0.17 * s);
+      m.part(0);
     }
   }
   return m;
@@ -212,7 +217,9 @@ function winter(stage: 'frost' | 'fire' | 'spring') {
     spring ? 1 : 0.51,
   );
   for (const s of sides) {
+    m.part(13);
     ell(p.sky, s * 0.63, spring ? 0.511 : 0.914, -0.05, 0.236, 0.365, 0.297, 0, 0, s * 0.325);
+    m.part(0);
     if (!spring) {
       for (let k = 0; k < 3; k++)
         ell(p.ice, s * (0.536 + k * 0.034), 1.345 + 0.192 * k, -0.081, 0.205, 0.233, 0.341);
@@ -265,13 +272,17 @@ function winter(stage: 'frost' | 'fire' | 'spring') {
     ell(p.navy, 0, 0.819, 0.486, 0.288, 0.291, 0.087);
     band(p.navy, 0.43, 0.543, 0.105);
     cherries(m, -0.204, 0.393, 0.531);
+    m.part(13);
     for (const s of sides) {
       if (s > 0 && hot) {
         for (let j = 0; j < 3; j++) parts.flame(0.783 + 0.114 * j, 0.883, 0.039, 0.262 - 0.041 * j);
       } else crystal(m, [s * 0.622, 0.967, 0], [s * 0.813, 1.745, 0], 0.224, p.azure, p.ice);
     }
+    m.part(0);
   }
+  m.part(14);
   winterRelics(parts, spring ? 0.193 : 0.587, hot);
+  m.part(0);
   return m;
 }
 
@@ -284,8 +295,11 @@ function numbers(sunrise: boolean) {
   crescent(m, 2.259, 0.479, 1.302);
   for (const s of sides) {
     crystal(m, [s * 0.583, 1.072, -0.116], [s * 0.849, 1.943, -0.175], 0.256, p.sky, p.ice);
+    m.part(13);
     ell(p.orange, s * 0.798, 0.89, -0.032, 0.217, 0.375, 0.246, 0, 0, 0.349 * s);
+    m.part(14);
     block(p.paper, s * 0.906, 0.594, 0.121, 0.206, 0.192, 0.219);
+    m.part(0);
     rod(p.red, [s * 0.134, 1.562, 0.506], [s * 0.36, 1.678, 0.477], 0.051, 0.038);
     crystal(m, [s * 0.428, 1.731, -0.232], [s * 0.601, 2.195, -0.266], 0.138, p.blue, p.sky);
   }

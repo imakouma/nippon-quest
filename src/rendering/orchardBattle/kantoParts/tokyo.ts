@@ -27,8 +27,11 @@ function radish(samurai: boolean) {
     );
   }
   for (const s of sides) {
+    m.part(13);
     rod(p.white, [s * 0.307, 0.946, 0], [s * 0.592, 0.797, 0.097], 0.084, 0.071);
+    m.part(14);
     ell(p.white, s * (samurai ? 0.471 : 0.606), 0.717, 0.154, 0.125, 0.093, 0.123);
+    m.part(0);
     if (samurai) {
       rod(p.green, [s * 0.238, 0.701, 0.182], [s * 0.565, 1.006, 0.076], 0.124, 0.081);
       ell(p.forest, 0.132 * s, 0.418, 0, 0.243, 0.245, 0.321, 0, 0, 0.25 * s);
@@ -37,8 +40,10 @@ function radish(samurai: boolean) {
   if (samurai) {
     band(p.red, 1.633, 0.184, 0.096);
     band(p.ochre, 0.644, 0.369, 0.089);
+    m.part(14);
     rod(p.navy, [-0.378, 0.709, 0.217], [-0.823, 0.904, -0.144], 0.04);
     ell(p.gold, -0.578, 0.796, 0.042, 0.035, 0.112, 0.098, 0, 0.607, 0.248);
+    m.part(0);
   }
   return m;
 }
@@ -78,6 +83,7 @@ function glider(moon: boolean) {
   const span = moon ? 1.108 : 0.91;
   ell(skin, 0, 0.832, 0, 0.474, 0.608, 0.393);
   ell(p.beige, 0, 0.751, 0.205, 0.363, 0.465, 0.245);
+  m.part(15);
   shape(
     m,
     skin,
@@ -90,8 +96,10 @@ function glider(moon: boolean) {
     ],
     true,
   );
+  m.part(0);
   for (const s of sides) {
     // A single concave web stretched between the wrists and ankles.
+    m.part(5);
     shape(
       m,
       skin,
@@ -102,6 +110,7 @@ function glider(moon: boolean) {
       }),
     );
     for (const t of sides) ell(p.brown, s * span, 0.896 + t * 0.558, 0.032, 0.141, 0.134, 0.128);
+    m.part(0);
     ell(skin, s * 0.358, 1.615, 0.132, 0.127, 0.169, 0.125, 0, 0, -0.51 * s);
     ell(p.blush, s * 0.376, 1.631, 0.213, 0.063, 0.105, 0.052, 0, 0, -0.51 * s);
   }
@@ -109,7 +118,9 @@ function glider(moon: boolean) {
   for (const s of sides)
     ell(p.cream, s * 0.345, 1.141, 0.482, 0.148, 0.053, 0.059, 0.052, 0.54 * s, 0.351 * s);
   ell(p.bark, 0, 1.235, 0.629, 0.061, 0.041, 0.039);
+  m.part(19);
   loop(p.mint, 0, 0.215, 0, 0.642, 0.422, 0.023);
+  m.part(0);
   if (moon) {
     shape(
       m,

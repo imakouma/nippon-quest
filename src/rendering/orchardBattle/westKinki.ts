@@ -5,6 +5,7 @@ import { shape, surface } from './heroShape';
 
 // The Osaka and Akashi octopuses share curled arms, including the exposed suckers.
 function tentacle(m: Model, s: number, y: number, c: string) {
+  m.part(13);
   shape(
     m,
     c,
@@ -26,6 +27,7 @@ function tentacle(m: Model, s: number, y: number, c: string) {
     [0.88, 0.34, 0.24],
   ] as const)
     m.ell(p.blush, s * x, y + h, z, 0.046, 0.05, 0.026);
+  m.part(0);
 }
 
 function takoyaki(captain: boolean) {
@@ -118,12 +120,16 @@ function deer(radiant: boolean) {
   }
   m.ell(p.tan, 0, 0.59, -0.16, 0.45, 0.4, 0.612, 0, 0, 0, 24);
   m.ell(p.paper, 0, 0.62, 0.27, 0.297, 0.38, 0.172);
+  m.part(15);
   m.ell(p.paper, 0, 0.792, -0.721, 0.101, 0.213, 0.117, -0.65);
+  m.part(0);
   for (const s of sides) {
     for (const z of [-0.49, 0.193]) {
       const x = s * (z < 0 ? 0.344 : 0.25);
+      m.part(z < 0 ? 11 : 12);
       m.rod(p.tan, [x, 0.061, z], [0.84 * x, 0.546, z], 0.071, 0.13);
       m.ell(p.bark, x, 0.071, z + 0.025, 0.095, 0.071, 0.117);
+      m.part(0);
     }
     for (let i = 0; i < 5; i++) {
       const z = -0.441 + i * 0.125,
@@ -131,6 +137,7 @@ function deer(radiant: boolean) {
       const x = 0.45 * Math.sqrt(1 - ((z + 0.16) / 0.612) ** 2 - ((h - 0.59) / 0.4) ** 2);
       m.ell(p.paper, s * x, h, z, 0.019, 0.043, 0.038);
     }
+    m.part(1);
     m.ell(p.tan, s * 0.474, 1.269, 0.248, 0.134, 0.238, 0.088, 0, 0, -s * 1.02);
     m.ell(p.beige, s * 0.493, 1.286, 0.309, 0.07, 0.164, 0.04, 0, 0, -s * 1.02);
     shape(
@@ -154,6 +161,7 @@ function deer(radiant: boolean) {
       m.rod(antler, [s * x, y, 0.086], mid, 0.054, 0.039);
       m.rod(radiant ? p.cream : p.gold, mid, [s * (x + dx * 1.41), y + 0.317, 0.09], 0.042, 0.004);
     }
+    m.part(0);
     // A collar of folded red and gold maple leaves.
     for (let i = 0; i < 3; i++) {
       const x = s * (0.09 + 0.157 * i),
@@ -174,6 +182,7 @@ function deer(radiant: boolean) {
         );
     }
   }
+  m.part(1);
   const skin = body(m, p.tan, [0, 1.13, 0.311], [0.454, 0.372, 0.364], 0.859);
   face(m, skin, 1.157, 0.193, 0.868, 'stern');
   m.ell(p.paper, 0, 0.975, 0.62, 0.233, 0.146, 0.158);
@@ -192,6 +201,7 @@ function deer(radiant: boolean) {
     );
   }
   m.ell(p.red, 0, 1.521, 0.498, 0.05, 0.065, 0.032);
+  m.part(0);
   return m;
 }
 
@@ -227,10 +237,15 @@ function tea() {
   const skin = body(m, p.leaf, [0, 0.802, 0], [0.661, 0.681, 0.53], 0.787);
   m.ell(p.lime, 0, 0.501, 0.39, 0.389, 0.312, 0.109, 0.305);
   face(m, skin, 0.989, 0.244, 1.046);
+  m.part(7);
   m.ell(p.lime, 0, 1.637, 0, 0.088, 0.258, 0.061, -0.139);
+  m.part(0);
   for (const s of sides) {
+    m.part(7);
     sprout(m, 0, 1.433, 0, s * 1.211);
+    m.part(13);
     m.ell(p.green, s * 0.613, 0.69, 0.132, 0.165, 0.287, 0.141, 0, 0, s * 0.471);
+    m.part(0);
   }
   {
     let from: Vec = [-0.616, 1.022, 0.257];
@@ -250,6 +265,7 @@ function tea() {
     }
   }
   const straw = p.tan;
+  m.part(17);
   m.rod(straw, [0.71, 0.433, 0.36], [0.71, 0.841, 0.36], 0.167, 0.228, 16);
   for (let i = 0; i < 10; i++) {
     const a = (i * Math.PI) / 5;
@@ -263,6 +279,7 @@ function tea() {
   for (const h of [0.48, 0.602, 0.724, 0.836])
     m.rod(straw, [0.71, h - 0.02, 0.36], [0.71, h + 0.02, 0.36], 0.125 + h * 0.15, 0.131 + h * 0.15, 18);
   for (const s of sides) sprout(m, 0.71, 0.813, 0.36, s * 0.53);
+  m.part(0);
   return m;
 }
 
@@ -327,12 +344,16 @@ function ninja(elder: boolean) {
     m.ell(p.white, s * 0.187, 1.153, 0.53, 0.018, 0.023, 0.009);
     if (elder) m.rod(p.ink, [s * 0.096, 1.187, 0.515], [s * 0.319, 1.256, 0.461], 0.031, 0.02);
     else m.ell(p.blush, s * 0.313, 1.021, 0.46, 0.055, 0.03, 0.019);
+    m.part(18);
     m.ell(p.violet, s * 0.377, 0.62, 0.283, 0.148, 0.262, 0.14, -0.514, 0, -s * 0.717);
     m.ell(p.skinLight, s * 0.181, 0.675, 0.458, 0.107, 0.118, 0.109);
     m.rod(p.brown, [s * 0.581, 0.828, 0.494], [s * 0.676, 0.828, 0.494], 0.118, 0.128, 12);
+    m.part(0);
   }
+  m.part(18);
   m.rod(p.paper, [-0.591, 0.828, 0.494], [0.591, 0.828, 0.494], 0.093, 0.093, 16);
   m.rod(p.red, [-0.046, 0.828, 0.494], [0.046, 0.828, 0.494], 0.101, 0.101, 16);
+  m.part(0);
   return m;
 }
 
