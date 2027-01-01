@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
 import { createMonsterSprite } from '../../src/scenes/battle/monsterAnimation';
-import { monsterAnimationSpec } from '../../src/rendering/monsterAnimation';
+import { monsterAnimationSpec } from '../../scripts/animation-production/monsterAnimation';
 
 describe('モンスターのコマ差分', () => {
   it('リンゴロンだけに透過8コマを割り当てる', () => {

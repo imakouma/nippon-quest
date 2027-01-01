@@ -1,6 +1,9 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { monsterAnimationSpec, type MonsterAnimationSpec } from '../../src/rendering/monsterAnimation';
+import {
+  monsterAnimationSpec,
+  type MonsterAnimationSpec,
+} from '../../scripts/animation-production/monsterAnimation';
 import { auditAnimationProduction } from '../../scripts/animation-production/audit-production';
 import { decodeRgbaPng, inspectAnimationSheet } from '../../scripts/animation-production/image-contract';
 
