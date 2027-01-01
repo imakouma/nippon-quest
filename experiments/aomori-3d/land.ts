@@ -220,6 +220,8 @@ export function buildGround(world: Scenery, occupied: ReadonlySet<number>, sourc
       };
       const turf = path(id) ? 0xd39a52 : soil.pick([0x74b832, 0x8dd043, 0x64ac30]);
       face(cobble, turf, 0, 0.077, 1.018, 0.151, 0.137);
+      // Low terrain steps need only the turf cap, without the tall cliff decorations.
+      if (drop <= 0.151) continue;
       let depth = 0.138;
       const count = Math.min(4, Math.ceil((drop - depth) / 0.36));
       for (let k = 0; k < count; k++) {
