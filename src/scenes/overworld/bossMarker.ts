@@ -5,9 +5,8 @@ import { regionBossDefeated } from '../../core/progression/route';
 import type { GameState } from '../../core/state/schema';
 import type { RegionBoss } from './sceneTypes';
 import { ENEMY_BILLBOARD_DATA_KEY } from '../../rendering/overworld/terrainMeshGeometry';
-import { monsterBodyOrigin, monsterImageScale } from '../../rendering/monsterImageScale';
+import { monsterBodyOrigin, monsterImageScale, monsterPoseBounds } from '../../rendering/monsterImageScale';
 import { createMonsterSprite } from '../battle/monsterAnimation';
-import { monsterFrameVisibleBounds } from '../battle/monsterStage';
 import { aomoriRescueAt } from './aomoriRescueRoute';
 
 /** 撃破・開発者表示を考慮し、通常プレイで戦えるぬしだけを占有マスに登録する。 */
@@ -54,13 +53,7 @@ export function createBossMarker(scene: Phaser.Scene, x: number, y: number, mons
 
 function createMonsterBody(scene: Phaser.Scene, x: number, y: number, monster: Monster) {
   const sprite = createMonsterSprite(scene, monster.id, x, y - 1);
-  const bounds = monsterFrameVisibleBounds(
-    scene.textures,
-    sprite.texture.key,
-    sprite.frame.name,
-    sprite.width,
-    sprite.height,
-  );
+  const bounds = monsterPoseBounds(sprite);
   const origin = monsterBodyOrigin(bounds, sprite.width, sprite.height);
   sprite.setOrigin(origin.x, origin.y).setScale(monsterImageScale(bounds.width, bounds.height, 24, 1));
   sprite.setDepth(y).setData(ENEMY_BILLBOARD_DATA_KEY, true).setData('fieldBossId', monster.id);

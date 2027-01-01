@@ -832,17 +832,6 @@ const T = {
     dot(g, 6, 7, p.b);
     dot(g, 9, 11, p.b);
   },
-  incense: (g, p) => {
-    for (const x of [6, 7, 8, 9, 10]) seg(g, x, 5, x, 13, p.a);
-    box(g, 6, 9, 10, 9, p.b);
-    for (const [x, y] of [
-      [7, 3],
-      [8, 2],
-      [9, 3],
-      [8, 1],
-    ] as const)
-      dot(g, x, y, NQ.cloud);
-  },
   pearl: (g, p) => {
     oval(g, 8, 11.5, 6, 3, p.a, sh(p.a), (_x, y) => y >= 10);
     oval(g, 8, 8, 3.2, 3.2, NQ.white, NQ.cloud);
@@ -953,11 +942,6 @@ const T = {
       [8, 7],
     ] as const)
       dot(g, x, y, p.c);
-  },
-  crate: (g, p) => {
-    box(g, 3, 5, 12, 12, p.a);
-    box(g, 3, 5, 12, 6, p.b);
-    box(g, 7, 5, 8, 12, p.c);
   },
 } satisfies Record<string, Draw>;
 
@@ -1180,14 +1164,11 @@ const RULES: readonly [RegExp, ItemShape, Pal | ((id: string) => Pal)][] = [
   [/koma$/, 'koma', pal(NQ.sand)],
   [/chasen/, 'whisk', pal(NQ.sand, NQ.cream)],
   [/binchotan/, 'charcoal', pal(NQ.night, NQ.silver)],
-  [/senko/, 'incense', pal(NQ.green, NQ.gold)],
   [/shinju/, 'pearl', pal(NQ.silver, NQ.ice)],
   [/megane/, 'glasses', pal(NQ.navy, NQ.ice)],
-  [/ajiishi/, 'stone', pal(NQ.silver, NQ.slate)],
   [/daikyu/, 'bow', pal(NQ.brown, NQ.cloud)],
   [/magewappa/, 'woodbox', pal(NQ.sand, NQ.brown)],
   [/yosegi/, 'mosaic', pal(NQ.tan)],
-  [/igusa/, 'rush', pal(NQ.lime, NQ.red)],
   [/chokoku/, 'carving', pal(NQ.sand, NQ.brown)],
   // そざい・どうぐ（青森の むかしからの どうぐ・しんかの どうぐ など）
   [/nebuta-no-akari/, 'lantern', pal(NQ.vermilion, NQ.cream)],
