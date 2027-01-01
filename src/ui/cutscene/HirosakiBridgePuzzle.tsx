@@ -2,6 +2,7 @@ import { bridgeGaps as gaps, renderBridge } from '../../rendering/hirosakiBridge
 import { h, render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
+import { show3dError } from '../require3d';
 import { useModalFocus } from '../useModalFocus';
 import { RubyLabel } from '../RubyLabel';
 import './hirosakiBridge.css';
@@ -20,9 +21,25 @@ function BridgePuzzle({ finish }: { finish(solved: boolean): void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const view = useRef<ReturnType<typeof renderBridge>>(undefined);
   useEffect(() => {
-    if (!canvas.current) return;
-    view.current = renderBridge(canvas.current);
-    return () => view.current?.dispose();
+    const node = canvas.current!;
+    const fail = (error?: unknown) => {
+      node.removeEventListener('webglcontextlost', fail);
+      view.current?.dispose();
+      view.current = undefined;
+      show3dError(error);
+    };
+    node.addEventListener('webglcontextlost', fail);
+    try {
+      view.current = renderBridge(node);
+      if (!view.current) fail();
+    } catch (error) {
+      fail(error);
+    }
+    return () => {
+      node.removeEventListener('webglcontextlost', fail);
+      view.current?.dispose();
+      view.current = undefined;
+    };
   }, []);
   useEffect(() => view.current?.setPlaced(placed), [placed]);
   const solved = placed.length === gaps.length;
@@ -76,7 +93,7 @@ function BridgePuzzle({ finish }: { finish(solved: boolean): void }) {
         </div>
         <div class="nq-bridge-deck">
           <canvas aria-hidden="true" ref={canvas} />
-          {gaps.map((gap, index) => (
+          {gaps.map((_, index) => (
             <button
               key={index}
               type="button"
@@ -85,9 +102,6 @@ function BridgePuzzle({ finish }: { finish(solved: boolean): void }) {
               disabled={placed.includes(index)}
               onClick={() => fit(index)}
             >
-              <span class={`nq-bridge-slot nq-bridge-${gap}`} aria-hidden="true">
-                {placed.includes(index) && <span class="nq-bridge-board" />}
-              </span>
               <span aria-hidden="true">{index + 1}</span>
             </button>
           ))}

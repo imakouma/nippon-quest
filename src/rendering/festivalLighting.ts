@@ -1,6 +1,7 @@
 import * as T from 'three';
 
-function lanterns() {
+export function festivalLanterns() {
+  const lamps: T.Group[] = [];
   const root = new T.Group();
   root.name = 'festival-lanterns';
   const wood = new T.MeshLambertMaterial({ color: 0x522925 });
@@ -12,7 +13,7 @@ function lanterns() {
   const post = new T.CylinderGeometry(0.045, 0.065, 2.5, 8);
   for (const side of [-1, 1]) {
     const pole = new T.Group();
-    pole.position.set(2.4 * side, 0, -0.75);
+    pole.position.set(2.75 * side, 0, -1.33);
     root.add(pole);
     pole.add(new T.Mesh(post, wood));
     pole.children[0]!.position.y = 1.22;
@@ -24,6 +25,7 @@ function lanterns() {
     const lamp = new T.Group();
     lamp.position.set(-0.45 * side, 1.91, 0);
     pole.add(lamp);
+    lamps.push(lamp);
     const shell = new T.Mesh(body, red);
     shell.scale.y = 1.47;
     lamp.add(shell);
@@ -41,48 +43,12 @@ function lanterns() {
     }
     lamp.add(new T.PointLight(0xff973f, 7, 5.4, 1.7));
   }
-  return root;
-}
-
-/** Only the festival carries light sources. Restore the exact daylight of a cached map. */
-export function festivalLighting(scene: T.Scene) {
-  let lamps: T.Group | undefined;
-  const sources = scene.children.filter(
-    (o): o is T.DirectionalLight | T.HemisphereLight =>
-      o instanceof T.DirectionalLight || o instanceof T.HemisphereLight,
-  );
-  const daylight = sources.map((light) => ({
-    light,
-    color: light.color.clone(),
-    intensity: light.intensity,
-    ground: light instanceof T.HemisphereLight ? light.groundColor.clone() : undefined,
-  }));
-  return (night: boolean, at: { x: number; y: number; z: number }, seconds: number) => {
-    if (!night && !lamps?.visible) return;
-    if (!lamps) {
-      lamps = lanterns();
-      lamps.visible = false;
-      scene.add(lamps);
-    }
-    if (lamps.visible !== night) {
-      lamps.visible = night;
-      lamps.position.set(at.x, at.y, at.z);
-      for (const { light, color, intensity, ground } of daylight) {
-        if (night) {
-          light.color.setHex(light instanceof T.HemisphereLight ? 0x8297ed : 0xb5cfff);
-          light.intensity = light instanceof T.HemisphereLight ? 0.82 : 0.61;
-          if (light instanceof T.HemisphereLight) light.groundColor.setHex(0x524169);
-        } else {
-          light.color.copy(color);
-          light.intensity = intensity;
-          if (ground && light instanceof T.HemisphereLight) light.groundColor.copy(ground);
-        }
-      }
-    }
-    if (night)
-      lamps.children.forEach((post, i) => {
-        const lamp = post.children[2]!;
+  return {
+    root,
+    animate(seconds: number) {
+      lamps.forEach((lamp, i) => {
         lamp.rotation.z = Math.sin(seconds * 1.6 + i) * 0.045;
       });
+    },
   };
 }

@@ -1,32 +1,28 @@
 import { bridgeGaps, bridgeModel } from '../../src/rendering/hirosakiBridge';
 import * as T from 'three';
 import { expect, it } from 'vitest';
-import { festivalLighting } from '../../src/rendering/festivalLighting';
+import { buildStorySet } from '../../src/rendering/storySet';
+import { storyShot } from '../../src/rendering/storyShots';
 import { volcanicAir } from '../../experiments/aomori-3d/dungeon/mist';
 import { dungeonPlan } from '../../experiments/aomori-3d/dungeon/plan';
 
-it('祭りの提灯を必要時だけ作り、夜明けに元の光源を復元する', () => {
-  const scene = new T.Scene();
-  const sun = new T.DirectionalLight(0xffeedd, 2.4);
-  const sky = new T.HemisphereLight(0xffffee, 0x987777, 1.7);
-  scene.add(sun, sky);
-  const light = festivalLighting(scene);
-  const at = { x: 10, y: 1, z: 8 };
-  light(false, at, 0);
-  expect(scene.children).toHaveLength(2);
-  light(true, at, 1);
-  const lanterns = scene.getObjectByName('festival-lanterns')!;
-  expect(lanterns.visible).toBe(true);
-  expect(lanterns.getObjectsByProperty('type', 'PointLight')).toHaveLength(2);
-  expect(sun.intensity).toBeLessThan(1);
-  light(false, at, 2);
-  expect(lanterns.visible).toBe(false);
-  expect([sun.intensity, sky.intensity, sky.groundColor.getHex(), sun.color.getHex()]).toEqual([
-    2.4, 1.7, 0x987777, 0xffeedd,
-  ]);
+it('夜祭りは会話の舞台そのものに揺れる提灯と光源を置き、夜明けに取り除く', () => {
+  const night = buildStorySet(storyShot('aomori/184/iwate-kodamaru'));
+  const lamps = night.root.getObjectByName('festival-lanterns')!;
+  const lights = lamps.getObjectsByProperty('type', 'PointLight');
+  expect(lights).toHaveLength(2);
+  night.animate(0);
+  const initial = lights[0]!.parent!.rotation.z;
+  night.animate(1);
+  expect(lights[0]!.parent!.rotation.z).not.toEqual(initial);
+  night.dispose();
+  const morning = buildStorySet(storyShot('aomori/90/iwate-kodamaru'));
+  expect(morning.root.getObjectByName('festival-lanterns')).toBeUndefined();
+  expect(morning.root.getObjectsByProperty('type', 'PointLight')).toHaveLength(0);
+  morning.dispose();
 });
 
-it.each(['aomori', 'kanagawa', 'nagasaki'] as const)(
+it.each(['hokkaido', 'aomori', 'kanagawa', 'nagasaki', 'kumamoto', 'kagoshima'] as const)(
   '%s の噴気は奥行きを持ち、時間とともに上昇する',
   (id) => {
     const scene = new T.Scene();

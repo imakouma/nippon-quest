@@ -84,12 +84,7 @@
   line-height: 1.4;
   border-radius: 50%;
 }
-.nq-bridge-deck canvas[data-rendered] ~ button .nq-bridge-slot {
-  display: none;
-}
-
-.nq-bridge-board,
-.nq-bridge-slot {
+.nq-bridge-board {
   display: block;
   height: 15px;
   margin: 2px auto;
@@ -107,17 +102,6 @@
 .nq-bridge-board {
   background: #d49b57;
   border-block: 3px solid #a9703e;
-}
-
-.nq-bridge-slot {
-  border: 1px dashed #d3eaf1;
-  position: relative;
-}
-
-.nq-bridge-slot .nq-bridge-board {
-  position: absolute;
-  inset: -1px;
-  margin: 0;
 }
 
 .nq-bridge-status {

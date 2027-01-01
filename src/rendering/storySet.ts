@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { festivalLanterns } from './festivalLighting';
 import type { StoryShot } from './storyShots';
 import { buildStoryProp } from './storyProps';
 import { batch, disposeStoryObjects, type StampShape } from './storyShapes';
@@ -185,6 +186,8 @@ export function buildStorySet(shot: StoryShot) {
       add('oval', i % 2 ? 0x76a344 : 0x96bd52, x, 0.07, z, 0.41, 0.21, 0.35);
       if (i % 3 === 0) add('oval', i % 2 ? 0xffdf70 : 0xffefce, x, 0.17, z, 0.16, 0.14, 0.17);
     }
+  const lamps = location === 'festival' ? festivalLanterns() : undefined;
+  if (lamps) root.add(lamps.root);
   if (night || location === 'plaza') {
     for (let i = -6; i <= 6; i++) {
       const y = 2.39 + 0.024 * i * i;
@@ -193,7 +196,7 @@ export function buildStorySet(shot: StoryShot) {
       for (const d of [-1, 1]) add('post', 0x502e34, x, y + d * 0.27, -2.4, 0.26, 0.09, 0.26);
       add('block', 0x493232, x, y + 0.34, -2.4, 0.89, 0.035, 0.035, 0.055 * i);
     }
-    if (night) {
+    if (night && !lamps) {
       const glow = new T.PointLight(0xffad48, 13, 7);
       glow.position.set(1, 2.5, -1.7);
       root.add(glow);
@@ -202,8 +205,12 @@ export function buildStorySet(shot: StoryShot) {
   const prop = new T.Group();
   root.add(prop);
   const detail = batch(prop);
-  const animate = buildStoryProp(shot, prop, detail.add);
+  const animateProp = buildStoryProp(shot, prop, detail.add);
   detail.finish();
   world.finish();
+  function animate(time: number) {
+    lamps?.animate(time);
+    animateProp(time);
+  }
   return { root, animate, dispose: () => disposeStoryObjects(root) };
 }

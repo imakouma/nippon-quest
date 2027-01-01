@@ -1,4 +1,3 @@
-import { withFestivalNight } from './overworld/fieldLight';
 import { AomoriCrossing } from './overworld/aomoriCrossing';
 import { applyImportedGame, loadQuestionGrade } from './overworld/parentSave';
 import { attachAomoriView } from './overworld/attachAomoriView';
@@ -1649,7 +1648,6 @@ export class OverworldScene extends Phaser.Scene {
     const monsterName = (id: string) => this.content()?.monsters.get(id)?.name;
     return {
       gs: this.gs.bind(this),
-      night: (lines: DialogueLine[]) => withFestivalNight(this.cameras.main, () => this.talk(lines)),
       setGame: this.setGame.bind(this),
       choose: this.choose.bind(this),
       talk: this.talk.bind(this),

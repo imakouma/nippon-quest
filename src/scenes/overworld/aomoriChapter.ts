@@ -41,7 +41,6 @@ export interface AomoriStoryField {
   talk(lines: DialogueLine[]): Promise<void>;
   choose(lines: DialogueLine[], choices: string[]): Promise<number>;
   repairHirosakiBridge?(): Promise<boolean>;
-  night?(lines: DialogueLine[]): Promise<void>;
 }
 
 export function aomoriStoryActive(game: GameState | undefined): game is GameState {
@@ -331,7 +330,7 @@ export async function visitAomoriStoryPlace(
       const [festival, morning] = chapter.after;
       const morningShot = aomoriBranchShot(90, game);
       if (festival)
-        await (field.night ?? field.talk)([
+        await field.talk([
           ...stagedAomoriLines(aomoriBranchShot(184, game), aomoriPaperAddition(184)),
           ...stagedAomoriLines(aomoriBranchShot(89, game), beats([festival])),
         ]);
