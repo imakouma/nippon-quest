@@ -337,6 +337,13 @@ test('Mを同じフレームで押し直すと県地図が一度だけ閉じる'
   await expect(page.locator('.nq-amap-view')).toHaveCount(0);
 });
 
+async function waitForLanding(page: Page) {
+  await page.waitForFunction(() => {
+    const field = window.__nq.scene.getScene('Overworld') as Phaser.Scene & { moving: boolean };
+    return !field.moving;
+  });
+}
+
 test('縦向き案内をまたいだ長押しは、新しく押すまで歩行を再開しない', async ({ page }) => {
   test.setTimeout(60_000);
   const canvas = await openFieldWithDirectionPad(page);
@@ -359,7 +366,7 @@ test('縦向き案内をまたいだ長押しは、新しく押すまで歩行�
     await rotateField(touch, true);
     await expect(notice).toBeVisible();
     // Let the step already in progress land, then hold across several possible steps.
-    await page.waitForTimeout(350);
+    await waitForLanding(page);
     const stopped = (await canvas.getAttribute('data-player-tile'))!;
     await page.waitForTimeout(650);
     expect(await canvas.getAttribute('data-player-tile')).toBe(stopped);
@@ -412,10 +419,7 @@ test('十字パッドをEnterとSpaceで起動すると一マスずつ移動す�
     await page.keyboard.up('a');
   }
   // マスの座標が更新されても、一歩を終えるまではメニューを開けない。
-  await page.waitForFunction(() => {
-    const field = window.__nq.scene.getScene('Overworld') as Phaser.Scene & { moving: boolean };
-    return !field.moving;
-  });
+  await waitForLanding(page);
   await page.getByRole('button', { name: 'メニュー', exact: true }).tap();
   await page.getByRole('button', { name: 'せってい', exact: true }).tap();
   const settings = page.getByRole('dialog', { name: 'せってい' });

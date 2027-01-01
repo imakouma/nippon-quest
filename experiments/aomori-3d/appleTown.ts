@@ -1,10 +1,11 @@
+import { finishBuild } from './finishBuild';
 import * as T from 'three';
 import town from '../../maps/aomori-town.json';
 import { homes } from './interior/plan';
 import { appleTownHouse } from './appleTownBuildings';
 import type { Scenery } from './scenery';
 import { buildTownGround } from './appleTownGround';
-import { addTownLandscape, harbour } from './appleTownScenery';
+import { prepareTownLandscape, harbour } from './appleTownScenery';
 
 const box = new T.BoxGeometry();
 const leaf = new T.DodecahedronGeometry();
@@ -14,11 +15,22 @@ const cinnabar = 0xca4933;
 const cream = 0xffe4b4;
 
 /** Decorate the original walkable map in the field renderer's tile coordinates. */
-export function buildAppleTown(world: Scenery, fixtures: Scenery, plants = world, buildings: T.Box3[] = []) {
+export function buildAppleTown(...args: Parameters<typeof populateAppleTown>) {
+  finishBuild(populateAppleTown(...args));
+  return buildTownGround();
+}
+
+export function* populateAppleTown(
+  world: Scenery,
+  fixtures: Scenery,
+  plants = world,
+  buildings: T.Box3[] = [],
+) {
   const tiles = town.layers.find((layer) => layer.name === 'background')?.data ?? [];
   const decorations = town.layers.find((layer) => layer.name === 'decor')?.data ?? [];
   const { width } = town;
   for (const house of homes) {
+    yield;
     const model = appleTownHouse(house, tiles, width);
     buildings.push(new T.Box3().setFromObject(model));
     world.model(model);
@@ -27,7 +39,7 @@ export function buildAppleTown(world: Scenery, fixtures: Scenery, plants = world
     if (id === 94) harbour(world, id, i % width, Math.floor(i / width));
   });
 
-  addTownLandscape(world, plants, buildings);
+  yield* prepareTownLandscape(world, plants, buildings);
   decorations.forEach((id, i) => {
     if (!id) return;
     const x = i % width;
@@ -88,6 +100,4 @@ export function buildAppleTown(world: Scenery, fixtures: Scenery, plants = world
       }
     }
   });
-
-  return buildTownGround();
 }
