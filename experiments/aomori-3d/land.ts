@@ -230,6 +230,8 @@ export function* buildGround(world: Scenery, occupied: ReadonlySet<number>, sour
         face(cobble, soil.pick(seams[k]!), 0, depth + h / 2, 0.999, h + 0.021, 0.085);
         depth += h;
       }
+      // Keep the exposed earth visible on shallow steps.
+      if (drop < 0.3) continue;
       for (let j = 0; j < Math.ceil(drop * 8); j++) {
         const size = 0.04 + soil.next() ** 2 * 0.14;
         face(

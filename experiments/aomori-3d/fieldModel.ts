@@ -70,13 +70,15 @@ export function createField(id: RegionId, requestedSpawn?: string | null, spot?:
   const fields: Record<string, string[]> = reliefData.fields;
   const rows = fields[mapKey(id)]!;
   // Four DEM bands share one flat terrace. Neighbours differ by at most
-  // three bands, so a single step can never exceed one riser.
-  const rise = (x: number, z: number) => Math.round(Number.parseInt(rows[z]?.[x] ?? '0', 36) / 4) * 0.15;
+  // four bands, so a single step can never exceed one riser.
+  const rise = (x: number, z: number) => Math.round(Number.parseInt(rows[z]?.[x] ?? '0', 36) / 4) * 0.28;
+  // Ease into the flat tops without changing horizontal movement or tile timing.
+  const ease = (t: number) => t * t * (3 - 2 * t);
   function relief(x: number, z: number) {
     const a = Math.floor(x),
       b = Math.floor(z),
-      u = x - a,
-      v = z - b;
+      u = ease(x - a),
+      v = ease(z - b);
     if (!u && !v) return rise(a, b);
     const row = (j: number) => rise(a, j) * (1 - u) + rise(a + 1, j) * u;
     return row(b) * (1 - v) + row(b + 1) * v;
