@@ -6656,111 +6656,111 @@ kokugo.g5.kanji-writing.0193,5,kokugo.g5.legacy-jpn-5-1,kanji-trace,歴[れき],
 legacy.kokugo.g5.jpn-5-1.072f103e43e5,5,kokugo.g5.legacy-jpn-5-1,choice,「寄付」の「寄」のよみかたはどれですか。,"c1: き
 c2: よ
 c3: ぎ
-c4: し",c1: き,「寄付[きふ]」は「きふ」とよみます。このことばの「寄[き]」は「き」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,4,e584cf4fc892c958fecb3b0c24ca0cdbfe9495c8873fa6bda48b0622454a2ba8
+c4: し",c1: き,「寄付[きふ]」は「きふ」とよみます。このことばの「寄[き]」は「き」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,1,e584cf4fc892c958fecb3b0c24ca0cdbfe9495c8873fa6bda48b0622454a2ba8
 legacy.kokugo.g5.jpn-5-1.0c504afc91c3,5,kokugo.g5.legacy-jpn-5-1,choice,「桜の花」の「桜」のよみかたはどれですか。,"c1: さくら
 c2: おう
 c3: もも
-c4: うめ",c1: さくら,「桜の花[さくらのはな]」は「さくらのはな」とよみます。このことばの「桜[さくら]」は「さくら」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,5,8a7e94c66743d6488b1cde9e988bc5ec35861740a8e9c8cbc786dd10832c2408
+c4: うめ",c1: さくら,「桜の花[さくらのはな]」は「さくらのはな」とよみます。このことばの「桜[さくら]」は「さくら」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,2,8a7e94c66743d6488b1cde9e988bc5ec35861740a8e9c8cbc786dd10832c2408
 legacy.kokugo.g5.jpn-5-1.1b36b655bcc0,5,kokugo.g5.legacy-jpn-5-1,choice,「基」の読み方として正しいものは？,"c1: もと
 c2: こと
 c3: に
-c4: ひと",c1: もと,「基」は「もと」と読みます。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,6,f79cbe0827d76f3fc4da69035da85f20ac2fc3b157fffea2d0170eae8be408c5
+c4: ひと",c1: もと,「基」は「もと」と読みます。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,3,f79cbe0827d76f3fc4da69035da85f20ac2fc3b157fffea2d0170eae8be408c5
 legacy.kokugo.g5.jpn-5-1.1cdd59ecfce6,5,kokugo.g5.legacy-jpn-5-1,choice,「週刊」の「刊」のよみかたはどれですか。,"c1: かん
 c2: がん
 c3: けん
-c4: こう",c1: かん,「週刊[しゅうかん]」は「しゅうかん」とよみます。このことばの「刊[かん]」は「かん」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,7,7c1651b63952210ae97d6300cf949f0350b33dc24c1c4756822e3104a9b9298a
+c4: こう",c1: かん,「週刊[しゅうかん]」は「しゅうかん」とよみます。このことばの「刊[かん]」は「かん」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,4,7c1651b63952210ae97d6300cf949f0350b33dc24c1c4756822e3104a9b9298a
 legacy.kokugo.g5.jpn-5-1.21b39397d760,5,kokugo.g5.legacy-jpn-5-1,choice,「性格」の「格」のよみかたはどれですか。,"c1: かく
 c2: がく
 c3: らく
-c4: こう",c1: かく,「性格[せいかく]」は「せいかく」とよみます。このことばの「格[かく]」は「かく」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,8,843dfa75293758b24202c259ffc9d43746e4f2a3e10d01174b689709b21e36d4
+c4: こう",c1: かく,「性格[せいかく]」は「せいかく」とよみます。このことばの「格[かく]」は「かく」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,5,843dfa75293758b24202c259ffc9d43746e4f2a3e10d01174b689709b21e36d4
 legacy.kokugo.g5.jpn-5-1.27bbe75bdefe,5,kokugo.g5.legacy-jpn-5-1,choice,「貿易」の「易」の読み方はどれですか？,"c1: えき
 c2: やさしい
 c3: い
-c4: よう",c1: えき,「貿易」は「ぼうえき」と読みます。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,9,353dfa7b269d7df17391144edef544758e676877c6e3dae0933950d7713cad42
+c4: よう",c1: えき,「貿易」は「ぼうえき」と読みます。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,6,353dfa7b269d7df17391144edef544758e676877c6e3dae0933950d7713cad42
 legacy.kokugo.g5.jpn-5-1.3d8b735b6a2a,5,kokugo.g5.legacy-jpn-5-1,choice,「往復」の「往」のよみかたはどれですか。,"c1: おう
 c2: じゅう
 c3: こう
-c4: い",c1: おう,「往復[おうふく]」は「おうふく」とよみます。このことばの「往[おう]」は「おう」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,10,76e9f8c42aeda55397e27d4a3d31a59ad5582d9ce3e08b1d7b1f8b314676a159
+c4: い",c1: おう,「往復[おうふく]」は「おうふく」とよみます。このことばの「往[おう]」は「おう」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,7,76e9f8c42aeda55397e27d4a3d31a59ad5582d9ce3e08b1d7b1f8b314676a159
 legacy.kokugo.g5.jpn-5-1.3e6d2d03f3d6,5,kokugo.g5.legacy-jpn-5-1,choice,「永遠」の「永」のよみかたはどれですか。,"c1: えい
 c2: すい
 c3: えん
-c4: よう",c1: えい,「永遠[えいえん]」は「えいえん」とよみます。このことばの「永[えい]」は「えい」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,11,adbbcfc46aa3e53e29638ad6be86bae3358201888ba8225850eb357f84887b1a
+c4: よう",c1: えい,「永遠[えいえん]」は「えいえん」とよみます。このことばの「永[えい]」は「えい」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,8,adbbcfc46aa3e53e29638ad6be86bae3358201888ba8225850eb357f84887b1a
 legacy.kokugo.g5.jpn-5-1.438cb256678a,5,kokugo.g5.legacy-jpn-5-1,choice,「解答」の「解」のよみかたはどれですか。,"c1: かい
 c2: げ
 c3: かく
-c4: がい",c1: かい,「解答[かいとう]」は「かいとう」とよみます。このことばの「解[かい]」は「かい」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,12,fa5988b436e4aa94766c15e67903bb5d4521351852490b17662baa1f1cf8689c
+c4: がい",c1: かい,「解答[かいとう]」は「かいとう」とよみます。このことばの「解[かい]」は「かい」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,9,fa5988b436e4aa94766c15e67903bb5d4521351852490b17662baa1f1cf8689c
 legacy.kokugo.g5.jpn-5-1.51850fe1ce9c,5,kokugo.g5.legacy-jpn-5-1,choice,会社[かいしゃ]のもうけを表[あらわ]す「利益」の「益」のよみかたはどれですか。,"c1: えき
 c2: やく
 c3: い
-c4: いき",c1: えき,会社[かいしゃ]のもうけを表[あらわ]す「利益[りえき]」では、「益[えき]」を「えき」とよみます。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,13,b6d8b0bc91346ba9d6131e820b559f23d52e593595dba426e3bf5a44db42ddf7
+c4: いき",c1: えき,会社[かいしゃ]のもうけを表[あらわ]す「利益[りえき]」では、「益[えき]」を「えき」とよみます。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,10,b6d8b0bc91346ba9d6131e820b559f23d52e593595dba426e3bf5a44db42ddf7
 legacy.kokugo.g5.jpn-5-1.544fde2415e3,5,kokugo.g5.legacy-jpn-5-1,choice,「仮説」の「仮」のよみかたはどれですか。,"c1: か
 c2: け
 c3: が
-c4: き",c1: か,「仮説[かせつ]」は「かせつ」とよみます。このことばの「仮[か]」は「か」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,14,364c520f1d81b94193afe2462fdfdd2d89644d171029231142b194e7467dfb10
+c4: き",c1: か,「仮説[かせつ]」は「かせつ」とよみます。このことばの「仮[か]」は「か」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,11,364c520f1d81b94193afe2462fdfdd2d89644d171029231142b194e7467dfb10
 legacy.kokugo.g5.jpn-5-1.6314721c5266,5,kokugo.g5.legacy-jpn-5-1,choice,「営業」の「営」のよみかたはどれですか。,"c1: えい
 c2: いん
 c3: えん
-c4: きゅう",c1: えい,「営業[えいぎょう]」は「えいぎょう」とよみます。このことばの「営[えい]」は「えい」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,15,26204423eddf08afe8f573d697113784330a9bea7753070d321d6c56c218f5b5
+c4: きゅう",c1: えい,「営業[えいぎょう]」は「えいぎょう」とよみます。このことばの「営[えい]」は「えい」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,12,26204423eddf08afe8f573d697113784330a9bea7753070d321d6c56c218f5b5
 legacy.kokugo.g5.jpn-5-1.68593e250a49,5,kokugo.g5.legacy-jpn-5-1,choice,「断る」の正しい読み方はどれですか？,"c1: ことわる
 c2: さわる
 c3: まわる
-c4: ことわる(送り仮名違い)",c1: ことわる,「断る」は「ことわる」と読みます。,配当学年より上の漢字（ルビなし）: 違,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,16,4972db0a6f96ce2491602f02da029e6416eca0202f67e19765d7551d9b6cf976
+c4: ことわる(送り仮名違い)",c1: ことわる,「断る」は「ことわる」と読みます。,配当学年より上の漢字（ルビなし）: 違,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,13,4972db0a6f96ce2491602f02da029e6416eca0202f67e19765d7551d9b6cf976
 legacy.kokugo.g5.jpn-5-1.72d6a7d1c271,5,kokugo.g5.legacy-jpn-5-1,choice,「河川」の「河」のよみかたはどれですか。,"c1: か
 c2: が
 c3: かわ
-c4: こう",c1: か,「河川[かせん]」は「かせん」とよみます。このことばの「河[か]」は「か」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,17,83ab81f0cf95feb2d1496a3311207c408482a15c0bac23f55b9a0c5b0693755e
+c4: こう",c1: か,「河川[かせん]」は「かせん」とよみます。このことばの「河[か]」は「か」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,14,83ab81f0cf95feb2d1496a3311207c408482a15c0bac23f55b9a0c5b0693755e
 legacy.kokugo.g5.jpn-5-1.7399f8013b08,5,kokugo.g5.legacy-jpn-5-1,choice,「喜劇」の「喜」のよみかたはどれですか。,"c1: き
 c2: ぎ
 c3: し
-c4: よ",c1: き,「喜劇[きげき]」は「きげき」とよみます。このことばの「喜[き]」は「き」です。,配当学年より上の漢字（ルビなし）: 劇,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,18,1decfd679cf7a4b4aef045e6255ce6acc27060bbb374b0ccf731b524c183daf0
+c4: よ",c1: き,「喜劇[きげき]」は「きげき」とよみます。このことばの「喜[き]」は「き」です。,配当学年より上の漢字（ルビなし）: 劇,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,15,1decfd679cf7a4b4aef045e6255ce6acc27060bbb374b0ccf731b524c183daf0
 legacy.kokugo.g5.jpn-5-1.7637367ddb39,5,kokugo.g5.legacy-jpn-5-1,choice,「あやまる」（あやまちを わびる）を正しく漢字で書いたものはどれですか？,"c1: 誤る
 c2: 謝る
 c3: 射る
-c4: 甘る",c2: 謝る,お詫びをすることは「謝る（あやまる）」と書きます（「誤る」は間違えることです）。,配当学年より上の漢字（ルビなし）: 誤射甘詫違,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,19,637b2c1c447586521ca87e6a90bef691accc8bd330c4b5b3d8ba8f87e69132be
+c4: 甘る",c2: 謝る,お詫びをすることは「謝る（あやまる）」と書きます（「誤る」は間違えることです）。,配当学年より上の漢字（ルビなし）: 誤射甘詫違,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,16,637b2c1c447586521ca87e6a90bef691accc8bd330c4b5b3d8ba8f87e69132be
 legacy.kokugo.g5.jpn-5-1.7a5eda0ed080,5,kokugo.g5.legacy-jpn-5-1,choice,「墓」の音読みはどれですか？,"c1: ぼ
 c2: はか
 c3: む
-c4: そう",c1: ぼ,「墓」の音読みは「ぼ」（墓地：ぼち）、訓読みは「はか」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,20,c827cd6b50936198c41ad786e5a44bbf2c3c32a88ce41bb5a9872d50a20b5486
+c4: そう",c1: ぼ,「墓」の音読みは「ぼ」（墓地：ぼち）、訓読みは「はか」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,17,c827cd6b50936198c41ad786e5a44bbf2c3c32a88ce41bb5a9872d50a20b5486
 legacy.kokugo.g5.jpn-5-1.834c7035799b,5,kokugo.g5.legacy-jpn-5-1,choice,「価格」の「価」のよみかたはどれですか。,"c1: か
 c2: け
 c3: かい
-c4: が",c1: か,「価格[かかく]」は「かかく」とよみます。このことばの「価[か]」は「か」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,21,44d192b9c18dcfe91e479b0222fbf5a8c53f14cbc8474e7c292b809fab81ae9a
+c4: が",c1: か,「価格[かかく]」は「かかく」とよみます。このことばの「価[か]」は「か」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,18,44d192b9c18dcfe91e479b0222fbf5a8c53f14cbc8474e7c292b809fab81ae9a
 legacy.kokugo.g5.jpn-5-1.891d894c917a,5,kokugo.g5.legacy-jpn-5-1,choice,「幹部」の「幹」のよみかたはどれですか。,"c1: かん
 c2: みき
 c3: がん
-c4: けん",c1: かん,「幹部[かんぶ]」は「かんぶ」とよみます。このことばの「幹[かん]」は「かん」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,22,9ae680ed9926db0ba7456fddc0207e11d921f7b5dba1849db9d232b56e0ba0bf
+c4: けん",c1: かん,「幹部[かんぶ]」は「かんぶ」とよみます。このことばの「幹[かん]」は「かん」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,19,9ae680ed9926db0ba7456fddc0207e11d921f7b5dba1849db9d232b56e0ba0bf
 legacy.kokugo.g5.jpn-5-1.91ca43173c0c,5,kokugo.g5.legacy-jpn-5-1,choice,「金額」の「額」のよみかたはどれですか。,"c1: がく
 c2: かく
 c3: ひたい
-c4: こう",c1: がく,「金額[きんがく]」は「きんがく」とよみます。このことばの「額[がく]」は「がく」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,23,27d24a6df2fd129405f587d9f904fe34998c0cef4370fd77a9505cd6604128e1
+c4: こう",c1: がく,「金額[きんがく]」は「きんがく」とよみます。このことばの「額[がく]」は「がく」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,20,27d24a6df2fd129405f587d9f904fe34998c0cef4370fd77a9505cd6604128e1
 legacy.kokugo.g5.jpn-5-1.a065bb979371,5,kokugo.g5.legacy-jpn-5-1,choice,「義」の読み方として正しいものは？,"c1: ぎ
 c2: あ
 c3: つた
-c4: くらい",c1: ぎ,「義」は「ぎ」と読みます。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,24,4fca11e55132e2c14eb284e0326aeae3610bc7c236b30a7ba725293466aa08bb
+c4: くらい",c1: ぎ,「義」は「ぎ」と読みます。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,21,4fca11e55132e2c14eb284e0326aeae3610bc7c236b30a7ba725293466aa08bb
 legacy.kokugo.g5.jpn-5-1.a2f5c52ab548,5,kokugo.g5.legacy-jpn-5-1,choice,「演技」の「演」のよみかたはどれですか。,"c1: えん
 c2: いん
 c3: えい
-c4: げん",c1: えん,「演技[えんぎ]」は「えんぎ」とよみます。このことばの「演[えん]」は「えん」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,25,4b5175b55caaaad8771a5bb301c64d12b066b0aafabc240a5828a5a820fa044f
+c4: げん",c1: えん,「演技[えんぎ]」は「えんぎ」とよみます。このことばの「演[えん]」は「えん」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,22,4b5175b55caaaad8771a5bb301c64d12b066b0aafabc240a5828a5a820fa044f
 legacy.kokugo.g5.jpn-5-1.a8dfa134bbf6,5,kokugo.g5.legacy-jpn-5-1,choice,「周囲」の「囲」のよみかたはどれですか。,"c1: い
 c2: かい
 c3: えい
-c4: かこ",c1: い,「周囲[しゅうい]」は「しゅうい」とよみます。このことばの「囲[い]」は「い」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,26,260324c5094a924c6b173526ce06dca00d997e7dbeaf6af86c630b9354fdc8fc
+c4: かこ",c1: い,「周囲[しゅうい]」は「しゅうい」とよみます。このことばの「囲[い]」は「い」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,23,260324c5094a924c6b173526ce06dca00d997e7dbeaf6af86c630b9354fdc8fc
 legacy.kokugo.g5.jpn-5-1.aaae262ba798,5,kokugo.g5.legacy-jpn-5-1,choice,「習慣」の「慣」のよみかたはどれですか。,"c1: かん
 c2: な
 c3: がん
-c4: こう",c1: かん,「習慣[しゅうかん]」は「しゅうかん」とよみます。このことばの「慣[かん]」は「かん」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,27,038555fe24128d68cb6a25bbdccb56587e31c25efc9f771fd9a222f6e1265398
+c4: こう",c1: かん,「習慣[しゅうかん]」は「しゅうかん」とよみます。このことばの「慣[かん]」は「かん」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,24,038555fe24128d68cb6a25bbdccb56587e31c25efc9f771fd9a222f6e1265398
 legacy.kokugo.g5.jpn-5-1.ae05bf76a0a4,5,kokugo.g5.legacy-jpn-5-1,choice,「規則」の「規」のよみかたはどれですか。,"c1: き
 c2: けん
 c3: ぎ
-c4: こう",c1: き,「規則[きそく]」は「きそく」とよみます。このことばの「規[き]」は「き」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,28,405c38498fc2abe52cf2c79b70b7831c15839b264a4c7d95943a67857572b9bc
+c4: こう",c1: き,「規則[きそく]」は「きそく」とよみます。このことばの「規[き]」は「き」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,25,405c38498fc2abe52cf2c79b70b7831c15839b264a4c7d95943a67857572b9bc
 legacy.kokugo.g5.jpn-5-1.b87f2f9d3a66,5,kokugo.g5.legacy-jpn-5-1,choice,「原因」の「因」のよみかたはどれですか。,"c1: いん
 c2: こん
 c3: おん
-c4: えん",c1: いん,「原因[げんいん]」は「げんいん」とよみます。このことばの「因[いん]」は「いん」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,29,3eed80724717737342f28340985c3236718c0a59190b3a3e1655b1feb001906a
+c4: えん",c1: いん,「原因[げんいん]」は「げんいん」とよみます。このことばの「因[いん]」は「いん」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,26,3eed80724717737342f28340985c3236718c0a59190b3a3e1655b1feb001906a
 legacy.kokugo.g5.jpn-5-1.ba81ea6e3d85,5,kokugo.g5.legacy-jpn-5-1,choice,「衛生」の「衛」のよみかたはどれですか。,"c1: えい
 c2: えん
 c3: い
-c4: けい",c1: えい,「衛生[えいせい]」は「えいせい」とよみます。このことばの「衛[えい]」は「えい」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,30,e3f38acb13d68d6ffc37af9d06aa9fb4af9cce25fc5dd7d4d9067d7a3e4b3ef1
+c4: けい",c1: えい,「衛生[えいせい]」は「えいせい」とよみます。このことばの「衛[えい]」は「えい」です。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,27,e3f38acb13d68d6ffc37af9d06aa9fb4af9cce25fc5dd7d4d9067d7a3e4b3ef1
 legacy.kokugo.g5.jpn-5-1.bc9cff397782,5,kokugo.g5.legacy-jpn-5-1,choice,「眼科」の「眼」のよみかたはどれですか。,"c1: がん
 c2: げん
 c3: め
@@ -6813,18 +6813,18 @@ legacy.kokugo.g5.jpn-5-1.fe3e55e2864d,5,kokugo.g5.legacy-jpn-5-1,choice,「確�
 c2: さん
 c3: うえ
 c4: した",c1: たし,「確」は「たし」と読みます。,,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-002.json,13,a2d937288115f614321a9871a824d9731b97164a11706aaf7aeac291af88c14d
-source.kokugo.g5.jpn-5-1.0404203998b7,5,kokugo.g5.legacy-jpn-5-1,choice,次の文のうち、「意見（自分の主張や考え）」を書いているものはどれですか。,"a: 今日は朝から大雨が降っている。
+source.kokugo.g5.jpn-5-1.0404203998b7,5,kokugo.g5.writing-with-evidence,choice,次の文のうち、「意見（自分の主張や考え）」を書いているものはどれですか。,"a: 今日は朝から大雨が降っている。
 b: 図書室には本が3000冊ある。
 c: 学校に植物を増やす方がよいと考える。
-d: 昨日の給食はカレーだった。",c: 学校に植物を増やす方がよいと考える。,「〜すべきだ」「〜の方がよいと考える」など、自分の主張を述べるものを「意見」といいます。,配当学年より上の漢字（ルビなし）: 降冊,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,2,b90dd6c055c3badadbf019d3efb47670e118feeabcdeef1d1af18360e2fcd2c2
-source.kokugo.g5.jpn-5-1.c49ae7d83d53,5,kokugo.g5.legacy-jpn-5-1,choice,次の文のうち、「感想（心で感じたこと）」を書いているものはどれですか。,"a: 富士山は日本で一番高い山だ。
+d: 昨日の給食はカレーだった。",c: 学校に植物を増やす方がよいと考える。,「〜すべきだ」「〜の方がよいと考える」など、自分の主張を述べるものを「意見」といいます。,配当学年より上の漢字（ルビなし）: 降冊,未確認,,,,,,,content/questions/kokugo/g5/writing-with-evidence/set-001.json,8,00c267691e9b40411239dc7a532576b6729ef9314d532760420131757fae21f9
+source.kokugo.g5.jpn-5-1.c49ae7d83d53,5,kokugo.g5.writing-with-evidence,choice,次の文のうち、「感想（心で感じたこと）」を書いているものはどれですか。,"a: 富士山は日本で一番高い山だ。
 b: 頂上からの景色を見て、とても感動した。
 c: 登山道をもっと整備するべきだ。
-d: 毎年多くの人が富士山に登る。",b: 頂上からの景色を見て、とても感動した。,出来事に対して「うれしかった」「おどろいた」など、心に浮かんだ思いを「感想」といいます。,配当学年より上の漢字（ルビなし）: 頂浮,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,3,0dac1152f8e474af7f7d6a88aac2ea0a22b631b6319977502538964b143b2433
-source.kokugo.g5.jpn-5-1.ff233b523375,5,kokugo.g5.legacy-jpn-5-1,choice,次の文のうち、「事実（実際にあったこと）」を書いているものはどれですか。,"a: アンケートでは、30人中20人が賛成した。
+d: 毎年多くの人が富士山に登る。",b: 頂上からの景色を見て、とても感動した。,出来事に対して「うれしかった」「おどろいた」など、心に浮かんだ思いを「感想」といいます。,配当学年より上の漢字（ルビなし）: 頂浮,未確認,,,,,,,content/questions/kokugo/g5/writing-with-evidence/set-001.json,9,97f098a74d349d9064f4907e0cf81e46b1975523caea9ae28498a7ffb7fe44bb
+source.kokugo.g5.jpn-5-1.ff233b523375,5,kokugo.g5.writing-with-evidence,choice,次の文のうち、「事実（実際にあったこと）」を書いているものはどれですか。,"a: アンケートでは、30人中20人が賛成した。
 b: 私はこの結果にとてもおどろいた。
 c: 学校はこの案を採用すべきだと思う。
-d: もっと多くの人が賛成するはずだ。",a: アンケートでは、30人中20人が賛成した。,誰が見ても変わらないデータや出来事を「事実」といいます。,配当学年より上の漢字（ルビなし）: 私誰,未確認,,,,,,,content/questions/kokugo/g5/legacy-jpn-5-1/set-001.json,1,387e8e56cecae48e79995dbaf4d0e6e84f5f03ad80b13bd927417d34edebc378
+d: もっと多くの人が賛成するはずだ。",a: アンケートでは、30人中20人が賛成した。,誰が見ても変わらないデータや出来事を「事実」といいます。,配当学年より上の漢字（ルビなし）: 私誰,未確認,,,,,,,content/questions/kokugo/g5/writing-with-evidence/set-001.json,7,63b81535245c4454efa3bfa4c12d9572a0b5382dd61798112b9e45dffec0e961
 legacy.kokugo.g5.jpn-5-2.17da9de9249f,5,kokugo.g5.legacy-jpn-5-2,choice,「希望」と似た意味の言葉は？,"c1: 願い
 c2: 絶望
 c3: 失望
@@ -8666,107 +8666,107 @@ kokugo.g6.kanji-writing.0191,6,kokugo.g6.legacy-jpn-6-1,kanji-trace,論[ろん],
 legacy.kokugo.g6.jpn-6-1.09dd1ee86d54,6,kokugo.g6.legacy-jpn-6-1,choice,「疑問」の「疑」のよみかたはどれですか。,"c1: ぎ
 c2: き
 c3: こう
-c4: げん",c1: ぎ,「疑問[ぎもん]」は「ぎもん」とよみます。このことばの「疑[ぎ]」は「ぎ」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,5,eda10b26a2e75ac8099fcfab5778b511ed20912c3de882237f118770be8a1c76
+c4: げん",c1: ぎ,「疑問[ぎもん]」は「ぎもん」とよみます。このことばの「疑[ぎ]」は「ぎ」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,1,eda10b26a2e75ac8099fcfab5778b511ed20912c3de882237f118770be8a1c76
 legacy.kokugo.g6.jpn-6-1.0ac5990000a7,6,kokugo.g6.legacy-jpn-6-1,choice,「拡大」の「拡」のよみかたはどれですか。,"c1: かく
 c2: こう
 c3: がく
-c4: ひろ",c1: かく,「拡大[かくだい]」は「かくだい」とよみます。このことばの「拡[かく]」は「かく」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,6,203037b7b8fe735df7caebaf4683118dd920ac2df240e1dc1915faa19b931ac1
+c4: ひろ",c1: かく,「拡大[かくだい]」は「かくだい」とよみます。このことばの「拡[かく]」は「かく」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,2,203037b7b8fe735df7caebaf4683118dd920ac2df240e1dc1915faa19b931ac1
 legacy.kokugo.g6.jpn-6-1.0d4ed48fef4b,6,kokugo.g6.legacy-jpn-6-1,choice,「延長」の「延」のよみかたはどれですか。,"c1: えん
 c2: てい
 c3: えい
-c4: ねん",c1: えん,「延長[えんちょう]」は「えんちょう」とよみます。このことばの「延[えん]」は「えん」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,7,78cb5197fcaa5ad41b40cf0590ddbc3c05857ec8d4b67fa2dcfa04e5bc61219d
+c4: ねん",c1: えん,「延長[えんちょう]」は「えんちょう」とよみます。このことばの「延[えん]」は「えん」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,3,78cb5197fcaa5ad41b40cf0590ddbc3c05857ec8d4b67fa2dcfa04e5bc61219d
 legacy.kokugo.g6.jpn-6-1.1258d6306d4c,6,kokugo.g6.legacy-jpn-6-1,choice,「提供」の「供」のよみかたはどれですか。,"c1: きょう
 c2: く
 c3: とも
-c4: こう",c1: きょう,「提供[ていきょう]」は「ていきょう」とよみます。このことばの「供[きょう]」は「きょう」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,8,934ddd54292b28af1cd08443afe129194347e108fff04864e2687c29aca53494
+c4: こう",c1: きょう,「提供[ていきょう]」は「ていきょう」とよみます。このことばの「供[きょう]」は「きょう」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,4,934ddd54292b28af1cd08443afe129194347e108fff04864e2687c29aca53494
 legacy.kokugo.g6.jpn-6-1.1685f4e9b6b1,6,kokugo.g6.legacy-jpn-6-1,choice,「干満」の「干」のよみかたはどれですか。,"c1: かん
 c2: せん
 c3: ほ
-c4: けん",c1: かん,「干満[かんまん]」は「かんまん」とよみます。このことばの「干[かん]」は「かん」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,9,61f005916ff5eee2e36436c8790757ab4f65164bbfc14ab734f30d3a76208aa4
+c4: けん",c1: かん,「干満[かんまん]」は「かんまん」とよみます。このことばの「干[かん]」は「かん」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,5,61f005916ff5eee2e36436c8790757ab4f65164bbfc14ab734f30d3a76208aa4
 legacy.kokugo.g6.jpn-6-1.16a63209d908,6,kokugo.g6.legacy-jpn-6-1,choice,「巻末」の「巻」のよみかたはどれですか。,"c1: かん
 c2: まき
 c3: けん
-c4: がん",c1: かん,「巻末[かんまつ]」は「かんまつ」とよみます。このことばの「巻[かん]」は「かん」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,10,9c2dde36b2e29e9891886d37f9672d35abdcf430d8dad3025e60a46b72fe0d72
+c4: がん",c1: かん,「巻末[かんまつ]」は「かんまつ」とよみます。このことばの「巻[かん]」は「かん」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,6,9c2dde36b2e29e9891886d37f9672d35abdcf430d8dad3025e60a46b72fe0d72
 legacy.kokugo.g6.jpn-6-1.1f449bd6dc2b,6,kokugo.g6.legacy-jpn-6-1,choice,「机の上」の「机」のよみかたはどれですか。,"c1: つくえ
 c2: き
 c3: つくい
-c4: つけえ",c1: つくえ,「机の上[つくえのうえ]」は「つくえのうえ」とよみます。このことばの「机[つくえ]」は「つくえ」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,11,acbbe74e2f333dff0236bb835e60db015f8f9a9828a63b5dff8e86f4a645726c
+c4: つけえ",c1: つくえ,「机の上[つくえのうえ]」は「つくえのうえ」とよみます。このことばの「机[つくえ]」は「つくえ」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,7,acbbe74e2f333dff0236bb835e60db015f8f9a9828a63b5dff8e86f4a645726c
 legacy.kokugo.g6.jpn-6-1.2660cec2d2a5,6,kokugo.g6.legacy-jpn-6-1,choice,「うちゅう」を正しく漢字で書いたものはどれですか？,"c1: 宇中
 c2: 宇宙
 c3: 有宙
-c4: 羽宙",c2: 宇宙,「うちゅう」は「宇宙」と書きます。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,12,a0f3fe3d7e2087bdf9134e9f79292cdaa1d704201576599521b1883416fd53c7
+c4: 羽宙",c2: 宇宙,「うちゅう」は「宇宙」と書きます。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,8,a0f3fe3d7e2087bdf9134e9f79292cdaa1d704201576599521b1883416fd53c7
 legacy.kokugo.g6.jpn-6-1.2b1105dcc1ef,6,kokugo.g6.legacy-jpn-6-1,choice,「危険」の「危」のよみかたはどれですか。,"c1: き
 c2: ぎ
 c3: あぶ
-c4: けん",c1: き,「危険[きけん]」は「きけん」とよみます。このことばの「危[き]」は「き」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,13,75e7896c439a60915ada1bbce49f7c28901ed2e40210bd1098645f1e93c6c222
+c4: けん",c1: き,「危険[きけん]」は「きけん」とよみます。このことばの「危[き]」は「き」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,9,75e7896c439a60915ada1bbce49f7c28901ed2e40210bd1098645f1e93c6c222
 legacy.kokugo.g6.jpn-6-1.35b6b1d8d6ec,6,kokugo.g6.legacy-jpn-6-1,choice,「貴重」の「貴」のよみかたはどれですか。,"c1: き
 c2: ぎ
 c3: こう
-c4: たか",c1: き,「貴重[きちょう]」は「きちょう」とよみます。このことばの「貴[き]」は「き」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,14,e273106f1062cf4bd8cfc07c8881053db15102dafdb34aa7eb31a874c7f17edb
+c4: たか",c1: き,「貴重[きちょう]」は「きちょう」とよみます。このことばの「貴[き]」は「き」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,10,e273106f1062cf4bd8cfc07c8881053db15102dafdb34aa7eb31a874c7f17edb
 legacy.kokugo.g6.jpn-6-1.4c4e47cbc1f2,6,kokugo.g6.legacy-jpn-6-1,choice,「映画」の「映」のよみかたはどれですか。,"c1: えい
 c2: うつ
 c3: おう
-c4: けい",c1: えい,「映画[えいが]」は「えいが」とよみます。このことばの「映[えい]」は「えい」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,15,bff5246cf7d0227c1059b4533378ac73bc7fbe691038b0553ddc38f0513ff06d
+c4: けい",c1: えい,「映画[えいが]」は「えいが」とよみます。このことばの「映[えい]」は「えい」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,11,bff5246cf7d0227c1059b4533378ac73bc7fbe691038b0553ddc38f0513ff06d
 legacy.kokugo.g6.jpn-6-1.5355340f4ac9,6,kokugo.g6.legacy-jpn-6-1,choice,「内閣」の「閣」のよみかたはどれですか。,"c1: かく
 c2: らく
 c3: がく
-c4: こう",c1: かく,「内閣[ないかく]」は「ないかく」とよみます。このことばの「閣[かく]」は「かく」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,16,4774538122f25c1f5865612b2ca0fb6f8c93835a80d9734160a52b79e22f200c
+c4: こう",c1: かく,「内閣[ないかく]」は「ないかく」とよみます。このことばの「閣[かく]」は「かく」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,12,4774538122f25c1f5865612b2ca0fb6f8c93835a80d9734160a52b79e22f200c
 legacy.kokugo.g6.jpn-6-1.75b3c91ab6d8,6,kokugo.g6.legacy-jpn-6-1,choice,「おぎなう」（足りないものを おぎなう）を正しく漢字で書いたものはどれですか？,"c1: 補う
 c2: 捕う
 c3: 鋪う
-c4: 浦う",c1: 補う,「おぎなう」は「補う」と書きます。,配当学年より上の漢字（ルビなし）: 捕鋪浦,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,17,c4f4a99b0b4008dd12fbf53599b6d4de668872611cc410964ca50d47a91ba1ac
+c4: 浦う",c1: 補う,「おぎなう」は「補う」と書きます。,配当学年より上の漢字（ルビなし）: 捕鋪浦,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,13,c4f4a99b0b4008dd12fbf53599b6d4de668872611cc410964ca50d47a91ba1ac
 legacy.kokugo.g6.jpn-6-1.8012190b4a38,6,kokugo.g6.legacy-jpn-6-1,choice,「遺産」の「遺」のよみかたはどれですか。,"c1: い
 c2: ゆい
 c3: き
-c4: し",c1: い,「遺産[いさん]」は「いさん」とよみます。このことばの「遺[い]」は「い」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,18,9af8406880f5db5a6e7357ac08dfb5024929b637bf121d54165f9193eb4e77af
+c4: し",c1: い,「遺産[いさん]」は「いさん」とよみます。このことばの「遺[い]」は「い」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,14,9af8406880f5db5a6e7357ac08dfb5024929b637bf121d54165f9193eb4e77af
 legacy.kokugo.g6.jpn-6-1.838d1c91fd45,6,kokugo.g6.legacy-jpn-6-1,choice,「自我」の「我」のよみかたはどれですか。,"c1: が
 c2: わ
 c3: われ
-c4: ご",c1: が,「自我[じが]」は「じが」とよみます。このことばの「我[が]」は「が」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,19,892f5c8317d12a6f211490b7857a6520690e4903edd78124bb96b59c8a60fff3
+c4: ご",c1: が,「自我[じが]」は「じが」とよみます。このことばの「我[が]」は「が」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,15,892f5c8317d12a6f211490b7857a6520690e4903edd78124bb96b59c8a60fff3
 legacy.kokugo.g6.jpn-6-1.86127763eaa1,6,kokugo.g6.legacy-jpn-6-1,choice,「看板」の「看」のよみかたはどれですか。,"c1: かん
 c2: み
 c3: けん
-c4: がん",c1: かん,「看板[かんばん]」は「かんばん」とよみます。このことばの「看[かん]」は「かん」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,20,5fb9be853bda40cde30fee9363937c985340990cf5c635e6b70d7841428d5e46
+c4: がん",c1: かん,「看板[かんばん]」は「かんばん」とよみます。このことばの「看[かん]」は「かん」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,16,5fb9be853bda40cde30fee9363937c985340990cf5c635e6b70d7841428d5e46
 legacy.kokugo.g6.jpn-6-1.88def481123a,6,kokugo.g6.legacy-jpn-6-1,choice,「改革」の「革」のよみかたはどれですか。,"c1: かく
 c2: がく
 c3: かわ
-c4: こう",c1: かく,「改革[かいかく]」は「かいかく」とよみます。このことばの「革[かく]」は「かく」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,21,2d16fbb07ec44727b004d1d28bd3a50a794f8a811cf8a9fbe1a9f73397849557
+c4: こう",c1: かく,「改革[かいかく]」は「かいかく」とよみます。このことばの「革[かく]」は「かく」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,17,2d16fbb07ec44727b004d1d28bd3a50a794f8a811cf8a9fbe1a9f73397849557
 legacy.kokugo.g6.jpn-6-1.8d692919e54a,6,kokugo.g6.legacy-jpn-6-1,choice,「警」の読み方として正しいものは？,"c1: けい
 c2: だい
 c3: あ
-c4: つた",c1: けい,「警」は「けい」と読みます。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,22,b2f4c7c54912eb88d63a318a3de394a72432f38c9077c98001a3b3dc849f605f
+c4: つた",c1: けい,「警」は「けい」と読みます。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,18,b2f4c7c54912eb88d63a318a3de394a72432f38c9077c98001a3b3dc849f605f
 legacy.kokugo.g6.jpn-6-1.936e96fad9b2,6,kokugo.g6.legacy-jpn-6-1,choice,「域」の読み方として正しいものは？,"c1: いき
 c2: うえ
 c3: した
-c4: なら",c1: いき,「域」は「いき」と読みます。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,23,c5b18fd1795dd09c06d2ae0a6491b4ec1c79c795895bcc5a94df77dadbe2c711
+c4: なら",c1: いき,「域」は「いき」と読みます。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,19,c5b18fd1795dd09c06d2ae0a6491b4ec1c79c795895bcc5a94df77dadbe2c711
 legacy.kokugo.g6.jpn-6-1.9972c6a028dc,6,kokugo.g6.legacy-jpn-6-1,choice,「宇宙」の「宇」のよみかたはどれですか。,"c1: う
 c2: うう
 c3: うつ
-c4: ちゅう",c1: う,「宇宙[うちゅう]」は「うちゅう」とよみます。このことばの「宇[う]」は「う」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,24,e5dc83339bdf47221b4591300b35668e0350f452161b3c9ce2a868df56ff1617
+c4: ちゅう",c1: う,「宇宙[うちゅう]」は「うちゅう」とよみます。このことばの「宇[う]」は「う」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,20,e5dc83339bdf47221b4591300b35668e0350f452161b3c9ce2a868df56ff1617
 legacy.kokugo.g6.jpn-6-1.9b3476946edb,6,kokugo.g6.legacy-jpn-6-1,choice,「胃腸」の「胃」のよみかたはどれですか。,"c1: い
 c2: し
 c3: おも
-c4: こう",c1: い,「胃腸[いちょう]」は「いちょう」とよみます。このことばの「胃[い]」は「い」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,25,cd1c8efad6c0512a7f8c7fc29b35da841bb8b2fa6eb8204f9e74cc2ff3b8b687
+c4: こう",c1: い,「胃腸[いちょう]」は「いちょう」とよみます。このことばの「胃[い]」は「い」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,21,cd1c8efad6c0512a7f8c7fc29b35da841bb8b2fa6eb8204f9e74cc2ff3b8b687
 legacy.kokugo.g6.jpn-6-1.a99a24efa5f5,6,kokugo.g6.legacy-jpn-6-1,choice,「指揮」の「揮」のよみかたはどれですか。,"c1: き
 c2: ぐん
 c3: ぎ
-c4: こう",c1: き,「指揮[しき]」は「しき」とよみます。このことばの「揮[き]」は「き」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,26,8433ab7b29a559071fd5b425c749d838fb4ad320aae2e2b34557363ccb164432
+c4: こう",c1: き,「指揮[しき]」は「しき」とよみます。このことばの「揮[き]」は「き」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,22,8433ab7b29a559071fd5b425c749d838fb4ad320aae2e2b34557363ccb164432
 legacy.kokugo.g6.jpn-6-1.a9ba5dfd410d,6,kokugo.g6.legacy-jpn-6-1,choice,「胸囲」の「胸」のよみかたはどれですか。,"c1: きょう
 c2: むね
 c3: きゅう
-c4: こう",c1: きょう,「胸囲[きょうい]」は「きょうい」とよみます。このことばの「胸[きょう]」は「きょう」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,27,af1f1e490172ee4a158acfd8e1ba5f5f53dd3d7c2ebecb86174d1e672d2dbab9
+c4: こう",c1: きょう,「胸囲[きょうい]」は「きょうい」とよみます。このことばの「胸[きょう]」は「きょう」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,23,af1f1e490172ee4a158acfd8e1ba5f5f53dd3d7c2ebecb86174d1e672d2dbab9
 legacy.kokugo.g6.jpn-6-1.ac0c19344e5f,6,kokugo.g6.legacy-jpn-6-1,choice,「劇場」の「劇」のよみかたはどれですか。,"c1: げき
 c2: げつ
 c3: げん
-c4: けき",c1: げき,「劇場[げきじょう]」は「げきじょう」とよみます。このことばの「劇[げき]」は「げき」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,28,859637e89af507c862ccbc3ae0356ab29ae4cf1f5d7014eebee2a33e3d0fcee6
+c4: けき",c1: げき,「劇場[げきじょう]」は「げきじょう」とよみます。このことばの「劇[げき]」は「げき」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,24,859637e89af507c862ccbc3ae0356ab29ae4cf1f5d7014eebee2a33e3d0fcee6
 legacy.kokugo.g6.jpn-6-1.ad55729127ed,6,kokugo.g6.legacy-jpn-6-1,choice,「郷土」の「郷」のよみかたはどれですか。,"c1: きょう
 c2: ごう
 c3: きゅう
-c4: こう",c1: きょう,「郷土[きょうど]」は「きょうど」とよみます。このことばの「郷[きょう]」は「きょう」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,29,a2853dbab0c00f9becd60c400e1a3181ace9109962987a43e849c35c784d9625
+c4: こう",c1: きょう,「郷土[きょうど]」は「きょうど」とよみます。このことばの「郷[きょう]」は「きょう」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,25,a2853dbab0c00f9becd60c400e1a3181ace9109962987a43e849c35c784d9625
 legacy.kokugo.g6.jpn-6-1.afefc184a584,6,kokugo.g6.legacy-jpn-6-1,choice,「吸収」の「吸」のよみかたはどれですか。,"c1: きゅう
 c2: きょう
 c3: こう
-c4: す",c1: きゅう,「吸収[きゅうしゅう]」は「きゅうしゅう」とよみます。このことばの「吸[きゅう]」は「きゅう」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,30,19ba970860e063b63982062b9666ead6349afd8b20f866787d0695a9cea489c9
+c4: す",c1: きゅう,「吸収[きゅうしゅう]」は「きゅうしゅう」とよみます。このことばの「吸[きゅう]」は「きゅう」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,26,19ba970860e063b63982062b9666ead6349afd8b20f866787d0695a9cea489c9
 legacy.kokugo.g6.jpn-6-1.c30a6bd55996,6,kokugo.g6.legacy-jpn-6-1,choice,「簡潔」の「潔」の読み方はどれですか？,"c1: けつ
 c2: きよらか
 c3: せつ
@@ -8823,22 +8823,22 @@ legacy.kokugo.g6.jpn-6-1.f9a07246bb14,6,kokugo.g6.legacy-jpn-6-1,choice,「勤�
 c2: ごん
 c3: つと
 c4: こん",c1: きん,「勤務[きんむ]」は「きんむ」とよみます。このことばの「勤[きん]」は「きん」です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-002.json,14,4377eccaf237403490540e4a84d06d2551f9b9765a63639592089c1a9e496320
-source.kokugo.g6.jpn-6-1.0b6878ef363b,6,kokugo.g6.legacy-jpn-6-1,choice,次の文のうち、客観的な「事実」を表す文末表現として適切なものはどれですか。,"a: ～にちがいない。
+source.kokugo.g6.jpn-6-1.0b6878ef363b,6,kokugo.g6.writing-quotation-argument,choice,次の文のうち、客観的な「事実」を表す文末表現として適切なものはどれですか。,"a: ～にちがいない。
 b: ～である。
 c: ～すべきだ。
-d: ～と考える。",b: ～である。,「～である」「～している」は、だれが見ても変わらない客観的な「事実」を表すときに使います。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,1,d23e57c12e2a7e2e6ab1d660c38698db940ca35d8196dc26b264a48d315ef322
-source.kokugo.g6.jpn-6-1.68ef1a89a601,6,kokugo.g6.legacy-jpn-6-1,choice,パネルディスカッションで、対立する意見の共通点やちがいを整理し、話し合いを進行する役割の人を何といいますか。,"a: フロア
+d: ～と考える。",b: ～である。,「～である」「～している」は、だれが見ても変わらない客観的な「事実」を表すときに使います。,,未確認,,,,,,,content/questions/kokugo/g6/writing-quotation-argument/set-001.json,7,58d07930633804b1dfd15bd860bbef3ecb246162e7c8501384730c4466b6822d
+source.kokugo.g6.jpn-6-1.68ef1a89a601,6,kokugo.g6.discussion-consensus,choice,パネルディスカッションで、対立する意見の共通点やちがいを整理し、話し合いを進行する役割の人を何といいますか。,"a: フロア
 b: パネリスト
 c: 司会者
-d: ゲスト",c: 司会者,司会者は、パネリスト（意見を述べる人）やフロア（聴衆）の意見を整理し、計画的に議論を深める役割を持ちます。,配当学年より上の漢字（ルビなし）: 聴,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,3,94ea2a030404e32e7a841b50a3a92ac12d30b0c2a6835481957637875bbfff78
-source.kokugo.g6.jpn-6-1.71679bdc96e2,6,kokugo.g6.legacy-jpn-6-1,choice,次の文のうち、筆者の「意見」を表す文末表現として適切なものはどれですか。,"a: ～という結果が出た。
+d: ゲスト",c: 司会者,司会者は、パネリスト（意見を述べる人）やフロア（聴衆）の意見を整理し、計画的に議論を深める役割を持ちます。,配当学年より上の漢字（ルビなし）: 聴,未確認,,,,,,,content/questions/kokugo/g6/discussion-consensus/set-001.json,7,86786d7f16e78b640d5809da49c9b152b6554f4b8e310dec47dbe6417b821bd8
+source.kokugo.g6.jpn-6-1.71679bdc96e2,6,kokugo.g6.writing-quotation-argument,choice,次の文のうち、筆者の「意見」を表す文末表現として適切なものはどれですか。,"a: ～という結果が出た。
 b: ～であることがわかった。
 c: ～の記録が残っている。
-d: ～すべきだと考える。",d: ～すべきだと考える。,「～と考える」「～すべきだ」は、筆者の主張や感想などの「意見」を表すときに使います。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,2,1efeaf316e724c6273e966bdd0c458cde8479c1d7f808be681b205b883ce5609
-source.kokugo.g6.jpn-6-1.7f0ac7b47b32,6,kokugo.g6.legacy-jpn-6-1,choice,説得力のある意見文を書くときの、基本的な文章構成の順序はどれですか。,"a: 本論 → 結論 → 序論
+d: ～すべきだと考える。",d: ～すべきだと考える。,「～と考える」「～すべきだ」は、筆者の主張や感想などの「意見」を表すときに使います。,,未確認,,,,,,,content/questions/kokugo/g6/writing-quotation-argument/set-001.json,8,579b05398da26a202fa026054d25a40115d20217c1194b87df3b0a58dd4a4c0c
+source.kokugo.g6.jpn-6-1.7f0ac7b47b32,6,kokugo.g6.writing-quotation-argument,choice,説得力のある意見文を書くときの、基本的な文章構成の順序はどれですか。,"a: 本論 → 結論 → 序論
 b: 序論 → 結論 → 本論
 c: 結論 → 序論 → 本論
-d: 序論 → 本論 → 結論",d: 序論 → 本論 → 結論,自分の考えを明確に伝えるためには、「序論」で問題提起し、「本論」で事実やデータを提示し、「結論」で主張をまとめる構成が効果的です。,,未確認,,,,,,,content/questions/kokugo/g6/legacy-jpn-6-1/set-001.json,4,e907a8c46df4ea5a991223cdba63c9d24cb2622c8266c56875c0969835bb9674
+d: 序論 → 本論 → 結論",d: 序論 → 本論 → 結論,自分の考えを明確に伝えるためには、「序論」で問題提起し、「本論」で事実やデータを提示し、「結論」で主張をまとめる構成が効果的です。,,未確認,,,,,,,content/questions/kokugo/g6/writing-quotation-argument/set-001.json,9,091a17c70a87dd99c539f710657a40482a8a8c23c4ec21e3ffe45a6f44cc0a9b
 legacy.kokugo.g6.jpn-6-2.067a48e72468,6,kokugo.g6.legacy-jpn-6-2,choice,「言う」の謙譲語は？,"c1: 申し上げる
 c2: おっしゃる
 c3: 言います

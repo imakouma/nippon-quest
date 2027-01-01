@@ -190,5 +190,42 @@
       "shuffle": true
     },
     "explanation": "結論と実行条件を記録すると、合意を次の行動につなげられる。"
+  },
+  {
+    "id": "source.kokugo.g6.jpn-6-1.68ef1a89a601",
+    "type": "choice",
+    "subject": "kokugo",
+    "grade": 6,
+    "unit": "kokugo.g6.discussion-consensus",
+    "tags": [
+      "source:yasuoka-docx",
+      "review:pending-human"
+    ],
+    "payload": {
+      "prompt": "パネルディスカッションで、対立する意見の共通点やちがいを整理し、話し合いを進行する役割の人を何といいますか。",
+      "choices": [
+        {
+          "id": "a",
+          "text": "フロア"
+        },
+        {
+          "id": "b",
+          "text": "パネリスト"
+        },
+        {
+          "id": "c",
+          "text": "司会者"
+        },
+        {
+          "id": "d",
+          "text": "ゲスト"
+        }
+      ],
+      "answer": "c",
+      "shuffle": true,
+      "promptImage": "questions/kokugo/visuals/g6-panel-discussion.svg",
+      "promptSpeech": "パネルディスカッションで、対立する意見の共通点やちがいを整理し、話し合いを進行する役割の人を何といいますか。\n図の説明：二人がそれぞれの意見を述べ、中央の人が話し合いを進めている場面。中央の役割名は空欄。"
+    },
+    "explanation": "司会者は、パネリスト（意見を述べる人）やフロア（聴衆）の意見を整理し、計画的に議論を深める役割を持ちます。"
   }
 ]

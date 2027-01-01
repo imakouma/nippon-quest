@@ -1450,6 +1450,45 @@
       "diagnosticValue": 0.7,
       "reviewStatus": "source-checked",
       "misconceptionSignals": []
+    },
+    {
+      "questionId": "source.kokugo.g6.jpn-6-1.0b6878ef363b",
+      "concepts": [
+        {
+          "conceptId": "kokugo.g6.concept.writing-quotation-argument",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.7,
+      "reviewStatus": "source-checked",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "source.kokugo.g6.jpn-6-1.71679bdc96e2",
+      "concepts": [
+        {
+          "conceptId": "kokugo.g6.concept.writing-quotation-argument",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.7,
+      "reviewStatus": "source-checked",
+      "misconceptionSignals": []
+    },
+    {
+      "questionId": "source.kokugo.g6.jpn-6-1.7f0ac7b47b32",
+      "concepts": [
+        {
+          "conceptId": "kokugo.g6.concept.writing-quotation-argument",
+          "weight": 1,
+          "role": "primary"
+        }
+      ],
+      "diagnosticValue": 0.7,
+      "reviewStatus": "source-checked",
+      "misconceptionSignals": []
     }
   ]
 }

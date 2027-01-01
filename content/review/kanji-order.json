@@ -3170,13 +3170,10 @@
         "kokugo.g5.kanji-onyomi.0190",
         "kokugo.g5.kanji-onyomi.0191",
         "kokugo.g5.kanji-onyomi.0192",
-        "kokugo.g5.kanji-onyomi.0193",
-        "source.kokugo.g5.jpn-5-1.ff233b523375",
-        "source.kokugo.g5.jpn-5-1.0404203998b7",
-        "source.kokugo.g5.jpn-5-1.c49ae7d83d53"
+        "kokugo.g5.kanji-onyomi.0193"
       ],
       "applied": [],
-      "rationale": "単字/熟語/用語の直接認識を基礎として先に置き、文脈に合う漢字表記・読みの分類・関係の適用を標準へ。各段階内は同型の元順を保持。この単元に含まれる事実/意見等の分類も基礎知識の後に置く。 なぞりは画数の少ないものから。文中の1文字の読みを1欄で再生する同型問題は標準として現行順を保持する。"
+      "rationale": "単字/熟語/用語の直接認識を基礎として先に置き、文脈に合う漢字表記・読みの分類・関係の適用を標準へ。各段階内は同型の元順を保持。 なぞりは画数の少ないものから。文中の1文字の読みを1欄で再生する同型問題は標準として現行順を保持する。"
     },
     {
       "unit": "kokugo.g5.legacy-jpn-5-2",
@@ -3516,8 +3513,6 @@
       "unit": "kokugo.g6.legacy-jpn-6-1",
       "grade": 6,
       "basic": [
-        "source.kokugo.g6.jpn-6-1.68ef1a89a601",
-        "source.kokugo.g6.jpn-6-1.7f0ac7b47b32",
         "legacy.kokugo.g6.jpn-6-1.09dd1ee86d54",
         "legacy.kokugo.g6.jpn-6-1.0ac5990000a7",
         "legacy.kokugo.g6.jpn-6-1.0d4ed48fef4b",
@@ -4132,12 +4127,10 @@
         "kokugo.g6.kanji-onyomi.0188",
         "kokugo.g6.kanji-onyomi.0189",
         "kokugo.g6.kanji-onyomi.0190",
-        "kokugo.g6.kanji-onyomi.0191",
-        "source.kokugo.g6.jpn-6-1.0b6878ef363b",
-        "source.kokugo.g6.jpn-6-1.71679bdc96e2"
+        "kokugo.g6.kanji-onyomi.0191"
       ],
       "applied": [],
-      "rationale": "単字/熟語/用語の直接認識を基礎として先に置き、文脈に合う漢字表記・読みの分類・関係の適用を標準へ。各段階内は同型の元順を保持。この単元に含まれる事実/意見等の分類も基礎知識の後に置く。 なぞりは画数の少ないものから。文中の1文字の読みを1欄で再生する同型問題は標準として現行順を保持する。"
+      "rationale": "単字/熟語/用語の直接認識を基礎として先に置き、文脈に合う漢字表記・読みの分類・関係の適用を標準へ。各段階内は同型の元順を保持。 なぞりは画数の少ないものから。文中の1文字の読みを1欄で再生する同型問題は標準として現行順を保持する。"
     },
     {
       "unit": "kokugo.g6.legacy-jpn-6-3",

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
-import { questionLinksById } from '../../src/core/learning';
+import { initialConceptState, questionLinksById } from '../../src/core/learning';
 import { createNewGame } from '../../src/core/state/newGame';
 import { gameStateSchema } from '../../src/core/state/schema';
 import { ParentOverlay } from '../../src/ui/field/ParentOverlay';
@@ -35,6 +35,31 @@ async function unlock(container: HTMLElement): Promise<void> {
       .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   });
 }
+
+it('保護者画面の解除後に、現在の学年とは異なる学習項目の学年と教科を表示する', async () => {
+  const game = createNewGame({ name: 'ハル', grade: 6 }, 0);
+  game.learning.conceptStates['kokugo.g5.writing.evidence'] = initialConceptState(0);
+  const container = document.createElement('div');
+  document.body.append(container);
+  render(
+    h(ParentOverlay, {
+      game,
+      getGame: () => game,
+      mastery: [],
+      onChange: vi.fn(),
+      onGradeChange: vi.fn(async () => {}),
+      onImport: vi.fn(async () => {}),
+      onClose: vi.fn(),
+    }),
+    container,
+  );
+
+  expect(container.querySelector('.nq-parent-concept')).toBeNull();
+  await unlock(container);
+  const row = container.querySelector('.nq-parent-concept')!.cloneNode(true) as HTMLElement;
+  row.querySelectorAll('rt').forEach((rt) => rt.remove());
+  expect(row.textContent).toContain('小学5年・こくご');
+});
 
 describe('保護者設定の更新日時', () => {
   it('解除前は診断用の履歴を読まず、解除後は最新の診断可能な誤答で止まる', async () => {

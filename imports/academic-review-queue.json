@@ -11,7 +11,7 @@
     "visualFiles": 206,
     "invalidReviewFiles": 0,
     "pilotFiles": 156,
-    "pilotQuestions": 882
+    "pilotQuestions": 889
   },
   "invalidReviews": [],
   "nextBatch": [
@@ -9307,24 +9307,20 @@
     },
     {
       "file": "questions/kokugo/g6/legacy-jpn-6-1/set-001.json",
-      "sha256": "993de4136284e8f6c438b1baf5f135fa3099c0177bbed54bc6da081a5a752774",
-      "questionCount": 30,
+      "sha256": "8a996cde445249c64fc34011a6c42f58723b377a70be3d2f35bd155d5e7f0f07",
+      "questionCount": 26,
       "subjects": ["kokugo"],
       "grades": [6],
       "types": ["choice"],
       "changingFactCandidates": 0,
-      "visualQuestions": 1,
-      "priority": 200030,
+      "visualQuestions": 0,
+      "priority": 300026,
       "suggestedSourceIds": [
         "mext-elementary-curriculum-2017",
         "mext-grade-kanji-table",
         "bunka-joyo-kanji-table"
       ],
       "questionIds": [
-        "source.kokugo.g6.jpn-6-1.0b6878ef363b",
-        "source.kokugo.g6.jpn-6-1.71679bdc96e2",
-        "source.kokugo.g6.jpn-6-1.68ef1a89a601",
-        "source.kokugo.g6.jpn-6-1.7f0ac7b47b32",
         "legacy.kokugo.g6.jpn-6-1.09dd1ee86d54",
         "legacy.kokugo.g6.jpn-6-1.0ac5990000a7",
         "legacy.kokugo.g6.jpn-6-1.0d4ed48fef4b",
@@ -9353,7 +9349,7 @@
         "legacy.kokugo.g6.jpn-6-1.afefc184a584"
       ],
       "changingFactQuestionIds": [],
-      "visualQuestionIds": ["source.kokugo.g6.jpn-6-1.68ef1a89a601"],
+      "visualQuestionIds": [],
       "invalidReviewReasons": []
     },
     {
@@ -10956,14 +10952,14 @@
     },
     {
       "file": "questions/kokugo/g5/writing-with-evidence/set-001.json",
-      "sha256": "99c293d7674020ae57f88f26cf215b03335d91eb8e88a852f16f2f569018fced",
-      "questionCount": 6,
+      "sha256": "2772fe0be598186f1fe1228fa50b4ede70acc5e60f44ebb1fc900d46bd5c255b",
+      "questionCount": 9,
       "subjects": ["kokugo"],
       "grades": [5],
       "types": ["choice"],
       "changingFactCandidates": 0,
       "visualQuestions": 0,
-      "priority": 300006,
+      "priority": 300009,
       "suggestedSourceIds": [
         "mext-elementary-curriculum-2017",
         "mext-grade-kanji-table",
@@ -10975,7 +10971,10 @@
         "kokugo.g5.writing-with-evidence.0003",
         "kokugo.g5.writing-with-evidence.0004",
         "kokugo.g5.writing-with-evidence.0005",
-        "kokugo.g5.writing-with-evidence.0006"
+        "kokugo.g5.writing-with-evidence.0006",
+        "source.kokugo.g5.jpn-5-1.ff233b523375",
+        "source.kokugo.g5.jpn-5-1.0404203998b7",
+        "source.kokugo.g5.jpn-5-1.c49ae7d83d53"
       ],
       "changingFactQuestionIds": [],
       "visualQuestionIds": [],
@@ -10983,14 +10982,14 @@
     },
     {
       "file": "questions/kokugo/g6/discussion-consensus/set-001.json",
-      "sha256": "dd4a6e0978d043a39076189cb5f0bcf47d8831d591458b7bab6dd56585d788d0",
-      "questionCount": 6,
+      "sha256": "f19a86363b2c9708e8e7a9a8bcba939106f8857595f06362c44c25d87186e2a5",
+      "questionCount": 7,
       "subjects": ["kokugo"],
       "grades": [6],
       "types": ["choice"],
       "changingFactCandidates": 0,
-      "visualQuestions": 0,
-      "priority": 300006,
+      "visualQuestions": 1,
+      "priority": 200007,
       "suggestedSourceIds": [
         "mext-elementary-curriculum-2017",
         "mext-grade-kanji-table",
@@ -11002,10 +11001,11 @@
         "kokugo.g6.discussion-consensus.0003",
         "kokugo.g6.discussion-consensus.0004",
         "kokugo.g6.discussion-consensus.0005",
-        "kokugo.g6.discussion-consensus.0006"
+        "kokugo.g6.discussion-consensus.0006",
+        "source.kokugo.g6.jpn-6-1.68ef1a89a601"
       ],
       "changingFactQuestionIds": [],
-      "visualQuestionIds": [],
+      "visualQuestionIds": ["source.kokugo.g6.jpn-6-1.68ef1a89a601"],
       "invalidReviewReasons": []
     },
     {
@@ -11037,14 +11037,14 @@
     },
     {
       "file": "questions/kokugo/g6/writing-quotation-argument/set-001.json",
-      "sha256": "47ccc249643752c0bf2c7decd62835739b52f00f66676553021d9c022fbb20fa",
-      "questionCount": 6,
+      "sha256": "df720e1af4a9833bf58cceea7cdbd067951084ab167e782762146916b9ec4c27",
+      "questionCount": 9,
       "subjects": ["kokugo"],
       "grades": [6],
       "types": ["choice"],
       "changingFactCandidates": 0,
       "visualQuestions": 0,
-      "priority": 300006,
+      "priority": 300009,
       "suggestedSourceIds": [
         "mext-elementary-curriculum-2017",
         "mext-grade-kanji-table",
@@ -11056,7 +11056,10 @@
         "kokugo.g6.writing-quotation-argument.0003",
         "kokugo.g6.writing-quotation-argument.0004",
         "kokugo.g6.writing-quotation-argument.0005",
-        "kokugo.g6.writing-quotation-argument.0006"
+        "kokugo.g6.writing-quotation-argument.0006",
+        "source.kokugo.g6.jpn-6-1.0b6878ef363b",
+        "source.kokugo.g6.jpn-6-1.71679bdc96e2",
+        "source.kokugo.g6.jpn-6-1.7f0ac7b47b32"
       ],
       "changingFactQuestionIds": [],
       "visualQuestionIds": [],
@@ -18716,23 +18719,20 @@
     },
     {
       "file": "questions/kokugo/g5/legacy-jpn-5-1/set-001.json",
-      "sha256": "e347142f7ce991f372a01e1d8cb56235e1c5f04e32f88c98b676028524e69318",
-      "questionCount": 30,
+      "sha256": "0cd3334750c3a84d1eba2615cdeaf7f4a19a168aad3b92daa22e678368ed55cd",
+      "questionCount": 27,
       "subjects": ["kokugo"],
       "grades": [5],
       "types": ["choice"],
       "changingFactCandidates": 0,
       "visualQuestions": 0,
-      "priority": 300030,
+      "priority": 300027,
       "suggestedSourceIds": [
         "mext-elementary-curriculum-2017",
         "mext-grade-kanji-table",
         "bunka-joyo-kanji-table"
       ],
       "questionIds": [
-        "source.kokugo.g5.jpn-5-1.ff233b523375",
-        "source.kokugo.g5.jpn-5-1.0404203998b7",
-        "source.kokugo.g5.jpn-5-1.c49ae7d83d53",
         "legacy.kokugo.g5.jpn-5-1.072f103e43e5",
         "legacy.kokugo.g5.jpn-5-1.0c504afc91c3",
         "legacy.kokugo.g5.jpn-5-1.1b36b655bcc0",
