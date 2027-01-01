@@ -1,11 +1,11 @@
+import { bridgeGaps as gaps, renderBridge } from '../../rendering/hirosakiBridge';
 import { h, render } from 'preact';
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { useModalFocus } from '../useModalFocus';
 import { RubyLabel } from '../RubyLabel';
 import './hirosakiBridge.css';
 
-const gaps = ['short', 'short', 'long'] as const;
 const boards = ['short', 'long'] as const;
 type Board = (typeof boards)[number];
 const copy = (key: string, values?: Record<string, string | number>) =>
@@ -17,6 +17,14 @@ function BridgePuzzle({ finish }: { finish(solved: boolean): void }) {
   const [selected, select] = useState<Board | null>(null);
   const [placed, place] = useState<readonly number[]>([]);
   const [status, setStatus] = useState('');
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const view = useRef<ReturnType<typeof renderBridge>>(undefined);
+  useEffect(() => {
+    if (!canvas.current) return;
+    view.current = renderBridge(canvas.current);
+    return () => view.current?.dispose();
+  }, []);
+  useEffect(() => view.current?.setPlaced(placed), [placed]);
   const solved = placed.length === gaps.length;
 
   function fit(index: number) {
@@ -67,6 +75,7 @@ function BridgePuzzle({ finish }: { finish(solved: boolean): void }) {
           ))}
         </div>
         <div class="nq-bridge-deck">
+          <canvas aria-hidden="true" ref={canvas} />
           {gaps.map((gap, index) => (
             <button
               key={index}

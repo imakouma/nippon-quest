@@ -1,4 +1,4 @@
-import { fieldLight } from './fieldLight';
+import { festivalActive, fieldLight } from './fieldLight';
 import { t } from '../../ui/i18n';
 import { dungeonFromMap } from '../../shared/walkDungeons';
 import { townFromMap } from '../../shared/walkTowns';
@@ -88,7 +88,12 @@ export function attachAomoriView(
           }
           // The opaque modal covers the last town frame. Closing it reveals the town immediately.
           if (doors?.inside()) return;
-          view.update(performance.now(), false, scene.children.list.filter(isFieldActor));
+          view.update(
+            performance.now(),
+            false,
+            scene.children.list.filter(isFieldActor),
+            festivalActive(scene.cameras.main),
+          );
           if (presented) doors?.prepare();
           presented = true;
         };
