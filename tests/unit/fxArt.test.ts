@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type Phaser from 'phaser';
 import { Motions } from '../../src/scenes/battle/motions';
 import type { SkillLook } from '../../src/rendering/battle/skillLook';
@@ -13,7 +13,6 @@ function clock() {
         done();
       },
     },
-    cameras: { main: { shake: vi.fn(), flash: vi.fn(), zoomTo: vi.fn() } },
   } as unknown as Phaser.Scene;
   return { fx: new Motions(scene), elapsed: () => elapsed };
 }
@@ -88,19 +87,19 @@ describe('3D戦闘の演出待ち', () => {
     await fx.guardRing();
     expect(elapsed()).toBe(300 + 480);
     await fx.skill('denki', 3, 1);
-    await fx.finisher('denki', 3, 1);
+    await fx.finisher(3, 1);
     expect(elapsed()).toBe(300 + 480 + 520 + 220);
   });
 
-  it('必殺技の前後で元の奥行きに戻る', async () => {
+  it('必殺技の前後はカメラや画像に依存せず、攻撃の間を保つ', async () => {
     const { fx, elapsed } = clock();
-    const actor = { active: true, depth: 12, setDepth: vi.fn() };
-    const stage = await fx.stageIn(actor as unknown as Phaser.GameObjects.Image, false);
-    expect(actor.setDepth).toHaveBeenCalledWith(17);
+    const stage = await fx.stageIn();
+    expect(elapsed()).toBe(180);
     await stage.dim();
+    expect(elapsed()).toBe(180 + 140);
+    await fx.finisher(3, 3);
     await stage.end();
-    expect(actor.setDepth).toHaveBeenLastCalledWith(12);
-    expect(elapsed()).toBe(180 + 140 + 220);
+    expect(elapsed()).toBe(180 + 140 + 470 + 220);
   });
 
   it('むすび玉を投げる', async () => {

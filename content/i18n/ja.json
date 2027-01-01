@@ -2936,9 +2936,6 @@
     "option": "{part} {n}",
     "previous": "{part}を ひとつ もどす",
     "next": "{part}を ひとつ すすめる",
-    "identityTitle": "ようせいとの であい",
-    "identityAsk": "なまえと すがたを おしえてね",
-    "identityConfirm": "これが わたし",
     "starter": "いっしょに たびする なかま",
     "region": "さいしょに いく ちほう"
   },

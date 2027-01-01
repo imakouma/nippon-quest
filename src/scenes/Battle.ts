@@ -31,7 +31,6 @@ import {
   type ItemOption,
   type PopupView,
   type SkillOption,
-  type StripPopView,
   type SubjectGaugeView,
   type SwapOption,
   type UiAction,
@@ -39,7 +38,6 @@ import {
 import { t, tOpt } from '../ui/i18n';
 import { createSpeaker } from '../ui/overlay';
 import { playSfx, prepareBattleSfx } from '../ui/sfx';
-import { BATTLE_POSE } from '../rendering/characters';
 import { itemIconUrl } from '../rendering/itemIcons';
 import { Motions, type SwingKind } from './battle/motions';
 import { skillLook } from '../rendering/battle/skillLook';
@@ -47,7 +45,7 @@ import { normalizeEvents } from './battle/narrate';
 import { buildNarrateContext } from './battle/narrateContext';
 import { BattlePresentationRuntime } from './battle/presentationRuntime';
 import { battleMonstersWithSpecialtyDrops, specialtyRewardViews } from './battle/specialtyRewards';
-import { ELEMENT_FX, MONSTER_SIZE } from '../rendering/battle/pixelArt';
+import { MONSTER_SIZE } from '../rendering/battle/pixelArt';
 import {
   buildAllyViews,
   swapPartnerView,
@@ -76,8 +74,7 @@ import { hasStoryCompanion } from '../core/progression/storyCompanion';
 import { resolveCharacterBodySize } from '../core/content/characterBodySizes';
 import { monsterBodyImageScale, monsterBodyOrigin, monsterPoseBounds } from '../rendering/monsterImageScale';
 import * as opening from './battle/aomoriOpeningEncounter';
-import { playMonsterAttack, startMonsterIdle, stopMonsterAnimation } from './battle/monsterAnimation';
-import { BattleIdleMotion } from './battle/idleMotion';
+import { playMonsterAttack, playMonsterIdle, stopMonsterAnimation } from './battle/monsterAnimation';
 import {
   createHeroBattleSprite,
   playHeroBattleAnimation,
@@ -131,7 +128,6 @@ export class BattleScene extends Phaser.Scene {
   private enemySize: number = MONSTER_SIZE.normal;
   private enemyDef!: Monster;
   private layout!: BattleLayout;
-  private readonly idleMotion = new BattleIdleMotion(this, S);
   private perfectBySubject: Record<string, number> = {};
   private lastElement: Element = 'none';
   /** 攻撃・必殺技などの 動き（battle/motions.ts） */
@@ -175,7 +171,6 @@ export class BattleScene extends Phaser.Scene {
     );
     this.hudRoot = null;
     this.palSprite = null;
-    this.idleMotion.reset();
     this.perfectBySubject = {};
     this.lastElement = 'none';
     this.swings = 0;
@@ -301,14 +296,10 @@ export class BattleScene extends Phaser.Scene {
       if (this.opts.forceRecruitOffer) this.state.enemy.hp = 1;
       opening.applyAomoriBattleTutorial(this.opts, this.gs, c, this.state);
     }
-    this.cameras.main.setBackgroundColor('#000000');
     this.fx = new Motions(this);
     this.animator = this.createEventAnimator();
     this.buildStage(isBoss);
     this.mountHud();
-    // タブを ほかに して いる あいだは Phaser の フェードや タイマーが とまるので、もどったら 立て直す
-    document.addEventListener('visibilitychange', this.onVisible);
-    window.addEventListener('focus', this.onVisible);
     attachBattleBgm(this, isBoss, () => this.teardown());
     void this.resumeRuntime
       .initialize({
@@ -364,23 +355,21 @@ export class BattleScene extends Phaser.Scene {
     return createStageCompanion(this, def, this.layout, x, enteringId === undefined ? m.hp : undefined);
   }
 
-  private destroySprite(sp: Sprite): void {
-    this.idleMotion.destroy(sp);
-    sp.destroy();
-  }
-
   private startIdle(): void {
-    startMonsterIdle(this, this.enemySprite);
-    this.idleBob(this.heroSprite, this.layout.hero.y);
-    if (this.palSprite) this.idleBob(this.palSprite, this.layout.partner.y);
-  }
-  /** 待機中は 1 ドットだけ上下（コマ送り） */
-  private idleBob(sp: Sprite, baseY: number): void {
-    this.idleMotion.start(sp, baseY);
+    playMonsterIdle(this.enemySprite);
+    this.startIdlePose(this.heroSprite, this.layout.hero.y);
+    if (this.palSprite) this.startIdlePose(this.palSprite, this.layout.partner.y);
   }
 
-  private stopBob(sp: Sprite, baseY: number): void {
-    this.idleMotion.stop(sp, baseY);
+  private startIdlePose(sp: Sprite, baseY: number): void {
+    sp.y = baseY;
+    if (sp === this.heroSprite) playHeroBattleAnimation(sp, 'idle');
+    else if (sp.alpha > 0.35) playMonsterIdle(sp);
+  }
+
+  private stopPose(sp: Sprite, baseY: number): void {
+    stopMonsterAnimation(sp);
+    sp.y = baseY;
   }
 
   // ───────────────────────── HUD ─────────────────────────
@@ -406,8 +395,6 @@ export class BattleScene extends Phaser.Scene {
   private teardown(): void {
     this.stopped = true;
     void this.presentation.dispose('shutdown');
-    document.removeEventListener('visibilitychange', this.onVisible);
-    window.removeEventListener('focus', this.onVisible);
     this.abort?.abort();
     this.hud.onAction = null;
     this.orchard?.dispose();
@@ -423,13 +410,7 @@ export class BattleScene extends Phaser.Scene {
   /** runtime の中断時に、Phaser 側へ残った演出だけを安全な見た目へ戻す。 */
   private cleanupPresentation(): void {
     this.tweens?.killAll();
-    this.cameras?.main?.resetFX();
-    for (const sprite of [this.enemySprite, this.heroSprite, this.palSprite]) {
-      if (!sprite?.active) continue;
-      sprite.clearTint();
-      sprite.setFlipX(false);
-    }
-    this.hud.set({ banner: null, popups: [], stripPops: [], shake: 0 });
+    this.hud.set({ banner: null, popups: [] });
   }
 
   private onUi(a: UiAction): void {
@@ -465,11 +446,6 @@ export class BattleScene extends Phaser.Scene {
 
   private popup(x: number, y: number, text: string, kind: PopupView['kind']): void {
     this.hudFlow.popup(x, y, text, kind);
-  }
-
-  /** 問題の 枠の 見出しの 帯に「-12」など */
-  private stripPop(text: string, kind: StripPopView['kind']): void {
-    this.hudFlow.stripPop(text, kind);
   }
 
   // ───────────────────────── 表示用の状態 ─────────────────────────
@@ -620,25 +596,13 @@ export class BattleScene extends Phaser.Scene {
     await this.finish();
   }
 
-  /** 暗転からあける → 敵がちらちら光って現れ、味方は右から歩いて入ってくる */
+  /** 3Dの登場演出に合わせて味方を配置し、最初のメッセージを出す。 */
   private async intro(): Promise<void> {
-    // まえの フェードが のこって いる ことが ある（タブを ほかに して いた とき）ので、まず 消す
-    this.cameras.main.resetFX();
     const allies: [Sprite, number][] = [[this.heroSprite, this.layout.hero.x]];
     if (this.palSprite) allies.push([this.palSprite, this.layout.partner.x]);
     allies.forEach(([sp], i) => (sp.x = OFF_RIGHT + i * 120));
-    this.enemySprite.setAlpha(0);
     await this.wait(250);
-    const shimmer = async () => {
-      this.enemySprite.setAlpha(1);
-      for (let i = 0; i < 3; i++) {
-        this.enemySprite.setTintFill(0xffffff);
-        await this.wait(70);
-        this.enemySprite.clearTint();
-        await this.wait(70);
-      }
-    };
-    await Promise.all([shimmer(), ...allies.map(([sp, x], i) => this.walk(sp, x, 650 + i * 150))]);
+    await Promise.all(allies.map(([sp, x], i) => this.walk(sp, x, 650 + i * 150)));
     this.startIdle();
     this.syncViews();
     const name = this.state.enemy.name;
@@ -963,14 +927,12 @@ export class BattleScene extends Phaser.Scene {
             this.hud.set({
               menu: 'none',
               message: null,
-              stripPops: [],
-              shake: 0,
               question: { host, skillName, subject: questionSubject, hint: questionHint },
             });
           },
           hide: () => {
             this.abort = null;
-            this.hud.set({ question: null, stripPops: [] });
+            this.hud.set({ question: null });
           },
         },
       });
@@ -1038,14 +1000,10 @@ export class BattleScene extends Phaser.Scene {
         of: (id) => this.spriteOf(id),
         anchor: (id) => this.anchorOf(id),
         makePartner: (x, id) => this.makePartnerSprite(x, id),
-        destroy: (sprite) => this.destroySprite(sprite),
+        destroy: (sprite) => sprite.destroy(),
         walk: (sprite, x, ms) => this.walk(sprite, x, ms),
-        stopBob: (sprite, baseY) => this.stopBob(sprite, baseY),
-        idleBob: (sprite, baseY) => this.idleBob(sprite, baseY),
-        flash: (sprite, color, times) => this.flash(sprite, color, times),
-        shake: (sprite, amount) => this.shake(sprite, amount),
-        blink: (sprite) => this.blink(sprite),
-        knock: (sprite, dx) => this.knock(sprite, dx),
+        stopPose: (sprite, baseY) => this.stopPose(sprite, baseY),
+        startIdlePose: (sprite, baseY) => this.startIdlePose(sprite, baseY),
         tween: (config) => this.tweenP(config),
         killTweens: (sprite) => {
           stopMonsterAnimation(sprite);
@@ -1080,11 +1038,6 @@ export class BattleScene extends Phaser.Scene {
         swapPartner: (id, hp) =>
           this.hud.set((s) => ({ allies: swapPartnerView(s.allies, this.state, this.deps, id, hp) })),
       },
-      camera: {
-        shake: (duration, intensity) => this.cameras.main.shake(duration, intensity),
-        flash: (duration, red, green, blue) => this.cameras.main.flash(duration, red, green, blue),
-        fadeOut: (duration, red, green, blue) => this.cameras.main.fadeOut(duration, red, green, blue),
-      },
       audio: {
         play: (name) => playSfx(name),
         finish: (outcome) => finishBattleBgm(outcome),
@@ -1108,7 +1061,7 @@ export class BattleScene extends Phaser.Scene {
     await this.wait(180);
     // もどるのはダメージの演出と同時（待たない）
     void this.walk(sp, this.layout.hero.x, 260).then(() => {
-      if (sp.active && this.state.ally.hero.hp > 0) this.idleBob(sp, this.layout.hero.y);
+      if (sp.active && this.state.ally.hero.hp > 0) this.startIdlePose(sp, this.layout.hero.y);
     });
   }
 
@@ -1121,7 +1074,7 @@ export class BattleScene extends Phaser.Scene {
     playSfx('slash');
     await this.wait(180);
     void this.walk(sp, this.layout.hero.x, 300).then(() => {
-      if (sp.active && this.state.ally.hero.hp > 0) this.idleBob(sp, this.layout.hero.y);
+      if (sp.active && this.state.ally.hero.hp > 0) this.startIdlePose(sp, this.layout.hero.y);
     });
   }
 
@@ -1143,7 +1096,7 @@ export class BattleScene extends Phaser.Scene {
     if (kind === 'cross') this.time.delayedCall(150, () => playSfx('slash'));
     await this.fx.swing(kind);
     void this.walk(sp, this.layout.hero.x, 280).then(() => {
-      if (sp.active && this.state.ally.hero.hp > 0) this.idleBob(sp, this.layout.hero.y);
+      if (sp.active && this.state.ally.hero.hp > 0) this.startIdlePose(sp, this.layout.hero.y);
     });
   }
 
@@ -1154,21 +1107,18 @@ export class BattleScene extends Phaser.Scene {
 
   /** 仲間の「たたかう」：ぴょんと はねて 敵へ たいあたり。もどるのは ダメージの演出と同時 */
   private async partnerTackle(sp: Sprite): Promise<void> {
-    this.stopBob(sp, this.layout.partner.y);
+    this.stopPose(sp, this.layout.partner.y);
     playMonsterAttack(sp);
     await this.fx.hopTo(sp, this.layout.enemy.x + 200, this.layout.partner.y, 16 * S, 260);
     void this.fx.hopTo(sp, this.layout.partner.x, this.layout.partner.y, 8 * S, 260).then(() => {
-      if (sp.active) this.idleBob(sp, this.layout.partner.y);
+      if (sp.active) this.startIdlePose(sp, this.layout.partner.y);
     });
   }
 
-  /**
-   * 敵の「こうげき」：白く 2 回光ってから、とびかかって ひっかく → つっこんで たいあたり → とびかかって かみつく を じゅんばんに。
-   * ボスは 2 回に 1 回、とびあがって ドシン（画面が ゆれて 地ひびき）
-   */
+  /** 敵の攻撃は種類ごとの予備動作と攻撃時間を維持する。 */
   private async enemyAttack(sp: Sprite): Promise<void> {
     playMonsterAttack(sp);
-    await this.flash(sp, 0xffffff, 2);
+    await this.wait(240);
     const k = this.enemyAttacks++;
     if (this.state.isBossBattle && k % 2 === 1) {
       await this.fx.stomp(sp, 40 * S, this.enemySprite.y);
@@ -1216,16 +1166,15 @@ export class BattleScene extends Phaser.Scene {
     const baseY = hero ? this.layout.hero.y : this.layout.partner.y;
     const toId = targetId ?? (enemySide ? this.state.ally.hero.id : this.state.enemy.id);
     const self = toId === actorId || !attack;
-    const tint = ELEMENT_FX[this.lastElement];
-    const stage = self || !mid ? null : await this.fx.stageIn(sp, !full);
+    const stage = self || !mid ? null : await this.fx.stageIn();
     const charge = this.fx.charge(!!look && mid);
     if (enemySide) {
-      await Promise.all([this.flash(sp, tint, 2), charge]);
+      await charge;
       if (!self) await this.lunge(sp, 1);
     } else {
-      this.stopBob(sp, baseY);
+      this.stopPose(sp, baseY);
       if (hero) playHeroBattleAnimation(sp, 'attack');
-      await Promise.all([this.flash(sp, tint, 2), this.fx.hop(sp, baseY), charge]);
+      await Promise.all([this.fx.hop(sp, baseY), charge]);
     }
     if (!hero && attack) playMonsterAttack(sp);
     if (self) {
@@ -1238,33 +1187,19 @@ export class BattleScene extends Phaser.Scene {
         hasMotif ? this.fx.motifStrike(tier) : undefined,
       ]);
       await Promise.all([
-        this.fx.finisher(this.lastElement, stars, tier),
+        this.fx.finisher(stars, tier),
         look && full ? this.fx.subjectFinish(look) : undefined,
       ]);
       await stage?.end();
     }
-    if (!enemySide && sp.active && (!hero || this.state.ally.hero.hp > 0)) this.idleBob(sp, baseY);
+    if (!enemySide && sp.active && (!hero || this.state.ally.hero.hp > 0)) this.startIdlePose(sp, baseY);
   }
 
-  /** 歩く（主人公は右足・左足のコマ、モンスターはぴょこぴょこ跳ねる） */
+  /** 登退場と交代の間だけ、ポップアップの基準位置を移す。 */
   private async walk(sp: Sprite, x: number, ms: number): Promise<void> {
-    const hero = sp === this.heroSprite;
-    const baseY = hero ? this.layout.hero.y : this.layout.partner.y;
-    this.stopBob(sp, baseY);
-    let k = 0;
-    const timer = this.time.addEvent({
-      delay: 100,
-      loop: true,
-      callback: () => {
-        k++;
-        if (hero) sp.setFrame(k % 2 ? BATTLE_POSE.stepA : BATTLE_POSE.stepB);
-        else sp.y = baseY - (k % 2) * 2 * S;
-      },
-    });
+    const baseY = sp === this.heroSprite ? this.layout.hero.y : this.layout.partner.y;
+    this.stopPose(sp, baseY);
     await this.tweenP({ targets: sp, x, duration: ms });
-    timer.remove();
-    if (hero) sp.setFrame(BATTLE_POSE.idle);
-    sp.y = baseY;
   }
 
   /** とびかかる（dir = 1 右へ / -1 左へ） */
@@ -1277,45 +1212,6 @@ export class BattleScene extends Phaser.Scene {
       yoyo: true,
       ease: 'Quad.easeOut',
     });
-  }
-
-  /** ダメージで少し後ろへはじかれる（味方は右へ） */
-  private knock(sp: Sprite, dx: number): Promise<void> {
-    return this.tweenP({
-      targets: sp,
-      x: sp.x + dx,
-      duration: 70,
-      yoyo: true,
-      ease: 'Stepped',
-      easeParams: [2],
-    });
-  }
-
-  private async flash(sp: Sprite, color: number, times: number): Promise<void> {
-    for (let i = 0; i < times; i++) {
-      sp.setTintFill(color);
-      await this.wait(60);
-      sp.clearTint();
-      await this.wait(60);
-    }
-  }
-
-  /** 左右に揺れて、だんだん小さく */
-  private async shake(sp: Sprite, amp: number): Promise<void> {
-    const x0 = sp.x;
-    for (const k of [1, -1, 0.7, -0.7, 0.4, -0.4, 0]) {
-      sp.x = x0 + amp * k;
-      await this.wait(42);
-    }
-  }
-
-  private async blink(sp: Sprite): Promise<void> {
-    for (let i = 0; i < 4; i++) {
-      sp.setAlpha(0.2);
-      await this.wait(55);
-      sp.setAlpha(1);
-      await this.wait(55);
-    }
   }
 
   private tweenP(cfg: Phaser.Types.Tweens.TweenBuilderConfig): Promise<void> {
@@ -1349,40 +1245,11 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
-  /** タブに もどった とき：とちゅうで とまった フェードイン（黒い まく）だけを 消す（わざとの 暗転は のこす） */
-  private readonly onVisible = (): void => {
-    if (this.stopped || document.visibilityState !== 'visible') return;
-    const cam = this.cameras?.main;
-    const fade = cam?.fadeEffect;
-    if (fade?.isRunning && !fade.direction) cam.resetFX();
-  };
-
-  /** 勝ったとき：主人公はばんざいして 2 回ジャンプ、相棒もぴょんぴょん */
+  /** 勝利ポーズを維持してから結果へ進む。 */
   private async victoryPose(): Promise<void> {
-    const hero = this.heroSprite;
-    this.stopBob(hero, this.layout.hero.y);
-    playHeroBattleAnimation(hero, 'victory');
-    const pal = this.palSprite?.active && this.palSprite.alpha > 0.5 ? this.palSprite : null;
-    if (pal) this.stopBob(pal, this.layout.partner.y);
-    for (let i = 0; i < 2; i++)
-      await Promise.all([
-        this.tweenP({
-          targets: hero,
-          y: this.layout.hero.y - 6 * S,
-          duration: 140,
-          yoyo: true,
-          ease: 'Quad.easeOut',
-        }),
-        pal
-          ? this.tweenP({
-              targets: pal,
-              y: this.layout.partner.y - 4 * S,
-              duration: 140,
-              yoyo: true,
-              ease: 'Quad.easeOut',
-            })
-          : Promise.resolve(),
-      ]);
+    this.stopPose(this.heroSprite, this.layout.hero.y);
+    playHeroBattleAnimation(this.heroSprite, 'victory');
+    await this.wait(560);
   }
 
   // ───────────────────────── 終了 ─────────────────────────
@@ -1570,7 +1437,6 @@ export class BattleScene extends Phaser.Scene {
 
   private async leave(outcome: BattleEndPayload['outcome'], goldLost: number): Promise<void> {
     this.hud.set({ result: null, message: null, menu: 'none', question: null, turn: null });
-    this.cameras.main.fadeOut(280, 0, 0, 0);
     await this.wait(300);
     this.scene.stop();
     this.game.events.emit('battle:end', {

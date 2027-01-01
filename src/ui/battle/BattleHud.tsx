@@ -421,7 +421,6 @@ export function BattleHud({ store }: { store: HudStore }) {
       {s.menu === 'swap' && <SwapList s={s} store={store} />}
 
       {s.question && <QuestionFrame host={s.question.host} title={s.question.skillName} />}
-      {s.question && s.shake > 0 && <div key={s.shake} class="nq-hitflash" aria-hidden="true" />}
       {s.result && (
         <BattleResultPanel
           key={`${s.result.kind}-${s.result.recruitPhase ? 'recruit' : 'summary'}`}
