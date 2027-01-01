@@ -39,13 +39,16 @@ describe('EnemyWindow', () => {
     render(h(EnemyWindow, { e: enemy(true) }), document.body);
     expect(document.querySelector('.nq-boss-tag')).not.toBeNull();
     expect(document.querySelector('[role=meter], .nq-foe-level')).toBeNull();
-    expect(document.body.textContent).toContain('ワスレモノ');
+    expect(document.querySelector('.nq-foe')?.getAttribute('aria-label')).toBe('ワスレモノ');
+    expect(document.querySelector('.nq-foe-name')).toBeNull();
     render(
       h(EnemyWindow, { e: { ...enemy(false), effects: [{ kind: 'defense', direction: 'down', turns: 2 }] } }),
       document.body,
     );
     expect(document.querySelector('.nq-boss-tag')).toBeNull();
-    expect(document.querySelector('[data-status-effect="defense"]')?.textContent).toContain('▼2T');
+    const defense = document.querySelector('[data-status-effect="defense"]');
+    expect(defense?.textContent).toContain('2T');
+    expect(defense?.querySelector('svg[data-direction="down"][aria-hidden="true"]')).not.toBeNull();
     expect(document.querySelector('[role=meter], .nq-foe-level')).toBeNull();
   });
 });
@@ -67,11 +70,12 @@ it('味方の状態変化だけを残し、レベル・HP・教科強化アイ�
         front: true,
         passive: 'seikatsu',
       },
-      active: true,
     }),
     host,
   );
-  expect(host.textContent).toContain('リンゴロン');
-  expect(host.querySelector('[data-status-effect]')?.textContent).toContain('▲3T');
+  expect(host.querySelector('.nq-ally')?.getAttribute('aria-label')).toBe('リンゴロン');
+  expect(host.textContent).not.toContain('リンゴロン');
+  expect(host.querySelector('[data-status-effect]')?.textContent).toContain('3T');
+  expect(host.querySelector('svg[data-direction="up"]')).not.toBeNull();
   expect(host.querySelector('.nq-ally-passive, .nq-ally-lv, .nq-ally-hp, [role=meter]')).toBeNull();
 });

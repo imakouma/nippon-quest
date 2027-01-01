@@ -57,6 +57,7 @@ export function Status({ actor, side, monsterId }: { actor: PlateActor; side: Sl
             </span>
           )}
           <strong
+            class={side === 'enemy' ? 'nq-foe-name' : undefined}
             style={
               name.length > nameLimit
                 ? { fontSize: Math.max(0.75, nameLimit / name.length) + 'em' }
