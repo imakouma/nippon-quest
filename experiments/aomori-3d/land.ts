@@ -4,6 +4,7 @@ import { createRng } from '../../src/core/rng';
 import { STAIRS_TILE } from '../../src/core/world/ground';
 import { cardinal, crops, paintGround, path, sand } from './groundTexture';
 import { field } from './field';
+import { TERRACE_HEIGHT } from './fieldModel';
 import type { Scenery } from './scenery';
 
 const cube = new T.BoxGeometry();
@@ -174,7 +175,8 @@ export function* buildGround(world: Scenery, occupied: ReadonlySet<number>, sour
       }
       // The centre of each step stays at the source elevation. A half tread
       // extends onto the downhill neighbour, following both east/west ramps.
-      if (path(id) && path(next) && drop < 0.4) {
+      const terraceStep = Math.abs(drop - TERRACE_HEIGHT) < 1e-6;
+      if (path(id) && path(next) && (drop < 0.4 || terraceStep)) {
         put(cube, 0xbb8048, X - dx * 0.06, y - drop / 2 - 0.002, Z - dz * 0.06, 1, drop, 0.12, 0, yaw);
         for (let j = 0; j < 2; j++) {
           const h = (drop * (2 - j)) / 3;
@@ -231,7 +233,7 @@ export function* buildGround(world: Scenery, occupied: ReadonlySet<number>, sour
         depth += h;
       }
       // Keep the exposed earth visible on shallow steps.
-      if (drop < 0.3) continue;
+      if (drop < 0.3 || terraceStep) continue;
       for (let j = 0; j < Math.ceil(drop * 8); j++) {
         const size = 0.04 + soil.next() ** 2 * 0.14;
         face(

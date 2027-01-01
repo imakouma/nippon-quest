@@ -111,14 +111,14 @@ test('青森の山地は津軽平野より高く、起伏は緩やかで海岸�
       if (f.tileAt(x, z) === 3) expect(rise(x, z)).toBe(0);
       worst = Math.max(worst, Math.abs(rise(x, z) - rise(x + 1, z)), Math.abs(rise(x, z) - rise(x, z + 1)));
     }
-  expect(worst).toBeLessThanOrEqual(0.280001);
+  expect(worst).toBeLessThanOrEqual(0.450001);
 });
 
 test('青森の段差は踏み出しと着地で高さの変化が小さい', () => {
   const { relief } = createField('aomori');
   const start = relief(80, 68);
   const end = relief(79, 68);
-  expect(end - start).toBeCloseTo(0.28);
+  expect(end - start).toBeCloseTo(0.45);
   expect(relief(79.75, 68) - start).toBeLessThan((end - start) / 4);
   expect(end - relief(79.25, 68)).toBeLessThan((end - start) / 4);
 });
