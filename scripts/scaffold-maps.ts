@@ -67,7 +67,8 @@ import { syncInterPrefectureMapFile } from './maps/syncInterPrefectureMap.js';
 import { terrainLayers } from './maps/terrainLayers.js';
 import {
   placeMoriokaTorii,
-  placeTownStreetLamps,
+  placeTownStreetDecor,
+  townStreetLayout,
   townVillagers,
   widenStoneStreets,
 } from './maps/townStreets.js';
@@ -1892,10 +1893,9 @@ class Room {
  */
 function townMap(prefId: string): object {
   const rng = createRng(`town:${prefId}`);
-  const morioka = prefId === 'iwate';
   const sendai = prefId === 'miyagi';
-  const akita = prefId === 'akita';
-  const wideStreets = morioka || akita;
+  const streets = townStreetLayout(prefId);
+  const { morioka, yamagata, akitaOrYamagata, wideStreets } = streets;
   const theme = TOWN_THEMES[prefId] ?? DEFAULT_TOWN;
   const treeTile = TREE_TILES[theme.tree];
   const lampTile = LAMP_TILES[theme.lamp];
@@ -1949,7 +1949,7 @@ function townMap(prefId: string): object {
         break;
       }
       case 'pagoda':
-        big(25, 10, 2, 5, T.pagoda);
+        big(25, yamagata ? 11 : 10, 2, 5, T.pagoda);
         room.put(23, 14, T.stoneLantern);
         room.put(28, 14, T.stoneLantern);
         break;
@@ -2291,7 +2291,7 @@ function townMap(prefId: string): object {
   }
   // 道：南北の大通り、東西の 2 本、北と南の 小道。広場
   pave(25, 18, 2, ROOM_H - 18);
-  pave(2, akita ? 19 : 18, ROOM_W - 4, 2);
+  pave(2, akitaOrYamagata ? 19 : 18, ROOM_W - 4, 2);
   pave(2, 30, ROOM_W - 4, 2);
   pave(2, 8, ROOM_W - 4, 2);
   pave(2, 36, ROOM_W - 4, 2);
@@ -2340,8 +2340,8 @@ function townMap(prefId: string): object {
   const shops = roles.filter((r) => r in SHOP_ROOF);
   /** お店の 屋根：町の 屋根に その色が あれば その色、無ければ 町の 屋根から（お店は かべの 看板で わかる） */
   const shopRoof = (role: string) => {
-    // 秋田の床屋は後から民家を改装したので、屋根の抽選順と元の住人・出口のIDを保つ。
-    if (akita && role === 'barber') return rng.pick(roofs);
+    // 秋田と山形の床屋は後から民家を改装したので、屋根の抽選順と元の住人・出口のIDを保つ。
+    if (akitaOrYamagata && role === 'barber') return rng.pick(roofs);
     if (morioka && role === 'smith') return T.roofKawara;
     const c = SHOP_ROOF[role]!;
     if (morioka) return c;
@@ -2373,7 +2373,7 @@ function townMap(prefId: string): object {
       at: [fx, fy],
       properties: [str('role', role), int('signX', fx + 1), int('signY', fy - 2)],
     };
-    if (akita && role === 'barber') addedBarber = shopkeeper;
+    if (akitaOrYamagata && role === 'barber') addedBarber = shopkeeper;
     else room.objects.push(shopkeeper);
     if (role === 'smith') {
       room.put(bx - 1, by + 4, T.barrel);
@@ -2388,7 +2388,7 @@ function townMap(prefId: string): object {
   theme.fields.forEach((kind, i) => {
     const { tile, tree } = FIELD_TILES[kind];
     const x0 = i === 0 ? 17 : 28;
-    for (let y = 32; y <= 35; y += tree ? 2 : 1)
+    for (let y = yamagata ? 33 : 32; y <= 35; y += tree ? 2 : 1)
       for (let x = x0; x <= x0 + 6; x += tree ? 2 : 1) room.put(x, y, tile);
   });
   // 大通りの あいだの 草原：町の木と 畑の 実のなる木・井戸・街灯
@@ -2397,13 +2397,13 @@ function townMap(prefId: string): object {
     for (let x = 3; x < ROOM_W - 3; x++)
       if ((x < 24 || x > 27) && rng.chance(0.1)) room.put(x, y, rng.chance(0.3) ? fruit : treeTile);
   room.put(20, 22, T.well);
-  placeTownStreetLamps(room, lampTile, prefId);
+  placeTownStreetDecor(room, lampTile, fruit, streets);
   // 町に ちらばる 小物（雪だるま・シカ・湯けむり）。大通りの あいだの 草原の あいている マスに
   const scatter = (tile: number, n: number) => {
     for (let tries = 0, placed = 0; placed < n && tries < 300; tries++) {
       const x = 3 + Math.floor(rng.next() * (ROOM_W - 6));
       const y = 20 + Math.floor(rng.next() * 5);
-      if ((akita && y <= 21) || (x >= 22 && x <= 29) || !room.open(x, y)) continue;
+      if ((akitaOrYamagata && y <= 21) || (x >= 22 && x <= 29) || !room.open(x, y)) continue;
       room.put(x, y, tile);
       placed++;
     }
@@ -2419,9 +2419,9 @@ function townMap(prefId: string): object {
       at: [31, 12],
       properties: [str('role', 'board')],
     });
-  for (const { name, at } of townVillagers(npcs, akita)) {
+  for (const { name, at } of townVillagers(npcs, akitaOrYamagata)) {
     const properties = [str('role', 'talk')];
-    if (!akita) properties.push(bool('persistState', true));
+    if (!akitaOrYamagata) properties.push(bool('persistState', true));
     room.objects.push({ name, type: 'npc', at, properties });
   }
   room.objects.push(
@@ -2437,7 +2437,7 @@ function townMap(prefId: string): object {
   );
   if (addedBarber) room.objects.push(addedBarber);
   if (wideStreets)
-    widenStoneStreets(room, ROOM_W, ROOM_H, akita, () => (rng.chance(0.15) ? T.stone2 : T.stone));
+    widenStoneStreets(room, ROOM_W, ROOM_H, akitaOrYamagata, () => (rng.chance(0.15) ? T.stone2 : T.stone));
   return room.toMap();
 }
 

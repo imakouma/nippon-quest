@@ -1,5 +1,6 @@
 import { bridgeSpans, bridgeTile } from '../../src/core/world/walkBridges';
 import { isWalkDungeon, type DungeonId } from '../../src/shared/walkDungeons';
+import reliefData from './content/fieldRelief.json';
 import iron from '../../content/items/common-tetsu.json';
 import pineapple from '../../content/items/okinawa-okinawa-pineapple.json';
 import dungeons from './content/dungeons.json';
@@ -65,7 +66,22 @@ export function createField(id: RegionId, requestedSpawn?: string | null, spot?:
   const inside = (x: number, z: number) => x >= 0 && x < fieldWidth && z >= 0 && z < fieldHeight;
   const tileAt = (x: number, z: number) => (inside(x, z) ? background[index(x, z)]! : 3);
   const level = (x: number, z: number) => elevationAt(elevation, x, z);
-  const height = (x: number, z: number) => level(x, z) * 0.35;
+  // Keep the projected 2D collision map intact. Interpolate the extra rise for moving actors.
+  const fields: Record<string, string[]> = reliefData.fields;
+  const rows = fields[mapKey(id)]!;
+  // Four DEM bands share one flat terrace. Neighbours differ by at most
+  // three bands, so a single step can never exceed one riser.
+  const rise = (x: number, z: number) => Math.round(Number.parseInt(rows[z]?.[x] ?? '0', 36) / 4) * 0.15;
+  function relief(x: number, z: number) {
+    const a = Math.floor(x),
+      b = Math.floor(z),
+      u = x - a,
+      v = z - b;
+    if (!u && !v) return rise(a, b);
+    const row = (j: number) => rise(a, j) * (1 - u) + rise(a + 1, j) * u;
+    return row(b) * (1 - v) + row(b + 1) * v;
+  }
+  const height = (x: number, z: number) => level(x, z) * 0.35 + relief(x, z);
   function regionName({ x, z }: Point) {
     const partition = base.regions;
     const code = partition?.rows[z]?.charCodeAt(x);
@@ -309,6 +325,7 @@ export function createField(id: RegionId, requestedSpawn?: string | null, spot?:
     start,
     tileAt,
     level,
+    relief,
     height,
     regionName,
     treeAt,
