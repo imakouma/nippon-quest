@@ -1,4 +1,3 @@
-import type { EventKey } from './events';
 import {
   type Painting,
   path,
@@ -139,7 +138,7 @@ const fish =
 const pinwheel =
   repeat(4, (i) => place(0, 0, 1, path('M0 0L-14 -21H6L12 -13Z', i % 2 ? 'gold' : 'silk'), 90 * i)) +
   oval(0, 0, 4, 4, 'snow');
-export const festivals: Record<EventKey, Painting> = {
+export const festivals = {
   nebutaFloat: nebuta,
   namahageMask: (_, s) =>
     night(s) + place(64, 66, 1.34, mask('silk')) + path('M28 40L22 10L48 31ZM100 40L106 10L80 31Z', 'gold'),
@@ -266,4 +265,4 @@ export const festivals: Record<EventKey, Painting> = {
         rect(-10, -23, 20, 23, 'roof'),
     ) +
     place(18, 114, 1.2, tree()),
-};
+} satisfies Record<string, Painting>;
