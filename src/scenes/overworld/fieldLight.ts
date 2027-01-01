@@ -6,19 +6,6 @@ interface Lighting {
   flashEffect: Pick<Camera['flashEffect'], 'isRunning' | 'progress'>;
 }
 
-const atNight = new WeakSet<Lighting>();
-
-export const festivalActive = (camera: Lighting) => atNight.has(camera);
-
-export async function withFestivalNight(camera: Lighting, show: () => Promise<void>) {
-  atNight.add(camera);
-  try {
-    await show();
-  } finally {
-    atNight.delete(camera);
-  }
-}
-
 /** Phaser owns the clock and completion events. Only the visible field changes brightness. */
 export function fieldLight(camera: Lighting, reducedMotion = false): string {
   const { fadeEffect: fade, flashEffect: flash } = camera;

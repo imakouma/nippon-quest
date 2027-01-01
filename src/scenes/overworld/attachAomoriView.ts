@@ -1,4 +1,4 @@
-import { festivalActive, fieldLight } from './fieldLight';
+import { fieldLight } from './fieldLight';
 import { t } from '../../ui/i18n';
 import { dungeonFromMap } from '../../shared/walkDungeons';
 import { townFromMap } from '../../shared/walkTowns';
@@ -79,21 +79,18 @@ export function attachAomoriView(
         const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
         let lastLight: string | undefined;
         const hide = () => view.update(performance.now(), true, []);
+        // The dialogue backdrop is opaque only while it contains a story stage.
+        // The live collection also follows transitions between staged and plain lines.
+        const stages = document.getElementsByClassName('nq-dlg-stage');
         let presented = false;
         const update = () => {
+          if (doors?.inside() || stages.length) return;
           const light = fieldLight(scene.cameras.main, motion.matches);
           if (light !== lastLight) {
             view.canvas.style.filter = light;
             lastLight = light;
           }
-          // The opaque modal covers the last town frame. Closing it reveals the town immediately.
-          if (doors?.inside()) return;
-          view.update(
-            performance.now(),
-            false,
-            scene.children.list.filter(isFieldActor),
-            festivalActive(scene.cameras.main),
-          );
+          view.update(performance.now(), false, scene.children.list.filter(isFieldActor));
           if (presented) doors?.prepare();
           presented = true;
         };

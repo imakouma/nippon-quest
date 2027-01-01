@@ -1,4 +1,3 @@
-import { festivalLighting } from '../../rendering/festivalLighting';
 import { placeBoss } from '../../../experiments/aomori-3d/actorClearance';
 import { show3dError } from '../../ui/require3d';
 import type { DungeonRoute } from '../../shared/walkDungeons';
@@ -107,9 +106,9 @@ export function mountAomori3d(
   return {
     canvas,
     setAppearance: active.setAppearance,
-    update(now: number, hidden: boolean, actors: readonly Actor[], night = false) {
+    update(now: number, hidden: boolean, actors: readonly Actor[]) {
       if (context.isContextLost()) return;
-      active.update(now, hidden, actors, locomotion, night);
+      active.update(now, hidden, actors, locomotion);
       if (hidden || document.hidden) return;
       // Never delay the first visible frame. Advance the other map only after drawing this one.
       if (presented) {
@@ -148,7 +147,6 @@ function createLayer(
   const residents = new Map<string, ReturnType<typeof createTownResident>[]>();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const shadowHeading = new WeakMap<Three.Mesh, number>();
-  let lighting: ReturnType<typeof festivalLighting> | undefined;
   let guideLift = 0;
   let lastFrame = 0;
   let lastShadowUpdate = 0;
@@ -158,7 +156,6 @@ function createLayer(
     hidden: boolean,
     visibleActors: readonly Actor[],
     locomotion: PlayerLocomotionController,
-    night: boolean,
   ) {
     canvas.hidden = hidden;
     canvas.style.display = hidden ? 'none' : 'block';
@@ -348,8 +345,6 @@ function createLayer(
     }
     canvas.dataset.fieldTile = locomotion.tile().join(',');
     const ground = elevation * 0.35 + relief(x, y);
-    if (night) lighting ??= festivalLighting(view.scene);
-    lighting?.(night, { x, y: ground, z: y }, reducedMotion.matches ? 0 : now / 1000);
     view.frame(now, {
       x,
       z: y,
