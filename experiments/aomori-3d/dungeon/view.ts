@@ -98,12 +98,14 @@ function edgeDetail(build: typeof volcano, plan: DungeonPlan) {
   return passageEdges(plan, volcanicPalette(id).colors, 'rock');
 }
 
-export function buildDungeon(scene: T.Scene, refreshShadows: () => void, id: DungeonId, secret = false) {
+export function* prepareDungeon(scene: T.Scene, refreshShadows: () => void, id: DungeonId, secret = false) {
   const plan = dungeonPlan(id, secret);
   const sea = secret && plan.background.includes(251);
   const [build, cool] = secret ? ([sea ? buildCavern : buildHalls, sea] as const) : landscapes[id];
   const terrain = build(scene, plan);
+  yield;
   scene.add(edgeDetail(build, plan));
+  yield;
   exitSteps(scene, plan);
   let guardian: ReturnType<typeof makeGuardian> | undefined;
   let seal: T.Object3D | undefined;

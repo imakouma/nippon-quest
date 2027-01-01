@@ -7,13 +7,13 @@ vi.mock('../../src/scenes/overworld/startupMaps', () => ({ WORLD_MAP_KEY: 'world
 
 const maps = { field: 'aomori-field', town: 'aomori-town' };
 describe('field and town loading', () => {
-  it('町で再開したときは、同じ県のフィールドの名所も読み込む', () => {
+  it.each(['tokyo-town', 'tokyo-dungeon', 'tokyo-secret'])('%s の再開時に県の名所を読み込む', (key) => {
     const json = vi.fn();
     const scene = {
       load: { json },
       cache: { tilemap: { exists: () => true }, json: { exists: () => false } },
     } as unknown as Phaser.Scene;
-    queueFieldMaps(scene, 'tokyo-town', 'tokyo-field', { field: 'tokyo-field', town: 'tokyo-town' });
+    queueFieldMaps(scene, key, 'tokyo-field', { field: 'tokyo-field', town: 'tokyo-town' });
     expect(json).toHaveBeenCalledWith('field.landmark-layout.tokyo', expect.any(String));
   });
 
