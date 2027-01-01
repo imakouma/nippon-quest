@@ -1,4 +1,4 @@
-import type { ItemShape, Pal as Colors } from './itemIconGrid';
+import type { ItemShape, Pal as Colors } from './itemIconDesign';
 import { NQ } from './palette';
 
 // Small collectible portraits share a light source at the upper left. SVG keeps
