@@ -1,3 +1,4 @@
+import { finishBuild } from './finishBuild';
 import * as T from 'three';
 import town from '../../maps/aomori-town.json';
 import { createRng } from '../../src/core/rng';
@@ -13,7 +14,11 @@ const post = new T.CylinderGeometry(0.45, 0.5, 1, 8);
 const bud = new T.OctahedronGeometry(0.5);
 const hull = new T.CylinderGeometry(0.5, 0.34, 1, 10);
 
-export function addTownLandscape(world: Scenery, output = world, buildings: readonly T.Box3[] = []) {
+export function addTownLandscape(...args: Parameters<typeof prepareTownLandscape>) {
+  return finishBuild(prepareTownLandscape(...args));
+}
+
+export function* prepareTownLandscape(world: Scenery, output = world, buildings: readonly T.Box3[] = []) {
   const rng = createRng('apple-town:groves');
   const put = world.put.bind(world);
   const plants = new PlantBatch();
@@ -81,7 +86,8 @@ export function addTownLandscape(world: Scenery, output = world, buildings: read
 
   // Keep the playable edge legible with a low split-rail fence and irregular small copses.
   const decor = town.layers.find((l) => l.name === 'decor')!.data!;
-  decor.forEach((id, i) => {
+  for (const [i, id] of decor.entries()) {
+    if (i % 128 === 0) yield;
     const x = i % width,
       z = Math.floor(i / width);
     if (id === 31) apple(x, z, 0.47);
@@ -121,9 +127,10 @@ export function addTownLandscape(world: Scenery, output = world, buildings: read
       rng.chance(0.33)
     )
       wildflowers(x, z);
-  });
+  }
 
   for (let z = 3; z < height + 14; z += 1.55) {
+    yield;
     for (let x = -15; x < width + 15; x += 1.55) {
       const a = x + rng.next() * 0.96,
         b = z + rng.next() * 0.96;
@@ -173,7 +180,7 @@ export function addTownLandscape(world: Scenery, output = world, buildings: read
           );
     }
   }
-  plants.emit(output);
+  yield* plants.emitSteps(output);
 }
 
 const tiles = town.layers.find((l) => l.name === 'background')!.data!;
