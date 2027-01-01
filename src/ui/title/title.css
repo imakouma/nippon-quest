@@ -72,10 +72,9 @@
   pointer-events: auto;
 }
 .nq-title-opt {
+  position: relative;
   display: grid;
-  grid-template-columns: 30px 1fr 30px;
-  align-items: center;
-  justify-items: center;
+  place-items: center;
   height: 58px;
   padding: 0 20px;
   border: var(--nq-menu-edge);
@@ -99,6 +98,8 @@
 }
 .nq-title-opt.nq-focus:enabled::after {
   content: '';
+  position: absolute;
+  right: 28px;
   width: 9px;
   height: 9px;
   border: solid currentColor;

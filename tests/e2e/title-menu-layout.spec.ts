@@ -95,8 +95,11 @@ test('タイトルの中央に独立した丸いボタンを並べ、選択の�
   await expect(menu).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await expect(menu).toHaveCSS('border-width', '0px');
   await expect(menu.locator('.nq-heart')).toHaveCount(0);
+  await expect(menu.locator('svg, img')).toHaveCount(0);
   for (const button of [start, resume]) {
     const box = (await button.boundingBox())!;
+    const label = (await button.locator(':scope > span').boundingBox())!;
+    expect(Math.abs(label.x + label.width / 2 - box.x - box.width / 2)).toBeLessThan(1);
     expect(box.x + box.width / 2).toBeCloseTo(480, 0);
     expect(box.height).toBeGreaterThanOrEqual(48);
     expect(await button.evaluate((el) => parseFloat(getComputedStyle(el).borderRadius))).toBeGreaterThan(0);
