@@ -1,7 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
-  <rect width="16" height="16" fill="#12162a"/>
-  <rect x="5" y="3" width="6" height="2" fill="#6cc070"/>
-  <rect x="3" y="5" width="10" height="7" fill="#e2453c"/>
-  <rect x="4" y="6" width="2" height="2" fill="#ff8e86"/>
-  <rect x="3" y="12" width="10" height="1" fill="#8e2a24"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="sky" x2=".3" y2="1">
+      <stop stop-color="#2f3484"/><stop offset="1" stop-color="#10133c"/>
+    </linearGradient>
+    <linearGradient id="lacquer" x2=".1" y2="1">
+      <stop stop-color="#ff974f"/><stop offset="1" stop-color="#e34527"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#sky)"/>
+  <circle cx="45" cy="20" r="13" fill="#ffb73c"/>
+  <path d="M20 22h7l-3 27h-8zm18 0h7l3 27h-8zM11 28h42v5H11z" fill="url(#lacquer)"/>
+  <path d="M9 12Q32 21 55 12L52 22Q32 27 12 22Z" fill="#fc6b2f"/>
+  <path d="M7 11Q32 20 57 11" stroke="#4b2733" fill="none" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="32" cy="51" rx="24" ry="6" fill="#399cb7"/>
+  <path d="M10 48Q20 40 32 44Q47 41 54 49Q36 54 10 48" fill="#9fd85a"/>
 </svg>

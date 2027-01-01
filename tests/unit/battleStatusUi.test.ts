@@ -6,7 +6,7 @@ import { Status } from '../../src/ui/orchardBattle/Status';
 import type { EnemyView } from '../../src/ui/battle/store';
 import { setDictionary } from '../../src/ui/i18n';
 
-vi.mock('../../src/ui/PixelIcon', () => ({ PixelIcon: () => null }));
+vi.mock('../../src/ui/GameIcon', () => ({ GameIcon: () => null }));
 
 beforeEach(() => {
   setDictionary({

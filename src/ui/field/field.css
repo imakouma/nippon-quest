@@ -180,6 +180,9 @@
   cursor: move;
 }
 /* ───── 左上の小さな地図（いまいる地方を、主人公を まん中に拡大）。タップで県の大きな地図 ───── */
+:root {
+  --nq-map-sea: linear-gradient(155deg, #64c4cf, #3288b2 60%, #246698);
+}
 .nq-mini {
   position: relative;
   display: block;
@@ -188,7 +191,7 @@
   flex: none;
   padding: 0;
   overflow: hidden;
-  background: #3d8ef0;
+  background: var(--nq-map-sea) padding-box;
   border: 3px solid #344369;
   border-radius: 21px;
   box-shadow:
@@ -280,7 +283,7 @@
 /* いまいる県の細かい地形（フィールドのタイル）。県の範囲に のばして重ねる */
 .nq-mini .nq-mini-detail {
   inset: auto;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 .nq-mini:hover {
   border-color: var(--nq-yellow);
@@ -290,7 +293,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 /* 中ボスは地図でも「？」（フィールドの「？」マークと同じ色）。大きさは ほかのしるしと同じ 16px */
 .nq-amap-boss {
@@ -401,6 +404,9 @@
   transform-origin: center;
   line-height: 0;
   pointer-events: none;
+}
+.nq-amap-pin .nq-picon {
+  filter: drop-shadow(0 1px 1px #10294d9c);
 }
 .nq-amap-todo {
   display: inline-block;
@@ -655,7 +661,7 @@
   width: 88px;
   height: 88px;
   object-fit: contain;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 .nq-party-evolved {
   animation: nq-party-flash 0.9s steps(9);
@@ -1157,13 +1163,13 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
-/* 名所の えはがき（32×32）は ×4、どうぐの アイコン（16×16）は ×8。どちらも 128px で まん中に */
+/* 名所と特産品のイラストは共通の枠内に収める。 */
 .nq-cutin-pic img[src^='data:'] {
   width: 128px;
   height: 128px;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 .nq-cutin-text {
   display: flex;
@@ -1264,7 +1270,7 @@
   place-items: center;
   width: 408px;
   height: 408px;
-  background: #3d8ef0 padding-box;
+  background: var(--nq-map-sea) padding-box;
   border: 4px solid #cbdcff42;
   border-radius: 16px;
 }
@@ -1276,7 +1282,7 @@
   inset: 0;
   width: 400px;
   height: 400px;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 .nq-japan-view {
   position: relative;
@@ -1360,7 +1366,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 .nq-wmap-sel {
   animation: nq-wmap-blink 1.6s ease-in-out infinite;
@@ -1733,7 +1739,7 @@
   width: auto;
   height: auto;
   opacity: 0.92;
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 
 /* 県の地図は、場所と手帳のどちらでも同じ位置に置く。 */

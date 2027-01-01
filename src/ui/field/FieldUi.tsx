@@ -6,7 +6,7 @@ import type { GameState } from '../../core/state/schema';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { michiruArtUrl } from '../../rendering/actorPortraits';
 import { t } from '../i18n';
-import { PixelIcon } from '../PixelIcon';
+import { GameIcon } from '../GameIcon';
 import { MenuIcon } from '../MenuIcon';
 import { RubyLabel } from '../RubyLabel';
 import { displayText } from '../ruby';
@@ -252,7 +252,7 @@ export function LandmarkCutin({ title, name, kind, kindLabel, image, icon, onDon
             {imgOk && image ? (
               <img src={image} alt="" onError={() => setImgOk(false)} />
             ) : (
-              <PixelIcon name={icon ?? `motif-${kind}`} scale={9} />
+              <GameIcon name={icon ?? `motif-${kind}`} scale={9} />
             )}
           </div>
           <div class="nq-cutin-text">

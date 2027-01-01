@@ -178,9 +178,13 @@ test('図付き文章題は入力テンプレートに問題文を二重に表�
   await expect(page.locator('[data-audit-failure-count]')).toHaveAttribute('data-audit-failure-count', '0');
 });
 
-test('画像英単語問題はバトル問題枠に収まる', async ({ page }) => {
+test('画像英単語問題はバトル問題枠に収まる', async ({ page }, info) => {
   await page.goto('/battle-question-audit.html?q=sample.picture-word.0001');
   await expect(page.locator('.nq-q-pw')).toBeVisible({ timeout: 20_000 });
+  const picture = page.locator('.nq-q-pw img').first();
+  await expect(picture).toHaveCSS('image-rendering', 'auto');
+  await picture.evaluate((img: HTMLImageElement) => img.decode());
+  await page.screenshot({ path: info.outputPath('picture-word.png') });
   await expect(page.locator('[data-audit-status="complete"]')).toBeVisible();
   await expect(page.locator('[data-audit-failure-count]')).toHaveAttribute('data-audit-failure-count', '0');
 });

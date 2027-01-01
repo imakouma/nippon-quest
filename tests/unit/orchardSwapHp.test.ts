@@ -14,7 +14,7 @@ import { setDictionary } from '../../src/ui/i18n';
 import { HudStore } from '../../src/ui/battle/store';
 import { loadContent } from '../../src/core/content/loader';
 
-vi.mock('../../src/ui/PixelIcon', () => ({ PixelIcon: () => null }));
+vi.mock('../../src/ui/GameIcon', () => ({ GameIcon: () => null }));
 
 afterEach(() => {
   vi.restoreAllMocks();
