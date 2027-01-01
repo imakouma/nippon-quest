@@ -72,17 +72,13 @@
               },
               "blurb": {
                 "$ref": "#/definitions/prefectures/properties/name"
-              },
-              "imageKey": {
-                "type": "string"
               }
             },
             "required": [
               "id",
               "name",
               "kind",
-              "blurb",
-              "imageKey"
+              "blurb"
             ],
             "additionalProperties": false
           }
@@ -281,9 +277,6 @@
                         "speaker": {
                           "$ref": "#/definitions/prefectures/properties/name",
                           "description": "RubyText: \"漢字[かんじ]\" 形式"
-                        },
-                        "face": {
-                          "type": "string"
                         },
                         "text": {
                           "$ref": "#/definitions/prefectures/properties/name"
@@ -990,12 +983,6 @@
                   "name": {
                     "$ref": "#/definitions/prefectures/properties/name"
                   },
-                  "spriteKey": {
-                    "type": "string"
-                  },
-                  "face": {
-                    "type": "string"
-                  },
                   "role": {
                     "type": "string",
                     "enum": [
@@ -1019,7 +1006,6 @@
                 "required": [
                   "id",
                   "name",
-                  "spriteKey",
                   "role",
                   "dialogue"
                 ],

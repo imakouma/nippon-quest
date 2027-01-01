@@ -15,63 +15,54 @@
       "id": "akiyoshidai",
       "name": "秋吉台[あきよしだい]",
       "kind": "nature",
-      "imageKey": "motif.yamaguchi.akiyoshidai",
       "blurb": "白[しろ]い 石灰岩[せっかいがん]が 草原[そうげん]から 顔[かお]を 出[だ]す 台地[だいち]。地下[ちか]には 大[おお]きな しょうにゅうどう「秋芳洞[あきよしどう]」が ある。"
     },
     {
       "id": "kintaikyo",
       "name": "錦帯橋[きんたいきょう]",
       "kind": "landmark",
-      "imageKey": "motif.yamaguchi.kintaikyo",
       "blurb": "岩国市[いわくにし]の 川[かわ]に かかる、5つの アーチが つらなる 木[き]の 橋[はし]。"
     },
     {
       "id": "tsunoshima-ohashi",
       "name": "角島大橋[つのしまおおはし]",
       "kind": "landmark",
-      "imageKey": "motif.yamaguchi.tsunoshima-ohashi",
       "blurb": "エメラルドグリーンの 海[うみ]の 上[うえ]に のびる、長[なが]い 橋[はし]。"
     },
     {
       "id": "hagi",
       "name": "萩[はぎ]の 城下町[じょうかまち]",
       "kind": "history",
-      "imageKey": "motif.yamaguchi.hagi",
       "blurb": "萩市[はぎし]には、むかしの 武家屋敷[ぶけやしき]や 土[つち]べいの 町[まち]なみが のこる。"
     },
     {
       "id": "rurikoji",
       "name": "瑠璃光寺[るりこうじ]の 五重塔[ごじゅうのとう]",
       "kind": "landmark",
-      "imageKey": "motif.yamaguchi.rurikoji",
       "blurb": "山口市[やまぐちし]の お寺[てら]に ある、美[うつく]しい 五重塔[ごじゅうのとう]。国宝[こくほう]に なっている。"
     },
     {
       "id": "motonosumi",
       "name": "元乃隅神社[もとのすみじんじゃ]",
       "kind": "landmark",
-      "imageKey": "motif.yamaguchi.motonosumi",
       "blurb": "海[うみ]に むかって、赤[あか]い 鳥居[とりい]が たくさん ならぶ 神社[じんじゃ]。"
     },
     {
       "id": "shimonoseki-fugu",
       "name": "下関[しものせき]の ふぐ",
       "kind": "food",
-      "imageKey": "motif.yamaguchi.shimonoseki-fugu",
       "blurb": "関門海峡[かんもんかいきょう]に 面[めん]した 下関[しものせき]は、ふぐの 町[まち]として 有名[ゆうめい]。"
     },
     {
       "id": "hagiyaki",
       "name": "萩焼[はぎやき]",
       "kind": "craft",
-      "imageKey": "motif.yamaguchi.hagiyaki",
       "blurb": "萩[はぎ]や 長門[ながと]で 作[つく]られる、やわらかな 色[いろ]の やきもの。"
     },
     {
       "id": "oshima-mikan",
       "name": "周防大島[すおうおおしま]の みかん",
       "kind": "food",
-      "imageKey": "motif.yamaguchi.oshima-mikan",
       "blurb": "瀬戸内海[せとないかい]に うかぶ 周防大島[すおうおおしま]で たくさん 作[つく]られる みかん。"
     }
   ],
@@ -365,7 +356,6 @@
       {
         "id": "npc-yamaguchi-shop",
         "name": "ふく屋[や]の おかみさん",
-        "spriteKey": "char.npc-yamaguchi-shop",
         "role": "shop",
         "dialogue": [
           {
@@ -376,7 +366,6 @@
       {
         "id": "npc-yamaguchi-smith",
         "name": "萩焼[はぎやき]の 職人[しょくにん]",
-        "spriteKey": "char.npc-yamaguchi-smith",
         "role": "smith",
         "dialogue": [
           {

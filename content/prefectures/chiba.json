@@ -15,70 +15,60 @@
       "id": "naritasan",
       "name": "成田山新勝寺[なりたさんしんしょうじ]",
       "kind": "landmark",
-      "imageKey": "motif.chiba.naritasan",
       "blurb": "成田市[なりたし]に ある 大[おお]きな お寺[てら]。門前町[もんぜんまち]の 参道[さんどう]には お店[みせ]が ならぶ。"
     },
     {
       "id": "kujukurihama",
       "name": "九十九里浜[くじゅうくりはま]",
       "kind": "nature",
-      "imageKey": "motif.chiba.kujukurihama",
       "blurb": "太平洋[たいへいよう]に そって、60キロメートルほど つづく 長[なが]い 砂浜[すなはま]。"
     },
     {
       "id": "nokogiriyama",
       "name": "鋸山[のこぎりやま]",
       "kind": "nature",
-      "imageKey": "motif.chiba.nokogiriyama",
       "blurb": "石[いし]を 切[き]り出[だ]した あとが のこる 山[やま]。のこぎりの 歯[は]のような 形[かたち]に 見[み]える。"
     },
     {
       "id": "inubosaki",
       "name": "犬吠埼[いぬぼうさき]",
       "kind": "landmark",
-      "imageKey": "motif.chiba.inubosaki",
       "blurb": "銚子市[ちょうしし]の、太平洋[たいへいよう]に つき出[で]た みさき。白[しろ]い 灯台[とうだい]が 立[た]つ。"
     },
     {
       "id": "oyama-senmaida",
       "name": "大山千枚田[おおやませんまいだ]",
       "kind": "nature",
-      "imageKey": "motif.chiba.oyama-senmaida",
       "blurb": "鴨川市[かもがわし]の 山[やま]の しゃめんに、小[ちい]さな 田[た]んぼが 階段[かいだん]のように ならぶ。"
     },
     {
       "id": "sawara",
       "name": "佐原[さわら]の 町[まち]なみ",
       "kind": "history",
-      "imageKey": "motif.chiba.sawara",
       "blurb": "香取市[かとりし]の 佐原[さわら]には、川[かわ]ぞいに 古[ふる]い 商家[しょうか]の 町[まち]なみが のこる。"
     },
     {
       "id": "noda-shoyu",
       "name": "野田[のだ]の しょうゆ",
       "kind": "food",
-      "imageKey": "motif.chiba.noda-shoyu",
       "blurb": "野田市[のだし]は、むかしから しょうゆ作[づく]りが さかんな 町[まち]。"
     },
     {
       "id": "rakkasei",
       "name": "落花生[らっかせい]",
       "kind": "food",
-      "imageKey": "motif.chiba.rakkasei",
       "blurb": "八街市[やちまたし]など 千葉県[ちばけん]は、落花生[らっかせい]の 生産量[せいさんりょう]が 日本[にほん]で いちばん。"
     },
     {
       "id": "chiba-nashi",
       "name": "なし",
       "kind": "food",
-      "imageKey": "motif.chiba.chiba-nashi",
       "blurb": "白井市[しろいし]や 市川市[いちかわし]などで 作[つく]られる。千葉県[ちばけん]は なしの 生産量[せいさんりょう]が 日本[にほん]で いちばん。"
     },
     {
       "id": "boshu-uchiwa",
       "name": "房州[ぼうしゅう]うちわ",
       "kind": "craft",
-      "imageKey": "motif.chiba.boshu-uchiwa",
       "blurb": "南房総[みなみぼうそう]で 作[つく]られる、細[ほそ]く わった 竹[たけ]の ほねを 生[い]かした うちわ。"
     }
   ],
@@ -362,7 +352,6 @@
       {
         "id": "npc-chiba-shop",
         "name": "落花生屋[らっかせいや]の おばちゃん",
-        "spriteKey": "char.npc-chiba-shop",
         "role": "shop",
         "dialogue": [
           {
@@ -373,7 +362,6 @@
       {
         "id": "npc-chiba-smith",
         "name": "房州[ぼうしゅう]うちわの 職人[しょくにん]",
-        "spriteKey": "char.npc-chiba-smith",
         "role": "smith",
         "dialogue": [
           {

@@ -8,7 +8,6 @@ import { beginBattleResume } from '../core/state/battleResume';
 import { GAME_PERSISTENCE_PORT_KEY, type GamePersistencePort } from '../core/state/persistence';
 import type { GameState } from '../core/state/schema';
 import type { QuestionBank } from '../questions/engine';
-import { setAssetCatalog, type AssetCatalog } from '../rendering/assetCatalog';
 import { BattleScene, type BattleLaunchData } from '../scenes/Battle';
 import { attachOverlay, STAGE_H, STAGE_W } from '../ui/overlay';
 
@@ -20,10 +19,6 @@ export async function startSorobanBattle(
   spent: (before: number, cost: number, paid: number, gain: number, balance: number) => void,
   ended: () => void,
 ) {
-  const base = import.meta.env.BASE_URL;
-  const response = await fetch(base + 'assets/catalog.json');
-  if (!response.ok) throw new Error('Missing battle assets: ' + response.status);
-  setAssetCatalog((await response.json()) as AssetCatalog, base);
   state.player.skillLoadout = { normal: ['sk-kazoe-giri'], charge: [skill.id] };
   const launch: BattleLaunchData = {
     encounterId: 'soroban-trial',

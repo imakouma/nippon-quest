@@ -15,70 +15,60 @@
       "id": "tateyama",
       "name": "立山[たてやま]",
       "kind": "nature",
-      "imageKey": "motif.toyama.tateyama",
       "blurb": "3000メートル級[きゅう]の 高[たか]い 山々[やまやま]。春[はる]には 雪[ゆき]の かべの 間[あいだ]を 通[とお]る 道[みち]が できる。"
     },
     {
       "id": "kurobe-kyokoku",
       "name": "黒部峡谷[くろべきょうこく]",
       "kind": "nature",
-      "imageKey": "motif.toyama.kurobe-kyokoku",
       "blurb": "深[ふか]い 谷[たに]に そって、小[ちい]さな トロッコ電車[でんしゃ]が 走[はし]る。"
     },
     {
       "id": "gokayama",
       "name": "五箇山[ごかやま]",
       "kind": "history",
-      "imageKey": "motif.toyama.gokayama",
       "blurb": "三角[さんかく]の 大[おお]きな かやぶき屋根[やね]の 家[いえ]「合掌造[がっしょうづく]り」が のこる 村[むら]。世界遺産[せかいいさん]。"
     },
     {
       "id": "shomyodaki",
       "name": "称名滝[しょうみょうだき]",
       "kind": "nature",
-      "imageKey": "motif.toyama.shomyodaki",
       "blurb": "高[たか]さが 350メートル ほどもある、日本[にほん]で いちばん 高[たか]い 滝[たき]。"
     },
     {
       "id": "tonami-tulip",
       "name": "砺波[となみ]の チューリップ",
       "kind": "nature",
-      "imageKey": "motif.toyama.tonami-tulip",
       "blurb": "砺波市[となみし]では、春[はる]に たくさんの チューリップが さく。球根[きゅうこん]作[づく]りも さかん。"
     },
     {
       "id": "takaoka-doki",
       "name": "高岡[たかおか]の 銅器[どうき]",
       "kind": "craft",
-      "imageKey": "motif.toyama.takaoka-doki",
       "blurb": "高岡市[たかおかし]は、銅[どう]で 作[つく]る 花[はな]びんや かねなど、銅器[どうき]作[づく]りが さかん。"
     },
     {
       "id": "hotaruika",
       "name": "ホタルイカ",
       "kind": "food",
-      "imageKey": "motif.toyama.hotaruika",
       "blurb": "春[はる]の 夜[よる]、富山湾[とやまわん]で 青[あお]く 光[ひか]る 小[ちい]さな いか。"
     },
     {
       "id": "himi-buri",
       "name": "氷見[ひみ]の ぶり",
       "kind": "food",
-      "imageKey": "motif.toyama.himi-buri",
       "blurb": "冬[ふゆ]に 氷見[ひみ]の 港[みなと]に あがる、あぶらの のった ぶり。"
     },
     {
       "id": "masuzushi",
       "name": "ます寿司[ずし]",
       "kind": "food",
-      "imageKey": "motif.toyama.masuzushi",
       "blurb": "ますの 身[み]を ごはんの 上[うえ]に のせ、笹[ささ]の 葉[は]で つつんだ 富山[とやま]の おすし。"
     },
     {
       "id": "inami-chokoku",
       "name": "井波彫刻[いなみちょうこく]",
       "kind": "craft",
-      "imageKey": "motif.toyama.inami-chokoku",
       "blurb": "南砺市[なんとし]の 井波[いなみ]で 作[つく]られる、木[き]の ほりもの。"
     }
   ],
@@ -373,7 +363,6 @@
       {
         "id": "npc-toyama-shop",
         "name": "ます寿司[ずし]屋[や]の おばあちゃん",
-        "spriteKey": "char.npc-toyama-shop",
         "role": "shop",
         "dialogue": [
           {
@@ -384,7 +373,6 @@
       {
         "id": "npc-toyama-smith",
         "name": "高岡[たかおか]銅器[どうき]の 職人[しょくにん]",
-        "spriteKey": "char.npc-toyama-smith",
         "role": "smith",
         "dialogue": [
           {

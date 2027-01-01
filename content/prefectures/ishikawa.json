@@ -15,70 +15,60 @@
       "id": "kenrokuen",
       "name": "兼六園[けんろくえん]",
       "kind": "landmark",
-      "imageKey": "motif.ishikawa.kenrokuen",
       "blurb": "金沢[かなざわ]に ある 大[おお]きな 庭園[ていえん]。冬[ふゆ]は 雪[ゆき]から 木[き]を まもる「雪[ゆき]つり」が 見[み]られる。"
     },
     {
       "id": "shiroyone-senmaida",
       "name": "白米千枚田[しろよねせんまいだ]",
       "kind": "nature",
-      "imageKey": "motif.ishikawa.shiroyone-senmaida",
       "blurb": "輪島市[わじまし]の 海[うみ]ぞいの しゃめんに、小[ちい]さな 田[た]んぼが 1000まい ほど ならぶ。"
     },
     {
       "id": "chirihama",
       "name": "千里浜[ちりはま]",
       "kind": "nature",
-      "imageKey": "motif.ishikawa.chirihama",
       "blurb": "車[くるま]で 走[はし]れる めずらしい 砂浜[すなはま]。すなが こまかくて かたく しまっている。"
     },
     {
       "id": "hakusan",
       "name": "白山[はくさん]",
       "kind": "nature",
-      "imageKey": "motif.ishikawa.hakusan",
       "blurb": "石川県[いしかわけん]と 岐阜県[ぎふけん]の さかいに ある 高[たか]い 山[やま]。夏[なつ]も 雪[ゆき]が のこり、高山植物[こうざんしょくぶつ]が さく。"
     },
     {
       "id": "kiriko-matsuri",
       "name": "能登[のと]の キリコ祭[まつ]り",
       "kind": "festival",
-      "imageKey": "motif.ishikawa.kiriko-matsuri",
       "blurb": "夏[なつ]から 秋[あき]に、大[おお]きな あかりの 山車[だし]「キリコ」を かついで 町[まち]を ねり歩[ある]く お祭[まつ]り。"
     },
     {
       "id": "wajimanuri",
       "name": "輪島塗[わじまぬり]",
       "kind": "craft",
-      "imageKey": "motif.ishikawa.wajimanuri",
       "blurb": "輪島市[わじまし]で 作[つく]られる、何回[なんかい]も うるしを ぬり重[かさ]ねた じょうぶな ぬりもの。"
     },
     {
       "id": "suzu-shio",
       "name": "珠洲[すず]の 塩[しお]",
       "kind": "food",
-      "imageKey": "motif.ishikawa.suzu-shio",
       "blurb": "珠洲市[すずし]では、海[うみ]の 水[みず]を 砂[すな]の 上[うえ]に まいて 塩[しお]を 作[つく]る、むかしながらの 塩[しお]作[づく]りが のこる。"
     },
     {
       "id": "kutaniyaki",
       "name": "九谷焼[くたにやき]",
       "kind": "craft",
-      "imageKey": "motif.ishikawa.kutaniyaki",
       "blurb": "赤[あか]・黄[き]・緑[みどり]・紫[むらさき]・紺青[こんじょう]の あざやかな 色[いろ]で 絵[え]を かいた やきもの。"
     },
     {
       "id": "kanazawa-kinpaku",
       "name": "金沢[かなざわ]の 金箔[きんぱく]",
       "kind": "craft",
-      "imageKey": "motif.ishikawa.kanazawa-kinpaku",
       "blurb": "金[きん]を たたいて、紙[かみ]より うすく のばした もの。金沢[かなざわ]で ほとんどが 作[つく]られる。"
     },
     {
       "id": "kano-gani",
       "name": "加能[かのう]がに",
       "kind": "food",
-      "imageKey": "motif.ishikawa.kano-gani",
       "blurb": "冬[ふゆ]に 石川[いしかわ]の 海[うみ]で とれる、大[おお]きな ずわいがに。"
     }
   ],
@@ -392,7 +382,6 @@
       {
         "id": "npc-ishikawa-shop",
         "name": "金箔[きんぱく]屋[や]の おねえさん",
-        "spriteKey": "char.npc-ishikawa-shop",
         "role": "shop",
         "dialogue": [
           {
@@ -403,7 +392,6 @@
       {
         "id": "npc-ishikawa-smith",
         "name": "輪島塗[わじまぬり]の 職人[しょくにん]",
-        "spriteKey": "char.npc-ishikawa-smith",
         "role": "smith",
         "dialogue": [
           {

@@ -15,63 +15,54 @@
       "id": "kotohiragu",
       "name": "金刀比羅宮[ことひらぐう]",
       "kind": "landmark",
-      "imageKey": "motif.kagawa.kotohiragu",
       "blurb": "「こんぴらさん」と よばれる 神社[じんじゃ]。長[なが]い 石段[いしだん]を のぼって おまいりする。"
     },
     {
       "id": "ritsurin",
       "name": "栗林公園[りつりんこうえん]",
       "kind": "landmark",
-      "imageKey": "motif.kagawa.ritsurin",
       "blurb": "高松市[たかまつし]に ある 大[おお]きな 庭園[ていえん]。池[いけ]と 松[まつ]の 木[き]が 美[うつく]しい。"
     },
     {
       "id": "chichibugahama",
       "name": "父母ヶ浜[ちちぶがはま]",
       "kind": "nature",
-      "imageKey": "motif.kagawa.chichibugahama",
       "blurb": "遠浅[とおあさ]の 浜[はま]。夕方[ゆうがた]、水[みず]たまりに 空[そら]が うつって 鏡[かがみ]のように 見[み]える。"
     },
     {
       "id": "yashima",
       "name": "屋島[やしま]",
       "kind": "nature",
-      "imageKey": "motif.kagawa.yashima",
       "blurb": "上[うえ]が 屋根[やね]のように 平[たい]らな 山[やま]。瀬戸内海[せとないかい]を 見[み]わたせる。"
     },
     {
       "id": "zenigata",
       "name": "銭形砂絵[ぜにがたすなえ]",
       "kind": "landmark",
-      "imageKey": "motif.kagawa.zenigata",
       "blurb": "観音寺市[かんおんじし]の 砂浜[すなはま]に えがかれた、大[おお]きな むかしの お金[かね]の 形[かたち]の 絵[え]。"
     },
     {
       "id": "sanuki-udon",
       "name": "讃岐[さぬき]うどん",
       "kind": "food",
-      "imageKey": "motif.kagawa.sanuki-udon",
       "blurb": "コシの 強[つよ]い うどん。香川県[かがわけん]には うどんやさんが とても 多[おお]い。"
     },
     {
       "id": "shodoshima-olive",
       "name": "小豆島[しょうどしま]の オリーブ",
       "kind": "food",
-      "imageKey": "motif.kagawa.shodoshima-olive",
       "blurb": "瀬戸内海[せとないかい]に うかぶ 小豆島[しょうどしま]で 育[そだ]てられる オリーブ。"
     },
     {
       "id": "marugame-uchiwa",
       "name": "丸亀[まるがめ]うちわ",
       "kind": "craft",
-      "imageKey": "motif.kagawa.marugame-uchiwa",
       "blurb": "丸亀市[まるがめし]で 作[つく]られる うちわ。日本[にほん]の うちわの 多[おお]くが ここで 作[つく]られる。"
     },
     {
       "id": "ajiishi",
       "name": "庵治石[あじいし]",
       "kind": "craft",
-      "imageKey": "motif.kagawa.ajiishi",
       "blurb": "高松市[たかまつし]の 庵治[あじ]で とれる、きめの こまかい 美[うつく]しい 石[いし]。"
     }
   ],
@@ -365,7 +356,6 @@
       {
         "id": "npc-kagawa-shop",
         "name": "うどん屋[や]の おじさん",
-        "spriteKey": "char.npc-kagawa-shop",
         "role": "shop",
         "dialogue": [
           {
@@ -376,7 +366,6 @@
       {
         "id": "npc-kagawa-smith",
         "name": "庵治石[あじいし]の 職人[しょくにん]",
-        "spriteKey": "char.npc-kagawa-smith",
         "role": "smith",
         "dialogue": [
           {

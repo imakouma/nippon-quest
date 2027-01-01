@@ -17,17 +17,35 @@ function questionSets() {
 
 export function duplicateQuestionImages(questions: unknown): Map<string, string> {
   const images = new Set<string>();
-  function collect(value: unknown): void {
+  // SVGの説明が違うときは、すべての利用元で説明がimgのaltに残る場合だけ絵を共用する。
+  const captions = new Map<string, string[]>();
+  function collect(value: unknown, caption = ''): void {
     if (typeof value === 'string' && /^questions\/.+\.(?:svg|png|jpe?g|webp|gif|avif)$/i.test(value)) {
       if (value.includes('\\') || value.split('/').includes('..'))
         throw new Error('教材画像のパスが不正です ' + value);
       images.add(value);
-    } else if (value && typeof value === 'object') Object.values(value).forEach(collect);
+      const refs = captions.get(value) ?? [];
+      refs.push(caption);
+      captions.set(value, refs);
+    } else if (value && typeof value === 'object') {
+      const row = value as Record<string, unknown>;
+      for (const [key, child] of Object.entries(row)) {
+        if (row.type === 'choice' && key === 'payload' && child && typeof child === 'object') {
+          const payload = child as Record<string, unknown>;
+          for (const [name, field] of Object.entries(payload))
+            collect(
+              field,
+              name === 'promptImage' && typeof payload.promptSpeech === 'string' ? payload.promptSpeech : '',
+            );
+        } else collect(child);
+      }
+    }
   }
   collect(questions);
   // 表示コードから直接参照するりんごは、重複が生じた場合も残す側にする。
   const apple = 'questions/eigo/apple.png';
   const first = new Map<string, string>();
+  const drawings = new Map<string, string>();
   const duplicates = new Map<string, string>();
   const needsApple = images.delete(apple);
   const paths = [...images].sort();
@@ -38,12 +56,21 @@ export function duplicateQuestionImages(questions: unknown): Map<string, string>
     const original = first.get(digest);
     if (original) duplicates.set(path, original);
     else first.set(digest, path);
+    if (!path.endsWith('.svg')) continue;
+    const svg = bytes.toString();
+    const label = svg.match(/<title>([^<]+)<\/title>/)?.[1];
+    if (!label || !svg.includes('aria-label="' + label + '"')) continue;
+    const drawing = svg.replace('aria-label="' + label + '"', '').replace('<title>' + label + '</title>', '');
+    const shared = drawings.get(drawing);
+    if (!shared) drawings.set(drawing, path);
+    else if (captions.get(path)?.every((text) => text.includes(label))) duplicates.set(path, shared);
   }
   return duplicates;
 }
 
 /** 生成済みの教科データや旧版から昇格した問題の書き出しにも同じ規則を使う。 */
 export function sharedQuestionImages(questions: unknown) {
+  const drawings = new Map<string, string>();
   const duplicates = duplicateQuestionImages(questions);
   return (_key: string, value: unknown) =>
     typeof value === 'string' ? (duplicates.get(value) ?? value) : value;

@@ -1,7 +1,7 @@
 {
   "source": "assets/",
-  "fileCount": 1635,
-  "totalBytes": 65440493,
+  "fileCount": 1620,
+  "totalBytes": 65308945,
   "categories": {
     "audio": { "fileCount": 25, "extensions": ["json", "md", "mp3"], "subdirectories": ["bgm", "se"] },
     "field-objects": {
@@ -57,9 +57,8 @@
         "yamanashi"
       ]
     },
-    "items": { "fileCount": 9, "extensions": ["png"], "subdirectories": [] },
     "questions": {
-      "fileCount": 1505,
+      "fileCount": 1499,
       "extensions": ["jpg", "md", "png", "svg"],
       "subdirectories": ["eigo", "kokugo", "legacy", "rika", "sansu", "shakai"]
     },
@@ -140,15 +139,6 @@
     "field-objects/yamagata/landmarks.json",
     "field-objects/yamaguchi/landmarks.json",
     "field-objects/yamanashi/landmarks.json",
-    "items/common-kiwami-musubi-dama.png",
-    "items/common-kizuna-musubi-dama.png",
-    "items/common-knowledge-talisman-eigo.png",
-    "items/common-knowledge-talisman-kokugo.png",
-    "items/common-knowledge-talisman-rika.png",
-    "items/common-knowledge-talisman-sansu.png",
-    "items/common-knowledge-talisman-seikatsu.png",
-    "items/common-knowledge-talisman-shakai.png",
-    "items/common-musubi-dama.png",
     "questions/eigo/apple.png",
     "questions/eigo/grape.png",
     "questions/eigo/peach.png",
@@ -165,9 +155,6 @@
     "questions/kokugo/visuals/g1-shuffle-letters.svg",
     "questions/kokugo/visuals/g1-stamp.svg",
     "questions/kokugo/visuals/g1-stationery.svg",
-    "questions/kokugo/visuals/g2-bird-singing.svg",
-    "questions/kokugo/visuals/g2-book-reading.svg",
-    "questions/kokugo/visuals/g2-dog-running.svg",
     "questions/kokugo/visuals/g2-flower.svg",
     "questions/kokugo/visuals/g2-smile.svg",
     "questions/kokugo/visuals/g3-dog-running.svg",
@@ -964,10 +951,7 @@
     "questions/sansu/g1/visuals/sort-animals-a.svg",
     "questions/sansu/g1/visuals/sort-animals-b.svg",
     "questions/sansu/g1/visuals/sort-animals-c.svg",
-    "questions/sansu/g1/visuals/split-3.svg",
     "questions/sansu/g1/visuals/split-4.svg",
-    "questions/sansu/g1/visuals/split-5.svg",
-    "questions/sansu/g1/visuals/split-6.svg",
     "questions/sansu/g1/visuals/ten-frame-6.svg",
     "questions/sansu/g1/visuals/ten-frame-7.svg",
     "questions/sansu/g1/visuals/tens-16.svg",
