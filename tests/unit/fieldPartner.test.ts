@@ -14,8 +14,8 @@ describe('field companion trail', () => {
     const straight = companionTrail(start, [5, 4], 'right', open);
     const corner = companionTrail(straight, [5, 3], 'up', open);
     expect(start.partner).toEqual([3, 4]);
-    expect(straight).toEqual({ hero: [5, 4], partner: [4, 4], facing: 'right' });
-    expect(corner).toEqual({ hero: [5, 3], partner: [5, 4], facing: 'right' });
+    expect(straight).toEqual({ hero: [5, 4], partner: [4, 4] });
+    expect(corner).toEqual({ hero: [5, 3], partner: [5, 4] });
   });
 
   it('starts on the hero tile when the tile behind is blocked', () => {
@@ -30,15 +30,8 @@ describe('field companion trail', () => {
 
 it('同じ軌道と進捗の描画を省き、移動・交代・再表示時は更新する', () => {
   const sprite = {
-    width: 32,
-    height: 32,
-    setOrigin: vi.fn().mockReturnThis(),
-    setScale: vi.fn().mockReturnThis(),
-    setTexture: vi.fn().mockReturnThis(),
+    visible: true,
     setVisible: vi.fn().mockReturnThis(),
-    setPosition: vi.fn().mockReturnThis(),
-    setDepth: vi.fn().mockReturnThis(),
-    setFlipX: vi.fn().mockReturnThis(),
     setData: vi.fn().mockReturnThis(),
   };
   const scene = {
@@ -46,34 +39,30 @@ it('同じ軌道と進捗の描画を省き、移動・交代・再表示時は�
     add: { image: () => sprite },
   } as unknown as Phaser.Scene;
   const elevation = vi.fn(() => 0);
-  const partner = new FieldPartner(
-    scene,
-    {} as Phaser.GameObjects.Sprite,
-    {} as PlayerLocomotionController,
-    16,
-    { elevation, passable: open },
-  );
+  const partner = new FieldPartner(scene, {} as PlayerLocomotionController, 16, {
+    elevation,
+    passable: open,
+  });
   const first = { id: 'first', spriteKey: 'first' } as Monster;
   const second = { id: 'second', spriteKey: 'second' } as Monster;
   partner['present'](first, [4, 4], 'right', 0);
   elevation.mockClear();
-  sprite.setPosition.mockClear();
+  sprite.setData.mockClear();
 
   for (let i = 0; i < 60; i++) partner['present'](first, [4, 4], 'right', 0);
   expect(elevation).not.toHaveBeenCalled();
-  expect(sprite.setPosition).not.toHaveBeenCalled();
+  expect(sprite.setData).not.toHaveBeenCalled();
 
   partner['present'](first, [4, 4], 'right', 0.5);
   expect(sprite.setData).toHaveBeenCalledWith('fieldPartner', { id: 'first', x: 3.5, z: 4, lift: 0.125 });
   partner['present'](first, [5, 4], 'right', 0);
   partner['present'](second, [5, 4], 'right', 0);
-  expect(sprite.setTexture).toHaveBeenCalledWith('second');
   expect(sprite.setData).toHaveBeenCalledWith('fieldPartner', { id: 'second', x: 4, z: 4, lift: 0 });
   partner['present'](undefined, [5, 4], 'right', 0);
   expect(sprite.setVisible).toHaveBeenLastCalledWith(false);
   partner['present'](second, [5, 4], 'right', 0);
   expect(sprite.setVisible).toHaveBeenLastCalledWith(true);
-  expect(sprite.setPosition).toHaveBeenCalledTimes(4);
+  expect(sprite.setData.mock.calls.filter(([key]) => key === 'fieldPartner')).toHaveLength(4);
 });
 
 it('同じオトモの全件検索を省き、先頭の交代と所有一覧の差し替えを反映する', () => {
@@ -94,12 +83,11 @@ it('同じオトモの全件検索を省き、先頭の交代と所有一覧の�
   const content = { monsters: { get } } as unknown as ContentIndex;
   const partner = new FieldPartner(
     {} as Phaser.Scene,
-    {} as Phaser.GameObjects.Sprite,
     { facing: 'right', stepProgress: 0, tile: () => [4, 4] } as unknown as PlayerLocomotionController,
     16,
     { elevation: () => 0, passable: open },
   );
-  const update = () => partner.update(16, game, content, 'test-field', null, 'field');
+  const update = () => partner.update(game, content, 'test-field', null, 'field');
   for (let frame = 0; frame < 60; frame++) update();
   expect(uidReads).toBe(309);
   expect(get).toHaveBeenLastCalledWith('first');

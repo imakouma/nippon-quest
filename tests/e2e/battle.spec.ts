@@ -169,9 +169,9 @@ async function nebutaFieldMarker(page: Page) {
     const part = nebuta?.boss.parts[0] as Phaser.GameObjects.Image | Phaser.GameObjects.Sprite | undefined;
     if (!part) return null;
     return {
-      texture: part.texture.key,
+      modelId: part.getData('fieldBossId'),
       visible: part.active && part.visible,
-      idle: 'anims' in part && part.anims.isPlaying ? part.anims.currentAnim?.key : null,
+      hasSpriteAnimation: 'anims' in part,
       position: [part.x, part.y],
     };
   });
@@ -261,9 +261,9 @@ test('バトル：報酬のあとに、キャラが動く仲間加入演出を�
   await expect
     .poll(() => nebutaFieldMarker(page), { timeout: 15_000 })
     .toEqual({
-      texture: 'mon.animation.aomori-nebuta-musha.v1',
+      modelId: 'aomori-nebuta-musha',
       visible: true,
-      idle: 'mon.animation.aomori-nebuta-musha.v1.idle',
+      hasSpriteAnimation: false,
       position: markerPosition,
     });
   await expect
